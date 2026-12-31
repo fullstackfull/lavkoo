@@ -38,6 +38,7 @@
             'order_amount_settlement'  => request('order_amount_settlement'),
             'order_types'              => $orderTypes,
             'storefront'               => $market,
+            'courier_says'             => $courierSays,
         ], fn ($value) => !in_array($value, [null, '', [], 'all'], true));
 
         $list = fn (array $filters, ?string $part = null): string => route('admin.orders.list', ['status' => $part ?? $status] + $filters + $sorting->inTheAddress());
@@ -66,6 +67,8 @@
             [translate('Unpaid'), ['payment_status' => ['unpaid']]],
             in_array($status, ['all', 'delivered'], true) && !request()->has('delivery_man_id') ? [translate('POS'), ['order_types' => ['pos']]] : null,
         ]);
+        $saidByTheCourier = ['delivered' => translate('the_courier_says_delivered'), 'canceled' => translate('the_courier_says_called_off')];
+        $saidAndWaiting = array_intersect_key($saidByTheCourier, $finishedByTheCourier + ($courierSays ? [$courierSays => 0] : []));
         $isAsked = fn (array $wanted): bool => array_intersect_key($currentFilters, $wanted) == $wanted;
         $openlyAsked = array_merge(...array_column(array_filter($quick, fn (array $one): bool => $isAsked($one[1])), 1));
 
@@ -89,6 +92,7 @@
             'order_amount_settlement' => [translate('Edit_Order_Amount_Settlement'), $say(request('order_amount_settlement', []), ['return' => translate('Has_Return_Amount'), 'due' => translate('Has_due_Amount')])],
             'customer_id' => [translate('Customer'), is_object($customer) ? nameForItsReaders($customer['f_name'] . ' ' . $customer['l_name']) : $customerId],
             'storefront' => [translate('market'), $market ? StorefrontChoice::nameOf(country: $market) : null],
+            'courier_says' => [translate('waits_for_you'), $saidByTheCourier[$courierSays] ?? null],
             'delivery_man_id' => [translate('delivery_man'), $deliveryMan ? $deliveryMan['f_name'] . ' ' . $deliveryMan['l_name'] : request('delivery_man_id')],
         ]);
         $applied = array_diff_key(array_intersect_key($applied, $currentFilters), $openlyAsked);
@@ -103,6 +107,8 @@
             'delivered'        => translate('Delivered'),
             'canceled'         => translate('Canceled'),
         ];
+        // Beside what the courier reported there is one thing to say yes to.
+        $bulkStatuses = $courierSays ? array_intersect_key($bulkStatuses, [$courierSays => true]) : $bulkStatuses;
     @endphp
 
     <x-k.area name="orders" />
@@ -132,6 +138,10 @@
                     @php $isOn = $isAsked($wanted); @endphp
                     <a class="k-quick" @if ($isOn) aria-current="true" @endif
                        href="{{ $list($isOn ? $without(...array_keys($wanted)) : $wanted + $without(...array_keys($wanted), ...(isset($wanted['date_type']) ? ['from', 'to'] : []))) }}">{{ $label }}</a>
+                @endforeach
+                @foreach ($saidAndWaiting as $report => $label)
+                    <a class="k-quick" @if ($courierSays === $report) aria-current="true" @endif
+                       href="{{ $courierSays === $report ? $list($without('courier_says')) : $list(['courier_says' => $report] + $without('courier_says', 'order_current_status'), 'all') }}">{{ $label }} <span class="k-count k-num">{{ number_format($finishedByTheCourier[$report] ?? 0) }}</span></a>
                 @endforeach
             </x-slot:quick>
 

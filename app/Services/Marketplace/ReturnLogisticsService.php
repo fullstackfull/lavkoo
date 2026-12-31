@@ -447,7 +447,7 @@ class ReturnLogisticsService
                     'order_details_id' => $refund->order_details_id,
                     'product_id' => $refund->product_id ?? $orderDetails->product_id,
                     'seller_id' => $sellerId,
-                    'qty' => max(1, (int) $orderDetails->qty),
+                    'qty' => max(1, (int) ($refund->quantity ?? $orderDetails->qty)),
                     'reason' => $refund->refund_reason,
                     // Whether the goods can be sold again is a decision for whoever opens the box,
                     // not for the moment the refund was approved: they are asked when they receive it.

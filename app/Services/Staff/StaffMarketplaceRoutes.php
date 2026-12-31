@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\Marketplace\PurchaseOrderController;
 use App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController;
 use App\Http\Controllers\Admin\Marketplace\SellerScorecardController;
 use App\Http\Controllers\Admin\Marketplace\SettlementController;
+use App\Http\Controllers\Admin\Marketplace\SettlementPapersController;
 use App\Http\Controllers\Admin\Marketplace\WarehouseController;
 use App\Http\Controllers\Admin\Product\ReviewController;
 use App\Services\Marketplace\CommissionEngine;
@@ -223,6 +224,12 @@ final class StaffMarketplaceRoutes
             'cancel' => ['unavailable'],
             'toggleMakerChecker' => ['unavailable'],
             'updateTerms' => ['unavailable'],
+        ],
+        SettlementPapersController::class => [
+            'chooseDays' => ['unavailable'],
+            'bankFile' => ['unavailable'],
+            'writeInvoice' => ['unavailable'],
+            'printInvoice' => ['unavailable'],
         ],
         BrandRegistryController::class => [
             'index' => ['unavailable'],

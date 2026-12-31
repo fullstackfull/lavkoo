@@ -2557,6 +2557,53 @@
         "changes_structure": false,
         "may_add_nothing": null
     },
+    "2027_05_05_100000_tell_a_return_by_its_pieces": {
+        "creates": [
+            "refund_objections",
+            "cancellation_returns"
+        ],
+        "adds": [
+            "quantity",
+            "reason_code",
+            "wanted",
+            "wanted_variant",
+            "exchange_order_id",
+            "is_guest",
+            "refund_request_id",
+            "order_id",
+            "against",
+            "message",
+            "images",
+            "shop_answer",
+            "shop_images",
+            "shop_answered_at",
+            "state",
+            "closed_at",
+            "way",
+            "amount",
+            "note",
+            "admin_id"
+        ],
+        "relies_on": {
+            "refund_requests": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_05_100100_keep_what_the_owner_decided_of_cancelled_orders": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_05_05_100100_write_down_what_the_wallet_gave_back_before": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
     "2027_05_05_110000_let_customers_follow_somebody_without_a_shop": {
         "creates": [
             "profile_followers"
@@ -2631,6 +2678,26 @@
     "2027_05_05_160000_keep_who_asks_for_a_page_of_their_own": {
         "creates": [
             "profile_applications"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_06_100000_keep_the_cash_statements_of_couriers": {
+        "creates": [
+            "courier_cash_statements",
+            "courier_cash_lines"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_05_07_100000_draw_settlements_on_a_calendar_and_invoice_the_commission": {
+        "creates": [
+            "settlement_calendars",
+            "legal_entity_commission_invoices"
         ],
         "adds": [],
         "relies_on": {},

@@ -9,6 +9,8 @@ use App\Enums\ViewPaths\Vendor\Review;
 use App\Http\Middleware\AskWhetherAShopMayAddProducts;
 use App\Http\Middleware\HoldWhatAShopLooksAt;
 use App\Http\Controllers\Vendor\Marketplace\SellerAgreementController;
+use App\Http\Controllers\Vendor\ExchangeController;
+use App\Http\Controllers\Vendor\SecondLookController;
 use App\Http\Controllers\Vendor\Auth\ForgotPasswordController;
 use App\Http\Controllers\Vendor\Auth\LoginController;
 use App\Http\Controllers\Vendor\Auth\RegisterController;
@@ -154,6 +156,8 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                 });
             });
             Route::group(['prefix' => 'refund', 'as' => 'refund.'], function () {
+                Route::post('send-another/{id}', [ExchangeController::class, 'send'])->whereNumber('id')->name('send-another');
+                Route::post('second-look', [SecondLookController::class, 'answer'])->name('second-look');
                 Route::controller(RefundController::class)->group(function () {
                     Route::get('index/{status}', 'index')->name('index');
                     Route::get('details/{id}', 'getDetailsView')->name('details');
@@ -435,6 +439,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                         Route::post('/', 'store')->name('store');
                         Route::post('{id}/cancel', 'cancel')->whereNumber('id')->name('cancel');
                     });
+                    Route::get('commission-invoices/{invoice}', [\App\Http\Controllers\Vendor\Marketplace\CommissionInvoiceController::class, 'show'])->whereNumber('invoice')->name('commission-invoice');
                 });
 
                 // Seller KYC (Phase 3, Stage A): the seller submits identity/business documents and

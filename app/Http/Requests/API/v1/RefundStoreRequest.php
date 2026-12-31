@@ -34,7 +34,8 @@ class RefundStoreRequest extends FormRequest
         return [
             'order_details_id' => 'required|exists:order_details,id',
             'amount' => 'required|numeric|min:0',
-            'refund_reason' => 'required|string',
+            'refund_reason' => 'nullable|required_without:reason_code|string',
+            ...ReturnRequestRules::all(),
             'images.*' => getRulesStringForImageValidation(
                 rules: ['nullable'],
                 skipMimes: ['.svg'],
@@ -50,7 +51,7 @@ class RefundStoreRequest extends FormRequest
             'order_details_id.required' => translate('Order_details_is_required.'),
             'order_details_id.exists' => translate('Invalid_order_details.'),
             'amount.required' => translate('Refund_amount_is_required.'),
-            'refund_reason.required' => translate('refund_reason_is_required'),
+            'refund_reason.required_without' => translate('refund_reason_is_required'),
             'images.*.mimes' => translate('Image_type_must_be_:_'). getFileUploadFormats(skip: ['.svg'], asMessage: true),
             'images.*.max' => translate('Image_size_must_not_exceed') . getFileUploadMaxSize() . 'MB',
         ];

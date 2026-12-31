@@ -3,6 +3,8 @@
 namespace App\Jobs;
 
 use App\Jobs\Concerns\CarriesItsStorefront;
+use App\Listeners\Concerns\QueuedMailDelivery;
+use App\Services\Notification\MessageLanguage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -18,21 +20,22 @@ use Illuminate\Support\Facades\Mail;
  * otherwise be written in the platform's own currency and language. The RECORD is not read here, as it is for a shipment, because this job
  * carries no record — only an address and an already-built mailable.
  *
- * **Nothing in this repository dispatches it.** The queued listeners send their mail through `EmailTemplateTrait::sendingMail()`, so this
- * class is the dormant half of the mail path: it is kept wired rather than left market-blind so that the first caller does not have to know
- * about any of this, and it is recorded as unreachable in the handoff of M-504 rather than quietly deleted.
+ * And it carries the language of the one who gets it, where whoever queued it knows which that is.
  */
 class SendEmailJob implements ShouldQueue
 {
-    use CarriesItsStorefront, Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use CarriesItsStorefront, Dispatchable, InteractsWithQueue, Queueable, QueuedMailDelivery, SerializesModels;
 
-    public function __construct(private readonly mixed $mailTo, private readonly mixed $data)
+    /** @param string|null $language what the one who gets it reads; without it, the language of the worker */
+    public function __construct(private readonly mixed $mailTo, private readonly mixed $data, private readonly ?string $language = null)
     {
         $this->carryTheCurrentStorefront();
     }
 
-    public function handle(): void
+    public function handle(MessageLanguage $words): void
     {
-        Mail::to($this->mailTo)->send($this->data);
+        $send = fn () => Mail::to($this->mailTo)->send($this->data);
+
+        $this->language === null ? $send() : $words->write(language: $this->language, callback: $send);
     }
 }

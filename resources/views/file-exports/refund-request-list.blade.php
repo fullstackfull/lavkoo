@@ -37,7 +37,7 @@
             <td>
                 {{$product->name ?? translate('product_not_found')}}
                 <br>
-                {{translate('qty')}}: {{$item?->orderDetails->qty}}
+                {{translate('qty')}}: {{$item?->quantity ?? $item?->orderDetails->qty}}
             </td>
             <td>
                 {{ orderMoney(order: $item?->orderDetails, amount: $product->unit_price - getProductDiscount(product: (array)$product, price: $product->unit_price)) }}

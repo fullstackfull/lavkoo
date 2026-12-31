@@ -6,6 +6,7 @@ use App\Contracts\Repositories\NotificationRepositoryInterface;
 use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\NotificationRequest;
+use App\Jobs\SendPushToDevices;
 use App\Models\Notification;
 use App\Services\Notification\BroadcastMarkets;
 use App\Services\Notification\ReadersOfABroadcast;
@@ -110,7 +111,7 @@ class NotificationController extends BaseController
 
 
  try {
-            $this->sendPushNotificationToMultipleDevices($this->sellerPhones->tokensOfEveryShop(markets: $markets), [
+            SendPushToDevices::tell(tokens: $this->sellerPhones->tokensOfEveryShop(markets: $markets), data: [
                 'title'       => (string) $notification['title'],
                 'description' => (string) $notification['description'],
                 'image'       => is_string($notification['image'] ?? null) ? $notification['image'] : '',

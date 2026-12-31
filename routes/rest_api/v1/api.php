@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\RestAPI\v1\GuestOrderController;
+use App\Http\Controllers\RestAPI\v1\SecondLookController;
 use App\Http\Controllers\Address\AddressCatalogController;
 use App\Http\Controllers\RestAPI\v1\AppHealthController;
 use App\Http\Controllers\RestAPI\v1\AttributeController;
@@ -425,6 +427,7 @@ Route::get('/cash', function () {
                 Route::get('refund', 'refund_request');
                 Route::post('refund-store', 'store_refund');
                 Route::get('refund-details', 'refund_details');
+                Route::post('refund-second-look', [SecondLookController::class, 'ask']);
                 Route::post('again', 'order_again')->middleware(['storefront', 'storefront.sellable']);
             });
 
@@ -496,6 +499,13 @@ Route::get('/cash', function () {
             Route::get('track-order-details', 'track_order_details_history')->middleware('apiGuestCheck');
             Route::get('cancel-order', 'order_cancel')->middleware('auth:api');
             Route::post('track-order', 'track_order')->middleware('throttle:30,1,track-order');
+        });
+        Route::controller(GuestOrderController::class)->prefix('guest')->group(function () {
+            Route::post('code', 'sendCode')->middleware('throttle:10,1,guest-order-code');
+            Route::post('open', 'open')->middleware('throttle:20,1,guest-order-open');
+            Route::post('show', 'show');
+            Route::post('call-off', 'callOff');
+            Route::post('send-back', 'sendBack');
         });
     });
 

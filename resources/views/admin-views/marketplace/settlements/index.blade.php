@@ -15,6 +15,8 @@
 
         @include('admin-views.marketplace.settlements.partials._chain')
 
+        @include('admin-views.marketplace.settlements.partials._bank-file')
+
         @if ($settlements->isEmpty())
             <x-k.empty scene="receipt" :title="translate('no_settlements_yet')"
                        :text="$status ? translate('no_settlement_stands_here_now_look_at_another_step') : translate('a_statement_is_drawn_for_every_shop_whose_money_is_free_to_be_paid')">

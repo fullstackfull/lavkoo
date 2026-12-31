@@ -8,6 +8,7 @@ use App\Services\AuditLogger;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\WalletPosting;
 use App\Services\Fulfillment\OrderEligibility;
+use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Pos\HowATillCountsASale;
 use App\Services\Settlement\AWalletSaleAtAShopsTill;
@@ -70,6 +71,7 @@ final class CancellationRefund
         private readonly AWalletSaleAtAShopsTill $walletSales,
         private readonly CreditNotes $creditNotes,
         private readonly MoneyHeldUntilDelivery $moneyHeld,
+        private readonly MoneyOwedAfterACancellation $owed,
     ) {
     }
 
@@ -189,11 +191,45 @@ final class CancellationRefund
         return in_array(DB::table('orders')->where('id', $orderId)->lockForUpdate()->value('order_status'), OrderEligibility::CLOSED_STATUSES, true);
     }
 
-    /** Pays what the order this request has just cancelled owes its customer. It is read again since the claim, so no older copy decides. */
-    private function payBack(Order $canceled, string $statusBefore, string $channel, ?LedgerActor $by, ?int $courierId): CancellationRefundOutcome
+    /**
+     * Pays the wallet what a cancelled order still holds because its customer said so, where the rule left it to a person. Once an order, as every other way.
+     *
+     * @throws \App\Exceptions\AuditLineNotWrittenException
+     */
+    public function payIntoTheWalletAsAgreed(Order $order, LedgerActor $by, string $channel): CancellationRefundOutcome
     {
-        $payout = $this->shareOfTheOriginalPayments($canceled);
-        $stored = $this->storedAmountOwedOn(order: $canceled, payout: $payout);
+        return $this->sensitive->performMoneyAction(fn (): CancellationRefundOutcome => DB::transaction(function () use ($order, $by, $channel): CancellationRefundOutcome {
+            if ($this->alreadyGivenBack->forTheOrderHeld($order['id']) !== null) {
+                return new CancellationRefundOutcome(claimed: false);
+            }
+
+            $canceled = $order->fresh();
+            if (!self::mayGoIntoTheWalletIfAgreed($canceled)) {
+                return new CancellationRefundOutcome(claimed: false);
+            }
+
+            $this->payout->hold($order['id']);
+
+            return $this->payBack(canceled: $canceled, statusBefore: self::CANCELED, channel: $channel, by: $by, courierId: null, isAgreed: true);
+        }));
+    }
+
+    /**
+     * What a provider promised to pay later goes back through that provider, so no word of the customer brings it into the wallet.
+     *
+     * @param array<string, mixed>|ArrayAccess<string, mixed> $order
+     */
+    public static function mayGoIntoTheWalletIfAgreed(array|ArrayAccess $order): bool
+    {
+        return $order['order_status'] === self::CANCELED && $order['payment_status'] === 'paid'
+            && WhenACancellationRefundsTheWallet::hasAWalletToPay($order) && !app(BnplMode::class)->concerns((string) $order['payment_method']);
+    }
+
+    /** Pays what the order this request has just cancelled owes its customer. It is read again since the claim, so no older copy decides. */
+    private function payBack(Order $canceled, string $statusBefore, string $channel, ?LedgerActor $by, ?int $courierId, bool $isAgreed = false): CancellationRefundOutcome
+    {
+        $payout = $this->shareOfTheOriginalPayments(order: $canceled, isAgreed: $isAgreed);
+        $stored = $this->storedAmountOwedOn(order: $canceled, payout: $payout, isAgreed: $isAgreed);
         $credit = $this->creditOwedOn(order: $canceled, payout: $payout, stored: $stored);
 
         if ($credit === null) {
@@ -214,6 +250,7 @@ final class CancellationRefund
             // It is the customer's again. What the rule leaves to a person stays held until that person gives it back.
             $this->moneyHeld->take(order: $canceled, amount: $stored);
             $this->creditNotes->afterMoneyWasGivenBack($canceled['id']);
+            $this->owed->afterTheWalletWasPaid(order: $canceled, stored: $stored);
         }
 
         $this->record(order: $canceled, statusBefore: $statusBefore, credit: $credit, paid: $paid, channel: $channel, courierId: $courierId);
@@ -257,10 +294,10 @@ final class CancellationRefund
      * @param array<string, mixed>|ArrayAccess<string, mixed> $order
      * @param array{currency: ?string, amount: ?string, parts: list<array{payment: HeldPayment, stored: Money, amount: Money, throughTheGateway: bool}>}|null $payout
      */
-    private function storedAmountOwedOn(array|ArrayAccess $order, ?array $payout): float
+    private function storedAmountOwedOn(array|ArrayAccess $order, ?array $payout, bool $isAgreed = false): float
     {
         $stored = $payout === null
-            ? WhenACancellationRefundsTheWallet::storedAmountFor($order)
+            ? self::storedAmountFor(order: $order, isAgreed: $isAgreed)
             : Money::sum(array_column($payout['parts'], 'stored'))->toFloat();
 
         return $stored <= 0.0 || $this->alreadyGivenBack->forOrder($order) !== null ? 0.0 : $stored;
@@ -288,13 +325,19 @@ final class CancellationRefund
      * @param array<string, mixed>|ArrayAccess<string, mixed> $order
      * @return array{currency: ?string, amount: ?string, parts: list<array{payment: HeldPayment, stored: Money, amount: Money, throughTheGateway: bool}>}|null
      */
-    private function shareOfTheOriginalPayments(array|ArrayAccess $order): ?array
+    private function shareOfTheOriginalPayments(array|ArrayAccess $order, bool $isAgreed = false): ?array
     {
-        return !WhenACancellationRefundsTheWallet::pays($order) ? null : $this->payout->onCancellation(
+        return !$isAgreed && !WhenACancellationRefundsTheWallet::pays($order) ? null : $this->payout->onCancellation(
             order: $order,
-            onlyTheWallets: WhenACancellationRefundsTheWallet::givesBackOnlyWhatTheWalletPaid($order),
-            storedToday: static fn (): float => WhenACancellationRefundsTheWallet::storedAmountFor($order),
+            onlyTheWallets: !$isAgreed && WhenACancellationRefundsTheWallet::givesBackOnlyWhatTheWalletPaid($order),
+            storedToday: static fn (): float => self::storedAmountFor(order: $order, isAgreed: $isAgreed),
         );
+    }
+
+    /** @param array<string, mixed>|ArrayAccess<string, mixed> $order */
+    private static function storedAmountFor(array|ArrayAccess $order, bool $isAgreed): float
+    {
+        return $isAgreed ? WhatAnOrderStillHolds::of($order)->inAll : WhenACancellationRefundsTheWallet::storedAmountFor($order);
     }
 
     /**

@@ -32,6 +32,7 @@ use App\Services\AuditLogger;
 use App\Services\Documents\SheetWriter;
 use App\Services\Localization\LanguageFileOfTheReader;
 use App\Services\Profiles\ProfileSettings;
+use App\Services\Refund\MoneyOwedAfterACancellation;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffModuleAccess;
 use App\Services\Seo\StorefrontPageMeta;
@@ -478,6 +479,7 @@ class AppServiceProvider extends ServiceProvider
             $sidebarRefundCounts = RefundRequest::selectRaw('status, COUNT(*) as total')
                 ->groupBy('status')
                 ->pluck('total', 'status');
+            $sidebarCancelledOrdersOwed = ($sidebarOrderCounts['canceled'] ?? 0) > 0 ? app(MoneyOwedAfterACancellation::class)->count() : 0;
             // A message to the shop belongs to no country, so the number goes when the role of any country of the employee takes the permission away.
             $sidebarUnseenMessages = app(StaffModuleAccess::class)->noCountryTakesAway(admin: auth('admin')->user(), permissions: ['people'])
                 ? Contact::where('seen', 0)->count()
@@ -486,6 +488,7 @@ class AppServiceProvider extends ServiceProvider
                 'sidebarOrderCounts',
                 'sidebarTotalOrders',
                 'sidebarRefundCounts',
+                'sidebarCancelledOrdersOwed',
                 'sidebarUnseenMessages',
             ));
         });

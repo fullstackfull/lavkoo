@@ -4,6 +4,8 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Events\RefundEvent;
 use App\Exceptions\OrderPaidBackByItsCancellationException;
+use App\Exceptions\InsufficientStockException;
+use App\Http\Requests\API\v1\SecondLookRequest;
 use App\Http\Controllers\Controller;
 use App\Models\DeliveryMan;
 use App\Models\Order;
@@ -33,7 +35,11 @@ use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Refund\ExchangeOfAReturn;
 use App\Services\Refund\MarkingARefundRequestPaid;
+use App\Services\Refund\PiecesOfALine;
+use App\Services\Refund\SecondLookAtARefusal;
+use App\Services\Refund\SecondLookInWords;
 
 /**
  * A customer's refund request, from the seller's side.
@@ -135,6 +141,7 @@ class RefundController extends Controller
         $data['coupon_discount'] = $refundDetailsSummery['coupon_discount'];
         $data['refund_amount'] = $refundDetailsSummery['total_refundable_amount'];
         $data['refund_request'] = $refund_request;
+        $data['second_looks'] = $refund_request->map(static fn (RefundRequest $asked): ?array => app(SecondLookInWords::class)->ofTheShop($asked))->filter()->values();
         $data['referral_discount'] = $refundDetailsSummery['referral_discount'];
         $data['cashier_discount'] = $refundDetailsSummery['cashier_discount'];
         $data['deliveryman_details'] = DeliveryMan::find($order->delivery_man_id);
@@ -181,11 +188,11 @@ class RefundController extends Controller
         // here is not the figure that was credited, and the figure taken back would not be either.
         $reward = app(TheOrdersLoyaltyReward::class);
         $rewardRow = $reward->rowForOrderLine($refund->order_details_id);
-        $loyalty_point = $reward->pointsOfTheLine($rewardRow);
+        $loyalty_point = app(PiecesOfALine::class)->pointsOf(refund: $refund, pointsOfTheLine: $reward->pointsOfTheLine($rewardRow));
 
         // The panels refuse on `refunded` as well as `approved`: a refund that cannot take its points back is the same problem
         // whichever of the two words carries it, and `refunded` is the word that actually moves them.
-        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $refund->order_id), wanted: $loyalty_point)
+        if ($user && WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $refund->order_id), wanted: $loyalty_point)
             && in_array($request->refund_status, ['approved', 'refunded'], true)) {
             return response()->json(['message' => translate('customer_has_not_sufficient_loyalty_point_to_take_refund_for_this_order')], 403);
         }
@@ -288,6 +295,38 @@ class RefundController extends Controller
             return response()->json(['message' => translate('refunded_status_can_not_be_changed') . '!!'], 403);
         }
 
+    }
+
+    /** The other one of an exchange that was accepted, sent from the app of the shop. */
+    public function sendAnother(Request $request, ExchangeOfAReturn $exchange): JsonResponse
+    {
+        $refund = $this->narrowToTheSellersGrantedOrders(RefundRequest::query(), $request->seller['id'])->find($request['refund_request_id']);
+        if ($refund === null) {
+            return response()->json(['errors' => [['code' => 'refund', 'message' => translate('refund_request_not_found')]]], 404);
+        }
+
+        try {
+            $order = $exchange->send(refund: $refund, by: LedgerActor::Seller, byId: $request->seller['id']);
+        } catch (InsufficientStockException) {
+            return response()->json(['message' => translate('this_one_is_not_there_any_more_choose_another_or_ask_for_the_money')], 403);
+        }
+
+        return $order === null
+            ? response()->json(['message' => translate('this_exchange_was_answered_already')], 403)
+            : response()->json(['message' => translate('another_one_was_sent_with_order') . ' ' . $order->id, 'order_id' => $order->id]);
+    }
+
+    /** The shop says its side of a return that the platform looks at again. */
+    public function answerSecondLook(SecondLookRequest $request, SecondLookAtARefusal $secondLook): JsonResponse
+    {
+        $refund = $this->narrowToTheSellersGrantedOrders(RefundRequest::query(), $request->seller['id'])->find($request['refund_request_id']);
+        if ($refund === null) {
+            return response()->json(['errors' => [['code' => 'refund', 'message' => translate('refund_request_not_found')]]], 404);
+        }
+
+        return $secondLook->answer(refund: $refund, message: $request['message'], images: $request->file('images') ?? [])
+            ? response()->json(['message' => translate('the_platform_reads_your_answer_with_the_request')])
+            : response()->json(['message' => translate('this_request_takes_no_answer_any_more')], 403);
     }
 
     /** @return list<string> the money of the sale with it: a list may hold the refunds of several markets */

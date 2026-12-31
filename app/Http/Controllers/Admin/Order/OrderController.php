@@ -20,6 +20,7 @@ use App\Models\OrderEditHistory;
 use App\Services\Approvals\RefundApproval;
 use App\Services\Approvals\SecondApprover;
 use App\Services\CustomerWalletService;
+use App\Services\DeliverySyria\FinishedByTheCourier;
 use App\Services\DigitalProductFileService;
 use App\Services\Loyalty\PointsOfADelivery;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
@@ -174,6 +175,8 @@ class OrderController extends BaseController
         $paymentPaidStatus = Arr::wrap($request['payment_status']);
         $orderStatus = Arr::wrap($request['order_current_status']);
         [$markets, $market, $sorting] = $this->marketAndOrderAsked(request: $request);
+        $courierSays = FinishedByTheCourier::asked($request['courier_says']);
+        $finishedByTheCourier = FinishedByTheCourier::waiting();
 
         $filters = [
             'order_status' => $status === 'all' ? $orderStatus : $status,
@@ -186,6 +189,7 @@ class OrderController extends BaseController
             'seller_id' => $vendorId,
             'seller_is' => $vendorIs,
             'storefront_country' => $market,
+            'courier_says' => $courierSays,
         ];
         $orderAmountSettlement = $request->input('order_amount_settlement', []);
 
@@ -276,6 +280,8 @@ class OrderController extends BaseController
             'orderTypes',
             'deliveryMan',
             'waiting',
+            'courierSays',
+            'finishedByTheCourier',
         ));
     }
 
@@ -486,6 +492,7 @@ class OrderController extends BaseController
         }
 
         [, $market, $sorting] = $this->marketAndOrderAsked(request: $request);
+        $courierSays = FinishedByTheCourier::asked($request['courier_says']);
 
         $filters = [
             'order_status' => $status,
@@ -498,6 +505,7 @@ class OrderController extends BaseController
             'seller_id' => $vendorId,
             'seller_is' => $vendorIs,
             'storefront_country' => $market,
+            'courier_says' => $courierSays,
         ];
 
         $dateType = $request['date_type'];

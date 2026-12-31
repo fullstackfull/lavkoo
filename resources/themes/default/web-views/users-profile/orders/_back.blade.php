@@ -1,5 +1,5 @@
-{{-- What one gets back for a piece, reckoned as on a receipt. What is zero is not printed. --}}
-<div class="lk-receipt lk-getback">
+{{-- What one gets back for a piece, reckoned as on a receipt. What is zero is not printed. `givesBack` is the sum for a part of the pieces, whose line would add up to more. --}}
+<div @class(['lk-receipt', 'lk-getback', 'is-a-part' => isset($givesBack)])>
     <dl>
         <div class="lk-receipt__line"><dt>{{ translate('item_price') }}</dt><dd>{{ webCurrencyConverter(amount: $refundDetailsSummery['product_price'] * $order_details->qty) }}</dd></div>
         @foreach (['product_discount' => 'product_discount', 'coupon_discount' => 'coupon_discount', 'referral_discount' => 'referral_discount'] as $deduction => $label)
@@ -13,6 +13,6 @@
     </dl>
     <div class="lk-receipt__sum">
         <span>{{ $isBack ?? false ? translate('total_refunded_amount') : translate('you_get_back') }}</span>
-        <x-lk.price size="large" :now="webCurrencyConverter(amount: $refundDetailsSummery['total_refundable_amount'])" />
+        <x-lk.price size="large" :now="webCurrencyConverter(amount: $givesBack ?? $refundDetailsSummery['total_refundable_amount'])" written="lk-getback__sum" />
     </div>
 </div>

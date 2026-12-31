@@ -97,7 +97,7 @@
                                 @else
                                     <span class="is-gone" data-k-tip="{{ translate('Product_has_been_deleted') }}"><bdi>{{ $productDetails['name'] ?? translate('product_name_not_found') }}</bdi></span>
                                 @endif
-                                <span class="k-num" dir="ltr">× {{ $refund?->orderDetails?->qty ?? 0 }}</span>
+                                <span class="k-num" dir="ltr">× {{ $refund?->quantity ?? $refund?->orderDetails?->qty ?? 0 }}</span>
                             </p>
                             <p class="k-back__who">
                                 @if ($refund->customer !=null)

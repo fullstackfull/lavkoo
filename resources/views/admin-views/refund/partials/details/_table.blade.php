@@ -52,7 +52,7 @@
             @endif
             @if ($refund->orderDetails->variant)<small>{{ translate('variation') }}: <bdi>{{ $line->variant }}</bdi></small>@endif
         </div>
-        <span class="k-return__many k-num" dir="ltr">× {{ $line->qty }}</span>
+        <span class="k-return__many k-num" dir="ltr">× {{ $refund->quantity ?? $line->qty }}</span>
         @if($refund->orderDetails->digital_file_after_sell)
             @php($downloadPath = $line->digital_file_after_sell_full_url['path'] ?? null)
             <a class="k-btn k-btn--secondary k-btn--sm {{ $downloadPath ? '' : 'download-path-not-found' }}" href="{{ $downloadPath ?: 'javascript:' }}"><x-k.icon name="download" :size="16" /> {{ translate('download') }}</a>

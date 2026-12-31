@@ -5,6 +5,7 @@ namespace App\Services\Platform;
 use App\Http\Middleware\RecordWhatIsDownloaded;
 use App\Http\Middleware\SayHowAPageMayBeUsed;
 use App\Services\Address\MapLookup;
+use App\Services\Coupon\CouponsOfCancelledOrders;
 use App\Services\Coupon\CouponSwitches;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\SignInOfAnApp;
@@ -15,6 +16,17 @@ use App\Services\Privacy\ClosedAccounts;
 use App\Services\Privacy\ConsentRules;
 use App\Services\Privacy\FormerlyClosedAccounts;
 use App\Services\Privacy\ForgottenGuests;
+use App\Services\CourierCash\CashOfCouriers;
+use App\Services\Marketplace\BankFileOfSettlements;
+use App\Services\Marketplace\CalendarOfSettlements;
+use App\Services\Marketplace\CommissionInvoices;
+use App\Services\Marketplace\SettlementDays;
+use App\Services\Refund\ExchangeOfAReturn;
+use App\Services\Refund\GuestOrderKey;
+use App\Services\Refund\PiecesOfALine;
+use App\Services\Refund\ReasonsForAReturn;
+use App\Services\Refund\SecondLookAtARefusal;
+use App\Services\Refund\WhenACancellationRefundsTheWallet;
 use App\Services\Security\WhereAPageMayLoadFrom;
 use Modules\AI\app\Services\AIUsageManagerService;
 
@@ -603,6 +615,44 @@ class PolicyRegistry
                     'type' => 'int', 'default' => 30, 'min' => 1, 'max' => 730,
                     'label' => 'days_a_sellers_reconciliation_looks_back_by_default',
                 ],
+                CashOfCouriers::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'the_sheets_of_couriers_are_laid_beside_the_cash_they_took',
+                    'help' => 'a_page_beside_the_orders_shows_what_each_courier_paid_and_what_it_still_owes_and_no_money_moves',
+                ],
+                CalendarOfSettlements::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'settlements_are_drawn_on_set_days',
+                    'help' => 'on_these_days_a_settlement_is_drawn_and_waits_for_your_approval_nobody_is_paid_by_it_off_draws_every_night_as_before',
+                ],
+                CalendarOfSettlements::RHYTHM => [
+                    'type' => 'choice', 'default' => SettlementDays::WEEKLY, 'options' => SettlementDays::RHYTHMS,
+                    'label' => 'how_often_settlements_are_drawn',
+                    'help' => 'a_shop_can_have_days_of_its_own_on_the_page_of_its_ledger',
+                ],
+                CalendarOfSettlements::WEEKDAY => [
+                    'type' => 'choice', 'default' => 'monday', 'options' => CalendarOfSettlements::WEEKDAYS,
+                    'label' => 'day_of_the_week_for_weekly_settlements',
+                ],
+                CalendarOfSettlements::DAY_OF_MONTH => [
+                    'type' => 'int', 'default' => 1, 'min' => 1, 'max' => SettlementDays::LAST_DAY,
+                    'label' => 'day_of_the_month_for_monthly_settlements',
+                ],
+                BankFileOfSettlements::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'approved_settlements_can_be_taken_out_as_a_bank_file',
+                    'help' => 'the_file_names_the_account_and_the_amount_of_each_shop_and_changes_nothing_here',
+                ],
+                CommissionInvoices::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'the_platform_invoices_its_commission',
+                    'help' => 'each_approved_settlement_gets_one_invoice_in_the_series_of_your_company_ask_your_accountant_whether_your_country_requires_it',
+                ],
+                CommissionInvoices::TAX => [
+                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100,
+                    'label' => 'tax_percent_contained_in_the_commission',
+                    'help' => 'the_invoice_shows_this_tax_inside_the_commission_already_charged_and_charges_nothing_more_zero_shows_no_tax',
+                ],
             ],
         ],
 
@@ -776,6 +826,55 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => false, 'default_from' => [CouponSwitches::class, 'untilTheOwnerDecides'],
                     'label' => 'a_campaign_may_have_coupons_of_its_own',
                     'help' => 'off_the_coupons_of_a_campaign_work_at_any_time_like_every_other_so_stop_those_coupons_first',
+                ],
+            ],
+        ],
+
+        'goods_sent_back' => [
+            'title' => 'orders_called_off_and_goods_sent_back',
+            'help' => 'what_happens_to_money_coupons_and_goods_when_an_order_does_not_stay_with_the_customer',
+            'icon' => 'refresh',
+            'policies' => [
+                WhenACancellationRefundsTheWallet::RULE => [
+                    'type' => 'choice', 'default' => WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY,
+                    'default_from' => [WhenACancellationRefundsTheWallet::class, 'untilTheOwnerDecides'],
+                    'options' => WhenACancellationRefundsTheWallet::RULES,
+                    'label' => 'what_happens_to_the_money_of_a_paid_order_that_is_called_off',
+                    'help' => 'in_the_european_union_only_what_the_wallet_paid_goes_there_by_itself_the_rest_waits_for_you_on_a_list',
+                ],
+                CouponsOfCancelledOrders::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_coupon_may_be_used_again_when_its_order_is_called_off',
+                    'help' => 'off_a_coupon_that_works_once_is_lost_with_the_order_it_was_used_on',
+                ],
+                PiecesOfALine::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_customer_may_send_back_some_of_the_pieces_of_a_line',
+                    'help' => 'off_a_line_is_always_sent_back_as_a_whole',
+                ],
+                ReasonsForAReturn::LIST_IS_USED => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_customer_chooses_the_reason_from_a_list',
+                    'help' => 'off_a_customer_writes_the_reason_in_their_own_words',
+                ],
+                ReasonsForAReturn::LIST => [
+                    'type' => 'multi_choice', 'default' => ReasonsForAReturn::TO_BEGIN_WITH, 'options' => ReasonsForAReturn::ALL,
+                    'label' => 'the_reasons_on_the_list',
+                ],
+                ExchangeOfAReturn::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_customer_may_ask_for_another_one_in_the_place_of_the_money',
+                    'help' => 'an_accepted_exchange_becomes_a_second_order_that_costs_nothing',
+                ],
+                SecondLookAtARefusal::DAYS => [
+                    'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 90,
+                    'label' => 'days_in_which_a_customer_may_ask_the_platform_to_look_at_a_refused_return_again',
+                    'help' => 'zero_and_the_answer_of_the_shop_is_the_last_one',
+                ],
+                GuestOrderKey::RULE => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_guest_may_call_off_an_order_and_send_goods_back',
+                    'help' => 'after_a_code_that_goes_to_the_phone_and_the_e_mail_of_the_order',
                 ],
             ],
         ],

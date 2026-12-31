@@ -1,4 +1,18 @@
 {
+    "resources/views/admin-views/refund/cancelled-orders.blade.php": {
+        "name": "Cancelled orders",
+        "kind": "page",
+        "windows": [
+            "'cancelled-order-' . $order->id"
+        ],
+        "forms": [
+            "admin.refund-section.refund.cancelled-orders.give-back"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A list of what is owed: each order stands with its amount large at the start, whose it is and why it waits beside it, how it was paid, and a fold that takes the word of whoever gave the money back."
+    },
     "resources/views/admin-views/refund/details.blade.php": {
         "name": "Refund details",
         "kind": "page",
@@ -10,9 +24,11 @@
             "rejectModal-{{ $refund['id'] }}"
         ],
         "forms": [
-            "admin.refund-section.refund.refund-status-update"
+            "admin.refund-section.refund.refund-status-update",
+            "to its own address"
         ],
-        "fields": 5,
+        "fields": 6,
+        "uploads": 1,
         "old look": 0,
         "state": "composed",
         "composed": "A road from the customer's door back to the shop with the moment of each stop; on a light table the customer's photographs, words and the product; a dark pane with the sum that goes back, how it is made up line by line, and three different answers with their own windows; the pictures open in one gallery."

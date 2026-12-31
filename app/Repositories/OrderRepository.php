@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderExpectedDeliveryHistory;
 use App\Models\Product;
+use App\Services\DeliverySyria\FinishedByTheCourier;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\InventoryService;
@@ -296,6 +297,7 @@ class OrderRepository implements OrderRepositoryInterface
                         $dq->where('seller_id', $filters['whereHas_deliveryMan']);
                     });
                 }
+            )->when(isset($filters['courier_says']), fn ($query) => FinishedByTheCourier::narrow(orders: $query, report: $filters['courier_says'])
             )->when(isset($filters['has_order_edit_settlement']), function ($query) use ($filters) {
                 $settlements = $filters['has_order_edit_settlement'];
                 $hasDue = in_array('due', $settlements, true);
@@ -409,6 +411,7 @@ class OrderRepository implements OrderRepositoryInterface
             )->when(!empty($whereIn['order_type']), function ($query) use ($whereIn) {
                     $query->whereIn('order_type', $whereIn['order_type']);
                 }
+            )->when(isset($filters['courier_says']), fn ($query) => FinishedByTheCourier::narrow(orders: $query, report: $filters['courier_says'])
             )->when(isset($filters['has_order_edit_settlement']), function ($query) use ($filters) {
                 $settlements = $filters['has_order_edit_settlement'];
                 $hasDue = in_array('due', $settlements, true);
