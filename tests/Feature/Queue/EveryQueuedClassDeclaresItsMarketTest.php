@@ -95,7 +95,7 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
         ],
         \App\Jobs\SendEmailJob::class => [
             'market' => self::THE_DISPATCHING_REQUEST,
-            'reason' => 'A mailable renders in the worker, so its amounts and links are the market\'s. It carries no record to read a market off. Nothing in this repository dispatches it.',
+            'reason' => 'A mailable renders in the worker, so its amounts and links are the market\'s. It carries no record to read a market off. Two screens dispatch it, for the letter that says what points became.',
         ],
         \App\Jobs\SendPushToDevices::class => [
             'market' => self::THE_DISPATCHING_REQUEST,
@@ -312,10 +312,10 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
      * the other option and is not taken here either: the queued-class count above is what three criteria are measured against, and
      * {@see \Tests\Support\StaffJobInventory} names this class.
      */
-    public function test_nothing_in_the_application_dispatches_the_one_queued_class_declared_unreachable(): void
+    public function test_only_the_letter_about_points_goes_by_the_job_that_carries_a_built_letter(): void
     {
         $this->assertStringContainsString(
-            'Nothing in this repository dispatches it.',
+            'Two screens dispatch it',
             self::WHERE_ITS_MARKET_COMES_FROM[\App\Jobs\SendEmailJob::class]['reason'],
             'this test enforces that sentence, so it has to still be the claim',
         );
@@ -342,9 +342,9 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
         sort($mentions);
 
         $this->assertSame(
-            [],
+            ['app/Http/Controllers/RestAPI/v1/UserLoyaltyController.php', 'app/Http/Controllers/Web/UserLoyaltyController.php'],
             $mentions,
-            'SendEmailJob is declared unreachable: a caller makes that declaration false and raises the language, account, currency and attempt-log questions in this test\'s docblock',
+            'SendEmailJob is for the letter about points alone: another caller raises the language, account, currency and attempt-log questions in this test\'s docblock',
         );
     }
 

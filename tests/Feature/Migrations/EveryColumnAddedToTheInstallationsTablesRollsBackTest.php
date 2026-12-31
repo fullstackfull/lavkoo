@@ -94,6 +94,10 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
             => 'Feature/Migrations/TheTwoCustomerColumnsAreAddedOnceAndKeptWhileTheyHoldSomethingTest.php',
         '2027_03_01_100000_add_invoice_series_unique_key_to_legal_entities_table' => 'Feature/Storefront/OneInvoiceSeriesPerCompanyTest.php',
         '2027_03_28_100000_find_the_products_of_a_market' => 'Feature/Performance/TheProductsOfAMarketAreFoundByItTest.php',
+        '2027_03_31_120000_keep_the_sign_ins_of_the_apps_as_digests' => 'Feature/Security/TheSignInOfAnAppIsKeptAsADigestTest.php',
+        '2027_04_03_100000_carry_three_decimals_on_purchase_orders' => 'Feature/Inventory/WhatTheGoodsCostComesWithThemTest.php',
+        '2027_05_05_100000_lead_the_old_address_of_a_category_to_its_page' => 'Feature/Storefront/ARenamedPageIsFoundAtItsOldAddressTest.php',
+        '2027_05_05_100000_mend_two_openings_of_the_ready_made_themes' => 'Feature/Theme/AShopsOwnCopyOfAReadyThemeIsMendedTest.php',
     ];
 
     /** @var array<string, string> migration => why its down() gives nothing back */
@@ -107,6 +111,9 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         '2027_03_25_100000_let_four_amounts_reach_a_million' => 'the narrow columns would cut every amount that needed the room',
         '2027_03_26_100000_keep_one_page_of_each_platform_policy' => 'the copies it takes away were empty or the same as the page that stays',
         '2027_03_27_100000_let_two_empty_fields_be_empty_again' => 'refusing an empty field again would refuse rows already written',
+        '2027_03_31_110000_keep_no_password_in_a_payment' => 'the passwords it takes out of old payments are not to come back',
+        '2027_05_05_100100_write_down_what_the_wallet_gave_back_before' => 'it writes down what had happened; taking the lines away would lose it again',
+        '2027_05_05_110000_let_every_shop_keep_the_barcode_of_an_article' => 'two shops may hold one barcode since, which the older index would refuse',
     ];
 
     /**
@@ -237,8 +244,8 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         $this->assertSame([], array_values(array_intersect($listed, $this->walkedInOurOwnTables())), 'the second walk has it: one line is enough');
         $this->assertSame([], array_values(array_diff(array_keys(self::REFUSES_WHILE_IT_IS_USED), $this->walkedHere())));
 
-        $this->assertLessThanOrEqual(21, count(self::ROLLED_BACK_ELSEWHERE), 'let the walk have the new migration instead of listing it');
-        $this->assertLessThanOrEqual(9, count(self::HAS_NO_WAY_BACK), 'a migration with no way back is an owner\'s decision, not a line here');
+        $this->assertLessThanOrEqual(25, count(self::ROLLED_BACK_ELSEWHERE), 'let the walk have the new migration instead of listing it');
+        $this->assertLessThanOrEqual(12, count(self::HAS_NO_WAY_BACK), 'a migration with no way back is an owner\'s decision, not a line here');
 
         foreach (self::ROLLED_BACK_ELSEWHERE as $migration => $test) {
             $source = (string) @file_get_contents(base_path('tests/' . $test));

@@ -146,6 +146,7 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
         'POST admin/orders/delivery-syria/dispatch' => 'uses the stored key to send a parcel',
         'POST admin/products/approve-status' => 'reads the token of a device to send it a message',
         'POST admin/products/deny' => 'reads the token of a device to send it a message',
+        'POST admin/profiles/members/invite' => 'makes an account with a password nobody knows; the person chooses one behind the link',
         'POST admin/profiles/members/{member}/stop' => 'empties what a member signed in with and gives nothing',
         'POST admin/sales-channels/accounts/{account}/product-group/members' => 'uses the stored key to change a listing',
         'POST admin/sales-channels/orders/{mapping}/dispatch' => 'uses the stored key to send a parcel',

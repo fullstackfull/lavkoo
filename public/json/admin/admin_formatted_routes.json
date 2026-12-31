@@ -146,6 +146,39 @@
         "type": "page"
     },
     {
+        "page_title": "messages_to_customers",
+        "page_title_value": "messages_to_customers",
+        "key": "YWRtaW4vY3VzdG9tZXItbWVzc2FnZXM=",
+        "uri": "admin/customer-messages",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/customer-messages/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "groups_and_newsletter",
+        "page_title_value": "groups_and_newsletter",
+        "key": "YWRtaW4vY3VzdG9tZXItbWVzc2FnZXMvZ3JvdXBz",
+        "uri": "admin/customer-messages/groups",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/customer-messages/groups/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "advertising",
+        "page_title_value": "advertising",
+        "key": "YWRtaW4vYWR2ZXJ0aXNpbmc=",
+        "uri": "admin/advertising",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/advertising/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "Meta_App_Tracking",
         "page_title_value": "Meta_App_Tracking",
         "key": "YWRtaW4vbWV0YS1hcHA=",
@@ -208,6 +241,17 @@
         "uri_count": 3,
         "method": "GET",
         "view": "admin-views/settings/features",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "the_shop_from_the_phone",
+        "page_title_value": "the_shop_from_the_phone",
+        "key": "YWRtaW4vc2V0dGluZ3MvcGhvbmUtYWNjZXNz",
+        "uri": "admin/settings/phone-access",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/settings/phone-access",
         "priority": 2,
         "type": "page"
     },
@@ -289,6 +333,17 @@
         "type": "page"
     },
     {
+        "page_title": "cash_that_couriers_owe",
+        "page_title_value": "cash_that_couriers_owe",
+        "key": "YWRtaW4vb3JkZXJzL2NvdXJpZXItY2FzaA==",
+        "uri": "admin/orders/courier-cash",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/courier-cash/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "pay_later_payments_that_need_a_person",
         "page_title_value": "pay_later_payments_that_need_a_person",
         "key": "YWRtaW4vb3JkZXJzL3BheS1sYXRlci1wcm9taXNlcw==",
@@ -307,6 +362,17 @@
         "uri_count": 3,
         "method": "GET",
         "view": "admin-views/attribute/view",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "what_products_tell",
+        "page_title_value": "what_products_tell",
+        "key": "YWRtaW4vcHJvZHVjdC1mYWN0cw==",
+        "uri": "admin/product-facts",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/product-facts/index",
         "priority": 2,
         "type": "page"
     },
@@ -443,6 +509,17 @@
         "type": "page"
     },
     {
+        "page_title": "lists_to_fetch",
+        "page_title_value": "lists_to_fetch",
+        "key": "YWRtaW4vbG9uZy1zaGVldHM=",
+        "uri": "admin/long-sheets",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/long-sheets/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "inhouse_product_sale_Report",
         "page_title_value": "inhouse_product_sale_Report",
         "key": "YWRtaW4vcmVwb3J0L2luaG91c2UtcHJvZHVjdC1zYWxl",
@@ -549,6 +626,17 @@
         "uri_count": 3,
         "method": "GET",
         "view": "admin-views/marketplace/product-moderation",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "changes_of_approved_products",
+        "page_title_value": "changes_of_approved_products",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvcHJvZHVjdC1jaGFuZ2Vz",
+        "uri": "admin/marketplace/product-changes",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/product-changes/index",
         "priority": 2,
         "type": "page"
     },
@@ -949,6 +1037,50 @@
         "type": "page"
     },
     {
+        "page_title": "questions_about_the_products",
+        "page_title_value": "questions_about_the_products",
+        "key": "YWRtaW4vcmV2aWV3cy9xdWVzdGlvbnM=",
+        "uri": "admin/reviews/questions",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/reviews/questions",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "pages_nobody_uses",
+        "page_title_value": "pages_nobody_uses",
+        "key": "YWRtaW4vcHJvZmlsZXMvcXVpZXQ=",
+        "uri": "admin/profiles/quiet",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/profiles/quiet",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "settings_of_a_country_and_of_a_theme",
+        "page_title_value": "settings_of_a_country_and_of_a_theme",
+        "key": "YWRtaW4vcHJvZmlsZXMvc3RlcHM=",
+        "uri": "admin/profiles/steps",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/profiles/steps",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "these_settings_as_a_file",
+        "page_title_value": "these_settings_as_a_file",
+        "key": "YWRtaW4vcHJvZmlsZXMvc2V0dGluZ3MtZmlsZQ==",
+        "uri": "admin/profiles/settings-file",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/profiles/settings-file",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "types_and_their_names",
         "page_title_value": "types_and_their_names",
         "key": "YWRtaW4vcHJvZmlsZXMvdHlwZXM=",
@@ -967,6 +1099,17 @@
         "uri_count": 3,
         "method": "GET",
         "view": "admin-views/profiles/members",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "compare_people",
+        "page_title_value": "compare_people",
+        "key": "YWRtaW4vcHJvZmlsZXMvY29tcGFyaXNvbg==",
+        "uri": "admin/profiles/comparison",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/profiles/compared",
         "priority": 2,
         "type": "page"
     },
@@ -2100,6 +2243,17 @@
         "uri_count": 3,
         "method": "GET",
         "view": "admin-views/pages-and-media/help-topics/list",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "called_off_and_not_paid_back",
+        "page_title_value": "called_off_and_not_paid_back",
+        "key": "YWRtaW4vcmVmdW5kLXNlY3Rpb24vcmVmdW5kL2NhbmNlbGxlZC1vcmRlcnM=",
+        "uri": "admin/refund-section/refund/cancelled-orders",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/refund/cancelled-orders",
         "priority": 2,
         "type": "page"
     },

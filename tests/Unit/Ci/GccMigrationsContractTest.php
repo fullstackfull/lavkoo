@@ -69,6 +69,11 @@ class GccMigrationsContractTest extends TestCase
 
     /** A migration that drops, renames or changes on the way up, and why that is what the change needed. */
     private const NOT_EXPAND_ONLY = [
+        '2027_04_03_100000_carry_three_decimals_on_purchase_orders.php'
+            => 'widens the scale of four amounts of an order to a supplier (24,2 -> 25,3), so that a cost of 1.375 is kept as it is; widening a decimal '
+            . 'loses nothing (100.00 becomes 100.000), and the columns are written by code that was there before',
+        '2027_05_04_100000_give_people_a_commission_and_books_of_their_own.php'
+            => 'one order may be shared by two people: the wide unique key is laid before the narrow one goes, so no row stands without a key at any moment',
         '2027_03_27_100000_let_two_empty_fields_be_empty_again.php'
             => 'lets two columns be empty that refused it, so every write the code before it makes is still taken and no row changes; a column '
             . 'beside them could not do it, because the existing writers write these',

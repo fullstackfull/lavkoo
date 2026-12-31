@@ -76,6 +76,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_WORDS_ARE_CHOSEN_IN_THE_PART = 'The question still stands there, now where the part takes its words, or as a value.';
 
+    private const TWO_MORE_RIGHTS_ANSWER_HERE = 'the same address, name and guards; whoever holds the right to the commissions of people or to marketing finds what waits for them here as well';
+
+    private const A_NUMBER_THE_SHOP_TYPED = 'the shop typed between which two numbers the page would say people are looking at a product; the number is counted now, or not said';
+
     private const A_BAR_THAT_NEVER_MOVED = 'The drawers of the file room had a bar for the way up that no script ever moved, the form is sent by the browser.';
 
     private const ONE_SWITCH_FOR_ALL_THE_SHEETS = 'custom.js opens the sheet of a language by the id of its tab; the second way did the same once more.';
@@ -474,6 +478,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const WHAT_A_RULE_IS_FOR_IS_FOUND_BY_ITS_NAME = 'the product, the shop and the category are found by name; marketplace/partials/_what-a-rule-is-for draws the field with the name the page gives it, and the number is sent as before';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/business-settings/product-settings.blade.php :: field product_live_viewers_max' => self::A_NUMBER_THE_SHOP_TYPED,
+        'resources/views/admin-views/business-settings/product-settings.blade.php :: field product_live_viewers_min' => self::A_NUMBER_THE_SHOP_TYPED,
+        'resources/views/admin-views/business-settings/product-settings.blade.php :: setting product_live_viewers_max' => self::A_NUMBER_THE_SHOP_TYPED,
+        'resources/views/admin-views/business-settings/product-settings.blade.php :: setting product_live_viewers_min' => self::A_NUMBER_THE_SHOP_TYPED,
         'resources/themes/default/auction/layouts/auction-app.blade.php :: when $web_config[\'flash_deals\'] && count($web_config[\'flash_deals_products\']) > 0' => self::A_REQUEST_ASKS_ONLY_WHETHER_THERE_IS_ANY,
         'resources/themes/default/layouts/front-end/app.blade.php :: when $web_config[\'flash_deals\'] && count($web_config[\'flash_deals_products\']) > 0' => self::A_REQUEST_ASKS_ONLY_WHETHER_THERE_IS_ANY,
         'resources/views/admin-views/marketplace/category-governance.blade.php :: field required_attributes' => self::EACH_CATEGORY_IS_A_BOUGH,
@@ -2781,6 +2789,9 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     ];
 
     private const ROUTES_CHANGED_ON_PURPOSE = [
+        'GET admin/marketplace/approvals | admin.marketplace.approvals.index | web, admin, actch:admin_panel, module:marketplace,people,orders,3rd_party_setup,system_settings,business_settings,sales_channels,operational_costs,storefront_lifecycle,storefront_default' => self::TWO_MORE_RIGHTS_ANSWER_HERE,
+        'POST admin/marketplace/approvals/{id}/approve | admin.marketplace.approvals.approve | web, admin, actch:admin_panel, module:marketplace,people,orders,3rd_party_setup,system_settings,business_settings,sales_channels,operational_costs,storefront_lifecycle,storefront_default' => self::TWO_MORE_RIGHTS_ANSWER_HERE,
+        'POST admin/marketplace/approvals/{id}/reject | admin.marketplace.approvals.reject | web, admin, actch:admin_panel, module:marketplace,people,orders,3rd_party_setup,system_settings,business_settings,sales_channels,operational_costs,storefront_lifecycle,storefront_default' => self::TWO_MORE_RIGHTS_ANSWER_HERE,
         'POST digital-product-download-otp-verify | digital-product-download-otp-verify | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck' => self::ANSWERS_A_FEW_TIMES_A_MINUTE,
         'GET api/platform-admin/v1/alerts | platform_admin.alerts.view | platform_admin, platform_admin_auth, platform_admin_can:alerts' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
         'GET api/platform-admin/v1/alerts/{id} | platform_admin.alerts.entities | platform_admin, platform_admin_auth, platform_admin_can:alerts' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,

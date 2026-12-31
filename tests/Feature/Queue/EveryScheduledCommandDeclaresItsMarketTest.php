@@ -3,6 +3,8 @@
 namespace Tests\Feature\Queue;
 
 use App\Console\ScheduleDefinition;
+use App\Services\Coupon\CouponsOfAGroup;
+use App\Services\Platform\PolicyRegistry;
 use App\Services\Staff\StaffMarketScreens;
 use App\Services\Staff\StaffModuleAccess;
 use Illuminate\Console\Scheduling\Schedule;
@@ -719,6 +721,12 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
      */
     private const WHOSE_A_SCREEN_IS = StaffMarketScreens::class;
 
+    /**
+     * Two more the scan does not follow. Each names every rule or every coupon of the shop, the pause among them, and is asked by a command for one of them only:
+     * followed through them, twenty commands would be said to ask for the pause because a page beside them does.
+     */
+    private const NAMES_THEM_ALL = [PolicyRegistry::class, CouponsOfAGroup::class];
+
     /** The class the readers belong to: a chain that calls a common-named one names this too, as an import, a type or a `::`. */
     private const THE_LIFECYCLE = 'StorefrontLifecycle';
 
@@ -1012,7 +1020,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
             $seen[$file] = true;
 
             foreach ($this->classesNamedIn((string) file_get_contents($file)) as $class) {
-                $next = $class === self::WHOSE_A_SCREEN_IS ? null : $this->fileOfOurOwn($class);
+                $next = in_array($class, [self::WHOSE_A_SCREEN_IS, ...self::NAMES_THEM_ALL], true) ? null : $this->fileOfOurOwn($class);
 
                 if ($next !== null && !isset($seen[$next])) {
                     $queue[] = $next;
