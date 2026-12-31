@@ -1142,6 +1142,11 @@
             "scope": "customer",
             "by": "customer_id"
         },
+        "closed_customer_accounts": {
+            "scope": "customer",
+            "by": "customer_id",
+            "why": "Which customer accounts were closed, and when: a number and a date, and nothing of the person. A customer is one across every market, so the row names no country."
+        },
         "customer_registration_claims": {
             "scope": "customer",
             "by": "identity",
