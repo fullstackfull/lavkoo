@@ -683,8 +683,8 @@ class PaymentController extends Controller
 
     public function customer_add_to_fund_request(Request $request): JsonResponse|Redirector|RedirectResponse
     {
-        // Money added to a wallet that is off is written down nowhere, so it is not taken.
-        if (getWebConfig(name: 'add_funds_to_wallet') != 1 || getWebConfig(name: 'wallet_status') != 1) {
+        // Money added to a wallet that was switched off is written down nowhere, so it is not taken.
+        if (getWebConfig(name: 'add_funds_to_wallet') != 1 || (getWebConfig(name: 'wallet_status') ?? 1) != 1) {
             if (in_array($request['payment_request_from'], ['app'])) {
                 return response()->json(['message' => 'Add funds to wallet is deactivated'], 403);
             }
