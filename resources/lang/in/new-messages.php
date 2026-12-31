@@ -14270,4 +14270,6 @@ return [
 	'features_connections' => 'जुड़ाव',
 	'features_safety' => 'सुरक्षा',
 	'your_sign_in_is_over_sign_in_again' => 'आपका साइन-इन समाप्त हो गया है। फिर से साइन इन करें।',
+	'return_it_or_ask_the_administration_to_return_it' => 'ग्राहक को अंतर लौटाकर यहाँ दर्ज करें, या प्रशासन से लौटाने को कहें',
+	'the_customer_pays_the_difference_in_cash_record_it_once_you_have_it' => 'ग्राहक अंतर नकद देता है। पैसा मिलने पर दर्ज करें',
 ];

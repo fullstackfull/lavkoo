@@ -263,6 +263,9 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                     Route::post('edit-order-submit', 'submitEditOrder');
                     Route::post('edit-order-validation', 'checkEditOrderValidation');
                     Route::post('assign-order-in-cod', 'assignOrderInCOD');
+                    // The two ways a difference is settled for good, by the service of the panel's own buttons.
+                    Route::post('return-amount-to-customer', 'returnAmountToCustomer');
+                    Route::post('due-amount-mark-as-paid', 'markDueAmountAsPaid');
                 });
             });
         });

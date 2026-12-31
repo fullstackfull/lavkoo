@@ -28,21 +28,20 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderEditHistory;
 use App\Models\ReferralCustomer;
-use App\Services\CustomerWalletService;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Referral\WhatAReferralRewardPays;
 use App\Services\Storefront\MarketOfASettingsRow;
-use App\Services\Wallet\WalletCreditRefused;
 use App\Services\DeliveryCountryCodeService;
 use App\Services\DeliveryManWalletService;
 use App\Services\DigitalProductFileService;
 use App\Services\OrderAddressUpdateService;
-use App\Services\OrderEditReturnAmountService;
 use App\Services\OrderEditService;
 use App\Services\OrderService;
 use App\Services\OrderStatusHistoryService;
 use App\Services\Orders\OrderAtAGlance;
+use App\Services\Orders\SettlingAnEditedOrder;
+use App\Services\Orders\TheDifferenceIsNotSettled;
 use App\Services\Panel\OrderOfAList;
 use App\Services\Referral\ReferralRewardService;
 use App\Traits\CustomerTrait;
@@ -57,7 +56,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\View as PdfView;
 use Illuminate\Validation\ValidationException;
@@ -74,12 +72,8 @@ use App\Services\Vendor\ParcelsOnTheTable;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Refund\CancellationRefund;
 use App\Services\Refund\ThePaymentsCannotGiveThisBack;
-use App\Services\Refund\WhatAnEditGivesBack;
-use App\Services\Settlement\MoneyHeldUntilDelivery;
 use App\Services\Loyalty\PointsOfADelivery;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
-use App\Services\Money\DecimalAmount;
-use App\Services\Refund\RefundClaims;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Payments\DeliveryMoneyFacts;
 use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
@@ -108,10 +102,9 @@ class OrderController extends BaseController
         private readonly DigitalProductFileService                  $digitalFiles,
         private readonly ReferralRewardService                      $referralRewards,
         private readonly CancellationRefund                         $cancellationRefund,
-        private readonly WhatAnEditGivesBack                        $editReturn,
-        private readonly MoneyHeldUntilDelivery                     $moneyHeld,
         private readonly ParcelsOnTheTable                          $parcels,
         private readonly NextStepOfAParcel                          $nextStep,
+        private readonly SettlingAnEditedOrder                      $settling,
     )
     {
     }
@@ -261,14 +254,10 @@ class OrderController extends BaseController
         ]);
     }
 
-    public function orderReturnAmountToCustomer(Request $request, CustomerWalletService $customerWalletService, OrderEditReturnAmountService $orderEditReturnAmountService, RefundClaims $claims): RedirectResponse
+    public function orderReturnAmountToCustomer(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'order_id' => 'required|exists:orders,id',
-            'amount' => 'required|numeric|min:1',
-            'order_return_payment_method' => 'required|string|in:wallet,manually',
-            'order_return_payment_note' => 'required|string|max:255',
-        ]);
+        $validated = $request->validate(SettlingAnEditedOrder::RETURN_RULES);
+
         try {
             // Scope to the signed-in seller's own order — without it a seller could pass another
             // vendor's order id and debit THAT vendor's wallet (cross-vendor forced disbursement).
@@ -277,105 +266,19 @@ class OrderController extends BaseController
                 ToastMagic::error(translate('Order_not_found'));
                 return redirect()->back();
             }
-            /*
-             * The amount as the DRIVER returned it, not as the model casts it. `edit_due_amount` and
-             * `edit_return_amount` are cast to float so they reach an API response as numbers like their eleven money
-             * siblings -- but a float is not a decimal, and every sum below has to be the stored one to the last
-             * digit. `getRawOriginal()` is the text the column holds, unaffected by the cast, so the money path here
-             * is byte for byte what it was before the cast existed.
-             */
-            $returnAmount = $order->getRawOriginal('edit_return_amount');
-
-            /*
-             * The amount in front of the operator must be the amount the order owes -- compared as MONEY, not as
-             * text. `!==` was true of two spellings of one amount: the column answers `"50.50"` as a DECIMAL(16,2),
-             * `"50.50000000000000000000"` once `2026_05_07_000001` has widened it, and `50.5` on SQLite or through a
-             * cast attribute, while the form posts whatever the page rendered. It held only while nothing on either
-             * side was cast, and a legitimate return was refused the moment the two spellings differed.
-             *
-             * This is a read, not the concurrency guard: `claimReturnAmount()` below is what makes a second
-             * submission of this screen pay nothing, and it compares in SQL. And no amount here is ever paid -- every
-             * sum that moves below is `$returnAmount`, the stored text.
-             */
-            if (!DecimalAmount::same($validated['amount'], $returnAmount)) {
-                ToastMagic::error(translate('Return_amount_must_be_equal_to_return_amount'));
-                return redirect()->back();
-            }
-            if ($validated['order_return_payment_method'] === 'wallet' && app(BnplOrderDesk::class)->open($order) !== null) {
-                ToastMagic::error(translate('this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually'));
-                return redirect()->back();
-            }
-            DB::beginTransaction();
-
-            // RF-03, the vendor panel's half: the amount is claimed by zeroing it before the money moves. See the admin handler.
-            if (!$claims->claimReturnAmount(orderId: $validated['order_id'], amount: $returnAmount)) {
-                DB::rollBack();
-                ToastMagic::error(translate('Return_amount_must_be_equal_to_return_amount'));
-                return redirect()->back();
-            }
-
-            // D1-10: taken out of what the order's payments still hold. See the admin handler.
-            $payout = $this->editReturn->take(order: $order, stored: $returnAmount, by: $validated['order_return_payment_method']);
-
-            if ($validated['order_return_payment_method'] == "wallet") {
-                // The customer is the one the ORDER names, as the admin handler has always read it. This screen read
-                // `Helpers::getCustomerInformation($request)` instead, which answers the signed-in CUSTOMER of the request — a seller's
-                // request never has one, so it answered 'offline', the wallet branch never ran and the seller's earnings were never
-                // reduced, while the amount owed was cleared and the order total lowered all the same. The customer's money was erased
-                // without being paid, every time a vendor returned an amount to a wallet.
-                if ($order['is_guest'] || empty($order['customer_id'])) {
-                    DB::rollBack();
-                    ToastMagic::error(translate('Amount_returned_currently_not_possible_to_wallet'));
-                    return redirect()->back();
-                }
-
-                // Out of what the platform holds of the order, and not out of the shop's earnings: the delivery pays the shop only for the goods that are left,
-                // so a shop charged for the return as well would pay it twice. What a shop says it handed over itself leaves the money where it is.
-                $this->moneyHeld->take(order: $order, amount: $returnAmount);
-
-                $posting = $this->editReturn->posting(payout: $payout, order: $order, stored: $returnAmount);
-                $walletCredit = $posting === null ? null : CustomerWalletWriter::write(
-                    customerId: $order['customer_id'],
-                    posting: $posting,
-                    origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Seller),
-                );
-                if ($walletCredit === false) {
-                    throw new WalletCreditRefused(customerId: $order['customer_id'], amount: (float) $returnAmount);
-                }
-            }
-
-            $data = $orderEditReturnAmountService->getReturnAmountData($validated, $returnAmount);
-            $data += [
-                'edit_by' => 'seller',
-                'edited_user_id' => auth('seller')->id(),
-                'edited_user_name' => auth('seller')->user()?->f_name . ' ' . auth('seller')->user()?->l_name,
-            ];
-
-            $this->orderEditHistoryRepo->updateWhere(params: ['id' => $order?->latestEditHistory['id']], data: $data);
-            // `edit_return_amount` is not written again: the claim above has already zeroed it.
-            $this->orderRepo->updateWhere(params: ['id' => $validated['order_id']], data: [
-                'order_amount' => ($order['order_amount'] - $returnAmount),
-            ]);
-
-            DB::commit();
-            $customer = $this->customerRepo->getFirstWhere(params: ['id' => $order['customer_id']]);
-            $customerWalletService->sendPushNotificationMessage(request: $request, customer: $customer);
+            $this->settling->giveBack(order: $order, asked: $validated, seller: auth('seller')->user());
             ToastMagic::success(translate('Amount_returned_successfully'));
-            return redirect()->back();
-        } catch (ThePaymentsCannotGiveThisBack $refusal) {
-            DB::rollBack();
+        } catch (TheDifferenceIsNotSettled|ThePaymentsCannotGiveThisBack $refusal) {
             ToastMagic::error($refusal->getMessage());
-            return redirect()->back();
         } catch (\Throwable $exception) {
-            DB::rollBack();
             report($exception);
             ToastMagic::error(translate('Failed_to_return_amount_'));
-            return redirect()->back();
         }
 
+        return redirect()->back();
     }
 
-    public function orderDueAmountMarkAsPaid(Request $request)
+    public function orderDueAmountMarkAsPaid(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'order_id' => 'required|exists:orders,id',
@@ -386,41 +289,17 @@ class OrderController extends BaseController
             ToastMagic::error(translate('Order_not_found'));
             return back();
         }
-        if ($order->payment_status === 'paid') {
-            ToastMagic::error(translate('Order_already_paid'));
-            return back();
-        }
-        if ($refusal = WhoConfirmsAPayment::refusal(order: $order)) {
-            ToastMagic::error($refusal);
-            return back();
-        }
+
         try {
-            app(WhoConfirmsAPayment::class)->recordPaid(order: $order, write: function () use ($order, $validated): void {
-                $order->update([
-                    'payment_status' => 'paid',
-                    'edit_due_amount' => 0,
-                ]);
-                $this->orderEditHistoryRepo->add([
-                    'order_id' => $validated['order_id'],
-                    'edit_by' => 'seller',
-                    'edited_user_name' => auth()->guard('seller')->user()->f_name . ' ' . auth()->guard('seller')->user()->l_name,
-                    'edited_user_id' => auth('seller')->id(),
-                    'order_amount' => $order['order_amount'],
-                    'order_due_amount' => 0,
-                    'order_due_payment_status' => 'paid',
-                    'order_due_payment_method' => 'marked_as_paid',
-                    'order_due_transaction_ref' => '',
-                    'order_due_payment_note' => 'Marked as paid by seller',
-                    'order_return_amount' => 0,
-                    'order_return_payment_status' => '',
-                    'order_return_payment_method' => '',
-                ]);
-            });
+            $this->settling->receive(order: $order, seller: auth('seller')->user());
             ToastMagic::success(translate('Mark_as_paid_successfully'));
-        } catch (\Throwable $e) {
-            report($e);
+        } catch (TheDifferenceIsNotSettled $refusal) {
+            ToastMagic::error($refusal->getMessage());
+        } catch (\Throwable $exception) {
+            report($exception);
             ToastMagic::error(translate('something_went_wrong'));
         }
+
         return redirect()->back();
     }
 

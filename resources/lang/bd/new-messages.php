@@ -14419,4 +14419,6 @@ return [
 	'features_connections' => 'সংযোগ',
 	'features_safety' => 'নিরাপত্তা',
 	'your_sign_in_is_over_sign_in_again' => 'আপনার সাইন-ইনের মেয়াদ শেষ। আবার সাইন ইন করুন।',
+	'return_it_or_ask_the_administration_to_return_it' => 'গ্রাহককে পার্থক্যটি ফেরত দিয়ে এখানে লিখে রাখুন, অথবা প্রশাসনকে ফেরত দিতে বলুন',
+	'the_customer_pays_the_difference_in_cash_record_it_once_you_have_it' => 'গ্রাহক পার্থক্যটি নগদে দেন। টাকা হাতে পেলে লিখে রাখুন',
 ];

@@ -60,5 +60,8 @@
 
 @include('vendor-views.order.partials.modal.order-edit-due-amount-mark-as-paid', ['order' => $order])
 @include('vendor-views.order.partials.modal.order-edit-due-amount-switch-to-cod', ['order' => $order])
+@if ($order->edited_status == 1 && $order?->edit_return_amount > 0)
+    @include('vendor-views.order.partials.modal.order-edit-return-amount-modal', ['order' => $order])
+@endif
 @include('vendor-views.order.partials.modal._confirm-edit-order')
 @include('vendor-views.order.partials.offcanvas._edit-products-offcanvas', ['order' => $order])

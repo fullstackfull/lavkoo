@@ -25116,4 +25116,6 @@ return [
 	'features_connections' => 'Connections',
 	'features_safety' => 'Safety',
 	'your_sign_in_is_over_sign_in_again' => 'Your sign-in is over. Sign in again.',
+	'return_it_or_ask_the_administration_to_return_it' => 'Return the difference to the customer and record it here, or ask the administration to return it',
+	'the_customer_pays_the_difference_in_cash_record_it_once_you_have_it' => 'The customer pays the difference in cash. Record it once you have the money',
 ];

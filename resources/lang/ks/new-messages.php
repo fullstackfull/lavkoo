@@ -21553,4 +21553,6 @@ return [
 	'features_connections' => 'الربط مع الشركات',
 	'features_safety' => 'الأمان',
 	'your_sign_in_is_over_sign_in_again' => 'انتهى تسجيل دخولك. سجّل الدخول من جديد.',
+	'return_it_or_ask_the_administration_to_return_it' => 'أعِد الفرق إلى العميل وسجّله هنا، أو اطلب من الإدارة أن تعيده',
+	'the_customer_pays_the_difference_in_cash_record_it_once_you_have_it' => 'يدفع العميل الفرق نقدًا. سجّله بعد أن تستلم المبلغ',
 ];

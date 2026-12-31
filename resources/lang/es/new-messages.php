@@ -21596,4 +21596,6 @@ return [
 	'features_connections' => 'Conexiones',
 	'features_safety' => 'Seguridad',
 	'your_sign_in_is_over_sign_in_again' => 'Tu sesión ha terminado. Inicia sesión de nuevo.',
+	'return_it_or_ask_the_administration_to_return_it' => 'Devuelva la diferencia al cliente y regístrela aquí, o pida a la administración que la devuelva',
+	'the_customer_pays_the_difference_in_cash_record_it_once_you_have_it' => 'El cliente paga la diferencia en efectivo. Regístrela cuando tenga el dinero',
 ];
