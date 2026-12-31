@@ -35,8 +35,8 @@ trait SharesADiscountWithAShop
     {
         $this->buildTheWorldOfASellersSale($commissionPercentage);
         $this->createTheLedgerOfTheCustomersWallet();
-        if (!Schema::hasColumn('products', 'category_id')) {
-            Schema::table('products', static fn (Blueprint $table) => $table->string('category_id')->nullable());
+        foreach (array_diff(['category_id', 'sub_category_id', 'sub_sub_category_id'], Schema::getColumnListing('products')) as $level) {
+            Schema::table('products', static fn (Blueprint $table) => $table->string($level)->nullable());
         }
         $this->openAWebsiteTheme();
         $this->createTheSettlementTables();
