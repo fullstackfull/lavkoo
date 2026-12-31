@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\CustomerMessages\MessageKind;
 use App\Services\Marketing\MarketingConsent;
+use App\Traits\HidesCustomerBalances;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class CustomerMessage extends Model
 {
+    use HidesCustomerBalances;
+
     public const WAITING = 'waiting';
     public const SENDING = 'sending';
     public const SENT = 'sent';
