@@ -310,25 +310,22 @@ class StoredUploadPolicyTest extends TestCase
 
     // ---- the AI image analysis ------------------------------------------------------------------------------------------------------
 
-    public function test_the_ai_image_service_stores_under_a_data_extension_on_object_storage_too(): void
+    /** The picture goes to the provider inside the question: whatever its name says, no copy of it lies anywhere and no address opens it. */
+    public function test_the_ai_image_service_keeps_no_copy_of_a_picture_on_any_storage(): void
     {
+        Storage::fake('public');
         Storage::fake('s3');
         DB::table('business_settings')->insert(['type' => 'storage_connection_type', 'value' => json_encode('s3')]);
         Cache::flush(); // the application booted before this table was built, and on a database that keeps its tables it cached the last test's settings
         $service = app(\Modules\AI\app\Services\AIContentGeneratorService::class);
 
-        $storedNames = [
-            $service->getAiImagePath($this->jpegWithCode('photo.pht'), 'product')['imageName'],
-            $service->getAiImagePath($this->contentOf('svg', 'photo.svg'), 'product')['imageName'],
-            $service->getAiImagePath($this->imageUpload('photo.png', 'png'), 'product')['imageName'],
-        ];
+        foreach ([$this->jpegWithCode('photo.pht'), $this->contentOf('svg', 'photo.svg'), $this->imageUpload('photo.png', 'png')] as $picture) {
+            $handedOver = $service->getAiImagePath(image: $picture);
 
-        $this->assertStringEndsWith('.jpg', $storedNames[0]);
-        $this->assertStringEndsWith('.bin', $storedNames[1]);
-        $this->assertStringEndsWith('.png', $storedNames[2]);
-        foreach ($storedNames as $name) {
-            $this->assertTrue(Storage::disk('s3')->exists($name), $name);
+            $this->assertSame(['imageFullPath'], array_keys($handedOver));
+            $this->assertStringStartsWith('data:' . $picture->getMimeType() . ';base64,', $handedOver['imageFullPath']);
         }
+        $this->assertSame([], [...Storage::disk('public')->allFiles(), ...Storage::disk('s3')->allFiles()]);
     }
 
     private function imageUpload(string $clientName, string $format): UploadedFile
