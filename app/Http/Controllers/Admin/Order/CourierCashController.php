@@ -10,7 +10,6 @@ use App\Services\CourierCash\CashOfCouriers;
 use App\Services\CourierCash\CourierStatements;
 use App\Services\CourierCash\StateOfALine;
 use App\Services\CourierCash\StatementNotTaken;
-use Closure;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +17,6 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
-use Symfony\Component\HttpFoundation\Response;
 
 /** The cash couriers of other companies took at the doors, beside the sheets they send of it. It compares and writes down; it pays nobody. */
 class CourierCashController extends Controller
@@ -30,15 +28,11 @@ class CourierCashController extends Controller
     public function __construct(private readonly CashOfCouriers $cash, private readonly CourierStatements $statements)
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
-        $this->middleware(function (Request $request, Closure $next): Response {
-            abort_unless($this->cash->isOn(), 404);
-
-            return $next($request);
-        });
     }
 
     public function index(): View
     {
+        abort_unless($this->cash->isOn(), 404);
         $couriers = array_map(
             fn (string $courier, string $name): array => ['key' => $courier, 'name' => $name, 'owed' => $this->cash->owedBy($courier)],
             array_keys($couriers = $this->cash->couriers()),
@@ -50,6 +44,7 @@ class CourierCashController extends Controller
 
     public function countFrom(Request $request): RedirectResponse
     {
+        abort_unless($this->cash->isOn(), 404);
         $this->cash->countFrom($request->validate(['since' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today']])['since'] ?? null);
         ToastMagic::success(translate('it_counts_from_that_day_now'));
 
@@ -58,6 +53,7 @@ class CourierCashController extends Controller
 
     public function courier(Request $request): View
     {
+        abort_unless($this->cash->isOn(), 404);
         $courier = (string) $request->query('courier');
         abort_unless(array_key_exists($courier, $this->cash->couriers()), 404);
         $isShort = $request->query('show') === StateOfALine::Short->value;
@@ -78,6 +74,7 @@ class CourierCashController extends Controller
 
     public function take(CourierStatementRequest $request): RedirectResponse
     {
+        abort_unless($this->cash->isOn(), 404);
         try {
             $sheet = $this->statements->take(courier: $request['courier'], told: $request->validated(), file: $request->file('sheet')->getRealPath(), by: auth('admin')->id());
         } catch (StatementNotTaken $refusal) {
@@ -89,6 +86,7 @@ class CourierCashController extends Controller
 
     public function sheet(Request $request, string $statement): View
     {
+        abort_unless($this->cash->isOn(), 404);
         $statement = CourierCashStatement::query()->findOrFail($statement);
         $lines = $statement->lines()->orderBy('line')->get();
         $states = $this->statements->statesOf(courier: $statement->courier, lines: $lines);
@@ -109,6 +107,7 @@ class CourierCashController extends Controller
 
     public function takeBack(string $statement): RedirectResponse
     {
+        abort_unless($this->cash->isOn(), 404);
         $statement = CourierCashStatement::query()->findOrFail($statement);
         $this->statements->takeBack($statement)
             ? ToastMagic::success(translate('this_sheet_counts_no_more'))
@@ -119,6 +118,7 @@ class CourierCashController extends Controller
 
     public function writeByHand(Request $request): RedirectResponse
     {
+        abort_unless($this->cash->isOn(), 404);
         $told = $request->validate([
             'courier' => ['required', 'string', Rule::in(array_keys($this->cash->couriers()))],
             'order' => ['required', 'integer', 'min:1'],

@@ -14636,4 +14636,5 @@ return [
 	'commission_given_back_for_returned_goods' => 'ফেরত পণ্যের জন্য ফেরত দেওয়া কমিশন',
 	'this_amount_is_already_taken_from_the_settlement_nothing_is_left_to_pay' => 'এই পরিমাণ ইতিমধ্যে নিষ্পত্তির অংশ। আর কিছু পরিশোধের নেই।',
 	'amount_before_tax' => 'কর-পূর্ব পরিমাণ',
+	'the_customer_reads_this_note' => 'গ্রাহক এই নোটটি পড়েন।',
 ];

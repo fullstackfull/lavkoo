@@ -14487,4 +14487,5 @@ return [
 	'commission_given_back_for_returned_goods' => 'लौटाए गए सामान का वापस दिया गया कमीशन',
 	'this_amount_is_already_taken_from_the_settlement_nothing_is_left_to_pay' => 'यह राशि पहले से निपटान में शामिल है। कुछ भी देना बाकी नहीं।',
 	'amount_before_tax' => 'कर से पहले की राशि',
+	'the_customer_reads_this_note' => 'ग्राहक यह नोट पढ़ता है।',
 ];

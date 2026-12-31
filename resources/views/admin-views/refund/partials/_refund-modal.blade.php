@@ -33,7 +33,7 @@
                 <input type="text" class="form-control" id="k-refund-info-{{ $refund['id'] }}" name="payment_info" dir="auto" required>
             </x-k.field>
             @if($refund['status'] != 'approved')
-                <x-k.field :label="translate('Approval_Note')" :for="'k-refund-note-' . $refund['id']" required>
+                <x-k.field :label="translate('Approval_Note')" :for="'k-refund-note-' . $refund['id']" :hint="translate('the_customer_reads_this_note')" required>
                     <textarea name="approved_note" id="k-refund-note-{{ $refund['id'] }}" class="form-control" rows="3" dir="auto" placeholder="{{ translate('please_write_the_approve_reason') }}" required></textarea>
                 </x-k.field>
             @endif

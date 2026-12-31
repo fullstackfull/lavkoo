@@ -14,7 +14,9 @@ class CourierStatementRequest extends FormRequest
 {
     public function authorize(CashOfCouriers $cash): bool
     {
-        return $cash->isOn();
+        abort_unless($cash->isOn(), 404);
+
+        return true;
     }
 
     public function rules(CashOfCouriers $cash): array

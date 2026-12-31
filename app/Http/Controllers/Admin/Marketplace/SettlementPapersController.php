@@ -92,6 +92,6 @@ class SettlementPapersController extends Controller
         abort_unless($this->invoices->isOn(), 404);
 
         $invoice = CommissionInvoice::query()->findOrFail($invoice);
-        $this->generatePdf(view: view('partials.invoice.commission', ['invoice' => $invoice]), filePrefix: 'commission_invoice_', filePostfix: $invoice->id);
+        $this->generatePdf(view: view('components.paper.commission-invoice', ['invoice' => $invoice]), filePrefix: 'commission_invoice_', filePostfix: $invoice->id);
     }
 }

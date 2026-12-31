@@ -31,7 +31,7 @@
                         </header>
 
                         <div class="k-promise__told">
-                            <p>{{ $hasAWallet ? trim(($order->customer->f_name ?? '') . ' ' . ($order->customer->l_name ?? '')) ?: translate('customer') : ($address->contact_person_name ?? translate('guest')) }}</p>
+                            <p>{{ $hasAWallet ? nameForItsReaders(trim(($order->customer->f_name ?? '') . ' ' . ($order->customer->l_name ?? ''))) ?: translate('customer') : ($address->contact_person_name ?? translate('guest')) }}</p>
                             <dl>
                                 @if ($phone = $hasAWallet ? $order->customer?->phone : ($address->phone ?? null))
                                     <div><dt>{{ translate('phone') }}</dt><dd class="k-num" dir="ltr">{{ $phone }}</dd></div>
@@ -47,7 +47,7 @@
                         <div class="k-promise__money">
                             <dl>
                                 <div><dt>{{ translate('total_amount') }}</dt><dd class="k-num" dir="ltr">{{ orderMoney(order: $order, amount: $order->order_amount) }}</dd></div>
-                                <div><dt>{{ translate('Payment_method') }}</dt><dd>{{ translate($order->payment_method) }}</dd></div>
+                                <div><dt>{{ translate('payment_method') }}</dt><dd>{{ translateIfKnown(str_replace('_', ' ', $order->payment_method)) }}</dd></div>
                                 @if ($order->transaction_ref)
                                     <div><dt>{{ translate('reference_at_the_provider') }}</dt><dd class="k-num" dir="ltr">{{ $order->transaction_ref }}</dd></div>
                                 @endif

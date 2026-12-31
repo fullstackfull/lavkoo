@@ -21813,4 +21813,5 @@ return [
 	'commission_given_back_for_returned_goods' => 'Comisión devuelta por artículos devueltos',
 	'this_amount_is_already_taken_from_the_settlement_nothing_is_left_to_pay' => 'Este importe ya forma parte de la liquidación. No queda nada por pagar.',
 	'amount_before_tax' => 'Importe antes de impuestos',
+	'the_customer_reads_this_note' => 'El cliente lee esta nota.',
 ];

@@ -391,6 +391,7 @@
             "payment-terms-drawer"
         ],
         "forms": [
+            "admin.marketplace.settlements.bank-file",
             "admin.marketplace.settlements.calculate",
             "admin.marketplace.settlements.terms",
             "admin.marketplace.settlements.toggle-maker-checker"

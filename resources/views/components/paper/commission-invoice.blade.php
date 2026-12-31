@@ -18,7 +18,7 @@
     <x-paper.invoice-head :title="$title" :number="$invoice->formatted"/>
     <x-paper.strip
         :facts="[
-            translate('invoice_date') => dateForItsReaders($invoice->allocated_at, 'j F Y'),
+            translate('Invoice_Date') => dateForItsReaders($invoice->allocated_at, 'j F Y'),
             translate('period') => $period,
             translate('settlement') => $invoice->settlement_reference,
         ]"

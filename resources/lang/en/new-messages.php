@@ -25333,4 +25333,5 @@ return [
 	'commission_given_back_for_returned_goods' => 'Commission given back for returned goods',
 	'this_amount_is_already_taken_from_the_settlement_nothing_is_left_to_pay' => 'This amount is already part of the settlement. Nothing is left to pay.',
 	'amount_before_tax' => 'Amount before tax',
+	'the_customer_reads_this_note' => 'The customer reads this note.',
 ];

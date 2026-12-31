@@ -19,7 +19,11 @@
                             <td class="k-table__num" data-k-name="{{ translate('amount') }}"><b class="k-num">{{ $settlementCurrency->format(amount: (string) $ready['sum'], currency: (string) $currency) }}</b></td>
                             <td class="k-cell--do">
                                 @if ($ready['lines'] > 0)
-                                    <a class="k-btn k-btn--secondary" href="{{ route('admin.marketplace.settlements.bank-file', ['currency' => $currency]) }}"><x-k.icon name="download" :size="16" />{{ translate('download') }}</a>
+                                    <form action="{{ route('admin.marketplace.settlements.bank-file') }}" method="post">
+                                        @csrf
+                                        <input type="hidden" name="currency" value="{{ $currency }}">
+                                        <button class="k-btn k-btn--secondary"><x-k.icon name="download" :size="16" />{{ translate('download') }}</button>
+                                    </form>
                                 @endif
                             </td>
                         </tr>

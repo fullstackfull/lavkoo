@@ -13,7 +13,7 @@
                 <section class="lk-pane lk-guest__code">
                     <form action="{{ route('guest-order.open', ['id' => $order->id]) }}" method="post">
                         @csrf
-                        <x-lk.field :label="translate('the_code')" for="guest-code" :hint="$sentTo ? translate('it_went_to') . ' ' . implode(' · ', $sentTo) : null" needed>
+                        <x-lk.field :label="translate('the_code')" for="guest-code" :hint="$sentTo ? translate('it_went_to') . ' ' . sideBySide($sentTo) : null" needed>
                             <input type="text" id="guest-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
                         </x-lk.field>
                         <button type="submit" class="lk-btn is-main">{{ translate('open_the_order') }}</button>

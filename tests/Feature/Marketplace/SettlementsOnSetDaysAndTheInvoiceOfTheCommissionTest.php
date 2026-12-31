@@ -90,12 +90,12 @@ class SettlementsOnSetDaysAndTheInvoiceOfTheCommissionTest extends TestCase
         });
         Schema::create('vendor_withdraw_method_infos', static function (Blueprint $table): void {
             $table->id();
-            $table->string('user_id');
-            $table->unsignedBigInteger('withdraw_method_id')->nullable();
+            $table->foreignUuid('user_id');
+            $table->unsignedBigInteger('withdraw_method_id')->default(1);
             $table->string('method_name')->nullable();
-            $table->text('method_info')->nullable();
-            $table->boolean('is_active')->default(true);
-            $table->boolean('is_default')->default(false);
+            $table->json('method_info')->nullable();
+            $table->boolean('is_active')->default(false)->nullable();
+            $table->boolean('is_default')->default(false)->nullable();
             $table->timestamps();
         });
         foreach ([
@@ -262,7 +262,7 @@ class SettlementsOnSetDaysAndTheInvoiceOfTheCommissionTest extends TestCase
         $this->assertSame(20.36, $settlement->refresh()->net_amount);
         $this->assertSame(VendorSettlement::STATUS_APPROVED, $settlement->status);
 
-        $paper = view('partials.invoice.commission', ['invoice' => $invoice])->render();
+        $paper = view('components.paper.commission-invoice', ['invoice' => $invoice])->render();
         foreach (['KWT-C000001', '1.985', '1.890', '0.095', '2.735', '0.750', 'Rose shop', 'Company of KW', $settlement->reference] as $said) {
             $this->assertStringContainsString($said, $paper);
         }
@@ -345,7 +345,7 @@ class SettlementsOnSetDaysAndTheInvoiceOfTheCommissionTest extends TestCase
         $this->assertSame([1, 90.45, 1], [$ready['SAR']['lines'], $ready['SAR']['sum']->toFloat(), $ready['SAR']['left_out']], 'the shop without an account is left out');
         $this->get(route('admin.marketplace.settlements.index'))->assertOk()->assertSee('id="bank-file"', false);
 
-        $file = $this->get(route('admin.marketplace.settlements.bank-file', ['currency' => 'SAR']))->assertOk()->streamedContent();
+        $file = $this->post(route('admin.marketplace.settlements.bank-file'), ['currency' => 'SAR'])->assertOk()->streamedContent();
         $lines = explode("\n", trim($file));
         $this->assertCount(2, $lines);
         $this->assertSame([$settlement->reference, 'Sara Noor', 'SA0380000000608010167519', "'=Bank", '', '90.45', 'SAR'], str_getcsv($lines[1]));
@@ -362,7 +362,7 @@ class SettlementsOnSetDaysAndTheInvoiceOfTheCommissionTest extends TestCase
         $this->earning(amount: 100);
         $settlement = $this->approved();
 
-        $this->get(route('admin.marketplace.settlements.bank-file', ['currency' => 'SAR']))->assertNotFound();
+        $this->post(route('admin.marketplace.settlements.bank-file'), ['currency' => 'SAR'])->assertNotFound();
         $this->post(route('admin.marketplace.settlements.days', self::SELLER), ['rhythm' => 'weekly', 'weekday' => 1])->assertNotFound();
         $this->get(route('admin.marketplace.settlements.index'))->assertOk()->assertDontSee('id="bank-file"', false);
         $this->get(route('admin.marketplace.settlements.show', $settlement->id))->assertOk()->assertDontSee('id="commission-invoice"', false);

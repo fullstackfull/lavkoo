@@ -20,6 +20,6 @@ class CommissionInvoiceController extends Controller
         $paper = $this->invoices->ofShop(sellerId: auth('seller')->id())->firstWhere('id', $invoice);
         abort_if($paper === null, 404);
 
-        $this->generatePdf(view: view('partials.invoice.commission', ['invoice' => $paper]), filePrefix: 'commission_invoice_', filePostfix: $paper->id);
+        $this->generatePdf(view: view('components.paper.commission-invoice', ['invoice' => $paper]), filePrefix: 'commission_invoice_', filePostfix: $paper->id);
     }
 }
