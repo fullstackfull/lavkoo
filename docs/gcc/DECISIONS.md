@@ -4195,21 +4195,3 @@ code itself or sends it to be compared, and whether it needs the field to open a
 switched off (`GCC_MARKET_WALLETS_SHADOW`), so the test world shows four lines of difference after purchases in Saudi Arabia (DEF-M-10); the ledger itself is right. Bengali, Spanish and Hindi words of the staff screens are still missing (DEF-CRAWL-31).
 
 **Proof.** The rows of these defects in `docs/final-validation/defects.jsonl`.
-
-## 2026-12-31 — Orders are ended, and customers answered, from the phone
-
-**What was asked, and answered.** Decision 4 of 2026-12-26 left four acts on the web because they were not among the functions it named. The owner has since allowed them from the phone, each behind its own permission that is off
-as shipped (SEL-04), and a page of the panel where the main administrator gives and withdraws the access (SEL-03).
-
-**What is decided.**
-
-- Marking an order delivered, cancelling one, appointing a rider, confirming a transfer and answering a customer: a capability each, a confirmation, a fresh second factor, the hourly limit and the trail.
-- The standing rule holds: an order paid online or by transfer is neither delivered nor paid before the gateway or the administration confirmed the money. Cash on delivery is as it was.
-- Refund decisions stay on the web. Cancelling a paid order is one, so the phone refuses it.
-- Access is given on the page only while `GCC_PLATFORM_ADMIN_ACCESS_FROM_PANEL` is on, which it is not as shipped. The commands of the console go on working.
-
-**What does not change.** No grant that exists gains a permission. The API, the page's switch and the app's build switch ship off.
-
-**How to reverse it.** Take the capability from the grant, or turn the switch off. Both work at once.
-
-**Proof.** `OrdersAreSettledAndCustomersAnsweredFromThePhoneTest`, `TheMainAdministratorGivesThePhoneItsAccessTest`.

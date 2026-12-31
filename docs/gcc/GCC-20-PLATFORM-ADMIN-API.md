@@ -1513,7 +1513,7 @@ draft**, as at the panel, so customers see it once it is published; the draft th
 
 ## 5d. Ending an order, its rider, a transfer, and the answer to a customer (level 2)
 
-Allowed by the owner on 2026-12-31 (SEL-04), each behind a capability of its own. **None is given to anybody as shipped**: all five are in `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT`, so a grant has one only where somebody
+Built on the owner's order for the package "running the shop from the phone" (SEL-04), each behind a capability of its own. **None is given to anybody as shipped**: all five are in `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT`, so a grant has one only where somebody
 wrote it into it, and the API itself ships switched off. Every act runs through the panel's own code, needs a second factor proved a short time ago, counts for the hourly limit and leaves its line in the trail with what stood
 before and after. Delivering, cancelling and confirming a transfer are of the weighty kind (section 5c).
 

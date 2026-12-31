@@ -94,5 +94,5 @@ Held by `ProductFiguresFromThePhoneTest`, `OffersFromThePhoneTest`, `ThemePublic
 
 3, 5 and 6 are open. Until each is answered, the function is on the web and the phone says so by not offering it.
 
-**Added on 2026-12-31.** 3 and 5 are answered: yes, each behind a permission of its own that is off as shipped, with a confirmation and a fresh second factor. Appointing a rider and confirming a transfer were allowed with them.
+**Added with the package "running the shop from the phone" (SEL-04).** The owner ordered 3 and 5 built: each behind a permission of its own that is off as shipped, with a confirmation and a fresh second factor. Appointing a rider and confirming a transfer were allowed with them.
 Refund decisions stay out, and so does cancelling a paid order, which is one. Section 5d of the API document is the contract. 6 is still open.
