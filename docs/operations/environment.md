@@ -3,7 +3,7 @@
 Written by `php docs/gcc/tools/build_environment_register.php`, not by hand. Every name the shop reads, by the file that reads it: what it is for and what counts without it stand there.
 A name without a mark has no line in `.env.example`: the shop runs without it.
 
-538 names, 225 of them in the example file.
+541 names, 225 of them in the example file.
 
 ## `config/address.php`
 
@@ -47,6 +47,8 @@ A name without a mark has no line in `.env.example`: the shop runs without it.
 - `APP_PREVIOUS_KEYS`
 - `APP_TIMEZONE` (in the example file)
 - `APP_URL` (in the example file)
+- `FORCE_HTTPS` (in the example file)
+- `MEMORY_OF_A_PAGE`
 
 ## `config/broadcasting.php`
 
@@ -262,6 +264,7 @@ A name without a mark has no line in `.env.example`: the shop runs without it.
 - `GCC_PAYMENT_RECOVERY_SWEEP_OLDEST_DAYS` (in the example file)
 - `GCC_PAYMENT_RETURN_URL_FORM` (in the example file)
 - `GCC_PAYMOB_HOST` (in the example file)
+- `GCC_PLATFORM_ADMIN_ACCESS_FROM_PANEL`
 - `GCC_PLATFORM_ADMIN_ACTS_PER_HOUR` (in the example file)
 - `GCC_PLATFORM_ADMIN_ALERT_PUSH` (in the example file)
 - `GCC_PLATFORM_ADMIN_ALERT_PUSH_PROJECT` (in the example file)
@@ -400,6 +403,7 @@ A name without a mark has no line in `.env.example`: the shop runs without it.
 - `BACKUP_KEY`
 - `BACKUP_OUTSIDE`
 - `BACKUP_OUTSIDE_DISK`
+- `MONITORING_APP_FAULTS`
 - `MONITORING_BUFFER`
 - `MONITORING_DB_CONNECTION`
 - `MONITORING_DB_DATABASE`
@@ -658,18 +662,6 @@ A name without a mark has no line in `.env.example`: the shop runs without it.
 
 - `VIEW_COMPILED_PATH`
 
-## `app/Http/Controllers/Admin/ChattingController.php`
-
-- `APP_MODE` (in the example file)
-
-## `app/Http/Controllers/Admin/Settings/AddonController.php`
-
-- `APP_MODE` (in the example file)
-
-## `app/Http/Controllers/Admin/Settings/DatabaseSettingController.php`
-
-- `APP_MODE` (in the example file)
-
 ## `app/Http/Controllers/Admin/Settings/EnvironmentSettingsController.php`
 
 - `APP_DEBUG` (in the example file)
@@ -677,7 +669,6 @@ A name without a mark has no line in `.env.example`: the shop runs without it.
 
 ## `app/Http/Controllers/Admin/Settings/SoftwareUpdateController.php`
 
-- `APP_MODE` (in the example file)
 - `SOFTWARE_VERSION`
 
 ## `app/Http/Controllers/Payment_Methods/PaystackController.php`
@@ -701,18 +692,6 @@ A name without a mark has no line in `.env.example`: the shop runs without it.
 
 - `DEVELOPMENT_ENVIRONMENT`
 
-## `app/Http/Controllers/UpdateController.php`
-
-- `APP_URL` (in the example file)
-
-## `app/Http/Controllers/Vendor/ChattingController.php`
-
-- `APP_MODE` (in the example file)
-
-## `app/Http/Controllers/Web/ChattingController.php`
-
-- `APP_MODE` (in the example file)
-
 ## `app/Http/Middleware/ActivationCheckMiddleware.php`
 
 - `DISABLE_ACTIVATION_CHECK`
@@ -720,10 +699,6 @@ A name without a mark has no line in `.env.example`: the shop runs without it.
 ## `app/Http/Middleware/InstallationMiddleware.php`
 
 - `PURCHASE_CODE` (in the example file)
-
-## `app/Providers/AppServiceProvider.php`
-
-- `FORCE_HTTPS` (in the example file)
 
 ## `app/Providers/PaymentConfigProvider.php`
 
@@ -745,10 +720,6 @@ A name without a mark has no line in `.env.example`: the shop runs without it.
 - `RAZOR_KEY`
 - `RAZOR_SECRET`
 
-## `app/Providers/SocialLoginServiceProvider.php`
-
-- `FORCE_HTTPS` (in the example file)
-
 ## `app/Services/Fulfillment/Readiness/Staging/EnvironmentAudit.php`
 
 - `DEVELOPMENT_ENVIRONMENT`
@@ -759,21 +730,9 @@ A name without a mark has no line in `.env.example`: the shop runs without it.
 - `ADMIN_NAME`
 - `DEVELOPMENT_ENVIRONMENT`
 
-## `app/Traits/FileManagerTrait.php`
-
-- `APP_DEBUG` (in the example file)
-
 ## `app/Traits/UpdateClass.php`
 
 - `APP_ENV` (in the example file)
-
-## `app/Utils/ImageManager.php`
-
-- `APP_DEBUG` (in the example file)
-
-## `app/Utils/file_path.php`
-
-- `APP_MODE` (in the example file)
 
 ## `bootstrap/app.php`
 
