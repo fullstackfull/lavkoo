@@ -521,7 +521,8 @@ final class WholeShop
         $this->row('profile_collections', self::SHOP, ['id' => 1, 'profile_id' => 1, 'kind' => 'picks']);
         $this->row('profile_collection_products', self::SHOP, ['collection_id' => 1, 'product_id' => self::PRODUCT]);
         $this->row('profile_followers', self::CUSTOMER, ['profile_id' => 1, 'user_id' => self::CUSTOMER_ID]);
-        $this->row('profile_members', self::SHOP, ['seller_id' => self::SHOP_ID, 'profile_id' => 1, 'abilities' => ['words'], 'state' => 'invited']);
+        $this->row('profile_members', self::SHOP, ['id' => 1, 'seller_id' => self::SHOP_ID, 'profile_id' => 1, 'abilities' => ['words'], 'state' => 'invited']);
+        $this->row('profile_letters', self::SHOP, ['member_id' => 1, 'kind' => 'accepted', 'about' => 'once']);
         $this->row('profile_change_requests', self::SHOP, ['profile_id' => 1, 'seller_id' => self::SHOP_ID, 'state' => 'waiting', 'content' => []]);
         $this->row('profile_links', self::SHOP, ['id' => 1, 'profile_id' => 1, 'campaign_id' => 1, 'opens' => 'page', 'opens_id' => 0, 'is_active' => true]);
         $this->row('profile_coupons', self::SHOP, ['profile_id' => 1, 'coupon_id' => 1]);

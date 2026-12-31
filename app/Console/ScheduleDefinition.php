@@ -42,6 +42,9 @@ class ScheduleDefinition
         // nothing while the shop has it off.
         $schedule->command('creators:commissions')->dailyAt('02:40')->withoutOverlapping();
 
+        // Tells each person who looks after a page what their links brought. It writes to nobody while the shop has that off, and to nobody twice in a month.
+        $schedule->command('creators:write-figures')->monthlyOn(1, '09:20')->withoutOverlapping();
+
         // Second-touch abandoned-cart reminder. The command supports staged drips but only stage 1 was
         // scheduled, so a second reminder never sent. Runs daily; still gated by the admin toggle.
         $schedule->command('cart:remind-abandoned --stage=2')->dailyAt('10:00')->withoutOverlapping();

@@ -2553,5 +2553,14 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_05_140000_remember_what_a_creator_was_written": {
+        "creates": [
+            "profile_letters"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

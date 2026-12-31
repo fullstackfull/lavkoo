@@ -198,7 +198,7 @@ final class FeatureRegistry
     /** @return list<Feature> */
     private static function people(): array
     {
-        $asks = static fn (string $setting): FeatureSwitch => FeatureSwitch::asked(static fn (): array => app(ProfileSettings::class)->get($setting)
+        $asks = static fn (string ...$settings): FeatureSwitch => FeatureSwitch::asked(static fn (): array => array_filter(array_map(app(ProfileSettings::class)->get(...), $settings)) !== []
             ? [true, FeatureSwitch::ON_IN_THE_PANEL]
             : [false, FeatureSwitch::OFF_IN_THE_PANEL]);
 
@@ -212,6 +212,7 @@ final class FeatureRegistry
             new Feature(key: 'profile_links', group: 'people', reach: [Feature::WEB, Feature::APP], switch: $asks('links.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_compare', group: 'people', reach: [Feature::PANEL], switch: $asks('compare.on'), page: self::PROFILE_SETTINGS, after: 'profile_links'),
             new Feature(key: 'profile_trending', group: 'people', reach: [Feature::WEB, Feature::APP], switch: $asks('trending.on'), page: self::PROFILE_SETTINGS, after: 'profile_links'),
+            new Feature(key: 'profile_letters', group: 'people', reach: [Feature::SELLERS], switch: $asks('letters.accepted', 'letters.stopped', 'letters.approved', 'letters.refused', 'letters.figures', 'letters.paid'), needs: [Need::database('profile_letters')], page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_settings_file', group: 'people', reach: [Feature::PANEL], switch: $asks('carry.on'), needs: [Need::database('profile_setting_files')], page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_advice', group: 'people', reach: [Feature::WEB, Feature::SELLERS, Feature::PANEL], switch: $asks('advice.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_commission', group: 'people', reach: [Feature::PANEL], switch: FeatureSwitch::asked(static fn (): array => match (app(CommissionStage::class)->now()) {

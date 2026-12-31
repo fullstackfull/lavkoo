@@ -29,7 +29,7 @@ final class ProfileSettingRegistry
     public const WORN_IN_A_STOREFRONT = ['look.colours', 'look.letters'];
 
     /** What turns the profiles or the way in on and off. Only the master role changes these. */
-    public const SWITCHES = ['system', 'door', 'networks', 'following', 'beside', 'links', 'compare', 'trending', 'carry', 'advice', self::COMMISSION];
+    public const SWITCHES = ['system', 'door', 'networks', 'following', 'beside', 'links', 'compare', 'trending', 'carry', 'letters', 'advice', self::COMMISSION];
 
     /** What people earn. It is written on a page of its own, by {@see Commission\CommissionStage} alone, and never by a draft, a plan or an earlier state of the settings. */
     public const COMMISSION = 'commission';
@@ -83,6 +83,14 @@ final class ProfileSettingRegistry
         'trending.by' => ['type' => 'choice', 'default' => ProfileTrends::BY_ORDERS, 'choices' => [ProfileTrends::BY_ORDERS, ProfileTrends::BY_OPENINGS], 'scopes' => ['store'], 'group' => 'trending'],
         'trending.days' => ['type' => 'int', 'default' => 30, 'min' => 7, 'max' => 90, 'scopes' => ['store'], 'group' => 'trending'],
         'trending.least' => ['type' => 'int', 'default' => 10, 'min' => 5, 'max' => 10000, 'scopes' => ['store'], 'group' => 'trending'],
+
+        // Letters to whoever looks after a page, about that page alone. Each kind is a switch of its own.
+        'letters.accepted' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
+        'letters.stopped' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
+        'letters.approved' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
+        'letters.refused' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
+        'letters.figures' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
+        'letters.paid' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
 
         // These settings as a file, out of this shop and into another. It holds no person, and nothing changes before somebody has seen what would.
         'carry.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'carry'],

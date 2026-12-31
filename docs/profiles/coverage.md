@@ -33,7 +33,7 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | One and many, for a woman and a man, title and text of a list, per language, without code | Built | `Profiles/ProfileNames`, `admin/profiles/types` | `the_shops_own_word_is_read_first_and_its_absence_gives_the_shipped_one` |
 | Titles of sections | Built | the theme editor, for each section | `ThePeopleOfTheShopStandElsewhereTooTest` |
 | Buttons, empty pages, messages | Part | the translations of the shop, not by kind | |
-| E-mails and notifications | Not built | nothing is sent to creators; nothing is sent to followers, who gave no consent to it | |
+| E-mails and notifications | Built for the people of the pages, off | `Members/MemberLetters`, six switches `letters.*`: let in, stopped, a change (a product or a film too) approved, a change sent back with the reason, what the links brought (`creators:write-figures`, the first of the month, the figures of their own page and never one below the smallest that is shown), a payment recorded. One letter for one thing (`profile_letters`), in the language of the reader, by the mail account of the shop. Not built: push notices, and an invitation by e-mail (its link is still handed over by the administration). Nothing is sent to followers, who gave no consent to it | `ACreatorIsWrittenToTest` |
 | Addresses of the pages | Part | seven words are shipped, one for each kind; the word is not typed by hand | `an_earlier_address_and_another_word_lead_to_the_page` |
 | The seller on orders and invoices stays the seller | Built | nothing of an order reads a profile | scenario 5, scenario 6 |
 
