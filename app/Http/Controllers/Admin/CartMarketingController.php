@@ -17,15 +17,23 @@ use App\Services\Marketing\MarketingUnsubscribeLink;
 use App\Services\Notification\CartMarketingMarkets;
 use App\Services\Notification\NotificationTypeRegistry;
 use App\Services\Notification\WhatsAppSenders;
+use App\Services\Notification\WhatsAppTemplate;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontMarketingStop;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+
 class CartMarketingController extends Controller
 {
+    private const ON_A_PAGE = 25;
+
+    /** @var array<string, list<string>> the countries the goods of a cart group are sold in, asked for once in a request */
+    private array $countriesOfGroups = [];
+
     public function __construct(
         private readonly StorefrontMarketingStop $marketingStop,
         private readonly StorefrontCurrency $storefrontCurrency,
@@ -58,28 +66,18 @@ class CartMarketingController extends Controller
         $market = $this->markets->chosen($request->get('market'));
         $marketsInForce = $this->markets->inForce($request->get('market'));
 
-        $carts = $this->markets->within(
-            $this->withoutStoppedStorefronts(
-                Cart::query()
-                    ->where('is_guest', 0)
-                    ->whereNotNull('customer_id')
-                    ->get()
-            ),
-            $marketsInForce,
-        )->groupBy('customer_id');
+        $page = $this->pageOfWhoLeftABasket(marketsInForce: $marketsInForce);
+        $carts = Cart::query()->where('is_guest', 0)->whereIn('cart_group_id', $page->pluck('cart_group_ids')->flatten())->get()->groupBy('customer_id');
+        $people = User::query()->whereIn('id', $page->pluck('customer_id'))->get()->keyBy('id');
 
         $customers = [];
         $consentRequired = $this->consentGate->enabled();
 
-        foreach ($carts as $customerId => $customerCarts) {
+        foreach ($page->pluck('customer_id') as $customerId) {
+            $customer = $people->get($customerId);
+            $customerCarts = $carts->get($customerId);
 
-            $customer = User::find($customerId);
-
-            if (!$customer || empty($customer->phone)) {
-                continue;
-            }
-
-            if (!$this->holdsTheMoneyOfOneStorefront(carts: $customerCarts)) {
+            if ($customer === null || $customerCarts === null) {
                 continue;
             }
 
@@ -119,6 +117,7 @@ class CartMarketingController extends Controller
             'admin-views.integrations.cart-marketing',
             compact('customers', 'templates') + [
                 'groups' => $this->byWhenTheyLeft(customers: $customers),
+                'page' => $page,
                 'senders' => $this->senders->of(markets: $market === null ? $this->markets->choices() : [$market]),
                 'marketChoices' => $this->markets->choices(),
                 'mayChooseEveryMarket' => $this->markets->mayChooseEveryMarket(),
@@ -128,8 +127,41 @@ class CartMarketingController extends Controller
         );
     }
 
+    /**
+     * One page of the customers who can be written to, the last to leave first, with the baskets the message would be about. Only the keys of the baskets are read
+     * for the whole shop; the baskets and the people themselves are read for the page.
+     *
+     * @param list<string>|null $marketsInForce
+     * @return LengthAwarePaginator<int, array{customer_id: int, last_activity: mixed, cart_group_ids: list<string>}>
+     */
+    private function pageOfWhoLeftABasket(?array $marketsInForce): LengthAwarePaginator
+    {
+        $keys = Cart::query()
+            ->where('is_guest', 0)
+            ->whereIn('customer_id', User::query()->whereNotNull('phone')->where('phone', '!=', '')->select('id'))
+            ->get(['id', 'customer_id', 'cart_group_id', 'updated_at']);
+        $this->countriesOf(carts: $keys);
+        $left = $this->markets->within($this->withoutStoppedStorefronts($keys), $marketsInForce)
+            ->groupBy('customer_id')
+            ->filter(fn (Collection $ofOne): bool => $this->holdsTheMoneyOfOneStorefront(carts: $ofOne))
+            ->map(static fn (Collection $ofOne, int $customerId): array => [
+                'customer_id' => $customerId,
+                'last_activity' => $ofOne->max('updated_at'),
+                'cart_group_ids' => $ofOne->pluck('cart_group_id')->unique()->values()->all(),
+            ])
+            ->sortByDesc('last_activity')
+            ->values();
+        $perPage = (int) (getWebConfig(name: 'pagination_limit') ?: self::ON_A_PAGE);
+        $current = LengthAwarePaginator::resolveCurrentPage();
 
-
+        return new LengthAwarePaginator(
+            items: $left->forPage($current, $perPage)->values(),
+            total: $left->count(),
+            perPage: $perPage,
+            currentPage: $current,
+            options: ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => request()->only('market')],
+        );
+    }
 
     public function send(Request $request): RedirectResponse
 {
@@ -324,44 +356,13 @@ return redirect()
 /** Sends one customer the approved template, filled in about these carts, through this account. */
 private function sendTemplate(ChatwootService $chatwoot, NotificationTemplateMapping $mapping, User $customer, Collection $carts, ?string $shop): void
 {
-    $template = $chatwoot->getWhatsAppTemplate($mapping->template_name, $mapping->template_language);
-
-    if (!$template) {
-        throw new WhatsAppNotSentException('WhatsApp template not found in Chatwoot.');
-    }
-
-    // The readable text of the message, which is what the conversation shows.
-    $content = '';
-
-    foreach ($template['components'] ?? [] as $component) {
-        if (($component['type'] ?? null) === 'BODY') {
-            $content = $component['text'] ?? '';
-            break;
-        }
-    }
-
-    if ($this->consentGate->enabled() && !MarketingUnsubscribeLink::hasAPlaceIn(variableMapping: $mapping->variable_mapping, templateText: $content)) {
-        throw new WhatsAppNotSentException(translate('this_whatsapp_template_has_no_unsubscribe_link'));
-    }
-
-    $bodyParams = [];
-
-    foreach ($mapping->variable_mapping ?? [] as $variable => $field) {
-        $bodyParams[(string) $variable] = (string) ($this->resolveMarketingField(field: $field, customer: $customer, carts: $carts, shop: $shop) ?? '');
-    }
-
-    foreach ($bodyParams as $variable => $value) {
-        $content = str_replace('{{' . $variable . '}}', $value, $content);
-    }
-
-    $chatwoot->sendWhatsAppTemplate(
-        phone: $customer->phone,
-        templateName: $mapping->template_name,
-        content: $content,
-        bodyParams: $bodyParams,
-        language: $mapping->template_language,
-        category: $mapping->template_category ?? 'MARKETING',
-        name: trim(($customer->f_name ?? '') . ' ' . ($customer->l_name ?? '')) ?: null,
+    app(WhatsAppTemplate::class)->send(
+        mapping: $mapping,
+        phone: (string) $customer->phone,
+        name: trim(($customer->f_name ?? '') . ' ' . ($customer->l_name ?? '')),
+        fill: fn (string $field): mixed => $this->resolveMarketingField(field: $field, customer: $customer, carts: $carts, shop: $shop),
+        needsAWayOut: $this->consentGate->enabled(),
+        account: $chatwoot,
     );
 }
 
@@ -423,11 +424,14 @@ private function currencyOf(Collection $carts): string
 /** @return list<string> the countries the goods of some carts are sold in, a country named once for each cart group that holds some of its goods */
 private function countriesOf(Collection $carts): array
 {
-    $countries = StorefrontCatalog::countriesOfCartGroups(
-        cartGroupIds: $carts->pluck('cart_group_id')->unique()->values()->all(),
-    );
+    $groups = $carts->pluck('cart_group_id')->unique()->map(static fn (mixed $group): string => (string) $group)->values()->all();
+    $unknown = array_values(array_diff($groups, array_map('strval', array_keys($this->countriesOfGroups))));
+    if ($unknown !== []) {
+        $this->countriesOfGroups += StorefrontCatalog::countriesOfCartGroups(cartGroupIds: $unknown) + array_fill_keys($unknown, []);
+    }
+    $countries = array_map(fn (string $group): array => $this->countriesOfGroups[$group], $groups);
 
-    return array_values(array_filter(array_merge(...array_values($countries)), static fn (string $country): bool => $country !== ''));
+    return array_values(array_filter(array_merge(...$countries), static fn (string $country): bool => $country !== ''));
 }
 
 private function holdsTheMoneyOfOneStorefront(Collection $carts): bool

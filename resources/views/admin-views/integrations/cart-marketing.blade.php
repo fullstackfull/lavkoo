@@ -51,6 +51,7 @@
                                 @endforeach
                             </ul>
                         @endforeach
+                        {{ $page->links() }}
                         @if ($market !== null)<p class="k-leftbehind__note">{{ translate('the_list_and_the_send_are_both_limited_to_this_market') }}</p>@endif
                     @endif
                 </section>

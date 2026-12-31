@@ -17,6 +17,8 @@ class AbandonedCartReminder extends Model
         'customer_id',
         'is_guest',
         'email',
+        'channel',
+        'currency',
         'stage',
         'cart_value',
         'item_count',

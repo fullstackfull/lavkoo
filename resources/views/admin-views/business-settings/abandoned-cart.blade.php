@@ -2,6 +2,9 @@
 
 @section('title', translate('abandoned_cart_recovery'))
 
+@use('App\Services\Marketing\MarketingConsent')
+@use('App\Services\Retention\CartReminderChannels')
+
 @section('content')
     <x-k.area name="settings" script />
     <div class="content container-fluid">
@@ -60,27 +63,47 @@
                             <span class="switcher_control"></span>
                         </label>
                     </x-k.line>
+                    <x-k.line :label="translate('how_the_reminder_reaches_them')" :hint="translate($channelsWaitForConsent ? 'push_and_whatsapp_carry_no_reminder_until_the_shop_asks_customers_for_their_consent' : 'one_reminder_goes_by_one_channel_the_first_that_reaches_the_customer_and_that_they_agreed_to')" kind="whole">
+                        <div class="k-answers">
+                            @foreach (CartReminderChannels::ALL as $channel)
+                                <label class="k-answer"><input type="checkbox" name="channels[]" value="{{ $channel }}" @checked(in_array($channel, old('channels', $channels), true))><span>{{ translate($channel === MarketingConsent::CHANNEL_PUSH ? 'push_notification' : $channel) }}</span></label>
+                            @endforeach
+                        </div>
+                    </x-k.line>
+                    <x-k.line :label="translate('the_second_reminder_waits_after_the_first')" for="hours-between" kind="middle">
+                        <span class="k-unit k-short"><input type="number" class="form-control" id="hours-between" name="hours_between" min="1" max="720" required value="{{ old('hours_between', $hoursBetween) }}"><x-k.counted class="k-unit__of" of="hour" field="hours_between" :count="old('hours_between', $hoursBetween)" /></span>
+                    </x-k.line>
+                    <x-k.line :label="translate('the_most_reminders_one_customer_gets_in_seven_days')" for="most-reminders" :hint="translate('zero_means_no_limit')" kind="middle">
+                        <span class="k-unit k-short"><input type="number" class="form-control" id="most-reminders" name="most" min="0" max="50" required value="{{ old('most', $most) }}"></span>
+                    </x-k.line>
                 </section>
 
                 <section class="k-cameback" aria-labelledby="what-came-back">
                     <h2 id="what-came-back">{{ translate('what_came_back') }}</h2>
-                    @if ($stats['sent'] === 0)
+                    @if ($came['reminders'] === 0)
                         <p class="k-cameback__none">{{ translate('no_reminders_have_been_sent_yet') }}</p>
                     @endif
                     <dl>
                         @foreach ([
-                            ['label' => translate('reminders_sent'), 'count' => $stats['sent']],
-                            ['label' => translate('reminders_clicked'), 'count' => $stats['clicked']],
-                            ['label' => translate('carts_recovered'), 'count' => $stats['recovered']],
+                            ['label' => translate('carts_that_were_reminded'), 'count' => $came['carts']],
+                            ['label' => translate('opened_from_the_reminder'), 'count' => $came['clicked']],
+                            ['label' => translate('bought_after_opening_it'), 'count' => $came['after_a_click']],
+                            ['label' => translate('bought_without_opening_it'), 'count' => $came['anyway']],
                         ] as $step)
-                            <div style="--k-share: {{ $stats['sent'] ? round($step['count'] / $stats['sent'], 3) : 0 }}">
+                            <div style="--k-share: {{ $came['carts'] ? round($step['count'] / $came['carts'], 3) : 0 }}">
                                 <dt>{{ $step['label'] }}</dt>
                                 <dd class="k-num">{{ number_format($step['count']) }}</dd>
                             </div>
                         @endforeach
                         <div class="is-worth">
-                            <dt>{{ translate('value_recovered') }}</dt>
-                            <dd class="k-num">{{ webCurrencyConverter(amount: $stats['recovered_value']) }}</dd>
+                            <dt>{{ translate('value_of_what_was_bought_after_opening_it') }}</dt>
+                            <dd class="k-num">
+                                @forelse ($came['worth'] as $currency => $worth)
+                                    <span class="d-block" dir="ltr">{{ amountWithCode(amount: $worth['after_a_click'], currencyCode: $currency) }}</span>
+                                @empty
+                                    0
+                                @endforelse
+                            </dd>
                         </div>
                     </dl>
                 </section>

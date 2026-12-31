@@ -68,6 +68,8 @@ class MarketingStopAbandonedCartTest extends ApiAddressTestCase
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->boolean('is_guest')->default(false);
             $table->string('email')->nullable();
+            $table->string('channel', 16)->default('email');
+            $table->string('currency', 8)->nullable();
             $table->unsignedInteger('stage')->default(1);
             $table->decimal('cart_value', 16, 2)->default(0);
             $table->unsignedInteger('item_count')->default(0);
@@ -117,10 +119,10 @@ class MarketingStopAbandonedCartTest extends ApiAddressTestCase
         return app(AbandonedCartService::class)->findAbandoned()->pluck('cart_group_id')->sort()->values()->all();
     }
 
-    /** @return list<string> the carts that have a reminder in the ledger */
-    private function recordedGroups(): array
+    /** @return list<string> the carts that have a reminder of this stage in the ledger */
+    private function recordedGroups(int $stage = 1): array
     {
-        return AbandonedCartReminder::query()->orderBy('cart_group_id')->pluck('cart_group_id')->all();
+        return AbandonedCartReminder::query()->where('stage', $stage)->orderBy('cart_group_id')->pluck('cart_group_id')->all();
     }
 
     /** @return list<string> the carts a reminder was mailed about */
@@ -255,17 +257,18 @@ class MarketingStopAbandonedCartTest extends ApiAddressTestCase
     public function test_the_second_reminder_is_skipped_for_a_storefront_that_may_not_sell_in_the_same_way(): void
     {
         $this->aSaudiAndAnEmiratiCart();
+        Artisan::call('cart:remind-abandoned');
+        AbandonedCartReminder::query()->update(['sent_at' => now()->subHours(25)]);
         $this->pause(mode: StorefrontLifecycle::REDIRECT);
 
         Artisan::call('cart:remind-abandoned', ['--stage' => 2]);
 
-        $this->assertSame([self::SAUDI_GROUP], $this->recordedGroups());
-        $this->assertSame([2], AbandonedCartReminder::query()->pluck('stage')->unique()->values()->all());
+        $this->assertSame([self::SAUDI_GROUP], $this->recordedGroups(stage: 2));
 
         $this->lifecycle()->resume(country: 'AE', by: self::PERSON, reason: self::REASON);
         Artisan::call('cart:remind-abandoned', ['--stage' => 2]);
 
-        $this->assertSame([self::EMIRATI_GROUP, self::SAUDI_GROUP], $this->recordedGroups());
+        $this->assertSame([self::EMIRATI_GROUP, self::SAUDI_GROUP], $this->recordedGroups(stage: 2));
     }
 
     public function test_the_dry_run_lists_only_the_carts_that_would_be_reminded(): void

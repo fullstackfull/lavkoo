@@ -58,6 +58,7 @@ class AbandonedCartReminderLedgerTest extends ApiAddressTestCase
     {
         Schema::dropIfExists('abandoned_cart_reminders');
         (require database_path('migrations/' . self::MIGRATION))->up();
+        (require database_path('migrations/2027_06_01_100100_say_how_a_cart_reminder_went_and_in_which_money.php'))->up();
     }
 
     private function cartGroup(): string
@@ -166,6 +167,8 @@ class AbandonedCartReminderLedgerTest extends ApiAddressTestCase
         Mail::fake();
 
         $this->sendReminders(stage: 1)->assertSuccessful();
+        $this->sendReminders(stage: 2)->expectsOutputToContain('No abandoned carts match the current thresholds.')->assertSuccessful();
+        DB::table('abandoned_cart_reminders')->update(['sent_at' => now()->subHours(24)]);
         $this->sendReminders(stage: 2)->expectsOutputToContain('Sent 1 reminder(s).')->assertSuccessful();
         $this->sendReminders(stage: 2)->expectsOutputToContain('No abandoned carts match the current thresholds.')->assertSuccessful();
 
