@@ -484,11 +484,12 @@ class SellerCustomerLookupsStayWithTheShopTest extends TestCase
 
     // ---- every read of a customer on a seller's surface ----
 
-    /** Where a seller is answered: the panel, the two seller APIs and the services both tills stand on. */
+    /** Where a seller is answered: the panel, the two seller APIs, the services both tills stand on and what both sides do with an order. */
     private const SELLER_SURFACES = [
         'app/Http/Controllers/Vendor',
         'app/Http/Controllers/RestAPI/v2/seller',
         'app/Http/Controllers/RestAPI/v3/seller',
+        'app/Services/Orders',
         'app/Services/Pos',
     ];
 
@@ -502,6 +503,8 @@ class SellerCustomerLookupsStayWithTheShopTest extends TestCase
     private const ASKS_THE_RULE = '~->narrow\(customers:|->mayWriteTo\(customerId:~';
 
     private const OF_THE_SHOPS_OWN_ORDER = "whoever this shop's own order names, and who referred them";
+
+    private const A_MARK_OF_THE_OFFICE = 'a figure on the page of the order in the office, which is on no page of a seller';
 
     /**
      * Every read that names no shop: how many the method has, and why no seller is shown somebody else's customer by it. The number is
@@ -523,10 +526,13 @@ class SellerCustomerLookupsStayWithTheShopTest extends TestCase
         'app/Http/Controllers/Vendor/ChattingController.php::getMessageByUser' => [1, self::ASKS_THE_RULE],
         'app/Http/Controllers/Vendor/Coupon/CouponController.php::customersOfTheForm' => [1, 'whom the coupon names already, under a masked name'],
         'app/Http/Controllers/Vendor/CustomerController.php::add' => [1, 'the customer this request has just added'],
-        'app/Http/Controllers/Vendor/Order/OrderController.php::orderReturnAmountToCustomer' => [1, self::OF_THE_SHOPS_OWN_ORDER],
         'app/Http/Controllers/Vendor/Order/OrderController.php::updateStatus' => [2, self::OF_THE_SHOPS_OWN_ORDER],
         'app/Http/Controllers/Vendor/RefundController.php::updateStatus' => [1, "whoever this shop's own refund is paid to"],
         'app/Http/Controllers/Vendor/ReviewController.php::whatIsAskedOfTheReviews' => [1, "searches every name, answers this shop's own reviews"],
+        'app/Services/Orders/MarksOfAnOrder.php::accountsOnThePhone' => [1, self::A_MARK_OF_THE_OFFICE],
+        'app/Services/Orders/MarksOfAnOrder.php::parcelsNotTaken' => [1, self::A_MARK_OF_THE_OFFICE],
+        'app/Services/Orders/MarksOfAnOrder.php::phonesOf' => [1, self::A_MARK_OF_THE_OFFICE],
+        'app/Services/Orders/SettlingAnEditedOrder.php::giveBack' => [1, self::OF_THE_SHOPS_OWN_ORDER],
         'app/Services/Pos/TillCustomers.php::withId' => [1, "whoever said the whole of their number at this shop's counter, under a masked name"],
     ];
 
