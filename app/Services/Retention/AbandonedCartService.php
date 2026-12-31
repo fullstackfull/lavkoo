@@ -268,8 +268,8 @@ class AbandonedCartService
     /**
      * Without the carts of whoever got the highest number of reminders already, or gets it with the carts before theirs.
      *
-     * @param Collection<int, array{customer_id: int|null, email: string}> $candidates
-     * @return Collection<int, array{customer_id: int|null, email: string}>
+     * @param Collection<int, array{customer_id: int|null, is_guest: bool, email: string}> $candidates
+     * @return Collection<int, array{customer_id: int|null, is_guest: bool, email: string}>
      */
     private function withinTheHighestNumber(Collection $candidates, Carbon $now): Collection
     {
@@ -277,8 +277,8 @@ class AbandonedCartService
         if ($most === 0 || $candidates->isEmpty()) {
             return $candidates;
         }
-        $person = static fn (array|AbandonedCartReminder $reminded): string => $reminded['customer_id'] ? 'customer:' . $reminded['customer_id'] : 'address:' . mb_strtolower($reminded['email']);
-        $got = AbandonedCartReminder::query()->where('sent_at', '>=', $now->copy()->subDays(self::DAYS_COUNTED))->get(['customer_id', 'email'])->countBy($person)->all();
+        $person = static fn (array|AbandonedCartReminder $reminded): string => $reminded['is_guest'] ? 'address:' . mb_strtolower($reminded['email']) : 'customer:' . $reminded['customer_id'];
+        $got = AbandonedCartReminder::query()->where('sent_at', '>=', $now->copy()->subDays(self::DAYS_COUNTED))->get(['customer_id', 'is_guest', 'email'])->countBy($person)->all();
 
         return $candidates->filter(static function (array $candidate) use (&$got, $person, $most): bool {
             $who = $person($candidate);
