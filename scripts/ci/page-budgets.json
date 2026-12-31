@@ -2,68 +2,68 @@
     "pages": {
         "home": {
             "view": "web-views.home",
-            "css": 1679360,
-            "js": 2048000
+            "css": 1040384,
+            "js": 423936
         },
         "list-and-search": {
             "view": "web-views.products.view",
-            "css": 1634304,
-            "js": 2028544
+            "css": 1000448,
+            "js": 404480
         },
         "product": {
             "view": "web-views.products.details",
-            "css": 1653760,
-            "js": 2026496
+            "css": 1021952,
+            "js": 403456
         },
         "brands": {
             "view": "web-views.products.brands",
-            "css": 1627136,
-            "js": 2028544
+            "css": 988160,
+            "js": 404480
         },
         "categories": {
             "view": "web-views.products.categories",
-            "css": 1627136,
-            "js": 2028544
+            "css": 988160,
+            "js": 404480
         },
         "shop": {
             "view": "web-views.seller-view.shopview",
-            "css": 1627136,
-            "js": 2028544
+            "css": 988160,
+            "js": 404480
         },
         "cart": {
             "view": "web-views.cart.cart-list",
-            "css": 1607680,
-            "js": 2018304
+            "css": 968704,
+            "js": 394240
         },
         "address": {
             "view": "web-views.checkout.shipping",
-            "css": 1644544,
-            "js": 2466816
+            "css": 1005568,
+            "js": 842752
         },
         "payment": {
             "view": "web-views.checkout.payment",
-            "css": 1607680,
-            "js": 2039808
+            "css": 968704,
+            "js": 415744
         },
         "thanks": {
             "view": "web-views.checkout.complete",
-            "css": 1607680,
-            "js": 2016256
+            "css": 968704,
+            "js": 392192
         },
         "account": {
             "view": "web-views.users-profile.account-hall",
-            "css": 1614848,
-            "js": 2021376
+            "css": 976896,
+            "js": 397312
         },
         "orders": {
             "view": "web-views.users-profile.account-orders",
-            "css": 1669120,
-            "js": 2039808
+            "css": 1033216,
+            "js": 415744
         },
         "order": {
             "view": "web-views.users-profile.account-order-details",
-            "css": 1683456,
-            "js": 2078720
+            "css": 1047552,
+            "js": 454656
         },
         "admin-dashboard": {
             "view": "admin-views.system.dashboard",
@@ -72,43 +72,43 @@
         },
         "admin-orders": {
             "view": "admin-views.order.list",
-            "css": 1543168,
+            "css": 1548288,
             "js": 3440640
         },
         "admin-order": {
             "view": "admin-views.order.order-details",
-            "css": 1550336,
+            "css": 1555456,
             "js": 4330496
         },
         "admin-products": {
             "view": "admin-views.product.list",
-            "css": 1549312,
+            "css": 1550336,
             "js": 3420160
         },
         "seller-dashboard": {
             "view": "vendor-views.dashboard.index",
-            "css": 2166784,
+            "css": 2167808,
             "js": 7330816
         },
         "seller-orders": {
             "view": "vendor-views.order.list",
-            "css": 2166784,
+            "css": 2167808,
             "js": 7349248
         },
         "seller-products": {
             "view": "vendor-views.product.list",
-            "css": 2189312,
+            "css": 2191360,
             "js": 7329792
         }
     },
     "themes": {
         "beauty_house": {
-            "css": 167936,
+            "css": 168960,
             "js": 25600,
             "pictures": 1196032
         },
         "celebration": {
-            "css": 159744,
+            "css": 160768,
             "js": 27648,
             "pictures": 94208
         },
@@ -118,22 +118,22 @@
             "pictures": 40960
         },
         "forest": {
-            "css": 159744,
+            "css": 160768,
             "js": 27648,
-            "pictures": 94208
+            "pictures": 190464
         },
         "pure_ivory": {
-            "css": 167936,
+            "css": 168960,
             "js": 25600,
             "pictures": 53248
         },
         "signature_glass": {
-            "css": 159744,
+            "css": 160768,
             "js": 27648,
             "pictures": 105472
         },
         "soft_beauty": {
-            "css": 197632,
+            "css": 198656,
             "js": 27648,
             "pictures": 107520
         }
