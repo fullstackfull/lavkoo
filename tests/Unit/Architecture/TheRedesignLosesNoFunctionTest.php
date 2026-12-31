@@ -21,6 +21,8 @@ use Tests\TestCase;
  */
 final class TheRedesignLosesNoFunctionTest extends TestCase
 {
+    private const GUARDS_ADDED_SINCE = 'tests/Fixtures/feature-preservation/guards-added-since.php';
+
     private const A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT = 'the name is a real link to the same page now, which also opens in a new tab and without a script';
 
     private const THE_NAME_OF_THE_PAGE_NEEDS_NO_PICTURE_BEHIND_IT = 'a decoration behind the heading that said nothing; the page begins with its own things';
@@ -465,7 +467,20 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_NEW_PASSWORD_IS_SENT_ONCE = 'The button sent the form and a script sent it a second time; the second found the key already used and said so after the password was changed. The form goes out once.';
 
+    private const A_REQUEST_ASKS_ONLY_WHETHER_THERE_IS_ANY = 'the goods of the flash sale are no longer fetched for every page: whether there are any is asked by has_flash_deal_products, and the same link stands under the same question';
+
+    private const EACH_CATEGORY_IS_A_BOUGH = 'marketplace/partials/_bough draws each category with its rules, and what it asks of a product is ticked by name instead of written with commas';
+
+    private const WHAT_A_RULE_IS_FOR_IS_FOUND_BY_ITS_NAME = 'the product, the shop and the category are found by name; marketplace/partials/_what-a-rule-is-for draws the field with the name the page gives it, and the number is sent as before';
+
     private const GONE_ON_PURPOSE = [
+        'resources/themes/default/auction/layouts/auction-app.blade.php :: when $web_config[\'flash_deals\'] && count($web_config[\'flash_deals_products\']) > 0' => self::A_REQUEST_ASKS_ONLY_WHETHER_THERE_IS_ANY,
+        'resources/themes/default/layouts/front-end/app.blade.php :: when $web_config[\'flash_deals\'] && count($web_config[\'flash_deals_products\']) > 0' => self::A_REQUEST_ASKS_ONLY_WHETHER_THERE_IS_ANY,
+        'resources/views/admin-views/marketplace/category-governance.blade.php :: field required_attributes' => self::EACH_CATEGORY_IS_A_BOUGH,
+        'resources/views/admin-views/marketplace/commission-rules.blade.php :: field preview_category_id' => self::WHAT_A_RULE_IS_FOR_IS_FOUND_BY_ITS_NAME,
+        'resources/views/admin-views/marketplace/commission-rules.blade.php :: field preview_product_id' => self::WHAT_A_RULE_IS_FOR_IS_FOUND_BY_ITS_NAME,
+        'resources/views/admin-views/marketplace/commission-rules.blade.php :: field preview_seller_id' => self::WHAT_A_RULE_IS_FOR_IS_FOUND_BY_ITS_NAME,
+        'resources/views/admin-views/marketplace/commission-rules.blade.php :: field scope_id' => self::WHAT_A_RULE_IS_FOR_IS_FOUND_BY_ITS_NAME,
         'resources/views/file-exports/order-export.blade.php :: when $data[\'date_type\'] == \'custom_date\'' => 'the days stand at the head of the sheet for a span one chose oneself, as before; the facts at the top of the page ask it with ===',
         'resources/views/file-exports/order-export.blade.php :: when $data[\'order_status\'] != \'all\'' => 'the one status a sheet was asked for stands at its head, as before; the facts at the top of the page ask it the other way round',
         'resources/views/admin-views/monitoring/index.blade.php :: #monitoring-root' => self::THE_OLD_SCRIPT_OF_THE_MONITORING_WENT,
@@ -2946,7 +2961,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     public function test_no_route_is_lost_or_guarded_differently(): void
     {
-        $lost = array_values(array_diff(FeaturePreservation::routesBefore(), RouteInventory::lines()));
+        $lost = array_values(array_diff(FeaturePreservation::routesBefore(), $this->routesWithoutTheGuardsAddedSince()));
 
         $this->assertSame([], array_values(array_diff($lost, array_keys(self::ROUTES_CHANGED_ON_PURPOSE))), 'a route is gone, renamed or has other middleware');
     }
@@ -2955,7 +2970,32 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     {
         $asPost = array_map(static fn (string $line): string => preg_replace('/^\w+ /', 'POST ', $line), array_keys(self::ROUTES_CHANGED_ON_PURPOSE, self::ASKED_BY_POST, true));
 
-        $this->assertSame([], array_values(array_diff($asPost, RouteInventory::lines())));
+        $this->assertSame([], array_values(array_diff($asPost, $this->routesWithoutTheGuardsAddedSince())));
+    }
+
+    /** @return list<string> every route as it stands, and those that were given a guard more without that one */
+    private function routesWithoutTheGuardsAddedSince(): array
+    {
+        $added = [];
+        foreach (require base_path(self::GUARDS_ADDED_SINCE) as $guard => $where) {
+            foreach ($where['on'] as $address) {
+                $added[$address][] = $guard;
+            }
+        }
+
+        $missing = [];
+        $routes = array_map(static function (string $line) use ($added, &$missing): string {
+            [$address, $name, $guards] = explode(' | ', $line, 3);
+            $guards = explode(', ', $guards);
+            $mine = $added[$address] ?? [];
+            array_push($missing, ...array_map(static fn (string $guard): string => "$address | $guard", array_diff($mine, $guards)));
+
+            return "$address | $name | " . implode(', ', array_diff($guards, $mine));
+        }, RouteInventory::lines());
+
+        $this->assertSame([], $missing, 'listed with a guard that was added, and it is not there any more');
+
+        return $routes;
     }
 
     public function test_the_baseline_is_the_whole_of_the_panels_and_the_shop(): void

@@ -122,6 +122,19 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
             '$this->companyOf(entry: $ofOneSettlement->first())' => '$entry->getAttribute(LedgerChain::ENTITY_COLUMN)',
         ],
         'app/Http/Controllers/Admin/Vendor/VendorController.php' => ['$company' => '$ledger->companyOfSeller('],
+        // The invoice of a settlement: the company the settlement names, or the only one there is. Its country goes with it in the same array.
+        'app/Services/Marketplace/CommissionInvoices.php' => ['$company->id' => '$this->companies->byId($settlement->legal_entity_id)'],
+        // What a person earns by an order: the stamp of the order. The books follow the line, an amount written by hand names no company, and a
+        // statement can only be drawn of a company these books already hold an entry of.
+        'app/Services/Profiles/Commission/CommissionLines.php' => [
+            "\$order['company']" => ['app/Services/Profiles/Commission/CommissionBase.php', '$this->companies->companyOf(orderId: $orderId)'],
+        ],
+        'app/Services/Profiles/Commission/CommissionLedger.php' => [
+            '$companyId' => ['app/Services/Profiles/Commission/CommissionLines.php', 'companyId: $line->legal_entity_id'],
+        ],
+        'app/Services/Profiles/Commission/CommissionStatements.php' => ['$companyId' => '$last = $this->ledger->last($profile->id, $companyId, $currency);'],
+        // Written nowhere: the pair is what the entries of one person, company and currency are found with.
+        'app/Models/Profile/ProfileLedgerEntry.php' => ['$companyId' => 'function scopeOfTheChain('],
         // A payment account: the company registered for its country, whoever writes it. One that only switches an account off leaves it as it is filed.
         'app/Services/Payments/GatewayAccountWriter.php' => ['$filedUnder' => '$own = $this->companies->forCountry($country)?->id;'],
     ];
@@ -145,6 +158,8 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
         'app/Models/Scopes/StaffCountryPayoutScope.php' => 'narrows the payouts to the companies of an employee',
         'app/Services/Staff/StaffCountryScope.php' => 'finds the country of the company a payout is drawn from',
         'app/Services/Marketplace/AccountInTheGrant.php' => 'keeps the lines of the companies of the countries somebody holds',
+        'app/Services/Marketplace/BankFileOfSettlements.php' => 'finds the country of the company a settlement is paid by, to know which account of the shop takes the money',
+        'app/Services/Profiles/Commission/CommissionFigures.php' => 'adds up what each person earned of each company apart',
         'app/Services/Marketplace/LedgerChainFindings.php' => 'counts the entries that name no company',
         'app/Services/Marketplace/ReconciliationService.php' => 'adds up the entries of each company apart',
         'app/Services/SalesChannels/Attention/AttentionRegistry.php' => 'names the column a list of postings shows the company from',
@@ -169,6 +184,8 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
         'app/Models/VendorPayoutRequest.php' => self::MODEL,
         'app/Models/VendorSettlement.php' => self::MODEL,
         'app/Models/WalletTransaction.php' => self::MODEL,
+        'app/Models/Profile/ProfileCommissionLine.php' => self::MODEL,
+        'app/Models/Profile/ProfileStatement.php' => self::MODEL,
         'app/Services/Accounting/Odoo/OdooEntryAttribution.php' => 'reads the company of a channel account, for the outbox to write',
         'app/Services/Accounting/Odoo/OdooPostingRun.php' => 'compares the company of an entry with the one of the connection before it is posted',
         'app/Services/Catalog/ProductCopyToCountry.php' => 'takes the company of the product off its copy, which gets the one of its own country',
