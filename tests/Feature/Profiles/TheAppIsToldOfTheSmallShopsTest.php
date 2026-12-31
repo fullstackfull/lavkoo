@@ -67,7 +67,7 @@ class TheAppIsToldOfTheSmallShopsTest extends ProfilesOfTheWholeShopTestCase
     {
         $this->turnOn(self::OPEN);
         $this->getJson(self::PAGE)->assertOk()->assertJsonPath('lists.0.title', 'My evening')
-            ->assertJsonPath('storefront', ['is_open' => true, 'way_back' => true, 'sells_all' => false, 'look' => []]);
+            ->assertJsonPath('storefront', ['is_open' => true, 'way_back' => true, 'sells_all' => false, 'look' => [], 'share_url' => url('/influencers/noor/shop')]);
 
         $this->turnOn(self::OPEN + ['storefront.way_back' => false]);
         $this->getJson(self::PAGE)->assertOk()->assertJsonPath('storefront.way_back', false);

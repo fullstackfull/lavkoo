@@ -124,7 +124,7 @@ class ProfilesInTheApp
     /**
      * The small shop behind a page, or nothing while it is closed, which is all an older app was ever told.
      *
-     * @return array{is_open: true, way_back: bool, sells_all: bool, look: array<string, array<string, mixed>>}|null
+     * @return array{is_open: true, way_back: bool, sells_all: bool, look: array<string, array<string, mixed>>, share_url: string|null}|null
      */
     public function smallShop(PublicProfile $profile): ?array
     {
@@ -133,6 +133,7 @@ class ProfilesInTheApp
             'way_back' => (bool) $this->settings->get('storefront.way_back', profile: $profile),
             'sells_all' => $profile->shop_id !== null,
             'look' => $this->lookOf($profile),
+            'share_url' => $this->shareAddress($profile, $this->storefronts->address($profile)),
         ] : null;
     }
 
