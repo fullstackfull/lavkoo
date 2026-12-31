@@ -521,6 +521,9 @@ final class WholeShop
         $this->row('profile_collection_products', self::SHOP, ['collection_id' => 1, 'product_id' => self::PRODUCT]);
         $this->row('profile_members', self::SHOP, ['seller_id' => self::SHOP_ID, 'profile_id' => 1, 'abilities' => ['words'], 'state' => 'invited']);
         $this->row('profile_change_requests', self::SHOP, ['profile_id' => 1, 'seller_id' => self::SHOP_ID, 'state' => 'waiting', 'content' => []]);
+        $this->row('profile_links', self::SHOP, ['id' => 1, 'profile_id' => 1, 'campaign_id' => 1, 'opens' => 'page', 'opens_id' => 0, 'is_active' => true]);
+        $this->row('profile_coupons', self::SHOP, ['profile_id' => 1, 'coupon_id' => 1]);
+        $this->row('profile_order_credits', self::CUSTOMER, ['order_id' => self::CUSTOMERS_ORDER, 'profile_id' => 1, 'basis' => 'link', 'link_id' => 1, 'coupon_id' => null, 'days' => 30]);
     }
 
     private function putSomethingInEveryOtherTable(): void

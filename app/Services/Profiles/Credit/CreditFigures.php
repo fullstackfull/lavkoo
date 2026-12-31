@@ -4,9 +4,10 @@ namespace App\Services\Profiles\Credit;
 
 use App\Models\Profile\ProfileLink;
 use App\Models\Profile\PublicProfile;
+use App\Services\Fulfillment\OrderEligibility;
 use App\Services\Profiles\ProfileSettings;
 use App\Services\Reports\RowsByCurrency;
-use App\Services\Fulfillment\OrderEligibility;
+use App\Services\Staff\StaffOrderVisibility;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -32,15 +33,16 @@ class CreditFigures
     /**
      * Every figure, for the administration.
      *
+     * @param list<string>|null $countries those of an employee who works with some countries only; null for all
      * @return array{
      *     since: Carbon|null, orders: int, lost: int, by: array{link: int, code: int}, openings: int|null, sales: list<array{currency_code: ?string, currency_rate: mixed, orders: int, amount: float}>,
      *     links: array<int, array{openings: int|null, orders: int}>, coupons: array<int, int>
      * } `since` is null for a person who shares nothing yet, and an opening is null where nobody counts them
      */
-    public function of(PublicProfile $profile, int $days): array
+    public function of(PublicProfile $profile, int $days, ?array $countries = null): array
     {
         $since = $this->since($profile, $days);
-        $rows = $since === null ? collect() : $this->orders($profile, $since)->get();
+        $rows = $since === null ? collect() : $this->orders($profile, $since, $countries)->get();
         $stand = $rows->reject($this->isLost(...));
         $links = $profile->links()->get();
         $openings = $since === null ? collect() : $this->openings($links, $since);
@@ -69,6 +71,9 @@ class CreditFigures
         $all = $this->of($profile, $days);
         $least = $this->least();
         $shown = static fn (?int $figure): int|string|null => $figure === null || $figure >= $least ? $figure : 'few';
+        $parts = array_map(static fn (array $link): int => $link['orders'], $all['links']);
+        $byWhat = $this->parts($parts + array_combine(array_map(static fn (int $id): string => "coupon-$id", array_keys($all['coupons'])), $all['coupons']), $all['orders'], $least);
+        $opened = $all['openings'] === null ? [] : $this->parts(array_map(static fn (array $link): int => $link['openings'], $all['links']), $all['openings'], $least);
 
         return [
             'since' => $all['since'],
@@ -76,9 +81,26 @@ class CreditFigures
             'orders' => $shown($all['orders']),
             'openings' => $shown($all['openings']),
             'sales' => array_values(array_map(static fn (array $sale): array => array_diff_key($sale, ['orders' => 0]), array_filter($all['sales'], static fn (array $sale): bool => $sale['orders'] >= $least))),
-            'links' => array_map(static fn (array $link): array => array_map($shown, $link), $all['links']),
-            'coupons' => array_map($shown, $all['coupons']),
+            'links' => array_combine(array_keys($all['links']), array_map(static fn (int $id): array => ['openings' => $opened[$id] ?? null, 'orders' => $byWhat[$id]], array_keys($all['links']))),
+            'coupons' => array_combine(array_keys($all['coupons']), array_map(static fn (int $id): int|string => $byWhat["coupon-$id"], array_keys($all['coupons']))),
         ];
+    }
+
+    /**
+     * The parts of one figure. A single small part could be told by taking the others from the whole, so then the next smallest is hidden with it.
+     *
+     * @param array<int|string, int> $parts
+     * @return array<int|string, int|string>
+     */
+    private function parts(array $parts, int $whole, int $least): array
+    {
+        $shown = array_filter($parts, static fn (int $part): bool => $part >= $least);
+        asort($shown);
+        while ($shown !== [] && ($rest = $whole - array_sum($shown)) > 0 && $rest < $least) {
+            unset($shown[array_key_first($shown)]);
+        }
+
+        return array_map(static fn (int|string $key): int|string => $shown[$key] ?? 'few', array_combine(array_keys($parts), array_keys($parts)));
     }
 
     public function least(): int
@@ -91,13 +113,32 @@ class CreditFigures
         return in_array((int) $asked, self::PERIODS, true) ? (int) $asked : self::PERIODS[0];
     }
 
-    /** @return iterable<object> every credited order of the time, each with `sale` and `is_lost` */
-    public function each(PublicProfile $profile, int $days): iterable
+    /**
+     * @param list<string>|null $countries
+     * @return iterable<object> every credited order of the time, each with `sale` and `is_lost`
+     */
+    public function each(PublicProfile $profile, int $days, ?array $countries = null): iterable
     {
         $since = $this->since($profile, $days);
-        foreach ($since === null ? [] : $this->orders($profile, $since)->orderBy('credit.id')->cursor() as $row) {
-            yield (object) ((array) $row + ['sale' => self::sale($row), 'is_lost' => $this->isLost($row)]);
+        foreach ($since === null ? [] : $this->orders($profile, $since, $countries)->orderBy('credit.id')->cursor() as $row) {
+            yield $this->told($row);
         }
+    }
+
+    /**
+     * @param list<string>|null $countries
+     * @return Collection<int, object> the newest of them
+     */
+    public function last(PublicProfile $profile, int $days, int $most, ?array $countries = null): Collection
+    {
+        $since = $this->since($profile, $days);
+
+        return $since === null ? collect() : $this->orders($profile, $since, $countries)->orderByDesc('credit.id')->limit($most)->get()->map($this->told(...));
+    }
+
+    private function told(object $row): object
+    {
+        return (object) ((array) $row + ['sale' => self::sale($row), 'is_lost' => $this->isLost($row)]);
     }
 
     /** From when it counts: the day the first link or coupon was given to them, or the first day of the period. */
@@ -108,7 +149,8 @@ class CreditFigures
         return $first === [] ? null : Carbon::parse(min($first))->max(now()->subDays($days)->startOfDay());
     }
 
-    private function orders(PublicProfile $profile, Carbon $since): Builder
+    /** @param list<string>|null $countries */
+    private function orders(PublicProfile $profile, Carbon $since, ?array $countries = null): Builder
     {
         $credited = static fn (Builder $rows): Builder => $rows->select('order_id')->from('profile_order_credits')->where('profile_id', $profile->id)->where('created_at', '>=', $since);
         $goods = 'line.price * line.qty - line.discount' . (Schema::hasColumn('order_details', 'included_tax') ? ' - coalesce(line.included_tax, 0)' : '');
@@ -117,10 +159,13 @@ class CreditFigures
             ->whereIn('line.order_id', $credited)->groupBy('line.order_id')->select('line.order_id')
             ->selectRaw("sum($goods) as sold")->selectRaw("sum(case when back.order_details_id is null then $goods else 0 end) as kept")->selectRaw('sum(case when back.order_details_id is null then 1 else 0 end) as lines_kept');
 
-        return DB::table('profile_order_credits as credit')->join('orders', 'orders.id', '=', 'credit.order_id')->leftJoinSub($lines, 'goods', 'goods.order_id', '=', 'credit.order_id')
+        $orders = DB::table('profile_order_credits as credit')->join('orders', 'orders.id', '=', 'credit.order_id')->leftJoinSub($lines, 'goods', 'goods.order_id', '=', 'credit.order_id')
             ->where('credit.profile_id', $profile->id)->where('credit.created_at', '>=', $since)
             ->select(['credit.order_id', 'credit.basis', 'credit.link_id', 'credit.coupon_id', 'credit.created_at', 'orders.order_status', 'orders.coupon_code', 'orders.currency_code', 'orders.currency_rate', 'orders.discount_amount', 'orders.discount_type', 'goods.sold', 'goods.kept', 'goods.lines_kept'])
             ->selectSub(DB::table('coupons')->select('coupon_type')->whereColumn('coupons.code', 'orders.coupon_code')->limit(1), 'coupon_type');
+        $countries === null || StaffOrderVisibility::constrainOrders($orders, 'credit.order_id', $countries);
+
+        return $orders;
     }
 
     /** Cancelled, not delivered, or every product of it given back. */

@@ -14,6 +14,7 @@ use App\Services\Profiles\ProfileProducts;
 use App\Services\Profiles\ProfileRefusedException;
 use App\Services\Profiles\ProfileSettings;
 use App\Services\Profiles\ProfileStorefront;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -76,6 +77,23 @@ class ProfileLinks
             ProfileLink::LIST => $lists,
             ProfileLink::PRODUCT => $goods,
         ]);
+    }
+
+    /**
+     * @param Collection<int, ProfileLink> $links
+     * @return array<int, string> link => what the page it opens is called, also after that page went
+     */
+    public function namesOf(Collection $links): array
+    {
+        $lists = ProfileCollection::query()->with('translations')->findMany($links->where('opens', ProfileLink::LIST)->pluck('opens_id'))->keyBy('id');
+        $goods = Product::query()->findMany($links->where('opens', ProfileLink::PRODUCT)->pluck('opens_id'))->keyBy('id');
+
+        return $links->mapWithKeys(static fn (ProfileLink $link): array => [$link->id => match ($link->opens) {
+            ProfileLink::LIST => $lists->get($link->opens_id)?->heading() ?? translate('a_list_that_is_gone'),
+            ProfileLink::PRODUCT => $goods->get($link->opens_id)?->nameForItsReader() ?? translate('a_product_that_is_gone'),
+            ProfileLink::SHOP => translate('the_small_shop'),
+            default => translate('the_page'),
+        }])->all();
     }
 
     /** One link for each page: who asks for it again is given the first. */

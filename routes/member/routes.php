@@ -27,6 +27,8 @@ Route::prefix('my-page')->name('member.')->middleware('maintenance_mode')->group
             Route::post('goods/{list?}', 'saveList')->where('list', '-?[0-9]{1,18}')->name('goods.save');
             Route::post('goods/{list}/delete', 'removeList')->where('list', '-?[0-9]{1,18}')->name('goods.delete');
         });
+        Route::get('links', 'links')->name('links');
+        Route::post('links', 'makeLink')->name('links.make');
         Route::get('password', 'password')->name('password');
         Route::post('password', 'changePassword')->middleware('throttle:auth')->name('password.save');
         Route::post('as-it-would-be', 'lookAt')->name('look-at');

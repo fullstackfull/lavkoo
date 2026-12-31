@@ -9,6 +9,8 @@ use App\Http\Requests\Member\OwnPageRequest;
 use App\Http\Requests\Vendor\VendorPasswordRequest;
 use App\Models\Product;
 use App\Models\Profile\ProfileChangeRequest;
+use App\Services\Profiles\Credit\CreditFigures;
+use App\Services\Profiles\Credit\ProfileLinks;
 use App\Services\Profiles\Members\MemberAccounts;
 use App\Services\Profiles\Members\MemberDoor;
 use App\Services\Profiles\Members\MemberDraft;
@@ -102,6 +104,30 @@ class OwnPageController extends Controller
         return $this->kept(fn () => $this->draft->removeList(MemberPrincipal::of($request), (int) $list));
     }
 
+    /** What this person shares and what came of it. It waits for no approval, because no page changes by it. */
+    public function links(Request $request, ProfileLinks $links, CreditFigures $figures): View
+    {
+        abort_unless($links->areSeen(), 404);
+        $profile = MemberPrincipal::of($request)->profile;
+        $days = CreditFigures::period(requestString('days'));
+
+        return $this->show($request, 'links', [
+            'days' => $days,
+            'figures' => $figures->shownTo($profile, $days),
+            'links' => $profile->links()->get(),
+            'coupons' => $profile->coupons()->with('coupon')->get(),
+            'choices' => $links->areMadeByThem() ? $links->choicesOf($profile) : [],
+        ]);
+    }
+
+    public function makeLink(Request $request, ProfileLinks $links): RedirectResponse
+    {
+        abort_unless($links->areMadeByThem(), 404);
+        $sent = $request->validate(['opens' => ['required', 'string', 'max:40']]);
+
+        return $this->kept(fn () => $links->make(MemberPrincipal::of($request)->profile, $sent['opens']), translate('the_link_is_ready'));
+    }
+
     /** The page as customers would see it with these changes, for an hour and for whoever has the link. */
     public function lookAt(Request $request, ProfileAddresses $addresses): RedirectResponse
     {
@@ -166,7 +192,7 @@ class OwnPageController extends Controller
             'profile' => $page,
             'card' => app(ProfileCard::class)->of(profile: $page),
             'last' => $last,
-            'isLocked' => $view !== 'password' && $last?->state === ProfileChangeRequest::WAITING,
+            'isLocked' => !in_array($view, ['password', 'links'], true) && $last?->state === ProfileChangeRequest::WAITING,
             'at' => $view,
             'parts' => array_values(array_intersect(MemberPrincipal::ABILITIES, array_keys($content))),
             'languages' => ProfileForm::languages(),

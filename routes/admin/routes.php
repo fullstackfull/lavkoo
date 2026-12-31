@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
 use App\Http\Controllers\Admin\Profiles\ProfileController as PublicProfileController;
 use App\Http\Controllers\Admin\Profiles\ProfileGoodsController;
+use App\Http\Controllers\Admin\Profiles\ProfileLinkController;
 use App\Http\Controllers\Admin\Profiles\ProfileMemberController;
 use App\Http\Controllers\Admin\Profiles\ProfileSettingsController;
 use App\Http\Controllers\Admin\Profiles\ProfileTypeController;
@@ -1145,6 +1146,14 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('{profile}/lists', 'store')->whereNumber('profile')->name('store');
             Route::post('{profile}/lists/{list}', 'update')->whereNumber(['profile', 'list'])->name('update');
             Route::post('{profile}/lists/{list}/delete', 'delete')->whereNumber(['profile', 'list'])->name('delete');
+        });
+        Route::controller(ProfileLinkController::class)->prefix('{profile}')->whereNumber('profile')->name('links.')->group(function () {
+            Route::get('links', 'show')->name('show');
+            Route::post('links', 'make')->name('make');
+            Route::get('links/orders', 'export')->name('export');
+            Route::post('links/{link}', 'turn')->whereNumber('link')->name('turn');
+            Route::post('coupons', 'giveCoupon')->name('give-coupon');
+            Route::post('coupons/{given}/take', 'takeCoupon')->whereNumber('given')->name('take-coupon');
         });
         Route::controller(PublicProfileController::class)->group(function () {
             Route::get('/', 'index')->name('index');

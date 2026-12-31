@@ -5,7 +5,8 @@ Branch `claude/creators-links`, on top of A0-A6. Ships off: `links.on` in the se
 | Piece | State |
 |---|---|
 | 1. Tables, settings, who is credited, written with the order and kept with a payment | done: `App\Services\Profiles\Credit`, proven by `tests/Feature/Profiles/AnOrderIsCreditedToWhoBroughtItTest.php` on SQLite and MariaDB |
-| 2. `/go/CODE` of a person: the page of the shop, counted only after a yes, `creator` in `deep-link/resolve` | written, its test is next |
-| 3. The administration's page of a person and the export | next |
-| 4. "My links and figures" in the panel of the person | next |
-| 5. Words in all languages, registers, pictures | next |
+| 2. `/go/CODE` of a person: the page of the shop, counted only after a yes, `creator` in `deep-link/resolve` | done: `CampaignRedirectController`, `OpenedLink`; proven by `ALinkOfAPersonOpensAPageOfTheShopTest` |
+| 3. The administration's page of a person (links, coupons, orders) and the export | done: `ProfileLinkController`, `admin-views/profiles/links` |
+| 4. "My links and figures" in the panel of the person | done: `/my-page/links` |
+| 5. Words in all languages | done |
+| 6. Registers, MariaDB, pictures | next |

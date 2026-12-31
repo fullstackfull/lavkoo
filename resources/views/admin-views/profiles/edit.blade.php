@@ -1,4 +1,4 @@
-@php use App\Models\Profile\ProfileCollection; use App\Models\Profile\PublicProfile; use App\Services\Profiles\ProfileSettingWords; @endphp
+@php use App\Models\Profile\ProfileCollection; use App\Models\Profile\PublicProfile; use App\Services\Profiles\Credit\ProfileLinks; use App\Services\Profiles\ProfileSettingWords; @endphp
 @extends('layouts.admin.app')
 
 @section('title', $card['name'] ?: $profile->slug)
@@ -8,6 +8,7 @@
     <div class="content container-fluid k-people">
         <x-k.page-header :title="$card['name'] ?: $profile->slug" :subtitle="ProfileSettingWords::status($profile->status)" :back="route('admin.profiles.index')" :backLabel="translate('people_and_shops')">
             <x-slot:actions>
+                @if (app(ProfileLinks::class)->areOn())<a class="k-btn k-btn--secondary" href="{{ route('admin.profiles.links.show', $profile) }}"><x-k.icon name="link" :size="16" /> {{ translate('links_and_orders') }}</a>@endif
                 <a class="k-btn k-btn--secondary" href="{{ route('admin.profiles.settings.show', ['step' => 'profile', 'id' => $profile->id]) }}"><x-k.icon name="palette" :size="16" /> {{ translate('look_and_settings') }}</a>
                 <form method="post" action="{{ route('admin.profiles.look', $profile) }}" target="_blank">@csrf<button class="k-btn k-btn--secondary"><x-k.icon name="eye" :size="16" /> {{ translate('look_at_the_page') }}</button></form>
             </x-slot:actions>

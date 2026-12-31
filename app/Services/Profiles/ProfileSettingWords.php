@@ -2,8 +2,10 @@
 
 namespace App\Services\Profiles;
 
+use App\Models\Profile\ProfileLink;
 use App\Models\Profile\ProfileMember;
 use App\Models\Profile\PublicProfile;
+use App\Services\Profiles\Credit\OrderCredit;
 
 /** What the panel calls the settings of the profiles and what each may answer. */
 final class ProfileSettingWords
@@ -41,6 +43,27 @@ final class ProfileSettingWords
             ProfileMember::ACTIVE => translate('signs_in'),
             ProfileMember::STOPPED => translate('may_not_come_in'),
             default => translate('invited'),
+        };
+    }
+
+    public static function cameBy(string $basis): string
+    {
+        return $basis === OrderCredit::BY_CODE ? translate('a_coupon') : translate('a_link');
+    }
+
+    /** The words the lists of orders use. */
+    public static function stateOfAnOrder(string $status): string
+    {
+        return translate(['processing' => 'packaging', 'failed' => 'failed_to_deliver'][$status] ?? $status);
+    }
+
+    /** What the pages a link opens are gathered under. */
+    public static function opens(string $kind): string
+    {
+        return match ($kind) {
+            ProfileLink::LIST => translate('lists_of_products'),
+            ProfileLink::PRODUCT => translate('products'),
+            default => translate('the_page'),
         };
     }
 
