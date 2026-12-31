@@ -17,6 +17,7 @@ use App\Models\Shop;
 use App\Models\StockClearanceProduct;
 use App\Models\StockClearanceSetup;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Marketplace\OutsideSellers;
 use App\Traits\LeavesAMissingPage;
 use App\Utils\CartManager;
 use App\Utils\CategoryManager;
@@ -75,8 +76,8 @@ class ShopViewController extends Controller
             return redirect()->route('home');
         }
 
-        if (getWebConfig(name: 'business_mode') == 'single' && $shop['author_type'] != 'admin') {
-            Toastr::error(translate('access_Denied'));
+        if (OutsideSellers::hides($shop)) {
+            Toastr::error(OutsideSellers::said());
             return redirect()->route('home');
         }
 
@@ -132,15 +133,13 @@ class ShopViewController extends Controller
 
     public function checkShopExistence($shop): bool|Redirector|RedirectResponse
     {
-        $businessMode = getWebConfig(name: 'business_mode');
-
         if (!$shop) {
             Toastr::error(translate('Shop_does_not_exist'));
             return $this->leaveTheMissingPage();
         }
 
-        if ($shop['author_type'] != 'admin' && $businessMode == 'single') {
-            Toastr::error(translate('access_Denied'));
+        if (OutsideSellers::hides($shop)) {
+            Toastr::error(OutsideSellers::said());
             return back();
         }
 

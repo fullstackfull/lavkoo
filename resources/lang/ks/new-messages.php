@@ -21344,4 +21344,13 @@ return [
 	'agreement_is_in_force' => 'ساري',
 	'how_much_they_earn' => 'كم الربح',
 	'days_it_is_in_force' => 'مدة السريان',
+	'this_shop_has_no_outside_sellers_now' => 'لا يوجد بائعون آخرون في هذا المتجر حاليًا',
+	'the_orders_and_the_money_of_a_seller_stay_with_the_administration_which_will_answer_your_questions' => 'هل أنت بائع هنا؟ طلباتك وأموالك محفوظة، والإدارة تجيب عن أسئلتك.',
+	'back_to_the_shop' => 'العودة إلى المتجر',
+	'how_coupons_work' => 'طريقة عمل الكوبونات',
+	'what_is_switched_off_here_stops_on_the_website_in_the_apps_and_at_the_till_together' => 'ما توقفه هنا يتوقف في الموقع والتطبيقات ونقطة البيع معًا.',
+	'a_coupon_may_be_for_chosen_products_categories_or_brands' => 'يمكن أن يكون الكوبون لمنتجات أو أقسام أو علامات تختارها',
+	'off_every_coupon_lowers_the_price_of_the_whole_basket_also_one_made_for_chosen_products' => 'عند الإيقاف: يُحسب كل كوبون على السلة كلها، حتى الذي صُنع لمنتجات مختارة.',
+	'a_campaign_may_have_coupons_of_its_own' => 'يمكن أن تكون للحملة كوبونات خاصة بها',
+	'off_the_coupons_of_a_campaign_work_at_any_time_like_every_other_so_stop_those_coupons_first' => 'عند الإيقاف: تعمل كوبونات الحملات في أي وقت مثل غيرها. أوقف تلك الكوبونات أولًا.',
 ];

@@ -14061,4 +14061,13 @@ return [
 	'agreement_is_in_force' => 'लागू',
 	'how_much_they_earn' => 'वे कितना कमाते हैं',
 	'days_it_is_in_force' => 'लागू रहने के दिन',
+	'this_shop_has_no_outside_sellers_now' => 'इस दुकान में अभी बाहर के विक्रेता नहीं हैं',
+	'the_orders_and_the_money_of_a_seller_stay_with_the_administration_which_will_answer_your_questions' => 'क्या आप यहाँ विक्रेता हैं? आपके ऑर्डर और पैसे सुरक्षित हैं। प्रशासन आपके सवालों का जवाब देगा।',
+	'back_to_the_shop' => 'दुकान पर वापस जाएँ',
+	'how_coupons_work' => 'कूपन कैसे काम करते हैं',
+	'what_is_switched_off_here_stops_on_the_website_in_the_apps_and_at_the_till_together' => 'यहाँ जो बंद करेंगे वह वेबसाइट, ऐप और काउंटर पर एक साथ बंद होगा।',
+	'a_coupon_may_be_for_chosen_products_categories_or_brands' => 'कूपन चुने हुए उत्पादों, श्रेणियों या ब्रांडों के लिए हो सकता है',
+	'off_every_coupon_lowers_the_price_of_the_whole_basket_also_one_made_for_chosen_products' => 'बंद होने पर: हर कूपन पूरी टोकरी पर लगता है, चुने हुए उत्पादों वाला भी।',
+	'a_campaign_may_have_coupons_of_its_own' => 'किसी अभियान के अपने कूपन हो सकते हैं',
+	'off_the_coupons_of_a_campaign_work_at_any_time_like_every_other_so_stop_those_coupons_first' => 'बंद होने पर: अभियान के कूपन बाकी कूपनों की तरह कभी भी चलते हैं। पहले उन कूपनों को रोकें।',
 ];

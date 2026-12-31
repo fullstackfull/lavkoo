@@ -21387,4 +21387,13 @@ return [
 	'agreement_is_in_force' => 'En vigor',
 	'how_much_they_earn' => 'Cuánto ganan',
 	'days_it_is_in_force' => 'Días en vigor',
+	'this_shop_has_no_outside_sellers_now' => 'Esta tienda no tiene vendedores externos ahora',
+	'the_orders_and_the_money_of_a_seller_stay_with_the_administration_which_will_answer_your_questions' => '¿Vende aquí? Sus pedidos y su dinero están guardados. La administración responderá a sus preguntas.',
+	'back_to_the_shop' => 'Volver a la tienda',
+	'how_coupons_work' => 'Cómo funcionan los cupones',
+	'what_is_switched_off_here_stops_on_the_website_in_the_apps_and_at_the_till_together' => 'Lo que apague aquí se detiene a la vez en la web, en las aplicaciones y en la caja.',
+	'a_coupon_may_be_for_chosen_products_categories_or_brands' => 'Un cupón puede ser para productos, categorías o marcas elegidos',
+	'off_every_coupon_lowers_the_price_of_the_whole_basket_also_one_made_for_chosen_products' => 'Apagado: todo cupón cuenta para la cesta entera, también el hecho solo para productos elegidos.',
+	'a_campaign_may_have_coupons_of_its_own' => 'Una campaña puede tener sus propios cupones',
+	'off_the_coupons_of_a_campaign_work_at_any_time_like_every_other_so_stop_those_coupons_first' => 'Apagado: los cupones de una campaña sirven en cualquier momento, como los demás. Detenga antes esos cupones.',
 ];

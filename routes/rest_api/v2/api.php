@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['namespace' => 'RestAPI\v2', 'prefix' => 'v2', 'middleware' => ['api_lang']], function () {
     // Signing in and registering, at the end of this group, stay open to every shop: v3 is where a limited one goes on.
-    Route::group(['prefix' => 'seller', 'namespace' => 'seller', 'middleware' => ['legacy_seller_market']], function () {
+    Route::group(['prefix' => 'seller', 'namespace' => 'seller', 'middleware' => ['outside_sellers', 'legacy_seller_market']], function () {
 
         Route::controller(SellerController::class)->group(function () {
             Route::get('seller-info', 'seller_info');

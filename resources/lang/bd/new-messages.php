@@ -14210,4 +14210,13 @@ return [
 	'agreement_is_in_force' => 'কার্যকর',
 	'how_much_they_earn' => 'তাঁরা কত আয় করেন',
 	'days_it_is_in_force' => 'কার্যকর থাকার দিন',
+	'this_shop_has_no_outside_sellers_now' => 'এই দোকানে এখন বাইরের কোনো বিক্রেতা নেই',
+	'the_orders_and_the_money_of_a_seller_stay_with_the_administration_which_will_answer_your_questions' => 'আপনি কি এখানে বিক্রেতা? আপনার অর্ডার ও টাকা সংরক্ষিত আছে। প্রশাসন আপনার প্রশ্নের উত্তর দেবে।',
+	'back_to_the_shop' => 'দোকানে ফিরে যান',
+	'how_coupons_work' => 'কুপন কীভাবে কাজ করে',
+	'what_is_switched_off_here_stops_on_the_website_in_the_apps_and_at_the_till_together' => 'এখানে যা বন্ধ করবেন তা ওয়েবসাইট, অ্যাপ ও কাউন্টারে একসঙ্গে বন্ধ হবে।',
+	'a_coupon_may_be_for_chosen_products_categories_or_brands' => 'কুপন নির্বাচিত পণ্য, বিভাগ বা ব্র্যান্ডের জন্য হতে পারে',
+	'off_every_coupon_lowers_the_price_of_the_whole_basket_also_one_made_for_chosen_products' => 'বন্ধ থাকলে: প্রতিটি কুপন পুরো ঝুড়ির জন্য গণ্য হয়, শুধু নির্বাচিত পণ্যের কুপনও।',
+	'a_campaign_may_have_coupons_of_its_own' => 'একটি প্রচারণার নিজস্ব কুপন থাকতে পারে',
+	'off_the_coupons_of_a_campaign_work_at_any_time_like_every_other_so_stop_those_coupons_first' => 'বন্ধ থাকলে: প্রচারণার কুপন অন্য সব কুপনের মতো যেকোনো সময় কাজ করে। আগে সেই কুপনগুলো থামান।',
 ];

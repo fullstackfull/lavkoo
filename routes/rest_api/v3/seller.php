@@ -53,7 +53,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |*/
 
-Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'middleware' => ['api_lang']], function () {
+Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'middleware' => ['api_lang', 'outside_sellers']], function () {
     // Rate limited: seller login / OTP / password reset are brute-force targets.
     Route::group(['prefix' => 'auth', 'namespace' => 'auth', 'middleware' => ['throttle:auth']], function () {
 
@@ -82,7 +82,7 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
      * An issued key is refused by the token middleware, which 403s a key on any route that declares
      * no scope: a key is revoked in the key console by the shop, not by whatever is holding it.
      */
-    Route::group(['prefix' => 'auth', 'middleware' => ['seller_api_auth']], function () {
+    Route::group(['prefix' => 'auth', 'middleware' => ['seller_api_auth'], 'excluded_middleware' => ['outside_sellers']], function () {
         Route::post('logout', [VendorLoginController::class, 'logout']);
     });
 

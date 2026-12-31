@@ -24907,4 +24907,13 @@ return [
 	'agreement_is_in_force' => 'In force',
 	'how_much_they_earn' => 'How much they earn',
 	'days_it_is_in_force' => 'Days it is in force',
+	'this_shop_has_no_outside_sellers_now' => 'This shop has no outside sellers now',
+	'the_orders_and_the_money_of_a_seller_stay_with_the_administration_which_will_answer_your_questions' => 'Are you a seller here? Your orders and your money are kept. The administration will answer your questions.',
+	'back_to_the_shop' => 'Back to the shop',
+	'how_coupons_work' => 'How coupons work',
+	'what_is_switched_off_here_stops_on_the_website_in_the_apps_and_at_the_till_together' => 'What you switch off here stops on the website, in the apps and at the till together.',
+	'a_coupon_may_be_for_chosen_products_categories_or_brands' => 'A coupon may be for chosen products, categories or brands',
+	'off_every_coupon_lowers_the_price_of_the_whole_basket_also_one_made_for_chosen_products' => 'Off: every coupon counts for the whole basket, also one made for chosen products only.',
+	'a_campaign_may_have_coupons_of_its_own' => 'A campaign may have coupons of its own',
+	'off_the_coupons_of_a_campaign_work_at_any_time_like_every_other_so_stop_those_coupons_first' => 'Off: the coupons of a campaign work at any time, like every other coupon. Stop those coupons first.',
 ];
