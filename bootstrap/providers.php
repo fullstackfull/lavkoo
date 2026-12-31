@@ -21,6 +21,15 @@ return [
     App\Providers\FulfillmentServiceProvider::class,
     App\Providers\SalesChannelsServiceProvider::class,
     App\Providers\PlatformAdminServiceProvider::class,
+    App\Providers\Odoo\EngineServiceProvider::class,
+    App\Providers\Odoo\TradeServiceProvider::class,
+    App\Providers\Odoo\StockAndOrdersServiceProvider::class,
+    App\Providers\Odoo\DocumentsServiceProvider::class,
+    App\Providers\Odoo\PurchasesServiceProvider::class,
+    App\Providers\Odoo\ChannelsServiceProvider::class,
+    App\Providers\Odoo\ExpensesServiceProvider::class,
+    App\Providers\Odoo\TaxesServiceProvider::class,
+    App\Providers\Odoo\MatchingServiceProvider::class,
 
     // Third-party packages
     Intervention\Image\ImageServiceProvider::class,
