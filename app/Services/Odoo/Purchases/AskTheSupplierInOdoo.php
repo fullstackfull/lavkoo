@@ -13,8 +13,10 @@ use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
+use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Engine\OdooStoppedHere;
 use App\Services\OperationalCosts\Sales\SaleDocument;
 use App\Services\OperationalCosts\Support\Money;
 
@@ -66,13 +68,13 @@ class AskTheSupplierInOdoo implements TellsOdoo
         $document = $this->documentOf($scope, $order);
         if ($document === null) {
             yield $this->create($scope, $order);
-            $document = $this->documentOf($scope, $order) ?? throw new NotYet('request_not_found_after_it_was_made');
+            $document = $this->documentOf($scope, $order) ?? throw new OdooStoppedHere('request_not_found_after_it_was_made');
         }
         if ($this->places->isSet($scope, OdooDomain::Dropship, 'confirm_requests')) {
             if (!$this->isOnlyOurs($scope, $order, $document)) {
-                throw new NotYet('request_holds_another_sale');
+                throw new OdooStoppedHere('request_holds_another_sale');
             }
-            yield new PurchaseWrite(name: PurchaseWrite::CONFIRM_REQUEST, of: $this->ref($order), on: $document);
+            yield PurchaseWrite::toTheDocument(name: PurchaseWrite::CONFIRM_REQUEST, of: $this->ref($order), on: $this->places->document($scope, $document), leaves: 'purchase');
         }
     }
 
@@ -97,38 +99,55 @@ class AskTheSupplierInOdoo implements TellsOdoo
             return null;
         }
         if (count($documents) > 1) {
-            throw new NotYet('request_stands_on_two_documents');
+            throw new OdooStoppedHere('request_stands_on_two_documents');
         }
 
         return new RemoteRef(model: 'purchase.order', id: array_key_first($documents));
     }
 
-    private function madeThereFor(OdooScope $scope, DirectOrder $order, DirectOrderLine $line): mixed
+    private function madeThereFor(OdooScope $scope, DirectOrder $order, DirectOrderLine $line): ?RemoteRecord
     {
         $supplier = $this->places->supplier($scope, $order->supplier_id);
-        $open = [['order_id.partner_id', '=', $supplier], ['order_id.company_id', '=', $scope->companyId], ['order_id.state', '!=', 'cancel']];
         $soldAs = $this->links->remoteOf($scope, $this->saleRef($order, (string) $line->line_id), 'sale.order.line');
         if ($soldAs !== null && $this->odoo->has($scope, 'purchase.order.line', ['sale_line_id'])) {
-            $made = $this->places->onlyOne($scope, 'purchase.order.line', [['sale_line_id', '=', $soldAs->id], ...$open], ['order_id', 'product_qty'], ifMore: 'supplier_asked_twice_there');
-            if ($made !== null) {
-                return $made;
+            $asked = $this->standing($scope, $supplier, [['sale_line_id', '=', $soldAs->id]]);
+            if ($asked !== null) {
+                return $asked;
             }
         }
 
         // One of ours, from an attempt whose answer never came: its reference and its article say which line it is.
-        return $this->places->onlyOne($scope, 'purchase.order.line', [
-            ['order_id.origin', '=', $this->places->reference($scope, $this->ref($order))], ['product_id', '=', $this->places->product($scope, $line->product_id)], ...$open,
-        ], ['order_id', 'product_qty'], ifMore: 'supplier_asked_twice_there');
+        $ours = [];
+        foreach ($this->odoo->all($scope, 'purchase.order', [['origin', '=', $this->places->reference($scope, $this->ref($order))], ['company_id', '=', $scope->companyId], ['state', '!=', 'cancel']], ['origin']) as $document) {
+            $ours[] = $document->ref->id;
+        }
+
+        return $ours === [] ? null : $this->standing($scope, $supplier, [['order_id', 'in', $ours], ['product_id', '=', $this->places->product($scope, $line->product_id)]]);
+    }
+
+    /** The one line that meets it on an order to this supplier that was not cancelled. More than one means that the supplier is asked twice over there, which a person looks at. */
+    private function standing(OdooScope $scope, int $supplier, array $where): ?RemoteRecord
+    {
+        $found = [];
+        foreach ($this->odoo->all($scope, 'purchase.order.line', $where, ['order_id', 'product_qty']) as $line) {
+            $document = new RemoteRef(model: 'purchase.order', id: (int) RemoteValue::id($line->values['order_id'] ?? null));
+            $values = $this->odoo->one($scope, $document, ['partner_id', 'state'])?->values ?? [];
+            if (RemoteValue::id($values['partner_id'] ?? null) === $supplier && RemoteValue::text($values['state'] ?? null) !== 'cancel') {
+                $found[] = $line;
+            }
+        }
+
+        return count($found) > 1 ? throw new OdooStoppedHere('supplier_asked_twice_there') : ($found[0] ?? null);
     }
 
     private function create(OdooScope $scope, DirectOrder $order): PurchaseWrite
     {
         $madeBy = $this->places->required($scope, OdooDomain::Dropship, 'purchase_order_made_by');
         if ($madeBy !== self::BY_US) {
-            throw new NotYet($madeBy === self::BY_THE_RULE ? 'waits_for_the_rule_of_odoo' : 'purchase_order_made_by_not_set');
+            throw new OdooStoppedHere($madeBy === self::BY_THE_RULE ? 'waits_for_the_rule_of_odoo' : 'purchase_order_made_by_not_set');
         }
-        $sale = $this->links->remoteOf($scope, $this->saleRef($order), 'sale.order') ?? throw new NotYet('sale_not_there_yet');
-        $sendTo = RemoteValue::id($this->odoo->one($scope, $sale, ['partner_shipping_id'])?->values['partner_shipping_id'] ?? null) ?? throw new NotYet('customer_address_not_there');
+        $sale = $this->links->remoteOf($scope, $this->saleRef($order), 'sale.order') ?? throw new OdooStoppedHere('sale_not_there_yet');
+        $sendTo = RemoteValue::id($this->odoo->one($scope, $sale, ['partner_shipping_id'])?->values['partner_shipping_id'] ?? null) ?? throw new OdooStoppedHere('customer_address_not_there');
         $supplier = $this->places->supplier($scope, $order->supplier_id);
         $currency = $this->places->currency($scope, $order->currency);
         $reference = $this->places->reference($scope, $this->ref($order));
@@ -139,7 +158,7 @@ class AskTheSupplierInOdoo implements TellsOdoo
             if (!$units->isPositive()) {
                 continue;
             }
-            $cost = $line->unit_cost ?? throw new NotYet('supplier_cost_unknown');
+            $cost = $line->unit_cost ?? throw new OdooStoppedHere('supplier_cost_unknown');
             $values = ['product_id' => $this->places->product($scope, $line->product_id), 'product_qty' => (string) $units, 'price_unit' => (string) Money::of($cost)];
             $soldAs = $this->links->remoteOf($scope, $this->saleRef($order, (string) $line->line_id), 'sale.order.line');
             $lines[] = [0, 0, $values + ($soldAs === null ? [] : ['sale_line_id' => $soldAs->id])];
@@ -168,9 +187,9 @@ class AskTheSupplierInOdoo implements TellsOdoo
         $document = new RemoteRef(model: 'purchase.order', id: (int) RemoteValue::id($this->odoo->one($scope, $remote, ['order_id'])?->values['order_id'] ?? null));
         // Fewer units than were asked for, or an order that other sales share, is changed there by a person: cancelling it whole would take away what is still wanted.
         if ($order->state !== DirectOrderState::CalledOff->value || !$this->isOnlyOurs($scope, $order, $document)) {
-            throw new NotYet('a_person_changes_it_there');
+            throw new OdooStoppedHere('a_person_changes_it_there');
         }
-        yield new PurchaseWrite(name: PurchaseWrite::CANCEL_REQUEST, of: $this->ref($order), on: $document);
+        yield PurchaseWrite::toTheDocument(name: PurchaseWrite::CANCEL_REQUEST, of: $this->ref($order), on: $this->places->document($scope, $document), leaves: 'cancel');
     }
 
     private function isOnlyOurs(OdooScope $scope, DirectOrder $order, RemoteRef $document): bool

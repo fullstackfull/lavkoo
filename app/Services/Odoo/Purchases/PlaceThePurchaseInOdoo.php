@@ -10,6 +10,7 @@ use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Engine\OdooStoppedHere;
 use App\Services\OperationalCosts\Support\Money;
 
 /** A purchase order for our own shelves, written to Odoo as a request there that nobody has confirmed. The purchase order of a seller of the marketplace is not ours and is never told. */
@@ -36,7 +37,7 @@ class PlaceThePurchaseInOdoo implements TellsOdoo
             return;
         }
         if (blank($order->currency)) {
-            throw new NotYet('currency_unknown');
+            throw new OdooStoppedHere('currency_unknown');
         }
         $supplier = $this->places->supplier($scope, $order->supplier_id);
         $currency = $this->places->currency($scope, $order->currency);

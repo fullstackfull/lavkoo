@@ -14,6 +14,7 @@ use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Engine\OdooStoppedHere;
 use App\Services\OperationalCosts\Support\Money;
 
 /**
@@ -46,13 +47,17 @@ class WriteTheBillInOdoo implements TellsOdoo
             return;
         }
         if ($bill->legal_entity_id !== $scope->legalEntityId) {
-            throw new NotYet('bill_of_another_company');
+            throw new OdooStoppedHere('bill_of_another_company');
         }
         $local = new LocalRef(type: 'supplier_bill', id: (string) $bill->invoice_id, version: '1');
         yield $this->write($scope, $bill, $local);
 
         if ($this->places->isSet($scope, OdooDomain::Purchasing, 'post_bills')) {
-            yield new PurchaseWrite(name: PurchaseWrite::POST_BILL, of: $local, on: $this->links->remoteOf($scope, $local, 'account.move') ?? throw new NotYet('bill_not_found_after_it_was_written'));
+            $draft = $this->places->document($scope, $this->links->remoteOf($scope, $local, 'account.move') ?? throw new OdooStoppedHere('bill_not_found_after_it_was_written'));
+            if (!RemoteValue::same(Money::of($bill->invoice->total)->abs(), $draft->values['amount_total'] ?? null)) {
+                throw new OdooStoppedHere('bill_changed_there');
+            }
+            yield PurchaseWrite::toTheDocument(name: PurchaseWrite::POST_BILL, of: $local, on: $draft, leaves: 'posted');
         }
     }
 
@@ -64,7 +69,7 @@ class WriteTheBillInOdoo implements TellsOdoo
         $currency = $this->places->currency($scope, $invoice->currency);
         $moveType = $isCredit ? 'in_refund' : 'in_invoice';
         $corrected = $bill->corrects_invoice_id === null ? null
-            : ($this->links->remoteOf($scope, new LocalRef(type: 'supplier_bill', id: (string) $bill->corrects_invoice_id), 'account.move') ?? throw new NotYet('corrected_bill_not_there_yet'));
+            : ($this->links->remoteOf($scope, new LocalRef(type: 'supplier_bill', id: (string) $bill->corrects_invoice_id), 'account.move') ?? throw new OdooStoppedHere('corrected_bill_not_there_yet'));
 
         return new PurchaseWrite(
             name: PurchaseWrite::WRITE_BILL,
@@ -75,9 +80,15 @@ class WriteTheBillInOdoo implements TellsOdoo
                 'invoice_date_due' => $bill->due_on?->toDateString(), 'invoice_origin' => $this->places->reference($scope, $local), 'reversed_entry_id' => $corrected?->id,
                 'invoice_line_ids' => $invoice->items->flatMap(fn (OperationalCostInvoiceItem $item): array => $this->lines($scope, $bill, $item))->map(static fn (array $line): array => [0, 0, $line])->all(),
             ], static fn (mixed $value): bool => $value !== null),
-            foundBy: [['move_type', '=', $moveType], ['partner_id', '=', $supplier], ['company_id', '=', $scope->companyId], ['ref', '=ilike', addcslashes($invoice->invoice_number, '%_\\')], ['state', '!=', 'cancel']],
+            foundBy: [['move_type', '=', $moveType], ['partner_id', '=', $supplier], ['company_id', '=', $scope->companyId], ['ref', 'in', $this->spellings($invoice->invoice_number)], ['state', '!=', 'cancel']],
             same: ['move_type' => $moveType, 'partner_id' => $supplier, 'company_id' => $scope->companyId, 'currency_id' => $currency, 'ref' => $invoice->invoice_number, 'amount_total' => Money::of($invoice->total)->abs()],
         );
+    }
+
+    /** A person over there may have typed the number of the supplier in other letters. @return list<string> */
+    private function spellings(string $number): array
+    {
+        return array_values(array_unique([$number, mb_strtoupper($number), mb_strtolower($number)]));
     }
 
     /**
@@ -128,7 +139,7 @@ class WriteTheBillInOdoo implements TellsOdoo
         }
         // No tax written on a bill is a question, not a tax of nothing: the person who decides about the bill answers it.
         if ($bill->tax_state === SupplierBills::TAX_UNDECIDED) {
-            throw new NotYet('tax_undecided');
+            throw new OdooStoppedHere('tax_undecided');
         }
         if ($tax === null) {
             return [];

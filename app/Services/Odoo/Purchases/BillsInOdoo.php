@@ -108,7 +108,7 @@ class BillsInOdoo implements HearsOdoo
     /** @param array<string, mixed> $values */
     private function isTheSame(SupplierBill $bill, array $values): bool
     {
-        $currency = is_array($values['currency_id'] ?? null) ? RemoteValue::text($values['currency_id'][1] ?? null) : '';
+        $currency = RemoteValue::name($values['currency_id'] ?? null);
 
         return $currency === $bill->invoice->currency && RemoteValue::same(Money::of($bill->invoice->total)->abs(), $values['amount_total'] ?? null);
     }

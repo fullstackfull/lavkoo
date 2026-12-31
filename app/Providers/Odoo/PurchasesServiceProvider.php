@@ -13,6 +13,7 @@ use App\Services\Odoo\Purchases\PlaceThePurchaseInOdoo;
 use App\Services\Odoo\Purchases\RequestsInOdoo;
 use App\Services\Odoo\Purchases\SupplierBillsToMatch;
 use App\Services\Odoo\Purchases\WriteTheBillInOdoo;
+use App\Services\Odoo\Purchases\WritesOfPurchases;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -25,6 +26,7 @@ class PurchasesServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->tag([AskTheSupplierInOdoo::class, PlaceThePurchaseInOdoo::class, WriteTheBillInOdoo::class], 'odoo.tells');
+        $this->app->tag([WritesOfPurchases::class], 'odoo.writes');
         $this->app->tag([RequestsInOdoo::class, DirectShipmentsInOdoo::class, BillsInOdoo::class], 'odoo.hears');
         $this->app->tag([EventsOfPurchases::class], 'odoo.financial_events');
         $this->app->tag([SupplierBillsToMatch::class], 'odoo.matching');

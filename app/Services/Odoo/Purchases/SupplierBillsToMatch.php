@@ -121,7 +121,7 @@ class SupplierBillsToMatch implements GivesRowsToMatch
             side: 'odoo',
             event: $local === null ? 'odoo:account.move:' . $record->ref->id : 'supplier_bill:' . $local->id,
             reference: RemoteValue::text($values['ref'] ?? null),
-            currency: is_array($values['currency_id'] ?? null) ? RemoteValue::text($values['currency_id'][1] ?? null) : '',
+            currency: RemoteValue::name($values['currency_id'] ?? null),
             amount: $signed('amount_total'),
             happenedOn: RemoteValue::text($values['invoice_date'] ?? null),
             figures: ['net' => $signed('amount_untaxed'), 'tax' => $signed('amount_tax'), 'open' => $signed('amount_residual'), 'document' => $isCredit ? 'credit_note' : 'bill'],

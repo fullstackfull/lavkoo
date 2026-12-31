@@ -54,7 +54,7 @@ class DirectBillPosting
         $this->mustFitTheOrders($invoice);
         $count = $this->post($invoice);
         $this->news->tell(
-            domain: OdooDomain::Purchasing, name: ShopNews::BILL_APPROVED, of: new LocalRef(type: 'supplier_bill', id: (string) $invoice->id, version: '1'), orderedBy: 'supplier:' . $bill->supplier_id,
+            domain: OdooDomain::Purchasing, name: ShopNews::BILL_APPROVED, of: new LocalRef(type: 'supplier_bill', id: (string) $invoice->id, version: '1'), orderedBy: 'supplier_bill:' . $invoice->id,
             country: null, company: $bill->legal_entity_id,
         );
 
