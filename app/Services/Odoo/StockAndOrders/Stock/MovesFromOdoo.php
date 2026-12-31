@@ -14,7 +14,7 @@ class MovesFromOdoo extends HearsOfAShelf
 
     public function fields(OdooScope $scope): array
     {
-        return ['product_id', 'state', 'write_date'];
+        return ['product_id', 'location_id', 'location_dest_id', 'product_qty', 'quantity', 'state'];
     }
 
     public function where(OdooScope $scope): array

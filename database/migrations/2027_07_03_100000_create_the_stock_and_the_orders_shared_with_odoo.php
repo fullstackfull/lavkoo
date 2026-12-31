@@ -43,7 +43,7 @@ return new class extends Migration
         if (!Schema::hasTable('odoo_counted_units')) {
             Schema::create('odoo_counted_units', static function (Blueprint $table): void {
                 $table->id();
-                $table->unsignedBigInteger('place_id')->nullable();
+                $table->unsignedBigInteger('place_id');
                 $table->unsignedBigInteger('product_id');
                 $table->string('variant_key', 191)->default('');
                 $table->string('sale_type', 24);
@@ -103,7 +103,7 @@ return new class extends Migration
             Schema::create('odoo_stock_holds', static function (Blueprint $table): void {
                 $table->id();
                 $table->unsignedBigInteger('scope_id');
-                $table->unsignedBigInteger('place_id')->nullable()->index();
+                $table->unsignedBigInteger('place_id')->index();
                 $table->unsignedBigInteger('customer_id');
                 $table->boolean('is_guest')->default(false);
                 $table->text('lines');

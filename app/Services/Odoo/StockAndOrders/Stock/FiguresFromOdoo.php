@@ -117,8 +117,8 @@ class FiguresFromOdoo
             return $moved;
         }, attempts: 3);
 
-        // After the commit, as every writer of this number does: what is read before it does not have the sales of the others in it.
-        $this->offer->rewrite(productId: $balance->product_id);
+        // After the commit, the one of whoever called as well: a transaction that has read already does not see the sales written since.
+        DB::afterCommit(fn () => $this->offer->rewrite(productId: $balance->product_id));
 
         return $isNew;
     }

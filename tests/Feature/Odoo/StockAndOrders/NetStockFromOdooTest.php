@@ -4,12 +4,15 @@ namespace Tests\Feature\Odoo\StockAndOrders;
 
 use App\Enums\Odoo\InboundResult;
 use App\Enums\Odoo\KeptBy;
+use App\Enums\Odoo\OdooDomain;
+use App\Enums\Odoo\SyncDirection;
 use App\Enums\SalesChannels\ChannelOrderStatus;
 use App\Models\InventoryLocation;
 use App\Models\InventoryLocationBalance;
+use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\StorefrontStockRefresher;
 use App\Services\Marketplace\InventoryService;
-use App\Services\Odoo\Data\OdooScope;
+use App\Services\Odoo\Engine\HearingRun;
 use App\Services\Odoo\StockAndOrders\Stock\MovesFromOdoo;
 use App\Services\Odoo\StockAndOrders\Stock\OdooKeptMoving;
 use App\Services\Odoo\StockAndOrders\Stock\PlaceRefused;
@@ -42,15 +45,15 @@ class NetStockFromOdooTest extends TestCase
         $this->assertSame(8, $this->inTheStore(), 'Odoo says ten and does not know of the order yet');
 
         [$sale] = $this->sellInOdoo(units: 2, of: Refs::order(100));
-        $quant = array_key_first($this->odoo->records['stock.quant']);
+        $quant = $this->odoo->first('stock.quant');
         for ($time = 1; $time <= 10; $time++) {
-            app(QuantsFromOdoo::class)->take($this->scope, $this->odoo->seen('stock.quant', $quant));
+            app(QuantsFromOdoo::class)->take($this->scope, $this->odoo->seen($this->scope, 'stock.quant', $quant));
             $this->assertSame(8, $this->inTheStore(), 'time ' . $time);
         }
         $this->assertSame(8, InventoryLocationBalance::where('product_id', self::PRODUCT)->value('available'));
         $this->assertSame(1, DB::table('odoo_counted_units')->count());
 
-        $this->odoo->validate(picking: array_key_first($this->odoo->records['stock.picking']));
+        $this->odoo->validate(picking: $this->odoo->first('stock.picking'));
         $this->hear($place);
         $this->assertSame(8, $this->inTheStore(), 'the goods left');
         $this->assertSame(1, (int) DB::table('odoo_counted_units')->value('has_left'));
@@ -58,6 +61,26 @@ class NetStockFromOdooTest extends TestCase
         $this->hear($place);
         $this->assertSame(8, $this->inTheStore(), 'a sale that left is not asked about again and still not taken off again');
         $this->assertNotNull($sale);
+    }
+
+    public function test_the_engine_brings_each_change_of_a_shelf_and_a_sale_placed_while_it_reads_is_not_lost(): void
+    {
+        $this->openPlace();
+        app(HearingRun::class)->run(evenIfNotDue: true);
+        foreach ([7, 10, 7] as $units) {
+            $this->odoo->put('stock.quant', ['quantity' => $units], $this->odoo->first('stock.quant'));
+            app(HearingRun::class)->run(evenIfNotDue: true);
+            $this->assertSame($units, $this->inTheStore());
+        }
+
+        $this->odoo->put('stock.quant', ['quantity' => 6], $this->odoo->first('stock.quant'));
+        $this->odoo->meanwhile = function (string $model): void {
+            if ($model === 'stock.move' && !DB::table('orders')->where('id', 100)->exists()) {
+                $this->sell(orderId: 100, units: 2);
+            }
+        };
+        app(HearingRun::class)->run(evenIfNotDue: true);
+        $this->assertSame(4, $this->inTheStore());
     }
 
     public function test_an_order_placed_after_the_figure_was_read_comes_off_it(): void
@@ -75,7 +98,7 @@ class NetStockFromOdooTest extends TestCase
 
     public function test_units_odoo_could_only_promise_in_part_are_taken_off_once_each(): void
     {
-        $this->odoo->change('stock.quant', array_key_first($this->odoo->records['stock.quant']), ['quantity' => 3]);
+        $this->odoo->put('stock.quant', ['quantity' => 3], $this->odoo->first('stock.quant'));
         DB::table('products')->update(['current_stock' => 3]);
         $place = $this->openPlace();
         $this->sellInOdoo(units: 2);    // of somebody else in Odoo
@@ -92,10 +115,10 @@ class NetStockFromOdooTest extends TestCase
     {
         $place = $this->openPlace();
         [, $picking] = $this->sellInOdoo(units: 4);
-        $move = array_key_first($this->odoo->records['stock.move']);
+        $move = $this->odoo->first('stock.move');
         $this->odoo->records['stock.move.line'] = [];
-        $this->odoo->change('stock.quant', array_key_first($this->odoo->records['stock.quant']), ['reserved_quantity' => 0]);
-        $this->odoo->change('stock.move', $move, ['state' => 'confirmed', 'quantity' => 0]);
+        $this->odoo->put('stock.quant', ['reserved_quantity' => 0], $this->odoo->first('stock.quant'));
+        $this->odoo->put('stock.move', ['state' => 'confirmed', 'quantity' => 0], $move);
 
         $this->hear($place);
 
@@ -106,16 +129,16 @@ class NetStockFromOdooTest extends TestCase
     public function test_damaged_expired_and_anothers_goods_are_not_sold_and_their_lots_are_shown(): void
     {
         $this->odoo->quant(product: self::REMOTE_PRODUCT, location: self::DAMAGED, units: 5);
-        $this->odoo->quant(product: self::REMOTE_PRODUCT, location: self::STOCK, units: 4, more: ['lot_id' => [70, 'LOT-OLD'], 'expiration_date' => '2026-11-20 00:00:00']);
-        $this->odoo->quant(product: self::REMOTE_PRODUCT, location: self::STOCK, units: 6, more: ['lot_id' => [71, 'LOT-NEW'], 'expiration_date' => '2027-11-20 00:00:00']);
-        $this->odoo->quant(product: self::REMOTE_PRODUCT, location: self::STOCK, units: 7, more: ['owner_id' => [9, 'A supplier']]);
+        $this->odoo->quant(product: self::REMOTE_PRODUCT, location: self::STOCK, units: 4, more: ['lot_id' => 70, 'expiration_date' => '2026-11-20 00:00:00']);
+        $this->odoo->quant(product: self::REMOTE_PRODUCT, location: self::STOCK, units: 6, more: ['lot_id' => 71, 'expiration_date' => '2027-11-20 00:00:00']);
+        $this->odoo->quant(product: self::REMOTE_PRODUCT, location: self::STOCK, units: 7, more: ['owner_id' => 9]);
 
         $this->openPlace(['shelf_life_days' => 30]);
 
         $this->assertSame(16, $this->inTheStore());
         $balance = InventoryLocationBalance::where('product_id', self::PRODUCT)->first();
         $this->assertSame([16, 11], [$balance->available, $balance->unfulfillable]);
-        $this->assertSame([['LOT-OLD', false], ['LOT-NEW', true]], array_map(static fn (array $lot): array => [$lot['lot'], $lot['is_fit']], $balance->meta['lots']));
+        $this->assertSame([['Named 70', false], ['Named 71', true]], array_map(static fn (array $lot): array => [$lot['lot'], $lot['is_fit']], $balance->meta['lots']));
     }
 
     public function test_an_empty_answer_without_evidence_leaves_the_figure_and_the_last_unit_gone_makes_nothing(): void
@@ -131,38 +154,39 @@ class NetStockFromOdooTest extends TestCase
         [, $picking] = $this->sellInOdoo(units: 10);
         $this->odoo->validate(picking: $picking);
         $this->assertSame([self::CUSTOMERS], array_column($this->odoo->records['stock.quant'], 'location_id'));
-        $move = array_key_first($this->odoo->records['stock.move']);
-        $this->assertSame(InboundResult::Updated, app(MovesFromOdoo::class)->take($this->scope, $this->odoo->seen('stock.move', $move)));
+        $move = $this->odoo->first('stock.move');
+        $this->assertSame(InboundResult::Updated, app(MovesFromOdoo::class)->take($this->scope, $this->odoo->seen($this->scope, 'stock.move', $move)));
         $this->assertSame(0, $this->inTheStore());
     }
 
     public function test_a_figure_that_moves_while_it_is_read_is_not_taken(): void
     {
         $place = $this->openPlace();
-        $line = $this->odoo->add('stock.move.line', ['move_id' => 1, 'picking_id' => false, 'product_id' => self::REMOTE_PRODUCT, 'quantity_product_uom' => 1, 'lot_id' => false, 'location_id' => self::STOCK, 'location_dest_id' => self::CUSTOMERS, 'state' => 'assigned', 'quant' => null]);
+        $line = $this->odoo->put('stock.move.line', ['move_id' => 1, 'picking_id' => false, 'product_id' => self::REMOTE_PRODUCT, 'quantity_product_uom' => 1, 'lot_id' => false, 'location_id' => self::STOCK, 'location_dest_id' => self::CUSTOMERS, 'state' => 'assigned', 'quant' => null]);
         $this->odoo->meanwhile = function (string $model) use ($line): void {
             if ($model === 'stock.quant') {
-                $this->odoo->change('stock.move.line', $line, ['quantity_product_uom' => $this->odoo->records['stock.move.line'][$line]['quantity_product_uom'] + 1]);
+                $this->odoo->put('stock.move.line', ['quantity_product_uom' => $this->odoo->records['stock.move.line'][$line]['quantity_product_uom'] + 1], $line);
             }
         };
 
         $this->assertSame(1, $this->hear($place)['moving']);
         $this->assertSame(10, $this->inTheStore());
         $this->expectException(OdooKeptMoving::class);
-        app(QuantsFromOdoo::class)->take($this->scope, $this->odoo->seen('stock.quant', array_key_first($this->odoo->records['stock.quant'])));
+        app(QuantsFromOdoo::class)->take($this->scope, $this->odoo->seen($this->scope, 'stock.quant', $this->odoo->first('stock.quant')));
     }
 
     public function test_a_figure_that_grew_too_old_is_not_sold_from_and_comes_back_when_odoo_does(): void
     {
         $this->openPlace();
-        $this->odoo->isSilent = true;
+        $shapes = $this->odoo->shapes;
+        $this->odoo->shapes = [];
         $this->travel(61)->minutes();
 
         $this->artisan('odoo:read-stock')->assertSuccessful();
         $this->assertSame(0, $this->inTheStore());
         $this->assertSame(10, InventoryLocationBalance::where('product_id', self::PRODUCT)->value('available'), 'what was heard is kept');
 
-        $this->odoo->isSilent = false;
+        $this->odoo->shapes = $shapes;
         $this->artisan('odoo:read-stock')->assertSuccessful();
         $this->assertSame(10, $this->inTheStore());
     }
@@ -170,14 +194,14 @@ class NetStockFromOdooTest extends TestCase
     public function test_an_older_record_after_a_newer_figure_asks_nothing(): void
     {
         $this->openPlace();
-        $quant = array_key_first($this->odoo->records['stock.quant']);
-        $late = $this->odoo->seen('stock.quant', $quant);
-        $this->odoo->change('stock.quant', $quant, ['quantity' => 12]);
-        app(QuantsFromOdoo::class)->take($this->scope, $this->odoo->seen('stock.quant', $quant));
-        $reads = $this->odoo->reads;
+        $quant = $this->odoo->first('stock.quant');
+        $late = $this->odoo->seen($this->scope, 'stock.quant', $quant);
+        $this->odoo->put('stock.quant', ['quantity' => 12], $quant);
+        app(QuantsFromOdoo::class)->take($this->scope, $this->odoo->seen($this->scope, 'stock.quant', $quant));
+        $reads = $this->odoo->countCalls('search_read');
 
         $this->assertSame(InboundResult::Unchanged, app(QuantsFromOdoo::class)->take($this->scope, $late));
-        $this->assertSame($reads, $this->odoo->reads);
+        $this->assertSame($reads, $this->odoo->countCalls('search_read'));
         $this->assertSame(12, $this->inTheStore());
     }
 
@@ -259,19 +283,21 @@ class NetStockFromOdooTest extends TestCase
         $this->openPlace();
 
         $second = InventoryLocation::create(['code' => 'second', 'name' => 'Second', 'type' => InventoryLocation::TYPE_OWN, 'source_of_truth' => InventoryLocation::TRUTH_MANUAL, 'storefront_sellable' => false, 'is_active' => true]);
-        $this->odoo->scopes[2] = new OdooScope(id: 2, installation: 'shop-a', accountId: 3, database: 'books', companyId: 1, channel: 'other');
-        $this->tieProduct(self::PRODUCT, self::REMOTE_PRODUCT, scope: $this->odoo->scopes[2]);
-        $this->assertRefused('another_shelf_sells_from_this_location_of_odoo', fn () => $this->openPlace(['scope_id' => 2], locationId: $second->id));
+        $other = $this->openOdooScope(account: SalesChannelAccount::find($this->scope->accountId), channel: 'other');
+        $this->setOdooPolicy($other, OdooDomain::Stock, SyncDirection::Both);
+        $this->tieProduct(self::PRODUCT, self::REMOTE_PRODUCT, scope: $other);
+        $this->assertRefused('another_shelf_sells_from_this_location_of_odoo', fn () => $this->openPlace(['scope_id' => $other->id], locationId: $second->id));
     }
 
     public function test_a_shop_that_opened_nothing_asks_odoo_nothing_and_writes_nothing(): void
     {
         $this->sell(orderId: 100, units: 2);
+        $calls = count($this->odoo->calls);
 
         $this->artisan('odoo:read-stock')->assertSuccessful();
         app(StorefrontStockRefresher::class)->writeFor([self::PRODUCT]);
 
-        $this->assertSame([0, 8], [$this->odoo->reads, $this->inTheStore()]);
+        $this->assertSame([0, 8], [count($this->odoo->calls) - $calls, $this->inTheStore()]);
         foreach (['odoo_stock_places', 'odoo_counted_units', 'odoo_deliveries', 'odoo_set_aside', 'odoo_stock_holds'] as $table) {
             $this->assertSame(0, DB::table($table)->count());
         }

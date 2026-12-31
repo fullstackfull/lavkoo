@@ -7,6 +7,9 @@ use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\StockSharing;
 use App\Enums\Odoo\SyncDirection;
 use App\Models\OdooStockPlace;
+use App\Services\Accounting\Odoo\OdooTransport;
+use App\Services\Odoo\Contracts\LinkBook;
+use App\Services\Odoo\Contracts\Scopes;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRef;
@@ -18,20 +21,23 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\BuildsOdooWorld;
 use Tests\Support\BuildsRemoteOrders;
 use Tests\Support\BuildsSalesChannelSchema;
 use Tests\Support\BuildsStockPools;
 use Tests\Support\CreatesChannelAccounts;
+use Tests\Support\Odoo\OpensOdooScopes;
 
 /** A shop with a shelf of its own, an Odoo with a warehouse, and ten units of one product in both. */
 trait SharesStockWithOdoo
 {
+    use BuildsOdooWorld;
     use BuildsRemoteOrders;
     use BuildsSalesChannelSchema;
     use BuildsStockPools;
     use CreatesChannelAccounts;
+    use OpensOdooScopes;
 
     protected const PRODUCT = 50;
 
@@ -43,7 +49,7 @@ trait SharesStockWithOdoo
 
     protected const DAMAGED = 10;
 
-    protected OdooInMemory $odoo;
+    protected OdooOfAWarehouse $odoo;
 
     protected OdooScope $scope;
 
@@ -55,18 +61,19 @@ trait SharesStockWithOdoo
         });
         (require database_path('migrations/2027_07_03_100000_create_the_stock_and_the_orders_shared_with_odoo.php'))->up();
         config(['sales_channels.enabled' => true, 'sales_channels.external_writes_enabled' => true]);
-        Http::preventStrayRequests();
         Cache::flush();
         ChannelOperations::flush();
         $this->travelTo(CarbonImmutable::parse('2026-11-10 12:00:00 UTC'));
 
-        $this->odoo = (new OdooInMemory())->bind();
-        $this->scope = $this->odoo->scopes[1] = new OdooScope(id: 1, installation: 'shop-a', accountId: 3, database: 'books', companyId: 1);
-        $this->odoo->directions = [OdooDomain::Stock->value => SyncDirection::Both];
-        $this->odoo->add('stock.location', ['usage' => 'view', 'location_id' => false], 7);
-        $this->odoo->add('stock.location', ['usage' => 'internal', 'location_id' => 7], self::STOCK);
-        $this->odoo->add('stock.location', ['usage' => 'customer', 'location_id' => false], self::CUSTOMERS);
-        $this->odoo->add('stock.location', ['usage' => 'internal', 'location_id' => self::STOCK], self::DAMAGED);
+        $this->buildOdooSchema();
+        $this->buildOdooEngine();
+        $this->odoo = (new OdooOfAWarehouse(self::ODOO_HOST))->listen();
+        $this->odoo->put('stock.location', ['usage' => 'view'], 7);
+        $this->odoo->put('stock.location', ['usage' => 'internal', 'location_id' => 7], self::STOCK);
+        $this->odoo->put('stock.location', ['usage' => 'customer'], self::CUSTOMERS);
+        $this->odoo->put('stock.location', ['usage' => 'internal', 'location_id' => self::STOCK], self::DAMAGED);
+        $this->scope = $this->openOdooScope(account: $this->odooEngineConnection(transport: OdooTransport::Json2));
+        $this->setOdooPolicy($this->scope, OdooDomain::Stock, SyncDirection::Both);
 
         $this->storeProduct(self::PRODUCT, provider: null, stock: 10);
         $this->tieProduct(self::PRODUCT, self::REMOTE_PRODUCT);
@@ -75,14 +82,14 @@ trait SharesStockWithOdoo
 
     protected function tieProduct(int $productId, int $remoteId, string $variant = '', ?OdooScope $scope = null): void
     {
-        $this->odoo->tie($scope ?? $this->scope, Refs::product(id: $productId, variant: $variant), new RemoteRef(model: Refs::PRODUCT, id: $remoteId));
+        app(LinkBook::class)->tie($scope ?? $this->scope, Refs::product(id: $productId, variant: $variant), new RemoteRef(model: Refs::PRODUCT, id: $remoteId));
     }
 
     protected function openPlace(array $values = [], ?int $locationId = null): OdooStockPlace
     {
         $desk = app(StockPlaceDesk::class);
         $place = $desk->open($desk->save(locationId: $locationId ?? $this->ownLocation()->id, values: $values + $this->decided()));
-        app(FiguresFromOdoo::class)->refresh(scope: $this->odoo->scopes[$place->scope_id], place: $place);
+        app(FiguresFromOdoo::class)->refresh(scope: app(Scopes::class)->byId($place->scope_id), place: $place);
 
         return $place;
     }
@@ -90,7 +97,7 @@ trait SharesStockWithOdoo
     protected function decided(): array
     {
         return [
-            'scope_id' => 1, 'remote_location_id' => self::STOCK, 'remote_unfit_location_id' => self::DAMAGED, 'remote_customer_location_id' => self::CUSTOMERS, 'remote_delivery_type_id' => 2, 'remote_receipt_type_id' => 1,
+            'scope_id' => $this->scope->id, 'remote_location_id' => self::STOCK, 'remote_unfit_location_id' => self::DAMAGED, 'remote_customer_location_id' => self::CUSTOMERS, 'remote_delivery_type_id' => 2, 'remote_receipt_type_id' => 1,
             'balance_owner' => KeptBy::Odoo, 'hold_owner' => KeptBy::Odoo, 'shipping_owner' => KeptBy::Odoo, 'receiving_owner' => KeptBy::Odoo, 'sharing' => StockSharing::OwnLocation, 'longest_age_minutes' => 60,
         ];
     }
@@ -108,18 +115,18 @@ trait SharesStockWithOdoo
     /** The same order in Odoo, confirmed there. @return array{0: int, 1: int} the sale and its delivery */
     protected function sellInOdoo(int $units, ?LocalRef $of = null, int $product = self::REMOTE_PRODUCT, ?OdooScope $scope = null): array
     {
-        $sale = $this->odoo->add('sale.order', ['state' => 'draft', 'name' => 'S1', 'locked' => false]);
-        $this->odoo->add('sale.order.line', ['order_id' => $sale, 'product_id' => $product, 'product_uom_qty' => $units, 'price_unit' => 10]);
+        $sale = $this->odoo->newSale(lines: [['product_id' => $product, 'product_uom_qty' => $units, 'price_unit' => 10]]);
         if ($of !== null) {
-            $this->odoo->tie($scope ?? $this->scope, $of, new RemoteRef(model: Refs::SALE, id: $sale));
+            app(LinkBook::class)->tie($scope ?? $this->scope, $of, new RemoteRef(model: Refs::SALE, id: $sale));
         }
+        $this->odoo->confirmSale($sale);
 
-        return [$sale, $this->odoo->confirmSale(saleId: $sale, from: self::STOCK, to: self::CUSTOMERS)];
+        return [$sale, $this->odoo->pickingOf($sale)];
     }
 
     protected function hear(OdooStockPlace $place): array
     {
-        return app(FiguresFromOdoo::class)->refresh(scope: $this->odoo->scopes[$place->scope_id], place: $place);
+        return app(FiguresFromOdoo::class)->refresh(scope: app(Scopes::class)->byId($place->scope_id), place: $place);
     }
 
     protected function inTheStore(int $productId = self::PRODUCT): int

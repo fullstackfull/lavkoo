@@ -12,9 +12,10 @@ class QuantsFromOdoo extends HearsOfAShelf
         return 'stock.quant';
     }
 
+    /** The quantities are read for one reason: a record whose fields stand as before is not brought here again. */
     public function fields(OdooScope $scope): array
     {
-        return ['product_id', 'write_date'];
+        return ['product_id', 'location_id', 'quantity', 'reserved_quantity'];
     }
 
     public function where(OdooScope $scope): array

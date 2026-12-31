@@ -155,7 +155,7 @@ class OdooInMemory
     }
 
     /** @param array<string, mixed> $given */
-    private function doWrite(string $model, string $method, array $given): mixed
+    protected function doWrite(string $model, string $method, array $given): mixed
     {
         return match ($method) {
             'create' => array_map(fn (array $values): int => $this->put($model, $values), $given['vals_list']),
@@ -165,7 +165,7 @@ class OdooInMemory
     }
 
     /** @param list<mixed> $domain */
-    private function matches(array $record, array $domain): bool
+    protected function matches(array $record, array $domain): bool
     {
         $stack = [];
         foreach (array_reverse($domain) as $term) {
@@ -179,7 +179,7 @@ class OdooInMemory
         return !in_array(false, array_map('boolval', $stack), true);
     }
 
-    private function holds(array $record, string $field, string $operator, mixed $value): bool
+    protected function holds(array $record, string $field, string $operator, mixed $value): bool
     {
         $own = $record[$field] ?? false;
         if ($field === 'write_date' && $operator === '>') {
