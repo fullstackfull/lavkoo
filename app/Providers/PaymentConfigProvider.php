@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Utils\Helpers;
 use App\Models\BusinessSetting;
+use App\Services\Settings\SettingsInHand;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,7 +29,7 @@ class PaymentConfigProvider extends ServiceProvider
     {
 
         try {
-            $data = BusinessSetting::where(['type' => 'paypal'])->first();
+            $data = app(SettingsInHand::class)->named(name: 'paypal');
             $paypal = json_decode($data['value'], true);
             if ($paypal) {
                 $mode = $paypal['environment']??'sandbox';

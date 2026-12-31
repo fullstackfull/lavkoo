@@ -5,10 +5,10 @@ namespace App\Services\Storefront;
 use App\Models\Currency;
 use App\Services\Markets\MarketRegister;
 use App\Services\Markets\WorldCurrency;
+use App\Services\Settings\TablesOfTheShop;
 use App\Services\Wallet\MarketBalanceAuthority;
 use Closure;
 use Illuminate\Container\Attributes\Singleton;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * The money of a storefront (GCC-05). A storefront other than the default one trades in its own currency: the prices of its catalog are
@@ -251,7 +251,7 @@ final class StorefrontCurrency
     /** The currency row of a code, active or not, or null when the platform has no such currency. */
     private function currencyOf(string $currencyCode): ?Currency
     {
-        $this->currenciesTableExists ??= Schema::hasTable('currencies');
+        $this->currenciesTableExists ??= app(TablesOfTheShop::class)->has('currencies');
 
         if (!$this->currenciesTableExists) {
             return null;
@@ -598,7 +598,7 @@ final class StorefrontCurrency
             return $this->codeOfCurrency[$defaultCurrency];
         }
 
-        $this->currenciesTableExists ??= Schema::hasTable('currencies');
+        $this->currenciesTableExists ??= app(TablesOfTheShop::class)->has('currencies');
 
         return $this->codeOfCurrency[$defaultCurrency] = $this->currenciesTableExists ? Currency::query()->find($defaultCurrency)?->code : null;
     }
@@ -773,7 +773,7 @@ final class StorefrontCurrency
             return (StorefrontCountry::isASecondShop($country) ? "default storefront's country" : 'default storefront') . ': the platform currency settings stand';
         }
 
-        $this->currenciesTableExists ??= Schema::hasTable('currencies');
+        $this->currenciesTableExists ??= app(TablesOfTheShop::class)->has('currencies');
 
         if (!$this->currenciesTableExists) {
             return 'missing: there is no currencies table';
@@ -890,7 +890,7 @@ final class StorefrontCurrency
 
     private function activeCurrency(string $currencyCode): ?Currency
     {
-        $this->currenciesTableExists ??= Schema::hasTable('currencies');
+        $this->currenciesTableExists ??= app(TablesOfTheShop::class)->has('currencies');
 
         if (!$this->currenciesTableExists) {
             return null;

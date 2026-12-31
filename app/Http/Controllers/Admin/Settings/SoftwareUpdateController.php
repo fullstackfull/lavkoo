@@ -36,7 +36,7 @@ class SoftwareUpdateController extends Controller
 
     public function update(SoftwareUpdateRequest $request): RedirectResponse|JsonResponse
     {
-        if (env('APP_MODE', 'dev') == 'demo') {
+        if (config('app.mode') == 'demo') {
             return response()->json([
                 'status' => false,
                 'message' => translate('Uploading_ZIP_files_is_currently_unavailable_in_demo_mode')

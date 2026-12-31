@@ -5,7 +5,7 @@ namespace App\Services\Seo;
 use App\Models\SeoMetaInfo;
 use App\Models\SeoMetaTranslation;
 use App\Models\SeoTemplate;
-use Illuminate\Support\Facades\Schema;
+use App\Services\Settings\TablesOfTheShop;
 
 /**
  * Resolves the effective SEO metadata for an entity in a given language.
@@ -84,7 +84,7 @@ class SeoMetaResolver
 
     private function findTranslation(string $type, int $id, string $language): ?SeoMetaTranslation
     {
-        if (!Schema::hasTable('seo_meta_translations')) {
+        if (!app(TablesOfTheShop::class)->has('seo_meta_translations')) {
             return null;
         }
         return SeoMetaTranslation::query()
@@ -96,7 +96,7 @@ class SeoMetaResolver
 
     private function findBase(string $type, int $id): ?SeoMetaInfo
     {
-        if (!Schema::hasTable('seo_meta_info')) {
+        if (!app(TablesOfTheShop::class)->has('seo_meta_info')) {
             return null;
         }
         return SeoMetaInfo::query()
@@ -107,7 +107,7 @@ class SeoMetaResolver
 
     private function findTemplate(string $entityType, string $language): ?SeoTemplate
     {
-        if (!Schema::hasTable('seo_templates')) {
+        if (!app(TablesOfTheShop::class)->has('seo_templates')) {
             return null;
         }
         return SeoTemplate::query()

@@ -89,7 +89,7 @@
                     <li><a href="{{ route('featured-products') }}">{{ translate('featured_products') }}</a></li>
                     <li><a href="{{ route('best-selling-products') }}">{{ translate('best_selling_product') }}</a></li>
                     <li><a href="{{ route('latest-products') }}">{{ translate('latest_products') }}</a></li>
-                    @if ($web_config['flash_deals'] && count($web_config['flash_deals_products']) > 0)
+                    @if ($web_config['flash_deals'] && $web_config['has_flash_deal_products'])
                         <li><a href="{{ route('flash-deals', ['id' => $web_config['flash_deals']['id']]) }}">{{ translate('flash_deal') }}</a></li>
                     @endif
                 </ul>
