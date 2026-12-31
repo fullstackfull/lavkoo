@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\Marketplace\ProductChangeController;
 use App\Http\Controllers\Admin\AdvancedSearchController;
 use App\Http\Controllers\Admin\BusinessSettings\WebsiteSetupController;
 use App\Http\Controllers\Admin\ExpenseTransactionReportController;
@@ -831,6 +832,13 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                 Route::post('moderate', 'moderate')->name('moderate');
                 Route::post('bulk', 'bulk')->name('bulk');
             });
+        });
+
+        Route::group(['prefix' => 'product-changes', 'as' => 'product-changes.', 'controller' => ProductChangeController::class], function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('{id}', 'show')->whereNumber('id')->name('show');
+            Route::post('{id}/accept', 'accept')->whereNumber('id')->name('accept');
+            Route::post('{id}/refuse', 'refuse')->whereNumber('id')->name('refuse');
         });
 
         // Per-category governance (spec item 10): return window, tax class, required attributes and a

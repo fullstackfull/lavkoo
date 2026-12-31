@@ -25,7 +25,6 @@ use App\Contracts\Repositories\TranslationRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\WishlistRepositoryInterface;
 use App\Enums\PagedList;
-use App\Events\ProductRequestStatusUpdateEvent;
 use App\Exports\ProductListExport;
 use App\Exports\RestockProductListExport;
 use App\Http\Controllers\BaseController;
@@ -46,7 +45,7 @@ use App\Services\Catalog\ProductShelf;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\ProductFormProviderSelection;
 use App\Services\Fulfillment\ProviderStockOwnership;
-use App\Services\Notification\SellerPhones;
+use App\Services\Marketplace\ProductReview\TheSellerOfAProduct;
 use App\Services\Panel\OrderOfAList;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
@@ -124,7 +123,7 @@ class ProductController extends BaseController
         private readonly ProductService                             $productService,
         private readonly DigitalProductFileService                  $digitalFiles,
         private readonly ProductCopyToCountry                       $productCopyToCountry,
-        private readonly SellerPhones                               $sellerPhones,
+        private readonly TheSellerOfAProduct                        $sellerOfAProduct,
     )
     {
         $this->middleware(ScopeProductsToStaffCountries::class);
@@ -1192,7 +1191,7 @@ class ProductController extends BaseController
         ];
         $this->productRepo->update(id: $request['id'], data: $dataArray);
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $request['id']]);
-        $this->tellTheShopAboutItsProduct(product: $product, key: 'product_request_rejected_message');
+        $this->sellerOfAProduct->tell(product: $product, key: TheSellerOfAProduct::REJECTED);
         return response()->json(['message' => translate('product_request_denied') . '.']);
     }
 
@@ -1204,20 +1203,8 @@ class ProductController extends BaseController
         if (!$isWaiting || app(ProductModerationService::class)->approve(productId: $product['id']) === null) {
             $this->productRepo->update(id: $request['id'], data: ['request_status' => (int) $isWaiting]);
         }
-        $this->tellTheShopAboutItsProduct(product: $product, key: 'product_request_approved_message');
+        $this->sellerOfAProduct->tell(product: $product, key: TheSellerOfAProduct::APPROVED);
         return response()->json(['message' => translate('product_request_approved') . '.']);
-    }
-
-    private function tellTheShopAboutItsProduct(object $product, string $key): void
-    {
-        $vendor = $this->sellerRepo->getFirstWhere(params: ['id' => $product['user_id']]);
-
-        foreach ($this->sellerPhones->ofProduct(seller: $vendor, product: $product) as $phone) {
-            $this->sellerPhones->inTheLanguageOf(
-                phone: $phone,
-                send: fn () => ProductRequestStatusUpdateEvent::dispatch($key, 'seller', $phone->language ?? getDefaultLanguage(), $phone->token),
-            );
-        }
     }
 
     public function getSearchedProductsView(Request $request): JsonResponse

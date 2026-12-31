@@ -186,6 +186,7 @@ final class WholeShop
             'LOCATE' => [static fn (?string $needle, ?string $text): int => ($at = mb_stripos((string) $text, (string) $needle)) === false ? 0 : $at + 1, 2],
             'YEAR' => [static fn (?string $moment): ?int => $moment === null ? null : Carbon::parse($moment)->year, 1],
             'MONTH' => [static fn (?string $moment): ?int => $moment === null ? null : Carbon::parse($moment)->month, 1],
+            'DATE_FORMAT' => [static fn (?string $moment, string $as): ?string => $moment === null ? null : Carbon::parse($moment)->format(strtr($as, ['%Y' => 'Y', '%m' => 'm', '%d' => 'd', '%H' => 'H', '%i' => 'i', '%s' => 's'])), 2],
         ];
 
         foreach ($functions as $name => [$function, $arguments]) {

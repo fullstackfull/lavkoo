@@ -20,6 +20,8 @@
             <p>{{ translate('if_enabled,_vendors_must_get_approval_from_the_admin_before_their_new_products_are_shown_online.') }}</p>
             <h3>{{ translate('update_Product-wise_shipping_cost') }}</h3>
             <p>{{ translate('if_enabled,_vendors_must_get_admin_approval_before_their_updated_shipping_cost_is_applied.') }}</p>
+            <h3>{{ translate('when_a_seller_changes_an_approved_product') }}</h3>
+            <p>{{ translate('what_you_choose_here_waits_for_you_and_the_approved_product_stays_on_sale_until_then') }} {{ translate('the_price_and_the_stock_never_wait') }}</p>
         </details>
         <details id="collapseProductSettings_03">
             <summary>{{ translate('reorder_level') }}<x-k.icon name="chevron-down" :size="18" /></summary>

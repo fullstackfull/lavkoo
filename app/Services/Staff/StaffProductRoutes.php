@@ -2,6 +2,7 @@
 
 namespace App\Services\Staff;
 
+use App\Http\Controllers\Admin\Marketplace\ProductChangeController;
 use App\Http\Controllers\Admin\Marketplace\ProductModerationController;
 use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Product\ProductController;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\DB;
  *   input:{name}   one product id in the request (`name?` when it may be missing)
  *   inputs:{name}  a list of product ids in the request: all of them must be in scope, or none is touched
  *   restock:{name} one restock request id in the path: the product it asks for must be in scope
+ *   change:{name}  one asked-for change id in the path: the product it is about must be in scope
  *   variation:{name} one digital product variation id in the path: the product it belongs to must be in scope
  *
  * A product out of scope is answered like a product that does not exist (a 404), for the id of a route and for an id that is not a product id at all, so that
@@ -85,6 +87,12 @@ final class StaffProductRoutes
             'moderate' => 'input:product_id',
             'bulk' => 'inputs:product_ids',
         ],
+        ProductChangeController::class => [
+            'index' => 'list',
+            'show' => 'change:id',
+            'accept' => 'change:id',
+            'refuse' => 'change:id',
+        ],
         ProductDestinationPermissionController::class => [
             // Which countries a product may be shipped to, and on whose authority (H1-03, H1-04). An employee restricted to some
             // countries has no business granting another country's product permission to be exported: the id arrives in the request on
@@ -128,9 +136,18 @@ final class StaffProductRoutes
             'input' => $optional && StaffRouteIds::blank(value: $request->input($name)) ? [] : StaffRouteIds::one(value: $request->input($name)),
             'inputs' => StaffRouteIds::many(value: $request->input($name)),
             'restock' => self::productIdsOfRestockRequest(restockRequestId: $request->route($name)),
+            'change' => self::productIdsOfChange(changeId: $request->route($name)),
             'variation' => self::productIdsOfDigitalVariation(variationId: $request->route($name)),
             default => null,
         };
+    }
+
+    /** @return list<int>|null */
+    private static function productIdsOfChange(mixed $changeId): ?array
+    {
+        $change = StaffRouteIds::one(value: $changeId);
+
+        return $change === null ? null : StaffRouteIds::one(value: ProductChange::query()->whereKey($change[0])->value('product_id'));
     }
 
     /** @return list<int>|null */

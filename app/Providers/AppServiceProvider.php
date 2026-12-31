@@ -6,6 +6,7 @@ use App\Enums\PagedList;
 use App\Enums\GlobalConstant;
 use App\Http\Middleware\LimitRequestsOfAnAddress;
 use App\Listeners\Security\EndTheSessionsOfAnOldPassword;
+use App\Services\Marketplace\ProductReview\ProductChangeReview;
 use App\Services\Marketplace\InsightsInTheGrant;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
@@ -128,6 +129,7 @@ class AppServiceProvider extends ServiceProvider
         // reader is asked anything.
         $this->app->scoped(MarketsAnOperatorHasOpened::class);
         $this->app->scoped(SettingsInHand::class);
+        $this->app->scoped(ProductChangeReview::class);
         $this->app->scoped(AccountAtAGlance::class);
         $this->app->scoped(ProfileSettings::class);
 

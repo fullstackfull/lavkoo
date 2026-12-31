@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\HoldWhatAShopLooksAt;
 use App\Http\Controllers\RestAPI\v3\seller\auth\ForgotPasswordController;
 use App\Http\Controllers\RestAPI\v3\seller\auth\LoginController as VendorLoginController;
 use App\Http\Controllers\RestAPI\v3\seller\auth\RegisterController;
@@ -214,10 +215,11 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                     // request works in for a new product, the market the product is stored in for one that exists.
                     Route::middleware('money.market:seller-product')->group(function () {
                         Route::post('add', 'add_new');
-                        Route::put('update/{id}', 'updateProduct');
+                        Route::put('update/{id}', 'updateProduct')->middleware(HoldWhatAShopLooksAt::class);
                     });
                     Route::delete('delete/{id}', 'delete');
-                    Route::get('delete-image', 'deleteImage');
+                    Route::get('delete-image', 'deleteImage')->middleware(HoldWhatAShopLooksAt::class . ':on');
+                    Route::post('take-back-the-change/{id}', 'takeBackTheChange')->whereNumber('id');
                     Route::get('delete-preview-file', 'deletePreviewFile');
                     Route::get('restock-request-delete', 'deleteRestockRequest');
                 });

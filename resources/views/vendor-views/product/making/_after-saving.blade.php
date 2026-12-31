@@ -1,6 +1,7 @@
 {{-- What becomes of the product once it is saved: a short road from the shop's hand to its window. $saving: App\Services\Catalog\WhatSavingDoes. --}}
 @php
     use App\Services\Catalog\WhatSavingDoes;
+    use App\Services\Marketplace\ProductReview\TheChangeAsItsSellerReadsIt;
 
     $roads = [
         WhatSavingDoes::LOOKED_AT => ['it_goes_to_the_platform_and_no_customer_sees_it_before_it_is_approved', ['you_save_it', 'the_platform_looks_at_it', 'you_show_it_from_your_list']],
@@ -23,6 +24,9 @@
             <p>{{ translate($roads[$state][0]) }}</p>
         </div>
     @endforeach
+    @if ($saving['partsLookedAt'])
+        <p class="k-then__also">{{ translate('these_wait_for_the_platform_when_you_change_them_customers_see_the_old_ones_until_then') }}: {{ sideBySide(array_values(array_intersect_key(TheChangeAsItsSellerReadsIt::words(), array_flip($saving['partsLookedAt'])))) }}</p>
+    @endif
     @if ($saving['deliveryWaits'])
         <p class="k-then__also">{{ translate('a_new_shipping_cost_waits_for_the_platform_the_old_one_counts_until_then') }}</p>
     @endif

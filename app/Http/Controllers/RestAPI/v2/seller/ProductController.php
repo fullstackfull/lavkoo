@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Translation;
 use App\Rules\DisallowedExtension;
 use App\Rules\StoredFileNames;
+use App\Services\Marketplace\ProductReview\WhatIsLookedAt;
 use App\Services\Marketplace\ShelfAsTheFormOpened;
 use App\Services\Marketplace\ShelfCountedByHand;
 use App\Services\Marketplace\ProductSuspension;
@@ -357,7 +358,7 @@ class ProductController extends Controller
 
         $product->video_provider = 'youtube';
         $product->video_url = $request->video_link;
-        $product->request_status = getWebConfig(name: 'new_product_approval') == 1 ? 0 : 1;
+        $product->request_status = app(WhatIsLookedAt::class)->firstState([$request->category_id, $request->sub_category_id, $request->sub_sub_category_id]);
         $product->status = 0;
         $product->shipping_cost  = $request->product_type == 'physical' ? $this->amountAsStored(typed: $request->shipping_cost) : 0;
         $product->multiply_qty = ($request->product_type == 'physical') ? ($request->multiplyQTY == 1 ? 1 : 0) : 0;

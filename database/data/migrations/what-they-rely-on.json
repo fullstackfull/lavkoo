@@ -2511,5 +2511,14 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_05_100000_keep_the_changes_of_a_product_that_wait": {
+        "creates": [
+            "product_changes"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
