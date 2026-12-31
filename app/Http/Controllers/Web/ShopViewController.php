@@ -72,8 +72,7 @@ class ShopViewController extends Controller
         $shop = Shop::where('slug', $slug)->first();
 
         if (!$shop) {
-            Toastr::error(translate('Shop_does_not_exist'));
-            return redirect()->route('home');
+            return $this->answerForAMissingPage(word: $slug);
         }
 
         if (OutsideSellers::hides($shop)) {

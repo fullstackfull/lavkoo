@@ -22588,4 +22588,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'features_connections' => 'الربط مع الشركات',
 	'features_safety' => 'الأمان',
 	'your_sign_in_is_over_sign_in_again' => 'انتهى تسجيل دخولك. سجّل الدخول من جديد.',
+	'this_product_is_no_longer_sold' => 'لم نعد نبيع هذا المنتج',
+	'look_for_another_one_or_choose_from_the_ones_like_it' => 'ابحث عن غيره، أو اختر مما يشبهه.',
+	'the_product_was_deleted_and_its_page_says_so' => 'حُذف المنتج، وصفحته تقول ذلك',
 ];

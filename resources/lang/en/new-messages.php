@@ -25116,4 +25116,7 @@ return [
 	'features_connections' => 'Connections',
 	'features_safety' => 'Safety',
 	'your_sign_in_is_over_sign_in_again' => 'Your sign-in is over. Sign in again.',
+	'this_product_is_no_longer_sold' => 'This product is no longer sold',
+	'look_for_another_one_or_choose_from_the_ones_like_it' => 'Look for another one, or choose from the ones like it.',
+	'the_product_was_deleted_and_its_page_says_so' => 'The product was deleted, and its page says so',
 ];

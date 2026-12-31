@@ -37,7 +37,7 @@
                                 <p class="k-road__to"><bdi dir="ltr">{{ $redirect->to_path }}</bdi></p>
                             </div>
                             <p class="k-road__about">
-                                <span>{{ (int) $redirect->status_code === 302 ? translate('only_for_now') : translate('for_good') }}</span>
+                                <span>{{ match ((int) $redirect->status_code) { 302 => translate('only_for_now'), 410 => translate('the_product_was_deleted_and_its_page_says_so'), default => translate('for_good') } }}</span>
                                 <span>{{ translate('led') }}: <b class="k-num">{{ number_format((int) $redirect->hits) }}</b></span>
                                 @if ($redirect->note)<span><bdi>{{ Str::startsWith($redirect->note, 'Auto-created after') ? translate('made_by_the_shop_when_the_address_changed') : $redirect->note }}</bdi></span>@endif
                             </p>

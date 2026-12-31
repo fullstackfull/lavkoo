@@ -101,8 +101,7 @@ class ProductListController extends Controller
     {
         $brand = Brand::active()->ledToBy($slug)->with(['seo'])->first();
         if (!$brand) {
-            Toastr::warning(translate('brand_not_found'));
-            return $this->leaveTheMissingPage();
+            return $this->answerForAMissingPage(word: $slug);
         }
 
         return $this->pageOfABrand(request: $request, brand: $brand);
@@ -126,8 +125,7 @@ class ProductListController extends Controller
     {
         $category = Category::ledToBy($slug)->with(['seo'])->first();
         if (!$category) {
-            Toastr::warning(translate('category_not_found'));
-            return $this->leaveTheMissingPage();
+            return $this->answerForAMissingPage(word: $slug);
         }
 
         return $this->pageOfACategory(request: $request, category: $category);
@@ -413,8 +411,7 @@ class ProductListController extends Controller
         $flashDeal = ProductManager::getPriorityWiseFlashDealsProductsQuery(id: $id, userId: $userId);
 
         if (!isset($flashDeal['flashDeal']) || $flashDeal['flashDeal'] == null) {
-            Toastr::warning(translate('not_found'));
-            return $this->leaveTheMissingPage();
+            return $this->answerForAMissingPage(word: (string) $id);
         }
 
         $data = self::getProductListRequestData(request: $request);

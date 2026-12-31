@@ -21596,4 +21596,7 @@ return [
 	'features_connections' => 'Conexiones',
 	'features_safety' => 'Seguridad',
 	'your_sign_in_is_over_sign_in_again' => 'Tu sesión ha terminado. Inicia sesión de nuevo.',
+	'this_product_is_no_longer_sold' => 'Este producto ya no se vende',
+	'look_for_another_one_or_choose_from_the_ones_like_it' => 'Busque otro o elija entre los que se le parecen.',
+	'the_product_was_deleted_and_its_page_says_so' => 'El producto se eliminó y su página lo dice',
 ];

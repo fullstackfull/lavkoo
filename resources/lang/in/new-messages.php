@@ -14270,4 +14270,7 @@ return [
 	'features_connections' => 'जुड़ाव',
 	'features_safety' => 'सुरक्षा',
 	'your_sign_in_is_over_sign_in_again' => 'आपका साइन-इन समाप्त हो गया है। फिर से साइन इन करें।',
+	'this_product_is_no_longer_sold' => 'यह उत्पाद अब नहीं बेचा जाता',
+	'look_for_another_one_or_choose_from_the_ones_like_it' => 'कोई दूसरा खोजें, या इसके जैसे उत्पादों में से चुनें।',
+	'the_product_was_deleted_and_its_page_says_so' => 'उत्पाद हटा दिया गया है, और उसका पेज यही बताता है',
 ];

@@ -38,6 +38,16 @@
         "state": "composed",
         "composed": "The pin: the address takes a form and not a visit, home and the page before"
     },
+    "resources/views/errors/410.blade.php": {
+        "name": "410",
+        "kind": "answer",
+        "forms": [
+            "products"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
     "resources/views/errors/419.blade.php": {
         "name": "Page Expired",
         "kind": "answer",

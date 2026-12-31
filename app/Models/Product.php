@@ -8,6 +8,7 @@ use App\Models\Scopes\StaffCountryProductScope;
 use App\Services\Catalog\ProductAsOthersReadIt;
 use App\Services\Marketplace\ProductSuspension;
 use App\Services\Privacy\ReaderOfTheAnswer;
+use App\Services\Seo\ProductsGoneForGood;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CacheManagerTrait;
 use App\Traits\FoundUnderTheNameItIsReadBy;
@@ -550,6 +551,8 @@ class Product extends Model
         static::saved(function ($model) {
             cacheRemoveByType(type: 'products');
         });
+
+        static::deleting(static fn (self $product) => app(ProductsGoneForGood::class)->remember(product: $product));
 
         static::deleted(function ($model) {
             cacheRemoveByType(type: 'products');

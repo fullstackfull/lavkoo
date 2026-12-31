@@ -14419,4 +14419,7 @@ return [
 	'features_connections' => 'সংযোগ',
 	'features_safety' => 'নিরাপত্তা',
 	'your_sign_in_is_over_sign_in_again' => 'আপনার সাইন-ইনের মেয়াদ শেষ। আবার সাইন ইন করুন।',
+	'this_product_is_no_longer_sold' => 'এই পণ্যটি আর বিক্রি হয় না',
+	'look_for_another_one_or_choose_from_the_ones_like_it' => 'অন্য একটি খুঁজুন, অথবা এর মতো পণ্য থেকে বেছে নিন।',
+	'the_product_was_deleted_and_its_page_says_so' => 'পণ্যটি মুছে ফেলা হয়েছে, এবং এর পাতায় তা লেখা আছে',
 ];
