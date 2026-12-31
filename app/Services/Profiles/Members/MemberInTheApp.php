@@ -21,6 +21,7 @@ use App\Services\Profiles\ProfileForm;
 use App\Services\Profiles\ProfileGoods;
 use App\Services\Profiles\ProfileSettings;
 use App\Services\Profiles\ProfileSettingWords;
+use App\Services\Profiles\SocialNetworks;
 use Modules\AI\app\Services\CreatorAdvice\CreatorAdvice;
 use Modules\AI\app\Services\CreatorAdvice\Finding;
 
@@ -41,6 +42,7 @@ class MemberInTheApp
         private readonly CommissionStage $stage,
         private readonly CommissionFigures $commission,
         private readonly OwnAdvice $advice,
+        private readonly SocialNetworks $networks,
     ) {
     }
 
@@ -70,6 +72,7 @@ class MemberInTheApp
             'words' => self::said($written, ['name', 'headline', 'about']),
             'name_is_needed' => $member->profile->shop_id === null,
             'pictures' => array_map(static fn (string $place): ?string => $written->getAttribute($place) ? $mayBe[$place] : null, array_combine(ProfileForm::PICTURES, ProfileForm::PICTURES)),
+            'networks' => $this->networksOf($member, $written),
             'picture_most_mb' => getFileUploadMaxSize(),
         ];
     }
@@ -219,8 +222,19 @@ class MemberInTheApp
     /** @return array<string, bool> */
     private function parts(MemberPrincipal $member): array
     {
-        return array_map($member->may(...), array_combine(MemberPrincipal::ABILITIES, MemberPrincipal::ABILITIES))
+        $asked = $this->networks->areOn() ? MemberPrincipal::ABILITIES : array_values(array_diff(MemberPrincipal::ABILITIES, ['networks']));
+
+        return array_map($member->may(...), array_combine($asked, $asked))
             + ['links' => $this->links->areSeen(), 'new_links' => $this->links->areMadeByThem(), 'earnings' => $this->stage->isSeen(), 'advice' => app(CreatorAdvice::class)->isSeen()];
+    }
+
+    /** @return array{waits: bool, fields: list<array{network: string, name: string, address: ?string}>}|null the accounts this person may write, or nothing where that is not theirs */
+    private function networksOf(MemberPrincipal $member, PublicProfile $written): ?array
+    {
+        return $member->may('networks') ? [
+            'waits' => $this->networks->waitForTheShop(),
+            'fields' => array_map(static fn (string $network): array => ['network' => $network, 'name' => SocialNetworks::called($network), 'address' => $written->networks[$network] ?? null], $this->networks->allowed()),
+        ] : null;
     }
 
     /**

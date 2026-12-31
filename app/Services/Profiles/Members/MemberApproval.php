@@ -77,6 +77,9 @@ class MemberApproval
         if (isset($content['look'])) {
             $this->sheets->dress($profile, $content['look'], $by);
         }
+        if (isset($content['networks'])) {
+            $this->writer->change($profile, ['networks' => $content['networks'] ?: null]);
+        }
         if (isset($content['goods'])) {
             $kept = [];
             foreach ($content['goods'] as $place => $row) {

@@ -2511,5 +2511,16 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_05_100000_let_a_profile_lead_to_its_social_networks": {
+        "creates": [],
+        "adds": [
+            "networks"
+        ],
+        "relies_on": {
+            "public_profiles": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

@@ -96,7 +96,7 @@ trait ShowsAProfile
     private function schemaOf(array $card, string $address, array $listed): string
     {
         $tags = app(SeoTagRenderer::class);
-        $who = array_filter(['@type' => $card['is_person'] ? 'Person' : 'Organization', 'name' => $card['name'], 'description' => $card['headline'], 'image' => $card['avatar'], 'url' => $address]);
+        $who = array_filter(['@type' => $card['is_person'] ? 'Person' : 'Organization', 'name' => $card['name'], 'description' => $card['headline'], 'image' => $card['avatar'], 'url' => $address, 'sameAs' => array_values($card['networks'])]);
 
         return $tags->renderJsonLd(['@context' => 'https://schema.org', '@type' => 'ProfilePage', 'url' => $address, 'mainEntity' => $who])
             . $tags->renderJsonLd(app(StructuredDataBuilder::class)->breadcrumbs([['name' => $listed['title'], 'url' => $listed['url']], ['name' => $card['name'], 'url' => $address]]));

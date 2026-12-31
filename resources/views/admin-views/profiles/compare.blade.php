@@ -43,6 +43,21 @@
             </x-k.pane>
         @endif
 
+        @if ($changes['networks'])
+            <x-k.pane class="k-people__room" :title="ProfileSettingWords::ability('networks')">
+                <div class="k-people__two">
+                    @foreach ($changes['networks'] as $account)
+                        <div>
+                            <h3>{{ $account['name'] }}</h3>
+                            @foreach (['now' => translate('on_the_page_now'), 'then' => translate('after_your_yes')] as $when => $label)
+                                <div @class(['is-then' => $when === 'then'])><small>{{ $label }}</small><p>@if ($account[$when])<a href="{{ $account[$when] }}" target="_blank" rel="noopener noreferrer nofollow"><bdi dir="ltr">{{ $account[$when] }}</bdi></a>@else–@endif</p></div>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
+            </x-k.pane>
+        @endif
+
         @if ($changes['goods'])
             <x-k.pane class="k-people__room" :title="ProfileSettingWords::ability('goods')">
                 @foreach ($changes['goods'] as $list)

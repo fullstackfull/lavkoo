@@ -65,6 +65,8 @@ class ProfilesInTheApp
             'followers' => $card['followers'],
             'faces' => $card['faces'],
             'video' => $card['video'],
+            'networks' => array_map(static fn (string $network, string $address): array => ['network' => $network, 'name' => SocialNetworks::called($network), 'address' => $address], array_keys($card['networks']), $card['networks']),
+            'networks_on_card' => $card['networks_on_card'] ?: null,
             'card' => $look['card'],
             'shape' => $look['shape'],
             'ground' => $look['ground'],

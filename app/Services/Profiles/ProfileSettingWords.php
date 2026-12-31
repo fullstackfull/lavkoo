@@ -15,6 +15,7 @@ final class ProfileSettingWords
         return match ($group) {
             'system' => translate('profiles_in_this_shop'),
             'door' => translate('people_look_after_their_own_page'),
+            'networks' => translate('social_networks_of_people'),
             'links' => translate('links_and_who_brought_an_order'),
             'advice' => translate('advice_from_the_figures'),
             'commission' => translate('what_people_earn'),
@@ -35,6 +36,7 @@ final class ProfileSettingWords
             'pictures' => translate('pictures'),
             'look' => translate('the_look'),
             'goods' => translate('lists_of_products'),
+            'networks' => translate('accounts_on_social_networks'),
             default => $ability,
         };
     }
@@ -82,6 +84,10 @@ final class ProfileSettingWords
             'door.pictures' => translate('they_may_change_their_pictures'),
             'door.look' => translate('they_may_change_the_look'),
             'door.goods' => translate('they_may_choose_their_products'),
+            'door.networks' => translate('they_may_write_their_networks'),
+            'networks.on' => translate('networks_are_shown_on_their_pages'),
+            'networks.approved' => translate('a_network_they_write_waits_for_your_yes'),
+            'networks.which' => translate('networks_that_may_be_shown'),
             'links.on' => translate('links_count_and_orders_are_credited'),
             'links.coupons' => translate('a_coupon_of_a_person_is_credited_too'),
             'links.seen' => translate('they_see_their_links_and_figures'),
@@ -108,6 +114,8 @@ final class ProfileSettingWords
             'show.headline' => translate('the_short_line'),
             'show.count' => translate('the_number_of_products'),
             'show.about' => translate('the_words_about_them'),
+            'show.networks' => translate('their_accounts_on_networks'),
+            'show.networks_on_card' => translate('networks_on_a_card_too'),
             'show.share' => translate('the_share_button_and_the_code'),
             'content.products_max' => translate('most_products_on_a_page'),
             'content.chosen_by' => translate('named_on_the_page_of_a_product_they_chose'),
@@ -143,7 +151,11 @@ final class ProfileSettingWords
     /** One answer of a list of what may be chosen. */
     public static function oneOf(string $key, string $value): string
     {
-        return $key === 'limits.cards' ? self::card($value) : self::choice($value);
+        return match ($key) {
+            'limits.cards' => self::card($value),
+            'networks.which' => SocialNetworks::called($value),
+            default => self::choice($value),
+        };
     }
 
     public static function card(string $card): string

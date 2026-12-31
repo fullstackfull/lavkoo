@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin\Profiles;
 
 use App\Models\Profile\PublicProfile;
 use App\Services\Profiles\ProfileForm;
+use App\Services\Profiles\SocialNetworks;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -38,7 +39,7 @@ class ProfileRequest extends FormRequest
             'visible_from' => ['nullable', 'date'],
             'visible_until' => ['nullable', 'date', 'after:visible_from'],
             'on_web' => ['boolean'], 'on_app' => ['boolean'], 'is_featured' => ['boolean'], 'is_verified' => ['boolean'],
-        ] + self::rulesOfThePictures());
+        ] + self::rulesOfThePictures() + SocialNetworks::rules());
     }
 
     /** @return array<string, list<string>> */

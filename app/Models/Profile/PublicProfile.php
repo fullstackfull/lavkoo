@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $headline
  * @property string|null $about
  * @property string|null $gender
+ * @property array<string, string>|null $networks network => address
  * @property string $status
  * @property bool $is_verified
  * @property bool $is_featured
@@ -46,12 +47,12 @@ class PublicProfile extends Model
     public const STATUSES = [self::DRAFT, self::PENDING, self::ACTIVE, self::HIDDEN, self::SUSPENDED, self::REJECTED];
 
     protected $fillable = [
-        'uuid', 'type_id', 'seller_id', 'shop_id', 'brand_id', 'slug', 'name', 'headline', 'about', 'gender', 'avatar', 'avatar_storage_type', 'cover', 'cover_storage_type', 'video_url',
+        'uuid', 'type_id', 'seller_id', 'shop_id', 'brand_id', 'slug', 'name', 'headline', 'about', 'gender', 'avatar', 'avatar_storage_type', 'cover', 'cover_storage_type', 'video_url', 'networks',
         'status', 'on_web', 'on_app', 'is_verified', 'is_featured', 'sort', 'visible_from', 'visible_until', 'published_at', 'created_by',
     ];
 
     protected $casts = [
-        'type_id' => 'integer', 'seller_id' => 'integer', 'shop_id' => 'integer', 'brand_id' => 'integer', 'on_web' => 'boolean', 'on_app' => 'boolean',
+        'type_id' => 'integer', 'seller_id' => 'integer', 'shop_id' => 'integer', 'brand_id' => 'integer', 'networks' => 'array', 'on_web' => 'boolean', 'on_app' => 'boolean',
         'is_verified' => 'boolean', 'is_featured' => 'boolean', 'sort' => 'integer', 'visible_from' => 'datetime', 'visible_until' => 'datetime', 'published_at' => 'datetime',
     ];
 

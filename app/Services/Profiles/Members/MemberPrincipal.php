@@ -11,7 +11,7 @@ final readonly class MemberPrincipal
     public const ON_THE_REQUEST = 'profile_member';
 
     /** What somebody can be allowed to change. There is no ability that means all of them, for an owner neither. */
-    public const ABILITIES = ['words', 'pictures', 'look', 'goods'];
+    public const ABILITIES = ['words', 'pictures', 'look', 'goods', 'networks'];
 
     /** @param list<string> $abilities */
     public function __construct(public int $sellerId, public PublicProfile $profile, public array $abilities)

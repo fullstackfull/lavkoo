@@ -17,6 +17,7 @@ class ProfileCard
         private readonly ProfileAddresses $addresses,
         private readonly ProfileSettings $settings,
         private readonly ProfileProducts $products,
+        private readonly SocialNetworks $networks,
     ) {
     }
 
@@ -59,6 +60,8 @@ class ProfileCard
             'cover' => $this->picture($profile->cover_full_url) ?? $this->picture($profile->shop?->banner_full_url),
             'goods' => $goods > 0 && $isShown('show.count') ? $goods : null,
             'followers' => $followers > 0 && $isShown('directory.followers') ? $followers : null,
+            'networks' => $networks = $this->networks->shownOf($profile),
+            'networks_on_card' => $networks !== [] && $isShown('show.networks_on_card'),
             'url' => url($this->addresses->path($profile)),
         ];
     }

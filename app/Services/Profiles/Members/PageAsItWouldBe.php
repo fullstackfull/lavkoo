@@ -29,6 +29,9 @@ class PageAsItWouldBe
         foreach ($content['pictures'] ?? [] as $place => $picture) {
             $page->forceFill([$place => $picture['name'] ?? null] + ($picture ? [$place . '_storage_type' => $picture['disk']] : []));
         }
+        if (isset($content['networks'])) {
+            $page->forceFill(['networks' => $content['networks']]);
+        }
 
         return $page;
     }
@@ -90,7 +93,7 @@ class PageAsItWouldBe
         $profile = $request->profile()->with('translations')->firstOrFail();
 
         return hash('sha256', json_encode([
-            $request->id, $request->state, $request->content, $profile->only(['name', 'headline', 'about', ...ProfileForm::PICTURES]),
+            $request->id, $request->state, $request->content, $profile->only(['name', 'headline', 'about', 'networks', ...ProfileForm::PICTURES]),
             $profile->translations->map->only(['locale', 'key', 'value'])->all(), $this->goodsOf($profile), $this->lookOf($profile),
         ]));
     }

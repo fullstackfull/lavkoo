@@ -19,7 +19,7 @@ class ProfileForm
 
     public const PICTURES = ['avatar', 'cover'];
 
-    public function __construct(private readonly ProfileWriter $writer)
+    public function __construct(private readonly ProfileWriter $writer, private readonly SocialNetworks $networks)
     {
     }
 
@@ -53,7 +53,7 @@ class ProfileForm
                 'video_url' => $sent['video_url'] ?? null,
                 'visible_from' => $sent['visible_from'] ?? null,
                 'visible_until' => $sent['visible_until'] ?? null,
-            ]);
+            ] + (isset($sent['networks']) ? ['networks' => $this->networks->written($sent['networks'], $profile->networks)] : []));
             $this->writer->translate($profile, $this->others($sent));
             if ((int) $sent['type_id'] !== $profile->type_id) {
                 $this->writer->changeType($profile, ProfileType::query()->findOrFail($sent['type_id']));

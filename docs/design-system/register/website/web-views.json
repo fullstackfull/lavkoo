@@ -79,9 +79,10 @@
         "name": "Page",
         "kind": "page",
         "forms": [
+            "member.networks.save",
             "member.page.save"
         ],
-        "fields": 4,
+        "fields": 5,
         "uploads": 1,
         "old look": 0,
         "state": "composed",

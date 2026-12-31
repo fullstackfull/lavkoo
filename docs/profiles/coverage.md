@@ -45,7 +45,8 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | Shape, ground, side, size of the name, colours, letters, what is shown | Built | groups `look` and `show` | scenario 4, `what_the_shop_does_not_want_shown_is_not_shown` |
 | Corners, shadows, distances, order inside a card, other answers for a phone | Not built | they belong to the design; the number of columns of a section is set for each size of screen | |
 | True number of followers | Part | only of a profile that points at a shop, off as shipped | |
-| Ratings, code, follow, links to social networks on a card | Not built | | |
+| Links to social networks on a card | Built | up to three on a card, `networks.on` and `show.networks_on_card` | `the_page_the_card_and_the_app_lead_there_and_say_nothing_of_the_shop` |
+| Ratings and a code on a card | Not built | | |
 | A look at it before it is published | Part | `admin/profiles/{profile}/look` opens the page as it would be, in a tab of its own; there is no frame that shows several screens beside each other | `TheOwnerKeepsTheProfilesInThePanelTest` |
 
 ## 6. Sections
@@ -65,7 +66,8 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | Chosen products, lists, routines, sets | Built | `Profiles/ProfileGoods`, `ProfileProducts` | `ThePagesOfTheProfilesTest` |
 | Addresses by kind, earlier ones lead on | Built | `Profiles/ProfileAddresses` | `an_address_that_was_left_leads_on_and_is_given_to_nobody_else` |
 | Following | Part | shops are followed as before; a person without a shop cannot be followed | |
-| Links to social networks, films beside products, reviews of a person, similar people, tabs of one's own | Not built | | |
+| Links to social networks | Built | `Profiles/SocialNetworks`: eleven networks, an address is made again of the network's own host, the member writes them and the shop may ask for its yes (`networks.on`, off as shipped; `networks.approved`, `networks.which`) | `APersonIsFoundOnSocialNetworksTest` |
+| Films beside products, reviews of a person, similar people, tabs of one's own | Not built | | |
 
 ## 8. Products of a creator
 
@@ -90,7 +92,7 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 
 | Asked | State | Where | Test |
 |---|---|---|---|
-| Words, pictures, look, lists, links, figures, earnings, by what was allowed | Built | `/my-page`; seller app `features/member` | `AMemberLooksAfterTheOwnPageTest`, `ALookAfterMemberInTheAppTest`; seller app `what_a_member_sees_and_does_test` |
+| Words, pictures, accounts on networks, look, lists, links, figures, earnings, by what was allowed | Built | `/my-page`; seller app `features/member` | `AMemberLooksAfterTheOwnPageTest`, `ALookAfterMemberInTheAppTest`; seller app `what_a_member_sees_and_does_test` |
 | Sending the page, a list or a product to somebody | Built | `member.share`, `api/v3/member/share`; seller app: the share sheet | `a_person_sends_the_own_pages_and_a_link_is_made_only_where_the_shop_lets_them` |
 | No customer, no order, no stock | Built | | `the_token_of_a_member_opens_no_other_address_of_the_apps`, `the_person_reads_only_true_figures_that_are_large_enough_and_no_customer` |
 | Films sent up by a member, campaigns, growth of the audience | Not built | | |

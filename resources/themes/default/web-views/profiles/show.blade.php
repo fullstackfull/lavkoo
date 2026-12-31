@@ -37,6 +37,7 @@
                     @if ($card['video'])<a class="lk-btn is-quiet" href="{{ $card['video'] }}" target="_blank" rel="noopener nofollow"><x-lk.icon name="play" />{{ translate('watch_the_video') }}</a>@endif
                     @if ($shared)<button type="button" class="lk-btn is-quiet" data-lk-open="lk-person-share" aria-haspopup="dialog"><x-lk.icon name="external" />{{ translate('share') }}</button>@endif
                 </div>
+                @include('web-views.profiles._networks')
             </div>
             @include('web-views.profiles._picture', ['class' => 'lk-person__photo', 'width' => 430, 'height' => 500, 'early' => true])
         </header>

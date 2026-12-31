@@ -22,11 +22,14 @@ final class ProfileSettingRegistry
     /** The letters it may be written in: one house of letters, lighter or stronger. */
     public const LETTERS = ['shop', 'fine', 'strong'];
 
+    /** The social networks an address may lead to; the hosts of each are written in `SocialNetworks`. */
+    public const NETWORKS = ['instagram', 'tiktok', 'snapchat', 'youtube', 'x', 'facebook', 'threads', 'telegram', 'whatsapp', 'pinterest', 'linkedin'];
+
     /** What only a small shop of somebody wears. */
     public const WORN_IN_A_STOREFRONT = ['look.colours', 'look.letters'];
 
     /** What turns the profiles or the way in on and off. Only the master role changes these. */
-    public const SWITCHES = ['system', 'door', 'links', 'advice', self::COMMISSION];
+    public const SWITCHES = ['system', 'door', 'networks', 'links', 'advice', self::COMMISSION];
 
     /** What people earn. It is written on a page of its own, by {@see Commission\CommissionStage} alone, and never by a draft, a plan or an earlier state of the settings. */
     public const COMMISSION = 'commission';
@@ -47,6 +50,12 @@ final class ProfileSettingRegistry
         'door.pictures' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
         'door.look' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
         'door.goods' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
+        'door.networks' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'door'],
+
+        // Their accounts on social networks. What a member writes waits for a yes, unless the shop says it need not.
+        'networks.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'networks'],
+        'networks.approved' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store'], 'group' => 'networks'],
+        'networks.which' => ['type' => 'multi_choice', 'default' => self::NETWORKS, 'choices' => self::NETWORKS, 'scopes' => ['store'], 'group' => 'networks'],
 
         // What they share and which orders are credited to them. Nothing of it is a payment.
         'links.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'links'],
@@ -81,6 +90,8 @@ final class ProfileSettingRegistry
         'show.headline' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
         'show.count' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
         'show.about' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
+        'show.networks' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
+        'show.networks_on_card' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
         'show.share' => ['type' => 'toggle', 'default' => true, 'scopes' => ['store', 'type', 'profile'], 'group' => 'show'],
 
         'content.products_max' => ['type' => 'int', 'default' => 60, 'min' => 1, 'max' => 200, 'scopes' => ['store', 'type', 'profile'], 'group' => 'content'],

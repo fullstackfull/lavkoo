@@ -17,6 +17,7 @@
 .k-people__pictures { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 400px); gap: 24px; padding-block: 15px; align-items: start; }
 .k-people__without { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; }
 .k-people__also { display: flex; flex-wrap: wrap; gap: 8px 20px; label { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; margin: 0; } }
+.k-people__network { display: flex; align-items: center; gap: 12px; > .k-icon { flex: none; color: var(--p-muted); } }
 .k-people__address { display: flex; align-items: center; gap: 8px; > span { color: var(--p-muted); white-space: nowrap; } }
 
 // ---- the products somebody recommends, in their order

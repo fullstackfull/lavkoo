@@ -206,6 +206,7 @@ final class FeatureRegistry
             new Feature(key: 'profiles', group: 'people', reach: [Feature::WEB, Feature::APP], switch: $asks('system.on'), needs: [Need::database('public_profiles', 'profile_setting_sheets')], page: self::PROFILE_SETTINGS),
             new Feature(key: 'profile_shops', group: 'people', reach: [Feature::WEB, Feature::APP], switch: $asks('system.storefronts'), page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_door', group: 'people', reach: [Feature::WEB], switch: $asks('door.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
+            new Feature(key: 'profile_networks', group: 'people', reach: [Feature::WEB, Feature::APP, Feature::SELLERS], switch: $asks('networks.on'), needs: [Need::database('public_profiles.networks')], page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_links', group: 'people', reach: [Feature::WEB, Feature::APP], switch: $asks('links.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_advice', group: 'people', reach: [Feature::WEB, Feature::SELLERS, Feature::PANEL], switch: $asks('advice.on'), page: self::PROFILE_SETTINGS, after: 'profiles'),
             new Feature(key: 'profile_commission', group: 'people', reach: [Feature::PANEL], switch: FeatureSwitch::asked(static fn (): array => match (app(CommissionStage::class)->now()) {

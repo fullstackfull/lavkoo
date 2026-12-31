@@ -1,4 +1,4 @@
-@php use App\Models\Profile\ProfileCollection; use App\Models\Profile\PublicProfile; use App\Services\Profiles\Credit\ProfileLinks; use App\Services\Profiles\ProfileSettingWords; @endphp
+@php use App\Models\Profile\ProfileCollection; use App\Models\Profile\PublicProfile; use App\Services\Profiles\Credit\ProfileLinks; use App\Services\Profiles\ProfileSettingWords; use App\Services\Profiles\SocialNetworks; @endphp
 @extends('layouts.admin.app')
 
 @section('title', $card['name'] ?: $profile->slug)
@@ -41,6 +41,8 @@
                 @include('admin-views.profiles._pictures')
                 <x-k.line :label="translate('address_of_a_video')" for="video_url" :hint="translate('it_opens_in_a_new_window_for_example_on_youtube')"><input class="form-control" type="url" id="video_url" name="video_url" maxlength="255" dir="ltr" placeholder="https://" value="{{ old('video_url', $profile->video_url) }}"></x-k.line>
             </x-k.part>
+
+            @if (app(SocialNetworks::class)->areOn())<x-k.part :title="translate('accounts_on_social_networks')">@include('admin-views.profiles._networks', ['networks' => $profile->networks ?? []])</x-k.part>@endif
 
             <x-k.part :title="translate('who_is_it')">
                 <x-k.line :label="translate('type')" for="type_id" kind="middle">
