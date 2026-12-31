@@ -61878,12 +61878,13 @@ const plain = (words) => words.toLocaleLowerCase().replace(/œ/g, "oe").normaliz
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-576 lines in 2 pull requests.
+636 lines in 3 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
 | 284 | 504 | feat(panel): what an owner could not change is on a page of the panel |
+| 291 | 60 | Search engines and easier reading: found pages, true addresses, a nightly map |
 
 ## PR 220
 
@@ -62648,6 +62649,71 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `what_comes_back_from_this_order` | ما يعود من هذا الطلب |
 | `resources/lang/sa/new-messages.php` | `choose_an_answer` | اختر الجواب |
 | `resources/lang/sa/new-messages.php` | `save_that_it_is_on_its_way` | احفظ أنه في الطريق |
+
+## PR 291
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `this_product_is_no_longer_sold` | لم نعد نبيع هذا المنتج |
+| `resources/lang/ae/new-messages.php` | `look_for_another_one_or_choose_from_the_ones_like_it` | ابحث عن غيره، أو اختر مما يشبهه. |
+| `resources/lang/ae/new-messages.php` | `the_product_was_deleted_and_its_page_says_so` | حُذف المنتج، وصفحته تقول ذلك |
+| `resources/lang/ae/new-messages.php` | `a_title_you_could_use_for_the_home_page` | عنوان يمكنك استخدامه للصفحة الرئيسية |
+| `resources/lang/ae/new-messages.php` | `drawn_here_by_hand` | رُسمت هنا يدوياً |
+| `resources/lang/ae/new-messages.php` | `drawn_by_the_shop_itself` | رسمها المتجر من تلقاء نفسه |
+| `resources/lang/ae/new-messages.php` | `a_map_of_your_own_which_stays_until_you_draw_one` | خريطة رفعتها أنت، وتبقى حتى ترسم خريطة من هنا |
+| `resources/lang/ae/new-messages.php` | `the_map_robots_read_was_written` | كُتبت الخريطة التي تقرأها محركات البحث |
+| `resources/lang/ae/new-messages.php` | `not_yet_known` | غير معروف بعد |
+| `resources/lang/ae/new-messages.php` | `who_wrote_it` | من كتبها |
+| `resources/lang/ae/new-messages.php` | `the_last_try` | آخر محاولة |
+| `resources/lang/ae/new-messages.php` | `it_failed_and_the_map_before_stays` | فشلت، وتبقى الخريطة السابقة |
+| `resources/lang/ae/new-messages.php` | `when_it_is_drawn_again` | متى تُرسم من جديد |
+| `resources/lang/ae/new-messages.php` | `every_night_by_the_shop_itself` | كل ليلة، من المتجر نفسه |
+| `resources/lang/ae/new-messages.php` | `the_map_was_written` | كُتبت الخريطة |
+| `resources/lang/ae/new-messages.php` | `write_down_addresses_that_lead_nowhere` | تسجيل العناوين التي لا تؤدي إلى أي صفحة |
+| `resources/lang/ae/new-messages.php` | `the_last_thousand_are_kept_and_what_only_scanners_ask_for_is_left_out` | يُحتفظ بآخر ألف عنوان، ويُستبعد ما تطلبه برامج الفحص الآلي وحدها |
+| `resources/lang/ae/new-messages.php` | `no_address_is_written_down` | لا يُسجَّل أي عنوان |
+| `resources/lang/ae/new-messages.php` | `switch_it_on_to_see_which_links_lead_nowhere` | فعّل التسجيل لترى الروابط التي لا تؤدي إلى أي صفحة |
+| `resources/lang/ae/new-messages.php` | `products_found_for_your_word` | المنتجات التي وُجدت |
+| `resources/lang/ks/new-messages.php` | `this_product_is_no_longer_sold` | لم نعد نبيع هذا المنتج |
+| `resources/lang/ks/new-messages.php` | `look_for_another_one_or_choose_from_the_ones_like_it` | ابحث عن غيره، أو اختر مما يشبهه. |
+| `resources/lang/ks/new-messages.php` | `the_product_was_deleted_and_its_page_says_so` | حُذف المنتج، وصفحته تقول ذلك |
+| `resources/lang/ks/new-messages.php` | `a_title_you_could_use_for_the_home_page` | عنوان يمكنك استخدامه للصفحة الرئيسية |
+| `resources/lang/ks/new-messages.php` | `drawn_here_by_hand` | رُسمت هنا يدوياً |
+| `resources/lang/ks/new-messages.php` | `drawn_by_the_shop_itself` | رسمها المتجر من تلقاء نفسه |
+| `resources/lang/ks/new-messages.php` | `a_map_of_your_own_which_stays_until_you_draw_one` | خريطة رفعتها أنت، وتبقى حتى ترسم خريطة من هنا |
+| `resources/lang/ks/new-messages.php` | `the_map_robots_read_was_written` | كُتبت الخريطة التي تقرأها محركات البحث |
+| `resources/lang/ks/new-messages.php` | `not_yet_known` | غير معروف بعد |
+| `resources/lang/ks/new-messages.php` | `who_wrote_it` | من كتبها |
+| `resources/lang/ks/new-messages.php` | `the_last_try` | آخر محاولة |
+| `resources/lang/ks/new-messages.php` | `it_failed_and_the_map_before_stays` | فشلت، وتبقى الخريطة السابقة |
+| `resources/lang/ks/new-messages.php` | `when_it_is_drawn_again` | متى تُرسم من جديد |
+| `resources/lang/ks/new-messages.php` | `every_night_by_the_shop_itself` | كل ليلة، من المتجر نفسه |
+| `resources/lang/ks/new-messages.php` | `the_map_was_written` | كُتبت الخريطة |
+| `resources/lang/ks/new-messages.php` | `write_down_addresses_that_lead_nowhere` | تسجيل العناوين التي لا تؤدي إلى أي صفحة |
+| `resources/lang/ks/new-messages.php` | `the_last_thousand_are_kept_and_what_only_scanners_ask_for_is_left_out` | يُحتفظ بآخر ألف عنوان، ويُستبعد ما تطلبه برامج الفحص الآلي وحدها |
+| `resources/lang/ks/new-messages.php` | `no_address_is_written_down` | لا يُسجَّل أي عنوان |
+| `resources/lang/ks/new-messages.php` | `switch_it_on_to_see_which_links_lead_nowhere` | فعّل التسجيل لترى الروابط التي لا تؤدي إلى أي صفحة |
+| `resources/lang/ks/new-messages.php` | `products_found_for_your_word` | المنتجات التي وُجدت |
+| `resources/lang/sa/new-messages.php` | `this_product_is_no_longer_sold` | لم نعد نبيع هذا المنتج |
+| `resources/lang/sa/new-messages.php` | `look_for_another_one_or_choose_from_the_ones_like_it` | ابحث عن غيره، أو اختر مما يشبهه. |
+| `resources/lang/sa/new-messages.php` | `the_product_was_deleted_and_its_page_says_so` | حُذف المنتج، وصفحته تقول ذلك |
+| `resources/lang/sa/new-messages.php` | `a_title_you_could_use_for_the_home_page` | عنوان يمكنك استخدامه للصفحة الرئيسية |
+| `resources/lang/sa/new-messages.php` | `drawn_here_by_hand` | رُسمت هنا يدوياً |
+| `resources/lang/sa/new-messages.php` | `drawn_by_the_shop_itself` | رسمها المتجر من تلقاء نفسه |
+| `resources/lang/sa/new-messages.php` | `a_map_of_your_own_which_stays_until_you_draw_one` | خريطة رفعتها أنت، وتبقى حتى ترسم خريطة من هنا |
+| `resources/lang/sa/new-messages.php` | `the_map_robots_read_was_written` | كُتبت الخريطة التي تقرأها محركات البحث |
+| `resources/lang/sa/new-messages.php` | `not_yet_known` | غير معروف بعد |
+| `resources/lang/sa/new-messages.php` | `who_wrote_it` | من كتبها |
+| `resources/lang/sa/new-messages.php` | `the_last_try` | آخر محاولة |
+| `resources/lang/sa/new-messages.php` | `it_failed_and_the_map_before_stays` | فشلت، وتبقى الخريطة السابقة |
+| `resources/lang/sa/new-messages.php` | `when_it_is_drawn_again` | متى تُرسم من جديد |
+| `resources/lang/sa/new-messages.php` | `every_night_by_the_shop_itself` | كل ليلة، من المتجر نفسه |
+| `resources/lang/sa/new-messages.php` | `the_map_was_written` | كُتبت الخريطة |
+| `resources/lang/sa/new-messages.php` | `write_down_addresses_that_lead_nowhere` | تسجيل العناوين التي لا تؤدي إلى أي صفحة |
+| `resources/lang/sa/new-messages.php` | `the_last_thousand_are_kept_and_what_only_scanners_ask_for_is_left_out` | يُحتفظ بآخر ألف عنوان، ويُستبعد ما تطلبه برامج الفحص الآلي وحدها |
+| `resources/lang/sa/new-messages.php` | `no_address_is_written_down` | لا يُسجَّل أي عنوان |
+| `resources/lang/sa/new-messages.php` | `switch_it_on_to_see_which_links_lead_nowhere` | فعّل التسجيل لترى الروابط التي لا تؤدي إلى أي صفحة |
+| `resources/lang/sa/new-messages.php` | `products_found_for_your_word` | المنتجات التي وُجدت |
 
 ## The Flutter apps
 
