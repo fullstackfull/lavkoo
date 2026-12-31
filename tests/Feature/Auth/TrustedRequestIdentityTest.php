@@ -56,7 +56,7 @@ class TrustedRequestIdentityTest extends TestCase
             return $identity;
         }
 
-        return $identity instanceof User ? 'customer:' . $identity->id : 'untrusted:' . json_encode($identity);
+        return is_object($identity) ? 'customer:' . $identity->id : 'untrusted:' . json_encode($identity);
     }
 
     /** Signs the request in the way the mobile app does, a bearer token that resolves to this customer, and nothing else: the default guard stays the web one, as it is for a real API call. */
@@ -147,7 +147,7 @@ class TrustedRequestIdentityTest extends TestCase
 
         $customer = OrderManager::getCustomerInfoForOrder(data: ['is_guest' => 0])['customer'];
 
-        $this->assertFalse($customer instanceof User && $customer->id === $owner->id, 'The checkout resolved to the customer named in the caller-supplied body.');
+        $this->assertFalse(is_object($customer) && $customer->id === $owner->id, 'The checkout resolved to the customer named in the caller-supplied body.');
         $this->assertSame('offline', self::describe($customer));
     }
 

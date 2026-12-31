@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductQuestion;
 use App\Models\User;
 use App\Services\Marketplace\SellerMarketScope;
+use App\User as GuardUser;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -57,7 +58,7 @@ final readonly class ProductQuestions
         return (string) ($question->answered_by === self::BY_A_SELLER ? $question->product?->seller?->shop?->name : getInHouseShopConfig(key: 'name'));
     }
 
-    public function ask(Product $product, User $customer, string $words): ProductQuestion
+    public function ask(Product $product, User|GuardUser $customer, string $words): ProductQuestion
     {
         $question = ProductQuestion::query()->create(['product_id' => $product->id, 'customer_id' => $customer->id, 'question' => trim($words)]);
         $seller = $product->added_by === self::BY_A_SELLER ? $product->seller : null;

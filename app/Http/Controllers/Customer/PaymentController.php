@@ -40,6 +40,7 @@ use App\Models\CustomerWallet;
 use App\Models\Order;
 use App\Models\Seller;
 use App\Models\User;
+use App\User as GuardUser;
 use App\Library\Payer;
 use App\Traits\OrderEditManager;
 use App\Utils\Convert;
@@ -949,9 +950,9 @@ class PaymentController extends Controller
         return back();
     }
 
-    private function mayPayEditOrderDue(Order $order, User|string $customer, string $paymentMethod): bool
+    private function mayPayEditOrderDue(Order $order, User|GuardUser|string $customer, string $paymentMethod): bool
     {
-        if ($customer instanceof User) {
+        if (!is_string($customer)) {
             return !$order['is_guest'] && (int)$order['customer_id'] === (int)$customer['id'];
         }
 

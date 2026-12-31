@@ -30,6 +30,14 @@ return [
     App\Providers\Odoo\ExpensesServiceProvider::class,
     App\Providers\Odoo\TaxesServiceProvider::class,
     App\Providers\Odoo\MatchingServiceProvider::class,
+    App\Providers\Payments\EngineServiceProvider::class,
+    App\Providers\Payments\PanelServiceProvider::class,
+    App\Providers\Payments\GatewaysServiceProvider::class,
+    App\Providers\Payments\ZiinaServiceProvider::class,
+    App\Providers\Payments\MarketsServiceProvider::class,
+    App\Providers\Payments\LocalGatewaysServiceProvider::class,
+    App\Providers\Payments\SettlementsServiceProvider::class,
+    App\Providers\Payments\DoorsServiceProvider::class,
 
     // Third-party packages
     Intervention\Image\ImageServiceProvider::class,
