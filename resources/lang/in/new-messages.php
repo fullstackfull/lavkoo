@@ -13742,4 +13742,5 @@ return [
 	'only_the_main_administrator_changes_these' => 'केवल मुख्य एडमिन इन्हें बदल सकता है।',
 	'nothing_they_change_is_seen_before_you_approve_it' => 'उनके बदलाव आपकी मंज़ूरी के बाद ही दिखते हैं।',
 	'changed' => 'बदला गया',
+	'removed_from_the_page' => 'हटाया गया',
 ];

@@ -13891,4 +13891,5 @@ return [
 	'only_the_main_administrator_changes_these' => 'শুধু প্রধান প্রশাসক এগুলো বদলাতে পারেন।',
 	'nothing_they_change_is_seen_before_you_approve_it' => 'আপনার অনুমোদনের পরেই তাদের পরিবর্তন দেখা যায়।',
 	'changed' => 'পরিবর্তিত',
+	'removed_from_the_page' => 'সরানো হয়েছে',
 ];

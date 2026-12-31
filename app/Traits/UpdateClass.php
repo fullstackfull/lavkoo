@@ -154,7 +154,7 @@ trait UpdateClass
     private function removeTheThemeOfBefore141(string $views): void
     {
         foreach (['web-views', 'customer-view'] as $folder) {
-            foreach (array_diff(is_dir("$views/$folder") ? scandir("$views/$folder") : [], ['.', '..', 'marketing']) as $left) {
+            foreach (array_diff(is_dir("$views/$folder") ? scandir("$views/$folder") : [], ['.', '..', 'marketing', 'member']) as $left) {
                 is_dir("$views/$folder/$left") ? File::deleteDirectory("$views/$folder/$left") : File::delete("$views/$folder/$left");
             }
         }

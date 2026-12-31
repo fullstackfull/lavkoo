@@ -5,9 +5,9 @@
             <div class="k-entry__label"><label for="email">{{ translate('your_email') }}</label></div>
             <div class="k-entry__input"><input type="email" class="form-control" name="email" id="email" dir="ltr" maxlength="255" placeholder="name@example.com" value="{{ old('email') }}" autocomplete="username" required></div>
         </div>
-        @include('member-views._password', ['name' => 'password', 'label' => translate('password'), 'kind' => 'current-password'])
+        @include('web-views.member._password', ['name' => 'password', 'label' => translate('password'), 'kind' => 'current-password'])
         <button type="submit" class="k-entry__button">{{ translate('sign_in') }}</button>
     </form>
     <p class="k-entry__aside">{{ translate('forgot_your_password_ask_the_shop_for_a_new_link') }}</p>
-    <x-slot:scripts>@include('member-views._scripts')</x-slot:scripts>
+    <x-slot:scripts>@include('web-views.member._scripts')</x-slot:scripts>
 </x-k.entry>

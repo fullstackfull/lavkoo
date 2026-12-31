@@ -11,6 +11,6 @@
             <x-k.save><button type="submit" class="k-btn k-btn--primary">{{ translate('save') }}</button></x-k.save>
         </form>
     @else
-        <x-k.pane><x-k.empty icon="lock" :title="translate('the_shop_writes_this_part_for_you')" :text="translate('ask_the_shop_when_something_has_to_change')" /></x-k.pane>
+        <x-k.pane class="k-people__room"><x-k.empty icon="lock" :title="translate('the_shop_writes_this_part_for_you')" :text="translate('ask_the_shop_when_something_has_to_change')" /></x-k.pane>
     @endif
 @endsection

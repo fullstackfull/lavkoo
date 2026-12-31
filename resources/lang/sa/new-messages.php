@@ -22063,4 +22063,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'they_may_choose_their_products' => 'يمكنهم اختيار المنتجات',
 	'only_the_main_administrator_changes_these' => 'المدير الرئيسي وحده يغيّر هذه الإعدادات.',
 	'nothing_they_change_is_seen_before_you_approve_it' => 'لا تظهر تعديلاتهم إلا بعد موافقتك.',
+	'removed_from_the_page' => 'أُزيل',
 ];

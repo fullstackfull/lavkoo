@@ -21068,4 +21068,5 @@ return [
 	'only_the_main_administrator_changes_these' => 'Solo el administrador principal puede cambiar esto.',
 	'nothing_they_change_is_seen_before_you_approve_it' => 'Sus cambios aparecen solo cuando los apruebas.',
 	'changed' => 'Cambiado',
+	'removed_from_the_page' => 'Quitado',
 ];

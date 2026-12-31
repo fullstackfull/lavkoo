@@ -12,14 +12,14 @@
         @unless ($isOpen)<div class="k-word k-word--warning"><x-k.icon name="lock" :size="17" /><p>{{ translate('nobody_can_sign_in_to_their_page_now') }} <a href="{{ route('admin.profiles.settings.show') }}">{{ translate('look_and_settings') }}</a></p></div>@endunless
         @if ($errors->any())<div class="k-word k-word--danger" role="alert"><x-k.icon name="alert" :size="17" /><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         @if ($link = session('link_of_the_member'))
-            <section class="k-pane k-people__link" aria-label="{{ translate('the_link_for_this_person') }}">
+            <section class="k-pane k-people__room k-people__link" aria-label="{{ translate('the_link_for_this_person') }}">
                 <h2 class="k-title">{{ translate('the_link_for_this_person') }}</h2>
                 <p>{{ translate('give_it_to_them_yourself_it_is_shown_only_now_and_opens_for') }} {{ MemberAccounts::DAYS_OF_AN_INVITATION }} {{ translate('days') }}</p>
                 <div><input class="form-control" type="text" readonly dir="ltr" value="{{ $link }}" aria-label="{{ translate('the_link_for_this_person') }}"><button type="button" class="k-btn k-btn--primary" data-k-copy="{{ $link }}" data-k-copied="{{ translate('copied_successfully') }}"><x-k.icon name="copy" :size="16" /> {{ translate('copy') }}</button></div>
             </section>
         @endif
 
-        <x-k.pane :title="translate('they_wait_for_your_word')" :note="$waiting->isEmpty() ? null : (string) $waiting->count()">
+        <x-k.pane class="k-people__room" :title="translate('they_wait_for_your_word')" :note="$waiting->isEmpty() ? null : (string) $waiting->count()">
             @if ($waiting->isEmpty())
                 <x-k.empty icon="check-circle" :title="translate('nothing_waits_now')" :text="translate('when_somebody_sends_a_change_it_stands_here')" />
             @else
@@ -27,7 +27,7 @@
                     @foreach ($waiting as $change)
                         <li>
                             <x-k.avatar :name="$change->profile->displayName()" />
-                            <div><a href="{{ route('admin.profiles.members.compare', $change) }}"><bdi>{{ $change->profile->displayName() ?: $change->profile->slug }}</bdi></a><small>{{ implode(' · ', array_map(ProfileSettingWords::ability(...), array_keys($change->content))) }}</small></div>
+                            <div><a href="{{ route('admin.profiles.members.compare', $change) }}"><bdi>{{ $change->profile->displayName() ?: $change->profile->slug }}</bdi></a><small>{{ implode(' · ', array_map(ProfileSettingWords::ability(...), array_intersect(MemberPrincipal::ABILITIES, array_keys($change->content)))) }}</small></div>
                             <span class="k-people__state">{{ dateForItsReaders($change->sent_at, 'j F g:i A') }}</span>
                             <a class="k-btn k-btn--primary" href="{{ route('admin.profiles.members.compare', $change) }}">{{ translate('compare') }}</a>
                         </li>
@@ -36,7 +36,7 @@
             @endif
         </x-k.pane>
 
-        <x-k.pane :title="translate('who_looks_after_which_page')" :note="$members->total() ? (string) $members->total() : null">
+        <x-k.pane class="k-people__room" :title="translate('who_looks_after_which_page')" :note="$members->total() ? (string) $members->total() : null">
             @if ($members->isEmpty())
                 <x-k.empty icon="user-plus" :title="translate('nobody_was_invited_yet')" :text="translate('invite_a_person_whose_page_you_made_already')" />
             @endif
@@ -45,7 +45,7 @@
                 <details class="k-people__member">
                     <summary>
                         <x-k.avatar :name="$member->profile->displayName()" />
-                        <span><b><bdi>{{ $member->profile->displayName() ?: $member->profile->slug }}</bdi></b><small dir="ltr">{{ $member->account?->email }}</small></span>
+                        <span><b><bdi>{{ $member->profile->displayName() ?: $member->profile->slug }}</bdi></b><small><bdi dir="ltr">{{ $member->account?->email }}</bdi></small></span>
                         <span @class(['k-people__state', 'is-shown' => $member->state === ProfileMember::ACTIVE])>{{ ProfileSettingWords::memberState($member->state) }}</span>
                         <x-k.icon name="chevron-down" :size="17" />
                     </summary>
@@ -72,7 +72,7 @@
         <details class="k-people__new" @if ($errors->any()) open @endif>
             <summary><x-k.icon name="user-plus" :size="17" /> {{ translate('invite_a_person') }}</summary>
             @if ($pages->isEmpty())
-                <x-k.pane><x-k.empty icon="user" :title="translate('make_the_page_of_this_person_first')"><x-slot:action><x-k.button variant="primary" icon="plus" :href="route('admin.profiles.create')">{{ translate('new_profile') }}</x-k.button></x-slot:action></x-k.empty></x-k.pane>
+                <x-k.pane class="k-people__room"><x-k.empty icon="user" :title="translate('make_the_page_of_this_person_first')"><x-slot:action><x-k.button variant="primary" icon="plus" :href="route('admin.profiles.create')">{{ translate('new_profile') }}</x-k.button></x-slot:action></x-k.empty></x-k.pane>
             @else
                 <form method="post" action="{{ route('admin.profiles.members.invite') }}" class="k-pane k-sheet">
                     @csrf

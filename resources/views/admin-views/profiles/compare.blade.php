@@ -19,25 +19,17 @@
         @if ($left)<div class="k-word k-word--warning"><x-k.icon name="lock" :size="17" /><p>{{ translate('they_may_not_change_this_any_more_so_it_stays_as_it_is') }}: {{ implode(' · ', array_map(ProfileSettingWords::ability(...), $left)) }}</p></div>@endif
 
         @if (array_filter($changes) === [])
-            <x-k.pane><x-k.empty icon="check-circle" :title="translate('nothing_is_different_from_the_page')" /></x-k.pane>
+            <x-k.pane class="k-people__room"><x-k.empty icon="check-circle" :title="translate('nothing_is_different_from_the_page')" /></x-k.pane>
         @endif
 
         @if ($changes['words'])
-            <x-k.pane :title="ProfileSettingWords::ability('words')">
-                <div class="k-people__two" role="table" aria-label="{{ ProfileSettingWords::ability('words') }}">
-                    @foreach ($changes['words'] as $word)
-                        <div role="row">
-                            <h3 role="rowheader">{{ $word['field'] }} <small>{{ languageNameForItsReaders(code: $word['language'], name: ucfirst(getLanguageName($word['language']))) }}</small></h3>
-                            <div role="cell"><small>{{ translate('on_the_page_now') }}</small><p dir="auto">{{ $word['now'] ?? '–' }}</p></div>
-                            <div role="cell" class="is-then"><small>{{ translate('after_your_yes') }}</small><p dir="auto">{{ $word['then'] ?? '–' }}</p></div>
-                        </div>
-                    @endforeach
-                </div>
+            <x-k.pane class="k-people__room" :title="ProfileSettingWords::ability('words')">
+                @include('admin-views.profiles._compared-words', ['words' => $changes['words']])
             </x-k.pane>
         @endif
 
         @if ($changes['pictures'])
-            <x-k.pane :title="ProfileSettingWords::ability('pictures')">
+            <x-k.pane class="k-people__room" :title="ProfileSettingWords::ability('pictures')">
                 <div class="k-people__two">
                     @foreach ($changes['pictures'] as $picture)
                         <div>
@@ -52,22 +44,21 @@
         @endif
 
         @if ($changes['goods'])
-            <x-k.pane :title="ProfileSettingWords::ability('goods')">
+            <x-k.pane class="k-people__room" :title="ProfileSettingWords::ability('goods')">
                 @foreach ($changes['goods'] as $list)
                     <section class="k-people__change">
-                        <h3><bdi>{{ $list['title'] }}</bdi> <span class="k-badge{{ ['new' => ' k-badge--success', 'gone' => ' k-badge--danger'][$list['state']] ?? '' }}">{{ ['new' => translate('new_list'), 'gone' => translate('taken_away')][$list['state']] ?? translate('changed') }}</span>@if ($list['state'] !== 'gone' && !$list['is_shown']) <span class="k-badge">{{ translate('hidden') }}</span>@endif</h3>
-                        @if ($list['was'] && $list['was'] !== $list['title'])<p><small>{{ translate('it_was_called') }}: <bdi>{{ $list['was'] }}</bdi></small></p>@endif
-                        @if ($list['intro'])<p dir="auto">{{ $list['intro'] }}</p>@endif
+                        <h3><bdi>{{ $list['title'] }}</bdi> <span class="k-badge{{ ['new' => ' k-badge--success', 'gone' => ' k-badge--danger'][$list['state']] ?? '' }}">{{ ['new' => translate('new_list'), 'gone' => translate('removed_from_the_page')][$list['state']] ?? translate('changed') }}</span>@if ($list['state'] !== 'gone' && !$list['is_shown']) <span class="k-badge">{{ translate('hidden') }}</span>@endif</h3>
+                        @if ($list['words'])@include('admin-views.profiles._compared-words', ['words' => $list['words']])@endif
                         <ul>
                             @foreach ($list['products'] as $line)
                                 <li>
                                     <img src="{{ getStorageImages(path: $line['product']->thumbnail_full_url, type: 'backend-product') }}" alt="" width="52" height="52" loading="lazy">
-                                    <div><b dir="auto">{{ $line['product']->nameForItsReader() }}</b>@if ($line['product']->pivot->step || $line['product']->pivot->says)<small dir="auto">{{ implode(' · ', array_filter([$line['product']->pivot->step, $line['product']->pivot->says])) }}</small>@endif</div>
+                                    <div><b dir="auto">{{ $line['product']->nameForItsReader() }}</b>@if ($line['said'])<small dir="auto"><s>{{ $line['said'] }}</s></small>@endif @if ($line['says'])<small dir="auto">{{ $line['says'] }}</small>@endif</div>
                                     @if ($line['is_new'])<span class="k-badge k-badge--success">{{ translate('new') }}</span>@endif
                                 </li>
                             @endforeach
                             @foreach ($list['gone'] as $product)
-                                <li class="is-gone"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="52" height="52" loading="lazy"><div><b dir="auto">{{ $product->nameForItsReader() }}</b></div><span class="k-badge k-badge--danger">{{ translate('taken_away') }}</span></li>
+                                <li class="is-gone"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="52" height="52" loading="lazy"><div><b dir="auto">{{ $product->nameForItsReader() }}</b></div><span class="k-badge k-badge--danger">{{ translate('removed_from_the_page') }}</span></li>
                             @endforeach
                         </ul>
                     </section>
@@ -76,7 +67,7 @@
         @endif
 
         @if ($changes['look'])
-            <x-k.pane :title="ProfileSettingWords::ability('look')">
+            <x-k.pane class="k-people__room" :title="ProfileSettingWords::ability('look')">
                 <div class="k-people__two">
                     @foreach ($changes['look'] as $choice)
                         <div><h3>{{ $choice['name'] }}</h3><div><small>{{ translate('on_the_page_now') }}</small><p>{{ $choice['now'] }}</p></div><div class="is-then"><small>{{ translate('after_your_yes') }}</small><p>{{ $choice['then'] }}</p></div></div>
@@ -86,7 +77,7 @@
         @endif
 
         @if ($__isWaiting)
-            <form method="post" action="{{ route('admin.profiles.members.approve', $change) }}" class="k-pane k-people__word">
+            <form method="post" action="{{ route('admin.profiles.members.approve', $change) }}" class="k-pane k-people__room k-people__word">
                 @csrf
                 <input type="hidden" name="seen" value="{{ $seen }}">
                 <x-k.field :label="translate('what_has_to_be_different')" for="reason" :hint="translate('only_when_you_send_it_back_the_person_reads_it')" :error="$errors->first('reason') ?: null"><textarea class="form-control" id="reason" name="reason" rows="2" maxlength="500" dir="auto">{{ old('reason') }}</textarea></x-k.field>

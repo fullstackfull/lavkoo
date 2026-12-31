@@ -24591,4 +24591,5 @@ return [
 	'they_may_choose_their_products' => 'They can choose products',
 	'only_the_main_administrator_changes_these' => 'Only the main administrator can change these.',
 	'nothing_they_change_is_seen_before_you_approve_it' => 'Their changes appear only after your approval.',
+	'removed_from_the_page' => 'Removed',
 ];

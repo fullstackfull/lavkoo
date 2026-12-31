@@ -29,20 +29,23 @@ class PageChanges
         $then = $this->page->of($profile, $content);
 
         return [
-            'words' => isset($content['words']) ? $this->words($now, $then) : [],
+            'words' => isset($content['words']) ? self::words($now, $then, ['name' => translate('name'), 'headline' => translate('the_short_line'), 'about' => translate('the_words_about_them')]) : [],
             'pictures' => $this->pictures($now, $then, array_keys($content['pictures'] ?? [])),
             'look' => isset($content['look']) ? $this->look($profile, $this->page->lookOf($profile), $content['look']) : [],
             'goods' => isset($content['goods']) ? $this->goods($this->page->listsOf($profile, []), $this->page->listsOf($profile, $content)) : [],
         ];
     }
 
-    /** @return list<array{language: string, field: string, now: ?string, then: ?string}> */
-    private function words(PublicProfile $now, PublicProfile $then): array
+    /**
+     * @param array<string, string> $fields field => what it is called
+     * @return list<array{language: string, field: string, now: ?string, then: ?string}>
+     */
+    private static function words(PublicProfile|ProfileCollection|null $now, PublicProfile|ProfileCollection $then, array $fields): array
     {
         $changes = [];
         foreach (ProfileForm::languages() as $language) {
-            foreach (['name' => translate('name'), 'headline' => translate('the_short_line'), 'about' => translate('the_words_about_them')] as $field => $label) {
-                [$before, $after] = [self::written($now, $field, $language), self::written($then, $field, $language)];
+            foreach ($fields as $field => $label) {
+                [$before, $after] = [$now === null ? null : self::written($now, $field, $language), self::written($then, $field, $language)];
                 if ($before !== $after) {
                     $changes[] = ['language' => $language, 'field' => $label, 'now' => $before, 'then' => $after];
                 }
@@ -97,14 +100,22 @@ class PageChanges
             $had = $was?->products->keyBy('id') ?? collect();
 
             return [
-                'title' => $list->heading(), 'was' => $was?->heading(), 'intro' => $list->said('intro'), 'is_shown' => $list->is_shown, 'state' => $was === null ? 'new' : (self::told($was) === self::told($list) ? 'same' : 'changed'),
-                'products' => $list->products->map(static fn (Product $product): array => ['product' => $product, 'is_new' => !$had->has($product->id), 'said' => $had->get($product->id)?->pivot->says])->all(),
+                'title' => $list->heading(),
+                'state' => $was === null ? 'new' : (self::told($was) === self::told($list) ? 'same' : 'changed'),
+                'is_shown' => $list->is_shown,
+                'words' => self::words($was, $list, ['title' => translate('title_of_the_list'), 'intro' => translate('a_line_under_the_title')]),
+                'products' => $list->products->map(static fn (Product $product): array => [
+                    'product' => $product,
+                    'is_new' => !$had->has($product->id),
+                    'says' => self::comment($product),
+                    'said' => $had->has($product->id) && self::comment($had[$product->id]) !== self::comment($product) ? self::comment($had[$product->id]) : null,
+                ])->all(),
                 'gone' => $had->diffKeys($list->products->keyBy('id'))->values()->all(),
             ];
         })->reject(static fn (array $list): bool => $list['state'] === 'same');
 
         return $changes->concat($now->whereNotIn('id', $then->pluck('id'))->map(static fn (ProfileCollection $list): array => [
-            'title' => $list->heading(), 'was' => $list->heading(), 'intro' => null, 'is_shown' => false, 'state' => 'gone', 'products' => [], 'gone' => $list->products->all(),
+            'title' => $list->heading(), 'state' => 'gone', 'is_shown' => false, 'words' => [], 'products' => [], 'gone' => $list->products->all(),
         ]))->values()->all();
     }
 
@@ -117,7 +128,12 @@ class PageChanges
         ]);
     }
 
-    private static function written(PublicProfile $page, string $field, string $language): ?string
+    private static function comment(Product $product): string
+    {
+        return implode(' · ', array_filter([$product->pivot->step, $product->pivot->says]));
+    }
+
+    private static function written(PublicProfile|ProfileCollection $page, string $field, string $language): ?string
     {
         $word = $language === ProfileForm::languages()[0] ? $page->getAttribute($field) : $page->translations->where('locale', $language)->firstWhere('key', $field)?->value;
 

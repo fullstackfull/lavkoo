@@ -22,7 +22,7 @@ class DoorController extends Controller
     {
         abort_unless($this->door->isOpen(), 404);
 
-        return $this->door->principal() === null ? view('member-views.login') : redirect()->route('member.page');
+        return $this->door->principal() === null ? view('web-views.member.login') : redirect()->route('member.page');
     }
 
     public function signIn(Request $request): RedirectResponse
@@ -42,7 +42,7 @@ class DoorController extends Controller
     {
         abort_unless($this->door->isOpen(), 404);
 
-        return view('member-views.invited', ['word' => $word, 'member' => $accounts->invitedBy($word)]);
+        return view('web-views.member.invited', ['word' => $word, 'member' => $accounts->invitedBy($word)]);
     }
 
     public function accept(VendorPasswordRequest $request, MemberAccounts $accounts, string $word): RedirectResponse

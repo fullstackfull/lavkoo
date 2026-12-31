@@ -160,14 +160,14 @@ class OwnPageController extends Controller
         $page = $this->would->of($member->profile, $content = $this->content($member));
         $last = $this->draft->lastOf($member);
 
-        return view('member-views.' . $view, $data + [
+        return view('web-views.member.' . $view, $data + [
             'member' => $member,
             'profile' => $page,
             'card' => app(ProfileCard::class)->of(profile: $page),
             'last' => $last,
             'isLocked' => $view !== 'password' && $last?->state === ProfileChangeRequest::WAITING,
             'at' => $view,
-            'parts' => array_keys($content),
+            'parts' => array_values(array_intersect(MemberPrincipal::ABILITIES, array_keys($content))),
             'languages' => ProfileForm::languages(),
         ]);
     }

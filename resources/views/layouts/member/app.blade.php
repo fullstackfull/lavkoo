@@ -58,7 +58,7 @@
     @endif
 
     @if ($__isOpen || $__isWaiting)
-        <section class="k-pane k-own__way" aria-label="{{ translate('where_your_changes_are') }}">
+        <section class="k-pane k-people__room k-own__way" aria-label="{{ translate('where_your_changes_are') }}">
             <x-k.steps :items="[translate('you_write'), translate('the_shop_reads'), translate('customers_see_it')]" :at="$__isWaiting ? 1 : 0" />
             <p class="k-own__parts">{{ translate('you_changed') }}: {{ implode(' · ', array_map(ProfileSettingWords::ability(...), $parts)) }}</p>
             <div class="k-own__do">

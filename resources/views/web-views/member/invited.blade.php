@@ -7,13 +7,13 @@
                 <div class="k-entry__label"><label for="email">{{ translate('you_sign_in_with') }}</label></div>
                 <div class="k-entry__input"><input type="email" class="form-control" id="email" dir="ltr" value="{{ $member->account?->email }}" autocomplete="username" readonly></div>
             </div>
-            @include('member-views._password', ['name' => 'password', 'label' => translate('new_password'), 'kind' => 'new-password'])
+            @include('web-views.member._password', ['name' => 'password', 'label' => translate('new_password'), 'kind' => 'new-password'])
             <p class="k-entry__aside">{{ translate('8_letters_or_more_with_a_big_and_a_small_letter_a_number_and_a_sign') }}</p>
-            @include('member-views._password', ['name' => 'confirm_password', 'label' => translate('confirm_password'), 'kind' => 'new-password'])
+            @include('web-views.member._password', ['name' => 'confirm_password', 'label' => translate('confirm_password'), 'kind' => 'new-password'])
             <button type="submit" class="k-entry__button">{{ translate('keep_my_password') }}</button>
         </form>
     @else
         <a href="{{ route('member.login') }}" class="k-entry__button k-entry__button--quiet">{{ translate('sign_in') }}</a>
     @endif
-    <x-slot:scripts>@include('member-views._scripts')</x-slot:scripts>
+    <x-slot:scripts>@include('web-views.member._scripts')</x-slot:scripts>
 </x-k.entry>

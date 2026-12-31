@@ -47,7 +47,7 @@
         </form>
 
         @if ($history->isNotEmpty())
-            <x-k.pane :title="translate('earlier_settings')" class="k-people__history">
+            <x-k.pane :title="translate('earlier_settings')" class="k-people__room k-people__history">
                 <ol>
                     @foreach ($history as $revision)
                         <li>

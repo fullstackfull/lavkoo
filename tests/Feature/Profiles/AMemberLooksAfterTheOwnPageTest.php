@@ -180,6 +180,20 @@ class AMemberLooksAfterTheOwnPageTest extends ProfilesOfTheWholeShopTestCase
         $this->assertSame(ProfileChangeRequest::WAITING, $change->refresh()->state);
     }
 
+    public function test_the_shop_is_shown_every_word_it_approves_in_every_language(): void
+    {
+        DB::table('business_settings')->updateOrInsert(['type' => 'pnc_language'], ['value' => json_encode(['en', 'sa'])]);
+        cacheRemoveByType(type: 'business_settings');
+        $this->joined();
+        $list = app(ProfileGoods::class)->write(profile: $this->page, sent: ['kind' => 'picks', 'is_shown' => true, 'words' => ['en' => ['title' => 'Mine']], 'products' => [['id' => WholeShop::PRODUCT, 'says' => 'The word before']]]);
+        $this->asTheMember()->post("/my-page/goods/$list->id", ['kind' => 'picks', 'is_shown' => 1, 'words' => ['en' => ['title' => 'Mine'], 'sa' => ['title' => 'عنوان آخر', 'intro' => 'سطر آخر']], 'products' => [['id' => WholeShop::PRODUCT, 'says' => 'The word after']]]);
+        $this->asTheMember()->post('/my-page/send');
+        $page = $this->asTheOwner()->get(route('admin.profiles.members.compare', ProfileChangeRequest::query()->sole()))->assertOk();
+        foreach (['عنوان آخر', 'سطر آخر', 'The word before', 'The word after'] as $word) {
+            $page->assertSee($word);
+        }
+    }
+
     public function test_what_the_shop_allows_everybody_is_the_most_anybody_may(): void
     {
         $this->joined(['words', 'goods']);
