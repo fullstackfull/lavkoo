@@ -189,8 +189,9 @@ class AnswerShapesTest extends TestCase
         parent::setUp();
 
         // Before the world is built, which is the order the lifecycle-screen failure of 2026-12-03 taught: a fixture
-        // dated relative to `now()` and a clock moved afterwards are two different moments.
-        $this->travelTo(now()->startOfHour()
+        // dated relative to `now()` and a clock moved afterwards are two different moments. The year is that of the orders of the world:
+        // the reports are read for "this year", and answer nothing about them once it has turned.
+        $this->travelTo(now()->setDate(2026, 12, 3)->startOfHour()
             ->addMinutes(self::MINUTES_PAST_THE_HOUR)
             ->addSeconds(self::SECONDS_PAST_THE_MINUTE));
 
