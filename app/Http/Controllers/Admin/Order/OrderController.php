@@ -291,7 +291,7 @@ class OrderController extends BaseController
     {
         $validated = $request->validate([
             'order_id' => 'required|exists:orders,id',
-            'amount' => 'required|numeric|min:1',
+            'amount' => 'required|numeric|gt:0',
             'order_return_payment_method' => 'required|string|in:wallet,manually',
             'order_return_payment_note' => 'required|string|max:255',
         ]);

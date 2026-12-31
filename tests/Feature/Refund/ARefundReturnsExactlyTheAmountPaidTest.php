@@ -186,6 +186,20 @@ class ARefundReturnsExactlyTheAmountPaidTest extends ApiAddressTestCase
         $this->assertSame([['SAR', '150.000'], ['SAR', '225.000']], $this->whatCameBackOf($orderId));
     }
 
+    /** Less than one is money: what an edit leaves over goes back from either panel however little it is. */
+    #[DataProvider('bothPanels')]
+    public function test_less_than_one_that_an_edit_left_over_is_given_back(string $panel): void
+    {
+        $this->theStoreSellsIn('SAR', 3.75, 2);
+        [$kept, $dropped] = $this->productsAt([60, 0.4], $panel);
+        [$customer, $orderId] = $this->payIn('SAR', [$kept, $dropped]);
+
+        $this->editItTo($orderId, [$kept => 1], $panel);
+        $this->giveBackWhatTheEditLeft($orderId, $panel);
+
+        $this->assertEqualsWithDelta(0.4, $this->creditedTo($customer), self::NOBODY_LOSES_LESS_THAN);
+    }
+
     // ---- two payments of one order ----------------------------------------------------------------------------------------------------------
 
     /**
