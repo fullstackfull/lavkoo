@@ -280,23 +280,37 @@
         foot.before(corner);
         corner.classList.add("lk-in-page");
     }
-    /* On a phone the page fills the screen, so once it comes to rest the buttons show only where they lie on nothing that is read or pressed. */
+    /* Once the page comes to rest the buttons show only where they lie on nothing that is read or pressed. On a wide page they climb its edge to the next free
+       place first; where the whole edge is taken they stay beside a price or a button rather than on it. */
     const read = "dd, dt, a, button, input, select, textarea, label, p, li, td, h1, h2, h3, h4, h5, h6, [class*='price']";
-    const covers = (one) => {
+    const costly = "button, input, select, textarea, label, .btn, .ml-btn, .lk-btn, [class*='price']";
+    const covers = (one, lift = 0, what = read) => {
         const box = one.getBoundingClientRect();
         if (!box.width) return false;
         return [.1, .5, .9].some((x) => [.1, .5, .9].some((y) => {
-            const under = document.elementsFromPoint(box.left + box.width * x, box.top + box.height * y).find((each) => !corner.contains(each));
-            return under && under.closest(read);
+            const under = document.elementsFromPoint(box.left + box.width * x, box.top - lift + box.height * y).find((each) => !corner.contains(each));
+            return under && under.closest(what);
         }));
+    };
+    const climb = () => {
+        corner.style.removeProperty("--lk-lift");
+        const seen = [...corner.querySelectorAll("a")].filter((one) => getComputedStyle(one).visibility !== "hidden");
+        const free = (what) => [0, 70, 140, 210, 280, 350].find((lift) => !seen.some((one) => covers(one, lift, what)));
+        const lift = free(read) ?? free(costly) ?? 0;
+        if (lift) corner.style.setProperty("--lk-lift", `${lift}px`);
     };
     let rest = 0;
     const stepAside = () => {
         clearTimeout(rest);
         if (!corner || corner.classList.contains("lk-in-page")) return;
-        if (innerWidth > 767) return corner.classList.remove("lk-aside");
+        if (innerWidth > 767) {
+            corner.classList.remove("lk-aside");
+            rest = setTimeout(climb, 220);
+            return;
+        }
+        corner.style.removeProperty("--lk-lift");
         corner.classList.add("lk-aside");
-        rest = setTimeout(() => corner.classList.toggle("lk-aside", [...corner.querySelectorAll("a")].some(covers)), 220);
+        rest = setTimeout(() => corner.classList.toggle("lk-aside", [...corner.querySelectorAll("a")].some((one) => covers(one))), 220);
     };
     addEventListener("scroll", stepAside, { passive: true });
     addEventListener("resize", stepAside, { passive: true });

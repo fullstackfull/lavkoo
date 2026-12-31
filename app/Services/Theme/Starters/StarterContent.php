@@ -155,7 +155,7 @@ final class StarterContent
             } elseif (isset($value['picture'])) {
                 $bound[$key] = ComponentSamples::picture($value['picture']);
             } elseif (isset($value['photo'])) {
-                $bound = array_replace($bound, ReadyPictures::filling(key: $key, scene: $value['photo'], cut: $value['cut'] ?? 'desktop', field: $schema[$key]));
+                $bound = array_replace($bound, ReadyPictures::filling(key: $key, scene: $value['photo'], cut: $value['cut'] ?? 'desktop', field: $schema[$key] ?? []));
             } elseif (isset($value['brand'])) {
                 $bound[$key] = $this->firstBrand();
             } elseif (isset($value['category'])) {

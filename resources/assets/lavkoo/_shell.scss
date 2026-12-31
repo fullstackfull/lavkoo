@@ -5,7 +5,7 @@
 @mixin phone { @media (max-width: 767.98px) { @content; } }
 
 // ---- the strip above everything: one sentence of the shop -----------------------------------------------------------------------------------------------------
-body.lk .lk-strip { position: relative; padding: 9px 52px; background: var(--lk-strip, var(--lk-lamp)); color: var(--lk-strip-ink, var(--lk-lamp-ink)); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 600; line-height: 1.6; text-align: center; a { padding-block: 11px; color: inherit; text-decoration: underline; text-underline-offset: 5px; }
+body.lk .lk-strip { position: relative; padding: 9px 52px; background: var(--lk-strip, var(--lk-lamp)); color: var(--lk-strip-ink, var(--lk-lamp-ink)); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 600; line-height: 1.6; text-align: center; text-wrap: balance; a { padding-block: 11px; color: inherit; text-decoration: underline; text-underline-offset: 5px; }
   &__shut { position: absolute; top: 50%; inset-inline-end: 6px; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; } }
 
 // ---- header -----------------------------------------------------------------------------------------------------------------------------------------
@@ -23,6 +23,8 @@ body.lk .lk-top.lk-top {
   a { color: inherit; text-decoration: none; }
 }
 .lk-top__glass { @include glass-part(header, var(--lk-r-glass)); position: absolute; inset: 0; pointer-events: none !important; transition: bottom var(--lk-time) var(--lk-ease); }
+// By day over a page that opens with its picture from edge to edge, the glass keeps enough of itself for the small words of the menu.
+html:not([data-lk-mode="dark"]) body.lk:is(:has(.is-opening:is([data-lk-own-hero="immersive"], [data-lk-own-hero="fullscreen"])), :is([data-lk-hero="immersive"], [data-lk-hero="fullscreen"]):has(.is-opening:not([data-lk-own-hero]))) .lk-top__glass { --lk-glass: color-mix(in srgb, var(--lk-glass-tint) max(calc(var(--lk-glass-share) * 100%), 68%), transparent); }
 
 body.lk .lk-top__row { position: relative; display: flex; align-items: center; gap: 12px; min-height: var(--lk-row); padding-inline: 22px 14px; }
 body.lk .lk-top__logo { flex: none; display: block; height: 40px; .lk-logo, .lk-logo img { height: 40px; width: auto; } img { height: 40px; width: auto; } }
@@ -32,7 +34,7 @@ body.lk .lk-top__departments { display: inline-flex; align-items: center; gap: 9
 
 body.lk .lk-top__search.lk-top__search { position: static; flex: 1 1 auto; z-index: auto; width: auto; max-width: 620px; margin-inline: auto; padding: 0; background: none; box-shadow: none; visibility: visible; transform: none; }
 body.lk .search_form { position: relative; display: block; }
-body.lk .lk-top__field.lk-top__field { width: 100%; height: 46px; margin: 0; padding: 0; padding-inline: 48px 18px !important; border: 1px solid var(--lk-side-edge); border-radius: 999px; background: var(--lk-fill); color: var(--lk-text); font-size: calc(15px * var(--lk-scale, 1)); font-weight: 500; outline: 0; box-shadow: inset 0 2px 5px -3px var(--lk-shade); transition: background-color var(--lk-press), border-color var(--lk-press), box-shadow var(--lk-swift); appearance: none;
+body.lk .lk-top__field.lk-top__field { width: 100%; height: 46px; margin: 0; padding: 0; padding-inline: 48px 18px !important; border: 1px solid var(--lk-side-edge); border-radius: 999px; background: var(--lk-fill); color: var(--lk-text); font-size: calc(15px * var(--lk-scale, 1)); font-weight: 500; outline: 0; box-shadow: inset 0 2px 5px -3px var(--lk-shade); transition: background-color var(--lk-press), border-color var(--lk-press), box-shadow var(--lk-swift); appearance: none; text-overflow: ellipsis;
   &:focus { border-color: var(--lk-primary); background: var(--lk-pane-over); box-shadow: 0 0 0 4px var(--lk-fill-strong); }
   &::placeholder { color: var(--lk-second-ink); opacity: 1; transition: opacity .2s ease; } &.lk-changes::placeholder { opacity: 0; }
   &::-webkit-search-cancel-button { filter: grayscale(1); } }
@@ -210,10 +212,10 @@ body.lk .lk-menu-link:not(.is-like_the_others) { span { display: inline-block; p
   &::after { content: ""; position: absolute; top: -13px; inset-inline-start: calc(50% - 26px); width: 52px; height: 52px; border-radius: 50%; background: var(--lk-lamp); box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 14px 22px -8px var(--lk-lamp-glow); } }
 .lk-dock.has-active .lk-dock__pill { opacity: 1; }
 html[dir="rtl"] .lk-dock { --lk-dir: -1; }
-.lk-dock__tab.lk-dock__tab { position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; padding-bottom: 11px; color: var(--lk-second-ink); font-size: calc(12.5px * var(--lk-scale, 1)); font-weight: 600; line-height: 1.3; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color var(--lk-press); }
+.lk-dock__tab.lk-dock__tab { position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; padding-bottom: 11px; color: var(--lk-second-ink); font-size: calc(clamp(11.5px, 3.3vw, 12.5px) * var(--lk-scale, 1)); font-weight: 600; line-height: 1.3; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color var(--lk-press); }
 .lk-dock__icon { position: relative; line-height: 0; transition: transform var(--lk-time) var(--lk-ease), color var(--lk-swift); .lk-i { font-size: calc(22px * var(--lk-scale, 1)); } }
 .lk-dock__tab.is-active { color: var(--lk-text); font-weight: 700; .lk-dock__icon { transform: translateY(-9px); color: var(--lk-lamp-ink); } }
-.lk-dock__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lk-dock__label { max-width: calc(100% + 10px); margin-inline: -5px; overflow: hidden; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
 body.lk .lk-dock .lk-dock__count { position: absolute; top: -8px; inset-inline-end: -12px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 19px; background: var(--lk-lamp); color: var(--lk-lamp-ink); font-family: var(--lk-font-en); font-size: 12.5px; font-weight: 700; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px var(--lk-pane-over); &:empty { display: none; } }
 body.lk[data-lk-mobile-nav="docked"] .lk-dock { inset: auto 0 0; height: calc(62px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); .lk-dock__pane { border-width: 1px 0 0; border-radius: 0; } .lk-dock__pill::after { top: 5px; width: 60px; height: 32px; inset-inline-start: calc(50% - 30px); border-radius: 32px; } .lk-dock__tab.is-active .lk-dock__icon { transform: none; } .lk-dock__tab { padding-bottom: 7px; gap: 7px; } }
 @media (max-width: 767.98px) {
@@ -303,7 +305,7 @@ body.lk .loading-parent { position: fixed; z-index: 1250; inset: 0; width: auto;
 body.lk .global-loader { backdrop-filter: none; background: color-mix(in srgb, var(--lk-background) 55%, transparent); }
 body.lk .lk-rings { display: grid; place-items: center; width: 92px; height: 92px; border: 1px solid var(--lk-side-edge); border-top-color: var(--lk-lit-edge); border-radius: 30px; background: var(--lk-pane-over); box-shadow: 0 30px 60px -24px rgb(3 17 11 / .5); span { position: relative; width: 58px; height: 36px; &::before, &::after { content: ""; position: absolute; top: 0; width: 36px; height: 36px; border: 3.5px solid var(--lk-primary); border-radius: 50%; animation: lk-meet .8s var(--lk-ease) infinite alternate; } &::before { inset-inline-start: 0; } &::after { inset-inline-end: 0; border-color: var(--lk-sand); animation-direction: alternate-reverse; } } }
 @keyframes lk-meet { from { transform: scale(.86); opacity: .55; } to { transform: scale(1); opacity: 1; } }
-body.lk .floating-btn-grp { gap: 12px; } body.lk .floating-btn-grp :is(.btn-scroll-top, .__floating-btn a, a.__floating-btn) { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 1px solid var(--lk-side-edge); border-top-color: var(--lk-lit-edge); border-radius: 50%; background: var(--lk-pane-over); color: var(--lk-text) !important; font-size: 19px; box-shadow: 0 18px 34px -18px rgb(3 17 11 / .55); }
+body.lk .floating-btn-grp { gap: 12px; translate: 0 calc(var(--lk-lift, 0px) * -1); } body.lk .floating-btn-grp :is(.btn-scroll-top, .__floating-btn a, a.__floating-btn) { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 1px solid var(--lk-side-edge); border-top-color: var(--lk-lit-edge); border-radius: 50%; background: var(--lk-pane-over); color: var(--lk-text) !important; font-size: 19px; box-shadow: 0 18px 34px -18px rgb(3 17 11 / .55); }
 body.lk .floating-btn-grp .wa-messenger-svg-whatsapp { width: 34px; height: 34px; }
 // At the very end of a page its last line is free: the way up stands beside it, and the foot itself says how to write to the shop.
 @media (min-width: 768px) { html.lk-at-end body.lk:has(.lk-contact .lk-i-whatsapp) .floating-btn-grp .__floating-btn { opacity: 0; visibility: hidden; } body.lk .__floating-btn { transition: opacity var(--lk-swift), visibility 0s; } }

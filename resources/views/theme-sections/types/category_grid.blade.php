@@ -5,7 +5,7 @@
     $catStyle = $s['style'] ?? 'circles';
 @endphp
 @if ($cats->isNotEmpty())
-    @include('theme-sections.partials.heading', ['head' => ['eyebrow' => translate('shop_by_category')]])
+    @include('theme-sections.partials.heading', ['head' => [empty($s['title']) ? 'title' : 'eyebrow' => translate('shop_by_category')]])
     <div class="{{ match ($catStyle) { 'chips' => 'ml-cat-chips', 'rail' => 'ml-rail', 'mosaic' => 'lk-cats-mosaic', 'rows' => "lk-cats-rows is-{$s['row_colors']}", default => 'ml-grid' } }} ml-cats--{{ $catStyle }}" @if ($catStyle === 'rows') style="--lk-rows:{{ $s['row_columns'] }}" @endif>
         @foreach ($cats as $cat)
             @php
