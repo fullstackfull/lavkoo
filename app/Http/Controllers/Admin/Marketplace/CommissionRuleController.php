@@ -7,7 +7,6 @@ use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\CommissionRule;
 use App\Services\Marketplace\CommissionEngine;
 use App\Services\Marketplace\CommissionRulesInTheirOrder;
-use App\Services\AuditLogger;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -25,10 +24,8 @@ use Illuminate\Support\Facades\Schema;
  */
 class CommissionRuleController extends BaseController
 {
-    public function __construct(
-        private readonly CommissionEngine $engine,
-        private readonly AuditLogger $audit,
-    ) {
+    public function __construct(private readonly CommissionEngine $engine)
+    {
         // Slice 5 of the staff country scopes (GCC-14c): only a rule that names a PRODUCT belongs to a market, so a restricted employee
         // lists their own countries' product rules and writes nothing else -- a global, category or vendor rule changes what the sellers
         // of every market are charged. Inert while the switch is off.
@@ -66,12 +63,7 @@ class CommissionRuleController extends BaseController
 
     public function store(Request $request): RedirectResponse
     {
-        $rule = CommissionRule::create($this->validated($request) + ['created_by' => auth('admin')->id()]);
-        $this->audit->record(
-            action: 'commission.rule_created',
-            subject: ['type' => 'commission_rule', 'id' => $rule->id],
-            after: ['scope_type' => $rule->scope_type, 'rate_type' => $rule->rate_type, 'percentage' => $rule->percentage],
-        );
+        CommissionRule::create($this->validated($request) + ['created_by' => auth('admin')->id()]);
         ToastMagic::success(translate('commission_rule_created'));
 
         return back();

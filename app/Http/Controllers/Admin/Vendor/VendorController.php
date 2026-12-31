@@ -15,6 +15,7 @@ use App\Models\VendorLedgerEntry;
 use App\Services\AuditLogger;
 use App\Services\DeliveryCountryCodeService;
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Marketplace\SellerCommission;
 use App\Services\Marketplace\PayoutService;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\Money\WhatABalanceIsCountedIn;
@@ -112,6 +113,7 @@ class VendorController extends BaseController
         private readonly OrderEditHistoryRepositoryInterface      $orderEditHistoryRepo,
         private readonly SensitiveAdminAction                     $sensitive,
         private readonly AuditLogger                              $audit,
+        private readonly SellerCommission                         $sellerCommission,
         private readonly WhatABalanceIsCountedIn                  $countedIn,
         private readonly SellerPhones                             $sellerPhones,
         private readonly MarketsOfTheReader                       $marketsOfTheReader,
@@ -353,12 +355,8 @@ class VendorController extends BaseController
 
     public function updateSalesCommission(Request $request, $id): RedirectResponse
     {
-
-        if ($request['status'] == 1 && $request['commission'] == null) {
-            ToastMagic::error(translate('you_did_not_set_commission_percentage_field'));
-            return back();
-        }
-        $this->vendorRepo->update(id: $id, data: ['sales_commission_percentage' => $request['commission_status'] == 1 ? $request['commission'] : null]);
+        $request->validate(SellerCommission::RULES);
+        $this->sellerCommission->set(sellerId: $id, percentage: $request->boolean('commission_status') ? $request->float('commission') : null);
         ToastMagic::success(translate('Commission_percentage_for_this_seller_has_been_updated'));
         return back();
     }
@@ -658,15 +656,9 @@ class VendorController extends BaseController
     public function updateSetting(Request $request, $id): RedirectResponse
     {
         if ($request->has('commission')) {
-            request()->validate([
-                'commission' => 'required|numeric|min:1',
-            ]);
-            if ($request['commission_status'] == 1 && $request['commission'] == null) {
-                ToastMagic::error(translate('you_did_not_set_commission_percentage_field.'));
-            } else {
-                $this->vendorRepo->update(id: $id, data: ['sales_commission_percentage' => $request['commission_status'] == 1 ? $request['commission'] : null]);
-                ToastMagic::success(translate('commission_percentage_for_this_vendor_has_been_updated.'));
-            }
+            $request->validate(SellerCommission::RULES);
+            $this->sellerCommission->set(sellerId: $id, percentage: $request->boolean('commission_status') ? $request->float('commission') : null);
+            ToastMagic::success(translate('commission_percentage_for_this_vendor_has_been_updated.'));
         }
         if ($request->has('gst')) {
             if ($request['gst_status'] == 1 && $request['gst'] == null) {

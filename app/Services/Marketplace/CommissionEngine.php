@@ -202,7 +202,7 @@ class CommissionEngine
             percentage: $percentage,
             fixedAmount: 0,
             commissionableAmount: $commissionableAmount,
-            commission: min($commissionableAmount * $percentage / 100, $commissionableAmount),
+            commission: max(0, min($commissionableAmount * $percentage / 100, $commissionableAmount)),
             order: $order,
             label: 'legacy_seller_percentage',
             currency: $line['currency'] ?? null,

@@ -19,7 +19,7 @@
                 <div class="k-rule__said">
                     <h2>{{ translate('sales_commission') }}</h2>
                     <p class="k-rule__line" data-k-when-on @if ($own === null) hidden @endif><label for="commission">{{ translate('of_every_sale_the_platform_keeps') }}</label>
-                        <span dir="ltr"><input type="number" name="commission" id="commission" class="k-num" value="{{ $own !== null ? (float) $own : ($platform ?: '') }}" min="1" max="100" step="any" inputmode="decimal" required><b>%</b></span></p>
+                        <span dir="ltr"><input type="number" name="commission" id="commission" class="k-num" value="{{ $own !== null ? (float) $own : ($platform ?: '') }}" min="0" max="100" step="any" inputmode="decimal" required><b>%</b></span></p>
                     <p class="k-rule__line" data-k-when-off @if ($own !== null) hidden @endif>{{ translate('the_rate_of_the_platform_counts') }} <b class="k-num">{{ $platform }}%</b></p>
                     <small>{{ translate('without_its_own_rate_the_one_of_the_platform_counts') }}</small>
                 </div>
