@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Currency;
 
+use App\Models\ShippingMethod;
 use App\Services\Storefront\StorefrontCurrency;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ViewErrorBag;
@@ -144,7 +146,8 @@ final class EveryAmountIsWrittenWithTheDecimalsOfItsCurrencyTest extends TestCas
         $this->setTheSetting('system_default_currency', DB::table('currencies')->where('code', 'SAR')->value('id'));
         $stored = 12.0;
 
-        $form = view('vendor-views.shipping-method._fields', ['method' => ['title' => 'By hand', 'duration' => '2 days', 'cost' => $stored], 'errors' => new ViewErrorBag()])->render();
+        $method = (new ShippingMethod())->forceFill(['title' => 'By hand', 'duration' => '2 days', 'cost' => $stored])->setRelation('translations', new Collection());
+        $form = view('vendor-views.shipping-method._fields', ['method' => $method, 'errors' => new ViewErrorBag()])->render();
         preg_match('/name="cost"[^>]*value="([^"]*)"/', $form, $shown);
 
         $this->assertSame(45.0, (float) $shown[1]);
