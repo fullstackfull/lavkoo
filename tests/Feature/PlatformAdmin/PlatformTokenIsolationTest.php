@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Tests\Support\BuildsGuestUsersTable;
 use Tests\Support\RestoresLanguageFiles;
 
 /**
@@ -21,6 +22,7 @@ use Tests\Support\RestoresLanguageFiles;
  */
 class PlatformTokenIsolationTest extends PlatformAdminTestCase
 {
+    use BuildsGuestUsersTable;
     use RestoresLanguageFiles;
 
     /** Routes whose answer changes from one request to the next may be at most this many of the routes asked, so that "unstable" is not a way out. */
@@ -37,6 +39,7 @@ class PlatformTokenIsolationTest extends PlatformAdminTestCase
     {
         parent::setUp();
 
+        $this->createGuestUsersTable();
         $this->rememberLanguageFiles();
         $this->addonsFile = base_path('config/system-addons.php');
         $this->addonsContents = (string) file_get_contents($this->addonsFile);

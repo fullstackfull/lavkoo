@@ -218,7 +218,7 @@ class TheElevenScenariosOfTheOwnerTest extends CommissionTestCase
         config(['analytics.enabled' => true, 'analytics.privacy.require_consent' => true]);
         $this->operatingRule(key: ConsentRules::RULE, value: '{}');
         DB::table('products')->whereIn('id', [WholeShop::IN_HOUSE_PRODUCT, WholeShop::PRODUCT])->update(['added_by' => 'admin', 'user_id' => 1, 'unit_price' => 100, 'discount' => 0, 'tax' => 0, 'minimum_order_qty' => 1, 'fulfillment_provider' => null]);
-        $this->shop->row('coupons', WholeShop::PLATFORM, ['id' => 77, 'code' => 'NOOR', 'coupon_type' => 'discount_on_purchase', 'coupon_bearer' => 'inhouse', 'added_by' => 'admin', 'seller_id' => 0, 'customer_id' => 0, 'start_date' => now()->subDay(), 'expire_date' => now()->addMonth(), 'min_purchase' => 1, 'max_discount' => 1000, 'discount' => 20, 'discount_type' => 'amount', 'status' => 1, 'limit' => 9, 'audience' => null]);
+        $this->shop->row('coupons', WholeShop::PLATFORM, ['id' => 77, 'code' => 'NOOR', 'coupon_type' => 'discount_on_purchase', 'coupon_bearer' => 'inhouse', 'added_by' => 'admin', 'seller_id' => 0, 'customer_id' => 0, 'start_date' => now()->subDay(), 'expire_date' => date('Y-m-d', strtotime('+1 month')), 'min_purchase' => 1, 'max_discount' => 1000, 'discount' => 20, 'discount_type' => 'amount', 'status' => 1, 'limit' => 9, 'audience' => null]);
         $this->noor->coupons()->create(['coupon_id' => 77]);
         $link = app(ProfileLinks::class)->make($this->noor, 'page-0');
 
