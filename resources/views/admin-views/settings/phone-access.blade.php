@@ -45,7 +45,7 @@
                                     <select id="phone-admin" name="admin_id" class="form-control" required>
                                         <option value="">{{ translate('choose_an_employee') }}</option>
                                         @foreach ($employees as $employee)
-                                            <option value="{{ $employee->id }}" @selected((int) old('admin_id', $chosen['admin']->id ?? 0) === $employee->id)>{{ $employee->name }} · {{ $employee->email }}</option>
+                                            <option value="{{ $employee->id }}" @selected((int) old('admin_id', $chosen['admin']->id ?? 0) === $employee->id)>{{ sideBySide([$employee->name, $employee->email]) }}</option>
                                         @endforeach
                                     </select>
                                 </x-k.field>
@@ -121,7 +121,7 @@
                 <x-k.pane class="k-phones__trail" :title="translate('the_last_changes')">
                     <ol class="k-story">
                         @foreach ($changes as $line)
-                            <x-k.moment :name="translate('phone_line_' . str_replace('.', '_', $line->action)) . ' · ' . ($people->first(static fn (array $one): bool => $one['admin']->id === $line->admin_id)['admin']->name ?? '#' . $line->admin_id)"
+                            <x-k.moment :name="sideBySide([translate('phone_line_' . str_replace('.', '_', $line->action)), $people->first(static fn (array $one): bool => $one['admin']->id === $line->admin_id)['admin']->name ?? '#' . $line->admin_id])"
                                         :when="$line->created_at->translatedFormat('j F Y, H:i')"
                                         :state="$line->action === 'mfa.confirm_failed' ? 'bad' : null">
                                 {{ ($line->context['source'] ?? null) === 'panel' ? translate('on_this_page') : translate('on_the_server') }}

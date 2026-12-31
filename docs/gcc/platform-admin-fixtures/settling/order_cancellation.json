@@ -1,0 +1,19 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "id": 7000,
+            "market": "KW",
+            "status": "pending",
+            "payment_method": "cash_on_delivery",
+            "is_paid": false,
+            "total": "0.00SAR",
+            "is_possible": true,
+            "why_not": null
+        },
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}

@@ -25,6 +25,36 @@
         "state": "composed",
         "composed": "The house of the settings: nine rooms with their pictures, a search that lights the rooms holding the answer, and under it every door with what lies behind it."
     },
+    "resources/views/admin-views/settings/phone-access-factor.blade.php": {
+        "name": "Phone access factor",
+        "kind": "page",
+        "forms": [
+            "admin.settings.phone-access.confirm"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three papers side by side in the order they are used: the picture to scan, the recovery codes, and the field that puts it in force; above them that it is shown once."
+    },
+    "resources/views/admin-views/settings/phone-access.blade.php": {
+        "name": "Phone access",
+        "kind": "page",
+        "windows": [
+            "phone-factor-{{ $admin->id }}",
+            "phone-withdraw-{{ $admin->id }}"
+        ],
+        "forms": [
+            "admin.settings.phone-access.confirm",
+            "admin.settings.phone-access.enrol",
+            "admin.settings.phone-access.give",
+            "admin.settings.phone-access.sign-out",
+            "admin.settings.phone-access.withdraw"
+        ],
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Who holds the shop from a phone, each a line with the markets, the keys and the second factor beside the acts that take it back; below it the paper that gives access, and what was done last."
+    },
     "resources/views/admin-views/settings/policies.blade.php": {
         "name": "Operating rules",
         "kind": "page",

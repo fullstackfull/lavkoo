@@ -23,6 +23,10 @@ use App\Http\Controllers\RestAPI\PlatformAdmin\v1\MarketSettingController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\MeController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\OfferController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\OrderController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\OrderEndingController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\OrderRiderController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\OfflinePaymentController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\CustomerAnswerController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\OrderStepController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\OverviewController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\OwnProductController;
@@ -194,5 +198,21 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         Route::post('theme-versions', [ThemePublicationController::class, 'keep'])->middleware(['platform_admin_can:theme_versions', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('theme_versions.keep');
         Route::post('theme-publication', [ThemePublicationController::class, 'publish'])->middleware(['platform_admin_can:theme_publication', 'platform_admin_level:2', 'platform_admin_step_up:weighty', 'platform_admin_act_limit'])->name('theme_publication.publish');
         Route::post('theme-versions/{id}/restoration', [ThemePublicationController::class, 'restore'])->whereNumber('id')->middleware(['platform_admin_can:theme_restoration', 'platform_admin_level:2', 'platform_admin_step_up:weighty', 'platform_admin_act_limit'])->name('theme_versions.restore');
+
+        /*
+        | The five acts the owner opened afterwards, still LEVEL 2: an order is delivered or called off, a rider is appointed, a transfer is confirmed and a
+        | customer is answered. Each act and the reading before it share a capability of their own that no grant holds unless it names it. The three that move
+        | money or stock ask for a second factor proved more recently still. Taking a payment back, and every decision on a refund, stay in the panel.
+        */
+        Route::get('orders/{id}/delivery', [OrderEndingController::class, 'delivery'])->whereNumber('id')->middleware(['platform_admin_can:order_delivery', 'platform_admin_level:2', 'platform_admin_language'])->name('order_delivery.view');
+        Route::post('orders/{id}/delivery', [OrderEndingController::class, 'deliver'])->whereNumber('id')->middleware(['platform_admin_can:order_delivery', 'platform_admin_level:2', 'platform_admin_step_up:weighty', 'platform_admin_act_limit'])->name('order_delivery.record');
+        Route::get('orders/{id}/cancellation', [OrderEndingController::class, 'cancellation'])->whereNumber('id')->middleware(['platform_admin_can:order_cancellation', 'platform_admin_level:2', 'platform_admin_language'])->name('order_cancellation.view');
+        Route::post('orders/{id}/cancellation', [OrderEndingController::class, 'cancel'])->whereNumber('id')->middleware(['platform_admin_can:order_cancellation', 'platform_admin_level:2', 'platform_admin_step_up:weighty', 'platform_admin_act_limit'])->name('order_cancellation.record');
+        Route::get('orders/{id}/rider', [OrderRiderController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:rider_appointment', 'platform_admin_level:2', 'platform_admin_language'])->name('order_rider.view');
+        Route::post('orders/{id}/rider', [OrderRiderController::class, 'appoint'])->whereNumber('id')->middleware(['platform_admin_can:rider_appointment', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('order_rider.appoint');
+        Route::get('orders/{id}/offline-payment', [OfflinePaymentController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:offline_payments', 'platform_admin_level:2', 'platform_admin_language'])->name('offline_payment.view');
+        Route::post('orders/{id}/offline-payment', [OfflinePaymentController::class, 'confirm'])->whereNumber('id')->middleware(['platform_admin_can:offline_payments', 'platform_admin_level:2', 'platform_admin_step_up:weighty', 'platform_admin_act_limit'])->name('offline_payment.confirm');
+        Route::get('support-issues/{id}/answers', [CustomerAnswerController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:customer_answers', 'platform_admin_level:2', 'platform_admin_language'])->name('customer_answers.view');
+        Route::post('support-issues/{id}/answers', [CustomerAnswerController::class, 'store'])->whereNumber('id')->middleware(['platform_admin_can:customer_answers', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('customer_answers.write');
     });
 });

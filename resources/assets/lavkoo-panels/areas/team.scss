@@ -370,6 +370,7 @@ body.v2-active .k-tabletop .spartan_item_wrapper .file_upload { display: grid !i
 .k-right__act { color: var(--p-sand-text) !important; }
 .k-newfactor { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .k-newfactor > .k-pane { padding: 22px 24px; }
+.k-newfactor > .k-pane > * + * { margin-top: 16px; }
 .k-newfactor__picture { width: 232px; padding: 12px; border-radius: 16px; background: #fff; svg { display: block; width: 100%; height: auto; } }
 .k-newfactor__secret { display: block; margin-top: 6px; font-size: 16px; line-height: 1.8; color: var(--p-text); overflow-wrap: anywhere; user-select: all; }
 .k-newfactor__codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0; padding: 0; list-style: none; code { font-size: 14.5px; color: var(--p-text); user-select: all; } }

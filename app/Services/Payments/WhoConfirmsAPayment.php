@@ -16,7 +16,7 @@ final class WhoConfirmsAPayment
 {
     private const CASH = 'cash_on_delivery';
 
-    private const TRANSFER = 'offline_payment';
+    public const TRANSFER = 'offline_payment';
 
     public function __construct(private readonly OrderPaymentStatusByHand $byHand)
     {
