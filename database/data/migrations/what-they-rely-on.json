@@ -2652,7 +2652,7 @@
         "adds": [],
         "relies_on": {},
         "changes_structure": true,
-        "may_add_nothing": null
+        "may_add_nothing": "it replaces the index that held a barcode once in a country, and does nothing where that index was never laid"
     },
     "2027_05_05_120000_keep_what_a_seller_agreed_to": {
         "creates": [

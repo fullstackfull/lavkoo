@@ -134,8 +134,8 @@ class PushTopicNamesTest extends ApiAddressTestCase
         self::TRAIT => 3,
     ];
 
-    /** @var list<string> every file that names the FCM host: the trait and the legacy sender of the delivery-man notifications */
-    private const FILES_THAT_NAME_THE_FCM_HOST = [self::TRAIT, 'app/Utils/Helpers.php'];
+    /** @var list<string> every file that names the FCM host: the trait alone, through which the notifications of the delivery men go as well */
+    private const FILES_THAT_NAME_THE_FCM_HOST = [self::TRAIT];
 
     /** @var array<string, list<string>> the value of the `topic` key of every message the senders build: where each one gets the topic it publishes to */
     private const TOPIC_KEYS = [

@@ -200,18 +200,21 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
      * Two requests, or two payouts, of one line at the same moment are told apart by the database since 2026-12-26: `ask` was 21 and claims the line
      * before the request is written, then reads the line it was made for; `pay` was 31 and reads the request again as it stands when it is paid.
      *
+     * A request for a refund is told to the reports by its own row since 2026-12-30, on both engines: `ask` was 24 and reads the order once more for its
+     * currency and, where the order names none, the currency of the shop. With those two reads taken out the digest is 86468455 again.
+     *
      * @var array<string, array{ask: int, ask_digest: string, pay: int, pay_digest: string}>
      */
     private const BASE = [
         'sqlite' => [
-            'ask' => 24,
-            'ask_digest' => '8646845521bdc6f29e18d604b1da3a0264b0a19f81780679cc2606d78045e62c',
+            'ask' => 26,
+            'ask_digest' => '6d7c58c780255479c2ddb8a18df71ed4e80e3dbca4630ac5cc7327e919de28c0',
             'pay' => 32,
             'pay_digest' => '4b326c866f2ce1c00f8a4c8d6e6880db800cbe7c953a0a821611749229f25508',
         ],
         'mysql' => [
-            'ask' => 24,
-            'ask_digest' => '8646845521bdc6f29e18d604b1da3a0264b0a19f81780679cc2606d78045e62c',
+            'ask' => 26,
+            'ask_digest' => '6d7c58c780255479c2ddb8a18df71ed4e80e3dbca4630ac5cc7327e919de28c0',
             'pay' => 32,
             'pay_digest' => '02e62d80a89237abd6d1557b959a51c564113bec74fc8148e524a25b7e7bacfa',
         ],

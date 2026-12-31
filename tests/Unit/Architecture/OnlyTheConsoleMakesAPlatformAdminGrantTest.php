@@ -18,11 +18,13 @@ class OnlyTheConsoleMakesAPlatformAdminGrantTest extends TestCase
 
     private const MODEL_FILE = 'app/Models/PlatformAdminGrant.php';
 
-    /** The commands that use the service, and what each one does with it. */
+    /** Who uses the service, and what each one does with it: the commands of the server, and the page of the panel that gives access to the phones. */
     private const CALLERS = [
         'app/Console/Commands/PlatformAdminGrantCommand.php' => 'makes, narrows and gives back a grant',
         'app/Console/Commands/PlatformAdminRevokeCommand.php' => 'ends a grant and its sessions',
         'app/Console/Commands/PlatformAdminRevokeTokensCommand.php' => 'ends the sessions and leaves the grant',
+        'app/Http/Requests/Admin/PhoneAccessRequest.php' => 'checks what the panel asks for against the rules of the service',
+        'app/Services/PlatformAdmin/PhoneAccessOfThePanel.php' => 'makes, narrows and ends a grant from the panel, asked for by the owner of the shop with their password',
     ];
 
     /** Where code that runs lives. The tests are not walked: they call the service to prove what it refuses. */
@@ -44,11 +46,8 @@ class OnlyTheConsoleMakesAPlatformAdminGrantTest extends TestCase
         $this->assertSame(
             array_keys(self::CALLERS),
             array_values(array_diff($callers, [self::SERVICE_FILE])),
-            'a grant of the platform admin API is made only by a command an operator runs on the server: a caller that is not one of these lets a request make a grant',
+            'a grant of the platform admin API is made by a command an operator runs on the server or by the page of the panel that asks for the password: a caller that is not one of these is a third way to make one',
         );
-        foreach (array_keys(self::CALLERS) as $caller) {
-            $this->assertStringStartsWith('app/Console/', $caller);
-        }
     }
 
     public function test_nothing_but_the_service_writes_the_grants_table(): void

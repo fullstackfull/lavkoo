@@ -36,6 +36,9 @@ use Tests\TestCase;
  * Two of them once more: the pay slip names what waits and what is held back too, so that its lines add up to its sum, and the cash is counted beside its currency.
  *
  * The heads of the two files were written again on 2026-12-28, when every sheet took one head: a name and its figure stand with a colon between them. No figure moved.
+ *
+ * Two reads were written into the delivery of an order on 2026-12-31: whoever moves an order now tells the statistics and the own system of the seller, and each of
+ * the two reads the order it is told of. No amount, row, answer, screen, file or push moved.
  */
 class ARidersOneWalletIsWhatItWasTest extends TestCase
 {

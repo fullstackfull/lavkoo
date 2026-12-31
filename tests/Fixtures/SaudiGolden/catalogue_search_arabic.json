@@ -53,6 +53,7 @@
                 "minimum_order_qty": 1,
                 "multiply_qty": 0,
                 "name": "Vitamin C serum",
+                "order_details_count": 0,
                 "preview_file_full_url": {
                     "key": null,
                     "path": null,
@@ -63,6 +64,8 @@
                 "rating": [],
                 "request_status": 1,
                 "reviews": [],
+                "reviews_avg_rating": null,
+                "reviews_count": 0,
                 "scan_code": null,
                 "shipping_cost": 0,
                 "slug": "product-2",

@@ -194,7 +194,7 @@ class AChangeOfAnApprovedProductIsLookedAtTest extends SupervisedSellersTestCase
     {
         $this->lookAt(...PartsOfAProduct::ALL);
         $this->save('v3', self::ELSE);
-        DB::table('products')->where('id', WholeShop::PRODUCT)->update(['unit_price' => 60]);
+        DB::table('products')->where('id', WholeShop::PRODUCT)->update(['unit_price' => 60, 'storefront_country' => 'SA']);
         $this->asTheOwner()->get('/admin/marketplace/product-changes')->assertOk()->assertSee('Lamp');
         $this->get('/admin/marketplace/product-changes/' . WholeShop::PRODUCT . '/' . $this->change()->id)->assertOk()->assertSee('Another thing')->assertSee('Other brand');
         $this->accept();
@@ -206,6 +206,7 @@ class AChangeOfAnApprovedProductIsLookedAtTest extends SupervisedSellersTestCase
         $this->assertNull($this->change());
         $line = $this->trailOf('product.change_accepted')->sole();
         $this->assertSame([1, 'Lamp', 'Another thing'], [$line->by, $line->before['name']['columns']['name'], $line->after['name']['columns']['name']]);
+        $this->assertSame(['SA'], DB::table('audit_logs')->where('action', 'product.change_accepted')->pluck('storefront_country')->all());
     }
 
     public function test_the_administration_refuses_with_a_reason_and_the_seller_reads_it_everywhere(): void

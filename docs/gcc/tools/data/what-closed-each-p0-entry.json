@@ -316,8 +316,8 @@
       "pull_requests": ["37", "83"],
       "open_besides": [
         {
-          "what": "saving a platform setting still empties the whole store, every market's copies with it",
-          "document": "app/Services/Platform/Policy.php",
+          "what": "saving the exchange rates still empties the whole store, every market's copies with it",
+          "document": "app/Http/Controllers/Admin/Marketplace/ExchangeRateController.php",
           "words": "cache()->flush();"
         }
       ]

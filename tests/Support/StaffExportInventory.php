@@ -191,6 +191,38 @@ final class StaffExportInventory
             'class' => self::OUT, 'slice' => 'owner',
             'reason' => 'Exports the VAT rates of the platform. A tax rate has no market of its own yet, and which rate belongs to which market is unit H\'s open Q-11 rather than a narrowing.',
         ],
+        'App\Http\Controllers\Admin\LongSheetController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'A long list somebody asked for, handed over once it is written. It is written by asking the list for its own export again as the person who asked, through every middleware of that route, so it is narrowed there. Only whoever asked may fetch it, while they may still open the list and hold the same countries as when it was written (LongSheets).',
+        ],
+        'App\Http\Controllers\Admin\Marketplace\SettlementPapersController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'The bank file of the settlements, which pays shops of every market in one file. Settled by a REFUSAL, as the settlements themselves are: every action is `unavailable` in StaffMarketplaceRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Product\ProductSheetController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 1',
+            'reason' => 'The shop\'s own products as a sheet, those of the employee\'s countries only, and the refused lines of a sheet, which an employee of some countries may fetch only for a sheet they brought in themselves.',
+        ],
+        'App\Http\Controllers\Admin\Profiles\CommissionLineController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'What the lines of orders came to for somebody. CommissionPages refuses every page and file of it to an employee of some countries, because what a person earns comes from every country at once.',
+        ],
+        'App\Http\Controllers\Admin\Profiles\CommissionStatementController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The statement of one person. CommissionPages refuses every page and file of it to an employee of some countries, for the same reason.',
+        ],
+        'App\Http\Controllers\Admin\Profiles\ProfileCompareController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The people of the shop beside each other. PeopleCompared is handed the countries of the employee, so the file counts the orders of those alone and leaves out what people earn.',
+        ],
+        'App\Http\Controllers\Admin\Profiles\ProfileLinkController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The orders one person\'s links brought. CreditSheet is handed the countries of the employee, so the file holds the orders of those alone.',
+        ],
+        'App\Http\Controllers\Admin\Profiles\ProfileSettingFileController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The settings of the profile pages, to be carried to another shop. It holds no order, product or person, and the whole controller refuses everybody but the master administrator.',
+        ],
     ];
 
     /** @return array<string, int> how many controllers there are of each status */

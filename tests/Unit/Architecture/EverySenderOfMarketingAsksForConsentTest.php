@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Architecture;
 
+use App\Services\CustomerMessages\MessageKind;
 use App\Services\Marketing\MarketingConsent;
 use App\Services\Notification\NotificationTypeRegistry;
 use App\Services\ZenderOtpService;
@@ -41,6 +42,20 @@ class EverySenderOfMarketingAsksForConsentTest extends TestCase
         'email AbandonedCartReminderMail' => ['app/Services/Retention/AbandonedCartService.php', 'CHANNEL_EMAIL', 'PURPOSE_ABANDONED_CART'],
         'email NewsletterMail' => ['app/Services/Marketing/Newsletter.php', 'CHANNEL_EMAIL', 'PURPOSE_NEWSLETTER'],
         'whatsapp cart_marketing' => ['app/Http/Controllers/Admin/CartMarketingController.php', 'CHANNEL_WHATSAPP', 'PURPOSE_CART_MARKETING'],
+        'whatsapp abandoned_cart' => ['app/Services/Retention/AbandonedCartService.php', 'CHANNEL_WHATSAPP', 'PURPOSE_ABANDONED_CART'],
+        'email PriceDropMail' => [self::THE_MESSENGER, 'CHANNEL_EMAIL', 'PURPOSE_PRICE_DROP'],
+        'whatsapp price_drop' => [self::THE_MESSENGER, 'CHANNEL_WHATSAPP', 'PURPOSE_PRICE_DROP'],
+        'email ReviewInvitationMail' => [self::THE_MESSENGER, 'CHANNEL_EMAIL', 'PURPOSE_REVIEW_INVITATION'],
+        'whatsapp review_invitation' => [self::THE_MESSENGER, 'CHANNEL_WHATSAPP', 'PURPOSE_REVIEW_INVITATION'],
+        'whatsapp campaign' => [self::THE_MESSENGER, 'CHANNEL_WHATSAPP', 'PURPOSE_BROADCAST'],
+    ];
+
+    private const THE_MESSENGER = 'app/Services/CustomerMessages/CustomerMessenger.php';
+
+    /** @var array<string, string> the files that try one channel after the other, and the question each puts about the one it is about to use */
+    private const ASKS_ABOUT_EACH_CHANNEL_IT_TRIES = [
+        'app/Services/Retention/AbandonedCartService.php' => 'channel: $channel, purpose: MarketingConsent::PURPOSE_ABANDONED_CART)',
+        self::THE_MESSENGER => 'channel: $channel, purpose: $purpose)',
     ];
 
     /** The files that send a text message, each with a code that somebody asked for: to sign in, to be verified, to open what they paid for. */
@@ -57,6 +72,7 @@ class EverySenderOfMarketingAsksForConsentTest extends TestCase
         'app/Http/Controllers/RestAPI/v3/seller/auth/ForgotPasswordController.php',
         'app/Http/Controllers/Vendor/Auth/ForgotPasswordController.php',
         'app/Http/Controllers/Web/WebController.php',
+        'app/Services/Refund/GuestOrderKey.php',
         'app/Services/Web/CustomerAuthService.php',
         // The two doors themselves.
         'app/Services/ZenderOtpService.php',
@@ -75,7 +91,7 @@ class EverySenderOfMarketingAsksForConsentTest extends TestCase
 
         foreach (self::WHO_ASKS as $message => [$file, $channel, $purpose]) {
             $this->assertStringContainsString(
-                "channel: MarketingConsent::{$channel}, purpose: MarketingConsent::{$purpose},",
+                self::ASKS_ABOUT_EACH_CHANNEL_IT_TRIES[$file] ?? "channel: MarketingConsent::{$channel}, purpose: MarketingConsent::{$purpose},",
                 $this->questionsPutToTheGateIn(file: $file),
                 "{$file} does not ask whether anybody agreed to '{$message}'",
             );
@@ -83,15 +99,39 @@ class EverySenderOfMarketingAsksForConsentTest extends TestCase
         }
     }
 
-    /** Both e-mails and the one template that offer something are sent from one place each, and that place is given only people who were asked about. */
+    /** The messenger asks about the purpose the kind of its message names, so each kind names the one written above. */
+    public function test_every_kind_of_message_that_offers_something_names_the_purpose_it_is_asked_about(): void
+    {
+        foreach (array_filter(MessageKind::cases(), static fn (MessageKind $kind): bool => $kind->isMarketing()) as $kind) {
+            foreach ([NotificationTypeRegistry::EMAIL, NotificationTypeRegistry::WHATSAPP] as $channel) {
+                [$file, , $purpose] = self::WHO_ASKS["{$channel} {$kind->typeOn(channel: $channel)}"];
+
+                $this->assertTrue(NotificationTypeRegistry::isMarketing(channel: $channel, type: $kind->typeOn(channel: $channel)));
+                if ($file === self::THE_MESSENGER) {
+                    $this->assertSame(constant(MarketingConsent::class . "::{$purpose}"), $kind->purpose(), $kind->value);
+                }
+            }
+        }
+    }
+
+    /** What offers something is sent from the places written here, and each is given only people who were asked about. A preview is drawn for the panel and sent to nobody. */
     public function test_a_marketing_message_leaves_by_one_way_only(): void
     {
-        $this->assertSame(['app/Console/Commands/SendAbandonedCartReminders.php'], $this->filesMatching('/new\s+AbandonedCartReminderMail\b/'));
-        $this->assertSame(['app/Services/Marketing/Newsletter.php'], $this->filesMatching('/new\s+NewsletterMail\b/'));
+        $kinds = 'app/Services/CustomerMessages/Kinds';
+        $preview = 'app/Services/CustomerMessages/MessagePreview.php';
+
+        $this->assertSame(['app/Services/Retention/CartReminderChannels.php'], $this->filesMatching('/new\s+AbandonedCartReminderMail\b/'));
+        $this->assertSame(["{$kinds}/WordsToAGroup.php", $preview, 'app/Services/Marketing/Newsletter.php'], $this->filesMatching('/new\s+NewsletterMail\b/'));
+        $this->assertSame(["{$kinds}/PriceDrop.php", $preview], $this->filesMatching('/new\s+PriceDropMail\b/'));
+        $this->assertSame(["{$kinds}/ReviewInvitation.php", $preview], $this->filesMatching('/new\s+ReviewInvitationMail\b/'));
         $this->assertSame(
             // The other one tells a customer about the state of their own order.
-            ['app/Http/Controllers/Admin/CartMarketingController.php', 'app/Services/NotificationAutomationService.php'],
+            ['app/Services/Notification/WhatsAppTemplate.php', 'app/Services/NotificationAutomationService.php'],
             $this->filesMatching('/->sendWhatsAppTemplate\(/'),
+        );
+        $this->assertSame(
+            ['app/Http/Controllers/Admin/CartMarketingController.php', self::THE_MESSENGER, 'app/Services/Retention/CartReminderChannels.php'],
+            $this->filesMatching('/(?:->templates|\(WhatsAppTemplate::class\))->send\(/'),
         );
     }
 

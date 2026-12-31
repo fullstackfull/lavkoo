@@ -75,6 +75,7 @@ final class EveryRouteNameWrittenInThisApplicationIsRegisteredTest extends TestC
         'purchase.code',
         'step1',
         'step2',
+        'step4',
         'system_settings',
         'update-system',
     ];
@@ -107,24 +108,12 @@ final class EveryRouteNameWrittenInThisApplicationIsRegisteredTest extends TestC
         'admin.pages-and-media.page-update',
     ];
 
-    /**
-     * Asked of the router first, on the same line. `SellerCenter\Search` writes
-     * `Route::has('seller.returns.index') ? route('seller.returns.index', ...) : '#'`, which is the shape that makes a name optional: the
-     * seller centre's returns screen is a lane of its own and the search result links to it only where it exists.
-     *
-     * @var list<string>
-     */
-    private const ASKED_OF_THE_ROUTER_BEFORE_IT_IS_WRITTEN = [
-        'seller.returns.index',
-    ];
-
     public function test_every_route_name_written_in_this_application_is_registered_or_declared(): void
     {
         $declared = array_merge(
             self::IN_A_MODULE_THIS_REPOSITORY_DOES_NOT_CARRY,
             self::IN_THE_INSTALLER_AND_THE_UPDATER,
             self::IN_A_SCREEN_NO_ROUTE_RENDERS,
-            self::ASKED_OF_THE_ROUTER_BEFORE_IT_IS_WRITTEN,
         );
         sort($declared);
 
@@ -140,7 +129,6 @@ final class EveryRouteNameWrittenInThisApplicationIsRegisteredTest extends TestC
                 self::IN_A_MODULE_THIS_REPOSITORY_DOES_NOT_CARRY,
                 self::IN_THE_INSTALLER_AND_THE_UPDATER,
                 self::IN_A_SCREEN_NO_ROUTE_RENDERS,
-                self::ASKED_OF_THE_ROUTER_BEFORE_IT_IS_WRITTEN,
             )),
         );
 

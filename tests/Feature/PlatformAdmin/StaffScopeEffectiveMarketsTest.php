@@ -46,6 +46,11 @@ class StaffScopeEffectiveMarketsTest extends PlatformAdminTestCase
         'platform_admin.own_products.figures' => 'the market is the product\'s own, as it is for the product itself (F-048); ProductFiguresFromThePhoneTest asks it with a staff scope',
         'platform_admin.order_steps.view' => 'the market is the order\'s own: an order of a market the scope forbids is answered as one that is not there (F-036)',
         'platform_admin.themes.view' => 'the list IS the effective markets with the theme of each, already narrowed by the grant and the staff scope (F-037)',
+        'platform_admin.order_delivery.view' => 'the market is the order\'s own: an order of a market the scope forbids is answered as one that is not there',
+        'platform_admin.order_cancellation.view' => 'the market is the order\'s own: an order of a market the scope forbids is answered as one that is not there',
+        'platform_admin.order_rider.view' => 'the market is the order\'s own: an order of a market the scope forbids is answered as one that is not there',
+        'platform_admin.offline_payment.view' => 'the market is the order\'s own: an order of a market the scope forbids is answered as one that is not there',
+        'platform_admin.customer_answers.view' => 'the market is the issue\'s own: an issue of a market the scope forbids is refused with market_not_allowed, whatever market the address names',
     ];
 
     protected function setUp(): void

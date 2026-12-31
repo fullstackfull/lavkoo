@@ -185,6 +185,24 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const WORDINGS = [
+        "web/v1\tGuestOrderController.php::sendCode\tleft only: invalid_Order_Id_or_phone_Number" =>
+            'The website\'s spelling of the refusal the next line makes: `Web/GuestOrderController::sendCode` and its v1 twin ask the same three things (is there an order, is it one of a guest that may still be changed, was it placed with this phone) and answer one sentence for all three, so neither says which order numbers exist. The key is the one the website\'s page that follows an order uses.',
+        "web/v1\tGuestOrderController.php::sendCode\tright only: answer_invalid_order_id_or_phone_number" =>
+            'The app\'s spelling of that sentence: `RestAPI/v1/GuestOrderController::sendCode` answers it with a 403 for the same three questions.',
+        "web/v1\tGuestOrderController.php::callOff\tleft only: successfully_canceled" =>
+            'The success sentence of the website. Both sides ask `App\Services\Refund\CancellationByItsCustomer::cancel()` after the key of the order was shown.',
+        "web/v1\tGuestOrderController.php::callOff\tright only: order_canceled_successfully" =>
+            'The app\'s spelling of the same success, answered by `RestAPI/v1/GuestOrderController::callOff` from the same `cancel()`.',
+        "web/v1\tGuestOrderController.php::callOff\tleft only: status_not_changable_now" =>
+            'The refusal of that one service on the website, spelled as `Web/UserProfileController` spells it on the page of a customer\'s own order.',
+        "web/v1\tGuestOrderController.php::callOff\tright only: status_not_changeable_now" =>
+            'The app\'s spelling of the same refusal, answered by `RestAPI/v1/GuestOrderController::callOff` with a 403.',
+        "web/v1\tGuestOrderController.php::sendBack\tleft only: refund_requested_successful!!" =>
+            'The success sentence of the website. Both sides hand the request to the one `FilingAReturn::file()` and show the sentence of its refusal.',
+        "web/v1\tGuestOrderController.php::sendBack\tright only: refunded_request_updated_successfully!!" =>
+            'The app\'s sentence for the same success, the one `RestAPI/v1/OrderController` has always answered a customer\'s own request with.',
+        "web/v1\tSecondLookController.php::ask\tright only: refund_request_not_found" =>
+            'Both sides look for the request among the customer\'s own. The app answers a request that is not there with this sentence and a 404; `Web/SecondLookController::ask` uses `findOrFail()`, which is the 404 page.',
         "web/v1\tCartController.php::addProductRestockRequest\tleft only: please_login_your_account" =>
             'The website\'s half of the refusal the line below makes, in the words that surface already uses for it. Card #304 put it there: '
             . '`Web/CartController::addProductRestockRequest:696` now refuses a caller who is signed in to nothing, because '
@@ -204,12 +222,8 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
             . 'carried the text of the exception to a stranger and now carries this sentence.',
         "v2/v3\tauth/LoginController.php::login\tleft only: Invalid credential or account no verified yet" =>
             'One sentence where v3 says three. `RestAPI/v2/seller/auth/LoginController::login:53` answers a single `auth-001` message for a missing '
-            . 'account, a wrong password and an unapproved one alike, so it is no enumeration oracle of any kind. v3\'s generic half is the next line, '
-            . 'and its review sentence is filed under ROLES, behind the credential check card #307 put in front of it.',
-        "v2/v3\tauth/LoginController.php::login\tright only: invalid_credential" =>
-            'v3\'s generic half, and the correct one: `RestAPI/v3/seller/auth/LoginController::login:122` answers `invalid_credential` for a missing '
-            . 'account, a wrong password -- a pending seller\'s included, since card #307 -- and a seller whose status is anything but approved or '
-            . 'pending. The same posture as v2\'s single sentence, spelled as a key.',
+            . 'account, a wrong password and an unapproved one alike, so it is no enumeration oracle of any kind. v3\'s generic half is `invalid_credential`, '
+            . 'answered by the method its login ends in, and its review sentence is filed under ROLES, behind the credential check card #307 put in front of it.',
         "v2/v3\tauth/RegisterController.php::store\tleft only: Shop apply fail!" =>
             'v2\'s catch-all. `RestAPI/v2/seller/auth/RegisterController::store:80-82` wraps the whole registration in a try/catch, rolls the '
             . 'transaction back and answers this sentence on any exception. `RestAPI/v3/seller/auth/RegisterController::store` has no try/catch, so the '

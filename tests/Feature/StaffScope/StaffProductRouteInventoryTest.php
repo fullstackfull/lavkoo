@@ -222,8 +222,8 @@ class StaffProductRouteInventoryTest extends TestCase
                 $this->assertNotSame([], $rule, $controller . '@' . $action);
                 foreach ($rule as $part) {
                     $this->assertMatchesRegularExpression(
-                        '/^(none|unavailable|list(:(returns|fulfillments|payouts))?'
-                        . '|(product|batch|purchase_order|order|review|return|fulfillment|commission_rule|seller_payout|payment_routing)\.(route|input|items):[A-Za-z_]+\??'
+                        '/^(none|unavailable|list(:(orders|returns|fulfillments|payouts))?'
+                        . '|(product|question|batch|purchase_order|order|review|return|fulfillment|commission_rule|seller_payout|payment_routing)\.(route|input|items):[A-Za-z_]+\??'
                         . '|(return|commission_rule|payment_routing)\.posted)$/',
                         $part,
                         $controller . '@' . $action,

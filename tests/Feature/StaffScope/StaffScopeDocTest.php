@@ -94,12 +94,13 @@ class StaffScopeDocTest extends TestCase
 
         $this->assertStringContainsString(sprintf('**%d controllers: %d scoped in slice 1, %d scoped in slice 2, %d scoped in slice 3, %d scoped in slice 4, %d scoped in slice 5, %d scoped in slice 6, %d not needed, %d out of slice 6.**', array_sum($counts), $counts['slice 1'], $counts['slice 2'], $counts['slice 3'], $counts['slice 4'], $counts['slice 5'], $counts['slice 6'], $counts['not_needed'], $counts['out']), $this->doc);
         $this->assertStringContainsString(sprintf('**%d routes read or name a product: %d scoped in slice 1, %d scoped in slice 2, %d scoped in slice 3, %d scoped in slice 4, %d scoped in slice 5, %d scoped in slice 6, %d not needed, %d out of slice 6.**', array_sum($routes), $routes['slice 1'], $routes['slice 2'], $routes['slice 3'], $routes['slice 4'], $routes['slice 5'], $routes['slice 6'], $routes['not_needed'], $routes['out']), $this->doc);
-        // Slice 1 is three: the product screens, the moderation screen and the shipping destination permissions (H1-03, H1-04), whose
-        // two actions take a product id in the request and so are judged by it. Slice 2 is five order and POS controllers, and
+        // Slice 1 is seven: the product screens, the moderation screen, the shipping destination permissions (H1-03, H1-04), whose two
+        // actions take a product id in the request and so are judged by it, and since then what a seller wants changed on a product, the
+        // deleted products, the products as a sheet and one change for many products. Slice 2 is five order and POS controllers, and
         // `POS\POSOrderController` is one of them again: it reads products only through `Services\Pos\TillSaleWriter`, so while the scan
         // read an action's own source alone it was listed among the controllers found by hand, and it came back to this table when the
         // scan began following the markers that name a call one delegation hop out. Its routes are scoped exactly as they were throughout.
-        $this->assertSame([3, 5], [$counts['slice 1'], $counts['slice 2']], 'the product screens and the order and POS controllers the scan finds');
+        $this->assertSame([7, 5], [$counts['slice 1'], $counts['slice 2']], 'the product screens and the order and POS controllers the scan finds');
     }
 
     public function test_every_route_that_reads_products_or_names_one_is_in_the_doc(): void
@@ -143,19 +144,25 @@ class StaffScopeDocTest extends TestCase
         $this->assertSame([], $missing);
         // 45 since the product-identity lane added POST admin/products/copy-to-country/{id}, 46 with a product read beside its list (F-062),
         // 47 with the price a customer will read while a product is still being made, which names no product.
-        $this->assertStringContainsString('The rules of the 47 routes', $this->doc);
+        // 66 with what a seller wants changed (four), the deleted products (two), the products as a sheet (five), one change for many
+        // products (six) and the shipping destination permissions (two), which stood in the table and not in the figure.
+        $this->assertStringContainsString('The rules of the 66 routes', $this->doc);
         // 52 since D2-09 put the three actions of an order paid later beside them, 54 with an order and a refund request read beside their lists (F-062).
-        $this->assertStringContainsString('The rules of the 54 routes', $this->doc);
+        // 68 with what the couriers owe the shop (seven), the money of a cancelled order (two), and one each for a word of the staff, the
+        // papers of many orders, a mark on an order, the second order of an exchange and the number of a Delivery Syria shipment.
+        $this->assertStringContainsString('The rules of the 68 routes', $this->doc);
         $this->assertStringContainsString('The rules of the 145 routes', $this->doc);
         // 64 since the gateway routing rules came inside the regime (D2-06): the four stock screens' 17 actions, plus the reviews, the
         // returns, the fulfilments, the commission rules, the scorecard, the settlements and the brand registry that it settles by a
         // refusal, the payouts screen's six, and the routing screen's four. 65 with the finder of the goods the forms of these screens name.
-        $this->assertStringContainsString('the rule of each of their 65 actions', $this->doc);
-        $this->assertSame(65, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
+        // 75 with the page of a batch and its calling back, what a commission rule is about, the four papers of the settlements and the
+        // questions about a product.
+        $this->assertStringContainsString('the rule of each of their 75 actions', $this->doc);
+        $this->assertSame(75, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
         // And the count does not move with the money switch: with it on the payout actions take their own rules in place of `none`, so the
         // doc's figure describes the registry in either state.
         config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => true]);
-        $this->assertSame(65, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
+        $this->assertSame(75, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
         config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => false]);
         // Slice 6: the ten integration controllers and the four cost controllers, and the doc states both figures beside the registries.
         $integrations = array_sum(array_map(static fn (string $controller): int => count(StaffIntegrationRoutes::rulesOf($controller)), StaffIntegrationRoutes::controllers()));
@@ -174,7 +181,7 @@ class StaffScopeDocTest extends TestCase
         // 143 with what fits the pictures of a version, which writes nothing either.
         // 144 with a picture that came with the theme, copied to the theme's own; 145 with the way back to the shared theme.
         $this->assertSame(145, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
-        $this->assertSame(54, array_sum(array_map(static fn (string $controller): int => count(StaffOrderRoutes::rulesOf($controller)), StaffOrderRoutes::orderScreenControllers())));
+        $this->assertSame(68, array_sum(array_map(static fn (string $controller): int => count(StaffOrderRoutes::rulesOf($controller)), StaffOrderRoutes::orderScreenControllers())));
     }
 
     public function test_the_doc_carries_the_permission_each_covered_route_asks_for(): void

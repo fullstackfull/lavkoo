@@ -46,7 +46,7 @@
 wallet	tests/Feature/Wallet
 concurrency-loyalty	tests/Feature/Concurrency tests/Feature/Loyalty
 payments-and-gateways	tests/Feature/Payments tests/Unit/Payments tests/Feature/Payment tests/Feature/MyFatoorah tests/Unit/MyFatoorah
-till-and-refunds	tests/Feature/Pos tests/Feature/Refund tests/Feature/Checkout tests/Feature/Cart tests/Feature/Coupon tests/Feature/Currency tests/Feature/Referral
+till-and-refunds	tests/Feature/Pos tests/Feature/Refund tests/Feature/Checkout tests/Feature/Cart tests/Feature/Coupon tests/Feature/Currency tests/Feature/Referral tests/Feature/CourierCash tests/Feature/Media tests/Feature/Orders tests/Feature/SellersSupervised
 ledgers-and-costs	tests/Feature/Accounting tests/Unit/Accounting tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Unit/Wallet
 fulfillment-and-inventory	tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/Inventory tests/Feature/Monitoring tests/Feature/CiDatabaseTest.php
 security-and-permissions	tests/Feature/Security tests/Unit/Security tests/Feature/Permissions tests/Feature/Auth tests/Feature/Api tests/Unit/Http

@@ -381,6 +381,9 @@ class StorefrontCatalogTest extends TestCase
      *
      * The three producers of `SellerIntelligence` READ the price of a product and the market it stands in, so that what a warning says is at stake is
      * summed for each market in its own money. They write no product at all.
+     *
+     * `ProductTrailObserver` writes no product either. It puts what was changed on one product, its price among them, into the audit trail, under the
+     * market that product stands in.
      */
     public function test_the_files_that_name_both_a_product_price_and_the_market_column_are_the_ones_on_record(): void
     {
@@ -388,6 +391,7 @@ class StorefrontCatalogTest extends TestCase
             'app/Http/Controllers/RestAPI/v3/seller/OrderController.php',
             'app/Http/Requests/ProductAddRequest.php',
             'app/Models/Product.php',
+            'app/Observers/ProductTrailObserver.php',
             'app/Services/Catalog/ProductCopyToCountry.php',
             'app/Services/Fulfillment/Providers/M5azn/M5aznProductImporter.php',
             'app/Services/Payments/Bnpl/Providers/TabbyProvider.php',

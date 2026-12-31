@@ -146,7 +146,7 @@ class StaffTaxAndAnalyticsTest extends TestCase
         $this->giveCountries(adminId: 9, countries: ['KW']);
         $this->signInAsStaff(adminId: 9);
 
-        $this->assertCount(7, $this->analyticsRoutes());
+        $this->assertCount(8, $this->analyticsRoutes());
         foreach ($this->analyticsRoutes() as [$method, $uri]) {
             $this->call($method, $uri)->assertNotFound();
         }

@@ -9,8 +9,8 @@ return [
         'app/Http/Controllers/RestAPI/v2/seller/OrderController.php::update_payment_status' => 1,
         'app/Http/Controllers/RestAPI/v3/seller/OrderController.php::updateOrderDetails' => 5,
         'app/Http/Controllers/RestAPI/v3/seller/OrderController.php::update_payment_status' => 1,
-        'app/Http/Controllers/Vendor/Order/OrderController.php::orderDueAmountMarkAsPaid' => 1,
         'app/Http/Controllers/Vendor/Order/OrderController.php::updatePaymentStatus' => 1,
+        'app/Services/Orders/SettlingAnEditedOrder.php::receive' => 1,
     ],
     'a delivery: WhenADeliveryNeedsItsMoneyFirst is asked before the move, so what is written paid with it is cash or was paid already' => [
         'app/Http/Controllers/Admin/Order/OrderController.php::updateStatus' => 3,
@@ -27,7 +27,7 @@ return [
     ],
     'another door that hands the move to the panel\'s own updateStatus above' => [
         'app/Http/Controllers/Admin/Order/OrderController.php::bulkUpdateStatus' => 1,
-        'app/Services/PlatformAdmin/Management/PlatformOrderSteps.php::move' => 1,
+        'app/Services/PlatformAdmin/Management/PlatformOrdersOfThePanel.php::put' => 1,
     ],
     'the move itself: it is given the status by one of the doors above and asks nothing of its own' => [
         'app/Services/Refund/CancellationRefund.php::claim' => 2,
@@ -40,13 +40,20 @@ return [
         'app/Utils/OrderManager.php::getOrderAddData' => 2,
     ],
     'the gateway confirmed it: these run after the gateway was asked' => [
-        'app/Utils/module-helper.php::customer_order_edit_record_due_payment' => 1,
+        'app/Services/Payments/DueOfAnEditedOrder.php::recordPaid' => 1,
         'app/Utils/module-helper.php::digital_payment_place_orders' => 1,
     ],
     'the wallet paid: the debit is written in the same transaction or the order is not paid' => [
         'app/Http/Controllers/RestAPI/v1/OrderController.php::placeOrderByWallet' => 1,
         'app/Http/Controllers/Web/WebController.php::checkout_complete_wallet' => 1,
         'app/Traits/OrderEditManager.php::payEditOrderDueByCustomerWallet' => 1,
+    ],
+    'the money that came in before covers what the order costs after an edit made it cheaper: WhatAPaymentCovered says how much that was' => [
+        'app/Traits/OrderEditManager.php::generateEditOrderSummary' => 1,
+    ],
+    'an order that costs nothing: it is sent in the place of a return the shop agreed to' => [
+        'app/Services/Refund/ExchangeOfAReturn.php::theOrder' => 1,
+        'app/Services/Refund/ExchangeOfAReturn.php::writeTheLine' => 1,
     ],
     'a sale at the till: the cashier has the money in hand, and a till order sent out for cash is written unpaid' => [
         'app/Http/Controllers/RestAPI/v3/seller/POSController.php::place_order' => 3,
@@ -91,7 +98,6 @@ return [
         'app/Http/Controllers/Admin/Vendor/VendorController.php::getOrderDetailsView' => 1,
         'app/Http/Controllers/RestAPI/v3/seller/SellerController.php::order_statistics' => 1,
         'app/Http/Controllers/RestAPI/v3/seller/SellerReportController.php::orders' => 2,
-        'app/Http/Controllers/Vendor/DashboardController.php::getOrderStatusArray' => 1,
         'app/Http/Controllers/Vendor/Order/OrderController.php::exportList' => 2,
         'app/Http/Controllers/Vendor/Order/OrderController.php::getView' => 1,
         'app/Http/Controllers/Vendor/Order/OrderController.php::index' => 1,
@@ -103,6 +109,7 @@ return [
         'app/Repositories/OrderRepository.php::recordOrderPlaced' => 1,
         'app/Services/Admin/Reports/TransactionReportService.php::getOrderTransactionListFormatedData' => 1,
         'app/Services/Marketplace/SellerOrderBreakdownService.php::breakdownFor' => 1,
+        'app/Services/Marketplace/TellTheSellersSystem.php::orderChangedStatus' => 1,
         'app/Services/Monitoring/Panels/OrderIntegrityPanel.php::row' => 2,
         'app/Services/Monitoring/Panels/OrderIntegrityPanel.php::sample' => 2,
         'app/Services/Monitoring/Panels/OrderIntegrityPanel.php::stuck' => 2,

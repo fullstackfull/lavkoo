@@ -446,6 +446,9 @@ class OrderStorefrontSnapshotTest extends TestCase
             'app/Services/PlatformAdmin/PlatformMarketFigures.php',
             // Reads the rate into the GROUP BY of what a till sold today: sales of one currency at two rates are one sum at the last of them. Writes nothing.
             'app/Services/Pos/CounterOfAShop.php',
+            // Asks for the rate beside the currency on the orders the links of one person of the shop brought, and hands both on with each sum, so that the sales
+            // of two moneys stay two figures (`RowsByCurrency`). Writes nothing.
+            'app/Services/Profiles/Credit/CreditFigures.php',
             // CARRIES the rate of each block of one money on to the page of the refunds, as the block's pseudo-order. Writes nothing and touches no column.
             'app/Services/Refund/WhatFlowedBack.php',
             // Hands the rate of each group of refunds on to the summary paper as the block's pseudo-order, or null for the one figure that paper

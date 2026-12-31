@@ -200,38 +200,26 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
         $writes = $this->priceAndStockWrites();
 
         /*
-         * THIRTY statements write one of these five columns, and TWENTY-EIGHT of them name the row they change.
+         * THIRTY-TWO statements write one of these five columns, and THIRTY of them name the row they change.
          *
-         * The figure has been 12, then 9, then 11, then 20, and is now 27. Not one of those moves was the application changing: each was
-         * this scan learning to see writes it had been blind to all along. SEVEN arrived when `variation` joined the list, because a size
-         * of a product has a price of its own in that column: two in OrderManager, two in seller API v2's product controller, and one each
-         * in OrderEditManager, InventoryService and M5aznProductImporter, the last of which rewrites the price of a size and not only its
-         * quantity. NINE had arrived at once before them, every one on a surface axis-b:52 names by name as a price writer:
+         * For a long time the figure moved because this scan learnt to see writes it had been blind to, and not because the application
+         * changed: `variation` joined the list, since a size of a product has a price of its own in that column; the add and the edit of
+         * seller API v2 assign `$product->unit_price = ...;` and save many lines later; and a list of columns built earlier is followed.
          *
-         *   - EIGHT in seller API v2's product add and edit (`$product->unit_price = ...;` at lines 312 and 563, with `discount`,
-         *     `discount_type` and `current_stock` beside each), where the write is performed by a `$product->save()` twenty-three and
-         *     thirty-seven lines later whose own statement names no column. Neither half of that shape satisfied the old test -- the
-         *     assignment names a column but writes nothing, the save writes but names nothing -- so both were read as not existing.
-         *   - ONE in seller API v3's `updateProduct` (`Product::where('id', $id)->update($productArray);`), which the follower of
-         *     column lists built earlier SHOULD have caught and did not: its `$productArray += [...]` block is 1,460 characters and the
-         *     follower's class was capped at 800, so it reached no money column for that variable at all.
+         * Since then the application did change. Two came with the price a platform operator sets from the phone (F-048), one with the units
+         * a shop counted by hand, two with the sheet of the products (WorkOnASheet: the product, and the price of one of its kinds) and one
+         * with the change of many prices (WorkOnPrices). Each is of the one model it locked by its id. Two went: the goods of a purchase
+         * order reach the shelf through InventoryService, and the edit of seller API v3 through ShelfCountedByHand::saveTheForm, by its id.
+         * The edit of seller API v2 goes the same way and saves with `$product->forceFill(...)->save()`, so that form counts as a save too.
          *
-         * All nine name their row -- the v2 eight through the model instance, the v3 one by `where('id', ...)` -- so no price or stock
-         * has ever been written unscoped. What was wrong is the census, not the application: it said "every statement in app/ and
-         * Modules/" and had never read the product writers of either seller API, which between them are how a seller changes a price.
-         *
-         * It is 29 since the application did change: TWO came with the price a platform operator sets from the phone (F-048), in
-         * PlatformProductFigures, the price of the product and the prices of its sizes. Both are of the one model it locked by its id.
-         * It is 30 with the units a shop counted by hand, ShelfCountedByHand, on the one product it holds.
-         *
-         * The twenty-eight that name their row: OrderManager (three), M5aznProductImporter (two), InventorySyncService,
-         * ProductProviderAssignmentService, BulkPriceOperation, ReturnLogisticsService, PurchaseOrderService, InventoryService (two),
-         * OrderEditManager (two), PlatformProductFigures (two), ShelfCountedByHand, seller API v2's product controller (ten) and seller API v3's (one). The two that do not are one statement
-         * in UpdateClass, written twice.
+         * The thirty that name their row: OrderManager (three), M5aznProductImporter (two), InventorySyncService,
+         * ProductProviderAssignmentService, BulkPriceOperation, ReturnLogisticsService, InventoryService (three), OrderEditManager (two),
+         * PlatformProductFigures (two), ShelfCountedByHand, WorkOnASheet (two), WorkOnPrices and seller API v2's product controller (ten).
+         * The two that do not are one statement in UpdateClass, written twice.
          *
          * The figure is asserted so a write that appears without being read here cannot pass unnoticed.
          */
-        $this->assertCount(30, $writes, 'the number of price and stock writes moved; each new one wants reading');
+        $this->assertCount(32, $writes, 'the number of price and stock writes moved; each new one wants reading');
 
         $unscoped = array_values(array_filter($writes, static fn (array $w): bool => !$w['scoped']));
 
@@ -397,7 +385,7 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
             ? $found[0][1]
             : strlen($afterTheStatement);
 
-        return preg_match('/' . preg_quote($assigned[1], '/') . '->(?:save|update)\(/', substr($afterTheStatement, 0, $nextMethod)) === 1;
+        return preg_match('/' . preg_quote($assigned[1], '/') . '->(?:save|update|forceFill)\(/', substr($afterTheStatement, 0, $nextMethod)) === 1;
     }
 
     /**

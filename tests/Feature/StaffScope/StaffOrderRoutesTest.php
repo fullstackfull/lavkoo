@@ -3,8 +3,14 @@
 namespace Tests\Feature\StaffScope;
 
 use App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController;
+use App\Http\Controllers\Admin\Order\CourierCashController;
+use App\Http\Controllers\Admin\Order\ExchangeController;
+use App\Http\Controllers\Admin\Order\MarksOfAnOrderController;
+use App\Http\Controllers\Admin\Order\MoneyOfCancelledOrderController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
+use App\Http\Controllers\Admin\Order\OrderPapersController;
+use App\Http\Controllers\Admin\Order\OrderStaffNoteController;
 use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\RefundController;
 use App\Http\Controllers\Admin\POS\CartController;
@@ -253,13 +259,14 @@ class StaffOrderRoutesTest extends TestCase
         sort($controllers);
         $expected = [
             DeliverySyriaDispatchController::class, OrderController::class, OrderEditController::class, PayLaterOrderController::class, RefundController::class,
-            CartController::class, POSController::class, POSOrderController::class,
+            CourierCashController::class, ExchangeController::class, MarksOfAnOrderController::class, MoneyOfCancelledOrderController::class, OrderPapersController::class,
+            OrderStaffNoteController::class, CartController::class, POSController::class, POSOrderController::class,
         ];
         sort($expected);
 
-        $this->assertSame(['cart', 'edit', 'line.input', 'line.route', 'list', 'none', 'order.input', 'order.inputs', 'order.route', 'product.input', 'refund.input', 'refund.route'], $kinds);
+        $this->assertSame(['cart', 'edit', 'line.input', 'line.route', 'list', 'none', 'order.input', 'order.inputs', 'order.route', 'product.input', 'refund.input', 'refund.route', 'unavailable'], $kinds);
         $this->assertSame($expected, $controllers);
-        $this->assertCount(54, $this->coveredRoutes());
+        $this->assertCount(68, $this->coveredRoutes());
     }
 
     // ---- a restricted employee ---------------------------------------------------------------------------------------------------

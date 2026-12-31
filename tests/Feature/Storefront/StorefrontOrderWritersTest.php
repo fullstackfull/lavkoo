@@ -73,6 +73,9 @@ class StorefrontOrderWritersTest extends TestCase
 
     private const MATERIALIZER = self::MATERIALIZER_CLASS . '::insertOrder';
 
+    /** The other article of an exchange, sent for nothing in the place of the one that came back. */
+    private const AN_EXCHANGE = 'App\Services\Refund\ExchangeOfAReturn::send';
+
     private const DISPATCHER = 'App\Services\SalesChannels\Dispatch\ChannelOrderDispatcher::dispatch';
 
     /**
@@ -93,6 +96,7 @@ class StorefrontOrderWritersTest extends TestCase
             'ChannelOrderMaterializer::materialize' => [self::DISPATCHER],
             'ChannelOrderDispatcher::dispatch' => null,
         ],
+        self::AN_EXCHANGE => ['ExchangeOfAReturn::send' => null],
     ];
 
     /**
@@ -100,14 +104,26 @@ class StorefrontOrderWritersTest extends TestCase
      * the routes that start what a writer without a route settles. One of `gate`, `asks_in` (the file that asks the till rule for it) or `exempt` (a reason).
      */
     private const WRITERS = [
+        'App\Http\Controllers\Admin\Order\ExchangeController::send' => [
+            'creator' => self::AN_EXCHANGE, 'kind' => self::STAFF, 'entry_points' => ['admin.refund-section.refund.send-another'],
+            'exempt' => 'The first order was sold and paid for already: the other one costs nothing and is owed to the customer whether or not the market still sells (TheOtherOneOfAnExchangeIsSentTest).',
+        ],
+        'App\Http\Controllers\RestAPI\v3\seller\RefundController::sendAnother' => [
+            'creator' => self::AN_EXCHANGE, 'kind' => self::STAFF, 'entry_points' => ['POST api/v3/seller/refund/send-another'],
+            'exempt' => 'The first order was sold and paid for already: the other one costs nothing and is owed to the customer whether or not the market still sells (TheOtherOneOfAnExchangeIsSentTest).',
+        ],
+        'App\Http\Controllers\Vendor\ExchangeController::send' => [
+            'creator' => self::AN_EXCHANGE, 'kind' => self::STAFF, 'entry_points' => ['vendor.refund.send-another'],
+            'exempt' => 'The first order was sold and paid for already: the other one costs nothing and is owed to the customer whether or not the market still sells (TheOtherOneOfAnExchangeIsSentTest).',
+        ],
         'App\Http\Controllers\RestAPI\v1\OrderController::place_order' => [
-            'creator' => self::GENERATE_ORDER, 'kind' => self::CHECKOUT, 'entry_points' => ['GET api/v1/customer/order/place'], 'gate' => true,
+            'creator' => self::GENERATE_ORDER, 'kind' => self::CHECKOUT, 'entry_points' => ['GET api/v1/customer/order/place', 'POST api/v1/customer/order/place'], 'gate' => true,
         ],
         'App\Http\Controllers\RestAPI\v1\OrderController::placeOrderByOfflinePayment' => [
             'creator' => self::GENERATE_ORDER, 'kind' => self::CHECKOUT, 'entry_points' => ['POST api/v1/customer/order/place-by-offline-payment'], 'gate' => true,
         ],
         'App\Http\Controllers\RestAPI\v1\OrderController::placeOrderByWallet' => [
-            'creator' => self::GENERATE_ORDER, 'kind' => self::CHECKOUT, 'entry_points' => ['GET api/v1/customer/order/place-by-wallet'], 'gate' => true,
+            'creator' => self::GENERATE_ORDER, 'kind' => self::CHECKOUT, 'entry_points' => ['GET api/v1/customer/order/place-by-wallet', 'POST api/v1/customer/order/place-by-wallet'], 'gate' => true,
         ],
         'App\Http\Controllers\Web\WebController::getCashOnDeliveryCheckoutComplete' => [
             'creator' => self::GENERATE_ORDER, 'kind' => self::CHECKOUT, 'entry_points' => ['checkout-complete'], 'gate' => true,

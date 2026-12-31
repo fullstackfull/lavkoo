@@ -24,6 +24,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -37,6 +38,9 @@ use Illuminate\Testing\TestResponse;
  * of the same steps made on the commit before the setting, one recording for each kind of database. The one thing left out is the
  * schema questions a process asks once and remembers, which depend on what ran before this test; a question about the table of devices is never left
  * out, so the off state is shown to ask none and the state without the table to ask nothing but that.
+ *
+ * What came later and has nothing to do with the setting was read line by line and entered into the recording: the titles in the language of the shop, the
+ * channel an offer goes to, the reads of a letter that leaves from the queue and of the approval of a product, and the browsers a new password signs out.
  *
  * To record again, run this class with SELLER_PHONES_RECORD=1 on the commit to compare with, never on the one under test.
  */
@@ -196,8 +200,9 @@ class TheShopHasOnePhoneUntilTheSettingIsOnTest extends ShopPhonesTestCase
         $this->step('a staff member is removed', fn () => $this->inTheSellerApp(self::OWNER, 'DELETE', "seller-center/security/staff/{$leaver['id']}"));
         $this->step('a staff member signs out of the panel', fn () => $this->inThePanel(staffId: $packer['id'])->get('/vendor/staff-auth/logout'));
         $this->step('the owner signs out of the panel', fn () => $this->inThePanel()->get('/vendor/auth/logout'));
+        DB::table('sellers')->where('id', self::SHOP)->update(['password' => Hash::make('A-Pass-Until-Now-1!')]);
         $this->step('the owner changes the password', fn () => $this->inTheSellerApp(self::OWNER, 'PUT', 'seller-update', [
-            'f_name' => 'Owner', 'l_name' => 'One', 'phone' => '0550000001', 'password' => 'Another-Pass-1!',
+            'f_name' => 'Owner', 'l_name' => 'One', 'phone' => '0550000001', 'password' => 'Another-Pass-1!', 'current_password' => 'A-Pass-Until-Now-1!',
         ]));
         $this->step('the owner signs out', function (): TestResponse {
             DB::table('sellers')->where('id', self::SHOP)->update(['auth_token' => self::OWNER]);

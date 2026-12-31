@@ -63,6 +63,13 @@ class NoJobRemovesAHistoricalRecordByItsAgeTest extends TestCase
         // Whatever an administrator ticks of the tables the screen offers, and it offers none of these: EachCountryKeepsItsRecordsForItsOwnPeriodTest empties what it is given.
         'app/Http/Controllers/Admin/Settings/DatabaseSettingController.php' => [],
         'app/Services/Catalog/ProductCodeIndex.php' => ['products'],
+        // The account of one customer, closed at their word: what goes is said table by table in RecordsOfACustomer, where the books of a sale stay. The lines of an
+        // order are named there to be handed out, and go only with an order, which never goes.
+        'app/Services/Privacy/ForgetsACustomer.php' => [
+            'shipping_addresses', 'carts', 'cart_shippings', 'wishlists', 'product_compares', 'restock_product_customers', 'shop_followers', 'profile_followers', 'recent_searches', 'notification_seens',
+            'abandoned_cart_reminders', 'customer_messages', 'customer_registration_claims', 'chattings', 'support_tickets', 'support_ticket_convs', 'subscriptions',
+            'phone_or_email_verifications', 'password_resets', 'contacts',
+        ],
         'app/Services/Shipping/CrossBorderRouteRateBook.php' => [CrossBorderRouteRate::TABLE],
         'app/Services/Staff/StaffCountryAssignments.php' => [StaffCountryScope::TABLE],
         // Undo in Theme Studio takes back the sections and blocks a draft did not hold before.

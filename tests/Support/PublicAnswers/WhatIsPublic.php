@@ -36,7 +36,7 @@ final class WhatIsPublic
             'banners' => ['title', 'sub_title', 'button_text', 'background_color', 'layout', 'mobile_photo'],
             'flash_deals' => ['banner', 'background_color', 'text_color'],
             'coupons' => ['title', 'code'],
-            'notifications' => ['image', 'notification_count', 'storefront_countries'],
+            'notifications' => ['image', 'link', 'notification_count', 'storefront_countries'],
         ]],
         'pages' => ['because' => 'the articles and the help pages', 'columns' => [
             'blogs' => ['click_count'],
@@ -69,7 +69,9 @@ final class WhatIsPublic
             'transaction_ref', 'verification_code',
         ],
         'provider_fulfillments' => ['tracking_number', 'tracking_url'],
-        'refund_requests' => ['refund_reason'],
+        'refund_objections' => ['message', 'shop_answer'],
+        'refund_requests' => ['approved_note', 'refund_reason'],
+        'return_shipments' => ['carrier', 'reference', 'tracking_number'],
         'reviews' => ['comment'],
         'shipping_addresses' => ['address', 'city', 'contact_person_name', 'district', 'email', 'national_address', 'phone', 'state', 'zip'],
         'support_ticket_convs' => ['admin_message', 'customer_message', 'position'],
@@ -95,6 +97,9 @@ final class WhatIsPublic
         'add_fund_bonus_categories' => ['title', 'description', 'bonus_type', 'bonus_amount', 'min_add_money_amount', 'max_bonus_amount'],
         'ai_settings' => ['customer_generate_limit'],
     ];
+
+    /** What the platform tells a shop that is signed in: how many texts the assistant may still write for it. */
+    private const OF_THE_PLATFORM_TO_A_SHOP = ['ai_settings' => ['generate_limit']];
 
     /** Who brings the order, and the number a customer rings them at. */
     private const OF_A_RIDER_TO_WHOM_THEY_DELIVER = ['delivery_men' => ['f_name', 'l_name', 'image', 'country_code', 'phone', 'full_phone']];
@@ -165,6 +170,7 @@ final class WhatIsPublic
                 in_array($address, self::LINES_OF_THEIR_ORDER, true) ? self::FILE_THEY_BOUGHT : [],
                 ...match ($reader) {
                     self::CUSTOMER => [self::OF_THE_PLATFORM_TO_A_CUSTOMER],
+                    self::OTHER_SHOP => [self::OF_THE_PLATFORM_TO_A_SHOP],
                     self::RIDER => [self::OF_THE_SHOP_TO_ITS_RIDER, self::OF_THE_RIDER_THEMSELVES],
                     default => [],
                 },

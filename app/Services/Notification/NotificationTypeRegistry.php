@@ -148,6 +148,8 @@ final class NotificationTypeRegistry
             'email-templates.customer-message' => self::NECESSARY,
             'OrderNewsMail' => self::NECESSARY,
             'BackInStockMail' => self::NECESSARY,
+            // The shop's own goods that run low, to whoever orders them again
+            'LowShelvesMail' => self::NECESSARY,
             'PriceDropMail' => self::MARKETING,
             'ReviewInvitationMail' => self::MARKETING,
             self::ABANDONED_CART_REMINDER => self::MARKETING,

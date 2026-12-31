@@ -4,6 +4,7 @@ namespace Tests\Feature\Security;
 
 use App\Services\Approvals\GuardedAction;
 use App\Services\SalesChannels\Support\SalesChannelSetup;
+use App\Services\Staff\AdminStepUp;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -42,6 +43,7 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
     private const OF_THE_PLATFORM = [
         'POST admin/accounting/odoo/key' => ['/admin/accounting/odoo/key', ['api_key' => 'placeholder']],
         'POST admin/accounting/odoo/settings' => ['/admin/accounting/odoo/settings', ['base_url' => 'https://books.example.test']],
+        'POST admin/advertising/key' => ['/admin/advertising/key', ['type' => 'meta', 'key' => 'placeholder']],
         'POST admin/fulfillment-providers/{provider}' => ['/admin/fulfillment-providers/m5azn', ['password' => 'placeholder']],
         'POST admin/fulfillment-providers/{provider}/webhook-secret' => ['/admin/fulfillment-providers/m5azn/webhook-secret', []],
         'POST admin/meta-app/store' => ['/admin/meta-app/store', ['app_type' => 'customer', 'platform' => 'android', 'client_token' => 'placeholder']],
@@ -103,6 +105,17 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
     ];
 
     /**
+     * Who may use the app of the platform, and the second factor they prove themselves with. These two ask for the password in their own handler and every
+     * time: a proof made minutes ago opens neither, and no policy switches the question off.
+     *
+     * @var array<string, array{0: string, 1: array<string, mixed>}>
+     */
+    private const ASKED_EVERY_TIME = [
+        'POST admin/settings/phone-access' => ['/admin/settings/phone-access', ['admin_id' => self::FIRST_ADMIN, 'countries' => ['SA'], 'keys' => ['overview']]],
+        'POST admin/settings/phone-access/{admin}/second-factor' => ['/admin/settings/phone-access/1/second-factor', []],
+    ];
+
+    /**
      * The three on the lists above that name no credential in their code: the address of the books, the e-mail an administrator signs in with, and what a
      * payment provider confirmed for an account, which decides the money the account takes as its credentials do.
      */
@@ -120,6 +133,8 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
         'GET admin/third-party/storage-connection-settings/index' => 'shows the form, and writes which storage is used when none was ever chosen',
         'POST admin/business-settings/delivery-man-settings/delivery-man-settings/update' => 'chooses by which channel a forgotten password is recovered',
         'POST admin/business-settings/vendor-settings/update-vendor-settings' => 'chooses by which channel a forgotten password is recovered',
+        'POST admin/creator-advice/words/{profile}' => 'uses the stored key to write a text, which is shown once and not kept',
+        'POST admin/customer-messages/groups/{message}/try-out' => 'uses the stored accounts to send one message to the employee who asks',
         'POST admin/customer/add' => 'sends the customer a link to choose their own password',
         'POST admin/customer/wallet/add-fund' => 'reads the token of a device to send it a message',
         'POST admin/delivery-man/cash-receive/{id}' => 'reads the token of a device to send it a message',
@@ -129,6 +144,10 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
         'POST admin/notification/index' => 'reads the tokens of devices to send them a message',
         'POST admin/operational-costs/returns/lines/{line}/decide' => 'the token is the number of a form, so that one press counts once',
         'POST admin/orders/delivery-syria/dispatch' => 'uses the stored key to send a parcel',
+        'POST admin/products/approve-status' => 'reads the token of a device to send it a message',
+        'POST admin/products/deny' => 'reads the token of a device to send it a message',
+        'POST admin/profiles/members/invite' => 'makes an account with a password nobody knows; the person chooses one behind the link',
+        'POST admin/profiles/members/{member}/stop' => 'empties what a member signed in with and gives nothing',
         'POST admin/sales-channels/accounts/{account}/product-group/members' => 'uses the stored key to change a listing',
         'POST admin/sales-channels/orders/{mapping}/dispatch' => 'uses the stored key to send a parcel',
         'POST admin/system-setup/login-settings/customer-config-validation' => 'answers whether a key is stored, and stores nothing',
@@ -156,7 +175,7 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
     public function test_every_write_of_a_credential_is_on_the_list_and_the_list_says_nothing_untrue(): void
     {
         $found = array_keys((new CredentialWriteScanner())->writes());
-        $listed = [...array_keys(self::OF_THE_PLATFORM), ...array_keys(self::OF_ONE_PERSON)];
+        $listed = [...array_keys(self::OF_THE_PLATFORM), ...array_keys(self::OF_ONE_PERSON), ...array_keys(self::ASKED_EVERY_TIME)];
 
         $this->assertSame([], array_values(array_diff($found, $listed, array_keys(self::NAMES_ONE_AND_STORES_NONE))),
             'These writes of the panel name a credential and are on no list. One that stores it asks for the password, by `admin_step_up` on its route and'
@@ -203,6 +222,27 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
             ->assertForbidden()->assertJsonPath('code', 'step_up_required'));
 
         $this->assertSame([], $this->whatWasStoredBy(statements: $statements));
+    }
+
+    /** @return array<string, array{0: string, 1: string, 2: array<string, mixed>}> */
+    public static function everyWriteThatAsksEveryTime(): array
+    {
+        return self::driven(writes: self::ASKED_EVERY_TIME);
+    }
+
+    /** @param array<string, mixed> $sent */
+    #[DataProvider('everyWriteThatAsksEveryTime')]
+    public function test_a_proof_made_a_moment_ago_and_a_policy_that_is_off_open_none_of_these(string $method, string $address, array $sent): void
+    {
+        config(['gcc.staff.step_up.enabled' => false]);
+        $justProved = [AdminStepUp::SESSION_KEY => ['admin' => $this->asker, 'at' => now()->getTimestamp()]];
+
+        foreach ([[], [AdminStepUp::PASSWORD_FIELD => 'another']] as $typed) {
+            $statements = $this->statementsOf(fn () => $this->withSession($justProved)->sent(method: $method, address: $address, sent: $sent + $typed)
+                ->assertRedirect(route('admin.settings.phone-access.index')));
+
+            $this->assertSame([], $this->whatWasStoredBy(statements: $statements));
+        }
     }
 
     /** @param array<string, mixed> $sent */

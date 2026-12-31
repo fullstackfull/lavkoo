@@ -62,6 +62,7 @@ const ALSO_RELIES_ON = [
 /** @var array<string, string> migration => why it may rightly add nothing to a database that has everything it relies on */
 const MAY_ADD_NOTHING = [
     '2026_12_12_100000_add_country_unique_codes_to_products' => 'its index waits for the country-scoped codes switch; gcc:catalog:code-readiness --apply builds it afterwards',
+    '2027_05_05_110000_let_every_shop_keep_the_barcode_of_an_article' => 'it replaces the index that held a barcode once in a country, and does nothing where that index was never laid',
 ];
 
 /** The columns one migration places something after, indexes or changes: they have to be there. */

@@ -81,7 +81,10 @@ class LedgerWritersAskForAttributionTest extends TestCase
         // the cashier takes, `order` for the stamp that names the sale it paid for -- is passed once, where the sale is written,
         // and neither point-of-sale controller passes any origin at all now.
         'app/Services/Pos/TillSaleWriter.php' => ['by', 'order'],
-        'app/Http/Controllers/Vendor/Order/OrderController.php' => ['order', 'order'],
+        'app/Http/Controllers/Vendor/Order/OrderController.php' => ['order'],
+        // What an edited order gives back to the wallet is credited by one service for the seller panel and the seller app, so its origin is
+        // passed there once.
+        'app/Services/Orders/SettlingAnEditedOrder.php' => ['order'],
         'app/Http/Controllers/Vendor/RefundController.php' => ['refund'],
         // The two seller-API routes, added when `refunded` was given the branch and the points both panels have: the kind is `refund`,
         // the same kind the two panels and `RefundStatusService` pass, because what stands behind the movement is the refund request.

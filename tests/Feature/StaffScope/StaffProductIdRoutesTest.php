@@ -3,8 +3,12 @@
 namespace Tests\Feature\StaffScope;
 
 use App\Http\Controllers\Admin\Marketplace\ProductModerationController;
+use App\Http\Controllers\Admin\Marketplace\ProductChangeController;
+use App\Http\Controllers\Admin\Product\ProductArchiveController;
 use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Product\ProductController;
+use App\Http\Controllers\Admin\Product\ProductSheetController;
+use App\Http\Controllers\Admin\Product\ProductsInBulkController;
 use App\Http\Middleware\ActivationCheckMiddleware;
 use App\Http\Middleware\ApplySeoRedirects;
 use App\Http\Middleware\DetectMobile;
@@ -183,7 +187,10 @@ class StaffProductIdRoutesTest extends TestCase
 
         $this->assertSame(['input', 'inputs', 'list', 'new', 'none', 'restock', 'route', 'variation'], $kinds);
         $this->assertSame(
-            [ProductModerationController::class, ProductController::class, ProductDestinationPermissionController::class],
+            [
+                ProductChangeController::class, ProductModerationController::class, ProductArchiveController::class, ProductController::class, ProductSheetController::class,
+                ProductsInBulkController::class, ProductDestinationPermissionController::class,
+            ],
             $controllers,
         );
         // 45 since the product-identity lane added POST admin/products/copy-to-country/{id}, which is a route of a covered controller and so
@@ -191,8 +198,10 @@ class StaffProductIdRoutesTest extends TestCase
         // (H1-03, H1-04) joined slice 1: its two actions take the product id in the request, so the walk below exercises both with a
         // foreign product and proves each answers like a product that does not exist. 48 since the file of a product opens beside the list
         // (GET admin/products/quick-view/{id}), which names the product in the route and answers a foreign one the same way. 49 since the price a
-        // customer will read is shown while a product is still being made (GET admin/products/price-as-met), which names no product.
-        $this->assertCount(49, $this->coveredRoutes());
+        // customer will read is shown while a product is still being made (GET admin/products/price-as-met), which names no product. 66 since
+        // what a seller wants changed on a product, the deleted products, the products as a sheet and one change for many products came: the first
+        // names its product in the route, the others list products or name a work, a sheet or a deleted product, whose owner the action asks itself.
+        $this->assertCount(66, $this->coveredRoutes());
     }
 
     // ---- a restricted employee ---------------------------------------------------------------------------------------------------
