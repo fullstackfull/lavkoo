@@ -128,7 +128,7 @@ A "campaign" here is a link or a code of the person. Fewer than `links.least` or
 |---|---|---|---|
 | Website, home page, search, page of a product, theme editor, map of the site | Built | | `ThePeopleOfTheShopStandElsewhereTooTest`, `the_map_of_the_shop_names_the_pages_only_while_they_are_there` |
 | Customer app | Built | `features/identities` | `TheAppIsToldOfTheProfilesTest`, `TheAppIsToldOfTheSmallShopsTest`; customer app `the_people_and_shops_test` |
-| Links open the app | Part | `/go/CODE` does; addresses such as `/creators/...` are in the file for Apple devices with `open_app.on`, for an app that knows them | `an_app_is_told_whose_link_it_opened_and_is_counted_only_after_a_yes` |
+| Links open the app | Part | `/go/CODE` does; addresses such as `/creators/...` are in the file for Apple devices with `open_app.on`, and the customer app opens the page of whoever the server names. Not yet in the Android manifest, so on Android a link from outside opens the browser | `an_app_is_told_whose_link_it_opened_and_is_counted_only_after_a_yes` |
 | An app for the administration | Part | the administration works in the panel; the apps do not manage profiles | |
 | Right to left, dark, less motion, a phone | Built | the kit of the website and of the apps | customer and seller app: the pages are laid out at 320 to 390 points in both directions |
 | Changes are recorded | Built | `AuditLogger` | `what_is_published_is_kept_recorded_and_can_be_brought_back` |
