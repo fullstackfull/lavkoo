@@ -68,7 +68,7 @@ final class ProgrammeMigrations
                 $present = $columnsOf($table);
 
                 if ($present === []) {
-                    $missing[$table] = "table {$table} (needed first by {$migration})";
+                    $missing[$table] ??= "table {$table} (needed first by {$migration})";
                     continue;
                 }
 
