@@ -12,6 +12,7 @@ use App\Services\Features\FeatureState;
 use App\Services\Features\FeatureStates;
 use App\Services\Features\FeatureSwitch;
 use App\Services\Features\FeatureTurn;
+use App\Services\Features\ShippedFeatures;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -273,6 +274,52 @@ class OnePageSaysHowEveryFeatureStandsTest extends ProfilesOfTheWholeShopTestCas
         foreach (['business_mode', 'wallet_status', 'guest_checkout', 'seller_registration', 'loyalty_point_status'] as $flat) {
             $this->assertArrayHasKey($flat, $told);
         }
+    }
+
+    /** Off for every shop that says nothing, on for one that came with it, and the owner has the last word. */
+    public function test_buying_on_one_page_follows_the_profile_of_the_shop_until_the_owner_decides(): void
+    {
+        $this->assertFalse($this->told()['features'][ShippedFeatures::ORDER_ON_ONE_PAGE]);
+
+        config(['home.features' => [ShippedFeatures::ORDER_ON_ONE_PAGE]]);
+        $this->assertTrue($this->told()['features'][ShippedFeatures::ORDER_ON_ONE_PAGE]);
+        $this->assertSame([FeatureSwitch::SHIPS_ON], $this->why(ShippedFeatures::ORDER_ON_ONE_PAGE));
+
+        $this->switch(ShippedFeatures::ORDER_ON_ONE_PAGE, 'off');
+        $this->assertFalse($this->told()['features'][ShippedFeatures::ORDER_ON_ONE_PAGE]);
+
+        config(['home.features' => []]);
+        $this->switch(ShippedFeatures::ORDER_ON_ONE_PAGE, 'on');
+        $this->assertTrue($this->told()['features'][ShippedFeatures::ORDER_ON_ONE_PAGE]);
+    }
+
+    public function test_both_apps_have_a_list_of_their_own_in_one_block_with_a_version(): void
+    {
+        $told = $this->told();
+        $block = $told['capabilities'];
+
+        $this->assertSame(FeatureStates::VERSION, $block['version']);
+        $this->assertSame($told['features'], $block['customers']);
+        foreach (['outside_sellers', 'seller_till', 'seller_registration', 'brands', 'coupon_limits'] as $key) {
+            $this->assertIsBool($block['sellers'][$key], $key);
+        }
+        $this->assertArrayNotHasKey('wallet', $block['sellers']);
+        foreach (array_keys($block['sellers']) as $key) {
+            $this->assertNotContains(FeatureRegistry::of($key)->group, ['safety', 'connections', 'papers'], $key);
+        }
+
+        $this->switch('seller_registration', 'off');
+        $this->assertFalse($this->told()['capabilities']['sellers']['seller_registration']);
+    }
+
+    public function test_what_has_to_be_ready_first_is_said_while_a_protection_is_off(): void
+    {
+        config(['gcc.staff.step_up.enabled' => false]);
+        $first = translate(FeatureRegistry::of('password_again')->first);
+        $this->asTheOwner()->get(self::PAGE)->assertSee($first);
+
+        config(['gcc.staff.step_up.enabled' => true]);
+        $this->asTheOwner()->get(self::PAGE)->assertDontSee($first);
     }
 
     /** @return array<string, mixed> */
