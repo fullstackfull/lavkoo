@@ -20,10 +20,13 @@ use App\Services\Odoo\Data\OdooOperation;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
+use App\Services\Odoo\Engine\Discovery;
 use App\Services\Odoo\Engine\HearingRun;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
 use App\Services\SalesChannels\Support\ChannelOperations;
 use Closure;
+use GuzzleHttp\Exception\ConnectException;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
@@ -49,7 +52,7 @@ class AgainstARealOdooTest extends OdooEngineTestCase
         $this->assertSame('127.0.0.1', parse_url($this->lab['base_url'], PHP_URL_HOST));
 
         // The Odoo in memory steps aside for this one address.
-        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::swap(new HttpFactory());
         $this->declareWrites(
             new OdooOperation(name: 'partners.create', domain: OdooDomain::Partners, model: 'res.partner', method: 'create'),
             new OdooOperation(name: 'partners.change', domain: OdooDomain::Partners, model: 'res.partner', method: 'write'),
@@ -59,6 +62,17 @@ class AgainstARealOdooTest extends OdooEngineTestCase
         );
         $this->scope = $this->openOdooScope($this->labConnection(), companyId: $this->lab['companies']['north']);
         $this->setOdooPolicy($this->scope, OdooDomain::Partners, SyncDirection::Both, ['batch_size' => 3]);
+    }
+
+    public function test_a_look_finds_the_companies_the_warehouses_and_what_the_user_may_do(): void
+    {
+        $found = app(Discovery::class)->look($this->scope->accountId)->found;
+
+        $this->assertContains($this->lab['companies']['north'], array_column($found['companies'], 'id'));
+        $this->assertContains($this->lab['companies']['north'], array_column($found['warehouses'], 'company'));
+        $this->assertSame(['read' => true, 'create' => true, 'write' => true], $found['rights']['sale.order']);
+        $account = SalesChannelAccount::query()->withoutGlobalScopes()->findOrFail($this->scope->accountId);
+        $this->assertFalse(app(OdooClient::class)->mayDo($account, 'res.groups', 'write', (int) $found['version'])->value);
     }
 
     private function labConnection(): SalesChannelAccount
@@ -163,7 +177,7 @@ class AgainstARealOdooTest extends OdooEngineTestCase
             $isIt = str_ends_with($request->getUri()->getPath(), '/' . $method) || str_contains((string) $request->getBody(), "<string>{$method}</string>");
 
             return $isIt
-                ? $next($request, $options)->then(static fn () => throw new \GuzzleHttp\Exception\ConnectException('cURL error 28: Operation timed out', $request))
+                ? $next($request, $options)->then(static fn () => throw new ConnectException('cURL error 28: Operation timed out', $request))
                 : $next($request, $options);
         });
     }

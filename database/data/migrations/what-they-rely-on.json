@@ -2967,5 +2967,20 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_07_01_100100_hear_a_hint_of_odoo_and_keep_what_a_preview_found": {
+        "creates": [],
+        "adds": [
+            "notice_key",
+            "hinted_at",
+            "preview"
+        ],
+        "relies_on": {
+            "odoo_connections": [],
+            "odoo_cursors": [],
+            "odoo_policies": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

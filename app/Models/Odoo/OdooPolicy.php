@@ -11,5 +11,5 @@ class OdooPolicy extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['scope_id' => 'integer', 'starts_on' => 'date:Y-m-d', 'batch_size' => 'integer', 'every_minutes' => 'integer', 'fields' => 'array', 'operations' => 'array', 'settings' => 'array', 'version' => 'integer', 'previewed_at' => 'datetime'];
+    protected $casts = ['scope_id' => 'integer', 'starts_on' => 'date:Y-m-d', 'batch_size' => 'integer', 'every_minutes' => 'integer', 'fields' => 'array', 'operations' => 'array', 'settings' => 'array', 'version' => 'integer', 'previewed_at' => 'datetime', 'preview' => 'array'];
 }

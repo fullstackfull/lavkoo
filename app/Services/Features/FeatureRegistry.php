@@ -295,7 +295,7 @@ final class FeatureRegistry
             ], page: ['admin.third-party.delivery-syria']),
             new Feature(key: 'sales_channels', group: 'connections', reach: [Feature::PANEL], switch: FeatureSwitch::server('sales_channels.enabled', 'SALES_CHANNELS_ENABLED'), needs: [
                 Need::database('sales_channel_accounts'),
-                Need::given(static fn (): bool => SalesChannelAccount::query()->where('channel', '!=', OdooConnections::CHANNEL)->exists(), 'needs_an_account_at_the_other_shop'),
+                Need::given(static fn (): bool => SalesChannelAccount::query()->whereNotIn('channel', OdooConnections::CHANNELS)->exists(), 'needs_an_account_at_the_other_shop'),
             ], page: ['admin.sales-channels.index']),
             new Feature(key: 'odoo', group: 'connections', reach: [Feature::PANEL], switch: FeatureSwitch::server('odoo.enabled', 'ODOO_ENABLED'), needs: [
                 Need::database('odoo_account_mappings', 'odoo_posting_queue', 'sales_channel_accounts'),
