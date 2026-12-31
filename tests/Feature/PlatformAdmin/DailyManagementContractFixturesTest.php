@@ -45,15 +45,27 @@ class DailyManagementContractFixturesTest extends PlatformAdminTestCase
 
     private string $token;
 
+    private string $zoneOfTheOthers;
+
     protected function setUp(): void
     {
         parent::setUp();
 
+        // The files say hours of one zone, whichever a test before this one left behind.
+        $this->zoneOfTheOthers = date_default_timezone_get();
+        date_default_timezone_set(config('app.timezone'));
         $this->travelTo('2026-11-17 12:00:00');
         Storage::fake('public');
         $this->buildDailyManagementWorld();
         $this->token = $this->operator()['token'];
         $this->withHeader('Accept-Language', 'en');
+    }
+
+    protected function tearDown(): void
+    {
+        date_default_timezone_set($this->zoneOfTheOthers);
+
+        parent::tearDown();
     }
 
     public function test_the_reads_answer_what_the_committed_files_say(): void
