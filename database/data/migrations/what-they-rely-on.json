@@ -2562,8 +2562,13 @@
             "words_normalized"
         ],
         "relies_on": {
-            "product_search_index": [],
-            "product_tag": []
+            "product_search_index": [
+                "name_normalized",
+                "text_normalized"
+            ],
+            "product_tag": [
+                "product_id"
+            ]
         },
         "changes_structure": true,
         "may_add_nothing": null
