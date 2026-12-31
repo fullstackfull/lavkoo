@@ -1,0 +1,41 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/** What an employee is still writing in the settings of paying, and when a merchant account was last looked at. Neither holds a key of a provider. */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (!Schema::hasTable('payment_settings_drafts')) {
+            Schema::create('payment_settings_drafts', static function (Blueprint $table): void {
+                $table->id();
+                $table->unsignedBigInteger('admin_id')->unique('payment_settings_drafts_admin_unique');
+                $table->unsignedInteger('based_on')->default(0);
+                $table->longText('content');
+                $table->timestamps();
+            });
+        }
+
+        if (!Schema::hasTable('payment_account_checks')) {
+            Schema::create('payment_account_checks', static function (Blueprint $table): void {
+                $table->id();
+                $table->unsignedBigInteger('account_id')->unique('payment_account_checks_account_unique');
+                // False where only the shape of the fields was looked at and no provider was called.
+                $table->boolean('asked');
+                $table->boolean('passed');
+                $table->string('words', 191);
+                $table->unsignedBigInteger('admin_id')->nullable();
+                $table->timestamps();
+            });
+        }
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('payment_account_checks');
+        Schema::dropIfExists('payment_settings_drafts');
+    }
+};
