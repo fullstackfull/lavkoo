@@ -554,25 +554,31 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         });
     });
 
-    Route::group(['prefix' => 'products/sheet', 'as' => 'products.sheet.', 'middleware' => ['module:catalog', 'money.market'], 'controller' => ProductSheetController::class], function () {
-        Route::get('products', 'export')->name('export');
-        Route::get('{work}', 'show')->name('show');
-        Route::post('{work}/begin', 'begin')->name('begin');
-        Route::post('{work}/go-on', 'goOn')->name('go-on');
-        Route::get('{work}/refused', 'refused')->name('refused');
+    Route::group(['prefix' => 'products/sheet', 'as' => 'products.sheet.', 'middleware' => ['module:catalog', 'money.market']], function () {
+        Route::controller(ProductSheetController::class)->group(function () {
+            Route::get('products', 'export')->name('export');
+            Route::get('{work}', 'show')->name('show');
+            Route::post('{work}/begin', 'begin')->name('begin');
+            Route::post('{work}/go-on', 'goOn')->name('go-on');
+            Route::get('{work}/refused', 'refused')->name('refused');
+        });
     });
 
-    Route::group(['prefix' => 'products/deleted', 'as' => 'products.archive.', 'middleware' => ['module:catalog', 'money.market'], 'controller' => ProductArchiveController::class], function () {
-        Route::get('/', 'index')->name('index');
-        Route::post('{archived}/restore', 'restore')->name('restore');
+    Route::group(['prefix' => 'products/deleted', 'as' => 'products.archive.', 'middleware' => ['module:catalog', 'money.market']], function () {
+        Route::controller(ProductArchiveController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('{archived}/restore', 'restore')->name('restore');
+        });
     });
-    Route::group(['prefix' => 'products/in-bulk', 'as' => 'products.in-bulk.', 'middleware' => ['module:catalog', 'money.market'], 'controller' => ProductsInBulkController::class], function () {
-        Route::get('/', 'create')->name('create');
-        Route::post('/', 'store')->name('store');
-        Route::post('preview', 'preview')->name('preview');
-        Route::get('{work}', 'show')->name('show');
-        Route::post('{work}/go-on', 'goOn')->name('go-on');
-        Route::post('{work}/take-back', 'takeBack')->name('take-back');
+    Route::group(['prefix' => 'products/in-bulk', 'as' => 'products.in-bulk.', 'middleware' => ['module:catalog', 'money.market']], function () {
+        Route::controller(ProductsInBulkController::class)->group(function () {
+            Route::get('/', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::post('preview', 'preview')->name('preview');
+            Route::get('{work}', 'show')->name('show');
+            Route::post('{work}/go-on', 'goOn')->name('go-on');
+            Route::post('{work}/take-back', 'takeBack')->name('take-back');
+        });
     });
 
     Route::group(['prefix' => 'products', 'as' => 'products.'], function () {

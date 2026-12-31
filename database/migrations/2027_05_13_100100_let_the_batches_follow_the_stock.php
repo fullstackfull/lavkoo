@@ -21,9 +21,10 @@ return new class extends Migration {
                 Schema::table('product_batches', static fn (Blueprint $table) => $table->unsignedBigInteger('warehouse_id')->nullable()->index('pb_warehouse_idx'));
             }
             if (Schema::hasColumn('product_batches', 'seller_id') && Schema::hasColumns('products', ['added_by', 'user_id'])) {
-                DB::table('product_batches')->whereNull('seller_id')
-                    ->whereIn('product_id', DB::table('products')->where('added_by', 'seller')->select('id'))
-                    ->update(['seller_id' => DB::raw('(SELECT user_id FROM products WHERE products.id = product_batches.product_id)')]);
+                $ofSellers = DB::table('products')->where('added_by', 'seller')->whereIn('id', DB::table('product_batches')->whereNull('seller_id')->select('product_id'));
+                foreach ($ofSellers->pluck('user_id', 'id') as $productId => $sellerId) {
+                    DB::table('product_batches')->whereNull('seller_id')->where('product_id', $productId)->update(['seller_id' => $sellerId]);
+                }
             }
         }
 

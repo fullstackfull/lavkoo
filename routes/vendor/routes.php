@@ -209,12 +209,14 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
 
                     Route::post('load-more-brands', 'loadMoreBrands')->name('load-more-brands');
                 });
-                Route::group(['prefix' => 'sheet', 'as' => 'sheet.', 'controller' => ProductSheetController::class], function () {
-                    Route::get('products', 'export')->name('export');
-                    Route::get('{work}', 'show')->name('show');
-                    Route::post('{work}/begin', 'begin')->name('begin');
-                    Route::post('{work}/go-on', 'goOn')->name('go-on');
-                    Route::get('{work}/refused', 'refused')->name('refused');
+                Route::group(['prefix' => 'sheet', 'as' => 'sheet.'], function () {
+                    Route::controller(ProductSheetController::class)->group(function () {
+                        Route::get('products', 'export')->name('export');
+                        Route::get('{work}', 'show')->name('show');
+                        Route::post('{work}/begin', 'begin')->name('begin');
+                        Route::post('{work}/go-on', 'goOn')->name('go-on');
+                        Route::get('{work}/refused', 'refused')->name('refused');
+                    });
                 });
             });
 
