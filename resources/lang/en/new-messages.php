@@ -25116,4 +25116,8 @@ return [
 	'features_connections' => 'Connections',
 	'features_safety' => 'Safety',
 	'your_sign_in_is_over_sign_in_again' => 'Your sign-in is over. Sign in again.',
+	'the_connection_is_back' => 'The connection is back',
+	'in_the_other_languages' => 'In the other languages',
+	'what_is_written_on_the_picture' => 'What is written on the picture',
+	'a_second_line' => 'A second line',
 ];

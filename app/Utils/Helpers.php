@@ -93,9 +93,9 @@ class Helpers
     public static function getShippingMethods($seller_id, $type)
     {
         if ($type == 'admin') {
-            return ShippingMethod::where(['status' => 1])->where(['creator_type' => 'admin'])->forStorefront()->get();
+            return ShippingMethod::where(['status' => 1])->where(['creator_type' => 'admin'])->forStorefront()->with('translations')->get()->map->forItsReader();
         } else {
-            return ShippingMethod::where(['status' => 1])->where(['creator_id' => $seller_id, 'creator_type' => $type])->forStorefront()->get();
+            return ShippingMethod::where(['status' => 1])->where(['creator_id' => $seller_id, 'creator_type' => $type])->forStorefront()->with('translations')->get()->map->forItsReader();
         }
     }
 

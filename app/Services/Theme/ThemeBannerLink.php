@@ -367,7 +367,7 @@ class ThemeBannerLink
         }
 
         try {
-            return Banner::with('storage')
+            return Banner::with(['storage', 'translations'])
                 ->whereIn('id', $bannerIds)
                 ->get()
                 ->keyBy('id')
@@ -379,9 +379,9 @@ class ThemeBannerLink
                         ? getStorageImages(path: $banner->mobile_photo_full_url, type: 'banner')
                         : null,
                     'link'         => $banner->url,
-                    'title'        => $banner->title,
-                    'subtitle'     => $banner->sub_title,
-                    'button_text'  => $banner->button_text,
+                    'title'        => $banner->said('title'),
+                    'subtitle'     => $banner->said('sub_title'),
+                    'button_text'  => $banner->said('button_text'),
                     'background'   => $banner->background_color,
                     // What the banner POINTS AT, structurally — the Banner Setup form's own
                     // resource picker. This is what lets an API tile say "I open product 41"

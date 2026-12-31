@@ -464,6 +464,6 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
         }
 
         // Copies, because the pages came out of the cache the website reads the same rows from.
-        return $businessPages->map(static fn (BusinessPage $page): BusinessPage => (clone $page)->setAttribute('title', nameForItsReaders($page->title)))->values();
+        return $businessPages->map(static fn (BusinessPage $page): BusinessPage => (clone $page)->setAttribute('title', nameForItsReaders($page->said('title')))->unsetRelation('translations'))->values();
     }
 }

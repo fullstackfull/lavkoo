@@ -26,6 +26,8 @@ use Illuminate\Testing\TestResponse;
  */
 trait BuildsStorefrontLegalPages
 {
+    use BuildsTranslations;
+
     use BuildsStorefrontCatalog;
     use BuildsStorefrontLegalDocuments;
 
@@ -36,6 +38,7 @@ trait BuildsStorefrontLegalPages
 
     protected function buildBusinessPageTables(): void
     {
+        $this->buildTranslationsTable();
         foreach (['business_settings', 'guest_users', 'business_pages', 'attachments', 'robots_meta_contents'] as $table) {
             Schema::dropIfExists($table);
         }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Profile\SaysInLanguages;
 use App\Models\Seller;
 use App\Models\Scopes\StaffCountryShippingScope;
 use App\Services\Storefront\StorefrontShippingMethods;
@@ -27,6 +28,10 @@ use Illuminate\Support\Carbon;
  */
 class ShippingMethod extends Model
 {
+    use SaysInLanguages;
+
+    public const WORDS = ['title', 'duration'];
+
     /**
      * What an order-wise delivery charge may be set to. Its six writers -- the two panels' FormRequests and the seller app's four routes --
      * every one asked `numeric` and not one asked for a bound, so a charge below zero was stored as typed and came off the bill:

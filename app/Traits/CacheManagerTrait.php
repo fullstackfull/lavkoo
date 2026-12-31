@@ -42,7 +42,7 @@ trait CacheManagerTrait
     public function cacheBannerTable($bannerType = null, $dataLimit = null)
     {
         $banners = Cache::remember(storefrontCacheKey(key: CACHE_BANNER_TABLE), CACHE_FOR_3_HOURS, function () {
-            return Banner::with(['storage'])->where(['published' => 1, 'theme' => theme_root_path()])->orderBy('id', 'desc')->latest('created_at')->get();
+            return Banner::with(['storage', 'translations'])->where(['published' => 1, 'theme' => theme_root_path()])->orderBy('id', 'desc')->latest('created_at')->get();
         });
         if ($bannerType && $dataLimit) {
             return $banners?->where('banner_type', $bannerType)->take($dataLimit);
@@ -583,7 +583,7 @@ trait CacheManagerTrait
         $storefrontPages = app(StorefrontLegalPages::class);
 
         return Cache::remember($storefrontPages->listCacheKey(), $storefrontPages->listCacheLifetime(), function () use ($storefrontPages) {
-            return $storefrontPages->listShownInStorefront(BusinessPage::where('status', 1)->with(['banner'])->get());
+            return $storefrontPages->listShownInStorefront(BusinessPage::where('status', 1)->with(['banner', 'translations'])->get());
         });
     }
 

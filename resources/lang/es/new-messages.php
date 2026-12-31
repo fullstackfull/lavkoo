@@ -21596,4 +21596,8 @@ return [
 	'features_connections' => 'Conexiones',
 	'features_safety' => 'Seguridad',
 	'your_sign_in_is_over_sign_in_again' => 'Tu sesión ha terminado. Inicia sesión de nuevo.',
+	'the_connection_is_back' => 'La conexión ha vuelto',
+	'in_the_other_languages' => 'En los demás idiomas',
+	'what_is_written_on_the_picture' => 'Lo que se lee sobre la imagen',
+	'a_second_line' => 'Una segunda línea',
 ];

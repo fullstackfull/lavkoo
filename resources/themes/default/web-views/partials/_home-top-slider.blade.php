@@ -6,7 +6,7 @@
             'banner_id' => (int) $banner['id'],
             'image' => getStorageImages(path: $banner->photo_full_url, type: 'banner'),
             'image_mobile' => $banner->mobile_photo ? getStorageImages(path: $banner->mobile_photo_full_url, type: 'banner') : null,
-            'image_alt' => $banner['title'] ?: translate('banner'),
+            'image_alt' => $banner->said('title') ?: translate('banner'),
             'link' => $__market->linkOnThisPage(link: $banner['url']),
             'overlay' => 0,
         ])->all();

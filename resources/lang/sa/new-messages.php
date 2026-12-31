@@ -22588,4 +22588,8 @@ ____________________________________________________on_search_engines_and_see_th
 	'features_connections' => 'الربط مع الشركات',
 	'features_safety' => 'الأمان',
 	'your_sign_in_is_over_sign_in_again' => 'انتهى تسجيل دخولك. سجّل الدخول من جديد.',
+	'the_connection_is_back' => 'عاد الاتصال بالإنترنت',
+	'in_the_other_languages' => 'بلغات المتجر الأخرى',
+	'what_is_written_on_the_picture' => 'ما يُكتب على الصورة',
+	'a_second_line' => 'سطر ثانٍ',
 ];

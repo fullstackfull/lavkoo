@@ -14270,4 +14270,8 @@ return [
 	'features_connections' => 'जुड़ाव',
 	'features_safety' => 'सुरक्षा',
 	'your_sign_in_is_over_sign_in_again' => 'आपका साइन-इन समाप्त हो गया है। फिर से साइन इन करें।',
+	'the_connection_is_back' => 'इंटरनेट कनेक्शन वापस आ गया है',
+	'in_the_other_languages' => 'दूसरी भाषाओं में',
+	'what_is_written_on_the_picture' => 'तस्वीर पर क्या लिखा है',
+	'a_second_line' => 'दूसरी पंक्ति',
 ];

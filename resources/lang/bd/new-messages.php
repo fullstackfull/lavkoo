@@ -14419,4 +14419,8 @@ return [
 	'features_connections' => 'সংযোগ',
 	'features_safety' => 'নিরাপত্তা',
 	'your_sign_in_is_over_sign_in_again' => 'আপনার সাইন-ইনের মেয়াদ শেষ। আবার সাইন ইন করুন।',
+	'the_connection_is_back' => 'ইন্টারনেট সংযোগ ফিরে এসেছে',
+	'in_the_other_languages' => 'অন্য ভাষাগুলোতে',
+	'what_is_written_on_the_picture' => 'ছবির উপর যা লেখা থাকে',
+	'a_second_line' => 'দ্বিতীয় লাইন',
 ];

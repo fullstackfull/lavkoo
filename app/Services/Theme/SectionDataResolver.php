@@ -506,7 +506,7 @@ class SectionDataResolver
             // creation order — so a section shows the banners in the arrangement the merchant sees in
             // their built-in slot.
             $placement = app(BannerPlacementService::class);
-            $cards = fn () => $placement->narrowToTheStorefront(banners: $ofTheType()->with(['storage']))
+            $cards = fn () => $placement->narrowToTheStorefront(banners: $ofTheType()->with(['storage', 'translations']))
                 ->orderBy('priority')
                 ->orderBy('id')
                 ->take($this->bounded($limit, 24));
@@ -544,10 +544,10 @@ class SectionDataResolver
             'image_mobile' => $banner->mobile_photo
                 ? getStorageImages(path: $banner->mobile_photo_full_url, type: 'banner')
                 : null,
-            'title'       => $banner->title,
-            'subtitle'    => $banner->sub_title,
+            'title'       => $banner->said('title'),
+            'subtitle'    => $banner->said('sub_title'),
             'link'        => app(StorefrontPathPrefix::class)->linkOnThisPage(link: $banner->url),
-            'button_text' => $banner->button_text,
+            'button_text' => $banner->said('button_text'),
             'background'  => $banner->background_color,
             'badge'       => null,
             // Keys the slide-shaped renderers read; a dashboard banner has no per-slide styling,
@@ -904,10 +904,10 @@ class SectionDataResolver
                         'image_mobile' => $row->mobile_photo
                             ? getStorageImages(path: $row->mobile_photo_full_url, type: 'banner')
                             : null,
-                        'title'       => $row->title,
-                        'subtitle'    => $row->sub_title,
+                        'title'       => $row->said('title'),
+                        'subtitle'    => $row->said('sub_title'),
                         'link'        => app(StorefrontPathPrefix::class)->linkOnThisPage(link: $row->url),
-                        'button_text' => $row->button_text,
+                        'button_text' => $row->said('button_text'),
                     ]
                     : null;
             }

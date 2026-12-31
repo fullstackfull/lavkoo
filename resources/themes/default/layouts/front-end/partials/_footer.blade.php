@@ -100,7 +100,7 @@
                 <summary>{{ translate('important_links') }}<x-lk.icon name="chevron-down" /></summary>
                 <ul>
                     @foreach ($__pages->where('default_status', 1)->take(6) as $businessPage)
-                        <li><a href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">{{ Str::limit(nameForItsReaders($businessPage['title']), 32, '...') }}</a></li>
+                        <li><a href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">{{ Str::limit(nameForItsReaders($businessPage->said('title')), 32, '...') }}</a></li>
                     @endforeach
                     <li><a href="{{ route('track-order.index') }}">{{ translate('track_order') }}</a></li>
                 </ul>
@@ -157,7 +157,7 @@
             @if (count($__pages->where('default_status', 0)))
                 <ul class="lk-foot__more">
                     @foreach ($__pages->where('default_status', 0)->take(4) as $businessPage)
-                        <li><a href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">{{ Str::limit(nameForItsReaders($businessPage['title']), 24, '...') }}</a></li>
+                        <li><a href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">{{ Str::limit(nameForItsReaders($businessPage->said('title')), 24, '...') }}</a></li>
                     @endforeach
                 </ul>
             @endif

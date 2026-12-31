@@ -4,7 +4,7 @@
     $__department = $__brand ? null : ($categoryPageHeader['category'] ?? null);
     $__banner = $__brand ? ($brandPageHeader['banner'] ?? null) : ($categoryPageHeader['banner'] ?? null);
     $__title = $__brand['name'] ?? $__department['name'] ?? $pageTitleContent;
-    $__words = $text ?: ($__banner['sub_title'] ?? '');
+    $__words = $text ?: (string) $__banner?->said('sub_title');
     $__hasPicture = !empty($campaign['image']) || !empty($campaign['image_mobile']);
     $__link = $campaign['link'] ?? null;
     $__tag = $__hasPicture && $__link ? 'a' : 'div';

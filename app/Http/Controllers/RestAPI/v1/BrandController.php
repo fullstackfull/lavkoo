@@ -49,8 +49,8 @@ class BrandController extends Controller
             ],
             'banner' => $banner ? [
                 'id' => $banner['id'],
-                'title' => $banner['title'],
-                'sub_title' => $banner['sub_title'],
+                'title' => $banner->said('title'),
+                'sub_title' => $banner->said('sub_title'),
                 'url' => $banner['url'],
                 'photo_full_url' => $banner->photo_full_url,
                 'mobile_photo_full_url' => $banner->mobile_photo_full_url,

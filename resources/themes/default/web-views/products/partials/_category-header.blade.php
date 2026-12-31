@@ -20,8 +20,8 @@
         <div class="lk-dept__said">
             <x-lk.trail :to="$__way + [$__department['name'] => null]" />
             <h1 class="lk-dept__name" dir="auto">{{ $__department['name'] }}</h1>
-            @if (!empty($__banner['title']) || !empty($__banner['sub_title']))
-                <p class="lk-dept__text" dir="auto">{{ implode(' ', array_filter([$__banner['title'], $__banner['sub_title']])) }}</p>
+            @if ($__banner?->said('title') || $__banner?->said('sub_title'))
+                <p class="lk-dept__text" dir="auto">{{ implode(' ', array_filter([$__banner->said('title'), $__banner->said('sub_title')])) }}</p>
             @endif
         </div>
         @if (!$__banner && $__own)
