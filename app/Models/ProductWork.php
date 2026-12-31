@@ -24,6 +24,9 @@ class ProductWork extends Model
     /** While it is one of these there is something left to do. */
     public const OPEN = [self::WAITING, self::WORKING, self::TAKING_BACK];
 
+    /** Among the settings: why nothing more was done of it before its end. */
+    public const STOPPED_BECAUSE = 'stopped_because';
+
     protected $fillable = ['kind', 'state', 'admin_id', 'seller_id', 'by_name', 'settings', 'total', 'done', 'refused', 'finished_at'];
 
     protected $casts = [
@@ -39,6 +42,11 @@ class ProductWork extends Model
     public function isOpen(): bool
     {
         return in_array($this->state, self::OPEN, true);
+    }
+
+    public function whyItStopped(): ?string
+    {
+        return $this->settings[self::STOPPED_BECAUSE] ?? null;
     }
 
     public function canBeTakenBack(): bool

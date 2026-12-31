@@ -26,13 +26,14 @@ class MemberApproval
         private readonly ProfileSheets $sheets,
         private readonly AuditLogger $audit,
         private readonly MemberLetters $letters,
+        private readonly PeopleOfTheReader $people,
     ) {
     }
 
-    /** How many people wait for a word of the shop. */
+    /** How many people wait for a word of the employee at the screen. */
     public function waiting(): int
     {
-        return ProfileChangeRequest::query()->waiting()->count();
+        return $this->people->narrow(rows: ProfileChangeRequest::query()->waiting(), column: 'seller_id')->count();
     }
 
     /** @return array<string, mixed> what would be put on the page: the parts this person may change today */

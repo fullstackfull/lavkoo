@@ -33,6 +33,10 @@
             </section>
         @endif
 
+        @if ($work->whyItStopped() !== null)
+            <div class="k-word k-word--warning" role="alert"><x-k.icon name="alert" :size="17" /><p><b>{{ translate('it_was_stopped') }}:</b> {{ translate($work->whyItStopped()) }}</p></div>
+        @endif
+
         <x-k.totals :items="[
             ['label' => translate('products'), 'value' => number_format($work->total)],
             ['label' => translate('changed'), 'value' => number_format($work->done)],

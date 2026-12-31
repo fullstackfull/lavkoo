@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Services\Search\ProductSearchIndexer;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -22,6 +23,7 @@ class APageTellsAMachineWhatItShowsTest extends TestCase
 
         Storage::fake('public');
         $this->openTheWholeShop();
+        app(ProductSearchIndexer::class)->rebuild();
     }
 
     protected function tearDown(): void

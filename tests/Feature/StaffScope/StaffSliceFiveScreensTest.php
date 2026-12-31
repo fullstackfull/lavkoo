@@ -85,6 +85,7 @@ class StaffSliceFiveScreensTest extends TestCase
             $table->integer('qty')->default(1);
             $table->string('delivery_status')->nullable();
             $table->longText('product_details')->default(new Expression("('[]')"));
+            $table->string('variant')->nullable();
         });
 
         $this->insertStaffProduct(id: 1, country: 'SA');

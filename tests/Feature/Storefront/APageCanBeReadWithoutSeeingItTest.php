@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Services\Search\ProductSearchIndexer;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Support\Facades\Storage;
@@ -20,6 +21,7 @@ class APageCanBeReadWithoutSeeingItTest extends TestCase
 
         Storage::fake('public');
         $this->openTheWholeShop();
+        app(ProductSearchIndexer::class)->rebuild();
     }
 
     protected function tearDown(): void

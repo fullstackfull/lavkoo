@@ -74,11 +74,10 @@ return new class extends Migration {
             $look = json_decode($version->settings)->experience->preset ?? null;
             $changed = match ($look) {
                 'forest' => $this->mendTheOpening(version: $version->id, opening: $opening, slide: $slide),
-                'pure_ivory' => $this->rewrite(
-                    table: 'theme_sections',
+                'pure_ivory' => $this->writeSections(rewritten: $this->rewritten(
                     rows: DB::table('theme_sections')->where(['theme_version_id' => $version->id, 'page' => 'home', 'type' => 'divider'])->get(['id', 'settings']),
                     change: static fn (object $settings): bool => [$settings->style ?? null, $settings->tone ?? null, (int) ($settings->length ?? 0)] === ['ornament', 'accent', 30] && $ornament($settings),
-                ),
+                )),
                 default => false,
             };
             if ($changed && $version->status === 'published') {
@@ -97,23 +96,37 @@ return new class extends Migration {
     {
         $sections = DB::table('theme_sections')->where(['theme_version_id' => $version, 'page' => 'home', 'type' => 'hero_banner'])->get(['id', 'settings'])
             ->filter(static fn (object $section): bool => (json_decode((string) $section->settings)->hero_style ?? null) === 'immersive');
-        $lower = $this->rewrite(table: 'theme_sections', rows: $sections, change: $opening);
-        $upright = $this->rewrite(table: 'theme_blocks', rows: DB::table('theme_blocks')->whereIn('theme_section_id', $sections->pluck('id'))->where('type', 'slide')->get(['id', 'settings']), change: $slide);
+        $slides = DB::table('theme_blocks')->whereIn('theme_section_id', $sections->pluck('id'))->where('type', 'slide')->get(['id', 'settings']);
+        $lower = $this->writeSections(rewritten: $this->rewritten(rows: $sections, change: $opening));
+        $upright = $this->rewritten(rows: $slides, change: $slide);
+        foreach ($upright as $id => $settings) {
+            DB::table('theme_blocks')->where('id', $id)->update(['settings' => $settings, 'updated_at' => now()]);
+        }
 
-        return $lower || $upright;
+        return $lower || $upright !== [];
     }
 
-    private function rewrite(string $table, iterable $rows, callable $change): bool
+    /** @param array<int, string> $rewritten */
+    private function writeSections(array $rewritten): bool
     {
-        $changed = false;
+        foreach ($rewritten as $id => $settings) {
+            DB::table('theme_sections')->where('id', $id)->update(['settings' => $settings, 'updated_at' => now()]);
+        }
+
+        return $rewritten !== [];
+    }
+
+    /** @return array<int, string> the settings of the rows that change, by the number of the row */
+    private function rewritten(iterable $rows, callable $change): array
+    {
+        $rewritten = [];
         foreach ($rows as $row) {
             $settings = json_decode((string) $row->settings);
             if (is_object($settings) && $change($settings)) {
-                DB::table($table)->where('id', $row->id)->update(['settings' => json_encode($settings), 'updated_at' => now()]);
-                $changed = true;
+                $rewritten[$row->id] = json_encode($settings);
             }
         }
 
-        return $changed;
+        return $rewritten;
     }
 };

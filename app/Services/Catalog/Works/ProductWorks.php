@@ -9,6 +9,7 @@ use App\Models\ProductWorkLine;
 use App\Services\AuditLogger;
 use App\Services\Marketplace\PriceChangeRecorder;
 use App\Support\WorkForTheClock;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +32,7 @@ final class ProductWorks
         ProductWork::SHEET => WorkOnASheet::class,
     ];
 
-    public function __construct(private readonly AuditLogger $audit)
+    public function __construct(private readonly AuditLogger $audit, private readonly AskerOfAWork $asker)
     {
     }
 
@@ -79,7 +80,7 @@ final class ProductWorks
     /** What was only looked at is done now. */
     public function begin(ProductWork $work): bool
     {
-        $isBegun = ProductWork::whereKey($work->id)->where('state', ProductWork::SEEN)->update(['state' => ProductWork::WAITING, 'updated_at' => now()]) === 1;
+        $isBegun = ProductWork::whereKey($work->id)->where('state', ProductWork::SEEN)->update(['state' => ProductWork::WAITING, 'settings' => $this->settingsAsPressed(work: $work), 'updated_at' => now()]) === 1;
         if ($isBegun) {
             $this->isBegun(work: $work->refresh());
         }
@@ -90,7 +91,7 @@ final class ProductWorks
     public function takeBack(ProductWork $work): bool
     {
         $isTaken = $work->canBeTakenBack() && ProductWork::whereKey($work->id)->where('state', ProductWork::FINISHED)
-            ->update(['state' => ProductWork::TAKING_BACK, 'finished_at' => null, 'updated_at' => now()]) === 1;
+            ->update(['state' => ProductWork::TAKING_BACK, 'settings' => $this->settingsAsPressed(work: $work), 'finished_at' => null, 'updated_at' => now()]) === 1;
         if ($isTaken) {
             $this->audit->record(action: 'product.many_taken_back', subject: $work, context: ['kind' => $work->kind, 'products' => $work->done]);
             $this->giveToAWorker(work: $work->refresh());
@@ -158,13 +159,26 @@ final class ProductWorks
     {
         $isBack = $work->state === ProductWork::TAKING_BACK;
         $from = $isBack ? ProductWorkLine::DONE : ProductWorkLine::WAITING;
-        $lines = ProductWorkLine::where('product_work_id', $work->id)->where('state', $from)->orderBy('id')->limit(self::LINES_AT_A_TIME)->pluck('id');
+        $lines = ProductWorkLine::where('product_work_id', $work->id)->where('state', $from)->orderBy('id')->limit(self::LINES_AT_A_TIME)->get(['id', 'product_id']);
         if ($lines->isEmpty()) {
             return false;
         }
 
+        $asker = $this->asker->of(work: $work);
+        $why = $this->asker->whyItStops(work: $work, asker: $asker);
+        if ($why !== null) {
+            $this->leave(work: $work, from: $from, why: $why);
+            $work->forceFill(['settings' => [ProductWork::STOPPED_BECAUSE => $why] + $work->settings])->save();
+
+            return false;
+        }
+        $others = $this->asker->linesOfOtherCountries(work: $work, asker: $asker, lines: $lines);
+        if ($others !== []) {
+            $this->leave(work: $work, from: $from, why: AskerOfAWork::OTHER_COUNTRY, lineIds: $others);
+        }
+
         $kind = app(self::KINDS[$work->kind]);
-        foreach ($lines as $id) {
+        foreach (array_diff($lines->modelKeys(), $others) as $id) {
             try {
                 DB::transaction(static function () use ($work, $id, $from, $isBack, $kind): void {
                     $line = ProductWorkLine::whereKey($id)->where('state', $from)->lockForUpdate()->first();
@@ -192,6 +206,25 @@ final class ProductWorks
         return true;
     }
 
+    /**
+     * Writes down why lines are not done, or why they are not taken back and stay changed.
+     *
+     * @param list<int>|null $lineIds null for all that are left
+     */
+    private function leave(ProductWork $work, string $from, string $why, ?array $lineIds = null): void
+    {
+        ProductWorkLine::where('product_work_id', $work->id)->where('state', $from)->when($lineIds !== null, static fn (Builder $lines) => $lines->whereKey($lineIds))
+            ->update($from === ProductWorkLine::DONE ? ['state' => ProductWorkLine::KEPT, 'reason' => $why] : ['state' => ProductWorkLine::REFUSED, 'reason' => $why, 'change' => null]);
+    }
+
+    /** The settings with whoever presses the button now, whose rights the work is done under from here on. */
+    private function settingsAsPressed(ProductWork $work): string
+    {
+        $isOfTheShop = $work->admin_id !== null && auth('admin')->check();
+
+        return json_encode(($isOfTheShop ? [AskerOfAWork::PRESSED_BY => auth('admin')->id()] : []) + Arr::except($work->settings, ProductWork::STOPPED_BECAUSE));
+    }
+
     private function count(ProductWork $work): void
     {
         $counts = ProductWorkLine::where('product_work_id', $work->id)->groupBy('state')->selectRaw('state, count(*) as lines_of_it')->pluck('lines_of_it', 'state');
@@ -211,7 +244,7 @@ final class ProductWorks
 
     private function isBegun(ProductWork $work): void
     {
-        $this->audit->record(action: 'product.many_changed', subject: $work, context: ['kind' => $work->kind, 'products' => $work->total] + Arr::except($work->settings, ['columns', 'shop_id']));
+        $this->audit->record(action: 'product.many_changed', subject: $work, context: ['kind' => $work->kind, 'products' => $work->total] + Arr::except($work->settings, ['columns', 'shop_id', AskerOfAWork::PRESSED_BY]));
         $this->giveToAWorker(work: $work);
     }
 

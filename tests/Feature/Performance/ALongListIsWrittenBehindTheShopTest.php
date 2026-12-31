@@ -6,6 +6,7 @@ use App\Console\ScheduleDefinition;
 use App\Jobs\WriteALongSheet;
 use App\Models\LongSheet;
 use App\Services\Documents\LongSheets;
+use App\Services\Staff\StaffCountryScope;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
@@ -165,6 +166,42 @@ class ALongListIsWrittenBehindTheShopTest extends VendorPanelTestCase
         DB::table('admin_roles')->where('id', $employee->admin_role_id)->update(['module_access' => json_encode(['orders'])]);
         $this->app->forgetScopedInstances();
         $fetch()->assertForbidden();
+    }
+
+    public function test_an_employee_fetches_their_list_only_while_their_countries_are_those_it_was_written_with(): void
+    {
+        $this->longListsAreWrittenLater();
+        Schema::dropIfExists('admin_country_scopes');
+        foreach (['2026_11_28_100000_create_admin_country_scopes_table', '2026_12_29_100100_add_grant_trail_to_admin_country_scopes'] as $migration) {
+            (require database_path("migrations/$migration.php"))->up();
+        }
+        Schema::hasColumn('products', 'storefront_country') || (require database_path('migrations/2026_11_25_100000_add_storefront_country_to_products.php'))->up();
+        StaffCountryScope::forgetTheSchema();
+        config([StaffCountryScope::SWITCH => true]);
+        $employee = $this->employeeHolding(modules: ['catalog']);
+        $holds = static fn (string $country) => DB::table('admin_country_scopes')->insert(['admin_id' => $employee->id, 'country' => $country, 'created_at' => now(), 'updated_at' => now()]);
+        $holds('SA');
+        $holds('KW');
+        DB::table('products')->insert(array_map(static fn (int $id): array => [
+            'id' => $id, 'user_id' => 1, 'added_by' => 'admin', 'name' => "Cream $id", 'slug' => "cream-$id", 'code' => "C$id", 'images' => '[]', 'thumbnail' => 'thumbnail.png', 'category_ids' => '[]', 'colors' => '[]',
+            'variation' => '[]', 'choice_options' => '[]', 'attributes' => '[]', 'unit_price' => 100, 'current_stock' => 5, 'status' => 1, 'request_status' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ], range(5000, 5000 + LongSheets::LINES)));
+        $this->fillMissingTables(fn () => $this->actingAs($employee, 'admin')->get('/admin/products/export-excel/in-house'))->assertRedirect(route('admin.long-sheets.index'));
+        $this->theClockRuns();
+        $sheet = LongSheet::sole();
+        $this->assertSame(LongSheet::READY, $sheet->status);
+        $this->assertSame(['countries' => ['KW', 'SA']], $sheet->asked_with, 'nothing of the session is left');
+        $fetch = function () use ($employee, $sheet) {
+            $this->app->forgetScopedInstances();
+
+            return $this->fillMissingTables(fn () => $this->actingAs($employee->fresh(), 'admin')->get(route('admin.long-sheets.download', ['id' => $sheet->id])));
+        };
+
+        $fetch()->assertOk();
+        DB::table('admin_country_scopes')->where('country', 'KW')->delete();
+        $fetch()->assertNotFound();
+        $holds('KW');
+        $fetch()->assertOk();
     }
 
     public function test_a_worker_is_handed_the_number_of_the_sheet_and_nothing_else(): void

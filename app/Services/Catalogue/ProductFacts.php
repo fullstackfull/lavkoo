@@ -70,10 +70,10 @@ final class ProductFacts
         })->filter(static fn (array $told): bool => $told['text'] !== '' || $told['choices'] !== [])->values()->all();
     }
 
-    /** @return Collection<int, ProductFactValue> */
+    /** @return Collection<int, ProductFactValue> nothing is looked for while the shop asks for nothing */
     public function writtenOn(int|string|null $productId): Collection
     {
-        return $productId ? ProductFactValue::query()->where('product_id', $productId)->get() : new Collection();
+        return $productId && $this->asked()->isNotEmpty() ? ProductFactValue::query()->where('product_id', $productId)->get() : new Collection();
     }
 
     /** What a form of a product sent. */
@@ -154,7 +154,7 @@ final class ProductFacts
     /** @return array<string, string> what stands on a product, by the columns of a sheet */
     public function asInASheet(Product $product): array
     {
-        $values = $this->asked()->isEmpty() ? new Collection() : $this->writtenOn(productId: $product->id);
+        $values = $this->writtenOn(productId: $product->id);
         $cells = [];
         foreach ($values->isEmpty() ? [] : $this->asked() as $fact) {
             $column = self::COLUMN . $this->nameInASheet(names: $fact->names);

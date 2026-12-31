@@ -41,9 +41,7 @@ final class FullSheet
     /** @return list<string> the languages besides the one the product itself is written in */
     public static function languages(): array
     {
-        $languages = getWebConfig(name: 'pnc_language');
-
-        return array_values(array_filter(is_array($languages) ? $languages : [], static fn (mixed $language): bool => is_string($language) && $language !== 'en'));
+        return array_values(array_filter(webConfigList(name: 'pnc_language'), static fn (mixed $language): bool => is_string($language) && $language !== 'en'));
     }
 
     /** @return list<string> */

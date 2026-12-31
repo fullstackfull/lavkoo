@@ -3,8 +3,10 @@
 namespace App\Services\Documents;
 
 use App\Jobs\WriteALongSheet;
+use App\Models\Admin;
 use App\Models\LongSheet;
 use App\Services\Settings\TablesOfTheShop;
+use App\Services\Staff\StaffMarketScreens;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Contracts\Http\Kernel;
@@ -35,11 +37,14 @@ class LongSheets
 
     private const FOLDER = 'long-sheets';
 
+    /** What is left of what a sheet was asked with once it is written: the countries of the employee at that moment. */
+    private const COUNTRIES = 'countries';
+
     private const MINUTES_OF_ONE_SHEET = 60;
 
     private const IS_WRITTEN_NOW = 'a_long_sheet_is_written';
 
-    public function __construct(private readonly TablesOfTheShop $tables)
+    public function __construct(private readonly TablesOfTheShop $tables, private readonly StaffMarketScreens $screens)
     {
     }
 
@@ -118,17 +123,30 @@ class LongSheets
 
         $sheet = LongSheet::findOrFail($id);
         try {
+            $writtenWith = $sheet->panel === 'admin' ? [self::COUNTRIES => $this->countriesOfItsAsker(sheet: $sheet)] : null;
             $file = $this->answerTo(sheet: $sheet);
             $path = self::FOLDER . '/' . $sheet->id . '-' . Str::random(40);
             $isKept = $file !== null && $this->disk()->putFileAs(self::FOLDER, new File($file['at']), basename($path)) !== false;
             $file === null || unlink($file['at']);
             $sheet->update($isKept
-                ? ['status' => LongSheet::READY, 'name' => $file['name'], 'path' => $path, 'ready_at' => now(), 'asked_with' => null]
+                ? ['status' => LongSheet::READY, 'name' => $file['name'], 'path' => $path, 'ready_at' => now(), 'asked_with' => $writtenWith]
                 : ['status' => LongSheet::FAILED, 'asked_with' => null]);
         } catch (Throwable $fault) {
             $sheet->update(['status' => LongSheet::FAILED, 'asked_with' => null]);
             report($fault);
         }
+    }
+
+    /** Whether the employee who asked for this sheet works with the very countries it was written with. */
+    public function isOfTheCountriesOfItsAsker(LongSheet $sheet): bool
+    {
+        return ($sheet->asked_with[self::COUNTRIES] ?? null) === $this->countriesOfItsAsker(sheet: $sheet);
+    }
+
+    /** @return list<string>|null null for an employee of every country */
+    private function countriesOfItsAsker(LongSheet $sheet): ?array
+    {
+        return $this->screens->countriesBehindTheAddress(address: $sheet->address, admin: Admin::query()->find($sheet->user_id));
     }
 
     /** With the files whose days are over. */
