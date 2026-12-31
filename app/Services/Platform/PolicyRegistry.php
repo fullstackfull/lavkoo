@@ -5,6 +5,7 @@ namespace App\Services\Platform;
 use App\Http\Middleware\RecordWhatIsDownloaded;
 use App\Http\Middleware\SayHowAPageMayBeUsed;
 use App\Services\Address\MapLookup;
+use App\Services\Coupon\CouponSwitches;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\SignInOfAnApp;
 use App\Services\Money\MoneyRules;
@@ -673,6 +674,24 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => false, 'default_from' => [MoneyRules::class, 'untilTheOwnerDecides'],
                     'label' => 'count_the_commission_to_the_smallest_coin',
                     'help' => 'off_the_commission_of_an_order_is_rounded_to_two_decimals_also_where_the_money_has_three',
+                ],
+            ],
+        ],
+
+        'coupons' => [
+            'title' => 'how_coupons_work',
+            'help' => 'what_is_switched_off_here_stops_on_the_website_in_the_apps_and_at_the_till_together',
+            'icon' => 'tag',
+            'policies' => [
+                CouponSwitches::CHOSEN_ITEMS => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [CouponSwitches::class, 'untilTheOwnerDecides'],
+                    'label' => 'a_coupon_may_be_for_chosen_products_categories_or_brands',
+                    'help' => 'off_every_coupon_lowers_the_price_of_the_whole_basket_also_one_made_for_chosen_products',
+                ],
+                CouponSwitches::OF_CAMPAIGNS => [
+                    'type' => 'toggle', 'default' => false, 'default_from' => [CouponSwitches::class, 'untilTheOwnerDecides'],
+                    'label' => 'a_campaign_may_have_coupons_of_its_own',
+                    'help' => 'off_the_coupons_of_a_campaign_work_at_any_time_like_every_other_so_stop_those_coupons_first',
                 ],
             ],
         ],
