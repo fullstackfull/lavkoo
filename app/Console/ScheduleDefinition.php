@@ -165,6 +165,9 @@ class ScheduleDefinition
         $schedule->command('odoo:enqueue')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->when((bool) config('odoo.enabled'));
         $schedule->command('odoo:drain')->everyTenMinutes()->withoutOverlapping(30)->when((bool) config('odoo.enabled'));
         $schedule->command('odoo:reconcile')->dailyAt('05:25')->withoutOverlapping(60)->runInBackground()->when((bool) config('odoo.enabled'));
+        // What the shop and Odoo tell each other (docs/odoo/engine.md). Nothing leaves before the centre has opened a scope and a domain in it.
+        $schedule->command('odoo:tell')->everyMinute()->withoutOverlapping(30)->runInBackground()->when((bool) config('odoo.enabled'));
+        $schedule->command('odoo:hear')->everyMinute()->withoutOverlapping(30)->runInBackground()->when((bool) config('odoo.enabled'));
         $schedule->command('channels:prune')->dailyAt('03:55');
         $schedule->command('channels:dispatch')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->when(config('sales_channels.managed_dispatch_enabled') && config('sales_channels.buyer_data_transfer_enabled'));
         $schedule->command('channels:dispatch-sync')->everyFiveMinutes()->withoutOverlapping(30);
