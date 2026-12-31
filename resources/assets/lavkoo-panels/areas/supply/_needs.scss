@@ -1,8 +1,8 @@
 // ---- what runs out: how many in each stretch of the road, as bottles that hold less and less
 .k-dry { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 2fr); gap: 26px 40px; margin: 0 0 30px; padding: 32px 32px 24px; }
-.k-dry__sum { h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--p-text-2); } strong { display: block; font-size: 72px; font-weight: 250; line-height: 1.12; letter-spacing: -.04em; text-align: start; color: var(--p-text); } p { max-width: 30ch; margin: 0; font-size: 14px; line-height: 1.6; color: var(--p-text-2); } }
+.k-dry__sum { h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--p-text-2); } strong { display: block; font-size: 72px; font-weight: 250; line-height: 1.12; letter-spacing: -.04em; width: fit-content; color: var(--p-text); } p { max-width: 30ch; margin: 0; font-size: 14px; line-height: 1.6; color: var(--p-text-2); } }
 .k-dry__road { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; margin: 0; padding: 0; list-style: none; border-bottom: 5px solid #c89b62;
-  li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 14px; margin: 0; padding-bottom: 0; } b { font-size: 32px; font-weight: 300; line-height: 1.1; text-align: start; color: var(--p-text); } span { grid-column: 2; padding-bottom: 10px; font-size: 14px; line-height: 1.4; color: var(--p-text-2); } .is-none { opacity: .5; }
+  li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 14px; margin: 0; padding-bottom: 0; } b { justify-self: start; font-size: 32px; font-weight: 300; line-height: 1.1; color: var(--p-text); } span { grid-column: 2; padding-bottom: 10px; font-size: 14px; line-height: 1.4; color: var(--p-text-2); } .is-none { opacity: .5; }
 }
 .k-dry__bottle { --k-full: 0%; position: relative; grid-row: 1 / 3; width: 42px; height: 84px; &::before { content: ""; position: absolute; top: 0; left: 13px; width: 16px; height: 15px; border-radius: 3px; background: #c89b62; } &::after { content: ""; position: absolute; inset: 17px 0 0; border-radius: 13px 13px 6px 6px; background: linear-gradient(0deg, var(--p-sand) var(--k-full), rgb(236 220 190 / .1) 0); box-shadow: inset 0 0 0 1.5px rgb(236 208 166 / .5); }
   .is-this_week & { --k-full: 16%; } .is-next_week & { --k-full: 38%; } .is-later & { --k-full: 64%; } }
@@ -31,5 +31,5 @@
   .k-sieve--buying .k-sieve__more { flex: 1 1 100%; > select { flex: 1 1 140px; max-width: none; } }
   .k-need.k-need[data-k-need] { grid-template-columns: 26px minmax(0, 1fr); gap: 12px 14px; > :is(.k-need__have, .k-need__lasts, .k-need__order, .k-need__why) { grid-column: 1 / -1; } } .k-need.k-need:not([data-k-need]) { grid-template-columns: minmax(0, 1fr); }
   .k-need__have { grid-template-columns: 1fr; }
-  .k-needs__foot .k-btn { width: 100%; }
+  .k-needs__foot { flex-wrap: nowrap; gap: 14px; padding: 10px 16px; p { font-size: 14px; } p span { display: block; margin: 0; } p small { display: none; } .k-btn { flex: none; } }
 }

@@ -92,7 +92,7 @@ final readonly class WhatToOrder
     /** @param array<int, array<string, Kind>> $ofEach */
     private function sayHowTheySell(array $ofEach): void
     {
-        foreach (DB::table('sales_paces')->orderBy('id')->get() as $pace) {
+        foreach (DB::table('sales_paces')->orderBy('id')->cursor() as $pace) {
             $kind = $ofEach[$pace->product_id][$pace->variant] ?? null;
             if ($kind !== null) {
                 [$kind->sold30, $kind->sold90, $kind->days30, $kind->days90] = [(int) $pace->sold_30, (int) $pace->sold_90, (int) $pace->days_30, (int) $pace->days_90];
