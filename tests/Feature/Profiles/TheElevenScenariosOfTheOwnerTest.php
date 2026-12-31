@@ -169,7 +169,7 @@ class TheElevenScenariosOfTheOwnerTest extends CommissionTestCase
         $accounts = app(MemberAccounts::class);
         $accounts->accept($accounts->invite($this->noor, ['f_name' => 'Noor', 'l_name' => 'S', 'email' => 'noor@example.com'], ['words']), 'Quiet-Scents-1!');
         $kept = fn (): array => [
-            $this->owed(), $this->left($order), ProfileCommissionLine::query()->get(['status', 'amount', 'base_amount'])->toArray(), ProfileMember::query()->get(['seller_id', 'abilities', 'status'])->toArray(),
+            $this->owed(), $this->left($order), ProfileCommissionLine::query()->get(['status', 'amount', 'base_amount'])->toArray(), ProfileMember::query()->get(['seller_id', 'abilities', 'state'])->toArray(),
             (array) DB::table('sellers')->find(WholeShop::SHOP_ID), DB::table('products')->where(['added_by' => 'seller', 'user_id' => WholeShop::SHOP_ID])->count(), DB::table('orders')->orderBy('id')->get()->toJson(),
         ];
         $before = $kept();

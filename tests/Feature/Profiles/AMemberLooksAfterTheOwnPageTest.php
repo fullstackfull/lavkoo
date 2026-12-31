@@ -327,6 +327,8 @@ class AMemberLooksAfterTheOwnPageTest extends ProfilesOfTheWholeShopTestCase
     public function test_the_migration_goes_back_only_while_nobody_is_kept_in_its_tables(): void
     {
         $migration = require database_path('migrations/2027_05_02_100000_let_a_person_look_after_their_own_page.php');
+        // Newest first, as a rollback goes: the letters name a member.
+        (require database_path('migrations/2027_05_05_140000_remember_what_a_creator_was_written.php'))->down();
         $migration->down();
         $this->assertSame([false, false], array_map(Schema::hasTable(...), ['profile_members', 'profile_change_requests']));
         $migration->up();
