@@ -25,6 +25,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $about
  * @property string|null $gender
  * @property array<string, string>|null $networks network => address
+ * @property string|null $search_title
+ * @property string|null $search_text
+ * @property string|null $search_picture
  * @property string $status
  * @property bool $is_verified
  * @property bool $is_featured
@@ -47,7 +50,7 @@ class PublicProfile extends Model
     public const STATUSES = [self::DRAFT, self::PENDING, self::ACTIVE, self::HIDDEN, self::SUSPENDED, self::REJECTED];
 
     protected $fillable = [
-        'uuid', 'type_id', 'seller_id', 'shop_id', 'brand_id', 'slug', 'name', 'headline', 'about', 'gender', 'avatar', 'avatar_storage_type', 'cover', 'cover_storage_type', 'video_url', 'networks',
+        'uuid', 'type_id', 'seller_id', 'shop_id', 'brand_id', 'slug', 'name', 'headline', 'about', 'gender', 'avatar', 'avatar_storage_type', 'cover', 'cover_storage_type', 'video_url', 'networks', 'search_title', 'search_text', 'search_picture', 'search_picture_storage_type',
         'status', 'on_web', 'on_app', 'is_verified', 'is_featured', 'sort', 'visible_from', 'visible_until', 'published_at', 'created_by',
     ];
 
@@ -106,6 +109,12 @@ class PublicProfile extends Model
     public function getCoverFullUrlAttribute(): array|string|null
     {
         return $this->storageLink('profile', $this->cover, $this->cover_storage_type ?? 'public');
+    }
+
+    /** @return array{key: ?string, path: ?string, status: int}|string|null */
+    public function getSearchPictureFullUrlAttribute(): array|string|null
+    {
+        return $this->storageLink('profile', $this->search_picture, $this->search_picture_storage_type ?? 'public');
     }
 
     /** What a visitor may see now. A profile with an account behind it goes when the account is stopped. */

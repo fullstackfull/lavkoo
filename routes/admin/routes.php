@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\Profiles\ProfileMemberController;
 use App\Http\Controllers\Admin\Profiles\ProfileSettingFileController;
 use App\Http\Controllers\Admin\Profiles\ProfileSettingsController;
 use App\Http\Controllers\Admin\Profiles\ProfileStepsController;
+use App\Http\Controllers\Admin\Profiles\QuietProfilesController;
 use App\Http\Controllers\Admin\Profiles\ProfileTypeController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSalePrioritySetupController;
@@ -1139,6 +1140,10 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('{step?}/{id?}', 'show')->whereIn('step', ['country', 'theme', 'type', 'profile'])->whereAlphaNumeric('id')->name('show');
             Route::post('save/{step?}/{id?}', 'save')->whereIn('step', ['country', 'theme', 'type', 'profile'])->whereAlphaNumeric('id')->name('save');
             Route::post('drop-draft/{step?}/{id?}', 'dropDraft')->whereIn('step', ['country', 'theme', 'type', 'profile'])->whereAlphaNumeric('id')->name('drop-draft');
+        });
+        Route::controller(QuietProfilesController::class)->prefix('quiet')->name('quiet.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'hide')->name('hide');
         });
         Route::get('steps', [ProfileStepsController::class, 'index'])->name('steps.index');
         Route::controller(ProfileSettingFileController::class)->prefix('settings-file')->name('settings-file.')->group(function () {

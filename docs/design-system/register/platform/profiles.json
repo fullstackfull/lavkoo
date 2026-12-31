@@ -41,8 +41,8 @@
             "admin.profiles.look",
             "admin.profiles.update"
         ],
-        "fields": 25,
-        "uploads": 2,
+        "fields": 28,
+        "uploads": 3,
         "old look": 0,
         "state": "composed",
         "composed": "One person or shop as it will be seen: words and pictures beside the live card, its goods in lists below"
@@ -85,6 +85,17 @@
         "old look": 0,
         "state": "composed",
         "composed": "who looks after which page, who waits, and the way to invite somebody, out of x-k parts"
+    },
+    "resources/views/admin-views/profiles/quiet.blade.php": {
+        "name": "Quiet",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.quiet.hide"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "one pane of ticked rows, each with the day of its last change, and one act beneath them"
     },
     "resources/views/admin-views/profiles/settings-file-shown.blade.php": {
         "name": "Settings file shown",

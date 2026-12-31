@@ -84,7 +84,27 @@ trait ShowsAProfile
             'shared' => $shared,
             'qr' => $shared === null ? null : app(QrCode::class)->svg(text: $shared),
             'schema' => $this->schemaOf(card: $card, address: $address, listed: $listed),
-            'robotsMetaContentData' => $this->saidToSearchEngines(title: $card['name'], description: $card['headline'] ?? mb_substr((string) $about, 0, 160) ?: $card['type_name']),
+            ...$this->saidOfThePage($profile, $card, $about),
+        ];
+    }
+
+    /**
+     * The words and the picture a page has for search engines and for whoever is sent its address: its own, or those of the page.
+     *
+     * @param array<string, mixed> $card
+     * @return array{sharedPicture: ?string, robotsMetaContentData: RobotsMetaContent}
+     */
+    private function saidOfThePage(PublicProfile $profile, array $card, ?string $about): array
+    {
+        $hasOwn = app(ProfileSettings::class)->get('search.on');
+        $picture = $hasOwn ? $profile->search_picture_full_url : null;
+
+        return [
+            'sharedPicture' => is_array($picture) && ($picture['status'] ?? 404) === 200 ? $picture['path'] : ($card['cover'] ?? $card['avatar']),
+            'robotsMetaContentData' => $this->saidToSearchEngines(
+                title: ($hasOwn ? $profile->said('search_title') : null) ?? $card['name'],
+                description: ($hasOwn ? $profile->said('search_text') : null) ?? ($card['headline'] ?? mb_substr((string) $about, 0, 160) ?: $card['type_name']),
+            ),
         ];
     }
 

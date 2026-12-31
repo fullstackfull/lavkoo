@@ -6,9 +6,11 @@ use App\Http\Controllers\Web\ProfileController;
 use App\Models\Product;
 use App\Models\Profile\ProfileChangeRequest;
 use App\Models\Profile\ProfileMember;
+use App\Models\Profile\PublicProfile;
 use App\Services\AuditLogger;
 use App\Services\Profiles\BesideAProduct;
 use App\Services\Profiles\ProfileAddresses;
+use App\Services\Profiles\ProfileFilled;
 use App\Services\Profiles\ProfileForm;
 use App\Services\Profiles\ProfileRefusedException;
 use App\Services\Profiles\ProfileSettingRegistry;
@@ -26,7 +28,7 @@ class MemberDraft
 {
     use FileManagerTrait;
 
-    public function __construct(private readonly PageAsItWouldBe $page, private readonly ProfileSettings $settings, private readonly AuditLogger $audit, private readonly ProfileAddresses $addresses, private readonly SocialNetworks $networks, private readonly ProfileWriter $writer, private readonly BesideAProduct $beside)
+    public function __construct(private readonly PageAsItWouldBe $page, private readonly ProfileSettings $settings, private readonly AuditLogger $audit, private readonly ProfileAddresses $addresses, private readonly SocialNetworks $networks, private readonly ProfileWriter $writer, private readonly BesideAProduct $beside, private readonly ProfileFilled $filled)
     {
     }
 
@@ -188,6 +190,11 @@ class MemberDraft
 
     public function send(MemberPrincipal $member): void
     {
+        // A page that is shown already may go on being changed one part at a time.
+        if ($member->profile->status !== PublicProfile::ACTIVE) {
+            $content = $this->openOf($member)?->content ?? [];
+            $this->filled->mustBeWhole($this->page->of($member->profile, $content), $this->page->listsOf($member->profile, $content));
+        }
         $this->turn(member: $member, from: [ProfileChangeRequest::DRAFT, ProfileChangeRequest::SENT_BACK], to: ['state' => ProfileChangeRequest::WAITING, 'reason' => null, 'sent_at' => now()], act: 'change_sent');
     }
 

@@ -44,6 +44,8 @@
 
             @if (app(SocialNetworks::class)->areOn())<x-k.part :title="translate('accounts_on_social_networks')">@include('admin-views.profiles._networks', ['networks' => $profile->networks ?? []])</x-k.part>@endif
 
+            @if (app(\App\Services\Profiles\ProfileSettings::class)->get('search.on'))<x-k.part :title="translate('own_words_for_search_engines')" :lead="translate('left_empty_the_words_and_the_picture_of_the_page_stand_there')">@include('admin-views.profiles._for-search-engines')</x-k.part>@endif
+
             <x-k.part :title="translate('who_is_it')">
                 <x-k.line :label="translate('type')" for="type_id" kind="middle">
                     <select class="form-select" id="type_id" name="type_id">

@@ -22,8 +22,8 @@ Short names used below: `Profiles` = `app/Services/Profiles`, tests without a fo
 | Draft, look at it, publish, plan, bring back | Built | `Profiles/ProfileSheets` | `TheSettingsOfTheProfilesTest`, `a_draft_is_looked_at_published_and_taken_back` |
 | Invitation only, or applications answered by hand | Part | `Profiles/Members/MemberAccounts`, `door.applications`: whoever applied by the form of the sellers may be let in as a member. There is no form of its own for creators | `an_application_becomes_a_member_only_where_the_shop_allows_it` |
 | Verified mark, order, hiding, days it is shown from and until | Built | `ProfileForm`, `admin/profiles/{profile}` | `only_who_may_be_seen_now_is_shown` |
-| Which fields must be filled | Not built | the name alone is needed | |
-| Accounts nobody uses are hidden by themselves | Not built | hidden by hand | |
+| Which fields must be filled | Built, `filled.which`, nothing as shipped | `ProfileFilled`, for the shop and for each kind: picture, wide picture, short line, words, accounts on networks, a list with a product. What is missing is named where somebody shows a page or a member sends one in; what was written is kept, and a page that is shown already stays | `a_page_is_shown_once_it_has_what_the_shop_asks_for`, `a_member_sends_in_a_page_that_is_whole` |
+| Accounts nobody uses are hidden | Built, `quiet.on`, off | `QuietProfiles`, `admin/profiles/quiet`: pages without a change, an opened link or an order for so many days are proposed and hidden where somebody ticks them. By themselves only with `quiet.by_itself`, off too (`profiles:hide-quiet`), and never where openings are not counted. Pages of shops are left out. The days a member signed in are not known and not looked at | `pages_nothing_happens_on_are_proposed_and_go_by_themselves_only_where_the_shop_says_so` |
 | Settings taken out and in, copied to another shop | Built, switch `carry.on`, off | `Profiles/Carry`, `admin/profiles/settings-file`, the main administrator alone. The file holds the settings of the shop, its countries and its types, and what the types are called; no person, account, address or number of this database. What would change is shown first; what turns parts on, and what everybody or a type earns, are ticked apart, and an earning then waits for a second person. The file is kept with what stood before, and is taken back as one without touching what was changed after it. Not carried: settings of a theme (themes differ from shop to shop) and of one person | `TheSettingsGoIntoAnotherShopTest` |
 
 ## 4. Names and words
@@ -153,8 +153,9 @@ Each is one test with real requests in `TheElevenScenariosOfTheOwnerTest`, named
 | Own address, head, colours, search, products of the shop, way back over basket and checkout | Built | `Profiles/ProfileStorefront`, `StorefrontLook`, `StorefrontVisit` | `ASmallShopOfSomebodySellsThroughTheShopTest` |
 | Who may have one, look allowed or not, looked at before, hidden without loss | Built | `system.storefronts`, `storefront.open`, `limits.*` | the same |
 | Prices, stock, payment, delivery, invoices stay with the shop | Built | no second basket and no copy of a product | `the_basket_and_the_checkout_are_those_of_the_shop_with_one_line_that_leads_back` |
+| Own title, sentence and picture for search engines and shared addresses, for the page and for the small shop | Built, `search.on`, off | written by the administration on the page of the person, in every language; `ShowsAProfile::saidOfThePage` | `a_page_says_its_own_words_to_search_engines` |
 | Sharing, QR code, a link that opens the app | Built | as in 7 | `the_page_and_the_small_shop_are_shared_by_the_own_link_only_while_it_credits` |
-| A theme of its own, banners, order of its sections, films, a code that is entered by itself, notifications, limits by category, own title and picture for search engines, a subdomain | Not built | colours and letters are chosen from ready pairs that were checked for contrast | |
+| A theme of its own, banners, order of its sections, films, a code that is entered by itself, notifications, limits by category, a subdomain | Not built | colours and letters are chosen from ready pairs that were checked for contrast | |
 
 ## Before commission becomes money
 

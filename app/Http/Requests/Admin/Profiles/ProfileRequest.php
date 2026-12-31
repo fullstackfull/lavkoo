@@ -39,7 +39,7 @@ class ProfileRequest extends FormRequest
             'visible_from' => ['nullable', 'date'],
             'visible_until' => ['nullable', 'date', 'after:visible_from'],
             'on_web' => ['boolean'], 'on_app' => ['boolean'], 'is_featured' => ['boolean'], 'is_verified' => ['boolean'],
-        ] + self::rulesOfThePictures() + SocialNetworks::rules());
+        ] + self::rulesOfThePictures() + self::rulesForSearchEngines() + SocialNetworks::rules());
     }
 
     /** @return array<string, list<string>> */
@@ -59,6 +59,13 @@ class ProfileRequest extends FormRequest
         $picture = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . getFileUploadMaxSize(unit: 'kb')];
 
         return ['avatar' => $picture, 'cover' => $picture, 'without_avatar' => ['boolean'], 'without_cover' => ['boolean']];
+    }
+
+    /** @return array<string, list<string>> */
+    private static function rulesForSearchEngines(): array
+    {
+        return ['words.*.search_title' => ['nullable', 'string', 'max:120'], 'words.*.search_text' => ['nullable', 'string', 'max:320'],
+            ProfileForm::SEARCH_PICTURE => self::rulesOfThePictures()['cover'], 'without_' . ProfileForm::SEARCH_PICTURE => ['boolean']];
     }
 
     /** @return array<string, string> */

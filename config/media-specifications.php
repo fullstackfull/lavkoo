@@ -79,6 +79,7 @@ return [
     'person' => ['for' => 'photo_of_a_person_in_a_small_circle', 'size' => [800, 800], 'least' => [200, 200], 'largest' => 'picture', 'aim' => 100, 'formats' => $photo, 'safe' => [70, 70]],
     'profile_portrait' => ['for' => 'picture_of_the_card', 'size' => [1080, 1350], 'least' => [600, 750], 'largest' => 'picture', 'aim' => 200, 'formats' => $photo, 'safe' => [70, 70]],
     'beside_product' => ['for' => 'picture_or_film_beside_a_product_of_a_list', 'size' => [1080, 1350], 'least' => [600, 750], 'largest' => 'picture', 'aim' => 300, 'formats' => [...$photo, 'mp4', 'webm'], 'safe' => [80, 80]],
+    'profile_shared' => ['for' => 'picture_shown_when_the_page_is_shared', 'size' => [1200, 630], 'least' => [600, 315], 'largest' => 'picture', 'aim' => 200, 'formats' => $photo, 'safe' => [80, 80]],
     'profile_cover' => ['for' => 'wide_picture', 'size' => [1920, 1080], 'least' => [960, 540], 'largest' => 'picture', 'aim' => 300, 'formats' => $photo, 'safe' => [70, 70]],
 
     // The brand of the platform

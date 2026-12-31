@@ -22,6 +22,9 @@ final class ProfileSettingWords
             'compare' => translate('people_beside_each_other'),
             'trending' => translate('who_is_asked_for_most'),
             'letters' => translate('letters_to_whoever_looks_after_a_page'),
+            'filled' => translate('what_a_page_must_have_before_it_is_shown'),
+            'search' => translate('own_words_for_search_engines'),
+            'quiet' => translate('pages_nobody_uses'),
             'steps' => translate('settings_of_a_country_and_of_a_theme'),
             'carry' => translate('these_settings_as_a_file'),
             'advice' => translate('advice_from_the_figures'),
@@ -118,6 +121,11 @@ final class ProfileSettingWords
             'letters.refused' => translate('when_a_change_is_sent_back_with_the_reason'),
             'letters.figures' => translate('what_their_links_brought_on_the_first_of_the_month'),
             'letters.paid' => translate('when_a_payment_to_them_is_recorded'),
+            'filled.which' => translate('a_page_is_shown_only_with'),
+            'search.on' => translate('a_page_may_have_a_title_a_sentence_and_a_picture_for_search_engines'),
+            'quiet.on' => translate('propose_to_hide_pages_nobody_uses'),
+            'quiet.days' => translate('days_without_a_change_an_opened_link_or_an_order'),
+            'quiet.by_itself' => translate('hide_them_by_itself_every_night'),
             'steps.on' => translate('a_page_for_what_a_country_or_a_theme_says_otherwise'),
             'carry.on' => translate('they_may_be_taken_out_and_brought_into_another_shop'),
             'advice.on' => translate('the_shop_reads_the_figures_and_suggests'),
@@ -177,6 +185,7 @@ final class ProfileSettingWords
         return match ($key) {
             'limits.cards' => self::card($value),
             'networks.which' => SocialNetworks::called($value),
+            'filled.which' => self::part($value),
             'beside.what' => match ($value) {
                 BesideAProduct::PICTURE => translate('a_picture_they_upload'),
                 BesideAProduct::FILM => translate('a_film_they_upload'),
@@ -225,6 +234,19 @@ final class ProfileSettingWords
             'type' => translate('from_the_settings_of_the_type'),
             'profile' => translate('from_this_profile'),
             default => translate('as_it_came'),
+        };
+    }
+
+    /** A part of a page that the shop may ask for before the page is shown. */
+    public static function part(string $part): string
+    {
+        return match ($part) {
+            'avatar' => translate('picture_of_the_card'),
+            'cover' => translate('wide_picture'),
+            'headline' => translate('the_short_line'),
+            'about' => translate('the_words_about_them'),
+            'networks' => translate('accounts_on_social_networks'),
+            default => translate('a_list_with_a_product'),
         };
     }
 

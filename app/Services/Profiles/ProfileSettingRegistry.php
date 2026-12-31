@@ -29,7 +29,7 @@ final class ProfileSettingRegistry
     public const WORN_IN_A_STOREFRONT = ['look.colours', 'look.letters'];
 
     /** What turns the profiles or the way in on and off. Only the master role changes these. */
-    public const SWITCHES = ['system', 'door', 'networks', 'following', 'beside', 'links', 'compare', 'trending', 'carry', 'letters', 'steps', 'advice', self::COMMISSION];
+    public const SWITCHES = ['system', 'door', 'networks', 'following', 'beside', 'links', 'compare', 'trending', 'carry', 'letters', 'quiet', 'steps', 'advice', self::COMMISSION];
 
     /** What people earn. It is written on a page of its own, by {@see Commission\CommissionStage} alone, and never by a draft, a plan or an earlier state of the settings. */
     public const COMMISSION = 'commission';
@@ -94,6 +94,17 @@ final class ProfileSettingRegistry
         'letters.refused' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
         'letters.figures' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
         'letters.paid' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
+
+        // What a page must have beside a name before customers see it. A page that is shown already is not hidden by it.
+        'filled.which' => ['type' => 'multi_choice', 'default' => [], 'choices' => ProfileFilled::EVERY, 'scopes' => ['store', 'type'], 'group' => 'filled'],
+
+        // Pages nothing happened on for so long are proposed to be hidden. By themselves they go only where the shop says that too.
+        'quiet.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'quiet'],
+        'quiet.days' => ['type' => 'int', 'default' => 180, 'min' => 30, 'max' => 730, 'scopes' => ['store'], 'group' => 'quiet'],
+        'quiet.by_itself' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'quiet'],
+
+        // A page may say other words and show another picture to search engines and to whoever is sent its address.
+        'search.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'search'],
 
         // A page of its own for what one country and one theme say otherwise. What was written there holds until it is taken away.
         'steps.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'steps'],

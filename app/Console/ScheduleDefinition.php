@@ -42,6 +42,9 @@ class ScheduleDefinition
         // nothing while the shop has it off.
         $schedule->command('creators:commissions')->dailyAt('02:40')->withoutOverlapping();
 
+        // Hides the pages of people nothing happened on for a long time, only where the shop has both switches for it on.
+        $schedule->command('profiles:hide-quiet')->dailyAt('02:55')->withoutOverlapping();
+
         // Tells each person who looks after a page what their links brought. It writes to nobody while the shop has that off, and to nobody twice in a month.
         $schedule->command('creators:write-figures')->monthlyOn(1, '09:20')->withoutOverlapping();
 

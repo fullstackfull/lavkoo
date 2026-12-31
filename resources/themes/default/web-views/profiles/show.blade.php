@@ -1,9 +1,9 @@
 @extends('layouts.front-end.app')
 
-@section('title', $card['name'])
+@section('title', $robotsMetaContentData->meta_title)
 
 @push('css_or_js')
-    @if ($card['cover'] ?? $card['avatar'])<meta property="og:image" content="{{ $card['cover'] ?? $card['avatar'] }}">@endif
+    @if ($sharedPicture)<meta property="og:image" content="{{ $sharedPicture }}">@endif
     {!! $schema !!}
 @endpush
 

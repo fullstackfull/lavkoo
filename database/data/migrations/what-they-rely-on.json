@@ -2562,5 +2562,19 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_05_05_150000_let_a_page_of_somebody_say_its_own_words_to_search_engines": {
+        "creates": [],
+        "adds": [
+            "search_title",
+            "search_text",
+            "search_picture",
+            "search_picture_storage_type"
+        ],
+        "relies_on": {
+            "public_profiles": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

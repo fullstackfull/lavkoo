@@ -19,7 +19,12 @@ class ProfileForm
 
     public const PICTURES = ['avatar', 'cover'];
 
-    public function __construct(private readonly ProfileWriter $writer, private readonly SocialNetworks $networks)
+    /** What the page says to search engines, written by the administration alone. */
+    public const SEARCH_PICTURE = 'search_picture';
+
+    private const WORDS = ['name', 'headline', 'about', 'search_title', 'search_text'];
+
+    public function __construct(private readonly ProfileWriter $writer, private readonly SocialNetworks $networks, private readonly ProfileFilled $filled)
     {
     }
 
@@ -59,17 +64,21 @@ class ProfileForm
                 $this->writer->changeType($profile, ProfileType::query()->findOrFail($sent['type_id']));
             }
             $this->writer->setOtherTypes($profile, $sent['other_types'] ?? []);
-            $this->writer->setStatus($profile, $sent['status']);
             $this->writer->setVerified($profile, (bool) ($sent['is_verified'] ?? false));
         });
         $this->takePictures($profile, $sent);
+        // Last, so that what was written is kept where the page is not whole enough to be shown.
+        if ($sent['status'] === PublicProfile::ACTIVE && $profile->status !== PublicProfile::ACTIVE) {
+            $this->filled->mustBeWhole($profile);
+        }
+        $this->writer->setStatus($profile, $sent['status']);
     }
 
     /** @param array<string, mixed> $sent */
     public function takePictures(PublicProfile $profile, array $sent): void
     {
         $new = [];
-        foreach (self::PICTURES as $place) {
+        foreach ([...self::PICTURES, self::SEARCH_PICTURE] as $place) {
             if (($sent[$place] ?? null) instanceof UploadedFile) {
                 $new[$place] = $this->update(dir: self::FOLDER, oldImage: $profile->getAttribute($place), format: 'webp', image: $sent[$place]);
                 $new[$place . '_storage_type'] = $this->storageDisk();
@@ -103,7 +112,7 @@ class ProfileForm
      */
     private function own(array $sent): array
     {
-        return Arr::only($sent, ['slug', 'gender']) + self::texts($sent['words'][self::languages()[0]] ?? []);
+        return Arr::only($sent, ['slug', 'gender']) + self::texts($sent['words'][self::languages()[0]] ?? [], self::WORDS);
     }
 
     /**
@@ -112,7 +121,7 @@ class ProfileForm
      */
     private function others(array $sent): array
     {
-        return array_map(static fn (array $words): array => self::texts($words), Arr::only($sent['words'] ?? [], array_slice(self::languages(), 1)));
+        return array_map(static fn (array $words): array => self::texts($words, self::WORDS), Arr::only($sent['words'] ?? [], array_slice(self::languages(), 1)));
     }
 
     /**
