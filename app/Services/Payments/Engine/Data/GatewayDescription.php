@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Services\Payments\Engine\Data;
+
+use App\Enums\Payments\GatewayStanding;
+use App\Enums\Payments\PaymentCapability;
+use App\Enums\Payments\PaymentMethodKind;
+
+/**
+ * One gateway as every screen, list, test and connector reads it. The panel builds the form of an account from `fields`, so nothing one provider needs is
+ * asked of another. `currencies` is what the provider says it takes in general and proves nothing of an account; null says it names no list.
+ */
+final readonly class GatewayDescription
+{
+    /**
+     * @param list<string> $aliases older spellings that still answer
+     * @param list<PaymentCapability> $capabilities
+     * @param list<PaymentMethodKind> $methods
+     * @param list<CredentialField> $fields
+     * @param array<string, string> $regions region => host the server calls; empty where the provider has one
+     * @param array<string, array{places: int, step: int}>|null $currencies
+     * @param string $referenceScope 'gateway' where a reference is unique at the provider, 'merchant' where only inside one merchant
+     */
+    public function __construct(
+        public string $key,
+        public string $words,
+        public GatewayStanding $standing,
+        public array $aliases = [],
+        public array $capabilities = [],
+        public array $methods = [],
+        public array $fields = [],
+        public array $regions = [],
+        public ?array $currencies = null,
+        public string $referenceScope = 'merchant',
+        public ?string $logo = null,
+        public ?string $documentation = null,
+        public ?string $limit = null,
+    ) {
+    }
+
+    public function can(PaymentCapability $capability): bool
+    {
+        return in_array($capability, $this->capabilities, true);
+    }
+}
