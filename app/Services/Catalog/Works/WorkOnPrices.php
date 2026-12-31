@@ -5,7 +5,7 @@ namespace App\Services\Catalog\Works;
 use App\Models\Product;
 use App\Models\ProductWork;
 use App\Models\ProductWorkLine;
-use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Catalog\PriceInItsProductsMoney;
 
 /**
  * New prices for many products: by a share, by an amount, or one price for all, rounded as the shop writes its prices.
@@ -62,18 +62,15 @@ final class WorkOnPrices implements KindOfWork
     public function plan(Product $product, array $settings): array
     {
         $before = $this->pricesOf(product: $product);
-        $after = withinTheMarketOfProduct(product: $product, callback: fn (): array => array_map(
-            fn (float $price): float => $this->priceAfter(stored: $price, settings: $settings, decimals: productPriceDecimals($product)),
-            $before,
-        ));
+        $after = array_map(fn (float $price): float => $this->priceAfter(product: $product, stored: $price, settings: $settings), $before);
 
         return ['before' => $before, 'after' => $after, 'reason' => $this->whyNot(product: $product, after: $after)];
     }
 
-    private function priceAfter(float $stored, array $settings, int $decimals): float
+    private function priceAfter(Product $product, float $stored, array $settings): float
     {
         $value = (float) $settings['value'];
-        $shown = (float) usdToDefaultCurrency(amount: $stored);
+        $shown = PriceInItsProductsMoney::shown(product: $product, stored: $stored);
         $wanted = match ($settings['mode']) {
             'up_percent' => $shown * (1 + $value / 100),
             'down_percent' => $shown * (1 - $value / 100),
@@ -82,7 +79,7 @@ final class WorkOnPrices implements KindOfWork
             default => $value,
         };
 
-        return (float) PostedProductFigures::asStored(converted: currencyConverter(amount: $this->rounded(price: $wanted, how: (string) $settings['rounding'], decimals: $decimals)));
+        return PriceInItsProductsMoney::stored(product: $product, typed: $this->rounded(price: $wanted, how: (string) $settings['rounding'], decimals: productPriceDecimals($product)));
     }
 
     private function rounded(float $price, string $how, int $decimals): float

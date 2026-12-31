@@ -3,6 +3,7 @@
 namespace App\Services\Catalog\Sheets;
 
 use App\Models\Product;
+use App\Services\Catalog\PriceInItsProductsMoney;
 use App\Services\Catalogue\ProductFacts;
 use Illuminate\Support\Collection;
 use Modules\TaxModule\app\Models\Taxable;
@@ -78,7 +79,7 @@ final class FullSheet
     {
         $kinds = self::kindsOf(product: $product);
         $isCounted = $product->product_type !== 'digital';
-        $price = static fn (float|int|string|null $stored): float => withinTheMarketOfProduct(product: $product, callback: static fn (): float => round((float) usdToDefaultCurrency(amount: (float) $stored), productPriceDecimals($product)));
+        $price = static fn (float|int|string|null $stored): float => round(PriceInItsProductsMoney::shown(product: $product, stored: $stored), productPriceDecimals($product));
         $stock = $isCounted && $kinds === [] ? (int) $product->current_stock : null;
 
         $words = [];
