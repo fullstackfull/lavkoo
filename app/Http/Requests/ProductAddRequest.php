@@ -69,9 +69,7 @@ class ProductAddRequest extends Request
             // `minlength`: the browser's is ignored by a plain POST, and a code outside it can be saved again by no
             // screen -- the panel's edit form refuses one over twenty, seller API v3 refuses both ends.
             'code' => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $country)],
-            // The barcode comes off a box, not from us: optional, and unique inside the country the product is
-            // saved in, so two products of one country can never answer the same scan.
-            'barcode' => ['nullable', 'regex:/^[a-zA-Z0-9\-]+$/', 'max:64', $codeScope->uniqueRuleForBarcode(country: $country)],
+            'barcode' => $codeScope->rulesForBarcode(country: $country),
             'minimum_order_qty' => 'required|numeric|min:1',
             CostOfTheGoods::FIELD => CostOfTheGoods::RULE,
             'video_url' => 'nullable|url',

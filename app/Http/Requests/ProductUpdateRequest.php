@@ -81,14 +81,7 @@ class ProductUpdateRequest extends FormRequest
                 'max:20',
                 $codeScope->uniqueRuleForCode(country: $country, ignoreProductId: $product->id),
             ],
-            // The barcode comes off a box, not from us: optional, and unique inside the product's country, so
-            // two products of one country can never answer the same scan.
-            'barcode' => [
-                'nullable',
-                'regex:/^[a-zA-Z0-9\-]+$/',
-                'max:64',
-                $codeScope->uniqueRuleForBarcode(country: $country, ignoreProductId: $product->id),
-            ],
+            'barcode' => $codeScope->rulesForBarcode(country: $country, ignoreProductId: $product->id),
             CostOfTheGoods::FIELD => CostOfTheGoods::RULE,
             'video_url' => 'nullable|url',
             'existing_thumbnail' => [new StoredFileNames()],
