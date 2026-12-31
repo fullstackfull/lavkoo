@@ -125,7 +125,12 @@ class StaffProductIdRoutesTest extends TestCase
         $name = rtrim($name, '?');
         $inPath = in_array($kind, ['route', 'restock', 'variation'], true);
 
-        $uri = preg_replace_callback('/\{(\w+)\??\}/', static fn (array $match): string => $inPath && $match[1] === $name ? (is_scalar($value) ? rawurlencode((string) $value) : 'x') : ($match[1] === 'addedBy' ? 'in-house' : 'in_house'), '/' . $route->uri());
+        $uri = preg_replace_callback('/\{(\w+)\??\}/', static fn (array $match): string => match (true) {
+            $inPath && $match[1] === $name => is_scalar($value) ? rawurlencode((string) $value) : 'x',
+            ($route->wheres[$match[1]] ?? null) === '[0-9]+' => '1',
+            $match[1] === 'addedBy' => 'in-house',
+            default => 'in_house',
+        }, '/' . $route->uri());
 
         return ['uri' => $uri, 'input' => in_array($kind, ['input', 'inputs'], true) ? [$name => $value] : []];
     }
