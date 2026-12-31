@@ -300,6 +300,14 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('/', 'update')->name('update')->middleware(['admin_step_up', 'second_approver:credential_change']);
         });
 
+    // Every feature of the shop on one page: on, off or not usable yet, and why. Reading has a door of its own; switching is the master administrator's alone.
+    Route::controller(\App\Http\Controllers\Admin\Settings\FeatureController::class)
+        ->prefix('settings/features')->name('settings.features.')->middleware('module:shop_features')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('{feature}', 'turn')->name('turn')->middleware('admin_step_up');
+        });
+
     /*
     | Platform policies: every rule the platform applies to itself, in one place.
     |

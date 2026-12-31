@@ -990,13 +990,22 @@
     @endif
 
     {{-- ================= SETTINGS ================= --}}
-    @if (Helpers::module_permission_check('business_settings') || Helpers::module_permission_check('system_settings') || Helpers::module_permission_check('3rd_party_setup') || Helpers::module_permission_check('themes_and_addons'))
+    @if (Helpers::module_permission_check('business_settings') || Helpers::module_permission_check('system_settings') || Helpers::module_permission_check('3rd_party_setup') || Helpers::module_permission_check('themes_and_addons') || Helpers::module_permission_check('shop_features'))
         <div class="v2-ctx-section" data-section="settings">
             <div class="v2-ctx-head"><div class="v2-ctx-title">{{ translate('settings') }}</div></div>
             <div class="v2-ctx-group v2-is-pinned" style="display:none;">
                 <div class="v2-ctx-group-head"><span>{{ translate('pinned') }}</span></div>
                 <div class="v2-ctx-group-body"></div>
             </div>
+
+            @if (Helpers::module_permission_check('shop_features'))
+                <div class="v2-ctx-group">
+                    <a class="v2-nav-item {{ Request::is('admin/settings/features*') ? 'v2-is-active' : '' }}" data-item="shop-features" href="{{ route('admin.settings.features.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('features_of_the_shop') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="shop-features" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                </div>
+            @endif
 
             @if (Helpers::module_permission_check('system_settings'))
                 <div class="v2-ctx-group">
