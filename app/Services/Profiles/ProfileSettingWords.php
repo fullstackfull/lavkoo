@@ -22,6 +22,7 @@ final class ProfileSettingWords
             'compare' => translate('people_beside_each_other'),
             'trending' => translate('who_is_asked_for_most'),
             'letters' => translate('letters_to_whoever_looks_after_a_page'),
+            'steps' => translate('settings_of_a_country_and_of_a_theme'),
             'carry' => translate('these_settings_as_a_file'),
             'advice' => translate('advice_from_the_figures'),
             'commission' => translate('what_people_earn'),
@@ -117,6 +118,7 @@ final class ProfileSettingWords
             'letters.refused' => translate('when_a_change_is_sent_back_with_the_reason'),
             'letters.figures' => translate('what_their_links_brought_on_the_first_of_the_month'),
             'letters.paid' => translate('when_a_payment_to_them_is_recorded'),
+            'steps.on' => translate('a_page_for_what_a_country_or_a_theme_says_otherwise'),
             'carry.on' => translate('they_may_be_taken_out_and_brought_into_another_shop'),
             'advice.on' => translate('the_shop_reads_the_figures_and_suggests'),
             'advice.seen' => translate('they_see_suggestions_for_their_own_page'),
@@ -217,7 +219,8 @@ final class ProfileSettingWords
     public static function step(string $step): string
     {
         return match ($step) {
-            'store', 'store_market' => translate('from_the_settings_of_the_shop'),
+            'store' => translate('from_the_settings_of_the_shop'),
+            'store_market' => translate('from_the_settings_of_the_country'),
             'theme' => translate('from_the_theme'),
             'type' => translate('from_the_settings_of_the_type'),
             'profile' => translate('from_this_profile'),

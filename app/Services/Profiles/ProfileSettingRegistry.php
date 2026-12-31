@@ -29,10 +29,13 @@ final class ProfileSettingRegistry
     public const WORN_IN_A_STOREFRONT = ['look.colours', 'look.letters'];
 
     /** What turns the profiles or the way in on and off. Only the master role changes these. */
-    public const SWITCHES = ['system', 'door', 'networks', 'following', 'beside', 'links', 'compare', 'trending', 'carry', 'letters', 'advice', self::COMMISSION];
+    public const SWITCHES = ['system', 'door', 'networks', 'following', 'beside', 'links', 'compare', 'trending', 'carry', 'letters', 'steps', 'advice', self::COMMISSION];
 
     /** What people earn. It is written on a page of its own, by {@see Commission\CommissionStage} alone, and never by a draft, a plan or an earlier state of the settings. */
     public const COMMISSION = 'commission';
+
+    /** What one country may say otherwise: what its customers see. The rest is asked for where no country is known. */
+    private const OF_A_COUNTRY = ['system', 'networks', 'following', 'directory', 'show', 'content', 'storefront', 'look', 'limits'];
 
     private const EVERY_STEP = self::SCOPES;
 
@@ -91,6 +94,9 @@ final class ProfileSettingRegistry
         'letters.refused' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
         'letters.figures' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
         'letters.paid' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'letters'],
+
+        // A page of its own for what one country and one theme say otherwise. What was written there holds until it is taken away.
+        'steps.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'steps'],
 
         // These settings as a file, out of this shop and into another. It holds no person, and nothing changes before somebody has seen what would.
         'carry.on' => ['type' => 'toggle', 'default' => false, 'scopes' => ['store'], 'group' => 'carry'],
@@ -159,6 +165,12 @@ final class ProfileSettingRegistry
     public static function at(string $scope): array
     {
         return array_filter(self::KEYS, static fn (array $rule): bool => in_array($scope, $rule['scopes'], true));
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    public static function ofACountry(): array
+    {
+        return array_filter(self::at('store'), static fn (array $rule): bool => in_array($rule['group'], self::OF_A_COUNTRY, true));
     }
 
     /**

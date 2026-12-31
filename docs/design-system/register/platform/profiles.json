@@ -125,6 +125,18 @@
         "state": "composed",
         "composed": "One question at a time from the shop down to a single page, with where each answer comes from"
     },
+    "resources/views/admin-views/profiles/steps.blade.php": {
+        "name": "Steps",
+        "kind": "page",
+        "forms": [
+            "admin.profiles.steps.index"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "two panes of places with what each says otherwise, and beneath them one table that answers which step wins"
+    },
     "resources/views/admin-views/profiles/types.blade.php": {
         "name": "Types",
         "kind": "page",

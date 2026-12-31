@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\Profiles\ProfileLinkController;
 use App\Http\Controllers\Admin\Profiles\ProfileMemberController;
 use App\Http\Controllers\Admin\Profiles\ProfileSettingFileController;
 use App\Http\Controllers\Admin\Profiles\ProfileSettingsController;
+use App\Http\Controllers\Admin\Profiles\ProfileStepsController;
 use App\Http\Controllers\Admin\Profiles\ProfileTypeController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSalePrioritySetupController;
@@ -1135,10 +1136,11 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
     Route::prefix('profiles')->name('profiles.')->middleware('module:marketing')->group(function () {
         Route::controller(ProfileSettingsController::class)->prefix('settings')->name('settings.')->group(function () {
             Route::post('go-back/{revision}', 'goBack')->whereNumber('revision')->name('go-back');
-            Route::get('{step?}/{id?}', 'show')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('show');
-            Route::post('save/{step?}/{id?}', 'save')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('save');
-            Route::post('drop-draft/{step?}/{id?}', 'dropDraft')->whereIn('step', ['type', 'profile'])->whereNumber('id')->name('drop-draft');
+            Route::get('{step?}/{id?}', 'show')->whereIn('step', ['country', 'theme', 'type', 'profile'])->whereAlphaNumeric('id')->name('show');
+            Route::post('save/{step?}/{id?}', 'save')->whereIn('step', ['country', 'theme', 'type', 'profile'])->whereAlphaNumeric('id')->name('save');
+            Route::post('drop-draft/{step?}/{id?}', 'dropDraft')->whereIn('step', ['country', 'theme', 'type', 'profile'])->whereAlphaNumeric('id')->name('drop-draft');
         });
+        Route::get('steps', [ProfileStepsController::class, 'index'])->name('steps.index');
         Route::controller(ProfileSettingFileController::class)->prefix('settings-file')->name('settings-file.')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('take-out', 'takeOut')->name('take-out');
