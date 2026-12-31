@@ -1,0 +1,156 @@
+# People and shops with a page of their own: what was asked for, and where it stands
+
+One engine for sellers, stores, creators, experts, brands, ambassadors and partners. Everything ships off: `system.on`, `system.web`, `system.app` in the settings of the profiles, and only the master role turns them. A shop that turns nothing on is what it was.
+
+Short names used below: `Profiles` = `app/Services/Profiles`, tests without a folder = `tests/Feature/Profiles`, "customer app" and "seller app" = their own repositories.
+**Built** = there and tested. **Part** = the rest is said beside it. **Not built** = nobody should look for it.
+
+## 1, 2. One engine, and three things that do not hang together
+
+| Asked | State | Where | Test |
+|---|---|---|---|
+| Existing parts are used, no second system for a kind of account | Built | a profile points at an account, a shop or a brand: `Profiles/ProfilesFromShops`, `app/Models/Profile` | `AProfilePointsAtAnAccountAndReplacesNothingTest` |
+| The eight kinds and one free kind | Part | `profile_types`, shipped inactive; page `admin/profiles/types`. "Custom" is one kind with a name of the shop's own; a tenth kind is a row nobody can add in the panel | `TheSettingsOfTheProfilesTest` |
+| What customers see, what an account may do and how it earns are apart | Built | type on the profile, abilities in `Profiles/Members`, agreements in `Profiles/Commission` | scenario 8, `AMemberIsNoSellerTest` |
+
+## 3. Settings
+
+| Asked | State | Where | Test |
+|---|---|---|---|
+| Whole system, each kind, web and app apart | Built | `Profiles/ProfileSettingRegistry`, `admin/profiles/settings`, `admin/profiles/types` | `TheSettingsOfTheProfilesTest`, `TheOwnerKeepsTheProfilesInThePanelTest` |
+| Order: shop, theme, kind, one profile, section, limits last | Part | `Profiles/ProfileSettings::explain`. **The steps for a theme and for one country of a shop are kept and tested, but no page writes them and no drawn page asks for the one of a theme**; how a theme differs is chosen in its sections | `the_narrowest_step_wins_and_says_that_it_did`, `the_limits_of_the_shop_are_read_last` |
+| Draft, look at it, publish, plan, bring back | Built | `Profiles/ProfileSheets` | `TheSettingsOfTheProfilesTest`, `a_draft_is_looked_at_published_and_taken_back` |
+| Invitation only, or applications answered by hand | Part | `Profiles/Members/MemberAccounts`, `door.applications`: whoever applied by the form of the sellers may be let in as a member. There is no form of its own for creators | `an_application_becomes_a_member_only_where_the_shop_allows_it` |
+| Verified mark, order, hiding, days it is shown from and until | Built | `ProfileForm`, `admin/profiles/{profile}` | `only_who_may_be_seen_now_is_shown` |
+| Which fields must be filled | Not built | the name alone is needed | |
+| Accounts nobody uses are hidden by themselves | Not built | hidden by hand | |
+| Settings taken out and in, copied to another shop | Not built | each shop is an installation with its own database, so a file would be needed | |
+
+## 4. Names and words
+
+| Asked | State | Where | Test |
+|---|---|---|---|
+| One and many, for a woman and a man, title and text of a list, per language, without code | Built | `Profiles/ProfileNames`, `admin/profiles/types` | `the_shops_own_word_is_read_first_and_its_absence_gives_the_shipped_one` |
+| Titles of sections | Built | the theme editor, for each section | `ThePeopleOfTheShopStandElsewhereTooTest` |
+| Buttons, empty pages, messages | Part | the translations of the shop, not by kind | |
+| E-mails and notifications | Not built | nothing is sent to creators or to followers | |
+| Addresses of the pages | Part | seven words are shipped, one for each kind; the word is not typed by hand | `an_earlier_address_and_another_word_lead_to_the_page` |
+| The seller on orders and invoices stays the seller | Built | nothing of an order reads a profile | scenario 5, scenario 6 |
+
+## 5. Cards
+
+| Asked | State | Where | Test |
+|---|---|---|---|
+| Twelve designs | Built | `resources/themes/default/web-views/profiles/_card.blade.php`; customer app `features/identities/widgets/identity_card.dart` | `every_design_is_drawn_as_itself`; customer app `the_people_and_shops_test` |
+| Shape, ground, side, size of the name, colours, letters, what is shown | Built | groups `look` and `show` | scenario 4, `what_the_shop_does_not_want_shown_is_not_shown` |
+| Corners, shadows, distances, order inside a card, other answers for a phone | Not built | they belong to the design; the number of columns of a section is set for each size of screen | |
+| True number of followers | Part | only of a profile that points at a shop, off as shipped | |
+| Ratings, code, follow, links to social networks on a card | Not built | | |
+| A look at it before it is published | Part | `admin/profiles/{profile}/look` opens the page as it would be, in a tab of its own; there is no frame that shows several screens beside each other | `TheOwnerKeepsTheProfilesInThePanelTest` |
+
+## 6. Sections
+
+| Asked | State | Where | Test |
+|---|---|---|---|
+| Several sections on a home page, each with settings of its own | Built | `identity_rail`, `identity_feature`, `Profiles/ProfileSections` | scenarios 1, 2, 3 |
+| Ways to show them | Part | a rail that is swiped, a grid, one person large with products; the cards make stories, magazine and film of them. **Not built:** bento, endless scroll, a rail of films, trending, most followed, chosen for one customer | `a_section_shows_them_only_while_the_owner_has_turned_them_on` |
+| Only true figures | Built | counts come from rows | `the_figures_are_true_and_take_off_what_was_cancelled_and_given_back` |
+
+## 7. The page of a person or shop
+
+| Asked | State | Where | Test |
+|---|---|---|---|
+| Pictures, film, name, text, mark | Built | `profiles/show.blade.php`; the film is an address the administration enters | `the_head_of_the_page_wears_the_look_the_owner_gave_it_and_leads_to_the_film` |
+| Share button with the person's own link, QR code | Built | `Credit/ProfileLinks::pageToShare`: `/go/CODE` while links are on and the person has one, else the address of the page. Website: the share window of the device, and copying where there is none. Customer app: the share sheet | `APageIsSentWithTheLinkOfItsPersonTest`; customer app `a page is sent with the link of its person` |
+| Chosen products, lists, routines, sets | Built | `Profiles/ProfileGoods`, `ProfileProducts` | `ThePagesOfTheProfilesTest` |
+| Addresses by kind, earlier ones lead on | Built | `Profiles/ProfileAddresses` | `an_address_that_was_left_leads_on_and_is_given_to_nobody_else` |
+| Following | Part | shops are followed as before; a person without a shop cannot be followed | |
+| Links to social networks, films beside products, reviews of a person, similar people, tabs of one's own | Not built | | |
+
+## 8. Products of a creator
+
+| Asked | State | Where | Test |
+|---|---|---|---|
+| Products of the shop itself in lists, in an order, with a sentence | Built | `profile_collection_products` holds the number of the product and nothing of its price or stock | scenarios 5 and 7, `the_goods_stand_in_the_order_they_are_sent_and_only_goods_that_exist` |
+| "Chosen by" on the page of a product | Built | `content.chosen_by`, `profiles/_chosen-by.blade.php` | `a_product_says_who_chose_it_when_the_shop_wants_it_said` |
+| Nothing is said that nobody approved | Built | `Profiles/Members/MemberApproval` | `customers_see_a_change_only_after_the_shop_approved_it` |
+| A film or picture at a product, adding a whole category or brand, a set with one price | Not built | a set is a list; a price for a set stays with the offers of the shop | |
+
+## 9. Links, credit and commission
+
+| Asked | State | Where | Test |
+|---|---|---|---|
+| Links, own codes, days, code or link first, several people | Built | `Profiles/Credit`, group `links` | `ALinkOfAPersonOpensAPageOfTheShopTest`, `AnOrderIsCreditedToWhoBroughtItTest` |
+| A percent, an amount for each piece or order, both, steps by what was reached; for a product, list, brand, category, person, kind or the shop | Built | `Profiles/Commission/CommissionRules`. A campaign paid with one amount is an amount entered by hand, which a second person approves | `AnAgreementOfCommissionHoldsTest` |
+| Cancelled orders and goods that come back in part | Built | `Profiles/Commission/CommissionLines` | scenario 10, `WhatAnOrderEarnsSomebodyTest`, `TheDoorsOfAnOrderTellWhatItEarnsTest` |
+| Waiting days, a second person, statements, a ledger that is only added to | Built | `CommissionStatements`, `CommissionLedger`, `SecondPerson` | `ThePagesOfTheCommissionTest` |
+| Nothing financial is on by itself | Built | `commission.trial`, then `commission.real`; the shop records a payment and pays nobody | `a_shop_starts_with_everything_off_and_asks_none_of_the_new_tables` |
+
+## 10. The page area of a member
+
+| Asked | State | Where | Test |
+|---|---|---|---|
+| Words, pictures, look, lists, links, figures, earnings, by what was allowed | Built | `/my-page`; seller app `features/member` | `AMemberLooksAfterTheOwnPageTest`, `ALookAfterMemberInTheAppTest`; seller app `what_a_member_sees_and_does_test` |
+| Sending the page, a list or a product to somebody | Built | `member.share`, `api/v3/member/share`; seller app: the share sheet | `a_person_sends_the_own_pages_and_a_link_is_made_only_where_the_shop_lets_them` |
+| No customer, no order, no stock | Built | | `the_token_of_a_member_opens_no_other_address_of_the_apps`, `the_person_reads_only_true_figures_that_are_large_enough_and_no_customer` |
+| Films sent up by a member, campaigns, growth of the audience | Not built | | |
+
+## 11. The administration
+
+| Asked | State | Where | Test |
+|---|---|---|---|
+| Accounts, applications, content before it is shown, codes, commission | Built | `app/Http/Controllers/Admin/Profiles` | `TheOwnerKeepsTheProfilesInThePanelTest`, `ThePagesOfTheCommissionTest` |
+| Openings, orders, sales after returns, export | Built | `Credit/CreditFigures`, `admin/profiles/{profile}/links` | `the_administration_gives_a_coupon_reads_every_figure_and_takes_the_orders_along` |
+| Comparing people in one table, new and returning customers, profit, drawn charts, a campaign as a thing of its own | Not built | figures are read one person at a time | |
+
+## 12. Advice from the figures
+
+| Asked | State | Where | Test |
+|---|---|---|---|
+| Products, sets, a campaign read, a better page, the audience, falling results, people who fit, unusual patterns | Built | `Modules/AI/app/Services/CreatorAdvice`, page `admin/creator-advice` with a permission of its own | `TheFiguresSuggestAndAPersonDecidesTest` |
+| No second engine; a provider only sums up in words | Built | `AIContentGeneratorService`, on a press, in the panel alone; a sum with a figure that is not in the findings is not shown | `a_provider_only_sums_up_when_asked_and_a_figure_of_its_own_is_never_shown` |
+| Nothing is changed or published by itself | Built | every button opens a form that exists | `the_button_opens_the_form_with_the_products_in_it_and_nothing_is_kept` |
+| The person reads it | Built | `/my-page/advice`; seller app `own_advice_screen.dart`. Without what concerns another person or an unusual pattern | `the_app_reads_the_advice_where_the_shop_shows_it`; seller app, group `advice` |
+
+A "campaign" here is a link or a code of the person. Fewer than `links.least` orders (never under 5) say nothing. The findings are rules with fixed bounds, no forecast.
+
+## 13, 14. Everywhere, and how well
+
+| Asked | State | Where | Test |
+|---|---|---|---|
+| Website, home page, search, page of a product, theme editor, map of the site | Built | | `ThePeopleOfTheShopStandElsewhereTooTest`, `the_map_of_the_shop_names_the_pages_only_while_they_are_there` |
+| Customer app | Built | `features/identities` | `TheAppIsToldOfTheProfilesTest`, `TheAppIsToldOfTheSmallShopsTest`; customer app `the_people_and_shops_test` |
+| Links open the app | Part | `/go/CODE` does; addresses such as `/creators/...` are not in the file for Apple devices yet | `an_app_is_told_whose_link_it_opened_and_is_counted_only_after_a_yes` |
+| An app for the administration | Part | the administration works in the panel; the apps do not manage profiles | |
+| Right to left, dark, less motion, a phone | Built | the kit of the website and of the apps | customer and seller app: the pages are laid out at 320 to 390 points in both directions |
+| Changes are recorded | Built | `AuditLogger` | `what_is_published_is_kept_recorded_and_can_be_brought_back` |
+| Every shop | Part | the engine knows no name of a shop or country; the other shops receive it with the next carrying over | `ProfilesTestCase` runs with a shop of its own |
+
+## 15. The eleven scenarios
+
+Each is one test with real requests in `TheElevenScenariosOfTheOwnerTest`, named by its number.
+
+| | Scenario | Also in |
+|---|---|---|
+| 1, 2, 3 | Creators only, sellers only, both | |
+| 4 | Another look for each account | |
+| 5, 6 | A creator without a stock; a creator who sells | |
+| 7 | One product, several creators, one stock | |
+| 8 | Another identity, the same rights and dues | |
+| 9 | One shop's settings leave another alone. Proven for two countries of one installation; two shops are two installations with two databases | |
+| 10 | Link, coupon, and one part comes back | `WhatAnOrderEarnsSomebodyTest` |
+| 11 | The apps are told what the website shows | customer app: `the settings of a shop are what its own app draws`; seller app: `two shops with other settings are two other apps`. No app was driven on a phone against a running server for it |
+
+## 16. The small shop of a creator
+
+| Asked | State | Where | Test |
+|---|---|---|---|
+| Own address, head, colours, search, products of the shop, way back over basket and checkout | Built | `Profiles/ProfileStorefront`, `StorefrontLook`, `StorefrontVisit` | `ASmallShopOfSomebodySellsThroughTheShopTest` |
+| Who may have one, look allowed or not, looked at before, hidden without loss | Built | `system.storefronts`, `storefront.open`, `limits.*` | the same |
+| Prices, stock, payment, delivery, invoices stay with the shop | Built | no second basket and no copy of a product | `the_basket_and_the_checkout_are_those_of_the_shop_with_one_line_that_leads_back` |
+| Sharing, QR code, a link that opens the app | Built | as in 7 | `the_page_and_the_small_shop_are_shared_by_the_own_link_only_while_it_credits` |
+| A theme of its own, banners, order of its sections, films, a code that is entered by itself, notifications, limits by category, own title and picture for search engines, a subdomain | Not built | colours and letters are chosen from ready pairs that were checked for contrast | |
+
+## Before commission becomes money
+
+The rate, how people are paid and the tax papers are for the owner and an accountant; marking what is recommended for money as advertising is for a lawyer.
