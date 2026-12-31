@@ -36,6 +36,8 @@ class SellerMarketDormancyTest extends TestCase
     {
         parent::setUp();
 
+        // The year of the orders of this world: the reports are read for "this year".
+        $this->travelTo(now()->setDate(2026, 12, 3));
         $this->buildSellerMarketWorld();
         $this->giveProductsTheirStockColumns();
         $this->createTheSellerLedger();

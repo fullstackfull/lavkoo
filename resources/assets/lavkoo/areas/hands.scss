@@ -1,7 +1,8 @@
 @import "../mixins";
 // The sections one takes in the hand: a seam to move, lamps to light, stories to open, a routine to follow, a letter to write on, a phone to look into.
 // What stands in place of a photograph that has not come yet: the ground it will end in, with a trace of the arch.
-@mixin waits { --lk-trace: color-mix(in srgb, var(--lk-foot, var(--lk-surface-alt)) 93%, var(--lk-said, var(--lk-text))); background: radial-gradient(50% 100% at 50% 100%, var(--lk-trace) 98%, transparent) 50% 34% / min(46%, 260px) 25% no-repeat, linear-gradient(var(--lk-trace), var(--lk-trace)) 50% 100% / min(46%, 260px) 50.5% no-repeat, var(--lk-foot, var(--lk-surface-alt)); }
+%waits { --lk-trace: color-mix(in srgb, var(--lk-foot, var(--lk-surface-alt)) 93%, var(--lk-said, var(--lk-text))); background: radial-gradient(50% 100% at 50% 100%, var(--lk-trace) 98%, transparent) 50% 34% / min(46%, 260px) 25% no-repeat, linear-gradient(var(--lk-trace), var(--lk-trace)) 50% 100% / min(46%, 260px) 50.5% no-repeat, var(--lk-foot, var(--lk-surface-alt)); }
+@mixin waits { @extend %waits; }
 @mixin columns($wide, $phone) { display: grid; grid-template-columns: repeat(var(--tb-cols, #{$wide}), minmax(0, 1fr)); gap: var(--tb-gap, var(--lk-gap)); @media (max-width: 767.98px) { grid-template-columns: repeat(var(--tb-cols-sm, #{$phone}), minmax(0, 1fr)); } }
 @mixin night { background: radial-gradient(70% 90% at 78% -12%, var(--lk-evening-lit), transparent 70%), linear-gradient(200deg, var(--lk-evening), var(--lk-evening-deep)); color: #FFFDF7; }
 $quiet: var(--lk-second-ink, var(--lk-muted-text));

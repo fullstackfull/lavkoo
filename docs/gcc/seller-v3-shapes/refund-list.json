@@ -40,6 +40,7 @@
             },
             "customer_id": "int",
             "denied_count": "int",
+            "exchange_order_id": "null",
             "id": "int",
             "images": {
                 "[]": "empty"
@@ -47,6 +48,7 @@
             "images_full_url": {
                 "[]": "empty"
             },
+            "is_guest": "bool",
             "order": {
                 "currency_code": "string",
                 "currency_rate": "string",
@@ -263,10 +265,14 @@
                 "video_url": "null"
             },
             "product_id": "int",
+            "quantity": "null",
+            "reason_code": "null",
             "refund_reason": "string",
             "rejected_note": "null",
             "status": "string",
-            "updated_at": "string"
+            "updated_at": "string",
+            "wanted": "null",
+            "wanted_variant": "null"
         }
     }
 }

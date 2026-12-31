@@ -83,7 +83,7 @@ class WhatIsPickedFromIsOfTheEmployeesCountriesTest extends TestCase
         Schema::dropIfExists('social_medias');
         Schema::create('social_medias', static function (Blueprint $table): void {
             $table->id();
-            $table->boolean('active_status')->default(true);
+            $table->boolean('active_status')->default(true)->nullable();
         });
         $address = '/admin/customer-messages/' . MessageKind::BackInStock->value . '/letter';
 
@@ -97,7 +97,7 @@ class WhatIsPickedFromIsOfTheEmployeesCountriesTest extends TestCase
         Schema::dropIfExists('analytic_scripts');
         Schema::create('analytic_scripts', static function (Blueprint $table): void {
             $table->id();
-            $table->string('type');
+            $table->string('type')->nullable();
         });
         $named = function (int $adminId): array {
             $this->signInAsStaff(adminId: $adminId);
