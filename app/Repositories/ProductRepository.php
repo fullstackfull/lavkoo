@@ -23,6 +23,7 @@ use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductShelf;
 use App\Services\Catalog\ShopWindow;
 use App\Services\Fulfillment\ProductSource;
+use App\Services\Seo\ProductsGoneForGood;
 
 class ProductRepository implements ProductRepositoryInterface
 {
@@ -649,6 +650,7 @@ class ProductRepository implements ProductRepositoryInterface
     public function delete(array $params): bool
     {
         cacheRemoveByType(type: 'products');
+        $this->product->where($params)->get()->each(app(ProductsGoneForGood::class)->remember(...));
         return $this->product->where($params)->delete();
     }
 

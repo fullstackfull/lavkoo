@@ -35,19 +35,34 @@ class RedirectResolverService
     }
 
     /**
+     * The same, with the question part kept: what a rule's source is stored as, and what tells `/products?tag=a` from `/products?tag=b`.
+     */
+    public function normalizeAddress(string $address): string
+    {
+        $question = $this->questionPartOf($address);
+
+        return $this->normalizePath($address) . ($question === '' ? '' : '?' . $question);
+    }
+
+    /**
      * Resolve a redirect for $path against $rules.
      *
      * Each rule exposes: from_path, to_path, status_code, match_type ('exact'|'prefix'), is_active.
      * Exact matches win over prefix matches; among prefix matches the longest (most specific)
      * source wins. Self-referential rules are skipped to avoid redirect loops.
      *
-     * @return array{to: string, status: int}|null
+     * A rule whose source has a question part is followed only by an address that asks everything the rule names, and it goes before a rule
+     * of the bare path. A rule without one is followed whatever the address asks, as it always was.
+     *
+     * @return array{to: string, status: int, from: string}|null
      */
     public function resolve(string $path, iterable $rules): ?array
     {
         $normalized = $this->normalizePath($path);
+        $asked = $this->askedBy($path);
 
         $exact = null;
+        $exactQuestions = -1;
         $prefixMatch = null;
         $prefixLen = -1;
 
@@ -59,6 +74,7 @@ class RedirectResolverService
             }
 
             $from = $this->normalizePath((string) ($rule['from_path'] ?? ''));
+            $mustAsk = $this->askedBy((string) ($rule['from_path'] ?? ''));
             $to   = trim((string) ($rule['to_path'] ?? ''));
             if ($from === '/' && ($rule['from_path'] ?? '') === '') {
                 continue; // empty source
@@ -66,8 +82,11 @@ class RedirectResolverService
             if ($to === '') {
                 continue;
             }
-            if ($this->isSelfReferential($from, $to)) {
+            if ($this->isSelfReferential($from, $to, $mustAsk)) {
                 continue; // loop guard
+            }
+            if (!$this->asksAllOf(asked: $asked, mustAsk: $mustAsk)) {
+                continue;
             }
 
             $status = (int) ($rule['status_code'] ?? 301);
@@ -81,21 +100,51 @@ class RedirectResolverService
                     || str_starts_with($normalized . '/', $from . '/'); // respect segment boundary
                 if ($isMatch && strlen($from) > $prefixLen) {
                     $prefixLen = strlen($from);
-                    $prefixMatch = ['to' => $to, 'status' => $status];
+                    $prefixMatch = ['to' => $to, 'status' => $status, 'from' => (string) $rule['from_path']];
                 }
-            } elseif ($normalized === $from) {
-                $exact = ['to' => $to, 'status' => $status];
+            } elseif ($normalized === $from && count($mustAsk) >= $exactQuestions) {
+                $exactQuestions = count($mustAsk);
+                $exact = ['to' => $to, 'status' => $status, 'from' => (string) $rule['from_path']];
             }
         }
 
         return $exact ?? $prefixMatch;
     }
 
-    private function isSelfReferential(string $from, string $to): bool
+    /** @param array<array-key, mixed> $mustAsk */
+    private function isSelfReferential(string $from, string $to, array $mustAsk): bool
     {
         if (preg_match('#^https?://#i', $to)) {
             return false; // absolute URL target, not comparable to a local path
         }
-        return $this->normalizePath($to) === $from;
+        return $this->normalizePath($to) === $from && $this->asksAllOf(asked: $this->askedBy($to), mustAsk: $mustAsk);
+    }
+
+    private function questionPartOf(string $address): string
+    {
+        return trim(explode('?', explode('#', trim($address), 2)[0], 2)[1] ?? '', '&');
+    }
+
+    /** @return array<array-key, mixed> */
+    private function askedBy(string $address): array
+    {
+        parse_str($this->questionPartOf($address), $asked);
+
+        return $asked;
+    }
+
+    /**
+     * @param array<array-key, mixed> $asked
+     * @param array<array-key, mixed> $mustAsk
+     */
+    private function asksAllOf(array $asked, array $mustAsk): bool
+    {
+        foreach ($mustAsk as $word => $value) {
+            if (!array_key_exists($word, $asked) || $asked[$word] !== $value) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

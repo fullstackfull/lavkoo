@@ -11,6 +11,7 @@ use App\Http\Requests\Admin\BusinessPageUpdateRequest;
 use App\Models\BusinessPage;
 use App\Services\BusinessPageService;
 use App\Services\Fulfillment\Support\ArabicText;
+use App\Services\Seo\SlugRedirectSuggester;
 use App\Traits\UpdateClass;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -30,6 +31,7 @@ class PagesController extends BaseController
         private readonly BusinessPageRepositoryInterface    $businessPageRepo,
         private readonly AttachmentRepositoryInterface      $attachmentRepo,
         private readonly BusinessPageService                $businessPageService,
+        private readonly SlugRedirectSuggester              $slugRedirects,
     )
     {
     }
@@ -97,8 +99,10 @@ class PagesController extends BaseController
 
     public function getUpdate(BusinessPageUpdateRequest $request): RedirectResponse
     {
+        $oldSlug = $this->businessPageRepo->getFirstWhere(params: ['id' => $request['id']])?->slug;
         $data = $this->businessPageService->getPageUpdateData(request: $request);
         $this->businessPageRepo->updateWhere(params: ['id' => $request['id']], data: $data);
+        $this->slugRedirects->suggest(entityType: 'page', oldSlug: $oldSlug, newSlug: $data['slug']);
 
         if ($request->hasFile('banner')) {
             $oldImage = $this->attachmentRepo->getFirstWhere(params: [

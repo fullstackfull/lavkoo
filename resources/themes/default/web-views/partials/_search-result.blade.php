@@ -8,10 +8,10 @@
     </ul>
 @endif
 @if (count($products ?: []) > 0)
-    <ul class="lk-found">
+    <ul class="lk-found" role="listbox" aria-label="{{ translate('products') }}">
         @foreach ($products as $product)
             @php($__now = getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'value'))
-            <li>
+            <li role="option" aria-selected="false" id="lk-found-{{ $loop->index }}">
                 <a class="search-result-product" href="{{ route('product', $product['slug']) }}" data-product-name="{{ $product['name'] }}">
                     <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="52" height="60" decoding="async">
                     <span class="lk-found__said"><b dir="auto">{{ $product['name'] }}</b>@if ($product->brand?->name)<small dir="auto">{{ $product->brand->name }}</small>@endif</span>

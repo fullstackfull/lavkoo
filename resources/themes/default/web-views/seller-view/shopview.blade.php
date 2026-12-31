@@ -5,28 +5,22 @@
 @push('css_or_js')
     @if($shopInfoArray['author_type'] != "admin")
         <meta property="og:image" content="{{ \App\Services\Seo\PictureOnASharedLink::firstOf($shopInfoArray['image_full_url']) }}"/>
-        <meta property="og:title" content="{{ $shopInfoArray['name'] }} "/>
         <meta property="og:url" content="{{ route('vendor-shop',['slug' => $shopInfoArray['slug']]) }}">
     @else
         <meta property="og:image" content="{{ \App\Services\Seo\PictureOnASharedLink::firstOf(getInHouseShopConfig(key: 'image_full_url')) }}"/>
-        <meta property="og:title" content="{{ $shopInfoArray['name'] }} "/>
         <meta property="og:url" content="{{ route('vendor-shop',['slug' => $shopInfoArray['slug']]) }}">
     @endif
 
     @if($shopInfoArray['author_type'] != "admin")
-        <meta property="twitter:image" content="{{ \App\Services\Seo\PictureOnASharedLink::firstOf($shopInfoArray['image_full_url']) }}"/>
-        <meta property="twitter:card" content="summary_large_image"/>
-        <meta property="twitter:title" content="{{ $shopInfoArray['name'] }}"/>
-        <meta property="twitter:url" content="{{ route('vendor-shop',['slug' => $shopInfoArray['slug']]) }}">
+        <meta name="twitter:image" content="{{ \App\Services\Seo\PictureOnASharedLink::firstOf($shopInfoArray['image_full_url']) }}"/>
+        <meta name="twitter:card" content="summary_large_image"/>
+        <meta name="twitter:url" content="{{ route('vendor-shop',['slug' => $shopInfoArray['slug']]) }}">
     @else
-        <meta property="twitter:image" content="{{ \App\Services\Seo\PictureOnASharedLink::firstOf(getInHouseShopConfig(key: 'image_full_url')) }}"/>
-        <meta property="twitter:card" content="summary_large_image"/>
-        <meta property="twitter:title" content="{{ $shopInfoArray['name'] }}"/>
-        <meta property="twitter:url" content="{{ route('vendor-shop',['slug' => $shopInfoArray['slug']]) }}">
+        <meta name="twitter:image" content="{{ \App\Services\Seo\PictureOnASharedLink::firstOf(getInHouseShopConfig(key: 'image_full_url')) }}"/>
+        <meta name="twitter:card" content="summary_large_image"/>
+        <meta name="twitter:url" content="{{ route('vendor-shop',['slug' => $shopInfoArray['slug']]) }}">
     @endif
-
-    <meta property="og:description" content="{{ $web_config['meta_description'] }}">
-    <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
+    {!! app(\App\Services\Seo\WhatAPageTellsAMachine::class)->ofAShop(shop: $shopInfoArray) !!}
 @endpush
 
 @section('content')

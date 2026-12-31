@@ -21,6 +21,10 @@
     $__auctions = function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction') && getWebConfig(name: 'auction_feature_status');
 @endphp
 
+@push('css_or_js')
+    {!! app(\App\Services\Seo\WhatAPageTellsAMachine::class)->ofTheHome(shop: $web_config) !!}
+@endpush
+
 @if ($__auctions)
 @push('css_or_js')
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/owl.theme.default.min.css') }}">
@@ -42,6 +46,7 @@
 @endif
 
 @section('content')
+<h1 class="sr-only">{{ ($robotsMetaContentData ?? null)?->meta_title ?: $web_config['meta_title'] }}</h1>
 
 {!! $themedHome !!}
 

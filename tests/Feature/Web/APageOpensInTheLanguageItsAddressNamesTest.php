@@ -72,7 +72,7 @@ class APageOpensInTheLanguageItsAddressNamesTest extends TestCase
         preg_match('~<loc>[^<]*' . self::PRODUCT . '</loc>(.*?)</url>~s', $this->mapOfTheShop(), $entry);
         preg_match_all('/hreflang="([^"]*)" href="([^"]*)"/', $entry[1], $told);
 
-        $this->assertSame($named, array_combine($told[1], $told[2]));
+        $this->assertSame($named + ['x-default' => reset($named)], array_combine($told[1], $told[2]));
     }
 
     public function test_a_product_is_its_own_page_in_each_language_and_at_no_other_address(): void

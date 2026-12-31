@@ -29,6 +29,9 @@
     RewriteCond %{QUERY_STRING} (^|&)v=[^&]
     RewriteCond %{REQUEST_FILENAME} -f
     RewriteRule (?i)\.(css|js|mjs|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot)$ - [E=THE_ADDRESS_NAMES_ITS_VERSION:1]
+    # A release lays the empty map of the program over the written one. The application keeps the written one and answers with it
+    RewriteCond %{REQUEST_FILENAME} !-s
+    RewriteRule ^sitemap\.xml$ index.php [L]
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

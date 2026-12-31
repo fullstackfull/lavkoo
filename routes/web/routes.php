@@ -48,6 +48,7 @@ use App\Http\Controllers\Web\ShopViewController;
 use App\Http\Controllers\Web\UserLoyaltyController;
 use App\Http\Controllers\Web\UserProfileController;
 use App\Http\Controllers\Web\UserWalletController;
+use App\Http\Controllers\Web\SitemapController;
 use App\Http\Controllers\Web\WebController;
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Services\Profiles\ProfileAddresses;
@@ -144,6 +145,11 @@ Route::post(trim((string) config('analytics.beacon.path', 'analytics/collect'), 
 /* What a browser says of a page whose sources are watched (WhereAPageMayLoadFrom). It comes from the browser itself, with no session and no token. */
 Route::post(WhereAPageMayLoadFrom::REPORT_PATH, PageSourceReportController::class)
     ->withoutMiddleware(['web', 'storefront', 'storefront.session', 'logUserBrowsingNavigation'])->middleware('throttle:60,1,page-sources')->name('page-sources.report');
+
+/* The map search engines read, and the one of each other market. No visitor, no session: it is the same file for everybody. */
+Route::get('sitemap{market}.xml', SitemapController::class)
+    ->where('market', '(-[a-z0-9-]+)?')
+    ->withoutMiddleware(['web', 'storefront', 'storefront.session', 'logUserBrowsingNavigation'])->name('sitemap');
 
 /*
 | Campaign short links.

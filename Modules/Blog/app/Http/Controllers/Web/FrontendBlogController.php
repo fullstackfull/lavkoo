@@ -4,7 +4,7 @@ namespace Modules\Blog\app\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Request;
-use Brian2694\Toastr\Facades\Toastr;
+use App\Traits\LeavesAMissingPage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -19,6 +19,7 @@ class FrontendBlogController extends Controller
 
     use BlogTrait;
     use BlogCategoryTrait;
+    use LeavesAMissingPage;
 
     public function __construct(
         private readonly FrontendBlogService $frontendBlogService,
@@ -87,8 +88,7 @@ class FrontendBlogController extends Controller
                     'status' => 404,
                 ]);
             }
-            Toastr::error(translate('Blog_not_found'));
-            return redirect()->back();
+            return $this->answerForAMissingPage(word: (string) $request['slug']);
         }
 
         if (request('source') == '' && !in_array($blogData['id'], session('user_visited_blog_ids', []))) {

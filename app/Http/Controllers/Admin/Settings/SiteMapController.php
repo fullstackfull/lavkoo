@@ -7,6 +7,8 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Jobs\WritePlatformSitemap;
 use App\Services\Seo\PlatformSitemap;
+use App\Services\Seo\PublishedSitemap;
+use App\Services\Storefront\StorefrontUrl;
 use App\Traits\FileManagerTrait;
 use App\Utils\FileManagerLogic;
 use App\Utils\PlainFileName;
@@ -30,7 +32,9 @@ class SiteMapController extends BaseController
     use FileManagerTrait;
 
     public function __construct(
-        private readonly PlatformSitemap $platformSitemap,
+        private readonly PlatformSitemap  $platformSitemap,
+        private readonly PublishedSitemap $publishedSitemap,
+        private readonly StorefrontUrl    $storefrontUrl,
     )
     {
         // Slice 4 of the staff country scopes (GCC-14c): a restricted employee reaches only the products of their own countries on
@@ -61,6 +65,8 @@ class SiteMapController extends BaseController
 
         return view('admin-views.seo-settings.sitemap', [
             'siteMapList' => $paginatedData,
+            'lastTime' => $this->publishedSitemap->lastTime(),
+            'unwritableFiles' => array_unique($this->platformSitemap->filesThatCannotBeWritten()),
         ]);
     }
 
@@ -162,6 +168,8 @@ class SiteMapController extends BaseController
         foreach ([public_path('sitemap.xml'), base_path('sitemap.xml')] as $publishedPath) {
             File::put($publishedPath, $sitemapContent);
         }
+        $this->publishedSitemap->keep(name: PublishedSitemap::FILE, xml: $sitemapContent);
+        $this->publishedSitemap->rememberWritten(by: PublishedSitemap::UPLOADED, address: $this->storefrontUrl->root());
         ToastMagic::success(translate('successfully_upload'));
         return redirect()->route('admin.seo-settings.sitemap');
     }

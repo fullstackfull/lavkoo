@@ -1,4 +1,5 @@
 {{-- The window of the place, for every head that has a button to it. --}}
+@inject('pagesOfTheWebsite', 'App\Services\Seo\PagesOfTheWebsite')
 @php($supportTelephone ??= app(\App\Services\Storefront\MarketSupportTelephone::class)->shown())
 @php($storefrontChoice ??= app(\App\Services\Storefront\StorefrontChoice::class))
 @php($currency_model ??= getWebConfig(name: 'currency_model'))
@@ -34,7 +35,8 @@
         <h3>{{ translate('language_of_the_shop') }}</h3>
         <div class="lk-chips">
             @foreach($languages as $data)
-                <button type="button" class="lk-chip change-language" data-action="{{route('change-language')}}" data-language-code="{{$data['code']}}" aria-pressed="{{ $data['code'] == getDefaultLanguage() ? 'true' : 'false' }}" lang="{{ \App\Services\Localization\LanguageOfAFolder::of($data['code']) }}">{{ languageNameForItsReaders(code: $data['code'], name: $data['name']) }}</button>
+                @php($__spoken = \App\Services\Localization\LanguageOfAFolder::of($data['code']))
+                <x-lk.chip class="change-language" :href="$pagesOfTheWebsite->inLanguage(request: request(), language: $data['code'])" :on="$data['code'] == getDefaultLanguage()" data-action="{{ route('change-language') }}" data-language-code="{{ $data['code'] }}" lang="{{ $__spoken }}" hreflang="{{ $__spoken }}">{{ languageNameForItsReaders(code: $data['code'], name: $data['name']) }}</x-lk.chip>
             @endforeach
         </div>
     </div>

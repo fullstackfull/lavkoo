@@ -2699,7 +2699,10 @@ return [
     |
     */
     'not_found' => [
+        // What stands until somebody uses the switch on that screen.
         'recorded' => filter_var(env('GCC_RECORD_NOT_FOUND', false), FILTER_VALIDATE_BOOLEAN),
+        // The most addresses that are kept. The oldest one nobody drew a redirect for makes room for a new one.
+        'most_kept' => 1000,
     ],
 
     /*

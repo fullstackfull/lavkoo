@@ -38,6 +38,17 @@
         "state": "composed",
         "composed": "The pin: the address takes a form and not a visit, home and the page before"
     },
+    "resources/views/errors/410.blade.php": {
+        "name": "410",
+        "kind": "answer",
+        "forms": [
+            "products"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The empty lens of the not-found page in words of its own: the product is no longer sold, the search at once, and four products of the shelf it stood on."
+    },
     "resources/views/errors/419.blade.php": {
         "name": "Page Expired",
         "kind": "answer",

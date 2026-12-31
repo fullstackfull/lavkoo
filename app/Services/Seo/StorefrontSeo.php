@@ -13,6 +13,7 @@ use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontSellingGate;
 use App\Services\Storefront\StorefrontUrl;
+use App\Services\Theme\LocalisedSettings;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -66,13 +67,19 @@ final class StorefrontSeo
 
     /**
      * The same for a page of which each language has an address, asked for at one of them. It names that address: a search engine passes over an alternate that
-     * calls a page in another language its own.
+     * calls a page in another language its own. The first language is read at the address without a word for it, so that address is its one, whichever of
+     * the two was opened.
      */
     public function canonicalInItsLanguage(string $url, Request $request): string
     {
-        $address = $this->canonical(url: $url);
+        $servedIn = $this->servedIn($request);
+        $address = $this->canonical(url: $url, country: $servedIn);
 
-        return $this->language->isTheOneShown($request) ? $this->withLanguage(url: $address, language: getDefaultLanguage()) : $address;
+        if ($this->hasAnAddressForItsLanguage($request)) {
+            return $this->withLanguage(url: $address, language: getDefaultLanguage());
+        }
+
+        return $servedIn === null ? $this->asLinked(url: $address) : $address;
     }
 
     /**
@@ -81,8 +88,33 @@ final class StorefrontSeo
      */
     public function canonicalOfAList(string $url, Request $request, int $page): string
     {
-        $address = $this->canonicalInItsLanguage(url: $url, request: $request);
+        return $this->atPage(address: $this->canonicalInItsLanguage(url: $url, request: $request), page: $page);
+    }
 
+    /**
+     * A page of the shop itself, whose words are written in every language the shop shows, in each of them: the same page of the same list, at the address
+     * {@see canonicalOfAList()} names for it there.
+     *
+     * @return array<string, string> hreflang => absolute URL
+     */
+    public function alternatesOfAPageOfTheShop(string $url, Request $request, int $page = 1): array
+    {
+        $market = $this->servedIn($request) ?? StorefrontContext::current()->storefront;
+        $alternates = $this->alternates(url: $url, languageCodes: LocalisedSettings::activeLocales(), carriedBy: [$market]);
+
+        return array_map(fn (string $address): string => $this->atPage(address: $address, page: $page), $alternates);
+    }
+
+    /** The market whose path the page was asked for under, or null for a page at a bare address. */
+    private function servedIn(Request $request): ?string
+    {
+        $country = $request->attributes->get(StorefrontPathPrefix::SERVED_COUNTRY);
+
+        return is_string($country) ? $country : null;
+    }
+
+    private function atPage(string $address, int $page): string
+    {
         return $page > 1 ? $address . (str_contains($address, '?') ? '&' : '?') . Arr::query(['page' => $page]) : $address;
     }
 
@@ -101,9 +133,9 @@ final class StorefrontSeo
      */
     public function canonicalOfAMarketPage(Request $request, ?Model $pageMeta = null): ?string
     {
-        $servedIn = $request->attributes->get(StorefrontPathPrefix::SERVED_COUNTRY);
+        $servedIn = $this->servedIn($request);
 
-        if (!is_string($servedIn)) {
+        if ($servedIn === null) {
             return null;
         }
 
@@ -120,7 +152,7 @@ final class StorefrontSeo
     private function queryOfThePage(Request $request): string
     {
         parse_str((string) $request->getQueryString(), $asked);
-        $words = $this->language->isTheOneShown($request) ? array_diff(self::NOT_PART_OF_THE_PAGE, [LanguageOfAnAddress::WORD]) : self::NOT_PART_OF_THE_PAGE;
+        $words = $this->hasAnAddressForItsLanguage($request) ? array_diff(self::NOT_PART_OF_THE_PAGE, [LanguageOfAnAddress::WORD]) : self::NOT_PART_OF_THE_PAGE;
         $query = Arr::query(Arr::except($asked, $words));
 
         return $query === '' ? '' : '?' . $query;
@@ -141,6 +173,9 @@ final class StorefrontSeo
      * A tag says the language itself and the address the shop's own code for it: Arabic kept under `sa` or `iq` is `ar` to a crawler, which knows no
      * language by the code of a country. Where a shop keeps one language under two codes, the first of them has the tag. A market that presents only
      * some of the languages names no other, because its pages do not open in it.
+     *
+     * The language a page opens in for somebody who chose none is read at the bare address and nowhere else, or one page would have two addresses that both
+     * claim it. It stands first, and what stands first is what a reader of any other language is sent to (`x-default`).
      *
      * The region of a tag is the COUNTRY a market stands in, because that is what a crawler reads there and a second shop's own code is no
      * region. Two shops of one country cannot both be its page, so the country's own shop keeps the tag.
@@ -178,7 +213,7 @@ final class StorefrontSeo
                 $tag = $this->hreflang->languageCode($spoken . '-' . StorefrontCountry::of($country));
 
                 if ($tag !== null && !(isset($alternates[$tag]) && StorefrontCountry::isASecondShop($country))) {
-                    $alternates[$tag] = $this->withLanguage(url: $address, language: $language);
+                    $alternates[$tag] = $this->inLanguage(url: $address, language: $language);
                 }
             }
         }
@@ -297,6 +332,29 @@ final class StorefrontSeo
         return $url . $separator . '?' . LanguageOfAnAddress::WORD . '=' . $language;
     }
 
+    /** The address of a page in one language: the bare one for the language it opens in by itself. A bare landing page keeps the slash it is linked with. */
+    private function inLanguage(string $url, string $language): string
+    {
+        return $this->isTheFirst(language: $language) ? $this->asLinked(url: $url) : $this->withLanguage(url: $url, language: $language);
+    }
+
+    /** A landing page is linked with its slash, which is the same address without it. */
+    private function asLinked(string $url): string
+    {
+        return $url . ((string) parse_url($url, PHP_URL_PATH) === '' ? '/' : '');
+    }
+
+    private function isTheFirst(string $language): bool
+    {
+        return LanguageOfAFolder::of($language) === LanguageOfAFolder::of(LocalisedSettings::defaultLocale());
+    }
+
+    /** Whether the page was opened at the address of the language it is shown in, and that language has one beside the bare address. */
+    private function hasAnAddressForItsLanguage(Request $request): bool
+    {
+        return $this->language->isTheOneShown($request) && !$this->isTheFirst(language: getDefaultLanguage());
+    }
+
     /**
      * @param list<string> $languages the shop's own codes
      *
@@ -306,6 +364,7 @@ final class StorefrontSeo
     {
         $presented = StorefrontResolver::fromConfig()->isEnabled() ? MarketLanguage::listOf($country) : [];
         $spoken = [];
+        usort($languages, fn (string $one, string $other): int => $this->isTheFirst(language: $other) <=> $this->isTheFirst(language: $one));
 
         foreach ($presented === [] ? $languages : array_intersect($languages, $presented) as $language) {
             $spoken[LanguageOfAFolder::of($language)] ??= $language;
@@ -321,6 +380,6 @@ final class StorefrontSeo
      */
     private function languageOnly(string $url, array $languages): array
     {
-        return array_map(fn (string $language): string => $this->withLanguage(url: $url, language: $language), $languages);
+        return array_map(fn (string $language): string => $this->inLanguage(url: $url, language: $language), $languages);
     }
 }

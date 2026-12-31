@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\View\Composers\MarketPageCanonicalComposer;
+use App\View\Composers\HeadOfAPageComposer;
 use App\View\Composers\ProductSeoSupplementComposer;
 use App\View\Composers\SeoHeadComposer;
 use Illuminate\Support\Facades\View;
@@ -27,7 +27,7 @@ class SeoServiceProvider extends ServiceProvider
         // that does not include it can be affected.
         View::composer('seo.product-supplement', ProductSeoSupplementComposer::class);
 
-        // Every head of the website includes this partial: a page served under a market's path is given the canonical nothing else writes.
-        View::composer('web-views.partials._robotsMetaContentData', MarketPageCanonicalComposer::class);
+        // Every head of the website includes this partial, which says each thing about the page once.
+        View::composer('web-views.partials._robotsMetaContentData', HeadOfAPageComposer::class);
     }
 }

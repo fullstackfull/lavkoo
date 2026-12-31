@@ -53,6 +53,8 @@ final class StorefrontRobotsFile
      * installation whose operator has never opened the screen and never run the installer has no robots file, and inventing one here would
      * start serving directives nobody asked for.
      *
+     * The other copy, in the folder the domain does not point at, is told the same: it is the served one of the next installation that copies this one.
+     *
      * @param list<string> $sitemapFileNames the sitemaps published at the web root, in the order they should be advertised
      */
     public function publish(array $sitemapFileNames): bool
@@ -63,7 +65,11 @@ final class StorefrontRobotsFile
             return false;
         }
 
-        File::put($path, $this->advertising(content: (string) File::get($path), sitemapFileNames: $sitemapFileNames));
+        foreach (array_filter(array_unique([$path, public_path('robots.txt'), base_path('robots.txt')]), File::exists(...)) as $copy) {
+            if ($copy === $path || File::isWritable($copy)) {
+                File::put($copy, $this->advertising(content: (string) File::get($copy), sitemapFileNames: $sitemapFileNames));
+            }
+        }
 
         return true;
     }

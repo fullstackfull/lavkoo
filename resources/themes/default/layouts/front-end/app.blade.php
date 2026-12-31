@@ -97,6 +97,8 @@
 <body class="k k-store toolbar-enabled {{ config('app.mode')=='demo'?'demo':'' }}{{ $__experience ? ' lk' : '' }}" id="demo"
     @if($__experience) @foreach(\App\Services\Theme\Experience\ExperienceStyles::attributes($__experience) as $__name => $__value) {{ $__name }}="{{ $__value }}" @endforeach @endif>
 
+<a class="lk-skip sr-only sr-only-focusable" href="#lk-page">{{ translate('skip_to_the_page') }}</a>
+
 @include('layouts.front-end.partials._modals')
 
 @include('layouts.front-end.partials._quick-view-modal')
@@ -127,6 +129,7 @@
     <div class="lk-rings"><span></span></div>
 </div>
 
+<main id="lk-page" tabindex="-1">
 {!! $__screen['above'] !!}
 @if ($__screen['page'] !== [] || $__screen['row'] !== null)
     <div class="lk-screen" @if ($__screen['row'] !== null) data-tb-section="{{ $__screen['row'] }}" @endif @foreach ($__screen['page'] as $arranged => $value) data-lk-{{ str_replace('page_', '', $arranged) }}="{{ $value }}"@endforeach>
@@ -136,6 +139,7 @@
     @yield('content')
 @endif
 {!! $__screen['below'] !!}
+</main>
 
 <span id="message-otp-sent-again" data-text="{{ translate('OTP_has_been_sent_again.') }}"></span>
 <span id="message-wait-for-new-code" data-text="{{ translate('please_wait_for_new_code.') }}"></span>

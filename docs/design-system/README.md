@@ -286,6 +286,12 @@ In `resources/views/components/lk`, dressed by `resources/assets/lavkoo/_lk.scss
 | `<x-lk.arch :src :href>`, `<x-lk.scene name>`, `<x-lk.icon name>`, `<x-lk.plate>` | a photograph in the niche, one of the shop's own pictures, a drawing, an ivory plate for marks drawn for paper |
 | `<x-lk.empty scene :title>`, `<x-lk.bones of count>`, `<x-lk.notice kind>` | nothing yet, in a moment, said beside what it is about |
 
+### What a page says without being seen
+
+- The layout gives `<main id="lk-page">` and the link that leads to it past the header (`.lk-skip`, seen only while the keyboard stands on it). A page has one `h1` inside it; where its design has none, the title of the page as `h1.sr-only`.
+- The head is written once for every page (`HeadOfAPageComposer`): the title from `@section('title')`, the sentence from `@section('sentence')`, the address and the other languages from `PagesOfTheWebsite`. A page pushes only what is different about it (its picture), never a second title. A page of one visitor is named in `PagesOfTheWebsite::OF_ONE_VISITOR`, which keeps it out of the search engines.
+- `x-lk.trail` also tells the way back as structured data. `WhatAPageTellsAMachine` says what else a machine is told, and only what the page shows.
+
 ### An area
 
 `resources/assets/lavkoo/areas/<area>.scss` begins with `@import "../mixins";` (glass, `phone`, `narrow`, `wide`), and a script of the same name may stand beside it. `scripts/build-look.sh <area>` builds it into `public/assets/lavkoo`, which is committed. Areas: `product`, `browse`, `doors` (the way into the account), `street` (departments, brands and shops; worn beside `browse`), `buying`, `orders`, `account`, `pages`. What stands in an area is worn by its pages only; what a second area needs moves into `_lk.scss`. A picture is named from there as `../../scene/…`.

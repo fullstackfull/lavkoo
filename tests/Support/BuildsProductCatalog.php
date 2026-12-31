@@ -283,6 +283,7 @@ trait BuildsProductCatalog
             $table->string('name')->nullable();
             $table->string('slug')->nullable();
             $table->boolean('temporary_close')->default(false);
+            $table->timestamps();
         });
         Schema::create('brands', function (Blueprint $table) {
             $table->id();

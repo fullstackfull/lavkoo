@@ -249,7 +249,7 @@ class BlogPostVisibilityTest extends TestCase
         $this->insertPost(slug: 'unpublished-post', status: self::ACTIVE, isPublished: 0, liveTitle: 'Unpublished Title');
 
         $this->get('/blog/unpublished-post')
-            ->assertRedirect()
+            ->assertNotFound()
             ->assertDontSee('Unpublished Title');
     }
 
@@ -269,7 +269,7 @@ class BlogPostVisibilityTest extends TestCase
         $this->insertPost(slug: 'inactive-post', status: self::INACTIVE, isPublished: 1, liveTitle: 'Inactive Title');
 
         $this->get('/blog/inactive-post')
-            ->assertRedirect()
+            ->assertNotFound()
             ->assertDontSee('Inactive Title');
     }
 

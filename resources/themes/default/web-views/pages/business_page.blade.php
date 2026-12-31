@@ -1,6 +1,7 @@
 @extends('layouts.front-end.app')
 
 @section('title', nameForItsReaders($businessPage?->title))
+@section('sentence', \App\Services\Seo\BeginningOfAText::inPlainWords($businessPage?->description))
 
 @php($otherPages = collect($web_config['business_pages'] ?? [])->where('slug', '!=', $businessPage?->slug))
 

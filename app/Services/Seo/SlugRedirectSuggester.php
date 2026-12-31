@@ -4,6 +4,8 @@ namespace App\Services\Seo;
 
 use App\Models\Redirect;
 use App\Services\Storefront\StorefrontMarketRows;
+use App\Services\Storefront\StorefrontResolver;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
@@ -19,13 +21,16 @@ class SlugRedirectSuggester
 {
     private const TABLE = 'redirects';
 
+    private const MADE_BY = 'system';
+
     /** URL path patterns per entity type. {slug} is substituted. */
     private const PATTERNS = [
         'product'  => '/product/{slug}',
-        'category' => '/products?category_id={slug}',
+        'category' => '/category/{slug}',
         'brand'    => '/brand/{slug}',
         'vendor'   => '/vendor-shop/{slug}',
         'blog'     => '/blog/{slug}',
+        'page'     => '/business-page/{slug}',
     ];
 
     public function __construct(private readonly StorefrontMarketRows $markets)
@@ -42,9 +47,13 @@ class SlugRedirectSuggester
      * `$market` is the market of the thing whose slug changed, and it matters because the rules are READ per market
      * (`ApplySeoRedirects`): `/product/x` means a different page in each storefront, so a rule made for a Kuwaiti product and left
      * unmarked is served to SAUDI shoppers -- for a product that is not theirs -- while Kuwait, whose product it was, goes on
-     * answering 404. An entity that names no market, and every caller of a platform-wide thing (a brand, a category), passes null and
-     * gets exactly the unmarked rule this made before; so does every installation with storefronts switched off or the column unbuilt,
-     * because the stamp comes from `StorefrontMarketRows` and it answers nothing in either state.
+     * answering 404.
+     *
+     * A platform-wide thing (a brand, a category, a post, a page) passes null and gets the unmarked rule, which is the default market's.
+     * Every other open market shows the same thing at the same address, so each of them gets a rule of its own beside it.
+     *
+     * An address something moves INTO is an address in use: a rule this class once made away from it is taken back, or a name that is
+     * changed and then changed back would leave both addresses answering nothing. A rule a person wrote is never touched.
      */
     public function suggest(string $entityType, ?string $oldSlug, ?string $newSlug, ?string $market = null): ?Redirect
     {
@@ -61,34 +70,52 @@ class SlugRedirectSuggester
             return null;
         }
 
-        $from = str_replace('{slug}', $oldSlug, self::PATTERNS[$entityType]);
-        $to   = str_replace('{slug}', $newSlug, self::PATTERNS[$entityType]);
+        $made = $this->leaveARule(entityType: $entityType, oldSlug: $oldSlug, newSlug: $newSlug, market: $market);
 
-        $stamp = $market === null ? null : $this->markets->stampFor(self::TABLE, $market);
-        $rulesForThatPath = Redirect::query()->where('from_path', $from);
-
-        if ($stamp !== null) {
-            // The same market the rule would be made in, so another market's rule for the same path does not stand in for this one -- and,
-            // because the unmarked rows are the default market's, an older unmarked rule still stops a second default-market rule.
-            $rulesForThatPath = $this->markets->narrow($rulesForThatPath, self::TABLE, $stamp);
+        if ($market === null && $this->markets->applies(self::TABLE)) {
+            foreach (array_diff(StorefrontResolver::fromConfig()->reachableCountries(), [$this->markets->defaultCountry()]) as $country) {
+                $this->leaveARule(entityType: $entityType, oldSlug: $oldSlug, newSlug: $newSlug, market: $country);
+            }
         }
 
-        if ($rulesForThatPath->exists()) {
+        Cache::forget(Redirect::ACTIVE_CACHE_KEY);
+
+        return $made;
+    }
+
+    private function leaveARule(string $entityType, string $oldSlug, string $newSlug, ?string $market): ?Redirect
+    {
+        $from = str_replace('{slug}', $oldSlug, self::PATTERNS[$entityType]);
+        $to = str_replace('{slug}', $newSlug, self::PATTERNS[$entityType]);
+        $stamp = $market === null ? null : $this->markets->stampFor(self::TABLE, $market);
+
+        $this->rulesAwayFrom(path: $to, stamp: $stamp)->where('created_by_type', self::MADE_BY)->delete();
+
+        if ($this->rulesAwayFrom(path: $from, stamp: $stamp)->exists()) {
             return null; // never overwrite a rule an admin may have customized
         }
 
-        $redirect = Redirect::create([
+        return Redirect::create([
             'from_path'       => $from,
             'to_path'         => $to,
             'status_code'     => 301,
             'match_type'      => 'exact',
             'is_active'       => true,
             'note'            => 'Auto-created after a ' . $entityType . ' slug change',
-            'created_by_type' => 'system',
+            'created_by_type' => self::MADE_BY,
         ] + ($stamp === null ? [] : [StorefrontMarketRows::COLUMN => $stamp]));
+    }
 
-        Cache::forget(Redirect::ACTIVE_CACHE_KEY);
+    /**
+     * The rules of one address in the market a rule would be made in, so another market's rule for the same path does not stand in for this
+     * one -- and, because the unmarked rows are the default market's, an older unmarked rule still stops a second default-market rule.
+     *
+     * @return Builder<Redirect>
+     */
+    private function rulesAwayFrom(string $path, ?string $stamp): Builder
+    {
+        $rules = Redirect::query()->where('from_path', $path);
 
-        return $redirect;
+        return $this->markets->applies(self::TABLE) ? $this->markets->narrow($rules, self::TABLE, $stamp ?? $this->markets->defaultCountry()) : $rules;
     }
 }

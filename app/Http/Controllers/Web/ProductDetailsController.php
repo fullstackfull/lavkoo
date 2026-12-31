@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Services\Marketplace\ReviewsOfShops;
+use App\Exceptions\ProductIsGoneForGood;
 use App\Services\Analytics\Analytics;
 use App\Contracts\Repositories\OrderDetailRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
@@ -12,10 +13,10 @@ use App\Models\ProductSeo;
 use App\Repositories\DealOfTheDayRepository;
 use App\Repositories\WishlistRepository;
 use App\Services\ProductService;
+use App\Services\Seo\ProductsGoneForGood;
 use App\Traits\LeavesAMissingPage;
 use App\Traits\ProductTrait;
 use App\Utils\ProductManager;
-use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -33,6 +34,7 @@ class ProductDetailsController extends Controller
         private readonly OrderDetailRepositoryInterface    $orderDetailRepo,
         private readonly DealOfTheDayRepository            $dealOfTheDayRepo,
         private readonly ProductService                    $productService,
+        private readonly ProductsGoneForGood               $productsGoneForGood,
     )
     {
     }
@@ -129,8 +131,12 @@ class ProductDetailsController extends Controller
                 'dealOfTheDay', 'currentDate', 'overallRating', 'wishlistStatus', 'productReviews', 'rating', 'totalReviews', 'productsOfTheShop', 'moreProductFromSeller', 'decimalPointSettings', 'previewFileInfo', 'productAuthorsInfo', 'productPublishingHouseInfo', 'firstVariationQuantity', 'productDetailsMeta'));
         }
 
-        Toastr::error(translate('not_found'));
-        return $this->leaveTheMissingPage();
+        $goneForGood = $this->productsGoneForGood->at(slug: $slug);
+        if ($goneForGood) {
+            throw new ProductIsGoneForGood(categoryId: $this->productsGoneForGood->departmentOf(road: $goneForGood));
+        }
+
+        return $this->answerForAMissingPage(word: $slug);
     }
 
 }
