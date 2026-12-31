@@ -20,22 +20,22 @@ use Illuminate\Support\Facades\Mail;
  * otherwise be written in the platform's own currency and language. The RECORD is not read here, as it is for a shipment, because this job
  * carries no record — only an address and an already-built mailable.
  *
- * And it carries the language of whoever queued it, who is the reader: the one letter it takes is that of points turned into money by their owner.
+ * And it carries the language of the one who gets it, where whoever queued it knows which that is.
  */
 class SendEmailJob implements ShouldQueue
 {
     use CarriesItsStorefront, Dispatchable, InteractsWithQueue, Queueable, QueuedMailDelivery, SerializesModels;
 
-    private readonly string $language;
-
-    public function __construct(private readonly mixed $mailTo, private readonly mixed $data)
+    /** @param string|null $language what the one who gets it reads; without it, the language of the worker */
+    public function __construct(private readonly mixed $mailTo, private readonly mixed $data, private readonly ?string $language = null)
     {
-        $this->language = getDefaultLanguage();
         $this->carryTheCurrentStorefront();
     }
 
     public function handle(MessageLanguage $words): void
     {
-        $words->write(language: $this->language, callback: fn () => Mail::to($this->mailTo)->send($this->data));
+        $send = fn () => Mail::to($this->mailTo)->send($this->data);
+
+        $this->language === null ? $send() : $words->write(language: $this->language, callback: $send);
     }
 }

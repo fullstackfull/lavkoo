@@ -141,7 +141,7 @@ class UserLoyaltyController extends Controller
         }
 
         try {
-            SendEmailJob::dispatch(mailTo: $user['email'], data: new AddFundToWallet($walletTransaction))->afterCommit();
+            SendEmailJob::dispatch(mailTo: $user['email'], data: new AddFundToWallet($walletTransaction), language: getDefaultLanguage())->afterCommit();
         } catch (Exception $ex) {
         }
 
