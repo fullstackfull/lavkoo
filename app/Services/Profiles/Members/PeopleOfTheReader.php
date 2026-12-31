@@ -35,6 +35,6 @@ final class PeopleOfTheReader
     {
         $held = $this->countries->enabled() ? $this->countries->countriesOf(admin: auth('admin')->user()) : null;
 
-        return $held === null || !$this->markets->grantsAreRead() ? null : $this->markets->shopsGrantedAMarketBeside(markets: $held);
+        return $held === null || !$this->markets->grantsAreRead() ? null : $this->markets->shopsGrantedElsewhere(markets: $held);
     }
 }
