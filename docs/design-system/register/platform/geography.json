@@ -1,0 +1,68 @@
+{
+    "resources/views/admin-views/geography/columns.blade.php": {
+        "name": "Columns",
+        "kind": "page",
+        "forms": [
+            "admin.geography.import.read"
+        ],
+        "tables": 1,
+        "fields": 7,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/geography/compare.blade.php": {
+        "name": "Compare",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/geography/country.blade.php": {
+        "name": "Country",
+        "kind": "page",
+        "forms": [
+            "admin.geography.import.ask",
+            "admin.geography.import.decide",
+            "admin.geography.import.upload",
+            "to its own address"
+        ],
+        "fields": 6,
+        "uploads": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/geography/directory.blade.php": {
+        "name": "Directory",
+        "kind": "page",
+        "forms": [
+            "admin.geography.directory.add",
+            "admin.geography.directory.index"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/geography/import.blade.php": {
+        "name": "Import",
+        "kind": "page",
+        "forms": [
+            "admin.geography.import.ask",
+            "admin.geography.import.decide",
+            "admin.geography.import.upload"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "uploads": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/geography/place.blade.php": {
+        "name": "Place",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 16,
+        "old look": 0,
+        "state": "waits"
+    }
+}

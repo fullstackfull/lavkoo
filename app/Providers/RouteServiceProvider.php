@@ -72,6 +72,7 @@ class RouteServiceProvider extends ServiceProvider
         $this->mapBetaAdminRoutes();
         $this->mapFulfillmentAdminRoutes();
         $this->mapAddressAdminRoutes();
+        $this->mapGeographyAdminRoutes();
         $this->mapStorefrontAdminRoutes();
         $this->mapNotificationAccountAdminRoutes();
         $this->mapBetaVendorRoutes();
@@ -240,6 +241,14 @@ class RouteServiceProvider extends ServiceProvider
         Route::middleware('web')
             ->namespace($this->namespace)
             ->group(base_path('routes/admin/addresses.php'));
+    }
+
+    /** The directory of places: the world from a country down to a quarter, and how it comes in. */
+    protected function mapGeographyAdminRoutes(): void
+    {
+        Route::middleware('web')
+            ->namespace($this->namespace)
+            ->group(base_path('routes/admin/geography.php'));
     }
 
     /** The storefronts of the platform: their lifecycle and their legal texts. */

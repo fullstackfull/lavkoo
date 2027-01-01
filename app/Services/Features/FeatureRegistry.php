@@ -11,6 +11,7 @@ use App\Services\Catalogue\ProductFacts;
 use App\Services\Catalogue\ProductFilterChoices;
 use App\Services\Catalogue\ProductQuestions;
 use App\Services\Documents\LongSheets;
+use App\Services\Geography\GeographySwitch;
 use App\Services\Commerce\CampaignCoupons;
 use App\Services\Coupon\CouponRedemption;
 use App\Services\Coupon\CouponSwitches;
@@ -290,6 +291,10 @@ final class FeatureRegistry
                 Need::database('integration_settings'),
                 Need::given(static fn (): bool => self::hasACarrier(), 'needs_a_key_of_the_shipping_company'),
             ], page: ['admin.fulfillment-providers.index']),
+            new Feature(key: 'directory_of_places', group: 'connections', reach: [Feature::PANEL], switch: FeatureSwitch::setting(GeographySwitch::SETTING), needs: [
+                Need::database('geo_places', 'geo_works'),
+            ], page: ['admin.geography.import.index'], here: true),
+            new Feature(key: 'newer_places_each_month', group: 'connections', reach: [Feature::PANEL], switch: FeatureSwitch::setting((string) config('geography.refresh_setting')), page: ['admin.geography.import.index'], after: 'directory_of_places', here: true),
             new Feature(key: 'delivery_syria', group: 'connections', reach: [Feature::PANEL], switch: FeatureSwitch::statusIn('delivery_syria'), needs: [
                 Need::given(static fn (): bool => app(DeliverySyriaConfigService::class)->secretToken() !== '', 'needs_a_key_of_the_shipping_company'),
             ], page: ['admin.third-party.delivery-syria']),

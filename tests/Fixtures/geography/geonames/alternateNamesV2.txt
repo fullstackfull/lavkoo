@@ -1,0 +1,2846 @@
+201399	289656		Dohat as Salwa						
+201400	289656		Baḩr as Salwá						
+201401	289656		Dawḩat as Salwah						
+201402	289656		Dawḩat as Salwá						
+201403	289656		Salwa Sea						
+201404	289656		Dawḩat Salwah						
+1846585	289656	ar	دَوْحَة سَلْوَى						
+4469048	289656		Dawḩat Salwá						
+13396324	289656		Khalīj Salwá						
+13396325	289656	ar	خليج سلوى						
+13914165	290064		Madīnat Ḩamad						
+13914166	290064	ar	مَدِينَة حَمَد						
+202063	290065		Ras Zuwaiyid						
+1846988	290065	ar	رَأْس زُوَيِّد						
+4469447	290065		Ra’s Zuwayyid						
+202064	290066		Dawḩat Fakākah						
+202065	290066		Zimma Bay						
+202066	290066		Zimna Bay						
+1846989	290066	ar	دَوْحَة اَلزِّمَّة						
+4469448	290066		Dawḩat az Zimmah						
+1846990	290067	ar	رَأْس اَلزَّلاَّق						
+4469449	290067		Ra’s az Zallāq						
+1846991	290068	ar	عَيْن يُوسُف						
+4469450	290068		‘Ayn Yūsuf						
+1846992	290069	ar	جَزِيرَة يَعْصُوف						
+4469451	290069		Jazīrat Ya‘şūf						
+13521272	290070	link	https://en.wikipedia.org/wiki/Central_Region,_Bahrain						
+13534744	290070		Al Minţaqah al Wusţá						
+13534745	290070	ar	اَلْمِنْطَقَة اَلْوُسْطَى						
+13534746	290070		Central Region						
+202068	290073		Wadiyah						
+1846995	290073	ar	وَادِيَان						
+4469457	290073		Wādiyān						
+1846998	290076	ar	أُمّ جِدْر اَلصُّمَّان						
+4469460	290076		Umm Jidr aş Şummān						
+1847000	290078	ar	أُمّ جِدْر						
+4469462	290078		Umm Jidr						
+202075	290082		Umm ash Sholum						
+202076	290082		Umm ash Shalūm						
+1847004	290082	ar	أُمّ اَلشَّعُوم						
+4469466	290082		Umm ash Sha‘ūm						
+202083	290084		Um el Shajar						
+202084	290084		Umm ash Shanin						
+202085	290084		Umm ash Shahin						
+1847006	290084	ar	أُمّ اَلشَّجَر						
+4469468	290084		Umm ash Shajar						
+202095	290087		Umm al-Hassam						
+1847009	290087	ar	أُمّ اَلْحَصَّم						
+4469471	290087		Umm al Ḩaşşam						
+7076924	290087	link	https://en.wikipedia.org/wiki/Umm_Al_Hassam						
+13729135	290087	unlc	BHUAH						
+1847010	290088	ar	نَخْل أُمّ عَبْد اَللَّٰه						
+4469472	290088		Nakhl Umm ‘Abd Allāh						
+1847011	290089	ar	أُمّ عَبْد اَللَّٰه						
+4469473	290089		Umm ‘Abd Allāh						
+1847013	290091	ar	تُوبْلِي						
+4469475	290091	ar	Tūblī						
+6909042	290091	link	https://en.wikipedia.org/wiki/Tubli						
+13729134	290091	unlc	BHTUB						
+1847015	290093	ar	طَشَّان						
+4469477	290093		Ţashshān						
+202098	290094		Swaifera						
+202099	290094		Saafra Race Course						
+1847016	290094	ar	صُوَيْفِرَة						
+4469478	290094		Şuwayfirah						
+202106	290097		Sūk al-Kh-mīs						
+1847019	290097	ar	سُوق اَلْخَمِيس						
+4469481	290097		Sūq al Khamīs						
+202108	290101		Sufala						
+1847023	290101	ar	سُفَالَة						
+4469485	290101		Sufālah						
+8087361	290101	link	https://en.wikipedia.org/wiki/Sufala						
+15427933	290101	wkdt	Q7634453						
+17994849	290101	el	Σουφάλα						
+17994850	290101	en	Sufala						
+17994851	290101	id	Sufala						
+17994852	290101	nl	Sufala						
+202109	290102		Port of Sitrah						
+202110	290102		Sitra Terminal						
+202111	290102		Sitrah Anchorage						
+202112	290102		Port of Sitra						
+202113	290102		Sitra						
+202114	290102		Sitra Oil Loading Terminal						
+1847024	290102	ar	سِتْرَة						
+4469486	290102		Sitrah						
+6998198	290102	en	Sitra Terminal						
+6998199	290102	en	Port of Sitrah						
+202120	290104		Sitra						
+2922522	290104	link	https://en.wikipedia.org/wiki/Sitra						
+3037851	290104	ru	Ситра						
+4469488	290104		Sitrah						
+4469489	290104	ar	سِتْرَة						
+11643256	290104	ar	سترة						
+11643257	290104	fa	ستره						
+11643258	290104	he	סיטרה						
+11643259	290104	ur	سترہ						
+13729132	290104	unlc	BHSIT						
+15569682	290104	wkdt	Q21052927						
+13914167	290105		Sitrah						
+13914168	290105	ar	سِتْرَة						
+13914169	290105		Sitra						
+1847031	290109	ar	قَلْعَة شَيْخ خَالِد						
+4469495	290109		Qal‘at Shaykh Khālid						
+13914170	290112		Al Minţaqah ash Shamālīyah						
+13914171	290112	ar	اَلْمِنْطَقَة اَلشَّمَالِيَّة						
+13914172	290112		Northern Region						
+202130	290113		Shaharakkan						
+1847035	290113	ar	شَهْرَكَّان						
+4469501	290113		Shahrakkān						
+1847040	290118	ar	سَار						
+4469505	290118	ar	Sār						
+19335755	290118	link	https://en.wikipedia.org/wiki/Sar,_Bahrain						
+19335756	290118	en	Saar	1					
+19335757	290118	en	Sar						
+1847042	290120	ar	سَنَد						
+2922523	290120	link	https://en.wikipedia.org/wiki/Sanad%2C_Bahrain						
+4469507	290120		Sanad						
+13729131	290120	unlc	BHSAN						
+15352189	290120	wkdt	Q4166429						
+17994853	290120	nn	Sanad i Bahrain						
+17994854	290120	arz	سند						
+17994855	290120	en	Sanad						
+17994856	290120	nl	Sanad						
+202139	290121		As Sanābīs						
+1847043	290121	ar	سَنَابِس						
+4469508	290121		Sanābis						
+8094936	290121	link	https://en.wikipedia.org/wiki/Sanabis						
+202140	290123		Simahij						
+202141	290123		Samāhīdj						
+1847045	290123	ar	سَمَاهِيج						
+4469510	290123		Samāhīj						
+202143	290127		Salambad						
+1847049	290127	ar	سَلْمَابَاد						
+4469514	290127		Salmābād						
+7076084	290127	link	https://en.wikipedia.org/wiki/Salmabad						
+202149	290133		Safiah						
+202150	290133		Safrah						
+1847055	290133	ar	صَافِرَة						
+4469520	290133		Şāfirah						
+1847058	290136	ar	صَدَد						
+4469523	290136		Şadad						
+202152	290142		Raiya						
+1847064	290142	ar	رَيَّا						
+4469529	290142		Rayyā						
+1847065	290143	ar	رَوْضَة اَلصَّخِير						
+4469530	290143		Rawḑat aş Şakhīr						
+202170	290154		Kubait						
+1847075	290154	ar	قُبَيْط						
+4469541	290154		Qubayţ						
+202180	290160		Galali						
+202181	290160		Kalālī						
+202182	290160		Qalānī						
+1847081	290160	ar	قَلاَلِي						
+4469547	290160		Qalālī						
+7066305	290160	link	https://en.wikipedia.org/wiki/Galali						
+13729129	290160	unlc	BHQAL						
+15283434	290160	wkdt	Q5517918						
+17994857	290160	nn	Galali						
+17994858	290160	ru	Галали						
+17994859	290160	el	Καλάλι						
+17994860	290160	en	Galali						
+17994861	290160	nl	Galali						
+1847083	290163	ar	نُور جُرُفْت						
+4469550	290163		Nūr Juruft						
+1847093	290174	ar	مَرْوَزَان						
+4469560	290174		Marwazān						
+202209	290176		Markūbān						
+1847095	290176	ar	مَرْقُوبَان						
+4469562	290176		Marqūbān						
+8087860	290176	link	https://en.wikipedia.org/wiki/Marquban						
+202214	290178		Makaba						
+1847097	290178	ar	مَقَابَا						
+4469564	290178		Maqābā						
+19466260	290178		Magaba						
+19466261	290178	link	https://en.wikipedia.org/wiki/Muqaba						
+19466262	290178	en	Muqaba						
+19466263	290178	en	Maqabah	1					
+19466264	290178		Mgaba						
+1847098	290179	ar	مَنِي						
+4469565	290179		Manī						
+202237	290186		Muhazza						
+1847105	290186	ar	مَهَزَّة						
+4469572	290186		Mahazzah						
+202238	290187		Medinat Isa						
+202239	290187		Isa Town						
+202240	290187		Isa						
+1847106	290187	ar	مَدِينَة عِيسَى						
+2922525	290187	link	https://en.wikipedia.org/wiki/Isa_Town						
+4469573	290187		Madīnat ‘Īsá						
+15327794	290187	wkdt	Q1017673						
+17994862	290187	nn	Isa by						
+17994863	290187	de	Madinat Isa						
+17994864	290187	ceb	Madīnat ‘Īsá						
+17994865	290187	ru	Мадинат-Иса						
+17994866	290187	ast	Isa Town						
+17994867	290187	pt	Madinat 'Isa						
+17994868	290187	lt	Madinat Isa						
+17994869	290187	rup	'Isa						
+17994870	290187	fr	Madinat 'Isa						
+17994871	290187	bn	ঈসা শহর						
+17994872	290187	zh-Hans	伊萨城						
+17994873	290187	ur	مدینہ عیسیٰ						
+17994874	290187	sv	Madinat 'Isa						
+17994875	290187	ko	이사타운						
+17994876	290187	el	Μαντίνατ Ίσα						
+17994877	290187	arz	مدينة عيسى						
+17994878	290187	en	Isa Town						
+17994879	290187	it	Madinat 'Isa						
+17994880	290187	es	Madinat 'Isa						
+17994881	290187	zh	伊薩城						
+17994882	290187	eu	Madinat Isa						
+17994883	290187	te	ఇసా టౌన్						
+17994884	290187	nb	Isa by						
+17994885	290187	ja	イーサ・タウン						
+17994886	290187	tl	Madinat 'Isa						
+17994887	290187	az	Madinat-İsa						
+17994888	290187	fa	شهرک عیسی						
+17994889	290187	pl	Madinat 'Isa						
+17994890	290187	ro	Madinat 'Isa						
+17994891	290187	he	עיסא						
+17994892	290187	tr	Medine İsa						
+17994893	290187	nl	Isa Town						
+13914173	290188		Madīnat ‘Īsá						
+13914174	290188	ar	مَدِينَة عِيسَى						
+13914175	290188		Isa Town						
+202242	290191		Nakhal Lazi						
+202243	290191		Nakhal Lozi						
+1847110	290191	ar	نَخْل لَوْزِي						
+4469579	290191		Nakhl Lawzī						
+202244	290193		Huwais						
+202245	290193		Khuwais						
+1847112	290193	ar	خُوَيْص						
+4469581	290193		Khuwayş						
+202254	290198		Kawarah						
+1847117	290198	ar	كَوْرَة						
+4469586	290198		Kawrah						
+202255	290201		Karrzakkān						
+1847120	290201	ar	كَرْزَكَّان						
+4469589	290201		Karzakkān						
+202256	290203		Karrāmah						
+202257	290203		Karānah						
+202258	290203		Karrama						
+1847122	290203	ar	كَرَّانَة						
+4469591	290203		Karrānah						
+1847123	290204	ar	كَرْبَابَاد						
+4469592	290204		Karbābād						
+8079117	290204	link	https://en.wikipedia.org/wiki/Karbabad						
+202259	290205		Kaflar						
+1847124	290205	ar	كَفْلاَن						
+4469593	290205		Kaflān						
+202270	290210		Jasaira						
+202271	290210		Jasairah						
+1847129	290210	ar	جُسَيْرَة						
+4469600	290210		Jusayrah						
+202275	290212		Jurdah						
+1847131	290212	ar	جُرْدَاب						
+4469602	290212		Jurdāb						
+8089946	290212	link	https://en.wikipedia.org/wiki/Jurdab						
+202281	290215		Judd Ḩafş						
+202282	290215		Jadd Hafs						
+202283	290215		Jid Hafs						
+202284	290215		Djidd Ḥafṣ						
+1847134	290215	ar	جِدّ حَفْص						
+4469605	290215		Jidd Ḩafş						
+7509246	290215	link	https://en.wikipedia.org/wiki/Jidhafs						
+16933725	290215	unlc	BHJDF						
+13914176	290216		Jidd Ḩafş						
+13914177	290216	ar	جِدّ حَفْص						
+13914178	290216		Jidhafs						
+202286	290217		Judd Ali						
+1847136	290217	ar	جِدّ عَلِي						
+4469609	290217		Jidd ‘Alī						
+13729125	290217	unlc	BHJAL						
+1847137	290218	ar	جِدّ اَلْحَاجّ						
+4469610	290218		Jidd al Ḩājj						
+202293	290221		Djaww						
+202294	290221		Jaw						
+202295	290221		Jau						
+1847140	290221	ar	جَوّ						
+2922527	290221	link	https://en.wikipedia.org/wiki/Jaww						
+4469613	290221		Jaww						
+15774999	290221	wkdt	Q6166248						
+17994894	290221	nn	Jaww						
+17994895	290221	ja	ジャウウ						
+17994896	290221	arz	جو						
+17994897	290221	en	Jaww						
+17994898	290221	nl	Jaww						
+202300	290226		Djannusān						
+1847145	290226	ar	جَنُّوسَان						
+4469618	290226		Jannūsān						
+8100733	290226	link	https://en.wikipedia.org/wiki/Jannusan						
+202306	290229		Jumaylāt						
+202307	290229		Jamala						
+1847148	290229	ar	جَمَالَة						
+4469621	290229		Jamālah						
+202313	290234		Jabalat Habshi						
+1847153	290234	ar	جَبَلَة حَبَشِي						
+4469626	290234		Jabalat Ḩabashī						
+1847157	290239	ar	حِلَّة اَلسُّوق						
+4469631	290239		Ḩillat as Sūq						
+19336258	290239	link	https://en.wikipedia.org/wiki/Hillat_Abdul_Saleh						
+19336259	290239	en	Hillat Abdul Saleh	1					
+202316	290240		Almaqsha,						
+202317	290240		Almaqsha						
+1847158	290240	ar	المقشع						
+4469632	290240		Almaqsha'						
+1847163	290245	ar	هَرْبَدِيَّة						
+4469637	290245		Harbadīyah						
+202327	290247		Hamad Town						
+1847165	290247	ar	مَدِينَة حَمَد						
+2922528	290247	link	https://en.wikipedia.org/wiki/Hamad_Town						
+4469639	290247		Madīnat Ḩamad						
+13729128	290247	unlc	BHMTH						
+13729133	290247	unlc	BHTOW						
+15772843	290247	wkdt	Q2088687						
+17994899	290247	nn	Hamad by						
+17994900	290247	ceb	Madīnat Ḩamad						
+17994901	290247	ru	Хамад						
+17994902	290247	ast	Hamad Town						
+17994903	290247	pt	Madinat Hamad						
+17994904	290247	lt	Madinat Hamadas						
+17994905	290247	fr	Hamad Town						
+17994906	290247	bn	হামাদ শহর						
+17994907	290247	zh-Hans	哈马德镇						
+17994908	290247	ur	مدینہ حمد						
+17994909	290247	sv	Madīnat Ḩamad						
+17994910	290247	ko	하마드타운						
+17994911	290247	el	Μαντίνατ Χαμάντ						
+17994912	290247	arz	مدينة حمد						
+17994913	290247	en	Hamad Town						
+17994914	290247	it	Madinat Hamad						
+17994915	290247	es	Madinat Hamad						
+17994916	290247	zh	哈馬德鎮						
+17994917	290247	eu	Madinat Hamad						
+17994918	290247	nb	Hamad by						
+17994919	290247	ja	ハマド・タウン						
+17994920	290247	tl	Madinat Hamad						
+17994921	290247	az	Həməd						
+17994922	290247	fa	مدینه حمد						
+17994923	290247	pl	Madinat Hamad						
+17994924	290247	ro	Madinat Hamad						
+17994925	290247	he	חמד						
+17994926	290247	da	Madīnat Ḩamad						
+17994927	290247	nl	Madinat Hamad						
+17994928	290247	tr	Hamad Town						
+202330	290249		Halat Umm al Baidh						
+202331	290249		Um al-Baidh						
+202332	290249		Halat As-Saud						
+1847167	290249	ar	حَالَة أُمّ اَلْبَيْض						
+4469641	290249		Ḩālat Umm al Bayḑ						
+202333	290250		Hālat al-Salaṭa						
+202334	290250		Halat As Suluta						
+1847168	290250	ar	حَالَة اَلسُّلْطَة						
+4469642	290250		Ḩālat as Sulţah						
+202335	290251		Ḥālat Nu‘aym						
+202336	290251		Naim						
+202337	290251		Halat al Naim						
+1847169	290251	ar	حَالَة اَلنَّعِيم						
+4469643	290251		Ḩālat an Na‘īm						
+202338	290252		Halat-at-Khulaifat						
+202339	290252		Khulaffat						
+202340	290252		Hālat-al-Khalaifāt						
+202341	290252		Halat						
+1847170	290252	ar	حَالَة اَلْخُلَيْفَات						
+4469644	290252		Ḩālat al Khulayfāt						
+202342	290253		Abū Māhir						
+202343	290253		Halat Abu Māhur						
+1847171	290253	ar	حَالَة أَبُو مَاهِر						
+4469645	290253		Ḩālat Abū Māhir						
+202345	290255		Ḩālāt						
+1847173	290255	ar	حَالَة						
+4469647	290255		Ḩālah						
+13521270	290258	link	https://en.wikipedia.org/wiki/Western_Region,_Bahrain						
+13534747	290258		Al Minţaqah al Gharbīyah						
+13534748	290258	ar	اَلْمِنْطَقَة اَلْغَرْبِيَّة						
+13534749	290258		Western Region						
+1847178	290260	ar	دُمِسْتَان						
+4469654	290260		Dumistān						
+11306952	290260	link	https://en.wikipedia.org/wiki/Dumistan						
+202357	290269		Dār Kulaib						
+202358	290269		Dar Chulaib						
+1847187	290269	ar	دَار كُلَيْب						
+4469663	290269		Dār Kulayb						
+8095513	290269	link	https://en.wikipedia.org/wiki/Dar_Kulaib						
+1847192	290274	ar	بُورِي						
+4469668	290274	ar	Būrī						
+202362	290275		Bū Quwwah						
+202363	290275		Bukuwa						
+1847193	290275	ar	بُو قُووَة						
+4469669	290275		Bū Qūwah						
+8099368	290275	link	https://en.wikipedia.org/wiki/Bu_Quwah						
+19466265	290275		Bu Kuwarah						
+19466266	290275		Buquwa						
+19466267	290275	en	Bu Quwah	1					
+19466268	290275		Abu Quwah						
+202368	290280		Bu Ashira						
+1847198	290280	ar	بُو عَشِيرَة						
+4469674	290280		Bū ‘Ashīrah						
+7058139	290280	link	https://en.wikipedia.org/wiki/Bu_Ashira						
+202370	290282		Bilād al-Kadīm						
+1847200	290282	ar	بِلاَد اَلْقَدِيم						
+4469676	290282		Bilād al Qadīm						
+1847204	290286	ar	بَارْبَار						
+4469680	290286		Bārbār						
+6900284	290286	link	https://en.wikipedia.org/wiki/Barbar%2C_Bahrain						
+202374	290287		Jamra						
+202375	290287		Jamrah						
+1847205	290287	ar	بَنِي جَمْرَة						
+4469681	290287		Banī Jamrah						
+6905697	290287	link	https://en.wikipedia.org/wiki/Bani_Jamra						
+202381	290291		Dawlat al Baḩrayn						
+202382	290291		Al Baḩrayn						
+202383	290291		Shekdom of Bahrain						
+202385	290291		Bahrein						
+1559345	290291	af	Bahrein	1					
+1559346	290291	am	ባህሬን	1					
+1559347	290291	ar	البحرين	1					
+1559348	290291	bg	Бахрейн	1					
+1559349	290291	ca	Bahrain	1					
+1559350	290291	cs	Bahrajn	1					
+1559351	290291	cy	Bahrain	1					
+1559352	290291	da	Bahrain	1					
+1559353	290291	de	Bahrain	1					
+1559354	290291	dz	བཧ་རེན						
+1559355	290291	el	Μπαχρέιν	1					
+1559356	290291	en	Bahrain	1					
+1559357	290291	eo	Barejno	1					
+1559359	290291	et	Bahrein	1					
+1559360	290291	fa	بحرین	1					
+1559361	290291	fi	Bahrain	1					
+1559362	290291	fr	Bahreïn	1					
+1559363	290291	ga	Bairéin	1					
+1559364	290291	he	בחרין						
+1559365	290291	hi	बाहरेन	1					
+1559366	290291	hr	Bahrein	1					
+1559367	290291	hu	Bahrain						
+1559368	290291	hy	Բահրեյն	1					
+1559369	290291	id	Bahrain	1					
+1559370	290291	is	Barein	1					
+1559371	290291	it	Bahrein	1					
+1559372	290291	ja	バーレーン	1					
+1559373	290291	ka	ბაჰრეინი	1					
+1559374	290291	km	បារ៉ែន	1					
+1559375	290291	ko	바레인	1					
+1559376	290291	lo	ບາເລນ						
+1559377	290291	lt	Bahreinas	1					
+1559378	290291	lv	Bahreina	1					
+1559379	290291	mk	Бахреин	1					
+1559380	290291	ms	Bahrain	1					
+1559381	290291	mt	Baħrajn						
+1559382	290291	nb	Bahrain	1					
+1559383	290291	nl	Bahrein	1					
+1559384	290291	nn	Bahrain						
+1559385	290291	pl	Bahrajn	1					
+1559386	290291	pt	Bahrain	1					
+1559387	290291	ro	Bahrain	1					
+1559388	290291	ru	Бахрейн	1					
+1559389	290291	sk	Bahrajn	1					
+1559390	290291	sl	Bahrajn	1					
+1559391	290291	so	Baxreyn	1					
+1559392	290291	sq	Bahrein						
+1559393	290291	sr	Бахреин	1					
+1559394	290291	sv	Bahrain	1					
+1559395	290291	ta	பஹ்ரைன்	1					
+1559396	290291	th	บาห์เรน	1					
+1559397	290291	tr	Bahreyn	1					
+1559398	290291	uk	Бахрейн	1					
+1559399	290291	vi	Ba-ren						
+1559400	290291	zh	巴林	1					
+1618403	290291	es	Bahréin	1	1				
+1618404	290291	an	Bahrein						
+1618405	290291	ast	Bahrein						
+1618406	290291	bn	বাহরাইন	1					
+1618407	290291	bs	Bahrein	1					
+1618408	290291	eu	Bahrain	1					
+1618409	290291	frp	fd						
+1618410	290291	fy	Bachrein						
+1618411	290291	gd	Bachrain	1					
+1618413	290291	he	בחריין	1					
+1618414	290291	hi	बहरीन	1					
+1618415	290291	hu	Bahrein	1					
+1618416	290291	ia	Bahrein						
+1618417	290291	io	Bahrain						
+1618418	290291	it	Bahrain	1	1				
+1618419	290291	ks	बहरैन						
+1618420	290291	ku	Behreyn	1					
+1618421	290291	kw	Bahreyn						
+1618422	290291	li	Bahrein						
+1618423	290291	ml	ബഹ്റൈൻ						
+1618424	290291	na	Bahrain						
+1618425	290291	nds	Bahrain						
+1618426	290291	no	Bahrain	1					
+1618427	290291	oc	Bahrayn						
+1618428	290291	os	Бахрейн						
+1618429	290291	pam	Barein						
+1618430	290291	ps	بحرین						
+1618431	290291	pt	Bahrein						
+1618432	290291	sa	बहरैन						
+1618433	290291	scn	Bahrain						
+1618434	290291	se	Bahrain	1					
+1618435	290291	hbs	Bahrein						
+1618436	290291	sq	Bahraini						
+1618437	290291	tg	Баҳрайн	1					
+1618438	290291	th	ประเทศบาห์เรน						
+1618439	290291	tl	Barein						
+1618440	290291	udm	Бахрейн						
+1632756	290291	la	Baharina						
+1632757	290291	ug	بەھرېيىن						
+1847209	290291	ar	دَوْلَة اَلْبَحْرَيْن						
+1894061	290291	arc	ܒܚܪܝܢ						
+1894062	290291	ilo	Bahrayn						
+1894063	290291	mk	Бахрaин						
+1894064	290291	oc	Barein						
+1894065	290291	vi	Bahrain	1					
+1975415	290291	be	Бахрэйн	1					
+1975416	290291	frp	Bahreyin						
+1975417	290291	hsb	Bahrain						
+1975418	290291	ilo	Bahrain						
+1975419	290291	qu	Bahrayn						
+1975420	290291	sw	Bahrain						
+1975421	290291	ta	பகுரைன்						
+1975422	290291	vo	Bahruäns						
+1975423	290291	war	Barein						
+2420268	290291	bn	বাহারিন	1					
+2420269	290291	bo	བྷཱ་རེན།	1					
+2420270	290291	ml	ബഹ്റൈന്‍	1					
+2420271	290291	nb	Bahrein	1					
+2920025	290291	link	https://en.wikipedia.org/wiki/Bahrain						
+3047551	290291	link	https://ru.wikipedia.org/wiki/%D0%91%D0%B0%D1%85%D1%80%D0%B5%D0%B9%D0%BD						
+4469684	290291	en	Kingdom of Bahrain						
+4469685	290291		Mamlakat al Baḩrayn						
+4469686	290291	ar	مملكة البحرين						
+4469687	290291		State of Bahrain						
+6141020	290291		دَوْلَة اَلْبَحْرَيْن						
+7085179	290291	ak	Baren	1					
+7085180	290291	az	Bahreyn	1					
+7085181	290291	bm	Bareyini	1					
+7085182	290291	br	Bahrein	1					
+7085183	290291	ee	Bahrain nutome	1					
+7085184	290291	ff	Bahreyn	1					
+7085185	290291	fo	Bahrain	1					
+7085186	290291	gl	Bahrein	1					
+7085187	290291	gu	બેહરીન	1					
+7085188	290291	ha	Baharan	1					
+7085189	290291	ki	Bahareni	1					
+7085190	290291	kk	Бахрейн	1					
+7085191	290291	kl	Bahrain	1					
+7085192	290291	kn	ಬಹರೈನ್	1					
+7085193	290291	ku	بەحرەین	1					
+7085194	290291	lg	Baareeni	1					
+7085195	290291	ln	Bahrɛnɛ	1					
+7085196	290291	lu	Bahrene	1					
+7085197	290291	mg	Bahrain	1					
+7085198	290291	mr	बहारीन	1					
+7085199	290291	my	ဘာရိန်း	1					
+7085200	290291	nd	Bhahareni	1					
+7085201	290291	ne	बाह्रेन	1					
+7085202	290291	oc	Bahrain	1					
+7085203	290291	or	ବାହାରିନ୍	1					
+7085204	290291	rm	Bahrain	1					
+7085205	290291	rn	Bahareyini	1					
+7085206	290291	sg	Bahrâina	1					
+7085207	290291	si	බහරේන්	1					
+7085208	290291	sn	Bahareni	1					
+7085209	290291	sw	Bahareni	1					
+7085210	290291	te	బహరేన్	1					
+7085211	290291	ti	ባህሬን	1					
+7085212	290291	to	Paleini	1					
+7085213	290291	ur	بحرین	1					
+7085214	290291	yo	Orílẹ́ède Báránì	1					
+7085215	290291	zu	i-Bahrain	1					
+7948668	290291	iata	BAH						
+16710819	290291	unlc	BHBAH						
+16925675	290291	zh-Hant	巴林	1					
+16926607	290291	as	বাহৰেইন	1					
+16926608	290291	az	Bəhreyn	1					
+16926609	290291	ce	Бахрейн	1					
+16926610	290291	dz	བྷ་རེན	1					
+16926611	290291	es	Baréin	1					
+16926612	290291	fo	Barein	1					
+16926613	290291	fy	Bahrein	1					
+16926614	290291	gl	Bahrain	1					
+16926615	290291	ig	Bahrain	1					
+16926616	290291	jv	Bahrain	1					
+16926617	290291	kn	ಬಹ್ರೇನ್	1					
+16926618	290291	ks	بحریٖن	1					
+16926619	290291	ky	Бахрейн	1					
+16926620	290291	lb	Bahrain	1					
+16926621	290291	lo	ບາເຣນ	1					
+16926622	290291	ml	ബഹ്റിൻ	1					
+16926623	290291	mn	Бахрейн	1					
+16926624	290291	mt	il-Bahrain	1					
+16926625	290291	ne	बहराइन	1					
+16926626	290291	pa	ਬਹਿਰੀਨ	1					
+16926627	290291	ps	بحرين	1					
+16926628	290291	pt	Barein	1					
+16926629	290291	qu	Baréin	1					
+16926630	290291	sd	بحرين	1					
+16926631	290291	sq	Bahrejn	1					
+16926632	290291	te	బహ్రెయిన్	1					
+16926633	290291	ti	ባሕሬን	1					
+16926634	290291	tk	Bahreýn	1					
+16926635	290291	tt	Бәхрәйн	1					
+16926636	290291	ug	بەھرەين	1					
+16926637	290291	uz	Bahrayn	1					
+16926638	290291	wo	Bahreyin	1					
+16926639	290291	yo	Báránì	1					
+202391	290294		Zinj						
+1847212	290294	ar	اَلزِّنْج						
+2922530	290294	link	https://en.wikipedia.org/wiki/Zinj%2C_Bahrain						
+4469690	290294		Az Zinj						
+202392	290295		Zimmah						
+202393	290295		Zimma						
+1847213	290295	ar	اَلزِّمَّة						
+4469691	290295		Az Zimmah						
+202394	290296		Al-Zallāk						
+202395	290296		Zellaq						
+202396	290296		Zelzaq						
+202397	290296		Zallaq						
+1847214	290296	ar	اَلزَّلاَّق						
+2922531	290296	link	https://en.wikipedia.org/wiki/Zallaq						
+4469692	290296		Az Zallāq						
+14996156	290296	wkdt	Q4117781						
+17994944	290296	nn	Zallaq						
+17994945	290296	ru	Эз-Заллак						
+17994946	290296	el	Ζαλάκ						
+17994947	290296	arz	الزلاق						
+17994948	290296	en	Zallaq						
+17994949	290296	zh	宰拉格						
+17994950	290296	cs	Zallak						
+17994951	290296	ja	ザラーク						
+17994952	290296	fa	زلاق						
+17994953	290296	ur	زلاق						
+17994954	290296	he	זאלאכ						
+17994955	290296	tr	Zallak						
+17994956	290296	nl	Zallaq						
+202404	290298		Ain al-Dar						
+202405	290298		‘An ad Dār						
+202406	290298		’Ain-ad-Dār						
+1847216	290298	ar	عَيْن اَلدَّار						
+4469694	290298		‘Ayn ad Dār						
+278	290299		Oil City						
+202407	290299		Al ‘Awālī						
+202408	290299		Bapco						
+202409	290299		Al Chirabia						
+202410	290299		Kirabad						
+202411	290299		Al Ghiraibat						
+1847217	290299	ar	عَوَالِي						
+4469695	290299	ar	‘Awālī						
+19336000	290299	en	‘Awālī						
+19336002	290299	link	https://en.wikipedia.org/wiki/Awali						
+19336003	290299	en	Awali	1					
+1847220	290302	ar	اَلصَّالِحِيَّة						
+4469698	290302		Aş Şāliḩīyah						
+202414	290303		Sakhir						
+1847221	290303	ar	اَلصَّخِير						
+4469699	290303		Aş Şakhīr						
+202415	290304		Al ‘Askar						
+1847222	290304	ar	عَسْكَر						
+4469700	290304		‘Askar						
+202418	290306		Al-Shākhūra						
+202419	290306		Shakhurq						
+202420	290306		Shakhura						
+202421	290306		Shākhūrah						
+1847224	290306	ar	اَلشَّاخُورَة						
+4469702	290306		Ash Shākhūrah						
+8085313	290306	link	https://en.wikipedia.org/wiki/Shakhura						
+14956512	290306	wkdt	Q6408267						
+17994957	290306	nn	Shakhura						
+17994958	290306	arz	الشاخوره						
+17994959	290306	en	Shakhura						
+17994960	290306	fa	شاخوره						
+17994961	290306	nl	Shakhura						
+202422	290308		Ruq‘ah						
+202423	290308		Ruka’a						
+202424	290308		Ruqa’ah						
+1847226	290308	ar	اَلرُّقْعَة						
+4469704	290308		Ar Ruq‘ah						
+202425	290309		Al-Rumaythā’						
+202426	290309		Rumaitha						
+202427	290309		Rumayz̧ah						
+202428	290309		Rumaithah						
+202429	290309		Rumaidha						
+202430	290309		Rumaidhah						
+202431	290309		Ar Rumaythā						
+1847227	290309	ar	اَلرُّمَيْثَة						
+4469705	290309		Ar Rumaythah						
+13450172	290309	ar	الرميثا						
+202433	290311		Rifa’ Ash Sharqi						
+202434	290311		Al-Rifā‘ al-Shārki						
+202435	290311		Rifa‘a Ash Sharqi						
+1847229	290311	ar	اَلرِّفَاع اَلشَّرْقِي						
+4469707	290311		Ar Rifā‘ ash Sharqī						
+202436	290312		Rifa’a Ash Shamal						
+202437	290312		Rifā‘ ash Shamāl						
+202438	290312		Al-Rifā‘ al-Shamālī						
+202439	290312		North Rifā‘						
+1847230	290312	ar	اَلرِّفَاع اَلشَّمَالِي						
+4469708	290312		Ar Rifā‘ ash Shamālī						
+13521269	290314	link	https://en.wikipedia.org/wiki/Rifa_and_Southern_Region,_Bahrain						
+202444	290315		Al-Rifā‘ al Gharbī						
+202445	290315		Rifaa Al Gharbi						
+202446	290315		West Rifā‘						
+202447	290315		Rifā‘ al Qiblī						
+202448	290315		Rifā‘ al Gharbī						
+1847233	290315	ar	اَلرِّفَاع اَلْغَرْبِي						
+4469713	290315		Ar Rifā‘ al Gharbī						
+1847234	290316	ar	عَرَاد						
+4469714	290316		‘Arād						
+19335758	290316	link	https://en.wikipedia.org/wiki/Arad,_Bahrain						
+19335759	290316	en	Arad	1					
+19340243	290316		Sār						
+202452	290319		Nuwaydirāt						
+202453	290319		Nuwaidrat						
+202454	290319		Nuwaidirat						
+1847236	290319	ar	اَلنُّوَيْدِرَات						
+4469715	290319		An Nuwaydirāt						
+7051050	290319	link	https://en.wikipedia.org/wiki/Nuwaidrat						
+15254266	290319	wkdt	Q3299616						
+17994962	290319	nn	Nuwaidrat						
+17994963	290319	pt	Nuwaidrat						
+17994964	290319	el	Νουουαϊντράτ						
+17994965	290319	en	Nuwaidrat						
+17994966	290319	it	Nuwaidrat						
+17994967	290319	sco	Nuwaidrat						
+17994968	290319	nl	Nuwaidrat						
+202456	290322		Wasmiya						
+202457	290322		Wasmīyah						
+1847239	290322	ar	اَلْوَسْمِيَّة						
+4469718	290322		Al Wasmīyah						
+202458	290323		Kuriya						
+202459	290323		Qurayyah						
+202460	290323		Quraiyah						
+202461	290323		Kuraiya						
+1847240	290323	ar	اَلْقُرَيَّة						
+4469719	290323		Al Qurayyah						
+202462	290324		Kariya						
+202463	290324		Qarya						
+202464	290324		Qariya						
+202465	290324		Qurayyah						
+202466	290324		Qaryah						
+202467	290324		Quryah						
+1847241	290324	ar	اَلْقَرْيَة						
+4469720	290324		Al Qaryah						
+202468	290325		Kuriya						
+1847242	290325	ar	اَلْقَرْيَة						
+4469721	290325		Al Qaryah						
+202472	290327		Qadam						
+1847244	290327	ar	اَلْقَدَم						
+4469723	290327		Al Qadam						
+8694937	290327	link	https://en.wikipedia.org/wiki/Al_Qadam						
+15268537	290327	wkdt	Q4704626						
+17994969	290327	nn	Al Qadam						
+17994970	290327	en	Al Qadam						
+17994971	290327	nl	Al Qadam						
+202473	290328		Muwailaha						
+202474	290328		Muwailghah						
+1847245	290328	ar	اَلْمُوَيْلِغَة						
+4469724	290328		Al Muwaylighah						
+202475	290330		Musalla						
+1847247	290330	ar	اَلْمُصَلَّى						
+4469726	290330		Al Muşallá						
+8681575	290330	link	https://en.wikipedia.org/wiki/Al_Musalla						
+202476	290331		Magsha						
+202477	290331		Muqshā’						
+1847248	290331	ar	مقشع اليمن						
+4469727	290331		Mugsha						
+202478	290332		Muharrak						
+202479	290332		Muhurraq						
+202480	290332		Muharraq Town						
+202481	290332		Moharek						
+202482	290332		Muharraq						
+202483	290332		Al-Muḥarrak						
+1847249	290332	ar	اَلْمُحَرَّق						
+1926594	290332	pl	Al Muharrak						
+1926595	290332	de	Muharraq						
+1926596	290332	en	Al Muharraq						
+1926597	290332	ar	محرق						
+1926598	290332	da	Al-Muharraq						
+1926599	290332	pt	Al Muharraq						
+3037852	290332	ru	Аль-Мухаррак						
+4469728	290332		Al Muḩarraq						
+8331108	290332	link	https://en.wikipedia.org/wiki/Al_Muharraq						
+13729123	290332	unlc	BHGBQ						
+16360374	290332	de	al-Muharraq						
+202484	290333	en	Muharraq						
+1847250	290333	ar	اَلْمُحَرَّق						
+2185739	290333		Al Muḩarraq	1	1				
+2299402	290333	no	Muharraq						
+3332252	290333	link	https://en.wikipedia.org/wiki/Muharraq_Governorate						
+9393337	290333	es	Muharraq						
+9393338	290333	fr	Gouvernorat de Muharraq						
+9393339	290333	it	Governatorato di Muharraq						
+9393340	290333	ar	محافظة المحرق						
+9393341	290333	bg	Мухарак						
+9393342	290333	eo	gubernio Muharrako						
+9393343	290333	fa	استان محرق						
+9393344	290333	hu	Muharrak kormányzóság						
+9393345	290333	id	Kegubernuran Al Muharraq						
+9393346	290333	ko	무하라크주						
+9393347	290333	ms	Pentadbiran Al Muharraq						
+9393348	290333	no	Muharraq guvernement						
+9393349	290333	su	Kagubernuran Muharraq						
+9393350	290333	pt	Província de Muharraq						
+9393351	290333	zh	穆哈拉格省						
+11376286	290333	ca	governació d'al-Muharraq						
+11376287	290333	lt	Muharako muchafaza						
+11376288	290333	ps	محافظه محرق						
+11376289	290333	ur	محافظہ محرق						
+11376290	290333	ru	Мухаррак						
+11376291	290333	sv	Muharraq Governorate						
+17841766	290333	nn	Muharraq guvernement						
+17841767	290333	ceb	Muharraq Governorate						
+17841768	290333	hi	मुहरक गवर्नरेट						
+17841769	290333	de	Gouvernement Muharraq						
+17841770	290333	fi	Muharraqn kuvernoraatti						
+17841771	290333	lv	Muharrakas muhāfaza						
+17841772	290333	bn	মুহাররাক গভর্নোরেট						
+17841773	290333	si	මුහරක් පළාත						
+17841774	290333	uk	Муніципалітет Мухаррак						
+17841775	290333	kn	ಮುಹರಾಕ್ ಗವರ್ನೇಟ್						
+17841776	290333	mr	मुहरक गव्हर्नोरेट						
+17841777	290333	el	Κυβερνείο Μουχάρακ						
+17841778	290333	ta	முஹாரக் ஆளுநரகம்						
+17841779	290333	gu	મુહારક ગવર્નોરેટ						
+17841780	290333	eu	Muharraq eskualdea						
+17841781	290333	te	ముహార్రక్ గవర్నరేట్						
+17841782	290333	vi	Tỉnh Muharraq						
+17841783	290333	nb	Muharraq guvernement						
+17841784	290333	th	เขตมุฮัรร็อก						
+17841785	290333	ja	ムハッラク県						
+17841786	290333	pl	Muhafazat al-Muharrak						
+17841787	290333	da	Muharraq Governorate						
+17841788	290333	he	מוחארק						
+17841789	290333	nl	Muharraq Governorate						
+17841790	290333	tr	Muharraq Yönetimi						
+17994972	290333	wkdt	Q375630						
+20556323	290333	kk	Мухаррақ						
+20556329	290333	uz	Muharroq						
+20556334	290333	ky	Мухаррак						
+20556342	290333	am	ムハッラック						
+20556345	290333	az	Muharrok						
+20556351	290333	ha	Muharqa						
+20556356	290333	jv	Muharroq						
+20556361	290333	om	Muharraaq						
+20556365	290333	pa	ਮੁਹਰਰਕ						
+20556370	290333	so	Muharroq						
+20556376	290333	sw	Muharraqi						
+20556381	290333	tg	Мухаррак						
+20556382	290333	tt	Мөхәррак						
+202493	290336		Markh						
+1847253	290336	ar	اَلْمَرْخ						
+4469731	290336		Al Markh						
+7076227	290336	link	https://en.wikipedia.org/wiki/Al_Markh						
+13521271	290339	link	https://en.wikipedia.org/wiki/Manama						
+13534750	290339		Al Manāmah						
+13534751	290339	ar	اَلْمَنَامَة						
+13534752	290339		Manama						
+202500	290340		Al Manāmah						
+202501	290340		Manameh						
+202502	290340		Menama						
+202503	290340		Al Manāma						
+1565794	290340	eo	Manamo						
+1595589	290340	de	Manama						
+1595590	290340	en	Manama						
+1595591	290340	es	Manama						
+1595592	290340	als	Manama						
+1595593	290340	ang	Manama						
+1595594	290340	ar	المنامة						
+1595595	290340	bg	Манама						
+1595596	290340	ca	Al-Manama						
+1595597	290340	cs	Manáma						
+1595598	290340	da	Manama						
+1595599	290340	fi	Manama						
+1595600	290340	fr	Manama						
+1595601	290340	fy	Manama						
+1595602	290340	he	מנאמה						
+1595603	290340	hr	Manama						
+1595604	290340	id	Al-Manamah						
+1595605	290340	io	Al Manamah						
+1595606	290340	it	Manama						
+1595607	290340	ja	マナーマ						
+1595608	290340	ko	마나마						
+1595609	290340	la	Manama						
+1595610	290340	lt	Manama						
+1595611	290340	ms	Manama						
+1595612	290340	nl	Manamah						
+1595613	290340	no	Manama						
+1595614	290340	os	Манамæ						
+1595615	290340	pl	Manama						
+1595616	290340	pt	Manama						
+1595617	290340	ro	Manama						
+1595618	290340	ru	Манама						
+1595619	290340	scn	Manama						
+1595620	290340	hbs	Manama						
+1595621	290340	sk	Manáma						
+1595622	290340	sr	Манама						
+1595623	290340	sv	Manama						
+1595624	290340	uk	Манама						
+1595625	290340	zh-CN	麦纳麦						
+1633387	290340	bs	Manama						
+1633388	290340	tr	Manama						
+1649566	290340	el	Μανάμα						
+1847257	290340	ar	اَلْمَنَامَة						
+1895754	290340	bn	মানামা						
+1895755	290340	hy	Մանամա						
+1895756	290340	tg	Манама						
+1895757	290340	vo	Mänamä						
+1981820	290340	am	ማናማ						
+1981821	290340	frp	Manama						
+2922532	290340	link	https://en.wikipedia.org/wiki/Manama						
+3047553	290340	link	https://ru.wikipedia.org/wiki/%D0%9C%D0%B0%D0%BD%D0%B0%D0%BC%D0%B0						
+8065838	290340	iata	WGF						
+8290411	290340	th	มานามา						
+8290412	290340	nah	Manamah						
+8290413	290340	hu	Manáma						
+8290414	290340	bo	མ་ན་མ།						
+8290415	290340	be	Манама						
+8290416	290340	mk	Манама						
+8290417	290340	su	Al-Manamah						
+8290418	290340	ur	منامہ						
+8290419	290340	ta	மனாமா						
+8290420	290340	mr	मनामा						
+8290421	290340	mn	Манама						
+8290422	290340	vep	Manam						
+8290423	290340	arz	المنامه						
+8290424	290340	ce	Манама						
+8290425	290340	ace	Al-Manamah						
+8290426	290340	ckb	مەنامە						
+8290427	290340	pnb	منامہ						
+8290428	290340	ka	მანამა						
+8290429	290340	kk	Манама						
+8290430	290340	pa	ਮਨਾਮਾ						
+8290431	290340	lv	Manāma						
+8290432	290340	et	Al-Manāmah						
+8290433	290340	fa	منامه						
+8290434	290340	or	ମାନାମା						
+8290435	290340	zh	麦纳麦						
+8703158	290340	diq	Mename						
+8703159	290340	pih	Manaama						
+8703160	290340	yue	麥納瑪						
+11328474	290340	ky	Манама						
+11328475	290340	ml	മനാമ						
+13729121	290340	unlc	BHAMH						
+202504	290341		Al Maţallah						
+202505	290341		Al Mutallah						
+202506	290341		Muţallah						
+202507	290341		Al Mumaţţalah						
+202508	290341		Al M’ţţalah						
+202509	290341		Mattala						
+1847258	290341	ar	اَلْمَمْطَلَة						
+4469737	290341		Al Mamţalah						
+202510	290342		Al-Mālikiyya						
+202511	290342		Mālikīyah						
+202512	290342		Malichiya						
+1847259	290342	ar	اَلْمَالِكِيَّة						
+4469738	290342		Al Mālikīyah						
+202515	290344		Mahuz						
+1847261	290344	ar	اَلْمَاحُوز						
+4469740	290344		Al Māḩūz						
+202516	290345		Ma’amir						
+1847262	290345	ar	اَلْمَعَامِير						
+4469741	290345		Al Ma‘āmīr						
+13729120	290345	unlc	BHAMA						
+202517	290346		Al-Khāridjiyya						
+202518	290346		Kharijiya						
+202519	290346		Khārijīyah						
+1847263	290346	ar	اَلْخَارِجِيَّة						
+4469742	290346		Al Khārijīyah						
+202520	290347		Al-Djufayr						
+202521	290347		Jufair						
+202522	290347		Jafair						
+1847264	290347	ar	اَلْجُفَيْر						
+4469743	290347		Al Jufayr						
+202523	290348		Jabailat						
+202524	290348		Jubailāt						
+1847265	290348	ar	اَلْجُبَيْلاَت						
+4469744	290348		Al Jubaylāt						
+202527	290351		Al-Djasra						
+202528	290351		Jesera						
+202529	290351		Jasra						
+202530	290351		Jasrah						
+1847268	290351	ar	اَلْجَسْرَة						
+4469747	290351		Al Jasrah						
+8084794	290351	link	https://en.wikipedia.org/wiki/Jasra						
+15480687	290351	wkdt	Q6164132						
+17994973	290351	nn	Jasra						
+17994974	290351	ru	Джасра						
+17994975	290351	pt-BR	Jasra						
+17994976	290351	el	Τζάσρα						
+17994977	290351	arz	الجسره						
+17994978	290351	en	Jasra						
+17994979	290351	ja	アルジャスラ						
+17994980	290351	fa	جسرا						
+17994981	290351	he	אל-ג'סרה						
+17994982	290351	ur	جسرہ						
+17994983	290351	nl	Jasra						
+17994984	290351	ca	Jasra						
+202531	290352		Janābīyah						
+202532	290352		Janabiya						
+1847269	290352	ar	اَلْجَنَبِيَّة						
+4469748	290352		Al Janabīyah						
+8070745	290352	link	https://en.wikipedia.org/wiki/Janabiyah						
+202533	290353		Al Jabalah						
+202534	290353		Jabalah						
+202535	290353		Jabala						
+1847270	290353	ar	جَبَلَة اَلْبُرْهَامَة						
+4469749	290353		Jabalat al Burhāmah						
+1847271	290354	ar	عَالِي						
+4469750	290354	ar	‘Ālī						
+202536	290356		Hujair						
+202537	290356		Husair						
+1847273	290356	ar	اَلْهُجَيْر						
+4469752	290356		Al Hujayr						
+202540	290359		Hamalah						
+202541	290359		Al-Hamla						
+202542	290359		Hamala						
+1847275	290359	ar	اَلْهَمَلَة						
+4469755	290359		Al Hamalah						
+16172054	290359	link	https://en.wikipedia.org/wiki/Hamala%2C_Bahrain						
+202543	290360		Hajar						
+1847276	290360	ar	اَلْحَجَر						
+4469756	290360		Al Ḩajar						
+13729119	290360	unlc	BHALA						
+202548	290363		Hidd						
+202549	290363		Al Ḩidd						
+202550	290363		Hadd						
+1847279	290363	ar	اَلْحَدّ						
+2922534	290363	link	https://en.wikipedia.org/wiki/Al_Hidd						
+4469761	290363		Al Ḩadd						
+13729118	290363	unlc	BHAHD						
+202551	290364		Ghurayfah						
+202552	290364	en	Ghuraifa	1					
+202553	290364		Ghuraifah						
+202554	290364		Gharaifa						
+1847280	290364	ar	اَلْغُرَيْفَة						
+4469762	290364		Al Ghurayfah						
+7078534	290364	link	https://en.wikipedia.org/wiki/Ghuraifa						
+15440851	290364	wkdt	Q12190722						
+202556	290366		Busaitin						
+202557	290366		Basātīn						
+1847282	290366	ar	اَلْبُسَيْتِين						
+4469764	290366		Al Busaytīn						
+202558	290368		Badaiya‘a						
+202559	290368		Al Buday‘						
+202560	290368		Budaia						
+202561	290368		Budaiya						
+202562	290368		Budayya‘						
+202563	290368		Buday‘ah						
+1847284	290368	ar	اَلْبُدَيِّع						
+4469766	290368		Al Budayyi‘						
+8096497	290368	link	https://en.wikipedia.org/wiki/Budaiya						
+15589467	290368	wkdt	Q2320810						
+17994985	290368	nn	Budaiya						
+17994986	290368	de	Al-Budayyiʿ						
+17994987	290368	ru	Эль-Будайи						
+17994988	290368	pt	Budaia						
+17994989	290368	lt	Budaija						
+17994990	290368	bn	বুদাইয়া শহর						
+17994991	290368	zh-Hans	布戴亚						
+17994992	290368	ur	البدیع						
+17994993	290368	sco	Budaiya						
+17994994	290368	el	Μπουντάιγια						
+17994995	290368	arz	البديع						
+17994996	290368	en	Budaiya						
+17994997	290368	eo	Budaija						
+17994998	290368	it	Al-Budayyi'						
+17994999	290368	es	Al-Budaiya						
+17995000	290368	zh	布戴亞						
+17995001	290368	nb	Budaiya						
+17995002	290368	ja	ブダイヤ						
+17995003	290368	tl	Al-Budayyi'						
+17995004	290368	fa	البدیع						
+17995005	290368	pl	Al-Budajji						
+17995006	290368	ro	Al-Budayyi'						
+17995007	290368	he	בודיעא						
+17995008	290368	nl	Budaiya						
+202564	290369		Bid‘ah						
+1847285	290369	ar	اَلْبِدْعَة						
+4469767	290369		Al Bid‘ah						
+202580	290375		‘Amur						
+202581	290375		Amar						
+1847291	290375	ar	اَلْعَمَر						
+4469773	290375		Al ‘Amar						
+13450173	290375		Al ‘Umar						
+202582	290376		Ikur						
+202583	290376		Al ‘Aqur						
+202584	290376		’Aqur						
+202585	290376		Al ‘Aqr						
+202586	290376		Al ‘Akur						
+1847292	290376	ar	اَلْعَكْر						
+4469774	290376		Al ‘Akr						
+1847293	290377	ar	اَلْعَدْلِيَّة						
+4469775	290377		Al ‘Adlīyah						
+202601	290384		Dār al Manādīl						
+202602	290384		Dur						
+1847300	290384	ar	اَلدُّور						
+4469782	290384		Ad Dūr						
+202603	290385		Diraz						
+1847301	290385	ar	اَلدِّرَاز						
+2922535	290385	link	https://en.wikipedia.org/wiki/Diraz						
+4469783	290385		Ad Dirāz						
+15718118	290385	wkdt	Q737172						
+17995009	290385	nn	Diraz						
+17995010	290385	el	Ντιράζ						
+17995011	290385	tl	Diraz						
+17995012	290385	arz	الدراز						
+17995013	290385	en	Diraz						
+17995014	290385	it	Diraz						
+17995015	290385	fa	الدراز						
+17995016	290385	fr	Diraz						
+17995017	290385	ro	Diraz						
+17995018	290385	ur	دراز						
+17995019	290385	nl	Diraz						
+202604	290386		Dair-ar-Rāhib						
+202605	290386		Dair						
+202606	290386		Dayr ar Rāhib						
+1847302	290386	ar	اَلدَّيْر						
+4469784	290386		Ad Dayr						
+202616	290392		Abu Saibi’						
+1847308	290392	ar	أَبُو صَيْبِع						
+4469789	290392		Abū Şaybi‘						
+1847311	290395	ar	أَبُو بَهَام						
+4469792	290395		Abū Bahām						
+8676172	290395	link	https://en.wikipedia.org/wiki/Abu_Baham						
+267208	385036		Sahlat al Fūqīyah						
+267209	385036		Sihlatal Fukiya						
+1853673	385036	ar	اَلسَّهْلَة اَلْفَوْقِيَّة						
+4714663	385036		As Sahlah al Fawqīyah						
+267210	385037		Sahlat-as-Saghīrah						
+267211	385037		Sahlat al Ḩadrīyah						
+267212	385037		Sahlat al ‘Awdah						
+267213	385037		Sihlatal Hadriya						
+267214	385037		Sahlat-al-‘Audah						
+1853674	385037	ar	اَلسَّهْلَة اَلْحَدْرِيَّة						
+4714664	385037		As Sahlat al Ḩadrīyah						
+267215	385038		Ar Rifa						
+1853675	385038	ar	اَلرِّفَاع						
+5804416	385038	link	https://en.wikipedia.org/wiki/Riffa						
+8041336	385038		Riffa						
+8415948	385038		Ar Rifā‘						
+13729130	385038	unlc	BHRIF						
+14996205	385038	wkdt	Q1771398						
+18013557	385038	hi	रीफा						
+18013558	385038	de	Riffa						
+18013559	385038	ast	Riffa						
+18013560	385038	pt	Ar Rifa'						
+18013561	385038	lt	Rifa						
+18013562	385038	lv	Rifa						
+18013563	385038	hy	Ռիֆֆա						
+18013564	385038	vec	Riffa						
+18013565	385038	uk	Ріффа						
+18013566	385038	id	Riffa						
+18013567	385038	ur	رفاع						
+18013568	385038	sco	Riffa						
+18013569	385038	mn	Риффа						
+18013570	385038	mr	रिफा						
+18013571	385038	ms	Riffa						
+18013572	385038	el	Ριφά						
+18013573	385038	en	Riffa						
+18013574	385038	eo	Riffa						
+18013575	385038	it	Riffa						
+18013576	385038	es	Riffa						
+18013577	385038	zh	里法						
+18013578	385038	et	Ar-Rifā‘						
+18013579	385038	eu	Ar-Rifa						
+18013580	385038	vi	Riffa						
+18013581	385038	nb	Riffa						
+18013582	385038	ja	リファー						
+18013583	385038	az	Ər-Rifa						
+18013584	385038	fa	الرفاع						
+18013585	385038	ro	Riffa						
+18013586	385038	nl	Riffa						
+18013587	385038	nn	Riffa						
+18013588	385038	ceb	Ar Rifā‘						
+18013589	385038	ru	Риффа						
+18013590	385038	fi	Al-Riffa						
+18013591	385038	be	Рыфа						
+18013592	385038	fr	Riffa						
+18013593	385038	bn	রিফা						
+18013594	385038	si	රිෆා						
+18013595	385038	ga	Riffa						
+18013596	385038	ca	Riffa						
+18013597	385038	kl	Riffa						
+18013598	385038	ce	РиффаӀ						
+18013599	385038	sv	ar-Rifā‘						
+18013600	385038	kn	ರಿಫಾ						
+18013601	385038	ko	리파						
+18013602	385038	arz	الرفاع						
+18013603	385038	ta	ரிஃபா						
+18013604	385038	gu	રિફા						
+18013605	385038	cs	Riffa						
+18013606	385038	pa	ਰਿਫ਼ਾ						
+18013607	385038	te	రిఫ్ఫా						
+18013608	385038	th	ริไฟนา						
+18013609	385038	tl	Riffa						
+18013610	385038	pl	Ar Rifa`						
+18013611	385038	he	רפאע						
+18013612	385038	da	Riffa						
+18013613	385038	tr	Er Rifaa						
+1853679	385042	ar	اَلْقَلْعَة						
+4714672	385042		Al Qal‘ah						
+3075834	7090954		Muḩāfaz̧at al ‘Āşimah	1					
+3332250	7090954	link	https://en.wikipedia.org/wiki/Capital_Governorate_(Bahrain)						
+7756383	7090954	en	Capital			1			
+8513263	7090954	en	Manama	1					
+8513752	7090954	de	Manama	1					
+11213825	7090954	ar	محافظة العاصمة						
+11712567	7090954	fr	Manama						
+17961684	7090954	nn	Hovudstadsguvernementet i Bahrain						
+17961685	7090954	tt	Башкала мухафазасы						
+17961686	7090954	ceb	Capital Governorate						
+17961687	7090954	ps	محافظه پلازمېنه						
+17961688	7090954	ru	Столичная мухафаза						
+17961689	7090954	pt	Província da Capital						
+17961690	7090954	bg	Столична провинция						
+17961691	7090954	lt	Sostinės muchafaza						
+17961692	7090954	myv	Прявтоошонь мухафаза						
+17961693	7090954	hu	Főváros kormányzóság						
+17961694	7090954	uk	Столична мухафаза						
+17961695	7090954	nan	Siú-to͘ Séng						
+17961696	7090954	id	Kegubernuran Ibu Kota						
+17961697	7090954	ur	محافظہ دارالحکومت، بحرین						
+17961698	7090954	sco	Caipital Govrenorate						
+17961699	7090954	ca	Governació de la Capital						
+17961700	7090954	su	Kagubernuran Ibu Kota						
+17961701	7090954	sv	Capital Governorate						
+17961702	7090954	ko	수도주						
+17961703	7090954	gl	Gobernación da capital						
+17961704	7090954	el	Κυβερνείο της Πρωτεύουσας						
+17961705	7090954	frr	Hoodsteedguwernement						
+17961706	7090954	eo	Ĉefurba Gubernio						
+17961707	7090954	it	Governatorato della Capitale						
+17961708	7090954	ta	தலைநகர ஆளுநரகம்						
+17961709	7090954	es	Capital						
+17961710	7090954	zh	首都省						
+17961711	7090954	eu	Hiriburuaren eskualdea						
+17961712	7090954	nb	Hovedstadsguvernementet						
+17961713	7090954	ja	首都県						
+17961714	7090954	tl	Kabiserang Gobernasyon						
+17961715	7090954	fa	استان عاصمه						
+17961716	7090954	pl	Muhafazat al-Asima						
+17961717	7090954	he	מחוז הבירה						
+17961718	7090954	nl	Hoofdstedelijk gouvernement						
+17961719	7090954	tr	Başkent						
+20556347	7090954	kk	Манама						
+20556354	7090954	uz	Manama						
+20556360	7090954	ky	Манама						
+20556364	7090954	ms	Manama						
+20556369	7090954	bn	মানামা						
+20556374	7090954	am	マナーマ						
+20556377	7090954	az	Manama						
+20556384	7090954	ha	Manama						
+20556387	7090954	jv	Manama						
+20556390	7090954	om	Manama						
+20556395	7090954	pa	ਮਨਾਮਾ						
+20556400	7090954	so	Manama						
+20556404	7090954	sw	Manama						
+20556408	7090954	tg	Манама						
+20949030	7090954	wkdt	Q528953						
+3075837	7090972		al Muḩāfaz̧ah Al Janūbīyah						
+3332251	7090972	link	https://en.wikipedia.org/wiki/Al_Jan%C5%ABb%C4%AByah_Governorate_%28Bahrain%29						
+11213830	7090972	ar	المحافظة الجنوبية						
+11213831	7090972	en	Southern Governorate						
+11213832	7090972	link	https://en.wikipedia.org/wiki/Southern_Governorate						
+11213833	7090972		al-Muhafazah al-Janobiyah						
+15343225	7090972	wkdt	Q838532						
+17961720	7090972	nn	Sørguvernementet i Bahrain						
+17961721	7090972	tt	Көньяк мухафаза						
+17961722	7090972	ceb	Southern Governorate						
+17961723	7090972	de	Südliches Gouvernement						
+17961724	7090972	ps	محافظه جنوبيه						
+17961725	7090972	ru	Южная мухафаза						
+17961726	7090972	pt	Província do Sul						
+17961727	7090972	bg	Южна провинция						
+17961728	7090972	lt	Pietų muchafaza						
+17961729	7090972	fr	Gouvernorat méridional						
+17961730	7090972	hu	Déli kormányzóság						
+17961731	7090972	hy	Հարավային մուհաֆազա						
+17961732	7090972	id	Kegubernuran Selatan						
+17961733	7090972	ur	محافظہ جنوبیہ						
+17961734	7090972	sco	Soothren Govrenorate						
+17961735	7090972	ca	Governació del Sud						
+17961736	7090972	su	Kagubernuran Kidul						
+17961737	7090972	sv	Southern Governorate						
+17961738	7090972	ko	남부주						
+17961739	7090972	eo	Suda Gubernio						
+17961740	7090972	it	Governatorato Meridionale						
+17961741	7090972	ta	தெற்கு ஆளுநரகம்						
+17961742	7090972	es	Sur						
+17961743	7090972	zh	南方省						
+17961744	7090972	eu	Hegoaldeko eskualdea						
+17961745	7090972	nb	Sørlige guvernement						
+17961746	7090972	ja	南部県						
+17961747	7090972	az	Cənub qubernatorluğu						
+17961748	7090972	fa	جنوبیه						
+17961749	7090972	pl	Al-Muhafazat al-Dżanubijja						
+17961750	7090972	he	מחוז הדרום						
+17961751	7090972	da	Sydlige Guvernement						
+17961752	7090972	tr	Güney Valiliği						
+17961753	7090972	nl	Zuidelijk gouvernement						
+20556366	7090972	kk	Оңтүстік округы						
+20556371	7090972	uz	Janubiy gubernatorligi						
+20556375	7090972	ky	Түштүк губернаториялык						
+20556380	7090972	ms	Kerajaan Selatan						
+20556383	7090972	bn	দক্ষিণ গভর্নেটোরেট						
+20556388	7090972	am	南部知事領						
+20556393	7090972	ha	Kudu Governorate						
+20556396	7090972	jv	Gubernatorat Kidul						
+20556401	7090972	om	Hanangoo Gubarnatorii						
+20556405	7090972	pa	ਦੱਖਣੀ ਰਾਜ ਖੇਤਰ						
+20556411	7090972	so	Gobolka Koofur						
+20556415	7090972	sw	Jimbo la Kusini						
+20556420	7090972	tg	Губернаториҳои Ҷанубӣ						
+3075841	7090973		al Muḩāfaz̧ah Al Wusţá						
+3332253	7090973	link	https://en.wikipedia.org/wiki/Central_Governorate_%28Bahrain%29						
+11213826	7090973	ar	المحافظة الوسطى						
+11213827	7090973	en	Central Governorate						
+14863740	7090973	wkdt	Q856539						
+3075838	7090974		al Muḩāfaz̧ah Ash Shamālīyah						
+3332254	7090974	link	https://en.wikipedia.org/wiki/Northern_Governorate						
+7756384	7090974	en	Northern			1			
+9389570	7090974	es	Norte						
+9389571	7090974	fr	Gouvernorat septentrional						
+9389572	7090974	it	Governatorato Settentrionale						
+9389573	7090974	nl	Noord						
+9389576	7090974	bg	Северна провинция						
+9389577	7090974	fa	شمالیه						
+9389578	7090974	hu	Északi kormányzóság						
+9389580	7090974	id	Kegubernuran Utara						
+9389581	7090974	ko	북부주						
+9389582	7090974	no	Nordlige guvernement						
+9389583	7090974	sco	Northren Govrenorate						
+9389584	7090974	su	Kagubernuran Kalér						
+9389586	7090974	tr	Kuzey Valiliği						
+9389587	7090974	pt	Província do Norte						
+9389588	7090974	zh	北方省						
+11213828	7090974	ar	المحافظة الشمالية						
+11213829	7090974		Al Muhafazah ash Shamaliyah						
+11386079	7090974	lt	Šiaurės muchafaza						
+11386080	7090974	ps	محافظه شماليه						
+11386081	7090974	ur	محافظہ شمالیہ						
+11386082	7090974	sv	Northern Governorate						
+17961754	7090974	nn	Nordguvernementet i Bahrain						
+17961755	7090974	tt	Төньяк мухафаза						
+17961756	7090974	ceb	Northern Governorate						
+17961757	7090974	de	Nördliches Gouvernement						
+17961758	7090974	ru	Северная мухафаза						
+17961759	7090974	ca	Governació del Nord						
+17961760	7090974	el	Βόρειο Κυβερνείο						
+17961761	7090974	eo	Norda gubernio						
+17961762	7090974	ta	வடக்கு ஆளுநரகம்						
+17961763	7090974	eu	Iparraldeko eskualdea						
+17961764	7090974	nb	Nordlige guvernement						
+17961765	7090974	ja	北部県						
+17961766	7090974	pl	Al-Muhafazat asz-Szimalijja						
+17961767	7090974	he	מחוז הצפון						
+19126777	7090974	wkdt	Q840445						
+20556391	7090974	kk	Солтүстік						
+20556398	7090974	uz	Shimoliy						
+20556402	7090974	ky	Түндүк						
+20556406	7090974	ms	Utara						
+20556410	7090974	bn	উত্তরাঞ্চল						
+20556416	7090974	am	北部						
+20556421	7090974	az	Şimal						
+20556427	7090974	ha	Arewa						
+20556431	7090974	jv	Lor						
+20556437	7090974	om	Kaaba						
+20556442	7090974	pa	ਉੱਤਰੀ						
+20556447	7090974	so	Waqooyi						
+20556452	7090974	sw	Kaskazini						
+20556457	7090974	tg	Шимолӣ						
+8689791	8643013	link	https://en.wikipedia.org/wiki/Seef						
+15508202	8643013	wkdt	Q7445721						
+19203494	8643013	ar	ضاحية السيف						
+19203495	8643013	ja	シーフ						
+19203496	8643013	arz	ضاحية السيف						
+19203497	8643013	en	Seef						
+19203498	8643013	fa	السیف						
+19203499	8643013	ur	سیف، بحرین						
+19203500	8643013	nl	Seef						
+16206035	11048876	link	https://en.wikipedia.org/wiki/A%27ali						
+16933724	11048876	unlc	BHAAL						
+19335877	11048876		A'Ali	1					
+15596086	11048877	wkdt	Q1135217						
+16193175	11048877	link	https://en.wikipedia.org/wiki/Abu_Saiba						
+13729117	11048878	unlc	BHADA						
+15460694	11048878	wkdt	Q4683326						
+16173213	11048878	link	https://en.wikipedia.org/wiki/Adliya						
+16196142	11874014	link	https://en.wikipedia.org/wiki/Beit_Al_Quran						
+32149	89823		Khor Um Qasr						
+32150	89823		Khōr Umm Qasr						
+8437255	89823		Khawr Umm Qaşr						
+48461	105658		Al Ḩuzaym						
+48462	105658		Ḩazim						
+48463	105658		Ḩuzaym						
+48464	105658		Hazaim						
+48465	105658		Al Huzaim						
+48466	105658		Al Hazaim						
+48467	105658		Huzeem						
+3684113	105658		Ḩamḑ al Ḩuzaym						
+197572	285361		Ḑulay‘ az Zunayf						
+197573	285361		Dhulai Zinaif						
+197574	285361		Ḑulay‘ Zināf						
+1845898	285361	ar	ضُلَيْع زُنَيْف						
+4466141	285361		Ḑulay‘ Zunayf						
+197575	285362		Ras Al-Zour						
+197576	285362		Ras az Zor						
+197577	285362		Rās az Zaur						
+1845899	285362	ar	رَأْس اَلزَّوْر						
+4466142	285362		Ra’s az Zawr						
+197578	285363		Jal Az-Zor						
+197579	285363		Jal az Zaur						
+197580	285363		Jal az Zor						
+1845901	285363	ar	جَال اَلزَّوْر						
+4466143	285363		Jāl az Zawr						
+197581	285364		Dawḩat az Zarq						
+197582	285364		Dohat az Zaur						
+1845902	285364	ar	دَوْحَة اَلزَّوْر						
+4466144	285364		Dawḩat az Zawr						
+197585	285366		Hissu adh Dhabi						
+197586	285366		Hasu Al-Thabi						
+1845904	285366	ar	حِسُو أَلظَبِي						
+3223752	285366		Ḩisū az̧ Z̧aby						
+3223753	285366		Ḩisū az̧ Z̧abī						
+1845912	285374	ar	مَخْفَر اَلْوَفْرَة						
+4466151	285374		Makhfar al Wafrah						
+1845913	285375	ar	عُشَيْش اَلْجَهْرَاء						
+4466152	285375		‘Ushaysh al Jahrā’						
+273	285379		Asheirij						
+197607	285379		‘Ushayriq						
+197608	285379		Ashairij						
+197609	285379		Usharij						
+1845917	285379	ar	عُشَيْرِج						
+4466156	285379		‘Ushayrij						
+197612	285381		‘Urayfijān police post						
+1845919	285381	ar	مَخْفَر عُرَيْفِجَان						
+4466158	285381		Makhfar ‘Urayfijān						
+197616	285384		‘Araifjān						
+197617	285384		Arefjan						
+1845922	285384	ar	عُرَيْفِجَان						
+4466161	285384		‘Urayfijān						
+1845923	285385	ar	عُرَيْفِجَان						
+4466162	285385		‘Urayfijān						
+1845926	285388	ar	مَرْكَز أُمّ صَفْق						
+4466165	285388		Markaz Umm Şafq						
+197641	285398		Umm Qaşabah						
+1845936	285398	ar	أُمّ قَصْبَة						
+4466175	285398		Umm Qaşbah						
+1845994	285455	ar	شُمَيْمَة						
+3242956	285455		Shumaymah						
+3242957	285455		شميمة						
+197772	285464		Darb Al-Raqie						
+1846005	285464	ar	دَرْب اَلرُّقْعِي						
+4466232	285464		Darb ar Ruq‘ī						
+197851	285496		Qalīb al Shuyūkh						
+197852	285496		Qalīb ash Shuyūkh						
+1846037	285496	ar	جَلِيب اَلشُّيُوخ						
+4466260	285496		Jalīb ash Shuyūkh						
+197873	285506		Nigra						
+197874	285506		Nuqrah						
+197875	285506		Muqrah						
+197876	285506		Nugra						
+1846047	285506	ar	اَلنُّقْرَة						
+4466269	285506		An Nuqrah						
+197940	285542		Mīnā’ az Zawr						
+197941	285542		Mīnā’ Sa‘ūd						
+197942	285542		Minā’ az-Zor						
+1846082	285542	ar	اَلزَّوْر						
+4466303	285542		Az Zawr						
+197986	285556		Munīfah						
+1846096	285556	ar	مَنِيفَة						
+4466317	285556		Manīfah						
+198006	285570		Dawlat al Kuwayt						
+198007	285570		Dawlat al-Kuwait						
+198008	285570		Sheikhdom of Kuwait						
+198009	285570		Koweit						
+198011	285570		Dowlat al Kuwait						
+198012	285570		Al Kuwait						
+198013	285570		Kuweit						
+198015	285570		Shaikhdom of Kuwait						
+198016	285570		Al Kuweit						
+1562607	285570	af	Koeweit	1					
+1562608	285570	am	ክዌት	1					
+1562609	285570	ar	الكويت	1					
+1562610	285570	bg	Кувейт	1					
+1562611	285570	ca	Kuwait	1					
+1562612	285570	cs	Kuvajt	1					
+1562613	285570	cy	Kuwait	1					
+1562614	285570	da	Kuwait	1					
+1562615	285570	de	Kuwait	1					
+1562616	285570	dz	ཀུ་ཝེཊ	1					
+1562617	285570	el	Κουβέιτ	1					
+1562618	285570	en	Kuwait	1					
+1562619	285570	eo	Kuvajto	1					
+1562620	285570	es	Kuwait	1					
+1562621	285570	et	Kuveit	1					
+1562622	285570	fa	کویت	1					
+1562623	285570	fi	Kuwait	1					
+1562624	285570	fo	Kuvait	1					
+1562625	285570	fr	Koweït	1					
+1562626	285570	ga	Cuáit	1					
+1562627	285570	he	כוויית						
+1562628	285570	hi	कुवैत	1					
+1562629	285570	hr	Kuvajt	1					
+1562630	285570	hu	Kuwait						
+1562631	285570	hy	Քուվեյթ	1					
+1562632	285570	id	Kuwait	1					
+1562633	285570	is	Kúveit	1					
+1562634	285570	it	Kuwait	1					
+1562635	285570	ja	クウェート	1					
+1562636	285570	ka	კუვეიტი						
+1562637	285570	km	កូវ៉ែត	1					
+1562638	285570	ko	쿠웨이트	1					
+1562639	285570	lo	ກູເວດ	1					
+1562640	285570	lt	Kuveitas	1					
+1562641	285570	lv	Kuveita	1					
+1562642	285570	mk	Кувајт	1					
+1562643	285570	ms	Kuwait	1					
+1562644	285570	mt	il-Kuwajt	1					
+1562645	285570	nb	Kuwait	1					
+1562646	285570	nl	Koeweit	1					
+1562647	285570	nn	Kuwait						
+1562648	285570	pl	Kuwejt	1					
+1562649	285570	ps	کويت	1					
+1562650	285570	pt	Kuwait	1					
+1562651	285570	ro	Kuweit	1					
+1562652	285570	ru	Кувейт	1					
+1562653	285570	sk	Kuvajt	1					
+1562654	285570	sl	Kuvajt	1					
+1562655	285570	so	Kuwayt	1					
+1562656	285570	sq	Kuvajt	1					
+1562657	285570	sr	Кувајт	1					
+1562658	285570	sv	Kuwait	1					
+1562659	285570	ta	குவைத்	1					
+1562660	285570	th	คูเวต	1					
+1562661	285570	tr	Kuveyt	1					
+1562662	285570	uk	Кувейт	1					
+1562663	285570	vi	Cô-oét						
+1562664	285570	zh	科威特	1					
+1846110	285570	ar	دَوْلَة اَلْكُوَيْت						
+1977036	285570	am	ኩዌት						
+1977037	285570	an	Kuwait						
+1977038	285570	arc	ܟܘܘܝܬ						
+1977039	285570	ast	Kuwait						
+1977040	285570	bs	Kuvajt	1					
+1977041	285570	cy	Ciwait						
+1977042	285570	eu	Kuwait	1					
+1977043	285570	frp	Koveyit						
+1977044	285570	fy	Kûweit						
+1977045	285570	gd	Cubhait						
+1977047	285570	he	כווית	1					
+1977048	285570	hsb	Kuwait						
+1977049	285570	ht	Kowet						
+1977050	285570	hu	Kuvait	1					
+1977051	285570	ia	Kuwait						
+1977052	285570	ilo	Kuwait						
+1977053	285570	io	Kuwait						
+1977054	285570	ka	ქუვეითი	1					
+1977055	285570	ku	Kuweyt	1					
+1977056	285570	kw	Koweyt						
+1977057	285570	la	Cuvaitum						
+1977058	285570	li	Koeweit						
+1977059	285570	mr	कुवैत						
+1977060	285570	nds	Kuwait						
+1977061	285570	no	Kuwait	1					
+1977062	285570	oc	Kowait						
+1977063	285570	pam	Kuwait						
+1977064	285570	sa	कुवैत						
+1977065	285570	hbs	Kuvajt						
+1977066	285570	sq	Kuvajti						
+1977067	285570	sw	Kuwait	1					
+1977068	285570	tg	Қувайт	1					
+1977069	285570	th	ประเทศคูเวต						
+1977070	285570	tl	Kuwait						
+1977071	285570	ug	كۇۋەيت	1					
+1977072	285570	uz	Quvayt	1					
+1977073	285570	vi	Kuwait	1					
+1977074	285570	vo	Kovätän						
+2421680	285570	be	Кувейт	1					
+2421681	285570	bn	কুয়েত	1					
+2421682	285570	bo	ཀུ་ཝེད་རྒྱལ་ཁབ།	1					
+2421683	285570	ml	കുവൈറ്റ്	1					
+2421684	285570	se	Kuwait	1					
+2919898	285570	link	https://en.wikipedia.org/wiki/Kuwait						
+3047540	285570	link	https://ru.wikipedia.org/wiki/%D0%9A%D1%83%D0%B2%D0%B5%D0%B9%D1%82						
+4466330	285570	en	State of Kuwait						
+7088080	285570	ak	Kuwete	1					
+7088081	285570	az	Küveyt	1					
+7088082	285570	bm	Kowɛti	1					
+7088083	285570	br	Koweit	1					
+7088084	285570	ee	Kuwait nutome	1					
+7088085	285570	ff	Kuweyti	1					
+7088086	285570	gl	Kuwait	1					
+7088087	285570	gu	કુવૈત	1					
+7088088	285570	ha	Kwiyat	1					
+7088089	285570	ki	Kuwaiti	1					
+7088090	285570	kl	Kuwait	1					
+7088091	285570	kn	ಕುವೈತ್	1					
+7088092	285570	ku	کوەیت	1					
+7088093	285570	lg	Kuweti	1					
+7088094	285570	ln	Koweti	1					
+7088095	285570	lu	Koweti	1					
+7088096	285570	mg	Kôeity	1					
+7088097	285570	mr	कुवेत	1					
+7088098	285570	my	ကူဝိတ်	1					
+7088099	285570	nd	Khuweiti	1					
+7088100	285570	ne	कुवेत	1					
+7088101	285570	or	କୁଏତ୍	1					
+7088102	285570	rm	Kuwait	1					
+7088103	285570	rn	Koweti	1					
+7088104	285570	sg	Köwêti	1					
+7088105	285570	si	කුවේටය	1					
+7088106	285570	sn	Kuwait	1					
+7088107	285570	sw	Kuwaiti	1					
+7088108	285570	te	కువైట్	1					
+7088109	285570	ti	ክዌት	1					
+7088110	285570	to	Kueiti	1					
+7088111	285570	ur	کویت	1					
+7088112	285570	yo	Kuweti	1					
+7088113	285570	zu	i-Kuwait	1					
+8046912	285570		Al Kuwayt						
+11262286	285570	link	http://id.loc.gov/authorities/names/n80053139						
+16925775	285570	zh-Hant	科威特	1					
+16929241	285570	as	কুৱেইট	1					
+16929242	285570	ce	Кувейт	1					
+16929243	285570	fy	Koeweit	1					
+16929244	285570	gd	Cuibhèit	1					
+16929245	285570	ig	Kuwait	1					
+16929246	285570	jv	Kuwait	1					
+16929247	285570	kk	Кувейт	1					
+16929248	285570	ks	کُویت	1					
+16929249	285570	ky	Кувейт	1					
+16929250	285570	lb	Kuwait	1					
+16929251	285570	mn	Кувейт	1					
+16929252	285570	pa	ਕੁਵੈਤ	1					
+16929253	285570	qu	Kuwait	1					
+16929254	285570	sd	ڪويت	1					
+16929255	285570	tk	Kuweýt	1					
+16929256	285570	tt	Күвәйт	1					
+16929257	285570	wo	Kowet	1					
+198075	285590		Keefan						
+198076	285590		Kaifan						
+198077	285590		Kīfān						
+1846130	285590	ar	كَيْفَان						
+4466349	285590		Kayfān						
+7073559	285590	link	https://en.wikipedia.org/wiki/Kaifan						
+13786056	285590	unlc	KWKFZ						
+198095	285599		Juaidan						
+1846139	285599	ar	جُعَيْدَان						
+4466358	285599		Ju‘aydān						
+198100	285603		South Surra						
+1846143	285603	ar	جَنُوب اَلسُّرَّة						
+4466362	285603		Janūb as Surrah						
+198101	285604		Jleeb al Shuyoukh						
+1846144	285604	ar	جَلِيب اَلشُّيُوخ						
+4466363	285604		Jalīb ash Shuyūkh						
+6907176	285604	link	https://en.wikipedia.org/wiki/Jleeb_Al-Shuyoukh						
+198159	285628		Province of Hawali						
+1846168	285628	ar	مُحَافَظَة حَوَلِّي						
+5701382	285628	link	https://en.wikipedia.org/wiki/Hawalli_Governorate						
+7352742	285628		Muḩāfaz̧at Ḩawallī						
+7996260	285628		Ḩawallī						
+11947042	285628	en	Hawalli						
+20574850	285628	kk	Хавалли						
+20574856	285628	uz	Hawalli						
+20574860	285628	ky	Хавалли						
+20574866	285628	ms	Hawalli						
+20574871	285628	es	Hawalli						
+20574876	285628	fr	Hawalli						
+20574882	285628	bn	হাওয়ালি						
+20574887	285628	am	ሃዋሊ						
+20574892	285628	az	Havallib						
+20574896	285628	de	Hawalli						
+20574899	285628	fa	حوالی						
+20574904	285628	ha	Hawalli						
+20574910	285628	ja	ハワリー						
+20574914	285628	jv	Hawalli						
+20574925	285628	om	Hawalli						
+20574930	285628	pa	ਹਾਵਾਲੀ						
+20574935	285628	ps	حوالی						
+20574940	285628	pt	Hawalli						
+20574942	285628	so	Hawalli						
+20574947	285628	sw	Hawalli						
+20574950	285628	tg	Ҳавалли						
+20574955	285628	tt	Хаваллы						
+20949393	285628	wkdt	Q747432						
+198160	285629		Hawali-nogra						
+198161	285629		Hawaly						
+1846169	285629	ar	حَوَلِّي						
+3223806	285629		Ḩawallī						
+3223807	285629	ar	حولي						
+3223808	285629		Hawalli						
+6140163	285629		حَوَلِّي						
+8090426	285629	link	https://en.wikipedia.org/wiki/Hawally%2C_Kuwait						
+13786055	285629	unlc	KWHWI						
+14891532	285629	wkdt	Q3235220						
+19448963	285629	en	Hawalli	1					
+19448964	285629		Hawally						
+20505864	285629	ru	Хавалли						
+20505865	285629	kk	Хавалли						
+20505866	285629	tr	Havalli						
+20505867	285629	uz	Havalli						
+20505868	285629	ky	Хавалли						
+20505869	285629	id	Hawalli						
+20505870	285629	ms	Hawalli						
+20505871	285629	es	Hawalli						
+20505872	285629	fr	Hawalli						
+20505873	285629	hi	हवल्ली						
+20505874	285629	bn	হাওয়ালি						
+20505875	285629	ur	ہاولی						
+20505876	285629	am	ሃዋሊ						
+20505877	285629	az	Havalli						
+20505878	285629	de	Hawalli						
+20505879	285629	fa	حولی						
+20505880	285629	ha	Hawalli						
+20505881	285629	ja	ハワリ						
+20505882	285629	jv	Hawalli						
+20505883	285629	om	Hawalli						
+20505884	285629	pa	ਹਾਵਲੀ						
+20505885	285629	ps	حولي						
+20505886	285629	pt	Hawalli						
+20505887	285629	so	Hawalli						
+20505888	285629	sw	Hawalli						
+20505889	285629	tg	Ҳавалли						
+20505890	285629	tt	Хавалли						
+1846184	285643	ar	دُوَيْدَات						
+4466398	285643		Duwaydāt						
+198197	285646		Dhulai‘ Sa‘ūd						
+198198	285646		Ḑulay‘ Sa‘ūd						
+1846187	285646	ar	ضُلَيْع سُعُود						
+4466401	285646		Ḑulay‘ Su‘ūd						
+1846195	285654	ar	دَنْت						
+4466409	285654		Dant						
+1846204	285663	ar	بَيَان						
+3037844	285663	ru	Баян						
+3223817	285663		Bayān						
+3223818	285663	ar	بيان						
+6140170	285663		بَيَان						
+7038241	285663	link	https://en.wikipedia.org/wiki/Bayan%2C_Kuwait						
+198244	285673		Zor						
+198245	285673		Az Zor						
+198246	285673		Az Zaur						
+198247	285673		Failakka Village						
+1846213	285673	ar	اَلزَّوْر						
+3242961	285673		Az Zawr						
+198299	285698		Sulaibikhat						
+198300	285698		Al-Sulaibikhat						
+198301	285698		Suleibikhat						
+1846238	285698	ar	اَلصُّلَيْبِيخَات						
+4466447	285698		Aş Şulaybīkhāt						
+7047021	285698	link	https://en.wikipedia.org/wiki/Sulaibikhat						
+198313	285704		Ad Dumna						
+198314	285704		Dimnah						
+198315	285704		Ad Dumnah						
+198316	285704		Salimiyah						
+198317	285704		Salmiya						
+198318	285704		Salmiyah						
+198319	285704		Salmiyyeh						
+1846244	285704	ar	اَلسَّالِمِيَّة						
+3242962	285704		As Sālimīyah						
+3242963	285704	ar	السالمية						
+3242966	285704		As-Sālimiyah						
+6140178	285704		اَلسَّالِمِيَّة						
+6897698	285704	link	https://en.wikipedia.org/wiki/Salmiya						
+13786061	285704	unlc	KWSAL						
+13786062	285704	unlc	KWSMY						
+15698367	285704	wkdt	Q3505782						
+19449779	285704		Al Salmiya						
+20905084	285704	ru	Сальмия						
+198337	285711		Al-Sabahiyah						
+1846251	285711	ar	اَلصَّبَاحِيَّة						
+3223838	285711		Aş Şabāḩīyah						
+3223839	285711	ar	الصباحية						
+3223840	285711		Subahiya						
+6140179	285711		اَلصَّبَاحِيَّة						
+13786064	285711	unlc	KWSYA						
+198338	285713		Bander Shweikh						
+198339	285713		Bandar Shuwaik						
+198340	285713		Bandar ash Shuwaykh						
+198341	285713		Port Shuwaikh						
+198342	285713		Al Shuwaikh						
+198343	285713		Bandar Shuwaikh						
+198344	285713		Shuwaikh						
+198345	285713		Shuwaikh Port						
+198346	285713		Shuwoikh						
+1846253	285713	ar	اَلشُّوَيْخ						
+4466455	285713		Ash Shuwaykh						
+13786063	285713	unlc	KWSWK						
+16198797	285713	link	https://en.wikipedia.org/wiki/Shuwaikh_Port						
+198354	285716		Shaabah						
+198355	285716		As Shu‘aiba						
+198356	285716		Shauiba						
+198357	285716		Shaab						
+198358	285716		Shua’ibah						
+198359	285716		Ash Shu‘aiba						
+198360	285716		Shuaiba						
+198361	285716		Al-Shuaiba						
+198362	285716		Shu‘aybah						
+198363	285716		Sha’iba						
+198364	285716		Shi’aibah						
+1846256	285716	ar	اَلشُّعَيْبَة						
+4466458	285716		Ash Shu‘aybah						
+13786059	285716	unlc	KWSAA						
+198379	285721		Shamīyah						
+198380	285721		Shamiya						
+198381	285721		Shamiyyeh						
+198382	285721	en	Al Shamiya						
+198383	285721		Shamiyeh						
+1846261	285721	ar	اَلشَّامِيَّة						
+4466463	285721		Ash Shāmīyah						
+8041314	285721	link	https://en.wikipedia.org/wiki/Al_Shamiya						
+15585128	285721	wkdt	Q4704795						
+1846262	285722	ar	اَلشَّدَادِيَّة						
+4466464	285722		Ash Shadādīyah						
+198392	285726		Rumaithiya						
+1846266	285726	ar	اَلرُّمَيْثِيَّة						
+3223843	285726		Ar Rumaythīyah						
+3223844	285726	ar	الرميثية						
+6140184	285726		اَلرُّمَيْثِيَّة						
+8096106	285726	link	https://en.wikipedia.org/wiki/Rumaithiya						
+13786058	285726	unlc	KWRUM						
+15451348	285726	wkdt	Q4116014						
+198394	285728		Al-Riqqah						
+1846268	285728	ar	اَلرِّقَّة						
+3223845	285728		Ar Riqqah						
+3223846	285728		الرقة						
+3223847	285728		Reqqa						
+6998185	285728	ar	الرقة						
+15496040	285728	wkdt	Q27347104						
+17975290	285728	link	https://en.wikipedia.org/wiki/Riqqa,_Kuwait						
+198412	285734		Ar Raudha						
+198413	285734		Rowda						
+1846274	285734	ar	اَلرَّوْضَة						
+4466472	285734		Ar Rawḑah						
+198439	285746		An Nuqay‘āt						
+198440	285746		Al-Nigaiyat						
+198441	285746		An Niggaiyat						
+198442	285746		An Nugayyāt						
+1846285	285746	ar	اَلنُّقَيَّات						
+4466480	285746		An Nuqayyāt						
+198443	285747		Al-Najafa						
+198444	285747		Al Nijifa						
+198445	285747		Al Mijifa						
+1846286	285747	ar	اَلنِّجْفَة						
+4466481	285747		An Nijfah						
+1846289	285750	ar	اَلنَّامِي						
+4466484	285750		An Nāmī						
+1846299	285760	ar	اَلْوَفْرَة						
+4466494	285760		Al Wafrah						
+198469	285764		‘Uqaila						
+198470	285764		Al ‘Uqlah						
+198471	285764		‘Uqlah						
+198472	285764		Ugla						
+198473	285764		‘Uqallah						
+1846303	285764	ar	اَلْعُقَيْلَة						
+4466498	285764		Al ‘Uqaylah						
+1846305	285766	ar	اَلْعُدَيْلِيَّة						
+4466500	285766		Al ‘Udaylīyah						
+1846307	285768	ar	اَلْقُلَيْعَة						
+4466502	285768		Al Qulay‘ah						
+198483	285770		Al Qash‘aniya						
+1846309	285770	ar	اَلْقَشْعَانِيَّة						
+3223857	285770		Al Qash‘ānīyah						
+3223858	285770		القشعانية						
+198496	285776		Al Magwa						
+198497	285776		Majīwah						
+198498	285776		Maqwah						
+198499	285776		Maqwa						
+198500	285776		Magwa						
+1846316	285776	ar	اَلْمَقْوَع						
+4466509	285776		Al Maqwa‘						
+198504	285778		Al Manjaf						
+198505	285778		Al-Mangaf						
+1846318	285778	ar	اَلْمَنْقَف						
+3223859	285778		Al Manqaf						
+3223860	285778	ar	المنقف						
+3223861	285778		Manqaf						
+6140196	285778		اَلْمَنْقَف						
+15559596	285778	wkdt	Q27347092						
+17974662	285778	link	https://en.wikipedia.org/wiki/Mangaf						
+1846322	285782	ar	اَلْمَهْبُولَة						
+3242970	285782		Al Mahbūlah						
+3242971	285782		المهبولة						
+3242972	285782		Al-Mahabūlah						
+3242973	285782		Mahboola						
+6998188	285782	ar	المهبولة						
+1846323	285783	ar	اَلْمَغَاسِل						
+3242974	285783		Al Maghāsil						
+3242975	285783		المغاسل						
+198527	285787		Al Kuwayt						
+198528	285787		Koweit						
+198529	285787		Kuweit						
+198530	285787		Madīnat al Kuwayt						
+198531	285787		Al Kuwait						
+198532	285787		Kuwayt						
+1565791	285787	es	Ciudad de Kuwait						
+1565792	285787	eo	Kuvajto						
+1565793	285787	eo	Kuvajturbo						
+1595878	285787	de	Kuwait-Stadt						
+1595879	285787	en	Kuwait City	1					
+1595880	285787	ar	مدينة الكويت						
+1595881	285787	fi	Kuwait						
+1595882	285787	he	כווית סיטי						
+1595883	285787	id	Kuwait City						
+1595884	285787	io	Kuwait-Urbo						
+1595885	285787	it	Al-Kuwait						
+1595886	285787	it	Madinat al-Kuwait						
+1595887	285787	ja	クウェート市						
+1595888	285787	ko	쿠웨이트						
+1595889	285787	nl	Koeweit						
+1595890	285787	nn	Kuwait by						
+1595891	285787	pl	Kuwejt						
+1595892	285787	pt	Kuwait						
+1595893	285787	sk	Kuvajt						
+1595894	285787	sv	Kuwait City						
+1629183	285787	sv	Kuwait Stad						
+1629184	285787	zh	科威特市						
+1635758	285787	es	Kuwait						
+1635759	285787	ru	Эль-Кувейт						
+1649411	285787	fr	Koweït						
+1649509	285787	da	Kuwait						
+1649632	285787	el	Πόλη του Κουβέιτ						
+1846327	285787	ar	اَلْكُوَيْت						
+1900509	285787	vo	Kuväyt						
+1986892	285787	frp	Koveyit						
+1986893	285787	id	Kota Kuwait						
+1986894	285787	lt	Kuveitas						
+1986895	285787	ro	Kuweit						
+1986896	285787	th	คูเวตซิตี						
+2922484	285787	link	https://en.wikipedia.org/wiki/Kuwait_City						
+3047542	285787	link	https://ru.wikipedia.org/wiki/%D0%9A%D1%83%D0%B2%D0%B5%D0%B9%D1%82_%28%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%29						
+4466517	285787	en	Kuwait						
+7482718	285787	iata	KWI						
+10782254	285787	link	http://id.loc.gov/authorities/names/n81102869						
+13264839	285787	ko	쿠웨이트시티	1					
+13786057	285787	unlc	KWKWI						
+14970251	285787	wkdt	Q35178						
+198533	285788		Governorate of Metropolis						
+198534	285788		Muḩāfaz̧at al Kuwayt						
+1846328	285788	ar	مُحَافَظَة اَلْعَاصِمَة						
+2184398	285788		Al ‘Āşimah  Governorate						
+5650577	285788		Muḩāfaz̧at al ‘Āşimah						
+7996261	285788		Al ‘Āşimah						
+8038657	285788	link	https://en.wikipedia.org/wiki/Al_Asimah_Governorate_(Kuwait)						
+8038658	285788	en	Al Asimah	1	1				
+19747367	285788	en	Capital Governorate	1					
+20574851	285788	kk	Әл-Асима						
+20574855	285788	uz	Al Asimah						
+20574862	285788	ky	Әл-Асима						
+20574867	285788	ms	Al Asimah						
+20574872	285788	es	Al Asimah						
+20574877	285788	fr	Al Asimah						
+20574880	285788	bn	আল আসিমা						
+20574885	285788	am	አል አስiማ						
+20574890	285788	az	Əl-Əsimə						
+20574897	285788	de	Al Asimah						
+20574900	285788	fa	العاصمة						
+20574905	285788	ha	Al Asimah						
+20574911	285788	ja	アル・アースィマ						
+20574915	285788	jv	Al Asimah						
+20574920	285788	om	Al Asimah						
+20574923	285788	pa	ਅਲ ਆਸਿਮਾ						
+20574927	285788	ps	العاصمة						
+20574932	285788	pt	Al Asimah						
+20574937	285788	so	Al Asimah						
+20574941	285788	sw	Al Asimah						
+20574945	285788	tg	Әл-Асима						
+20574952	285788	tt	Әл-Асима						
+20949392	285788	wkdt	Q1046645						
+1846330	285790	ar	اَلْخِيرَان						
+4466519	285790		Al Khīrān						
+198539	285798		Muḩāfaz̧at al Jahrah						
+1846338	285798	ar	مُحَافَظَة الجَهْرَاء						
+2184399	285798		Al Jahrāʼ	1	1				
+5650578	285798		Muḩāfaz̧at al Jahrā’						
+7520484	285798	link	https://en.wikipedia.org/wiki/Al_Jahra_Governorate						
+7996262	285798		Al Jahrā’						
+17841643	285798	nn	Jahra guvernement						
+17841644	285798	de	Gouvernement al-Dschahra						
+17841645	285798	ceb	Muḩāfaz̧at al Jahrā'						
+17841646	285798	ru	Джахра						
+17841647	285798	ast	Al Jahra						
+17841648	285798	pt	Al Jahra						
+17841649	285798	bg	Джахра						
+17841650	285798	lt	Al Džahros muchafaza						
+17841651	285798	azb	جهرا اوستانی						
+17841652	285798	hr	Al Jahra						
+17841653	285798	fr	Al Jahra						
+17841654	285798	bn	জাহরা গভর্নরেট						
+17841655	285798	hu	Dzsahrá kormányzóság						
+17841656	285798	hy	Էլ Ջահրա						
+17841657	285798	zh-Hans	杰赫拉省						
+17841658	285798	id	Kegubernuran Al-Jahra						
+17841659	285798	ur	محافظہ جہراء						
+17841660	285798	sco	Al Jahra Govrenorate						
+17841661	285798	ca	Governació d'Al Jahra						
+17841662	285798	sv	Muḩāfaz̧at al Jahrā'						
+17841663	285798	ko	알자라주						
+17841664	285798	arz	محافظه الجهراء						
+17841665	285798	en	Al Jahra Governorate						
+17841666	285798	it	Al-Jahra						
+17841667	285798	ta	அல் ஜஹ்ரா ஆளுநரகம்						
+17841668	285798	zh	傑赫拉省						
+17841669	285798	es	Yahra						
+17841670	285798	zh-SG	杰赫拉省						
+17841671	285798	ja	ジャハラー県						
+17841672	285798	fa	استان جهرا						
+17841673	285798	ckb	پارێزگای جەھرا						
+17841674	285798	pl	Al-Dżahra						
+17841675	285798	nl	Jahra						
+17841676	285798	tr	El Cehrâ						
+17842991	285798	zh-Hant	傑赫拉省						
+17842992	285798	zh-HK	傑赫拉省						
+20574868	285798	kk	Әл-Джахра Governorate						
+20574873	285798	uz	Al Jahra Governorate						
+20574878	285798	ky	Әл-Джахра Governorate						
+20574883	285798	am	አል ጃህራ Governorate						
+20574888	285798	az	Əl-Cahara Governorate						
+20574894	285798	ha	Al Jahra Governorate						
+20574898	285798	jv	Al Jahra Governorate						
+20574906	285798	om	Al Jahra Governorate						
+20574909	285798	pa	ਅਲ ਜਾਹਰਾ Governorate						
+20574917	285798	ps	الجهراء						
+20574924	285798	so	Al Jahra Governorate						
+20574929	285798	sw	Al Jahra Governorate						
+20574934	285798	tg	Әл-Джахра Governorate						
+20574939	285798	tt	Әл-Джахра Governorate						
+20949394	285798	wkdt	Q405701						
+198540	285799		Al Jahrah						
+198541	285799		Jahrah						
+198542	285799		Al-Jaharah						
+198543	285799		Jahra Village						
+198544	285799		Al Jahara						
+198545	285799		Iahara						
+1846339	285799	ar	اَلْجَهْرَاء						
+4466527	285799		Al Jahrā’						
+5884745	285799	link	https://en.wikipedia.org/wiki/Al_Jahra						
+5884746	285799	no	Al Jahra						
+5884747	285799	en	Al Jahra						
+20505891	285799	ru	Эль-Джахра						
+20505892	285799	kk	Әл-Джахра						
+20505893	285799	tr	El Chra						
+20505894	285799	uz	Al Jahra						
+20505895	285799	ky	Әл-Джахра						
+20505896	285799	id	Al Jahra						
+20505897	285799	ms	Al Jahra						
+20505898	285799	es	Al Jahra						
+20505899	285799	fr	Al Jahra						
+20505900	285799	hi	अल जहरा						
+20505901	285799	bn	আল জাহরা						
+20505902	285799	ur	الجہرا						
+20505903	285799	am	አል ጃህራ						
+20505904	285799	az	Əl-Cahra						
+20505905	285799	de	Al Jahra						
+20505906	285799	fa	جهرا						
+20505907	285799	ha	Al Jahra						
+20505908	285799	ja	アルジャフラ						
+20505909	285799	jv	Al Jahra						
+20505910	285799	om	Al Jahra						
+20505911	285799	pa	ਅਲ ਜਾਹਰਾ						
+20505912	285799	ps	الجهراء						
+20505913	285799	pt	Al Jahra						
+20505914	285799	so	Al Jahra						
+20505915	285799	sw	Al Jahra						
+20505916	285799	tg	Әл-Јахра						
+20505917	285799	tt	Әл-Джахра						
+198551	285803		Al-Hijajah						
+198552	285803		Haqaijah						
+198553	285803		Hugaija						
+198554	285803		Hagaija						
+198555	285803		Haqaija						
+1846343	285803	ar	اَلْحُجَيْجَة						
+3223862	285803		Al Ḩujayjah						
+3223863	285803		Al Hujayjah						
+3223864	285803		الحجيجة						
+198563	285809		Al Hadeeqa						
+1846349	285809	ar	اَلْحَدِيقَة						
+4466534	285809		Al Ḩadīqah						
+198564	285810		Al Fanaitis						
+198565	285810		Al-Finaitees						
+198566	285810		Funayţīs						
+198567	285810		Funaitís						
+198568	285810		Fanaitis						
+198569	285810		Fraitsass						
+1846350	285810	ar	اَلْفُنَيْطِيس						
+3223868	285810		Al Funayţīs						
+3223869	285810		الفنيطيس						
+3223871	285810		Al Funaitis						
+3223873	285810		Fneitees						
+6998190	285810	ar	الفنيطيس						
+198570	285811		Fahāhīl						
+198571	285811		Fahaheel						
+198572	285811		Faḩayḩīl						
+198573	285811		Fahaihīl						
+198574	285811		Al-Fahahil						
+198575	285811		Fuḩayḩīl						
+198576	285811		Al Ifhaihil						
+198577	285811		Al-Fahaheel						
+1846351	285811	ar	اَلْفُحَيْحِيل						
+4466535	285811		Al Faḩāḩīl						
+4466536	285811	ar	الفحاحيل						
+4466537	285811		Al Fuḩayḩīl						
+4466538	285811		Al Fuħaiħil						
+6140200	285811		اَلْفُحَيْحِيل						
+7910240	285811	link	https://en.wikipedia.org/wiki/Fahaheel						
+17681845	285811		Al-Fahahhel						
+198578	285812		Finţās						
+198579	285812		Fanţās						
+198580	285812		Al Fintass						
+198581	285812		Al Fantas						
+198582	285812		Fantass						
+198583	285812		Funtás						
+198584	285812		Fintass						
+198585	285812		Finatus						
+1846352	285812	ar	اَلْفِنْطَاس						
+3223874	285812		Al Finţās						
+3223875	285812		الفنطاس						
+3223876	285812		Al Fintās						
+3223878	285812		Fintas						
+6998191	285812	ar	الفنطاس						
+16185870	285812	link	https://en.wikipedia.org/wiki/Fint%C4%81s						
+198586	285813		Fayha						
+1846353	285813	ar	اَلْفَيْحَاء						
+4466539	285813		Al Fayḩā’						
+7509029	285813	link	https://en.wikipedia.org/wiki/Fayha						
+198588	285815		Al-Farawaniyah						
+198589	285815		Farwaniah						
+198590	285815		Al-Farwaniyyah						
+198591	285815		Al Farwania						
+198592	285815		Farwaniyyeh						
+1846355	285815	ar	اَلْفَرْوَانِيَّة						
+4466541	285815		Al Farwānīyah						
+13786051	285815	unlc	KWALF						
+16241449	285815	link	https://en.wikipedia.org/wiki/Al_Farwaniyah						
+20505918	285815	en	Al Farwaniyah						
+20505919	285815	ru	Эль-Фарвания						
+20505920	285815	kk	Әл-Фарваниә						
+20505921	285815	tr	El Farvaniye						
+20505922	285815	uz	Al Farvaniya						
+20505923	285815	ky	Әл-Фарваниә						
+20505924	285815	id	Al Farwaniyah						
+20505925	285815	ms	Al Farwaniyah						
+20505926	285815	es	Al Farwaniyah						
+20505927	285815	fr	Al Farwaniyah						
+20505928	285815	hi	अल फरवानिया						
+20505929	285815	bn	আল ফারওয়ানিয়াহ						
+20505930	285815	ur	الفروانیہ						
+20505931	285815	am	አል ፋርዋኒያ						
+20505932	285815	az	Əl-Farvaniya						
+20505933	285815	de	Al Farwaniyah						
+20505934	285815	fa	فروانیه						
+20505935	285815	ha	Al Farwaniyah						
+20505936	285815	ja	アルファルワニーヤ						
+20505937	285815	jv	Al Farwaniyah						
+20505938	285815	om	Al Farwaniyah						
+20505939	285815	pa	ਅਲ ਫਰਵਾਨੀਆ						
+20505940	285815	ps	الفروانية						
+20505941	285815	pt	Al Farwaniyah						
+20505942	285815	so	Al Farwaniyah						
+20505943	285815	sw	Al Farwaniyah						
+20505944	285815	tg	Әл-Фарваниә						
+20505945	285815	tt	Әл-Фарваниә						
+1846356	285816	ar	مُحَافَظَة اَلْفَرْوَانِيَّة						
+2184400	285816	en	Al Farwaniyah	1					
+5701366	285816	link	https://en.wikipedia.org/wiki/Al_Farwaniyah_Governorate						
+7352743	285816		Muḩāfaz̧at al Farwānīyah						
+7996263	285816		Al Farwānīyah						
+17841677	285816	nn	Farwaniya guvernement						
+17841678	285816	hi	अल फरवानिया गवर्नरेट						
+17841679	285816	de	Gouvernement Al Farwaniya						
+17841680	285816	ceb	Muḩāfaz̧at al Farwānīyah						
+17841681	285816	ru	Фарвания						
+17841682	285816	fi	Al Farwaniyahn kuvernoraatti						
+17841683	285816	pt	Al Farwaniyah						
+17841684	285816	bg	Фаруания						
+17841685	285816	lt	Al Farvanijos muchafaza						
+17841686	285816	azb	فروانیه اوستانی						
+17841687	285816	lv	Farvānijas muhāfaza						
+17841688	285816	hr	Al Farwaniyah						
+17841689	285816	fr	Al Farwaniyah						
+17841690	285816	bn	আল ফারবানিয়াহ গভর্নোরেট						
+17841691	285816	hu	Farvánijja kormányzóság						
+17841692	285816	hy	Էլ Ֆարվանիյահ						
+17841693	285816	zh-Hans	费尔瓦尼耶省						
+17841694	285816	si	අල් ෆවානියා පළාත						
+17841695	285816	uk	Меніципалітет Ель-Фарванія						
+17841696	285816	id	Kegubernuran Al-Farwaniyah						
+17841697	285816	ur	محافظہ فروانیہ						
+17841698	285816	sco	Al Farwaniyah Govrenorate						
+17841699	285816	sv	Al Farwaniyah						
+17841700	285816	kn	ಅಲ್ ಫರ್ವಾನಿಯಾ ಗವರ್ನೇಟ್						
+17841701	285816	ko	알파르와니야주						
+17841702	285816	mr	अल फरविनिया गव्हर्नोरेट						
+17841703	285816	ms	Al Farwaniyah Governorate						
+17841704	285816	el	Αλ Φαρβανιγιά Γκοβερνοράτε						
+17841705	285816	it	Al-Farwaniyah						
+17841706	285816	ta	பர்வானியா கவர்னரேட்						
+17841707	285816	zh	費爾瓦尼耶省						
+17841708	285816	es	Al Farwaniyah						
+17841709	285816	gu	અલ ફરવાનિયાહ ગવર્નોરેટ						
+17841710	285816	te	అల్ ఫర్వానియా గవర్నరేట్						
+17841711	285816	vi	Tỉnh Al Farwaniyah						
+17841712	285816	nb	Al Farwaniyah						
+17841713	285816	th	เขตอัลฟาร์วะนียะห์						
+17841714	285816	ja	ファルワーニーヤ県						
+17841715	285816	fa	استان فروانیه						
+17841716	285816	ckb	پارێزگای فەروانیە						
+17841717	285816	pl	Al-Farwanijja						
+17841718	285816	da	Al Farwaniyah Governorate						
+17841719	285816	tr	El Fervaniye Valiliği						
+17841720	285816	nl	Farwaniya						
+17842993	285816	zh-Hant	費爾瓦尼耶省						
+17842994	285816	zh-HK	費爾瓦尼耶省						
+20574944	285816	kk	Әл-Фарванийа						
+20574948	285816	uz	Al Farwaniyah						
+20574953	285816	ky	Әл-Фарванийа						
+20574956	285816	am	አል ፋርዋኒያ						
+20574960	285816	az	Əl-Farvaniya						
+20574965	285816	ha	Al Farwaniyah						
+20574969	285816	jv	Al Farwaniyah						
+20574974	285816	om	Al Farwaniyah						
+20574978	285816	pa	ਅਲ ਫਰਵਾਨੀਆ						
+20574983	285816	ps	الفروانية						
+20574988	285816	so	Al Farwaniyah						
+20574993	285816	sw	Al Farwaniyah						
+20574999	285816	tg	Әл-Фарванийа						
+20575005	285816	tt	Әл-Фарванийа						
+20949395	285816	wkdt	Q1072757						
+198605	285822		Al Biddah						
+198606	285822		Al Bida‘						
+198607	285822		Al-Bidde						
+198608	285822		Bad’ah						
+1846362	285822	ar	اَلْبِدَع						
+3223879	285822		Al Bid‘						
+1846363	285823	ar	اَلْبْهَر						
+4466547	285823		Al Bhar						
+198616	285828		Bahra						
+198617	285828		Al-Bahra						
+198618	285828		Baḩrah						
+1846368	285828	ar	اَلْبَحْرَة						
+4466552	285828		Al Baḩrah						
+198638	285839		Ahmadi						
+198639	285839		Ahmad						
+198640	285839		Ahmedi						
+1846379	285839	ar	اَلأَحْمَدِي						
+3223882	285839		Al Aḩmadī						
+3223883	285839	ar	الاحمدي						
+3223884	285839		Al Aħmadi						
+7502894	285839	link	https://en.wikipedia.org/wiki/Al_Ahmadi,_Kuwait						
+8544290	285839	en	Al Ahmadi						
+13786054	285839	unlc	KWHMD						
+20505946	285839	ru	Эль-Ахмади						
+20505947	285839	kk	Әл-Ахмади						
+20505948	285839	tr	El Ahmedi						
+20505949	285839	uz	Al Ahmadi						
+20505950	285839	ky	Әл-Ахмади						
+20505951	285839	id	Al Ahmadi						
+20505952	285839	ms	Al Ahmadi						
+20505953	285839	es	Al Ahmadi						
+20505954	285839	fr	Al Ahmadi						
+20505955	285839	hi	अल अहमदी						
+20505956	285839	bn	আল আহমাদি						
+20505957	285839	ur	الاحمدی						
+20505958	285839	am	አል አህማዲ						
+20505959	285839	az	Əl-Ahmadi						
+20505960	285839	de	Al Ahmadi						
+20505961	285839	fa	احمدی						
+20505962	285839	ha	Al Ahmadi						
+20505963	285839	ja	アルアハマディ						
+20505964	285839	jv	Al Ahmadi						
+20505965	285839	om	Al Ahmadi						
+20505966	285839	pa	ਅਲ ਅਹਮਦੀ						
+20505967	285839	ps	الأحمدي						
+20505968	285839	pt	Al Ahmadi						
+20505969	285839	so	Al Ahmadi						
+20505970	285839	sw	Al Ahmadi						
+20505971	285839	tg	Әл-Ахмади						
+20505972	285839	tt	Әл-Ахмади						
+198644	285841		Muḩāfaz̧at al Aḩmadi						
+198645	285841		Province of Ahmadi						
+1846381	285841	ar	مُحَافَظَة اَلأَحْمَدِي						
+2184402	285841	en	Al Aḩmadī		1				
+5650579	285841		Muḩāfaz̧at al Aḩmadī						
+7996264	285841		Al Aḩmadī						
+8234425	285841	link	https://en.wikipedia.org/wiki/Al_Ahmadi_Governorate						
+8544291	285841	en	Al Ahmadi Governorate						
+14914120	285841	wkdt	Q552354						
+17841721	285841	nn	Ahmadi guvernement						
+17841722	285841	ceb	Muḩāfaz̧at al Aḩmadī						
+17841723	285841	hi	अल अहमदी गवर्नरेट						
+17841724	285841	de	Gouvernement Ahmadi						
+17841725	285841	ru	Эль-Ахмади						
+17841726	285841	fi	Al Ahmadin kuvernoraatti						
+17841727	285841	ast	Al Ahmadi						
+17841728	285841	pt	Al Ahmadi						
+17841729	285841	bg	Ахмади						
+17841730	285841	lt	Al Achmadžio muchafaza						
+17841731	285841	azb	احمدی اوستانی						
+17841732	285841	lv	Ahmedi muhāfaza						
+17841733	285841	fr	Al Ahmadi						
+17841734	285841	bn	আহমাদি প্রশাসনিক অঞ্চল						
+17841735	285841	hu	Ahmadi kormányzóság						
+17841736	285841	hy	Էլ Ահմադի						
+17841737	285841	si	අල් අහමදි පළාත						
+17841738	285841	uk	Муніципалітет Ель-Ахмаді						
+17841739	285841	id	Kegubernuran Al-Ahmadi						
+17841740	285841	ur	محافظہ احمدی						
+17841741	285841	sco	Al Ahmadi Govrenorate						
+17841742	285841	ca	Governació d'Ahmadí						
+17841743	285841	sv	Muḩāfaz̧at al Aḩmadī						
+17841744	285841	kn	ಅಲ್ ಅಹ್ಮದಿ ಗವರ್ನೇಟ್						
+17841745	285841	ko	알아마디주						
+17841746	285841	mr	अल अहमदी गव्हर्नोरेट						
+17841747	285841	ms	Al Ahmadi Governorate						
+17841748	285841	el	Αλ Αχμάντι Γκοβερνοράτε						
+17841749	285841	it	Al-Ahmad						
+17841750	285841	ta	அல் அஹ்மதி கவர்னரேட்						
+17841751	285841	zh	艾哈迈迪省						
+17841752	285841	es	Ahmadí						
+17841753	285841	gu	અલ અહમદી ગવર્નોરેટ						
+17841754	285841	te	అల్ అహ్మది గవర్నరేట్						
+17841755	285841	vi	Tỉnh Al Ahmadi						
+17841756	285841	nb	Al Ahmadi Governorate						
+17841757	285841	th	อัลอาห์มาดี						
+17841758	285841	ja	アハマディ県						
+17841759	285841	fa	استان احمدی						
+17841760	285841	ckb	پارێزگای ئەحمەدی						
+17841761	285841	pl	Al-Ahmadi						
+17841762	285841	da	Al Ahmadi Governorate						
+17841763	285841	he	אל-אחמדי						
+17841764	285841	tr	El Ahmedî Valiliği						
+17841765	285841	nl	Ahmadi						
+19450228	285841	en	Al Ahmadi	1					
+19712961	285841	tr	Ahmedi						
+20574946	285841	kk	Әл-Ахмади						
+20574951	285841	uz	Al Ahmadi						
+20574957	285841	ky	Әл-Ахмади						
+20574961	285841	am	አል አህማዲ						
+20574966	285841	az	Əl-Ahmadi						
+20574971	285841	ha	Al Ahmadi						
+20574975	285841	jv	Al Ahmadi						
+20574979	285841	om	Al Ahmadi						
+20574984	285841	pa	ਅਲ ਅਹਮਦੀ						
+20574989	285841	ps	الأحمدي						
+20574994	285841	so	Al Ahmadi						
+20575000	285841	sw	Al Ahmadi						
+20575003	285841	tg	Әл-Ахмади						
+20575008	285841	tt	Әл-Ахмади						
+1846385	285845	ar	اَلأَدْعَمِي						
+4466564	285845		Al Ad‘amī						
+1846388	285848	ar	اَلْعَبْدَلِيَّة						
+4466567	285848		Al ‘Abdalīyah						
+13786050	285848	unlc	KWABD						
+198665	285853		Al Adhaba-iyah						
+198666	285853		Dubayeiha						
+198667	285853		Al-Dhubaiyah						
+198668	285853		Dhuba‘iyah						
+1846393	285853	ar	اَلضِّبَاعِيَّة						
+4466571	285853		Aḑ Ḑibā‘īyah						
+198674	285855		Al Doha						
+198675	285855		Dauha						
+198676	285855		Doha						
+1846395	285855	ar	اَلدَّوْحَة						
+4466573	285855		Ad Dawḩah						
+198677	285856		Dasmah						
+198678	285856		Ad Dasmā’						
+198679	285856		Dasma						
+1846396	285856	ar	اَلدَّسْمَة						
+4466574	285856		Ad Dasmah						
+11289722	285856	link	https://en.wikipedia.org/wiki/Dasma_%28Kuwait%29						
+15596103	285856	wkdt	Q27347063						
+198680	285857		Al Diya						
+198681	285857		Al Edeiya						
+1846397	285857	ar	اَلدَّعِيَّة						
+4466575	285857		Ad Da‘īyah						
+198692	285864		Abu-Hleifa						
+198693	285864		Abu Halaifa						
+198694	285864		Abu Hulaifa						
+198695	285864		Abu Halaifah						
+198696	285864		Abu Hulaifah						
+198697	285864		Halaifa						
+198698	285864		Abi Huleifa						
+198699	285864		Abu Halifah						
+1846404	285864	ar	أَبُو حُلَيْفَة						
+3223889	285864		Abū Ḩulayfah						
+3223890	285864		ابو حليفة						
+3223891	285864		Abu Ḩulaifah						
+6998194	285864	ar	ابو حليفة						
+198703	285866		Abrak Khetan						
+198704	285866		Khitan						
+198705	285866		Abraq Khīţān						
+198706	285866		Abraq Khetan						
+198707	285866		Abrag Khīţān						
+198708	285866		Khaitan						
+198710	285866		Abraq Haytan						
+198711	285866		Koetan						
+198712	285866		Abraq Khaitan						
+1846406	285866	ar	أَبْرَق خَيْطَان						
+4466581	285866		Abraq Khayţān						
+15323772	285866	wkdt	Q8216929						
+18165314	285866	link	https://en.wikipedia.org/wiki/Khaitan						
+1853633	384601	ar	اَلطَّوِيل						
+4713715	384601		Aţ Ţawīl						
+1853637	384610	ar	صُبَيْحِيَّة						
+4713734	384610		Şubayḩīyah						
+1853641	384614	ar	وَارَة						
+4713738	384614		Wārah						
+1855141	387897	ar	اَلْوَفْرَة						
+4723687	387897		Al Wafrah						
+13786065	387897	unlc	KWWAF						
+1855148	387913	ar	اَلْخُوَيْسَات						
+4723712	387913		Al Khuwaysāt						
+1855175	387937	ar	اَلْخِضْر						
+4723848	387937		Al Khiḑr						
+1855176	387938	ar	اَلْبُلْط						
+4723850	387938		Al Bulţ						
+1855177	387939	ar	اَلشُّبَيْكَة						
+4723852	387939		Ash Shubaykah						
+1855179	387941	ar	اَلدَّشْت						
+4723855	387941		Ad Dasht						
+1855181	387943	ar	قُلَّة شُجَيْر						
+4723857	387943		Qullat Shujayr						
+1855186	387948	ar	اَلْعَوَازِم						
+4723862	387948		Al ‘Awāzim						
+1855189	387951	ar	بُنَيْد اَلْقَار						
+4723864	387951		Bunayd al Qār						
+1855190	387952	ar	اَلدَّعِيَّة						
+3263777	387952		Ad Da‘īyah						
+3263778	387952	ar	الدعية						
+3263779	387952		Daiya						
+6165838	387952		اَلدَّعِيَّة						
+1855191	387953	ar	اَلشَّعْب						
+3263780	387953		Ash Sha‘b						
+3263781	387953	ar	الشعب						
+3263782	387953		Sha’ab						
+6165839	387953		اَلشَّعْب						
+1855192	387954	ar	اَلْقَادِسِيَّة						
+4723868	387954		Al Qādisīyah						
+1855193	387955	ar	شَرْق حَوَلِّي						
+3263783	387955		Maydān Ḩawallī						
+3263784	387955	ar	ميدان حولي						
+3263785	387955		Sharq Ḩawallī						
+6165840	387955		شَرْق حَوَلِّي						
+1855194	387956	ar	اَلرَّوْضَة						
+4723869	387956		Ar Rawḑah						
+1855195	387957	ar	اَلْجَابِرِيَّة						
+4723870	387957		Al Jābirīyah						
+1855196	387958	ar	سَلْوَى						
+3038069	387958	ru	Сальва						
+3282599	387958		Salwá						
+3282600	387958		سلوى						
+3282601	387958		Salwa						
+7000014	387958	ar	سلوى						
+7078851	387958	link	https://en.wikipedia.org/wiki/Salwa%2C_Kuwait						
+15278636	387958	wkdt	Q1179881						
+1855197	387959	ar	مُشْرِف						
+3263786	387959		Mishrif						
+3263787	387959		مشرف						
+3263788	387959		Mushrif						
+3263789	387959		Mishref						
+7000015	387959	ar	مشرف						
+1855199	387962	ar	اَلْمَسِيلَة						
+3282602	387962		Al Masīlah						
+3282603	387962		Al Massīlah						
+3282604	387962	ar	المسيلة						
+3282605	387962		Messila						
+6165843	387962		اَلْمَسِيلَة						
+1855201	387964	ar	اَلْبَدَوِيَّة						
+4723873	387964		Al Badawīyah						
+1855217	387981	ar	عَشِيش اَلدَّوْحَة						
+4723897	387981		‘Ashīsh ad Dawḩah						
+1855222	387989	ar	اَلشَّرْق						
+4723904	387989		Ash Sharq						
+1855223	387990	ar	اَلْقِبْلَة						
+4723905	387990		Al Qiblah						
+1855226	387994	ar	اَلْمُرْقَاب						
+4723909	387994		Al Murqāb						
+6902940	387994	link	https://en.wikipedia.org/wiki/Mirgab						
+1855227	387995	ar	اَلصَّالِحِيَّة						
+4723910	387995		Aş Şāliḩīyah						
+1855228	387997	ar	اَلْمَنْصُورِيَّة						
+4723912	387997		Al Manşūrīyah						
+1855236	388012	ar	اَلْخَالِدِيَّة						
+4723923	388012		Al Khālidīyah						
+268028	388014		Al ‘Udaylīyah						
+1855237	388014	ar	اَلْعَدِيلِيَّة						
+4723925	388014		Al ‘Adīlīyah						
+1855238	388015	ar	اَلنُّزْهَة						
+4723926	388015		An Nuzhah						
+1855241	388018	ar	اَلْقَادِسِيَّة						
+4723929	388018		Al Qādisīyah						
+1855243	388021	ar	ضَاهِيَة عَبْد اَللَّٰه اَلسَّالِم						
+4723932	388021		Ḑāhiyat ‘Abd Allāh as Sālim						
+1855245	388024	ar	اَلْمِينَاء						
+4723935	388024		Al Mīnā’						
+1855253	388036	ar	اَلْمُرَيْطِبَة						
+4723954	388036		Al Murayţibah						
+268031	388048		Ashīsh al Jahrah						
+1855264	388048	ar	عَشِيش اَلْجَهْرَاء						
+4723992	388048		‘Ashīsh al Jahrā’						
+1855268	388052	ar	اَلدَّوْحَة						
+4724001	388052		Ad Dawḩah						
+1855271	388055	ar	اَلرَّيّ						
+4724004	388055		Ar Rayy						
+1855272	388056	ar	اَلْيَرْمُوك						
+4724005	388056		Al Yarmūk						
+1855273	388058	ar	قُرْطُبَة						
+4724007	388058		Qurţubah						
+6908845	388058	link	https://en.wikipedia.org/wiki/Qurtuba_%28Kuwait%29						
+11947043	388058		Qortuba						
+11947044	388058		Qurtuba						
+1855274	388060	ar	اَلسُّرَّة						
+4724011	388060		As Surrah						
+1855276	388062	ar	جَنُوب خَيْطَان						
+4724014	388062		Janūb Khayţān						
+1855277	388064	ar	اَلْعُمَرِيَّة						
+4724016	388064		Al ‘Umarīyah						
+1855278	388065	ar	اَلرَّابِيَة						
+4724017	388065		Ar Rābiyah						
+268038	388071		Al Āridīyah						
+1855282	388071	ar	اَلْعَارِضِيَّة						
+4724024	388071		Al ‘Āriḑīyah						
+1855289	388088	ar	اَلْعَبَّاسِيَّة						
+4724095	388088		Al ‘Abbāsīyah						
+1855297	388102	ar	اَلضُّبَاعِيَّة						
+4724110	388102		Aḑ Ḑubā‘īyah						
+1859481	412798	ar	قَصْم دَسْمَان						
+4787519	412798		Qaşm Dasmān						
+1859482	412799	ar	اَلْبِدْع						
+4787520	412799		Al Bid‘						
+270795	412800		Şabāḩ as Salim aş Sabbāḩ						
+1859483	412800	ar	صَبَاح اَلسَّالِم						
+4787521	412800		Şabāḩ as Sālim						
+7547058	412800	link	https://en.wikipedia.org/wiki/Sabah_Al-Salem						
+19449207	412800	en	Sabah Al Salem	1					
+20906245	412800	ru	Сабах Ас Салим						
+1859669	414939	ar	أُمّ صِدَّة						
+4793553	414939		Umm Şiddah						
+1859680	414978	ar	اَلْعَرْفَجِيَّة						
+3275542	414978		Al ‘Arfajīyah						
+3275543	414978		العرفجية						
+271358	414979		Al-‘Alaimah						
+1859681	414979	ar	اَلْعُلَيْمِيَّة						
+3275544	414979		Al ‘Ulaymīyah						
+3275545	414979		Al Alaymah						
+3275546	414979		العليميه						
+6878389	6942029	link	https://en.wikipedia.org/wiki/Highway_of_Death						
+11629070	6942029	es	Autopista de la muerte						
+11629071	6942029	it	Autostrada della morte						
+11629072	6942029	nl	Snelweg des Doods						
+11629073	6942029	ar	طريق الموت						
+11629074	6942029	fi	Kuoleman moottoritie						
+11629075	6942029	hr	Autocesta smrti						
+11629076	6942029	ja	死のハイウェイ						
+11629077	6942029	lt	Mirties greitkelis						
+11629078	6942029	sr	Ауто-пут смрти						
+11629079	6942029	pt	Autoestrada da Morte						
+11629080	6942029	ru	Шоссе смерти						
+11629081	6942029	sv	Dödens motorväg						
+8331714	7329411	link	https://en.wikipedia.org/wiki/Mubarak_Al-Kabeer,_Kuwait						
+8331715	7329411		Mubarak Al-Kabeer						
+20505973	7329411	en	Mubarak al Kabir						
+20505974	7329411	ru	Мубарак аль-Кабир						
+20505975	7329411	ar	مبارك الكبير						
+20505976	7329411	kk	Мубарак аль-Кабир						
+20505977	7329411	tr	Mübarak el Kebir						
+20505978	7329411	uz	Mubarak al Kabir						
+20505979	7329411	ky	Мубарак аль-Кабир						
+20505980	7329411	id	Mubarak al Kabir						
+20505981	7329411	ms	Mubarak al Kabir						
+20505982	7329411	es	Mubarak al Kabir						
+20505983	7329411	fr	Mubarak al Kabir						
+20505984	7329411	hi	मुबारक अल कबीर						
+20505985	7329411	bn	মুবারক আল কাবির						
+20505986	7329411	ur	مبارک الکبیر						
+20505987	7329411	am	ሙባረክ አል ካቢር						
+20505988	7329411	az	Mubarak al Kabir						
+20505989	7329411	de	Mubarak al Kabir						
+20505990	7329411	fa	مبارک کبیر						
+20505991	7329411	ha	Mubarak al Kabir						
+20505992	7329411	ja	ムバラク・アル・カビール						
+20505993	7329411	jv	Mubarak al Kabir						
+20505994	7329411	om	Mubarak al Kabir						
+20505995	7329411	pa	ਮੁਬਾਰਕ ਅਲ ਕਬੀਰ						
+20505996	7329411	ps	مبارك الكبير						
+20505997	7329411	pt	Mubarak al Kabir						
+20505998	7329411	so	Mubarak al Kabir						
+20505999	7329411	sw	Mubarak al Kabir						
+20506000	7329411	tg	Мубарак аль-Кабир						
+20506001	7329411	tt	Мубарак аль-Кабир						
+5906914	7733358		Muḩāfaz̧at Mubārak al Kabīr						
+5906915	7733358	en	Mubārak al Kabīr		1				
+8234426	7733358	link	https://en.wikipedia.org/wiki/Mubarak_Al-Kabeer_Governorate						
+20574949	7733358	kk	Мубарак әл-Кабир						
+20574954	7733358	uz	Mubarak al Kabir						
+20574959	7733358	ky	Мубарак әл-Кабир						
+20574963	7733358	ms	Mubarak al Kabir						
+20574968	7733358	es	Mubarak al Kabir						
+20574973	7733358	fr	Mubarak al Kabir						
+20574980	7733358	bn	মুবারক আল কাবির						
+20574985	7733358	am	ሙባረክ አል ካቢር						
+20574991	7733358	az	Mubarak al Kabir						
+20574995	7733358	de	Mubarak al Kabir						
+20574998	7733358	fa	مبارك الكبير						
+20575004	7733358	ha	Mubarak al Kabir						
+20575009	7733358	ja	ムバーラク・アル・カービル						
+20575014	7733358	jv	Mubarak al Kabir						
+20575018	7733358	om	Mubarak al Kabir						
+20575023	7733358	pa	ਮੁਬਾਰਕ ਅਲ ਕਾਬਿਰ						
+20575029	7733358	ps	مبارك الكبير						
+20575032	7733358	pt	Mubarak al Kabir						
+20575037	7733358	so	Mubarak al Kabir						
+20575042	7733358	sw	Mubarak al Kabir						
+20575047	7733358	tg	Мубарак әл-Кабир						
+20575052	7733358	tt	Мубарак әл-Кабир						
+20949396	7733358	wkdt	Q913370						
+9211170	8300014		Al ‘Adan						
+9211171	8300014		Al-Adan						
+9061731	8986155	en	Jaber Al Ali						
+9061732	8986155	iata	XIJ						
+13786060	10173853	unlc	KWSAF						
+13241789	11579278		Mazāri‘ al ‘Abdalī						
+13241790	11579278	ar	مزارع العبدلي						
+13241791	11579278	en	Al ‘Abdalī Farms						
+19466396	11579278	en	Abdali						
+16762010	12216231		Ad Du‘ayyah						
+16762011	12216231	ar	الدعية						
+16762012	12216232		Ad Dasmah						
+16762013	12216232	ar	الدسمة						
+16762014	12216233		Ash Sharq						
+16762015	12216233	ar	الشرق						
+16762016	12216234		Murqāb						
+16762017	12216234	ar	مرقاب						
+16762018	12216235		Qiblah						
+16762019	12216235	ar	قبلة						
+16762020	12216236		Al Fayḩā’						
+16762021	12216236	ar	الفيحاء						
+16762022	12216237		Ash Shuwaykh aş Şinā‘īyah Wāḩid						
+16762023	12216237	ar	الشويخ الصناعية واحد						
+16762024	12216238		Ash Shuwaykh aş Şinā‘īyah Ithnān						
+16762025	12216238	ar	الشويخ الصناعية إثنان						
+16762026	12216239		Ash Shuwaykh aş Şinā‘īyah Thalāthah						
+16762027	12216239	ar	الشويخ الصناعية ثلاثة						
+16762028	12216240		Ash Shuwaykh at Ta‘līmīyah						
+16762029	12216240	ar	الشويخ التعليمية						
+16762214	12216323		Ar Rawḑah						
+16762215	12216323	ar	الروضة						
+16762224	12216328		Mīnā’ ash Shuwaykh						
+16762225	12216328	ar	ميناء الشويخ						
+16762226	12216329		Mu‘askarāt al Mubārakīyah						
+16762227	12216329	ar	معسكرة المباركية						
+16762228	12216330		Mīnā’ ad Dawḩah						
+16762229	12216330	ar	ميناء الدوحة						
+16762230	12216331		Jazīrat Umm an Namal						
+16762231	12216331	ar	جزيرة أم النمل						
+16762232	12216332		Al Maqwa‘						
+16762233	12216332	ar	المقوع						
+16762234	12216333		Janūb aş Şabāḩīyah						
+16762235	12216333	ar	جنوب الصباحية						
+16762236	12216334		Shamāl ash Shu‘aybah						
+16762237	12216334	ar	شمال الشعيبة						
+16762238	12216335		Janūb ash Shu‘aybah						
+16762239	12216335	ar	جنوب الشعيبة						
+16762240	12216336		Mīnā’ ‘Abd Allāh						
+16762241	12216336	ar	ميناء عبد الله						
+16762242	12216337		Mu‘askarāt al Jahrā’						
+16762243	12216337	ar	معسكرة الجهراء						
+16762244	12216338		Al Jahrā’ al Gharbīyah						
+16762245	12216338	ar	الجهراء الغربية						
+16762246	12216339		Al Jahrā’ aş Şinā‘īyah						
+16762247	12216339	ar	الجهراء الصناعية						
+16762248	12216340		Al Maqbarah						
+16762249	12216340	ar	المقبرة						
+16762250	12216341		Aş Şulaybīyah						
+16762251	12216341	ar	الصليبية						
+16762252	12216342		Aş Şulaybīyah az Zirā‘īyah						
+16762253	12216342	ar	الصليبية الزراعية						
+16762254	12216343		Aş Şulaybīyah aş Şinā‘īyah Wāḩid						
+16762255	12216343	ar	الصليبية الصناعية واحد						
+16762256	12216344		Aş Şulaybīyah aş Şinā‘īyah Ithnān						
+16762257	12216344	ar	الصليبية الصناعية إثنان						
+16762258	12216345		Al ‘Āriḑīyah Takhzīn wa Isti‘mālāt al Ḩukūmīyah						
+16762259	12216345	ar	العارضية تخزين و استعمالات الحكومية						
+16762260	12216346		Al ‘Āriḑīyah						
+16762261	12216346	ar	العارضية						
+16762262	12216347		Al Maţār						
+16762263	12216347	ar	المطار						
+16762264	12216348		Ḍāḩiyat Mubārak al ‘Abd Allāh						
+16762265	12216348	ar	ضاحية مبارك العبد الله						
+16762266	12216349		Ḑāḩiyat Abū Fuţayrah						
+16762267	12216349	ar	ضاحية أبو فطيرة						
+16762268	12216350		Dasmān						
+16762269	12216350	ar	دسمان						
+16762270	12216351		Bunayd al Qār						
+16762271	12216351	ar	بنيد القار						
+16762272	12216352		Al Manşūrīyah						
+16762273	12216352	ar	المنصورية						
+16762274	12216353		Al Qādisīyah						
+16762275	12216353	ar	القادسية						
+16762276	12216354		Ḑāḩiyat ‘Abd Allāh as Sālim						
+16762277	12216354	ar	ضاحية عبد الله السالم						
+16762278	12216355		An Nuzhah						
+16762279	12216355	ar	النزهة						
+16762280	12216356		Al ‘Udaylīyah						
+16762281	12216356	ar	العديلية						
+16762282	12216357		Qurţubah						
+16762283	12216357	ar	قرطبة						
+16762284	12216358		Al Yarmūk						
+16762285	12216358	ar	اليرموك						
+16762286	12216359		Al Khālidīyah						
+16762287	12216359	ar	الخالدية						
+16762288	12216360		Kayfān						
+16762289	12216360	ar	كيفان						
+16762290	12216361		Ash Shāmīyah						
+16762291	12216361	ar	الشامية						
+16762292	12216362		Ash Shuwaykh						
+16762293	12216362	ar	الشويخ						
+16762294	12216363		Ash Shuwaykh aş Şiḩḩīyah						
+16762295	12216363	ar	الشويخ الصحية						
+16762296	12216364		Gharnāţah						
+16762297	12216364	ar	غرناطة						
+16762298	12216365		Aş Şulaybikhāt						
+16762299	12216365	ar	الصليبخات						
+16762300	12216366		Ad Dawḩah						
+16762301	12216366	ar	الدوحة						
+16762302	12216367		As Surrah						
+16762303	12216367	ar	السرة						
+16762304	12216368		Al Finţās						
+16762305	12216368	ar	الفنطاس						
+16762306	12216369		Al ‘Uqaylah						
+16762307	12216369	ar	العقيلة						
+16762308	12216370		Jābir al ‘Alī						
+16762309	12216370	ar	جابر العلى						
+16762310	12216371		Az̧ Z̧ahr						
+16762311	12216371	ar	الظهر						
+16762312	12216372		Al Mahbūlah						
+16762313	12216372	ar	المهبولة						
+16762314	12216373		Ar Riqqah						
+16762315	12216373	ar	الرقة						
+16762316	12216374		Hadīyah						
+16762317	12216374	ar	هدية						
+16762318	12216375		Abū Ḩalīfah						
+16762319	12216375	ar	أبو حليفة						
+16762320	12216376		Fahd al Aḩmad						
+16762321	12216376	ar	فهد الأحمد						
+16762322	12216377		Al Manqaf						
+16762323	12216377	ar	المنقف						
+16762324	12216378		Aş Şabāḩīyah						
+16762325	12216378	ar	الصباحية						
+16762326	12216379		Al Faḩaḩīl						
+16762327	12216379	ar	الفحاحيل						
+16762328	12216380		Madīnat al Aḩmadī						
+16762329	12216380	ar	مدينة الأحمدي						
+16762330	12216381		Amgharah						
+16762331	12216381	ar	أمغرة						
+16762332	12216382		An Na‘īm						
+16762333	12216382	ar	النعيم						
+16762334	12216383		Al Qaşr						
+16762335	12216383	ar	القصر						
+16762336	12216384		Al Wāḩah						
+16762337	12216384	ar	الواحة						
+16762338	12216385		Taymā’						
+16762339	12216385	ar	تيماء						
+16762340	12216386		An Nasīm						
+16762341	12216386	ar	النسيم						
+16762342	12216387		Al ‘Uyūn						
+16762343	12216387	ar	العيون						
+16762344	12216388		Al Jahrā’						
+16762345	12216388	ar	الجهراء						
+16762346	12216389		Ar Rayy						
+16762347	12216389	ar	الري						
+16762348	12216390		Ar Raq‘ī						
+16762349	12216390	ar	الرقعي						
+16762350	12216391		Al Andalus						
+16762351	12216391	ar	الاندلس						
+16762352	12216392		Abraq Khayţān						
+16762353	12216392	ar	أبرق خيطان						
+16762354	12216393		Al ‘Umarīyah						
+16762355	12216393	ar	العمرية						
+16762356	12216394		Ar Rābiyah						
+16762357	12216394	ar	الرابية						
+16762358	12216395		Al Firdaws						
+16762359	12216395	ar	الفردوس						
+16762360	12216396		Şabāḩ an Nāşir						
+16762361	12216396	ar	صباح الناصر						
+16762362	12216397		Ar Riḩāb						
+16762363	12216397	ar	الرحاب						
+16762364	12216398		Ishbīliyah						
+16762365	12216398	ar	إشبيلية						
+16762366	12216399		Al Farwānīyah						
+16762367	12216399	ar	الفروانية						
+16762368	12216400		Aḑ Ḑajīj						
+16762369	12216400	ar	الضجيج						
+16762370	12216401		Jalīb ash Shuyūkh						
+16762371	12216401	ar	جليب الشيوخ						
+16762372	12216402		Khayţān al Janūbī						
+16762373	12216402	ar	خيطان						
+16762374	12216403		As Sālimīyah						
+16762375	12216403	ar	السالمية						
+16762376	12216404		Ar Rumaythīyah						
+16762377	12216404	ar	الرميثية						
+16762378	12216405		Salwá						
+16762379	12216405	ar	سلوى						
+16762380	12216406		Mushrif						
+16762381	12216406	ar	مشرف						
+16762382	12216407		Bayān						
+16762383	12216407	ar	بيان						
+16762384	12216408		Al Jābirīyah						
+16762385	12216408	ar	الجابرية						
+19449665	12216408		Jabriya						
+19449666	12216408		Al Jabriya						
+16762386	12216409		Ḩawallī						
+16762387	12216409	ar	حولي						
+16762388	12216410		Ash Shuhadā’						
+16762389	12216410	ar	الشهداء						
+16762390	12216411		Ḩaţţīn						
+16762391	12216411	ar	حطين						
+16762392	12216412		As Salām						
+16762393	12216412	ar	السلام						
+16762394	12216413		Aş Şadīq						
+16762395	12216413	ar	الصديق						
+16762396	12216414		Ash Sha‘b						
+16762397	12216414	ar	الشعب						
+16762398	12216415		Az Zahrā’						
+16762399	12216415	ar	الزهراء						
+16762400	12216416		Şabāḩ as Sālim						
+16762401	12216416	ar	صباح السالم						
+16762402	12216417		Al Masīlah						
+16762403	12216417	ar	المسيلة						
+16762404	12216418		Al ‘Adān						
+16762405	12216418	ar	العدان						
+16762406	12216419		Al Funayţīs						
+16762407	12216419	ar	الفنيطيس						
+16762408	12216420		Al Quşūr						
+16762409	12216420	ar	القصور						
+16762410	12216421		Mubārak al Kabīr						
+16762411	12216421	ar	مبارك الكبير						
+16762412	12216422		Janūb al Wusţá						
+16762413	12216422	ar	جنوب الوسطى						
+16762414	12216423		Al Wusţá						
+16762415	12216423	ar	الوسطى						
+16762416	12216424		Şabḩan						
+16762417	12216424	ar	صبحان						
+16762418	12216425		Al Qurayn						
+16762419	12216425	ar	القرين						

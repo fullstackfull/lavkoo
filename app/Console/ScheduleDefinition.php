@@ -4,6 +4,8 @@ namespace App\Console;
 
 use App\Services\Backup\BackupPlan;
 use App\Services\Documents\LongSheets;
+use App\Services\Geography\GeographySwitch;
+use App\Services\Geography\Works\DirectoryWorks;
 use App\Services\OperationalCosts\Support\OperationalCostsSwitch;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\ChecksOfTheMoney;
@@ -126,6 +128,9 @@ class ScheduleDefinition
         $schedule->command('fulfillment:sync --only=products,inventory --due')->everyFiveMinutes()->withoutOverlapping(60)->runInBackground()->when((bool) config('fulfillment.enabled'));
         $schedule->command('fulfillment:sync --only=cities')->weekly()->sundays()->at('03:30')->withoutOverlapping(60)->when((bool) config('fulfillment.enabled'));
         $schedule->command('fulfillment:prune')->dailyAt('03:50');
+        // One at a time by a lock of its own that a killed run gives back, so what was cut goes on with the next minute.
+        $schedule->command('geography:go-on')->everyMinute()->runInBackground()->when(static fn (): bool => app(GeographySwitch::class)->isOn() && app(DirectoryWorks::class)->hasOpen());
+        $schedule->command('geography:refresh')->monthlyOn(5, '02:40')->when(static fn (): bool => app(GeographySwitch::class)->looksForNewReleases());
 
         /*
         | Sales channels (Amazon, Trendyol) and operational costs.
