@@ -524,6 +524,21 @@
         "state": "composed",
         "composed": "What Bosta or Flextock told, each as one figure with its hour and the one button that asks again; our products beside its list and its stock; the visits of its courier."
     },
+    "resources/views/admin-views/fulfillment/who-ships/needs.blade.php": {
+        "name": "What Aramex or Mylerz needs from us",
+        "kind": "page",
+        "windows": [
+            "'k-place-' . $mark",
+            "k-terms"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What is still missing stands on one stage; under it the places its parcels leave from, each opened to be changed, and the codes of the contract in heaps."
+    },
     "resources/views/admin-views/fulfillment/who-ships/order.blade.php": {
         "name": "Order",
         "kind": "page",
