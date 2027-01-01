@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\GlobalConstant;
+use App\Http\Controllers\Payment_Methods\PaymeraController;
 use App\Models\Setting;
 use App\Services\Payments\PaymentGatewayCatalog;
 use Closure;
@@ -332,6 +333,7 @@ elseif ($this['gateway'] == 'paymera') {
                     Rule::excludeIf(blank($this['terminal_currency'])),
                     Rule::in(array_keys(app(PaymentGatewayCatalog::class)->declaredCurrencies()['paymera'])),
                 ],
+                PaymeraController::WHOLE_AMOUNTS_ONLY => [Rule::excludeIf(blank($this[PaymeraController::WHOLE_AMOUNTS_ONLY])), Rule::in(['1'])],
             ];
         } elseif (in_array($this['gateway'], PaymentGatewayCatalog::ONLY_THROUGH_THE_ENGINE, true)) {
             $additionalDataRules = [
