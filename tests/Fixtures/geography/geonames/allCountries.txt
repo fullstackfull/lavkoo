@@ -321,14 +321,6 @@
 12216334	Shamāl ash Shu‘aybah	Shamal ash Shu`aybah	Shamal ash Shu`aybah,Shamāl ash Shu‘aybah,شمال الشعيبة	29.05925	48.1155	A	ADM2	KW		04	12216334			0		33	Asia/Kuwait	2021-02-11
 12216335	Janūb ash Shu‘aybah	Janub ash Shu`aybah	Janub ash Shu`aybah,Janūb ash Shu‘aybah,جنوب الشعيبة	29.0205	48.12817	A	ADM2	KW		04	12216335			0		35	Asia/Kuwait	2021-02-11
 12216336	Mīnā’ ‘Abd Allāh	Mina' `Abd Allah	Mina' `Abd Allah,Mīnā’ ‘Abd Allāh,ميناء عبد الله	29.00208	48.1524	A	ADM2	KW		04	12216336			0		18	Asia/Kuwait	2021-02-11
-12216337	Mu‘askarāt al Jahrā’	Mu`askarat al Jahra'	Mu`askarat al Jahra',Mu‘askarāt al Jahrā’,معسكرة الجهراء	29.35612	47.70226	A	ADM2	KW		05	12216337			0		1	Asia/Kuwait	2021-02-11
-12216338	Al Jahrā’ al Gharbīyah	Al Jahra' al Gharbiyah	Al Jahra' al Gharbiyah,Al Jahrā’ al Gharbīyah,الجهراء الغربية	29.3591	47.65078	A	ADM2	KW		05	12216338			0		33	Asia/Kuwait	2021-02-11
-12216339	Al Jahrā’ aş Şinā‘īyah	Al Jahra' as Sina`iyah	Al Jahra' as Sina`iyah,Al Jahrā’ aş Şinā‘īyah,الجهراء الصناعية	29.31513	47.65721	A	ADM2	KW		05	12216339			0		56	Asia/Kuwait	2021-02-11
-12216340	Al Maqbarah	Al Maqbarah	Al Maqbarah,almqbrt,المقبرة	29.30258	47.83252	A	ADM2	KW		05	12216340			0		9	Asia/Kuwait	2021-02-11
-12216341	Aş Şulaybīyah	As Sulaybiyah	As Sulaybiyah,Aş Şulaybīyah,alslybyt,الصليبية	29.28545	47.82631	A	ADM2	KW		05	12216341			0		21	Asia/Kuwait	2021-02-11
-12216342	Aş Şulaybīyah az Zirā‘īyah	As Sulaybiyah az Zira`iyah	As Sulaybiyah az Zira`iyah,Aş Şulaybīyah az Zirā‘īyah,الصليبية الزراعية	29.28398	47.8082	A	ADM2	KW		05	12216342			0		24	Asia/Kuwait	2021-02-11
-12216343	Aş Şulaybīyah aş Şinā‘īyah Wāḩid	AsSulaybiyahasSina`iyahWahid	AsSulaybiyahasSina`iyahWahid,Aş Şulaybīyah aş Şinā‘īyah Wāḩid,الصليبية الصناعية واحد	29.28848	47.84187	A	ADM2	KW		05	12216343			0		21	Asia/Kuwait	2021-04-17
-12216344	Aş Şulaybīyah aş Şinā‘īyah Ithnān	AsSulaybiyahasSina`iyahIthnan	AsSulaybiyahasSina`iyahIthnan,Aş Şulaybīyah aş Şinā‘īyah Ithnān,الصليبية الصناعية إثنان	29.28711	47.85632	A	ADM2	KW		05	12216344			0		15	Asia/Kuwait	2021-04-17
 12216345	Al ‘Āriḑīyah Takhzīn wa Isti‘mālāt al Ḩukūmīyah	Al `Aridiyah Takhzin wa Isti`malat al Hukumiyah	Al `Aridiyah Takhzin wa Isti`malat al Hukumiyah,Al ‘Āriḑīyah Takhzīn wa Isti‘mālāt al Ḩukūmīyah,العارضية تخزين و استعمالات الحكومية	29.2791	47.91486	A	ADM2	KW		07	12216345			0		24	Asia/Kuwait	2021-02-11
 12216346	Al ‘Āriḑīyah	Al `Aridiyah	Al `Aridiyah,Al ‘Āriḑīyah,العارضية	29.28285	47.89428	A	ADM2	KW		07	12216346			0		22	Asia/Kuwait	2021-02-11
 12216347	Al Maţār	Al Matar	Al Matar,Al Maţār,almtar,المطار	29.23818	47.97349	A	ADM2	KW		07	12216347			0		48	Asia/Kuwait	2021-02-11
@@ -365,14 +357,6 @@
 12216378	Aş Şabāḩīyah	As Sabahiyah	As Sabahiyah,Aş Şabāḩīyah,alsbahyt,الصباحية	29.10494	48.10532	A	ADM2	KW		04	12216378			0		46	Asia/Kuwait	2021-02-11
 12216379	Al Faḩaḩīl	Al Fahahil	Al Fahahil,Al Faḩaḩīl,alfhahyl,الفحاحيل	29.08318	48.1336	A	ADM2	KW		04	12216379			0		10	Asia/Kuwait	2021-02-11
 12216380	Madīnat al Aḩmadī	Madinat al Ahmadi	Madinat al Ahmadi,Madīnat al Aḩmadī,mdynt alahmdy,مدينة الأحمدي	29.08348	48.07371	A	ADM2	KW		04	12216380			0		86	Asia/Kuwait	2021-02-11
-12216381	Amgharah	Amgharah	Amgharah,amghrt,أمغرة	29.31568	47.74634	A	ADM2	KW		05	12216381			0		14	Asia/Kuwait	2021-02-11
-12216382	An Na‘īm	An Na`im	An Na`im,An Na‘īm,النعيم	29.33548	47.69677	A	ADM2	KW		05	12216382			0		12	Asia/Kuwait	2021-02-11
-12216383	Al Qaşr	Al Qasr	Al Qasr,Al Qaşr,alqsr,القصر	29.34519	47.68575	A	ADM2	KW		05	12216383			0		13	Asia/Kuwait	2021-02-11
-12216384	Al Wāḩah	Al Wahah	Al Wahah,Al Wāḩah,alwaht,الواحة	29.34244	47.6583	A	ADM2	KW		05	12216384			0		36	Asia/Kuwait	2021-02-11
-12216385	Taymā’	Tayma'	Tayma',Taymā’,تيماء	29.32891	47.68154	A	ADM2	KW		05	12216385			0		25	Asia/Kuwait	2021-02-11
-12216386	An Nasīm	An Nasim	An Nasim,An Nasīm,alnsym,النسيم	29.32438	47.68024	A	ADM2	KW		05	12216386			0		32	Asia/Kuwait	2021-02-11
-12216387	Al ‘Uyūn	Al `Uyun	Al `Uyun,Al ‘Uyūn,العيون	29.32975	47.65729	A	ADM2	KW		05	12216387			0		31	Asia/Kuwait	2021-02-11
-12216388	Al Jahrā’	Al Jahra'	Al Jahra',Al Jahrā’,الجهراء	29.34889	47.67339	A	ADM2	KW		05	12216388			0		14	Asia/Kuwait	2021-02-11
 12216389	Ar Rayy	Ar Rayy	Ar Rayy,alry,الري	29.30902	47.94357	A	ADM2	KW		07	12216389			0		16	Asia/Kuwait	2021-02-11
 12216390	Ar Raq‘ī	Ar Raq`i	Ar Raq`i,Ar Raq‘ī,الرقعي	29.3052	47.91495	A	ADM2	KW		07	12216390			0		18	Asia/Kuwait	2021-02-11
 12216391	Al Andalus	Al Andalus	Al Andalus,alandls,الاندلس	29.30302	47.8732	A	ADM2	KW		07	12216391			0		14	Asia/Kuwait	2021-02-11
