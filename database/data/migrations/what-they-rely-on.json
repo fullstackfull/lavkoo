@@ -3032,8 +3032,26 @@
         "creates": [
             "payment_gateway_abilities"
         ],
-        "adds": [],
-        "relies_on": {},
+        "adds": [
+            "gateway",
+            "country_code",
+            "region",
+            "version",
+            "order_countries",
+            "currencies",
+            "channels",
+            "products",
+            "protocol",
+            "source",
+            "proved_on",
+            "is_withdrawn",
+            "written_by"
+        ],
+        "relies_on": {
+            "payment_account_assignments": [],
+            "payment_attempts": [],
+            "payment_gateway_accounts": []
+        },
         "changes_structure": true,
         "may_add_nothing": null
     },
@@ -3086,6 +3104,15 @@
         "relies_on": {
             "payment_gateway_abilities": []
         },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_08_01_100960_let_two_people_decide_about_money_put_aside": {
+        "creates": [
+            "payment_attempt_decisions"
+        ],
+        "adds": [],
+        "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
     },
