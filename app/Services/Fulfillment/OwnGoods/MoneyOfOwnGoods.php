@@ -85,7 +85,7 @@ class MoneyOfOwnGoods implements CarriesOwnGoods
         return $order !== null && $this->units->linesOf($order)->every(static fn (object $line): bool => $line->left <= 0);
     }
 
-    protected function isSentAgain(ProviderFulfillment $shipment): bool
+    private static function replacesAnother(ProviderFulfillment $shipment): bool
     {
         $book = match (true) {
             $shipment->provider === OtoAccounts::CODE => OtoParcel::query(),
