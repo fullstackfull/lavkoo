@@ -13,7 +13,8 @@ final class MarksOfTheProviders
 {
     use FileManagerTrait;
 
-    private const FOLDER = 'pay-plans';
+    /** Where the logos of the ways to pay have always been, so that an installed app finds one by the name of its file. */
+    private const FOLDER = 'payment_modules/gateway_image';
 
     public function __construct(private readonly PayPlanMark $marks, private readonly EngineTables $tables)
     {
@@ -39,6 +40,23 @@ final class MarksOfTheProviders
         }
 
         return $found;
+    }
+
+    /**
+     * The name of the file alone, for the lists that say where its folder is somewhere else.
+     *
+     * @param list<string> $gateways
+     * @return array<string, string> by gateway, of those that have one
+     */
+    public function filesOf(array $gateways): array
+    {
+        if ($gateways === [] || !$this->tables->has('pay_plan_marks')) {
+            return [];
+        }
+
+        return $this->marks->newQuery()->whereIn('gateway', $gateways)->get()
+            ->mapWithKeys(static fn (PayPlanMark $mark): array => [$mark->gateway => $mark->light ?? $mark->dark])
+            ->filter()->all();
     }
 
     public function find(string $gateway): ?PayPlanMark

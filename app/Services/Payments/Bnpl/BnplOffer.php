@@ -4,6 +4,7 @@ namespace App\Services\Payments\Bnpl;
 
 use App\Models\Setting;
 use App\Services\Payments\CheckoutCurrency;
+use App\Services\Payments\PayPlans\MarksOfTheProviders;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -24,6 +25,7 @@ final class BnplOffer
         private readonly BnplMode $mode,
         private readonly BnplEligibility $eligibility,
         private readonly BnplAmountRange $range,
+        private readonly MarksOfTheProviders $marks,
     ) {
     }
 
@@ -48,8 +50,23 @@ final class BnplOffer
 
         return collect($this->mode->gateways())
             ->filter(fn (string $gateway): bool => $this->isOffered(gateway: $gateway, currency: $currency, amount: $charged))
-            ->map(fn (string $gateway): Setting => new Setting(['key_name' => $gateway, 'mode' => $this->mode->environment(), 'is_active' => 1]))
-            ->values();
+            ->pipe(fn (Collection $offered): Collection => $this->asRows(gateways: $offered->values()->all()));
+    }
+
+    /**
+     * @param list<string> $gateways
+     * @return Collection<int, Setting>
+     */
+    private function asRows(array $gateways): Collection
+    {
+        $pictures = $this->marks->filesOf(gateways: $gateways);
+
+        return collect($gateways)->map(fn (string $gateway): Setting => new Setting([
+            'key_name' => $gateway,
+            'mode' => $this->mode->environment(),
+            'is_active' => 1,
+            ...isset($pictures[$gateway]) ? ['additional_data' => json_encode(['gateway_title' => Str::headline($gateway), 'gateway_image' => $pictures[$gateway]])] : [],
+        ]));
     }
 
     /**
@@ -64,11 +81,14 @@ final class BnplOffer
         $country = (string) StorefrontCatalog::country();
         $currency = CheckoutCurrency::forOrder(shoppingIn: session('currency_code'));
 
-        return collect($this->mode->isOn() ? $this->mode->gateways() : [])
+        $gateways = $this->mode->isOn() ? $this->mode->gateways() : [];
+        $pictures = $this->marks->filesOf(gateways: $gateways);
+
+        return collect($gateways)
             ->filter(fn (string $gateway): bool => $this->eligibility->refusalFor($gateway, $country, $currency, amount: null) === null)
             ->map(fn (string $gateway): object => (object) [
                 'key_name' => $gateway,
-                'additional_datas' => ['gateway_title' => Str::headline($gateway), 'gateway_image' => ''],
+                'additional_datas' => ['gateway_title' => Str::headline($gateway), 'gateway_image' => $pictures[$gateway] ?? ''],
                 'currency' => $currency,
                 ...(array) $this->range->recorded($gateway, $country, $currency),
             ])
