@@ -186,7 +186,7 @@ class HearingRun
     private function takeOne(OdooScope $scope, HearsOdoo $hearer, RemoteRecord $record, bool $again): string
     {
         $digest = hash('sha256', json_encode(array_diff_key($record->values, ['write_date' => true]), JSON_THROW_ON_ERROR));
-        $heard = OdooHeard::query()->createOrFirst(
+        $heard = OdooHeard::query()->firstOrCreate(
             ['scope_id' => $scope->id, 'domain' => $hearer->domain()->value, 'model' => $record->ref->model, 'remote_id' => $record->ref->id],
             ['state' => OdooHeard::WAITING],
         );
@@ -222,6 +222,6 @@ class HearingRun
 
     private function cursorOf(OdooScope $scope, HearsOdoo $hearer, string $model): OdooCursor
     {
-        return OdooCursor::query()->createOrFirst(['scope_id' => $scope->id, 'domain' => $hearer->domain()->value, 'model' => $model]);
+        return OdooCursor::query()->firstOrCreate(['scope_id' => $scope->id, 'domain' => $hearer->domain()->value, 'model' => $model]);
     }
 }

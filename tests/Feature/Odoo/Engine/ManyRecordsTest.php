@@ -42,7 +42,7 @@ class ManyRecordsTest extends OdooEngineTestCase
         $hearer = new class implements HearsOdoo {
             public int $taken = 0;
 
-            /** @var list<int> bytes held after each page */
+            /** @var list<int> bytes kept after each page */
             public array $memory = [];
 
             public function domain(): OdooDomain
@@ -78,6 +78,8 @@ class ManyRecordsTest extends OdooEngineTestCase
             public function take(OdooScope $scope, RemoteRecord $record): InboundResult
             {
                 if (++$this->taken % 500 === 0) {
+                    // Finished calls lie in cycles until PHP clears them away. What is left then is what is kept.
+                    gc_collect_cycles();
                     $this->memory[] = memory_get_usage();
                 }
 
@@ -92,7 +94,7 @@ class ManyRecordsTest extends OdooEngineTestCase
         // The first pages load what is loaded once.
         $this->assertLessThan(4 * 1048576, max($hearer->memory) - $hearer->memory[1], 'bytes more than after the second page');
         if (getenv('ODOO_MANY')) {
-            fwrite(STDERR, sprintf("\nheld after the last page: %.1f MB more than after the second\n", (end($hearer->memory) - $hearer->memory[1]) / 1048576));
+            fwrite(STDERR, sprintf("\nkept after the last page: %.1f MB more than after the second\n", (end($hearer->memory) - $hearer->memory[1]) / 1048576));
         }
         $this->assertNull(OdooCursor::query()->sole()->walk);
 

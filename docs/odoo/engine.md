@@ -4,7 +4,7 @@ Part ENGINE of [PROGRAM.md](PROGRAM.md). Code `app/Services/Odoo/Engine`, tests 
 
 ## Where it stands
 
-Done, passed on MariaDB 10.11 and SQLite against `tests/Support/Odoo/OdooInMemory.php` over JSON-2 and XML-RPC, and the doors, a walk and discovery passed on the simulator and **verified on a test Odoo 17.0, 18.0 and 19.0**. Both are asked the same lines, `MeetsAnOdooTestCase`: `OnTheSimulatorOfOdoo19Test` and its two sisters, and `AgainstARealOdooTest` with `ODOO_LAB_WHERE`. Not switched on in production:
+Done, passed on MySQL 8.0.46, MariaDB 10.11 and SQLite against `tests/Support/Odoo/OdooInMemory.php` over JSON-2 and XML-RPC, and the doors, a walk and discovery passed on the simulator and **verified on a test Odoo 17.0, 18.0 and 19.0**. Both are asked the same lines, `MeetsAnOdooTestCase`: `OnTheSimulatorOfOdoo19Test` and its two sisters, and `AgainstARealOdooTest` with `ODOO_LAB_WHERE`. Not switched on in production:
 
 - who this shop is, which Odoo database an account really leads to, several connections each with its own key, scopes, policies with a field and a write of their own, stops, links, references;
 - the reading door, the writing door, the outbox and its worker, the walks through what changed and their worker, the preview, conflicts, approvals, the decision of a person on a write nobody knows the end of;
@@ -12,7 +12,18 @@ Done, passed on MariaDB 10.11 and SQLite against `tests/Support/Odoo/OdooInMemor
 - a notice from Odoo at `/api/odoo-notices/{key}`, which only makes the next reading come earlier: nothing in it is believed;
 - the centre at `/admin/accounting/odoo/shops`, a tab beside the books, whose own pages and links stay as they were.
 
-Not tried: MySQL itself (MariaDB only), a walk over a database with many thousands of records, and any Odoo with somebody's real data.
+Not tried: a real Odoo with many thousands of records (the long list below is the simulator's), and any Odoo with somebody's real data.
+
+### A long list
+
+100,000 contacts, 2,500 of them in each second, pages of 500, a hearer that does nothing with them (`ODOO_MANY=100000`, `ManyRecordsTest`; 2027-01-01, one busy container). The time is that of the engine and its database, without the answers of Odoo and without the work of the part.
+
+| | calls | SQLite | MySQL 8.0.46 | most memory at once | kept at the end |
+|---|---|---|---|---|---|
+| first reading | 202 | 126 s | 394 and 445 s | 15 MB | 0.1 MB |
+| the whole again after a day, nothing changed | 204 | 96 s | 215 s, and 316 s before the last change | 22 MB | not measured |
+
+Each was taken once. A run of the clock lasts 50 seconds and the next goes on where it stopped, so at this speed a first reading of 100,000 is about nine runs on MySQL, and more by what the part does with each record.
 
 Two places where the simulator lets through what a real Odoo does not: it makes a contact without a name, and it does not know the rights on `res.groups`.
 
