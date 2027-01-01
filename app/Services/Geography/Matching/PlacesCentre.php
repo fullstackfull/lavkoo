@@ -27,6 +27,7 @@ final readonly class PlacesCentre
         private CarrierListReader $reader,
         private ScopeFigures $figures,
         private PlaceQuestions $questions,
+        private FilesOfCarriers $files,
         private WaitingOrders $waiting,
         private PlacesToLink $places,
         private PlaceSuggestions $suggestions,
@@ -117,6 +118,7 @@ final readonly class PlacesCentre
 
         return [
             'offered' => $offered,
+            'byFile' => $scopes->filter($this->files->isReadFromAFile(...))->pluck('id')->flip(),
             'accounts' => $offered->pluck('carrier')->unique()->mapWithKeys(fn (string $carrier): array => [$carrier => $this->accounts->of($carrier)]),
             'stands' => $scopes->mapWithKeys(fn (CarrierPlaceScope $scope): array => [$scope->id => ['run' => $this->reader->runsOf($scope)->latest('id')->first(), 'figures' => $this->figures->of($scope)]]),
         ];

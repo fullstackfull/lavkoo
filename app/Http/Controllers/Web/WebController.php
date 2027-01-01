@@ -89,6 +89,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use App\Services\Marketplace\PaymentRoutingService;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use App\Services\Reviews\ReviewSort;
+use App\Services\Fulfillment\Providers\Oto\OtoCheckout;
 use App\Services\Shipping\CheckoutCustomsQuote;
 use App\Services\Shipping\ShippingEligibility;
 use function App\Utils\payment_gateways;
@@ -595,6 +596,7 @@ class WebController extends Controller
                 'activeMinimumMethods' => count($availablePaymentMethod) > 0,
                 // What the customer is told about customs duty before they pay (H1-09). Null on every order that crosses no border.
                 'customsDuty' => $this->customsDutyQuote($request),
+                'choosesTheWayOfDelivery' => app(OtoCheckout::class)->isOpen(),
                 // And which tax is in the total of such an order (h:189). Null on every other order, and while the naming is off.
                 'orderTax' => app(CheckoutCustomsQuote::class)->taxOfTheCart(
                     CartManager::get_cart_group_ids(request: $request, type: 'checked'),

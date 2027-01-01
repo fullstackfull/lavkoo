@@ -1,6 +1,6 @@
 # Lines the part "Directory" proposes for lists kept by hand
 
-Three guards stay red until somebody who keeps these lists writes the lines. None is written by the part itself. They were tried together on this branch: with them the findings of this part are gone, and those of other parts stay.
+These guards stay red until somebody who keeps these lists writes the lines. None is written by the part itself. They were tried together on this branch: with them the findings of this part are gone, and those of other parts stay.
 
 ## `docs/gcc/table-ownership.json`, at the end of `tables`
 
@@ -92,6 +92,12 @@ Three guards stay red until somebody who keeps these lists writes the lines. Non
 
 ```php
         'app/Services/Geography/Coverage/Coverage.php' => 'the countries the shop sells in come first in a list of countries',
+```
+
+## `MigrationRegisterIsCompleteTest::NOT_A_COLUMN`
+
+```php
+        'primary' => 'a key of several columns; those are added by calls of their own',
 ```
 
 ## `scripts/ci/leak-guard-allow.json`, in `allow`

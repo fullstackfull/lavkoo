@@ -129,6 +129,7 @@ return [
     'gateway_statement' => ['kind' => 'file', 'for' => 'statement_a_payment_gateway_gives_of_what_it_took', 'largest' => 5120, 'formats' => ['csv']],
     'courier_statement' => ['kind' => 'file', 'for' => 'sheet_a_courier_sends_of_the_cash_it_took', 'largest' => 5120, 'formats' => ['csv', 'xlsx']],
     'places_file' => ['kind' => 'file', 'for' => 'table_of_places_for_the_directory', 'largest' => 65536, 'formats' => ['csv', 'tsv', 'txt', 'json', 'ndjson', 'xlsx', 'zip', 'gz']],
+    'carrier_places_file' => ['kind' => 'file', 'for' => 'list_of_places_a_shipping_company_sends', 'largest' => 65536, 'formats' => ['csv', 'tsv', 'txt', 'json', 'ndjson', 'xlsx', 'zip', 'gz']],
     'theme_file' => ['kind' => 'file', 'for' => 'design_saved_from_another_store', 'largest' => 2048, 'formats' => ['json']],
     'profile_settings_file' => ['kind' => 'file', 'for' => 'settings_of_the_profiles_saved_from_another_store', 'largest' => 512, 'formats' => ['json']],
     'sitemap_file' => ['kind' => 'file', 'for' => 'map_of_the_website_for_search_engines', 'largest' => 'file', 'formats' => ['xml']],

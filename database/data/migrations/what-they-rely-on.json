@@ -3058,6 +3058,18 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_09_02_100100_take_a_carriers_list_from_a_file": {
+        "creates": [],
+        "adds": [
+            "list_file",
+            "looked_at"
+        ],
+        "relies_on": {
+            "carrier_place_scopes": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_09_03_100000_create_the_places_customers_miss": {
         "creates": [
             "address_place_proposals"
@@ -3121,6 +3133,15 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_09_04_100200_keep_what_a_customer_chose_at_the_checkout": {
+        "creates": [
+            "oto_checkout_choices"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_09_05_100000_create_carrier_places_and_goods_tables": {
         "creates": [
             "carrier_desks",
@@ -3169,6 +3190,24 @@
             "carrier_account_roles",
             "carrier_account_operations",
             "carrier_account_roads"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_10_110000_keep_who_ships_for_whom": {
+        "creates": [
+            "who_ships_versions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_10_120000_keep_the_decision_with_the_parcel": {
+        "creates": [
+            "who_ships_decisions"
         ],
         "adds": [],
         "relies_on": {},
