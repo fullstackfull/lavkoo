@@ -7,6 +7,8 @@ company, no page, no answer and no list is another one.
 
 | Ability | State |
 |---|---|
+| One lender once whoever carries it (valU by three gateways), several plans of one lender, bank instalments apart, "see the plans when you pay" | built, tested with invented plans, looked at in a browser in Arabic and English, EGP |
+| In the basket: the length that was chosen stays, and a plan that asks for other money is said before one goes on | built, tested, looked at in a browser; the checkout asks for approval again by itself (part Doors) |
 | The plans for a product, variant and quantity, or for the basket: price worked out by the server, companies by the engine's own choice | built, tested on invented companies |
 | A plan from the provider's calculator, its widget, or an approved and dated table; never a price divided by habit | built; the providers' own sources are of the part Pay later |
 | Website: under the price, in quick view, in the basket; strip of companies, comparison as a window or a sheet | built, looked at in a browser: phone and computer, Arabic and English, SAR and KWD, light and dark |
@@ -28,7 +30,10 @@ company, no page, no answer and no list is another one.
 - A company that has to be asked is asked by a request of its own (`waiting`), so a slow one holds up nobody and one that is down is left out.
 - `resources/assets/lavkoo/areas/pay-plans.js` is `<lk-later>`. It listens to `lk:price`, throws away an answer to a choice that was left and keeps an answer a minute at most.
 - The basket is asked by POST: reading its prices refreshes the tax of its lines, as the page of the basket does, and a GET must not write.
-- Pressing a company starts nothing. It is remembered in the window of the browser as `lk.payLater`; the checkout may read it and need not follow it.
+- A lender inside a gateway is no gateway. `PayPlans/Data/WhoLends` names it as the engine does (`RoutingOffer::name()`, such as `pay_later:valu`), `PlansOfALender` asks the accounts that carry it by `decide()` and the contract `PlansOfAWay`; each plan keeps the account it came from. `PlansKeptAWhile` keeps an answer 60 seconds, apart by amount, currency, market, channel, account, its settings and the version of the rules.
+- A plan carries `chosen_by`, the mark that ties it to its account and amount (`PlanMark`), and `promise`: its number of payments and a sign that is another as soon as the money is another.
+- The lenders the gateways carry today say their plans only while one pays (see [egypt.md](egypt.md)), so they show no figure until one of them is given a source.
+- Pressing a company starts nothing. It is remembered in the window of the browser as `lk.payLater` (a gateway or the name of a way) with the `promise` of its plan as `lk.payLater.plan`; the checkout may read them and need not follow them.
 
 | Address | |
 |---|---|
@@ -69,5 +74,7 @@ Invented products, companies and plans.
 
 ![Phone: Kuwait in Arabic, Saudi Arabia in English](pictures/pay-plans-phone.webp)
 ![Computer](pictures/pay-plans-computer.webp)
+![Egypt on a phone: a lender with two plans, the comparison, and the basket after the number changed](pictures/pay-plans-egypt-phone.webp)
+![Egypt on a computer](pictures/pay-plans-egypt-computer.webp)
 ![Dark, and in the basket](pictures/pay-plans-dark-basket.webp)
 ![The panel](pictures/pay-plans-panel.webp)
