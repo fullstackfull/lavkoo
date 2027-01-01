@@ -26526,7 +26526,7 @@ return [
 	'places_nothing_to_decide_help' => 'Every place that an order or a saved address needs is settled.',
 	'places_no_whole_list_yet' => 'The list of this company is not complete yet',
 	'places_no_whole_list_yet_help' => 'Questions are asked only after a complete list was read once.',
-	'places_asked_since' => 'Waiting since',
+	'places_asked_since' => 'Asked',
 	'places_decide' => 'Decide',
 	'place_question_ambiguous' => 'More than one could be meant',
 	'place_question_missing' => 'Not in the company\'s list',

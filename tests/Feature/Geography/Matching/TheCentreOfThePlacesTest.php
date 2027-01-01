@@ -118,6 +118,14 @@ class TheCentreOfThePlacesTest extends CarrierPlacesTestCase
         Http::assertNothingSent();
     }
 
+    public function test_the_log_says_why_a_link_is_held_and_which_rule_made_one(): void
+    {
+        $this->carrier->places['city'] = [ScriptedCarrier::city('36189', 'الرياض', 'Riyadh', '1'), ScriptedCarrier::city('230194', 'الرياض', 'Riyadh', '1'), ScriptedCarrier::city('77', 'جدة', 'Jeddah', '2')];
+        $this->read($this->scope);
+
+        $this->get($this->page('log'))->assertOk()->assertSee(translate('place_held_number_changed'))->assertSee(translate('place_rule_one_exact_name'))->assertSee(translate('places_by_itself'));
+    }
+
     public function test_only_what_is_offered_is_opened_and_a_reading_goes_to_the_background(): void
     {
         $this->post(route('admin.fulfillment-providers.places.open'), ['carrier' => 'example', 'account_id' => 999, 'environment' => 'live', 'country' => 'SA'])->assertNotFound();

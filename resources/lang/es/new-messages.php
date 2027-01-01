@@ -23045,7 +23045,7 @@ return [
 	'places_nothing_to_decide_help' => 'Todos los lugares que necesita un pedido o una dirección guardada están resueltos.',
 	'places_no_whole_list_yet' => 'La lista de esta empresa aún no está completa',
 	'places_no_whole_list_yet_help' => 'Solo se hacen preguntas después de leer una vez la lista completa.',
-	'places_asked_since' => 'En espera desde',
+	'places_asked_since' => 'Apareció',
 	'places_decide' => 'Decidir',
 	'place_question_ambiguous' => 'Podría ser más de uno',
 	'place_question_missing' => 'No está en la lista de la empresa',

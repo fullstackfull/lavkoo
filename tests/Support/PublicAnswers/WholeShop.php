@@ -63,6 +63,7 @@ final class WholeShop
     private const WORDS_WITH_A_MEANING = [
         'order_fulfillments.status' => 'delivered', 'provider_fulfillments.status' => 'delivered', 'provider_fulfillments.provider' => 'delivery_syria',
         'sellers.app_language' => 'en', 'payment_follow_ups.payment_id' => 'a-payment-that-waits-for-a-person',
+        'carrier_place_scopes.country' => 'SA', 'carrier_place_scopes.origin_country' => '',
     ];
 
     private const MOMENTS_TO_COME = '/(end|expire|expires|until|valid_to|release|due)/';

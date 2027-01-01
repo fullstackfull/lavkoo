@@ -15718,7 +15718,7 @@ return [
 	'places_nothing_to_decide_help' => 'ऑर्डर या सहेजे पते की हर ज़रूरी जगह तय हो चुकी है।',
 	'places_no_whole_list_yet' => 'इस कंपनी की सूची अभी पूरी नहीं है',
 	'places_no_whole_list_yet_help' => 'पूरी सूची एक बार पढ़े जाने के बाद ही सवाल पूछे जाते हैं।',
-	'places_asked_since' => 'इंतज़ार में',
+	'places_asked_since' => 'दिखा',
 	'places_decide' => 'फ़ैसला करें',
 	'place_question_ambiguous' => 'एक से ज़्यादा हो सकते हैं',
 	'place_question_missing' => 'कंपनी की सूची में नहीं',

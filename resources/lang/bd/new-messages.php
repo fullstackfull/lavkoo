@@ -15867,7 +15867,7 @@ return [
 	'places_nothing_to_decide_help' => 'অর্ডার বা সংরক্ষিত ঠিকানার দরকারি সব স্থান মিলে গেছে।',
 	'places_no_whole_list_yet' => 'এই কোম্পানির তালিকা এখনো সম্পূর্ণ নয়',
 	'places_no_whole_list_yet_help' => 'একবার সম্পূর্ণ তালিকা পড়ার পরই প্রশ্ন করা হয়।',
-	'places_asked_since' => 'অপেক্ষায়',
+	'places_asked_since' => 'দেখা গেছে',
 	'places_decide' => 'সিদ্ধান্ত নিন',
 	'place_question_ambiguous' => 'একাধিক হতে পারে',
 	'place_question_missing' => 'কোম্পানির তালিকায় নেই',

@@ -6,7 +6,7 @@
     @php
         $here = static fn (string $to, array $with = []): string => route('admin.fulfillment-providers.places.index', ['tab' => $to] + array_filter(['scope' => $scope?->id] + $with, static fn ($value): bool => $value !== null && $value !== ''));
         $carrierName = static fn (string $code): string => (string) config("fulfillment.providers.{$code}.label", $code);
-        $nameOfScope = static fn ($one): string => $carrierName($one->carrier) . ($one->account?->name && $one->account->name !== $one->carrier ? ' · ' . $one->account->name : '') . ' · ' . $one->country . ($one->service !== '' ? ' · ' . $one->service : '');
+        $nameOfScope = static fn ($one): string => $carrierName($one->carrier) . ($one->account?->name && ! in_array($one->account->name, [$one->carrier, $carrierName($one->carrier)], true) ? ' · ' . $one->account->name : '') . ' · ' . $one->country . ($one->service !== '' ? ' · ' . $one->service : '');
         $needsAScope = ! in_array($tab, ['carriers', 'simulation', 'log'], true);
     @endphp
     <x-k.area name="supply" script />

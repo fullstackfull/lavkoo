@@ -38,82 +38,79 @@ return new class extends Migration {
     public function up(): void
     {
         if (Schema::hasTable(self::PLACES)) {
-            $missing = $this->missingIn(self::PLACES);
-            Schema::table(self::PLACES, static function (Blueprint $table) use ($missing): void {
-                if (isset($missing['scope_id'])) {
+            Schema::table(self::PLACES, static function (Blueprint $table): void {
+                if (!Schema::hasColumn(self::PLACES, 'scope_id')) {
                     $table->unsignedBigInteger('scope_id')->default(0);
                 }
-                if (isset($missing['level'])) {
+                if (!Schema::hasColumn(self::PLACES, 'level')) {
                     $table->string('level', 16)->default('city');
                 }
-                if (isset($missing['external_ref'])) {
+                if (!Schema::hasColumn(self::PLACES, 'external_ref')) {
                     $table->string('external_ref', 191)->nullable()->comment('the id word for word as it was sent; null: the carrier gives none');
                 }
-                if (isset($missing['parent_ref'])) {
+                if (!Schema::hasColumn(self::PLACES, 'parent_ref')) {
                     $table->string('parent_ref', 191)->nullable();
                 }
-                if (isset($missing['key_ar'])) {
+                if (!Schema::hasColumn(self::PLACES, 'key_ar')) {
                     $table->string('key_ar', 191)->nullable()->comment('finds rivals; never decides alone');
                 }
-                if (isset($missing['key_en'])) {
+                if (!Schema::hasColumn(self::PLACES, 'key_en')) {
                     $table->string('key_en', 191)->nullable();
                 }
-                if (isset($missing['names'])) {
+                if (!Schema::hasColumn(self::PLACES, 'names')) {
                     $table->json('names')->nullable();
                 }
-                if (isset($missing['fields'])) {
+                if (!Schema::hasColumn(self::PLACES, 'fields')) {
                     $table->json('fields')->nullable()->comment('what has to be sent for it, word for word');
                 }
-                if (isset($missing['is_selectable'])) {
+                if (!Schema::hasColumn(self::PLACES, 'is_selectable')) {
                     $table->boolean('is_selectable')->default(true);
                 }
-                if (isset($missing['coverage'])) {
+                if (!Schema::hasColumn(self::PLACES, 'coverage')) {
                     $table->string('coverage', 16)->nullable()->comment('null: the carrier does not say');
                 }
-                if (isset($missing['our_place_id'])) {
+                if (!Schema::hasColumn(self::PLACES, 'our_place_id')) {
                     $table->unsignedBigInteger('our_place_id')->nullable()->comment('our number, where an official conversion names it');
                 }
-                if (isset($missing['release_name'])) {
+                if (!Schema::hasColumn(self::PLACES, 'release_name')) {
                     $table->string('release_name', 64)->nullable();
                 }
             });
         }
         if (Schema::hasTable(self::LINKS)) {
-            $missing = $this->missingIn(self::LINKS);
-            Schema::table(self::LINKS, static function (Blueprint $table) use ($missing): void {
-                if (isset($missing['scope_id'])) {
+            Schema::table(self::LINKS, static function (Blueprint $table): void {
+                if (!Schema::hasColumn(self::LINKS, 'scope_id')) {
                     $table->unsignedBigInteger('scope_id')->default(0);
                 }
-                if (isset($missing['level'])) {
+                if (!Schema::hasColumn(self::LINKS, 'level')) {
                     $table->string('level', 16)->default('city');
                 }
-                if (isset($missing['rule_name'])) {
+                if (!Schema::hasColumn(self::LINKS, 'rule_name')) {
                     $table->string('rule_name', 32)->nullable();
                 }
-                if (isset($missing['rule_version'])) {
+                if (!Schema::hasColumn(self::LINKS, 'rule_version')) {
                     $table->unsignedSmallInteger('rule_version')->nullable();
                 }
-                if (isset($missing['held_reason'])) {
+                if (!Schema::hasColumn(self::LINKS, 'held_reason')) {
                     $table->string('held_reason', 32)->nullable();
                 }
-                if (isset($missing['held_at'])) {
+                if (!Schema::hasColumn(self::LINKS, 'held_at')) {
                     $table->timestamp('held_at')->nullable();
                 }
             });
         }
         if (Schema::hasTable(self::RUNS)) {
-            $missing = $this->missingIn(self::RUNS);
-            Schema::table(self::RUNS, static function (Blueprint $table) use ($missing): void {
-                if (isset($missing['scope_id'])) {
+            Schema::table(self::RUNS, static function (Blueprint $table): void {
+                if (!Schema::hasColumn(self::RUNS, 'scope_id')) {
                     $table->unsignedBigInteger('scope_id')->default(0);
                 }
-                if (isset($missing['repeated'])) {
+                if (!Schema::hasColumn(self::RUNS, 'repeated')) {
                     $table->unsignedInteger('repeated')->default(0);
                 }
-                if (isset($missing['progress'])) {
+                if (!Schema::hasColumn(self::RUNS, 'progress')) {
                     $table->json('progress')->nullable();
                 }
-                if (isset($missing['heard_at'])) {
+                if (!Schema::hasColumn(self::RUNS, 'heard_at')) {
                     $table->timestamp('heard_at')->nullable();
                 }
             });
@@ -226,11 +223,5 @@ return new class extends Migration {
                 });
             }
         }
-    }
-
-    /** @return array<string, int> */
-    private function missingIn(string $table): array
-    {
-        return array_flip(array_diff(self::COLUMNS[$table], Schema::getColumnListing($table)));
     }
 };

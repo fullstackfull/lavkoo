@@ -33398,7 +33398,7 @@ return [
 	'places_nothing_to_decide_help' => 'كل مكان يحتاجه طلب أو عنوان محفوظ تم حسمه.',
 	'places_no_whole_list_yet' => 'قائمة هذه الشركة لم تكتمل بعد',
 	'places_no_whole_list_yet_help' => 'لا تظهر الأسئلة إلا بعد قراءة قائمة كاملة مرة واحدة.',
-	'places_asked_since' => 'في الانتظار منذ',
+	'places_asked_since' => 'ظهر',
 	'places_decide' => 'اتخذ القرار',
 	'place_question_ambiguous' => 'قد يُقصد أكثر من مكان',
 	'place_question_missing' => 'غير موجود في قائمة الشركة',
