@@ -131,14 +131,7 @@ final class WhatACustomerIsToldWhenAPaymentDoesNotStartTest extends PaymentEngin
     /** @param array<string, mixed> $instead */
     private function topUp(array $instead = []): TestResponse
     {
-        Schema::hasTable('storages') || Schema::create('storages', static function (Blueprint $table): void {
-            $table->id();
-            $table->string('data_type');
-            $table->unsignedBigInteger('data_id');
-            $table->string('key')->nullable();
-            $table->string('value')->nullable();
-            $table->timestamps();
-        });
+        Schema::hasTable('storages') || (require database_path('migrations/2024_05_30_101603_create_storages_table.php'))->up();
         $customer = User::query()->find(DB::table('users')->value('id') ?? $this->aCustomer());
         $this->walletIs(on: true);
         foreach (['add_funds_to_wallet' => '1', 'maximum_add_fund_amount' => '100000'] as $type => $value) {
