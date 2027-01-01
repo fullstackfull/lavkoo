@@ -100,7 +100,7 @@ Lines this branch asks for, each in its own list and none written by it:
 
 ## The acceptance rows
 
-`review-acceptance.md`: 221 rows, 150 proved, 55 partly, 16 not proved. What is not proved is mostly the two apps, the six other shops, a real test account, and the import
+`review-acceptance.md`: 221 rows, 155 proved, 52 partly, 14 not proved. What is not proved is mostly the two apps, the six other shops, a real test account, and the import
 of statements, whose code is on another branch.
 
 ## Next step
