@@ -10,3 +10,4 @@ Operations::register('payment_engine.start_shown', [PaymentEngineOperations::cla
 Operations::register('payment_engine.paid', [PaymentEngineOperations::class, 'hearThatItWasPaid']);
 Operations::register('payment_engine.give_back', [PaymentEngineOperations::class, 'giveBack']);
 Operations::register('payment_engine.publish', [PaymentEngineOperations::class, 'publish']);
+Operations::register('payment_engine.press', [PaymentEngineOperations::class, 'press']);

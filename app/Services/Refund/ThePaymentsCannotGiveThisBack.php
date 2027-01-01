@@ -18,6 +18,11 @@ final class ThePaymentsCannotGiveThisBack extends RuntimeException
             . translate('the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash') . '.');
     }
 
+    public static function becauseTheGatewayWasAsked(): self
+    {
+        return new self(translate('this_is_more_than_what_is_left_to_give_back'));
+    }
+
     public static function becauseTheGatewaySentSomeOfIt(string $sent): self
     {
         return new self(translate('the_gateway_has_sent_back_money_that_no_refund_was_recorded_for') . ' (' . $sent . '). '

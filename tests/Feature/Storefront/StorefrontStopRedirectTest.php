@@ -193,6 +193,20 @@ class StorefrontStopRedirectTest extends TestCase
         $this->assertSame(url('/contacts'), (string) $this->get('/contacts?storefront=KW')->assertStatus(302)->headers->get('Location'));
     }
 
+    /** Nobody is taken away from the page of their payment: the market they paid in may be the one that stopped meanwhile. */
+    public function test_the_pages_of_a_payment_of_the_engine_stay_where_they_are(): void
+    {
+        $this->pause(mode: StorefrontLifecycle::REDIRECT);
+        $payment = '/pay/attempt/0b9f3c5e-4f0c-4c55-9f0e-6d1f4f6f2a10';
+
+        foreach ([$payment, $payment . '/back', $payment . '/state', $payment . '/leave'] as $address) {
+            foreach (['/kw' . $address, $address . '?storefront=KW'] as $typed) {
+                $this->assertNotSame(url($address), (string) $this->get($typed)->headers->get('Location'), $typed);
+            }
+        }
+        $this->assertFalse(app(StorefrontStopRedirect::class)->isExcluded('/pay/something-else'));
+    }
+
     /** The rest of the query is the visitor's, and is kept: a redirect that loses their search is a redirect to the wrong page. */
     public function test_the_rest_of_the_query_survives_the_redirect(): void
     {
