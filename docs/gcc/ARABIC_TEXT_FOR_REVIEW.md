@@ -66127,7 +66127,7 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4610 lines in 6 pull requests.
+4622 lines in 7 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
@@ -70827,6 +70827,23 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_programme_off` | هذا البرنامج متوقف لهذا الحساب |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_plan_not_offered` | خطة التقسيط هذه غير متاحة من هذا الحساب لهذا المبلغ |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_payer_not_named` | عنوان طلب الدفع أو موافقة العميل غير موجودة |
+
+## PR 363
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `paymob_has_no_number_for_this_way_in_this_currency` | لا يوجد في حساب Paymob رقم تكامل لطريقة الدفع هذه بهذه العملة. اكتبه في الحساب أولًا. |
+| `resources/lang/ae/new-messages.php` | `paymob_number_of_this_way_is_not_the_one_on_the_account` | الرقم المكتوب هنا لطريقة الدفع هذه يختلف عن الرقم الموجود في حساب Paymob. |
+| `resources/lang/ae/new-messages.php` | `paymob_does_not_have_this_way_at_this_account` | لا تقدّم Paymob طريقة الدفع هذه في منطقة هذا الحساب. |
+| `resources/lang/ae/new-messages.php` | `paymob_page_would_show_a_way_this_shop_closed` | ستعرض صفحة Paymob طريقة دفع أغلقها هذا المتجر. افتح طرق الدفع واحدة واحدة بدلًا من الصفحة. |
+| `resources/lang/ks/new-messages.php` | `paymob_has_no_number_for_this_way_in_this_currency` | لا يوجد في حساب Paymob رقم تكامل لطريقة الدفع هذه بهذه العملة. اكتبه في الحساب أولًا. |
+| `resources/lang/ks/new-messages.php` | `paymob_number_of_this_way_is_not_the_one_on_the_account` | الرقم المكتوب هنا لطريقة الدفع هذه يختلف عن الرقم الموجود في حساب Paymob. |
+| `resources/lang/ks/new-messages.php` | `paymob_does_not_have_this_way_at_this_account` | لا تقدّم Paymob طريقة الدفع هذه في منطقة هذا الحساب. |
+| `resources/lang/ks/new-messages.php` | `paymob_page_would_show_a_way_this_shop_closed` | ستعرض صفحة Paymob طريقة دفع أغلقها هذا المتجر. افتح طرق الدفع واحدة واحدة بدلًا من الصفحة. |
+| `resources/lang/sa/new-messages.php` | `paymob_has_no_number_for_this_way_in_this_currency` | لا يوجد في حساب Paymob رقم تكامل لطريقة الدفع هذه بهذه العملة. اكتبه في الحساب أولًا. |
+| `resources/lang/sa/new-messages.php` | `paymob_number_of_this_way_is_not_the_one_on_the_account` | الرقم المكتوب هنا لطريقة الدفع هذه يختلف عن الرقم الموجود في حساب Paymob. |
+| `resources/lang/sa/new-messages.php` | `paymob_does_not_have_this_way_at_this_account` | لا تقدّم Paymob طريقة الدفع هذه في منطقة هذا الحساب. |
+| `resources/lang/sa/new-messages.php` | `paymob_page_would_show_a_way_this_shop_closed` | ستعرض صفحة Paymob طريقة دفع أغلقها هذا المتجر. افتح طرق الدفع واحدة واحدة بدلًا من الصفحة. |
 
 ## The Flutter apps
 
