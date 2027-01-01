@@ -41,6 +41,7 @@
                                 @if ($description) @include('admin-views.payments.gateways._logo', ['gateway' => $description, 'name' => $name]) @endif
                                 <div class="k-line-up__who">
                                     <b><bdi>{{ $name }}</bdi></b>
+                                    @unless ($counts[$place->gateway])<small>{{ translate('its_old_settings_decide_its_place_here') }}</small>@endunless
                                     @if ($place->positionFrom)<small>{{ translate('its_place_comes_from') }}: {{ sideBySide($words->choice(...$place->positionFrom)) }}</small>@endif
                                     @if ($place->hiddenBy)<small class="is-bad">{{ translate('hidden_by') }}: {{ sideBySide($words->choice(...$place->hiddenBy)) }}</small>@endif
                                     @foreach ($place->narrower as $narrower)

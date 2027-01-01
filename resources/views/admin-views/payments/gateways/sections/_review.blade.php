@@ -15,7 +15,7 @@
                 <li @class(['is-done' => $isDone])><i aria-hidden="true">@if ($isDone)<x-k.icon name="check" :size="14" />@endif</i><span>{{ \App\Services\Payments\Panel\WordsOfPaying::named($step) }}</span><small>{{ translate($isDone ? 'yes' : 'not_yet') }}</small></li>
             @endforeach
         </ol>
-        @foreach ($refusals as $key => $refusal)<p class="k-pay-row__wrong">{{ $words->row(section: 'assignments', key: $key) }}: {{ \App\Services\Payments\Panel\WordsOfPaying::reason($refusal->reason->value) }}</p>@endforeach
+        @foreach ($refusals as $key => $refusal)<p class="k-pay-row__wrong">{{ $words->row(section: 'assignments', key: $key) }}: {{ \App\Services\Payments\Panel\WordsOfPaying::named($refusal->words) }}</p>@endforeach
     @endif
     <x-k.facts class="k-pay-heard" :items="[
         [translate('last_trial_payment'), $row->news->lastTrialAt === null ? translate('not_known') : sideBySide([translate($row->news->lastTrialPassed ? 'passed' : 'failed'), $never($row->news->lastTrialAt)])],

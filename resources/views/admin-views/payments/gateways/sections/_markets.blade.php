@@ -18,7 +18,7 @@
                                     <b>{{ $market->name }}</b>
                                     <span>{{ sideBySide([$market->currency, $market->companyName]) }}</span>
                                     <em>
-                                        @if ($state['refusal'])<i class="is-bad">{{ \App\Services\Payments\Panel\WordsOfPaying::reason($state['refusal']->reason->value) }}</i>
+                                        @if ($state['refusal'])<i class="is-bad">{{ \App\Services\Payments\Panel\WordsOfPaying::named($state['refusal']->words) }}</i>
                                         @elseif ($state['isChosen'] && !$state['isOn']){{ translate('stopped_here') }}
                                         @elseif ($state['isChosen']){{ translate('serves_it') }}
                                         @else{{ translate('could_serve_it') }}@endif
@@ -35,4 +35,5 @@
         <p class="k-pay-quiet">{{ translate('taking_a_market_away_takes_its_limits_away_too') }}</p>
         @include('admin-views.payments.gateways._keep')
     </form>
+    @include('admin-views.payments.gateways.sections._papers')
 @endif

@@ -43,6 +43,7 @@
             <x-k.button type="submit" variant="primary" icon="eye">{{ translate('show') }}</x-k.button>
         </form>
 
+        @include('admin-views.payments.gateways._waits-to-be-moved')
         <div class="k-pay-preview">
             <section class="k-counter" aria-label="{{ translate('what_the_customer_sees') }}">
                 <header><x-k.flag :market="$market->key" :size="26" /><span>{{ $market->name }}</span>@if ($context->amount !== null)<b>{{ amountWithCode(amount: $context->amount, currencyCode: $context->currency) }}</b>@endif</header>
@@ -55,7 +56,7 @@
                         @if ($description) @include('admin-views.payments.gateways._logo', ['gateway' => $description, 'name' => $offer->gateway]) @endif
                     </div>
                 @empty
-                    <p class="k-counter__none">{{ translate('the_customer_has_no_way_to_pay') }}</p>
+                    <p class="k-counter__none">{{ translate('no_gateway_is_offered_here_cash_transfer_and_wallet_follow_their_own_settings') }}</p>
                 @endforelse
             </section>
 
@@ -71,7 +72,7 @@
                                 [translate('settles_in'), $offer->settlementCurrency ?? translate('not_known')],
                                 [translate('fee_estimated'), $known($cost['fee'], $cost['currency'])],
                                 [translate('net_estimated'), $known($cost['net'], $cost['currency'])],
-                                [translate('why_this_account'), \App\Services\Payments\Panel\WordsOfPaying::named($offer->because)],
+                                [translate('why_this_account'), \App\Services\Payments\Panel\WordsOfPaying::because($offer->because)],
                             ]" />
                         </article>
                     @endforeach

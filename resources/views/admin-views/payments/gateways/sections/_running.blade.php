@@ -33,3 +33,14 @@
     </x-k.part>
     @include('admin-views.payments.gateways._keep')
 </form>
+@if ($moved !== [])
+    <section class="k-pane k-pay-pad">
+        <h2 class="k-title">{{ translate('old_settings_and_new_ones') }}</h2>
+        <p class="k-pay-quiet">{{ translate('what_you_write_here_counts_for_it_only_after_it_is_moved') }}</p>
+        <ul class="k-pay-moves">
+            @foreach ($moved as $key => $isMoved)
+                <li><x-k.flag :market="$key" :size="34" /><span>{{ $markets[$key]->name }}</span><x-k.badge :tone="$isMoved ? 'success' : 'warning'">{{ translate($isMoved ? 'new_settings' : 'gateway_state_old_settings') }}</x-k.badge><x-k.button size="sm" variant="ghost" :href="route('admin.payments.gateways.move', ['gateway' => $gateway->key, 'market' => $key])">{{ translate($isMoved ? 'open' : 'look_at_moving_it') }}</x-k.button></li>
+            @endforeach
+        </ul>
+    </section>
+@endif

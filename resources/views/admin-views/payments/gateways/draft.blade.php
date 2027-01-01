@@ -29,9 +29,11 @@
             @if ($refusals !== [])
                 <section class="k-pane k-overtaken">
                     <h2>{{ translate('some_rows_cannot_be_put_in_force') }}</h2>
-                    @foreach ($refusals as $refusal)<p>{{ $words->row(section: $refusal->section, key: $refusal->key) }}: {{ \App\Services\Payments\Panel\WordsOfPaying::reason($refusal->reason->value) }}</p>@endforeach
+                    @foreach ($refusals as $refusal)<p>{{ $words->row(section: $refusal->section, key: $refusal->key) }}: {{ \App\Services\Payments\Panel\WordsOfPaying::named($refusal->words) }}</p>@endforeach
                 </section>
             @endif
+
+            @include('admin-views.payments.gateways._waits-to-be-moved')
 
             @unless ($draft->isOvertaken())
                 <form action="{{ route('admin.payments.gateways.draft.publish') }}" method="post" class="k-pane k-publish">

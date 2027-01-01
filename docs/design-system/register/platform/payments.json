@@ -49,6 +49,20 @@
         "state": "composed",
         "composed": "Every gateway a shelf: its mark on a plate, whose account it is, and the place it has written beside the flag of every market"
     },
+    "resources/views/admin-views/payments/gateways/move.blade.php": {
+        "name": "Move",
+        "kind": "page",
+        "windows": [
+            "move"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One gateway in one market: what it takes along and what a customer would notice, then one button over or back"
+    },
     "resources/views/admin-views/payments/gateways/off.blade.php": {
         "name": "Off",
         "kind": "page",
@@ -94,15 +108,17 @@
         "kind": "answer",
         "windows": [
             "account-{{ $id }}",
+            "confirm-{{ $id }}",
             "new-account"
         ],
         "forms": [
             "admin.payments.gateways.accounts.check",
+            "admin.payments.gateways.accounts.confirm",
             "admin.payments.gateways.accounts.store",
             "admin.payments.gateways.accounts.update",
             "admin.payments.gateways.save"
         ],
-        "fields": 7,
+        "fields": 10,
         "old look": 0,
         "state": "composed",
         "composed": "An account as a sheet: who it belongs to, how many markets share it, its addresses to copy, and the two ways to stop it apart"
@@ -132,10 +148,16 @@
     "resources/views/admin-views/payments/gateways/sections/_markets.blade.php": {
         "name": "Markets",
         "kind": "answer",
+        "windows": [
+            "approve-{{ $paper->id }}"
+        ],
         "forms": [
+            "admin.payments.gateways.accounts.paper",
+            "admin.payments.gateways.papers.approve",
+            "admin.payments.gateways.papers.revoke",
             "admin.payments.gateways.save"
         ],
-        "fields": 1,
+        "fields": 5,
         "old look": 0,
         "state": "composed",
         "composed": "The markets an account serves as lit cards beside the ones it could and the ones it could not, with the reason"

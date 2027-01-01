@@ -13,6 +13,7 @@
                 <p>{{ sideBySide([$account->companyName, $account->externalMerchant, $account->region]) }}</p>
             </div>
             <x-k.badge :tone="$account->isTest() ? 'warning' : 'accent'" :dot="false">{{ translate($account->isTest() ? 'test' : 'live') }}</x-k.badge>
+            @if ($account->isGoverned && !$account->isVerified)<x-k.badge tone="warning">{{ translate('waits_for_a_check') }}</x-k.badge>@endif
             <x-k.badge :tone="$isOn ? 'success' : 'neutral'">{{ translate($isOn ? 'it_is_on' : 'it_is_off') }}</x-k.badge>
         </header>
 
@@ -56,6 +57,21 @@
             @endif
         </div>
 
+        @if ($account->isGoverned && !$account->isVerified)
+            <p class="k-pay-note"><x-k.icon name="alert" :size="17" /><span>{{ translate('it_takes_no_payment_until_its_provider_or_a_person_says_that_these_keys_are_of_this_merchant') }}</span></p>
+            @if ($mayConfirm[$id])
+                <details class="k-account__keys">
+                    <summary>{{ translate('confirm_it_yourself') }}</summary>
+                    <form action="{{ route('admin.payments.gateways.accounts.confirm', ['account' => $id]) }}" method="post" autocomplete="off">
+                        @csrf
+                        <p class="k-pay-quiet">{{ translate('do_this_only_after_you_saw_this_merchant_in_the_page_of_the_provider') }}</p>
+                        <x-k.step-up id="confirm-{{ $id }}" class="k-pay-sure" />
+                        <x-k.button type="submit" variant="primary">{{ translate('these_keys_are_of_this_merchant') }}</x-k.button>
+                    </form>
+                </details>
+            @endif
+        @endif
+
         @if ($mayWriteKeys[$id])
             <details class="k-account__keys">
                 <summary>{{ translate('change_the_name_or_the_keys') }}</summary>
@@ -64,6 +80,7 @@
                     <div class="k-pay-fields">
                         <x-k.field :label="translate('name_of_the_account')" for="account-{{ $id }}-label" required><input class="form-control" id="account-{{ $id }}-label" name="label" maxlength="120" required value="{{ $account->label }}"></x-k.field>
                         @include('admin-views.payments.gateways.sections._keys', ['formId' => "account-$id", 'held' => $account->keysHeld])
+                        <label class="k-pay-tick"><input class="form-check-input" type="checkbox" name="is_shared_outside" value="1" @checked($account->isSharedOutside)><span>{{ translate('this_account_also_takes_payments_for_another_shop_or_program') }}</span></label>
                     </div>
                     <x-k.step-up id="account-{{ $id }}" action="credential_change" class="k-pay-sure" />
                     <x-k.button type="submit" variant="primary">{{ translate('save_the_keys_now') }}</x-k.button>
@@ -107,7 +124,9 @@
                         </select>
                     </x-k.field>
                 @endif
+                <x-k.field :label="translate('number_of_the_merchant_at_the_provider')" for="new-merchant" :hint="translate('leave_it_empty_where_the_provider_tells_it_by_itself')"><input class="form-control" id="new-merchant" name="external_merchant" maxlength="120" dir="ltr" value="{{ old('external_merchant') }}"></x-k.field>
                 @include('admin-views.payments.gateways.sections._keys', ['formId' => 'new', 'held' => []])
+                        <label class="k-pay-tick"><input class="form-check-input" type="checkbox" name="is_shared_outside" value="1" @checked(old('is_shared_outside'))><span>{{ translate('this_account_also_takes_payments_for_another_shop_or_program') }}</span></label>
             </div>
             <x-k.step-up id="new-account" action="credential_change" class="k-pay-sure" />
             <div class="k-pay-keep"><p>{{ translate('a_new_account_is_off_and_serves_no_market') }}</p><x-k.button type="submit" variant="primary">{{ translate('open_an_account') }}</x-k.button></div>
