@@ -2487,6 +2487,8 @@ POST vendor/wholesale/{group}/sheet | vendor.wholesale.import
 - The last two pages of shipping (a parcel booked at the company, and who brings a return back): at the end of `docs/commerce/logistics-pages.md`.
 - JuvLab's app: `assets/language/fr.json` and `it.json`, line `present_password`, `credential-literal`. It is the name of a field in French and Italian. The same line stood on its
   `main` before; the file was put into the order of the English one, so the scan reads it as new.
+- The seller app of Dar Al Arous: `tool/start_limits.json`, `assets_kb` 11177 to 11382. Its `main` holds 11371 already; the new words of this work are the other 11.
+- The seller apps of JuvLab, CartSyria and Dar Al Arous, `the build number only goes up`, and the versions every shop app holds against its floor: the owner sets the versions, nothing is proposed.
 
 ## C. Not a line but a choice
 
