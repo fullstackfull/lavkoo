@@ -104,9 +104,6 @@ class TheBillOfFeesInOdooTest extends SettlementTestCase
     #[DataProvider('releasesAtHand')]
     public function test_a_line_of_the_bank_is_read_once(string $release): void
     {
-        if (!$this->isReal()) {
-            $this->markTestSkipped('The simulator does not work out account.bank.statement.line.amount_currency yet; asked of the lab. It is read from a real Odoo.');
-        }
         $scope = $this->stand($release);
         $hand = $this->hand('catalogue');
         $journal = $hand->create('account.journal', ['name' => 'Bank of the test', 'type' => 'bank', 'code' => 'T' . random_int(100, 999), 'company_id' => $scope->companyId]);

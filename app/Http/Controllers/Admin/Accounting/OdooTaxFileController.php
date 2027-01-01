@@ -55,7 +55,7 @@ class OdooTaxFileController extends Controller
             'companies' => $this->companies->all(),
             'entity' => $entity,
             'switches' => collect(TaxSwitches::ALL)->mapWithKeys(fn (string $ability): array => [$ability => $this->switches->isOn($ability, $entity->id)]),
-            'answers' => $this->policies->of($entity->id),
+            'dayOfASale' => $this->policies->dayOf($entity->id),
             'registrations' => OdooTaxRegistration::query()->where('legal_entity_id', $entity->id)->orderByDesc('begins_on')->get(),
             'rules' => $rules,
             'drawn' => $rules->sortBy(static fn (OdooTaxRule $rule): int => $rule->decides() ? 0 : 1)->take(self::DRAWN),

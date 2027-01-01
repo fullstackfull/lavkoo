@@ -28029,7 +28029,7 @@ return [
 	'tax_turn_on' => 'Turn on',
 	'tax_turn_off' => 'Turn off',
 	'tax_answers' => 'What only the company can answer',
-	'tax_answers_help' => 'Ask your accountant. While a question has no answer, the lines it touches stay undecided.',
+	'tax_answers_help' => 'Ask your accountant. Until you choose, the day of the order counts.',
 	'tax_not_answered' => 'Not answered',
 	'tax_answer_day' => 'On which day is a sale taxed',
 	'tax_answer_day_help' => 'The day chooses the rule and the rate.',

@@ -6,6 +6,7 @@ use App\Enums\Odoo\TaxDirection;
 use App\Enums\Odoo\TaxTreatment;
 use App\Models\LegalEntity;
 use App\Models\OdooTaxDecision;
+use App\Models\OdooTaxPartySeat;
 use App\Models\OperationalCostInvoiceItem;
 use App\Models\SupplierBill;
 use App\Models\SupplierBillShare;
@@ -18,6 +19,7 @@ use App\Services\Odoo\Taxes\Sources\GoodsClasses;
 use App\Services\Odoo\Taxes\TaxDesk;
 use App\Services\Odoo\Taxes\TaxSwitches;
 use App\Services\Odoo\Taxes\Ties\TaxesOfADocument;
+use App\Services\Odoo\Taxes\Who\PartySeats;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Collection;
@@ -38,6 +40,7 @@ class TaxesOfABill
         private readonly TaxesOfADocument $taxes,
         private readonly GoodsClasses $classes,
         private readonly StorefrontCurrency $currencies,
+        private readonly PartySeats $seats,
     ) {
     }
 
@@ -87,10 +90,11 @@ class TaxesOfABill
         $invoice = $bill->invoice;
         $country = LegalEntity::query()->whereKey($bill->legal_entity_id)->value('country');
         $decimals = $this->currencies->decimalsOf($invoice->currency);
+        $from = $this->seats->countryOf(party: OdooTaxPartySeat::SUPPLIER, partyId: $bill->supplier_id);
         $shares = $this->sharesOf($bill);
         $classes = $this->classes->of(legalEntityId: (int) $bill->legal_entity_id, country: (string) $country, productIds: $shares->flatten()->pluck('line.product_id')->filter()->unique()->values()->all());
 
-        return $invoice->items->map(function (OperationalCostInvoiceItem $item) use ($bill, $invoice, $country, $decimals, $shares, $classes): TaxQuestion {
+        return $invoice->items->map(function (OperationalCostInvoiceItem $item) use ($bill, $invoice, $country, $decimals, $shares, $classes, $from): TaxQuestion {
             $parts = $shares->get($item->id, collect());
 
             return new TaxQuestion(
@@ -107,11 +111,12 @@ class TaxesOfABill
                 chargedTax: (string) Money::of($item->tax_amount ?? 0)->abs(),
                 quantity: (string) Money::of($item->quantity ?? 1),
                 facts: [
+                    'from' => $from,
                     'to' => $this->theOne($parts->map(static fn (SupplierBillShare $share): ?string => $share->line->directOrder->storefront_country ?: null)),
                     'goods_class' => $this->theOne($parts->map(static fn (SupplierBillShare $share): ?string => $classes[(int) $share->line->product_id] ?? null)),
                     'role' => 'own_goods',
                 ],
-                evidence: ['source' => 'supplier_bills', 'company' => 'supplier_bills.legal_entity_id', 'day' => 'the date the supplier wrote on the bill', 'destination' => 'direct_orders.storefront_country'],
+                evidence: ['source' => 'supplier_bills', 'company' => 'supplier_bills.legal_entity_id', 'day' => 'the date the supplier wrote on the bill', 'destination' => 'direct_orders.storefront_country', 'origin' => 'the country written for the supplier'],
             );
         })->values()->all();
     }
