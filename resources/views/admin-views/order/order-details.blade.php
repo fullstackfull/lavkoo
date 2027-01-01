@@ -79,6 +79,7 @@
             @endif
         </div>
     </div>
+    @include('admin-views.odoo.matching._papers', ['type' => 'order', 'record' => $order['id']])
 </div>
 
 @include('admin-views.order.partials.details._windows')
