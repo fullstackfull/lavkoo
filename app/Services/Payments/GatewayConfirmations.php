@@ -4,6 +4,7 @@ namespace App\Services\Payments;
 
 use App\Models\PaymentRequest;
 use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\Engine\EngineTables;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -65,20 +66,44 @@ class GatewayConfirmations
      * the register: the confirmation has settled a payment before and settles no second one.
      *
      * Call inside the transaction that settles, so that a settlement which does not finish takes its entry with it.
+     *
+     * Where the provider numbers its payments inside one merchant, `environment` and `merchant` say which one, and the same number of another merchant is
+     * another payment (docs/payments/PROGRAM.md, rule 8). A row that names no merchant holds its number for all of them, whichever of the two came first.
      */
-    public function hold(string $gateway, string $reference, string $paymentId): bool
+    public function hold(string $gateway, string $reference, string $paymentId, string $environment = '', string $merchant = ''): bool
     {
         if (!Schema::hasTable(self::TABLE)) {
             return true;
         }
 
-        $held = DB::table(self::TABLE)->insertOrIgnore(['gateway' => $gateway, 'reference' => $reference, 'payment_request_id' => $paymentId, 'created_at' => now()]) === 1;
+        $key = ['gateway' => $gateway, 'reference' => $reference];
+        $scope = $merchant === '' ? [] : ['environment' => $environment, 'merchant' => $merchant];
+        $held = DB::table(self::TABLE)->insertOrIgnore($key + ['payment_request_id' => $paymentId, 'created_at' => now()] + $scope) === 1;
+
+        if ($held && $this->isHeldInAnotherScope(key: $key, isScoped: $scope !== [])) {
+            DB::table(self::TABLE)->where($key + ['payment_request_id' => $paymentId])->delete();
+            $held = false;
+        }
 
         if (!$held) {
             Log::critical('gateway.confirmation_presented_again', ['gateway' => $gateway, 'reference' => $reference, 'payment' => $paymentId]);
         }
 
         return $held;
+    }
+
+    /**
+     * Does a row the unique key lets pass stand against it: one that names no merchant, or, for a confirmation that names none, any at all?
+     *
+     * @param array{gateway: string, reference: string} $key
+     */
+    private function isHeldInAnotherScope(array $key, bool $isScoped): bool
+    {
+        if (!app(EngineTables::class)->hasColumn(self::TABLE, 'merchant')) {
+            return false;
+        }
+
+        return DB::table(self::TABLE)->where($key)->where('merchant', $isScoped ? '=' : '<>', '')->exists();
     }
 
     /** @param numeric-string|int|float $minorUnits */

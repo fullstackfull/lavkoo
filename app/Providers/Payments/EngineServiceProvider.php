@@ -2,14 +2,38 @@
 
 namespace App\Providers\Payments;
 
+use App\Http\Controllers\Payment_Methods\PaymentAttemptController;
+use App\Services\Payments\Engine\Attempts\AttemptRegister;
+use App\Services\Payments\Engine\ConnectorRegistry;
+use App\Services\Payments\Engine\Contracts\PaymentAttempts;
+use App\Services\Payments\Engine\Contracts\PaymentConnectors;
+use App\Services\Payments\Engine\Contracts\RoutesPayments;
+use App\Services\Payments\Engine\Routing\PaymentRouter;
+use App\Services\Payments\Engine\StartsAPayment;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 /** Payments: accounts, assignments, who sells, the choice, attempts, versions of the settings, moving over from the old ones. */
 class EngineServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->singleton(PaymentConnectors::class, static fn (Application $app): ConnectorRegistry => new ConnectorRegistry(
+            tagged: $app->tagged('payments.connectors'),
+            described: $app->tagged('payments.gateways'),
+        ));
+        $this->app->singleton(RoutesPayments::class, PaymentRouter::class);
+        $this->app->singleton(AttemptRegister::class);
+        $this->app->alias(AttemptRegister::class, PaymentAttempts::class);
+    }
+
     public function boot(): void
     {
         Route::middleware('web')->group(base_path('routes/admin/payments/engine.php'));
+        Route::middleware(['web', 'throttle:public-payment-endpoints'])->prefix('pay/attempt')->whereUuid('attempt')->group(static function (): void {
+            Route::get('{attempt}', [PaymentAttemptController::class, 'start'])->name(StartsAPayment::START);
+            Route::match(['get', 'post'], '{attempt}/back', [PaymentAttemptController::class, 'return'])->name(StartsAPayment::RETURN);
+        });
     }
 }
