@@ -126,9 +126,9 @@ final readonly class TellsExpenses implements DeclaresOdooWrites, TellsOdoo
         if ($document === null || $document->model !== CreateSupplierBill::MODEL || $expense->posting_state === PostingState::Posted) {
             return;
         }
-        // Odoo rounds and taxes by its own rules, and what it made of the bill is what would be entered.
-        if ($this->inOdoo->totalThere(scope: $scope, document: $document)?->equals((string) $expense->total) !== true) {
-            $this->holdBack(expense: $expense, reason: 'expense_odoo_holds_another_amount', isSending: false);
+        $hindrance = $this->inOdoo->mayNotBePosted(scope: $scope, expense: $expense, document: $document);
+        if ($hindrance !== null) {
+            $this->holdBack(expense: $expense, reason: $hindrance['reason'], isSending: false, named: $hindrance['named']);
 
             return;
         }

@@ -24,7 +24,7 @@ enum ExpenseState: string
 
     public function label(): string
     {
-        return translate('expense_state_' . $this->value);
+        return translate('expense_status_' . $this->value);
     }
 
     public function tone(): string

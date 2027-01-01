@@ -36,6 +36,8 @@ final readonly class ExpenseInOdoo
     public const SUPPLIER = 'supplier';
     public const EMPLOYEE = 'employee';
 
+    private const CLOSING_DAYS = ['fiscalyear_lock_date', 'tax_lock_date', 'purchase_lock_date', 'hard_lock_date'];
+
     public function __construct(
         private PolicyBook $policies,
         private LinkBook $links,
@@ -43,6 +45,7 @@ final readonly class ExpenseInOdoo
         private ExpenseMoney $money,
         private ExpensePapers $papers,
         private NamesReferences $references,
+        private ExpenseTaxes $taxes,
     ) {
     }
 
@@ -67,12 +70,37 @@ final readonly class ExpenseInOdoo
         return substr($this->markOf(scope: $scope, expenseId: 0), 0, -1);
     }
 
-    /** The sum the document has in Odoo; null when it is not there. */
-    public function totalThere(OdooScope $scope, RemoteRef $document): ?Money
+    /**
+     * Why the draft may not be entered as it stands, or null.
+     *
+     * Odoo taxes and rounds by its own rules, and moves a bill of a closed period to a later month without a word. So its sum and its month are read before, and the closing days of the company with them.
+     *
+     * @return array{reason: string, named: array<string, string>}|null
+     */
+    public function mayNotBePosted(OdooScope $scope, ShopExpense $expense, RemoteRef $document): ?array
     {
-        $there = $this->odoo->one(scope: $scope, ref: $document, fields: ['amount_total']);
+        $there = $this->odoo->one(scope: $scope, ref: $document, fields: ['amount_total', 'date']);
+        if ($there === null || !Money::of((string) $there->values['amount_total'])->equals((string) $expense->total)) {
+            return ['reason' => 'expense_odoo_holds_another_amount', 'named' => []];
+        }
+        $day = ($expense->served_on ?? $expense->issued_on)->toDateString();
+        $closed = $this->closedUntil(scope: $scope);
+        $booked = (string) $there->values['date'];
+        $isMoved = substr($booked, 0, 7) !== substr($day, 0, 7);
 
-        return $there === null ? null : Money::of((string) $there->values['amount_total']);
+        return $isMoved || ($closed !== null && $day <= $closed)
+            ? ['reason' => 'expense_odoo_the_period_is_closed', 'named' => [':day' => $day]]
+            : null;
+    }
+
+    private function closedUntil(OdooScope $scope): ?string
+    {
+        // Which of them a server has differs by release.
+        $fields = array_values(array_filter(self::CLOSING_DAYS, fn (string $field): bool => $this->odoo->has(scope: $scope, model: 'res.company', fields: [$field])));
+        $company = $fields === [] ? null : $this->odoo->one(scope: $scope, ref: new RemoteRef(model: 'res.company', id: $scope->companyId), fields: $fields);
+        $days = array_filter($company?->values ?? [], static fn (mixed $day, string $field): bool => in_array($field, $fields, true) && is_string($day) && $day !== '', ARRAY_FILTER_USE_BOTH);
+
+        return $days === [] ? null : max($days);
     }
 
     public static function refOf(ShopExpense $expense): LocalRef
@@ -131,6 +159,7 @@ final readonly class ExpenseInOdoo
         if ($partner === null) {
             throw new ExpenseRefusedException(reason: 'expense_odoo_no_partner');
         }
+        $decided = $this->decidedTaxes(scope: $scope, expense: $expense);
         $journal = $this->mapped(scope: $scope, setting: 'journals', key: (string) $expense->journal) ?? ExpenseWrite::idOf($this->setting(scope: $scope, name: 'journal'));
         if ($journal === null) {
             throw new ExpenseRefusedException(reason: 'expense_odoo_no_journal');
@@ -148,7 +177,8 @@ final readonly class ExpenseInOdoo
             'ref' => $expense->document_number ?? $expense->name(),
             'payment_reference' => $expense->settlement_reference,
             'invoice_origin' => $this->markOf(scope: $scope, expenseId: $expense->id),
-            'invoice_line_ids' => array_map(static fn (array $line): array => [0, 0, $line], $this->linesOf(scope: $scope, expense: $expense)),
+            'invoice_line_ids' => array_map(static fn (array $line): array => [0, 0, $line], $this->linesOf(scope: $scope, expense: $expense, decided: $decided)),
+            'fiscal_position_id' => $decided['position'] ?? null,
         ], static fn (mixed $value): bool => $value !== null), total: (string) $expense->total);
     }
 
@@ -164,6 +194,12 @@ final readonly class ExpenseInOdoo
         }
         $partner = $expense->supplier_id === null ? null : $this->links->remoteOf(scope: $scope, local: new LocalRef(type: self::SUPPLIER, id: (string) $expense->supplier_id), model: 'res.partner');
         $distribution = $this->distribution(scope: $scope, expense: $expense);
+        $decided = $this->decidedTaxes(scope: $scope, expense: $expense);
+        $taxes = $decided === null ? [$this->taxesOf(scope: $scope, expense: $expense)] : array_values(array_unique(array_column($decided['lines'], 'tax_ids'), SORT_REGULAR));
+        if (count($taxes) > 1) {
+            // One expense of Odoo is one line, and has the taxes of one.
+            throw new ExpenseRefusedException(reason: 'expense_odoo_taxes_of_several_kinds');
+        }
 
         return new CreateEmployeeExpense(scope: $scope, local: self::refOf(expense: $expense), values: array_filter([
             'name' => $expense->description ?? $expense->party_name,
@@ -175,7 +211,7 @@ final readonly class ExpenseInOdoo
             'total_amount_currency' => $this->written(amount: (string) $expense->total, currency: $expense->currency),
             'payment_mode' => 'own_account',
             'account_id' => $this->accountOf(scope: $scope, expense: $expense),
-            'tax_ids' => [[6, 0, $this->taxesOf(scope: $scope, expense: $expense)]],
+            'tax_ids' => [[6, 0, $taxes[0]]],
             'analytic_distribution' => $distribution === [] ? null : $distribution,
             'description' => $this->markOf(scope: $scope, expenseId: $expense->id),
             // Odoo 17 knows no vendor on it.
@@ -183,11 +219,15 @@ final readonly class ExpenseInOdoo
         ], static fn (mixed $value): bool => $value !== null));
     }
 
-    /** @return list<array<string, mixed>> */
-    private function linesOf(OdooScope $scope, ShopExpense $expense): array
+    /** @param array{position: int|null, lines: list<array{name: string, price: string, tax_ids: list<int>}>}|null $decided @return list<array<string, mixed>> */
+    private function linesOf(OdooScope $scope, ShopExpense $expense, ?array $decided): array
     {
         $distribution = $this->distribution(scope: $scope, expense: $expense);
         $common = ['account_id' => $this->accountOf(scope: $scope, expense: $expense)] + ($distribution === [] ? [] : ['analytic_distribution' => $distribution]);
+        if ($decided !== null) {
+            // The tie says what of a tax comes back, so the part that does not is no line of its own here.
+            return array_map(fn (array $line): array => ['name' => $line['name'], 'quantity' => '1', 'price_unit' => $this->written(amount: $line['price'], currency: $expense->currency), 'tax_ids' => [[6, 0, $line['tax_ids']]]] + $common, $decided['lines']);
+        }
         $taxed = $common + ['tax_ids' => [[6, 0, $this->taxesOf(scope: $scope, expense: $expense)]]];
         $written = fn (string $amount): string => $this->written(amount: $amount, currency: $expense->currency);
         $lines = $expense->lines->isEmpty()
@@ -213,6 +253,17 @@ final readonly class ExpenseInOdoo
             ?? throw new ExpenseRefusedException(reason: 'expense_odoo_no_account', facts: [':kind' => $expense->nature->isRunningCost() ? $expense->category->label() : $expense->nature->label()]);
     }
 
+    /** @return array{position: int|null, lines: list<array{name: string, price: string, tax_ids: list<int>}>}|null */
+    private function decidedTaxes(OdooScope $scope, ShopExpense $expense): ?array
+    {
+        $decided = $this->taxes->decided(scope: $scope, expense: $expense);
+        if ($decided !== null && Money::of((string) $expense->tax_recoverable)->isPositive()) {
+            $this->thatComeBack(scope: $scope, taxes: array_values(array_unique(array_merge(...array_column($decided['lines'], 'tax_ids')))));
+        }
+
+        return $decided;
+    }
+
     /** @return list<int> */
     private function taxesOf(OdooScope $scope, ShopExpense $expense): array
     {
@@ -221,12 +272,17 @@ final readonly class ExpenseInOdoo
         }
 
         $tax = ExpenseWrite::idOf($this->setting(scope: $scope, name: 'purchase_tax')) ?? throw new ExpenseRefusedException(reason: 'expense_odoo_no_tax');
-        // A tax without an account of its own is booked as part of the cost (`account_tax.py`, `use_in_tax_closing`), and would not come back.
+        return $this->thatComeBack(scope: $scope, taxes: [$tax]);
+    }
+
+    /** A tax without an account of its own is booked as part of the cost (`account_tax.py`, `use_in_tax_closing`), and would not come back. @param list<int> $taxes @return list<int> */
+    private function thatComeBack(OdooScope $scope, array $taxes): array
+    {
         $comesBack = $this->odoo->count(scope: $scope, model: 'account.tax.repartition.line', where: [
-            ['tax_id', '=', $tax], ['document_type', '=', 'invoice'], ['repartition_type', '=', 'tax'], ['use_in_tax_closing', '=', true],
+            ['tax_id', 'in', $taxes], ['document_type', '=', 'invoice'], ['repartition_type', '=', 'tax'], ['use_in_tax_closing', '=', true],
         ]) > 0;
 
-        return $comesBack ? [$tax] : throw new ExpenseRefusedException(reason: 'expense_odoo_tax_does_not_come_back');
+        return $comesBack ? $taxes : throw new ExpenseRefusedException(reason: 'expense_odoo_tax_does_not_come_back');
     }
 
     /** What of the cost each analytic account bears, in percent. The part of another company is no analytic part of this one. @return array<string, float> */

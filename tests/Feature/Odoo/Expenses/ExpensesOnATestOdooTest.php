@@ -17,6 +17,7 @@ use App\Services\Accounting\Odoo\OdooClient;
 use App\Services\Accounting\Odoo\OdooTransport;
 use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Contracts\ReadsOdoo;
+use App\Services\Odoo\Contracts\Scopes;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\MatchingPeriod;
 use App\Services\Odoo\Data\MatchingRow;
@@ -32,12 +33,16 @@ use App\Services\Odoo\Expenses\ExpenseRows;
 use App\Services\Odoo\Expenses\ExpenseSending;
 use App\Services\Odoo\Expenses\ExpenseSettings;
 use App\Services\Odoo\Expenses\Writes\CreateEmployeeExpense;
+use App\Services\Odoo\Taxes\TaxPolicies;
+use App\Services\Odoo\Taxes\TaxSwitches;
+use App\Services\Odoo\Taxes\Ties\OdooTaxBook;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\BuildsOdooWorld;
+use Tests\Support\BuildsTaxFiles;
 use Tests\Support\Odoo\OpensOdooScopes;
 
 /**
@@ -50,6 +55,7 @@ use Tests\Support\Odoo\OpensOdooScopes;
 class ExpensesOnATestOdooTest extends ExpensesTestCase
 {
     use BuildsOdooWorld;
+    use BuildsTaxFiles;
     use OpensOdooScopes;
 
     /** @var array<string, mixed> */
@@ -80,7 +86,7 @@ class ExpensesOnATestOdooTest extends ExpensesTestCase
             'journal' => $this->idOf('account.journal', [['type', '=', 'purchase']]),
             'purchase_tax' => $this->taxThatComesBack(),
             'expense_product' => $this->lab['products']['expense'],
-            'accounts' => array_fill_keys(['rent', 'employee_claims'], $this->idOf('account.account', [['account_type', '=', 'expense']])),
+            'accounts' => array_fill_keys(['rent', 'employee_claims', 'packaging'], $this->idOf('account.account', [['account_type', '=', 'expense']])),
             'analytics' => ['department:Shop' => $this->lab['analytic'][0], 'department:Store' => $this->lab['analytic'][1]],
         ]]);
         $links = app(LinkBook::class);
@@ -154,6 +160,48 @@ class ExpensesOnATestOdooTest extends ExpensesTestCase
 
         $expense = ShopExpense::query()->where('document_number', $number)->sole();
         $this->assertSame(['55.000000', '5.000000', 'telecoms', ExpenseSource::Odoo, SendingState::FromOdoo, PostingState::Posted], [$expense->total, $expense->tax_recoverable, $expense->category->value, $expense->source, $expense->sending_state, $expense->posting_state]);
+    }
+
+    public function test_a_bill_of_a_closed_period_stays_a_draft(): void
+    {
+        $expense = $this->approved(['net' => '100', 'tax_recoverable' => '10', 'issued_on' => '2026-06-15', 'due_on' => '2026-07-15']);
+        app(ExpenseSending::class)->send($expense, $this->admin(self::MANAGER));
+        $this->tellAndHear();
+        $this->assertSame(SendingState::Sent, $expense->refresh()->sending_state, $this->reasons());
+        app(ExpenseSending::class)->post($expense, $this->admin(self::DIRECTOR));
+        $this->tellAndHear();
+
+        $bill = app(LinkBook::class)->remoteOf($this->scope, new LocalRef('expense', (string) $expense->id), 'account.move');
+        $this->assertSame('draft', app(ReadsOdoo::class)->one($this->scope, $bill, ['state'])->values['state'], $this->reasons());
+        $this->assertSame(PostingState::NotPosted, $expense->refresh()->posting_state);
+        $this->assertStringContainsString('2026-06-15', (string) $expense->moments()->where('what', 'held_back')->sole()->said());
+    }
+
+    public function test_the_taxes_the_shop_decided_go_with_the_lines(): void
+    {
+        $this->buildTaxTables();
+        $this->taxesAreOn(self::COMPANY, TaxSwitches::DECIDE, TaxSwitches::HOLD);
+        app(TaxPolicies::class)->save(legalEntityId: self::COMPANY, answers: ['side' => TaxPolicies::SHOP]);
+        $this->registeredFor(['country' => 'SA', 'currency' => 'SAR']);
+        $rounding = $this->read('res.company', [], ['tax_calculation_rounding_method'])[0]->values['tax_calculation_rounding_method'] === 'round_globally' ? 'document' : 'line';
+        $rule = $this->taxRule(['country' => 'SA', 'direction' => 'purchase', 'deductible_percent' => '100', 'rounding' => $rounding]);
+        $tax = $this->taxThatComesBack();
+        DB::table('odoo_scopes')->update(['legal_entity_id' => self::COMPANY]);
+        $scope = app(Scopes::class)->byId($this->scope->id);
+        $this->assertSame([], app(OdooTaxBook::class)->tie(scope: $scope, rule: $rule, taxId: $tax, positionId: null, by: 1)?->differences);
+
+        $expense = $this->approved(['category' => 'packaging', 'net' => '100', 'discount' => '10', 'tax_recoverable' => '9', 'issued_on' => today()->toDateString(), 'due_on' => null, 'lines' => [
+            ['description' => 'Boxes', 'quantity' => '2', 'unit_price' => '33.33'], ['description' => 'Tape', 'quantity' => '1', 'unit_price' => '33.34'],
+        ]]);
+        app(ExpenseSending::class)->send($expense, $this->admin(self::MANAGER));
+        $this->tellAndHear();
+        $this->tellAndHear();
+
+        $this->assertSame([SendingState::Sent, '99.000000'], [$expense->refresh()->sending_state, $expense->odoo_total], $this->reasons());
+        $bill = app(LinkBook::class)->remoteOf($scope, new LocalRef('expense', (string) $expense->id), 'account.move');
+        $lines = $this->read('account.move.line', [['move_id', '=', $bill->id], ['display_type', '=', 'product']], ['price_subtotal', 'tax_ids']);
+        $this->assertEqualsCanonicalizing([59.99, 30.01], array_map(static fn (RemoteRecord $line): float => (float) $line->values['price_subtotal'], $lines));
+        $this->assertSame([[$tax], [$tax]], array_map(static fn (RemoteRecord $line): array => $line->values['tax_ids'], $lines));
     }
 
     /** The taxes of the lab have no account of their own, and Odoo books such a tax as part of the cost. */
