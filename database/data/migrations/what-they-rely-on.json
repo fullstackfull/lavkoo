@@ -3394,6 +3394,15 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_08_01_100960_let_two_people_decide_about_money_put_aside": {
+        "creates": [
+            "payment_attempt_decisions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_08_02_100000_create_the_drafts_of_the_payment_settings": {
         "creates": [
             "payment_settings_drafts",

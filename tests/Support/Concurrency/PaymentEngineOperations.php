@@ -7,6 +7,7 @@ use App\Exceptions\StalePaymentSettingsException;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentSettingsVersion;
 use App\Services\Payments\Engine\Attempts\AsksTheProvider;
+use App\Services\Payments\Engine\Attempts\DecidesMoneyPutAside;
 use App\Services\Payments\Engine\Attempts\GivesMoneyBack;
 use App\Services\Payments\Engine\Attempts\RefundAsked;
 use App\Services\Payments\Engine\ConnectorRegistry;
@@ -60,6 +61,21 @@ final class PaymentEngineOperations
         app(AsksTheProvider::class)->read(attemptId: $attempt->id);
 
         return ['carried_out' => array_sum(CountsWhatWasPaidFor::$times)];
+    }
+
+    /** @param array{config: array<string, mixed>, decision: int, by: int} $args @return array{carried_out: int, refusal: ?string} */
+    public static function agreeAboutMoneyPutAside(array $args): array
+    {
+        self::connector(args: $args);
+        class_exists(CountsWhatWasPaidFor::class);
+        $refusal = null;
+        try {
+            app(DecidesMoneyPutAside::class)->agree(decisionId: $args['decision'], by: $args['by']);
+        } catch (DomainException $refused) {
+            $refusal = $refused->getMessage();
+        }
+
+        return ['carried_out' => array_sum(CountsWhatWasPaidFor::$times), 'refusal' => $refusal];
     }
 
     /** @param array{config: array<string, mixed>, attempt: string, amount: string, as: string} $args @return array{sent: int, refusal: ?string} */

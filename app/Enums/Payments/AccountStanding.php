@@ -15,6 +15,7 @@ enum AccountStanding: string
     case CONNECTOR_NEEDS_AN_UPDATE = 'the_connector_needs_an_update';
     case KEYS_ARE_MISSING = 'keys_of_this_account_are_missing';
     case ADDRESS_IS_MISSING = 'the_address_of_the_contract_with_the_provider_is_missing';
+    case TERMINAL_NOT_RECORDED = 'the_currency_and_the_unit_of_the_terminal_are_not_recorded_as_its_provider_needs_them';
     case CONTRACT_NOT_IN_FORCE = 'the_contract_is_not_in_force_today';
     case NOT_PROVED = 'the_provider_did_not_confirm_this_country';
     case NOTHING_IN_COMMON = 'the_contract_and_the_assignment_open_nothing_together';
@@ -32,6 +33,7 @@ enum AccountStanding: string
             ExclusionReason::CONNECTOR_TOO_OLD, ExclusionReason::NO_CONNECTOR => self::CONNECTOR_NEEDS_AN_UPDATE,
             ExclusionReason::MISSING_CREDENTIALS => self::KEYS_ARE_MISSING,
             ExclusionReason::ADDRESS_OF_THE_CONTRACT => self::ADDRESS_IS_MISSING,
+            ExclusionReason::TERMINAL_NOT_RECORDED => self::TERMINAL_NOT_RECORDED,
             ExclusionReason::CONTRACT_NOT_IN_FORCE => self::CONTRACT_NOT_IN_FORCE,
             ExclusionReason::NOT_PROVED => self::NOT_PROVED,
             ExclusionReason::NO_ASSIGNMENT => self::NOT_ASSIGNED,

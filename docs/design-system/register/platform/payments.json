@@ -8,7 +8,7 @@
         "forms": [
             "admin.payments.gateways.accounts.store"
         ],
-        "fields": 24,
+        "fields": 25,
         "old look": 0,
         "state": "composed",
         "composed": "The first three steps of a contract on one sheet under a stepper, with the country of the shop suggested and the keys written once"
@@ -23,7 +23,7 @@
             "admin.payments.gateways.accounts.contract",
             "admin.payments.gateways.accounts.contract.write"
         ],
-        "fields": 27,
+        "fields": 28,
         "old look": 0,
         "state": "composed",
         "composed": "One contract under its stepper: how it stands in each shop, the three answers of a test with a basket, and the sheet of what it allows"
@@ -142,6 +142,22 @@
         "old look": 0,
         "state": "composed",
         "composed": "What the customer reads on paper, and beside it the account, the fee and why each other way is left out"
+    },
+    "resources/views/admin-views/payments/gateways/put-aside.blade.php": {
+        "name": "Put aside",
+        "kind": "page",
+        "windows": [
+            "agree-{{ $decision->id }}"
+        ],
+        "forms": [
+            "admin.payments.gateways.put-aside.agree",
+            "admin.payments.gateways.put-aside.drop",
+            "admin.payments.gateways.put-aside.write"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each payment that did not fit on a sheet of its own with the sum at its head, why it stands aside, and two drawers: it is the money of this order, or it is not"
     },
     "resources/views/admin-views/payments/gateways/refunds.blade.php": {
         "name": "Refunds",

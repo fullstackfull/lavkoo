@@ -93,6 +93,7 @@ final class MtnCashConnector implements PaymentConnector, CountsAsItsAccount, St
             currencies: [self::CURRENCY => ['places' => self::PLACES, 'step' => 1]],
             referenceScope: 'merchant',
             limit: 'mtn_cash_asks_for_a_code_by_sms_and_gives_nothing_back_by_itself',
+            namesNoCurrency: true,
         );
     }
 

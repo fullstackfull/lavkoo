@@ -9,6 +9,7 @@ use App\Enums\Payments\PaymentState;
 use App\Enums\Payments\RefundState;
 use App\Services\Localization\LanguageOfAFolder;
 use App\Services\Payments\Engine\AmountNotExact;
+use App\Services\Payments\Engine\Contracts\KnowsWhatItsTerminalTakes;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
@@ -33,7 +34,7 @@ use Illuminate\Http\Request;
  *
  * No description of Paymera's by Paymera was found. What is sent and read is what the integration that stood before sends and reads.
  */
-final class PaymeraConnector implements PaymentConnector
+final class PaymeraConnector implements PaymentConnector, KnowsWhatItsTerminalTakes
 {
     public const KEY = 'paymera';
 
@@ -67,6 +68,7 @@ final class PaymeraConnector implements PaymentConnector
             currencies: [self::CURRENCY => ['places' => 0, 'step' => 1]],
             referenceScope: 'merchant',
             limit: 'paymera_takes_whole_syrian_pounds_only_and_gives_nothing_back_by_itself',
+            namesNoCurrency: true,
         );
     }
 
@@ -206,8 +208,17 @@ final class PaymeraConnector implements PaymentConnector
     /** Why nothing may be sent through this terminal yet. */
     private function gapIn(AccountInUse $account): ?string
     {
+        return $this->canBeAsked(account: $account) ? $this->whatItsTerminalLacks(account: $account) : 'keys_missing';
+    }
+
+    public function isItsTerminalRecorded(AccountInUse $account): bool
+    {
+        return $this->whatItsTerminalLacks(account: $account) === null;
+    }
+
+    private function whatItsTerminalLacks(AccountInUse $account): ?string
+    {
         return match (true) {
-            !$this->canBeAsked(account: $account) => 'keys_missing',
             strtoupper(trim((string) $account->secret('terminal_currency'))) !== self::CURRENCY => 'terminal_currency_not_recorded_as_syp',
             trim((string) $account->secret('terminal_unit')) !== self::WHOLE_UNITS, trim((string) $account->secret('unit_proof')) === '' => 'terminal_unit_not_proven',
             default => null,

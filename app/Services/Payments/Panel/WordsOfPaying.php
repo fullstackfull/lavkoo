@@ -34,6 +34,22 @@ final class WordsOfPaying
         };
     }
 
+    /** Why money does not count as the money of its payment yet. */
+    public static function putAside(?string $why): string
+    {
+        return match ($why) {
+            'after_a_person_ended_it' => translate('the_money_came_after_this_payment_was_ended_by_hand'),
+            'amount_not_told' => translate('the_gateway_did_not_say_which_amount_or_currency_it_took'),
+            'another_amount' => translate('the_gateway_named_another_amount'),
+            'another_currency' => translate('the_gateway_named_another_currency'),
+            'another_environment' => translate('the_money_is_of_a_trial_or_the_payment_was_one'),
+            'another_merchant' => translate('the_money_went_to_another_merchant_account'),
+            'another_reference' => translate('the_gateway_named_another_payment'),
+            'reference_settled_another' => translate('this_number_belongs_to_another_payment'),
+            default => translate('the_gateway_gave_an_answer_a_person_has_to_read'),
+        };
+    }
+
     /** What a customer pays with. */
     public static function way(string $value): string
     {
@@ -109,6 +125,7 @@ final class WordsOfPaying
         return match ($value) {
             'account_not_verified' => translate('why_left_out_account_not_verified'),
             'address_of_the_contract' => translate('the_address_of_the_contract_with_the_provider_is_missing'),
+            'terminal_not_recorded' => translate('the_currency_and_the_unit_of_the_terminal_are_not_recorded_as_its_provider_needs_them'),
             'account_off' => translate('why_left_out_account_off'),
             'amount_above' => translate('why_left_out_amount_above'),
             'amount_below' => translate('why_left_out_amount_below'),
