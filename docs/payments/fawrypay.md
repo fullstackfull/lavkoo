@@ -12,13 +12,13 @@ One connector, key `fawrypay`, for every shop that has a contract with Fawry in 
 | Refund, whole and in part, of a number, a wallet, myFawry or a card | passed on the simulator |
 | The way a customer chose, each of the eight, from the choice to the money, and opened again | passed on the simulator, through the engine, on SQLite and MariaDB 10.11 |
 | Money settled without a person | passed on the simulator. Rests on "Currency" below, which the contract has to confirm |
-| Going to another way: the unpaid number is cancelled first | passed on the simulator. An order that is cancelled does not cancel its number yet: the engine does not ask for it |
+| Going to another way: the unpaid number is cancelled first | passed on the simulator. The same when its order is cancelled, or a person ends the payment |
 | The number on the customer's page | stopped because the waiting page does not show it yet. The part Doors reads `Attempt::$shown` |
 | Plans of the banks: read, with bank, months, limits and days | passed on the simulator, and shown nowhere yet |
 | Paying by a bank's plan | not supported: the documented call wants the card on our server, and no page of Fawry says that its hosted page takes a plan |
 | In a live shop | not switched on in production |
 
-**Next**: the number on the customer's page (Doors), the number ended with a cancelled order (engine), the owner's word on a longer hold of stock.
+**Next**: the number on the customer's page (Doors), and the hours the owner wants goods kept for a number.
 **First step for whoever goes on**: run `php vendor/bin/phpunit tests/Feature/PaymentEngine/Fawry`, then read "Decisions".
 
 ## Every way
@@ -49,8 +49,8 @@ States: «اختبار محلي» passed on the simulator · «Sandbox فعلي�
 - **"Made" is never "paid".** The sample answer to a new number says `orderStatus: PAID`. The answer to a start therefore never settles anything; only state V2 does.
 - **A notification is a hint.** Its signature is proved with the key of the account the address belongs to, then Fawry is asked. An answer about a payment is believed because we asked Fawry over TLS; its `messageSignature` is not checked again.
 - **Amounts**: `orderAmount` is compared. `paymentAmount` may hold Fawry's fee and is only kept.
-- **End and stock**: the number ends with the hold of the goods, or after `number_valid_minutes`, whichever is first. The shop holds goods for `minutes_held_while_paying`: 15 minutes unless set, 120 at most, 0 for never. An outlet may need longer than two hours. Money that comes after the hold is recorded, listed for a person, sends no parcel and is not given back by itself.
-- **Three different things**: `end()` cancels a number nobody paid, and lets go of money a bank only holds; a refund gives back money that was taken and is never made by `end()`. Afterwards Fawry is asked, and its answer counts: a number paid in the same moment is paid. Where Fawry does not answer, no other way is opened.
+- **End and stock**: the number ends with the hold of the goods, or after `number_valid_minutes`, whichever is first. The shop holds goods for `minutes_held_while_paying`: 15 minutes unless set, 120 at most, 0 for never. For an outlet, `hold_hours` of the way `pay_code` keeps them from 1 to 720 hours, and the number lives as long. Leave `number_valid_minutes` empty then, or it cuts both short. Money that comes after the hold is recorded, listed for a person, sends no parcel and is not given back by itself.
+- **Three different things**: `end()` cancels a number nobody paid, and lets go of money a bank only holds; a refund gives back money that was taken and is never made by `end()`. Afterwards Fawry is asked, and its answer counts: a number paid in the same moment is paid. Where Fawry does not answer, no other way is opened. The engine asks for it when the customer takes another way, when the order is cancelled, and when a person ends the payment; what could not be ended stays listed and is tried again.
 - **Opened again**: a number or a picture is shown again as it was. Of a page of Fawry the first order is cancelled before a second one is opened, where Fawry names its number.
 - **The number of a wallet** goes into the one call and is kept nowhere. The page shows its last two figures.
 - **A lender's money** is not given back through Fawry (`givesNothingBack`); the claim goes to a person.
@@ -92,8 +92,7 @@ What the promise rests on, read on 2027-01-01: the page "E-Wallet Payments" says
 
 ## Left with others
 
-- **Engine**: ending the number when its order is cancelled or a person ends the attempt.
-- **Engine and owner**: the longest hold of goods, 120 minutes today, becomes a setting.
+- **Owner**: how many hours goods are kept for a number (`hold_hours`). Nobody else can buy them meanwhile.
 - **Panel**: `pageOpens` is empty on purpose. No page says whether Fawry's card page offers instalments of banks by itself, and naming them would close cards altogether. The sentence in `limit` says what cannot be closed.
 
 ## What only the contract answers
@@ -112,7 +111,7 @@ What the promise rests on, read on 2027-01-01: the page "E-Wallet Payments" says
 1. فوري باي مغلقة في كل المتاجر. لا تظهر لأي زبون قبل أن تفتحها أنت.
 2. تحتاج عقدًا مع فوري. ستعطيك فوري كود التاجر والمفتاح السري. اكتبهما في صفحة الحساب في اللوحة فقط، ولا ترسلهما في محادثة.
 3. ابدأ بحساب تجريبي، ثم اضغط «تحقق». هذا لا ينشئ أي دفعة.
-4. رقم فوري يبقى صالحًا ما دامت البضاعة محجوزة. الحجز اليوم 15 دقيقة، وأطول مدة ساعتان. إذا أردت وقتًا أطول للزبون فأخبرنا.
+4. رقم فوري يبقى صالحًا ما دامت البضاعة محجوزة. الحجز المعتاد 15 دقيقة. إذا أردت وقتًا أطول للدفع في المنافذ فحدّد عدد الساعات لهذه الطريقة في الإعدادات، من ساعة إلى 720. لا يستطيع أحد شراء البضاعة المحجوزة طوال هذا الوقت.
 5. إذا دفع الزبون بعد انتهاء الوقت أو بعد إلغاء الطلب، يسجَّل المال وتظهر حالة عاجلة لموظف. لا يخرج طرد، ولا يعود المال وحده.
 6. إجابات فوري لا تذكر العملة، ونعتبرها بالجنيه المصري. اطلب من فوري تأكيد ذلك مكتوبًا قبل فتح الحساب.
 7. اطلب من فوري إجابات الأسئلة الثمانية أعلاه مكتوبة.
