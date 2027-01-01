@@ -48,7 +48,7 @@
                                     @endforeach
                                 </div>
                                 <label class="k-line-up__shown"><span class="visually-hidden">{{ translate('shown') }}: {{ $name }}</span>
-                                    <select class="form-select" name="rows[{{ $place->gateway }}][on]"><option value="">{{ translate('no_rule_here') }}</option><option value="1" @selected(($place->own['on'] ?? null) === true)>{{ translate('shown') }}</option><option value="0" @selected(($place->own['on'] ?? null) === false)>{{ translate('hidden') }}</option></select>
+                                    <select class="form-select" name="rows[{{ $place->gateway }}][on]"><option value="">{{ translate('shown') }}</option><option value="0" @selected(($place->own['on'] ?? null) === false)>{{ translate('hidden') }}</option></select>
                                 </label>
                                 <label class="k-line-up__first"><input class="form-check-input" type="radio" name="default" value="{{ $place->gateway }}" @checked($place->isDefault)><span>{{ translate('chosen_beforehand') }}</span></label>
                             </li>

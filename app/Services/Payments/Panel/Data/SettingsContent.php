@@ -17,6 +17,7 @@ use Brick\Math\BigDecimal;
  *  offers       "ziina|AE|*|*"     gateway, market, currency, channel ("*" for every one); on, position, is_default, name_ar, name_en, environment
  *
  * An assignment with no channel or no way serves none. In an offer a field that is null says nothing, and a wider row answers.
+ * An offer hides or says nothing: no row can show what another one hides, so "shown" is never written.
  */
 final readonly class SettingsContent
 {
@@ -148,7 +149,7 @@ final readonly class SettingsContent
         }
 
         $says = [
-            'on' => isset($row['on']) ? (bool) $row['on'] : null,
+            'on' => isset($row['on']) && !$row['on'] ? false : null,
             'position' => isset($row['position']) && (int) $row['position'] > 0 ? (int) $row['position'] : null,
             'is_default' => isset($row['is_default']) ? (bool) $row['is_default'] : null,
             'name_ar' => self::text($row['name_ar'] ?? null),

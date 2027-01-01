@@ -62,8 +62,8 @@ final class WordsOfAChange
     private function value(?string $field, mixed $value, string $section): string
     {
         return match (true) {
+            $field === 'on' && $section === SettingsContent::OFFERS => translate($value === false ? 'hidden' : 'shown'),
             $value === null => translate('says_nothing'),
-            $field === 'on' && $section === SettingsContent::OFFERS => translate($value ? 'shown' : 'hidden'),
             is_bool($value) => translate($value ? 'it_is_on' : 'it_is_off'),
             $field === 'channels' => $value === [] ? translate('none') : sideBySide(array_map(static fn (string $one): string => WordsOfPaying::channel($one), $value)),
             $field === 'methods' => $value === [] ? translate('none') : sideBySide(array_map(static fn (string $one): string => WordsOfPaying::way($one), $value)),

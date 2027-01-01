@@ -11,7 +11,6 @@
                     <x-k.field :label="translate('shown')" for="running-on-{{ $loop->index }}">
                         <select class="form-select" id="running-on-{{ $loop->index }}" name="rows[{{ $key }}][on]">
                             <option value="">{{ translate($market ? 'as_in_every_market' : 'where_an_account_serves') }}</option>
-                            <option value="1" @selected(($says['on'] ?? null) === true)>{{ translate('shown') }}</option>
                             <option value="0" @selected(($says['on'] ?? null) === false)>{{ translate('hidden') }}</option>
                         </select>
                     </x-k.field>
