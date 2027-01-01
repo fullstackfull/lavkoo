@@ -36,10 +36,15 @@ class AccountThatSupplies
 
         $matches = ProviderProductMapping::where('provider', $provider->code())->where('product_id', $productId)->orderBy('id')->get();
         $match = self::matchOf($matches, $variantKey);
-        $further = (int) $match?->getAttribute(RowsOfAnAccount::ACCOUNT);
 
-        return $further === 0 ? $ofTheCountry : $this->connections
-            ->forAccount(ProviderAccount::recorded(provider: $provider, id: $further, country: (string) $match->getAttribute(RowsOfAnAccount::COLUMN)))
+        return (int) $match?->getAttribute(RowsOfAnAccount::ACCOUNT) === 0 ? $ofTheCountry : $this->configOfTheMatch($provider, $match);
+    }
+
+    /** The further account in whose list a match stands. */
+    public function configOfTheMatch(ProviderIdentity $provider, ProviderProductMapping $match): ProviderConfig
+    {
+        return $this->connections
+            ->forAccount(ProviderAccount::recorded(provider: $provider, id: (int) $match->getAttribute(RowsOfAnAccount::ACCOUNT), country: (string) $match->getAttribute(RowsOfAnAccount::COLUMN)))
             ->config($provider);
     }
 
@@ -51,14 +56,26 @@ class AccountThatSupplies
      */
     public function furtherOnesOf(ProviderIdentity $provider, array $lines): array
     {
+        return array_map(static fn (ProviderProductMapping $match): int => (int) $match->getAttribute(RowsOfAnAccount::ACCOUNT), $this->furtherMatchesOf($provider, $lines));
+    }
+
+    /**
+     * The same with the items they are matched to.
+     *
+     * @param array<int, array{product: int, variant: string}> $lines
+     * @return array<int, ProviderProductMapping> by the key of its line
+     */
+    public function furtherMatchesOf(ProviderIdentity $provider, array $lines): array
+    {
         if ($lines === [] || !DecisionRecords::began()) {
             return [];
         }
         $matches = ProviderProductMapping::where('provider', $provider->code())->whereIn('product_id', array_unique(array_column($lines, 'product')))->orderBy('id')->get()->groupBy('product_id');
 
-        return array_filter(array_map(
-            static fn (array $line): int => (int) self::matchOf($matches->get($line['product'], new Collection()), $line['variant'])?->getAttribute(RowsOfAnAccount::ACCOUNT), $lines,
-        ));
+        return array_filter(
+            array_map(static fn (array $line): ?ProviderProductMapping => self::matchOf($matches->get($line['product'], new Collection()), $line['variant']), $lines),
+            static fn (?ProviderProductMapping $match): bool => (int) $match?->getAttribute(RowsOfAnAccount::ACCOUNT) > 0,
+        );
     }
 
     /** @param Collection<int, ProviderProductMapping> $matches of one product */
