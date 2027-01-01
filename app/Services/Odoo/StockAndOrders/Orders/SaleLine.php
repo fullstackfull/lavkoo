@@ -15,16 +15,18 @@ final readonly class SaleLine
 
     /**
      * @param list<int>|null $taxes `taxes.id`; empty where the shop charged none, null where it recorded nothing
-     * @param string|null $of the line of ours these goods are, as the tax part names it
+     * @param string $key the line of ours: its number for goods, a word of its own for what the shop keeps on the order itself. The same for as long as the line stands
+     * @param string|null $name what the customer bought, as it was called then
      */
     public function __construct(
         public string $kind,
+        public string $key,
         public int $quantity,
         public Money $unitPrice,
         public ?array $taxes,
         public ?int $productId = null,
         public string $variant = '',
-        public ?string $of = null,
+        public ?string $name = null,
     ) {
     }
 

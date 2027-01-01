@@ -19,9 +19,10 @@ class MakesOrdersOfOdoo
     {
     }
 
-    public function make(OrderThatBeganInOdoo $sale): int
+    /** @return array{order: int, lines: array<int, int>} the order, and the line in Odoo by the line here */
+    public function make(OrderThatBeganInOdoo $sale): array
     {
-        return OrderManager::writeOrderRetryingOnDuplicateId(function () use ($sale): int {
+        return OrderManager::writeOrderRetryingOnDuplicateId(function () use ($sale): array {
             $orderId = (int) OrderManager::generateNewOrderID();
             $address = OrderManager::getOrderAddressSnapshot(addressId: $sale->addressId);
             $amounts = ['order_amount' => $sale->total, 'init_order_amount' => $sale->total, 'discount_amount' => $sale->discount, 'shipping_cost' => $sale->shipping, 'total_tax_amount' => $sale->tax];
@@ -33,13 +34,14 @@ class MakesOrdersOfOdoo
             ]));
 
             $products = DB::table('products')->whereIn('id', array_column($sale->lines, 'product'))->get()->keyBy('id');
+            $lines = [];
             foreach ($sale->lines as $line) {
                 $product = $products[$line['product']];
-                DB::table('order_details')->insert(self::whatFits('order_details', [
+                $lines[DB::table('order_details')->insertGetId(self::whatFits('order_details', [
                     'order_id' => $orderId, 'product_id' => $line['product'], 'seller_id' => $product->user_id ?? 1, 'product_details' => json_encode($product, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
                     'qty' => $line['units'], 'price' => (string) $line['price'], 'tax' => (string) $line['tax'], 'tax_model' => 'exclude', 'discount' => 0, 'discount_type' => 'discount_on_product',
                     'variant' => $line['variant'], 'variation' => '[]', 'delivery_status' => 'pending', 'payment_status' => 'unpaid', 'is_stock_decreased' => 1, 'created_at' => now(), 'updated_at' => now(),
-                ]));
+                ]))] = $line['there'];
             }
             $this->storefronts->record($orderId);
             $this->storefronts->stampTheRowsOfASale($orderId);
@@ -48,7 +50,7 @@ class MakesOrdersOfOdoo
                 throw new SaleInDoubt('currency_differs');
             }
 
-            return $orderId;
+            return ['order' => $orderId, 'lines' => $lines];
         });
     }
 

@@ -45,6 +45,9 @@ Which sales Odoo shows is looked up one by one, by the sale and its transfers, a
 
 `RecordsSales` records the event in the transaction of the order; `TellsSales` reads the order as it is now and brings Odoo there. The prices are ours, each discount is a line of its own, and nothing is left to a price list of Odoo.
 
+- **Lines**: every line of the sale is tied to its line in Odoo (`order`, line = `order_details.id`; `channel_order`, line = `external_order_lines.id`), read back after each write by the reference in the last row of its description (`name`, the one field all three releases have). The delivery is the line `shipping`, a discount `discount-1`, `discount-2`, `discount-invited`, and on a marketplace's order `discount-<line>`. An edit writes a tied line in place; a line that is gone here stays there with no units. Where two lines of an older sale say the same, or somebody copied a line, the sale waits as `lines_not_matched` until a person writes the reference, which the page shows, into the description; `odoo:note-sales` looks again each hour.
+- **Sales sent before lines had references** are found by `odoo:note-sales` and tied by product, units and price, without a second sale.
+- **For the invoice**: a discount is a line of the sale, so an invoice that tells the goods net of it has to name that line too, in a row of zero (`sale_line_ids`, quantity 1). Otherwise Odoo keeps the sale `to invoice`.
 - **Taxes**: our own tax where it is tied to one of Odoo (`tax` in [SHARED_NAMES.md](SHARED_NAMES.md)); else what the [tax part](taxes.md) decided of the same sale; else the setting for a sale without a recorded tax. What none of them answers holds the sale.
 - **Confirming**: never, when placed, or when paid. Before it, the total of Odoo must be that of the customer, to the decimals of the currency; the allowed difference is nothing until somebody types one.
 - **A confirmed sale changed or cancelled here**: set aside for a person, unless the shop chose otherwise. Goods that left are never cancelled.
@@ -90,8 +93,14 @@ Commands, each doing nothing while no place is open or no sale is told: `odoo:re
 | cancelled: units free again, once | passed | passed | passed |
 | sent and received by the shop, one good and one damaged, no credit note | passed | passed | passed |
 | units kept while paying, refused to the other shop, given back | passed | passed | passed |
+| two lines alike, one added, one taken off, then changed after it was confirmed: each keeps its own line | passed | passed | passed |
+| a sale sent before lines had references: tied later, one sale | passed | passed | passed |
+| the same with two lines alike: held, named by a person, confirmed | passed | passed | passed |
+| an invoice on the lines: it is in `invoice_ids`, and `invoice_status` is `invoiced` | passed | passed | passed |
 
 Found there and repaired: the movement of a return has to name the line of the sale, or Odoo goes on counting the goods as delivered.
+
+The last four pass on the simulator of each release too (`TheLinesOfASaleTest`), with a lost answer.
 
 19.0 was asked over JSON-2, the two before it over XML-RPC. The tests of this folder also pass on MariaDB 10.11 and MySQL 8.0 with `ONLY_FULL_GROUP_BY`.
 

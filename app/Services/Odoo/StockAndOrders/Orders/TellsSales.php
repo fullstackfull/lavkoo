@@ -31,12 +31,13 @@ class TellsSales implements TellsOdoo
 {
     private const HEAD = ['company_id', 'partner_id', 'partner_shipping_id', 'client_order_ref', 'origin', 'date_order', 'pricelist_id', 'warehouse_id', 'team_id'];
 
-    private const LINES = ['order_line', 'order_line.product_id', 'order_line.product_uom_qty', 'order_line.price_unit', 'order_line.discount', 'order_line.tax_ids', 'order_line.tax_id'];
+    private const LINES = ['order_line', 'order_line.product_id', 'order_line.name', 'order_line.product_uom_qty', 'order_line.price_unit', 'order_line.discount', 'order_line.tax_ids', 'order_line.tax_id'];
 
     public function __construct(
         private readonly SalesOfTheShop $sales,
         private readonly SalePolicy $policy,
         private readonly WordsOfASale $words,
+        private readonly LinesInOdoo $lines,
         private readonly LinkBook $links,
         private readonly ReadsOdoo $odoo,
         private readonly SetAside $aside,
@@ -95,7 +96,9 @@ class TellsSales implements TellsOdoo
 
             return;
         }
-        $isOfAnother = $remote->sign() !== null && $remote->sign() !== $sale->sign();
+        $isWritten = $remote->sign() !== null;
+        $isOfAnother = $isWritten && !$sale->isSignedBy($remote->sign());
+        $untied = $this->lines->tie(scope: $scope, sale: $sale, there: $remote->record->ref, isAsTold: !$isOfAnother);
         if ($isOfAnother) {
             if ($remote->isConfirmed()) {
                 $held = $this->whyItCannotBeWrittenAgain($scope, $remote);
@@ -109,6 +112,14 @@ class TellsSales implements TellsOdoo
             }
             yield $this->changing(scope: $scope, sale: $sale, remote: $remote, version: $version);
             $remote = $this->read($scope, $sale);
+            $untied = $this->lines->tie(scope: $scope, sale: $sale, there: $remote->record->ref, isAsTold: false);
+        }
+        // A sale that somebody else wrote has discounts and a delivery of its own; its goods are ours to name all the same.
+        $unknown = array_filter($untied, static fn (SaleLine $line): bool => $isWritten || $line->kind === SaleLine::GOODS);
+        if ($unknown !== []) {
+            $this->settle($scope, $sale, LinesInOdoo::NOT_MATCHED, ['references' => array_values(array_map(fn (SaleLine $line): string => $this->words->referenceOfLine($scope, $sale, $line), $unknown))]);
+
+            return;
         }
 
         $difference = $this->differenceOf($scope, $sale, $remote);
@@ -172,7 +183,7 @@ class TellsSales implements TellsOdoo
 
     private function making(OdooScope $scope, SaleOfTheShop $sale): StepInOdoo
     {
-        $values = $this->words->head($scope, $sale) + ['order_line' => $this->words->lines($scope, $sale)];
+        $values = $this->words->head($scope, $sale) + ['order_line' => array_map(static fn (array $line): array => [0, 0, $line], array_values($this->words->lines($scope, $sale)))];
 
         return new StepInOdoo(
             name: StepsDeclared::MAKE_SALE, domain: OdooDomain::Sales, model: Refs::SALE, method: 'create', of: $sale->ref, mayFill: [...self::HEAD, ...self::LINES], values: $values,
@@ -190,7 +201,7 @@ class TellsSales implements TellsOdoo
 
         return new StepInOdoo(
             name: StepsDeclared::CHANGE_SALE, domain: OdooDomain::Sales, model: Refs::SALE, method: 'write', of: self::versioned($sale, $version), mayFill: [...self::HEAD, ...self::LINES],
-            values: $head + ['order_line' => [[5, 0, 0], ...$this->words->lines($scope, $sale)]],
+            values: $head + ['order_line' => $this->lines->commands($scope, $sale, $remote->record->ref)],
             foundBy: [['id', '=', $remote->record->ref->id]], is: static fn (RemoteRecord $found): bool => ($found->values['origin'] ?? null) === $origin, on: $remote->record->ref,
         );
     }
@@ -244,9 +255,10 @@ class TellsSales implements TellsOdoo
         return $short;
     }
 
-    private function settle(OdooScope $scope, SaleOfTheShop $sale, string $reason): void
+    /** @param array<string, mixed> $facts */
+    private function settle(OdooScope $scope, SaleOfTheShop $sale, string $reason, array $facts = []): void
     {
-        $this->aside->put(scope: $scope, subject: $sale->subject(), reason: $reason, facts: ['number' => $sale->number]);
+        $this->aside->put(scope: $scope, subject: $sale->subject(), reason: $reason, facts: ['number' => $sale->number] + $facts);
     }
 
     private static function versioned(SaleOfTheShop $sale, string $version): LocalRef

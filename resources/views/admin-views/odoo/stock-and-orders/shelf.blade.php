@@ -51,7 +51,7 @@
                                 <td class="k-table__num k-num">{{ $row['unfit'] ?? '—' }}</td>
                                 <td>
                                     @forelse ($row['lots'] as $lot)
-                                        <div><bdi>{{ $lot['lot'] }}</bdi>: <span class="k-num">{{ $lot['units'] }}</span>@if ($lot['expires_on']) · {{ translate('expires') }} {{ dateForItsReaders($lot['expires_on'], 'j M Y') }}@endif @unless ($lot['is_fit'])<x-k.badge tone="warning">{{ translate('not_sold') }}</x-k.badge>@endunless</div>
+                                        <div><bdi>{{ $lot['lot'] }}</bdi>: <span class="k-num">{{ $lot['units'] }}</span> @unless ($lot['is_fit'])<x-k.badge tone="warning">{{ translate('not_sold') }}</x-k.badge>@endunless @if ($lot['expires_on'])<span class="k-table__under">{{ translate('expires') }} {{ dateForItsReaders($lot['expires_on'], 'j M Y') }}</span>@endif</div>
                                     @empty
                                         —
                                     @endforelse

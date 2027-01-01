@@ -28449,4 +28449,5 @@ return [
 	'odoo_matching_kind_carrier_settlements' => 'Settlements of the carriers',
 	'odoo_matching_blocker_writes_whose_end_is_unknown' => 'documents were sent to Odoo and nobody knows if they arrived',
 	'odoo_matching_decide_what_became_of_them' => 'Look and decide',
+	'odoo_reason_lines_not_matched' => 'It is not clear which line in Odoo is which line here. Write the reference of the line in its description there',
 ];

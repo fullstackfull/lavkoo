@@ -35318,4 +35318,5 @@ return [
 	'odoo_matching_kind_carrier_settlements' => 'تسويات شركات الشحن',
 	'odoo_matching_blocker_writes_whose_end_is_unknown' => 'مستندات أُرسلت إلى أودو ولا يُعرف هل وصلت',
 	'odoo_matching_decide_what_became_of_them' => 'راجعها وقرّر',
+	'odoo_reason_lines_not_matched' => 'سطور البيع في أودو لا تُعرف أيها لأي سطر هنا. اكتب مرجع السطر في وصفه هناك',
 ];

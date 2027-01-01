@@ -11,6 +11,7 @@ use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
+use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\StockAndOrders\Stock\OfferOfOdooStock;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
 use App\Services\Odoo\StockAndOrders\Support\RemoteValue;
@@ -136,8 +137,11 @@ class SalesFromOdoo implements HearsOdoo
     public function makeOrder(OdooScope $scope, RemoteRecord $record): int
     {
         $sale = $this->reader->read($scope, $record);
-        $orderId = $this->maker->make($sale);
+        ['order' => $orderId, 'lines' => $lines] = $this->maker->make($sale);
         $this->links->tie($scope, Refs::order(id: $orderId), $record->ref);
+        foreach ($lines as $line => $there) {
+            $this->links->tie($scope, Refs::order(id: $orderId, line: (string) $line), new RemoteRef(model: Refs::SALE_LINE, id: $there));
+        }
         foreach (array_unique(array_column($sale->lines, 'product')) as $productId) {
             DB::afterCommit(fn () => $this->offer->rewrite(productId: $productId));
         }
@@ -155,7 +159,7 @@ class SalesFromOdoo implements HearsOdoo
         $remote = new SaleInOdoo($record);
         if ($remote->isCancelled() && !$sale->isCancelled) {
             $this->aside->put(scope: $scope, subject: $sale->subject(), reason: 'cancelled_in_odoo', facts: ['number' => $sale->number]);
-        } elseif (!$remote->isCancelled() && !$sale->isCancelled && in_array($remote->sign(), [null, $sale->sign()], true)) {
+        } elseif (!$remote->isCancelled() && !$sale->isCancelled && ($remote->sign() === null || $sale->isSignedBy($remote->sign()))) {
             $mayDiffer = Money::of((string) ($this->policy->setting($scope, SalePolicy::DIFFERENCE) ?? '0'))->abs();
             if ($sale->total->minus($remote->total())->abs()->compareTo($mayDiffer) > 0) {
                 $this->aside->put(scope: $scope, subject: $sale->subject(), reason: 'total_differs', facts: [

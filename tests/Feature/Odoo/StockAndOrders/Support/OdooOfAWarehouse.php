@@ -50,7 +50,7 @@ class OdooOfAWarehouse extends OdooInMemory
                 'company_id' => $of('res.company'), 'order_line' => ['type' => 'one2many', 'relation' => 'sale.order.line']],
             'sale.order.line' => $always + ['order_id' => $of('sale.order'), 'product_id' => $of('product.product'), 'name' => $text, 'product_uom_qty' => $number, 'price_unit' => $number, 'discount' => $number,
                 'qty_delivered' => $number, 'price_total' => $number, 'price_subtotal' => $number, 'price_tax' => $number, 'product_uom_id' => $of('uom.uom'), 'tax_ids' => ['type' => 'many2many', 'relation' => 'account.tax'], 'display_type' => $text],
-            'product.product' => $always + ['uom_id' => $of('uom.uom')],
+            'product.product' => $always + ['name' => $text, 'uom_id' => $of('uom.uom')],
             'res.currency' => $always + ['name' => $text],
             'account.tax' => $always + ['amount' => $number, 'price_include' => $flag],
         ];
@@ -343,11 +343,11 @@ class OdooOfAWarehouse extends OdooInMemory
             return array_map(fn (array $values): int => $this->newSale(array_column($values['order_line'], 2), array_diff_key($values, ['order_line' => 1])), $given['vals_list']);
         }
         if ($model === 'sale.order' && isset($given['vals']['order_line'])) {
-            foreach ($given['vals']['order_line'] as [$command, , $line]) {
-                if ($command === 5) {
-                    $this->records['sale.order.line'] = array_diff_key($this->records['sale.order.line'], $this->linesOf($given['ids'][0]));
+            foreach ($given['vals']['order_line'] as [$command, $id, $line]) {
+                if ($command === 2) {
+                    unset($this->records['sale.order.line'][$id]);
                 } else {
-                    $this->put('sale.order.line', $line + ['order_id' => $given['ids'][0], 'qty_delivered' => 0]);
+                    $this->put('sale.order.line', $line + ($command === 1 ? [] : ['order_id' => $given['ids'][0], 'qty_delivered' => 0]), $command === 1 ? $id : null);
                 }
             }
             unset($given['vals']['order_line']);

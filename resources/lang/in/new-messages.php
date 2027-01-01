@@ -17651,4 +17651,5 @@ return [
 	'odoo_matching_kind_carrier_settlements' => 'कूरियर के निपटान',
 	'odoo_matching_blocker_writes_whose_end_is_unknown' => 'दस्तावेज़ Odoo को भेजे गए, पहुँचे या नहीं पता नहीं',
 	'odoo_matching_decide_what_became_of_them' => 'देखें और तय करें',
+	'odoo_reason_lines_not_matched' => 'साफ़ नहीं कि Odoo की कौन सी पंक्ति यहाँ की कौन सी है। वहाँ पंक्ति के विवरण में उसका संदर्भ लिखें',
 ];

@@ -17800,4 +17800,5 @@ return [
 	'odoo_matching_kind_carrier_settlements' => 'কুরিয়ারের নিষ্পত্তি',
 	'odoo_matching_blocker_writes_whose_end_is_unknown' => 'নথি Odoo-তে পাঠানো হয়েছে, পৌঁছেছে কি না জানা নেই',
 	'odoo_matching_decide_what_became_of_them' => 'দেখে সিদ্ধান্ত নিন',
+	'odoo_reason_lines_not_matched' => 'Odoo-র কোন সারি এখানকার কোন সারি, তা স্পষ্ট নয়। সেখানে সারির বিবরণে সারির রেফারেন্স লিখুন',
 ];

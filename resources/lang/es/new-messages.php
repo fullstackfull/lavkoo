@@ -24976,4 +24976,5 @@ return [
 	'odoo_matching_kind_carrier_settlements' => 'Liquidaciones de los transportistas',
 	'odoo_matching_blocker_writes_whose_end_is_unknown' => 'documentos se enviaron a Odoo y no se sabe si llegaron',
 	'odoo_matching_decide_what_became_of_them' => 'Revisar y decidir',
+	'odoo_reason_lines_not_matched' => 'No está claro qué línea de Odoo es cada línea de aquí. Escriba allí la referencia de la línea en su descripción',
 ];
