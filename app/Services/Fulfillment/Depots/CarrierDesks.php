@@ -69,7 +69,7 @@ class CarrierDesks
     public function save(string $provider, string $accountKey, array $said, ?int $by): CarrierDesk
     {
         $desk = $this->of($provider, $accountKey);
-        $before = $desk->only([...CarrierDesk::SWITCHES, ...CarrierDesk::SWITCHES_OF_RUNNING, ...array_keys(CarrierDesk::DECISIONS), 'owner', 'money_currency']);
+        $before = $desk->only([...CarrierDesk::SWITCHES, ...CarrierDesk::SWITCHES_OF_RUNNING, ...CarrierDesk::WHERE_FEES_ARE_PAID, ...array_keys(CarrierDesk::DECISIONS), 'owner', 'money_currency']);
         $desk->fill(array_intersect_key($said, $before) + ['updated_by' => $by])->save();
         $this->audit->record(action: 'carrier_desk.saved', subject: $desk, before: $before, after: $desk->only(array_keys($before)));
 

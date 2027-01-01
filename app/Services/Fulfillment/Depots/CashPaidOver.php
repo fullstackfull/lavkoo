@@ -56,9 +56,10 @@ class CashPaidOver
     }
 
     /** What the company still holds by its own words: what it reported as collected without what it paid over or moved to its credit. Null where it has reported nothing collected: a transfer alone does not say what is left. */
-    public function stillHeld(string $provider, string $accountKey): ?Money
+    public function stillHeld(string $provider, string $accountKey, ?string $currency = null): ?Money
     {
-        $sums = CarrierCashMovement::query()->ofAccount($provider, $accountKey)->get()
+        $sums = CarrierCashMovement::query()->ofAccount($provider, $accountKey)
+            ->when($currency !== null, static fn ($query) => $query->where(static fn ($same) => $same->whereNull('currency')->orWhere('currency', $currency)))->get()
             ->filter(static fn (CarrierCashMovement $movement): bool => $movement->kind === CarrierCashMovement::REPORT || $movement->status === CarrierCashMovement::COMPLETED)
             ->groupBy('kind')->map(static fn ($same): Money => Money::sum($same->pluck('amount')->all()));
 

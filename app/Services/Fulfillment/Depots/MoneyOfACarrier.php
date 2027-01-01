@@ -75,7 +75,8 @@ class MoneyOfACarrier
      */
     public function byParcel(string $provider, string $accountKey, CarbonInterface $from, CarbonInterface $until): Collection
     {
-        $lines = CarrierMoneyLine::query()->ofAccount($provider, $accountKey)->whereBetween('happened_at', [$from, $until])->where('kind', '<>', CarrierMoneyLine::TOP_UP)->orderBy('id')->get();
+        $lines = CarrierMoneyLine::query()->ofAccount($provider, $accountKey)->whereBetween('happened_at', [$from, $until])->where('kind', '<>', CarrierMoneyLine::TOP_UP)
+            ->where('told_by', '<>', CarrierMoneyLine::STATEMENT)->orderBy('id')->get();
         $parcels = ProviderFulfillment::query()->whereIn('id', $lines->pluck('provider_fulfillment_id')->filter()->unique())->get()->keyBy('id');
 
         return $lines->groupBy(static fn (CarrierMoneyLine $line): string => implode('|', [$line->provider_fulfillment_id ?? 'r' . ($line->order_reference ?? $line->shipment_reference), $line->currency]))
@@ -157,7 +158,7 @@ class MoneyOfACarrier
     }
 
     /** The one parcel of this very account these references name. Two that could be meant are none. */
-    private function parcelOf(string $provider, string $accountKey, ?string $order, ?string $shipment): ?ProviderFulfillment
+    public function parcelOf(string $provider, string $accountKey, ?string $order, ?string $shipment): ?ProviderFulfillment
     {
         $names = array_values(array_filter([$order, $shipment], static fn (?string $name): bool => $name !== null && $name !== ''));
         if ($names === []) {

@@ -25,6 +25,7 @@ class CarrierDesk extends Model
         'makes_parcels' => 'boolean',
         'asks_steps' => 'boolean',
         'takes_statements' => 'boolean',
+        'fees_in_package' => 'array',
         'has_a_warehouse_system' => 'boolean',
         'warehouse_system_asked_at' => 'datetime',
         'goods_listed_at' => 'datetime',
@@ -36,6 +37,9 @@ class CarrierDesk extends Model
 
     /** What the shop does with the parcels and the statements of an account, for every company alike. */
     public const SWITCHES_OF_RUNNING = ['makes_parcels', 'asks_steps', 'takes_statements'];
+
+    /** Where the fees of an account are paid, so that each is a cost once: those a package covers, and the platform that takes them for the company. */
+    public const WHERE_FEES_ARE_PAID = ['fees_in_package', 'paid_through'];
 
     /** What only the owner decides, with its answers. Null is "not decided yet"; an answer is shown and written beside a cost, and changes no figure. */
     public const DECISIONS = [
