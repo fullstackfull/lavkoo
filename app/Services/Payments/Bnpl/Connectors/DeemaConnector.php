@@ -25,7 +25,7 @@ use Illuminate\Http\Request;
  * deema of Kuwait, as docs.deema.me describes it (read 2027-01-01). Two servers of its own, and the key goes as it is after the word `Basic`.
  *
  * `authorized` is an approved purchase whose funds are kept and is not money: only `captured` is. No document names a request that captures, so nothing
- * here asks for one and the state is read until deema says it. Cancelling is documented and is not called: the engine has no door that asks for it.
+ * here asks for one and the state is read until deema says it.
  */
 final class DeemaConnector extends InstalmentConnector
 {
@@ -193,6 +193,18 @@ final class DeemaConnector extends InstalmentConnector
                 ourReference: $reply->text('data.merchant_order_id'),
                 said: $word,
             );
+    }
+
+    protected function endsIt(AccountInUse $account, Attempt $attempt): bool
+    {
+        if ($attempt->providerReference === null) {
+            return false;
+        }
+        $reply = $this->call($account, static fn (PendingRequest $deema): Response => $deema->post('/purchase/' . rawurlencode($attempt->providerReference) . '/cancel-order'));
+
+        return $reply->isGood()
+            && $reply->text('data.order_reference') === $attempt->providerReference
+            && (self::STATES[strtolower((string) $reply->text('data.status'))] ?? null) === PaymentState::CANCELLED;
     }
 
     /** A purchase nobody made is answered 404, and only to a key deema knows. */

@@ -11,6 +11,7 @@ use App\Services\Payments\Bnpl\BnplPurchaseReader;
 use App\Services\Payments\Bnpl\BnplStoredPayment;
 use App\Services\Payments\Engine\AmountNotExact;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
+use App\Services\Payments\Engine\Contracts\EndsWhatWaits;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ConnectionCheck;
@@ -26,7 +27,7 @@ use Illuminate\Http\Request;
  *
  * Only an order is paid this way: a wallet filled on credit would be a loan with nothing bought.
  */
-abstract class InstalmentConnector implements PaymentConnector
+abstract class InstalmentConnector implements EndsWhatWaits, PaymentConnector
 {
     use CountsInTheCoinOfItsCurrency;
 
@@ -41,6 +42,9 @@ abstract class InstalmentConnector implements PaymentConnector
 
     /** Asked only about a payment of this very account. */
     abstract protected function ask(AccountInUse $account, Attempt $attempt): ProviderAnswer;
+
+    /** Asks it to end a purchase nobody made yet. True only where it says itself that this very one is ended. */
+    abstract protected function endsIt(AccountInUse $account, Attempt $attempt): bool;
 
     /** What its server answers to these keys, asked for something that changes nothing. */
     abstract protected function knowsTheKeysOf(AccountInUse $account): ProviderReply;
@@ -84,6 +88,16 @@ abstract class InstalmentConnector implements PaymentConnector
     public function find(AccountInUse $account, Attempt $attempt): ProviderAnswer
     {
         return $this->read(account: $account, attempt: $attempt);
+    }
+
+    /** Anything else than its own word that it ended is no end: then it is asked how the purchase stands, which may be paid by now. */
+    public function end(AccountInUse $account, Attempt $attempt): ProviderAnswer
+    {
+        $mayBeAsked = TheSameAccount::differenceBetween(account: $account, attempt: $attempt) === null && $this->gapIn(account: $account) === null;
+
+        return $mayBeAsked && $this->endsIt(account: $account, attempt: $attempt)
+            ? new ProviderAnswer(state: PaymentState::CANCELLED, reference: $attempt->providerReference, said: 'ended_before_payment')
+            : $this->read(account: $account, attempt: $attempt);
     }
 
     /** None of these providers documents a question about one refund. */

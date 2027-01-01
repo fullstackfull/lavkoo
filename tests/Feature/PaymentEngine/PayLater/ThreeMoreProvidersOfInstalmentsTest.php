@@ -237,6 +237,50 @@ class ThreeMoreProvidersOfInstalmentsTest extends ApiAddressTestCase
     }
 
     #[DataProvider('gateways')]
+    public function test_a_purchase_nobody_made_is_ended_at_the_provider(string $gateway): void
+    {
+        $this->aShopWith($gateway);
+        $attempt = $this->goesToTheProvider($gateway, $gateway === 'madfu' ? 'SA' : 'KW');
+
+        $this->assertSame('cancelled', app(AsksTheProvider::class)->end($attempt->id)->state->value);
+        $this->assertNotContains($this->instalments->orders[$attempt->id]['state'], ['pending', '124', 'INITIATED']);
+        $this->assertSame(0, $this->ordersPlaced());
+    }
+
+    /** @return array<string, array{string, string, string}> */
+    public static function paidWhileItWasEnded(): array
+    {
+        return ['deema' => ['deema', 'captured', 'collected'], 'Madfu' => ['madfu', '125', 'in_review'], 'Taly' => ['taly', 'CONFIRMED', 'waiting']];
+    }
+
+    /** Taly says in no document how an order stands, so it goes on waiting for its signed notification. */
+    #[DataProvider('paidWhileItWasEnded')]
+    public function test_what_was_paid_in_the_meantime_is_never_called_ended(string $gateway, string $paid, string $state): void
+    {
+        $this->aShopWith($gateway);
+        $attempt = $this->goesToTheProvider($gateway, $gateway === 'madfu' ? 'SA' : 'KW');
+        $this->instalments->becomes($attempt->id, $paid);
+
+        app(AsksTheProvider::class)->end($attempt->id);
+
+        $this->assertSame([$state, $paid], [$this->rowOf($attempt)->state->value, $this->instalments->orders[$attempt->id]['state']]);
+        $this->assertSame($gateway === 'deema' ? 1 : 0, $this->ordersPlaced());
+    }
+
+    #[DataProvider('gateways')]
+    public function test_an_end_whose_answer_was_lost_is_not_called_an_end_without_asking(string $gateway): void
+    {
+        $this->aShopWith($gateway);
+        $attempt = $this->goesToTheProvider($gateway, $gateway === 'madfu' ? 'SA' : 'KW');
+        $this->instalments->losesTheNextAnswer = true;
+
+        app(AsksTheProvider::class)->end($attempt->id);
+
+        $this->assertSame(['deema' => 'cancelled', 'madfu' => 'expired', 'taly' => 'waiting'][$gateway], $this->rowOf($attempt)->state->value);
+        $this->assertSame(0, $this->ordersPlaced());
+    }
+
+    #[DataProvider('gateways')]
     public function test_it_is_offered_nowhere_until_a_person_turns_it_on(string $gateway): void
     {
         $this->asksToPayLater(gateway: $gateway, market: $gateway === 'madfu' ? 'SA' : 'KW')->assertUnprocessable();

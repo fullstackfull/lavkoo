@@ -96,7 +96,7 @@ One row for a company at a gateway; the keys are those of [egypt.md](egypt.md). 
 - **Taly**: the address of its live server, and what it answers to a question about an order. Until then a live account does not pass its check, and a payment is settled by its signed notification alone.
 - **Madfu**: the amount, the currency and our reference in its answer about an order, and a signature on its notifications. Until then "Paid" goes to a person, and refunds are made in Madfu's portal. Its calculator is about the fee of a refund, so no plan is drawn from it.
 - **deema**: whether `refunded_amount` is of one refund or of all. It is not compared. No page names a request that captures.
-- **Cancelling before payment** is documented by deema, Taly and Madfu. The engine has no door that asks for it, so it is not built.
+- **How an order stands at Taly** is in no document. Where Taly does not confirm that it cancelled a purchase, the payment waits for its signed notification.
 - **Tabby's own widget** is shown only in SAR and AED, also where a country was added in the panel: no page says what it shows for another.
 
 - **Egypt**: at Fawry and Kashier, whether a loan can be given back, whole or in part; at Kashier the names for its page; at all three the limits, and written leave to show a company's logo before paying.

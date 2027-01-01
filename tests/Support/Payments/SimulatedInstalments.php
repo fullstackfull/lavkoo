@@ -82,6 +82,14 @@ final class SimulatedInstalments
             return [404, ['message' => 'Purchase not found', 'data' => null]];
         }
         $order = &$this->orders[$ours];
+        if (($steps[2] ?? '') === 'cancel-order') {
+            if ($order['state'] !== 'pending') {
+                return [404, ['message' => 'Order not found', 'data' => null]];
+            }
+            $order['state'] = 'payment_cancelled';
+
+            return [200, ['message' => 'Order cancelled successfully', 'data' => ['order_reference' => $order['reference'], 'purchase_id' => 7, 'status' => 'payment_cancelled']]];
+        }
         if ($steps[0] === 'order') {
             if ($order['refunded'] + $request['amount'] > $order['amount']) {
                 return [400, ['message' => 'Refund amount must be less than the total purchase amount', 'data' => null]];
@@ -121,6 +129,15 @@ final class SimulatedInstalments
 
             return [200, ['token' => 'a-page', 'orderId' => 8812, 'MerchantReference' => $ours, 'invoiceCode' => 'INV1', 'checkoutLink' => 'https://checkout-staging.madfu.com.sa/a-page']];
         }
+        if ($path === '/Merchants/Order/CancelOrder_OnlinePayment') {
+            $order = &$this->orders[$request['merchantReference']];
+            if (($order['state'] ?? null) !== '124') {
+                return [200, ['statusCode' => 403, 'title' => 'Merchant - Error', 'message' => 'Order cannot be cancelled', 'status' => false]];
+            }
+            $order['state'] = '136';
+
+            return [200, ['statusCode' => 200, 'title' => 'Cancel Success', 'message' => 'Cancel Order Success ', 'status' => true]];
+        }
         if ($path === '/Merchants/Order/OrderGet_OnlinePayment') {
             parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $asked);
             $order = $this->orders[$asked['merchantReference'] ?? ''] ?? collect($this->orders)->firstWhere('reference', $asked['orderId'] ?? '');
@@ -152,6 +169,15 @@ final class SimulatedInstalments
             $this->orders[$ours] = ['reference' => $token, 'state' => 'INITIATED', 'body' => $request->data()];
 
             return [200, ['talyOrderId' => 7913, 'orderToken' => $token, 'merchantId' => 153, 'totalAmount' => $request['totalAmount'], 'currency' => $request['currency'], 'orderStatus' => 'INITIATED', 'secureCheckoutUrl' => "https://www.dev-taly.io/checkout/securecheckout/{$token}"]];
+        }
+        if (str_starts_with($path, '/accounts/payment/cancel/')) {
+            $ours = collect($this->orders)->search(static fn (array $one): bool => $one['reference'] === Str::afterLast($path, '/'));
+            if ($ours === false || $this->orders[$ours]['state'] !== 'INITIATED') {
+                return [422, ['status' => 'UNPROCESSABLE_ENTITY', 'message' => 'The order cannot be cancelled', 'errorCode' => 'T711']];
+            }
+            $this->orders[$ours]['state'] = 'CANCELLED';
+
+            return [200, []];
         }
         if ($path === '/accounts/merchant/orders/refund') {
             return [200, ['orderId' => (int) $request['orderId'], 'refundAmount' => $request['refundAmount'], 'refundStatus' => 'SUCCESS']];

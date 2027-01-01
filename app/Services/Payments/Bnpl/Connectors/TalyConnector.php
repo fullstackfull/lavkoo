@@ -252,6 +252,15 @@ final class TalyConnector extends InstalmentConnector
             : new ProviderAnswer(state: PaymentState::UNKNOWN, reference: $attempt->providerReference, said: $reply->isGood() ? 'answer_is_in_no_document' : $reply->said());
     }
 
+    /** A confirmed order is refused here, so an order it accepts to end was not paid. */
+    protected function endsIt(AccountInUse $account, Attempt $attempt): bool
+    {
+        $session = $attempt->providerReference === null ? null : $this->session(account: $account);
+
+        return $session?->isGood() === true
+            && $this->call($session, static fn (PendingRequest $taly): Response => $taly->post('/accounts/payment/cancel/' . rawurlencode($attempt->providerReference)))->isGood();
+    }
+
     protected function knowsTheKeysOf(AccountInUse $account): ProviderReply
     {
         return $this->session(account: $account);

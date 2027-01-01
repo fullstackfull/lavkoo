@@ -60,6 +60,8 @@ final class MadfuConnector extends InstalmentConnector
     /** A request carries no currency, so no other can be meant. */
     public const CURRENCY = 'SAR';
 
+    private const DONE = '200';
+
     private const STATES = [
         '124' => PaymentState::WAITING,
         '125' => PaymentState::COLLECTED,
@@ -189,6 +191,20 @@ final class MadfuConnector extends InstalmentConnector
                 default => 'madfu_' . $number,
             },
         );
+    }
+
+    /** Its 200 alone says nothing: the number and the word inside do. */
+    protected function endsIt(AccountInUse $account, Attempt $attempt): bool
+    {
+        $session = $this->session(account: $account);
+        if (!$session->isGood()) {
+            return false;
+        }
+        $reply = $this->call($account, self::API, $session, static fn (PendingRequest $madfu): Response => $madfu->post('/Merchants/Order/CancelOrder_OnlinePayment', [
+            'merchantReference' => $attempt->id,
+        ]));
+
+        return $reply->isGood() && $reply->text('statusCode') === self::DONE && ($reply->body['status'] ?? null) === true;
     }
 
     /** A session is opened and closed by nobody: it is what the documents give to know whether the keys are right. */
