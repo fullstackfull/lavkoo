@@ -70795,6 +70795,25 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand` | لا يمكن إنهاء دفعة يدويًا إلا إذا لم ترد البوابة عليها ردًا واضحًا. |
 | `resources/lang/sa/new-messages.php` | `wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying` | انتظر نصف ساعة من بدء الدفعة، فقد يكون العميل ما زال يدفع. |
 | `resources/lang/sa/new-messages.php` | `write_what_you_saw_at_the_gateway` | اكتب ما رأيته في موقع بوابة الدفع. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_merchant_id` | رقم التاجر (MID) |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_merchant_id_stands_under_the_user_name_in_its_dashboard` | تجده تحت اسم المستخدم في لوحة Kashier ويبدأ بـ MID |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_secret_key_needs_sessions_write_and_transactions_read_and_write` | أنشئه من Developers ثم Integrations ثم Secret Keys، مع هذه الصلاحيات: كتابة Payment sessions، وقراءة وكتابة Transactions |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_payment_api_key` | مفتاح الدفع (Payment API Key) |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_payment_api_key_proves_that_a_notification_is_from_kashier` | يثبت أن الإشعار من Kashier فعلًا. تجده في لوحتها ضمن Integrations |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_instapay_validity` | مدة صلاحية طلب InstaPay |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_instapay_validity_is_written_as_the_contract_says` | اكتب القيمة المذكورة في عقدك مع Kashier، مثل 30. لا تنشر Kashier إن كانت بالدقائق. ومن دونها لا يظهر InstaPay لأحد |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_instapay_qr_field` | حقل رمز QR في InstaPay |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_names_the_qr_field_without_it_no_qr_is_asked_for` | اسأل Kashier في أي حقل من ردّها يأتي رمز QR واكتب مساره هنا. ومن دونه لا يُطلب رمز QR، وتعمل الطلبات المرسلة إلى عنوان InstaPay فقط |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_lender_names` | أسماء شركات التقسيط في صفحة الدفع |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_lender_names_are_written_as_in_this_example` | كما يسمّيها عقدك، مثل: forsa=forsa, mogo=mogo. اسم valU معروف مسبقًا. والشركة التي لا اسم لها هنا لا تظهر |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_limits_in_words` | يعمل InstaPay ومحافظ الهاتف وبساطة والتقسيط بالجنيه المصري فقط. ويجب أن تكون كل طريقة مفعّلة في عقدك مع Kashier. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_check_merchant_missing` | اكتب رقم التاجر |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_check_keys_missing` | أحد المفتاحين ناقص أو فيه مسافة. انسخه من جديد |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_check_another_merchant` | رقم التاجر يختلف عن الرقم الذي فُتح به هذا الحساب |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_check_keys_of_another_environment` | هذا المفتاح السري للبيئة الأخرى. للتجربة مفاتيح وللدفع الفعلي مفاتيح غيرها |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_check_passed_the_first_payment_proves_the_rest` | قبلت Kashier المفتاح السري. أما رقم التاجر ومفتاح الدفع فتثبتهما أول دفعة. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_check_key_refused` | رفضت Kashier المفتاح السري. تأكد أنه مفعّل، وأن له صلاحية قراءة العمليات، وأن عنوان هذا الخادم مسموح |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_check_no_answer` | لم تردّ Kashier. حاول بعد قليل |
 
 ## The Flutter apps
 

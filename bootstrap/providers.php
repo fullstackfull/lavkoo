@@ -36,6 +36,7 @@ return [
     App\Providers\Payments\ZiinaServiceProvider::class,
     App\Providers\Payments\MarketsServiceProvider::class,
     App\Providers\Payments\LocalGatewaysServiceProvider::class,
+    App\Providers\Payments\KashierServiceProvider::class,
     App\Providers\Payments\SettlementsServiceProvider::class,
     App\Providers\Payments\DoorsServiceProvider::class,
 
