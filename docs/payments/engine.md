@@ -19,6 +19,12 @@ What stands in the code of this part, what is next, and where whoever goes on st
 | Moving a gateway over in one shop and taking it back | `Engine/Move/MovesAGateway` |
 | The same made-up orders asked of the old choice and of the new one | `Engine/Compare/ComparesTheChoices` |
 | Giving money back out of what is left, waiting refunds counted | `Engine/Attempts/GivesMoneyBack` |
+| The choice by settings that are not in force | `decideWith()` behind `TriesSettings` |
+| Cash, the wallet, a transfer by hand and gateways on their old settings ordered, named and hidden by the same rows; without a row they stand as they did | `Engine/Routing/TheShopsOwnWays`, `OldWay::ways()` |
+| A merchant account opened for one call, or not at all | `Engine/Accounts/AccountsOnRecord` behind `OpensAccounts` |
+| An attempt found by its number or by the provider's | `FindsAttempts` |
+| Refunds for the other parts | `GivesBack` |
+| News of money that came or went back | tag a `HearsOfMoney` with `payments.hears_money` |
 | Connectors | tag a `PaymentConnector` with `payments.connectors`; tag a list of descriptions (`DescribesGateways`) with `payments.gateways` |
 
 Everything ships empty. Without a row in `payment_gateway_moves` and without a connector nothing is governed the new way, and no row is written.
@@ -38,16 +44,19 @@ Everything ships empty. Without a row in `payment_gateway_moves` and without a c
 2. Every gateway that is to be governed on a controller of its own declares `SEVERAL_ACCOUNTS`, which is the part Gateways. Until then `MovesAGateway::plan()` refuses it with the reason.
 3. The fees of two choices beside each other, once the part Settlements has profiles. The comparison shows eligibility, account, amount and order.
 
+`PaymentGatewayCatalogTest` (40 pages, 16 gateways, the currencies of the Gulf), `NoTestReachesALiveProviderTest`, `SaudiLiteralsAllowListTest` and `TheIntegrationMapSeparatesThreeStatesTest` are red since Ziina and the local gateways were joined. Their lines name those gateways and belong to those parts.
+
 First step for whoever goes on: run `tests/Feature/PaymentEngine/Engine` on both databases, then read `Engine/Routing/PaymentRouter::decide()`.
 
 ## For the other parts
 
 - **Tests**: `use Tests\Support\Payments\BuildsPaymentEngineWorld`. `aShopThatCollects()` gives one company, account and assignment that take money; `anAttempt()` begins a payment the way a door does; `$this->fake->provider` is the invented provider, where a test says what became of a payment. `connectors(...)` puts other connectors or descriptions in its place.
-- **Panel**: `SettingsVersions` is the only writer of assignments and offers. `draft()`, `save()` with the revision that was shown, `problems()`, `difference()`, `publish()`, `backTo()`. `StalePaymentSettingsException` says which version came in between, `PaymentSettingsRefusedException` carries the problems line by line. Publishing governs no gateway that ran before: that is `MovesAGateway::move()`, after `plan()` was shown, and `takeBack()` undoes it. `ComparesTheChoices::asIfMoved()` shows what a move would change and writes nothing. `GivesMoneyBack::left()`, `ask()`, and `byHand()` for a gateway that gives back on its own site only. Ask the permission of the person in the controller, every time; the services do not know who is signed in.
-- **Gateways**: register the door of notifications under the name `payments.notify` with the parameters `gateway` and `account` (`webhook_path_token`); `Engine/NotificationAddress` uses it as soon as it exists. Find the account with `GatewayAccountRegistry::byWebhookToken()`, ask the connector `vouchesFor()` and `noticeOf()`, and hand the notice to `AsksTheProvider::hearANotice()`. Settle nothing yourself. A gateway on a controller of its own is governed only if its description is `ADDON` and declares `START` and `SEVERAL_ACCOUNTS`, which says that its controller reads the account the payment is stamped with.
+- **Panel**: a document has `accounts` (`account_id`, `is_on`), `assignments` and `offers`. An account it does not name stays as it is; what it says of one is put in force with it, so show the difference before publishing. `TriesSettings::decideWith($document, $context)` answers a draft and writes, locks and calls nothing. An offer row of a gateway on its old settings, of `cash_on_delivery`, `wallet` or `offline_payment` decides place, name and visibility, never an account or a mode. `SettingsVersions` is the only writer of assignments and offers. `draft()`, `save()` with the revision that was shown, `problems()`, `difference()`, `publish()`, `backTo()`. `StalePaymentSettingsException` says which version came in between, `PaymentSettingsRefusedException` carries the problems line by line. Publishing governs no gateway that ran before: that is `MovesAGateway::move()`, after `plan()` was shown, and `takeBack()` undoes it. `ComparesTheChoices::asIfMoved()` shows what a move would change and writes nothing. `GivesMoneyBack::left()`, `ask()`, and `byHand()` for a gateway that gives back on its own site only. Ask the permission of the person in the controller, every time; the services do not know who is signed in.
+- **Gateways**: register the door of notifications under the name `payments.notify` with the parameters `gateway` and `account` (`webhook_path_token`); `Engine/NotificationAddress` uses it as soon as it exists. Open the account with `OpensAccounts::ofNotificationToken()`, ask the connector `vouchesFor()` and `noticeOf()`, and hand the notice to `AsksTheProvider::hearANotice()`. Settle nothing yourself. Refunds are asked for, read and heard of through `GivesBack`; `hearRefund()` answers null for one nobody here asked for, and a person then looks at the provider. A gateway on a controller of its own is governed only if its description is `ADDON` and declares `START` and `SEVERAL_ACCOUNTS`, which says that its controller reads the account the payment is stamped with.
 - **Connectors**: throw where there was no answer, and the engine writes "unknown". Answer `FAILED` from `find()` only where the provider says for certain that it has no such payment. `fixesTheAmount` and `tellsOurReference` in the description are promises, each with its official source.
-- **Doors**: show `RoutingDecision::$offers` in its order. `PaymentWayNotOfferedException` and `PaymentIsStillDecidedException` are `InvalidArgumentException`, so a door that caught a refusal before catches these.
-- **Settlements**: bind `SettlementProfiles`; the number it answers is frozen on the attempt.
+- **Connectors, amounts**: `least` and `greatest` beside `places` and `step` in `currencies` are amounts as text, and leave the gateway out under or over them. Where the smallest coin depends on the account, implement `CountsAsItsAccount` beside `PaymentConnector`. An answer that says COLLECTED and names no amount or currency waits for a person, unless `fixesTheAmount` is promised.
+- **Doors**: ask `GovernedMarkets::isAskedIn($market)` whether a market has anything to ask here. `governs()` is true for a connector that never ran another way in every market, also where nobody set anything, and is no answer to that. An old gateway a row hides is refused by `generate_link()`; an order paid in cash, from the wallet or by hand is not started there, so its door has to ask whether the way is offered. Show `RoutingDecision::$offers` in its order. `PaymentWayNotOfferedException` and `PaymentIsStillDecidedException` are `InvalidArgumentException`, so a door that caught a refusal before catches these.
+- **Settlements**: bind `SettlementProfiles`; the number it answers is frozen on the attempt. `payment_account_assignments.account_id` is the account of an assignment. In `payment_attempts`: `id`, `payment_request_id`, `subject`, `order_id`, `order_group_id`, `state`, `provider_reference`, `gateway`, `account_id`, `assignment_id`, `settlement_profile_id`, `market`, `company_id`, `currency`, `amount` (text), `collected_at`, `raised`. A basket has no order yet when its money comes: `collected()` is told before the order is written, so follow `order_group_id` to `orders.order_group_id` later, or `order_id` where the order stood already. A listener that fails loses its own writing and not the money, and is logged as `payments.money_was_not_heard_of`.
 
 ## Decisions
 
@@ -64,6 +73,10 @@ First step for whoever goes on: run `tests/Feature/PaymentEngine/Engine` on both
 - **What a draft removes is switched off and never deleted**, so an attempt always finds the assignment it was started by.
 - **A gateway is moved shop by shop**, keeps the account of its country with its number, and is taken back to exactly what was there. Where it is not clear whose the merchant account is, it stays on the old way until a person says so.
 - **A refund that was sent and not answered counts as given back** until the provider says otherwise.
+
+- **Contracts that stood are not widened**: `decideWith()`, finding, opening and giving back have contracts of their own, so a part's own fake of `RoutesPayments` or `PaymentAttempts` goes on working.
+- **Cash and the wallet stand before the gateways, a transfer by hand after them**, until the owner gives one a place. A routing rule says nothing of them, as it never did.
+- **An account that cannot be opened sends nothing.** The attempt stays as it was written and is logged; no other account is tried.
 
 ## Lines the guards kept by hand need
 
