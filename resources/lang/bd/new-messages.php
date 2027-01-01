@@ -17521,4 +17521,11 @@ return [
 	'what_happens_when_the_rules_go_on' => 'এখন থেকে আপনার নিয়ম প্রতিটি নতুন পার্সেলের কোম্পানি বাছবে। আগে বুক করা পার্সেল তার কোম্পানির কাছেই থাকবে।',
 	'what_happens_when_the_rules_go_off' => 'প্রতিটি নতুন পার্সেল নিয়মের আগের মতো যাবে। নিয়ম সংরক্ষিত থাকবে, বুক করা পার্সেল তার কোম্পানির কাছেই থাকবে।',
 	'it_counts_once_the_rules_are_switched_on' => 'নিয়ম এখন বন্ধ। এই সংস্করণ রাখা হবে, চালু না করা পর্যন্ত কিছু বদলাবে না।',
+	'statement' => 'বিবরণী',
+	'goods_this_company_takes' => 'এই কোম্পানি যে পণ্য নেয়',
+	'perfume_sprays_and_liquids_wait_until_it_is_written_here' => 'কোম্পানি নেয় বলে এখানে না লেখা পর্যন্ত পারফিউম, স্প্রে, তরল ও প্রসাধনী অপেক্ষা করে',
+	'where_the_company_says_so' => 'কোম্পানি কোথায় বলেছে',
+	'empty_for_all' => 'সবের জন্য খালি',
+	'two_letters_of_the_country' => 'দেশের দুটি অক্ষর, যেমন SA',
+	'road' => 'পথ',
 ];

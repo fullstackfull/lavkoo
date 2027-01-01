@@ -24595,4 +24595,11 @@ return [
 	'what_happens_when_the_rules_go_on' => 'من الآن تختار قواعدك شركة كل طرد جديد. ما حُجز من قبل يبقى مع شركته.',
 	'what_happens_when_the_rules_go_off' => 'كل طرد جديد يمضي كما كان يمضي قبل القواعد. القواعد تبقى محفوظة، وما حُجز من قبل يبقى مع شركته.',
 	'it_counts_once_the_rules_are_switched_on' => 'القواعد مطفأة الآن. تُحفظ هذه النسخة ولا تغيّر شيئاً حتى تشغّلها.',
+	'statement' => 'كشف حساب',
+	'goods_this_company_takes' => 'بضائع تقبلها هذه الشركة',
+	'perfume_sprays_and_liquids_wait_until_it_is_written_here' => 'العطور والبخاخات والسوائل ومستحضرات التجميل تنتظر حتى يُكتب هنا أن الشركة تقبلها',
+	'where_the_company_says_so' => 'أين قالت الشركة ذلك',
+	'empty_for_all' => 'فارغ يعني الكل',
+	'two_letters_of_the_country' => 'حرفا الدولة، مثل SA',
+	'road' => 'المسار',
 ];

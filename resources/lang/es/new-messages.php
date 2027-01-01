@@ -24699,4 +24699,11 @@ return [
 	'what_happens_when_the_rules_go_on' => 'Desde ahora tus reglas eligen la empresa de cada paquete nuevo. Lo ya reservado sigue con su empresa.',
 	'what_happens_when_the_rules_go_off' => 'Cada paquete nuevo va como antes de las reglas. Las reglas se guardan y lo reservado sigue con su empresa.',
 	'it_counts_once_the_rules_are_switched_on' => 'Las reglas están desactivadas. Esta versión se guarda y no cambia nada hasta que las actives.',
+	'statement' => 'Extracto',
+	'goods_this_company_takes' => 'Mercancía que acepta esta empresa',
+	'perfume_sprays_and_liquids_wait_until_it_is_written_here' => 'Perfumes, aerosoles, líquidos y cosméticos esperan hasta que se anote aquí que la empresa los acepta',
+	'where_the_company_says_so' => 'Dónde lo dice la empresa',
+	'empty_for_all' => 'Vacío para todos',
+	'two_letters_of_the_country' => 'Dos letras del país, como SA',
+	'road' => 'Ruta',
 ];

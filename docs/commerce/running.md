@@ -1,0 +1,61 @@
+# From the order to the settlement, with any company
+
+The part RUNNING of [PROGRAM.md](PROGRAM.md): what happens to goods and money after somebody decided who ships. What stood for OTO is used and not written a second time; OTO's own parcels, pages and figures are as they were. No live account was used. "Simulated" means the companies made up in `tests/Support/Fulfillment`.
+
+## How far
+
+| What | How far |
+|---|---|
+| A parcel of our own goods with any company: one reference, locks, sent from the queue, a lost answer waits | simulated, two at once on MariaDB |
+| The decision kept with the parcel: account, role, service, price, rule, address, units | simulated |
+| The basket divided by owner, place and who brings it | built, tested |
+| Goods nobody cleared for a road wait; a clearance is written on the Places page with what proves it | built, tested, page built |
+| Pickup and its change, return, exchange: each asked once, or written down with the number the company gave | simulated, page built |
+| What came back is looked at by a person; only sealed units go on sale again | built, page built |
+| Each unit counted once, a second image of a shelf never added, an old count stops the sale by a rule | built, page built |
+| Which batch to take first | shown to who packs, where batches are written down |
+| Cash of several parcels never exceeds what is left to pay | built, tested, three decimals too |
+| Statements from CSV or Excel, looked at first, counted once, taken back | built, page built; no real file of a company was seen |
+| Delivered, taken, received and matched as four facts | built, tested |
+| Report by company and account | the service is built; its page belongs to PAGES |
+| Any call to a real company | waits for the connectors and an approval |
+
+## Switches
+
+All are off. They stand on the Places page of an account (`carrier_desks`): `makes_parcels`, `asks_steps`, `takes_statements`. Switching `makes_parcels` off stops new parcels; those that went out are followed as before. Until the migrations of `2027_09_14` have run, none of the three is offered.
+
+## For who builds a connector
+
+- Put `'money_of_own_goods' => MoneyOfOwnGoods::class` in the entry of the company in `config/fulfillment.php`. Without it `ParcelsOfOwnGoods::isFor()` is false and no parcel of our own goods is made.
+- Implement `TakesStepsOfAParcel` where the company documents pickups, returns or exchanges. Without it a person writes the step down with its number.
+- A statement read by the connector goes through `StatementsOfACarrier::keep()`, and then waits to be looked at like a file.
+- The goods of a parcel are `UnitsOfAnOrder::of($fulfillment)`; the booking reference is `CarrierParcel::$booking_reference` and never changes.
+
+## For who decides and who draws
+
+- `ParcelsOfOwnGoods::make(ParcelPlan)` takes the answer of `DecidesWhoShips` through `FrozenDecision::of()`. Nothing calls it from an order by itself: the decision still answers "as before", so no order changes its way today.
+- `ReportByCompany::of(market, kind, from, until, provider, account)` gives the rows; it chooses and changes nothing.
+
+## Decided here
+
+1. A difference stays open until somebody writes what proves it. It is never closed by an amount.
+2. Taking a statement back writes a zero in the same place of the cost ledger, so that taking it again counts it again.
+3. The fees of the company's wallet win over those of a statement for the same parcel; the two are never added.
+4. A fee inside a package, or paid through a platform, is shown and not booked.
+5. A place without a rule works as it always did, and so does a shop without these tables.
+
+## What is not there
+
+- Fees of a statement that name no parcel, such as monthly storage, are shown and not booked as a cost: nobody decided how they are shared.
+- Those fees are counted for an account, not for a market, in the report.
+- Nothing is written to Odoo. `CarrierStatementChanged` tells that a statement counts or no longer does. Odoo's channels part can read the same file of a company: bring it to one of the two for the costs, not to both.
+- An employee limited to some countries cannot open the new pages until the lines below are added. That is closed, not open.
+
+## Lists kept by hand
+
+Not edited. To add, with the reason:
+
+- `docs/gcc/table-ownership.json`, scope `derived`: `carrier_parcels`, `carrier_parcel_units`, `carrier_parcel_steps`, `carrier_returned_units` by `provider_fulfillment_id -> provider_fulfillments.order_id -> orders`; `carrier_statements`, `carrier_transfer_parts`, `carrier_goods_clearances` by the account (`provider`, `account_key`); `carrier_statement_lines` by `carrier_statement_id`; `stock_place_rules` by `inventory_location_id`.
+- `PersonalColumns`: `carrier_parcel_steps.note`, `carrier_returned_units.note`, `carrier_parcels.reason` are words of an employee about goods; `carrier_parcels.address_seal` is a digest and no address; `carrier_statement_lines.identity` is the key of a line in a file.
+- `tests/Fixtures/storefront-key-stored-readings.php`: `ReportByCompany.php`, `ordersOf`, 2 readings for the country an order was sold in; and its row among the readers.
+- `StaffIntegrationRoutes`: every action of `CarrierStatementsController` by `carrier_desk`, like `CarrierMoneyController`. `ParcelStepsController` by the order of the fulfillment in `{id}`, like `ProviderFulfillmentController`. `CarrierStockPlacesController`: `clear` and `withdraw` by `carrier_desk`. `WhereGoodsStandController` stays `unavailable`, for a shelf serves several countries.

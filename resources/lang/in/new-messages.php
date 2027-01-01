@@ -17372,4 +17372,11 @@ return [
 	'what_happens_when_the_rules_go_on' => 'अब से आपके नियम हर नए पार्सल की कंपनी चुनेंगे। पहले बुक हुए पार्सल अपनी कंपनी के पास रहेंगे।',
 	'what_happens_when_the_rules_go_off' => 'हर नया पार्सल नियमों से पहले की तरह जाएगा। नियम सुरक्षित रहेंगे और बुक हुए पार्सल अपनी कंपनी के पास रहेंगे।',
 	'it_counts_once_the_rules_are_switched_on' => 'नियम अभी बंद हैं। यह संस्करण सुरक्षित रहेगा और चालू करने तक कुछ नहीं बदलेगा।',
+	'statement' => 'विवरण',
+	'goods_this_company_takes' => 'यह कंपनी जो सामान लेती है',
+	'perfume_sprays_and_liquids_wait_until_it_is_written_here' => 'जब तक यहाँ न लिखा जाए कि कंपनी लेती है, परफ्यूम, स्प्रे, तरल और कॉस्मेटिक्स रुके रहते हैं',
+	'where_the_company_says_so' => 'कंपनी ने यह कहाँ कहा है',
+	'empty_for_all' => 'सबके लिए खाली',
+	'two_letters_of_the_country' => 'देश के दो अक्षर, जैसे SA',
+	'road' => 'मार्ग',
 ];

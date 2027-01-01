@@ -28163,4 +28163,10 @@ return [
 	'what_happens_when_the_rules_go_on' => 'From now on your rules choose the company of every new parcel. What was booked before stays with its company.',
 	'what_happens_when_the_rules_go_off' => 'Every new parcel goes as it went before the rules. The rules stay kept, and what was booked stays with its company.',
 	'it_counts_once_the_rules_are_switched_on' => 'The rules are switched off now. This version is kept and changes nothing until you switch them on.',
+	'goods_this_company_takes' => 'Goods this company takes',
+	'perfume_sprays_and_liquids_wait_until_it_is_written_here' => 'Perfume, sprays, liquids and cosmetics wait until it is written here that the company takes them',
+	'where_the_company_says_so' => 'Where the company says so',
+	'empty_for_all' => 'Empty for all',
+	'two_letters_of_the_country' => 'Two letters of the country, such as SA',
+	'road' => 'Road',
 ];
