@@ -92,6 +92,8 @@ Basket and order are split by one hand (`ParcelsOfGoods`): one parcel for each p
 
 Which account of a company holds a product is read from the product's match (`AccountThatSupplies`), for basket and order alike.
 
+A company that carries the shop's goods names who tells the units of its parcels (`units_of_own_goods` in `config/fulfillment.php`, a `TellsTheUnitsOfAParcel`). Without it every parcel of that company waits while the rules are on; a test asks it of every company.
+
 Making and splitting shipments is not done here. Goods whose parcel was given to another company than the one that made the shipment wait, and say so.
 
 ## Done

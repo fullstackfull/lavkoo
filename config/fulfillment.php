@@ -342,6 +342,7 @@ return [
             // A shop may hold several accounts of OTO in one country, so they are not kept one to a country like the two carriers above.
             'account_book' => \App\Services\Fulfillment\Providers\Oto\OtoAccounts::class,
             'money_of_own_goods' => \App\Services\Fulfillment\Providers\Oto\OtoMoney::class,
+            'units_of_own_goods' => \App\Services\Fulfillment\Providers\Oto\OtoUnits::class,
             // docs.tryoto.com/api-reference/introduction/sandbox, read 2027-01-01.
             'environments' => [
                 'live' => 'https://api.tryoto.com',
@@ -379,6 +380,7 @@ return [
             'adapter' => \App\Services\Fulfillment\Providers\Bosta\BostaAdapter::class,
             'client' => \App\Services\Fulfillment\Providers\Bosta\BostaClient::class,
             'money_of_own_goods' => \App\Services\Fulfillment\Providers\Entrusted\EntrustedMoney::class,
+            'units_of_own_goods' => \App\Services\Fulfillment\Providers\Entrusted\EntrustedUnits::class,
             'places' => \App\Services\Fulfillment\Providers\Bosta\BostaPlaces::class,
             'desks' => [
                 'shipping' => \App\Services\Fulfillment\Providers\Bosta\BostaDelivery::class,
@@ -433,6 +435,7 @@ return [
             'adapter' => \App\Services\Fulfillment\Providers\Flextock\FlextockAdapter::class,
             'client' => \App\Services\Fulfillment\Providers\Flextock\FlextockClient::class,
             'money_of_own_goods' => \App\Services\Fulfillment\Providers\Entrusted\EntrustedMoney::class,
+            'units_of_own_goods' => \App\Services\Fulfillment\Providers\Entrusted\EntrustedUnits::class,
             'places' => \App\Services\Fulfillment\Providers\Flextock\FlextockPlaces::class,
             'desks' => ['fulfilment' => \App\Services\Fulfillment\Providers\Flextock\FlextockWarehouse::class],
             'environments' => ['fulfilment' => ['live' => 'https://api.flextock.com']],
@@ -469,6 +472,7 @@ return [
             'connector' => \App\Services\Fulfillment\Providers\Mylerz\MylerzConnector::class,
             'adapter' => \App\Services\Fulfillment\Providers\Mylerz\MylerzAdapter::class,
             'money_of_own_goods' => \App\Services\Fulfillment\Providers\Direct\DirectMoney::class,
+            'units_of_own_goods' => \App\Services\Fulfillment\Providers\Direct\DirectUnits::class,
             'secret_keys' => [],
             'routes' => [],
             'cash_on_delivery_routes' => [],
@@ -489,6 +493,7 @@ return [
             'connector' => \App\Services\Fulfillment\Providers\Aramex\AramexConnector::class,
             'adapter' => \App\Services\Fulfillment\Providers\Aramex\AramexAdapter::class,
             'money_of_own_goods' => \App\Services\Fulfillment\Providers\Direct\DirectMoney::class,
+            'units_of_own_goods' => \App\Services\Fulfillment\Providers\Direct\DirectUnits::class,
             'secret_keys' => \App\Services\Fulfillment\Providers\Aramex\AramexAccount::SECRETS,
             // The dispatcher is let through here because each account has its own roads, and those are asked before a parcel is planned and before it is sent.
             'routes' => ['*:*'],

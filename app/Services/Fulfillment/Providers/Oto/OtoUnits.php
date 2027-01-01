@@ -8,6 +8,7 @@ use App\Models\OtoParcel;
 use App\Models\OtoParcelUnit;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
+use App\Services\Fulfillment\Contracts\TellsTheUnitsOfAParcel;
 use App\Services\Fulfillment\Providers\Direct\DirectHolds;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedHolds;
 use App\Services\Fulfillment\Support\ProviderCurrency;
@@ -22,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  * order is closed at OTO too: an order left open there could still be sent from its panel. One that was lost or came back to the sender still holds
  * them, and what goes out again for it is a replacement that names it.
  */
-class OtoUnits
+class OtoUnits implements TellsTheUnitsOfAParcel
 {
     public function __construct(private readonly ProviderCurrency $currency)
     {

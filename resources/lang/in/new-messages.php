@@ -17296,4 +17296,6 @@ return [
 	'aramex_ask_weight_by_size' => 'पार्सल के आकार से वज़न कैसे गिना जाता है',
 	'aramex_ask_cancelling' => 'शिपमेंट कैसे रद्द या बदला जाता है और किस चरण तक',
 	'aramex_ask_notices' => 'क्या वे सूचनाएँ भेजते हैं और कैसे साबित होता है कि वे उन्हीं की हैं',
+	'nobody_says_which_goods_are_in_this_shipment' => 'इस शिपमेंट में कौन सा सामान है, यह कहीं नहीं बताया गया।',
+	'cancel_it_and_make_it_again' => 'इसे रद्द करके फिर से बनाएँ।',
 ];

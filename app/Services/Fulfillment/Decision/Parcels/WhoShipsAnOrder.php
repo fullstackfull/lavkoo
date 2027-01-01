@@ -7,7 +7,6 @@ use App\Enums\Fulfillment\HowItIsBooked;
 use App\Enums\Fulfillment\WhoShipsOutcome;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
-use App\Models\ProviderFulfillmentItem;
 use App\Models\WhoShipsDecision;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
@@ -21,8 +20,6 @@ use App\Services\Fulfillment\Decision\Data\WhoShips;
 use App\Services\Fulfillment\Decision\KeptDecisions;
 use App\Services\Fulfillment\Decision\Rules\OwnersRules;
 use App\Services\Fulfillment\Decision\WhoShipsByTheOwnersRules;
-use App\Services\Fulfillment\Depots\CarrierDesks;
-use App\Services\Fulfillment\Depots\LineOfAParcel;
 use App\Services\Fulfillment\FulfillmentMoney;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Settings\TablesOfTheShop;
@@ -44,7 +41,6 @@ final class WhoShipsAnOrder
         private readonly KeptDecisions $kept,
         private readonly StandingOfAccounts $standing,
         private readonly FulfillmentMoney $money,
-        private readonly CarrierDesks $desks,
         private readonly TablesOfTheShop $tables,
         private readonly AuditLogger $audit,
     ) {
@@ -165,7 +161,7 @@ final class WhoShipsAnOrder
             }
         }
         if (!$whole instanceof ParcelOfGoods) {
-            return $this->heldWithout($shipment, $order, $rows);
+            return $this->heldWithout($shipment, $order, $rows, areUnitsKnown: $units !== []);
         }
         $money = $this->money->ofShipment($order, $provider, $shipment, $config);
         $name = $this->nameFor($shipment, $whole, $units, $rows);
@@ -188,11 +184,10 @@ final class WhoShipsAnOrder
     /** @return array<int, int> units by order line */
     private function unitsOf(ProviderFulfillment $shipment, ProviderIdentity $provider): array
     {
-        $lines = $this->desks->parcels($provider->code())?->linesOf($shipment);
+        $ownGoods = config("fulfillment.providers.{$provider->code()}.units_of_own_goods");
+        $units = $ownGoods === null ? $shipment->loadMissing('items')->items : app($ownGoods)->of($shipment);
 
-        return $lines === null
-            ? $shipment->loadMissing('items')->items->mapWithKeys(static fn (ProviderFulfillmentItem $item): array => [(int) $item->order_detail_id => (int) $item->quantity])->all()
-            : collect($lines)->groupBy(static fn (LineOfAParcel $line): int => $line->orderLineId)->map(static fn (Collection $same): int => (int) $same->sum('units'))->all();
+        return $units->groupBy('order_detail_id')->map(static fn (Collection $ofOneLine): int => (int) $ofOneLine->sum('quantity'))->all();
     }
 
     /** A shipment of the whole parcel is the parcel; one that took a part of it, or stands beside another one, is a parcel of its own. */
@@ -230,9 +225,11 @@ final class WhoShipsAnOrder
     }
 
     /** @param Collection<string, WhoShipsDecision> $rows */
-    private function heldWithout(ProviderFulfillment $shipment, Order $order, Collection $rows): LeaveToBook
+    private function heldWithout(ProviderFulfillment $shipment, Order $order, Collection $rows, bool $areUnitsKnown): LeaveToBook
     {
-        $reason = new Reason(key: 'the_goods_of_this_shipment_lie_in_different_places', repairKey: 'make_one_shipment_for_each_place');
+        $reason = $areUnitsKnown
+            ? new Reason(key: 'the_goods_of_this_shipment_lie_in_different_places', repairKey: 'make_one_shipment_for_each_place')
+            : new Reason(key: 'nobody_says_which_goods_are_in_this_shipment', repairKey: 'cancel_it_and_make_it_again');
         $row = $rows->firstWhere('provider_fulfillment_id', $shipment->id) ?? new WhoShipsDecision(['order_id' => $order->id]);
 
         return new LeaveToBook(decision: $row, hold: [HoldReason::WHO_SHIPS, $reason->text()], isGiven: false);

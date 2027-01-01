@@ -25561,4 +25561,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'aramex_ask_weight_by_size' => 'كيف يُحسب الوزن من حجم الطرد',
 	'aramex_ask_cancelling' => 'كيف تُلغى الشحنة أو تُعدّل، وحتى أي مرحلة',
 	'aramex_ask_notices' => 'هل يرسلون إشعارات، وكيف نتأكد أنها منهم',
+	'nobody_says_which_goods_are_in_this_shipment' => 'لا يوجد ما يبين البضاعة التي في هذه الشحنة.',
+	'cancel_it_and_make_it_again' => 'ألغها وأنشئها من جديد.',
 ];
