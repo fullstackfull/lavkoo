@@ -4,6 +4,7 @@ namespace App\Services\Checkout;
 
 use App\Models\Product;
 use App\Services\Marketplace\InventoryService;
+use App\Services\Odoo\StockAndOrders\Holds\CentralHold;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +53,7 @@ final class UnitsHeldWhilePaying
 
         $asked = $lines->groupBy(static fn (object $line): string => $line['product_id'] . "\0" . $line['variant']);
 
-        return DB::transaction(function () use ($asked, $lines, $shopper, $minutes): bool {
+        $isKept = DB::transaction(function () use ($asked, $lines, $shopper, $minutes): bool {
             // In the order a sale locks them, so a payment and an order over the same two products wait for each other and never cross.
             $products = Product::withoutGlobalScopes()->whereIn('id', $lines->pluck('product_id')->unique()->all())->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $rows = [];
@@ -79,6 +80,15 @@ final class UnitsHeldWhilePaying
 
             return true;
         }, 3);
+
+        // Units that other shops sell too are kept by who counts them for all of them. Asked outside the transaction, for it may take a moment.
+        if ($isKept && !app(CentralHold::class)->ask(lines: $lines, shopper: $shopper, minutes: $minutes)) {
+            $this->letGo(shopperId: $shopper['customer_id'], isGuest: $shopper['is_guest']);
+
+            return false;
+        }
+
+        return $isKept;
     }
 
     /** Whether others are paying for so many of these units that the line cannot be sold any more. */
@@ -105,6 +115,9 @@ final class UnitsHeldWhilePaying
         DB::table(self::TABLE)->where(['customer_id' => $shopperId, 'is_guest' => $isGuest])
             ->when($productId !== null, static fn (Builder $holds): Builder => $holds->where(['product_id' => $productId, 'variant' => (string) $variant]))
             ->delete();
+        if ($productId === null) {
+            app(CentralHold::class)->letGo(shopper: ['customer_id' => (int) $shopperId, 'is_guest' => $isGuest]);
+        }
     }
 
     public function letGoOf(object|array $line): void
