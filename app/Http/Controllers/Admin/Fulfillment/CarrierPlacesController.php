@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Fulfillment;
 
 use App\Enums\Fulfillment\OwnerOfTheCount;
 use App\Enums\Fulfillment\PatternOfAPlace;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\CarrierDesk;
 use App\Models\CarrierPlace;
 use App\Models\Warehouse;
@@ -21,7 +22,7 @@ class CarrierPlacesController extends CarrierDeskController
 {
     public function __construct(private readonly CarrierDesks $desks, private readonly StockPlaces $places)
     {
-        parent::__construct();
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(Request $request): View

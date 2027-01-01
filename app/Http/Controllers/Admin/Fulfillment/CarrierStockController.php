@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Fulfillment;
 
 use App\Enums\Fulfillment\StateOfAnAsk;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\CarrierGood;
 use App\Models\CarrierGoodsSent;
 use App\Models\CarrierPlace;
@@ -38,7 +39,7 @@ class CarrierStockController extends CarrierDeskController
         private readonly PackingAtACarrier $packing,
         private readonly PromisesAtAPlace $promises,
     ) {
-        parent::__construct();
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(Request $request): View
