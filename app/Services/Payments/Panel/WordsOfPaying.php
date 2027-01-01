@@ -5,6 +5,12 @@ namespace App\Services\Payments\Panel;
 /** The words of the values the settings of paying are written in. Each key stands here whole, so that a word nobody translated is found before a person reads it. */
 final class WordsOfPaying
 {
+    /** What is offered while a name is typed (docs/payments/egypt.md). Banks are not here: each is named by its provider's code. */
+    public const PROGRAMMES = [
+        'valu', 'souhoola', 'forsa', 'aman', 'contact', 'mogo', 'tru', 'sympl', 'seven', 'klivvr', 'halan', 'premium', 'mylo', 'octo', 'myfawry_taqseet',
+        'fawry', 'basata', 'paymob_kiosk', 'vodafone_cash', 'orange_cash', 'e_and_money', 'we_pay', 'bank_wallet',
+    ];
+
     /** Where a customer pays from. */
     public static function channel(string $value): string
     {
@@ -50,6 +56,53 @@ final class WordsOfPaying
         };
     }
 
+    /** The bank, the company that lends or the network, by the name all gateways share. A bank is written by its provider's code. */
+    public static function programme(string $value): string
+    {
+        return match ($value) {
+            'aman' => translate('payment_programme_aman'),
+            'bank_wallet' => translate('payment_programme_bank_wallet'),
+            'basata' => translate('payment_programme_basata'),
+            'contact' => translate('payment_programme_contact'),
+            'e_and_money' => translate('payment_programme_e_and_money'),
+            'erada' => translate('payment_programme_erada'),
+            'fawry' => translate('payment_programme_fawry'),
+            'forsa' => translate('payment_programme_forsa'),
+            'halan' => translate('payment_programme_halan'),
+            'klivvr' => translate('payment_programme_klivvr'),
+            'mogo' => translate('payment_programme_mogo'),
+            'myfawry_taqseet' => translate('payment_programme_myfawry_taqseet'),
+            'mylo' => translate('payment_programme_mylo'),
+            'octo' => translate('payment_programme_octo'),
+            'orange_cash' => translate('payment_programme_orange_cash'),
+            'paymob_kiosk' => translate('payment_programme_paymob_kiosk'),
+            'premium' => translate('payment_programme_premium'),
+            'seven' => translate('payment_programme_seven'),
+            'souhoola' => translate('payment_programme_souhoola'),
+            'sympl' => translate('payment_programme_sympl'),
+            'tru' => translate('payment_programme_tru'),
+            'valu' => translate('payment_programme_valu'),
+            'vodafone_cash' => translate('payment_programme_vodafone_cash'),
+            'we_pay' => translate('payment_programme_we_pay'),
+            default => strtoupper(str_replace('_', ' ', $value)),
+        };
+    }
+
+    public static function wayAndProgramme(string $kind, ?string $programme = null, ?string $plan = null): string
+    {
+        return sideBySide(array_filter([
+            self::way(value: $kind),
+            blank($programme) ? null : self::programme(value: $programme),
+            blank($plan) ? null : translate('plan') . ' ' . $plan,
+        ]));
+    }
+
+    /** As {@see \App\Services\Payments\Engine\Data\ChosenWay::nameOf()} writes it. */
+    public static function wayByName(string $name): string
+    {
+        return self::wayAndProgramme(...array_slice(explode(':', $name, 2), 0, 2));
+    }
+
     /** Why a gateway is not offered. */
     public static function reason(string $value): string
     {
@@ -81,11 +134,15 @@ final class WordsOfPaying
             'not_proved' => translate('why_left_out_not_proved'),
             'order_country' => translate('why_left_out_order_country'),
             'outranked' => translate('why_left_out_outranked'),
+            'payer_not_named' => translate('why_left_out_payer_not_named'),
+            'plan_not_offered' => translate('why_left_out_plan_not_offered'),
             'product' => translate('why_left_out_product'),
+            'programme_off' => translate('why_left_out_programme_off'),
             'region_unknown' => translate('why_left_out_region_unknown'),
             'site' => translate('why_left_out_site'),
             'stopped_by_safety' => translate('why_left_out_stopped_by_safety'),
             'two_accounts_alike' => translate('why_left_out_two_accounts_alike'),
+            'way_off' => translate('why_left_out_way_off'),
             default => $value,
         };
     }
@@ -135,6 +192,7 @@ final class WordsOfPaying
             'order' => translate('gateway_section_order'),
             'review' => translate('gateway_section_review'),
             'running' => translate('gateway_section_running'),
+            'ways' => translate('gateway_section_ways'),
             default => $value,
         };
     }
@@ -150,6 +208,7 @@ final class WordsOfPaying
             'currency' => translate('settings_field_currency'),
             'environment' => translate('settings_field_environment'),
             'from' => translate('settings_field_from'),
+            'integration' => translate('settings_field_integration'),
             'is_default' => translate('settings_field_is_default'),
             'max' => translate('settings_field_max'),
             'methods' => translate('settings_field_methods'),
@@ -157,9 +216,12 @@ final class WordsOfPaying
             'name_ar' => translate('settings_field_name_ar'),
             'name_en' => translate('settings_field_name_en'),
             'on' => translate('settings_field_on'),
+            'pays' => translate('settings_field_pays'),
             'position' => translate('settings_field_position'),
             'priority' => translate('settings_field_priority'),
             'products' => translate('settings_field_products'),
+            'refunds' => translate('settings_field_refunds'),
+            'shows' => translate('settings_field_shows'),
             'until' => translate('settings_field_until'),
             default => $value,
         };

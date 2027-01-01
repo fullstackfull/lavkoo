@@ -6,6 +6,7 @@
 @php
     use App\Services\Payments\NameOfAGateway;
     use App\Services\Payments\Panel\PaymentPanelPermissionService;
+    use App\Services\Payments\Panel\WordsOfPaying;
 
     $seesAccounts = PaymentPanelPermissionService::seesAccounts();
     $offers = $preview->decision->offers;
@@ -15,6 +16,8 @@
 
         return $content->offerOf(gateway: $gateway, market: $market->key)[$field] ?? $content->offerOf(gateway: $gateway)[$field] ?? NameOfAGateway::shown(key: $gateway);
     };
+    $standsForAWay = static fn ($offer): bool => $offer->name() !== $offer->gateway;
+    $wayOf = static fn ($offer): string => $offer->way->programme === null ? WordsOfPaying::way($offer->way->kind->value) : WordsOfPaying::programme($offer->way->programme);
 @endphp
 
 @section('content')
@@ -41,7 +44,7 @@
                     @php($description = $overview->describe(key: $offer->gateway))
                     <div @class(['k-counter__way', 'is-chosen' => $offer->isDefault])>
                         <i aria-hidden="true"></i>
-                        <span><b>{{ $customerReads($offer->gateway) }}</b><small>{{ sideBySide(array_map(static fn ($method): string => \App\Services\Payments\Panel\WordsOfPaying::way($method->value), $offer->methods)) }}</small></span>
+                        <span><b>{{ $standsForAWay($offer) ? $wayOf($offer) : $customerReads($offer->gateway) }}</b><small>{{ match (true) { !$standsForAWay($offer) => sideBySide(array_map(static fn ($method): string => WordsOfPaying::way($method->value), $offer->methods)), $offer->way->programme !== null => WordsOfPaying::way($offer->way->kind->value), default => '' } }}</small>@unless ($offer->isShown)<small>{{ translate('not_shown_on_the_product_and_in_the_basket') }}</small>@endunless</span>
                         @if ($description) @include('admin-views.payments.gateways._logo', ['gateway' => $description, 'name' => $offer->gateway]) @endif
                     </div>
                 @empty
@@ -55,11 +58,11 @@
                 <section class="k-pane k-pay-pad">
                     <h2 class="k-title">{{ translate('what_happens_behind_it') }}</h2>
                     @foreach ($offers as $offer)
-                        @php($cost = $preview->costs[$offer->gateway])
+                        @php($cost = $preview->costs[$offer->name()])
                         @php($card = $seesAccounts ? $accounts[$offer->accountId] ?? null : null)
                         @php($server = $overview->describe(key: $offer->gateway)?->regions[$card?->region] ?? null)
                         <article class="k-behind">
-                            <h3><b class="k-num">{{ $loop->iteration }}</b><bdi>{{ NameOfAGateway::shown(key: $offer->gateway) }}</bdi></h3>
+                            <h3><b class="k-num">{{ $loop->iteration }}</b><bdi>{{ $standsForAWay($offer) ? sideBySide([$wayOf($offer), NameOfAGateway::shown(key: $offer->gateway)]) : NameOfAGateway::shown(key: $offer->gateway) }}</bdi></h3>
                             <x-k.facts :items="[
                                 [translate('merchant_account'), $seesAccounts ? ($offer->accountId === null ? (in_array($overview->describe(key: $offer->gateway)?->standing->value, ['manual', 'internal'], true) ? translate('no_account') : translate('its_old_settings')) : ($accounts[$offer->accountId]->label ?? translate('of_another_market'))) : null],
                                 [translate('who_collects'), $card?->companyName],
@@ -80,7 +83,7 @@
                     <h2 class="k-title">{{ translate('left_out_and_why') }}</h2>
                     <ul class="k-left-out">
                         @forelse ($preview->decision->excluded as $left)
-                            <li><b><bdi>{{ NameOfAGateway::shown(key: $left->gateway) }}</bdi></b>@if ($seesAccounts && isset($accounts[$left->accountId]))<small><bdi>{{ $accounts[$left->accountId]->label }}</bdi></small>@endif<span>{{ \App\Services\Payments\Panel\WordsOfPaying::reason($left->reason->value) }}@if ($left->detail) <bdi>{{ $left->detail }}</bdi>@endif</span></li>
+                            <li><b><bdi>{{ $left->way === null ? NameOfAGateway::shown(key: $left->gateway) : sideBySide([WordsOfPaying::wayByName($left->way), NameOfAGateway::shown(key: $left->gateway)]) }}</bdi></b>@if ($seesAccounts && isset($accounts[$left->accountId]))<small><bdi>{{ $accounts[$left->accountId]->label }}</bdi></small>@endif<span>{{ \App\Services\Payments\Panel\WordsOfPaying::reason($left->reason->value) }}@if ($left->detail) <bdi>{{ $left->detail }}</bdi>@endif</span></li>
                         @empty
                             <li>{{ translate('nothing_is_left_out') }}</li>
                         @endforelse

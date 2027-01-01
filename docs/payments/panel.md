@@ -9,7 +9,7 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 | Ability | State |
 |---|---|
 | The list: gateway, accounts, the place in every market, currencies, state, last check, last notification, oldest settlement that does not agree; search and four filters | built, tested on the engine |
-| A page per gateway in eight sections; the form of an account is built from `GatewayDescription::fields` | built, tested on the engine |
+| A page per gateway in up to nine sections; the form of an account is built from `GatewayDescription::fields` | built, tested on the engine |
 | Draft per employee, difference, publish with the password asked again, versions, back to an older one | built, tested on the engine |
 | Somebody else published meanwhile: told on every page, own changes brought over, what both changed is named and theirs stays | built, tested |
 | The order of a market, dragged or numbered, for one channel or currency too, with the narrower rule that wins named | built, tested on the engine |
@@ -29,11 +29,13 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 | A proved country of a provider, with its source and day, written by one person and approved by another; closed at once by one. A region is chosen, a server address is never typed | built, tested on the engine |
 | Countries of the order, plans and closed categories of one assignment | built, tested on the engine |
 | Preview with a product, its quantity and a coupon, who collects, in which books, and a reason for each way left out | built, tested on the engine |
-| Tabs of a gateway by the names of the Egyptian supplement: accounts, ways to pay, order, settlements, test and log; the offers on the product page come with the part Plans | built, tested |
+| Tabs of a gateway by the names of the Egyptian supplement: accounts, ways to pay, banks and instalment companies, order, settlements, test and log; the offers on the product page come with the part Plans | built, tested |
 | An account no shop fits says so, and nothing is made | built, tested |
 | A short guide in Arabic: [panel-guide-ar.md](panel-guide-ar.md) | written |
-| Banks and lending companies switched one by one, the second order (who carries a way first), and three switches for shown, new payments and refunds | not built: the engine has no rows for them yet |
-| Refusing to publish what the page of a provider would break | the page of the ways says it may happen; not refused yet, because no gateway tells whether its page can leave a way out |
+| Banks, lending companies and plans inside a gateway, each with a line of its own: new payments, shown on the product and in the basket, refunds; limits and the number of the way at the provider | built, tested on the engine |
+| Two orders in a market: where the customer finds a way, and which account carries it first. One company is there once with its accounts beneath it | built, tested on the engine |
+| Ways and companies in the preview, each left out with its reason; in the difference, the versions and the audit | built, tested on the engine |
+| Refusing to publish what the page of a provider would break | built by the engine and shown at the account; it holds for a gateway whose description names `pageOpens` |
 | Connection check that says whether the provider was asked | passed on the simulator |
 | Notification address with a copy button | built, tested; where no address answers, the page says so |
 | Last notification, last trial payment, open attempts, oldest settlement | place built; shown as "not known", because no part tags a `TellsAboutAGateway` with `payments.panel.news` yet |
@@ -41,12 +43,12 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 | Cash, bank transfer and wallet in the list and the order | built; the part Gateways describes them, and their own settings decide what a customer sees |
 | Switch in a live shop | not switched on in production |
 
-**First step for whoever goes on:** run `tests/Feature/PaymentEngine/Panel`, then, once the engine has the rows of the programmes, their switches and the second order in the tab of the ways. Still open is a class that answers `TellsAboutAGateway`, tagged `payments.panel.news`.
+**First step for whoever goes on:** run `tests/Feature/PaymentEngine/Panel`. Still open is a class that answers `TellsAboutAGateway`, tagged `payments.panel.news`, and a page that sends a refund through the engine: today a refund goes through the page of the order, and the switch of refunds holds for what asks the engine.
 
 ## How it is put together
 
 - `Panel/Contracts/PaymentSettings` and `MerchantAccounts` are what the pages ask; `Panel/Engine` answers them from the engine. Nothing else of the panel knows a table of the engine.
-- `Panel/Data/SettingsContent` is the document of the pages: accounts, assignments, offers, each row under a key that says what it is about. `Panel/Engine/DocumentOfTheEngine` translates it.
+- `Panel/Data/SettingsContent` is the document of the pages: accounts, assignments, offers, ways and places, each row under a key that says what it is about. `Panel/Engine/DocumentOfTheEngine` translates it.
 - `Panel/SettingsDesk` holds the draft, compares, brings over and publishes. `Panel/SettingsGuard` decides what of a difference an employee may publish.
 
 ## Decisions
@@ -63,6 +65,10 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 10. The test asks as if the account were on, so that it can be tried before it is opened. Nothing is switched on by asking.
 11. The preview takes the unit price of a product, not that of a size or a colour, and leaves delivery and tax out; the page says so.
 12. Whoever wrote a country may not approve it. One that was written on a version since replaced is not approved and has to be written again.
+13. The first line of an account writes one for every way it has open, because from then on the engine opens only what has a line. A new bank, company or plan begins switched off. The page says that taking every line away opens the chosen ways again.
+14. A way goes with its assignment: an account that leaves a market takes its lines there with it.
+15. Whoever holds "order and switch" may switch a line and change both orders. Adding or taking away a line, its limits and its number at the provider need "approve links".
+16. The names offered while typing are those of [egypt.md](egypt.md), in `WordsOfPaying::PROGRAMMES`, until the part Paying later brings its register. Erada is not among them while it has no document. A bank is written by its provider's code and shown by it.
 
 ## Lines for lists that are kept by hand
 

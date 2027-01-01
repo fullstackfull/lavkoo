@@ -127,7 +127,7 @@
             "admin.payments.gateways.places",
             "admin.payments.gateways.places.save"
         ],
-        "fields": 6,
+        "fields": 8,
         "old look": 0,
         "state": "composed",
         "composed": "The line of a market, dragged or numbered, with the rule that says more named under the way it moves"
@@ -235,6 +235,17 @@
         "old look": 0,
         "state": "composed",
         "composed": "Every market first, then a row for each market with what it says for itself"
+    },
+    "resources/views/admin-views/payments/gateways/sections/_ways.blade.php": {
+        "name": "Ways",
+        "kind": "answer",
+        "forms": [
+            "admin.payments.gateways.save"
+        ],
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each way of an account with its banks, companies and plans under it, a line each with three switches, and below it the form that adds one switched off"
     },
     "resources/views/admin-views/payments/gateways/show.blade.php": {
         "name": "Show",

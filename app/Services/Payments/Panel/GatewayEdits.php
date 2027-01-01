@@ -94,6 +94,53 @@ final class GatewayEdits
         return $content;
     }
 
+    /**
+     * The switches of the ways a form showed. Nothing that was begun hears of it: an attempt keeps the way it was begun with.
+     *
+     * @param list<array<string, mixed>> $rows each naming its row in `of`
+     */
+    public function ways(SettingsContent $content, GatewayDescription $gateway, array $rows): SettingsContent
+    {
+        $ties = $this->assignmentsInSight(content: $content, gateway: $gateway);
+        foreach ($rows as $row) {
+            $way = $content->ways[$row['of']] ?? null;
+            if ($way !== null && isset($ties[SettingsContent::assignmentOf(way: $way)])) {
+                $content = ($row['gone'] ?? null) === '1'
+                    ? $content->with(section: SettingsContent::WAYS, key: $row['of'], row: null)
+                    : $content->with(section: SettingsContent::WAYS, key: $row['of'], row: self::switches(row: $row) + array_intersect_key($row, array_flip(['min', 'max', 'integration'])));
+            }
+        }
+
+        return $content;
+    }
+
+    /**
+     * One more way, bank, company that lends or plan, switched off. From its first row on an account opens only what has a row, so what it opened as a
+     * whole is written out beside the first one and nothing closes unseen.
+     */
+    public function anotherWay(SettingsContent $content, GatewayDescription $gateway, string $of, PaymentMethodKind $kind, string $programme, string $plan): SettingsContent
+    {
+        $tie = $this->assignmentsInSight(content: $content, gateway: $gateway)[$of] ?? null;
+        if ($tie === null) {
+            return $content;
+        }
+        $rows = $content->waysOf(assignment: $of) === []
+            ? array_fill_keys(array_map(
+                static fn (string $open): string => SettingsContent::wayKey(assignment: $of, kind: $open),
+                array_filter($tie['methods'], static fn (string $open): bool => !PaymentMethodKind::from($open)->asksForAProgramme()),
+            ), ['pays' => true, 'shows' => true])
+            : [];
+        if ($programme !== '' && $kind->asksForAProgramme()) {
+            $rows[SettingsContent::wayKey(assignment: $of, kind: $kind->value, programme: $programme)] = [];
+        }
+        $rows[SettingsContent::wayKey(assignment: $of, kind: $kind->value, programme: $programme, plan: $plan)] ??= [];
+        foreach ($rows as $key => $row) {
+            $content = isset($content->ways[$key]) ? $content : $content->with(section: SettingsContent::WAYS, key: $key, row: $row);
+        }
+
+        return $content;
+    }
+
     /** @param array<string, ?int> $positions by market */
     public function placeInEachMarket(SettingsContent $content, GatewayDescription $gateway, array $positions): SettingsContent
     {
@@ -153,6 +200,12 @@ final class GatewayEdits
     private function ofTheGateway(SettingsContent $content, GatewayDescription $gateway): array
     {
         return array_filter($this->accounts->all(content: $content), static fn (AccountCard $account): bool => $account->gateway === $gateway->key && $account->isGoverned);
+    }
+
+    /** @param array<string, mixed> $row @return array<string, bool> */
+    private static function switches(array $row): array
+    {
+        return array_map(static fn (string $answer): bool => $answer === '1', array_intersect_key($row, array_flip(['pays', 'shows', 'refunds'])));
     }
 
     private static function yesNoOrNothing(?string $answer): ?bool

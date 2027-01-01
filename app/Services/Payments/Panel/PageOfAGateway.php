@@ -44,7 +44,7 @@ final class PageOfAGateway
     {
         $hasAccounts = !in_array($gateway->standing, [GatewayStanding::MANUAL, GatewayStanding::INTERNAL], true) && May::seesAccounts();
 
-        return ['running', ...($hasAccounts ? ['accounts', 'markets', 'currencies', 'channels'] : []), 'order', ...($hasAccounts ? ['accounting'] : []), 'review'];
+        return ['running', ...($hasAccounts ? ['accounts', 'markets', 'currencies', 'channels', ...(count($gateway->methods) > 1 ? ['ways'] : [])] : []), 'order', ...($hasAccounts ? ['accounting'] : []), 'review'];
     }
 
     /** @return array<string, mixed> */
@@ -62,6 +62,12 @@ final class PageOfAGateway
                 'refusals' => $this->refusalsOf(gateway: $gateway, content: $content),
                 'seesSettlements' => $section === 'accounting' && $this->settlements->isOpen(),
                 'categories' => $section === 'currencies' ? $this->mainCategories() : [],
+            ],
+            'ways' => [
+                'accounts' => $this->accountsOf(gateway: $gateway, content: $content),
+                'assignments' => $assignments = $this->edits->assignmentsInSight(content: $content, gateway: $gateway),
+                'ways' => array_map(static fn (string $tie): array => self::eachUnderItsOwn(ways: $content->waysOf(assignment: $tie)), array_combine(array_keys($assignments), array_keys($assignments))),
+                'refusals' => $this->refusalsOf(gateway: $gateway, content: $content),
             ],
             'order' => ['orders' => $this->ordersOf(gateway: $gateway, content: $content)],
             'review' => [
@@ -167,12 +173,26 @@ final class PageOfAGateway
         return $orders;
     }
 
-    /** @return array<string, SettingsRefusal> by the key of the assignment */
+    /** @return array<string, SettingsRefusal> by the key of the assignment or of the way */
     private function refusalsOf(GatewayDescription $gateway, SettingsContent $content): array
     {
         $own = $this->edits->assignmentsInSight(content: $content, gateway: $gateway);
 
-        return collect($this->desk->refusalsOf(content: $content))->filter(static fn (SettingsRefusal $refusal): bool => isset($own[$refusal->key]))->keyBy('key')->all();
+        return collect($this->desk->refusalsOf(content: $content))->filter(static fn (SettingsRefusal $refusal): bool => isset($own[$refusal->key]) || isset($own[self::assignmentOf(key: $refusal->key)]))->keyBy('key')->all();
+    }
+
+    /** A bank under its way and a plan under its bank. @param array<string, array<string, mixed>> $ways @return array<string, array<string, mixed>> */
+    private static function eachUnderItsOwn(array $ways): array
+    {
+        uasort($ways, static fn (array $one, array $other): int => [$one['kind'], $one['programme'], $one['plan']] <=> [$other['kind'], $other['programme'], $other['plan']]);
+
+        return $ways;
+    }
+
+    /** The first four words of the key of a way name its assignment. */
+    private static function assignmentOf(string $key): string
+    {
+        return implode('|', array_slice(explode('|', $key), 0, 4));
     }
 
     /** @return array<int, AccountCard> */

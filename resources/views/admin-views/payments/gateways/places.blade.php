@@ -60,5 +60,6 @@
                 @include('admin-views.payments.gateways._keep')
             </form>
         @endif
+        @includeWhen($ways !== [], 'admin-views.payments.gateways._ways-in-order')
     </div>
 @endsection

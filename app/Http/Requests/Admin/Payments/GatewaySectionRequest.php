@@ -14,7 +14,7 @@ use Illuminate\Validation\Validator;
 /** One section of a gateway's page. A limit that is not a figure of its currency is refused here and never dropped on the way. */
 class GatewaySectionRequest extends FormRequest
 {
-    public const SECTIONS = ['running', 'accounts', 'markets', 'currencies', 'another-currency', 'channels', 'order'];
+    public const SECTIONS = ['running', 'accounts', 'markets', 'currencies', 'another-currency', 'channels', 'ways', 'another-way', 'order'];
 
     /** @return array<string, mixed> */
     public function rules(): array
@@ -50,15 +50,33 @@ class GatewaySectionRequest extends FormRequest
                 'rows.*.methods' => ['array'],
                 'rows.*.methods.*' => ['nullable', Rule::in(['', ...$this->methodsOfTheGateway()])],
             ],
+            'ways' => [
+                'rows.*' => ['array:of,pays,shows,refunds,min,max,integration,gone'],
+                'rows.*.of' => ['required', 'string', 'max:400'],
+                'rows.*.pays' => ['nullable', 'in:0,1'],
+                'rows.*.shows' => ['nullable', 'in:0,1'],
+                'rows.*.refunds' => ['nullable', 'in:0,1'],
+                'rows.*.min' => ['nullable', 'regex:/^\d{1,15}(\.\d{1,6})?$/'],
+                'rows.*.max' => ['nullable', 'regex:/^\d{1,15}(\.\d{1,6})?$/'],
+                'rows.*.integration' => ['nullable', 'string', 'max:64', 'regex:/^[\w.:-]+$/'],
+                'rows.*.gone' => ['nullable', 'in:0,1'],
+            ],
+            'another-way' => [
+                'rows.of' => ['required', 'string', 'max:400'],
+                'rows.kind' => ['required', Rule::in($this->methodsOfTheGateway())],
+                'rows.programme' => ['nullable', 'string', 'required_with:rows.plan', 'regex:/^[a-z0-9_]{1,64}$/', Rule::requiredIf(fn (): bool => PaymentMethodKind::tryFrom((string) $this->input('rows.kind'))?->asksForAProgramme() === true)],
+                'rows.plan' => ['nullable', 'string', 'max:191'],
+            ],
             'order' => ['rows.*' => ['nullable', 'integer', 'between:1,99']],
         };
     }
 
     public function after(): array
     {
-        return $this->route('section') !== 'currencies' ? [] : [function (Validator $validator): void {
+        return !in_array($this->route('section'), ['currencies', 'ways'], true) ? [] : [function (Validator $validator): void {
             foreach ((array) $this->input('rows') as $key => $row) {
-                $places = CurrencyMinorUnit::places(currencyCode: substr((string) strrchr((string) $key, '|'), 1));
+                $row = (array) $row;
+                $places = CurrencyMinorUnit::places(currencyCode: explode('|', (string) ($row['of'] ?? $key))[3] ?? '');
                 foreach (['min', 'max'] as $limit) {
                     if (strlen(rtrim((string) substr((string) strrchr((string) ($row[$limit] ?? ''), '.'), 1), '0')) > $places) {
                         $validator->errors()->add("rows.$key.$limit", translate('this_currency_has_no_coin_that_small'));
@@ -85,6 +103,7 @@ class GatewaySectionRequest extends FormRequest
         return match ($this->route('section')) {
             'order' => array_map(static fn (?string $position): ?int => blank($position) ? null : (int) $position, $rows),
             'currencies' => array_map(self::withLists(...), $rows),
+            'another-way' => $rows + ['programme' => null, 'plan' => null],
             default => $rows,
         };
     }
