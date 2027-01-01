@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Geography\Directory;
 
+use App\Enums\Geography\PlaceLevel;
 use App\Models\AddressCity;
 use App\Models\AddressRegion;
 use App\Services\Geography\Address\PlacesOfTheStandingLists;
@@ -21,6 +22,7 @@ class TheStandingListsLeadToPlacesTest extends DirectoryTestCase
         parent::setUp();
 
         $this->inventAWorld();
+        $this->place('XA', 'inner-port', 'south', PlaceLevel::Locality, 'Inner Port', 'الميناء الداخلي', others: ['ميناء']);
         $north = $this->region('محافظة الشمال', 'North Governorate');
         $south = $this->region('محافظة الجنوب', 'Southern');
         $this->old = [
@@ -28,6 +30,7 @@ class TheStandingListsLeadToPlacesTest extends DirectoryTestCase
             'capital' => $this->city($north, 'المدار', 'Al Madar'),
             'harbour-south' => $this->city($south, 'الميناء الجديد', 'New Harbour'),
             'village' => $this->city($south, 'أم رملة', 'Another Spelling'),
+            'part-of-it' => $this->city($south, 'ميناء', 'Port'),
             'nowhere' => $this->city($south, 'لا أحد', 'Nobody'),
             'twice' => $this->city($north, 'الميناء الجديد', 'New Harbour'),
             'twice-again' => $this->city($north, 'الميناء الجديد', 'New Harbour '),
@@ -37,15 +40,15 @@ class TheStandingListsLeadToPlacesTest extends DirectoryTestCase
     public function test_what_is_certain_is_linked_and_the_rest_waits_for_a_person(): void
     {
         $before = AddressCity::query()->orderBy('id')->get()->toArray();
-        $this->assertSame(['linked' => 5, 'unsure' => 3, 'stood' => 0], $this->lists()->link('XA', isWritten: false));
+        $this->assertSame(['linked' => 5, 'unsure' => 4, 'stood' => 0], $this->lists()->link('XA', isWritten: false));
         $this->assertSame(0, DB::table('geo_legacy_places')->count());
 
         $this->lists()->link('XA', isWritten: true);
-        $this->assertSame(['linked' => 0, 'unsure' => 3, 'stood' => 5], $this->lists()->link('XA', isWritten: true));
+        $this->assertSame(['linked' => 0, 'unsure' => 4, 'stood' => 5], $this->lists()->link('XA', isWritten: true));
         foreach (['capital', 'harbour-south', 'village'] as $called) {
             $this->assertSame($this->places[$called], $this->lists()->placeOf(StandingLists::CITY, $this->old[$called]), $called);
         }
-        foreach (['nowhere', 'twice', 'twice-again'] as $called) {
+        foreach (['part-of-it', 'nowhere', 'twice', 'twice-again'] as $called) {
             $this->assertNull($this->lists()->placeOf(StandingLists::CITY, $this->old[$called]), $called);
         }
         $this->assertSame($before, AddressCity::query()->orderBy('id')->get()->toArray());

@@ -58,6 +58,12 @@ final class PlaceText
         return self::cut(implode('', self::words($name)));
     }
 
+    /** How many words a name has without its articles: "South Harbour" is one more than "Harbour", in whichever letters. */
+    public static function ownWords(?string $name): int
+    {
+        return count(array_diff(self::words($name), self::SHORT_WORDS));
+    }
+
     /** @return list<string> the keys a name is also found by: from each later word on, and without the article it begins with */
     public static function tails(?string $name): array
     {

@@ -6,6 +6,7 @@ use App\Enums\Geography\PlaceLevel;
 use App\Enums\Geography\PlaceStatus;
 use App\Models\AddressCity;
 use App\Models\AddressRegion;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -13,7 +14,8 @@ use InvalidArgumentException;
 /**
  * Leads the regions and cities that saved addresses and orders name to the places of the directory, and back. The old numbers are neither changed nor replaced.
  *
- * A link is made by itself only where one place answers to both names of the row, or where one place alone answers to either of them under the place of its region.
+ * A link is made by itself only where one place answers to both names of the row, or where one place alone answers to either of them under the place of its region,
+ * and its own name has no word more: "South Harbour" may also be called "Harbour" and is not it.
  * Where two rows lead to one place, or one row to two, nothing is written and a person decides. What a person decided is not looked at again.
  */
 final class StandingLists
@@ -136,7 +138,9 @@ final class StandingLists
         $keys = $rows->flatMap(static fn (object $row): array => [PlaceText::key((string) $row->name_ar), PlaceText::key((string) $row->name_en)])->filter()->unique()->values()->all();
         $places = collect(array_chunk($keys, self::ROWS_AT_ONCE))->flatMap(static fn (array $part) => DB::table('geo_place_keys as k')->join('geo_places as p', 'p.id', '=', 'k.place_id')
             ->where('k.country_code', $country)->whereIn('k.search_key', $part)->where('k.is_whole', true)->whereIn('p.level', $levels)->where('p.status', PlaceStatus::Active->value)
-            ->get(['k.search_key', 'p.id', 'p.path']))->groupBy('search_key');
+            // A district around a town often has its name: the old list means the one a customer chooses.
+            ->when($levels !== [PlaceLevel::First->value], static fn (Builder $query) => $query->where('p.is_selectable', true))
+            ->get(['k.search_key', 'p.id', 'p.path', 'p.name']))->groupBy('search_key');
 
         $certain = [];
         foreach ($rows as $row) {
@@ -149,7 +153,10 @@ final class StandingLists
             if ($both->count() === 1) {
                 $certain[$row->id] = [(int) $both->first(), self::BOTH_NAMES];
             } elseif ($either->count() === 1 && ($path !== null || $isAlone)) {
-                $certain[$row->id] = [(int) $either->first(), self::ONE_NAME];
+                $place = $places->flatten(1)->firstWhere('id', $either->first());
+                if ($isAlone || in_array(PlaceText::ownWords($place->name), [PlaceText::ownWords($row->name_ar), PlaceText::ownWords($row->name_en)], true)) {
+                    $certain[$row->id] = [(int) $place->id, self::ONE_NAME];
+                }
             }
         }
 
