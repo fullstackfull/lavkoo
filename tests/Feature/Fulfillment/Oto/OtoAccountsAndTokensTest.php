@@ -89,7 +89,8 @@ class OtoAccountsAndTokensTest extends OtoTestCase
 
     public function test_each_operation_is_named_for_what_it_does_and_a_post_that_reads_is_a_read(): void
     {
-        $writes = [OtoOperation::CreateOrder, OtoOperation::UpdateOrder, OtoOperation::CancelOrder, OtoOperation::CreateShipment, OtoOperation::CancelShipment, OtoOperation::CreateReturn];
+        $writes = [OtoOperation::CreateOrder, OtoOperation::UpdateOrder, OtoOperation::CancelOrder, OtoOperation::CreateShipment, OtoOperation::CancelShipment, OtoOperation::CreateReturn,
+            OtoOperation::ProductCreate, OtoOperation::BoxCreate, OtoOperation::StockSet, OtoOperation::InventoryOrderCreate, OtoOperation::PackingStatus];
         foreach (OtoOperation::cases() as $operation) {
             $this->assertSame(
                 in_array($operation, $writes, true),
@@ -120,7 +121,7 @@ class OtoAccountsAndTokensTest extends OtoTestCase
         config(['fulfillment.external_writes_enabled' => false]);
         $account = $this->handle($this->otoAccount(open: OtoSwitch::cases()));
         $writes = array_filter(OtoOperation::cases(), static fn (OtoOperation $operation): bool => ExternalOperations::isWrite(operation: $operation->value, method: $operation->method()));
-        $this->assertCount(6, $writes);
+        $this->assertCount(11, $writes);
 
         $refused = 0;
         foreach ($writes as $operation) {
@@ -131,7 +132,7 @@ class OtoAccountsAndTokensTest extends OtoTestCase
             }
         }
 
-        $this->assertSame(6, $refused);
+        $this->assertSame(11, $refused);
         $this->assertSame([], array_filter($this->oto->calls, static fn (array $call): bool => !str_contains(json_encode($call), 'refreshToken')));
     }
 
