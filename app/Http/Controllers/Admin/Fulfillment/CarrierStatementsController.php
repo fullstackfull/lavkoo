@@ -23,7 +23,7 @@ class CarrierStatementsController extends CarrierDeskController
 {
     private const A_PAGE = 50;
 
-    private const MOST_KILOBYTES = 8192;
+    private const MOST_KILOBYTES = 5120;
 
     public function __construct(private readonly StatementsOfACarrier $statements, private readonly CashOfParcels $cash)
     {

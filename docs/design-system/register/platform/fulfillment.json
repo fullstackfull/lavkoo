@@ -58,7 +58,8 @@
         "tables": 2,
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One file of the company as a dark sheet with its sums by kind and currency and what was set aside; under it the cash of each parcel as facts side by side, a difference with its own way to explain it, then the lines as the file wrote them."
     },
     "resources/views/admin-views/fulfillment/desk/statements.blade.php": {
         "name": "Statements",
@@ -70,7 +71,8 @@
         "fields": 2,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The files of one account as a list with their days and how each stands; the way to bring the next one folds out above it, with the columns that are read."
     },
     "resources/views/admin-views/fulfillment/desk/stock.blade.php": {
         "name": "Stock",
@@ -405,6 +407,7 @@
         "tables": 2,
         "fields": 7,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One product asked by its number and laid over every place in seven states, the image of a shelf shown and never added; under it what the shop says of each place."
     }
 }

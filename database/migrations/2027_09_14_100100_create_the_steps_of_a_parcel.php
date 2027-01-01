@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** What was asked of a company for a parcel after it was booked, each ask for itself, and what somebody saw of the goods that came back. */
+/** What was asked of a company for a parcel after it was booked, each ask for itself, and what somebody saw of the goods that came back. The steps of OTO name an OTO parcel, and the events of a shipment only hear what the company tells: neither holds an ask that waits for its answer. */
 return new class extends Migration {
     public function up(): void
     {

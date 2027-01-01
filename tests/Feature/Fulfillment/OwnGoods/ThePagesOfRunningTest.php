@@ -3,6 +3,8 @@
 namespace Tests\Feature\Fulfillment\OwnGoods;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Enums\Fulfillment\HoldReason;
+use App\Enums\Fulfillment\PatternOfAPlace;
 use App\Http\Middleware\ActivationCheckMiddleware;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\ApplySeoRedirects;
@@ -18,13 +20,19 @@ use App\Models\Admin;
 use App\Models\CarrierDesk;
 use App\Models\CarrierParcelStep;
 use App\Models\CarrierParcelUnit;
+use App\Models\CarrierPlace;
 use App\Models\CarrierReturnedUnit;
 use App\Models\CarrierStatement;
 use App\Models\CarrierStatementLine;
 use App\Models\InventoryLocation;
+use App\Models\InventoryLocationBalance;
 use App\Models\ProviderFulfillment;
 use App\Models\StockPlaceRule;
+use App\Services\Fulfillment\Depots\CarrierDesks;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 
@@ -114,6 +122,46 @@ class ThePagesOfRunningTest extends OwnGoodsTestCase
         $this->assertNull(StockPlaceRule::sole()->image_of_location_id);
         $save([]);
         $this->assertSame(0, StockPlaceRule::count());
+    }
+
+    public function test_who_packs_is_told_the_batch_that_expires_first(): void
+    {
+        Schema::create('product_batches', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('warehouse_id')->nullable();
+            $table->string('variant')->default('');
+            $table->string('batch_number')->nullable();
+            $table->date('expiry_date')->nullable();
+            $table->integer('quantity');
+            $table->string('status')->default('active');
+            $table->timestamps();
+        });
+        foreach (['batch_movements', 'warehouse_stock'] as $table) {
+            Schema::hasTable($table) || Schema::create($table, static fn (Blueprint $blueprint) => $blueprint->id());
+        }
+        foreach ([['LATER', 200, 5], ['GONE', -1, 5], ['SOON', 20, 1], ['NO-DAY', null, 9]] as [$number, $days, $units]) {
+            DB::table('product_batches')->insert(['product_id' => 1, 'batch_number' => $number, 'expiry_date' => $days === null ? null : today()->addDays($days)->format('Y-m-d'), 'quantity' => $units]);
+        }
+
+        $page = $this->get(route('admin.fulfillment-providers.fulfillments.show', $this->booked()->id))->assertOk();
+
+        $page->assertSeeInOrder([translate('take_these_batches_first'), 'SOON ×1', 'LATER ×1'])->assertDontSee('GONE')->assertDontSee('NO-DAY');
+    }
+
+    public function test_a_parcel_waits_while_the_count_of_its_place_is_old_and_goes_once_it_is_read(): void
+    {
+        $shelf = InventoryLocation::query()->create(['code' => 'depot', 'name' => 'Depot', 'type' => InventoryLocation::TYPE_OTHER, 'source_of_truth' => InventoryLocation::TRUTH_MANUAL]);
+        InventoryLocationBalance::query()->create(['location_id' => $shelf->id, 'product_id' => 1, 'sku' => 'SKU1', 'available' => 9, 'quality' => InventoryLocationBalance::MANUAL, 'source_synced_at' => now()->subHours(30)]);
+        StockPlaceRule::query()->create(['inventory_location_id' => $shelf->id, 'trusted_hours' => 24, 'stops_when_old' => true]);
+        $account = $this->carrierAccount();
+        CarrierPlace::query()->create(['provider' => self::SWIFT, 'account_key' => CarrierDesks::keyOf($account), 'place_code' => 'DEPOT', 'name' => 'Depot', 'pattern' => PatternOfAPlace::SentFromABranch, 'inventory_location_id' => $shelf->id]);
+        $parcel = $this->direct($this->orderOf([1 => [1, 100.0]]), $account, leavesFrom: 'DEPOT');
+
+        $this->assertSame([FulfillmentStatus::Held, HoldReason::STOCK_TOO_OLD], [$this->release($parcel)->status, $parcel->refresh()->hold_reason]);
+
+        InventoryLocationBalance::query()->update(['source_synced_at' => now()]);
+        $this->assertSame(FulfillmentStatus::Submitted, $this->release($parcel)->status);
     }
 
     private function booked(): ProviderFulfillment

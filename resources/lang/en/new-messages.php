@@ -27875,4 +27875,6 @@ return [
 	'report_service_delivery_inside' => 'Delivery inside the country',
 	'report_service_delivery_abroad' => 'Delivery to another country',
 	'report_service_supply' => 'Goods a supplier sends',
+	'take_these_batches_first' => 'Take these batches first',
+	'without_a_batch' => 'Without a batch',
 ];

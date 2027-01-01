@@ -17231,4 +17231,6 @@ return [
 	'report_service_delivery_inside' => 'দেশের ভেতরে ডেলিভারি',
 	'report_service_delivery_abroad' => 'অন্য দেশে ডেলিভারি',
 	'report_service_supply' => 'সরবরাহকারীর পাঠানো পণ্য',
+	'take_these_batches_first' => 'আগে এই ব্যাচগুলো নিন',
+	'without_a_batch' => 'ব্যাচ ছাড়া',
 ];

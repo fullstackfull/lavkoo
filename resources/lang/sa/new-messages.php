@@ -25346,4 +25346,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'report_service_delivery_inside' => 'توصيل داخل الدولة',
 	'report_service_delivery_abroad' => 'توصيل إلى دولة أخرى',
 	'report_service_supply' => 'بضاعة يرسلها المورد',
+	'take_these_batches_first' => 'خذ هذه الدفعات أولًا',
+	'without_a_batch' => 'بلا دفعة',
 ];

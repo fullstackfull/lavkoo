@@ -17082,4 +17082,6 @@ return [
 	'report_service_delivery_inside' => 'देश के भीतर डिलीवरी',
 	'report_service_delivery_abroad' => 'दूसरे देश में डिलीवरी',
 	'report_service_supply' => 'सप्लायर का भेजा सामान',
+	'take_these_batches_first' => 'पहले ये बैच लें',
+	'without_a_batch' => 'बिना बैच',
 ];
