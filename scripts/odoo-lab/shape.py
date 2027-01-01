@@ -3,6 +3,7 @@
 import inspect
 import json
 import os
+import re
 
 MODELS = '''res.company res.currency res.currency.rate res.country res.country.state res.lang res.users res.partner res.partner.category res.partner.bank uom.uom ir.attachment
 product.category product.template product.product product.attribute product.attribute.value product.template.attribute.line product.template.attribute.value product.pricelist
@@ -17,6 +18,9 @@ account.debit.note account.analytic.plan account.analytic.account account.analyt
 hr.employee hr.expense hr.expense.sheet hr.expense.post.wizard ir.module.module'''.split()
 NOISE = ('activity_', 'message_', 'rating_', 'website_message', 'has_message', 'my_activity', 'image_', 'avatar_', 'l10n_', 'peppol', 'is_peppol', 'signup', 'im_status', 'access_url', 'access_warning')
 
+# Fields that hold a secret or a passport are no business of the shop's, and their names alone stop the leak guard. The list of time zones is only long.
+LEFT_OUT = re.compile('pass(?!ed)|secret|token|api_?key|credential|^tz$')
+
 fields, rights = {}, {}
 for model in MODELS:
     if model not in env:
@@ -24,6 +28,8 @@ for model in MODELS:
     fields[model] = {}
     for name, field in sorted(env[model]._fields.items()):
         if name.startswith(NOISE) and name not in ('image_1920',):
+            continue
+        if LEFT_OUT.search(name) or 'token' in str(field.related):
             continue
         kind = field.type
         if field.type in ('many2one', 'one2many', 'many2many'):
