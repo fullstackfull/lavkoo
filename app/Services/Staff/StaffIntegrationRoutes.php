@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\CourierController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\FilesByHandController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
@@ -245,6 +246,14 @@ final class StaffIntegrationRoutes
             'courier' => ['shipping_account'],
             'lookForTheCourier' => ['shipping_account'],
             'callOff' => ['shipping_account'],
+        ],
+        CourierController::class => [
+            'show' => ['shipping_account'],
+            'ask' => ['shipping_account'],
+            'look' => ['shipping_account'],
+            'notAsked' => ['shipping_account'],
+            'callOff' => ['shipping_account'],
+            'takePrice' => ['shipping_account'],
         ],
         FilesByHandController::class => [
             'show' => ['shipping_account'],

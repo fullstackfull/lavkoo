@@ -29,6 +29,7 @@ All under `/admin/fulfillment-providers/who-ships`, in the area sheet `dispatch`
 | The report by company | What did each company cost, deliver, lose and still owe, within one market, period and service? |
 | What it keeps (Bosta, Flextock) | What did the company tell us: places, matches, stock, and the visits of its courier? |
 | Its files (Mylerz) | Which file goes out, which came back, and what would it do? |
+| Its courier (Aramex) | Which parcels wait, when does the courier come, and which price went up? |
 | Its goods (a further account of M5AZN), and how they come into the shop | What does it supply, what was taken, and by which switches, price and checked map? |
 
 From the page of an order, `who-ships/orders/{order}`: who ships each parcel, and the choice by hand for one of them.
@@ -86,7 +87,8 @@ What stood before keeps its own rule (`3rd_party_setup`) until the owner turns o
 | M5AZN: the goods of a further account, its import and its maps; `SuppliedProducts` and one part draw both kinds of account | built |
 | A condition the shop does not record (`RuleFact::isRecorded()`) is shown, says so and cannot be picked; areas, groups of customers and kinds of goods are chosen from a list | built |
 | A price of a company on the page of an account | not built: no part keeps one yet |
-| Aramex: to accept a changed price, its courier, the template of its statement | **next**: waits for RUNNING's desk, which takes these parcels into the one book |
+| Aramex: its courier is asked for, looked for and called off; a price that went up waits there for a person | built |
+| The return of one parcel given to a company by hand (`WhoBringsItBack::choose()`) | **waits**: no part asks that service yet when goods come back, so a choice would be kept and never used |
 | Storage fees without a parcel, a choice for each account | **next**: waits for RUNNING |
 | A trial against a real company | not run: it needs an account of the owner |
 
@@ -194,6 +196,6 @@ The register of words one side bounds alone: `app/Services/Fulfillment/Centre/Or
 For the pages of Bosta and Flextock, Mylerz and the further accounts of M5AZN:
 
 - `StaffProductInventory`: `KeptByTheCompanyController` and `SuppliedGoodsController`, `SCOPED`, slice 6: every action is `shipping_account` in StaffIntegrationRoutes, the market of the account; a product is found by its code or out of the account's own list.
-- `StaffOrderInventory`: `FilesByHandController`, `SCOPED`, slice 6: the same rule; the file holds the parcels of that account only.
+- `StaffOrderInventory`: `FilesByHandController` and `CourierController`, `SCOPED`, slice 6: the same rule; each reads the parcels of that account only.
 - The document of the staff scopes lists `who-ships/{carrier}/{account}/kept`, `/kept/goods`, `/kept/goods/pair`, `/kept/goods/make`, `/goods` and `/goods/take/{item}` under the products.
-- `StaffSliceSixScreensTest` counts three controllers of `WhoShips` more.
+- `StaffSliceSixScreensTest` counts four controllers of `WhoShips` more.

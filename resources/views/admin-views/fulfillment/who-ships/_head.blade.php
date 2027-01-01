@@ -3,6 +3,7 @@
     use App\Enums\Fulfillment\ProviderCode;
     use App\Services\Fulfillment\AccountOfThePage;
     use App\Services\Fulfillment\Centre\PageOfAnAccount;
+    use App\Services\Fulfillment\Providers\Aramex\AramexAccount;
     use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
     use App\Services\Fulfillment\Providers\Mylerz\MylerzAccount;
 
@@ -14,6 +15,7 @@
     ] + match (true) {
         in_array($standing->account->provider, EntrustedCompanies::codes(), true) => ['kept' => ['what_it_keeps_for_us', route('admin.fulfillment-providers.who-ships.kept', $at)]],
         $standing->account->provider === MylerzAccount::CODE => ['files' => ['its_files', route('admin.fulfillment-providers.who-ships.files', $at)]],
+        $standing->account->provider === AramexAccount::CODE => ['courier' => ['its_courier', route('admin.fulfillment-providers.who-ships.courier', $at)]],
         $standing->account->provider === ProviderCode::M5azn->value => ['goods' => ['its_goods', $standing->stoodBefore
             ? route('admin.fulfillment-providers.m5azn.products', array_filter([AccountOfThePage::FIELD => $standing->config->country]))
             : route('admin.fulfillment-providers.who-ships.goods', $at)]],

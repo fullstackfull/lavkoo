@@ -429,6 +429,18 @@
         "state": "composed",
         "composed": "Where the account stands on the night stage, with the six steps to its first parcel and the stop of new bookings; under it whose account it is as one sheet, its keys, proof and places beside."
     },
+    "resources/views/admin-views/fulfillment/who-ships/courier.blade.php": {
+        "name": "The courier of Aramex",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "How many booked parcels wait and the hours to ask for, on one stage; under it the prices that went up, old beside new, and the visits with how each stands."
+    },
     "resources/views/admin-views/fulfillment/who-ships/effect.blade.php": {
         "name": "Effect",
         "kind": "page",

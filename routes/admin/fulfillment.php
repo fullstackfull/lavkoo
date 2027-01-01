@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\CourierController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\FilesByHandController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController;
@@ -151,6 +152,13 @@ Route::group([
             Route::post('kept/courier', [KeptByTheCompanyController::class, 'courier'])->middleware([$books, 'throttle:10,1,kept-courier'])->name('kept.courier');
             Route::post('kept/courier/{pickup}', [KeptByTheCompanyController::class, 'lookForTheCourier'])->whereNumber('pickup')->middleware([$books, 'throttle:20,1,kept-courier-look'])->name('kept.courier.look');
             Route::post('kept/courier/{pickup}/call-off', [KeptByTheCompanyController::class, 'callOff'])->whereNumber('pickup')->middleware([EnsureLogisticsRight::for(LogisticsRight::Cancel), 'throttle:20,1,kept-courier-off'])->name('kept.courier.call-off');
+            // The visits of Aramex's courier, and the parcels whose price went up before they left.
+            Route::get('courier', [CourierController::class, 'show'])->name('courier');
+            Route::post('courier', [CourierController::class, 'ask'])->middleware([$books, 'throttle:10,1,courier-ask'])->name('courier.ask');
+            Route::post('courier/{visit}/look', [CourierController::class, 'look'])->whereNumber('visit')->middleware([$books, 'throttle:20,1,courier-look'])->name('courier.look');
+            Route::post('courier/{visit}/not-asked', [CourierController::class, 'notAsked'])->whereNumber('visit')->middleware($books)->name('courier.not-asked');
+            Route::post('courier/{visit}/call-off', [CourierController::class, 'callOff'])->whereNumber('visit')->middleware([EnsureLogisticsRight::for(LogisticsRight::Cancel), 'throttle:20,1,courier-off'])->name('courier.call-off');
+            Route::post('courier/prices/{parcel}', [CourierController::class, 'takePrice'])->whereNumber('parcel')->middleware($books)->name('courier.price');
             // What a further account of M5AZN supplies, and how it comes into the shop.
             Route::get('goods', [SuppliedGoodsController::class, 'show'])->name('goods');
             Route::post('goods/read/{list}', [SuppliedGoodsController::class, 'read'])->whereIn('list', SuppliedGoodsController::LISTS)->middleware([$accounts, 'throttle:6,1,goods-read'])->name('goods.read');
