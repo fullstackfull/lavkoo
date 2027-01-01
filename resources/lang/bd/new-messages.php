@@ -17226,4 +17226,6 @@ return [
 	'report' => 'প্রতিবেদন',
 	'refunded_to_customers' => 'ফেরত দেওয়া',
 	'still_to_arrive' => 'এখনও আসেনি',
+	'this_number_cannot_be_cancelled_so_you_cannot_pay_another_way_until_it_ends' => 'এই নম্বর বাতিল করা যায় না। এটি বেছে নিলে এর মেয়াদ শেষ না হওয়া পর্যন্ত আপনি অন্যভাবে টাকা দিতে পারবেন না',
+	'nobody_can_take_this_number_back_so_the_customer_may_pay_twice' => 'গেটওয়েতে এই নম্বর কেউ বাতিল করতে পারে না। গ্রাহককে অন্যভাবে টাকা দিতে দিলে তিনি দুবার টাকা দিয়ে ফেলতে পারেন। কারণ লিখুন',
 ];

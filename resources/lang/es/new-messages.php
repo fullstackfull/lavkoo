@@ -24402,4 +24402,6 @@ return [
 	'report' => 'Informe',
 	'refunded_to_customers' => 'Devuelto',
 	'still_to_arrive' => 'Por llegar',
+	'this_number_cannot_be_cancelled_so_you_cannot_pay_another_way_until_it_ends' => 'Este número no se puede cancelar. Si lo eliges, no podrás pagar de otra forma hasta que caduque',
+	'nobody_can_take_this_number_back_so_the_customer_may_pay_twice' => 'Nadie puede cancelar este número en la pasarela. Si dejas que el cliente pague de otra forma, podría pagar dos veces. Escribe el motivo',
 ];

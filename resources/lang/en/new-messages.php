@@ -27875,4 +27875,6 @@ return [
 	'report' => 'Report',
 	'refunded_to_customers' => 'Refunded',
 	'still_to_arrive' => 'Still to arrive',
+	'this_number_cannot_be_cancelled_so_you_cannot_pay_another_way_until_it_ends' => 'This number cannot be cancelled. If you choose it, you cannot pay another way until it ends',
+	'nobody_can_take_this_number_back_so_the_customer_may_pay_twice' => 'Nobody can cancel this number at the gateway. If you let the customer pay another way, they could pay twice. Write your reason',
 ];

@@ -70863,6 +70863,8 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `paymob_number_of_this_way_is_not_the_one_on_the_account` | الرقم المكتوب هنا لطريقة الدفع هذه يختلف عن الرقم الموجود في حساب Paymob. |
 | `resources/lang/sa/new-messages.php` | `paymob_does_not_have_this_way_at_this_account` | لا تقدّم Paymob طريقة الدفع هذه في منطقة هذا الحساب. |
 | `resources/lang/sa/new-messages.php` | `paymob_page_would_show_a_way_this_shop_closed` | ستعرض صفحة Paymob طريقة دفع أغلقها هذا المتجر. افتح طرق الدفع واحدة واحدة بدلًا من الصفحة. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `this_number_cannot_be_cancelled_so_you_cannot_pay_another_way_until_it_ends` | لا يمكن إلغاء هذا الرقم. إذا اخترته، فلن تستطيع الدفع بطريقة أخرى حتى تنتهي مدته |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `nobody_can_take_this_number_back_so_the_customer_may_pay_twice` | لا أحد يستطيع إلغاء هذا الرقم لدى بوابة الدفع. إذا سمحت للعميل بالدفع بطريقة أخرى، فقد يدفع مرتين. اكتب السبب |
 
 ## The Flutter apps
 

@@ -34747,4 +34747,6 @@ return [
 	'report' => 'التقرير',
 	'refunded_to_customers' => 'رد للعملاء',
 	'still_to_arrive' => 'لم يصل بعد',
+	'this_number_cannot_be_cancelled_so_you_cannot_pay_another_way_until_it_ends' => 'لا يمكن إلغاء هذا الرقم. إذا اخترته، فلن تستطيع الدفع بطريقة أخرى حتى تنتهي مدته',
+	'nobody_can_take_this_number_back_so_the_customer_may_pay_twice' => 'لا أحد يستطيع إلغاء هذا الرقم لدى بوابة الدفع. إذا سمحت للعميل بالدفع بطريقة أخرى، فقد يدفع مرتين. اكتب السبب',
 ];

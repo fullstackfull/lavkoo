@@ -17077,4 +17077,6 @@ return [
 	'report' => 'रिपोर्ट',
 	'refunded_to_customers' => 'लौटाया गया',
 	'still_to_arrive' => 'अभी आना बाकी',
+	'this_number_cannot_be_cancelled_so_you_cannot_pay_another_way_until_it_ends' => 'यह नंबर रद्द नहीं किया जा सकता। इसे चुनने पर इसकी अवधि खत्म होने तक आप दूसरे तरीके से भुगतान नहीं कर सकेंगे',
+	'nobody_can_take_this_number_back_so_the_customer_may_pay_twice' => 'गेटवे पर यह नंबर कोई रद्द नहीं कर सकता। ग्राहक को दूसरे तरीके से भुगतान करने देंगे तो वह दो बार भुगतान कर सकता है। कारण लिखें',
 ];
