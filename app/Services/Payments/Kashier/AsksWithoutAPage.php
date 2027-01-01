@@ -6,6 +6,7 @@ use App\Enums\Payments\PaymentState;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ExactAmount;
+use App\Services\Payments\Engine\Data\PaysFrom;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
 use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Local\ProviderReply;
@@ -19,16 +20,21 @@ final class AsksWithoutAPage
     /** Kashier has this reference already, so what stands under it is asked for and not called a failure. */
     private const MAY_HAVE_BEEN_MADE = ['20909', '20904', '20999'];
 
+    /** Sent to the phone of the customer, who may accept it without coming back. */
+    public const REQUEST = 'INITIATE_R2P';
+
+    private const AN_INSTAPAY_ADDRESS = '/^[^\s@]{1,64}@[A-Za-z0-9.\-]{2,64}$/D';
+
     public function __construct(private readonly KashierClient $kashier)
     {
     }
 
-    public function ask(AccountInUse $account, Attempt $attempt, ExactAmount $amount, KashierFlow $flow, PaysFrom $from, string $returnTo, string $notifyAt): ProviderAnswer
+    public function ask(AccountInUse $account, Attempt $attempt, ExactAmount $amount, KashierFlow $flow, string $returnTo, string $notifyAt): ProviderAnswer
     {
         $asked = match ($flow) {
-            KashierFlow::INSTAPAY => $this->instapay(account: $account, from: $from),
-            KashierFlow::WALLET => $this->wallet(from: $from, notifyAt: $notifyAt),
-            KashierFlow::BASATA => $this->basata(from: $from, returnTo: $returnTo, notifyAt: $notifyAt),
+            KashierFlow::INSTAPAY => $this->instapay(account: $account, from: $attempt->paysFrom),
+            KashierFlow::WALLET => $this->wallet(from: $attempt->paysFrom, notifyAt: $notifyAt),
+            KashierFlow::BASATA => $this->basata(phone: EgyptianMobile::ofThePayer(attempt: $attempt), returnTo: $returnTo, notifyAt: $notifyAt),
             KashierFlow::PAGE => 'page_is_opened_elsewhere',
         };
         $number = KashierMoney::number(amount: $amount);
@@ -53,36 +59,36 @@ final class AsksWithoutAPage
     }
 
     /** @return array<string, mixed>|string */
-    private function instapay(AccountInUse $account, PaysFrom $from): array|string
+    private function instapay(AccountInUse $account, ?PaysFrom $from): array|string
     {
         $validity = trim((string) $account->secret(KashierAccount::INSTAPAY_VALIDITY));
 
         if ($validity === '') {
             return 'instapay_validity_missing';
         }
-        if ($from->instapayAddress === null) {
+        if ($from === null) {
             return trim((string) $account->secret(KashierAccount::INSTAPAY_QR_AT)) === ''
                 ? 'instapay_qr_field_is_not_known'
                 : ['apiOperation' => 'GENERATE_QR', 'paymentMethod' => ['type' => 'instapay', 'instapay' => ['validity' => $validity]]];
         }
 
         return match (true) {
-            !$from->agreed => 'customer_did_not_agree_to_a_request',
-            !$from->hasAnInstapayAddress() => 'instapay_address_is_none',
-            default => ['apiOperation' => 'INITIATE_R2P', 'paymentMethod' => ['type' => 'instapay', 'instapay' => ['payerAddress' => $from->instapayAddress, 'validity' => $validity]]],
+            trim($from->agreedAt) === '' => 'customer_did_not_agree_to_a_request',
+            preg_match(self::AN_INSTAPAY_ADDRESS, $from->address) !== 1 => 'instapay_address_is_none',
+            default => ['apiOperation' => self::REQUEST, 'paymentMethod' => ['type' => 'instapay', 'instapay' => ['payerAddress' => $from->address, 'validity' => $validity]]],
         };
     }
 
     /** @return array<string, mixed>|string */
-    private function wallet(PaysFrom $from, string $notifyAt): array|string
+    private function wallet(?PaysFrom $from, string $notifyAt): array|string
     {
-        $number = PaysFrom::mobile(number: $from->walletNumber);
+        $number = EgyptianMobile::of(number: $from?->address);
 
         return match (true) {
             $number === null => 'wallet_number_is_none',
             $notifyAt === '' => 'notification_address_missing',
             default => [
-                'apiOperation' => 'INITIATE_R2P',
+                'apiOperation' => self::REQUEST,
                 'paymentMethod' => ['type' => 'wallet'],
                 'customer' => ['mobilePhone' => $number],
                 'reconciliation' => ['webhookUrl' => $notifyAt],
@@ -91,16 +97,14 @@ final class AsksWithoutAPage
     }
 
     /** @return array<string, mixed>|string */
-    private function basata(PaysFrom $from, string $returnTo, string $notifyAt): array|string
+    private function basata(?string $phone, string $returnTo, string $notifyAt): array|string
     {
-        $number = PaysFrom::mobile(number: $from->phone);
-
         return match (true) {
-            $number === null => 'customer_phone_missing',
+            $phone === null => 'customer_phone_missing',
             $notifyAt === '' => 'notification_address_missing',
             default => [
                 'apiOperation' => 'GENERATE_CODE',
-                'paymentMethod' => ['type' => 'BASATA', 'basata' => ['mobileNumber' => $number]],
+                'paymentMethod' => ['type' => 'BASATA', 'basata' => ['mobileNumber' => $phone]],
                 'reconciliation' => ['webhookUrl' => $notifyAt, 'merchantRedirect' => $returnTo],
             ],
         };
@@ -110,7 +114,7 @@ final class AsksWithoutAPage
     {
         $code = $reply->text('response.transactionResponseCode');
         $said = $code === '' ? $reply->said(strtolower($operation)) : 'code_' . $code;
-        $keep = [KashierFlow::KEPT => $flow->value];
+        $keep = [KashierFlow::KEPT => $flow->value, KashierFlow::KEPT_OPERATION => $operation];
 
         if (!$reply->isGood() || $reply->text('status') !== 'SUCCESS') {
             $isRefused = ($reply->isTurnedDown() || ($reply->isGood() && $reply->text('status') === 'FAILURE')) && !in_array($code, self::MAY_HAVE_BEEN_MADE, true);
@@ -128,7 +132,7 @@ final class AsksWithoutAPage
             externalMerchant: $reply->text('response.merchantId') ?: null,
             ourReference: ($reply->text('response.order.reference') ?: $reply->text('response.merchantOrderId')) ?: null,
             said: $shown === null ? 'made_and_cannot_be_shown' : strtolower($operation),
-            keep: [...$keep, ...($shown === null ? [] : KashierShown::toKeep(shown: $shown))],
+            keep: $keep,
             shown: $shown,
         );
     }
@@ -140,7 +144,7 @@ final class AsksWithoutAPage
         $code = $operation === 'GENERATE_CODE' ? $reply->text('response.paymentMethod.basata.referenceCode') : '';
 
         return match (true) {
-            $operation === 'INITIATE_R2P' => new ShownToPay(as: ShownToPay::REQUEST_SENT),
+            $operation === self::REQUEST => new ShownToPay(as: ShownToPay::REQUEST_SENT),
             $qr !== '' => new ShownToPay(as: ShownToPay::QR, text: $qr),
             $code !== '' => new ShownToPay(as: ShownToPay::CODE, text: $code, endsAt: $reply->text('response.paymentMethod.basata.expireAt') ?: null, programme: 'basata'),
             default => null,

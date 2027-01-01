@@ -5,17 +5,19 @@ namespace Tests\Feature\PaymentEngine\Kashier;
 use App\Enums\Payments\AttemptRaised;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
+use App\Exceptions\PaymentWayNotOfferedException;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ShownToPay;
-use App\Services\Payments\Kashier\KashierShown;
+use App\Services\Payments\Kashier\KashierConnector;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Payments\CountsWhatWasPaidFor;
+use Tests\Support\Payments\FakeConnector;
 
 /** A QR or a request of InstaPay through the real engine: made, shown again, paid, heard of and settled, against a simulator alone. */
 final class InstapayFromTheQrToTheMoneyTest extends KashierTestCase
 {
-    private const AGREED = ['instapay_address' => 'mona@instapay', 'agreed_at' => '2027-01-01T10:00:00Z'];
+    private const AGREED = ['address' => 'mona@instapay', 'agreed' => true];
 
     public function test_a_qr_is_asked_for_in_the_documented_words_and_nothing_is_added_to_the_price(): void
     {
@@ -30,21 +32,21 @@ final class InstapayFromTheQrToTheMoneyTest extends KashierTestCase
             'order' => ['reference' => $attempt->id, 'amount' => 125.5, 'currency' => 'EGP'],
             'merchantId' => 'MID-1-1',
         ], $this->provider->asked[0]['body']);
-        $this->assertEquals(new ShownToPay(as: ShownToPay::QR, text: 'made-up-qr-of-' . $attempt->id), KashierShown::of($attempt));
+        $this->assertEquals(new ShownToPay(as: ShownToPay::QR, text: 'made-up-qr-of-' . $attempt->id), $attempt->shown);
         $this->assertStands(PaymentState::WAITING, $attempt);
     }
 
     public function test_the_page_opened_ten_times_shows_the_same_qr_and_asks_for_no_other(): void
     {
         $attempt = $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY));
-        $shown = KashierShown::of($attempt);
+        $shown = $attempt->shown;
 
         for ($time = 1; $time <= 10; $time++) {
             $this->opensThePage($attempt)->assertOk();
             $this->comesBack($attempt)->assertOk();
         }
 
-        $this->assertEquals($shown, KashierShown::of($this->rowOf($attempt)->toAttempt()));
+        $this->assertEquals($shown, $this->rowOf($attempt)->toAttempt()->shown);
         $this->assertSame(1, count(array_keys($this->provider->operations(), 'GENERATE_QR')));
         $this->assertStands(PaymentState::WAITING, $attempt);
     }
@@ -67,11 +69,14 @@ final class InstapayFromTheQrToTheMoneyTest extends KashierTestCase
         $asked = $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY, from: self::AGREED));
         $this->assertSame(['payerAddress' => 'mona@instapay', 'validity' => '30'], $this->provider->asked[0]['body']['paymentMethod']['instapay']);
         $this->assertSame('INITIATE_R2P', $this->provider->asked[0]['body']['apiOperation']);
-        $this->assertEquals(new ShownToPay(as: ShownToPay::REQUEST_SENT), KashierShown::of($asked));
+        $this->assertEquals(new ShownToPay(as: ShownToPay::REQUEST_SENT), $asked->shown);
         $this->assertStringNotContainsString('mona@', json_encode($asked->kept));
 
-        foreach ([['instapay_address' => 'mona@instapay'], ['instapay_address' => 'mona', 'agreed_at' => 'now']] as $from) {
-            $this->assertStands(PaymentState::FAILED, $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY, from: $from)));
+        try {
+            $this->aKashierAttempt(PaymentMethodKind::INSTAPAY, from: ['address' => 'mona@instapay', 'agreed' => false]);
+            $this->fail('A request was begun though its owner did not agree.');
+        } catch (PaymentWayNotOfferedException) {
+            $this->assertStands(PaymentState::FAILED, $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY, from: ['address' => '01001234567', 'agreed' => true])));
         }
         $this->assertCount(1, $this->provider->asked);
 
@@ -106,7 +111,7 @@ final class InstapayFromTheQrToTheMoneyTest extends KashierTestCase
         $attempt = $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY));
 
         $this->assertStands(PaymentState::CANCELLED, $attempt);
-        $this->assertNull(KashierShown::of($attempt));
+        $this->assertNull($attempt->shown);
         $this->assertSame(['CANCELLED'], array_column($this->provider->orders, 'status'));
     }
 
@@ -131,7 +136,7 @@ final class InstapayFromTheQrToTheMoneyTest extends KashierTestCase
 
     public function test_an_address_nobody_has_is_refused_by_kashier_and_said_with_its_code(): void
     {
-        $attempt = $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY, from: ['instapay_address' => 'nobody@instapay'] + self::AGREED));
+        $attempt = $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY, from: ['address' => 'nobody@instapay'] + self::AGREED));
 
         $this->assertStands(PaymentState::FAILED, $attempt);
         $this->assertSame('code_20101', $this->saidLast($attempt));
@@ -201,28 +206,38 @@ final class InstapayFromTheQrToTheMoneyTest extends KashierTestCase
         $order = $this->anOrderOf('EG', $this->account->legal_entity_id, 125.50);
         $first = $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY, order: $order));
 
-        foreach ([PaymentMethodKind::INSTAPAY, PaymentMethodKind::CARD] as $next) {
-            $second = $this->started($this->aKashierAttempt($next, from: self::AGREED, order: $order));
-            $this->assertStands(PaymentState::FAILED, $second);
-            $this->assertSame('not_sent_an_earlier_one_is_open', $this->saidLast($second));
-        }
+        $this->assertIsStillDecided($this->aKashierPayment(PaymentMethodKind::INSTAPAY, from: self::AGREED, order: $order));
+        $this->assertIsStillDecided($this->aKashierPayment(PaymentMethodKind::CARD, order: $order));
 
         $this->assertStands(PaymentState::WAITING, $first);
         $this->assertCount(1, $this->provider->orders);
         $this->assertSame([], $this->provider->sessions);
     }
 
+    public function test_a_payment_at_another_gateway_ends_the_qr_first(): void
+    {
+        $this->connectors(app(KashierConnector::class), new FakeConnector());
+        $company = (int) $this->account->legal_entity_id;
+        $this->anAssignment(account: $this->aMerchant(company: $company, country: 'EG'), market: 'EG', company: $company, currency: 'EGP');
+        $this->isOffered(market: 'EG');
+        $order = $this->anOrderOf('EG', $company, 125.50);
+        $first = $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY, order: $order));
+
+        $this->begins($this->aPaymentFor(currency: 'EGP', amount: 125.50, order: $order));
+
+        $this->assertStands(PaymentState::CANCELLED, $first);
+        $this->assertSame(['CANCELLED'], array_column($this->provider->orders, 'status'));
+    }
+
     public function test_a_qr_that_was_paid_in_that_moment_is_settled_and_no_request_goes_out(): void
     {
         $order = $this->anOrderOf('EG', $this->account->legal_entity_id, 125.50);
         $first = $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY, order: $order));
-        $second = $this->aKashierAttempt(PaymentMethodKind::INSTAPAY, from: self::AGREED, order: $order);
         $paid = $this->provider->pay($first->id);
 
-        $this->started($second);
+        $this->assertIsStillDecided($this->aKashierPayment(PaymentMethodKind::INSTAPAY, from: self::AGREED, order: $order));
 
         $this->assertSettledOnce($first, $paid);
-        $this->assertStands(PaymentState::FAILED, $second);
         $this->assertNotContains('INITIATE_R2P', $this->provider->operations());
         $this->assertNotContains('CANCEL', $this->provider->operations());
     }

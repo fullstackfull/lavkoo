@@ -4,6 +4,8 @@ namespace Tests\Support\Payments;
 
 use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
+use App\Exceptions\PaymentIsStillDecidedException;
+use App\Models\PaymentAccountWay;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentRequest;
@@ -12,7 +14,6 @@ use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\NotificationAddress;
 use App\Services\Payments\Engine\StartsAPayment;
 use App\Services\Payments\Kashier\KashierConnector;
-use App\Services\Payments\Kashier\PaysFrom;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
@@ -24,9 +25,12 @@ trait PaysThroughKashier
 
     protected SimulatedKashier $provider;
 
-    protected KashierWithAChosenWay $connector;
-
     protected PaymentGatewayAccount $account;
+
+    /** What the account is opened for in its shop. */
+    private const WAYS = [
+        'card', 'apple_pay', 'hosted_page', 'instapay', 'mobile_wallet', 'pay_code:basata', 'pay_code:fawry', 'bank_instalments', 'pay_later:valu', 'pay_later:forsa', 'pay_later:erada',
+    ];
 
     private const NOTICES = '2027_08_03_100000_create_payment_notices_table.php';
 
@@ -34,8 +38,7 @@ trait PaysThroughKashier
     protected function aShopWithKashier(array $instead = [], string $merchant = 'MID-1-1', string $market = 'EG'): PaymentGatewayAccount
     {
         if (!isset($this->provider)) {
-            $this->connector = new KashierWithAChosenWay(app(KashierConnector::class));
-            $this->connectors($this->connector);
+            $this->connectors(app(KashierConnector::class));
             $this->provider = SimulatedKashier::open();
             Schema::dropIfExists('payment_notices');
             (require database_path('migrations/' . self::NOTICES))->up();
@@ -43,7 +46,15 @@ trait PaysThroughKashier
         $keys = $this->keysOfKashier(merchant: $merchant);
         $this->provider->merchant(id: $merchant, secret: $keys['secret_key'], payment: $keys['payment_api_key']);
 
-        return $this->aLocalShop(market: $market, currency: 'EGP', gateway: KashierConnector::KEY, merchant: $merchant, secrets: [...$keys, ...$instead], methods: app(KashierConnector::class)->describe()->methods);
+        $account = $this->aLocalShop(market: $market, currency: 'EGP', gateway: KashierConnector::KEY, merchant: $merchant, secrets: [...$keys, ...$instead], methods: app(KashierConnector::class)->describe()->methods);
+        foreach (self::WAYS as $way) {
+            [$kind, $programme] = [...explode(':', $way), ''];
+            PaymentAccountWay::query()->create([
+                'account_id' => $account->id, 'market' => $market, 'company_id' => $account->legal_entity_id, 'currency' => 'EGP', 'kind' => $kind, 'programme' => $programme, 'pays' => true, 'shows' => true,
+            ]);
+        }
+
+        return $account;
     }
 
     /** @return array<string, string> */
@@ -55,19 +66,34 @@ trait PaysThroughKashier
         ];
     }
 
-    /** @param array<string, string> $from what the customer pays from */
-    protected function aKashierAttempt(ChosenWay|PaymentMethodKind|null $way, array $from = [], float $amount = 125.50, ?int $order = null, string $market = 'EG'): Attempt
+    /** @param array{address?: string, agreed?: bool} $from where the customer is asked for the money */
+    protected function aKashierAttempt(ChosenWay|PaymentMethodKind $way, array $from = [], ?int $order = null, string $market = 'EG'): Attempt
     {
-        $payment = $this->aPaymentFor(currency: 'EGP', amount: $amount, order: $order, gateway: KashierConnector::KEY);
-        $payment->payer_information = json_encode(['name' => 'Mona Said', 'email' => 'mona@example.test', 'phone' => '+201001234567', PaysFrom::KEPT_AS => $from]);
-        $this->inStorefront($market, static fn (): string => app(StartsAPayment::class)->begin(payment: $payment));
-        $attempt = PaymentAttempt::query()->where('payment_request_id', $payment->id)->firstOrFail()->toAttempt();
+        $payment = $this->aKashierPayment(way: $way, from: $from, order: $order);
+        $this->begins($payment, $market);
 
-        if ($way !== null) {
-            $this->connector->ways[$attempt->id] = $way instanceof PaymentMethodKind ? new ChosenWay(kind: $way) : $way;
-        }
+        return PaymentAttempt::query()->where('payment_request_id', $payment->id)->firstOrFail()->toAttempt();
+    }
 
-        return $attempt;
+    /** @param array{address?: string, agreed?: bool} $from */
+    protected function aKashierPayment(ChosenWay|PaymentMethodKind $way, array $from = [], ?int $order = null): PaymentRequest
+    {
+        $way = $way instanceof PaymentMethodKind ? new ChosenWay(kind: $way) : $way;
+        $payment = $this->aPaymentFor(currency: 'EGP', amount: 125.50, order: $order, gateway: KashierConnector::KEY);
+        $payment->payer_information = json_encode(['name' => 'Mona Said', 'email' => 'mona@example.test', 'phone' => '+201001234567']);
+        $payment->additional_data = json_encode([
+            ...json_decode($payment->additional_data, true),
+            StartsAPayment::WAY => array_filter(['kind' => $way->kind->value, 'programme' => $way->programme, 'plan' => $way->plan]),
+            StartsAPayment::PAYS_FROM => $from,
+        ]);
+
+        return $payment;
+    }
+
+    /** @return string where the customer is sent */
+    protected function begins(PaymentRequest $payment, string $market = 'EG'): string
+    {
+        return $this->inStorefront($market, static fn (): string => app(StartsAPayment::class)->begin(payment: $payment));
     }
 
     protected function opensThePage(Attempt $attempt): TestResponse
@@ -100,6 +126,17 @@ trait PaysThroughKashier
         $this->assertSame($state, $this->rowOf($attempt)->state);
         $this->assertFalse((bool) PaymentRequest::query()->findOrFail($attempt->paymentRequestId)->is_paid);
         $this->assertSame(0, CountsWhatWasPaidFor::$times[$attempt->paymentRequestId] ?? 0);
+    }
+
+    /** The earlier one may still take the money, so this one is not begun. */
+    protected function assertIsStillDecided(PaymentRequest $payment): void
+    {
+        try {
+            $this->begins($payment);
+            $this->fail('A second one was begun.');
+        } catch (PaymentIsStillDecidedException) {
+            $this->assertFalse($payment->exists);
+        }
     }
 
     protected function assertSettledOnce(Attempt $attempt, string $reference): void

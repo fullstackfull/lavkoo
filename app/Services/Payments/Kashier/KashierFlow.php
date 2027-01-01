@@ -8,14 +8,11 @@ enum KashierFlow: string
     /** Where it is kept with the attempt. */
     public const KEPT = 'kashier_flow';
 
+    /** Beside it, what was asked for, so that a request whose answer was lost is still known as one that may have reached the customer. */
+    public const KEPT_OPERATION = 'kashier_operation';
+
     case PAGE = 'page';
     case INSTAPAY = 'instapay';
     case WALLET = 'wallet';
     case BASATA = 'basata';
-
-    /** Money may still come for an open one of these after another was begun, so that one is ended first. */
-    public function mustEndBefore(self $next): bool
-    {
-        return $this === self::INSTAPAY || ($this !== self::PAGE && $this === $next);
-    }
 }

@@ -7,6 +7,7 @@ use App\Enums\Payments\PaymentState;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
+use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Local\ProviderReply;
 
 /**
@@ -91,6 +92,12 @@ final class ReadsAKashierPayment
         };
     }
 
+    /** Its answer was lost and its order is there: the customer may hold the request on their phone, so it counts as shown. */
+    private static function requestThatMayHaveArrived(Attempt $attempt): ?ShownToPay
+    {
+        return ($attempt->kept[KashierFlow::KEPT_OPERATION] ?? null) === AsksWithoutAPage::REQUEST ? new ShownToPay(as: ShownToPay::REQUEST_SENT) : null;
+    }
+
     private function byItsOrder(AccountInUse $account, Attempt $attempt): ProviderAnswer
     {
         $order = $this->orderOf(account: $account, attempt: $attempt);
@@ -117,7 +124,7 @@ final class ReadsAKashierPayment
             externalMerchant: $order->text('merchantId') ?: null,
             ourReference: $attempt->id,
             said: 'order_' . strtolower($order->text('status')),
-            shown: $state === PaymentState::WAITING ? KashierShown::of(attempt: $attempt) : null,
+            shown: $state === PaymentState::WAITING ? $attempt->shown ?? self::requestThatMayHaveArrived(attempt: $attempt) : null,
         );
     }
 
@@ -142,7 +149,7 @@ final class ReadsAKashierPayment
         // An order whose outcome Kashier does not know yet is not ended by the page around it.
         $state = $order->state === PaymentState::WAITING ? PaymentState::WAITING : self::PAGES[$page->text('data.status')] ?? PaymentState::UNKNOWN;
 
-        return new ProviderAnswer(state: $state, ourReference: $attempt->id, said: 'page_' . strtolower($page->text('data.status')), shown: $state === PaymentState::WAITING ? KashierShown::of(attempt: $attempt) : null);
+        return new ProviderAnswer(state: $state, ourReference: $attempt->id, said: 'page_' . strtolower($page->text('data.status')), shown: $state === PaymentState::WAITING ? $attempt->shown : null);
     }
 
     /** What the wallet says moves the order at Kashier, and the order is what counts. Only a refusal is taken from here, where the order still waits. */

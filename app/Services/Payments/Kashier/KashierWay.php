@@ -29,8 +29,8 @@ final readonly class KashierWay
             // Apple Pay is a card to Kashier: a page for one accepts the other, and it says so itself.
             $kind === PaymentMethodKind::CARD => new self(flow: KashierFlow::PAGE, onThePage: 'card'),
             $kind === PaymentMethodKind::APPLE_PAY => new self(flow: KashierFlow::PAGE, onThePage: 'apple_pay'),
-            // Lenders and banks are left out of an open choice: nobody was shown their price.
-            $kind === PaymentMethodKind::HOSTED_PAGE => new self(flow: KashierFlow::PAGE, onThePage: 'card,wallet'),
+            // An open choice is cards alone: a shop may have closed wallets, and nobody was shown the price of a bank or a lender.
+            $kind === PaymentMethodKind::HOSTED_PAGE => new self(flow: KashierFlow::PAGE, onThePage: 'card'),
             $kind === PaymentMethodKind::MOBILE_WALLET => $namesAWallet ? new self(flow: KashierFlow::WALLET) : new self(flow: KashierFlow::PAGE, onThePage: 'wallet'),
             $kind === PaymentMethodKind::INSTAPAY => new self(flow: KashierFlow::INSTAPAY),
             $kind === PaymentMethodKind::PAY_CODE => in_array($way->programme, [null, 'basata'], true) ? new self(flow: KashierFlow::BASATA) : 'network_is_not_carried',

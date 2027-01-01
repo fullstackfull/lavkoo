@@ -6,10 +6,12 @@ use App\Enums\Payments\AttemptRaised;
 use App\Enums\Payments\PaymentChannel;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
+use App\Exceptions\PaymentWayNotOfferedException;
 use App\Models\PaymentAttempt;
+use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\Data\ShownToPay;
-use App\Services\Payments\Kashier\KashierShown;
+use App\Services\Payments\Kashier\KashierWay;
 use Carbon\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -19,7 +21,7 @@ final class APaymentOnThePageOfKashierTest extends KashierTestCase
     public function test_a_card_is_paid_on_a_page_made_for_this_payment_and_nothing_of_the_customer_is_sent(): void
     {
         Carbon::setTestNow('2027-01-01T10:00:00Z');
-        $attempt = $this->aKashierAttempt(null);
+        $attempt = $this->aKashierAttempt(PaymentMethodKind::CARD);
         $page = $this->opensThePage($attempt)->assertRedirect()->headers->get('Location');
         $asked = $this->provider->asked[0];
 
@@ -119,7 +121,7 @@ final class APaymentOnThePageOfKashierTest extends KashierTestCase
         return [
             'a card' => [[PaymentMethodKind::CARD], 'card'],
             'Apple Pay' => [[PaymentMethodKind::APPLE_PAY], 'apple_pay'],
-            'an open choice without lenders and banks' => [[PaymentMethodKind::HOSTED_PAGE], 'card,wallet'],
+            'an open choice, which is cards' => [[PaymentMethodKind::HOSTED_PAGE], 'card'],
             'a wallet without a number' => [[PaymentMethodKind::MOBILE_WALLET], 'wallet'],
             'one bank' => [[PaymentMethodKind::BANK_INSTALMENTS, 'qnb'], 'bank_installments[qnb]'],
             'valU' => [[PaymentMethodKind::PAY_LATER, 'valu'], 'bnpl[valu]'],
@@ -140,13 +142,31 @@ final class APaymentOnThePageOfKashierTest extends KashierTestCase
     public static function whatCannotBePromised(): array
     {
         return [
-            'a plan of a bank' => [new ChosenWay(kind: PaymentMethodKind::BANK_INSTALMENTS, programme: 'qnb', plan: '77'), 'plan_cannot_be_held_on_the_page'],
-            'a bank that is no code' => [new ChosenWay(kind: PaymentMethodKind::BANK_INSTALMENTS, programme: 'x],card'), 'bank_is_not_known'],
-            'a plan of a lender' => [new ChosenWay(kind: PaymentMethodKind::PAY_LATER, programme: 'valu', plan: '12'), 'plan_cannot_be_held_on_the_page'],
             'a lender nobody named' => [new ChosenWay(kind: PaymentMethodKind::PAY_LATER, programme: 'forsa'), 'lender_name_is_not_known'],
             'a lender without a document' => [new ChosenWay(kind: PaymentMethodKind::PAY_LATER, programme: 'erada'), 'lender_name_is_not_known'],
-            'no lender at all' => [new ChosenWay(kind: PaymentMethodKind::PAY_LATER), 'lender_name_is_not_known'],
             'the code of another network' => [new ChosenWay(kind: PaymentMethodKind::PAY_CODE, programme: 'fawry'), 'network_is_not_carried'],
+        ];
+    }
+
+    #[DataProvider('plans')]
+    public function test_no_plan_is_taken_by_the_engine_or_by_the_connector(ChosenWay $way): void
+    {
+        try {
+            $this->aKashierAttempt($way);
+            $this->fail('A plan was taken that the page cannot be held to.');
+        } catch (PaymentWayNotOfferedException) {
+            $this->assertSame([], $this->provider->asked);
+        }
+
+        $account = new AccountInUse(id: 1, gateway: 'kashier', environment: 'test', region: null, externalMerchant: null, credentials: []);
+        $this->assertSame('plan_cannot_be_held_on_the_page', KashierWay::of(way: $way, account: $account, currency: 'EGP', namesAWallet: false));
+    }
+
+    public static function plans(): array
+    {
+        return [
+            'of a bank' => [new ChosenWay(kind: PaymentMethodKind::BANK_INSTALMENTS, programme: 'qnb', plan: '77')],
+            'of a lender' => [new ChosenWay(kind: PaymentMethodKind::PAY_LATER, programme: 'valu', plan: '12')],
         ];
     }
 
@@ -156,13 +176,13 @@ final class APaymentOnThePageOfKashierTest extends KashierTestCase
         $attempt = $this->aKashierAttempt(PaymentMethodKind::CARD);
         PaymentAttempt::query()->whereKey($attempt->id)->update(['channel' => PaymentChannel::PAY_LINK->value]);
         $attempt = $this->started($attempt);
-        $shown = KashierShown::of($attempt);
+        $shown = $attempt->shown;
 
         $this->assertSame([ShownToPay::LINK, '2027-01-02T10:00:00Z'], [$shown->as, $shown->endsAt]);
         $this->assertStringStartsWith('https://payments.kashier.io/sessions/', $shown->text);
         $this->opensThePage($attempt);
         $this->assertCount(1, $this->provider->sessions);
-        $this->assertEquals($shown, KashierShown::of($this->rowOf($attempt)->toAttempt()));
+        $this->assertEquals($shown, $this->rowOf($attempt)->toAttempt()->shown);
 
         $paid = $this->provider->pay($attempt->id);
         $this->isTold($this->provider->notification($paid))->assertOk();

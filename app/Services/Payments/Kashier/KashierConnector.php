@@ -8,9 +8,11 @@ use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Enums\Payments\RefundState;
 use App\Services\Payments\Engine\AmountNotExact;
+use App\Services\Payments\Engine\Contracts\EndsWhatWaits;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
+use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\Data\ConnectionCheck;
 use App\Services\Payments\Engine\Data\ExactAmount;
 use App\Services\Payments\Engine\Data\GatewayDescription;
@@ -27,7 +29,7 @@ use Illuminate\Http\Request;
  * Cards, Apple Pay, instalments of a bank and lenders are paid on its page; InstaPay, a request to a wallet and a Basata code are asked for by the server.
  * Whatever a notification or a browser says, the state is read from the order Kashier keeps under our reference.
  */
-final class KashierConnector implements PaymentConnector
+final class KashierConnector implements PaymentConnector, EndsWhatWaits
 {
     public const KEY = 'kashier';
 
@@ -44,7 +46,6 @@ final class KashierConnector implements PaymentConnector
         private readonly OpensAKashierPage $pages,
         private readonly AsksWithoutAPage $requests,
         private readonly GivesBackThroughKashier $refunds,
-        private readonly EndsTheEarlierOne $earlier,
     ) {
     }
 
@@ -81,6 +82,15 @@ final class KashierConnector implements PaymentConnector
             documentation: 'https://developers.kashier.io',
             limit: 'kashier_limits_in_words',
             tellsOurReference: true,
+            pageOpens: [PaymentMethodKind::CARD->value, PaymentMethodKind::APPLE_PAY->value],
+            givesBackWhole: [
+                PaymentMethodKind::INSTAPAY->value,
+                PaymentMethodKind::MOBILE_WALLET->value,
+                PaymentMethodKind::PAY_CODE->value,
+                PaymentMethodKind::BANK_INSTALMENTS->value,
+                PaymentMethodKind::PAY_LATER->value,
+            ],
+            givesNothingBack: [ChosenWay::nameOf(kind: PaymentMethodKind::PAY_LATER->value, programme: 'aman')],
         );
     }
 
@@ -112,24 +122,17 @@ final class KashierConnector implements PaymentConnector
             return self::notSent('amount');
         }
 
-        $from = PaysFrom::of(attempt: $attempt);
-        $way = KashierWay::of(way: $attempt->route->way, account: $account, currency: $amount->currency, namesAWallet: $from->walletNumber !== null);
+        $way = KashierWay::of(way: $attempt->route->way, account: $account, currency: $amount->currency, namesAWallet: $attempt->paysFrom !== null);
 
         if (is_string($way)) {
             return self::notSent($way);
-        }
-
-        $inTheWay = $this->earlier->before(attempt: $attempt, next: $way->flow, connector: $this);
-
-        if ($inTheWay !== null) {
-            return self::notSent($inTheWay);
         }
 
         if ($way->flow === KashierFlow::PAGE) {
             return $this->pages->open(account: $account, attempt: $attempt, amount: $amount, way: $way, returnTo: $returnTo, notifyAt: $notifyAt);
         }
 
-        $made = $this->requests->ask(account: $account, attempt: $attempt, amount: $amount, flow: $way->flow, from: $from, returnTo: $returnTo, notifyAt: $notifyAt);
+        $made = $this->requests->ask(account: $account, attempt: $attempt, amount: $amount, flow: $way->flow, returnTo: $returnTo, notifyAt: $notifyAt);
 
         return $made->state === PaymentState::WAITING && $made->shown === null ? $this->endedUnseen(account: $account, attempt: $attempt, made: $made) : $made;
     }

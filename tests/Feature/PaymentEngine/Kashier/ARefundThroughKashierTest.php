@@ -43,8 +43,12 @@ final class ARefundThroughKashierTest extends KashierTestCase
     public function test_instapay_gives_back_the_whole_and_a_part_is_refused_and_not_made_whole(): void
     {
         $paid = $this->paidBy(PaymentMethodKind::INSTAPAY);
-        $part = $this->giveBack($paid, '25', 'one');
-        $this->assertSame(RefundState::REFUSED, $part->state);
+        try {
+            $this->giveBack($paid, '25', 'one');
+            $this->fail('A part was given back where nobody says that it can be.');
+        } catch (DomainException $refused) {
+            $this->assertSame('this_gateway_gives_back_the_whole_payment_only', $refused->getMessage());
+        }
         $this->assertNotContains('REFUND', $this->provider->operations());
 
         $this->assertSame(RefundState::GIVEN_BACK, $this->giveBack($paid, '125.50', 'two')->state);

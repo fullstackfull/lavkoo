@@ -67,7 +67,7 @@ final class OpensAKashierPage
             ourReference: $attempt->id,
             redirectTo: $page,
             said: 'page_open',
-            keep: [...$kept, ...($shown === null ? [] : KashierShown::toKeep(shown: $shown))],
+            keep: $kept,
             environment: $account->environment,
             shown: $shown,
         );

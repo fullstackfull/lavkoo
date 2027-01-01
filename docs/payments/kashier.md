@@ -39,10 +39,11 @@ Test and live are two hosts with keys of their own. A key marked for the other o
 - **Our reference is the attempt**, and Kashier's order is looked for under it. The search finds parts of a reference, so the whole of it is compared here. Only an order that is `CAPTURED`, of this merchant, amount and currency, is money. That a QR, a request or a code was made is never money, nor is a browser that came back.
 - **On the page** (`POST /v3/payment/sessions`): made for this payment, amount and time, and showing only what was chosen. The card and 3-D Secure are Kashier's; no card number, name, address or phone goes through here. A try that was declined does not end the page.
 - **By the server** (`POST /v3/orders`): InstaPay, a request to a wallet, a Basata code. No tip and no fee is sent. No PIN and no code sent by SMS is asked for.
-- **What is shown** (`ShownToPay`) is kept with the attempt as `shown_as`, `shown_text`, `shown_ends_at`, `shown_programme`, so the same QR or code is shown when a page is opened again.
-- **From the QR to the request and back**: the earlier collection is ended first (`CANCEL`) and read again. While it is still open, nothing new is sent; if it was paid in the meantime, it settles and nothing new is sent. This covers Kashier after Kashier. An open QR followed by a payment at another gateway needs the engine.
-- **The address of InstaPay** and the number of a wallet are read from `payer_information.pays_from` of the payment: `instapay_address` with `agreed_at`, `wallet_number`. They are not kept with the attempt. Without `agreed_at` no request is sent.
-- **An answer that was lost** is asked for and nothing is sent again. A page whose address was lost reached nobody, so the customer may begin again at once; a request to a phone may have arrived, so it stays unknown until an order is found.
+- **What is shown** (`ShownToPay`) is kept with the attempt by the engine, so the same QR or code is shown when a page is opened again, and whoever asks for the same way again is sent to the first.
+- **From the QR to the request and back**, or to another gateway: the engine asks `KashierConnector::end()` before anything else opens. It sends `CANCEL` for InstaPay and reads the order again. While the collection is still open nothing new is begun; if it was paid in the meantime, it settles and nothing new is begun. A request to a wallet, a Basata code and a link have no published way to be ended, so they hold every other way back until their own end or a person ends them.
+- **A page of Kashier** cannot be ended either, and the engine does not hold another way back for it, because it is paid only by whoever stands on it. It closes by itself after half an hour. Two payments of one order would be raised by the engine for a person.
+- **Where a request is sent** comes from `Attempt::$paysFrom`, with the moment the customer agreed, and is forgotten after the start. Without it an InstaPay payment is a QR and a wallet is paid on the page. The phone for a Basata code is the one of whoever pays.
+- **An answer that was lost** is asked for and nothing is sent again. A page whose address was lost reached nobody, so the customer may begin again at once; a request to a phone may have arrived, so it stays unknown until an order is found, and then counts as a request the customer holds.
 - **A notification** is believed only if its signature covers our reference, the transaction, state, amount and currency. Even then the order is read.
 - **A refund** is sent once; Kashier publishes no key that makes a repeated one harmless. One whose answer was lost holds its money until a person looks at the dashboard of Kashier, because the number it would be asked for by was in that answer. A part is refused, and not turned into a whole refund, where no page says that this way gives back a part.
 
@@ -71,7 +72,9 @@ Test and live are two hosts with keys of their own. A key marked for the other o
 | Google Pay | | | | | | | apple-pay: not offered | «غير مدعوم» |
 | `cash` | | | records money somebody took by hand and proves nothing | | | | kiosk-payments | «غير مدعوم» |
 
-A plan or a lender the page cannot be held to is refused with a word (`not_sent_plan_cannot_be_held_on_the_page`, `not_sent_lender_name_is_not_known`) instead of being shown and hoped for.
+No plan is taken: the engine asks for one only from a connector that can say whether it still stands, and Kashier publishes no such question. A lender whose name for the page nobody has in writing is refused with `not_sent_lender_name_is_not_known` instead of being shown and hoped for.
+
+A card page also takes Apple Pay and the other way round, and the description says so (`pageOpens`): a shop that closes one of the two cannot publish the other. An open choice (`hosted_page`) is cards alone.
 
 ## What the contract has to answer
 
@@ -83,11 +86,6 @@ A plan or a lender the page cannot be held to is refused with a word (`not_sent_
 6. The name of each lender and bank for the page, and whether their prices can be asked for.
 7. Whether an order keeps `CAPTURED` after a part was given back. Its refund answer names `PARTIALLY_REFUNDED`; its list of order states does not.
 8. Whether a page can be ended before its time.
-
-## What the engine has to add
-
-- The chosen way on the attempt. Until it is there, a payment through the engine is a card on the page; the tests put the way in through `KashierWithAChosenWay`.
-- Ending what waits before a payment at any gateway begins. `KashierConnector::end()` is ready for it.
 
 ## Lines the shared lists need
 
