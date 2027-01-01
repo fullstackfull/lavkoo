@@ -10,7 +10,7 @@
             @include('admin-views.fulfillment.partials._rings', ['joined' => false])
             <h2>{{ translate('fulfillment_not_migrated') }}</h2>
             <p>{{ translate('fulfillment_not_migrated_help') }}</p>
-            <pre dir="ltr">php artisan migrate @foreach ($migrations as $migration)\
+            <pre dir="ltr">php artisan migrate @foreach ($migrations ?? [] as $migration)\
     --path=database/migrations/{{ $migration }}.php @endforeach</pre>
         </section>
     </div>

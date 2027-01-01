@@ -4,6 +4,7 @@ namespace App\Services\Fulfillment\Providers\Entrusted;
 
 use App\Models\EntrustedErrand;
 use App\Models\Order;
+use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\OwnGoods\CashInSeveralParcels;
 use App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods;
 use App\Services\Fulfillment\Support\ProviderConfig;
@@ -14,6 +15,12 @@ class EntrustedMoney extends MoneyOfOwnGoods
     public function __construct(private readonly EntrustedUnits $ownUnits, CashInSeveralParcels $several)
     {
         parent::__construct($ownUnits, $several);
+    }
+
+    /** An exchange is an errand here and never a parcel of its own. */
+    protected function isSentAgain(ProviderFulfillment $shipment): bool
+    {
+        return false;
     }
 
     /** What the customer owes and no parcel or errand was told to collect. */

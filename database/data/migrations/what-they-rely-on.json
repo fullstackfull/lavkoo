@@ -3337,5 +3337,14 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_15_100000_keep_the_draft_of_who_ships_for_whom": {
+        "creates": [
+            "who_ships_drafts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

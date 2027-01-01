@@ -177,6 +177,7 @@ class SellerMarketRowBoundTest extends TestCase
             'its financial breakdown' => ['%d/breakdown'],
             'its invoice' => ['%d/invoice'],
             'why its shipment is held' => ['%d/shipment-holds'],
+            'its parcels' => ['%d/parcels'],
         ];
     }
 

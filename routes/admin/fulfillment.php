@@ -19,9 +19,19 @@ use App\Http\Controllers\Admin\Fulfillment\OtoAccountController;
 use App\Http\Controllers\Admin\Fulfillment\OtoParcelController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\ReportController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\RulesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
 use App\Http\Middleware\EnsureFulfillmentMigrated;
+use App\Http\Middleware\EnsureLogisticsRight;
 use App\Http\Middleware\OnlyWhileThePlacesAreWorkedWith;
 use App\Http\Middleware\OnlyWhileTheRouteRateScreenIsOpen;
+use App\Services\Fulfillment\Centre\LogisticsRight;
 use App\Services\Fulfillment\Providers\Oto\OtoPanel;
 use Illuminate\Support\Facades\Route;
 
@@ -37,7 +47,7 @@ use Illuminate\Support\Facades\Route;
 Route::group([
     'prefix' => 'admin/fulfillment-providers',
     'as' => 'admin.fulfillment-providers.',
-    'middleware' => ['admin', 'actch:admin_panel', 'module:3rd_party_setup', EnsureFulfillmentMigrated::class],
+    'middleware' => ['admin', 'actch:admin_panel', 'module:3rd_party_setup', EnsureFulfillmentMigrated::class, EnsureLogisticsRight::class],
 ], function () {
     Route::get('/', [IntegrationCenterController::class, 'index'])->name('index');
 
@@ -82,6 +92,51 @@ Route::group([
     // Recording (or withdrawing) the proof that the invoice number we send comes back in the order list; it calls no provider.
     Route::post('torod-point/invoice-round-trip', [IntegrationCenterController::class, 'confirmInvoiceRoundTrip'])->name('torod.invoice-round-trip.confirm');
     Route::post('torod-point/invoice-round-trip/withdraw', [IntegrationCenterController::class, 'withdrawInvoiceRoundTrip'])->name('torod.invoice-round-trip.withdraw');
+
+    // Who ships for whom: an account of any company, its work and its roads. Saving asks nobody outside; the one look at an account is a POST by itself and reads.
+    Route::group(['prefix' => 'who-ships', 'as' => 'who-ships.'], function () {
+        $accounts = EnsureLogisticsRight::for(LogisticsRight::Accounts);
+        $switches = [$accounts, 'admin_step_up', 'second_approver:integration_switch'];
+        Route::get('/', [CompaniesController::class, 'index'])->name('index');
+        Route::post('/', [CompaniesController::class, 'store'])->middleware([$accounts, 'admin_step_up', 'second_approver:credential_change'])->name('store');
+        // The rules are written into a draft. Only putting it into force, or going back to an older version, changes who ships anything.
+        $writes = EnsureLogisticsRight::for(LogisticsRight::WritePolicy);
+        $puts = [EnsureLogisticsRight::for(LogisticsRight::ApprovePolicy), 'admin_step_up', 'second_approver:integration_switch'];
+        Route::get('rules', [RulesController::class, 'index'])->name('rules');
+        Route::get('rules/effect', [RulesController::class, 'effect'])->name('rules.effect');
+        Route::get('rules/choices', [RulesController::class, 'choices'])->name('rules.choices');
+        Route::post('rules/force', [RulesController::class, 'putIntoForce'])->middleware($puts)->name('rules.force');
+        Route::post('rules/turn', [RulesController::class, 'turn'])->middleware($puts)->name('rules.turn');
+        Route::post('rules/back/{version}', [RulesController::class, 'goBack'])->whereNumber('version')->middleware($puts)->name('rules.back');
+        Route::post('rules/throw-away', [RulesController::class, 'throwAway'])->middleware($writes)->name('rules.throw-away');
+        Route::get('rules/{rule}', [RulesController::class, 'edit'])->where('rule', '-?[0-9]+')->name('rules.edit');
+        Route::post('rules/{rule}/read', [RulesController::class, 'read'])->where('rule', '-?[0-9]+')->middleware($writes)->name('rules.read');
+        Route::post('rules/{rule}', [RulesController::class, 'put'])->where('rule', '-?[0-9]+')->middleware($writes)->name('rules.put');
+        Route::post('rules/{rule}/take-out', [RulesController::class, 'takeOut'])->where('rule', '-?[0-9]+')->middleware($writes)->name('rules.take-out');
+        Route::get('report', [ReportController::class, 'show'])->name('report');
+        Route::get('try', [TryAnOrderController::class, 'show'])->name('try');
+        Route::get('orders/{order}', [ParcelsOfAnOrderController::class, 'show'])->whereNumber('order')->name('orders');
+        Route::post('orders/{order}', [ParcelsOfAnOrderController::class, 'choose'])->whereNumber('order')->middleware(EnsureLogisticsRight::for(LogisticsRight::Book))->name('orders.choose');
+        Route::post('orders/{order}/ask', [ParcelsOfAnOrderController::class, 'ask'])->whereNumber('order')->middleware(EnsureLogisticsRight::for(LogisticsRight::Book))->name('orders.ask');
+        Route::group(['prefix' => '{carrier}/{account}', 'where' => ['carrier' => '[a-z0-9_]+', 'account' => '[0-9]+']], function () use ($accounts, $switches) {
+            Route::get('/', [AccountController::class, 'show'])->name('account');
+            Route::post('/', [AccountController::class, 'update'])->middleware([$accounts, 'admin_step_up', 'second_approver:credential_change'])->name('update');
+            Route::post('keys', [AccountController::class, 'keys'])->middleware([EnsureLogisticsRight::for(LogisticsRight::Secrets), 'admin_step_up', 'second_approver:credential_change'])->name('keys');
+            Route::post('contract', [AccountController::class, 'contract'])->middleware($accounts)->name('contract');
+            Route::post('turn', [AccountController::class, 'turn'])->middleware($switches)->name('turn');
+            Route::post('check', [AccountController::class, 'check'])->middleware([$accounts, 'throttle:6,1,who-ships-check'])->name('check');
+            // To stop is never made to wait for a password or a second person.
+            Route::post('stop', [AccountController::class, 'stop'])->middleware($accounts)->name('stop');
+            Route::post('go-on', [AccountController::class, 'goOn'])->middleware($switches)->name('go-on');
+            Route::get('work', [WorkController::class, 'show'])->name('work');
+            Route::post('work/roles', [WorkController::class, 'roles'])->middleware($switches)->name('work.roles');
+            Route::post('work/prove', [WorkController::class, 'proveRole'])->middleware($accounts)->name('work.prove');
+            Route::post('work/operations', [WorkController::class, 'operations'])->middleware($switches)->name('work.operations');
+            Route::get('roads', [RoadsController::class, 'show'])->name('roads');
+            Route::post('roads', [RoadsController::class, 'write'])->middleware($accounts)->name('roads.write');
+            Route::post('roads/choose', [RoadsController::class, 'choose'])->middleware($switches)->name('roads.choose');
+        });
+    });
 
     // OTO: several accounts to a shop, so its pages name the account. What asks OTO something is a POST with a limit of its own.
     Route::group(['prefix' => 'oto', 'as' => 'oto.'], function () {

@@ -7,13 +7,16 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('Fulfillment_Providers')" :subtitle="translate('fulfillment_providers_subtitle')">
             <x-slot:actions>
+                @if ($whoShipsIsReady)
+                    <x-k.button variant="primary" :href="route('admin.fulfillment-providers.who-ships.index')">{{ translate('who_ships_for_whom') }}</x-k.button>
+                @endif
                 @if (\App\Models\StockPlaceRule::isReady())
                     <x-k.button variant="secondary" icon="catalog" :href="route('admin.fulfillment-providers.where-goods-stand')">{{ translate('where_goods_stand') }}</x-k.button>
                 @endif
                 @if ($systemChecks !== null)
                     <x-k.button variant="secondary" icon="history" :href="route('admin.fulfillment-providers.logs')">{{ translate('what_was_said_between_us') }}</x-k.button>
                 @endif
-                <x-k.button icon="truck" :href="route('admin.fulfillment-providers.fulfillments.index')">{{ translate('all_provider_fulfillments') }}</x-k.button>
+                <x-k.button :variant="$whoShipsIsReady ? 'secondary' : 'primary'" icon="truck" :href="route('admin.fulfillment-providers.fulfillments.index')">{{ translate('all_provider_fulfillments') }}</x-k.button>
             </x-slot:actions>
         </x-k.page-header>
 

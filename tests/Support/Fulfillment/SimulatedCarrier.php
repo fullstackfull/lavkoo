@@ -22,6 +22,7 @@ use App\Services\Fulfillment\Data\StatusSnapshot;
 use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\Depots\DeskAnswer;
 use App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods;
+use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
 use App\Services\Fulfillment\Support\ProviderAccount;
 use Closure;
 use RuntimeException;
@@ -58,7 +59,7 @@ final class SimulatedCarrier implements ProviderAdapter, ReconcilesSubmissions, 
         app()->instance('simulated-carrier.' . $code, $carrier);
         config(['fulfillment.providers.' . $code => $with + [
             'label' => ucfirst($code), 'reference_code' => strtoupper(substr($code, 0, 2)), 'role' => 'shipping_only', 'supplies_goods' => false, 'adapter' => 'simulated-carrier.' . $code,
-            'money_of_own_goods' => MoneyOfOwnGoods::class, 'routes' => ['*:*'], 'cash_on_delivery_routes' => ['*:*'], 'secret_keys' => ['api_key'],
+            'money_of_own_goods' => MoneyOfOwnGoods::class, 'units_of_own_goods' => UnitsOfAnOrder::class, 'routes' => ['*:*'], 'cash_on_delivery_routes' => ['*:*'], 'secret_keys' => ['api_key'],
         ]]);
 
         return $carrier;

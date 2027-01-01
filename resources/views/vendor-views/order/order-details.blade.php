@@ -30,6 +30,7 @@
                 @include('vendor-views.order.partials.details._label')
                 <div class="k-packs__after">
                     @include('vendor-views.order.partials.details._courier')
+                    @include('vendor-views.order.partials.details._parcels')
                     @include('vendor-views.order.partials.details._story')
                 </div>
             </div>
