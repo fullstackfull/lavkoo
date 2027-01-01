@@ -25349,4 +25349,10 @@ ____________________________________________________on_search_engines_and_see_th
 	'take_these_batches_first' => 'خذ هذه الدفعات أولًا',
 	'without_a_batch' => 'بلا دفعة',
 	'statement' => 'كشف حساب',
+	'goods_this_company_takes' => 'بضائع تقبلها هذه الشركة',
+	'perfume_sprays_and_liquids_wait_until_it_is_written_here' => 'العطور والبخاخات والسوائل ومستحضرات التجميل تنتظر حتى يُكتب هنا أن الشركة تقبلها',
+	'where_the_company_says_so' => 'أين قالت الشركة ذلك',
+	'empty_for_all' => 'فارغ يعني الكل',
+	'two_letters_of_the_country' => 'حرفا الدولة، مثل SA',
+	'road' => 'المسار',
 ];

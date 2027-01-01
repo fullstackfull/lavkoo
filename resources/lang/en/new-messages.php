@@ -27877,4 +27877,10 @@ return [
 	'report_service_supply' => 'Goods a supplier sends',
 	'take_these_batches_first' => 'Take these batches first',
 	'without_a_batch' => 'Without a batch',
+	'goods_this_company_takes' => 'Goods this company takes',
+	'perfume_sprays_and_liquids_wait_until_it_is_written_here' => 'Perfume, sprays, liquids and cosmetics wait until it is written here that the company takes them',
+	'where_the_company_says_so' => 'Where the company says so',
+	'empty_for_all' => 'Empty for all',
+	'two_letters_of_the_country' => 'Two letters of the country, such as SA',
+	'road' => 'Road',
 ];

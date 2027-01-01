@@ -9,7 +9,7 @@ The part RUNNING of [PROGRAM.md](PROGRAM.md): what happens to goods and money af
 | A parcel of our own goods with any company: one reference, locks, sent from the queue, a lost answer waits | simulated, two at once on MariaDB |
 | The decision kept with the parcel: account, role, service, price, rule, address, units | simulated |
 | The basket divided by owner, place and who brings it | built, tested |
-| Goods nobody cleared for a road wait | built, tested; there is no page to write a clearance yet |
+| Goods nobody cleared for a road wait; a clearance is written on the Places page with what proves it | built, tested, page built |
 | Pickup and its change, return, exchange: each asked once, or written down with the number the company gave | simulated, page built |
 | What came back is looked at by a person; only sealed units go on sale again | built, page built |
 | Each unit counted once, a second image of a shelf never added, an old count stops the sale by a rule | built, page built |
@@ -58,4 +58,4 @@ Not edited. To add, with the reason:
 - `docs/gcc/table-ownership.json`, scope `derived`: `carrier_parcels`, `carrier_parcel_units`, `carrier_parcel_steps`, `carrier_returned_units` by `provider_fulfillment_id -> provider_fulfillments.order_id -> orders`; `carrier_statements`, `carrier_transfer_parts`, `carrier_goods_clearances` by the account (`provider`, `account_key`); `carrier_statement_lines` by `carrier_statement_id`; `stock_place_rules` by `inventory_location_id`.
 - `PersonalColumns`: `carrier_parcel_steps.note`, `carrier_returned_units.note`, `carrier_parcels.reason` are words of an employee about goods; `carrier_parcels.address_seal` is a digest and no address; `carrier_statement_lines.identity` is the key of a line in a file.
 - `tests/Fixtures/storefront-key-stored-readings.php`: `ReportByCompany.php`, `ordersOf`, 2 readings for the country an order was sold in; and its row among the readers.
-- `StaffIntegrationRoutes`: every action of `CarrierStatementsController` by `carrier_desk`, like `CarrierMoneyController`. `ParcelStepsController` by the order of the fulfillment in `{id}`, like `ProviderFulfillmentController`. `WhereGoodsStandController` stays `unavailable`, for a shelf serves several countries.
+- `StaffIntegrationRoutes`: every action of `CarrierStatementsController` by `carrier_desk`, like `CarrierMoneyController`. `ParcelStepsController` by the order of the fulfillment in `{id}`, like `ProviderFulfillmentController`. `CarrierStockPlacesController`: `clear` and `withdraw` by `carrier_desk`. `WhereGoodsStandController` stays `unavailable`, for a shelf serves several countries.

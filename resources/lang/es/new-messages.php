@@ -24412,4 +24412,10 @@ return [
 	'take_these_batches_first' => 'Tome primero estos lotes',
 	'without_a_batch' => 'Sin lote',
 	'statement' => 'Extracto',
+	'goods_this_company_takes' => 'Mercancía que acepta esta empresa',
+	'perfume_sprays_and_liquids_wait_until_it_is_written_here' => 'Perfumes, aerosoles, líquidos y cosméticos esperan hasta que se anote aquí que la empresa los acepta',
+	'where_the_company_says_so' => 'Dónde lo dice la empresa',
+	'empty_for_all' => 'Vacío para todos',
+	'two_letters_of_the_country' => 'Dos letras del país, como SA',
+	'road' => 'Ruta',
 ];

@@ -17085,4 +17085,10 @@ return [
 	'take_these_batches_first' => 'पहले ये बैच लें',
 	'without_a_batch' => 'बिना बैच',
 	'statement' => 'विवरण',
+	'goods_this_company_takes' => 'यह कंपनी जो सामान लेती है',
+	'perfume_sprays_and_liquids_wait_until_it_is_written_here' => 'जब तक यहाँ न लिखा जाए कि कंपनी लेती है, परफ्यूम, स्प्रे, तरल और कॉस्मेटिक्स रुके रहते हैं',
+	'where_the_company_says_so' => 'कंपनी ने यह कहाँ कहा है',
+	'empty_for_all' => 'सबके लिए खाली',
+	'two_letters_of_the_country' => 'देश के दो अक्षर, जैसे SA',
+	'road' => 'मार्ग',
 ];

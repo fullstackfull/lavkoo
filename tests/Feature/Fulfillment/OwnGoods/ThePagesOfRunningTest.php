@@ -18,6 +18,7 @@ use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\Admin;
 use App\Models\CarrierDesk;
+use App\Models\CarrierGoodsClearance;
 use App\Models\CarrierParcelStep;
 use App\Models\CarrierParcelUnit;
 use App\Models\CarrierPlace;
@@ -26,6 +27,7 @@ use App\Models\CarrierStatement;
 use App\Models\CarrierStatementLine;
 use App\Models\InventoryLocation;
 use App\Models\InventoryLocationBalance;
+use App\Models\OtoGoodsKind;
 use App\Models\ProviderFulfillment;
 use App\Models\StockPlaceRule;
 use App\Services\Fulfillment\Depots\CarrierDesks;
@@ -91,6 +93,26 @@ class ThePagesOfRunningTest extends OwnGoodsTestCase
 
         $this->get($this->to('statements'))->assertNotFound();
         $this->get($this->to('places'))->assertOk()->assertSee('name="takes_statements"', false)->assertDontSee('name="writes_stock"', false)->assertDontSee(translate('its_statements'));
+    }
+
+    public function test_perfume_goes_once_somebody_wrote_where_the_company_takes_it(): void
+    {
+        OtoGoodsKind::create(['category_id' => 7, 'kind' => 'perfume']);
+        $order = $this->orderOf([1 => [1, 100.0]]);
+        DB::table('products')->update(['category_ids' => json_encode([['id' => '7', 'position' => 1]])]);
+        $parcel = $this->direct($order, $this->carrierAccount());
+        $this->assertSame([FulfillmentStatus::Held, HoldReason::GOODS_NOT_CLEARED], [$this->release($parcel)->status, $parcel->refresh()->hold_reason]);
+
+        $this->post($this->to('clearances'), ['kind' => 'perfume', 'from' => 'SA', 'to' => 'KW', 'proof' => 'only to Kuwait'])->assertSessionHasNoErrors();
+        $this->assertSame(['SA:KW', FulfillmentStatus::Held], [CarrierGoodsClearance::sole()->road, $this->release($parcel)->status]);
+        $this->post($this->to('clearances.withdraw', ['clearance' => CarrierGoodsClearance::sole()->id]))->assertRedirect();
+
+        $this->post($this->to('clearances'), ['kind' => 'perfume', 'proof' => 'letter of 3 May'])->assertSessionHasNoErrors();
+        $this->get($this->to('places'))->assertOk()->assertSee('letter of 3 May');
+        $this->assertSame(FulfillmentStatus::Submitted, $this->release($parcel)->status);
+
+        $this->post($this->to('clearances.withdraw', ['clearance' => CarrierGoodsClearance::sole()->id]))->assertRedirect();
+        $this->assertSame(0, CarrierGoodsClearance::count());
     }
 
     public function test_a_return_is_asked_for_and_looked_at(): void

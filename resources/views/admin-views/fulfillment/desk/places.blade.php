@@ -190,5 +190,43 @@
                 </x-k.dialog>
             @endif
         @endforeach
+
+        @if ($clearances !== null)
+            <x-k.pane :title="translate('goods_this_company_takes')" :note="translate('perfume_sprays_and_liquids_wait_until_it_is_written_here')">
+                @if ($clearances->isNotEmpty())
+                    <div class="k-table-wrap">
+                        <table class="k-table k-table--folds">
+                            <thead><tr><th>{{ translate('goods') }}</th><th>{{ translate('service') }}</th><th>{{ translate('road') }}</th><th>{{ translate('valid_until') }}</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach ($clearances as $clearance)
+                                    <tr>
+                                        <td class="k-cell--grows"><b>{{ translate('goods_kind_' . $clearance->kind) }}</b><p class="k-note"><bdi>{{ $clearance->proof }}</bdi></p></td>
+                                        <td><bdi>{{ $clearance->service === '' ? translate('all') : $clearance->service }}</bdi></td>
+                                        <td><bdi dir="ltr">{{ $clearance->road === '' ? translate('all') : str_replace(':', ' → ', $clearance->road) }}</bdi></td>
+                                        <td>{{ $clearance->valid_until ? dateForItsReaders($clearance->valid_until, 'j M Y') : '—' }}</td>
+                                        <td class="k-table__num"><form method="POST" action="{{ $here->url('clearances.withdraw', ['clearance' => $clearance->id]) }}">@csrf<button class="k-btn k-btn--ghost k-btn--sm" type="submit">{{ translate('take_it_back') }}</button></form></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+                <form method="POST" action="{{ $here->url('clearances') }}" class="k-sheet">
+                    @csrf
+                    <div class="k-fields">
+                        <x-k.field :label="translate('goods')" for="k-clear-kind" :error="$errors->first('kind')" required>
+                            <select class="form-select" id="k-clear-kind" name="kind">@foreach (\App\Models\OtoGoodsKind::KINDS as $kind)<option value="{{ $kind }}">{{ translate('goods_kind_' . $kind) }}</option>@endforeach</select>
+                        </x-k.field>
+                        <x-k.field :label="translate('service')" for="k-clear-service" :error="$errors->first('service')" :hint="translate('empty_for_all')"><input class="form-control" id="k-clear-service" name="service" maxlength="80" dir="ltr"></x-k.field>
+                        <x-k.field :label="translate('from')" for="k-clear-from" :error="$errors->first('from')" :hint="translate('two_letters_of_the_country')"><input class="form-control" id="k-clear-from" name="from" maxlength="2" pattern="[A-Z]{2}" dir="ltr"></x-k.field>
+                        <x-k.field :label="translate('to')" for="k-clear-to" :error="$errors->first('to')" :hint="translate('two_letters_of_the_country')"><input class="form-control" id="k-clear-to" name="to" maxlength="2" pattern="[A-Z]{2}" dir="ltr"></x-k.field>
+                        <x-k.field :label="translate('valid_until')" for="k-clear-until" :error="$errors->first('valid_until')"><input class="form-control" type="date" id="k-clear-until" name="valid_until" min="{{ today()->format('Y-m-d') }}"></x-k.field>
+                        <x-k.field class="is-whole" :label="translate('where_the_company_says_so')" for="k-clear-proof" :error="$errors->first('proof')" required><input class="form-control" id="k-clear-proof" name="proof" maxlength="500" required></x-k.field>
+                    </div>
+                    <x-k.step-up id="k-clear-sure" action="credential_change" :words="false" />
+                    <button class="k-btn k-btn--primary" type="submit">{{ translate('save') }}</button>
+                </form>
+            </x-k.pane>
+        @endif
     </div>
 @endsection

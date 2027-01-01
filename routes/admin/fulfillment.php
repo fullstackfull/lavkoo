@@ -126,6 +126,8 @@ Route::group([
         Route::get('places', [CarrierStockPlacesController::class, 'index'])->name('places');
         Route::post('places', [CarrierStockPlacesController::class, 'save'])->name('places.save');
         Route::post('switches', [CarrierStockPlacesController::class, 'switches'])->middleware('admin_step_up')->name('switches');
+        Route::post('clearances', [CarrierStockPlacesController::class, 'clear'])->middleware('admin_step_up')->name('clearances');
+        Route::post('clearances/{clearance}/withdraw', [CarrierStockPlacesController::class, 'withdraw'])->whereNumber('clearance')->name('clearances.withdraw');
         Route::post('places/{place}/proof', [CarrierStockPlacesController::class, 'prove'])->whereNumber('place')->name('places.prove');
         Route::post('places/{place}/owner', [CarrierStockPlacesController::class, 'owner'])->whereNumber('place')->name('places.owner');
 

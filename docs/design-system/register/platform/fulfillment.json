@@ -31,6 +31,7 @@
         "name": "Places",
         "kind": "page",
         "windows": [
+            "k-clear-sure",
             "k-desk-switches",
             "k-owner-{{ $place->id }}",
             "k-prove-{{ $place->id }}"
@@ -38,8 +39,8 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 17,
+        "tables": 2,
+        "fields": 23,
         "old look": 0,
         "state": "composed",
         "composed": "Every place the goods leave from as one line with whose count is true there and how its contract stands; under it the switches of the account, all off at first."
