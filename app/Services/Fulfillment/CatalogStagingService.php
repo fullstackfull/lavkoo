@@ -20,7 +20,7 @@ class CatalogStagingService
 {
     /**
      * @param list<array{external_id: string, name?: ?string, sku?: ?string, barcode?: ?string, stock?: ?int, cost?: ?float, retail_price?: ?float, payload: array<array-key, mixed>}> $records
-     * @param string $account the country whose own account listed them, '' for the platform-wide one
+     * @param string $account the list key of the account that listed them, '' for the platform-wide one
      * @return array{created: int, updated: int, unchanged: int}
      */
     public function stage(ProviderCode $provider, string $source, array $records, string $account = RowsOfAnAccount::PLATFORM_WIDE): array
@@ -45,7 +45,7 @@ class CatalogStagingService
             ];
 
             if ($item === null) {
-                ProviderCatalogItem::create($values + RowsOfAnAccount::stamp($account) + [
+                ProviderCatalogItem::create($values + RowsOfAnAccount::stamp($account, 'provider_catalog_items') + [
                     'provider' => $provider->value,
                     'external_id' => $record['external_id'],
                     'status' => ProviderCatalogItem::STATUS_NEW,

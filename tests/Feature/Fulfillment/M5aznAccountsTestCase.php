@@ -21,6 +21,7 @@ abstract class M5aznAccountsTestCase extends M5aznTestCase
         '2027_01_02_100000_add_market_and_account_to_provider_fulfillment_items.php',
         '2027_02_22_100000_record_the_account_a_shipment_is_sent_under.php',
         '2027_02_22_100100_keep_each_accounts_lists_apart.php',
+        '2027_09_11_100000_let_a_carrier_have_several_accounts_in_a_country.php',
     ];
 
     protected function setUp(): void
@@ -44,6 +45,22 @@ abstract class M5aznAccountsTestCase extends M5aznTestCase
             secrets: ['email' => "seller-{$country}@example.test", 'password' => "pw-{$country}"],
             country: $country,
         );
+    }
+
+    /** A further account of a branch, as a person would set it up: its own sign-in, its own money and the shops it may sell in. */
+    protected function openFurther(string $country, string $key, string $currency, array $sellsIn, array $settings = []): ProviderAccount
+    {
+        $connections = app(ProviderConnectionManager::class);
+        $account = $connections->openFurther(provider: ProviderCode::M5azn, country: $country, key: $key, catalogueCurrency: $currency, settlementCurrencies: [$currency]);
+        $connections->forAccount($account)->save(
+            provider: ProviderCode::M5azn,
+            enabled: true,
+            baseUrl: null,
+            settings: $settings + [ProviderConfig::SELLS_IN => $sellsIn],
+            secrets: ['email' => "seller-{$key}@example.test", 'password' => "pw-{$key}"],
+        );
+
+        return $account;
     }
 
     protected function adapterOf(string $country): M5aznAdapter

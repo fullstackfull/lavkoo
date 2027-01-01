@@ -101,7 +101,7 @@ final class ProviderStorefrontCountry
      */
     public static function accountsOf(string $provider): array
     {
-        $countries = self::rowsOf($provider)->map(static fn (object $row): string => (string) ($row->country ?? ''))->filter()->unique()->sort();
+        $countries = self::rowsOf($provider)->filter(static fn (object $row): bool => ($row->account_key ?? '') === '')->map(static fn (object $row): string => (string) ($row->country ?? ''))->filter()->unique()->sort();
 
         return ['', ...$countries->values()->all()];
     }

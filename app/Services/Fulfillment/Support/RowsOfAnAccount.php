@@ -12,7 +12,9 @@ use Illuminate\Database\Eloquent\Model;
  * it was last heard from (`2027_02_22_100100`).
  *
  * Two accounts of one carrier number their items from the same beginning, so a list read or written by the carrier's code alone is two companies'
- * lists in one. `country` is the country of the ACCOUNT, `''` for the platform-wide one, spelt as `integration_settings` and `provider_cities` spell it.
+ * lists in one. An account is named here by its LIST KEY: the country it is the account of, `''` for the platform-wide one, spelt as
+ * `integration_settings` and `provider_cities` spell it, and for a further account in that country the country and its id, `SA#17`
+ * (`2027_09_11_100000`). Only the lists in `OF_FURTHER_ACCOUNTS` can hold a further account's rows.
  *
  * Until the migration has run there is one list and it is the platform-wide account's: it is read and written as it always was, and a country's own
  * account reads nothing out of it and may write nothing into it.
@@ -23,40 +25,94 @@ final class RowsOfAnAccount
 
     public const PLATFORM_WIDE = '';
 
+    public const ACCOUNT = 'account_id';
+
+    public const OF_FURTHER_ACCOUNTS = ['provider_catalog_items', 'provider_product_mappings', 'provider_sync_states'];
+
+    private const SEPARATOR = '#';
+
+    /** How the lists name an account: by its country, and by its id as well where the country has another one. */
+    public static function keyOf(string $country, ?int $furtherAccount = null): string
+    {
+        return $furtherAccount === null ? $country : $country . self::SEPARATOR . $furtherAccount;
+    }
+
+    /** The id a list key names, null for the account its country has always had. */
+    public static function furtherAccountIn(string $key): ?int
+    {
+        $id = explode(self::SEPARATOR, $key, 2)[1] ?? null;
+
+        return $id === null ? null : (int) $id;
+    }
+
     /**
      * @template TModel of Model
      *
      * @param Builder<TModel> $query
      * @return Builder<TModel>
      */
-    public static function narrow(Builder $query, string $country): Builder
+    public static function narrow(Builder $query, string $account): Builder
     {
-        if (FulfillmentSchema::accountsKeepTheirOwnLists()) {
-            return $query->where($query->getModel()->qualifyColumn(self::COLUMN), $country);
+        $list = $query->getModel();
+        if (!self::canHold($account, $list->getTable())) {
+            return $query->whereRaw('1 = 0');
+        }
+        foreach (self::columnsOf($account, $list->getTable()) as $column => $value) {
+            $query->where($list->qualifyColumn($column), $value);
         }
 
-        return $country === self::PLATFORM_WIDE ? $query : $query->whereRaw('1 = 0');
+        return $query;
     }
 
     /**
      * What a row of this account carries, to be written with it and to be looked up by.
      *
-     * @return array<string, string>
+     * @param string $list the table the row is written to
+     * @return array<string, string|int>
      *
-     * @throws ProviderUnavailableException for a country's own account whose rows could not be told from the platform-wide one's
+     * @throws ProviderUnavailableException for an account whose rows could not be told from another's there
      */
-    public static function stamp(string $country): array
+    public static function stamp(string $account, string $list): array
     {
-        if (FulfillmentSchema::accountsKeepTheirOwnLists()) {
-            return [self::COLUMN => $country];
-        }
-
-        return $country === self::PLATFORM_WIDE ? [] : throw new ProviderUnavailableException(translate('provider_account_not_supported'));
+        return self::canHold($account, $list) ? self::columnsOf($account, $list) : throw new ProviderUnavailableException(translate('provider_account_not_supported'));
     }
 
-    /** Is this row the account's? A row from before the column existed is the platform-wide account's. */
-    public static function holds(Model $row, string $country): bool
+    /** Is this row the account's? A row from before the columns existed is the platform-wide account's. */
+    public static function holds(Model $row, string $account): bool
     {
-        return (string) ($row->getAttribute(self::COLUMN) ?? self::PLATFORM_WIDE) === $country;
+        return (string) ($row->getAttribute(self::COLUMN) ?? self::PLATFORM_WIDE) === self::countryIn($account)
+            && (int) $row->getAttribute(self::ACCOUNT) === (self::furtherAccountIn($account) ?? 0);
+    }
+
+    /** The account a row of a list belongs to, to go on working under it. */
+    public static function accountOf(Model $row, ProviderAccount $ofItsCountry): ProviderAccount
+    {
+        $further = (int) $row->getAttribute(self::ACCOUNT);
+
+        return $further === 0 ? $ofItsCountry : ProviderAccount::further(provider: $ofItsCountry->provider, id: $further, country: $ofItsCountry->country);
+    }
+
+    private static function canHold(string $account, string $list): bool
+    {
+        return self::furtherAccountIn($account) === null
+            ? $account === self::PLATFORM_WIDE || FulfillmentSchema::accountsKeepTheirOwnLists()
+            : self::namesFurtherAccounts($list);
+    }
+
+    private static function namesFurtherAccounts(string $list): bool
+    {
+        return in_array($list, self::OF_FURTHER_ACCOUNTS, true) && FulfillmentSchema::countriesCanHaveFurtherAccounts();
+    }
+
+    /** @return array<string, string|int> */
+    private static function columnsOf(string $account, string $list): array
+    {
+        return (FulfillmentSchema::accountsKeepTheirOwnLists() ? [self::COLUMN => self::countryIn($account)] : [])
+            + (self::namesFurtherAccounts($list) ? [self::ACCOUNT => self::furtherAccountIn($account) ?? 0] : []);
+    }
+
+    private static function countryIn(string $key): string
+    {
+        return explode(self::SEPARATOR, $key, 2)[0];
     }
 }

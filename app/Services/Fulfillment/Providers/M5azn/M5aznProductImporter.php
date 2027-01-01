@@ -78,7 +78,7 @@ class M5aznProductImporter
     public function import(int $catalogItemId, ?int $actorId = null, bool $force = false): ImportResult
     {
         $item = ProviderCatalogItem::where('provider', ProviderCode::M5azn->value)->findOrFail($catalogItemId);
-        $account = ProviderAccount::ofCountry(provider: ProviderCode::M5azn, country: (string) ($item->getAttribute(RowsOfAnAccount::COLUMN) ?? RowsOfAnAccount::PLATFORM_WIDE));
+        $account = RowsOfAnAccount::accountOf($item, ProviderAccount::ofCountry(provider: ProviderCode::M5azn, country: (string) ($item->getAttribute(RowsOfAnAccount::COLUMN) ?? RowsOfAnAccount::PLATFORM_WIDE)));
         $config = $this->connections->forAccount($account)->config(ProviderCode::M5azn);
         $stored = $this->fieldMaps->forAccount($account)->get(ProviderCode::M5azn, M5aznFieldMaps::CATALOG);
 
@@ -93,7 +93,7 @@ class M5aznProductImporter
         $payload = (array) $item->payload;
         $variants = $this->variants($payload, $map);
 
-        $existing = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', ProviderCode::M5azn->value), $config->country)->where('external_id', $item->external_id)->get();
+        $existing = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', ProviderCode::M5azn->value), $config->listKey())->where('external_id', $item->external_id)->get();
         $served = $this->soldInAShopOf($config, $existing);
         $result = match (true) {
             $existing->isEmpty() => $this->create($item, $payload, $variants, $map, $config, $actorId, $force),
@@ -125,7 +125,7 @@ class M5aznProductImporter
     public function importPending(int $limit = 500, ?int $actorId = null, bool $refreshAll = false, ?ProviderAccount $account = null): array
     {
         $stats = ['imported' => 0, 'updated' => 0, 'needs_review' => 0, 'blocked' => 0];
-        $listed = static fn () => RowsOfAnAccount::narrow(ProviderCatalogItem::where('provider', ProviderCode::M5azn->value), $account->country ?? RowsOfAnAccount::PLATFORM_WIDE);
+        $listed = static fn () => RowsOfAnAccount::narrow(ProviderCatalogItem::where('provider', ProviderCode::M5azn->value), $account?->listKey() ?? RowsOfAnAccount::PLATFORM_WIDE);
 
         $new = $listed()
             ->where('status', ProviderCatalogItem::STATUS_NEW)
@@ -178,6 +178,9 @@ class M5aznProductImporter
         $retail = $multi ? null : ($this->variantNumber($map, $single, 'retail_price') ?? (float) $item->retail_price ?: null);
         $cost = $multi ? null : ($this->variantNumber($map, $single, 'cost') ?? (float) $item->cost ?: null);
 
+        if (count($config->shopsItSellsIn()) > 1) {
+            return ImportResult::needsReview('this_account_sells_in_several_shops');
+        }
         $country = $this->countryThisConnectionImportsInto($config);
         if ($country === null) {
             return ImportResult::needsReview('connection_serves_no_storefront_of_ours');
@@ -377,7 +380,7 @@ class M5aznProductImporter
         $variantSku = $multi ? $this->variantValue($map, $variant, 'sku') : null;
         $label = $multi ? ($this->variantValue($map, $variant, 'name') ?? $variantSku) : null;
 
-        ProviderProductMapping::create(RowsOfAnAccount::stamp($config->country) + [
+        ProviderProductMapping::create(RowsOfAnAccount::stamp($config->listKey(), 'provider_product_mappings') + [
             'provider' => ProviderCode::M5azn->value,
             'product_id' => $productId,
             'variant_key' => $multi ? str_replace(' ', '', (string) $label) : '',
@@ -542,6 +545,8 @@ class M5aznProductImporter
      * `of()` answers null while the scope does not apply, which is every installation with the switch off: the row then takes the default of the
      * column, exactly as it always did.
      *
+     * A further account imports into the one shop it sells in; where it sells in several a person says which.
+     *
      * The account of ONE country imports into that country, however product codes are scoped, and into nothing before a product can say which
      * country it is sold in. The platform-wide account imports into none of the shops that have an account of their own.
      *
@@ -549,6 +554,9 @@ class M5aznProductImporter
      */
     private function countryThisConnectionImportsInto(ProviderConfig $config): ?string
     {
+        if ($config->isFurther) {
+            return StorefrontCatalog::columnReady() ? ($config->shopsItSellsIn()[0] ?? null) : null;
+        }
         if ($config->country !== '') {
             return StorefrontCatalog::columnReady() ? $config->country : null;
         }

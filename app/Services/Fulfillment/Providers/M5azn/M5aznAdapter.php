@@ -86,7 +86,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
             fieldMaps: $this->fieldMaps->forAccount($account),
             staging: $this->staging,
             inventory: $this->inventory,
-            sync: $this->sync->ofAccount($account->country),
+            sync: $this->sync->ofAccount($account->listKey()),
         );
     }
 
@@ -201,7 +201,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
             if ($mapping === null || !$mapping->isApproved()) {
                 return PreflightResult::hold(HoldReason::MAPPING_NOT_APPROVED, '#' . $item->product_id);
             }
-            if ($mapping->isStillTheOneOf($item, $this->config()->country) && $this->knownToBeOutOfStock($mapping, $item->quantity)) {
+            if ($mapping->isStillTheOneOf($item, $this->config()->listKey()) && $this->knownToBeOutOfStock($mapping, $item->quantity)) {
                 return PreflightResult::hold(HoldReason::STOCK_UNAVAILABLE, '#' . $item->product_id);
             }
         }
@@ -406,7 +406,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
             ];
         }
 
-        $stats = $this->staging->stage($this->code(), 'api', array_values($records), $config->country) + ['unidentified' => $unidentified, 'pages' => $pages, 'truncated' => $truncated, 'partial' => $partial];
+        $stats = $this->staging->stage($this->code(), 'api', array_values($records), $config->listKey()) + ['unidentified' => $unidentified, 'pages' => $pages, 'truncated' => $truncated, 'partial' => $partial];
         $this->sync->succeeded($this->code()->value, ProviderSyncRecorder::PRODUCTS, $stats);
 
         return ['ok' => true, 'stats' => $stats, 'verified' => $stored->verified];
@@ -516,7 +516,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         }
 
         $this->sync->attempted($this->code()->value, ProviderSyncRecorder::INVENTORY);
-        [$days, $hours] = $this->lookbackWindow($config->country);
+        [$days, $hours] = $this->lookbackWindow($config->listKey());
         $result = $this->client->quantityChanges($days, $hours);
         $items = $result->ok() && $result->json !== null ? FieldMap::extractItems($result->json, $stored->itemsPath) : null;
         if ($items === null) {

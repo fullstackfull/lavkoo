@@ -50,6 +50,10 @@ final class ProductsOfAnAccount
             return $account->servesTheShopOf(StorefrontResolver::fromConfig()->defaultCountry()) ? $products : $products->whereRaw('1 = 0');
         }
 
+        if ($account->isFurther) {
+            return $products->whereIn(self::COUNTRY, array_merge(...array_map(StorefrontCountry::storefrontsIn(...), $account->shopsItSellsIn())));
+        }
+
         return $account->country === ''
             ? $products->whereNotIn(self::COUNTRY, array_merge(...array_map(StorefrontCountry::storefrontsIn(...), $account->countriesWithTheirOwnAccount)))
             : StorefrontCountry::onlyRowsOf(country: $account->country, rows: $products, column: self::COUNTRY);

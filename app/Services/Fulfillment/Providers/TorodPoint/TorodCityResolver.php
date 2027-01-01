@@ -180,7 +180,7 @@ class TorodCityResolver
         }
 
         $saved = ProviderCityAlias::updateOrCreate(
-            ['provider' => self::PROVIDER, 'alias' => $normalized] + RowsOfAnAccount::stamp($this->listOf(null)),
+            ['provider' => self::PROVIDER, 'alias' => $normalized] + RowsOfAnAccount::stamp($this->listOf(null), 'provider_city_aliases'),
             ['external_city_id' => $externalCityId, 'created_by' => $by],
         );
         $this->audit->record(action: 'provider_city_alias.saved', subject: ['type' => 'provider_city_alias', 'id' => $saved->id], after: ['provider' => self::PROVIDER, 'external_city_id' => $externalCityId]);

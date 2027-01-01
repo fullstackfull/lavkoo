@@ -54,8 +54,8 @@ class ProviderProductMapping extends Model
      * Is this still the match a line was placed under: that item, in the list of that account? A product is matched again when its country opens an
      * account, and what is known of the item it is matched to now says nothing about the one an earlier order was placed for.
      */
-    public function isStillTheOneOf(ProviderFulfillmentItem $line, string $accountCountry): bool
+    public function isStillTheOneOf(ProviderFulfillmentItem $line, string $listKey): bool
     {
-        return (string) $this->external_id === (string) $line->external_product_id && RowsOfAnAccount::holds($this, $accountCountry);
+        return (string) $this->external_id === (string) $line->external_product_id && RowsOfAnAccount::holds($this, $listKey);
     }
 }

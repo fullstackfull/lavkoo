@@ -272,7 +272,7 @@ final class CarrierListReader
             CarrierPlaceArrival::query()->where('run_id', $open->id)->delete();
         }
 
-        return ProviderCitySyncRun::create(RowsOfAnAccount::stamp($scope->listCountry()) + [
+        return ProviderCitySyncRun::create(RowsOfAnAccount::stamp($scope->listCountry(), 'provider_city_sync_runs') + [
             'provider' => $scope->listKey(),
             'scope_id' => $scope->listScopeId(),
             'verdict' => ListReading::Reading->value,
