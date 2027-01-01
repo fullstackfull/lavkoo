@@ -4,6 +4,7 @@ namespace App\Services\Odoo\Channels\Statements;
 
 use App\Models\ChannelBankAccount;
 use App\Models\ChannelStatementSource;
+use App\Models\LegalEntity;
 use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\Support\CurrencyCode;
 use App\Services\Odoo\Channels\NotTaken;
@@ -26,7 +27,8 @@ final class SourcesOfStatements
     }
 
     /**
-     * @param array{name: string, template: string, provider?: ?string, account_id?: ?int, storefront_country?: ?string, currency: string, bank_account_id?: ?int, days_to_arrive?: ?int, costs_are_written?: ?string} $told
+     * @param array{name: string, template: string, provider?: ?string, account_id?: ?int, storefront_country?: ?string, legal_entity_id?: ?int, currency: string, bank_account_id?: ?int, days_to_arrive?: ?int, costs_are_written?: ?string} $told
+     *     `legal_entity_id` is for a gateway alone: who holds a merchant account may not be the company of the market, and one account may serve several.
      * @throws NotTaken
      */
     public function open(array $told, ?int $by): ChannelStatementSource
@@ -40,7 +42,7 @@ final class SourcesOfStatements
         $country = (string) ($account?->storefront_country ?: ($told['storefront_country'] ?? ''));
         $currency = CurrencyCode::canonical($told['currency']) ?? throw new NotTaken(translate('write_the_currency_with_three_letters'));
         $provider = mb_strtolower(trim((string) ($account?->channel ?? $template->provider ?? $told['provider'] ?? $told['name'])));
-        $company = $account?->legal_entity_id ?? ($country === '' ? null : $this->companies->forCountry($country)?->id);
+        $company = $this->holderOf(id: $told['legal_entity_id'] ?? null, kind: $template->kind) ?? $account?->legal_entity_id ?? ($country === '' ? null : $this->companies->forCountry($country)?->id);
         $this->bankAccountOf(id: $told['bank_account_id'] ?? null, company: $company);
 
         try {
@@ -69,6 +71,16 @@ final class SourcesOfStatements
             $source->names_of_columns = array_filter($told['names'], static fn (?string $name): bool => trim((string) $name) !== '');
         }
         $source->fill(array_intersect_key($told, array_flip(['costs_are_written', 'days_to_arrive'])))->save();
+    }
+
+    /** @throws NotTaken where a company is named for a source that has one already */
+    private function holderOf(?int $id, SourceKind $kind): ?int
+    {
+        if ($id !== null && $kind !== SourceKind::Gateway) {
+            throw new NotTaken(translate('the_company_of_this_source_is_that_of_its_account_or_country'));
+        }
+
+        return $id === null ? null : LegalEntity::query()->findOrFail($id)->id;
     }
 
     /** @throws NotTaken where the account is another company's */

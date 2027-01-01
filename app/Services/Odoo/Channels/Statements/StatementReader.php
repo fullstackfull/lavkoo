@@ -47,7 +47,14 @@ final class StatementReader
             return new ReadFile([], [], $this->namesIn($firstRows), [translate('no_line_of_the_sheet_names_these_columns_write_what_the_source_calls_them')], [], $sha, $sha);
         }
 
-        $sheet = StatementSheet::read(file: $file, columns: $columns, needed: $header['fields']);
+        // Where no settled amount stands beside it, this name is the settled one.
+        $hasSettled = array_intersect(array_diff($columns['sale'] ?? [], [StatementTemplates::MAY_BE_THE_ORIGINAL]), $header['names']) !== [];
+        foreach (isset($columns['original_amount']) ? [$hasSettled ? 'sale' : 'original_amount'] : [] as $field) {
+            $columns[$field] = array_values(array_diff($columns[$field] ?? [], [StatementTemplates::MAY_BE_THE_ORIGINAL]));
+        }
+        $needed = array_filter($header['fields'], static fn (string $field): bool => array_intersect($columns[$field], $header['names']) !== []);
+
+        $sheet = StatementSheet::read(file: $file, columns: $columns, needed: array_values($needed));
         $rows = $sheet['lines'] ?? [];
         $names = array_filter($sheet['names'] ?? []);
         $unused = array_values(array_diff($header['names'], $names));
@@ -122,6 +129,12 @@ final class StatementReader
                     $refused['figures'][] = $line;
                 }
             }
+            $row = $this->withTheOriginal(row: $row, currency: $currency);
+            if ($row === null) {
+                $refused['figures'][] = $line;
+
+                continue;
+            }
             foreach (['date', 'from', 'until', 'paid_on'] as $field) {
                 $cell = trim((string) ($row[$field] ?? ''));
                 $row[$field] = $cell === '' ? null : $days->dayOf($cell);
@@ -153,6 +166,29 @@ final class StatementReader
         $statements = $this->statementsOf(rows: $read, template: $template, source: $source, costs: $costs, told: $told);
 
         return new ReadFile($statements, $names, $unused, $statements === [] ? [translate('the_sheet_has_no_lines')] : [], $this->unknownIn($statements), $this->contentKeyOf($statements), $sha);
+    }
+
+    /**
+     * What the customer paid in another currency, and the payer's rate. The settled amount is the only one that is counted.
+     *
+     * @return array<string, mixed>|null null where it is not clear what one of them means
+     */
+    private function withTheOriginal(array $row, string $currency): ?array
+    {
+        [$written, $of, $rate] = array_map(static fn (string $field): string => trim((string) ($row[$field] ?? '')), ['original_amount', 'original_currency', 'provider_rate']);
+        $original = CurrencyCode::canonical($of);
+        $row = ['original_amount' => null, 'original_currency' => null, 'provider_rate' => null] + $row;
+        // An amount without its currency says nothing.
+        if ($of === '' || ($original === $currency && $rate === '')) {
+            return $row;
+        }
+        $amount = $written === '' ? null : (new FiguresOfAStatement(lines: [['written' => self::figureIn($written), 'currency' => (string) $original]]))->amountOf(written: self::figureIn($written), currency: (string) $original);
+        $isRateClear = $rate === '' || preg_match('/^\d{1,10}(\.\d{1,10})?$|^\d{1,10},(\d{1,2}|\d{4,10})$/', $rate) === 1;
+        if ($original === null || ($written !== '' && $amount === null) || !$isRateClear) {
+            return null;
+        }
+
+        return ['original_amount' => $amount, 'original_currency' => $original, 'provider_rate' => $rate === '' ? null : str_replace(',', '.', $rate)] + $row;
     }
 
     /** @return iterable<array{written: string, currency: string}> */
@@ -356,7 +392,9 @@ final class StatementReader
         $cell = static fn (string $field): ?string => trim((string) ($row[$field] ?? '')) === '' ? null : mb_substr(trim((string) $row[$field]), 0, 191);
         $day = $row['date'] ?? null;
 
-        return array_map(function (array $part) use ($row, $label, $cell, $day, $source): array {
+        $carriesTheOriginal = $this->partOfTheCustomer($parts);
+
+        return array_map(function (array $part, int $at) use ($row, $label, $cell, $day, $source, $carriesTheOriginal): array {
             $words = trim($label . ($part['field'] === '' ? '' : ' ' . str_replace('_', ' ', $part['field'])));
             $fact = [
                 'line' => (int) $row['line'], 'number' => $row['number'], 'label' => mb_substr($words === '' ? '-' : $words, 0, 191), 'amount' => $part['amount']->toStorage(), 'currency' => $source->currency,
@@ -365,10 +403,25 @@ final class StatementReader
                 'fundedBy' => $part['kind'] !== MovementKind::Discount ? null : self::whoPays($cell('funded_by')) ?? (str_starts_with($part['field'], 'channel_') ? 'channel' : $this->kinds->funderIn($label)),
                 'taxInside' => count(array_filter([$row['tax_inside'] ?? null])) === 1 && $part['field'] === '' ? Money::of($row['tax_inside'])->toStorage() : null,
                 'payout' => $cell('payout'),
-            ];
+            ] + ($at !== $carriesTheOriginal ? [] : [
+                'originalCurrency' => $row['original_currency'] ?? null, 'originalAmount' => $row['original_amount'] ?? null, 'providerRate' => $row['provider_rate'] ?? null,
+            ]);
 
-            return $fact + ['shape' => implode("\x1F", [$fact['order'], $fact['package'], $fact['item'], $fact['sku'], $day, KindsOfMovements::nameOf($words), $fact['amount'], $fact['currency']])];
-        }, $parts);
+            return $fact + ['shape' => implode("\x1F", [$fact['order'], $fact['package'], $fact['item'], $fact['sku'], $day, KindsOfMovements::nameOf($words), $fact['amount'], $fact['currency'],
+                ...(isset($fact['originalCurrency']) ? [$fact['originalCurrency'], $fact['originalAmount']] : [])])];
+        }, $parts, array_keys($parts));
+    }
+
+    /** One amount of a row is what the customer paid or got back; the fees beside it are not. @param list<array{kind: ?MovementKind}> $parts */
+    private function partOfTheCustomer(array $parts): ?int
+    {
+        foreach ($parts as $at => $part) {
+            if ($part['kind'] === null || !in_array($part['kind']->group(), [MovementGroup::Fee, MovementGroup::Tax, MovementGroup::Held, MovementGroup::Transfer], true)) {
+                return $at;
+            }
+        }
+
+        return null;
     }
 
     private static function whoFulfils(?string $written): ?string
