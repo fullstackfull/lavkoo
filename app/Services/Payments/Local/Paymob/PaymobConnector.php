@@ -10,7 +10,10 @@ use App\Enums\Payments\RefundState;
 use App\Services\Payments\Engine\AmountNotExact;
 use App\Services\Payments\Engine\Contracts\AsksAboutPlans;
 use App\Services\Payments\Engine\Contracts\EndsWhatWaits;
+use App\Services\Payments\Engine\Contracts\KnowsItsNumbers;
+use App\Services\Payments\Engine\Contracts\MakesPaymentLinks;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
+use App\Services\Payments\Engine\Contracts\SaysWhatItCanOpen;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ChosenWay;
@@ -36,7 +39,7 @@ use RuntimeException;
  *
  * A notification says where to look and never what is true: Paymob signs the transaction and not our reference, so the state is read from Paymob.
  */
-final class PaymobConnector implements PaymentConnector, AsksAboutPlans, EndsWhatWaits
+final class PaymobConnector implements PaymentConnector, AsksAboutPlans, EndsWhatWaits, KnowsItsNumbers, MakesPaymentLinks, SaysWhatItCanOpen
 {
     public const KEY = 'paymob_accept';
 
@@ -100,6 +103,7 @@ final class PaymobConnector implements PaymentConnector, AsksAboutPlans, EndsWha
                     isSecret: false,
                     isRequired: $way === PaymobWay::CARD,
                     help: $way->help(),
+                    regions: $way->regions(),
                 ), PaymobWay::cases()),
             ],
             regions: PaymobRegion::hosts(),
@@ -245,7 +249,7 @@ final class PaymobConnector implements PaymentConnector, AsksAboutPlans, EndsWha
     /** A link to be paid by until it ends, in the way the attempt names or by card. One attempt has a page or a link, never both. */
     public function link(AccountInUse $account, Attempt $attempt, DateTimeInterface $endsAt, string $notifyAt): ProviderAnswer
     {
-        if ($attempt->state !== PaymentState::CREATED || $attempt->providerReference !== null) {
+        if (!in_array($attempt->state, [PaymentState::CREATED, PaymentState::SENT], true) || $attempt->providerReference !== null) {
             return $this->read(account: $account, attempt: $attempt);
         }
 
@@ -282,7 +286,7 @@ final class PaymobConnector implements PaymentConnector, AsksAboutPlans, EndsWha
     }
 
     /** Ends a link nobody paid by. Money that came before the end is told and not cancelled. */
-    public function endLink(AccountInUse $account, Attempt $attempt): ProviderAnswer
+    private function endLink(AccountInUse $account, Attempt $attempt): ProviderAnswer
     {
         $link = (string) ($attempt->kept[PaymobLinks::KEPT_LINK] ?? '');
         $difference = TheSameAccount::differenceBetween(account: $account, attempt: $attempt);

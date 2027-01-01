@@ -93,6 +93,14 @@ enum PaymobWay: string
         };
     }
 
+    /** @return list<string> the regions whose accounts have a number for it, empty for all of them */
+    public function regions(): array
+    {
+        $regions = array_filter(PaymobRegion::cases(), fn (PaymobRegion $region): bool => $this->isOfferedIn(region: $region));
+
+        return count($regions) === count(PaymobRegion::cases()) ? [] : array_column($regions, 'value');
+    }
+
     public function givesBack(): bool
     {
         return $this !== self::KIOSK;

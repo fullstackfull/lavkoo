@@ -8,7 +8,7 @@ Branch `claude/pay-local-gateways`, from `claude/payments-base`. Nothing here is
 
 **Next**
 1. The engine settles only what the provider told with amount **and currency**, and a connector may not fill in a currency from our side. Neither Paymera nor MTN Cash is known to name one. Either their answers turn out to carry a currency (a test account shows it), or the engine learns to take the currency recorded for the terminal as proof. Until one of the two, every payment accepted there is "amount not told" on the list of payments to look at.
-2. The engine asks `PaymobConnector::whyNotOpen()` before settings are published. Until it does, a way without a number can be published; it is then refused when a customer chooses it, and Paymob is told nothing.
+2. The kiosk waits for an answer of Paymob: how long a number lives (below).
 3. One test payment with each provider, in the order of [What waits for a test account](#what-waits-for-a-test-account).
 
 **First step for whoever goes on**: `php vendor/bin/phpunit tests/Feature/PaymentEngine/LocalGateways`, then point 1. `TheJourneysOfEgyptAndSyriaTest` shows all three from start to end, and `tests/Feature/Concurrency/LocalGatewaysConcurrencyTest` several at once, which needs MariaDB or MySQL.
@@ -62,16 +62,17 @@ Looked at on 2027-01-01 at `101c82692`, before anything was added. `paymob_accep
 
 | Part | What | Why |
 |---|---|---|
-| Engine, before publishing | `PaymobConnector::whyNotOpen($account, $currency, $open, $closed)` gives each way that cannot be opened and the key of its reason | no number in this currency, another number than the one on the account, a way Paymob does not have there, or a page that would show a way the shop closed |
-| Engine | `PaymobConnector::link()` and `endLink()` | nobody makes a link yet: a contract for links is missing |
-| Panel | `PaymobConnector::ways($account, $currency)` gives each way with its number | to offer for ticking only what has a number |
+| Engine, before publishing | `whyNotOpen()` (`SaysWhatItCanOpen`) | refuses a way without a number in this currency, another number than the one on the account, a way Paymob does not have there, and a page that would show a way the shop closed |
+| Engine, when a payment is stored | `ways()` (`KnowsItsNumbers`) | the number comes from the account and from no client |
+| Engine | `link()` (`MakesPaymentLinks`), ended by `end()` | made by `AsksTheProvider::startAsALink()`. No page of the shop asks for one yet |
+| Panel | `CredentialField::isOf($region)` | an account is asked only for the numbers of its region |
 | Paying later, plans | `PaymobBankPlans::widget()` and `of()` | amount and number have to reach the widget as numbers, its script is a module, and it is pinned to one version with its fingerprint |
 
 ### From the way a shop opens to the number Paymob is told
 
 `TheWayThatIsOpenedIsTheNumberPaymobIsToldTest` walks this through the engine for all 18 ways of Egypt, each beside a payment of Saudi Arabia.
 
-- The number stands on the account. One written beside a way in the settings of a shop may repeat it, and where the two differ nothing is sent.
+- The number stands on the account. The engine takes it from there when the payment is stored. One written beside a way in the settings of a shop may repeat it; where the two differ, or there is none, the settings cannot be published.
 - A plan is asked for again before the start. Gone: the payment ends and the customer chooses again. No answer: nothing is sent and it may be tried again.
 - **A kiosk holds the next way back.** No page read says that its number ends or how to end it, so a customer who took one cannot choose another way for the same order until a person ends it. Ask Paymob how long a number lives before the kiosk is opened.
 - Money of a kiosk, and a part through Seven or Premium, is refused before Paymob is asked and can be written down as a claim for a person.
