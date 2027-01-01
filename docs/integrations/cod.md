@@ -18,6 +18,11 @@ settlement verified* ticked in its settings (a person confirmed with that provid
 **and** no in-house delivery shares the order. The amount is then split pro rata by shipped value in whole halalas,
 and the parts always sum exactly to what is owed (`CodAllocator`).
 
+**Several parcels of one provider.** An order may leave in several parcels of the same provider: from two of its warehouses, or
+because something was added after the first parcel had gone. The parcels share the provider's amount (`CashOfTheParcels`): a parcel
+whose carrier was already told a figure keeps it, the ones that have not been sent share the rest by the value of their lines, to
+the smallest coin. Where more was already asked than is owed, the next parcel is held (`hold_mixed_cod_blocked`).
+
 A held order is a safe state: nothing is sent, nothing is lost; fix the cause (or cancel the order) and the sweep
 releases it. A *money* hold cannot be released by an operator button — only by fixing its cause.
 

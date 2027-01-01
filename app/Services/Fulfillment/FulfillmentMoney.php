@@ -31,6 +31,7 @@ class FulfillmentMoney
         private readonly ProviderOrderShare $shares,
         private readonly ProviderCurrency $currency,
         private readonly ProviderConnectionManager $connections,
+        private readonly CashOfTheParcels $parcels,
     ) {
     }
 
@@ -45,12 +46,14 @@ class FulfillmentMoney
         $figures = $this->currency->forOrder($order);
         $stamp = WhatACourierIsPaidIn::forOrder(order: $order, account: $account);
         $plan = $this->codPolicy->plan($order, $allItems);
+        $decimals = $figures->decimals();
+        $cod = $this->parcels->ofOne(plan: $plan, provider: $provider, shipmentItems: $shipmentItems, allItems: $allItems, decimals: $decimals);
         $blockedReason = $plan->blockedReason
+            ?? ($cod === null ? HoldReason::MIXED_COD_BLOCKED : null)
             ?? ($this->hasUnconvertedLine($shipmentItems)
                 || $this->hasALineInOtherMoney(lines: $shipmentItems->concat($allItems), code: $figures->code())
                 || $this->wouldBeMisread(stamp: $stamp, figures: $figures->code(), account: $account) ? HoldReason::CURRENCY_UNCONVERTIBLE : null);
-        $cod = $plan->codByProvider[$provider->code()] ?? 0.0;
-        $decimals = $figures->decimals();
+        $cod ??= 0.0;
         $itemsTotal = round((float) $shipmentItems->sum('line_total'), $decimals);
         $total = $this->shares->totalFor($plan->orderTotal, $order, $shipmentItems, $allItems);
 

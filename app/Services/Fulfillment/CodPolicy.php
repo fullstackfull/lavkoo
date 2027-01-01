@@ -3,9 +3,9 @@
 namespace App\Services\Fulfillment;
 
 use App\Enums\Fulfillment\HoldReason;
-use App\Enums\Fulfillment\ProviderCode;
 use App\Models\Order;
 use App\Models\ProviderFulfillmentItem;
+use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Data\CollectionPlan;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Support\ProviderCurrency;
@@ -23,6 +23,8 @@ use Illuminate\Support\Facades\DB;
  *
  * The in-house flow books the WHOLE `order_amount` as the delivery man's cash in hand, so an order that
  * is part in-house, part provider can never be split safely and is always held.
+ *
+ * This says what each PROVIDER collects. What each of its parcels collects is {@see CashOfTheParcels}.
  */
 class CodPolicy
 {
@@ -31,6 +33,7 @@ class CodPolicy
         private readonly CodAllocator $allocator,
         private readonly ProviderConnectionManager $connections,
         private readonly ShipmentAccounts $accounts,
+        private readonly ProviderRegistry $registry,
     ) {
     }
 
@@ -96,8 +99,8 @@ class CodPolicy
         }
 
         foreach ($providers as $provider) {
-            $code = ProviderCode::tryFrom($provider);
-            if ($code === null || !$this->isVerifiedFor($code, $lines?->where('provider', $provider))) {
+            $identity = $this->registry->identity($provider);
+            if ($identity === null || !$this->isVerifiedFor($identity, $lines?->where('provider', $provider))) {
                 return false;
             }
         }
@@ -111,7 +114,7 @@ class CodPolicy
      *
      * @param Collection<int, ProviderFulfillmentItem>|null $lines
      */
-    private function isVerifiedFor(ProviderCode $provider, ?Collection $lines): bool
+    private function isVerifiedFor(ProviderIdentity $provider, ?Collection $lines): bool
     {
         try {
             $account = $lines === null
