@@ -13,6 +13,8 @@ class DocumentWrites implements DeclaresOdooWrites
 {
     public const CREATE_INVOICE = 'invoicing.create_invoice';
     public const POST_INVOICE = 'invoicing.post_invoice';
+    public const CREATE_TILL_INVOICE = 'invoicing.create_till_invoice';
+    public const POST_TILL_INVOICE = 'invoicing.post_till_invoice';
     public const CREATE_CREDIT_NOTE = 'returns.create_credit_note';
     public const POST_CREDIT_NOTE = 'returns.post_credit_note';
     public const CREATE_PAYMENT = 'payments.create_payment';
@@ -45,6 +47,8 @@ class DocumentWrites implements DeclaresOdooWrites
         return [
             self::own(name: self::CREATE_INVOICE, domain: OdooDomain::Invoicing, model: self::MOVE, method: 'create'),
             self::own(name: self::POST_INVOICE, domain: OdooDomain::Invoicing, model: self::MOVE, method: 'action_post'),
+            self::own(name: self::CREATE_TILL_INVOICE, domain: OdooDomain::Invoicing, model: self::MOVE, method: 'create'),
+            self::own(name: self::POST_TILL_INVOICE, domain: OdooDomain::Invoicing, model: self::MOVE, method: 'action_post'),
             self::own(name: self::CREATE_CREDIT_NOTE, domain: OdooDomain::Returns, model: self::MOVE, method: 'create'),
             self::own(name: self::POST_CREDIT_NOTE, domain: OdooDomain::Returns, model: self::MOVE, method: 'action_post'),
             self::own(name: self::CREATE_PAYMENT, domain: OdooDomain::Payments, model: self::PAYMENT, method: 'create'),

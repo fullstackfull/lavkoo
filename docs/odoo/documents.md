@@ -7,7 +7,7 @@ The register of every event that moves money is [financial-events.md](financial-
 | Piece | State |
 |---|---|
 | Register of financial events, its guard and its page | built |
-| Twenty writes, each a switch of its own in the policy of the engine, off for every scope | built, no page yet |
+| Twenty-two writes, each a switch of its own in the policy of the engine, off for every scope | built, no page yet |
 | Book of documents (`odoo_documents`): where each stands and why one waits | built |
 | Who issues the official invoice, per market | built, asked of the scope's policy |
 | Invoice as a draft, and its posting | passed on the simulator (JSON-2, and XML-RPC of 17) |
@@ -19,11 +19,19 @@ The register of every event that moves money is [financial-events.md](financial-
 | Commission invoice of a seller, bill of a creator, payouts of both | passed on the simulator |
 | State, number and open amount coming back; nothing follows from them here | passed on the simulator |
 | Rows to match: invoice, notes, payments and refunds of each order, both sides | passed on the simulator |
-| Till sessions | next |
+| A day of the tills: its tickets in one invoice, one payment for each way, a note for a ticket that came back | passed on the simulator |
+| What waits is asked again once a day, and at once when a person asks | built |
 | Panel page, permitted copy of an invoice | next |
 | Coverage table per shop, guide to accounts and journals | next |
 
-Nothing here is switched on. Not verified on a real Odoo.
+**Verified on a test Odoo 17.0, 18.0 and 19.0** (Community, in the container, invented data, 2027-01-01): an order invoiced, paid, half given back and the money returned, with nothing left open and nothing made twice; three decimals in dinars; a price with its tax in it; a payment made in Odoo coming back; a top-up, a commission invoice and the paid bill of a creator; a day of the tills with a ticket corrected. Not verified on Enterprise, and not on an Odoo of the shops. Not switched on in production.
+
+```
+scripts/odoo-lab/lab.sh start 19.0 && mkdir -p /tmp/where && scripts/odoo-lab/lab.sh where 19.0 > /tmp/where/19.0.json
+ODOO_LAB_WHERE=/tmp/where vendor/bin/phpunit --filter '19.0' tests/Feature/Odoo/Documents/TheDocumentsStandInEveryReleaseTest.php
+```
+
+Without `ODOO_LAB_WHERE` the same test runs on the simulator.
 
 ## What was found
 
@@ -48,6 +56,9 @@ Nothing here is switched on. Not verified on a real Odoo.
 - A payout to a seller is a payment to them that is set against nothing, for the bill it would settle is held. The payment of a creator is set against the bill of their statement.
 - A top-up is two payments, for Odoo lets a payment stand only against what a partner owes. The bonus is not in it.
 - What is heard from Odoo is the documents tied here, and no others in the same books. A settled one is followed for 180 days.
+- The shop keeps no session of a counter, so a session is a day of the market in one currency. It is told when the day is over there. Each ticket is given its part of the day before anything is sent and keeps it; one that arrives later goes into a next part.
+- The invoice of a day is written to the partner of guests, and so are the notes of its tickets, whoever bought.
+- A difference at closing is not told, for nothing in the shop records one. A session of a till of Odoo is made by Odoo and is not touched from here.
 - A refund gives two rows to match: the note and the money.
 - A failure of the noting never stops the sale; a deadlock does, for the whole transaction has to run again.
 - A credit note states the tax that is the part of the tax of the line which the amount is of the line, rounded for that note alone, for Odoo rounds each note by itself. Several notes of one line may so come to a unit more or less of tax than the line had.
@@ -66,7 +77,7 @@ In the settings of its policies. What is missing keeps the document waiting with
 | invoicing | `issuer` | `shop`, `odoo` or `outside`: who issues the official invoice |
 | invoicing | `sale_journal`, `shipping_product`, `guest_partner` | numbers in Odoo |
 | invoicing | `seller_sales` | `principal` opens the invoices for goods of sellers. Anything else keeps them waiting |
-| invoicing | `tills` | `session`: a ticket is told by its session and not by itself |
+| invoicing | `tills` | `session`: a ticket is told with its day and not by itself |
 | returns | `credit_note_journal` | left out, it is the journal of sales |
 | payments | `journal.<way>`, `refund_journal.<way>` | the clearing journal of each way of paying; a refund leaves the journal it came into unless another is named |
 | payments | `method_line.<way>`, `refund_method_line.<way>` | optional |
@@ -75,9 +86,10 @@ In the settings of its policies. What is missing keeps the document waiting with
 | commissions | `creator_journal`, `creator_product`, `creator_taxes` | the same for the bills of creators |
 | all four | `post_without_asking` | only `true` posts without a person |
 
-Two things Odoo itself needs:
+Three things Odoo itself needs:
 
 - Where the prices of a shop have the tax in them, the tax in Odoo has to be one that is in the price too. Five with a tax of ten in it is 4.55 and 0.45; on top of 4.55 Odoo comes to 0.46 and the invoice to 5.01. Such a draft is kept as `differs` and never posted.
+- 17 rounds a price to two decimals until its setting for prices is raised. A shop with three decimals gets drafts kept as `differs` until then.
 - From 18 on, the journal of a way of paying needs an account for money on its way. Without one a payment writes no entry and cannot be set against an invoice (`no_open_line_there`).
 
 ## Questions for the owner
@@ -111,4 +123,4 @@ Nothing taken yet.
 
 ## First step for whoever goes on
 
-Run the documents against a real test Odoo with `scripts/odoo-lab/lab.sh`, then the till sessions.
+The page in the panel: the list of documents with the reason each one waits, and the button that asks again (`Recording/AsksAgain`).

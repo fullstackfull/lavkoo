@@ -42,8 +42,9 @@ class WritesPaymentsDown
      * @param Money $amount all of the payment
      * @param Money $share what of it is of this document
      * @param DocumentKind $against the kind of document it is set against, which stands for `$counterpart` here
+     * @param bool $partnerOfAGuest a ticket was told to the partner of guests, whoever bought
      */
-    public function steps(OdooScope $scope, PaidOrder $order, LocalRef $of, string $type, Money $amount, Money $share, string $way, string $moment, DocumentKind $against, LocalRef $counterpart): iterable
+    public function steps(OdooScope $scope, PaidOrder $order, LocalRef $of, string $type, Money $amount, Money $share, string $way, string $moment, DocumentKind $against, LocalRef $counterpart, bool $partnerOfAGuest = false): iterable
     {
         [$kind, $create, $post, $match] = $type === PaymentSteps::TAKEN
             ? [DocumentKind::Payment, DocumentWrites::CREATE_PAYMENT, DocumentWrites::POST_PAYMENT, DocumentWrites::MATCH_PAYMENT]
@@ -54,11 +55,11 @@ class WritesPaymentsDown
         }
 
         try {
-            $payment = yield from $this->writeDown(scope: $scope, movement: new Movement(
+            $movement = new Movement(
                 of: $of,
                 kind: $kind,
                 type: $type,
-                partnerId: $this->customers->of(scope: $scope, customerId: $order->customerId),
+                partnerId: $this->customers->of(scope: $scope, customerId: $partnerOfAGuest ? null : $order->customerId),
                 amount: $amount,
                 currency: $order->currency,
                 way: $way,
@@ -66,34 +67,46 @@ class WritesPaymentsDown
                 create: $create,
                 post: $post,
                 orderId: $order->id,
-            ));
-            if ($payment === null) {
-                return;
-            }
+            );
+        } catch (DocumentWaits $because) {
+            $this->book->waits(scope: $scope, kind: $kind, of: $of, because: $because, orderId: $order->id);
 
-            $document = $this->book->of(scope: $scope, kind: $against, of: $counterpart);
+            return;
+        }
+
+        yield from $this->writeAndMatch(scope: $scope, movement: $movement, match: $match, share: $share, against: $against, counterpart: $counterpart);
+    }
+
+    /** Made, posted and set against a document, each where its own switch is open. */
+    public function writeAndMatch(OdooScope $scope, Movement $movement, string $match, Money $share, DocumentKind $against, LocalRef $counterpart): iterable
+    {
+        try {
+            $payment = yield from $this->writeDown(scope: $scope, movement: $movement);
+            $document = $payment === null ? null : $this->book->of(scope: $scope, kind: $against, of: $counterpart);
             if ($document?->state !== DocumentState::Posted || !$this->writes->isOpen(name: $match, scope: $scope)) {
                 return;
             }
+            $there = new RemoteRef(model: InvoiceSteps::MODEL, id: $document->odoo_id);
+            $line = implode('.', array_filter([$movement->of->line, $counterpart->type, $counterpart->id]));
             $step = $this->steps->match(
                 name: $match,
                 scope: $scope,
-                of: new LocalRef(type: $of->type, id: $of->id, line: "{$counterpart->type}.{$counterpart->id}"),
+                of: new LocalRef(type: $movement->of->type, id: $movement->of->id, line: $line),
                 payment: $payment,
-                document: new RemoteRef(model: InvoiceSteps::MODEL, id: $document->odoo_id),
+                document: $there,
                 share: $share,
-                currency: $order->currency,
-                isAllOfIt: $share->equals($amount),
+                currency: $movement->currency,
+                isAllOfIt: $share->equals($movement->amount),
             );
             if ($step !== null) {
                 yield $step;
             }
-            $settled = $this->documents->read(scope: $scope, document: new RemoteRef(model: InvoiceSteps::MODEL, id: $document->odoo_id));
+            $settled = $this->documents->read(scope: $scope, document: $there);
             if ($settled !== null) {
-                $this->book->saw(scope: $scope, kind: $against, of: $counterpart, there: $settled, orderId: $order->id);
+                $this->book->saw(scope: $scope, kind: $against, of: $counterpart, there: $settled, orderId: $movement->orderId);
             }
         } catch (DocumentWaits $because) {
-            $this->book->waits(scope: $scope, kind: $kind, of: $of, because: $because, orderId: $order->id);
+            $this->book->waits(scope: $scope, kind: $movement->kind, of: $movement->of, because: $because, orderId: $movement->orderId);
         }
     }
 

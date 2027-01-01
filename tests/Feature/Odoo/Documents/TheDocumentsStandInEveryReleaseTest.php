@@ -10,6 +10,7 @@ use App\Models\Odoo\OdooPolicy;
 use App\Models\OdooDocument;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Documents\DocumentWrites;
+use App\Services\Odoo\Documents\Orders\OrdersOfAScope;
 use App\Services\Odoo\Engine\HearingRun;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\StandsDocumentsOnTheLab;
@@ -139,6 +140,33 @@ class TheDocumentsStandInEveryReleaseTest extends TestCase
             static fn (RemoteRecord $payment): bool => $payment->values['is_reconciled'],
             $this->there('account.payment', [['id', 'in', $payments->pluck('odoo_id')->map(intval(...))->values()->all()]], ['is_reconciled']),
         ))));
+    }
+
+    #[DataProvider('releases')]
+    public function test_a_day_of_the_tills_is_one_paid_invoice_and_a_ticket_is_corrected_by_itself(string $release): void
+    {
+        $this->standOnTheLab($release);
+        $this->setting(OdooDomain::Invoicing, 'tills', OrdersOfAScope::BY_THE_SESSION);
+        $this->setting(OdooDomain::Invoicing, 'guest_partner', $this->lab['partners']['customer']);
+        $this->open(DocumentWrites::CREATE_TILL_INVOICE, DocumentWrites::POST_TILL_INVOICE, ...self::EVERY_WRITE_OF_AN_ORDER);
+        foreach ([101 => 100, 102 => 50] as $id => $net) {
+            $this->sold(lines: [['product_id' => 9, 'price' => $net, 'tax' => $net / 10]], id: $id, as: self::ofJuly([
+                'order_type' => 'POS', 'payment_method' => 'cash', 'customer_id' => 0, 'order_amount' => $net * 1.1, 'total_tax_amount' => $net / 10, 'updated_at' => now(),
+            ]));
+        }
+        $this->look(times: 3);
+
+        $invoice = $this->documentOf(DocumentKind::TillSession);
+        $this->assertSame([DocumentState::Posted, null], [$invoice->state, $invoice->reason]);
+        $this->assertMoney('165', $invoice->amount_total);
+        $this->assertMoney('0', $this->inOdoo($invoice)['amount_residual']);
+
+        $this->givenBack(id: 7, order: 102, line: 1020, amount: '55', on: '2026-07-12 09:00:00');
+        $this->look(times: 4);
+
+        $note = $this->documentOf(DocumentKind::CreditNote);
+        $this->assertSame([DocumentState::Posted, null], [$note->state, $note->reason]);
+        $this->assertMoney('0', $this->inOdoo($note)['amount_residual']);
     }
 
     /** @param array<string, mixed> $as */

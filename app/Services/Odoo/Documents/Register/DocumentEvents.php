@@ -219,7 +219,7 @@ final class DocumentEvents implements DeclaresFinancialEvents, StatesFactsOfEven
                 why: 'Another article in the place of the money (`exchange_order_id`): the second order costs nothing. Goods move and belong to the stock; no amount does.',
                 dates: 'the day it was agreed', takenBackBy: 'the refund the shop gives instead'),
             new EventRow(...$ofTheOrder, code: 'till.sale', domain: Domain::Invoicing, source: 'orders', decision: Decision::CreatesADocument, odooModel: 'account.move',
-                why: 'A counter sale (`order_type = POS`). The scope tells it either ticket by ticket or once for a closed day of the till, with every ticket tied to that one document. A ticket that is in a session is never an invoice of its own, and a sale of a till of Odoo is tied to its `pos.order`.',
+                why: 'A counter sale (`order_type = POS`). The scope tells it either ticket by ticket or once for a day that is over, with every ticket tied to that one document. A ticket told with its day is never an invoice of its own.',
                 dates: 'the day of the sale, by the clock of the company', takenBackBy: 'a credit note for the ticket'),
             new EventRow(code: 'till.unsent_sale_written_off', domain: Domain::Invoicing, source: 'pos_sale_idempotency_keys', decision: Decision::HeldWithAReason, odooModel: null,
                 why: 'A sale a phone took money for and never sent. The server never had it, so what it says is not proof. It waits for a person who has the cash or knows where it went.',

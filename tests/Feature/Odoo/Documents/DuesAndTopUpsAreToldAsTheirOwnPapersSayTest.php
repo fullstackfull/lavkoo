@@ -138,6 +138,21 @@ class DuesAndTopUpsAreToldAsTheirOwnPapersSayTest extends TestCase
         $this->assertEqualsCanonicalizing([DocumentWaits::TAX_NOT_DECIDED, DocumentWaits::COMPANY_NOT_NAMED], OdooDocument::query()->pluck('reason')->all());
     }
 
+    public function test_what_waited_goes_on_by_itself_the_next_day_once_it_was_set(): void
+    {
+        $this->open(...self::DUES);
+        $this->setting(OdooDomain::Commissions, 'commission_journal', 0);
+        $this->commissionInvoice(net: '50', tax: '5');
+        $this->look(times: 3);
+        $this->assertSame(DocumentWaits::NO_JOURNAL, OdooDocument::query()->sole()->reason);
+        $this->setting(OdooDomain::Commissions, 'commission_journal', 31);
+
+        $this->travel(1)->days();
+        $this->look();
+
+        $this->assertSame('posted', $this->theOnly('account.move')['state']);
+    }
+
     public function test_a_top_up_is_money_taken_and_put_into_the_wallet_and_no_sale(): void
     {
         $this->open(...self::TOP_UPS);

@@ -9,6 +9,7 @@ use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
+use App\Services\Odoo\Documents\Data\PaidOrder;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\OdooAnswer;
 use App\Services\OperationalCosts\Support\Money;
@@ -71,6 +72,13 @@ class DocumentBook
         ])->save();
 
         return $document;
+    }
+
+    /** A ticket and the part of a day it is told in. It is no document of its own. */
+    public function places(OdooScope $scope, PaidOrder $order, string $part): void
+    {
+        $of = new LocalRef(type: 'order', id: (string) $order->id);
+        $this->row(scope: $scope, kind: DocumentKind::TillTicket, of: $of, orderId: $order->id)->fill(['reference' => $part, 'currency' => $order->currency, 'amount_told' => $order->total->toStorage()])->save();
     }
 
     public function of(OdooScope $scope, DocumentKind $kind, LocalRef $of): ?OdooDocument

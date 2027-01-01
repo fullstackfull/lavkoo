@@ -24,6 +24,7 @@ use App\Services\Odoo\Documents\Payments\PaymentSteps;
 use App\Services\Odoo\Documents\Payments\TakenMoneyReader;
 use App\Services\OperationalCosts\Support\Money;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -99,13 +100,16 @@ class OrdersToMatch implements GivesRowsToMatch
                 $order = $this->orders->of(scope: $scope, orderId: $orderId);
                 if ($order !== null && $order->isASale) {
                     yield from $this->ofTheShop(order: $order);
+                } elseif ($order === null && ($ticket = $this->orders->ticket(scope: $scope, orderId: $orderId)) !== null) {
+                    yield from $this->givenBack(order: $ticket);
                 }
             } catch (DocumentWaits) {
                 continue;
             }
         }
 
-        $documents = OdooDocument::query()->where('scope_id', $scope->id)->whereIn('order_id', $orderIds)->whereNotNull('odoo_id')->where('state', '!=', DocumentState::Cancelled)->get();
+        $documents = OdooDocument::query()->where('scope_id', $scope->id)->whereIn('order_id', $orderIds)->whereNotNull('odoo_id')->where('state', '!=', DocumentState::Cancelled)
+            ->whereIn('kind', [DocumentKind::Invoice, DocumentKind::CreditNote, DocumentKind::Payment, DocumentKind::Refund])->get();
         foreach ([InvoiceSteps::MODEL => InvoiceSteps::FIELDS, PaymentSteps::MODEL => PaymentSteps::FIELDS] as $model => $fields) {
             $ofTheModel = $documents->where('odoo_model', $model);
             $ids = $ofTheModel->pluck('odoo_id')->map(intval(...))->unique()->values()->all();
@@ -120,26 +124,11 @@ class OrdersToMatch implements GivesRowsToMatch
     /** @return iterable<MatchingRow> */
     private function ofTheShop(PaidOrder $order): iterable
     {
-        $own = new LocalRef(type: 'order', id: (string) $order->id);
         $shipping = Money::sum(array_map(static fn (PaidLine $line): Money => $line->paid, array_filter($order->lines, static fn (PaidLine $line): bool => $line->kind === PaidLine::SHIPPING)));
-        $row = static fn (LocalRef $of, DocumentKind $kind, Money $amount, string $moment, array $figures = []): MatchingRow => new MatchingRow(
-            side: self::SHOP,
-            event: self::eventOf(of: $of, kind: $kind),
-            reference: (string) $order->id,
-            currency: $order->currency,
-            amount: (in_array($kind, self::OUTWARD, true) ? $amount->negated() : $amount)->toStorage(),
-            happenedOn: DayOfAMarket::of(moment: $moment, country: $order->country),
-            figures: ['document' => self::WORDS[$kind->name]] + $figures + ($order->customerId === null ? [] : ['party' => "customer:{$order->customerId}"]),
-            local: $of,
-        );
+        $row = $this->rowOf(order: $order);
 
-        yield $row($own, DocumentKind::Invoice, $order->total, $order->placedAt, ['shipping' => $shipping->toStorage()]);
-        foreach ($this->given->of(order: $order) as $one) {
-            yield $row($one->ref, DocumentKind::CreditNote, $one->amount, $one->givenAt);
-            if ($one->isCarriedOut) {
-                yield $row($one->ref, DocumentKind::Refund, $one->amount, $one->givenAt);
-            }
-        }
+        yield $row(new LocalRef(type: 'order', id: (string) $order->id), DocumentKind::Invoice, $order->total, $order->placedAt, ['shipping' => $shipping->toStorage()]);
+        yield from $this->givenBack(order: $order);
         try {
             $taken = $this->taken->of(order: $order);
         } catch (DocumentWaits) {
@@ -150,6 +139,33 @@ class OrdersToMatch implements GivesRowsToMatch
                 yield $row($one->ref, DocumentKind::Payment, $one->ofTheOrder, $one->takenAt, ['whole' => $one->amount->toStorage()]);
             }
         }
+    }
+
+    /** @return iterable<MatchingRow> */
+    private function givenBack(PaidOrder $order): iterable
+    {
+        $row = $this->rowOf(order: $order);
+        foreach ($this->given->of(order: $order) as $one) {
+            yield $row($one->ref, DocumentKind::CreditNote, $one->amount, $one->givenAt);
+            if ($one->isCarriedOut) {
+                yield $row($one->ref, DocumentKind::Refund, $one->amount, $one->givenAt);
+            }
+        }
+    }
+
+    /** @return Closure(LocalRef, DocumentKind, Money, string, array<string, string>=): MatchingRow */
+    private function rowOf(PaidOrder $order): Closure
+    {
+        return static fn (LocalRef $of, DocumentKind $kind, Money $amount, string $moment, array $figures = []): MatchingRow => new MatchingRow(
+            side: self::SHOP,
+            event: self::eventOf(of: $of, kind: $kind),
+            reference: (string) $order->id,
+            currency: $order->currency,
+            amount: (in_array($kind, self::OUTWARD, true) ? $amount->negated() : $amount)->toStorage(),
+            happenedOn: DayOfAMarket::of(moment: $moment, country: $order->country),
+            figures: ['document' => self::WORDS[$kind->name]] + $figures + ($order->customerId === null ? [] : ['party' => "customer:{$order->customerId}"]),
+            local: $of,
+        );
     }
 
     private function ofOdoo(OdooDocument $document, RemoteRecord $record): MatchingRow

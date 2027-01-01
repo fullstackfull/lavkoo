@@ -47,7 +47,7 @@ trait StandsDocumentsOnTheLab
         if (isset($this->simulator)) {
             // The real one finds the method of a journal by itself; the simulator asks for it by name.
             $method = $this->simulator->as('catalogue')->create('account.payment.method.line', ['name' => 'Manual Payment', 'journal_id' => $bank, 'payment_method_id' => 1]);
-            $this->setting(OdooDomain::Payments, 'method_line', ['cash_on_delivery' => $method, 'myfatoorah' => $method]);
+            $this->setting(OdooDomain::Payments, 'method_line', ['cash_on_delivery' => $method, 'cash' => $method, 'myfatoorah' => $method]);
             $this->setting(OdooDomain::Payments, 'refund_method_line', array_fill_keys(['cash', 'wallet', 'seller_payout', 'creator_payout'], $method));
         }
         $this->tie($this->scope, new LocalRef(type: 'customer', id: '6'), 'res.partner', $this->lab['partners']['customer']);

@@ -30,6 +30,7 @@ use App\Services\Odoo\Documents\OdooAnswer;
 use App\Services\Odoo\Documents\Orders\OrdersOfAScope;
 use App\Services\Odoo\Documents\Recording\RecordsMoney;
 use App\Services\Odoo\Documents\State\DocumentBook;
+use App\Services\Odoo\Documents\Tills\TillDays;
 use App\Services\OperationalCosts\Support\Money;
 
 /**
@@ -44,6 +45,7 @@ class TellsCreditNotes implements TellsOdoo
 
     public function __construct(
         private readonly OrdersOfAScope $orders,
+        private readonly TillDays $days,
         private readonly GivenMoneyReader $given,
         private readonly CreditedLines $credited,
         private readonly MoveLines $lines,
@@ -75,13 +77,15 @@ class TellsCreditNotes implements TellsOdoo
             return;
         }
         $invoice = $this->book->of(scope: $scope, kind: DocumentKind::Invoice, of: new LocalRef(type: 'order', id: (string) $orderId));
-        // An order that never came to an invoice has nothing to correct.
-        if ($invoice === null) {
-            return;
-        }
-
         try {
-            $order = $this->orders->of(scope: $scope, orderId: $orderId);
+            $ticket = $invoice === null ? $this->orders->ticket(scope: $scope, orderId: $orderId) : null;
+            $isToldByItsDay = $ticket !== null && $this->orders->isToldByItsDay(scope: $scope, orderId: $orderId);
+            $invoice ??= $isToldByItsDay ? $this->days->invoiceOf(scope: $scope, orderId: $orderId) : null;
+            // An order that never came to an invoice has nothing to correct. A ticket comes to one when its day is over.
+            if ($invoice === null && !$isToldByItsDay) {
+                return;
+            }
+            $order = $isToldByItsDay ? $ticket : $this->orders->of(scope: $scope, orderId: $orderId);
         } catch (DocumentWaits) {
             return;
         }
@@ -94,10 +98,10 @@ class TellsCreditNotes implements TellsOdoo
     }
 
     /** @param list<GivenMoney> $given */
-    private function stepsOf(OdooScope $scope, PaidOrder $order, OdooDocument $invoice, array $given, GivenMoney $one, ShopEvent $event): iterable
+    private function stepsOf(OdooScope $scope, PaidOrder $order, ?OdooDocument $invoice, array $given, GivenMoney $one, ShopEvent $event): iterable
     {
         try {
-            $this->refuseWithoutItsInvoice(order: $order, invoice: $invoice);
+            $this->refuseWithoutItsInvoice(scope: $scope, order: $order, invoice: $invoice);
             $amounts = $this->credited->of(order: $order, given: $given, wanted: $one, taxes: $this->lines->taxesOf(scope: $scope, order: $order));
             $total = Money::sum(array_map(static fn (array $amount): Money => $amount['net']->plus($amount['tax']), $amounts));
             $there = $this->standing(scope: $scope, invoice: $invoice, given: $given, one: $one, total: $total);
@@ -134,12 +138,13 @@ class TellsCreditNotes implements TellsOdoo
         }
     }
 
-    private function refuseWithoutItsInvoice(PaidOrder $order, OdooDocument $invoice): void
+    private function refuseWithoutItsInvoice(OdooScope $scope, PaidOrder $order, ?OdooDocument $invoice): void
     {
-        if ($invoice->state === DocumentState::Waiting || $invoice->state === DocumentState::Draft || $invoice->odoo_id === null) {
+        if ($invoice === null || $invoice->state === DocumentState::Waiting || $invoice->state === DocumentState::Draft || $invoice->odoo_id === null) {
             throw new DocumentWaits(reason: DocumentWaits::INVOICE_NOT_POSTED);
         }
-        if ($invoice->state !== DocumentState::Posted || !Money::of($invoice->amount_total)->equals($order->total)) {
+        $told = self::isOfADay(invoice: $invoice) ? $this->book->of(scope: $scope, kind: DocumentKind::TillTicket, of: new LocalRef(type: 'order', id: (string) $order->id))?->amount_told : $invoice->amount_total;
+        if ($invoice->state !== DocumentState::Posted || $told === null || !Money::of($told)->equals($order->total)) {
             throw new DocumentWaits(reason: DocumentWaits::EDITED_AFTER_THE_INVOICE, about: (string) $invoice->number);
         }
     }
@@ -164,7 +169,8 @@ class TellsCreditNotes implements TellsOdoo
         ));
         $reference = $this->references->referenceOf($scope, $one->ref);
         $ours = array_values(array_filter($free, static fn (RemoteRecord $note): bool => OdooAnswer::text(record: $note, field: 'ref') === $reference));
-        $candidates = $ours === [] ? $this->madeByHand(notes: $free, scope: $scope, given: $given) : $ours;
+        // Of a day other tickets have notes too, so only the reference says whose one is.
+        $candidates = $ours === [] && !self::isOfADay(invoice: $invoice) ? $this->madeByHand(notes: $free, scope: $scope, given: $given) : $ours;
         if ($candidates === []) {
             return null;
         }
@@ -205,7 +211,7 @@ class TellsCreditNotes implements TellsOdoo
             total: $total,
             currency: $order->currency,
             values: [
-                'partner_id' => $this->customers->of(scope: $scope, customerId: $order->customerId),
+                'partner_id' => $this->customers->of(scope: $scope, customerId: self::isOfADay(invoice: $invoice) ? null : $order->customerId),
                 'journal_id' => $hasItsOwnJournal
                     ? $this->steps->journal(scope: $scope, domain: OdooDomain::Returns, setting: 'credit_note_journal')
                     : $this->steps->journal(scope: $scope, domain: OdooDomain::Invoicing, setting: 'sale_journal'),
@@ -215,6 +221,11 @@ class TellsCreditNotes implements TellsOdoo
                 'invoice_line_ids' => $this->lines->of(scope: $scope, order: $order, amounts: $amounts, areTiedToTheSale: true),
             ],
         );
+    }
+
+    private static function isOfADay(OdooDocument $invoice): bool
+    {
+        return $invoice->kind === DocumentKind::TillSession;
     }
 
     private function isSince(OdooScope $scope, PaidOrder $order, GivenMoney $given): bool

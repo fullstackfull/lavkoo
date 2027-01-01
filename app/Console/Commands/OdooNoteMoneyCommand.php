@@ -2,8 +2,10 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Odoo\Documents\Recording\AsksAgain;
 use App\Services\Odoo\Documents\Recording\RecordsDues;
 use App\Services\Odoo\Documents\Recording\RecordsMoney;
+use App\Services\Odoo\Documents\Tills\RecordsTillDays;
 use App\Services\Odoo\Engine\Installation;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +31,7 @@ class OdooNoteMoneyCommand extends Command
         'myfatoorah_refunds' => ['updated_at', 'order_id'],
     ];
 
-    public function handle(Installation $installation, RecordsMoney $records, RecordsDues $dues): int
+    public function handle(Installation $installation, RecordsMoney $records, RecordsDues $dues, RecordsTillDays $tills, AsksAgain $asks): int
     {
         if (!$installation->isOn()) {
             return self::SUCCESS;
@@ -48,6 +50,8 @@ class OdooNoteMoneyCommand extends Command
             );
         }
         $dues->since(moment: $since);
+        $tills->since(moment: $since);
+        $asks->aboutWhatWaits();
 
         return self::SUCCESS;
     }

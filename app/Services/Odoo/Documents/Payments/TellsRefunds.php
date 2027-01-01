@@ -48,7 +48,9 @@ class TellsRefunds implements TellsOdoo
         }
 
         try {
-            $order = $this->orders->of(scope: $scope, orderId: $orderId);
+            $ticket = $this->orders->ticket(scope: $scope, orderId: $orderId);
+            $isToldByItsDay = $ticket !== null && $this->orders->isToldByItsDay(scope: $scope, orderId: $orderId);
+            $order = $isToldByItsDay ? $ticket : $this->orders->of(scope: $scope, orderId: $orderId);
         } catch (DocumentWaits $because) {
             $this->book->waits(scope: $scope, kind: DocumentKind::Refund, of: $event->of, because: $because, orderId: $orderId);
 
@@ -72,6 +74,7 @@ class TellsRefunds implements TellsOdoo
                 moment: $one->givenAt,
                 against: DocumentKind::CreditNote,
                 counterpart: $one->ref,
+                partnerOfAGuest: $isToldByItsDay,
             );
         }
     }

@@ -10,6 +10,7 @@ enum DocumentKind: string
     case Refund = 'refund';
     case WalletEntry = 'wallet_entry';
     case TillSession = 'till_session';
+    case TillTicket = 'till_ticket';
     case SellerSettlement = 'seller_settlement';
     case CreatorStatement = 'creator_statement';
     case Payout = 'payout';

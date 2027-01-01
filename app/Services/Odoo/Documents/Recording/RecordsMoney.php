@@ -49,12 +49,12 @@ class RecordsMoney
         }
     }
 
-    /** A person wants the documents of an order looked at once more. Each time is a time of its own. */
-    public function askAgain(int $orderId): void
+    /** The documents of an order are looked at once more, once for each version. Without one each time is a time of its own. */
+    public function askAgain(int $orderId, ?string $version = null): void
     {
         $order = DB::table('orders')->where('id', $orderId)->first();
         if ($order !== null) {
-            $this->record(name: self::ASKED_AGAIN, order: $order, version: (string) Str::ulid());
+            $this->record(name: self::ASKED_AGAIN, order: $order, version: $version ?? (string) Str::ulid());
         }
     }
 
