@@ -11,3 +11,21 @@
         </fieldset>
     </form>
 </x-k.part>
+@if ($amounts !== [])
+    <x-k.part :title="translate('smallest_order_free_shipping_and_limits')" :lead="translate('each_amount_is_in_the_currency_of_this_market_and_is_never_counted_over_from_another')">
+        <form method="POST" action="{{ route('admin.storefronts.markets.amounts', $code) }}" data-move="amounts">@csrf
+            <fieldset @disabled(!$mayDescribe)>
+                <div class="k-askings">
+                @foreach ($amounts as $setting => $amount)
+                    <x-k.field :label="translate('market_amount_' . $setting) . ' (' . $setup['market']['currency'] . ')'" :for="$setting" :hint="$amount === null ? translate('not_decided_yet_so_there_is_none') : null">
+                        <input class="form-control" id="{{ $setting }}" name="{{ $setting }}" inputmode="decimal" maxlength="18" dir="ltr" value="{{ old($setting, $amount) }}">
+                    </x-k.field>
+                @endforeach
+                </div>
+                @if ($mayDescribe)
+                    <x-k.button type="submit" variant="primary">{{ translate('save') }}</x-k.button>
+                @endif
+            </fieldset>
+        </form>
+    </x-k.part>
+@endif
