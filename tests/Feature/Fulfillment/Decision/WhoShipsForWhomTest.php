@@ -23,9 +23,11 @@ use App\Services\Fulfillment\Decision\Data\ParcelAsked;
 use App\Services\Fulfillment\Decision\Rules\OwnersRules;
 use App\Services\Fulfillment\Decision\Rules\RuleInWords;
 use App\Services\Fulfillment\Decision\Trying\TryingTheRules;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use LogicException;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Feature\Fulfillment\FulfillmentTestCase;
 use Tests\Support\Fulfillment\AsksWhoShips;
 use Tests\Support\Fulfillment\OpensCarrierAccounts;
@@ -396,6 +398,21 @@ class WhoShipsForWhomTest extends FulfillmentTestCase
             $this->assertDoesNotMatchRegularExpression('/ :[a-z]|[a-z]+_[a-z]+/', $text);
         }
         $this->assertStringContainsString('14:00', implode(' ', app(RuleInWords::class)->of($version->rules[0])));
+    }
+
+    #[TestWith(['en', 'Friday', 'Egypt'])]
+    #[TestWith(['sa', 'الجمعة', 'مصر'])]
+    public function test_a_day_and_a_country_are_written_by_their_names_in_every_language(string $language, string $day, string $country): void
+    {
+        app()->setLocale($language);
+        session(['local' => $language]);
+        Carbon::setLocale($language === 'sa' ? 'ar' : $language);
+        $version = $this->rules([$this->gives('Friday', [['account' => $this->one->key()]], ['weekday' => ['in' => ['5']], 'to_country' => ['in' => ['EG']]])]);
+
+        $text = implode(' ', app(RuleInWords::class)->of($version->rules[0]));
+
+        $this->assertStringContainsString($day, $text);
+        $this->assertStringContainsString($country, $text);
     }
 
     public function test_as_many_companies_ask_the_database_as_often_as_one(): void
