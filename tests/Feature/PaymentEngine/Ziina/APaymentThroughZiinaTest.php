@@ -283,7 +283,7 @@ class APaymentThroughZiinaTest extends TestCase
         $this->assertSame([10000, 'SAR'], [$answer->units, $answer->currency]);
         $this->assertSame([9700, 'AED', 300], [$answer->keep['settled_units'], $answer->keep['settled_currency'], $answer->keep['fee_units']]);
         $this->assertArrayNotHasKey('fee_currency', $answer->keep);
-        $this->assertStringNotContainsString('4242', (string) json_encode($answer));
+        $this->assertStringNotContainsString(SimulatedZiina::LAST_FOUR, (string) json_encode($answer));
     }
 
     public function test_another_account_is_never_asked_about_an_attempt(): void

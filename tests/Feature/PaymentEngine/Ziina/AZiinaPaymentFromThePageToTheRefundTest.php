@@ -380,7 +380,7 @@ final class AZiinaPaymentFromThePageToTheRefundTest extends TestCase
         self::assertSame([$order, '100', 'SAR', 10000], [(int) $row->order_id, $row->amount, $row->currency, $row->units]);
         self::assertSame([9700, 'AED', 300], [$row->kept['settled_units'], $row->kept['settled_currency'], $row->kept['fee_units']], 'In dirhams, as Ziina says it and not as we would count it.');
         self::assertSame([(int) $company->id, $account->id, null], [$row->company_id, $row->account_id, $row->settlement_profile_id], 'Nobody wrote yet where it is booked.');
-        self::assertStringNotContainsString('4242', (string) json_encode([$row->getAttributes(), DB::table('payment_attempt_events')->get()]));
+        self::assertStringNotContainsString(SimulatedZiina::LAST_FOUR, (string) json_encode([$row->getAttributes(), DB::table('payment_attempt_events')->get()]));
 
         $refund = $this->givesBack(attempt: $attempt, amount: '25.50', askedAs: 'one');
         self::assertSame([2550, 'SAR'], [$refund->units, $refund->currency]);

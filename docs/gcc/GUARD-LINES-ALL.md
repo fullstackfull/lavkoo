@@ -1575,11 +1575,11 @@ Reason: the reader of the guard has to change, not a form. It does not know an a
 
 List: `tests/Fixtures/feature-preservation/guards-added-since.php`
 
-Reason: nothing was taken away. The pages of carriers ask for a finer right, and an order asks whether the way of paying is offered in that shop.
+Reason: nothing was taken away. The pages of carriers ask for a finer right, and an order asks for an e-mail address where the owner asks for one in that market. Each lets everything through until the owner switches it on.
 
 ```text
 'App\Http\Middleware\EnsureLogisticsRight' => every route under admin/fulfillment-providers (the entry stands word for word in docs/commerce/logistics-pages.md)
-'storefront.method:cash_on_delivery', 'storefront.method:offline_payment', 'storefront.method:digital_payment', 'storefront.wallet' => the routes of the checkout and of the wallet
+'storefront.email' => the ten addresses an order or a payment is sent to: the checkout of the website, of the application, and money put into the wallet
 ```
 
 ### 34. A carrier that reads by POST
@@ -1659,9 +1659,7 @@ List: `tests/Support/PublicAnswers/WholeShop.php`, in `row()` after `valueFor`
 
 Reason: it stops at the first table with a required number. Tried by docs/commerce/matching.md on six suites.
 
-```php
-if ($row[$name] === null && !$column['nullable']) { $row[$name] = str_ends_with($name, '_id') ? 1 : ''; }
-```
+**Already in the code**, so it asks nothing any more: the row of such a table is filled by the world of the test itself.
 
 ### 39. Amounts written by hand
 
@@ -1693,7 +1691,7 @@ Reason: names such as Fawry, valU and Apple Pay are written the same in Spanish.
 
 List: the files the review R1 looks at
 
-Reason: `app/Models/WholesaleMember.php` holds the buyers of wholesale, so it belongs to R1.
+Reason: `app/Models/WholesaleMember.php` and `WholesaleRequest.php` hold the buyers of wholesale and hide their balances, so they belong to R1.
 
 ### 43. The map of integrations
 
@@ -1817,7 +1815,7 @@ Tried: the guard is green with these lines.
 
 List: `CustomerTablesAreNotRewrittenTest`
 
-Reason: the guard cannot read the name of a table out of a variable. Read by a person: neither touches a table of customers. They change accounts and places of carriers. The one change to an address is a number that may stay empty. The guard also takes the new tables of `2027_07_03_100000` for columns of `orders`; its reader has to stop at the end of a `Schema::create`.
+Reason: the guard cannot read the name of a table out of a variable. Read by a person: neither touches a table of customers. They change accounts and places of carriers. The one change to an address is a number that may stay empty. The column the guard took for the table `orders` has another name now, so its reader stays as it is.
 
 ```php
 // NAMES_ITS_TABLES_IN_A_CONSTANT, none of them of a customer
@@ -2541,7 +2539,29 @@ Reason: it is added last, so the mark of a preview is still put on every answer 
 - The seller app of Dar Al Arous: `tool/start_limits.json`, `assets_kb` 11177 to 11382. Its `main` holds 11371 already; the new words of this work are the other 11.
 - The seller apps of JuvLab, CartSyria and Dar Al Arous, `the build number only goes up`, and the versions every shop app holds against its floor: the owner sets the versions, nothing is proposed.
 
+### 61. What only the trial showed
+
+Every line of parts A and B was written into a copy, with the lines below, by one program, and the guards were run there. The copy was never pushed.
+
+| List | What is added | Why |
+| --- | --- | --- |
+| `EveryCredentialWriteOfThePanelAsksAgainTest` | twelve writes of accounts of carriers, of OTO, of Odoo and of the payment engine; five of them by hand, since they name no key; booking a parcel again names one and keeps none | each asks for the password and for a second person already |
+| the same | a new account of a gateway and new keys of one are tried in `AContractIsWrittenAndTestedTest` | their form is read before the second person is asked, and it reads tables the list does not make |
+| `EveryFormOfAGuardedAddressCarriesItsFieldsTest` | the reader follows a short name a page gives its addresses | it reads more forms than before, and found one of Odoo without a field for the password, which is repaired |
+| `ProductCodeSites`, `ProductCodeLookupGuardTest`, `GCC-14B` | B3, C13 to C16, D9 and E4 | seven new places look a product up by its code; each names the country or works by the number of the product |
+| `GrantModelTest`, `CapabilitiesTest`, `RoutesTest`, `AuthorizationMatrixTest`, `ReadOnlyProofTest`, `LevelsTwoAndThreeAreNotBuiltTest`, `me.json` | the four rights of expenses | none is given by default |
+| `PaymentGatewayCatalogTest` | Ziina, in the six currencies of the Gulf | off in every shop |
+| `OrderCreatorRegister`, `OrderCreatorsAreAccountedForTest`, `StorefrontOrderWritersTest` | an order that comes from Odoo | it is written by the same recorder, which its class is handed |
+| `StaffOrderInventory`, `StaffProductInventory`, `StaffExportInventory`, `StaffGovernanceInventory`, `StaffJobInventory`, `GCC-14C` | the pages of carriers, of Odoo, of places and of expenses | each says which countries a member of staff sees there; the reader takes a guard that stands on the route as well |
+| `EveryQueuedClassDeclaresItsMarketTest`, `EveryScheduledCommandDeclaresItsMarketTest`, `EveryScheduledTaskDeclaresItsMarketTest`, `TheClockRunsEachTaskAtItsHourTest` | the tasks of the same work | each rests while nothing is switched on |
+| `SaudiRouteSurfaceTest` | the addresses this branch adds | none of the old ones is gone |
+| `table-ownership.json` | the new tables, in the list of tables and not in the one inside the section of the installation | |
+| `amounts-written-without-the-shared-writer.php` | five lines of the page of expenses | a share, a length of time and a word, no amounts |
+| `ASellersMoneyIsRoundedByItsCurrencyTest` | `Advice` | pieces sold in a day |
+| `ACompanyIsWrittenFromItsCountryTest`, `storefront-key-stored-readings.php`, `SaudiLiteralsAllowListTest` | the new readings | each says what it reads |
+| `I2-STOREFRONT-ADMIN-SCREENS.md` | 34 and 9 tests, 117 in all | the document states a count |
+
 ## C. Not a line but a choice
 
-1. **The jobs of the checks (`.github/workflows/ci.yml`).** Six folders of tests run in no named job: `tests/Feature/DirectSupply`, `Geography`, `Odoo`, `PaymentEngine`, `Wholesale` and `tests/Unit/Odoo`. They should join the group of the fulfilment, the addresses and the payments, and the strict run. It makes those jobs longer.
+1. **The jobs of the checks (`.github/workflows/ci.yml`).** Six folders of tests run in no named job: `tests/Feature/DirectSupply`, `Geography`, `Odoo`, `PaymentEngine`, `Wholesale` and `tests/Unit/Odoo`. They were tried as two groups of the real engines, `Payment engine tests` and `Odoo, supply, places and wholesale tests`, and as a fourth cell of the strict run, so that no job that stands near its bound grows. It is two jobs more on each engine.
 2. **FastPay and First Iraqi Bank.** `docs/payments/iraq-fastpay-fib.md` proposes to offer them in the list of ways to pay. That shows them to a shop, so it is a decision about the shop and not about a guard.

@@ -85,7 +85,7 @@ class ANotificationFromZiinaTest extends TestCase
         foreach (range(1, 10) as $ignored) {
             $notice = $this->connector->noticeOf($completed);
             $this->assertSame([$attempt->providerReference, null], [$notice->providerReference, $notice->eventId], 'Ziina numbers no event');
-            $this->assertStringNotContainsString('4242', (string) json_encode($notice));
+            $this->assertStringNotContainsString(SimulatedZiina::LAST_FOUR, (string) json_encode($notice));
             $this->assertSame(PaymentState::COLLECTED, $this->connector->read($this->ziinaAccount(), $attempt)->state);
         }
     }

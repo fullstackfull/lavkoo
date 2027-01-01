@@ -16,6 +16,11 @@ use Illuminate\Support\Str;
  */
 final class SimulatedZiina
 {
+    /** Written as no number of a row, a time or a random key could be, so that a test that finds them knows where they came from. */
+    public const LAST_FOUR = 'last-4242';
+
+    public const FIRST_SIX = 'bin-424242';
+
     public const ADDRESS = '3.29.184.186';
 
     private const API = 'https://api-v2.ziina.com/api';
@@ -95,7 +100,7 @@ final class SimulatedZiina
 
     public function becomes(string $intentId, string $status, array $also = []): void
     {
-        $paid = $status === 'completed' ? ['fee_amount' => 300, 'card_details' => ['card_last_four' => '4242', 'card_brand' => 'visa', 'card_bin' => '424242']] : [];
+        $paid = $status === 'completed' ? ['fee_amount' => 300, 'card_details' => ['card_last_four' => self::LAST_FOUR, 'card_brand' => 'visa', 'card_bin' => self::FIRST_SIX]] : [];
         $failed = $status === 'failed' ? ['latest_error' => ['message' => 'Declined for a made-up reason', 'code' => '402']] : [];
         $this->intents[$intentId] = [...$this->intents[$intentId], 'status' => $status, ...$paid, ...$failed, ...$also];
     }
