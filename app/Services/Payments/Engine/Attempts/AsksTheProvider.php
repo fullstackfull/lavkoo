@@ -5,10 +5,12 @@ namespace App\Services\Payments\Engine\Attempts;
 use App\Enums\Payments\ExclusionReason;
 use App\Enums\Payments\PaymentCapability;
 use App\Enums\Payments\PaymentState;
+use App\Exceptions\PaymentWayNotOfferedException;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Contracts\AsksAboutPlans;
 use App\Services\Payments\Engine\Contracts\EndsWhatWaits;
+use App\Services\Payments\Engine\Contracts\MakesPaymentLinks;
 use App\Services\Payments\Engine\Contracts\OpensAccounts;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
@@ -17,6 +19,7 @@ use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\Notice;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
 use Closure;
+use DateTimeInterface;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -41,6 +44,47 @@ final class AsksTheProvider
     /** Sends an attempt once. Called again it answers with what stands, which may be another attempt for the same thing, and sends nothing. */
     public function start(string $attemptId, string $returnTo, string $notifyAt): Attempt
     {
+        return $this->sendOnce(
+            attemptId: $attemptId,
+            kind: 'start',
+            question: static function (PaymentConnector $connector, AccountInUse $account, Attempt $attempt) use ($returnTo, $notifyAt): ProviderAnswer {
+                $answer = $connector->start(account: $account, attempt: $attempt, returnTo: $returnTo, notifyAt: $notifyAt);
+
+                return $answer->redirectTo === null ? $answer : $answer->keeping([self::PAGE => $answer->redirectTo]);
+            },
+        );
+    }
+
+    public function makesLinks(string $gateway): bool
+    {
+        return $this->connectors->connector($gateway) instanceof MakesPaymentLinks;
+    }
+
+    /**
+     * Sends an attempt as a link of the provider, which is in `Attempt::$shown` afterwards. Once, like a start, and in place of it. It never lives longer
+     * than what is paid for is held.
+     *
+     * @throws PaymentWayNotOfferedException where the gateway makes none
+     */
+    public function startAsALink(string $attemptId, DateTimeInterface $endsAt, string $notifyAt): Attempt
+    {
+        $row = PaymentAttempt::query()->findOrFail($attemptId);
+        if (!$this->makesLinks(gateway: $row->gateway)) {
+            throw new PaymentWayNotOfferedException(gateway: $row->gateway, reason: ExclusionReason::METHOD);
+        }
+        $endsAt = $row->held_until === null ? $endsAt : min($endsAt, $row->held_until);
+
+        return $this->sendOnce(
+            attemptId: $attemptId,
+            kind: 'link',
+            question: static fn (PaymentConnector&MakesPaymentLinks $connector, AccountInUse $account, Attempt $attempt): ProviderAnswer
+                => $connector->link(account: $account, attempt: $attempt, endsAt: $endsAt, notifyAt: $notifyAt),
+        );
+    }
+
+    /** @param Closure(PaymentConnector, AccountInUse, Attempt): ProviderAnswer $question */
+    private function sendOnce(string $attemptId, string $kind, Closure $question): Attempt
+    {
         $attempt = PaymentAttempt::query()->findOrFail($attemptId)->toAttempt();
         if ($attempt->state === PaymentState::CREATED && $this->accounts->ofAttempt(attempt: $attempt) === null) {
             Log::critical('payments.the_account_of_an_attempt_cannot_be_opened', ['attempt' => $attemptId, 'gateway' => $attempt->route->gateway]);
@@ -54,15 +98,7 @@ final class AsksTheProvider
             return $this->attempts->whatStandsFor(attemptId: $attemptId);
         }
 
-        return $this->ask(
-            attemptId: $attemptId,
-            kind: 'start',
-            question: static function (PaymentConnector $connector, AccountInUse $account, Attempt $attempt) use ($returnTo, $notifyAt): ProviderAnswer {
-                $answer = $connector->start(account: $account, attempt: $attempt, returnTo: $returnTo, notifyAt: $notifyAt);
-
-                return $answer->redirectTo === null ? $answer : $answer->keeping([self::PAGE => $answer->redirectTo]);
-            },
-        );
+        return $this->ask(attemptId: $attemptId, kind: $kind, question: $question);
     }
 
     /** What the provider says of it now: by its reference where there is one, and by ours where the answer to the start was lost. */

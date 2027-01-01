@@ -85,6 +85,12 @@ Everything here ships empty. An account without a row in `payment_account_ways` 
 
 **The page.** A connector says with `pageOpens` which ways its page opens whatever it is asked. A version that uses the page and closes one of them is refused, unless the way has an `integration` of its own.
 
+**The number of a way.** A connector whose accounts hold a number for each way implements `KnowsItsNumbers::ways()`. The engine fills the number in when the attempt is stored; the shop has to write none. Banks may stand behind one number, and the plan says which. Where the account has no number for the way any more, nothing starts.
+
+**What an account cannot open.** `SaysWhatItCanOpen::whyNotOpen()` is asked before settings are published, with what the shop opens and what it closes by name. Each reason stands at the row of the way, or at the assignment where the account is not divided. So an assignment ticks only ways its account has; moving a gateway leaves the others out by itself.
+
+**Links of a provider.** `MakesPaymentLinks::link()`, called with `AsksTheProvider::startAsALink($attemptId, $endsAt, $notifyAt)` in place of `start()`; `makesLinks($gateway)` says whether it can. It is sent once, lives no longer than what is paid for is held, and is in `Attempt::$shown`. `EndsWhatWaits` ends it like the rest. No door calls it yet.
+
 **Giving back.** `givesBackWhole` and `givesNothingBack` in the description name ways or programmes. What cannot go back is written down with `GivesMoneyBack::claim()`: nothing is sent and nothing counts as given back. A person closes it with `settleClaim()` and a paper.
 
 ## What was measured
@@ -115,6 +121,7 @@ First step for whoever goes on: run `tests/Feature/PaymentEngine/Engine` on both
 - **Connectors**: throw where there was no answer, and the engine writes "unknown". Answer `FAILED` from `find()` only where the provider says for certain that it has no such payment. `fixesTheAmount` and `tellsOurReference` in the description are promises, each with its official source.
 - **Connectors, amounts**: `least` and `greatest` beside `places` and `step` in `currencies` are amounts as text, and leave the gateway out under or over them. Where the smallest coin depends on the account, implement `CountsAsItsAccount` beside `PaymentConnector`. An answer that says COLLECTED and names no amount or currency waits for a person, unless `fixesTheAmount` is promised.
 - **Connectors, ways**: read `$attempt->route->way`; null is an attempt without one. Answer `shown` with what the customer pays with outside the shop, and `endsAt` with its offset. Implement `AsksAboutPlans` and `EndsWhatWaits` beside `PaymentConnector`. `$attempt->paysFrom` is there in `start()` alone: put it in no log, no `keep` and no `said`. `onlyCurrency` is for a provider that deals in one currency and never names it.
+- **Panel, accounts**: show and check a field only where `CredentialField::isOf($region)` is true for the region of the account. `MerchantAccounts::missing()` does so already.
 - **Panel, ways**: `SettingsDocument::WAY_KEY` and `PLACE_KEY` name a row. Problems may name `ways.N` and `places.N`. `ListsWaysToPay::listWith()` is the preview; every exclusion has a reason and, in a list, its `way`. Claims are `payment_attempt_refunds` in the state `claimed`.
 - **Doors, ways**: after `generate_link()` go to the address it answers and look at no number of your own: it may be the one of a payment that waits already. Draw `Attempt::$shown`; `RoutingOffer::$isShown` is for the product and the basket alone.
 - **Doors, contracts**: `PaymentContext` takes `goods` (product ids; an empty list for a wallet), `order`, `site` and `displayCurrency`. Name them by their names: what is not passed is unknown, and a contract that limits goods then leaves the gateway out. The start of a payment fills them itself.
