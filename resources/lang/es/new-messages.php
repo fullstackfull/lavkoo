@@ -25140,4 +25140,9 @@ return [
 	'days_the_company_promises' => 'Días que promete la empresa',
 	'a_term_left_empty_is_not_known' => 'Déjelo vacío si el contrato no lo dice.',
 	'refused_term_not_above_zero' => 'Esta cifra debe ser un número mayor que cero.',
+	'delivery_share_not_decided' => 'Sin decidir',
+	'delivery_share_by_value' => 'Según el valor de los productos',
+	'delivery_share_by_weight' => 'Según el peso',
+	'delivery_share_by_parcels' => 'A partes iguales entre los paquetes',
+	'delivery_share_on_the_first' => 'Todo en el primer paquete',
 ];

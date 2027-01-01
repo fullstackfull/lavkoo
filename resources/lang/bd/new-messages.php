@@ -17962,4 +17962,9 @@ return [
 	'days_the_company_promises' => 'কোম্পানি যত দিনের প্রতিশ্রুতি দেয়',
 	'a_term_left_empty_is_not_known' => 'চুক্তিতে না থাকলে খালি রাখুন।',
 	'refused_term_not_above_zero' => 'এই সংখ্যাটি শূন্যের বেশি হতে হবে।',
+	'delivery_share_not_decided' => 'ঠিক করা হয়নি',
+	'delivery_share_by_value' => 'পণ্যের মূল্য অনুযায়ী',
+	'delivery_share_by_weight' => 'ওজন অনুযায়ী',
+	'delivery_share_by_parcels' => 'সব পার্সেলে সমানভাবে',
+	'delivery_share_on_the_first' => 'পুরোটা প্রথম পার্সেলে',
 ];

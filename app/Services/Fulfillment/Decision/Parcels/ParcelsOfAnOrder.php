@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Decision\Parcels;
 
+use App\Enums\Fulfillment\DeliveryShare;
 use App\Enums\Fulfillment\HowItIsPaid;
 use App\Models\Order;
 use App\Models\ProviderFulfillmentItem;
@@ -131,11 +132,13 @@ final class ParcelsOfAnOrder
                 default => HowItIsPaid::Paid,
             },
             owed: $isCash && $order->payment_status !== 'paid' ? max(0.0, (float) $order->order_amount - $paid) : 0.0,
-            delivery: (float) $order->shipping_cost,
+            // A delivery the shop gave away is written with its price and taken off again beside it.
+            delivery: max(0.0, (float) $order->shipping_cost - ($order->is_shipping_free ? (float) $order->extra_discount : 0.0)),
             customerId: $order->is_guest ? 0 : (int) $order->customer_id,
             channel: $kept->first()?->channel ?? ($kept->isEmpty() ? FactsOfASale::channelOfTheRequest() : null),
             currency: $this->currency->forOneReading()->forOrder($order),
             influencerShopId: $this->facts->whoBroughtTheOrder((int) $order->id),
+            sharedBy: DeliveryShare::tryFrom((string) $kept->map(static fn (WhoShipsDecision $row): ?string => $row->goods[ParcelOfGoods::SHARED_BY] ?? null)->filter()->first()),
         );
     }
 

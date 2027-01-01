@@ -4,12 +4,15 @@ namespace App\Services\Fulfillment\Decision\Parcels;
 
 use App\Models\OtoGoodsKind;
 use App\Models\PackingUnit;
+use App\Models\ShippingAddress;
 use App\Models\ShippingZone;
+use App\Models\User;
 use App\Services\Commerce\SegmentResolver;
 use App\Services\Marketplace\ShippingRateService;
 use App\Services\Profiles\Credit\OrderCredit;
 use App\Services\Settings\TablesOfTheShop;
 use App\Services\Shipping\DestinationCountryCode;
+use App\Utils\OrderManager;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -81,12 +84,16 @@ final class FactsTheShopHolds
         return $this->tables->has(self::CREDITS) ? (int) DB::table(self::CREDITS)->where('order_id', $orderId)->orderByDesc('touched_at')->orderByDesc('id')->value('profile_id') : 0;
     }
 
-    /** The same for a basket, out of the request its customer makes. */
-    public function whoBringsTheBasket(): int
+    /**
+     * The same for a basket, out of the request its customer makes: the one its order will be credited to, who is never the buyer.
+     *
+     * @param string|null $coupon the one that counts for this basket
+     */
+    public function whoBringsTheBasket(?string $coupon, ?ShippingAddress $address, int $customerId): int
     {
-        $coupon = request()->input('coupon_code') ?? (request()->hasSession() ? session('coupon_code') : null);
-
-        return (int) ($this->credit->toKeep(request(), is_scalar($coupon) ? (string) $coupon : null)[OrderCredit::KEPT_WITH_A_PAYMENT_AS]['profile_id'] ?? 0);
+        return $this->credit->wouldBeWrittenFor(request: request(), couponCode: $coupon, buyers: static fn (): array => [
+            $address, ShippingAddress::query()->find(OrderManager::getOrderAddressId(type: 'billing_address')), $customerId === 0 ? null : User::query()->find($customerId, ['email', 'phone']),
+        ]);
     }
 
     /** @return list<string> the groups of customers the shop made, by their keys */

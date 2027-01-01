@@ -6,10 +6,10 @@ Written by `php docs/gcc/tools/build_arabic_reading_sheet.php`, never by hand; `
 how a shop would say it is a `no`. What stands between colons or braces (`:name`, `{code}`) is filled in by the platform and has to stay. Nothing here has been read by a native
 reader yet; whoever reads writes their name, the day and the commit at the foot, and the outcome is recorded in [REVIEW_GATES.md](../REVIEW_GATES.md) under R5.
 
-**What is here.** 21,833 different texts and 169 names of places, each once: everything in Arabic that the platform holds now and
+**What is here.** 21,841 different texts and 169 names of places, each once: everything in Arabic that the platform holds now and
 did not hold at `55e3dd0e`, the last commit before this programme. The keys say which files hold a text: `sa`, `ae` and `ks` are three countries of one language.
 
-**What is not here.** 14,627 places that took a text the platform already had in another Arabic file or under another key (`sa` 2,360, `ae` 8,142, `ks` 4,125): the words are the installation's, and
+**What is not here.** 14,633 places that took a text the platform already had in another Arabic file or under another key (`sa` 2,362, `ae` 8,144, `ks` 4,127): the words are the installation's, and
 only their place is new. Three files hold Arabic that no page shows: `app/Services/Address/AddressCountry.php` (the ways a country's name is written in an old address); `app/Services/Fulfillment/Support/MarketPhone.php` (the Arabic digits of a telephone number); `app/Services/Storefront/AppLanguageCode.php` (what a shop may call its Arabic).
 
 ## 1. Money, tax, law, consent and deletion (3926)
@@ -3557,22 +3557,22 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 3537 | تغيّر العنوان بعد اختيار الشركة. يلزم قرار جديد لهذه الشحنة | The address changed after the company was chosen. Decide again for this parcel | a shared part of the platform | `hold_decision_is_of_another_address` (sa, ae, ks) | | |
 | 3538 | هذه الشركة لا تنقل بضائع المتجر من هنا | This company does not take the shop's own goods here | a shared part of the platform | `this_carrier_takes_no_goods_of_the_shop_here` (sa, ae, ks) | | |
 | 3539 | قد تكون هذه الشحنة محجوزة، لذلك تبقى شركتها وحسابها وخدمتها وسعرها كما هي | This parcel may already be booked, so its company, account, service and price stay as they are | a shared part of the platform | `a_booked_parcel_keeps_its_decision` (sa, ae, ks) | | |
-| 3540 | هذه الشركة تستقبل هذه الخطوة على صفحتها. رتّبها هناك ثم اكتب رقمها هنا | This company takes this step on its own page. Arrange it there and write its number here | a shared part of the platform | `this_company_takes_this_step_on_its_own_page` (sa, ae, ks) | | |
-| 3541 | هذا تبلغ به الشركة من نفسها | The company tells this by itself | a shared part of the platform | `the_company_tells_this_and_nobody_asks_for_it` (sa, ae, ks) | | |
-| 3542 | أُرسل الطلب نفسه ولم يُعرف جوابه بعد. راجع صفحة الشركة وسجّل ما حدث | The same was asked already and the answer is not known yet. Look at the company's page and say what became of it | a shared part of the platform | `the_same_was_asked_and_its_answer_is_not_known_yet` (sa, ae, ks) | | |
-| 3543 | الشركة ترد والمفاتيح صحيحة | The company answers and the keys are right | a shared part of the platform | `entrusted_account_answers` (sa, ae, ks) | | |
-| 3544 | العميل لا يدين بهذا المبلغ | The customer does not owe this amount | a shared part of the platform | `entrusted_cash_is_not_owed` (sa, ae, ks) | | |
-| 3545 | المبلغ المطلوب تحصيله أكبر مما تقبله الشركة للشحنة الواحدة | The cash to collect is more than the company takes for one parcel | a shared part of the platform | `entrusted_cash_is_over_the_limit` (sa, ae, ks) | | |
-| 3546 | الشركة لا ترد الآن | The company does not answer now | a shared part of the platform | `entrusted_company_does_not_answer` (sa, ae, ks) | | |
-| 3547 | الشركة لا تعرف هذا الرقم لهذه الشحنة | The company does not know this number for this parcel | a shared part of the platform | `entrusted_company_does_not_know_the_number` (sa, ae, ks) | | |
-| 3548 | لم تعطِ الشركة بوليصة لهذه الشحنة | The company gave no label for this parcel | a shared part of the platform | `entrusted_company_gave_no_label` (sa, ae, ks) | | |
-| 3549 | هذه الشركة لا تقدم هذه الخدمة من هنا | This company does not offer this from here | a shared part of the platform | `entrusted_company_has_no_such_errand` (sa, ae, ks) | | |
-| 3550 | الشركة تطبع البوليصة بنفسها في مستودعها | The company prints the label itself in its warehouse | a shared part of the platform | `entrusted_company_prints_it_itself` (sa, ae, ks) | | |
-| 3551 | رفضت الشركة | The company refused | a shared part of the platform | `entrusted_company_refused` (sa, ae, ks) | | |
-| 3552 | تعذر الدخول إلى الشركة. راجع المفاتيح. | Signing in to the company failed. Check the keys. | a shared part of the platform | `entrusted_could_not_sign_in` (sa, ae, ks) | | |
-| 3553 | العملة ليست عملة هذا الحساب | The currency is not the currency of this account | a shared part of the platform | `entrusted_currency_is_another` (sa, ae, ks) | | |
-| 3554 | ابحث عن هذا الطلب في لوحة الشركة ثم اكتب رقمه هنا | Look for this one in the panel of the company, then write its number here | a shared part of the platform | `entrusted_errand_is_looked_for_by_hand` (sa, ae, ks) | | |
-| 3555 | تمت تسوية هذا من قبل | This was settled already | a shared part of the platform | `entrusted_errand_is_settled_already` (sa, ae, ks) | | |
+| 3540 | تحصيل مبلغ باقٍ | Collect cash still owed | a name put together in code | `parcel_step_collect_cash` (sa, ae, ks) | | |
+| 3541 | هذه الشركة تستقبل هذه الخطوة على صفحتها. رتّبها هناك ثم اكتب رقمها هنا | This company takes this step on its own page. Arrange it there and write its number here | a shared part of the platform | `this_company_takes_this_step_on_its_own_page` (sa, ae, ks) | | |
+| 3542 | هذا تبلغ به الشركة من نفسها | The company tells this by itself | a shared part of the platform | `the_company_tells_this_and_nobody_asks_for_it` (sa, ae, ks) | | |
+| 3543 | أُرسل الطلب نفسه ولم يُعرف جوابه بعد. راجع صفحة الشركة وسجّل ما حدث | The same was asked already and the answer is not known yet. Look at the company's page and say what became of it | a shared part of the platform | `the_same_was_asked_and_its_answer_is_not_known_yet` (sa, ae, ks) | | |
+| 3544 | الشركة ترد والمفاتيح صحيحة | The company answers and the keys are right | a shared part of the platform | `entrusted_account_answers` (sa, ae, ks) | | |
+| 3545 | العميل لا يدين بهذا المبلغ | The customer does not owe this amount | a shared part of the platform | `entrusted_cash_is_not_owed` (sa, ae, ks) | | |
+| 3546 | المبلغ المطلوب تحصيله أكبر مما تقبله الشركة للشحنة الواحدة | The cash to collect is more than the company takes for one parcel | a shared part of the platform | `entrusted_cash_is_over_the_limit` (sa, ae, ks) | | |
+| 3547 | الشركة لا ترد الآن | The company does not answer now | a shared part of the platform | `entrusted_company_does_not_answer` (sa, ae, ks) | | |
+| 3548 | الشركة لا تعرف هذا الرقم لهذه الشحنة | The company does not know this number for this parcel | a shared part of the platform | `entrusted_company_does_not_know_the_number` (sa, ae, ks) | | |
+| 3549 | لم تعطِ الشركة بوليصة لهذه الشحنة | The company gave no label for this parcel | a shared part of the platform | `entrusted_company_gave_no_label` (sa, ae, ks) | | |
+| 3550 | هذه الشركة لا تقدم هذه الخدمة من هنا | This company does not offer this from here | a shared part of the platform | `entrusted_company_has_no_such_errand` (sa, ae, ks) | | |
+| 3551 | الشركة تطبع البوليصة بنفسها في مستودعها | The company prints the label itself in its warehouse | a shared part of the platform | `entrusted_company_prints_it_itself` (sa, ae, ks) | | |
+| 3552 | رفضت الشركة | The company refused | a shared part of the platform | `entrusted_company_refused` (sa, ae, ks) | | |
+| 3553 | تعذر الدخول إلى الشركة. راجع المفاتيح. | Signing in to the company failed. Check the keys. | a shared part of the platform | `entrusted_could_not_sign_in` (sa, ae, ks) | | |
+| 3554 | العملة ليست عملة هذا الحساب | The currency is not the currency of this account | a shared part of the platform | `entrusted_currency_is_another` (sa, ae, ks) | | |
+| 3555 | ابحث عن هذا الطلب في لوحة الشركة ثم اكتب رقمه هنا | Look for this one in the panel of the company, then write its number here | a shared part of the platform | `entrusted_errand_is_looked_for_by_hand` (sa, ae, ks) | | |
 | 3556 | لا يُدفع ولا يُستلم مال عند الباب في هذه العملية | No money is given or taken with this at the door | a shared part of the platform | `entrusted_errand_moves_no_money` (sa, ae, ks) | | |
 | 3557 | لم يُرسل شيء إلى الشركة | Nothing was sent to the company | a shared part of the platform | `entrusted_errand_was_not_sent` (sa, ae, ks) | | |
 | 3558 | لم تُجهَّز هذه الشحنة لهذه الشركة | This parcel was not prepared for this company | a shared part of the platform | `entrusted_parcel_was_not_planned` (sa, ae, ks) | | |
@@ -3945,7 +3945,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 3925 | 'withdraw_method' => 'طريقة السحب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
 | 3926 | 'withdraw_method_id' => 'طريقة السحب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
 
-## 2. Everything else (17907)
+## 2. Everything else (17915)
 
 | # | Arabic | English | Shown in | Key and files | Right? | Better words |
 |---:|---|---|---|---|---|---|
@@ -15348,7 +15348,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 15323 | يُحفظ الخطأ :time. | An error is kept for :time. | the panel of the platform | `an_error_is_kept_for_:time` (sa, ae, ks) | | |
 | 15324 | لم تُجب خدمة خارجية | An outside service did not answer | a shared part of the platform | `an_outside_service_did_not_answer` (sa, ae, ks) | | |
 | 15325 | أُجيب عنها كما يجب | Answered well | the panel of the platform | `answered_well` (sa, ae, ks) | | |
-| 15326 | وصل متأخرًا | Arrived late | the panel of the platform | `arrived_late` (sa, ae, ks) | | |
+| 15326 | وصل متأخرًا | Arrived late / It came late | the panel of the platform | `arrived_late` (sa, ae, ks)<br>`why_it_comes_back_late_delivery` (sa, ae, ks) | | |
 | 15327 | في التخزين المؤقت | At the cache | the panel of the platform | `at_the_cache` (sa, ae, ks) | | |
 | 15328 | عند البوابة | At the gate | the panel of the platform | `at_the_gate` (sa, ae, ks) | | |
 | 15329 | عند الطابور | At the queue | the panel of the platform | `at_the_line_of_work` (sa, ae, ks) | | |
@@ -20241,1795 +20241,1803 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 20216 | استلام من المستودع | Pickup | a name put together in code | `parcel_step_pickup` (sa, ae, ks) | | |
 | 20217 | تغيير موعد الاستلام | Change of pickup | a name put together in code | `parcel_step_pickup_change` (sa, ae, ks) | | |
 | 20218 | استبدال | Exchange | a name put together in code | `parcel_step_exchange` (sa, ae, ks) | | |
-| 20219 | محاولة تسليم لم تنجح | Failed delivery try | a name put together in code | `parcel_step_failed_try` (sa, ae, ks) | | |
-| 20220 | مغلق وصالح للبيع | Sealed, can be sold | a name put together in code | `returned_goods_sealed` (sa, ae, ks) | | |
-| 20221 | تالف | Damaged | a name put together in code | `returned_goods_damaged` (sa, ae, ks)<br>`goods_state_damaged` (sa, ae, ks) | | |
-| 20222 | منتهي الصلاحية | Expired | a name put together in code | `returned_goods_expired` (sa, ae, ks) | | |
-| 20223 | لا يُرجع إلا ما تم تسليمه | Only what was delivered can be brought back | a shared part of the platform | `only_what_was_delivered_comes_back` (sa, ae, ks) | | |
-| 20224 | الاستلام لشحنة محجوزة لم تغادر بعد | A pickup is for a booked parcel that has not left yet | a shared part of the platform | `a_pickup_is_for_a_booked_parcel_that_has_not_left` (sa, ae, ks) | | |
-| 20225 | موعد الاستلام محدد بالفعل. يمكن تغييره فقط | A pickup is arranged already. Change that one | a shared part of the platform | `a_pickup_stands_already_and_can_only_be_changed` (sa, ae, ks) | | |
-| 20226 | لا يوجد موعد استلام لتغييره | There is no pickup to change | a shared part of the platform | `there_is_no_pickup_to_change` (sa, ae, ks) | | |
-| 20227 | هذه القطع ليست لدى العميل أو في طريق العودة | These units are not with the customer, or are on their way back | a shared part of the platform | `these_units_are_not_with_the_customer` (sa, ae, ks) | | |
-| 20228 | لم يبقَ من هذه الشحنة ما يُرجع | Nothing of this parcel is left to bring back | a shared part of the platform | `nothing_of_this_parcel_is_left_to_bring_back` (sa, ae, ks) | | |
-| 20229 | حدّد حالة كل قطعة عادت | Say of every unit that came back how it is | a shared part of the platform | `say_of_every_unit_that_came_back_how_it_is` (sa, ae, ks) | | |
-| 20230 | تغيّر الحساب أثناء تسجيل الدخول. حاول مرة أخرى. | The account was changed while it was signing in. Try again. | a shared part of the platform | `entrusted_account_changed_meanwhile` (sa, ae, ks) | | |
-| 20231 | هذا الحساب لدولة غير دولة الطلب | This account is for another country than the order | a shared part of the platform | `entrusted_account_is_of_another_country` (sa, ae, ks) | | |
-| 20232 | العنوان قصير ولا يكفي المندوب للوصول إلى الباب | The address is too short for a courier to find the door | a shared part of the platform | `entrusted_address_is_too_short` (sa, ae, ks) | | |
-| 20233 | طُلب مندوب لهذا المكان في ذلك اليوم من قبل | A courier was already asked to come to this place on that day | a shared part of the platform | `entrusted_courier_was_asked_for_that_day` (sa, ae, ks) | | |
-| 20234 | اختر اليوم أو يومًا بعده | Choose today or a later day | a shared part of the platform | `entrusted_day_is_not_right` (sa, ae, ks) | | |
-| 20235 | لا يمكن قراءة هذا الملف. استخدم ملف CSV بترميز UTF-8 حتى 5 ميجابايت. | This file cannot be read. Use a CSV file in UTF-8, up to 5 MB. | a shared part of the platform | `entrusted_file_cannot_be_read` (sa, ae, ks) | | |
-| 20236 | ينقص الملف عمود | The file lacks a column | a shared part of the platform | `entrusted_file_has_no_column` (sa, ae, ks) | | |
-| 20237 | سطر في الملف ناقص أو غير صحيح | A line of the file is not complete or not right | a shared part of the platform | `entrusted_file_line_is_not_complete` (sa, ae, ks) | | |
-| 20238 | الحساب يسجّل الدخول الآن. حاول بعد لحظات. | The account is signing in. Try again in a moment. | a shared part of the platform | `entrusted_is_signing_in` (sa, ae, ks) | | |
-| 20239 | مفاتيح هذا الحساب غير مكتملة | The keys of this account are not complete | a shared part of the platform | `entrusted_key_is_missing` (sa, ae, ks) | | |
-| 20240 | لا توجد بضاعة للمتجر لدى هذه الخدمة | No goods of the shop are kept with this service | a shared part of the platform | `entrusted_no_goods_stand_there` (sa, ae, ks) | | |
-| 20241 | لا توجد بوليصة لشحنة انتهت | There is no label for a parcel that has come to its end | a shared part of the platform | `entrusted_no_label_after_the_end` (sa, ae, ks) | | |
-| 20242 | لا يوجد هذا المنتج أو هذا النوع منه | There is no such product or variant | a shared part of the platform | `entrusted_no_such_product` (sa, ae, ks) | | |
-| 20243 | لم يبقَ في هذا الطلب ما يُرسل | Nothing of this order is left to send | a shared part of the platform | `entrusted_nothing_left_to_send` (sa, ae, ks) | | |
-| 20244 | لم يبقَ في هذه الشحنة ما يُسترجع | Nothing of this parcel is left to take back | a shared part of the platform | `entrusted_nothing_left_to_take_back` (sa, ae, ks) | | |
-| 20245 | لا توجد شحنة محجوزة تنتظر في هذا المكان | No booked parcel waits at this place | a shared part of the platform | `entrusted_nothing_waits_there` (sa, ae, ks) | | |
-| 20246 | هذا الرقم ناقص أو تتم متابعته من قبل | This number is missing or already followed | a shared part of the platform | `entrusted_number_is_followed_already` (sa, ae, ks) | | |
-| 20247 | تغيّر الطلب في هذه الأثناء. راجعه مرة أخرى. | The order changed meanwhile. Look at it again. | a shared part of the platform | `entrusted_order_changed_meanwhile` (sa, ae, ks) | | |
-| 20248 | الطلب غير جاهز للإرسال | The order is not ready to be sent | a shared part of the platform | `entrusted_order_is_not_ready` (sa, ae, ks) | | |
-| 20249 | لم تصل هذه الشحنة إلى العميل بعد | This parcel was not delivered to the customer yet | a shared part of the platform | `entrusted_parcel_is_not_with_the_customer` (sa, ae, ks) | | |
-| 20250 | اختر المكان الذي يأتي إليه المندوب | Choose the place the courier comes to | a shared part of the platform | `entrusted_pickup_place_is_missing` (sa, ae, ks) | | |
-| 20251 | اختر السبب | Choose the reason | a shared part of the platform | `entrusted_reason_is_missing` (sa, ae, ks) | | |
-| 20252 | العنوان بدون اسم مستلم | The address has no name of a receiver | a name put together in code | `entrusted_receiver_has_no_name` (sa, ae, ks) | | |
-| 20253 | هذا الرمز لمنتج آخر أو تمت مطابقته من قبل | This code belongs to another product or is matched already | a shared part of the platform | `entrusted_sku_belongs_to_another_product` (sa, ae, ks) | | |
-| 20254 | هذه الكمية غير متاحة | This quantity is not free to be used | a shared part of the platform | `entrusted_units_are_not_free` (sa, ae, ks) | | |
-| 20255 | لا تسمح بوسطة بفتح الشحنة إلا مع صور للمنتجات، ولا يمكن إرسالها من هنا بعد | Bosta lets a parcel be opened only with pictures of the goods, which cannot be sent from here yet | a shared part of the platform | `bosta_opening_needs_pictures` (sa, ae, ks) | | |
-| 20256 | اكتب أولًا رمز فليكستوك لهذا الطلب. تجده في بوابة فليكستوك ويبدأ بـ FTT. | Write the Flextock code of this order first. It is in the Flextock portal and begins with FTT. | a shared part of the platform | `flextock_code_is_needed` (sa, ae, ks) | | |
-| 20257 | حدّد أولًا من يوصل حسب العقد مع فليكستوك: فليكستوك أو المتجر | Say first who delivers under the contract with Flextock: Flextock or the shop | a shared part of the platform | `flextock_contract_does_not_say_who_delivers` (sa, ae, ks) | | |
-| 20258 | فليكستوك توصل هذا بنفسها، فلا يُذكر ناقل آخر | Flextock delivers this itself, so no other courier is named | a shared part of the platform | `flextock_delivers_itself` (sa, ae, ks) | | |
-| 20259 | لم تُقرأ بعد قائمة المدن والمناطق من فليكستوك | The list of cities and areas from Flextock was not read in yet | a shared part of the platform | `flextock_list_of_places_was_not_read_in` (sa, ae, ks) | | |
-| 20260 | اكتب رمز الناقل ورقم بوليصة المتجر، أحرف إنجليزية وأرقام فقط | Write the courier code and the waybill number of the shop, letters and digits only | a shared part of the platform | `flextock_needs_the_waybill_of_the_shop` (sa, ae, ks) | | |
-| 20261 | تحتاج فليكستوك إلى رمز من 3 إلى 100 حرف واسم من 3 إلى 200 حرف وصورة | Flextock needs a code of 3 to 100 letters, a name of 3 to 200, and a picture | a shared part of the platform | `flextock_product_facts_do_not_fit` (sa, ae, ks) | | |
-| 20262 | ما أرسله المتجر مع ناقله يسترجعه المتجر بنفسه | Goods the shop sent with its own courier are taken back by the shop | a shared part of the platform | `flextock_return_by_the_shop_is_closed` (sa, ae, ks) | | |
-| 20263 | التخزين والتجهيز | Storage and packing | a name put together in code | `entrusted_service_fulfilment` (sa, ae, ks) | | |
-| 20264 | استجابة التتبع | Tracking response | a name put together in code | `field_map_tracking` (sa, ae, ks) | | |
-| 20265 | هذا العنوان لفرع آخر من M5AZN. لم يُرسل شيء: مفاتيح هذا الحساب لا تذهب إلا إلى فرعه. | This address belongs to another M5AZN branch. Nothing was sent: the keys of this account go only to its own branch. | a shared part of the platform | `m5azn_address_is_of_another_branch` (sa, ae, ks) | | |
-| 20266 | لا يوجد بعد طلب لهذا الحساب برقم من M5AZN، فلا تتبع يُقرأ. | No order of this account has an M5AZN number yet, so there is no tracking to read. | a shared part of the platform | `m5azn_no_order_to_ask_the_tracking_of` (sa, ae, ks) | | |
-| 20267 | أرامكس لا تتيح إلغاء الشحنة بطلب من هنا. تواصل معهم لإلغائها | Aramex has no request that cancels a shipment. Ask them to cancel it | a shared part of the platform | `aramex_cancels_no_shipment_by_request` (sa, ae, ks) | | |
-| 20268 | لا يمكن سؤال أرامكس عن الشحنة بدون رقمها، فابحث عنها عندهم | Aramex cannot be asked about a shipment without its number, so look for it there | a shared part of the platform | `aramex_cannot_be_asked_without_a_number` (sa, ae, ks) | | |
-| 20269 | أرامكس لم تعطِ رقمًا للشحنة | Aramex gave no number for the shipment | a shared part of the platform | `aramex_gives_no_number` (sa, ae, ks) | | |
-| 20270 | الحساب يعمل ويرد | The account answers | a shared part of the platform | `direct_account_answers` (sa, ae, ks) | | |
-| 20271 | تغيرت بيانات الحساب بعد تجهيز الشحنة، فجهّزها من جديد | The account changed after this parcel was planned, so plan it again | a shared part of the platform | `direct_account_changed_meanwhile` (sa, ae, ks) | | |
-| 20272 | بيانات الحساب ناقصة | The account is not complete | a shared part of the platform | `direct_account_is_not_complete` (sa, ae, ks) | | |
-| 20273 | شركة الشحن لا ترد الآن | The carrier does not answer now | a shared part of the platform | `direct_carrier_does_not_answer` (sa, ae, ks) | | |
-| 20274 | شركة الشحن لا تصل إلى هذا العنوان | The carrier does not come to this address | a shared part of the platform | `direct_carrier_does_not_come_there` (sa, ae, ks) | | |
-| 20275 | رفضت شركة الشحن الطلب | The carrier refused the request | a shared part of the platform | `direct_carrier_refused` (sa, ae, ks) | | |
-| 20276 | مدينة العنوان غير مربوطة بمدينة عند شركة الشحن | The city of the address is not linked to a city of the carrier | a shared part of the platform | `direct_city_is_not_linked` (sa, ae, ks) | | |
-| 20277 | تعذرت قراءة الملف | The file cannot be read | a shared part of the platform | `direct_file_cannot_be_read` (sa, ae, ks) | | |
-| 20278 | الملف غير موجود أو كبير جدًا | The file is missing or too large | a shared part of the platform | `direct_file_is_too_large` (sa, ae, ks) | | |
-| 20279 | أعمدة ناقصة في الملف | The file lacks columns | a shared part of the platform | `direct_file_lacks_columns` (sa, ae, ks) | | |
-| 20280 | تم اعتماد هذا الملف من قبل | This file was taken in already | a shared part of the platform | `direct_file_was_taken_already` (sa, ae, ks) | | |
-| 20281 | تغير الطلب أثناء التجهيز، فأعد المحاولة | The order changed meanwhile, so try again | a shared part of the platform | `direct_order_changed_meanwhile` (sa, ae, ks) | | |
-| 20282 | لا توجد هذه الخدمة في هذا الحساب | This account has no such service | a shared part of the platform | `direct_this_account_has_no_such_service` (sa, ae, ks) | | |
-| 20283 | لم يُطلب حضور المندوب | The courier was not asked to come | a shared part of the platform | `direct_this_visit_was_not_asked_for` (sa, ae, ks) | | |
-| 20284 | اكتب عند المكان متى تكون الطرود جاهزة ومتى يغلق | Write at the place from when its parcels are ready and when it closes | a shared part of the platform | `direct_this_place_has_no_hours` (sa, ae, ks) | | |
-| 20285 | هذا الطلب منتهٍ ولا يُرسل | This order is finished and is not sent | a name put together in code | `direct_refuses_a_finished_order` (sa, ae, ks) | | |
-| 20286 | هذا بيع من الكاشير ولا يُشحن | This is a sale at the till and is not shipped | a name put together in code | `direct_refuses_a_sale_at_the_till` (sa, ae, ks) | | |
-| 20287 | الطلب مع مندوب أو شركة أخرى | Another courier holds this order | a name put together in code | `direct_refuses_an_order_another_courier_holds` (sa, ae, ks) | | |
-| 20288 | هذا الطلب من منصة بيع وهي التي تشحنه | This order came from a sales channel, which ships it | a name put together in code | `direct_refuses_an_order_of_a_sales_channel` (sa, ae, ks) | | |
-| 20289 | أوقات الاستلام غير صحيحة | The pickup hours are not right | a shared part of the platform | `direct_these_hours_do_not_fit` (sa, ae, ks) | | |
-| 20290 | هذه الشحنات لا يمكن طلب مندوب لها معًا | A courier cannot be asked for these parcels together | a shared part of the platform | `direct_these_parcels_cannot_be_collected` (sa, ae, ks) | | |
-| 20291 | هذه الخدمة مغلقة في الحساب | This is switched off for the account | a shared part of the platform | `direct_this_ability_is_closed` (sa, ae, ks) | | |
-| 20292 | هذا الرقم لشحنة أخرى | This number belongs to another shipment | a shared part of the platform | `direct_this_number_belongs_to_another` (sa, ae, ks) | | |
-| 20293 | لم يتم تجهيز هذه الشحنة لشركة الشحن | This parcel was not planned for the carrier | a shared part of the platform | `direct_this_parcel_was_not_planned` (sa, ae, ks) | | |
-| 20294 | هذا المكان يصدر بوليصته بنفسه ولا يقبل بوليصتنا | This place makes its own waybill and does not accept ours | a shared part of the platform | `direct_this_place_makes_its_own_waybill` (sa, ae, ks) | | |
-| 20295 | الشحن بين هذين البلدين مغلق في الحساب | Shipping on this route is closed for the account | a shared part of the platform | `direct_this_road_is_closed` (sa, ae, ks) | | |
-| 20296 | لا يمكن إلغاء زيارة المندوب هذه | This pickup cannot be called off | a shared part of the platform | `direct_this_visit_cannot_be_called_off` (sa, ae, ks) | | |
-| 20297 | تم إرسال هذا الطلب من قبل وننتظر الرد | This was asked for already and waits for an answer | a shared part of the platform | `direct_this_was_asked_already` (sa, ae, ks) | | |
-| 20298 | بانتظار التأكد من حجز الشحنة، ولن تُرسل مرة أخرى | Waiting for the booking to be confirmed. It is not sent again | a shared part of the platform | `direct_waits_for_the_booking_to_be_confirmed` (sa, ae, ks) | | |
-| 20299 | وزن المنتج غير معروف | The weight of the product is not known | a shared part of the platform | `direct_weight_is_not_known` (sa, ae, ks) | | |
-| 20300 | مايلرز غير مربوطة، والعمل معها يدوي بالملفات | Mylerz is not connected. It is worked with by hand, in files | a shared part of the platform | `mylerz_is_not_connected` (sa, ae, ks) | | |
-| 20301 | الإرجاع مع مايلرز ينتظر الاتفاق معهم | Returns with Mylerz wait for the contract | a shared part of the platform | `mylerz_returns_wait_for_the_contract` (sa, ae, ks) | | |
-| 20302 | عنوان بيئة تجريبية وحساب تجريبي | The address of a test system and a test account | a shared part of the platform | `mylerz_ask_test_address` (sa, ae, ks) | | |
-| 20303 | مستند الربط وعنوان كل طلب | The interface document and the address of each request | a shared part of the platform | `mylerz_ask_way_of_calling` (sa, ae, ks) | | |
-| 20304 | طريقة الدخول ومدة صلاحيتها | The way to sign in and how long it lasts | a name put together in code | `mylerz_ask_sign_in` (sa, ae, ks) | | |
-| 20305 | بيانات الشحنة المطلوبة وحدودها | The fields of a parcel and their limits | a name put together in code | `mylerz_ask_fields_of_a_parcel` (sa, ae, ks) | | |
-| 20306 | البحث عن الشحنة برقمنا ومنع التكرار | Finding a parcel by our reference, and refusing a repeat | a name put together in code | `mylerz_ask_own_reference` (sa, ae, ks) | | |
-| 20307 | قائمة الأخطاء ومعنى كل خطأ | The list of errors and what each means | a name put together in code | `mylerz_ask_errors` (sa, ae, ks) | | |
-| 20308 | قائمة حالات الشحنة ومعنى كل حالة | The list of parcel states and what each means | a name put together in code | `mylerz_ask_events` (sa, ae, ks) | | |
-| 20309 | كيف تصل إشعاراتهم وكيف نتأكد أنها منهم | How their notices arrive and how they are proved theirs | a name put together in code | `mylerz_ask_proof_of_events` (sa, ae, ks) | | |
-| 20310 | قائمة المحافظات والمدن والمناطق بأرقامها | The list of governorates, cities and areas with their codes | a name put together in code | `mylerz_ask_cities` (sa, ae, ks) | | |
-| 20311 | أنواع الخدمة ورمز كل خدمة | The services and the code of each | a name put together in code | `mylerz_ask_services` (sa, ae, ks) | | |
-| 20312 | شكل البوليصة وطريقة طباعتها | The waybill paper and how it is printed | a name put together in code | `mylerz_ask_labels` (sa, ae, ks) | | |
-| 20313 | طلب المندوب ومواعيده وإلغاؤه | Asking for a pickup, its hours and calling it off | a name put together in code | `mylerz_ask_pickup` (sa, ae, ks) | | |
-| 20314 | إلغاء الشحنة وحتى أي مرحلة | Cancelling a parcel, and until which step | a name put together in code | `mylerz_ask_cancelling` (sa, ae, ks) | | |
-| 20315 | الإرجاع والاستبدال والتسليم الجزئي | Returns, exchange and part delivery | a name put together in code | `mylerz_ask_returns` (sa, ae, ks) | | |
-| 20316 | عدد الطلبات المسموح في الدقيقة | How many requests are allowed in a minute | a name put together in code | `mylerz_ask_limits` (sa, ae, ks) | | |
-| 20317 | نموذج الملف المعتمد عندهم لرفع الشحنات | Their own file template for uploading parcels | a name put together in code | `mylerz_ask_file_template` (sa, ae, ks) | | |
-| 20318 | أرقام البوالص | Waybill numbers | a name put together in code | `direct_file_waybills` (sa, ae, ks) | | |
-| 20319 | حالات الشحنات | States of parcels | a name put together in code | `direct_file_steps` (sa, ae, ks) | | |
-| 20320 | كشف التحصيل | Collection statement / Collection statements | a name put together in code | `direct_file_statement` (sa, ae, ks)<br>`capability_statements` (sa, ae, ks) | | |
-| 20321 | شحنة غير معروفة | Unknown parcel | a name put together in code | `direct_row_unknown_parcel` (sa, ae, ks) | | |
-| 20322 | يتعارض مع بيانات الشحنة | Conflicts with the parcel | a name put together in code | `direct_row_conflict` (sa, ae, ks) | | |
-| 20323 | بيانات غير واضحة | Cannot be read | a name put together in code | `direct_row_unreadable` (sa, ae, ks) | | |
-| 20324 | إصدار البوالص | Booking shipments | a name put together in code | `capability_booking` (sa, ae, ks) | | |
-| 20325 | طلب المندوب للاستلام | Pickup requests | a name put together in code | `capability_pickup` (sa, ae, ks) | | |
-| 20326 | إرجاع الشحنات | Returns | a name put together in code | `capability_returning` (sa, ae, ks) | | |
-| 20327 | إلغاء الشحنة | Cancelling a shipment | a name put together in code | `capability_cancel_shipment` (sa, ae, ks) | | |
-| 20328 | الإشعارات التلقائية | Automatic notices | a name put together in code | `capability_notices` (sa, ae, ks) | | |
-| 20329 | لا يوجد طلب لإلغاء الشحنة | No cancel-shipment call | a name put together in code | `doc_gap_cancel_shipment` (sa, ae, ks) | | |
-| 20330 | لا يمكن البحث عن الشحنة برقمنا | No search by our own reference | a name put together in code | `doc_gap_search_by_own_reference` (sa, ae, ks) | | |
-| 20331 | لا توجد إشعارات تلقائية | No automatic notices | a name put together in code | `doc_gap_notices` (sa, ae, ks) | | |
-| 20332 | لا يوجد طلب لقراءة كشف التحصيل | No call to read the collection statement | a name put together in code | `doc_gap_statement_of_collection` (sa, ae, ks) | | |
-| 20333 | معاني رموز المتابعة غير مذكورة | The meanings of the tracking codes are not listed | a name put together in code | `doc_gap_list_of_tracking_codes` (sa, ae, ks) | | |
-| 20334 | عنوان البيئة التجريبية غير مذكور | The address of the test system is not stated | a name put together in code | `doc_gap_test_address` (sa, ae, ks) | | |
-| 20335 | لا توجد طريقة ربط منشورة للتجار | No published interface for merchants | a name put together in code | `doc_gap_public_interface` (sa, ae, ks) | | |
-| 20336 | شحن وتجهيز — توصل طرودك، وتخزن بضاعتك وتجهزها إذا نص عقدها على ذلك. | Shipping and fulfilment — delivers your parcels, and can hold and prepare your goods where its contract says so. | a name put together in code | `provider_role_shipping_and_fulfilment` (sa, ae, ks) | | |
-| 20337 | مركز تجهيز — يخزن بضاعتك ويجهز طلباتك. | Fulfilment centre — holds your goods and prepares your orders. | a name put together in code | `provider_role_fulfilment_center` (sa, ae, ks) | | |
-| 20338 | توريد البضاعة | Supplies the goods | a name put together in code | `carrier_role_supply` (sa, ae, ks) | | |
-| 20339 | تخزين البضاعة | Stores the goods | a name put together in code | `carrier_role_storage` (sa, ae, ks) | | |
-| 20340 | استلام البضاعة في المستودع | Receives goods into the store | a name put together in code | `carrier_role_receiving` (sa, ae, ks) | | |
-| 20341 | جرد المخزون | Counts the stock | a name put together in code | `carrier_role_counting` (sa, ae, ks) | | |
-| 20342 | حجز البضاعة للطلب | Sets goods aside for an order | a name put together in code | `carrier_role_reserving` (sa, ae, ks) | | |
-| 20343 | التجهيز والتغليف | Prepares and packs | a name put together in code | `carrier_role_packing` (sa, ae, ks) | | |
-| 20344 | التوصيل داخل البلد | Delivers inside the country | a name put together in code | `carrier_role_delivery_inside` (sa, ae, ks) | | |
-| 20345 | التوصيل إلى بلد آخر | Delivers to another country | a name put together in code | `carrier_role_delivery_abroad` (sa, ae, ks) | | |
-| 20346 | استلام الطرود منك | Fetches parcels from you | a name put together in code | `carrier_role_pickup` (sa, ae, ks) | | |
-| 20347 | تتبع الطرد | Tells where a parcel is / Follow a parcel | a name put together in code | `carrier_role_tracking` (sa, ae, ks)<br>`carrier_operation_track` (sa, ae, ks) | | |
-| 20348 | إرجاع الطرود | Brings parcels back | a name put together in code | `carrier_role_returning` (sa, ae, ks) | | |
-| 20349 | استبدال طرد بآخر | Exchanges one parcel for another | a name put together in code | `carrier_role_exchanging` (sa, ae, ks) | | |
-| 20350 | قراءة كشوف الحساب | Gives its statements of account | a name put together in code | `carrier_role_reading_statements` (sa, ae, ks) | | |
-| 20351 | فحص الحساب | Check the account | a name put together in code | `carrier_operation_check_account` (sa, ae, ks) | | |
-| 20352 | قراءة قائمة المنتجات | Read the catalogue | a name put together in code | `carrier_operation_read_catalogue` (sa, ae, ks) | | |
-| 20353 | قراءة الأماكن | Read the places | a name put together in code | `carrier_operation_read_places` (sa, ae, ks) | | |
-| 20354 | جلب بوليصة طرد محجوز | Fetch the label of a booked parcel | a name put together in code | `carrier_operation_read_label` (sa, ae, ks) | | |
-| 20355 | قراءة الكشوف | Read the statements | a name put together in code | `carrier_operation_read_statements` (sa, ae, ks) | | |
-| 20356 | إرسال بيانات البضاعة | Send the goods data | a name put together in code | `carrier_operation_write_goods` (sa, ae, ks) | | |
-| 20357 | الإبلاغ عن بضاعة في الطريق إلى المستودع | Announce goods on their way to the store | a name put together in code | `carrier_operation_announce_goods` (sa, ae, ks) | | |
-| 20358 | طلب تجهيز البضاعة | Order the goods to be prepared | a name put together in code | `carrier_operation_order_preparing` (sa, ae, ks) | | |
-| 20359 | حجز طرد | Book a parcel | a name put together in code | `carrier_operation_book_parcel` (sa, ae, ks) | | |
-| 20360 | تعديل طرد محجوز | Change a booked parcel | a name put together in code | `carrier_operation_change_parcel` (sa, ae, ks) | | |
-| 20361 | إلغاء طرد | Cancel a parcel | a name put together in code | `carrier_operation_cancel_parcel` (sa, ae, ks) | | |
-| 20362 | طلب استلام | Ask for a pickup | a name put together in code | `carrier_operation_ask_pickup` (sa, ae, ks) | | |
-| 20363 | إلغاء الاستلام | Cancel a pickup | a name put together in code | `carrier_operation_cancel_pickup` (sa, ae, ks) | | |
-| 20364 | حجز إرجاع | Book a return | a name put together in code | `carrier_operation_book_return` (sa, ae, ks) | | |
-| 20365 | حجز استبدال | Book an exchange | a name put together in code | `carrier_operation_book_exchange` (sa, ae, ks) | | |
-| 20366 | قراءة فقط | Reads only | a name put together in code | `operation_mode_read_only` (sa, ae, ks) | | |
-| 20367 | تجربة: لا يُرسل شيء | Rehearsal: nothing is sent | a name put together in code | `operation_mode_simulated` (sa, ae, ks) | | |
-| 20368 | توصيل إلى العميل | Deliver to the customer | a name put together in code | `parcel_job_deliver` (sa, ae, ks) | | |
-| 20369 | إرجاع من العميل | Bring back from the customer | a name put together in code | `parcel_job_bring_back` (sa, ae, ks) | | |
-| 20370 | استبدال عند العميل | Exchange at the customer's | a name put together in code | `parcel_job_exchange` (sa, ae, ks) | | |
-| 20371 | كما كان: لا توجد قاعدة لهذا الطرد | As before: no rule speaks of this parcel | a name put together in code | `who_ships_as_before` (sa, ae, ks) | | |
-| 20372 | لم يُحسم: أكثر من شركة متساوية | Undecided: several are equal | a name put together in code | `who_ships_undecided` (sa, ae, ks) | | |
-| 20373 | محجوز من قبل، أو يجري التأكد من حجزه | Booked already, or its booking is being looked up | a name put together in code | `who_ships_already_booked` (sa, ae, ks) | | |
-| 20374 | يُحجز تلقائيًا | Booked by itself | a name put together in code | `booked_by_itself` (sa, ae, ks) | | |
-| 20375 | تجربة: لا يُحجز شيء | Rehearsed: nothing is booked | a name put together in code | `booked_rehearsed` (sa, ae, ks) | | |
-| 20376 | حسب الترتيب الذي وضعته | In the order you gave | a name put together in code | `ranked_by_own_places` (sa, ae, ks) | | |
-| 20377 | الأرخص أولًا | The cheapest first | a name put together in code | `ranked_by_cheapest` (sa, ae, ks) | | |
-| 20378 | الأسرع أولًا | The fastest first | a name put together in code | `ranked_by_fastest` (sa, ae, ks) | | |
-| 20379 | وافق عليها. | Approve it. | a shared part of the platform | `approve_it` (sa, ae, ks) | | |
-| 20380 | اختر حسابًا آخر. | Choose another account. | a shared part of the platform | `choose_another_account` (sa, ae, ks) | | |
-| 20381 | اختر وضعًا آخر. | Choose another setting. | a shared part of the platform | `choose_another_mode` (sa, ae, ks) | | |
-| 20382 | أكمل العنوان. | Complete the address. | a shared part of the platform | `complete_the_address` (sa, ae, ks) | | |
-| 20383 | أعط الحساب هذا الدور. | Give the account this role. | a shared part of the platform | `give_the_account_the_role` (sa, ae, ks) | | |
-| 20384 | غير معروف من أي بلد تخرج البضاعة. | It is not known which country the goods leave from. | a name put together in code | `it_is_not_known_from_which_country_the_goods_leave` (sa, ae, ks) | | |
-| 20385 | غير معروف إلى أي بلد يذهب الطرد. | It is not known which country the parcel goes to. | a name put together in code | `it_is_not_known_to_which_country_the_parcel_goes` (sa, ae, ks) | | |
-| 20386 | أعد تشغيل الحساب. | Let the account go on. | a shared part of the platform | `let_the_account_go_on` (sa, ae, ks) | | |
-| 20387 | الحجوزات الجديدة في :account متوقفة. | New bookings of :account are stopped. | a shared part of the platform | `new_bookings_of_this_account_are_stopped` (sa, ae, ks) | | |
-| 20388 | افتح العملية للحساب. | Open the operation for the account. | a shared part of the platform | `open_the_operation_for_the_account` (sa, ae, ks) | | |
-| 20389 | افتح الطريق للحساب. | Open the road for the account. | a shared part of the platform | `open_the_road_for_the_account` (sa, ae, ks) | | |
-| 20390 | سجل ما يثبت أن الحساب لديه هذا الطريق. | Write down the proof that the account has this road. | a shared part of the platform | `prove_the_road_on_the_account` (sa, ae, ks) | | |
-| 20391 | شغّل الحساب. | Switch the account on. | a shared part of the platform | `switch_the_account_on` (sa, ae, ks) | | |
-| 20392 | عقد :account لا يشمل اليوم. | The contract of :account does not cover today. | a shared part of the platform | `the_contract_of_this_account_does_not_cover_today` (sa, ae, ks) | | |
-| 20393 | عقد :account لا يشمل «:role». | The contract of :account does not have ":role". | a shared part of the platform | `the_contract_of_this_account_does_not_have_this_role` (sa, ae, ks) | | |
-| 20394 | :account — أغلقتَ الطريق :road. | :account — you closed the road :road. | a shared part of the platform | `the_owner_closed_this_road` (sa, ae, ks) | | |
-| 20395 | لم يُعطَ :account دور «:role». | :account was not given ":role". | a shared part of the platform | `the_owner_did_not_give_this_account_this_role` (sa, ae, ks) | | |
-| 20396 | :account — الطريق :road لم يُفتح. | :account — the road :road was not opened. | a shared part of the platform | `the_owner_did_not_open_this_road` (sa, ae, ks) | | |
-| 20397 | :account لا يخدم الطريق :road. | :account does not serve the road :road. | a shared part of the platform | `this_account_does_not_serve_this_road` (sa, ae, ks) | | |
-| 20398 | الحساب :account لم يعد موجودًا. | The account :account is not there any more. | a shared part of the platform | `this_account_is_gone` (sa, ae, ks) | | |
-| 20399 | :account متوقف. | :account is switched off. | a shared part of the platform | `this_account_is_switched_off` (sa, ae, ks) | | |
-| 20400 | لا يمكن ضبط «:operation» على هذا الوضع. | ":operation" cannot be set to this. | a shared part of the platform | `this_operation_cannot_be_set_to_this` (sa, ae, ks) | | |
-| 20401 | «:operation» مغلقة في :account. | ":operation" is closed on :account. | a shared part of the platform | `this_operation_is_closed_on_this_account` (sa, ae, ks) | | |
-| 20402 | «:operation» تجربة فقط في :account؛ لا يُرسل شيء. | ":operation" is only rehearsed on :account; nothing is sent. | a shared part of the platform | `this_operation_is_only_rehearsed_on_this_account` (sa, ae, ks) | | |
-| 20403 | :account — لا يوجد إثبات بعد أن الحساب لديه الطريق :road. | :account — nothing proves yet that the account has the road :road. | a shared part of the platform | `this_road_is_not_proved_on_this_account` (sa, ae, ks) | | |
-| 20404 | :account — الطريق :road مرفوض في هذا الحساب. | :account — the road :road was refused on this account. | a shared part of the platform | `this_road_was_refused_on_this_account` (sa, ae, ks) | | |
-| 20405 | سجل الوثيقة التي تذكر الطريق. | Write down the document that names the road. | a shared part of the platform | `write_down_the_document_that_names_the_road` (sa, ae, ks) | | |
-| 20406 | سجل العقد الجديد. | Write down the new contract. | a shared part of the platform | `write_down_the_new_contract` (sa, ae, ks) | | |
-| 20407 | سجل أيام الطريق الجديدة. | Write down the new days of the road. | a shared part of the platform | `write_down_the_new_days_of_the_road` (sa, ae, ks) | | |
-| 20408 | سجل مكان وجود البضاعة. | Write down where the goods lie. | a shared part of the platform | `write_down_where_the_goods_lie` (sa, ae, ks) | | |
-| 20409 | لم يتم بعد | Not yet | the panel of the platform | `step_is_left` (sa, ae, ks) | | |
-| 20410 | قائمة أحدث | A newer list | a name put together in code | `places_a_newer_file` (sa, ae, ks) | | |
-| 20411 | لا تُربط الأماكن إلا من قائمة كاملة. والمكان الذي لم يعد فيها يتوقف استخدامه. | Places are linked only from a complete list. A place that is no longer in it stops being used. | the panel of the platform | `places_this_is_the_whole_list_help` (sa, ae, ks) | | |
-| 20412 | تُقرأ القائمة الآن. حاول مرة أخرى بعد دقيقة. | The list is being read right now. Try again in a minute. | a shared part of the platform | `places_the_list_is_being_read` (sa, ae, ks) | | |
-| 20413 | لا يوجد في الملف مكان من هذه الدولة | The file holds no place of this country | a shared part of the platform | `list_file_has_no_place_of_this_country` (sa, ae, ks) | | |
-| 20414 | توجد دولة في الملف غير مكتوبة برمزها من حرفين مثل SA | A country in the file is not written as its two letters, like SA | a shared part of the platform | `list_file_names_a_country_by_no_code` (sa, ae, ks) | | |
-| 20415 | في عمود المستوى كلمة غير معروفة. اترك هذا العمود أو صححه. | The level column holds a word that is not known. Leave that column out or correct it. | a shared part of the platform | `list_file_names_an_unknown_level` (sa, ae, ks) | | |
-| 20416 | توجد صفوف بلا اسم مكان | Some rows name no place | a name put together in code | `list_rows_without_a_name` (sa, ae, ks) | | |
-| 20417 | المسودة لا تشحن شيئاً ولا تغيّر شيئاً حتى تضعها موضع العمل. | A draft ships nothing and changes nothing until you put it into force. | the panel of the platform | `a_draft_ships_nothing` (sa, ae, ks) | | |
-| 20418 | توجد مسودة تنتظر | A draft is waiting | the panel of the platform | `a_draft_waits` (sa, ae, ks) | | |
-| 20419 | بعد التغيير | After the change | the panel of the platform | `afterwards` (sa, ae, ks) | | |
-| 20420 | نسخة سابقة | An older version | the panel of the platform | `an_older_version` (sa, ae, ks) | | |
-| 20421 | يُنظر في الممنوع أولاً، ثم في ترتيبك. | What is forbidden is asked first, then your own order. | the panel of the platform | `bans_are_asked_first_then_your_order` (sa, ae, ks) | | |
-| 20422 | بحسب القاعدة | By the rule | the panel of the platform | `by_the_rule` (sa, ae, ks) | | |
-| 20423 | تعديل قاعدة | Change a rule | the panel of the platform | `change_a_rule` (sa, ae, ks) | | |
-| 20424 | عدّل شيئاً | Change something | the panel of the platform | `change_something` (sa, ae, ks) | | |
-| 20425 | كل طرد يمضي كما كان يمضي دائماً. | Every parcel goes the way it always went. | the panel of the platform | `every_parcel_goes_as_it_always_went` (sa, ae, ks) | | |
-| 20426 | ما عدا | Except | the panel of the platform | `except_these` (sa, ae, ks) | | |
-| 20427 | من يبيع ولمن | Who sells, and to whom | a name put together in code | `facts_of_who_sells` (sa, ae, ks) | | |
-| 20428 | من أين وإلى أين | From where to where | a name put together in code | `facts_of_from_where_to_where` (sa, ae, ks) | | |
-| 20429 | كيف ومتى | How and when | a name put together in code | `facts_of_how_and_when` (sa, ae, ks)<br>`rule_group_how_and_when` (sa, ae, ks) | | |
-| 20430 | اكتب ما تعرفه عن الطرد | Fill in what you know | a name put together in code | `fill_in_what_you_know` (sa, ae, ks) | | |
-| 20431 | من يحمل أحد هذه الأدوار يستطيع أن يتجاوز المنع لطرد واحد بيده. | Who holds one of these roles may pass the ban for a single parcel, by hand. | a name put together in code | `for_one_parcel_by_hand` (sa, ae, ks) | | |
-| 20432 | ارجع إلى هذه النسخة | Go back to this version | the panel of the platform | `go_back_to_this_version` (sa, ae, ks) | | |
-| 20433 | البضاعة موجودة عند | The goods lie with | a name put together in code | `goods_lie_with` (sa, ae, ks) | | |
-| 20434 | مليمتر | millimetres | the panel of the platform | `millimetre` (sa, ae, ks) | | |
-| 20435 | سيتغيّر | Would change | the panel of the platform | `it_would_change` (sa, ae, ks) | | |
-| 20436 | أقصى عدد في اليوم | Most parcels a day | the panel of the platform | `most_parcels_a_day` (sa, ae, ks) | | |
-| 20437 | لا توجد مسودة تنتظر. | No draft is waiting. | a shared part of the platform | `no_draft_of_the_rules_waits` (sa, ae, ks) | | |
-| 20438 | لم تُنشأ أدوار للموظفين بعد. | No roles for employees are made yet. | the panel of the platform | `no_role_is_made_yet` (sa, ae, ks) | | |
-| 20439 | لا توجد قواعد موضع العمل بعد | No rules are in force yet | the panel of the platform | `no_rule_is_in_force_yet` (sa, ae, ks) | | |
-| 20440 | لم تُكتب أي قاعدة بعد | No rule is written yet | a name put together in code | `no_rule_is_written_yet` (sa, ae, ks) | | |
-| 20441 | لا أختار، القواعد تختار | None, the rules choose | a name put together in code | `nobody_the_rules_choose` (sa, ae, ks) | | |
-| 20442 | لأي طرود | For which parcels | a name put together in code | `of_which_parcels` (sa, ae, ks) | | |
-| 20443 | واحد من | One of | the panel of the platform | `one_of_these` (sa, ae, ks) | | |
-| 20444 | أولوية القاعدة | Priority of the rule | a name put together in code | `priority_of_the_rule` (sa, ae, ks) | | |
-| 20445 | ضعها موضع العمل | Put it into force | the panel of the platform | `put_it_into_force` (sa, ae, ks) | | |
-| 20446 | احفظها في المسودة | Keep it in the draft | the panel of the platform | `put_it_into_the_draft` (sa, ae, ks) | | |
-| 20447 | اقرأها قبل الحفظ | Read it before saving | the panel of the platform | `read_it_before_saving` (sa, ae, ks) | | |
-| 20448 | أدوار يُسمح لها بالتجاوز | Roles that may pass it | a name put together in code | `roles_that_may_pass_it` (sa, ae, ks) | | |
-| 20449 | قواعد الشحن | Shipping rules | the panel of the platform | `rules_of_shipping` (sa, ae, ks) | | |
-| 20450 | من يشحن لمن، بكلماتك وبترتيبك. | Who ships for whom, in your words and your order. | a name put together in code | `rules_of_shipping_subtitle` (sa, ae, ks) | | |
-| 20451 | انظر ماذا سيتغيّر | See what it would change | the panel of the platform | `see_what_it_would_change` (sa, ae, ks) | | |
-| 20452 | سريع | Fast | a shared part of the platform | `speed_fast` (sa, ae, ks) | | |
-| 20453 | في موعد محدد | At a set time | a shared part of the platform | `speed_scheduled` (sa, ae, ks) | | |
-| 20454 | سرعة التوصيل | Speed of delivery | a name put together in code | `speed_of_delivery` (sa, ae, ks)<br>`rule_fact_speed` (sa, ae, ks) | | |
-| 20455 | أزل | Take away | a name put together in code | `take_away` (sa, ae, ks) | | |
-| 20456 | رجوع إلى النسخة :number | Taken back from version :number | the panel of the platform | `taken_back_from_version` (sa, ae, ks) | | |
-| 20457 | حُذف | Taken out | the panel of the platform | `taken_out_in_the_draft` (sa, ae, ks) | | |
-| 20458 | يرى العميل اسمها | The customer sees its name | the panel of the platform | `the_customer_sees_its_name` (sa, ae, ks) | | |
-| 20459 | تُسأل الشركات بترتيبها، وتؤخذ أول شركة يُسمح لها بهذا الطرد. | Companies are asked in their order. The first that may carry the parcel takes it. | a name put together in code | `the_first_that_may_is_taken` (sa, ae, ks) | | |
-| 20460 | القاعدة ناقصة: | The rule is not complete: | the panel of the platform | `the_rule_is_not_whole_yet` (sa, ae, ks) | | |
-| 20461 | القاعدة تعمل | The rule is on | a name put together in code | `the_rule_is_on` (sa, ae, ks) | | |
-| 20462 | القواعد محفوظة لكنها مطفأة | The rules are kept but switched off | the panel of the platform | `the_rules_are_switched_off` (sa, ae, ks) | | |
-| 20463 | من عنده البضاعة | Whoever has the goods | a name put together in code | `the_same_or_the_shop` (sa, ae, ks) | | |
-| 20464 | الرقم الأصغر يُسأل أولاً. | The smaller number is asked first. | a name put together in code | `the_smaller_the_sooner` (sa, ae, ks) | | |
-| 20465 | اكتب ثم اضغط إدخال | Type and press Enter | a name put together in code | `type_and_press_enter` (sa, ae, ks) | | |
-| 20466 | قيمة البضاعة | Value of the goods | a name put together in code | `value_of_the_goods` (sa, ae, ks)<br>`rule_fact_value` (sa, ae, ks) | | |
-| 20467 | وزن القطعة بالغرام | Weight of a piece in grams | a name put together in code | `weight_of_a_piece_in_grams` (sa, ae, ks) | | |
-| 20468 | ما تتركه فارغاً يبقى غير معروف، ونقول لك إن منع ذلك الجواب. | What you leave empty stays unknown, and we say so where it stands in the way of an answer. | a name put together in code | `what_is_empty_stays_unknown` (sa, ae, ks) | | |
-| 20469 | الممنوع أولاً | What is forbidden comes first | the panel of the platform | `what_is_forbidden_first` (sa, ae, ks) | | |
-| 20470 | ما يعمل الآن | What is in force now | the panel of the platform | `what_is_in_force_now` (sa, ae, ks) | | |
-| 20471 | ماذا تفعل بالطرد | What it does with a parcel | a name put together in code | `what_it_does_with_a_parcel` (sa, ae, ks) | | |
-| 20472 | ماذا ستغيّر | What it would change | the panel of the platform | `what_it_would_change` (sa, ae, ks) | | |
-| 20473 | ماذا ستغيّر المسودة | What the draft would change | the panel of the platform | `what_the_draft_would_change` (sa, ae, ks) | | |
-| 20474 | إن صلح أكثر من شركة | When several may carry it | a name put together in code | `when_several_may` (sa, ae, ks) | | |
-| 20475 | من يستطيع، بترتيبهم | Who may, in their order | the panel of the platform | `who_may` (sa, ae, ks) | | |
-| 20476 | من لا يشحنها | Who may not ship them | a name put together in code | `who_may_not_ship_them` (sa, ae, ks) | | |
-| 20477 | من يجهّز البضاعة | Who prepares the goods | the panel of the platform | `who_prepares_the_goods` (sa, ae, ks) | | |
-| 20478 | من يشحن، بترتيبك | Who ships, in your order | the panel of the platform | `who_ships_by_your_order` (sa, ae, ks) | | |
-| 20479 | من يشحنها | Who ships them | a name put together in code | `who_ships_them` (sa, ae, ks) | | |
-| 20480 | كيف يُحجز | How it is booked | the panel of the platform | `who_starts_the_booking` (sa, ae, ks) | | |
-| 20481 | من استُبعد ولماذا | Who was left out, and why | the panel of the platform | `who_was_left_out_and_why` (sa, ae, ks) | | |
-| 20482 | من سيشحنه؟ | Who would ship it? | the panel of the platform | `who_would_ship_it` (sa, ae, ks) | | |
-| 20483 | لماذا تغيّرها؟ | Why do you change it? | a name put together in code | `why_is_it_changed` (sa, ae, ks) | | |
-| 20484 | اكتب قاعدة | Write a rule | the panel of the platform | `write_a_rule` (sa, ae, ks) | | |
-| 20485 | أنت تنظر إليها فقط، ولا تعمل الآن. | You are only looking at it. It is not in force. | the panel of the platform | `you_only_look_at_it` (sa, ae, ks) | | |
-| 20486 | كشف لاحق يكرر سطورًا من هذا الكشف. تراجع عن اللاحق أولًا | A later statement repeats lines of this one. Take that one back first | a shared part of the platform | `a_later_statement_repeats_lines_of_this_one` (sa, ae, ks) | | |
-| 20487 | المكان الذي لا قاعدة له يعمل كما كان | A place without a rule works as it always did | a name put together in code | `a_place_without_a_rule_is_as_it_was` (sa, ae, ks) | | |
-| 20488 | اختر مكانًا يُجرد بنفسه، لا صورة أخرى | Choose a place that is counted itself, not another image | a shared part of the platform | `an_image_is_of_a_place_that_is_counted_itself` (sa, ae, ks) | | |
-| 20489 | صورة المكان تُعرض ولا تُضاف إلى المجموع | The image of a place is shown and never added to the total | a name put together in code | `an_image_of_a_place_is_shown_and_never_added` (sa, ae, ks) | | |
-| 20490 | الجرد القديم يوقف البيع | An old count stops the sale | the panel of the platform | `an_old_count_stops_the_sale` (sa, ae, ks) | | |
-| 20491 | إضافة كشف حساب | Add a statement | the panel of the platform | `bring_a_statement` (sa, ae, ks) | | |
-| 20492 | الأعمدة التي تُقرأ | Columns that are read | the panel of the platform | `columns_that_are_read` (sa, ae, ks) | | |
-| 20493 | ملف CSV أو Excel، سطر لكل شحنة | CSV or Excel, with one row for each parcel | a name put together in code | `csv_or_excel_with_one_row_for_each_parcel` (sa, ae, ks) | | |
-| 20494 | كل قطعة تُحسب في مكان واحد وحالة واحدة | Each unit is counted in one place and one state | a name put together in code | `each_unit_is_counted_in_one_place_and_one_state` (sa, ae, ks) | | |
-| 20495 | اتركه فارغًا إذا كانت البضاعة للمتجر | Leave empty if the goods belong to the shop | a name put together in code | `empty_where_they_are_the_shops` (sa, ae, ks) | | |
-| 20496 | ساعات الثقة بالجرد | Hours a count is trusted | the panel of the platform | `hours_a_count_is_trusted` (sa, ae, ks) | | |
-| 20497 | مدى الثقة بجرد كل مكان | How far a count is trusted | a name put together in code | `how_far_a_count_is_trusted` (sa, ae, ks) | | |
-| 20498 | طريقة كتابة التاريخ في الملف | How the file writes a date | a name put together in code | `how_it_writes_a_day` (sa, ae, ks) | | |
-| 20499 | الرف نفسه في مكان آخر | Same shelf as another place | the panel of the platform | `image_of_another_place` (sa, ae, ks) | | |
-| 20500 | هل تطابق؟ | Matched? | the panel of the platform | `is_it_matched` (sa, ae, ks) | | |
-| 20501 | عادت: افحصها | It came back: check it | the panel of the platform | `it_came_back_look_at_it` (sa, ae, ks) | | |
-| 20502 | شحنة بديلة عن هذه | It replaces this parcel | the panel of the platform | `it_goes_out_instead_of_this_parcel` (sa, ae, ks) | | |
-| 20503 | صحيح، احتسبه | It is right, count it | the panel of the platform | `it_is_right_count_it` (sa, ae, ks) | | |
-| 20504 | تم هناك | It was made there | the panel of the platform | `it_was_made_there` (sa, ae, ks) | | |
-| 20505 | لم يتم هناك | It was not made there | the panel of the platform | `it_was_not_made_there` (sa, ae, ks) | | |
-| 20506 | جرد قديم | Old count | the panel of the platform | `its_count_is_old` (sa, ae, ks) | | |
-| 20507 | السطور | Lines | a name put together in code | `its_lines` (sa, ae, ks) | | |
-| 20508 | الرقم، إن رتبته هناك بالفعل | Number, if you arranged it there already | a name put together in code | `its_number_if_arranged_there_already` (sa, ae, ks) | | |
-| 20509 | لا يوجد جرد لهذا المنتج في أي مكان | No place has a count of this product | a name put together in code | `no_place_knows_a_count_of_it` (sa, ae, ks) | | |
-| 20510 | لا توجد كشوف حساب بعد | No statement yet | a name put together in code | `no_statement_was_brought_yet` (sa, ae, ks) | | |
-| 20511 | التسليم والتحصيل والاستلام والمطابقة يُفحص كل منها وحده | Delivered, collected, received and matched are checked one by one | a name put together in code | `none_of_them_follows_from_another` (sa, ae, ks) | | |
-| 20512 | مرجع الحجز | Booking reference | the panel of the platform | `number_it_is_booked_under` (sa, ae, ks) | | |
-| 20513 | لا يعود للبيع إلا المغلق | Only sealed units go on sale again | the panel of the platform | `only_sealed_units_go_on_sale_again` (sa, ae, ks) | | |
-| 20514 | الطلب أو البوليصة | Order or waybill | the panel of the platform | `order_or_waybill` (sa, ae, ks) | | |
-| 20515 | سجّل ما حدث | Say what became of it | the panel of the platform | `say_what_became_of_it` (sa, ae, ks) | | |
-| 20516 | حدّد هل يأتي اليوم أم الشهر أولًا في هذا الملف | Say whether the day or the month comes first in this file | a shared part of the platform | `say_whether_the_day_or_the_month_comes_first_in_this_file` (sa, ae, ks) | | |
-| 20517 | سطور مستبعدة | Lines set aside | the panel of the platform | `set_aside_and_not_counted` (sa, ae, ks) | | |
-| 20518 | أقل صلاحية للبيع بالأيام | Shortest life to sell, in days | the panel of the platform | `shortest_life_in_days` (sa, ae, ks) | | |
-| 20519 | اليوم أولًا | The day comes first | the panel of the platform | `the_day_comes_first` (sa, ae, ks) | | |
-| 20520 | الشهر أولًا | The month comes first | the panel of the platform | `the_month_comes_first` (sa, ae, ks) | | |
-| 20521 | واضح من الملف | The file shows it | the panel of the platform | `the_file_says_it_itself` (sa, ae, ks) | | |
-| 20522 | اختر المكان إذا كان هذا هو الرف نفسه في نظام آخر | Choose a place if this is the same shelf seen in another system | a name put together in code | `the_same_shelf_seen_in_another_system` (sa, ae, ks) | | |
-| 20523 | تم احتساب الكشف | The statement counts now | the panel of the platform | `the_statement_counts_now` (sa, ae, ks) | | |
-| 20524 | تم التراجع عن الكشف | The statement was taken back | the panel of the platform | `the_statement_was_taken_back` (sa, ae, ks) | | |
-| 20525 | لا يمكن قراءة هذا بشكل مؤكد | This cannot be read for certain | a shared part of the platform | `this_cannot_be_read_for_certain` (sa, ae, ks) | | |
-| 20526 | احتُسب هذا الملف من قبل | This file was counted already | a shared part of the platform | `this_file_was_taken_already` (sa, ae, ks) | | |
-| 20527 | القطع بلا تاريخ صلاحية لا تُوقف | Units without an expiry date are not stopped | a name put together in code | `units_without_a_day_are_not_judged` (sa, ae, ks) | | |
-| 20528 | في انتظار الفحص | waiting to be checked | the panel of the platform | `waits_until_somebody_looked_at_it` (sa, ae, ks) | | |
-| 20529 | التاريخ المطلوب | Wanted on | a name put together in code | `wanted_for_the_day` (sa, ae, ks) | | |
-| 20530 | هل سُلّمت؟ | Delivered? | the panel of the platform | `was_it_delivered` (sa, ae, ks) | | |
-| 20531 | ماذا راجعت؟ | What did you check? | a name put together in code | `what_did_you_look_at` (sa, ae, ks) | | |
-| 20532 | قرار الشحن | Shipping decision | the panel of the platform | `what_was_decided_for_it` (sa, ae, ks) | | |
-| 20533 | أين توجد البضاعة | Where the goods are | the panel of the platform | `where_goods_stand` (sa, ae, ks) | | |
-| 20534 | مالك البضاعة | Owner of the goods | a name put together in code | `whose_goods_they_are` (sa, ae, ks) | | |
-| 20535 | سبب التراجع | Why it was taken back | the panel of the platform | `why_it_was_taken_back` (sa, ae, ks) | | |
-| 20536 | طلب الاستلام والإرجاع والاستبدال | Asks for pickups, returns and exchanges | a name put together in code | `desk_asks_steps` (sa, ae, ks) | | |
-| 20537 | قراءة كشوف حسابها من ملف | Takes its statements from a file | a name put together in code | `desk_takes_statements` (sa, ae, ks) | | |
-| 20538 | متراجَع عنه | Taken back | a name put together in code | `statement_taken_back` (sa, ae, ks) | | |
-| 20539 | لم يُحتسب منه شيء بعد | Nothing of it counts yet | a name put together in code | `statement_preview_means` (sa, ae, ks) | | |
-| 20540 | لم يعد محتسبًا | Nothing of it counts any more | a name put together in code | `statement_taken_back_means` (sa, ae, ks) | | |
-| 20541 | الصافي | Net | a name put together in code | `statement_line_net` (sa, ae, ks) | | |
-| 20542 | احتُسب من قبل | Counted before | a name put together in code | `statement_line_is_repeated` (sa, ae, ks) | | |
-| 20543 | مجموع | A total | a name put together in code | `statement_line_is_a_total` (sa, ae, ks) | | |
-| 20544 | بلا رقم طلب | No order named | a name put together in code | `statement_line_is_nameless` (sa, ae, ks) | | |
-| 20545 | استلام البضاعة | Receiving goods | a name put together in code | `statement_fee_receiving` (sa, ae, ks) | | |
-| 20546 | مرتجع تحت الفحص | Returned, to check | a name put together in code | `goods_state_returned` (sa, ae, ks) | | |
-| 20547 | توصيل داخل الدولة | Delivery inside the country | a name put together in code | `report_service_delivery_inside` (sa, ae, ks) | | |
-| 20548 | توصيل إلى دولة أخرى | Delivery to another country | a name put together in code | `report_service_delivery_abroad` (sa, ae, ks) | | |
-| 20549 | بضاعة يرسلها المورد | Goods a supplier sends | a name put together in code | `report_service_supply` (sa, ae, ks) | | |
-| 20550 | الطرود :parcels، والطلبات :orders | Parcels :parcels, orders :orders | the panel of the platform | `parcels_and_orders` (sa, ae, ks) | | |
-| 20551 | طرد حُجز في هذه الأيام | parcels booked in these days | the panel of the platform | `parcels_in_these_days` (sa, ae, ks) | | |
-| 20552 | نوع الخدمة | Kind of service | the panel of the platform | `kind_of_service` (sa, ae, ks) | | |
-| 20553 | لا توجد طرود في هذه الأيام | No parcels in these days | a name put together in code | `no_parcels_in_these_days` (sa, ae, ks) | | |
-| 20554 | اختر أياماً أخرى أو نوع خدمة آخر. | Choose other days or another kind of service. | a name put together in code | `choose_other_days_or_another_service` (sa, ae, ks) | | |
-| 20555 | ما زال في الطريق | still on the way | the panel of the platform | `parcels_still_underway` (sa, ae, ks) | | |
-| 20556 | عاد بعد التسليم | came back after delivery | the panel of the platform | `came_back_after_delivery` (sa, ae, ks) | | |
-| 20557 | عاد دون تسليم | came back undelivered | the panel of the platform | `came_back_undelivered` (sa, ae, ks) | | |
-| 20558 | بعضها تقدير لم يؤكده كشف بعد | Partly an estimate no statement has confirmed | the panel of the platform | `partly_an_estimate` (sa, ae, ks) | | |
-| 20559 | متوسط الوقت حتى الباب | Mean time to the door | the panel of the platform | `mean_time_to_the_door` (sa, ae, ks) | | |
-| 20560 | :number ساعة | :number hours | the panel of the platform | `so_many_hours` (sa, ae, ks) | | |
-| 20561 | :number يوم | :number days | the panel of the platform | `so_many_days` (sa, ae, ks) | | |
-| 20562 | تأخر عن موعده | Late | the panel of the platform | `late_parcels` (sa, ae, ks) | | |
-| 20563 | لم يوعد بيوم | No day was promised | the panel of the platform | `no_day_was_promised` (sa, ae, ks) | | |
-| 20564 | :number من :all | :number of :all | the panel of the platform | `so_many_of_so_many` (sa, ae, ks) | | |
-| 20565 | لم تخبر الشركة بعد عن :number من الطرود التي سلّمتها | It has not told of :number delivered parcels yet | the panel of the platform | `so_many_parcels_it_has_not_told_of` (sa, ae, ks) | | |
-| 20566 | فروق لم تُفسَّر | Unexplained differences | the panel of the platform | `open_differences` (sa, ae, ks) | | |
-| 20567 | عدد الطرود: :number | Parcels: :number | the panel of the platform | `in_so_many_parcels` (sa, ae, ks) | | |
-| 20568 | الشركات بترتيب أسمائها. هذا التقرير لا يغيّر قاعدة ولا يفضّل شركة: القرار لك. | Companies stand by name. The report changes no rule and prefers nobody: the decision is yours. | the panel of the platform | `the_report_changes_no_rule` (sa, ae, ks) | | |
-| 20569 | من غيّر ماذا | Who changed what | a name put together in code | `who_changed_what_of_the_account` (sa, ae, ks) | | |
-| 20570 | تشغيل الحساب | Whether the account is on | a shared part of the platform | `whether_the_account_is_on` (sa, ae, ks) | | |
-| 20571 | فُتح الحساب | The account was opened | a shared part of the platform | `the_account_was_opened` (sa, ae, ks) | | |
-| 20572 | تغيّر الحساب | The account was changed | a shared part of the platform | `the_account_was_changed` (sa, ae, ks) | | |
-| 20573 | أُثبت العقد | The contract was proved | a shared part of the platform | `the_contract_was_proved` (sa, ae, ks) | | |
-| 20574 | أُوقفت الحجوزات الجديدة | New bookings were stopped | a shared part of the platform | `new_bookings_were_stopped` (sa, ae, ks) | | |
-| 20575 | عادت الحجوزات الجديدة | New bookings go on again | a shared part of the platform | `new_bookings_go_on` (sa, ae, ks) | | |
-| 20576 | أُسند إليه عمل | It was given work | a shared part of the platform | `a_role_was_given` (sa, ae, ks) | | |
-| 20577 | سُحب منه عمل | Work was taken back | a shared part of the platform | `a_role_was_taken_back` (sa, ae, ks) | | |
-| 20578 | سُجّل ما يقوله العقد عن عمله | What the contract says of its work was written down | a shared part of the platform | `a_role_was_proved` (sa, ae, ks) | | |
-| 20579 | تغيّر وضع عملية | An operation was set | a shared part of the platform | `an_operation_was_set` (sa, ae, ks) | | |
-| 20580 | سُجّل ما يُعرف عن طريق | What is known of a road was written down | a shared part of the platform | `a_road_was_written_down` (sa, ae, ks) | | |
-| 20581 | فُتح طريق | A road was opened | a shared part of the platform | `a_road_was_opened` (sa, ae, ks) | | |
-| 20582 | أُغلق طريق | A road was closed | a shared part of the platform | `a_road_was_closed` (sa, ae, ks) | | |
-| 20583 | شغّل القواعد | Switch the rules on | the panel of the platform | `switch_the_rules_on` (sa, ae, ks) | | |
-| 20584 | أطفئ القواعد | Switch the rules off | the panel of the platform | `switch_the_rules_off` (sa, ae, ks) | | |
-| 20585 | القواعد مطفأة الآن. تُحفظ هذه النسخة ولا تغيّر شيئاً حتى تشغّلها. | The rules are switched off now. This version is kept and changes nothing until you switch them on. | a name put together in code | `it_counts_once_the_rules_are_switched_on` (sa, ae, ks) | | |
-| 20586 | كشف حساب | Statement | the panel of the platform, the apps | `statement` (sa, ks) | | |
-| 20587 | فارغ يعني الكل | Empty for all | a name put together in code | `empty_for_all` (sa, ae, ks) | | |
-| 20588 | حرفا الدولة، مثل SA | Two letters of the country, such as SA | a name put together in code | `two_letters_of_the_country` (sa, ae, ks) | | |
-| 20589 | «:fact» يحتاج رقما، والأصغر أولا. | “:fact” needs a figure, and the smaller one comes first. | a shared part of the platform | `a_condition_of_the_rule_names_no_figures` (sa, ae, ks) | | |
-| 20590 | مكان تابع للمتجر | a place of the shop | a shared part of the platform | `a_place_of_the_shop` (sa, ae, ks) | | |
-| 20591 | القاعدة تسأل عن «:fact» وهو غير معروف هنا. | The rule asks for “:fact”, which is not known here. | a shared part of the platform | `a_rule_asks_for_something_unknown` (sa, ae, ks) | | |
-| 20592 | حدد لماذا القاعدة «:rule»: توصيل أو إرجاع أو استبدال. | Say what the rule “:rule” is for: delivering, bringing back or exchanging. | a shared part of the platform | `a_rule_has_to_say_what_it_is_for` (sa, ae, ks) | | |
-| 20593 | قد تخص القاعدة «:rule» هذا الطرد، لكن هذا غير معروف: :facts. | The rule “:rule” may be for this parcel, but this is not known: :facts. | a shared part of the platform | `a_rule_may_speak_of_this_parcel_and_something_is_not_known` (sa, ae, ks) | | |
-| 20594 | القاعدة «:rule» تذكر حسابا أو خدمة غير موجودة: :account. | The rule “:rule” names an account or a service that is not there: :account. | a shared part of the platform | `a_rule_names_an_account_or_a_service_that_is_not_there` (sa, ae, ks) | | |
-| 20595 | القاعدة تذكر حسابا غير موجود. | The rule names an account that is not there. | a shared part of the platform | `a_rule_names_an_account_that_is_not_there` (sa, ae, ks) | | |
-| 20596 | سم القاعدة باسم لا يزيد على 120 حرفا. | Give the rule a name of up to 120 letters. | a name put together in code | `a_rule_needs_a_name` (sa, ae, ks) | | |
-| 20597 | هذه بضاعة مورد وهو من يرسلها. لا يمكن لـ :account حملها. | These goods belong to a supplier, who sends them. :account cannot carry them. | a shared part of the platform | `a_supplier_sends_its_own_goods` (sa, ae, ks) | | |
-| 20598 | اترك الطرد لمورده. | Leave the parcel with its supplier. | a shared part of the platform | `choose_the_supplier` (sa, ae, ks) | | |
-| 20599 | اختر الحساب الذي توجد البضاعة عنده. | Choose the account where the goods lie. | a shared part of the platform | `choose_who_holds_the_goods` (sa, ae, ks) | | |
-| 20600 | من يأتي أولا: :how. أولوية القاعدة: :priority. | Who goes first: :how. Priority of the rule: :priority. | a shared part of the platform | `companies_of_a_rule_are_ranked` (sa, ae, ks) | | |
-| 20601 | صحح القاعدة ثم احفظها. | Correct the rule and save it again. | a shared part of the platform | `correct_the_rule` (sa, ae, ks) | | |
-| 20602 | أكمل الناقص في المنتج أو الطلب. | Fill in what is missing in the product or the order. | a shared part of the platform | `fill_in_what_is_missing` (sa, ae, ks) | | |
-| 20603 | أعط إحدى هذه القواعد أولوية مختلفة. | Give one of these rules another priority. | a shared part of the platform | `give_one_of_the_rules_another_priority` (sa, ae, ks) | | |
-| 20604 | قدم إحداها على الأخرى. | Put one of them before the other. | a shared part of the platform | `give_them_different_places` (sa, ae, ks) | | |
-| 20605 | لا يعرف هل حجز هذا الطرد أم لا. | It is not known whether this parcel was booked. | a shared part of the platform | `it_is_not_known_whether_this_parcel_was_booked` (sa, ae, ks) | | |
-| 20606 | لا يعرف أي مورد لديه هذه البضاعة. | It is not known which supplier has these goods. | a shared part of the platform | `it_is_not_known_who_supplies_these_goods` (sa, ae, ks) | | |
-| 20607 | لا يعرف هل يصل :account إلى هذا المكان. | It is not known whether :account goes to this place. | a shared part of the platform | `nobody_knows_whether_this_account_goes_to_this_place` (sa, ae, ks) | | |
-| 20608 | لا يسمح لأحد بتجاوز هذا المنع يدويا. | Nobody may pass this ban by hand. | a shared part of the platform | `nobody_may_pass_this_ban` (sa, ae, ks) | | |
-| 20609 | لا يمكن لأي شركة حددتها أن تحمل هذا الطرد. | None of the companies you named may carry this parcel. | a shared part of the platform | `nobody_you_named_may_carry_this_parcel` (sa, ae, ks) | | |
-| 20610 | :number طرد في اليوم كحد أقصى. | At most :number parcels a day. | a shared part of the platform | `not_more_than_so_many_a_day` (sa, ae, ks) | | |
-| 20611 | افتح القواعد من جديد وأعد تعديلك. | Open the rules again and make your change once more. | a shared part of the platform | `open_the_rules_again` (sa, ae, ks) | | |
-| 20612 | ارفع الحد الأقصى لليوم أو انتظر إلى الغد. | Raise the most parcels of a day, or wait until tomorrow. | a shared part of the platform | `raise_the_most_of_the_day_or_wait` (sa, ae, ks) | | |
-| 20613 | اقرأ قائمة الأماكن لهذا الحساب. | Read the list of places of this account. | a shared part of the platform | `read_the_places_of_the_account` (sa, ae, ks) | | |
-| 20614 | الأدوار التي حددتها تستطيع تجاوز هذا المنع يدويا، لطرد واحد في كل مرة. | The roles you named may pass this ban by hand, for one parcel at a time. | a shared part of the platform | `roles_you_named_may_pass_this_ban_for_one_parcel` (sa, ae, ks) | | |
-| 20615 | منطقة الخدمة | Service area | a name put together in code | `rule_fact_area` (sa, ae, ks) | | |
-| 20616 | فرع المتجر | Branch of the shop | a name put together in code | `rule_fact_branch` (sa, ae, ks) | | |
-| 20617 | المركز | District centre | a name put together in code | `rule_fact_centre` (sa, ae, ks) | | |
-| 20618 | فئة العملاء | Customer group | a name put together in code | `rule_fact_customer_group` (sa, ae, ks) | | |
-| 20619 | بلد خروج البضاعة | Country the goods leave from | a name put together in code | `rule_fact_from_country` (sa, ae, ks) | | |
-| 20620 | نوع البضاعة | Kind of goods | a name put together in code | `rule_fact_goods_kind` (sa, ae, ks) | | |
-| 20621 | المحافظة أو المنطقة | Governorate or region | a name put together in code | `rule_fact_governorate` (sa, ae, ks) | | |
-| 20622 | من يخزن البضاعة | Who stores the goods | a name put together in code | `rule_fact_held_by` (sa, ae, ks) | | |
-| 20623 | متجر المؤثر | Influencer's shop | a name put together in code | `rule_fact_influencer_shop` (sa, ae, ks) | | |
-| 20624 | شحن إلى خارج البلد | Goes abroad | a name put together in code | `rule_fact_is_abroad` (sa, ae, ks) | | |
-| 20625 | السلة تخرج في أكثر من طرد | Basket leaves in several parcels | a name put together in code | `rule_fact_is_mixed` (sa, ae, ks) | | |
-| 20626 | أطول ضلع | Longest side | a name put together in code | `rule_fact_longest_side` (sa, ae, ks) | | |
-| 20627 | رمز الصنف | Item code | a name put together in code | `rule_fact_sku` (sa, ae, ks) | | |
-| 20628 | نوع المخزون | Kind of stock | a name put together in code | `rule_fact_stock_kind` (sa, ae, ks) | | |
-| 20629 | بلد التوريد | Country of the supply | a name put together in code | `rule_fact_supplied_from` (sa, ae, ks) | | |
-| 20630 | الوقت من اليوم | Time of day | a name put together in code | `rule_fact_time_of_day` (sa, ae, ks) | | |
-| 20631 | القرية | Village | a name put together in code | `rule_fact_village` (sa, ae, ks) | | |
-| 20632 | من أين إلى أين | From where to where | a name put together in code | `rule_group_from_where_to_where` (sa, ae, ks) | | |
-| 20633 | ماذا يرسل | What is sent | a name put together in code | `rule_group_what` (sa, ae, ks) | | |
-| 20634 | من يبيع | Who sells | a name put together in code | `rule_group_who_sells` (sa, ae, ks) | | |
-| 20635 | تمنع شركات | Forbids companies | a name put together in code | `rule_kind_ban` (sa, ae, ks) | | |
-| 20636 | قواعد بالأولوية نفسها تحدد شركات مختلفة: :rules. | Rules with the same priority name different companies: :rules. | a shared part of the platform | `rules_of_one_priority_name_different_companies` (sa, ae, ks) | | |
-| 20637 | حدد في القاعدة من يجهز البضاعة. | Say in the rule who prepares the goods. | a shared part of the platform | `say_in_the_rule_who_prepares` (sa, ae, ks) | | |
-| 20638 | هذه الشركات متساوية في القاعدة «:rule»: :accounts. | These companies are equal in the rule “:rule”: :accounts. | a shared part of the platform | `several_companies_are_equal_and_nothing_tells_them_apart` (sa, ae, ks) | | |
-| 20639 | :number غرام | :number g | a shared part of the platform | `so_many_grams` (sa, ae, ks) | | |
-| 20640 | :number مم | :number mm | a shared part of the platform | `so_many_millimetres` (sa, ae, ks) | | |
-| 20641 | حفظ شخص آخر القواعد في هذه الأثناء. لم يحفظ تعديلك. | Somebody else saved the rules in the meantime. Nothing of yours was saved. | a shared part of the platform | `somebody_saved_the_rules_in_the_meantime` (sa, ae, ks) | | |
-| 20642 | مدينة العنوان غير معروفة، لذلك لا يمكن التحقق من :account. | The city of the address is not known, so :account cannot be asked. | a shared part of the platform | `the_city_of_the_address_is_not_known` (sa, ae, ks) | | |
-| 20643 | :fact: :min أو أكثر | :fact: :min or more | a shared part of the platform | `the_fact_is_at_least` (sa, ae, ks) | | |
-| 20644 | :fact: حتى :max | :fact: up to :max | a shared part of the platform | `the_fact_is_at_most` (sa, ae, ks) | | |
-| 20645 | :fact: الكل ما عدا :exceptions | :fact: anything except :exceptions | a name put together in code | `the_fact_is_none_of` (sa, ae, ks) | | |
-| 20646 | :fact: :choices ما عدا :exceptions | :fact: :choices, except :exceptions | a shared part of the platform | `the_fact_is_one_of_except` (sa, ae, ks) | | |
-| 20647 | :fact: من :min إلى :max | :fact: from :min to :max | a shared part of the platform | `the_fact_lies_between` (sa, ae, ks) | | |
-| 20648 | البضاعة ليست عند :account. | The goods do not lie with :account. | a shared part of the platform | `the_goods_do_not_lie_with_this_account` (sa, ae, ks) | | |
-| 20649 | لكل الطرود (:jobs). | For every parcel (:jobs). | a shared part of the platform | `the_rule_speaks_of_every_parcel` (sa, ae, ks) | | |
-| 20650 | للطرود (:jobs) إذا كان: :conditions. | For parcels (:jobs) where: :conditions. | a shared part of the platform | `the_rule_speaks_of_parcels_where` (sa, ae, ks) | | |
-| 20651 | لا يسمح لهذه الشركات بحملها: :companies. | These companies may not carry them: :companies. | a shared part of the platform | `these_companies_may_not_carry_them` (sa, ae, ks) | | |
-| 20652 | لا يصل :account إلى هذا المكان. | :account does not go to this place. | a shared part of the platform | `this_account_does_not_go_to_this_place` (sa, ae, ks) | | |
-| 20653 | وصل :account إلى أقصى عدد طرود سمحت به اليوم. | :account has the most parcels you allowed for today. | a shared part of the platform | `this_account_has_its_most_parcels_for_today` (sa, ae, ks) | | |
-| 20654 | لم يربط هذا المكان بقائمة :account بعد. | This place is not linked to the list of :account yet. | a shared part of the platform | `this_place_is_not_linked_to_the_list_of_this_account` (sa, ae, ks) | | |
-| 20655 | هذه النسخة من القواعد غير موجودة. | This version of the rules is not there. | a shared part of the platform | `this_version_of_the_rules_is_not_there` (sa, ae, ks) | | |
-| 20656 | قد يخص المنع «:rule» هذا الطرد، لكن هذا غير معروف: :facts. | Your ban “:rule” may be for this parcel, but this is not known: :facts. | a shared part of the platform | `your_ban_may_speak_of_this_parcel_and_something_is_not_known` (sa, ae, ks) | | |
-| 20657 | المنع «:rule» يشمل هذا الطرد. | Your ban “:rule” is for this parcel. | a shared part of the platform | `your_ban_speaks_of_this_parcel` (sa, ae, ks) | | |
-| 20658 | اكتب قواعدك وجربها على بعض الطلبات أولا. | Write your rules and try some orders with them first. | a shared part of the platform | `write_your_rules_and_try_some_orders_first` (sa, ae, ks) | | |
-| 20659 | «من يشحن لمن» غير مفعل. | “Who ships for whom” is switched off. | a shared part of the platform | `who_ships_for_whom_is_switched_off` (sa, ae, ks) | | |
-| 20660 | فعله أولا. | Switch it on first. | a shared part of the platform | `switch_it_on_first` (sa, ae, ks) | | |
-| 20661 | هذا الطرد ليس في الطلب. | This parcel is not in the order. | a shared part of the platform | `this_parcel_is_not_in_the_order` (sa, ae, ks) | | |
-| 20662 | افتح الطلب من جديد. | Open the order again. | a shared part of the platform | `open_the_order_again` (sa, ae, ks) | | |
-| 20663 | بضاعة هذه الشحنة في أماكن مختلفة. | The goods of this shipment lie in different places. | a shared part of the platform | `the_goods_of_this_shipment_lie_in_different_places` (sa, ae, ks) | | |
-| 20664 | أنشئ شحنة لكل مكان. | Make one shipment for each place. | a shared part of the platform | `make_one_shipment_for_each_place` (sa, ae, ks) | | |
-| 20665 | بضاعة المتجر | goods of the shop | a name put together in code | `stock_kind_own` (sa, ae, ks) | | |
-| 20666 | بضاعة بائع | goods of a seller | a name put together in code | `stock_kind_of_a_seller` (sa, ae, ks) | | |
-| 20667 | بضاعة مورد | goods of a supplier | a name put together in code | `stock_kind_of_a_supplier` (sa, ae, ks) | | |
-| 20668 | طريقة قراءة الكشوف غير موجودة في وثائقها. تُقرأ من ملف. | How statements are read is not in its documents. They are read in from a file. | a shared part of the platform | `entrusted_missing_statements` (sa, ae, ks) | | |
-| 20669 | لا تذكر بيئة تجربة | It names no test environment | a shared part of the platform | `entrusted_missing_test_environment` (sa, ae, ks) | | |
-| 20670 | طريقة حساب الحجم كوزن غير موجودة في وثائقها. اكتبها من العقد. | How size counts as weight is not in its documents. Write it down from the contract. | a shared part of the platform | `entrusted_missing_volumetric` (sa, ae, ks) | | |
-| 20671 | لا تصف رسائل تنبيه، لذلك نسأل عن الحالة | It describes no messages, so the state is asked for | a shared part of the platform | `entrusted_missing_notices` (sa, ae, ks) | | |
-| 20672 | ردها عند البحث عن رقم غير موجود ليس في وثائقها | How it answers a search for a number that is not there is not in its documents | a shared part of the platform | `entrusted_missing_search_shape` (sa, ae, ks) | | |
-| 20673 | إبلاغها بأن البضاعة في الطريق لم يُبنَ بعد | Telling it that goods are on the way is not built yet | a shared part of the platform | `entrusted_missing_announce_goods` (sa, ae, ks) | | |
-| 20674 | طريقة طلب الاستبدال غير موجودة في وثائقها | How an exchange is asked for is not in its documents | a shared part of the platform | `entrusted_missing_exchange` (sa, ae, ks) | | |
-| 20675 | طريقة طلب حضور المندوب غير موجودة في وثائقها | How a courier is asked to come is not in its documents | a shared part of the platform | `entrusted_missing_pickup` (sa, ae, ks) | | |
-| 20676 | لا تذكر البضاعة المحجوزة أو قيد الفحص | It does not tell of goods held back or under inspection | a shared part of the platform | `entrusted_missing_held_stock` (sa, ae, ks) | | |
-| 20677 | وثائقها لا تذكر كل الحالات التي ترد بها | Its documents do not list every state it answers | a shared part of the platform | `entrusted_missing_states` (sa, ae, ks) | | |
-| 20678 | وثائقها تذكر أمرين مختلفين عن حق المفتاح في طلب الاستلام | Whether a key may ask for a pickup is said in two ways in its documents | a shared part of the platform | `bosta_missing_right_of_the_key` (sa, ae, ks) | | |
-| 20679 | قائمة المدن والمناطق تأتي من مدير الحساب لديهم وتُقرأ من ملف | The list of cities and areas comes from its account manager. It is read in from a file. | a shared part of the platform | `flextock_missing_places` (sa, ae, ks) | | |
-| 20680 | أكواد شركات التوصيل تأتي من مدير الحساب لديهم | The codes of couriers come from its account manager | a shared part of the platform | `flextock_missing_courier_codes` (sa, ae, ks) | | |
-| 20681 | لا ترسل رقمها الخاص للطلب. ينسخه شخص من لوحتها. | It does not tell its own code of an order. A person copies it from its panel. | a shared part of the platform | `flextock_missing_code` (sa, ae, ks) | | |
-| 20682 | قراءة الملفات غير مفتوحة لهذا الحساب | Reading files in is not open for this account | a shared part of the platform | `entrusted_files_are_not_read` (sa, ae, ks) | | |
-| 20683 | لهذا الحساب خدمتان. حدد لأي منهما هذه القائمة. | This account has two services. Say which of them this list is for. | a shared part of the platform | `entrusted_say_which_service` (sa, ae, ks) | | |
-| 20684 | السعودية (m5azn.com) | Saudi Arabia (m5azn.com) | a name put together in code | `m5azn_branch_sa` (sa, ae, ks) | | |
-| 20685 | الإمارات (m5azn.ae) | The Emirates (m5azn.ae) | a name put together in code | `m5azn_branch_ae` (sa, ae, ks) | | |
-| 20686 | عُمان (m5azn.om) | Oman (m5azn.om) | a name put together in code | `m5azn_branch_om` (sa, ae, ks) | | |
-| 20687 | بضاعة من مخزون الفرع | Goods in the branch's own stock | a shared part of the platform | `m5azn_service_own_stock` (sa, ae, ks) | | |
-| 20688 | بضاعة تأتي من الخارج مثل الصين | Goods supplied from abroad, such as China | a shared part of the platform | `m5azn_service_chinese_supply` (sa, ae, ks) | | |
-| 20689 | ماذا يحدث إذا أُرسل رقم الطلب مرتين، وكم أقصى طول له | What happens when one order number is sent twice, and how long it may be | a shared part of the platform | `m5azn_missing_repeated_number` (sa, ae, ks) | | |
-| 20690 | أي قوائم المنتجات تأتي من الصين | Which of the product lists come from China | a shared part of the platform | `m5azn_missing_supply_types` (sa, ae, ks) | | |
-| 20691 | بيئة للتجربة | A trial environment | a shared part of the platform | `m5azn_missing_trial_environment` (sa, ae, ks) | | |
-| 20692 | هل يمكنه إرسال رسائل لنا عن الطلب | Whether it can send us messages about an order | a shared part of the platform | `m5azn_missing_events` (sa, ae, ks) | | |
-| 20693 | لا يمكن جمع بضاعة من الخارج وبضاعة من مخزون الفرع في شحنة واحدة. لم يُرسل شيء. | Goods from abroad and goods in the branch's stock cannot go in one parcel. Nothing was sent. | a shared part of the platform | `m5azn_goods_of_two_supplies_go_in_parcels_of_their_own` (sa, ae, ks) | | |
-| 20694 | هذا الحساب لمتجر آخر | This account belongs to another shop | a shared part of the platform | `direct_this_account_serves_another_shop` (sa, ae, ks) | | |
-| 20695 | عنوان نظام التجربة وحساب للتجربة | The address of the test system and a test account | a shared part of the platform | `aramex_ask_test_address` (sa, ae, ks) | | |
-| 20696 | الدول التي يشحن منها وإليها حسابنا | The countries our account ships from and to | a shared part of the platform | `aramex_ask_roads` (sa, ae, ks) | | |
-| 20697 | عدد الطلبات المسموح بها في الدقيقة وحدود كل خانة | How many requests are allowed in a minute, and the limits of each field | a shared part of the platform | `aramex_ask_limits` (sa, ae, ks) | | |
-| 20698 | رموز أنواع الطرود والوحدات في طلب الاستلام | The words for kinds of packages and units in a pickup request | a shared part of the platform | `aramex_ask_kinds_of_packages` (sa, ae, ks) | | |
-| 20699 | قائمة رموز التتبع ومعنى كل رمز | The list of tracking codes and what each means | a shared part of the platform | `aramex_ask_codes_of_tracking` (sa, ae, ks) | | |
-| 20700 | رقم نموذج بوليصتنا | The number of our waybill paper | a shared part of the platform | `aramex_ask_number_of_the_label` (sa, ae, ks) | | |
-| 20701 | هل يمكن الاستبدال في زيارة واحدة، وكيف يُطلب | Whether goods can be exchanged in one visit, and how it is asked for | a shared part of the platform | `aramex_ask_exchange` (sa, ae, ks) | | |
-| 20702 | عقد منفصل للتخزين والتجهيز مع وثيقته | A separate contract for storing and packing, with its own document | a shared part of the platform | `aramex_ask_contract_of_a_warehouse` (sa, ae, ks) | | |
-| 20703 | الأرقام المستخدمة عند السؤال هل العنوان مخدوم | The numbers used when asking whether an address is served | a shared part of the platform | `aramex_ask_kinds_of_service_at_a_place` (sa, ae, ks) | | |
-| 20704 | كيف يُحسب الوزن من حجم الطرد | How weight is counted from the size of a parcel | a shared part of the platform | `aramex_ask_weight_by_size` (sa, ae, ks) | | |
-| 20705 | كيف تُلغى الشحنة أو تُعدّل، وحتى أي مرحلة | How a shipment is cancelled or changed, and until which step | a shared part of the platform | `aramex_ask_cancelling` (sa, ae, ks) | | |
-| 20706 | هل يرسلون إشعارات، وكيف نتأكد أنها منهم | Whether they send notices, and how they are proved theirs | a shared part of the platform | `aramex_ask_notices` (sa, ae, ks) | | |
-| 20707 | لا يوجد ما يبين البضاعة التي في هذه الشحنة. | Nothing says which goods are in this shipment. | a shared part of the platform | `nobody_says_which_goods_are_in_this_shipment` (sa, ae, ks) | | |
-| 20708 | ألغها وأنشئها من جديد. | Cancel it and make it again. | a shared part of the platform | `cancel_it_and_make_it_again` (sa, ae, ks) | | |
-| 20709 | وافق على المرتجع. | Approve the return. | a shared part of the platform | `approve_the_return` (sa, ae, ks) | | |
-| 20710 | اختر البضاعة التي سترجع. | Choose the goods that come back. | a shared part of the platform | `choose_the_goods_that_come_back` (sa, ae, ks) | | |
-| 20711 | ألغِ المرتجع أولًا. | Cancel the return first. | a shared part of the platform | `cancel_the_return_first` (sa, ae, ks) | | |
-| 20712 | من يشحن هذا الطلب | Who ships this order | the panel of the platform | `who_ships_this_order` (sa, ae, ks) | | |
-| 20713 | طرد لكل مكان توجد فيه البضاعة. | One parcel for each place the goods lie in. | a name put together in code | `one_parcel_for_each_place_of_the_goods` (sa, ae, ks) | | |
-| 20714 | اسأل القواعد من جديد | Ask the rules again | the panel of the platform | `ask_the_rules_again` (sa, ae, ks) | | |
-| 20715 | اسأل القواعد | Ask the rules | the panel of the platform | `ask_the_rules` (sa, ae, ks) | | |
-| 20716 | لم تُسأل القواعد عن هذا الطلب بعد | The rules were not asked about this order yet | a name put together in code | `nobody_was_asked_about_this_order_yet` (sa, ae, ks) | | |
-| 20717 | جاء الطلب قبل تشغيل القواعد، أو ليس فيه ما يُشحن. | It was placed before the rules were switched on, or it has nothing to ship. | a name put together in code | `it_was_placed_before_the_rules_or_has_nothing_to_ship` (sa, ae, ks) | | |
-| 20718 | اختارها بيده: :name | Chosen by hand by :name | the panel of the platform | `chosen_by_hand_by` (sa, ae, ks) | | |
-| 20719 | من يشحن هذا الطرد؟ | Who ships this parcel? | a shared part of the platform | `who_ships_this_parcel` (sa, ae, ks) | | |
-| 20720 | ما قبل ذلك | What was before | the panel of the platform | `what_was_before` (sa, ae, ks) | | |
-| 20721 | القاعدة «:rule» تسأل عن «:fact»، والمتجر لا يسجل ذلك بعد. | The rule ":rule" asks for ":fact", which the shop does not record yet. | a shared part of the platform | `a_rule_asks_for_what_the_shop_does_not_record` (sa, ae, ks) | | |
-| 20722 | المتجر لا يسجل هذا بعد. | The shop does not record this yet. | a name put together in code | `the_shop_does_not_record_this_yet` (sa, ae, ks) | | |
-| 20723 | الأقرب إلى العميل | The nearest to the customer | a name put together in code | `warehouse_choice_nearest` (sa, ae, ks) | | |
-| 20724 | الذي توجد فيه كل البضاعة | The one that holds all the goods | a name put together in code | `warehouse_choice_holds_all` (sa, ae, ks) | | |
-| 20725 | حسب الترتيب الذي أكتبه | In the order I write | a name put together in code | `warehouse_choice_in_order` (sa, ae, ks) | | |
-| 20726 | هذا السوق غير موجود. | This market is not there. | a shared part of the platform | `this_market_is_not_there` (sa, ae, ks) | | |
-| 20727 | حدد مستودعًا واحدًا على الأقل. | Name at least one warehouse. | a shared part of the platform | `an_order_of_warehouses_names_at_least_one` (sa, ae, ks) | | |
-| 20728 | أحد هذه المستودعات غير موجود. | One of these warehouses is not there. | a shared part of the platform | `a_warehouse_of_this_order_is_not_there` (sa, ae, ks) | | |
-| 20729 | لا يوجد مستودع فيه كل الكمية المطلوبة. | No warehouse has all that is ordered of it. | a shared part of the platform | `no_warehouse_has_all_that_is_ordered_of_it` (sa, ae, ks) | | |
-| 20730 | :warehouse هو الوحيد الذي فيه كل الكمية المطلوبة. | :warehouse is the only one that has all that is ordered of it. | a shared part of the platform | `this_warehouse_alone_has_all_that_is_ordered_of_it` (sa, ae, ks) | | |
-| 20731 | لا يُعرف موقع العنوان. | Nobody knows where the address lies. | a shared part of the platform | `nobody_knows_where_the_address_lies` (sa, ae, ks) | | |
-| 20732 | لا يُعرف موقع :warehouse. | Nobody knows where :warehouse stands. | a shared part of the platform | `nobody_knows_where_this_warehouse_stands` (sa, ae, ks) | | |
-| 20733 | اكتب مدينة المستودع. | Write the town of the warehouse. | a shared part of the platform | `write_the_place_of_the_warehouse` (sa, ae, ks) | | |
-| 20734 | :warehouse هو الأقرب إلى العميل، على بعد نحو :kilometres كم. | :warehouse is the nearest to the customer, about :kilometres km away. | a shared part of the platform | `this_warehouse_is_the_nearest_to_the_customer` (sa, ae, ks) | | |
-| 20735 | عدة مستودعات على المسافة نفسها. | Several warehouses are equally near. | a shared part of the platform | `two_warehouses_are_as_near` (sa, ae, ks) | | |
-| 20736 | اكتب ترتيبًا للمستودعات. | Write an order of the warehouses. | a shared part of the platform | `write_an_order_of_the_warehouses` (sa, ae, ks) | | |
-| 20737 | كل البضاعة موجودة في :warehouse. | :warehouse holds all the goods. | a shared part of the platform | `this_warehouse_holds_all_the_goods` (sa, ae, ks) | | |
-| 20738 | لا يوجد مستودع فيه كل البضاعة. | No warehouse holds all the goods. | a shared part of the platform | `no_warehouse_holds_all_the_goods` (sa, ae, ks) | | |
-| 20739 | كل البضاعة موجودة في أكثر من مستودع. | Several warehouses hold all the goods. | a shared part of the platform | `several_warehouses_hold_all_the_goods` (sa, ae, ks) | | |
-| 20740 | ترتيب المستودعات لا يتضمن مستودعًا توجد فيه هذه البضاعة. | Your order of warehouses names none that has it. | a shared part of the platform | `the_order_of_warehouses_names_none_that_holds_it` (sa, ae, ks) | | |
-| 20741 | :warehouse هو الأول في ترتيبك الذي توجد فيه هذه البضاعة. | :warehouse is the first of your order that has it. | a shared part of the platform | `this_warehouse_is_the_first_of_your_order_that_holds_it` (sa, ae, ks) | | |
-| 20742 | أكمل العقد أو بيانات البضاعة والعنوان. | Complete the contract, or what is known of the goods and the address. | a shared part of the platform | `complete_the_contract_or_the_facts` (sa, ae, ks) | | |
-| 20743 | تجهيز البضاعة | Preparing the goods | a shared part of the platform | `preparing_the_goods` (sa, ae, ks) | | |
-| 20744 | تقريب العقد | Rounding of the contract | a shared part of the platform | `rounding_of_the_contract` (sa, ae, ks) | | |
-| 20745 | عدد السنتيمترات المكعبة المحسوبة كيلوغرامًا | Cubic centimetres counted as one kilogram | a shared part of the platform | `cubic_centimetres_that_weigh_a_kilogram` (sa, ae, ks) | | |
-| 20746 | يُقرَّب الوزن إلى الأعلى لأقرب (كغ) | Weight is rounded up to the next (kg) | a shared part of the platform | `weight_is_rounded_up_to_kg` (sa, ae, ks) | | |
-| 20747 | اتركه فارغًا إذا لم يذكره العقد. | Leave it empty if the contract does not say it. | a name put together in code | `a_term_left_empty_is_not_known` (sa, ae, ks) | | |
-| 20748 | يجب أن يكون هذا الرقم أكبر من صفر. | This figure must be a number above zero. | the panel of the platform | `refused_term_not_above_zero` (sa, ae, ks) | | |
-| 20749 | البحث في القائمة | Search menu | a name put together in code | `search_menu` (ae) | | |
-| 20750 | على | On | the panel of the platform, the website | `on` (ae) | | |
-| 20751 | قيمة | Value | the panel of the platform, the panel of a shop, the website, the apps | `value` (ae) | | |
-| 20752 | رؤية الكل | See all | the panel of the platform, the website | `see_all` (ae) | | |
-| 20753 | اليسار | left | the panel of the platform, the panel of a shop, the website | `left` (ae) | | |
-| 20754 | لغة | Language | the panel of the platform, the panel of a shop, the website, the apps | `language` (ae) | | |
-| 20755 | عروض خاطفة | Flash deals / Flash Deals | a shared part of the platform | `flash deals` (ae)<br>`Flash_Deals` (ae, ks) | | |
-| 20756 | فرع | Branch | the panel of the platform, the panel of a shop, the apps | `branch` (ae) | | |
-| 20757 | طلبات أُلغيت وما زالت مدفوعة | Cancelled while still paid | a shared part of the platform | `insight_order_state_canceled_paid` (ae, ks) | | |
-| 20758 | أُلغيت وما زالت مدفوعة | cancelled while still paid | a name put together in code | `order_state_canceled_paid` (ae) | | |
-| 20759 | قياسات وصلت | Readings that came | a name put together in code | `reading_readings_received_in_this_window` (ae, ks) | | |
-| 20760 | إتمام شراء المزاد الفائز | Auction Claim Checkout | the website | `Auction_Claim_Checkout` (ks) | | |
-| 20761 | سيكون المؤلف مسؤولًا عن تسليم منتج المزاد هذا | Author will be responsible for this Auction product delivery | the website | `Author_will_be_responsible_for_this_Auction_product_delivery` (ks) | | |
-| 20762 | الرجاء تسجيل الدخول أولًا | Please login first | a name put together in code | `Please_login_first` (ks) | | |
-| 20763 | قم بتعيين الحد الأدنى لكمية الطلب التي يجب على العملاء اختيارها. وإلا فلن تبدأ عملية إتمام الشراء | Set the minimum order quantity that customers must choose. Otherwise, the checkout process would not start | a name put together in code | `Set_the_minimum_order_quantity_that_customers_must_choose._Otherwise,_the_checkout_process_would_not_start` (ks) | | |
-| 20764 | يكون مالك المزاد مسؤولًا عن مشكلات الشحن والتسليم والتعامل مع جميع طلبات الإرجاع. | The auction owner is responsible for shipping, delivery issues, and handling all return requests. | the website | `The_auction_owner_is_responsible_for_shipping,_delivery_issues,_and_handling_all_return_requests.` (ks) | | |
-| 20765 | يتم تحديد الفائز. يرجى التحقق مرة أخرى قريبًا. | The winner is being determined. Please check back shortly. | the website | `The_winner_is_being_determined._Please_check_back_shortly.` (ks) | | |
-| 20766 | لقد شاركت في هذا المزاد. ستبدأ المزايدة قريبًا. | You ve Participated this auction. Bidding will start soon. / You’ve Participated this auction. Bidding will start soon. | the website | `You_ve_Participated_this_auction._Bidding_will_start_soon.` (ks)<br>`You’ve_Participated_this_auction._Bidding_will_start_soon.` (ks) | | |
-| 20767 | وقت الانتهاء ليس تاريخًا صالحًا | The end time is not a valid date | a name put together in code | `the_end_time_is_not_a_valid_date` (ks) | | |
-| 20768 | وقت البدء ليس تاريخًا صالحًا | The start time is not a valid date | a name put together in code | `the_start_time_is_not_a_valid_date` (ks) | | |
-| 20769 | أنت لست مؤهلًا للمطالبة بهذا المزاد | You are not eligible to claim this auction | a name put together in code | `you_are_not_eligible_to_claim_this_auction` (ks) | | |
-| 20770 | تسجيل دخول الطاقم قريبًا | sign in for staff is coming soon | a name put together in code | `sign_in_for_staff_is_coming_soon` (ks) | | |
-| 20771 | طلبات تحتاج شحنًا | Orders need shipping | a name put together in code | `notify_order_sla` (ks) | | |
-| 20772 | إدراجات تحتاج إصلاحًا | Listings need fixing | a name put together in code | `notify_catalog_integrity` (ks) | | |
-| 20773 | مرتجعات تنتظر ردًّا | Returns need an answer | a name put together in code | `notify_returns_risk` (ks) | | |
-| 20774 | أضف قسم بانرات في محرر الثيم وسيظهر هنا تمامًا كما تعرضه واجهة المتجر. | Add a banner section in the Theme Builder and it will appear here exactly as the storefront shows it. | a name put together in code | `add_a_banner_section_in_the_theme_builder_and_it_will_appear_here_exactly_as_the_storefront_shows_it` (ks) | | |
-| 20775 | بانر الصفحة صار قابلًا للتعديل من نموذج الفئة أو الماركة، ويبقى صفّ بانر عاديًا مربوطًا بالمورد. | Page banners are editable from the category and brand forms, and remain ordinary resource-linked banner rows. | a name put together in code | `page_banners_are_now_editable_from_the_category_and_brand_forms_and_stay_the_same_banner_rows` (ks) | | |
-| 20776 | الأقسام والألوان والخطوط كلها تصل مع النسخة المنشورة؛ المسودة لا تغيّر شيئًا لدى العملاء. | Sections, colors and typography all travel with the published version; a draft changes nothing for customers. | a name put together in code | `sections_colors_and_typography_all_travel_with_the_published_version_a_draft_changes_nothing` (ks) | | |
-| 20777 | الرائج | trending | the website | `trending` (ks) | | |
-| 20778 | $latin = strtr($text, array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹०१२३४५६७८९০১২৩৪৫৬৭৮৯'), [...range(0, 9), ...range(0, 9), ...range(0, 9), ...range(0, 9)])); |  | a shared part of the platform | `Modules/AI/app/Services/CreatorAdvice/AdviceInAFewWords.php` | | |
-| 20779 | preg_match_all('/\d+(?:[.,٫٬]\d+)*/u', $latin, $found); |  | a shared part of the platform | `Modules/AI/app/Services/CreatorAdvice/AdviceInAFewWords.php` | | |
-| 20780 | 'يعالج', 'تعالج', 'علاج', 'يشفي', 'تشفي', 'شفاء', 'يقي من', 'تقي من', 'الوقاية من', 'يقضي على', 'تقضي على', 'مثبت طبيا', 'مثبت سريريا', 'بدون آثار جانبية', 'نتائج مضمونة', |  | a shared part of the platform | `Modules/AI/config/config.php` | | |
-| 20781 | $words = is_array($written) ? $written : preg_split('/[,،\n]+/u', (string) $written); |  | the panel of the platform | `app/Http/Controllers/Admin/Fulfillment/OtoAccountController.php` | | |
-| 20782 | $line = ['country' => $this->coverage->near()[0] ?? '', 'level' => 'district', 'name' => 'حي المثال', 'name_ar' => 'حي المثال', 'name_en' => 'Example District', 'region' => 'منطقة المثال', 'city' => 'مدينة المثال', 'latitude' => '12.34567', 'longitude' => '45.67891']; |  | the panel of the platform | `app/Http/Controllers/Admin/Geography/PlacesImportController.php` | | |
-| 20783 | 'products' => ['nullable', 'string', 'max:5000', 'regex:/^[\d\s,،]*$/u'], |  | a shared part of the platform | `app/Http/Requests/Admin/GoodsKeptOutOfAdvertsRequest.php` | | |
-| 20784 | return implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_filter(array_map(trim(...), array_map(strval(...), $said)))) ?: null; |  | a shared part of the platform | `app/Packages/AdvanceSearch/FoundRow.php` | | |
-| 20785 | * the code of the country. Arabic digits are read as the western ones the tables hold, and the letters Arabic writers interchange (أ إ آ and ا, ة and ه, ى and ي) |  | a shared part of the platform | `app/Packages/AdvanceSearch/TypedWords.php` | | |
-| 20786 | public const ONE_SPELLING = ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ة' => 'ه', 'ى' => 'ي']; |  | a shared part of the platform | `app/Packages/AdvanceSearch/TypedWords.php` | | |
-| 20787 | '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9', |  | a shared part of the platform | `app/Services/Geography/Directory/PlaceText.php` | | |
-| 20788 | '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9', |  | a shared part of the platform | `app/Services/Geography/Directory/PlaceText.php` | | |
-| 20789 | return strtr(preg_quote(strtr($word, self::ONE_SPELLING), '/'), ['ا' => '[اأإآ]', 'ه' => '[هة]', 'ي' => '[يى]']); |  | a shared part of the platform | `app/Packages/AdvanceSearch/TypedWords.php` | | |
-| 20790 | $name = strtr(mb_strtolower(trim($name)), ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ٱ' => 'ا']); |  | a shared part of the platform | `app/Services/Catalogue/BrandLetters.php` | | |
-| 20791 | default => implode(isReadFromTheRight() ? '، ' : ', ', array_map($written, $value)), |  | a shared part of the platform | `app/Services/Commerce/RuleWords.php` | | |
-| 20792 | private const IS_KNOWN_ALREADY = '/already\|exist\|duplicat\|taken\|موجود\|مسبق\|مستخدم\|مكرر/iu'; |  | a shared part of the platform | `app/Services/DeliverySyria/NumberOfAParcel.php` | | |
-| 20793 | 'footer_text' => translate('please_contact_us_for_any_queries') . (LetterLook::direction() === 'rtl' ? '،' : ',') . translate('_we_are_always_happy_to_help') . '.', |  | a shared part of the platform | `app/Services/EmailTemplateService.php` | | |
-| 20794 | $plain = strtr(mb_strtolower($word), ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ى' => 'ي', 'ة' => 'ه']); |  | a shared part of the platform | `app/Services/Fulfillment/Providers/Entrusted/EntrustedPlaces.php` | | |
-| 20795 | 'order' => ['order_reference', 'order_number', 'order_id', 'order_no', 'order', 'reference', 'reference_number', 'customer_reference', 'رقم_الطلب', 'المرجع'], |  | a shared part of the platform | `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | | |
-| 20796 | 'shipment' => ['awb', 'awb_number', 'waybill', 'waybill_number', 'tracking_number', 'tracking_no', 'shipment_number', 'shipment_id', 'shipment', 'رقم_البوليصة', 'رقم_الشحنة', 'رقم_التتبع'], |  | a shared part of the platform | `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | | |
-| 20797 | 'day' => ['date', 'delivery_date', 'delivered_on', 'transaction_date', 'day', 'التاريخ', 'تاريخ_التسليم'], |  | a shared part of the platform | `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | | |
-| 20798 | $names[(int) $row->place_id][$row->language] ??= preg_replace(self::MARKS_OF_READING, '', str_replace('ٱ', 'ا', $row->name)); |  | a shared part of the platform | `app/Services/Geography/Directory/PlaceReader.php` | | |
-| 20799 | 'أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ٱ' => 'ا', 'ى' => 'ي', 'ئ' => 'ي', 'ؤ' => 'و', 'ة' => 'ه', |  | a shared part of the platform | `app/Services/Geography/Directory/PlaceText.php` | | |
-| 20800 | 'ی' => 'ي', 'ک' => 'ك', 'ھ' => 'ه', 'ہ' => 'ه', 'ە' => 'ه', 'ۀ' => 'ه', 'ۃ' => 'ه', |  | a shared part of the platform | `app/Services/Geography/Directory/PlaceText.php` | | |
-| 20801 | if (str_starts_with($word, 'ال') && mb_strlen($word) > 3) { |  | a shared part of the platform | `app/Services/Geography/Directory/PlaceText.php` | | |
-| 20802 | return str_starts_with($key, 'ال') && mb_strlen($key) > 3 ? [$key, mb_substr($key, 2)] : [$key]; |  | a shared part of the platform | `app/Services/Geography/Directory/PlaceText.php` | | |
-| 20803 | * same one, it may be chosen, and nobody ever decided about it. «الـ», a transliteration or a likeness finds a candidate and never links it. Our places are |  | a shared part of the platform | `app/Services/Geography/Matching/AutomaticLinks.php` | | |
-| 20804 | ColumnsOfAFile::NUMBER => ['City Code', 'City ID', 'City Number', 'رقم المدينة', 'رمز المدينة', 'كود المدينة'], |  | a shared part of the platform | `app/Services/Geography/Matching/FilesOfCarriers.php` | | |
-| 20805 | ColumnsOfAFile::ARABIC => ['اسم المدينة', 'المدينة', 'City Arabic', 'City AR', 'City Name AR', 'City Name Arabic'], |  | a shared part of the platform | `app/Services/Geography/Matching/FilesOfCarriers.php` | | |
-| 20806 | ColumnsOfAFile::PARENT_NUMBER => ['Region ID', 'Region Code', 'State ID', 'State Code', 'رقم المنطقة', 'رمز المنطقة'], |  | a shared part of the platform | `app/Services/Geography/Matching/FilesOfCarriers.php` | | |
-| 20807 | ColumnsOfAFile::REGION => ['Region Name', 'State Name', 'Province Name', 'اسم المنطقة'], |  | a shared part of the platform | `app/Services/Geography/Matching/FilesOfCarriers.php` | | |
-| 20808 | * `wide()` finds everything that could be meant and so finds the rivals: it lets go of «الـ», of "city of" and of the spaces. It never links by itself. `exact()` |  | a shared part of the platform | `app/Services/Geography/Matching/PlaceNames.php` | | |
-| 20809 | * evens out only how a letter is written -- marks, tatweel, hamza, digits, case, dots and dashes -- and keeps every word, so that «الرحاب الجديدة» stays another |  | a shared part of the platform | `app/Services/Geography/Matching/PlaceNames.php` | | |
-| 20810 | * place than «الرحاب» and «رياض» another name than «الرياض». |  | a shared part of the platform | `app/Services/Geography/Matching/PlaceNames.php` | | |
-| 20811 | self::NUMBER => ['id', 'ref', 'code', 'الرقم', 'المعرف'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20812 | self::PARENT_NUMBER => ['parentid', 'parent', 'parentref', 'parentcode', 'رقمالاب'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20813 | self::COUNTRY => ['countrycode', 'iso2', 'الدوله'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20814 | self::LEVEL => ['type', 'kind', 'المستوي', 'النوع'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20815 | self::NAME => ['title', 'originalname', 'الاسم', 'district', 'quarter', 'neighbourhood', 'الحي'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20816 | self::ARABIC => ['arabicname', 'namearabic', 'arname', 'ar', 'الاسمالعربي', 'الاسمبالعربيه'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20817 | self::ENGLISH => ['englishname', 'nameenglish', 'enname', 'en', 'latinname', 'الاسمالانجليزي', 'الاسمبالانجليزيه'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20818 | self::OTHERS => ['aliases', 'alternatenames', 'altnames', 'اسماءاخري'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20819 | self::REGION => ['governorate', 'state', 'province', 'emirate', 'admin1', 'المنطقه', 'المحافظه', 'الاماره'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20820 | self::CITY => ['town', 'locality', 'المدينه'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20821 | self::LATITUDE => ['lat', 'y', 'خطالعرض'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20822 | self::LONGITUDE => ['lon', 'lng', 'long', 'x', 'خطالطول'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20823 | self::POPULATION => ['pop', 'inhabitants', 'السكان'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20824 | self::POSTCODES => ['postcode', 'postalcode', 'zip', 'zipcode', 'الرمزالبريدي', 'الرمز', 'رمز'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20825 | self::STATUS => ['state', 'active', 'الحاله'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
-| 20826 | 's' => in_array(PlaceText::key($row[ColumnsOfAFile::STATUS] ?? ''), ['historic', 'abandoned', 'تاريخي', 'مهجور'], true) ? 'historic' : 'active', |  | a shared part of the platform | `app/Services/Geography/Uploads/PackageOfAFile.php` | | |
-| 20827 | return array_slice(array_values(array_unique(array_filter(array_map(trim(...), preg_split('/[\|;,،]/u', $text) ?: [])))), 0, 50); |  | a shared part of the platform | `app/Services/Geography/Uploads/PackageOfAFile.php` | | |
-| 20828 | 'admin1' => ['region', 'governorate', 'emirate', 'province', 'state', 'منطقه', 'محافظه', 'اماره', 'ولايه'], |  | a shared part of the platform | `app/Services/Geography/Uploads/WordsForALevel.php` | | |
-| 20829 | 'admin2' => ['county', 'markaz', 'department', 'wilayat', 'مركز', 'قضاء', 'منطقهاداريه'], |  | a shared part of the platform | `app/Services/Geography/Uploads/WordsForALevel.php` | | |
-| 20830 | 'admin3' => ['subdistrict', 'nahiya', 'ناحيه'], |  | a shared part of the platform | `app/Services/Geography/Uploads/WordsForALevel.php` | | |
-| 20831 | 'district' => ['neighbourhood', 'neighborhood', 'quarter', 'suburb', 'حي', 'ضاحيه'], |  | a shared part of the platform | `app/Services/Geography/Uploads/WordsForALevel.php` | | |
-| 20832 | 'block' => ['sector', 'قطعه', 'بلوك'], |  | a shared part of the platform | `app/Services/Geography/Uploads/WordsForALevel.php` | | |
-| 20833 | return mb_strtoupper((string) grapheme_substr(Str::chopStart($itsName, 'ال') ?: $name, 0, 1)); |  | a shared part of the platform | `app/Services/Localization/HowFarALanguageIs.php` | | |
-| 20834 | array_filter($markets, StorefrontChoice::isTold(...)) !== [] => implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(StorefrontChoice::nameOf(...), $markets)), |  | a shared part of the platform | `app/Services/Notification/BroadcastMarkets.php` | | |
-| 20835 | 'initial' => mb_substr(preg_replace('/^ال(?=\p{Arabic}{2})/u', '', trim($name)), 0, 1), |  | a shared part of the platform | `app/Services/Profiles/ProfileCard.php` | | |
-| 20836 | /** The word without the Arabic article and what is written together with it: "للبشره" and "البشره" are both "بشره". */ |  | a shared part of the platform | `app/Services/Search/ArabicTextNormalizer.php` | | |
-| 20837 | return preg_replace('/^(?:[وفبك]?ال\|لل)(?=\p{Arabic}{3})/u', '', $word) ?? $word; |  | a shared part of the platform | `app/Services/Search/ArabicTextNormalizer.php` | | |
-| 20838 | * Words the shop has said to mean the same, one group in a line: `شامبو = shampoo = غسول شعر`. A search for one finds the others. |  | a shared part of the platform | `app/Services/Search/EqualWords.php` | | |
-| 20839 | * `translatedFormat()` returns "أغسطس", and a shop of Iraq or of Syria calls the same month "آب" |  | a shared part of the platform | `app/Services/SellerCenter/Moment.php` | | |
-| 20840 | /** The name in letters every computer keeps in the name of a file, and nothing where the shop is written in others: spelling صيدلية with Latin letters gives a word nobody reads. */ |  | a shared part of the platform | `app/Services/Settings/NameOfTheShop.php` | | |
-| 20841 | * How long a way of sending takes, read out of the words its duration was written in ("2 to 4 days", "من يومين إلى ٤ أيام", "24 hours"), so that a list can draw a |  | a shared part of the platform | `app/Services/Shipping/DaysOnTheRoad.php` | | |
-| 20842 | '/hour\|\bhrs?\b\|ساع/iu' => 1 / 24, |  | a shared part of the platform | `app/Services/Shipping/DaysOnTheRoad.php` | | |
-| 20843 | '/week\|أسبوع\|اسبوع\|أسابيع\|اسابيع/iu' => 7, |  | a shared part of the platform | `app/Services/Shipping/DaysOnTheRoad.php` | | |
-| 20844 | '/month\|شهر\|أشهر\|اشهر\|شهور/iu' => 30, |  | a shared part of the platform | `app/Services/Shipping/DaysOnTheRoad.php` | | |
-| 20845 | $written = strtr((string) $duration, array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩'), array_map('strval', range(0, 9)))); |  | a shared part of the platform | `app/Services/Shipping/DaysOnTheRoad.php` | | |
-| 20846 | $this->line(name: translate('shade'), says: $products->map(static fn (Product $product): string => $shades->only(self::codesOf(product: $product))->implode('، '))), |  | a shared part of the platform | `app/Services/Storefront/ComparedProducts.php` | | |
-| 20847 | $lines[] = $this->line(name: (string) $attribute->name, says: $options->map(static fn (array $ofOne): string => implode('، ', $ofOne[$attribute->id] ?? []))); |  | a shared part of the platform | `app/Services/Storefront/ComparedProducts.php` | | |
-| 20848 | $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collection $ofOne): string => implode('، ', array_filter([$ofOne[$fact['id']]['text'] ?? '', ...array_column($ofOne[$fact['id']]['choices'] ?? [], 'name')])))); |  | a shared part of the platform | `app/Services/Storefront/ComparedProducts.php` | | |
-| 20849 | $written = static fn (string $name): string => mb_strtoupper(strtr(preg_replace('/^ال(?=\p{Arabic}{2})/u', '', trim($name)) ?? '', ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا'])); |  | a shared part of the platform | `app/Services/Theme/SectionDataResolver.php` | | |
-| 20850 | 'skin' => ['بشرة', 'skin'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 20851 | 'hair' => ['شعر', 'hair'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 20852 | 'makeup' => ['مكياج', 'ميكب', 'ميك اب', 'makeup', 'make-up', 'make up', 'cosmetic'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 20853 | 'fragrance' => ['عطور', 'عطر', 'perfume', 'fragrance'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 20854 | 'wellness' => ['العافية', 'الصحة', 'مكملات', 'wellness', 'wellbeing', 'supplement', 'vitamin'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 20855 | 'body' => ['العناية الشخصية', 'الجسم', 'استحمام', 'personal care', 'body', 'bath'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
-| 20856 | foreach (['home' => ['ar' => 'الصفحة الرئيسية', 'en' => 'Home page']] + $about['pages'] as $page => $title) { |  | a shared part of the platform | `app/Services/Theme/Starters/StarterThemeLibrary.php` | | |
-| 20857 | ['slide', ['image' => ['photo' => 'skincare'], 'overlay' => 0, 'eyebrow' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'subtitle' => ['ar' => 'مستحضرات عناية ومكياج وعطور اخترناها لك من علامات تعرفها.', 'en' => 'Care, make-up and fragrance, chosen from brands you know.'], 'button_text' => ['ar' => 'اكتشف العناية بالبشرة', 'en' => 'Discover skin care'], 'link' => ['to' => 'department', 'of' => 'skin', 'page' => 'skin-care']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20858 | ['slide', ['image' => ['photo' => 'fragrance'], 'overlay' => 15, 'eyebrow' => ['ar' => 'العطور', 'en' => 'Fragrance'], 'title' => ['ar' => 'عطر يشبهك', 'en' => 'A scent like you'], 'subtitle' => ['ar' => 'من النفحات الهادئة إلى الشرقية الدافئة.', 'en' => 'From quiet notes to warm oriental ones.'], 'button_text' => ['ar' => 'اختر عطرك', 'en' => 'Find your scent'], 'link' => ['to' => 'department', 'of' => 'fragrance', 'page' => 'perfumes']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20859 | ['slide', ['image' => ['photo' => 'makeup'], 'overlay' => 0, 'eyebrow' => ['ar' => 'المكياج', 'en' => 'Make-up'], 'title' => ['ar' => 'لون لكل مزاج', 'en' => 'A colour for every mood'], 'subtitle' => ['ar' => 'أحمر شفاه وبودرة وفرش لإطلالة الصباح والمساء.', 'en' => 'Lipstick, powder and brushes for morning and evening.'], 'button_text' => ['ar' => 'تسوّق المكياج', 'en' => 'Shop make-up'], 'link' => ['to' => 'department', 'of' => 'makeup', 'page' => 'make-up']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20860 | ['category_grid', ['eyebrow' => ['ar' => 'أقسام المتجر', 'en' => 'Our departments'], 'title' => ['ar' => 'تسوّق حسب القسم', 'en' => 'Shop by department'], 'style' => 'rail', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20861 | ['brand_slider', ['title' => ['ar' => 'علامات مختارة', 'en' => 'Selected brands'], 'style' => 'marquee', 'limit' => 16]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20862 | ['banner', ['image' => ['photo' => 'sun', 'cut' => 'square'], 'title' => ['ar' => 'وصل حديثًا', 'en' => 'Just arrived'], 'subtitle' => ['ar' => 'أحدث ما انضم إلى المتجر', 'en' => 'The newest things in the shop'], 'button_text' => ['ar' => 'شاهد الجديد', 'en' => 'See what is new'], 'link' => ['to' => 'collection', 'of' => 'latest']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20863 | ['banner', ['image' => ['photo' => 'gifts', 'cut' => 'square'], 'title' => ['ar' => 'هدايا بلمسة خاصة', 'en' => 'Gifts with a personal touch'], 'subtitle' => ['ar' => 'أفكار لكل من تحب', 'en' => 'Ideas for everyone you love'], 'button_text' => ['ar' => 'دليل الهدايا', 'en' => 'Gift guide'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20864 | ['banner', ['image' => ['photo' => 'premium', 'cut' => 'square'], 'title' => ['ar' => 'العروض السارية', 'en' => 'Offers running now'], 'subtitle' => ['ar' => 'كل العروض في صفحة واحدة', 'en' => 'Every offer on one page'], 'button_text' => ['ar' => 'اطّلع عليها', 'en' => 'Take a look'], 'link' => ['to' => 'page', 'of' => 'offers']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20865 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20866 | ['editorial_collection', ['image' => ['photo' => 'routine', 'cut' => 'phone'], 'eyebrow' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'title' => ['ar' => 'بشرة مرتاحة كل يوم', 'en' => 'Skin at ease, every day'], 'subtitle' => ['ar' => 'منظفات وسيرومات ومرطبات تختار منها ما يناسب بشرتك.', 'en' => 'Cleansers, serums and moisturisers to suit your skin.'], 'button_text' => ['ar' => 'كل منتجات البشرة', 'en' => 'All skin care'], 'link' => ['to' => 'department', 'of' => 'skin', 'page' => 'skin-care'], 'source' => 'category', 'source_id' => ['category' => 'skin'], 'layout' => 'side', 'limit' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20867 | ['routine', ['eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'روتين بسيط في أربع خطوات', 'en' => 'A simple routine in four steps'], 'style' => 'cards', 'columns' => 4, 'columns_mobile' => 2], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20868 | ['step', ['image' => ['photo' => 'personal', 'cut' => 'square'], 'title' => ['ar' => 'نظّف', 'en' => 'Cleanse'], 'body' => ['ar' => 'غسول لطيف صباحًا ومساءً.', 'en' => 'A gentle cleanser, morning and evening.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20869 | ['step', ['image' => ['photo' => 'skincare', 'cut' => 'square'], 'title' => ['ar' => 'اعتنِ', 'en' => 'Treat'], 'body' => ['ar' => 'سيروم تختاره حسب حاجة بشرتك.', 'en' => 'A serum chosen for what your skin needs.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20870 | ['step', ['image' => ['photo' => 'routine', 'cut' => 'square'], 'title' => ['ar' => 'رطّب', 'en' => 'Moisturise'], 'body' => ['ar' => 'مرطب خفيف نهارًا وأغنى ليلًا.', 'en' => 'Light by day, richer by night.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20871 | ['step', ['image' => ['photo' => 'sun', 'cut' => 'square'], 'title' => ['ar' => 'احمِ', 'en' => 'Protect'], 'body' => ['ar' => 'واقي شمس قبل الخروج.', 'en' => 'Sunscreen before you go out.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20872 | ['editorial_collection', ['image' => ['photo' => 'makeup'], 'mirror' => 'in_left_to_right', 'eyebrow' => ['ar' => 'المكياج', 'en' => 'Make-up'], 'title' => ['ar' => 'ألوان ترافقك من الصباح إلى المساء', 'en' => 'Colours from morning to evening'], 'button_text' => ['ar' => 'كل المكياج', 'en' => 'All make-up'], 'link' => ['to' => 'department', 'of' => 'makeup', 'page' => 'make-up'], 'source' => 'category', 'source_id' => ['category' => 'makeup'], 'layout' => 'wide', 'limit' => 5, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20873 | ['editorial_collection', ['image' => ['photo' => 'haircare', 'cut' => 'phone'], 'eyebrow' => ['ar' => 'العناية بالشعر', 'en' => 'Hair care'], 'title' => ['ar' => 'شعر تعتني به كما تحب', 'en' => 'Hair cared for your way'], 'subtitle' => ['ar' => 'غسول وبلسم وزيوت لأنواع الشعر المختلفة.', 'en' => 'Shampoo, conditioner and oils for every hair type.'], 'button_text' => ['ar' => 'كل منتجات الشعر', 'en' => 'All hair care'], 'link' => ['to' => 'department', 'of' => 'hair', 'page' => 'hair-care'], 'source' => 'category', 'source_id' => ['category' => 'hair'], 'layout' => 'side', 'media_side' => 'end', 'limit' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20874 | ['editorial_collection', ['image' => ['photo' => 'fragrance'], 'mirror' => 'in_left_to_right', 'eyebrow' => ['ar' => 'العطور', 'en' => 'Fragrance'], 'title' => ['ar' => 'عطور تبقى في الذاكرة', 'en' => 'Fragrance to remember'], 'subtitle' => ['ar' => 'اختر العائلة العطرية التي تعبّر عنك.', 'en' => 'Choose the family of scents that says who you are.'], 'button_text' => ['ar' => 'كل العطور', 'en' => 'All fragrance'], 'link' => ['to' => 'department', 'of' => 'fragrance', 'page' => 'perfumes'], 'source' => 'category', 'source_id' => ['category' => 'fragrance'], 'layout' => 'over', 'limit' => 4, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20875 | ['split', ['image' => ['photo' => 'premium', 'cut' => 'app'], 'eyebrow' => ['ar' => 'جمال راقٍ', 'en' => 'Premium beauty'], 'title' => ['ar' => 'لمن يهتم بأدق التفاصيل', 'en' => 'For those who care about every detail'], 'body' => ['ar' => 'تصفّح العلامات حسب الحرف، واختر ما يناسب ذوقك.', 'en' => 'Browse the brands by letter and choose what suits your taste.'], 'button_text' => ['ar' => 'دليل العلامات', 'en' => 'Brand directory'], 'link' => ['to' => 'page', 'of' => 'brands-a-z']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20876 | ['banner', ['image' => ['photo' => 'personal', 'cut' => 'phone'], 'title' => ['ar' => 'العناية الشخصية', 'en' => 'Personal care'], 'subtitle' => ['ar' => 'لحظات هادئة للجسم', 'en' => 'Quiet moments for the body'], 'button_text' => ['ar' => 'تسوّق', 'en' => 'Shop'], 'link' => ['to' => 'department', 'of' => 'body', 'page' => 'body-care']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20877 | ['banner', ['image' => ['photo' => 'wellness', 'cut' => 'phone'], 'title' => ['ar' => 'العافية', 'en' => 'Wellness'], 'subtitle' => ['ar' => 'وقت مستقطع في يومك', 'en' => 'A pause in your day'], 'button_text' => ['ar' => 'تسوّق', 'en' => 'Shop'], 'link' => ['to' => 'department', 'of' => 'wellness', 'page' => 'well-being']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20878 | ['banner', ['image' => ['photo' => 'men', 'cut' => 'phone'], 'title' => ['ar' => 'عناية الرجل', 'en' => 'Care for men'], 'subtitle' => ['ar' => 'اختيارات عملية وأنيقة', 'en' => 'Practical, elegant choices'], 'button_text' => ['ar' => 'تسوّق', 'en' => 'Shop'], 'link' => ['to' => 'collection', 'of' => 'all']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20879 | ['product_tabs', ['title' => ['ar' => 'اكتشف المزيد', 'en' => 'Discover more'], 'style' => 'grid', 'limit' => 8, 'columns' => 4], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20880 | ['tab', ['label' => ['ar' => 'وصل حديثًا', 'en' => 'New in'], 'source' => 'new_arrival']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 20881 | ['tab', ['label' => ['ar' => 'الأعلى تقييمًا', 'en' => 'Top rated'], 'source' => 'top_rated']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20882 | ['tab', ['label' => ['ar' => 'مختارات المتجر', 'en' => 'Picked by the shop'], 'source' => 'featured']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20883 | ['campaign_takeover', ['image' => ['photo' => 'season'], 'mirror' => 'in_left_to_right', 'eyebrow' => ['ar' => 'مختارات الموسم', 'en' => 'The season’s picks'], 'title' => ['ar' => 'أمسيات تستحق الجمال', 'en' => 'Evenings worth dressing for'], 'subtitle' => ['ar' => 'عطور دافئة وإطلالات مسائية وهدايا للأحبة.', 'en' => 'Warm scents, evening looks and presents for those you love.'], 'button_text' => ['ar' => 'اكتشف المجموعة', 'en' => 'See the collection'], 'link' => ['to' => 'page', 'of' => 'season'], 'style' => 'glass', 'screen_share' => 76, 'overlay' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20884 | ['mosaic_tile', ['image' => ['photo' => 'gifts', 'cut' => 'app'], 'span' => 'large', 'eyebrow' => ['ar' => 'الهدايا', 'en' => 'Gifts'], 'title' => ['ar' => 'هدية تعبّر عن اهتمامك', 'en' => 'A gift that shows you care'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20885 | ['mosaic_tile', ['image' => ['photo' => 'fragrance', 'cut' => 'square'], 'span' => 'square', 'title' => ['ar' => 'لمحبي العطور', 'en' => 'Fragrance lovers'], 'link' => ['to' => 'department', 'of' => 'fragrance', 'page' => 'perfumes']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20886 | ['mosaic_tile', ['image' => ['photo' => 'brushes', 'cut' => 'square'], 'span' => 'square', 'title' => ['ar' => 'لعشاق المكياج', 'en' => 'Make-up fans'], 'link' => ['to' => 'department', 'of' => 'makeup', 'page' => 'make-up']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20887 | ['mosaic_tile', ['image' => ['photo' => 'wellness', 'cut' => 'app'], 'span' => 'wide', 'title' => ['ar' => 'لوقت من الهدوء', 'en' => 'For a quiet hour'], 'link' => ['to' => 'department', 'of' => 'body', 'page' => 'body-care']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20888 | ['content_columns', ['title' => ['ar' => 'من مجلة الجمال', 'en' => 'From the beauty journal'], 'style' => 'card', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20889 | ['column', ['image' => ['photo' => 'routine', 'cut' => 'app'], 'title' => ['ar' => 'كيف تبني روتين بشرتك؟', 'en' => 'How to build a skin routine'], 'body' => ['ar' => 'ترتيب الخطوات صباحًا ومساءً، وما تراعيه قبل الشراء.', 'en' => 'The order of the steps, morning and evening, and what to look at before you buy.'], 'button_text' => ['ar' => 'اقرأ الدليل', 'en' => 'Read the guide'], 'link' => ['to' => 'page', 'of' => 'skin-care-guide']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20890 | ['column', ['image' => ['photo' => 'fragrance', 'cut' => 'app'], 'title' => ['ar' => 'كيف تختار عطرك؟', 'en' => 'How to choose a scent'], 'body' => ['ar' => 'العائلات العطرية ببساطة، ومتى يناسبك كل منها.', 'en' => 'Families of scent made simple, and when each one suits you.'], 'button_text' => ['ar' => 'اقرأ الدليل', 'en' => 'Read the guide'], 'link' => ['to' => 'page', 'of' => 'perfume-guide']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20891 | ['column', ['image' => ['photo' => 'brushes', 'cut' => 'app'], 'title' => ['ar' => 'فرش المكياج: أيها لماذا؟', 'en' => 'Which brush is for what'], 'body' => ['ar' => 'فرشاة لكل خطوة، وكيف تحافظ على نظافتها.', 'en' => 'A brush for each step, and how to keep them clean.'], 'button_text' => ['ar' => 'اقرأ الدليل', 'en' => 'Read the guide'], 'link' => ['to' => 'page', 'of' => 'brush-guide']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
-| 20892 | ['testimonials', ['title' => ['ar' => 'من تقييمات المتسوقين', 'en' => 'From our customers’ reviews'], 'style' => 'cards']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 20893 | ['brand_slider', ['title' => ['ar' => 'علامات القسم وأكثر', 'en' => 'Brands of this department and more'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20894 | ['recently_viewed', ['title' => ['ar' => 'شاهدتها مؤخرًا', 'en' => 'Recently viewed']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 20895 | 'image' => ['photo' => $photo], 'mirror' => 'in_left_to_right', 'eyebrow' => ['ar' => 'من مجلة الجمال', 'en' => 'From the beauty journal'], 'title' => $title, 'subtitle' => $words, |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20896 | 'skin-care' => $department('skin', 'skincare', ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], ['ar' => 'منظفات وسيرومات ومرطبات وواقيات شمس.', 'en' => 'Cleansers, serums, moisturisers and sunscreen.'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20897 | ['routine', ['eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'رتّب خطواتك', 'en' => 'Put your steps in order'], 'style' => 'cards', 'columns' => 4, 'columns_mobile' => 2], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20898 | ['step', ['image' => ['photo' => 'personal', 'cut' => 'square'], 'title' => ['ar' => 'نظّف', 'en' => 'Cleanse'], 'body' => ['ar' => 'غسول يناسب نوع بشرتك.', 'en' => 'A cleanser that suits your skin type.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20899 | ['step', ['image' => ['photo' => 'skincare', 'cut' => 'square'], 'title' => ['ar' => 'اعتنِ', 'en' => 'Treat'], 'body' => ['ar' => 'سيروم واحد يكفي للبداية.', 'en' => 'One serum is enough to begin.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20900 | ['step', ['image' => ['photo' => 'routine', 'cut' => 'square'], 'title' => ['ar' => 'رطّب', 'en' => 'Moisturise'], 'body' => ['ar' => 'على الوجه والعنق.', 'en' => 'Over face and neck.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20901 | ['step', ['image' => ['photo' => 'sun', 'cut' => 'square'], 'title' => ['ar' => 'احمِ', 'en' => 'Protect'], 'body' => ['ar' => 'واقي شمس كل صباح.', 'en' => 'Sunscreen every morning.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20902 | 'make-up' => $department('makeup', 'makeup', ['ar' => 'المكياج', 'en' => 'Make-up'], ['ar' => 'شفاه وعيون وبشرة، وأدوات تكمل الإطلالة.', 'en' => 'Lips, eyes and face, and the tools that finish the look.'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20903 | ['split', ['image' => ['photo' => 'brushes', 'cut' => 'app'], 'eyebrow' => ['ar' => 'الأدوات', 'en' => 'Tools'], 'title' => ['ar' => 'فرشاة لكل خطوة', 'en' => 'A brush for each step'], 'body' => ['ar' => 'العريضة للبودرة، والمائلة لأحمر الخدود، والدقيقة للعيون. اغسلها بلطف واتركها تجف مستلقية.', 'en' => 'Wide for powder, angled for blush, fine for the eyes. Wash them gently and let them dry lying flat.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20904 | 'hair-care' => $department('hair', 'haircare', ['ar' => 'العناية بالشعر', 'en' => 'Hair care'], ['ar' => 'غسول وبلسم وأقنعة وزيوت.', 'en' => 'Shampoo, conditioner, masks and oils.'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20905 | ['content_columns', ['title' => ['ar' => 'اختر بحسب نوع شعرك', 'en' => 'Choose by hair type'], 'style' => 'line', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20906 | ['column', ['title' => ['ar' => 'شعر جاف', 'en' => 'Dry hair'], 'body' => ['ar' => 'ابحث عن تركيبات غنية وزيوت خفيفة للأطراف.', 'en' => 'Look for rich formulas and light oils for the ends.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20907 | ['column', ['title' => ['ar' => 'شعر دهني', 'en' => 'Oily hair'], 'body' => ['ar' => 'غسول خفيف، وضع البلسم على الأطراف فقط.', 'en' => 'A light shampoo, with conditioner on the ends only.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20908 | ['column', ['title' => ['ar' => 'شعر مصبوغ', 'en' => 'Coloured hair'], 'body' => ['ar' => 'اختر ما كُتب على عبوته أنه مخصص للشعر المصبوغ.', 'en' => 'Choose what its label says is made for coloured hair.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20909 | 'perfumes' => $department('fragrance', 'fragrance', ['ar' => 'العطور', 'en' => 'Fragrance'], ['ar' => 'عطور نسائية ورجالية ومشتركة.', 'en' => 'Fragrance for her, for him and to share.'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20910 | ['interest_tiles', ['title' => ['ar' => 'العائلات العطرية', 'en' => 'Families of scent'], 'style' => 'tiles', 'columns' => 4, 'columns_mobile' => 2, 'height' => 300], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20911 | ['interest', ['image' => ['photo' => 'silk_rose', 'cut' => 'phone'], 'title' => ['ar' => 'زهرية', 'en' => 'Floral'], 'subtitle' => ['ar' => 'ورد وياسمين', 'en' => 'Rose and jasmine'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20912 | ['interest', ['image' => ['photo' => 'silk_sage', 'cut' => 'phone'], 'title' => ['ar' => 'منعشة', 'en' => 'Fresh'], 'subtitle' => ['ar' => 'حمضيات وأعشاب', 'en' => 'Citrus and herbs'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20913 | ['interest', ['image' => ['photo' => 'silk_forest', 'cut' => 'phone'], 'title' => ['ar' => 'خشبية', 'en' => 'Woody'], 'subtitle' => ['ar' => 'صندل وأرز', 'en' => 'Sandalwood and cedar'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20914 | ['interest', ['image' => ['photo' => 'silk', 'cut' => 'phone'], 'title' => ['ar' => 'شرقية', 'en' => 'Oriental'], 'subtitle' => ['ar' => 'عود وعنبر وفانيلا', 'en' => 'Oud, amber and vanilla'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20915 | 'body-care' => $department('body', 'personal', ['ar' => 'العناية الشخصية', 'en' => 'Personal care'], ['ar' => 'استحمام وترطيب وعناية يومية بالجسم.', 'en' => 'Bath, moisture and everyday body care.']), |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20916 | 'title' => ['ar' => 'دليل العلامات', 'en' => 'Brand directory'], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20917 | $heading(['ar' => 'كل علاماتنا', 'en' => 'All our brands'], ['ar' => 'ابحث باسم العلامة أو تصفّح حسب الحرف.', 'en' => 'Search by name or browse by letter.']), |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20918 | ['brand_slider', ['title' => ['ar' => 'مختارة', 'en' => 'Selected'], 'style' => 'marquee', 'limit' => 16]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20919 | 'title' => ['ar' => 'علامة الشهر', 'en' => 'Brand of the month'], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20920 | ['brand_story', ['brand_id' => ['brand' => 'first'], 'image' => ['photo' => 'premium'], 'mirror' => 'in_left_to_right', 'eyebrow' => ['ar' => 'علامة الشهر', 'en' => 'Brand of the month'], 'subtitle' => ['ar' => 'اكتب هنا قصة العلامة وما يميزها، واستبدل الصورة بصورة من العلامة نفسها.', 'en' => 'Write the story of the brand here and what sets it apart, and replace the picture with one of the brand’s own.'], 'style' => 'over', 'height' => 520]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20921 | ['brand_showcase', ['brand_id' => ['brand' => 'first'], 'title' => ['ar' => 'من منتجات العلامة', 'en' => 'From this brand'], 'style' => 'grid', 'limit' => 10, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20922 | ['brand_slider', ['title' => ['ar' => 'علامات أخرى', 'en' => 'More brands'], 'style' => 'marquee']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20923 | 'title' => ['ar' => 'المجموعات', 'en' => 'Collections'], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20924 | $heading(['ar' => 'مجموعات اخترناها لك', 'en' => 'Collections chosen for you'], ['ar' => 'ابدأ بما تحب، ودعنا نرتّب لك الباقي.', 'en' => 'Begin with what you love and let us arrange the rest.']), |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20925 | ['interest', ['image' => ['photo' => 'routine', 'cut' => 'phone'], 'title' => ['ar' => 'روتين كامل', 'en' => 'A whole routine'], 'link' => ['to' => 'department', 'of' => 'skin', 'page' => 'skin-care']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20926 | ['interest', ['image' => ['photo' => 'season', 'cut' => 'phone'], 'title' => ['ar' => 'أمسيات الموسم', 'en' => 'Evenings of the season'], 'link' => ['to' => 'page', 'of' => 'season']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20927 | ['interest', ['image' => ['photo' => 'gifts', 'cut' => 'phone'], 'title' => ['ar' => 'هدايا', 'en' => 'Gifts'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20928 | ['interest', ['image' => ['photo' => 'sun', 'cut' => 'phone'], 'title' => ['ar' => 'عناية الصيف', 'en' => 'Summer care'], 'link' => ['to' => 'department', 'of' => 'skin', 'page' => 'skin-care']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20929 | ['interest', ['image' => ['photo' => 'premium', 'cut' => 'phone'], 'title' => ['ar' => 'جمال راقٍ', 'en' => 'Premium beauty'], 'link' => ['to' => 'page', 'of' => 'brand-of-the-month']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20930 | ['interest', ['image' => ['photo' => 'men', 'cut' => 'phone'], 'title' => ['ar' => 'عناية الرجل', 'en' => 'Care for men'], 'link' => ['to' => 'collection', 'of' => 'all']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20931 | 'title' => ['ar' => 'مختارات الموسم', 'en' => 'The season’s picks'], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20932 | ['campaign_takeover', ['image' => ['photo' => 'season'], 'mirror' => 'in_left_to_right', 'title' => ['ar' => 'أمسيات تستحق الجمال', 'en' => 'Evenings worth dressing for'], 'subtitle' => ['ar' => 'عطر دافئ، وإطلالة هادئة، وهدية لمن تحب.', 'en' => 'A warm scent, a calm look and a present for someone you love.'], 'style' => 'open', 'screen_share' => 88, 'overlay' => 25]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20933 | ['message', ['text' => ['ar' => 'عطور المساء', 'en' => 'Evening scents']]], ['message', ['text' => ['ar' => 'إطلالات هادئة', 'en' => 'Quiet looks']]], ['message', ['text' => ['ar' => 'هدايا للأحبة', 'en' => 'Presents for loved ones']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20934 | ['editorial_collection', ['image' => ['photo' => 'fragrance'], 'mirror' => 'in_left_to_right', 'title' => ['ar' => 'عطور المساء', 'en' => 'Evening scents'], 'source' => 'category', 'source_id' => ['category' => 'fragrance'], 'layout' => 'over', 'limit' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20935 | ['editorial_collection', ['image' => ['photo' => 'makeup', 'cut' => 'phone'], 'title' => ['ar' => 'إطلالة هادئة', 'en' => 'A quiet look'], 'source' => 'category', 'source_id' => ['category' => 'makeup'], 'layout' => 'side', 'limit' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20936 | 'title' => ['ar' => 'الهدايا', 'en' => 'Gifts'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 20937 | ['banner_strip', ['image' => ['photo' => 'gifts'], 'mirror' => 'in_left_to_right', 'title' => ['ar' => 'هدية تعبّر عن اهتمامك', 'en' => 'A gift that shows you care'], 'subtitle' => ['ar' => 'عطور وعناية ومكياج، اختر ما يشبه من تحب.', 'en' => 'Fragrance, care and make-up: choose what is most like them.'], 'height' => 440, 'height_mobile' => 480, 'overlay' => 0, 'place' => 'start', 'parallax' => false]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20938 | ['interest_tiles', ['title' => ['ar' => 'لمن الهدية؟', 'en' => 'Who is it for?'], 'style' => 'tiles', 'columns' => 4, 'columns_mobile' => 2, 'height' => 300], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20939 | ['interest', ['image' => ['photo' => 'fragrance', 'cut' => 'phone'], 'title' => ['ar' => 'لمحبي العطور', 'en' => 'Fragrance lovers'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20940 | ['interest', ['image' => ['photo' => 'makeup', 'cut' => 'phone'], 'title' => ['ar' => 'لعشاق المكياج', 'en' => 'Make-up fans'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20941 | ['interest', ['image' => ['photo' => 'personal', 'cut' => 'phone'], 'title' => ['ar' => 'للعناية والاسترخاء', 'en' => 'Care and calm'], 'link' => ['to' => 'category', 'of' => 'body']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20942 | ['interest', ['image' => ['photo' => 'men', 'cut' => 'phone'], 'title' => ['ar' => 'له', 'en' => 'For him'], 'link' => ['to' => 'collection', 'of' => 'all']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20943 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'grid', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 20944 | 'title' => ['ar' => 'دليل اختيار العطر', 'en' => 'Fragrance guide'], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20945 | $opening('fragrance', ['ar' => 'كيف تختار عطرك؟', 'en' => 'How to choose a scent'], ['ar' => 'ابدأ بما تحب من الروائح حولك، ثم امنح العطر وقته قبل أن تقرر.', 'en' => 'Begin with the smells you love around you, then give a scent its time before you decide.']), |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20946 | ['content_columns', ['title' => ['ar' => 'العائلات العطرية ببساطة', 'en' => 'Families of scent made simple'], 'style' => 'line', 'columns' => 4], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20947 | ['column', ['title' => ['ar' => 'زهرية', 'en' => 'Floral'], 'body' => ['ar' => 'ورد وياسمين وزهر برتقال. ناعمة وسهلة في النهار.', 'en' => 'Rose, jasmine and orange blossom. Soft and easy by day.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20948 | ['column', ['title' => ['ar' => 'منعشة', 'en' => 'Fresh'], 'body' => ['ar' => 'حمضيات وأعشاب ونسمة بحر. خفيفة في الأيام الحارة.', 'en' => 'Citrus, herbs and sea air. Light on hot days.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20949 | ['column', ['title' => ['ar' => 'خشبية', 'en' => 'Woody'], 'body' => ['ar' => 'صندل وأرز وباتشولي. هادئة ومناسبة للعمل.', 'en' => 'Sandalwood, cedar and patchouli. Calm, and at home at work.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20950 | ['column', ['title' => ['ar' => 'شرقية', 'en' => 'Oriental'], 'body' => ['ar' => 'عود وعنبر وفانيلا. دافئة للمساء والمناسبات.', 'en' => 'Oud, amber and vanilla. Warm, for evenings and occasions.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20951 | ['routine', ['title' => ['ar' => 'كيف تجرّب عطرًا؟', 'en' => 'How to try a scent'], 'style' => 'cards', 'columns' => 4, 'columns_mobile' => 2], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20952 | ['step', ['title' => ['ar' => 'رشّة واحدة', 'en' => 'One spray'], 'body' => ['ar' => 'على المعصم، من دون فرك.', 'en' => 'On the wrist, without rubbing.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20953 | ['step', ['title' => ['ar' => 'انتظر', 'en' => 'Wait'], 'body' => ['ar' => 'تتغير الرائحة بعد الدقائق الأولى، فلا تستعجل.', 'en' => 'The scent changes after the first minutes, so take your time.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20954 | ['step', ['title' => ['ar' => 'اثنان أو ثلاثة', 'en' => 'Two or three'], 'body' => ['ar' => 'يصعب التمييز بين الروائح إذا جرّبت أكثر من ذلك في المرة الواحدة.', 'en' => 'Any more at once and they are hard to tell apart.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20955 | ['step', ['title' => ['ar' => 'عِش معه يومًا', 'en' => 'Live with it for a day'], 'body' => ['ar' => 'اختر ما يعجبك في آخر اليوم أيضًا.', 'en' => 'Choose the one you still like at the end of the day.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20956 | ['faq', ['eyebrow' => ['ar' => 'دليل العطور', 'en' => 'Fragrance guide'], 'title' => ['ar' => 'أسئلة عن العطور', 'en' => 'Questions about fragrance'], 'style' => 'two_column'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20957 | ['qa', ['question' => ['ar' => 'ما الفرق بين ماء العطر وماء التواليت؟', 'en' => 'What is the difference between eau de parfum and eau de toilette?'], 'answer' => ['ar' => 'في ماء العطر عادةً نسبة أعلى من الزيوت العطرية، فتبدو رائحته أوضح. ماء التواليت أخف.', 'en' => 'Eau de parfum usually holds more scented oil, so it smells fuller. Eau de toilette is lighter.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20958 | ['qa', ['question' => ['ar' => 'أين أحفظ العطر؟', 'en' => 'Where do I keep it?'], 'answer' => ['ar' => 'في مكان بعيد عن الشمس والحرارة، والغطاء محكم.', 'en' => 'Away from sun and heat, with its cap on.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20959 | ['category_showcase', ['category_id' => ['category' => 'fragrance'], 'title' => ['ar' => 'عطور من المتجر', 'en' => 'Fragrance from the shop'], 'banner' => false, 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20960 | 'title' => ['ar' => 'دليل فرش المكياج', 'en' => 'Make-up brush guide'], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20961 | $opening('brushes', ['ar' => 'فرش المكياج: أيها لماذا؟', 'en' => 'Which brush is for what'], ['ar' => 'خمس فرش تكفي للبداية، والباقي بحسب ما تحب.', 'en' => 'Five brushes are enough to begin. The rest is up to you.']), |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20962 | ['content_columns', ['title' => ['ar' => 'فرشاة لكل خطوة', 'en' => 'A brush for each step'], 'style' => 'line', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20963 | ['column', ['title' => ['ar' => 'فرشاة كريم الأساس', 'en' => 'Foundation brush'], 'body' => ['ar' => 'شعيراتها كثيفة ومتراصة. ابدأ من وسط الوجه إلى الخارج.', 'en' => 'Dense and flat. Work from the middle of the face outwards.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20964 | ['column', ['title' => ['ar' => 'فرشاة البودرة', 'en' => 'Powder brush'], 'body' => ['ar' => 'عريضة وناعمة، تكفيها كمية قليلة.', 'en' => 'Wide and soft. A little powder goes a long way.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20965 | ['column', ['title' => ['ar' => 'فرشاة أحمر الخدود', 'en' => 'Blush brush'], 'body' => ['ar' => 'مائلة لتتبع عظمة الخد.', 'en' => 'Angled, to follow the cheekbone.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20966 | ['column', ['title' => ['ar' => 'فرشاة ظلال العيون', 'en' => 'Eyeshadow brush'], 'body' => ['ar' => 'مسطحة لوضع اللون على الجفن.', 'en' => 'Flat, to lay colour on the lid.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20967 | ['column', ['title' => ['ar' => 'فرشاة الدمج', 'en' => 'Blending brush'], 'body' => ['ar' => 'خفيفة ومستديرة، تنعّم الحدود بين الألوان.', 'en' => 'Light and round, to soften the edges between colours.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20968 | ['routine', ['title' => ['ar' => 'كيف تنظف الفرش؟', 'en' => 'How to clean them'], 'style' => 'cards', 'columns' => 4, 'columns_mobile' => 2], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20969 | ['step', ['title' => ['ar' => 'بلّل الأطراف', 'en' => 'Wet the tips'], 'body' => ['ar' => 'بماء فاتر، والمقبض إلى الأعلى.', 'en' => 'With lukewarm water, the handle upwards.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20970 | ['step', ['title' => ['ar' => 'اغسلها بلطف', 'en' => 'Wash gently'], 'body' => ['ar' => 'بقليل من صابون لطيف في راحة اليد.', 'en' => 'With a little mild soap in your palm.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20971 | ['step', ['title' => ['ar' => 'اشطفها', 'en' => 'Rinse'], 'body' => ['ar' => 'حتى يصبح الماء صافيًا.', 'en' => 'Until the water runs clear.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20972 | ['step', ['title' => ['ar' => 'اتركها تجف', 'en' => 'Let them dry'], 'body' => ['ar' => 'مستلقية على منشفة، بعيدًا عن مجفف الشعر.', 'en' => 'Lying on a towel, away from the hair dryer.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20973 | ['category_showcase', ['category_id' => ['category' => 'makeup'], 'title' => ['ar' => 'مكياج من المتجر', 'en' => 'Make-up from the shop'], 'banner' => false, 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20974 | 'title' => ['ar' => 'قصتنا', 'en' => 'Our story'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 20975 | ['split', ['image' => ['photo' => 'glasswall'], 'eyebrow' => ['ar' => 'قصتنا', 'en' => 'Our story'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'body' => ['ar' => 'اكتب هنا كيف بدأ متجرك وما الذي تختاره لزبائنك ولماذا.', 'en' => 'Write here how your shop began, what you choose for your customers and why.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
-| 20976 | ['stats_bar', ['title' => ['ar' => 'المتجر اليوم', 'en' => 'The shop today'], 'columns' => 3, 'style' => 'boxed'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 20977 | ['stat', ['source' => 'products', 'label' => ['ar' => 'منتج', 'en' => 'Products']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 20978 | ['stat', ['source' => 'brands', 'label' => ['ar' => 'علامة تجارية', 'en' => 'Brands'], 'icon' => 'authentic']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 20979 | ['stat', ['source' => 'categories', 'label' => ['ar' => 'قسم', 'en' => 'Categories'], 'icon' => 'gift']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 20980 | $seen = ['recently_viewed', ['title' => ['ar' => 'شاهدتها مؤخرًا', 'en' => 'Recently viewed']]]; |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
-| 20981 | $best = ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 10]]; |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
-| 20982 | 'shop-products' => [$band('glasswall', ['ar' => 'كل المنتجات', 'en' => 'All products'], ['ar' => 'استخدم التصفية لتصل إلى ما يناسبك أسرع.', 'en' => 'Use the filters to reach what suits you sooner.']), ['page_core', ['page_heading' => 'plain', 'columns' => 4]], $seen], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
-| 20983 | 'shop-category' => [['page_core', ['columns' => 4]], ['brand_slider', ['title' => ['ar' => 'تسوّق حسب العلامة', 'en' => 'Shop by brand'], 'style' => 'marquee']], $seen], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
-| 20984 | 'shop-categories' => [$band('silk_sage', ['ar' => 'الأقسام', 'en' => 'Categories'], ['ar' => 'كل ما في المتجر، مرتّبًا.', 'en' => 'Everything in the shop, in order.']), ['page_core', ['page_heading' => 'plain']], $best], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
-| 20985 | 'shop-brands' => [$band('premium', ['ar' => 'العلامات', 'en' => 'Brands'], ['ar' => 'علامات اخترناها لجودتها.', 'en' => 'Brands chosen for their quality.']), ['page_core', ['page_heading' => 'plain']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
-| 20986 | 'shop-brand' => [['page_core', ['columns' => 4]], ['brand_slider', ['title' => ['ar' => 'علامات أخرى', 'en' => 'More brands'], 'style' => 'marquee']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
-| 20987 | 'shop-search' => [['page_core', ['columns' => 4]], ['trending_searches', ['title' => ['ar' => 'يبحث عنه المتسوقون', 'en' => 'What people look for'], 'style' => 'chips']], $best], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
-| 20988 | 'shop-vendors' => [$band('silk', ['ar' => 'المتاجر', 'en' => 'Shops'], ['ar' => 'بائعون يعرضون منتجاتهم لدينا.', 'en' => 'Sellers who offer their products here.']), ['page_core', ['page_heading' => 'plain']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
-| 20989 | 'shop-orders' => [['page_core', []], ['faq', ['title' => ['ar' => 'أسئلة عن الطلبات', 'en' => 'Questions about orders'], 'style' => 'panel'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
-| 20990 | ['qa', ['question' => ['ar' => 'أين أتابع طلبي؟', 'en' => 'Where do I follow my order?'], 'answer' => ['ar' => 'افتح الطلب من هذه الصفحة لترى حالته وكل ما سُجّل عليه.', 'en' => 'Open the order from this page to see where it stands and everything recorded on it.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
-| 20991 | 'shop-contact' => [$band('silk_sage', ['ar' => 'نحن هنا', 'en' => 'We are here'], ['ar' => 'اكتب لنا وسنرد عليك.', 'en' => 'Write to us and we will answer.']), ['page_core', []]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
-| 20992 | ['slide', ['image' => ['picture' => 'wide-sand'], 'eyebrow' => ['ar' => 'لأيامكم الجميلة', 'en' => 'For your beautiful days'], 'title' => ['ar' => 'فرحة تستحق أن تُهدى', 'en' => 'A joy worth giving'], 'button_text' => ['ar' => 'اختر هدية', 'en' => 'Choose a gift'], 'link' => ['to' => 'page', 'of' => 'gifts'], 'align' => 'center', 'overlay' => 60]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 20993 | ['mosaic_tile', ['image' => ['picture' => 'tall-forest'], 'span' => 'large', 'title' => ['ar' => 'هدايا العطور', 'en' => 'Fragrance gifts'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 20994 | ['mosaic_tile', ['image' => ['picture' => 'tall-rose'], 'span' => 'square', 'title' => ['ar' => 'إطلالة المناسبة', 'en' => 'The look of the day'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 20995 | ['mosaic_tile', ['image' => ['picture' => 'tall-sage'], 'span' => 'square', 'title' => ['ar' => 'استعداد هادئ', 'en' => 'A calm beginning'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 20996 | ['mosaic_tile', ['image' => ['picture' => 'wide-ivory'], 'span' => 'wide', 'title' => ['ar' => 'كل الهدايا', 'en' => 'All gifts'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 20997 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'grid', 'limit' => 10, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 20998 | ['clearance_sale', ['title' => ['ar' => 'التصفيات', 'en' => 'Clearance'], 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 20999 | 'header' => ['@announcement' => ['text' => ['ar' => 'اختر هديتك من صفحة الهدايا', 'en' => 'Find a present on the gifts page'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
-| 21000 | ['category_grid', ['title' => ['ar' => 'الأقسام', 'en' => 'Categories'], 'style' => 'circles', 'limit' => 8, 'columns' => 8]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 21001 | ['product_slider', ['title' => ['ar' => 'منتجات مميزة', 'en' => 'Featured products'], 'source' => 'featured', 'style' => 'grid', 'limit' => 10, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 21002 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 21003 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'rail', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 21004 | ['brand_slider', ['title' => ['ar' => 'العلامات التجارية', 'en' => 'Brands'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 21005 | ['product_slider', ['title' => ['ar' => 'الأعلى تقييمًا', 'en' => 'Top rated'], 'source' => 'top_rated', 'style' => 'list', 'limit' => 6]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
-| 21006 | ['slide', ['image' => ['picture' => 'wide-forest'], 'image_mobile' => ['photo' => 'fragrance', 'cut' => 'phone'], 'eyebrow' => ['ar' => 'لافكو فورست', 'en' => 'LAVKOO Forest'], 'title' => ['ar' => 'عمق الطبيعة في عنايتك', 'en' => 'The depth of nature in your care'], 'button_text' => ['ar' => 'ادخل عالمنا', 'en' => 'Step inside'], 'link' => ['to' => 'collection', 'of' => 'all'], 'align' => 'center', 'overlay' => 50]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 21007 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'carousel', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 21008 | ['banner_strip', ['overlay' => 64, 'image' => ['picture' => 'wide-sand'], 'eyebrow' => ['ar' => 'العطور', 'en' => 'Fragrance'], 'title' => ['ar' => 'أثر يبقى بعدك', 'en' => 'A trace that stays'], 'link' => ['to' => 'category', 'of' => 'fragrance'], 'button_text' => ['ar' => 'اكتشف العطور', 'en' => 'Discover fragrance'], 'width' => 'full', 'height' => 460]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 21009 | ['brand_slider', ['title' => ['ar' => 'علاماتنا', 'en' => 'Our brands'], 'style' => 'story', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
-| 21010 | ['slide', ['image' => ['picture' => 'wide-ivory'], 'title' => ['ar' => 'القليل... المنتقى بعناية.', 'en' => 'Less, chosen with care.'], 'subtitle' => ['ar' => 'أساسيات العناية والجمال في مساحة هادئة.', 'en' => 'The essentials of care and beauty, in a quiet place.'], 'button_text' => ['ar' => 'ابدأ من هنا', 'en' => 'Start here'], 'link' => ['to' => 'collection', 'of' => 'featured'], 'text_color' => '#053522', 'overlay' => 0]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
-| 21011 | ['section_heading', ['title' => ['ar' => 'مساحة لما هو أساسي', 'en' => 'Room for the essentials'], 'subtitle' => ['ar' => 'مجموعة صغيرة نبدأ بها، وكل ما تبقى على بعد خطوة.', 'en' => 'A small selection to begin with, and everything else one step away.'], 'size' => 'display', 'alignment' => 'center', 'padding_bottom' => 0]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
-| 21012 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'spotlight', 'limit' => 5, 'heading_style' => 'editorial']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
-| 21013 | ['category_grid', ['title' => ['ar' => 'تسوّق حسب القسم', 'en' => 'Shop by category'], 'style' => 'tiles', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
-| 21014 | ['product_slider', ['eyebrow' => ['ar' => 'يختارها زبائننا', 'en' => 'Chosen by our customers'], 'title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
-| 21015 | ['brand_slider', ['title' => ['ar' => 'علامات مختارة', 'en' => 'Featured brands'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
-| 21016 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'grid', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
-| 21017 | ['slide', ['image' => ['picture' => 'wide-rose'], 'eyebrow' => ['ar' => 'لطيفة كل يوم', 'en' => 'Gentle every day'], 'title' => ['ar' => 'لحظة لك وحدك', 'en' => 'A moment of your own'], 'subtitle' => ['ar' => 'عناية ناعمة ومكياج بألوان هادئة.', 'en' => 'Soft care and make-up in quiet colours.'], 'button_text' => ['ar' => 'اكتشف المكياج', 'en' => 'Discover make-up'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 21018 | ['slide', ['image' => ['picture' => 'wide-sage'], 'title' => ['ar' => 'بشرة مرتاحة', 'en' => 'Skin at ease'], 'button_text' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 21019 | ['column', ['image' => ['picture' => 'square-makeup'], 'title' => ['ar' => 'مكياج على راحتك', 'en' => 'Make-up at your own pace'], 'body' => ['ar' => 'ابدأ بلون واحد تحبه، ثم أضف ما يكمله.', 'en' => 'Begin with one colour you love, then add what completes it.'], 'button_text' => ['ar' => 'تسوّق المكياج', 'en' => 'Shop make-up'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 21020 | ['column', ['image' => ['picture' => 'square-hair'], 'title' => ['ar' => 'شعر تعتني به', 'en' => 'Hair you look after'], 'body' => ['ar' => 'غسول وبلسم وزيوت تناسب نوع شعرك.', 'en' => 'Shampoo, conditioner and oils for your hair type.'], 'button_text' => ['ar' => 'العناية بالشعر', 'en' => 'Hair care'], 'link' => ['to' => 'category', 'of' => 'hair']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
-| 21021 | ['split', ['image' => ['picture' => 'wide-rose'], 'eyebrow' => ['ar' => 'الهدايا', 'en' => 'Gifts'], 'title' => ['ar' => 'هدية تعبّر عن اهتمامك', 'en' => 'A gift that shows you care'], 'body' => ['ar' => 'عطور وعناية ومكياج، اختر ما يشبه من تحب.', 'en' => 'Fragrance, care and make-up: choose what is most like them.'], 'button_text' => ['ar' => 'تسوّق الأكثر مبيعًا', 'en' => 'Shop best sellers'], 'link' => ['to' => 'collection', 'of' => 'best_selling']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 21022 | ['interest_tiles', ['title' => ['ar' => 'لمن الهدية؟', 'en' => 'What do they love?'], 'style' => 'tiles', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 21023 | ['interest', ['image' => ['picture' => 'tall-sand'], 'title' => ['ar' => 'لمحبي العطور', 'en' => 'Fragrance lovers'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 21024 | ['interest', ['image' => ['picture' => 'tall-rose'], 'title' => ['ar' => 'لعشاق المكياج', 'en' => 'Make-up fans'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 21025 | ['interest', ['image' => ['picture' => 'tall-sage'], 'title' => ['ar' => 'للعناية والاسترخاء', 'en' => 'Care and calm'], 'link' => ['to' => 'category', 'of' => 'body']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
-| 21026 | 'title' => ['ar' => 'المساعدة', 'en' => 'Help'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 21027 | ['section_heading', ['title' => ['ar' => 'كيف يمكننا مساعدتك؟', 'en' => 'How can we help?'], 'subtitle' => ['ar' => 'إجابات عن أكثر ما يسأل عنه المتسوقون.', 'en' => 'Answers to what shoppers ask most.'], 'alignment' => 'center', 'padding_bottom' => 8]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 21028 | ['qa', ['question' => ['ar' => 'كيف أتابع طلبي؟', 'en' => 'How do I follow my order?'], 'answer' => ['ar' => 'افتح «طلباتي» في حسابك لترى حالة كل طلب، أو استخدم صفحة تتبع الطلب برقم الطلب ورقم الجوال.', 'en' => 'Open “My orders” in your account to see where each order is, or use the order tracking page with your order number and phone number.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 21029 | ['button', ['title' => ['ar' => 'تصفّح المنتجات', 'en' => 'Browse products'], 'link' => ['to' => 'collection', 'of' => 'all'], 'style' => 'primary']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 21030 | ['button', ['title' => ['ar' => 'كل الأقسام', 'en' => 'All categories'], 'link' => ['to' => 'collection', 'of' => 'all_categories'], 'style' => 'outline']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
-| 21031 | 'title' => ['ar' => 'العروض', 'en' => 'Offers'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
-| 21032 | ['clearance_sale', ['title' => ['ar' => 'التصفيات', 'en' => 'Clearance'], 'style' => 'grid']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
-| 21033 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
-| 21034 | ['split', ['image' => ['picture' => 'wide-ivory'], 'eyebrow' => ['ar' => 'قصتنا', 'en' => 'Our story'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'body' => ['ar' => 'اكتب هنا كيف بدأ متجرك وما الذي تختاره لزبائنك ولماذا.', 'en' => 'Write here how your shop began, what you choose for your customers and why.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 21035 | ['brand_slider', ['title' => ['ar' => 'علامات نعمل معها', 'en' => 'Brands we carry'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
-| 21036 | 'title' => ['ar' => 'دليل العناية بالبشرة', 'en' => 'Skin care guide'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 21037 | ['banner_strip', ['overlay' => 58, 'image' => ['picture' => 'wide-sage'], 'eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'عناية بسيطة، خطوة بعد خطوة', 'en' => 'Simple care, one step at a time'], 'height' => 380, 'parallax' => false]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 21038 | ['routine', ['title' => ['ar' => 'روتين الصباح', 'en' => 'Morning routine'], 'style' => 'cards', 'columns' => 4], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 21039 | ['step', ['title' => ['ar' => 'التنظيف', 'en' => 'Cleanse'], 'body' => ['ar' => 'ابدأ بغسول يناسب نوع بشرتك.', 'en' => 'Start with a cleanser that suits your skin type.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 21040 | ['step', ['title' => ['ar' => 'التونر', 'en' => 'Tone'], 'body' => ['ar' => 'مرّره بلطف على بشرة نظيفة.', 'en' => 'Pass it gently over clean skin.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 21041 | ['step', ['title' => ['ar' => 'الترطيب', 'en' => 'Moisturise'], 'body' => ['ar' => 'وزّع المرطب على الوجه والعنق.', 'en' => 'Spread your moisturiser over face and neck.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 21042 | ['step', ['title' => ['ar' => 'واقي الشمس', 'en' => 'Sunscreen'], 'body' => ['ar' => 'اجعله آخر خطوة قبل الخروج.', 'en' => 'Make it the last step before you go out.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 21043 | ['content_columns', ['title' => ['ar' => 'قبل أن تختار', 'en' => 'Before you choose'], 'style' => 'card', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 21044 | ['column', ['title' => ['ar' => 'اعرف نوع بشرتك', 'en' => 'Know your skin type'], 'body' => ['ar' => 'دهنية أو جافة أو مختلطة أو حساسة: نوع البشرة هو أول ما يحدد اختيارك.', 'en' => 'Oily, dry, combination or sensitive: your skin type is the first thing that guides a choice.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 21045 | ['column', ['title' => ['ar' => 'جرّب على مساحة صغيرة', 'en' => 'Try a small area first'], 'body' => ['ar' => 'اختبر المنتج الجديد على جزء صغير من البشرة قبل استخدامه على الوجه.', 'en' => 'Test a new product on a small patch before using it on your face.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 21046 | ['column', ['title' => ['ar' => 'اقرأ المكونات', 'en' => 'Read the ingredients'], 'body' => ['ar' => 'تجد مكونات كل منتج وطريقة استخدامه في صفحته متى وفرها البائع.', 'en' => 'Each product page lists its ingredients and directions where the seller provides them.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
-| 21047 | 'title' => ['ar' => 'شريط إعلان', 'en' => 'Announcement'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21048 | 'section' => ['announcement_bar', ['text' => ['ar' => 'عناية وجمال من علامات تعرفها، في مكان واحد', 'en' => 'Beauty and care from brands you know, in one place'], 'link' => ['to' => 'collection', 'of' => 'all_brands']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21049 | 'title' => ['ar' => 'واجهة بشريحتين', 'en' => 'First screen with two slides'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21050 | ['slide', ['image' => ['picture' => 'wide-forest'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'subtitle' => ['ar' => 'عناية ومكياج وعطور من علامات مختارة.', 'en' => 'Care, make-up and fragrance from selected brands.'], 'button_text' => ['ar' => 'تسوّق الآن', 'en' => 'Shop now'], 'link' => ['to' => 'collection', 'of' => 'all']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21051 | ['slide', ['image' => ['picture' => 'wide-sage'], 'eyebrow' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'title' => ['ar' => 'روتين هادئ يبدأ من هنا', 'en' => 'A calm routine starts here'], 'button_text' => ['ar' => 'اكتشف العناية بالبشرة', 'en' => 'Discover skin care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21052 | 'title' => ['ar' => 'مجموعات الجمال', 'en' => 'Beauty collections'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21053 | 'section' => ['interest_tiles', ['eyebrow' => ['ar' => 'مجموعات الجمال', 'en' => 'Beauty collections'], 'title' => ['ar' => 'اختر ما يهمك اليوم', 'en' => 'Choose what matters today'], 'style' => 'tiles', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21054 | ['interest', ['image' => ['picture' => 'tall-sage'], 'title' => ['ar' => 'عناية يومية', 'en' => 'Everyday care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21055 | ['interest', ['image' => ['picture' => 'tall-rose'], 'title' => ['ar' => 'إطلالة المساء', 'en' => 'An evening look'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21056 | ['interest', ['image' => ['picture' => 'tall-sand'], 'title' => ['ar' => 'عطور تبقى في الذاكرة', 'en' => 'Fragrance to remember'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21057 | 'title' => ['ar' => 'لافتة قصصية', 'en' => 'Editorial banner'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21058 | ['split', ['image' => ['picture' => 'wide-ivory'], 'eyebrow' => ['ar' => 'من لافكو', 'en' => 'From LAVKOO'], 'title' => ['ar' => 'خذ وقتك مع ما تحب', 'en' => 'Take your time with what you love'], 'body' => ['ar' => 'نجمع لك العناية والمكياج والعطور في مكان واحد، لتختار بهدوء ما يناسبك.', 'en' => 'Care, make-up and fragrance in one place, so you can choose what suits you calmly.'], 'button_text' => ['ar' => 'اقرأ قصتنا', 'en' => 'Read our story'], 'link' => ['to' => 'page', 'of' => 'our-story']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21059 | 'title' => ['ar' => 'خطوات العناية', 'en' => 'Steps of care'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21060 | 'section' => ['routine', ['eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'ثلاث خطوات كل مساء', 'en' => 'Three steps every evening'], 'style' => 'cards', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21061 | ['step', ['title' => ['ar' => 'نظّف', 'en' => 'Cleanse'], 'body' => ['ar' => 'أزل المكياج وواقي الشمس بلطف.', 'en' => 'Take off make-up and sunscreen gently.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21062 | ['step', ['title' => ['ar' => 'اعتنِ', 'en' => 'Treat'], 'body' => ['ar' => 'اختر ما يناسب حاجة بشرتك.', 'en' => 'Choose what your skin needs.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21063 | ['step', ['title' => ['ar' => 'رطّب', 'en' => 'Moisturise'], 'body' => ['ar' => 'اختم بمرطب يناسب نوع بشرتك.', 'en' => 'Finish with a moisturiser that suits your skin type.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21064 | 'title' => ['ar' => 'تبويبات المنتجات', 'en' => 'Product tabs'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21065 | 'section' => ['product_tabs', ['title' => ['ar' => 'اختيارات المتجر', 'en' => 'Picked for you'], 'style' => 'rail'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21066 | ['tab', ['label' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21067 | ['tab', ['label' => ['ar' => 'مختارات', 'en' => 'Featured'], 'source' => 'featured']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21068 | 'title' => ['ar' => 'مزايا التسوق', 'en' => 'Shopping with us'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21069 | ['usp', ['icon' => 'support', 'title' => ['ar' => 'نحن هنا للمساعدة', 'en' => 'Here to help'], 'subtitle' => ['ar' => 'راسلنا متى احتجت إلينا', 'en' => 'Write to us whenever you need us']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21070 | 'title' => ['ar' => 'النشرة البريدية', 'en' => 'Newsletter'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21071 | 'section' => ['newsletter', ['title' => ['ar' => 'جديدنا في بريدك', 'en' => 'What is new, in your inbox'], 'subtitle' => ['ar' => 'اشترك ليصلك جديد المتجر وعروضه.', 'en' => 'Subscribe for new arrivals and offers.'], 'style' => 'panel']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
-| 21072 | 'skincare' => ['tone' => 'light', 'component' => 'hero_banner', 'ar' => 'عبوات عناية بالبشرة على قاعدة حجرية بين أوراق خضراء', 'en' => 'Skin care bottles on a stone base among green leaves'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21073 | 'makeup' => ['tone' => 'light', 'component' => 'hero_banner', 'ar' => 'أقلام حمرة وعلب بودرة على خلفية وردية', 'en' => 'Lipsticks and powder compacts on a rose ground'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21074 | 'fragrance' => ['tone' => 'dark', 'component' => 'hero_banner', 'ar' => 'زجاجتا عطر على قواعد خضراء داكنة', 'en' => 'Two perfume bottles on deep green stands'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21075 | 'haircare' => ['tone' => 'light', 'component' => 'editorial_collection', 'ar' => 'عبوات عناية بالشعر أمام خلفية بلون الميرمية', 'en' => 'Hair care bottles before a sage wall'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21076 | 'personal' => ['tone' => 'light', 'component' => 'promotional_banner', 'ar' => 'مناشف بيضاء وصابون وعبوات عناية بالجسم', 'en' => 'White towels, soap and body care bottles'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21077 | 'wellness' => ['tone' => 'light', 'component' => 'promotional_banner', 'ar' => 'شمعة مضاءة وأحجار ملساء وزجاجة داكنة', 'en' => 'A lit candle, smooth stones and a dark bottle'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21078 | 'premium' => ['tone' => 'dark', 'component' => 'editorial_collection', 'ar' => 'كريم وسيروم على رخام أمام قوس بلون الشمبانيا', 'en' => 'Cream and serum on marble before a champagne arch'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21079 | 'gifts' => ['tone' => 'light', 'component' => 'banner_mosaic', 'ar' => 'علب هدايا بشرائط وزجاجة عطر', 'en' => 'Gift boxes with ribbons and a perfume bottle'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21080 | 'season' => ['tone' => 'dark', 'component' => 'campaign_takeover', 'ar' => 'فانوسان ذهبيان وزجاجة عطر في إضاءة مسائية', 'en' => 'Two golden lanterns and a perfume bottle in evening light'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21081 | 'routine' => ['tone' => 'light', 'component' => 'routine', 'ar' => 'أربع عبوات عناية على قواعد متدرجة', 'en' => 'Four care bottles on rising stands'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21082 | 'sun' => ['tone' => 'light', 'component' => 'split_banner', 'ar' => 'عبوتا عناية صيفية بين أوراق خضراء', 'en' => 'Two summer care bottles among green leaves'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21083 | 'men' => ['tone' => 'dark', 'component' => 'promotional_banner', 'ar' => 'مجموعة عناية رجالية بعبوات داكنة', 'en' => 'A care set for men in dark bottles'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21084 | 'brushes' => ['tone' => 'light', 'component' => 'split_banner', 'ar' => 'فرش مكياج في كوب أخضر وأقلام حمرة', 'en' => 'Make-up brushes in a green cup beside lipsticks'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21085 | 'glasswall' => ['tone' => 'light', 'component' => 'banner_strip', 'cuts' => ['desktop', 'phone'], 'ar' => 'ألواح زجاجية متداخلة وكرات ملونة', 'en' => 'Overlapping glass panes and coloured spheres'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21086 | 'silk' => ['tone' => 'light', 'component' => 'banner_strip', 'cuts' => ['desktop', 'phone'], 'ar' => 'طيات قماش عاجية', 'en' => 'Folds of ivory cloth'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21087 | 'silk_forest' => ['tone' => 'dark', 'component' => 'banner_strip', 'cuts' => ['desktop', 'phone'], 'ar' => 'طيات قماش خضراء داكنة', 'en' => 'Folds of deep green cloth'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21088 | 'silk_rose' => ['tone' => 'light', 'component' => 'banner_strip', 'cuts' => ['desktop', 'phone'], 'ar' => 'طيات قماش وردية', 'en' => 'Folds of rose cloth'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21089 | 'silk_sage' => ['tone' => 'light', 'component' => 'banner_strip', 'cuts' => ['desktop', 'phone'], 'ar' => 'طيات قماش بلون الميرمية', 'en' => 'Folds of sage cloth'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
-| 21090 | 'title' => 'جمال منتقى... عناية أرقى.', 'title_en' => 'Curated Beauty. Elevated Care.', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
-| 21091 | 'button_text' => 'تسوّق الآن', 'button_text_en' => 'Shop now', 'link' => '/products', 'align' => 'end', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
-| 21092 | return $locale === 'ar' ? str_replace(',', '،', $written) : $written; |  | a shared part of the platform | `app/Utils/language.php` | | |
-| 21093 | /** How long somebody still has to wait, as the reader says it: "دقيقتين 5 ثواني". The shop's Arabic is called `sa`, which is Sanskrit to the library that writes the times. */ |  | a shared part of the platform | `app/Utils/language.php` | | |
-| 21094 | return implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_filter($facts, static fn (string\|int\|float\|null $fact): bool => trim((string) $fact) !== '')); |  | a shared part of the platform | `app/Utils/language.php` | | |
-| 21095 | default => Session::get('direction') === 'rtl' ? '، ' : ', ', |  | a shared part of the platform | `app/Utils/language.php` | | |
-| 21096 | Session::get('direction') === 'rtl' => '؟', |  | a shared part of the platform | `app/Utils/language.php` | | |
-| 21097 | return preg_replace('/[\s?؟.!:]+$/u', '', (string) $question) . $mark; |  | a shared part of the platform | `app/Utils/language.php` | | |
-| 21098 | /** The word beside a number in the form its language asks for: "أيام" beside 5, "يومًا" beside 14, "day" beside 1. */ |  | a shared part of the platform | `app/Utils/language.php` | | |
-| 21099 | /** The number and its word: "5 أيام", "14 يومًا", "1 day". Arabic says one and two with the word alone and writes no figure: "يوم واحد", "يومين". */ |  | a shared part of the platform | `app/Utils/language.php` | | |
-| 21100 | $isFeminine = str_ends_with($forms[0], 'ة'); |  | a shared part of the platform | `app/Utils/language.php` | | |
-| 21101 | $dual = in_array($of, ['second', 'minute', 'hour', 'day', 'week', 'month', 'time'], true) ? 'ين' : 'ان'; |  | a shared part of the platform | `app/Utils/language.php` | | |
-| 21102 | return $count == 1 ? $forms[0] . "\u{00A0}" . ($isFeminine ? 'واحدة' : 'واحد') : ($isFeminine ? mb_substr($forms[0], 0, -1) . 'ت' : $forms[0]) . $dual; |  | a shared part of the platform | `app/Utils/language.php` | | |
-| 21103 | 'label_ar' => 'أوتو', |  | a shared part of the platform | `config/fulfillment.php` | | |
-| 21104 | 'label_ar' => 'بوسطة', |  | a shared part of the platform | `config/fulfillment.php` | | |
-| 21105 | 'label_ar' => 'فلكستوك', |  | a shared part of the platform | `config/fulfillment.php` | | |
-| 21106 | 'label_ar' => 'مايلرز', |  | a shared part of the platform | `config/fulfillment.php` | | |
-| 21107 | 'label_ar' => 'أرامكس', |  | a shared part of the platform | `config/fulfillment.php` | | |
-| 21108 | "ar": "المدينة أو القرية", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21109 | "ar": "الحي", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21110 | "ar": "الشارع", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21111 | "ar": "المبنى", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21112 | "ar": "الطابق", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21113 | "ar": "الشقة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21114 | "ar": "علامة مميزة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21115 | "ar": "وصف الموقع", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21116 | "ar": "الموقع على الخريطة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21117 | "ar": "الرمز البريدي", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21118 | "ar": "المنطقة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21119 | "ar": "المحافظة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21120 | "ar": "رقم المبنى", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21121 | "ar": "العنوان الوطني المختصر", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21122 | "ar": "الإمارة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21123 | "ar": "المجتمع السكني", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21124 | "ar": "المدينة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21125 | "ar": "المبنى أو الفيلا", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21126 | "ar": "المدينة أو الموقع", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21127 | "ar": "القطعة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21128 | "ar": "الجادة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21129 | "ar": "المنزل أو المبنى", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21130 | "ar": "البلدية", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21131 | "ar": "رقم المنطقة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21132 | "ar": "رقم الشارع أو اسمه", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21133 | "ar": "المجمع", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21134 | "ar": "الطريق", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21135 | "ar": "المبنى أو المنزل", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21136 | "ar": "الولاية", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21137 | "ar": "المركز أو القسم", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21138 | "ar": "الحي أو المنطقة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21139 | "ar": "الناحية", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21140 | "ar": "القضاء", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21141 | "ar": "الحي أو المحلة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21142 | "ar": "الزقاق", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21143 | "ar": "رقم الدار أو المبنى", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
-| 21144 | *      category / ar: "منتجات {category_name} \| {store_name}" |  | a shared part of the platform | `database/installation-tables/2026_08_08_000007_create_seo_templates_table.php` | | |
-| 21145 | * Seeds "الثيم الأساسي" — a system theme whose draft mirrors the hardcoded default home, section by |  | a shared part of the platform | `database/installation-tables/2026_08_21_000001_seed_base_storefront_theme.php` | | |
-| 21146 | 'name'        => 'الثيم الأساسي', |  | a shared part of the platform | `database/installation-tables/2026_08_21_000001_seed_base_storefront_theme.php` | | |
-| 21147 | 'description' => 'نسخة قابلة للتعديل من الواجهة الحالية للمتجر — عدّل عليها وابنِ على أساسها.', |  | a shared part of the platform | `database/installation-tables/2026_08_21_000001_seed_base_storefront_theme.php` | | |
-| 21148 | ['product_slider', ['source' => 'featured', 'title' => 'منتجات مميزة', 'limit' => 10]], |  | a shared part of the platform | `database/installation-tables/2026_08_21_000001_seed_base_storefront_theme.php` | | |
-| 21149 | ['category_grid',  ['title' => 'تسوق حسب الفئة', 'limit' => 12]], |  | a shared part of the platform | `database/installation-tables/2026_08_21_000001_seed_base_storefront_theme.php` | | |
-| 21150 | ['product_slider', ['source' => 'new_arrival', 'title' => 'وصل حديثاً', 'limit' => 10]], |  | a shared part of the platform | `database/installation-tables/2026_08_21_000001_seed_base_storefront_theme.php` | | |
-| 21151 | ['brand_slider',   ['title' => 'الماركات', 'limit' => 15]], |  | a shared part of the platform | `database/installation-tables/2026_08_21_000001_seed_base_storefront_theme.php` | | |
-| 21152 | 'skin-care' => ['en' => 'Skin care', 'ar' => 'العناية بالبشرة', 'picture' => 'skincare', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21153 | ['Moisturising cream', 'كريم مرطب', 45, ['50 ml', '100 ml']], ['Face serum', 'سيروم للوجه', 95, ['30 ml', '50 ml']], ['Gentle cleanser', 'غسول لطيف', 38, ['150 ml', '250 ml']], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21154 | ['Toner', 'تونر', 42, ['200 ml']], ['Eye cream', 'كريم للعينين', 78, ['15 ml']], ['Clay mask', 'قناع الطين', 55, ['75 ml', '150 ml']], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21155 | 'sun-care' => ['en' => 'Sun care', 'ar' => 'العناية من الشمس', 'picture' => 'sun', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21156 | ['Sun cream', 'كريم للشمس', 65, ['50 ml', '100 ml']], ['After sun lotion', 'لوشن بعد الشمس', 48, ['200 ml']], ['Sun stick', 'ستيك للشمس', 52, ['20 g']], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21157 | 'make-up' => ['en' => 'Make-up', 'ar' => 'المكياج', 'picture' => 'makeup', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21158 | ['Lipstick', 'أحمر شفاه', 49, []], ['Blusher', 'أحمر خدود', 58, []], ['Foundation', 'كريم أساس', 89, []], ['Mascara', 'ماسكارا', 62, []], ['Nail polish', 'طلاء أظافر', 22, []], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21159 | 'fragrance' => ['en' => 'Fragrance', 'ar' => 'العطور', 'picture' => 'fragrance', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21160 | ['Eau de parfum', 'ماء عطر', 220, ['50 ml', '100 ml']], ['Body mist', 'بخاخ معطر للجسم', 65, ['250 ml']], ['Home fragrance', 'معطر للمنزل', 75, ['500 ml']], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21161 | 'hair-care' => ['en' => 'Hair care', 'ar' => 'العناية بالشعر', 'picture' => 'haircare', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21162 | ['Shampoo', 'شامبو', 35, ['250 ml', '400 ml', '700 ml']], ['Conditioner', 'بلسم', 36, ['250 ml', '400 ml']], ['Hair oil', 'زيت للشعر', 54, ['100 ml']], ['Hair mask', 'قناع للشعر', 60, ['300 ml']], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21163 | 'body-care' => ['en' => 'Body care', 'ar' => 'العناية بالجسم', 'picture' => 'personal', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21164 | ['Body lotion', 'لوشن للجسم', 40, ['250 ml', '400 ml']], ['Hand cream', 'كريم لليدين', 25, ['75 ml']], ['Bath soap', 'صابون للاستحمام', 18, ['100 g', '3 x 100 g']], ['Body scrub', 'مقشر للجسم', 47, ['200 ml']], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21165 | 'men' => ['en' => 'For men', 'ar' => 'للرجال', 'picture' => 'men', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21166 | ['Beard oil', 'زيت للحية', 58, ['30 ml']], ['Shaving foam', 'رغوة حلاقة', 28, ['200 ml']], ['Face wash for men', 'غسول وجه للرجال', 39, ['150 ml']], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21167 | 'tools-and-gifts' => ['en' => 'Tools and gifts', 'ar' => 'الأدوات والهدايا', 'picture' => 'gifts', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21168 | ['Brush set', 'طقم فرش', 110, []], ['Gift box', 'علبة هدايا', 180, []], ['Pocket mirror', 'مرآة صغيرة', 20, []], ['Hair brush', 'فرشاة شعر', 32, []], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21169 | 'Amberleaf' => 'أمبرليف', 'Bayt Zahra' => 'بيت زهرة', 'Cedarline' => 'سيدرلاين', 'Dunebloom' => 'ديونبلوم', 'Elvane' => 'إلفين', 'Fernwell' => 'فيرنويل', 'Glowmere' => 'غلومير', 'Halcyra' => 'هالسيرا', |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21170 | 'Irisée Lane' => 'إيريزيه لين', 'Jasmora' => 'جاسمورا', 'Kohlune' => 'كوهلون', 'Lunara Bay' => 'لونارا باي', 'Mirwa' => 'ميروى', 'Nerolis' => 'نيروليس', 'Oasette' => 'أوازيت', 'Petalune' => 'بيتالون', |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21171 | 'Quillaia' => 'كويلايا', 'Rimal Rose' => 'رمال روز', 'Sahlab & Co' => 'سحلب وشركاه', 'Tamrine' => 'تمرين', 'Umbra Silk' => 'أمبرا سيلك', 'Velouria' => 'فيلوريا', 'Wardia' => 'وردية', 'Zahrelle' => 'زهريل', |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21172 | 'Aloe' => 'الصبار', 'Rose water' => 'ماء الورد', 'Oat milk' => 'حليب الشوفان', 'Honey' => 'العسل', 'Green tea' => 'الشاي الأخضر', 'Argan' => 'الأرغان', 'Cotton' => 'القطن', 'Jasmine' => 'الياسمين', |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21173 | 'Olive' => 'الزيتون', 'Lavender' => 'اللافندر', 'Almond' => 'اللوز', 'Coconut' => 'جوز الهند', 'Musk' => 'المسك', 'Amber' => 'العنبر', 'Vanilla' => 'الفانيلا', 'Mint' => 'النعناع', |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21174 | 'Salma' => 'سلمى', 'Huda' => 'هدى', 'Rana' => 'رنا', 'Layan' => 'ليان', 'Dana' => 'دانة', 'Maha' => 'مها', 'Nour' => 'نور', 'Yara' => 'يارا', 'Omar' => 'عمر', 'Karim' => 'كريم', 'Sami' => 'سامي', 'Tariq' => 'طارق', 'Ziad' => 'زياد', 'Fahad' => 'فهد', 'Majed' => 'ماجد', 'Hani' => 'هاني', |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21175 | public const FAMILY_NAMES = ['Testani' => 'تستاني', 'Mithali' => 'المثالي', 'Tajribi' => 'التجريبي', 'Namuthaji' => 'النموذجي', 'Khayali' => 'الخيالي', 'Iftiradi' => 'الافتراضي']; |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
-| 21176 | $arabicName = "{$shelf['arabic']} " . Goods::LINES[$line] . ' من ' . Goods::BRANDS[$brand] . " {$number}"; |  | a shared part of the platform | `database/seeders/TestWorld/MarketGoods.php` | | |
-| 21177 | $this->stage->inArabic(type: self::PRODUCT, id: $id, words: ['name' => $arabicName, 'description' => "<p>{$arabicName}. منتج تجريبي باسم مبتكر، ولا يوعد عنه بشيء.</p>"]); |  | a shared part of the platform | `database/seeders/TestWorld/MarketGoods.php` | | |
-| 21178 | $this->stage->inArabic(type: 'App\Models\Shop', id: $shop, words: ['name' => 'متجر ' . Goods::BRANDS[$brand] . " {$number} {$market->arabicName}"]); |  | a shared part of the platform | `database/seeders/TestWorld/MarketPeople.php` | | |
-| 21179 | 'towns' => ['Riyadh' => 'الرياض', 'Jeddah' => 'جدة', 'Dammam' => 'الدمام', 'Madinah' => 'المدينة المنورة', 'Abha' => 'أبها']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
-| 21180 | 'towns' => ['Abu Dhabi' => 'أبوظبي', 'Dubai' => 'دبي', 'Sharjah' => 'الشارقة', 'Al Ain' => 'العين', 'Ajman' => 'عجمان']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
-| 21181 | 'towns' => ['Kuwait City' => 'مدينة الكويت', 'Hawalli' => 'حولي', 'Salmiya' => 'السالمية', 'Farwaniya' => 'الفروانية', 'Jahra' => 'الجهراء']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
-| 21182 | 'towns' => ['Doha' => 'الدوحة', 'Al Rayyan' => 'الريان', 'Al Wakrah' => 'الوكرة', 'Al Khor' => 'الخور', 'Lusail' => 'لوسيل']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
-| 21183 | 'towns' => ['Manama' => 'المنامة', 'Muharraq' => 'المحرق', 'Riffa' => 'الرفاع', 'Isa Town' => 'مدينة عيسى', 'Sitra' => 'سترة']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
-| 21184 | 'towns' => ['Muscat' => 'مسقط', 'Salalah' => 'صلالة', 'Sohar' => 'صحار', 'Nizwa' => 'نزوى', 'Sur' => 'صور']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
-| 21185 | 'towns' => ['Cairo' => 'القاهرة', 'Alexandria' => 'الإسكندرية', 'Giza' => 'الجيزة', 'Mansoura' => 'المنصورة', 'Aswan' => 'أسوان']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
-| 21186 | 'towns' => ['Damascus' => 'دمشق', 'Aleppo' => 'حلب', 'Homs' => 'حمص', 'Latakia' => 'اللاذقية', 'Hama' => 'حماة']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
-| 21187 | 'towns' => ['Baghdad' => 'بغداد', 'Basra' => 'البصرة', 'Mosul' => 'الموصل', 'Erbil' => 'أربيل', 'Najaf' => 'النجف']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
-| 21188 | 'towns' => ['Milano' => 'ميلانو', 'Roma' => 'روما', 'Torino' => 'تورينو', 'Bologna' => 'بولونيا', 'Napoli' => 'نابولي']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
-| 21189 | 'towns' => ['Paris' => 'باريس', 'Lyon' => 'ليون', 'Marseille' => 'مرسيليا', 'Nice' => 'نيس', 'Lille' => 'ليل']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
-| 21190 | private const OCCASIONS = ['Eid gifts' => 'هدايا العيد', 'Summer care' => 'عناية الصيف', 'Autumn evenings' => 'أمسيات الخريف', 'Winter comfort' => 'دفء الشتاء', 'National day' => 'اليوم الوطني']; |  | a shared part of the platform | `database/seeders/TestWorld/MarketPromotions.php` | | |
-| 21191 | $said = ['Arrived on time.', 'الرائحة لطيفة.', 'The size is as written.', 'وصل الطلب كاملًا.', 'I ordered it again.', 'التغليف جيد.']; |  | a shared part of the platform | `database/seeders/TestWorld/MarketPromotions.php` | | |
-| 21192 | foreach (['Size' => 'المقاس', 'Colour' => 'اللون'] as $name => $arabic) { |  | a shared part of the platform | `database/seeders/TestWorld/PlatformWorld.php` | | |
-| 21193 | bold: "عريض", italic: "مائل", underline: "تحته خط", strikethrough: "يتوسطه خط", subscript: "نص سفلي", superscript: "نص علوي", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21194 | clear: "مسح التنسيق", height: "ارتفاع السطر", name: "نوع الخط", size: "حجم الخط", sizeunit: "وحدة حجم الخط", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21195 | resizeFull: "الحجم الكامل", resizeHalf: "نصف الحجم", resizeQuarter: "ربع الحجم", resizeNone: "الحجم الأصلي", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21196 | floatLeft: "إلى اليسار", floatRight: "إلى اليمين", floatNone: "بلا محاذاة", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21197 | shapeRounded: "الشكل: زوايا مستديرة", shapeCircle: "الشكل: دائرة", shapeThumbnail: "الشكل: صورة مصغّرة", shapeNone: "الشكل: بلا إطار", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21198 | maximumFileSize: "الحد الأقصى لحجم الملف", maximumFileSizeError: "تجاوز الملف الحد الأقصى للحجم.", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21199 | video: "فيديو", videoLink: "رابط الفيديو", insert: "إدراج فيديو", url: "رابط الفيديو", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21200 | providers: "(YouTube، Google Drive، Vimeo، Vine، Instagram، DailyMotion، Youku، Peertube)", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21201 | link: "رابط", insert: "إدراج رابط", unlink: "إزالة الرابط", edit: "تعديل", textToDisplay: "النص الظاهر", url: "العنوان الذي يفتحه الرابط", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21202 | openInNewWindow: "فتح في نافذة جديدة", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21203 | table: "جدول", addRowAbove: "إضافة صف أعلاه", addRowBelow: "إضافة صف أسفله", addColLeft: "إضافة عمود إلى اليسار", addColRight: "إضافة عمود إلى اليمين", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21204 | hr: { insert: "إدراج خط أفقي" }, |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21205 | style: "نمط النص", p: "عادي", blockquote: "اقتباس", pre: "شيفرة", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21206 | h1: "عنوان 1", h2: "عنوان 2", h3: "عنوان 3", h4: "عنوان 4", h5: "عنوان 5", h6: "عنوان 6", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21207 | lists: { unordered: "قائمة نقطية", ordered: "قائمة مرقمة" }, |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21208 | options: { help: "مساعدة", fullscreen: "ملء الشاشة", codeview: "عرض الشيفرة" }, |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21209 | paragraph: "فقرة", outdent: "إنقاص المسافة البادئة", indent: "زيادة المسافة البادئة", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21210 | left: "محاذاة إلى اليسار", center: "توسيط", right: "محاذاة إلى اليمين", justify: "ضبط السطر", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21211 | recent: "آخر لون مستخدم", more: "ألوان أخرى", background: "لون الخلفية", foreground: "لون النص", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21212 | transparent: "شفاف", setTransparent: "بلا لون", reset: "إعادة", resetToDefault: "اللون الافتراضي", cpSelect: "اختيار", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21213 | shortcuts: "اختصارات لوحة المفاتيح", close: "إغلاق", action: "الإجراء", extraKeys: "مفاتيح إضافية", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21214 | textFormatting: "تنسيق النص", paragraphFormatting: "تنسيق الفقرة", documentStyle: "نمط المستند", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21215 | escape: "إلغاء", insertParagraph: "إدراج فقرة", undo: "التراجع عن آخر أمر", redo: "إعادة آخر أمر", tab: "إضافة مسافة بادئة", untab: "إزالة المسافة البادئة", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21216 | bold: "جعل النص عريضًا", italic: "جعل النص مائلًا", underline: "وضع خط تحت النص", strikethrough: "وضع خط وسط النص", removeFormat: "مسح التنسيق", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21217 | justifyLeft: "محاذاة إلى اليسار", justifyCenter: "توسيط", justifyRight: "محاذاة إلى اليمين", justifyFull: "ضبط السطر", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21218 | insertUnorderedList: "قائمة نقطية", insertOrderedList: "قائمة مرقمة", outdent: "إنقاص المسافة البادئة للفقرة", indent: "زيادة المسافة البادئة للفقرة", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21219 | formatPara: "تحويل الفقرة إلى نص عادي", formatH1: "تحويل الفقرة إلى عنوان 1", formatH2: "تحويل الفقرة إلى عنوان 2", formatH3: "تحويل الفقرة إلى عنوان 3", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21220 | formatH4: "تحويل الفقرة إلى عنوان 4", formatH5: "تحويل الفقرة إلى عنوان 5", formatH6: "تحويل الفقرة إلى عنوان 6", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21221 | insertHorizontalRule: "إدراج خط أفقي", "linkDialog.show": "إظهار نافذة الرابط", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21222 | history: { undo: "تراجع", redo: "إعادة" }, |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21223 | specialChar: { specialChar: "رموز خاصة", select: "اختيار رمز خاص" }, |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21224 | output: { noSelection: "لم يُحدَّد شيء" }, |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
-| 21225 | const ALSO_CALLED = { ar: { ps: "فلسطين" } }; |  | a shared part of the platform | `resources/assets/backend/words-of-borrowed-parts.js` | | |
-| 21226 | // A name is found without the marks that are seldom typed: «الامارات» finds «الإمارات». |  | a shared part of the platform | `resources/assets/backend/words-of-borrowed-parts.js` | | |
-| 21227 | // A figure is an island in its line. Its first letter says which way the island reads, so "SAR 12.50" stays as it is and "13 يوليو 2026" is not turned round. |  | a shared part of the platform | `resources/assets/lavkoo-panels/_parts.scss` | | |
-| 21228 | const UNITS = [[/hour\|\bhrs?\b\|ساع/i, 1 / 24], [/week\|[أا]سبوع\|[أا]سابيع/i, 7], [/month\|شهر\|[أا]شهر\|شهور/i, 30]]; |  | a shared part of the platform | `resources/assets/lavkoo-panels/areas/delivery.js` | | |
-| 21229 | const numbers = (said.replace(/[٠-٩]/g, (figure) => '٠١٢٣٤٥٦٧٨٩'.indexOf(figure)).match(/\d+(?:[.,]\d+)?/g) \|\| []).map((number) => Number(number.replace(',', '.'))); |  | a shared part of the platform | `resources/assets/lavkoo-panels/areas/delivery.js` | | |
-| 21230 | const words = create('bdi', '', parts.join(isRtl() ? '، ' : ', ')); |  | a shared part of the platform | `resources/assets/lavkoo-panels/areas/matrix.js` | | |
-| 21231 | put('[data-k-blank-for]', Array.from(bench.querySelectorAll('[data-k-who]:checked')).map(function (box) { return box.dataset.kWho; }).join(document.documentElement.dir === 'rtl' ? '، ' : ', ')); |  | a shared part of the platform | `resources/assets/lavkoo-panels/areas/shops.js` | | |
-| 21232 | said.textContent = chosen.length ? `${form.dataset.kTables}: ${count(chosen.length)}، ${form.dataset.kRows}: ${count(rows)}`.replace('،', document.documentElement.dir === 'rtl' ? '،' : ',') : said.dataset.kNone; |  | a shared part of the platform | `resources/assets/lavkoo-panels/areas/system.js` | | |
-| 21233 | .k-shopreport p em { font-style: normal; color: var(--p-text); & + em::before { content: "، "; } [dir="ltr"] & + em::before { content: ", "; } } |  | a shared part of the platform | `resources/assets/lavkoo-panels/areas/trade.scss` | | |
-| 21234 | if (field.tagName === 'SELECT') return [...field.selectedOptions].filter((option) => option.value !== '').map((option) => option.dataset.kSays ?? option.textContent.trim()).join(isRtl() ? '، ' : ', '); |  | a shared part of the platform | `resources/assets/lavkoo-panels/forms.js` | | |
-| 21235 | // The word beside a typed number follows it: 5 أيام, 14 يومًا, 1 day (the forms stand on the word, `countedWord()` in PHP chooses the same way). |  | a shared part of the platform | `resources/assets/lavkoo-panels/forms.js` | | |
-| 21236 | said.replaceChildren(`${isNew ? bar.dataset.kMissing : bar.dataset.kSaid} `, create('b', '', names.slice(0, NAMED_AT_MOST).join(isRtl() ? '، ' : ', ')), ...(names.length > NAMED_AT_MOST ? [' ', create('bdi', '', `+${names.length - NAMED_AT_MOST}`)] : [])); |  | a shared part of the platform | `resources/assets/lavkoo-panels/forms.js` | | |
-| 21237 | const plain = (words) => words.toLocaleLowerCase().replace(/œ/g, "oe").normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0300-\u036f\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").trim(); |  | a shared part of the platform | `resources/assets/lavkoo/areas/browse.js` | | |
-| 21238 | find("ts-media-facts").textContent = [item.isDemo ? words.demonstration_picture : "", item.type, item.width ? `${item.width} × ${item.height}` : "", item.size].filter(Boolean).join(document.documentElement.dir === "rtl" ? "، " : ", "); |  | a shared part of the platform | `resources/assets/lavkoo/media.js` | | |
-| 21239 | text.append(make("strong", "", part.name), make("span", "", part.types.map((type) => data.labels[type] \|\| type).join(document.documentElement.dir === "rtl" ? "، " : ", "))); |  | a shared part of the platform | `resources/assets/lavkoo/workshop.js` | | |
-| 21240 | <th scope="row"><bdi>{{ $part['title'] ?? $part['name'] }}</bdi><small>{{ implode(isReadFromTheRight() ? '، ' : ', ', array_filter([$part['title'] === null ? null : $part['name'], $part['page']])) }}</small></th> |  | the panel of the platform | `resources/views/admin-views/analytics/sections/parts.blade.php` | | |
-| 21241 | <span>{{ collect($type['variants'])->map(static fn (string $variant): string => translate($variant))->implode(isReadFromTheRight() ? '، ' : ', ') }}</span> |  | the panel of the platform | `resources/views/admin-views/app-builder/sections.blade.php` | | |
-| 21242 | data-required-msg="{{ translate('Attribute_name_is_required') }}" placeholder="{{ \App\Services\Localization\LanguageOfAFolder::isArabic($lang) ? 'المقاس' : 'Size' }}" |  | the panel of the platform | `resources/views/admin-views/attribute/partials/_names.blade.php` | | |
-| 21243 | <p class="k-frame__markets" data-markets="{{ implode(', ', $runsIn) ?: translate('every_market') }}">{{ $runsIn ? implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(StorefrontChoice::nameOf(...), $runsIn)) : translate('every_market') }}</p> |  | the panel of the platform | `resources/views/admin-views/banner/partials/_rail.blade.php` | | |
-| 21244 | @if ($grid)<p class="k-widths__for">{{ implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(fn ($place) => $bannerTypes[$place], $grid)) }}</p>@endif |  | the panel of the platform | `resources/views/admin-views/banner/placement-guide.blade.php` | | |
-| 21245 | placeholder="{{ translate('ex') }}: {{ \App\Services\Localization\LanguageOfAFolder::isArabic($lang) ? 'بيت زهرة' : 'Bayt Zahra' }}" {{ $lang == $defaultLanguage ? 'required' : '' }} |  | the panel of the platform | `resources/views/admin-views/brand/partials/_fields.blade.php` | | |
-| 21246 | <time datetime="{{ $maintenanceStartDate->toIso8601String() }}">{{ dateForItsReaders($maintenanceStartDate, 'j M، g:i A') }}</time> |  | the panel of the platform | `resources/views/admin-views/business-settings/partials/_shop-door.blade.php` | | |
-| 21247 | <time datetime="{{ $maintenanceEndDate->toIso8601String() }}">{{ dateForItsReaders($maintenanceEndDate, 'j M، g:i A') }}</time> |  | the panel of the platform | `resources/views/admin-views/business-settings/partials/_shop-door.blade.php` | | |
-| 21248 | $example = [['Skin care', 'العناية بالبشرة'], ['Serum', 'سيروم'], ['Vitamin C', 'فيتامين سي']][$height]; |  | the panel of the platform | `resources/views/admin-views/category/partials/_fields.blade.php` | | |
-| 21249 | {{ translate('what_differs') }}: {{ implode(isReadFromTheRight() ? '، ' : ', ', array_map(static fn (string $field): string => ExperimentVersions::wordOf(field: $field), $version['changes'])) }} |  | the panel of the platform | `resources/views/admin-views/commerce/partials/_experiment.blade.php` | | |
-| 21250 | $comma = session('direction') === 'rtl' ? '، ' : ', '; |  | the panel of the platform | `resources/views/admin-views/settings/phone-access.blade.php` | | |
-| 21251 | <p class="k-doorplate__names" data-k-names="{{ session('direction') === 'rtl' ? '، ' : ', ' }}" data-k-nothing="{{ translate('choose_a_role_and_its_doors_light_up') }}"></p> |  | the panel of the platform | `resources/views/admin-views/employee/partials/_door-plate.blade.php` | | |
-| 21252 | @if ($about['names'] !== [])<p>{{ translate('places_other_names') }}: {{ implode('، ', $about['names']) }}</p>@endif |  | the panel of the platform | `resources/views/admin-views/fulfillment/places/_matching.blade.php` | | |
-| 21253 | <p class="k-writing__large" lang="ar" dir="rtl">الجمال يبدأ بلمسة</p> |  | the panel of the platform | `resources/views/admin-views/kohl/partials/_colours.blade.php` | | |
-| 21254 | @foreach (['ar' => 'العربية', 'en' => 'English', 'es' => 'Español'] as $code => $language) |  | the panel of the platform | `resources/views/admin-views/kohl/partials/_to-ask.blade.php` | | |
-| 21255 | <div class="tab-pane active" id="k-demo-ar"><x-k.field :label="translate('product_name')" for="k-demo-ar-name"><input id="k-demo-ar-name" name="k-demo-ar-name" class="k-input" type="text" dir="rtl" value="سيروم الليل"></x-k.field></div> |  | the panel of the platform | `resources/views/admin-views/kohl/partials/_to-ask.blade.php` | | |
-| 21256 | ['id' => '100249', 'name' => 'سارة الأمير', 'at' => now()->subHours(5), 'status' => 'delivered', 'said' => translate('delivered'), 'total' => 320.00], |  | the panel of the platform | `resources/views/admin-views/kohl/partials/_to-show.blade.php` | | |
-| 21257 | ['id' => '100248', 'name' => 'نورة سالم', 'at' => now()->subDay(), 'status' => 'processing', 'said' => translate('processing'), 'total' => 210.00], |  | the panel of the platform | `resources/views/admin-views/kohl/partials/_to-show.blade.php` | | |
-| 21258 | <div><dt>{{ translate('what_it_may_do') }}</dt><dd>{{ empty($key->scopes) ? translate('nothing_at_all') : implode('، ', array_map(WordsOfTheShopsTools::allowed(...), $key->scopes)) }}</dd></div> |  | the panel of the platform | `resources/views/admin-views/marketplace/seller-operations/integrations.blade.php` | | |
-| 21259 | <dl><div><dt>{{ translate('it_is_told') }}</dt><dd>{{ empty($webhook->events) ? translate('nothing_at_all') : implode('، ', array_map(WordsOfTheShopsTools::told(...), $webhook->events)) }}</dd></div></dl> |  | the panel of the platform | `resources/views/admin-views/marketplace/seller-operations/integrations.blade.php` | | |
-| 21260 | $comma = Session::get('direction') === 'rtl' ? '، ' : ', '; |  | the panel of a shop | `resources/views/vendor-views/order/partials/details/_story.blade.php` | | |
-| 21261 | <a class="k-num" href="{{ route('admin.orders.details', [$linked['id']]) }}">{{$linked['id'] }}</a>{{ $loop->last ? '' : (session('direction') === 'rtl' ? '،' : ',') }} |  | the panel of the platform | `resources/views/admin-views/order/partials/details/_goods.blade.php` | | |
-| 21262 | @php $comma = Session::get('direction') === 'rtl' ? '، ' : ', '; @endphp |  | the panel of the platform | `resources/views/admin-views/push-notification/partials/instructions.blade.php` | | |
-| 21263 | <p class="k-note">{{ translate('kept_because') }}: {{ translate($trace['captured_because']) }}@if ($trace['release'])، {{ translate('release') }} <bdi>{{ $trace['release'] }}</bdi>@endif</p> |  | the panel of the platform | `resources/views/admin-views/telemetry/developer/debugger.blade.php` | | |
-| 21264 | <small>{{ translate('pages') }}: {{ collect($about['pages'])->map(static fn (array $title): string => $title[$wordsOfStarters])->prepend(translate('Home'))->implode($wordsOfStarters === 'ar' ? '، ' : ', ') }}</small> |  | the panel of the platform | `resources/views/admin-views/theme/partials/_ready-made-themes.blade.php` | | |
-| 21265 | ->map(fn ($part) => mb_strtoupper(mb_substr(preg_replace('/^ال(?=\S{2})/u', '', $part), 0, 1)))      // the article begins every second Arabic name and tells nobody apart |  | a shared part of the platform | `resources/views/components/k/avatar.blade.php` | | |
-| 21266 | {{-- The word behind a field for a number. It follows what is typed, because a language gives it more than one form: "5 أيام", "14 يومًا", "1 day". --}} |  | a shared part of the platform | `resources/views/components/k/counted.blade.php` | | |
-| 21267 | <a href="{{ route('seller.preferences.direction', ['value' => 'rtl', 'back' => request()->fullUrl()]) }}" lang="ar" @if (Shell::isRtl()) aria-current="true" @endif aria-label="العربية">ع</a> |  | a shared part of the platform | `resources/views/layouts/seller/partials/_topbar.blade.php` | | |
-| 21268 | <a href="{{ route('seller.preferences.direction', ['value' => 'rtl', 'back' => request()->fullUrl()]) }}" lang="ar" @if (Shell::isRtl()) aria-current="true" @endif>العربية</a> |  | a shared part of the platform | `resources/views/layouts/seller/partials/_topbar.blade.php` | | |
-| 21269 | $isMeasured = static fn (string $option): bool => preg_match('/^\s*[\d.,]+\s*(ml\|l\|cl\|g\|kg\|oz\|مل\|لتر\|غ\|غرام\|كغ)\s*$/iu', $option) === 1; |  | a shared part of the platform | `resources/views/partials/till/_in-hand.blade.php` | | |
-| 21270 | @if ($said['reasons']){{ implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(static fn (string $reason): string => translate($reason), $said['reasons'])) }}@endif |  | the panel of a shop | `resources/views/vendor-views/product/partials/_why-it-came-back.blade.php` | | |
-| 21271 | <small>{{ translate('your_products_in_the_set') }}: <bdi>{{ collect($offer->products)->pluck('name')->implode(isReadFromTheRight() ? '، ' : ', ') }}</bdi></small> |  | the panel of a shop | `resources/views/vendor-views/promotion/partials/_letter.blade.php` | | |
-| 21272 | \| Name \| What it shows \| بالعربية \| Made for \| Light or dark \| Cuts \| |  | a shared part of the platform | `scripts/art/register.php` | | |
-| 21273 | private const NAMES_SAUDI_ARABIA = '/سعودي\|المملكة\|ريال\|هلل[ةا]\|العنوان الوطني\|زكاة\|\bZATCA\b\|\bSAR\b\|\bKSA\b\|\bSPL\b\|سبل\)\|\+?966/u'; |  | a shared part of the platform | `scripts/localization/src/GulfTexts.php` | | |
-| 21274 | saysEmpty: /no[ _]data\|no[ _]\w+[ _]found\|nothing\|لا توجد\|لا يوجد/i.test(document.body.innerText), |  | a shared part of the platform | `scripts/validation/crawl.js` | | |
-| 21275 | const typed = form && /reset\|clear\|إعادة/i.test(called) && [...form.elements].find((one) => ['text', 'textarea', 'number', 'email', 'search'].includes(one.type) && !one.readOnly && !one.disabled && one.getClientRects().length > 0); |  | a shared part of the platform | `scripts/validation/press.js` | | |
-| 21276 | 'website' => 'موقع العميل', 'admin' => 'لوحة الإدارة', 'vendor' => 'لوحة البائع', 'customer-app' => 'تطبيق العميل', 'seller-app' => 'تطبيق البائع', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21277 | 'super-admin' => 'إدارة المنصة من الجوال', 'theme-studio' => 'استوديو الثيم', 'delivery' => 'واجهة المندوب', 'platform' => 'المنصة نفسها', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21278 | 'route' => 'عناوين الخادم', 'menu' => 'بنود القوائم', 'screen' => 'شاشات اللوحات والموقع', 'form' => 'نماذج', 'filter' => 'مرشحات', 'tab' => 'تبويبات', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21279 | 'component-setting' => 'إعدادات مكونات الثيم', 'look-setting' => 'إعدادات مظهر الثيم', 'starter' => 'ثيمات جاهزة', 'theme-page' => 'صفحات الثيم', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21280 | 'schedule' => 'مهام مجدولة', 'job' => 'مهام خلفية', 'command' => 'أوامر الخادم', 'event' => 'أحداث', 'mail' => 'رسائل بريد', 'notification' => 'إشعارات', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21281 | 'integration' => 'تكاملات خارجية', 'module' => 'وحدات وإضافات', 'permission' => 'صلاحيات', 'capability' => 'قدرات مالك المنصة', 'app-route' => 'مسارات تطبيق العميل', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21282 | 'app-screen' => 'شاشات التطبيقين', 'app-call' => 'طلبات التطبيقين من الخادم', 'requirement' => 'متطلبات الخطة', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21283 | private const MARKETS = ['SA' => 'السعودية', 'AE' => 'الإمارات', 'KW' => 'الكويت', 'QA' => 'قطر', 'BH' => 'البحرين', 'OM' => 'عُمان', 'EG' => 'مصر', 'SY' => 'سوريا']; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21284 | Results::PASSED => ['ناجح', 'passed'], Results::FAILED => ['فاشل', 'failed'], Results::BLOCKED => ['ينتظر جهة خارجية', 'blocked'], |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21285 | Results::NOT_AUTHORIZED => ['غير مصرح به', 'unauthorised'], Results::NOT_APPLICABLE => ['لا ينطبق', 'inapplicable'], Results::NOT_TESTED => ['لم يُختبر', 'untested'], |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21286 | $text = "# التحقق النهائي من لافكو (Final validation)\n\n" |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21287 | . "هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).\n\n" |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21288 | ['مجموع الوظائف', $totals['all'], ''], ['قابلة للاختبار الآن', $totals['testable'], ''], ['اختُبرت', $totals['tested'], ''], |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21289 | ['ناجح', $totals[Results::PASSED], 'passed'], ['فاشل', $totals[Results::FAILED], 'failed'], ['لم يُختبر', $totals[Results::NOT_TESTED], 'untested'], |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21290 | ['ينتظر جهة خارجية', $totals[Results::BLOCKED], 'blocked'], ['غير مصرح به', $totals[Results::NOT_AUTHORIZED], 'unauthorised'], ['لا ينطبق', $totals[Results::NOT_APPLICABLE], 'inapplicable'], |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21291 | $body .= '<div class="wide"><table><thead><tr>' . implode('', array_map(static fn (string $column): string => "<th scope=\"col\">$column</th>", $section['columns'])) . ($section['bars'] === [] ? '' : '<th scope="col" class="how">كيف يقف</th>') . '</tr></thead><tbody>'; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21292 | $legend = implode('', array_map(static fn (array $status): string => "<li><i class=\"dot {$status[1]}\"></i>{$status[0]}</li>", self::STATUSES)) . '<li><i class="dot opened"></i>فُتح بلا خطأ ولم يُختبر عمله</li>'; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21293 | return [$this->repositories(), $this->grouped('حسب الواجهة', 'surface', self::SURFACES), $this->markets(), $this->grouped('حسب نوع الوظيفة', 'kind', self::KINDS), $this->classes(), $this->defects(), $this->tried('حسب الجهاز', 'device'), $this->tried('حسب المتصفح', 'browser'), $this->integrations(), $this->components(), $this->continuousIntegration(), $this->code()]; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21294 | return "لم تُختبر بعدُ أي وظيفة اختبارًا كاملًا من {$this->number($totals['testable'])} وظيفة قابلة للاختبار الآن؛ والمجموع {$this->number($totals['all'])}."; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21295 | return "اختُبرت {$this->number($totals['tested'])} من {$this->number($totals['testable'])} وظيفة قابلة للاختبار الآن ({$this->share($totals['tested'], $totals['testable'])})، ونجح منها {$this->number($totals[Results::PASSED])}، وفشل {$this->number($totals[Results::FAILED])}؛ والمجموع {$this->number($totals['all'])}."; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21296 | 'هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21297 | "فُتحت {$this->number($totals['opened'])} وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).", |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21298 | "مرّت الاختبارات بعناوين {$this->number($totals['reached'])} وظيفة. المرور ليس نجاحًا.", |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21299 | "أجاب بديل محلي (mock) عن مزوّد في {$this->number($totals['mocked'])} وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).", |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21300 | $notes[] = 'نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: ' . implode('، ', array_map(static fn (string $id): string => "`$id`", $this->report->unknown)) . '.'; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21301 | return $this->section('ما الذي يُختبر', 'بدأ الاختبار من فرع `claude/system-validation` بهذه النسخ، ثم استمر على ما بُني بعدها إلى فرع التصميم الجديد. كل سطر في النتائج يحمل وقته.', ['المستودع', 'Commit SHA', 'الإصدار'], $rows, empty: 'لم تُكتب نقطة الأساس بعد.'); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21302 | return $this->section($title, '', [$title === 'حسب الواجهة' ? 'الواجهة' : 'النوع', ...$this->countColumns(), 'مرّ بها اختبار (reached)'], $rows, $bars); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21303 | return $this->section('حسب السوق', 'تُحسب الوظيفة في كل سوق وحده، فالنجاح في السعودية لا يُحسب لمصر. نتيجة وظائف المنصة العامة ليست هنا.', ['السوق', ...$this->countColumns()], $rows, $bars); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21304 | return $this->section('العيوب حسب الفئة', 'العيب مغلق (fixed) حين يُصلح ويُعاد اختباره وينجح.', ['الفئة', 'وُجد', 'أُصلح', 'باقٍ'], $rows); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21305 | empty($defect['fix']) ? 'لم يُصلح' : '`' . $defect['fix'] . '`', $defect['retest'] ?? Results::NOT_TESTED, |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21306 | return $this->section('قائمة العيوب', '', ['الرقم', 'الفئة', 'العيب', 'الأسواق', 'السبب', 'الإصلاح', 'إعادة الاختبار'], $rows, empty: 'لا عيب مسجل. هذا يعني أن أحدًا لم يسجل عيبًا، لا أن المنصة بلا عيوب.'); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21307 | return $this->section($title, '', [$fact === 'device' ? 'الجهاز' : 'المتصفح', 'نتائج مسجلة', 'منها فاشل'], $rows, empty: 'لا نتيجة بعد: NOT TESTED.'); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21308 | $rows[] = [$feature['name'], $this->status($state['status']), $state['mocked'] ? 'نعم، بديل محلي (mock)' : 'لا', $feature['untestable'] ?? $feature['needs'] ?? '']; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21309 | return $this->section('التكاملات الخارجية', 'الاختبار مع بديل محلي (mock) ليس اختبارًا مع المزوّد.', ['التكامل', 'الحالة', 'جُرّب مع بديل', 'ما يلزمه أو ما يمنعه'], $rows); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21310 | return $this->section('مكونات استوديو الثيم', 'لكل مكوّن حالته، ولإعداداته حساب مستقل.', ['المكوّن', 'حالة المكوّن', 'إعداداته', 'اختُبر منها', 'ناجح', 'فاشل'], $rows, $bars); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21311 | $rows[] = [$repository, 'لا فحص مسجل لهذا الـ commit', Results::NOT_TESTED, '']; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21312 | return $this->section('فحوص CI', isset($this->ci['read_at']) ? "قُرئت من GitHub في `{$this->ci['read_at']}`. نجاحها ليس دليلًا على جاهزية المنصة." : '', ['المستودع', 'الفحص', 'النتيجة', 'Commit'], $rows, empty: 'لم تُقرأ نتيجة فحوص لهذه النسخة بعد.'); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21313 | return $this->section('ما كُتب من الكود (ليس نتيجة اختبار)', 'معايير الخطة كما هي في `docs/gcc/tracker`. لا يدخل أي رقم هنا في نسبة الاختبار أعلى الصفحة.', ['المحور', 'المعايير', 'MET', 'CODED', 'MISSING', 'BLOCKED'], $rows); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21314 | private function section(string $title, string $say, array $columns, array $rows, array $bars = [], string $empty = 'لا شيء بعد.'): array |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21315 | return ['المجموع', 'ناجح', 'فاشل', 'فُتح فقط', 'لم يُختبر', 'ينتظر جهة خارجية', 'غير مصرح به', 'لا ينطبق']; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21316 | $names = array_column(self::STATUSES, 0, 1) + ['opened' => 'فُتح بلا خطأ ولم يُختبر عمله']; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21317 | $said .= "{$names[$state]} {$this->number($count)}، "; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21318 | return '<div class="bar" role="img" aria-label="' . rtrim($said, '، ') . "\">$drawn</div>"; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21319 | $part > 0 && $share < 0.1 => 'أقل من 0.1%', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21320 | $part < $whole && $share > 99.9 => 'أقل من 100%', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
-| 21321 | <title>التحقق النهائي من لافكو</title> |  | a shared part of the platform | `scripts/validation/src/dashboard.template.html` | | |
-| 21322 | <div><h1>التحقق النهائي من لافكو</h1><p>{{headline}}</p></div> |  | a shared part of the platform | `scripts/validation/src/dashboard.template.html` | | |
-| 21323 | <button type="button" id="palette">فاتح أو داكن</button> |  | a shared part of the platform | `scripts/validation/src/dashboard.template.html` | | |
-| 21324 | 'accepted' => 'يجب قبول :attribute.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21325 | 'accepted_if' => 'يجب قبول :attribute عندما يكون :other هو :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21326 | 'active_url' => 'الرابط في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21327 | 'after' => 'يجب أن يكون :attribute تاريخًا بعد :date.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21328 | 'after_or_equal' => 'يجب أن يكون :attribute تاريخًا يوافق :date أو بعده.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21329 | 'alpha' => 'يقبل حقل :attribute الحروف فقط.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21330 | 'alpha_dash' => 'يقبل حقل :attribute الحروف والأرقام والشرطات فقط.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21331 | 'alpha_num' => 'يقبل حقل :attribute الحروف والأرقام فقط.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21332 | 'array' => 'يجب أن يكون :attribute قائمة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21333 | 'ascii' => 'يقبل حقل :attribute الحروف والأرقام والرموز الإنجليزية فقط.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21334 | 'before' => 'يجب أن يكون :attribute تاريخًا قبل :date.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21335 | 'before_or_equal' => 'يجب أن يكون :attribute تاريخًا يوافق :date أو قبله.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21336 | 'array' => 'يجب أن يكون عدد العناصر في :attribute بين :min و:max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21337 | 'file' => 'يجب أن يكون حجم :attribute بين :min و:max كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21338 | 'numeric' => 'يجب أن تكون قيمة :attribute بين :min و:max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21339 | 'string' => 'يجب أن يكون عدد الحروف في :attribute بين :min و:max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21340 | 'boolean' => 'يجب أن تكون قيمة :attribute نعم أو لا.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21341 | 'confirmed' => 'تأكيد :attribute غير مطابق.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21342 | 'current_password' => 'كلمة المرور غير صحيحة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21343 | 'date' => 'التاريخ في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21344 | 'date_equals' => 'يجب أن يكون :attribute التاريخ :date.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21345 | 'date_format' => 'صيغة :attribute لا تطابق :format.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21346 | 'decimal' => 'يجب أن يكون في :attribute :decimal من الخانات العشرية.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21347 | 'declined' => 'يجب رفض :attribute.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21348 | 'different' => 'يجب أن يختلف :attribute عن :other.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21349 | 'digits' => 'يجب أن يكون :attribute من :digits من الأرقام.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21350 | 'digits_between' => 'يجب أن يكون عدد الأرقام في :attribute بين :min و:max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21351 | 'dimensions' => 'أبعاد الصورة في :attribute غير مناسبة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21352 | 'distinct' => 'القيمة في حقل :attribute مكررة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21353 | 'email' => 'يجب أن يكون :attribute بريدًا إلكترونيًا صالحًا.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21354 | 'ends_with' => 'يجب أن ينتهي :attribute بأحد ما يلي: :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21355 | 'enum' => 'القيمة المختارة في :attribute غير صالحة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21356 | 'exists' => 'القيمة المختارة في :attribute غير موجودة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21357 | 'extensions' => 'يجب أن يكون امتداد :attribute أحد ما يلي: :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21358 | 'file' => 'يجب أن يكون :attribute ملفًا.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21359 | 'filled' => 'لا يصح ترك حقل :attribute فارغًا.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21360 | 'array' => 'يجب أن يزيد عدد العناصر في :attribute على :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21361 | 'file' => 'يجب أن يزيد حجم :attribute على :value كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21362 | 'numeric' => 'يجب أن تكون قيمة :attribute أكبر من :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21363 | 'string' => 'يجب أن يزيد عدد الحروف في :attribute على :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21364 | 'array' => 'يجب ألا يقل عدد العناصر في :attribute عن :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21365 | 'file' => 'يجب ألا يقل حجم :attribute عن :value كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21366 | 'numeric' => 'يجب ألا تقل قيمة :attribute عن :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21367 | 'string' => 'يجب ألا يقل عدد الحروف في :attribute عن :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21368 | 'hex_color' => 'اللون في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21369 | 'image' => 'يجب أن يكون :attribute صورة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21370 | 'in' => 'القيمة المختارة في :attribute غير صالحة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21371 | 'in_array' => 'قيمة :attribute غير موجودة في :other.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21372 | 'integer' => 'يجب أن يكون :attribute عددًا صحيحًا.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21373 | 'ip' => 'عنوان IP في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21374 | 'ipv4' => 'عنوان IPv4 في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21375 | 'ipv6' => 'عنوان IPv6 في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21376 | 'json' => 'يجب أن يكون :attribute نصًا بصيغة JSON.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21377 | 'lowercase' => 'يجب أن تكون حروف :attribute صغيرة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21378 | 'array' => 'يجب أن يقل عدد العناصر في :attribute عن :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21379 | 'file' => 'يجب أن يقل حجم :attribute عن :value كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21380 | 'numeric' => 'يجب أن تكون قيمة :attribute أصغر من :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21381 | 'string' => 'يجب أن يقل عدد الحروف في :attribute عن :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21382 | 'array' => 'يجب ألا يزيد عدد العناصر في :attribute على :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21383 | 'file' => 'يجب ألا يزيد حجم :attribute على :value كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21384 | 'numeric' => 'يجب ألا تزيد قيمة :attribute على :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21385 | 'string' => 'يجب ألا يزيد عدد الحروف في :attribute على :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21386 | 'array' => 'يجب ألا يزيد عدد العناصر في :attribute على :max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21387 | 'file' => 'يجب ألا يزيد حجم :attribute على :max كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21388 | 'numeric' => 'يجب ألا تزيد قيمة :attribute على :max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21389 | 'string' => 'يجب ألا يزيد عدد الحروف في :attribute على :max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21390 | 'max_digits' => 'يجب ألا يزيد عدد الأرقام في :attribute على :max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21391 | 'mimes' => 'يجب أن يكون :attribute ملفًا من نوع: :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21392 | 'mimetypes' => 'يجب أن يكون :attribute ملفًا من نوع: :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21393 | 'array' => 'يجب ألا يقل عدد العناصر في :attribute عن :min.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21394 | 'file' => 'يجب ألا يقل حجم :attribute عن :min كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21395 | 'numeric' => 'يجب ألا تقل قيمة :attribute عن :min.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21396 | 'string' => 'يجب ألا يقل عدد الحروف في :attribute عن :min.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21397 | 'min_digits' => 'يجب ألا يقل عدد الأرقام في :attribute عن :min.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21398 | 'missing' => 'يجب ألا يُرسل حقل :attribute.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21399 | 'multiple_of' => 'يجب أن تكون قيمة :attribute من مضاعفات :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21400 | 'not_in' => 'القيمة المختارة في :attribute غير صالحة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21401 | 'not_regex' => 'صيغة :attribute غير صالحة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21402 | 'numeric' => 'يجب أن يكون :attribute رقمًا.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21403 | 'letters' => 'يجب أن يحتوي :attribute على حرف واحد على الأقل.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21404 | 'mixed' => 'يجب أن يحتوي :attribute على حرف كبير وحرف صغير على الأقل.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21405 | 'numbers' => 'يجب أن يحتوي :attribute على رقم واحد على الأقل.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21406 | 'symbols' => 'يجب أن يحتوي :attribute على رمز واحد على الأقل.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21407 | 'uncompromised' => 'ظهرت قيمة :attribute في تسريب بيانات. اختر قيمة أخرى.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21408 | 'present' => 'يجب إرسال حقل :attribute.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21409 | 'prohibited' => 'حقل :attribute غير مسموح به.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21410 | 'prohibited_if' => 'حقل :attribute غير مسموح به عندما يكون :other هو :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21411 | 'prohibited_unless' => 'حقل :attribute غير مسموح به إلا إذا كان :other ضمن :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21412 | 'regex' => 'صيغة :attribute غير صالحة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21413 | 'required' => 'حقل :attribute مطلوب.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21414 | 'required_array_keys' => 'يجب أن يحتوي :attribute على: :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21415 | 'required_if' => 'حقل :attribute مطلوب عندما يكون :other هو :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21416 | 'required_unless' => 'حقل :attribute مطلوب إلا إذا كان :other ضمن :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21417 | 'required_with' => 'حقل :attribute مطلوب مع :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21418 | 'required_with_all' => 'حقل :attribute مطلوب مع :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21419 | 'required_without' => 'حقل :attribute مطلوب عند غياب :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21420 | 'required_without_all' => 'حقل :attribute مطلوب عند غياب كل من :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21421 | 'same' => 'يجب أن يتطابق :attribute مع :other.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21422 | 'array' => 'يجب أن يكون عدد العناصر في :attribute :size.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21423 | 'file' => 'يجب أن يكون حجم :attribute :size كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21424 | 'numeric' => 'يجب أن تكون قيمة :attribute :size.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21425 | 'string' => 'يجب أن يكون عدد الحروف في :attribute :size.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21426 | 'starts_with' => 'يجب أن يبدأ :attribute بأحد ما يلي: :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21427 | 'string' => 'يجب أن يكون :attribute نصًا.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21428 | 'timezone' => 'المنطقة الزمنية في حقل :attribute غير صالحة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21429 | 'unique' => 'قيمة :attribute مستخدمة من قبل.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21430 | 'uploaded' => 'تعذر رفع :attribute.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21431 | 'uppercase' => 'يجب أن تكون حروف :attribute كبيرة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21432 | 'url' => 'الرابط في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21433 | 'ulid' => 'المعرّف في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21434 | 'uuid' => 'المعرّف في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21435 | 'access_token' => 'رمز الوصول', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21436 | 'account' => 'الحساب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21437 | 'account_no' => 'رقم الحساب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21438 | 'account_number' => 'رقم الحساب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21439 | 'action' => 'الإجراء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21440 | 'address' => 'العنوان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21441 | 'address_city_id' => 'المدينة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21442 | 'address_id' => 'العنوان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21443 | 'address_type' => 'نوع العنوان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21444 | 'alias' => 'الاسم البديل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21445 | 'android_package_name' => 'اسم حزمة أندرويد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21446 | 'answer' => 'الإجابة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21447 | 'api_key' => 'مفتاح واجهة برمجة التطبيقات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21448 | 'api_secret' => 'المفتاح السري لواجهة البرمجة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21449 | 'api_url' => 'رابط واجهة البرمجة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21450 | 'app_key' => 'مفتاح التطبيق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21451 | 'app_secret' => 'سر التطبيق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21452 | 'app_type' => 'نوع التطبيق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21453 | 'approval_reason' => 'سبب الاعتماد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21454 | 'assigned_staff_id' => 'الموظف المكلَّف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21455 | 'attribute_id' => 'الخاصية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21456 | 'auth_key' => 'مفتاح المصادقة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21457 | 'banner' => 'بانر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21458 | 'banner_type' => 'نوع البانر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21459 | 'barcode' => 'الباركود', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21460 | 'barcodes' => 'الباركود', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21461 | 'base_url' => 'عنوان URL الأساسي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21462 | 'body' => 'النص', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21463 | 'bonus_type' => 'نوع المكافأة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21464 | 'branch' => 'الفرع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21465 | 'brand_id' => 'العلامة التجارية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21466 | 'building_number' => 'رقم المبنى', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21467 | 'bundle_id' => 'معرّف الحزمة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21468 | 'callback_url' => 'عنوان URL لرد الاتصال', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21469 | 'canonical_url' => 'الرابط الأساسي (canonical)', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21470 | 'carrier' => 'الناقل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21471 | 'category_id' => 'القسم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21472 | 'category_ids' => 'الأقسام', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21473 | 'channel' => 'القناة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21474 | 'cities' => 'المدن', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21475 | 'city' => 'المدينة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21476 | 'city_id' => 'المدينة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21477 | 'claim_type' => 'نوع المطالبة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21478 | 'clearance_reference' => 'مرجع التصريح', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21479 | 'clearance_sale_duration' => 'مدة التصفية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21480 | 'client_id' => 'معرف العميل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21481 | 'client_secret' => 'سر العميل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21482 | 'code' => 'الرمز', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21483 | 'color' => 'اللون', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21484 | 'comment' => 'التعليق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21485 | 'commercial_registration_number' => 'رقم السجل التجاري', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21486 | 'confirm_password' => 'تأكيد كلمة المرور', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21487 | 'confirmed_on' => 'تاريخ التأكيد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21488 | 'contact' => 'رقم التواصل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21489 | 'contact_name' => 'اسم جهة الاتصال', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21490 | 'contact_person_name' => 'اسم جهة الاتصال', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21491 | 'cooldown_minutes' => 'الانتظار بين التشغيلات (بالدقائق)', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21492 | 'countries' => 'الدول', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21493 | 'country' => 'الدولة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21494 | 'country_code' => 'رمز البلد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21495 | 'current_password' => 'كلمة المرور الحالية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21496 | 'current_stock' => 'المخزون الحالي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21497 | 'customer' => 'العميل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21498 | 'customer_generate_limit' => 'حد التوليد للعميل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21499 | 'customer_id' => 'العميل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21500 | 'customer_ids' => 'العملاء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21501 | 'customer_image_upload_limit' => 'حد رفع الصور للعميل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21502 | 'database' => 'قاعدة البيانات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21503 | 'date' => 'التاريخ', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21504 | 'date_type' => 'نوع التاريخ', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21505 | 'day' => 'اليوم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21506 | 'decimals' => 'عدد الخانات العشرية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21507 | 'decision' => 'القرار', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21508 | 'default_language' => 'اللغة الافتراضية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21509 | 'delivery_man_id' => 'المندوب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21510 | 'delivery_service_name' => 'اسم شركة التوصيل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21511 | 'delivery_type_id' => 'معرّف نوع التوصيل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21512 | 'deliveryman_id' => 'مندوب التوصيل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21513 | 'delta' => 'مقدار التغيير', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21514 | 'denied_note' => 'ملاحظة الرفض', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21515 | 'description' => 'الوصف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21516 | 'description_template' => 'قالب الوصف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21517 | 'destination' => 'الوجهة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21518 | 'destination_country' => 'بلد التوصيل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21519 | 'developer_console_rate_limit' => 'حد الطلبات في وحدة المطورين', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21520 | 'dialling_code' => 'رمز الاتصال الدولي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21521 | 'digital_file_after_sell' => 'الملف الرقمي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21522 | 'digital_file_ready' => 'الملف الرقمي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21523 | 'digital_product_type' => 'نوع التسليم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21524 | 'direction' => 'الاتجاه', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21525 | 'district' => 'الحي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21526 | 'document_file' => 'ملف المستند', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21527 | 'document_id' => 'المستند', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21528 | 'document_number' => 'رقم المستند', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21529 | 'document_type' => 'نوع المستند', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21530 | 'draft_image' => 'صورة المسودة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21531 | 'duration' => 'المدة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21532 | 'effective_from' => 'تاريخ بداية السريان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21533 | 'effective_to' => 'تاريخ نهاية السريان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21534 | 'email' => 'البريد الإلكتروني', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21535 | 'email_or_phone' => 'البريد الإلكتروني أو الهاتف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21536 | 'enabled_methods' => 'الطرق المفعّلة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21537 | 'encryption' => 'التشفير', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21538 | 'end_date' => 'تاريخ الانتهاء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21539 | 'end_date_time' => 'تاريخ الانتهاء ووقته', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21540 | 'ends_at' => 'تاريخ الانتهاء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21541 | 'environment' => 'البيئة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21542 | 'event' => 'الحدث', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21543 | 'events' => 'الأحداث', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21544 | 'evidence' => 'الدليل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21545 | 'expect_status' => 'الحالة المتوقعة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21546 | 'expected_at' => 'تاريخ الوصول المتوقع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21547 | 'expected_delivery_date' => 'تاريخ التوصيل المتوقع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21548 | 'expire' => 'مدة الصلاحية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21549 | 'expire_date' => 'تاريخ انتهاء الصلاحية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21550 | 'expires_at' => 'تاريخ الانتهاء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21551 | 'expiry_date' => 'تاريخ الانتهاء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21552 | 'external_account_id' => 'رقم الحساب لدى القناة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21553 | 'external_city_id' => 'مدينة شركة الشحن', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21554 | 'external_id' => 'المعرّف الخارجي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21555 | 'f_name' => 'الاسم الأول', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21556 | 'field_name' => 'اسم الحقل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21557 | 'fields' => 'الحقول', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21558 | 'file' => 'الملف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21559 | 'file_upload' => 'الملف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21560 | 'free_over' => 'مجّاني فوق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21561 | 'from' => 'تاريخ البداية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21562 | 'from_address' => 'بريد المرسِل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21563 | 'from_path' => 'العنوان القديم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21564 | 'from_warehouse_id' => 'المستودع المُرسِل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21565 | 'fulfillment_mode' => 'وضع التجهيز والتنفيذ', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21566 | 'gateway' => 'البوابة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21567 | 'generate_limit' => 'حد التوليد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21568 | 'holder_name' => 'اسم الحامل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21569 | 'host' => 'المضيف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21570 | 'hub_id' => 'معرّف المركز', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21571 | 'icon' => 'الأيقونة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21572 | 'idle_hours' => 'ساعات الخمول', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21573 | 'ids' => 'العناصر المختارة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21574 | 'image' => 'الصورة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21575 | 'image_upload_limit' => 'حد رفع الصور', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21576 | 'images' => 'الصور', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21577 | 'input_name' => 'اسم الحقل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21578 | 'integration_id' => 'معرف التكامل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21579 | 'inventory_location_id' => 'موقع المخزون', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21580 | 'ios_bundle_id' => 'معرّف حزمة iOS', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21581 | 'is_active' => 'التفعيل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21582 | 'is_default' => 'الافتراضي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21583 | 'item_id' => 'العنصر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21584 | 'item_type' => 'نوع العنصر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21585 | 'items' => 'المنتجات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21586 | 'items_path' => 'مسار قائمة العناصر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21587 | 'key' => 'المفتاح', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21588 | 'keywords' => 'الكلمات المفتاحية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21589 | 'kind' => 'النوع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21590 | 'l_name' => 'اسم العائلة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21591 | 'label' => 'التسمية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21592 | 'lang' => 'اللغة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21593 | 'language_code' => 'اللغة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21594 | 'languages' => 'اللغات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21595 | 'latitude' => 'خط العرض', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21596 | 'limit' => 'الحد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21597 | 'link' => 'الرابط', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21598 | 'live_api_key' => 'مفتاح API للإنتاج', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21599 | 'local_id' => 'المعرّف لدينا', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21600 | 'locale' => 'اللغة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21601 | 'location_id' => 'الموقع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21602 | 'logo' => 'الشعار', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21603 | 'longitude' => 'خط الطول', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21604 | 'mapping_id' => 'الربط', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21605 | 'market' => 'السوق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21606 | 'markets' => 'الأسواق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21607 | 'match_type' => 'نوع المطابقة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21608 | 'max_actions_per_run' => 'أقصى عدد تغييرات في التشغيلة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21609 | 'max_age_hours' => 'أقصى عمر بالساعات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21610 | 'max_order_total' => 'الحد الأقصى لإجمالي الطلب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21611 | 'max_publish_quantity' => 'أعلى كمية للنشر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21612 | 'medium' => 'وسيلة الدخول', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21613 | 'merchant_email' => 'بريد التاجر الإلكتروني', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21614 | 'merchant_id' => 'معرف التاجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21615 | 'merchant_key' => 'مفتاح التاجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21616 | 'merchant_website_link' => 'رابط موقع التاجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21617 | 'message' => 'الرسالة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21618 | 'meta_app_id' => 'معرّف تطبيق Meta', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21619 | 'meta_description' => 'النص تحت العنوان في نتائج البحث', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21620 | 'meta_image' => 'صورة الرابط عند مشاركته', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21621 | 'meta_title' => 'العنوان في نتائج البحث', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21622 | 'method' => 'الطريقة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21623 | 'method_name' => 'اسم الطريقة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21624 | 'min_margin_percent' => 'أقل نسبة ربح', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21625 | 'min_order_total' => 'الحد الأدنى لإجمالي الطلب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21626 | 'min_purchase' => 'الحد الأدنى للشراء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21627 | 'minimum_cart_value' => 'الحد الأدنى لقيمة السلة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21628 | 'minimum_order_qty' => 'الحد الأدنى لكمية الطلب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21629 | 'mobile_number' => 'رقم الجوال', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21630 | 'mode' => 'الوضع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21631 | 'modules' => 'الأقسام', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21632 | 'multiply_qty' => 'الضرب في الكمية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21633 | 'name' => 'الاسم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21634 | 'name_ar' => 'الاسم بالعربية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21635 | 'name_en' => 'الاسم بالإنجليزية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21636 | 'names' => 'الأسماء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21637 | 'national_address' => 'العنوان الوطني', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21638 | 'national_length' => 'عدد أرقام الهاتف المحلي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21639 | 'new_password' => 'كلمة المرور الجديدة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21640 | 'note' => 'الملاحظة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21641 | 'notes' => 'الملاحظات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21642 | 'offer' => 'العرض', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21643 | 'offer_active_time' => 'وقت سريان العرض', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21644 | 'offset' => 'رقم الصفحة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21645 | 'og_description' => 'وصف المشاركة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21646 | 'og_image' => 'صورة المشاركة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21647 | 'og_title' => 'عنوان المشاركة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21648 | 'options' => 'الخيارات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21649 | 'order_details_id' => 'بند الطلب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21650 | 'order_id' => 'رقم الطلب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21651 | 'order_status' => 'حالة الطلب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21652 | 'otp' => 'رمز التحقق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21653 | 'otp_template' => 'نص رسالة رمز التحقق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21654 | 'outcome' => 'النتيجة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21655 | 'package_name' => 'اسم الحزمة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21656 | 'packaging_id' => 'معرّف التغليف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21657 | 'page' => 'الصفحة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21658 | 'pagination_limit' => 'عدد العناصر في الصفحة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21659 | 'parent_id' => 'القسم الرئيسي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21660 | 'party_name' => 'اسم الشركة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21661 | 'party_type' => 'نوع الشركة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21662 | 'password' => 'كلمة المرور', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21663 | 'pasted_lines' => 'الأسطر الملصوقة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21664 | 'path' => 'المسار', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21665 | 'paths' => 'المسارات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21666 | 'percentage' => 'النسبة المئوية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21667 | 'period_end' => 'نهاية الفترة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21668 | 'period_start' => 'بداية الفترة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21669 | 'permissions' => 'الصلاحيات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21670 | 'phone' => 'الهاتف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21671 | 'phone_or_email' => 'الهاتف أو البريد الإلكتروني', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21672 | 'pickup_address' => 'عنوان الاستلام', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21673 | 'pickup_phone' => 'هاتف الاستلام', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21674 | 'placeid' => 'المكان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21675 | 'platform' => 'المنصة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21676 | 'port' => 'المنفذ', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21677 | 'postal_code' => 'الرمز البريدي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21678 | 'postal_digits' => 'عدد خانات الرمز البريدي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21679 | 'priority' => 'الأولوية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21680 | 'private_key' => 'مفتاح خاص', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21681 | 'product_id' => 'المنتج', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21682 | 'product_ids' => 'المنتجات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21683 | 'product_provider' => 'مزوّد المنتج', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21684 | 'product_type' => 'نوع المنتج', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21685 | 'products' => 'المنتجات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21686 | 'products_file' => 'ملف المنتجات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21687 | 'profile_id' => 'معرف الملف الشخصي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21688 | 'project_id' => 'معرف المشروع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21689 | 'provider' => 'المزوّد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21690 | 'provider_code' => 'رمز المزود', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21691 | 'public_key' => 'المفتاح العام', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21692 | 'publish_date' => 'تاريخ النشر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21693 | 'purchase_key' => 'كود الشراء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21694 | 'qty' => 'الكمية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21695 | 'quantity' => 'الكمية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21696 | 'question' => 'السؤال', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21697 | 'ranking' => 'الترتيب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21698 | 'rate_type' => 'نوع المعدل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21699 | 'rates' => 'أسعار الصرف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21700 | 'rating' => 'التقييم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21701 | 'reason' => 'السبب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21702 | 'reason_codes' => 'أسباب الرفض', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21703 | 'received_at' => 'تاريخ الاستلام', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21704 | 'ref_earning_exchange_rate' => 'مكافأة الإحالة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21705 | 'reference' => 'المرجع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21706 | 'region_id' => 'المنطقة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21707 | 'regions' => 'المناطق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21708 | 'rejected_note' => 'ملاحظة الرفض', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21709 | 'rejection_reason' => 'سبب الرفض', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21710 | 'remote_id' => 'المعرّف لدى القناة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21711 | 'remote_label' => 'الاسم لدى القناة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21712 | 'remote_type' => 'نوع المنتج في القناة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21713 | 'reply_text' => 'نص الرد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21714 | 'resolution' => 'طريقة الحل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21715 | 'restock' => 'إعادة المخزون', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21716 | 'restriction_note' => 'ملاحظة التقييد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21717 | 'result' => 'النتيجة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21718 | 'return_window_days' => 'أيام نافذة الإرجاع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21719 | 'role_id' => 'الدور', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21720 | 's3_bucket' => 'اسم مساحة التخزين', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21721 | 's3_key' => 'مفتاح التخزين', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21722 | 's3_region' => 'منطقة التخزين', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21723 | 's3_secret' => 'المفتاح السري للتخزين', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21724 | 's3_url' => 'رابط التخزين', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21725 | 'safety_buffer' => 'مخزون الأمان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21726 | 'scope_id' => 'عنصر النطاق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21727 | 'scope_type' => 'نطاق التطبيق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21728 | 'scopes' => 'الصلاحيات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21729 | 'search' => 'البحث', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21730 | 'secret_key' => 'المفتاح السري', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21731 | 'seller_id' => 'البائع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21732 | 'seller_role_id' => 'الدور', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21733 | 'sender' => 'المُرسل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21734 | 'sender_id' => 'اسم المُرسل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21735 | 'server_key' => 'مفتاح الخادم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21736 | 'service_type' => 'نوع الخدمة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21737 | 'setup_by' => 'طريقة الإعداد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21738 | 'severity' => 'الخطورة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21739 | 'shipping_method_id' => 'طريقة الشحن', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21740 | 'shop_address' => 'عنوان المتجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21741 | 'shop_id' => 'المتجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21742 | 'shop_name' => 'اسم المتجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21743 | 'shop_percent_up_to' => 'أقصى نسبة يتحملها المتجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21744 | 'sid' => 'معرّف الحساب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21745 | 'site_key' => 'مفتاح الموقع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21746 | 'sku' => 'رمز المنتج', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21747 | 'sla_max_cancellation_rate' => 'أعلى نسبة إلغاء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21748 | 'sla_max_return_rate' => 'أعلى نسبة إرجاع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21749 | 'sla_min_rating' => 'أقل تقييم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21750 | 'sla_processing_hours' => 'ساعات التجهيز', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21751 | 'slug' => 'اسم الرابط', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21752 | 'sort_order' => 'الترتيب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21753 | 'source' => 'المصدر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21754 | 'source_country' => 'دولة المصدر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21755 | 'start_date' => 'تاريخ البدء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21756 | 'start_date_time' => 'وقت البدء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21757 | 'started_at' => 'بدأت في', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21758 | 'starts_at' => 'تاريخ البدء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21759 | 'statement' => 'البيان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21760 | 'status' => 'الحالة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21761 | 'status_code' => 'رمز الحالة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21762 | 'stock_limit' => 'حد التنبيه للمخزون', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21763 | 'stock_location_id' => 'المستودع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21764 | 'store_id' => 'معرّف المتجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21765 | 'store_password' => 'كلمة مرور المتجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21766 | 'storefront' => 'المتجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21767 | 'storefront_countries' => 'الأسواق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21768 | 'storefront_country' => 'السوق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21769 | 'sub_title' => 'العنوان الفرعي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21770 | 'subject' => 'الموضوع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21771 | 'subscription_email' => 'البريد الإلكتروني للاشتراك', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21772 | 'subscription_key' => 'مفتاح الاشتراك', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21773 | 'supplier_id' => 'المورد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21774 | 'supplier_name' => 'اسم المورّد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21775 | 'supported_country' => 'الدولة المدعومة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21776 | 'symbol' => 'الرمز', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21777 | 'template' => 'القالب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21778 | 'template_category' => 'نوع القالب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21779 | 'template_id' => 'القالب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21780 | 'template_language' => 'لغة القالب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21781 | 'template_name' => 'اسم القالب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21782 | 'terminal_id' => 'رقم نقطة البيع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21783 | 'test_api_key' => 'مفتاح API للاختبار', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21784 | 'text' => 'نص', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21785 | 'text_hashes' => 'النصوص المؤكدة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21786 | 'theme_file' => 'ملف الثيم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21787 | 'theme_id' => 'الثيم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21788 | 'thumbnail' => 'الصورة المصغرة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21789 | 'ticket_description' => 'وصف التذكرة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21790 | 'ticket_priority' => 'أولوية التذكرة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21791 | 'ticket_subject' => 'موضوع التذكرة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21792 | 'ticket_type' => 'نوع التذكرة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21793 | 'timeout' => 'المهلة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21794 | 'timezone' => 'المنطقة الزمنية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21795 | 'title' => 'العنوان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21796 | 'title_template' => 'قالب العنوان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21797 | 'to' => 'تاريخ النهاية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21798 | 'to_path' => 'العنوان الجديد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21799 | 'to_status' => 'الحالة الجديدة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21800 | 'to_warehouse_id' => 'المستودع المستلِم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21801 | 'token' => 'رمز مميز', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21802 | 'topic' => 'الموضوع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21803 | 'tracking_number' => 'رقم التتبع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21804 | 'trade_name' => 'الاسم التجاري', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21805 | 'trigger' => 'المُشغِّل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21806 | 'type' => 'النوع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21807 | 'unit' => 'الوحدة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21808 | 'units_restocked' => 'الوحدات المعادة إلى المخزون', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21809 | 'units_written_off' => 'الوحدات المشطوبة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21810 | 'until' => 'تاريخ الانتهاء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21811 | 'update_file' => 'ملف التحديث', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21812 | 'url' => 'الرابط', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21813 | 'user_id' => 'المستخدم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21814 | 'user_name' => 'اسم المستخدم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21815 | 'username' => 'اسم المستخدم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21816 | 'vacation_duration_type' => 'مدة الإجازة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21817 | 'valid_from' => 'ساري من', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21818 | 'valid_to' => 'ساري حتى', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21819 | 'validity' => 'فترة السريان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21820 | 'value' => 'القيمة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21821 | 'values' => 'القيم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21822 | 'variant_key' => 'الخيار', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21823 | 'vendor_id' => 'البائع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21824 | 'version_id' => 'النسخة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21825 | 'video_url' => 'رابط الفيديو', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21826 | 'warehouse_id' => 'المستودع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21827 | 'webhook_token' => 'رمز الويب هوك', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21828 | 'weight' => 'الوزن', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21829 | 'writer' => 'الكاتب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21830 | 'zip' => 'الرمز البريدي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21831 | 'zip_code' => 'الرمز البريدي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21832 | 'zipcode' => 'الرمز البريدي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
-| 21833 | 'zones' => 'المناطق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 20219 | غيّر العميل رأيه | The customer changed their mind | a name put together in code | `why_it_comes_back_changed_mind` (sa, ae, ks) | | |
+| 20220 | وصل تالفًا | It arrived damaged | a name put together in code | `why_it_comes_back_damaged_product` (sa, ae, ks) | | |
+| 20221 | منتج غير المطلوب | It is the wrong product | a name put together in code | `why_it_comes_back_wrong_item` (sa, ae, ks) | | |
+| 20222 | لا يعمل | It does not work | a name put together in code | `why_it_comes_back_defective_product` (sa, ae, ks) | | |
+| 20223 | المقاس غير مناسب | The size does not fit | a name put together in code | `why_it_comes_back_size_fit_issue` (sa, ae, ks) | | |
+| 20224 | اللون أو الشكل غير مناسب | The colour or style is not right | a name put together in code | `why_it_comes_back_color_style_issue` (sa, ae, ks) | | |
+| 20225 | الجودة ضعيفة | The quality is poor | a name put together in code | `why_it_comes_back_poor_quality` (sa, ae, ks) | | |
+| 20226 | أجزاء ناقصة | Parts are missing | a name put together in code | `why_it_comes_back_missing_parts` (sa, ae, ks) | | |
+| 20227 | سبب آخر | Another reason | a name put together in code | `why_it_comes_back_other` (sa, ae, ks) | | |
+| 20228 | مضى يوم هذه الزيارة والطرد ما زال هنا | The day of this visit passed and the parcel is still here | a shared part of the platform | `the_day_of_this_visit_passed_and_the_parcel_is_still_here` (sa, ae, ks) | | |
+| 20229 | أُلغيت هذه الزيارة | This visit was called off | a shared part of the platform | `this_visit_was_called_off` (sa, ae, ks) | | |
+| 20230 | محاولة تسليم لم تنجح | Failed delivery try | a name put together in code | `parcel_step_failed_try` (sa, ae, ks) | | |
+| 20231 | مغلق وصالح للبيع | Sealed, can be sold | a name put together in code | `returned_goods_sealed` (sa, ae, ks) | | |
+| 20232 | تالف | Damaged | a name put together in code | `returned_goods_damaged` (sa, ae, ks)<br>`goods_state_damaged` (sa, ae, ks) | | |
+| 20233 | منتهي الصلاحية | Expired | a name put together in code | `returned_goods_expired` (sa, ae, ks) | | |
+| 20234 | لا يُرجع إلا ما تم تسليمه | Only what was delivered can be brought back | a shared part of the platform | `only_what_was_delivered_comes_back` (sa, ae, ks) | | |
+| 20235 | الاستلام لشحنة محجوزة لم تغادر بعد | A pickup is for a booked parcel that has not left yet | a shared part of the platform | `a_pickup_is_for_a_booked_parcel_that_has_not_left` (sa, ae, ks) | | |
+| 20236 | موعد الاستلام محدد بالفعل. يمكن تغييره فقط | A pickup is arranged already. Change that one | a shared part of the platform | `a_pickup_stands_already_and_can_only_be_changed` (sa, ae, ks) | | |
+| 20237 | لا يوجد موعد استلام لتغييره | There is no pickup to change | a shared part of the platform | `there_is_no_pickup_to_change` (sa, ae, ks) | | |
+| 20238 | هذه القطع ليست لدى العميل أو في طريق العودة | These units are not with the customer, or are on their way back | a shared part of the platform | `these_units_are_not_with_the_customer` (sa, ae, ks) | | |
+| 20239 | لم يبقَ من هذه الشحنة ما يُرجع | Nothing of this parcel is left to bring back | a shared part of the platform | `nothing_of_this_parcel_is_left_to_bring_back` (sa, ae, ks) | | |
+| 20240 | حدّد حالة كل قطعة عادت | Say of every unit that came back how it is | a shared part of the platform | `say_of_every_unit_that_came_back_how_it_is` (sa, ae, ks) | | |
+| 20241 | تغيّر الحساب أثناء تسجيل الدخول. حاول مرة أخرى. | The account was changed while it was signing in. Try again. | a shared part of the platform | `entrusted_account_changed_meanwhile` (sa, ae, ks) | | |
+| 20242 | هذا الحساب لدولة غير دولة الطلب | This account is for another country than the order | a shared part of the platform | `entrusted_account_is_of_another_country` (sa, ae, ks) | | |
+| 20243 | العنوان قصير ولا يكفي المندوب للوصول إلى الباب | The address is too short for a courier to find the door | a shared part of the platform | `entrusted_address_is_too_short` (sa, ae, ks) | | |
+| 20244 | طُلب مندوب لهذا المكان في ذلك اليوم من قبل | A courier was already asked to come to this place on that day | a shared part of the platform | `entrusted_courier_was_asked_for_that_day` (sa, ae, ks) | | |
+| 20245 | اختر اليوم أو يومًا بعده | Choose today or a later day | a shared part of the platform | `entrusted_day_is_not_right` (sa, ae, ks) | | |
+| 20246 | لا يمكن قراءة هذا الملف. استخدم ملف CSV بترميز UTF-8 حتى 5 ميجابايت. | This file cannot be read. Use a CSV file in UTF-8, up to 5 MB. | a shared part of the platform | `entrusted_file_cannot_be_read` (sa, ae, ks) | | |
+| 20247 | ينقص الملف عمود | The file lacks a column | a shared part of the platform | `entrusted_file_has_no_column` (sa, ae, ks) | | |
+| 20248 | سطر في الملف ناقص أو غير صحيح | A line of the file is not complete or not right | a shared part of the platform | `entrusted_file_line_is_not_complete` (sa, ae, ks) | | |
+| 20249 | الحساب يسجّل الدخول الآن. حاول بعد لحظات. | The account is signing in. Try again in a moment. | a shared part of the platform | `entrusted_is_signing_in` (sa, ae, ks) | | |
+| 20250 | مفاتيح هذا الحساب غير مكتملة | The keys of this account are not complete | a shared part of the platform | `entrusted_key_is_missing` (sa, ae, ks) | | |
+| 20251 | لا توجد بضاعة للمتجر لدى هذه الخدمة | No goods of the shop are kept with this service | a shared part of the platform | `entrusted_no_goods_stand_there` (sa, ae, ks) | | |
+| 20252 | لا توجد بوليصة لشحنة انتهت | There is no label for a parcel that has come to its end | a shared part of the platform | `entrusted_no_label_after_the_end` (sa, ae, ks) | | |
+| 20253 | لا يوجد هذا المنتج أو هذا النوع منه | There is no such product or variant | a shared part of the platform | `entrusted_no_such_product` (sa, ae, ks) | | |
+| 20254 | لا توجد شحنة محجوزة تنتظر في هذا المكان | No booked parcel waits at this place | a shared part of the platform | `entrusted_nothing_waits_there` (sa, ae, ks) | | |
+| 20255 | هذا الرقم ناقص أو تتم متابعته من قبل | This number is missing or already followed | a shared part of the platform | `entrusted_number_is_followed_already` (sa, ae, ks) | | |
+| 20256 | اختر المكان الذي يأتي إليه المندوب | Choose the place the courier comes to | a shared part of the platform | `entrusted_pickup_place_is_missing` (sa, ae, ks) | | |
+| 20257 | اختر السبب | Choose the reason | a shared part of the platform | `entrusted_reason_is_missing` (sa, ae, ks) | | |
+| 20258 | العنوان بدون اسم مستلم | The address has no name of a receiver | a name put together in code | `entrusted_receiver_has_no_name` (sa, ae, ks) | | |
+| 20259 | هذا الرمز لمنتج آخر أو تمت مطابقته من قبل | This code belongs to another product or is matched already | a shared part of the platform | `entrusted_sku_belongs_to_another_product` (sa, ae, ks) | | |
+| 20260 | لا تسمح بوسطة بفتح الشحنة إلا مع صور للمنتجات، ولا يمكن إرسالها من هنا بعد | Bosta lets a parcel be opened only with pictures of the goods, which cannot be sent from here yet | a shared part of the platform | `bosta_opening_needs_pictures` (sa, ae, ks) | | |
+| 20261 | اكتب أولًا رمز فليكستوك لهذا الطلب. تجده في بوابة فليكستوك ويبدأ بـ FTT. | Write the Flextock code of this order first. It is in the Flextock portal and begins with FTT. | a shared part of the platform | `flextock_code_is_needed` (sa, ae, ks) | | |
+| 20262 | حدّد أولًا من يوصل حسب العقد مع فليكستوك: فليكستوك أو المتجر | Say first who delivers under the contract with Flextock: Flextock or the shop | a shared part of the platform | `flextock_contract_does_not_say_who_delivers` (sa, ae, ks) | | |
+| 20263 | فليكستوك توصل هذا بنفسها، فلا يُذكر ناقل آخر | Flextock delivers this itself, so no other courier is named | a shared part of the platform | `flextock_delivers_itself` (sa, ae, ks) | | |
+| 20264 | لم تُقرأ بعد قائمة المدن والمناطق من فليكستوك | The list of cities and areas from Flextock was not read in yet | a shared part of the platform | `flextock_list_of_places_was_not_read_in` (sa, ae, ks) | | |
+| 20265 | اكتب رمز الناقل ورقم بوليصة المتجر، أحرف إنجليزية وأرقام فقط | Write the courier code and the waybill number of the shop, letters and digits only | a shared part of the platform | `flextock_needs_the_waybill_of_the_shop` (sa, ae, ks) | | |
+| 20266 | تحتاج فليكستوك إلى رمز من 3 إلى 100 حرف واسم من 3 إلى 200 حرف وصورة | Flextock needs a code of 3 to 100 letters, a name of 3 to 200, and a picture | a shared part of the platform | `flextock_product_facts_do_not_fit` (sa, ae, ks) | | |
+| 20267 | ما أرسله المتجر مع ناقله يسترجعه المتجر بنفسه | Goods the shop sent with its own courier are taken back by the shop | a shared part of the platform | `flextock_return_by_the_shop_is_closed` (sa, ae, ks) | | |
+| 20268 | التخزين والتجهيز | Storage and packing | a name put together in code | `entrusted_service_fulfilment` (sa, ae, ks) | | |
+| 20269 | استجابة التتبع | Tracking response | a name put together in code | `field_map_tracking` (sa, ae, ks) | | |
+| 20270 | هذا العنوان لفرع آخر من M5AZN. لم يُرسل شيء: مفاتيح هذا الحساب لا تذهب إلا إلى فرعه. | This address belongs to another M5AZN branch. Nothing was sent: the keys of this account go only to its own branch. | a shared part of the platform | `m5azn_address_is_of_another_branch` (sa, ae, ks) | | |
+| 20271 | لا يوجد بعد طلب لهذا الحساب برقم من M5AZN، فلا تتبع يُقرأ. | No order of this account has an M5AZN number yet, so there is no tracking to read. | a shared part of the platform | `m5azn_no_order_to_ask_the_tracking_of` (sa, ae, ks) | | |
+| 20272 | أرامكس لا تتيح إلغاء الشحنة بطلب من هنا. تواصل معهم لإلغائها | Aramex has no request that cancels a shipment. Ask them to cancel it | a shared part of the platform | `aramex_cancels_no_shipment_by_request` (sa, ae, ks) | | |
+| 20273 | لا يمكن سؤال أرامكس عن الشحنة بدون رقمها، فابحث عنها عندهم | Aramex cannot be asked about a shipment without its number, so look for it there | a shared part of the platform | `aramex_cannot_be_asked_without_a_number` (sa, ae, ks) | | |
+| 20274 | أرامكس لم تعطِ رقمًا للشحنة | Aramex gave no number for the shipment | a shared part of the platform | `aramex_gives_no_number` (sa, ae, ks) | | |
+| 20275 | الحساب يعمل ويرد | The account answers | a shared part of the platform | `direct_account_answers` (sa, ae, ks) | | |
+| 20276 | تغيرت بيانات الحساب بعد تجهيز الشحنة، فجهّزها من جديد | The account changed after this parcel was planned, so plan it again | a shared part of the platform | `direct_account_changed_meanwhile` (sa, ae, ks) | | |
+| 20277 | بيانات الحساب ناقصة | The account is not complete | a shared part of the platform | `direct_account_is_not_complete` (sa, ae, ks) | | |
+| 20278 | شركة الشحن لا ترد الآن | The carrier does not answer now | a shared part of the platform | `direct_carrier_does_not_answer` (sa, ae, ks) | | |
+| 20279 | شركة الشحن لا تصل إلى هذا العنوان | The carrier does not come to this address | a shared part of the platform | `direct_carrier_does_not_come_there` (sa, ae, ks) | | |
+| 20280 | رفضت شركة الشحن الطلب | The carrier refused the request | a shared part of the platform | `direct_carrier_refused` (sa, ae, ks) | | |
+| 20281 | مدينة العنوان غير مربوطة بمدينة عند شركة الشحن | The city of the address is not linked to a city of the carrier | a shared part of the platform | `direct_city_is_not_linked` (sa, ae, ks) | | |
+| 20282 | تعذرت قراءة الملف | The file cannot be read | a shared part of the platform | `direct_file_cannot_be_read` (sa, ae, ks) | | |
+| 20283 | الملف غير موجود أو كبير جدًا | The file is missing or too large | a shared part of the platform | `direct_file_is_too_large` (sa, ae, ks) | | |
+| 20284 | أعمدة ناقصة في الملف | The file lacks columns | a shared part of the platform | `direct_file_lacks_columns` (sa, ae, ks) | | |
+| 20285 | تم اعتماد هذا الملف من قبل | This file was taken in already | a shared part of the platform | `direct_file_was_taken_already` (sa, ae, ks) | | |
+| 20286 | تغير الطلب أثناء التجهيز، فأعد المحاولة | The order changed meanwhile, so try again | a shared part of the platform | `direct_order_changed_meanwhile` (sa, ae, ks) | | |
+| 20287 | لا توجد هذه الخدمة في هذا الحساب | This account has no such service | a shared part of the platform | `direct_this_account_has_no_such_service` (sa, ae, ks) | | |
+| 20288 | لم يُطلب حضور المندوب | The courier was not asked to come | a shared part of the platform | `direct_this_visit_was_not_asked_for` (sa, ae, ks) | | |
+| 20289 | اكتب عند المكان متى تكون الطرود جاهزة ومتى يغلق | Write at the place from when its parcels are ready and when it closes | a shared part of the platform | `direct_this_place_has_no_hours` (sa, ae, ks) | | |
+| 20290 | هذا الطلب منتهٍ ولا يُرسل | This order is finished and is not sent | a name put together in code | `direct_refuses_a_finished_order` (sa, ae, ks) | | |
+| 20291 | هذا بيع من الكاشير ولا يُشحن | This is a sale at the till and is not shipped | a name put together in code | `direct_refuses_a_sale_at_the_till` (sa, ae, ks) | | |
+| 20292 | الطلب مع مندوب أو شركة أخرى | Another courier holds this order | a name put together in code | `direct_refuses_an_order_another_courier_holds` (sa, ae, ks) | | |
+| 20293 | هذا الطلب من منصة بيع وهي التي تشحنه | This order came from a sales channel, which ships it | a name put together in code | `direct_refuses_an_order_of_a_sales_channel` (sa, ae, ks) | | |
+| 20294 | أوقات الاستلام غير صحيحة | The pickup hours are not right | a shared part of the platform | `direct_these_hours_do_not_fit` (sa, ae, ks) | | |
+| 20295 | هذه الشحنات لا يمكن طلب مندوب لها معًا | A courier cannot be asked for these parcels together | a shared part of the platform | `direct_these_parcels_cannot_be_collected` (sa, ae, ks) | | |
+| 20296 | هذه الخدمة مغلقة في الحساب | This is switched off for the account | a shared part of the platform | `direct_this_ability_is_closed` (sa, ae, ks) | | |
+| 20297 | هذا الرقم لشحنة أخرى | This number belongs to another shipment | a shared part of the platform | `direct_this_number_belongs_to_another` (sa, ae, ks) | | |
+| 20298 | لم يتم تجهيز هذه الشحنة لشركة الشحن | This parcel was not planned for the carrier | a shared part of the platform | `direct_this_parcel_was_not_planned` (sa, ae, ks) | | |
+| 20299 | هذا المكان يصدر بوليصته بنفسه ولا يقبل بوليصتنا | This place makes its own waybill and does not accept ours | a shared part of the platform | `direct_this_place_makes_its_own_waybill` (sa, ae, ks) | | |
+| 20300 | الشحن بين هذين البلدين مغلق في الحساب | Shipping on this route is closed for the account | a shared part of the platform | `direct_this_road_is_closed` (sa, ae, ks) | | |
+| 20301 | لا يمكن إلغاء زيارة المندوب هذه | This pickup cannot be called off | a shared part of the platform | `direct_this_visit_cannot_be_called_off` (sa, ae, ks) | | |
+| 20302 | تم إرسال هذا الطلب من قبل وننتظر الرد | This was asked for already and waits for an answer | a shared part of the platform | `direct_this_was_asked_already` (sa, ae, ks) | | |
+| 20303 | بانتظار التأكد من حجز الشحنة، ولن تُرسل مرة أخرى | Waiting for the booking to be confirmed. It is not sent again | a shared part of the platform | `direct_waits_for_the_booking_to_be_confirmed` (sa, ae, ks) | | |
+| 20304 | وزن المنتج غير معروف | The weight of the product is not known | a shared part of the platform | `direct_weight_is_not_known` (sa, ae, ks) | | |
+| 20305 | مايلرز غير مربوطة، والعمل معها يدوي بالملفات | Mylerz is not connected. It is worked with by hand, in files | a shared part of the platform | `mylerz_is_not_connected` (sa, ae, ks) | | |
+| 20306 | الإرجاع مع مايلرز ينتظر الاتفاق معهم | Returns with Mylerz wait for the contract | a shared part of the platform | `mylerz_returns_wait_for_the_contract` (sa, ae, ks) | | |
+| 20307 | عنوان بيئة تجريبية وحساب تجريبي | The address of a test system and a test account | a shared part of the platform | `mylerz_ask_test_address` (sa, ae, ks) | | |
+| 20308 | مستند الربط وعنوان كل طلب | The interface document and the address of each request | a shared part of the platform | `mylerz_ask_way_of_calling` (sa, ae, ks) | | |
+| 20309 | طريقة الدخول ومدة صلاحيتها | The way to sign in and how long it lasts | a name put together in code | `mylerz_ask_sign_in` (sa, ae, ks) | | |
+| 20310 | بيانات الشحنة المطلوبة وحدودها | The fields of a parcel and their limits | a name put together in code | `mylerz_ask_fields_of_a_parcel` (sa, ae, ks) | | |
+| 20311 | البحث عن الشحنة برقمنا ومنع التكرار | Finding a parcel by our reference, and refusing a repeat | a name put together in code | `mylerz_ask_own_reference` (sa, ae, ks) | | |
+| 20312 | قائمة الأخطاء ومعنى كل خطأ | The list of errors and what each means | a name put together in code | `mylerz_ask_errors` (sa, ae, ks) | | |
+| 20313 | قائمة حالات الشحنة ومعنى كل حالة | The list of parcel states and what each means | a name put together in code | `mylerz_ask_events` (sa, ae, ks) | | |
+| 20314 | كيف تصل إشعاراتهم وكيف نتأكد أنها منهم | How their notices arrive and how they are proved theirs | a name put together in code | `mylerz_ask_proof_of_events` (sa, ae, ks) | | |
+| 20315 | قائمة المحافظات والمدن والمناطق بأرقامها | The list of governorates, cities and areas with their codes | a name put together in code | `mylerz_ask_cities` (sa, ae, ks) | | |
+| 20316 | أنواع الخدمة ورمز كل خدمة | The services and the code of each | a name put together in code | `mylerz_ask_services` (sa, ae, ks) | | |
+| 20317 | شكل البوليصة وطريقة طباعتها | The waybill paper and how it is printed | a name put together in code | `mylerz_ask_labels` (sa, ae, ks) | | |
+| 20318 | طلب المندوب ومواعيده وإلغاؤه | Asking for a pickup, its hours and calling it off | a name put together in code | `mylerz_ask_pickup` (sa, ae, ks) | | |
+| 20319 | إلغاء الشحنة وحتى أي مرحلة | Cancelling a parcel, and until which step | a name put together in code | `mylerz_ask_cancelling` (sa, ae, ks) | | |
+| 20320 | الإرجاع والاستبدال والتسليم الجزئي | Returns, exchange and part delivery | a name put together in code | `mylerz_ask_returns` (sa, ae, ks) | | |
+| 20321 | عدد الطلبات المسموح في الدقيقة | How many requests are allowed in a minute | a name put together in code | `mylerz_ask_limits` (sa, ae, ks) | | |
+| 20322 | نموذج الملف المعتمد عندهم لرفع الشحنات | Their own file template for uploading parcels | a name put together in code | `mylerz_ask_file_template` (sa, ae, ks) | | |
+| 20323 | أرقام البوالص | Waybill numbers | a name put together in code | `direct_file_waybills` (sa, ae, ks) | | |
+| 20324 | حالات الشحنات | States of parcels | a name put together in code | `direct_file_steps` (sa, ae, ks) | | |
+| 20325 | كشف التحصيل | Collection statement / Collection statements | a name put together in code | `direct_file_statement` (sa, ae, ks)<br>`capability_statements` (sa, ae, ks) | | |
+| 20326 | شحنة غير معروفة | Unknown parcel | a name put together in code | `direct_row_unknown_parcel` (sa, ae, ks) | | |
+| 20327 | يتعارض مع بيانات الشحنة | Conflicts with the parcel | a name put together in code | `direct_row_conflict` (sa, ae, ks) | | |
+| 20328 | بيانات غير واضحة | Cannot be read | a name put together in code | `direct_row_unreadable` (sa, ae, ks) | | |
+| 20329 | إصدار البوالص | Booking shipments | a name put together in code | `capability_booking` (sa, ae, ks) | | |
+| 20330 | طلب المندوب للاستلام | Pickup requests | a name put together in code | `capability_pickup` (sa, ae, ks) | | |
+| 20331 | إرجاع الشحنات | Returns | a name put together in code | `capability_returning` (sa, ae, ks) | | |
+| 20332 | إلغاء الشحنة | Cancelling a shipment | a name put together in code | `capability_cancel_shipment` (sa, ae, ks) | | |
+| 20333 | الإشعارات التلقائية | Automatic notices | a name put together in code | `capability_notices` (sa, ae, ks) | | |
+| 20334 | لا يوجد طلب لإلغاء الشحنة | No cancel-shipment call | a name put together in code | `doc_gap_cancel_shipment` (sa, ae, ks) | | |
+| 20335 | لا يمكن البحث عن الشحنة برقمنا | No search by our own reference | a name put together in code | `doc_gap_search_by_own_reference` (sa, ae, ks) | | |
+| 20336 | لا توجد إشعارات تلقائية | No automatic notices | a name put together in code | `doc_gap_notices` (sa, ae, ks) | | |
+| 20337 | لا يوجد طلب لقراءة كشف التحصيل | No call to read the collection statement | a name put together in code | `doc_gap_statement_of_collection` (sa, ae, ks) | | |
+| 20338 | معاني رموز المتابعة غير مذكورة | The meanings of the tracking codes are not listed | a name put together in code | `doc_gap_list_of_tracking_codes` (sa, ae, ks) | | |
+| 20339 | عنوان البيئة التجريبية غير مذكور | The address of the test system is not stated | a name put together in code | `doc_gap_test_address` (sa, ae, ks) | | |
+| 20340 | لا توجد طريقة ربط منشورة للتجار | No published interface for merchants | a name put together in code | `doc_gap_public_interface` (sa, ae, ks) | | |
+| 20341 | شحن وتجهيز — توصل طرودك، وتخزن بضاعتك وتجهزها إذا نص عقدها على ذلك. | Shipping and fulfilment — delivers your parcels, and can hold and prepare your goods where its contract says so. | a name put together in code | `provider_role_shipping_and_fulfilment` (sa, ae, ks) | | |
+| 20342 | مركز تجهيز — يخزن بضاعتك ويجهز طلباتك. | Fulfilment centre — holds your goods and prepares your orders. | a name put together in code | `provider_role_fulfilment_center` (sa, ae, ks) | | |
+| 20343 | توريد البضاعة | Supplies the goods | a name put together in code | `carrier_role_supply` (sa, ae, ks) | | |
+| 20344 | تخزين البضاعة | Stores the goods | a name put together in code | `carrier_role_storage` (sa, ae, ks) | | |
+| 20345 | استلام البضاعة في المستودع | Receives goods into the store | a name put together in code | `carrier_role_receiving` (sa, ae, ks) | | |
+| 20346 | جرد المخزون | Counts the stock | a name put together in code | `carrier_role_counting` (sa, ae, ks) | | |
+| 20347 | حجز البضاعة للطلب | Sets goods aside for an order | a name put together in code | `carrier_role_reserving` (sa, ae, ks) | | |
+| 20348 | التجهيز والتغليف | Prepares and packs | a name put together in code | `carrier_role_packing` (sa, ae, ks) | | |
+| 20349 | التوصيل داخل البلد | Delivers inside the country | a name put together in code | `carrier_role_delivery_inside` (sa, ae, ks) | | |
+| 20350 | التوصيل إلى بلد آخر | Delivers to another country | a name put together in code | `carrier_role_delivery_abroad` (sa, ae, ks) | | |
+| 20351 | استلام الطرود منك | Fetches parcels from you | a name put together in code | `carrier_role_pickup` (sa, ae, ks) | | |
+| 20352 | تتبع الطرد | Tells where a parcel is / Follow a parcel | a name put together in code | `carrier_role_tracking` (sa, ae, ks)<br>`carrier_operation_track` (sa, ae, ks) | | |
+| 20353 | إرجاع الطرود | Brings parcels back | a name put together in code | `carrier_role_returning` (sa, ae, ks) | | |
+| 20354 | استبدال طرد بآخر | Exchanges one parcel for another | a name put together in code | `carrier_role_exchanging` (sa, ae, ks) | | |
+| 20355 | قراءة كشوف الحساب | Gives its statements of account | a name put together in code | `carrier_role_reading_statements` (sa, ae, ks) | | |
+| 20356 | فحص الحساب | Check the account | a name put together in code | `carrier_operation_check_account` (sa, ae, ks) | | |
+| 20357 | قراءة قائمة المنتجات | Read the catalogue | a name put together in code | `carrier_operation_read_catalogue` (sa, ae, ks) | | |
+| 20358 | قراءة الأماكن | Read the places | a name put together in code | `carrier_operation_read_places` (sa, ae, ks) | | |
+| 20359 | جلب بوليصة طرد محجوز | Fetch the label of a booked parcel | a name put together in code | `carrier_operation_read_label` (sa, ae, ks) | | |
+| 20360 | قراءة الكشوف | Read the statements | a name put together in code | `carrier_operation_read_statements` (sa, ae, ks) | | |
+| 20361 | إرسال بيانات البضاعة | Send the goods data | a name put together in code | `carrier_operation_write_goods` (sa, ae, ks) | | |
+| 20362 | الإبلاغ عن بضاعة في الطريق إلى المستودع | Announce goods on their way to the store | a name put together in code | `carrier_operation_announce_goods` (sa, ae, ks) | | |
+| 20363 | طلب تجهيز البضاعة | Order the goods to be prepared | a name put together in code | `carrier_operation_order_preparing` (sa, ae, ks) | | |
+| 20364 | حجز طرد | Book a parcel | a name put together in code | `carrier_operation_book_parcel` (sa, ae, ks) | | |
+| 20365 | تعديل طرد محجوز | Change a booked parcel | a name put together in code | `carrier_operation_change_parcel` (sa, ae, ks) | | |
+| 20366 | إلغاء طرد | Cancel a parcel | a name put together in code | `carrier_operation_cancel_parcel` (sa, ae, ks) | | |
+| 20367 | طلب استلام | Ask for a pickup | a name put together in code | `carrier_operation_ask_pickup` (sa, ae, ks) | | |
+| 20368 | إلغاء الاستلام | Cancel a pickup | a name put together in code | `carrier_operation_cancel_pickup` (sa, ae, ks) | | |
+| 20369 | حجز إرجاع | Book a return | a name put together in code | `carrier_operation_book_return` (sa, ae, ks) | | |
+| 20370 | حجز استبدال | Book an exchange | a name put together in code | `carrier_operation_book_exchange` (sa, ae, ks) | | |
+| 20371 | قراءة فقط | Reads only | a name put together in code | `operation_mode_read_only` (sa, ae, ks) | | |
+| 20372 | تجربة: لا يُرسل شيء | Rehearsal: nothing is sent | a name put together in code | `operation_mode_simulated` (sa, ae, ks) | | |
+| 20373 | توصيل إلى العميل | Deliver to the customer | a name put together in code | `parcel_job_deliver` (sa, ae, ks) | | |
+| 20374 | إرجاع من العميل | Bring back from the customer | a name put together in code | `parcel_job_bring_back` (sa, ae, ks) | | |
+| 20375 | استبدال عند العميل | Exchange at the customer's | a name put together in code | `parcel_job_exchange` (sa, ae, ks) | | |
+| 20376 | كما كان: لا توجد قاعدة لهذا الطرد | As before: no rule speaks of this parcel | a name put together in code | `who_ships_as_before` (sa, ae, ks) | | |
+| 20377 | لم يُحسم: أكثر من شركة متساوية | Undecided: several are equal | a name put together in code | `who_ships_undecided` (sa, ae, ks) | | |
+| 20378 | محجوز من قبل، أو يجري التأكد من حجزه | Booked already, or its booking is being looked up | a name put together in code | `who_ships_already_booked` (sa, ae, ks) | | |
+| 20379 | يُحجز تلقائيًا | Booked by itself | a name put together in code | `booked_by_itself` (sa, ae, ks) | | |
+| 20380 | تجربة: لا يُحجز شيء | Rehearsed: nothing is booked | a name put together in code | `booked_rehearsed` (sa, ae, ks) | | |
+| 20381 | حسب الترتيب الذي وضعته | In the order you gave | a name put together in code | `ranked_by_own_places` (sa, ae, ks) | | |
+| 20382 | الأرخص أولًا | The cheapest first | a name put together in code | `ranked_by_cheapest` (sa, ae, ks) | | |
+| 20383 | الأسرع أولًا | The fastest first | a name put together in code | `ranked_by_fastest` (sa, ae, ks) | | |
+| 20384 | وافق عليها. | Approve it. | a shared part of the platform | `approve_it` (sa, ae, ks) | | |
+| 20385 | اختر حسابًا آخر. | Choose another account. | a shared part of the platform | `choose_another_account` (sa, ae, ks) | | |
+| 20386 | اختر وضعًا آخر. | Choose another setting. | a shared part of the platform | `choose_another_mode` (sa, ae, ks) | | |
+| 20387 | أكمل العنوان. | Complete the address. | a shared part of the platform | `complete_the_address` (sa, ae, ks) | | |
+| 20388 | أعط الحساب هذا الدور. | Give the account this role. | a shared part of the platform | `give_the_account_the_role` (sa, ae, ks) | | |
+| 20389 | غير معروف من أي بلد تخرج البضاعة. | It is not known which country the goods leave from. | a name put together in code | `it_is_not_known_from_which_country_the_goods_leave` (sa, ae, ks) | | |
+| 20390 | غير معروف إلى أي بلد يذهب الطرد. | It is not known which country the parcel goes to. | a name put together in code | `it_is_not_known_to_which_country_the_parcel_goes` (sa, ae, ks) | | |
+| 20391 | أعد تشغيل الحساب. | Let the account go on. | a shared part of the platform | `let_the_account_go_on` (sa, ae, ks) | | |
+| 20392 | الحجوزات الجديدة في :account متوقفة. | New bookings of :account are stopped. | a shared part of the platform | `new_bookings_of_this_account_are_stopped` (sa, ae, ks) | | |
+| 20393 | افتح العملية للحساب. | Open the operation for the account. | a shared part of the platform | `open_the_operation_for_the_account` (sa, ae, ks) | | |
+| 20394 | افتح الطريق للحساب. | Open the road for the account. | a shared part of the platform | `open_the_road_for_the_account` (sa, ae, ks) | | |
+| 20395 | سجل ما يثبت أن الحساب لديه هذا الطريق. | Write down the proof that the account has this road. | a shared part of the platform | `prove_the_road_on_the_account` (sa, ae, ks) | | |
+| 20396 | شغّل الحساب. | Switch the account on. | a shared part of the platform | `switch_the_account_on` (sa, ae, ks) | | |
+| 20397 | عقد :account لا يشمل اليوم. | The contract of :account does not cover today. | a shared part of the platform | `the_contract_of_this_account_does_not_cover_today` (sa, ae, ks) | | |
+| 20398 | عقد :account لا يشمل «:role». | The contract of :account does not have ":role". | a shared part of the platform | `the_contract_of_this_account_does_not_have_this_role` (sa, ae, ks) | | |
+| 20399 | :account — أغلقتَ الطريق :road. | :account — you closed the road :road. | a shared part of the platform | `the_owner_closed_this_road` (sa, ae, ks) | | |
+| 20400 | لم يُعطَ :account دور «:role». | :account was not given ":role". | a shared part of the platform | `the_owner_did_not_give_this_account_this_role` (sa, ae, ks) | | |
+| 20401 | :account — الطريق :road لم يُفتح. | :account — the road :road was not opened. | a shared part of the platform | `the_owner_did_not_open_this_road` (sa, ae, ks) | | |
+| 20402 | :account لا يخدم الطريق :road. | :account does not serve the road :road. | a shared part of the platform | `this_account_does_not_serve_this_road` (sa, ae, ks) | | |
+| 20403 | الحساب :account لم يعد موجودًا. | The account :account is not there any more. | a shared part of the platform | `this_account_is_gone` (sa, ae, ks) | | |
+| 20404 | :account متوقف. | :account is switched off. | a shared part of the platform | `this_account_is_switched_off` (sa, ae, ks) | | |
+| 20405 | لا يمكن ضبط «:operation» على هذا الوضع. | ":operation" cannot be set to this. | a shared part of the platform | `this_operation_cannot_be_set_to_this` (sa, ae, ks) | | |
+| 20406 | «:operation» مغلقة في :account. | ":operation" is closed on :account. | a shared part of the platform | `this_operation_is_closed_on_this_account` (sa, ae, ks) | | |
+| 20407 | «:operation» تجربة فقط في :account؛ لا يُرسل شيء. | ":operation" is only rehearsed on :account; nothing is sent. | a shared part of the platform | `this_operation_is_only_rehearsed_on_this_account` (sa, ae, ks) | | |
+| 20408 | :account — لا يوجد إثبات بعد أن الحساب لديه الطريق :road. | :account — nothing proves yet that the account has the road :road. | a shared part of the platform | `this_road_is_not_proved_on_this_account` (sa, ae, ks) | | |
+| 20409 | :account — الطريق :road مرفوض في هذا الحساب. | :account — the road :road was refused on this account. | a shared part of the platform | `this_road_was_refused_on_this_account` (sa, ae, ks) | | |
+| 20410 | سجل الوثيقة التي تذكر الطريق. | Write down the document that names the road. | a shared part of the platform | `write_down_the_document_that_names_the_road` (sa, ae, ks) | | |
+| 20411 | سجل العقد الجديد. | Write down the new contract. | a shared part of the platform | `write_down_the_new_contract` (sa, ae, ks) | | |
+| 20412 | سجل أيام الطريق الجديدة. | Write down the new days of the road. | a shared part of the platform | `write_down_the_new_days_of_the_road` (sa, ae, ks) | | |
+| 20413 | سجل مكان وجود البضاعة. | Write down where the goods lie. | a shared part of the platform | `write_down_where_the_goods_lie` (sa, ae, ks) | | |
+| 20414 | لم يتم بعد | Not yet | the panel of the platform | `step_is_left` (sa, ae, ks) | | |
+| 20415 | قائمة أحدث | A newer list | a name put together in code | `places_a_newer_file` (sa, ae, ks) | | |
+| 20416 | لا تُربط الأماكن إلا من قائمة كاملة. والمكان الذي لم يعد فيها يتوقف استخدامه. | Places are linked only from a complete list. A place that is no longer in it stops being used. | the panel of the platform | `places_this_is_the_whole_list_help` (sa, ae, ks) | | |
+| 20417 | تُقرأ القائمة الآن. حاول مرة أخرى بعد دقيقة. | The list is being read right now. Try again in a minute. | a shared part of the platform | `places_the_list_is_being_read` (sa, ae, ks) | | |
+| 20418 | لا يوجد في الملف مكان من هذه الدولة | The file holds no place of this country | a shared part of the platform | `list_file_has_no_place_of_this_country` (sa, ae, ks) | | |
+| 20419 | توجد دولة في الملف غير مكتوبة برمزها من حرفين مثل SA | A country in the file is not written as its two letters, like SA | a shared part of the platform | `list_file_names_a_country_by_no_code` (sa, ae, ks) | | |
+| 20420 | في عمود المستوى كلمة غير معروفة. اترك هذا العمود أو صححه. | The level column holds a word that is not known. Leave that column out or correct it. | a shared part of the platform | `list_file_names_an_unknown_level` (sa, ae, ks) | | |
+| 20421 | توجد صفوف بلا اسم مكان | Some rows name no place | a name put together in code | `list_rows_without_a_name` (sa, ae, ks) | | |
+| 20422 | المسودة لا تشحن شيئاً ولا تغيّر شيئاً حتى تضعها موضع العمل. | A draft ships nothing and changes nothing until you put it into force. | the panel of the platform | `a_draft_ships_nothing` (sa, ae, ks) | | |
+| 20423 | توجد مسودة تنتظر | A draft is waiting | the panel of the platform | `a_draft_waits` (sa, ae, ks) | | |
+| 20424 | بعد التغيير | After the change | the panel of the platform | `afterwards` (sa, ae, ks) | | |
+| 20425 | نسخة سابقة | An older version | the panel of the platform | `an_older_version` (sa, ae, ks) | | |
+| 20426 | يُنظر في الممنوع أولاً، ثم في ترتيبك. | What is forbidden is asked first, then your own order. | the panel of the platform | `bans_are_asked_first_then_your_order` (sa, ae, ks) | | |
+| 20427 | بحسب القاعدة | By the rule | the panel of the platform | `by_the_rule` (sa, ae, ks) | | |
+| 20428 | تعديل قاعدة | Change a rule | the panel of the platform | `change_a_rule` (sa, ae, ks) | | |
+| 20429 | عدّل شيئاً | Change something | the panel of the platform | `change_something` (sa, ae, ks) | | |
+| 20430 | كل طرد يمضي كما كان يمضي دائماً. | Every parcel goes the way it always went. | the panel of the platform | `every_parcel_goes_as_it_always_went` (sa, ae, ks) | | |
+| 20431 | ما عدا | Except | the panel of the platform | `except_these` (sa, ae, ks) | | |
+| 20432 | من يبيع ولمن | Who sells, and to whom | a name put together in code | `facts_of_who_sells` (sa, ae, ks) | | |
+| 20433 | من أين وإلى أين | From where to where | a name put together in code | `facts_of_from_where_to_where` (sa, ae, ks) | | |
+| 20434 | كيف ومتى | How and when | a name put together in code | `facts_of_how_and_when` (sa, ae, ks)<br>`rule_group_how_and_when` (sa, ae, ks) | | |
+| 20435 | اكتب ما تعرفه عن الطرد | Fill in what you know | a name put together in code | `fill_in_what_you_know` (sa, ae, ks) | | |
+| 20436 | من يحمل أحد هذه الأدوار يستطيع أن يتجاوز المنع لطرد واحد بيده. | Who holds one of these roles may pass the ban for a single parcel, by hand. | a name put together in code | `for_one_parcel_by_hand` (sa, ae, ks) | | |
+| 20437 | ارجع إلى هذه النسخة | Go back to this version | the panel of the platform | `go_back_to_this_version` (sa, ae, ks) | | |
+| 20438 | البضاعة موجودة عند | The goods lie with | a name put together in code | `goods_lie_with` (sa, ae, ks) | | |
+| 20439 | مليمتر | millimetres | the panel of the platform | `millimetre` (sa, ae, ks) | | |
+| 20440 | سيتغيّر | Would change | the panel of the platform | `it_would_change` (sa, ae, ks) | | |
+| 20441 | أقصى عدد في اليوم | Most parcels a day | the panel of the platform | `most_parcels_a_day` (sa, ae, ks) | | |
+| 20442 | لا توجد مسودة تنتظر. | No draft is waiting. | a shared part of the platform | `no_draft_of_the_rules_waits` (sa, ae, ks) | | |
+| 20443 | لم تُنشأ أدوار للموظفين بعد. | No roles for employees are made yet. | the panel of the platform | `no_role_is_made_yet` (sa, ae, ks) | | |
+| 20444 | لا توجد قواعد موضع العمل بعد | No rules are in force yet | the panel of the platform | `no_rule_is_in_force_yet` (sa, ae, ks) | | |
+| 20445 | لم تُكتب أي قاعدة بعد | No rule is written yet | a name put together in code | `no_rule_is_written_yet` (sa, ae, ks) | | |
+| 20446 | لا أختار، القواعد تختار | None, the rules choose | a name put together in code | `nobody_the_rules_choose` (sa, ae, ks) | | |
+| 20447 | لأي طرود | For which parcels | a name put together in code | `of_which_parcels` (sa, ae, ks) | | |
+| 20448 | واحد من | One of | the panel of the platform | `one_of_these` (sa, ae, ks) | | |
+| 20449 | أولوية القاعدة | Priority of the rule | a name put together in code | `priority_of_the_rule` (sa, ae, ks) | | |
+| 20450 | ضعها موضع العمل | Put it into force | the panel of the platform | `put_it_into_force` (sa, ae, ks) | | |
+| 20451 | احفظها في المسودة | Keep it in the draft | the panel of the platform | `put_it_into_the_draft` (sa, ae, ks) | | |
+| 20452 | اقرأها قبل الحفظ | Read it before saving | the panel of the platform | `read_it_before_saving` (sa, ae, ks) | | |
+| 20453 | أدوار يُسمح لها بالتجاوز | Roles that may pass it | a name put together in code | `roles_that_may_pass_it` (sa, ae, ks) | | |
+| 20454 | قواعد الشحن | Shipping rules | the panel of the platform | `rules_of_shipping` (sa, ae, ks) | | |
+| 20455 | من يشحن لمن، بكلماتك وبترتيبك. | Who ships for whom, in your words and your order. | a name put together in code | `rules_of_shipping_subtitle` (sa, ae, ks) | | |
+| 20456 | انظر ماذا سيتغيّر | See what it would change | the panel of the platform | `see_what_it_would_change` (sa, ae, ks) | | |
+| 20457 | سريع | Fast | a shared part of the platform | `speed_fast` (sa, ae, ks) | | |
+| 20458 | في موعد محدد | At a set time | a shared part of the platform | `speed_scheduled` (sa, ae, ks) | | |
+| 20459 | سرعة التوصيل | Speed of delivery | a name put together in code | `speed_of_delivery` (sa, ae, ks)<br>`rule_fact_speed` (sa, ae, ks) | | |
+| 20460 | أزل | Take away | a name put together in code | `take_away` (sa, ae, ks) | | |
+| 20461 | رجوع إلى النسخة :number | Taken back from version :number | the panel of the platform | `taken_back_from_version` (sa, ae, ks) | | |
+| 20462 | حُذف | Taken out | the panel of the platform | `taken_out_in_the_draft` (sa, ae, ks) | | |
+| 20463 | يرى العميل اسمها | The customer sees its name | the panel of the platform | `the_customer_sees_its_name` (sa, ae, ks) | | |
+| 20464 | تُسأل الشركات بترتيبها، وتؤخذ أول شركة يُسمح لها بهذا الطرد. | Companies are asked in their order. The first that may carry the parcel takes it. | a name put together in code | `the_first_that_may_is_taken` (sa, ae, ks) | | |
+| 20465 | القاعدة ناقصة: | The rule is not complete: | the panel of the platform | `the_rule_is_not_whole_yet` (sa, ae, ks) | | |
+| 20466 | القاعدة تعمل | The rule is on | a name put together in code | `the_rule_is_on` (sa, ae, ks) | | |
+| 20467 | القواعد محفوظة لكنها مطفأة | The rules are kept but switched off | the panel of the platform | `the_rules_are_switched_off` (sa, ae, ks) | | |
+| 20468 | من عنده البضاعة | Whoever has the goods | a name put together in code | `the_same_or_the_shop` (sa, ae, ks) | | |
+| 20469 | الرقم الأصغر يُسأل أولاً. | The smaller number is asked first. | a name put together in code | `the_smaller_the_sooner` (sa, ae, ks) | | |
+| 20470 | اكتب ثم اضغط إدخال | Type and press Enter | a name put together in code | `type_and_press_enter` (sa, ae, ks) | | |
+| 20471 | قيمة البضاعة | Value of the goods | a name put together in code | `value_of_the_goods` (sa, ae, ks)<br>`rule_fact_value` (sa, ae, ks) | | |
+| 20472 | وزن القطعة بالغرام | Weight of a piece in grams | a name put together in code | `weight_of_a_piece_in_grams` (sa, ae, ks) | | |
+| 20473 | ما تتركه فارغاً يبقى غير معروف، ونقول لك إن منع ذلك الجواب. | What you leave empty stays unknown, and we say so where it stands in the way of an answer. | a name put together in code | `what_is_empty_stays_unknown` (sa, ae, ks) | | |
+| 20474 | الممنوع أولاً | What is forbidden comes first | the panel of the platform | `what_is_forbidden_first` (sa, ae, ks) | | |
+| 20475 | ما يعمل الآن | What is in force now | the panel of the platform | `what_is_in_force_now` (sa, ae, ks) | | |
+| 20476 | ماذا تفعل بالطرد | What it does with a parcel | a name put together in code | `what_it_does_with_a_parcel` (sa, ae, ks) | | |
+| 20477 | ماذا ستغيّر | What it would change | the panel of the platform | `what_it_would_change` (sa, ae, ks) | | |
+| 20478 | ماذا ستغيّر المسودة | What the draft would change | the panel of the platform | `what_the_draft_would_change` (sa, ae, ks) | | |
+| 20479 | إن صلح أكثر من شركة | When several may carry it | a name put together in code | `when_several_may` (sa, ae, ks) | | |
+| 20480 | من يستطيع، بترتيبهم | Who may, in their order | the panel of the platform | `who_may` (sa, ae, ks) | | |
+| 20481 | من لا يشحنها | Who may not ship them | a name put together in code | `who_may_not_ship_them` (sa, ae, ks) | | |
+| 20482 | من يجهّز البضاعة | Who prepares the goods | the panel of the platform | `who_prepares_the_goods` (sa, ae, ks) | | |
+| 20483 | من يشحن، بترتيبك | Who ships, in your order | the panel of the platform | `who_ships_by_your_order` (sa, ae, ks) | | |
+| 20484 | من يشحنها | Who ships them | a name put together in code | `who_ships_them` (sa, ae, ks) | | |
+| 20485 | كيف يُحجز | How it is booked | the panel of the platform | `who_starts_the_booking` (sa, ae, ks) | | |
+| 20486 | من استُبعد ولماذا | Who was left out, and why | the panel of the platform | `who_was_left_out_and_why` (sa, ae, ks) | | |
+| 20487 | من سيشحنه؟ | Who would ship it? | the panel of the platform | `who_would_ship_it` (sa, ae, ks) | | |
+| 20488 | لماذا تغيّرها؟ | Why do you change it? | a name put together in code | `why_is_it_changed` (sa, ae, ks) | | |
+| 20489 | اكتب قاعدة | Write a rule | the panel of the platform | `write_a_rule` (sa, ae, ks) | | |
+| 20490 | أنت تنظر إليها فقط، ولا تعمل الآن. | You are only looking at it. It is not in force. | the panel of the platform | `you_only_look_at_it` (sa, ae, ks) | | |
+| 20491 | كشف لاحق يكرر سطورًا من هذا الكشف. تراجع عن اللاحق أولًا | A later statement repeats lines of this one. Take that one back first | a shared part of the platform | `a_later_statement_repeats_lines_of_this_one` (sa, ae, ks) | | |
+| 20492 | المكان الذي لا قاعدة له يعمل كما كان | A place without a rule works as it always did | a name put together in code | `a_place_without_a_rule_is_as_it_was` (sa, ae, ks) | | |
+| 20493 | اختر مكانًا يُجرد بنفسه، لا صورة أخرى | Choose a place that is counted itself, not another image | a shared part of the platform | `an_image_is_of_a_place_that_is_counted_itself` (sa, ae, ks) | | |
+| 20494 | صورة المكان تُعرض ولا تُضاف إلى المجموع | The image of a place is shown and never added to the total | a name put together in code | `an_image_of_a_place_is_shown_and_never_added` (sa, ae, ks) | | |
+| 20495 | الجرد القديم يوقف البيع | An old count stops the sale | the panel of the platform | `an_old_count_stops_the_sale` (sa, ae, ks) | | |
+| 20496 | إضافة كشف حساب | Add a statement | the panel of the platform | `bring_a_statement` (sa, ae, ks) | | |
+| 20497 | الأعمدة التي تُقرأ | Columns that are read | the panel of the platform | `columns_that_are_read` (sa, ae, ks) | | |
+| 20498 | ملف CSV أو Excel، سطر لكل شحنة | CSV or Excel, with one row for each parcel | a name put together in code | `csv_or_excel_with_one_row_for_each_parcel` (sa, ae, ks) | | |
+| 20499 | كل قطعة تُحسب في مكان واحد وحالة واحدة | Each unit is counted in one place and one state | a name put together in code | `each_unit_is_counted_in_one_place_and_one_state` (sa, ae, ks) | | |
+| 20500 | اتركه فارغًا إذا كانت البضاعة للمتجر | Leave empty if the goods belong to the shop | a name put together in code | `empty_where_they_are_the_shops` (sa, ae, ks) | | |
+| 20501 | ساعات الثقة بالجرد | Hours a count is trusted | the panel of the platform | `hours_a_count_is_trusted` (sa, ae, ks) | | |
+| 20502 | مدى الثقة بجرد كل مكان | How far a count is trusted | a name put together in code | `how_far_a_count_is_trusted` (sa, ae, ks) | | |
+| 20503 | طريقة كتابة التاريخ في الملف | How the file writes a date | a name put together in code | `how_it_writes_a_day` (sa, ae, ks) | | |
+| 20504 | الرف نفسه في مكان آخر | Same shelf as another place | the panel of the platform | `image_of_another_place` (sa, ae, ks) | | |
+| 20505 | هل تطابق؟ | Matched? | the panel of the platform | `is_it_matched` (sa, ae, ks) | | |
+| 20506 | عادت: افحصها | It came back: check it | the panel of the platform | `it_came_back_look_at_it` (sa, ae, ks) | | |
+| 20507 | شحنة بديلة عن هذه | It replaces this parcel | the panel of the platform | `it_goes_out_instead_of_this_parcel` (sa, ae, ks) | | |
+| 20508 | صحيح، احتسبه | It is right, count it | the panel of the platform | `it_is_right_count_it` (sa, ae, ks) | | |
+| 20509 | تم هناك | It was made there | the panel of the platform | `it_was_made_there` (sa, ae, ks) | | |
+| 20510 | لم يتم هناك | It was not made there | the panel of the platform | `it_was_not_made_there` (sa, ae, ks) | | |
+| 20511 | جرد قديم | Old count | the panel of the platform | `its_count_is_old` (sa, ae, ks) | | |
+| 20512 | السطور | Lines | a name put together in code | `its_lines` (sa, ae, ks) | | |
+| 20513 | الرقم، إن رتبته هناك بالفعل | Number, if you arranged it there already | a name put together in code | `its_number_if_arranged_there_already` (sa, ae, ks) | | |
+| 20514 | لا يوجد جرد لهذا المنتج في أي مكان | No place has a count of this product | a name put together in code | `no_place_knows_a_count_of_it` (sa, ae, ks) | | |
+| 20515 | لا توجد كشوف حساب بعد | No statement yet | a name put together in code | `no_statement_was_brought_yet` (sa, ae, ks) | | |
+| 20516 | التسليم والتحصيل والاستلام والمطابقة يُفحص كل منها وحده | Delivered, collected, received and matched are checked one by one | a name put together in code | `none_of_them_follows_from_another` (sa, ae, ks) | | |
+| 20517 | مرجع الحجز | Booking reference | the panel of the platform | `number_it_is_booked_under` (sa, ae, ks) | | |
+| 20518 | لا يعود للبيع إلا المغلق | Only sealed units go on sale again | the panel of the platform | `only_sealed_units_go_on_sale_again` (sa, ae, ks) | | |
+| 20519 | الطلب أو البوليصة | Order or waybill | the panel of the platform | `order_or_waybill` (sa, ae, ks) | | |
+| 20520 | سجّل ما حدث | Say what became of it | the panel of the platform | `say_what_became_of_it` (sa, ae, ks) | | |
+| 20521 | حدّد هل يأتي اليوم أم الشهر أولًا في هذا الملف | Say whether the day or the month comes first in this file | a shared part of the platform | `say_whether_the_day_or_the_month_comes_first_in_this_file` (sa, ae, ks) | | |
+| 20522 | سطور مستبعدة | Lines set aside | the panel of the platform | `set_aside_and_not_counted` (sa, ae, ks) | | |
+| 20523 | أقل صلاحية للبيع بالأيام | Shortest life to sell, in days | the panel of the platform | `shortest_life_in_days` (sa, ae, ks) | | |
+| 20524 | اليوم أولًا | The day comes first | the panel of the platform | `the_day_comes_first` (sa, ae, ks) | | |
+| 20525 | الشهر أولًا | The month comes first | the panel of the platform | `the_month_comes_first` (sa, ae, ks) | | |
+| 20526 | واضح من الملف | The file shows it | the panel of the platform | `the_file_says_it_itself` (sa, ae, ks) | | |
+| 20527 | اختر المكان إذا كان هذا هو الرف نفسه في نظام آخر | Choose a place if this is the same shelf seen in another system | a name put together in code | `the_same_shelf_seen_in_another_system` (sa, ae, ks) | | |
+| 20528 | تم احتساب الكشف | The statement counts now | the panel of the platform | `the_statement_counts_now` (sa, ae, ks) | | |
+| 20529 | تم التراجع عن الكشف | The statement was taken back | the panel of the platform | `the_statement_was_taken_back` (sa, ae, ks) | | |
+| 20530 | لا يمكن قراءة هذا بشكل مؤكد | This cannot be read for certain | a shared part of the platform | `this_cannot_be_read_for_certain` (sa, ae, ks) | | |
+| 20531 | احتُسب هذا الملف من قبل | This file was counted already | a shared part of the platform | `this_file_was_taken_already` (sa, ae, ks) | | |
+| 20532 | القطع بلا تاريخ صلاحية لا تُوقف | Units without an expiry date are not stopped | a name put together in code | `units_without_a_day_are_not_judged` (sa, ae, ks) | | |
+| 20533 | في انتظار الفحص | waiting to be checked | the panel of the platform | `waits_until_somebody_looked_at_it` (sa, ae, ks) | | |
+| 20534 | التاريخ المطلوب | Wanted on | a name put together in code | `wanted_for_the_day` (sa, ae, ks) | | |
+| 20535 | هل سُلّمت؟ | Delivered? | the panel of the platform | `was_it_delivered` (sa, ae, ks) | | |
+| 20536 | ماذا راجعت؟ | What did you check? | a name put together in code | `what_did_you_look_at` (sa, ae, ks) | | |
+| 20537 | قرار الشحن | Shipping decision | the panel of the platform | `what_was_decided_for_it` (sa, ae, ks) | | |
+| 20538 | أين توجد البضاعة | Where the goods are | the panel of the platform | `where_goods_stand` (sa, ae, ks) | | |
+| 20539 | مالك البضاعة | Owner of the goods | a name put together in code | `whose_goods_they_are` (sa, ae, ks) | | |
+| 20540 | سبب التراجع | Why it was taken back | the panel of the platform | `why_it_was_taken_back` (sa, ae, ks) | | |
+| 20541 | طلب الاستلام والإرجاع والاستبدال | Asks for pickups, returns and exchanges | a name put together in code | `desk_asks_steps` (sa, ae, ks) | | |
+| 20542 | قراءة كشوف حسابها من ملف | Takes its statements from a file | a name put together in code | `desk_takes_statements` (sa, ae, ks) | | |
+| 20543 | متراجَع عنه | Taken back | a name put together in code | `statement_taken_back` (sa, ae, ks) | | |
+| 20544 | لم يُحتسب منه شيء بعد | Nothing of it counts yet | a name put together in code | `statement_preview_means` (sa, ae, ks) | | |
+| 20545 | لم يعد محتسبًا | Nothing of it counts any more | a name put together in code | `statement_taken_back_means` (sa, ae, ks) | | |
+| 20546 | الصافي | Net | a name put together in code | `statement_line_net` (sa, ae, ks) | | |
+| 20547 | احتُسب من قبل | Counted before | a name put together in code | `statement_line_is_repeated` (sa, ae, ks) | | |
+| 20548 | مجموع | A total | a name put together in code | `statement_line_is_a_total` (sa, ae, ks) | | |
+| 20549 | بلا رقم طلب | No order named | a name put together in code | `statement_line_is_nameless` (sa, ae, ks) | | |
+| 20550 | استلام البضاعة | Receiving goods | a name put together in code | `statement_fee_receiving` (sa, ae, ks) | | |
+| 20551 | مرتجع تحت الفحص | Returned, to check | a name put together in code | `goods_state_returned` (sa, ae, ks) | | |
+| 20552 | توصيل داخل الدولة | Delivery inside the country | a name put together in code | `report_service_delivery_inside` (sa, ae, ks) | | |
+| 20553 | توصيل إلى دولة أخرى | Delivery to another country | a name put together in code | `report_service_delivery_abroad` (sa, ae, ks) | | |
+| 20554 | بضاعة يرسلها المورد | Goods a supplier sends | a name put together in code | `report_service_supply` (sa, ae, ks) | | |
+| 20555 | الطرود :parcels، والطلبات :orders | Parcels :parcels, orders :orders | the panel of the platform | `parcels_and_orders` (sa, ae, ks) | | |
+| 20556 | طرد حُجز في هذه الأيام | parcels booked in these days | the panel of the platform | `parcels_in_these_days` (sa, ae, ks) | | |
+| 20557 | نوع الخدمة | Kind of service | the panel of the platform | `kind_of_service` (sa, ae, ks) | | |
+| 20558 | لا توجد طرود في هذه الأيام | No parcels in these days | a name put together in code | `no_parcels_in_these_days` (sa, ae, ks) | | |
+| 20559 | اختر أياماً أخرى أو نوع خدمة آخر. | Choose other days or another kind of service. | a name put together in code | `choose_other_days_or_another_service` (sa, ae, ks) | | |
+| 20560 | ما زال في الطريق | still on the way | the panel of the platform | `parcels_still_underway` (sa, ae, ks) | | |
+| 20561 | عاد بعد التسليم | came back after delivery | the panel of the platform | `came_back_after_delivery` (sa, ae, ks) | | |
+| 20562 | عاد دون تسليم | came back undelivered | the panel of the platform | `came_back_undelivered` (sa, ae, ks) | | |
+| 20563 | بعضها تقدير لم يؤكده كشف بعد | Partly an estimate no statement has confirmed | the panel of the platform | `partly_an_estimate` (sa, ae, ks) | | |
+| 20564 | متوسط الوقت حتى الباب | Mean time to the door | the panel of the platform | `mean_time_to_the_door` (sa, ae, ks) | | |
+| 20565 | :number ساعة | :number hours | the panel of the platform | `so_many_hours` (sa, ae, ks) | | |
+| 20566 | :number يوم | :number days | the panel of the platform | `so_many_days` (sa, ae, ks) | | |
+| 20567 | تأخر عن موعده | Late | the panel of the platform | `late_parcels` (sa, ae, ks) | | |
+| 20568 | لم يوعد بيوم | No day was promised | the panel of the platform | `no_day_was_promised` (sa, ae, ks) | | |
+| 20569 | :number من :all | :number of :all | the panel of the platform | `so_many_of_so_many` (sa, ae, ks) | | |
+| 20570 | لم تخبر الشركة بعد عن :number من الطرود التي سلّمتها | It has not told of :number delivered parcels yet | the panel of the platform | `so_many_parcels_it_has_not_told_of` (sa, ae, ks) | | |
+| 20571 | فروق لم تُفسَّر | Unexplained differences | the panel of the platform | `open_differences` (sa, ae, ks) | | |
+| 20572 | عدد الطرود: :number | Parcels: :number | the panel of the platform | `in_so_many_parcels` (sa, ae, ks) | | |
+| 20573 | الشركات بترتيب أسمائها. هذا التقرير لا يغيّر قاعدة ولا يفضّل شركة: القرار لك. | Companies stand by name. The report changes no rule and prefers nobody: the decision is yours. | the panel of the platform | `the_report_changes_no_rule` (sa, ae, ks) | | |
+| 20574 | من غيّر ماذا | Who changed what | a name put together in code | `who_changed_what_of_the_account` (sa, ae, ks) | | |
+| 20575 | تشغيل الحساب | Whether the account is on | a shared part of the platform | `whether_the_account_is_on` (sa, ae, ks) | | |
+| 20576 | فُتح الحساب | The account was opened | a shared part of the platform | `the_account_was_opened` (sa, ae, ks) | | |
+| 20577 | تغيّر الحساب | The account was changed | a shared part of the platform | `the_account_was_changed` (sa, ae, ks) | | |
+| 20578 | أُثبت العقد | The contract was proved | a shared part of the platform | `the_contract_was_proved` (sa, ae, ks) | | |
+| 20579 | أُوقفت الحجوزات الجديدة | New bookings were stopped | a shared part of the platform | `new_bookings_were_stopped` (sa, ae, ks) | | |
+| 20580 | عادت الحجوزات الجديدة | New bookings go on again | a shared part of the platform | `new_bookings_go_on` (sa, ae, ks) | | |
+| 20581 | أُسند إليه عمل | It was given work | a shared part of the platform | `a_role_was_given` (sa, ae, ks) | | |
+| 20582 | سُحب منه عمل | Work was taken back | a shared part of the platform | `a_role_was_taken_back` (sa, ae, ks) | | |
+| 20583 | سُجّل ما يقوله العقد عن عمله | What the contract says of its work was written down | a shared part of the platform | `a_role_was_proved` (sa, ae, ks) | | |
+| 20584 | تغيّر وضع عملية | An operation was set | a shared part of the platform | `an_operation_was_set` (sa, ae, ks) | | |
+| 20585 | سُجّل ما يُعرف عن طريق | What is known of a road was written down | a shared part of the platform | `a_road_was_written_down` (sa, ae, ks) | | |
+| 20586 | فُتح طريق | A road was opened | a shared part of the platform | `a_road_was_opened` (sa, ae, ks) | | |
+| 20587 | أُغلق طريق | A road was closed | a shared part of the platform | `a_road_was_closed` (sa, ae, ks) | | |
+| 20588 | شغّل القواعد | Switch the rules on | the panel of the platform | `switch_the_rules_on` (sa, ae, ks) | | |
+| 20589 | أطفئ القواعد | Switch the rules off | the panel of the platform | `switch_the_rules_off` (sa, ae, ks) | | |
+| 20590 | القواعد مطفأة الآن. تُحفظ هذه النسخة ولا تغيّر شيئاً حتى تشغّلها. | The rules are switched off now. This version is kept and changes nothing until you switch them on. | a name put together in code | `it_counts_once_the_rules_are_switched_on` (sa, ae, ks) | | |
+| 20591 | كشف حساب | Statement | the panel of the platform, the apps | `statement` (sa, ks) | | |
+| 20592 | فارغ يعني الكل | Empty for all | a name put together in code | `empty_for_all` (sa, ae, ks) | | |
+| 20593 | حرفا الدولة، مثل SA | Two letters of the country, such as SA | a name put together in code | `two_letters_of_the_country` (sa, ae, ks) | | |
+| 20594 | «:fact» يحتاج رقما، والأصغر أولا. | “:fact” needs a figure, and the smaller one comes first. | a shared part of the platform | `a_condition_of_the_rule_names_no_figures` (sa, ae, ks) | | |
+| 20595 | مكان تابع للمتجر | a place of the shop | a shared part of the platform | `a_place_of_the_shop` (sa, ae, ks) | | |
+| 20596 | القاعدة تسأل عن «:fact» وهو غير معروف هنا. | The rule asks for “:fact”, which is not known here. | a shared part of the platform | `a_rule_asks_for_something_unknown` (sa, ae, ks) | | |
+| 20597 | حدد لماذا القاعدة «:rule»: توصيل أو إرجاع أو استبدال. | Say what the rule “:rule” is for: delivering, bringing back or exchanging. | a shared part of the platform | `a_rule_has_to_say_what_it_is_for` (sa, ae, ks) | | |
+| 20598 | قد تخص القاعدة «:rule» هذا الطرد، لكن هذا غير معروف: :facts. | The rule “:rule” may be for this parcel, but this is not known: :facts. | a shared part of the platform | `a_rule_may_speak_of_this_parcel_and_something_is_not_known` (sa, ae, ks) | | |
+| 20599 | القاعدة «:rule» تذكر حسابا أو خدمة غير موجودة: :account. | The rule “:rule” names an account or a service that is not there: :account. | a shared part of the platform | `a_rule_names_an_account_or_a_service_that_is_not_there` (sa, ae, ks) | | |
+| 20600 | القاعدة تذكر حسابا غير موجود. | The rule names an account that is not there. | a shared part of the platform | `a_rule_names_an_account_that_is_not_there` (sa, ae, ks) | | |
+| 20601 | سم القاعدة باسم لا يزيد على 120 حرفا. | Give the rule a name of up to 120 letters. | a name put together in code | `a_rule_needs_a_name` (sa, ae, ks) | | |
+| 20602 | هذه بضاعة مورد وهو من يرسلها. لا يمكن لـ :account حملها. | These goods belong to a supplier, who sends them. :account cannot carry them. | a shared part of the platform | `a_supplier_sends_its_own_goods` (sa, ae, ks) | | |
+| 20603 | اترك الطرد لمورده. | Leave the parcel with its supplier. | a shared part of the platform | `choose_the_supplier` (sa, ae, ks) | | |
+| 20604 | اختر الحساب الذي توجد البضاعة عنده. | Choose the account where the goods lie. | a shared part of the platform | `choose_who_holds_the_goods` (sa, ae, ks) | | |
+| 20605 | من يأتي أولا: :how. أولوية القاعدة: :priority. | Who goes first: :how. Priority of the rule: :priority. | a shared part of the platform | `companies_of_a_rule_are_ranked` (sa, ae, ks) | | |
+| 20606 | صحح القاعدة ثم احفظها. | Correct the rule and save it again. | a shared part of the platform | `correct_the_rule` (sa, ae, ks) | | |
+| 20607 | أكمل الناقص في المنتج أو الطلب. | Fill in what is missing in the product or the order. | a shared part of the platform | `fill_in_what_is_missing` (sa, ae, ks) | | |
+| 20608 | أعط إحدى هذه القواعد أولوية مختلفة. | Give one of these rules another priority. | a shared part of the platform | `give_one_of_the_rules_another_priority` (sa, ae, ks) | | |
+| 20609 | قدم إحداها على الأخرى. | Put one of them before the other. | a shared part of the platform | `give_them_different_places` (sa, ae, ks) | | |
+| 20610 | لا يعرف هل حجز هذا الطرد أم لا. | It is not known whether this parcel was booked. | a shared part of the platform | `it_is_not_known_whether_this_parcel_was_booked` (sa, ae, ks) | | |
+| 20611 | لا يعرف أي مورد لديه هذه البضاعة. | It is not known which supplier has these goods. | a shared part of the platform | `it_is_not_known_who_supplies_these_goods` (sa, ae, ks) | | |
+| 20612 | لا يعرف هل يصل :account إلى هذا المكان. | It is not known whether :account goes to this place. | a shared part of the platform | `nobody_knows_whether_this_account_goes_to_this_place` (sa, ae, ks) | | |
+| 20613 | لا يسمح لأحد بتجاوز هذا المنع يدويا. | Nobody may pass this ban by hand. | a shared part of the platform | `nobody_may_pass_this_ban` (sa, ae, ks) | | |
+| 20614 | لا يمكن لأي شركة حددتها أن تحمل هذا الطرد. | None of the companies you named may carry this parcel. | a shared part of the platform | `nobody_you_named_may_carry_this_parcel` (sa, ae, ks) | | |
+| 20615 | :number طرد في اليوم كحد أقصى. | At most :number parcels a day. | a shared part of the platform | `not_more_than_so_many_a_day` (sa, ae, ks) | | |
+| 20616 | افتح القواعد من جديد وأعد تعديلك. | Open the rules again and make your change once more. | a shared part of the platform | `open_the_rules_again` (sa, ae, ks) | | |
+| 20617 | ارفع الحد الأقصى لليوم أو انتظر إلى الغد. | Raise the most parcels of a day, or wait until tomorrow. | a shared part of the platform | `raise_the_most_of_the_day_or_wait` (sa, ae, ks) | | |
+| 20618 | اقرأ قائمة الأماكن لهذا الحساب. | Read the list of places of this account. | a shared part of the platform | `read_the_places_of_the_account` (sa, ae, ks) | | |
+| 20619 | الأدوار التي حددتها تستطيع تجاوز هذا المنع يدويا، لطرد واحد في كل مرة. | The roles you named may pass this ban by hand, for one parcel at a time. | a shared part of the platform | `roles_you_named_may_pass_this_ban_for_one_parcel` (sa, ae, ks) | | |
+| 20620 | منطقة الخدمة | Service area | a name put together in code | `rule_fact_area` (sa, ae, ks) | | |
+| 20621 | فرع المتجر | Branch of the shop | a name put together in code | `rule_fact_branch` (sa, ae, ks) | | |
+| 20622 | المركز | District centre | a name put together in code | `rule_fact_centre` (sa, ae, ks) | | |
+| 20623 | فئة العملاء | Customer group | a name put together in code | `rule_fact_customer_group` (sa, ae, ks) | | |
+| 20624 | بلد خروج البضاعة | Country the goods leave from | a name put together in code | `rule_fact_from_country` (sa, ae, ks) | | |
+| 20625 | نوع البضاعة | Kind of goods | a name put together in code | `rule_fact_goods_kind` (sa, ae, ks) | | |
+| 20626 | المحافظة أو المنطقة | Governorate or region | a name put together in code | `rule_fact_governorate` (sa, ae, ks) | | |
+| 20627 | من يخزن البضاعة | Who stores the goods | a name put together in code | `rule_fact_held_by` (sa, ae, ks) | | |
+| 20628 | متجر المؤثر | Influencer's shop | a name put together in code | `rule_fact_influencer_shop` (sa, ae, ks) | | |
+| 20629 | شحن إلى خارج البلد | Goes abroad | a name put together in code | `rule_fact_is_abroad` (sa, ae, ks) | | |
+| 20630 | السلة تخرج في أكثر من طرد | Basket leaves in several parcels | a name put together in code | `rule_fact_is_mixed` (sa, ae, ks) | | |
+| 20631 | أطول ضلع | Longest side | a name put together in code | `rule_fact_longest_side` (sa, ae, ks) | | |
+| 20632 | رمز الصنف | Item code | a name put together in code | `rule_fact_sku` (sa, ae, ks) | | |
+| 20633 | نوع المخزون | Kind of stock | a name put together in code | `rule_fact_stock_kind` (sa, ae, ks) | | |
+| 20634 | بلد التوريد | Country of the supply | a name put together in code | `rule_fact_supplied_from` (sa, ae, ks) | | |
+| 20635 | الوقت من اليوم | Time of day | a name put together in code | `rule_fact_time_of_day` (sa, ae, ks) | | |
+| 20636 | القرية | Village | a name put together in code | `rule_fact_village` (sa, ae, ks) | | |
+| 20637 | من أين إلى أين | From where to where | a name put together in code | `rule_group_from_where_to_where` (sa, ae, ks) | | |
+| 20638 | ماذا يرسل | What is sent | a name put together in code | `rule_group_what` (sa, ae, ks) | | |
+| 20639 | من يبيع | Who sells | a name put together in code | `rule_group_who_sells` (sa, ae, ks) | | |
+| 20640 | تمنع شركات | Forbids companies | a name put together in code | `rule_kind_ban` (sa, ae, ks) | | |
+| 20641 | قواعد بالأولوية نفسها تحدد شركات مختلفة: :rules. | Rules with the same priority name different companies: :rules. | a shared part of the platform | `rules_of_one_priority_name_different_companies` (sa, ae, ks) | | |
+| 20642 | حدد في القاعدة من يجهز البضاعة. | Say in the rule who prepares the goods. | a shared part of the platform | `say_in_the_rule_who_prepares` (sa, ae, ks) | | |
+| 20643 | هذه الشركات متساوية في القاعدة «:rule»: :accounts. | These companies are equal in the rule “:rule”: :accounts. | a shared part of the platform | `several_companies_are_equal_and_nothing_tells_them_apart` (sa, ae, ks) | | |
+| 20644 | :number غرام | :number g | a shared part of the platform | `so_many_grams` (sa, ae, ks) | | |
+| 20645 | :number مم | :number mm | a shared part of the platform | `so_many_millimetres` (sa, ae, ks) | | |
+| 20646 | حفظ شخص آخر القواعد في هذه الأثناء. لم يحفظ تعديلك. | Somebody else saved the rules in the meantime. Nothing of yours was saved. | a shared part of the platform | `somebody_saved_the_rules_in_the_meantime` (sa, ae, ks) | | |
+| 20647 | مدينة العنوان غير معروفة، لذلك لا يمكن التحقق من :account. | The city of the address is not known, so :account cannot be asked. | a shared part of the platform | `the_city_of_the_address_is_not_known` (sa, ae, ks) | | |
+| 20648 | :fact: :min أو أكثر | :fact: :min or more | a shared part of the platform | `the_fact_is_at_least` (sa, ae, ks) | | |
+| 20649 | :fact: حتى :max | :fact: up to :max | a shared part of the platform | `the_fact_is_at_most` (sa, ae, ks) | | |
+| 20650 | :fact: الكل ما عدا :exceptions | :fact: anything except :exceptions | a name put together in code | `the_fact_is_none_of` (sa, ae, ks) | | |
+| 20651 | :fact: :choices ما عدا :exceptions | :fact: :choices, except :exceptions | a shared part of the platform | `the_fact_is_one_of_except` (sa, ae, ks) | | |
+| 20652 | :fact: من :min إلى :max | :fact: from :min to :max | a shared part of the platform | `the_fact_lies_between` (sa, ae, ks) | | |
+| 20653 | البضاعة ليست عند :account. | The goods do not lie with :account. | a shared part of the platform | `the_goods_do_not_lie_with_this_account` (sa, ae, ks) | | |
+| 20654 | لكل الطرود (:jobs). | For every parcel (:jobs). | a shared part of the platform | `the_rule_speaks_of_every_parcel` (sa, ae, ks) | | |
+| 20655 | للطرود (:jobs) إذا كان: :conditions. | For parcels (:jobs) where: :conditions. | a shared part of the platform | `the_rule_speaks_of_parcels_where` (sa, ae, ks) | | |
+| 20656 | لا يسمح لهذه الشركات بحملها: :companies. | These companies may not carry them: :companies. | a shared part of the platform | `these_companies_may_not_carry_them` (sa, ae, ks) | | |
+| 20657 | لا يصل :account إلى هذا المكان. | :account does not go to this place. | a shared part of the platform | `this_account_does_not_go_to_this_place` (sa, ae, ks) | | |
+| 20658 | وصل :account إلى أقصى عدد طرود سمحت به اليوم. | :account has the most parcels you allowed for today. | a shared part of the platform | `this_account_has_its_most_parcels_for_today` (sa, ae, ks) | | |
+| 20659 | لم يربط هذا المكان بقائمة :account بعد. | This place is not linked to the list of :account yet. | a shared part of the platform | `this_place_is_not_linked_to_the_list_of_this_account` (sa, ae, ks) | | |
+| 20660 | هذه النسخة من القواعد غير موجودة. | This version of the rules is not there. | a shared part of the platform | `this_version_of_the_rules_is_not_there` (sa, ae, ks) | | |
+| 20661 | قد يخص المنع «:rule» هذا الطرد، لكن هذا غير معروف: :facts. | Your ban “:rule” may be for this parcel, but this is not known: :facts. | a shared part of the platform | `your_ban_may_speak_of_this_parcel_and_something_is_not_known` (sa, ae, ks) | | |
+| 20662 | المنع «:rule» يشمل هذا الطرد. | Your ban “:rule” is for this parcel. | a shared part of the platform | `your_ban_speaks_of_this_parcel` (sa, ae, ks) | | |
+| 20663 | اكتب قواعدك وجربها على بعض الطلبات أولا. | Write your rules and try some orders with them first. | a shared part of the platform | `write_your_rules_and_try_some_orders_first` (sa, ae, ks) | | |
+| 20664 | «من يشحن لمن» غير مفعل. | “Who ships for whom” is switched off. | a shared part of the platform | `who_ships_for_whom_is_switched_off` (sa, ae, ks) | | |
+| 20665 | فعله أولا. | Switch it on first. | a shared part of the platform | `switch_it_on_first` (sa, ae, ks) | | |
+| 20666 | هذا الطرد ليس في الطلب. | This parcel is not in the order. | a shared part of the platform | `this_parcel_is_not_in_the_order` (sa, ae, ks) | | |
+| 20667 | افتح الطلب من جديد. | Open the order again. | a shared part of the platform | `open_the_order_again` (sa, ae, ks) | | |
+| 20668 | بضاعة هذه الشحنة في أماكن مختلفة. | The goods of this shipment lie in different places. | a shared part of the platform | `the_goods_of_this_shipment_lie_in_different_places` (sa, ae, ks) | | |
+| 20669 | أنشئ شحنة لكل مكان. | Make one shipment for each place. | a shared part of the platform | `make_one_shipment_for_each_place` (sa, ae, ks) | | |
+| 20670 | بضاعة المتجر | goods of the shop | a name put together in code | `stock_kind_own` (sa, ae, ks) | | |
+| 20671 | بضاعة بائع | goods of a seller | a name put together in code | `stock_kind_of_a_seller` (sa, ae, ks) | | |
+| 20672 | بضاعة مورد | goods of a supplier | a name put together in code | `stock_kind_of_a_supplier` (sa, ae, ks) | | |
+| 20673 | طريقة قراءة الكشوف غير موجودة في وثائقها. تُقرأ من ملف. | How statements are read is not in its documents. They are read in from a file. | a shared part of the platform | `entrusted_missing_statements` (sa, ae, ks) | | |
+| 20674 | لا تذكر بيئة تجربة | It names no test environment | a shared part of the platform | `entrusted_missing_test_environment` (sa, ae, ks) | | |
+| 20675 | طريقة حساب الحجم كوزن غير موجودة في وثائقها. اكتبها من العقد. | How size counts as weight is not in its documents. Write it down from the contract. | a shared part of the platform | `entrusted_missing_volumetric` (sa, ae, ks) | | |
+| 20676 | لا تصف رسائل تنبيه، لذلك نسأل عن الحالة | It describes no messages, so the state is asked for | a shared part of the platform | `entrusted_missing_notices` (sa, ae, ks) | | |
+| 20677 | ردها عند البحث عن رقم غير موجود ليس في وثائقها | How it answers a search for a number that is not there is not in its documents | a shared part of the platform | `entrusted_missing_search_shape` (sa, ae, ks) | | |
+| 20678 | إبلاغها بأن البضاعة في الطريق لم يُبنَ بعد | Telling it that goods are on the way is not built yet | a shared part of the platform | `entrusted_missing_announce_goods` (sa, ae, ks) | | |
+| 20679 | طريقة طلب الاستبدال غير موجودة في وثائقها | How an exchange is asked for is not in its documents | a shared part of the platform | `entrusted_missing_exchange` (sa, ae, ks) | | |
+| 20680 | طريقة طلب حضور المندوب غير موجودة في وثائقها | How a courier is asked to come is not in its documents | a shared part of the platform | `entrusted_missing_pickup` (sa, ae, ks) | | |
+| 20681 | لا تذكر البضاعة المحجوزة أو قيد الفحص | It does not tell of goods held back or under inspection | a shared part of the platform | `entrusted_missing_held_stock` (sa, ae, ks) | | |
+| 20682 | وثائقها لا تذكر كل الحالات التي ترد بها | Its documents do not list every state it answers | a shared part of the platform | `entrusted_missing_states` (sa, ae, ks) | | |
+| 20683 | وثائقها تذكر أمرين مختلفين عن حق المفتاح في طلب الاستلام | Whether a key may ask for a pickup is said in two ways in its documents | a shared part of the platform | `bosta_missing_right_of_the_key` (sa, ae, ks) | | |
+| 20684 | قائمة المدن والمناطق تأتي من مدير الحساب لديهم وتُقرأ من ملف | The list of cities and areas comes from its account manager. It is read in from a file. | a shared part of the platform | `flextock_missing_places` (sa, ae, ks) | | |
+| 20685 | أكواد شركات التوصيل تأتي من مدير الحساب لديهم | The codes of couriers come from its account manager | a shared part of the platform | `flextock_missing_courier_codes` (sa, ae, ks) | | |
+| 20686 | لا ترسل رقمها الخاص للطلب. ينسخه شخص من لوحتها. | It does not tell its own code of an order. A person copies it from its panel. | a shared part of the platform | `flextock_missing_code` (sa, ae, ks) | | |
+| 20687 | قراءة الملفات غير مفتوحة لهذا الحساب | Reading files in is not open for this account | a shared part of the platform | `entrusted_files_are_not_read` (sa, ae, ks) | | |
+| 20688 | لهذا الحساب خدمتان. حدد لأي منهما هذه القائمة. | This account has two services. Say which of them this list is for. | a shared part of the platform | `entrusted_say_which_service` (sa, ae, ks) | | |
+| 20689 | السعودية (m5azn.com) | Saudi Arabia (m5azn.com) | a name put together in code | `m5azn_branch_sa` (sa, ae, ks) | | |
+| 20690 | الإمارات (m5azn.ae) | The Emirates (m5azn.ae) | a name put together in code | `m5azn_branch_ae` (sa, ae, ks) | | |
+| 20691 | عُمان (m5azn.om) | Oman (m5azn.om) | a name put together in code | `m5azn_branch_om` (sa, ae, ks) | | |
+| 20692 | بضاعة من مخزون الفرع | Goods in the branch's own stock | a shared part of the platform | `m5azn_service_own_stock` (sa, ae, ks) | | |
+| 20693 | بضاعة تأتي من الخارج مثل الصين | Goods supplied from abroad, such as China | a shared part of the platform | `m5azn_service_chinese_supply` (sa, ae, ks) | | |
+| 20694 | ماذا يحدث إذا أُرسل رقم الطلب مرتين، وكم أقصى طول له | What happens when one order number is sent twice, and how long it may be | a shared part of the platform | `m5azn_missing_repeated_number` (sa, ae, ks) | | |
+| 20695 | أي قوائم المنتجات تأتي من الصين | Which of the product lists come from China | a shared part of the platform | `m5azn_missing_supply_types` (sa, ae, ks) | | |
+| 20696 | بيئة للتجربة | A trial environment | a shared part of the platform | `m5azn_missing_trial_environment` (sa, ae, ks) | | |
+| 20697 | هل يمكنه إرسال رسائل لنا عن الطلب | Whether it can send us messages about an order | a shared part of the platform | `m5azn_missing_events` (sa, ae, ks) | | |
+| 20698 | لا يمكن جمع بضاعة من الخارج وبضاعة من مخزون الفرع في شحنة واحدة. لم يُرسل شيء. | Goods from abroad and goods in the branch's stock cannot go in one parcel. Nothing was sent. | a shared part of the platform | `m5azn_goods_of_two_supplies_go_in_parcels_of_their_own` (sa, ae, ks) | | |
+| 20699 | هذا الحساب لمتجر آخر | This account belongs to another shop | a shared part of the platform | `direct_this_account_serves_another_shop` (sa, ae, ks) | | |
+| 20700 | عنوان نظام التجربة وحساب للتجربة | The address of the test system and a test account | a shared part of the platform | `aramex_ask_test_address` (sa, ae, ks) | | |
+| 20701 | الدول التي يشحن منها وإليها حسابنا | The countries our account ships from and to | a shared part of the platform | `aramex_ask_roads` (sa, ae, ks) | | |
+| 20702 | عدد الطلبات المسموح بها في الدقيقة وحدود كل خانة | How many requests are allowed in a minute, and the limits of each field | a shared part of the platform | `aramex_ask_limits` (sa, ae, ks) | | |
+| 20703 | رموز أنواع الطرود والوحدات في طلب الاستلام | The words for kinds of packages and units in a pickup request | a shared part of the platform | `aramex_ask_kinds_of_packages` (sa, ae, ks) | | |
+| 20704 | قائمة رموز التتبع ومعنى كل رمز | The list of tracking codes and what each means | a shared part of the platform | `aramex_ask_codes_of_tracking` (sa, ae, ks) | | |
+| 20705 | رقم نموذج بوليصتنا | The number of our waybill paper | a shared part of the platform | `aramex_ask_number_of_the_label` (sa, ae, ks) | | |
+| 20706 | هل يمكن الاستبدال في زيارة واحدة، وكيف يُطلب | Whether goods can be exchanged in one visit, and how it is asked for | a shared part of the platform | `aramex_ask_exchange` (sa, ae, ks) | | |
+| 20707 | عقد منفصل للتخزين والتجهيز مع وثيقته | A separate contract for storing and packing, with its own document | a shared part of the platform | `aramex_ask_contract_of_a_warehouse` (sa, ae, ks) | | |
+| 20708 | الأرقام المستخدمة عند السؤال هل العنوان مخدوم | The numbers used when asking whether an address is served | a shared part of the platform | `aramex_ask_kinds_of_service_at_a_place` (sa, ae, ks) | | |
+| 20709 | كيف يُحسب الوزن من حجم الطرد | How weight is counted from the size of a parcel | a shared part of the platform | `aramex_ask_weight_by_size` (sa, ae, ks) | | |
+| 20710 | كيف تُلغى الشحنة أو تُعدّل، وحتى أي مرحلة | How a shipment is cancelled or changed, and until which step | a shared part of the platform | `aramex_ask_cancelling` (sa, ae, ks) | | |
+| 20711 | هل يرسلون إشعارات، وكيف نتأكد أنها منهم | Whether they send notices, and how they are proved theirs | a shared part of the platform | `aramex_ask_notices` (sa, ae, ks) | | |
+| 20712 | لا يوجد ما يبين البضاعة التي في هذه الشحنة. | Nothing says which goods are in this shipment. | a shared part of the platform | `nobody_says_which_goods_are_in_this_shipment` (sa, ae, ks) | | |
+| 20713 | ألغها وأنشئها من جديد. | Cancel it and make it again. | a shared part of the platform | `cancel_it_and_make_it_again` (sa, ae, ks) | | |
+| 20714 | وافق على المرتجع. | Approve the return. | a shared part of the platform | `approve_the_return` (sa, ae, ks) | | |
+| 20715 | اختر البضاعة التي سترجع. | Choose the goods that come back. | a shared part of the platform | `choose_the_goods_that_come_back` (sa, ae, ks) | | |
+| 20716 | ألغِ المرتجع أولًا. | Cancel the return first. | a shared part of the platform | `cancel_the_return_first` (sa, ae, ks) | | |
+| 20717 | من يشحن هذا الطلب | Who ships this order | the panel of the platform | `who_ships_this_order` (sa, ae, ks) | | |
+| 20718 | طرد لكل مكان توجد فيه البضاعة. | One parcel for each place the goods lie in. | a name put together in code | `one_parcel_for_each_place_of_the_goods` (sa, ae, ks) | | |
+| 20719 | اسأل القواعد من جديد | Ask the rules again | the panel of the platform | `ask_the_rules_again` (sa, ae, ks) | | |
+| 20720 | اسأل القواعد | Ask the rules | the panel of the platform | `ask_the_rules` (sa, ae, ks) | | |
+| 20721 | لم تُسأل القواعد عن هذا الطلب بعد | The rules were not asked about this order yet | a name put together in code | `nobody_was_asked_about_this_order_yet` (sa, ae, ks) | | |
+| 20722 | جاء الطلب قبل تشغيل القواعد، أو ليس فيه ما يُشحن. | It was placed before the rules were switched on, or it has nothing to ship. | a name put together in code | `it_was_placed_before_the_rules_or_has_nothing_to_ship` (sa, ae, ks) | | |
+| 20723 | اختارها بيده: :name | Chosen by hand by :name | the panel of the platform | `chosen_by_hand_by` (sa, ae, ks) | | |
+| 20724 | من يشحن هذا الطرد؟ | Who ships this parcel? | a shared part of the platform | `who_ships_this_parcel` (sa, ae, ks) | | |
+| 20725 | ما قبل ذلك | What was before | the panel of the platform | `what_was_before` (sa, ae, ks) | | |
+| 20726 | القاعدة «:rule» تسأل عن «:fact»، والمتجر لا يسجل ذلك بعد. | The rule ":rule" asks for ":fact", which the shop does not record yet. | a shared part of the platform | `a_rule_asks_for_what_the_shop_does_not_record` (sa, ae, ks) | | |
+| 20727 | المتجر لا يسجل هذا بعد. | The shop does not record this yet. | a name put together in code | `the_shop_does_not_record_this_yet` (sa, ae, ks) | | |
+| 20728 | الأقرب إلى العميل | The nearest to the customer | a name put together in code | `warehouse_choice_nearest` (sa, ae, ks) | | |
+| 20729 | الذي توجد فيه كل البضاعة | The one that holds all the goods | a name put together in code | `warehouse_choice_holds_all` (sa, ae, ks) | | |
+| 20730 | حسب الترتيب الذي أكتبه | In the order I write | a name put together in code | `warehouse_choice_in_order` (sa, ae, ks) | | |
+| 20731 | هذا السوق غير موجود. | This market is not there. | a shared part of the platform | `this_market_is_not_there` (sa, ae, ks) | | |
+| 20732 | حدد مستودعًا واحدًا على الأقل. | Name at least one warehouse. | a shared part of the platform | `an_order_of_warehouses_names_at_least_one` (sa, ae, ks) | | |
+| 20733 | أحد هذه المستودعات غير موجود. | One of these warehouses is not there. | a shared part of the platform | `a_warehouse_of_this_order_is_not_there` (sa, ae, ks) | | |
+| 20734 | لا يوجد مستودع فيه كل الكمية المطلوبة. | No warehouse has all that is ordered of it. | a shared part of the platform | `no_warehouse_has_all_that_is_ordered_of_it` (sa, ae, ks) | | |
+| 20735 | :warehouse هو الوحيد الذي فيه كل الكمية المطلوبة. | :warehouse is the only one that has all that is ordered of it. | a shared part of the platform | `this_warehouse_alone_has_all_that_is_ordered_of_it` (sa, ae, ks) | | |
+| 20736 | لا يُعرف موقع العنوان. | Nobody knows where the address lies. | a shared part of the platform | `nobody_knows_where_the_address_lies` (sa, ae, ks) | | |
+| 20737 | لا يُعرف موقع :warehouse. | Nobody knows where :warehouse stands. | a shared part of the platform | `nobody_knows_where_this_warehouse_stands` (sa, ae, ks) | | |
+| 20738 | اكتب مدينة المستودع. | Write the town of the warehouse. | a shared part of the platform | `write_the_place_of_the_warehouse` (sa, ae, ks) | | |
+| 20739 | :warehouse هو الأقرب إلى العميل، على بعد نحو :kilometres كم. | :warehouse is the nearest to the customer, about :kilometres km away. | a shared part of the platform | `this_warehouse_is_the_nearest_to_the_customer` (sa, ae, ks) | | |
+| 20740 | عدة مستودعات على المسافة نفسها. | Several warehouses are equally near. | a shared part of the platform | `two_warehouses_are_as_near` (sa, ae, ks) | | |
+| 20741 | اكتب ترتيبًا للمستودعات. | Write an order of the warehouses. | a shared part of the platform | `write_an_order_of_the_warehouses` (sa, ae, ks) | | |
+| 20742 | كل البضاعة موجودة في :warehouse. | :warehouse holds all the goods. | a shared part of the platform | `this_warehouse_holds_all_the_goods` (sa, ae, ks) | | |
+| 20743 | لا يوجد مستودع فيه كل البضاعة. | No warehouse holds all the goods. | a shared part of the platform | `no_warehouse_holds_all_the_goods` (sa, ae, ks) | | |
+| 20744 | كل البضاعة موجودة في أكثر من مستودع. | Several warehouses hold all the goods. | a shared part of the platform | `several_warehouses_hold_all_the_goods` (sa, ae, ks) | | |
+| 20745 | ترتيب المستودعات لا يتضمن مستودعًا توجد فيه هذه البضاعة. | Your order of warehouses names none that has it. | a shared part of the platform | `the_order_of_warehouses_names_none_that_holds_it` (sa, ae, ks) | | |
+| 20746 | :warehouse هو الأول في ترتيبك الذي توجد فيه هذه البضاعة. | :warehouse is the first of your order that has it. | a shared part of the platform | `this_warehouse_is_the_first_of_your_order_that_holds_it` (sa, ae, ks) | | |
+| 20747 | أكمل العقد أو بيانات البضاعة والعنوان. | Complete the contract, or what is known of the goods and the address. | a shared part of the platform | `complete_the_contract_or_the_facts` (sa, ae, ks) | | |
+| 20748 | تجهيز البضاعة | Preparing the goods | a shared part of the platform | `preparing_the_goods` (sa, ae, ks) | | |
+| 20749 | تقريب العقد | Rounding of the contract | a shared part of the platform | `rounding_of_the_contract` (sa, ae, ks) | | |
+| 20750 | عدد السنتيمترات المكعبة المحسوبة كيلوغرامًا | Cubic centimetres counted as one kilogram | a shared part of the platform | `cubic_centimetres_that_weigh_a_kilogram` (sa, ae, ks) | | |
+| 20751 | يُقرَّب الوزن إلى الأعلى لأقرب (كغ) | Weight is rounded up to the next (kg) | a shared part of the platform | `weight_is_rounded_up_to_kg` (sa, ae, ks) | | |
+| 20752 | اتركه فارغًا إذا لم يذكره العقد. | Leave it empty if the contract does not say it. | a name put together in code | `a_term_left_empty_is_not_known` (sa, ae, ks) | | |
+| 20753 | يجب أن يكون هذا الرقم أكبر من صفر. | This figure must be a number above zero. | the panel of the platform | `refused_term_not_above_zero` (sa, ae, ks) | | |
+| 20754 | حسب قيمة البضاعة | By the value of the goods | a name put together in code | `delivery_share_by_value` (sa, ae, ks) | | |
+| 20755 | بالتساوي بين الطرود | Equally among the parcels | a name put together in code | `delivery_share_by_parcels` (sa, ae, ks) | | |
+| 20756 | كله على الطرد الأول | All on the first parcel | a name put together in code | `delivery_share_on_the_first` (sa, ae, ks) | | |
+| 20757 | البحث في القائمة | Search menu | a name put together in code | `search_menu` (ae) | | |
+| 20758 | على | On | the panel of the platform, the website | `on` (ae) | | |
+| 20759 | قيمة | Value | the panel of the platform, the panel of a shop, the website, the apps | `value` (ae) | | |
+| 20760 | رؤية الكل | See all | the panel of the platform, the website | `see_all` (ae) | | |
+| 20761 | اليسار | left | the panel of the platform, the panel of a shop, the website | `left` (ae) | | |
+| 20762 | لغة | Language | the panel of the platform, the panel of a shop, the website, the apps | `language` (ae) | | |
+| 20763 | عروض خاطفة | Flash deals / Flash Deals | a shared part of the platform | `flash deals` (ae)<br>`Flash_Deals` (ae, ks) | | |
+| 20764 | فرع | Branch | the panel of the platform, the panel of a shop, the apps | `branch` (ae) | | |
+| 20765 | طلبات أُلغيت وما زالت مدفوعة | Cancelled while still paid | a shared part of the platform | `insight_order_state_canceled_paid` (ae, ks) | | |
+| 20766 | أُلغيت وما زالت مدفوعة | cancelled while still paid | a name put together in code | `order_state_canceled_paid` (ae) | | |
+| 20767 | قياسات وصلت | Readings that came | a name put together in code | `reading_readings_received_in_this_window` (ae, ks) | | |
+| 20768 | إتمام شراء المزاد الفائز | Auction Claim Checkout | the website | `Auction_Claim_Checkout` (ks) | | |
+| 20769 | سيكون المؤلف مسؤولًا عن تسليم منتج المزاد هذا | Author will be responsible for this Auction product delivery | the website | `Author_will_be_responsible_for_this_Auction_product_delivery` (ks) | | |
+| 20770 | الرجاء تسجيل الدخول أولًا | Please login first | a name put together in code | `Please_login_first` (ks) | | |
+| 20771 | قم بتعيين الحد الأدنى لكمية الطلب التي يجب على العملاء اختيارها. وإلا فلن تبدأ عملية إتمام الشراء | Set the minimum order quantity that customers must choose. Otherwise, the checkout process would not start | a name put together in code | `Set_the_minimum_order_quantity_that_customers_must_choose._Otherwise,_the_checkout_process_would_not_start` (ks) | | |
+| 20772 | يكون مالك المزاد مسؤولًا عن مشكلات الشحن والتسليم والتعامل مع جميع طلبات الإرجاع. | The auction owner is responsible for shipping, delivery issues, and handling all return requests. | the website | `The_auction_owner_is_responsible_for_shipping,_delivery_issues,_and_handling_all_return_requests.` (ks) | | |
+| 20773 | يتم تحديد الفائز. يرجى التحقق مرة أخرى قريبًا. | The winner is being determined. Please check back shortly. | the website | `The_winner_is_being_determined._Please_check_back_shortly.` (ks) | | |
+| 20774 | لقد شاركت في هذا المزاد. ستبدأ المزايدة قريبًا. | You ve Participated this auction. Bidding will start soon. / You’ve Participated this auction. Bidding will start soon. | the website | `You_ve_Participated_this_auction._Bidding_will_start_soon.` (ks)<br>`You’ve_Participated_this_auction._Bidding_will_start_soon.` (ks) | | |
+| 20775 | وقت الانتهاء ليس تاريخًا صالحًا | The end time is not a valid date | a name put together in code | `the_end_time_is_not_a_valid_date` (ks) | | |
+| 20776 | وقت البدء ليس تاريخًا صالحًا | The start time is not a valid date | a name put together in code | `the_start_time_is_not_a_valid_date` (ks) | | |
+| 20777 | أنت لست مؤهلًا للمطالبة بهذا المزاد | You are not eligible to claim this auction | a name put together in code | `you_are_not_eligible_to_claim_this_auction` (ks) | | |
+| 20778 | تسجيل دخول الطاقم قريبًا | sign in for staff is coming soon | a name put together in code | `sign_in_for_staff_is_coming_soon` (ks) | | |
+| 20779 | طلبات تحتاج شحنًا | Orders need shipping | a name put together in code | `notify_order_sla` (ks) | | |
+| 20780 | إدراجات تحتاج إصلاحًا | Listings need fixing | a name put together in code | `notify_catalog_integrity` (ks) | | |
+| 20781 | مرتجعات تنتظر ردًّا | Returns need an answer | a name put together in code | `notify_returns_risk` (ks) | | |
+| 20782 | أضف قسم بانرات في محرر الثيم وسيظهر هنا تمامًا كما تعرضه واجهة المتجر. | Add a banner section in the Theme Builder and it will appear here exactly as the storefront shows it. | a name put together in code | `add_a_banner_section_in_the_theme_builder_and_it_will_appear_here_exactly_as_the_storefront_shows_it` (ks) | | |
+| 20783 | بانر الصفحة صار قابلًا للتعديل من نموذج الفئة أو الماركة، ويبقى صفّ بانر عاديًا مربوطًا بالمورد. | Page banners are editable from the category and brand forms, and remain ordinary resource-linked banner rows. | a name put together in code | `page_banners_are_now_editable_from_the_category_and_brand_forms_and_stay_the_same_banner_rows` (ks) | | |
+| 20784 | الأقسام والألوان والخطوط كلها تصل مع النسخة المنشورة؛ المسودة لا تغيّر شيئًا لدى العملاء. | Sections, colors and typography all travel with the published version; a draft changes nothing for customers. | a name put together in code | `sections_colors_and_typography_all_travel_with_the_published_version_a_draft_changes_nothing` (ks) | | |
+| 20785 | الرائج | trending | the website | `trending` (ks) | | |
+| 20786 | $latin = strtr($text, array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹०१२३४५६७८९০১২৩৪৫৬৭৮৯'), [...range(0, 9), ...range(0, 9), ...range(0, 9), ...range(0, 9)])); |  | a shared part of the platform | `Modules/AI/app/Services/CreatorAdvice/AdviceInAFewWords.php` | | |
+| 20787 | preg_match_all('/\d+(?:[.,٫٬]\d+)*/u', $latin, $found); |  | a shared part of the platform | `Modules/AI/app/Services/CreatorAdvice/AdviceInAFewWords.php` | | |
+| 20788 | 'يعالج', 'تعالج', 'علاج', 'يشفي', 'تشفي', 'شفاء', 'يقي من', 'تقي من', 'الوقاية من', 'يقضي على', 'تقضي على', 'مثبت طبيا', 'مثبت سريريا', 'بدون آثار جانبية', 'نتائج مضمونة', |  | a shared part of the platform | `Modules/AI/config/config.php` | | |
+| 20789 | $words = is_array($written) ? $written : preg_split('/[,،\n]+/u', (string) $written); |  | the panel of the platform | `app/Http/Controllers/Admin/Fulfillment/OtoAccountController.php` | | |
+| 20790 | $line = ['country' => $this->coverage->near()[0] ?? '', 'level' => 'district', 'name' => 'حي المثال', 'name_ar' => 'حي المثال', 'name_en' => 'Example District', 'region' => 'منطقة المثال', 'city' => 'مدينة المثال', 'latitude' => '12.34567', 'longitude' => '45.67891']; |  | the panel of the platform | `app/Http/Controllers/Admin/Geography/PlacesImportController.php` | | |
+| 20791 | 'products' => ['nullable', 'string', 'max:5000', 'regex:/^[\d\s,،]*$/u'], |  | a shared part of the platform | `app/Http/Requests/Admin/GoodsKeptOutOfAdvertsRequest.php` | | |
+| 20792 | return implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_filter(array_map(trim(...), array_map(strval(...), $said)))) ?: null; |  | a shared part of the platform | `app/Packages/AdvanceSearch/FoundRow.php` | | |
+| 20793 | * the code of the country. Arabic digits are read as the western ones the tables hold, and the letters Arabic writers interchange (أ إ آ and ا, ة and ه, ى and ي) |  | a shared part of the platform | `app/Packages/AdvanceSearch/TypedWords.php` | | |
+| 20794 | public const ONE_SPELLING = ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ة' => 'ه', 'ى' => 'ي']; |  | a shared part of the platform | `app/Packages/AdvanceSearch/TypedWords.php` | | |
+| 20795 | '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9', |  | a shared part of the platform | `app/Services/Geography/Directory/PlaceText.php` | | |
+| 20796 | '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9', |  | a shared part of the platform | `app/Services/Geography/Directory/PlaceText.php` | | |
+| 20797 | return strtr(preg_quote(strtr($word, self::ONE_SPELLING), '/'), ['ا' => '[اأإآ]', 'ه' => '[هة]', 'ي' => '[يى]']); |  | a shared part of the platform | `app/Packages/AdvanceSearch/TypedWords.php` | | |
+| 20798 | $name = strtr(mb_strtolower(trim($name)), ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ٱ' => 'ا']); |  | a shared part of the platform | `app/Services/Catalogue/BrandLetters.php` | | |
+| 20799 | default => implode(isReadFromTheRight() ? '، ' : ', ', array_map($written, $value)), |  | a shared part of the platform | `app/Services/Commerce/RuleWords.php` | | |
+| 20800 | private const IS_KNOWN_ALREADY = '/already\|exist\|duplicat\|taken\|موجود\|مسبق\|مستخدم\|مكرر/iu'; |  | a shared part of the platform | `app/Services/DeliverySyria/NumberOfAParcel.php` | | |
+| 20801 | 'footer_text' => translate('please_contact_us_for_any_queries') . (LetterLook::direction() === 'rtl' ? '،' : ',') . translate('_we_are_always_happy_to_help') . '.', |  | a shared part of the platform | `app/Services/EmailTemplateService.php` | | |
+| 20802 | $plain = strtr(mb_strtolower($word), ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ى' => 'ي', 'ة' => 'ه']); |  | a shared part of the platform | `app/Services/Fulfillment/Providers/Entrusted/EntrustedPlaces.php` | | |
+| 20803 | 'order' => ['order_reference', 'order_number', 'order_id', 'order_no', 'order', 'reference', 'reference_number', 'customer_reference', 'رقم_الطلب', 'المرجع'], |  | a shared part of the platform | `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | | |
+| 20804 | 'shipment' => ['awb', 'awb_number', 'waybill', 'waybill_number', 'tracking_number', 'tracking_no', 'shipment_number', 'shipment_id', 'shipment', 'رقم_البوليصة', 'رقم_الشحنة', 'رقم_التتبع'], |  | a shared part of the platform | `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | | |
+| 20805 | 'day' => ['date', 'delivery_date', 'delivered_on', 'transaction_date', 'day', 'التاريخ', 'تاريخ_التسليم'], |  | a shared part of the platform | `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | | |
+| 20806 | $names[(int) $row->place_id][$row->language] ??= preg_replace(self::MARKS_OF_READING, '', str_replace('ٱ', 'ا', $row->name)); |  | a shared part of the platform | `app/Services/Geography/Directory/PlaceReader.php` | | |
+| 20807 | 'أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ٱ' => 'ا', 'ى' => 'ي', 'ئ' => 'ي', 'ؤ' => 'و', 'ة' => 'ه', |  | a shared part of the platform | `app/Services/Geography/Directory/PlaceText.php` | | |
+| 20808 | 'ی' => 'ي', 'ک' => 'ك', 'ھ' => 'ه', 'ہ' => 'ه', 'ە' => 'ه', 'ۀ' => 'ه', 'ۃ' => 'ه', |  | a shared part of the platform | `app/Services/Geography/Directory/PlaceText.php` | | |
+| 20809 | if (str_starts_with($word, 'ال') && mb_strlen($word) > 3) { |  | a shared part of the platform | `app/Services/Geography/Directory/PlaceText.php` | | |
+| 20810 | return str_starts_with($key, 'ال') && mb_strlen($key) > 3 ? [$key, mb_substr($key, 2)] : [$key]; |  | a shared part of the platform | `app/Services/Geography/Directory/PlaceText.php` | | |
+| 20811 | * same one, it may be chosen, and nobody ever decided about it. «الـ», a transliteration or a likeness finds a candidate and never links it. Our places are |  | a shared part of the platform | `app/Services/Geography/Matching/AutomaticLinks.php` | | |
+| 20812 | ColumnsOfAFile::NUMBER => ['City Code', 'City ID', 'City Number', 'رقم المدينة', 'رمز المدينة', 'كود المدينة'], |  | a shared part of the platform | `app/Services/Geography/Matching/FilesOfCarriers.php` | | |
+| 20813 | ColumnsOfAFile::ARABIC => ['اسم المدينة', 'المدينة', 'City Arabic', 'City AR', 'City Name AR', 'City Name Arabic'], |  | a shared part of the platform | `app/Services/Geography/Matching/FilesOfCarriers.php` | | |
+| 20814 | ColumnsOfAFile::PARENT_NUMBER => ['Region ID', 'Region Code', 'State ID', 'State Code', 'رقم المنطقة', 'رمز المنطقة'], |  | a shared part of the platform | `app/Services/Geography/Matching/FilesOfCarriers.php` | | |
+| 20815 | ColumnsOfAFile::REGION => ['Region Name', 'State Name', 'Province Name', 'اسم المنطقة'], |  | a shared part of the platform | `app/Services/Geography/Matching/FilesOfCarriers.php` | | |
+| 20816 | * `wide()` finds everything that could be meant and so finds the rivals: it lets go of «الـ», of "city of" and of the spaces. It never links by itself. `exact()` |  | a shared part of the platform | `app/Services/Geography/Matching/PlaceNames.php` | | |
+| 20817 | * evens out only how a letter is written -- marks, tatweel, hamza, digits, case, dots and dashes -- and keeps every word, so that «الرحاب الجديدة» stays another |  | a shared part of the platform | `app/Services/Geography/Matching/PlaceNames.php` | | |
+| 20818 | * place than «الرحاب» and «رياض» another name than «الرياض». |  | a shared part of the platform | `app/Services/Geography/Matching/PlaceNames.php` | | |
+| 20819 | self::NUMBER => ['id', 'ref', 'code', 'الرقم', 'المعرف'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20820 | self::PARENT_NUMBER => ['parentid', 'parent', 'parentref', 'parentcode', 'رقمالاب'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20821 | self::COUNTRY => ['countrycode', 'iso2', 'الدوله'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20822 | self::LEVEL => ['type', 'kind', 'المستوي', 'النوع'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20823 | self::NAME => ['title', 'originalname', 'الاسم', 'district', 'quarter', 'neighbourhood', 'الحي'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20824 | self::ARABIC => ['arabicname', 'namearabic', 'arname', 'ar', 'الاسمالعربي', 'الاسمبالعربيه'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20825 | self::ENGLISH => ['englishname', 'nameenglish', 'enname', 'en', 'latinname', 'الاسمالانجليزي', 'الاسمبالانجليزيه'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20826 | self::OTHERS => ['aliases', 'alternatenames', 'altnames', 'اسماءاخري'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20827 | self::REGION => ['governorate', 'state', 'province', 'emirate', 'admin1', 'المنطقه', 'المحافظه', 'الاماره'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20828 | self::CITY => ['town', 'locality', 'المدينه'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20829 | self::LATITUDE => ['lat', 'y', 'خطالعرض'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20830 | self::LONGITUDE => ['lon', 'lng', 'long', 'x', 'خطالطول'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20831 | self::POPULATION => ['pop', 'inhabitants', 'السكان'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20832 | self::POSTCODES => ['postcode', 'postalcode', 'zip', 'zipcode', 'الرمزالبريدي', 'الرمز', 'رمز'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20833 | self::STATUS => ['state', 'active', 'الحاله'], |  | a shared part of the platform | `app/Services/Geography/Uploads/ColumnsOfAFile.php` | | |
+| 20834 | 's' => in_array(PlaceText::key($row[ColumnsOfAFile::STATUS] ?? ''), ['historic', 'abandoned', 'تاريخي', 'مهجور'], true) ? 'historic' : 'active', |  | a shared part of the platform | `app/Services/Geography/Uploads/PackageOfAFile.php` | | |
+| 20835 | return array_slice(array_values(array_unique(array_filter(array_map(trim(...), preg_split('/[\|;,،]/u', $text) ?: [])))), 0, 50); |  | a shared part of the platform | `app/Services/Geography/Uploads/PackageOfAFile.php` | | |
+| 20836 | 'admin1' => ['region', 'governorate', 'emirate', 'province', 'state', 'منطقه', 'محافظه', 'اماره', 'ولايه'], |  | a shared part of the platform | `app/Services/Geography/Uploads/WordsForALevel.php` | | |
+| 20837 | 'admin2' => ['county', 'markaz', 'department', 'wilayat', 'مركز', 'قضاء', 'منطقهاداريه'], |  | a shared part of the platform | `app/Services/Geography/Uploads/WordsForALevel.php` | | |
+| 20838 | 'admin3' => ['subdistrict', 'nahiya', 'ناحيه'], |  | a shared part of the platform | `app/Services/Geography/Uploads/WordsForALevel.php` | | |
+| 20839 | 'district' => ['neighbourhood', 'neighborhood', 'quarter', 'suburb', 'حي', 'ضاحيه'], |  | a shared part of the platform | `app/Services/Geography/Uploads/WordsForALevel.php` | | |
+| 20840 | 'block' => ['sector', 'قطعه', 'بلوك'], |  | a shared part of the platform | `app/Services/Geography/Uploads/WordsForALevel.php` | | |
+| 20841 | return mb_strtoupper((string) grapheme_substr(Str::chopStart($itsName, 'ال') ?: $name, 0, 1)); |  | a shared part of the platform | `app/Services/Localization/HowFarALanguageIs.php` | | |
+| 20842 | array_filter($markets, StorefrontChoice::isTold(...)) !== [] => implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(StorefrontChoice::nameOf(...), $markets)), |  | a shared part of the platform | `app/Services/Notification/BroadcastMarkets.php` | | |
+| 20843 | 'initial' => mb_substr(preg_replace('/^ال(?=\p{Arabic}{2})/u', '', trim($name)), 0, 1), |  | a shared part of the platform | `app/Services/Profiles/ProfileCard.php` | | |
+| 20844 | /** The word without the Arabic article and what is written together with it: "للبشره" and "البشره" are both "بشره". */ |  | a shared part of the platform | `app/Services/Search/ArabicTextNormalizer.php` | | |
+| 20845 | return preg_replace('/^(?:[وفبك]?ال\|لل)(?=\p{Arabic}{3})/u', '', $word) ?? $word; |  | a shared part of the platform | `app/Services/Search/ArabicTextNormalizer.php` | | |
+| 20846 | * Words the shop has said to mean the same, one group in a line: `شامبو = shampoo = غسول شعر`. A search for one finds the others. |  | a shared part of the platform | `app/Services/Search/EqualWords.php` | | |
+| 20847 | * `translatedFormat()` returns "أغسطس", and a shop of Iraq or of Syria calls the same month "آب" |  | a shared part of the platform | `app/Services/SellerCenter/Moment.php` | | |
+| 20848 | /** The name in letters every computer keeps in the name of a file, and nothing where the shop is written in others: spelling صيدلية with Latin letters gives a word nobody reads. */ |  | a shared part of the platform | `app/Services/Settings/NameOfTheShop.php` | | |
+| 20849 | * How long a way of sending takes, read out of the words its duration was written in ("2 to 4 days", "من يومين إلى ٤ أيام", "24 hours"), so that a list can draw a |  | a shared part of the platform | `app/Services/Shipping/DaysOnTheRoad.php` | | |
+| 20850 | '/hour\|\bhrs?\b\|ساع/iu' => 1 / 24, |  | a shared part of the platform | `app/Services/Shipping/DaysOnTheRoad.php` | | |
+| 20851 | '/week\|أسبوع\|اسبوع\|أسابيع\|اسابيع/iu' => 7, |  | a shared part of the platform | `app/Services/Shipping/DaysOnTheRoad.php` | | |
+| 20852 | '/month\|شهر\|أشهر\|اشهر\|شهور/iu' => 30, |  | a shared part of the platform | `app/Services/Shipping/DaysOnTheRoad.php` | | |
+| 20853 | $written = strtr((string) $duration, array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩'), array_map('strval', range(0, 9)))); |  | a shared part of the platform | `app/Services/Shipping/DaysOnTheRoad.php` | | |
+| 20854 | $this->line(name: translate('shade'), says: $products->map(static fn (Product $product): string => $shades->only(self::codesOf(product: $product))->implode('، '))), |  | a shared part of the platform | `app/Services/Storefront/ComparedProducts.php` | | |
+| 20855 | $lines[] = $this->line(name: (string) $attribute->name, says: $options->map(static fn (array $ofOne): string => implode('، ', $ofOne[$attribute->id] ?? []))); |  | a shared part of the platform | `app/Services/Storefront/ComparedProducts.php` | | |
+| 20856 | $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collection $ofOne): string => implode('، ', array_filter([$ofOne[$fact['id']]['text'] ?? '', ...array_column($ofOne[$fact['id']]['choices'] ?? [], 'name')])))); |  | a shared part of the platform | `app/Services/Storefront/ComparedProducts.php` | | |
+| 20857 | $written = static fn (string $name): string => mb_strtoupper(strtr(preg_replace('/^ال(?=\p{Arabic}{2})/u', '', trim($name)) ?? '', ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا'])); |  | a shared part of the platform | `app/Services/Theme/SectionDataResolver.php` | | |
+| 20858 | 'skin' => ['بشرة', 'skin'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 20859 | 'hair' => ['شعر', 'hair'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 20860 | 'makeup' => ['مكياج', 'ميكب', 'ميك اب', 'makeup', 'make-up', 'make up', 'cosmetic'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 20861 | 'fragrance' => ['عطور', 'عطر', 'perfume', 'fragrance'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 20862 | 'wellness' => ['العافية', 'الصحة', 'مكملات', 'wellness', 'wellbeing', 'supplement', 'vitamin'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 20863 | 'body' => ['العناية الشخصية', 'الجسم', 'استحمام', 'personal care', 'body', 'bath'], |  | a shared part of the platform | `app/Services/Theme/Starters/StarterContent.php` | | |
+| 20864 | foreach (['home' => ['ar' => 'الصفحة الرئيسية', 'en' => 'Home page']] + $about['pages'] as $page => $title) { |  | a shared part of the platform | `app/Services/Theme/Starters/StarterThemeLibrary.php` | | |
+| 20865 | ['slide', ['image' => ['photo' => 'skincare'], 'overlay' => 0, 'eyebrow' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'subtitle' => ['ar' => 'مستحضرات عناية ومكياج وعطور اخترناها لك من علامات تعرفها.', 'en' => 'Care, make-up and fragrance, chosen from brands you know.'], 'button_text' => ['ar' => 'اكتشف العناية بالبشرة', 'en' => 'Discover skin care'], 'link' => ['to' => 'department', 'of' => 'skin', 'page' => 'skin-care']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20866 | ['slide', ['image' => ['photo' => 'fragrance'], 'overlay' => 15, 'eyebrow' => ['ar' => 'العطور', 'en' => 'Fragrance'], 'title' => ['ar' => 'عطر يشبهك', 'en' => 'A scent like you'], 'subtitle' => ['ar' => 'من النفحات الهادئة إلى الشرقية الدافئة.', 'en' => 'From quiet notes to warm oriental ones.'], 'button_text' => ['ar' => 'اختر عطرك', 'en' => 'Find your scent'], 'link' => ['to' => 'department', 'of' => 'fragrance', 'page' => 'perfumes']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20867 | ['slide', ['image' => ['photo' => 'makeup'], 'overlay' => 0, 'eyebrow' => ['ar' => 'المكياج', 'en' => 'Make-up'], 'title' => ['ar' => 'لون لكل مزاج', 'en' => 'A colour for every mood'], 'subtitle' => ['ar' => 'أحمر شفاه وبودرة وفرش لإطلالة الصباح والمساء.', 'en' => 'Lipstick, powder and brushes for morning and evening.'], 'button_text' => ['ar' => 'تسوّق المكياج', 'en' => 'Shop make-up'], 'link' => ['to' => 'department', 'of' => 'makeup', 'page' => 'make-up']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20868 | ['category_grid', ['eyebrow' => ['ar' => 'أقسام المتجر', 'en' => 'Our departments'], 'title' => ['ar' => 'تسوّق حسب القسم', 'en' => 'Shop by department'], 'style' => 'rail', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20869 | ['brand_slider', ['title' => ['ar' => 'علامات مختارة', 'en' => 'Selected brands'], 'style' => 'marquee', 'limit' => 16]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20870 | ['banner', ['image' => ['photo' => 'sun', 'cut' => 'square'], 'title' => ['ar' => 'وصل حديثًا', 'en' => 'Just arrived'], 'subtitle' => ['ar' => 'أحدث ما انضم إلى المتجر', 'en' => 'The newest things in the shop'], 'button_text' => ['ar' => 'شاهد الجديد', 'en' => 'See what is new'], 'link' => ['to' => 'collection', 'of' => 'latest']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20871 | ['banner', ['image' => ['photo' => 'gifts', 'cut' => 'square'], 'title' => ['ar' => 'هدايا بلمسة خاصة', 'en' => 'Gifts with a personal touch'], 'subtitle' => ['ar' => 'أفكار لكل من تحب', 'en' => 'Ideas for everyone you love'], 'button_text' => ['ar' => 'دليل الهدايا', 'en' => 'Gift guide'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20872 | ['banner', ['image' => ['photo' => 'premium', 'cut' => 'square'], 'title' => ['ar' => 'العروض السارية', 'en' => 'Offers running now'], 'subtitle' => ['ar' => 'كل العروض في صفحة واحدة', 'en' => 'Every offer on one page'], 'button_text' => ['ar' => 'اطّلع عليها', 'en' => 'Take a look'], 'link' => ['to' => 'page', 'of' => 'offers']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20873 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20874 | ['editorial_collection', ['image' => ['photo' => 'routine', 'cut' => 'phone'], 'eyebrow' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'title' => ['ar' => 'بشرة مرتاحة كل يوم', 'en' => 'Skin at ease, every day'], 'subtitle' => ['ar' => 'منظفات وسيرومات ومرطبات تختار منها ما يناسب بشرتك.', 'en' => 'Cleansers, serums and moisturisers to suit your skin.'], 'button_text' => ['ar' => 'كل منتجات البشرة', 'en' => 'All skin care'], 'link' => ['to' => 'department', 'of' => 'skin', 'page' => 'skin-care'], 'source' => 'category', 'source_id' => ['category' => 'skin'], 'layout' => 'side', 'limit' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20875 | ['routine', ['eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'روتين بسيط في أربع خطوات', 'en' => 'A simple routine in four steps'], 'style' => 'cards', 'columns' => 4, 'columns_mobile' => 2], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20876 | ['step', ['image' => ['photo' => 'personal', 'cut' => 'square'], 'title' => ['ar' => 'نظّف', 'en' => 'Cleanse'], 'body' => ['ar' => 'غسول لطيف صباحًا ومساءً.', 'en' => 'A gentle cleanser, morning and evening.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20877 | ['step', ['image' => ['photo' => 'skincare', 'cut' => 'square'], 'title' => ['ar' => 'اعتنِ', 'en' => 'Treat'], 'body' => ['ar' => 'سيروم تختاره حسب حاجة بشرتك.', 'en' => 'A serum chosen for what your skin needs.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20878 | ['step', ['image' => ['photo' => 'routine', 'cut' => 'square'], 'title' => ['ar' => 'رطّب', 'en' => 'Moisturise'], 'body' => ['ar' => 'مرطب خفيف نهارًا وأغنى ليلًا.', 'en' => 'Light by day, richer by night.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20879 | ['step', ['image' => ['photo' => 'sun', 'cut' => 'square'], 'title' => ['ar' => 'احمِ', 'en' => 'Protect'], 'body' => ['ar' => 'واقي شمس قبل الخروج.', 'en' => 'Sunscreen before you go out.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20880 | ['editorial_collection', ['image' => ['photo' => 'makeup'], 'mirror' => 'in_left_to_right', 'eyebrow' => ['ar' => 'المكياج', 'en' => 'Make-up'], 'title' => ['ar' => 'ألوان ترافقك من الصباح إلى المساء', 'en' => 'Colours from morning to evening'], 'button_text' => ['ar' => 'كل المكياج', 'en' => 'All make-up'], 'link' => ['to' => 'department', 'of' => 'makeup', 'page' => 'make-up'], 'source' => 'category', 'source_id' => ['category' => 'makeup'], 'layout' => 'wide', 'limit' => 5, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20881 | ['editorial_collection', ['image' => ['photo' => 'haircare', 'cut' => 'phone'], 'eyebrow' => ['ar' => 'العناية بالشعر', 'en' => 'Hair care'], 'title' => ['ar' => 'شعر تعتني به كما تحب', 'en' => 'Hair cared for your way'], 'subtitle' => ['ar' => 'غسول وبلسم وزيوت لأنواع الشعر المختلفة.', 'en' => 'Shampoo, conditioner and oils for every hair type.'], 'button_text' => ['ar' => 'كل منتجات الشعر', 'en' => 'All hair care'], 'link' => ['to' => 'department', 'of' => 'hair', 'page' => 'hair-care'], 'source' => 'category', 'source_id' => ['category' => 'hair'], 'layout' => 'side', 'media_side' => 'end', 'limit' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20882 | ['editorial_collection', ['image' => ['photo' => 'fragrance'], 'mirror' => 'in_left_to_right', 'eyebrow' => ['ar' => 'العطور', 'en' => 'Fragrance'], 'title' => ['ar' => 'عطور تبقى في الذاكرة', 'en' => 'Fragrance to remember'], 'subtitle' => ['ar' => 'اختر العائلة العطرية التي تعبّر عنك.', 'en' => 'Choose the family of scents that says who you are.'], 'button_text' => ['ar' => 'كل العطور', 'en' => 'All fragrance'], 'link' => ['to' => 'department', 'of' => 'fragrance', 'page' => 'perfumes'], 'source' => 'category', 'source_id' => ['category' => 'fragrance'], 'layout' => 'over', 'limit' => 4, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20883 | ['split', ['image' => ['photo' => 'premium', 'cut' => 'app'], 'eyebrow' => ['ar' => 'جمال راقٍ', 'en' => 'Premium beauty'], 'title' => ['ar' => 'لمن يهتم بأدق التفاصيل', 'en' => 'For those who care about every detail'], 'body' => ['ar' => 'تصفّح العلامات حسب الحرف، واختر ما يناسب ذوقك.', 'en' => 'Browse the brands by letter and choose what suits your taste.'], 'button_text' => ['ar' => 'دليل العلامات', 'en' => 'Brand directory'], 'link' => ['to' => 'page', 'of' => 'brands-a-z']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20884 | ['banner', ['image' => ['photo' => 'personal', 'cut' => 'phone'], 'title' => ['ar' => 'العناية الشخصية', 'en' => 'Personal care'], 'subtitle' => ['ar' => 'لحظات هادئة للجسم', 'en' => 'Quiet moments for the body'], 'button_text' => ['ar' => 'تسوّق', 'en' => 'Shop'], 'link' => ['to' => 'department', 'of' => 'body', 'page' => 'body-care']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20885 | ['banner', ['image' => ['photo' => 'wellness', 'cut' => 'phone'], 'title' => ['ar' => 'العافية', 'en' => 'Wellness'], 'subtitle' => ['ar' => 'وقت مستقطع في يومك', 'en' => 'A pause in your day'], 'button_text' => ['ar' => 'تسوّق', 'en' => 'Shop'], 'link' => ['to' => 'department', 'of' => 'wellness', 'page' => 'well-being']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20886 | ['banner', ['image' => ['photo' => 'men', 'cut' => 'phone'], 'title' => ['ar' => 'عناية الرجل', 'en' => 'Care for men'], 'subtitle' => ['ar' => 'اختيارات عملية وأنيقة', 'en' => 'Practical, elegant choices'], 'button_text' => ['ar' => 'تسوّق', 'en' => 'Shop'], 'link' => ['to' => 'collection', 'of' => 'all']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20887 | ['product_tabs', ['title' => ['ar' => 'اكتشف المزيد', 'en' => 'Discover more'], 'style' => 'grid', 'limit' => 8, 'columns' => 4], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20888 | ['tab', ['label' => ['ar' => 'وصل حديثًا', 'en' => 'New in'], 'source' => 'new_arrival']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 20889 | ['tab', ['label' => ['ar' => 'الأعلى تقييمًا', 'en' => 'Top rated'], 'source' => 'top_rated']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20890 | ['tab', ['label' => ['ar' => 'مختارات المتجر', 'en' => 'Picked by the shop'], 'source' => 'featured']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20891 | ['campaign_takeover', ['image' => ['photo' => 'season'], 'mirror' => 'in_left_to_right', 'eyebrow' => ['ar' => 'مختارات الموسم', 'en' => 'The season’s picks'], 'title' => ['ar' => 'أمسيات تستحق الجمال', 'en' => 'Evenings worth dressing for'], 'subtitle' => ['ar' => 'عطور دافئة وإطلالات مسائية وهدايا للأحبة.', 'en' => 'Warm scents, evening looks and presents for those you love.'], 'button_text' => ['ar' => 'اكتشف المجموعة', 'en' => 'See the collection'], 'link' => ['to' => 'page', 'of' => 'season'], 'style' => 'glass', 'screen_share' => 76, 'overlay' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20892 | ['mosaic_tile', ['image' => ['photo' => 'gifts', 'cut' => 'app'], 'span' => 'large', 'eyebrow' => ['ar' => 'الهدايا', 'en' => 'Gifts'], 'title' => ['ar' => 'هدية تعبّر عن اهتمامك', 'en' => 'A gift that shows you care'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20893 | ['mosaic_tile', ['image' => ['photo' => 'fragrance', 'cut' => 'square'], 'span' => 'square', 'title' => ['ar' => 'لمحبي العطور', 'en' => 'Fragrance lovers'], 'link' => ['to' => 'department', 'of' => 'fragrance', 'page' => 'perfumes']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20894 | ['mosaic_tile', ['image' => ['photo' => 'brushes', 'cut' => 'square'], 'span' => 'square', 'title' => ['ar' => 'لعشاق المكياج', 'en' => 'Make-up fans'], 'link' => ['to' => 'department', 'of' => 'makeup', 'page' => 'make-up']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20895 | ['mosaic_tile', ['image' => ['photo' => 'wellness', 'cut' => 'app'], 'span' => 'wide', 'title' => ['ar' => 'لوقت من الهدوء', 'en' => 'For a quiet hour'], 'link' => ['to' => 'department', 'of' => 'body', 'page' => 'body-care']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20896 | ['content_columns', ['title' => ['ar' => 'من مجلة الجمال', 'en' => 'From the beauty journal'], 'style' => 'card', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20897 | ['column', ['image' => ['photo' => 'routine', 'cut' => 'app'], 'title' => ['ar' => 'كيف تبني روتين بشرتك؟', 'en' => 'How to build a skin routine'], 'body' => ['ar' => 'ترتيب الخطوات صباحًا ومساءً، وما تراعيه قبل الشراء.', 'en' => 'The order of the steps, morning and evening, and what to look at before you buy.'], 'button_text' => ['ar' => 'اقرأ الدليل', 'en' => 'Read the guide'], 'link' => ['to' => 'page', 'of' => 'skin-care-guide']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20898 | ['column', ['image' => ['photo' => 'fragrance', 'cut' => 'app'], 'title' => ['ar' => 'كيف تختار عطرك؟', 'en' => 'How to choose a scent'], 'body' => ['ar' => 'العائلات العطرية ببساطة، ومتى يناسبك كل منها.', 'en' => 'Families of scent made simple, and when each one suits you.'], 'button_text' => ['ar' => 'اقرأ الدليل', 'en' => 'Read the guide'], 'link' => ['to' => 'page', 'of' => 'perfume-guide']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20899 | ['column', ['image' => ['photo' => 'brushes', 'cut' => 'app'], 'title' => ['ar' => 'فرش المكياج: أيها لماذا؟', 'en' => 'Which brush is for what'], 'body' => ['ar' => 'فرشاة لكل خطوة، وكيف تحافظ على نظافتها.', 'en' => 'A brush for each step, and how to keep them clean.'], 'button_text' => ['ar' => 'اقرأ الدليل', 'en' => 'Read the guide'], 'link' => ['to' => 'page', 'of' => 'brush-guide']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house.php` | | |
+| 20900 | ['testimonials', ['title' => ['ar' => 'من تقييمات المتسوقين', 'en' => 'From our customers’ reviews'], 'style' => 'cards']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 20901 | ['brand_slider', ['title' => ['ar' => 'علامات القسم وأكثر', 'en' => 'Brands of this department and more'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20902 | ['recently_viewed', ['title' => ['ar' => 'شاهدتها مؤخرًا', 'en' => 'Recently viewed']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 20903 | 'image' => ['photo' => $photo], 'mirror' => 'in_left_to_right', 'eyebrow' => ['ar' => 'من مجلة الجمال', 'en' => 'From the beauty journal'], 'title' => $title, 'subtitle' => $words, |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20904 | 'skin-care' => $department('skin', 'skincare', ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], ['ar' => 'منظفات وسيرومات ومرطبات وواقيات شمس.', 'en' => 'Cleansers, serums, moisturisers and sunscreen.'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20905 | ['routine', ['eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'رتّب خطواتك', 'en' => 'Put your steps in order'], 'style' => 'cards', 'columns' => 4, 'columns_mobile' => 2], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20906 | ['step', ['image' => ['photo' => 'personal', 'cut' => 'square'], 'title' => ['ar' => 'نظّف', 'en' => 'Cleanse'], 'body' => ['ar' => 'غسول يناسب نوع بشرتك.', 'en' => 'A cleanser that suits your skin type.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20907 | ['step', ['image' => ['photo' => 'skincare', 'cut' => 'square'], 'title' => ['ar' => 'اعتنِ', 'en' => 'Treat'], 'body' => ['ar' => 'سيروم واحد يكفي للبداية.', 'en' => 'One serum is enough to begin.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20908 | ['step', ['image' => ['photo' => 'routine', 'cut' => 'square'], 'title' => ['ar' => 'رطّب', 'en' => 'Moisturise'], 'body' => ['ar' => 'على الوجه والعنق.', 'en' => 'Over face and neck.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20909 | ['step', ['image' => ['photo' => 'sun', 'cut' => 'square'], 'title' => ['ar' => 'احمِ', 'en' => 'Protect'], 'body' => ['ar' => 'واقي شمس كل صباح.', 'en' => 'Sunscreen every morning.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20910 | 'make-up' => $department('makeup', 'makeup', ['ar' => 'المكياج', 'en' => 'Make-up'], ['ar' => 'شفاه وعيون وبشرة، وأدوات تكمل الإطلالة.', 'en' => 'Lips, eyes and face, and the tools that finish the look.'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20911 | ['split', ['image' => ['photo' => 'brushes', 'cut' => 'app'], 'eyebrow' => ['ar' => 'الأدوات', 'en' => 'Tools'], 'title' => ['ar' => 'فرشاة لكل خطوة', 'en' => 'A brush for each step'], 'body' => ['ar' => 'العريضة للبودرة، والمائلة لأحمر الخدود، والدقيقة للعيون. اغسلها بلطف واتركها تجف مستلقية.', 'en' => 'Wide for powder, angled for blush, fine for the eyes. Wash them gently and let them dry lying flat.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20912 | 'hair-care' => $department('hair', 'haircare', ['ar' => 'العناية بالشعر', 'en' => 'Hair care'], ['ar' => 'غسول وبلسم وأقنعة وزيوت.', 'en' => 'Shampoo, conditioner, masks and oils.'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20913 | ['content_columns', ['title' => ['ar' => 'اختر بحسب نوع شعرك', 'en' => 'Choose by hair type'], 'style' => 'line', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20914 | ['column', ['title' => ['ar' => 'شعر جاف', 'en' => 'Dry hair'], 'body' => ['ar' => 'ابحث عن تركيبات غنية وزيوت خفيفة للأطراف.', 'en' => 'Look for rich formulas and light oils for the ends.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20915 | ['column', ['title' => ['ar' => 'شعر دهني', 'en' => 'Oily hair'], 'body' => ['ar' => 'غسول خفيف، وضع البلسم على الأطراف فقط.', 'en' => 'A light shampoo, with conditioner on the ends only.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20916 | ['column', ['title' => ['ar' => 'شعر مصبوغ', 'en' => 'Coloured hair'], 'body' => ['ar' => 'اختر ما كُتب على عبوته أنه مخصص للشعر المصبوغ.', 'en' => 'Choose what its label says is made for coloured hair.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20917 | 'perfumes' => $department('fragrance', 'fragrance', ['ar' => 'العطور', 'en' => 'Fragrance'], ['ar' => 'عطور نسائية ورجالية ومشتركة.', 'en' => 'Fragrance for her, for him and to share.'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20918 | ['interest_tiles', ['title' => ['ar' => 'العائلات العطرية', 'en' => 'Families of scent'], 'style' => 'tiles', 'columns' => 4, 'columns_mobile' => 2, 'height' => 300], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20919 | ['interest', ['image' => ['photo' => 'silk_rose', 'cut' => 'phone'], 'title' => ['ar' => 'زهرية', 'en' => 'Floral'], 'subtitle' => ['ar' => 'ورد وياسمين', 'en' => 'Rose and jasmine'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20920 | ['interest', ['image' => ['photo' => 'silk_sage', 'cut' => 'phone'], 'title' => ['ar' => 'منعشة', 'en' => 'Fresh'], 'subtitle' => ['ar' => 'حمضيات وأعشاب', 'en' => 'Citrus and herbs'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20921 | ['interest', ['image' => ['photo' => 'silk_forest', 'cut' => 'phone'], 'title' => ['ar' => 'خشبية', 'en' => 'Woody'], 'subtitle' => ['ar' => 'صندل وأرز', 'en' => 'Sandalwood and cedar'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20922 | ['interest', ['image' => ['photo' => 'silk', 'cut' => 'phone'], 'title' => ['ar' => 'شرقية', 'en' => 'Oriental'], 'subtitle' => ['ar' => 'عود وعنبر وفانيلا', 'en' => 'Oud, amber and vanilla'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20923 | 'body-care' => $department('body', 'personal', ['ar' => 'العناية الشخصية', 'en' => 'Personal care'], ['ar' => 'استحمام وترطيب وعناية يومية بالجسم.', 'en' => 'Bath, moisture and everyday body care.']), |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20924 | 'title' => ['ar' => 'دليل العلامات', 'en' => 'Brand directory'], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20925 | $heading(['ar' => 'كل علاماتنا', 'en' => 'All our brands'], ['ar' => 'ابحث باسم العلامة أو تصفّح حسب الحرف.', 'en' => 'Search by name or browse by letter.']), |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20926 | ['brand_slider', ['title' => ['ar' => 'مختارة', 'en' => 'Selected'], 'style' => 'marquee', 'limit' => 16]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20927 | 'title' => ['ar' => 'علامة الشهر', 'en' => 'Brand of the month'], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20928 | ['brand_story', ['brand_id' => ['brand' => 'first'], 'image' => ['photo' => 'premium'], 'mirror' => 'in_left_to_right', 'eyebrow' => ['ar' => 'علامة الشهر', 'en' => 'Brand of the month'], 'subtitle' => ['ar' => 'اكتب هنا قصة العلامة وما يميزها، واستبدل الصورة بصورة من العلامة نفسها.', 'en' => 'Write the story of the brand here and what sets it apart, and replace the picture with one of the brand’s own.'], 'style' => 'over', 'height' => 520]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20929 | ['brand_showcase', ['brand_id' => ['brand' => 'first'], 'title' => ['ar' => 'من منتجات العلامة', 'en' => 'From this brand'], 'style' => 'grid', 'limit' => 10, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20930 | ['brand_slider', ['title' => ['ar' => 'علامات أخرى', 'en' => 'More brands'], 'style' => 'marquee']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20931 | 'title' => ['ar' => 'المجموعات', 'en' => 'Collections'], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20932 | $heading(['ar' => 'مجموعات اخترناها لك', 'en' => 'Collections chosen for you'], ['ar' => 'ابدأ بما تحب، ودعنا نرتّب لك الباقي.', 'en' => 'Begin with what you love and let us arrange the rest.']), |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20933 | ['interest', ['image' => ['photo' => 'routine', 'cut' => 'phone'], 'title' => ['ar' => 'روتين كامل', 'en' => 'A whole routine'], 'link' => ['to' => 'department', 'of' => 'skin', 'page' => 'skin-care']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20934 | ['interest', ['image' => ['photo' => 'season', 'cut' => 'phone'], 'title' => ['ar' => 'أمسيات الموسم', 'en' => 'Evenings of the season'], 'link' => ['to' => 'page', 'of' => 'season']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20935 | ['interest', ['image' => ['photo' => 'gifts', 'cut' => 'phone'], 'title' => ['ar' => 'هدايا', 'en' => 'Gifts'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20936 | ['interest', ['image' => ['photo' => 'sun', 'cut' => 'phone'], 'title' => ['ar' => 'عناية الصيف', 'en' => 'Summer care'], 'link' => ['to' => 'department', 'of' => 'skin', 'page' => 'skin-care']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20937 | ['interest', ['image' => ['photo' => 'premium', 'cut' => 'phone'], 'title' => ['ar' => 'جمال راقٍ', 'en' => 'Premium beauty'], 'link' => ['to' => 'page', 'of' => 'brand-of-the-month']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20938 | ['interest', ['image' => ['photo' => 'men', 'cut' => 'phone'], 'title' => ['ar' => 'عناية الرجل', 'en' => 'Care for men'], 'link' => ['to' => 'collection', 'of' => 'all']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20939 | 'title' => ['ar' => 'مختارات الموسم', 'en' => 'The season’s picks'], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20940 | ['campaign_takeover', ['image' => ['photo' => 'season'], 'mirror' => 'in_left_to_right', 'title' => ['ar' => 'أمسيات تستحق الجمال', 'en' => 'Evenings worth dressing for'], 'subtitle' => ['ar' => 'عطر دافئ، وإطلالة هادئة، وهدية لمن تحب.', 'en' => 'A warm scent, a calm look and a present for someone you love.'], 'style' => 'open', 'screen_share' => 88, 'overlay' => 25]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20941 | ['message', ['text' => ['ar' => 'عطور المساء', 'en' => 'Evening scents']]], ['message', ['text' => ['ar' => 'إطلالات هادئة', 'en' => 'Quiet looks']]], ['message', ['text' => ['ar' => 'هدايا للأحبة', 'en' => 'Presents for loved ones']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20942 | ['editorial_collection', ['image' => ['photo' => 'fragrance'], 'mirror' => 'in_left_to_right', 'title' => ['ar' => 'عطور المساء', 'en' => 'Evening scents'], 'source' => 'category', 'source_id' => ['category' => 'fragrance'], 'layout' => 'over', 'limit' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20943 | ['editorial_collection', ['image' => ['photo' => 'makeup', 'cut' => 'phone'], 'title' => ['ar' => 'إطلالة هادئة', 'en' => 'A quiet look'], 'source' => 'category', 'source_id' => ['category' => 'makeup'], 'layout' => 'side', 'limit' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20944 | 'title' => ['ar' => 'الهدايا', 'en' => 'Gifts'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 20945 | ['banner_strip', ['image' => ['photo' => 'gifts'], 'mirror' => 'in_left_to_right', 'title' => ['ar' => 'هدية تعبّر عن اهتمامك', 'en' => 'A gift that shows you care'], 'subtitle' => ['ar' => 'عطور وعناية ومكياج، اختر ما يشبه من تحب.', 'en' => 'Fragrance, care and make-up: choose what is most like them.'], 'height' => 440, 'height_mobile' => 480, 'overlay' => 0, 'place' => 'start', 'parallax' => false]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20946 | ['interest_tiles', ['title' => ['ar' => 'لمن الهدية؟', 'en' => 'Who is it for?'], 'style' => 'tiles', 'columns' => 4, 'columns_mobile' => 2, 'height' => 300], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20947 | ['interest', ['image' => ['photo' => 'fragrance', 'cut' => 'phone'], 'title' => ['ar' => 'لمحبي العطور', 'en' => 'Fragrance lovers'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20948 | ['interest', ['image' => ['photo' => 'makeup', 'cut' => 'phone'], 'title' => ['ar' => 'لعشاق المكياج', 'en' => 'Make-up fans'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20949 | ['interest', ['image' => ['photo' => 'personal', 'cut' => 'phone'], 'title' => ['ar' => 'للعناية والاسترخاء', 'en' => 'Care and calm'], 'link' => ['to' => 'category', 'of' => 'body']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20950 | ['interest', ['image' => ['photo' => 'men', 'cut' => 'phone'], 'title' => ['ar' => 'له', 'en' => 'For him'], 'link' => ['to' => 'collection', 'of' => 'all']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20951 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'grid', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 20952 | 'title' => ['ar' => 'دليل اختيار العطر', 'en' => 'Fragrance guide'], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20953 | $opening('fragrance', ['ar' => 'كيف تختار عطرك؟', 'en' => 'How to choose a scent'], ['ar' => 'ابدأ بما تحب من الروائح حولك، ثم امنح العطر وقته قبل أن تقرر.', 'en' => 'Begin with the smells you love around you, then give a scent its time before you decide.']), |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20954 | ['content_columns', ['title' => ['ar' => 'العائلات العطرية ببساطة', 'en' => 'Families of scent made simple'], 'style' => 'line', 'columns' => 4], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20955 | ['column', ['title' => ['ar' => 'زهرية', 'en' => 'Floral'], 'body' => ['ar' => 'ورد وياسمين وزهر برتقال. ناعمة وسهلة في النهار.', 'en' => 'Rose, jasmine and orange blossom. Soft and easy by day.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20956 | ['column', ['title' => ['ar' => 'منعشة', 'en' => 'Fresh'], 'body' => ['ar' => 'حمضيات وأعشاب ونسمة بحر. خفيفة في الأيام الحارة.', 'en' => 'Citrus, herbs and sea air. Light on hot days.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20957 | ['column', ['title' => ['ar' => 'خشبية', 'en' => 'Woody'], 'body' => ['ar' => 'صندل وأرز وباتشولي. هادئة ومناسبة للعمل.', 'en' => 'Sandalwood, cedar and patchouli. Calm, and at home at work.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20958 | ['column', ['title' => ['ar' => 'شرقية', 'en' => 'Oriental'], 'body' => ['ar' => 'عود وعنبر وفانيلا. دافئة للمساء والمناسبات.', 'en' => 'Oud, amber and vanilla. Warm, for evenings and occasions.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20959 | ['routine', ['title' => ['ar' => 'كيف تجرّب عطرًا؟', 'en' => 'How to try a scent'], 'style' => 'cards', 'columns' => 4, 'columns_mobile' => 2], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20960 | ['step', ['title' => ['ar' => 'رشّة واحدة', 'en' => 'One spray'], 'body' => ['ar' => 'على المعصم، من دون فرك.', 'en' => 'On the wrist, without rubbing.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20961 | ['step', ['title' => ['ar' => 'انتظر', 'en' => 'Wait'], 'body' => ['ar' => 'تتغير الرائحة بعد الدقائق الأولى، فلا تستعجل.', 'en' => 'The scent changes after the first minutes, so take your time.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20962 | ['step', ['title' => ['ar' => 'اثنان أو ثلاثة', 'en' => 'Two or three'], 'body' => ['ar' => 'يصعب التمييز بين الروائح إذا جرّبت أكثر من ذلك في المرة الواحدة.', 'en' => 'Any more at once and they are hard to tell apart.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20963 | ['step', ['title' => ['ar' => 'عِش معه يومًا', 'en' => 'Live with it for a day'], 'body' => ['ar' => 'اختر ما يعجبك في آخر اليوم أيضًا.', 'en' => 'Choose the one you still like at the end of the day.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20964 | ['faq', ['eyebrow' => ['ar' => 'دليل العطور', 'en' => 'Fragrance guide'], 'title' => ['ar' => 'أسئلة عن العطور', 'en' => 'Questions about fragrance'], 'style' => 'two_column'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20965 | ['qa', ['question' => ['ar' => 'ما الفرق بين ماء العطر وماء التواليت؟', 'en' => 'What is the difference between eau de parfum and eau de toilette?'], 'answer' => ['ar' => 'في ماء العطر عادةً نسبة أعلى من الزيوت العطرية، فتبدو رائحته أوضح. ماء التواليت أخف.', 'en' => 'Eau de parfum usually holds more scented oil, so it smells fuller. Eau de toilette is lighter.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20966 | ['qa', ['question' => ['ar' => 'أين أحفظ العطر؟', 'en' => 'Where do I keep it?'], 'answer' => ['ar' => 'في مكان بعيد عن الشمس والحرارة، والغطاء محكم.', 'en' => 'Away from sun and heat, with its cap on.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20967 | ['category_showcase', ['category_id' => ['category' => 'fragrance'], 'title' => ['ar' => 'عطور من المتجر', 'en' => 'Fragrance from the shop'], 'banner' => false, 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20968 | 'title' => ['ar' => 'دليل فرش المكياج', 'en' => 'Make-up brush guide'], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20969 | $opening('brushes', ['ar' => 'فرش المكياج: أيها لماذا؟', 'en' => 'Which brush is for what'], ['ar' => 'خمس فرش تكفي للبداية، والباقي بحسب ما تحب.', 'en' => 'Five brushes are enough to begin. The rest is up to you.']), |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20970 | ['content_columns', ['title' => ['ar' => 'فرشاة لكل خطوة', 'en' => 'A brush for each step'], 'style' => 'line', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20971 | ['column', ['title' => ['ar' => 'فرشاة كريم الأساس', 'en' => 'Foundation brush'], 'body' => ['ar' => 'شعيراتها كثيفة ومتراصة. ابدأ من وسط الوجه إلى الخارج.', 'en' => 'Dense and flat. Work from the middle of the face outwards.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20972 | ['column', ['title' => ['ar' => 'فرشاة البودرة', 'en' => 'Powder brush'], 'body' => ['ar' => 'عريضة وناعمة، تكفيها كمية قليلة.', 'en' => 'Wide and soft. A little powder goes a long way.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20973 | ['column', ['title' => ['ar' => 'فرشاة أحمر الخدود', 'en' => 'Blush brush'], 'body' => ['ar' => 'مائلة لتتبع عظمة الخد.', 'en' => 'Angled, to follow the cheekbone.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20974 | ['column', ['title' => ['ar' => 'فرشاة ظلال العيون', 'en' => 'Eyeshadow brush'], 'body' => ['ar' => 'مسطحة لوضع اللون على الجفن.', 'en' => 'Flat, to lay colour on the lid.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20975 | ['column', ['title' => ['ar' => 'فرشاة الدمج', 'en' => 'Blending brush'], 'body' => ['ar' => 'خفيفة ومستديرة، تنعّم الحدود بين الألوان.', 'en' => 'Light and round, to soften the edges between colours.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20976 | ['routine', ['title' => ['ar' => 'كيف تنظف الفرش؟', 'en' => 'How to clean them'], 'style' => 'cards', 'columns' => 4, 'columns_mobile' => 2], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20977 | ['step', ['title' => ['ar' => 'بلّل الأطراف', 'en' => 'Wet the tips'], 'body' => ['ar' => 'بماء فاتر، والمقبض إلى الأعلى.', 'en' => 'With lukewarm water, the handle upwards.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20978 | ['step', ['title' => ['ar' => 'اغسلها بلطف', 'en' => 'Wash gently'], 'body' => ['ar' => 'بقليل من صابون لطيف في راحة اليد.', 'en' => 'With a little mild soap in your palm.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20979 | ['step', ['title' => ['ar' => 'اشطفها', 'en' => 'Rinse'], 'body' => ['ar' => 'حتى يصبح الماء صافيًا.', 'en' => 'Until the water runs clear.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20980 | ['step', ['title' => ['ar' => 'اتركها تجف', 'en' => 'Let them dry'], 'body' => ['ar' => 'مستلقية على منشفة، بعيدًا عن مجفف الشعر.', 'en' => 'Lying on a towel, away from the hair dryer.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20981 | ['category_showcase', ['category_id' => ['category' => 'makeup'], 'title' => ['ar' => 'مكياج من المتجر', 'en' => 'Make-up from the shop'], 'banner' => false, 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20982 | 'title' => ['ar' => 'قصتنا', 'en' => 'Our story'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 20983 | ['split', ['image' => ['photo' => 'glasswall'], 'eyebrow' => ['ar' => 'قصتنا', 'en' => 'Our story'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'body' => ['ar' => 'اكتب هنا كيف بدأ متجرك وما الذي تختاره لزبائنك ولماذا.', 'en' => 'Write here how your shop began, what you choose for your customers and why.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/pages.php` | | |
+| 20984 | ['stats_bar', ['title' => ['ar' => 'المتجر اليوم', 'en' => 'The shop today'], 'columns' => 3, 'style' => 'boxed'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 20985 | ['stat', ['source' => 'products', 'label' => ['ar' => 'منتج', 'en' => 'Products']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 20986 | ['stat', ['source' => 'brands', 'label' => ['ar' => 'علامة تجارية', 'en' => 'Brands'], 'icon' => 'authentic']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 20987 | ['stat', ['source' => 'categories', 'label' => ['ar' => 'قسم', 'en' => 'Categories'], 'icon' => 'gift']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 20988 | $seen = ['recently_viewed', ['title' => ['ar' => 'شاهدتها مؤخرًا', 'en' => 'Recently viewed']]]; |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
+| 20989 | $best = ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 10]]; |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
+| 20990 | 'shop-products' => [$band('glasswall', ['ar' => 'كل المنتجات', 'en' => 'All products'], ['ar' => 'استخدم التصفية لتصل إلى ما يناسبك أسرع.', 'en' => 'Use the filters to reach what suits you sooner.']), ['page_core', ['page_heading' => 'plain', 'columns' => 4]], $seen], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
+| 20991 | 'shop-category' => [['page_core', ['columns' => 4]], ['brand_slider', ['title' => ['ar' => 'تسوّق حسب العلامة', 'en' => 'Shop by brand'], 'style' => 'marquee']], $seen], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
+| 20992 | 'shop-categories' => [$band('silk_sage', ['ar' => 'الأقسام', 'en' => 'Categories'], ['ar' => 'كل ما في المتجر، مرتّبًا.', 'en' => 'Everything in the shop, in order.']), ['page_core', ['page_heading' => 'plain']], $best], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
+| 20993 | 'shop-brands' => [$band('premium', ['ar' => 'العلامات', 'en' => 'Brands'], ['ar' => 'علامات اخترناها لجودتها.', 'en' => 'Brands chosen for their quality.']), ['page_core', ['page_heading' => 'plain']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
+| 20994 | 'shop-brand' => [['page_core', ['columns' => 4]], ['brand_slider', ['title' => ['ar' => 'علامات أخرى', 'en' => 'More brands'], 'style' => 'marquee']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
+| 20995 | 'shop-search' => [['page_core', ['columns' => 4]], ['trending_searches', ['title' => ['ar' => 'يبحث عنه المتسوقون', 'en' => 'What people look for'], 'style' => 'chips']], $best], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
+| 20996 | 'shop-vendors' => [$band('silk', ['ar' => 'المتاجر', 'en' => 'Shops'], ['ar' => 'بائعون يعرضون منتجاتهم لدينا.', 'en' => 'Sellers who offer their products here.']), ['page_core', ['page_heading' => 'plain']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
+| 20997 | 'shop-orders' => [['page_core', []], ['faq', ['title' => ['ar' => 'أسئلة عن الطلبات', 'en' => 'Questions about orders'], 'style' => 'panel'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
+| 20998 | ['qa', ['question' => ['ar' => 'أين أتابع طلبي؟', 'en' => 'Where do I follow my order?'], 'answer' => ['ar' => 'افتح الطلب من هذه الصفحة لترى حالته وكل ما سُجّل عليه.', 'en' => 'Open the order from this page to see where it stands and everything recorded on it.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
+| 20999 | 'shop-contact' => [$band('silk_sage', ['ar' => 'نحن هنا', 'en' => 'We are here'], ['ar' => 'اكتب لنا وسنرد عليك.', 'en' => 'Write to us and we will answer.']), ['page_core', []]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/beauty_house/screens.php` | | |
+| 21000 | ['slide', ['image' => ['picture' => 'wide-sand'], 'eyebrow' => ['ar' => 'لأيامكم الجميلة', 'en' => 'For your beautiful days'], 'title' => ['ar' => 'فرحة تستحق أن تُهدى', 'en' => 'A joy worth giving'], 'button_text' => ['ar' => 'اختر هدية', 'en' => 'Choose a gift'], 'link' => ['to' => 'page', 'of' => 'gifts'], 'align' => 'center', 'overlay' => 60]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 21001 | ['mosaic_tile', ['image' => ['picture' => 'tall-forest'], 'span' => 'large', 'title' => ['ar' => 'هدايا العطور', 'en' => 'Fragrance gifts'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 21002 | ['mosaic_tile', ['image' => ['picture' => 'tall-rose'], 'span' => 'square', 'title' => ['ar' => 'إطلالة المناسبة', 'en' => 'The look of the day'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 21003 | ['mosaic_tile', ['image' => ['picture' => 'tall-sage'], 'span' => 'square', 'title' => ['ar' => 'استعداد هادئ', 'en' => 'A calm beginning'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 21004 | ['mosaic_tile', ['image' => ['picture' => 'wide-ivory'], 'span' => 'wide', 'title' => ['ar' => 'كل الهدايا', 'en' => 'All gifts'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 21005 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'grid', 'limit' => 10, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 21006 | ['clearance_sale', ['title' => ['ar' => 'التصفيات', 'en' => 'Clearance'], 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 21007 | 'header' => ['@announcement' => ['text' => ['ar' => 'اختر هديتك من صفحة الهدايا', 'en' => 'Find a present on the gifts page'], 'link' => ['to' => 'page', 'of' => 'gifts']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/celebration.php` | | |
+| 21008 | ['category_grid', ['title' => ['ar' => 'الأقسام', 'en' => 'Categories'], 'style' => 'circles', 'limit' => 8, 'columns' => 8]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 21009 | ['product_slider', ['title' => ['ar' => 'منتجات مميزة', 'en' => 'Featured products'], 'source' => 'featured', 'style' => 'grid', 'limit' => 10, 'columns' => 5]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 21010 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 21011 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'rail', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 21012 | ['brand_slider', ['title' => ['ar' => 'العلامات التجارية', 'en' => 'Brands'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 21013 | ['product_slider', ['title' => ['ar' => 'الأعلى تقييمًا', 'en' => 'Top rated'], 'source' => 'top_rated', 'style' => 'list', 'limit' => 6]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/classic.php` | | |
+| 21014 | ['slide', ['image' => ['picture' => 'wide-forest'], 'image_mobile' => ['photo' => 'fragrance', 'cut' => 'phone'], 'eyebrow' => ['ar' => 'لافكو فورست', 'en' => 'LAVKOO Forest'], 'title' => ['ar' => 'عمق الطبيعة في عنايتك', 'en' => 'The depth of nature in your care'], 'button_text' => ['ar' => 'ادخل عالمنا', 'en' => 'Step inside'], 'link' => ['to' => 'collection', 'of' => 'all'], 'align' => 'center', 'overlay' => 50]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 21015 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'carousel', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 21016 | ['banner_strip', ['overlay' => 64, 'image' => ['picture' => 'wide-sand'], 'eyebrow' => ['ar' => 'العطور', 'en' => 'Fragrance'], 'title' => ['ar' => 'أثر يبقى بعدك', 'en' => 'A trace that stays'], 'link' => ['to' => 'category', 'of' => 'fragrance'], 'button_text' => ['ar' => 'اكتشف العطور', 'en' => 'Discover fragrance'], 'width' => 'full', 'height' => 460]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 21017 | ['brand_slider', ['title' => ['ar' => 'علاماتنا', 'en' => 'Our brands'], 'style' => 'story', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/forest.php` | | |
+| 21018 | ['slide', ['image' => ['picture' => 'wide-ivory'], 'title' => ['ar' => 'القليل... المنتقى بعناية.', 'en' => 'Less, chosen with care.'], 'subtitle' => ['ar' => 'أساسيات العناية والجمال في مساحة هادئة.', 'en' => 'The essentials of care and beauty, in a quiet place.'], 'button_text' => ['ar' => 'ابدأ من هنا', 'en' => 'Start here'], 'link' => ['to' => 'collection', 'of' => 'featured'], 'text_color' => '#053522', 'overlay' => 0]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
+| 21019 | ['section_heading', ['title' => ['ar' => 'مساحة لما هو أساسي', 'en' => 'Room for the essentials'], 'subtitle' => ['ar' => 'مجموعة صغيرة نبدأ بها، وكل ما تبقى على بعد خطوة.', 'en' => 'A small selection to begin with, and everything else one step away.'], 'size' => 'display', 'alignment' => 'center', 'padding_bottom' => 0]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
+| 21020 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'spotlight', 'limit' => 5, 'heading_style' => 'editorial']], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/pure_ivory.php` | | |
+| 21021 | ['category_grid', ['title' => ['ar' => 'تسوّق حسب القسم', 'en' => 'Shop by category'], 'style' => 'tiles', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
+| 21022 | ['product_slider', ['eyebrow' => ['ar' => 'يختارها زبائننا', 'en' => 'Chosen by our customers'], 'title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail', 'limit' => 10]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
+| 21023 | ['brand_slider', ['title' => ['ar' => 'علامات مختارة', 'en' => 'Featured brands'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
+| 21024 | ['product_slider', ['title' => ['ar' => 'وصل حديثًا', 'en' => 'New arrivals'], 'source' => 'new_arrival', 'style' => 'grid', 'limit' => 8, 'columns' => 4]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/signature_glass.php` | | |
+| 21025 | ['slide', ['image' => ['picture' => 'wide-rose'], 'eyebrow' => ['ar' => 'لطيفة كل يوم', 'en' => 'Gentle every day'], 'title' => ['ar' => 'لحظة لك وحدك', 'en' => 'A moment of your own'], 'subtitle' => ['ar' => 'عناية ناعمة ومكياج بألوان هادئة.', 'en' => 'Soft care and make-up in quiet colours.'], 'button_text' => ['ar' => 'اكتشف المكياج', 'en' => 'Discover make-up'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 21026 | ['slide', ['image' => ['picture' => 'wide-sage'], 'title' => ['ar' => 'بشرة مرتاحة', 'en' => 'Skin at ease'], 'button_text' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 21027 | ['column', ['image' => ['picture' => 'square-makeup'], 'title' => ['ar' => 'مكياج على راحتك', 'en' => 'Make-up at your own pace'], 'body' => ['ar' => 'ابدأ بلون واحد تحبه، ثم أضف ما يكمله.', 'en' => 'Begin with one colour you love, then add what completes it.'], 'button_text' => ['ar' => 'تسوّق المكياج', 'en' => 'Shop make-up'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 21028 | ['column', ['image' => ['picture' => 'square-hair'], 'title' => ['ar' => 'شعر تعتني به', 'en' => 'Hair you look after'], 'body' => ['ar' => 'غسول وبلسم وزيوت تناسب نوع شعرك.', 'en' => 'Shampoo, conditioner and oils for your hair type.'], 'button_text' => ['ar' => 'العناية بالشعر', 'en' => 'Hair care'], 'link' => ['to' => 'category', 'of' => 'hair']]], |  | a shared part of the platform | `app/Services/Theme/Starters/definitions/soft_beauty.php` | | |
+| 21029 | ['split', ['image' => ['picture' => 'wide-rose'], 'eyebrow' => ['ar' => 'الهدايا', 'en' => 'Gifts'], 'title' => ['ar' => 'هدية تعبّر عن اهتمامك', 'en' => 'A gift that shows you care'], 'body' => ['ar' => 'عطور وعناية ومكياج، اختر ما يشبه من تحب.', 'en' => 'Fragrance, care and make-up: choose what is most like them.'], 'button_text' => ['ar' => 'تسوّق الأكثر مبيعًا', 'en' => 'Shop best sellers'], 'link' => ['to' => 'collection', 'of' => 'best_selling']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 21030 | ['interest_tiles', ['title' => ['ar' => 'لمن الهدية؟', 'en' => 'What do they love?'], 'style' => 'tiles', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 21031 | ['interest', ['image' => ['picture' => 'tall-sand'], 'title' => ['ar' => 'لمحبي العطور', 'en' => 'Fragrance lovers'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 21032 | ['interest', ['image' => ['picture' => 'tall-rose'], 'title' => ['ar' => 'لعشاق المكياج', 'en' => 'Make-up fans'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 21033 | ['interest', ['image' => ['picture' => 'tall-sage'], 'title' => ['ar' => 'للعناية والاسترخاء', 'en' => 'Care and calm'], 'link' => ['to' => 'category', 'of' => 'body']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/gifts.php` | | |
+| 21034 | 'title' => ['ar' => 'المساعدة', 'en' => 'Help'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 21035 | ['section_heading', ['title' => ['ar' => 'كيف يمكننا مساعدتك؟', 'en' => 'How can we help?'], 'subtitle' => ['ar' => 'إجابات عن أكثر ما يسأل عنه المتسوقون.', 'en' => 'Answers to what shoppers ask most.'], 'alignment' => 'center', 'padding_bottom' => 8]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 21036 | ['qa', ['question' => ['ar' => 'كيف أتابع طلبي؟', 'en' => 'How do I follow my order?'], 'answer' => ['ar' => 'افتح «طلباتي» في حسابك لترى حالة كل طلب، أو استخدم صفحة تتبع الطلب برقم الطلب ورقم الجوال.', 'en' => 'Open “My orders” in your account to see where each order is, or use the order tracking page with your order number and phone number.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 21037 | ['button', ['title' => ['ar' => 'تصفّح المنتجات', 'en' => 'Browse products'], 'link' => ['to' => 'collection', 'of' => 'all'], 'style' => 'primary']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 21038 | ['button', ['title' => ['ar' => 'كل الأقسام', 'en' => 'All categories'], 'link' => ['to' => 'collection', 'of' => 'all_categories'], 'style' => 'outline']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/help.php` | | |
+| 21039 | 'title' => ['ar' => 'العروض', 'en' => 'Offers'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
+| 21040 | ['clearance_sale', ['title' => ['ar' => 'التصفيات', 'en' => 'Clearance'], 'style' => 'grid']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
+| 21041 | ['product_slider', ['title' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling', 'style' => 'rail']], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/offers.php` | | |
+| 21042 | ['split', ['image' => ['picture' => 'wide-ivory'], 'eyebrow' => ['ar' => 'قصتنا', 'en' => 'Our story'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'body' => ['ar' => 'اكتب هنا كيف بدأ متجرك وما الذي تختاره لزبائنك ولماذا.', 'en' => 'Write here how your shop began, what you choose for your customers and why.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 21043 | ['brand_slider', ['title' => ['ar' => 'علامات نعمل معها', 'en' => 'Brands we carry'], 'style' => 'grid', 'limit' => 12]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/our-story.php` | | |
+| 21044 | 'title' => ['ar' => 'دليل العناية بالبشرة', 'en' => 'Skin care guide'], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 21045 | ['banner_strip', ['overlay' => 58, 'image' => ['picture' => 'wide-sage'], 'eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'عناية بسيطة، خطوة بعد خطوة', 'en' => 'Simple care, one step at a time'], 'height' => 380, 'parallax' => false]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 21046 | ['routine', ['title' => ['ar' => 'روتين الصباح', 'en' => 'Morning routine'], 'style' => 'cards', 'columns' => 4], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 21047 | ['step', ['title' => ['ar' => 'التنظيف', 'en' => 'Cleanse'], 'body' => ['ar' => 'ابدأ بغسول يناسب نوع بشرتك.', 'en' => 'Start with a cleanser that suits your skin type.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 21048 | ['step', ['title' => ['ar' => 'التونر', 'en' => 'Tone'], 'body' => ['ar' => 'مرّره بلطف على بشرة نظيفة.', 'en' => 'Pass it gently over clean skin.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 21049 | ['step', ['title' => ['ar' => 'الترطيب', 'en' => 'Moisturise'], 'body' => ['ar' => 'وزّع المرطب على الوجه والعنق.', 'en' => 'Spread your moisturiser over face and neck.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 21050 | ['step', ['title' => ['ar' => 'واقي الشمس', 'en' => 'Sunscreen'], 'body' => ['ar' => 'اجعله آخر خطوة قبل الخروج.', 'en' => 'Make it the last step before you go out.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 21051 | ['content_columns', ['title' => ['ar' => 'قبل أن تختار', 'en' => 'Before you choose'], 'style' => 'card', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 21052 | ['column', ['title' => ['ar' => 'اعرف نوع بشرتك', 'en' => 'Know your skin type'], 'body' => ['ar' => 'دهنية أو جافة أو مختلطة أو حساسة: نوع البشرة هو أول ما يحدد اختيارك.', 'en' => 'Oily, dry, combination or sensitive: your skin type is the first thing that guides a choice.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 21053 | ['column', ['title' => ['ar' => 'جرّب على مساحة صغيرة', 'en' => 'Try a small area first'], 'body' => ['ar' => 'اختبر المنتج الجديد على جزء صغير من البشرة قبل استخدامه على الوجه.', 'en' => 'Test a new product on a small patch before using it on your face.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 21054 | ['column', ['title' => ['ar' => 'اقرأ المكونات', 'en' => 'Read the ingredients'], 'body' => ['ar' => 'تجد مكونات كل منتج وطريقة استخدامه في صفحته متى وفرها البائع.', 'en' => 'Each product page lists its ingredients and directions where the seller provides them.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/pages/skin-care-guide.php` | | |
+| 21055 | 'title' => ['ar' => 'شريط إعلان', 'en' => 'Announcement'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21056 | 'section' => ['announcement_bar', ['text' => ['ar' => 'عناية وجمال من علامات تعرفها، في مكان واحد', 'en' => 'Beauty and care from brands you know, in one place'], 'link' => ['to' => 'collection', 'of' => 'all_brands']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21057 | 'title' => ['ar' => 'واجهة بشريحتين', 'en' => 'First screen with two slides'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21058 | ['slide', ['image' => ['picture' => 'wide-forest'], 'title' => ['ar' => 'جمال منتقى... عناية أرقى.', 'en' => 'Curated Beauty. Elevated Care.'], 'subtitle' => ['ar' => 'عناية ومكياج وعطور من علامات مختارة.', 'en' => 'Care, make-up and fragrance from selected brands.'], 'button_text' => ['ar' => 'تسوّق الآن', 'en' => 'Shop now'], 'link' => ['to' => 'collection', 'of' => 'all']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21059 | ['slide', ['image' => ['picture' => 'wide-sage'], 'eyebrow' => ['ar' => 'العناية بالبشرة', 'en' => 'Skin care'], 'title' => ['ar' => 'روتين هادئ يبدأ من هنا', 'en' => 'A calm routine starts here'], 'button_text' => ['ar' => 'اكتشف العناية بالبشرة', 'en' => 'Discover skin care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21060 | 'title' => ['ar' => 'مجموعات الجمال', 'en' => 'Beauty collections'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21061 | 'section' => ['interest_tiles', ['eyebrow' => ['ar' => 'مجموعات الجمال', 'en' => 'Beauty collections'], 'title' => ['ar' => 'اختر ما يهمك اليوم', 'en' => 'Choose what matters today'], 'style' => 'tiles', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21062 | ['interest', ['image' => ['picture' => 'tall-sage'], 'title' => ['ar' => 'عناية يومية', 'en' => 'Everyday care'], 'link' => ['to' => 'category', 'of' => 'skin']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21063 | ['interest', ['image' => ['picture' => 'tall-rose'], 'title' => ['ar' => 'إطلالة المساء', 'en' => 'An evening look'], 'link' => ['to' => 'category', 'of' => 'makeup']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21064 | ['interest', ['image' => ['picture' => 'tall-sand'], 'title' => ['ar' => 'عطور تبقى في الذاكرة', 'en' => 'Fragrance to remember'], 'link' => ['to' => 'category', 'of' => 'fragrance']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21065 | 'title' => ['ar' => 'لافتة قصصية', 'en' => 'Editorial banner'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21066 | ['split', ['image' => ['picture' => 'wide-ivory'], 'eyebrow' => ['ar' => 'من لافكو', 'en' => 'From LAVKOO'], 'title' => ['ar' => 'خذ وقتك مع ما تحب', 'en' => 'Take your time with what you love'], 'body' => ['ar' => 'نجمع لك العناية والمكياج والعطور في مكان واحد، لتختار بهدوء ما يناسبك.', 'en' => 'Care, make-up and fragrance in one place, so you can choose what suits you calmly.'], 'button_text' => ['ar' => 'اقرأ قصتنا', 'en' => 'Read our story'], 'link' => ['to' => 'page', 'of' => 'our-story']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21067 | 'title' => ['ar' => 'خطوات العناية', 'en' => 'Steps of care'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21068 | 'section' => ['routine', ['eyebrow' => ['ar' => 'دليل العناية', 'en' => 'Care guide'], 'title' => ['ar' => 'ثلاث خطوات كل مساء', 'en' => 'Three steps every evening'], 'style' => 'cards', 'columns' => 3], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21069 | ['step', ['title' => ['ar' => 'نظّف', 'en' => 'Cleanse'], 'body' => ['ar' => 'أزل المكياج وواقي الشمس بلطف.', 'en' => 'Take off make-up and sunscreen gently.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21070 | ['step', ['title' => ['ar' => 'اعتنِ', 'en' => 'Treat'], 'body' => ['ar' => 'اختر ما يناسب حاجة بشرتك.', 'en' => 'Choose what your skin needs.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21071 | ['step', ['title' => ['ar' => 'رطّب', 'en' => 'Moisturise'], 'body' => ['ar' => 'اختم بمرطب يناسب نوع بشرتك.', 'en' => 'Finish with a moisturiser that suits your skin type.']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21072 | 'title' => ['ar' => 'تبويبات المنتجات', 'en' => 'Product tabs'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21073 | 'section' => ['product_tabs', ['title' => ['ar' => 'اختيارات المتجر', 'en' => 'Picked for you'], 'style' => 'rail'], [ |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21074 | ['tab', ['label' => ['ar' => 'الأكثر مبيعًا', 'en' => 'Best sellers'], 'source' => 'best_selling']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21075 | ['tab', ['label' => ['ar' => 'مختارات', 'en' => 'Featured'], 'source' => 'featured']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21076 | 'title' => ['ar' => 'مزايا التسوق', 'en' => 'Shopping with us'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21077 | ['usp', ['icon' => 'support', 'title' => ['ar' => 'نحن هنا للمساعدة', 'en' => 'Here to help'], 'subtitle' => ['ar' => 'راسلنا متى احتجت إلينا', 'en' => 'Write to us whenever you need us']]], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21078 | 'title' => ['ar' => 'النشرة البريدية', 'en' => 'Newsletter'], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21079 | 'section' => ['newsletter', ['title' => ['ar' => 'جديدنا في بريدك', 'en' => 'What is new, in your inbox'], 'subtitle' => ['ar' => 'اشترك ليصلك جديد المتجر وعروضه.', 'en' => 'Subscribe for new arrivals and offers.'], 'style' => 'panel']], |  | a shared part of the platform | `app/Services/Theme/Starters/parts.php` | | |
+| 21080 | 'skincare' => ['tone' => 'light', 'component' => 'hero_banner', 'ar' => 'عبوات عناية بالبشرة على قاعدة حجرية بين أوراق خضراء', 'en' => 'Skin care bottles on a stone base among green leaves'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21081 | 'makeup' => ['tone' => 'light', 'component' => 'hero_banner', 'ar' => 'أقلام حمرة وعلب بودرة على خلفية وردية', 'en' => 'Lipsticks and powder compacts on a rose ground'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21082 | 'fragrance' => ['tone' => 'dark', 'component' => 'hero_banner', 'ar' => 'زجاجتا عطر على قواعد خضراء داكنة', 'en' => 'Two perfume bottles on deep green stands'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21083 | 'haircare' => ['tone' => 'light', 'component' => 'editorial_collection', 'ar' => 'عبوات عناية بالشعر أمام خلفية بلون الميرمية', 'en' => 'Hair care bottles before a sage wall'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21084 | 'personal' => ['tone' => 'light', 'component' => 'promotional_banner', 'ar' => 'مناشف بيضاء وصابون وعبوات عناية بالجسم', 'en' => 'White towels, soap and body care bottles'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21085 | 'wellness' => ['tone' => 'light', 'component' => 'promotional_banner', 'ar' => 'شمعة مضاءة وأحجار ملساء وزجاجة داكنة', 'en' => 'A lit candle, smooth stones and a dark bottle'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21086 | 'premium' => ['tone' => 'dark', 'component' => 'editorial_collection', 'ar' => 'كريم وسيروم على رخام أمام قوس بلون الشمبانيا', 'en' => 'Cream and serum on marble before a champagne arch'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21087 | 'gifts' => ['tone' => 'light', 'component' => 'banner_mosaic', 'ar' => 'علب هدايا بشرائط وزجاجة عطر', 'en' => 'Gift boxes with ribbons and a perfume bottle'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21088 | 'season' => ['tone' => 'dark', 'component' => 'campaign_takeover', 'ar' => 'فانوسان ذهبيان وزجاجة عطر في إضاءة مسائية', 'en' => 'Two golden lanterns and a perfume bottle in evening light'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21089 | 'routine' => ['tone' => 'light', 'component' => 'routine', 'ar' => 'أربع عبوات عناية على قواعد متدرجة', 'en' => 'Four care bottles on rising stands'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21090 | 'sun' => ['tone' => 'light', 'component' => 'split_banner', 'ar' => 'عبوتا عناية صيفية بين أوراق خضراء', 'en' => 'Two summer care bottles among green leaves'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21091 | 'men' => ['tone' => 'dark', 'component' => 'promotional_banner', 'ar' => 'مجموعة عناية رجالية بعبوات داكنة', 'en' => 'A care set for men in dark bottles'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21092 | 'brushes' => ['tone' => 'light', 'component' => 'split_banner', 'ar' => 'فرش مكياج في كوب أخضر وأقلام حمرة', 'en' => 'Make-up brushes in a green cup beside lipsticks'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21093 | 'glasswall' => ['tone' => 'light', 'component' => 'banner_strip', 'cuts' => ['desktop', 'phone'], 'ar' => 'ألواح زجاجية متداخلة وكرات ملونة', 'en' => 'Overlapping glass panes and coloured spheres'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21094 | 'silk' => ['tone' => 'light', 'component' => 'banner_strip', 'cuts' => ['desktop', 'phone'], 'ar' => 'طيات قماش عاجية', 'en' => 'Folds of ivory cloth'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21095 | 'silk_forest' => ['tone' => 'dark', 'component' => 'banner_strip', 'cuts' => ['desktop', 'phone'], 'ar' => 'طيات قماش خضراء داكنة', 'en' => 'Folds of deep green cloth'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21096 | 'silk_rose' => ['tone' => 'light', 'component' => 'banner_strip', 'cuts' => ['desktop', 'phone'], 'ar' => 'طيات قماش وردية', 'en' => 'Folds of rose cloth'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21097 | 'silk_sage' => ['tone' => 'light', 'component' => 'banner_strip', 'cuts' => ['desktop', 'phone'], 'ar' => 'طيات قماش بلون الميرمية', 'en' => 'Folds of sage cloth'], |  | a shared part of the platform | `app/Services/Theme/Studio/ReadyPictures.php` | | |
+| 21098 | 'title' => 'جمال منتقى... عناية أرقى.', 'title_en' => 'Curated Beauty. Elevated Care.', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
+| 21099 | 'button_text' => 'تسوّق الآن', 'button_text_en' => 'Shop now', 'link' => '/products', 'align' => 'end', |  | a shared part of the platform | `app/Services/Theme/ThemePortabilityService.php` | | |
+| 21100 | return $locale === 'ar' ? str_replace(',', '،', $written) : $written; |  | a shared part of the platform | `app/Utils/language.php` | | |
+| 21101 | /** How long somebody still has to wait, as the reader says it: "دقيقتين 5 ثواني". The shop's Arabic is called `sa`, which is Sanskrit to the library that writes the times. */ |  | a shared part of the platform | `app/Utils/language.php` | | |
+| 21102 | return implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_filter($facts, static fn (string\|int\|float\|null $fact): bool => trim((string) $fact) !== '')); |  | a shared part of the platform | `app/Utils/language.php` | | |
+| 21103 | default => Session::get('direction') === 'rtl' ? '، ' : ', ', |  | a shared part of the platform | `app/Utils/language.php` | | |
+| 21104 | Session::get('direction') === 'rtl' => '؟', |  | a shared part of the platform | `app/Utils/language.php` | | |
+| 21105 | return preg_replace('/[\s?؟.!:]+$/u', '', (string) $question) . $mark; |  | a shared part of the platform | `app/Utils/language.php` | | |
+| 21106 | /** The word beside a number in the form its language asks for: "أيام" beside 5, "يومًا" beside 14, "day" beside 1. */ |  | a shared part of the platform | `app/Utils/language.php` | | |
+| 21107 | /** The number and its word: "5 أيام", "14 يومًا", "1 day". Arabic says one and two with the word alone and writes no figure: "يوم واحد", "يومين". */ |  | a shared part of the platform | `app/Utils/language.php` | | |
+| 21108 | $isFeminine = str_ends_with($forms[0], 'ة'); |  | a shared part of the platform | `app/Utils/language.php` | | |
+| 21109 | $dual = in_array($of, ['second', 'minute', 'hour', 'day', 'week', 'month', 'time'], true) ? 'ين' : 'ان'; |  | a shared part of the platform | `app/Utils/language.php` | | |
+| 21110 | return $count == 1 ? $forms[0] . "\u{00A0}" . ($isFeminine ? 'واحدة' : 'واحد') : ($isFeminine ? mb_substr($forms[0], 0, -1) . 'ت' : $forms[0]) . $dual; |  | a shared part of the platform | `app/Utils/language.php` | | |
+| 21111 | 'label_ar' => 'أوتو', |  | a shared part of the platform | `config/fulfillment.php` | | |
+| 21112 | 'label_ar' => 'بوسطة', |  | a shared part of the platform | `config/fulfillment.php` | | |
+| 21113 | 'label_ar' => 'فلكستوك', |  | a shared part of the platform | `config/fulfillment.php` | | |
+| 21114 | 'label_ar' => 'مايلرز', |  | a shared part of the platform | `config/fulfillment.php` | | |
+| 21115 | 'label_ar' => 'أرامكس', |  | a shared part of the platform | `config/fulfillment.php` | | |
+| 21116 | "ar": "المدينة أو القرية", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21117 | "ar": "الحي", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21118 | "ar": "الشارع", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21119 | "ar": "المبنى", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21120 | "ar": "الطابق", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21121 | "ar": "الشقة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21122 | "ar": "علامة مميزة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21123 | "ar": "وصف الموقع", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21124 | "ar": "الموقع على الخريطة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21125 | "ar": "الرمز البريدي", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21126 | "ar": "المنطقة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21127 | "ar": "المحافظة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21128 | "ar": "رقم المبنى", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21129 | "ar": "العنوان الوطني المختصر", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21130 | "ar": "الإمارة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21131 | "ar": "المجتمع السكني", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21132 | "ar": "المدينة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21133 | "ar": "المبنى أو الفيلا", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21134 | "ar": "المدينة أو الموقع", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21135 | "ar": "القطعة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21136 | "ar": "الجادة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21137 | "ar": "المنزل أو المبنى", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21138 | "ar": "البلدية", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21139 | "ar": "رقم المنطقة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21140 | "ar": "رقم الشارع أو اسمه", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21141 | "ar": "المجمع", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21142 | "ar": "الطريق", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21143 | "ar": "المبنى أو المنزل", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21144 | "ar": "الولاية", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21145 | "ar": "المركز أو القسم", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21146 | "ar": "الحي أو المنطقة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21147 | "ar": "الناحية", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21148 | "ar": "القضاء", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21149 | "ar": "الحي أو المحلة", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21150 | "ar": "الزقاق", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21151 | "ar": "رقم الدار أو المبنى", |  | a shared part of the platform | `database/data/geography/templates.json` | | |
+| 21152 | *      category / ar: "منتجات {category_name} \| {store_name}" |  | a shared part of the platform | `database/installation-tables/2026_08_08_000007_create_seo_templates_table.php` | | |
+| 21153 | * Seeds "الثيم الأساسي" — a system theme whose draft mirrors the hardcoded default home, section by |  | a shared part of the platform | `database/installation-tables/2026_08_21_000001_seed_base_storefront_theme.php` | | |
+| 21154 | 'name'        => 'الثيم الأساسي', |  | a shared part of the platform | `database/installation-tables/2026_08_21_000001_seed_base_storefront_theme.php` | | |
+| 21155 | 'description' => 'نسخة قابلة للتعديل من الواجهة الحالية للمتجر — عدّل عليها وابنِ على أساسها.', |  | a shared part of the platform | `database/installation-tables/2026_08_21_000001_seed_base_storefront_theme.php` | | |
+| 21156 | ['product_slider', ['source' => 'featured', 'title' => 'منتجات مميزة', 'limit' => 10]], |  | a shared part of the platform | `database/installation-tables/2026_08_21_000001_seed_base_storefront_theme.php` | | |
+| 21157 | ['category_grid',  ['title' => 'تسوق حسب الفئة', 'limit' => 12]], |  | a shared part of the platform | `database/installation-tables/2026_08_21_000001_seed_base_storefront_theme.php` | | |
+| 21158 | ['product_slider', ['source' => 'new_arrival', 'title' => 'وصل حديثاً', 'limit' => 10]], |  | a shared part of the platform | `database/installation-tables/2026_08_21_000001_seed_base_storefront_theme.php` | | |
+| 21159 | ['brand_slider',   ['title' => 'الماركات', 'limit' => 15]], |  | a shared part of the platform | `database/installation-tables/2026_08_21_000001_seed_base_storefront_theme.php` | | |
+| 21160 | 'skin-care' => ['en' => 'Skin care', 'ar' => 'العناية بالبشرة', 'picture' => 'skincare', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21161 | ['Moisturising cream', 'كريم مرطب', 45, ['50 ml', '100 ml']], ['Face serum', 'سيروم للوجه', 95, ['30 ml', '50 ml']], ['Gentle cleanser', 'غسول لطيف', 38, ['150 ml', '250 ml']], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21162 | ['Toner', 'تونر', 42, ['200 ml']], ['Eye cream', 'كريم للعينين', 78, ['15 ml']], ['Clay mask', 'قناع الطين', 55, ['75 ml', '150 ml']], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21163 | 'sun-care' => ['en' => 'Sun care', 'ar' => 'العناية من الشمس', 'picture' => 'sun', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21164 | ['Sun cream', 'كريم للشمس', 65, ['50 ml', '100 ml']], ['After sun lotion', 'لوشن بعد الشمس', 48, ['200 ml']], ['Sun stick', 'ستيك للشمس', 52, ['20 g']], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21165 | 'make-up' => ['en' => 'Make-up', 'ar' => 'المكياج', 'picture' => 'makeup', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21166 | ['Lipstick', 'أحمر شفاه', 49, []], ['Blusher', 'أحمر خدود', 58, []], ['Foundation', 'كريم أساس', 89, []], ['Mascara', 'ماسكارا', 62, []], ['Nail polish', 'طلاء أظافر', 22, []], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21167 | 'fragrance' => ['en' => 'Fragrance', 'ar' => 'العطور', 'picture' => 'fragrance', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21168 | ['Eau de parfum', 'ماء عطر', 220, ['50 ml', '100 ml']], ['Body mist', 'بخاخ معطر للجسم', 65, ['250 ml']], ['Home fragrance', 'معطر للمنزل', 75, ['500 ml']], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21169 | 'hair-care' => ['en' => 'Hair care', 'ar' => 'العناية بالشعر', 'picture' => 'haircare', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21170 | ['Shampoo', 'شامبو', 35, ['250 ml', '400 ml', '700 ml']], ['Conditioner', 'بلسم', 36, ['250 ml', '400 ml']], ['Hair oil', 'زيت للشعر', 54, ['100 ml']], ['Hair mask', 'قناع للشعر', 60, ['300 ml']], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21171 | 'body-care' => ['en' => 'Body care', 'ar' => 'العناية بالجسم', 'picture' => 'personal', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21172 | ['Body lotion', 'لوشن للجسم', 40, ['250 ml', '400 ml']], ['Hand cream', 'كريم لليدين', 25, ['75 ml']], ['Bath soap', 'صابون للاستحمام', 18, ['100 g', '3 x 100 g']], ['Body scrub', 'مقشر للجسم', 47, ['200 ml']], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21173 | 'men' => ['en' => 'For men', 'ar' => 'للرجال', 'picture' => 'men', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21174 | ['Beard oil', 'زيت للحية', 58, ['30 ml']], ['Shaving foam', 'رغوة حلاقة', 28, ['200 ml']], ['Face wash for men', 'غسول وجه للرجال', 39, ['150 ml']], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21175 | 'tools-and-gifts' => ['en' => 'Tools and gifts', 'ar' => 'الأدوات والهدايا', 'picture' => 'gifts', 'goods' => [ |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21176 | ['Brush set', 'طقم فرش', 110, []], ['Gift box', 'علبة هدايا', 180, []], ['Pocket mirror', 'مرآة صغيرة', 20, []], ['Hair brush', 'فرشاة شعر', 32, []], |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21177 | 'Amberleaf' => 'أمبرليف', 'Bayt Zahra' => 'بيت زهرة', 'Cedarline' => 'سيدرلاين', 'Dunebloom' => 'ديونبلوم', 'Elvane' => 'إلفين', 'Fernwell' => 'فيرنويل', 'Glowmere' => 'غلومير', 'Halcyra' => 'هالسيرا', |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21178 | 'Irisée Lane' => 'إيريزيه لين', 'Jasmora' => 'جاسمورا', 'Kohlune' => 'كوهلون', 'Lunara Bay' => 'لونارا باي', 'Mirwa' => 'ميروى', 'Nerolis' => 'نيروليس', 'Oasette' => 'أوازيت', 'Petalune' => 'بيتالون', |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21179 | 'Quillaia' => 'كويلايا', 'Rimal Rose' => 'رمال روز', 'Sahlab & Co' => 'سحلب وشركاه', 'Tamrine' => 'تمرين', 'Umbra Silk' => 'أمبرا سيلك', 'Velouria' => 'فيلوريا', 'Wardia' => 'وردية', 'Zahrelle' => 'زهريل', |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21180 | 'Aloe' => 'الصبار', 'Rose water' => 'ماء الورد', 'Oat milk' => 'حليب الشوفان', 'Honey' => 'العسل', 'Green tea' => 'الشاي الأخضر', 'Argan' => 'الأرغان', 'Cotton' => 'القطن', 'Jasmine' => 'الياسمين', |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21181 | 'Olive' => 'الزيتون', 'Lavender' => 'اللافندر', 'Almond' => 'اللوز', 'Coconut' => 'جوز الهند', 'Musk' => 'المسك', 'Amber' => 'العنبر', 'Vanilla' => 'الفانيلا', 'Mint' => 'النعناع', |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21182 | 'Salma' => 'سلمى', 'Huda' => 'هدى', 'Rana' => 'رنا', 'Layan' => 'ليان', 'Dana' => 'دانة', 'Maha' => 'مها', 'Nour' => 'نور', 'Yara' => 'يارا', 'Omar' => 'عمر', 'Karim' => 'كريم', 'Sami' => 'سامي', 'Tariq' => 'طارق', 'Ziad' => 'زياد', 'Fahad' => 'فهد', 'Majed' => 'ماجد', 'Hani' => 'هاني', |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21183 | public const FAMILY_NAMES = ['Testani' => 'تستاني', 'Mithali' => 'المثالي', 'Tajribi' => 'التجريبي', 'Namuthaji' => 'النموذجي', 'Khayali' => 'الخيالي', 'Iftiradi' => 'الافتراضي']; |  | a shared part of the platform | `database/seeders/TestWorld/Goods.php` | | |
+| 21184 | $arabicName = "{$shelf['arabic']} " . Goods::LINES[$line] . ' من ' . Goods::BRANDS[$brand] . " {$number}"; |  | a shared part of the platform | `database/seeders/TestWorld/MarketGoods.php` | | |
+| 21185 | $this->stage->inArabic(type: self::PRODUCT, id: $id, words: ['name' => $arabicName, 'description' => "<p>{$arabicName}. منتج تجريبي باسم مبتكر، ولا يوعد عنه بشيء.</p>"]); |  | a shared part of the platform | `database/seeders/TestWorld/MarketGoods.php` | | |
+| 21186 | $this->stage->inArabic(type: 'App\Models\Shop', id: $shop, words: ['name' => 'متجر ' . Goods::BRANDS[$brand] . " {$number} {$market->arabicName}"]); |  | a shared part of the platform | `database/seeders/TestWorld/MarketPeople.php` | | |
+| 21187 | 'towns' => ['Riyadh' => 'الرياض', 'Jeddah' => 'جدة', 'Dammam' => 'الدمام', 'Madinah' => 'المدينة المنورة', 'Abha' => 'أبها']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
+| 21188 | 'towns' => ['Abu Dhabi' => 'أبوظبي', 'Dubai' => 'دبي', 'Sharjah' => 'الشارقة', 'Al Ain' => 'العين', 'Ajman' => 'عجمان']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
+| 21189 | 'towns' => ['Kuwait City' => 'مدينة الكويت', 'Hawalli' => 'حولي', 'Salmiya' => 'السالمية', 'Farwaniya' => 'الفروانية', 'Jahra' => 'الجهراء']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
+| 21190 | 'towns' => ['Doha' => 'الدوحة', 'Al Rayyan' => 'الريان', 'Al Wakrah' => 'الوكرة', 'Al Khor' => 'الخور', 'Lusail' => 'لوسيل']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
+| 21191 | 'towns' => ['Manama' => 'المنامة', 'Muharraq' => 'المحرق', 'Riffa' => 'الرفاع', 'Isa Town' => 'مدينة عيسى', 'Sitra' => 'سترة']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
+| 21192 | 'towns' => ['Muscat' => 'مسقط', 'Salalah' => 'صلالة', 'Sohar' => 'صحار', 'Nizwa' => 'نزوى', 'Sur' => 'صور']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
+| 21193 | 'towns' => ['Cairo' => 'القاهرة', 'Alexandria' => 'الإسكندرية', 'Giza' => 'الجيزة', 'Mansoura' => 'المنصورة', 'Aswan' => 'أسوان']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
+| 21194 | 'towns' => ['Damascus' => 'دمشق', 'Aleppo' => 'حلب', 'Homs' => 'حمص', 'Latakia' => 'اللاذقية', 'Hama' => 'حماة']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
+| 21195 | 'towns' => ['Baghdad' => 'بغداد', 'Basra' => 'البصرة', 'Mosul' => 'الموصل', 'Erbil' => 'أربيل', 'Najaf' => 'النجف']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
+| 21196 | 'towns' => ['Milano' => 'ميلانو', 'Roma' => 'روما', 'Torino' => 'تورينو', 'Bologna' => 'بولونيا', 'Napoli' => 'نابولي']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
+| 21197 | 'towns' => ['Paris' => 'باريس', 'Lyon' => 'ليون', 'Marseille' => 'مرسيليا', 'Nice' => 'نيس', 'Lille' => 'ليل']], |  | a shared part of the platform | `database/seeders/TestWorld/MarketProfile.php` | | |
+| 21198 | private const OCCASIONS = ['Eid gifts' => 'هدايا العيد', 'Summer care' => 'عناية الصيف', 'Autumn evenings' => 'أمسيات الخريف', 'Winter comfort' => 'دفء الشتاء', 'National day' => 'اليوم الوطني']; |  | a shared part of the platform | `database/seeders/TestWorld/MarketPromotions.php` | | |
+| 21199 | $said = ['Arrived on time.', 'الرائحة لطيفة.', 'The size is as written.', 'وصل الطلب كاملًا.', 'I ordered it again.', 'التغليف جيد.']; |  | a shared part of the platform | `database/seeders/TestWorld/MarketPromotions.php` | | |
+| 21200 | foreach (['Size' => 'المقاس', 'Colour' => 'اللون'] as $name => $arabic) { |  | a shared part of the platform | `database/seeders/TestWorld/PlatformWorld.php` | | |
+| 21201 | bold: "عريض", italic: "مائل", underline: "تحته خط", strikethrough: "يتوسطه خط", subscript: "نص سفلي", superscript: "نص علوي", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21202 | clear: "مسح التنسيق", height: "ارتفاع السطر", name: "نوع الخط", size: "حجم الخط", sizeunit: "وحدة حجم الخط", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21203 | resizeFull: "الحجم الكامل", resizeHalf: "نصف الحجم", resizeQuarter: "ربع الحجم", resizeNone: "الحجم الأصلي", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21204 | floatLeft: "إلى اليسار", floatRight: "إلى اليمين", floatNone: "بلا محاذاة", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21205 | shapeRounded: "الشكل: زوايا مستديرة", shapeCircle: "الشكل: دائرة", shapeThumbnail: "الشكل: صورة مصغّرة", shapeNone: "الشكل: بلا إطار", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21206 | maximumFileSize: "الحد الأقصى لحجم الملف", maximumFileSizeError: "تجاوز الملف الحد الأقصى للحجم.", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21207 | video: "فيديو", videoLink: "رابط الفيديو", insert: "إدراج فيديو", url: "رابط الفيديو", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21208 | providers: "(YouTube، Google Drive، Vimeo، Vine، Instagram، DailyMotion، Youku، Peertube)", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21209 | link: "رابط", insert: "إدراج رابط", unlink: "إزالة الرابط", edit: "تعديل", textToDisplay: "النص الظاهر", url: "العنوان الذي يفتحه الرابط", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21210 | openInNewWindow: "فتح في نافذة جديدة", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21211 | table: "جدول", addRowAbove: "إضافة صف أعلاه", addRowBelow: "إضافة صف أسفله", addColLeft: "إضافة عمود إلى اليسار", addColRight: "إضافة عمود إلى اليمين", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21212 | hr: { insert: "إدراج خط أفقي" }, |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21213 | style: "نمط النص", p: "عادي", blockquote: "اقتباس", pre: "شيفرة", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21214 | h1: "عنوان 1", h2: "عنوان 2", h3: "عنوان 3", h4: "عنوان 4", h5: "عنوان 5", h6: "عنوان 6", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21215 | lists: { unordered: "قائمة نقطية", ordered: "قائمة مرقمة" }, |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21216 | options: { help: "مساعدة", fullscreen: "ملء الشاشة", codeview: "عرض الشيفرة" }, |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21217 | paragraph: "فقرة", outdent: "إنقاص المسافة البادئة", indent: "زيادة المسافة البادئة", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21218 | left: "محاذاة إلى اليسار", center: "توسيط", right: "محاذاة إلى اليمين", justify: "ضبط السطر", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21219 | recent: "آخر لون مستخدم", more: "ألوان أخرى", background: "لون الخلفية", foreground: "لون النص", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21220 | transparent: "شفاف", setTransparent: "بلا لون", reset: "إعادة", resetToDefault: "اللون الافتراضي", cpSelect: "اختيار", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21221 | shortcuts: "اختصارات لوحة المفاتيح", close: "إغلاق", action: "الإجراء", extraKeys: "مفاتيح إضافية", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21222 | textFormatting: "تنسيق النص", paragraphFormatting: "تنسيق الفقرة", documentStyle: "نمط المستند", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21223 | escape: "إلغاء", insertParagraph: "إدراج فقرة", undo: "التراجع عن آخر أمر", redo: "إعادة آخر أمر", tab: "إضافة مسافة بادئة", untab: "إزالة المسافة البادئة", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21224 | bold: "جعل النص عريضًا", italic: "جعل النص مائلًا", underline: "وضع خط تحت النص", strikethrough: "وضع خط وسط النص", removeFormat: "مسح التنسيق", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21225 | justifyLeft: "محاذاة إلى اليسار", justifyCenter: "توسيط", justifyRight: "محاذاة إلى اليمين", justifyFull: "ضبط السطر", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21226 | insertUnorderedList: "قائمة نقطية", insertOrderedList: "قائمة مرقمة", outdent: "إنقاص المسافة البادئة للفقرة", indent: "زيادة المسافة البادئة للفقرة", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21227 | formatPara: "تحويل الفقرة إلى نص عادي", formatH1: "تحويل الفقرة إلى عنوان 1", formatH2: "تحويل الفقرة إلى عنوان 2", formatH3: "تحويل الفقرة إلى عنوان 3", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21228 | formatH4: "تحويل الفقرة إلى عنوان 4", formatH5: "تحويل الفقرة إلى عنوان 5", formatH6: "تحويل الفقرة إلى عنوان 6", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21229 | insertHorizontalRule: "إدراج خط أفقي", "linkDialog.show": "إظهار نافذة الرابط", |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21230 | history: { undo: "تراجع", redo: "إعادة" }, |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21231 | specialChar: { specialChar: "رموز خاصة", select: "اختيار رمز خاص" }, |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21232 | output: { noSelection: "لم يُحدَّد شيء" }, |  | a shared part of the platform | `resources/assets/backend/libs/summernote/lang/summernote-ar-AR.js` | | |
+| 21233 | const ALSO_CALLED = { ar: { ps: "فلسطين" } }; |  | a shared part of the platform | `resources/assets/backend/words-of-borrowed-parts.js` | | |
+| 21234 | // A name is found without the marks that are seldom typed: «الامارات» finds «الإمارات». |  | a shared part of the platform | `resources/assets/backend/words-of-borrowed-parts.js` | | |
+| 21235 | // A figure is an island in its line. Its first letter says which way the island reads, so "SAR 12.50" stays as it is and "13 يوليو 2026" is not turned round. |  | a shared part of the platform | `resources/assets/lavkoo-panels/_parts.scss` | | |
+| 21236 | const UNITS = [[/hour\|\bhrs?\b\|ساع/i, 1 / 24], [/week\|[أا]سبوع\|[أا]سابيع/i, 7], [/month\|شهر\|[أا]شهر\|شهور/i, 30]]; |  | a shared part of the platform | `resources/assets/lavkoo-panels/areas/delivery.js` | | |
+| 21237 | const numbers = (said.replace(/[٠-٩]/g, (figure) => '٠١٢٣٤٥٦٧٨٩'.indexOf(figure)).match(/\d+(?:[.,]\d+)?/g) \|\| []).map((number) => Number(number.replace(',', '.'))); |  | a shared part of the platform | `resources/assets/lavkoo-panels/areas/delivery.js` | | |
+| 21238 | const words = create('bdi', '', parts.join(isRtl() ? '، ' : ', ')); |  | a shared part of the platform | `resources/assets/lavkoo-panels/areas/matrix.js` | | |
+| 21239 | put('[data-k-blank-for]', Array.from(bench.querySelectorAll('[data-k-who]:checked')).map(function (box) { return box.dataset.kWho; }).join(document.documentElement.dir === 'rtl' ? '، ' : ', ')); |  | a shared part of the platform | `resources/assets/lavkoo-panels/areas/shops.js` | | |
+| 21240 | said.textContent = chosen.length ? `${form.dataset.kTables}: ${count(chosen.length)}، ${form.dataset.kRows}: ${count(rows)}`.replace('،', document.documentElement.dir === 'rtl' ? '،' : ',') : said.dataset.kNone; |  | a shared part of the platform | `resources/assets/lavkoo-panels/areas/system.js` | | |
+| 21241 | .k-shopreport p em { font-style: normal; color: var(--p-text); & + em::before { content: "، "; } [dir="ltr"] & + em::before { content: ", "; } } |  | a shared part of the platform | `resources/assets/lavkoo-panels/areas/trade.scss` | | |
+| 21242 | if (field.tagName === 'SELECT') return [...field.selectedOptions].filter((option) => option.value !== '').map((option) => option.dataset.kSays ?? option.textContent.trim()).join(isRtl() ? '، ' : ', '); |  | a shared part of the platform | `resources/assets/lavkoo-panels/forms.js` | | |
+| 21243 | // The word beside a typed number follows it: 5 أيام, 14 يومًا, 1 day (the forms stand on the word, `countedWord()` in PHP chooses the same way). |  | a shared part of the platform | `resources/assets/lavkoo-panels/forms.js` | | |
+| 21244 | said.replaceChildren(`${isNew ? bar.dataset.kMissing : bar.dataset.kSaid} `, create('b', '', names.slice(0, NAMED_AT_MOST).join(isRtl() ? '، ' : ', ')), ...(names.length > NAMED_AT_MOST ? [' ', create('bdi', '', `+${names.length - NAMED_AT_MOST}`)] : [])); |  | a shared part of the platform | `resources/assets/lavkoo-panels/forms.js` | | |
+| 21245 | const plain = (words) => words.toLocaleLowerCase().replace(/œ/g, "oe").normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0300-\u036f\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").trim(); |  | a shared part of the platform | `resources/assets/lavkoo/areas/browse.js` | | |
+| 21246 | find("ts-media-facts").textContent = [item.isDemo ? words.demonstration_picture : "", item.type, item.width ? `${item.width} × ${item.height}` : "", item.size].filter(Boolean).join(document.documentElement.dir === "rtl" ? "، " : ", "); |  | a shared part of the platform | `resources/assets/lavkoo/media.js` | | |
+| 21247 | text.append(make("strong", "", part.name), make("span", "", part.types.map((type) => data.labels[type] \|\| type).join(document.documentElement.dir === "rtl" ? "، " : ", "))); |  | a shared part of the platform | `resources/assets/lavkoo/workshop.js` | | |
+| 21248 | <th scope="row"><bdi>{{ $part['title'] ?? $part['name'] }}</bdi><small>{{ implode(isReadFromTheRight() ? '، ' : ', ', array_filter([$part['title'] === null ? null : $part['name'], $part['page']])) }}</small></th> |  | the panel of the platform | `resources/views/admin-views/analytics/sections/parts.blade.php` | | |
+| 21249 | <span>{{ collect($type['variants'])->map(static fn (string $variant): string => translate($variant))->implode(isReadFromTheRight() ? '، ' : ', ') }}</span> |  | the panel of the platform | `resources/views/admin-views/app-builder/sections.blade.php` | | |
+| 21250 | data-required-msg="{{ translate('Attribute_name_is_required') }}" placeholder="{{ \App\Services\Localization\LanguageOfAFolder::isArabic($lang) ? 'المقاس' : 'Size' }}" |  | the panel of the platform | `resources/views/admin-views/attribute/partials/_names.blade.php` | | |
+| 21251 | <p class="k-frame__markets" data-markets="{{ implode(', ', $runsIn) ?: translate('every_market') }}">{{ $runsIn ? implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(StorefrontChoice::nameOf(...), $runsIn)) : translate('every_market') }}</p> |  | the panel of the platform | `resources/views/admin-views/banner/partials/_rail.blade.php` | | |
+| 21252 | @if ($grid)<p class="k-widths__for">{{ implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(fn ($place) => $bannerTypes[$place], $grid)) }}</p>@endif |  | the panel of the platform | `resources/views/admin-views/banner/placement-guide.blade.php` | | |
+| 21253 | placeholder="{{ translate('ex') }}: {{ \App\Services\Localization\LanguageOfAFolder::isArabic($lang) ? 'بيت زهرة' : 'Bayt Zahra' }}" {{ $lang == $defaultLanguage ? 'required' : '' }} |  | the panel of the platform | `resources/views/admin-views/brand/partials/_fields.blade.php` | | |
+| 21254 | <time datetime="{{ $maintenanceStartDate->toIso8601String() }}">{{ dateForItsReaders($maintenanceStartDate, 'j M، g:i A') }}</time> |  | the panel of the platform | `resources/views/admin-views/business-settings/partials/_shop-door.blade.php` | | |
+| 21255 | <time datetime="{{ $maintenanceEndDate->toIso8601String() }}">{{ dateForItsReaders($maintenanceEndDate, 'j M، g:i A') }}</time> |  | the panel of the platform | `resources/views/admin-views/business-settings/partials/_shop-door.blade.php` | | |
+| 21256 | $example = [['Skin care', 'العناية بالبشرة'], ['Serum', 'سيروم'], ['Vitamin C', 'فيتامين سي']][$height]; |  | the panel of the platform | `resources/views/admin-views/category/partials/_fields.blade.php` | | |
+| 21257 | {{ translate('what_differs') }}: {{ implode(isReadFromTheRight() ? '، ' : ', ', array_map(static fn (string $field): string => ExperimentVersions::wordOf(field: $field), $version['changes'])) }} |  | the panel of the platform | `resources/views/admin-views/commerce/partials/_experiment.blade.php` | | |
+| 21258 | $comma = session('direction') === 'rtl' ? '، ' : ', '; |  | the panel of the platform | `resources/views/admin-views/settings/phone-access.blade.php` | | |
+| 21259 | <p class="k-doorplate__names" data-k-names="{{ session('direction') === 'rtl' ? '، ' : ', ' }}" data-k-nothing="{{ translate('choose_a_role_and_its_doors_light_up') }}"></p> |  | the panel of the platform | `resources/views/admin-views/employee/partials/_door-plate.blade.php` | | |
+| 21260 | @if ($about['names'] !== [])<p>{{ translate('places_other_names') }}: {{ implode('، ', $about['names']) }}</p>@endif |  | the panel of the platform | `resources/views/admin-views/fulfillment/places/_matching.blade.php` | | |
+| 21261 | <p class="k-writing__large" lang="ar" dir="rtl">الجمال يبدأ بلمسة</p> |  | the panel of the platform | `resources/views/admin-views/kohl/partials/_colours.blade.php` | | |
+| 21262 | @foreach (['ar' => 'العربية', 'en' => 'English', 'es' => 'Español'] as $code => $language) |  | the panel of the platform | `resources/views/admin-views/kohl/partials/_to-ask.blade.php` | | |
+| 21263 | <div class="tab-pane active" id="k-demo-ar"><x-k.field :label="translate('product_name')" for="k-demo-ar-name"><input id="k-demo-ar-name" name="k-demo-ar-name" class="k-input" type="text" dir="rtl" value="سيروم الليل"></x-k.field></div> |  | the panel of the platform | `resources/views/admin-views/kohl/partials/_to-ask.blade.php` | | |
+| 21264 | ['id' => '100249', 'name' => 'سارة الأمير', 'at' => now()->subHours(5), 'status' => 'delivered', 'said' => translate('delivered'), 'total' => 320.00], |  | the panel of the platform | `resources/views/admin-views/kohl/partials/_to-show.blade.php` | | |
+| 21265 | ['id' => '100248', 'name' => 'نورة سالم', 'at' => now()->subDay(), 'status' => 'processing', 'said' => translate('processing'), 'total' => 210.00], |  | the panel of the platform | `resources/views/admin-views/kohl/partials/_to-show.blade.php` | | |
+| 21266 | <div><dt>{{ translate('what_it_may_do') }}</dt><dd>{{ empty($key->scopes) ? translate('nothing_at_all') : implode('، ', array_map(WordsOfTheShopsTools::allowed(...), $key->scopes)) }}</dd></div> |  | the panel of the platform | `resources/views/admin-views/marketplace/seller-operations/integrations.blade.php` | | |
+| 21267 | <dl><div><dt>{{ translate('it_is_told') }}</dt><dd>{{ empty($webhook->events) ? translate('nothing_at_all') : implode('، ', array_map(WordsOfTheShopsTools::told(...), $webhook->events)) }}</dd></div></dl> |  | the panel of the platform | `resources/views/admin-views/marketplace/seller-operations/integrations.blade.php` | | |
+| 21268 | $comma = Session::get('direction') === 'rtl' ? '، ' : ', '; |  | the panel of a shop | `resources/views/vendor-views/order/partials/details/_story.blade.php` | | |
+| 21269 | <a class="k-num" href="{{ route('admin.orders.details', [$linked['id']]) }}">{{$linked['id'] }}</a>{{ $loop->last ? '' : (session('direction') === 'rtl' ? '،' : ',') }} |  | the panel of the platform | `resources/views/admin-views/order/partials/details/_goods.blade.php` | | |
+| 21270 | @php $comma = Session::get('direction') === 'rtl' ? '، ' : ', '; @endphp |  | the panel of the platform | `resources/views/admin-views/push-notification/partials/instructions.blade.php` | | |
+| 21271 | <p class="k-note">{{ translate('kept_because') }}: {{ translate($trace['captured_because']) }}@if ($trace['release'])، {{ translate('release') }} <bdi>{{ $trace['release'] }}</bdi>@endif</p> |  | the panel of the platform | `resources/views/admin-views/telemetry/developer/debugger.blade.php` | | |
+| 21272 | <small>{{ translate('pages') }}: {{ collect($about['pages'])->map(static fn (array $title): string => $title[$wordsOfStarters])->prepend(translate('Home'))->implode($wordsOfStarters === 'ar' ? '، ' : ', ') }}</small> |  | the panel of the platform | `resources/views/admin-views/theme/partials/_ready-made-themes.blade.php` | | |
+| 21273 | ->map(fn ($part) => mb_strtoupper(mb_substr(preg_replace('/^ال(?=\S{2})/u', '', $part), 0, 1)))      // the article begins every second Arabic name and tells nobody apart |  | a shared part of the platform | `resources/views/components/k/avatar.blade.php` | | |
+| 21274 | {{-- The word behind a field for a number. It follows what is typed, because a language gives it more than one form: "5 أيام", "14 يومًا", "1 day". --}} |  | a shared part of the platform | `resources/views/components/k/counted.blade.php` | | |
+| 21275 | <a href="{{ route('seller.preferences.direction', ['value' => 'rtl', 'back' => request()->fullUrl()]) }}" lang="ar" @if (Shell::isRtl()) aria-current="true" @endif aria-label="العربية">ع</a> |  | a shared part of the platform | `resources/views/layouts/seller/partials/_topbar.blade.php` | | |
+| 21276 | <a href="{{ route('seller.preferences.direction', ['value' => 'rtl', 'back' => request()->fullUrl()]) }}" lang="ar" @if (Shell::isRtl()) aria-current="true" @endif>العربية</a> |  | a shared part of the platform | `resources/views/layouts/seller/partials/_topbar.blade.php` | | |
+| 21277 | $isMeasured = static fn (string $option): bool => preg_match('/^\s*[\d.,]+\s*(ml\|l\|cl\|g\|kg\|oz\|مل\|لتر\|غ\|غرام\|كغ)\s*$/iu', $option) === 1; |  | a shared part of the platform | `resources/views/partials/till/_in-hand.blade.php` | | |
+| 21278 | @if ($said['reasons']){{ implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(static fn (string $reason): string => translate($reason), $said['reasons'])) }}@endif |  | the panel of a shop | `resources/views/vendor-views/product/partials/_why-it-came-back.blade.php` | | |
+| 21279 | <small>{{ translate('your_products_in_the_set') }}: <bdi>{{ collect($offer->products)->pluck('name')->implode(isReadFromTheRight() ? '، ' : ', ') }}</bdi></small> |  | the panel of a shop | `resources/views/vendor-views/promotion/partials/_letter.blade.php` | | |
+| 21280 | \| Name \| What it shows \| بالعربية \| Made for \| Light or dark \| Cuts \| |  | a shared part of the platform | `scripts/art/register.php` | | |
+| 21281 | private const NAMES_SAUDI_ARABIA = '/سعودي\|المملكة\|ريال\|هلل[ةا]\|العنوان الوطني\|زكاة\|\bZATCA\b\|\bSAR\b\|\bKSA\b\|\bSPL\b\|سبل\)\|\+?966/u'; |  | a shared part of the platform | `scripts/localization/src/GulfTexts.php` | | |
+| 21282 | saysEmpty: /no[ _]data\|no[ _]\w+[ _]found\|nothing\|لا توجد\|لا يوجد/i.test(document.body.innerText), |  | a shared part of the platform | `scripts/validation/crawl.js` | | |
+| 21283 | const typed = form && /reset\|clear\|إعادة/i.test(called) && [...form.elements].find((one) => ['text', 'textarea', 'number', 'email', 'search'].includes(one.type) && !one.readOnly && !one.disabled && one.getClientRects().length > 0); |  | a shared part of the platform | `scripts/validation/press.js` | | |
+| 21284 | 'website' => 'موقع العميل', 'admin' => 'لوحة الإدارة', 'vendor' => 'لوحة البائع', 'customer-app' => 'تطبيق العميل', 'seller-app' => 'تطبيق البائع', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21285 | 'super-admin' => 'إدارة المنصة من الجوال', 'theme-studio' => 'استوديو الثيم', 'delivery' => 'واجهة المندوب', 'platform' => 'المنصة نفسها', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21286 | 'route' => 'عناوين الخادم', 'menu' => 'بنود القوائم', 'screen' => 'شاشات اللوحات والموقع', 'form' => 'نماذج', 'filter' => 'مرشحات', 'tab' => 'تبويبات', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21287 | 'component-setting' => 'إعدادات مكونات الثيم', 'look-setting' => 'إعدادات مظهر الثيم', 'starter' => 'ثيمات جاهزة', 'theme-page' => 'صفحات الثيم', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21288 | 'schedule' => 'مهام مجدولة', 'job' => 'مهام خلفية', 'command' => 'أوامر الخادم', 'event' => 'أحداث', 'mail' => 'رسائل بريد', 'notification' => 'إشعارات', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21289 | 'integration' => 'تكاملات خارجية', 'module' => 'وحدات وإضافات', 'permission' => 'صلاحيات', 'capability' => 'قدرات مالك المنصة', 'app-route' => 'مسارات تطبيق العميل', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21290 | 'app-screen' => 'شاشات التطبيقين', 'app-call' => 'طلبات التطبيقين من الخادم', 'requirement' => 'متطلبات الخطة', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21291 | private const MARKETS = ['SA' => 'السعودية', 'AE' => 'الإمارات', 'KW' => 'الكويت', 'QA' => 'قطر', 'BH' => 'البحرين', 'OM' => 'عُمان', 'EG' => 'مصر', 'SY' => 'سوريا']; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21292 | Results::PASSED => ['ناجح', 'passed'], Results::FAILED => ['فاشل', 'failed'], Results::BLOCKED => ['ينتظر جهة خارجية', 'blocked'], |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21293 | Results::NOT_AUTHORIZED => ['غير مصرح به', 'unauthorised'], Results::NOT_APPLICABLE => ['لا ينطبق', 'inapplicable'], Results::NOT_TESTED => ['لم يُختبر', 'untested'], |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21294 | $text = "# التحقق النهائي من لافكو (Final validation)\n\n" |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21295 | . "هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).\n\n" |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21296 | ['مجموع الوظائف', $totals['all'], ''], ['قابلة للاختبار الآن', $totals['testable'], ''], ['اختُبرت', $totals['tested'], ''], |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21297 | ['ناجح', $totals[Results::PASSED], 'passed'], ['فاشل', $totals[Results::FAILED], 'failed'], ['لم يُختبر', $totals[Results::NOT_TESTED], 'untested'], |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21298 | ['ينتظر جهة خارجية', $totals[Results::BLOCKED], 'blocked'], ['غير مصرح به', $totals[Results::NOT_AUTHORIZED], 'unauthorised'], ['لا ينطبق', $totals[Results::NOT_APPLICABLE], 'inapplicable'], |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21299 | $body .= '<div class="wide"><table><thead><tr>' . implode('', array_map(static fn (string $column): string => "<th scope=\"col\">$column</th>", $section['columns'])) . ($section['bars'] === [] ? '' : '<th scope="col" class="how">كيف يقف</th>') . '</tr></thead><tbody>'; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21300 | $legend = implode('', array_map(static fn (array $status): string => "<li><i class=\"dot {$status[1]}\"></i>{$status[0]}</li>", self::STATUSES)) . '<li><i class="dot opened"></i>فُتح بلا خطأ ولم يُختبر عمله</li>'; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21301 | return [$this->repositories(), $this->grouped('حسب الواجهة', 'surface', self::SURFACES), $this->markets(), $this->grouped('حسب نوع الوظيفة', 'kind', self::KINDS), $this->classes(), $this->defects(), $this->tried('حسب الجهاز', 'device'), $this->tried('حسب المتصفح', 'browser'), $this->integrations(), $this->components(), $this->continuousIntegration(), $this->code()]; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21302 | return "لم تُختبر بعدُ أي وظيفة اختبارًا كاملًا من {$this->number($totals['testable'])} وظيفة قابلة للاختبار الآن؛ والمجموع {$this->number($totals['all'])}."; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21303 | return "اختُبرت {$this->number($totals['tested'])} من {$this->number($totals['testable'])} وظيفة قابلة للاختبار الآن ({$this->share($totals['tested'], $totals['testable'])})، ونجح منها {$this->number($totals[Results::PASSED])}، وفشل {$this->number($totals[Results::FAILED])}؛ والمجموع {$this->number($totals['all'])}."; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21304 | 'هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21305 | "فُتحت {$this->number($totals['opened'])} وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).", |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21306 | "مرّت الاختبارات بعناوين {$this->number($totals['reached'])} وظيفة. المرور ليس نجاحًا.", |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21307 | "أجاب بديل محلي (mock) عن مزوّد في {$this->number($totals['mocked'])} وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).", |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21308 | $notes[] = 'نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: ' . implode('، ', array_map(static fn (string $id): string => "`$id`", $this->report->unknown)) . '.'; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21309 | return $this->section('ما الذي يُختبر', 'بدأ الاختبار من فرع `claude/system-validation` بهذه النسخ، ثم استمر على ما بُني بعدها إلى فرع التصميم الجديد. كل سطر في النتائج يحمل وقته.', ['المستودع', 'Commit SHA', 'الإصدار'], $rows, empty: 'لم تُكتب نقطة الأساس بعد.'); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21310 | return $this->section($title, '', [$title === 'حسب الواجهة' ? 'الواجهة' : 'النوع', ...$this->countColumns(), 'مرّ بها اختبار (reached)'], $rows, $bars); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21311 | return $this->section('حسب السوق', 'تُحسب الوظيفة في كل سوق وحده، فالنجاح في السعودية لا يُحسب لمصر. نتيجة وظائف المنصة العامة ليست هنا.', ['السوق', ...$this->countColumns()], $rows, $bars); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21312 | return $this->section('العيوب حسب الفئة', 'العيب مغلق (fixed) حين يُصلح ويُعاد اختباره وينجح.', ['الفئة', 'وُجد', 'أُصلح', 'باقٍ'], $rows); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21313 | empty($defect['fix']) ? 'لم يُصلح' : '`' . $defect['fix'] . '`', $defect['retest'] ?? Results::NOT_TESTED, |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21314 | return $this->section('قائمة العيوب', '', ['الرقم', 'الفئة', 'العيب', 'الأسواق', 'السبب', 'الإصلاح', 'إعادة الاختبار'], $rows, empty: 'لا عيب مسجل. هذا يعني أن أحدًا لم يسجل عيبًا، لا أن المنصة بلا عيوب.'); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21315 | return $this->section($title, '', [$fact === 'device' ? 'الجهاز' : 'المتصفح', 'نتائج مسجلة', 'منها فاشل'], $rows, empty: 'لا نتيجة بعد: NOT TESTED.'); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21316 | $rows[] = [$feature['name'], $this->status($state['status']), $state['mocked'] ? 'نعم، بديل محلي (mock)' : 'لا', $feature['untestable'] ?? $feature['needs'] ?? '']; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21317 | return $this->section('التكاملات الخارجية', 'الاختبار مع بديل محلي (mock) ليس اختبارًا مع المزوّد.', ['التكامل', 'الحالة', 'جُرّب مع بديل', 'ما يلزمه أو ما يمنعه'], $rows); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21318 | return $this->section('مكونات استوديو الثيم', 'لكل مكوّن حالته، ولإعداداته حساب مستقل.', ['المكوّن', 'حالة المكوّن', 'إعداداته', 'اختُبر منها', 'ناجح', 'فاشل'], $rows, $bars); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21319 | $rows[] = [$repository, 'لا فحص مسجل لهذا الـ commit', Results::NOT_TESTED, '']; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21320 | return $this->section('فحوص CI', isset($this->ci['read_at']) ? "قُرئت من GitHub في `{$this->ci['read_at']}`. نجاحها ليس دليلًا على جاهزية المنصة." : '', ['المستودع', 'الفحص', 'النتيجة', 'Commit'], $rows, empty: 'لم تُقرأ نتيجة فحوص لهذه النسخة بعد.'); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21321 | return $this->section('ما كُتب من الكود (ليس نتيجة اختبار)', 'معايير الخطة كما هي في `docs/gcc/tracker`. لا يدخل أي رقم هنا في نسبة الاختبار أعلى الصفحة.', ['المحور', 'المعايير', 'MET', 'CODED', 'MISSING', 'BLOCKED'], $rows); |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21322 | private function section(string $title, string $say, array $columns, array $rows, array $bars = [], string $empty = 'لا شيء بعد.'): array |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21323 | return ['المجموع', 'ناجح', 'فاشل', 'فُتح فقط', 'لم يُختبر', 'ينتظر جهة خارجية', 'غير مصرح به', 'لا ينطبق']; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21324 | $names = array_column(self::STATUSES, 0, 1) + ['opened' => 'فُتح بلا خطأ ولم يُختبر عمله']; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21325 | $said .= "{$names[$state]} {$this->number($count)}، "; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21326 | return '<div class="bar" role="img" aria-label="' . rtrim($said, '، ') . "\">$drawn</div>"; |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21327 | $part > 0 && $share < 0.1 => 'أقل من 0.1%', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21328 | $part < $whole && $share > 99.9 => 'أقل من 100%', |  | a shared part of the platform | `scripts/validation/src/Dashboard.php` | | |
+| 21329 | <title>التحقق النهائي من لافكو</title> |  | a shared part of the platform | `scripts/validation/src/dashboard.template.html` | | |
+| 21330 | <div><h1>التحقق النهائي من لافكو</h1><p>{{headline}}</p></div> |  | a shared part of the platform | `scripts/validation/src/dashboard.template.html` | | |
+| 21331 | <button type="button" id="palette">فاتح أو داكن</button> |  | a shared part of the platform | `scripts/validation/src/dashboard.template.html` | | |
+| 21332 | 'accepted' => 'يجب قبول :attribute.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21333 | 'accepted_if' => 'يجب قبول :attribute عندما يكون :other هو :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21334 | 'active_url' => 'الرابط في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21335 | 'after' => 'يجب أن يكون :attribute تاريخًا بعد :date.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21336 | 'after_or_equal' => 'يجب أن يكون :attribute تاريخًا يوافق :date أو بعده.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21337 | 'alpha' => 'يقبل حقل :attribute الحروف فقط.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21338 | 'alpha_dash' => 'يقبل حقل :attribute الحروف والأرقام والشرطات فقط.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21339 | 'alpha_num' => 'يقبل حقل :attribute الحروف والأرقام فقط.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21340 | 'array' => 'يجب أن يكون :attribute قائمة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21341 | 'ascii' => 'يقبل حقل :attribute الحروف والأرقام والرموز الإنجليزية فقط.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21342 | 'before' => 'يجب أن يكون :attribute تاريخًا قبل :date.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21343 | 'before_or_equal' => 'يجب أن يكون :attribute تاريخًا يوافق :date أو قبله.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21344 | 'array' => 'يجب أن يكون عدد العناصر في :attribute بين :min و:max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21345 | 'file' => 'يجب أن يكون حجم :attribute بين :min و:max كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21346 | 'numeric' => 'يجب أن تكون قيمة :attribute بين :min و:max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21347 | 'string' => 'يجب أن يكون عدد الحروف في :attribute بين :min و:max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21348 | 'boolean' => 'يجب أن تكون قيمة :attribute نعم أو لا.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21349 | 'confirmed' => 'تأكيد :attribute غير مطابق.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21350 | 'current_password' => 'كلمة المرور غير صحيحة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21351 | 'date' => 'التاريخ في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21352 | 'date_equals' => 'يجب أن يكون :attribute التاريخ :date.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21353 | 'date_format' => 'صيغة :attribute لا تطابق :format.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21354 | 'decimal' => 'يجب أن يكون في :attribute :decimal من الخانات العشرية.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21355 | 'declined' => 'يجب رفض :attribute.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21356 | 'different' => 'يجب أن يختلف :attribute عن :other.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21357 | 'digits' => 'يجب أن يكون :attribute من :digits من الأرقام.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21358 | 'digits_between' => 'يجب أن يكون عدد الأرقام في :attribute بين :min و:max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21359 | 'dimensions' => 'أبعاد الصورة في :attribute غير مناسبة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21360 | 'distinct' => 'القيمة في حقل :attribute مكررة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21361 | 'email' => 'يجب أن يكون :attribute بريدًا إلكترونيًا صالحًا.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21362 | 'ends_with' => 'يجب أن ينتهي :attribute بأحد ما يلي: :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21363 | 'enum' => 'القيمة المختارة في :attribute غير صالحة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21364 | 'exists' => 'القيمة المختارة في :attribute غير موجودة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21365 | 'extensions' => 'يجب أن يكون امتداد :attribute أحد ما يلي: :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21366 | 'file' => 'يجب أن يكون :attribute ملفًا.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21367 | 'filled' => 'لا يصح ترك حقل :attribute فارغًا.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21368 | 'array' => 'يجب أن يزيد عدد العناصر في :attribute على :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21369 | 'file' => 'يجب أن يزيد حجم :attribute على :value كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21370 | 'numeric' => 'يجب أن تكون قيمة :attribute أكبر من :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21371 | 'string' => 'يجب أن يزيد عدد الحروف في :attribute على :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21372 | 'array' => 'يجب ألا يقل عدد العناصر في :attribute عن :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21373 | 'file' => 'يجب ألا يقل حجم :attribute عن :value كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21374 | 'numeric' => 'يجب ألا تقل قيمة :attribute عن :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21375 | 'string' => 'يجب ألا يقل عدد الحروف في :attribute عن :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21376 | 'hex_color' => 'اللون في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21377 | 'image' => 'يجب أن يكون :attribute صورة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21378 | 'in' => 'القيمة المختارة في :attribute غير صالحة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21379 | 'in_array' => 'قيمة :attribute غير موجودة في :other.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21380 | 'integer' => 'يجب أن يكون :attribute عددًا صحيحًا.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21381 | 'ip' => 'عنوان IP في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21382 | 'ipv4' => 'عنوان IPv4 في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21383 | 'ipv6' => 'عنوان IPv6 في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21384 | 'json' => 'يجب أن يكون :attribute نصًا بصيغة JSON.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21385 | 'lowercase' => 'يجب أن تكون حروف :attribute صغيرة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21386 | 'array' => 'يجب أن يقل عدد العناصر في :attribute عن :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21387 | 'file' => 'يجب أن يقل حجم :attribute عن :value كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21388 | 'numeric' => 'يجب أن تكون قيمة :attribute أصغر من :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21389 | 'string' => 'يجب أن يقل عدد الحروف في :attribute عن :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21390 | 'array' => 'يجب ألا يزيد عدد العناصر في :attribute على :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21391 | 'file' => 'يجب ألا يزيد حجم :attribute على :value كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21392 | 'numeric' => 'يجب ألا تزيد قيمة :attribute على :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21393 | 'string' => 'يجب ألا يزيد عدد الحروف في :attribute على :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21394 | 'array' => 'يجب ألا يزيد عدد العناصر في :attribute على :max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21395 | 'file' => 'يجب ألا يزيد حجم :attribute على :max كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21396 | 'numeric' => 'يجب ألا تزيد قيمة :attribute على :max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21397 | 'string' => 'يجب ألا يزيد عدد الحروف في :attribute على :max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21398 | 'max_digits' => 'يجب ألا يزيد عدد الأرقام في :attribute على :max.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21399 | 'mimes' => 'يجب أن يكون :attribute ملفًا من نوع: :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21400 | 'mimetypes' => 'يجب أن يكون :attribute ملفًا من نوع: :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21401 | 'array' => 'يجب ألا يقل عدد العناصر في :attribute عن :min.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21402 | 'file' => 'يجب ألا يقل حجم :attribute عن :min كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21403 | 'numeric' => 'يجب ألا تقل قيمة :attribute عن :min.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21404 | 'string' => 'يجب ألا يقل عدد الحروف في :attribute عن :min.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21405 | 'min_digits' => 'يجب ألا يقل عدد الأرقام في :attribute عن :min.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21406 | 'missing' => 'يجب ألا يُرسل حقل :attribute.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21407 | 'multiple_of' => 'يجب أن تكون قيمة :attribute من مضاعفات :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21408 | 'not_in' => 'القيمة المختارة في :attribute غير صالحة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21409 | 'not_regex' => 'صيغة :attribute غير صالحة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21410 | 'numeric' => 'يجب أن يكون :attribute رقمًا.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21411 | 'letters' => 'يجب أن يحتوي :attribute على حرف واحد على الأقل.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21412 | 'mixed' => 'يجب أن يحتوي :attribute على حرف كبير وحرف صغير على الأقل.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21413 | 'numbers' => 'يجب أن يحتوي :attribute على رقم واحد على الأقل.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21414 | 'symbols' => 'يجب أن يحتوي :attribute على رمز واحد على الأقل.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21415 | 'uncompromised' => 'ظهرت قيمة :attribute في تسريب بيانات. اختر قيمة أخرى.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21416 | 'present' => 'يجب إرسال حقل :attribute.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21417 | 'prohibited' => 'حقل :attribute غير مسموح به.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21418 | 'prohibited_if' => 'حقل :attribute غير مسموح به عندما يكون :other هو :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21419 | 'prohibited_unless' => 'حقل :attribute غير مسموح به إلا إذا كان :other ضمن :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21420 | 'regex' => 'صيغة :attribute غير صالحة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21421 | 'required' => 'حقل :attribute مطلوب.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21422 | 'required_array_keys' => 'يجب أن يحتوي :attribute على: :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21423 | 'required_if' => 'حقل :attribute مطلوب عندما يكون :other هو :value.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21424 | 'required_unless' => 'حقل :attribute مطلوب إلا إذا كان :other ضمن :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21425 | 'required_with' => 'حقل :attribute مطلوب مع :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21426 | 'required_with_all' => 'حقل :attribute مطلوب مع :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21427 | 'required_without' => 'حقل :attribute مطلوب عند غياب :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21428 | 'required_without_all' => 'حقل :attribute مطلوب عند غياب كل من :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21429 | 'same' => 'يجب أن يتطابق :attribute مع :other.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21430 | 'array' => 'يجب أن يكون عدد العناصر في :attribute :size.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21431 | 'file' => 'يجب أن يكون حجم :attribute :size كيلوبايت.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21432 | 'numeric' => 'يجب أن تكون قيمة :attribute :size.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21433 | 'string' => 'يجب أن يكون عدد الحروف في :attribute :size.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21434 | 'starts_with' => 'يجب أن يبدأ :attribute بأحد ما يلي: :values.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21435 | 'string' => 'يجب أن يكون :attribute نصًا.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21436 | 'timezone' => 'المنطقة الزمنية في حقل :attribute غير صالحة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21437 | 'unique' => 'قيمة :attribute مستخدمة من قبل.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21438 | 'uploaded' => 'تعذر رفع :attribute.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21439 | 'uppercase' => 'يجب أن تكون حروف :attribute كبيرة.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21440 | 'url' => 'الرابط في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21441 | 'ulid' => 'المعرّف في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21442 | 'uuid' => 'المعرّف في حقل :attribute غير صالح.', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21443 | 'access_token' => 'رمز الوصول', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21444 | 'account' => 'الحساب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21445 | 'account_no' => 'رقم الحساب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21446 | 'account_number' => 'رقم الحساب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21447 | 'action' => 'الإجراء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21448 | 'address' => 'العنوان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21449 | 'address_city_id' => 'المدينة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21450 | 'address_id' => 'العنوان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21451 | 'address_type' => 'نوع العنوان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21452 | 'alias' => 'الاسم البديل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21453 | 'android_package_name' => 'اسم حزمة أندرويد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21454 | 'answer' => 'الإجابة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21455 | 'api_key' => 'مفتاح واجهة برمجة التطبيقات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21456 | 'api_secret' => 'المفتاح السري لواجهة البرمجة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21457 | 'api_url' => 'رابط واجهة البرمجة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21458 | 'app_key' => 'مفتاح التطبيق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21459 | 'app_secret' => 'سر التطبيق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21460 | 'app_type' => 'نوع التطبيق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21461 | 'approval_reason' => 'سبب الاعتماد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21462 | 'assigned_staff_id' => 'الموظف المكلَّف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21463 | 'attribute_id' => 'الخاصية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21464 | 'auth_key' => 'مفتاح المصادقة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21465 | 'banner' => 'بانر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21466 | 'banner_type' => 'نوع البانر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21467 | 'barcode' => 'الباركود', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21468 | 'barcodes' => 'الباركود', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21469 | 'base_url' => 'عنوان URL الأساسي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21470 | 'body' => 'النص', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21471 | 'bonus_type' => 'نوع المكافأة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21472 | 'branch' => 'الفرع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21473 | 'brand_id' => 'العلامة التجارية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21474 | 'building_number' => 'رقم المبنى', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21475 | 'bundle_id' => 'معرّف الحزمة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21476 | 'callback_url' => 'عنوان URL لرد الاتصال', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21477 | 'canonical_url' => 'الرابط الأساسي (canonical)', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21478 | 'carrier' => 'الناقل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21479 | 'category_id' => 'القسم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21480 | 'category_ids' => 'الأقسام', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21481 | 'channel' => 'القناة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21482 | 'cities' => 'المدن', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21483 | 'city' => 'المدينة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21484 | 'city_id' => 'المدينة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21485 | 'claim_type' => 'نوع المطالبة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21486 | 'clearance_reference' => 'مرجع التصريح', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21487 | 'clearance_sale_duration' => 'مدة التصفية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21488 | 'client_id' => 'معرف العميل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21489 | 'client_secret' => 'سر العميل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21490 | 'code' => 'الرمز', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21491 | 'color' => 'اللون', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21492 | 'comment' => 'التعليق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21493 | 'commercial_registration_number' => 'رقم السجل التجاري', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21494 | 'confirm_password' => 'تأكيد كلمة المرور', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21495 | 'confirmed_on' => 'تاريخ التأكيد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21496 | 'contact' => 'رقم التواصل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21497 | 'contact_name' => 'اسم جهة الاتصال', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21498 | 'contact_person_name' => 'اسم جهة الاتصال', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21499 | 'cooldown_minutes' => 'الانتظار بين التشغيلات (بالدقائق)', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21500 | 'countries' => 'الدول', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21501 | 'country' => 'الدولة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21502 | 'country_code' => 'رمز البلد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21503 | 'current_password' => 'كلمة المرور الحالية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21504 | 'current_stock' => 'المخزون الحالي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21505 | 'customer' => 'العميل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21506 | 'customer_generate_limit' => 'حد التوليد للعميل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21507 | 'customer_id' => 'العميل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21508 | 'customer_ids' => 'العملاء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21509 | 'customer_image_upload_limit' => 'حد رفع الصور للعميل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21510 | 'database' => 'قاعدة البيانات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21511 | 'date' => 'التاريخ', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21512 | 'date_type' => 'نوع التاريخ', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21513 | 'day' => 'اليوم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21514 | 'decimals' => 'عدد الخانات العشرية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21515 | 'decision' => 'القرار', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21516 | 'default_language' => 'اللغة الافتراضية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21517 | 'delivery_man_id' => 'المندوب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21518 | 'delivery_service_name' => 'اسم شركة التوصيل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21519 | 'delivery_type_id' => 'معرّف نوع التوصيل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21520 | 'deliveryman_id' => 'مندوب التوصيل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21521 | 'delta' => 'مقدار التغيير', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21522 | 'denied_note' => 'ملاحظة الرفض', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21523 | 'description' => 'الوصف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21524 | 'description_template' => 'قالب الوصف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21525 | 'destination' => 'الوجهة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21526 | 'destination_country' => 'بلد التوصيل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21527 | 'developer_console_rate_limit' => 'حد الطلبات في وحدة المطورين', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21528 | 'dialling_code' => 'رمز الاتصال الدولي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21529 | 'digital_file_after_sell' => 'الملف الرقمي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21530 | 'digital_file_ready' => 'الملف الرقمي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21531 | 'digital_product_type' => 'نوع التسليم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21532 | 'direction' => 'الاتجاه', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21533 | 'district' => 'الحي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21534 | 'document_file' => 'ملف المستند', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21535 | 'document_id' => 'المستند', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21536 | 'document_number' => 'رقم المستند', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21537 | 'document_type' => 'نوع المستند', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21538 | 'draft_image' => 'صورة المسودة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21539 | 'duration' => 'المدة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21540 | 'effective_from' => 'تاريخ بداية السريان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21541 | 'effective_to' => 'تاريخ نهاية السريان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21542 | 'email' => 'البريد الإلكتروني', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21543 | 'email_or_phone' => 'البريد الإلكتروني أو الهاتف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21544 | 'enabled_methods' => 'الطرق المفعّلة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21545 | 'encryption' => 'التشفير', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21546 | 'end_date' => 'تاريخ الانتهاء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21547 | 'end_date_time' => 'تاريخ الانتهاء ووقته', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21548 | 'ends_at' => 'تاريخ الانتهاء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21549 | 'environment' => 'البيئة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21550 | 'event' => 'الحدث', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21551 | 'events' => 'الأحداث', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21552 | 'evidence' => 'الدليل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21553 | 'expect_status' => 'الحالة المتوقعة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21554 | 'expected_at' => 'تاريخ الوصول المتوقع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21555 | 'expected_delivery_date' => 'تاريخ التوصيل المتوقع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21556 | 'expire' => 'مدة الصلاحية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21557 | 'expire_date' => 'تاريخ انتهاء الصلاحية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21558 | 'expires_at' => 'تاريخ الانتهاء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21559 | 'expiry_date' => 'تاريخ الانتهاء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21560 | 'external_account_id' => 'رقم الحساب لدى القناة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21561 | 'external_city_id' => 'مدينة شركة الشحن', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21562 | 'external_id' => 'المعرّف الخارجي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21563 | 'f_name' => 'الاسم الأول', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21564 | 'field_name' => 'اسم الحقل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21565 | 'fields' => 'الحقول', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21566 | 'file' => 'الملف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21567 | 'file_upload' => 'الملف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21568 | 'free_over' => 'مجّاني فوق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21569 | 'from' => 'تاريخ البداية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21570 | 'from_address' => 'بريد المرسِل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21571 | 'from_path' => 'العنوان القديم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21572 | 'from_warehouse_id' => 'المستودع المُرسِل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21573 | 'fulfillment_mode' => 'وضع التجهيز والتنفيذ', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21574 | 'gateway' => 'البوابة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21575 | 'generate_limit' => 'حد التوليد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21576 | 'holder_name' => 'اسم الحامل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21577 | 'host' => 'المضيف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21578 | 'hub_id' => 'معرّف المركز', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21579 | 'icon' => 'الأيقونة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21580 | 'idle_hours' => 'ساعات الخمول', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21581 | 'ids' => 'العناصر المختارة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21582 | 'image' => 'الصورة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21583 | 'image_upload_limit' => 'حد رفع الصور', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21584 | 'images' => 'الصور', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21585 | 'input_name' => 'اسم الحقل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21586 | 'integration_id' => 'معرف التكامل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21587 | 'inventory_location_id' => 'موقع المخزون', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21588 | 'ios_bundle_id' => 'معرّف حزمة iOS', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21589 | 'is_active' => 'التفعيل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21590 | 'is_default' => 'الافتراضي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21591 | 'item_id' => 'العنصر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21592 | 'item_type' => 'نوع العنصر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21593 | 'items' => 'المنتجات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21594 | 'items_path' => 'مسار قائمة العناصر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21595 | 'key' => 'المفتاح', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21596 | 'keywords' => 'الكلمات المفتاحية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21597 | 'kind' => 'النوع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21598 | 'l_name' => 'اسم العائلة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21599 | 'label' => 'التسمية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21600 | 'lang' => 'اللغة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21601 | 'language_code' => 'اللغة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21602 | 'languages' => 'اللغات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21603 | 'latitude' => 'خط العرض', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21604 | 'limit' => 'الحد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21605 | 'link' => 'الرابط', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21606 | 'live_api_key' => 'مفتاح API للإنتاج', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21607 | 'local_id' => 'المعرّف لدينا', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21608 | 'locale' => 'اللغة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21609 | 'location_id' => 'الموقع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21610 | 'logo' => 'الشعار', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21611 | 'longitude' => 'خط الطول', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21612 | 'mapping_id' => 'الربط', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21613 | 'market' => 'السوق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21614 | 'markets' => 'الأسواق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21615 | 'match_type' => 'نوع المطابقة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21616 | 'max_actions_per_run' => 'أقصى عدد تغييرات في التشغيلة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21617 | 'max_age_hours' => 'أقصى عمر بالساعات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21618 | 'max_order_total' => 'الحد الأقصى لإجمالي الطلب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21619 | 'max_publish_quantity' => 'أعلى كمية للنشر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21620 | 'medium' => 'وسيلة الدخول', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21621 | 'merchant_email' => 'بريد التاجر الإلكتروني', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21622 | 'merchant_id' => 'معرف التاجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21623 | 'merchant_key' => 'مفتاح التاجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21624 | 'merchant_website_link' => 'رابط موقع التاجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21625 | 'message' => 'الرسالة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21626 | 'meta_app_id' => 'معرّف تطبيق Meta', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21627 | 'meta_description' => 'النص تحت العنوان في نتائج البحث', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21628 | 'meta_image' => 'صورة الرابط عند مشاركته', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21629 | 'meta_title' => 'العنوان في نتائج البحث', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21630 | 'method' => 'الطريقة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21631 | 'method_name' => 'اسم الطريقة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21632 | 'min_margin_percent' => 'أقل نسبة ربح', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21633 | 'min_order_total' => 'الحد الأدنى لإجمالي الطلب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21634 | 'min_purchase' => 'الحد الأدنى للشراء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21635 | 'minimum_cart_value' => 'الحد الأدنى لقيمة السلة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21636 | 'minimum_order_qty' => 'الحد الأدنى لكمية الطلب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21637 | 'mobile_number' => 'رقم الجوال', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21638 | 'mode' => 'الوضع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21639 | 'modules' => 'الأقسام', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21640 | 'multiply_qty' => 'الضرب في الكمية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21641 | 'name' => 'الاسم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21642 | 'name_ar' => 'الاسم بالعربية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21643 | 'name_en' => 'الاسم بالإنجليزية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21644 | 'names' => 'الأسماء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21645 | 'national_address' => 'العنوان الوطني', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21646 | 'national_length' => 'عدد أرقام الهاتف المحلي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21647 | 'new_password' => 'كلمة المرور الجديدة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21648 | 'note' => 'الملاحظة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21649 | 'notes' => 'الملاحظات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21650 | 'offer' => 'العرض', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21651 | 'offer_active_time' => 'وقت سريان العرض', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21652 | 'offset' => 'رقم الصفحة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21653 | 'og_description' => 'وصف المشاركة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21654 | 'og_image' => 'صورة المشاركة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21655 | 'og_title' => 'عنوان المشاركة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21656 | 'options' => 'الخيارات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21657 | 'order_details_id' => 'بند الطلب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21658 | 'order_id' => 'رقم الطلب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21659 | 'order_status' => 'حالة الطلب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21660 | 'otp' => 'رمز التحقق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21661 | 'otp_template' => 'نص رسالة رمز التحقق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21662 | 'outcome' => 'النتيجة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21663 | 'package_name' => 'اسم الحزمة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21664 | 'packaging_id' => 'معرّف التغليف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21665 | 'page' => 'الصفحة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21666 | 'pagination_limit' => 'عدد العناصر في الصفحة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21667 | 'parent_id' => 'القسم الرئيسي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21668 | 'party_name' => 'اسم الشركة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21669 | 'party_type' => 'نوع الشركة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21670 | 'password' => 'كلمة المرور', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21671 | 'pasted_lines' => 'الأسطر الملصوقة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21672 | 'path' => 'المسار', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21673 | 'paths' => 'المسارات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21674 | 'percentage' => 'النسبة المئوية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21675 | 'period_end' => 'نهاية الفترة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21676 | 'period_start' => 'بداية الفترة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21677 | 'permissions' => 'الصلاحيات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21678 | 'phone' => 'الهاتف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21679 | 'phone_or_email' => 'الهاتف أو البريد الإلكتروني', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21680 | 'pickup_address' => 'عنوان الاستلام', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21681 | 'pickup_phone' => 'هاتف الاستلام', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21682 | 'placeid' => 'المكان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21683 | 'platform' => 'المنصة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21684 | 'port' => 'المنفذ', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21685 | 'postal_code' => 'الرمز البريدي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21686 | 'postal_digits' => 'عدد خانات الرمز البريدي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21687 | 'priority' => 'الأولوية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21688 | 'private_key' => 'مفتاح خاص', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21689 | 'product_id' => 'المنتج', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21690 | 'product_ids' => 'المنتجات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21691 | 'product_provider' => 'مزوّد المنتج', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21692 | 'product_type' => 'نوع المنتج', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21693 | 'products' => 'المنتجات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21694 | 'products_file' => 'ملف المنتجات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21695 | 'profile_id' => 'معرف الملف الشخصي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21696 | 'project_id' => 'معرف المشروع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21697 | 'provider' => 'المزوّد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21698 | 'provider_code' => 'رمز المزود', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21699 | 'public_key' => 'المفتاح العام', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21700 | 'publish_date' => 'تاريخ النشر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21701 | 'purchase_key' => 'كود الشراء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21702 | 'qty' => 'الكمية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21703 | 'quantity' => 'الكمية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21704 | 'question' => 'السؤال', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21705 | 'ranking' => 'الترتيب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21706 | 'rate_type' => 'نوع المعدل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21707 | 'rates' => 'أسعار الصرف', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21708 | 'rating' => 'التقييم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21709 | 'reason' => 'السبب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21710 | 'reason_codes' => 'أسباب الرفض', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21711 | 'received_at' => 'تاريخ الاستلام', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21712 | 'ref_earning_exchange_rate' => 'مكافأة الإحالة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21713 | 'reference' => 'المرجع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21714 | 'region_id' => 'المنطقة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21715 | 'regions' => 'المناطق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21716 | 'rejected_note' => 'ملاحظة الرفض', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21717 | 'rejection_reason' => 'سبب الرفض', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21718 | 'remote_id' => 'المعرّف لدى القناة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21719 | 'remote_label' => 'الاسم لدى القناة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21720 | 'remote_type' => 'نوع المنتج في القناة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21721 | 'reply_text' => 'نص الرد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21722 | 'resolution' => 'طريقة الحل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21723 | 'restock' => 'إعادة المخزون', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21724 | 'restriction_note' => 'ملاحظة التقييد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21725 | 'result' => 'النتيجة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21726 | 'return_window_days' => 'أيام نافذة الإرجاع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21727 | 'role_id' => 'الدور', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21728 | 's3_bucket' => 'اسم مساحة التخزين', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21729 | 's3_key' => 'مفتاح التخزين', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21730 | 's3_region' => 'منطقة التخزين', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21731 | 's3_secret' => 'المفتاح السري للتخزين', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21732 | 's3_url' => 'رابط التخزين', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21733 | 'safety_buffer' => 'مخزون الأمان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21734 | 'scope_id' => 'عنصر النطاق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21735 | 'scope_type' => 'نطاق التطبيق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21736 | 'scopes' => 'الصلاحيات', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21737 | 'search' => 'البحث', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21738 | 'secret_key' => 'المفتاح السري', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21739 | 'seller_id' => 'البائع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21740 | 'seller_role_id' => 'الدور', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21741 | 'sender' => 'المُرسل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21742 | 'sender_id' => 'اسم المُرسل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21743 | 'server_key' => 'مفتاح الخادم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21744 | 'service_type' => 'نوع الخدمة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21745 | 'setup_by' => 'طريقة الإعداد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21746 | 'severity' => 'الخطورة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21747 | 'shipping_method_id' => 'طريقة الشحن', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21748 | 'shop_address' => 'عنوان المتجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21749 | 'shop_id' => 'المتجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21750 | 'shop_name' => 'اسم المتجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21751 | 'shop_percent_up_to' => 'أقصى نسبة يتحملها المتجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21752 | 'sid' => 'معرّف الحساب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21753 | 'site_key' => 'مفتاح الموقع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21754 | 'sku' => 'رمز المنتج', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21755 | 'sla_max_cancellation_rate' => 'أعلى نسبة إلغاء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21756 | 'sla_max_return_rate' => 'أعلى نسبة إرجاع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21757 | 'sla_min_rating' => 'أقل تقييم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21758 | 'sla_processing_hours' => 'ساعات التجهيز', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21759 | 'slug' => 'اسم الرابط', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21760 | 'sort_order' => 'الترتيب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21761 | 'source' => 'المصدر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21762 | 'source_country' => 'دولة المصدر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21763 | 'start_date' => 'تاريخ البدء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21764 | 'start_date_time' => 'وقت البدء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21765 | 'started_at' => 'بدأت في', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21766 | 'starts_at' => 'تاريخ البدء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21767 | 'statement' => 'البيان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21768 | 'status' => 'الحالة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21769 | 'status_code' => 'رمز الحالة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21770 | 'stock_limit' => 'حد التنبيه للمخزون', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21771 | 'stock_location_id' => 'المستودع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21772 | 'store_id' => 'معرّف المتجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21773 | 'store_password' => 'كلمة مرور المتجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21774 | 'storefront' => 'المتجر', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21775 | 'storefront_countries' => 'الأسواق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21776 | 'storefront_country' => 'السوق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21777 | 'sub_title' => 'العنوان الفرعي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21778 | 'subject' => 'الموضوع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21779 | 'subscription_email' => 'البريد الإلكتروني للاشتراك', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21780 | 'subscription_key' => 'مفتاح الاشتراك', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21781 | 'supplier_id' => 'المورد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21782 | 'supplier_name' => 'اسم المورّد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21783 | 'supported_country' => 'الدولة المدعومة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21784 | 'symbol' => 'الرمز', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21785 | 'template' => 'القالب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21786 | 'template_category' => 'نوع القالب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21787 | 'template_id' => 'القالب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21788 | 'template_language' => 'لغة القالب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21789 | 'template_name' => 'اسم القالب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21790 | 'terminal_id' => 'رقم نقطة البيع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21791 | 'test_api_key' => 'مفتاح API للاختبار', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21792 | 'text' => 'نص', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21793 | 'text_hashes' => 'النصوص المؤكدة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21794 | 'theme_file' => 'ملف الثيم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21795 | 'theme_id' => 'الثيم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21796 | 'thumbnail' => 'الصورة المصغرة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21797 | 'ticket_description' => 'وصف التذكرة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21798 | 'ticket_priority' => 'أولوية التذكرة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21799 | 'ticket_subject' => 'موضوع التذكرة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21800 | 'ticket_type' => 'نوع التذكرة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21801 | 'timeout' => 'المهلة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21802 | 'timezone' => 'المنطقة الزمنية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21803 | 'title' => 'العنوان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21804 | 'title_template' => 'قالب العنوان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21805 | 'to' => 'تاريخ النهاية', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21806 | 'to_path' => 'العنوان الجديد', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21807 | 'to_status' => 'الحالة الجديدة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21808 | 'to_warehouse_id' => 'المستودع المستلِم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21809 | 'token' => 'رمز مميز', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21810 | 'topic' => 'الموضوع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21811 | 'tracking_number' => 'رقم التتبع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21812 | 'trade_name' => 'الاسم التجاري', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21813 | 'trigger' => 'المُشغِّل', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21814 | 'type' => 'النوع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21815 | 'unit' => 'الوحدة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21816 | 'units_restocked' => 'الوحدات المعادة إلى المخزون', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21817 | 'units_written_off' => 'الوحدات المشطوبة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21818 | 'until' => 'تاريخ الانتهاء', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21819 | 'update_file' => 'ملف التحديث', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21820 | 'url' => 'الرابط', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21821 | 'user_id' => 'المستخدم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21822 | 'user_name' => 'اسم المستخدم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21823 | 'username' => 'اسم المستخدم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21824 | 'vacation_duration_type' => 'مدة الإجازة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21825 | 'valid_from' => 'ساري من', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21826 | 'valid_to' => 'ساري حتى', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21827 | 'validity' => 'فترة السريان', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21828 | 'value' => 'القيمة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21829 | 'values' => 'القيم', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21830 | 'variant_key' => 'الخيار', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21831 | 'vendor_id' => 'البائع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21832 | 'version_id' => 'النسخة', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21833 | 'video_url' => 'رابط الفيديو', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21834 | 'warehouse_id' => 'المستودع', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21835 | 'webhook_token' => 'رمز الويب هوك', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21836 | 'weight' => 'الوزن', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21837 | 'writer' => 'الكاتب', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21838 | 'zip' => 'الرمز البريدي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21839 | 'zip_code' => 'الرمز البريدي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21840 | 'zipcode' => 'الرمز البريدي', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
+| 21841 | 'zones' => 'المناطق', |  | a shared part of the platform | `resources/lang/sa/validation.php` | | |
 
 ## 3. Names of regions and cities (169)
 
 | # | Arabic | English | Shown in | Key and files | Right? | Better words |
 |---:|---|---|---|---|---|---|
-| 21834 | أبوظبي | Abu Dhabi | an address | `ae-cities.json` | | |
-| 21835 | العين | Al Ain | an address | `ae-cities.json` | | |
-| 21836 | مدينة زايد | Madinat Zayed | an address | `ae-cities.json` | | |
-| 21837 | الرويس | Ruwais | an address | `ae-cities.json` | | |
-| 21838 | دبي | Dubai | an address | `ae-cities.json` | | |
-| 21839 | حتا | Hatta | an address | `ae-cities.json` | | |
-| 21840 | الشارقة | Sharjah | an address | `ae-cities.json` | | |
-| 21841 | خورفكان | Khor Fakkan | an address | `ae-cities.json` | | |
-| 21842 | كلباء | Kalba | an address | `ae-cities.json` | | |
-| 21843 | الذيد | Al Dhaid | an address | `ae-cities.json` | | |
-| 21844 | عجمان | Ajman | an address | `ae-cities.json` | | |
-| 21845 | مصفوت | Masfout | an address | `ae-cities.json` | | |
-| 21846 | المنامة | Manama | an address | `ae-cities.json` | | |
-| 21847 | أم القيوين | Umm Al Quwain | an address | `ae-cities.json` | | |
-| 21848 | فلج المعلا | Falaj Al Mualla | an address | `ae-cities.json` | | |
-| 21849 | رأس الخيمة | Ras Al Khaimah | an address | `ae-cities.json` | | |
-| 21850 | الرمس | Al Rams | an address | `ae-cities.json` | | |
-| 21851 | الجزيرة الحمراء | Al Jazirah Al Hamra | an address | `ae-cities.json` | | |
-| 21852 | الفجيرة | Fujairah | an address | `ae-cities.json` | | |
-| 21853 | دبا الفجيرة | Dibba Al Fujairah | an address | `ae-cities.json` | | |
-| 21854 | أبوظبي | Abu Dhabi | an address | `ae-regions.json` | | |
-| 21855 | دبي | Dubai | an address | `ae-regions.json` | | |
-| 21856 | الشارقة | Sharjah | an address | `ae-regions.json` | | |
-| 21857 | عجمان | Ajman | an address | `ae-regions.json` | | |
-| 21858 | أم القيوين | Umm Al Quwain | an address | `ae-regions.json` | | |
-| 21859 | رأس الخيمة | Ras Al Khaimah | an address | `ae-regions.json` | | |
-| 21860 | الفجيرة | Fujairah | an address | `ae-regions.json` | | |
-| 21861 | المنامة | Manama | an address | `bh-cities.json` | | |
-| 21862 | الجفير | Juffair | an address | `bh-cities.json` | | |
-| 21863 | السيف | Seef | an address | `bh-cities.json` | | |
-| 21864 | الحورة | Hoora | an address | `bh-cities.json` | | |
-| 21865 | المحرق | Muharraq | an address | `bh-cities.json` | | |
-| 21866 | عراد | Arad | an address | `bh-cities.json` | | |
-| 21867 | الحد | Hidd | an address | `bh-cities.json` | | |
-| 21868 | البسيتين | Busaiteen | an address | `bh-cities.json` | | |
-| 21869 | مدينة حمد | Hamad Town | an address | `bh-cities.json` | | |
-| 21870 | البديع | Budaiya | an address | `bh-cities.json` | | |
-| 21871 | جدحفص | Jidhafs | an address | `bh-cities.json` | | |
-| 21872 | سار | Saar | an address | `bh-cities.json` | | |
-| 21873 | الرفاع | Riffa | an address | `bh-cities.json` | | |
-| 21874 | مدينة عيسى | Isa Town | an address | `bh-cities.json` | | |
-| 21875 | عوالي | Awali | an address | `bh-cities.json` | | |
-| 21876 | الزلاق | Zallaq | an address | `bh-cities.json` | | |
-| 21877 | العاصمة | Capital | an address | `bh-regions.json` | | |
-| 21878 | المحرق | Muharraq | an address | `bh-regions.json` | | |
-| 21879 | الشمالية | Northern | an address | `bh-regions.json` | | |
-| 21880 | الجنوبية | Southern | an address | `bh-regions.json` | | |
-| 21881 | مدينة الكويت | Kuwait City | an address | `kw-cities.json` | | |
-| 21882 | الشامية | Shamiya | an address | `kw-cities.json` | | |
-| 21883 | الدسمة | Dasma | an address | `kw-cities.json` | | |
-| 21884 | كيفان | Kaifan | an address | `kw-cities.json` | | |
-| 21885 | حولي | Hawalli | an address | `kw-cities.json` | | |
-| 21886 | السالمية | Salmiya | an address | `kw-cities.json` | | |
-| 21887 | الجابرية | Jabriya | an address | `kw-cities.json` | | |
-| 21888 | سلوى | Salwa | an address | `kw-cities.json` | | |
-| 21889 | الفروانية | Farwaniya | an address | `kw-cities.json` | | |
-| 21890 | جليب الشيوخ | Jleeb Al-Shuyoukh | an address | `kw-cities.json` | | |
-| 21891 | العارضية | Ardiya | an address | `kw-cities.json` | | |
-| 21892 | خيطان | Khaitan | an address | `kw-cities.json` | | |
-| 21893 | الجهراء | Al Jahra | an address | `kw-cities.json` | | |
-| 21894 | الصليبية | Sulaibiya | an address | `kw-cities.json` | | |
-| 21895 | كبد | Kabd | an address | `kw-cities.json` | | |
-| 21896 | العبدلي | Abdali | an address | `kw-cities.json` | | |
-| 21897 | الأحمدي | Al Ahmadi | an address | `kw-cities.json` | | |
-| 21898 | الفحيحيل | Fahaheel | an address | `kw-cities.json` | | |
-| 21899 | المهبولة | Mahboula | an address | `kw-cities.json` | | |
-| 21900 | المنقف | Mangaf | an address | `kw-cities.json` | | |
-| 21901 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-cities.json` | | |
-| 21902 | أبو فطيرة | Abu Fatira | an address | `kw-cities.json` | | |
-| 21903 | القرين | Qurain | an address | `kw-cities.json` | | |
-| 21904 | صباح السالم | Sabah Al Salem | an address | `kw-cities.json` | | |
-| 21905 | العاصمة | Al Asimah | an address | `kw-regions.json` | | |
-| 21906 | حولي | Hawalli | an address | `kw-regions.json` | | |
-| 21907 | الفروانية | Al Farwaniyah | an address | `kw-regions.json` | | |
-| 21908 | الجهراء | Al Jahra | an address | `kw-regions.json` | | |
-| 21909 | الأحمدي | Al Ahmadi | an address | `kw-regions.json` | | |
-| 21910 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-regions.json` | | |
-| 21911 | مسقط | Muscat | an address | `om-cities.json` | | |
-| 21912 | مطرح | Mutrah | an address | `om-cities.json` | | |
-| 21913 | بوشر | Bawshar | an address | `om-cities.json` | | |
-| 21914 | السيب | As Seeb | an address | `om-cities.json` | | |
-| 21915 | العامرات | Al Amerat | an address | `om-cities.json` | | |
-| 21916 | قريات | Quriyat | an address | `om-cities.json` | | |
-| 21917 | صلالة | Salalah | an address | `om-cities.json` | | |
-| 21918 | طاقة | Taqah | an address | `om-cities.json` | | |
-| 21919 | مرباط | Mirbat | an address | `om-cities.json` | | |
-| 21920 | ثمريت | Thumrait | an address | `om-cities.json` | | |
-| 21921 | خصب | Khasab | an address | `om-cities.json` | | |
-| 21922 | بخا | Bukha | an address | `om-cities.json` | | |
-| 21923 | دبا | Daba | an address | `om-cities.json` | | |
-| 21924 | البريمي | Al Buraimi | an address | `om-cities.json` | | |
-| 21925 | محضة | Mahda | an address | `om-cities.json` | | |
-| 21926 | السنينة | As Sunaynah | an address | `om-cities.json` | | |
-| 21927 | نزوى | Nizwa | an address | `om-cities.json` | | |
-| 21928 | بهلا | Bahla | an address | `om-cities.json` | | |
-| 21929 | سمائل | Samail | an address | `om-cities.json` | | |
-| 21930 | إزكي | Izki | an address | `om-cities.json` | | |
-| 21931 | منح | Manah | an address | `om-cities.json` | | |
-| 21932 | أدم | Adam | an address | `om-cities.json` | | |
-| 21933 | صحار | Sohar | an address | `om-cities.json` | | |
-| 21934 | شناص | Shinas | an address | `om-cities.json` | | |
-| 21935 | لوى | Liwa | an address | `om-cities.json` | | |
-| 21936 | صحم | Saham | an address | `om-cities.json` | | |
-| 21937 | الخابورة | Al Khaburah | an address | `om-cities.json` | | |
-| 21938 | السويق | As Suwayq | an address | `om-cities.json` | | |
-| 21939 | الرستاق | Ar Rustaq | an address | `om-cities.json` | | |
-| 21940 | العوابي | Al Awabi | an address | `om-cities.json` | | |
-| 21941 | نخل | Nakhal | an address | `om-cities.json` | | |
-| 21942 | وادي المعاول | Wadi Al Maawil | an address | `om-cities.json` | | |
-| 21943 | بركاء | Barka | an address | `om-cities.json` | | |
-| 21944 | المصنعة | Al Musannah | an address | `om-cities.json` | | |
-| 21945 | إبراء | Ibra | an address | `om-cities.json` | | |
-| 21946 | المضيبي | Al Mudhaibi | an address | `om-cities.json` | | |
-| 21947 | بدية | Bidiyah | an address | `om-cities.json` | | |
-| 21948 | وادي بني خالد | Wadi Bani Khalid | an address | `om-cities.json` | | |
-| 21949 | القابل | Al Qabil | an address | `om-cities.json` | | |
-| 21950 | دماء والطائيين | Dima Wa Attaieen | an address | `om-cities.json` | | |
-| 21951 | صور | Sur | an address | `om-cities.json` | | |
-| 21952 | الكامل والوافي | Al Kamil Wal Wafi | an address | `om-cities.json` | | |
-| 21953 | جعلان بني بو حسن | Jaalan Bani Bu Hassan | an address | `om-cities.json` | | |
-| 21954 | جعلان بني بو علي | Jaalan Bani Bu Ali | an address | `om-cities.json` | | |
-| 21955 | مصيرة | Masirah | an address | `om-cities.json` | | |
-| 21956 | عبري | Ibri | an address | `om-cities.json` | | |
-| 21957 | ينقل | Yanqul | an address | `om-cities.json` | | |
-| 21958 | ضنك | Dhank | an address | `om-cities.json` | | |
-| 21959 | هيماء | Haima | an address | `om-cities.json` | | |
-| 21960 | محوت | Mahout | an address | `om-cities.json` | | |
-| 21961 | الدقم | Duqm | an address | `om-cities.json` | | |
-| 21962 | الجازر | Al Jazer | an address | `om-cities.json` | | |
-| 21963 | مسقط | Muscat | an address | `om-regions.json` | | |
-| 21964 | ظفار | Dhofar | an address | `om-regions.json` | | |
-| 21965 | مسندم | Musandam | an address | `om-regions.json` | | |
-| 21966 | البريمي | Al Buraimi | an address | `om-regions.json` | | |
-| 21967 | الداخلية | Ad Dakhiliyah | an address | `om-regions.json` | | |
-| 21968 | شمال الباطنة | Al Batinah North | an address | `om-regions.json` | | |
-| 21969 | جنوب الباطنة | Al Batinah South | an address | `om-regions.json` | | |
-| 21970 | شمال الشرقية | Ash Sharqiyah North | an address | `om-regions.json` | | |
-| 21971 | جنوب الشرقية | Ash Sharqiyah South | an address | `om-regions.json` | | |
-| 21972 | الظاهرة | Adh Dhahirah | an address | `om-regions.json` | | |
-| 21973 | الوسطى | Al Wusta | an address | `om-regions.json` | | |
-| 21974 | الدوحة | Doha | an address | `qa-cities.json` | | |
-| 21975 | الوعب | Al Waab | an address | `qa-cities.json` | | |
-| 21976 | بن محمود | Bin Mahmoud | an address | `qa-cities.json` | | |
-| 21977 | الريان | Al Rayyan | an address | `qa-cities.json` | | |
-| 21978 | معيذر | Muaither | an address | `qa-cities.json` | | |
-| 21979 | الشحانية القديمة | Old Al Rayyan | an address | `qa-cities.json` | | |
-| 21980 | الوكرة | Al Wakrah | an address | `qa-cities.json` | | |
-| 21981 | الوكير | Al Wukair | an address | `qa-cities.json` | | |
-| 21982 | مسيعيد | Mesaieed | an address | `qa-cities.json` | | |
-| 21983 | الخور | Al Khor | an address | `qa-cities.json` | | |
-| 21984 | الذخيرة | Al Dhakhira | an address | `qa-cities.json` | | |
-| 21985 | مدينة الشمال | Madinat Al Shamal | an address | `qa-cities.json` | | |
-| 21986 | أبو ظلوف | Abu Dhalouf | an address | `qa-cities.json` | | |
-| 21987 | الرويس | Al Ruwais | an address | `qa-cities.json` | | |
-| 21988 | الظعاين | Al Daayen | an address | `qa-cities.json` | | |
-| 21989 | لوسيل | Lusail | an address | `qa-cities.json` | | |
-| 21990 | سميسمة | Simaisma | an address | `qa-cities.json` | | |
-| 21991 | أم صلال محمد | Umm Salal Mohammed | an address | `qa-cities.json` | | |
-| 21992 | أم صلال علي | Umm Salal Ali | an address | `qa-cities.json` | | |
-| 21993 | الشحانية | Al Shahaniya | an address | `qa-cities.json` | | |
-| 21994 | دخان | Dukhan | an address | `qa-cities.json` | | |
-| 21995 | الدوحة | Doha | an address | `qa-regions.json` | | |
-| 21996 | الريان | Al Rayyan | an address | `qa-regions.json` | | |
-| 21997 | الوكرة | Al Wakrah | an address | `qa-regions.json` | | |
-| 21998 | الخور والذخيرة | Al Khor | an address | `qa-regions.json` | | |
-| 21999 | الشمال | Al Shamal | an address | `qa-regions.json` | | |
-| 22000 | الظعاين | Al Daayen | an address | `qa-regions.json` | | |
-| 22001 | أم صلال | Umm Salal | an address | `qa-regions.json` | | |
-| 22002 | الشحانية | Al Shahaniya | an address | `qa-regions.json` | | |
+| 21842 | أبوظبي | Abu Dhabi | an address | `ae-cities.json` | | |
+| 21843 | العين | Al Ain | an address | `ae-cities.json` | | |
+| 21844 | مدينة زايد | Madinat Zayed | an address | `ae-cities.json` | | |
+| 21845 | الرويس | Ruwais | an address | `ae-cities.json` | | |
+| 21846 | دبي | Dubai | an address | `ae-cities.json` | | |
+| 21847 | حتا | Hatta | an address | `ae-cities.json` | | |
+| 21848 | الشارقة | Sharjah | an address | `ae-cities.json` | | |
+| 21849 | خورفكان | Khor Fakkan | an address | `ae-cities.json` | | |
+| 21850 | كلباء | Kalba | an address | `ae-cities.json` | | |
+| 21851 | الذيد | Al Dhaid | an address | `ae-cities.json` | | |
+| 21852 | عجمان | Ajman | an address | `ae-cities.json` | | |
+| 21853 | مصفوت | Masfout | an address | `ae-cities.json` | | |
+| 21854 | المنامة | Manama | an address | `ae-cities.json` | | |
+| 21855 | أم القيوين | Umm Al Quwain | an address | `ae-cities.json` | | |
+| 21856 | فلج المعلا | Falaj Al Mualla | an address | `ae-cities.json` | | |
+| 21857 | رأس الخيمة | Ras Al Khaimah | an address | `ae-cities.json` | | |
+| 21858 | الرمس | Al Rams | an address | `ae-cities.json` | | |
+| 21859 | الجزيرة الحمراء | Al Jazirah Al Hamra | an address | `ae-cities.json` | | |
+| 21860 | الفجيرة | Fujairah | an address | `ae-cities.json` | | |
+| 21861 | دبا الفجيرة | Dibba Al Fujairah | an address | `ae-cities.json` | | |
+| 21862 | أبوظبي | Abu Dhabi | an address | `ae-regions.json` | | |
+| 21863 | دبي | Dubai | an address | `ae-regions.json` | | |
+| 21864 | الشارقة | Sharjah | an address | `ae-regions.json` | | |
+| 21865 | عجمان | Ajman | an address | `ae-regions.json` | | |
+| 21866 | أم القيوين | Umm Al Quwain | an address | `ae-regions.json` | | |
+| 21867 | رأس الخيمة | Ras Al Khaimah | an address | `ae-regions.json` | | |
+| 21868 | الفجيرة | Fujairah | an address | `ae-regions.json` | | |
+| 21869 | المنامة | Manama | an address | `bh-cities.json` | | |
+| 21870 | الجفير | Juffair | an address | `bh-cities.json` | | |
+| 21871 | السيف | Seef | an address | `bh-cities.json` | | |
+| 21872 | الحورة | Hoora | an address | `bh-cities.json` | | |
+| 21873 | المحرق | Muharraq | an address | `bh-cities.json` | | |
+| 21874 | عراد | Arad | an address | `bh-cities.json` | | |
+| 21875 | الحد | Hidd | an address | `bh-cities.json` | | |
+| 21876 | البسيتين | Busaiteen | an address | `bh-cities.json` | | |
+| 21877 | مدينة حمد | Hamad Town | an address | `bh-cities.json` | | |
+| 21878 | البديع | Budaiya | an address | `bh-cities.json` | | |
+| 21879 | جدحفص | Jidhafs | an address | `bh-cities.json` | | |
+| 21880 | سار | Saar | an address | `bh-cities.json` | | |
+| 21881 | الرفاع | Riffa | an address | `bh-cities.json` | | |
+| 21882 | مدينة عيسى | Isa Town | an address | `bh-cities.json` | | |
+| 21883 | عوالي | Awali | an address | `bh-cities.json` | | |
+| 21884 | الزلاق | Zallaq | an address | `bh-cities.json` | | |
+| 21885 | العاصمة | Capital | an address | `bh-regions.json` | | |
+| 21886 | المحرق | Muharraq | an address | `bh-regions.json` | | |
+| 21887 | الشمالية | Northern | an address | `bh-regions.json` | | |
+| 21888 | الجنوبية | Southern | an address | `bh-regions.json` | | |
+| 21889 | مدينة الكويت | Kuwait City | an address | `kw-cities.json` | | |
+| 21890 | الشامية | Shamiya | an address | `kw-cities.json` | | |
+| 21891 | الدسمة | Dasma | an address | `kw-cities.json` | | |
+| 21892 | كيفان | Kaifan | an address | `kw-cities.json` | | |
+| 21893 | حولي | Hawalli | an address | `kw-cities.json` | | |
+| 21894 | السالمية | Salmiya | an address | `kw-cities.json` | | |
+| 21895 | الجابرية | Jabriya | an address | `kw-cities.json` | | |
+| 21896 | سلوى | Salwa | an address | `kw-cities.json` | | |
+| 21897 | الفروانية | Farwaniya | an address | `kw-cities.json` | | |
+| 21898 | جليب الشيوخ | Jleeb Al-Shuyoukh | an address | `kw-cities.json` | | |
+| 21899 | العارضية | Ardiya | an address | `kw-cities.json` | | |
+| 21900 | خيطان | Khaitan | an address | `kw-cities.json` | | |
+| 21901 | الجهراء | Al Jahra | an address | `kw-cities.json` | | |
+| 21902 | الصليبية | Sulaibiya | an address | `kw-cities.json` | | |
+| 21903 | كبد | Kabd | an address | `kw-cities.json` | | |
+| 21904 | العبدلي | Abdali | an address | `kw-cities.json` | | |
+| 21905 | الأحمدي | Al Ahmadi | an address | `kw-cities.json` | | |
+| 21906 | الفحيحيل | Fahaheel | an address | `kw-cities.json` | | |
+| 21907 | المهبولة | Mahboula | an address | `kw-cities.json` | | |
+| 21908 | المنقف | Mangaf | an address | `kw-cities.json` | | |
+| 21909 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-cities.json` | | |
+| 21910 | أبو فطيرة | Abu Fatira | an address | `kw-cities.json` | | |
+| 21911 | القرين | Qurain | an address | `kw-cities.json` | | |
+| 21912 | صباح السالم | Sabah Al Salem | an address | `kw-cities.json` | | |
+| 21913 | العاصمة | Al Asimah | an address | `kw-regions.json` | | |
+| 21914 | حولي | Hawalli | an address | `kw-regions.json` | | |
+| 21915 | الفروانية | Al Farwaniyah | an address | `kw-regions.json` | | |
+| 21916 | الجهراء | Al Jahra | an address | `kw-regions.json` | | |
+| 21917 | الأحمدي | Al Ahmadi | an address | `kw-regions.json` | | |
+| 21918 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-regions.json` | | |
+| 21919 | مسقط | Muscat | an address | `om-cities.json` | | |
+| 21920 | مطرح | Mutrah | an address | `om-cities.json` | | |
+| 21921 | بوشر | Bawshar | an address | `om-cities.json` | | |
+| 21922 | السيب | As Seeb | an address | `om-cities.json` | | |
+| 21923 | العامرات | Al Amerat | an address | `om-cities.json` | | |
+| 21924 | قريات | Quriyat | an address | `om-cities.json` | | |
+| 21925 | صلالة | Salalah | an address | `om-cities.json` | | |
+| 21926 | طاقة | Taqah | an address | `om-cities.json` | | |
+| 21927 | مرباط | Mirbat | an address | `om-cities.json` | | |
+| 21928 | ثمريت | Thumrait | an address | `om-cities.json` | | |
+| 21929 | خصب | Khasab | an address | `om-cities.json` | | |
+| 21930 | بخا | Bukha | an address | `om-cities.json` | | |
+| 21931 | دبا | Daba | an address | `om-cities.json` | | |
+| 21932 | البريمي | Al Buraimi | an address | `om-cities.json` | | |
+| 21933 | محضة | Mahda | an address | `om-cities.json` | | |
+| 21934 | السنينة | As Sunaynah | an address | `om-cities.json` | | |
+| 21935 | نزوى | Nizwa | an address | `om-cities.json` | | |
+| 21936 | بهلا | Bahla | an address | `om-cities.json` | | |
+| 21937 | سمائل | Samail | an address | `om-cities.json` | | |
+| 21938 | إزكي | Izki | an address | `om-cities.json` | | |
+| 21939 | منح | Manah | an address | `om-cities.json` | | |
+| 21940 | أدم | Adam | an address | `om-cities.json` | | |
+| 21941 | صحار | Sohar | an address | `om-cities.json` | | |
+| 21942 | شناص | Shinas | an address | `om-cities.json` | | |
+| 21943 | لوى | Liwa | an address | `om-cities.json` | | |
+| 21944 | صحم | Saham | an address | `om-cities.json` | | |
+| 21945 | الخابورة | Al Khaburah | an address | `om-cities.json` | | |
+| 21946 | السويق | As Suwayq | an address | `om-cities.json` | | |
+| 21947 | الرستاق | Ar Rustaq | an address | `om-cities.json` | | |
+| 21948 | العوابي | Al Awabi | an address | `om-cities.json` | | |
+| 21949 | نخل | Nakhal | an address | `om-cities.json` | | |
+| 21950 | وادي المعاول | Wadi Al Maawil | an address | `om-cities.json` | | |
+| 21951 | بركاء | Barka | an address | `om-cities.json` | | |
+| 21952 | المصنعة | Al Musannah | an address | `om-cities.json` | | |
+| 21953 | إبراء | Ibra | an address | `om-cities.json` | | |
+| 21954 | المضيبي | Al Mudhaibi | an address | `om-cities.json` | | |
+| 21955 | بدية | Bidiyah | an address | `om-cities.json` | | |
+| 21956 | وادي بني خالد | Wadi Bani Khalid | an address | `om-cities.json` | | |
+| 21957 | القابل | Al Qabil | an address | `om-cities.json` | | |
+| 21958 | دماء والطائيين | Dima Wa Attaieen | an address | `om-cities.json` | | |
+| 21959 | صور | Sur | an address | `om-cities.json` | | |
+| 21960 | الكامل والوافي | Al Kamil Wal Wafi | an address | `om-cities.json` | | |
+| 21961 | جعلان بني بو حسن | Jaalan Bani Bu Hassan | an address | `om-cities.json` | | |
+| 21962 | جعلان بني بو علي | Jaalan Bani Bu Ali | an address | `om-cities.json` | | |
+| 21963 | مصيرة | Masirah | an address | `om-cities.json` | | |
+| 21964 | عبري | Ibri | an address | `om-cities.json` | | |
+| 21965 | ينقل | Yanqul | an address | `om-cities.json` | | |
+| 21966 | ضنك | Dhank | an address | `om-cities.json` | | |
+| 21967 | هيماء | Haima | an address | `om-cities.json` | | |
+| 21968 | محوت | Mahout | an address | `om-cities.json` | | |
+| 21969 | الدقم | Duqm | an address | `om-cities.json` | | |
+| 21970 | الجازر | Al Jazer | an address | `om-cities.json` | | |
+| 21971 | مسقط | Muscat | an address | `om-regions.json` | | |
+| 21972 | ظفار | Dhofar | an address | `om-regions.json` | | |
+| 21973 | مسندم | Musandam | an address | `om-regions.json` | | |
+| 21974 | البريمي | Al Buraimi | an address | `om-regions.json` | | |
+| 21975 | الداخلية | Ad Dakhiliyah | an address | `om-regions.json` | | |
+| 21976 | شمال الباطنة | Al Batinah North | an address | `om-regions.json` | | |
+| 21977 | جنوب الباطنة | Al Batinah South | an address | `om-regions.json` | | |
+| 21978 | شمال الشرقية | Ash Sharqiyah North | an address | `om-regions.json` | | |
+| 21979 | جنوب الشرقية | Ash Sharqiyah South | an address | `om-regions.json` | | |
+| 21980 | الظاهرة | Adh Dhahirah | an address | `om-regions.json` | | |
+| 21981 | الوسطى | Al Wusta | an address | `om-regions.json` | | |
+| 21982 | الدوحة | Doha | an address | `qa-cities.json` | | |
+| 21983 | الوعب | Al Waab | an address | `qa-cities.json` | | |
+| 21984 | بن محمود | Bin Mahmoud | an address | `qa-cities.json` | | |
+| 21985 | الريان | Al Rayyan | an address | `qa-cities.json` | | |
+| 21986 | معيذر | Muaither | an address | `qa-cities.json` | | |
+| 21987 | الشحانية القديمة | Old Al Rayyan | an address | `qa-cities.json` | | |
+| 21988 | الوكرة | Al Wakrah | an address | `qa-cities.json` | | |
+| 21989 | الوكير | Al Wukair | an address | `qa-cities.json` | | |
+| 21990 | مسيعيد | Mesaieed | an address | `qa-cities.json` | | |
+| 21991 | الخور | Al Khor | an address | `qa-cities.json` | | |
+| 21992 | الذخيرة | Al Dhakhira | an address | `qa-cities.json` | | |
+| 21993 | مدينة الشمال | Madinat Al Shamal | an address | `qa-cities.json` | | |
+| 21994 | أبو ظلوف | Abu Dhalouf | an address | `qa-cities.json` | | |
+| 21995 | الرويس | Al Ruwais | an address | `qa-cities.json` | | |
+| 21996 | الظعاين | Al Daayen | an address | `qa-cities.json` | | |
+| 21997 | لوسيل | Lusail | an address | `qa-cities.json` | | |
+| 21998 | سميسمة | Simaisma | an address | `qa-cities.json` | | |
+| 21999 | أم صلال محمد | Umm Salal Mohammed | an address | `qa-cities.json` | | |
+| 22000 | أم صلال علي | Umm Salal Ali | an address | `qa-cities.json` | | |
+| 22001 | الشحانية | Al Shahaniya | an address | `qa-cities.json` | | |
+| 22002 | دخان | Dukhan | an address | `qa-cities.json` | | |
+| 22003 | الدوحة | Doha | an address | `qa-regions.json` | | |
+| 22004 | الريان | Al Rayyan | an address | `qa-regions.json` | | |
+| 22005 | الوكرة | Al Wakrah | an address | `qa-regions.json` | | |
+| 22006 | الخور والذخيرة | Al Khor | an address | `qa-regions.json` | | |
+| 22007 | الشمال | Al Shamal | an address | `qa-regions.json` | | |
+| 22008 | الظعاين | Al Daayen | an address | `qa-regions.json` | | |
+| 22009 | أم صلال | Umm Salal | an address | `qa-regions.json` | | |
+| 22010 | الشحانية | Al Shahaniya | an address | `qa-regions.json` | | |
 
 ## Who read it
 

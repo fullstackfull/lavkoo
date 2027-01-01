@@ -17813,4 +17813,9 @@ return [
 	'days_the_company_promises' => 'कंपनी जितने दिनों का वादा करती है',
 	'a_term_left_empty_is_not_known' => 'अनुबंध में न हो तो खाली छोड़ें।',
 	'refused_term_not_above_zero' => 'यह संख्या शून्य से बड़ी होनी चाहिए।',
+	'delivery_share_not_decided' => 'तय नहीं किया गया',
+	'delivery_share_by_value' => 'सामान के मूल्य के अनुसार',
+	'delivery_share_by_weight' => 'वज़न के अनुसार',
+	'delivery_share_by_parcels' => 'सभी पार्सलों में बराबर',
+	'delivery_share_on_the_first' => 'पूरा पहले पार्सल पर',
 ];
