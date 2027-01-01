@@ -34,8 +34,10 @@ Panel, page of the address system. Enum `App\Enums\Address\AddressAbility`, read
 | Number | What it is | Where it is kept |
 |---|---|---|
 | `address_regions.id`, `address_cities.id` | the lists that stood before | `region_id`, `city_id` |
-| `geo_places.id` | the directory | `geo_place_id`, on `shipping_addresses` and `warehouses` |
-| the number in a form | the city as it is; a region + 1,000,000,000; a place of the directory + 2,000,000,000 | nowhere: it is turned into one of the two above |
+| `geo_places.id`, from 2,000,000,001 on | the directory | `geo_place_id`, on `shipping_addresses` and `warehouses` |
+| the number in a form | `place_id`: the city as it is; a region + 1,000,000,000; a place of the directory as it is | it is turned into one of the two above |
+
+`region_id` and `city_id` hold numbers of the standing lists everywhere: in a row, in an answer and in what a form sends. A place of the directory is told by `place_id` alone, with the other two empty, and one that is sent in `city_id` is refused. All doors send `place_id`: the website, the panel, the till, the warehouse and both apps.
 
 Whoever reads `city_id` for a carrier never meets a place of the directory there. Such a place reaches a carrier only through `geo_legacy_places`, by itself or by what stands above it; without that link the answer is "needs a link", and nothing is charged.
 
@@ -95,11 +97,10 @@ They are not written by this part. Until whoever owns them has read them, these 
 | `SaudiRouteSurfaceTest` | the thirteen routes of `address/*`, `api/v1/address/*` and `admin/address-system/*` that the switches stand before |
 | `lavkooapp`, `test/storefront_cache_inventory_test.dart` | `controllers`: `lib/features/address/controllers/address_places_controller.dart`; `keys`: the same file with `::AppConstants.addressDraft` |
 | `lavkooapp`, `test/customer_v1_answer_shapes_test.dart`, "the address book" | `noRowOfThatKind`: `place_id`, answered only while `PlacesForm` is on |
-| `lavkooappseller`, `test/seller_v3_answer_shapes_test.dart`, "the address an order was delivered to" | `noRowOfThatKind`: `city_id`, `district`, `national_address`, `region_id`, kept in an order only where the address system is on |
+| `lavkooappseller`, `test/seller_v3_answer_shapes_test.dart`, "the address an order was delivered to" | `noRowOfThatKind`: `city_id`, `district`, `geo_place_id`, `national_address`, `region_id`, kept in an order only where the address system is on |
 
 ## Next
 
-- The app of sellers opens the address of an order by its `city_id`. Where the order stands in a place of the directory it shows the name as written and keeps the place, and does not open the lists at it.
 - Links from `geo_places` to carriers, which belong to "Matching", and then `DeliveryCoverage::ofAPlaceOfTheDirectory` asks by them.
 - Tried on a phone: nothing yet. Pictures are from Chromium and from Flutter's tests.
 

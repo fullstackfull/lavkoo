@@ -65,6 +65,7 @@
                     <form method="POST" action="{{ $here->url('money.read') }}">@csrf<input type="hidden" name="from" value="{{ $days['from'] }}"><input type="hidden" name="until" value="{{ $days['until'] }}"><button class="k-btn k-btn--primary k-btn--sm" type="submit"><x-k.icon name="refresh" :size="16" />{{ translate('read_these_days') }}</button></form>
                 @endif
             </x-slot:beside>
+            <x-k.facts :items="[[translate('tax_in_charges'), $desk->decided('tax_in_charges')], [translate('storage_bills_by'), $desk->decided('storage_bills_by')]]" />
             @if ($parcels->isEmpty())
                 <x-k.empty scene="rings" :title="translate('no_charge_was_told_for_these_days')" :text="$desk->reads_money ? null : translate('reading_its_money_is_switched_off_for_this_account')" />
             @else

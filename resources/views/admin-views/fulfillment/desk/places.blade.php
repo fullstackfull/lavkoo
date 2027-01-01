@@ -20,7 +20,8 @@
                     @csrf
                     <div class="k-fields">
                         <x-k.field :label="translate('code_the_carrier_knows_it_by')" for="k-place-code" :error="$errors->first('place_code')" required>
-                            <input class="form-control" id="k-place-code" name="place_code" maxlength="100" dir="ltr" value="{{ old('place_code') }}" required>
+                            <input class="form-control" id="k-place-code" name="place_code" maxlength="100" dir="ltr" value="{{ old('place_code') }}" required @if ($knownPlaces !== []) list="k-known-places" @endif>
+                            @if ($knownPlaces !== [])<datalist id="k-known-places">@foreach ($knownPlaces as $code => $name)<option value="{{ $code }}">{{ $name }}</option>@endforeach</datalist>@endif
                         </x-k.field>
                         <x-k.field :label="translate('name')" for="k-place-name" :error="$errors->first('name')" required>
                             <input class="form-control" id="k-place-name" name="name" maxlength="160" value="{{ old('name') }}" required>
@@ -125,6 +126,18 @@
                     <x-k.field :label="translate('currency_of_the_account')" for="k-desk-currency" :error="$errors->first('money_currency')" :hint="translate('without_it_a_charge_is_shown_and_not_booked')">
                         <input class="form-control" id="k-desk-currency" name="money_currency" maxlength="3" dir="ltr" value="{{ old('money_currency', $desk->money_currency) }}">
                     </x-k.field>
+                </div>
+                <div class="k-fields">
+                    @foreach (CarrierDesk::DECISIONS as $question => $answers)
+                        <x-k.field :label="translate($question)" for="k-desk-{{ $question }}" :error="$errors->first($question)" :hint="translate($question . '_hint')">
+                            <select class="form-select" id="k-desk-{{ $question }}" name="{{ $question }}">
+                                <option value="">{{ translate('not_decided_yet') }}</option>
+                                @foreach ($answers as $answer)
+                                    <option value="{{ $answer }}" @selected(old($question, $desk->$question) === $answer)>{{ translate($question . '_' . $answer) }}</option>
+                                @endforeach
+                            </select>
+                        </x-k.field>
+                    @endforeach
                 </div>
                 <x-k.step-up id="k-desk-switches" action="credential_change" />
                 <button class="k-btn k-btn--primary" type="submit">{{ translate('save') }}</button>

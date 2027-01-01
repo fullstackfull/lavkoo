@@ -9,6 +9,7 @@ use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\ProductCountry;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 /** The carrier and the account of it a page of goods, stock or money is about. What is not there has no page. */
 final readonly class DeskOfThePage
@@ -42,6 +43,14 @@ final readonly class DeskOfThePage
     public function url(string $route, array $with = []): string
     {
         return $this->urlUnder($this->accountKey, $route, $with);
+    }
+
+    /** The account this desk belongs to, where the carrier has pages of its own for its accounts. */
+    public function back(): string
+    {
+        $ownPage = 'admin.fulfillment-providers.' . $this->carrier->slug() . '.show';
+
+        return ctype_digit($this->accountKey) && Route::has($ownPage) ? route($ownPage, $this->accountKey) : route('admin.fulfillment-providers.index');
     }
 
     /** @return list<array{name: string, country: string, href: string, is_open: bool}> the accounts the signed-in person may choose between, each with this same page of it */

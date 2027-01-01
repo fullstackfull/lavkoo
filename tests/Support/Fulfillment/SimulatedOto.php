@@ -6,6 +6,8 @@ use App\Services\Fulfillment\Providers\Oto\AsksOto;
 use App\Services\Fulfillment\Support\HttpResult;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use Closure;
+use GuzzleHttp\Promise\PromiseInterface;
+use Illuminate\Support\Facades\Http;
 
 /**
  * The goods, the stock and the money of OTO as its pages of 2027-01-01 describe them, one memory for each account. It reaches nothing.
@@ -78,6 +80,18 @@ final class SimulatedOto implements AsksOto
     public static function refuses(string $code, string $words, int $status = 400): HttpResult
     {
         return self::says(['success' => false, 'otoErrorCode' => $code, 'otoErrorMessage' => $words], $status);
+    }
+
+    /** The goods, the stock and the cash of an account beside the orders and the parcels {@see OtoSimulator} plays, so that one account answers for both. */
+    public function answerBeside(OtoSimulator $oto, string $account): void
+    {
+        foreach (['productList', 'createProduct', 'addBox', 'checkInventoryStock', 'checkGlobalStock', 'updateStockQuantity', 'createInventoryOrder', 'getPackingOrders', 'updatePackingStatus', 'codTransactions'] as $path) {
+            $oto->on($path, function (array &$ignored, array $with) use ($account, $path): PromiseInterface {
+                $answer = $this->answer($account, $path, $with);
+
+                return Http::response($answer->json, $answer->status);
+            });
+        }
     }
 
     /** @param array<string, mixed> $with */
