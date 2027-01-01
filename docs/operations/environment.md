@@ -3,7 +3,7 @@
 Written by `php docs/gcc/tools/build_environment_register.php`, not by hand. Every name the shop reads, by the file that reads it: what it is for and what counts without it stand there.
 A name without a mark has no line in `.env.example`: the shop runs without it.
 
-541 names, 225 of them in the example file.
+542 names, 225 of them in the example file.
 
 ## `config/address.php`
 
@@ -614,6 +614,7 @@ A name without a mark has no line in `.env.example`: the shop runs without it.
 - `MAILGUN_DOMAIN`
 - `MAILGUN_ENDPOINT`
 - `MAILGUN_SECRET`
+- `PAYMERA_PLATFORM`
 - `PAYMERA_SECRET_KEY` (in the example file)
 - `POSTMARK_TOKEN`
 - `TWITTER_CLIENT_ID`
