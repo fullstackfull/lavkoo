@@ -8,7 +8,7 @@ Branch `claude/pay-local-gateways`, from `claude/payments-base`. Nothing here is
 
 **Next**
 1. The engine settles only what the provider told with amount **and currency**, and a connector may not fill in a currency from our side. Neither Paymera nor MTN Cash is known to name one. Either their answers turn out to carry a currency (a test account shows it), or the engine learns to take the currency recorded for the terminal as proof. Until one of the two, every payment accepted there is "amount not told" on the list of payments to look at.
-2. The kiosk waits for an answer of Paymob: how long a number lives (below).
+2. The kiosk stays closed at the first opening of Egypt (decision of 2027-01-01, below). The other ways do not wait for it.
 3. One test payment with each provider, in the order of [What waits for a test account](#what-waits-for-a-test-account).
 
 **First step for whoever goes on**: `php vendor/bin/phpunit tests/Feature/PaymentEngine/LocalGateways`, then point 1. `TheJourneysOfEgyptAndSyriaTest` shows all three from start to end, and `tests/Feature/Concurrency/LocalGatewaysConcurrencyTest` several at once, which needs MariaDB or MySQL.
@@ -74,7 +74,11 @@ Looked at on 2027-01-01 at `101c82692`, before anything was added. `paymob_accep
 
 - The number stands on the account. The engine takes it from there when the payment is stored. One written beside a way in the settings of a shop may repeat it; where the two differ, or there is none, the settings cannot be published.
 - A plan is asked for again before the start. Gone: the payment ends and the customer chooses again. No answer: nothing is sent and it may be tried again.
-- **A kiosk holds the next way back.** No page read says that its number ends or how to end it, so a customer who took one cannot choose another way for the same order until a person ends it. Ask Paymob how long a number lives before the kiosk is opened.
+- **A kiosk holds the next way back.** No page read says that its number ends or how to end it, so a customer who took one cannot choose another way for the same order until a person ends it. **Decision of 2027-01-01** (the owner left the choice to this part): the kiosk stays closed at the first opening, and no lifetime is assumed. A number taken for dead that is still paid would be a second payment for one order. It is looked at again when one of these is known:
+  - on Paymob's test account, a number left unpaid is seen to end, and what the inquiry then answers is written down;
+  - or Paymob says in writing how long a number lives.
+
+  The page "Create intention" has a field `expiration` with the example 3600 and no word on its unit, its limits or the kiosk; the page of the kiosk names no lifetime (both read on 2027-01-01). So the field is not sent.
 - Money of a kiosk, and a part through Seven or Premium, is refused before Paymob is asked and can be written down as a claim for a person.
 
 
