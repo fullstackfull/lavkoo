@@ -5,11 +5,13 @@ namespace App\Services\Payments\Engine\Settings;
 use App\Enums\Payments\PaymentChannel;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Models\PaymentAccountAssignment;
+use App\Models\PaymentAccountWay;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\Routing\AssignmentRank;
+use App\Services\Payments\Engine\Routing\WhatIsKnown;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use Illuminate\Container\Attributes\Singleton;
@@ -26,7 +28,7 @@ final class ChecksSettings
     /** As many as the table keeps, and the smallest unit of any currency here. */
     private const DECIMALS = 3;
 
-    public function __construct(private readonly PaymentConnectors $connectors, private readonly SettingsDocument $documents, private readonly MerchantAccounts $accounts)
+    public function __construct(private readonly PaymentConnectors $connectors, private readonly SettingsDocument $documents, private readonly MerchantAccounts $accounts, private readonly ChecksWays $ways)
     {
     }
 
@@ -42,7 +44,10 @@ final class ChecksSettings
             ...$this->doubled(rows: $document['assignments'], key: SettingsDocument::ASSIGNMENT_KEY, part: 'assignments'),
             ...$this->doubled(rows: $document['offers'], key: SettingsDocument::OFFER_KEY, part: 'offers'),
             ...$this->doubled(rows: $document['accounts'], key: SettingsDocument::ACCOUNT_KEY, part: 'accounts'),
+            ...$this->doubled(rows: $document['ways'], key: SettingsDocument::WAY_KEY, part: 'ways'),
+            ...$this->doubled(rows: $document['places'], key: SettingsDocument::PLACE_KEY, part: 'places'),
             ...$this->ofTheAccounts(rows: $document['accounts']),
+            ...$this->ways->problems(document: $document, assignments: $assignments),
         ];
         $assignments->each(static fn (PaymentAccountAssignment $one): PaymentAccountAssignment => $one->setRelation('account', $accounts->get($one->account_id)));
         $sound = $assignments->filter(function (PaymentAccountAssignment $assignment, int $at) use ($accounts, &$problems): bool {
@@ -60,7 +65,7 @@ final class ChecksSettings
             }
         }
 
-        return [...$problems, ...$this->alike(assignments: $sound->filter(static fn (PaymentAccountAssignment $one): bool => $one->is_on), accounts: $accounts)];
+        return [...$problems, ...$this->alike(assignments: $sound->filter(static fn (PaymentAccountAssignment $one): bool => $one->is_on), accounts: $accounts, ways: $this->documents->waysOf(document: $document))];
     }
 
     /** @param list<array{account_id: int, is_on: bool}> $rows @return list<SettingsProblem> */
@@ -91,7 +96,7 @@ final class ChecksSettings
             $account === null || ($assignment->is_on && !$account->isGovernedByAssignments()) => 'choose_an_account_that_can_serve_several_shops',
             $gateway === null || $gateway->key !== $assignment->gateway || $account->gateway !== $assignment->gateway => 'this_account_is_of_another_gateway',
             $assignment->market === '' || preg_match('/^[A-Z]{3}$/', $assignment->currency) !== 1 => 'choose_the_shop_and_the_currency',
-            !$this->isABand(assignment: $assignment) => 'the_amounts_from_and_to_are_not_right',
+            !self::isABand(from: $assignment->getAttributes()['min_amount'] ?? null, to: $assignment->getAttributes()['max_amount'] ?? null) => 'the_amounts_from_and_to_are_not_right',
             $assignment->starts_at !== null && $assignment->ends_at !== null && $assignment->ends_at <= $assignment->starts_at => 'it_ends_before_it_starts',
             array_filter($assignment->channels, static fn (string $channel): bool => PaymentChannel::tryFrom($channel) === null) !== [] => 'choose_where_it_is_offered',
             array_filter($assignment->order_countries ?? [], static fn (string $code): bool => preg_match('/^[A-Z]{2}$/', $code) !== 1) !== [] => 'name_the_countries_by_their_two_letters',
@@ -104,11 +109,10 @@ final class ChecksSettings
         };
     }
 
-    private function isABand(PaymentAccountAssignment $assignment): bool
+    public static function isABand(mixed $from, mixed $to): bool
     {
         try {
-            $from = BigDecimal::of($assignment->getAttributes()['min_amount'] ?? 0);
-            $to = $assignment->getAttributes()['max_amount'] ?? null;
+            $from = BigDecimal::of($from ?? 0);
 
             $isStoredAsWritten = $from->getScale() <= self::DECIMALS && ($to === null || BigDecimal::of($to)->getScale() <= self::DECIMALS);
 
@@ -153,16 +157,18 @@ final class ChecksSettings
     /**
      * @param Collection<int, PaymentAccountAssignment> $assignments
      * @param Collection<int, PaymentGatewayAccount> $accounts
+     * @param Collection<int, PaymentAccountWay> $ways
      * @return list<SettingsProblem>
      */
-    private function alike(Collection $assignments, Collection $accounts): array
+    private function alike(Collection $assignments, Collection $accounts, Collection $ways): array
     {
+        $known = new WhatIsKnown(mandated: [], ask: static fn (): array => [], askWays: static fn (): Collection => $ways, at: now());
         $problems = [];
         foreach ($assignments->groupBy(static fn (PaymentAccountAssignment $one): string => "$one->gateway|$one->market|$one->company_id|$one->currency", preserveKeys: true) as $group) {
             foreach ($group as $at => $one) {
                 foreach ($group as $place => $other) {
                     $haveOneMode = $accounts->get($one->account_id)->environment === $accounts->get($other->account_id)->environment;
-                    if ($at < $place && $haveOneMode && AssignmentRank::areAlike(one: $one, other: $other)) {
+                    if ($at < $place && $haveOneMode && AssignmentRank::areAlike(one: $one, other: $other, ways: $known->waysOf($one), otherWays: $known->waysOf($other))) {
                         $problems[] = new SettingsProblem('two_accounts_would_take_the_same_payment', ["assignments.$at", "assignments.$place"], $one->gateway, $one->market);
                     }
                 }

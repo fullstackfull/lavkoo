@@ -39,8 +39,11 @@ final class AssignmentRank
         return WhyThisAccount::ONLY_ONE;
     }
 
-    /** Would there be a payment that both take and neither is closer to? Accounts of two environments never meet. */
-    public static function areAlike(PaymentAccountAssignment $one, PaymentAccountAssignment $other): bool
+    /**
+     * Would there be a payment that both take and neither is closer to? Accounts of two environments never meet, and two that are both divided into ways
+     * meet only in a way they both carry, and at the same place.
+     */
+    public static function areAlike(PaymentAccountAssignment $one, PaymentAccountAssignment $other, ?WaysOfAnAssignment $ways = null, ?WaysOfAnAssignment $otherWays = null): bool
     {
         return $one->gateway === $other->gateway
             && $one->market === $other->market
@@ -50,6 +53,7 @@ final class AssignmentRank
             && self::countriesMeet(one: $one, other: $other)
             && self::amountsMeet(one: $one, other: $other)
             && self::datesMeet(one: $one, other: $other)
+            && self::waysMeet(ways: $ways, others: $otherWays)
             && self::compare(one: $one, other: $other) === 0;
     }
 
@@ -89,6 +93,25 @@ final class AssignmentRank
         [$otherFrom, $otherTo] = $other->daysOpen();
 
         return ($to === null || $otherFrom === null || $to > $otherFrom) && ($otherTo === null || $from === null || $otherTo > $from);
+    }
+
+    private static function waysMeet(?WaysOfAnAssignment $ways, ?WaysOfAnAssignment $others): bool
+    {
+        if ($ways?->isDivided() !== true || $others?->isDivided() !== true) {
+            return true;
+        }
+        foreach ($ways->entries() as $way) {
+            if ($others->whyNot(way: $way) === null && $others->priorityOf(way: $way) === $ways->priorityOf(way: $way)) {
+                return true;
+            }
+        }
+        foreach ($others->entries() as $way) {
+            if ($ways->whyNot(way: $way) === null && $others->priorityOf(way: $way) === $ways->priorityOf(way: $way)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function countriesMeet(PaymentAccountAssignment $one, PaymentAccountAssignment $other): bool

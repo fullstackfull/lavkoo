@@ -3037,6 +3037,34 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_08_01_100800_say_which_ways_an_account_carries": {
+        "creates": [
+            "payment_account_ways",
+            "payment_way_places"
+        ],
+        "adds": [
+            "account_id",
+            "market",
+            "company_id",
+            "currency",
+            "plan",
+            "pays",
+            "shows",
+            "refunds",
+            "min_amount",
+            "max_amount",
+            "priority",
+            "integration",
+            "position",
+            "kind",
+            "programme"
+        ],
+        "relies_on": {
+            "payment_attempts": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_08_02_100000_create_the_drafts_of_the_payment_settings": {
         "creates": [
             "payment_settings_drafts",

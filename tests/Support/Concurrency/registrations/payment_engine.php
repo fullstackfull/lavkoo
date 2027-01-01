@@ -6,6 +6,7 @@ use Tests\Support\Concurrency\Operations;
 use Tests\Support\Concurrency\PaymentEngineOperations;
 
 Operations::register('payment_engine.start', [PaymentEngineOperations::class, 'start']);
+Operations::register('payment_engine.start_shown', [PaymentEngineOperations::class, 'startWithACode']);
 Operations::register('payment_engine.paid', [PaymentEngineOperations::class, 'hearThatItWasPaid']);
 Operations::register('payment_engine.give_back', [PaymentEngineOperations::class, 'giveBack']);
 Operations::register('payment_engine.publish', [PaymentEngineOperations::class, 'publish']);
