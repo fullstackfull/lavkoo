@@ -70840,6 +70840,33 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_programme_off` | هذا البرنامج متوقف لهذا الحساب |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_plan_not_offered` | خطة التقسيط هذه غير متاحة من هذا الحساب لهذا المبلغ |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_payer_not_named` | عنوان طلب الدفع أو موافقة العميل غير موجودة |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_merchant_code` | رمز التاجر |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_app_id` | رقم التطبيق (App ID) |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_app_key` | مفتاح التطبيق (App Key) |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_app_secret` | سر التطبيق (App Secret) |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_private_key` | المفتاح الخاص (Private Key) |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_private_key_signs_every_request` | يوقّع كل طلب إلى AsiaPay ويتأكد من كل إشعار يصل منها |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_live_address` | عنوان الدفع الفعلي |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_gives_the_live_address_with_the_contract` | تعطيه AsiaPay مع العقد. يبدأ بـ https وينتهي بـ asiapay.iq. حساب التجربة لا يحتاجه |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_limits_in_words` | بالدينار العراقي فقط. ترد AsiaPay المبلغ كاملًا ولا ترد جزءًا منه. وما دامت صفحتها تقبل الدفع فلا تفتح طريقة دفع أخرى للطلب نفسه. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_check_keys_missing` | واحدة من القيم الخمس التي أعطتها لك AsiaPay ناقصة |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_check_another_merchant` | رمز التاجر غير الرمز الذي فُتح به هذا الحساب |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_check_address_missing` | اكتب عنوان الدفع الفعلي الذي أعطته لك AsiaPay. عنوان التجربة لا يُقبل هنا |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_check_passed_the_first_payment_proves_the_rest` | قبلت AsiaPay مفتاح التطبيق وسره. أول دفعة تثبت رمز التاجر ورقم التطبيق والمفتاح الخاص. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_check_keys_refused` | رفضت AsiaPay مفتاح التطبيق أو سره |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_check_no_answer` | لم ترد AsiaPay. أعد المحاولة بعد قليل |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `pay_through_wayl` | الدفع عبر ويل |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `wayl_api_key` | مفتاح الربط (API) |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `wayl_api_key_is_made_in_its_dashboard` | تنشئه من لوحة ويل ويُرسل مع كل طلب |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `wayl_notification_secret` | سر الإشعارات |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `wayl_notification_secret_is_chosen_by_you` | أنت تختاره: من 10 إلى 255 حرفًا لا يمكن تخمينها. توقّع به ويل كل إشعار |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `wayl_limits_in_words` | بالدينار العراقي فقط، دون كسور، وأقل مبلغ 1,000. ويل هي التي تختار طرق الدفع الظاهرة في صفحتها، ولا يستطيع المتجر إخفاء أي منها. إذا كانت إحداها ممنوعة في هذا المتجر فاترك ويل مغلقة. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `wayl_refund_reason` | يعيد المتجر هذا المبلغ إلى العميل عن دفعة تمت عبر ويل، بعد أن وافق المتجر على الاسترداد. رقم هذا الاسترداد هو |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `wayl_check_keys_missing` | مفتاح الربط ناقص |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `wayl_check_notification_secret_missing` | اكتب سرًا للإشعارات من 10 إلى 255 حرفًا |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `wayl_check_passed_the_first_payment_proves_the_rest` | قبلت ويل مفتاح الربط. لكنها لا تذكر هل المفتاح للتجربة أم للدفع الفعلي، وأول دفعة تثبت ذلك. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `wayl_check_key_refused` | رفضت ويل مفتاح الربط |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `wayl_check_no_answer` | لم ترد ويل. أعد المحاولة بعد قليل |
 
 ## PR 363
 
