@@ -2968,6 +2968,18 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_07_02_100000_create_the_trade_with_odoo": {
+        "creates": [
+            "odoo_trade_questions",
+            "odoo_trade_units",
+            "odoo_trade_packs",
+            "odoo_trade_price_rules"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_07_03_100000_create_the_stock_and_the_orders_shared_with_odoo": {
         "creates": [
             "odoo_stock_places",
@@ -2975,6 +2987,32 @@
             "odoo_deliveries",
             "odoo_set_aside",
             "odoo_stock_holds"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_07_100000_create_the_expenses_of_the_shop": {
+        "creates": [
+            "shop_expenses",
+            "shop_expense_lines",
+            "shop_expense_shares",
+            "shop_expense_papers",
+            "shop_expense_payments",
+            "shop_expense_decisions",
+            "shop_expense_moments"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_07_100100_create_the_rules_of_the_expenses": {
+        "creates": [
+            "shop_expense_contracts",
+            "shop_expense_rules",
+            "shop_expense_budgets"
         ],
         "adds": [],
         "relies_on": {},
