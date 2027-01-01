@@ -35,7 +35,7 @@ class GatewayAccountRequest extends FormRequest
             'company' => ['nullable', 'integer'],
             'merchant' => ['nullable', Rule::enum(GatewayMerchant::class)],
             'label' => ['nullable', 'string', 'max:191'],
-            'secrets' => ['nullable', 'array:' . implode(',', [...GatewayAccountSecrets::NAMES, GatewayAccountSecrets::WEBHOOK_SECRET])],
+            'secrets' => ['nullable', 'array:' . implode(',', [...GatewayAccountSecrets::everyName(), GatewayAccountSecrets::WEBHOOK_SECRET])],
             'secrets.*' => ['nullable', 'string', 'max:2000'],
         ];
     }

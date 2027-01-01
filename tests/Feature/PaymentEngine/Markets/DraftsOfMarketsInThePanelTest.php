@@ -2,9 +2,13 @@
 
 namespace Tests\Feature\PaymentEngine\Markets;
 
+use App\Enums\Markets\CustomerEmail;
+use App\Enums\Markets\UnitOfTheCurrency;
 use App\Models\LegalEntity;
 use App\Models\Market;
+use App\Services\Markets\CustomerEmailRule;
 use App\Services\Markets\NewMarketAmounts;
+use App\Services\Markets\UnitsOfTheCurrency;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontLifecycle;
 use Illuminate\Support\Facades\DB;
@@ -101,6 +105,43 @@ class DraftsOfMarketsInThePanelTest extends AdminStorefrontScreenTestCase
         $this->post(route('admin.storefronts.markets.amounts', 'EG'), ['minimum_order_amount' => '', 'free_delivery_over_amount' => '']);
         $this->assertNull($asked('EG')['minimum_order_amount']);
         $this->assertSame(StorefrontLifecycle::DRAFT, app(StorefrontLifecycle::class)->statusOf('EG')['state']);
+    }
+
+    public function test_the_draft_carries_the_rule_of_the_email_and_a_person_changes_it_for_that_market_alone(): void
+    {
+        $this->thisShopPrepares([[...$this->draftOfEgypt(), 'customer_email' => 'always'], $this->jordan()]);
+        $this->signInAs(self::MASTER);
+        $rule = app(CustomerEmailRule::class);
+        $this->get(route('admin.storefronts.markets.drafts'))->assertOk()->assertSee('data-customer-email="always"', false);
+        $this->post(route('admin.storefronts.markets.drafts.lay'));
+        $this->assertSame([CustomerEmail::ALWAYS, null, null], [$rule->of('EG'), $rule->of('JO'), $rule->of('SA')]);
+
+        $this->get(route('admin.storefronts.markets.setup', ['EG', 'language_and_places']))->assertOk()->assertSee('data-move="customer-email"', false)->assertSee('value="always" selected', false);
+        $this->post(route('admin.storefronts.markets.customer-email', 'EG'), ['customer_email' => 'not_required'])->assertSessionHasNoErrors();
+        $this->assertSame(CustomerEmail::NOT_REQUIRED, $rule->of('EG'));
+        $this->post(route('admin.storefronts.markets.drafts.lay'));
+        $this->assertSame(CustomerEmail::NOT_REQUIRED, $rule->of('EG'), 'laying the drafts again keeps what a person decided');
+
+        $this->post(route('admin.storefronts.markets.customer-email', 'EG'), ['customer_email' => 'sometimes'])->assertSessionHasErrors('customer_email');
+        $this->post(route('admin.storefronts.markets.customer-email', 'EG'), ['customer_email' => '']);
+        $this->assertNull($rule->of('EG'));
+    }
+
+    public function test_the_units_of_the_currency_are_asked_for_only_where_a_draft_says_there_are_two(): void
+    {
+        $this->thisShopPrepares([$this->draftOfEgypt(), [...$this->jordan(), 'currency_has_two_units' => true]]);
+        $this->signInAs(self::MASTER);
+        $this->post(route('admin.storefronts.markets.drafts.lay'));
+        $units = app(UnitsOfTheCurrency::class);
+
+        $this->get(route('admin.storefronts.markets.setup', ['EG', 'money']))->assertOk()->assertDontSee('data-move="units"', false);
+        $this->get(route('admin.storefronts.markets.setup', ['JO', 'money']))->assertOk()->assertSee('data-move="units"', false)->assertSee('data-units-agree="no"', false);
+        $this->post(route('admin.storefronts.markets.units', 'JO'), ['unit_of_the_prices' => 'both'])->assertSessionHasErrors('unit_of_the_prices');
+        $this->assertNull($units->ofThePrices('JO'));
+        $this->post(route('admin.storefronts.markets.units', 'JO'), ['unit_of_the_prices' => 'old', 'counted_in' => ['gateway:nobody' => 'old']])->assertSessionHasNoErrors();
+        $this->assertSame(UnitOfTheCurrency::OLD, $units->ofThePrices('JO'));
+        $this->assertStringNotContainsString('nobody', (string) DB::table('business_settings')->where('type', UnitsOfTheCurrency::SETTING)->value('value'));
+        $this->get(route('admin.storefronts.markets.setup', ['JO', 'money']))->assertSee('value="old" selected', false);
     }
 
     public function test_no_amount_and_no_wallet_of_the_first_country_is_read_in_the_money_of_another(): void

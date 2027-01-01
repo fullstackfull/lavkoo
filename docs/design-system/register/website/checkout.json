@@ -17,6 +17,15 @@
         "state": "composed",
         "composed": "What failed and that nothing was ordered, the goods that still wait and two ways on; with an empty basket only the way back to the shop"
     },
+    "resources/themes/default/web-views/checkout/payment-waiting.blade.php": {
+        "name": "Payment waiting",
+        "kind": "page",
+        "address": "/payment-waiting",
+        "seen by": "a visitor",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The hourglass over what is being confirmed: the sum in the money it was paid in and the shop it is for; the page asks by itself and moves on when the answer is there, and nothing on it pays again"
+    },
     "resources/themes/default/web-views/checkout/payment.blade.php": {
         "name": "Choose Payment Method",
         "kind": "page",

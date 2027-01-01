@@ -19,6 +19,8 @@ use App\Services\Payments\Panel\PaymentPanelPermissionService;
 use App\Services\Payments\Panel\SettingsDesk;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Route;
 use Tests\Support\Payments\FakeConnector;
 use Tests\Support\Payments\OpensThePaymentPagesOnTheEngine;
@@ -132,6 +134,9 @@ class ThePagesRunOnTheEngineTest extends TestCase
     public function test_an_account_says_that_nothing_answers_notifications_yet(): void
     {
         $this->aMerchant(company: $this->companyOf('AE'));
+        $without = new RouteCollection();
+        collect(Route::getRoutes()->getRoutes())->reject(static fn (RoutingRoute $one): bool => $one->getName() === NotificationAddress::ROUTE)->each($without->add(...));
+        Route::setRoutes($without);
 
         $this->assertStringContainsString(translate('this_account_has_no_address_for_notifications_yet'), $this->get(self::GATEWAYS . '/' . FakeConnector::KEY . '?section=accounts')->assertOk()->getContent());
     }

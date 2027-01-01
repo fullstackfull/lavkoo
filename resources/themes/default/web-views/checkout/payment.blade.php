@@ -12,7 +12,10 @@
     {{-- A way that is switched off counts among those the shop has set up, so what is really offered here is asked once more: a page without one must say so. --}}
     @php($isAnyOffered = $activeMinimumMethods && (($cashOnDeliveryBtnShow && $cash_on_delivery['status']) || (auth('customer')->check() && $wallet_status == 1) || ($digital_payment['status'] == 1 && count($payment_gateways_list) > 0) || (($offline_payment['status'] ?? 0) && count($offline_payment_methods) > 0)))
     @php($comesBack = translate('you_pay_on_the_secure_page_of_the_provider_and_come_back_here'))
-    <div class="container lk-buys {{ $isAnyOffered ? '' : 'has-no-way' }}">
+    @php($inOrder = $waysHere?->inOrder() ?? ['cash_on_delivery', 'wallet', 'online', 'offline_payment'])
+    @php($everyGateway = collect($payment_gateways_list))
+    @php($chosenAtFirst = $waysHere ? $waysHere->chosenAtFirst() : 'cash_on_delivery')
+    <div class="container lk-buys {{ $isAnyOffered && !$isBasketBeingPaid ? '' : 'has-no-way' }}">
         <x-lk.page-head :title="translate('how_would_you_like_to_pay')">
             @include('web-views.partials._checkout-steps', ['step' => 3])
         </x-lk.page-head>
@@ -21,21 +24,30 @@
                 @include('web-views.partials._customs-duty-notice')
                 @include('web-views.partials._order-tax-notice')
 
-                @if (!$isAnyOffered)
+                @if ($openPayment && !$isBasketBeingPaid)
+                    @include('web-views.partials._payment-still-open', ['openPayment' => $openPayment])
+                @endif
+
+                @if ($isBasketBeingPaid)
+                    @include('web-views.partials._payment-waits', ['openPayment' => $openPayment, 'level' => 2])
+                @elseif (!$isAnyOffered)
                     <x-lk.empty scene="card" :title="translate('payment_methods_are_not_available_at_this_time.')" :text="translate('your_basket_stays_as_it_is_write_to_us_and_we_will_help')">
                         <x-lk.button :href="route('contacts')" icon="mail">{{ translate('contact_us') }}</x-lk.button>
                     </x-lk.empty>
                 @else
-                    <div class="lk-ways-to-pay" data-lk-ways-to-pay role="group" aria-label="{{ translate('choose_Payment_Method') }}">
+                    <div class="lk-ways-to-pay" data-lk-ways-to-pay @if ($waysHere) data-lk-pays-in="{{ $waysHere->context->market }}-{{ $waysHere->context->currency }}" @endif role="group" aria-label="{{ translate('choose_Payment_Method') }}">
+                        @foreach ($inOrder as $place)
+                        @if ($place === 'cash_on_delivery')
                         @if ($cashOnDeliveryBtnShow && $cash_on_delivery['status'])
                             <div id="cod-for-cart" class="lk-way cod-for-cart">
                                 <form action="{{ route('checkout-complete') }}" method="post" class="needs-validation" id="cash_on_delivery_form">
                                     @csrf
                                     @include('web-views.partials._accepted-documents')
+                                    @include('web-views.partials._what-was-seen')
                                     <input type="hidden" name="payment_method" value="cash_on_delivery">
                                     <input type="hidden" name="bring_change_amount" id="bring_change_amount_value">
                                     <input type="hidden" name="{{ \App\Services\Checkout\OneOrderPerCheckoutSubmit::FIELD }}" value="{{ $checkoutKey }}">
-                                    @include('web-views.partials._way-to-pay', ['id' => 'cash_on_delivery', 'title' => translate('cash_on_Delivery'), 'text' => translate('you_pay_the_courier_when_the_order_reaches_you'), 'icon' => 'cash', 'says' => translate('place_order'), 'chosen' => true])
+                                    @include('web-views.partials._way-to-pay', ['id' => 'cash_on_delivery', 'title' => translate('cash_on_Delivery'), 'text' => translate('you_pay_the_courier_when_the_order_reaches_you'), 'icon' => 'cash', 'says' => translate('place_order'), 'chosen' => $chosenAtFirst === 'cash_on_delivery'])
                                 </form>
                                 <div class="lk-way__needs bring_change_amount_section">
                                     <a id="bring_change_amount_btn" class="lk-way__more" data-toggle="collapse" href="#bring_change_amount" role="button" aria-expanded="false" aria-controls="bring_change_amount">{{ translate('do_you_need_change') }}</a>
@@ -47,7 +59,9 @@
                                 </div>
                             </div>
                         @endif
+                        @endif
 
+                        @if ($place === 'wallet')
                         @if (auth('customer')->check() && $wallet_status == 1)
                             @php($customer_balance = app(\App\Services\Wallet\MarketBalanceReader::class)->wallet(customer: auth('customer')->user()))
                             @php($totalAmount = $amount)
@@ -57,9 +71,10 @@
                                 <form action="{{ route('checkout-complete-wallet') }}" method="post" class="needs-validation" id="wallet_form">
                                     @csrf
                                     @include('web-views.partials._accepted-documents')
+                                    @include('web-views.partials._what-was-seen')
                                     <input type="hidden" name="{{ \App\Services\Checkout\OneOrderPerCheckoutSubmit::FIELD }}" value="{{ $checkoutKey }}">
                                     @include('web-views.partials._way-to-pay', [
-                                        'id' => 'wallet', 'title' => translate('pay_via_Wallet'), 'icon' => 'wallet', 'says' => $pays, 'terms' => false, 'shut' => $remain_balance < 0,
+                                        'id' => 'wallet', 'title' => translate('pay_via_Wallet'), 'icon' => 'wallet', 'says' => $pays, 'terms' => false, 'shut' => $remain_balance < 0, 'chosen' => $chosenAtFirst === 'wallet' && $remain_balance >= 0,
                                         'text' => translate('your_current_balance') . ': ' . webCurrencyConverter(amount: $customer_balance ?? 0),
                                     ])
                                 </form>
@@ -73,8 +88,10 @@
                                 @endif
                             </div>
                         @endif
+                        @endif
 
                         @if ($digital_payment['status'] == 1)
+                            @php($payment_gateways_list = $place === 'online' ? $everyGateway : $everyGateway->where('key_name', $place))
                             @foreach ($payment_gateways_list as $payment_gateway)
                                 @php($additionalData = $payment_gateway['additional_data'] != null ? json_decode($payment_gateway['additional_data']) : null)
                                 @php($ownImage = ($additionalData?->gateway_image ?? null) && file_exists(base_path('storage/app/public/payment_modules/gateway_image/' . $additionalData->gateway_image)) ? dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image/' . $additionalData->gateway_image) : null)
@@ -83,6 +100,7 @@
                                     <form method="post" class="digital_payment" id="{{ $payment_gateway->key_name }}_form" action="{{ route('customer.web-payment-request') }}">
                                         @csrf
                                         @include('web-views.partials._accepted-documents')
+                                    @include('web-views.partials._what-was-seen')
                                         <input type="hidden" name="user_id" value="{{ auth('customer')->check() ? auth('customer')->user()->id : session('guest_id') }}">
                                         <input type="hidden" name="customer_id" value="{{ auth('customer')->check() ? auth('customer')->user()->id : session('guest_id') }}">
                                         <input type="hidden" name="payment_method" value="{{ $payment_gateway->key_name }}">
@@ -98,19 +116,22 @@
                                         @include('web-views.partials._way-to-pay', [
                                             'id' => $payment_gateway->key_name, 'isOnline' => true, 'icon' => 'card', 'says' => $pays, 'text' => $comesBack,
                                             'title' => ($additionalData?->gateway_title ?? null) ?: translateIfKnown(str_replace('_', ' ', $payment_gateway->key_name)),
-                                            'image' => $ownImage ?? (is_file(base_path($shippedImage)) ? dynamicAsset(path: $shippedImage) : null),
+                                            'image' => $ownImage ?? (is_file(base_path($shippedImage)) ? dynamicAsset(path: $shippedImage) : ($additionalData?->logo_url ?? null)),
+                                            'chosen' => ($chosenAtFirst ?? null) === $payment_gateway->key_name,
                                         ])
                                     </form>
                                 </div>
                             @endforeach
                         @endif
 
+                        @if ($place === 'offline_payment')
                         @if (isset($offline_payment) && $offline_payment['status'] && count($offline_payment_methods) > 0)
                             <div class="lk-way">
-                                @include('web-views.partials._way-to-pay', ['id' => 'pay_offline', 'isOnline' => true, 'title' => translate('pay_offline'), 'text' => translate('you_send_the_money_yourself_and_write_its_details_here'), 'icon' => 'bank', 'says' => translate('place_order'), 'terms' => false])
+                                @include('web-views.partials._way-to-pay', ['id' => 'pay_offline', 'isOnline' => true, 'title' => translate('pay_offline'), 'text' => translate('you_send_the_money_yourself_and_write_its_details_here'), 'icon' => 'bank', 'says' => translate('place_order'), 'terms' => false, 'chosen' => $chosenAtFirst === 'offline_payment'])
                                 <form action="{{ route('offline-payment-checkout-complete') }}" method="post" class="lk-way__needs needs-validation pay_offline_card" id="pay_offline_form">
                                     @csrf
                                     @include('web-views.partials._accepted-documents')
+                                    @include('web-views.partials._what-was-seen')
                                     <input type="hidden" id="pay_offline_method" name="payment_by">
                                     <input type="hidden" name="{{ \App\Services\Checkout\OneOrderPerCheckoutSubmit::FIELD }}" value="{{ $checkoutKey }}">
                                     <div class="lk-way__kinds" role="group" aria-label="{{ translate('select_Payment_Method') }}">
@@ -122,6 +143,8 @@
                                 </form>
                             </div>
                         @endif
+                        @endif
+                        @endforeach
                     </div>
                 @endif
 

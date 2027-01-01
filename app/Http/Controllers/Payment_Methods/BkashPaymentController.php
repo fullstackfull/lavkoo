@@ -13,6 +13,7 @@ use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\PaymentAttemptReference;
 use App\Services\Payments\PaymentGatewayCatalog;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
+use App\Services\Payments\Gateways\TakesTheAccountOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -24,6 +25,7 @@ use Illuminate\Support\Facades\Validator;
 class BkashPaymentController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
+    use TakesTheAccountOfAPayment;
 
     /** The key this shop stores bKash's settings and its payments under. */
     private const GATEWAY = 'bkash';
@@ -34,7 +36,6 @@ class BkashPaymentController extends Controller implements SaysWhatBecameOfAPaym
     /** What bKash lets a merchant in with lasts an hour. */
     private const TOKEN_MINUTES = 50;
 
-    private $config_values = null;
     private $base_url;
     private $app_key;
     private $app_secret;
@@ -45,29 +46,20 @@ class BkashPaymentController extends Controller implements SaysWhatBecameOfAPaym
 
     public function __construct(PaymentRequest $payment,User $user)
     {
-        $config = $this->payment_config(self::GATEWAY, 'payment_config');
-        if (!is_null($config) && $config->mode == 'live') {
-            $this->config_values = json_decode($config->live_values);
-        } elseif (!is_null($config) && $config->mode == 'test') {
-            $this->config_values = json_decode($config->test_values);
-        }
+        $this->useTheSettingsOfTheShop();
 
-        // A configuration row whose mode is neither "live" nor "test" leaves the credential blob
-        // unread, and reading a property off it then throws — in the CONSTRUCTOR, which Laravel runs
-        // whenever it gathers this route's middleware. So one malformed settings row took down
-        // `route:list`, every page that enumerates routes, and this gateway's own endpoints. Guarded
-        // rather than assumed: an unusable configuration is a gateway that cannot take a payment,
-        // which is what the readiness check reports, not a fatal error.
-        if ($config && $this->config_values) {
-            $this->app_key = $this->config_values->app_key;
-            $this->app_secret = $this->config_values->app_secret;
-            $this->username = $this->config_values->username;
-            $this->password = $this->config_values->password;
-            $this->base_url = ($config->mode == 'live') ? 'https://tokenized.pay.bka.sh/v1.2.0-beta' : 'https://tokenized.sandbox.bka.sh/v1.2.0-beta';
-        }
 
         $this->payment = $payment;
         $this->user = $user;
+    }
+
+    private function useSettings(?object $values, string $mode): void
+    {
+        $this->app_key = $values->app_key ?? null;
+        $this->app_secret = $values->app_secret ?? null;
+        $this->username = $values->username ?? null;
+        $this->password = $values->password ?? null;
+        $this->base_url = $mode === 'live' ? 'https://tokenized.pay.bka.sh/v1.2.0-beta' : 'https://tokenized.sandbox.bka.sh/v1.2.0-beta';
     }
 
     public function make_tokenize_payment(Request $request)
@@ -88,6 +80,10 @@ class BkashPaymentController extends Controller implements SaysWhatBecameOfAPaym
             // bKash takes taka, and money it took for a payment in another currency could not be settled.
             return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
         }
+        if (!$this->takesTheAccountOf(payment: $data)) {
+            return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
+        }
+
         $payer = json_decode($data['payer_information']);
 
         $started = $this->ask(token: $this->tokenFor(payment: $data), path: '/tokenized/checkout/create', fields: [
@@ -115,6 +111,10 @@ class BkashPaymentController extends Controller implements SaysWhatBecameOfAPaym
         if ($payment->is_paid) {
             // bKash takes the money when it is told to execute, and a settled payment is not executed again.
             return $this->payment_response($payment, ConcludesAGatewayReturn::SUCCESS);
+        }
+
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return $this->payment_response($payment, $payment->is_paid ? ConcludesAGatewayReturn::SUCCESS : ConcludesAGatewayReturn::FAIL);
         }
 
         $state = $this->stateOf(payment: $payment, returned: GatewayAnswer::of(decoded: $request->query()));
@@ -156,6 +156,10 @@ class BkashPaymentController extends Controller implements SaysWhatBecameOfAPaym
     /** One the customer agreed to and never came back from is not executed here: bKash takes the money only when it is told to. */
     public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
     {
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return GatewayTransactionState::unknown();
+        }
+
         return GatewayReferencesOfAPayment::theOneThatWasPaid(payment: $payment, ask: function (string $id) use ($payment): GatewayTransactionState {
             $answer = $this->ask(token: $this->tokenFor(payment: $payment), path: '/tokenized/checkout/payment/status', fields: ['paymentID' => $id]);
 

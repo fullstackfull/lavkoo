@@ -3,6 +3,7 @@
 namespace App\Services\Storefront;
 
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Markets\DayOfTheMarket;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -98,7 +99,7 @@ final class StorefrontLaunchChecks
 
     private function liveCouponsOf(string $country): int
     {
-        $today = now()->toDateString();
+        $today = DayOfTheMarket::todayIn($country);
 
         return DB::table('coupons')->where('storefront_country', $country)->where('status', 1)->where('start_date', '<=', $today)->where('expire_date', '>=', $today)->count();
     }

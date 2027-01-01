@@ -24,6 +24,7 @@ use App\Services\Payments\Panel\Data\SettingsRefusal;
 use App\Services\Payments\Panel\SettingsMovedOn;
 use App\Services\Payments\Panel\SettingsRefused;
 use DomainException;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -155,7 +156,7 @@ final class SettingsOfTheEngine implements PaymentSettings
     {
         $changed = $this->changedSwitches(content: $content);
 
-        return $changed !== [] && !in_array(true, $changed, true) && $document === $this->documents->written(document: $this->documents->inForce());
+        return $changed !== [] && !in_array(true, $changed, true) && Arr::except($document, ['accounts']) === Arr::except($this->documents->written(document: $this->documents->inForce()), ['accounts']);
     }
 
     /** What is in force may have become wrong since, and no new version is made of it then. An account is stopped all the same. */

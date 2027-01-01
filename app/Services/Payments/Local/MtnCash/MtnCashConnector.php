@@ -151,7 +151,7 @@ final class MtnCashConnector implements PaymentConnector
             : $this->judged(said: $standing, account: $account, attempt: $attempt);
 
         // Paid before anybody was sent to pay it: the number was somebody else's.
-        if ($answer->state === PaymentState::COLLECTED && $attempt->state === PaymentState::CREATED) {
+        if ($answer->state === PaymentState::COLLECTED && in_array($attempt->state, [PaymentState::CREATED, PaymentState::SENT], true)) {
             return new ProviderAnswer(state: PaymentState::IN_REVIEW, reference: $answer->reference, said: 'invoice_was_paid_before_it_was_shown');
         }
 
@@ -284,7 +284,7 @@ final class MtnCashConnector implements PaymentConnector
             state: $doubt === null ? $state : PaymentState::IN_REVIEW,
             reference: $number,
             units: $isStated && $doubt === null ? $this->amount(amount: $attempt->route->amount, currency: $attempt->route->currency)->units : null,
-            currency: $isStated ? self::CURRENCY : null,
+            // No currency is known to be in its answer, so none is given: the engine then leaves the money to a person (docs/payments/local-gateways.md).
             ourReference: $attempt->id,
             said: $doubt,
             keep: array_filter(['mtn_transaction' => $said->text('Transaction')]),

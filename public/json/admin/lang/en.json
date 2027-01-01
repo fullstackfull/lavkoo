@@ -13909,6 +13909,7 @@
             "time_zone": "Time zone",
             "dialling_code": "Dialling code",
             "governorates_and_cities_to_add": "Governorates and cities to add",
+            "email_of_the_customer": "Email of the customer",
             "will_be_filled": "Will be filled",
             "differs_from_the_draft_and_stays_as_a_person_wrote_it": "Differs from the draft and stays as a person wrote it",
             "what_a_draft_never_holds": "What a draft never holds",

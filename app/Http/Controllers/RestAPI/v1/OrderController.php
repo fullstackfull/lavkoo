@@ -4,6 +4,7 @@ namespace App\Http\Controllers\RestAPI\v1;
 
 use App\Services\Checkout\TriesAtCheckout;
 use App\Services\Checkout\WaysToPay;
+use App\Services\Payments\Doors\StartAtTheDoor;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Identity\GuestIdentifier;
 use App\Enums\Wallet\MarketBalanceKind;
@@ -284,6 +285,7 @@ class OrderController extends Controller
     {
         app(TriesAtCheckout::class)->countAnOrder(request: $request);
         app(WaysToPay::class)->assertMayPayANewOrder(method: $method, isAGuest: $user === 'offline', cartGroupIds: $cartGroupIds);
+        app(StartAtTheDoor::class)->assertMayPayWithoutAGateway(request: $request, method: $method, couponCode: $request['coupon_code'], addressId: $request['address_id']);
     }
 
     public function place_order(Request $request): JsonResponse

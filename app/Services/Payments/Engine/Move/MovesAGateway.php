@@ -140,6 +140,7 @@ final class MovesAGateway
             $document = $this->documents->inForce();
             $isOfThisMove = static fn (array $row): bool => $row['gateway'] === $move->gateway && $row['market'] === $move->market;
             $left = [
+                ...$document,
                 'assignments' => array_values(array_filter($document['assignments'], static fn (array $row): bool => !$isOfThisMove($row))),
                 'offers' => array_values(array_filter($document['offers'], static fn (array $row): bool => !$isOfThisMove($row))),
             ];

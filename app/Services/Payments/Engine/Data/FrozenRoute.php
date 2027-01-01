@@ -27,6 +27,7 @@ final readonly class FrozenRoute
         public string $currency,
         public ?int $units,
         public string $channel,
+        public ?ChosenWay $way = null,
     ) {
     }
 }
