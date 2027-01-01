@@ -96,6 +96,7 @@
             "'oto-not-made-' . $return->id",
             "'settle-' . $step->id",
             "'step-' . $kind->value",
+            "k-back-step-up",
             "oto-book-again",
             "oto-return",
             "shipment-not-created",
@@ -104,6 +105,7 @@
         ],
         "forms": [
             "admin.fulfillment-providers.fulfillments.action",
+            "admin.fulfillment-providers.fulfillments.back-with",
             "admin.fulfillment-providers.fulfillments.label",
             "admin.fulfillment-providers.fulfillments.wishes",
             "admin.fulfillment-providers.steps.ask",
@@ -111,7 +113,7 @@
             "admin.fulfillment-providers.steps.settle",
             "to its own address"
         ],
-        "fields": 23,
+        "fields": 26,
         "old look": 0,
         "state": "composed",
         "composed": "One parcel standing on a road drawn from the shop to the door, with the day of every stop it has passed and the branch where it was cancelled or came back; beside its state the next deed, under it its goods with their pictures and sum, its papers, one story of ours and theirs, the steps by hand."
@@ -430,6 +432,22 @@
         "old look": 0,
         "state": "composed",
         "composed": "Where the account stands on the night stage, with the six steps to its first parcel and the stop of new bookings; under it whose account it is as one sheet, its keys, proof and places beside."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/booked.blade.php": {
+        "name": "Parcels booked on the page of the company",
+        "kind": "page",
+        "windows": [
+            "k-follow-step-up"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.who-ships.booked",
+            "admin.fulfillment-providers.who-ships.booked.code",
+            "admin.fulfillment-providers.who-ships.booked.follow"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One pane asks for the order, then shows its goods beside the number the company gave; under it the orders of Flextock whose code is missing, each with its field."
     },
     "resources/views/admin-views/fulfillment/who-ships/courier.blade.php": {
         "name": "The courier of Aramex",

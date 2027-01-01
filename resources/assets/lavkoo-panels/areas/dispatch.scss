@@ -174,6 +174,11 @@
 .k-kept li > b { font-size: 46px; font-weight: 300; line-height: 1.1; letter-spacing: -.03em; color: var(--p-text); }
 .k-kept__why { padding-inline-start: 12px; border-inline-start: 2px solid #e9c78c; }
 .k-kept__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.k-by-hand > .k-tabs + .k-pane { margin-top: 18px; }
+// A parcel booked on the company's own page: the order is asked for on one short line, and its goods follow under a line of their own.
+.k-booked__order { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; .k-field { flex: 0 1 280px; margin: 0; } }
+.k-booked__order + .k-booked__goods { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--p-line); }
+.k-booked__code { display: grid; gap: 8px; justify-items: start; }
 .k-by-hand > .k-ways__back { margin: 18px 0 20px; }
 .k-ways__maps { display: grid; gap: 14px; > * { margin: 0; } }
 .k-kept__names { margin: 14px 0; }

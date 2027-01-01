@@ -78,7 +78,7 @@ Rules carry a job: `deliver`, `bring_back` or `exchange`. A rule for returns say
 | What | Where |
 |---|---|
 | Who brings it back; kept once for each `reference` | `WhoBringsItBack::ask(shipment, job, reference, units, ?broughtByService, isByAPerson)` → `WayBack`, or null while the rules are off |
-| Give one return by hand | `WhoBringsItBack::choose(shipment, job, reference, ManualChoice, units)`; `NotAllowed` with reasons |
+| Give one return by hand | `WhoBringsItBack::choose(shipment, job, reference, ManualChoice, units, ?why)`; `NotAllowed` with reasons. `leaveToTheRules(shipment, reference)` takes it back while nobody was asked |
 | The company is about to be asked: nothing changes from here on | `WhoBringsItBack::noteAsked(way)`, in the transaction that writes the ask down |
 
 `WayBack::mayBeAsked()` says whether to go on and `waitsFor` why not. `isByWhoBroughtIt` false means another company: it never heard of the parcel, so a step of the old parcel is not the way to ask it. Kept in `who_ships_returns`, apart from the parcels that go out, because every row among those becomes a shipment.

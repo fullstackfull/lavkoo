@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\Fulfillment\OtoParcelController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\BookedThereController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CourierController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\FilesByHandController;
@@ -33,6 +34,7 @@ use App\Http\Controllers\Admin\Fulfillment\WhoShips\SuppliedGoodsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WarehousesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
+use App\Http\Controllers\Admin\Fulfillment\WhoBringsItBackController;
 use App\Http\Controllers\Admin\Fulfillment\WishesOfAParcelController;
 use App\Http\Middleware\EnsureFulfillmentMigrated;
 use App\Http\Middleware\EnsureLogisticsRight;
@@ -72,6 +74,8 @@ Route::group([
     Route::post('fulfillments/{id}/steps/{step}/settle', [ParcelStepsController::class, 'settle'])->whereNumber(['id', 'step'])->middleware('admin_step_up')->name('steps.settle');
     Route::post('fulfillments/{id}/steps/{step}/look', [ParcelStepsController::class, 'look'])->whereNumber(['id', 'step'])->name('steps.look');
     // What the company should know of a parcel that waits. Nobody is asked by it.
+    // Who brings goods of a delivered parcel back, named by a person. It is kept, and no company hears of it until the return is asked for.
+    Route::post('fulfillments/{id}/back-with', [WhoBringsItBackController::class, 'choose'])->whereNumber('id')->middleware([EnsureLogisticsRight::for(LogisticsRight::Return), 'admin_step_up', 'second_approver:stock_release'])->name('fulfillments.back-with');
     Route::post('fulfillments/{id}/wishes', [WishesOfAParcelController::class, 'write'])->whereNumber('id')->middleware(EnsureLogisticsRight::for(LogisticsRight::Book))->name('fulfillments.wishes');
     // Where the units of a product are, and how far each count is trusted. Nothing here calls anybody.
     Route::get('where-goods-stand', [WhereGoodsStandController::class, 'index'])->name('where-goods-stand');
@@ -162,6 +166,10 @@ Route::group([
             Route::post('kept/courier', [KeptByTheCompanyController::class, 'courier'])->middleware([$books, 'throttle:10,1,kept-courier'])->name('kept.courier');
             Route::post('kept/courier/{pickup}', [KeptByTheCompanyController::class, 'lookForTheCourier'])->whereNumber('pickup')->middleware([$books, 'throttle:20,1,kept-courier-look'])->name('kept.courier.look');
             Route::post('kept/courier/{pickup}/call-off', [KeptByTheCompanyController::class, 'callOff'])->whereNumber('pickup')->middleware([EnsureLogisticsRight::for(LogisticsRight::Cancel), 'throttle:20,1,kept-courier-off'])->name('kept.courier.call-off');
+            // A parcel somebody booked on Bosta's or Flextock's own page is followed here and never booked again.
+            Route::get('booked', [BookedThereController::class, 'show'])->name('booked');
+            Route::post('booked', [BookedThereController::class, 'follow'])->middleware([$books, 'throttle:20,1,booked-there', 'admin_step_up', 'second_approver:stock_release'])->name('booked.follow');
+            Route::post('booked/{fulfillment}/code', [BookedThereController::class, 'code'])->whereNumber('fulfillment')->middleware([$books, 'throttle:20,1,booked-there-code'])->name('booked.code');
             // What Aramex or Mylerz needs written here: the words of the agreement, and the places its parcels leave from.
             Route::get('needs', [NeedsController::class, 'show'])->name('needs');
             Route::post('needs/terms', [NeedsController::class, 'terms'])->middleware([$accounts, 'admin_step_up', 'second_approver:credential_change'])->name('needs.terms');

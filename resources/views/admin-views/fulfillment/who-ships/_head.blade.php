@@ -14,7 +14,7 @@
         'work' => ['what_it_does', route('admin.fulfillment-providers.who-ships.work', $at)],
         'roads' => ['where_it_ships', route('admin.fulfillment-providers.who-ships.roads', $at)],
     ] + (NeedsOfAnAccount::isAskedOf($standing->account->provider) ? ['needs' => ['what_it_needs_from_us', route('admin.fulfillment-providers.who-ships.needs', $at)]] : []) + match (true) {
-        in_array($standing->account->provider, EntrustedCompanies::codes(), true) => ['kept' => ['what_it_keeps_for_us', route('admin.fulfillment-providers.who-ships.kept', $at)]],
+        in_array($standing->account->provider, EntrustedCompanies::codes(), true) => ['kept' => ['what_it_keeps_for_us', route('admin.fulfillment-providers.who-ships.kept', $at)], 'booked' => ['booked_on_its_own_page', route('admin.fulfillment-providers.who-ships.booked', $at)]],
         $standing->account->provider === MylerzAccount::CODE => ['files' => ['its_files', route('admin.fulfillment-providers.who-ships.files', $at)]],
         $standing->account->provider === AramexAccount::CODE => ['courier' => ['its_courier', route('admin.fulfillment-providers.who-ships.courier', $at)]],
         $standing->account->provider === ProviderCode::M5azn->value => ['goods' => ['its_goods', $standing->stoodBefore
