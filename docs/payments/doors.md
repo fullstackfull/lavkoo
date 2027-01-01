@@ -34,6 +34,9 @@ What the website's payment page, the API and the two apps show of `ListsWaysToPa
 - A way is shown and sent back by the name of the list (`instapay`, `pay_later:valu`). `StartAtTheDoor` finds it among what is offered now, puts the gateway behind it into the request and keeps `way` with the payment. A client never names an account, and a `way` it sends itself is not read.
 - `payment_plan` beside it is the plan as the list of plans gave it out. The engine reads its mark and asks the lender again before anything is sent; a plan that is gone or was for another sum starts nothing.
 - The page draws `Attempt::$shown`. The `text` of a QR is what the code says, or a picture: `data:image/png|jpeg|gif|webp`, or an https address whose path ends as a picture does. Any other address is drawn as a code. `endsAt` carries its offset and is shown in the time of the market.
+- Beside a QR stand `code`, for whoever types it, and `links`, the apps that open the payment: `to` is the key of the words on the button, `url` an https address. The apps are shown on a phone alone, before the QR. Nothing of them is left once the payment is over.
+- The names of the gateways of Iraq are `gateway_qi_card`, `gateway_zaincash`, `gateway_fastpay`, `gateway_fib`, `gateway_asiapay` and `pay_through_wayl`. A gateway without a picture stands by its name alone, on the website and in the app.
+- In the app, a link from this page opens the app it belongs to; a phone without it reads the address in the same window. Back from there the app asks the server whether the money came, and stays on the page where it did not.
 - A request instead of a QR, and back, is a new attempt (`FormsOfAPayment`). It is offered for InstaPay and, towards a request only, for a wallet, and only where the connector is an `EndsWhatWaits`. Where the first cannot be ended it stands, and the page says so. The address is never stored here; the page shows it masked.
 
 ## What was measured

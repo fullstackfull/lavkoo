@@ -12,7 +12,7 @@
         $stands === PageOfAPayment::REFUSED => translate('the_payment_was_refused'),
         $stands === PageOfAPayment::CANCELLED => translate('the_payment_was_cancelled'),
         $stands === PageOfAPayment::LOOKED_AT => translate('we_are_looking_at_your_payment'),
-        $shown->as === ShownToPay::QR => translate($otherForms === [] ? 'scan_to_pay' : 'pay_from_the_app_of_your_bank'),
+        $shown->as === ShownToPay::QR => translate($otherForms === [] && $apps === [] ? 'scan_to_pay' : 'pay_from_the_app_of_your_bank'),
         $shown->as === ShownToPay::CODE => translate('pay_with_this_number'),
         $shown->as === ShownToPay::REQUEST_SENT => translate('we_sent_you_a_request_to_pay'),
         default => translate('continue_to_the_payment'),
@@ -76,6 +76,11 @@
         /* On the phone that pays, nobody can scan their own screen: the request comes first there and the code is for whoever has a second device. */
         .beside { display: none; }
         @media (max-width: 760px) and (pointer: coarse) { .has-request .of-the-code { order: 3; padding-top: 18px; border-top: 1px dashed var(--line); } .has-request .other { order: 2; } .has-request .tail { order: 4; } .has-request .beside { display: block; } .has-request .other { padding-top: 0; border: 0; } }
+        .apps { display: none; }
+        .by-hand { display: grid; gap: 8px; text-align: start; }
+        .by-hand p ~ .code output { font-size: clamp(18px, 5.4vw, 24px); }
+        .apps .lk-button { margin: 0; }
+        @media (pointer: coarse) { .apps { display: grid; gap: 10px; } .apps ~ .beside { display: block; padding-top: 18px; border-top: 1px dashed var(--line); } }
         .of-the-code, .tail { display: grid; gap: 16px; }
         @media (prefers-reduced-motion: reduce) { .stands::before { animation: none; } }
     </style>
@@ -92,6 +97,9 @@
 
         @if ($isWaiting)
             <div class="of-the-code">
+                @if ($apps)
+                    <div class="apps">@foreach ($apps as $address => $app)<a @class(['lk-button', 'lk-button--quiet' => !$loop->first]) href="{{ $address }}" rel="noreferrer">{{ $app }}</a>@endforeach</div>
+                @endif
                 @if ($qr)
                     <h2 class="beside">{{ translate('have_a_second_device_scan_from_it') }}</h2>
                     <div class="qr" role="img" aria-label="{{ translate('scan_to_pay') }}">{!! $qr !!}</div>
@@ -100,10 +108,14 @@
                     <div class="qr"><img src="{{ $picture }}" alt="{{ translate('scan_to_pay') }}" width="232" height="232" referrerpolicy="no-referrer"></div>
                 @elseif ($sentTo)
                     <p>{{ translate('the_request_was_sent_to') }} <bdi dir="ltr">{{ $sentTo }}</bdi></p>
-                @elseif ($shown->as === ShownToPay::CODE)
-                    <div class="code"><output id="number" dir="ltr">{{ $shown->text }}</output><button type="button" data-copies="number" data-said="{{ translate('copied') }}">{{ translate('copy') }}</button></div>
                 @elseif ($link)
                     <a class="lk-button" href="{{ $link }}">{{ translate('open_the_payment') }}</a>
+                @endif
+                @if ($code)
+                    <div class="by-hand">
+                        @if ($shown->as !== ShownToPay::CODE)<p>{{ translate('or_write_this_code_in_the_app') }}</p>@endif
+                        <div class="code"><output id="number" dir="ltr">{{ $code }}</output><button type="button" data-copies="number" data-said="{{ translate('copied') }}">{{ translate('copy') }}</button></div>
+                    </div>
                 @endif
 
                 @if ($endsAt)

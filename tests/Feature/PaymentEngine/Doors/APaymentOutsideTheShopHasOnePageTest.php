@@ -186,6 +186,24 @@ class APaymentOutsideTheShopHasOnePageTest extends TestCase
         $isDrawn ? $page->assertSee('<img src="' . $text . '"', escape: false) : $page->assertSee('<svg', escape: false)->assertDontSee($text, escape: false);
     }
 
+    public function test_beside_the_code_to_scan_stand_the_one_to_type_and_the_apps_of_the_bank(): void
+    {
+        $page = $this->opened($this->given(new ShownToPay(as: ShownToPay::QR, text: 'data:image/png;base64,iVBORw0KGgo=', endsAt: now()->addMinutes(10)->toIso8601String(), code: 'QZ7K-M2PD', links: [
+            ['to' => 'fib_personal', 'url' => 'https://bank.test/pay/17'],
+            ['to' => 'fib_business', 'url' => 'javascript:alert(1)'],
+        ])))->assertOk();
+
+        $page->assertSeeInOrder(['https://bank.test/pay/17', '<img src="data:image/png', 'QZ7K-M2PD'], escape: false)->assertDontSee('javascript:alert', escape: false);
+    }
+
+    public function test_nothing_to_pay_with_is_left_on_the_page_once_it_is_over(): void
+    {
+        $attempt = $this->given(new ShownToPay(as: ShownToPay::QR, text: 'made up', code: 'QZ7K-M2PD', links: [['to' => 'fib_personal', 'url' => 'https://bank.test/pay/17']]));
+        $this->rowOf($attempt)->forceFill(['state' => PaymentState::EXPIRED])->save();
+
+        $this->opened($attempt)->assertOk()->assertDontSee('QZ7K-M2PD')->assertDontSee('https://bank.test', escape: false);
+    }
+
     public function test_the_app_is_brought_to_the_page_it_closes_its_window_on(): void
     {
         $attempt = $this->given(new ShownToPay(as: ShownToPay::CODE, text: self::NUMBER), platform: 'app');

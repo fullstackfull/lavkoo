@@ -65,6 +65,12 @@ final readonly class PageOfAPayment
             'sentTo' => $isWaiting && $shown->as === ShownToPay::REQUEST_SENT && str_contains((string) $shown->text, '*') ? $shown->text : null,
             'isToANumber' => $attempt->route->way?->kind === PaymentMethodKind::MOBILE_WALLET,
             'link' => $isWaiting && $shown->as === ShownToPay::LINK && self::isAnAddressOfThePublicWeb($shown->text) ? $shown->text : null,
+            'code' => match (true) {
+                !$isWaiting => null,
+                $shown->as === ShownToPay::CODE => $shown->text,
+                default => $shown->code,
+            },
+            'apps' => $isWaiting ? self::appsOf($shown) : [],
             'endsAt' => $endsAt,
             'market' => StorefrontChoice::isTold($attempt->route->market) ? StorefrontChoice::nameOf($attempt->route->market) : null,
             'otherForms' => $isWaiting ? $this->forms->othersOf($attempt) : [],
@@ -76,6 +82,15 @@ final readonly class PageOfAPayment
     public static function addressOf(Attempt $attempt): string
     {
         return route(StartsAPayment::RETURN, ['attempt' => $attempt->id]);
+    }
+
+    /** @return array<string, string> the address in each app => the words of its button */
+    private static function appsOf(ShownToPay $shown): array
+    {
+        return collect($shown->links)
+            ->filter(static fn (array $link): bool => self::isAnAddressOfThePublicWeb($link['url'] ?? null))
+            ->mapWithKeys(static fn (array $link): array => [$link['url'] => translateIfKnown($link['to'])])
+            ->all();
     }
 
     private function nameOf(Attempt $attempt): ?string
