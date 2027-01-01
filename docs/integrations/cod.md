@@ -18,6 +18,11 @@ settlement verified* ticked in its settings (a person confirmed with that provid
 **and** no in-house delivery shares the order. The amount is then split pro rata by shipped value in whole halalas,
 and the parts always sum exactly to what is owed (`CodAllocator`).
 
+**Several parcels of one provider.** An order may leave in several parcels of the same provider: from two of its warehouses, or
+because something was added after the first parcel had gone. The parcels share the provider's amount (`CashOfTheParcels`): a parcel
+whose carrier was already told a figure keeps it, the ones that have not been sent share the rest by the value of their lines, to
+the smallest coin. Where more was already asked than is owed, the next parcel is held (`hold_mixed_cod_blocked`).
+
 A held order is a safe state: nothing is sent, nothing is lost; fix the cause (or cancel the order) and the sweep
 releases it. A *money* hold cannot be released by an operator button — only by fixing its cause.
 
@@ -27,7 +32,8 @@ A hold after the fact leaves a customer with an accepted order that nobody ships
 cash on delivery** for a basket that would be shipped by more than one collector (two providers, or a provider plus the
 shop's own delivery) unless the mixed-COD exception holds, and the web and API placement refuse it with an explanatory
 message. Each cart group is judged on its own, because each becomes one order (a basket of two orders, one per provider,
-is fine). Paying online is always available. The router and dispatcher keep their holds as the last line of defence.
+is fine). It is not offered either where the account the basket would be sent under says it takes no cash (*Provider supports cash on
+delivery* is off). Paying online is always available. The router and dispatcher keep their holds as the last line of defence.
 
 ## Money is assessed again just before every send
 

@@ -1,4 +1,57 @@
 {
+    "resources/views/admin-views/fulfillment/desk/goods.blade.php": {
+        "name": "Goods",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 11,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/fulfillment/desk/money.blade.php": {
+        "name": "Money",
+        "kind": "page",
+        "windows": [
+            "k-bank-{{ $movement->id }}",
+            "k-close-{{ $movement->id }}"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 2,
+        "fields": 6,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/fulfillment/desk/places.blade.php": {
+        "name": "Places",
+        "kind": "page",
+        "windows": [
+            "k-desk-switches",
+            "k-owner-{{ $place->id }}",
+            "k-prove-{{ $place->id }}"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 14,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/fulfillment/desk/stock.blade.php": {
+        "name": "Stock",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 14,
+        "old look": 0,
+        "state": "waits"
+    },
     "resources/views/admin-views/fulfillment/fulfillment-show.blade.php": {
         "name": "Fulfillment: fulfillment show",
         "kind": "page",
