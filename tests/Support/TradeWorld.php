@@ -6,6 +6,7 @@ use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
 use App\Enums\Odoo\WriteResult;
 use App\Services\Odoo\Contracts\LinkBook;
+use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Contracts\OdooWrite;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Contracts\ReadsOdoo;
@@ -24,7 +25,7 @@ use RuntimeException;
  * An Odoo and an engine small enough to live in a test of the trade: records, links, a policy and an outbox, behind the contracts. It proves what this part asks for and what it does with
  * an answer. It is no simulator and proves nothing about an Odoo.
  */
-final class OdooInMemory implements LinkBook, PolicyBook, ReadsOdoo, Scopes, ShopOutbox, WritesToOdoo
+final class TradeWorld implements LinkBook, NamesReferences, PolicyBook, ReadsOdoo, Scopes, ShopOutbox, WritesToOdoo
 {
     /** @var array<string, array<int, array<string, mixed>>> */
     public array $records = [];
@@ -122,7 +123,7 @@ final class OdooInMemory implements LinkBook, PolicyBook, ReadsOdoo, Scopes, Sho
         }
         if ($write->method() === 'create') {
             foreach ($this->all(scope: $scope, model: $write->model(), where: $write->wouldBeFoundBy(), fields: []) as $found) {
-                if ($write->is($this->read(model: $write->model(), id: $found->ref->id, fields: array_keys($this->records[$write->model()][$found->ref->id])))) {
+                if ($write->is($this->read(model: $write->model(), id: $found->ref->id, fields: array_values(array_diff($write->mayFill(), $this->lacks[$write->model()] ?? []))))) {
                     $this->tie(scope: $scope, local: $write->of(), remote: $found->ref);
 
                     return new WriteAnswer(result: WriteResult::FoundThere, ref: $found->ref);
@@ -165,7 +166,12 @@ final class OdooInMemory implements LinkBook, PolicyBook, ReadsOdoo, Scopes, Sho
         if ((isset($this->links[$key]) && $this->links[$key]['remote'] != $remote) || ($there !== null && [$there->id, $there->line] !== [$local->id, $local->line])) {
             throw new RuntimeException("A second tie of {$key} is refused.");
         }
-        $this->links[$key] = ['remote' => $remote, 'agreed' => $agreed, 'local' => new LocalRef(type: $local->type, id: $local->id, line: $local->line)];
+        $this->links[$key] = ['remote' => $remote, 'agreed' => $agreed + ($this->links[$key]['agreed'] ?? []), 'local' => new LocalRef(type: $local->type, id: $local->id, line: $local->line)];
+    }
+
+    public function referenceOf(OdooScope $scope, LocalRef $local, int $longest = 64, bool $withVersion = false): string
+    {
+        return "SHOP-C{$scope->companyId}-" . strtoupper($local->type) . "-{$local->id}" . ($local->line === '' ? '' : ".{$local->line}");
     }
 
     public function lastAgreed(OdooScope $scope, LocalRef $local, string $model): array
@@ -331,7 +337,7 @@ final class OdooInMemory implements LinkBook, PolicyBook, ReadsOdoo, Scopes, Sho
         $fields = [];
         foreach ($values as $field => $value) {
             $lines = is_array($value) ? array_filter($value, static fn (mixed $command): bool => is_array($command) && is_array($command[2] ?? null) && is_string(array_key_first($command[2]))) : [];
-            $fields = [...$fields, ...($lines === [] ? [$field] : array_map(static fn (string $nested): string => "{$field}.{$nested}", array_keys(array_merge(...array_column($lines, 2)))))];
+            $fields = [...$fields, $field, ...($lines === [] ? [] : array_map(static fn (string $nested): string => "{$field}.{$nested}", array_keys(array_merge(...array_column($lines, 2)))))];
         }
 
         return $fields;

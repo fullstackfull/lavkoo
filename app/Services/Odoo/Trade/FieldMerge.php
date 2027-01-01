@@ -57,6 +57,6 @@ final class FieldMerge
 
     private static function plain(mixed $value): ?string
     {
-        return $value === null || $value === '' ? null : (string) $value;
+        return $value === null || $value === false || $value === '' ? null : (string) $value;
     }
 }

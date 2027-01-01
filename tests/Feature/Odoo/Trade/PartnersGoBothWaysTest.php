@@ -36,7 +36,7 @@ class PartnersGoBothWaysTest extends TestCase
 
         DB::table('orders')->insert(['id' => 1, 'customer_id' => '5', 'is_guest' => 0]);
         $this->tellTheCustomer();
-        $this->assertSame([['name' => 'Example Buyer', 'customer_rank' => 1, 'ref' => 'shop-1-customer-5', 'company_id' => 1]], array_column($this->odoo->writes, 'values'));
+        $this->assertSame([['name' => 'Example Buyer', 'customer_rank' => 1, 'ref' => 'SHOP-C1-CUSTOMER-5', 'company_id' => 1]], array_column($this->odoo->writes, 'values'));
     }
 
     public function test_a_customer_of_two_markets_is_one_partner_of_the_company(): void

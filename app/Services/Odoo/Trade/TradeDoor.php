@@ -5,11 +5,13 @@ namespace App\Services\Odoo\Trade;
 use App\Enums\Odoo\OdooDomain;
 use App\Models\Odoo\TradeQuestion;
 use App\Services\Odoo\Contracts\LinkBook;
+use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRef;
+use App\Services\Odoo\Engine\WorkAtHand;
 use App\Services\Odoo\Trade\Questions\TradeQuestions;
 use Closure;
 use Illuminate\Support\Facades\Date;
@@ -20,7 +22,7 @@ final readonly class TradeDoor
     /** What a policy may answer that is not a question. */
     private const DECISIONS = ['shop' => true, 'odoo' => true];
 
-    public function __construct(public PolicyBook $policy, public LinkBook $links, public ReadsOdoo $odoo, public NamesOurRecords $names, public TradeQuestions $questions)
+    public function __construct(public PolicyBook $policy, public LinkBook $links, public ReadsOdoo $odoo, public NamesReferences $names, public TradeQuestions $questions, public WorkAtHand $work)
     {
     }
 

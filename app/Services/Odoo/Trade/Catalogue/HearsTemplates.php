@@ -121,6 +121,8 @@ final class HearsTemplates extends HearsByPlan
             return new Plan(result: InboundResult::Updated, do: function () use ($scope, $record, $sure, $variants): void {
                 $this->ties->tie(scope: $scope, productId: $sure['product_id'], template: $record->ref, variants: $variants, lines: $sure['lines']);
                 $this->door->questions->close(scope: $scope, remote: $record->ref);
+                // The two were never compared: where they differ, a person says which is right.
+                $this->plan(scope: $scope, record: $record)->do?->__invoke();
             });
         }
         $reason = $candidates === [] ? 'nothing_here_has_its_code' : ($sure === null ? 'several_may_be_it' : 'one_here_has_its_code');

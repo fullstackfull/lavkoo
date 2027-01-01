@@ -2967,5 +2967,17 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_07_02_100000_create_the_trade_with_odoo": {
+        "creates": [
+            "odoo_trade_questions",
+            "odoo_trade_units",
+            "odoo_trade_packs",
+            "odoo_trade_price_rules"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

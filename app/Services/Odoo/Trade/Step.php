@@ -37,6 +37,23 @@ final readonly class Step implements OdooWrite
         return new self(name: $name, of: $of, values: $values, on: $on, foundBy: [['id', '=', $on->id]], sameWhen: array_filter($values, is_scalar(...)));
     }
 
+    /**
+     * The engine sends a write of one name, record and version once. A record is made once for good; a change is a new one with every event and with other values, so that a name
+     * that went from A to B, back to A and to B again is written each time.
+     */
+    public function during(?int $event): self
+    {
+        if ($this->method() === 'create') {
+            return $this;
+        }
+        $version = substr(hash('sha256', json_encode([$event, $this->on?->id, $this->values], JSON_THROW_ON_ERROR)), 0, 32);
+
+        return new self(
+            name: $this->name, of: new LocalRef(type: $this->of->type, id: $this->of->id, line: $this->of->line, version: $version), values: $this->values, on: $this->on,
+            foundBy: $this->foundBy, sameWhen: $this->sameWhen,
+        );
+    }
+
     public function name(): string
     {
         return $this->name;

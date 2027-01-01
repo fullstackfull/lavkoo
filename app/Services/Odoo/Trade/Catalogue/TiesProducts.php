@@ -6,12 +6,13 @@ use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Trade\RemoteValue;
+use App\Services\Odoo\Trade\HeardAgain;
 use App\Services\Odoo\Trade\TradeDoor;
 
 /** Ties an article and its variants to a product and its lines. The link is by number from then on, whatever happens to the codes. */
 final readonly class TiesProducts
 {
-    public function __construct(private TradeDoor $door)
+    public function __construct(private TradeDoor $door, private HeardAgain $again)
     {
     }
 
@@ -34,5 +35,6 @@ final readonly class TiesProducts
             ];
             $this->door->links->tie(scope: $scope, local: TellsCatalogue::ref(productId: $productId, line: $line), remote: $variant->ref, agreed: $held);
         }
+        $this->again->article(scope: $scope, template: $template, variants: array_map(static fn (RemoteRecord $variant): int => $variant->ref->id, $variants));
     }
 }

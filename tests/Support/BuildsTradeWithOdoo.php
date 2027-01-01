@@ -7,6 +7,7 @@ use App\Enums\Odoo\OdooDomain;
 use App\Models\Product;
 use App\Services\Odoo\Contracts\HearsOdoo;
 use App\Services\Odoo\Contracts\LinkBook;
+use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Contracts\Scopes;
@@ -17,17 +18,18 @@ use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Engine\Installation;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/** A shop with goods and people beside an {@see OdooInMemory}, for the tests of the trade. */
+/** A shop with goods and people beside an {@see TradeWorld}, for the tests of the trade. */
 trait BuildsTradeWithOdoo
 {
     use BuildsProductCatalog;
 
-    protected OdooInMemory $odoo;
+    protected TradeWorld $odoo;
 
     protected OdooScope $scope;
 
@@ -65,20 +67,24 @@ trait BuildsTradeWithOdoo
             foreach (['contact_person_name', 'email', 'address_type', 'address', 'city', 'zip', 'phone', 'state', 'country', 'latitude', 'longitude', 'district', 'national_address'] as $column) {
                 $table->string($column)->nullable();
             }
-            $table->boolean('is_billing')->default(false);
+            $table->boolean('is_billing')->nullable();
             $table->unsignedBigInteger('region_id')->nullable();
             $table->unsignedBigInteger('city_id')->nullable();
             $table->timestamps();
         });
         Schema::create('orders', function (Blueprint $table): void {
             $table->id();
-            $table->string('customer_id', 15)->nullable();
+            $table->unsignedBigInteger('customer_id')->nullable();
             $table->boolean('is_guest')->default(false);
             $table->unsignedBigInteger('shipping_address')->nullable();
             $table->unsignedBigInteger('billing_address')->nullable();
-            $table->char('storefront_country', 2)->default('SA');
+            $table->char('storefront_country', 2)->nullable()->default('SA');
             $table->timestamps();
         });
+        $engine = require database_path('migrations/2027_07_01_100000_create_the_odoo_engine.php');
+        $engine->down();
+        $engine->up();
+        Installation::forget();
         (require database_path('migrations/2027_07_02_100000_create_the_trade_with_odoo.php'))->up();
         $this->seedCatalog();
         DB::table('products')->delete();
@@ -87,11 +93,11 @@ trait BuildsTradeWithOdoo
         $this->sellIn(91);
         config()->set('gcc.catalog.country_scoped_codes', true);
 
-        $this->odoo = new OdooInMemory();
+        $this->odoo = new TradeWorld();
         $this->scope = new OdooScope(id: 1, installation: 'shop', accountId: 5, database: 'books', companyId: 1, storefrontCountry: 'SA');
         if ($isOpen) {
             $this->odoo->scopes = [$this->scope];
-            foreach ([LinkBook::class, PolicyBook::class, ReadsOdoo::class, Scopes::class, ShopOutbox::class, WritesToOdoo::class] as $contract) {
+            foreach ([LinkBook::class, NamesReferences::class, PolicyBook::class, ReadsOdoo::class, Scopes::class, ShopOutbox::class, WritesToOdoo::class] as $contract) {
                 $this->app->instance($contract, $this->odoo);
             }
         }

@@ -5,6 +5,7 @@ namespace App\Services\Odoo\Trade\Catalogue;
 use App\Enums\Odoo\OdooDomain;
 use App\Models\Product;
 use App\Services\Odoo\Contracts\OdooWrite;
+use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Trade\FieldMerge;
@@ -56,7 +57,8 @@ final class Pictures
         if ($bytes === null || strlen($bytes) > self::MOST_BYTES) {
             return;
         }
-        $done = yield from $this->step(scope: $scope, step: Step::change(name: 'catalogue.picture_product', of: TellsCatalogue::ref($product->id), on: $template, values: ['image_1920' => base64_encode($bytes)]));
+        // Under a name of its own: what is written of a record that is tied is kept with the link, and a picture is no value to keep there.
+        $done = yield from $this->step(scope: $scope, step: Step::change(name: 'catalogue.picture_product', of: new LocalRef(type: 'product_picture', id: (string) $product->id), on: $template, values: ['image_1920' => base64_encode($bytes)]));
         if ($done !== null) {
             $this->remember(scope: $scope, product: $product, template: $template, there: $this->read(scope: $scope, template: $template));
         }

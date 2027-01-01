@@ -52,7 +52,9 @@ final class HearsPartners extends HearsByPlan
 
     public function where(OdooScope $scope): array
     {
-        $ours = ['ref', '=like', addcslashes($this->door->names->beginning($scope), '%_\\') . '%'];
+        // Without a number the reference is how those of every customer, and of every address of theirs, begin.
+        $beginning = rtrim($this->door->names->referenceOf(scope: $scope, local: new LocalRef(type: 'customer', id: '')), '-');
+        $ours = ['ref', '=like', addcslashes($beginning, '%_\\') . '%'];
         $suppliers = $this->door->odoo->has(scope: $scope, model: PartnerFacts::MODEL, fields: ['supplier_rank']) ? ['|', $ours, ['supplier_rank', '>', 0]] : [$ours];
 
         return [...$suppliers, ['active', 'in', [true, false]]];

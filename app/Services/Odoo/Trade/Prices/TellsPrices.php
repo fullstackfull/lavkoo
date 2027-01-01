@@ -193,7 +193,7 @@ final class TellsPrices implements TellsOdoo
             return;
         }
         $agreed = ['price' => $offer['price'], 'from' => self::moment($offer['from']), 'until' => self::moment($offer['until'])];
-        if ($last == $agreed) {
+        if (array_intersect_key($last, $agreed) == $agreed) {
             return;
         }
         $values = ['fixed_price' => $agreed['price'], 'date_start' => $agreed['from'], 'date_end' => $agreed['until']];

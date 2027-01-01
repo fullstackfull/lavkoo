@@ -82,7 +82,7 @@ final class TradeFields
 
     private const TEMPLATE = [
         'name', 'type', 'detailed_type', 'is_storable', 'categ_id', 'uom_id', 'uom_po_id', 'weight', 'hs_code', 'sale_ok', 'active', 'company_id', 'description', 'list_price',
-        'attribute_line_ids.attribute_id', 'attribute_line_ids.value_ids',
+        'attribute_line_ids', 'attribute_line_ids.attribute_id', 'attribute_line_ids.value_ids',
     ];
 
     private const RULE = ['pricelist_id', 'applied_on', 'product_tmpl_id', 'product_id', 'min_quantity', 'compute_price', 'fixed_price', 'date_start', 'date_end', 'company_id'];

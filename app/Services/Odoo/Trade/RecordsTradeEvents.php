@@ -131,7 +131,7 @@ final readonly class RecordsTradeEvents
 
     public function isWatched(OdooDomain $domain): bool
     {
-        return $this->app->bound(ShopOutbox::class) && $this->app->bound(Scopes::class) && $this->app->make(Scopes::class)->openFor($domain) !== [];
+        return $this->app->make(Scopes::class)->openFor($domain) !== [];
     }
 
     /** @param list<string> $columns */

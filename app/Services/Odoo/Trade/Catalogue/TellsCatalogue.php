@@ -179,7 +179,7 @@ final class TellsCatalogue implements TellsOdoo
         if (!$this->door->odoo->has(scope: $scope, model: OdooTemplates::TEMPLATE, fields: ['hs_code'])) {
             unset($facts['customs_code']);
         }
-        $reference = $this->door->names->of(scope: $scope, local: $of);
+        $reference = '[' . $this->door->names->referenceOf(scope: $scope, local: $of) . ']';
         $hasPurchaseUnit = $unit !== null && $this->door->odoo->has(scope: $scope, model: OdooTemplates::TEMPLATE, fields: ['uom_po_id']);
         $template = yield from $this->step(scope: $scope, step: Step::create(
             name: 'catalogue.create_product',
@@ -195,8 +195,9 @@ final class TellsCatalogue implements TellsOdoo
                 'sale_ok' => true,
                 ...self::attributeLines(lines: $lines, values: $values),
             ],
-            foundBy: [['description', 'ilike', $reference], ['name', '=', $facts['name']], ['active', 'in', [true, false]]],
-            sameWhen: ['name' => $facts['name'], 'company_id' => $scope->companyId],
+            // The brackets end the number: the reference of product 5 is no beginning of that of product 55.
+            foundBy: [['description', 'ilike', $reference], ['active', 'in', [true, false]]],
+            sameWhen: ['company_id' => $scope->companyId],
         ));
         if ($template !== null) {
             $this->door->agree(scope: $scope, local: $of, remote: $template, agreed: [...$facts, ...($category === null ? [] : ['category' => (string) $category->id]), 'archive' => self::IN_USE, 'stocked' => $isDigital ? '0' : '1']);

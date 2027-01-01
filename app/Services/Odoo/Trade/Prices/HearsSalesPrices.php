@@ -37,11 +37,6 @@ final class HearsSalesPrices extends HearsByPlan
         return ['display_name', 'lst_price', 'currency_id', 'product_tmpl_id', 'company_id'];
     }
 
-    public function alsoChangesWith(): array
-    {
-        return ['product.template:product_variant_ids'];
-    }
-
     protected function plan(OdooScope $scope, RemoteRecord $record): Plan
     {
         $local = $this->source->isKeptIn(scope: $scope, source: PriceSource::SALES_PRICE) && $this->door->hears(scope: $scope, domain: $this->domain(), field: 'product.price')

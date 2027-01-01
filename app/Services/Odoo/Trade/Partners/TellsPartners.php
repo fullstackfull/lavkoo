@@ -186,7 +186,7 @@ final class TellsPartners implements TellsOdoo
     /** @param array<string, string|null> $facts @param array<string, mixed> $more @return Generator<int, OdooWrite, mixed, RemoteRef|null> */
     private function create(OdooScope $scope, LocalRef $of, array $facts, array $more): Generator
     {
-        $reference = $this->door->names->of(scope: $scope, local: $of);
+        $reference = $this->door->names->referenceOf(scope: $scope, local: $of);
         $remote = yield from $this->step(scope: $scope, step: Step::create(
             name: 'partners.create_partner',
             of: $of,

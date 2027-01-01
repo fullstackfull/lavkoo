@@ -14,14 +14,13 @@ use App\Services\Odoo\Trade\Catalogue\HearsUnitBarcodes;
 use App\Services\Odoo\Trade\Catalogue\HearsUnits;
 use App\Services\Odoo\Trade\Catalogue\HearsVariants;
 use App\Services\Odoo\Trade\Catalogue\TellsCatalogue;
-use App\Services\Odoo\Trade\NamesOurRecords;
 use App\Services\Odoo\Trade\Partners\HearsPartners;
 use App\Services\Odoo\Trade\Partners\TellsPartners;
-use App\Services\Odoo\Trade\PlainReferences;
 use App\Services\Odoo\Trade\Prices\HearsPriceRules;
 use App\Services\Odoo\Trade\Prices\HearsSalesPrices;
 use App\Services\Odoo\Trade\Prices\TellsPrices;
 use App\Services\Odoo\Trade\RecordsTradeEvents;
+use App\Services\Odoo\Trade\TradeWrites;
 use App\User;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -36,9 +35,9 @@ class TradeServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bindIf(NamesOurRecords::class, PlainReferences::class);
         $this->app->tag(self::HEARS, 'odoo.hears');
         $this->app->tag(self::TELLS, 'odoo.tells');
+        $this->app->tag([TradeWrites::class], 'odoo.writes');
     }
 
     public function boot(): void

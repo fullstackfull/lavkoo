@@ -14,7 +14,7 @@ trait TellsInSteps
     /** @return Generator<int, OdooWrite, mixed, RemoteRef|null> the record of Odoo, or null while the step is not done */
     private function step(OdooScope $scope, Step $step): Generator
     {
-        $answer = yield $step;
+        $answer = yield $step->during($this->door->work->eventId);
         if ($answer instanceof WriteAnswer) {
             return $answer->isDone() ? ($answer->ref ?? $step->on()) : null;
         }
