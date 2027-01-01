@@ -18,6 +18,7 @@ use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\Data\Notice;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
 use App\Services\Payments\Engine\Data\RefundAnswer;
+use App\Services\Payments\PaymentGatewayCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Ramsey\Uuid\Uuid;
@@ -39,30 +40,13 @@ final class ZiinaConnector implements PaymentConnector
 
     public const ACCOUNT = 'account_id';
 
-    /** Dinars and Omani rials are counted in thousandths and taken in whole tens of them. */
-    private const CURRENCIES = [
-        'AED' => ['places' => 2, 'step' => 1],
-        'BHD' => ['places' => 3, 'step' => 10],
-        'EUR' => ['places' => 2, 'step' => 1],
-        'GBP' => ['places' => 2, 'step' => 1],
-        'INR' => ['places' => 2, 'step' => 1],
-        'KWD' => ['places' => 3, 'step' => 10],
-        'OMR' => ['places' => 3, 'step' => 10],
-        'QAR' => ['places' => 2, 'step' => 1],
-        'SAR' => ['places' => 2, 'step' => 1],
-        'USD' => ['places' => 2, 'step' => 1],
-    ];
-
-    /** The least Ziina states, and it states it in this currency alone. */
-    private const LEAST = ['AED' => 200];
-
     private const REFUND_STATES = [
         'pending' => RefundState::WAITING,
         'completed' => RefundState::GIVEN_BACK,
         'failed' => RefundState::REFUSED,
     ];
 
-    public function __construct(private readonly ZiinaClient $ziina)
+    public function __construct(private readonly ZiinaClient $ziina, private readonly PaymentGatewayCatalog $catalog)
     {
     }
 
@@ -89,7 +73,7 @@ final class ZiinaConnector implements PaymentConnector
                 new CredentialField(name: self::WEBHOOK_SECRET, words: 'ziina_webhook_secret', isRequired: false, help: 'ziina_webhook_secret_is_chosen_by_you_without_it_no_notification_is_believed'),
                 new CredentialField(name: self::ACCOUNT, words: 'ziina_account_number', isSecret: false, isRequired: false, help: 'ziina_account_number_may_stay_empty_the_first_answer_names_it'),
             ],
-            currencies: self::CURRENCIES,
+            currencies: $this->currencies(),
             documentation: 'https://docs.ziina.com',
             limit: 'ziina_limits_in_words',
         );
@@ -97,7 +81,7 @@ final class ZiinaConnector implements PaymentConnector
 
     public function amount(string $amount, string $currency): ExactAmount
     {
-        $unit = self::CURRENCIES[strtoupper($currency)] ?? throw new AmountNotExact(amount: $amount, currency: $currency);
+        $unit = $this->currencies()[strtoupper($currency)] ?? throw new AmountNotExact(amount: $amount, currency: $currency);
 
         return ExactAmount::of(amount: $amount, currency: $currency, places: $unit['places'], step: $unit['step']);
     }
@@ -116,7 +100,7 @@ final class ZiinaConnector implements PaymentConnector
 
         $amount = $this->amount(amount: $attempt->route->amount, currency: $attempt->route->currency);
 
-        if ($amount->units < max(1, self::LEAST[$amount->currency] ?? 1) || !in_array($attempt->route->units, [null, $amount->units], true)) {
+        if ($amount->units < max(1, (int) config('ziina.least.' . $amount->currency)) || !in_array($attempt->route->units, [null, $amount->units], true)) {
             return new ProviderAnswer(state: PaymentState::FAILED, said: 'not_sent_amount');
         }
 
@@ -309,6 +293,21 @@ final class ZiinaConnector implements PaymentConnector
         $says = (new ZiinaIntent(body: $data))->answer();
 
         return new Notice(event: $event, eventId: null, providerReference: $says->reference, ourReference: $says->ourReference, says: $says);
+    }
+
+    /**
+     * The catalogue says which currencies, as it does for every gateway; how Ziina counts them is a fact of its own.
+     *
+     * @return array<string, array{places: int, step: int}>
+     */
+    private function currencies(): array
+    {
+        $inThousandths = (array) config('ziina.in_thousandths');
+
+        return array_map(
+            static fn (string $code): array => in_array($code, $inThousandths, true) ? ['places' => 3, 'step' => 10] : ['places' => 2, 'step' => 1],
+            array_combine($codes = array_keys($this->catalog->declaredCurrencies()[self::KEY]), $codes),
+        );
     }
 
     private function isTheAccountOf(AccountInUse $account, Attempt $attempt): bool

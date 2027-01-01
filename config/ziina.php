@@ -16,6 +16,12 @@ return [
     // The domain the page a customer pays on must stand under.
     'page_domain' => 'ziina.com',
 
+    // https://docs.ziina.com/supported-currencies — these are sent in thousandths and in whole tens of them, every other currency in hundredths.
+    'in_thousandths' => ['BHD', 'KWD', 'OMR'],
+
+    // The least it takes, in the smallest unit. It states one for this currency alone.
+    'least' => ['AED' => 200],
+
     'connect_timeout' => 5,
     'timeout' => 20,
 
