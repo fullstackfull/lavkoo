@@ -33785,4 +33785,7 @@ return [
 	'paymob_check_keys_of_another_region' => 'المفاتيح من منطقة غير التي اخترتها',
 	'paymob_check_keys_of_another_environment' => 'اختلطت مفاتيح التجربة بمفاتيح التشغيل الحقيقي',
 	'paymob_check_integration_missing' => 'اكتب رقم تكامل واحدًا على الأقل',
+	'side' => 'Side',
+	'over' => 'Over',
+	'names' => 'Names',
 ];

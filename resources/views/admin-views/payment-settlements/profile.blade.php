@@ -22,7 +22,7 @@
 @section('title', $profile->exists ? $profile->name : translate('write_new_rules'))
 
 @section('content')
-    <x-k.area name="settlements" />
+    <x-k.area name="payment-settlements" />
     <div class="content container-fluid k-settle">
         <x-k.page-header :title="$profile->exists ? $profile->name : translate('write_new_rules')" :subtitle="$profile->account?->label" :back="route('admin.payment-settlements.accounts.show', $profile->merchant_account_id)" :back-label="$profile->account?->label">
             <x-slot:actions><x-k.badge :tone="['approved' => 'success', 'proposed' => 'info'][$state->value] ?? 'neutral'">{{ $state->inWords() }}</x-k.badge></x-slot:actions>

@@ -160,7 +160,7 @@ final class MoneyOfPayments
             : $this->chargeOf(profile: $profile, row: $row, kind: $kind, on: Money::of($settled['settled_amount']), at: $at);
         $whole = $charge->whole();
 
-        return $settled + $this->inTheBooks(profile: $profile, settled: $settled) + [
+        return $settled + $this->inTheBooks(profile: $profile, settled: $settled, day: CarbonImmutable::instance($at)->toDateString()) + [
             'profile_id' => $profile->id,
             'expected_fee' => $charge->fee?->toStorage(),
             'expected_fee_tax' => $charge->tax?->toStorage(),
@@ -186,25 +186,36 @@ final class MoneyOfPayments
         if ($row['paid_currency'] === $profile->settled_currency) {
             return ['settled_currency' => $row['paid_currency'], 'settled_amount' => $paid->toStorage(), 'rate' => '1', 'rate_from' => self::SAME_CURRENCY, 'rate_day' => $day];
         }
-        $converted = $this->fx->convert(amount: $paid, from: $row['paid_currency'], to: $profile->settled_currency);
+        $converted = $this->byTheRateOfTheShop(amount: $paid, from: $row['paid_currency'], to: $profile->settled_currency, day: $day);
 
         return [
             'settled_currency' => $profile->settled_currency,
             'settled_amount' => $converted === null ? null : $this->rounded->in($converted['amount'], $profile->settled_currency)->toStorage(),
             'rate' => $converted === null ? null : $converted['rate']->toScale(10),
             'rate_from' => $converted === null ? null : self::OF_THE_SHOP,
-            'rate_day' => $converted === null ? null : $day,
+            'rate_day' => $converted === null ? null : CarbonImmutable::now()->toDateString(),
         ];
     }
 
+    /**
+     * The shop knows the rate of now and keeps none of the past. It answers for a payment of today or of the night before, and for an older one nothing:
+     * the amount then waits for the provider to say it, and is not worked out at the rate of another day.
+     *
+     * @return array{rate: Money, amount: Money}|null
+     */
+    private function byTheRateOfTheShop(Money $amount, string $from, string $to, string $day): ?array
+    {
+        return $from !== $to && $day < CarbonImmutable::yesterday()->toDateString() ? null : $this->fx->convert(amount: $amount, from: $from, to: $to);
+    }
+
     /** @param array<string, string|null> $settled @return array<string, string|null> */
-    private function inTheBooks(PaymentSettlementProfile $profile, array $settled): array
+    private function inTheBooks(PaymentSettlementProfile $profile, array $settled, string $day): array
     {
         $books = $profile->books_currency;
         if ($books === null || $settled['settled_amount'] === null) {
             return ['books_currency' => $books, 'books_amount' => null, 'books_rate' => null];
         }
-        $converted = $this->fx->convert(amount: Money::of($settled['settled_amount']), from: $settled['settled_currency'], to: $books);
+        $converted = $this->byTheRateOfTheShop(amount: Money::of($settled['settled_amount']), from: $settled['settled_currency'], to: $books, day: $day);
 
         return [
             'books_currency' => $books,

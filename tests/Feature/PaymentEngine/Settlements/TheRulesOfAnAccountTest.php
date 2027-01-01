@@ -116,8 +116,8 @@ class TheRulesOfAnAccountTest extends SettlementTestCase
     {
         $account = $this->account();
         $profile = $this->profile($account, ['books_currency' => 'SAR'], [$this->fixed('3')]);
-        $payment = $this->taken($this->attempt($account, 'A', '100', 'SAR', $profile, ['market' => 'SA']));
-        $this->assertSame(['rate_of_the_shop', '2026-12-05'], [$payment->rate_from, $payment->rate_day->toDateString()]);
+        $payment = $this->taken($this->attempt($account, 'A', '100', 'SAR', $profile, ['market' => 'SA']), at: self::TODAY);
+        $this->assertSame(['rate_of_the_shop', '2026-12-10'], [$payment->rate_from, $payment->rate_day->toDateString()]);
         $this->assertMoney('97.93', $payment->settled_amount);
         $this->assertMoney('94.93', $payment->expected_net);
 
@@ -128,6 +128,18 @@ class TheRulesOfAnAccountTest extends SettlementTestCase
 
         $this->expectException(LogicException::class);
         $payment->fresh()->update(['expected_fee' => '5']);
+    }
+
+    public function test_a_payment_of_an_earlier_day_is_not_valued_at_the_rate_of_today(): void
+    {
+        $account = $this->account();
+        $profile = $this->profile($account, ['books_currency' => 'SAR']);
+        $abroad = $this->taken($this->attempt($account, 'A', '100', 'SAR', $profile), at: '2026-12-05 10:00:00');
+        $atHome = $this->taken($this->attempt($account, 'B', '100', 'AED', $profile), at: '2026-12-05 10:00:00');
+
+        $this->assertSame([null, null, null], [$abroad->settled_amount, $abroad->rate, $abroad->expected_net]);
+        $this->assertMoney('97', $atHome->expected_net);
+        $this->assertNull($atHome->books_amount, 'Its worth in the books waits too.');
     }
 
     public function test_thousandths_are_kept_for_a_dinar(): void

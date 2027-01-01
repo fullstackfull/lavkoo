@@ -3,7 +3,7 @@
 @section('title', translate('settlements_of_the_gateways'))
 
 @section('content')
-    <x-k.area name="settlements" />
+    <x-k.area name="payment-settlements" />
     <div class="content container-fluid k-settle">
         <x-k.page-header :title="translate('settlements_of_the_gateways')" :subtitle="translate('what_each_payment_should_bring_and_what_really_came')" />
         @include('admin-views.payment-settlements.partials._ways', ['at' => 'payments'])

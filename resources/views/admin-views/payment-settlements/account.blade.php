@@ -6,7 +6,7 @@
 @section('title', $account->label)
 
 @section('content')
-    <x-k.area name="settlements" />
+    <x-k.area name="payment-settlements" />
     <div class="content container-fluid k-settle">
         <x-k.page-header :title="$account->label" :subtitle="Str::headline($account->gateway)" :back="route('admin.payment-settlements.accounts.index')" :back-label="translate('accounts_and_their_rules')">
             <x-slot:actions><x-k.button variant="primary" icon="plus" :href="route('admin.payment-settlements.profiles.create', $account->id)">{{ translate('write_new_rules') }}</x-k.button></x-slot:actions>
