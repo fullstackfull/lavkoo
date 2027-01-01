@@ -17638,6 +17638,8 @@ return [
 	'odoo_matching_kind_supplier_bills' => 'সরবরাহকারীর বিল',
 	'odoo_matching_kind_expenses' => 'খরচ',
 	'odoo_matching_kind_orders' => 'অর্ডার',
+	'odoo_matching_kind_order_documents' => 'অর্ডারের চালান ও পেমেন্ট',
+	'odoo_matching_kind_till_days' => 'ক্যাশ কাউন্টারের দিন',
 	'odoo_matching_kind_payments' => 'পেমেন্ট',
 	'odoo_matching_case_open' => 'উত্তরের অপেক্ষায়',
 	'odoo_matching_case_waiting' => 'এখনও সময় হয়নি',

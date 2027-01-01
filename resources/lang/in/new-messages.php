@@ -17489,6 +17489,8 @@ return [
 	'odoo_matching_kind_supplier_bills' => 'आपूर्तिकर्ताओं के बिल',
 	'odoo_matching_kind_expenses' => 'ख़र्च',
 	'odoo_matching_kind_orders' => 'ऑर्डर',
+	'odoo_matching_kind_order_documents' => 'ऑर्डर के बिल और भुगतान',
+	'odoo_matching_kind_till_days' => 'बिक्री काउंटर के दिन',
 	'odoo_matching_kind_payments' => 'भुगतान',
 	'odoo_matching_case_open' => 'उत्तर की प्रतीक्षा में',
 	'odoo_matching_case_waiting' => 'अभी समय नहीं आया',

@@ -28287,6 +28287,8 @@ return [
 	'odoo_matching_kind_supplier_bills' => 'Bills of the suppliers',
 	'odoo_matching_kind_expenses' => 'Expenses',
 	'odoo_matching_kind_orders' => 'Orders',
+	'odoo_matching_kind_order_documents' => 'Invoices and payments of orders',
+	'odoo_matching_kind_till_days' => 'Days of the tills',
 	'odoo_matching_kind_payments' => 'Payments',
 	'odoo_matching_case_open' => 'Waits for an answer',
 	'odoo_matching_case_waiting' => 'Not due yet',

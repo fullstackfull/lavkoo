@@ -58,7 +58,7 @@ class OrdersToMatch implements GivesRowsToMatch
 
     public function kind(): string
     {
-        return 'orders';
+        return 'order_documents';
     }
 
     public function needsSides(): array

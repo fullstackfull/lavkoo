@@ -24814,6 +24814,8 @@ return [
 	'odoo_matching_kind_supplier_bills' => 'Facturas de proveedores',
 	'odoo_matching_kind_expenses' => 'Gastos',
 	'odoo_matching_kind_orders' => 'Pedidos',
+	'odoo_matching_kind_order_documents' => 'Facturas y pagos de pedidos',
+	'odoo_matching_kind_till_days' => 'Días de las cajas',
 	'odoo_matching_kind_payments' => 'Pagos',
 	'odoo_matching_case_open' => 'Espera respuesta',
 	'odoo_matching_case_waiting' => 'Aún no vencida',

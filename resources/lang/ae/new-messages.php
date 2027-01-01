@@ -35156,6 +35156,8 @@ return [
 	'odoo_matching_kind_supplier_bills' => 'فواتير الموردين',
 	'odoo_matching_kind_expenses' => 'المصروفات',
 	'odoo_matching_kind_orders' => 'الطلبات',
+	'odoo_matching_kind_order_documents' => 'فواتير الطلبات ودفعاتها',
+	'odoo_matching_kind_till_days' => 'أيام نقاط البيع',
 	'odoo_matching_kind_payments' => 'المدفوعات',
 	'odoo_matching_case_open' => 'ينتظر جوابًا',
 	'odoo_matching_case_waiting' => 'لم يحن موعده',
