@@ -114,7 +114,7 @@ Only warehouses with all that is ordered of a product are asked. Why one was tak
 
 | | Where it comes from | Where it is read |
 |---|---|---|
-| What the customer pays | The shop's ways of delivery, zones and route rates, as before. Nothing here changes it | `ParcelAsked::$customerPays`; null for one of several parcels of an order, for the delivery was sold once |
+| What the customer pays | The shop's ways of delivery, zones and route rates, as before. Nothing here changes it | `ParcelAsked::$customerPays`; for one of several parcels its share, see below |
 | What the contract says | The contract of the company in the costs of the shop (`operational_cost_contracts`), or an offer a connector keeps (`TellsPricesKeptHere`), which goes first | `WhoMayCarry::lookUpPrice()` → `PriceLookedUp` (a price, or why there is none) |
 | What was billed | The settled entries of the same ledger. An estimate does not count | `KeptPrices::ofOrder(orderId)` → `MoneyOfAParcel::$real` by currency |
 
@@ -125,7 +125,20 @@ One calculator works out both the estimate of a shipment and the price before a 
 - The size of a parcel is that of its pieces beside each other; a box is larger, and nobody measures it.
 - With a `volume_divisor` the estimate of a shipment that is already booked reads "weight unknown": shipments do not carry sizes yet.
 - `who_ships_prices` keeps customer's price and contract beside the decision until it is booked, then for good. Show it to staff who may see costs, never to a seller or a customer.
-- A basket that leaves in several parcels still has one price for its delivery; how it is shared among them is the owner's to say.
+
+### One delivery price, several parcels
+
+`DeliveryOfSeveralParcels::of(market)` and `write(market, DeliveryShare)`; labels `delivery_share_*`. It says which part belongs to which parcel and changes nothing the customer pays.
+
+| Choice | Share of a parcel |
+|---|---|
+| not decided (as shipped) | not known (null) |
+| by value | what its goods cost the customer |
+| by weight | the grams of its pieces; one weight missing leaves all of them not known |
+| by parcels | equal parts |
+| on the first | all on the first parcel, nothing on the others |
+
+The parts add up to the price in the coins of its currency (largest remainder). The way is kept with the decision (`goods.delivery_shared_by`), so a later choice never moves an older order; an order placed while nothing was chosen stays not known. A delivery the shop gave away for the size of an order counts as 0; one given away by a coupon still counts with its price, for the order writes that as a discount.
 
 ### How it is decided
 
@@ -143,6 +156,8 @@ One calculator works out both the estimate of a shipment and the price before a 
 | The order is placed | `WhoShipsAnOrder::askWhenPlaced`, in the transaction that writes the order |
 | Before a booking | `WhoShipsAnOrder::beforeBooking`, in the transaction that claims it. Otherwise the shipment waits with `hold_who_ships` |
 
+Cash at the door, coupon and influencer of a basket are read as its order will write them (`OrderManager::processOrderGenerateData`, `OrderCredit::wouldBeWrittenFor`), once for a basket and only where it is paid in cash or has a coupon.
+
 Basket and order are split by one hand (`ParcelsOfGoods`): one parcel for each place. A place is a company's store or a warehouse; where several warehouses could send the goods, none is named, and the market of a product never stands for its country. The order keeps lines and place (`who_ships_decisions.goods`), so stock that moves later does not move a parcel. `booked_at` closes the row; it opens again only where the booking never came about or its cancelling is confirmed.
 
 Which account of a company holds a product is read from the product's match (`AccountThatSupplies`), for basket and order alike.
@@ -154,7 +169,7 @@ Making and splitting shipments is not done here. Goods whose parcel was given to
 ## Done
 
 - Accounts, roles, roads, modes and contracts; rules with versions; trying; manual choice; basket, checkout, app, order and queue.
-- Returns and exchanges; the facts of a rule from the shop's own data; the warehouse of a basket; the three prices.
+- Returns and exchanges; the facts of a rule from the shop's own data; the warehouse of a basket; the three prices; the delivery price of several parcels; the cash of a basket as its order asks for it.
 
 ## Next
 

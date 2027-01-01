@@ -27,6 +27,7 @@ use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use App\Services\Shipping\ShippingEligibility;
 use App\Services\Shipping\ShippingRefusal;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Fulfillment\FulfillmentTestCase;
@@ -189,6 +190,7 @@ class TheSameAnswerFromBasketToQueueTest extends FulfillmentTestCase
         $this->warehouse(1, holds: [1 => 9]);
         $this->makeProduct(1);
         $this->inBasket(1);
+        $this->tablesOfTheCheckout();
         $this->rules([$this->gives('Without cash', [$this->two])]);
         $eligibility = app(ShippingEligibility::class);
 
@@ -417,6 +419,18 @@ class TheSameAnswerFromBasketToQueueTest extends FulfillmentTestCase
         DB::table('warehouses')->insert(['id' => $id, 'name' => 'W' . $id, 'country_code' => $country, 'is_default' => $id === 1]);
         foreach ($holds as $product => $quantity) {
             DB::table('warehouse_stock')->insert(['warehouse_id' => $id, 'product_id' => $product, 'quantity' => $quantity]);
+        }
+    }
+
+    /** What the shop reads to tell what an order of this basket would ask for at the door. */
+    private function tablesOfTheCheckout(): void
+    {
+        Cache::put('tax_system_type_vendor_with_vat', ['SystemTaxVat' => ['tax_ids' => [], 'additionalData' => [], 'tax_type' => 'order_wise', 'is_active' => 0], 'SystemTaxVatType' => 'order_wise', 'is_included' => 1, 'productWiseTax' => false, 'categoryWiseTax' => false, 'taxVats' => collect()]);
+        foreach (['sellers' => ['status', 'deleted_at'], 'shipping_types' => ['seller_id', 'shipping_type'], 'cart_shippings' => ['cart_group_id', 'shipping_cost']] as $name => $columns) {
+            Schema::create($name, static function (Blueprint $table) use ($columns): void {
+                $table->id();
+                array_map(static fn (string $column) => $table->string($column)->nullable(), $columns);
+            });
         }
     }
 
