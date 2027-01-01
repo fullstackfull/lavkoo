@@ -19,6 +19,7 @@ Route::group(['prefix' => 'admin/odoo/expenses', 'as' => 'admin.odoo.expenses.',
         Route::post('rules', 'addRule')->name('rules.add');
         Route::delete('rules/{id}', 'dropRule')->whereNumber('id')->name('rules.drop');
         Route::post('budgets', 'budget')->name('budgets.save');
+        Route::post('choices', 'choose')->name('choices.save');
     });
 
     Route::middleware(ExpensesAreSwitchedOn::class)->group(static function (): void {
@@ -48,6 +49,9 @@ Route::group(['prefix' => 'admin/odoo/expenses', 'as' => 'admin.odoo.expenses.',
             Route::post('post', 'post')->name('post');
             Route::post('tie', 'tie')->name('tie');
             Route::post('shares/{share}/paper', 'betweenCompanies')->whereNumber('share')->name('shares.paper');
+            Route::post('shares/{share}/reckon', 'reckonPaper')->whereNumber('share')->name('shares.reckon');
+            Route::post('goods', 'intoGoods')->name('goods.divide');
+            Route::delete('goods', 'outOfGoods')->name('goods.take_back');
         });
 
         Route::get('report', [ExpenseReportController::class, 'index'])->name('report');

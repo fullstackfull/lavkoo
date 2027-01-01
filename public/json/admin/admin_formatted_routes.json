@@ -2687,6 +2687,28 @@
         "type": "page"
     },
     {
+        "page_title": "odoo_trade_title",
+        "page_title_value": "odoo_trade_title",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RyYWRl",
+        "uri": "admin/accounting/odoo/trade",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/accounting/odoo/trade/not-open",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "odoo_trade_title",
+        "page_title_value": "odoo_trade_title",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RyYWRlL3VuaXRz",
+        "uri": "admin/accounting/odoo/trade/units",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views/accounting/odoo/trade/not-open",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "rules_and_budgets",
         "page_title_value": "rules_and_budgets",
         "key": "YWRtaW4vb2Rvby9leHBlbnNlcy9zZXR0aW5ncw==",

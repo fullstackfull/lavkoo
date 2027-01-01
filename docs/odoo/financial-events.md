@@ -13,7 +13,7 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 | makes a document | 29 | One document in Odoo, tied first to what is there already. |
 | ties to a document | 17 | It belongs to a document another event makes, or that Odoo or the bank has. None is made. |
 | matched only | 14 | Shown and compared. It books nothing. |
-| held | 31 | Nothing is told until the reason is settled. It is shown as open. |
+| held | 33 | Nothing is told until the reason is settled. It is shown as open. |
 
 ## The events
 
@@ -98,10 +98,12 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 | `expense.between_companies` | `shop_expense_shares` | held | nothing | Two companies settle by papers the accountants make. Which papers is a question of policy, so the shop keeps their numbers and makes none. | the company of `shop_expenses.country` | `shop_expenses.currency` | the day the papers were made | the accountants |
 | `expense.bill` | `shop_expenses` | makes a document | `account.move` | One bill for one approved expense, found by the mark of the shop before a second is made. | the company of `shop_expenses.country` | `shop_expenses.currency` | `issued_on` of the paper, `served_on` for the books, `due_on` | `expense.credit_note` |
 | `expense.cost_of_an_order` | `operational_cost_entries` | makes a document | `account.move` | Picking, packing, storage, delivery and the like, from `OperationalCosts`. The draft entries that stand (`PKSA-COST-…`) stay the one way they are told; this part tells none. A bill for the same service replaces the estimate and is not told beside it. | the company of the scope | `operational_cost_entries.base_currency` | `period_date` | the entry that supersedes it |
+| `expense.cost_of_goods` | `shop_expense_goods_parts` | held | nothing | What the goods of a purchase order would bear of a cost that brought them in. Whether it enters their value is a question of policy; the record is kept and nothing is made of it. The bill itself is `expense.bill`. | the company of `shop_expenses.country` | `shop_expense_goods_parts.currency` | `issued_on` of the expense | taking the record back |
 | `expense.credit_note` | `shop_expenses` | makes a document | `account.move` | A paper of its own that takes back; the first bill is not changed. | the company of `shop_expenses.country` | `shop_expenses.currency` | `issued_on` of the paper, `served_on` for the books, `due_on` | a new bill |
 | `expense.employee` | `shop_expenses` | makes a document | `hr.expense` | What an employee paid is owed to the employee; no supplier bill is made beside it. | the company of `shop_expenses.country` | `shop_expenses.currency` | `issued_on` | the refusal in Odoo before it is posted, an approved reversal after |
 | `expense.further_paper` | `shop_expenses` | matched only | nothing | A card slip, a statement and a bill of one fee are three papers of one expense. | the company of `shop_expenses.country` | `shop_expenses.currency` | `issued_on` | nothing: it moves no money of its own |
 | `expense.payment` | `shop_expense_payments` | matched only | nothing | The payment is entered from the bank statement in Odoo. Entering it from here too would pay the bill twice in the books. | the company of `shop_expenses.country` | `shop_expense_payments.currency` | `paid_on` | the bank |
+| `expense.payroll` | `shop_expenses` | held | nothing | The wages of a month as one sum, where the owner has opened it. Their entry belongs to the payroll, so the shop makes none. | the company of `shop_expenses.country` | `shop_expenses.currency` | `issued_on` | the payroll |
 | `expense.repayment` | `shop_expense_payments` | matched only | nothing | It closes what is owed to the employee and is no expense. | the company of `shop_expenses.country` | `shop_expense_payments.currency` | `paid_on` | the bank |
 | `expense.service_bill` | `operational_cost_invoices` | makes a document | `account.move` | A bill of kind `service`. One `in_invoice` per provider and number; the costs it covers become what it says. This part tells none; an expense written for the same paper names it in `cost_invoice_id`. | the company of the scope | `operational_cost_invoices.currency` | `invoice_date` | a credit note of the provider |
 | `expense.transfer` | `shop_expenses` | ties to a document | `account.move` | Money between two accounts of one company, or an advance, is no cost; its bank entry stands in Odoo. | the company of `shop_expenses.country` | `shop_expenses.currency` | the day of the bank | the bank |
@@ -147,6 +149,8 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 - `auction.entry_fee`: What a bidder pays to take part. Whether it is earned or goes back to those who lose is not known here. The add-on is not in this repository, so its rules cannot be read and nothing is told.
 - `dropship.supplier_cost`: `provider_cost`: what whoever sends the goods straight to the customer says it costs. It is a claim until their bill comes and is then told as `purchase.supplier_bill`, never beside it.
 - `expense.between_companies`: Two companies settle by papers the accountants make. Which papers is a question of policy, so the shop keeps their numbers and makes none.
+- `expense.cost_of_goods`: What the goods of a purchase order would bear of a cost that brought them in. Whether it enters their value is a question of policy; the record is kept and nothing is made of it. The bill itself is `expense.bill`.
+- `expense.payroll`: The wages of a month as one sum, where the owner has opened it. Their entry belongs to the payroll, so the shop makes none.
 - `invoice.sale_of_a_seller`: An order whose goods belong to a seller of the marketplace (`seller_is = seller`). Whether the company sells it or only takes a commission is a matter of the contract and of accounting policy. Until the policy of the scope says principal or agent, no invoice is made of it.
 - `payment.offline_transfer`: What the customer says they sent is a claim. Even when a person marked the order paid, the bank line is the proof: the payment is tied to `account.bank.statement.line`, and is registered without one only by an approval.
 - `payment.without_an_order`: Money a gateway took and no order stands against, or a second payment of one order. It is the money of the customer and no revenue. It waits until an order stands against it or a person gives it back.
@@ -275,6 +279,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `referral_customers` | `promotion.referral_discount`, `promotion.referral_reward` |
 | `refund_transactions` | `refund.by_the_desk`, `seller.refund` |
 | `seller_wallets` | `seller.earning`, `seller.commission`, `seller.payout`, `seller.cash_kept_by_the_shop` |
+| `shop_expense_company_papers` | `expense.between_companies` |
 | `shop_expense_lines` | `expense.bill`, `expense.credit_note` |
 | `transactions` | `seller.discount_share`, `seller.free_delivery_share`, `promotion.referral_discount` |
 | `users` | `wallet.top_up`, `wallet.spent`, `points.earned` |

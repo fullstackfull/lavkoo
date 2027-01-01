@@ -13741,7 +13741,8 @@
             "the_connection": "The connection",
             "Odoo_Account_Mapping": "Odoo Account Mapping",
             "Odoo_Posting_Outbox": "Odoo Posting Outbox",
-            "Odoo_Three_Way_Reconciliation": "Odoo Three Way Reconciliation"
+            "Odoo_Three_Way_Reconciliation": "Odoo Three Way Reconciliation",
+            "odoo_trade_title": "Odoo trade title"
         }
     },
     {
@@ -13787,7 +13788,8 @@
             "Odoo_Accounting": "Odoo Accounting",
             "the_connection": "The connection",
             "Odoo_Posting_Outbox": "Odoo Posting Outbox",
-            "Odoo_Three_Way_Reconciliation": "Odoo Three Way Reconciliation"
+            "Odoo_Three_Way_Reconciliation": "Odoo Three Way Reconciliation",
+            "odoo_trade_title": "Odoo trade title"
         }
     },
     {
@@ -13825,7 +13827,8 @@
             "Odoo_Accounting": "Odoo Accounting",
             "the_connection": "The connection",
             "Odoo_Account_Mapping": "Odoo Account Mapping",
-            "Odoo_Three_Way_Reconciliation": "Odoo Three Way Reconciliation"
+            "Odoo_Three_Way_Reconciliation": "Odoo Three Way Reconciliation",
+            "odoo_trade_title": "Odoo trade title"
         }
     },
     {
@@ -13864,7 +13867,28 @@
             "Odoo_Accounting": "Odoo Accounting",
             "the_connection": "The connection",
             "Odoo_Account_Mapping": "Odoo Account Mapping",
-            "Odoo_Posting_Outbox": "Odoo Posting Outbox"
+            "Odoo_Posting_Outbox": "Odoo Posting Outbox",
+            "odoo_trade_title": "Odoo trade title"
+        }
+    },
+    {
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RyYWRl",
+        "page_title": "odoo_trade_title",
+        "page_title_value": "odoo_trade_title",
+        "keywords": {
+            "odoo_trade_title": "Odoo trade title",
+            "odoo_trade_not_open": "Odoo trade not open",
+            "odoo_trade_not_open_help": "Odoo trade not open help"
+        }
+    },
+    {
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RyYWRlL3VuaXRz",
+        "page_title": "odoo_trade_title",
+        "page_title_value": "odoo_trade_title",
+        "keywords": {
+            "odoo_trade_title": "Odoo trade title",
+            "odoo_trade_not_open": "Odoo trade not open",
+            "odoo_trade_not_open_help": "Odoo trade not open help"
         }
     },
     {
@@ -13902,7 +13926,18 @@
             "month_or_year": "Month or year",
             "amount": "Amount",
             "zero_takes_the_budget_away": "Zero takes the budget away",
-            "keep_the_budget": "Keep the budget"
+            "keep_the_budget": "Keep the budget",
+            "what_only_the_owner_decides": "What only the owner decides",
+            "what_only_the_owner_decides_help": "What only the owner decides help",
+            "expense_nobody_has_answered": "Expense nobody has answered",
+            "the_answer": "The answer",
+            "from_this_day": "From this day",
+            "from_this_day_help": "From this day help",
+            "margin_in_percent": "Margin in percent",
+            "only_with_a_margin": "Only with a margin",
+            "reason": "Reason",
+            "costs_that_enter_goods": "Costs that enter goods",
+            "keep_the_answer": "Keep the answer"
         }
     },
     {
