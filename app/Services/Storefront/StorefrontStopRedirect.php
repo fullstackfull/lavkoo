@@ -52,6 +52,9 @@ final class StorefrontStopRedirect
      */
     private const MACHINE_WORDS = ['payment', 'callback', 'webhook', 'ipn', 'notify'];
 
+    /** Where a payment of the engine is begun, shown and come back to. The address holds none of the words above. */
+    private const ATTEMPTS = ['pay', 'attempt'];
+
     public function __construct(
         private readonly StorefrontLifecycle $lifecycle,
         private readonly StorefrontPathPrefix $prefix,
@@ -112,7 +115,7 @@ final class StorefrontStopRedirect
             return false;
         }
 
-        if (in_array($segments[0], self::NEVER_REDIRECTED, true) || in_array($segments[0], StorefrontPathPrefix::notVisitorPages(), true)) {
+        if (in_array($segments[0], self::NEVER_REDIRECTED, true) || in_array($segments[0], StorefrontPathPrefix::notVisitorPages(), true) || array_slice($segments, 0, 2) === self::ATTEMPTS) {
             return true;
         }
 

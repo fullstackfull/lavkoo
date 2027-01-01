@@ -85,9 +85,11 @@ class MoneyOfCancelledOrderController extends Controller
     {
         $decision = GivenBack::onCancellation(orderId: $order->id);
         if ($way !== MoneyOwedAfterACancellation::THE_WAY_IT_WAS_PAID) {
-            return $this->throughTheEngine->isOnItsWay(what: $decision, order: $order)()
-                ? translate('this_money_already_goes_back_through_the_gateway_so_no_other_way_can_be_chosen')
-                : null;
+            return match (true) {
+                $this->throughTheEngine->isOnItsWay(what: $decision, order: $order)() => translate('this_money_already_goes_back_through_the_gateway_so_no_other_way_can_be_chosen'),
+                $this->throughTheEngine->isMoreThanIsLeft(what: $decision, order: $order, stored: $stored, isWrittenDown: false) => translate('this_is_more_than_what_is_left_to_give_back'),
+                default => null,
+            };
         }
         $givenBack = $stored <= 0.0 ? null : $this->throughTheEngine->giveBack(what: $decision, order: $order, stored: $stored, by: auth('admin')->id());
 

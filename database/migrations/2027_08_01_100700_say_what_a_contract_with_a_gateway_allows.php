@@ -17,15 +17,17 @@ return new class extends Migration {
 
     public function up(): void
     {
-        foreach ($this->columns() as $table => $columns) {
-            $missing = Schema::hasTable($table) ? array_filter($columns, static fn (string $name): bool => !Schema::hasColumn($table, $name), ARRAY_FILTER_USE_KEY) : [];
-            if ($missing !== []) {
-                Schema::table($table, static function (Blueprint $blueprint) use ($missing): void {
-                    foreach ($missing as $name => $add) {
-                        $add($blueprint, $name)->nullable();
-                    }
-                });
-            }
+        $added = $this->missingIn('payment_gateway_accounts');
+        if ($added !== []) {
+            Schema::table('payment_gateway_accounts', self::adding($added));
+        }
+        $added = $this->missingIn('payment_account_assignments');
+        if ($added !== []) {
+            Schema::table('payment_account_assignments', self::adding($added));
+        }
+        $added = $this->missingIn('payment_attempts');
+        if ($added !== []) {
+            Schema::table('payment_attempts', self::adding($added));
         }
 
         if (!Schema::hasTable(self::ABILITIES)) {
@@ -78,6 +80,24 @@ return new class extends Migration {
                 Schema::table($table, static fn (Blueprint $blueprint) => $blueprint->dropColumn($there));
             }
         }
+    }
+
+    /** @return array<string, Closure(Blueprint, string): Illuminate\Database\Schema\ColumnDefinition> nothing where the table is not there */
+    private function missingIn(string $table): array
+    {
+        return Schema::hasTable($table)
+            ? array_filter($this->columns()[$table], static fn (string $name): bool => !Schema::hasColumn($table, $name), ARRAY_FILTER_USE_KEY)
+            : [];
+    }
+
+    /** @param array<string, Closure(Blueprint, string): Illuminate\Database\Schema\ColumnDefinition> $columns */
+    private static function adding(array $columns): Closure
+    {
+        return static function (Blueprint $table) use ($columns): void {
+            foreach ($columns as $name => $add) {
+                $add($table, $name)->nullable();
+            }
+        };
     }
 
     /** @return array<string, array<string, Closure(Blueprint, string): Illuminate\Database\Schema\ColumnDefinition>> */

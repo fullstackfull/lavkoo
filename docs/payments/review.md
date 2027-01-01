@@ -18,6 +18,10 @@ never written here: it goes to the coordinating session by message. Nothing here
 | One number of two merchants, settled at the same moment, was kept under one | `GatewayConfirmations::isHeldByAnotherMerchantToo`, a lock on the register | `TwoAtOnceTest::test_one_number_of_two_merchants_paid_at_the_same_moment_is_kept_under_two` (MariaDB) |
 | A customer was not told before choosing Basata that nobody can take its code back | `KashierConnector` | `AWalletAndABasataCodeThroughKashierTest::test_a_customer_is_told_before_choosing_basata_that_nobody_can_take_its_code_back` |
 | The list of ways on the payment page broke where nothing was decided for it | `checkout/payment.blade.php` | `AnOrderIsOfferedPayLaterOnlyWhereItCanBePaidLaterTest` |
+| An order could be paid back twice: by the refund desk through the gateway after its cancellation had been paid back, by the list of cancelled orders beside a refund whose answer was not known, and into the wallet or in cash after the page of the payment had sent the money. Two people pressing at one moment did it as well | `RefundsAtTheDesk::isMoreThanIsLeft`, asked inside the transaction that pays, and `refuseWhatWasGivenAnotherWay`. An order no gateway was asked about is treated as before | `AnOrderIsNotPaidBackInTwoWaysTest`, `TwoPeopleGiveBackAtOnceTest` (MariaDB) |
+| A customer who came back from a provider by an address that names a market stopped with a redirect was taken to another market, away from the page of the payment | `StorefrontStopRedirect` | `StorefrontStopRedirectTest::test_the_pages_of_a_payment_of_the_engine_stay_where_they_are` |
+| The address of Ziina's payment page resolved no market, unlike every other payment page | `routes/admin/payments/ziina.php` | `StorefrontStopContinuityTest` |
+| Two migrations did not write the names of the tables they change, so the guard of the customers' tables could not read them. What they do is unchanged | `2027_08_01_100700`, `2027_08_07_100100` | `CustomerTablesAreNotRewrittenTest` |
 
 Each of these tests was seen failing on the code as it stood. One older assertion was changed with the first repair: `AnAttemptIsSettledOnceTest` held that two
 payments of two merchants are both kept under the number `1`, which is the fault itself. It now holds that each is settled once and that they are kept apart.
@@ -40,12 +44,14 @@ payments of two merchants are both kept under the number `1`, which is the fault
   (`AGatewayIsMovedAndTakenBackTest::test_a_payment_that_was_open_before_the_move_is_settled_after_it_with_the_account_it_was_opened_with`).
 
 - The refund from the desk: one decision has one name, the payment is locked before its money is reserved, the decision is looked at again inside that lock, only
-  a yes is written down, and a seller cannot say that the money went back.
+  a yes is written down. A seller can neither say that the money went back nor refuse what is on its way, tried through the routes of the vendor panel and of
+  both seller APIs.
 - Money a gateway took and that does not match reaches the follow-up list at every gateway that can be asked, tried with PayTabs and two merchants.
 - The other connectors of the engine hold their address in the code or bind it to the domain of the provider.
 
 Run on MariaDB 10.11 in a throwaway database, all passing: `TwoAtOnceTest` 8, `AnAttemptIsSettledOnceTest` 22, `LocalGatewaysConcurrencyTest` 4,
-`TwoAtOnceCountAPaymentOnceTest` and `TheFeeReachesTheRunningCostsOnceTest` 9, the refund from the desk 15 and of a cancelled order 4.
+`TwoAtOnceCountAPaymentOnceTest` and `TheFeeReachesTheRunningCostsOnceTest` 9, the refund from the desk 15 and of a cancelled order 4,
+`TwoPeopleGiveBackAtOnceTest` 4, `AnOrderIsNotPaidBackInTwoWaysTest` 12.
 
 Run on SQLite after the base of `c853ce443` was joined: `tests/Feature/PaymentEngine`, `tests/Feature/Payments`, `tests/Feature/MyFatoorah`, `tests/Feature/Refund`
 and `tests/Unit/Payments`, 5,129 tests. The whole suite was not run, and no check runs at GitHub for a request that is not against `main`.
@@ -59,6 +65,8 @@ builders' own measurement (`doors.md`).
 - `AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest` and `GatewayAddressesTakeOnlyTheirOwnPaymentsTest`: the page of the code of MTN Cash, which looks for the
   attempt of its own payment.
 - `TableOwnershipTest` and `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest`: the tables and the readers the joined parts brought.
+- `AdminStorefrontSafetyTest`: four routes of the markets, which carry the throttle of their family already.
+- `StorefrontStopContinuityTest` and `StorefrontSalesRoutesTest`: `api/v1/pay-plans`, which shows the plans of a product.
 - `PaymentGatewayCatalogTest`: Ziina, offered and with a start of its own.
 - `EveryColumnAddedToTheInstallationsTablesRollsBackTest`: `2027_08_01_100000_let_one_payment_account_serve_many_markets`.
 
