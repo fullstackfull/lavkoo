@@ -12,7 +12,6 @@ use App\Services\Payments\Engine\Contracts\EndsWhatWaits;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
-use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\Data\ConnectionCheck;
 use App\Services\Payments\Engine\Data\ExactAmount;
 use App\Services\Payments\Engine\Data\GatewayDescription;
@@ -83,14 +82,8 @@ final class KashierConnector implements PaymentConnector, EndsWhatWaits
             limit: 'kashier_limits_in_words',
             tellsOurReference: true,
             pageOpens: [PaymentMethodKind::CARD->value, PaymentMethodKind::APPLE_PAY->value],
-            givesBackWhole: [
-                PaymentMethodKind::INSTAPAY->value,
-                PaymentMethodKind::MOBILE_WALLET->value,
-                PaymentMethodKind::PAY_CODE->value,
-                PaymentMethodKind::BANK_INSTALMENTS->value,
-                PaymentMethodKind::PAY_LATER->value,
-            ],
-            givesNothingBack: [ChosenWay::nameOf(kind: PaymentMethodKind::PAY_LATER->value, programme: 'aman')],
+            givesBackWhole: [PaymentMethodKind::INSTAPAY->value],
+            givesNothingBack: GivesBackThroughKashier::WAITS_FOR_THE_CONTRACT,
         );
     }
 

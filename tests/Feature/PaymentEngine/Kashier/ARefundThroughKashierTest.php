@@ -8,8 +8,13 @@ use App\Models\PaymentAttemptRefund;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\Attempts\GivesMoneyBack;
 use App\Services\Payments\Engine\Attempts\RefundAsked;
+use App\Services\Payments\Engine\Contracts\OpensAccounts;
 use App\Services\Payments\Engine\Data\Attempt;
+use App\Services\Payments\Engine\Data\ChosenWay;
+use App\Services\Payments\Kashier\KashierConnector;
+use App\Services\Payments\Kashier\KashierMoney;
 use DomainException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /** Money given back through Kashier by the door of the engine. Against a simulator alone. */
 final class ARefundThroughKashierTest extends KashierTestCase
@@ -54,6 +59,33 @@ final class ARefundThroughKashierTest extends KashierTestCase
         $this->assertSame(RefundState::GIVEN_BACK, $this->giveBack($paid, '125.50', 'two')->state);
     }
 
+    #[DataProvider('waysNobodySaysCanGiveBack')]
+    public function test_money_of_a_way_without_a_document_for_it_is_not_asked_back_from_kashier(ChosenWay $way): void
+    {
+        $paid = $this->paidBy($way);
+        try {
+            $this->giveBack($paid, '125.50', 'one');
+            $this->fail('A refund was sent that no page of Kashier describes.');
+        } catch (DomainException) {
+            $this->assertSame('125.5', app(GivesMoneyBack::class)->left(attempt: $this->rowOf($paid)));
+        }
+
+        $account = app(OpensAccounts::class)->ofAttempt(attempt: $paid);
+        $answer = app(KashierConnector::class)->refund(account: $account, attempt: $paid, amount: KashierMoney::of(amount: '125.50', currency: 'EGP'), idempotencyKey: 'one');
+        $this->assertSame([RefundState::REFUSED, 'not_sent_a_refund_of_this_way_needs_the_contract'], [$answer->state, $answer->said]);
+        $this->assertNotContains('REFUND', $this->provider->operations());
+    }
+
+    public static function waysNobodySaysCanGiveBack(): array
+    {
+        return [
+            'a wallet' => [new ChosenWay(kind: PaymentMethodKind::MOBILE_WALLET)],
+            'Basata' => [new ChosenWay(kind: PaymentMethodKind::PAY_CODE, programme: 'basata')],
+            'a bank in instalments' => [new ChosenWay(kind: PaymentMethodKind::BANK_INSTALMENTS, programme: 'qnb')],
+            'a lender' => [new ChosenWay(kind: PaymentMethodKind::PAY_LATER, programme: 'valu')],
+        ];
+    }
+
     public function test_a_refund_whose_answer_was_lost_is_not_sent_again_and_holds_its_money(): void
     {
         $paid = $this->paidBy(PaymentMethodKind::CARD);
@@ -87,7 +119,7 @@ final class ARefundThroughKashierTest extends KashierTestCase
         $this->assertSame('ksk_test_MID-1-1', end($this->provider->asked)['headers']['authorization']);
     }
 
-    private function paidBy(PaymentMethodKind $way): Attempt
+    private function paidBy(ChosenWay|PaymentMethodKind $way): Attempt
     {
         $attempt = $this->started($this->aKashierAttempt($way));
         $order = $this->provider->pay($attempt->id);

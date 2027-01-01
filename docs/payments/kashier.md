@@ -45,7 +45,7 @@ Test and live are two hosts with keys of their own. A key marked for the other o
 - **Where a request is sent** comes from `Attempt::$paysFrom`, with the moment the customer agreed, and is forgotten after the start. Without it an InstaPay payment is a QR and a wallet is paid on the page. The phone for a Basata code is the one of whoever pays.
 - **An answer that was lost** is asked for and nothing is sent again. A page whose address was lost reached nobody, so the customer may begin again at once; a request to a phone may have arrived, so it stays unknown until an order is found, and then counts as a request the customer holds.
 - **A notification** is believed only if its signature covers our reference, the transaction, state, amount and currency. Even then the order is read.
-- **A refund** is sent once; Kashier publishes no key that makes a repeated one harmless. One whose answer was lost holds its money until a person looks at the dashboard of Kashier, because the number it would be asked for by was in that answer. A part is refused, and not turned into a whole refund, where no page says that this way gives back a part.
+- **A refund** is sent for cards, and for InstaPay as a whole, because only their pages say that they give back; the page on refunds names no way. Money of every other way is given back by hand and written down with its paper until the contract says more. A refund is sent once; Kashier publishes no key that makes a repeated one harmless. One whose answer was lost holds its money until a person looks at the dashboard of Kashier, because the number it would be asked for by was in that answer. A part is refused, and not turned into a whole refund, where no page says that this way gives back a part.
 
 ## The ways
 
@@ -59,12 +59,12 @@ Test and live are two hosts with keys of their own. A key marked for the other o
 | Apple Pay | page | the same | yes; a page for it also takes cards, and the other way round | the same | yes | yes | apple-pay, payment-sessions | «اختبار محلي» |
 | InstaPay, QR | server | the same | needs the field of the QR and the validity | `CANCEL`, body not published | yes | no page says so | instapay | «يتطلب اعتماد التاجر» |
 | InstaPay, request | server | the same | needs the validity | the same | yes | no page says so | instapay | «يتطلب اعتماد التاجر» |
-| Mobile wallets | request by the server with a number, else page | the same | yes | none published | yes, by the shared operation | no page says so | wallet-payments | «اختبار محلي» |
-| Basata code | server | the same | yes | none published | yes, by the shared operation | no page says so | kiosk-payments | «اختبار محلي» |
-| Bank instalments, by the bank's code | page | no: Kashier publishes no way to ask for plans, so the shop shows no figure | yes | as for a page | yes | no page says so | payment-sessions (`bank_installments[qnb]`) | «اختبار محلي» |
+| Mobile wallets | request by the server with a number, else page | the same | yes | none published | not said; by hand | not said | wallet-payments | «اختبار محلي» |
+| Basata code | server | the same | yes | none published | not said; by hand | not said | kiosk-payments | «اختبار محلي» |
+| Bank instalments, by the bank's code | page | no: Kashier publishes no way to ask for plans, so the shop shows no figure | yes | as for a page | not said; by hand | not said | payment-sessions (`bank_installments[qnb]`) | «اختبار محلي» |
 | Bank instalments, one plan (`installments.planId`) | would need the card number here | no | no | no | no | no | installment-plans | «غير مدعوم» |
-| valU | page | no | yes | as for a page | yes, by the shared operation | no page says so | payment-sessions (`bnpl[valu]`) | «اختبار محلي» |
-| Souhoola, Forsa, Contact, MOGO, TRU, Octo | page | no | after the contract gives the name for the page | as for a page | by the shared operation | no page says so | installment-plans names them, no page gives their name there | «يتطلب اعتماد التاجر» |
+| valU | page | no | yes | as for a page | not said; by hand | not said | payment-sessions (`bnpl[valu]`) | «اختبار محلي» |
+| Souhoola, Forsa, Contact, MOGO, TRU, Octo | page | no | after the contract gives the name for the page | as for a page | not said; by hand | not said | installment-plans names them, no page gives their name there | «يتطلب اعتماد التاجر» |
 | Aman | page, if the contract gives its name | no | its own steps ask for a code sent by SMS, which the shop never handles | no | at Aman | no | kiosk-payments | «يتطلب اعتماد التاجر» |
 | Erada | | | | | | | no official document was found | «غير مدعوم» |
 | A link for one order, account, amount and time | page that lasts a day, for the channel `pay_link` | the order's amount | yes | as for a page | as the way it was paid by | the same | payment-sessions | «اختبار محلي» |
@@ -82,7 +82,7 @@ A card page also takes Apple Pay and the other way round, and the description sa
 2. The unit of `validity`, its least and its greatest.
 3. The body and the answer of `CANCEL` on a collection nobody paid, until when it works, and what `TRANSACTION_FORCE_CLOSURE` does.
 4. Whether InstaPay takes an address for notifications with the request. It is not published, so none is sent and the one written in the dashboard has to be set.
-5. Whether InstaPay, wallets, Basata, bank instalments and each lender give back a part.
+5. Whether wallets, Basata, bank instalments and each lender give money back at all, and whether they and InstaPay give back a part.
 6. The name of each lender and bank for the page, and whether their prices can be asked for.
 7. Whether an order keeps `CAPTURED` after a part was given back. Its refund answer names `PARTIALLY_REFUNDED`; its list of order states does not.
 8. Whether a page can be ended before its time.

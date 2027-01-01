@@ -18,8 +18,8 @@ final class GivesBackThroughKashier
     /** As the order names the way. Every other way waits for the contract to say that a part can be given back. */
     private const GIVES_BACK_A_PART = ['card'];
 
-    /** Aman has steps of its own for it, whose fields are not documented. */
-    private const NOT_FROM_HERE = ['aman'];
+    /** The page on refunds names no way, and only those of cards and InstaPay say that they give back. Money of these is given back by hand until the contract says more. */
+    public const WAITS_FOR_THE_CONTRACT = ['mobile_wallet', 'pay_code', 'bank_instalments', 'pay_later'];
 
     private const IN_PROGRESS = ['20308', '20310'];
 
@@ -56,7 +56,7 @@ final class GivesBackThroughKashier
             is_string($order) => $order,
             $order->text('orderId') === '' || $order->text('orderId') !== $attempt->providerReference => 'another_order',
             !in_array($order->text('status'), self::HOLDS_MONEY, true) => 'order_is_not_captured',
-            in_array($order->text('method'), self::NOT_FROM_HERE, true) => 'given_back_at_the_lender',
+            in_array($attempt->route->way?->kind->value, self::WAITS_FOR_THE_CONTRACT, true) => 'a_refund_of_this_way_needs_the_contract',
             $isAPart && !in_array($order->text('method'), self::GIVES_BACK_A_PART, true) => 'a_part_needs_the_contract',
             default => null,
         };
