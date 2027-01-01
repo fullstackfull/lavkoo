@@ -25,6 +25,7 @@ class ChannelsServiceProvider extends ServiceProvider
         $this->app->tag($rows, 'odoo.matching');
         $this->app->tag([SettlementEvents::class], 'odoo.financial_events');
         $this->app->tag([SettlementsToOdoo::class], 'odoo.tells');
+        $this->app->tag([SettlementsToOdoo::class], 'odoo.writes');
         $this->app->tag([BankLinesFromOdoo::class], 'odoo.hears');
     }
 

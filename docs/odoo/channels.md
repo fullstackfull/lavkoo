@@ -8,11 +8,11 @@ Part CHANNELS of [the work with Odoo](PROGRAM.md). Code in `app/Services/Odoo/Ch
 |---|---|
 | Stood before | Fees of Amazon and Trendyol read into the cost ledger; `ManualStatementImporter`, `ChargeOverlapMatcher`; statements of sellers and of gateways compared with orders |
 | Built | The four stages below, six templates, five pages and the preview, the bank book, a draft bill of fees, the reader of Odoo's bank lines, rows for the matching centre |
-| Passed on the simulator | The tests of this part, with invented files and invented Odoo answers |
-| Verified on a test Odoo | Nothing. The engine is not on `claude/odoo-base` yet; the classes are written against its contracts |
+| Passed on the simulator | The tests of this part with invented files; the draft bill and the bank lines through the real engine and `OdooInMemory`, over JSON-2 and XML-RPC |
+| Verified on a test Odoo | Nothing yet |
 | Not switched on in production | All of it |
 
-**Next:** join the engine, run `SettlementsAndOdooTest` against its real policy book and link book, then a test Odoo. **First step for whoever continues:** run `vendor/bin/phpunit tests/Feature/Odoo/Channels`, then compare each template with a real file of its channel and write the day into `StatementTemplates` (`checkedOn`).
+**Next:** the same two ways against the test Odoo of the laboratory. **First step for whoever continues:** run `vendor/bin/phpunit tests/Feature/Odoo/Channels`, give the laboratory a purchase journal, a partner and a product for each fee, and run `SettlementsThroughTheEngineTest` against it. Then compare each template with a real file of its channel and write the day into `StatementTemplates` (`checkedOn`).
 
 ## The four stages
 
@@ -58,7 +58,7 @@ What holds always:
 
 ## Towards Odoo
 
-Settings of the domain `settlements`, chosen for a scope: `document` (`draft_bill`), `partners`, `journal`, `products` by kind of fee, `tax_of_fees`, `bank_accounts` (journal => account here). While one is missing nothing is sent. The bill is a draft, asks for approval and holds fees only. Fees that go by the cost ledger are not billed a second time.
+Settings of the domain `settlements`, chosen for a scope: `document` (`draft_bill`), `partners`, `journal`, `products` by kind of fee, `tax_of_fees`, `bank_accounts` (journal => account here). While one is missing the work is held with the reason (`settlement_journal_not_chosen` and the like) and goes on by itself once it is chosen. The bill is a draft, asks for approval, holds fees only and carries our reference in `invoice_origin`, so a bill somebody wrote by hand for the same statement stops it for a person. The scope must name the company of the source. Fees that go by the cost ledger are not billed a second time.
 
 Odoo 17, 18 and 19 post the entry of a bank statement line when the line is made (read in their source), so writing bank lines stays closed: they are only read.
 
@@ -115,3 +115,5 @@ These guards stay red until somebody who keeps the list agrees. `docs/gcc/table-
 | `PolicyRegistryLegalSeparationTest` | the three switches, group `finance` | off by default |
 | `SaudiRouteSurfaceTest`, `EveryIntegrationSettingsRouteSaysWhoseItIsTest` | the routes `admin.accounting.odoo.settlements.*` | the rows are narrowed by `ScopeStatementsToStaffCountries` |
 | `CiEveryTestDirectoryRunsOnARealEngineTest`, `CiStrictModeCoverageIsDeclaredTest`, `gate-chunks.txt` | `tests/Feature/Odoo` | one line for all parts |
+
+`SettlementEvents` takes the place of what the documents part had proposed for `channel.payout_received`, because the line of the bank is its one source now. `EveryMoneyMovementHasADecisionTest` stays red for `odoo_approvals.amount`, a table of the engine.

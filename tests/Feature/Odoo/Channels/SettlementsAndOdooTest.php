@@ -27,6 +27,8 @@ use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Engine\Installation;
+use App\Services\Odoo\Engine\OdooStoppedHere;
 use Illuminate\Support\Facades\Http;
 
 /** What Odoo is told of a settlement, what is taken from its bank, and the rows for the matching centre. Odoo is invented here. */
@@ -37,6 +39,13 @@ class SettlementsAndOdooTest extends SettlementTestCase
     private function scope(?int $entity = null, string $country = 'SA', string $channel = ''): OdooScope
     {
         return new OdooScope(id: 1, installation: 'test', accountId: 1, database: 'invented', companyId: 5, legalEntityId: $entity, storefrontCountry: $country, channel: $channel);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        (require database_path('migrations/2027_07_01_100000_create_the_odoo_engine.php'))->up();
+        Installation::forget();
     }
 
     /** @param array<string, mixed> $settings */
@@ -124,8 +133,9 @@ class SettlementsAndOdooTest extends SettlementTestCase
         $this->assertEqualsCanonicalizing([[41, '90.000000'], [42, '30.000000']], array_map(static fn (array $line): array => [$line['product_id'], $line['price_unit']], $lines));
         $this->assertSame(['account.move', 'create'], [$bill->model(), $bill->method()]);
         $this->assertNotNull($bill->needsApproval(), 'a person says yes before it is written');
-        $this->assertTrue($bill->is(new RemoteRecord(ref: new RemoteRef('account.move', 9), values: ['company_id' => [5, 'x'], 'partner_id' => [12, 'x'], 'currency_id' => [77, 'x'], 'ref' => 'S-9', 'amount_untaxed' => '120.00'])));
-        $this->assertFalse($bill->is(new RemoteRecord(ref: new RemoteRef('account.move', 9), values: ['company_id' => [5, 'x'], 'partner_id' => [12, 'x'], 'currency_id' => [77, 'x'], 'ref' => 'S-9', 'amount_untaxed' => '121.00'])));
+        $this->assertTrue($bill->is(new RemoteRecord(ref: new RemoteRef('account.move', 9), values: ['company_id' => [5, 'x'], 'partner_id' => [12, 'x'], 'currency_id' => [77, 'x'], 'ref' => 'S-9', 'invoice_origin' => $values['invoice_origin']])));
+        $this->assertFalse($bill->is(new RemoteRecord(ref: new RemoteRef('account.move', 9), values: ['company_id' => [5, 'x'], 'partner_id' => [12, 'x'], 'currency_id' => [77, 'x'], 'ref' => 'S-9', 'invoice_origin' => false])), 'a bill somebody wrote by hand is not ours');
+        $this->assertSame(['120.000000', 'SAR'], [$bill->amount(), $bill->currency()]);
         $this->assertSame([], array_diff(array_keys($values), $bill->mayFill()));
     }
 
@@ -135,20 +145,33 @@ class SettlementsAndOdooTest extends SettlementTestCase
         $settings = $this->settings($statement);
         foreach (['document', 'partners', 'journal', 'products'] as $missing) {
             $this->odooHolds(array_diff_key($settings, [$missing => null]));
-            $this->assertSame([], $this->told($statement), "without {$missing}");
+            $this->assertHeld($statement, "without {$missing}");
         }
         $this->odooHolds($settings);
-        $this->assertSame([], $this->told($statement, $this->scope(entity: 999)), 'another company');
+        $this->assertHeld($statement, 'another company', $this->scope(entity: 999));
         $this->assertSame([], $this->told($this->take($this->source(['name' => 'Second']), self::FEES)), 'not approved');
         $this->switch();
-        $this->assertSame([], $this->told($statement), 'the switch is off');
+        $this->assertHeld($statement, 'the switch is off');
+    }
+
+    /** Held, and not answered with nothing: an event that is answered with nothing counts as told for good. */
+    private function assertHeld(ChannelStatement $statement, string $why, ?OdooScope $scope = null): void
+    {
+        try {
+            $this->told($statement, $scope);
+        } catch (OdooStoppedHere $stopped) {
+            $this->assertStringStartsWith('settlement', $stopped->reason);
+
+            return;
+        }
+        $this->fail('Not held: ' . $why);
     }
 
     public function test_a_tax_nobody_chose_an_account_for_is_not_guessed(): void
     {
         $statement = $this->approved(self::FEES . "S-9,2027-01-04,VAT on commission,1,-13.5,SAR\n");
         $this->odooHolds($this->settings($statement));
-        $this->assertSame([], $this->told($statement));
+        $this->assertHeld($statement, 'no tax was chosen');
     }
 
     private function record(int $id, string $amount, array $with = []): RemoteRecord

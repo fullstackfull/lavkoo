@@ -229,7 +229,7 @@ final class StatementBook
             $this->costs->post($locked);
             if ($this->container->bound(ShopOutbox::class)) {
                 $this->container->make(ShopOutbox::class)->record(new ShopEvent(
-                    domain: OdooDomain::Settlements, name: self::APPROVED, of: new LocalRef(type: 'channel_settlement', id: (string) $locked->id), orderedBy: 'channel_source:' . $locked->source_id,
+                    domain: OdooDomain::Settlements, name: self::APPROVED, of: new LocalRef(type: 'channel_settlement', id: (string) $locked->id),
                     storefrontCountry: $locked->source->storefront_country ?: null, legalEntityId: $locked->source->legal_entity_id, channel: $locked->source->provider,
                 ));
             }
