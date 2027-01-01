@@ -138,6 +138,16 @@
                             </select>
                         </x-k.field>
                     @endforeach
+                    @if ($waysToShareStorage !== [])
+                        <x-k.field :label="translate('storage_shared_by')" for="k-desk-storage" :error="$errors->first('storage_shared_by')" :hint="translate('storage_shared_by_hint')">
+                            <select class="form-select" id="k-desk-storage" name="storage_shared_by">
+                                <option value="">{{ translate('not_decided_yet') }}</option>
+                                @foreach ($waysToShareStorage as $way)
+                                    <option value="{{ $way->value }}" @selected(old('storage_shared_by', $desk->storage_shared_by?->value) === $way->value)>{{ translate($way->labelKey()) }}</option>
+                                @endforeach
+                            </select>
+                        </x-k.field>
+                    @endif
                 </div>
                 @if ($desk->takes_statements)
                     <input type="hidden" name="tells_where_fees_are_paid" value="1">

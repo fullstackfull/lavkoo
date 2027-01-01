@@ -43,8 +43,17 @@ final class RowOfACompany
     /** @var array<string, Money> what companies took less or more than they should, and nobody has explained */
     public array $differences = [];
 
-    /** @var array<string, Money> fees of the account that name no parcel, the rent of a shelf for one: for every market and service of the account together */
+    /** @var array<string, Money> fees of the account that name no parcel, the rent of a shelf that nobody shares out for one: for every market and service of the account together */
     public array $withoutAParcel = [];
+
+    /** @var array<string, Money> what these parcels bear of the storage of their months; it stands beside the cost and is no part of it */
+    public array $storage = [];
+
+    /** @var array<string, true> the currencies in which the storage is of a month that still runs */
+    private array $storageOfARunningMonth = [];
+
+    /** @var array<string, array<int, true>> */
+    private array $ordersWithStorage = [];
 
     /** @var array<int, true> */
     private array $orders = [];
@@ -68,6 +77,27 @@ final class RowOfACompany
         self::add($this->cost, $currency, $amount);
         $isEstimate && self::add($this->estimated, $currency, $amount);
         $this->ordersWithACost[$currency][$orderId] = true;
+    }
+
+    public function bears(int $orderId, Money $share, string $currency, bool $isEstimate): void
+    {
+        self::add($this->storage, $currency, $share);
+        $this->ordersWithStorage[$currency][$orderId] = true;
+        if ($isEstimate) {
+            $this->storageOfARunningMonth[$currency] = true;
+        }
+    }
+
+    /** @return array<string, array{amount: Money, orders: int, is_estimate: bool}> by currency: what an order bears of the storage, to stand beside {@see costOfAnOrder()} */
+    public function storageOfAnOrder(): array
+    {
+        $each = [];
+        foreach ($this->storage as $currency => $sum) {
+            $orders = count($this->ordersWithStorage[$currency]);
+            $each[$currency] = ['amount' => $sum->dividedBy($orders), 'orders' => $orders, 'is_estimate' => isset($this->storageOfARunningMonth[$currency])];
+        }
+
+        return $each;
     }
 
     public function deliveredWithin(int $minutes): void

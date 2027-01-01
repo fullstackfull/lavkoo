@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Fulfillment;
 
 use App\Enums\Fulfillment\OwnerOfTheCount;
 use App\Enums\Fulfillment\PatternOfAPlace;
+use App\Enums\Fulfillment\WayToShareStorage;
 use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\CarrierDesk;
 use App\Models\CarrierGoodsClearance;
@@ -37,6 +38,7 @@ class CarrierStockPlacesController extends CarrierDeskController
             'here' => $here,
             'desk' => $here->desk,
             'places' => CarrierPlace::query()->ofAccount($here->provider(), $here->accountKey())->with('warehouse')->orderByDesc('is_active')->orderBy('name')->get(),
+            'waysToShareStorage' => CarrierDesks::canShareStorage() ? WayToShareStorage::cases() : [],
             'switches' => $this->desks->switchesOf($here->provider()),
             'clearances' => $this->makesParcels($here) ? CarrierGoodsClearance::query()->where('provider', $here->provider())->where('account_key', $here->accountKey())->orderBy('kind')->get() : null,
             'knownPlaces' => $this->desks->parcels($here->provider())?->placesOf($here->accountKey()) ?? [],
@@ -51,12 +53,13 @@ class CarrierStockPlacesController extends CarrierDeskController
         $said = $request->validate(array_fill_keys($offered, ['boolean']) + [
             'fees_in_package' => ['nullable', 'array'], 'fees_in_package.*' => [Rule::in(CarrierDesk::FEES)], 'paid_through' => ['nullable', 'string', 'max:32', Rule::in(array_keys((array) config('fulfillment.providers')))],
             'owner' => ['required', Rule::enum(OwnerOfTheCount::class)], 'money_currency' => ['nullable', 'string', 'regex:/^[A-Z]{3}$/'],
-        ] + array_map(static fn (array $answers): array => ['nullable', Rule::in($answers)], CarrierDesk::DECISIONS));
+        ] + (CarrierDesks::canShareStorage() ? ['storage_shared_by' => ['nullable', Rule::enum(WayToShareStorage::class)]] : [])
+            + array_map(static fn (array $answers): array => ['nullable', Rule::in($answers)], CarrierDesk::DECISIONS));
 
         return $this->done(function () use ($here, $request, $said, $offered): string {
             $switches = array_combine($offered, array_map($request->boolean(...), $offered));
             $whereFees = $request->boolean('tells_where_fees_are_paid') ? ['fees_in_package' => $said['fees_in_package'] ?? null, 'paid_through' => $said['paid_through'] ?? null] : [];
-            $this->desks->save($here->provider(), $here->accountKey(), $switches + $whereFees + array_intersect_key($said, CarrierDesk::DECISIONS) + ['owner' => $said['owner'], 'money_currency' => $said['money_currency'] ?? null], by: auth('admin')->id());
+            $this->desks->save($here->provider(), $here->accountKey(), $switches + $whereFees + array_intersect_key($said, CarrierDesk::DECISIONS + ['storage_shared_by' => 0]) + ['owner' => $said['owner'], 'money_currency' => $said['money_currency'] ?? null], by: auth('admin')->id());
 
             return translate('it_is_written_down');
         });

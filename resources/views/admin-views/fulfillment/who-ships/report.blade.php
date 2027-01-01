@@ -47,6 +47,7 @@
                             <div><dt>{{ translate('cash_it_still_owes') }}</dt><dd><span class="k-num">{{ sideBySide($row['waiting']) ?: $none }}</span>@if ($facts->cashNobodyToldOf > 0)<small>{{ strtr(translate('so_many_parcels_it_has_not_told_of'), [':number' => $facts->cashNobodyToldOf]) }}</small>@endif</dd></div>
                             <div><dt>{{ translate('open_differences') }}</dt><dd @class(['is-open' => $facts->openDifferences > 0])><span class="k-num">{{ sideBySide($row['differences']) ?: $none }}</span>@if ($facts->openDifferences > 0)<small>{{ strtr(translate('in_so_many_parcels'), [':number' => $facts->openDifferences]) }}</small>@endif</dd></div>
                             <div><dt>{{ translate('fees_of_no_parcel') }}</dt><dd><span class="k-num">{{ sideBySide($row['fees']) ?: $none }}</span></dd></div>
+                            @if ($row['storage'] !== [])<div><dt>{{ translate('storage_these_parcels_bear') }}</dt><dd><span class="k-num">{{ sideBySide($row['storage']) }}</span></dd></div>@endif
                         </dl>
                         @if ($facts->withoutACost > 0)<p class="k-note">{{ strtr(translate('so_many_parcels_have_no_cost_yet'), [':number' => $facts->withoutACost]) }}</p>@endif
                     </li>

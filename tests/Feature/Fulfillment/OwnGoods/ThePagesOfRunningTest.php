@@ -5,6 +5,7 @@ namespace Tests\Feature\Fulfillment\OwnGoods;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\HoldReason;
 use App\Enums\Fulfillment\PatternOfAPlace;
+use App\Enums\Fulfillment\WayToShareStorage;
 use App\Http\Middleware\ActivationCheckMiddleware;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\ApplySeoRedirects;
@@ -67,6 +68,22 @@ class ThePagesOfRunningTest extends OwnGoodsTestCase
         $this->assertSame($this->words, md5_file(base_path('resources/lang/en/new-messages.php')), 'a page showed a word that is not in the language file');
 
         parent::tearDown();
+    }
+
+    public function test_how_storage_is_shared_begins_undecided_and_is_kept(): void
+    {
+        $this->runningAccount();
+        $places = route(self::DESK . 'places', ['carrier' => self::SWIFT]);
+        $say = fn (array $said) => $this->from($places)->post(route(self::DESK . 'switches', ['carrier' => self::SWIFT]), ['owner' => 'shop'] + $said);
+        $this->get($places)->assertOk()->assertSee(translate('storage_shared_by'))->assertSee(translate('storage_shared_by_days_of_stock'));
+        $this->assertNull(CarrierDesk::query()->sole()->storage_shared_by);
+
+        $say(['storage_shared_by' => 'parcels_of_the_month'])->assertSessionHasNoErrors();
+        $say([])->assertSessionHasNoErrors();
+        $this->assertSame(WayToShareStorage::ParcelsOfTheMonth, CarrierDesk::query()->sole()->storage_shared_by, 'a form that does not ask takes no answer away');
+        $say(['storage_shared_by' => 'by_weight'])->assertSessionHasErrors('storage_shared_by');
+        $say(['storage_shared_by' => ''])->assertSessionHasNoErrors();
+        $this->assertNull(CarrierDesk::query()->sole()->storage_shared_by);
     }
 
     public function test_a_statement_goes_from_the_file_to_the_explained_difference(): void

@@ -7,6 +7,7 @@ use App\Enums\Fulfillment\StateOfAnAsk;
 use App\Models\CarrierGood;
 use App\Models\CarrierGoodsSent;
 use App\Models\CarrierPlace;
+use App\Models\CarrierStockDay;
 use App\Models\CarrierStockReading;
 use App\Models\CarrierStockWrite;
 use App\Models\InventoryLocationBalance;
@@ -16,6 +17,7 @@ use App\Services\SalesChannels\Inventory\ReservationService;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection as BaseCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -255,7 +257,7 @@ class StockInPlaces
     {
         $name = ['provider' => $place->provider, 'account_key' => $place->account_key, 'scope' => $scope, 'place_code' => $placeCode, 'sku' => $row['sku']];
 
-        return DB::transaction(static function () use ($name, $row, $askedAt): bool {
+        return DB::transaction(static function () use ($name, $placeCode, $row, $askedAt): bool {
             CarrierStockReading::query()->insertOrIgnore($name + ['created_at' => now(), 'updated_at' => now()]);
             $reading = CarrierStockReading::query()->where($name)->lockForUpdate()->firstOrFail();
             // An answer that was asked for earlier and came later says what stood there then.
@@ -263,9 +265,23 @@ class StockInPlaces
                 return false;
             }
             $reading->fill(['on_hand' => $row['on_hand'], 'forecasted' => $row['forecasted'], 'read_at' => $askedAt])->save();
+            $placeCode === '' || self::rememberTheDay($name, $row['on_hand'], $askedAt);
 
             return true;
         });
+    }
+
+    /**
+     * The last count of a day is what stood there that day; a count that makes no sense is none.
+     *
+     * @param array{provider: string, account_key: string, scope: string, place_code: string, sku: string} $name
+     */
+    private static function rememberTheDay(array $name, ?int $units, CarbonInterface $askedAt): void
+    {
+        if ($units === null || $units < 0 || !CarrierDesks::canShareStorage()) {
+            return;
+        }
+        CarrierStockDay::query()->updateOrCreate(Arr::except($name, 'scope') + ['day' => $askedAt->toDateString()], ['units' => $units]);
     }
 
     /** @param array{sku: string, on_hand: ?int, forecasted: ?int} $row */
