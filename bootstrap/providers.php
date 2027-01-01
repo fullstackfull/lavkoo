@@ -39,6 +39,7 @@ return [
     App\Providers\Payments\SettlementsServiceProvider::class,
     App\Providers\Payments\DoorsServiceProvider::class,
     App\Providers\Payments\PayLaterServiceProvider::class,
+    App\Providers\Payments\PayPlansServiceProvider::class,
 
     // Third-party packages
     Intervention\Image\ImageServiceProvider::class,

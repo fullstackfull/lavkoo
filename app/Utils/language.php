@@ -726,6 +726,7 @@ if (!function_exists('formsOfACountedWord')) {
             'value' => translate('counted_values'),
             'text' => translate('counted_words'),
             'style' => translate('counted_styles'),
+            'payment' => translate('counted_payments'),
         }));
     }
 }

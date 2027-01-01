@@ -5,6 +5,7 @@ use App\Http\Controllers\RestAPI\v1\SecondLookController;
 use App\Http\Controllers\Address\AddressCatalogController;
 use App\Http\Controllers\RestAPI\v1\AppHealthController;
 use App\Http\Controllers\RestAPI\v1\AttributeController;
+use App\Http\Controllers\RestAPI\v1\PayPlanController;
 use App\Http\Controllers\RestAPI\v1\ProfileController;
 use App\Http\Controllers\RestAPI\v1\auth\CustomerAPIAuthController;
 use App\Http\Controllers\RestAPI\v1\auth\EmailVerificationController;
@@ -204,6 +205,12 @@ Route::get('/cash', function () {
         // Additive: what the app tells the customer about customs duty before payment (H1-09). Answers null on every order that crosses
         // no border, which is every order a one-country platform takes.
         Route::get('customs-duty', [FulfillmentController::class, 'customsDuty']);
+    });
+
+    // Additive: what may be paid later under a price, worked out by the server. Empty lists where a shop shows nothing of it.
+    Route::prefix('pay-plans')->controller(PayPlanController::class)->middleware(['apiGuestCheck', 'storefront', 'storefront.available', 'throttle:120,1,pay-plans-app'])->group(function () {
+        Route::get('product/{product}', 'product')->whereNumber('product');
+        Route::get('basket', 'basket');
     });
 
     Route::group(['prefix' => 'customer/order', 'middleware' => 'apiGuestCheck'], function () {
