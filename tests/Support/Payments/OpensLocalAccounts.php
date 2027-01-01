@@ -28,7 +28,7 @@ trait OpensLocalAccounts
         return $account;
     }
 
-    protected function anMtnTerminal(): SimulatedMtnCash
+    protected function anMtnTerminal(string $coins = '100'): SimulatedMtnCash
     {
         $this->connectors(app(MtnCashConnector::class));
         openssl_pkey_export(openssl_pkey_new(['private_key_bits' => 2048]), $key);
@@ -39,7 +39,7 @@ trait OpensLocalAccounts
             currency: 'SYP',
             gateway: MtnCashConnector::KEY,
             merchant: 'TERM-1',
-            secrets: ['terminal_id' => 'TERM-1', 'api_url' => SimulatedMtnCash::ADDRESS, 'private_key' => $key, 'currency_fractional' => '100'],
+            secrets: ['terminal_id' => 'TERM-1', 'api_url' => SimulatedMtnCash::ADDRESS, 'private_key' => $key, 'currency_fractional' => $coins],
             methods: [PaymentMethodKind::MOBILE_WALLET],
         );
 

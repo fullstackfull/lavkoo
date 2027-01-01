@@ -757,7 +757,7 @@ class PaymentController extends Controller
             }
             Toastr::error($refusal->message);
 
-            return back();
+            return back()->with('error', $refusal->message);
         }
 
         $currencySupport = app(GatewayCurrencySupport::class);

@@ -43,6 +43,34 @@ final class PaymobClient
             ->post($region->host() . '/api/ecommerce/orders/transaction_inquiry', ['auth_token' => $token, 'merchant_order_id' => $ourReference]));
     }
 
+    /** The last transaction of an order as Paymob numbers it. */
+    public function transactionOfOrder(PaymobRegion $region, #[SensitiveParameter] string $token, string $order): ProviderReply
+    {
+        return ProviderReply::to(static fn (PendingRequest $http): Response => $http
+            ->withToken($token)
+            ->post($region->host() . '/api/ecommerce/orders/transaction_inquiry', ['auth_token' => $token, 'order_id' => $order]));
+    }
+
+    /** Asked with the public key alone, as the published widget asks. */
+    public function bankPlans(PaymobRegion $region, string $publicKey, int $integration, int $units, string $currency): ProviderReply
+    {
+        return ProviderReply::to(static fn (PendingRequest $http): Response => $http->post(
+            $region->host() . '/api/ecommerce/installment-plans/product',
+            ['public_key' => $publicKey, 'amount_cents' => $units, 'currency' => $currency, 'integration_id' => $integration],
+        ));
+    }
+
+    /** @param array<string, string> $link sent as a form, which is how Paymob takes it */
+    public function createLink(PaymobRegion $region, #[SensitiveParameter] string $token, array $link): ProviderReply
+    {
+        return ProviderReply::to(static fn (PendingRequest $http): Response => $http->withToken($token)->asMultipart()->post($region->host() . '/api/ecommerce/payment-links', $link));
+    }
+
+    public function cancelLink(PaymobRegion $region, #[SensitiveParameter] string $token, string $link): ProviderReply
+    {
+        return ProviderReply::to(static fn (PendingRequest $http): Response => $http->withToken($token)->asMultipart()->post($region->host() . '/api/ecommerce/payment-links/cancel', ['payment_link_id' => $link]));
+    }
+
     public function refund(PaymobRegion $region, #[SensitiveParameter] string $secretKey, string $transaction, int $units): ProviderReply
     {
         return ProviderReply::to(static fn (PendingRequest $http): Response => $http

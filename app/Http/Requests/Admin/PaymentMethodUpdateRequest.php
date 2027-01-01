@@ -140,7 +140,9 @@ class PaymentMethodUpdateRequest extends FormRequest
                 'public_key' => 'required',
                 'secret_key' => 'required',
                 'integration_id' => 'required',
-                'hmac' => 'required'
+                'hmac' => 'required',
+                // Asked for by Paymob's questions about a transaction. Left empty it stays what it is, because the form never shows the saved one.
+                'api_key' => [Rule::excludeIf(blank($this['api_key'])), 'string', 'max:2048'],
             ];
         } elseif ($this['gateway'] == 'mercadopago') {
             if (!isset($this['supported_country']) || $this['supported_country'] == '') {

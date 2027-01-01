@@ -175,9 +175,8 @@ class AGatewayThatStoodIsGovernedByTheEngineTest extends TestCase
         );
 
         $this->assertEqualsCanonicalizing(
-            [...array_keys(self::gateways()), 'paymob_accept'],
+            array_keys(self::gateways()),
             array_map(static fn (GatewayDescription $gateway): string => $gateway->key, $mayBe),
-            'Paymob has a connector of its own, which is tried in LocalGateways',
         );
     }
 
