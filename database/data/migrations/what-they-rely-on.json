@@ -3278,13 +3278,11 @@
             "entrusted_parcels",
             "entrusted_parcel_units",
             "entrusted_errands",
-            "entrusted_errand_units",
             "entrusted_goods",
             "entrusted_stock",
             "entrusted_places",
             "entrusted_notices",
-            "entrusted_pickups",
-            "entrusted_money_lines"
+            "entrusted_pickups"
         ],
         "adds": [],
         "relies_on": {},

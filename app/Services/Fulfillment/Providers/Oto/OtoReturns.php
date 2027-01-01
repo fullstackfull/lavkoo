@@ -3,12 +3,15 @@
 namespace App\Services\Fulfillment\Providers\Oto;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Enums\Fulfillment\ParcelJob;
 use App\Models\Order;
 use App\Models\OtoParcel;
 use App\Models\OtoParcelUnit;
 use App\Models\OtoReturn;
 use App\Models\OtoReturnUnit;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Depots\NotDone;
+use App\Services\Fulfillment\OwnGoods\WhoGoesForIt;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +27,7 @@ class OtoReturns
     public function __construct(
         private readonly OtoAccounts $accounts,
         private readonly OtoClient $client,
+        private readonly WhoGoesForIt $whoGoes,
     ) {
     }
 
@@ -39,7 +43,13 @@ class OtoReturns
             throw OtoRefusal::because('oto_only_rehearses');
         }
 
-        $return = DB::transaction(function () use ($shipment, $parcel, $units, $pickupCode, $optionId, $madeBy): OtoReturn {
+        try {
+            $way = $this->whoGoes->mustBeWhoBroughtIt(shipment: $shipment, job: ParcelJob::BringBack, nth: OtoReturn::where('provider_fulfillment_id', $shipment->id)->count() + 1, units: array_filter(array_map(intval(...), $units)), service: null, isByAPerson: $madeBy !== null);
+        } catch (NotDone $waits) {
+            throw new OtoRefusal($waits->getMessage());
+        }
+
+        $return = DB::transaction(function () use ($shipment, $parcel, $units, $pickupCode, $optionId, $madeBy, $way): OtoReturn {
             Order::whereKey($shipment->order_id)->lockForUpdate()->firstOrFail();
             if ($shipment->refresh()->status !== FulfillmentStatus::Delivered) {
                 throw OtoRefusal::because('oto_only_a_delivered_parcel_comes_back');
@@ -61,6 +71,7 @@ class OtoReturns
             foreach ($units as $lineId => $quantity) {
                 OtoReturnUnit::create(['oto_return_id' => $return->id, 'order_detail_id' => $lineId, 'sku' => $free[$lineId]->sku, 'quantity' => $quantity]);
             }
+            $this->whoGoes->noteAsked($way);
 
             return $return;
         });

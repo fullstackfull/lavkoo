@@ -3,16 +3,16 @@
 namespace App\Services\Fulfillment\Providers\Bosta;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Enums\Fulfillment\StepOfAParcel;
+use App\Models\CarrierParcelUnit;
 use App\Models\EntrustedErrand;
-use App\Models\EntrustedErrandUnit;
 use App\Models\EntrustedParcel;
-use App\Models\EntrustedParcelUnit;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Providers\Entrusted\CompanyAnswer;
 use App\Services\Fulfillment\Providers\Entrusted\CompanyDesk;
-use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedAddress;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedRefusal;
 use App\Services\Fulfillment\Providers\Entrusted\KeepsGoods;
 use App\Services\Fulfillment\Providers\Entrusted\ParcelFacts;
@@ -38,7 +38,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
 
     public function refusal(ProviderFulfillment $shipment, EntrustedParcel $parcel, Order $order, ProviderConfig $account): ?string
     {
-        return $parcel->units->contains(static fn (EntrustedParcelUnit $unit): bool => $unit->company_sku === null) ? 'hold_mapping_missing' : null;
+        return $parcel->units->contains(static fn (CarrierParcelUnit $unit): bool => $unit->company_sku === null) ? 'hold_mapping_missing' : null;
     }
 
     public function bodyOf(ProviderFulfillment $shipment, EntrustedParcel $parcel, Order $order, ProviderConfig $account): array
@@ -117,35 +117,35 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
 
     public function errands(): array
     {
-        return [EntrustedErrand::TAKE_BACK, EntrustedErrand::EXCHANGE];
+        return [StepOfAParcel::BringBack, StepOfAParcel::Exchange];
     }
 
-    public function reasons(string $kind): array
+    public function reasons(StepOfAParcel $kind): array
     {
-        return $kind === EntrustedErrand::TAKE_BACK ? self::REASONS : [];
+        return $kind === StepOfAParcel::BringBack ? self::REASONS : [];
     }
 
-    public function cannotRun(string $kind, EntrustedParcel $parcel): ?string
+    public function cannotRun(StepOfAParcel $kind, EntrustedParcel $parcel): ?string
     {
         return $parcel->remote_id === null ? 'entrusted_waits_for_the_company' : null;
     }
 
     public function run(EntrustedErrand $errand, EntrustedParcel $parcel, Order $order, ProviderConfig $account): CompanyAnswer
     {
-        $back = $errand->units->where('goes_back', true)->map(static fn (EntrustedErrandUnit $unit): array => [
+        $back = $errand->goods()->map(static fn (object $unit): array => [
             'orderItemId' => $unit->sku, 'skuCode' => $unit->sku, 'quantity' => $unit->quantity,
         ])->values()->all();
-        $common = ['referenceOrderId' => $parcel->remote_id, 'customer' => self::person($order, $account), 'shipment' => ['codAmount' => (string) $errand->cash]];
+        $common = ['referenceOrderId' => $parcel->remote_id, 'customer' => self::person($order, $account), 'shipment' => ['codAmount' => (string) $errand->step->cash]];
         $door = self::address($order, $parcel, $account);
-        if ($errand->kind === EntrustedErrand::TAKE_BACK) {
-            return $this->client->ask($account, BostaOperation::CreateReturn, $common + ['returnReason' => $errand->reason, 'items' => $back, 'pickupAddress' => $door]);
+        if ($errand->kind() === StepOfAParcel::BringBack) {
+            return $this->client->ask($account, BostaOperation::CreateReturn, $common + ['returnReason' => $errand->step->reason, 'items' => $back, 'pickupAddress' => $door]);
         }
         $prices = $parcel->units->pluck('line_total', 'order_detail_id');
         $quantities = $parcel->units->pluck('quantity', 'order_detail_id');
 
         return $this->client->ask($account, BostaOperation::CreateExchange, $common + [
             'returnItems' => $back, 'shippingAddress' => $door,
-            'items' => $errand->units->where('goes_back', false)->map(static fn (EntrustedErrandUnit $unit): array => [
+            'items' => $errand->goods()->map(static fn (object $unit): array => [
                 'skuCode' => $unit->sku, 'quantity' => $unit->quantity, 'price' => round((float) $prices[$unit->order_detail_id] / max(1, (int) $quantities[$unit->order_detail_id]), 2),
             ])->values()->all(),
         ]);
@@ -166,7 +166,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
     {
         $status = BostaStates::ofAnOrder($word);
 
-        return $status === FulfillmentStatus::Delivered && $errand->kind === EntrustedErrand::TAKE_BACK ? FulfillmentStatus::Returned : $status;
+        return $status === FulfillmentStatus::Delivered && $errand->kind() === StepOfAParcel::BringBack ? FulfillmentStatus::Returned : $status;
     }
 
     public function listed(ProviderConfig $account, int $page): array
@@ -232,7 +232,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
         return $answer->ok() && $facts->remoteId === $id ? Sighting::found($facts) : Sighting::unknown($answer->message);
     }
 
-    /** @param Collection<int, EntrustedParcelUnit> $units @return list<array<string, mixed>> one row for each SKU, whatever lines of the order it lies in */
+    /** @param Collection<int, CarrierParcelUnit> $units @return list<array<string, mixed>> one row for each SKU, whatever lines of the order it lies in */
     private function goods(Collection $units, int $decimals): array
     {
         return $units->groupBy('company_sku')->map(static fn (Collection $same, string $sku): array => [

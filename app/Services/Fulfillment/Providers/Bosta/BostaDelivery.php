@@ -3,20 +3,21 @@
 namespace App\Services\Fulfillment\Providers\Bosta;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Enums\Fulfillment\StepOfAParcel;
 use App\Models\EntrustedErrand;
 use App\Models\EntrustedParcel;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Providers\Entrusted\CompanyAnswer;
 use App\Services\Fulfillment\Providers\Entrusted\CompanyDesk;
-use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedAddress;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
 use App\Services\Fulfillment\Providers\Entrusted\ParcelFacts;
 use App\Services\Fulfillment\Providers\Entrusted\PrintsLabels;
 use App\Services\Fulfillment\Providers\Entrusted\RunsErrands;
 use App\Services\Fulfillment\Providers\Entrusted\Sighting;
 use App\Services\Fulfillment\Support\ProviderConfig;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * Bosta as a courier: it comes to a place of the shop and brings the parcel to the customer (docs.bosta.co/api, version 2.0.0, read 2027-01-01).
@@ -131,15 +132,15 @@ class BostaDelivery implements CompanyDesk, PrintsLabels, RunsErrands
 
     public function errands(): array
     {
-        return [EntrustedErrand::TAKE_BACK, EntrustedErrand::EXCHANGE, EntrustedErrand::COLLECT_CASH];
+        return [StepOfAParcel::BringBack, StepOfAParcel::Exchange, StepOfAParcel::CollectCash];
     }
 
-    public function reasons(string $kind): array
+    public function reasons(StepOfAParcel $kind): array
     {
         return [];
     }
 
-    public function cannotRun(string $kind, EntrustedParcel $parcel): ?string
+    public function cannotRun(StepOfAParcel $kind, EntrustedParcel $parcel): ?string
     {
         return $parcel->leaves_from === null ? 'entrusted_pickup_place_is_missing' : null;
     }
@@ -147,15 +148,15 @@ class BostaDelivery implements CompanyDesk, PrintsLabels, RunsErrands
     public function run(EntrustedErrand $errand, EntrustedParcel $parcel, Order $order, ProviderConfig $account): CompanyAnswer
     {
         $door = self::address($order, $parcel, $account);
-        $goods = self::specs($parcel->size_word, $errand->units->where('goes_back', true));
-        $body = match ($errand->kind) {
-            EntrustedErrand::TAKE_BACK => ['type' => self::TAKE_BACK, 'pickupAddress' => $door, 'returnSpecs' => $goods],
-            EntrustedErrand::EXCHANGE => ['type' => self::EXCHANGE, 'dropOffAddress' => $door, 'returnSpecs' => $goods, 'specs' => self::specs($parcel->size_word, $errand->units->where('goes_back', false))],
-            EntrustedErrand::COLLECT_CASH => ['type' => self::COLLECT_CASH, 'pickupAddress' => $door],
+        $goods = self::specs($parcel->size_word, $errand->goods());
+        $body = match ($errand->kind()) {
+            StepOfAParcel::BringBack => ['type' => self::TAKE_BACK, 'pickupAddress' => $door, 'returnSpecs' => $goods],
+            StepOfAParcel::Exchange => ['type' => self::EXCHANGE, 'dropOffAddress' => $door, 'returnSpecs' => $goods, 'specs' => self::specs($parcel->size_word, $errand->goods())],
+            StepOfAParcel::CollectCash => ['type' => self::COLLECT_CASH, 'pickupAddress' => $door],
         };
 
         return $this->client->ask($account, BostaOperation::CreateDelivery, $body + [
-            'cod' => $errand->cash, 'businessLocationId' => $parcel->leaves_from, 'receiver' => self::person($order, $account),
+            'cod' => $errand->step->cash, 'businessLocationId' => $parcel->leaves_from, 'receiver' => self::person($order, $account),
         ] + self::sign($errand->our_number, $account));
     }
 
@@ -171,7 +172,7 @@ class BostaDelivery implements CompanyDesk, PrintsLabels, RunsErrands
 
     public function statusOfErrand(EntrustedErrand $errand, string $word): ?FulfillmentStatus
     {
-        return BostaStates::ofAnErrand($errand->kind, $word);
+        return BostaStates::ofAnErrand($errand->kind(), $word);
     }
 
     /**

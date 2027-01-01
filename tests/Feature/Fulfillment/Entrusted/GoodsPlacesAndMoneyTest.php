@@ -3,10 +3,16 @@
 namespace Tests\Feature\Fulfillment\Entrusted;
 
 use App\Enums\Fulfillment\CarrierOperation;
+use App\Enums\Fulfillment\CarrierRole;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\OperationMode;
+use App\Enums\Fulfillment\StateOfAnAsk;
+use App\Enums\Fulfillment\StepOfAParcel;
+use App\Models\CarrierMoneyLine;
+use App\Models\CarrierParcelStep;
+use App\Models\CarrierStatement;
+use App\Models\CarrierStatementLine;
 use App\Models\EntrustedGood;
-use App\Models\EntrustedMoneyLine;
 use App\Models\EntrustedPickup;
 use App\Models\EntrustedPlace;
 use App\Models\EntrustedStock;
@@ -14,17 +20,22 @@ use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
+use App\Services\Fulfillment\Depots\NotDone;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
+use App\Services\Fulfillment\OwnGoods\ParcelPlan;
+use App\Services\Fulfillment\OwnGoods\ParcelsOfOwnGoods;
 use App\Services\Fulfillment\Providers\Bosta\BostaPickups;
 use App\Services\Fulfillment\Providers\Bosta\BostaPlaces;
+use App\Services\Fulfillment\Providers\Direct\SheetsOfACarrier;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedGoods;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedParcels;
-use App\Services\Fulfillment\Providers\Entrusted\EntrustedRefusal;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedService;
-use App\Services\Fulfillment\Providers\Entrusted\EntrustedStatements;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedStockBook;
 use App\Services\Fulfillment\Providers\Flextock\FlextockPlaces;
+use App\Services\Fulfillment\Statements\CashOfAParcel;
+use App\Services\Fulfillment\Statements\CashOfParcels;
+use App\Services\Fulfillment\Statements\StatementsOfACarrier;
 use App\Services\Geography\Data\CarrierScope;
 use App\Services\Geography\Matching\CarrierLists;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +59,7 @@ class GoodsPlacesAndMoneyTest extends EntrustedTestCase
         $found = app(EntrustedCompanies::class)->places($this->configOf($account))->like($this->configOf($account), 'salam');
         $this->assertSame(['cai-salam', 'ism-salam'], $found->pluck('identity')->all());
 
-        $shipment = $this->parcelOf($this->orderOf([1 => [1, 100.0]], address: ['city' => 'Nowhere']), $account, placeIdentity: 'ism-salam');
+        $shipment = $this->parcelOf($this->orderOf([1 => [1, 100.0]], address: ['city' => 'Nowhere']), $account, place_identity: 'ism-salam');
 
         $this->assertSame('ism-salam', $this->factsOf($shipment)->place_fields['districtId']);
     }
@@ -100,7 +111,6 @@ class GoodsPlacesAndMoneyTest extends EntrustedTestCase
         $account = $this->flextock(settings: ['reads_files' => false]);
 
         $this->assertRefused('entrusted_files_are_not_read', fn () => app(FlextockPlaces::class)->import($this->configOf($account), "country,city,area\nEgypt,Cairo,El Salam\n"));
-        $this->assertRefused('entrusted_files_are_not_read', fn () => app(EntrustedStatements::class)->preview($account->id, EntrustedStatements::template()));
     }
 
     public function test_stock_is_kept_by_its_kind_and_what_is_not_told_is_not_called_none(): void
@@ -256,8 +266,25 @@ class GoodsPlacesAndMoneyTest extends EntrustedTestCase
         $pickups->refresh($pickup);
         $this->assertSame(EntrustedPickup::MADE, $pickup->refresh()->state);
 
+        $this->assertSame([StateOfAnAsk::Done], CarrierParcelStep::where('kind', StepOfAParcel::Pickup->value)->get()->pluck('state')->all(), 'the parcel knows its visit');
+
         $pickups->cancel($pickup);
         $this->assertSame([EntrustedPickup::CANCELLED, 1], [$pickup->refresh()->state, $this->bosta->callsTo('createPickup')]);
+        $this->assertSame(EntrustedPickup::MADE, $pickups->ask($account->id, 'loc-1', $tomorrow, $contact)->state, 'its parcel is free for another visit');
+    }
+
+    public function test_a_parcel_nobody_came_for_goes_into_the_visit_of_another_day(): void
+    {
+        $account = $this->prepared($this->bostaShipping());
+        $this->release($this->parcelOf($this->orderOf([1 => [1, 100.0]]), $account));
+        $contact = ['name' => 'Store', 'phone' => '01012345678'];
+        $pickups = app(BostaPickups::class);
+        $pickups->ask($account->id, 'loc-1', now()->format('Y-m-d'), $contact);
+        $this->assertRefused('entrusted_nothing_waits_there', static fn () => $pickups->ask($account->id, 'loc-1', now()->addDay()->format('Y-m-d'), $contact));
+
+        $this->travel(1)->days();
+        $this->assertSame(1, $pickups->ask($account->id, 'loc-1', now()->format('Y-m-d'), $contact)->parcels);
+        $this->assertSame([StateOfAnAsk::Refused, StateOfAnAsk::Done], CarrierParcelStep::orderBy('id')->get()->pluck('state')->all());
     }
 
     public function test_a_company_that_asks_for_rest_is_left_alone(): void
@@ -276,16 +303,47 @@ class GoodsPlacesAndMoneyTest extends EntrustedTestCase
     public function test_a_statement_is_read_once_and_says_where_it_differs(): void
     {
         $account = $this->prepared($this->bostaShipping());
+        $this->readsStatements($account);
         $shipment = $this->release($this->parcelOf($this->cashOrder(200.0), $account));
-        $number = $shipment->tracking_number;
-        $file = EntrustedStatements::template() . "S-1,collected,{$number},180.00,EGP,2027-01-05\nS-1,fee,{$number},63.95,EGP,2027-01-05\nS-1,collected,404,10,EGP,2027-01-05\n";
-        $book = app(EntrustedStatements::class);
+        $this->bosta->move('sim-shipping-key', $shipment->tracking_number, ['code' => 45, 'value' => 'Delivered']);
+        $this->poll();
 
-        $lines = $book->preview($account->id, $file);
-        $this->assertSame([[true, false], [false, false], [false, true]], array_map(static fn (array $one): array => [$one['differs'], $one['is_unknown']], $lines));
-        $this->assertSame(0, EntrustedMoneyLine::count());
-        $this->assertSame([3, 0], [$book->import($account->id, $file), $book->import($account->id, $file)]);
-        $this->assertRefused('entrusted_currency_is_another', static fn () => $book->preview($account->id, EntrustedStatements::template() . "S-2,fee,,5,USD,2027-01-05\n"));
+        $statement = $this->statementOf($account, [[$shipment->tracking_number, 'S-1', '180.00', '63.95', 'EGP', '2027-01-05'], ['404', 'S-1', '10', '', 'EGP', '2027-01-05']]);
+        $this->assertSame([$shipment->id, null], $statement->lines()->where('kind', 'cash')->orderBy('id')->pluck('provider_fulfillment_id')->all());
+        $this->assertSame([], app(CashOfParcels::class)->of(collect([$shipment->refresh()]))->filter(static fn (CashOfAParcel $cash): bool => $cash->taken !== null)->all(), 'what is only looked at counts for nothing');
+        app(StatementsOfACarrier::class)->take($statement, by: 1);
+
+        $cash = app(CashOfParcels::class)->of(collect([$shipment]))[$shipment->id];
+        $this->assertSame(['180', '-20', true], [(string) (float) $cash->taken->toStorage(), (string) (float) $cash->difference()->toStorage(), $cash->isOpen()]);
+        $this->assertSame(63.95, (float) CarrierStatementLine::where('kind', CarrierMoneyLine::CHARGE)->where('state', CarrierStatementLine::COUNTED)->sum('amount'));
+        $this->expectException(NotDone::class);
+        app(StatementsOfACarrier::class)->take($this->statementOf($account, [[$shipment->tracking_number, 'S-1', '180.00', '63.95', 'EGP', '2027-01-05'], ['404', 'S-1', '10', '', 'EGP', '2027-01-05']]), by: 1);
+    }
+
+    /** Neither company writes how its statements are made, so the contract of the account has to say that it gives them. */
+    private function readsStatements(OpenedAccount $account): void
+    {
+        $named = new AccountOfACompany($account->provider, $account->id);
+        $may = app(WhatAnAccountMayDo::class);
+        $may->proveRole($named, CarrierRole::ReadingStatements, isProved: true, proof: 'the contract', on: '2027-01-01');
+        $may->giveRole($named, CarrierRole::ReadingStatements, isGiven: true);
+    }
+
+    /** @param list<list<string>> $rows waybill, transfer, cash, fee, currency, day */
+    private function statementOf(OpenedAccount $account, array $rows): CarrierStatement
+    {
+        $path = tempnam(sys_get_temp_dir(), 'statement') . '.csv';
+        SheetsOfACarrier::write($path, ['awb', 'transfer_reference', 'cod_amount', 'shipping_fee', 'currency', 'date'], $rows);
+        try {
+            return app(StatementsOfACarrier::class)->preview($account->provider, (string) $account->id, $path, 'statement.csv', by: 1);
+        } finally {
+            unlink($path);
+        }
+    }
+
+    private function chargeable(ParcelPlan $plan): ?float
+    {
+        return app(ParcelsOfOwnGoods::class)->look($plan)['facts']->columns['parcel']['chargeable_kg'];
     }
 
     public function test_weight_by_size_is_counted_only_by_what_the_contract_says(): void
@@ -295,8 +353,8 @@ class GoodsPlacesAndMoneyTest extends EntrustedTestCase
         $without = $this->prepared($this->bostaShipping());
         $with = $this->prepared($this->bostaShipping('sim-two', settings: ['volume_divisor' => 5000, 'weight_step_kg' => 0.5]));
 
-        $this->assertNull(app(EntrustedParcels::class)->plan($this->requestOf($order, $without, [], ...$box))['chargeable']);
-        $this->assertSame(5.0, app(EntrustedParcels::class)->plan($this->requestOf($order, $with, [], ...$box))['chargeable']);
+        $this->assertNull($this->chargeable($this->requestOf($order, $without, [], ...$box)));
+        $this->assertSame(5.0, $this->chargeable($this->requestOf($order, $with, [], ...$box)));
     }
 
     public function test_what_a_person_does_by_hand_is_done_from_the_console_and_waits_for_the_same_operations(): void
@@ -306,7 +364,7 @@ class GoodsPlacesAndMoneyTest extends EntrustedTestCase
         $this->artisan('fulfillment:company', ['act' => 'places', 'account' => $account->id, '--service' => 'shipping'])->assertSuccessful();
         $this->artisan('fulfillment:company', ['act' => 'pickup-places', 'account' => $account->id])->assertSuccessful();
         $this->artisan('fulfillment:company', ['act' => 'courier', 'account' => $account->id, '--from' => 'loc-1', '--day' => now()->format('Y-m-d')])->assertFailed();
-        $this->artisan('fulfillment:company', ['act' => 'statement', 'account' => $account->id, '--file' => '/nowhere.csv'])->assertFailed();
+        $this->artisan('fulfillment:company', ['act' => 'statement', 'account' => $account->id])->assertFailed();
         $this->artisan('fulfillment:company', ['act' => 'stock', 'account' => 5])->assertFailed();
 
         $this->assertSame([4, 0], [EntrustedPlace::count(), $this->bosta->callsTo('createPickup')]);
@@ -324,7 +382,7 @@ class GoodsPlacesAndMoneyTest extends EntrustedTestCase
     {
         try {
             return $work();
-        } catch (EntrustedRefusal) {
+        } catch (NotDone) {
             return null;
         }
     }

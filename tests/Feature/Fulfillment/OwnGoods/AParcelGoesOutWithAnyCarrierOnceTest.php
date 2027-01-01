@@ -26,7 +26,7 @@ class AParcelGoesOutWithAnyCarrierOnceTest extends OwnGoodsTestCase
 {
     public function test_an_account_nobody_switched_on_makes_no_parcel_and_writes_nothing(): void
     {
-        $account = $this->carrierAccount(switches: []);
+        $account = $this->runningAccount(switches: []);
         $order = $this->orderOf([1 => [2, 80.0]]);
 
         $this->assertNotDone(fn () => $this->direct($order, $account));
@@ -35,7 +35,7 @@ class AParcelGoesOutWithAnyCarrierOnceTest extends OwnGoodsTestCase
 
     public function test_a_parcel_is_booked_under_one_reference_and_keeps_what_was_decided(): void
     {
-        $shipment = $this->release($this->direct($this->orderOf([1 => [2, 80.0]]), $this->carrierAccount()));
+        $shipment = $this->release($this->direct($this->orderOf([1 => [2, 80.0]]), $this->runningAccount()));
         $decided = $this->decisionOf($shipment);
 
         $this->assertSame([FulfillmentStatus::Submitted, 'TSWIFT-1'], [$shipment->status, $shipment->tracking_number]);
@@ -59,21 +59,21 @@ class AParcelGoesOutWithAnyCarrierOnceTest extends OwnGoodsTestCase
     {
         $order = $this->orderOf([1 => [2, 80.0]]);
         $oto = $this->accountThatSends();
-        $swift = $this->carrierAccount();
+        $swift = $this->runningAccount();
 
         $this->direct($order, $swift, [1 => 1]);
         $this->parcelOf($order, $oto);
         $this->assertSame([1, 1], [CarrierParcelUnit::sum('quantity') + 0, (int) DB::table('oto_parcel_units')->sum('quantity')]);
 
         $this->assertNotDone(fn () => $this->direct($order, $swift));
-        $this->assertNotDone(fn () => $this->direct($order, $this->carrierAccount(self::HILL), [1 => 1]));
+        $this->assertNotDone(fn () => $this->direct($order, $this->runningAccount(self::HILL), [1 => 1]));
         $this->assertSame(2, ProviderFulfillment::count());
     }
 
     public function test_an_older_app_reads_a_direct_parcel_as_it_read_every_other_and_learns_no_company(): void
     {
         $order = $this->orderOf([1 => [2, 80.0]]);
-        $swift = $this->carrierAccount();
+        $swift = $this->runningAccount();
         $this->release($this->direct($order, $swift, [1 => 1]));
         $this->release($this->parcelOf($order, $this->accountThatSends()));
 
@@ -88,13 +88,13 @@ class AParcelGoesOutWithAnyCarrierOnceTest extends OwnGoodsTestCase
     {
         $order = $this->orderOf([1 => [1, 40.0]]);
         $this->swift->losesItsAnswer = true;
-        $shipment = $this->release($this->direct($order, $this->carrierAccount()));
+        $shipment = $this->release($this->direct($order, $this->runningAccount()));
 
         $this->assertSame(FulfillmentStatus::ReconcilePending, $shipment->status);
         $this->assertSame('Waiting for the booking to be confirmed', translate($shipment->status->labelKey()));
         $this->release($shipment);
         app(FulfillmentRecovery::class)->dispatchDue();
-        $this->assertNotDone(fn () => $this->direct($order, $this->carrierAccount(self::HILL)));
+        $this->assertNotDone(fn () => $this->direct($order, $this->runningAccount(self::HILL)));
         $this->assertNotDone(fn () => $this->parcels()->decideAgain($this->decisionOf($shipment), new FrozenDecision(role: 'shipping_only')));
         $this->assertSame([1, 0], [count($this->swift->asked), count($this->hill->asked)]);
 
@@ -106,7 +106,7 @@ class AParcelGoesOutWithAnyCarrierOnceTest extends OwnGoodsTestCase
     public function test_the_units_of_a_cancelled_parcel_are_free_again_and_the_next_one_has_its_own_reference(): void
     {
         $order = $this->orderOf([1 => [1, 40.0]]);
-        $account = $this->carrierAccount();
+        $account = $this->runningAccount();
         $first = $this->direct($order, $account);
         app(\App\Services\Fulfillment\ShipmentTracker::class)->cancelLocally($first->id, 'made_up');
 
@@ -118,7 +118,7 @@ class AParcelGoesOutWithAnyCarrierOnceTest extends OwnGoodsTestCase
     public function test_an_address_changed_after_the_decision_stops_the_booking_until_somebody_decides_again(): void
     {
         $order = $this->orderOf([1 => [1, 40.0]]);
-        $shipment = $this->direct($order, $this->carrierAccount());
+        $shipment = $this->direct($order, $this->runningAccount());
         DB::table('orders')->where('id', $order->id)->update(['shipping_address_data' => json_encode(['contact_person_name' => 'Sara Alharbi', 'phone' => '0551234567', 'address' => 'Another street', 'city' => 'Jeddah', 'country' => 'SA'])]);
 
         $this->assertSame([FulfillmentStatus::Held, HoldReason::DECISION_IS_OF_ANOTHER_ADDRESS], [$this->release($shipment)->status, $shipment->hold_reason]);
@@ -133,7 +133,7 @@ class AParcelGoesOutWithAnyCarrierOnceTest extends OwnGoodsTestCase
         $clearance->clear(self::HILL, '', 'perfume', proof: 'another company says nothing of this one');
         $clearance->clear(self::SWIFT, '', 'perfume', proof: 'made up', service: 'same_day');
         $clearance->clear(self::SWIFT, '', 'perfume', proof: 'made up', road: 'SA:KW');
-        $shipment = $this->release($this->direct($this->orderOf([1 => [1, 40.0]]), $this->carrierAccount()));
+        $shipment = $this->release($this->direct($this->orderOf([1 => [1, 40.0]]), $this->runningAccount()));
 
         $this->assertSame([FulfillmentStatus::Held, HoldReason::GOODS_NOT_CLEARED, 0], [$shipment->status, $shipment->hold_reason, count($this->swift->asked)]);
 
@@ -145,10 +145,10 @@ class AParcelGoesOutWithAnyCarrierOnceTest extends OwnGoodsTestCase
 
     public function test_stopping_new_bookings_leaves_following_the_old_ones(): void
     {
-        $account = $this->carrierAccount();
+        $account = $this->runningAccount();
         $old = $this->release($this->direct($this->orderOf([1 => [1, 40.0]]), $account));
         $this->swift->tells = static fn (): StatusSnapshot => new StatusSnapshot('in_transit', now());
-        $stopped = $this->carrierAccount(settings: ['dispatch_enabled' => false], switches: []);
+        $stopped = $this->runningAccount(settings: ['dispatch_enabled' => false], switches: []);
 
         $this->assertNotDone(fn () => $this->direct($this->orderOf([1 => [1, 40.0]], orderId: 101), $stopped));
         ProviderFulfillment::query()->update(['last_synced_at' => null]);
@@ -159,7 +159,7 @@ class AParcelGoesOutWithAnyCarrierOnceTest extends OwnGoodsTestCase
     public function test_one_delivered_parcel_of_two_is_not_a_delivered_order_and_each_has_its_goods(): void
     {
         $order = $this->orderOf([1 => [2, 80.0]]);
-        $account = $this->carrierAccount();
+        $account = $this->runningAccount();
         $first = $this->release($this->direct($order, $account, [1 => 1]));
         $first->forceFill(['status' => FulfillmentStatus::Delivered, 'delivered_at' => now()])->save();
         $this->assertSame(FulfillmentAggregator::PARTIALLY_DELIVERED, app(FulfillmentAggregator::class)->summarize($order->id)->status);
@@ -187,13 +187,13 @@ class AParcelGoesOutWithAnyCarrierOnceTest extends OwnGoodsTestCase
             ['source' => 'supplier:m5azn', 'place' => '', 'units' => [$supplied => 1], 'executor' => 'm5azn'],
         ], $parts->all());
         $this->assertFalse(app(UnitsOfAnOrder::class)->linesOf($order)->has($supplied), 'the goods of a supplier are offered to no parcel of the shop');
-        $this->assertNotDone(fn () => $this->direct($order, $this->carrierAccount(), [3 => 1]));
+        $this->assertNotDone(fn () => $this->direct($order, $this->runningAccount(), [3 => 1]));
     }
 
     public function test_two_accounts_of_two_countries_book_each_under_its_own(): void
     {
-        $saudi = $this->carrierAccount(country: 'SA');
-        $omani = $this->carrierAccount(country: 'OM');
+        $saudi = $this->runningAccount(country: 'SA');
+        $omani = $this->runningAccount(country: 'OM');
         $connections = app(ProviderConnectionManager::class);
 
         $this->release($this->direct($this->orderOf([1 => [1, 40.0]]), $saudi));

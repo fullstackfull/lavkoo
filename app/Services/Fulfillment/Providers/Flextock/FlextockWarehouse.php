@@ -3,10 +3,10 @@
 namespace App\Services\Fulfillment\Providers\Flextock;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Enums\Fulfillment\StepOfAParcel;
+use App\Models\CarrierParcelUnit;
 use App\Models\EntrustedErrand;
-use App\Models\EntrustedErrandUnit;
 use App\Models\EntrustedParcel;
-use App\Models\EntrustedParcelUnit;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Providers\Entrusted\CompanyAnswer;
@@ -53,7 +53,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
         $namesACourier = $parcel->own_courier_code !== null || $parcel->own_waybill !== null;
 
         return match (true) {
-            $parcel->units->contains(static fn (EntrustedParcelUnit $unit): bool => $unit->company_sku === null) => 'hold_mapping_missing',
+            $parcel->units->contains(static fn (CarrierParcelUnit $unit): bool => $unit->company_sku === null) => 'hold_mapping_missing',
             !in_array($by, [self::BY_THE_COMPANY, self::BY_THE_SHOP], true) => 'flextock_contract_does_not_say_who_delivers',
             $by === self::BY_THE_COMPANY && $namesACourier => 'flextock_delivers_itself',
             $by === self::BY_THE_SHOP && ($parcel->own_courier_code === null || preg_match('/^[A-Za-z0-9]+$/', (string) $parcel->own_waybill) !== 1) => 'flextock_needs_the_waybill_of_the_shop',
@@ -180,15 +180,15 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
 
     public function errands(): array
     {
-        return [EntrustedErrand::TAKE_BACK];
+        return [StepOfAParcel::BringBack];
     }
 
-    public function reasons(string $kind): array
+    public function reasons(StepOfAParcel $kind): array
     {
         return [];
     }
 
-    public function cannotRun(string $kind, EntrustedParcel $parcel): ?string
+    public function cannotRun(StepOfAParcel $kind, EntrustedParcel $parcel): ?string
     {
         return $this->cannotCancel($parcel) ?? ($parcel->own_waybill === null ? null : 'flextock_return_by_the_shop_is_closed');
     }
@@ -197,9 +197,9 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
     {
         return $this->client->ask($account, FlextockOperation::CreateReturn, [
             'outbound_order_code' => $parcel->remote_code, 'order_date' => now()->format('Y-m-d'), 'integration_source' => $account->string('integration_source', self::SOURCE),
-            'customer_address' => self::address($order, $parcel, $account), 'cash_returned' => $errand->cash, 'requires_self_delivery' => false,
-            'return_skus' => $errand->units->where('goes_back', true)->groupBy('sku')->map(static fn (Collection $same, string $sku): array => [
-                'sku_code' => $sku, 'quantity' => (int) $same->sum('quantity'), 'is_damaged' => $errand->reason === 'damaged',
+            'customer_address' => self::address($order, $parcel, $account), 'cash_returned' => $errand->step->cash, 'requires_self_delivery' => false,
+            'return_skus' => $errand->goods()->groupBy('sku')->map(static fn (Collection $same, string $sku): array => [
+                'sku_code' => $sku, 'quantity' => (int) $same->sum('quantity'), 'is_damaged' => $errand->step->reason === 'damaged',
             ])->values()->all(),
         ]);
     }

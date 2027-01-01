@@ -89,7 +89,7 @@ class ThePagesOfRunningTest extends OwnGoodsTestCase
 
     public function test_an_account_that_takes_no_statements_has_no_such_page(): void
     {
-        $this->carrierAccount();
+        $this->runningAccount();
 
         $this->get($this->to('statements'))->assertNotFound();
         $this->get($this->to('places'))->assertOk()->assertSee('name="takes_statements"', false)->assertDontSee('name="writes_stock"', false)->assertDontSee(translate('its_statements'));
@@ -100,7 +100,7 @@ class ThePagesOfRunningTest extends OwnGoodsTestCase
         OtoGoodsKind::create(['category_id' => 7, 'kind' => 'perfume']);
         $order = $this->orderOf([1 => [1, 100.0]]);
         DB::table('products')->update(['category_ids' => json_encode([['id' => '7', 'position' => 1]])]);
-        $parcel = $this->direct($order, $this->carrierAccount());
+        $parcel = $this->direct($order, $this->runningAccount());
         $this->assertSame([FulfillmentStatus::Held, HoldReason::GOODS_NOT_CLEARED], [$this->release($parcel)->status, $parcel->refresh()->hold_reason]);
 
         $this->post($this->to('clearances'), ['kind' => 'perfume', 'from' => 'SA', 'to' => 'KW', 'proof' => 'only to Kuwait'])->assertSessionHasNoErrors();
@@ -176,7 +176,7 @@ class ThePagesOfRunningTest extends OwnGoodsTestCase
         $shelf = InventoryLocation::query()->create(['code' => 'depot', 'name' => 'Depot', 'type' => InventoryLocation::TYPE_OTHER, 'source_of_truth' => InventoryLocation::TRUTH_MANUAL]);
         InventoryLocationBalance::query()->create(['location_id' => $shelf->id, 'product_id' => 1, 'sku' => 'SKU1', 'available' => 9, 'quality' => InventoryLocationBalance::MANUAL, 'source_synced_at' => now()->subHours(30)]);
         StockPlaceRule::query()->create(['inventory_location_id' => $shelf->id, 'trusted_hours' => 24, 'stops_when_old' => true]);
-        $account = $this->carrierAccount();
+        $account = $this->runningAccount();
         CarrierPlace::query()->create(['provider' => self::SWIFT, 'account_key' => CarrierDesks::keyOf($account), 'place_code' => 'DEPOT', 'name' => 'Depot', 'pattern' => PatternOfAPlace::SentFromABranch, 'inventory_location_id' => $shelf->id]);
         $parcel = $this->direct($this->orderOf([1 => [1, 100.0]]), $account, leavesFrom: 'DEPOT');
 
@@ -190,7 +190,7 @@ class ThePagesOfRunningTest extends OwnGoodsTestCase
     {
         $order = $this->orderOf([1 => [2, 1000.0]], overrides: $this->partPaid());
 
-        return $this->release($this->direct($order, $this->carrierAccount(switches: CarrierDesk::SWITCHES_OF_RUNNING)))->refresh();
+        return $this->release($this->direct($order, $this->runningAccount(switches: CarrierDesk::SWITCHES_OF_RUNNING)))->refresh();
     }
 
     private function decisionUnitsOf(ProviderFulfillment $parcel): int

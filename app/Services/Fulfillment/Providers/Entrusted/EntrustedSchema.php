@@ -9,7 +9,7 @@ final class EntrustedSchema
 {
     public static function ready(): bool
     {
-        return app(TablesOfTheShop::class)->has('entrusted_money_lines');
+        return app(TablesOfTheShop::class)->has('entrusted_pickups');
     }
 
     public static function flush(): void

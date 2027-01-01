@@ -43,7 +43,7 @@ class ADecidedParcelGetsItsShipmentTest extends OwnGoodsTestCase
 
     public function test_an_order_of_two_warehouses_leaves_with_the_company_of_each(): void
     {
-        [$swift, $hill] = [$this->carrierAccount(self::SWIFT), $this->carrierAccount(self::HILL)];
+        [$swift, $hill] = [$this->runningAccount(self::SWIFT), $this->runningAccount(self::HILL)];
         $this->givesEachWarehouse($swift, $hill);
         CarrierPlace::create(['provider' => self::SWIFT, 'account_key' => $this->keyOf($swift), 'place_code' => 'RUH-1', 'name' => 'Riyadh', 'pattern' => PatternOfAPlace::OwnWarehouse, 'warehouse_id' => 1, 'is_active' => true]);
         $order = $this->orderOf([1 => [2, 80.0], 2 => [1, 20.0]]);
@@ -69,7 +69,7 @@ class ADecidedParcelGetsItsShipmentTest extends OwnGoodsTestCase
 
     public function test_an_order_that_is_not_ready_waits_and_the_sweep_makes_it_later(): void
     {
-        $swift = $this->carrierAccount(self::SWIFT);
+        $swift = $this->runningAccount(self::SWIFT);
         $this->rules([$this->gives('All', [StandingOfAccounts::named($swift)])]);
         $order = $this->orderOf([1 => [1, 50.0]], overrides: ['order_status' => 'pending']);
         app(WhoShipsAnOrder::class)->ask($order->id);
@@ -84,7 +84,7 @@ class ADecidedParcelGetsItsShipmentTest extends OwnGoodsTestCase
 
     public function test_a_parcel_given_to_another_company_is_made_again_only_once_the_first_is_cancelled(): void
     {
-        [$swift, $hill] = [$this->carrierAccount(self::SWIFT), $this->carrierAccount(self::HILL)];
+        [$swift, $hill] = [$this->runningAccount(self::SWIFT), $this->runningAccount(self::HILL)];
         $this->rules([$this->gives('All', [StandingOfAccounts::named($swift)])]);
         $order = $this->orderOf([1 => [1, 50.0]]);
         app(WhoShipsAnOrder::class)->ask($order->id);
@@ -119,7 +119,7 @@ class ADecidedParcelGetsItsShipmentTest extends OwnGoodsTestCase
     {
         config(['fulfillment.queue.connection' => 'database']);
         Queue::fake();
-        $this->rules([$this->gives('All', [StandingOfAccounts::named($this->carrierAccount(self::SWIFT))])]);
+        $this->rules([$this->gives('All', [StandingOfAccounts::named($this->runningAccount(self::SWIFT))])]);
         $order = $this->orderOf([1 => [1, 50.0]]);
         app(WhoShipsAnOrder::class)->ask($order->id);
 
