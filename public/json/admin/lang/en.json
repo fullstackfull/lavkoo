@@ -7798,6 +7798,7 @@
             "add": "Add",
             "the_shop_sells_in_one_country": "The shop sells in one country",
             "its_payments_go_through_the_platforms_own_gateway_settings": "Its payments go through the platforms own gateway settings",
+            "payment_gateways": "Payment gateways",
             "digital_payment": "Digital payment",
             "offline_payment": "Offline payment",
             "withdrawal_Methods": "Withdrawal Methods",
@@ -8011,6 +8012,7 @@
             "show_all_the_transfer_accounts": "Show all the transfer accounts",
             "no_payment_method_list": "No payment method list",
             "write_the_account_customers_transfer_to": "Write the account customers transfer to",
+            "payment_gateways": "Payment gateways",
             "digital_payment": "Digital payment",
             "gateway_accounts_of_the_companies": "Gateway accounts of the companies",
             "offline_payment": "Offline payment",
@@ -8851,6 +8853,7 @@
             "clear_all": "Clear all",
             "no_withdraw_method_found": "No withdraw method found",
             "without_a_way_no_shop_can_ask_for_its_money": "Without a way no shop can ask for its money",
+            "payment_gateways": "Payment gateways",
             "digital_payment": "Digital payment",
             "gateway_accounts_of_the_companies": "Gateway accounts of the companies",
             "offline_payment": "Offline payment",
@@ -13870,6 +13873,17 @@
             "the_connection": "The connection",
             "Odoo_Account_Mapping": "Odoo Account Mapping",
             "Odoo_Posting_Outbox": "Odoo Posting Outbox"
+        }
+    },
+    {
+        "key": "YWRtaW4vcGF5bWVudHMvZ2F0ZXdheXM=",
+        "page_title": "payment_gateways",
+        "page_title_value": "payment_gateways",
+        "keywords": {
+            "payment_gateways": "Payment gateways",
+            "the_new_pages_of_the_gateways_are_off": "The new pages of the gateways are off",
+            "while_they_are_off_paying_runs_on_the_settings_it_has_and_nothing_changes": "While they are off paying runs on the settings it has and nothing changes",
+            "the_part_that_chooses_the_account_is_not_installed_yet": "The part that chooses the account is not installed yet"
         }
     },
     {

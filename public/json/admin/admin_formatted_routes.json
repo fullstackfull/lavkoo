@@ -2687,6 +2687,17 @@
         "type": "page"
     },
     {
+        "page_title": "payment_gateways",
+        "page_title_value": "payment_gateways",
+        "key": "YWRtaW4vcGF5bWVudHMvZ2F0ZXdheXM=",
+        "uri": "admin/payments/gateways",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/payments/gateways/off",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "drafts_of_new_markets",
         "page_title_value": "drafts_of_new_markets",
         "key": "YWRtaW4vc3RvcmVmcm9udHMvbWFya2V0cy9kcmFmdHM=",
