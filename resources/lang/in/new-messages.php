@@ -17219,4 +17219,9 @@ return [
 	'let_the_customer_pay_another_way' => 'ग्राहक को दूसरे तरीके से भुगतान करने दें',
 	'no_customer_holds_an_unpaid_number' => 'किसी ग्राहक के पास बिना भुगतान का नंबर नहीं है',
 	'a_code_or_request_a_customer_can_still_pay_is_shown_here' => 'ग्राहक जिस कोड या अनुरोध का भुगतान अब भी कर सकता है, वह यहाँ दिखता है',
+	'choose_the_plan_you_pay_by' => 'अपनी भुगतान योजना चुनें',
+	'we_ask_the_company_for_its_plans' => 'हम कंपनी से उसकी योजनाएँ पूछ रहे हैं',
+	'the_plan_you_chose_is_no_longer_offered_look_at_the_plans_again' => 'आपकी चुनी हुई योजना अब उपलब्ध नहीं है। योजनाएँ देखें और फिर से चुनें।',
+	'you_looked_at_this_plan_beside_the_price' => 'आपने कीमत के पास यह योजना देखी थी',
+	'the_plan_you_looked_at_is_not_offered_for_this_sum_choose_one_of_these' => 'कीमत के पास आपने जो योजना देखी थी, वह इस राशि के लिए उपलब्ध नहीं है। इनमें से एक चुनें।',
 ];

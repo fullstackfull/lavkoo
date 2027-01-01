@@ -12,6 +12,7 @@ use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Data\PaymentContext;
+use App\Services\Payments\Engine\Data\RoutingOffer;
 use App\Services\Payments\Engine\StartsAPayment;
 use App\Services\Payments\PaymentStartRefused;
 use App\Utils\CartManager;
@@ -39,6 +40,7 @@ final readonly class StartAtTheDoor
         private OpenPayments $openPayments,
         private ContextOfADoor $context,
         private GuestIdentifier $guests,
+        private PlansToChoose $plans,
     ) {
     }
 
@@ -53,11 +55,34 @@ final readonly class StartAtTheDoor
     {
         return $this->refusalWhileOpen($this->openPaymentOf($request)) ?? $this->refusalOf(
             request: $request,
-            offered: $this->offeredFor($request, fn (PaymentChannel $channel): PaymentContext => $this->context->here(
-                channel: $channel, amount: $amount, shoppingIn: $this->currencyNamedIn($request), addressId: $addressId, goods: $this->goodsOfTheBasket($request),
-            )),
+            offered: $this->waysOfTheBasket(request: $request, amount: $amount, addressId: $addressId),
             route: 'checkout-payment',
         );
+    }
+
+    /** @param float $amount what the basket comes to, as the shop keeps money */
+    public function waysOfTheBasket(Request $request, float $amount, int|string|null $addressId): ?OfferedWays
+    {
+        return $this->offeredFor($request, fn (PaymentChannel $channel): PaymentContext => $this->context->here(
+            channel: $channel, amount: $amount, shoppingIn: $this->currencyNamedIn($request), addressId: $addressId, goods: $this->goodsOfTheBasket($request),
+        ));
+    }
+
+    /**
+     * The plans of the way this request names, for the sum its customer has in front of them. Where that sum is another by now there are none: the start
+     * will say so, and the page is read anew.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function plansOfTheBasket(Request $request, ?string $couponCode, int|string|null $addressId, bool $withTheSign): array
+    {
+        $offered = $this->ways->areAskedIn($this->context->market())
+            ? $this->waysOfTheBasket(request: $request, amount: $this->amountOfTheBasket(request: $request, couponCode: $couponCode), addressId: $addressId)
+            : null;
+
+        return $offered === null || $this->hasAnotherSum(request: $request, offered: $offered)
+            ? []
+            : $this->plans->of(offered: $offered, key: (string) $request['payment_method'], withTheSign: $withTheSign);
     }
 
     /** @param Order|array<string, mixed> $order as the page of an edited order holds it */
@@ -91,9 +116,7 @@ final readonly class StartAtTheDoor
         $refusal = $this->refusalWhileOpen($this->openPaymentOf($request));
 
         if ($refusal === null && $this->ways->areAskedIn($this->context->market())) {
-            $offered = $this->offeredFor($request, fn (PaymentChannel $channel): PaymentContext => $this->context->here(
-                channel: $channel, amount: $this->amountOfTheBasket(request: $request, couponCode: $couponCode), shoppingIn: $this->currencyNamedIn($request), addressId: $addressId, goods: $this->goodsOfTheBasket($request),
-            ));
+            $offered = $this->waysOfTheBasket(request: $request, amount: $this->amountOfTheBasket(request: $request, couponCode: $couponCode), addressId: $addressId);
             $refusal = $this->refusalOfAnotherSum(request: $request, offered: $offered, route: 'checkout-payment') ?? ($offered->allowsOwnWay($method) ? null : $this->refused(offered: $offered, code: 'payment-method', message: translate('this_payment_method_is_not_available_for_this_order'), route: 'checkout-payment'));
         }
 
@@ -206,17 +229,32 @@ final readonly class StartAtTheDoor
         $refusal = $this->refusalOfAnotherSum(request: $request, offered: $offered, route: $route) ?? ($chosen !== null
             ? null
             : $this->refused(offered: $offered, code: PaymentWayNotOfferedException::CODE, message: translate('this_payment_method_is_not_available_for_this_order'), route: $route));
-        if ($refusal === null && $chosen->way !== null) {
-            $this->settle(request: $request, chosen: $chosen);
+        if ($refusal !== null) {
+            return $refusal;
         }
 
-        return $refusal;
+        $plan = $request[self::PLAN];
+        $carriedBy = blank($plan) ? null : $this->accountOfThePlan(offered: $offered, chosen: $chosen, plan: $plan);
+        if (filled($plan) && $carriedBy === null) {
+            return $this->refused(offered: $offered, code: 'payment-plan-changed', message: translate('the_plan_you_chose_is_no_longer_offered_look_at_the_plans_again'), route: $route);
+        }
+        if ($chosen->way !== null) {
+            $this->settle(request: $request, chosen: $chosen, gateway: $carriedBy?->gateway ?? $chosen->gateway);
+        }
+
+        return null;
+    }
+
+    /** A plan goes to the account that gave it out, which need not be the one that carries the way first. */
+    private function accountOfThePlan(OfferedWays $offered, WayToPay $chosen, mixed $plan): ?RoutingOffer
+    {
+        return $chosen->way === null || !is_string($plan) ? null : $this->plans->accountOf(context: $offered->context, way: $chosen->way, plan: $plan);
     }
 
     /** From here on the request names the gateway whose account was chosen for the way, as every door that starts a payment reads it. */
-    private function settle(Request $request, WayToPay $chosen): void
+    private function settle(Request $request, WayToPay $chosen, string $gateway): void
     {
-        $request->merge(['payment_method' => $chosen->gateway]);
+        $request->merge(['payment_method' => $gateway]);
         $request->attributes->set(self::CHOSEN, $chosen->way);
     }
 
@@ -235,11 +273,16 @@ final readonly class StartAtTheDoor
 
     private function refusalOfAnotherSum(Request $request, OfferedWays $offered, string $route): ?PaymentStartRefused
     {
-        $seen = $request[self::SEEN];
-
-        return is_string($seen) && $seen !== '' && $seen !== $offered->seen()
+        return $this->hasAnotherSum(request: $request, offered: $offered)
             ? $this->refused(offered: $offered, code: 'payment-changed', message: translate('what_you_pay_has_changed_look_at_it_again_and_choose_how_to_pay'), route: $route)
             : null;
+    }
+
+    private function hasAnotherSum(Request $request, OfferedWays $offered): bool
+    {
+        $seen = $request[self::SEEN];
+
+        return is_string($seen) && $seen !== '' && $seen !== $offered->seen();
     }
 
     private function keyOf(string $named): string

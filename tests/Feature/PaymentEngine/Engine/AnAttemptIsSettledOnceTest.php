@@ -20,6 +20,9 @@ use App\Services\Payments\Engine\Data\Notice;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
 use App\Services\Payments\Engine\StartsAPayment;
 use App\Services\Payments\GatewayConfirmations;
+use App\Services\Payments\HookOfASettledPayment;
+use App\Services\Payments\NumberOfASettledPayment;
+use App\Services\Payments\PaymentSettlementScope;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -283,12 +286,49 @@ final class AnAttemptIsSettledOnceTest extends PaymentEngineTestCase
 
         $this->assertSettledOnce($ours);
         $this->assertSettledOnce($theirs);
+        self::assertSame('1', $this->numberKeptWith($ours));
+        self::assertNotSame('1', $this->numberKeptWith($theirs), 'An order is found by this number, so two payments never share it.');
         self::assertFalse(
             app(GatewayConfirmations::class)->hold(gateway: FakeConnector::KEY, reference: '1', paymentId: 'another'),
             'A confirmation that names no merchant is not let past the ones that do.',
         );
         self::assertTrue(app(GatewayConfirmations::class)->hold(gateway: FakeConnector::KEY, reference: '2', paymentId: 'held-before'));
         self::assertFalse(app(GatewayConfirmations::class)->hold(gateway: FakeConnector::KEY, reference: '2', paymentId: 'new', environment: 'test', merchant: 'M-1'));
+    }
+
+    /** An order is found by the number of its payment. The order of one merchant's customer must never be taken for that of another's. */
+    public function test_a_payment_whose_number_another_merchant_gave_before_is_not_taken_for_the_one_that_has_its_order(): void
+    {
+        $provider = new FakeProvider();
+        $provider->numbersPerMerchant = true;
+        $this->connectors($this->fake = new FakeConnector(provider: $provider));
+        $this->aShopThatCollects('AE', 'AED', 'M-1');
+        $this->aShopThatCollects('KW', 'KWD', 'M-2');
+        $ours = $this->started('AE', 'AED');
+        $theirs = $this->started('KW', 'KWD', lines: [7]);
+        $provider->collect($ours->id);
+        app(AsksTheProvider::class)->read(attemptId: $ours->id);
+        $order = $this->anOrderOf('AE', null);
+        DB::table('orders')->where('id', $order)->update(['transaction_ref' => $this->numberKeptWith($ours)]);
+        DB::table('payment_requests')->where('id', $theirs->paymentRequestId)->update(['success_hook' => HookOfASettledPayment::WRITES_THE_ORDERS]);
+
+        $provider->collect($theirs->id);
+        app(AsksTheProvider::class)->read(attemptId: $theirs->id);
+
+        $row = $this->rowOf($theirs);
+        self::assertSame(['1', PaymentState::COLLECTED], [$row->provider_reference, $row->state]);
+        self::assertNull($row->order_group_id, 'The order of the other customer was taken for theirs.');
+        self::assertSame(AttemptRaised::NOT_CARRIED_OUT, $row->raised, 'No order could be written here, so a person has to see it.');
+        self::assertFalse(PaymentSettlementScope::hasOrderFor(transactionId: $this->numberKeptWith($theirs)));
+        self::assertSame('1', $this->numberKeptWith($ours), 'A number nobody gave before stays as the provider gave it.');
+
+        app(AsksTheProvider::class)->read(attemptId: $theirs->id);
+        self::assertNotSame(AttemptRaised::COLLECTED_TWICE, $this->rowOf($theirs)->raised, 'The same number heard again is the same money.');
+    }
+
+    private function numberKeptWith(Attempt $attempt): string
+    {
+        return (string) DB::table('payment_requests')->where('id', $attempt->paymentRequestId)->value('transaction_id');
     }
 
     public function test_what_broke_off_is_listed_and_a_way_that_is_not_offered_is_refused_at_the_start(): void
@@ -327,7 +367,8 @@ final class AnAttemptIsSettledOnceTest extends PaymentEngineTestCase
         self::assertSame([PaymentState::COLLECTED, null], [$row->state, $row->raised]);
         self::assertSame(1, CountsWhatWasPaidFor::$times[$attempt->paymentRequestId] ?? 0);
         $payment = DB::table('payment_requests')->where('id', $attempt->paymentRequestId)->first();
-        self::assertSame([1, $row->provider_reference], [(int) $payment->is_paid, $payment->transaction_id]);
+        self::assertSame(1, (int) $payment->is_paid);
+        self::assertTrue(NumberOfASettledPayment::isOf(payment: PaymentRequest::query()->findOrFail($payment->id), reference: $row->provider_reference));
     }
 
     private function assertNothingWasSettled(Attempt $attempt): void

@@ -173,7 +173,7 @@ final class ConcludesAGatewayReturn
             return false;
         }
 
-        if ((string) $payment->transaction_id === $reference) {
+        if (NumberOfASettledPayment::isOf(payment: $payment, reference: $reference)) {
             return true;
         }
 

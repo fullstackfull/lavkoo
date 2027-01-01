@@ -127,6 +127,9 @@
                                             'image' => $ownImage ?? (is_file(base_path($shippedImage)) ? dynamicAsset(path: $shippedImage) : ($additionalData?->logo_url ?? null)),
                                             'chosen' => ($chosenAtFirst ?? null) === $payment_gateway->key_name,
                                         ])
+                                        @if ($waysHere?->named($payment_gateway->key_name)?->mayHavePlans)
+                                            <div class="lk-way__needs" data-lk-plans="{{ route('checkout-payment.plans') }}" role="group" aria-live="polite" aria-label="{{ translate('we_ask_the_company_for_its_plans') }}" hidden><x-lk.bones of="row" count="2" /></div>
+                                        @endif
                                     </form>
                                 </div>
                             @endforeach

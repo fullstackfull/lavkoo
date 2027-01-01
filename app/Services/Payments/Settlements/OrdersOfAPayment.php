@@ -3,6 +3,7 @@
 namespace App\Services\Payments\Settlements;
 
 use App\Models\Order;
+use App\Models\PaymentRequest;
 use App\Models\PaymentSettlementItem;
 use App\Services\Payments\Settlements\Enums\ItemKind;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,7 +24,7 @@ class OrdersOfAPayment
         $orders = match (true) {
             $first->order_id !== null => $orders->whereKey($first->order_id),
             $first->order_group_id !== null && $first->order_group_id !== self::NO_GROUP => $orders->where('order_group_id', $first->order_group_id),
-            $first->provider_reference !== null => $orders->where('transaction_ref', $first->provider_reference)->where('payment_method', $first->gateway),
+            $first->provider_reference !== null => $orders->where('transaction_ref', $this->numberOfItsOrders($first))->where('payment_method', $first->gateway),
             default => null,
         };
 
@@ -44,10 +45,18 @@ class OrdersOfAPayment
                 if (!in_array(trim((string) $row->order_group_id), ['', self::NO_GROUP], true)) {
                     $either->orWhere(static fn (Builder $of) => $of->whereNull('order_id')->where('order_group_id', (string) $row->order_group_id));
                 }
-                // Two gateways may give two payments the same number.
+                // Two gateways, or two merchants of one, may give two payments the same number: the payment itself says which one its orders carry.
                 if (trim((string) $row->transaction_ref) !== '') {
-                    $either->orWhere(static fn (Builder $of) => $of->whereNull('order_id')->where('provider_reference', (string) $row->transaction_ref)->where('gateway', (string) $row->payment_method));
+                    $either->orWhere(static fn (Builder $of) => $of->whereNull('order_id')->where('gateway', (string) $row->payment_method)->where(static fn (Builder $by) => $by
+                        ->whereIn('payment_key', PaymentRequest::query()->select('id')->where('transaction_id', (string) $row->transaction_ref))
+                        ->orWhere(static fn (Builder $gone) => $gone->where('provider_reference', (string) $row->transaction_ref)
+                            ->whereNotExists(static fn ($payment) => $payment->from('payment_requests')->whereColumn('payment_requests.id', 'payment_settlement_items.payment_key')))));
                 }
             })->orderBy('id')->get();
+    }
+
+    private function numberOfItsOrders(PaymentSettlementItem $item): string
+    {
+        return (string) (PaymentRequest::query()->whereKey($item->payment_key)->value('transaction_id') ?? $item->provider_reference);
     }
 }

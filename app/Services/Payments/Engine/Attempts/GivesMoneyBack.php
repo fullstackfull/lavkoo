@@ -238,12 +238,12 @@ final class GivesMoneyBack
     {
         return $this->heard(refund: $refund, answer: $this->answerOf(
             refund: $refund,
+            // What a person wrote stays here: it may name the customer.
             question: static fn ($connector, $account, $attempt): RefundAnswer => $connector->refund(
                 account: $account,
                 attempt: $attempt,
                 amount: $amount,
                 idempotencyKey: (string) $refund->id,
-                reason: $refund->reason,
             ),
         ));
     }

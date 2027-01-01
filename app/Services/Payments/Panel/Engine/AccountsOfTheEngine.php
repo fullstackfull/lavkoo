@@ -65,7 +65,9 @@ final class AccountsOfTheEngine implements MerchantAccounts
     public function write(int $id, string $label, bool $isSharedOutside, #[SensitiveParameter] array $secrets, int $adminId): AccountCard
     {
         return $this->written(function () use ($id, $label, $isSharedOutside, $secrets, $adminId): PaymentGatewayAccount {
-            $account = $this->accounts->change(account: PaymentGatewayAccount::query()->findOrFail($id), facts: ['label' => $label, 'is_shared_outside' => $isSharedOutside]);
+            $account = PaymentGatewayAccount::query()->findOrFail($id);
+            $this->accounts->refuseKeysOfAnotherMerchant(account: $account, secrets: $secrets);
+            $account = $this->accounts->change(account: $account, facts: ['label' => $label, 'is_shared_outside' => $isSharedOutside]);
 
             return $this->accounts->renewKeys(account: $account, secrets: $secrets, by: $adminId);
         });

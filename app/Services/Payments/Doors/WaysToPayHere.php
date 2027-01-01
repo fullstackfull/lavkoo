@@ -185,7 +185,7 @@ final class WaysToPayHere
         $isDefault = collect($offers)->contains(static fn (RoutingOffer $offer): bool => $offer->isDefault);
         $staysOpen = collect($offers)->contains(static fn (RoutingOffer $offer): bool => $offer->staysOpen);
         if (WayToPay::isTheNameOfAWay($key)) {
-            return new WayToPay(key: $key, title: WordsOfAPayment::nameOfTheWay($offers[0]->way), image: null, logo: null, kinds: [$offers[0]->way->kind], isDefault: $isDefault, gateway: $offers[0]->gateway, way: $offers[0]->way, staysOpen: $staysOpen);
+            return new WayToPay(key: $key, title: WordsOfAPayment::nameOfTheWay($offers[0]->way), image: null, logo: null, kinds: [$offers[0]->way->kind], isDefault: $isDefault, gateway: $offers[0]->gateway, way: $offers[0]->way, staysOpen: $staysOpen, mayHavePlans: $this->container->make(PlansToChoose::class)->mayExistFor(way: $offers[0]->way));
         }
 
         return new WayToPay(

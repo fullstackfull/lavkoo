@@ -24545,4 +24545,9 @@ return [
 	'let_the_customer_pay_another_way' => 'Dejar que el cliente pague de otra forma',
 	'no_customer_holds_an_unpaid_number' => 'Ningún cliente tiene un número sin pagar',
 	'a_code_or_request_a_customer_can_still_pay_is_shown_here' => 'Aquí aparece cada código o solicitud que un cliente aún puede pagar',
+	'choose_the_plan_you_pay_by' => 'Elige tu plan de pago',
+	'we_ask_the_company_for_its_plans' => 'Preguntamos a la empresa por sus planes',
+	'the_plan_you_chose_is_no_longer_offered_look_at_the_plans_again' => 'El plan que elegiste ya no está disponible. Mira los planes y elige de nuevo.',
+	'you_looked_at_this_plan_beside_the_price' => 'Viste este plan junto al precio',
+	'the_plan_you_looked_at_is_not_offered_for_this_sum_choose_one_of_these' => 'El plan que viste junto al precio no está disponible para este importe. Elige uno de estos.',
 ];

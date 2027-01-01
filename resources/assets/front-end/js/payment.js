@@ -20,6 +20,7 @@ function sayWhatIsPaid() {
     const together = way.closest("details");
     if (together) together.open = true;
     emailFor(way);
+    plansOf(way);
     const [before, after] = way.dataset.lkDo.split(":amount"), sum = document.querySelector("[data-lk-sums] [data-lk-sum=total]");
     document.querySelectorAll("[data-lk-say-what]").forEach((button) => {
         const words = document.createElement("span");
@@ -37,6 +38,32 @@ function emailFor(way) {
     asked.hidden = !isNeeded;
     return isNeeded ? field : null;
 }
+
+/** Asks once for the plans of a way that is paid in parts and unfolds them under it. Where there are none, or nobody answers, the customer finds them on the page of the provider. */
+function plansOf(way) {
+    const place = way.form?.querySelector("[data-lk-plans]");
+    if (!place || place.lkAsked) return place?.lkAsked || null;
+    place.hidden = false;
+    place.lkIsAsking = true;
+    place.lkAsked = fetch(place.dataset.lkPlans, { method: "POST", body: new FormData(way.form), signal: AbortSignal.timeout?.(10000), credentials: "same-origin", headers: { "X-Requested-With": "XMLHttpRequest" } })
+        .then((answer) => { if (!answer.ok) throw new Error(answer.status); return answer.status === 204 ? "" : answer.text(); })
+        .then((plans) => { place.innerHTML = plans; place.hidden = !plans; if (plans) sayWhichPlanWasLookedAt(way, place); })
+        .catch(() => { place.hidden = true; })
+        .finally(() => { place.lkIsAsking = false; });
+    return place.lkAsked;
+}
+
+/* The plan that was looked at beside the price is named, never chosen. Where none asks the same money any more, that is said. */
+function sayWhichPlanWasLookedAt(way, place) {
+    try {
+        const promise = sessionStorage.getItem("lk.payLater") === way.id && sessionStorage.getItem("lk.payLater.plan");
+        if (!promise) return;
+        const same = [...place.querySelectorAll("[data-lk-promise]")].find((plan) => plan.dataset.lkPromise === promise);
+        same ? same.querySelector(".lk-choice__said")?.append(seenBefore(place.querySelector("[data-lk-seen-before]"))) : place.querySelector("[data-lk-plan-is-another]").hidden = false;
+    } catch { /* A browser that keeps nothing says nothing. */ }
+}
+
+const seenBefore = (saidBy) => Object.assign(document.createElement("small"), { className: "lk-way__seen", textContent: saidBy.dataset.lkSeenBefore });
 
 /** An order says which legal texts were accepted only once the box beside them is ticked, whichever way it is paid. */
 function areTheTermsAccepted() {
@@ -78,7 +105,7 @@ function sayWhatWasLookedAt() {
     try {
         const key = sessionStorage.getItem("lk.payLater"), way = key && document.getElementById(key);
         if (!way || !way.matches("[data-lk-way]") || way.disabled || !waysToPay.dataset?.lkSeenBefore) return;
-        way.closest(".lk-way").querySelector(".lk-way__said")?.append(Object.assign(document.createElement("small"), { className: "lk-way__seen", textContent: waysToPay.dataset.lkSeenBefore }));
+        way.closest(".lk-way").querySelector(".lk-way__said")?.append(seenBefore(waysToPay));
     } catch { /* A browser that keeps nothing says nothing. */ }
 }
 
@@ -120,6 +147,11 @@ function checkoutFromPayment(button) {
         box?.closest(".lk-choice").classList.add("is-missing");
         box?.focus();
         return toastr.error(inTheirWords("Agree to the terms first."));
+    }
+    // Whoever is quicker than the lender waits for its plans, and sends nothing in between.
+    if (form.querySelector("[data-lk-plans]")?.lkIsAsking) {
+        window.lk?.waits(button, true);
+        return plansOf(way).then(() => { window.lk?.waits(button, false); if (chosenWayToPay() === way) checkoutFromPayment(button); });
     }
     if (!form.reportValidity()) return;
     const email = emailFor(way);

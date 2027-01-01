@@ -28019,4 +28019,9 @@ return [
 	'let_the_customer_pay_another_way' => 'Let the customer pay another way',
 	'no_customer_holds_an_unpaid_number' => 'No customer holds an unpaid number',
 	'a_code_or_request_a_customer_can_still_pay_is_shown_here' => 'A code or request a customer can still pay is shown here',
+	'choose_the_plan_you_pay_by' => 'Choose your payment plan',
+	'we_ask_the_company_for_its_plans' => 'We are asking the company for its plans',
+	'the_plan_you_chose_is_no_longer_offered_look_at_the_plans_again' => 'The plan you chose is no longer offered. Look at the plans and choose again.',
+	'you_looked_at_this_plan_beside_the_price' => 'You looked at this plan beside the price',
+	'the_plan_you_looked_at_is_not_offered_for_this_sum_choose_one_of_these' => 'The plan you looked at beside the price is not offered for this sum. Choose one of these.',
 ];
