@@ -78,7 +78,7 @@ final class SettlesAConfirmedPayment
         }
         $settled = PaymentRequest::query()
             ->where(['id' => $paymentId, 'is_paid' => 0])
-            ->update(['payment_method' => $gateway, 'is_paid' => 1, 'transaction_id' => $reference]);
+            ->update(['payment_method' => $gateway, 'is_paid' => 1, 'transaction_id' => NumberOfASettledPayment::for(reference: $reference, paymentId: $paymentId)]);
 
         return $settled === 1 ? PaymentRequest::query()->find($paymentId) : null;
     }
