@@ -4,7 +4,11 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** What was decided for each parcel of an order, by which version of the rules, and with what reasons. Once the parcel is booked the row is not changed. */
+/**
+ * What was decided for each parcel of an order, by which version of the rules and with what reasons, with the goods in it and the place they lay in. Once the
+ * parcel is booked the row is not changed. The shipments could not hold it: a parcel is decided before any of them is there, and where nobody may carry it none
+ * ever is.
+ */
 return new class extends Migration
 {
     public function up(): void
@@ -25,6 +29,9 @@ return new class extends Migration
             $table->unsignedInteger('rule_id')->nullable();
             $table->unsignedInteger('version')->nullable();
             $table->longText('decision');
+            $table->text('goods');
+            $table->string('channel', 20)->nullable();
+            $table->string('choice', 200)->nullable();
             $table->unsignedBigInteger('chosen_by')->nullable();
             $table->unsignedInteger('chosen_by_role')->nullable();
             $table->timestamp('decided_at')->nullable();

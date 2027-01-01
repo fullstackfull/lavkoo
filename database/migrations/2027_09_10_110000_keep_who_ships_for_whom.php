@@ -4,7 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** The owner's rules of who ships for whom. Each saving is a whole new version and none is ever changed; the newest is the one that counts. */
+/**
+ * The owner's rules of who ships for whom. Each saving is a whole new version and none is ever changed; the newest is the one that counts. No table that stands
+ * could hold them: a setting keeps only its last value, and the rules one carrier has for its own services cannot name another company.
+ */
 return new class extends Migration
 {
     public function up(): void

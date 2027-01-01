@@ -129,7 +129,7 @@ final readonly class RuleInWords
             RuleFact::TimeOfDay => sprintf('%02d:%02d', intdiv((int) $value, 60), (int) $value % 60),
             RuleFact::Weight => self::say('so_many_grams', ['number' => (int) $value]),
             RuleFact::LongestSide => self::say('so_many_millimetres', ['number' => (int) $value]),
-            default => trim(rtrim(rtrim(number_format($value, 3, '.', ''), '0'), '.') . ' ' . $condition->currency),
+            default => trim(round($value, 3) . ' ' . $condition->currency),
         };
     }
 

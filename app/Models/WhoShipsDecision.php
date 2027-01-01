@@ -22,6 +22,8 @@ class WhoShipsDecision extends Model
         'rule_id' => 'integer',
         'version' => 'integer',
         'decision' => 'array',
+        'goods' => 'array',
+        'choice' => 'array',
         'chosen_by' => 'integer',
         'chosen_by_role' => 'integer',
         'decided_at' => 'datetime',
