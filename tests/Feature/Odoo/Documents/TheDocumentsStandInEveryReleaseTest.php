@@ -212,8 +212,13 @@ class TheDocumentsStandInEveryReleaseTest extends TestCase
     {
         $this->standOnTheLab($release);
         $books = app(NamesOfTheBooks::class);
-        $books->read(scope: $this->scope);
+        $customer = $this->lab['partners']['customer'];
+        $books->read(scope: $this->scope, guestChosen: $customer);
+        $called = $books->of(scope: $this->scope)[NamesOfTheBooks::GUESTS][$customer];
+        $books->read(scope: $this->scope, guest: mb_strtoupper(mb_substr($called, 1)));
         $names = $books->of(scope: $this->scope);
+        $this->assertSame($called, $names[NamesOfTheBooks::GUESTS][$customer]);
+        $this->assertArrayHasKey($this->lab['taxes']['north.sale.excluded'], $names[NamesOfTheBooks::SALE_TAXES]);
         $this->assertSame([], array_keys(array_filter($names, static fn (array $list): bool => $list === [])), 'every list has something to choose from');
         $this->assertArrayHasKey($this->lab['products']['shipping'], $names[NamesOfTheBooks::SERVICES]);
         $this->assertArrayHasKey($this->lab['taxes']['north.purchase.excluded'], $names[NamesOfTheBooks::TAXES]);

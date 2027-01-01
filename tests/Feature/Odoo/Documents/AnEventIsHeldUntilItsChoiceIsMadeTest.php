@@ -53,6 +53,21 @@ class AnEventIsHeldUntilItsChoiceIsMadeTest extends TestCase
         $this->assertMoney('110', $this->theOnly('account.move')['amount_total']);
     }
 
+    public function test_an_invoice_that_waits_for_its_issuer_goes_out_once_the_page_names_it(): void
+    {
+        $this->setting(OdooDomain::Invoicing, 'issuer', null);
+        $this->aSaleOf(seller: null);
+        $this->tell();
+        $held = $this->heldEvents()->sole();
+        $this->assertSame([OpenChoices::nameOf(DocumentWaits::NO_ISSUER), []], [$held->waits_for, $this->sent()]);
+
+        $choices = app(ChoicesOfAScope::class);
+        $this->assertTrue($choices->save(scope: $this->scope, chosen: ['invoicing.issuer' => 'odoo'], version: $choices->version(scope: $this->scope)));
+        app(TellingRun::class)->run();
+
+        $this->assertSame([DocumentWrites::CREATE_INVOICE, DocumentWrites::POST_INVOICE], $this->sent());
+    }
+
     public function test_asked_for_ten_times_one_event_waits(): void
     {
         $this->aSaleOf(seller: 8);

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 /** Keeps what was chosen about the documents of a scope. Choosing opens nothing: whether anything is written is decided with the connection. */
 class ChoicesOfAScope
 {
-    private const DOMAINS = [OdooDomain::Invoicing, OdooDomain::Payments, OdooDomain::Commissions];
+    private const DOMAINS = [OdooDomain::Invoicing, OdooDomain::Returns, OdooDomain::Payments, OdooDomain::Commissions];
 
     public function __construct(private readonly AuditLogger $audit, private readonly AsksAgain $asks)
     {

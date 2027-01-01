@@ -106,7 +106,7 @@ class TheChoicesOfTheBooksTest extends AdminPagesTestCase
         $this->assertGreaterThan(0, AuditLog::query()->where('action', 'odoo.document_choices_saved')->count());
         $this->get(route('admin.accounting.odoo.documents.choices.index'))->assertOk()->assertDontSee(translate('odoo_choice_nothing_saved_yet'))->assertSee('value="501"', escape: false);
 
-        $this->save(['seller_sales' => 'principal'])->assertSessionHasNoErrors();
+        $this->save(['seller_sales' => 'principal', 'riders' => ''])->assertSessionHasNoErrors();
         $this->assertWaitsFor(DocumentWaits::CHOICE_NOT_MADE, fn (): string => $this->choices()->of($this->scope, 'riders'));
     }
 
