@@ -701,6 +701,7 @@
                     ['costs-invoices', 'Invoices_&_Reconciliation', 'admin.operational-costs.invoices.index', 'admin/operational-costs/invoices*'],
                     ['costs-profit', 'Profitability', 'admin.operational-costs.profit.index', 'admin/operational-costs/profit*'],
                     ['costs-reports', 'Cost_Reports', 'admin.operational-costs.reports.index', 'admin/operational-costs/reports*'],
+                    ['costs-direct-supply', 'goods_sent_by_suppliers', 'admin.odoo.purchases.orders.index', 'admin/odoo/purchases*'],
                     ['costs-odoo', 'Odoo_Accounting', 'admin.accounting.odoo.index', 'admin/accounting/odoo*'],
                 ]];
             }

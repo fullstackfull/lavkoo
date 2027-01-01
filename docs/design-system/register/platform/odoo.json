@@ -1,0 +1,132 @@
+{
+    "resources/views/admin-views/odoo/purchases/account.blade.php": {
+        "name": "Account",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.purchases.accounts.give-up",
+            "admin.odoo.purchases.accounts.money",
+            "admin.odoo.purchases.accounts.use"
+        ],
+        "tables": 1,
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the three figures in front, the money given and its uses, and the open claims under them"
+    },
+    "resources/views/admin-views/odoo/purchases/accounts.blade.php": {
+        "name": "Accounts",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "one row for each supplier and currency with what is owed, held and claimed as three figures that are never netted"
+    },
+    "resources/views/admin-views/odoo/purchases/agreements.blade.php": {
+        "name": "Agreements",
+        "kind": "page",
+        "windows": [
+            "new-agreement"
+        ],
+        "forms": [
+            "admin.odoo.purchases.agreements.approve",
+            "admin.odoo.purchases.agreements.store",
+            "admin.odoo.purchases.agreements.withdraw"
+        ],
+        "tables": 1,
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the agreements that hold with their place and days, and a draft form in a pane that says another person approves it"
+    },
+    "resources/views/admin-views/odoo/purchases/bill-create.blade.php": {
+        "name": "Bill create",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.purchases.bills.store"
+        ],
+        "tables": 1,
+        "fields": 14,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the head of the bill, its lines by file, by paste or by hand, and the file kept beside it"
+    },
+    "resources/views/admin-views/odoo/purchases/bill.blade.php": {
+        "name": "Bill",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.purchases.bills.approve",
+            "admin.odoo.purchases.bills.divide",
+            "admin.odoo.purchases.bills.divide-by-cost",
+            "admin.odoo.purchases.bills.tax",
+            "admin.odoo.purchases.bills.void"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "their line on one side and our requests on the other with what is left to divide between, the total and the approval on the side"
+    },
+    "resources/views/admin-views/odoo/purchases/bills.blade.php": {
+        "name": "Bills",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the bills with their supplier, total and state, one filter line, and one way in to add a bill"
+    },
+    "resources/views/admin-views/odoo/purchases/order.blade.php": {
+        "name": "Order",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.purchases.orders.accepted",
+            "admin.odoo.purchases.orders.call-off",
+            "admin.odoo.purchases.orders.claim",
+            "admin.odoo.purchases.orders.collection",
+            "admin.odoo.purchases.orders.cost",
+            "admin.odoo.purchases.orders.delivery",
+            "admin.odoo.purchases.orders.sent"
+        ],
+        "fields": 20,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the request as facts on the side, its lines with what was sent, billed and claimed in the middle, and the one next step in front"
+    },
+    "resources/views/admin-views/odoo/purchases/orders.blade.php": {
+        "name": "Orders",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.purchases.sales.find"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "one search and one state above the requests, each row with its supplier, its stage and the tracking number; a sale is opened from the head"
+    },
+    "resources/views/admin-views/odoo/purchases/sale.blade.php": {
+        "name": "Sale",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.purchases.sales.prepare",
+            "admin.odoo.purchases.sales.source"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "each line of the sale with where its goods come from and what it leaves; the suppliers not asked yet stand under it with one button"
+    },
+    "resources/views/admin-views/odoo/purchases/switches.blade.php": {
+        "name": "Switches",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.purchases.switches.close",
+            "admin.odoo.purchases.switches.save"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the four switches as lines with what each opens, and the closed books beside them as their own pane"
+    }
+}

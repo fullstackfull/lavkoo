@@ -29,9 +29,9 @@ enum DirectOrderState: string
     public function tone(): string
     {
         return match ($this) {
-            self::Draft, self::WaitsForOdoo => 'warn',
+            self::Draft, self::WaitsForOdoo => 'warning',
             self::Sent, self::Accepted, self::Shipped => 'info',
-            self::Delivered => 'ok',
+            self::Delivered => 'success',
             self::CalledOff => 'neutral',
         };
     }
