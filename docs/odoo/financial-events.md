@@ -337,6 +337,9 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `odoo_documents` | Where a document stands in Odoo. The money stands in the order, the refund or the ledger the document was made of. |
 | `odoo_reconciliations` | A comparison of records that have events of their own. |
 | `odoo_tax_rules` | A rule. What it came to stands in `odoo_tax_decisions`. |
+| `odoo_trade_packs` | How many pieces a pack holds. No money. |
+| `odoo_trade_price_rules` | A price or a rate offered. What was charged stands in the order. |
+| `odoo_trade_units` | The ratio of two units. No money. |
 | `operational_cost_reconciliations` | A comparison of records that have events of their own. |
 | `payment_routing_rules` | Limits by which a way of paying is offered. |
 | `product_metrics` | A figure for a report, counted from records that have events of their own. |
