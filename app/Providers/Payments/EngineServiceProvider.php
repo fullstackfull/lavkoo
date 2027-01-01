@@ -3,6 +3,7 @@
 namespace App\Providers\Payments;
 
 use App\Http\Controllers\Payment_Methods\PaymentAttemptController;
+use App\Services\Payments\Engine\Abilities\GatewayAbilities;
 use App\Services\Payments\Engine\Accounts\AccountsOnRecord;
 use App\Services\Payments\Engine\Attempts\AttemptRegister;
 use App\Services\Payments\Engine\Attempts\RefundsOfAnAttempt;
@@ -16,6 +17,7 @@ use App\Services\Payments\Engine\Contracts\RoutesPayments;
 use App\Services\Payments\Engine\Contracts\TriesSettings;
 use App\Services\Payments\Engine\Routing\PaymentRouter;
 use App\Services\Payments\Engine\Routing\TheShopsOwnWays;
+use App\Services\Payments\Engine\EngineTables;
 use App\Services\Payments\Engine\StartsAPayment;
 use App\Services\Payments\Local\OpensTheAccountOfAnAttempt;
 use Illuminate\Contracts\Foundation\Application;
@@ -30,6 +32,11 @@ class EngineServiceProvider extends ServiceProvider
         $this->app->singleton(PaymentConnectors::class, static fn (Application $app): ConnectorRegistry => new ConnectorRegistry(
             tagged: $app->tagged('payments.connectors'),
             described: $app->tagged('payments.gateways'),
+        ));
+        $this->app->singleton(GatewayAbilities::class, static fn (Application $app): GatewayAbilities => new GatewayAbilities(
+            shipped: $app->tagged('payments.abilities'),
+            connectors: $app->make(PaymentConnectors::class),
+            tables: $app->make(EngineTables::class),
         ));
         $this->app->tag([TheShopsOwnWays::class], 'payments.gateways');
         $this->app->singleton(PaymentRouter::class);

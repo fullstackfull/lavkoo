@@ -6,6 +6,7 @@ namespace App\Enums\Payments;
 enum WhyThisAccount: string
 {
     case ONLY_ONE = 'only_one';
+    case NARROWER_COUNTRY = 'narrower_country';
     case NARROWER_CHANNEL = 'narrower_channel';
     case NARROWER_METHOD = 'narrower_method';
     case NARROWER_AMOUNT = 'narrower_amount';
