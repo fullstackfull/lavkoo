@@ -5,6 +5,7 @@ namespace Tests\Feature\PaymentEngine\Iraq\QiCard;
 use App\Enums\Payments\ExclusionReason;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
+use App\Models\PaymentGatewayMove;
 use App\Models\PaymentGatewayOffer;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\AmountNotExact;
@@ -20,6 +21,8 @@ final class TheAccountOfQiCardTest extends QiCardTestCase
     public function test_while_it_is_off_it_is_shown_to_nobody_and_hears_nothing(): void
     {
         $context = $this->aContext(market: 'IQ', company: $this->account->legal_entity_id, currency: 'IQD', amount: '25000');
+        // No row has to move it from an older page, because it never had one.
+        PaymentGatewayMove::query()->delete();
         $this->assertSame(['qi_card'], $this->offered($this->decide($context)));
 
         PaymentGatewayOffer::query()->where('gateway', 'qi_card')->update(['is_on' => false]);

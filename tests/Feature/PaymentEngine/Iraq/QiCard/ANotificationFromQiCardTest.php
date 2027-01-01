@@ -4,7 +4,6 @@ namespace Tests\Feature\PaymentEngine\Iraq\QiCard;
 
 use App\Enums\Payments\PaymentState;
 use App\Models\PaymentNotice;
-use App\Services\Payments\Gateways\Notifications\NotificationsDoor;
 use App\Services\Payments\Iraq\QiCard\QiCardConnector;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -99,7 +98,7 @@ final class ANotificationFromQiCardTest extends QiCardTestCase
         return ['three' => ['000'], 'two' => ['00'], 'none' => ['']];
     }
 
-    public function test_one_that_comes_before_its_payment_is_known_is_kept_and_settles(): void
+    public function test_one_that_names_a_payment_whose_start_was_lost_leads_to_its_money(): void
     {
         $this->qi->isSilent = true;
         $attempt = $this->started();
@@ -108,7 +107,7 @@ final class ANotificationFromQiCardTest extends QiCardTestCase
         $this->assertStands(PaymentState::WAITING, $attempt);
 
         $this->qi->isSilent = false;
-        app(NotificationsDoor::class)->hearAgain(limit: 10, minutesSinceTheLastTry: 0);
+        $this->assertSame(PaymentState::COLLECTED, $this->asksAgain($attempt));
         $this->assertSettledOnce($attempt, $number);
     }
 
