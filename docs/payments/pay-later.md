@@ -64,6 +64,7 @@ Turning the gateway off in a market stops new payments; old ones are still read,
 - `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest`: `Bnpl/Connectors/PromiseConnector.php` COUNTRY, `Bnpl/Connectors/PromisesOfTheEngine.php` COUNTRY and STORED. They turn the market of a stored attempt into its country.
 - `tests/Fixtures/storefront-key-stored-readings.php`: `TabbyProvider.php` `regionOf` 1 in place of `through` 1, and `PromisesOfTheEngine.php` `begin` 1. The reading moved into a method of its own.
 - `SaudiLiteralsAllowListTest`: `TabbyRegion.php` SAR and the region, `TamaraCountry.php` SA and SAR, `AbilitiesOfPayingLater.php` SA, `MadfuConnector.php` SAR; `TabbyProvider.php` SA leaves the list. They are facts of a provider with their source, and choose nothing for a shop.
+- `EveryGatewayIsDescribedByWhatItsCodeDoesTest::ISOLATED_BY_TESTS_OF_THEIR_OWN`: `['fatoorah']`. Tabby and Tamara are described by their connectors now, which the same test asks for, and their isolation is tested in `tests/Feature/Payments/Bnpl` and `tests/Feature/PaymentEngine/PayLater`.
 
 ## Next
 

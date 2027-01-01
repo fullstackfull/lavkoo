@@ -48,7 +48,7 @@ final class MadfuConnector extends InstalmentConnector
 
     private const USER = 'username';
 
-    private const PASSWORD = 'password';
+    private const PASSWORD = 'api_password';
 
     private const KEYS = [self::API_KEY, self::APP_CODE, self::PLATFORM, self::AUTHORIZATION, self::USER, self::PASSWORD];
 

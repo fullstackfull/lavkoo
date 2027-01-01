@@ -206,7 +206,7 @@ class ThreeMoreProvidersOfInstalmentsTest extends ApiAddressTestCase
     /** @return array<string, array{string, string}> */
     public static function gateways(): array
     {
-        return ['deema' => ['deema', 'api_key'], 'Madfu' => ['madfu', 'password'], 'Taly' => ['taly', 'password']];
+        return ['deema' => ['deema', 'api_key'], 'Madfu' => ['madfu', 'api_password'], 'Taly' => ['taly', 'api_password']];
     }
 
     #[DataProvider('gateways')]

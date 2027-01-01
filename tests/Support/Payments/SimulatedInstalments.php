@@ -15,9 +15,9 @@ final class SimulatedInstalments
 {
     public const DEEMA = ['api_key' => 'deema-test-key', 'signature_header' => 'x-shop-signature'];
 
-    public const MADFU = ['api_key' => 'mf-key', 'app_code' => 'mf-app', 'platform_type_id' => '5', 'authorization' => 'Basic mf', 'username' => 'shop', 'password' => 'mf-word'];
+    public const MADFU = ['api_key' => 'mf-key', 'app_code' => 'mf-app', 'platform_type_id' => '5', 'authorization' => 'Basic mf', 'username' => 'shop', 'api_password' => 'mf-word'];
 
-    public const TALY = ['client_id' => 'shop-api', 'client_secret' => 'ty-client', 'username' => 'shop', 'password' => 'ty-word', 'webhook_secret' => 'ty-signs'];
+    public const TALY = ['client_id' => 'shop-api', 'client_secret' => 'ty-client', 'username' => 'shop', 'api_password' => 'ty-word', 'webhook_secret' => 'ty-signs'];
 
     /** @var array<string, array<string, mixed>> what each holds, by our reference */
     public array $orders = [];
@@ -110,7 +110,7 @@ final class SimulatedInstalments
             return [200, ['token' => 'a-visit']];
         }
         if ($path === '/Merchants/sign-in') {
-            return $token === 'a-visit' && $request['password'] === self::MADFU['password'] ? [200, ['token' => 'a-merchant']] : [400, ['statusCode' => 400, 'message' => 'One or more Inputs are invalid.']];
+            return $token === 'a-visit' && $request['password'] === self::MADFU['api_password'] ? [200, ['token' => 'a-merchant']] : [400, ['statusCode' => 400, 'message' => 'One or more Inputs are invalid.']];
         }
         if ($token !== 'a-merchant') {
             return [401, ''];
@@ -136,7 +136,7 @@ final class SimulatedInstalments
     {
         $authorization = $request->header('Authorization')[0] ?? '';
         if ($path === '/uaa/oauth/token') {
-            return $authorization === 'Basic ' . base64_encode(self::TALY['client_id'] . ':' . self::TALY['client_secret']) && $request['password'] === self::TALY['password']
+            return $authorization === 'Basic ' . base64_encode(self::TALY['client_id'] . ':' . self::TALY['client_secret']) && $request['password'] === self::TALY['api_password']
                 ? [200, ['access_token' => 'a-day', 'token_type' => 'bearer']]
                 : [400, ['error' => 'invalid_grant', 'error_description' => 'Wrong Credentials']];
         }

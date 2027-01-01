@@ -46,7 +46,7 @@ final class TalyConnector extends InstalmentConnector
 
     private const USER = 'username';
 
-    private const PASSWORD = 'password';
+    private const PASSWORD = 'api_password';
 
     private const SANDBOX = 'https://api.dev-taly.io';
 
