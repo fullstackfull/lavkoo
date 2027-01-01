@@ -28530,6 +28530,8 @@ return [
 	'aramex_ask_weight_by_size' => 'How weight is counted from the size of a parcel',
 	'aramex_ask_cancelling' => 'How a shipment is cancelled or changed, and until which step',
 	'aramex_ask_notices' => 'Whether they send notices, and how they are proved theirs',
+	'nobody_says_which_goods_are_in_this_shipment' => 'Nothing says which goods are in this shipment.',
+	'cancel_it_and_make_it_again' => 'Cancel it and make it again.',
 	'who_ships_this_order' => 'Who ships this order',
 	'one_parcel_for_each_place_of_the_goods' => 'One parcel for each place the goods lie in.',
 	'ask_the_rules_again' => 'Ask the rules again',

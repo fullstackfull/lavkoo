@@ -9,6 +9,7 @@ use App\Models\OtoParcel;
 use App\Models\OtoParcelUnit;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
+use App\Services\Fulfillment\Contracts\TellsTheUnitsOfAParcel;
 use App\Services\Fulfillment\Providers\Direct\DirectHolds;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedHolds;
 use App\Services\Fulfillment\Providers\Oto\OtoAccounts;
@@ -28,7 +29,7 @@ use Illuminate\Support\Facades\DB;
  * OTO keeps the units of its parcels in a book of its own, Aramex and Mylerz in another, and every other carrier of the shop's goods shares one. What is
  * free is judged over all of them, so a unit that goes out one way cannot also go out another.
  */
-class UnitsOfAnOrder
+class UnitsOfAnOrder implements TellsTheUnitsOfAParcel
 {
     public function __construct(private readonly ProviderCurrency $currency)
     {

@@ -25067,6 +25067,8 @@ return [
 	'aramex_ask_weight_by_size' => 'Cómo se calcula el peso según el tamaño del paquete',
 	'aramex_ask_cancelling' => 'Cómo se cancela o cambia un envío, y hasta qué paso',
 	'aramex_ask_notices' => 'Si envían avisos y cómo se comprueba que son suyos',
+	'nobody_says_which_goods_are_in_this_shipment' => 'Nada indica qué artículos hay en este envío.',
+	'cancel_it_and_make_it_again' => 'Cancélelo y créelo de nuevo.',
 	'who_ships_this_order' => 'Quién envía este pedido',
 	'one_parcel_for_each_place_of_the_goods' => 'Un paquete por cada lugar donde está la mercancía.',
 	'ask_the_rules_again' => 'Preguntar otra vez a las reglas',

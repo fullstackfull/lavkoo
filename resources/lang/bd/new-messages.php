@@ -17889,6 +17889,8 @@ return [
 	'aramex_ask_weight_by_size' => 'পার্সেলের আকার থেকে ওজন কীভাবে হিসাব হয়',
 	'aramex_ask_cancelling' => 'চালান কীভাবে বাতিল বা বদল হয় এবং কোন ধাপ পর্যন্ত',
 	'aramex_ask_notices' => 'তারা নোটিশ পাঠায় কি না এবং কীভাবে প্রমাণ হয় যে তা তাদের',
+	'nobody_says_which_goods_are_in_this_shipment' => 'এই চালানে কোন পণ্য আছে তা কোথাও বলা নেই।',
+	'cancel_it_and_make_it_again' => 'এটি বাতিল করে আবার তৈরি করুন।',
 	'who_ships_this_order' => 'এই অর্ডার কে পাঠায়',
 	'one_parcel_for_each_place_of_the_goods' => 'পণ্য যেখানে আছে প্রতিটি জায়গার জন্য একটি পার্সেল।',
 	'ask_the_rules_again' => 'নিয়মকে আবার জিজ্ঞাসা করুন',

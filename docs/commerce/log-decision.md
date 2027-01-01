@@ -92,6 +92,8 @@ Basket and order are split by one hand (`ParcelsOfGoods`): one parcel for each p
 
 Which account of a company holds a product is read from the product's match (`AccountThatSupplies`), for basket and order alike.
 
+A company that carries the shop's goods names who tells the units of its parcels (`units_of_own_goods` in `config/fulfillment.php`, a `TellsTheUnitsOfAParcel`). Without it every parcel of that company waits while the rules are on; a test asks it of every company.
+
 Making and splitting shipments is not done here. Goods whose parcel was given to another company than the one that made the shipment wait, and say so.
 
 ## Done
@@ -114,4 +116,7 @@ Left red on purpose; whoever keeps the lists decides.
 - `tests/Fixtures/storefront-key-stored-readings.php`, under the shop: `app/Models/CarrierAccount.php` `-` 1; `CarrierAccountBook.php` `configOf` 2 and `write` 1. Which shop an account serves.
 - `docs/gcc/INTEGRATION_MAP.md`: one row each for bosta, flextock, mylerz and aramex, written by who builds the connector.
 - `ShippingRefusalTextTest::HOW_MANY_REASONS`: one more, `shipping_nobody_may_carry_this_parcel`; it reads in all seven languages. The number there was behind before this change.
-- `ACompanyIsWrittenFromItsCountryTest`, where a company is written: `SamplesOfParcels.php` and `DraftOfAnOrder.php`. Both only make up a parcel to try and write nothing.
+- `ACompanyIsWrittenFromItsCountryTest`, where a company is written and `READS_ONLY`: `SamplesOfParcels.php`, `DraftOfAnOrder.php`, `ParcelsOfGoods.php`, `GoodsLine.php`, `ConditionsOfARule.php`. They read the company of a product, or make up a parcel to try, and write no row.
+- `tests/Fixtures/storefront-key-stored-readings.php`, under the shop: `Parcels/GoodsLine.php` `market` 1. Readers of the country: `Parcels/ParcelsOfGoods.php`.
+- `EveryPersonalColumnOfACopyIsAnsweredForTest`: `who_ships_versions.note` is what the owner says about a version and nobody's data.
+- `EveryColumnAddedToOurOwnTablesRollsBackTest`: `2027_09_10_110000_keep_who_ships_for_whom.php` and `2027_09_10_120000_keep_the_decision_with_the_parcel.php`. Both go back by dropping the table they made.
