@@ -13,12 +13,13 @@ use App\Services\Odoo\Documents\Data\GivenMoney;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Orders\OrdersOfAScope;
+use App\Services\Odoo\Documents\Recording\RecordsMoney;
 use App\Services\Odoo\Documents\State\DocumentBook;
 
 /** Money that went back to a customer, once it has gone. It writes that down in Odoo and gives nothing back itself. */
 class TellsRefunds implements TellsOdoo
 {
-    public const HEARS = ['refund.given', 'order.cancelled', 'refund.carried_out', 'credit_note.posted', 'refund.asked_again'];
+    public const HEARS = [RecordsMoney::MOVED, 'credit_note.posted', RecordsMoney::ASKED_AGAIN];
 
     public function __construct(
         private readonly OrdersOfAScope $orders,

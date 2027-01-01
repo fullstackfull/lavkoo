@@ -12,12 +12,13 @@ use App\Services\Odoo\Documents\Data\TakenMoney;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Orders\OrdersOfAScope;
+use App\Services\Odoo\Documents\Recording\RecordsMoney;
 use App\Services\Odoo\Documents\State\DocumentBook;
 
 /** Every payment that paid for an order, once each. One that paid for several orders is one payment there too, set against the invoice of each. */
 class TellsPayments implements TellsOdoo
 {
-    public const HEARS = ['order.paid', 'order.delivered', 'invoice.posted', 'payment.captured', 'payment.asked_again'];
+    public const HEARS = [RecordsMoney::MOVED, 'invoice.posted', RecordsMoney::ASKED_AGAIN];
 
     public function __construct(
         private readonly OrdersOfAScope $orders,

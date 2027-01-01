@@ -23,6 +23,7 @@ use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\OdooAnswer;
 use App\Services\Odoo\Documents\Orders\OrdersOfAScope;
+use App\Services\Odoo\Documents\Recording\RecordsMoney;
 use App\Services\Odoo\Documents\State\DocumentBook;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Storefront\InvoiceNumberAllocator;
@@ -32,7 +33,7 @@ use Illuminate\Support\Facades\DB;
 class TellsInvoices implements TellsOdoo
 {
     /** Asked again when the money comes in and when the goods are handed over: the first of the two makes the invoice, the second finds it. */
-    public const HEARS = ['order.paid', 'order.delivered', 'order.edited', 'invoice.asked_again'];
+    public const HEARS = [RecordsMoney::MOVED, RecordsMoney::ASKED_AGAIN];
 
     public function __construct(
         private readonly OrdersOfAScope $orders,

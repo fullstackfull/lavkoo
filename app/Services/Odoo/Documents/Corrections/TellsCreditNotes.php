@@ -28,6 +28,7 @@ use App\Services\Odoo\Documents\Invoicing\InvoiceSteps;
 use App\Services\Odoo\Documents\Invoicing\MoveLines;
 use App\Services\Odoo\Documents\OdooAnswer;
 use App\Services\Odoo\Documents\Orders\OrdersOfAScope;
+use App\Services\Odoo\Documents\Recording\RecordsMoney;
 use App\Services\Odoo\Documents\State\DocumentBook;
 use App\Services\OperationalCosts\Support\Money;
 
@@ -37,7 +38,7 @@ use App\Services\OperationalCosts\Support\Money;
  */
 class TellsCreditNotes implements TellsOdoo
 {
-    public const HEARS = ['refund.given', 'order.cancelled', 'invoice.posted', 'credit_note.asked_again'];
+    public const HEARS = [RecordsMoney::MOVED, 'invoice.posted', RecordsMoney::ASKED_AGAIN];
 
     private const TYPE = 'out_refund';
 

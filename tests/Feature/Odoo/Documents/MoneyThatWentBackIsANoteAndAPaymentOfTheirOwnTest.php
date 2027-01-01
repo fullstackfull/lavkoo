@@ -33,7 +33,7 @@ class MoneyThatWentBackIsANoteAndAPaymentOfTheirOwnTest extends TestCase
         $this->aTwoPieceOrder();
         $this->givenBack(id: 7, order: 100, line: 1000, amount: '55', quantity: 1);
 
-        $this->tell('order.cancelled');
+        $this->tell();
 
         $note = $this->theOnly('account.move', 'out_refund');
         $this->assertMoney('50', $note['amount_untaxed']);
@@ -54,7 +54,7 @@ class MoneyThatWentBackIsANoteAndAPaymentOfTheirOwnTest extends TestCase
         $this->givenBack(id: 2, order: 100, line: 1000, amount: '3.33', quantity: 1, on: '2026-07-02 09:00:00');
         DB::table('wallet_transactions')->insert(['user_id' => 5, 'transaction_type' => 'order_refund', 'reference' => WhenACancellationRefundsTheWallet::referencesOf(100)[1], 'credit' => '8.34']);
 
-        $this->tell('order.cancelled');
+        $this->tell();
 
         $notes = array_filter($this->odoo->records['account.move'], static fn (array $move): bool => $move['move_type'] === 'out_refund');
         $this->assertCount(3, $notes);
@@ -72,7 +72,7 @@ class MoneyThatWentBackIsANoteAndAPaymentOfTheirOwnTest extends TestCase
         $this->odoo->nextWrites = array_fill(0, 5, 'lost_after');
 
         for ($time = 0; $time < 10; $time++) {
-            $this->tell('order.cancelled');
+            $this->tell();
         }
 
         $this->assertMoney('0', $this->theOnly('account.move', 'out_refund')['amount_residual']);
@@ -88,11 +88,11 @@ class MoneyThatWentBackIsANoteAndAPaymentOfTheirOwnTest extends TestCase
         $this->givenBack(id: 7, order: 100, line: 1000, amount: '55', quantity: 1);
         $before = count($this->sent());
 
-        $this->tell('order.cancelled');
+        $this->tell();
         $this->assertCount($before, $this->sent());
 
         $this->open(DocumentWrites::CREATE_REFUND, DocumentWrites::POST_REFUND, DocumentWrites::MATCH_REFUND);
-        $this->tell('order.cancelled');
+        $this->tell();
         $this->assertSame(['payments.create_refund', 'payments.post_refund'], array_slice($this->sent(), $before));
     }
 
@@ -105,7 +105,7 @@ class MoneyThatWentBackIsANoteAndAPaymentOfTheirOwnTest extends TestCase
             'move_type' => 'out_refund', 'state' => 'posted', 'company_id' => 1, 'currency_id' => 1, 'amount_total' => 55.0, 'reversed_entry_id' => $this->theOnly('account.move')['id'],
         ]);
 
-        $this->tell('order.cancelled');
+        $this->tell();
 
         $this->assertSame($made, OdooDocument::query()->where('kind', DocumentKind::CreditNote)->sole()->odoo_id);
         $this->assertNotContains('returns.create_credit_note', $this->sent());
@@ -117,7 +117,7 @@ class MoneyThatWentBackIsANoteAndAPaymentOfTheirOwnTest extends TestCase
         $this->open(DocumentWrites::CREATE_CREDIT_NOTE);
         $this->aTwoPieceOrder();
         $this->givenBack(id: 7, order: 100, line: 1000, amount: '55', quantity: 1);
-        $this->tell('order.cancelled');
+        $this->tell();
         $this->assertNoteWaits(DocumentWaits::INVOICE_NOT_POSTED);
 
         $this->open(DocumentWrites::POST_INVOICE);
@@ -131,13 +131,13 @@ class MoneyThatWentBackIsANoteAndAPaymentOfTheirOwnTest extends TestCase
         $this->open(DocumentWrites::CREATE_CREDIT_NOTE);
         $this->aTwoPieceOrder();
         $this->givenBack(id: 7, order: 100, line: 1000, amount: '111');
-        $this->tell('order.cancelled');
+        $this->tell();
         $this->assertNoteWaits(DocumentWaits::MORE_THAN_IS_LEFT);
 
         DB::table('refund_requests')->update(['amount' => '55']);
         DB::table('order_details')->update(['qty' => 1, 'tax' => 5]);
         DB::table('orders')->update(['order_amount' => 55, 'total_tax_amount' => 5]);
-        $this->tell('order.cancelled');
+        $this->tell();
         $this->assertNoteWaits(DocumentWaits::EDITED_AFTER_THE_INVOICE);
     }
 
@@ -149,12 +149,12 @@ class MoneyThatWentBackIsANoteAndAPaymentOfTheirOwnTest extends TestCase
         $this->givenBack(id: 7, order: 100, line: 1000, amount: '55', quantity: 1, by: 'digitally_paid');
         DB::table('myfatoorah_refunds')->insert(['refund_request_id' => 7, 'order_id' => 100, 'amount' => 55, 'status' => 'pending', 'payment_attempt_id' => 1]);
 
-        $this->tell('order.cancelled');
+        $this->tell();
         $this->assertSame([], $this->odoo->records['account.payment'] ?? []);
         $this->assertSame(DocumentWaits::REFUND_NOT_CARRIED_OUT, OdooDocument::query()->where('kind', DocumentKind::Refund)->sole()->reason);
 
         DB::table('myfatoorah_refunds')->update(['status' => 'executed']);
-        $this->tell('order.cancelled');
+        $this->tell();
         $this->assertSame(22, $this->theOnly('account.payment')['journal_id']);
     }
 

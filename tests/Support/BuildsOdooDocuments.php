@@ -9,16 +9,15 @@ use App\Models\Odoo\OdooWriteRow;
 use App\Models\SalesChannelAccount;
 use App\Services\Accounting\Odoo\OdooTransport;
 use App\Services\Odoo\Contracts\LinkBook;
-use App\Services\Odoo\Contracts\ShopOutbox;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRef;
-use App\Services\Odoo\Data\ShopEvent;
 use App\Services\Odoo\Documents\Contracts\SaysTheTaxOfALine;
 use App\Services\Odoo\Documents\Data\LineTax;
 use App\Services\Odoo\Documents\Data\PaidLine;
 use App\Services\Odoo\Documents\Data\PaidOrder;
 use App\Services\Odoo\Documents\DocumentWrites;
+use App\Services\Odoo\Documents\Recording\RecordsMoney;
 use App\Services\Odoo\Engine\TellingRun;
 use App\Services\OperationalCosts\Support\Money;
 use Illuminate\Database\Schema\Blueprint;
@@ -48,8 +47,6 @@ trait BuildsOdooDocuments
         'legal_entity_invoice_numbers', 'legal_entity_credit_notes', 'wallet_transactions', 'payment_requests', 'cancellation_returns', 'myfatoorah_refunds', 'myfatoorah_payment_attempts',
         'bnpl_attempt_operations', 'bnpl_payment_attempts', 'wallet_top_ups', 'offline_payments',
     ];
-
-    private int $told = 0;
 
     protected function buildOdooDocuments(): void
     {
@@ -128,17 +125,10 @@ trait BuildsOdooDocuments
         $policy->update(['settings' => $settings]);
     }
 
-    /** Something happened to an order, once more, and the engine works off all that waits. */
-    protected function tell(string $name = 'order.paid', int $order = 100): void
+    /** The documents of an order are asked for, each time anew, and the engine works off all that waits. */
+    protected function tell(int $order = 100): void
     {
-        $this->told++;
-        app(ShopOutbox::class)->record(new ShopEvent(
-            domain: OdooDomain::Invoicing,
-            name: $name,
-            of: new LocalRef(type: 'order', id: (string) $order, version: (string) $this->told),
-            storefrontCountry: 'SA',
-            legalEntityId: 1,
-        ));
+        app(RecordsMoney::class)->askAgain(orderId: $order);
         app(TellingRun::class)->run();
     }
 

@@ -126,7 +126,7 @@ class APaymentIsToldOnceAndSetAgainstItsInvoicesTest extends TestCase
         ]);
         $this->sold(lines: [['price' => 50, 'tax' => 5]], as: ['order_amount' => 110, 'edit_return_amount' => 55, 'total_tax_amount' => 5, 'payment_method' => 'myfatoorah']);
         $this->tell();
-        $this->tell('order.cancelled');
+        $this->tell();
 
         $this->assertMoney('55', $this->theOnly('account.move')['amount_total']);
         $this->assertMoney('0', $this->theOnly('account.move')['amount_residual']);

@@ -132,7 +132,7 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
         $this->odoo->nextWrites = ['lost_after', 'lost_after'];
 
         for ($time = 0; $time < 10; $time++) {
-            $this->tell(name: $time % 2 === 0 ? 'order.paid' : 'order.delivered');
+            $this->tell();
         }
 
         $this->assertSame('posted', $this->theOnly('account.move')['state']);
