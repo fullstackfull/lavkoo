@@ -33,11 +33,18 @@ All of `app/Services/Geography/Matching` is tested in `tests/Feature/Geography/M
 ## Decisions taken here, all of them reversible
 
 - A new scope has the list key `scope:<id>`. Torod's scope reads the list that already stood, so the old matching page and the centre show the same links.
-- Until the part "Directory" has its tables, `PlacesOfTheAddressBook` answers `FindsPlaces` from `address_cities`. It is bound with `bindIf`, so a real one takes its place.
+- Links stand on the numbers of `address_cities` (a region as `PlacesToLink::numberOfRegion()` gives it), as saved addresses and orders do. `geo_places.id` is another kind of number: read as one of ours it would name some other city. So the centre asks `PlacesOfTheAddressBook` and never what answers `FindsPlaces`, and `ResolvesPlacesForCarriers::resolve()` takes a `city_id` only. Linking places that are only in the directory needs a column of their own beside the links, not the same one.
+- Accounts are read by `CarrierAccounts`: a row of `integration_settings`, or the `account_book` a carrier names in `config/fulfillment.php`. A number means an account only together with its carrier.
 - The tabs "directory" and "import and coverage" appear when the routes `admin.geography.directory.index` and `admin.geography.import.index` exist.
 - A list that shrank to less than half is not believed.
 - A decision sends nothing: a held parcel goes on by `fulfillment:recover`, which stands already, with its own checks.
 - An employee who is restricted to some countries is refused here until the owner of `StaffIntegrationRoutes` writes a rule.
+
+## OTO
+
+`OtoPlaces` is read like every other list, by account and environment. A city has no number at OTO: it is linked by its name and its state, and answered in the three words OTO sent (`country`, `state`, `city`). Passed on the simulator, never seen at OTO.
+
+A parcel of OTO does not use these links yet: `OtoPlaces::linked()` reads `place_id` from the address of the order, and nothing writes it there. It has to read `city_id`. Until then OTO goes on by the same words, as it was built.
 
 ## What is not done
 
@@ -65,4 +72,4 @@ These guards are red on this branch until their owner adds the lines:
 
 ## First step for whoever goes on
 
-Run `tests/Feature/Geography/Matching`, then read `CarrierPlacesWork::goOn()`: it is the whole way of a scope in one method. Next comes the file upload, which needs the import of the part "Directory".
+Run `tests/Feature/Geography/Matching`, then read `CarrierPlacesWork::goOn()`: it is the whole way of a scope in one method. Next comes the upload of a carrier's file; the part "Directory" has the reading of files and columns for it (`Geography/Uploads`).

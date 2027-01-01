@@ -27,9 +27,10 @@ final class PlaceWriter
     {
         foreach (array_chunk($placeIds, 500) as $ids) {
             $names = DB::table('geo_place_names')->whereIn('place_id', $ids)->where('is_refused', false)->get(['place_id', 'name'])->groupBy('place_id');
+            $lent = $this->namesOfWhatIsOfferedAs($ids);
             $rows = [];
             foreach (DB::table('geo_places')->whereIn('id', $ids)->get(['id', 'country_code', 'name', 'status', 'is_selectable', 'weight']) as $place) {
-                $called = [$place->name, ...($names->get($place->id)?->pluck('name')->all() ?? [])];
+                $called = [$place->name, ...($names->get($place->id)?->pluck('name')->all() ?? []), ...($lent[(int) $place->id] ?? [])];
                 array_push($rows, ...PlaceKeys::rows(
                     placeId: (int) $place->id,
                     country: $place->country_code,
@@ -42,5 +43,21 @@ final class PlaceWriter
             DB::table('geo_place_keys')->whereIn('place_id', $ids)->delete();
             $this->insert('geo_place_keys', $rows);
         }
+    }
+
+    /**
+     * @param list<int> $divisionIds
+     * @return array<int, list<string>> the names of the towns each of them is offered for
+     */
+    private function namesOfWhatIsOfferedAs(array $divisionIds): array
+    {
+        $towns = DB::table('geo_places')->whereIn('offered_as_id', $divisionIds)->get(['id', 'offered_as_id', 'name']);
+        $names = DB::table('geo_place_names')->whereIn('place_id', $towns->pluck('id'))->where('is_refused', false)->get(['place_id', 'name'])->groupBy('place_id');
+        $lent = [];
+        foreach ($towns as $town) {
+            $lent[(int) $town->offered_as_id] = [...($lent[(int) $town->offered_as_id] ?? []), $town->name, ...($names->get($town->id)?->pluck('name')->all() ?? [])];
+        }
+
+        return $lent;
     }
 }

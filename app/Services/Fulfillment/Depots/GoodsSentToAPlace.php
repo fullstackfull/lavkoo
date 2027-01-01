@@ -77,9 +77,9 @@ class GoodsSentToAPlace
 
         $units = $sent->lines()->get()->groupBy('sku')->map(static fn (Collection $same, string|int $sku): array => ['sku' => (string) $sku, 'units' => (int) $same->sum('units')])->values()->all();
         $answer = $this->desks->goods($place->provider)->announceGoods(
-            $this->desks->account($place->provider, $place->account_key), $place->code, $direction === CarrierGoodsSent::IN, $reference, $waybill, $day?->format('Y-m-d'), $units,
+            $this->desks->account($place->provider, $place->account_key), $place->place_code, $direction === CarrierGoodsSent::IN, $reference, $waybill, $day?->format('Y-m-d'), $units,
         );
-        $sent->fill(['state' => $answer->state, 'external_id' => $answer->reference, 'answer' => $answer->message, 'closed_at' => $answer->state === StateOfAnAsk::Refused ? now() : null])->save();
+        $sent->fill(['state' => $answer->state, 'external_key' => $answer->reference, 'answer' => $answer->message, 'closed_at' => $answer->state === StateOfAnAsk::Refused ? now() : null])->save();
         $this->audit->record(action: 'carrier_goods.announced', subject: $sent, after: $sent->getAttributes());
 
         return $sent;

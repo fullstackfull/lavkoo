@@ -3,7 +3,6 @@
 namespace App\Services\Geography\Matching;
 
 use App\Models\CarrierPlaceScope;
-use App\Models\IntegrationSetting;
 use App\Services\AuditLogger;
 use App\Services\Geography\Contracts\ReadsAStandingList;
 use App\Services\Geography\Data\CarrierScope;
@@ -15,7 +14,7 @@ final readonly class CarrierScopes
 {
     public const LIVE = 'live';
 
-    public function __construct(private CarrierLists $carriers, private AuditLogger $audit)
+    public function __construct(private CarrierLists $carriers, private CarrierAccounts $accounts, private AuditLogger $audit)
     {
     }
 
@@ -44,9 +43,10 @@ final readonly class CarrierScopes
         $known = CarrierPlaceScope::query()->get(['carrier', 'account_id', 'environment', 'country'])
             ->map(static fn (CarrierPlaceScope $scope): string => implode('|', [$scope->carrier, $scope->account_id, $scope->environment, $scope->country]))->flip();
 
-        return IntegrationSetting::query()->whereIn('provider', array_keys($this->carriers->all()))->where('enabled', true)->orderBy('id')->get()
-            ->flatMap(fn (IntegrationSetting $account): array => array_map(
-                fn (string $country): CarrierScope => new CarrierScope(carrier: (string) $account->provider, accountId: (int) $account->id, environment: self::environmentOf($account), country: $country),
+        return collect(array_keys($this->carriers->all()))
+            ->flatMap(fn (string $carrier): array => $this->accounts->of($carrier)->where('isEnabled', true)->values()->all())
+            ->flatMap(fn (AccountOfACarrier $account): array => array_map(
+                static fn (string $country): CarrierScope => new CarrierScope(carrier: $account->carrier, accountId: $account->id, environment: $account->environment, country: $country),
                 $this->countriesOf($account),
             ))
             ->reject(static fn (CarrierScope $scope): bool => $known->has(implode('|', [$scope->carrier, $scope->accountId, $scope->environment, $scope->country])))
@@ -84,33 +84,18 @@ final readonly class CarrierScopes
         $this->audit->record(action: 'carrier_place_scope.closed', subject: ['type' => 'carrier_place_scope', 'id' => $scope->id], after: $this->summary($scope), country: $scope->country);
     }
 
-    /** Tells the account behind a number from another one that was put in its place, without a secret going into it. Null where the account is gone. */
+    /** Null where the account is gone. */
     public function markOf(CarrierPlaceScope $scope): ?string
     {
-        $account = IntegrationSetting::query()->where('provider', $scope->carrier)->find($scope->account_id);
-        if ($account === null) {
-            return null;
-        }
-
-        $named = array_intersect_key((array) $account->settings, array_flip((array) config('carrier_places.settings_that_name_an_account')));
-        ksort($named);
-
-        return hash('sha256', (string) json_encode([(string) $account->base_url, array_map(static fn (mixed $value): string => is_scalar($value) ? trim((string) $value) : '', $named)]));
-    }
-
-    public static function environmentOf(IntegrationSetting $account): string
-    {
-        $named = ((array) $account->settings)['environment'] ?? null;
-
-        return is_string($named) && preg_match('/^[a-z_]{1,16}$/', $named) === 1 ? $named : self::LIVE;
+        return $this->accounts->find(carrier: $scope->carrier, id: $scope->account_id)?->mark();
     }
 
     /** @return list<string> */
-    private function countriesOf(IntegrationSetting $account): array
+    private function countriesOf(AccountOfACarrier $account): array
     {
         $open = StorefrontResolver::fromConfig()->countriesOffered();
 
-        return (string) $account->country === '' ? $open : array_values(array_unique([(string) $account->country, ...$open]));
+        return $account->country === '' ? $open : array_values(array_unique([$account->country, ...$open]));
     }
 
     /** @return array<string, mixed> */

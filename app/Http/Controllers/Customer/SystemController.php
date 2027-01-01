@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ShippingMethod;
 use App\Services\Shipping\ChosenShippingMethod;
 use App\Services\Shipping\DestinationShippingCost;
+use App\Services\Shipping\ShippingOfAChangedAddress;
 use Illuminate\Support\Facades\Schema;
 use App\Models\CartShipping;
 use App\Services\Address\StorefrontAddressService;
@@ -304,6 +305,7 @@ class SystemController extends Controller
 
         session()->put('address_id', $addressId);
         session()->put('billing_address_id', $billingAddressId);
+        app(ShippingOfAChangedAddress::class)->workOutAgain(cartGroupIds: CartManager::get_cart_group_ids(type: 'checked'), addressId: $addressId);
 
         if ($newCustomerAddress !== null) {
             $newCustomerRegister = self::getRegisterNewCustomer(request: $request, address: $newCustomerAddress);

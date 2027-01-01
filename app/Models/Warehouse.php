@@ -15,7 +15,7 @@ class Warehouse extends Model
     public const STATUS_INACTIVE = 'inactive';
 
     protected $fillable = [
-        'seller_id', 'name', 'code', 'address', 'is_default', 'status', 'created_by', 'country_code', 'region_id', 'city_id',
+        'seller_id', 'name', 'code', 'address', 'is_default', 'status', 'created_by', 'country_code', 'region_id', 'city_id', 'geo_place_id',
     ];
 
     protected $casts = [
@@ -24,6 +24,7 @@ class Warehouse extends Model
         'created_by' => 'integer',
         'region_id' => 'integer',
         'city_id' => 'integer',
+        'geo_place_id' => 'integer',
     ];
 
     public function standsIn(): BelongsTo

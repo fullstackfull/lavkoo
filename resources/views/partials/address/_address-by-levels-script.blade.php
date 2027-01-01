@@ -297,10 +297,12 @@
                 }
 
                 function putAbove(place) {
-                    (place.path || []).forEach(function (above, index) {
+                    (place.path || []).forEach(function (above, at) {
+                        // What lies between two levels of the form is told in the path and has no box of its own.
+                        var index = form.levels.map(function (asked) { return asked.level; }).indexOf(above.level);
                         var held = levels[index] && levels[index].chooser.chosen();
                         if (held && held.id === null) { held.id = above.id; }
-                        if (levels[index] && (!held || held.id !== above.id)) { levels[index].chooser.put({id: above.id, name: above.name, level: above.level, region_id: place.region_id, path: place.path.slice(0, index)}); }
+                        if (levels[index] && (!held || held.id !== above.id)) { levels[index].chooser.put({id: above.id, name: above.name, level: above.level, region_id: place.region_id, path: place.path.slice(0, at)}); }
                     });
                 }
 
@@ -360,9 +362,9 @@
                 /** The saved address opens with its own place, by number, whether or not a page of a list would hold it. */
                 function open(saved) {
                     var last = levels.length - 1;
-                    if (!form.has_places || !saved || !saved.region) { return; }
-                    levels[0].chooser.put(saved.region);
-                    if (saved.city && last > 0) { levels[last].chooser.put(saved.city); }
+                    if (!form.has_places || !saved || !(saved.region || saved.city)) { return; }
+                    if (saved.region) { levels[0].chooser.put(saved.region); }
+                    if (saved.city && (last > 0 || !saved.region)) { levels[last].chooser.put(saved.city); }
                     if (!saved.place) { return; }
                     ask(root.getAttribute('data-places-url') + '/' + saved.place, {country: country ? country.value : 'SA'}).then(function (answer) {
                         var at = saved.city ? last : 0;

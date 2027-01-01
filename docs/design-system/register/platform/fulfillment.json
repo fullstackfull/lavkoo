@@ -8,7 +8,8 @@
         "tables": 1,
         "fields": 11,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Our products beside the company's own list, in four heaps that are also the filter; what only looks alike waits for a person; boxes and cartons under it."
     },
     "resources/views/admin-views/fulfillment/desk/money.blade.php": {
         "name": "Money",
@@ -23,7 +24,8 @@
         "tables": 2,
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The cash the company took at the doors on the night stage, beside what the bank says and the difference still open; under it what each shipment cost."
     },
     "resources/views/admin-views/fulfillment/desk/places.blade.php": {
         "name": "Places",
@@ -39,7 +41,8 @@
         "tables": 1,
         "fields": 14,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Every place the goods leave from as one line with whose count is true there and how its contract stands; under it the switches of the account, all off at first."
     },
     "resources/views/admin-views/fulfillment/desk/stock.blade.php": {
         "name": "Stock",
@@ -50,7 +53,8 @@
         "tables": 1,
         "fields": 14,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One place at a time: what is free to sell stands first, then what explains it; changes without an answer stand above, goods on their way below."
     },
     "resources/views/admin-views/fulfillment/fulfillment-show.blade.php": {
         "name": "Fulfillment: fulfillment show",

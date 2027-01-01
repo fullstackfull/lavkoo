@@ -98,6 +98,8 @@ class MoneyOfACarrier
                     'billed' => $billedSum,
                     'expected' => $expected->isEmpty() ? null : Money::sum($expected->pluck('amount')->all()),
                     'difference' => $billedSum === null || $wallet->isEmpty() ? null : $net->minus($billedSum),
+                    // Lines whose meaning its own words do not settle: shown, and counted in no other figure of the row.
+                    'unclear' => $same->whereIn('kind', [CarrierMoneyLine::UNCLEAR, CarrierMoneyLine::REVOKED])->count(),
                     'bill' => $billed->pluck('bill_number')->filter()->first(),
                     'carrier' => $same->pluck('carrier_name')->filter()->first(),
                 ];
@@ -139,8 +141,8 @@ class MoneyOfACarrier
         $parcel = $this->parcelOf($provider, $accountKey, $told['order_reference'] ?? null, $told['shipment_reference'] ?? null);
 
         return CarrierMoneyLine::query()->updateOrCreate(
-            ['provider' => $provider, 'account_key' => $accountKey, 'told_by' => $toldBy, 'external_id' => $told['external_id']],
-            array_diff_key($told, ['external_id' => 0]) + ['provider_fulfillment_id' => $parcel?->id, 'order_id' => $parcel?->order_id],
+            ['provider' => $provider, 'account_key' => $accountKey, 'told_by' => $toldBy, 'external_key' => $told['external_key']],
+            array_diff_key($told, ['external_key' => 0]) + ['provider_fulfillment_id' => $parcel?->id, 'order_id' => $parcel?->order_id],
         );
     }
 
@@ -151,7 +153,7 @@ class MoneyOfACarrier
      */
     private function keepMovement(string $provider, string $accountKey, array $told): void
     {
-        CarrierCashMovement::query()->updateOrCreate(['provider' => $provider, 'account_key' => $accountKey, 'external_id' => $told['external_id']], array_diff_key($told, ['external_id' => 0]));
+        CarrierCashMovement::query()->updateOrCreate(['provider' => $provider, 'account_key' => $accountKey, 'external_key' => $told['external_key']], array_diff_key($told, ['external_key' => 0]));
     }
 
     /** The one parcel of this very account these references name. Two that could be meant are none. */

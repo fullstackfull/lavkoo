@@ -46,7 +46,7 @@ class CountsToldToACarrier
             ->where('state', CarrierGood::MATCHED)->first() ?? throw new NotDone(translate('match_this_product_with_the_list_of_the_carrier_first'));
 
         $before = CarrierStockReading::query()->ofAccount($place->provider, $place->account_key)->where('scope', CarrierStockReading::PLACE)
-            ->where('place_code', $place->code)->where('sku', $good->sku)->first();
+            ->where('place_code', $place->place_code)->where('sku', $good->sku)->first();
         $last = CarrierStockWrite::query()->where('carrier_place_id', $place->id)->where('product_id', $productId)->where('variant_key', $variantKey)
             ->where('state', StateOfAnAsk::Done)->latest('id')->first();
         $isReadSince = $last !== null && $before?->read_at !== null && $before->read_at->gt($last->sent_at);
@@ -55,7 +55,7 @@ class CountsToldToACarrier
         }
 
         $write = $this->open($place, $good, $units, $before?->on_hand, $by);
-        $answer = $this->desks->goods($place->provider)->setStock($this->desks->account($place->provider, $place->account_key), $place->code, $good->sku, $units);
+        $answer = $this->desks->goods($place->provider)->setStock($this->desks->account($place->provider, $place->account_key), $place->place_code, $good->sku, $units);
         $write->fill([
             'state' => $answer->state, 'transaction_id' => $answer->reference, 'answer' => $answer->message,
             'open_key' => $answer->state->isOpen() ? $write->open_key : null, 'settled_at' => $answer->state->isOpen() ? null : now(),

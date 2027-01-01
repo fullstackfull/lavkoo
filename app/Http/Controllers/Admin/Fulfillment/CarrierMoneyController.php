@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Fulfillment;
 
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\CarrierCashMovement;
 use App\Models\CarrierMoneyLine;
 use App\Models\ProviderFulfillment;
@@ -24,7 +25,7 @@ class CarrierMoneyController extends CarrierDeskController
 
     public function __construct(private readonly MoneyOfACarrier $money, private readonly CashPaidOver $cash)
     {
-        parent::__construct();
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(Request $request): View
