@@ -25,6 +25,7 @@ use Illuminate\Support\Collection;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use App\Services\Payments\PaymentGatewayCatalog;
+use App\Services\Payments\PayPlans\PlansUnderAPrice;
 use App\Services\Profiles\ProfilesInTheApp;
 use App\Services\Storefront\MarketSupportTelephone;
 use App\Services\Storefront\MultiCountryMode;
@@ -343,6 +344,7 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
             // topped up with, and nothing but an order is ever paid later. Absent while paying later is off, which is how it ships.
             + $this->waysToPayLater($waysHere)
             + $this->whereTheWaysAreAskedFor($waysHere)
+            + app(PlansUnderAPrice::class)->toldToTheApps()
             // The kinds of people and shops with a page of their own. Absent while the app shows none, and then the app asks for none.
             + app(ProfilesInTheApp::class)->toldToTheApps()
             // And which features work here at this moment, as the page of the features in the panel has it, so that an app shows or hides them by one list.

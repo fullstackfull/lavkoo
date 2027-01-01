@@ -5,6 +5,7 @@ namespace App\Services\Payments\PayPlans;
 use App\Services\Payments\Bnpl\Plans\DemandsItsWidget;
 use App\Services\Payments\Bnpl\Plans\GivesPlans;
 use App\Services\Payments\Bnpl\Plans\PlanSources;
+use App\Services\Payments\Bnpl\Plans\PriceShown;
 use App\Services\Payments\Bnpl\Plans\ProviderWidget;
 use App\Services\Payments\Bnpl\Plans\WidgetDemand;
 use App\Services\Payments\Engine\Contracts\RoutesPayments;
@@ -38,6 +39,14 @@ final readonly class PlansUnderAPrice
     public function mayStandAt(string $place): bool
     {
         return $this->inForce->of(market: $this->sellers->marketServed())->content->showsAnythingAt(place: $place);
+    }
+
+    /** @return array{pay_plans?: array{product: bool, cart: bool}} where an app may ask for plans; absent in a shop that shows none, and then an app asks for nothing */
+    public function toldToTheApps(): array
+    {
+        $places = ['product' => $this->mayStandAt(place: PriceShown::PRODUCT), 'cart' => $this->mayStandAt(place: PriceShown::CART)];
+
+        return in_array(true, $places, true) ? ['pay_plans' => $places] : [];
     }
 
     /**
