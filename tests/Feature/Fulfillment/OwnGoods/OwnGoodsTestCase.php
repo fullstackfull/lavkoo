@@ -10,6 +10,7 @@ use App\Services\Fulfillment\ConfiguredProvider;
 use App\Services\Fulfillment\Depots\CarrierDesks;
 use App\Services\Fulfillment\Depots\NotDone;
 use App\Services\Fulfillment\OwnGoods\CarrierParcelSchema;
+use App\Services\Fulfillment\Providers\Direct\DirectSchema;
 use App\Services\Fulfillment\OwnGoods\FrozenDecision;
 use App\Services\Fulfillment\OwnGoods\ParcelPlan;
 use App\Services\Fulfillment\OwnGoods\ParcelsOfOwnGoods;
@@ -40,6 +41,7 @@ abstract class OwnGoodsTestCase extends OtoTestCase
             }
         }
         CarrierParcelSchema::flush();
+        DirectSchema::flush();
         $this->swift = SimulatedCarrier::declared(self::SWIFT);
         $this->hill = SimulatedCarrier::declared(self::HILL);
     }

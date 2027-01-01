@@ -31,6 +31,8 @@ All are off. They stand on the Places page of an account (`carrier_desks`): `mak
 - A statement read by the connector goes through `StatementsOfACarrier::keep()`, and then waits to be looked at like a file.
 - The goods of a parcel are `UnitsOfAnOrder::of($fulfillment)`; the booking reference is `CarrierParcel::$booking_reference` and never changes.
 
+Aramex and Mylerz came with a book of parcels of their own (`direct_parcels`, `DirectMoney`) before this one was there. It stands. What is free and what is left to collect is judged over all three books (`UnitsOfAnOrder::everywhere()`), and the steps, the clearance and the four facts of this part read only the shared one. Moving them over is one decision for all connectors; until then their returns, pickups and files are worked at their own desk. With two companies on one order, cash is collected by both only where `fulfillment.cod.allow_mixed` is on and both accounts are verified; Aramex and Mylerz follow that too now.
+
 ## For who decides and who draws
 
 - `ParcelsOfOwnGoods::make(ParcelPlan)` takes the answer of `DecidesWhoShips` through `FrozenDecision::of()`. Nothing calls it from an order by itself: the decision still answers "as before", so no order changes its way today.

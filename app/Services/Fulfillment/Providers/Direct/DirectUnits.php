@@ -7,7 +7,7 @@ use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
 use Illuminate\Support\Collection;
 
-/** The same units and the same rule as for the platform, seen from the other side: what the platform holds is not free here. */
+/** The same units and the same rule as for every other carrier, seen from the other side: what they hold is not free here. */
 class DirectUnits extends UnitsOfAnOrder
 {
     public function inParcels(int $orderId): Collection

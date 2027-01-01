@@ -9,9 +9,9 @@ use App\Models\OtoParcel;
 use App\Models\OtoParcelUnit;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
+use App\Services\Fulfillment\Providers\Direct\DirectHolds;
 use App\Services\Fulfillment\Providers\Oto\OtoAccounts;
 use App\Services\Fulfillment\Providers\Oto\OtoSchema;
-use App\Services\Fulfillment\Providers\Direct\DirectHolds;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -24,8 +24,8 @@ use Illuminate\Support\Facades\DB;
  * order is closed at OTO too: an order left open there could still be sent from its panel. One that was lost or came back to the sender still holds
  * them, and what goes out again for it is a replacement that names it.
  *
- * OTO keeps the units of its parcels in a book of its own, and every other carrier of the shop's goods shares one. Both are read here as one, so a unit that
- * goes out through the platform cannot also go out directly, nor the other way round.
+ * OTO keeps the units of its parcels in a book of its own, Aramex and Mylerz in another, and every other carrier of the shop's goods shares one. What is
+ * free is judged over all of them, so a unit that goes out one way cannot also go out another.
  */
 class UnitsOfAnOrder
 {
@@ -75,6 +75,18 @@ class UnitsOfAnOrder
         return $this->throughOto($orderId)->toBase()->concat($this->throughOthers($orderId));
     }
 
+    /** What is in a parcel of a book that is not read by {@see inParcels}: a unit has one parcel, whichever way it travels. */
+    public function heldElsewhere(int $orderId): Collection
+    {
+        return DirectHolds::of($orderId);
+    }
+
+    /** Every unit that is in a parcel, here or there. */
+    public function everywhere(int $orderId): Collection
+    {
+        return $this->inParcels($orderId)->toBase()->concat($this->heldElsewhere($orderId));
+    }
+
     /** @return Collection<int, OtoParcelUnit|CarrierParcelUnit> */
     public function of(ProviderFulfillment $shipment): Collection
     {
@@ -96,18 +108,6 @@ class UnitsOfAnOrder
             ->where(static fn (Builder $holds): Builder => $holds->where('provider_fulfillments.status', '!=', FulfillmentStatus::Cancelled->value)
                 ->orWhereIn('oto_parcels.order_state', [OtoParcel::ASKED, OtoParcel::MADE]))
             ->get(['oto_parcel_units.*']);
-    }
-
-    /** What a carrier without this platform between holds of the order: a unit has one parcel, whichever way it travels. */
-    public function heldElsewhere(int $orderId): Collection
-    {
-        return DirectHolds::of($orderId);
-    }
-
-    /** Every unit that is in a parcel, here or there. */
-    public function everywhere(int $orderId): Collection
-    {
-        return $this->inParcels($orderId)->toBase()->concat($this->heldElsewhere($orderId));
     }
 
     /** @return Collection<int, CarrierParcelUnit> */
