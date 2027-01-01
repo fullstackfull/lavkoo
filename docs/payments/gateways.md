@@ -82,6 +82,7 @@ Shops are written together where their rows are the same. The first group is the
 | `worldpay` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
 | `xendit` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
 | `cinetpay` | name_only |  |  |  |  |  |  |  |  |  |  |  | currencies written down |
+| `asiapay, connector` | connected | yes | yes | yes | yes |  |  | yes |  |  | yes | yes | the engine |
 | `deema, connector` | connected | yes | yes | yes | yes |  |  | yes | yes |  | yes | yes | the engine |
 | `fawrypay, connector` | connected | yes | yes | yes | yes |  |  | yes | yes |  | yes | yes | the engine |
 | `madfu, connector` | connected | yes | yes | yes |  |  |  |  |  |  | yes | yes | the engine |
@@ -92,6 +93,7 @@ Shops are written together where their rows are the same. The first group is the
 | `tabby, connector` | connected | yes | yes | yes | yes | yes | yes |  |  |  | yes | yes | the engine |
 | `taly, connector` | connected | yes |  |  | yes |  |  | yes | yes |  | yes | yes | the engine |
 | `tamara, connector` | connected | yes | yes | yes | yes | yes | yes |  |  |  | yes | yes | the engine |
+| `wayl, connector` | connected | yes | yes | yes | yes |  |  | yes | yes | yes | yes | yes | the engine |
 | `ziina, connector` | connected | yes | yes |  | yes |  |  | yes | yes | yes | yes | yes | the engine |
 | `cash_on_delivery` | manual |  |  |  |  |  |  |  |  |  |  |  |  |
 | `offline_payment` | manual |  |  |  |  |  |  |  |  |  |  |  |  |

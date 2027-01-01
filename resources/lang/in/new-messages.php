@@ -16953,7 +16953,7 @@ return [
 	'kashier_check_passed_the_first_payment_proves_the_rest' => 'Kashier ने गुप्त कुंजी स्वीकार की। व्यापारी संख्या और भुगतान एपीआई कुंजी पहले भुगतान से साबित होंगी।',
 	'kashier_check_key_refused' => 'Kashier ने गुप्त कुंजी अस्वीकार की। देखें कि वह चालू है, लेनदेन पढ़ सकती है और इस सर्वर के पते को अनुमति है',
 	'kashier_check_no_answer' => 'Kashier ने जवाब नहीं दिया। थोड़ी देर बाद फिर कोशिश करें',
-	'asiapay' => 'AsiaPay',
+	'pay_with_asiapay' => 'AsiaPay से भुगतान',
 	'asiapay_merchant_code' => 'व्यापारी कोड',
 	'asiapay_app_id' => 'ऐप आईडी',
 	'asiapay_app_key' => 'ऐप कुंजी',

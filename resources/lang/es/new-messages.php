@@ -24278,7 +24278,7 @@ return [
 	'kashier_check_passed_the_first_payment_proves_the_rest' => 'Kashier aceptó la clave secreta. El primer pago demuestra el número de comercio y la clave API de pago.',
 	'kashier_check_key_refused' => 'Kashier rechazó la clave secreta. Compruebe que está activa, que puede leer transacciones y que la dirección de este servidor está permitida',
 	'kashier_check_no_answer' => 'Kashier no respondió. Inténtelo de nuevo en unos minutos',
-	'asiapay' => 'AsiaPay',
+	'pay_with_asiapay' => 'Pagar con AsiaPay',
 	'asiapay_merchant_code' => 'Código de comercio',
 	'asiapay_app_id' => 'ID de la aplicación',
 	'asiapay_app_key' => 'Clave de la aplicación',

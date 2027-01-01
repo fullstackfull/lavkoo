@@ -17102,7 +17102,7 @@ return [
 	'kashier_check_passed_the_first_payment_proves_the_rest' => 'Kashier গোপন কী গ্রহণ করেছে। মার্চেন্ট নম্বর ও পেমেন্ট এপিআই কী প্রমাণ হবে প্রথম পেমেন্টে।',
 	'kashier_check_key_refused' => 'Kashier গোপন কী প্রত্যাখ্যান করেছে। দেখুন সেটি চালু আছে কি না, লেনদেন পড়তে পারে কি না, আর এই সার্ভারের ঠিকানা অনুমোদিত কি না',
 	'kashier_check_no_answer' => 'Kashier উত্তর দেয়নি। একটু পরে আবার চেষ্টা করুন',
-	'asiapay' => 'AsiaPay',
+	'pay_with_asiapay' => 'AsiaPay দিয়ে পেমেন্ট',
 	'asiapay_merchant_code' => 'মার্চেন্ট কোড',
 	'asiapay_app_id' => 'অ্যাপ আইডি',
 	'asiapay_app_key' => 'অ্যাপ কী',

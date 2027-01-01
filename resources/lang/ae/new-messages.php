@@ -34624,7 +34624,7 @@ return [
 	'kashier_check_passed_the_first_payment_proves_the_rest' => 'قبلت Kashier المفتاح السري. أما رقم التاجر ومفتاح الدفع فتثبتهما أول دفعة.',
 	'kashier_check_key_refused' => 'رفضت Kashier المفتاح السري. تأكد أنه مفعّل، وأن له صلاحية قراءة العمليات، وأن عنوان هذا الخادم مسموح',
 	'kashier_check_no_answer' => 'لم تردّ Kashier. حاول بعد قليل',
-	'asiapay' => 'AsiaPay',
+	'pay_with_asiapay' => 'الدفع عبر AsiaPay',
 	'asiapay_merchant_code' => 'رمز التاجر',
 	'asiapay_app_id' => 'رقم التطبيق (App ID)',
 	'asiapay_app_key' => 'مفتاح التطبيق (App Key)',

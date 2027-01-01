@@ -48,7 +48,7 @@ final class AsiaPayConnector implements PaymentConnector
     {
         return new GatewayDescription(
             key: self::KEY,
-            words: 'asiapay',
+            words: 'pay_with_asiapay',
             standing: GatewayStanding::CONNECTED,
             capabilities: [
                 PaymentCapability::START,
@@ -155,7 +155,7 @@ final class AsiaPayConnector implements PaymentConnector
             order: $order,
             number: AsiaPayReference::of(id: $idempotencyKey),
             // What a person wrote is not sent: it may name the customer.
-            reason: translate('refund'),
+            reason: translate('money_given_back'),
         );
         $said = self::contentOf(reply: $reply);
 

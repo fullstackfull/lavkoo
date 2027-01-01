@@ -70862,6 +70862,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 
 | File | Key | Text |
 |---|---|---|
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `pay_with_asiapay` | الدفع عبر AsiaPay |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_merchant_code` | رمز التاجر |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_app_id` | رقم التطبيق (App ID) |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `asiapay_app_key` | مفتاح التطبيق (App Key) |

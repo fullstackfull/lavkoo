@@ -27752,7 +27752,7 @@ return [
 	'kashier_check_passed_the_first_payment_proves_the_rest' => 'Kashier accepted the secret key. The first payment proves the merchant number and the payment API key.',
 	'kashier_check_key_refused' => 'Kashier refused the secret key. Check that it is on, that it may read transactions, and that the address of this server is allowed',
 	'kashier_check_no_answer' => 'Kashier did not answer. Try again in a little while',
-	'asiapay' => 'AsiaPay',
+	'pay_with_asiapay' => 'Pay with AsiaPay',
 	'asiapay_merchant_code' => 'Merchant code',
 	'asiapay_app_id' => 'App ID',
 	'asiapay_app_key' => 'App key',
