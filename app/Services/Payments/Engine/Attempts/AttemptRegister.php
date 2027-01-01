@@ -72,6 +72,7 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
         private readonly CountsTheUnits $units,
         private readonly TellsOfMoney $tells,
         private readonly WhatAnAccountOpens $accountOpens,
+        private readonly KeepsTheGoodsForACode $goods,
     ) {
     }
 
@@ -161,8 +162,10 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
             $this->write(attemptId: $attemptId, answer: $answer, kind: $kind);
         }
         $this->carriesOut->whatWaits(attemptId: $attemptId);
+        $attempt = PaymentAttempt::query()->findOrFail($attemptId);
+        $this->goods->letGoWhenOver(attempt: $attempt);
 
-        return PaymentAttempt::query()->findOrFail($attemptId)->toAttempt();
+        return $attempt->toAttempt();
     }
 
     /**
@@ -177,9 +180,12 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
             if ($attempt->state !== PaymentState::CREATED
                 || $attempt->held_until?->isPast()
                 || $this->inTheWayOf(attempt: $attempt, others: $others) !== null
+                || $this->collected->isForNothing(attempt: $attempt)
                 || isset($this->stops->standingIn(market: $attempt->market)[$attempt->gateway])) {
                 return false;
             }
+
+            $this->goods->keep(attempt: $attempt);
 
             return $attempt->forceFill(['state' => PaymentState::SENT, 'sent_at' => now()])->save();
         }, self::DEADLOCKS_TRIED_AGAIN);
@@ -242,6 +248,7 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
             $attempt->heard_at = now();
             $attempt->kept = [...($attempt->kept ?? []), ...$answer->keep];
             $this->keepWhatIsShown(attempt: $attempt, shown: $answer->shown);
+            $this->goods->notLongerThanTheCode(attempt: $attempt);
             $this->forgetThePayer(attempt: $attempt);
             if ($attempt->state->isMoneyTaken()) {
                 $this->lookAtMoneyAfterMoney(attempt: $attempt, answer: $answer);
@@ -267,7 +274,24 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
                 return;
             }
             $attempt->state = $this->after(attempt: $attempt, said: $answer->state);
+            $this->closeWhatStayedOpen(attempt: $attempt);
             $attempt->save();
+        }, self::DEADLOCKS_TRIED_AGAIN);
+    }
+
+    /**
+     * Its order was cancelled, and the provider did not end it or nobody knows whether it did. It stays open and goes on being asked about, and a person is
+     * told once that the customer can still pay.
+     */
+    public function stayedOpen(string $attemptId): void
+    {
+        DB::transaction(function () use ($attemptId): void {
+            $attempt = PaymentAttempt::query()->lockForUpdate()->findOrFail($attemptId);
+            if ($attempt->raised !== null || !in_array($attempt->state, self::OPEN, true)) {
+                return;
+            }
+            $attempt->forceFill(['raised' => AttemptRaised::OPEN_AFTER_THE_ORDER_WAS_CANCELLED])->save();
+            $this->followUps->orderWasNotBuilt(payment: PaymentRequest::query()->findOrFail($attempt->payment_request_id), why: PaymentFollowUps::STILL_OPEN_AT_THE_GATEWAY);
         }, self::DEADLOCKS_TRIED_AGAIN);
     }
 
@@ -404,12 +428,20 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
     /** The connector has an answer it could not compare, and says why. It may be money, so an attempt that ended is shown as well and stays ended. */
     private function showAPerson(PaymentAttempt $attempt): void
     {
-        $isNews = $attempt->raised === null;
-        $attempt->raised ??= AttemptRaised::IN_REVIEW_AT_THE_GATEWAY;
+        $isNews = in_array($attempt->raised, [null, AttemptRaised::OPEN_AFTER_THE_ORDER_WAS_CANCELLED], true);
+        $attempt->raised = $isNews ? AttemptRaised::IN_REVIEW_AT_THE_GATEWAY : $attempt->raised;
         $attempt->state = in_array($attempt->state, self::OPEN, true) ? PaymentState::IN_REVIEW : $attempt->state;
         $attempt->save();
         if ($isNews) {
             $this->list(attempt: $attempt);
+        }
+    }
+
+    private function closeWhatStayedOpen(PaymentAttempt $attempt): void
+    {
+        if ($attempt->raised === AttemptRaised::OPEN_AFTER_THE_ORDER_WAS_CANCELLED && !in_array($attempt->state, self::OPEN, true)) {
+            $attempt->raised = null;
+            $this->followUps->closeWhatIsCarriedOut(payment: PaymentRequest::query()->findOrFail($attempt->payment_request_id));
         }
     }
 

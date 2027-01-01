@@ -3065,6 +3065,30 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_08_01_100900_keep_the_goods_for_a_code_as_long_as_the_shop_says": {
+        "creates": [],
+        "adds": [
+            "hold_hours",
+            "attempt_id"
+        ],
+        "relies_on": {
+            "checkout_holds": [],
+            "payment_account_ways": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_08_01_100950_name_who_agreed_to_what_a_gateway_proved": {
+        "creates": [],
+        "adds": [
+            "approved_by"
+        ],
+        "relies_on": {
+            "payment_gateway_abilities": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_08_02_100000_create_the_drafts_of_the_payment_settings": {
         "creates": [
             "payment_settings_drafts",

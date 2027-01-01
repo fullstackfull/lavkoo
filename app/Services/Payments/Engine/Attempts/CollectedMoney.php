@@ -24,7 +24,9 @@ final class CollectedMoney
 {
     public const WAITS = 'waits';
 
-    private const ORDER_THAT_WILL_NOT_BE_SENT = ['canceled', 'cancelled', 'failed', 'returned'];
+    private const CANCELLED = ['canceled', 'cancelled'];
+
+    private const ORDER_THAT_WILL_NOT_BE_SENT = [...self::CANCELLED, 'failed', 'returned'];
 
     private const FOLLOW_UPS = [
         AttemptRaised::COLLECTED_TWICE->value => PaymentFollowUps::PAID_FOR_ALREADY,
@@ -104,6 +106,24 @@ final class CollectedMoney
             $attempt->held_until !== null && $attempt->held_until < now() => AttemptRaised::AFTER_THE_HOLD_ENDED,
             default => null,
         };
+    }
+
+    /** Nothing more is to be taken for it: every order it pays for was cancelled. */
+    public function isForNothing(PaymentAttempt $attempt): bool
+    {
+        if ($attempt->order_id === null && $attempt->order_group_id === null) {
+            return false;
+        }
+        $standing = DB::table('orders')
+            ->when($attempt->order_id !== null, static fn ($one) => $one->where('id', $attempt->order_id), static fn ($all) => $all->where('order_group_id', $attempt->order_group_id))
+            ->pluck('order_status');
+
+        return $standing->isNotEmpty() && $standing->diff(self::CANCELLED)->isEmpty();
+    }
+
+    public static function isCancelled(string $status): bool
+    {
+        return in_array($status, self::CANCELLED, true);
     }
 
     private function willNotBeSent(int $orderId): bool

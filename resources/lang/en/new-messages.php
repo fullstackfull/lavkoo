@@ -27414,4 +27414,10 @@ return [
 	'paymob_mylo_integration_number' => 'Integration number for instalments with Mylo',
 	'paymob_number_of_a_way_of_egypt_is_in_settings_payment_integrations' => 'For an account in Egypt only. In the Paymob dashboard: Settings, Payment Integrations. Leave what you do not offer empty. Where the number differs by currency write: EGP 123, USD 456',
 	'paymob_check_integration_not_readable' => 'One of the integration numbers cannot be read. Write the number alone, or: EGP 123, USD 456',
+	'the_order_was_cancelled_and_its_payment_is_still_open_at_the_gateway' => 'The order was cancelled, but the customer can still pay for it: the payment could not be ended at the gateway. End it on the gateway\'s site',
+	'the_gateway_did_not_end_this_payment_so_it_can_still_be_paid_there' => 'The gateway did not end this payment, so the customer can still pay it there. End it here only if the customer should be able to pay another way all the same',
+	'write_from_1_to_720_hours_for_keeping_the_goods' => 'Write a whole number of hours from 1 to 720 for keeping the goods, or leave it empty',
+	'hours_the_goods_are_kept_for_a_payment_code' => 'Hours the goods are kept for a payment code',
+	'goods_kept_for_a_payment_code_cannot_be_sold_to_anybody_else_meanwhile' => 'Until the customer pays, nobody else can buy these goods. Many unpaid codes can make a product look sold out. Goods are never kept longer than the code can be paid. Leave it empty to keep them for the minutes of the whole shop',
+	'goods_are_kept_for_hours_only_where_the_customer_may_pay_later' => 'Goods can be kept for hours only for a way the customer may pay later, such as a payment code',
 ];
