@@ -213,4 +213,19 @@ class FakeOdooServerTest extends TestCase
         $this->assertSame([], $other->rows('sale.order'));
         $this->assertNotSame($other->rows('res.company')[0]['create_date'], $this->fakeOdoo->rows('res.company')[0]['create_date']);
     }
+
+    #[DataProvider('releasesOfOdoo')]
+    public function test_what_a_reader_of_the_catalogue_and_of_the_shelves_asks_is_answered(string $release): void
+    {
+        $this->stand($release);
+        $here = $this->fakeOdoo->where();
+        $odoo = app(ReadsOdoo::class);
+        $unit = iterator_to_array($odoo->all($this->scope, 'uom.uom', [['name', '=', 'Units']], ['factor']), false)[0];
+        $this->assertEquals(1, $unit->values['factor']);
+        $this->assertSame('kg', $odoo->one($this->scope, new RemoteRef(model: 'product.product', id: $here['products']['lipstick_variants'][0]), ['weight_uom_name'])->values['weight_uom_name']);
+
+        ['north' => $shelf, 'gulf' => $another] = $here['stock_locations'];
+        $this->assertSame([1, 0], [$odoo->count($this->scope, 'stock.location', [['id', '=', $shelf], ['id', 'child_of', [$shelf]]]), $odoo->count($this->scope, 'stock.location', [['id', '=', $another], ['id', 'child_of', [$shelf]]])]);
+        $this->assertLessThanOrEqual(gmdate('Y-m-d H:i:s'), $this->fakeOdoo->rows('product.template', [])[0]['write_date'], 'what the lab starts with is not of the future, whatever zone the shop is in');
+    }
 }
