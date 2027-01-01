@@ -78,3 +78,20 @@ What reaches no stream, and why:
 | items of a comparison | each compares records that have events of their own |
 
 A statement of a carrier could also be read in three places: at its desk, in the file desk of the carriers without a connection, and in the sheet of the companies goods are entrusted to. Only the desk books a fee or counts cash. Where an account has `takes_statements` on, the other two turn its statement away and say where it is read; with the switch off, which is how it stands everywhere, they work as before.
+
+## 6. One basket, one price on every paper
+
+`OneBasketHasOnePriceOnEveryPaperTest` takes one basket through the whole road: goods at the price of a group, goods of the shop and of a seller, two rates of tax, an invitation and a delivery that is free over an amount. The seller, the units, the price and the tax are asked of the basket of the payment, of the orders, of the units in a parcel, of the invoice and the sale for Odoo, and of the question about the tax.
+
+They did not agree. Four readers each had their own way to lay the discount of an order on its lines:
+
+| Reader | What it did |
+|---|---|
+| the invoice for Odoo | took a delivery that was free off the goods, and read a percentage of a cashier as an amount |
+| the sale for Odoo | took an invitation off after the tax, while the basket takes it off before |
+| the question about the tax | took the shares of a refund, which weigh each line with its tax; with two rates no line had the price of the invoice, and the invoice waited for good |
+| the running costs | read a percentage of a cashier as an amount |
+
+`DiscountsOfAnOrder` is the one place now, and it does what the basket does: coupon, invitation and the discount of a cashier lie on the goods in the shares of their cost after their own discount; a free delivery lies on the delivery. The question about the tax takes its amounts from the lines of the invoice, to the last unit.
+
+Not changed: what a refund of one line of several rates offers is still weighed with the tax, as it was before these parts. The value a parcel names for its goods is the price before the discounts of the whole order; its cash and its total are those of the order.

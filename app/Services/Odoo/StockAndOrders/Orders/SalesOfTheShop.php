@@ -9,6 +9,7 @@ use App\Models\ExternalOrderMapping;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
 use App\Services\OperationalCosts\Support\Money;
+use App\Services\Orders\DiscountsOfAnOrder;
 use App\Services\Orders\Reconciliation\OrderMoney;
 use App\Services\Storefront\OrderLegalEntitySnapshot;
 use App\Services\Storefront\OrderStorefrontSnapshot;
@@ -138,26 +139,15 @@ class SalesOfTheShop
     private function linesOf(object $order, Collection $details): array
     {
         $taxes = $this->taxes->of(order: $order, details: $details);
-        $lines = $net = $off = [];
+        $discounts = DiscountsOfAnOrder::of(order: $order, details: $details);
+        $lines = $off = [];
         foreach ($details as $detail) {
             $taxesOfIt = $taxes->ofLine((int) $detail->id);
             $group = json_encode($taxesOfIt);
             $price = Money::of((string) $detail->price);
             $discount = Money::of((string) ($detail->discount ?? 0));
             $lines[] = new SaleLine(kind: SaleLine::GOODS, key: (string) $detail->id, quantity: (int) $detail->qty, unitPrice: $price, taxes: $taxesOfIt, productId: (int) $detail->product_id, variant: (string) $detail->variant, name: self::nameOf($detail));
-            $net[$group] = ($net[$group] ?? Money::zero())->plus($price->times((int) $detail->qty)->minus($discount));
-            $off[$group] = ($off[$group] ?? Money::zero())->plus($discount);
-        }
-
-        $goods = Money::sum($net);
-        $coupon = Money::of((string) ($order->discount_amount ?? 0));
-        $extra = Money::of((string) ($order->extra_discount ?? 0));
-        $isOffTheGoods = ($order->order_type ?? '') === 'POS';
-        if ($isOffTheGoods) {
-            $coupon = $coupon->plus(($order->extra_discount_type ?? '') === 'percent' ? $goods->minus($coupon)->percent($extra) : $extra);
-        }
-        foreach ($coupon->allocate($net) as $group => $share) {
-            $off[$group] = $off[$group]->plus($share);
+            $off[$group] = ($off[$group] ?? Money::zero())->plus($discount)->plus($discounts->offTheLine(line: (int) $detail->id));
         }
         foreach ($off as $group => $amount) {
             if (!$amount->isZero()) {
@@ -165,14 +155,9 @@ class SalesOfTheShop
             }
         }
 
-        $shipping = Money::of((string) ($order->shipping_cost ?? 0))->minus($isOffTheGoods ? 0 : $extra);
+        $shipping = Money::of((string) ($order->shipping_cost ?? 0))->minus($discounts->offTheDelivery);
         if (!$shipping->isZero()) {
             $lines[] = new SaleLine(kind: SaleLine::SHIPPING, key: SaleLine::SHIPPING, quantity: 1, unitPrice: $shipping, taxes: $taxes->ofShipping());
-        }
-        // Taken off after the tax was worked out, so there is none on it.
-        $invited = Money::of((string) ($order->refer_and_earn_discount ?? 0));
-        if (!$invited->isZero()) {
-            $lines[] = new SaleLine(kind: SaleLine::DISCOUNT, key: SaleLine::DISCOUNT . '-invited', quantity: 1, unitPrice: $invited->negated(), taxes: []);
         }
 
         return $lines;

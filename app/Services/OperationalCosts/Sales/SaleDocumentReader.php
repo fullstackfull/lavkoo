@@ -9,6 +9,7 @@ use App\Models\ExternalOrderMapping;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\OperationalCosts\Support\StockLocationResolver;
+use App\Services\Orders\DiscountsOfAnOrder;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -249,7 +250,7 @@ class SaleDocumentReader
         }
 
         $shipping = $convert($order->shipping_cost ?? 0);
-        $orderDiscounts = $convert($order->discount_amount ?? 0)->plus($convert($order->extra_discount ?? 0))->plus($convert($order->refer_and_earn_discount ?? 0));
+        $orderDiscounts = $convert(DiscountsOfAnOrder::of(order: $order, details: $details)->whole()->toStorage());
         $expectedTotal = $lineTotals->plus(($order->tax_model ?? 'exclude') === 'include' ? Money::zero() : $tax)->plus($shipping)->minus($orderDiscounts);
         $reportedTotal = $convert($order->order_amount ?? 0);
         // The platform's own total should equal what its lines, tax, shipping and discounts add up to. When it does not (an edited order, a
