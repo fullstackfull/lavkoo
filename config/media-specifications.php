@@ -130,6 +130,8 @@ return [
     'courier_statement' => ['kind' => 'file', 'for' => 'sheet_a_courier_sends_of_the_cash_it_took', 'largest' => 5120, 'formats' => ['csv', 'xlsx']],
     'channel_statement' => ['kind' => 'file', 'for' => 'statement_of_a_marketplace_a_gateway_or_a_carrier', 'largest' => 5120, 'formats' => ['csv', 'xlsx']],
     'bank_statement' => ['kind' => 'file', 'for' => 'lines_a_bank_gives_of_one_account', 'largest' => 5120, 'formats' => ['csv', 'xlsx']],
+    'expense_paper' => ['kind' => 'file', 'for' => 'bill_or_receipt_of_an_expense', 'largest' => 10240, 'formats' => ['jpg', 'jpeg', 'png', 'webp', 'pdf']],
+    'expense_sheet' => ['kind' => 'file', 'for' => 'sheet_of_expenses_to_bring_in', 'largest' => 2048, 'formats' => ['csv']],
     'theme_file' => ['kind' => 'file', 'for' => 'design_saved_from_another_store', 'largest' => 2048, 'formats' => ['json']],
     'profile_settings_file' => ['kind' => 'file', 'for' => 'settings_of_the_profiles_saved_from_another_store', 'largest' => 512, 'formats' => ['json']],
     'sitemap_file' => ['kind' => 'file', 'for' => 'map_of_the_website_for_search_engines', 'largest' => 'file', 'formats' => ['xml']],

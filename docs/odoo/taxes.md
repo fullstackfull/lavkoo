@@ -77,7 +77,7 @@ Read from its public source on the branches 17.0, 18.0 and 19.0, and asked of th
 | KWD: ten lines of 0.005 and 3 × 1.235, 10% on top | 3.820 and 0.382: the prices were cut to two decimals first | 3.755 and 0.381 | 3.755 and **0.376** |
 | A tax of another company | not answered, so it cannot be tied | the same | the same |
 
-**Verified on a test Odoo** 17.0 and 18.0 (XML-RPC) and 19.0 (JSON-2), on 2027-01-01, through the engine of the shop: reading taxes and positions, tying a rule, and the tax and net of five posted entries of each. Asked and answered there only by the simulator: hearing that a rate changed. Worked out here by line and by document, the basket of KWD comes to the same 0.381 and 0.376.
+**Verified on a test Odoo** 17.0 and 18.0 (XML-RPC) and 19.0 (JSON-2), on 2027-01-01, through the engine of the shop: reading taxes and positions, tying a rule, and the tax and net of five posted entries of each. Asked and answered there only by the simulator: hearing that a rate changed. **Passed on the simulator** of 17.0, 18.0 and 19.0 (`TheTaxOfAnInvoiceInOdooTest`): a decision goes into an invoice as `TaxesOfADocument` gives it, half comes back by a credit note, and both sides hold the same tax and net, on top of the price and inside it, and with three decimals. Worked out here by line and by document, the basket of KWD comes to the same 0.381 and 0.376.
 
 So the same basket has another tax after an upgrade to 19.0 if nobody looks at the setting. A tie compares the rounding of the company in Odoo with that of the rule, and one that differs carries nothing (`rounding`).
 
