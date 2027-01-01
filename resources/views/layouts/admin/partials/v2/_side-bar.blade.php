@@ -702,6 +702,7 @@
                     ['costs-profit', 'Profitability', 'admin.operational-costs.profit.index', 'admin/operational-costs/profit*'],
                     ['costs-reports', 'Cost_Reports', 'admin.operational-costs.reports.index', 'admin/operational-costs/reports*'],
                     ['costs-odoo', 'Odoo_Accounting', 'admin.accounting.odoo.index', 'admin/accounting/odoo*'],
+                    ...(app(\App\Services\Odoo\Channels\ChannelMoney::class)->keepsStatements() ? [['costs-settlements', 'what_the_channels_owe', 'admin.accounting.odoo.settlements.index', 'admin/accounting/odoo/settlements*']] : []),
                 ]];
             }
             if (\App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens()) {

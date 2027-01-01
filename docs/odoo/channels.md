@@ -1,0 +1,117 @@
+# Settlements of marketplaces, gateways and carriers, and the bank
+
+Part CHANNELS of [the work with Odoo](PROGRAM.md). Code in `app/Services/Odoo/Channels`, pages under `/admin/accounting/odoo/settlements`, tests in `tests/Feature/Odoo/Channels`. Everything is off until its switch is turned on, and nothing here calls a channel, a bank or Odoo by itself.
+
+## State
+
+| | |
+|---|---|
+| Stood before | Fees of Amazon and Trendyol read into the cost ledger; `ManualStatementImporter`, `ChargeOverlapMatcher`; statements of sellers and of gateways compared with orders |
+| Built | The four stages below, six templates, five pages and the preview, the bank book, a draft bill of fees, the reader of Odoo's bank lines, rows for the matching centre |
+| Passed on the simulator | The tests of this part, with invented files and invented Odoo answers |
+| Verified on a test Odoo | Nothing. The engine is not on `claude/odoo-base` yet; the classes are written against its contracts |
+| Not switched on in production | All of it |
+
+**Next:** join the engine, run `SettlementsAndOdooTest` against its real policy book and link book, then a test Odoo. **First step for whoever continues:** run `vendor/bin/phpunit tests/Feature/Odoo/Channels`, then compare each template with a real file of its channel and write the day into `StatementTemplates` (`checkedOn`).
+
+## The four stages
+
+1. **The sale in the channel**: a line of the statement with its order number (`channel_statement_lines`).
+2. **The statement** (`channel_statements`): opening balance, signed movements, closing balance, what is held. Every line has a kind (`MovementKind`) or stands aside.
+3. **The payout announced, then the money that arrived**: `channel_payouts` and its parts by statement; `channel_bank_lines` and `channel_bank_uses`, by which a line pays a payout, a fee, or is undone by another line.
+4. **The documents in Odoo**: found through the link book of the engine.
+
+1,000 sold, 100 returned, 90 commission, 30 fees and 50 held are 730 owed. When 720 arrive, 10 stay open; the 50 stay held and are no fee; the transfer is no sale.
+
+What holds always:
+
+- A line counts once. The same file under another name, in another order or as XLSX is the same file. Where a source numbers its statements, a line that is in two of them waits for a person; where it does not, only the new lines of an overlapping file are taken.
+- One fee told by the statement, the interface, a fee invoice and the bank counts once, in that order. Where they differ, the page says so and nothing is made equal.
+- An unknown label stands under no heading, and its statement cannot be approved until a person names it. The answer is kept for that source only.
+- Without a line of the bank for those days the state is "nothing shows it arrived", never "matched".
+- An amount alone ties nothing: it offers a payout, and a person decides.
+- A fee of the bank is written only from what the bank says. The rate and its day are frozen with the use, and the exchange difference stands apart from the fee.
+- What may mean two things (1,234 · 03/04/2027 · fees without a sign and nothing beside them) is refused with the reason.
+
+## Switches (all off)
+
+| Setting | What it opens |
+|---|---|
+| `ChannelMoney::STATEMENTS` | the pages and the statements |
+| `ChannelMoney::BANK` | the lines of the bank; needs the first |
+| `ChannelMoney::COSTS` | the fees of an approved statement go to the cost ledger, only where the connector does not read fees itself |
+
+## Register of the channels
+
+| Source | Ships | What can be read | State of the connector | Where there is none |
+|---|---|---|---|---|
+| Amazon | FBA, seller | settlement entries by interface; V2 flat file | ready to be tried | file |
+| Trendyol | channel, seller | account entries by interface; account export | ready to be tried | file |
+| noon | FBN, FBP | Statement Detail Report only; no interface for money was found that is permitted | by file | file |
+| Gateways | | settlement file | by file here; the gateway services of the shop stay as they are | file |
+| Carriers | | COD and fee statement | by file here; the carrier services stay as they are | file |
+| Any other marketplace | | one line for each movement | by file | the person names the columns |
+
+"Connected" is said only of an account whose last read of the money ended well and whose sign-in works. No account was called in this work, so none is called connected.
+
+**Not read.** `helpcenter.noon.partners`, `developers.trendyol.com` and `developer-docs.amazon.com` cannot be opened from the build machine. The names of the columns come from search summaries and from the code that stood; no template says it was checked, the page says so to the person, and a person can name the columns.
+
+## Towards Odoo
+
+Settings of the domain `settlements`, chosen for a scope: `document` (`draft_bill`), `partners`, `journal`, `products` by kind of fee, `tax_of_fees`, `bank_accounts` (journal => account here). While one is missing nothing is sent. The bill is a draft, asks for approval and holds fees only. Fees that go by the cost ledger are not billed a second time.
+
+Odoo 17, 18 and 19 post the entry of a bank statement line when the line is made (read in their source), so writing bank lines stays closed: they are only read.
+
+**Closed until the owner or the accountant decides:** the account of held amounts; whether sales of a marketplace are recorded by order or by statement; the tax of fees from abroad; the accounts of exchange differences and bank fees; what becomes of an open remainder such as the 10 above.
+
+## Decisions
+
+- Gateways and carriers are matching kinds of their own (`gateway_settlements`, `carrier_settlements`).
+- The tax of fees is shown and not handed to the cost ledger.
+- A bill is refused while a product or a tax is not chosen, rather than sent in part.
+- A line that came from a file and from Odoo waits for a person.
+- Bank lines that belong to nothing are shown on the page of the account and not given to the matching centre.
+- A file that waits for its preview is kept 24 hours, on the private disk, for the person who brought it.
+
+## Evidence pack (invented)
+
+`SettlementTestCase::A_WEEK` is the statement. `WhatIsOwedAndWhatArrivedTest` holds the figures worked by hand: one settlement over two transfers, one transfer for several, two currencies with a fee. `OneFeeToldBySeveralCountsOnceTest` holds one fee from four sides, for each channel.
+
+## Taken from Premier Dash
+
+Read at commit `96e71f5`; ideas only, no file copied and no dependency left.
+
+| There | Here | Why |
+|---|---|---|
+| `Connect/Adapters/AmazonSeller` | adapted in `StatementReader`, `StatementsFromTheInterface` | parts are used only when they add up; deferred money is left out |
+| `Connect/Adapters/TrendyolSeller` | adapted in `StatementTemplates` | moved = credit − debit, so two signs are one operation |
+| `Connect/Adapters/NoonOrder` | replaced by the template of the detail report | it reads orders, not money |
+| `Enterprise/Treasury` | adapted in `PayoutBook`, `WhereAPayoutStands` | states of a payout and its expected day |
+| `Fabric/Reconcile/AtTheBank` | adapted in `BankBook` | booked and not reversed is what arrived |
+| `Enterprise/Assurance/CameOnce` | adapted in `FeesOfAStatement`, unique keys of the tables | one effect however many tell of it; MySQL has no partial index, so `in_force` carries the key |
+
+## Lines proposed for the lists kept by hand
+
+These guards stay red until somebody who keeps the list agrees. `docs/gcc/table-ownership.json`, section `tables`:
+
+```json
+"channel_statement_sources": {"scope": "channel_account", "by": "account_id, legal_entity_id, storefront_country", "why": "Who sends the shop statements: one account, company, country and currency each."},
+"channel_statement_files": {"scope": "derived", "by": "source_id -> channel_statement_sources, or bank_account_id -> channel_bank_accounts", "why": "One file that was taken, of a source or of a bank account."},
+"channel_statements": {"scope": "derived", "by": "source_id -> channel_statement_sources", "why": "One statement of a source."},
+"channel_statement_lines": {"scope": "derived", "by": "source_id -> channel_statement_sources", "why": "One signed movement of a statement."},
+"channel_payouts": {"scope": "derived", "by": "source_id -> channel_statement_sources", "why": "One payout a source announced."},
+"channel_payout_parts": {"scope": "derived", "by": "payout_id -> channel_payouts", "why": "What of a payout is for which statement."},
+"channel_bank_accounts": {"scope": "legal_entity", "by": "legal_entity_id, storefront_country", "why": "An account of one company at its bank; only its last four signs are kept."},
+"channel_bank_lines": {"scope": "derived", "by": "bank_account_id -> channel_bank_accounts", "why": "One line the bank wrote."},
+"channel_bank_uses": {"scope": "derived", "by": "bank_line_id -> channel_bank_lines", "why": "What an amount of a line paid."}
+```
+
+| Guard | Line | Reason |
+|---|---|---|
+| `ACompanyIsWrittenFromItsCountryTest` SOURCES | `BankBook`, `SourcesOfStatements`, `StatementBook` | the company of the country by `LegalEntityRegistry`, that of the channel account, or that of the source |
+| the same, READS_ONLY | the other files it names | they compare or hide, and write none |
+| `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest` | the files it names, as the stored COUNTRY | money of a company belongs to a country, not to a second shop |
+| `EveryPersonalColumnOfACopyIsAnsweredForTest` | `bank_account_id`, `bank_line_id`, `bank_fee` as ids and an amount; `channel_statement_sources.identity` as a hash of ids | they name nobody. **`channel_bank_lines.description` and `reference` can hold a name and should be emptied by `PersonalDataScrub`** |
+| `PolicyRegistryLegalSeparationTest` | the three switches, group `finance` | off by default |
+| `SaudiRouteSurfaceTest`, `EveryIntegrationSettingsRouteSaysWhoseItIsTest` | the routes `admin.accounting.odoo.settlements.*` | the rows are narrowed by `ScopeStatementsToStaffCountries` |
+| `CiEveryTestDirectoryRunsOnARealEngineTest`, `CiStrictModeCoverageIsDeclaredTest`, `gate-chunks.txt` | `tests/Feature/Odoo` | one line for all parts |

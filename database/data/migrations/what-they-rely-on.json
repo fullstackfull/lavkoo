@@ -2944,5 +2944,30 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_07_06_100000_create_the_settlements_of_channels": {
+        "creates": [
+            "channel_statement_sources",
+            "channel_statement_files",
+            "channel_statements",
+            "channel_statement_lines",
+            "channel_payouts",
+            "channel_payout_parts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_06_100100_create_the_bank_lines_of_companies": {
+        "creates": [
+            "channel_bank_accounts",
+            "channel_bank_lines",
+            "channel_bank_uses"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
