@@ -7,11 +7,10 @@ use App\Enums\Geography\ListReading;
 use App\Models\AuditLog;
 use App\Models\CarrierPlaceQuestion;
 use App\Models\CarrierPlaceScope;
-use App\Models\IntegrationSetting;
 use App\Models\ProviderCityMapping;
 use App\Services\Address\LegacyCityMatcher;
-use App\Services\Geography\Contracts\FindsPlaces;
 use App\Services\Geography\Data\Place;
+use App\Services\Geography\PlacesOfTheAddressBook;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -24,6 +23,7 @@ final readonly class PlacesCentre
 
     public function __construct(
         private CarrierScopes $scopes,
+        private CarrierAccounts $accounts,
         private CarrierListReader $reader,
         private ScopeFigures $figures,
         private PlaceQuestions $questions,
@@ -33,7 +33,7 @@ final readonly class PlacesCentre
         private PlaceDecisions $decisions,
         private PlacesForCarriers $resolver,
         private PlacesRehearsal $rehearsal,
-        private FindsPlaces $directory,
+        private PlacesOfTheAddressBook $ours,
         private LegacyCityMatcher $matcher,
     ) {
     }
@@ -41,10 +41,13 @@ final readonly class PlacesCentre
     /** @return Collection<int, CarrierPlaceScope> */
     public function scopes(): Collection
     {
-        $accounts = IntegrationSetting::query()->get(['id', 'name', 'country'])->keyBy('id');
+        $accounts = [];
 
         return CarrierPlaceScope::query()->orderByDesc('is_on')->orderBy('carrier')->orderBy('country')->orderBy('id')->get()
-            ->each(static fn (CarrierPlaceScope $scope) => $scope->setRelation('account', $accounts->get($scope->account_id)));
+            ->each(function (CarrierPlaceScope $scope) use (&$accounts): void {
+                $accounts[$scope->carrier] ??= $this->accounts->of($scope->carrier);
+                $scope->setRelation('account', $accounts[$scope->carrier]->get($scope->account_id));
+            });
     }
 
     public function openQuestions(?CarrierPlaceScope $scope): int
@@ -75,8 +78,8 @@ final readonly class PlacesCentre
         $ask = static fn (string $name): string => is_string($request->query($name)) ? trim($request->query($name)) : '';
         $under = $request->integer('under') ?: null;
         $ours = $ask('ours') !== ''
-            ? $this->directory->search(country: $scope->country, text: $ask('ours'), underId: $under, after: $ask('ours_after') ?: null, limit: self::A_PAGE)
-            : $this->directory->children(country: $scope->country, parentId: $under, after: $ask('ours_after') ?: null, limit: self::A_PAGE);
+            ? $this->ours->search(country: $scope->country, text: $ask('ours'), underId: $under, after: $ask('ours_after') ?: null, limit: self::A_PAGE)
+            : $this->ours->children(country: $scope->country, parentId: $under, after: $ask('ours_after') ?: null, limit: self::A_PAGE);
         $chosen = $request->integer('place') === 0 ? null : $this->places->of(country: $scope->country, ids: [$request->integer('place')])->first();
 
         $list = CarrierPlacesList::ofScope($scope);
@@ -110,9 +113,11 @@ final readonly class PlacesCentre
     /** @return array<string, mixed> */
     public function carriers(Collection $scopes): array
     {
+        $offered = $this->scopes->offered();
+
         return [
-            'offered' => $this->scopes->offered(),
-            'accounts' => IntegrationSetting::query()->get(['id', 'name', 'country'])->keyBy('id'),
+            'offered' => $offered,
+            'accounts' => $offered->pluck('carrier')->unique()->mapWithKeys(fn (string $carrier): array => [$carrier => $this->accounts->of($carrier)]),
             'stands' => $scopes->mapWithKeys(fn (CarrierPlaceScope $scope): array => [$scope->id => ['run' => $this->reader->runsOf($scope)->latest('id')->first(), 'figures' => $this->figures->of($scope)]]),
         ];
     }

@@ -9,13 +9,13 @@ use App\Jobs\ReadThePlacesOfACarrier;
 use App\Models\CarrierPlaceScope;
 use App\Services\Fulfillment\Exceptions\CityMappingRefusedException;
 use App\Services\Fulfillment\Support\SafeToast;
-use App\Services\Geography\Contracts\FindsPlaces;
 use App\Services\Geography\Data\CarrierScope;
 use App\Services\Geography\Data\Place;
 use App\Services\Geography\Matching\CarrierScopes;
 use App\Services\Geography\Matching\Decider;
 use App\Services\Geography\Matching\PlaceDecisions;
 use App\Services\Geography\Matching\PlacesCentre;
+use App\Services\Geography\PlacesOfTheAddressBook;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -55,7 +55,7 @@ class CarrierPlacesController extends Controller
         ]);
     }
 
-    public function search(Request $request, FindsPlaces $places): JsonResponse
+    public function search(Request $request, PlacesOfTheAddressBook $places): JsonResponse
     {
         $found = $places->search(country: strtoupper((string) $request->query('country')), text: (string) $request->query('q'));
 

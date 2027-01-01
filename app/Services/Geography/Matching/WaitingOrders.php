@@ -5,7 +5,6 @@ namespace App\Services\Geography\Matching;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\HoldReason;
 use App\Models\CarrierPlaceScope;
-use App\Models\IntegrationSetting;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Services\Address\AddressSnapshot;
@@ -20,7 +19,7 @@ final readonly class WaitingOrders
 {
     private const PART = 200;
 
-    public function __construct(private LegacyCityMatcher $matcher, private PlacesToLink $places)
+    public function __construct(private LegacyCityMatcher $matcher, private PlacesToLink $places, private CarrierAccounts $accounts)
     {
     }
 
@@ -92,7 +91,7 @@ final readonly class WaitingOrders
     /** @return Builder<ProviderFulfillment> */
     private function shipments(CarrierPlaceScope $scope): Builder
     {
-        $isPlatformWide = (string) IntegrationSetting::query()->whereKey($scope->account_id)->value('country') === '';
+        $isPlatformWide = ($this->accounts->find(carrier: $scope->carrier, id: $scope->account_id)?->country ?? '') === '';
 
         return ProviderFulfillment::query()
             ->where('provider', $scope->carrier)
