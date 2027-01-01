@@ -12,6 +12,7 @@ use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\PaymentRequest;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\GatewaysThatCanBeAsked;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -44,6 +45,9 @@ class AnMtnCashInvoiceSettlesThePaymentItWasMadeForTest extends TestCase
     /** @var list<string> the payments whose success hook ran, once for each time it did */
     public static array $settled = [];
 
+    /** @var list<array<string, mixed>|null> what MTN answers before it answers as it should, one for each request, and null for a line that is cut */
+    private array $first = [];
+
     /** @var array<int, array<string, mixed>> what MTN has of each invoice, by its number */
     private array $receipts = [];
 
@@ -73,6 +77,9 @@ class AnMtnCashInvoiceSettlesThePaymentItWasMadeForTest extends TestCase
             $name = $request->header('Request-Name')[0];
             $told = json_decode($request->body(), true);
             $this->asked[$name][] = $told;
+            if ($this->first !== []) {
+                return Http::response(array_shift($this->first) ?? throw new ConnectionException('cut'));
+            }
 
             return Http::response(['Errno' => 0] + match ($name) {
                 'pos_web/invoice/get' => ['Receipt' => $this->receipts[$told['Invoice']] ?? ['Status' => self::WAITING]],
@@ -175,6 +182,48 @@ class AnMtnCashInvoiceSettlesThePaymentItWasMadeForTest extends TestCase
         $this->assertSame([['Amount' => 4995, 'Invoice' => (int) "{$second}99", 'TTL' => 15]], $this->asked['pos_web/invoice/create']);
     }
 
+    /** @return array<string, array{list<array<string, mixed>|null>, int, int}> what MTN answers the first press and the look of the second, and how often an invoice is asked for */
+    public static function startsThatWentWrong(): array
+    {
+        $unknown = ['Errno' => 404];
+        $there = ['Errno' => 0, 'Receipt' => ['Status' => self::WAITING]];
+
+        return [
+            'cut, and nothing was made' => [[null, null, $unknown], 503, 2],
+            'cut, and it was made' => [[null, null, $there], 503, 1],
+            'refused, and nothing was made' => [[['Errno' => 7], $unknown, $unknown], 422, 2],
+        ];
+    }
+
+    /** The customer who presses again after a start that went wrong is helped: the invoice is looked for, and made where it is not there. */
+    #[DataProvider('startsThatWentWrong')]
+    public function test_a_start_that_went_wrong_is_taken_up_by_the_next_press(array $answers, int $refusal, int $asked): void
+    {
+        $payment = $this->aPayment(amount: 20);
+        $this->first = $answers;
+
+        $this->press($payment)->assertStatus($refusal);
+        $this->press($payment)->assertOk()->assertJsonPath('status', true);
+
+        $this->assertCount($asked, $this->asked['pos_web/invoice/create']);
+        $this->assertCount(1, array_unique(array_column($this->asked['pos_web/invoice/create'], 'Invoice')));
+        $this->assertSame('otp_sent', $this->transactionOf($payment)[0]);
+    }
+
+    public function test_while_one_press_makes_the_invoice_another_makes_none_and_after_two_minutes_it_is_taken_up(): void
+    {
+        $payment = $this->aPaymentWithAnInvoice(invoice: 26010110000018, amount: 20);
+        DB::table('mtn_cash_transactions')->update(['status' => 'creating', 'updated_at' => now()]);
+
+        $this->press($payment)->assertStatus(503);
+        $this->assertSame([], $this->asked);
+
+        $this->travel(3)->minutes();
+        $this->first = [['Errno' => 404]];
+        $this->press($payment)->assertOk();
+        $this->assertCount(1, $this->asked['pos_web/invoice/create']);
+    }
+
     /** The unit is the terminal's own, and what is asked for in it is compared in it. */
     public function test_a_terminal_that_counts_in_another_unit_is_asked_and_believed_in_that_unit(): void
     {
@@ -198,6 +247,11 @@ class AnMtnCashInvoiceSettlesThePaymentItWasMadeForTest extends TestCase
         $this->get('/payment/mtn-cash/check-invoice?invoice=26010110000017')->assertNotFound();
 
         $this->assertSame([], $this->asked);
+    }
+
+    private function press(string $payment): TestResponse
+    {
+        return $this->post('/payment/mtn-cash/initiate', ['payment_id' => $payment, 'phone' => '0944123456']);
     }
 
     private function confirm(string $payment): TestResponse

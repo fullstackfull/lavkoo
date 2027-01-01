@@ -2,11 +2,14 @@
 
 namespace Tests\Support\Concurrency;
 
+use App\Http\Controllers\Payment_Methods\MtnCashPaymentController;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\Attempts\AsksTheProvider;
 use App\Services\Payments\Local\Paymob\PaymobConnector;
+use Illuminate\Http\Client\Request as Sent;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Payments\CountsWhatWasPaidFor;
 use Tests\Support\Payments\SimulatedMtnCash;
@@ -68,6 +71,29 @@ final class LocalGatewayOperations
         $attempt = app(AsksTheProvider::class)->start(attemptId: $args['attempt'], returnTo: 'https://shop.example.invalid/back', notifyAt: '');
 
         return ['made' => $mtn->countOf('pos_web/invoice/create'), 'state' => $attempt->state->value];
+    }
+
+    /**
+     * Presses "pay" on the page of MTN Cash that stands today.
+     *
+     * @param array{payment: string} $args
+     * @return array{made: list<int>}
+     */
+    public static function pressTheOldMtn(array $args): array
+    {
+        $made = [];
+        Http::preventStrayRequests();
+        Http::fake(function (Sent $sent) use (&$made): mixed {
+            $name = $sent->header('Request-Name')[0];
+            if ($name === 'pos_web/invoice/create') {
+                $made[] = json_decode($sent->body(), true)['Invoice'];
+            }
+
+            return Http::response(['Errno' => 0, 'OperationNumber' => 77, 'Receipt' => ['Status' => 1]]);
+        });
+        app(MtnCashPaymentController::class)->initiate(Request::create('/', 'POST', ['payment_id' => $args['payment'], 'phone' => '0944123456']));
+
+        return ['made' => $made];
     }
 
     /** @param list<array<string, mixed>> $shops */

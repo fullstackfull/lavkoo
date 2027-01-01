@@ -10,6 +10,7 @@ use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Traits\Processor;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -33,6 +34,9 @@ class MtnCashPaymentController extends Controller implements SaysWhatBecameOfAPa
 
     /** The one status of an invoice that says its money was taken. */
     private const PAID = 9;
+
+    /** What a transaction says while its invoice may not be there at MTN. */
+    private const NOT_KNOWN_TO_BE_MADE = ['created', 'creating', 'create_unknown', 'invoice_create_failed'];
 
     private array $configValues = [];
 
@@ -179,6 +183,9 @@ public function initiate(Request $request)
     try {
         $transaction = DB::transaction(function () use ($payment, $phone) {
 
+            // The row of the payment is what two presses wait for: before the first invoice there is no other row to hold.
+            PaymentRequest::whereKey($payment->id)->lockForUpdate()->first();
+
             $existing = MtnCashTransaction::where('payment_id', $payment->id)
                 ->lockForUpdate()
                 ->first();
@@ -209,9 +216,9 @@ public function initiate(Request $request)
     }
 
     /*
-     * أول مرة فقط: إنشاء Invoice عند MTN.
+     * إنشاء Invoice عند MTN، إلى أن تكون موجودة عندها.
      */
-    if ($transaction->status === 'created') {
+    if (in_array($transaction->status, self::NOT_KNOWN_TO_BE_MADE, true)) {
 
         $amountInMinimumUnits = $this->figureInMinimumUnits(payment: $payment);
 
@@ -222,7 +229,22 @@ public function initiate(Request $request)
             ], 422);
         }
 
-        $createInvoiceResponse = $this->sendSignedRequest(
+        $wasAskedBefore = $transaction->status !== 'created';
+        if (!$this->isTheOneThatMakesTheInvoiceOf(transaction: $transaction)) {
+            return $this->invoiceNotKnownYet();
+        }
+
+        // It may have been made by the press whose answer was lost. MTN is asked about its number before it is asked to make it.
+        if ($wasAskedBefore) {
+            $earlier = $this->getInvoiceFromMtn((int) $transaction->invoice);
+            if (!$earlier['success'] && !$earlier['answered']) {
+                $transaction->update(['status' => 'create_unknown']);
+
+                return $this->invoiceNotKnownYet();
+            }
+        }
+
+        $createInvoiceResponse = ($earlier['success'] ?? false) ? ['transport_ok' => true, 'data' => $earlier['data']] : $this->sendSignedRequest(
             'pos_web/invoice/create',
             [
                 'Amount' => $amountInMinimumUnits,
@@ -247,10 +269,7 @@ public function initiate(Request $request)
                     'mtn_response' => $createInvoiceResponse,
                 ]);
 
-                return response()->json([
-                    'status' => false,
-                    'message' => 'تعذر التأكد من إنشاء فاتورة MTN. حاول مرة أخرى بعد قليل.',
-                ], 503);
+                return $this->invoiceNotKnownYet();
             }
 
         } else {
@@ -815,6 +834,28 @@ private function sendSignedRequest(
 }
 
 
+/** One press makes the invoice. One that was cut off in the middle leaves it to a press after two minutes, which is longer than MTN is waited for. */
+private function isTheOneThatMakesTheInvoiceOf(MtnCashTransaction $transaction): bool
+{
+    $isTheOne = MtnCashTransaction::whereKey($transaction->id)
+        ->where(static fn (Builder $query): Builder => $query
+            ->whereIn('status', array_diff(self::NOT_KNOWN_TO_BE_MADE, ['creating']))
+            ->orWhere(static fn (Builder $cutOff): Builder => $cutOff->where('status', 'creating')->where('updated_at', '<', now()->subMinutes(2))))
+        ->update(['status' => 'creating']) === 1;
+    $transaction->refresh();
+
+    return $isTheOne;
+}
+
+private function invoiceNotKnownYet(): JsonResponse
+{
+    return response()->json([
+        'status' => false,
+        'message' => 'تعذر التأكد من إنشاء فاتورة MTN. حاول مرة أخرى بعد قليل.',
+    ], 503);
+}
+
+/** @return array{success: bool, answered: bool, data: array<string, mixed>} `answered` says that MTN answered at all */
 private function getInvoiceFromMtn(int $invoice): array
 {
     $response = $this->sendSignedRequest(
@@ -827,6 +868,7 @@ private function getInvoiceFromMtn(int $invoice): array
     if (!$response['transport_ok']) {
         return [
             'success' => false,
+            'answered' => false,
             'data' => $response['data'] ?? [],
         ];
     }
@@ -836,6 +878,7 @@ private function getInvoiceFromMtn(int $invoice): array
     if ((int) ($data['Errno'] ?? 0) !== 0) {
         return [
             'success' => false,
+            'answered' => (int) ($data['Errno'] ?? 0) !== 0,
             'data' => $data,
         ];
     }
@@ -848,6 +891,7 @@ private function getInvoiceFromMtn(int $invoice): array
     if (!is_array($invoiceData)) {
         return [
             'success' => false,
+            'answered' => (int) ($data['Errno'] ?? 0) !== 0,
             'data' => $data,
         ];
     }
@@ -855,14 +899,15 @@ private function getInvoiceFromMtn(int $invoice): array
     if (!array_key_exists('Status', $invoiceData)) {
         return [
             'success' => false,
+            'answered' => (int) ($data['Errno'] ?? 0) !== 0,
             'data' => $data,
         ];
     }
 
     return [
         'success' => true,
+        'answered' => true,
         'data' => $invoiceData,
-        'raw' => $data,
     ];
 }
 
