@@ -28,7 +28,7 @@ All under `/admin/fulfillment-providers/who-ships`, in the area sheet `dispatch`
 | Try an order | Who would ship this, who would not, and why? No call outside. |
 | The report by company | What did each company cost, deliver, lose and still owe, within one market, period and service? |
 
-On the page of an order: the choice by hand for one parcel.
+From the page of an order, `who-ships/orders/{order}`: who ships each parcel, and the choice by hand for one of them.
 
 ## Who may do what
 
@@ -70,16 +70,26 @@ What stood before keeps its own rule (`3rd_party_setup`) until the owner turns o
 
 | Piece | State |
 |---|---|
-| The plan | built |
-| The keys of a role, the switch "separate permissions for shipping", and what each standing page asks for | built |
-| A seller reads the parcels of their own goods: a card on the order in the panel, `GET api/v3/seller/orders/{id}/parcels` for the app, the switch "sellers see the parcels of their orders" | built |
-| Everything else | not built |
+| The plan; the keys of a role; the switch "separate permissions for shipping", and what each standing page asks for | built |
+| The companies, one account, its work, its roads; the stop of new bookings; the read-only check; who changed what | built |
+| The rules: draft, words before saving, effect on made-up parcels, versions, way back, on and off | built, over DECISION |
+| Try an order; who ships each parcel of an order, and the choice by hand | built, over DECISION |
+| The report by company | built, over RUNNING |
+| The seller: a card on the order in the panel, `GET api/v3/seller/orders/{id}/parcels`, the seller app | built; the app waits in a draft request |
+| The customer: the company's name on a parcel only where the rule shows it, on the website and in the app | built; the app waits in a draft request |
+| The guide for the owner and pictures with made-up data | built: [logistics-guide-ar.md](logistics-guide-ar.md) |
+| A price of a company on the page of an account, and proof for the facts nobody can tell yet (branch, speed, size, service area) | not built: no part keeps them yet |
+| A trial against a real company | not run: it needs an account of the owner |
 
-**First step for whoever goes on:** read the table above, then `app/Services/Fulfillment/Decision` as it stands on the base.
+**First step for whoever goes on:** `app/Services/Fulfillment/Centre` for what the pages show, `app/Http/Controllers/Admin/Fulfillment/WhoShips` for what they take.
+
+## The way back
+
+Everything is off until the owner turns it on. In this order: switch the rules off on their page (`who_ships_status`), stop new bookings on the account, switch "separate permissions for shipping" and "sellers see the parcels of their orders" off. Orders then go the way they went, and parcels that were booked stay with their company. Nothing has to be deleted. `2027_09_15_100000_keep_the_draft_of_who_ships_for_whom` goes back by itself and takes only the draft with it. The apps read the new answers only where they are there, so either side can go first or back alone.
 
 ## Lines proposed for the guards
 
-Two lists kept by hand stay red until whoever keeps them adds these.
+These lists kept by hand stay red until whoever keeps them adds these lines. Other names the same tests give belong to the parts before this one.
 
 `tests/Unit/Architecture/TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest.php`, in the list of the methods that ask the grant of an order, in its order of the alphabet (the market bound itself is driven in `SellerMarketRowBoundTest`):
 
@@ -129,3 +139,37 @@ Two lists kept by hand stay red until whoever keeps them adds these.
     ],
 ],
 ```
+
+`tests/Support/StaffOrderInventory.php`:
+
+```php
+ParcelsOfAnOrderController::class => [
+    'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+    'reason' => 'Who ships each parcel of ONE order: every action is `order.route:order` in StaffIntegrationRoutes, so it follows the country of the order.',
+],
+```
+
+`tests/Support/StaffProductInventory.php`:
+
+```php
+TryAnOrderController::class => [
+    'class' => self::SCOPED, 'slice' => 'slice 6',
+    'reason' => 'A made-up parcel, over the rules of every market at once: `unavailable` in StaffIntegrationRoutes, so it is refused to anybody who is restricted.',
+],
+```
+
+`tests/Support/StaffGovernanceInventory.php`, both read names only: `RulesController` the names of the roles a ban may let pass, `ParcelsOfAnOrderController` the role of whoever chooses by hand. The rules are refused to anybody who is restricted; the parcels follow their order.
+
+`tests/Feature/StaffScope/EveryIntegrationSettingsRouteSaysWhoseItIsTest.php`, `NOBODYS_IN_PARTICULAR`:
+
+```php
+'ReportController@show' => 'one market at a time, and it asks itself whether the market is one of the employee\'s (PageOfTheReport)',
+```
+
+`docs/` of the staff scope: the three routes `who-ships/orders/{order}` (look, choose, ask again) under the orders, and `who-ships/try` under the products. `StaffSliceSixScreensTest` counts the controllers of the slice: nine of `WhoShips` and the parts before raise it to 38.
+
+`docs/gcc/table-ownership.json`: `who_ships_drafts` → Fulfillment.
+
+`ACompanyIsWrittenFromItsCountryTest`, `READS_ONLY`: `app/Http/Controllers/Admin/Fulfillment/WhoShips/AccountController.php`. Which company of ours signed the contract is typed from the contract; no document is issued from it.
+
+`tests/Fixtures/storefront-key-stored-readings.php`, which shop an account serves: see the names and counts the test prints for `WhoShips/AccountController`, `WhoShips/CompaniesController`, `Centre/MarketOfAnAccount` and the pages `who-ships/account` and `who-ships/index`.
