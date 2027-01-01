@@ -37,13 +37,6 @@ class PaymobController extends Controller implements SaysWhatBecameOfAPayment
     private User $user;
     private string $base_url;
 
-    private array $supportedCountries = [
-        'egypt' => 'https://accept.paymob.com',
-        'PAK' => 'https://pakistan.paymob.com',
-        'KSA' => 'https://ksa.paymob.com',
-        'oman' => 'https://oman.paymob.com',
-        'UAE' => 'https://uae.paymob.com',
-    ];
     private string $defaultBaseUrl = 'https://accept.paymob.com';
 
     public function __construct(PaymentRequest $payment, User $user)
@@ -64,8 +57,8 @@ class PaymobController extends Controller implements SaysWhatBecameOfAPayment
         // base URL, which is a gateway that cannot take a payment rather than a fatal error.
         $country = $this->config_values['supported_country'] ?? null;
 
-        if ($country !== null && array_key_exists($country, $this->supportedCountries)) {
-            $this->base_url = $this->supportedCountries[$country];
+        if ($country !== null && array_key_exists($country, PaymobTransactionInquiry::HOST_OF_A_REGION)) {
+            $this->base_url = PaymobTransactionInquiry::HOST_OF_A_REGION[$country];
         } else {
             $this->base_url = $this->defaultBaseUrl;
         }

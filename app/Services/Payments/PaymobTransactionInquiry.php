@@ -31,6 +31,15 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
         'https://uae.paymob.com',
     ];
 
+    /** The regions as the settings of this gateway write them. */
+    public const HOST_OF_A_REGION = [
+        'egypt' => self::HOSTS[0],
+        'PAK' => self::HOSTS[1],
+        'KSA' => self::HOSTS[2],
+        'oman' => self::HOSTS[3],
+        'UAE' => self::HOSTS[4],
+    ];
+
     private const PATH = '/api/acceptance/transactions/';
 
     /** Paymob's inquiry by the reference WE gave the intention, which is the payment's own id (`special_reference`). */
@@ -263,14 +272,16 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
     }
 
     /**
-     * The secret key of the one platform-wide settings row, read the way the gateway's own controller reads
+     * The one platform-wide settings row, read the way the gateway's own controller reads
      * it: the live blob while the row's mode is live, the test blob while it is test, and nothing for a row
      * whose mode is neither -- a malformed row must never hand a test key to a live gateway or the reverse.
+     *
+     * @return array<string, mixed>
      */
-    private function platformSecret(): ?string
+    private function platformValues(): array
     {
         if (!Schema::hasTable('addon_settings')) {
-            return null;
+            return [];
         }
 
         $row = app(StoredCredentials::class)->row(
@@ -282,14 +293,28 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
             default => null,
         };
         $values = json_decode((string) $blob, true);
-        $secret = is_array($values) ? ($values['secret_key'] ?? null) : null;
+
+        return is_array($values) ? $values : [];
+    }
+
+    private function platformSecret(): ?string
+    {
+        $secret = $this->platformValues()['secret_key'] ?? null;
 
         return is_scalar($secret) && (string) $secret !== '' ? (string) $secret : null;
     }
 
-    /** The configured region's host, only while it is one Paymob publishes. */
+    /**
+     * The host the payments are made at, which the platform row names by its region; the configured one where the row names none. Only while it is one
+     * Paymob publishes.
+     */
     private function host(): ?string
     {
+        $ofTheRow = self::HOST_OF_A_REGION[$this->platformValues()['supported_country'] ?? ''] ?? null;
+        if ($ofTheRow !== null) {
+            return $ofTheRow;
+        }
+
         $configured = (string) config('gcc.storefronts.payment_accounts.inquiry.paymob_host', self::HOSTS[0]);
 
         return in_array($configured, self::HOSTS, true) ? $configured : null;

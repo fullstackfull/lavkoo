@@ -36,8 +36,8 @@ class APaymobAccountHasOneRegionTest extends TestCase
 
     private const SAUDI = 'https://ksa.paymob.com';
 
-    /** What the order described. The connector does not go this way, and what stands is left as it is for the payments it takes today. */
-    public function test_what_stands_creates_by_one_setting_and_asks_by_another(): void
+    /** The region of the settings says where a payment is made, and so where it is asked about, whatever the server itself is set to. */
+    public function test_what_stands_asks_where_it_creates(): void
     {
         Schema::dropIfExists('addon_settings');
         Schema::create('addon_settings', function (Blueprint $table): void {
@@ -80,7 +80,7 @@ class APaymobAccountHasOneRegionTest extends TestCase
         (new PaymobController(new PaymentRequest(), new User()))->credit(Request::create('/pay', 'GET', ['payment_id' => $payment]));
         app(PaymobTransactionInquiry::class)->transaction(account: null, reference: '4455667');
 
-        $this->assertSame([self::EGYPT, self::SAUDI], $hosts);
+        $this->assertSame([self::EGYPT, self::EGYPT], $hosts);
     }
 
     public function test_egypt_and_saudi_arabia_pay_at_the_same_moment_each_at_its_own_host(): void
