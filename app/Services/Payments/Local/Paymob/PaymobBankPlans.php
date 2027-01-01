@@ -20,6 +20,9 @@ final class PaymobBankPlans
 
     private const INTEGRITY = 'sha384-bsa03AH2+lAd0DShf+V7MD3Yj6Kf81iBmnHmc2riOG1sQjH9syGE5H+tAsUsk1SZ';
 
+    /** Nobody answered, which is not a no. */
+    public const NOT_CONFIRMED = 'plan_not_confirmed';
+
     public function __construct(private readonly PaymobClient $paymob)
     {
     }
@@ -72,7 +75,7 @@ final class PaymobBankPlans
         $found = array_filter($plans ?? [], static fn (PaymobBankPlan $one): bool => $one->id === $plan && in_array($bank, [null, $one->bank], true));
 
         return match (true) {
-            $plans === null => 'plan_not_confirmed',
+            $plans === null => self::NOT_CONFIRMED,
             $found === [] => 'plan_not_given_for_this_amount',
             default => null,
         };

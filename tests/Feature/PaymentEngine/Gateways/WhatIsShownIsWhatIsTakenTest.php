@@ -25,10 +25,7 @@ class WhatIsShownIsWhatIsTakenTest extends TestCase
      * Pages that hand a customer every gateway that is switched on, without asking what the market can collect with. While there is one market that is the same
      * list. They belong to the part "Doors" and are asked for in docs/payments/gateways.md: a line leaves this list with its page, and none is added.
      */
-    private const SHOW_EVERYTHING = [
-        'app/Http/Controllers/Web/UserProfileController.php',
-        'app/Http/Controllers/Web/UserWalletController.php',
-    ];
+    private const SHOW_EVERYTHING = [];
 
     /** They ask whether a gateway is on or ready, and show nobody a list. */
     private const SHOW_NOTHING = [

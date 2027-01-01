@@ -3,6 +3,7 @@
 namespace Tests\Feature\PaymentEngine\Settlements;
 
 use App\Models\PaymentSettlementProfile;
+use App\Services\Payments\Settlements\SettlementSwitches;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
@@ -45,5 +46,19 @@ class TheTablesAreAddedAndTakenBackTest extends SettlementTestCase
             $this->assertSame(self::TABLES, $this->there());
             $this->assertSame(1, PaymentSettlementProfile::query()->count());
         }
+    }
+
+    public function test_the_lender_is_added_twice_without_harm_and_not_forgotten_once_it_is_said(): void
+    {
+        $lender = require database_path('migrations/2027_08_07_100100_tell_the_lender_and_its_share_in_a_settlement.php');
+        $lender->down();
+        $this->assertFalse(Schema::hasColumn('payment_settlement_tariffs', 'programme') || Schema::hasColumn('payment_settlement_items', 'expected_share'));
+        $this->assertFalse(app(SettlementSwitches::class)->areKept(), 'With the code here before its migration nothing is written.');
+        $lender->up();
+        $lender->up();
+        $this->profile($this->account(), charges: [['programme' => 'valu'] + $this->fixed('3')]);
+
+        $this->expectException(RuntimeException::class);
+        $lender->down();
     }
 }

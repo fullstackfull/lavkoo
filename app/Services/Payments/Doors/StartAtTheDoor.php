@@ -48,7 +48,7 @@ final readonly class StartAtTheDoor
         return $this->refusalWhileOpen($this->openPaymentOf($request)) ?? $this->refusalOf(
             request: $request,
             offered: $this->offeredFor($request, fn (PaymentChannel $channel): PaymentContext => $this->context->here(
-                channel: $channel, amount: $amount, shoppingIn: $this->currencyNamedIn($request), addressId: $addressId,
+                channel: $channel, amount: $amount, shoppingIn: $this->currencyNamedIn($request), addressId: $addressId, goods: $this->goodsOfTheBasket($request),
             )),
             route: 'checkout-payment',
         );
@@ -86,7 +86,7 @@ final readonly class StartAtTheDoor
 
         if ($refusal === null && $this->ways->areAskedIn($this->context->market())) {
             $offered = $this->offeredFor($request, fn (PaymentChannel $channel): PaymentContext => $this->context->here(
-                channel: $channel, amount: $this->amountOfTheBasket(request: $request, couponCode: $couponCode), shoppingIn: $this->currencyNamedIn($request), addressId: $addressId,
+                channel: $channel, amount: $this->amountOfTheBasket(request: $request, couponCode: $couponCode), shoppingIn: $this->currencyNamedIn($request), addressId: $addressId, goods: $this->goodsOfTheBasket($request),
             ));
             $refusal = $this->refusalOfAnotherSum(request: $request, offered: $offered, route: 'checkout-payment') ?? ($offered->allowsOwnWay($method) ? null : $this->refused(offered: $offered, code: 'payment-method', message: translate('this_payment_method_is_not_available_for_this_order'), route: 'checkout-payment'));
         }
@@ -151,6 +151,12 @@ final readonly class StartAtTheDoor
     private function linesOfTheBasket(Request $request): Collection
     {
         return Cart::query()->whereIn('cart_group_id', CartManager::get_cart_group_ids(request: $request, type: 'checked'))->where('is_checked', 1)->pluck('id');
+    }
+
+    /** @return list<int> the products that are about to be paid for */
+    public function goodsOfTheBasket(Request $request): array
+    {
+        return Cart::query()->whereKey($this->linesOfTheBasket($request))->distinct()->pluck('product_id')->map(intval(...))->values()->all();
     }
 
     public function amountOfTheBasket(Request $request, ?string $couponCode): float

@@ -8,7 +8,10 @@ use App\Services\Storefront\StorefrontChoice;
 /** A payment of this customer that nobody can say the end of yet. It keeps the market, the sum and the currency it was started with, wherever the customer goes. */
 final readonly class OpenPayment
 {
-    /** @param list<int> $lines the rows of the basket it is for; none where it pays something else */
+    /**
+     * @param list<int> $lines the rows of the basket it is for; none where it pays something else
+     * @param string|null $page where the customer reads again what they were given to pay with: a number, a code to scan, a request
+     */
     public function __construct(
         public string $id,
         public PaymentState $state,
@@ -18,6 +21,7 @@ final readonly class OpenPayment
         public ?int $orderId,
         public array $lines,
         public string $startedAt,
+        public ?string $page = null,
     ) {
     }
 
@@ -47,7 +51,7 @@ final readonly class OpenPayment
         return $this->market !== null && StorefrontChoice::isTold($this->market) ? StorefrontChoice::nameOf($this->market) : '';
     }
 
-    /** @return array{payment_id: string, state: string, amount: string, currency: string, market: ?string, order_id: ?int, started_at: string} */
+    /** @return array{payment_id: string, state: string, amount: string, currency: string, market: ?string, order_id: ?int, started_at: string, page: ?string} */
     public function toTheApp(): array
     {
         return [
@@ -58,6 +62,7 @@ final readonly class OpenPayment
             'market' => $this->market,
             'order_id' => $this->orderId,
             'started_at' => $this->startedAt,
+            'page' => $this->page,
         ];
     }
 }

@@ -7,8 +7,6 @@ use App\Enums\Payments\PaymentCapability;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Services\Markets\WorldCurrency;
 use App\Services\MyFatoorah\GatewayConfigRepository;
-use App\Services\Payments\Bnpl\Providers\TabbyProvider;
-use App\Services\Payments\Bnpl\Providers\TamaraProvider;
 use App\Services\Payments\Engine\Contracts\DescribesGateways;
 use App\Services\Payments\Engine\Data\CredentialField;
 use App\Services\Payments\Engine\Data\GatewayDescription;
@@ -43,8 +41,8 @@ final class GatewaysThatStood implements DescribesGateways
     /** Their server writes to this shop by itself, and what it writes is checked with the key of the account. */
     private const WRITES_TO_US = ['paytabs', 'liqpay', 'senang_pay'];
 
-    /** It had accounts of companies before its connector, and is described there alone, as Paymera, MTN Cash and Ziina are. */
-    private const DESCRIBED_BY_ITS_CONNECTOR = 'paymob_accept';
+    /** They had accounts of companies before their connectors, and are described there alone, as Paymera, MTN Cash and Ziina are. */
+    private const DESCRIBED_BY_THEIR_CONNECTORS = ['paymob_accept', 'tabby', 'tamara'];
 
     private const CANNOT_BE_ASKED = ['senang_pay'];
 
@@ -98,10 +96,9 @@ final class GatewaysThatStood implements DescribesGateways
     /** @return iterable<GatewayDescription> */
     public function gateways(): iterable
     {
-        foreach (array_diff(GatewayAccountSecrets::gatewaysWithFieldsOfTheirOwn(), [self::DESCRIBED_BY_ITS_CONNECTOR]) as $gateway) {
+        foreach (array_diff(GatewayAccountSecrets::gatewaysWithFieldsOfTheirOwn(), self::DESCRIBED_BY_THEIR_CONNECTORS) as $gateway) {
             yield match ($gateway) {
                 GatewayConfigRepository::KEY => $this->myFatoorah(),
-                TabbyProvider::GATEWAY, TamaraProvider::GATEWAY => $this->payLater(gateway: $gateway),
                 default => $this->onItsOwnController(gateway: $gateway),
             };
         }
@@ -146,21 +143,6 @@ final class GatewaysThatStood implements DescribesGateways
             fields: [...$this->fieldsOfAnAccount(gateway: GatewayConfigRepository::KEY), $this->webhookSecret()],
             limit: self::LIMIT_REFUND_CONFIRMED_BY_HAND,
             words: 'MyFatoorah',
-        );
-    }
-
-    private function payLater(string $gateway): GatewayDescription
-    {
-        return $this->described(
-            gateway: $gateway,
-            standing: GatewayStanding::ADDON,
-            capabilities: [
-                PaymentCapability::START, PaymentCapability::READ_STATE, PaymentCapability::FIND_BY_OUR_REFERENCE, PaymentCapability::NOTIFICATION,
-                PaymentCapability::CAPTURE, PaymentCapability::CANCEL, PaymentCapability::REFUND, PaymentCapability::PARTIAL_REFUND,
-                PaymentCapability::READ_REFUND, PaymentCapability::SEVERAL_ACCOUNTS,
-            ],
-            methods: [PaymentMethodKind::PAY_LATER],
-            fields: [...$this->fieldsOfAnAccount(gateway: $gateway), $this->webhookSecret()],
         );
     }
 

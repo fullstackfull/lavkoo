@@ -49,7 +49,7 @@ final class ProfileBook
         return $this->write(
             profile: null,
             says: ['starts_on' => CarbonImmutable::now($profile->time_zone)->toDateString(), 'books' => $profile->books, 'tolerances' => $profile->tolerances] + $says,
-            charges: $profile->tariffs->map(static fn (PaymentSettlementTariff $tariff): array => $tariff->only(['charged_for', 'way', 'origin', 'method', 'percent', 'fixed', 'steps', 'least', 'most', 'tax_percent', 'is_given_back']))->all(),
+            charges: $profile->tariffs->map(static fn (PaymentSettlementTariff $tariff): array => $tariff->only(['charged_for', 'way', 'programme', 'origin', 'method', 'percent', 'fixed', 'steps', 'least', 'most', 'tax_percent', 'is_given_back']))->all(),
         );
     }
 
@@ -131,7 +131,7 @@ final class ProfileBook
     private static function isWhole(PaymentSettlementProfile $profile): void
     {
         $charges = $profile->tariffs()->get();
-        if ($charges->unique(static fn (PaymentSettlementTariff $tariff): string => implode('|', [$tariff->charged_for->value, $tariff->way, $tariff->origin]))->count() !== $charges->count()) {
+        if ($charges->unique(static fn (PaymentSettlementTariff $tariff): string => implode('|', [$tariff->charged_for->value, $tariff->way, $tariff->programme, $tariff->origin]))->count() !== $charges->count()) {
             throw new NotSettled(translate('two_charges_are_for_the_very_same_thing'));
         }
         foreach ($charges as $tariff) {

@@ -24,6 +24,7 @@ use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Collection;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
+use App\Services\Payments\PaymentGatewayCatalog;
 use App\Services\Profiles\ProfilesInTheApp;
 use App\Services\Storefront\MarketSupportTelephone;
 use App\Services\Storefront\MultiCountryMode;
@@ -48,6 +49,7 @@ use function App\Utils\payment_gateways;
 use App\Models\BusinessPage;
 use App\Models\LoginSetup;
 use App\Models\MetaAppIntegration;
+use App\Services\Payments\Doors\EmailAtTheDoor;
 class ConfigController extends Controller
 {
     use SettingsTrait, MaintenanceModeTrait, CacheManagerTrait;
@@ -252,7 +254,9 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
             'payment_methods' => $paymentMethods,
             // The methods THIS storefront may offer (J-09.4), beside the global list and never in place of it: a client that reads only
             // `payment_methods` is answered exactly what it was answered before this existed.
-            'storefront_payment_methods' => $waysHere === null ? $this->paymentMethodsOfTheStorefront(paymentMethods: $paymentMethods) : $paymentMethods,
+            'storefront_payment_methods' => $waysHere === null
+                ? $this->withoutThoseOfTheListBelow(methods: $this->paymentMethodsOfTheStorefront(paymentMethods: $paymentMethods))
+                : $paymentMethods,
             'offline_payment' => $offlinePayment,
             'payment_method_image_path' => dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image'),
             'ref_earning_status' => getWebConfig(name: 'ref_earning_status') ?? 0,
@@ -347,6 +351,16 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
             + app(FeatureStates::class)->toldToTheApps());
     }
 
+    /** A company with a row among the gateways and an account for paying later stands in the list of paying later alone, which knows its amounts. */
+    private function withoutThoseOfTheListBelow(Collection $methods): Collection
+    {
+        $payLater = app(BnplMode::class);
+
+        return $payLater->isOn()
+            ? $methods->reject(static fn (object $method): bool => $payLater->concerns(PaymentGatewayCatalog::canonicalKey((string) $method->key_name)))->values()
+            : $methods;
+    }
+
     /** @return array{storefront_pay_later_methods?: \Illuminate\Support\Collection} */
     private function waysToPayLater(?OfferedWays $waysHere): array
     {
@@ -385,10 +399,12 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
             ->values();
     }
 
-    /** Where an app asks what one basket or one order may be paid with. Absent while nothing is chosen the new way here, and then the lists above are the answer. */
+    /** Where an app asks what one basket or one order may be paid with. Absent while nothing is chosen the new way here and no e-mail address is asked for, and then the lists above are the answer. */
     private function whereTheWaysAreAskedFor(?OfferedWays $waysHere): array
     {
-        return $waysHere === null ? [] : ['payment_options' => ['url' => route('api.v1.payment-options'), 'version' => $waysHere->version]];
+        return $waysHere === null && !app(EmailAtTheDoor::class)->isAskedSomewhere()
+            ? []
+            : ['payment_options' => ['url' => route('api.v1.payment-options'), 'version' => $waysHere?->version]];
     }
 
     /**

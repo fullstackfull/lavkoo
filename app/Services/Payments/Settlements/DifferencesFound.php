@@ -111,7 +111,13 @@ final class DifferencesFound
         // A fee is money that goes: expected and stated are both written below nought here, as every other amount the shop sees.
         $hasFee = $lines->contains(static fn (PaymentSettlementTie $tie): bool => $tie->kind->isFee());
         if ($item->expected_fee !== null) {
-            $settle(Kind::Fee, Money::of($item->expected_fee)->negated()->toStorage(), $sum(static fn (LineKind $kind): bool => $kind->isFee()), $hasFee ? State::Open : State::Waiting);
+            // The share in the instalments is compared by itself only where the provider states it by itself; most name one fee for both.
+            $isApart = $item->expected_share !== null && $lines->contains('kind', LineKind::InstalmentShare);
+            $fee = $isApart ? Money::of($item->expected_fee)->minus($item->expected_share) : Money::of($item->expected_fee);
+            $settle(Kind::Fee, $fee->negated()->toStorage(), $sum(static fn (LineKind $kind): bool => $kind->isFee() && !($isApart && $kind === LineKind::InstalmentShare)), $hasFee ? State::Open : State::Waiting);
+            if ($isApart) {
+                $settle(Kind::InstalmentShare, Money::of($item->expected_share)->negated()->toStorage(), $sum(static fn (LineKind $kind): bool => $kind === LineKind::InstalmentShare));
+            }
         }
         if ($item->expected_fee_tax !== null) {
             $settle(Kind::FeeTax, Money::of($item->expected_fee_tax)->negated()->toStorage(), $sum(static fn (LineKind $kind): bool => $kind === LineKind::FeeTax), $hasFee ? State::Open : State::Waiting);

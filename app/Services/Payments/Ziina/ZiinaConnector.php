@@ -19,6 +19,7 @@ use App\Services\Payments\Engine\Data\Notice;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
 use App\Services\Payments\Engine\Data\RefundAnswer;
 use App\Services\Payments\PaymentGatewayCatalog;
+use Brick\Math\BigDecimal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Ramsey\Uuid\Uuid;
@@ -310,16 +311,22 @@ final class ZiinaConnector implements PaymentConnector
     /**
      * The catalogue says which currencies, as it does for every gateway; how Ziina counts them is a fact of its own.
      *
-     * @return array<string, array{places: int, step: int}>
+     * @return array<string, array{places: int, step: int, least?: string}>
      */
     private function currencies(): array
     {
         $inThousandths = (array) config('ziina.in_thousandths');
+        $least = (array) config('ziina.least');
+        $counted = [];
 
-        return array_map(
-            static fn (string $code): array => in_array($code, $inThousandths, true) ? ['places' => 3, 'step' => 10] : ['places' => 2, 'step' => 1],
-            array_combine($codes = array_keys($this->catalog->declaredCurrencies()[self::KEY]), $codes),
-        );
+        foreach (array_keys($this->catalog->declaredCurrencies()[self::KEY]) as $code) {
+            $counted[$code] = in_array($code, $inThousandths, true) ? ['places' => 3, 'step' => 10] : ['places' => 2, 'step' => 1];
+            if (isset($least[$code])) {
+                $counted[$code]['least'] = (string) BigDecimal::ofUnscaledValue((int) $least[$code], $counted[$code]['places']);
+            }
+        }
+
+        return $counted;
     }
 
     private function isTheAccountOf(AccountInUse $account, Attempt $attempt): bool

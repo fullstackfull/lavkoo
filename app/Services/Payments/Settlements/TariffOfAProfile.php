@@ -18,8 +18,8 @@ use Carbon\CarbonInterface;
 /**
  * What a provider is expected to charge for one movement, by the tariff of a profile.
  *
- * The narrowest charge answers: one for this way of paying before one for all of them, then one for this origin of the card. A charge for a way or an origin
- * nobody told us is not applied, and that it exists is said in `workedOutBy`. The figures are counted by the calculator of the running costs.
+ * The narrowest charge answers: one for this bank or lender before one for a way of paying, then one for this origin of the card. A charge for a lender, a
+ * way or an origin nobody told us is not applied, and that it exists is said in `workedOutBy`. The figures are counted by the calculator of the running costs.
  */
 final class TariffOfAProfile
 {
@@ -27,15 +27,16 @@ final class TariffOfAProfile
     {
     }
 
-    public function charge(PaymentSettlementProfile $profile, ChargedFor $for, Money $on, CarbonInterface $at, ?string $way = null, ?string $origin = null): Charge
+    public function charge(PaymentSettlementProfile $profile, ChargedFor $for, Money $on, CarbonInterface $at, ?string $way = null, ?string $origin = null, ?string $programme = null): Charge
     {
         $charges = $profile->tariffs->where('charged_for', $for);
         $tariff = $charges
-            ->filter(static fn (PaymentSettlementTariff $tariff): bool => in_array($tariff->way, [null, $way], true) && in_array($tariff->origin, [null, $origin], true))
-            ->sortByDesc(static fn (PaymentSettlementTariff $tariff): int => ($tariff->way === null ? 0 : 2) + ($tariff->origin === null ? 0 : 1))
+            ->filter(static fn (PaymentSettlementTariff $tariff): bool => in_array($tariff->way, [null, $way], true) && in_array($tariff->origin, [null, $origin], true) && in_array($tariff->programme, [null, $programme], true))
+            ->sortByDesc(static fn (PaymentSettlementTariff $tariff): int => ($tariff->programme === null ? 0 : 4) + ($tariff->way === null ? 0 : 2) + ($tariff->origin === null ? 0 : 1))
             ->first();
         $unsure = array_keys(array_filter([
             'way' => $way === null && $charges->whereNotNull('way')->isNotEmpty(),
+            'programme' => $programme === null && $charges->whereNotNull('programme')->isNotEmpty(),
             'origin' => $origin === null && $charges->whereNotNull('origin')->isNotEmpty(),
         ]));
 
@@ -54,7 +55,7 @@ final class TariffOfAProfile
         return new Charge(
             fee: $fee,
             tax: $tariff->tax_percent === null ? null : $this->rounded->in($fee->percent($tariff->tax_percent), $tariff->currency),
-            workedOutBy: ['tariff' => $tariff->id, 'is_given_back' => $tariff->is_given_back, 'unsure' => $unsure] + $result->inputs,
+            workedOutBy: ['tariff' => $tariff->id, 'is_given_back' => $tariff->is_given_back, 'names_the_way' => $tariff->way !== null || $tariff->programme !== null, 'unsure' => $unsure] + $result->inputs,
         );
     }
 

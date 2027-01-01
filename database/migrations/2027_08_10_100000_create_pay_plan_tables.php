@@ -1,0 +1,87 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/** What is shown of paying later under a price: its settings in versions, a draft of each employee, plans a provider confirmed on paper, and its marks. */
+return new class extends Migration {
+    public function up(): void
+    {
+        if (!Schema::hasTable('pay_plan_versions')) {
+            Schema::create('pay_plan_versions', static function (Blueprint $table): void {
+                $table->id();
+                $table->string('market', 16);
+                $table->unsignedInteger('number');
+                $table->longText('content');
+                $table->string('words', 191)->nullable();
+                $table->unsignedBigInteger('admin_id')->nullable();
+                $table->timestamps();
+                $table->unique(['market', 'number'], 'pay_plan_versions_market_number_unique');
+            });
+        }
+
+        if (!Schema::hasTable('pay_plan_drafts')) {
+            Schema::create('pay_plan_drafts', static function (Blueprint $table): void {
+                $table->id();
+                $table->unsignedBigInteger('admin_id');
+                $table->string('market', 16);
+                $table->unsignedInteger('based_on');
+                $table->longText('content');
+                $table->timestamps();
+                $table->unique(['admin_id', 'market'], 'pay_plan_drafts_admin_market_unique');
+            });
+        }
+
+        if (!Schema::hasTable('pay_plan_papers')) {
+            Schema::create('pay_plan_papers', static function (Blueprint $table): void {
+                $table->id();
+                $table->string('gateway', 64);
+                $table->string('market', 16);
+                $table->string('currency', 3);
+                $table->string('product', 64);
+                $table->unsignedTinyInteger('payments');
+                // The share of the first payment in hundredths; null where all of them are alike.
+                $table->decimal('first_share', 12, 4)->nullable();
+                // Who pays the last coins where the price does not divide. Null: then such a price has no plan.
+                $table->string('remainder', 8)->nullable();
+                $table->string('gap_unit', 8);
+                $table->unsignedSmallInteger('gap_count');
+                // Null says that the provider said nothing of a fee, which is not the same as none.
+                $table->decimal('fees', 24, 3)->nullable();
+                $table->decimal('minimum', 24, 3)->nullable();
+                $table->decimal('maximum', 24, 3)->nullable();
+                $table->date('valid_from');
+                $table->date('valid_until');
+                $table->string('source', 500);
+                $table->string('terms_url', 500)->nullable();
+                $table->unsignedBigInteger('written_by');
+                $table->unsignedBigInteger('approved_by')->nullable();
+                $table->timestamp('approved_at')->nullable();
+                $table->timestamp('revoked_at')->nullable();
+                $table->timestamps();
+                $table->index(['gateway', 'market', 'currency'], 'pay_plan_papers_gateway_market_index');
+            });
+        }
+
+        if (!Schema::hasTable('pay_plan_marks')) {
+            Schema::create('pay_plan_marks', static function (Blueprint $table): void {
+                $table->id();
+                $table->string('gateway', 64)->unique('pay_plan_marks_gateway_unique');
+                $table->string('light', 191)->nullable();
+                $table->string('dark', 191)->nullable();
+                $table->string('source', 500);
+                $table->string('terms', 500)->nullable();
+                $table->unsignedBigInteger('admin_id')->nullable();
+                $table->timestamps();
+            });
+        }
+    }
+
+    public function down(): void
+    {
+        foreach (['pay_plan_marks', 'pay_plan_papers', 'pay_plan_drafts', 'pay_plan_versions'] as $table) {
+            Schema::dropIfExists($table);
+        }
+    }
+};

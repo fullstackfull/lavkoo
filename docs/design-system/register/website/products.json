@@ -42,6 +42,7 @@
             "product-questions.ask",
             "to its own address"
         ],
+        "tables": 1,
         "fields": 11,
         "old look": 0,
         "state": "composed",

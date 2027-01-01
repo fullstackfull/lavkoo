@@ -36,8 +36,13 @@ return [
     App\Providers\Payments\ZiinaServiceProvider::class,
     App\Providers\Payments\MarketsServiceProvider::class,
     App\Providers\Payments\LocalGatewaysServiceProvider::class,
+    App\Providers\Payments\FawryServiceProvider::class,
+    App\Providers\Payments\IraqGatewaysServiceProvider::class,
+    App\Providers\Payments\KashierServiceProvider::class,
     App\Providers\Payments\SettlementsServiceProvider::class,
     App\Providers\Payments\DoorsServiceProvider::class,
+    App\Providers\Payments\PayLaterServiceProvider::class,
+    App\Providers\Payments\PayPlansServiceProvider::class,
 
     // Third-party packages
     Intervention\Image\ImageServiceProvider::class,

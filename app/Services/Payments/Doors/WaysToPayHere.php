@@ -71,13 +71,7 @@ final class WaysToPayHere
      */
     public function of(string $market, callable $context): ?OfferedWays
     {
-        if (!$this->areAskedIn($market)) {
-            return null;
-        }
-
-        $asked = $context();
-
-        return $this->offered(context: $asked, decision: $this->container->make(RoutesPayments::class)->decide($asked));
+        return $this->everyOneOffered(market: $market, context: $context)?->eachOnce();
     }
 
     /** What the shop says at the foot of every page, where no basket and no address is known. */
@@ -94,20 +88,32 @@ final class WaysToPayHere
     public function ofAnApp(Request $request, string $market, callable $contextOn): ?OfferedWays
     {
         $channel = $this->channelOf($request);
-        $offered = $this->of(market: $market, context: static fn (): PaymentContext => $contextOn($channel ?? PaymentChannel::ANDROID));
+        $offered = $this->everyOneOffered(market: $market, context: static fn (): PaymentContext => $contextOn($channel ?? PaymentChannel::ANDROID));
 
         if ($channel !== null || $offered === null) {
-            return $offered;
+            return $offered?->eachOnce();
         }
 
-        $onTheOther = $this->of(market: $market, context: static fn (): PaymentContext => $contextOn(PaymentChannel::IOS));
+        $onTheOther = $this->everyOneOffered(market: $market, context: static fn (): PaymentContext => $contextOn(PaymentChannel::IOS));
 
-        return new OfferedWays(
+        return (new OfferedWays(
             context: $offered->context,
             version: $offered->version,
             ways: array_values(array_filter($offered->ways, static fn (WayToPay $way): bool => $onTheOther->has($way->key))),
             judged: $this->ownWaysThatAreJudged(market: $market),
-        );
+        ))->eachOnce();
+    }
+
+    /** @param callable(): PaymentContext $context */
+    private function everyOneOffered(string $market, callable $context): ?OfferedWays
+    {
+        if (!$this->areAskedIn($market)) {
+            return null;
+        }
+
+        $asked = $context();
+
+        return $this->offered(context: $asked, decision: $this->container->make(RoutesPayments::class)->decide($asked));
     }
 
     private function channelOf(Request $request): ?PaymentChannel

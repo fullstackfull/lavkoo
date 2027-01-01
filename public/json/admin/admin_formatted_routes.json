@@ -2720,6 +2720,17 @@
         "type": "page"
     },
     {
+        "page_title": "report_of_the_gateways",
+        "page_title_value": "report_of_the_gateways",
+        "key": "YWRtaW4vcGF5bWVudC1zZXR0bGVtZW50cy9yZXBvcnQ=",
+        "uri": "admin/payment-settlements/report",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/payment-settlements/report",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "what_does_not_agree",
         "page_title_value": "what_does_not_agree",
         "key": "YWRtaW4vcGF5bWVudC1zZXR0bGVtZW50cy9kaWZmZXJlbmNlcw==",

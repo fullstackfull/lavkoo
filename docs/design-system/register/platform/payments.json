@@ -293,6 +293,72 @@
         "state": "composed",
         "composed": "Each payment a gateway left open as a card of its own: market, sum, what the gateway said, and the one act a person may do after looking"
     },
+    "resources/views/admin-views/payments/plans/frame.blade.php": {
+        "name": "Frame",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The part of the website as the shop draws it, alone in a frame of the preview"
+    },
+    "resources/views/admin-views/payments/plans/gateway.blade.php": {
+        "name": "Gateway",
+        "kind": "page",
+        "windows": [
+            "approve-{{ $paper->id }}"
+        ],
+        "forms": [
+            "admin.payments.gateways.plans.mark",
+            "admin.payments.gateways.plans.papers.approve",
+            "admin.payments.gateways.plans.papers.revoke",
+            "admin.payments.gateways.plans.papers.store",
+            "admin.payments.gateways.plans.propose",
+            "admin.payments.gateways.plans.save"
+        ],
+        "fields": 21,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Where the plan of one company shows, when it shows, its approved tables with their source and its logos for day and night"
+    },
+    "resources/views/admin-views/payments/plans/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "windows": [
+            "publish"
+        ],
+        "forms": [
+            "admin.payments.plans.draft.bring-over",
+            "admin.payments.plans.draft.discard",
+            "admin.payments.plans.draft.publish",
+            "admin.payments.plans.order"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The draft and what it changes on top, the companies of a market in their order with a handle, and the versions below"
+    },
+    "resources/views/admin-views/payments/plans/preview.blade.php": {
+        "name": "Preview",
+        "kind": "page",
+        "forms": [
+            "admin.payments.plans.preview"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What a product would show, by phone and by computer and in each language, for a variant, a quantity and a tried price"
+    },
+    "resources/views/admin-views/payments/plans/version.blade.php": {
+        "name": "Version",
+        "kind": "page",
+        "forms": [
+            "admin.payments.plans.version.back"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "What one published version changed, with the way back to it"
+    },
     "resources/views/admin-views/payments/ziina/partials/_notification-address.blade.php": {
         "name": "Notification address",
         "kind": "answer",
