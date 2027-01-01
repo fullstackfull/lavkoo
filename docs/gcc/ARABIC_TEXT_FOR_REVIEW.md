@@ -70792,6 +70792,19 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `write_what_you_saw_at_the_gateway` | اكتب ما رأيته في موقع بوابة الدفع. |
 | `resources/lang/sa/new-messages.php` | `the_gateway_gave_an_answer_a_person_has_to_read` | رد بوابة الدفع لا يطابق هذه الدفعة، ولا يُعرف هل أُخذ المبلغ. راجع الدفعة في موقع البوابة نفسها. |
 | `resources/lang/sa/new-messages.php` | `the_money_came_after_this_payment_was_ended_by_hand` | وصل المبلغ بعد أن أنهى أحد الموظفين هذه الدفعة يدويًا. تأكد هل دفع العميل بطريقة أخرى، ثم أعد المبلغ أو أنشئ الطلب. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawrypay` | فوري باي |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_merchant_code` | كود التاجر |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_secure_key` | المفتاح السري للتوقيع |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_minutes_a_number_can_be_paid` | مدة صلاحية رقم الدفع بالدقائق |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_gives_it_when_the_account_is_set_up` | تعطيه فوري عند إعداد الحساب |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_secure_key_signs_every_request_and_notification` | يوقّع كل طلب وكل إشعار بين المتجر وفوري |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_a_number_never_lives_longer_than_the_goods_are_kept` | لا يبقى الرقم صالحًا بعد انتهاء حجز البضاعة. إذا تُرك فارغًا ولا حجز للبضاعة، فالمدة هي التي حددتها فوري للتاجر. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_page_of_cards_cannot_be_narrowed_to_one_bank_or_network` | صفحة البطاقات عند فوري لا يمكن حصرها ببنك واحد أو شبكة بطاقات واحدة |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_check_keys_missing` | كود التاجر أو المفتاح السري غير مكتوب |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_check_another_merchant` | كود التاجر يخص حسابًا آخر غير هذا الحساب |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_check_passed_ways_are_proven_by_the_first_payment` | قبلت فوري كود التاجر والمفتاح. طرق الدفع تثبت بأول دفعة لكل منها. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_check_keys_refused` | لم تقبل فوري كود التاجر أو المفتاح السري |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_check_no_answer` | لم تصل من فوري إجابة يمكن قراءتها |
 | `resources/lang/sa/new-messages.php` | `only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand` | لا يمكن إنهاء دفعة يدويًا إلا إذا لم ترد البوابة عليها ردًا واضحًا. |
 | `resources/lang/sa/new-messages.php` | `wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying` | انتظر نصف ساعة من بدء الدفعة، فقد يكون العميل ما زال يدفع. |
 | `resources/lang/sa/new-messages.php` | `write_what_you_saw_at_the_gateway` | اكتب ما رأيته في موقع بوابة الدفع. |
