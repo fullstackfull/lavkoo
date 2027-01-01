@@ -362,6 +362,15 @@ class PaymobController extends Controller implements SaysWhatBecameOfAPayment
         // isTrue() is for the gateway's own API answer, where the booleans really are booleans; applying it here as well widened the
         // return so that `TRUE` and `1` settled an order too, which PaymobSaudiBaselineTest names one by one as returns that must not.
         if (($data['success'] ?? null) === 'true') {
+            if ($this->isTrue($data['is_voided'] ?? null) || $this->isTrue($data['is_refunded'] ?? null)) {
+                // The money went back to the customer. Nothing is settled on it, and the payment is not marked failed on it either.
+                return $this->payment_response($waiting, $waiting->is_paid ? 'success' : 'fail');
+            }
+            if ($this->isTrue($data['is_auth'] ?? null) && !$this->isTrue($data['is_capture'] ?? null) && !$waiting->is_paid) {
+                // The bank holds the money and nobody has taken it yet.
+                return $this->stillBeingChecked(payment: $waiting, return: $data);
+            }
+
             $payment_data = $this->settle(
                 paymentId: $paymentId,
                 transaction: (string) ($data['id'] ?? ''),
