@@ -23,8 +23,9 @@
                 <span class="k-exp-shot__ask"><x-k.icon name="camera" :size="34" /><b>{{ translate('take_a_picture_of_the_paper') }}</b><small>{{ translate('or_choose_a_picture_or_a_pdf') }}</small></span>
                 <img alt="{{ translate('the_paper') }}" hidden>
                 <span class="k-exp-shot__name" hidden><x-k.icon name="file-text" :size="20" /><bdi></bdi></span>
-                <input class="visually-hidden" type="file" id="k-exp-paper" name="papers[]" accept="image/jpeg,image/png,image/webp,application/pdf">
+                <input class="visually-hidden" type="file" id="k-exp-paper" name="papers[]" data-picture="expense_paper" accept="image/jpeg,image/png,image/webp,application/pdf">
             </label>
+            <x-media-guide for="expense_paper" />
             <p class="k-exp-stays"><x-k.icon name="lock" :size="15" />{{ translate('papers_stay_in_the_shop') }}</p>
 
             @if (count($countries) > 1)

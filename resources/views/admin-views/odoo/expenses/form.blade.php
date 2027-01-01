@@ -159,8 +159,9 @@
                     <span class="k-exp-shot__ask"><x-k.icon name="upload" :size="24" /><b>{{ translate('the_paper') }}</b><small>{{ translate('a_picture_or_a_pdf') }}</small></span>
                     <img alt="{{ translate('the_paper') }}" hidden>
                     <span class="k-exp-shot__name" hidden><x-k.icon name="file-text" :size="20" /><bdi></bdi></span>
-                    <input class="visually-hidden" type="file" id="k-exp-paper" name="papers[]" accept="image/jpeg,image/png,image/webp,application/pdf" multiple>
+                    <input class="visually-hidden" type="file" id="k-exp-paper" name="papers[]" data-picture="expense_paper" accept="image/jpeg,image/png,image/webp,application/pdf" multiple>
                 </label>
+                <x-media-guide for="expense_paper" />
                 <p class="k-exp-stays"><x-k.icon name="lock" :size="15" />{{ translate('papers_stay_in_the_shop') }}</p>
                 <div class="k-exp-form__end">
                     @unless ($expense)<button class="k-btn k-btn--primary" type="submit" name="submit" value="1">{{ translate('save_and_hand_in') }}</button>@endunless

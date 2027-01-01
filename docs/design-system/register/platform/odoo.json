@@ -11,7 +11,8 @@
         ],
         "fields": 13,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Each contract is a line led by the day its next draft is written, large; the amount with its rhythm stands opposite, and a paused one fades. The form opens beside the list."
     },
     "resources/views/admin-views/odoo/expenses/form.blade.php": {
         "name": "Form",
@@ -22,7 +23,8 @@
         "fields": 34,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The paper stands beside the fields while they are typed; the total and the division add up in view, and what is rarely needed waits folded."
     },
     "resources/views/admin-views/odoo/expenses/index.blade.php": {
         "name": "Index",
@@ -38,7 +40,8 @@
         "fields": 5,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The month is told first as one sum with what is still open, waiting and borne by nobody; then what waits for a hand; then the list as a table on a computer and as papers on a phone."
     },
     "resources/views/admin-views/odoo/expenses/quick.blade.php": {
         "name": "Quick",
@@ -49,7 +52,8 @@
         "fields": 8,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One picture of the paper and five fields, made for a thumb, with the button always in reach."
     },
     "resources/views/admin-views/odoo/expenses/report.blade.php": {
         "name": "Report",
@@ -59,7 +63,8 @@
         ],
         "fields": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What the month cost by kind and by bearer as one strip, each plan against what was spent, and how the cost that nobody bears moves the margin."
     },
     "resources/views/admin-views/odoo/expenses/settings.blade.php": {
         "name": "Settings",
@@ -72,7 +77,8 @@
         ],
         "fields": 12,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One switch for each ability with the sentence of what it opens, then the roles, the rules of approval and the budgets."
     },
     "resources/views/admin-views/odoo/expenses/show.blade.php": {
         "name": "Show",
@@ -96,6 +102,7 @@
         "fields": 9,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Three columns: the paper itself, the receipt with who bears it, and the states with the payments and what happened. Two papers that look alike stand side by side to be compared."
     }
 }

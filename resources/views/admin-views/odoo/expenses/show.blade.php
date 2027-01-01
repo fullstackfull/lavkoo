@@ -82,7 +82,8 @@
                 <form method="POST" action="{{ route('admin.odoo.expenses.papers.add', $expense->id) }}" enctype="multipart/form-data" class="k-exp-add" data-k-exp-sends>
                     @csrf
                     <label class="k-btn" for="k-exp-further"><x-k.icon name="plus" :size="16" />{{ translate('add_a_paper') }}</label>
-                    <input class="visually-hidden" type="file" id="k-exp-further" name="papers[]" accept="image/jpeg,image/png,image/webp,application/pdf" multiple required>
+                    <input class="visually-hidden" type="file" id="k-exp-further" name="papers[]" data-picture="expense_paper" accept="image/jpeg,image/png,image/webp,application/pdf" multiple required>
+                    <x-media-guide for="expense_paper" />
                     <noscript><button class="k-btn" type="submit">{{ translate('send') }}</button></noscript>
                 </form>
                 <p class="k-exp-stays"><x-k.icon name="lock" :size="15" />{{ translate('papers_stay_in_the_shop') }}</p>

@@ -125,7 +125,7 @@ return new class extends Migration
                 $table->string('kind', 16);
                 $table->string('country', 8);
                 $table->string('target', 120)->nullable();
-                $table->decimal('percent', 12, 6)->nullable();
+                $table->decimal('percent', 14, 6)->nullable();
                 // Of the whole paper, and of what of it is a cost: the tax that is given back is nobody's cost.
                 $table->decimal('amount', 20, 6);
                 $table->decimal('cost', 20, 6);

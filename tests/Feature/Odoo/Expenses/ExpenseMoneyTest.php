@@ -259,6 +259,15 @@ class ExpenseMoneyTest extends ExpensesTestCase
         $this->assertRefused('expense_you_may_not_do_this', fn () => $this->approve(app(ExpenseApprovals::class)->submit($here, $this->admin(self::MAKER))));
     }
 
+    public function test_the_lines_of_a_paper_are_kept_with_it_and_written_again_when_it_changes(): void
+    {
+        $expense = $this->write(['lines' => [['description' => 'Rent', 'quantity' => '1', 'unit_price' => '90'], ['description' => 'Cleaning', 'quantity' => '2', 'unit_price' => '5']]]);
+        $this->assertSame(['Rent', 'Cleaning'], DB::table('shop_expense_lines')->where('expense_id', $expense->id)->orderBy('id')->pluck('description')->all());
+
+        app(ExpenseBook::class)->change(expense: $expense, typed: $this->typed(['lines' => [['description' => 'Rent and cleaning', 'quantity' => '1', 'unit_price' => '100']]]), admin: $this->admin(self::MAKER), version: $expense->version);
+        $this->assertSame(['Rent and cleaning'], DB::table('shop_expense_lines')->pluck('description')->all());
+    }
+
     public function test_the_statement_of_a_payee_is_their_bills_and_payments_with_what_stays_open(): void
     {
         $bill = $this->approved();

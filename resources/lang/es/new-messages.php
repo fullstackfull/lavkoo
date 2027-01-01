@@ -23426,4 +23426,6 @@ return [
 	'expense_is_not_there' => 'Este gasto no existe.',
 	'expense_view_over_budget' => 'Por encima del presupuesto',
 	'statement_of_this_payee' => 'Estado de cuenta de este beneficiario',
+	'bill_or_receipt_of_an_expense' => 'Factura o recibo de un gasto',
+	'sheet_of_expenses_to_bring_in' => 'Hoja de gastos para importar',
 ];

@@ -160,7 +160,8 @@
 
         <x-k.dialog id="k-exp-file" :title="translate('read_from_a_file')" :lead="translate('read_from_a_file_help')">
             <form method="POST" action="{{ route('admin.odoo.expenses.import') }}" enctype="multipart/form-data">@csrf
-                <x-k.field :label="translate('the_file')" for="k-exp-csv" required><input class="k-input" type="file" id="k-exp-csv" name="file" accept=".csv,text/csv" required></x-k.field>
+                <x-k.field :label="translate('the_file')" for="k-exp-csv" required><input class="k-input" type="file" id="k-exp-csv" name="file" data-picture="expense_sheet" accept=".csv,text/csv" required></x-k.field>
+                <x-media-guide for="expense_sheet" />
                 <p class="k-exp-ways"><button class="k-btn k-btn--primary" type="submit">{{ translate('read_the_file') }}</button>
                     <a class="k-btn" href="{{ route('admin.odoo.expenses.import.template') }}"><x-k.icon name="download" :size="16" />{{ translate('an_empty_file_to_fill_in') }}</a></p>
             </form>

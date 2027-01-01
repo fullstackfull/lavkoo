@@ -33773,4 +33773,6 @@ return [
 	'expense_is_not_there' => 'هذا المصروف غير موجود.',
 	'expense_view_over_budget' => 'فوق الميزانية',
 	'statement_of_this_payee' => 'كشف حساب هذه الجهة',
+	'bill_or_receipt_of_an_expense' => 'فاتورة المصروف أو إيصاله',
+	'sheet_of_expenses_to_bring_in' => 'ملف المصروفات المراد إدخالها',
 ];

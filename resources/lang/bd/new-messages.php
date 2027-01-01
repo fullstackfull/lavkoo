@@ -16248,4 +16248,6 @@ return [
 	'expense_is_not_there' => 'এই খরচ নেই।',
 	'expense_view_over_budget' => 'বাজেটের বেশি',
 	'statement_of_this_payee' => 'এই প্রাপকের হিসাব বিবরণী',
+	'bill_or_receipt_of_an_expense' => 'খরচের বিল বা রসিদ',
+	'sheet_of_expenses_to_bring_in' => 'যোগ করার খরচের তালিকা',
 ];

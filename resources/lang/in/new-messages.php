@@ -16099,4 +16099,6 @@ return [
 	'expense_is_not_there' => 'यह खर्च मौजूद नहीं है।',
 	'expense_view_over_budget' => 'बजट से ऊपर',
 	'statement_of_this_payee' => 'इस प्राप्तकर्ता का विवरण',
+	'bill_or_receipt_of_an_expense' => 'खर्च का बिल या रसीद',
+	'sheet_of_expenses_to_bring_in' => 'जोड़े जाने वाले खर्चों की फ़ाइल',
 ];

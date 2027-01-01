@@ -26901,4 +26901,6 @@ return [
 	'expense_is_not_there' => 'This expense is not there.',
 	'expense_view_over_budget' => 'Over budget',
 	'statement_of_this_payee' => 'Statement of this payee',
+	'bill_or_receipt_of_an_expense' => 'Bill or receipt of an expense',
+	'sheet_of_expenses_to_bring_in' => 'Sheet of expenses to bring in',
 ];

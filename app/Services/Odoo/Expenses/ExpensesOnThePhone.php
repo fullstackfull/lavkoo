@@ -18,6 +18,7 @@ use App\Models\ShopExpensePayment;
 use App\Models\ShopExpenseShare;
 use App\Services\OperationalCosts\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 
 /**
@@ -117,11 +118,19 @@ final readonly class ExpensesOnThePhone
     public function write(Admin $admin, string $country, array $typed, array $papers, string $paperKind, string $requestKey, bool $isHandedIn): array
     {
         $sourceKey = "phone:{$admin->id}:{$requestKey}";
-        $there = ShopExpense::query()->where('source_key', $sourceKey)->first();
-        if ($there !== null) {
-            return ['expense' => $this->find(admin: $admin, country: $country, id: $there->id), 'is_new' => false, 'held_because' => null];
+        $written = static fn (): ?int => ShopExpense::query()->where('source_key', $sourceKey)->value('id');
+        $there = $written();
+        if ($there === null) {
+            try {
+                $expense = $this->book->write(typed: ['country' => $country] + $typed, admin: $admin, source: ExpenseSource::Phone, sourceKey: $sourceKey);
+            } catch (UniqueConstraintViolationException $twice) {
+                // The same form arrived twice at the same moment.
+                $there = $written() ?? throw $twice;
+            }
         }
-        $expense = $this->book->write(typed: ['country' => $country] + $typed, admin: $admin, source: ExpenseSource::Phone, sourceKey: $sourceKey);
+        if ($there !== null) {
+            return ['expense' => $this->find(admin: $admin, country: $country, id: $there), 'is_new' => false, 'held_because' => null];
+        }
         foreach ($papers as $paper) {
             $this->papers->keep(expense: $expense, file: $paper, kind: $paperKind, admin: $admin);
         }

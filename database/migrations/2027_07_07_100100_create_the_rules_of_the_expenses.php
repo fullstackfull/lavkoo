@@ -4,7 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** What is written down once about the expenses to come: contracts that come back, who has to approve what, and how much may be spent. */
+/**
+ * What is written down once about the expenses to come: contracts that come back, who has to approve what, and how much may be spent.
+ *
+ * No table that stands holds any of it. The contracts of `operational_cost_contracts` are price lists of couriers and warehouses, which give a cost for each order and never a bill for
+ * each month; the approvals of the panel know a kind of request and not an amount, a currency or a category; and nothing in the shop is a plan of what may be spent.
+ */
 return new class extends Migration
 {
     public function up(): void
