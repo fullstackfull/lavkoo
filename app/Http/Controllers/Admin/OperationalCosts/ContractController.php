@@ -71,9 +71,12 @@ class ContractController extends Controller
         ]);
     }
 
-    public function create(): View
+    /** The page of a shipping account comes with the code and the name of that account already written. */
+    public function create(Request $request): View
     {
-        return view('admin-views.operational-costs.contracts.form', ['contract' => null] + $this->formOptions());
+        $asked = $request->validate(['provider_code' => ['nullable', 'string', 'max:64'], 'party_name' => ['nullable', 'string', 'max:160']]);
+
+        return view('admin-views.operational-costs.contracts.form', ['contract' => null, 'asked' => $asked] + $this->formOptions());
     }
 
     public function store(ContractRequest $request): RedirectResponse

@@ -24,6 +24,13 @@
             $waitsForPickup => [$hasPickup ? StepOfAParcel::PickupChange : StepOfAParcel::Pickup],
             default => [],
         };
+        if ($asksSteps && in_array($fulfillment->status, [FulfillmentStatus::Delivered, FulfillmentStatus::PartiallyDelivered], true) && app(StepsOfAParcel::class)->isTakenHere($fulfillment, StepOfAParcel::CollectCash)) {
+            $kinds[] = StepOfAParcel::CollectCash;
+        }
+        $reasons = [];
+        foreach ($kinds as $kind) {
+            $reasons[$kind->value] = rescue(static fn (): array => app(StepsOfAParcel::class)->reasonsFor($fulfillment, $kind), [], report: false);
+        }
         $batches = $waitsForPickup || $fulfillment->status === FulfillmentStatus::Pending ? app(\App\Services\Fulfillment\Stock\NearestExpiryFirst::class)->of($fulfillment) : collect();
         $titles = \App\Models\CarrierParcelUnit::where('provider_fulfillment_id', $fulfillment->id)->pluck('title', 'order_detail_id');
     @endphp
@@ -54,6 +61,8 @@
                     <div class="k-fields">@if ($kind->bringsGoodsBack())
                         @foreach ($withCustomer as $line => $unit)<x-k.field :label="$unit->title" :for="$kind->value . '-' . $line"><input class="form-control" type="number" min="0" max="{{ $unit->left }}" id="{{ $kind->value }}-{{ $line }}" name="units[{{ $line }}]" value="{{ $unit->left }}"></x-k.field>@endforeach
                     @endif
+                    @if ($kind === StepOfAParcel::CollectCash)<x-k.field :label="translate('cash_to_collect') . ' (' . $fulfillment->currency . ')'" :for="$kind->value . '-cash'" required><input class="form-control" type="number" min="0" step="any" id="{{ $kind->value }}-cash" name="cash" required></x-k.field>@endif
+                    @if ($reasons[$kind->value] !== [])<x-k.field :label="translate('reason')" :for="$kind->value . '-reason'"><select class="form-select" id="{{ $kind->value }}-reason" name="reason">@foreach ($reasons[$kind->value] as $reason)<option value="{{ $reason }}">{{ translate('why_it_comes_back_' . strtolower($reason)) }}</option>@endforeach</select></x-k.field>@endif
                     <x-k.field :label="translate('wanted_for_the_day')" :for="$kind->value . '-day'"><input class="form-control" type="date" id="{{ $kind->value }}-day" name="wanted_on" min="{{ today()->format('Y-m-d') }}"></x-k.field>
                     <x-k.field :label="translate('note')" :for="$kind->value . '-note'"><input class="form-control" id="{{ $kind->value }}-note" name="note" maxlength="500"></x-k.field>
                     <x-k.field :label="translate('its_number_if_arranged_there_already')" :for="$kind->value . '-number'" :hint="translate('with_a_number_the_company_is_not_asked')"><input class="form-control" id="{{ $kind->value }}-number" name="number_there" maxlength="120" dir="ltr"></x-k.field></div>
@@ -66,6 +75,7 @@
             <article>
                 <p><b>{{ translate($step->kind->labelKey()) }}</b> <x-k.badge :tone="match ($step->state) { StateOfAnAsk::Done => 'success', StateOfAnAsk::Unknown => 'warning', default => 'neutral' }">{{ translate($step->state->labelKey()) }}</x-k.badge>
                     @if ($step->external_key) <bdi class="k-num" dir="ltr">{{ $step->external_key }}</bdi>@endif <span class="k-note">{{ dateForItsReaders($step->happened_at ?? $step->created_at, 'j M, h:i A') }}</span></p>
+                @if ($step->cash > 0)<p class="k-note">{{ amountWithCode($step->cash, (string) $fulfillment->currency) }}</p>@endif
                 @if ($step->note)<p class="k-note"><bdi>{{ $step->note }}</bdi></p>@endif
                 @if ($step->settled_at === null)
                     <details class="k-dock__anyway"><summary>{{ translate('say_what_became_of_it') }}</summary>

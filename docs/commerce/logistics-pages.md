@@ -26,7 +26,12 @@ All under `/admin/fulfillment-providers/who-ships`, in the area sheet `dispatch`
 | The rules | Who ships for whom, in which order, and since when? |
 | One rule | The editor: several choices and exceptions, the summary in words before it is saved, the effect on a safe sample, the versions and the way back. |
 | Try an order | Who would ship this, who would not, and why? No call outside. |
+| Order from several places | Which warehouse sends in this market, and how is the one delivery price shared? |
 | The report by company | What did each company cost, deliver, lose and still owe, within one market, period and service? |
+| What it keeps (Bosta, Flextock) | What did the company tell us: places, matches, stock, and the visits of its courier? |
+| Its files (Mylerz) | Which file goes out, which came back, and what would it do? |
+| Its courier (Aramex) | Which parcels wait, when does the courier come, and which price went up? |
+| Its goods (a further account of M5AZN), and how they come into the shop | What does it supply, what was taken, and by which switches, price and checked map? |
 
 From the page of an order, `who-ships/orders/{order}`: who ships each parcel, and the choice by hand for one of them.
 
@@ -78,7 +83,18 @@ What stood before keeps its own rule (`3rd_party_setup`) until the owner turns o
 | The seller: a card on the order in the panel, `GET api/v3/seller/orders/{id}/parcels`, the seller app | built; the app waits in a draft request |
 | The customer: the company's name on a parcel only where the rule shows it, on the website and in the app | built; the app waits in a draft request |
 | The guide for the owner and pictures with made-up data | built: [logistics-guide-ar.md](logistics-guide-ar.md) |
-| A price of a company on the page of an account, and proof for the facts nobody can tell yet (branch, speed, size, service area) | not built: no part keeps them yet |
+| Bosta and Flextock: places, matches of goods, stock, the courier; each asked by a button of its own | built |
+| Mylerz: the waiting parcels go out as a file nobody keeps; waybills and states are looked at, then taken | built |
+| M5AZN: the goods of a further account, its import and its maps; `SuppliedProducts` and one part draw both kinds of account | built |
+| A condition the shop does not record (`RuleFact::isRecorded()`) is shown, says so and cannot be picked; areas, groups of customers and kinds of goods are chosen from a list | built |
+| A price of a company on the page of an account | not built: no part keeps one yet |
+| Aramex: its courier is asked for, looked for and called off; a price that went up waits there for a person | built |
+| «جرّب طلباً» for a return or an exchange, with the company that delivered it | built, over DECISION |
+| English and Arabic with long names, wide and phone: nothing is cut on the fifteen pages | looked at |
+| Order from several places, for each market: which warehouse sends, and how one delivery price is shared among the parcels; the reason of the warehouse is read on the page of the order | built, over DECISION |
+| Prices: the contract of an account, how a price is made in «جرّب طلباً», the three prices of each parcel of an order | built, over DECISION. Costs are read with `operational_costs` only, here and in the report |
+| The return of one parcel given to a company by hand (`WhoBringsItBack::choose()`) | **waits**: no part asks that service yet when goods come back, so a choice would be kept and never used |
+| Storage fees without a parcel, a choice for each account | **next**: waits for RUNNING |
 | A trial against a real company | not run: it needs an account of the owner |
 
 **First step for whoever goes on:** `app/Services/Fulfillment/Centre` for what the pages show, `app/Http/Controllers/Admin/Fulfillment/WhoShips` for what they take.
@@ -174,10 +190,17 @@ TryAnOrderController::class => [
 
 `tests/Fixtures/storefront-key-stored-readings.php`, which shop an account serves: see the names and counts the test prints for `WhoShips/AccountController`, `WhoShips/CompaniesController`, `Centre/MarketOfAnAccount`, `Centre/HistoryOfAnAccount` and the pages `who-ships/account` and `who-ships/index`.
 
-`EveryAmountIsWrittenByTheSharedMoneyWriterTest`, the reviewed figures: `resources/views/admin-views/fulfillment/who-ships/report.blade.php`, the mean time to the door: hours or days, not an amount.
-
-The register of words one side bounds alone: `app/Services/Fulfillment/Centre/OrderToTry.php choice`. It is the account and the service of a made-up parcel, read and never kept.
+The register of words one side bounds alone: `app/Services/Fulfillment/Centre/OrderToTry.php choice` and `brought_by`. Each is an account and a service of a made-up parcel, read and never kept.
 
 `EveryCredentialWriteOfThePanelAsksAgainTest`, `OF_THE_PLATFORM`: the three writes of a company's account, which ask for the password and a second person already: `POST admin/fulfillment-providers/who-ships`, `POST admin/fulfillment-providers/who-ships/{carrier}/{account}` and `POST admin/fulfillment-providers/who-ships/{carrier}/{account}/keys`.
 
 `TheRedesignLosesNoFunctionTest`: the routes that stood under `/admin/fulfillment-providers` have one middleware more, `EnsureLogisticsRight`. It asks nothing until "separate permissions for shipping" is switched on. No route is gone.
+
+`TheIntegrationMap`, `EveryPageIsInTheDesignRegisterTest` (`places/file.blade.php` waits) and the lists of hosts belong to the parts before.
+
+For the pages of Bosta and Flextock, Mylerz and the further accounts of M5AZN:
+
+- `StaffProductInventory`: `KeptByTheCompanyController` and `SuppliedGoodsController`, `SCOPED`, slice 6: every action is `shipping_account` in StaffIntegrationRoutes, the market of the account; a product is found by its code or out of the account's own list.
+- `StaffOrderInventory`: `FilesByHandController` and `CourierController`, `SCOPED`, slice 6: the same rule; each reads the parcels of that account only.
+- The document of the staff scopes lists `who-ships/{carrier}/{account}/kept`, `/kept/goods`, `/kept/goods/pair`, `/kept/goods/make`, `/goods` and `/goods/take/{item}` under the products.
+- `StaffSliceSixScreensTest` counts five controllers of `WhoShips` more; `WarehousesController` reads names of warehouses only and is `unavailable` to anybody who is restricted.

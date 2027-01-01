@@ -18,7 +18,7 @@ class TheUpgradeGoesBackTest extends OwnGoodsTestCase
 
     public function test_down_and_up_again_leaves_the_orders_and_the_shipments_as_they_were(): void
     {
-        $this->release($this->direct($this->orderOf([1 => [1, 100.0]]), $this->carrierAccount()));
+        $this->release($this->direct($this->orderOf([1 => [1, 100.0]]), $this->runningAccount()));
         $before = [DB::table('orders')->get()->toJson(), DB::table('provider_fulfillments')->get()->toJson()];
         $files = glob(database_path('migrations/2027_09_14_*.php'));
 
@@ -38,7 +38,7 @@ class TheUpgradeGoesBackTest extends OwnGoodsTestCase
 
     public function test_without_the_tables_a_booked_parcel_is_still_followed(): void
     {
-        $parcel = $this->release($this->direct($this->orderOf([1 => [1, 100.0]]), $this->carrierAccount()));
+        $parcel = $this->release($this->direct($this->orderOf([1 => [1, 100.0]]), $this->runningAccount()));
         foreach (array_reverse(glob(database_path('migrations/2027_09_14_*.php'))) as $file) {
             (require $file)->down();
         }

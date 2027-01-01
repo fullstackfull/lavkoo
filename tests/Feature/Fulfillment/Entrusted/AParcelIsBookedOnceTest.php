@@ -3,8 +3,8 @@
 namespace Tests\Feature\Fulfillment\Entrusted;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Models\CarrierParcelUnit;
 use App\Models\EntrustedParcel;
-use App\Models\EntrustedParcelUnit;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\ProviderRegistry;
@@ -124,10 +124,10 @@ class AParcelIsBookedOnceTest extends EntrustedTestCase
         $courier = $this->prepared($this->bostaShipping());
         $this->release($this->parcelOf($order, $warehouse, [1 => 2]));
 
-        $this->assertRefused('entrusted_units_are_not_free', fn () => $this->parcelOf($order, $courier, [1 => 1]));
+        $this->assertRefused('these_units_are_in_another_parcel_or_not_the_shops', fn () => $this->parcelOf($order, $courier, [1 => 1]));
         $this->release($this->parcelOf($order, $courier, [2 => 1]));
-        $this->assertRefused('entrusted_nothing_left_to_send', fn () => $this->parcelOf($order, $courier));
-        $this->assertSame(3, (int) EntrustedParcelUnit::sum('quantity'));
+        $this->assertRefused('nothing_of_this_order_is_left_to_send', fn () => $this->parcelOf($order, $courier));
+        $this->assertSame(3, (int) CarrierParcelUnit::sum('quantity'));
         $this->assertSame(1, $this->bosta->callsTo('createDelivery'));
     }
 
@@ -207,7 +207,7 @@ class AParcelIsBookedOnceTest extends EntrustedTestCase
     {
         $order = $this->orderOf([1 => [1, 100.0]]);
         $account = $this->prepared($this->flextock());
-        $this->assertRefused('flextock_delivers_itself', fn () => $this->parcelOf($order, $account, ownCourierCode: 'ARKZ', ownWaybill: '123'));
+        $this->assertRefused('flextock_delivers_itself', fn () => $this->parcelOf($order, $account, own_courier_code: 'ARKZ', own_waybill: '123'));
 
         $this->setting($account, ['delivery_by' => 'shop']);
         $this->assertRefused('flextock_needs_the_waybill_of_the_shop', fn () => $this->parcelOf($order, $account));
@@ -215,7 +215,7 @@ class AParcelIsBookedOnceTest extends EntrustedTestCase
         $this->assertRefused('flextock_contract_does_not_say_who_delivers', fn () => $this->parcelOf($order, $account));
 
         $this->setting($account, ['delivery_by' => 'shop']);
-        $this->release($this->parcelOf($order, $account, ownCourierCode: 'ARKZ', ownWaybill: '1234567'));
+        $this->release($this->parcelOf($order, $account, own_courier_code: 'ARKZ', own_waybill: '1234567'));
         $sent = $this->flextock->lastTo('createOrder')['body'];
         $this->assertTrue($sent['requires_self_delivery']);
         $this->assertSame(['courier_name_code' => 'ARKZ', 'tracking_number' => '1234567'], $sent['shipment_data']);
@@ -268,7 +268,7 @@ class AParcelIsBookedOnceTest extends EntrustedTestCase
     private function travelToAnotherShop(): void
     {
         config(['app.url' => 'https://another-shop.example']);
-        foreach (['entrusted_parcels', 'entrusted_parcel_units', 'provider_fulfillments', 'orders', 'order_details', 'carrier_accounts', 'entrusted_places'] as $table) {
+        foreach (['entrusted_parcels', 'entrusted_parcel_units', 'carrier_parcels', 'carrier_parcel_units', 'carrier_desks', 'provider_fulfillments', 'orders', 'order_details', 'carrier_accounts', 'entrusted_places'] as $table) {
             DB::table($table)->delete();
         }
     }

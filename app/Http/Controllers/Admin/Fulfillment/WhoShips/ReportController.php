@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Fulfillment\WhoShips;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
+use App\Services\Fulfillment\Centre\LogisticsRights;
 use App\Services\Fulfillment\Centre\PageOfTheReport;
 use App\Services\Fulfillment\Report\KindOfService;
 use Carbon\CarbonImmutable;
@@ -19,7 +20,7 @@ class ReportController extends Controller
         $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
-    public function show(Request $request, PageOfTheReport $page): View
+    public function show(Request $request, PageOfTheReport $page, LogisticsRights $rights): View
     {
         $markets = $page->markets();
         abort_if($markets === [], 403);
@@ -31,7 +32,7 @@ class ReportController extends Controller
         ]);
         $until = CarbonImmutable::parse($asked['until'] ?? 'today');
 
-        return view('admin-views.fulfillment.who-ships.report', $page->of(
+        return view('admin-views.fulfillment.who-ships.report', ['mayReadCosts' => $rights->mayReadCosts()] + $page->of(
             market: $asked['market'] ?? $markets[0],
             kind: KindOfService::from($asked['kind'] ?? KindOfService::Inside->value),
             from: isset($asked['from']) ? CarbonImmutable::parse($asked['from']) : $until->subDays(PageOfTheReport::DAYS - 1),

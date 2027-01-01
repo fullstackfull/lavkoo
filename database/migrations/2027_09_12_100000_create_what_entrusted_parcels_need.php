@@ -28,6 +28,7 @@ return new class extends Migration
                 $table->string('remote_id', 120)->nullable();
                 $table->string('remote_code', 80)->nullable();
                 $table->string('leaves_from', 120)->nullable();
+                $table->unsignedBigInteger('pickup_id')->nullable()->index();
                 $table->string('place_identity', 120)->nullable();
                 $table->json('place_fields');
                 $table->string('size_word', 24)->nullable();
@@ -45,7 +46,6 @@ return new class extends Migration
                 $table->timestamp('status_read_at')->nullable();
                 $table->decimal('carrier_fee', 14, 3)->nullable();
                 $table->timestamp('label_read_at')->nullable();
-                $table->unsignedBigInteger('made_by')->nullable();
                 $table->timestamps();
                 $table->unique(['carrier_account_id', 'our_number'], 'entrusted_parcels_number_once');
                 $table->index(['carrier_account_id', 'remote_id'], 'entrusted_parcels_remote');
@@ -55,14 +55,8 @@ return new class extends Migration
             Schema::create('entrusted_parcel_units', static function (Blueprint $table): void {
                 $table->id();
                 $table->unsignedBigInteger('provider_fulfillment_id');
-                $table->unsignedBigInteger('order_id')->index();
-                $table->unsignedBigInteger('order_detail_id')->index();
-                $table->unsignedBigInteger('product_id')->nullable();
-                $table->unsignedInteger('quantity');
-                $table->string('sku', 191);
-                $table->string('company_sku', 191)->nullable();
-                $table->string('title', 255);
-                $table->decimal('line_total', 14, 3)->default(0);
+                $table->unsignedBigInteger('order_detail_id');
+                $table->string('company_sku', 191);
                 $table->timestamps();
                 $table->unique(['provider_fulfillment_id', 'order_detail_id'], 'entrusted_parcel_units_once');
             });
@@ -70,37 +64,18 @@ return new class extends Migration
         if (!Schema::hasTable('entrusted_errands')) {
             Schema::create('entrusted_errands', static function (Blueprint $table): void {
                 $table->id();
+                $table->unsignedBigInteger('carrier_parcel_step_id')->unique();
                 $table->unsignedBigInteger('carrier_account_id');
-                $table->unsignedBigInteger('order_id')->index();
                 $table->unsignedBigInteger('provider_fulfillment_id')->index();
-                $table->string('kind', 16);
                 $table->string('our_number', 120);
-                $table->string('state', 12)->default('asked');
-                $table->string('reason', 40)->nullable();
-                $table->decimal('cash', 14, 3)->default(0);
-                $table->char('currency', 3);
                 $table->string('remote_id', 120)->nullable();
                 $table->string('tracking_number', 120)->nullable();
                 $table->string('status_word', 160)->nullable();
                 $table->string('status', 24)->nullable();
                 $table->timestamp('status_read_at')->nullable();
-                $table->string('last_error', 255)->nullable();
-                $table->unsignedBigInteger('made_by')->nullable();
                 $table->timestamps();
                 $table->unique(['carrier_account_id', 'our_number'], 'entrusted_errands_number_once');
-                $table->index(['state', 'updated_at'], 'entrusted_errands_open');
-            });
-        }
-        if (!Schema::hasTable('entrusted_errand_units')) {
-            Schema::create('entrusted_errand_units', static function (Blueprint $table): void {
-                $table->id();
-                $table->unsignedBigInteger('entrusted_errand_id');
-                $table->unsignedBigInteger('order_detail_id')->nullable();
-                $table->boolean('goes_back');
-                $table->string('sku', 191);
-                $table->unsignedInteger('quantity');
-                $table->timestamps();
-                $table->index(['entrusted_errand_id', 'order_detail_id'], 'entrusted_errand_units_of');
+                $table->index('updated_at');
             });
         }
         if (!Schema::hasTable('entrusted_goods')) {
@@ -189,35 +164,15 @@ return new class extends Migration
                 $table->index(['carrier_account_id', 'leaves_from', 'wanted_on'], 'entrusted_pickups_of_a_day');
             });
         }
-        if (!Schema::hasTable('entrusted_money_lines')) {
-            Schema::create('entrusted_money_lines', static function (Blueprint $table): void {
-                $table->id();
-                $table->unsignedBigInteger('carrier_account_id');
-                $table->char('line_key', 64);
-                $table->string('statement_number', 80);
-                $table->string('kind', 16);
-                $table->string('parcel_reference', 120)->nullable();
-                $table->unsignedBigInteger('provider_fulfillment_id')->nullable()->index();
-                $table->decimal('amount', 14, 3);
-                $table->decimal('told', 14, 3)->nullable();
-                $table->char('currency', 3);
-                $table->date('happened_on');
-                $table->unsignedBigInteger('made_by')->nullable();
-                $table->timestamps();
-                $table->unique(['carrier_account_id', 'line_key'], 'entrusted_money_lines_once');
-            });
-        }
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('entrusted_money_lines');
         Schema::dropIfExists('entrusted_pickups');
         Schema::dropIfExists('entrusted_notices');
         Schema::dropIfExists('entrusted_places');
         Schema::dropIfExists('entrusted_stock');
         Schema::dropIfExists('entrusted_goods');
-        Schema::dropIfExists('entrusted_errand_units');
         Schema::dropIfExists('entrusted_errands');
         Schema::dropIfExists('entrusted_parcel_units');
         Schema::dropIfExists('entrusted_parcels');

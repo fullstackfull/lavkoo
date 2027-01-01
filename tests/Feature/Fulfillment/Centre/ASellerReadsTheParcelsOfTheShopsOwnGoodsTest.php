@@ -21,7 +21,7 @@ class ASellerReadsTheParcelsOfTheShopsOwnGoodsTest extends OwnGoodsTestCase
         DB::table('orders')->where('id', $order->id)->update(['seller_is' => 'seller', 'seller_id' => self::SELLER]);
         DB::table('order_details')->where('order_id', $order->id)->where('product_id', 1)->update(['seller_id' => self::SELLER]);
         DB::table('order_details')->where('order_id', $order->id)->where('product_id', 2)->update(['seller_id' => self::ANOTHER_SELLER]);
-        $this->direct($order, $this->carrierAccount(), [1 => 2, 2 => 1]);
+        $this->direct($order, $this->runningAccount(), [1 => 2, 2 => 1]);
         BusinessSetting::query()->updateOrInsert(['type' => SellerParcels::SETTING], ['value' => 1]);
         Cache::flush();
 

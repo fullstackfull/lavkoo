@@ -38,7 +38,7 @@ final class EventsOfCarriers implements DeclaresFinancialEvents, NamesMoneyPlace
             'courier_cash_lines' => [self::HANDED_OVER],
             'carrier_statement_lines' => [self::COLLECTED, self::HANDED_OVER, self::COST],
             'direct_file_rows' => [self::COLLECTED, self::HANDED_OVER],
-            'entrusted_money_lines' => [self::COLLECTED, self::HANDED_OVER],
+            'carrier_parcel_steps' => [self::COLLECTED],
             'entrusted_errands' => [self::COLLECTED],
             ...array_fill_keys(['oto_parcels', 'carrier_parcels', 'direct_parcels', 'entrusted_parcels'], [self::COST]),
         ];

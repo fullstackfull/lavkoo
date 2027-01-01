@@ -274,6 +274,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `auction_commission_payments` | `auction.commission` |
 | `auction_products` | `auction.commission` |
 | `bnpl_payment_attempts` | `payment.authorised`, `payment.pay_later_captured` |
+| `carrier_parcel_steps` | `carrier.cash_collected` |
 | `carrier_parcels` | `expense.cost_of_an_order` |
 | `carrier_statement_lines` | `carrier.cash_collected`, `carrier.cash_handed_over`, `expense.cost_of_an_order` |
 | `carrier_transfer_parts` | `carrier.cash_handed_over` |
@@ -296,7 +297,6 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `direct_order_lines` | `dropship.request` |
 | `direct_parcels` | `expense.cost_of_an_order` |
 | `entrusted_errands` | `carrier.cash_collected` |
-| `entrusted_money_lines` | `carrier.cash_collected`, `carrier.cash_handed_over` |
 | `entrusted_parcels` | `expense.cost_of_an_order` |
 | `external_order_lines` | `channel.sale` |
 | `gateway_confirmations` | `payment.captured` |

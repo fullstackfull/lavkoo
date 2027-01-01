@@ -109,13 +109,13 @@ class EntrustedBooking
     /** What the company shows that was not known yet: a waybill that an order to its warehouse led to is tied to the parcel here and followed. */
     public function learn(EntrustedParcel $parcel, ParcelFacts $facts): void
     {
-        $parcel->update(array_filter([
+        $parcel->isThere(array_filter([
             'remote_id' => $parcel->remote_id ?? $facts->remoteId,
             'carrier_name' => $facts->carrierName === null ? null : mb_substr($facts->carrierName, 0, 120),
             'carrier_fee' => $facts->fee,
             'status_word' => $facts->word === null ? null : PiiRedactor::scrubToFit($facts->word, 160),
             'status_read_at' => $facts->word === null ? null : now(),
-        ], static fn (mixed $value): bool => $value !== null) + ['state' => EntrustedParcel::MADE]);
+        ], static fn (mixed $value): bool => $value !== null));
         if ($facts->trackingNumber !== null) {
             $this->tracker->learnTracking($parcel->provider_fulfillment_id, $facts->trackingNumber, self::webAddress($facts->trackingUrl));
         }

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Fulfillment\Centre;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Enums\Fulfillment\WarehouseChoice;
 use App\Models\BusinessSetting;
 use App\Models\ProviderFulfillment;
 use App\Models\WhoShipsDecision;
@@ -12,6 +13,7 @@ use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 use App\Services\Fulfillment\Decision\KeptDecisions;
 use App\Services\Fulfillment\Decision\Parcels\WhoShipsAnOrder;
+use App\Services\Fulfillment\Decision\Warehouses\ChoiceOfAWarehouse;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Fulfillment\AsksWhoShips;
 use Tests\Support\Fulfillment\SimulatedConnector;
@@ -59,6 +61,19 @@ class AParcelIsGivenByHandOnItsOrderTest extends WhoShipsTestCase
 
         $this->choose('');
         $this->assertSame(['bosta', null], [$this->kept()->provider, $this->kept()->chosen_by]);
+    }
+
+    public function test_the_page_says_why_one_of_several_warehouses_sends_it(): void
+    {
+        DB::table('warehouses')->insert(['id' => 2, 'name' => 'W2', 'country_code' => 'SA', 'is_default' => 0]);
+        DB::table('warehouse_stock')->insert(['warehouse_id' => 2, 'product_id' => 1, 'quantity' => 9]);
+        app(ChoiceOfAWarehouse::class)->write(market: 'SA', choice: WarehouseChoice::InTheOwnersOrder, order: [2, 1]);
+        $this->makeOrder(101);
+        $this->addLine(101, 1);
+        app(WhoShipsAnOrder::class)->ask(101);
+
+        $this->get(route('admin.fulfillment-providers.who-ships.orders', 101))->assertOk()
+            ->assertSee(strtr(translate('this_warehouse_is_the_first_of_your_order_that_holds_it'), [':warehouse' => 'W2']));
     }
 
     public function test_a_closed_road_is_not_opened_by_hand(): void

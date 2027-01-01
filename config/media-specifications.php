@@ -129,6 +129,8 @@ return [
     'gateway_statement' => ['kind' => 'file', 'for' => 'statement_a_payment_gateway_gives_of_what_it_took', 'largest' => 5120, 'formats' => ['csv']],
     'supplier_bill' => ['kind' => 'file', 'for' => 'bill_a_supplier_sends', 'largest' => 10240, 'formats' => ['pdf', 'jpg', 'jpeg', 'png', 'csv']],
     'courier_statement' => ['kind' => 'file', 'for' => 'sheet_a_courier_sends_of_the_cash_it_took', 'largest' => 5120, 'formats' => ['csv', 'xlsx']],
+    'places_a_company_sends' => ['kind' => 'file', 'for' => 'list_of_places_a_shipping_company_sends', 'largest' => 5120, 'formats' => ['csv']],
+    'parcels_by_hand' => ['kind' => 'file', 'for' => 'numbers_or_states_of_parcels_carried_by_hand', 'largest' => 5120, 'formats' => ['csv', 'xlsx']],
     'places_file' => ['kind' => 'file', 'for' => 'table_of_places_for_the_directory', 'largest' => 65536, 'formats' => ['csv', 'tsv', 'txt', 'json', 'ndjson', 'xlsx', 'zip', 'gz']],
     'carrier_places_file' => ['kind' => 'file', 'for' => 'list_of_places_a_shipping_company_sends', 'largest' => 65536, 'formats' => ['csv', 'tsv', 'txt', 'json', 'ndjson', 'xlsx', 'zip', 'gz']],
     'channel_statement' => ['kind' => 'file', 'for' => 'statement_of_a_marketplace_a_gateway_or_a_carrier', 'largest' => 5120, 'formats' => ['csv', 'xlsx']],

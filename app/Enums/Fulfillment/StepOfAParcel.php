@@ -9,6 +9,8 @@ enum StepOfAParcel: string
     case PickupChange = 'pickup_change';
     case BringBack = 'bring_back';
     case Exchange = 'exchange';
+    /** The company goes to the customer once more, for cash that is still owed and without goods. */
+    case CollectCash = 'collect_cash';
     case ProofOfDelivery = 'proof_of_delivery';
     case FailedTry = 'failed_try';
 
@@ -21,6 +23,11 @@ enum StepOfAParcel: string
     public function bringsGoodsBack(): bool
     {
         return in_array($this, [self::BringBack, self::Exchange], true);
+    }
+
+    public function goesToTheCustomer(): bool
+    {
+        return $this->bringsGoodsBack() || $this === self::CollectCash;
     }
 
     public function labelKey(): string

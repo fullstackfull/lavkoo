@@ -10,7 +10,6 @@ use App\Models\OtoAccount;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\Providers\Direct\DirectSchema;
-use App\Services\Fulfillment\OwnGoods\CashInSeveralParcels;
 use App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods;
 use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
 use App\Services\Fulfillment\Providers\Oto\OtoSchema;
@@ -23,7 +22,7 @@ class AUnitHasOneSenderAmongAllCarriersTest extends EntrustedTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        foreach (['2027_09_04', '2027_09_13', '2027_09_14'] as $day) {
+        foreach (['2027_09_04', '2027_09_13'] as $day) {
             foreach (glob(database_path("migrations/{$day}_*.php")) as $migration) {
                 (require $migration)->up();
             }
@@ -46,17 +45,15 @@ class AUnitHasOneSenderAmongAllCarriersTest extends EntrustedTestCase
     #[DataProvider('others')]
     public function test_what_another_carrier_holds_is_not_free_here(string $way): void
     {
-        // Whether two companies may collect at all is asked in TheCashOfAnOrderIsCollectedOnceTest. Here they may.
-        $this->mock(CashInSeveralParcels::class)->allows('refusal')->andReturnNull();
         $account = $this->prepared($this->bostaShipping());
         $order = $this->cashOrder(1000.0, [1 => [2, 1000.0]]);
         $theirs = $this->heldBy($way, $order, quantity: 1, worth: 500.0, cash: 500.0);
 
-        $this->assertRefused('entrusted_units_are_not_free', fn () => $this->parcelOf($order, $account, [1 => 2]));
+        $this->assertRefused('these_units_are_in_another_parcel_or_not_the_shops', fn () => $this->parcelOf($order, $account, [1 => 2]));
         $this->assertRefused(HoldReason::MIXED_COD_BLOCKED, fn () => $this->parcelOf($order, $account));
         config(['fulfillment.cod.allow_mixed' => true]);
         $mine = $this->release($this->parcelOf($order, $account));
-        $this->assertSame([1, 500.0], [(int) DB::table('entrusted_parcel_units')->sum('quantity'), (float) $mine->cod_amount]);
+        $this->assertSame([1, 500.0], [(int) DB::table('carrier_parcel_units')->where('provider_fulfillment_id', $mine->id)->sum('quantity'), (float) $mine->cod_amount]);
 
         $theirs->forceFill(['status' => FulfillmentStatus::Cancelled])->save();
         $this->assertSame(500.0, (float) $this->parcelOf($order, $account)->cod_amount, 'what the other let go of is free again');

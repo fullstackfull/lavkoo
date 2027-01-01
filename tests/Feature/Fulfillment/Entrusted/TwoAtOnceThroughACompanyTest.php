@@ -2,13 +2,14 @@
 
 namespace Tests\Feature\Fulfillment\Entrusted;
 
+use App\Enums\Fulfillment\StepOfAParcel;
+use App\Models\CarrierParcelStep;
+use App\Models\CarrierParcelUnit;
 use App\Models\EntrustedErrand;
-use App\Models\EntrustedErrandUnit;
-use App\Models\EntrustedParcelUnit;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\OwnGoods\ParcelsOfOwnGoods;
+use App\Services\Fulfillment\OwnGoods\StepsOfAParcel;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
-use App\Services\Fulfillment\Providers\Entrusted\EntrustedErrands;
-use App\Services\Fulfillment\Providers\Entrusted\EntrustedParcels;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Concurrency\ConcurrentRunner;
 use Throwable;
@@ -30,8 +31,8 @@ class TwoAtOnceThroughACompanyTest extends EntrustedTestCase
     {
         $asked = $this->requestOf($this->orderOf([1 => [2, 200.0]]), $this->prepared($this->bostaShipping()));
 
-        $this->assertSame(1, $this->atOnce(static fn (): bool => app(EntrustedParcels::class)->make($asked)->exists));
-        $this->assertSame([1, 2], [ProviderFulfillment::count(), (int) EntrustedParcelUnit::sum('quantity')]);
+        $this->assertSame(1, $this->atOnce(static fn (): bool => app(ParcelsOfOwnGoods::class)->make($asked)->exists));
+        $this->assertSame([1, 2], [ProviderFulfillment::count(), (int) CarrierParcelUnit::sum('quantity')]);
     }
 
     public function test_a_parcel_released_at_once_is_booked_once(): void
@@ -52,9 +53,9 @@ class TwoAtOnceThroughACompanyTest extends EntrustedTestCase
         $shipment = $this->release($this->parcelOf($this->orderOf([1 => [2, 200.0]]), $this->prepared($this->bostaShipping())));
         $shipment->forceFill(['status' => 'delivered'])->save();
 
-        $sent = $this->atOnce(static fn (): bool => app(EntrustedErrands::class)->send($shipment->id, EntrustedErrand::TAKE_BACK)->exists);
+        $sent = $this->atOnce(static fn (): bool => app(StepsOfAParcel::class)->ask($shipment, StepOfAParcel::BringBack, bin2hex(random_bytes(4)), by: 1)->exists);
 
-        $this->assertSame([1, 1, 2], [$sent, EntrustedErrand::count(), (int) EntrustedErrandUnit::sum('quantity')]);
+        $this->assertSame([1, 1, 2], [$sent, EntrustedErrand::count(), array_sum(CarrierParcelStep::sole()->units)]);
     }
 
     /** @param callable(): bool $work @return int for how many of the hands it answered true */
