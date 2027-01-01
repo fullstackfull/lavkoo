@@ -22,6 +22,9 @@ class CarrierDesk extends Model
         'offers_pickup' => 'boolean',
         'reads_money' => 'boolean',
         'books_costs' => 'boolean',
+        'makes_parcels' => 'boolean',
+        'asks_steps' => 'boolean',
+        'takes_statements' => 'boolean',
         'has_a_warehouse_system' => 'boolean',
         'warehouse_system_asked_at' => 'datetime',
         'goods_listed_at' => 'datetime',
@@ -30,6 +33,9 @@ class CarrierDesk extends Model
     ];
 
     public const SWITCHES = ['matches_goods', 'makes_goods', 'reads_stock', 'writes_stock', 'sends_goods_in', 'packs', 'offers_pickup', 'reads_money', 'books_costs'];
+
+    /** What the shop does with the parcels and the statements of an account, for every company alike. */
+    public const SWITCHES_OF_RUNNING = ['makes_parcels', 'asks_steps', 'takes_statements'];
 
     /** What only the owner decides, with its answers. Null is "not decided yet"; an answer is shown and written beside a cost, and changes no figure. */
     public const DECISIONS = [

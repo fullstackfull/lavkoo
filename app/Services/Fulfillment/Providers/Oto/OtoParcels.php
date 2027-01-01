@@ -10,9 +10,11 @@ use App\Models\OtoPickupPlace;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Data\MoneyAssessment;
 use App\Services\Fulfillment\FulfillmentRouter;
-use App\Services\Fulfillment\OrderEligibility;
-use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Fulfillment\FulfillmentSchema;
+use App\Services\Fulfillment\OrderEligibility;
+use App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods;
+use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
+use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -26,8 +28,8 @@ class OtoParcels
     public function __construct(
         private readonly OtoAccounts $accounts,
         private readonly OtoOrderGuard $guard,
-        private readonly OtoUnits $units,
-        private readonly OtoMoney $money,
+        private readonly UnitsOfAnOrder $units,
+        private readonly MoneyOfOwnGoods $money,
         private readonly OtoPlaces $places,
         private readonly OtoRates $rates,
         private readonly OtoChoice $choice,
@@ -248,7 +250,7 @@ class OtoParcels
             OtoParcelUnit::create([
                 'provider_fulfillment_id' => $shipment->id, 'order_id' => $shipment->order_id, 'order_detail_id' => $lineId, 'product_id' => $line->product_id, 'quantity' => $quantity,
                 'sku' => $line->sku, 'title' => $line->title, 'hs_code' => $line->hs_code, 'origin_country' => $line->origin_country,
-                'line_total' => OtoMoney::worthOfUnits($line, $quantity, (float) ($taken[$lineId] ?? collect())->sum('line_total'), $decimals),
+                'line_total' => MoneyOfOwnGoods::worthOfUnits($line, $quantity, (float) ($taken[$lineId] ?? collect())->sum('line_total'), $decimals),
             ]);
         }
     }

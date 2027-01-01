@@ -9,12 +9,13 @@ use App\Models\OtoReturn;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Contracts\KnowsItsParcels;
 use App\Services\Fulfillment\Depots\LineOfAParcel;
+use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
 use Illuminate\Support\Facades\DB;
 
 /** What the desk of goods, stock and money has to know of a parcel that was made for OTO. */
 class OtoParcelsAtTheDesk implements KnowsItsParcels
 {
-    public function __construct(private readonly OtoUnits $units)
+    public function __construct(private readonly UnitsOfAnOrder $units)
     {
     }
 

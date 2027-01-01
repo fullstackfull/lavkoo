@@ -21,6 +21,7 @@ use App\Services\Fulfillment\Data\ReadinessReport;
 use App\Services\Fulfillment\Data\StatusSnapshot;
 use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
+use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
 use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Fulfillment\Support\PiiRedactor;
 use App\Services\Fulfillment\Support\ProviderAccount;
@@ -40,7 +41,7 @@ class OtoAdapter implements ProvidesShippingLabel, ProviderAdapter, ReconcilesSu
         private readonly OtoAccountCheck $check,
         private readonly OtoBooking $booking,
         private readonly OtoOrderBody $body,
-        private readonly OtoUnits $units,
+        private readonly UnitsOfAnOrder $units,
         private readonly OtoOrderGuard $guard,
         private readonly OtoClient $client,
     ) {

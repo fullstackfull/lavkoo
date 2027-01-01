@@ -3162,5 +3162,22 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_14_100000_create_the_parcels_of_any_carrier": {
+        "creates": [
+            "carrier_parcels",
+            "carrier_parcel_units",
+            "carrier_goods_clearances"
+        ],
+        "adds": [
+            "makes_parcels",
+            "asks_steps",
+            "takes_statements"
+        ],
+        "relies_on": {
+            "carrier_desks": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
