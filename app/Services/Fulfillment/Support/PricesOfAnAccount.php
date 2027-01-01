@@ -11,6 +11,9 @@ namespace App\Services\Fulfillment\Support;
  */
 final class PricesOfAnAccount
 {
+    /** The setting of an account whose catalogue is stated in another currency than it settles in. One that keeps none states it in that. */
+    public const CATALOGUE_CURRENCY = 'catalogue_currency';
+
     /** @param non-empty-list<string> $settlesIn */
     private function __construct(private readonly ProviderCurrency $currency, private readonly array $settlesIn)
     {
@@ -19,7 +22,9 @@ final class PricesOfAnAccount
     /** @param string|null $market the country of the shop the product is sold in, null for the platform's own unit */
     public static function of(ProviderCurrency $currency, ProviderConfig $account, ?string $market): self
     {
-        return new self(currency: $currency->forMarket($market), settlesIn: WhatACourierIsPaidIn::settledBy($account));
+        $stated = CurrencyCode::canonical($account->string(self::CATALOGUE_CURRENCY));
+
+        return new self(currency: $currency->forMarket($market), settlesIn: $stated === null ? WhatACourierIsPaidIn::settledBy($account) : [$stated]);
     }
 
     /** The ISO code of the account's own figures. */

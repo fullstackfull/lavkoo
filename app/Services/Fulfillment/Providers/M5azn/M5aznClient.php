@@ -10,7 +10,7 @@ use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderHttp;
 
 /**
- * The nine operations M5AZN's official API documentation describes, and nothing else.
+ * The eleven operations M5AZN's official API documentation describes, and nothing else.
  *
  *   POST /api/v1/auth/login                    {email, password} → data.accessToken
  *   GET  /api/v1/products                      the M5AZN catalog
@@ -21,6 +21,8 @@ use App\Services\Fulfillment\Support\ProviderHttp;
  *   POST /api/v1/orders                        create order
  *   GET  /api/v1/orders
  *   GET  /api/orders/{id}                      (documented without the /v1 segment)
+ *   GET  /api/v1/order/tracking/{order_id}     the tracking number, the state and its history
+ *   GET  /api/services/wallet                  the balance of the seller's wallet
  *
  * Every call carries the documented headers (X-Lang, X-Website, X-Api, X-Device, X-Version) and a Bearer
  * token obtained by logging in with the seller account. The token is stored encrypted and reused until it
@@ -31,7 +33,8 @@ use App\Services\Fulfillment\Support\ProviderHttp;
  * leaves interpretation to field maps an administrator verifies.
  *
  * Every call is made on ONE seller account: the one this client was built for, and the platform-wide one where it was built for none. The
- * address, the token and the login that renews it are all that account's, and so is the row a renewed token is written to.
+ * address, the token and the login that renews it are all that account's, and so is the row a renewed token is written to. What the branches of
+ * the company differ in is {@see M5aznBranch}'s, and the keys of one branch's account are never sent to another branch's server.
  */
 class M5aznClient
 {
@@ -57,7 +60,7 @@ class M5aznClient
             provider: ProviderCode::M5azn,
             operation: 'login',
             method: 'POST',
-            url: $config->baseUrl . self::LOGIN_PATH,
+            url: $this->addressOf($config) . self::LOGIN_PATH,
             headers: $this->baseHeaders($config),
             json: ['email' => $config->secret('email'), 'password' => $config->secret('password')],
             accountId: $config->idOfACountrysOwnAccount(),
@@ -111,6 +114,16 @@ class M5aznClient
         return $this->authenticated('order_details', 'GET', '/api/orders/' . rawurlencode($orderId));
     }
 
+    public function orderTracking(string $orderId): HttpResult
+    {
+        return $this->authenticated('order_tracking', 'GET', '/api/v1/order/tracking/' . rawurlencode($orderId));
+    }
+
+    public function wallet(): HttpResult
+    {
+        return $this->authenticated('supplier_wallet', 'GET', '/api/services/wallet');
+    }
+
     /**
      * @param array<string, mixed>|null $json
      * @param array<string, mixed> $query
@@ -143,7 +156,7 @@ class M5aznClient
             provider: ProviderCode::M5azn,
             operation: $operation,
             method: $method,
-            url: $config->baseUrl . $path,
+            url: $this->addressOf($config) . $path,
             headers: $this->baseHeaders($config) + ['Authorization' => 'Bearer ' . $token],
             json: $json,
             query: $query,
@@ -210,6 +223,11 @@ class M5aznClient
             'Content-Type' => 'application/json',
             'Accept' => 'application/json',
         ];
+    }
+
+    private function addressOf(ProviderConfig $config): string
+    {
+        return M5aznBranch::ofAccount($config)?->addressOf($config) ?? $config->baseUrl;
     }
 
     private function config(): ProviderConfig

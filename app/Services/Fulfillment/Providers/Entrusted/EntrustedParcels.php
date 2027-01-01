@@ -15,6 +15,7 @@ use App\Services\Fulfillment\OrderEligibility;
 use App\Services\Fulfillment\Providers\Flextock\FlextockWarehouse;
 use App\Services\Fulfillment\Providers\Oto\OtoMoney;
 use App\Services\Fulfillment\Providers\Oto\OtoOrderBody;
+use App\Services\Fulfillment\Providers\Oto\OtoOrderGuard;
 use App\Services\Fulfillment\ShipmentTracker;
 use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Fulfillment\Support\ProviderConfig;
@@ -32,7 +33,7 @@ class EntrustedParcels
 
     public function __construct(
         private readonly EntrustedCompanies $companies,
-        private readonly EntrustedOrderGuard $guard,
+        private readonly OtoOrderGuard $guard,
         private readonly EntrustedUnits $units,
         private readonly EntrustedMoney $money,
         private readonly EntrustedGoods $goods,

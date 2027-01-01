@@ -12,6 +12,9 @@ use App\Services\Fulfillment\Contracts\ProviderIdentity;
  */
 final class ProviderConfig
 {
+    /** The setting of an account that says which country's shop it sells in. */
+    public const SELLS_IN = 'storefront_country';
+
     /**
      * @param array<string, mixed> $settings
      * @param array<string, mixed> $credentials
@@ -48,18 +51,42 @@ final class ProviderConfig
             : ProviderAccount::recorded(provider: $this->provider, id: $this->accountId, country: $this->country);
     }
 
+    /** What this account's rows in the carrier's lists are kept under ({@see RowsOfAnAccount}). */
+    public function listKey(): string
+    {
+        return $this->account()->listKey();
+    }
+
+    public function isFurther(): bool
+    {
+        return $this->account()->isFurther();
+    }
+
+    /** The shop a further account was opened for, as a person wrote it down. None is assumed, not even that of the country its goods lie in. */
+    public function shopItSellsIn(): ?string
+    {
+        $shop = $this->string(self::SELLS_IN);
+
+        return $this->isFurther() && $shop !== '' ? $shop : null;
+    }
+
     /** How a console line or a check names this account: the carrier's code alone for the platform-wide one, as it always was. */
     public function name(): string
     {
-        return $this->provider->code() . ($this->country === '' ? '' : '[' . $this->country . ']');
+        return $this->provider->code() . ($this->country === '' ? '' : '[' . $this->listKey() . ']');
     }
 
     /**
      * Do the goods this account reports belong in the shop of this country? A country's own account serves that country alone; the platform-wide
-     * one serves every country that has no account of its own, which is every country where there is only one account.
+     * one serves every country that has no account of its own, which is every country where there is only one account. A further account serves the
+     * one shop it was opened for, wherever its goods lie.
      */
     public function servesTheShopOf(string $country): bool
     {
+        if ($this->isFurther()) {
+            return $country === $this->shopItSellsIn();
+        }
+
         return $this->country !== '' ? $country === $this->country : !in_array($country, $this->countriesWithTheirOwnAccount, true);
     }
 

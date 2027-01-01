@@ -216,7 +216,7 @@ class InventorySyncService
      */
     private function mappingsOf(ProviderCode $provider, ?ProviderConfig $account): Builder
     {
-        $mappings = RowsOfAnAccount::narrow(ProviderProductMapping::query(), $account->country ?? RowsOfAnAccount::PLATFORM_WIDE)
+        $mappings = RowsOfAnAccount::narrow(ProviderProductMapping::query(), $account?->listKey() ?? RowsOfAnAccount::PLATFORM_WIDE)
             ->where('provider_product_mappings.provider', $provider->value)
             ->where('provider_product_mappings.status', MappingStatus::Approved->value);
 

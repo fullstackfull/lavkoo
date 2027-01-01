@@ -21,6 +21,7 @@ use App\Services\Fulfillment\Data\StatusSnapshot;
 use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
+use App\Services\Fulfillment\Providers\Oto\OtoOrderGuard;
 use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Fulfillment\Support\PiiRedactor;
 use App\Services\Fulfillment\Support\ProviderAccount;
@@ -36,7 +37,7 @@ abstract class EntrustedAdapter implements ProviderAdapter, ReconcilesSubmission
     public function __construct(
         protected readonly EntrustedCompanies $companies,
         private readonly EntrustedBooking $booking,
-        private readonly EntrustedOrderGuard $guard,
+        private readonly OtoOrderGuard $guard,
         private readonly EntrustedStockBook $stock,
     ) {
     }

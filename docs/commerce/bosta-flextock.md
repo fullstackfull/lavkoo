@@ -25,6 +25,8 @@ The connectors `bosta` and `flextock`, for Egypt. A shop hands a parcel to Bosta
 
 ## How it is put together
 
+The shared part is called `Entrusted`, and `Providers/Direct` is another one: that of Aramex and Mylerz, which landed first under that name.
+
 - `Providers/Entrusted` is what the two share; `Providers/Bosta` and `Providers/Flextock` hold what each company says: a client, a desk for each service, its places, its states, and `*Connector`, which tells "Decision" what is documented and what is missing.
 - `EntrustedCompanies` is the one door to an account. One account may hold the keys of both Bosta services, and whoever asks names the service: `shipping` or `fulfilment`. Each has its address, key, road, modes and places.
 - A parcel is a row of `provider_fulfillments` as always, and the standing dispatcher releases, retries and looks for it. `entrusted_parcels` keeps what that row has no column for.
@@ -44,7 +46,7 @@ Settings of an account: `cod_verified`, `stock_minutes` (30), `reads_files` (off
 
 ## Rules that hold
 
-- **One parcel, one sender.** A unit that lies in an order to a warehouse, in another parcel here or in one of OTO is not given out again. Bosta's warehouse makes its own waybill; it is tied to the order and only followed.
+- **One parcel, one sender.** A unit that lies in an order to a warehouse, in another parcel here, in one of OTO or of a carrier reached directly (Aramex, Mylerz) is not given out again, and its cash is not asked for twice. Bosta's warehouse makes its own waybill; it is tied to the order and only followed.
 - **Nothing is booked twice.** Our number goes with every booking: the parcel's reference and a mark of the account and shop, since two shops may count alike. After a lost answer the company is asked for that number. Found, it is tied; not found, a person says whether it may go again, and then it is looked for once more first.
 - **A message is not believed.** Bosta signs nothing. The header it was given is compared, and then Bosta is asked. A number that is not ours is not stored. No late answer takes a parcel a step back, and the company's own word is kept beside ours.
 - **Stock** is kept by kind: on hand, free, reserved, damaged, held, under inspection. A kind the company does not tell is empty and not zero. Old stock sends nothing. Making a product there counts no goods.
@@ -156,7 +158,7 @@ Pages below `help.flextock.com/external-integration/`, without a version.
 
 ## Files of others that were changed
 
-`PersonalDataScrub` (the note to the courier is emptied in a copy), `OtoOrderGuard` (an order a company here holds is refused, as the other way round), `OtoMoney` (a hook, so that its rule about replacements does not read our parcels), `ExternalOperations` (the word `document`), `ProviderHttp` (the content of a label is not logged), `SecretRedactor` (`access`, `refresh`), `ProviderConfig::seenWith`, `FulfillmentQueue`, `FulfillmentPollCommand`, `FulfillmentServiceProvider`, the routes of the messages.
+`PersonalDataScrub` (the note to the courier is emptied in a copy), `OtoUnits` and `DirectUnits` (one line each: they also count the units entrusted here), `OtoMoney` (a hook, so that its rule about replacements does not read our parcels), `ExternalOperations` (the word `document`), `ProviderHttp` (the content of a label is not logged), `SecretRedactor` (`access`, `refresh`), `ProviderConfig::seenWith`, `FulfillmentQueue`, `FulfillmentPollCommand`, `FulfillmentServiceProvider`, the routes of the messages.
 
 ## Lines proposed for lists kept by hand
 

@@ -60,7 +60,7 @@ abstract class EntrustedTestCase extends FulfillmentTestCase
             'gcc.storefronts.phone.EG' => ['country_code' => '20', 'national_length' => 10, 'trunk_zero' => true, 'pattern' => '/^1[0125]\d{8}$/'],
         ]);
         DB::table('currencies')->update(['name' => 'Egyptian Pound', 'code' => 'EGP', 'symbol' => 'EGP']);
-        RateLimiter::clear('direct:flextock_order_status');
+        RateLimiter::clear('entrusted:flextock_order_status');
         $this->bosta = BostaSimulator::start();
         $this->flextock = FlextockSimulator::start();
     }
