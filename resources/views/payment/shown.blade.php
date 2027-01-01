@@ -12,7 +12,7 @@
         $stands === PageOfAPayment::REFUSED => translate('the_payment_was_refused'),
         $stands === PageOfAPayment::CANCELLED => translate('the_payment_was_cancelled'),
         $stands === PageOfAPayment::LOOKED_AT => translate('we_are_looking_at_your_payment'),
-        $shown->as === ShownToPay::QR => translate('scan_to_pay'),
+        $shown->as === ShownToPay::QR => translate($otherForms === [] ? 'scan_to_pay' : 'pay_from_the_app_of_your_bank'),
         $shown->as === ShownToPay::CODE => translate('pay_with_this_number'),
         $shown->as === ShownToPay::REQUEST_SENT => translate('we_sent_you_a_request_to_pay'),
         default => translate('continue_to_the_payment'),
@@ -50,8 +50,9 @@
         .sum b { color: var(--strong); font-size: 26px; line-height: 1.4; }
         .qr { justify-self: center; padding: 10px; border-radius: 22px; background: #fff; line-height: 0; }
         .qr svg { width: min(232px, 62vw); height: auto; }
-        .code { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; border: 1.5px dashed var(--line); border-radius: 20px; background: var(--fill); }
-        .code output { min-width: 0; color: var(--strong); font-size: clamp(22px, 7.4vw, 30px); font-weight: 700; letter-spacing: .04em; overflow-wrap: anywhere; text-align: start; }
+        .code { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; border: 1.5px dashed var(--line); border-radius: 20px; background: var(--fill); }
+        .code output { min-width: 0; color: var(--strong); font-size: clamp(22px, 7.4vw, 30px); font-weight: 700; letter-spacing: .04em; overflow-wrap: anywhere; }
+        @media (max-width: 430px) { .code { justify-content: center; } .code output, .code button { flex: 1 0 100%; } }
         .code button { flex: none; min-height: 48px; padding: 8px 20px; border: 0; border-radius: 999px; background: var(--press); color: var(--on-press); font: 700 15px/1.4 Montserrat, Tajawal, system-ui, sans-serif; cursor: pointer; }
         .until { color: var(--ink); font-size: 15px; }
         .until b { color: var(--strong); font-variant-numeric: tabular-nums; }
@@ -103,9 +104,9 @@
                 @if ($endsAt)
                     <p class="until">
                         @if ($shown->as === ShownToPay::CODE)
-                            {{ translate('pay_before') }} <b><bdi>{{ dateForItsReaders(date: $endsAt, format: 'l j F، g:i a') }}</bdi></b>@if ($market) {{ translate('by_the_time_of') }} {{ $market }}@endif
+                            {{ translate('pay_before') }} <b><bdi>{{ dateForItsReaders(date: $endsAt, format: 'l j F, g:i a') }}</bdi></b>@if ($market)<br>{{ translate('by_the_time_of') }} {{ $market }}@endif
                         @else
-                            {{ translate('time_left') }} <b data-left="{{ max(0, now()->diffInSeconds($endsAt, false)) }}" role="timer"></b>
+                            {{ translate('the_time_that_is_left') }} <b data-left="{{ max(0, now()->diffInSeconds($endsAt, false)) }}" role="timer"></b>
                         @endif
                     </p>
                 @endif

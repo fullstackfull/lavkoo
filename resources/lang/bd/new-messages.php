@@ -16760,4 +16760,10 @@ return [
 	'programme_fawry' => 'Fawry',
 	'programme_basata' => 'Basata',
 	'programme_paymob_kiosk' => 'Aman ও Masary',
+	'the_time_that_is_left' => 'বাকি সময়:',
+	'you_get_a_number_and_pay_with_it_at_an_outlet_or_in_an_app' => 'আপনি একটি নম্বর পাবেন এবং আউটলেট বা অ্যাপে তা দিয়ে পেমেন্ট করবেন',
+	'you_scan_a_code_or_agree_to_a_request_in_your_app' => 'আপনি কোড স্ক্যান করবেন বা অ্যাপে অনুরোধ অনুমোদন দেবেন',
+	'you_agree_to_the_payment_in_your_wallet' => 'আপনার ওয়ালেটে পেমেন্ট অনুমোদন দেবেন',
+	'you_pay_in_parts_once_the_company_has_agreed' => 'কোম্পানি রাজি হলে কিস্তিতে পেমেন্ট করবেন',
+	'pay_from_the_app_of_your_bank' => 'আপনার অ্যাপ থেকে পেমেন্ট করুন',
 ];

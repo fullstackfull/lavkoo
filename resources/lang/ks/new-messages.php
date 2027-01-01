@@ -23842,4 +23842,10 @@ return [
 	'programme_fawry' => 'فوري',
 	'programme_basata' => 'بساطة',
 	'programme_paymob_kiosk' => 'أمان ومصاري',
+	'the_time_that_is_left' => 'الوقت المتبقي:',
+	'you_get_a_number_and_pay_with_it_at_an_outlet_or_in_an_app' => 'تحصل على رقم وتدفع به في أقرب منفذ أو من التطبيق',
+	'you_scan_a_code_or_agree_to_a_request_in_your_app' => 'تمسح رمزًا أو توافق على طلب دفع من تطبيقك',
+	'you_agree_to_the_payment_in_your_wallet' => 'توافق على الدفع من محفظتك',
+	'you_pay_in_parts_once_the_company_has_agreed' => 'تدفع على أقساط بعد موافقة الشركة',
+	'pay_from_the_app_of_your_bank' => 'ادفع من تطبيقك',
 ];

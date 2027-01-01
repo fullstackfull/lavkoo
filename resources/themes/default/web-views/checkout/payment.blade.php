@@ -122,7 +122,7 @@
                                         @endif
                                         <input type="hidden" name="external_redirect_link" value="{{ route('web-payment-success') }}">
                                         @include('web-views.partials._way-to-pay', [
-                                            'id' => $payment_gateway->key_name, 'isOnline' => true, 'icon' => 'card', 'says' => $pays, 'text' => $comesBack,
+                                            'id' => $payment_gateway->key_name, 'isOnline' => true, 'icon' => 'card', 'says' => $pays, 'text' => $waysHere?->meaningOf($payment_gateway->key_name) ?? $comesBack,
                                             'title' => ($additionalData?->gateway_title ?? null) ?: translateIfKnown(str_replace('_', ' ', $payment_gateway->key_name)),
                                             'image' => $ownImage ?? (is_file(base_path($shippedImage)) ? dynamicAsset(path: $shippedImage) : ($additionalData?->logo_url ?? null)),
                                             'chosen' => ($chosenAtFirst ?? null) === $payment_gateway->key_name,

@@ -23936,4 +23936,10 @@ return [
 	'programme_fawry' => 'Fawry',
 	'programme_basata' => 'Basata',
 	'programme_paymob_kiosk' => 'Aman y Masary',
+	'the_time_that_is_left' => 'Tiempo restante:',
+	'you_get_a_number_and_pay_with_it_at_an_outlet_or_in_an_app' => 'Recibes un número y pagas con él en un punto de pago o en una app',
+	'you_scan_a_code_or_agree_to_a_request_in_your_app' => 'Escaneas un código o apruebas una solicitud en tu app',
+	'you_agree_to_the_payment_in_your_wallet' => 'Apruebas el pago en tu monedero',
+	'you_pay_in_parts_once_the_company_has_agreed' => 'Pagas a plazos cuando la empresa lo aprueba',
+	'pay_from_the_app_of_your_bank' => 'Paga desde tu app',
 ];

@@ -63,6 +63,11 @@ final readonly class OfferedWays
         return count($wallets) > 1 ? $wallets : [];
     }
 
+    public function meaningOf(string $key): ?string
+    {
+        return collect($this->ways)->firstWhere('key', $key)?->meaning();
+    }
+
     public function has(string $key): bool
     {
         return in_array($key, array_column($this->ways, 'key'), true);

@@ -16611,4 +16611,10 @@ return [
 	'programme_fawry' => 'Fawry',
 	'programme_basata' => 'Basata',
 	'programme_paymob_kiosk' => 'Aman और Masary',
+	'the_time_that_is_left' => 'शेष समय:',
+	'you_get_a_number_and_pay_with_it_at_an_outlet_or_in_an_app' => 'आपको एक नंबर मिलेगा जिससे आप आउटलेट या ऐप में भुगतान करेंगे',
+	'you_scan_a_code_or_agree_to_a_request_in_your_app' => 'आप कोड स्कैन करते हैं या ऐप में अनुरोध मंज़ूर करते हैं',
+	'you_agree_to_the_payment_in_your_wallet' => 'आप अपने वॉलेट में भुगतान मंज़ूर करते हैं',
+	'you_pay_in_parts_once_the_company_has_agreed' => 'कंपनी की मंज़ूरी के बाद आप किस्तों में भुगतान करते हैं',
+	'pay_from_the_app_of_your_bank' => 'अपने ऐप से भुगतान करें',
 ];
