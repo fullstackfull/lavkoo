@@ -30,14 +30,25 @@ final class MerchantAccounts
 {
     private const TOKEN_LENGTH = 48;
 
+    private const SCOPE_LENGTH = 100;
+
     /** What may be changed of an account beside its keys. The merchant is not among it. */
-    private const CHANGEABLE = ['label', 'region', 'terminal', 'is_shared_outside'];
+    private const CHANGEABLE = [
+        'label', 'region', 'terminal', 'is_shared_outside',
+        ...self::CONTRACT,
+    ];
+
+    /** What its contract says. A payment that began keeps what was said then. */
+    private const CONTRACT = [
+        'contract_country', 'merchant_country', 'contract_reference', 'branch_code', 'contract_starts_at', 'contract_ends_at', 'contract_terms', 'agreed_currencies',
+    ];
 
     public function __construct(
         private readonly PaymentConnectors $connectors,
         private readonly GatewayAccountSecrets $secrets,
         private readonly GatewayAccountRegistry $registry,
         private readonly EngineTables $tables,
+        private readonly WritesAContract $contracts,
     ) {
     }
 
@@ -72,8 +83,8 @@ final class MerchantAccounts
                 'status' => false,
             ]);
             $account->forceFill(['governed_by_assignments' => true, 'in_use' => null, 'external_merchant' => $merchant, 'credentials_version' => 1]);
-            $this->refuseASecondOfOneMerchant(account: $account);
             $this->fill(account: $account, description: $description, facts: $facts);
+            $this->refuseASecondOfOneMerchant(account: $account);
             $this->secrets->put(account: $account, secrets: $secrets);
 
             return $account->refresh();
@@ -91,6 +102,9 @@ final class MerchantAccounts
     {
         $this->refuseWhatIsNotGoverned(account: $account);
         $this->fill(account: $account, description: $this->described(gateway: $account->gateway), facts: $facts);
+        if ($account->isDirty('region')) {
+            $this->refuseASecondOfOneMerchant(account: $account);
+        }
         $account->save();
         $this->registry->flush();
 
@@ -210,9 +224,15 @@ final class MerchantAccounts
     /** What its references are held under: nothing where the provider numbers every payment of every merchant, else the merchant itself. */
     public function referenceScope(PaymentGatewayAccount $account): string
     {
-        $isWide = $this->connectors->describe((string) $account->gateway)?->referenceScope === 'gateway';
+        $gateway = $this->connectors->describe((string) $account->gateway);
+        if ($gateway?->referenceScope === 'gateway') {
+            return '';
+        }
+        $merchant = $account->external_merchant ?? 'account:' . $account->id;
+        // Two regions of one provider count their merchants each by itself, so one number in both is two merchants.
+        $scope = ($gateway?->regions ?? []) === [] ? $merchant : $account->region . ':' . $merchant;
 
-        return $isWide ? '' : ($account->external_merchant ?? 'account:' . $account->id);
+        return strlen($scope) <= self::SCOPE_LENGTH ? $scope : sha1($scope);
     }
 
     /** @param array<string, mixed> $facts */
@@ -226,7 +246,10 @@ final class MerchantAccounts
             }
             $this->refuseAnotherRegionAfterAPayment(account: $account, region: $given['region']);
         }
-        $account->forceFill($given);
+        $account->forceFill([...array_diff_key($given, array_flip(self::CONTRACT)), ...$this->contracts->written(array_intersect_key($given, array_flip(self::CONTRACT)))]);
+        if ($account->contract_starts_at !== null && $account->contract_ends_at !== null && $account->contract_ends_at <= $account->contract_starts_at) {
+            throw new DomainException('it_ends_before_it_starts');
+        }
     }
 
     /** The region is part of where a merchant is: a payment is read again in the one it was made in. */
@@ -244,6 +267,7 @@ final class MerchantAccounts
         }
         $isThere = PaymentGatewayAccount::query()
             ->where(['gateway' => $account->gateway, 'environment' => $account->environment, 'external_merchant' => $account->external_merchant])
+            ->when($account->region !== null, static fn ($others) => $others->where(static fn ($where) => $where->whereNull('region')->orWhere('region', $account->region)))
             ->when($account->exists, static fn ($others) => $others->whereKeyNot($account->id))
             ->exists();
         if ($isThere) {

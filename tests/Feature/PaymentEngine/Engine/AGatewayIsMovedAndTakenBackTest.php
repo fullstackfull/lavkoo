@@ -14,9 +14,11 @@ use App\Models\PaymentSettingsVersion;
 use App\Services\Payments\Engine\Compare\ComparesTheChoices;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Contracts\RoutesPayments;
+use App\Services\Payments\Engine\Move\CarriesOldAccountsOver;
 use App\Services\Payments\Engine\Move\MoveAsked;
 use App\Services\Payments\Engine\Move\MovePlan;
 use App\Services\Payments\Engine\Move\MovesAGateway;
+use App\Services\Payments\Engine\Move\OldAccount;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Payments\SettlesAConfirmedPayment;
 use DomainException;
@@ -171,6 +173,55 @@ final class AGatewayIsMovedAndTakenBackTest extends PaymentEngineTestCase
         $this->anAccountFor(country: 'AE', secrets: self::KEYS);
 
         self::assertSame(['say_whose_merchant_account_this_is'], $this->moves()->plan(new MoveAsked(gateway: self::PAYMOB, market: 'AE'))->problems);
+    }
+
+    public function test_every_old_account_that_is_plain_gets_an_equal_assignment_and_the_others_stay_closed(): void
+    {
+        $plain = $this->anAccountFor(country: 'AE', secrets: self::KEYS);
+        $plain->forceFill(['legal_entity_id' => $this->company->id])->save();
+        $this->aCompanyIn('SA');
+        $keyless = $this->anAccountFor(country: 'SA', secrets: ['hmac' => 'made-up-hmac']);
+        $this->aCompanyIn('QA');
+        $unused = $this->anAccountFor(country: 'QA', secrets: self::KEYS);
+        $off = $this->anAccountFor(country: 'KW', secrets: self::KEYS);
+        $off->forceFill(['status' => false])->save();
+        $stored = $this->allThatIsStored();
+        $contexts = app(ComparesTheChoices::class)->invented(market: 'AE', company: $this->company->id, currency: 'AED');
+
+        $found = app(CarriesOldAccountsOver::class)->look();
+        self::assertSame($stored, $this->allThatIsStored(), 'It was only looked at.');
+        self::assertSame([
+            $plain->id => [],
+            $keyless->id => ['say_whose_merchant_account_this_is', 'a_payment_needs_keys_this_account_does_not_hold'],
+            $unused->id => ['no_payment_goes_through_this_account_today'],
+            $off->id => ['this_account_is_switched_off'],
+        ], array_column(array_map(static fn (OldAccount $one): array => [$one->accountId, $one->problems], $found), 1, 0));
+
+        app(CarriesOldAccountsOver::class)->carryOver(by: 7);
+
+        self::assertSame([$plain->id], PaymentAccountAssignment::query()->pluck('account_id')->all());
+        foreach ($contexts as $context) {
+            self::assertTrue(app(ComparesTheChoices::class)->compare($context)->isTheSame());
+        }
+        foreach ([$keyless, $unused, $off] as $account) {
+            self::assertFalse($account->refresh()->isGovernedByAssignments());
+        }
+        self::assertNotContains($plain->id, array_column(app(CarriesOldAccountsOver::class)->look(), 'accountId'), 'Once is enough.');
+    }
+
+    public function test_an_account_that_would_be_chosen_otherwise_than_today_is_named_and_left(): void
+    {
+        $account = $this->anAccountFor(country: 'AE', secrets: self::KEYS);
+        $account->forceFill([
+            'legal_entity_id' => $this->company->id,
+            'agreed_currencies' => ['AED' => ['minimum' => '50', 'maximum' => null, 'confirmed_by' => 'A made-up person', 'confirmed_on' => '2026-12-31', 'reference' => null]],
+        ])->save();
+
+        $found = app(CarriesOldAccountsOver::class)->carryOver(by: 7)[0];
+
+        self::assertSame([['another_choice_would_be_made_than_today'], [self::PAYMOB . ': offered']], [$found->problems, $found->differences]);
+        self::assertSame(0, PaymentAccountAssignment::query()->count() + PaymentGatewayMove::query()->count());
+        self::assertFalse($account->refresh()->isGovernedByAssignments());
     }
 
     private function asked(): MoveAsked

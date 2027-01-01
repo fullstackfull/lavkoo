@@ -49,7 +49,7 @@
                 @endif
             @endif
             @if ($mayMove && ($plan->isMoved || $plan->problems === []))
-                <form action="{{ route($plan->isMoved ? 'admin.payments.gateways.move.back' : 'admin.payments.gateways.move.do', ['gateway' => $gateway->key]) }}" method="post" autocomplete="off">
+                <form action="{{ $plan->isMoved ? route('admin.payments.gateways.move.back', ['gateway' => $gateway->key]) : route('admin.payments.gateways.move.do', ['gateway' => $gateway->key]) }}" method="post" autocomplete="off">
                     @csrf
                     <input type="hidden" name="market" value="{{ $chosen->key }}">
                     @foreach (array_filter($asked) as $field => $value)@if ($field !== 'market')<input type="hidden" name="{{ $field }}" value="{{ $value }}">@endif @endforeach

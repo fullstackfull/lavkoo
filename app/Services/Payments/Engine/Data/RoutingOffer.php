@@ -13,6 +13,8 @@ final readonly class RoutingOffer
      * @param int|null $accountId null for a gateway that still runs on its old settings, for a manual way and for the shop's own wallet
      * @param string $because the rule that won, in the words the preview shows: a value of {@see WhyThisAccount}
      * @param array<string, string> $names by language; empty where the owner gave none
+     * @param list<string> $products of the provider that the contract opens, empty where nothing narrows them
+     * @param string|null $ability which version of {@see GatewayAbility} proved it
      */
     public function __construct(
         public string $gateway,
@@ -25,6 +27,8 @@ final readonly class RoutingOffer
         public ?string $settlementCurrency = null,
         public array $names = [],
         public ?string $environment = null,
+        public array $products = [],
+        public ?string $ability = null,
     ) {
     }
 
@@ -42,6 +46,8 @@ final readonly class RoutingOffer
             settlementCurrency: $this->settlementCurrency,
             names: $this->names,
             environment: $this->environment,
+            products: $this->products,
+            ability: $this->ability,
         );
     }
 }
