@@ -51,6 +51,7 @@ class MoveLines
     public function of(OdooScope $scope, PaidOrder $order, array $amounts, bool $areTiedToTheSale): array
     {
         $commands = [];
+        $hasASaleThere = $areTiedToTheSale && $this->links->remoteOf($scope, new LocalRef(type: 'order', id: (string) $order->id), 'sale.order') !== null;
         foreach ($amounts as $amount) {
             $line = $amount['line'];
             $told = $amount['of']->isInThePriceThere ? $amount['net']->plus($amount['tax']) : $amount['net'];
@@ -58,8 +59,9 @@ class MoveLines
                 'product_id' => $this->productOf(scope: $scope, line: $line),
                 'tax_ids' => [[6, 0, $amount['of']->odooTaxIds]],
             ] + ($line->name === '' ? [] : ['name' => $line->name]);
-            $sold = $areTiedToTheSale ? $this->links->remoteOf($scope, new LocalRef(type: 'order', id: (string) $order->id, line: $line->line), 'sale.order.line') : null;
-            if ($sold !== null) {
+            if ($hasASaleThere) {
+                $sold = $this->links->remoteOf($scope, new LocalRef(type: 'order', id: (string) $order->id, line: $line->line), 'sale.order.line')
+                    ?? throw new DocumentWaits(reason: DocumentWaits::SALE_LINE_NOT_TIED, about: $line->line);
                 $shared['sale_line_ids'] = [[6, 0, [$sold->id]]];
             }
             $tax = $amount['of']->isInThePriceThere ? null : $amount['tax'];

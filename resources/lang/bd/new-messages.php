@@ -17200,6 +17200,7 @@ return [
 	'odoo_waits_currency_not_frozen' => 'অর্ডারে এর মুদ্রা লেখা নেই',
 	'odoo_waits_customer_not_tied' => 'গ্রাহক Odoo-র সঙ্গে যুক্ত নন',
 	'odoo_waits_product_not_tied' => 'একটি পণ্য Odoo-র সঙ্গে যুক্ত নয়',
+	'odoo_waits_sale_line_not_tied' => 'বিক্রয় আদেশের একটি লাইন Odoo-র সঙ্গে যুক্ত নয়',
 	'odoo_waits_shipping_product_not_set' => 'শিপিংয়ের জন্য Odoo-র কোনো পণ্য ঠিক করা হয়নি',
 	'odoo_waits_tax_not_decided' => 'এর কর ঠিক হয়নি',
 	'odoo_waits_tax_is_not_what_was_charged' => 'করটি গ্রাহকের কাছ থেকে নেওয়া করের সমান নয়',

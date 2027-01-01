@@ -27850,6 +27850,7 @@ return [
 	'odoo_waits_currency_not_frozen' => 'The order does not say its currency',
 	'odoo_waits_customer_not_tied' => 'The customer is not linked to Odoo',
 	'odoo_waits_product_not_tied' => 'A product is not linked to Odoo',
+	'odoo_waits_sale_line_not_tied' => 'A line of the sales order is not linked to Odoo',
 	'odoo_waits_shipping_product_not_set' => 'No product of Odoo is named for the shipping',
 	'odoo_waits_tax_not_decided' => 'Its tax is not decided',
 	'odoo_waits_tax_is_not_what_was_charged' => 'The tax is not what the customer was charged',

@@ -24376,6 +24376,7 @@ return [
 	'odoo_waits_currency_not_frozen' => 'El pedido no dice su moneda',
 	'odoo_waits_customer_not_tied' => 'El cliente no está vinculado con Odoo',
 	'odoo_waits_product_not_tied' => 'Un producto no está vinculado con Odoo',
+	'odoo_waits_sale_line_not_tied' => 'Una línea del pedido de venta no está vinculada con Odoo',
 	'odoo_waits_shipping_product_not_set' => 'No se ha indicado el producto de Odoo para el envío',
 	'odoo_waits_tax_not_decided' => 'Su impuesto no está decidido',
 	'odoo_waits_tax_is_not_what_was_charged' => 'El impuesto no es el que se cobró al cliente',

@@ -8,6 +8,9 @@ use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
 use App\Models\Odoo\OdooPolicy;
 use App\Models\OdooDocument;
+use App\Services\Accounting\Odoo\OdooClient;
+use App\Services\Odoo\Contracts\ReadsOdoo;
+use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Orders\OrdersOfAScope;
@@ -167,6 +170,61 @@ class TheDocumentsStandInEveryReleaseTest extends TestCase
         $note = $this->documentOf(DocumentKind::CreditNote);
         $this->assertSame([DocumentState::Posted, null], [$note->state, $note->reason]);
         $this->assertMoney('0', $this->inOdoo($note)['amount_residual']);
+    }
+
+    #[DataProvider('releases')]
+    public function test_the_invoice_of_a_sale_is_counted_on_the_sale(string $release): void
+    {
+        $this->standOnTheLab($release);
+        $this->open(...self::EVERY_WRITE_OF_AN_ORDER);
+        $this->tie($this->scope, new LocalRef(type: 'product', id: '10'), 'product.product', $this->lab['products']['lipstick_variants'][0]);
+        $this->sold(lines: [['product_id' => 10, 'price' => 50, 'qty' => 2, 'tax' => 10]], as: self::ofJuly(['order_amount' => 110, 'total_tax_amount' => 10]));
+        [$sale, $line] = $this->saleInOdoo(goods: $this->lab['products']['lipstick_variants'][0], quantity: 2, price: '50');
+        $this->tie($this->scope, new LocalRef(type: 'order', id: '100'), 'sale.order', $sale);
+
+        $this->tellUntilItIsQuiet();
+        $this->assertSame('sale_line_not_tied', $this->documentOf(DocumentKind::Invoice)->reason);
+        $this->assertSame(['to invoice', []], $this->saleSays($sale));
+
+        $this->tie($this->scope, new LocalRef(type: 'order', id: '100', line: '1000'), 'sale.order.line', $line);
+        $this->tellUntilItIsQuiet();
+        $invoice = $this->documentOf(DocumentKind::Invoice);
+        $this->assertSame([DocumentState::Posted, null], [$invoice->state, $invoice->reason]);
+        $this->assertSame(['invoiced', [$invoice->odoo_id]], $this->saleSays($sale));
+
+        $this->givenBack(id: 7, order: 100, line: 1000, amount: '55', quantity: 1, on: '2026-07-12 09:00:00');
+        $this->tellUntilItIsQuiet();
+        $note = $this->documentOf(DocumentKind::CreditNote);
+        $this->assertSame([DocumentState::Posted, null], [$note->state, $note->reason]);
+        $this->assertMoney('0', $this->inOdoo($note)['amount_residual']);
+        // Odoo takes what was credited off what was invoiced, so goods billed when ordered stand as one piece to invoice again.
+        $this->assertSame(['to invoice', [$invoice->odoo_id, $note->odoo_id]], $this->saleSays($sale));
+    }
+
+    /** @return array{0: int, 1: int} a confirmed sale and its line, as the part of the orders leaves them */
+    private function saleInOdoo(int $goods, int $quantity, string $price): array
+    {
+        $odoo = app(OdooClient::class);
+        $taxes = app(ReadsOdoo::class)->has($this->scope, 'sale.order.line', ['tax_ids']) ? 'tax_ids' : 'tax_id';
+        $account = $this->account->fresh();
+        $of = ['allowed_company_ids' => [$this->scope->companyId]];
+        $odoo->change($account, 'sale.order', 'create', [], [
+            'partner_id' => $this->lab['partners']['customer'], 'company_id' => $this->scope->companyId, 'client_order_ref' => $reference = 'DOC-' . bin2hex(random_bytes(6)),
+            'order_line' => [[0, 0, ['product_id' => $goods, 'product_uom_qty' => $quantity, 'price_unit' => $price, $taxes => [[6, 0, [$this->lab['taxes']['north.sale.excluded']]]]]]],
+        ], $of);
+        $sale = $this->there('sale.order', [['client_order_ref', '=', $reference]], ['order_line'])[0];
+        $odoo->change($account, 'sale.order', 'action_confirm', [$sale->ref->id], [], $of);
+
+        return [$sale->ref->id, $sale->values['order_line'][0]];
+    }
+
+    /** @return array{0: string, 1: list<int>} */
+    private function saleSays(int $sale): array
+    {
+        $there = $this->there('sale.order', [['id', '=', $sale]], ['invoice_status', 'invoice_ids'])[0]->values;
+        sort($there['invoice_ids']);
+
+        return [$there['invoice_status'], $there['invoice_ids']];
     }
 
     /** @param array<string, mixed> $as */

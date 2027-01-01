@@ -258,8 +258,8 @@ final class DocumentEvents implements DeclaresFinancialEvents, StatesFactsOfEven
             new EventRow(...$ofTheOrder, code: 'payment.at_the_till', domain: Domain::Payments, source: 'orders', decision: Decision::CreatesADocument, odooModel: 'account.payment',
                 why: 'Cash or card at the counter, for the ticket or once for the session as `till.sale` is told. The amount is the sale, not `paid_amount`, which includes the change that was given back.',
                 dates: 'the day of the sale', takenBackBy: 'a refund'),
-            new EventRow(...$ofThePayment, code: 'payment.without_an_order', domain: Domain::Payments, source: 'payment_follow_ups', decision: Decision::HeldWithAReason, odooModel: 'account.payment',
-                why: 'Money a gateway took and no order stands against, or a second payment of one order. It is the money of the customer and no revenue. It waits until an order stands against it or a person gives it back.',
+            new EventRow(...$ofThePayment, part: 'payments', code: 'payment.without_an_order', domain: Domain::Payments, source: 'payment_follow_ups', decision: Decision::HeldWithAReason, odooModel: 'account.payment',
+                why: 'Money a gateway took and no order stands against, or a second payment of one order: two attempts that both took money, or one accepted after the order was cancelled. It is the money of the customer and no revenue. It waits until an order stands against it or a person gives it back.',
                 dates: 'the day it was taken', takenBackBy: 'the order, or the money given back'),
         ];
     }
@@ -285,7 +285,7 @@ final class DocumentEvents implements DeclaresFinancialEvents, StatesFactsOfEven
             new EventRow(...$ofTheOrder, code: 'refund.after_a_cancellation', domain: Domain::Returns, source: 'cancellation_returns', decision: Decision::CreatesADocument, odooModel: 'account.payment',
                 why: 'Money of a cancelled order that a person gave back outside the shop and wrote down. A cancellation that paid the wallet has a wallet entry instead, and the two exclude each other.',
                 dates: 'the day it was written down', takenBackBy: 'an approved reversal'),
-            new EventRow(...$ofTheOrder, code: 'refund.disputed_by_the_bank', domain: Domain::Returns, source: 'myfatoorah_webhook_events', decision: Decision::HeldWithAReason, odooModel: 'account.payment',
+            new EventRow(...$ofTheOrder, part: 'payments', code: 'refund.disputed_by_the_bank', domain: Domain::Returns, source: 'myfatoorah_webhook_events', decision: Decision::HeldWithAReason, odooModel: 'account.payment',
                 why: 'A chargeback. The shop keeps no record of one beyond what a gateway tells or a statement lists. It waits for the statement (`channel.statement_line`) and for a person.',
                 dates: 'the day of the statement', takenBackBy: 'the dispute won'),
         ];

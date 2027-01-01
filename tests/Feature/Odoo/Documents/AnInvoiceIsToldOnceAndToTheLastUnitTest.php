@@ -192,6 +192,24 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
         $this->assertSame($made, $document->odoo_id);
     }
 
+    public function test_an_invoice_waits_while_a_line_of_its_tied_sale_is_not_tied(): void
+    {
+        $this->open(DocumentWrites::CREATE_INVOICE);
+        $this->sold(lines: [['price' => 100, 'tax' => 10], ['price' => 50, 'tax' => 5]], as: ['order_amount' => 165, 'total_tax_amount' => 15]);
+        $this->tie($this->scope, new LocalRef(type: 'order', id: '100'), 'sale.order', 900);
+        $this->tie($this->scope, new LocalRef(type: 'order', id: '100', line: '1000'), 'sale.order.line', 901);
+
+        $this->tell();
+        $this->assertSame([], $this->odoo->writes());
+        $this->assertWaits(DocumentWaits::SALE_LINE_NOT_TIED);
+
+        $this->tie($this->scope, new LocalRef(type: 'order', id: '100', line: '1001'), 'sale.order.line', 902);
+        $this->travel(11)->minutes();
+        $this->tell();
+
+        $this->assertSame([[[6, 0, [901]]], [[6, 0, [902]]]], array_map(static fn (array $line): array => $line[2]['sale_line_ids'], $this->theOnly('account.move')['invoice_line_ids']));
+    }
+
     public function test_an_invoice_there_that_says_another_amount_is_not_tied_and_no_second_one_is_made(): void
     {
         $this->open(DocumentWrites::CREATE_INVOICE);

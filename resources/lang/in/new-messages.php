@@ -17051,6 +17051,7 @@ return [
 	'odoo_waits_currency_not_frozen' => 'ऑर्डर में उसकी मुद्रा नहीं लिखी है',
 	'odoo_waits_customer_not_tied' => 'ग्राहक Odoo से नहीं जुड़ा है',
 	'odoo_waits_product_not_tied' => 'एक उत्पाद Odoo से नहीं जुड़ा है',
+	'odoo_waits_sale_line_not_tied' => 'बिक्री आदेश की एक पंक्ति Odoo से नहीं जुड़ी है',
 	'odoo_waits_shipping_product_not_set' => 'शिपिंग के लिए Odoo का कोई उत्पाद नहीं चुना गया',
 	'odoo_waits_tax_not_decided' => 'इसका कर तय नहीं है',
 	'odoo_waits_tax_is_not_what_was_charged' => 'कर वह नहीं है जो ग्राहक से लिया गया',
