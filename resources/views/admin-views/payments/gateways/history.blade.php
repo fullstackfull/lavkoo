@@ -15,7 +15,7 @@
                     @foreach ($versions as $version)
                         <a href="{{ route('admin.payments.gateways.history', ['version' => $version->version]) }}" @if ($version->version === $open->version) aria-current="page" @endif>
                             <b class="k-num">{{ $version->version }}</b><span>{{ $version->adminName ?? translate('not_known') }}</span>
-                            <small>{{ $version->publishedAt === null ? '' : dateForItsReaders($version->publishedAt, 'j M، H:i') }}</small>
+                            <small>{{ $version->publishedAt === null ? '' : dateForItsReaders($version->publishedAt, 'j M, H:i') }}</small>
                         </a>
                     @endforeach
                 </nav>

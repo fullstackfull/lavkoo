@@ -18,7 +18,7 @@
             @if ($draft->isOvertaken())
                 <section class="k-pane k-overtaken">
                     <h2>{{ translate('somebody_else_published_since_you_began') }}</h2>
-                    <p>{{ sideBySide([$draft->inForce->adminName, $draft->inForce->publishedAt === null ? null : dateForItsReaders($draft->inForce->publishedAt, 'j M، H:i'), $draft->inForce->words]) }}</p>
+                    <p>{{ sideBySide([$draft->inForce->adminName, $draft->inForce->publishedAt === null ? null : dateForItsReaders($draft->inForce->publishedAt, 'j M, H:i'), $draft->inForce->words]) }}</p>
                     <p>{{ translate('bring_your_changes_over_and_look_at_them_again') }}</p>
                     <form action="{{ route('admin.payments.gateways.draft.bring-over') }}" method="post">@csrf<x-k.button type="submit" variant="primary">{{ translate('bring_my_changes_over') }}</x-k.button></form>
                 </section>

@@ -26,7 +26,7 @@
             <div><dt>{{ translate('last_check') }}</dt><dd>
                 @if ($check = $checks[$id] ?? null)
                     <span @class(['is-good' => $check->passed && $check->asked, 'is-bad' => !$check->passed])>{{ \App\Services\Payments\Panel\WordsOfPaying::named($check->words) }}</span>
-                    <small>{{ sideBySide([translate($check->asked ? 'the_provider_was_asked' : 'the_provider_was_not_asked'), dateForItsReaders($check->updated_at, 'j M، H:i')]) }}</small>
+                    <small>{{ sideBySide([translate($check->asked ? 'the_provider_was_asked' : 'the_provider_was_not_asked'), dateForItsReaders($check->updated_at, 'j M, H:i')]) }}</small>
                 @else
                     {{ translate('never_checked') }}
                 @endif

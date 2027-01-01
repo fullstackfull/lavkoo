@@ -1,4 +1,4 @@
-@php($never = static fn (?\DateTimeInterface $moment): string => $moment === null ? translate('not_known') : dateForItsReaders($moment, 'j M، H:i'))
+@php($never = static fn (?\DateTimeInterface $moment): string => $moment === null ? translate('not_known') : dateForItsReaders($moment, 'j M, H:i'))
 @php($running = collect($assignments)->filter(static fn (array $tie): bool => $tie['on'] && ($draft->content->accounts[$tie['account']]['on'] ?? false)))
 @php($steps = [
     ['the_connector_is_there', $gateway->standing->mayStartAPayment()],

@@ -9,7 +9,7 @@
 
     $tones = [GatewayRow::RUNNING => 'success', GatewayRow::STOPPED => 'danger', GatewayRow::OLD_SETTINGS => 'warning', GatewayRow::BY_HAND => 'info', GatewayRow::NOT_CONNECTED => 'neutral'];
     $seesAccounts = PaymentPanelPermissionService::seesAccounts();
-    $when = static fn (?\DateTimeInterface $moment): string => $moment === null ? translate('not_known') : dateForItsReaders($moment, 'j M، H:i');
+    $when = static fn (?\DateTimeInterface $moment): string => $moment === null ? translate('not_known') : dateForItsReaders($moment, 'j M, H:i');
 @endphp
 
 @section('content')
