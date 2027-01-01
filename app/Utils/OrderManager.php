@@ -55,6 +55,9 @@ use Illuminate\Support\Facades\Log;
 use App\Models\DigitalProductVariation;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Services\Wallet\WalletPaymentRefused;
+use App\Services\Wholesale\SmallestWholesaleOrder;
+use App\Services\Wholesale\WholesaleOfAnOrder;
+use App\Services\Wholesale\WholesalePrices;
 use App\Services\DiscountShares\OrderDiscountShares;
 use App\Services\Fulfillment\Decision\Parcels\WhoShipsAnOrder;
 use App\Services\Fulfillment\FulfillmentHooks;
@@ -1573,7 +1576,8 @@ class OrderManager
             }
 
             $productDiscount = PaymentSettlementScope::current()?->basket?->discountOfOneUnit(line: $cartSingleItem)
-                ?? getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $cartSingleItem['price']);
+                ?? getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $cartSingleItem['price'], variant: $cartSingleItem['variant'], quantity: (int) $cartSingleItem['quantity']);
+            $wholesaleRule = $cartSingleItem instanceof Cart ? app(WholesalePrices::class)->ofALine(line: $cartSingleItem, product: $product) : null;
             $bundleDiscount = BundleDiscountOfALine::ofTheBasket(
                 cartLine: $cartSingleItem,
                 leftOfThePrice: ($cartSingleItem['price'] - $productDiscount) * $cartSingleItem['quantity'],
@@ -1707,6 +1711,9 @@ class OrderManager
             }
 
             $orderDetailsId = DB::table('order_details')->insertGetId($orderDetails);
+            app(WholesaleOfAnOrder::class)->record(
+                orderId: $orderId, orderDetailsId: $orderDetailsId, rule: $wholesaleRule, paidPrice: $cartSingleItem['price'] - $orderDetails['discount'] / max(1, $orderedQuantity),
+            );
 
             // Freeze who fulfils this line (M5AZN / Torod Point / in-house), here, inside the order
             // transaction. A product with no provider — every existing one — writes nothing. A
@@ -3045,6 +3052,12 @@ class OrderManager
                     $amount = $amount + $newAmount;
                 }
             }
+        }
+
+        $wholesaleRefusal = $cart_group_id ? null : app(SmallestWholesaleOrder::class)->refusalOf(chosenLines: static fn (): EloquentCollection => CartManager::getCartListQueryAPI(request: $request, type: 'checked'));
+        if ($wholesaleRefusal !== null) {
+            $status = 0;
+            $messages[] = $wholesaleRefusal;
         }
 
         return [

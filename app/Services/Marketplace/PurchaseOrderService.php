@@ -35,7 +35,7 @@ class PurchaseOrderService
     /**
      * Create a draft purchase order with its lines.
      *
-     * @param array<int, array{product_id?: int|null, description?: string|null, sku?: string|null, qty_ordered: int, unit_cost?: float}> $items
+     * @param array<int, array{product_id?: int|null, variant?: string|null, description?: string|null, sku?: string|null, qty_ordered: int, unit_cost?: float}> $items
      */
     public function create(int|string $supplierId, int|string|null $sellerId, array $attributes, array $items, int|string|null $createdBy = null): PurchaseOrder
     {
@@ -81,7 +81,7 @@ class PurchaseOrderService
             'qty_received' => 0,
             'unit_cost' => $unitCost,
             'line_total' => round($qty * $unitCost, $decimals),
-        ]);
+        ] + (blank($item['variant'] ?? null) ? [] : ['variant' => $item['variant']]));
     }
 
     /** Place a draft order — it stops being editable and becomes receivable. */
@@ -119,7 +119,7 @@ class PurchaseOrderService
      * Receive a quantity against one line: bump qty_received, increment the linked product's stock,
      * and re-derive the header status — all in one transaction with the product row locked.
      *
-     * @param string|null $variant which variant came, where the product has several
+     * @param string|null $variant which variant came, where the product has several; the one that was ordered, unless somebody says otherwise
      */
     public function receiveItem(PurchaseOrderItem $item, int $qty, int|string|null $receivedBy = null, ?string $variant = null, array $batch = []): array
     {
@@ -153,6 +153,7 @@ class PurchaseOrderService
             if ($item->product_id && Schema::hasTable('products')) {
                 $locked = DB::table('products')->where('id', $item->product_id)->lockForUpdate()->first();
                 if ($locked) {
+                    $variant ??= in_array($item->variant, InventoryService::kindsOf(variation: $locked->variation ?? null), true) ? $item->variant : null;
                     $shelved = app(InventoryService::class)->shelve(
                         locked: $locked,
                         units: $qty,

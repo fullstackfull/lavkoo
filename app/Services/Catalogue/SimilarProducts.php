@@ -3,6 +3,7 @@
 namespace App\Services\Catalogue;
 
 use App\Models\Product;
+use App\Services\ProductCards\OffersInLists;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -15,9 +16,16 @@ final class SimilarProducts
     public static function of(Product $product): Builder
     {
         return self::inTheirOrder(
-            products: Product::active()->where('products.category_id', $product->category_id)->where('products.id', '!=', $product->id),
+            products: self::otherCards(products: Product::active()->where('products.category_id', $product->category_id)->where('products.id', '!=', $product->id), beside: $product),
             beside: $product,
         );
+    }
+
+    private static function otherCards(Builder $products, Product $beside): Builder
+    {
+        $lists = app(OffersInLists::class);
+
+        return $lists->once(products: $lists->withoutTheCardOf(products: $products, product: $beside));
     }
 
     private static function inTheirOrder(Builder $products, Product $beside): Builder

@@ -58,6 +58,8 @@ final class RecordsOfACustomer
             'support_tickets' => ['becomes' => self::GOES, 'waits' => true, 'by' => 'customer_id', 'why' => 'a conversation, which no law keeps', 'pictures' => ['attachment' => 'support-ticket'],
                 'copied' => ['id', 'subject', 'type', 'priority', 'description', 'attachment', 'reply', 'status', 'created_at']],
 
+            'wholesale_members' => ['becomes' => self::GOES, 'by' => 'user_id', 'why' => 'the group of an account that is gone', 'copied' => ['business_name', 'business_number', 'created_at']],
+            'wholesale_requests' => ['becomes' => self::GOES, 'by' => 'user_id', 'why' => 'what was said of a business to get into a group', 'copied' => ['business_name', 'business_number', 'note', 'status', 'answer', 'created_at']],
             'reviews' => ['becomes' => self::LOSES_THE_NAME, 'by' => 'customer_id', 'why' => 'the rating of a product is made of it; the pictures of the customer go', 'pictures' => ['attachment' => 'review'],
                 'blank' => ['attachment' => '[]'], 'copied' => ['product_id', 'order_id', 'rating', 'comment', 'attachment', 'created_at']],
             'product_questions' => ['becomes' => self::LOSES_THE_NAME, 'by' => 'customer_id', 'why' => 'the answer goes on helping others; the page of a product never said who asked', 'blank' => ['customer_id' => null],

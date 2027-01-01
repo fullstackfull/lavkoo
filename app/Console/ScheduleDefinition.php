@@ -44,6 +44,10 @@ class ScheduleDefinition
         $schedule->command('ads:tell-sales')->everyMinute()->withoutOverlapping(30);
         $schedule->command('product-feed:write')->hourlyAt(41)->withoutOverlapping(120);
 
+        // Which offer of a shared card stands first, for what no saved product tells of: a delivery table, a rating, a clearance sale that ran out. Nothing while the shop has it off.
+        $schedule->command('product-cards:keep')->everyTenMinutes()->withoutOverlapping(30);
+        $schedule->command('product-cards:keep --find')->hourlyAt(27)->withoutOverlapping(60);
+
         // Mature vendor earnings out of the return window and roll up settlements. Order earnings are
         // recorded pending with an available_at; `--release` matures a delivered order's earning to
         // available so the seller can be settled and paid. Without this run nothing ever matures and no
@@ -54,6 +58,9 @@ class ScheduleDefinition
         // Holds what the people of the shop earn against their orders, after the sellers' run because both read the same days of holding. It pays nobody, and reads
         // nothing while the shop has it off.
         $schedule->command('creators:commissions')->dailyAt('02:40')->withoutOverlapping();
+
+        // How fast the goods sell, for the orders the shop suggests. It reads nothing while the suggestions are off.
+        $schedule->command('buying:count-paces')->dailyAt('00:50')->withoutOverlapping(120)->runInBackground();
 
         // Hides the pages of people nothing happened on for a long time, only where the shop has both switches for it on.
         $schedule->command('profiles:hide-quiet')->dailyAt('02:55')->withoutOverlapping();

@@ -6,6 +6,7 @@ use App\Enums\ViewPaths\Vendor\POS;
 use App\Enums\ViewPaths\Vendor\POSOrder;
 use App\Enums\ViewPaths\Vendor\Refund;
 use App\Enums\ViewPaths\Vendor\Review;
+use App\Http\Controllers\Vendor\ProductCardController;
 use App\Http\Middleware\AskWhetherAShopMayAddProducts;
 use App\Http\Middleware\HoldWhatAShopLooksAt;
 use App\Http\Controllers\Vendor\Marketplace\SellerAgreementController;
@@ -32,6 +33,7 @@ use App\Http\Controllers\Vendor\POS\POSController;
 use App\Http\Controllers\Vendor\POS\POSOrderController;
 use App\Http\Controllers\Vendor\Product\ProductController;
 use App\Http\Controllers\Vendor\ProductQuestionController;
+use App\Http\Controllers\Vendor\WholesalePriceController;
 use App\Http\Controllers\Vendor\Product\ProductSheetController;
 use App\Http\Controllers\Vendor\ProfileController;
 use App\Http\Controllers\Vendor\Promotion\ClearanceSaleController;
@@ -209,6 +211,13 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
 
                     Route::post('load-more-brands', 'loadMoreBrands')->name('load-more-brands');
                 });
+                Route::controller(ProductCardController::class)->prefix('cards')->name('cards.')->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::get('find', 'find')->name('find');
+                    Route::post('ask', 'ask')->name('ask');
+                    Route::post('requests/{id}/withdraw', 'withdraw')->whereNumber('id')->name('withdraw');
+                    Route::post('offers/{id}/leave', 'leave')->whereNumber('id')->name('leave');
+                });
                 Route::group(['prefix' => 'sheet', 'as' => 'sheet.'], function () {
                     Route::controller(ProductSheetController::class)->group(function () {
                         Route::get('products', 'export')->name('export');
@@ -270,6 +279,16 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::get('/', 'index')->name('index');
                     Route::post('{id}', 'answer')->whereNumber('id')->name('answer');
                 });
+            });
+
+            Route::controller(WholesalePriceController::class)->prefix('wholesale')->name('wholesale.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('products', 'find')->name('find');
+                Route::get('{group}', 'show')->whereNumber('group')->name('show');
+                Route::post('{group}/prices', 'store')->whereNumber('group')->name('store');
+                Route::delete('{group}/prices/{price}', 'delete')->whereNumber(['group', 'price'])->name('delete');
+                Route::get('{group}/sheet', 'export')->whereNumber('group')->name('export');
+                Route::post('{group}/sheet', 'import')->whereNumber('group')->name('import');
             });
 
             // A seller's coupon is typed, read and re-typed in the money of the market they work in, and offered by that market's

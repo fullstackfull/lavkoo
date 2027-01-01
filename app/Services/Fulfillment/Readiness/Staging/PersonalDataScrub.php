@@ -99,6 +99,7 @@ final class PersonalDataScrub
             new ScrubTable('reviews', ['comment' => $text(''), 'attachment' => $emptyList]),
             new ScrubTable('review_replies', ['reply_text' => $text('')]),
             new ScrubTable('product_questions', ['question' => $text(''), 'answer' => $text('')]),
+            new ScrubTable('product_card_requests', ['reason' => $nothing]),
             // What a person wrote about themselves and what they were told about it; and no link into a page works in a copy.
             new ScrubTable('profile_change_requests', ['content' => $emptyList, 'reason' => $nothing]),
             new ScrubTable('profile_applications', ['f_name' => $text('Person'), 'l_name' => $text('Asking'), 'email' => $email('asking'), 'networks' => $nothing, 'says' => $nothing]),
@@ -134,6 +135,9 @@ final class PersonalDataScrub
             new ScrubTable('myfatoorah_refunds', ['comment' => $text(''), 'last_error_message' => $text('')]),
             new ScrubTable('withdraw_requests', ['transaction_note' => $text(''), 'withdrawal_method_fields' => $emptied]),
             new ScrubTable('vendor_payout_requests', ['method_details' => $emptied, 'review_note' => $text('')]),
+            new ScrubTable('wholesale_groups', ['note' => $nothing]),
+            new ScrubTable('wholesale_members', ['business_name' => $numbered('Business'), 'business_number' => $nothing]),
+            new ScrubTable('wholesale_requests', ['business_name' => $numbered('Business'), 'business_number' => $numbered('No.'), 'note' => $nothing, 'answer' => $nothing]),
             new ScrubTable('courier_cash_statements', ['note' => $nothing]),
             new ScrubTable('courier_cash_lines', ['note' => $nothing]),
             new ScrubTable('carrier_goods_sent', ['note' => $nothing]),

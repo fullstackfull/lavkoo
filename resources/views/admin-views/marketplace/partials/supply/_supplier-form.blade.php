@@ -19,6 +19,19 @@
         <input type="text" name="tax_number" id="{{ $drawer }}-tax" class="form-control" maxlength="60" value="{{ $said('tax_number') }}" dir="ltr">
     </x-k.field>
 </div>
+@if (app(\App\Services\Marketplace\Buying\BuyingRule::class)->isOn())
+    <div class="k-newone__two">
+        <x-k.field :label="translate('days_until_a_delivery_comes')" :for="$drawer . '-days'" :error="$wrong('delivery_days')">
+            <input type="number" name="delivery_days" id="{{ $drawer }}-days" class="form-control" min="0" max="365" inputmode="numeric" value="{{ $said('delivery_days') }}">
+        </x-k.field>
+        <x-k.field :label="translate('in_which_money')" :for="$drawer . '-money'" :error="$wrong('currency')">
+            <select name="currency" id="{{ $drawer }}-money" class="form-control">
+                <option value="">{{ translate('not_said') }}</option>
+                @foreach ($currencies as $currency)<option value="{{ $currency }}" @selected($said('currency') === $currency)>{{ $currency }}</option>@endforeach
+            </select>
+        </x-k.field>
+    </div>
+@endif
 <x-k.field :label="translate('email')" :for="$drawer . '-email'" :error="$wrong('email')">
     <input type="email" name="email" id="{{ $drawer }}-email" class="form-control" maxlength="191" value="{{ $said('email') }}" dir="ltr">
 </x-k.field>

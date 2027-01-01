@@ -136,6 +136,9 @@ class SellerStaffAccessMiddleware
             // The brands a shop sells under, what its goods may cost and what was changed of many goods at once.
             'brands', 'pricing', 'bulk-jobs' => $isWrite ? 'products.manage' : 'products.view',
 
+            // What the groups of businesses pay for the goods of the shop.
+            'wholesale' => $isWrite ? 'products.manage' : 'products.view',
+
             // Catalogue.
             'products', 'product' => $isWrite ? 'products.manage' : 'products.view',
 

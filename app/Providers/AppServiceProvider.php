@@ -33,6 +33,8 @@ use App\Services\Documents\SheetWriter;
 use App\Services\Documents\LongSheets;
 use App\Services\Localization\LanguageFileOfTheReader;
 use App\Services\Profiles\ProfileSettings;
+use App\Services\Wholesale\WholesaleBuyer;
+use App\Services\Wholesale\WholesalePrices;
 use App\Services\Refund\MoneyOwedAfterACancellation;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffModuleAccess;
@@ -145,6 +147,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(NamesOfTheColours::class);
         $this->app->scoped(AccountAtAGlance::class);
         $this->app->scoped(ProfileSettings::class);
+        $this->app->scoped(WholesaleBuyer::class);
+        $this->app->scoped(WholesalePrices::class);
 
         // One engine, one ordered set of producers. Registered here rather than discovered, so the
         // order the Action Center falls back on is explicit and a new producer is a deliberate act.

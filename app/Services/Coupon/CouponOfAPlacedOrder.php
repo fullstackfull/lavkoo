@@ -9,6 +9,7 @@ use App\Services\DiscountShares\DiscountTerms;
 use App\Services\DiscountShares\OrderDiscountShares;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\SmallestUnit;
+use App\Services\Wholesale\WholesaleOfAnOrder;
 
 /**
  * What the coupon an order was sold with takes off it once its lines have changed.
@@ -20,7 +21,7 @@ use App\Services\Storefront\SmallestUnit;
  */
 final readonly class CouponOfAPlacedOrder
 {
-    public function __construct(private OrderDiscountShares $shares, private OrderStorefrontSnapshot $snapshot, private SmallestUnit $units)
+    public function __construct(private OrderDiscountShares $shares, private OrderStorefrontSnapshot $snapshot, private SmallestUnit $units, private WholesaleOfAnOrder $wholesale)
     {
     }
 
@@ -52,11 +53,14 @@ final readonly class CouponOfAPlacedOrder
     /** @param list<array<string, mixed>> $editedLines */
     private function offTheGoods(?Coupon $coupon, float $given, Order $order, array $editedLines): float
     {
+        $byAGroup = $this->wholesale->linesOf(orderId: (int) $order->id);
         $sold = $order->details->map(static fn (object $line): array => [
             'product_id' => $line->product_id, 'amount' => $line->price * $line->qty - $line->discount,
+            'passed_by_of_coupons' => $byAGroup->get($line->id)?->takes_coupons === false,
         ])->all();
         $held = array_map(static fn (mixed $line): array => [
             'product_id' => $line['product_id'] ?? null, 'amount' => ($line['price'] - $line['discount']) * $line['qty'],
+            'passed_by_of_coupons' => is_array($line) && WholesaleOfAnOrder::isPassedByOfCoupons(editedLine: $line),
         ], $editedLines);
         [$goodsSold, $goodsHeld] = $this->goodsTheCouponIsFor(coupon: $coupon, sold: $sold, held: $held);
 
@@ -90,8 +94,8 @@ final readonly class CouponOfAPlacedOrder
     }
 
     /**
-     * @param list<array{product_id: int|null, amount: float}> $sold
-     * @param list<array{product_id: int|null, amount: float}> $held
+     * @param list<array{product_id: int|null, amount: float, passed_by_of_coupons: bool}> $sold
+     * @param list<array{product_id: int|null, amount: float, passed_by_of_coupons: bool}> $held
      * @return array{float, float} the goods of the order before and after, that the coupon is for
      */
     private function goodsTheCouponIsFor(?Coupon $coupon, array $sold, array $held): array

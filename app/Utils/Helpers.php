@@ -28,6 +28,7 @@ use App\Services\Money\MoneyRules;
 use App\Services\Notification\PushToOneDevice;
 use App\Services\Notification\WhatAMessageSays;
 use App\Services\Payments\PaymentSettlementScope;
+use App\Services\ProductCards\CardsInTheApp;
 use App\Services\Staff\StaffModuleAccess;
 use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCurrency;
@@ -241,7 +242,7 @@ class Helpers
         if ($data) {
             $storage = [];
             if ($multi_data == true) {
-                foreach ($data as $item) {
+                foreach (app(CardsInTheApp::class)->writtenOn(products: $data) as $item) {
                     if ($item) {
                         $storage[] = Helpers::set_data_format($item);
                     }

@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Orders\BundleDiscountOfALine;
 use App\Services\Payments\WhoConfirmsAPayment;
+use App\Services\Wholesale\WholesaleOfAnOrder;
 use App\Traits\ProductTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -183,7 +184,7 @@ class OrderEditService
                 }
             }
             if ($product) {
-                $products[$this->getSessionKeyOfDetail(details: $details)] = BundleDiscountOfALine::keptThroughAnEdit(order: $order, editedLine: [
+                $products[$this->getSessionKeyOfDetail(details: $details)] = $this->withTheDiscountsOfTheSale(order: $order, editedLine: [
                     'existing_product' => true,
                     'existing_product_modified' => true,
                     'product_type' => $product['product_type'] ?? 'physical',
@@ -356,7 +357,7 @@ class OrderEditService
 
         $taxConfig = self::getTaxSystemTypeOfOrder(order: $order);
 
-        $productData = BundleDiscountOfALine::keptThroughAnEdit(order: $order, editedLine: [
+        $productData = $this->withTheDiscountsOfTheSale(order: $order, editedLine: [
             'current_stock' => $currentStock,
             'existing_product' => (bool)$searchProductInDetails,
             'existing_product_modified' => (bool)$searchProductInDetails,
@@ -451,9 +452,9 @@ class OrderEditService
         foreach ($productList as $key => $productListItem) {
             foreach ($requestProducts as $requestKey => $requestItem) {
                 if ($requestKey == $key) {
-                    $filteredProducts[$key] = BundleDiscountOfALine::keptThroughAnEdit(
+                    $filteredProducts[$key] = $this->withTheDiscountsOfTheSale(
                         order: $order,
-                        editedLine: ['qty' => $requestItem['qty']] + BundleDiscountOfALine::withoutIt(editedLine: $productListItem),
+                        editedLine: ['qty' => $requestItem['qty']] + WholesaleOfAnOrder::withoutIt(editedLine: BundleDiscountOfALine::withoutIt(editedLine: $productListItem)),
                     );
                 }
             }
@@ -474,6 +475,12 @@ class OrderEditService
             'status' => 'success',
             'message' => translate('product_update_successfully'),
         ];
+    }
+
+    /** A line of an edit at the price of the wholesale group it was sold to, or else with what its set took off. @param array<string, mixed> $editedLine @return array<string, mixed> */
+    private function withTheDiscountsOfTheSale(object|array $order, array $editedLine): array
+    {
+        return BundleDiscountOfALine::keptThroughAnEdit(order: $order, editedLine: app(WholesaleOfAnOrder::class)->keptThroughAnEdit(order: $order, editedLine: $editedLine));
     }
 
     private function generateProductIndex(mixed $id, ?string $variant = null): string
@@ -737,7 +744,7 @@ class OrderEditService
 
             $taxConfig = self::getTaxSystemTypeOfOrder(order: $order);
 
-            $productList[$this->generateProductIndex(id: $product['id'], variant: $productItem['variant'])] = BundleDiscountOfALine::keptThroughAnEdit(order: $order, editedLine: [
+            $productList[$this->generateProductIndex(id: $product['id'], variant: $productItem['variant'])] = $this->withTheDiscountsOfTheSale(order: $order, editedLine: [
                 'current_stock' => $currentStock,
                 'existing_product' => (bool)$searchProductInDetails,
                 'existing_product_modified' => (bool)$searchProductInDetails,

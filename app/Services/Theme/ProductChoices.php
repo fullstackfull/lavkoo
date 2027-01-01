@@ -94,16 +94,16 @@ final class ProductChoices
     {
         $variants = [];
         foreach (json_decode($product->variation ?? '[]') ?: [] as $variant) {
-            $variants[$variant->type] = $this->priced(product: $product, price: (float) $variant->price, stock: (int) $variant->qty, quantity: $quantity);
+            $variants[$variant->type] = $this->priced(product: $product, price: (float) $variant->price, stock: (int) $variant->qty, quantity: $quantity, variant: $variant->type);
         }
 
         return $variants;
     }
 
     /** @return array{price: string, before: ?string, is_there: bool} */
-    private function priced(Product $product, float $price, int $stock, int $quantity): array
+    private function priced(Product $product, float $price, int $stock, int $quantity, ?string $variant = null): array
     {
-        $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $price);
+        $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $price, variant: $variant, quantity: $quantity);
 
         return [
             'price' => webCurrencyConverter(amount: $price - WholeCoins::of(amount: $discount)),

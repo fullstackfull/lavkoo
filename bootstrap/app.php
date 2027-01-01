@@ -112,6 +112,8 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\EnsureAuctionsAreOffered::class,
             // A list that leaves a panel as a file leaves a line in the audit trail.
             \App\Http\Middleware\RecordWhatIsDownloaded::class,
+            // Prices are worked out in the name of who is signed in, on the website and in the app of the customers and at no other door.
+            \App\Http\Middleware\SellAtTheCustomersPrices::class,
         ]);
         $middleware->group('api', [
             // The operator's own ceiling, `api_requests_per_minute`, read at request time and keyed per
@@ -128,6 +130,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // JSON directly rather than through Resource classes, so there is no type to reflect —
             // this is the only way the portal can describe a response without somebody typing it.
             \App\Http\Middleware\RecordApiResponseShape::class,
+            \App\Http\Middleware\SellAtTheCustomersPrices::class,
         ]);
         /*
         |--------------------------------------------------------------------------

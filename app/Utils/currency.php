@@ -11,6 +11,7 @@ use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Wallet\WalletRowMoney;
+use App\Services\Wholesale\WholesalePrices;
 use App\Utils\RequestArea;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Collection;
@@ -954,8 +955,27 @@ if (!function_exists('orderMoneyAbbreviated')) {
 }
 
 if (!function_exists('getProductPriceByType')) {
-    function getProductPriceByType($product, $type, $result = 'value', $price = 0, $from = 'web'): float|int|string
+    /**
+     * What a product costs, is lowered by, or is lowered how, for whoever buys now: a member of a wholesale group may pay less, and then the difference is a plain amount
+     * ({@see WholesalePrices}).
+     *
+     * @param string|null $variant the kind that is chosen, where there is one
+     * @param bool $isPublic what everybody pays, whoever asks: for a feed, a search engine, an advertiser
+     */
+    function getProductPriceByType($product, $type, $result = 'value', $price = 0, $from = 'web', ?string $variant = null, int $quantity = 1, bool $isPublic = false): float|int|string
     {
+        $ofTheGroup = $isPublic || $from == 'panel' ? null : app(WholesalePrices::class)->of(
+            product: $product, listPrice: (float) ($price ?: ($product['unit_price'] ?? 0)), variant: $variant, quantity: $quantity,
+        );
+
+        if ($type == 'discount' && $ofTheGroup !== null) {
+            return $result == 'value' ? $ofTheGroup->discount() : webCurrencyConverter(amount: $ofTheGroup->discount());
+        }
+
+        if ($type == 'discount_type' && $ofTheGroup !== null) {
+            return 'flat';
+        }
+
         if ($type == 'discount') {
             if ((isset($product['clearanceSale']) && $product['clearanceSale']) || isset($product['clearance_sale']) && $product['clearance_sale']) {
                 $clearanceSale = $product['clearanceSale'] ?? $product['clearance_sale'];
@@ -985,10 +1005,11 @@ if (!function_exists('getProductPriceByType')) {
         if ($type == 'discounted_unit_price') {
             $unitPrice = $price != 0 ? $price : $product['unit_price'];
             if ((isset($product['clearanceSale']) && $product['clearanceSale']) || isset($product['clearance_sale']) && $product['clearance_sale']) {
-                $amount = $unitPrice - getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $unitPrice);
+                $amount = $unitPrice - getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $unitPrice, variant: $variant, quantity: $quantity, isPublic: $isPublic);
             } else {
                 $amount = $unitPrice - (getProductDiscount(product: $product, price: $unitPrice));
             }
+            $amount = $ofTheGroup?->price ?? $amount;
 
             if ($from == 'panel') {
                 return $result == 'value' ? $amount : productMoney(product: $product, amount: $amount);
@@ -997,7 +1018,7 @@ if (!function_exists('getProductPriceByType')) {
         }
 
         if ($type == 'discounted_amount') {
-            $discountOfThePayment = PaymentSettlementScope::current()?->prices->discountOfAUnit(product: (int) ($product['id'] ?? 0), price: (float) $price);
+            $discountOfThePayment = $isPublic ? null : PaymentSettlementScope::current()?->prices->discountOfAUnit(product: (int) ($product['id'] ?? 0), price: (float) $price, variant: $variant, quantity: $quantity);
             if ($discountOfThePayment !== null && $result == 'value') {
                 return $discountOfThePayment;
             }
@@ -1006,7 +1027,7 @@ if (!function_exists('getProductPriceByType')) {
                 $clearanceSale = $product['clearanceSale'] ?? $product['clearance_sale'];
                 $discountAmount = 0;
                 if ($clearanceSale['discount_type'] == 'percentage') {
-                    $discountAmount = ($price * getProductPriceByType(product: $product, type: 'discount', result: 'value')) / 100;
+                    $discountAmount = ($price * getProductPriceByType(product: $product, type: 'discount', result: 'value', isPublic: true)) / 100;
                 } else if ($clearanceSale['discount_type'] == 'flat') {
                     $discountAmount =  $clearanceSale['discount_amount'];
                 }
@@ -1015,6 +1036,7 @@ if (!function_exists('getProductPriceByType')) {
             } else {
                 $amount = getProductDiscount(product: $product, price: $price);
             }
+            $amount = $ofTheGroup?->discount() ?? $amount;
             if ($from == 'panel') {
                 return $result == 'value' ? $amount : productMoney(product: $product, amount: $amount);
             }

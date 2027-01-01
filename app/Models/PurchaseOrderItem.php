@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class PurchaseOrderItem extends Model
 {
     protected $fillable = [
-        'purchase_order_id', 'product_id', 'description', 'sku',
+        'purchase_order_id', 'product_id', 'variant', 'description', 'sku',
         'qty_ordered', 'qty_received', 'unit_cost', 'line_total',
     ];
 

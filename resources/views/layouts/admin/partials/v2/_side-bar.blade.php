@@ -180,6 +180,12 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-facts" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                 @endif
+                @if (app(\App\Services\ProductCards\ProductCards::class)->areOn())
+                    <a class="v2-nav-item {{ Request::is('admin/product-cards*') ? 'v2-is-active' : '' }}" data-item="product-cards" href="{{ route('admin.product-cards.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('one_product_of_several_sellers') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-cards" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
                 <a class="v2-nav-item {{ Request::is('admin/products/product-gallery') ? 'v2-is-active' : '' }}" data-item="product-gallery" href="{{ route('admin.products.product-gallery') }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Product_Gallery') }}</span></span>
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-gallery" aria-label="{{ translate('pin') }}"></button></div>
@@ -434,6 +440,13 @@
                         <a class="v2-nav-item {{ Request::is('admin/creator-advice*') ? 'v2-is-active' : '' }}" data-item="creator-advice" href="{{ route('admin.creator-advice.index') }}">
                             <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('advice_from_the_figures') }}</span></span>
                             <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="creator-advice" aria-label="{{ translate('pin') }}"></button></div>
+                        </a>
+                    @endif
+
+                    @if (Helpers::module_permission_check('wholesale') && app(\App\Services\Wholesale\WholesaleSettings::class)->areOn())
+                        <a class="v2-nav-item {{ Request::is('admin/wholesale*') ? 'v2-is-active' : '' }}" data-item="wholesale" href="{{ route('admin.wholesale.index') }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('wholesale_prices') }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="wholesale" aria-label="{{ translate('pin') }}"></button></div>
                         </a>
                     @endif
 
@@ -961,8 +974,14 @@
                             <span class="v2-nav-child-dot" data-tone="primary"></span>
                             <span class="v2-nav-child-label">{{ translate('suppliers') }}</span>
                         </a>
+                        @if (Route::has('admin.marketplace.purchase-orders.suggested') && app(\App\Services\Marketplace\Buying\BuyingRule::class)->isOn())
+                            <a class="v2-nav-child {{ Request::is('admin/marketplace/purchase-orders/suggested*') ? 'v2-is-on' : '' }}" href="{{ route('admin.marketplace.purchase-orders.suggested') }}">
+                                <span class="v2-nav-child-dot" data-tone="primary"></span>
+                                <span class="v2-nav-child-label">{{ translate('what_to_order') }}</span>
+                            </a>
+                        @endif
                         @if (Route::has('admin.marketplace.purchase-orders.index'))
-                            <a class="v2-nav-child {{ Request::is('admin/marketplace/purchase-orders*') ? 'v2-is-on' : '' }}" href="{{ route('admin.marketplace.purchase-orders.index') }}">
+                            <a class="v2-nav-child {{ Request::is('admin/marketplace/purchase-orders*') && !Request::is('admin/marketplace/purchase-orders/suggested*') ? 'v2-is-on' : '' }}" href="{{ route('admin.marketplace.purchase-orders.index') }}">
                                 <span class="v2-nav-child-dot" data-tone="primary"></span>
                                 <span class="v2-nav-child-label">{{ translate('purchase_orders') }}</span>
                             </a>

@@ -46,7 +46,7 @@
             @foreach ($order->items as $item)
                 @php $one = $goods[$item->product_id] ?? null; @endphp
                 <li @class(['k-checked__line', 'is-whole' => $item->outstanding() === 0, 'is-part' => $item->qty_received > 0 && $item->outstanding() > 0])>
-                    @include('admin-views.marketplace.partials.supply._goods', ['number' => $item->product_id, 'called' => $item->description ?: ($item->product_id ? translate('product_no_longer_available') : '—'), 'beside' => $item->sku])
+                    @include('admin-views.marketplace.partials.supply._goods', ['number' => $item->product_id, 'called' => $item->description ?: ($item->product_id ? translate('product_no_longer_available') : '—'), 'beside' => implode(' ', array_filter([$item->variant, $item->sku])) ?: null])
                     <div class="k-checked__count">
                         <p><b class="k-num">{{ number_format($item->qty_received) }}</b> {{ lcfirst(translate('of')) }} <span class="k-num">{{ number_format($item->qty_ordered) }}</span>@if ($item->outstanding() > 0)<small>{{ translate('outstanding') }}: <span class="k-num">{{ number_format($item->outstanding()) }}</span></small>@else<small><x-k.icon name="check" :size="14" />{{ translate('complete') }}</small>@endif</p>
                         <span class="k-checked__bar" aria-hidden="true"><i style="--k-part:{{ $item->qty_ordered > 0 ? round($item->qty_received / $item->qty_ordered, 4) : 0 }}"></i></span>
@@ -60,7 +60,7 @@
                             <form class="k-checked__take" action="{{ route('admin.marketplace.purchase-orders.receive', $order->id) }}" method="post">
                                 @csrf
                                 <input type="hidden" name="item_id" value="{{ $item->id }}">
-                                @include('admin-views.marketplace.partials.supply._which-kind', ['kinds' => $one['kinds'] ?? []])
+                                @include('admin-views.marketplace.partials.supply._which-kind', ['kinds' => $one['kinds'] ?? [], 'known' => $item->variant])
                                 <input type="number" name="qty" class="form-control" min="1" max="{{ $item->outstanding() }}" value="{{ $item->outstanding() }}" inputmode="numeric" aria-label="{{ translate('how_many_came') }}">
                                 @if ($follows)
                                     <input type="text" name="batch_number" class="form-control" maxlength="120" dir="ltr" placeholder="{{ translate('batch_number') }}" aria-label="{{ translate('batch_number') }}">
