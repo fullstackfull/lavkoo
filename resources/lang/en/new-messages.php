@@ -27830,4 +27830,6 @@ return [
 	'write_down_the_new_contract' => 'Write down the new contract.',
 	'write_down_the_new_days_of_the_road' => 'Write down the new days of the road.',
 	'write_down_where_the_goods_lie' => 'Write down where the goods lie.',
+	'step_is_done' => 'Done',
+	'step_is_left' => 'Not yet',
 ];

@@ -24365,4 +24365,6 @@ return [
 	'write_down_the_new_contract' => 'Anote el contrato nuevo.',
 	'write_down_the_new_days_of_the_road' => 'Anote los nuevos días de la ruta.',
 	'write_down_where_the_goods_lie' => 'Anote dónde está la mercancía.',
+	'step_is_done' => 'Hecho',
+	'step_is_left' => 'Todavía no',
 ];

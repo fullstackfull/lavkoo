@@ -17187,4 +17187,6 @@ return [
 	'write_down_the_new_contract' => 'নতুন চুক্তি লিখুন।',
 	'write_down_the_new_days_of_the_road' => 'পথের নতুন দিন লিখুন।',
 	'write_down_where_the_goods_lie' => 'পণ্য কোথায় আছে তা লিখুন।',
+	'step_is_done' => 'হয়েছে',
+	'step_is_left' => 'এখনো হয়নি',
 ];

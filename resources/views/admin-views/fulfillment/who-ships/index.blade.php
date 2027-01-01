@@ -1,7 +1,7 @@
 @php
     use App\Enums\Fulfillment\CarrierEnvironment;
     use App\Enums\Fulfillment\HowAnAccountStands;
-    use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
+    use App\Services\Fulfillment\Centre\PageOfAnAccount;
     use App\Services\Storefront\ProductCountry;
 
     $accounts = collect($companies)->pluck('accounts')->flatten(1);
@@ -54,7 +54,7 @@
                                 <li @class(['is-joined' => $account['stands']->isWorking()])>
                                     @include('admin-views.fulfillment.partials._rings', ['joined' => $account['stands']->isWorking()])
                                     <div>
-                                        <h3><a href="{{ $standing->stoodBefore ? AccountController::pageItAlwaysHad($standing) : route('admin.fulfillment-providers.who-ships.account', $at) }}"><bdi>{{ $standing->name() }}</bdi></a></h3>
+                                        <h3><a href="{{ PageOfAnAccount::address($standing) }}"><bdi>{{ $standing->name() }}</bdi></a></h3>
                                         <p class="k-fleet__marks">
                                             <x-k.badge :tone="$account['stands']->tone()">{{ translate($account['stands']->labelKey()) }}</x-k.badge>
                                             @if ($standing->row)<span>{{ translate($standing->row->environment->labelKey()) }}</span>@endif

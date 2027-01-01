@@ -1,10 +1,10 @@
 {{-- What stands above the three pages of one account. Expects $standing, $stands and $open; the card says the rest by itself, the other two say here what holds the account. --}}
 @php
-    use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
+    use App\Services\Fulfillment\Centre\PageOfAnAccount;
 
     $at = [$standing->account->provider, $standing->account->id];
     $tabs = [
-        'account' => ['the_account', $standing->stoodBefore ? AccountController::pageItAlwaysHad($standing) : route('admin.fulfillment-providers.who-ships.account', $at)],
+        'account' => ['the_account', PageOfAnAccount::address($standing)],
         'work' => ['what_it_does', route('admin.fulfillment-providers.who-ships.work', $at)],
         'roads' => ['where_it_ships', route('admin.fulfillment-providers.who-ships.roads', $at)],
     ];

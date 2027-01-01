@@ -344,5 +344,71 @@
         "old look": 0,
         "state": "composed",
         "composed": "Two lists joined by threads: unmatched first, a likely match one press away, any product or city found by its name; our cities beside theirs."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/account.blade.php": {
+        "name": "Account of a company",
+        "kind": "page",
+        "windows": [
+            "k-facts",
+            "k-go-on",
+            "k-keys",
+            "k-stop",
+            "k-turn"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Where the account stands on the night stage, with the six steps to its first parcel and the stop of new bookings; under it whose account it is as one sheet, its keys, proof and places beside."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/index.blade.php": {
+        "name": "Who ships for whom",
+        "kind": "page",
+        "windows": [
+            "k-open",
+            "k-open-account"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.who-ships.store"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Our companies by name, each with its accounts beside it as niches: joined rings and green where an account works, parted rings on sand where it has no work; how many work now on the night stage."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/roads.blade.php": {
+        "name": "Roads of an account",
+        "kind": "page",
+        "windows": [
+            "'k-' . $what . '-' . $answer->from . $answer->to",
+            "'k-road-' . $loop->index",
+            "k-new-road"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each road as one line with three answers kept apart, what the terms say, what was proved, what the owner chose, and what they come to; cash at the door in a list of its own."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/work.blade.php": {
+        "name": "Work of an account",
+        "kind": "page",
+        "windows": [
+            "'k-close-' . $heap['heap']->value",
+            "'k-reach-' . $heap['heap']->value",
+            "k-prove-role",
+            "k-roles"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the account does for the shop as one list on the night pane, the impossible with its reason; under it four heaps of operations, each opened and closed by itself."
     }
 }

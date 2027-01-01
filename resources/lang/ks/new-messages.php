@@ -15610,7 +15610,7 @@ return [
 	'borders_open_now' => 'حدود مفتوحة الآن',
 	'a_market_sells_in_its_own_country_always_touch_any_other_place_to_open_or_close_it' => 'كل سوق يبيع داخل بلده دائمًا. المس أي مربع آخر لتفتح الحدود بين سوقين أو تغلقها.',
 	'its_own_country' => 'داخل بلده: مسموح دائمًا',
-	'it_is_open' => 'مفتوحة',
+	'it_is_open' => 'مفتوح',
 	'somebody_decided_it' => 'قرّرها أحد هنا',
 	'open_since_the_release_and_not_changed_since' => 'مفتوحة من الأصل، ولم يغيّرها أحد',
 	'nobody_opened_it' => 'لم يفتحها أحد بعد',
@@ -24262,4 +24262,6 @@ return [
 	'write_down_the_new_contract' => 'سجل العقد الجديد.',
 	'write_down_the_new_days_of_the_road' => 'سجل أيام الطريق الجديدة.',
 	'write_down_where_the_goods_lie' => 'سجل مكان وجود البضاعة.',
+	'step_is_done' => 'تم',
+	'step_is_left' => 'لم يتم بعد',
 ];

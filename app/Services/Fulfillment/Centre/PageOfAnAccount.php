@@ -6,7 +6,9 @@ use App\Enums\Fulfillment\CarrierOperation;
 use App\Enums\Fulfillment\CarrierRole;
 use App\Enums\Fulfillment\HowFarDocumented;
 use App\Enums\Fulfillment\OperationMode;
+use App\Enums\Fulfillment\ProviderCode;
 use App\Enums\Fulfillment\SwitchOfAnAccount;
+use App\Models\CarrierAccount;
 use App\Models\CarrierAccountOperation;
 use App\Models\CarrierAccountRoad;
 use App\Models\CarrierAccountRole;
@@ -17,6 +19,7 @@ use App\Services\Fulfillment\Decision\Accounts\DecisionRecords;
 use App\Services\Fulfillment\Decision\Accounts\StandingOfAnAccount;
 use App\Services\Fulfillment\Decision\Data\DocumentedRoad;
 use App\Services\Fulfillment\Decision\Data\DocumentedRole;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
@@ -25,6 +28,18 @@ final readonly class PageOfAnAccount
 {
     public function __construct(private CompaniesOfTheShop $companies)
     {
+    }
+
+    /** The address of the card of an account; one that stood before is set up on the page it always had. */
+    public static function address(StandingOfAnAccount $standing): string
+    {
+        $carrier = ProviderCode::tryFrom($standing->account->provider);
+
+        return match (true) {
+            !$standing->stoodBefore => route('admin.fulfillment-providers.who-ships.account', [$standing->account->provider, $standing->account->id]),
+            $carrier === null => route('admin.fulfillment-providers.oto.show', $standing->account->id),
+            default => route('admin.fulfillment-providers.show', array_filter([$carrier->slug(), 'account' => $standing->config?->country])),
+        };
     }
 
     /** @return array<string, mixed> what stands at the head of each of the three pages */
@@ -49,8 +64,18 @@ final readonly class PageOfAnAccount
             'places' => Schema::hasTable('carrier_places')
                 ? CarrierPlace::query()->with('warehouse')->where('provider', $provider)->where('account_key', (string) $standing->account->id)->orderBy('name')->get()
                 : collect(),
-            'readings' => ProviderSyncState::query()->where('provider', $provider)->where('account_key', (string) $standing->account->id)->orderBy('capability')->get(),
+            'readings' => $this->readingsOf($standing),
         ];
+    }
+
+    /** What was read is written down under a country, so two accounts in one country share the rows and neither may call them its own. */
+    private function readingsOf(StandingOfAnAccount $standing): Collection
+    {
+        $inThisCountry = ['provider' => $standing->account->provider, 'country' => $standing->row->country];
+
+        return CarrierAccount::query()->where($inThisCountry)->count() === 1
+            ? RowsOfAnAccount::narrow(ProviderSyncState::query()->where('provider', $standing->account->provider), $standing->row->country)->orderBy('capability')->get()
+            : collect();
     }
 
     /** @return array<string, bool> the keys the connector of this company asks for, and whether each is stored. The key itself is on no page. */

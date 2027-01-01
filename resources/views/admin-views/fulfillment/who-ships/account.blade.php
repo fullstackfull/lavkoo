@@ -1,4 +1,5 @@
 @php
+    use App\Services\Address\AddressCountry;
     use App\Services\Fulfillment\Centre\LogisticsRight;
     use App\Services\Fulfillment\Centre\LogisticsRights;
     use App\Services\Storefront\ProductCountry;
@@ -33,7 +34,7 @@
             </div>
             <ol class="k-standing__steps">
                 @foreach ($steps as $step)
-                    <li @class(['is-done' => $step['isDone']])><x-k.icon :name="$step['isDone'] ? 'check-circle' : 'clock'" :size="18" />{{ translate('step_' . $step['key']) }}<span class="visually-hidden">: {{ translate($step['isDone'] ? 'done' : 'missing') }}</span></li>
+                    <li @class(['is-done' => $step['isDone']])><x-k.icon :name="$step['isDone'] ? 'check-circle' : 'clock'" :size="18" /><span>{{ translate('step_' . $step['key']) }}</span><small>{{ translate($step['isDone'] ? 'step_is_done' : 'step_is_left') }}</small></li>
                 @endforeach
             </ol>
             @if ($mayChange)
@@ -42,7 +43,7 @@
                     @if ($row->isStopped())
                         <form method="POST" action="{{ $to('go-on') }}">@csrf<x-k.step-up id="k-go-on" action="integration_switch" /><x-k.button variant="secondary" type="submit">{{ translate('let_bookings_go_on') }}</x-k.button></form>
                     @else
-                        <x-k.button variant="danger" data-bs-toggle="modal" data-bs-target="#k-stop">{{ translate('stop_new_bookings_now') }}</x-k.button>
+                        <x-k.button variant="secondary" data-bs-toggle="modal" data-bs-target="#k-stop">{{ translate('stop_new_bookings_now') }}</x-k.button>
                     @endif
                 </div>
             @endif
@@ -84,7 +85,7 @@
             </form>
 
             <x-slot:side>
-                <x-k.pane :title="translate('keys_of_the_account')">
+                <x-k.pane class="k-side-of-account" :title="translate('keys_of_the_account')">
                     @if ($mayWriteKeys && $keys !== [])
                         <form method="POST" action="{{ $to('keys') }}" class="k-beside" autocomplete="off">
                             @csrf
@@ -101,7 +102,7 @@
                         <p class="k-note">{{ translate($keys === [] ? 'this_company_has_no_link_built_yet' : 'the_keys_are_shown_to_whoever_was_given_that_right') }}</p>
                     @endif
                 </x-k.pane>
-                <x-k.pane :title="translate('proof_of_the_contract')">
+                <x-k.pane class="k-side-of-account" :title="translate('proof_of_the_contract')">
                     @if ($row->contract_proved_at)
                         <x-k.facts lines :items="[[translate('where_the_proof_is'), $row->contract_proof], [translate('seen_on'), $day($row->contract_proved_at)]]" />
                     @elseif ($mayChange)
@@ -114,10 +115,10 @@
                         <p class="k-note">{{ translate('nobody_has_proved_it_yet') }}</p>
                     @endif
                 </x-k.pane>
-                <x-k.pane :title="translate('at_the_company')">
+                <x-k.pane class="k-side-of-account" :title="translate('at_the_company')">
                     <x-k.facts lines :items="[
                         [translate('branch'), $branch ? translateIfKnown($branch->labelKey) : $row->branch],
-                        [translate('country'), ProductCountry::label(country: $row->country)],
+                        [translate('country'), AddressCountry::readable($row->country)],
                         [translate('environment'), translate($row->environment->labelKey())],
                         [translate('document_read'), $branch?->evidence?->source],
                         [translate('seen_on'), $day($branch?->evidence?->readOn)],

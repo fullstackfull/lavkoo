@@ -70,7 +70,7 @@
                                     <b>{{ translate($operation->labelKey()) }}</b>
                                     @if ($line['state'] !== null && $line['state'] !== HowFarDocumented::Documented)<small>{{ translate('documented_' . $line['state']->value) }}</small>@endif
                                 </div>
-                                <div class="k-segments">
+                                <div class="k-segments" data-k-segments>
                                     @foreach ($operation->modes() as $mode)
                                         <label><input type="radio" name="modes[{{ $operation->value }}]" value="{{ $mode->value }}" @checked($line['mode'] === $mode) @disabled(!$mayChange || (!in_array($mode, $line['modes'], true) && $line['mode'] !== $mode))>{{ translate('operation_mode_short_' . $mode->value) }}</label>
                                     @endforeach

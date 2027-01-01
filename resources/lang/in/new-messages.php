@@ -8265,7 +8265,7 @@ return [
 	'borders_open_now' => 'अभी खुली सीमाएँ',
 	'a_market_sells_in_its_own_country_always_touch_any_other_place_to_open_or_close_it' => 'बाज़ार हमेशा अपने देश में बेचता है। दो बाज़ारों की सीमा खोलने या बंद करने के लिए कोई और ख़ाना छुएँ।',
 	'its_own_country' => 'अपना देश: हमेशा अनुमति',
-	'it_is_open' => 'खुली',
+	'it_is_open' => 'खुला',
 	'somebody_decided_it' => 'यहाँ किसी ने तय की',
 	'open_since_the_release_and_not_changed_since' => 'शुरू से खुली, किसी ने नहीं बदली',
 	'nobody_opened_it' => 'अभी किसी ने नहीं खोली',
@@ -17038,4 +17038,6 @@ return [
 	'write_down_the_new_contract' => 'नया अनुबंध लिखें।',
 	'write_down_the_new_days_of_the_road' => 'मार्ग के नए दिन लिखें।',
 	'write_down_where_the_goods_lie' => 'सामान कहाँ है, लिखें।',
+	'step_is_done' => 'हो गया',
+	'step_is_left' => 'अभी नहीं',
 ];

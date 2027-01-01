@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin\Fulfillment\WhoShips;
 
-use App\Enums\Fulfillment\ProviderCode;
 use App\Services\Fulfillment\Centre\AccountCheck;
 use App\Services\Fulfillment\Centre\PageOfAnAccount;
 use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
@@ -27,7 +26,7 @@ class AccountController extends WhoShipsController
     {
         $standing = $this->standingOf($carrier, $account);
         if ($standing->stoodBefore) {
-            return redirect()->to(self::pageItAlwaysHad($standing));
+            return redirect()->to(PageOfAnAccount::address($standing));
         }
 
         return view('admin-views.fulfillment.who-ships.account', $this->page->head($standing) + $this->page->card($standing));
@@ -109,16 +108,6 @@ class AccountController extends WhoShipsController
         $this->newAccount($carrier, $account);
 
         return $this->saving(static fn () => CarrierAccountBook::of($carrier)->goOn(id: $account));
-    }
-
-    /** The page an account that stood before is set up on. */
-    public static function pageItAlwaysHad(StandingOfAnAccount $standing): string
-    {
-        $carrier = ProviderCode::tryFrom($standing->account->provider);
-
-        return $carrier === null
-            ? route('admin.fulfillment-providers.oto.show', $standing->account->id)
-            : route('admin.fulfillment-providers.show', array_filter([$carrier->slug(), 'account' => $standing->config?->country]));
     }
 
     /** The keys and the card of an account that stood before are changed on its own page only. */

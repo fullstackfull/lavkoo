@@ -22,7 +22,7 @@
 ] as [$title, $fact, $value, $fields])
     <fieldset class="k-known">
         <legend>{{ translate($title) }}</legend>
-        <div class="k-segments">@foreach (['yes' => 'yes', 'no' => 'no', 'unknown' => 'nobody_said_yet'] as $one => $word)<label><input type="radio" name="{{ $fact }}" value="{{ $one }}" @checked($said($value) === $one)>{{ translate($word) }}</label>@endforeach</div>
+        <div class="k-segments" data-k-segments>@foreach (['yes' => 'yes', 'no' => 'no', 'unknown' => 'nobody_said_yet'] as $one => $word)<label><input type="radio" name="{{ $fact }}" value="{{ $one }}" @checked($said($value) === $one)>{{ translate($word) }}</label>@endforeach</div>
         @if ($fields !== [])
             <div class="k-fields">@foreach ($fields as [$name, $word, $type, $kept])<x-k.field :label="translate($word)" :for="$id . '-' . $name"><input class="form-control" type="{{ $type }}" id="{{ $id }}-{{ $name }}" name="{{ $name }}" value="{{ $kept }}" @if ($type === 'number') step="any" min="0" @endif @if ($name === 'cash_currency') maxlength="3" dir="ltr" @endif></x-k.field>@endforeach</div>
         @endif
