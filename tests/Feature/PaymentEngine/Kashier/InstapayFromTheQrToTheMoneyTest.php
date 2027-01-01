@@ -7,9 +7,11 @@ use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Exceptions\PaymentWayNotOfferedException;
 use App\Models\PaymentGatewayAccount;
+use App\Services\Payments\Engine\Contracts\OpensAccounts;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Kashier\KashierConnector;
+use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Payments\CountsWhatWasPaidFor;
 use Tests\Support\Payments\FakeConnector;
@@ -24,6 +26,7 @@ final class InstapayFromTheQrToTheMoneyTest extends KashierTestCase
         $attempt = $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY));
 
         $this->assertSame(['GENERATE_QR'], $this->provider->operations());
+        Http::assertSentCount(count($this->provider->asked));
         $this->assertSame('test-fep.kashier.io/v3/orders', $this->provider->asked[0]['host'] . $this->provider->asked[0]['path']);
         $this->assertSame([
             'apiOperation' => 'GENERATE_QR',
@@ -83,6 +86,21 @@ final class InstapayFromTheQrToTheMoneyTest extends KashierTestCase
         $paid = $this->provider->pay($asked->id);
         $this->isTold($this->provider->notification($paid))->assertOk();
         $this->assertSettledOnce($asked, $paid);
+    }
+
+    public function test_ending_it_several_times_asks_kashier_once_and_never_ends_what_was_paid(): void
+    {
+        $open = $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY));
+        $account = app(OpensAccounts::class)->ofAttempt(attempt: $open);
+        for ($time = 1; $time <= 3; $time++) {
+            $this->assertSame(PaymentState::CANCELLED, app(KashierConnector::class)->end(account: $account, attempt: $open)->state);
+        }
+        $this->assertCount(1, array_keys($this->provider->operations(), 'CANCEL'));
+
+        $paid = $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY));
+        $this->provider->pay($paid->id);
+        $this->assertSame(PaymentState::COLLECTED, app(KashierConnector::class)->end(account: $account, attempt: $paid)->state);
+        $this->assertCount(1, array_keys($this->provider->operations(), 'CANCEL'));
     }
 
     /** @param array<string, string> $instead */

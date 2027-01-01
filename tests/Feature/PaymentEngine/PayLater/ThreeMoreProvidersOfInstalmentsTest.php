@@ -247,6 +247,27 @@ class ThreeMoreProvidersOfInstalmentsTest extends ApiAddressTestCase
         $this->assertSame(0, $this->ordersPlaced());
     }
 
+    /** Madfu has no number of its own for an order that was cancelled, and Taly confirms it once and is not asked how it stands. */
+    #[DataProvider('gateways')]
+    public function test_it_may_be_ended_twice_and_the_second_time_changes_nothing(string $gateway): void
+    {
+        $account = app(MerchantAccounts::class)->open(account: $this->aShopWith($gateway));
+        $attempt = $this->rowOf($this->goesToTheProvider($gateway, $gateway === 'madfu' ? 'SA' : 'KW'))->toAttempt();
+        $connector = app(PaymentConnectors::class)->connector($gateway);
+        $first = $connector->end(account: $account, attempt: $attempt)->state->value;
+        $ended = $this->instalments->orders;
+
+        $second = $connector->end(account: $account, attempt: $attempt)->state->value;
+
+        $this->assertSame(['cancelled', ['deema' => 'cancelled', 'madfu' => 'expired', 'taly' => 'unknown'][$gateway]], [$first, $second]);
+        $this->assertSame($ended, $this->instalments->orders);
+
+        app(AsksTheProvider::class)->end($attempt->id);
+        app(AsksTheProvider::class)->end($attempt->id);
+        $this->assertNotContains($this->rowOf($attempt)->state->value, ['collected', 'authorised']);
+        $this->assertSame(0, $this->ordersPlaced());
+    }
+
     /** @return array<string, array{string, string, string}> */
     public static function paidWhileItWasEnded(): array
     {

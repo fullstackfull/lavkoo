@@ -58,7 +58,7 @@ class ThePlansUnderAPriceTest extends TestCase
         $this->marketShows('KW', [self::QUARTERS => ['product' => true]]);
         $this->aPaper(self::QUARTERS, 'KW', 'KWD');
 
-        $plan = $this->said($this->under('KW', 'KWD', '24.000'))['providers'][0]['plan'];
+        $plan = $this->said($this->under('KW', 'KWD', '24.000'))['providers'][0]['plans'][0];
 
         $this->assertSame(['24.000', '6.000', ['6.000', '6.000', '6.000'], 4], [$plan['total']['value'], $plan['first']['value'], array_column($plan['later'], 'value'), $plan['payments']]);
         $this->assertSame(['2027-03-10', '2027-04-10', '2027-05-10'], array_column($plan['later'], 'on'));
@@ -72,7 +72,7 @@ class ThePlansUnderAPriceTest extends TestCase
         $this->marketShows('KW', [self::QUARTERS => ['product' => true]]);
         $this->aPaper(self::QUARTERS, 'KW', 'KWD');
 
-        $this->assertSame('12.000', $this->said($this->under('KW', 'KWD', '48.000'))['providers'][0]['plan']['first']['value']);
+        $this->assertSame('12.000', $this->said($this->under('KW', 'KWD', '48.000'))['providers'][0]['plans'][0]['first']['value']);
 
         $assignment->update(['max_amount' => '40.000']);
         $this->assertTrue($this->under('KW', 'KWD', '48.000')->isEmpty(), 'beyond the limit there is no figure');
@@ -86,7 +86,7 @@ class ThePlansUnderAPriceTest extends TestCase
         $this->marketShows('KW', [self::QUARTERS => ['product' => true]]);
         $this->plansComeFrom(new FakePlans(self::QUARTERS, fn () => $this->aPlan(self::QUARTERS, 'KWD', '9.000', ['5.000', '5.000', '5.000'], dates: ['2027-03-10', '2027-04-10', '2027-05-10'])));
 
-        $plan = $this->said($this->under('KW', 'KWD', '24.000'))['providers'][0]['plan'];
+        $plan = $this->said($this->under('KW', 'KWD', '24.000'))['providers'][0]['plans'][0];
 
         $this->assertSame(['9.000', 4, '24.000', false, true], [$plan['first']['value'], $plan['payments'], $plan['total']['value'], $plan['are_alike'], $plan['later_are_alike']]);
         $this->assertStringContainsString('9.000', $plan['line']);
@@ -124,7 +124,7 @@ class ThePlansUnderAPriceTest extends TestCase
 
         $this->assertSame($isShown, !$shown->isEmpty());
         if ($isShown) {
-            $plan = $this->said($shown)['providers'][0]['plan'];
+            $plan = $this->said($shown)['providers'][0]['plans'][0];
             $rows = array_map(static fn (string $amount): int => (int) str_replace('.', '', $amount), [$plan['first']['value'], ...array_column($plan['later'], 'value')]);
             $this->assertSame((int) str_replace('.', '', $plan['total']['value']), array_sum($rows));
         }
@@ -139,7 +139,7 @@ class ThePlansUnderAPriceTest extends TestCase
         $said = [];
         foreach ($dates as $name => $days) {
             $this->plansComeFrom(new FakePlans(self::QUARTERS, fn () => $this->aPlan(self::QUARTERS, 'SAR', '40.00', ['30.00', '30.00'], fees: $name === 'none' ? null : '0', dates: $days)));
-            $said[$name] = $this->said($this->under('SA', 'SAR', '100.00'))['providers'][0]['plan'];
+            $said[$name] = $this->said($this->under('SA', 'SAR', '100.00'))['providers'][0]['plans'][0];
         }
 
         $this->assertSame([null, ['week', 2], null, ['month', 1]], array_map(static fn (array $plan): ?array => $plan['every'] === null ? null : [$plan['every']['unit'], $plan['every']['count']], array_values($said)));
@@ -267,7 +267,7 @@ class ThePlansUnderAPriceTest extends TestCase
 
         $this->under('SA', 'SAR', '100.00', only: self::QUARTERS);
         $again = $this->under('SA', 'SAR', '100.00', only: self::QUARTERS);
-        $this->assertSame('100.00', $again->plans[0]->what->total);
+        $this->assertSame('100.00', $again->plans[0]->plans[0]->total);
         $this->assertCount(1, $slow->asked);
 
         $this->under('SA', 'SAR', '101.00', only: self::QUARTERS);
@@ -289,15 +289,15 @@ class ThePlansUnderAPriceTest extends TestCase
         $this->assertTrue($this->under('SA', 'SAR', '99.00')->isEmpty(), 'nobody approved it');
 
         $paper->forceFill(['approved_by' => 2, 'approved_at' => now()])->save();
-        $this->assertSame('33.00', $this->said($this->under('SA', 'SAR', '99.00'))['providers'][0]['plan']['first']['value']);
+        $this->assertSame('33.00', $this->said($this->under('SA', 'SAR', '99.00'))['providers'][0]['plans'][0]['first']['value']);
         $this->assertTrue($this->under('SA', 'SAR', '100.00')->isEmpty(), 'it does not say who pays the last halala');
 
         $paper->update(['remainder' => 'last']);
-        $plan = $this->said($this->under('SA', 'SAR', '100.00'))['providers'][0]['plan'];
+        $plan = $this->said($this->under('SA', 'SAR', '100.00'))['providers'][0]['plans'][0];
         $this->assertSame(['33.33', '33.33', '33.34'], [$plan['first']['value'], ...array_column($plan['later'], 'value')]);
 
         $paper->update(['payments' => 4, 'first_share' => '37.5']);
-        $plan = $this->said($this->under('SA', 'SAR', '24.00'))['providers'][0]['plan'];
+        $plan = $this->said($this->under('SA', 'SAR', '24.00'))['providers'][0]['plans'][0];
         $this->assertSame(['9.00', '5.00', '5.00', '5.00'], [$plan['first']['value'], ...array_column($plan['later'], 'value')]);
 
         $paper->update(['valid_until' => '2027-02-09']);

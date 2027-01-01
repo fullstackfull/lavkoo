@@ -61,6 +61,11 @@ final class MerchantAccountsInMemory implements MerchantAccounts
         return [];
     }
 
+    public function whyNotOpen(int $id, string $currency, array $methods): array
+    {
+        return [];
+    }
+
     public function confirm(int $id, int $adminId): AccountCard
     {
         return $this->cards[$id];

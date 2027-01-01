@@ -2,10 +2,12 @@
 
 namespace App\Services\Payments\Settlements;
 
+use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\RefundState;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentAttemptRefund;
 use App\Models\PaymentSettlementItem;
+use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\EngineTables;
 use App\Services\Payments\Settlements\Data\MoneyTaken;
 use App\Services\Payments\Settlements\Data\MoneyTakenAway;
@@ -19,6 +21,13 @@ use Illuminate\Database\Query\Builder;
  */
 final class MoneyOfTheEngine
 {
+    /**
+     * What a connector keeps beside an attempt when the customer chose the way on the provider's own page and the provider says which it was: a bank inside
+     * the page of an aggregator, by our own names for them. The money stays that of the account the attempt was begun at.
+     */
+    public const PAID_WAY = 'paid_way';
+    public const PAID_PROGRAMME = 'paid_programme';
+
     public function __construct(
         private readonly SettlementSwitches $switches,
         private readonly EngineTables $tables,
@@ -43,7 +52,13 @@ final class MoneyOfTheEngine
         $attempts = PaymentAttempt::query()->whereNotNull('collected_at')
             ->whereNotExists(fn (Builder $items) => $this->itemsOf($items, kind: ItemKind::Collected, attempt: 'payment_attempts.id'));
         foreach ($attempts->lazyById() as $attempt) {
-            $this->money->taken(new MoneyTaken(attempt: $attempt->toAttempt(), at: $attempt->collected_at, orderId: $attempt->order_id));
+            $this->money->taken(new MoneyTaken(
+                attempt: $attempt->toAttempt(),
+                at: $attempt->collected_at,
+                way: PaymentMethodKind::tryFrom(self::kept($attempt, self::PAID_WAY)),
+                orderId: $attempt->order_id,
+                programme: ChosenWay::isAProgramme(self::kept($attempt, self::PAID_PROGRAMME)) ? self::kept($attempt, self::PAID_PROGRAMME) : null,
+            ));
             $written++;
         }
 
@@ -70,6 +85,11 @@ final class MoneyOfTheEngine
         }
 
         return $written;
+    }
+
+    private static function kept(PaymentAttempt $attempt, string $name): string
+    {
+        return (string) ($attempt->kept[$name] ?? '');
     }
 
     private function itemsOf(Builder $items, ItemKind $kind, string $attempt): Builder

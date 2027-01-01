@@ -60,7 +60,7 @@ class SettlementProfileRequest extends FormRequest
             'charges.*.charged_for' => ['required', Rule::enum(ChargedFor::class)],
             'charges.*.method' => ['required', Rule::enum(ChargedHow::class)],
             'charges.*.way' => ['nullable', Rule::enum(PaymentMethodKind::class)],
-            'charges.*.programme' => ['nullable', 'string', 'max:40', 'regex:/^[a-z0-9_]+$/'],
+            'charges.*.programme' => ['nullable', 'string', 'max:64', 'regex:/^[a-z0-9_]+$/'],
             'charges.*.origin' => ['nullable', Rule::enum(Origin::class)],
             'charges.*.percent' => self::PERCENT,
             'charges.*.fixed' => self::AMOUNT,

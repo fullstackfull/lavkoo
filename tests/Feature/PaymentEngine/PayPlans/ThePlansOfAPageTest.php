@@ -129,7 +129,7 @@ class ThePlansOfAPageTest extends TestCase
     {
         $this->marketShows('SA', [self::GATEWAY => ['product' => true]]);
 
-        $plan = $this->getJson('/api/v1/pay-plans/product/' . WholeShop::IN_HOUSE_PRODUCT . '?variant=Red-50ml&quantity=2&guest_id=' . WholeShop::GUEST_ID)->assertOk()->json('providers.0.plan');
+        $plan = $this->getJson('/api/v1/pay-plans/product/' . WholeShop::IN_HOUSE_PRODUCT . '?variant=Red-50ml&quantity=2&guest_id=' . WholeShop::GUEST_ID)->assertOk()->json('providers.0.plans.0');
 
         $this->assertSame('216.00', $plan['total']['value']);
         $this->assertStringContainsString('SAR', $plan['total']['text']);
@@ -166,6 +166,15 @@ class ThePlansOfAPageTest extends TestCase
         $this->assertSame([PriceShown::CART, 'SAR'], [$asked->place, $asked->currency]);
         $this->assertGreaterThanOrEqual(360.9, (float) $asked->amount, 'two of 200.50 with a tenth off, and what delivery and tax add');
         $this->assertSame([], $this->getJson($this->address())->assertOk()->json('order'));
+    }
+
+    #[Test]
+    public function an_app_is_told_where_plans_stand_and_nothing_where_there_are_none(): void
+    {
+        $this->assertArrayNotHasKey('pay_plans', $this->getJson('/api/v1/config')->assertOk()->json());
+
+        $this->marketShows('SA', [self::GATEWAY => ['product' => true, 'cart' => false]]);
+        $this->assertSame(['product' => true, 'cart' => false], $this->getJson('/api/v1/config')->assertOk()->json('pay_plans'));
     }
 
     #[Test]

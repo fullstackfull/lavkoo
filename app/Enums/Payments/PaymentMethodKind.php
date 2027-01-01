@@ -31,6 +31,12 @@ enum PaymentMethodKind: string
         return in_array($this, [self::INSTAPAY, self::MOBILE_WALLET, self::PROVIDER_APP], true);
     }
 
+    /** The customer may be given something to pay with, and pay hours later. Only then is it worth keeping the goods for longer than a page is open. */
+    public function mayBePaidLater(): bool
+    {
+        return in_array($this, [self::PAY_CODE, self::INSTAPAY, self::MOBILE_WALLET, self::PROVIDER_APP, self::BANK_TRANSFER], true);
+    }
+
     /** A company that lends is never meant by the way alone: each has terms of its own, and is switched on by its name. */
     public function asksForAProgramme(): bool
     {

@@ -230,7 +230,7 @@ final class EveryWayOfPaymobInEgyptTest extends TestCase
         $this->paymob->pay($attempt->id, ['order' => ['id' => $sent['order'], 'merchant_order_id' => null]]);
         $this->assertSame(PaymentState::COLLECTED, $this->connector()->read($this->account(), $attempt)->state);
         $this->assertSame(PaymentState::COLLECTED, $this->connector()->link($this->account(), $attempt, new DateTimeImmutable('2030-01-10'), '')->state, 'no second link');
-        $this->assertSame(PaymentState::COLLECTED, $this->connector()->endLink($this->account(), $attempt)->state, 'money that came is told and not cancelled');
+        $this->assertSame(PaymentState::COLLECTED, $this->connector()->end($this->account(), $attempt)->state, 'money that came is told and not cancelled');
         $this->assertCount(1, $this->paymob->links);
     }
 
@@ -239,7 +239,7 @@ final class EveryWayOfPaymobInEgyptTest extends TestCase
         $attempt = $this->attempt();
         $attempt = $this->after($attempt, $this->connector()->link($this->account(), $attempt, new DateTimeImmutable('2030-01-10'), ''));
 
-        $this->assertSame(PaymentState::CANCELLED, $this->connector()->endLink($this->account(), $attempt)->state);
+        $this->assertSame(PaymentState::CANCELLED, $this->connector()->end($this->account(), $attempt)->state);
         $this->assertTrue($this->paymob->links[$attempt->id]['ended']);
 
         $late = $this->connector()->link($this->account(), $this->attempt(), new DateTimeImmutable('2020-01-10'), '');

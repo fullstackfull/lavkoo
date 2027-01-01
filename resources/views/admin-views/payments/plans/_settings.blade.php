@@ -4,7 +4,7 @@
     @csrf
     <input type="hidden" name="market" value="{{ $market->key }}">
     <x-k.part :title="translate('pay_plan_where_it_stands')" :lead="translate('pay_plan_hiding_it_leaves_paying_with_this_company_as_it_is')">
-        <x-slot:beside><x-k.button size="sm" :href="route('admin.payments.gateways.show', ['gateway' => $gateway->key])">{{ translate('pay_plan_switch_paying_on_or_off') }}</x-k.button></x-slot:beside>
+        <x-slot:beside><x-k.button size="sm" :href="$gateway->way === null ? route('admin.payments.gateways.show', ['gateway' => $gateway->key]) : route('admin.payments.gateways.index')">{{ translate('pay_plan_switch_paying_on_or_off') }}</x-k.button></x-slot:beside>
         <div class="k-pay-fields">
             @foreach (PlanSettings::PLACES as $place)
                 @php($isOn = (bool) old($place, $says[$place]))

@@ -49,7 +49,7 @@ final class MadeUpEngine implements ListsWaysToPay, PaymentAttempts, PaymentConn
         return $this;
     }
 
-    public function offers(string $market, string $gateway, bool $isDefault = false, ?ChosenWay $way = null): self
+    public function offers(string $market, string $gateway, bool $isDefault = false, ?ChosenWay $way = null, bool $staysOpen = false): self
     {
         $this->offers[$market][] = new RoutingOffer(
             gateway: $gateway,
@@ -62,6 +62,7 @@ final class MadeUpEngine implements ListsWaysToPay, PaymentAttempts, PaymentConn
             settlementCurrency: 'XTS',
             names: $way === null ? [] : ['en' => 'The gateway behind it'],
             way: $way,
+            staysOpen: $staysOpen,
         );
 
         return $this->decidesOf($market, $gateway);

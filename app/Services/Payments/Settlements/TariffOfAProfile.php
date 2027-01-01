@@ -3,6 +3,7 @@
 namespace App\Services\Payments\Settlements;
 
 use App\Enums\OperationalCosts\CalcMethod;
+use App\Enums\Payments\PaymentMethodKind;
 use App\Models\OperationalCostRule;
 use App\Models\PaymentSettlementProfile;
 use App\Models\PaymentSettlementTariff;
@@ -34,8 +35,10 @@ final class TariffOfAProfile
             ->filter(static fn (PaymentSettlementTariff $tariff): bool => in_array($tariff->way, [null, $way], true) && in_array($tariff->origin, [null, $origin], true) && in_array($tariff->programme, [null, $programme], true))
             ->sortByDesc(static fn (PaymentSettlementTariff $tariff): int => ($tariff->programme === null ? 0 : 4) + ($tariff->way === null ? 0 : 2) + ($tariff->origin === null ? 0 : 1))
             ->first();
+        // The provider's own page holds many ways. Until the provider says which was used, a charge for one of them may have held.
+        $isWayKnown = !in_array($way, [null, PaymentMethodKind::HOSTED_PAGE->value], true);
         $unsure = array_keys(array_filter([
-            'way' => $way === null && $charges->whereNotNull('way')->isNotEmpty(),
+            'way' => !$isWayKnown && $charges->whereNotIn('way', [null, $way])->isNotEmpty(),
             'programme' => $programme === null && $charges->whereNotNull('programme')->isNotEmpty(),
             'origin' => $origin === null && $charges->whereNotNull('origin')->isNotEmpty(),
         ]));

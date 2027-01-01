@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin\Payments;
 use App\Services\Payments\Panel\MarketsOfTheShop;
 use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /** The plan of a provider as its paper says it. Who pays the last coin and whether there are fees may stay unsaid, and are then not guessed. */
@@ -18,16 +19,16 @@ class PayPlanPaperRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'market' => ['required', 'string', 'max:16'],
+            'market' => ['required', 'string', Rule::in(array_keys(app(MarketsOfTheShop::class)->all()))],
             'product' => ['required', 'string', 'max:64'],
             'payments' => ['required', 'integer', 'between:2,60'],
             'first_share' => ['nullable', 'regex:/^\d{1,2}(\.\d{1,4})?$/', 'numeric', 'gt:0', 'lt:100'],
             'remainder' => ['nullable', 'in:first,last'],
             'gap_unit' => ['required', 'in:day,week,month'],
             'gap_count' => ['required', 'integer', 'between:1,365'],
-            'fees' => ['nullable', 'string', self::AMOUNT],
-            'minimum' => ['nullable', 'string', self::AMOUNT],
-            'maximum' => ['nullable', 'string', self::AMOUNT],
+            'fees' => ['nullable', 'string', self::AMOUNT, 'numeric', 'max:999999999999999'],
+            'minimum' => ['nullable', 'string', self::AMOUNT, 'numeric', 'max:999999999999999'],
+            'maximum' => ['nullable', 'string', self::AMOUNT, 'numeric', 'max:999999999999999'],
             'valid_from' => ['required', 'date_format:Y-m-d'],
             'valid_until' => ['required', 'date_format:Y-m-d', 'after_or_equal:valid_from'],
             'source' => ['required', 'string', 'max:500'],

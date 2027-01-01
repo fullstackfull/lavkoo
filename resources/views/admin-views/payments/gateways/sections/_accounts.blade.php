@@ -91,7 +91,7 @@
                     @csrf
                     <div class="k-pay-fields">
                         <x-k.field :label="translate('name_of_the_account')" for="account-{{ $id }}-label" required><input class="form-control" id="account-{{ $id }}-label" name="label" maxlength="120" required value="{{ $account->label }}"></x-k.field>
-                        @include('admin-views.payments.gateways.sections._keys', ['formId' => "account-$id", 'held' => $account->keysHeld])
+                        @include('admin-views.payments.gateways.sections._keys', ['formId' => "account-$id", 'held' => $account->keysHeld, 'region' => $account->region])
                         <label class="k-pay-tick"><input class="form-check-input" type="checkbox" name="is_shared_outside" value="1" @checked($account->isSharedOutside)><span>{{ translate('this_account_also_takes_payments_for_another_shop_or_program') }}</span></label>
                     </div>
                     <x-k.step-up id="account-{{ $id }}" action="credential_change" class="k-pay-sure" />

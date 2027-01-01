@@ -10,10 +10,12 @@ use App\Models\PaymentGatewayMove;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Data\CredentialField;
+use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\Data\PaymentContext;
 use App\Services\Payments\Engine\Routing\GovernedMarkets;
 use App\Services\Payments\Engine\Routing\OldWay;
+use App\Services\Payments\Engine\Routing\WhatAnAccountOpens;
 use App\Services\Payments\Engine\Routing\WhatCanStart;
 use App\Services\Payments\Engine\Sellers\CollectionMandates;
 use App\Services\Payments\Engine\Sellers\WhoSells;
@@ -54,6 +56,7 @@ final class MovesAGateway
         private readonly SettingsDocument $documents,
         private readonly StorefrontCurrency $currencies,
         private readonly WhatCanStart $starts,
+        private readonly WhatAnAccountOpens $accountOpens,
     ) {
     }
 
@@ -260,7 +263,7 @@ final class MovesAGateway
         $document = $this->documents->inForce();
         $line = [
             'account_id' => $account->id, 'gateway' => $plan->gateway, 'market' => $plan->market, 'company_id' => $plan->company, 'currency' => $plan->currency,
-            'channels' => $plan->channels, 'methods' => $plan->methods, 'is_on' => true,
+            'channels' => $plan->channels, 'methods' => $this->thoseItCanOpen(plan: $plan, account: $account), 'is_on' => true,
         ];
         $name = SettingsDocument::nameOf(row: $line, key: SettingsDocument::ASSIGNMENT_KEY);
         $document['assignments'] = [
@@ -277,6 +280,14 @@ final class MovesAGateway
             $document['offers'][] = ['gateway' => $plan->gateway, 'market' => $plan->market, 'is_on' => true, 'environment' => $plan->environment];
         }
         $this->versions->publish(draft: $this->versions->draft(by: $by, document: $document), by: $by, note: translate('moved_from_the_settings_before'));
+    }
+
+    /** @return list<string> without the ways the account has no number for, which could not be published */
+    private function thoseItCanOpen(MovePlan $plan, PaymentGatewayAccount $account): array
+    {
+        $open = array_map(static fn (string $kind): ChosenWay => new ChosenWay(kind: PaymentMethodKind::from($kind)), $plan->methods);
+
+        return array_values(array_diff($plan->methods, array_keys($this->accountOpens->whyNotOpen(account: $account, currency: $plan->currency, open: $open))));
     }
 
     private function rowOf(string $gateway, string $market): PaymentGatewayMove

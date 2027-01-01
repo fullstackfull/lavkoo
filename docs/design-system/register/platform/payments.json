@@ -143,6 +143,20 @@
         "state": "composed",
         "composed": "What the customer reads on paper, and beside it the account, the fee and why each other way is left out"
     },
+    "resources/views/admin-views/payments/gateways/refunds.blade.php": {
+        "name": "Refunds",
+        "kind": "page",
+        "windows": [
+            "close-{{ $refund->id }}"
+        ],
+        "forms": [
+            "admin.payments.gateways.refunds.close"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sheet for each refund with its flag, gateway and sum at the head, why it waits beneath, and the place to write down what was done"
+    },
     "resources/views/admin-views/payments/gateways/sections/_accounting.blade.php": {
         "name": "Accounting",
         "kind": "answer",
@@ -242,7 +256,7 @@
         "forms": [
             "admin.payments.gateways.save"
         ],
-        "fields": 9,
+        "fields": 10,
         "old look": 0,
         "state": "composed",
         "composed": "Each way of an account with its banks, companies and plans under it, a line each with three switches, and below it the form that adds one switched off"

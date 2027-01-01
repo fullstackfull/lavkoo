@@ -7,11 +7,10 @@ use App\Http\Requests\Admin\Payments\PayPlanPaperRequest;
 use App\Http\Requests\Admin\Payments\PayPlanSettingsRequest;
 use App\Models\Category;
 use App\Models\PayPlanPaper;
-use App\Services\Payments\Engine\Data\GatewayDescription;
-use App\Services\Payments\NameOfAGateway;
 use App\Services\Payments\Panel\MarketsOfTheShop;
 use App\Services\Payments\Panel\PaymentPanelPermissionService as May;
 use App\Services\Payments\PayPlans\Data\PlanSettings;
+use App\Services\Payments\PayPlans\Data\WhoLends;
 use App\Services\Payments\PayPlans\Desk\PapersOfThePlans;
 use App\Services\Payments\PayPlans\Desk\PlanDesk;
 use App\Services\Payments\PayPlans\Desk\WhoPaysLater;
@@ -46,12 +45,12 @@ class PayPlanGatewayController extends PayPlanPanelController
 
         return view('admin-views.payments.plans.gateway', $shared + [
             'gateway' => $described,
-            'name' => NameOfAGateway::shown(key: $described->key),
+            'name' => $described->name(),
             'says' => $says,
             'isDecided' => $shared['draft']->content->isDecided(gateway: $described->key),
             'isPaying' => in_array($described->key, $this->gateways->payingIn(market: $market), true),
             'demand' => $this->gateways->demandOf(gateway: $described->key, market: $market->key),
-            'speaksForItself' => $this->gateways->speaksForItself(gateway: $described->key),
+            'speaksForItself' => $this->gateways->speaksForItself(who: $described),
             'categories' => Category::query()->orderBy('position')->orderBy('name')->get()->pluck('name', 'id')->all(),
             'named' => collect(['only', 'never'])->mapWithKeys(fn (string $side): array => [$side => [
                 'products' => $this->words->namesOf(list: 'products', numbers: $says[$side]['products']),
@@ -127,9 +126,9 @@ class PayPlanGatewayController extends PayPlanPanelController
         ));
     }
 
-    private function described(string $gateway): GatewayDescription
+    private function described(string $gateway): WhoLends
     {
-        return $this->gateways->find(gateway: $gateway) ?? abort(404);
+        return $this->gateways->find(key: $gateway) ?? abort(404);
     }
 
     private function paperToDecide(string $gateway, int $paper): PayPlanPaper

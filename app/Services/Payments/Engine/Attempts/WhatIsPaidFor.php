@@ -57,15 +57,24 @@ final class WhatIsPaidFor
     /** Until when the goods of this basket are kept for who is paying. Null where nothing is held, which is never read as a hold that ended. */
     public function heldUntil(PaymentRequest $payment): ?string
     {
-        $line = $this->linesOf(payment: $payment)[0]['row'] ?? null;
-        if (blank($line['customer_id'] ?? null) || !$this->tables->has('checkout_holds')) {
+        $shopper = $this->shopperOf(payment: $payment);
+        if ($shopper === null || !$this->tables->has('checkout_holds')) {
             return null;
         }
 
         return DB::table('checkout_holds')
-            ->where(['customer_id' => (int) $line['customer_id'], 'is_guest' => (bool) ($line['is_guest'] ?? false)])
+            ->where($shopper)
+            ->when($this->tables->hasColumn('checkout_holds', 'attempt_id'), static fn ($holds) => $holds->whereNull('attempt_id'))
             ->where('expires_at', '>', now())
             ->min('expires_at');
+    }
+
+    /** @return array{customer_id: int, is_guest: bool}|null */
+    public function shopperOf(PaymentRequest $payment): ?array
+    {
+        $line = $this->linesOf(payment: $payment)[0]['row'] ?? null;
+
+        return blank($line['customer_id'] ?? null) ? null : ['customer_id' => (int) $line['customer_id'], 'is_guest' => (bool) ($line['is_guest'] ?? false)];
     }
 
     /** @return list<array<string, mixed>> */

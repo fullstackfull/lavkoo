@@ -53,7 +53,7 @@ final class GatewayAccountSecrets
         'integration_id_kiosk', 'integration_id_bank_instalments', 'integration_id_valu', 'integration_id_souhoola', 'integration_id_forsa',
         'integration_id_aman', 'integration_id_contact', 'integration_id_mogo', 'integration_id_tru', 'integration_id_sympl',
         'integration_id_seven', 'integration_id_klivvr', 'integration_id_halan', 'integration_id_premium', 'integration_id_mylo',
-        'merchant_code', 'number_valid_minutes', 'signature_header', 'platform_type_id', 'number_of_payments',
+        'merchant_code', 'app_id', 'number_valid_minutes', 'signature_header', 'platform_type_id', 'number_of_payments',
         'instapay_validity', 'instapay_qr_at', 'lender_names',
         'refundable_for',
     ];

@@ -4,7 +4,14 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** What is shown of paying later under a price: its settings in versions, a draft of each employee, plans a provider confirmed on paper, and its marks. */
+/**
+ * What is shown of paying later under a price: its settings in versions, a draft of each employee, plans a provider confirmed on paper, and its marks.
+ *
+ * No table that stands can hold them. `payment_settings_versions` decides who may be paid with and goes live with the money; what a page shows is
+ * published, and taken back, without touching a way to pay, so it has versions of its own. A draft belongs to one employee, and a draft of the
+ * gateways is published as a whole. A plan on paper needs its source, its dates and the second person who approved it, and no table knows any of them.
+ * A logo is one file for a light and one for a dark ground with where it came from, which a row of `business_settings` or `addon_settings` cannot say.
+ */
 return new class extends Migration {
     public function up(): void
     {

@@ -18,4 +18,6 @@ enum AttemptRaised: string
     case IN_REVIEW_AT_THE_GATEWAY = 'in_review_at_the_gateway';
     case AFTER_A_PERSON_ENDED_IT = 'after_a_person_ended_it';
     case NOT_CARRIED_OUT = 'not_carried_out';
+    /** No money yet: the customer still holds something that can be paid with. */
+    case OPEN_AFTER_THE_ORDER_WAS_CANCELLED = 'open_after_the_order_was_cancelled';
 }

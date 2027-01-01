@@ -76,7 +76,7 @@ final class WordsOfAChange
             $field === 'environment' => translate($value === 'live' ? 'live' : 'test'),
             is_array($value) => sideBySide(array_map(
                 fn (string $one): string => WordsOfPaying::field($one) . ': ' . $this->value(field: $one, value: $value[$one], section: $section),
-                array_keys(array_filter(array_intersect_key($value, array_flip(['on', 'position', 'min', 'max', 'channels', 'methods', 'countries', 'products', 'closed', 'name_ar', 'name_en', 'pays', 'shows', 'refunds', 'integration'])), static fn (mixed $one): bool => $one !== null)),
+                array_keys(array_filter(array_intersect_key($value, array_flip(['on', 'position', 'min', 'max', 'channels', 'methods', 'countries', 'products', 'closed', 'name_ar', 'name_en', 'pays', 'shows', 'refunds', 'integration', 'hold_hours'])), static fn (mixed $one): bool => $one !== null)),
             )),
             default => (string) $value,
         };

@@ -16,7 +16,7 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 
-/** The papers that let an account take the payments of another company: written by one person, approved by another, and taken back at once by either. */
+/** The papers that let an account take the payments of another company: written by one person, approved by another where there is one, and taken back at once by either. */
 class CollectionPaperController extends Controller
 {
     public function __construct(
@@ -33,7 +33,7 @@ class CollectionPaperController extends Controller
         $market = $this->markets->find(market: $said['market']);
         $card = $this->cardFor(account: $account, market: $market->key);
 
-        return $this->told(said: translate('the_paper_is_written_and_waits_for_another_person'), do: fn () => $this->papers->write(
+        return $this->told(said: translate('the_paper_is_written_and_waits_for_approval'), do: fn () => $this->papers->write(
             account: $card, market: $market, document: $said['document'], providerSaid: $said['provider_said'], from: $said['from'], until: $said['until'] ?? null, adminId: auth('admin')->id(),
         ));
     }
@@ -41,9 +41,11 @@ class CollectionPaperController extends Controller
     public function approve(int $paper): RedirectResponse
     {
         $paper = PaymentCollectionMandate::query()->findOrFail($paper);
-        $this->cardFor(account: $paper->account_id, market: $paper->market);
+        $card = $this->cardFor(account: $paper->account_id, market: $paper->market);
 
-        return $this->told(said: translate('the_paper_is_approved'), do: fn () => $this->papers->approve(paper: $paper, adminId: auth('admin')->id()));
+        return $this->told(said: translate('the_paper_is_approved'), do: fn () => $this->papers->approve(
+            paper: $paper, account: $card, content: $this->desk->inForce()->content, adminId: auth('admin')->id(),
+        ));
     }
 
     public function revoke(int $paper): RedirectResponse

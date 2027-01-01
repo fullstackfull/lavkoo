@@ -2,12 +2,15 @@
 
 namespace App\Services\Payments\Panel\Engine;
 
+use App\Enums\Payments\PaymentMethodKind;
 use App\Exceptions\GatewayAccountRefusedException;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts as AccountsOfAssignments;
 use App\Services\Payments\Engine\Accounts\StandingOfAccounts;
+use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\Data\ConnectionCheck;
 use App\Services\Payments\Engine\NotificationAddress;
+use App\Services\Payments\Engine\Routing\WhatAnAccountOpens;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Payments\Panel\Contracts\MerchantAccounts;
 use App\Services\Payments\Panel\Data\AccountCard;
@@ -28,6 +31,7 @@ final class AccountsOfTheEngine implements MerchantAccounts
         private readonly GatewayAccountSecrets $secrets,
         private readonly NotificationAddress $notifications,
         private readonly StandingOfAccounts $standings,
+        private readonly WhatAnAccountOpens $accountOpens,
     ) {
     }
 
@@ -77,6 +81,16 @@ final class AccountsOfTheEngine implements MerchantAccounts
         $account = PaymentGatewayAccount::query()->findOrFail($id);
 
         return $account->isGovernedByAssignments() ? $this->standings->of(account: $account) : [];
+    }
+
+    public function whyNotOpen(int $id, string $currency, array $methods): array
+    {
+        $account = PaymentGatewayAccount::query()->findOrFail($id);
+        $open = array_map(static fn (string $method): ChosenWay => new ChosenWay(kind: PaymentMethodKind::from($method)), $methods);
+
+        return $account->isGovernedByAssignments()
+            ? array_map(WordsOfPaying::named(...), $this->accountOpens->whyNotOpen(account: $account, currency: $currency, open: $open))
+            : [];
     }
 
     public function check(int $id, int $adminId): ConnectionCheck

@@ -36,7 +36,7 @@ final readonly class SettlementQuestion
 
         return new self(
             market: $word('market', 10), company: $number('company'), gateway: $word('gateway'), account: $number('account'), currency: $word('currency', 3), from: self::day($word('from')), until: self::day($word('until')),
-            state: in_array($state, self::STATES, true) ? $state : null, search: $word('search', 191), isOfATest: $word('of') === 'test', way: PaymentMethodKind::tryFrom((string) $word('way'))?->value, programme: $word('programme', 40),
+            state: in_array($state, self::STATES, true) ? $state : null, search: $word('search', 191), isOfATest: $word('of') === 'test', way: PaymentMethodKind::tryFrom((string) $word('way'))?->value, programme: $word('programme', 64),
         );
     }
 

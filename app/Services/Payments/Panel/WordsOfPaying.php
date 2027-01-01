@@ -208,6 +208,7 @@ final class WordsOfPaying
             'currency' => translate('settings_field_currency'),
             'environment' => translate('settings_field_environment'),
             'from' => translate('settings_field_from'),
+            'hold_hours' => translate('hours_the_goods_are_kept_for_a_payment_code'),
             'integration' => translate('settings_field_integration'),
             'is_default' => translate('settings_field_is_default'),
             'max' => translate('settings_field_max'),

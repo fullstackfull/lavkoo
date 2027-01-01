@@ -97,6 +97,12 @@ final class WaysOfAnAssignment
         return $this->closest(way: $way, says: static fn (PaymentAccountWay $row): ?string => $row->integration);
     }
 
+    /** For how long the goods are kept for a code of this way, null where the shop keeps them as for every other. */
+    public function hoursHeldFor(ChosenWay $way): ?int
+    {
+        return $this->closest(way: $way, says: static fn (PaymentAccountWay $row): ?int => $row->hold_hours);
+    }
+
     public function isShown(ChosenWay $way): bool
     {
         return !in_array(false, array_map(static fn (PaymentAccountWay $row): bool => $row->shows, $this->speakingOf($way)), true);

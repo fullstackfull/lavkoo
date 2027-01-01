@@ -93,6 +93,14 @@ enum PaymobWay: string
         };
     }
 
+    /** @return list<string> the regions whose accounts have a number for it, empty for all of them */
+    public function regions(): array
+    {
+        $regions = array_filter(PaymobRegion::cases(), fn (PaymobRegion $region): bool => $this->isOfferedIn(region: $region));
+
+        return count($regions) === count(PaymobRegion::cases()) ? [] : array_column($regions, 'value');
+    }
+
     public function givesBack(): bool
     {
         return $this !== self::KIOSK;
@@ -101,6 +109,12 @@ enum PaymobWay: string
     public function givesBackAPart(): bool
     {
         return !in_array($this, [self::KIOSK, self::SEVEN, self::PREMIUM], true);
+    }
+
+    /** The customer is given a number to pay with elsewhere, and no page of Paymob says how long it lives or how to end it. */
+    public function staysOpen(): bool
+    {
+        return $this === self::KIOSK;
     }
 
     /** The key of the name of its field. */

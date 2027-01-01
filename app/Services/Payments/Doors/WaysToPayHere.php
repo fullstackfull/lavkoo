@@ -183,8 +183,9 @@ final class WaysToPayHere
     private function way(string $key, array $offers, ?GatewayDescription $description, array $written): WayToPay
     {
         $isDefault = collect($offers)->contains(static fn (RoutingOffer $offer): bool => $offer->isDefault);
+        $staysOpen = collect($offers)->contains(static fn (RoutingOffer $offer): bool => $offer->staysOpen);
         if (WayToPay::isTheNameOfAWay($key)) {
-            return new WayToPay(key: $key, title: WordsOfAPayment::nameOfTheWay($offers[0]->way), image: null, logo: null, kinds: [$offers[0]->way->kind], isDefault: $isDefault, gateway: $offers[0]->gateway, way: $offers[0]->way);
+            return new WayToPay(key: $key, title: WordsOfAPayment::nameOfTheWay($offers[0]->way), image: null, logo: null, kinds: [$offers[0]->way->kind], isDefault: $isDefault, gateway: $offers[0]->gateway, way: $offers[0]->way, staysOpen: $staysOpen);
         }
 
         return new WayToPay(
@@ -196,6 +197,7 @@ final class WaysToPayHere
             isDefault: $isDefault,
             gateway: $offers[0]->way === null ? null : $offers[0]->gateway,
             way: $offers[0]->way,
+            staysOpen: $staysOpen,
         );
     }
 

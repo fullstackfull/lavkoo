@@ -37,6 +37,17 @@
         line.addEventListener('pointercancel', letGo);
     });
 
+    // A key that only the accounts of one region have is asked for once that region is chosen.
+    onStart('[data-k-region]', (region) => {
+        const ofARegion = [...region.form.querySelectorAll('[data-k-of-region]')];
+        const show = () => ofARegion.forEach((part) => {
+            part.hidden = !part.dataset.kOfRegion.split(' ').includes(region.value);
+            part.querySelectorAll('input').forEach((input) => { input.disabled = part.hidden; });
+        });
+        region.addEventListener('change', show);
+        show();
+    });
+
     // The piece a gateway's own part writes about its address carries the address on the button itself.
     onStart('[data-k-copy]', (button) => button.addEventListener('click', async () => {
         const isTaken = await navigator.clipboard?.writeText(button.dataset.kCopy).then(() => true, () => false);

@@ -35,6 +35,7 @@ final readonly class GatewayDescription
      * @param list<string> $givesNothingBack ways whose money does not go back through the gateway
      * @param string|null $onlyCurrency the one currency the provider deals in, where its answers name none. A promise with its official source: an answer
      *     without a currency is then money in this one, and in no other
+     * @param list<string> $nobodyEnds ways whose number or request stays open at the provider until its own end, whoever asks
      */
     public function __construct(
         public string $key,
@@ -59,6 +60,7 @@ final readonly class GatewayDescription
         public array $givesBackWhole = [],
         public array $givesNothingBack = [],
         public ?string $onlyCurrency = null,
+        public array $nobodyEnds = [],
     ) {
     }
 

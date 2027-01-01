@@ -5,7 +5,6 @@ namespace Tests\Feature\PaymentEngine\Fawry;
 use App\Enums\Payments\AttemptRaised;
 use App\Enums\Payments\PaymentState;
 use App\Exceptions\PaymentIsStillDecidedException;
-use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentRequest;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
@@ -281,17 +280,5 @@ final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
     {
         $this->assertFalse((bool) PaymentRequest::query()->findOrFail($attempt->paymentRequestId)->is_paid);
         $this->assertSame(0, CountsWhatWasPaidFor::$times[$attempt->paymentRequestId] ?? 0);
-    }
-
-    private function assertRecordedForAPerson(Attempt $attempt, AttemptRaised $why): void
-    {
-        $row = $this->rowOf($attempt);
-
-        $this->assertSame([PaymentState::COLLECTED, $why, null], [$row->state, $row->raised, $row->carried_out_at]);
-        $this->assertTrue((bool) PaymentRequest::query()->findOrFail($attempt->paymentRequestId)->is_paid);
-        $this->assertSame(0, CountsWhatWasPaidFor::$times[$attempt->paymentRequestId] ?? 0, 'No order and no parcel.');
-        $this->assertSame(1, DB::table('payment_follow_ups')->count());
-        $this->assertSame(0, $this->fawry->countOf('/payments/refund'), 'Nothing is given back by itself.');
-        $this->assertSame(1, PaymentAttempt::query()->whereNotNull('raised')->count());
     }
 }

@@ -2,9 +2,12 @@
 
 namespace Tests\Support\Payments;
 
+use App\Enums\Payments\AttemptRaised;
 use App\Enums\Payments\PaymentMethodKind;
+use App\Enums\Payments\PaymentState;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
+use App\Models\PaymentRequest;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\StartsAPayment;
 use App\Services\Payments\Fawry\FawryConnector;
@@ -34,11 +37,15 @@ trait PaysThroughFawry
         );
     }
 
-    /** @param list<int> $lines */
-    protected function aFawryAttempt(float $amount = 125.50, ?int $order = null, array $lines = [], string $phone = '+201001234567'): Attempt
+    /**
+     * @param list<int> $lines
+     * @param array<string, string>|null $way
+     */
+    protected function aFawryAttempt(float $amount = 125.50, ?int $order = null, array $lines = [], string $phone = '+201001234567', ?array $way = null): Attempt
     {
         $payment = $this->aPaymentFor(currency: 'EGP', amount: $amount, order: $order, lines: $lines, gateway: FawryConnector::KEY);
         $payment->payer_information = json_encode(['name' => 'Mona Said', 'email' => 'mona@example.test', 'phone' => $phone]);
+        $payment->additional_data = json_encode([...(array) json_decode((string) $payment->additional_data, true), StartsAPayment::WAY => $way]);
         $this->inStorefront('EG', static fn (): string => app(StartsAPayment::class)->begin(payment: $payment));
 
         return PaymentAttempt::query()->where('payment_request_id', $payment->id)->firstOrFail()->toAttempt();
@@ -63,5 +70,17 @@ trait PaysThroughFawry
             server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'],
             content: $body,
         );
+    }
+
+    protected function assertRecordedForAPerson(Attempt $attempt, AttemptRaised $why): void
+    {
+        $row = $this->rowOf($attempt);
+
+        $this->assertSame([PaymentState::COLLECTED, $why, null], [$row->state, $row->raised, $row->carried_out_at]);
+        $this->assertTrue((bool) PaymentRequest::query()->findOrFail($attempt->paymentRequestId)->is_paid);
+        $this->assertSame(0, CountsWhatWasPaidFor::$times[$attempt->paymentRequestId] ?? 0, 'No order and no parcel.');
+        $this->assertSame(1, DB::table('payment_follow_ups')->count());
+        $this->assertSame(0, $this->fawry->countOf('/payments/refund'), 'Nothing is given back by itself.');
+        $this->assertSame(1, PaymentAttempt::query()->whereNotNull('raised')->count());
     }
 }

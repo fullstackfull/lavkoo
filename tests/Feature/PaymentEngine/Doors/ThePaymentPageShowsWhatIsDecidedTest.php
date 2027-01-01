@@ -131,6 +131,21 @@ class ThePaymentPageShowsWhatIsDecidedTest extends DoorsTestCase
         }
     }
 
+    public function test_a_number_nobody_can_cancel_says_so_before_it_is_chosen(): void
+    {
+        $this->engine->offers('EG', self::ITS_GATEWAY, way: new ChosenWay(kind: PaymentMethodKind::PAY_CODE), staysOpen: true)
+            ->offers('EG', 'stripe', way: new ChosenWay(kind: PaymentMethodKind::INSTAPAY));
+        $this->theEngineIsThere();
+
+        $this->offeredOnThePageOf('EG');
+        $ways = $this->waysOnThePage('EG');
+        $says = translate('this_number_cannot_be_cancelled_so_you_cannot_pay_another_way_until_it_ends');
+
+        $this->assertStringContainsString($says, $ways->meaningOf('pay_code'));
+        $this->assertSame($ways->meaningOf('pay_code'), $ways->named('pay_code')->toTheApp()['text']);
+        $this->assertStringNotContainsString($says, $ways->meaningOf('instapay'));
+    }
+
     public function test_a_way_that_is_not_offered_starts_nothing(): void
     {
         $this->buildPayments();
