@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Payments;
 
 use App\Services\Payments\Panel\Data\DraftOnTheDesk;
+use App\Services\Payments\Panel\GatewayOverview;
 use App\Services\Payments\Panel\SettingsMovedOn;
 use App\Services\Payments\Panel\SettingsNeedAYes;
 use App\Services\Payments\Panel\SettingsNotAllowed;
@@ -15,7 +16,7 @@ use Illuminate\Http\Request;
 /** The draft of whoever is signed in: what is different, and putting it in force, bringing it over or throwing it away. */
 class SettingsDraftController extends PaymentPanelController
 {
-    public function show(): View
+    public function show(GatewayOverview $overview): View
     {
         $draft = $this->desk->draft();
 
@@ -23,6 +24,7 @@ class SettingsDraftController extends PaymentPanelController
             'words' => $this->words,
             'refusals' => $draft->isBegun ? $this->desk->refusalsOf(content: $draft->content) : [],
             'withoutAWay' => $this->withoutAWay(draft: $draft),
+            'waiting' => $draft->isBegun ? $overview->waitToBeMoved(content: $draft->content) : [],
             'conflicts' => session('payment_settings_conflicts', []),
         ]);
     }

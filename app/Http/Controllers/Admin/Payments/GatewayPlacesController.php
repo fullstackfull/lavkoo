@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Payments;
 
 use App\Enums\Payments\PaymentChannel;
 use App\Http\Requests\Admin\Payments\PlacesRequest;
+use App\Services\Payments\Panel\Contracts\PaymentSettings;
 use App\Services\Payments\Panel\CopyOfAMarket;
 use App\Services\Payments\Panel\Data\MarketCard;
 use App\Services\Payments\Panel\Data\SettingsContent;
@@ -27,6 +28,7 @@ class GatewayPlacesController extends PaymentPanelController
         private readonly GatewayOverview $overview,
         private readonly OrderOfTheGateways $order,
         private readonly CopyOfAMarket $copy,
+        private readonly PaymentSettings $settings,
     ) {
         parent::__construct(desk: $desk, markets: $markets, words: $words);
     }
@@ -35,7 +37,8 @@ class GatewayPlacesController extends PaymentPanelController
     {
         $asked = $request->validate(['market' => ['nullable', 'string', 'max:16'], 'currency' => ['nullable', 'string', 'size:3'], 'channel' => ['nullable', Rule::enum(PaymentChannel::class)]]);
         $draft = $this->desk->draft();
-        $market = $this->markets->chosen(market: $asked['market'] ?? null) ?? abort(404);
+        $market = (isset($asked['market']) ? $this->markets->find(market: $asked['market']) : $this->markets->chosen(market: null)) ?? abort(404);
+        $gateways = $this->overview->inMarket(content: $draft->content, market: $market->key);
 
         return $this->page(view: 'places', draft: $draft, data: [
             'market' => $market,
@@ -43,11 +46,12 @@ class GatewayPlacesController extends PaymentPanelController
             'channel' => $asked['channel'] ?? null,
             'places' => $this->order->read(
                 content: $draft->content,
-                gateways: $this->overview->inMarket(content: $draft->content, market: $market->key),
+                gateways: $gateways,
                 market: $market->key,
                 currency: $asked['currency'] ?? null,
                 channel: $asked['channel'] ?? null,
             ),
+            'counts' => collect($gateways)->mapWithKeys(fn (string $gateway): array => [$gateway => $this->settings->governs(gateway: $gateway, market: $market->key)])->all(),
             'overview' => $this->overview,
             'words' => $this->words,
         ]);

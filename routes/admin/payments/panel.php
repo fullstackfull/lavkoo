@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\Payments\CollectionPaperController;
 use App\Http\Controllers\Admin\Payments\GatewayController;
 use App\Http\Controllers\Admin\Payments\GatewayListController;
-use App\Http\Controllers\Admin\Payments\MerchantAccountController;
+use App\Http\Controllers\Admin\Payments\GatewayMoveController;
 use App\Http\Controllers\Admin\Payments\GatewayPlacesController;
+use App\Http\Controllers\Admin\Payments\MerchantAccountController;
 use App\Http\Controllers\Admin\Payments\PaymentPreviewController;
 use App\Http\Controllers\Admin\Payments\SettingsDraftController;
 use App\Http\Controllers\Admin\Payments\SettingsHistoryController;
@@ -43,10 +45,25 @@ Route::prefix('admin/payments/gateways')->name('admin.payments.gateways.')
                     Route::post('/', 'store')->name('store');
                     Route::post('{account}', 'update')->whereNumber('account')->name('update');
                 });
+                Route::post('{account}/confirm', 'confirm')->whereNumber('account')->middleware(['module:' . May::APPROVE_LINKS, 'admin_step_up'])->name('confirm');
                 Route::post('{account}/check', 'check')->whereNumber('account')->middleware('throttle:12,1,payment-account-check')->name('check');
+                Route::post('{account}/paper', [CollectionPaperController::class, 'store'])->whereNumber('account')->middleware('module:' . May::APPROVE_LINKS)->name('paper');
                 Route::get('{account}/stop', 'stopping')->whereNumber('account')->name('stopping');
                 // A stop is never kept waiting for a password: it only takes away.
                 Route::post('{account}/stop', 'stop')->whereNumber('account')->middleware('module:' . May::ORDER_AND_SWITCH)->name('stop');
+            });
+
+            Route::prefix('papers')->name('papers.')->controller(CollectionPaperController::class)->middleware('module:' . May::APPROVE_LINKS)->group(function () {
+                Route::post('{paper}/approve', 'approve')->whereNumber('paper')->middleware('admin_step_up')->name('approve');
+                Route::post('{paper}/revoke', 'revoke')->whereNumber('paper')->name('revoke');
+            });
+
+            Route::prefix('{gateway}/move')->where(['gateway' => '[a-z0-9_-]+'])->controller(GatewayMoveController::class)->group(function () {
+                Route::get('/', 'show')->name('move');
+                Route::middleware(['module:' . May::APPROVE_LINKS, 'admin_step_up'])->group(function () {
+                    Route::post('/', 'move')->name('move.do');
+                    Route::post('back', 'takeBack')->name('move.back');
+                });
             });
 
             Route::get('{gateway}', [GatewayController::class, 'show'])->where('gateway', '[a-z0-9_-]+')->name('show');

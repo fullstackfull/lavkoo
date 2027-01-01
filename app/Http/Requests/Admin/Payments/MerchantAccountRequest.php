@@ -30,7 +30,9 @@ class MerchantAccountRequest extends FormRequest
             'market' => ['required', 'string', static fn (string $name, mixed $value, callable $fail) => app(MarketsOfTheShop::class)->find(market: $value)?->companyId !== null ?: $fail(translate('no_company_sells_in_this_market_yet'))],
             'environment' => ['required', 'in:test,live'],
             'region' => [Rule::requiredIf(($gateway?->regions ?? []) !== []), 'nullable', Rule::in(array_keys($gateway?->regions ?? []))],
+            'external_merchant' => ['nullable', 'string', 'max:120'],
         ] : []) + [
+            'is_shared_outside' => ['nullable', 'boolean'],
             'label' => ['required', 'string', 'max:120'],
             'keys' => ['array:' . implode(',', array_column($gateway?->fields ?? [], 'name'))],
         ] + collect($gateway?->fields ?? [])->mapWithKeys(static fn (CredentialField $field): array => [
@@ -55,6 +57,8 @@ class MerchantAccountRequest extends FormRequest
             country: $market->key,
             environment: $this->validated('environment'),
             region: $this->validated('region'),
+            externalMerchant: $this->validated('external_merchant'),
+            isSharedOutside: $this->boolean('is_shared_outside'),
             secrets: $this->keysTyped(),
         );
     }

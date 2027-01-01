@@ -69,7 +69,7 @@ class MerchantAccountController extends PaymentPanelController
         abort_unless($this->sight->mayWriteTheKeysOf(account: $card, content: $this->desk->inForce()->content), 403);
 
         try {
-            $written = $this->accounts->write(id: $card->id, label: $request->label(), secrets: $request->keysTyped());
+            $written = $this->accounts->write(id: $card->id, label: $request->label(), isSharedOutside: $request->boolean('is_shared_outside'), secrets: $request->keysTyped(), adminId: auth('admin')->id());
         } catch (GatewayAccountRefusedException $refusal) {
             return $this->refused(refusal: $refusal);
         }
@@ -78,8 +78,8 @@ class MerchantAccountController extends PaymentPanelController
         $this->audit->record(
             action: 'payments.account_written',
             subject: ['type' => 'merchant_account', 'id' => $card->id],
-            before: ['label' => $card->label, 'keys_held' => $card->keysHeld],
-            after: ['label' => $written->label, 'keys_held' => $written->keysHeld, 'keys_written' => array_keys(array_filter($request->keysTyped()))],
+            before: ['label' => $card->label, 'shared_outside' => $card->isSharedOutside, 'keys_held' => $card->keysHeld],
+            after: ['label' => $written->label, 'shared_outside' => $written->isSharedOutside, 'keys_held' => $written->keysHeld, 'keys_written' => array_keys(array_filter($request->keysTyped()))],
             country: $card->country,
         );
         ToastMagic::success(translate('Updated_successfully'));
@@ -90,12 +90,32 @@ class MerchantAccountController extends PaymentPanelController
     public function check(int $account, PaymentAccountCheckRepositoryInterface $checks): RedirectResponse
     {
         $card = $this->card(id: $account);
-        $check = $this->accounts->check(id: $card->id);
+        try {
+            $check = $this->accounts->check(id: $card->id, adminId: auth('admin')->id());
+        } catch (GatewayAccountRefusedException $refusal) {
+            return $this->refused(refusal: $refusal);
+        }
         $checks->keep(accountId: $card->id, check: $check, adminId: auth('admin')->id());
         $this->audit->record(action: 'payments.account_checked', subject: ['type' => 'merchant_account', 'id' => $card->id], after: ['asked' => $check->asked, 'passed' => $check->passed], country: $card->country);
 
         $said = WordsOfPaying::named($check->words) . ' — ' . translate($check->asked ? 'the_provider_was_asked' : 'the_provider_was_not_asked');
         $check->passed ? ToastMagic::success($said) : ToastMagic::error($said);
+
+        return back();
+    }
+
+    /** For a provider that cannot be asked from here: a person looked there and says that these keys are of this merchant. */
+    public function confirm(int $account): RedirectResponse
+    {
+        $card = $this->card(id: $account);
+        abort_unless(May::canIn(permission: May::APPROVE_LINKS, markets: $this->sight->feltIn(account: $card, content: $this->desk->inForce()->content) ?: null), 403);
+        try {
+            $this->accounts->confirm(id: $card->id, adminId: auth('admin')->id());
+        } catch (GatewayAccountRefusedException $refusal) {
+            return $this->refused(refusal: $refusal);
+        }
+        $this->audit->record(action: 'payments.account_confirmed', subject: ['type' => 'merchant_account', 'id' => $card->id], before: ['confirmed' => $card->isVerified], after: ['confirmed' => true], country: $card->country);
+        ToastMagic::success(translate('this_account_may_take_payments_where_it_is_on'));
 
         return back();
     }

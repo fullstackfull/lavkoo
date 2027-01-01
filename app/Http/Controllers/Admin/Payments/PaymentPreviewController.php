@@ -41,6 +41,7 @@ class PaymentPreviewController extends PaymentPanelController
             'accounts' => $this->sight->all(content: $content),
             'content' => $content,
             'overview' => $this->overview,
+            'waiting' => array_values(array_filter($this->overview->waitToBeMoved(content: $content), static fn (array $one): bool => $one['market'] === $market->key)),
         ]);
     }
 }

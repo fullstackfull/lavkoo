@@ -19,7 +19,7 @@ class PreviewRequest extends FormRequest
             'market' => ['nullable', 'string', 'max:16'],
             'company' => ['nullable', 'integer'],
             'currency' => ['nullable', 'string', 'regex:/^[A-Z]{3}$/'],
-            'amount' => ['nullable', 'regex:/^\d{1,12}(\.\d{1,3})?$/'],
+            'amount' => ['nullable', 'numeric', 'max:999999999999', 'regex:/^\d{1,12}(\.\d{1,3})?$/'],
             'channel' => ['nullable', Rule::enum(PaymentChannel::class)],
             'deliver_to' => ['nullable', 'string', 'size:2'],
             'of' => ['nullable', 'in:draft,in_force'],
@@ -28,7 +28,9 @@ class PreviewRequest extends FormRequest
 
     public function market(): ?MarketCard
     {
-        return app(MarketsOfTheShop::class)->chosen(market: $this->validated('market'));
+        $markets = app(MarketsOfTheShop::class);
+
+        return $this->filled('market') ? $markets->find(market: $this->validated('market')) : $markets->chosen(market: null);
     }
 
     public function isOfTheDraft(): bool
