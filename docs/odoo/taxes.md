@@ -175,4 +175,5 @@ For the owner, all in the panel and none of them blocking the building: the sell
 - `.github/workflows/ci.yml` (`paths` of a group and the strict-mode job) and `scripts/ci/gate-chunks.txt`: `tests/Feature/Odoo`, for all parts at once.
 - EXPENSES, `ExpenseTaxes::question()`: `facts: ['from' => $this->seats->countryOf(party: OdooTaxPartySeat::SUPPLIER, partyId: $expense->supplier_id)],` with `PartySeats $seats` in the constructor. Until then every service waits with "the country of the supplier is not written", also where it is written.
 - PURCHASES, `TaxesOfABill::questionsOf()`: the same fact beside `to`, with the supplier of the bill.
+- DOCUMENTS, `TheTaxOfAnInvoiceIsTheOneThatWasDecidedTest`: take out `$this->assertWaitsFor('tax_side_not_chosen');`, the line after it that saves `side`, and the import of `TaxPolicies`. The shop works the tax out until Odoo is chosen, as the owner decided, so no document waits for the side any more.
 - The menu, a fixed list in `resources/views/layouts/admin/partials/v2/_side-bar.blade.php`, after `costs-odoo`: `['costs-odoo-taxes', 'tax_file', 'admin.accounting.odoo.taxes.index', 'admin/accounting/odoo/taxes*'],`
