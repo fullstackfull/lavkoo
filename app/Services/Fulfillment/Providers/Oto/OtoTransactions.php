@@ -16,7 +16,7 @@ use Carbon\CarbonInterface;
  * What a list does not say is not said here either: a service nobody knows has no component, a charge OTO calls revoked is neither a cost nor a refund until
  * its refund is there, and an amount without a currency has none.
  */
-class OtoMoney implements TellsItsMoney
+class OtoTransactions implements TellsItsMoney
 {
     private const ON_A_PAGE = 100;
 

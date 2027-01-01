@@ -2944,5 +2944,34 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_05_100000_keep_the_places_and_goods_of_a_carrier": {
+        "creates": [
+            "carrier_goods_sent_lines",
+            "carrier_goods_sent",
+            "carrier_stock_writes",
+            "carrier_stock_readings",
+            "carrier_boxes",
+            "packing_units",
+            "carrier_goods",
+            "carrier_listed_goods",
+            "carrier_place_owners",
+            "carrier_places",
+            "carrier_desks"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_05_100100_keep_the_money_of_a_carrier": {
+        "creates": [
+            "carrier_money_lines",
+            "carrier_cash_movements"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

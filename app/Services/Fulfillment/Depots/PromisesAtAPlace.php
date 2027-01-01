@@ -24,12 +24,14 @@ class PromisesAtAPlace
             return false;
         }
 
+        // Read before the transaction, so that the lock is still the first thing asked inside it.
+        $lines = $parcel->items()->orderBy('product_id')->orderBy('id')->get();
         try {
-            DB::transaction(function () use ($place, $parcel): void {
-                foreach ($parcel->items()->orderBy('product_id')->orderBy('id')->get() as $line) {
+            DB::transaction(function () use ($place, $lines): void {
+                foreach ($lines as $line) {
                     $this->promise($place, $line) || throw new NotDone(translate('this_place_has_not_enough_of_every_product'));
                 }
-            });
+            }, attempts: 3);
         } catch (NotDone) {
             return false;
         }
