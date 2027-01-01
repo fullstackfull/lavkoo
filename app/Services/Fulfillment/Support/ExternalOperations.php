@@ -21,6 +21,9 @@ final class ExternalOperations
     public const AUTH = 'auth';
     public const WRITE = 'write';
 
+    /** Said of a call whose answers describe goods, places or prices and no person. */
+    public const THINGS = 'things';
+
     /** @var array<string, array{0: string, 1: list<string>}> operation => [kind, allowed HTTP methods] */
     private const REGISTRY = [
         // M5AZN
@@ -107,13 +110,34 @@ final class ExternalOperations
      */
     public static function describesPeople(string $operation): bool
     {
-        return !in_array($operation, self::ABOUT_THINGS, true);
+        return !in_array($operation, self::ABOUT_THINGS, true) && (self::declaredBy()[$operation][2] ?? null) !== self::THINGS;
+    }
+
+    /**
+     * What the newer companies declare of their own calls, under `operations` of their entry in `config/fulfillment.php`: name => [kind, methods], and a third
+     * word `things` where no person is in the answers. A name is begun with the code of its company, so none of them can class a call of another. What is not
+     * spelled so is not read, and a call nobody classed is a write.
+     *
+     * @return array<string, array{0: string, 1: list<string>, 2?: string}>
+     */
+    public static function declaredBy(): array
+    {
+        $declared = [];
+        foreach ((array) config('fulfillment.providers', []) as $provider => $entry) {
+            foreach ((array) ($entry['operations'] ?? []) as $name => $said) {
+                if (str_starts_with((string) $name, $provider . '_') && in_array($said[0] ?? null, [self::READ, self::AUTH, self::WRITE], true) && is_array($said[1] ?? null)) {
+                    $declared[$name] = $said;
+                }
+            }
+        }
+
+        return $declared;
     }
 
     /** One of self::READ, self::AUTH or self::WRITE. Unknown operations and unexpected methods are WRITE. */
     public static function kindOf(string $operation, string $method): string
     {
-        $entry = self::REGISTRY[$operation] ?? null;
+        $entry = self::REGISTRY[$operation] ?? self::declaredBy()[$operation] ?? null;
         if ($entry === null || !in_array(strtoupper($method), $entry[1], true)) {
             return self::WRITE;
         }
@@ -129,7 +153,7 @@ final class ExternalOperations
     /** @return list<string> the HTTP methods a registered operation may use (none for an unknown operation) */
     public static function methodsOf(string $operation): array
     {
-        return self::REGISTRY[$operation][1] ?? [];
+        return self::REGISTRY[$operation][1] ?? self::declaredBy()[$operation][1] ?? [];
     }
 
     /** @return list<string> every registered operation name */
