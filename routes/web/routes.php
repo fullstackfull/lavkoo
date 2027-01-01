@@ -445,7 +445,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
 // What may be paid later under a price. It is asked beside the page and only where a shop shows it.
 Route::prefix('pay-plans')->name('pay-plans.')->controller(PayPlanController::class)->middleware(['storefront.available', 'throttle:120,1,pay-plans'])->group(function () {
     Route::get('product/{product}', 'product')->whereNumber('product')->name('product');
-    Route::get('basket', 'basket')->name('basket');
+    Route::post('basket', 'basket')->name('basket');
 });
 
 Route::group(['prefix' => 'cart', 'as' => 'cart.', 'namespace' => 'Web'], function () {

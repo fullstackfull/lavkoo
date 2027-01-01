@@ -296,8 +296,8 @@ class ThePlansAreSetInThePanelTest extends TestCase
                 $blueprint->id();
                 $blueprint->string('name')->nullable();
                 match ($table) {
-                    'categories' => $blueprint->integer('position')->default(0),
-                    'shops' => [$blueprint->integer('seller_id')->nullable(), $blueprint->string('author_type')->default('vendor')],
+                    'categories' => $blueprint->integer('position')->nullable(),
+                    'shops' => [$blueprint->integer('seller_id')->nullable(), $blueprint->string('author_type')->nullable()],
                     'translations' => [$blueprint->string('translationable_type')->nullable(), $blueprint->integer('translationable_id')->nullable(), $blueprint->string('locale')->nullable(), $blueprint->string('key')->nullable(), $blueprint->text('value')->nullable()],
                     'products' => $blueprint->char('storefront_country', 2)->nullable(),
                     default => null,

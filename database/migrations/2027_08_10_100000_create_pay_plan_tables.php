@@ -42,7 +42,7 @@ return new class extends Migration {
                 $table->string('product', 64);
                 $table->unsignedTinyInteger('payments');
                 // The share of the first payment in hundredths; null where all of them are alike.
-                $table->decimal('first_share', 7, 4)->nullable();
+                $table->decimal('first_share', 12, 4)->nullable();
                 // Who pays the last coins where the price does not divide. Null: then such a price has no plan.
                 $table->string('remainder', 8)->nullable();
                 $table->string('gap_unit', 8);

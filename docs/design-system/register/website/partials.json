@@ -65,18 +65,21 @@
         "name": "Plan",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One sentence with the amount and the period, a bead for each payment as wide as it is, and the fees below"
     },
     "resources/themes/default/web-views/partials/pay-plans/_row.blade.php": {
         "name": "Row",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A company in the comparison: a row of the table on a computer, a list of named lines on a phone"
     },
     "resources/themes/default/web-views/partials/pay-plans/_tab.blade.php": {
         "name": "Tab",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The logo or the name of a company as a pill, the chosen one with a ring"
     }
 }

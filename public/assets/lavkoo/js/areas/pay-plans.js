@@ -14,13 +14,16 @@
     const remembered = () => { try { return sessionStorage.getItem(REMEMBERED); } catch { return null; } };
     const remember = (key) => { try { sessionStorage.setItem(REMEMBERED, key); } catch { /* a browser that keeps nothing forgets it with the page */ } };
 
-    const answerOf = async (address, signal) => {
-        const kept = answers.get(address);
+    /* A product is read and its answer is kept for a minute. The basket is asked by POST, because its prices are refreshed on the way, and it is never kept: its address says nothing of what is in it. */
+    const answerOf = async (address, signal, isSent) => {
+        const kept = isSent ? null : answers.get(address);
         if (kept && kept.until > Date.now()) return kept.said;
-        const answer = await fetch(address, { signal, credentials: "same-origin", headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } });
+        const headers = { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" };
+        if (isSent) headers["X-CSRF-TOKEN"] = document.querySelector('meta[name="_token"]')?.content || "";
+        const answer = await fetch(address, { method: isSent ? "POST" : "GET", signal, credentials: "same-origin", headers });
         if (!answer.ok) throw new Error(answer.status);
         const said = await answer.json();
-        answers.set(address, { said, until: Math.min(Date.now() + LIVES, Date.parse(said.valid_until) || Infinity) });
+        if (!isSent) answers.set(address, { said, until: Math.min(Date.now() + LIVES, Date.parse(said.valid_until) || Infinity) });
         return said;
     };
 
@@ -57,6 +60,7 @@
     customElements.define("lk-later", class extends HTMLElement {
         connectedCallback() {
             this.form = this.closest("form");
+            this.isSent = this.hasAttribute("data-sent");
             this.names = this.querySelector("[data-later-names]");
             this.plans = this.querySelector("[data-later-plans]");
             this.rows = this.querySelector("[data-later-rows]");
@@ -94,7 +98,7 @@
             this.classList.add("is-asking");
             this.setAttribute("aria-busy", "true");
             try {
-                const said = await answerOf(address, signal);
+                const said = await answerOf(address, signal, this.isSent);
                 if (signal.aborted) return;
                 this.draw(said);
                 said.waiting.forEach((key) => this.askOne(address, key, signal));
@@ -109,7 +113,7 @@
         async askOne(address, key, signal) {
             let one = null;
             try {
-                one = (await within(answerOf(`${address}&provider=${encodeURIComponent(key)}`, signal), PROVIDER_WAITS)).providers[0];
+                one = (await within(answerOf(`${address}&provider=${encodeURIComponent(key)}`, signal, this.isSent), PROVIDER_WAITS)).providers[0];
             } catch { /* it is left out */ }
             if (signal.aborted) return;
             if (one) this.providers.set(key, one);
@@ -138,12 +142,12 @@
             this.classList.toggle("has-several", there.length > 1);
             this.more.hidden = false;
             this.more.textContent = there.length > 1 ? this.more.dataset.several : this.more.dataset.one;
-            const wanted = [this.chosen, remembered(), there[0].key].find((key) => this.providers.has(key));
+            const wanted = [this.chosen, remembered(), this.shown, there[0].key].find((key) => this.providers.has(key));
             this.show(wanted);
         }
 
         show(key) {
-            this.chosen = key;
+            this.shown = key;
             this.names.querySelectorAll("[data-later-key]").forEach((name) => name.setAttribute("aria-pressed", String(name.dataset.laterKey === key)));
             this.rows.querySelectorAll("[data-later-key]").forEach((row) => row.classList.toggle("is-chosen", row.dataset.laterKey === key));
             this.plans.querySelectorAll("[data-later-key]").forEach((plan) => { plan.hidden = plan.dataset.laterKey !== key; });
@@ -163,8 +167,9 @@
         pressed(event) {
             const name = event.target.closest("[data-later-names] [data-later-key]");
             if (name) {
-                remember(name.dataset.laterKey);
-                this.show(name.dataset.laterKey);
+                this.chosen = name.dataset.laterKey;
+                remember(this.chosen);
+                this.show(this.chosen);
             }
             if (event.target.closest("[data-later-more]")) {
                 const sheet = this.querySelector("dialog");

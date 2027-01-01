@@ -90,7 +90,8 @@
         "name": "Way to",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One tab from the page of a gateway to the plans of that company"
     },
     "resources/views/admin-views/payments/gateways/preview.blade.php": {
         "name": "Preview",
@@ -220,8 +221,9 @@
         "name": "Frame",
         "kind": "page",
         "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The part of the website as the shop draws it, alone in a frame of the preview"
     },
     "resources/views/admin-views/payments/plans/gateway.blade.php": {
         "name": "Gateway",
@@ -240,7 +242,8 @@
         "fields": 21,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Where the plan of one company shows, when it shows, its approved tables with their source and its logos for day and night"
     },
     "resources/views/admin-views/payments/plans/index.blade.php": {
         "name": "Index",
@@ -256,7 +259,8 @@
         ],
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The draft and what it changes on top, the companies of a market in their order with a handle, and the versions below"
     },
     "resources/views/admin-views/payments/plans/preview.blade.php": {
         "name": "Preview",
@@ -266,7 +270,8 @@
         ],
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What a product would show, by phone and by computer and in each language, for a variant, a quantity and a tried price"
     },
     "resources/views/admin-views/payments/plans/version.blade.php": {
         "name": "Version",
@@ -275,7 +280,8 @@
             "admin.payments.plans.version.back"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What one published version changed, with the way back to it"
     },
     "resources/views/admin-views/payments/ziina/partials/_notification-address.blade.php": {
         "name": "Notification address",

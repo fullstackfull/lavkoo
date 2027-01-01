@@ -179,8 +179,8 @@ final readonly class PlansInWords
     public static function periodInWords(array $gap): string
     {
         return $gap['count'] === 1
-            ? translate(['month' => 'pay_plan_every_month', 'week' => 'pay_plan_every_week', 'day' => 'pay_plan_every_day'][$gap['unit']])
-            : translate('pay_plan_every') . ' ' . countOf(of: $gap['unit'], count: $gap['count']);
+            ? lcfirst(translate(['month' => 'pay_plan_every_month', 'week' => 'pay_plan_every_week', 'day' => 'pay_plan_every_day'][$gap['unit']]))
+            : lcfirst(translate('pay_plan_every')) . ' ' . countOf(of: $gap['unit'], count: $gap['count']);
     }
 
     /** @param array{unit: string, count: int} $gap */

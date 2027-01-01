@@ -211,7 +211,7 @@ Route::get('/cash', function () {
     // Additive: what may be paid later under a price, worked out by the server. Empty lists where a shop shows nothing of it.
     Route::prefix('pay-plans')->controller(PayPlanController::class)->middleware(['apiGuestCheck', 'storefront', 'storefront.available', 'throttle:120,1,pay-plans-app'])->group(function () {
         Route::get('product/{product}', 'product')->whereNumber('product');
-        Route::get('basket', 'basket');
+        Route::post('basket', 'basket');
     });
 
     Route::group(['prefix' => 'customer/order', 'middleware' => 'apiGuestCheck'], function () {

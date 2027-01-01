@@ -158,10 +158,10 @@ class ThePlansOfAPageTest extends TestCase
     {
         $this->marketShows('SA', [self::GATEWAY => ['product' => true, 'cart' => false]]);
         $this->postJson('/cart/add', ['id' => WholeShop::IN_HOUSE_PRODUCT, 'color' => '#FF0000', 'choice_1' => '100 ml', 'quantity' => 2])->assertOk();
-        $this->assertSame([], $this->getJson('/pay-plans/basket')->assertOk()->json('order'), 'the basket has a switch of its own');
+        $this->assertSame([], $this->postJson('/pay-plans/basket')->assertOk()->json('order'), 'the basket has a switch of its own');
 
         $this->marketShows('SA', [self::GATEWAY => ['product' => false, 'cart' => true]]);
-        $this->assertSame([self::GATEWAY], $this->getJson('/pay-plans/basket')->assertOk()->json('order'));
+        $this->assertSame([self::GATEWAY], $this->postJson('/pay-plans/basket')->assertOk()->json('order'));
         $asked = end($this->plans->asked);
         $this->assertSame([PriceShown::CART, 'SAR'], [$asked->place, $asked->currency]);
         $this->assertGreaterThanOrEqual(360.9, (float) $asked->amount, 'two of 200.50 with a tenth off, and what delivery and tax add');

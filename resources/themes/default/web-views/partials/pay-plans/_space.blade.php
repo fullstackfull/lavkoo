@@ -1,6 +1,6 @@
 {{-- The space of what may be paid later. $ask is the address that answers; without an answer the space closes. --}}
 @php($__window = 'lk-later-' . \Illuminate\Support\Str::random(6))
-<lk-later class="lk-later is-asking" data-ask="{{ $ask }}" role="group" aria-label="{{ translate('pay_plan_pay_later') }}">
+<lk-later class="lk-later is-asking" data-ask="{{ $ask }}" @if ($isSent ?? false) data-sent @endif role="group" aria-label="{{ translate('pay_plan_pay_later') }}">
     <div class="lk-later__names" data-later-names hidden></div>
     <div class="lk-later__plans" data-later-plans aria-live="polite"><x-lk.bones of="row" /></div>
     <button type="button" class="lk-btn is-text lk-later__more" data-later-more data-one="{{ translate('pay_plan_how_it_works') }}" data-several="{{ translate('pay_plan_compare_the_plans') }}" hidden></button>
