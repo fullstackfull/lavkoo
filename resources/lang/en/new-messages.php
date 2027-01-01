@@ -27876,4 +27876,6 @@ return [
 	'report' => 'Report',
 	'refunded_to_customers' => 'Refunded',
 	'still_to_arrive' => 'Still to arrive',
+	'trial_four' => 'Trial four',
+	'trial_moon' => 'Trial moon',
 ];

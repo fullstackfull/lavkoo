@@ -105,6 +105,8 @@ class ThePlansAreSetInThePanelTest extends TestCase
         $this->assertSame([self::HALVES, $valu], $this->inForce()->order);
         $this->assertTrue($this->inForce()->shows(gateway: $valu, place: 'cart'));
         $this->get('/admin/payments/gateways/pay_later:/plans')->assertNotFound();
+        $this->get(self::PLANS . '/preview?market=AE&provider=' . $valu)->assertOk()->assertSessionHasNoErrors();
+        $this->get(self::PLANS . '/preview?market=XX')->assertSessionHasErrors('market');
     }
 
     #[Test]

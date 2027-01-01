@@ -47,11 +47,11 @@ Measured on 2027-01-01 on a served trial shop (SQLite, one process), 24 requests
 
 | | off | on |
 |---|--:|--:|
-| time of the server, middle value | 223 ms | 223.5 ms |
-| questions to the database | 93 | 93 |
-| size, not compressed | 115,048 bytes | 116,844 bytes |
+| time of the server, middle value | 226 ms | 227 ms |
+| questions to the database | 95 | 95 |
+| size, not compressed | 115,822 bytes | 117,622 bytes |
 
-The answer is asked when the browser is idle: 135 ms, 45 questions, 1.9 KB; once more for each company that has to be asked. Style and script: 1.3 KB and 3.3 KB compressed, fetched only where the part stands.
+The answer is asked when the browser is idle: 119 ms, 47 questions, 2.3 KB; once more for each company that has to be asked. Style and script: 1.5 KB and 3.9 KB compressed, fetched only where the part stands.
 
 ## Logos
 
