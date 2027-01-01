@@ -97,7 +97,7 @@ class AParcelIsGivenByHandOnItsOrderTest extends WhoShipsTestCase
             'order_id' => 100, 'provider' => 'bosta', 'reference' => 'LK-1', 'idempotency_key' => 'one', 'status' => FulfillmentStatus::Submitted, 'currency' => 'SAR',
         ]);
         $this->kept()->forceFill(['provider_fulfillment_id' => $shipment->id])->save();
-        $this->assertNull($this->forTheCustomer()['sent_by']);
+        $this->assertArrayNotHasKey('sent_by', $this->forTheCustomer());
 
         $decision = $this->kept()->decision;
         $decision['chosen']['shown'] = true;

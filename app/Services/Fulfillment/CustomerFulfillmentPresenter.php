@@ -60,18 +60,18 @@ class CustomerFulfillmentPresenter
     private function shipment(ProviderFulfillment $fulfillment, int $number): array
     {
         $status = $fulfillment->status;
+        $company = $this->companyShown($fulfillment);
 
         return [
             'shipment_number' => $number,
             'status' => $this->customerStatus($status),
             'status_label' => translate('fulfillment_customer_status_' . $this->customerStatus($status)),
-            'sent_by' => $this->companyShown($fulfillment),
             'tracking_number' => $status->isAcceptedByProvider() ? $fulfillment->tracking_number : null,
             'tracking_url' => $status->isAcceptedByProvider() ? $fulfillment->tracking_url : null,
             'shipped_at' => $fulfillment->shipped_at?->toIso8601String(),
             'delivered_at' => $fulfillment->delivered_at?->toIso8601String(),
             'items' => $this->goodsIn($fulfillment),
-        ];
+        ] + ($company === null ? [] : ['sent_by' => $company]);
     }
 
     /** The public name of the company, where the owner's rule lets customers see it. Never the name of an account, which is the owner's own. */

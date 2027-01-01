@@ -87,9 +87,10 @@ class MoneyOfOwnGoods implements CarriesOwnGoods
 
     private static function replacesAnother(ProviderFulfillment $shipment): bool
     {
-        $book = $shipment->provider === OtoAccounts::CODE ? OtoParcel::query() : CarrierParcel::query();
+        $isOfOto = $shipment->provider === OtoAccounts::CODE;
 
-        return $book->where('provider_fulfillment_id', $shipment->id)->whereNotNull('replaces_fulfillment_id')->exists();
+        return ($isOfOto || CarrierParcelSchema::ready())
+            && ($isOfOto ? OtoParcel::query() : CarrierParcel::query())->where('provider_fulfillment_id', $shipment->id)->whereNotNull('replaces_fulfillment_id')->exists();
     }
 
     private function assessment(MoneyAssessment $whole, ?string $blocked, float $cash, float $worth, float $total): MoneyAssessment
