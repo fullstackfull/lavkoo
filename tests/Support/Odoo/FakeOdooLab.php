@@ -97,7 +97,7 @@ final class FakeOdooLab
         }
         $own = $this->make('res.partner', ['name' => 'My Company', 'is_company' => true]);
         $this->db->add('res.company', ['name' => 'My Company', 'partner_id' => $own, 'currency_id' => $this->named('res.currency', 'USD'), 'country_id' => 1, 'active' => true, 'tax_calculation_rounding_method' => 'round_per_line', 'anglo_saxon_accounting' => false]);
-        $this->db->add('uom.uom', ['name' => 'Units', 'active' => true]);
+        $this->db->add('uom.uom', ['name' => 'Units', 'active' => true, ...($this->db->shape->major() < 19 ? ['factor' => 1.0, 'uom_type' => 'reference'] : ['relative_factor' => 1.0])]);
         foreach ($this->db->shape->major() >= 19 ? ['Goods', 'Expenses', 'Services'] : ['All', 'Saleable', 'Expenses'] as $number => $name) {
             $this->make('product.category', ['name' => $name] + ($this->db->shape->major() < 19 && $number > 0 ? ['parent_id' => 1] : []));
         }

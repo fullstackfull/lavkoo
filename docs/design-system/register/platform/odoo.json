@@ -318,6 +318,86 @@
         "state": "composed",
         "composed": "Three columns: the paper itself, the receipt with who bears it, and the states with the payments and what happened. Two papers that look alike stand side by side to be compared."
     },
+    "resources/views/admin-views/odoo/matching/event.blade.php": {
+        "name": "Event",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.again",
+            "admin.accounting.odoo.matching.answer",
+            "admin.accounting.odoo.matching.ask",
+            "admin.accounting.odoo.matching.describe",
+            "admin.accounting.odoo.matching.tie"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Our amount and the other side's facing each other with the signed difference between them, five states side by side, the records, the trail, and the answer with its second person"
+    },
+    "resources/views/admin-views/odoo/matching/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "windows": [
+            "matching-compare",
+            "matching-file"
+        ],
+        "forms": [
+            "admin.accounting.odoo.matching.compare",
+            "admin.accounting.odoo.matching.file",
+            "admin.accounting.odoo.matching.index"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two rings that close as more agrees, the differences still waiting in one large figure with their sum both ways, how far each side was read, and the list by weight, amount or age"
+    },
+    "resources/views/admin-views/odoo/matching/month.blade.php": {
+        "name": "Month",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.answer",
+            "admin.accounting.odoo.matching.months.ask",
+            "admin.accounting.odoo.matching.months.file"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's report and the books of Odoo as two separate locks, what was compared, the bridge from one profit to the other with its unexplained rest, and what stops the approval"
+    },
+    "resources/views/admin-views/odoo/matching/months.blade.php": {
+        "name": "Months",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.months.freeze"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One month to compare and freeze, and every frozen result with its version and what stops it"
+    },
+    "resources/views/admin-views/odoo/matching/record.blade.php": {
+        "name": "Record",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.record"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A record of the shop or a document of Odoo looked up from either end, with what hangs on it"
+    },
+    "resources/views/admin-views/odoo/matching/rules.blade.php": {
+        "name": "Rules",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.answer",
+            "admin.accounting.odoo.matching.limit",
+            "admin.accounting.odoo.matching.switches"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What is switched on for this company, the limits of rounding with their reasons, and what waits for a second person"
+    },
     "resources/views/admin-views/odoo/stock-and-orders/deliveries.blade.php": {
         "name": "Deliveries",
         "kind": "page",

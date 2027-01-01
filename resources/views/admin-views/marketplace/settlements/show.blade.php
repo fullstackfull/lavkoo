@@ -17,5 +17,6 @@
         </div>
         @includeWhen($invoicesCommission, 'admin-views.marketplace.settlements.partials._commission-invoice')
         @include('admin-views.marketplace.settlements.partials._claimed')
+        @include('admin-views.odoo.matching._papers', ['type' => 'vendor_settlement', 'record' => $settlement->id])
     </div>
 @endsection
