@@ -11,6 +11,7 @@ use App\Services\Payments\Local\Paymob\PaymobConnector;
 use Illuminate\Http\Client\Request as Sent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\NamesOfProvidersAreMadeUp;
 use Tests\Support\Payments\CountsWhatWasPaidFor;
 use Tests\Support\Payments\SimulatedMtnCash;
 use Tests\Support\Payments\SimulatedPaymob;
@@ -82,6 +83,7 @@ final class LocalGatewayOperations
     public static function pressTheOldMtn(array $args): array
     {
         $made = [];
+        NamesOfProvidersAreMadeUp::inThisApplication();
         Http::preventStrayRequests();
         Http::fake(function (Sent $sent) use (&$made): mixed {
             $name = $sent->header('Request-Name')[0];
