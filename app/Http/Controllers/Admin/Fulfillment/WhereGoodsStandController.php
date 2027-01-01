@@ -15,6 +15,8 @@ use Illuminate\Http\Request;
 /** Where the units of a product are, each counted once, and how far the count of a place is trusted. */
 class WhereGoodsStandController extends CarrierDeskController
 {
+    private const MOST_OF_ONE_CODE = 20;
+
     public function __construct()
     {
         $this->middleware(ScopeIntegrationsToStaffCountries::class);
@@ -23,13 +25,15 @@ class WhereGoodsStandController extends CarrierDeskController
     public function index(Request $request, GoodsInEveryPlace $goods): View
     {
         $this->mustBeMigrated();
-        $asked = trim((string) ($request->validate(['sku' => ['nullable', 'string', 'max:190'], 'variant' => ['nullable', 'string', 'max:190']])['sku'] ?? ''));
-        $product = $asked === '' ? null : Product::withoutGlobalScopes()->where('code', $asked)->first();
+        $asked = trim((string) ($request->validate(['sku' => ['nullable', 'string', 'max:190'], 'variant' => ['nullable', 'string', 'max:190'], 'product' => ['nullable', 'integer']])['sku'] ?? ''));
+        // Two markets may each sell a product under one code, so the others stand beside the one that is shown.
+        $called = $asked === '' ? collect() : Product::withoutGlobalScopes()->where('code', $asked)->orderBy('id')->limit(self::MOST_OF_ONE_CODE)->get();
+        $product = $called->firstWhere('id', $request->integer('product')) ?? $called->first();
         $variant = (string) $request->input('variant', '');
         $places = $product === null ? collect() : $goods->of($product, $variant);
 
         return view('admin-views.fulfillment.where-goods-stand', [
-            'asked' => $asked, 'variant' => $variant, 'product' => $product, 'places' => $places, 'together' => GoodsInEveryPlace::together($places),
+            'asked' => $asked, 'variant' => $variant, 'product' => $product, 'called' => $called, 'places' => $places, 'together' => GoodsInEveryPlace::together($places),
             'locations' => InventoryLocation::query()->active()->orderBy('name')->get(), 'rules' => StockPlaceRule::query()->get()->keyBy('inventory_location_id'),
         ]);
     }

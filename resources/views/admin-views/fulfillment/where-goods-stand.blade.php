@@ -21,6 +21,13 @@
 
         @if ($asked !== '')
             <x-k.pane class="k-night k-stage" :title="$product->name ?? $asked" :note="$product === null ? translate('no_single_product_of_the_shop_has_this_sku') : translate('an_image_of_a_place_is_shown_and_never_added')">
+                @if ($called->count() > 1)
+                    <nav class="k-row" aria-label="{{ translate('products') }}">
+                        @foreach ($called as $one)
+                            <a class="k-btn k-btn--{{ $one->is($product) ? 'primary' : 'secondary' }}" href="{{ route('admin.fulfillment-providers.where-goods-stand', ['sku' => $asked, 'variant' => $variant, 'product' => $one->id]) }}" @if ($one->is($product)) aria-current="true" @endif><bdi>{{ $one->name }}</bdi> {{ app(\App\Services\Catalog\ProductCodeScope::class)->countryTag(product: $one) }} <span dir="ltr">#{{ $one->id }}</span></a>
+                        @endforeach
+                    </nav>
+                @endif
                 @if ($places->isNotEmpty())
                     <div class="k-table-wrap">
                         <table class="k-table k-table--folds">

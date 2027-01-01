@@ -17,6 +17,7 @@ use App\Http\Middleware\MonitorRequest;
 use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
+use App\Models\Product;
 use App\Models\Admin;
 use App\Models\CarrierCashMovement;
 use App\Models\CarrierDesk;
@@ -181,6 +182,16 @@ class ThePagesOfRunningTest extends OwnGoodsTestCase
         $this->assertNull(StockPlaceRule::sole()->image_of_location_id);
         $save([]);
         $this->assertSame(0, StockPlaceRule::count());
+    }
+
+    public function test_two_products_of_one_code_stand_side_by_side_and_the_one_that_is_asked_for_is_shown(): void
+    {
+        $address = static fn (array $asked): string => route('admin.fulfillment-providers.where-goods-stand', ['sku' => 'TWIN-1', ...$asked]);
+        [$first, $second] = array_map(static fn (string $name): int => DB::table('products')->insertGetId([...(array) DB::table('products')->first(), 'id' => null, 'name' => $name, 'code' => 'TWIN-1']), ['Here', 'There']);
+
+        $this->get($address([]))->assertOk()->assertViewHas('product', static fn (Product $shown): bool => $shown->id === $first)->assertSee('#' . $second);
+        $this->get($address(['product' => $second]))->assertOk()->assertViewHas('product', static fn (Product $shown): bool => $shown->id === $second);
+        $this->get($address(['product' => 999999]))->assertOk()->assertViewHas('product', static fn (Product $shown): bool => $shown->id === $first);
     }
 
     public function test_who_packs_is_told_the_batch_that_expires_first(): void

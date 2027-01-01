@@ -405,7 +405,7 @@ if (!function_exists('setCurrencySymbol')) {
         $symbol = getCurrencySymbol(currencyCode: $currencyCode, type: $type);
 
         return app(AmountInWords::class)->besideItsSign(
-            figure: amountInFigures(amount: $amount, decimals: moneyDecimals(type: $type), currencyCode: getCurrencyCode(type: $type)),
+            figure: amountInFigures(amount: $amount, decimals: moneyDecimals(type: $type), currencyCode: currencyCodeIfNamed(type: $type)),
             sign: $symbol,
             isSignFirst: getWebConfig('currency_symbol_position') === 'left',
             gap: spaceBesideCurrencySymbol(symbol: $symbol),
@@ -419,6 +419,14 @@ if (!function_exists('getCurrencyCode')) {
      * @return string
      */
     function getCurrencyCode(string $type = 'default'): string
+    {
+        return currencyCodeIfNamed(type: $type);
+    }
+}
+
+if (!function_exists('currencyCodeIfNamed')) {
+    /** The same code, and null where the shop has named no currency yet: a figure can be written without one. */
+    function currencyCodeIfNamed(string $type = 'default'): ?string
     {
         $codeInForce = app(StorefrontCurrency::class)->currencyCodeInForce();
 
@@ -435,10 +443,10 @@ if (!function_exists('getCurrencyCode')) {
             $currencyCode = (string) session('currency_code');
         } else {
             if (session()->has('system_default_currency_info')) {
-                $currencyCode = session('system_default_currency_info')->code;
+                $currencyCode = session('system_default_currency_info')?->code;
             } else {
                 $currencyId = getWebConfig('system_default_currency');
-                $currencyCode = app(CurrenciesReadForAMarket::class)->ofId(id: $currencyId)->code;
+                $currencyCode = app(CurrenciesReadForAMarket::class)->ofId(id: $currencyId)?->code;
             }
         }
         return $currencyCode;
@@ -752,7 +760,7 @@ if (!function_exists('amountWithoutCode')) {
         return amountInFigures(
             amount: (float) $amount,
             decimals: blank($currencyCode) ? moneyDecimals() : app(StorefrontCurrency::class)->decimalsWrittenIn($currencyCode),
-            currencyCode: blank($currencyCode) ? getCurrencyCode() : $currencyCode,
+            currencyCode: blank($currencyCode) ? currencyCodeIfNamed() : $currencyCode,
         );
     }
 }

@@ -35,7 +35,7 @@
             <p role="alert">{{ translate('oto_carrier_refused_help') }}</p>
             <form method="POST" action="{{ $to('offers') }}">@csrf<button class="k-btn k-btn--secondary" type="submit">{{ translate('oto_see_the_offers') }}</button></form>
             @if (session('oto_offers'))
-                <form method="POST" action="{{ $to('book-again') }}">@csrf
+                <form method="POST" action="{{ route('admin.fulfillment-providers.oto.parcels.book-again', $fulfillment->id) }}">@csrf
                     @foreach (session('oto_offers') as $offer)<label class="k-choice"><input class="form-check-input" type="radio" name="option_id" value="{{ $offer['optionId'] }}" required><span class="k-oto__offer"><bdi>{{ $offer['name'] }}</bdi> <b class="k-num" dir="ltr">{{ amountWithCode((float) $offer['price'], $offer['currency']) }}</b></span></label>@endforeach
                     <x-k.step-up id="oto-book-again" action="stock_release" :words="false" />
                     <button class="k-btn k-btn--primary" type="submit" data-k-sure="{{ asked(translate('are_you_sure')) }}">{{ translate('oto_book_again') }}</button></form>
