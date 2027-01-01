@@ -8,6 +8,7 @@ use App\Models\SalesChannelAccount;
 use App\Services\Accounting\Odoo\OdooAnswer;
 use App\Services\Accounting\Odoo\OdooClient;
 use App\Services\Accounting\Odoo\OdooTransport;
+use App\Services\Odoo\Contracts\ComparesMore;
 use App\Services\Odoo\Contracts\OdooWrite;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Contracts\WritesToOdoo;
@@ -38,7 +39,7 @@ class Writer implements WritesToOdoo
     /** The same step of the same version of a record, with other values than the ones that were written. */
     private const SAID_OTHERWISE = 'same_version_other_values';
 
-    /** `is()` looked at a field that `mayFill()` does not name, which is never read, so the step could not know its own work again. */
+    /** `is()` looked at a field that neither `mayFill()` nor `alsoCompares()` names, which is never read, so the step could not know its own work again. */
     private const PROOF_NOT_NAMED = 'proof_not_named';
 
     /** Too heavy to be read only to find out what was not named. */
@@ -293,7 +294,7 @@ class Writer implements WritesToOdoo
     /** @return list<string> */
     private function fieldsToCompare(OdooScope $scope, OdooWrite $write): array
     {
-        return array_values(array_filter($write->mayFill(), fn (string $field): bool => $this->reader->has($scope, $write->model(), [$field])));
+        return array_values(array_filter(array_unique([...$write->mayFill(), ...($write instanceof ComparesMore ? $write->alsoCompares() : [])]), fn (string $field): bool => $this->reader->has($scope, $write->model(), [$field])));
     }
 
     private function rowOf(OdooScope $scope, OdooWrite $write): OdooWriteRow

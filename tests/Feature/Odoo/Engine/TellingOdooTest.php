@@ -9,11 +9,15 @@ use App\Models\Odoo\OdooEvent;
 use App\Models\Odoo\OdooScopeRow;
 use App\Models\Odoo\OdooStop;
 use App\Models\Odoo\OdooWriteRow;
+use App\Services\Odoo\Contracts\AsksAgain;
 use App\Services\Odoo\Contracts\ShopOutbox;
+use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Data\WaitsForAChoice;
 use App\Services\Odoo\Engine\Installation;
+use App\Services\Odoo\Engine\Outbox;
 use App\Services\Odoo\Engine\TellingRun;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
@@ -214,6 +218,68 @@ class TellingOdooTest extends OdooEngineTestCase
         app(TellingRun::class)->run();
 
         $this->assertSame([OdooEvent::TOLD, OdooEvent::NEEDS_PERSON], OdooEvent::query()->orderBy('id')->pluck('state')->all());
+        $this->assertSame(1, $this->odoo->countCalls('create'));
+    }
+
+    public function test_what_waits_for_a_choice_is_told_when_the_choice_is_made_and_keeps_only_its_own_domain_waiting(): void
+    {
+        $scope = $this->open();
+        $this->setOdooPolicy($scope, OdooDomain::Invoicing, SyncDirection::ToOdoo);
+        $isChosen = false;
+        $this->tellBy(function (OdooScope $scope, ShopEvent $event) use (&$isChosen): iterable {
+            if ($event->of->id === '1' && !$isChosen) {
+                throw new WaitsForAChoice(choice: 'partners.group', reason: 'no_group_chosen');
+            }
+            yield $this->partnerWrite($event->of->id);
+        });
+        $invoices = $this->createStub(TellsOdoo::class);
+        $invoices->method('domain')->willReturn(OdooDomain::Invoicing);
+        $invoices->method('hears')->willReturn(['order.paid']);
+        $invoices->method('steps')->willReturn([]);
+        $this->app->instance('test.invoices', $invoices);
+        $this->app->tag(['test.invoices'], Outbox::TELLERS);
+        $this->record($this->event('1', orderedBy: 'order:1'), $this->event('2', orderedBy: 'order:1'), $this->event('3'),
+            new ShopEvent(domain: OdooDomain::Invoicing, name: 'order.paid', of: new LocalRef('order', '1'), orderedBy: 'order:1', storefrontCountry: 'SA'));
+        $states = static fn (): array => OdooEvent::query()->orderBy('id')->pluck('state')->all();
+
+        $this->assertSame(['held' => 1, 'told' => 2], app(TellingRun::class)->run());
+        $this->assertSame(['held', 'waiting', 'told', 'told'], $states());
+        $held = OdooEvent::query()->orderBy('id')->first();
+        $this->assertSame(['no_group_chosen', 'partners.group', 0], [$held->reason, $held->waits_for, $held->attempts]);
+        $this->travel(23)->hours();
+        $this->assertSame([], app(TellingRun::class)->run());
+
+        $isChosen = true;
+        $asks = app(AsksAgain::class);
+        $elsewhere = $this->openOdooScope($this->odooEngineConnection(), companyId: 2);
+        $this->assertSame([0, 0, 1], [$asks->choiceWasMade('partners.other'), $asks->choiceWasMade('partners.group', $elsewhere), $asks->choiceWasMade('partners.group', $scope)]);
+        $this->assertSame(['told' => 2], app(TellingRun::class)->run());
+        $this->assertSame(['told', 'told', 'told', 'told'], $states());
+        $this->assertNull($held->refresh()->waits_for);
+    }
+
+    public function test_a_choice_nobody_named_is_asked_for_again_after_a_day_and_what_another_part_says_goes_on(): void
+    {
+        $this->open();
+        $this->tellBy(fn (OdooScope $scope, ShopEvent $event): iterable => [$this->partnerWrite($event->of->id)], event: 'test.changed');
+        $isChosen = false;
+        $waiting = $this->createStub(TellsOdoo::class);
+        $waiting->method('domain')->willReturn(OdooDomain::Partners);
+        $waiting->method('hears')->willReturn(['test.changed']);
+        $waiting->method('steps')->willReturnCallback(static function () use (&$isChosen): iterable {
+            return $isChosen ? [] : throw new WaitsForAChoice(choice: 'partners.group', reason: 'no_group_chosen');
+        });
+        $teller = app('test.teller');
+        $this->app->instance('test.teller', $waiting);
+        $this->app->instance('test.second', $teller);
+        $this->app->tag(['test.second'], Outbox::TELLERS);
+        $this->record(new ShopEvent(domain: OdooDomain::Partners, name: 'test.changed', of: new LocalRef('customer', '7'), storefrontCountry: 'SA'));
+
+        $this->assertSame(['held' => 1], app(TellingRun::class)->run());
+        $this->assertSame(1, $this->odoo->countCalls('create'));
+        $isChosen = true;
+        $this->travel(25)->hours();
+        $this->assertSame([['told' => 1], null], [app(TellingRun::class)->run(), OdooEvent::query()->sole()->reason]);
         $this->assertSame(1, $this->odoo->countCalls('create'));
     }
 }

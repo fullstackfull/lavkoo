@@ -8,13 +8,13 @@ table suffices**, and has a **compatibility, rollback and verification plan**. E
 itself — its class from what it does, its reason from its own docblock, its rollback from its own `down()`, and its verification
 from which test files name what it made. Nothing here is authored beside the code it describes, which is why it cannot drift from it.
 
-Boundary: the file date **`2026-11-07`**. The deployment baseline `698aa1e` contains every migration up to and including 2026-11-06 — the last four being `2026_11_05_100000_create_provider_fulfillment_tables.php`, `2026_11_05_100100_add_fulfillment_provider_to_products_table.php`, `2026_11_06_100000_widen_order_details_delivery_status_for_fulfillment.php`, `2026_11_06_100100_widen_order_details_variation_for_fulfillment.php` — so a migration dated earlier is in the baseline and is not this programme's to classify. There are 561 migrations in the tree; **257** are this programme's and are below.
+Boundary: the file date **`2026-11-07`**. The deployment baseline `698aa1e` contains every migration up to and including 2026-11-06 — the last four being `2026_11_05_100000_create_provider_fulfillment_tables.php`, `2026_11_05_100100_add_fulfillment_provider_to_products_table.php`, `2026_11_06_100000_widen_order_details_delivery_status_for_fulfillment.php`, `2026_11_06_100100_widen_order_details_variation_for_fulfillment.php` — so a migration dated earlier is in the baseline and is not this programme's to classify. There are 562 migrations in the tree; **258** are this programme's and are below.
 
 | Class | Migrations | What it means |
 |---|---:|---|
 | **new table** | 108 | makes one or more tables that did not exist. The "why no existing table suffices" column is its own docblock. |
 | **new table + column** | 12 | makes a table and adds a column to one that already exists. Both halves are stated below. |
-| **column on an existing table** | 113 | a historical relation changes shape: a column is added to, or widened on, a table that already holds rows. |
+| **column on an existing table** | 114 | a historical relation changes shape: a column is added to, or widened on, a table that already holds rows. |
 | **data only** | 12 | writes or removes rows and changes no shape. A registration, or a purge of something that must not survive the deploy. |
 | **index on an existing table** | 12 | adds or drops an index or a unique key on a table that already holds rows. No column is added and no row is written. |
 
@@ -253,7 +253,7 @@ Boundary: the file date **`2026-11-07`**. The deployment baseline `698aa1e` cont
 | `2027_03_31_100000_add_read_back_to_guest_users_table.php` | `guest_users` | `read_back` | 1 column added; 1 nullable; re-run is a no-op | drops the columns it added | 2 test files, e.g. `tests/Feature/Storefront/CustomerTablesAreNotRewrittenTest.php` |
 | `2027_03_31_100100_a_product_says_that_the_platform_suspended_it.php` | `products` | `suspended_at` | 1 column added; 1 nullable; re-run is a no-op | drops the columns it added — suspended_at | 4 test files, e.g. `tests/Feature/Marketplace/ASuspendedProductIsPutBackByThePlatformAloneTest.php` |
 | `2027_03_31_100300_a_return_belongs_to_the_round_its_goods_were_out_in.php` | `return_shipments` | `round_closed_at` | 1 column added; 1 nullable; re-run is a no-op | drops the columns it added | 2 test files, e.g. `tests/Feature/Inventory/RestockThroughTheRealRoutesTest.php` |
-| `2027_03_31_100400_a_shipping_method_can_name_its_courier.php` | `shipping_methods` | `name` | 1 column added; 1 nullable; re-run is a no-op | drops the columns it added | 1854 test files, e.g. `tests/Support/RazorPayOfTheTest.php` |
+| `2027_03_31_100400_a_shipping_method_can_name_its_courier.php` | `shipping_methods` | `name` | 1 column added; 1 nullable; re-run is a no-op | drops the columns it added | 1855 test files, e.g. `tests/Support/RazorPayOfTheTest.php` |
 | `2027_03_31_120000_keep_the_sign_ins_of_the_apps_as_digests.php` | `delivery_men`, `sellers`, `seller_staff` | `auth_token_used_at` | 1 column added; 3 nullable; re-run is a no-op | drops the columns it added — auth_token_used_at | 1 test files, e.g. `tests/Feature/Security/TheSignInOfAnAppIsKeptAsADigestTest.php` |
 | `2027_03_31_130000_add_last_used_at_to_oauth_access_tokens_table.php` | `oauth_access_tokens` | *adds a column whose name this tool could not read: open the migration* | changes an existing column in place; 1 nullable; re-run is a no-op | drops the columns it added | 17 test files, e.g. `tests/Feature/Security/ExistingAccountCheckTest.php` |
 | `2027_04_03_100000_carry_three_decimals_on_purchase_orders.php` | `purchase_orders`, `purchase_order_items` | *changes an existing column, adds none* | changes an existing column in place | refuses while An order to a supplier holds a third decimal, else restores through its own helper | 20 test files, e.g. `tests/Unit/Ci/GccMigrationsContractTest.php` |
@@ -266,7 +266,8 @@ Boundary: the file date **`2026-11-07`**. The deployment baseline `698aa1e` cont
 | `2027_06_01_100100_say_how_a_cart_reminder_went_and_in_which_money.php` | `abandoned_cart_reminders` | `channel`, `currency` | 2 columns added; 1 nullable; 1 with a default; re-run is a no-op | drops the columns it added | 932 test files, e.g. `tests/Unit/Deploy/LeakGuardTest.php` |
 | `2027_06_01_100200_let_a_customer_name_the_address_offered_first.php` | `shipping_addresses` | `is_default` | 1 column added; 1 with a default; re-run is a no-op | drops the columns it added | 44 test files, e.g. `tests/Feature/SellerV3/AnswerShapesTest.php` |
 | `2027_06_01_100500_keep_the_part_a_product_was_taken_from.php` | `carts`, `order_details` | `came_from` | 1 column added; 2 nullable; re-run is a no-op | drops the columns it added — came_from | 2 test files, e.g. `tests/Feature/Analytics/AProductIsFollowedFromItsPartTest.php` |
-| `2027_07_01_100100_hear_a_hint_of_odoo_and_keep_what_a_preview_found.php` | `odoo_connections`, `odoo_cursors`, `odoo_policies` | `notice_key`, `hinted_at`, `preview` | 3 columns added; 3 nullable; re-run is a no-op | drops the columns it added | 77 test files, e.g. `tests/Feature/Theme/ThemeStudioTest.php` |
+| `2027_07_01_100100_hear_a_hint_of_odoo_and_keep_what_a_preview_found.php` | `odoo_connections`, `odoo_cursors`, `odoo_policies` | `notice_key`, `hinted_at`, `preview` | 3 columns added; 3 nullable; re-run is a no-op | drops the columns it added | 78 test files, e.g. `tests/Feature/Theme/ThemeStudioTest.php` |
+| `2027_07_01_100200_say_which_choice_an_event_for_odoo_waits_for.php` | `odoo_events` | `waits_for` | 1 column added; 1 nullable; re-run is a no-op | drops the columns it added — waits_for | 2 test files, e.g. `tests/Feature/Odoo/Engine/TellingOdooTest.php` |
 
 ## Data only
 

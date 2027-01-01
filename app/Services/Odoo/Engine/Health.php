@@ -32,7 +32,7 @@ class Health
     {
         $policies = OdooPolicy::query()->where('scope_id', $scope->id)->get()->keyBy('domain');
         $cursors = OdooCursor::query()->where('scope_id', $scope->id)->where('model', 'not like', '%:%')->get()->groupBy('domain');
-        $events = OdooEvent::query()->where('scope_id', $scope->id)->selectRaw('domain, state, count(*) as total, min(created_at) as oldest, max(told_at) as last_told')->groupBy('domain', 'state')->toBase()->get()->groupBy('domain');
+        $events = OdooEvent::query()->where('scope_id', $scope->id)->selectRaw('domain, state, count(*) as total, min(case when waits_for is null then created_at end) as oldest, max(told_at) as last_told')->groupBy('domain', 'state')->toBase()->get()->groupBy('domain');
 
         $health = [];
         foreach (OdooDomain::cases() as $domain) {

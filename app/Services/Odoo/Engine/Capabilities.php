@@ -8,18 +8,16 @@ use App\Models\Odoo\OdooConnection;
 use App\Models\Odoo\OdooCursor;
 use App\Models\Odoo\OdooWriteRow;
 use App\Models\SalesChannelAccount;
-use App\Services\Odoo\Contracts\HearsOdoo;
 use App\Services\Odoo\Data\Capability;
 use App\Services\Odoo\Data\OdooOperation;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\SalesChannels\Support\ChannelOperations;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
 
 /** What is proved of a scope, from what was found and what was done, and never from what should work. It calls nobody. */
 class Capabilities
 {
-    public function __construct(private readonly Container $container, private readonly WriteRegister $writes)
+    public function __construct(private readonly Hearers $hearers, private readonly WriteRegister $writes)
     {
     }
 
@@ -29,8 +27,7 @@ class Capabilities
         $connection = OdooConnection::query()->where('account_id', $scope->accountId)->first();
         $account = SalesChannelAccount::query()->withoutGlobalScopes()->find($scope->accountId);
         $found = [];
-        foreach ($this->container->tagged(HearingRun::HEARERS) as $hearer) {
-            /** @var HearsOdoo $hearer */
+        foreach ($this->hearers->all() as $hearer) {
             [$state, $reason] = $this->reading($scope, $hearer->domain(), $hearer->model(), $connection);
             $found[] = new Capability(domain: $hearer->domain(), direction: Gate::READING, of: $hearer->model(), state: $state, reason: $reason);
         }

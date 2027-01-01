@@ -4,9 +4,7 @@ namespace App\Services\Odoo\Engine;
 
 use App\Enums\Odoo\OdooDomain;
 use App\Models\Odoo\OdooPolicy;
-use App\Services\Odoo\Contracts\HearsOdoo;
 use App\Services\Odoo\Data\OdooScope;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Facades\DB;
 
 /** Says what a first import would make, change, refuse and leave to a person. Whatever a part writes on the way is taken back. */
@@ -14,7 +12,7 @@ class PreviewRun
 {
     private const EXAMPLES = 10;
 
-    public function __construct(private readonly Container $container, private readonly Reader $reader, private readonly Trail $trail)
+    public function __construct(private readonly Hearers $hearers, private readonly Reader $reader, private readonly Trail $trail)
     {
     }
 
@@ -27,8 +25,7 @@ class PreviewRun
     {
         $until = now()->addSeconds($seconds);
         $found = ['is_whole' => true, 'read' => 0, 'results' => [], 'examples' => [], 'not_there' => []];
-        foreach ($this->container->tagged(HearingRun::HEARERS) as $hearer) {
-            /** @var HearsOdoo $hearer */
+        foreach ($this->hearers->all() as $hearer) {
             if ($hearer->domain() !== $domain) {
                 continue;
             }
