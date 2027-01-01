@@ -102,7 +102,7 @@ class OwnershipSnapshotSourceTest extends FulfillmentTestCase
 
         $this->assertNull($this->capture(10, null), 'no source is in-house, which is every product this platform has');
         $this->assertNull($this->capture(11, '', 2), 'and so is an empty string, which is what a cleared form writes');
-        $this->assertNull($this->capture(12, 'aramex', 3), 'a code nothing declares is in-house while the rule says so');
+        $this->assertNull($this->capture(12, 'nobody_declared_this', 3), 'a code nothing declares is in-house while the rule says so');
         $this->assertSame(0, ProviderFulfillmentItem::count());
     }
 
@@ -179,10 +179,10 @@ class OwnershipSnapshotSourceTest extends FulfillmentTestCase
         $this->makeOrder(1);
 
         try {
-            $this->capture(10, 'aramex');
+            $this->capture(10, 'nobody_declared_this');
             $this->fail('A source nobody can resolve must not pass the checkout while the rule refuses it.');
         } catch (UnknownFulfillmentSourceException $refused) {
-            $this->assertSame('aramex', $refused->storedSource);
+            $this->assertSame('nobody_declared_this', $refused->storedSource);
             $this->assertSame(10, $refused->productId);
         }
 
@@ -211,10 +211,10 @@ class OwnershipSnapshotSourceTest extends FulfillmentTestCase
         $this->makeProduct(10);
         $this->makeOrder(1);
 
-        $item = $this->capture(10, 'aramex');
+        $item = $this->capture(10, 'nobody_declared_this');
 
         $this->assertNotNull($item);
-        $this->assertSame('aramex', $item->provider, 'the line keeps the source it actually names, which is what a person has to see');
+        $this->assertSame('nobody_declared_this', $item->provider, 'the line keeps the source it actually names, which is what a person has to see');
         $this->assertNull($item->mapping_id);
         $this->assertSame(ProviderFulfillmentItem::STATUS_UNROUTED, $item->status);
 
@@ -231,7 +231,7 @@ class OwnershipSnapshotSourceTest extends FulfillmentTestCase
         $this->makeOrder(1);
 
         $this->assertSame(WhatAnUnknownSourceDoes::IN_HOUSE_TODAY, WhatAnUnknownSourceDoes::rule());
-        $this->assertNull($this->capture(10, 'aramex'));
+        $this->assertNull($this->capture(10, 'nobody_declared_this'));
     }
 
     public function test_the_snapshot_records_the_market_the_line_was_sold_in(): void

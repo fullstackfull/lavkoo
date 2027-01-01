@@ -8,6 +8,7 @@ use App\Models\OtoParcel;
 use App\Models\OtoParcelUnit;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
+use App\Services\Fulfillment\Providers\Direct\DirectHolds;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -30,7 +31,7 @@ class OtoUnits
     public function linesOf(Order $order): Collection
     {
         $elsewhere = ProviderFulfillmentItem::where('order_id', $order->id)->where('provider', '!=', ProviderFulfillmentItem::SOURCE_IN_HOUSE)->pluck('order_detail_id')->all();
-        $taken = $this->inParcels((int) $order->id)->groupBy('order_detail_id')->map(static fn (Collection $units): int => (int) $units->sum('quantity'));
+        $taken = $this->everywhere((int) $order->id)->groupBy('order_detail_id')->map(static fn (Collection $units): int => (int) $units->sum('quantity'));
         $currency = $this->currency->forOrder($order);
 
         return DB::table('order_details')->where('order_id', $order->id)->whereNotIn('id', $elsewhere)->orderBy('id')->get()
@@ -72,6 +73,18 @@ class OtoUnits
             ->where(static fn (Builder $holds): Builder => $holds->where('provider_fulfillments.status', '!=', FulfillmentStatus::Cancelled->value)
                 ->orWhereIn('oto_parcels.order_state', [OtoParcel::ASKED, OtoParcel::MADE]))
             ->get(['oto_parcel_units.*']);
+    }
+
+    /** What a carrier without this platform between holds of the order: a unit has one parcel, whichever way it travels. */
+    public function heldElsewhere(int $orderId): Collection
+    {
+        return DirectHolds::of($orderId);
+    }
+
+    /** Every unit that is in a parcel, here or there. */
+    public function everywhere(int $orderId): Collection
+    {
+        return $this->inParcels($orderId)->toBase()->concat($this->heldElsewhere($orderId));
     }
 
     /** @return Collection<int, OtoParcelUnit> */

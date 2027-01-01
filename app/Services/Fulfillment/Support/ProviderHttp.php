@@ -37,6 +37,8 @@ class ProviderHttp
      * @param array<string, mixed>|null $json
      * @param array<string, mixed> $query
      * @param int|null $accountId the country's own account the call is made on, null for the platform-wide one: kept beside the call
+     * @param string|null $soap a SOAP message to send instead of JSON. Its answer is read as one, and `$json` is then only what the log keeps of it:
+     *     the message itself carries the account's password in its body, so it is never written down
      */
     public function send(
         ProviderIdentity $provider,
@@ -48,6 +50,7 @@ class ProviderHttp
         array $query = [],
         ?int $fulfillmentId = null,
         ?int $accountId = null,
+        ?string $soap = null,
     ): HttpResult {
         if (!config('fulfillment.enabled', false)) {
             throw new ProviderUnavailableException('Fulfillment integrations are disabled (FULFILLMENT_INTEGRATIONS_ENABLED is off); nothing was sent.');
@@ -89,7 +92,9 @@ class ProviderHttp
             }
 
             $options = [];
-            if ($json !== null) {
+            if ($soap !== null) {
+                $pending = $pending->accept('text/xml')->withBody($soap, SoapBody::CONTENT_TYPE);
+            } elseif ($json !== null) {
                 $options['json'] = $json;
             }
             if ($query !== []) {
@@ -97,21 +102,21 @@ class ProviderHttp
             }
 
             $response = $pending->send($method, $url, $options);
-            $result = $this->fromResponse(response: $response, correlationId: $correlationId, durationMs: $this->elapsedMs($started), isWrite: $isWrite);
+            $result = $this->fromResponse(response: $response, correlationId: $correlationId, durationMs: $this->elapsedMs($started), isWrite: $isWrite, isSoap: $soap !== null);
         } catch (ConnectionException $exception) {
             $result = $this->fromConnectionFailure($exception, $correlationId, $this->elapsedMs($started));
         }
 
-        $this->log($provider, $operation, $method, $url, $headers, $json, $query, $fulfillmentId, $accountId, $result);
+        $this->log($provider, $operation, $method, $url, $headers, $json, $query, $fulfillmentId, $accountId, $result, isSoap: $soap !== null);
 
         return $result;
     }
 
-    private function fromResponse(Response $response, string $correlationId, int $durationMs, bool $isWrite): HttpResult
+    private function fromResponse(Response $response, string $correlationId, int $durationMs, bool $isWrite, bool $isSoap): HttpResult
     {
         $status = $response->status();
         $body = (string) $response->body();
-        $decoded = $response->json();
+        $decoded = $isSoap ? SoapBody::read($body) : $response->json();
 
         $kind = match (true) {
             $response->successful() => HttpResult::SUCCESS,
@@ -178,10 +183,12 @@ class ProviderHttp
         ?int $fulfillmentId,
         ?int $accountId,
         HttpResult $result,
+        bool $isSoap,
     ): void {
         try {
             $maxBytes = (int) config('fulfillment.logs.max_body_bytes', 8192);
             $strict = ExternalOperations::describesPeople($operation);
+            $answered = $isSoap ? SoapBody::forLog($result->json, $result->body) : ($result->json ?? PiiRedactor::redactText($result->body));
             $request = PiiRedactor::redact(SecretRedactor::redact(array_filter([
                 'headers' => $headers,
                 'query' => $query,
@@ -202,7 +209,7 @@ class ProviderHttp
                 'request_summary' => $request === [] ? null : $request,
                 'response_status' => $result->status,
                 'response_summary' => SecretRedactor::truncate(
-                    json_encode(PiiRedactor::redact(SecretRedactor::redact($result->json ?? PiiRedactor::redactText($result->body)), $strict), JSON_INVALID_UTF8_SUBSTITUTE) ?: '',
+                    json_encode(PiiRedactor::redact(SecretRedactor::redact($answered), $strict), JSON_INVALID_UTF8_SUBSTITUTE) ?: '',
                     $maxBytes,
                 ),
                 'success' => $result->ok(),
