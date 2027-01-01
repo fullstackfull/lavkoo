@@ -16821,4 +16821,7 @@ return [
 	'you_agree_to_the_payment_in_your_wallet' => 'আপনার ওয়ালেটে পেমেন্ট অনুমোদন দেবেন',
 	'you_pay_in_parts_once_the_company_has_agreed' => 'কোম্পানি রাজি হলে কিস্তিতে পেমেন্ট করবেন',
 	'pay_from_the_app_of_your_bank' => 'আপনার অ্যাপ থেকে পেমেন্ট করুন',
+	'the_number_of_your_wallet' => 'আপনার ওয়ালেটের নম্বর',
+	'write_the_whole_number_of_your_wallet' => 'আপনার ওয়ালেটের সম্পূর্ণ নম্বর লিখুন',
+	'the_request_was_sent_to' => 'অনুরোধ পাঠানো হয়েছে',
 ];

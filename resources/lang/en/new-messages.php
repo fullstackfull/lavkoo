@@ -27471,4 +27471,8 @@ return [
 	'you_agree_to_the_payment_in_your_wallet' => 'You approve the payment in your wallet',
 	'you_pay_in_parts_once_the_company_has_agreed' => 'You pay in parts once the company has agreed',
 	'pay_from_the_app_of_your_bank' => 'Pay from your app',
+	'the_number_of_your_wallet' => 'The number of your wallet',
+	'write_the_whole_number_of_your_wallet' => 'Write the whole number of your wallet',
+	'the_request_was_sent_to' => 'The request was sent to',
+	'Courier' => 'Courier',
 ];

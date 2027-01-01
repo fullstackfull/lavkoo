@@ -23893,7 +23893,7 @@ return [
 	'go_on_with_it' => 'أكملها',
 	'all_wallets' => 'المحافظ الإلكترونية',
 	'choose_your_wallet' => 'اختر محفظتك',
-	'programme_instapay' => 'إنستاباي',
+	'programme_instapay' => 'إنستا باي',
 	'programme_fawry' => 'فوري',
 	'programme_basata' => 'بساطة',
 	'programme_paymob_kiosk' => 'أمان ومصاري',
@@ -23903,4 +23903,7 @@ return [
 	'you_agree_to_the_payment_in_your_wallet' => 'توافق على الدفع من محفظتك',
 	'you_pay_in_parts_once_the_company_has_agreed' => 'تدفع على أقساط بعد موافقة الشركة',
 	'pay_from_the_app_of_your_bank' => 'ادفع من تطبيقك',
+	'the_number_of_your_wallet' => 'رقم محفظتك',
+	'write_the_whole_number_of_your_wallet' => 'اكتب رقم محفظتك كاملًا',
+	'the_request_was_sent_to' => 'أُرسل الطلب إلى',
 ];

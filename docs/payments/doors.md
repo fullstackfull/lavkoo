@@ -1,6 +1,6 @@
 # Doors: how a customer and a seller see paying
 
-What the website's payment page, the API and the two apps show of `RoutesPayments::decide()`. The engine decides; the doors only show it, in its order, and ask it again at the start.
+What the website's payment page, the API and the two apps show of `ListsWaysToPay::list()`. The engine decides; the doors only show it, in its order, and ask it again at the start.
 
 ## Where things are
 
@@ -25,13 +25,16 @@ What the website's payment page, the API and the two apps show of `RoutesPayment
 - **Cash, the wallet and paying by hand** keep the rules they had until their gateway is governed in the market.
 - **Each way once.** Of one company one entry stands, two gateways that take nothing but the same cards are one, and from the second wallet on they stand under one name with their marks (`OfferedWays::eachOnce()`, `wallets()`; `kinds` and `text` in the answer to the app).
 - **The e-mail address** is asked for where the market says so: `customer_email` in the answer to the app is null, or says for which ways it is needed and which address is on record. What is typed is sent as `customer_email` and never written into the account. An app that sends none reads the server's refusal.
-- **One payment, one page.** Opening it again shows the same number or code. It asks the server how it stands, and nobody writes a PIN, a code of a bank or a picture of a screen there. Another form of the same payment ends the first before it opens (`giveInstead`).
+- **One payment, one page.** Opening it again shows the same number or code. It asks the server how it stands, and nobody writes a PIN, a code of a bank or a picture of a screen there. Another form of the same payment ends the first before it opens (`FormsOfAPayment`).
 - **Nothing private.** No account, assignment, reason or settlement is in any answer.
 - The config names `payment_options` only where the market is asked, so a new app on an old server stays with the lists of the config, and an installed app finds the same ways in both lists it reads.
 
-## What a connector gives the page
+## Ways, and what a connector gives the page
 
-`ShowsWhatToPayWith` says what is shown for an attempt. As shipped it is `WhatTheAttemptKeeps`, which reads four keys from `kept`; a connector, or the engine for all of them, writes them with `->keeping(WhatTheAttemptKeeps::toKeep($answer->shown))`. The `text` of a QR is what the QR says and not a picture, `endsAt` carries its offset, and the end is shown in the time of the market. Offering a request beside a QR needs an implementation of its own for `otherFormsOf` and `giveInstead`; until it is bound no second form is offered.
+- A way is shown and sent back by the name of the list (`instapay`, `pay_later:valu`). `StartAtTheDoor` finds it among what is offered now, puts the gateway behind it into the request and keeps `way` with the payment. A client never names an account, and a `way` it sends itself is not read.
+- `payment_plan` beside it is the plan as the list of plans gave it out. The engine reads its mark and asks the lender again before anything is sent; a plan that is gone or was for another sum starts nothing.
+- The page draws `Attempt::$shown`. The `text` of a QR is what the code says, or a picture: `data:image/png|jpeg|gif|webp`, or an https address whose path ends as a picture does. Any other address is drawn as a code. `endsAt` carries its offset and is shown in the time of the market.
+- A request instead of a QR, and back, is a new attempt (`FormsOfAPayment`). It is offered for InstaPay and, towards a request only, for a wallet, and only where the connector is an `EndsWhatWaits`. Where the first cannot be ended it stands, and the page says so. The address is never stored here; the page shows it masked.
 
 ## What was measured
 
@@ -47,8 +50,7 @@ The payment page drawn by the theme in a whole shop, the middle of 15 loads on t
 
 ## Open
 
-- An attempt that waits with an open number does not stop a second payment: whoever pays both has paid twice. The engine has to end the first at its provider before it opens the second, or count `WAITING` with a page among what nobody pays again.
-- A plan chosen under a price reaches the payment page as a hint only ("you looked at this one"). Carrying the plan itself and asking for a new yes when it changed needs a plan in the context and in the offer of the engine.
+- A plan chosen under a price reaches the payment page as a hint only. The start takes `payment_plan`; the list of plans to choose from on the payment page is of Plans.
 - In the window of the app the page opens in the language the shop speaks by itself: the language is not kept with the payment.
 
 - An attempt handed over to a gateway with a controller of its own, and given up by the customer, stays `WAITING` and is named on the payment page until the engine closes it: asked of Engine.

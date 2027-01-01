@@ -23997,4 +23997,7 @@ return [
 	'you_agree_to_the_payment_in_your_wallet' => 'Apruebas el pago en tu monedero',
 	'you_pay_in_parts_once_the_company_has_agreed' => 'Pagas a plazos cuando la empresa lo aprueba',
 	'pay_from_the_app_of_your_bank' => 'Paga desde tu app',
+	'the_number_of_your_wallet' => 'El número de tu monedero',
+	'write_the_whole_number_of_your_wallet' => 'Escribe el número completo de tu monedero',
+	'the_request_was_sent_to' => 'La solicitud se envió a',
 ];

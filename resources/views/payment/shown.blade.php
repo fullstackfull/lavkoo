@@ -49,7 +49,7 @@
         .sum { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 10px; color: var(--soft); font-size: 15px; }
         .sum b { color: var(--strong); font-size: 26px; line-height: 1.4; }
         .qr { justify-self: center; padding: 10px; border-radius: 22px; background: #fff; line-height: 0; }
-        .qr svg { width: min(232px, 62vw); height: auto; }
+        .qr :is(svg, img) { width: min(232px, 62vw); height: auto; }
         .code { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; border: 1.5px dashed var(--line); border-radius: 20px; background: var(--fill); }
         .code output { min-width: 0; color: var(--strong); font-size: clamp(22px, 7.4vw, 30px); font-weight: 700; letter-spacing: .04em; overflow-wrap: anywhere; }
         @media (max-width: 430px) { .code { justify-content: center; } .code output, .code button { flex: 1 0 100%; } }
@@ -95,6 +95,11 @@
                 @if ($qr)
                     <h2 class="beside">{{ translate('have_a_second_device_scan_from_it') }}</h2>
                     <div class="qr" role="img" aria-label="{{ translate('scan_to_pay') }}">{!! $qr !!}</div>
+                @elseif ($picture)
+                    <h2 class="beside">{{ translate('have_a_second_device_scan_from_it') }}</h2>
+                    <div class="qr"><img src="{{ $picture }}" alt="{{ translate('scan_to_pay') }}" width="232" height="232" referrerpolicy="no-referrer"></div>
+                @elseif ($sentTo)
+                    <p>{{ translate('the_request_was_sent_to') }} <bdi dir="ltr">{{ $sentTo }}</bdi></p>
                 @elseif ($shown->as === ShownToPay::CODE)
                     <div class="code"><output id="number" dir="ltr">{{ $shown->text }}</output><button type="button" data-copies="number" data-said="{{ translate('copied') }}">{{ translate('copy') }}</button></div>
                 @elseif ($link)
@@ -122,8 +127,8 @@
                     <input type="hidden" name="as" value="{{ ShownToPay::REQUEST_SENT }}">
                     <h2>{{ translate('pay_from_this_phone_with_a_request') }}</h2>
                     <div>
-                        <label for="address">{{ translate('your_address_at_the_app_you_pay_with') }}</label>
-                        <input type="text" id="address" name="address" value="{{ old('address') }}" dir="ltr" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="name@instapay" required maxlength="127" aria-describedby="secret">
+                        <label for="address">{{ translate($isToANumber ? 'the_number_of_your_wallet' : 'your_address_at_the_app_you_pay_with') }}</label>
+                        <input type="text" id="address" name="address" value="{{ old('address') }}" dir="ltr" inputmode="{{ $isToANumber ? 'tel' : 'email' }}" autocapitalize="none" autocomplete="off" spellcheck="false" @if (!$isToANumber) placeholder="name@instapay" @endif required maxlength="127" aria-describedby="secret">
                     </div>
                     @foreach ($errors->all() as $error)<p class="wrong" role="alert">{{ $error }}</p>@endforeach
                     <label class="agree"><input type="checkbox" name="agreed" value="1" required><span>{{ translate('i_agree_that_you_send_a_request_for_this_amount_to_this_address') }}</span></label>

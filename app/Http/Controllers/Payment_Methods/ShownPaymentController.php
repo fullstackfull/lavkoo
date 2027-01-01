@@ -3,15 +3,18 @@
 namespace App\Http\Controllers\Payment_Methods;
 
 use App\Enums\Payments\PaymentState;
+use App\Exceptions\PaymentIsStillDecidedException;
+use App\Exceptions\PaymentWayNotOfferedException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Payments\AnotherFormOfAPaymentRequest;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentRequest;
 use App\Services\Payments\ConcludesAGatewayReturn;
+use App\Services\Payments\Doors\Shown\FormsOfAPayment;
 use App\Services\Payments\Doors\Shown\PageOfAPayment;
-use App\Services\Payments\Doors\Shown\ShowsWhatToPayWith;
 use App\Services\Payments\Doors\WordsOfAPayment;
 use App\Services\Payments\Engine\Attempts\AsksTheProvider;
+use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Traits\Processor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +26,7 @@ final class ShownPaymentController extends Controller
 {
     use Processor;
 
-    public function __construct(private readonly AsksTheProvider $provider, private readonly ShowsWhatToPayWith $shown)
+    public function __construct(private readonly AsksTheProvider $provider, private readonly FormsOfAPayment $forms)
     {
     }
 
@@ -45,12 +48,16 @@ final class ShownPaymentController extends Controller
         $as = (string) $request->validated('as');
         // Asked first: what was paid a moment ago is not ended, and nothing is opened beside it.
         $known = $known->state->isUndecided() ? $this->provider->read(attemptId: $attempt, kind: 'return') : $known;
-        $stands = $known->state === PaymentState::WAITING && in_array($as, $this->shown->otherFormsOf($known), true)
-            ? $this->shown->giveInstead(attempt: $known, as: $as, address: $request->validated('address'))
-            : $known;
-        $back = redirect()->to(PageOfAPayment::addressOf($stands));
+        $back = redirect()->to(PageOfAPayment::addressOf($known));
+        if ($known->state !== PaymentState::WAITING || !in_array($as, $this->forms->othersOf($known), true)) {
+            return $back;
+        }
 
-        return $this->shown->shownOf($stands)?->as === $as ? $back : $back->with('error', translate('it_could_not_be_changed_what_you_see_here_still_stands'));
+        try {
+            return redirect()->to($this->forms->goOver(attempt: $known, address: $as === ShownToPay::REQUEST_SENT ? $request->validated('address') : null));
+        } catch (PaymentIsStillDecidedException|PaymentWayNotOfferedException) {
+            return $back->with('error', translate('it_could_not_be_changed_what_you_see_here_still_stands'));
+        }
     }
 
     /** The app closes its window on the page the shop ends every payment on. */

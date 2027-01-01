@@ -608,6 +608,7 @@ class PaymentController extends Controller
             return $refusal;
         }
 
+        $additionalData += $door->toKeep($request);
         $currency_code = $isChosenAtTheDoor
             ? app(GatewayCurrencySupport::class)->customersCurrencyCode($request)
             : app(GatewayCurrencySupport::class)->decideForRequest($request)->chargedIn();
@@ -798,6 +799,7 @@ class PaymentController extends Controller
             'business_name' => getWebConfig(name: 'company_name'),
             'business_logo' => getStorageImages(path: getWebConfig('company_web_logo'), type: 'shop'),
             'payment_mode' => $request->has('payment_platform') ? $request->payment_platform : 'web',
+            ...$door->toKeep($request),
         ];
 
         $customer = Helpers::getCustomerInformation($request);

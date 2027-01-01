@@ -3,6 +3,7 @@
 namespace Tests\Feature\PaymentEngine\Doors;
 
 use App\Enums\Payments\PaymentMethodKind;
+use App\Services\Payments\Engine\Contracts\ListsWaysToPay;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Contracts\RoutesPayments;
@@ -22,7 +23,7 @@ class TheWaysStandAsACustomerThinksOfThemTest extends DrawnPaymentPageTestCase
             ->knows('tap', 'Tap', PaymentMethodKind::CARD, PaymentMethodKind::APPLE_PAY)
             ->knows('orange_cash', 'Orange Cash', PaymentMethodKind::MOBILE_WALLET)
             ->knows('we_pay', 'WE Pay', PaymentMethodKind::MOBILE_WALLET);
-        foreach ([RoutesPayments::class, PaymentConnectors::class, PaymentAttempts::class] as $contract) {
+        foreach ([ListsWaysToPay::class, RoutesPayments::class, PaymentConnectors::class, PaymentAttempts::class] as $contract) {
             $this->app->instance($contract, $this->engine);
         }
     }

@@ -16672,4 +16672,7 @@ return [
 	'you_agree_to_the_payment_in_your_wallet' => 'आप अपने वॉलेट में भुगतान मंज़ूर करते हैं',
 	'you_pay_in_parts_once_the_company_has_agreed' => 'कंपनी की मंज़ूरी के बाद आप किस्तों में भुगतान करते हैं',
 	'pay_from_the_app_of_your_bank' => 'अपने ऐप से भुगतान करें',
+	'the_number_of_your_wallet' => 'आपके वॉलेट का नंबर',
+	'write_the_whole_number_of_your_wallet' => 'अपने वॉलेट का पूरा नंबर लिखें',
+	'the_request_was_sent_to' => 'अनुरोध यहाँ भेजा गया',
 ];

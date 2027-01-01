@@ -3,6 +3,7 @@
 namespace App\Services\Payments\Doors;
 
 use App\Enums\Payments\PaymentMethodKind;
+use App\Services\Payments\Engine\Data\ChosenWay;
 
 /** One way to pay as a customer may know it: no account, no owner, no reason and no settlement. */
 final readonly class WayToPay
@@ -10,7 +11,10 @@ final readonly class WayToPay
     /** The ways that are the shop's own, by the name its pages, its apps and its orders have always given them. */
     private const OWN = ['cash_on_delivery' => PaymentMethodKind::CASH_ON_DELIVERY, 'wallet' => PaymentMethodKind::SHOP_WALLET, 'offline_payment' => PaymentMethodKind::MANUAL_TRANSFER];
 
-    /** @param list<PaymentMethodKind> $kinds */
+    /**
+     * @param list<PaymentMethodKind> $kinds
+     * @param string|null $gateway whose account it is, and with it `way`, where the list names a way and not a gateway; neither leaves the server
+     */
     public function __construct(
         public string $key,
         public string $title,
@@ -18,6 +22,8 @@ final readonly class WayToPay
         public ?string $logo,
         public array $kinds,
         public bool $isDefault,
+        public ?string $gateway = null,
+        public ?ChosenWay $way = null,
     ) {
     }
 
@@ -36,6 +42,12 @@ final readonly class WayToPay
     public static function isTheShopsOwn(string $key): bool
     {
         return array_key_exists($key, self::OWN);
+    }
+
+    /** Whether a customer who sends this back chose a way, such as `instapay` or `pay_later:valu`, and no gateway by its own name. */
+    public static function isTheNameOfAWay(string $key): bool
+    {
+        return !self::isTheShopsOwn($key) && PaymentMethodKind::tryFrom(strstr($key, ':', before_needle: true) ?: $key) !== null;
     }
 
     public function isAWallet(): bool

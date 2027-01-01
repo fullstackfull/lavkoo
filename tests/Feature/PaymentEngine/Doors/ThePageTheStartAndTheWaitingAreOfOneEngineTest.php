@@ -2,13 +2,19 @@
 
 namespace Tests\Feature\PaymentEngine\Doors;
 
+use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
+use App\Models\PaymentAccountAssignment;
+use App\Models\PaymentAccountWay;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentRequest;
 use App\Services\Payments\Doors\StartAtTheDoor;
+use App\Services\Payments\Engine\Data\ChosenWay;
+use App\Services\Payments\Engine\Routing\PlanMark;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\Payments\BuildsPaymentEngineWorld;
 use Tests\Support\Payments\FakeConnector;
+use Tests\Support\Payments\FakeConnectorOfManyWays;
 use Tests\Support\PublicAnswers\WholeShop;
 
 /** The engine itself behind the page, with a provider that does not exist: what is shown is what starts, and what was started is what is waited for. */
@@ -83,6 +89,36 @@ class ThePageTheStartAndTheWaitingAreOfOneEngineTest extends DrawnPaymentPageTes
         $this->getJson(route('payment-waiting.state', ['payment' => $attempt->payment_request_id]))->assertExactJson(['state' => 'paid']);
     }
 
+    public function test_a_chosen_way_and_its_plan_reach_the_provider_and_the_plan_is_asked_about_again(): void
+    {
+        PaymentAttempt::query()->delete();
+        PaymentRequest::query()->delete();
+        $connector = new FakeConnectorOfManyWays(['methods' => PaymentMethodKind::cases()]);
+        $this->connectors($connector);
+        PaymentAccountWay::query()->delete();
+        $assignment = PaymentAccountAssignment::query()->where('market', 'EG')->where('gateway', FakeConnector::KEY)->sole();
+        $assignment->forceFill(['methods' => ['instapay', 'pay_later']])->save();
+        foreach (['instapay' => '', 'pay_later' => 'valu'] as $kind => $programme) {
+            PaymentAccountWay::query()->create([...$assignment->only(['account_id', 'market', 'company_id', 'currency']), 'kind' => $kind, 'programme' => $programme, 'pays' => true, 'shows' => true]);
+        }
+        $page = $this->payingIn('EG', 'sa');
+        $this->assertContains('instapay', $this->waysOn($page));
+        $this->assertContains('pay_later:valu', $this->waysOn($page));
+        $this->assertNotContains(FakeConnector::KEY, $this->waysOn($page));
+
+        $offered = $this->page('EG')->viewData('waysHere');
+        $context = $offered->context;
+        $plan = app(PlanMark::class)->onto(plan: '12', accountId: $assignment->account_id, context: $context, way: new ChosenWay(kind: PaymentMethodKind::PAY_LATER, programme: 'valu'));
+        $this->start(seen: $offered->seen(), way: 'pay_later:valu', plan: $plan . 'x');
+        $this->assertSame(0, PaymentAttempt::query()->count(), 'a plan nobody gave out starts nothing');
+
+        $this->start(seen: $offered->seen(), way: 'pay_later:valu', plan: $plan);
+        $attempt = PaymentAttempt::query()->sole();
+        $this->assertSame([FakeConnector::KEY, 'pay_later', 'valu', '12'], [$attempt->gateway, $attempt->way, $attempt->programme, $attempt->plan]);
+        $this->get(route('payments.attempt.start', ['attempt' => $attempt->id]));
+        $this->assertSame([PaymentState::FAILED, 0], [$attempt->refresh()->state, $connector->provider->timesCalled('start')], 'the lender no longer offers it');
+    }
+
     private function page(string $market): TestResponse
     {
         $this->app->forgetScopedInstances();
@@ -90,12 +126,12 @@ class ThePageTheStartAndTheWaitingAreOfOneEngineTest extends DrawnPaymentPageTes
         return $this->get('/checkout-payment?storefront=' . $market)->assertOk();
     }
 
-    private function start(string $seen): TestResponse
+    private function start(string $seen, string $way = FakeConnector::KEY, ?string $plan = null): TestResponse
     {
         $this->app->forgetScopedInstances();
 
         return $this->post(route('customer.web-payment-request', ['storefront' => 'EG']), [
-            'payment_method' => FakeConnector::KEY, 'payment_platform' => 'web', StartAtTheDoor::SEEN => $seen,
+            'payment_method' => $way, 'payment_platform' => 'web', StartAtTheDoor::SEEN => $seen, StartAtTheDoor::PLAN => $plan,
         ]);
     }
 }

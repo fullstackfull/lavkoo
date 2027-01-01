@@ -12,6 +12,7 @@ use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Data\PaymentContext;
+use App\Services\Payments\Engine\StartsAPayment;
 use App\Services\Payments\PaymentStartRefused;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
@@ -27,6 +28,11 @@ final readonly class StartAtTheDoor
 {
     /** What the customer had in front of them, sent back with their choice ({@see OfferedWays::seen()}). An older app sends none and is not asked. */
     public const SEEN = 'payment_seen';
+
+    /** The plan of a way that is paid in parts, as the list of plans gave it out. It is asked about again before anything is sent. */
+    public const PLAN = 'payment_plan';
+
+    private const CHOSEN = 'way_chosen_at_the_door';
 
     public function __construct(
         private WaysToPayHere $ways,
@@ -196,9 +202,35 @@ final readonly class StartAtTheDoor
             return null;
         }
 
-        return $this->refusalOfAnotherSum(request: $request, offered: $offered, route: $route) ?? ($offered->has($this->keyOf((string) $request['payment_method']))
+        $chosen = $offered->named($this->keyOf((string) $request['payment_method']));
+        $refusal = $this->refusalOfAnotherSum(request: $request, offered: $offered, route: $route) ?? ($chosen !== null
             ? null
             : $this->refused(offered: $offered, code: PaymentWayNotOfferedException::CODE, message: translate('this_payment_method_is_not_available_for_this_order'), route: $route));
+        if ($refusal === null && $chosen->way !== null) {
+            $this->settle(request: $request, chosen: $chosen);
+        }
+
+        return $refusal;
+    }
+
+    /** From here on the request names the gateway whose account was chosen for the way, as every door that starts a payment reads it. */
+    private function settle(Request $request, WayToPay $chosen): void
+    {
+        $request->merge(['payment_method' => $chosen->gateway]);
+        $request->attributes->set(self::CHOSEN, $chosen->way);
+    }
+
+    /** @return array<string, array<string, string>> what a door keeps with the payment of the way that was chosen, read by {@see StartsAPayment} */
+    public function toKeep(Request $request): array
+    {
+        $way = $request->attributes->get(self::CHOSEN);
+        $plan = $request[self::PLAN];
+
+        return $way === null ? [] : [StartsAPayment::WAY => array_filter([
+            'kind' => $way->kind->value,
+            'programme' => $way->programme,
+            'plan' => is_string($plan) ? $plan : null,
+        ], filled(...))];
     }
 
     private function refusalOfAnotherSum(Request $request, OfferedWays $offered, string $route): ?PaymentStartRefused
