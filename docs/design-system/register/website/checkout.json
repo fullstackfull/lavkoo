@@ -36,7 +36,7 @@
             "customer.web-payment-request",
             "offline-payment-checkout-complete"
         ],
-        "fields": 5,
+        "fields": 6,
         "old look": 0,
         "state": "composed",
         "composed": "Every way to pay is a plate with its mark and one sentence, what the chosen one needs unfolds under it, and the button of the page says what will happen and how much; the address and the way of sending lie folded below."
