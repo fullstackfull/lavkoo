@@ -19,6 +19,7 @@ use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Data\ShopEvent;
 use App\Services\Odoo\Data\WriteAnswer;
+use App\Services\Odoo\Engine\AlreadyTied;
 use RuntimeException;
 
 /**
@@ -164,7 +165,7 @@ final class TradeWorld implements LinkBook, NamesReferences, PolicyBook, ReadsOd
         $key = $this->key(scope: $scope, local: $local, model: $remote->model);
         $there = $this->localOf(scope: $scope, remote: $remote, type: $local->type);
         if ((isset($this->links[$key]) && $this->links[$key]['remote'] != $remote) || ($there !== null && [$there->id, $there->line] !== [$local->id, $local->line])) {
-            throw new RuntimeException("A second tie of {$key} is refused.");
+            throw new AlreadyTied(local: $local, remote: $remote);
         }
         $this->links[$key] = ['remote' => $remote, 'agreed' => $agreed + ($this->links[$key]['agreed'] ?? []), 'local' => new LocalRef(type: $local->type, id: $local->id, line: $local->line)];
     }

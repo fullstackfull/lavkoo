@@ -18,7 +18,7 @@ use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Engine\HearingRun;
 use App\Services\Odoo\Engine\PreviewRun;
 use App\Services\Odoo\Engine\TellingRun;
-use App\Services\Odoo\Trade\Catalogue\TellsCatalogue;
+use App\Services\Odoo\Trade\Questions\AnswersTradeQuestions;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -140,6 +140,24 @@ class OnATestOdooTest extends TestCase
         $this->hearAll();
         $this->assertSame($template, $this->remote('product.template', 1));
         $this->assertSame(750, (int) DB::table('products')->value('weight_grams'));
+    }
+
+    public function test_a_person_ties_what_no_code_names_and_then_says_which_value_stands(): void
+    {
+        $category = $this->ask('product.category', 'search_read', ['domain' => [], 'fields' => ['id'], 'limit' => 1])[0]['id'];
+        $template = $this->ask('product.template', 'create', ['vals_list' => [['name' => "Hand {$this->run}", 'default_code' => "H-{$this->run}", 'categ_id' => $category, 'weight' => 0.5]]])[0];
+        $this->lamp(extra: ['code' => "OURS-{$this->run}", 'weight_grams' => 900]);
+        $this->hearAll();
+        $answers = app(AnswersTradeQuestions::class);
+        $question = TradeQuestion::where(['model' => 'product.template', 'remote_id' => $template])->sole();
+
+        $this->assertNull($answers->tie(scope: $this->scope, question: $question, seen: $question->fingerprint, target: 1, adminId: 1));
+        $this->hearAll();
+        $conflict = TradeQuestion::where(['model' => 'product.template', 'remote_id' => $template, 'kind' => 'conflict'])->sole();
+        $this->assertSame(['shop' => '0.9', 'odoo' => '0.5'], array_map(static fn (string $value): string => rtrim($value, '0'), array_intersect_key($conflict->details['fields']['weight'], ['shop' => 1, 'odoo' => 1])));
+        $answers->choose(scope: $this->scope, question: $conflict, seen: $conflict->fingerprint, sides: array_fill_keys(array_keys($conflict->details['fields']), 'odoo'), adminId: 1);
+        $this->hearAll();
+        $this->assertSame(500, (int) DB::table('products')->value('weight_grams'));
     }
 
     public function test_customers_addresses_and_suppliers(): void

@@ -52,7 +52,7 @@ final readonly class OdooTemplates
     public function variants(OdooScope $scope, int $template): array
     {
         return iterator_to_array($this->odoo->all(scope: $scope, model: self::VARIANT, where: [['product_tmpl_id', '=', $template], self::EVEN_ARCHIVED], fields: [
-            'default_code', 'barcode', 'active', 'product_template_attribute_value_ids', 'product_tmpl_id',
+            'display_name', 'default_code', 'barcode', 'active', 'product_template_attribute_value_ids', 'product_tmpl_id',
         ]), false);
     }
 

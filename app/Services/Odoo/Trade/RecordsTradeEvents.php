@@ -103,6 +103,29 @@ final readonly class RecordsTradeEvents
         }
     }
 
+    /** A person decided something about a record of ours, so it is told as if it had changed. */
+    public function tellAgain(OdooDomain $domain, LocalRef $of): void
+    {
+        if ($of->type === 'product') {
+            $product = Product::withoutGlobalScopes()->find($of->id);
+            if ($product !== null) {
+                $this->recordProduct(domain: $domain, name: $domain === OdooDomain::Prices ? TellsPrices::CHANGED : TellsCatalogue::PRODUCT_CHANGED, product: $product);
+            }
+
+            return;
+        }
+        $name = match ($of->type) {
+            'category' => TellsCatalogue::CATEGORY_CHANGED,
+            'customer' => TellsPartners::CUSTOMER_CHANGED,
+            'customer_address' => TellsPartners::ADDRESS_CHANGED,
+            'supplier' => TellsPartners::SUPPLIER_CHANGED,
+            default => null,
+        };
+        if ($name !== null) {
+            $this->recordInEveryScope(domain: $domain, name: $name, type: $of->type, id: $of->id);
+        }
+    }
+
     /** @param string|null $version what makes this telling one; a save is always a new one, for A that became B and A again was told twice */
     public function recordProduct(OdooDomain $domain, string $name, Product $product, ?string $version = null): void
     {

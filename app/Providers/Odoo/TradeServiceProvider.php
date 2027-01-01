@@ -6,7 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ShippingAddress;
 use App\Models\Supplier;
-use App\Models\User as Customer;
+use App\Models\User as ShopUser;
 use App\Services\Odoo\Trade\Catalogue\HearsCategories;
 use App\Services\Odoo\Trade\Catalogue\HearsPackagings;
 use App\Services\Odoo\Trade\Catalogue\HearsTemplates;
@@ -47,9 +47,9 @@ class TradeServiceProvider extends ServiceProvider
         Product::saved(static fn (Product $product) => app(RecordsTradeEvents::class)->productSaved($product));
         Product::deleted(static fn (Product $product) => app(RecordsTradeEvents::class)->productDeleted($product));
         Category::updated(static fn (Category $category) => app(RecordsTradeEvents::class)->categorySaved($category));
-        foreach ([Customer::class, User::class] as $customer) {
-            $customer::saved(static fn (Customer|User $changed) => app(RecordsTradeEvents::class)->customerSaved($changed));
-            $customer::deleted(static fn (Customer|User $gone) => app(RecordsTradeEvents::class)->customerDeleted($gone));
+        foreach ([ShopUser::class, User::class] as $customer) {
+            $customer::saved(static fn (ShopUser|User $changed) => app(RecordsTradeEvents::class)->customerSaved($changed));
+            $customer::deleted(static fn (ShopUser|User $gone) => app(RecordsTradeEvents::class)->customerDeleted($gone));
         }
         ShippingAddress::saved(static fn (ShippingAddress $address) => app(RecordsTradeEvents::class)->addressSaved($address));
         Supplier::saved(static fn (Supplier $supplier) => app(RecordsTradeEvents::class)->supplierSaved($supplier));
