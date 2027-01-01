@@ -151,7 +151,8 @@ class DirectCompanies
         if ($reasons !== []) {
             throw DirectRefusal::saying(...$reasons);
         }
-        if ($cash > 0 && $road?->mostCash !== null && $cash > (float) $road->mostCash) {
+        $limits = array_filter([$road?->mostCash, config('fulfillment.providers.' . $account->provider->code() . '.most_cash')], is_numeric(...));
+        if ($limits !== [] && $cash > (float) min($limits)) {
             throw DirectRefusal::because('direct_cash_is_over_the_limit');
         }
     }

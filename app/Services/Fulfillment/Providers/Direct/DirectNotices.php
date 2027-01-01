@@ -38,7 +38,7 @@ class DirectNotices
     {
         $account = $this->companies->withPublicKey($publicKey);
 
-        return $account !== null && $account->hasSecret(DirectCompanies::WEBHOOK_KEY) && $this->companies->isOpen($account, CarrierOperation::ReceiveEvents) ? $account : null;
+        return $account !== null && $account->hasSecret(DirectCompanies::WEBHOOK_KEY) && $this->listening($account) !== [] ? $account : null;
     }
 
     /**
@@ -47,7 +47,7 @@ class DirectNotices
      */
     public function mayComeFrom(ProviderConfig $account, string $authorization): bool
     {
-        return ($authorization === '' && in_array(DirectService::Fulfilment->value, array_map(static fn (ProviderConfig $one): string => $one->string('service'), $this->companies->servicesIn($account)), true)) || hash_equals((string) $account->secret(DirectCompanies::WEBHOOK_KEY), $authorization);
+        return ($authorization === '' && in_array(DirectService::Fulfilment, $this->listening($account), true)) || hash_equals((string) $account->secret(DirectCompanies::WEBHOOK_KEY), $authorization);
     }
 
     /** @param array<string, mixed> $body @return string|null kept, repeated, unknown, or null where the message names nothing */
@@ -140,6 +140,12 @@ class DirectNotices
         }
 
         return $this->tracker->applyProviderStatus($shipment->id, $status, $seen->observedAt, 'webhook', $seen->providerStatus);
+    }
+
+    /** @return list<DirectService> the services of the account whose messages are taken now */
+    private function listening(ProviderConfig $account): array
+    {
+        return array_map(DirectCompanies::serviceOf(...), array_values(array_filter($this->companies->servicesIn($account), fn (ProviderConfig $one): bool => $this->companies->isOpen($one, CarrierOperation::ReceiveEvents))));
     }
 
     /** @param list<string> $numbers */

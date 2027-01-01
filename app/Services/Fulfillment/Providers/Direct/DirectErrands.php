@@ -48,7 +48,7 @@ class DirectErrands
             throw DirectRefusal::because('direct_company_has_no_such_errand');
         }
         $this->companies->mustBeOpen($account, $operation);
-        $this->companies->mustBook($account);
+        $this->companies->mustBook($account, to: $account->country, cash: $cash);
         $refusal = $desk->cannotRun($kind, $parcel);
         if ($refusal !== null) {
             throw DirectRefusal::because($refusal);

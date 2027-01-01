@@ -70,11 +70,12 @@ enum BostaOperation: string implements CompanyOperation
     public function operation(): ?CarrierOperation
     {
         return match ($this) {
-            // What became of something already sent must stay answerable whatever is shut after it left.
+            // What became of something already sent is asked under following, booking and cancelling alike: one of them is enough.
             self::FindDeliveries, self::ViewDelivery, self::FindOrders, self::ViewOrder, self::FindPickups => null,
             // Both are also what a person's "check the connection" asks.
             self::Locations, self::Products => null,
-            self::CreateDelivery => CarrierOperation::BookParcel,
+            // A delivery, a return, an exchange and a cash collection are one request with four types. Which of them is open is asked before it is written.
+            self::CreateDelivery => null,
             self::CreateOrder => CarrierOperation::OrderPreparing,
             self::TerminateDelivery, self::CancelOrder => CarrierOperation::CancelParcel,
             self::Labels => CarrierOperation::ReadLabel,

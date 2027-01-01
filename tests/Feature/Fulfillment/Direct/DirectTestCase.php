@@ -66,33 +66,33 @@ abstract class DirectTestCase extends FulfillmentTestCase
     }
 
     /** @param list<CarrierOperation>|null $open everything where it is not said */
-    protected function bostaShipping(string $key = 'sim-shipping-key', ?array $open = null, array $settings = []): OpenedAccount
+    protected function bostaShipping(string $key = 'sim-shipping-key', ?array $open = null, array $settings = [], array $secrets = []): OpenedAccount
     {
         $this->bosta->account(BostaSimulator::SHIPPING, $key);
 
-        return $this->opened(BostaConnector::CODE, DirectService::Shipping, ['shipping_key' => $key], $open, $settings);
+        return $this->opened(BostaConnector::CODE, DirectService::Shipping, ['shipping_key' => $key] + $secrets, $open, $settings);
     }
 
     /** @param list<CarrierOperation>|null $open @param array<string, int> $stock free units by SKU */
-    protected function bostaWarehouse(string $key = 'sim-warehouse-key', ?array $open = null, array $settings = [], array $stock = ['SKU1' => 10]): OpenedAccount
+    protected function bostaWarehouse(string $key = 'sim-warehouse-key', ?array $open = null, array $settings = [], array $stock = ['SKU1' => 10], array $secrets = []): OpenedAccount
     {
         $this->bosta->account(BostaSimulator::FULFILMENT, $key);
         foreach ($stock as $sku => $free) {
             $this->bosta->product($key, $sku, ['availableQuantity' => $free, 'quantityOnHand' => $free + 1, 'quantityReserved' => 1]);
         }
 
-        return $this->opened(BostaConnector::CODE, DirectService::Fulfilment, ['fulfilment_key' => $key], $open, $settings);
+        return $this->opened(BostaConnector::CODE, DirectService::Fulfilment, ['fulfilment_key' => $key] + $secrets, $open, $settings);
     }
 
     /** @param list<CarrierOperation>|null $open @param array<string, int> $stock */
-    protected function flextock(string $user = 'sim-user', ?array $open = null, array $settings = [], array $stock = ['SKU1' => 10]): OpenedAccount
+    protected function flextock(string $user = 'sim-user', ?array $open = null, array $settings = [], array $stock = ['SKU1' => 10], array $secrets = []): OpenedAccount
     {
         $this->flextock->account($user);
         foreach ($stock as $sku => $free) {
             $this->flextock->product($user, $sku, $free, damaged: 2);
         }
 
-        return $this->opened(FlextockConnector::CODE, DirectService::Fulfilment, ['username' => $user, 'password' => 'sim-pass', 'key' => 'sim-key'], $open, $settings + ['delivery_by' => 'company']);
+        return $this->opened(FlextockConnector::CODE, DirectService::Fulfilment, ['username' => $user, 'password' => 'sim-pass', 'key' => 'sim-key'] + $secrets, $open, $settings + ['delivery_by' => 'company']);
     }
 
     protected function configOf(OpenedAccount $account): ProviderConfig
@@ -204,6 +204,11 @@ abstract class DirectTestCase extends FulfillmentTestCase
         $this->serviceOpened($account = new OpenedAccount(provider: $provider, id: $id, service: $service), $open);
 
         return $account;
+    }
+
+    protected function closes(OpenedAccount $account, CarrierOperation $operation): void
+    {
+        app(WhatAnAccountMayDo::class)->setMode(new AccountOfACompany(provider: $account->provider, id: $account->id), $operation, OperationMode::Closed, $account->service->value);
     }
 
     /** @param list<CarrierOperation>|null $open */

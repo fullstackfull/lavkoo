@@ -70,7 +70,10 @@ class DirectStockBook
             ->where('direct_parcels.carrier_account_id', $accountId)->where('direct_parcel_units.company_sku', $sku)
             ->where('provider_fulfillments.status', '!=', 'cancelled')
             ->when($except !== null, static fn ($others) => $others->where('direct_parcels.provider_fulfillment_id', '!=', $except))
-            ->where(static fn ($others) => $others->where('direct_parcels.state', '!=', DirectParcel::MADE)->orWhere('direct_parcels.updated_at', '>=', $readAt)->where('direct_parcels.created_at', '>=', $readAt))
+            ->where(static fn ($others) => $others->where('direct_parcels.state', DirectParcel::ASKED)
+                // Of two that both wait the one made first goes first: counted against each other, neither would ever go.
+                ->orWhere(static fn ($waiting) => $waiting->where('direct_parcels.state', DirectParcel::NONE)->when($except !== null, static fn ($earlier) => $earlier->where('direct_parcels.provider_fulfillment_id', '<', $except)))
+                ->orWhere(static fn ($made) => $made->where('direct_parcels.state', DirectParcel::MADE)->where('provider_fulfillments.submitted_at', '>=', $readAt)))
             ->sum(DB::raw('direct_parcel_units.quantity'));
     }
 }

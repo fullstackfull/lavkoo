@@ -8,23 +8,32 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /** The last one made is the last in this list: `DirectSchema` asks for it. */
-    private const TABLES = [
-        'direct_parcels' => 'parcels', 'direct_parcel_units' => 'parcelUnits', 'direct_errands' => 'errands', 'direct_errand_units' => 'errandUnits', 'direct_goods' => 'goods',
-        'direct_stock' => 'stock', 'direct_places' => 'places', 'direct_notices' => 'notices', 'direct_pickups' => 'pickups', 'direct_money_lines' => 'moneyLines',
-    ];
-
     public function up(): void
     {
-        foreach (self::TABLES as $name => $columns) {
-            if (!Schema::hasTable($name)) {
-                Schema::create($name, fn (Blueprint $table) => $this->{$columns}($table));
-            }
-        }
+        Schema::hasTable('direct_parcels') || Schema::create('direct_parcels', $this->parcels(...));
+        Schema::hasTable('direct_parcel_units') || Schema::create('direct_parcel_units', $this->parcelUnits(...));
+        Schema::hasTable('direct_errands') || Schema::create('direct_errands', $this->errands(...));
+        Schema::hasTable('direct_errand_units') || Schema::create('direct_errand_units', $this->errandUnits(...));
+        Schema::hasTable('direct_goods') || Schema::create('direct_goods', $this->goods(...));
+        Schema::hasTable('direct_stock') || Schema::create('direct_stock', $this->stock(...));
+        Schema::hasTable('direct_places') || Schema::create('direct_places', $this->places(...));
+        Schema::hasTable('direct_notices') || Schema::create('direct_notices', $this->notices(...));
+        Schema::hasTable('direct_pickups') || Schema::create('direct_pickups', $this->pickups(...));
+        Schema::hasTable('direct_money_lines') || Schema::create('direct_money_lines', $this->moneyLines(...));
     }
 
     public function down(): void
     {
-        array_map(Schema::dropIfExists(...), array_reverse(array_keys(self::TABLES)));
+        Schema::dropIfExists('direct_money_lines');
+        Schema::dropIfExists('direct_pickups');
+        Schema::dropIfExists('direct_notices');
+        Schema::dropIfExists('direct_places');
+        Schema::dropIfExists('direct_stock');
+        Schema::dropIfExists('direct_goods');
+        Schema::dropIfExists('direct_errand_units');
+        Schema::dropIfExists('direct_errands');
+        Schema::dropIfExists('direct_parcel_units');
+        Schema::dropIfExists('direct_parcels');
     }
 
     private function parcels(Blueprint $table): void
