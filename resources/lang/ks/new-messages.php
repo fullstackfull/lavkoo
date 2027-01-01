@@ -23845,6 +23845,7 @@ return [
 	'expense_odoo_tax_does_not_come_back' => 'الضريبة المختارة في أودو تُسجَّل ضمن التكلفة ولا تُسترد. اختر ضريبة لها حساب خاص.',
 	'expense_odoo_that_is_another_document' => 'هذا مستند آخر: النوع أو الشركة أو العملة أو المبلغ مختلف، أو هو مربوط من قبل.',
 	'expense_odoo_that_number_is_there_already' => 'في Odoo فاتورة لهذا المورد بالرقم :number. اربط المصروف بها، فلا تُنشأ فاتورة ثانية.',
+	'expense_its_costs_stand_in_odoo' => 'تكاليف هذه الفاتورة مسجّلة في Odoo كقيود بالفعل، وإضافة فاتورة إلى جانبها تحسبها مرتين.',
 	'expense_odoo_tie_the_bank_entry' => 'هذا يُربط بحركة البنك الموجودة في Odoo، ولا يُنشأ له مستند جديد.',
 	'expense_paper_between_companies_after_approval' => 'تُكتب الورقة بين الشركتين مرة واحدة وبعد الموافقة.',
 	'expense_paper_is_a_picture_or_pdf' => 'الورقة صورة أو ملف PDF حتى 10 ميجابايت.',

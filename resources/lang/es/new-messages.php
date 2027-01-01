@@ -23946,6 +23946,7 @@ return [
 	'expense_odoo_tax_does_not_come_back' => 'El impuesto elegido se registra en Odoo como parte del coste y no se recupera. Elige un impuesto con cuenta propia.',
 	'expense_odoo_that_is_another_document' => 'Es otro documento: difiere el tipo, la empresa, la moneda o el importe, o ya está vinculado.',
 	'expense_odoo_that_number_is_there_already' => 'Odoo ya tiene una factura de este proveedor con el número :number. Vincula el gasto a ella; no se crea otra.',
+	'expense_its_costs_stand_in_odoo' => 'Los costes de esta factura ya están en Odoo como asientos. Una factura a su lado los contaría dos veces.',
 	'expense_odoo_tie_the_bank_entry' => 'Se vincula al movimiento bancario que ya está en Odoo. No se crea otro documento.',
 	'expense_paper_between_companies_after_approval' => 'El documento entre empresas se registra una vez, tras la aprobación.',
 	'expense_paper_is_a_picture_or_pdf' => 'Un documento es una imagen o un PDF de hasta 10 MB.',

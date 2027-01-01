@@ -27412,6 +27412,7 @@ return [
 	'expense_odoo_tax_does_not_come_back' => 'The chosen tax is booked in Odoo as part of the cost and does not come back. Choose a tax with an account of its own.',
 	'expense_odoo_that_is_another_document' => 'That is another document: its kind, company, currency or amount differs, or it is already tied.',
 	'expense_odoo_that_number_is_there_already' => 'A bill of this supplier with the number :number is in Odoo already. Tie the expense to it; no second one is made.',
+	'expense_its_costs_stand_in_odoo' => 'The costs of this bill stand in Odoo as entries already. A bill beside them would count them twice.',
 	'expense_odoo_tie_the_bank_entry' => 'This is tied to the bank entry that stands in Odoo. No new document is made for it.',
 	'expense_paper_between_companies_after_approval' => 'The paper between the companies is written once, after approval.',
 	'expense_paper_is_a_picture_or_pdf' => 'A paper is a picture or a PDF, up to 10 MB.',

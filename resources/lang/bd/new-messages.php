@@ -16768,6 +16768,7 @@ return [
 	'expense_odoo_tax_does_not_come_back' => 'বেছে নেওয়া কর Odoo-তে খরচের অংশ হয় এবং ফেরত আসে না। নিজস্ব হিসাব আছে এমন কর বেছে নিন।',
 	'expense_odoo_that_is_another_document' => 'এটি অন্য নথি: ধরন, কোম্পানি, মুদ্রা বা অঙ্ক আলাদা, অথবা আগে থেকে যুক্ত।',
 	'expense_odoo_that_number_is_there_already' => 'এই সরবরাহকারীর :number নম্বরের বিল Odoo-তে আগে থেকেই আছে। খরচটি সেটির সঙ্গে যুক্ত করুন; দ্বিতীয়টি তৈরি হয় না।',
+	'expense_its_costs_stand_in_odoo' => 'এই বিলের খরচগুলি আগে থেকেই Odoo-তে এন্ট্রি হিসেবে আছে। পাশে একটি বিল থাকলে সেগুলি দুবার গোনা হবে।',
 	'expense_odoo_tie_the_bank_entry' => 'এটি Odoo-র ব্যাংক এন্ট্রির সঙ্গে যুক্ত হয়। নতুন নথি তৈরি হয় না।',
 	'expense_paper_between_companies_after_approval' => 'কোম্পানির মধ্যকার কাগজ অনুমোদনের পর একবারই লেখা হয়।',
 	'expense_paper_is_a_picture_or_pdf' => 'কাগজ হবে ছবি বা PDF, সর্বোচ্চ 10 MB।',

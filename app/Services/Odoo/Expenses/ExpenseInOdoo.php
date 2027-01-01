@@ -46,6 +46,7 @@ final readonly class ExpenseInOdoo
         private ExpensePapers $papers,
         private NamesReferences $references,
         private ExpenseTaxes $taxes,
+        private CostsOfABill $costs,
     ) {
     }
 
@@ -125,6 +126,10 @@ final readonly class ExpenseInOdoo
         if (in_array($expense->nature, [ExpenseNature::Transfer, ExpenseNature::Advance], true) || $expense->document_type === ExpenseDocument::BankDeduction) {
             // The money moved in the bank and the bank statement of Odoo says so already: it is tied to that entry, and no second one is made.
             throw new ExpenseRefusedException(reason: 'expense_odoo_tie_the_bank_entry');
+        }
+
+        if ($this->costs->areToldAsEntries($expense)) {
+            throw new ExpenseRefusedException(reason: 'expense_its_costs_stand_in_odoo');
         }
 
         return $expense->isPaidByAnEmployee() ? $this->employeeExpense(scope: $scope, expense: $expense) : $this->supplierBill(scope: $scope, expense: $expense);

@@ -16619,6 +16619,7 @@ return [
 	'expense_odoo_tax_does_not_come_back' => 'चुना गया कर Odoo में लागत का हिस्सा बनता है और वापस नहीं मिलता। अपने खाते वाला कर चुनें।',
 	'expense_odoo_that_is_another_document' => 'यह दूसरा दस्तावेज़ है: प्रकार, कंपनी, मुद्रा या रकम अलग है, या पहले से जुड़ा है।',
 	'expense_odoo_that_number_is_there_already' => 'इस सप्लायर का :number नंबर वाला बिल Odoo में पहले से है। खर्च को उसी से जोड़ें; दूसरा नहीं बनाया जाता।',
+	'expense_its_costs_stand_in_odoo' => 'इस बिल की लागतें Odoo में पहले से प्रविष्टियों के रूप में हैं। उनके साथ एक बिल उन्हें दो बार गिन देगा।',
 	'expense_odoo_tie_the_bank_entry' => 'इसे Odoo की बैंक प्रविष्टि से जोड़ा जाता है। नया दस्तावेज़ नहीं बनता।',
 	'expense_paper_between_companies_after_approval' => 'कंपनियों के बीच का कागज़ मंज़ूरी के बाद एक ही बार लिखा जाता है।',
 	'expense_paper_is_a_picture_or_pdf' => 'कागज़ तस्वीर या PDF हो, 10 MB तक।',

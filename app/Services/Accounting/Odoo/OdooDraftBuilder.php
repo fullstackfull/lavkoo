@@ -6,6 +6,7 @@ use App\Enums\OperationalCosts\CostState;
 use App\Models\OdooAccountMapping;
 use App\Models\OperationalCostEntry;
 use App\Services\Odoo\Documents\Choices\CostOfGoods;
+use App\Services\Odoo\Expenses\CostsOfABill;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Settings\NameOfTheShop;
 
@@ -56,6 +57,7 @@ class OdooDraftBuilder
         private readonly OdooAccountMap $map,
         private readonly OdooUndoLinks $undoLinks,
         private readonly CostOfGoods $costOfGoods,
+        private readonly CostsOfABill $costsOfABill,
     ) {
     }
 
@@ -186,6 +188,9 @@ class OdooDraftBuilder
         }
         if ($this->costOfGoods->isBookedByTheStock(component: $entry->cost_component, legalEntityId: $legalEntityId)) {
             $refusals[] = 'cost_of_goods_is_booked_by_the_stock_of_odoo';
+        }
+        if ($this->costsOfABill->isToldAsABill($entry)) {
+            $refusals[] = 'cost_is_in_the_bill_of_an_expense';
         }
 
         return $refusals;
