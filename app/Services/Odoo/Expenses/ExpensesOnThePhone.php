@@ -33,6 +33,7 @@ final readonly class ExpensesOnThePhone
         private ExpenseAccess $access,
         private ExpenseApprovals $approvals,
         private ExpenseBook $book,
+        private ExpenseChoices $choices,
         private ExpenseDesk $desk,
         private ExpenseMoney $money,
         private ExpensePapers $papers,
@@ -67,7 +68,7 @@ final readonly class ExpensesOnThePhone
             'may' => array_map(fn (ExpenseAbility $ability): bool => $this->access->mayIn(admin: $admin, ability: $ability, country: $country), [
                 'enter' => ExpenseAbility::Enter, 'read_all' => ExpenseAbility::ReadAll, 'approve' => ExpenseAbility::Approve, 'pay' => ExpenseAbility::Pay,
             ]),
-            'categories' => self::offered(ExpenseCategory::cases()),
+            'categories' => self::offered($this->choices->categoriesFor(admin: $admin, country: $country)),
             'natures' => self::offered(ExpenseNature::cases()),
             'documents' => self::offered(ExpenseDocument::cases()),
         ];

@@ -190,6 +190,9 @@ class TheCentreTest extends AdminPagesTestCase
         $this->get($this->to('streams.show', $row->id))->assertOk()
             ->assertSeeInOrder([translate('odoo_what_a_first_reading_would_do'), translate('odoo_would_be_made'), '1', translate('odoo_i_saw_it_begin')])->assertSee(translate('odoo_would_be_refused'));
         $this->assertSame(0, OdooHeard::query()->count(), 'a preview takes nothing in');
+        $policy = OdooPolicy::query()->sole();
+        $policy->update(['preview' => ['not_there' => ['product.packaging']] + $policy->preview]);
+        $this->get($this->to('streams.show', $row->id))->assertOk()->assertSeeInOrder([translate('odoo_this_release_has_not'), 'product.packaging']);
         $this->press('streams.accept', [$row->id, 'partners']);
         $this->assertNotNull(OdooPolicy::query()->sole()->previewed_at);
 
@@ -253,14 +256,14 @@ class TheCentreTest extends AdminPagesTestCase
         $scope = $this->openOdooScope($this->odooEngineConnection());
         $remote = $this->odoo->put('res.partner', ['name' => 'Their customer', 'company_id' => 1]);
         $foreign = $this->odoo->put('res.partner', ['name' => 'Of another company', 'company_id' => 2]);
-        $this->get($this->to('ties.index'))->assertOk()->assertSee('Certain <b>customer</b>')->assertSee(translate('odoo_the_same_tax_number'));
+        $this->get($this->to('ties.index', ['part' => 'customer,res.partner']))->assertOk()->assertSee('Certain <b>customer</b>')->assertSee(translate('odoo_the_same_tax_number'));
 
         $pairs = [['tie' => 1, 'id' => '7', 'line' => '', 'remote' => $remote], ['tie' => 1, 'id' => '8', 'line' => '', 'remote' => $foreign], ['id' => '9', 'line' => '', 'remote' => $remote]];
         $this->press('ties.store', says: ['stream' => $scope->id, 'part' => 'customer,res.partner', 'pairs' => $pairs]);
         $this->assertToastContains(translate('why_odoo_it_belongs_to_another_company'));
         $tie = OdooLink::query()->sole();
         $this->assertSame('7', $tie->local_id);
-        $this->get($this->to('ties.index'))->assertOk()->assertSee($this->to('ties.destroy', $tie->id));
+        $this->get($this->to('ties.index', ['part' => 'customer,res.partner']))->assertOk()->assertSee($this->to('ties.destroy', $tie->id));
         $this->delete($this->to('ties.destroy', $tie->id), ['reason' => 'The wrong one'])->assertRedirect();
         $this->assertSame(0, OdooLink::query()->count());
     }

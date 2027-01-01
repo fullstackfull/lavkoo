@@ -20,10 +20,10 @@ Status words are those of PROGRAM.md. Nothing is switched on in production.
 | Suppliers | verified on a test Odoo 17.0, 18.0, 19.0 | verified on a test Odoo 17.0, 18.0, 19.0 |
 | A person's answers: tie by hand, tie variants in pairs, tie all sure ones, make one, leave apart, choose a side, try again | built | tying by hand and choosing a side verified on a test Odoo 17.0, 18.0, 19.0 |
 | Pages `admin/accounting/odoo/trade` and `/units`, and the state on the page of a product | built | built |
-| Preview of the whole catalogue | | stopped because the engine ends at a model the release does not have (below) |
+| Preview of the whole catalogue | | verified on a test Odoo 17.0, 18.0, 19.0 with `claude/odoo-engine` at `7778202a`; ends early without it |
 | An answer lost on the way, two workers at once, the same thing ten times | passed on the simulator | passed on the simulator |
 
-**Next, first step for whoever goes on:** run `OnATestOdooTest::test_the_preview_of_the_catalogue_reads_it_all_and_changes_nothing` once the engine passes over absent models. Then pictures, other languages, packs and addresses against the laboratory, each as a journey in `tests/Feature/Odoo/Trade/JourneysOfTheTrade.php`, which runs on the simulator and on the servers alike.
+**Next, first step for whoever goes on:** pictures, other languages, packs and addresses against the laboratory, each as a journey in `tests/Feature/Odoo/Trade/JourneysOfTheTrade.php`, which runs on the simulator and on the servers alike.
 
 ## The matrix of fields
 
@@ -130,8 +130,8 @@ Fields narrower than their domain are named in the policy as in the matrix (`pro
 
 ## Asked of the engine
 
-- `PreviewRun` and `HearingRun` pass over a hearer whose model the server does not have. On 19.0 `product.packaging` is gone and today the preview of the whole catalogue ends there.
-- `tests/Support/Odoo/OdooInMemory.php` answers `=like`, and the tests of the preview name their own hearers.
+- Answered on `claude/odoo-engine` at `7778202a`, after #328 was merged, and to be joined: the preview and the reading leave out a model the release does not have. With it joined to this part the preview of the whole catalogue passes on 17.0, 18.0 and 19.0. Before that no catalogue can be let in.
+- `ProposesTies` ties one record to one record, and an article is tied with its variants in one step. So goods are tied on the page of this part, and nothing is offered to the page of the engine yet; categories and suppliers could be.
 
 ## Asked of the laboratory
 
@@ -153,3 +153,19 @@ The simulator does not work out `uom.uom.factor`, `factor_inv` and `sequence`, `
 scripts/odoo-lab/lab.sh where 19.0 > /tmp/odoo.json
 ODOO_LAB=/tmp/odoo.json vendor/bin/phpunit tests/Feature/Odoo/Trade/OnATestOdooTest.php
 ```
+
+## Question for the owner
+
+When customers close their account, are their name and address emptied in Odoo too? Closed until answered: the partner is put away there and nothing written there changes.
+
+## Lines for lists kept by hand
+
+Red on purpose, not touched.
+
+- `docs/gcc/table-ownership.json`: `odoo_trade_questions`, `odoo_trade_units`, `odoo_trade_packs`, `odoo_trade_price_rules`, each of a company by its `scope_id`.
+- `App\Services\Privacy` / `PersonalColumns`: `odoo_trade_price_rules.reason` and `odoo_trade_questions.reason` hold a code of ours.
+- `ACompanyIsWrittenFromItsCountryTest`: `app/Services/Odoo/Trade/RecordsTradeEvents.php` takes it from `$scope->legalEntityId`; `app/Services/Odoo/Trade/Questions/TradeBoard.php` only reads.
+- `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest`, each "the column of a row": `TradePriceRule.php` 1; under `app/Services/Odoo/Trade`: `Catalogue/BringsInProducts.php` `create` 1, `Catalogue/FindsOurProduct.php` `namesInTheMarket` 1, `Catalogue/HearsVariants.php` `takenElsewhere` 1, `Catalogue/TellsCatalogue.php` `isTold` 1, `Prices/HearsPriceRules.php` `read` 1, `RecordsTradeEvents.php` outside a function 1 and `recordProduct` 1, `TradeSweep.php` `products` 1.
+- `StaffProductInventory`: `OdooTradeController`, scoped by the company of the scope (`odoo_scope.input:scope`, `odoo_question.route:question`), and a tie by `StaffCountryScope::coversEveryProduct()`. It is one more controller in the count of `StaffSliceSixScreensTest`.
+- `docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md`: the routes under `admin/accounting/odoo/trade` with these two rules.
+- `StaffJobInventoryTest`: `odoo:trade-sweep` and `odoo:trade-prices`, two more jobs. They act for no employee.

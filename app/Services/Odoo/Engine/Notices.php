@@ -6,7 +6,6 @@ use App\Models\Odoo\OdooConnection;
 use App\Models\Odoo\OdooCursor;
 use App\Models\Odoo\OdooScopeRow;
 use App\Services\Odoo\Contracts\HearsOdoo;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Str;
 
 /**
@@ -15,7 +14,7 @@ use Illuminate\Support\Str;
  */
 class Notices
 {
-    public function __construct(private readonly Installation $installation, private readonly Container $container, private readonly Trail $trail)
+    public function __construct(private readonly Installation $installation, private readonly Hearers $hearers, private readonly Trail $trail)
     {
     }
 
@@ -57,8 +56,7 @@ class Notices
     private function hearersOf(string $model): array
     {
         $hearers = [];
-        foreach ($this->container->tagged(HearingRun::HEARERS) as $hearer) {
-            /** @var HearsOdoo $hearer */
+        foreach ($this->hearers->all() as $hearer) {
             $models = [$hearer->model(), ...array_map(static fn (string $child): string => explode(':', $child, 2)[0], $hearer->alsoChangesWith())];
             if (in_array($model, $models, true)) {
                 $hearers[] = $hearer;

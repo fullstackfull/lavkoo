@@ -52,7 +52,7 @@ return new class extends Migration {
                 $table->unsignedSmallInteger('sequence')->default(10);
                 $table->boolean('enters_next_base')->default(false);
                 $table->string('rounding', 16);
-                $table->decimal('deductible_percent', 9, 4)->nullable();
+                $table->decimal('deductible_percent', 20, 8)->nullable();
                 $table->boolean('needs_registration')->default(true);
                 $table->unsignedSmallInteger('correction_days')->nullable();
                 $table->string('state', 24)->index();

@@ -3,6 +3,7 @@
 namespace App\Services\Odoo\Taxes\Data;
 
 use App\Enums\Odoo\TaxDirection;
+use App\Enums\Odoo\TaxGap;
 use App\Services\Odoo\Data\LocalRef;
 
 /** Everything that is known about one line and matters to its tax. What is not known is null, and is never filled in by a guess. */
@@ -17,6 +18,9 @@ final readonly class TaxQuestion
 
     public const BY_THE_COMPANY = 'company';
     public const BY_THE_PLATFORM = 'platform';
+
+    /** A seller of ours, whose goods they are, owes the tax directly. */
+    public const BY_THE_SELLER = 'seller';
 
     /** Goods of a seller of ours: whether the seller or the company owes the tax is for a rule that names the role, and nobody else, to say. */
     public const UNSETTLED = 'unsettled';
@@ -34,6 +38,7 @@ final readonly class TaxQuestion
      * @param string|null $chargedTax what the document itself says it charged, kept for comparing and never used to decide
      * @param array<string, string|null> $facts from, to, goods_class, customer_kind, party_registered, contract, importer, role
      * @param array<string, string> $evidence where the facts come from
+     * @param TaxGap|null $gap what whoever asks already knows to be missing; the line is then not decided, whatever the rules say
      */
     public function __construct(
         public LocalRef $of,
@@ -53,6 +58,7 @@ final readonly class TaxQuestion
         public ?string $quantity = null,
         public array $facts = [],
         public array $evidence = [],
+        public ?TaxGap $gap = null,
     ) {
     }
 
@@ -70,7 +76,7 @@ final readonly class TaxQuestion
 
         return hash('sha256', (string) json_encode([
             $this->direction->value, $this->amount, $this->legalEntityId, $this->country, $this->taxDate, $this->currency, $this->decimals,
-            $this->priceIncludesTax, $this->collectedBy, $this->collectedTax, $this->chargedTax, $this->quantity, $facts,
+            $this->priceIncludesTax, $this->collectedBy, $this->collectedTax, $this->chargedTax, $this->quantity, $facts, $this->gap?->value,
         ]));
     }
 }

@@ -234,7 +234,7 @@ class SettlementsAndOdooTest extends SettlementTestCase
         [$channel, $bank] = $this->rows('marketplace');
         $this->assertSame(['channel', '730.000000', 'bank', '720.000000'], [$channel->side, $channel->amount, $bank->side, $bank->amount]);
         $this->assertSame([$channel->event, '10.000000', '120.000000', 'payout'], [$bank->event, $channel->figures['open'], $channel->figures['fee'], $bank->local->type]);
-        $this->assertSame([], $this->rows('carrier'));
+        $this->assertSame([[], []], [$this->rows('gateway'), $this->rows('carrier')]);
         $this->assertSame([], $this->rows('marketplace', $this->scope(country: 'KW')));
         $this->assertSame([], $this->rows('marketplace', $this->scope(entity: 999)));
         Http::assertNothingSent();

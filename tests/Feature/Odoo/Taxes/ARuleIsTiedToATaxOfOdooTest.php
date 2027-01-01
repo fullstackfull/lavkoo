@@ -3,6 +3,7 @@
 namespace Tests\Feature\Odoo\Taxes;
 
 use App\Enums\Odoo\InboundResult;
+use App\Models\Admin;
 use App\Models\OdooTaxRule;
 use App\Models\OdooTaxTie;
 use App\Services\Odoo\Contracts\LinkBook;
@@ -16,9 +17,9 @@ use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Taxes\Data\TaxQuestion;
 use App\Services\Odoo\Taxes\Matching\TaxesToMatch;
 use App\Services\Odoo\Taxes\TaxDesk;
-use App\Services\Odoo\Taxes\TaxPolicies;
 use App\Services\Odoo\Taxes\TaxSwitches;
 use App\Services\Odoo\Taxes\Ties\HearsTaxes;
+use App\Services\Odoo\Taxes\Ties\KindsWithoutALine;
 use App\Services\Odoo\Taxes\Ties\OdooTaxBook;
 use App\Services\Odoo\Taxes\Ties\TaxesOfADocument;
 use Tests\Support\BuildsTaxFiles;
@@ -49,8 +50,6 @@ class ARuleIsTiedToATaxOfOdooTest extends TestCase
     public function test_a_tie_that_says_the_same_gives_the_document_its_tax(): void
     {
         $this->sold();
-        $this->assertSame('tax_side_not_chosen', $this->document()['held']);
-        app(TaxPolicies::class)->save(legalEntityId: self::COMPANY, answers: ['side' => TaxPolicies::SHOP]);
         $this->assertStringStartsWith('tax_not_tied:', $this->document()['held']);
 
         $this->assertSame([], $this->tie()->differences);
@@ -65,7 +64,6 @@ class ARuleIsTiedToATaxOfOdooTest extends TestCase
     public function test_a_document_that_would_ask_for_another_total_than_was_paid_waits(): void
     {
         $this->sold();
-        app(TaxPolicies::class)->save(legalEntityId: self::COMPANY, answers: ['side' => TaxPolicies::SHOP]);
         $this->tie();
         $beside = ['amount' => '100', 'priceIncludesTax' => false];
         app(TaxDesk::class)->ask([$this->line(['id' => '21', 'chargedTax' => '9'] + $beside), $this->line(['id' => '22', 'chargedTax' => '10.004'] + $beside), $this->line(['id' => '23', 'chargedTax' => '9'])]);
@@ -74,6 +72,44 @@ class ARuleIsTiedToATaxOfOdooTest extends TestCase
         $this->assertNull($this->document('22')['held']);
         $this->assertNull($this->document('23')['held'], 'a tax inside the price changes no total');
         $this->assertFalse($this->document('22')['lines']['1']['includes_tax_there']);
+    }
+
+    public function test_goods_whose_tax_the_seller_owes_bring_no_tax_of_ours_into_the_document(): void
+    {
+        $this->sold();
+        $this->tie();
+        app(TaxDesk::class)->ask([$this->line(['id' => '31', 'collectedBy' => TaxQuestion::BY_THE_SELLER])]);
+
+        $document = $this->document('31');
+        $this->assertNull($document['held']);
+        $this->assertSame([], $document['lines']['1']['tax_ids']);
+        $this->assertMoney('100', $document['lines']['1']['net']);
+        $this->assertMoney('0', $document['lines']['1']['tax']);
+    }
+
+    public function test_a_kind_without_a_rate_waits_until_a_person_says_it_has_no_line_there(): void
+    {
+        $this->taxesAreOn(self::COMPANY);
+        $this->registeredFor();
+        $exempt = $this->taxRule(['treatment' => 'exempt', 'rate' => null]);
+        $ordinary = $this->taxRule(['rate' => '10', 'conditions' => ['goods_class' => ['soap']]]);
+        app(TaxDesk::class)->ask([$this->line(['facts' => ['goods_class' => 'medicine']])]);
+        $kinds = app(KindsWithoutALine::class);
+        $by = (new Admin())->forceFill(['id' => 1]);
+
+        $this->assertStringStartsWith('tax_not_tied:', $this->document()['held']);
+        $this->assertFalse($kinds->say(scope: $this->scope, rule: $ordinary, hasNone: true, by: $by), 'a rate needs its tax');
+        $this->assertTrue($kinds->say(scope: $this->scope, rule: $exempt, hasNone: true, by: $by));
+
+        $document = $this->document();
+        $this->assertNull($document['held']);
+        $this->assertSame([], $document['lines']['1']['tax_ids']);
+        $this->assertMoney('110', $document['lines']['1']['net']);
+        $elsewhere = new OdooScope(id: 6, installation: 'here', accountId: 9, database: 'books', companyId: 4, legalEntityId: self::COMPANY);
+        $this->assertStringStartsWith('tax_not_tied:', app(TaxesOfADocument::class)->of($elsewhere, 'order', '1')['held']);
+
+        $kinds->say(scope: $this->scope, rule: $exempt, hasNone: false, by: $by);
+        $this->assertStringStartsWith('tax_not_tied:', $this->document()['held']);
     }
 
     public function test_every_way_a_tax_can_differ_is_named(): void
@@ -95,7 +131,6 @@ class ARuleIsTiedToATaxOfOdooTest extends TestCase
     public function test_a_rate_changed_in_odoo_stops_the_tie_and_changes_no_rule(): void
     {
         $this->sold();
-        app(TaxPolicies::class)->save(legalEntityId: self::COMPANY, answers: ['side' => TaxPolicies::SHOP]);
         $this->tie();
         $hears = app(HearsTaxes::class);
         $changed = new RemoteRecord(ref: new RemoteRef(model: 'account.tax', id: self::TAX), values: ['amount' => '12.0'] + $this->taxOfOdoo());

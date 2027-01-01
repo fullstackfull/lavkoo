@@ -2983,6 +2983,17 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_07_01_100200_say_which_choice_an_event_for_odoo_waits_for": {
+        "creates": [],
+        "adds": [
+            "waits_for"
+        ],
+        "relies_on": {
+            "odoo_events": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_07_02_100000_create_the_trade_with_odoo": {
         "creates": [
             "odoo_trade_questions",
@@ -3011,6 +3022,26 @@
     "2027_07_04_100000_create_the_odoo_documents": {
         "creates": [
             "odoo_documents"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_05_100000_create_goods_sent_by_the_supplier": {
+        "creates": [
+            "supply_agreements",
+            "supply_sources",
+            "direct_orders",
+            "direct_order_lines",
+            "direct_deliveries",
+            "supplier_bills",
+            "supplier_bill_shares",
+            "supplier_money",
+            "supplier_money_uses",
+            "supplier_claims",
+            "direct_collections",
+            "direct_supply_closed_books"
         ],
         "adds": [],
         "relies_on": {},
@@ -3068,6 +3099,17 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_07_07_100200_create_the_choices_of_the_expenses": {
+        "creates": [
+            "shop_expense_choices",
+            "shop_expense_goods_parts",
+            "shop_expense_company_papers"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_07_08_100000_create_the_tax_rules_of_every_company": {
         "creates": [
             "odoo_tax_registrations",
@@ -3084,6 +3126,32 @@
     "2027_07_08_100100_create_the_tax_decisions_of_every_line": {
         "creates": [
             "odoo_tax_decisions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_08_100200_say_who_sells_and_who_owes_the_tax": {
+        "creates": [
+            "odoo_tax_answers",
+            "odoo_tax_selling_companies",
+            "odoo_tax_party_registrations"
+        ],
+        "adds": [
+            "source_words",
+            "source_seen_on"
+        ],
+        "relies_on": {
+            "odoo_tax_rules": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_08_100300_say_where_a_supplier_is_and_what_needs_no_tax_line": {
+        "creates": [
+            "odoo_tax_party_seats",
+            "odoo_tax_kinds_without_a_line"
         ],
         "adds": [],
         "relies_on": {},

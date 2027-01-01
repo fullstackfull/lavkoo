@@ -117,6 +117,9 @@
                                     @endphp
                                     <dl class="k-gate__would">@foreach ($sums as $words => $count)<div><dt>{{ $words }}</dt><dd class="k-num">{{ number_format($count) }}</dd></div>@endforeach</dl>
                                     <p>{{ translate('odoo_records_looked_at') }}: <bdi class="k-num">{{ number_format($preview['read']) }}</bdi>@if (! $preview['is_whole']) <b>{{ translate('odoo_that_is_not_all_of_them') }}</b>@endif</p>
+                                    @if ($preview['not_there'] ?? [])
+                                        <p><small>{{ translate('odoo_this_release_has_not') }}: @foreach ($preview['not_there'] as $model)<code dir="ltr">{{ $model }}</code> @endforeach</small></p>
+                                    @endif
                                     @foreach (['refused', 'conflict', 'needs_tying'] as $result)
                                         @if ($preview['examples'][$result] ?? [])<p><small>{{ $outcomes[$result] }}: @foreach ($preview['examples'][$result] as $example)<bdi class="k-num">#{{ \Illuminate\Support\Str::after($example, ',') }}</bdi> @endforeach</small></p>@endif
                                     @endforeach

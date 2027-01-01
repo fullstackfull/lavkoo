@@ -11,7 +11,6 @@ use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Invoicing\TaxFromTheDesk;
 use App\Services\Odoo\Taxes\Sources\OrderTaxes;
 use App\Services\Odoo\Taxes\TaxDesk;
-use App\Services\Odoo\Taxes\TaxPolicies;
 use App\Services\Odoo\Taxes\TaxSwitches;
 use App\Services\Odoo\Taxes\Ties\OdooTaxBook;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -48,8 +47,6 @@ class TheTaxOfAnInvoiceIsTheOneThatWasDecidedTest extends TestCase
         $this->registeredFor();
         $rule = $this->taxRule(['rounding' => $rounding]);
         app(TaxDesk::class)->ask([$this->line(['id' => '100', 'number' => '1000', 'amount' => '100', 'priceIncludesTax' => false, 'chargedTax' => '10', 'currency' => 'SAR'])]);
-        $this->assertWaitsFor('tax_side_not_chosen');
-        app(TaxPolicies::class)->save(legalEntityId: self::COMPANY, answers: ['side' => TaxPolicies::SHOP]);
         $this->assertWaitsFor("tax_not_tied:{$rule->code}");
 
         $tie = app(OdooTaxBook::class)->tie(scope: $this->scope, rule: $rule, taxId: $this->lab['taxes']['north.sale.excluded'], positionId: null, by: 1);

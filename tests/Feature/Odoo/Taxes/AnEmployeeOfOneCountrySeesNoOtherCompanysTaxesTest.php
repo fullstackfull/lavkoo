@@ -7,22 +7,26 @@ use App\Models\Admin;
 use App\Models\OdooTaxRule;
 use App\Models\Scopes\StaffCountryCompanyRowScope;
 use App\Services\Odoo\Taxes\TaxSwitches;
+use App\Services\Odoo\Taxes\Who\TaxAnswers;
 use App\Services\Staff\StaffCountryScope;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Tests\Feature\SalesChannels\AdminPagesTestCase;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsTaxFiles;
 
-/** Held twice: the shared list of rules refuses a page it does not know, and the controllers refuse a company by themselves once the list lets the page through. */
+/** Held twice: the shared list of rules says whose each page is, and the controllers refuse a company by themselves once the list lets the page through. */
 class AnEmployeeOfOneCountrySeesNoOtherCompanysTaxesTest extends AdminPagesTestCase
 {
     use BuildsStaffScopeWorld;
     use BuildsTaxFiles;
 
     private const STAFF = 71;
+
+    private const PAGES = 'admin.accounting.odoo.taxes.';
 
     private int $ours;
 
@@ -50,11 +54,39 @@ class AnEmployeeOfOneCountrySeesNoOtherCompanysTaxesTest extends AdminPagesTestC
         parent::tearDown();
     }
 
-    public function test_the_shared_guard_lets_nobody_restricted_in_until_it_knows_the_pages(): void
+    public function test_an_employee_opens_what_is_of_their_country(): void
     {
-        $this->get(route('admin.accounting.odoo.taxes.index', ['entity' => $this->theirs]))->assertNotFound();
-        $this->post(route('admin.accounting.odoo.taxes.switch', ['entity' => $this->theirs]), ['ability' => TaxSwitches::DECIDE, 'is_on' => 1])->assertNotFound();
+        $rule = $this->taxRule(['legal_entity_id' => $this->ours, 'country' => 'KW']);
+        foreach (['index', 'sources', 'report', 'who'] as $page) {
+            $this->get(route(self::PAGES . $page))->assertOk();
+        }
+        $this->get(route(self::PAGES . 'sources'))->assertDontSee(translate('tax_bring_in_proposals'));
+        $this->get(route(self::PAGES . 'rule', $rule->id))->assertOk();
+        $this->post(route(self::PAGES . 'who.side', ['country' => 'KW']), ['side' => TaxAnswers::SHOP, 'begins_on' => '2027-01-01'])->assertRedirect();
+        $this->assertSame(TaxAnswers::SHOP, app(TaxAnswers::class)->sideOn(country: 'KW', day: '2027-01-02'));
+    }
+
+    public function test_no_action_of_these_pages_reaches_another_company_or_country(): void
+    {
+        $rule = $this->taxRule(['legal_entity_id' => $this->theirs, 'country' => 'AE']);
+        $asked = 0;
+        foreach (Route::getRoutes() as $route) {
+            if (!str_starts_with((string) $route->getName(), self::PAGES)) {
+                continue;
+            }
+            $names = array_intersect_key(['rule' => $rule->id, 'proposal' => $rule->id, 'seller' => 1], array_flip($route->parameterNames()));
+            $this->call($route->methods()[0], route($route->getName(), $names + ['entity' => $this->theirs, 'country' => 'AE']))->assertNotFound();
+            $asked++;
+        }
+        $this->assertGreaterThan(20, $asked);
         $this->assertFalse(app(TaxSwitches::class)->isOn(TaxSwitches::DECIDE, $this->theirs));
+    }
+
+    public function test_what_changes_something_has_to_name_whose_it_is(): void
+    {
+        $this->post(route(self::PAGES . 'switch'), ['ability' => TaxSwitches::DECIDE, 'is_on' => 1])->assertNotFound();
+        $this->post(route(self::PAGES . 'who.side'), ['side' => TaxAnswers::SHOP, 'begins_on' => '2027-01-01'])->assertNotFound();
+        $this->post(route(self::PAGES . 'sources.bring-in', ['entity' => $this->ours]))->assertNotFound();
     }
 
     public function test_the_pages_refuse_another_company_by_themselves(): void

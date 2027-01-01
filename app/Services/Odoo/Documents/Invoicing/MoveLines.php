@@ -5,6 +5,7 @@ namespace App\Services\Odoo\Documents\Invoicing;
 use App\Enums\Odoo\OdooDomain;
 use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Contracts\PolicyBook;
+use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRef;
@@ -30,6 +31,7 @@ class MoveLines
         private readonly LinkBook $links,
         private readonly PolicyBook $policies,
         private readonly SaysTheTaxOfALine $taxes,
+        private readonly ReadsOdoo $odoo,
     ) {
     }
 
@@ -51,6 +53,7 @@ class MoveLines
     public function of(OdooScope $scope, PaidOrder $order, array $amounts, bool $areTiedToTheSale): array
     {
         $commands = [];
+        $hasASaleThere = $areTiedToTheSale && $this->saleOf(scope: $scope, order: $order) !== null;
         foreach ($amounts as $amount) {
             $line = $amount['line'];
             $told = $amount['of']->isInThePriceThere ? $amount['net']->plus($amount['tax']) : $amount['net'];
@@ -58,14 +61,32 @@ class MoveLines
                 'product_id' => $this->productOf(scope: $scope, line: $line),
                 'tax_ids' => [[6, 0, $amount['of']->odooTaxIds]],
             ] + ($line->name === '' ? [] : ['name' => $line->name]);
-            $sold = $areTiedToTheSale ? $this->links->remoteOf($scope, new LocalRef(type: 'order', id: (string) $order->id, line: $line->line), 'sale.order.line') : null;
-            if ($sold !== null) {
+            if ($hasASaleThere) {
+                $sold = $this->links->remoteOf($scope, new LocalRef(type: 'order', id: (string) $order->id, line: $line->line), 'sale.order.line')
+                    ?? throw new DocumentWaits(reason: DocumentWaits::SALE_LINE_NOT_TIED, about: $line->line);
                 $shared['sale_line_ids'] = [[6, 0, [$sold->id]]];
             }
             $tax = $amount['of']->isInThePriceThere ? null : $amount['tax'];
             foreach (self::exactPrices(amount: $told, quantity: $amount['quantity'], decimals: $order->decimals, tax: $tax) as $part) {
                 $commands[] = [0, 0, $shared + $part];
             }
+        }
+
+        return $commands;
+    }
+
+    /**
+     * The discounts the sales order keeps as lines of their own. They are in the prices of the goods here already, so each is named at nothing: Odoo would otherwise keep the sale open
+     * for them, and offer a credit note of a discount that was given.
+     *
+     * @return list<array{0: int, 1: int, 2: array<string, mixed>}>
+     */
+    public function discountsOfTheSale(OdooScope $scope, PaidOrder $order): array
+    {
+        $sale = $this->saleOf(scope: $scope, order: $order);
+        $commands = [];
+        foreach ($sale === null ? [] : $this->odoo->all($scope, 'sale.order.line', [['order_id', '=', $sale->id], ['price_unit', '<', 0], ['product_uom_qty', '>', 0]], ['name']) as $discount) {
+            $commands[] = [0, 0, ['name' => strtok((string) $discount->values['name'], "\n"), 'quantity' => 1, 'price_unit' => '0', 'tax_ids' => [[6, 0, []]], 'sale_line_ids' => [[6, 0, [$discount->ref->id]]]]];
         }
 
         return $commands;
@@ -110,6 +131,11 @@ class MoveLines
         $named = array_unique(array_map(static fn (LineTax $tax): ?int => $tax->position, array_values($taxes)));
 
         return count($named) === 1 && $named[0] !== null ? ['fiscal_position_id' => $named[0]] : [];
+    }
+
+    private function saleOf(OdooScope $scope, PaidOrder $order): ?RemoteRef
+    {
+        return $this->links->remoteOf($scope, new LocalRef(type: 'order', id: (string) $order->id), 'sale.order');
     }
 
     private function taxOf(OdooScope $scope, PaidOrder $order, PaidLine $line): LineTax

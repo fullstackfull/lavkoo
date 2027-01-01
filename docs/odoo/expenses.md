@@ -9,9 +9,10 @@ Page "المصروفات" in the finance part of the panel, `/admin/odoo/expense
 | To Odoo: supplier bill, `hr.expense`, the paper, posting | verified on test databases of Odoo 17.0, 18.0 and 19.0 |
 | To Odoo: the tax of every line by the tax part, and no posting into a closed period | the same |
 | From Odoo: bills written there | the same |
+| Two expenses of an employee on one receipt, repaid in two parts | verified on test databases of Odoo 17.0, 18.0 and 19.0 |
 | Credit note, tie to what stands, lost answers, expenses of employees written in Odoo | tested against an Odoo in memory (`BooksInMemory`, `OdooInMemory`), not on a real one |
 | Management app | the interface is built and tested; no screen of the app exists |
-| Payroll, putting a cost into the price of goods, papers between two companies written by the shop | closed, see the questions |
+| Costs that enter goods, payroll, papers between companies: the questions, the answers by company and what they open | built, tested, **closed until the owner answers**; nothing of them goes to Odoo |
 
 **Next, first step for whoever goes on:** the lines at the end, then the screens of the management app in `fullstackfull/lavkooappseller` or wherever its owner puts them.
 
@@ -44,6 +45,24 @@ Held by name, never guessed: a category that does not say goods or service (`oth
 
 A lost answer is looked for and never sent again. Incoming: posted documents of the company's named journals, after the first day, tied or shown as a difference; no figure of the shop is overwritten.
 
+**What employees paid.** Odoo puts several expenses of one employee on one receipt, dated by the window of posting on 19 and not by the expense. What an expense says of itself is not enough: 17 and 18 call it `done` from
+the first part paid, and the open amount on 19 is the one of the whole receipt. `EmployeeReceipts` therefore reads posting and payment from the receipt. Unpaid and wholly paid are known for each expense; a part paid
+on a receipt of several is said of none of them, and the expense waits as not matched. A reversed receipt is not a payment. A receipt never comes in as a bill, and its payment is heard through it (`HearsBills`).
+
+## What only the owner decides
+
+Three questions, one answer for each company, in the settings. No answer is a closed door. An answer carries its first day, its reason and its person; a new one is written under the old one (`shop_expense_choices`).
+
+| question | answers | what an answer opens |
+|---|---|---|
+| Costs that enter the value of goods | closed, stays an expense, by value, by quantity; and which costs | on an approved cost of a named category: a division over the lines of one **received** purchase order, to the last coin (`shop_expense_goods_parts`) |
+| Payroll | closed, kept elsewhere, one sum a month | the category `payroll`, without supplier or employee, for roles named in `who may do what` and the master administrator |
+| Papers between the companies | closed, by the accountants, at cost, at cost with a margin | the amount that has to stand on the paper (`shop_expense_company_papers`); the paper itself is made by the accountants and its number written down as before |
+
+They are records. They change no price, no cost of a product and no sum, and none is told to Odoo: an answer does not open that either. What is still to be built once the owner has answered: the landed cost in Odoo, the
+entry of payroll, the two documents between companies with their tax, and the margin as an income of the first company, which no sum shows today. The sum of payroll is part of the costs in the reports of whoever reads all
+expenses; its papers are not shown to them. A cost by weight is not offered, because the weight of a product is not kept reliably.
+
 ## The management app
 
 Under `/api/platform-admin/v1`, by every rule of that interface (`docs/gcc/GCC-20-PLATFORM-ADMIN-API.md`, section 5e): level 2, one `market` named in each request, a trail of every act. `404` while the switch is off.
@@ -68,9 +87,9 @@ What the app needs:
 
 ## Questions for the owner
 
-1. Papers between two companies: who writes them, at cost or with a margin, and with which tax? Until then a number, a day and an amount are written down by hand.
-2. Which costs may enter the value of goods, and by which key? Closed.
-3. Payroll: is there an approved payroll unit? Until then no category holds it.
+1. Papers between two companies: who writes them, at cost or with a margin? (to be answered in the settings) And with which tax?
+2. Which costs may enter the value of goods, and by which key? (in the settings) And is Odoo to hold them as landed costs?
+3. Payroll: is there an approved payroll unit, or is one sum a month kept here? (in the settings)
 4. May a picture be read by a service, and which one?
 5. For the accountant: is the tax of an expense taken by the day of its paper (built so), or by another day?
 
@@ -82,7 +101,12 @@ Red on purpose, not touched.
 - `tests/Support/DailyManagementRoutes.php`. READS: `platform_admin.expenses.desk`, `.view`, `.one`, `.paper` => `'expenses'`. ACTS: `.write`, `.papers`, `.submit` => `'expense_entry'`, `.decide` => `'expense_approval'`, `.pay` => `'expense_payments'`. WEIGHTY: `.decide`, `.pay`. OF_ONE_MARKET: the four reads. TABLES: `'shop_expenses', 'shop_expense_papers', 'shop_expense_payments', 'shop_expense_decisions', 'shop_expense_moments'`.
 - With them the world of those tests (`BuildsDailyManagementWorld`, `DoesDailyManagement`, `DailyManagementIsScopedAndAuditedTest`, `DailyManagementContractFixturesTest`) needs the switch `phone` on, one expense with a paper, and a request for each of the five acts. `tests/Feature/PlatformAdmin/ExpensesFromThePhoneTest.php` holds all of these requests.
 - `tests/Feature/Storefront/SaudiRouteSurfaceTest.php`: the nine addresses above and those of `routes/admin/odoo/expenses.php`.
-- `docs/gcc/table-ownership.json`: the ten `shop_expense*` tables, of a company (`country`; the lines, shares, papers, payments, decisions and moments by their expense).
+- `docs/gcc/table-ownership.json`: the thirteen `shop_expense*` tables, of a company (`country`; the lines, shares, papers, payments, decisions, moments, goods parts and company papers by their expense).
+- `OdooInMemory::holds()` of the engine does not know `=like`, which `Trade/Partners/HearsPartners` asks with: `HearingOdooTest::test_a_preview_counts_and_changes_nothing` is red on the base itself.
+- `ACompanyIsWrittenFromItsCountryTest`: `app/Services/Odoo/Expenses/ExpenseTaxes.php` takes the company from the scope, which has it from the register.
+- `StaffScopeEffectiveMarketsTest` asks `platform_admin.expenses.desk` while the switch `phone` is off and gets `404`; its world needs the switch on, as above.
+- `PersonalColumns`: `shop_expense_choices.reason` is why the owner answered so, and names no customer.
+- `NoWordIsAskedForInASpellingNoTranslatorWroteTest`: the base stands at 1419 built keys against a ceiling of 1387; three more are here (the label and the help of a question, the label of an answer), each from a closed enum.
 - `App\Services\Privacy` / `PersonalColumns`: `shop_expenses.party_name`, `shop_expense_contracts.party_name` and `shop_expenses.document_number` name whom the company paid, which may be a person: to be emptied in a copy, with `shop_expenses.note` and `shop_expense_decisions.reason`. `branch`, `sending_reason` and `likeness_reason` hold a place or a code of ours.
 - `tests/Fixtures/money/amounts-written-without-the-shared-writer.php`: `partials/_strip.blade.php` twice (`$share($cost)`, a percentage) and `report.blade.php` three times (the words of a period, the name of a category, a percentage for a bar).
 - `App\Services\Security\AddressesThatWriteOnAGet`: `admin/odoo/expenses/export` writes nothing; the word found is `ResourceBundle::create` of PHP.

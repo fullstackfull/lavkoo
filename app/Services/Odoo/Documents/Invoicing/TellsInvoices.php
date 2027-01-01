@@ -172,10 +172,10 @@ class TellsInvoices implements TellsOdoo
                 'journal_id' => $this->steps->journal(scope: $scope, domain: OdooDomain::Invoicing, setting: 'sale_journal'),
                 'invoice_date' => $this->dayOf(order: $order),
                 'invoice_origin' => (string) $order->id,
-                'invoice_line_ids' => $this->lines->of(scope: $scope, order: $order, amounts: array_map(
+                'invoice_line_ids' => [...$this->lines->of(scope: $scope, order: $order, amounts: array_map(
                     static fn (PaidLine $line): array => self::whole(line: $line, tax: $taxes[$line->line]),
                     $order->lines,
-                ), areTiedToTheSale: true),
+                ), areTiedToTheSale: true), ...$this->lines->discountsOfTheSale(scope: $scope, order: $order)],
             ] + MoveLines::positionOf(taxes: $taxes) + ($number === null ? [] : ['payment_reference' => $number]),
         );
     }

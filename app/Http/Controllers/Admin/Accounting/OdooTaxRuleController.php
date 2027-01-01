@@ -17,6 +17,7 @@ use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Taxes\TaxCompanies;
 use App\Services\Odoo\Taxes\TaxFile;
 use App\Services\Odoo\Taxes\TaxWords;
+use App\Services\Odoo\Taxes\Ties\KindsWithoutALine;
 use App\Services\Odoo\Taxes\Ties\OdooTaxBook;
 use App\Services\Staff\StaffCompanyScope;
 use Illuminate\Http\RedirectResponse;
@@ -30,9 +31,11 @@ class OdooTaxRuleController extends Controller
     {
     }
 
-    public function show(int $rule): View
+    public function show(int $rule, KindsWithoutALine $kinds): View
     {
         $rule = $this->rule($rule);
+        $scopes = $this->scopesOf($rule);
+        $kind = KindsWithoutALine::kind(direction: $rule->direction, treatment: $rule->treatment);
 
         return view('admin-views.accounting.odoo.taxes.rule', [
             'rule' => $rule,
@@ -41,7 +44,9 @@ class OdooTaxRuleController extends Controller
             'decided' => OdooTaxDecision::query()->where('rule_id', $rule->id)->count(),
             'versions' => OdooTaxRule::query()->where(['legal_entity_id' => $rule->legal_entity_id, 'country' => $rule->country, 'code' => $rule->code])->orderBy('version')->get(),
             'ties' => OdooTaxTie::query()->where('rule_id', $rule->id)->get(),
-            'scopes' => $this->scopesOf($rule),
+            'scopes' => $scopes,
+            'mayHaveNoLine' => KindsWithoutALine::mayHaveNone($rule),
+            'withoutALine' => array_filter(array_column($scopes, 'id'), static fn (int $scope): bool => $kinds->of(scopeId: $scope)->contains($kind)),
         ]);
     }
 
@@ -102,6 +107,17 @@ class OdooTaxRuleController extends Controller
         );
 
         return $this->told($tie !== null, 'tax_not_found_in_odoo');
+    }
+
+    /** Says for every rule of this kind that the books in Odoo have no tax line for it, or takes that back. */
+    public function noLine(Request $request, int $rule, KindsWithoutALine $kinds): RedirectResponse
+    {
+        $rule = $this->rule($rule);
+        $said = $request->validate(['scope' => ['required', 'integer'], 'has_none' => ['required', 'boolean']]);
+        $scope = collect($this->scopesOf($rule))->firstWhere('id', (int) $said['scope']);
+        abort_if($scope === null, 404);
+
+        return $this->told($kinds->say(scope: $scope, rule: $rule, hasNone: (bool) $said['has_none'], by: $request->user('admin')), 'tax_kind_needs_its_tax');
     }
 
     /** The sets of books in Odoo this company's taxes may go to; none while the engine is not installed or nothing is open. @return list<OdooScope> */

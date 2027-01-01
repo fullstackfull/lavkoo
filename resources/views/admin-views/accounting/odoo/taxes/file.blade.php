@@ -100,20 +100,9 @@
                                 @foreach (\App\Services\Odoo\Taxes\TaxPolicies::DAYS as $day)<option value="{{ $day }}" @selected(($answers['day'] ?? null) === $day)>{{ TaxWords::say('tax_day_' . $day) }}</option>@endforeach
                             </select>
                         </x-k.line>
-                        <x-k.line :label="translate('tax_answer_side')" for="side" :hint="translate('tax_answer_side_help')">
-                            <select class="form-select" id="side" name="side">
-                                <option value="">{{ translate('tax_not_answered') }}</option>
-                                @foreach (\App\Services\Odoo\Taxes\TaxPolicies::SIDES as $side)<option value="{{ $side }}" @selected(($answers['side'] ?? null) === $side)>{{ TaxWords::say('tax_side_' . $side) }}</option>@endforeach
-                            </select>
+                        <x-k.line :label="translate('tax_who_sells_and_pays')" :hint="translate('tax_who_sells_and_pays_help')">
+                            <a class="k-btn k-btn--secondary k-btn--sm" href="{{ route('admin.accounting.odoo.taxes.who', ['country' => $entity->country]) }}">{{ translate('tax_open_the_answers') }}</a>
                         </x-k.line>
-                        @foreach ($channels as $channel)
-                            <x-k.line :label="translate('tax_answer_collector') . ': ' . ucfirst($channel)" :for="'collector-' . $channel">
-                                <select class="form-select" id="collector-{{ $channel }}" name="collector[{{ $channel }}]">
-                                    <option value="">{{ translate('tax_not_answered') }}</option>
-                                    @foreach (\App\Services\Odoo\Taxes\TaxPolicies::COLLECTORS as $who)<option value="{{ $who }}" @selected(($answers['collector:' . $channel] ?? null) === $who)>{{ TaxWords::say('tax_collector_' . $who) }}</option>@endforeach
-                                </select>
-                            </x-k.line>
-                        @endforeach
                     </x-k.part>
                     <button class="k-btn k-btn--primary" type="submit">{{ translate('save') }}</button>
                 </form>

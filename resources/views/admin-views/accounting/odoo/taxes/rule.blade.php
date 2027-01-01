@@ -92,6 +92,7 @@
                                 <x-k.field :label="translate('tax_last_checked')" for="last_checked_on"><input class="form-control" type="date" id="last_checked_on" name="last_checked_on" value="{{ old('last_checked_on', $rule->last_checked_on?->format('Y-m-d')) }}"></x-k.field>
                                 <x-k.field :label="translate('tax_checked_by')" for="checked_by" :hint="translate('tax_checked_by_help')"><input class="form-control" id="checked_by" name="checked_by" maxlength="190" value="{{ old('checked_by', $rule->checked_by) }}"></x-k.field>
                             </div>
+                            @if ($rule->source_words)<p class="k-tax__note">{{ translate('tax_words_of_the_search') }} <span dir="ltr">{{ $rule->source_seen_on?->format('Y-m-d') }}</span>: <bdi>{{ $rule->source_words }}</bdi></p>@endif
                             <label class="k-tax-form__tick"><input type="checkbox" class="form-check-input" name="is_read" value="1" @checked($rule->source_reading === \App\Services\Odoo\Taxes\TaxProposals::READ)> {{ translate('tax_source_was_read') }}</label>
                             <x-k.field :label="translate('tax_reason')" for="because"><textarea class="form-control" id="because" name="because" rows="3" maxlength="2000">{{ old('because', $rule->reason) }}</textarea></x-k.field>
                         </x-k.part>
@@ -139,6 +140,17 @@
                             </div>
                             <button class="k-btn k-btn--secondary" type="submit">{{ translate('tax_tie') }}</button>
                         </form>
+                        @if ($mayHaveNoLine)
+                            @php $hasNone = in_array($scope->id, $withoutALine, true); @endphp
+                            <form method="POST" action="{{ route('admin.accounting.odoo.taxes.rule.no-line', $rule->id) }}">
+                                @csrf
+                                <input type="hidden" name="scope" value="{{ $scope->id }}">
+                                <input type="hidden" name="has_none" value="{{ $hasNone ? 0 : 1 }}">
+                                <h3>{{ TaxWords::say('tax_treatment_' . $rule->treatment->value) }}: {{ TaxWords::say($rule->direction->isInput() ? 'tax_direction_purchase' : 'tax_direction_sale') }} @if ($hasNone)<x-k.badge tone="success">{{ translate('tax_kind_has_no_line') }}</x-k.badge>@endif</h3>
+                                <p>{{ translate('tax_kind_without_a_line_help') }}</p>
+                                <button class="k-btn k-btn--secondary" type="submit">{{ translate($hasNone ? 'tax_kind_has_a_line_after_all' : 'tax_say_it_has_no_line') }}</button>
+                            </form>
+                        @endif
                     @empty
                         <p>{{ translate('tax_no_books_open') }}</p>
                     @endforelse

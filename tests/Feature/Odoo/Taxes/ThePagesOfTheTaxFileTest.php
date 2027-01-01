@@ -22,6 +22,7 @@ use App\Services\Odoo\Taxes\TaxPolicies;
 use App\Services\Odoo\Taxes\TaxProposals;
 use App\Services\Odoo\Taxes\TaxSwitches;
 use App\Services\Odoo\Taxes\TaxWords;
+use App\Services\Odoo\Taxes\Who\TaxAnswers;
 use Illuminate\Support\Facades\Schema;
 use Tests\Feature\SalesChannels\AdminPagesTestCase;
 use Tests\Support\BuildsTaxFiles;
@@ -84,11 +85,11 @@ class ThePagesOfTheTaxFileTest extends AdminPagesTestCase
     {
         $of = ['entity' => self::COMPANY];
         $this->post(route('admin.accounting.odoo.taxes.switch', $of), ['ability' => TaxSwitches::DECIDE, 'is_on' => 1])->assertRedirect();
-        $this->post(route('admin.accounting.odoo.taxes.answers', $of), ['day' => 'delivered', 'side' => 'shop', 'collector' => ['amazon' => 'platform']])->assertRedirect();
+        $this->post(route('admin.accounting.odoo.taxes.answers', $of), ['day' => 'delivered'])->assertRedirect();
 
         $this->assertTrue(app(TaxSwitches::class)->isOn(TaxSwitches::DECIDE, self::COMPANY));
         $this->assertFalse(app(TaxSwitches::class)->isOn(TaxSwitches::HOLD, self::COMPANY));
-        $this->assertSame('platform', app(TaxPolicies::class)->collectorOf(self::COMPANY, 'amazon'));
+        $this->assertSame('delivered', app(TaxPolicies::class)->dayOf(self::COMPANY));
         $this->post(route('admin.accounting.odoo.taxes.switch', ['entity' => 99]), ['ability' => TaxSwitches::DECIDE, 'is_on' => 1])->assertNotFound();
         $this->post(route('admin.accounting.odoo.taxes.switch'), ['ability' => TaxSwitches::DECIDE, 'is_on' => 1])->assertNotFound();
     }
@@ -174,14 +175,19 @@ class ThePagesOfTheTaxFileTest extends AdminPagesTestCase
             'tax_treatment_' => array_column(TaxTreatment::cases(), 'value'), 'tax_state_' => array_column(TaxRuleState::cases(), 'value'),
             'tax_method_' => array_column(TaxMethod::cases(), 'value'), 'tax_rounding_' => array_column(TaxRounding::cases(), 'value'),
             'tax_registration_' => array_column(TaxRegistrationState::cases(), 'value'), 'tax_gap_' => array_column(TaxGap::cases(), 'value'),
-            'tax_fact_' => TaxQuestion::FACTS, 'tax_switch_' => TaxSwitches::ALL, 'tax_day_' => TaxPolicies::DAYS, 'tax_side_' => TaxPolicies::SIDES,
-            'tax_collector_' => TaxPolicies::COLLECTORS, 'tax_topic_' => $topics->pluck('topic')->unique()->all(), 'tax_reading_' => $topics->pluck('reading')->unique()->all(),
+            'tax_fact_' => TaxQuestion::FACTS, 'tax_switch_' => TaxSwitches::ALL, 'tax_day_' => TaxPolicies::DAYS, 'tax_side_' => TaxAnswers::SIDES,
+            'tax_seat_' => [...TaxAnswers::COLLECTORS, ...TaxAnswers::DEBTORS, TaxAnswers::AS_THE_REST], 'tax_part_' => TaxAnswers::SALE_KINDS,
+            'tax_about_' => [TaxAnswers::SELLING_COMPANY, TaxAnswers::COLLECTOR, TaxAnswers::SELLER_GOODS, TaxAnswers::SIDE], 'tax_when_' => ['registered', 'not_registered'],
+            'tax_topic_' => $topics->pluck('topic')->unique()->all(), 'tax_reading_' => $topics->pluck('reading')->unique()->all(),
             'tax_differs_' => ['company', 'active', 'use', 'method', 'rate', 'next_base', 'rounding', 'gone'], 'tax_sending_by_' => SendingRehearsal::SENDERS,
         ];
         foreach ($words as $start => $values) {
             foreach ($values as $value) {
                 $this->assertNotSame($start . $value, TaxWords::say($start . $value));
             }
+        }
+        foreach ([...array_map(static fn (string $one): string => "tax_collector_{$one}_means", TaxAnswers::COLLECTORS), ...array_map(static fn (string $one): string => "tax_debtor_{$one}_means", [...TaxAnswers::DEBTORS, TaxAnswers::AS_THE_REST]), ...array_map(static fn (string $one): string => "tax_side_{$one}_means", TaxAnswers::SIDES)] as $meaning) {
+            $this->assertNotSame($meaning, TaxWords::say($meaning));
         }
         foreach (['tax_kind', 'tax_direction', 'tax_treatment', 'tax_state', 'tax_method', 'tax_rounding'] as $name) {
             $this->assertNotSame($name, TaxWords::say($name));

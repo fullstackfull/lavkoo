@@ -10,6 +10,7 @@ use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Contracts\WritesToOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Data\WaitsForAChoice;
 use App\Services\Odoo\Data\WriteAnswer;
 use App\Services\Staff\StaffModuleAccess;
 use Illuminate\Contracts\Container\Container;
@@ -27,6 +28,8 @@ class TellingRun
     private const CLAIM_MINUTES = 15;
 
     private const HELD_MINUTES = 10;
+
+    private const HOURS_BEFORE_A_CHOICE_IS_ASKED_FOR_AGAIN = 24;
 
     private const MOST_ATTEMPTS = 8;
 
@@ -76,10 +79,21 @@ class TellingRun
             ->whereIn('state', [OdooEvent::WAITING, OdooEvent::HELD])
             ->where(static fn (Builder $query) => $query->whereNull('due_at')->orWhere('due_at', '<=', now()))
             ->where(static fn (Builder $query) => $query->whereNull('claimed_at')->orWhere('claimed_at', '<', now()->subMinutes(self::CLAIM_MINUTES)))
-            ->where(static fn (Builder $query) => $query->where('ordered_by', '')->orWhereNotExists(
-                static fn (QueryBuilder $earlier) => $earlier->selectRaw('1')->from('odoo_events as earlier')
-                    ->whereColumn('earlier.ordered_by', 'odoo_events.ordered_by')->whereColumn('earlier.id', '<', 'odoo_events.id')
-                    ->whereNotIn('earlier.state', [OdooEvent::TOLD, OdooEvent::LEFT_OUT]),
+            ->where(static fn (Builder $query) => $query->where('ordered_by', '')->orWhereNotExists(self::whatComesFirst(...)));
+    }
+
+    /**
+     * Earlier events of the same order that are not over. Where a domain waits for somebody to decide, it keeps its own later events back and not those of the other domains.
+     */
+    private static function whatComesFirst(QueryBuilder $earlier): void
+    {
+        $earlier->selectRaw('1')->from('odoo_events as earlier')
+            ->whereColumn('earlier.ordered_by', 'odoo_events.ordered_by')->whereColumn('earlier.id', '<', 'odoo_events.id')
+            ->whereNotIn('earlier.state', [OdooEvent::TOLD, OdooEvent::LEFT_OUT])
+            ->where(static fn (QueryBuilder $query) => $query->whereColumn('earlier.domain', 'odoo_events.domain')->orWhereNotExists(
+                static fn (QueryBuilder $choice) => $choice->selectRaw('1')->from('odoo_events as choice')
+                    ->whereColumn('choice.ordered_by', 'earlier.ordered_by')->whereColumn('choice.domain', 'earlier.domain')->whereColumn('choice.id', '<=', 'earlier.id')
+                    ->where('choice.state', OdooEvent::HELD)->whereNotNull('choice.waits_for'),
             ));
     }
 
@@ -93,8 +107,9 @@ class TellingRun
     private function tell(OdooEvent $event, string $run): string
     {
         $this->work->eventId = $event->id;
+        $waitsFor = null;
         try {
-            [$state, $reason] = $this->outcome($event, $run);
+            [$state, $reason, $waitsFor] = [...$this->outcome($event, $run), null];
         } catch (OdooStoppedHere $stopped) {
             [$state, $reason] = [in_array($stopped->reason, Writer::FOR_A_PERSON, true) ? OdooEvent::NEEDS_PERSON : OdooEvent::HELD, $stopped->reason];
         } catch (AlreadyTied) {
@@ -106,10 +121,10 @@ class TellingRun
             $this->work->eventId = null;
         }
 
-        return $this->finish($event, $run, $state, $reason);
+        return $this->finish($event, $run, $state, $reason, $waitsFor);
     }
 
-    /** @return array{0: string, 1: string|null} */
+    /** @return array{0: string, 1: string|null, 2?: string} the state, its reason and the choice it waits for */
     private function outcome(OdooEvent $event, string $run): array
     {
         $scope = $event->scope_id === null ? null : $this->scopes->byId($event->scope_id);
@@ -128,17 +143,23 @@ class TellingRun
         if ($tellers === []) {
             return [OdooEvent::HELD, 'nobody_tells_it'];
         }
+        $waits = null;
         foreach ($tellers as $teller) {
-            foreach ($teller->steps($scope, self::asShopEvent($event)) as $step) {
-                $answer = $this->writer->perform($scope, $step);
-                if (!$answer->isDone()) {
-                    return self::afterAnswer($answer);
+            try {
+                foreach ($teller->steps($scope, self::asShopEvent($event)) as $step) {
+                    $answer = $this->writer->perform($scope, $step);
+                    if (!$answer->isDone()) {
+                        return self::afterAnswer($answer);
+                    }
+                    OdooEvent::query()->whereKey($event->id)->where('claimed_by', $run)->update(['claimed_at' => now()]);
                 }
-                OdooEvent::query()->whereKey($event->id)->where('claimed_by', $run)->update(['claimed_at' => now()]);
+            } catch (WaitsForAChoice $choice) {
+                // What another part has to say of the same event does not wait for it.
+                $waits ??= $choice;
             }
         }
 
-        return [OdooEvent::TOLD, null];
+        return $waits === null ? [OdooEvent::TOLD, null] : [OdooEvent::HELD, $waits->reason, $waits->choice];
     }
 
     /** @return array{0: string, 1: string|null} */
@@ -153,14 +174,14 @@ class TellingRun
         return [$state, $answer->reason];
     }
 
-    private function finish(OdooEvent $event, string $run, string $state, ?string $reason): string
+    private function finish(OdooEvent $event, string $run, string $state, ?string $reason, ?string $waitsFor): string
     {
-        $changes = ['state' => $state, 'reason' => $reason, 'claimed_by' => null, 'claimed_at' => null];
+        $changes = ['state' => $state, 'reason' => $reason, 'claimed_by' => null, 'claimed_at' => null, 'waits_for' => $waitsFor];
         if ($state === OdooEvent::TOLD) {
             $changes['told_at'] = now();
         }
         if ($state === OdooEvent::HELD) {
-            $changes['due_at'] = now()->addMinutes(self::HELD_MINUTES);
+            $changes['due_at'] = $waitsFor === null ? now()->addMinutes(self::HELD_MINUTES) : now()->addHours(self::HOURS_BEFORE_A_CHOICE_IS_ASKED_FOR_AGAIN);
         }
         if ($state === OdooEvent::WAITING) {
             $attempts = $event->attempts + 1;
