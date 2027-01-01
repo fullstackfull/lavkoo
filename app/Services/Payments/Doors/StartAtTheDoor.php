@@ -4,8 +4,6 @@ namespace App\Services\Payments\Doors;
 
 use App\Enums\Payments\PaymentChannel;
 use App\Exceptions\CheckoutRefusedException;
-use App\Exceptions\PaymentIsStillDecidedException;
-use App\Exceptions\PaymentWayNotOfferedException;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Services\Checkout\WhatTheCustomerPays;
@@ -178,7 +176,7 @@ final readonly class StartAtTheDoor
     private function refusalWhileOpen(?OpenPayment $open): ?PaymentStartRefused
     {
         return $open === null || !$open->holdsBack() ? null : new PaymentStartRefused(
-            code: PaymentIsStillDecidedException::CODE,
+            code: 'payment-open',
             message: translate('your_first_payment_is_still_being_confirmed_do_not_pay_again'),
             route: 'checkout-payment',
         );
@@ -192,7 +190,7 @@ final readonly class StartAtTheDoor
 
         return $this->refusalOfAnotherSum(request: $request, offered: $offered, route: $route) ?? ($offered->has($this->keyOf((string) $request['payment_method']))
             ? null
-            : $this->refused(offered: $offered, code: PaymentWayNotOfferedException::CODE, message: translate('this_payment_method_is_not_available_for_this_order'), route: $route));
+            : $this->refused(offered: $offered, code: 'payment-method', message: translate('this_payment_method_is_not_available_for_this_order'), route: $route));
     }
 
     private function refusalOfAnotherSum(Request $request, OfferedWays $offered, string $route): ?PaymentStartRefused

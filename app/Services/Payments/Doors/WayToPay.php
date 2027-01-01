@@ -38,6 +38,22 @@ final readonly class WayToPay
         return array_key_exists($key, self::OWN);
     }
 
+    public function isAWallet(): bool
+    {
+        return $this->kinds === [PaymentMethodKind::MOBILE_WALLET];
+    }
+
+    public function takesCardsAlone(): bool
+    {
+        return in_array(PaymentMethodKind::CARD, $this->kinds, true)
+            && array_filter($this->kinds, static fn (PaymentMethodKind $kind): bool => !in_array($kind, [PaymentMethodKind::CARD, PaymentMethodKind::APPLE_PAY, PaymentMethodKind::GOOGLE_PAY], true)) === [];
+    }
+
+    public function asTheDefault(): self
+    {
+        return new self(...[...get_object_vars($this), 'isDefault' => true]);
+    }
+
     /** @return list<string> */
     public static function ownWays(): array
     {

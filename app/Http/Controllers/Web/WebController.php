@@ -92,7 +92,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use App\Services\Marketplace\PaymentRoutingService;
+use App\Services\Payments\Doors\EmailAtTheDoor;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
+use App\Services\Payments\PaymentGatewayCatalog;
 use App\Services\Reviews\ReviewSort;
 use App\Services\Shipping\CheckoutCustomsQuote;
 use App\Services\Shipping\ShippingEligibility;
@@ -602,6 +604,7 @@ class WebController extends Controller
                 'wallet_status' => $walletStatus,
                 'waysHere' => $waysHere,
                 'openPayment' => $openPayment,
+                'emailAsked' => app(EmailAtTheDoor::class)->asks(request: $request, gateways: $paymentGatewaysList->pluck('key_name')),
                 'isBasketBeingPaid' => $openPayment !== null && $door->openPaymentOf(request: $request) !== null,
                 'offline_payment' => $offlinePaymentStatus,
                 'coupon_discount' => $couponDiscount,
@@ -651,7 +654,9 @@ class WebController extends Controller
         $country = session('address_id') ? ShippingAddress::find(session('address_id'))?->country : null;
 
         // The platform's own gateways, and the methods this order may be paid later with: none while paying later is off, which is how it ships.
-        $gateways = payment_gateways()->concat(app(BnplOffer::class)->rowsFor(amount: $amount));
+        // One company that stands in both lists is one way to pay, and the platform's own row of it comes first.
+        $gateways = payment_gateways()->concat(app(BnplOffer::class)->rowsFor(amount: $amount))
+            ->unique(static fn (object $gateway): string => PaymentGatewayCatalog::canonicalKey((string) $gateway->key_name));
 
         return app(MethodsThisMarketCanCollectWith::class)->keep(
             (new PaymentRoutingService())->applyToModels($gateways, usdAmountInDefaultCurrency(amount: $amount), $country),

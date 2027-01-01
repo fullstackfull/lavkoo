@@ -8,6 +8,7 @@ use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentRequest;
 use App\Services\Payments\ConcludesAGatewayReturn;
+use App\Services\Payments\Doors\Shown\PageOfAPayment;
 use App\Services\Payments\Engine\Attempts\AsksTheProvider;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\NotificationAddress;
@@ -23,7 +24,7 @@ final class PaymentAttemptController extends Controller
 {
     use Processor;
 
-    public function __construct(private readonly AsksTheProvider $provider, private readonly NotificationAddress $notifications)
+    public function __construct(private readonly AsksTheProvider $provider, private readonly NotificationAddress $notifications, private readonly PageOfAPayment $page)
     {
     }
 
@@ -53,6 +54,7 @@ final class PaymentAttemptController extends Controller
 
         return match (true) {
             $attempt->state === PaymentState::COLLECTED => $this->payment_response($payment, ConcludesAGatewayReturn::SUCCESS),
+            $this->page->isFor($attempt) => response()->view('payment.shown', $this->page->of(attempt: $attempt, payment: $payment))->header('Cache-Control', 'no-store, private'),
             $attempt->state->isUndecided() => response()->view('payment.myfatoorah-pending', [
                 'amount' => $attempt->route->amount,
                 'currency' => $attempt->route->currency,

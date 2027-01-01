@@ -17,6 +17,9 @@ function sayWhatIsPaid() {
     const way = chosenWayToPay();
     waysToPay.querySelectorAll(".lk-way").forEach((plate) => plate.classList.toggle("is-chosen", !!way && plate.contains(way)));
     if (!way) return;
+    const together = way.closest("details");
+    if (together) together.open = true;
+    emailFor(way);
     const [before, after] = way.dataset.lkDo.split(":amount"), sum = document.querySelector("[data-lk-sums] [data-lk-sum=total]");
     document.querySelectorAll("[data-lk-say-what]").forEach((button) => {
         const words = document.createElement("span");
@@ -24,6 +27,15 @@ function sayWhatIsPaid() {
         if (after !== undefined && sum) words.append(Object.assign(document.createElement("bdi"), { textContent: (sum.querySelector(".lk-price__now") || sum).textContent.trim().replace(/\s+/g, " ") }), after);
         button.replaceChildren(words);
     });
+}
+
+/** The field of the e-mail address where the chosen way needs one; null where none is asked for. Beside a way that does not need it, it is put away. */
+function emailFor(way) {
+    const asked = document.querySelector("[data-lk-email]"), field = asked?.querySelector("input");
+    if (!field) return null;
+    const isNeeded = asked.dataset.lkEmail === "*" || asked.dataset.lkEmail.split(" ").includes(way.id);
+    asked.hidden = !isNeeded;
+    return isNeeded ? field : null;
 }
 
 /** An order says which legal texts were accepted only once the box beside them is ticked, whichever way it is paid. */
@@ -58,6 +70,16 @@ if (waysToPay) {
     areTheTermsAccepted();
     keepTheChoice();
     sayWhatIsPaid();
+    sayWhatWasLookedAt();
+}
+
+/* A way whose mark the customer pressed under a price is named as the one they looked at. It is not chosen for them and is never sent. */
+function sayWhatWasLookedAt() {
+    try {
+        const key = sessionStorage.getItem("lk.payLater"), way = key && document.getElementById(key);
+        if (!way || !way.matches("[data-lk-way]") || way.disabled || !waysToPay.dataset?.lkSeenBefore) return;
+        way.closest(".lk-way").querySelector(".lk-way__said")?.append(Object.assign(document.createElement("small"), { className: "lk-way__seen", textContent: waysToPay.dataset.lkSeenBefore }));
+    } catch { /* A browser that keeps nothing says nothing. */ }
 }
 
 /* What the customer chose stands when the page is drawn anew, as long as it is still offered in this shop and this money. A page that names neither keeps nothing. */
@@ -100,6 +122,12 @@ function checkoutFromPayment(button) {
         return toastr.error(inTheirWords("Agree to the terms first."));
     }
     if (!form.reportValidity()) return;
+    const email = emailFor(way);
+    if (email) {
+        if (!email.reportValidity()) return;
+        form.querySelector(`input[name="${email.name}"]`)?.remove();
+        form.append(Object.assign(document.createElement("input"), { type: "hidden", name: email.name, value: email.value.trim() }));
+    }
     window.lk?.waits(button, true);
     $(".action-checkout-function").attr("disabled", true);
     HTMLFormElement.prototype.submit.call(form);

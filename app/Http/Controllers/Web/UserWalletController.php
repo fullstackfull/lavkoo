@@ -16,6 +16,8 @@ use App\Models\WalletTransaction;
 use Illuminate\Support\Collection;
 use App\Utils\Helpers;
 use App\Models\AddFundBonusCategories;
+use App\Services\Payments\Doors\EmailAtTheDoor;
+use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use App\Services\Wallet\DaysOfALedger;
 use App\Services\Wallet\MarketBalanceReader;
 use Brian2694\Toastr\Facades\Toastr;
@@ -45,7 +47,7 @@ class UserWalletController extends Controller
             $totalWalletBalance = app(MarketBalanceReader::class)->wallet(auth('customer')->user());
 
             $walletTransactionList = $this->getWalletTransactionList(request: $request, types: $transactionTypes);
-            $paymentGatewayList = $this->waysToAddMoneyHere() ?? payment_gateways();
+            $paymentGatewayList = $this->waysToAddMoneyHere() ?? app(MethodsThisMarketCanCollectWith::class)->keep(methods: payment_gateways());
             $addFundBonusList = $this->getAddFundBonusList();
 
             $filterCount = count((array) $request['types']) + (int)!empty($request['transaction_range']) + (int)!empty($request['filter_by']);
@@ -67,6 +69,7 @@ class UserWalletController extends Controller
                 'totalWalletBalance' => $totalWalletBalance,
                 'walletTransactionList' => $walletTransactionList,
                 'paymentGatewayList' => $paymentGatewayList,
+                'emailAsked' => app(EmailAtTheDoor::class)->asks(request: $request, gateways: $paymentGatewayList->pluck('key_name')),
                 'addFundBonusList' => $addFundBonusList,
                 'transactionTypes' => (array) $request->get('types', []),
                 'filterCount' => $filterCount,

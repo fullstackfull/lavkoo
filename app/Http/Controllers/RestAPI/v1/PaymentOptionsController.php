@@ -6,7 +6,9 @@ use App\Enums\Payments\PaymentChannel;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\Identity\WhatAGuestReadsBack;
+use App\Services\Markets\CustomerEmailRule;
 use App\Services\Payments\Doors\ContextOfADoor;
+use App\Services\Payments\Doors\EmailAtTheDoor;
 use App\Services\Payments\Doors\OfferedWays;
 use App\Services\Payments\Doors\OpenPayment;
 use App\Services\Payments\Doors\OpenPayments;
@@ -34,6 +36,7 @@ class PaymentOptionsController extends Controller
         private readonly StartAtTheDoor $door,
         private readonly ContextOfADoor $context,
         private readonly OpenPayments $openPayments,
+        private readonly EmailAtTheDoor $email,
     ) {
     }
 
@@ -114,7 +117,16 @@ class PaymentOptionsController extends Controller
             'in_order' => $offered === null ? null : ($isShut ? [] : $offered->inOrder()),
             'open_payment' => $open?->toTheApp(),
             'is_being_paid' => $isShut,
+            'customer_email' => $this->email->asks(request: request(), gateways: $this->gatewaysOnThePage(offered: $offered))?->toTheApp(),
         ]);
+    }
+
+    /** @return list<string> where the market is not asked, those of the lists of the config may be any */
+    private function gatewaysOnThePage(?OfferedWays $offered): array
+    {
+        return $offered === null
+            ? CustomerEmailRule::GATEWAYS_THAT_NEED_IT
+            : array_map(static fn (WayToPay $way): string => $way->key, $offered->ways);
     }
 
     /** @param array<string, mixed> $body */
