@@ -63,6 +63,14 @@ final class WholeShop
     private const WORDS_WITH_A_MEANING = [
         'order_fulfillments.status' => 'delivered', 'provider_fulfillments.status' => 'delivered', 'provider_fulfillments.provider' => 'delivery_syria',
         'sellers.app_language' => 'en', 'payment_follow_ups.payment_id' => 'a-payment-that-waits-for-a-person',
+        'odoo_tax_decisions.legal_entity_id' => 1, 'odoo_tax_decisions.ref_id' => 1, 'odoo_tax_decisions.country' => 'SA',
+        'odoo_tax_answers.country' => 'SA', 'odoo_tax_selling_companies.country' => 'SA',
+        'odoo_tax_party_registrations.party_id' => 1, 'odoo_tax_party_registrations.country' => 'SA',
+        'odoo_tax_goods_classes.legal_entity_id' => 1, 'odoo_tax_goods_classes.country' => 'SA', 'odoo_tax_goods_classes.subject_id' => 1,
+        'odoo_tax_registrations.legal_entity_id' => 1, 'odoo_tax_registrations.country' => 'SA',
+        'odoo_tax_rules.legal_entity_id' => 1, 'odoo_tax_rules.country' => 'SA',
+        'odoo_tax_sending_settings.legal_entity_id' => 1, 'odoo_tax_sending_settings.country' => 'SA',
+        'odoo_tax_ties.scope_id' => 1, 'odoo_tax_ties.legal_entity_id' => 1, 'odoo_tax_ties.rule_id' => 1, 'odoo_tax_ties.odoo_company_id' => 1, 'odoo_tax_ties.odoo_tax_id' => 1,
     ];
 
     private const MOMENTS_TO_COME = '/(end|expire|expires|until|valid_to|release|due)/';

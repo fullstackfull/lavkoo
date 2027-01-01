@@ -11,7 +11,7 @@
     <x-k.area name="odoo-taxes" />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('tax_sources')" :subtitle="$entity->legal_name . ' (' . $entity->country . ')'">
-            <x-slot:actions><form method="POST" action="{{ route('admin.accounting.odoo.taxes.sources.bring-in', $of) }}">@csrf <button class="k-btn k-btn--secondary" type="submit"><x-k.icon name="refresh" :size="16" />{{ translate('tax_bring_in_proposals') }}</button></form></x-slot:actions>
+            <x-slot:actions>@if ($mayBringIn) <form method="POST" action="{{ route('admin.accounting.odoo.taxes.sources.bring-in', $of) }}">@csrf <button class="k-btn k-btn--secondary" type="submit"><x-k.icon name="refresh" :size="16" />{{ translate('tax_bring_in_proposals') }}</button></form> @endif</x-slot:actions>
         </x-k.page-header>
         @include('admin-views.accounting.odoo.taxes._menu')
 
