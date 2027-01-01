@@ -27102,6 +27102,7 @@ return [
 	'its_old_settings_decide_its_place_here' => 'Its old settings decide its place here.',
 	'take_this_paper_back' => 'Take this paper back',
 	'no_gateway_is_offered_here_cash_transfer_and_wallet_follow_their_own_settings' => 'No gateway is offered here. Cash, bank transfer and wallet follow their own settings.',
+	'this_account_has_no_address_for_notifications_yet' => 'This account has no address for notifications yet.',
 	'a_charge_has_no_figure' => 'A charge has no figure:',
 	'a_closed_period_is_not_opened_here' => 'A closed period is not opened here.',
 	'a_difference_up_to_this_is_rounding' => 'A difference up to this is rounding',

@@ -22,13 +22,13 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 | Seven permissions, asked again when saving and when publishing | built, tested |
 | Every change in the audit, with its market and without a key | built, tested |
 | Connection check that says whether the provider was asked | passed on the simulator |
-| Notification address with a copy button | built, tested; the address appears once the part Gateways registers the route `payments.notify`, and until then the page says there is none |
-| Last notification, last trial payment, open attempts, oldest settlement | place built; shown as "not known" until a part tags a `TellsAboutAGateway` with `payments.panel.news` |
-| Fields of accounting | place built: `admin-views.payments.settlements._gateway-accounting` is included once it exists, with `gateway`, `accounts`, `content`, `markets` |
-| Cash, bank transfer and wallet in the list and the order | built; they appear once the part Gateways describes them |
+| Notification address with a copy button | built, tested; where no address answers, the page says so |
+| Last notification, last trial payment, open attempts, oldest settlement | place built; shown as "not known", because no part tags a `TellsAboutAGateway` with `payments.panel.news` yet |
+| Fields of accounting | place built: `admin-views.payments.settlements._gateway-accounting` is included once it exists, with `gateway`, `accounts`, `content`, `markets`. The part Settlements has pages of its own under `admin-views.payment-settlements` and not this piece, so the section says the part is not installed |
+| Cash, bank transfer and wallet in the list and the order | built; the part Gateways describes them, and their own settings decide what a customer sees |
 | Switch in a live shop | not switched on in production |
 
-**First step for whoever goes on:** run `tests/Feature/PaymentEngine/Panel`, then join `claude/pay-gateways` (its description of the older gateways and the route `payments.notify`) and look at the order page and the accounts page again.
+**First step for whoever goes on:** run `tests/Feature/PaymentEngine/Panel`, then join the settlements to these pages: the piece `admin-views.payments.settlements._gateway-accounting` and a class that answers `TellsAboutAGateway`, tagged `payments.panel.news`.
 
 ## How it is put together
 
@@ -62,7 +62,40 @@ Not made here; each guard is red until its line is added.
 - `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest`: `app/Services/Payments/Panel/MarketsOfTheShop.php` reads the STOREFRONT, the shops this installation offers and the currency of each; `app/Services/Payments/Panel/Engine/AccountsOfTheEngine.php` reads the STORED. `tests/Fixtures/storefront-key-stored-readings.php`: `AccountsOfTheEngine.php`, `card`: 1, the shop an account of one country belongs to.
 - `ACompanyIsWrittenFromItsCountryTest`, `READS_ONLY`: `app/Services/Payments/Panel/Engine/AccountsOfTheEngine.php`.
 - `EveryCredentialWriteOfThePanelAsksAgainTest`, `OF_THE_PLATFORM`: `POST admin/payments/gateways/accounts` and `POST admin/payments/gateways/accounts/{account}`; both ask for the password and a second person.
-- `SaudiRouteSurfaceTest`, `DECLARED_ADDITIONS`: every address of `routes/admin/payments/panel.php`, none of which the shop of a customer serves.
+- `AdminRouteTableTest`, `permissionsTheRoleFormDoesNotOffer()`: it knows two of the lists the form of a role offers. `EmployeeRoleModules::all()` is the whole form, and the seven permissions of paying are on it.
+- `SaudiRouteSurfaceTest`, `DECLARED_ADDITIONS`: the 27 addresses below, all of the panel and behind its sign-in.
 - `AddressesThatWriteOnAGet::REFUSED_FROM_ANOTHER_SITE`: `admin/payments/gateways/{gateway}/move`; see decision 8.
 - `EveryUnboundedWordIsAccountedForTest`, `ACCOUNTED_FOR`: `market` of `MoveRequest`, `PlacesRequest` and `PreviewRequest`, where the handler takes only a market the employee holds and answers 404 otherwise; `merchant` of `MoveRequest`, the number a provider gives a merchant.
 - `NoWordIsAskedForInASpellingNoTranslatorWroteTest`, `CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME`: 1387 to 1388. `WordsOfPaying::named()` asks for the word a gateway's own description brings, so that no list of gateways stands in the panel.
+
+The lines for `DECLARED_ADDITIONS`:
+
+```php
+'GET admin/payments/gateways | admin.payments.gateways.index',
+'GET admin/payments/gateways/accounts/{account}/stop | admin.payments.gateways.accounts.stopping',
+'GET admin/payments/gateways/copy | admin.payments.gateways.copying',
+'GET admin/payments/gateways/draft | admin.payments.gateways.draft',
+'GET admin/payments/gateways/history/{version?} | admin.payments.gateways.history',
+'GET admin/payments/gateways/places | admin.payments.gateways.places',
+'GET admin/payments/gateways/preview | admin.payments.gateways.preview',
+'GET admin/payments/gateways/{gateway} | admin.payments.gateways.show',
+'GET admin/payments/gateways/{gateway}/move | admin.payments.gateways.move',
+'POST admin/payments/gateways/accounts | admin.payments.gateways.accounts.store',
+'POST admin/payments/gateways/accounts/{account} | admin.payments.gateways.accounts.update',
+'POST admin/payments/gateways/accounts/{account}/check | admin.payments.gateways.accounts.check',
+'POST admin/payments/gateways/accounts/{account}/confirm | admin.payments.gateways.accounts.confirm',
+'POST admin/payments/gateways/accounts/{account}/paper | admin.payments.gateways.accounts.paper',
+'POST admin/payments/gateways/accounts/{account}/stop | admin.payments.gateways.accounts.stop',
+'POST admin/payments/gateways/copy | admin.payments.gateways.copy',
+'POST admin/payments/gateways/draft/bring-over | admin.payments.gateways.draft.bring-over',
+'POST admin/payments/gateways/draft/discard | admin.payments.gateways.draft.discard',
+'POST admin/payments/gateways/draft/publish | admin.payments.gateways.draft.publish',
+'POST admin/payments/gateways/history/{version}/back | admin.payments.gateways.history.back',
+'POST admin/payments/gateways/papers/{paper}/approve | admin.payments.gateways.papers.approve',
+'POST admin/payments/gateways/papers/{paper}/revoke | admin.payments.gateways.papers.revoke',
+'POST admin/payments/gateways/places | admin.payments.gateways.places.save',
+'POST admin/payments/gateways/switch | admin.payments.gateways.switch',
+'POST admin/payments/gateways/{gateway}/move | admin.payments.gateways.move.do',
+'POST admin/payments/gateways/{gateway}/move/back | admin.payments.gateways.move.back',
+'POST admin/payments/gateways/{gateway}/{section} | admin.payments.gateways.save',
+```

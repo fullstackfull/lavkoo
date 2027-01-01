@@ -16451,6 +16451,7 @@ return [
 	'its_old_settings_decide_its_place_here' => 'এখানে এর স্থান পুরনো সেটিংস ঠিক করে।',
 	'take_this_paper_back' => 'এই কাগজ ফিরিয়ে নিন',
 	'no_gateway_is_offered_here_cash_transfer_and_wallet_follow_their_own_settings' => 'এখানে কোনো গেটওয়ে দেখানো হয় না। নগদ, ব্যাংক ট্রান্সফার ও ওয়ালেট নিজ নিজ সেটিংসে চলে।',
+	'this_account_has_no_address_for_notifications_yet' => 'এই অ্যাকাউন্টের এখনও কোনো নোটিফিকেশন ঠিকানা নেই।',
 	'a_charge_has_no_figure' => 'একটি চার্জে কোনো অঙ্ক নেই:',
 	'a_closed_period_is_not_opened_here' => 'বন্ধ করা সময়কাল এখান থেকে খোলা হয় না।',
 	'a_difference_up_to_this_is_rounding' => 'এই পর্যন্ত পার্থক্য রাউন্ডিং',

@@ -23629,6 +23629,7 @@ return [
 	'its_old_settings_decide_its_place_here' => 'Sus ajustes antiguos deciden aquí su lugar.',
 	'take_this_paper_back' => 'Retirar este documento',
 	'no_gateway_is_offered_here_cash_transfer_and_wallet_follow_their_own_settings' => 'Aquí no se ofrece ninguna pasarela. El efectivo, la transferencia y el monedero siguen sus propios ajustes.',
+	'this_account_has_no_address_for_notifications_yet' => 'Esta cuenta aún no tiene una dirección para las notificaciones.',
 	'a_charge_has_no_figure' => 'Un cargo no tiene cifra:',
 	'a_closed_period_is_not_opened_here' => 'Un período cerrado no se abre aquí.',
 	'a_difference_up_to_this_is_rounding' => 'Una diferencia hasta aquí es redondeo',
