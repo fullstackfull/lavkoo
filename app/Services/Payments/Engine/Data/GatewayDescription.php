@@ -25,6 +25,10 @@ final readonly class GatewayDescription
      *     answer that names no amount still settles. False: such an answer waits for a person
      * @param bool $tellsOurReference the provider answers a payment with the reference we gave it, so whose payment it is can be proved. Only then may an
      *     account be shared with another shop
+     * @param list<string> $protocols versions of the provider's interface the connector speaks, empty where there has only ever been one
+     * @param bool $provesItsCountries a contract is chosen only where a proved {@see GatewayAbility} names the merchant's country and region, and the order's
+     *     country, currency and channel; with none, nothing is offered
+     * @param bool $asksForABranch a payment cannot be started without the code of a branch, which the account or the assignment names
      */
     public function __construct(
         public string $key,
@@ -42,6 +46,9 @@ final readonly class GatewayDescription
         public ?string $limit = null,
         public bool $fixesTheAmount = false,
         public bool $tellsOurReference = false,
+        public array $protocols = [],
+        public bool $provesItsCountries = false,
+        public bool $asksForABranch = false,
     ) {
     }
 

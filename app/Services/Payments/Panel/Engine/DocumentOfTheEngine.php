@@ -15,6 +15,9 @@ final class DocumentOfTheEngine
 {
     private const WEIGHT = ['market' => 4, 'channel' => 2, 'currency' => 1];
 
+    /** What of an assignment no page of the panel writes, so a publishing leaves it as it stands. */
+    private const OF_OTHERS = ['settlement_currency', 'contract_reference', 'branch_code'];
+
     private const START_OF_DAY = ' 00:00:00';
 
     private const END_OF_DAY = ' 23:59:59';
@@ -32,7 +35,7 @@ final class DocumentOfTheEngine
     {
         $kept = [];
         foreach ($inForce['assignments'] as $row) {
-            $kept[SettingsDocument::nameOf(row: $row, key: SettingsDocument::ASSIGNMENT_KEY)] = array_intersect_key($row, ['settlement_currency' => true, 'contract_reference' => true]);
+            $kept[SettingsDocument::nameOf(row: $row, key: SettingsDocument::ASSIGNMENT_KEY)] = array_intersect_key($row, array_flip(self::OF_OTHERS));
         }
 
         return $this->documents->written(document: [

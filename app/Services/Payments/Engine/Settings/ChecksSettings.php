@@ -44,6 +44,7 @@ final class ChecksSettings
             ...$this->doubled(rows: $document['accounts'], key: SettingsDocument::ACCOUNT_KEY, part: 'accounts'),
             ...$this->ofTheAccounts(rows: $document['accounts']),
         ];
+        $assignments->each(static fn (PaymentAccountAssignment $one): PaymentAccountAssignment => $one->setRelation('account', $accounts->get($one->account_id)));
         $sound = $assignments->filter(function (PaymentAccountAssignment $assignment, int $at) use ($accounts, &$problems): bool {
             $words = $this->whyNot(assignment: $assignment, account: $accounts->get($assignment->account_id));
             if ($words !== null) {
@@ -93,6 +94,7 @@ final class ChecksSettings
             !$this->isABand(assignment: $assignment) => 'the_amounts_from_and_to_are_not_right',
             $assignment->starts_at !== null && $assignment->ends_at !== null && $assignment->ends_at <= $assignment->starts_at => 'it_ends_before_it_starts',
             array_filter($assignment->channels, static fn (string $channel): bool => PaymentChannel::tryFrom($channel) === null) !== [] => 'choose_where_it_is_offered',
+            array_filter($assignment->order_countries ?? [], static fn (string $code): bool => preg_match('/^[A-Z]{2}$/', $code) !== 1) !== [] => 'name_the_countries_by_their_two_letters',
             !$assignment->is_on => null,
             $assignment->channels === [] => 'choose_where_it_is_offered',
             $this->opensNothing(assignment: $assignment, gateway: $gateway) => 'choose_a_way_to_pay_this_gateway_has',

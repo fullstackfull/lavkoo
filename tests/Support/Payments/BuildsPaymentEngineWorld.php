@@ -54,7 +54,7 @@ trait BuildsPaymentEngineWorld
 
     private const ENGINE_TABLES = [
         'payment_account_assignments', 'payment_seller_appointments', 'payment_collection_mandates', 'payment_gateway_offers', 'payment_settings_versions',
-        'payment_gateway_moves', 'payment_gateway_stops', 'payment_attempts', 'payment_attempt_events', 'payment_attempt_refunds',
+        'payment_gateway_moves', 'payment_gateway_stops', 'payment_attempts', 'payment_attempt_events', 'payment_attempt_refunds', 'payment_gateway_abilities',
     ];
 
     protected FakeConnector $fake;
