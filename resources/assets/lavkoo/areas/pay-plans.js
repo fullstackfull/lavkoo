@@ -77,10 +77,10 @@
         }
 
         address() {
-            const chosen = new URLSearchParams();
+            const address = new URL(this.dataset.ask, location.href), chosen = address.searchParams;
             if (this.form) new FormData(this.form).forEach((value, name) => { if (typeof value === "string" && !NOT_ASKED.includes(name)) chosen.set(name, value); });
             chosen.sort();
-            return `${this.dataset.ask}?${chosen}`;
+            return address.href;
         }
 
         async ask(isAnew = false) {
@@ -166,7 +166,10 @@
                 remember(name.dataset.laterKey);
                 this.show(name.dataset.laterKey);
             }
-            if (event.target.closest("[data-later-more]")) window.lk.open(this.querySelector("dialog").id);
+            if (event.target.closest("[data-later-more]")) {
+                const sheet = this.querySelector("dialog");
+                window.lk?.open ? window.lk.open(sheet.id) : sheet.showModal();
+            }
         }
 
         close() {

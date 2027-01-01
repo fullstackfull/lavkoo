@@ -16,6 +16,8 @@ use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontResolver;
 use App\Utils\CartManager;
 use App\Utils\OrderManager;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Http\Request;
 
 /** Turns what somebody is looking at into the question the engine is asked. Price, market, currency and company are the server's; a client only says what it chose. */
@@ -61,6 +63,24 @@ final readonly class PriceBeingShown
             goods: $products->map(self::goodsOf(...))->values()->all(),
             channel: $channel,
             shoppingIn: $shoppingIn,
+        );
+    }
+
+    /** The same goods at a price on offer that somebody tries out, and where they want to see it. */
+    public function tried(PriceAsked $asked, ?string $unitPrice, int $quantity, string $place): PriceAsked
+    {
+        $context = $asked->context;
+        $amount = $unitPrice === null ? (string) $context->amount
+            : (string) BigDecimal::of($unitPrice)->multipliedBy($quantity)->toScale($this->currencies->decimalsWrittenIn($context->currency), RoundingMode::HalfUp);
+
+        return new PriceAsked(
+            context: new PaymentContext(market: $context->market, company: $context->company, currency: $context->currency, amount: $amount, channel: $context->channel, deliverTo: $context->deliverTo),
+            orderCountry: $asked->orderCountry,
+            language: $asked->language,
+            place: $place,
+            goods: array_map(static fn (GoodsPriced $one): GoodsPriced => new GoodsPriced(
+                product: $one->product, categories: $one->categories, seller: $one->seller, isOnOffer: $unitPrice !== null || $one->isOnOffer,
+            ), $asked->goods),
         );
     }
 

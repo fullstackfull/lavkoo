@@ -1,0 +1,10 @@
+// The plans under a price in the panel: what the pages of paying do not have yet. It stands beside areas/payments.
+.k-plan-name { font-size: 15px; font-weight: 800; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+.k-plan-draft { display: grid; gap: 18px; margin-bottom: 26px; }
+.k-plan-logos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 260px)); gap: 18px; margin-top: 16px; .is-dark .k-drop__place { background: #0b1f17; } }
+.k-plan-eyes { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 16px 22px; margin-top: 18px;
+  h3 { grid-column: 1 / -1; margin: 0; font-size: 16px; font-weight: 800; color: var(--p-text); }
+  figure { min-width: 0; margin: 0; }
+  figcaption { margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--p-muted); }
+  iframe { display: block; width: 100%; height: 620px; border: 1px solid var(--p-line); border-radius: 18px; background: #fff; }
+  @media (max-width: 991px) { grid-template-columns: minmax(0, 1fr); .is-phone iframe { max-width: 390px; } } }

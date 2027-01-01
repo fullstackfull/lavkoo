@@ -41,6 +41,7 @@
         "forms": [
             "to its own address"
         ],
+        "tables": 1,
         "fields": 4,
         "old look": 0,
         "state": "composed",
@@ -59,5 +60,23 @@
         "old look": 0,
         "state": "composed",
         "composed": "What the field of the header finds: products with picture, brand and price one goes to, everything for the word as the last line, and when nothing is found which words found nothing and the way to the departments."
+    },
+    "resources/themes/default/web-views/partials/pay-plans/_plan.blade.php": {
+        "name": "Plan",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/partials/pay-plans/_row.blade.php": {
+        "name": "Row",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/partials/pay-plans/_tab.blade.php": {
+        "name": "Tab",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
     }
 }

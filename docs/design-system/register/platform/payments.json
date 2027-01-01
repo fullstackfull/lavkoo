@@ -86,6 +86,12 @@
         "state": "composed",
         "composed": "The line of a market, dragged or numbered, with the rule that says more named under the way it moves"
     },
+    "resources/views/admin-views/payments/gateways/plans/_way-to.blade.php": {
+        "name": "Way to",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
     "resources/views/admin-views/payments/gateways/preview.blade.php": {
         "name": "Preview",
         "kind": "page",
@@ -209,6 +215,67 @@
         "old look": 0,
         "state": "composed",
         "composed": "The markets a stop is felt in as flags, and what goes on all the same"
+    },
+    "resources/views/admin-views/payments/plans/frame.blade.php": {
+        "name": "Frame",
+        "kind": "page",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/payments/plans/gateway.blade.php": {
+        "name": "Gateway",
+        "kind": "page",
+        "windows": [
+            "approve-{{ $paper->id }}"
+        ],
+        "forms": [
+            "admin.payments.gateways.plans.mark",
+            "admin.payments.gateways.plans.papers.approve",
+            "admin.payments.gateways.plans.papers.revoke",
+            "admin.payments.gateways.plans.papers.store",
+            "admin.payments.gateways.plans.propose",
+            "admin.payments.gateways.plans.save"
+        ],
+        "fields": 21,
+        "uploads": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/payments/plans/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "windows": [
+            "publish"
+        ],
+        "forms": [
+            "admin.payments.plans.draft.bring-over",
+            "admin.payments.plans.draft.discard",
+            "admin.payments.plans.draft.publish",
+            "admin.payments.plans.order"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/payments/plans/preview.blade.php": {
+        "name": "Preview",
+        "kind": "page",
+        "forms": [
+            "admin.payments.plans.preview"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/payments/plans/version.blade.php": {
+        "name": "Version",
+        "kind": "page",
+        "forms": [
+            "admin.payments.plans.version.back"
+        ],
+        "old look": 0,
+        "state": "waits"
     },
     "resources/views/admin-views/payments/ziina/partials/_notification-address.blade.php": {
         "name": "Notification address",

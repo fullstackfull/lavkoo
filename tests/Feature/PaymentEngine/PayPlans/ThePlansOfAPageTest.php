@@ -4,8 +4,11 @@ namespace Tests\Feature\PaymentEngine\PayPlans;
 
 use App\Enums\Payments\PaymentMethodKind;
 use App\Http\Middleware\VerifyCsrfToken;
+use App\Models\Admin;
 use App\Services\Payments\Bnpl\Plans\PriceShown;
+use App\Services\Payments\Panel\PaymentPanelSwitch;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -148,6 +151,51 @@ class ThePlansOfAPageTest extends TestCase
 
         $this->assertSame($before, [DB::table('payment_requests')->count(), DB::table('payment_attempts')->count()]);
         $this->assertSame([], preg_grep('/pay/i', $written));
+    }
+
+    #[Test]
+    public function the_basket_shows_a_plan_of_what_the_chosen_lines_cost(): void
+    {
+        $this->marketShows('SA', [self::GATEWAY => ['product' => true, 'cart' => false]]);
+        $this->postJson('/cart/add', ['id' => WholeShop::IN_HOUSE_PRODUCT, 'color' => '#FF0000', 'choice_1' => '100 ml', 'quantity' => 2])->assertOk();
+        $this->assertSame([], $this->getJson('/pay-plans/basket')->assertOk()->json('order'), 'the basket has a switch of its own');
+
+        $this->marketShows('SA', [self::GATEWAY => ['product' => false, 'cart' => true]]);
+        $this->assertSame([self::GATEWAY], $this->getJson('/pay-plans/basket')->assertOk()->json('order'));
+        $asked = end($this->plans->asked);
+        $this->assertSame([PriceShown::CART, 'SAR'], [$asked->place, $asked->currency]);
+        $this->assertGreaterThanOrEqual(360.9, (float) $asked->amount, 'two of 200.50 with a tenth off, and what delivery and tax add');
+        $this->assertSame([], $this->getJson($this->address())->assertOk()->json('order'));
+    }
+
+    #[Test]
+    public function the_preview_of_the_panel_draws_the_draft_with_the_part_of_the_website(): void
+    {
+        DB::table('business_settings')->updateOrInsert(['type' => PaymentPanelSwitch::SETTING], ['value' => '1']);
+        Cache::flush();
+        $this->actingAs(Admin::query()->findOrFail(1), 'admin');
+        $preview = '/admin/payments/plans/preview';
+        $asked = '?' . http_build_query(['market' => 'SA', 'product' => WholeShop::IN_HOUSE_PRODUCT, 'variant' => 'Red-50ml', 'quantity' => 2]);
+        $this->post('/admin/payments/gateways/' . self::GATEWAY . '/plans/propose', ['market' => 'SA', 'show' => '1'])->assertRedirect();
+
+        $this->assertSame([self::GATEWAY], $this->getJson("$preview/answer$asked&of=draft")->assertOk()->json('order'));
+        $this->assertSame('216.00', end($this->plans->asked)->amount);
+        $this->assertSame([], $this->getJson("$preview/answer$asked&of=in_force")->assertOk()->json('order'), 'customers see what is in force');
+        $this->assertSame([], $this->getJson($this->address())->assertOk()->json('order'));
+
+        $this->getJson("$preview/answer$asked&of=draft&sale_price=80.25")->assertOk();
+        $this->assertSame('160.50', end($this->plans->asked)->amount);
+
+        $this->assertStringContainsString('<iframe', $this->get($preview . $asked)->assertOk()->getContent());
+        DB::table('business_settings')->updateOrInsert(['type' => 'language'], ['value' => json_encode([
+            ['id' => 1, 'name' => 'English', 'code' => 'en', 'direction' => 'ltr', 'status' => 1, 'default' => true], ['id' => 2, 'name' => 'Arabic', 'code' => 'sa', 'direction' => 'rtl', 'status' => 1, 'default' => false],
+        ])]);
+        Cache::flush();
+        clearWebConfigCacheKeys();
+        $arabic = $this->get("$preview/frame$asked&language=sa")->assertOk()->getContent();
+        $this->assertSame(1, substr_count($arabic, '<lk-later'));
+        $this->assertStringContainsString('dir="rtl"', $arabic);
+        $this->assertStringContainsString('dir="ltr"', $this->get("$preview/frame$asked&language=en")->assertOk()->getContent());
     }
 
     /** @param array<string, mixed> $chosen */

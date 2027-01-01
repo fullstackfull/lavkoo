@@ -36,6 +36,7 @@
             "customer.web-payment-request",
             "offline-payment-checkout-complete"
         ],
+        "tables": 1,
         "fields": 5,
         "old look": 0,
         "state": "composed",
@@ -49,6 +50,7 @@
             "#billing-address-form",
             "#coupon-code-ajax"
         ],
+        "tables": 1,
         "fields": 35,
         "old look": 0,
         "state": "composed",

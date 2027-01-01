@@ -69,7 +69,7 @@ final readonly class PlansInWords
 
         return [
             'product' => $plan->product,
-            'line' => $this->line(plan: $plan, first: $first['text'], each: $laterAreAlike ? $write($plan->later[0]->amount)['text'] : null, isAlike: $isAlike, period: $gap === null ? null : $this->periodInWords(gap: $gap)),
+            'line' => $this->line(plan: $plan, first: $first['text'], each: $laterAreAlike ? $write($plan->later[0]->amount)['text'] : null, isAlike: $isAlike, period: $gap === null ? null : self::periodInWords(gap: $gap)),
             'payments' => $plan->numberOfPayments(),
             'payments_words' => countOf(of: 'payment', count: $plan->numberOfPayments()),
             'later_words' => $plan->later === [] ? null : countOf(of: 'payment', count: count($plan->later)),
@@ -77,7 +77,7 @@ final readonly class PlansInWords
             'later_are_alike' => $laterAreAlike,
             'first' => $first + $this->day(date: $plan->first->dueOn),
             'later' => array_map(fn (PlanPayment $one): array => $write($one->amount) + $this->day(date: $one->dueOn), $plan->later),
-            'every' => $gap === null ? null : ['unit' => $gap['unit'], 'count' => $gap['count'], 'words' => $this->periodInWords(gap: $gap)],
+            'every' => $gap === null ? null : ['unit' => $gap['unit'], 'count' => $gap['count'], 'words' => self::periodInWords(gap: $gap)],
             'lasts_words' => $gap === null ? null : $this->lengthInWords(gap: $gap, later: count($plan->later)),
             'total' => $write($plan->total),
             'fees' => $plan->fees === null ? null : $write($plan->fees),
@@ -176,7 +176,7 @@ final readonly class PlansInWords
     }
 
     /** @param array{unit: string, count: int} $gap */
-    private function periodInWords(array $gap): string
+    public static function periodInWords(array $gap): string
     {
         return $gap['count'] === 1
             ? translate(['month' => 'pay_plan_every_month', 'week' => 'pay_plan_every_week', 'day' => 'pay_plan_every_day'][$gap['unit']])
