@@ -49,6 +49,9 @@ final class GatewayAccountSecrets
         'password', 'client_id', 'store_id', 'username', 'profile_id', 'base_url', 'supported_country', 'merchant_website_link', 'merchant_email',
         'terminal_id', 'terminal_currency', 'terminal_unit', 'unit_proof', 'platform', 'serial', 'api_url', 'currency_fractional', 'account_id',
         'integration_id_wallet', 'integration_id_apple_pay', 'integration_id_google_pay',
+        'integration_id_kiosk', 'integration_id_bank_instalments', 'integration_id_valu', 'integration_id_souhoola', 'integration_id_forsa',
+        'integration_id_aman', 'integration_id_contact', 'integration_id_mogo', 'integration_id_tru', 'integration_id_sympl',
+        'integration_id_seven', 'integration_id_klivvr', 'integration_id_halan', 'integration_id_premium', 'integration_id_mylo',
     ];
 
     /**
