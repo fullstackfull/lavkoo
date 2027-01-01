@@ -468,6 +468,18 @@ trait PaymentGatewayTrait
                 "CDF" => "Congolese franc",
                 "USD" => "United States Dollar"
             ],
+            "ziina" => [
+                "AED" => "United Arab Emirates Dirham",
+                "BHD" => "Bahraini Dinar",
+                "EUR" => "Euro",
+                "GBP" => "Pound Sterling",
+                "INR" => "Indian Rupee",
+                "KWD" => "Kuwaiti Dinar",
+                "OMR" => "Omani Rial",
+                "QAR" => "Qatari Riyal",
+                "SAR" => "Saudi Riyal",
+                "USD" => "United States Dollar"
+            ],
         ];
 
         if ($key) {
