@@ -70881,6 +70881,7 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ae/new-messages.php` | `a_payment_could_not_be_started_like_this` | لا يمكن بدء الدفع بهذه الصورة. |
 | `resources/lang/ae/new-messages.php` | `a_payment_runs_without_it_and_its_settlement_waits` | الدفع يعمل من دونها، وتُسجَّل التسويات بعد تفعيلها. |
 | `resources/lang/ae/new-messages.php` | `a_proved_country_opens_nothing_by_itself_a_contract_a_market_and_the_switches_still_have_to` | إثبات البلد وحده لا يفتح شيئًا. يلزم معه عقد وسوق وتشغيل. |
+| `resources/lang/ae/new-messages.php` | `a_refund_a_gateway_cannot_finish_is_shown_here` | يظهر هنا كل مبلغ لا تستطيع البوابة إتمام رده. |
 | `resources/lang/ae/new-messages.php` | `a_region_is_a_short_name_and_not_an_address` | المنطقة اسم قصير وليست عنوان موقع |
 | `resources/lang/ae/new-messages.php` | `add_a_contract` | إضافة عقد |
 | `resources/lang/ae/new-messages.php` | `add_a_country_of_the_provider` | إضافة بلد للمزود |
@@ -70908,6 +70909,7 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ae/new-messages.php` | `country_of_the_contract` | بلد العقد |
 | `resources/lang/ae/new-messages.php` | `country_the_merchant_works_in_at_the_provider` | بلد عمل التاجر عند المزود |
 | `resources/lang/ae/new-messages.php` | `currency_a_price_is_shown_in` | عملة عرض السعر |
+| `resources/lang/ae/new-messages.php` | `did_the_customer_get_this_money_back` | هل استلم العميل هذا المبلغ؟ |
 | `resources/lang/ae/new-messages.php` | `drop_it` | ألغه |
 | `resources/lang/ae/new-messages.php` | `each_account_has_its_own_settlement_rules` | لكل حساب قواعده للرسوم والتسوية. |
 | `resources/lang/ae/new-messages.php` | `end_this_payment` | أنهِ هذه الدفعة |
@@ -70941,11 +70943,14 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ae/new-messages.php` | `name_the_countries_by_their_two_letters` | اكتب رمز كل بلد بحرفين، مثل AE |
 | `resources/lang/ae/new-messages.php` | `name_the_currencies_and_their_limits_rightly` | راجع العملات وأقل مبلغ وأعلى مبلغ لكل منها |
 | `resources/lang/ae/new-messages.php` | `needed_as_soon_as_a_currency_is_chosen` | مطلوب متى اخترت عملة. |
+| `resources/lang/ae/new-messages.php` | `no_and_this_refund_is_closed` | لا، وأغلق هذا الطلب |
 | `resources/lang/ae/new-messages.php` | `no_country_is_written_for_this_provider` | لا يوجد بلد مسجل لهذا المزود |
 | `resources/lang/ae/new-messages.php` | `no_order_was_written_yet` | لم يُكتب طلب بعد |
 | `resources/lang/ae/new-messages.php` | `no_payment_goes_through_this_account_today` | لا تمر أي دفعة عبر هذا الحساب اليوم |
+| `resources/lang/ae/new-messages.php` | `no_refund_waits_for_you` | لا توجد مبالغ تنتظر الرد |
 | `resources/lang/ae/new-messages.php` | `no_shop_fits_this_account_and_nothing_was_made` | لا يوجد سوق مناسب لهذا الحساب. لم يُنشأ شيء. |
 | `resources/lang/ae/new-messages.php` | `not_shown_on_the_product_and_in_the_basket` | لا تظهر في صفحة المنتج ولا في السلة |
+| `resources/lang/ae/new-messages.php` | `nothing_is_sent_from_here_give_the_money_back_first_then_write_it_down` | لا يُرسل شيء من هنا. أعد المال أولًا، ثم سجّل ذلك. |
 | `resources/lang/ae/new-messages.php` | `number_and_keys` | الرقم والمفاتيح |
 | `resources/lang/ae/new-messages.php` | `number_at_the_gateway` | الرقم لدى البوابة |
 | `resources/lang/ae/new-messages.php` | `number_of_this_payment` | رقم هذه الدفعة |
@@ -70963,18 +70968,23 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ae/new-messages.php` | `payment_programme_bank_wallet` | محفظة بنكية |
 | `resources/lang/ae/new-messages.php` | `payment_programme_basata` | بساطة |
 | `resources/lang/ae/new-messages.php` | `payment_programme_contact` | كونتكت |
+| `resources/lang/ae/new-messages.php` | `payment_programme_e_and_money` | إي آند موني |
 | `resources/lang/ae/new-messages.php` | `payment_programme_erada` | إرادة |
 | `resources/lang/ae/new-messages.php` | `payment_programme_fawry` | فوري |
 | `resources/lang/ae/new-messages.php` | `payment_programme_forsa` | فرصة |
 | `resources/lang/ae/new-messages.php` | `payment_programme_halan` | حالًا |
+| `resources/lang/ae/new-messages.php` | `payment_programme_klivvr` | كليفر |
 | `resources/lang/ae/new-messages.php` | `payment_programme_mogo` | موجو |
 | `resources/lang/ae/new-messages.php` | `payment_programme_myfawry_taqseet` | تقسيط ماي فوري |
+| `resources/lang/ae/new-messages.php` | `payment_programme_mylo` | مايلو |
+| `resources/lang/ae/new-messages.php` | `payment_programme_octo` | أوكتو |
 | `resources/lang/ae/new-messages.php` | `payment_programme_orange_cash` | أورنج كاش |
 | `resources/lang/ae/new-messages.php` | `payment_programme_paymob_kiosk` | منفذ Paymob |
 | `resources/lang/ae/new-messages.php` | `payment_programme_premium` | بريميوم |
 | `resources/lang/ae/new-messages.php` | `payment_programme_seven` | سڤن |
 | `resources/lang/ae/new-messages.php` | `payment_programme_souhoola` | سهولة |
 | `resources/lang/ae/new-messages.php` | `payment_programme_sympl` | سمبل |
+| `resources/lang/ae/new-messages.php` | `payment_programme_tru` | ترو |
 | `resources/lang/ae/new-messages.php` | `payment_programme_valu` | ڤاليو |
 | `resources/lang/ae/new-messages.php` | `payment_programme_vodafone_cash` | فودافون كاش |
 | `resources/lang/ae/new-messages.php` | `payment_programme_we_pay` | وي باي |
@@ -70990,10 +71000,12 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ae/new-messages.php` | `ready_for_testing` | جاهز للاختبار |
 | `resources/lang/ae/new-messages.php` | `ready_to_take_payments` | جاهز لاستقبال المدفوعات |
 | `resources/lang/ae/new-messages.php` | `recorded_in_the_books_of` | يُسجل في حسابات |
+| `resources/lang/ae/new-messages.php` | `refunds_to_finish_by_hand` | مبالغ تُرد يدويًا |
 | `resources/lang/ae/new-messages.php` | `register_the_company_first_and_come_back` | سجّل الشركة أولًا ثم عد إلى هنا. |
 | `resources/lang/ae/new-messages.php` | `save_and_go_on_to_the_test` | احفظ وانتقل إلى الاختبار |
 | `resources/lang/ae/new-messages.php` | `save_the_contract` | احفظ العقد |
 | `resources/lang/ae/new-messages.php` | `say_where_the_provider_says_so` | اكتب المصدر الذي ذكر فيه المزوّد ذلك |
+| `resources/lang/ae/new-messages.php` | `say_whether_the_customer_got_this_money_back` | اختر هل استلم العميل المبلغ. |
 | `resources/lang/ae/new-messages.php` | `say_which_version_of_its_interface_this_is_true_of` | اكتب إصدار واجهة المزوّد الذي ينطبق عليه هذا |
 | `resources/lang/ae/new-messages.php` | `say_who_confirmed_this_currency_and_on_which_day` | اكتب من أكد هذه العملة وفي أي يوم |
 | `resources/lang/ae/new-messages.php` | `see_its_settlements` | عرض تسوياته |
@@ -71021,10 +71033,14 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ae/new-messages.php` | `the_day_it_was_proved_is_not_right` | تاريخ الإثبات غير صحيح |
 | `resources/lang/ae/new-messages.php` | `the_first_number_is_where_the_customer_finds_it_the_number_of_an_account_is_who_carries_it_first` | رقم السطر هو مكان الطريقة أمام العميل. ورقم الحساب يحدد من يأخذ الدفعة أولًا: الأصغر قبل الأكبر. |
 | `resources/lang/ae/new-messages.php` | `the_gateway_answered_now_and_nothing_had_to_be_ended` | ردّت البوابة الآن ولم نحتج إلى إنهاء شيء |
+| `resources/lang/ae/new-messages.php` | `the_gateway_answered_now_and_nothing_had_to_be_written` | ردّت البوابة الآن، فلم نحتج إلى تسجيل شيء. |
+| `resources/lang/ae/new-messages.php` | `the_gateway_cannot_give_this_back` | البوابة لا تستطيع رد هذا المبلغ |
+| `resources/lang/ae/new-messages.php` | `the_gateway_never_said_whether_it_gave_this_back` | لم تخبرنا البوابة هل ردّت المبلغ |
 | `resources/lang/ae/new-messages.php` | `the_keys_are_changed_on_the_page_of_the_accounts` | تتغير المفاتيح من صفحة الحسابات. |
 | `resources/lang/ae/new-messages.php` | `the_market_is_not_allowed_by_the_contract` | السوق غير مصرح به في العقد |
 | `resources/lang/ae/new-messages.php` | `the_page_of_the_provider_may_still_show_a_way_you_leave_out_here` | قد تعرض صفحة المزوّد طريقة أخفيتها هنا. أغلقها عنده أيضًا. |
 | `resources/lang/ae/new-messages.php` | `the_page_of_this_gateway_opens_a_way_this_shop_closed` | صفحة بوابة الدفع هذه تعرض أيضًا طريقة دفع أغلقها هذا المتجر. اطلب من مزود الخدمة رقم ربط لا يتضمنها |
+| `resources/lang/ae/new-messages.php` | `the_paper_is_written_and_waits_for_approval` | سُجّلت الورقة وهي تنتظر الموافقة. |
 | `resources/lang/ae/new-messages.php` | `the_provider_did_not_confirm_this_country` | لا يوجد إثبات أن المزوّد يخدم هذا البلد |
 | `resources/lang/ae/new-messages.php` | `the_region_at_the_provider_is_not_set` | منطقة المزوّد غير محددة |
 | `resources/lang/ae/new-messages.php` | `the_same_basket_cannot_be_paid_again_until_the_gateway_answers_or_you_end_the_payment` | لا يمكن دفع السلة نفسها مرة أخرى حتى ترد البوابة أو تنهي أنت الدفعة |
@@ -71048,10 +71064,12 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ae/new-messages.php` | `two_accounts_clash` | تعارض حسابين |
 | `resources/lang/ae/new-messages.php` | `two_letters_each_such_as_AE_SA` | حرفان لكل بلد، مثل AE SA. |
 | `resources/lang/ae/new-messages.php` | `version_of_its_interface` | إصدار واجهة المزود |
+| `resources/lang/ae/new-messages.php` | `waits_for_approval` | ينتظر الموافقة |
 | `resources/lang/ae/new-messages.php` | `waits_for_the_approval_of_the_company` | بانتظار اعتماد الشركة |
 | `resources/lang/ae/new-messages.php` | `way_to_pay` | طريقة الدفع |
 | `resources/lang/ae/new-messages.php` | `ways_and_companies_in_this_market` | طرق الدفع والشركات في هذا السوق |
 | `resources/lang/ae/new-messages.php` | `websites` | المواقع |
+| `resources/lang/ae/new-messages.php` | `what_became_of_this_refund_is_written_down` | أُغلق هذا الطلب وسُجّل. |
 | `resources/lang/ae/new-messages.php` | `what_it_allows` | ما يسمح به العقد |
 | `resources/lang/ae/new-messages.php` | `what_the_gateway_said` | ماذا قالت البوابة |
 | `resources/lang/ae/new-messages.php` | `what_you_leave_empty_narrows_nothing` | ما تتركه فارغًا لا يقيّد شيئًا. |
@@ -71060,6 +71078,7 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ae/new-messages.php` | `who_and_where` | الشركة والبلد |
 | `resources/lang/ae/new-messages.php` | `who_at_the_provider_confirmed_this_money` | من أكد هذه العملات |
 | `resources/lang/ae/new-messages.php` | `who_collects` | الشركة التي تقبض |
+| `resources/lang/ae/new-messages.php` | `why_it_waits` | سبب الانتظار |
 | `resources/lang/ae/new-messages.php` | `why_left_out_connector_too_old` | يلزم تحديث الموصل لهذا البلد |
 | `resources/lang/ae/new-messages.php` | `why_left_out_contract_not_in_force` | العقد غير سارٍ اليوم |
 | `resources/lang/ae/new-messages.php` | `why_left_out_currency_not_in_contract` | العملة غير مشمولة بالعقد |
@@ -71075,12 +71094,16 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ae/new-messages.php` | `why_left_out_way_off` | طريقة الدفع هذه متوقفة لهذا الحساب |
 | `resources/lang/ae/new-messages.php` | `why_this_account_narrower_country` | اختير لبلد هذا الطلب تحديدًا |
 | `resources/lang/ae/new-messages.php` | `without_a_number_it_stands_where_its_gateway_stands` | بلا رقم تظهر في مكان بوابتها |
+| `resources/lang/ae/new-messages.php` | `write_down_what_happened` | سجّل ما حدث |
+| `resources/lang/ae/new-messages.php` | `write_what_shows_it_such_as_the_number_of_the_transfer` | ما يثبت ذلك، مثل رقم التحويل |
+| `resources/lang/ae/new-messages.php` | `yes_the_customer_got_it_back` | نعم، وصل المبلغ إلى العميل |
 | `resources/lang/ks/new-messages.php` | `a_key_is_written_once_and_never_shown_again` | يُكتب المفتاح مرة واحدة ولا يُعرض بعدها. |
 | `resources/lang/ks/new-messages.php` | `a_payment_a_gateway_does_not_answer_is_shown_here` | تظهر هنا كل دفعة لا ترد عليها البوابة |
 | `resources/lang/ks/new-messages.php` | `a_payment_could_be_started_like_this` | يمكن بدء الدفع بهذه الصورة. |
 | `resources/lang/ks/new-messages.php` | `a_payment_could_not_be_started_like_this` | لا يمكن بدء الدفع بهذه الصورة. |
 | `resources/lang/ks/new-messages.php` | `a_payment_runs_without_it_and_its_settlement_waits` | الدفع يعمل من دونها، وتُسجَّل التسويات بعد تفعيلها. |
 | `resources/lang/ks/new-messages.php` | `a_proved_country_opens_nothing_by_itself_a_contract_a_market_and_the_switches_still_have_to` | إثبات البلد وحده لا يفتح شيئًا. يلزم معه عقد وسوق وتشغيل. |
+| `resources/lang/ks/new-messages.php` | `a_refund_a_gateway_cannot_finish_is_shown_here` | يظهر هنا كل مبلغ لا تستطيع البوابة إتمام رده. |
 | `resources/lang/ks/new-messages.php` | `a_region_is_a_short_name_and_not_an_address` | المنطقة اسم قصير وليست عنوان موقع |
 | `resources/lang/ks/new-messages.php` | `add_a_contract` | إضافة عقد |
 | `resources/lang/ks/new-messages.php` | `add_a_country_of_the_provider` | إضافة بلد للمزود |
@@ -71108,6 +71131,7 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ks/new-messages.php` | `country_of_the_contract` | بلد العقد |
 | `resources/lang/ks/new-messages.php` | `country_the_merchant_works_in_at_the_provider` | بلد عمل التاجر عند المزود |
 | `resources/lang/ks/new-messages.php` | `currency_a_price_is_shown_in` | عملة عرض السعر |
+| `resources/lang/ks/new-messages.php` | `did_the_customer_get_this_money_back` | هل استلم العميل هذا المبلغ؟ |
 | `resources/lang/ks/new-messages.php` | `drop_it` | ألغه |
 | `resources/lang/ks/new-messages.php` | `each_account_has_its_own_settlement_rules` | لكل حساب قواعده للرسوم والتسوية. |
 | `resources/lang/ks/new-messages.php` | `end_this_payment` | أنهِ هذه الدفعة |
@@ -71141,11 +71165,14 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ks/new-messages.php` | `name_the_countries_by_their_two_letters` | اكتب رمز كل بلد بحرفين، مثل AE |
 | `resources/lang/ks/new-messages.php` | `name_the_currencies_and_their_limits_rightly` | راجع العملات وأقل مبلغ وأعلى مبلغ لكل منها |
 | `resources/lang/ks/new-messages.php` | `needed_as_soon_as_a_currency_is_chosen` | مطلوب متى اخترت عملة. |
+| `resources/lang/ks/new-messages.php` | `no_and_this_refund_is_closed` | لا، وأغلق هذا الطلب |
 | `resources/lang/ks/new-messages.php` | `no_country_is_written_for_this_provider` | لا يوجد بلد مسجل لهذا المزود |
 | `resources/lang/ks/new-messages.php` | `no_order_was_written_yet` | لم يُكتب طلب بعد |
 | `resources/lang/ks/new-messages.php` | `no_payment_goes_through_this_account_today` | لا تمر أي دفعة عبر هذا الحساب اليوم |
+| `resources/lang/ks/new-messages.php` | `no_refund_waits_for_you` | لا توجد مبالغ تنتظر الرد |
 | `resources/lang/ks/new-messages.php` | `no_shop_fits_this_account_and_nothing_was_made` | لا يوجد سوق مناسب لهذا الحساب. لم يُنشأ شيء. |
 | `resources/lang/ks/new-messages.php` | `not_shown_on_the_product_and_in_the_basket` | لا تظهر في صفحة المنتج ولا في السلة |
+| `resources/lang/ks/new-messages.php` | `nothing_is_sent_from_here_give_the_money_back_first_then_write_it_down` | لا يُرسل شيء من هنا. أعد المال أولًا، ثم سجّل ذلك. |
 | `resources/lang/ks/new-messages.php` | `number_and_keys` | الرقم والمفاتيح |
 | `resources/lang/ks/new-messages.php` | `number_at_the_gateway` | الرقم لدى البوابة |
 | `resources/lang/ks/new-messages.php` | `number_of_this_payment` | رقم هذه الدفعة |
@@ -71163,18 +71190,23 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ks/new-messages.php` | `payment_programme_bank_wallet` | محفظة بنكية |
 | `resources/lang/ks/new-messages.php` | `payment_programme_basata` | بساطة |
 | `resources/lang/ks/new-messages.php` | `payment_programme_contact` | كونتكت |
+| `resources/lang/ks/new-messages.php` | `payment_programme_e_and_money` | إي آند موني |
 | `resources/lang/ks/new-messages.php` | `payment_programme_erada` | إرادة |
 | `resources/lang/ks/new-messages.php` | `payment_programme_fawry` | فوري |
 | `resources/lang/ks/new-messages.php` | `payment_programme_forsa` | فرصة |
 | `resources/lang/ks/new-messages.php` | `payment_programme_halan` | حالًا |
+| `resources/lang/ks/new-messages.php` | `payment_programme_klivvr` | كليفر |
 | `resources/lang/ks/new-messages.php` | `payment_programme_mogo` | موجو |
 | `resources/lang/ks/new-messages.php` | `payment_programme_myfawry_taqseet` | تقسيط ماي فوري |
+| `resources/lang/ks/new-messages.php` | `payment_programme_mylo` | مايلو |
+| `resources/lang/ks/new-messages.php` | `payment_programme_octo` | أوكتو |
 | `resources/lang/ks/new-messages.php` | `payment_programme_orange_cash` | أورنج كاش |
 | `resources/lang/ks/new-messages.php` | `payment_programme_paymob_kiosk` | منفذ Paymob |
 | `resources/lang/ks/new-messages.php` | `payment_programme_premium` | بريميوم |
 | `resources/lang/ks/new-messages.php` | `payment_programme_seven` | سڤن |
 | `resources/lang/ks/new-messages.php` | `payment_programme_souhoola` | سهولة |
 | `resources/lang/ks/new-messages.php` | `payment_programme_sympl` | سمبل |
+| `resources/lang/ks/new-messages.php` | `payment_programme_tru` | ترو |
 | `resources/lang/ks/new-messages.php` | `payment_programme_valu` | ڤاليو |
 | `resources/lang/ks/new-messages.php` | `payment_programme_vodafone_cash` | فودافون كاش |
 | `resources/lang/ks/new-messages.php` | `payment_programme_we_pay` | وي باي |
@@ -71190,10 +71222,12 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ks/new-messages.php` | `ready_for_testing` | جاهز للاختبار |
 | `resources/lang/ks/new-messages.php` | `ready_to_take_payments` | جاهز لاستقبال المدفوعات |
 | `resources/lang/ks/new-messages.php` | `recorded_in_the_books_of` | يُسجل في حسابات |
+| `resources/lang/ks/new-messages.php` | `refunds_to_finish_by_hand` | مبالغ تُرد يدويًا |
 | `resources/lang/ks/new-messages.php` | `register_the_company_first_and_come_back` | سجّل الشركة أولًا ثم عد إلى هنا. |
 | `resources/lang/ks/new-messages.php` | `save_and_go_on_to_the_test` | احفظ وانتقل إلى الاختبار |
 | `resources/lang/ks/new-messages.php` | `save_the_contract` | احفظ العقد |
 | `resources/lang/ks/new-messages.php` | `say_where_the_provider_says_so` | اكتب المصدر الذي ذكر فيه المزوّد ذلك |
+| `resources/lang/ks/new-messages.php` | `say_whether_the_customer_got_this_money_back` | اختر هل استلم العميل المبلغ. |
 | `resources/lang/ks/new-messages.php` | `say_which_version_of_its_interface_this_is_true_of` | اكتب إصدار واجهة المزوّد الذي ينطبق عليه هذا |
 | `resources/lang/ks/new-messages.php` | `say_who_confirmed_this_currency_and_on_which_day` | اكتب من أكد هذه العملة وفي أي يوم |
 | `resources/lang/ks/new-messages.php` | `see_its_settlements` | عرض تسوياته |
@@ -71221,10 +71255,14 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ks/new-messages.php` | `the_day_it_was_proved_is_not_right` | تاريخ الإثبات غير صحيح |
 | `resources/lang/ks/new-messages.php` | `the_first_number_is_where_the_customer_finds_it_the_number_of_an_account_is_who_carries_it_first` | رقم السطر هو مكان الطريقة أمام العميل. ورقم الحساب يحدد من يأخذ الدفعة أولًا: الأصغر قبل الأكبر. |
 | `resources/lang/ks/new-messages.php` | `the_gateway_answered_now_and_nothing_had_to_be_ended` | ردّت البوابة الآن ولم نحتج إلى إنهاء شيء |
+| `resources/lang/ks/new-messages.php` | `the_gateway_answered_now_and_nothing_had_to_be_written` | ردّت البوابة الآن، فلم نحتج إلى تسجيل شيء. |
+| `resources/lang/ks/new-messages.php` | `the_gateway_cannot_give_this_back` | البوابة لا تستطيع رد هذا المبلغ |
+| `resources/lang/ks/new-messages.php` | `the_gateway_never_said_whether_it_gave_this_back` | لم تخبرنا البوابة هل ردّت المبلغ |
 | `resources/lang/ks/new-messages.php` | `the_keys_are_changed_on_the_page_of_the_accounts` | تتغير المفاتيح من صفحة الحسابات. |
 | `resources/lang/ks/new-messages.php` | `the_market_is_not_allowed_by_the_contract` | السوق غير مصرح به في العقد |
 | `resources/lang/ks/new-messages.php` | `the_page_of_the_provider_may_still_show_a_way_you_leave_out_here` | قد تعرض صفحة المزوّد طريقة أخفيتها هنا. أغلقها عنده أيضًا. |
 | `resources/lang/ks/new-messages.php` | `the_page_of_this_gateway_opens_a_way_this_shop_closed` | صفحة بوابة الدفع هذه تعرض أيضًا طريقة دفع أغلقها هذا المتجر. اطلب من مزود الخدمة رقم ربط لا يتضمنها |
+| `resources/lang/ks/new-messages.php` | `the_paper_is_written_and_waits_for_approval` | سُجّلت الورقة وهي تنتظر الموافقة. |
 | `resources/lang/ks/new-messages.php` | `the_provider_did_not_confirm_this_country` | لا يوجد إثبات أن المزوّد يخدم هذا البلد |
 | `resources/lang/ks/new-messages.php` | `the_region_at_the_provider_is_not_set` | منطقة المزوّد غير محددة |
 | `resources/lang/ks/new-messages.php` | `the_same_basket_cannot_be_paid_again_until_the_gateway_answers_or_you_end_the_payment` | لا يمكن دفع السلة نفسها مرة أخرى حتى ترد البوابة أو تنهي أنت الدفعة |
@@ -71248,10 +71286,12 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ks/new-messages.php` | `two_accounts_clash` | تعارض حسابين |
 | `resources/lang/ks/new-messages.php` | `two_letters_each_such_as_AE_SA` | حرفان لكل بلد، مثل AE SA. |
 | `resources/lang/ks/new-messages.php` | `version_of_its_interface` | إصدار واجهة المزود |
+| `resources/lang/ks/new-messages.php` | `waits_for_approval` | ينتظر الموافقة |
 | `resources/lang/ks/new-messages.php` | `waits_for_the_approval_of_the_company` | بانتظار اعتماد الشركة |
 | `resources/lang/ks/new-messages.php` | `way_to_pay` | طريقة الدفع |
 | `resources/lang/ks/new-messages.php` | `ways_and_companies_in_this_market` | طرق الدفع والشركات في هذا السوق |
 | `resources/lang/ks/new-messages.php` | `websites` | المواقع |
+| `resources/lang/ks/new-messages.php` | `what_became_of_this_refund_is_written_down` | أُغلق هذا الطلب وسُجّل. |
 | `resources/lang/ks/new-messages.php` | `what_it_allows` | ما يسمح به العقد |
 | `resources/lang/ks/new-messages.php` | `what_the_gateway_said` | ماذا قالت البوابة |
 | `resources/lang/ks/new-messages.php` | `what_you_leave_empty_narrows_nothing` | ما تتركه فارغًا لا يقيّد شيئًا. |
@@ -71260,6 +71300,7 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ks/new-messages.php` | `who_and_where` | الشركة والبلد |
 | `resources/lang/ks/new-messages.php` | `who_at_the_provider_confirmed_this_money` | من أكد هذه العملات |
 | `resources/lang/ks/new-messages.php` | `who_collects` | الشركة التي تقبض |
+| `resources/lang/ks/new-messages.php` | `why_it_waits` | سبب الانتظار |
 | `resources/lang/ks/new-messages.php` | `why_left_out_connector_too_old` | يلزم تحديث الموصل لهذا البلد |
 | `resources/lang/ks/new-messages.php` | `why_left_out_contract_not_in_force` | العقد غير سارٍ اليوم |
 | `resources/lang/ks/new-messages.php` | `why_left_out_currency_not_in_contract` | العملة غير مشمولة بالعقد |
@@ -71275,12 +71316,16 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/ks/new-messages.php` | `why_left_out_way_off` | طريقة الدفع هذه متوقفة لهذا الحساب |
 | `resources/lang/ks/new-messages.php` | `why_this_account_narrower_country` | اختير لبلد هذا الطلب تحديدًا |
 | `resources/lang/ks/new-messages.php` | `without_a_number_it_stands_where_its_gateway_stands` | بلا رقم تظهر في مكان بوابتها |
+| `resources/lang/ks/new-messages.php` | `write_down_what_happened` | سجّل ما حدث |
+| `resources/lang/ks/new-messages.php` | `write_what_shows_it_such_as_the_number_of_the_transfer` | ما يثبت ذلك، مثل رقم التحويل |
+| `resources/lang/ks/new-messages.php` | `yes_the_customer_got_it_back` | نعم، وصل المبلغ إلى العميل |
 | `resources/lang/sa/new-messages.php` | `a_key_is_written_once_and_never_shown_again` | يُكتب المفتاح مرة واحدة ولا يُعرض بعدها. |
 | `resources/lang/sa/new-messages.php` | `a_payment_a_gateway_does_not_answer_is_shown_here` | تظهر هنا كل دفعة لا ترد عليها البوابة |
 | `resources/lang/sa/new-messages.php` | `a_payment_could_be_started_like_this` | يمكن بدء الدفع بهذه الصورة. |
 | `resources/lang/sa/new-messages.php` | `a_payment_could_not_be_started_like_this` | لا يمكن بدء الدفع بهذه الصورة. |
 | `resources/lang/sa/new-messages.php` | `a_payment_runs_without_it_and_its_settlement_waits` | الدفع يعمل من دونها، وتُسجَّل التسويات بعد تفعيلها. |
 | `resources/lang/sa/new-messages.php` | `a_proved_country_opens_nothing_by_itself_a_contract_a_market_and_the_switches_still_have_to` | إثبات البلد وحده لا يفتح شيئًا. يلزم معه عقد وسوق وتشغيل. |
+| `resources/lang/sa/new-messages.php` | `a_refund_a_gateway_cannot_finish_is_shown_here` | يظهر هنا كل مبلغ لا تستطيع البوابة إتمام رده. |
 | `resources/lang/sa/new-messages.php` | `a_region_is_a_short_name_and_not_an_address` | المنطقة اسم قصير وليست عنوان موقع |
 | `resources/lang/sa/new-messages.php` | `add_a_contract` | إضافة عقد |
 | `resources/lang/sa/new-messages.php` | `add_a_country_of_the_provider` | إضافة بلد للمزود |
@@ -71308,6 +71353,7 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/sa/new-messages.php` | `country_of_the_contract` | بلد العقد |
 | `resources/lang/sa/new-messages.php` | `country_the_merchant_works_in_at_the_provider` | بلد عمل التاجر عند المزود |
 | `resources/lang/sa/new-messages.php` | `currency_a_price_is_shown_in` | عملة عرض السعر |
+| `resources/lang/sa/new-messages.php` | `did_the_customer_get_this_money_back` | هل استلم العميل هذا المبلغ؟ |
 | `resources/lang/sa/new-messages.php` | `drop_it` | ألغه |
 | `resources/lang/sa/new-messages.php` | `each_account_has_its_own_settlement_rules` | لكل حساب قواعده للرسوم والتسوية. |
 | `resources/lang/sa/new-messages.php` | `end_this_payment` | أنهِ هذه الدفعة |
@@ -71341,11 +71387,14 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/sa/new-messages.php` | `name_the_countries_by_their_two_letters` | اكتب رمز كل بلد بحرفين، مثل AE |
 | `resources/lang/sa/new-messages.php` | `name_the_currencies_and_their_limits_rightly` | راجع العملات وأقل مبلغ وأعلى مبلغ لكل منها |
 | `resources/lang/sa/new-messages.php` | `needed_as_soon_as_a_currency_is_chosen` | مطلوب متى اخترت عملة. |
+| `resources/lang/sa/new-messages.php` | `no_and_this_refund_is_closed` | لا، وأغلق هذا الطلب |
 | `resources/lang/sa/new-messages.php` | `no_country_is_written_for_this_provider` | لا يوجد بلد مسجل لهذا المزود |
 | `resources/lang/sa/new-messages.php` | `no_order_was_written_yet` | لم يُكتب طلب بعد |
 | `resources/lang/sa/new-messages.php` | `no_payment_goes_through_this_account_today` | لا تمر أي دفعة عبر هذا الحساب اليوم |
+| `resources/lang/sa/new-messages.php` | `no_refund_waits_for_you` | لا توجد مبالغ تنتظر الرد |
 | `resources/lang/sa/new-messages.php` | `no_shop_fits_this_account_and_nothing_was_made` | لا يوجد سوق مناسب لهذا الحساب. لم يُنشأ شيء. |
 | `resources/lang/sa/new-messages.php` | `not_shown_on_the_product_and_in_the_basket` | لا تظهر في صفحة المنتج ولا في السلة |
+| `resources/lang/sa/new-messages.php` | `nothing_is_sent_from_here_give_the_money_back_first_then_write_it_down` | لا يُرسل شيء من هنا. أعد المال أولًا، ثم سجّل ذلك. |
 | `resources/lang/sa/new-messages.php` | `number_and_keys` | الرقم والمفاتيح |
 | `resources/lang/sa/new-messages.php` | `number_at_the_gateway` | الرقم لدى البوابة |
 | `resources/lang/sa/new-messages.php` | `number_of_this_payment` | رقم هذه الدفعة |
@@ -71363,18 +71412,23 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/sa/new-messages.php` | `payment_programme_bank_wallet` | محفظة بنكية |
 | `resources/lang/sa/new-messages.php` | `payment_programme_basata` | بساطة |
 | `resources/lang/sa/new-messages.php` | `payment_programme_contact` | كونتكت |
+| `resources/lang/sa/new-messages.php` | `payment_programme_e_and_money` | إي آند موني |
 | `resources/lang/sa/new-messages.php` | `payment_programme_erada` | إرادة |
 | `resources/lang/sa/new-messages.php` | `payment_programme_fawry` | فوري |
 | `resources/lang/sa/new-messages.php` | `payment_programme_forsa` | فرصة |
 | `resources/lang/sa/new-messages.php` | `payment_programme_halan` | حالًا |
+| `resources/lang/sa/new-messages.php` | `payment_programme_klivvr` | كليفر |
 | `resources/lang/sa/new-messages.php` | `payment_programme_mogo` | موجو |
 | `resources/lang/sa/new-messages.php` | `payment_programme_myfawry_taqseet` | تقسيط ماي فوري |
+| `resources/lang/sa/new-messages.php` | `payment_programme_mylo` | مايلو |
+| `resources/lang/sa/new-messages.php` | `payment_programme_octo` | أوكتو |
 | `resources/lang/sa/new-messages.php` | `payment_programme_orange_cash` | أورنج كاش |
 | `resources/lang/sa/new-messages.php` | `payment_programme_paymob_kiosk` | منفذ Paymob |
 | `resources/lang/sa/new-messages.php` | `payment_programme_premium` | بريميوم |
 | `resources/lang/sa/new-messages.php` | `payment_programme_seven` | سڤن |
 | `resources/lang/sa/new-messages.php` | `payment_programme_souhoola` | سهولة |
 | `resources/lang/sa/new-messages.php` | `payment_programme_sympl` | سمبل |
+| `resources/lang/sa/new-messages.php` | `payment_programme_tru` | ترو |
 | `resources/lang/sa/new-messages.php` | `payment_programme_valu` | ڤاليو |
 | `resources/lang/sa/new-messages.php` | `payment_programme_vodafone_cash` | فودافون كاش |
 | `resources/lang/sa/new-messages.php` | `payment_programme_we_pay` | وي باي |
@@ -71390,10 +71444,12 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/sa/new-messages.php` | `ready_for_testing` | جاهز للاختبار |
 | `resources/lang/sa/new-messages.php` | `ready_to_take_payments` | جاهز لاستقبال المدفوعات |
 | `resources/lang/sa/new-messages.php` | `recorded_in_the_books_of` | يُسجل في حسابات |
+| `resources/lang/sa/new-messages.php` | `refunds_to_finish_by_hand` | مبالغ تُرد يدويًا |
 | `resources/lang/sa/new-messages.php` | `register_the_company_first_and_come_back` | سجّل الشركة أولًا ثم عد إلى هنا. |
 | `resources/lang/sa/new-messages.php` | `save_and_go_on_to_the_test` | احفظ وانتقل إلى الاختبار |
 | `resources/lang/sa/new-messages.php` | `save_the_contract` | احفظ العقد |
 | `resources/lang/sa/new-messages.php` | `say_where_the_provider_says_so` | اكتب المصدر الذي ذكر فيه المزوّد ذلك |
+| `resources/lang/sa/new-messages.php` | `say_whether_the_customer_got_this_money_back` | اختر هل استلم العميل المبلغ. |
 | `resources/lang/sa/new-messages.php` | `say_which_version_of_its_interface_this_is_true_of` | اكتب إصدار واجهة المزوّد الذي ينطبق عليه هذا |
 | `resources/lang/sa/new-messages.php` | `say_who_confirmed_this_currency_and_on_which_day` | اكتب من أكد هذه العملة وفي أي يوم |
 | `resources/lang/sa/new-messages.php` | `see_its_settlements` | عرض تسوياته |
@@ -71421,10 +71477,14 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/sa/new-messages.php` | `the_day_it_was_proved_is_not_right` | تاريخ الإثبات غير صحيح |
 | `resources/lang/sa/new-messages.php` | `the_first_number_is_where_the_customer_finds_it_the_number_of_an_account_is_who_carries_it_first` | رقم السطر هو مكان الطريقة أمام العميل. ورقم الحساب يحدد من يأخذ الدفعة أولًا: الأصغر قبل الأكبر. |
 | `resources/lang/sa/new-messages.php` | `the_gateway_answered_now_and_nothing_had_to_be_ended` | ردّت البوابة الآن ولم نحتج إلى إنهاء شيء |
+| `resources/lang/sa/new-messages.php` | `the_gateway_answered_now_and_nothing_had_to_be_written` | ردّت البوابة الآن، فلم نحتج إلى تسجيل شيء. |
+| `resources/lang/sa/new-messages.php` | `the_gateway_cannot_give_this_back` | البوابة لا تستطيع رد هذا المبلغ |
+| `resources/lang/sa/new-messages.php` | `the_gateway_never_said_whether_it_gave_this_back` | لم تخبرنا البوابة هل ردّت المبلغ |
 | `resources/lang/sa/new-messages.php` | `the_keys_are_changed_on_the_page_of_the_accounts` | تتغير المفاتيح من صفحة الحسابات. |
 | `resources/lang/sa/new-messages.php` | `the_market_is_not_allowed_by_the_contract` | السوق غير مصرح به في العقد |
 | `resources/lang/sa/new-messages.php` | `the_page_of_the_provider_may_still_show_a_way_you_leave_out_here` | قد تعرض صفحة المزوّد طريقة أخفيتها هنا. أغلقها عنده أيضًا. |
 | `resources/lang/sa/new-messages.php` | `the_page_of_this_gateway_opens_a_way_this_shop_closed` | صفحة بوابة الدفع هذه تعرض أيضًا طريقة دفع أغلقها هذا المتجر. اطلب من مزود الخدمة رقم ربط لا يتضمنها |
+| `resources/lang/sa/new-messages.php` | `the_paper_is_written_and_waits_for_approval` | سُجّلت الورقة وهي تنتظر الموافقة. |
 | `resources/lang/sa/new-messages.php` | `the_provider_did_not_confirm_this_country` | لا يوجد إثبات أن المزوّد يخدم هذا البلد |
 | `resources/lang/sa/new-messages.php` | `the_region_at_the_provider_is_not_set` | منطقة المزوّد غير محددة |
 | `resources/lang/sa/new-messages.php` | `the_same_basket_cannot_be_paid_again_until_the_gateway_answers_or_you_end_the_payment` | لا يمكن دفع السلة نفسها مرة أخرى حتى ترد البوابة أو تنهي أنت الدفعة |
@@ -71448,10 +71508,12 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/sa/new-messages.php` | `two_accounts_clash` | تعارض حسابين |
 | `resources/lang/sa/new-messages.php` | `two_letters_each_such_as_AE_SA` | حرفان لكل بلد، مثل AE SA. |
 | `resources/lang/sa/new-messages.php` | `version_of_its_interface` | إصدار واجهة المزود |
+| `resources/lang/sa/new-messages.php` | `waits_for_approval` | ينتظر الموافقة |
 | `resources/lang/sa/new-messages.php` | `waits_for_the_approval_of_the_company` | بانتظار اعتماد الشركة |
 | `resources/lang/sa/new-messages.php` | `way_to_pay` | طريقة الدفع |
 | `resources/lang/sa/new-messages.php` | `ways_and_companies_in_this_market` | طرق الدفع والشركات في هذا السوق |
 | `resources/lang/sa/new-messages.php` | `websites` | المواقع |
+| `resources/lang/sa/new-messages.php` | `what_became_of_this_refund_is_written_down` | أُغلق هذا الطلب وسُجّل. |
 | `resources/lang/sa/new-messages.php` | `what_it_allows` | ما يسمح به العقد |
 | `resources/lang/sa/new-messages.php` | `what_the_gateway_said` | ماذا قالت البوابة |
 | `resources/lang/sa/new-messages.php` | `what_you_leave_empty_narrows_nothing` | ما تتركه فارغًا لا يقيّد شيئًا. |
@@ -71460,6 +71522,7 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/sa/new-messages.php` | `who_and_where` | الشركة والبلد |
 | `resources/lang/sa/new-messages.php` | `who_at_the_provider_confirmed_this_money` | من أكد هذه العملات |
 | `resources/lang/sa/new-messages.php` | `who_collects` | الشركة التي تقبض |
+| `resources/lang/sa/new-messages.php` | `why_it_waits` | سبب الانتظار |
 | `resources/lang/sa/new-messages.php` | `why_left_out_connector_too_old` | يلزم تحديث الموصل لهذا البلد |
 | `resources/lang/sa/new-messages.php` | `why_left_out_contract_not_in_force` | العقد غير سارٍ اليوم |
 | `resources/lang/sa/new-messages.php` | `why_left_out_currency_not_in_contract` | العملة غير مشمولة بالعقد |
@@ -71475,3 +71538,6 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/sa/new-messages.php` | `why_left_out_way_off` | طريقة الدفع هذه متوقفة لهذا الحساب |
 | `resources/lang/sa/new-messages.php` | `why_this_account_narrower_country` | اختير لبلد هذا الطلب تحديدًا |
 | `resources/lang/sa/new-messages.php` | `without_a_number_it_stands_where_its_gateway_stands` | بلا رقم تظهر في مكان بوابتها |
+| `resources/lang/sa/new-messages.php` | `write_down_what_happened` | سجّل ما حدث |
+| `resources/lang/sa/new-messages.php` | `write_what_shows_it_such_as_the_number_of_the_transfer` | ما يثبت ذلك، مثل رقم التحويل |
+| `resources/lang/sa/new-messages.php` | `yes_the_customer_got_it_back` | نعم، وصل المبلغ إلى العميل |

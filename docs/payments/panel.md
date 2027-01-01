@@ -17,10 +17,11 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 | The last gateway of a market and channel goes only with a yes of its own | built, tested |
 | A stop in one market, a stop of the account in all of them; both at once, with no waiting for a password | built, tested on the engine |
 | Order and rules carried to another market after a look, without an account or a key | built, tested |
-| Papers by which an account collects for another company: written by one, approved by another person | built, tested on the engine |
+| Papers by which an account collects for another company: written by one, approved by another person, or by the same one where nobody else may | built, tested on the engine |
 | Moving a gateway of one market to the new settings after the differences are shown, and back | built, tested on the engine |
 | Eight permissions, asked again when saving and when publishing | built, tested |
 | Payments a gateway gave no clear answer to, in the markets the employee works in; ended by hand with a reason, the password and a permission of its own, after the gateway was asked once more | built, tested on the engine |
+| Refunds a gateway cannot send, or never answered, in the markets the employee works in; closed by hand with what shows it, the password and the permission to give money back. One without an answer is asked about once more first | built, tested on the engine; no refund of an order calls `GivesMoneyBack::claim()` yet, so nothing reaches the list from there |
 | A place in a gateway's page for the plans under the price | place built: `admin-views.payments.gateways.plans._way-to` is included once the part Plans brings it |
 | Every change in the audit, with its market and without a key | built, tested |
 | A contract in five steps, inside the accounts of a gateway: who and where, number and keys, what it allows, the test, how it stands in each shop | built, tested on the engine |
@@ -69,6 +70,8 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 14. A way goes with its assignment: an account that leaves a market takes its lines there with it.
 15. Whoever holds "order and switch" may switch a line and change both orders. Adding or taking away a line, its limits and its number at the provider need "approve links".
 16. The names offered while typing are those of [egypt.md](egypt.md), in `WordsOfPaying::PROGRAMMES`, until the part Paying later brings its register. Erada is not among them while it has no document. A bank is written by its provider's code and shown by it.
+17. The owner, 1 January 2027: a stop asks for no password, and in a shop with one administrator that one approves their own papers. They still type their password, and the audit says `approved_alone`. As soon as anybody else who can sign in may approve in those markets, the second person is needed again.
+18. A country of a provider still needs a second person in every shop; the owner was asked about papers only.
 
 ## Lines for lists that are kept by hand
 
@@ -86,10 +89,12 @@ Not made here; each guard is red until its line is added.
 - `ACompanyIsWrittenFromItsCountryTest`, `READS_ONLY`: `app/Services/Payments/Panel/Engine/AccountsOfTheEngine.php`.
 - `EveryCredentialWriteOfThePanelAsksAgainTest`, `OF_THE_PLATFORM`: `POST admin/payments/gateways/accounts` and `POST admin/payments/gateways/accounts/{account}`; both ask for the password and a second person.
 - `AdminRouteTableTest`, `permissionsTheRoleFormDoesNotOffer()`: it knows two of the lists the form of a role offers. `EmployeeRoleModules::all()` is the whole form, and the eight permissions of paying are on it.
-- `SaudiRouteSurfaceTest`, `DECLARED_ADDITIONS`: the 37 addresses below, all of the panel and behind its sign-in.
+- `SaudiRouteSurfaceTest`, `DECLARED_ADDITIONS`: the 39 addresses below, all of the panel and behind its sign-in.
 - `AddressesThatWriteOnAGet::REFUSED_FROM_ANOTHER_SITE`: `admin/payments/gateways/{gateway}/move`; see decision 8.
 - `EveryUnboundedWordIsAccountedForTest`, `ACCOUNTED_FOR`: `market` of `MoveRequest`, `PlacesRequest` and `PreviewRequest`, where the handler takes only a market the employee holds and answers 404 otherwise; `merchant` of `MoveRequest`, the number a provider gives a merchant.
-- `NoWordIsAskedForInASpellingNoTranslatorWroteTest`, `CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME`: 1387 to 1388. `WordsOfPaying::named()` asks for the word a gateway's own description brings, so that no list of gateways stands in the panel.
+- `NoWordIsAskedForInASpellingNoTranslatorWroteTest`, `CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME`: 7 more for the panel. Measured on 1 January 2027: the base stands at 1404 against 1387 without this branch, and at 1411 with it. They are the word a gateway's own description brings, so that no list of gateways stands in the panel, and the words of a state and of a refusal.
+- `scripts/localization/words-without-a-text.json`, `in English`, `es`, `shared`: 92 to 111. Names of companies and ways of paying (Fawry, valU, Apple Pay) are written the same in Spanish as in English.
+- `tests/Support/StaffOrderInventory.php` and the two tables of `docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md`: `Admin\Payments\RefundForAPersonController`, scoped, by `RefundsForAPerson`: it lists the refunds of the payments of the employee's markets and closes one only there; it shows the number of an order and reads no order.
 
 The lines for `DECLARED_ADDITIONS`:
 
@@ -102,6 +107,7 @@ The lines for `DECLARED_ADDITIONS`:
 'GET admin/payments/gateways/history/{version?} | admin.payments.gateways.history',
 'GET admin/payments/gateways/places | admin.payments.gateways.places',
 'GET admin/payments/gateways/preview | admin.payments.gateways.preview',
+'GET admin/payments/gateways/refunds | admin.payments.gateways.refunds',
 'GET admin/payments/gateways/unanswered | admin.payments.gateways.unanswered',
 'GET admin/payments/gateways/{gateway} | admin.payments.gateways.show',
 'GET admin/payments/gateways/{gateway}/contract | admin.payments.gateways.contract.new',
@@ -124,6 +130,7 @@ The lines for `DECLARED_ADDITIONS`:
 'POST admin/payments/gateways/papers/{paper}/approve | admin.payments.gateways.papers.approve',
 'POST admin/payments/gateways/papers/{paper}/revoke | admin.payments.gateways.papers.revoke',
 'POST admin/payments/gateways/places | admin.payments.gateways.places.save',
+'POST admin/payments/gateways/refunds/{refund}/close | admin.payments.gateways.refunds.close',
 'POST admin/payments/gateways/switch | admin.payments.gateways.switch',
 'POST admin/payments/gateways/unanswered/{attempt}/end | admin.payments.gateways.unanswered.end',
 'POST admin/payments/gateways/{gateway}/countries | admin.payments.gateways.countries.propose',

@@ -10,6 +10,9 @@
     @if (\App\Services\Payments\Panel\PaymentPanelPermissionService::can(permission: \App\Services\Payments\Panel\PaymentPanelPermissionService::END_ATTEMPTS))
         <x-k.way-to :href="route('admin.payments.gateways.unanswered')" :open="$current === 'unanswered'">{{ translate('payments_without_an_answer') }}</x-k.way-to>
     @endif
+    @if (\App\Services\Payments\Panel\PaymentPanelPermissionService::can(permission: \App\Services\Payments\Panel\PaymentPanelPermissionService::REFUND))
+        <x-k.way-to :href="route('admin.payments.gateways.refunds')" :open="$current === 'refunds'">{{ translate('refunds_to_finish_by_hand') }}</x-k.way-to>
+    @endif
     <x-k.way-to :href="route('admin.payments.gateways.history')" :open="$current === 'history'">{{ translate('versions') }}</x-k.way-to>
 </x-k.way>
 @if ($draft->isBegun && $current !== 'draft')

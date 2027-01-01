@@ -5,6 +5,7 @@ namespace App\Services\Payments\Panel;
 use App\Enums\Payments\GatewayStanding;
 use App\Enums\Payments\PaymentCapability;
 use App\Models\Category;
+use App\Models\PaymentCollectionMandate;
 use App\Services\Payments\Engine\Data\AccountInAShop;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Panel\Contracts\MerchantAccounts;
@@ -99,6 +100,10 @@ final class PageOfAGateway
             'accounts' => $accounts,
             'chosen' => $this->chosenMarkets(gateway: $gateway, content: $content),
             'papers' => $papers,
+            'mayApprove' => collect($papers)->flatMap(static fn (array $one): array => array_map(static fn (PaymentCollectionMandate $paper): array => [...$one, 'paper' => $paper], $one['papers']))
+                ->mapWithKeys(fn (array $one): array => [
+                    $one['paper']->id => $this->papers->mayApprove(paper: $one['paper'], account: $one['account'], content: $content, adminId: auth('admin')->id()),
+                ])->all(),
             'mayDecide' => collect($papers)->mapWithKeys(fn (array $one): array => [
                 $one['account']->id . $one['market']->key => $this->papers->mayDecide(account: $one['account'], market: $one['market']->key, content: $content),
             ])->all(),
