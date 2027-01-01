@@ -9,7 +9,7 @@ use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Providers\Direct\CompanyAnswer;
 use App\Services\Fulfillment\Providers\Direct\CompanyDesk;
-use App\Services\Fulfillment\Providers\Direct\DirectAccounts;
+use App\Services\Fulfillment\Providers\Direct\DirectCompanies;
 use App\Services\Fulfillment\Providers\Direct\DirectAddress;
 use App\Services\Fulfillment\Providers\Direct\ParcelFacts;
 use App\Services\Fulfillment\Providers\Direct\PrintsLabels;
@@ -66,7 +66,7 @@ class BostaDelivery implements CompanyDesk, PrintsLabels, RunsErrands
 
     public function book(ProviderFulfillment $shipment, array $body, ProviderConfig $account): CompanyAnswer
     {
-        return $this->client->ask($account->account(), BostaOperation::CreateDelivery, $body, fulfillmentId: $shipment->id);
+        return $this->client->ask($account, BostaOperation::CreateDelivery, $body, fulfillmentId: $shipment->id);
     }
 
     public function bookedAs(CompanyAnswer $answer): ?ParcelFacts
@@ -99,7 +99,7 @@ class BostaDelivery implements CompanyDesk, PrintsLabels, RunsErrands
 
     public function cancel(DirectParcel $parcel, ProviderConfig $account): CompanyAnswer
     {
-        return $this->client->ask($account->account(), BostaOperation::TerminateDelivery, about: ['number' => (string) $parcel->remote_id], fulfillmentId: $parcel->provider_fulfillment_id);
+        return $this->client->ask($account, BostaOperation::TerminateDelivery, about: ['number' => (string) $parcel->remote_id], fulfillmentId: $parcel->provider_fulfillment_id);
     }
 
     public function statusOf(string $word): ?FulfillmentStatus
@@ -118,7 +118,7 @@ class BostaDelivery implements CompanyDesk, PrintsLabels, RunsErrands
 
     public function label(DirectParcel $parcel, ProviderConfig $account): ?string
     {
-        $answer = $this->client->ask($account->account(), BostaOperation::Labels, [
+        $answer = $this->client->ask($account, BostaOperation::Labels, [
             'trackingNumbers' => (string) $parcel->remote_id,
             'requestedAwbType' => $account->string('label_size') === 'A6' ? 'A6' : 'A4',
             'lang' => $account->string('label_language') === 'en' ? 'en' : 'ar',
@@ -154,7 +154,7 @@ class BostaDelivery implements CompanyDesk, PrintsLabels, RunsErrands
             DirectErrand::COLLECT_CASH => ['type' => self::COLLECT_CASH, 'pickupAddress' => $door],
         };
 
-        return $this->client->ask($account->account(), BostaOperation::CreateDelivery, $body + [
+        return $this->client->ask($account, BostaOperation::CreateDelivery, $body + [
             'cod' => $errand->cash, 'businessLocationId' => $parcel->leaves_from, 'receiver' => self::person($order, $account),
         ] + self::sign($errand->our_number, $account));
     }
@@ -181,13 +181,13 @@ class BostaDelivery implements CompanyDesk, PrintsLabels, RunsErrands
     private function seek(?string $theirs, string $ours, ProviderConfig $account, ?int $fulfillmentId): Sighting
     {
         if ($theirs !== null) {
-            $answer = $this->client->ask($account->account(), BostaOperation::ViewDelivery, about: ['number' => $theirs], fulfillmentId: $fulfillmentId);
+            $answer = $this->client->ask($account, BostaOperation::ViewDelivery, about: ['number' => $theirs], fulfillmentId: $fulfillmentId);
             $facts = self::factsOf((array) $answer->get('data', []));
 
             return $answer->ok() && $facts->remoteId === $theirs ? Sighting::found($facts) : Sighting::unknown($answer->message);
         }
 
-        $answer = $this->client->ask($account->account(), BostaOperation::FindDeliveries, ['businessReference' => $ours], fulfillmentId: $fulfillmentId);
+        $answer = $this->client->ask($account, BostaOperation::FindDeliveries, ['businessReference' => $ours], fulfillmentId: $fulfillmentId);
         if (!$answer->ok() || !array_key_exists('data', $answer->data)) {
             return Sighting::unknown($answer->message);
         }
@@ -210,7 +210,7 @@ class BostaDelivery implements CompanyDesk, PrintsLabels, RunsErrands
         return new ParcelFacts(
             remoteId: CompanyAnswer::word($row['trackingNumber'] ?? null),
             trackingNumber: CompanyAnswer::word($row['trackingNumber'] ?? null),
-            carrierName: BostaAccounts::identity()->label(),
+            carrierName: DirectCompanies::identity('bosta')->label(),
             word: BostaStates::wordOf($row),
             fee: is_numeric($fee) ? (float) $fee : null,
             ourNumber: CompanyAnswer::word($row['businessReference'] ?? null),
@@ -220,7 +220,7 @@ class BostaDelivery implements CompanyDesk, PrintsLabels, RunsErrands
     /** @return array<string, mixed> */
     private static function sign(string $number, ProviderConfig $account): array
     {
-        $key = $account->secret(DirectAccounts::WEBHOOK_KEY);
+        $key = $account->secret(DirectCompanies::WEBHOOK_KEY);
 
         return ['businessReference' => $number, 'uniqueBusinessReference' => $number] + ($key === null ? [] : [
             'webhookUrl' => route('fulfillment.webhooks.direct', ['account' => $account->string('public_key')]),

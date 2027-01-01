@@ -2,23 +2,25 @@
 
 namespace Tests\Feature\Fulfillment\Direct;
 
-use App\Models\DirectAccount;
+use App\Enums\Fulfillment\CarrierEnvironment;
+use App\Enums\Fulfillment\CarrierOperation;
+use App\Enums\Fulfillment\HowFarDocumented;
+use App\Enums\Fulfillment\OperationMode;
+use App\Models\CarrierAccount;
 use App\Models\DirectParcel;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
+use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
+use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
+use App\Services\Fulfillment\Decision\Data\NotAllowed;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderRegistry;
-use App\Services\Fulfillment\Providers\Bosta\BostaAccounts;
 use App\Services\Fulfillment\Providers\Bosta\BostaClient;
-use App\Services\Fulfillment\Providers\Bosta\BostaDocuments;
 use App\Services\Fulfillment\Providers\Bosta\BostaOperation;
 use App\Services\Fulfillment\Providers\Direct\DirectCompanies;
 use App\Services\Fulfillment\Providers\Direct\DirectService;
-use App\Services\Fulfillment\Providers\Direct\DirectSwitch;
-use App\Services\Fulfillment\Providers\Direct\DocumentedAbility;
-use App\Services\Fulfillment\Providers\Flextock\FlextockAccounts;
 use App\Services\Fulfillment\Providers\Flextock\FlextockClient;
-use App\Services\Fulfillment\Providers\Flextock\FlextockDocuments;
 use App\Services\Fulfillment\Providers\Flextock\FlextockOperation;
 use App\Services\Fulfillment\Support\ExternalOperations;
 use Illuminate\Support\Facades\DB;
@@ -39,21 +41,22 @@ class ClosedMeansNoCallTest extends DirectTestCase
 
     public function test_opening_and_saving_an_account_asks_the_company_nothing_and_opens_nothing(): void
     {
-        $account = app(BostaAccounts::class)->open(name: 'New', service: DirectService::Shipping, country: 'EG', currency: 'EGP');
-        app(BostaAccounts::class)->save($account->id, enabled: true, secrets: [BostaAccounts::API_KEY => 'typed-key']);
+        $account = CarrierAccountBook::of('bosta')->open(name: 'New', branch: 'EG', environment: CarrierEnvironment::Live);
+        CarrierAccountBook::of('bosta')->save($account->id, enabled: true, secrets: ['shipping_key' => 'typed-key']);
 
-        $config = $this->configOf($account);
-        foreach (DirectSwitch::cases() as $switch) {
-            $this->assertFalse(app(BostaAccounts::class)->isOpen($config, $switch), $switch->value);
+        $companies = app(DirectCompanies::class);
+        $config = $companies->account($account->id, DirectService::Shipping);
+        foreach (CarrierOperation::cases() as $operation) {
+            $this->assertFalse($companies->isOpen($config, $operation), $operation->value);
         }
         $this->assertTrue($config->bool('dry_run'));
         $this->assertFalse($config->bool('auto_dispatch'));
-        $this->assertStringNotContainsString('typed-key', (string) DB::table('direct_accounts')->value('credentials'));
-        $this->assertArrayNotHasKey('credentials', DirectAccount::first()->toArray());
+        $this->assertStringNotContainsString('typed-key', (string) DB::table('carrier_accounts')->value('credentials'));
+        $this->assertArrayNotHasKey('credentials', CarrierAccount::first()->toArray());
         Http::assertNothingSent();
     }
 
-    public function test_every_question_with_a_switch_stays_here_while_the_switch_is_shut(): void
+    public function test_every_question_stays_here_while_its_operation_is_shut(): void
     {
         $accounts = [
             BostaClient::class => [$this->bostaShipping(open: []), BostaOperation::cases()],
@@ -61,11 +64,11 @@ class ClosedMeansNoCallTest extends DirectTestCase
         ];
         foreach ($accounts as $client => [$account, $operations]) {
             foreach ($operations as $operation) {
-                if ($operation->switch() === null) {
+                if (ExternalOperations::kindOf($operation->value, 'POST') === ExternalOperations::AUTH) {
                     continue;
                 }
                 try {
-                    app($client)->ask($this->configOf($account)->account(), $operation);
+                    app($client)->ask($this->configOf($account), $operation, about: ['number' => '1']);
                     $this->fail($operation->value . ' left the host');
                 } catch (ProviderUnavailableException) {
                     $this->addToAssertionCount(1);
@@ -84,9 +87,9 @@ class ClosedMeansNoCallTest extends DirectTestCase
         ];
         foreach ($clients as [$client, $account, $operations, $simulator]) {
             foreach ($operations as $operation) {
-                if (in_array($operation->value, ExternalOperations::operationsOfKind(ExternalOperations::WRITE), true)) {
+                if (ExternalOperations::kindOf($operation->value, $operation->method()) === ExternalOperations::WRITE) {
                     try {
-                        $client->ask($this->configOf($account)->account(), $operation, about: ['number' => '1']);
+                        $client->ask($this->configOf($account), $operation, about: ['number' => '1']);
                         $this->fail($operation->value . ' left the host');
                     } catch (ProviderUnavailableException) {
                         $this->addToAssertionCount(1);
@@ -113,19 +116,19 @@ class ClosedMeansNoCallTest extends DirectTestCase
 
     public function test_a_parcel_is_not_made_while_booking_is_shut(): void
     {
-        $account = $this->prepared($this->bostaShipping(open: [DirectSwitch::Matching]));
+        $account = $this->prepared($this->bostaShipping(open: [CarrierOperation::ReadPlaces]));
 
-        $this->assertRefused('direct_switch_is_off', fn () => $this->parcelOf($this->orderOf([1 => [1, 100.0]]), $account));
+        $this->assertRefused('this_operation_is_closed_on_this_account', fn () => $this->parcelOf($this->orderOf([1 => [1, 100.0]]), $account));
         $this->assertSame(0, ProviderFulfillment::count());
     }
 
     public function test_the_connection_is_checked_by_a_question_that_makes_nothing(): void
     {
-        foreach ([$this->bostaShipping(open: []), $this->bostaWarehouse(open: []), $this->flextock(open: [])] as $account) {
+        foreach ([$this->bostaShipping(open: [CarrierOperation::CheckAccount]), $this->bostaWarehouse(open: [CarrierOperation::CheckAccount]), $this->flextock(open: [CarrierOperation::CheckAccount])] as $account) {
             $config = $this->configOf($account);
             $result = app(ProviderRegistry::class)->adapter($config->provider, $config->account())->testConnection();
             $this->assertTrue($result->ok, $account->provider . ': ' . $result->message);
-            $this->assertNotNull($account->refresh()->checked_at);
+            $this->assertNotNull(CarrierAccount::find($account->id)->checked_at);
         }
         $this->assertSame(['locations', 'listProducts'], array_column($this->bosta->calls, 'operation'));
         $this->assertSame(['signIn'], array_column($this->flextock->calls, 'operation'));
@@ -133,23 +136,46 @@ class ClosedMeansNoCallTest extends DirectTestCase
 
     public function test_a_wrong_key_is_told_as_such(): void
     {
-        $account = $this->bostaShipping(open: []);
-        app(BostaAccounts::class)->save($account->id, secrets: [BostaAccounts::API_KEY => 'wrong']);
+        $account = $this->bostaShipping(open: [CarrierOperation::CheckAccount]);
+        CarrierAccountBook::of('bosta')->save($account->id, secrets: ['shipping_key' => 'wrong']);
         $config = $this->configOf($account);
 
         $this->assertFalse(app(ProviderRegistry::class)->adapter($config->provider, $config->account())->testConnection()->ok);
-        $this->assertSame('Unauthorized', $account->refresh()->last_error_message);
+        $this->assertSame('Unauthorized', CarrierAccount::find($account->id)->check_said);
     }
 
     public function test_every_question_is_registered_with_what_it_does_and_every_ability_with_its_page(): void
     {
         foreach ([...BostaOperation::cases(), ...FlextockOperation::cases()] as $operation) {
-            $this->assertContains($operation->value, ExternalOperations::registered());
+            $this->assertArrayHasKey($operation->value, config('fulfillment.providers.' . strtok($operation->value, '_') . '.operations'));
         }
-        foreach ([...BostaDocuments::abilities(), ...FlextockDocuments::abilities()] as $ability) {
-            $this->assertMatchesRegularExpression('#^https://(docs\.bosta\.co|docs-fulfillment\.bosta\.co|help\.flextock\.com)/#', $ability->page);
-            $this->assertSame('2027-01-01', $ability->readOn);
-            $this->assertTrue($ability->state === DocumentedAbility::BUILT || $ability->note !== '', $ability->key);
+        foreach (DirectCompanies::codes() as $code) {
+            $describes = app(ProviderRegistry::class)->describe($code);
+            $registered = config("fulfillment.providers.{$code}.operations");
+            foreach ($describes->operations as $documented) {
+                $this->assertSame([], array_diff($documented->calls, array_keys($registered)), $documented->operation->value);
+                if ($documented->state === HowFarDocumented::Documented) {
+                    $this->assertMatchesRegularExpression('#^https://(docs\.bosta\.co|docs-fulfillment\.bosta\.co|help\.flextock\.com)/#', $documented->evidence->source);
+                    $this->assertSame('2027-01-01', $documented->evidence->readOn);
+                } elseif ($documented->state === HowFarDocumented::WaitsForDocuments) {
+                    $this->assertNotSame([], $documented->missing, $documented->operation->value);
+                }
+            }
+            $named = array_merge(...array_map(static fn ($documented): array => $documented->calls, $describes->operations));
+            $asked = array_keys(array_filter($registered, static fn (array $entry): bool => $entry[0] !== ExternalOperations::AUTH));
+            $this->assertSame([], array_diff($asked, $named), 'a request no operation names would never leave');
+        }
+    }
+
+    public function test_what_the_documents_leave_out_cannot_be_opened(): void
+    {
+        foreach ([[$this->bostaShipping(), CarrierOperation::ReadPrices], [$this->flextock(), CarrierOperation::ReceiveEvents], [$this->flextock('two'), CarrierOperation::ReadPlaces]] as [$account, $operation]) {
+            try {
+                app(WhatAnAccountMayDo::class)->setMode(new AccountOfACompany($account->provider, $account->id), $operation, OperationMode::ReadOnly, $account->service->value);
+                $this->fail($operation->value . ' was opened');
+            } catch (NotAllowed) {
+                $this->addToAssertionCount(1);
+            }
         }
     }
 
@@ -159,7 +185,7 @@ class ClosedMeansNoCallTest extends DirectTestCase
         $this->bostaShipping();
         $manager = app(ProviderConnectionManager::class);
 
-        $this->assertCount(1, $manager->accounts(FlextockAccounts::identity()));
-        $this->assertCount(1, $manager->accounts(BostaAccounts::identity()));
+        $this->assertCount(1, $manager->accounts(DirectCompanies::identity('flextock')));
+        $this->assertCount(1, $manager->accounts(DirectCompanies::identity('bosta')));
     }
 }

@@ -4,6 +4,8 @@ namespace App\Services\Fulfillment\Support;
 
 use App\Models\ProviderApiLog;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
+use App\Services\Fulfillment\Decision\Accounts\OperationGate;
+use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\FulfillmentSchema;
 use Illuminate\Http\Client\ConnectionException;
@@ -58,6 +60,11 @@ class ProviderHttp
         // provider leaves this host. Unknown operations and unexpected methods count as writes (see ExternalOperations).
         if (!config('fulfillment.external_writes_enabled', false) && $isWrite) {
             throw new ProviderUnavailableException("External write operations are disabled on this host (FULFILLMENT_EXTERNAL_WRITES_ENABLED is off); '{$operation}' was not sent.");
+        }
+
+        // And below those, what the owner opened for this very account. An account that stood before has no such rows and is not asked about.
+        if (OperationGate::isAskedAbout($accountId)) {
+            app(OperationGate::class)->mustBeOpenFor(account: new AccountOfACompany(provider: $provider->code(), id: $accountId), call: $operation, method: $method);
         }
 
         $isRead = in_array($method, ['GET', 'HEAD'], true);

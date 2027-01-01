@@ -32,7 +32,7 @@ return new class extends Migration
         $table->id();
         $table->unsignedBigInteger('provider_fulfillment_id')->unique();
         $table->unsignedBigInteger('order_id')->index();
-        $table->unsignedBigInteger('direct_account_id');
+        $table->unsignedBigInteger('carrier_account_id');
         $table->string('service', 16);
         $table->string('our_number', 120);
         $table->string('state', 12)->default('none');
@@ -58,8 +58,8 @@ return new class extends Migration
         $table->timestamp('label_read_at')->nullable();
         $table->unsignedBigInteger('made_by')->nullable();
         $table->timestamps();
-        $table->unique(['direct_account_id', 'our_number'], 'direct_parcels_number_once');
-        $table->index(['direct_account_id', 'remote_id'], 'direct_parcels_remote');
+        $table->unique(['carrier_account_id', 'our_number'], 'direct_parcels_number_once');
+        $table->index(['carrier_account_id', 'remote_id'], 'direct_parcels_remote');
     }
 
     private function parcelUnits(Blueprint $table): void
@@ -81,7 +81,7 @@ return new class extends Migration
     private function errands(Blueprint $table): void
     {
         $table->id();
-        $table->unsignedBigInteger('direct_account_id');
+        $table->unsignedBigInteger('carrier_account_id');
         $table->unsignedBigInteger('order_id')->index();
         $table->unsignedBigInteger('provider_fulfillment_id')->index();
         $table->string('kind', 16);
@@ -98,7 +98,7 @@ return new class extends Migration
         $table->string('last_error', 255)->nullable();
         $table->unsignedBigInteger('made_by')->nullable();
         $table->timestamps();
-        $table->unique(['direct_account_id', 'our_number'], 'direct_errands_number_once');
+        $table->unique(['carrier_account_id', 'our_number'], 'direct_errands_number_once');
         $table->index(['state', 'updated_at'], 'direct_errands_open');
     }
 
@@ -117,7 +117,7 @@ return new class extends Migration
     private function goods(Blueprint $table): void
     {
         $table->id();
-        $table->unsignedBigInteger('direct_account_id');
+        $table->unsignedBigInteger('carrier_account_id');
         $table->unsignedBigInteger('product_id');
         $table->string('variant_key', 150)->default('');
         $table->string('company_sku', 191);
@@ -126,15 +126,15 @@ return new class extends Migration
         $table->unsignedBigInteger('decided_by')->nullable();
         $table->timestamp('decided_at')->nullable();
         $table->timestamps();
-        $table->unique(['direct_account_id', 'product_id', 'variant_key'], 'direct_goods_ours_once');
-        $table->unique(['direct_account_id', 'company_sku'], 'direct_goods_theirs_once');
+        $table->unique(['carrier_account_id', 'product_id', 'variant_key'], 'direct_goods_ours_once');
+        $table->unique(['carrier_account_id', 'company_sku'], 'direct_goods_theirs_once');
     }
 
     /** A kind of stock the company does not tell of is empty, which is not the same as none. */
     private function stock(Blueprint $table): void
     {
         $table->id();
-        $table->unsignedBigInteger('direct_account_id');
+        $table->unsignedBigInteger('carrier_account_id');
         $table->string('company_sku', 191);
         $table->string('warehouse_code', 80)->default('');
         $table->integer('on_hand')->nullable();
@@ -145,13 +145,14 @@ return new class extends Migration
         $table->integer('under_inspection')->nullable();
         $table->timestamp('read_at');
         $table->timestamps();
-        $table->unique(['direct_account_id', 'company_sku', 'warehouse_code'], 'direct_stock_once');
+        $table->unique(['carrier_account_id', 'company_sku', 'warehouse_code'], 'direct_stock_once');
     }
 
     private function places(Blueprint $table): void
     {
         $table->id();
-        $table->unsignedBigInteger('direct_account_id');
+        $table->unsignedBigInteger('carrier_account_id');
+        $table->string('service', 16);
         $table->char('country', 2);
         $table->string('identity', 120);
         $table->string('parent_identity', 120);
@@ -165,13 +166,13 @@ return new class extends Migration
         $table->timestamp('seen_at')->nullable();
         $table->timestamp('missing_since')->nullable();
         $table->timestamps();
-        $table->unique(['direct_account_id', 'identity'], 'direct_places_once');
+        $table->unique(['carrier_account_id', 'service', 'identity'], 'direct_places_once');
     }
 
     private function notices(Blueprint $table): void
     {
         $table->id();
-        $table->unsignedBigInteger('direct_account_id');
+        $table->unsignedBigInteger('carrier_account_id');
         $table->char('dedupe_key', 64);
         $table->string('remote_reference', 120);
         $table->string('status_word', 160)->nullable();
@@ -180,13 +181,13 @@ return new class extends Migration
         $table->unsignedTinyInteger('tries')->default(0);
         $table->timestamp('handled_at')->nullable()->index();
         $table->timestamps();
-        $table->unique(['direct_account_id', 'dedupe_key'], 'direct_notices_once');
+        $table->unique(['carrier_account_id', 'dedupe_key'], 'direct_notices_once');
     }
 
     private function pickups(Blueprint $table): void
     {
         $table->id();
-        $table->unsignedBigInteger('direct_account_id');
+        $table->unsignedBigInteger('carrier_account_id');
         $table->string('leaves_from', 120);
         $table->date('wanted_on');
         $table->unsignedInteger('parcels')->default(1);
@@ -196,13 +197,13 @@ return new class extends Migration
         $table->string('last_error', 255)->nullable();
         $table->unsignedBigInteger('made_by')->nullable();
         $table->timestamps();
-        $table->index(['direct_account_id', 'leaves_from', 'wanted_on'], 'direct_pickups_of_a_day');
+        $table->index(['carrier_account_id', 'leaves_from', 'wanted_on'], 'direct_pickups_of_a_day');
     }
 
     private function moneyLines(Blueprint $table): void
     {
         $table->id();
-        $table->unsignedBigInteger('direct_account_id');
+        $table->unsignedBigInteger('carrier_account_id');
         $table->char('line_key', 64);
         $table->string('statement_number', 80);
         $table->string('kind', 16);
@@ -214,6 +215,6 @@ return new class extends Migration
         $table->date('happened_on');
         $table->unsignedBigInteger('made_by')->nullable();
         $table->timestamps();
-        $table->unique(['direct_account_id', 'line_key'], 'direct_money_lines_once');
+        $table->unique(['carrier_account_id', 'line_key'], 'direct_money_lines_once');
     }
 };

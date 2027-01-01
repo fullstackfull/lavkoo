@@ -3183,5 +3183,35 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_10_100000_create_the_accounts_of_the_carriers": {
+        "creates": [
+            "carrier_accounts",
+            "carrier_account_roles",
+            "carrier_account_operations",
+            "carrier_account_roads"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_12_100000_create_what_direct_parcels_need": {
+        "creates": [
+            "direct_parcels",
+            "direct_parcel_units",
+            "direct_errands",
+            "direct_errand_units",
+            "direct_goods",
+            "direct_stock",
+            "direct_places",
+            "direct_notices",
+            "direct_pickups",
+            "direct_money_lines"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

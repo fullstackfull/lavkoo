@@ -2,17 +2,16 @@
 
 namespace App\Services\Fulfillment\Providers\Bosta;
 
-use App\Models\DirectAccount;
+use App\Enums\Fulfillment\CarrierOperation;
+use App\Models\CarrierAccount;
 use App\Models\DirectParcel;
 use App\Models\DirectPickup;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Providers\Direct\CompanyAnswer;
-use App\Services\Fulfillment\Providers\Direct\DirectAccounts;
 use App\Services\Fulfillment\Providers\Direct\DirectAddress;
 use App\Services\Fulfillment\Providers\Direct\DirectCompanies;
 use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
 use App\Services\Fulfillment\Providers\Direct\DirectService;
-use App\Services\Fulfillment\Providers\Direct\DirectSwitch;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -35,10 +34,10 @@ class BostaPickups
     /** @return list<array{id: string, name: string, is_default: bool}> the places Bosta keeps for this account @throws DirectRefusal */
     public function locations(int $accountId): array
     {
-        $account = $this->couriers($this->companies->opened($accountId, DirectSwitch::Reading));
+        $account = $this->opened($accountId, CarrierOperation::ReadPlaces);
         $places = [];
         for ($page = 1; $page <= self::MOST_PAGES; $page++) {
-            $answer = $this->client->ask($account->account(), BostaOperation::Locations, ['page' => $page, 'limit' => self::PLACES_ON_A_PAGE]);
+            $answer = $this->client->ask($account, BostaOperation::Locations, ['page' => $page, 'limit' => self::PLACES_ON_A_PAGE]);
             if (!$answer->ok()) {
                 throw DirectRefusal::because('direct_company_does_not_answer', (string) $answer->message);
             }
@@ -60,26 +59,27 @@ class BostaPickups
     /** @param array{name: string, phone: string} $contact who hands the parcels over @throws DirectRefusal where nothing was asked */
     public function ask(int $accountId, string $leavesFrom, string $day, array $contact, ?int $madeBy = null): DirectPickup
     {
-        $account = $this->couriers($this->companies->opened($accountId, DirectSwitch::PickingUp));
+        $account = $this->opened($accountId, CarrierOperation::AskPickup);
+        $this->companies->mustBook($account);
         if (!Carbon::hasFormat($day, 'Y-m-d') || Carbon::parse($day)->lt(today())) {
             throw DirectRefusal::because('direct_day_is_not_right');
         }
-        $numbers = DirectParcel::where('direct_account_id', $accountId)->where('leaves_from', $leavesFrom)->where('state', DirectParcel::MADE)->whereNotNull('remote_id')
+        $numbers = DirectParcel::where('carrier_account_id', $accountId)->where('leaves_from', $leavesFrom)->where('state', DirectParcel::MADE)->whereNotNull('remote_id')
             ->whereHas('fulfillment', static fn ($shipment) => $shipment->where('status', 'submitted'))->orderBy('id')->pluck('remote_id')->all();
         if ($numbers === []) {
             throw DirectRefusal::because('direct_nothing_waits_there');
         }
 
         $pickup = DB::transaction(static function () use ($accountId, $leavesFrom, $day, $numbers, $madeBy): DirectPickup {
-            DirectAccount::whereKey($accountId)->lockForUpdate()->first();
-            if (DirectPickup::where('direct_account_id', $accountId)->where('leaves_from', $leavesFrom)->whereDate('wanted_on', $day)->whereIn('state', [DirectPickup::ASKED, DirectPickup::MADE])->exists()) {
+            CarrierAccount::whereKey($accountId)->lockForUpdate()->first();
+            if (DirectPickup::where('carrier_account_id', $accountId)->where('leaves_from', $leavesFrom)->whereDate('wanted_on', $day)->whereIn('state', [DirectPickup::ASKED, DirectPickup::MADE])->exists()) {
                 throw DirectRefusal::because('direct_courier_was_asked_for_that_day');
             }
 
-            return DirectPickup::create(['direct_account_id' => $accountId, 'leaves_from' => $leavesFrom, 'wanted_on' => $day, 'parcels' => count($numbers), 'state' => DirectPickup::ASKED, 'made_by' => $madeBy]);
+            return DirectPickup::create(['carrier_account_id' => $accountId, 'leaves_from' => $leavesFrom, 'wanted_on' => $day, 'parcels' => count($numbers), 'state' => DirectPickup::ASKED, 'made_by' => $madeBy]);
         });
         try {
-            $answer = $this->client->ask($account->account(), BostaOperation::AskPickup, DirectAddress::filled([
+            $answer = $this->client->ask($account, BostaOperation::AskPickup, DirectAddress::filled([
                 'businessLocationId' => $leavesFrom, 'scheduledDate' => $day, 'contactPerson' => $contact, 'numberOfParcels' => count($numbers), 'trackingNumbers' => $numbers,
             ]));
         } catch (ProviderUnavailableException $shut) {
@@ -98,8 +98,8 @@ class BostaPickups
     /** Looks for a visit whose answer was lost, or for how one stands. It asks for no courier. */
     public function refresh(DirectPickup $pickup): void
     {
-        $account = $this->companies->accountOrRefuse($pickup->direct_account_id);
-        $answer = $this->client->ask($account->account(), BostaOperation::FindPickups, ['page' => 1, 'limit' => self::PLACES_ON_A_PAGE, 'businessLocationId' => $pickup->leaves_from]);
+        $account = $this->companies->accountOrRefuse($pickup->carrier_account_id, DirectService::Shipping);
+        $answer = $this->client->ask($account, BostaOperation::FindPickups, ['page' => 1, 'limit' => self::PLACES_ON_A_PAGE, 'businessLocationId' => $pickup->leaves_from]);
         $day = $pickup->wanted_on->format('Y-m-d');
         foreach ($answer->ok() ? $answer->rows('data.list') : [] as $row) {
             $isIt = $pickup->remote_id === null ? str_starts_with((string) CompanyAnswer::word($row['scheduledDate'] ?? null), $day) : ($row['_id'] ?? null) === $pickup->remote_id;
@@ -114,19 +114,22 @@ class BostaPickups
     /** @throws DirectRefusal where it still stands */
     public function cancel(DirectPickup $pickup): void
     {
-        $account = $this->companies->opened($pickup->direct_account_id, DirectSwitch::PickingUp);
+        $account = $this->opened($pickup->carrier_account_id, CarrierOperation::CancelPickup);
         if ($pickup->state !== DirectPickup::MADE) {
             throw DirectRefusal::because('direct_waits_for_the_company');
         }
-        $answer = $this->client->ask($account->account(), BostaOperation::DeletePickup, about: ['number' => (string) $pickup->remote_id]);
+        $answer = $this->client->ask($account, BostaOperation::DeletePickup, about: ['number' => (string) $pickup->remote_id]);
         if (!$answer->ok()) {
             throw DirectRefusal::because('direct_company_refused', (string) $answer->message);
         }
         $pickup->update(['state' => DirectPickup::CANCELLED]);
     }
 
-    private function couriers(ProviderConfig $account): ProviderConfig
+    /** @throws DirectRefusal */
+    private function opened(int $accountId, CarrierOperation $operation): ProviderConfig
     {
-        return $account->provider->code() === BostaAccounts::CODE && DirectAccounts::serviceOf($account) === DirectService::Shipping ? $account : throw DirectRefusal::because('direct_company_has_no_such_errand');
+        $account = $this->companies->opened($accountId, DirectService::Shipping, $operation);
+
+        return $account->provider->code() === BostaConnector::CODE ? $account : throw DirectRefusal::because('direct_company_has_no_such_errand');
     }
 }

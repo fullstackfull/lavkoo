@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Providers\Direct;
 
+use App\Services\Fulfillment\Decision\Data\Reason;
 use RuntimeException;
 
 /** Something asked for was not done, and nothing was sent. The message is already in the language of whoever asked; the key says which reason it is. */
@@ -10,6 +11,11 @@ class DirectRefusal extends RuntimeException
     public function __construct(string $message, public readonly string $key)
     {
         parent::__construct($message);
+    }
+
+    public static function saying(Reason $first, Reason ...$more): self
+    {
+        return new self(message: implode(' ', array_map(static fn (Reason $reason): string => $reason->text(), [$first, ...$more])), key: $first->key);
     }
 
     public static function because(string $key, string $detail = ''): self

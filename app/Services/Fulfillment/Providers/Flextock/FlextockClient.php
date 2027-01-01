@@ -2,10 +2,12 @@
 
 namespace App\Services\Fulfillment\Providers\Flextock;
 
+use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Providers\Direct\CompanyAnswer;
 use App\Services\Fulfillment\Providers\Direct\CompanyClient;
-use App\Services\Fulfillment\Support\ProviderAccount;
+use App\Services\Fulfillment\Providers\Direct\DirectCompanies;
+use App\Services\Fulfillment\Providers\Direct\DirectService;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderHttp;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -17,31 +19,43 @@ use Illuminate\Support\Facades\Cache;
  */
 class FlextockClient extends CompanyClient
 {
+    public const USERNAME = 'username';
+    public const PASSWORD = 'password';
+    public const KEY = 'key';
+    public const ACCESS_TOKEN = 'access_token';
+    public const REFRESH_TOKEN = 'refresh_token';
+
+    private const TYPED = [self::USERNAME, self::PASSWORD, self::KEY];
     private const TURN_SECONDS = 50;
     private const WAIT_SECONDS = 30;
 
-    public function __construct(FlextockAccounts $accounts, ProviderHttp $http)
+    public function __construct(DirectCompanies $companies, ProviderHttp $http)
     {
-        parent::__construct($accounts, $http);
+        parent::__construct($companies, $http);
+    }
+
+    public static function keysOf(DirectService $service): array
+    {
+        return self::TYPED;
     }
 
     /** Signs in with what a person typed, whatever token is kept: what "check the connection" wants to know. */
-    public function signIn(ProviderAccount $account): CompanyAnswer
+    public function signIn(ProviderConfig $account): CompanyAnswer
     {
         $config = $this->allowed($account, FlextockOperation::SignIn);
-        $this->inTurn($config, $config->secret(FlextockAccounts::ACCESS_TOKEN), mayRenew: false);
+        $this->inTurn($config, $config->secret(self::ACCESS_TOKEN), mayRenew: false);
 
         return new CompanyAnswer(kind: CompanyAnswer::DONE);
     }
 
     protected function signature(ProviderConfig $account): array
     {
-        return ['Authorization' => 'Bearer ' . ($account->secret(FlextockAccounts::ACCESS_TOKEN) ?? $this->inTurn($account, null))];
+        return ['Authorization' => 'Bearer ' . ($account->secret(self::ACCESS_TOKEN) ?? $this->inTurn($account, null))];
     }
 
     protected function signedInAnew(ProviderConfig $account): bool
     {
-        $this->inTurn($account, $account->secret(FlextockAccounts::ACCESS_TOKEN));
+        $this->inTurn($account, $account->secret(self::ACCESS_TOKEN));
 
         return true;
     }
@@ -51,8 +65,8 @@ class FlextockClient extends CompanyClient
     {
         try {
             return Cache::lock('flextock-token:' . $account->accountId, self::TURN_SECONDS)->block(self::WAIT_SECONDS, function () use ($account, $refused, $mayRenew): string {
-                $now = $this->accounts->account((int) $account->accountId) ?? throw new ProviderUnavailableException(translate('provider_account_missing'));
-                $kept = $now->secret(FlextockAccounts::ACCESS_TOKEN);
+                $now = $this->companies->account((int) $account->accountId, DirectCompanies::serviceOf($account)) ?? throw new ProviderUnavailableException(translate('provider_account_missing'));
+                $kept = $now->secret(self::ACCESS_TOKEN);
 
                 return $kept !== null && $kept !== $refused ? $kept : $this->issue($now, $mayRenew);
             });
@@ -63,11 +77,8 @@ class FlextockClient extends CompanyClient
 
     private function issue(ProviderConfig $account, bool $mayRenew): string
     {
-        $refresh = $mayRenew ? $account->secret(FlextockAccounts::REFRESH_TOKEN) : null;
-        $typed = array_combine(
-            [FlextockAccounts::USERNAME, FlextockAccounts::PASSWORD, FlextockAccounts::KEY],
-            array_map($account->secret(...), [FlextockAccounts::USERNAME, FlextockAccounts::PASSWORD, FlextockAccounts::KEY]),
-        );
+        $refresh = $mayRenew ? $account->secret(self::REFRESH_TOKEN) : null;
+        $typed = array_combine(self::TYPED, array_map($account->secret(...), self::TYPED));
         if (in_array(null, $typed, true)) {
             throw new ProviderUnavailableException(translate('direct_key_is_missing'));
         }
@@ -78,9 +89,9 @@ class FlextockClient extends CompanyClient
         }
         $access = $answer->text('access') ?? throw new ProviderUnavailableException(translate('direct_could_not_sign_in'));
 
-        $isKept = $this->accounts->reseal((int) $account->accountId, static fn (array $keys): ?array => array_intersect_key($keys, $typed) == $typed
-            ? [FlextockAccounts::ACCESS_TOKEN => $access, FlextockAccounts::REFRESH_TOKEN => $answer->text('refresh') ?? $refresh] + $keys
-            : null);
+        $isKept = CarrierAccountBook::of($account->provider->code())->keepIssued((int) $account->accountId, self::PASSWORD, $typed[self::PASSWORD], [
+            self::ACCESS_TOKEN => $access, self::REFRESH_TOKEN => $answer->text('refresh') ?? $refresh,
+        ]);
 
         return $isKept ? $access : throw new ProviderUnavailableException(translate('direct_account_changed_meanwhile'));
     }

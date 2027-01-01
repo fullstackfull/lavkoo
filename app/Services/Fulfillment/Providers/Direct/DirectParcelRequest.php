@@ -11,6 +11,7 @@ final readonly class DirectParcelRequest
     public function __construct(
         public Order $order,
         public int $accountId,
+        public DirectService $service,
         public array $units = [],
         /** The company's own number of the place the courier comes to. Not used where the goods stand with the company. */
         public ?string $leavesFrom = null,

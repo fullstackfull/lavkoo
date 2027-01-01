@@ -34,7 +34,8 @@ class DirectStatements
     /** @return list<array{line: array<string, mixed>, is_kept: bool, differs: bool, is_unknown: bool}> @throws DirectRefusal where the file is refused whole */
     public function preview(int $accountId, string $file): array
     {
-        $account = $this->companies->opened($accountId, DirectSwitch::Statements);
+        $account = $this->companies->whole($accountId) ?? throw DirectRefusal::because('provider_account_missing');
+        DirectCompanies::mustReadFiles($account);
         $seen = [];
         $lines = [];
         foreach (DirectSheet::rows($file, array_values(array_diff(self::COLUMNS, ['parcel_number'])), ['parcel_number']) as $at => $row) {
@@ -43,7 +44,7 @@ class DirectStatements
             $seen[$same] = ($seen[$same] ?? 0) + 1;
             $shipment = $this->shipmentOf($accountId, $line['parcel_reference']);
             $line += [
-                'direct_account_id' => $accountId, 'line_key' => hash('sha256', $same . '|' . $seen[$same]), 'provider_fulfillment_id' => $shipment?->id,
+                'carrier_account_id' => $accountId, 'line_key' => hash('sha256', $same . '|' . $seen[$same]), 'provider_fulfillment_id' => $shipment?->id,
                 'told' => $line['kind'] === self::COLLECTED && $shipment !== null ? (float) $shipment->cod_amount : null,
             ];
             $lines[] = [
@@ -53,7 +54,7 @@ class DirectStatements
         }
         $kept = [];
         foreach (array_chunk(array_column(array_column($lines, 'line'), 'line_key'), 500) as $keys) {
-            $kept += DirectMoneyLine::where('direct_account_id', $accountId)->whereIn('line_key', $keys)->pluck('id', 'line_key')->all();
+            $kept += DirectMoneyLine::where('carrier_account_id', $accountId)->whereIn('line_key', $keys)->pluck('id', 'line_key')->all();
         }
 
         return array_map(static fn (array $one): array => ['is_kept' => isset($kept[$one['line']['line_key']])] + $one, $lines);
@@ -97,7 +98,7 @@ class DirectStatements
         if ($number === null) {
             return null;
         }
-        $parcel = DirectParcel::where('direct_account_id', $accountId)->where(static fn ($any) => $any->where('our_number', $number)->orWhere('remote_id', $number)->orWhere('remote_code', $number)
+        $parcel = DirectParcel::where('carrier_account_id', $accountId)->where(static fn ($any) => $any->where('our_number', $number)->orWhere('remote_id', $number)->orWhere('remote_code', $number)
             ->orWhereHas('fulfillment', static fn ($shipment) => $shipment->where('tracking_number', $number)))->first();
 
         return $parcel?->fulfillment;

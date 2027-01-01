@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Providers\Direct;
 
+use App\Enums\Fulfillment\CarrierOperation;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Models\DirectErrand;
 use App\Models\DirectErrandUnit;
@@ -20,8 +21,8 @@ use Illuminate\Support\Facades\DB;
  */
 class DirectErrands
 {
-    private const SWITCHES = [
-        DirectErrand::TAKE_BACK => DirectSwitch::TakingBack, DirectErrand::EXCHANGE => DirectSwitch::Exchanging, DirectErrand::COLLECT_CASH => DirectSwitch::CollectingCash,
+    private const OPERATIONS = [
+        DirectErrand::TAKE_BACK => CarrierOperation::BookReturn, DirectErrand::EXCHANGE => CarrierOperation::BookExchange, DirectErrand::COLLECT_CASH => CarrierOperation::BookParcel,
     ];
     private const WITH_THE_CUSTOMER = [FulfillmentStatus::Delivered, FulfillmentStatus::PartiallyDelivered];
 
@@ -40,11 +41,14 @@ class DirectErrands
     public function send(int $fulfillmentId, string $kind, array $units = [], ?string $reason = null, float $cash = 0.0, ?int $madeBy = null): DirectErrand
     {
         $parcel = DirectParcel::ofShipment($fulfillmentId) ?? throw DirectRefusal::because('direct_parcel_was_not_planned');
-        $account = $this->companies->opened($parcel->direct_account_id, self::SWITCHES[$kind] ?? throw DirectRefusal::because('direct_company_has_no_such_errand'));
+        $operation = self::OPERATIONS[$kind] ?? throw DirectRefusal::because('direct_company_has_no_such_errand');
+        $account = $this->companies->accountOrRefuse($parcel->carrier_account_id, $parcel->service);
         $desk = $this->deskOf($account);
         if (!in_array($kind, $desk->errands(), true)) {
             throw DirectRefusal::because('direct_company_has_no_such_errand');
         }
+        $this->companies->mustBeOpen($account, $operation);
+        $this->companies->mustBook($account);
         $refusal = $desk->cannotRun($kind, $parcel);
         if ($refusal !== null) {
             throw DirectRefusal::because($refusal);
@@ -59,7 +63,7 @@ class DirectErrands
                 throw DirectRefusal::because('direct_parcel_is_not_with_the_customer');
             }
             $errand = DirectErrand::create([
-                'direct_account_id' => $parcel->direct_account_id, 'order_id' => $parcel->order_id, 'provider_fulfillment_id' => $parcel->provider_fulfillment_id, 'kind' => $kind, 'reason' => $reason,
+                'carrier_account_id' => $parcel->carrier_account_id, 'order_id' => $parcel->order_id, 'provider_fulfillment_id' => $parcel->provider_fulfillment_id, 'kind' => $kind, 'reason' => $reason,
                 'our_number' => $parcel->our_number . '-E' . (DirectErrand::where('provider_fulfillment_id', $parcel->provider_fulfillment_id)->count() + 1), 'currency' => $account->string('currency'),
                 'cash' => $this->cashOf($kind, $cash, $order, $account), 'made_by' => $madeBy,
             ]);
@@ -88,8 +92,9 @@ class DirectErrands
     /** Asks the company where an errand stands, or whether one whose answer was lost is there. */
     public function refresh(DirectErrand $errand): void
     {
-        $account = $this->companies->accountOrRefuse($errand->direct_account_id);
-        if ($errand->state === DirectErrand::REFUSED || !$this->companies->book($account->provider->code())->isOpen($account, DirectSwitch::Tracking)) {
+        $service = DirectParcel::ofShipment($errand->provider_fulfillment_id)?->service ?? throw DirectRefusal::because('direct_parcel_was_not_planned');
+        $account = $this->companies->accountOrRefuse($errand->carrier_account_id, $service);
+        if ($errand->state === DirectErrand::REFUSED || !$this->companies->isOpen($account, CarrierOperation::Track)) {
             return;
         }
         $desk = $this->deskOf($account);

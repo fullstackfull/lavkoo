@@ -2,16 +2,22 @@
 
 namespace Tests\Feature\Fulfillment\Direct;
 
-use App\Models\DirectAccount;
+use App\Enums\Fulfillment\CarrierEnvironment;
+use App\Enums\Fulfillment\CarrierOperation;
+use App\Enums\Fulfillment\HowFarDocumented;
+use App\Enums\Fulfillment\OperationMode;
 use App\Models\DirectGood;
 use App\Models\DirectParcel;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
+use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
+use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 use App\Services\Fulfillment\FulfillmentRecovery;
 use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
-use App\Services\Fulfillment\Providers\Bosta\BostaAccounts;
-use App\Services\Fulfillment\Providers\Direct\DirectAccounts;
+use App\Services\Fulfillment\ProviderRegistry;
+use App\Services\Fulfillment\Providers\Bosta\BostaConnector;
 use App\Services\Fulfillment\Providers\Direct\DirectCompanies;
 use App\Services\Fulfillment\Providers\Direct\DirectParcelRequest;
 use App\Services\Fulfillment\Providers\Direct\DirectParcels;
@@ -19,8 +25,7 @@ use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
 use App\Services\Fulfillment\Providers\Direct\DirectSchema;
 use App\Services\Fulfillment\Providers\Direct\DirectService;
 use App\Services\Fulfillment\Providers\Direct\DirectStockBook;
-use App\Services\Fulfillment\Providers\Direct\DirectSwitch;
-use App\Services\Fulfillment\Providers\Flextock\FlextockAccounts;
+use App\Services\Fulfillment\Providers\Flextock\FlextockConnector;
 use App\Services\Fulfillment\Providers\Flextock\FlextockPlaces;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Support\Facades\DB;
@@ -28,10 +33,13 @@ use Illuminate\Support\Facades\RateLimiter;
 use Tests\Feature\Fulfillment\FulfillmentTestCase;
 use Tests\Support\Fulfillment\BostaSimulator;
 use Tests\Support\Fulfillment\FlextockSimulator;
+use Tests\Support\Fulfillment\OpensCarrierAccounts;
 
 /** A shop whose Egyptian market keeps its money in Egyptian pounds, and the two companies played by their simulators. No account, until a test opens one. */
 abstract class DirectTestCase extends FulfillmentTestCase
 {
+    use OpensCarrierAccounts;
+
     protected BostaSimulator $bosta;
 
     protected FlextockSimulator $flextock;
@@ -44,6 +52,7 @@ abstract class DirectTestCase extends FulfillmentTestCase
         foreach ([...glob(database_path('migrations/2027_02_22_100000_*.php')), ...glob(database_path('migrations/2027_09_12_*.php'))] as $file) {
             (require $file)->up();
         }
+        $this->carrierAccountTables();
         FulfillmentSchema::flush();
         $this->ordersCanRecordTheirMarket();
         config([
@@ -56,51 +65,51 @@ abstract class DirectTestCase extends FulfillmentTestCase
         $this->flextock = FlextockSimulator::start();
     }
 
-    /** @param list<DirectSwitch>|null $open everything where it is not said */
-    protected function bostaShipping(string $key = 'sim-shipping-key', ?array $open = null, array $settings = []): DirectAccount
+    /** @param list<CarrierOperation>|null $open everything where it is not said */
+    protected function bostaShipping(string $key = 'sim-shipping-key', ?array $open = null, array $settings = []): OpenedAccount
     {
         $this->bosta->account(BostaSimulator::SHIPPING, $key);
 
-        return $this->opened(app(BostaAccounts::class), DirectService::Shipping, [BostaAccounts::API_KEY => $key], $open, $settings);
+        return $this->opened(BostaConnector::CODE, DirectService::Shipping, ['shipping_key' => $key], $open, $settings);
     }
 
-    /** @param list<DirectSwitch>|null $open @param array<string, int> $stock free units by SKU */
-    protected function bostaWarehouse(string $key = 'sim-warehouse-key', ?array $open = null, array $settings = [], array $stock = ['SKU1' => 10]): DirectAccount
+    /** @param list<CarrierOperation>|null $open @param array<string, int> $stock free units by SKU */
+    protected function bostaWarehouse(string $key = 'sim-warehouse-key', ?array $open = null, array $settings = [], array $stock = ['SKU1' => 10]): OpenedAccount
     {
         $this->bosta->account(BostaSimulator::FULFILMENT, $key);
         foreach ($stock as $sku => $free) {
             $this->bosta->product($key, $sku, ['availableQuantity' => $free, 'quantityOnHand' => $free + 1, 'quantityReserved' => 1]);
         }
 
-        return $this->opened(app(BostaAccounts::class), DirectService::Fulfilment, [BostaAccounts::API_KEY => $key], $open, $settings);
+        return $this->opened(BostaConnector::CODE, DirectService::Fulfilment, ['fulfilment_key' => $key], $open, $settings);
     }
 
-    /** @param list<DirectSwitch>|null $open @param array<string, int> $stock */
-    protected function flextock(string $user = 'sim-user', ?array $open = null, array $settings = [], array $stock = ['SKU1' => 10]): DirectAccount
+    /** @param list<CarrierOperation>|null $open @param array<string, int> $stock */
+    protected function flextock(string $user = 'sim-user', ?array $open = null, array $settings = [], array $stock = ['SKU1' => 10]): OpenedAccount
     {
         $this->flextock->account($user);
         foreach ($stock as $sku => $free) {
             $this->flextock->product($user, $sku, $free, damaged: 2);
         }
 
-        return $this->opened(app(FlextockAccounts::class), DirectService::Fulfilment, ['username' => $user, 'password' => 'sim-pass', 'key' => 'sim-key'], $open, $settings + ['delivery_by' => 'company']);
+        return $this->opened(FlextockConnector::CODE, DirectService::Fulfilment, ['username' => $user, 'password' => 'sim-pass', 'key' => 'sim-key'], $open, $settings + ['delivery_by' => 'company']);
     }
 
-    protected function configOf(DirectAccount $account): ProviderConfig
+    protected function configOf(OpenedAccount $account): ProviderConfig
     {
-        return app(DirectCompanies::class)->account($account->id);
+        return app(DirectCompanies::class)->account($account->id, $account->service);
     }
 
     /** Places read, products agreed to and stock read: what a parcel of this account needs before it is made. */
-    protected function prepared(DirectAccount $account): DirectAccount
+    protected function prepared(OpenedAccount $account): OpenedAccount
     {
         $config = $this->configOf($account);
-        $account->provider === FlextockAccounts::CODE
+        $account->provider === FlextockConnector::CODE
             ? app(FlextockPlaces::class)->import($config, "country,city,area,city_ar,area_ar\nEgypt,Cairo,Heliopolis,القاهرة,مصر الجديدة\nEgypt,Cairo,El Salam,القاهرة,السلام\nEgypt,Ismailia,El Salam,الإسماعيلية,السلام\n")
             : app(DirectCompanies::class)->places($config)->read($config);
         if ($account->service === DirectService::Fulfilment) {
             foreach ([1, 2] as $productId) {
-                DirectGood::create(['direct_account_id' => $account->id, 'product_id' => $productId, 'variant_key' => '', 'company_sku' => 'SKU' . $productId, 'state' => DirectGood::AGREED]);
+                DirectGood::create(['carrier_account_id' => $account->id, 'product_id' => $productId, 'variant_key' => '', 'company_sku' => 'SKU' . $productId, 'state' => DirectGood::AGREED]);
             }
             app(DirectStockBook::class)->read($account->id);
         }
@@ -133,18 +142,18 @@ abstract class DirectTestCase extends FulfillmentTestCase
     }
 
     /** @param array<int, int> $units by product */
-    protected function requestOf(Order $order, DirectAccount $account, array $units = [], mixed ...$more): DirectParcelRequest
+    protected function requestOf(Order $order, OpenedAccount $account, array $units = [], mixed ...$more): DirectParcelRequest
     {
         $lineOf = DB::table('order_details')->where('order_id', $order->id)->pluck('id', 'product_id');
 
         return new DirectParcelRequest(...$more + [
-            'order' => $order, 'accountId' => $account->id, 'leavesFrom' => $account->service === DirectService::Shipping ? 'loc-1' : null,
+            'order' => $order, 'accountId' => $account->id, 'service' => $account->service, 'leavesFrom' => $account->service === DirectService::Shipping ? 'loc-1' : null,
             'units' => array_combine(array_map(static fn (int $productId): int => $lineOf[$productId], array_keys($units)), $units),
         ]);
     }
 
     /** @param array<int, int> $units by product */
-    protected function parcelOf(Order $order, DirectAccount $account, array $units = [], mixed ...$more): ProviderFulfillment
+    protected function parcelOf(Order $order, OpenedAccount $account, array $units = [], mixed ...$more): ProviderFulfillment
     {
         return app(DirectParcels::class)->make($this->requestOf($order, $account, $units, ...$more));
     }
@@ -156,15 +165,22 @@ abstract class DirectTestCase extends FulfillmentTestCase
         return $shipment->refresh();
     }
 
-    protected function poll(string $code = BostaAccounts::CODE): void
+    protected function poll(string $code = BostaConnector::CODE): void
     {
         ProviderFulfillment::query()->update(['last_synced_at' => null]);
-        app(FulfillmentRecovery::class)->pollCarrier(app(DirectCompanies::class)->book($code)::identity());
+        app(FulfillmentRecovery::class)->pollCarrier(DirectCompanies::identity($code));
     }
 
     protected function factsOf(ProviderFulfillment $shipment): DirectParcel
     {
         return DirectParcel::ofShipment($shipment->id);
+    }
+
+    protected function accountOf(ProviderFulfillment $shipment): OpenedAccount
+    {
+        $facts = $this->factsOf($shipment);
+
+        return new OpenedAccount(provider: $shipment->provider, id: $facts->carrier_account_id, service: $facts->service);
     }
 
     protected function assertRefused(string $key, callable $work): void
@@ -179,19 +195,27 @@ abstract class DirectTestCase extends FulfillmentTestCase
         $this->fail("nothing refused it; {$key} was expected");
     }
 
-    /** @param array<string, string> $secrets @param list<DirectSwitch>|null $open */
-    private function opened(DirectAccounts $book, DirectService $service, array $secrets, ?array $open, array $settings): DirectAccount
+    /** Every step an owner takes: the account, its keys, its road with its cash, and how far each operation goes. @param array<string, string> $secrets @param list<CarrierOperation>|null $open */
+    private function opened(string $provider, DirectService $service, array $secrets, ?array $open, array $settings): OpenedAccount
     {
-        $account = $book->open(name: 'Simulated account', service: $service, country: 'EG', currency: 'EGP');
+        $book = CarrierAccountBook::of($provider);
+        $id = $book->open(name: 'Simulated account', branch: 'EG', environment: CarrierEnvironment::Live, facts: ['parcel_currency' => 'EGP', 'cash_currency' => 'EGP', 'settlement_currency' => 'EGP'])->id;
+        $book->save(id: $id, enabled: true, settings: $settings + ['cod_verified' => true, 'reads_files' => true], secrets: $secrets);
+        $this->serviceOpened($account = new OpenedAccount(provider: $provider, id: $id, service: $service), $open);
 
-        return $book->save(
-            id: $account->id,
-            enabled: true,
-            settings: $settings + [
-                'dry_run' => false, 'cod_verified' => true,
-                'switches' => array_fill_keys(array_map(static fn (DirectSwitch $switch): string => $switch->value, $open ?? DirectSwitch::cases()), true),
-            ],
-            secrets: $secrets,
-        );
+        return $account;
+    }
+
+    /** @param list<CarrierOperation>|null $open */
+    protected function serviceOpened(OpenedAccount $account, ?array $open = null): void
+    {
+        $named = new AccountOfACompany(provider: $account->provider, id: $account->id);
+        $this->opensRoad($named, 'EG', 'EG', $account->service->value, cash: true, mode: OperationMode::Closed);
+        $describes = app(ProviderRegistry::class)->describe($account->provider);
+        foreach ($open ?? CarrierOperation::cases() as $operation) {
+            if ($describes->operation($operation, $account->service->value)?->state === HowFarDocumented::Documented) {
+                app(WhatAnAccountMayDo::class)->setMode($named, $operation, $operation->isWrite() ? OperationMode::ByItself : OperationMode::ReadOnly, $account->service->value);
+            }
+        }
     }
 }

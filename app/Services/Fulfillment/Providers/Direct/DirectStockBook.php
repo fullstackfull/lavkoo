@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Providers\Direct;
 
+use App\Enums\Fulfillment\CarrierOperation;
 use App\Models\DirectGood;
 use App\Models\DirectParcel;
 use App\Models\DirectParcelUnit;
@@ -21,15 +22,15 @@ class DirectStockBook
     /** @return int how many SKUs the company answered for @throws DirectRefusal */
     public function read(int $accountId): int
     {
-        $account = $this->companies->opened($accountId, DirectSwitch::Stock);
+        $account = $this->companies->opened($accountId, DirectService::Fulfilment, CarrierOperation::ReadStock);
         $warehouse = $this->companies->warehouse($account);
         $read = 0;
-        foreach (DirectGood::where('direct_account_id', $accountId)->where('state', DirectGood::AGREED)->orderBy('id')->pluck('company_sku')->chunk($warehouse->skusAtOnce()) as $skus) {
+        foreach (DirectGood::where('carrier_account_id', $accountId)->where('state', DirectGood::AGREED)->orderBy('id')->pluck('company_sku')->chunk($warehouse->skusAtOnce()) as $skus) {
             $asked = now();
             $rows = $warehouse->stockOf($account, $skus->values()->all());
             foreach ($rows as $row) {
                 DirectStock::updateOrCreate(
-                    ['direct_account_id' => $accountId, 'company_sku' => $row['company_sku'], 'warehouse_code' => $row['warehouse_code'] ?? ''],
+                    ['carrier_account_id' => $accountId, 'company_sku' => $row['company_sku'], 'warehouse_code' => $row['warehouse_code'] ?? ''],
                     $row + ['read_at' => $asked],
                 );
             }
@@ -48,7 +49,7 @@ class DirectStockBook
     public function has(ProviderConfig $account, array $wanted, ?int $except = null): bool
     {
         $freshFrom = now()->subMinutes(max(1, $account->int('stock_minutes') ?? self::MINUTES));
-        $rows = DirectStock::where('direct_account_id', $account->accountId)->whereIn('company_sku', array_map(strval(...), array_keys($wanted)))->whereNotNull('available')->where('read_at', '>=', $freshFrom)
+        $rows = DirectStock::where('carrier_account_id', $account->accountId)->whereIn('company_sku', array_map(strval(...), array_keys($wanted)))->whereNotNull('available')->where('read_at', '>=', $freshFrom)
             ->get()->groupBy('company_sku');
         foreach ($wanted as $sku => $quantity) {
             $ofIt = $rows[$sku] ?? null;
@@ -66,7 +67,7 @@ class DirectStockBook
         return (int) DirectParcelUnit::query()
             ->join('direct_parcels', 'direct_parcels.provider_fulfillment_id', '=', 'direct_parcel_units.provider_fulfillment_id')
             ->join('provider_fulfillments', 'provider_fulfillments.id', '=', 'direct_parcels.provider_fulfillment_id')
-            ->where('direct_parcels.direct_account_id', $accountId)->where('direct_parcel_units.company_sku', $sku)
+            ->where('direct_parcels.carrier_account_id', $accountId)->where('direct_parcel_units.company_sku', $sku)
             ->where('provider_fulfillments.status', '!=', 'cancelled')
             ->when($except !== null, static fn ($others) => $others->where('direct_parcels.provider_fulfillment_id', '!=', $except))
             ->where(static fn ($others) => $others->where('direct_parcels.state', '!=', DirectParcel::MADE)->orWhere('direct_parcels.updated_at', '>=', $readAt)->where('direct_parcels.created_at', '>=', $readAt))

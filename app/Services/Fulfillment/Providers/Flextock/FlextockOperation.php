@@ -2,8 +2,8 @@
 
 namespace App\Services\Fulfillment\Providers\Flextock;
 
+use App\Enums\Fulfillment\CarrierOperation;
 use App\Services\Fulfillment\Providers\Direct\CompanyOperation;
-use App\Services\Fulfillment\Providers\Direct\DirectSwitch;
 
 /**
  * Every question this shop puts to Flextock (help.flextock.com/external-integration, read 2027-01-01; the pages name no version). Most of its reads are
@@ -41,23 +41,25 @@ enum FlextockOperation: string implements CompanyOperation
             self::OrderDetails => '/external-integration/order-details/',
             self::CancelOrder => '/external-integration/cancel-order/',
             self::CreateReturn => '/external-integration/create-return-order/',
+            // Flextock marks an order as printed when it gives the label: that is a change there, and a reading may not make one.
             self::Labels => '/external-integration/order-awb/',
         };
     }
 
-    public function switch(): ?DirectSwitch
+    public function operation(): ?CarrierOperation
     {
         return match ($this) {
             self::SignIn, self::RenewToken => null,
-            // What became of something already sent must stay answerable whatever is switched off after it left.
+            // What became of something already sent must stay answerable whatever is shut after it left.
             self::OrderStatus, self::OrderDetails => null,
-            self::Products => DirectSwitch::Reading,
-            self::CreateProducts => DirectSwitch::Listing,
-            self::Stock => DirectSwitch::Stock,
-            self::CreateOrder => DirectSwitch::Booking,
-            self::CancelOrder => DirectSwitch::Cancelling,
-            self::CreateReturn => DirectSwitch::TakingBack,
-            self::Labels => DirectSwitch::Printing,
+            self::Products => CarrierOperation::ReadCatalogue,
+            self::CreateProducts => CarrierOperation::WriteGoods,
+            self::Stock => CarrierOperation::ReadStock,
+            self::CreateOrder => CarrierOperation::OrderPreparing,
+            self::CancelOrder => CarrierOperation::CancelParcel,
+            self::CreateReturn => CarrierOperation::BookReturn,
+            // Flextock marks an order as printed when it gives the label: that is a change there, and a reading may not make one.
+            self::Labels => CarrierOperation::ChangeParcel,
         };
     }
 

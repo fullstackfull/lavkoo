@@ -224,6 +224,8 @@ return [
             'routes' => ['SA:SA'],
             'cash_on_delivery_routes' => ['SA:SA'],
             'adapter' => \App\Services\Fulfillment\Providers\M5azn\M5aznAdapter::class,
+            // Accounts of its branches in the Emirates and Oman, and further ones in Saudi Arabia. The account that stood before stays where it is.
+            'more_accounts' => 'carrier_accounts.m5azn',
             // M5AZN's official docs (m5azn-api.stoplight.io, retrieved 2026-11-05) document nine
             // operations. These flags state what that documentation actually establishes — they are
             // not aspirations. `false` means "not documented", not "not wanted".
@@ -361,18 +363,20 @@ return [
             ],
         ],
 
-        // docs.bosta.co/api version 2.0.0 and docs-fulfillment.bosta.co, read 2027-01-01. Shipping and fulfilment are two services with accounts of their own.
+        // docs.bosta.co/api version 2.0.0 and docs-fulfillment.bosta.co, read 2027-01-01. Shipping and fulfilment are two services, each with a key and an
+        // address of its own; one account may hold either or both.
         'bosta' => [
             'label' => 'Bosta',
             'label_ar' => 'بوسطة',
             'reference_code' => 'BO',
-            'role' => 'carrier',
+            'role' => 'shipping_and_fulfilment',
             'supplies_goods' => false,
+            'account_book' => 'carrier_accounts.bosta',
+            'connector' => \App\Services\Fulfillment\Providers\Bosta\BostaConnector::class,
             'adapter' => \App\Services\Fulfillment\Providers\Bosta\BostaAdapter::class,
-            'account_book' => \App\Services\Fulfillment\Providers\Bosta\BostaAccounts::class,
+            'client' => \App\Services\Fulfillment\Providers\Bosta\BostaClient::class,
             'money_of_own_goods' => \App\Services\Fulfillment\Providers\Direct\DirectMoney::class,
             'places' => \App\Services\Fulfillment\Providers\Bosta\BostaPlaces::class,
-            'documents' => \App\Services\Fulfillment\Providers\Bosta\BostaDocuments::class,
             'desks' => [
                 'shipping' => \App\Services\Fulfillment\Providers\Bosta\BostaDelivery::class,
                 'fulfilment' => \App\Services\Fulfillment\Providers\Bosta\BostaWarehouse::class,
@@ -382,30 +386,104 @@ return [
                 'shipping' => ['live' => 'https://app.bosta.co/api/v2'],
                 'fulfilment' => ['live' => 'https://api-fulfillment.bosta.co/api/v1'],
             ],
+            'secret_keys' => ['shipping_key', 'fulfilment_key', 'webhook_key'],
             // Bosta's own number of a country, which its list of districts is asked by.
             'country_ids' => ['EG' => '60e4482c7cb7d4bc4849c4d5'],
             // The most cash one delivery may collect, in the currency of the country.
             'most_cash' => 30000,
             'routes' => ['EG:EG'],
             'cash_on_delivery_routes' => ['EG:EG'],
+            'operations' => [
+                'bosta_create_delivery' => ['write', ['POST']],
+                'bosta_find_deliveries' => ['read', ['POST']],
+                'bosta_view_delivery' => ['read', ['GET']],
+                'bosta_terminate_delivery' => ['write', ['DELETE']],
+                'bosta_labels' => ['read', ['POST'], 'document'],
+                'bosta_locations' => ['read', ['GET']],
+                'bosta_districts' => ['read', ['GET'], 'things'],
+                'bosta_ask_pickup' => ['write', ['POST']],
+                'bosta_find_pickups' => ['read', ['GET']],
+                'bosta_delete_pickup' => ['write', ['DELETE']],
+                'bosta_create_order' => ['write', ['POST']],
+                'bosta_find_orders' => ['read', ['GET']],
+                'bosta_view_order' => ['read', ['GET']],
+                'bosta_cancel_order' => ['write', ['PUT']],
+                'bosta_create_return' => ['write', ['POST']],
+                'bosta_create_exchange' => ['write', ['POST']],
+                'bosta_zones' => ['read', ['GET'], 'things'],
+                'bosta_products' => ['read', ['GET'], 'things'],
+                'bosta_product' => ['read', ['GET'], 'things'],
+                'bosta_create_product' => ['write', ['POST'], 'things'],
+            ],
+            'documented' => [],
         ],
 
-        // help.flextock.com/external-integration, read 2027-01-01.
+        // help.flextock.com/external-integration, read 2027-01-01. Most of its questions are POST requests.
         'flextock' => [
             'label' => 'Flextock',
-            'label_ar' => 'فليكستوك',
+            'label_ar' => 'فلكستوك',
             'reference_code' => 'FX',
-            'role' => 'warehouse',
+            'role' => 'fulfilment_center',
             'supplies_goods' => false,
+            'account_book' => 'carrier_accounts.flextock',
+            'connector' => \App\Services\Fulfillment\Providers\Flextock\FlextockConnector::class,
             'adapter' => \App\Services\Fulfillment\Providers\Flextock\FlextockAdapter::class,
-            'account_book' => \App\Services\Fulfillment\Providers\Flextock\FlextockAccounts::class,
+            'client' => \App\Services\Fulfillment\Providers\Flextock\FlextockClient::class,
             'money_of_own_goods' => \App\Services\Fulfillment\Providers\Direct\DirectMoney::class,
             'places' => \App\Services\Fulfillment\Providers\Flextock\FlextockPlaces::class,
-            'documents' => \App\Services\Fulfillment\Providers\Flextock\FlextockDocuments::class,
             'desks' => ['fulfilment' => \App\Services\Fulfillment\Providers\Flextock\FlextockWarehouse::class],
             'environments' => ['fulfilment' => ['live' => 'https://api.flextock.com']],
+            'secret_keys' => ['username', 'password', 'key'],
             'routes' => ['EG:EG'],
             'cash_on_delivery_routes' => ['EG:EG'],
+            'operations' => [
+                'flextock_sign_in' => ['auth', ['POST']],
+                'flextock_renew_token' => ['auth', ['POST']],
+                'flextock_products' => ['read', ['POST'], 'things'],
+                'flextock_create_products' => ['write', ['POST'], 'things'],
+                // Asked by SKU only. Without SKUs Flextock marks what it answered as received, and that would be a change there.
+                'flextock_stock' => ['read', ['POST'], 'things'],
+                'flextock_create_order' => ['write', ['POST']],
+                'flextock_order_status' => ['read', ['POST']],
+                'flextock_order_details' => ['read', ['GET']],
+                'flextock_cancel_order' => ['write', ['POST']],
+                'flextock_create_return' => ['write', ['POST']],
+                // Flextock marks the orders as printed when it answers their labels, so it waits with the writes.
+                'flextock_labels' => ['write', ['POST'], 'document'],
+            ],
+            'documented' => [],
+        ],
+
+        // Mylerz: an account can be written down. Without an `adapter` no router, page or checkout knows the company; its part adds that, `connector`,
+        // `secret_keys` and `operations` here, and changes nothing outside this entry.
+        'mylerz' => [
+            'label' => 'Mylerz',
+            'label_ar' => 'مايلرز',
+            'reference_code' => 'ML',
+            'role' => 'shipping_and_fulfilment',
+            'supplies_goods' => false,
+            'account_book' => 'carrier_accounts.mylerz',
+            'secret_keys' => [],
+            'routes' => [],
+            'cash_on_delivery_routes' => [],
+            'operations' => [],
+            'documented' => [],
+        ],
+
+        // Aramex: an account can be written down. Without an `adapter` no router, page or checkout knows the company; its part adds that, `connector`,
+        // `secret_keys` and `operations` here, and changes nothing outside this entry.
+        'aramex' => [
+            'label' => 'Aramex',
+            'label_ar' => 'أرامكس',
+            'reference_code' => 'AX',
+            'role' => 'shipping_company',
+            'supplies_goods' => false,
+            'account_book' => 'carrier_accounts.aramex',
+            'secret_keys' => [],
+            'routes' => [],
+            'cash_on_delivery_routes' => [],
+            'operations' => [],
+            'documented' => [],
         ],
     ],
 ];

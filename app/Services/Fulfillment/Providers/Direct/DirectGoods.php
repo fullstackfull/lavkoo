@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Providers\Direct;
 
+use App\Enums\Fulfillment\CarrierOperation;
 use App\Models\DirectGood;
 use App\Models\Product;
 use App\Services\Fulfillment\Support\ProviderConfig;
@@ -27,7 +28,7 @@ class DirectGoods
     /** @return array{listed: int, proposed: int} @throws DirectRefusal */
     public function propose(int $accountId): array
     {
-        $account = $this->companies->opened($accountId, DirectSwitch::Reading);
+        $account = $this->companies->opened($accountId, DirectService::Fulfilment, CarrierOperation::ReadCatalogue);
         $warehouse = $this->companies->warehouse($account);
         $listed = $proposed = 0;
         for ($page = 1; $page <= self::MOST_PAGES; $page++) {
@@ -37,7 +38,7 @@ class DirectGoods
                 $listed++;
                 $mine = $ours[$row['sku']] ?? [];
                 if (count($mine) === 1 && !$this->isTaken($accountId, $mine[0], $row['sku'])) {
-                    DirectGood::create(['direct_account_id' => $accountId, 'company_sku' => $row['sku'], 'company_title' => $row['title'] === null ? null : mb_substr($row['title'], 0, 255)] + $mine[0]);
+                    DirectGood::create(['carrier_account_id' => $accountId, 'company_sku' => $row['sku'], 'company_title' => $row['title'] === null ? null : mb_substr($row['title'], 0, 255)] + $mine[0]);
                     $proposed++;
                 }
             }
@@ -62,7 +63,7 @@ class DirectGoods
     /** A pair a person names, where the codes differ. @throws DirectRefusal where either side of it belongs to another pair */
     public function pair(int $accountId, int $productId, string $variant, string $companySku, int $by): DirectGood
     {
-        $this->companies->warehouse($this->companies->accountOrRefuse($accountId));
+        $this->companies->warehouse($this->companies->accountOrRefuse($accountId, DirectService::Fulfilment));
         $product = Product::withoutGlobalScopes()->find($productId);
         if ($product === null || ($variant !== '' && self::variantOf($product, $variant) === null)) {
             throw DirectRefusal::because('direct_no_such_product');
@@ -70,20 +71,20 @@ class DirectGoods
 
         return DB::transaction(function () use ($accountId, $productId, $variant, $companySku, $by): DirectGood {
             $mine = ['product_id' => $productId, 'variant_key' => $variant];
-            $own = DirectGood::where('direct_account_id', $accountId)->where($mine)->lockForUpdate()->first();
-            if (DirectGood::where('direct_account_id', $accountId)->where('company_sku', $companySku)->whereKeyNot($own->id ?? 0)->where('state', '!=', DirectGood::REFUSED)->lockForUpdate()->exists()) {
+            $own = DirectGood::where('carrier_account_id', $accountId)->where($mine)->lockForUpdate()->first();
+            if (DirectGood::where('carrier_account_id', $accountId)->where('company_sku', $companySku)->whereKeyNot($own->id ?? 0)->where('state', '!=', DirectGood::REFUSED)->lockForUpdate()->exists()) {
                 throw DirectRefusal::because('direct_sku_belongs_to_another_product', $companySku);
             }
-            DirectGood::where('direct_account_id', $accountId)->where('company_sku', $companySku)->whereKeyNot($own->id ?? 0)->delete();
+            DirectGood::where('carrier_account_id', $accountId)->where('company_sku', $companySku)->whereKeyNot($own->id ?? 0)->delete();
 
-            return DirectGood::updateOrCreate(['direct_account_id' => $accountId] + $mine, ['company_sku' => $companySku, 'state' => DirectGood::AGREED, 'decided_by' => $by, 'decided_at' => now()]);
+            return DirectGood::updateOrCreate(['carrier_account_id' => $accountId] + $mine, ['company_sku' => $companySku, 'state' => DirectGood::AGREED, 'decided_by' => $by, 'decided_at' => now()]);
         });
     }
 
     /** Makes the product at the company under the shop's own code. @throws DirectRefusal where nothing was made, or it is not known */
     public function makeThere(int $accountId, int $productId, string $variant, int $by): DirectGood
     {
-        $account = $this->companies->opened($accountId, DirectSwitch::Listing);
+        $account = $this->companies->opened($accountId, DirectService::Fulfilment, CarrierOperation::WriteGoods);
         $warehouse = $this->companies->warehouse($account);
         $product = Product::withoutGlobalScopes()->find($productId) ?? throw DirectRefusal::because('direct_no_such_product');
         $kind = $variant === '' ? [] : (self::variantOf($product, $variant) ?? throw DirectRefusal::because('direct_no_such_product'));
@@ -103,7 +104,7 @@ class DirectGoods
     /** The company's SKU of a product and variant, or null where nobody has agreed to one. */
     public function skuOf(int $accountId, ?int $productId, ?string $variant): ?string
     {
-        return $productId === null ? null : DirectGood::where('direct_account_id', $accountId)->where('product_id', $productId)->where('variant_key', (string) $variant)
+        return $productId === null ? null : DirectGood::where('carrier_account_id', $accountId)->where('product_id', $productId)->where('variant_key', (string) $variant)
             ->where('state', DirectGood::AGREED)->value('company_sku');
     }
 
@@ -115,7 +116,7 @@ class DirectGoods
     /** @param array{product_id: int, variant_key: string} $mine */
     private function isTaken(int $accountId, array $mine, string $sku): bool
     {
-        return DirectGood::where('direct_account_id', $accountId)->where(static fn ($pairs) => $pairs->where('company_sku', $sku)->orWhere(static fn ($own) => $own->where($mine)))->exists();
+        return DirectGood::where('carrier_account_id', $accountId)->where(static fn ($pairs) => $pairs->where('company_sku', $sku)->orWhere(static fn ($own) => $own->where($mine)))->exists();
     }
 
     /** @param list<string> $skus @return array<string, list<array{product_id: int, variant_key: string}>> */

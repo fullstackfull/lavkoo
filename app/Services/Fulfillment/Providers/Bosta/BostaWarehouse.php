@@ -11,7 +11,7 @@ use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Providers\Direct\CompanyAnswer;
 use App\Services\Fulfillment\Providers\Direct\CompanyDesk;
-use App\Services\Fulfillment\Providers\Direct\DirectAccounts;
+use App\Services\Fulfillment\Providers\Direct\DirectCompanies;
 use App\Services\Fulfillment\Providers\Direct\DirectAddress;
 use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
 use App\Services\Fulfillment\Providers\Direct\KeepsGoods;
@@ -43,7 +43,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
 
     public function bodyOf(ProviderFulfillment $shipment, DirectParcel $parcel, Order $order, ProviderConfig $account): array
     {
-        $key = $account->secret(DirectAccounts::WEBHOOK_KEY);
+        $key = $account->secret(DirectCompanies::WEBHOOK_KEY);
 
         return [
             'type' => 'FORWARD',
@@ -59,7 +59,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
 
     public function book(ProviderFulfillment $shipment, array $body, ProviderConfig $account): CompanyAnswer
     {
-        return $this->client->ask($account->account(), BostaOperation::CreateOrder, $body, fulfillmentId: $shipment->id);
+        return $this->client->ask($account, BostaOperation::CreateOrder, $body, fulfillmentId: $shipment->id);
     }
 
     public function bookedAs(CompanyAnswer $answer): ?ParcelFacts
@@ -86,7 +86,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
             return $this->view($parcel->remote_id, $account, $parcel->provider_fulfillment_id);
         }
 
-        $answer = $this->client->ask($account->account(), BostaOperation::FindOrders, ['orderNumber' => $parcel->our_number], fulfillmentId: $parcel->provider_fulfillment_id);
+        $answer = $this->client->ask($account, BostaOperation::FindOrders, ['orderNumber' => $parcel->our_number], fulfillmentId: $parcel->provider_fulfillment_id);
         if (!$answer->ok() || !is_array($answer->get('data'))) {
             return Sighting::unknown($answer->message);
         }
@@ -107,7 +107,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
 
     public function cancel(DirectParcel $parcel, ProviderConfig $account): CompanyAnswer
     {
-        return $this->client->ask($account->account(), BostaOperation::CancelOrder, about: ['number' => (string) $parcel->remote_id], fulfillmentId: $parcel->provider_fulfillment_id);
+        return $this->client->ask($account, BostaOperation::CancelOrder, about: ['number' => (string) $parcel->remote_id], fulfillmentId: $parcel->provider_fulfillment_id);
     }
 
     public function statusOf(string $word): ?FulfillmentStatus
@@ -138,12 +138,12 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
         $common = ['referenceOrderId' => $parcel->remote_id, 'customer' => self::person($order, $account), 'shipment' => ['codAmount' => (string) $errand->cash]];
         $door = self::address($order, $parcel, $account);
         if ($errand->kind === DirectErrand::TAKE_BACK) {
-            return $this->client->ask($account->account(), BostaOperation::CreateReturn, $common + ['returnReason' => $errand->reason, 'items' => $back, 'pickupAddress' => $door]);
+            return $this->client->ask($account, BostaOperation::CreateReturn, $common + ['returnReason' => $errand->reason, 'items' => $back, 'pickupAddress' => $door]);
         }
         $prices = $parcel->units->pluck('line_total', 'order_detail_id');
         $quantities = $parcel->units->pluck('quantity', 'order_detail_id');
 
-        return $this->client->ask($account->account(), BostaOperation::CreateExchange, $common + [
+        return $this->client->ask($account, BostaOperation::CreateExchange, $common + [
             'returnItems' => $back, 'shippingAddress' => $door,
             'items' => $errand->units->where('goes_back', false)->map(static fn (DirectErrandUnit $unit): array => [
                 'skuCode' => $unit->sku, 'quantity' => $unit->quantity, 'price' => round((float) $prices[$unit->order_detail_id] / max(1, (int) $quantities[$unit->order_detail_id]), 2),
@@ -171,7 +171,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
 
     public function listed(ProviderConfig $account, int $page): array
     {
-        $answer = $this->client->ask($account->account(), BostaOperation::Products, ['page' => $page, 'limit' => self::PRODUCTS_ON_A_PAGE]);
+        $answer = $this->client->ask($account, BostaOperation::Products, ['page' => $page, 'limit' => self::PRODUCTS_ON_A_PAGE]);
         if (!$answer->ok() || !is_array($answer->get('data'))) {
             throw DirectRefusal::because('direct_company_does_not_answer', (string) $answer->message);
         }
@@ -191,7 +191,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
             throw DirectRefusal::because('bosta_needs_a_cost_below_the_price', $good['title']);
         }
 
-        return $this->client->ask($account->account(), BostaOperation::CreateProduct, DirectAddress::filled([
+        return $this->client->ask($account, BostaOperation::CreateProduct, DirectAddress::filled([
             'name' => $good['title'], 'description' => $good['description'], 'skuCode' => $good['sku'], 'price' => $good['price'], 'itemValue' => $good['cost'],
             'images' => $good['image'] === '' ? [] : [['url' => $good['image']]], 'weight' => $good['weight_grams'],
         ]));
@@ -207,7 +207,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
     {
         $rows = [];
         foreach ($skus as $sku) {
-            $answer = $this->client->ask($account->account(), BostaOperation::Product, about: ['number' => $sku]);
+            $answer = $this->client->ask($account, BostaOperation::Product, about: ['number' => $sku]);
             if ($answer->status === 404) {
                 continue;
             }
@@ -226,7 +226,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
 
     private function view(string $id, ProviderConfig $account, ?int $fulfillmentId): Sighting
     {
-        $answer = $this->client->ask($account->account(), BostaOperation::ViewOrder, about: ['number' => $id], fulfillmentId: $fulfillmentId);
+        $answer = $this->client->ask($account, BostaOperation::ViewOrder, about: ['number' => $id], fulfillmentId: $fulfillmentId);
         $facts = self::factsOf((array) $answer->get('data', []));
 
         return $answer->ok() && $facts->remoteId === $id ? Sighting::found($facts) : Sighting::unknown($answer->message);

@@ -5,7 +5,6 @@ namespace App\Services\Fulfillment\Providers\Direct;
 use App\Services\Fulfillment\Exceptions\ProviderAccountMissingException;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Support\HttpResult;
-use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderHttp;
 use Illuminate\Support\Facades\Cache;
@@ -23,10 +22,13 @@ abstract class CompanyClient
     private const A_MINUTE = 60;
 
     public function __construct(
-        protected readonly DirectAccounts $accounts,
+        protected readonly DirectCompanies $companies,
         protected readonly ProviderHttp $http,
     ) {
     }
+
+    /** @return list<string> the keys this service cannot work without */
+    abstract public static function keysOf(DirectService $service): array;
 
     /** @return array<string, string> what signs a request of this account @throws ProviderUnavailableException where it cannot sign in */
     abstract protected function signature(ProviderConfig $account): array;
@@ -34,9 +36,9 @@ abstract class CompanyClient
     /**
      * @param array<string, mixed> $with the body of a POST, PUT or PATCH, the query of a GET
      * @param array<string, string> $about what stands in the braces of the address
-     * @throws ProviderUnavailableException where the switch is shut or the account cannot sign in: nothing was sent
+     * @throws ProviderUnavailableException where the operation is shut or the account cannot sign in: nothing was sent
      */
-    public function ask(ProviderAccount $account, CompanyOperation $operation, array $with = [], array $about = [], ?int $fulfillmentId = null, bool $isAFile = false): CompanyAnswer
+    public function ask(ProviderConfig $account, CompanyOperation $operation, array $with = [], array $about = [], ?int $fulfillmentId = null, bool $isAFile = false): CompanyAnswer
     {
         $config = $this->allowed($account, $operation);
         if ($this->mustRest($config, $operation)) {
@@ -80,15 +82,20 @@ abstract class CompanyClient
         );
     }
 
-    protected function allowed(ProviderAccount $account, CompanyOperation $operation): ProviderConfig
+    /** The account as it is now, with the operation open for its service. Asked before signing in, so a shut request does not even do that. */
+    protected function allowed(ProviderConfig $account, CompanyOperation $operation): ProviderConfig
     {
-        $config = ($account->id === null ? null : $this->accounts->account($account->id)) ?? throw ProviderAccountMissingException::of($account);
-        $switch = $operation->switch();
-        if (!$config->enabled || ($switch !== null && !$this->accounts->isOpen($config, $switch))) {
-            throw new ProviderUnavailableException(translate('direct_switch_is_off') . ($switch === null ? '' : ' (' . translate($switch->labelKey()) . ')'));
+        $now = $this->companies->account((int) $account->accountId, DirectCompanies::serviceOf($account)) ?? throw ProviderAccountMissingException::of($account->account());
+        if ($operation->operation() !== null) {
+            try {
+                $this->companies->mustBeOpen($now, $operation->operation());
+            } catch (DirectRefusal $shut) {
+                throw new ProviderUnavailableException($shut->getMessage());
+            }
         }
+        $this->companies->mustLetPass($now, $operation);
 
-        return $config;
+        return $now;
     }
 
     /** The company counts by the address the calls come from, so all accounts of this host share one count. */

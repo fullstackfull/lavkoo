@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Providers\Direct;
 
+use App\Enums\Fulfillment\CarrierOperation;
 use App\Models\DirectParcel;
 use App\Models\DirectParcelUnit;
 use App\Models\Order;
@@ -49,8 +50,9 @@ class DirectParcels
      */
     public function plan(DirectParcelRequest $request): array
     {
-        $account = $this->companies->opened($request->accountId, DirectSwitch::Booking);
+        $account = $this->companies->opened($request->accountId, $request->service, $request->service->books());
         $contents = $this->contentsOf($request->order, $account, $request->units);
+        $this->companies->mustBook($account, to: DestinationCountry::deliveryOf($request->order->id) ?? $account->country, cash: $contents['money']->codAmount);
         $door = DirectAddress::of($request->order, $account->country)->missing();
         if ($door !== null) {
             throw DirectRefusal::because($door);
@@ -91,14 +93,14 @@ class DirectParcels
      * @param array<int, int> $units
      * @throws DirectRefusal
      */
-    public function follow(Order $order, int $accountId, string $number, array $units = [], ?int $madeBy = null): ProviderFulfillment
+    public function follow(Order $order, int $accountId, DirectService $service, string $number, array $units = [], ?int $madeBy = null): ProviderFulfillment
     {
-        $account = $this->companies->opened($accountId, DirectSwitch::Tracking);
+        $account = $this->companies->opened($accountId, $service, CarrierOperation::Track);
         $contents = $this->contentsOf($order, $account, $units);
         $number = trim($number);
         $desk = $this->companies->desk($account);
         $isOurs = $desk->knowsOurNumber();
-        if ($number === '' || DirectParcel::where('direct_account_id', $accountId)->where($isOurs ? 'our_number' : 'remote_id', $number)->exists()) {
+        if ($number === '' || DirectParcel::where('carrier_account_id', $accountId)->where($isOurs ? 'our_number' : 'remote_id', $number)->exists()) {
             throw DirectRefusal::because('direct_number_is_followed_already', $number);
         }
         $seen = $desk->look(new DirectParcel(['our_number' => $isOurs ? $number : '', 'remote_id' => $isOurs ? null : $number]), $account);
@@ -126,13 +128,13 @@ class DirectParcels
     public function learnCode(int $fulfillmentId, string $code): void
     {
         $parcel = DirectParcel::ofShipment($fulfillmentId) ?? throw DirectRefusal::because('direct_parcel_was_not_planned');
-        $account = $this->companies->accountOrRefuse($parcel->direct_account_id);
+        $account = $this->companies->accountOrRefuse($parcel->carrier_account_id, $parcel->service);
         $desk = $this->companies->desk($account);
         $code = trim($code);
         if (!$desk instanceof FlextockWarehouse || $parcel->state !== DirectParcel::MADE) {
             throw DirectRefusal::because('direct_waits_for_the_company');
         }
-        if (DirectParcel::where('direct_account_id', $account->accountId)->where('remote_code', $code)->whereKeyNot($parcel->id)->exists() || !$desk->isTheCodeOf($code, $parcel, $account)) {
+        if (DirectParcel::where('carrier_account_id', $account->accountId)->where('remote_code', $code)->whereKeyNot($parcel->id)->exists() || !$desk->isTheCodeOf($code, $parcel, $account)) {
             throw DirectRefusal::because('direct_company_does_not_know_the_number', $code);
         }
         $parcel->update(['remote_code' => $code]);
@@ -189,7 +191,7 @@ class DirectParcels
         );
         $shipment->forceFill($money->columns())->save();
         DirectParcel::create($facts + [
-            'provider_fulfillment_id' => $shipment->id, 'order_id' => $order->id, 'direct_account_id' => $account->accountId, 'service' => $account->string('service'), 'made_by' => $madeBy,
+            'provider_fulfillment_id' => $shipment->id, 'order_id' => $order->id, 'carrier_account_id' => $account->accountId, 'service' => $account->string('service'), 'made_by' => $madeBy,
             // Seven shops count their orders each from one, and two of them may share an account: the mark keeps their numbers apart.
             'our_number' => $shipment->reference . '-' . substr(hash('sha256', $account->string('public_key') . '|' . config('app.url') . '|' . $shipment->idempotency_key), 0, self::LENGTH_OF_A_MARK),
         ]);
@@ -222,7 +224,7 @@ class DirectParcels
     /** @param array<int, int> $units @return array<int, string|null> by order line; none for a courier, who carries a parcel and not SKUs @throws DirectRefusal */
     private function skusOf(Order $order, ProviderConfig $account, Collection $lines, array $units, bool $mayBeUnknown = false): array
     {
-        if (DirectAccounts::serviceOf($account) !== DirectService::Fulfilment) {
+        if (DirectCompanies::serviceOf($account) !== DirectService::Fulfilment) {
             return [];
         }
         $variants = DB::table('order_details')->where('order_id', $order->id)->pluck('variant', 'id');

@@ -2,9 +2,9 @@
 
 namespace App\Services\Fulfillment\Providers\Direct;
 
+use App\Enums\Fulfillment\CarrierOperation;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\HoldReason;
-use App\Models\DirectAccount;
 use App\Models\DirectParcel;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
@@ -19,7 +19,9 @@ use App\Services\Fulfillment\Data\PreflightResult;
 use App\Services\Fulfillment\Data\ReadinessReport;
 use App\Services\Fulfillment\Data\StatusSnapshot;
 use App\Services\Fulfillment\Data\SubmissionResult;
+use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
+use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Fulfillment\Support\PiiRedactor;
 use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
@@ -42,7 +44,8 @@ abstract class DirectAdapter implements ProviderAdapter, ReconcilesSubmissions, 
     /** One question that changes nothing and is answered only to somebody who signed in. */
     abstract protected function ask(ProviderConfig $account): CompanyAnswer;
 
-    abstract protected function book(): DirectAccounts;
+    /** Its key in `config/fulfillment.php`. */
+    abstract protected static function company(): string;
 
     public function forAccount(ProviderAccount $account): ProviderAdapter
     {
@@ -54,40 +57,45 @@ abstract class DirectAdapter implements ProviderAdapter, ReconcilesSubmissions, 
 
     public function code(): ProviderIdentity
     {
-        return $this->book()::identity();
+        return DirectCompanies::identity(static::company());
+    }
+
+    /** What an account says of itself until somebody sets it. @return array<string, mixed> */
+    public static function defaultSettings(): array
+    {
+        return ['cod_verified' => false, 'stock_minutes' => 30, DirectCompanies::READS_FILES => false];
     }
 
     public function readiness(): ReadinessReport
     {
-        $config = $this->account?->id === null ? null : $this->book()->account($this->account->id);
-        $missing = $config === null ? ['account'] : array_values(array_filter(
-            $this->book()->secretsOf(DirectAccounts::serviceOf($config)),
-            static fn (string $key): bool => !$config->hasSecret($key),
-        ));
-        $stateOf = fn (DirectSwitch $switch): string => match (true) {
-            $missing !== [] => CapabilityState::NEEDS_CONFIGURATION,
-            $this->book()->isOpen($config, $switch) => CapabilityState::ENABLED,
-            default => CapabilityState::READY_DISABLED,
+        $whole = $this->account?->id === null ? null : $this->companies->whole($this->account->id);
+        $services = $whole === null ? [] : $this->companies->servicesIn($whole);
+        $missing = match (true) {
+            $whole === null => ['account'],
+            $services === [] => DirectCompanies::keysMissing($this->companies->account($this->account->id, DirectCompanies::servicesOf(static::company())[0])),
+            default => [],
         };
         $capabilities = [];
-        foreach (DirectSwitch::cases() as $switch) {
-            $capabilities[$switch->value] = new CapabilityState(key: $switch->value, state: $stateOf($switch));
+        foreach (CarrierOperation::cases() as $operation) {
+            $capabilities[$operation->value] = new CapabilityState(key: $operation->value, state: $this->stateOf($services, [$operation]));
         }
-        $capabilities['dispatch'] = new CapabilityState(key: 'dispatch', state: $stateOf(DirectSwitch::Booking));
+        $capabilities['dispatch'] = new CapabilityState(key: 'dispatch', state: $this->stateOf($services, [CarrierOperation::BookParcel, CarrierOperation::OrderPreparing]));
 
         return new ReadinessReport(configured: $missing === [], missing: $missing, capabilities: $capabilities);
     }
 
+    /** Every service the account has the keys of is asked, and one that does not answer fails the check. */
     public function testConnection(): ConnectionTestResult
     {
-        $account = $this->config();
-        try {
-            $answer = $this->ask($account);
-            $result = new ConnectionTestResult(ok: $answer->ok(), message: $answer->ok() ? translate('direct_account_answers') : (string) $answer->message, httpStatus: $answer->status);
-        } catch (ProviderUnavailableException $refusal) {
-            $result = new ConnectionTestResult(ok: false, message: $refusal->getMessage());
+        $whole = $this->companies->whole((int) $this->account?->id) ?? throw new ProviderUnavailableException(translate('provider_account_missing'));
+        $result = new ConnectionTestResult(ok: false, message: translate('direct_key_is_missing'));
+        foreach ($this->companies->servicesIn($whole) as $account) {
+            $result = $this->check($account);
+            if (!$result->ok) {
+                break;
+            }
         }
-        DirectAccount::whereKey($account->accountId)->update(['checked_at' => now(), 'last_error_message' => $result->ok ? null : mb_substr($result->message, 0, 255)]);
+        CarrierAccountBook::of(static::company())->noteCheck(id: (int) $whole->accountId, passed: $result->ok, said: $result->message);
 
         return $result;
     }
@@ -95,11 +103,17 @@ abstract class DirectAdapter implements ProviderAdapter, ReconcilesSubmissions, 
     /** Judged from what is kept here, since it is asked under a lock: nothing is sent by it. */
     public function preflight(ProviderFulfillment $fulfillment): PreflightResult
     {
-        $account = $this->config();
         $parcel = DirectParcel::ofShipment($fulfillment->id);
         $order = Order::find($fulfillment->order_id);
-        if ($parcel === null || $order === null || $parcel->direct_account_id !== $account->accountId) {
+        if ($parcel === null || $order === null || $parcel->carrier_account_id !== $this->account?->id) {
             return PreflightResult::hold(HoldReason::PROVIDER_NOT_READY, translate('direct_parcel_was_not_planned'));
+        }
+        $account = $this->config($parcel);
+        try {
+            $this->companies->mustBeOpen($account, $parcel->service->books());
+            $this->companies->mustBook($account, to: DestinationCountry::deliveryOf($order->id) ?? $account->country, cash: (float) $fulfillment->cod_amount);
+        } catch (DirectRefusal $shut) {
+            return PreflightResult::hold(HoldReason::PROVIDER_NOT_READY, $shut->getMessage());
         }
         $refusal = $this->guard->refusal($order);
         if ($refusal !== null) {
@@ -117,15 +131,15 @@ abstract class DirectAdapter implements ProviderAdapter, ReconcilesSubmissions, 
             return PreflightResult::hold(HoldReason::MANUAL, translate($refusal));
         }
 
-        return DirectAccounts::serviceOf($account) === DirectService::Fulfilment && !$this->stock->covers($account, $parcel)
+        return DirectCompanies::serviceOf($account) === DirectService::Fulfilment && !$this->stock->covers($account, $parcel)
             ? PreflightResult::hold(HoldReason::STOCK_UNAVAILABLE, translate('direct_stock_is_old_or_short'))
             : PreflightResult::passed();
     }
 
     public function submit(ProviderFulfillment $fulfillment, bool $dryRun): SubmissionResult
     {
-        $account = $this->config();
         $parcel = DirectParcel::ofShipment($fulfillment->id);
+        $account = $parcel === null ? null : $this->config($parcel);
         $order = Order::find($fulfillment->order_id);
         if ($parcel === null || $order === null) {
             return SubmissionResult::rejected('direct_parcel_missing', translate('direct_parcel_was_not_planned'));
@@ -145,8 +159,8 @@ abstract class DirectAdapter implements ProviderAdapter, ReconcilesSubmissions, 
 
     public function reconcileSubmission(ProviderFulfillment $fulfillment): SubmissionResult
     {
-        $account = $this->config();
         $parcel = DirectParcel::ofShipment($fulfillment->id);
+        $account = $parcel === null ? null : $this->config($parcel);
 
         return $parcel === null
             ? SubmissionResult::ambiguous('direct_parcel_missing', translate('direct_parcel_was_not_planned'))
@@ -155,8 +169,8 @@ abstract class DirectAdapter implements ProviderAdapter, ReconcilesSubmissions, 
 
     public function cancel(ProviderFulfillment $fulfillment): CancellationResult
     {
-        $account = $this->config();
         $parcel = DirectParcel::ofShipment($fulfillment->id);
+        $account = $parcel === null ? null : $this->config($parcel);
 
         return $parcel === null
             ? CancellationResult::unsupported(translate('direct_parcel_was_not_planned'))
@@ -165,21 +179,52 @@ abstract class DirectAdapter implements ProviderAdapter, ReconcilesSubmissions, 
 
     public function fetchStatus(ProviderFulfillment $fulfillment): ?StatusSnapshot
     {
-        $account = $this->config();
         $parcel = DirectParcel::ofShipment($fulfillment->id);
+        $account = $parcel === null ? null : $this->config($parcel);
 
-        return $parcel === null || !$this->book()->isOpen($account, DirectSwitch::Tracking) ? null : $this->booking->status($this->companies->desk($account), $parcel, $account);
+        return $parcel === null || !$this->companies->isOpen($account, CarrierOperation::Track) ? null : $this->booking->status($this->companies->desk($account), $parcel, $account);
     }
 
     public function mapStatus(string $providerStatus): ?FulfillmentStatus
     {
-        return $this->companies->desk($this->config())->statusOf($providerStatus);
+        foreach (DirectCompanies::servicesOf(static::company()) as $service) {
+            $status = app(config('fulfillment.providers.' . static::company() . '.desks.' . $service->value))->statusOf($providerStatus);
+            if ($status !== null) {
+                return $status;
+            }
+        }
+
+        return null;
     }
 
-    private function config(): ProviderConfig
+    private function check(ProviderConfig $account): ConnectionTestResult
     {
-        $config = $this->account?->id === null ? null : $this->book()->account($this->account->id);
+        try {
+            $this->companies->mustBeOpen($account, CarrierOperation::CheckAccount);
+            $answer = $this->ask($account);
 
-        return $config ?? throw new ProviderUnavailableException(translate('provider_account_missing'));
+            return new ConnectionTestResult(ok: $answer->ok(), message: $answer->ok() ? translate('direct_account_answers') : (string) $answer->message, httpStatus: $answer->status);
+        } catch (ProviderUnavailableException|DirectRefusal $refusal) {
+            return new ConnectionTestResult(ok: false, message: $refusal->getMessage());
+        }
+    }
+
+    /** @param list<ProviderConfig> $services @param list<CarrierOperation> $operations */
+    private function stateOf(array $services, array $operations): string
+    {
+        foreach ($services as $account) {
+            foreach ($operations as $operation) {
+                if ($this->companies->isOpen($account, $operation)) {
+                    return CapabilityState::ENABLED;
+                }
+            }
+        }
+
+        return $services === [] ? CapabilityState::NEEDS_CONFIGURATION : CapabilityState::READY_DISABLED;
+    }
+
+    private function config(DirectParcel $parcel): ProviderConfig
+    {
+        return $this->companies->account((int) $this->account?->id, $parcel->service) ?? throw new ProviderUnavailableException(translate('provider_account_missing'));
     }
 }

@@ -21,6 +21,12 @@ final class ExternalOperations
     public const AUTH = 'auth';
     public const WRITE = 'write';
 
+    /** Said of a call whose answers describe goods, places or prices and no person. */
+    public const THINGS = 'things';
+
+    /** Said of a call that answers a document. It names the receiver where no redaction can reach, so of its content nothing is kept in the log. */
+    public const DOCUMENT = 'document';
+
     /** @var array<string, array{0: string, 1: list<string>}> operation => [kind, allowed HTTP methods] */
     private const REGISTRY = [
         // M5AZN
@@ -92,53 +98,13 @@ final class ExternalOperations
         'oto_pickup_branches' => [self::READ, ['POST']],
         'oto_expected_prices' => [self::READ, ['POST']],
         'oto_create_return' => [self::WRITE, ['POST']],
-        // Bosta shipping: docs.bosta.co/api, version 2.0.0, read 2027-01-01.
-        'bosta_create_delivery' => [self::WRITE, ['POST']],
-        'bosta_find_deliveries' => [self::READ, ['POST']],
-        'bosta_view_delivery' => [self::READ, ['GET']],
-        'bosta_terminate_delivery' => [self::WRITE, ['DELETE']],
-        'bosta_labels' => [self::READ, ['POST']],
-        'bosta_locations' => [self::READ, ['GET']],
-        'bosta_districts' => [self::READ, ['GET']],
-        'bosta_ask_pickup' => [self::WRITE, ['POST']],
-        'bosta_find_pickups' => [self::READ, ['GET']],
-        'bosta_delete_pickup' => [self::WRITE, ['DELETE']],
-        // Bosta fulfilment: docs-fulfillment.bosta.co, read 2027-01-01.
-        'bosta_create_order' => [self::WRITE, ['POST']],
-        'bosta_find_orders' => [self::READ, ['GET']],
-        'bosta_view_order' => [self::READ, ['GET']],
-        'bosta_cancel_order' => [self::WRITE, ['PUT']],
-        'bosta_create_return' => [self::WRITE, ['POST']],
-        'bosta_create_exchange' => [self::WRITE, ['POST']],
-        'bosta_zones' => [self::READ, ['GET']],
-        'bosta_products' => [self::READ, ['GET']],
-        'bosta_product' => [self::READ, ['GET']],
-        'bosta_create_product' => [self::WRITE, ['POST']],
-        // Flextock: help.flextock.com/external-integration, read 2027-01-01. Most of its questions are POST requests.
-        'flextock_sign_in' => [self::AUTH, ['POST']],
-        'flextock_renew_token' => [self::AUTH, ['POST']],
-        'flextock_products' => [self::READ, ['POST']],
-        'flextock_create_products' => [self::WRITE, ['POST']],
-        // Asked by SKU only. Without SKUs Flextock marks what it answered as received, and that would be a change there.
-        'flextock_stock' => [self::READ, ['POST']],
-        'flextock_create_order' => [self::WRITE, ['POST']],
-        'flextock_order_status' => [self::READ, ['POST']],
-        'flextock_order_details' => [self::READ, ['GET']],
-        'flextock_cancel_order' => [self::WRITE, ['POST']],
-        'flextock_create_return' => [self::WRITE, ['POST']],
-        // Flextock marks the orders as printed when it answers their labels, so it waits with the writes.
-        'flextock_labels' => [self::WRITE, ['POST']],
     ];
-
-    /** Operations that answer a document. It names the receiver where no redaction can reach, so of its content nothing is kept in the log. */
-    private const ANSWERS_A_DOCUMENT = ['bosta_labels', 'flextock_labels'];
 
     /** Operations whose answers are catalogues or reference data (products, categories, cities): no person is in them. */
     private const ABOUT_THINGS = [
         'catalog_list', 'my_products', 'product_details', 'qty_changed', 'categories',
         'fulfillment_product_list', 'fulfillment_product_categories', 'fulfillment_villages', 'fulfillment_product_upsert', 'lastmile_cities',
         'oto_health', 'oto_carriers', 'oto_cities', 'oto_available_cities', 'oto_available_cities_for_pickup', 'oto_delivery_options',
-        'bosta_districts', 'bosta_zones', 'bosta_products', 'bosta_product', 'bosta_create_product', 'flextock_products', 'flextock_create_products', 'flextock_stock',
     ];
 
     /**
@@ -147,18 +113,39 @@ final class ExternalOperations
      */
     public static function describesPeople(string $operation): bool
     {
-        return !in_array($operation, self::ABOUT_THINGS, true);
+        return !in_array($operation, self::ABOUT_THINGS, true) && (self::declaredBy()[$operation][2] ?? null) !== self::THINGS;
     }
 
     public static function answersADocument(string $operation): bool
     {
-        return in_array($operation, self::ANSWERS_A_DOCUMENT, true);
+        return (self::declaredBy()[$operation][2] ?? null) === self::DOCUMENT;
+    }
+
+    /**
+     * What the newer companies declare of their own calls, under `operations` of their entry in `config/fulfillment.php`: name => [kind, methods], and a third
+     * word: `things` where no person is in the answers, `document` where the answer is one. A name is begun with the code of its company, so none of them can class a call of another. What is not
+     * spelled so is not read, and a call nobody classed is a write.
+     *
+     * @return array<string, array{0: string, 1: list<string>, 2?: string}>
+     */
+    public static function declaredBy(): array
+    {
+        $declared = [];
+        foreach ((array) config('fulfillment.providers', []) as $provider => $entry) {
+            foreach ((array) ($entry['operations'] ?? []) as $name => $said) {
+                if (str_starts_with((string) $name, $provider . '_') && in_array($said[0] ?? null, [self::READ, self::AUTH, self::WRITE], true) && is_array($said[1] ?? null)) {
+                    $declared[$name] = $said;
+                }
+            }
+        }
+
+        return $declared;
     }
 
     /** One of self::READ, self::AUTH or self::WRITE. Unknown operations and unexpected methods are WRITE. */
     public static function kindOf(string $operation, string $method): string
     {
-        $entry = self::REGISTRY[$operation] ?? null;
+        $entry = self::REGISTRY[$operation] ?? self::declaredBy()[$operation] ?? null;
         if ($entry === null || !in_array(strtoupper($method), $entry[1], true)) {
             return self::WRITE;
         }
@@ -174,7 +161,7 @@ final class ExternalOperations
     /** @return list<string> the HTTP methods a registered operation may use (none for an unknown operation) */
     public static function methodsOf(string $operation): array
     {
-        return self::REGISTRY[$operation][1] ?? [];
+        return self::REGISTRY[$operation][1] ?? self::declaredBy()[$operation][1] ?? [];
     }
 
     /** @return list<string> every registered operation name */

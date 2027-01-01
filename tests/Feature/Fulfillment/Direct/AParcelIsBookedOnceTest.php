@@ -3,14 +3,13 @@
 namespace Tests\Feature\Fulfillment\Direct;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
-use App\Models\DirectAccount;
 use App\Models\DirectParcel;
 use App\Models\DirectParcelUnit;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\ProviderRegistry;
 use App\Services\Fulfillment\Providers\Direct\DirectLabels;
 use App\Services\Fulfillment\Providers\Direct\DirectParcels;
-use App\Services\Fulfillment\Providers\Flextock\FlextockAccounts;
 use App\Services\Fulfillment\ReconciliationService;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -108,7 +107,7 @@ class AParcelIsBookedOnceTest extends DirectTestCase
 
         $this->assertCount(1, $this->bosta->held(BostaSimulator::SHIPPING, 'sim-one', 'deliveries'));
         $this->assertCount(1, $this->bosta->held(BostaSimulator::SHIPPING, 'sim-two', 'deliveries'));
-        $this->assertSame([$one->id, $two->id], [$this->factsOf($first)->direct_account_id, $this->factsOf($second)->direct_account_id]);
+        $this->assertSame([$one->id, $two->id], [$this->factsOf($first)->carrier_account_id, $this->factsOf($second)->carrier_account_id]);
 
         // Another shop with an order of the same number on the same contract: its address, and so its mark, is another.
         $number = $this->factsOf($first)->our_number;
@@ -152,14 +151,14 @@ class AParcelIsBookedOnceTest extends DirectTestCase
     {
         $account = $this->bostaShipping();
         $order = $this->orderOf([1 => [1, 100.0]]);
-        $this->assertRefused('direct_company_does_not_know_the_number', static fn () => app(DirectParcels::class)->follow($order, $account->id, '555'));
+        $this->assertRefused('direct_company_does_not_know_the_number', static fn () => app(DirectParcels::class)->follow($order, $account->id, $account->service, '555'));
         $this->assertSame(0, ProviderFulfillment::count());
 
         $other = $this->release($this->parcelOf($this->orderOf([1 => [1, 100.0]], orderId: 101), $this->prepared($account)));
         $number = $other->tracking_number;
-        $this->assertRefused('direct_number_is_followed_already', static fn () => app(DirectParcels::class)->follow($order, $account->id, $number));
+        $this->assertRefused('direct_number_is_followed_already', static fn () => app(DirectParcels::class)->follow($order, $account->id, $account->service, $number));
         $this->bosta->answerOnce('viewDelivery', ['success' => true, 'data' => ['trackingNumber' => '777', 'state' => ['code' => 10, 'value' => 'Pickup requested']]]);
-        $followed = app(DirectParcels::class)->follow($order, $account->id, '777');
+        $followed = app(DirectParcels::class)->follow($order, $account->id, $account->service, '777');
         $this->release($followed);
 
         $this->assertSame([FulfillmentStatus::Submitted, '777'], [$followed->status, $followed->tracking_number]);
@@ -255,21 +254,21 @@ class AParcelIsBookedOnceTest extends DirectTestCase
 
     private function cancel(ProviderFulfillment $shipment): object
     {
-        $account = $this->configOf(DirectAccount::find($this->factsOf($shipment)->direct_account_id));
+        $account = $this->configOf($this->accountOf($shipment));
 
         return app(ProviderRegistry::class)->adapter($account->provider, $account->account())->cancel($shipment);
     }
 
     /** @param array<string, mixed> $settings */
-    private function setting(DirectAccount $account, array $settings): void
+    private function setting(OpenedAccount $account, array $settings): void
     {
-        app(FlextockAccounts::class)->save($account->id, settings: $settings);
+        CarrierAccountBook::of($account->provider)->save($account->id, settings: $settings);
     }
 
     private function travelToAnotherShop(): void
     {
         config(['app.url' => 'https://another-shop.example']);
-        foreach (['direct_parcels', 'direct_parcel_units', 'provider_fulfillments', 'orders', 'order_details', 'direct_accounts', 'direct_places'] as $table) {
+        foreach (['direct_parcels', 'direct_parcel_units', 'provider_fulfillments', 'orders', 'order_details', 'carrier_accounts', 'direct_places'] as $table) {
             DB::table($table)->delete();
         }
     }

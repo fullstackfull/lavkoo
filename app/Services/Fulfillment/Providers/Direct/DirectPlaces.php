@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Providers\Direct;
 
+use App\Enums\Fulfillment\CarrierOperation;
 use App\Enums\Geography\PlaceService;
 use App\Models\DirectPlace;
 use App\Services\Address\AddressSnapshot;
@@ -22,17 +23,14 @@ use Illuminate\Support\Collection;
  */
 abstract class DirectPlaces implements ListsPlacesOfACarrier
 {
-    public function __construct(protected readonly DirectAccounts $accounts)
+    private const OF_A_SERVICE = 'direct_service';
+
+    public function __construct(protected readonly DirectCompanies $companies)
     {
     }
 
     /** @return list<array<string, mixed>> columns of `direct_places`, the whole list @throws ProviderUnavailableException where it does not come whole */
     abstract protected function wholeList(ProviderConfig $account, string $country): array;
-
-    public function carrier(): string
-    {
-        return $this->accounts::code();
-    }
 
     /** @return list<string> */
     public function levels(CarrierScope $scope): array
@@ -43,10 +41,7 @@ abstract class DirectPlaces implements ListsPlacesOfACarrier
     /** @return array{rows: list<array<string, mixed>>, next: string|null, total: int|null, proves_the_end: bool} */
     public function page(CarrierScope $scope, string $level, ?string $after = null): array
     {
-        $account = $this->accounts->account($scope->accountId);
-        if ($account === null || $account->string('environment') !== $scope->environment || $account->string('service') !== $scope->service || $account->country !== $scope->country) {
-            throw new ProviderUnavailableException(translate('provider_account_missing'));
-        }
+        $account = $this->accountOf($scope);
         $places = $this->wholeList($account, $scope->country);
         $rows = $level === PlacesToLink::REGION
             ? collect($places)->unique('parent_identity')->map(static fn (array $place): array => [
@@ -61,7 +56,8 @@ abstract class DirectPlaces implements ListsPlacesOfACarrier
                     false => 'not_served',
                     default => null,
                 },
-                'fields' => $place['fields'],
+                // The districts of one service are strangers to the other, and a scope that names no service answers for both.
+                'fields' => $place['fields'] + [self::OF_A_SERVICE => $account->string('service')],
             ], $places);
 
         return ['rows' => $rows, 'next' => null, 'total' => count($rows), 'proves_the_end' => $rows !== []];
@@ -70,7 +66,7 @@ abstract class DirectPlaces implements ListsPlacesOfACarrier
     /** Reads the whole list of an account and keeps it. What is no longer in it is marked and stays. @return array{listed: int, missing: int} @throws DirectRefusal */
     public function read(ProviderConfig $account): array
     {
-        $this->accounts->mustBeOpen($account, DirectSwitch::Matching);
+        $this->companies->mustBeOpen($account, CarrierOperation::ReadPlaces);
 
         return $this->keep($account, $this->wholeList($account, $account->country));
     }
@@ -100,11 +96,11 @@ abstract class DirectPlaces implements ListsPlacesOfACarrier
         $begun = now()->startOfSecond();
         foreach ($places as $place) {
             DirectPlace::updateOrCreate(
-                ['direct_account_id' => $account->accountId, 'identity' => $place['identity']],
+                ['carrier_account_id' => $account->accountId, 'service' => $account->string('service'), 'identity' => $place['identity']],
                 $place + ['country' => $account->country, 'seen_at' => now(), 'missing_since' => null],
             );
         }
-        $missing = $places === [] ? 0 : DirectPlace::where('direct_account_id', $account->accountId)->where('seen_at', '<', $begun)->whereNull('missing_since')->update(['missing_since' => now()]);
+        $missing = $places === [] ? 0 : self::ofAccount($account)->where('seen_at', '<', $begun)->whereNull('missing_since')->update(['missing_since' => now()]);
 
         return ['listed' => count($places), 'missing' => $missing];
     }
@@ -118,7 +114,24 @@ abstract class DirectPlaces implements ListsPlacesOfACarrier
 
     private function kept(ProviderConfig $account): Builder
     {
-        return DirectPlace::where('direct_account_id', $account->accountId)->where('country', $account->country);
+        return self::ofAccount($account)->where('country', $account->country);
+    }
+
+    protected static function ofAccount(ProviderConfig $account): Builder
+    {
+        return DirectPlace::where('carrier_account_id', $account->accountId)->where('service', $account->string('service'));
+    }
+
+    /** @throws ProviderUnavailableException where the scope means none of the accounts, or does not say which of two services */
+    private function accountOf(CarrierScope $scope): ProviderConfig
+    {
+        $whole = $this->companies->whole($scope->accountId);
+        if ($whole === null || $whole->provider->code() !== $this->carrier() || $whole->string('environment') !== $scope->environment || $whole->country !== $scope->country) {
+            throw new ProviderUnavailableException(translate('provider_account_missing'));
+        }
+        $meant = array_values(array_filter($this->companies->servicesIn($whole), static fn (ProviderConfig $one): bool => in_array($scope->service, [null, '', $one->string('service')], true)));
+
+        return count($meant) === 1 ? $meant[0] : throw new ProviderUnavailableException(translate($meant === [] ? 'direct_key_is_missing' : 'direct_say_which_service'));
     }
 
     private function linked(ProviderConfig $account, array $address): ?DirectDestination
@@ -135,7 +148,8 @@ abstract class DirectPlaces implements ListsPlacesOfACarrier
             service: $account->string('service'),
         ), $placeId);
 
-        return $place->service === PlaceService::NotServed || $place->fields === [] ? null : new DirectDestination(fields: $place->fields);
+        return $place->service === PlaceService::NotServed || ($place->fields[self::OF_A_SERVICE] ?? null) !== $account->string('service') ? null
+            : new DirectDestination(fields: array_diff_key($place->fields, [self::OF_A_SERVICE => true]));
     }
 
     private function sameWords(ProviderConfig $account, array $address): ?DirectPlace

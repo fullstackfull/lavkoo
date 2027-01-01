@@ -2,10 +2,12 @@
 
 namespace App\Services\Fulfillment\Providers\Direct;
 
+use App\Enums\Fulfillment\CarrierOperation;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Models\DirectErrand;
 use App\Models\DirectParcel;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\FulfillmentRecovery;
 use App\Services\Fulfillment\ShipmentTracker;
@@ -34,18 +36,21 @@ class DirectSweep
     /** @return int how many things were looked at */
     public function run(): int
     {
-        if (!config('fulfillment.enabled') || !DirectAccounts::wereEverOpened() || !DirectSchema::ready()) {
+        if (!config('fulfillment.enabled') || !DirectCompanies::wereEverOpened() || !DirectSchema::ready()) {
             return 0;
         }
         $looked = $this->notices->workOnWaiting(self::AT_ONCE) + $this->followErrands();
         foreach (DirectCompanies::codes() as $code) {
-            $many = [];
-            foreach ($this->companies->book($code)->accounts() as $account) {
-                if ($this->companies->desk($account) instanceof ReadsManyAtOnce) {
-                    $many[] = $account;
+            $ofMany = array_filter(DirectCompanies::servicesOf($code), static fn (DirectService $service): bool => is_subclass_of(config("fulfillment.providers.{$code}.desks.{$service->value}"), ReadsManyAtOnce::class));
+            if ($ofMany === []) {
+                $looked += $this->recovery->pollCarrier(DirectCompanies::identity($code), self::AT_ONCE);
+                continue;
+            }
+            foreach (CarrierAccountBook::of($code)->accounts() as $account) {
+                foreach ($ofMany as $service) {
+                    $looked += $this->readMany($this->companies->accountOrRefuse((int) $account->accountId, $service));
                 }
             }
-            $looked += $many === [] ? $this->recovery->pollCarrier($this->companies->book($code)::identity(), self::AT_ONCE) : array_sum(array_map($this->readMany(...), $many));
         }
 
         return $looked;
@@ -54,10 +59,10 @@ class DirectSweep
     private function readMany(ProviderConfig $account): int
     {
         $desk = $this->companies->desk($account);
-        if (!$this->companies->book($account->provider->code())->isOpen($account, DirectSwitch::Tracking)) {
+        if (!$this->companies->isOpen($account, CarrierOperation::Track)) {
             return 0;
         }
-        $open = DirectParcel::where('direct_account_id', $account->accountId)->where('state', DirectParcel::MADE)->whereIn('provider_fulfillment_id', ProviderFulfillment::query()->select('id')
+        $open = DirectParcel::where('carrier_account_id', $account->accountId)->where('service', $account->string('service'))->where('state', DirectParcel::MADE)->whereIn('provider_fulfillment_id', ProviderFulfillment::query()->select('id')
             ->whereIn('status', array_column(self::ON_ITS_WAY, 'value'))
             ->where(static fn ($due) => $due->whereNull('last_synced_at')->orWhere('last_synced_at', '<', now()->subMinutes(self::MINUTES_BETWEEN))))
             ->orderBy('status_read_at')->orderBy('id')->limit($desk->mostAtOnce())->get();

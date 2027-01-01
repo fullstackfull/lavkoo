@@ -4,7 +4,7 @@ namespace App\Services\Fulfillment\Providers\Bosta;
 
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Providers\Direct\CompanyAnswer;
-use App\Services\Fulfillment\Providers\Direct\DirectAccounts;
+use App\Services\Fulfillment\Providers\Direct\DirectCompanies;
 use App\Services\Fulfillment\Providers\Direct\DirectPlaces;
 use App\Services\Fulfillment\Providers\Direct\DirectService;
 use App\Services\Fulfillment\Support\ProviderConfig;
@@ -12,16 +12,21 @@ use App\Services\Fulfillment\Support\ProviderConfig;
 /** The places of Bosta: cities, which are governorates and a few more, and their districts with what each of them takes. Both services list them alike. */
 class BostaPlaces extends DirectPlaces
 {
-    public function __construct(BostaAccounts $accounts, private readonly BostaClient $client)
+    public function __construct(DirectCompanies $companies, private readonly BostaClient $client)
     {
-        parent::__construct($accounts);
+        parent::__construct($companies);
+    }
+
+    public function carrier(): string
+    {
+        return BostaConnector::CODE;
     }
 
     protected function wholeList(ProviderConfig $account, string $country): array
     {
-        $isShipping = DirectAccounts::serviceOf($account) === DirectService::Shipping;
+        $isShipping = DirectCompanies::serviceOf($account) === DirectService::Shipping;
         $answer = $this->client->ask(
-            $account->account(),
+            $account,
             $isShipping ? BostaOperation::Districts : BostaOperation::Zones,
             $isShipping ? ['countryId' => config('fulfillment.providers.bosta.country_ids.' . $country) ?? throw new ProviderUnavailableException(translate('hold_route_unsupported'))] : [],
         );

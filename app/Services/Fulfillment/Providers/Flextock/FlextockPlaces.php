@@ -4,10 +4,10 @@ namespace App\Services\Fulfillment\Providers\Flextock;
 
 use App\Models\DirectPlace;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
+use App\Services\Fulfillment\Providers\Direct\DirectCompanies;
 use App\Services\Fulfillment\Providers\Direct\DirectPlaces;
 use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
 use App\Services\Fulfillment\Providers\Direct\DirectSheet;
-use App\Services\Fulfillment\Providers\Direct\DirectSwitch;
 use App\Services\Fulfillment\Support\ProviderConfig;
 
 /**
@@ -19,15 +19,15 @@ class FlextockPlaces extends DirectPlaces
     public const COLUMNS = ['country', 'city', 'area'];
     private const ARABIC = ['city_ar', 'area_ar'];
 
-    public function __construct(FlextockAccounts $accounts)
+    public function carrier(): string
     {
-        parent::__construct($accounts);
+        return FlextockConnector::CODE;
     }
 
     /** @return array{listed: int, missing: int} @throws DirectRefusal where the file is not such a list */
     public function import(ProviderConfig $account, string $file): array
     {
-        $this->accounts->mustBeOpen($account, DirectSwitch::Matching);
+        DirectCompanies::mustReadFiles($account);
         $places = [];
         foreach (DirectSheet::rows($file, self::COLUMNS, self::ARABIC) as $row) {
             $parent = sha1(self::key($row['country']) . '|' . self::key($row['city']));
@@ -43,7 +43,7 @@ class FlextockPlaces extends DirectPlaces
 
     protected function wholeList(ProviderConfig $account, string $country): array
     {
-        $places = DirectPlace::where('direct_account_id', $account->accountId)->where('country', $country)->whereNull('missing_since')->orderBy('id')->get()
+        $places = self::ofAccount($account)->where('country', $country)->whereNull('missing_since')->orderBy('id')->get()
             ->map(static fn (DirectPlace $place): array => $place->only(['identity', 'parent_identity', 'place_en', 'place_ar', 'parent_en', 'parent_ar', 'fields', 'takes_delivery', 'takes_pickup']))->all();
 
         return $places === [] ? throw new ProviderUnavailableException(translate('flextock_list_of_places_was_not_read_in')) : $places;

@@ -2,8 +2,8 @@
 
 namespace App\Services\Fulfillment\Providers\Bosta;
 
+use App\Enums\Fulfillment\CarrierOperation;
 use App\Services\Fulfillment\Providers\Direct\CompanyOperation;
-use App\Services\Fulfillment\Providers\Direct\DirectSwitch;
 
 /**
  * Every question this shop puts to Bosta. Shipping: docs.bosta.co/api, version 2.0.0; fulfilment: docs-fulfillment.bosta.co, which names no version.
@@ -67,22 +67,24 @@ enum BostaOperation: string implements CompanyOperation
         };
     }
 
-    public function switch(): ?DirectSwitch
+    public function operation(): ?CarrierOperation
     {
         return match ($this) {
-            // What became of something already sent must stay answerable whatever is switched off after it left.
+            // What became of something already sent must stay answerable whatever is shut after it left.
             self::FindDeliveries, self::ViewDelivery, self::FindOrders, self::ViewOrder, self::FindPickups => null,
             // Both are also what a person's "check the connection" asks.
             self::Locations, self::Products => null,
-            self::CreateDelivery, self::CreateOrder => DirectSwitch::Booking,
-            self::TerminateDelivery, self::CancelOrder => DirectSwitch::Cancelling,
-            self::Labels => DirectSwitch::Printing,
-            self::Districts, self::Zones => DirectSwitch::Matching,
-            self::AskPickup, self::DeletePickup => DirectSwitch::PickingUp,
-            self::CreateReturn => DirectSwitch::TakingBack,
-            self::CreateExchange => DirectSwitch::Exchanging,
-            self::Product => DirectSwitch::Stock,
-            self::CreateProduct => DirectSwitch::Listing,
+            self::CreateDelivery => CarrierOperation::BookParcel,
+            self::CreateOrder => CarrierOperation::OrderPreparing,
+            self::TerminateDelivery, self::CancelOrder => CarrierOperation::CancelParcel,
+            self::Labels => CarrierOperation::ReadLabel,
+            self::Districts, self::Zones => CarrierOperation::ReadPlaces,
+            self::AskPickup => CarrierOperation::AskPickup,
+            self::DeletePickup => CarrierOperation::CancelPickup,
+            self::CreateReturn => CarrierOperation::BookReturn,
+            self::CreateExchange => CarrierOperation::BookExchange,
+            self::Product => CarrierOperation::ReadStock,
+            self::CreateProduct => CarrierOperation::WriteGoods,
         };
     }
 

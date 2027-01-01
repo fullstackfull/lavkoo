@@ -2,7 +2,7 @@
 
 namespace App\Services\Fulfillment\Providers\Direct;
 
-use App\Models\DirectAccount;
+use App\Enums\Fulfillment\CarrierOperation;
 use App\Models\DirectErrand;
 use App\Models\DirectNotice;
 use App\Models\DirectParcel;
@@ -36,14 +36,9 @@ class DirectNotices
     /** The account this address belongs to, where it takes notices now. */
     public function listener(string $publicKey): ?ProviderConfig
     {
-        $account = DirectAccounts::wereEverOpened() && DirectSchema::ready() ? DirectAccount::where('public_key', $publicKey)->where('enabled', true)->first() : null;
-        if ($account === null) {
-            return null;
-        }
-        $book = $this->companies->book($account->provider);
-        $config = $book->configOf($account);
+        $account = $this->companies->withPublicKey($publicKey);
 
-        return $book->isOpen($config, DirectSwitch::Tracking) && $config->hasSecret(DirectAccounts::WEBHOOK_KEY) ? $config : null;
+        return $account !== null && $account->hasSecret(DirectCompanies::WEBHOOK_KEY) && $this->companies->isOpen($account, CarrierOperation::ReceiveEvents) ? $account : null;
     }
 
     /**
@@ -52,7 +47,7 @@ class DirectNotices
      */
     public function mayComeFrom(ProviderConfig $account, string $authorization): bool
     {
-        return ($authorization === '' && DirectAccounts::serviceOf($account) === DirectService::Fulfilment) || hash_equals((string) $account->secret(DirectAccounts::WEBHOOK_KEY), $authorization);
+        return ($authorization === '' && in_array(DirectService::Fulfilment->value, array_map(static fn (ProviderConfig $one): string => $one->string('service'), $this->companies->servicesIn($account)), true)) || hash_equals((string) $account->secret(DirectCompanies::WEBHOOK_KEY), $authorization);
     }
 
     /** @param array<string, mixed> $body @return string|null kept, repeated, unknown, or null where the message names nothing */
@@ -70,7 +65,7 @@ class DirectNotices
         $word = CompanyAnswer::word($body['state'] ?? null) ?? CompanyAnswer::word($body['status'] ?? null);
         $told = is_numeric($body['timeStamp'] ?? null) ? (int) $body['timeStamp'] : null;
         $notice = DirectNotice::firstOrCreate([
-            'direct_account_id' => $account->accountId,
+            'carrier_account_id' => $account->accountId,
             // One without a time of its own is told apart by the quarter of an hour it came in.
             'dedupe_key' => hash('sha256', implode('|', [$number, $word, $told ?? intdiv(now()->getTimestamp(), 900)])),
         ], [
@@ -108,21 +103,21 @@ class DirectNotices
 
     public function shipmentOf(int $noticeId): ?int
     {
-        $notice = DirectNotice::find($noticeId, ['direct_account_id', 'remote_reference']);
+        $notice = DirectNotice::find($noticeId, ['carrier_account_id', 'remote_reference']);
 
-        return $notice === null ? null : $this->parcels($notice->direct_account_id, [$notice->remote_reference])->value('provider_fulfillment_id');
+        return $notice === null ? null : $this->parcels($notice->carrier_account_id, [$notice->remote_reference])->value('provider_fulfillment_id');
     }
 
     /** @return string|null null where the company has to be asked again */
     private function outcomeOf(DirectNotice $notice): ?string
     {
-        $errand = self::errand($notice->direct_account_id, [$notice->remote_reference])->first();
+        $errand = self::errand($notice->carrier_account_id, [$notice->remote_reference])->first();
         if ($errand !== null) {
             $this->errands->refresh($errand);
 
             return 'errand_read';
         }
-        $parcel = $this->parcels($notice->direct_account_id, [$notice->remote_reference])->first();
+        $parcel = $this->parcels($notice->carrier_account_id, [$notice->remote_reference])->first();
         $shipment = $parcel === null ? null : ProviderFulfillment::find($parcel->provider_fulfillment_id);
         if ($shipment === null) {
             return 'unknown_number';
@@ -131,7 +126,7 @@ class DirectNotices
         if ($shipment->status->isSendOutcomeUnknown()) {
             return null;
         }
-        $account = $this->companies->account($notice->direct_account_id);
+        $account = $this->companies->whole($notice->carrier_account_id);
         $adapter = $account === null ? null : $this->registry->adapter($account->provider, $account->account());
         $seen = $adapter?->fetchStatus($shipment);
         if ($seen === null) {
@@ -162,13 +157,13 @@ class DirectNotices
     /** @param list<string> $numbers */
     private function parcels(int $accountId, array $numbers): Builder
     {
-        return DirectParcel::where('direct_account_id', $accountId)->where(static fn (Builder $any): Builder => $any->whereIn('remote_id', $numbers)->orWhereIn('our_number', $numbers));
+        return DirectParcel::where('carrier_account_id', $accountId)->where(static fn (Builder $any): Builder => $any->whereIn('remote_id', $numbers)->orWhereIn('our_number', $numbers));
     }
 
     /** @param list<string> $numbers */
     private static function errand(int $accountId, array $numbers): Builder
     {
-        return DirectErrand::where('direct_account_id', $accountId)
+        return DirectErrand::where('carrier_account_id', $accountId)
             ->where(static fn (Builder $any): Builder => $any->whereIn('remote_id', $numbers)->orWhereIn('our_number', $numbers)->orWhereIn('tracking_number', $numbers));
     }
 }

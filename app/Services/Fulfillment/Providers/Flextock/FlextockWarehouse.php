@@ -93,7 +93,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
 
     public function book(ProviderFulfillment $shipment, array $body, ProviderConfig $account): CompanyAnswer
     {
-        return $this->client->ask($account->account(), FlextockOperation::CreateOrder, $body, fulfillmentId: $shipment->id);
+        return $this->client->ask($account, FlextockOperation::CreateOrder, $body, fulfillmentId: $shipment->id);
     }
 
     /** The answer names nothing: the order is known by the number it was made under. */
@@ -114,7 +114,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
 
     public function look(DirectParcel $parcel, ProviderConfig $account): Sighting
     {
-        $answer = $this->client->ask($account->account(), FlextockOperation::OrderStatus, ['order_code' => $parcel->our_number], fulfillmentId: $parcel->provider_fulfillment_id);
+        $answer = $this->client->ask($account, FlextockOperation::OrderStatus, ['order_code' => $parcel->our_number], fulfillmentId: $parcel->provider_fulfillment_id);
         $facts = self::factsOf($answer->data);
 
         return match (true) {
@@ -132,7 +132,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
     public function lookAtMany(Collection $parcels, ProviderConfig $account): array
     {
         $ours = $parcels->pluck('provider_fulfillment_id', 'our_number');
-        $answer = $this->client->ask($account->account(), FlextockOperation::OrderStatus, ['order_code_array' => $ours->keys()->map(strval(...))->all()]);
+        $answer = $this->client->ask($account, FlextockOperation::OrderStatus, ['order_code_array' => $ours->keys()->map(strval(...))->all()]);
         $found = [];
         foreach ($answer->ok() ? $answer->rows('successful_orders') : [] as $row) {
             $facts = self::factsOf($row);
@@ -151,7 +151,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
 
     public function cancel(DirectParcel $parcel, ProviderConfig $account): CompanyAnswer
     {
-        return $this->client->ask($account->account(), FlextockOperation::CancelOrder, ['order_code' => $parcel->remote_code, 'order_type' => 'outbound'], fulfillmentId: $parcel->provider_fulfillment_id);
+        return $this->client->ask($account, FlextockOperation::CancelOrder, ['order_code' => $parcel->remote_code, 'order_type' => 'outbound'], fulfillmentId: $parcel->provider_fulfillment_id);
     }
 
     public function statusOf(string $word): ?FulfillmentStatus
@@ -168,7 +168,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
     public function label(DirectParcel $parcel, ProviderConfig $account): ?string
     {
         $answer = $this->client->ask(
-            $account->account(),
+            $account,
             FlextockOperation::Labels,
             ['orders' => [['order_code' => $parcel->remote_code, 'order_type' => 'outbound']]],
             fulfillmentId: $parcel->provider_fulfillment_id,
@@ -195,7 +195,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
 
     public function run(DirectErrand $errand, DirectParcel $parcel, Order $order, ProviderConfig $account): CompanyAnswer
     {
-        return $this->client->ask($account->account(), FlextockOperation::CreateReturn, [
+        return $this->client->ask($account, FlextockOperation::CreateReturn, [
             'outbound_order_code' => $parcel->remote_code, 'order_date' => now()->format('Y-m-d'), 'integration_source' => $account->string('integration_source', self::SOURCE),
             'customer_address' => self::address($order, $parcel, $account), 'cash_returned' => $errand->cash, 'requires_self_delivery' => false,
             'return_skus' => $errand->units->where('goes_back', true)->groupBy('sku')->map(static fn (Collection $same, string $sku): array => [
@@ -222,7 +222,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
 
     public function listed(ProviderConfig $account, int $page): array
     {
-        $answer = $this->client->ask($account->account(), FlextockOperation::Products);
+        $answer = $this->client->ask($account, FlextockOperation::Products);
         if (!$answer->ok() || !array_is_list($answer->data)) {
             throw DirectRefusal::because('direct_company_does_not_answer', (string) $answer->message);
         }
@@ -238,7 +238,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
         if (!self::fits($good['sku'], self::LENGTH_OF_A_SKU) || !self::fits($good['title'], self::LENGTH_OF_A_NAME) || !self::fits($good['image'], [3, self::MOST_LENGTH_OF_AN_IMAGE])) {
             throw DirectRefusal::because('flextock_product_facts_do_not_fit', $good['title']);
         }
-        $answer = $this->client->ask($account->account(), FlextockOperation::CreateProducts, ['products' => [[
+        $answer = $this->client->ask($account, FlextockOperation::CreateProducts, ['products' => [[
             'sku_code' => $good['sku'], 'sku_name' => $good['title'], 'sku_description' => mb_substr($description, 0, self::LENGTH_OF_A_DESCRIPTION), 'sku_image_url' => $good['image'],
             'price' => $good['price'], 'merchant_promotional_price' => null,
         ]]]);
@@ -260,7 +260,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
     /** Asked by SKU, never for "what changed": that question marks every answered SKU as read, for everybody else who asks it. */
     public function stockOf(ProviderConfig $account, array $skus): array
     {
-        $answer = $this->client->ask($account->account(), FlextockOperation::Stock, ['skus' => $skus]);
+        $answer = $this->client->ask($account, FlextockOperation::Stock, ['skus' => $skus]);
         if (!$answer->ok() || !is_array($answer->get('skus'))) {
             throw DirectRefusal::because('direct_company_does_not_answer', (string) $answer->message);
         }
@@ -275,7 +275,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
     /** Whether a code typed by a person is that of an order with these goods. */
     public function isTheCodeOf(string $code, DirectParcel $parcel, ProviderConfig $account): bool
     {
-        $answer = $this->client->ask($account->account(), FlextockOperation::OrderDetails, ['order_code' => $code], fulfillmentId: $parcel->provider_fulfillment_id);
+        $answer = $this->client->ask($account, FlextockOperation::OrderDetails, ['order_code' => $code], fulfillmentId: $parcel->provider_fulfillment_id);
         if (!$answer->ok()) {
             throw DirectRefusal::because('direct_company_does_not_answer', (string) $answer->message);
         }
