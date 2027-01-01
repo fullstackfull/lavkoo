@@ -48,6 +48,7 @@
                         <x-k.button variant="primary" type="submit">{{ translate('save') }}</x-k.button>
                     </form>
                 @endif
+                @if ($money = $prices->get($one['parcel']))@include('admin-views.fulfillment.who-ships._three-prices', ['money' => $money])@endif
                 @if ($answer->leftOut !== [])
                     <details><summary>{{ translate('who_was_left_out_and_why') }}</summary>
                         <ul>@foreach ($answer->leftOut as $out)<li><b>{{ $out->name }}</b> @foreach ($out->reasons as $reason){{ $reason->text() }} @endforeach</li>@endforeach</ul></details>

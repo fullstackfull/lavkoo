@@ -3,6 +3,7 @@
 @use('App\Enums\OperationalCosts\ContractStatus')
 @use('App\Enums\OperationalCosts\CostComponent')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostLabels')
+@use('App\Http\Controllers\Admin\OperationalCosts\TermsOfAContract')
 
 @section('title', $contract->party_name . ' v' . $contract->version)
 
@@ -47,6 +48,7 @@
                     <div><dt>{{ translate('company_code') }}</dt><dd dir="ltr">{{ $contract->provider_code }}</dd></div>
                     <div><dt>{{ translate('Currency') }}</dt><dd>{{ $contract->currency }}</dd></div>
                     <div><dt>{{ translate('books_of') }}</dt><dd>@include('admin-views.operational-costs.partials._seller', ['seller' => $contract->seller_id])</dd></div>
+                    @foreach (TermsOfAContract::inWords(contract: $contract) as [$term, $said])<div><dt>{{ $term }}</dt><dd>{{ $said }}</dd></div>@endforeach
                 </dl>
 
                 <div class="k-deed__term" style="--k-today:{{ $line->today() }}">

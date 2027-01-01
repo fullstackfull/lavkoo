@@ -7,10 +7,7 @@ use App\Enums\Fulfillment\CarrierRole;
 use App\Models\DirectFile;
 use App\Models\DirectParcel;
 use App\Services\Fulfillment\Centre\LogisticsRight;
-use App\Services\Fulfillment\Providers\Direct\DirectParcelRequest;
-use App\Services\Fulfillment\Providers\Direct\DirectParcels;
 use App\Services\Fulfillment\Providers\Mylerz\MylerzAccount;
-use App\Services\Fulfillment\Providers\Mylerz\MylerzPlanner;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Tests\Feature\Fulfillment\Aramex\AramexTestCase;
@@ -33,7 +30,7 @@ class MylerzsFilesAreCarriedByHandTest extends AramexTestCase
         $this->openThePanel();
         Http::preventStrayRequests();
         $this->byHand = $this->mylerzAccount(open: [CarrierOperation::BookParcel, CarrierRole::DeliveryInside, CarrierRole::CashAtTheDoor, CarrierRole::Tracking]);
-        $this->parcel = app(DirectParcels::class)->make(new DirectParcelRequest(order: $this->orderOf([1 => [1, 400.0]]), accountId: $this->byHand->config->accountId, placeCode: 'MAIN'), app(MylerzPlanner::class));
+        $this->parcel = $this->directParcel($this->orderOf([1 => [1, 400.0]]), $this->byHand->config);
     }
 
     public function test_the_waiting_parcels_are_handed_over_and_no_copy_stays(): void
@@ -45,8 +42,17 @@ class MylerzsFilesAreCarriedByHandTest extends AramexTestCase
         $this->assertStringContainsString($this->parcel->reference, $file->getContent());
         $this->assertStringContainsString('no-store', (string) $file->headers->get('Cache-Control'));
         $this->assertSame($before, glob(sys_get_temp_dir() . '/*.{csv,xlsx}', GLOB_BRACE));
-        $this->assertStringStartsWith('PK', $this->post($this->at('.waiting'), ['as' => 'xlsx'])->assertOk()->getContent());
         $this->assertStringStartsWith('PK', $this->post($this->at('.empty', ['steps']))->assertOk()->getContent());
+    }
+
+    public function test_a_parcel_is_in_one_file_and_a_lost_file_is_given_again(): void
+    {
+        $this->post($this->at('.waiting'), ['as' => 'csv'])->assertOk();
+
+        $this->post($this->at('.waiting'), ['as' => 'csv'])->assertRedirect();
+        $this->get($this->at(''))->assertOk()->assertDontSee(translate('download_as_excel'))->assertSee(translate('i_lost_the_file_give_it_again'));
+        $this->assertStringContainsString($this->parcel->reference, $this->post($this->at('.waiting'), ['as' => 'csv', 'lost' => 1])->assertOk()->getContent());
+        $this->assertStringStartsWith('PK', $this->post($this->at('.waiting'), ['as' => 'xlsx', 'lost' => 1])->assertOk()->getContent());
     }
 
     public function test_a_file_is_looked_at_first_and_taken_once(): void

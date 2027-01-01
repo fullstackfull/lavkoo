@@ -12344,8 +12344,17 @@
             "by_the_rule": "By the rule",
             "the_company_costs": "The company costs",
             "cash_that_is_left": "Cash that is left",
+            "how_the_price_of_the_contract_is_made": "How the price of the contract is made",
             "who_may": "Who may",
-            "who_was_left_out_and_why": "Who was left out and why"
+            "who_was_left_out_and_why": "Who was left out and why",
+            "kilogram_short": "Kilogram short",
+            "tax_beside_the_price": "Tax beside the price",
+            "not_written_down": "Not written down",
+            "preparing_the_goods": "Preparing the goods",
+            "the_weight_it_is_charged_by": "The weight it is charged by",
+            "days_the_company_promises": "Days the company promises",
+            "the_price_holds_until": "The price holds until",
+            "the_contract_in_its_version": "The contract in its version"
         }
     },
     {

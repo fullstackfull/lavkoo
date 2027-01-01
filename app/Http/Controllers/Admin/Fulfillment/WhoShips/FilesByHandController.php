@@ -44,20 +44,29 @@ class FilesByHandController extends WhoShipsController
 
         return view('admin-views.fulfillment.who-ships.files', $this->page->head($standing) + [
             'waiting' => $this->desk->waiting($mine)->count(),
+            'inHand' => $this->desk->inHand($mine)->count(),
             'isOpen' => $mine->writesAFileForReview(),
             'files' => $this->filesOf($account)->whereIn('kind', self::KINDS)->latest('id')->limit(self::FILES)->get(),
         ]);
     }
 
-    /** The one file with names, telephones and addresses in it: written for this answer alone and kept nowhere. */
+    /** The one file with names, telephones and addresses in it: written for this answer alone and kept nowhere. A parcel is in one file only, so a lost one is asked for by its name. */
     public function waiting(Request $request, string $carrier, int $account): Response|RedirectResponse
     {
         $this->byHand($carrier, $account);
-        $kind = $request->validate(['as' => ['required', 'in:xlsx,csv']])['as'];
+        $kind = $request->validate(['as' => ['required', 'in:xlsx,csv'], 'lost' => ['nullable', 'boolean']])['as'];
+        $many = 0;
         try {
-            $file = FileInPassing::written($kind, fn (string $path): int => $this->desk->write(MylerzAccount::numbered($account), $path));
+            $file = FileInPassing::written($kind, function (string $path) use ($account, $request, &$many): void {
+                $many = $this->desk->write(account: MylerzAccount::numbered($account), path: $path, isLost: $request->boolean('lost'));
+            });
         } catch (DirectRefusal $refusal) {
             SafeToast::warning('', $refusal->getMessage());
+
+            return back();
+        }
+        if ($many === 0) {
+            SafeToast::warning('', translate('no_parcel_may_go_into_a_file_now'));
 
             return back();
         }

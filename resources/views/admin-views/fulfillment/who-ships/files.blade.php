@@ -33,6 +33,12 @@
                         </form>
                         <p class="k-note">{{ translate('this_file_holds_names_and_addresses') }}</p>
                     @endif
+                    @if ($inHand > 0)
+                        <p><b class="k-num">{{ number_format($inHand) }}</b> {{ translate('parcels_in_a_file_that_wait_for_their_number') }}</p>
+                        @if ($isOpen && $mayBook)
+                            <form method="POST" action="{{ $to('waiting') }}">@csrf<input type="hidden" name="lost" value="1"><x-k.button variant="ghost" size="sm" icon="download" type="submit" name="as" value="xlsx">{{ translate('i_lost_the_file_give_it_again') }}</x-k.button></form>
+                        @endif
+                    @endif
                 </li>
                 @foreach (FilesByHandController::KINDS as $kind)
                     <li>

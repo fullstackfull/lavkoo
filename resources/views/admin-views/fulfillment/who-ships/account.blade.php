@@ -1,4 +1,5 @@
 @php
+    use App\Http\Controllers\Admin\OperationalCosts\TermsOfAContract;
     use App\Services\Fulfillment\Centre\NameOfACountry;
     use App\Services\Fulfillment\Centre\LogisticsRight;
     use App\Services\Fulfillment\Centre\LogisticsRights;
@@ -115,6 +116,20 @@
                         <p class="k-note">{{ translate('nobody_has_proved_it_yet') }}</p>
                     @endif
                 </x-k.pane>
+                @if ($mayReadCosts)
+                    <x-k.pane class="k-side-of-account k-beside" :title="translate('prices_of_the_account')">
+                        @if ($prices === null)
+                            <p class="k-note">{{ translate('no_contract_with_this_company_is_written') }}</p>
+                        @else
+                            <x-k.facts lines :items="array_merge([[translate('Currency'), $prices->currency], [translate('from_day'), $day($prices->effective_from)], [translate('until_day'), $day($prices->effective_to)]], TermsOfAContract::inWords(contract: $prices))" />
+                            <x-k.button variant="link" :href="route('admin.operational-costs.contracts.show', $prices->id)">{{ strtr(translate('the_contract_in_its_version'), [':number' => $prices->version]) }}</x-k.button>
+                        @endif
+                        @if ($prices?->provider_code !== $codeOfThePrices)
+                            @if ($prices)<p class="k-note">{{ translate('these_prices_are_of_the_whole_company') }}</p>@endif
+                            <x-k.button variant="secondary" :href="route('admin.operational-costs.contracts.create', ['provider_code' => $codeOfThePrices, 'party_name' => $row->name])">{{ translate('write_prices_for_this_account') }}</x-k.button>
+                        @endif
+                    </x-k.pane>
+                @endif
                 <x-k.pane class="k-side-of-account" :title="translate('at_the_company')">
                     <x-k.facts lines :items="[
                         [translate('branch'), $branch ? translateIfKnown($branch->labelKey) : $row->branch],

@@ -92,7 +92,7 @@ What stood before keeps its own rule (`3rd_party_setup`) until the owner turns o
 | «جرّب طلباً» for a return or an exchange, with the company that delivered it | built, over DECISION |
 | English and Arabic with long names, wide and phone: nothing is cut on the fifteen pages | looked at |
 | Which warehouse sends, for each market; the reason is read on the page of the order | built, over DECISION |
-| Prices of an account | **next**: DECISION builds them |
+| Prices: the contract of an account, how a price is made in «جرّب طلباً», the three prices of each parcel of an order | built, over DECISION. Costs are read with `operational_costs` only, here and in the report |
 | The return of one parcel given to a company by hand (`WhoBringsItBack::choose()`) | **waits**: no part asks that service yet when goods come back, so a choice would be kept and never used |
 | Storage fees without a parcel, a choice for each account | **next**: waits for RUNNING |
 | A trial against a real company | not run: it needs an account of the owner |
