@@ -105,7 +105,7 @@ final readonly class PlaceDecisions
      */
     public function undo(CarrierPlaceScope $scope, int $placeId, string $mark, Decider $by): void
     {
-        $this->decide(scope: $scope, placeId: $placeId, mark: $mark, work: function (Place $place, Collection $links, CarrierPlacesList $list) use ($scope, $by): ProviderCityMapping {
+        $this->decide(scope: $scope, placeId: $placeId, mark: $mark, work: function (Place $place, Collection $links, CarrierPlacesList $list) use ($scope, $placeId, $by): ProviderCityMapping {
             $last = $links->first(static fn (ProviderCityMapping $link): bool => array_key_exists(self::UNDO, $link->evidence ?? []));
             if ($last === null) {
                 throw new CityMappingRefusedException('place_nothing_to_undo');

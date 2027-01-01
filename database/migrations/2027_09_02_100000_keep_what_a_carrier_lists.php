@@ -29,21 +29,99 @@ return new class extends Migration {
         self::RUNS => ['provider_city_sync_runs_scope_idx' => ['scope_id', 'id']],
     ];
 
+    private const COLUMNS = [
+        self::PLACES => ['scope_id', 'level', 'external_ref', 'parent_ref', 'key_ar', 'key_en', 'names', 'fields', 'is_selectable', 'coverage', 'our_place_id', 'release_name'],
+        self::LINKS => ['scope_id', 'level', 'rule_name', 'rule_version', 'held_reason', 'held_at'],
+        self::RUNS => ['scope_id', 'repeated', 'progress', 'heard_at'],
+    ];
+
     public function up(): void
     {
-        foreach ($this->columns() as $table => $columns) {
-            if (!Schema::hasTable($table)) {
-                continue;
-            }
-            foreach ($columns as $name => $define) {
-                if (!Schema::hasColumn($table, $name)) {
-                    Schema::table($table, static function (Blueprint $blueprint) use ($define): void {
-                        $define($blueprint);
-                    });
+        if (Schema::hasTable(self::PLACES)) {
+            $missing = $this->missingIn(self::PLACES);
+            Schema::table(self::PLACES, static function (Blueprint $table) use ($missing): void {
+                if (isset($missing['scope_id'])) {
+                    $table->unsignedBigInteger('scope_id')->default(0);
                 }
-            }
-            foreach (self::INDEXES[$table] as $index => $over) {
-                if (!Schema::hasIndex($table, $index)) {
+                if (isset($missing['level'])) {
+                    $table->string('level', 16)->default('city');
+                }
+                if (isset($missing['external_ref'])) {
+                    $table->string('external_ref', 191)->nullable()->comment('the id word for word as it was sent; null: the carrier gives none');
+                }
+                if (isset($missing['parent_ref'])) {
+                    $table->string('parent_ref', 191)->nullable();
+                }
+                if (isset($missing['key_ar'])) {
+                    $table->string('key_ar', 191)->nullable()->comment('finds rivals; never decides alone');
+                }
+                if (isset($missing['key_en'])) {
+                    $table->string('key_en', 191)->nullable();
+                }
+                if (isset($missing['names'])) {
+                    $table->json('names')->nullable();
+                }
+                if (isset($missing['fields'])) {
+                    $table->json('fields')->nullable()->comment('what has to be sent for it, word for word');
+                }
+                if (isset($missing['is_selectable'])) {
+                    $table->boolean('is_selectable')->default(true);
+                }
+                if (isset($missing['coverage'])) {
+                    $table->string('coverage', 16)->nullable()->comment('null: the carrier does not say');
+                }
+                if (isset($missing['our_place_id'])) {
+                    $table->unsignedBigInteger('our_place_id')->nullable()->comment('our number, where an official conversion names it');
+                }
+                if (isset($missing['release_name'])) {
+                    $table->string('release_name', 64)->nullable();
+                }
+            });
+        }
+        if (Schema::hasTable(self::LINKS)) {
+            $missing = $this->missingIn(self::LINKS);
+            Schema::table(self::LINKS, static function (Blueprint $table) use ($missing): void {
+                if (isset($missing['scope_id'])) {
+                    $table->unsignedBigInteger('scope_id')->default(0);
+                }
+                if (isset($missing['level'])) {
+                    $table->string('level', 16)->default('city');
+                }
+                if (isset($missing['rule_name'])) {
+                    $table->string('rule_name', 32)->nullable();
+                }
+                if (isset($missing['rule_version'])) {
+                    $table->unsignedSmallInteger('rule_version')->nullable();
+                }
+                if (isset($missing['held_reason'])) {
+                    $table->string('held_reason', 32)->nullable();
+                }
+                if (isset($missing['held_at'])) {
+                    $table->timestamp('held_at')->nullable();
+                }
+            });
+        }
+        if (Schema::hasTable(self::RUNS)) {
+            $missing = $this->missingIn(self::RUNS);
+            Schema::table(self::RUNS, static function (Blueprint $table) use ($missing): void {
+                if (isset($missing['scope_id'])) {
+                    $table->unsignedBigInteger('scope_id')->default(0);
+                }
+                if (isset($missing['repeated'])) {
+                    $table->unsignedInteger('repeated')->default(0);
+                }
+                if (isset($missing['progress'])) {
+                    $table->json('progress')->nullable();
+                }
+                if (isset($missing['heard_at'])) {
+                    $table->timestamp('heard_at')->nullable();
+                }
+            });
+        }
+
+        foreach (self::INDEXES as $table => $indexes) {
+            foreach ($indexes as $index => $over) {
+                if (Schema::hasTable($table) && !Schema::hasIndex($table, $index)) {
                     Schema::table($table, static function (Blueprint $blueprint) use ($index, $over): void {
                         $blueprint->index($over, $index);
                     });
@@ -130,7 +208,7 @@ return new class extends Migration {
             Schema::dropIfExists($table);
         }
 
-        foreach ($this->columns() as $table => $columns) {
+        foreach (self::COLUMNS as $table => $columns) {
             if (!Schema::hasTable($table)) {
                 continue;
             }
@@ -141,7 +219,7 @@ return new class extends Migration {
                     });
                 }
             }
-            $existing = array_values(array_filter(array_keys($columns), static fn (string $column): bool => Schema::hasColumn($table, $column)));
+            $existing = array_values(array_filter($columns, static fn (string $column): bool => Schema::hasColumn($table, $column)));
             if ($existing !== []) {
                 Schema::table($table, static function (Blueprint $blueprint) use ($existing): void {
                     $blueprint->dropColumn($existing);
@@ -150,41 +228,9 @@ return new class extends Migration {
         }
     }
 
-    /** @return array<string, array<string, Closure(Blueprint): mixed>> */
-    private function columns(): array
+    /** @return array<string, int> */
+    private function missingIn(string $table): array
     {
-        $scope = static fn (Blueprint $table) => $table->unsignedBigInteger('scope_id')->default(0);
-        $level = static fn (Blueprint $table) => $table->string('level', 16)->default('city');
-
-        return [
-            self::PLACES => [
-                'scope_id' => $scope,
-                'level' => $level,
-                'external_ref' => static fn (Blueprint $table) => $table->string('external_ref', 191)->nullable()->comment('the id word for word as it was sent; null: the carrier gives none'),
-                'parent_ref' => static fn (Blueprint $table) => $table->string('parent_ref', 191)->nullable(),
-                'key_ar' => static fn (Blueprint $table) => $table->string('key_ar', 191)->nullable()->comment('finds rivals; never decides alone'),
-                'key_en' => static fn (Blueprint $table) => $table->string('key_en', 191)->nullable(),
-                'names' => static fn (Blueprint $table) => $table->json('names')->nullable(),
-                'fields' => static fn (Blueprint $table) => $table->json('fields')->nullable()->comment('what has to be sent for it, word for word'),
-                'is_selectable' => static fn (Blueprint $table) => $table->boolean('is_selectable')->default(true),
-                'coverage' => static fn (Blueprint $table) => $table->string('coverage', 16)->nullable()->comment('null: the carrier does not say'),
-                'our_place_id' => static fn (Blueprint $table) => $table->unsignedBigInteger('our_place_id')->nullable()->comment('our number, where an official conversion names it'),
-                'release_name' => static fn (Blueprint $table) => $table->string('release_name', 64)->nullable(),
-            ],
-            self::LINKS => [
-                'scope_id' => $scope,
-                'level' => $level,
-                'rule_name' => static fn (Blueprint $table) => $table->string('rule_name', 32)->nullable(),
-                'rule_version' => static fn (Blueprint $table) => $table->unsignedSmallInteger('rule_version')->nullable(),
-                'held_reason' => static fn (Blueprint $table) => $table->string('held_reason', 32)->nullable(),
-                'held_at' => static fn (Blueprint $table) => $table->timestamp('held_at')->nullable(),
-            ],
-            self::RUNS => [
-                'scope_id' => $scope,
-                'repeated' => static fn (Blueprint $table) => $table->unsignedInteger('repeated')->default(0),
-                'progress' => static fn (Blueprint $table) => $table->json('progress')->nullable(),
-                'heard_at' => static fn (Blueprint $table) => $table->timestamp('heard_at')->nullable(),
-            ],
-        ];
+        return array_flip(array_diff(self::COLUMNS[$table], Schema::getColumnListing($table)));
     }
 };

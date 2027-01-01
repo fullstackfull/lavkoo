@@ -15,6 +15,8 @@ class CarrierPlaceScope extends Model
 
     protected $guarded = [];
 
+    protected $attributes = ['service' => '', 'origin_country' => '', 'match_level' => 'city', 'is_on' => false, 'failures' => 0];
+
     protected $casts = [
         'account_id' => 'integer',
         'levels' => 'array',

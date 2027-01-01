@@ -63,7 +63,7 @@ final readonly class LinkChecks
     {
         $held = [];
         // A link that names no country was made when the platform served one.
-        ProviderCityMappingService::ofCountry($list->links()->approved(), $list->key, $scope->country)->chunkById(self::PART, function (Collection $links) use ($whyNot, &$held): void {
+        ProviderCityMappingService::ofCountry($list->links()->approved(), $list->key, $scope->country)->chunkById(self::PART, function (Collection $links) use ($scope, $whyNot, &$held): void {
             foreach (array_filter($whyNot($links)) as $id => $reason) {
                 $isHeld = ProviderCityMapping::query()->whereKey($id)->where('status', MappingStatus::Approved->value)->toBase()
                     ->update(['status' => MappingStatus::Held->value, 'approved_slot' => null, 'held_reason' => $reason, 'held_at' => now(), 'updated_at' => now()]);
