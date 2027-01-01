@@ -9,6 +9,7 @@ use App\Models\OtoParcel;
 use App\Models\OtoParcelUnit;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
+use App\Services\Fulfillment\Providers\Direct\DirectHolds;
 use App\Services\Fulfillment\Providers\Oto\OtoAccounts;
 use App\Services\Fulfillment\Providers\Oto\OtoSchema;
 use App\Services\Fulfillment\Support\ProviderCurrency;
@@ -23,8 +24,8 @@ use Illuminate\Support\Facades\DB;
  * order is closed at OTO too: an order left open there could still be sent from its panel. One that was lost or came back to the sender still holds
  * them, and what goes out again for it is a replacement that names it.
  *
- * OTO keeps the units of its parcels in a book of its own, and every other carrier of the shop's goods shares one. Both are read here as one, so a unit that
- * goes out through the platform cannot also go out directly, nor the other way round.
+ * OTO keeps the units of its parcels in a book of its own, Aramex and Mylerz in another, and every other carrier of the shop's goods shares one. What is
+ * free is judged over all of them, so a unit that goes out one way cannot also go out another.
  */
 class UnitsOfAnOrder
 {
@@ -36,7 +37,7 @@ class UnitsOfAnOrder
     public function linesOf(Order $order): Collection
     {
         $elsewhere = ProviderFulfillmentItem::where('order_id', $order->id)->where('provider', '!=', ProviderFulfillmentItem::SOURCE_IN_HOUSE)->pluck('order_detail_id')->all();
-        $taken = $this->inParcels((int) $order->id)->groupBy('order_detail_id')->map(static fn (Collection $units): int => (int) $units->sum('quantity'));
+        $taken = $this->everywhere((int) $order->id)->groupBy('order_detail_id')->map(static fn (Collection $units): int => (int) $units->sum('quantity'));
         $currency = $this->currency->forOrder($order);
 
         return DB::table('order_details')->where('order_id', $order->id)->whereNotIn('id', $elsewhere)->orderBy('id')->get()
@@ -72,6 +73,18 @@ class UnitsOfAnOrder
     public function inParcels(int $orderId): Collection
     {
         return $this->throughOto($orderId)->toBase()->concat($this->throughOthers($orderId));
+    }
+
+    /** What is in a parcel of a book that is not read by {@see inParcels}: a unit has one parcel, whichever way it travels. */
+    public function heldElsewhere(int $orderId): Collection
+    {
+        return DirectHolds::of($orderId);
+    }
+
+    /** Every unit that is in a parcel, here or there. */
+    public function everywhere(int $orderId): Collection
+    {
+        return $this->inParcels($orderId)->toBase()->concat($this->heldElsewhere($orderId));
     }
 
     /** @return Collection<int, OtoParcelUnit|CarrierParcelUnit> */

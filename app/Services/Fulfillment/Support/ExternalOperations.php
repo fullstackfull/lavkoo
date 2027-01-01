@@ -35,6 +35,8 @@ final class ExternalOperations
         'categories' => [self::READ, ['GET']],
         'order_list' => [self::READ, ['GET']],
         'order_details' => [self::READ, ['GET']],
+        'order_tracking' => [self::READ, ['GET']],
+        'supplier_wallet' => [self::READ, ['GET']],
         'create_order' => [self::WRITE, ['POST']],
 
         // Torod Point: Fulfillment API v5

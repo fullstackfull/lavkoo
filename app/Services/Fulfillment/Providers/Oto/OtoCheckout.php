@@ -12,6 +12,7 @@ use App\Models\ProviderProductMapping;
 use App\Models\ShippingAddress;
 use App\Services\Checkout\BundleDiscount;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
+use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use App\Services\Shipping\DestinationCountryCode;
@@ -149,7 +150,7 @@ class OtoCheckout
         $first = $lines->first();
         $among = $quote === null ? null : $this->choice->among(OtoRates::offersOf($quote), [
             'account_id' => (int) $account->accountId, 'shop_id' => $first->seller_is === 'seller' ? (int) $first->seller_id : null, 'market' => $market ?? ($account->country ?: null),
-            'pickup_code' => $pickup->code, 'destination_country' => $country, 'category_ids' => $lines->flatMap(static fn (Cart $line): array => OtoUnits::categoriesOf($line->product->getAttributes()))->unique()->values()->all(),
+            'pickup_code' => $pickup->code, 'destination_country' => $country, 'category_ids' => $lines->flatMap(static fn (Cart $line): array => UnitsOfAnOrder::categoriesOf($line->product->getAttributes()))->unique()->values()->all(),
             'cash' => 0.0, 'value' => $value, 'currency' => $worth->code(),
         ]);
         if ($among === null || $among['rule']?->rank_by !== OtoChoiceRule::CUSTOMER) {

@@ -42,7 +42,7 @@ class CashInSeveralParcels
     /** @return Collection<int, ProviderFulfillment> */
     private function othersThatCollect(Order $order, ?ProviderFulfillment $shipment): Collection
     {
-        $ids = $this->units->inParcels((int) $order->id)->pluck('provider_fulfillment_id')->unique()->reject(static fn (int $id): bool => $id === $shipment?->id);
+        $ids = $this->units->everywhere((int) $order->id)->pluck('provider_fulfillment_id')->unique()->reject(static fn (int $id): bool => $id === $shipment?->id);
 
         return ProviderFulfillment::query()->whereIn('id', $ids)->where('cod_amount', '>', 0)->get();
     }

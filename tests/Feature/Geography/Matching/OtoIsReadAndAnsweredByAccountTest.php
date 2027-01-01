@@ -54,7 +54,10 @@ class OtoIsReadAndAnsweredByAccountTest extends CarrierPlacesTestCase
         IntegrationSetting::query()->whereKey($account->id)->update(['name' => 'Another company']);
         $this->open($account);
 
-        $this->assertSame('#' . $account->id, app(PlacesCentre::class)->scopes()->firstWhere('carrier', 'oto')->account->name);
+        $nameShown = static fn (): string => app(PlacesCentre::class)->scopes()->firstWhere('carrier', 'oto')->account->name;
+        $this->assertSame('Simulated account', $nameShown());
+        $account->forceFill(['name' => ' '])->save();
+        $this->assertSame('#' . $account->id, $nameShown());
     }
 
     public function test_a_city_without_a_number_is_linked_by_its_name_and_state_and_answered_in_the_words_of_oto(): void
