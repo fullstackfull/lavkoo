@@ -79,6 +79,8 @@ Looked at on 2027-01-01 at `101c82692`, before anything was added. `paymob_accep
   - or Paymob says in writing how long a number lives.
 
   The page "Create intention" has a field `expiration` with the example 3600 and no word on its unit, its limits or the kiosk; the page of the kiosk names no lifetime (both read on 2027-01-01). So the field is not sent.
+
+  The connector names the kiosk in `nobodyEnds`, so the customer is told before choosing it. No other way is named: the pages of the wallets, the bank instalments and the lenders do not say that the customer is given something to pay or approve later (read on 2027-01-01). Whether the request on the phone of a wallet stays open is to be seen on the test account.
 - Money of a kiosk, and a part through Seven or Premium, is refused before Paymob is asked and can be written down as a claim for a person.
 
 

@@ -22,6 +22,7 @@ use App\Services\Payments\Engine\Data\CredentialField;
 use App\Services\Payments\Engine\Data\RoutingOffer;
 use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Engine\Routing\PlanMark;
+use App\Services\Payments\Engine\Routing\WhatNobodyCanEnd;
 use App\Services\Payments\Engine\Settings\SettingsDocument;
 use App\Services\Payments\Engine\Settings\SettingsProblem;
 use App\Services\Payments\Engine\Settings\SettingsVersions;
@@ -241,6 +242,17 @@ final class TheWayThatIsOpenedIsTheNumberPaymobIsToldTest extends PaymentEngineT
             $this->assertSame($kiosk->id, $refusal->attemptId);
         }
         $this->assertCount(1, $this->paymob->intentions);
+    }
+
+    public function test_only_a_kiosk_is_said_to_stay_open_before_it_is_chosen(): void
+    {
+        $nobodyEnds = app(WhatNobodyCanEnd::class);
+        $staysOpen = array_filter(
+            PaymobWay::cases(),
+            static fn (PaymobWay $way): bool => $nobodyEnds->is(gateway: PaymobConnector::KEY, way: new ChosenWay(kind: $way->kind(), programme: $way->programme())),
+        );
+
+        $this->assertSame([PaymobWay::KIOSK], array_values($staysOpen));
     }
 
     public function test_a_customer_who_left_the_card_page_may_choose_another_way_until_the_card_paid(): void

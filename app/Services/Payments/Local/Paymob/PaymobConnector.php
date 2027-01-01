@@ -114,6 +114,7 @@ final class PaymobConnector implements PaymentConnector, AsksAboutPlans, EndsWha
             limit: 'paymob_needs_the_email_and_the_phone_of_the_customer',
             givesBackWhole: self::namesOfWays(static fn (PaymobWay $way): bool => $way->givesBack() && !$way->givesBackAPart()),
             givesNothingBack: self::namesOfWays(static fn (PaymobWay $way): bool => !$way->givesBack()),
+            nobodyEnds: self::namesOfWays(static fn (PaymobWay $way): bool => $way->staysOpen()),
         );
     }
 

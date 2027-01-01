@@ -111,6 +111,12 @@ enum PaymobWay: string
         return !in_array($this, [self::KIOSK, self::SEVEN, self::PREMIUM], true);
     }
 
+    /** The customer is given a number to pay with elsewhere, and no page of Paymob says how long it lives or how to end it. */
+    public function staysOpen(): bool
+    {
+        return $this === self::KIOSK;
+    }
+
     /** The key of the name of its field. */
     public function words(): string
     {
