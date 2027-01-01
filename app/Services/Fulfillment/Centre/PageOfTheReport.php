@@ -46,7 +46,7 @@ final readonly class PageOfTheReport
             'facts' => $row,
             'shares' => self::shares($row),
             'cost' => collect($row->costOfAnOrder())->map(static fn (array $one, string $currency): array => [
-                'amount' => self::money($one['amount'], $currency), 'isEstimate' => $one['is_estimate'], 'orders' => $one['orders'],
+                'written' => self::money($one['amount'], $currency), 'isEstimate' => $one['is_estimate'], 'orders' => $one['orders'],
             ])->values(),
             'total' => self::amounts($row->cost), 'waiting' => self::amounts($row->waiting), 'differences' => self::amounts($row->differences), 'fees' => self::amounts($row->withoutAParcel),
         ];
@@ -88,6 +88,6 @@ final readonly class PageOfTheReport
 
     private static function money(Money $amount, string $currency): string
     {
-        return number_format($amount->toFloat(), Money::DISPLAY_SCALE) . ' ' . $currency;
+        return amountWithCode(amount: $amount->toFloat(), currencyCode: $currency);
     }
 }

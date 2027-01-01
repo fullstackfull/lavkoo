@@ -14,7 +14,7 @@
     $choices = app(ChoicesOfAFact::class);
     $find = static fn (RuleFact $fact): string => route('admin.fulfillment-providers.who-ships.rules.choices', ['fact' => $fact->value]);
     $answer = $tried?->answer;
-    $money = static fn (?string $amount, ?string $currency): string => $amount === null ? translate('not_known') : trim(number_format((float) $amount, 2) . ' ' . $currency);
+    $money = static fn (?string $amount, ?string $currency): string => $amount === null ? translate('not_known') : amountWithCode(amount: $amount, currencyCode: $currency);
 @endphp
 
 @section('content')
@@ -77,14 +77,14 @@
                         </div>
                         <dl>
                             <div><dt>{{ translate('the_customer_pays_for_delivery') }}</dt><dd class="k-num">{{ $money($tried->customerPays, $tried->parcel->currency) }}</dd></div>
-                            <div><dt>{{ translate('the_company_costs') }}</dt><dd class="k-num">{{ $money($tried->carrierCost?->amount, $tried->carrierCost?->currency) }}</dd></div>
+                            <div><dt>{{ translate('the_company_costs') }}</dt><dd class="k-num">{{ $tried->carrierCost === null ? translate('not_known') : amountWithCode(amount: $tried->carrierCost->amount, currencyCode: $tried->carrierCost->currency) }}</dd></div>
                             <div><dt>{{ translate('cash_that_is_left') }}</dt><dd class="k-num">{{ $money($tried->netCash, $tried->parcel->payment->cashCurrency) }}</dd></div>
                         </dl>
                     </section>
                     @foreach ($tried->open as $reason)<p class="k-held"><x-k.icon name="alert" :size="18" /><span>{{ $reason->text() }} {{ $reason->repair() }}</span></p>@endforeach
                     @if ($answer->candidates !== [])
                         <section class="k-pane k-stood"><h2 class="k-title">{{ translate('who_may') }}</h2>
-                            <ol>@foreach ($answer->candidates as $one)<li><b>{{ $one->name }}</b><span class="k-num">{{ $money($one->price?->amount, $one->price?->currency) }}</span>@if ($one->ruleTitle)<small>{{ $one->ruleTitle }}</small>@endif</li>@endforeach</ol></section>
+                            <ol>@foreach ($answer->candidates as $one)<li><b>{{ $one->name }}</b><span class="k-num">{{ $one->price === null ? translate('not_known') : amountWithCode(amount: $one->price->amount, currencyCode: $one->price->currency) }}</span>@if ($one->ruleTitle)<small>{{ $one->ruleTitle }}</small>@endif</li>@endforeach</ol></section>
                     @endif
                     @if ($answer->leftOut !== [])
                         <section class="k-pane k-stood k-stood--out"><h2 class="k-title">{{ translate('who_was_left_out_and_why') }}</h2>

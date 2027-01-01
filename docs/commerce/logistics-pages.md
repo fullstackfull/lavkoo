@@ -173,3 +173,7 @@ TryAnOrderController::class => [
 `ACompanyIsWrittenFromItsCountryTest`, `READS_ONLY`: `app/Http/Controllers/Admin/Fulfillment/WhoShips/AccountController.php`. Which company of ours signed the contract is typed from the contract; no document is issued from it.
 
 `tests/Fixtures/storefront-key-stored-readings.php`, which shop an account serves: see the names and counts the test prints for `WhoShips/AccountController`, `WhoShips/CompaniesController`, `Centre/MarketOfAnAccount` and the pages `who-ships/account` and `who-ships/index`.
+
+`EveryAmountIsWrittenByTheSharedMoneyWriterTest`, the reviewed figures: `resources/views/admin-views/fulfillment/who-ships/report.blade.php`, the mean time to the door: hours or days, not an amount.
+
+The register of words one side bounds alone: `app/Services/Fulfillment/Centre/OrderToTry.php choice`. It is the account and the service of a made-up parcel, read and never kept.
