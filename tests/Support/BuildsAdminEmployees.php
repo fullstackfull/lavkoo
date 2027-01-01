@@ -4,6 +4,7 @@ namespace Tests\Support;
 
 use App\Models\Admin;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Employees of the admin panel with the role a test needs, on the `admin_roles` and `admins` tables of BuildsFulfillmentSchema.
@@ -17,7 +18,7 @@ trait BuildsAdminEmployees
     private function employeeHolding(?array $modules, bool $roleIsActive = true): Admin
     {
         $roleId = DB::table('admin_roles')->insertGetId([
-            'name' => 'Role of ' . json_encode($modules),
+            'name' => Str::limit(value: 'Role of ' . json_encode($modules), limit: 180),
             'module_access' => $modules === null ? null : json_encode($modules),
             'status' => $roleIsActive ? 1 : 0,
         ]);
