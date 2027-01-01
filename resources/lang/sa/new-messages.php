@@ -25068,4 +25068,9 @@ ____________________________________________________on_search_engines_and_see_th
 	'this_step_with_a_shipping_company_was_not_given_to_your_role' => 'هذه الخطوة مع شركات الشحن غير ممنوحة لدورك. اطلبها ممن يدير الأدوار',
 	'feature_shipping_rights_apart' => 'صلاحيات الشحن منفصلة',
 	'feature_what_shipping_rights_apart' => 'تغيير حساب شركة الشحن والحجز والإلغاء والإرجاع وتسوية النقد: كل واحد منها يحتاج إذناً باسمه في الدور. ما دام مغلقاً يبقى باب الربط كافياً كما هو اليوم',
+	'the_parcels_of_this_order' => 'طرود هذا الطلب',
+	'the_booking_is_not_confirmed_yet' => 'بانتظار تأكيد الحجز',
+	'the_booking_is_confirmed' => 'تأكّد الحجز',
+	'feature_sellers_see_their_parcels' => 'يرى البائع طرود طلباته',
+	'feature_what_sellers_see_their_parcels' => 'يرى البائع في لوحته وفي تطبيقه حال كل طرد ترسله المنصة من بضاعته، وما يوقفه، ورقم تتبّعه. لا يرى الكلفة ولا حساب الشركة ولا اسم المخزن ولا طرود غيره.',
 ];

@@ -24130,4 +24130,9 @@ return [
 	'this_step_with_a_shipping_company_was_not_given_to_your_role' => 'Este paso con las empresas de envío no se ha dado a su rol. Pídalo a quien administra los roles',
 	'feature_shipping_rights_apart' => 'Permisos de envío por separado',
 	'feature_what_shipping_rights_apart' => 'Cambiar una cuenta, reservar, cancelar, devolver y liquidar efectivo requieren cada uno su propio permiso en el rol. Mientras está apagado basta la puerta de las conexiones, como hoy',
+	'the_parcels_of_this_order' => 'Los paquetes de este pedido',
+	'the_booking_is_not_confirmed_yet' => 'A la espera de que se confirme la reserva',
+	'the_booking_is_confirmed' => 'La reserva está confirmada',
+	'feature_sellers_see_their_parcels' => 'Los vendedores ven los paquetes de sus pedidos',
+	'feature_what_sellers_see_their_parcels' => 'En el panel y en la aplicación, el vendedor ve cómo está cada paquete de sus productos que envía la plataforma, qué lo retiene y su número de seguimiento. Nunca el coste, la cuenta de la empresa, un almacén ni el paquete de otro vendedor.',
 ];

@@ -12,6 +12,7 @@ use App\Services\Catalogue\ProductFilterChoices;
 use App\Services\Catalogue\ProductQuestions;
 use App\Services\Documents\LongSheets;
 use App\Services\Fulfillment\Centre\LogisticsRights;
+use App\Services\Fulfillment\SellerParcels;
 use App\Services\Geography\Matching\CarrierPlacesSwitch;
 use App\Services\Geography\GeographySwitch;
 use App\Services\Commerce\CampaignCoupons;
@@ -297,6 +298,7 @@ final class FeatureRegistry
                 Need::database('carrier_place_scopes'),
             ], page: ['admin.fulfillment-providers.places.index'], here: true),
             new Feature(key: 'shipping_rights_apart', group: 'connections', reach: [Feature::PANEL], switch: FeatureSwitch::setting(LogisticsRights::SETTING), page: ['admin.fulfillment-providers.index'], here: true),
+            new Feature(key: 'sellers_see_their_parcels', group: 'connections', reach: [Feature::PANEL, Feature::SELLERS], switch: FeatureSwitch::setting(SellerParcels::SETTING), page: ['admin.fulfillment-providers.index'], here: true),
             new Feature(key: 'directory_of_places', group: 'connections', reach: [Feature::PANEL], switch: FeatureSwitch::setting(GeographySwitch::SETTING), needs: [
                 Need::database('geo_places', 'geo_works'),
             ], page: ['admin.geography.import.index'], here: true),

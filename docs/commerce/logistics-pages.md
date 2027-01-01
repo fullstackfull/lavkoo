@@ -72,6 +72,60 @@ What stood before keeps its own rule (`3rd_party_setup`) until the owner turns o
 |---|---|
 | The plan | built |
 | The keys of a role, the switch "separate permissions for shipping", and what each standing page asks for | built |
+| A seller reads the parcels of their own goods: a card on the order in the panel, `GET api/v3/seller/orders/{id}/parcels` for the app, the switch "sellers see the parcels of their orders" | built |
 | Everything else | not built |
 
 **First step for whoever goes on:** read the table above, then `app/Services/Fulfillment/Decision` as it stands on the base.
+
+## Lines proposed for the guards
+
+Two lists kept by hand stay red until whoever keeps them adds these.
+
+`tests/Unit/Architecture/TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest.php`, in the list of the methods that ask the grant of an order, in its order of the alphabet (the market bound itself is driven in `SellerMarketRowBoundTest`):
+
+```php
+'OrderController::parcels',
+```
+
+`tests/Fixtures/feature-preservation/guards-added-since.php`, one entry:
+
+```php
+'App\Http\Middleware\EnsureLogisticsRight' => [
+    'why' => 'Asks for the right a step of shipping needs once the shop has set the rights of shipping apart. It lets everything through until then, and a page that only shows always.',
+    'on' => [
+        'GET admin/fulfillment-providers',
+        'GET admin/fulfillment-providers/fulfillments',
+        'GET admin/fulfillment-providers/fulfillments/{id}',
+        'GET admin/fulfillment-providers/logs',
+        'GET admin/fulfillment-providers/m5azn/products',
+        'GET admin/fulfillment-providers/torod-point/cities/internal-search',
+        'GET admin/fulfillment-providers/torod-point/cities/search',
+        'GET admin/fulfillment-providers/torod-point/matching',
+        'GET admin/fulfillment-providers/torod-point/products/search',
+        'GET admin/fulfillment-providers/{provider}',
+        'GET admin/fulfillment-providers/{provider}/verification/{run}',
+        'POST admin/fulfillment-providers/fulfillments/{id}/label',
+        'POST admin/fulfillment-providers/fulfillments/{id}/{action}',
+        'POST admin/fulfillment-providers/m5azn/products/import-all',
+        'POST admin/fulfillment-providers/m5azn/products/{item}/import',
+        'POST admin/fulfillment-providers/torod-point/cities/alias',
+        'POST admin/fulfillment-providers/torod-point/cities/discover',
+        'POST admin/fulfillment-providers/torod-point/cities/mappings/approve',
+        'POST admin/fulfillment-providers/torod-point/cities/mappings/reject',
+        'POST admin/fulfillment-providers/torod-point/cities/mappings/{mapping}/retire',
+        'POST admin/fulfillment-providers/torod-point/invoice-round-trip',
+        'POST admin/fulfillment-providers/torod-point/invoice-round-trip/withdraw',
+        'POST admin/fulfillment-providers/torod-point/matching/approve',
+        'POST admin/fulfillment-providers/torod-point/matching/push',
+        'POST admin/fulfillment-providers/torod-point/matching/stock',
+        'POST admin/fulfillment-providers/torod-point/matching/{mapping}/retire',
+        'POST admin/fulfillment-providers/{provider}',
+        'POST admin/fulfillment-providers/{provider}/field-map/{capability}',
+        'POST admin/fulfillment-providers/{provider}/field-map/{capability}/sample',
+        'POST admin/fulfillment-providers/{provider}/sync/{task}',
+        'POST admin/fulfillment-providers/{provider}/test',
+        'POST admin/fulfillment-providers/{provider}/verification',
+        'POST admin/fulfillment-providers/{provider}/webhook-secret',
+    ],
+],
+```

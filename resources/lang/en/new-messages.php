@@ -27597,4 +27597,9 @@ return [
 	'this_step_with_a_shipping_company_was_not_given_to_your_role' => 'This step with the shipping companies was not given to your role. Ask whoever manages the roles',
 	'feature_shipping_rights_apart' => 'Separate permissions for shipping',
 	'feature_what_shipping_rights_apart' => 'Changing an account, booking, cancelling, bringing back and settling cash each need a right of their own in the role. While it is off, the door of the connections is enough, as today',
+	'the_parcels_of_this_order' => 'The parcels of this order',
+	'the_booking_is_not_confirmed_yet' => 'Waiting for the booking to be confirmed',
+	'the_booking_is_confirmed' => 'The booking is confirmed',
+	'feature_sellers_see_their_parcels' => 'Sellers see the parcels of their orders',
+	'feature_what_sellers_see_their_parcels' => 'In the panel and the app, a seller reads how each parcel of their goods sent by the platform stands, what holds it, and its tracking number. Never the cost, the company\'s account, a warehouse or another seller\'s parcel.',
 ];
