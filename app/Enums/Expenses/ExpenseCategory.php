@@ -21,6 +21,7 @@ enum ExpenseCategory: string
     case DamagedGoods = 'damaged_goods';
     case PettyCash = 'petty_cash';
     case EmployeeClaims = 'employee_claims';
+    case Payroll = 'payroll';
     case Other = 'other';
 
     /**
@@ -58,6 +59,7 @@ enum ExpenseCategory: string
             self::Telecoms => 'phone',
             self::PettyCash => 'coins',
             self::EmployeeClaims => 'user',
+            self::Payroll => 'users',
             default => 'receipt',
         };
     }

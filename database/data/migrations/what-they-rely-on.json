@@ -3088,6 +3088,17 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_07_07_100200_create_the_choices_of_the_expenses": {
+        "creates": [
+            "shop_expense_choices",
+            "shop_expense_goods_parts",
+            "shop_expense_company_papers"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_07_08_100000_create_the_tax_rules_of_every_company": {
         "creates": [
             "odoo_tax_registrations",

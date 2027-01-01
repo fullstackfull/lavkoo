@@ -216,7 +216,10 @@ abstract readonly class TakesFromOdoo implements HearsOdoo
         $categories = $this->policies->setting(scope: $scope, domain: OdooDomain::Expenses, name: 'categories_of_journals');
         $named = is_array($categories) && $journal !== null ? (string) ($categories[$journal] ?? '') : '';
 
-        return (ExpenseCategory::tryFrom($named) ?? ExpenseCategory::Other)->value;
+        $category = ExpenseCategory::tryFrom($named) ?? ExpenseCategory::Other;
+
+        // Wages come in through no journal of bills: whoever may see them is named for it, and a bill is read by all.
+        return ($category === ExpenseCategory::Payroll ? ExpenseCategory::Other : $category)->value;
     }
 
     protected function supplierOf(OdooScope $scope, ?int $partner): ?int

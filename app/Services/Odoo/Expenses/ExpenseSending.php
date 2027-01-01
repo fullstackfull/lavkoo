@@ -3,6 +3,7 @@
 namespace App\Services\Odoo\Expenses;
 
 use App\Enums\Expenses\ExpenseAbility;
+use App\Enums\Expenses\ExpenseCategory;
 use App\Enums\Expenses\ExpenseState;
 use App\Enums\Expenses\PostingState;
 use App\Enums\Expenses\SendingState;
@@ -125,6 +126,10 @@ final readonly class ExpenseSending
     {
         if (!$this->isPossible()) {
             throw new ExpenseRefusedException(reason: 'expense_odoo_is_not_connected');
+        }
+        // Wages are a journal entry of the payroll and no bill of a supplier. Who makes it is not chosen yet.
+        if ($expense->category === ExpenseCategory::Payroll) {
+            throw new ExpenseRefusedException(reason: 'expense_payroll_is_not_sent');
         }
         $scope = $this->container->make(Scopes::class)->of(event: $this->eventOf(expense: $expense, name: $event));
         $policies = $this->container->make(PolicyBook::class);

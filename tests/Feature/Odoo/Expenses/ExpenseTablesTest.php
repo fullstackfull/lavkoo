@@ -6,14 +6,14 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/** The two migrations can be run twice and taken back, and the database itself refuses a second paper, payment or draft of a period. */
+/** The three migrations can be run twice and taken back, and the database itself refuses a second paper, payment or draft of a period. */
 class ExpenseTablesTest extends ExpensesTestCase
 {
-    private const MIGRATIONS = ['2027_07_07_100000_create_the_expenses_of_the_shop.php', '2027_07_07_100100_create_the_rules_of_the_expenses.php'];
+    private const MIGRATIONS = ['2027_07_07_100000_create_the_expenses_of_the_shop.php', '2027_07_07_100100_create_the_rules_of_the_expenses.php', '2027_07_07_100200_create_the_choices_of_the_expenses.php'];
 
     private const TABLES = [
         'shop_expenses', 'shop_expense_lines', 'shop_expense_shares', 'shop_expense_papers', 'shop_expense_payments', 'shop_expense_decisions', 'shop_expense_moments',
-        'shop_expense_contracts', 'shop_expense_rules', 'shop_expense_budgets',
+        'shop_expense_contracts', 'shop_expense_rules', 'shop_expense_budgets', 'shop_expense_choices', 'shop_expense_goods_parts', 'shop_expense_company_papers',
     ];
 
     public function test_they_run_twice_are_taken_back_and_leave_nothing(): void

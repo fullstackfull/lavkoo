@@ -284,11 +284,12 @@
         "kind": "page",
         "forms": [
             "admin.odoo.expenses.settings.budgets.save",
+            "admin.odoo.expenses.settings.choices.save",
             "admin.odoo.expenses.settings.rules.add",
             "admin.odoo.expenses.settings.rules.drop",
             "admin.odoo.expenses.settings.save"
         ],
-        "fields": 12,
+        "fields": 18,
         "old look": 0,
         "state": "composed",
         "composed": "One switch for each ability with the sentence of what it opens, then the roles, the rules of approval and the budgets."
@@ -303,16 +304,19 @@
         "forms": [
             "admin.odoo.expenses.cancel",
             "admin.odoo.expenses.decide",
+            "admin.odoo.expenses.goods.divide",
+            "admin.odoo.expenses.goods.take_back",
             "admin.odoo.expenses.likeness",
             "admin.odoo.expenses.papers.add",
             "admin.odoo.expenses.pay",
             "admin.odoo.expenses.post",
             "admin.odoo.expenses.send",
             "admin.odoo.expenses.shares.paper",
+            "admin.odoo.expenses.shares.reckon",
             "admin.odoo.expenses.submit",
             "admin.odoo.expenses.tie"
         ],
-        "fields": 9,
+        "fields": 10,
         "uploads": 1,
         "old look": 0,
         "state": "composed",
