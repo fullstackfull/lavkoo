@@ -3017,6 +3017,26 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_07_05_100000_create_goods_sent_by_the_supplier": {
+        "creates": [
+            "supply_agreements",
+            "supply_sources",
+            "direct_orders",
+            "direct_order_lines",
+            "direct_deliveries",
+            "supplier_bills",
+            "supplier_bill_shares",
+            "supplier_money",
+            "supplier_money_uses",
+            "supplier_claims",
+            "direct_collections",
+            "direct_supply_closed_books"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_07_06_100000_create_the_settlements_of_channels": {
         "creates": [
             "channel_statement_sources",

@@ -702,6 +702,7 @@
                     ...(app(\App\Services\Odoo\Expenses\ExpenseSettings::class)->isOn(switch: \App\Services\Odoo\Expenses\ExpenseSettings::ENTRY) ? [['shop-expenses', 'shop_expenses', 'admin.odoo.expenses.index', 'admin/odoo/expenses*']] : []),
                     ['costs-profit', 'Profitability', 'admin.operational-costs.profit.index', 'admin/operational-costs/profit*'],
                     ['costs-reports', 'Cost_Reports', 'admin.operational-costs.reports.index', 'admin/operational-costs/reports*'],
+                    ['costs-direct-supply', 'goods_sent_by_suppliers', 'admin.odoo.purchases.orders.index', 'admin/odoo/purchases*'],
                     ['costs-odoo', 'Odoo_Accounting', 'admin.accounting.odoo.index', 'admin/accounting/odoo*'],
                     ...(app(\App\Services\Odoo\Channels\ChannelMoney::class)->keepsStatements() ? [['costs-settlements', 'what_the_channels_owe', 'admin.accounting.odoo.settlements.index', 'admin/accounting/odoo/settlements*']] : []),
                     ['costs-odoo-stock', 'stock_and_orders_with_odoo', 'admin.odoo.stock-and-orders.shelves', 'admin/odoo/stock-and-orders*'],
