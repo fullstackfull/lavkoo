@@ -276,7 +276,7 @@ class AdminOdooScreensTest extends AdminPagesTestCase
         $this->post(route('admin.accounting.odoo.mapping.read'))->assertRedirect();
         $html = $this->get(route('admin.accounting.odoo.mapping.index'))->assertOk()->getContent();
 
-        $this->assertStringContainsString('4000 — Sales', $html);
+        $this->assertStringContainsString('4000, Sales', $html);
         $this->assertStringContainsString(e(translate('odoo_map_a_fact')), $html);
     }
 

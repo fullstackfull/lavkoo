@@ -4,6 +4,7 @@ namespace App\Services\Payments\Engine\Abilities;
 
 use App\Enums\Payments\PaymentChannel;
 use App\Models\PaymentGatewayAbility;
+use App\Services\Approvals\AnotherPerson;
 use App\Services\Payments\Engine\Contracts\KnowsAbilities;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Data\GatewayAbility;
@@ -82,8 +83,8 @@ final class GatewayAbilities
             throw new DomainException('the_tables_of_payments_are_not_installed_yet');
         }
         $ability = $this->checked(ability: $ability);
-        if ($ability->isProved() && ($by === null || $approvedBy === null || $by === $approvedBy)) {
-            throw new DomainException('another_person_approves_what_you_wrote');
+        if ($ability->isProved() && !AnotherPerson::mayApprove(writtenBy: $by, approvedBy: $approvedBy)) {
+            throw new DomainException(AnotherPerson::REFUSED);
         }
         $newest = $this->versions(gateway: $ability->gateway, country: $ability->country, region: $ability->region)[0]->version ?? 0;
         try {

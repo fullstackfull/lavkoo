@@ -23,7 +23,7 @@ Route::middleware(['admin', 'actch:admin_panel', 'module:' . implode(',', array_
             Route::get('versions/{number}', 'version')->whereNumber('number')->name('version');
             Route::middleware('module:' . May::ORDER_AND_SWITCH)->group(function () {
                 Route::post('order', 'order')->name('order');
-                Route::post('draft/publish', 'publish')->middleware('admin_step_up')->name('draft.publish');
+                Route::post('draft/publish', 'publish')->middleware(['admin_step_up', 'second_approver:integration_switch'])->name('draft.publish');
                 Route::post('draft/discard', 'discard')->name('draft.discard');
                 Route::post('draft/bring-over', 'bringOver')->name('draft.bring-over');
                 Route::post('versions/{number}/back', 'backTo')->whereNumber('number')->name('version.back');

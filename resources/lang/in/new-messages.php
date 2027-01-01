@@ -22161,4 +22161,5 @@ return [
 	'cash_a_shipping_company_paid_over' => 'नकद सौंपा गया:',
 	'the_statements_of_this_company_are_taken_on_the_page_of_its_account' => 'इस कंपनी के स्टेटमेंट उसके खाते के पेज पर लिए जाते हैं। उसका नकद वहीं देखा जाता है।',
 	'the_statements_of_this_account_are_read_at_its_desk' => 'इस खाते के विवरण इसके अपने डेस्क पर पढ़े जाते हैं, इसलिए यहाँ नहीं लिए जाते।',
+	'even_without_a_way' => 'भले ही किसी दुकान में भुगतान का कोई तरीका न बचे',
 ];

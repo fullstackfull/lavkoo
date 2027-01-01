@@ -4,6 +4,7 @@ namespace App\Services\Payments\Settlements;
 
 use App\Models\PaymentSettlementProfile;
 use App\Models\PaymentSettlementTariff;
+use App\Services\Approvals\AnotherPerson;
 use App\Services\AuditLogger;
 use App\Services\Payments\Settlements\Enums\ChargedHow;
 use App\Services\Payments\Settlements\Enums\ProfileState;
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\DB;
 /** Writes a profile and its charges, and lets it into force once a second person agreed to it. */
 final class ProfileBook
 {
+    private const APPROVED = 'payment_settlement.profile_approved';
+
     private const WHAT_IT_IS_FOR = ['merchant_account_id', 'market', 'currency', 'company_id', 'channel', 'starts_on'];
 
     public function __construct(private readonly AuditLogger $audit)
@@ -67,8 +70,8 @@ final class ProfileBook
     public function approve(PaymentSettlementProfile $profile, int $by): void
     {
         $this->move(profile: $profile, from: ProfileState::Proposed, says: static function (PaymentSettlementProfile $locked) use ($by): array {
-            if ($locked->proposed_by === null || $locked->proposed_by === $by) {
-                throw new NotSettled(translate('another_person_has_to_agree_to_it'));
+            if (!AnotherPerson::mayApprove(writtenBy: $locked->proposed_by, approvedBy: $by)) {
+                throw new NotSettled(translate(AnotherPerson::REFUSED));
             }
             self::isWhole($locked);
             // Two people who approve two profiles for the same thing at once are asked one after the other.
@@ -80,7 +83,7 @@ final class ProfileBook
             }
 
             return ['state' => ProfileState::Approved, 'approved_by' => $by, 'approved_at' => now()];
-        }, action: 'payment_settlement.profile_approved');
+        }, action: self::APPROVED);
     }
 
     /** @throws NotSettled */
@@ -122,7 +125,8 @@ final class ProfileBook
                 throw new NotSettled(translate('somebody_was_quicker_look_at_it_again'));
             }
             $locked->update($says($locked));
-            $this->audit->record(action: $action, subject: $locked, context: ['profile' => $locked->id, 'account' => $locked->merchant_account_id]);
+            $this->audit->record(action: $action, subject: $locked, context: ['profile' => $locked->id, 'account' => $locked->merchant_account_id]
+                + ($action === self::APPROVED ? AnotherPerson::inTheAudit(writtenBy: $locked->proposed_by, approvedBy: $locked->approved_by) : []));
         });
         $profile->refresh();
     }

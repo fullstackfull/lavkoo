@@ -95,3 +95,20 @@ They did not agree. Four readers each had their own way to lay the discount of a
 `DiscountsOfAnOrder` is the one place now, and it does what the basket does: coupon, invitation and the discount of a cashier lie on the goods in the shares of their cost after their own discount; a free delivery lies on the delivery. The question about the tax takes its amounts from the lines of the invoice, to the last unit.
 
 Not changed: what a refund of one line of several rates offers is still weighed with the tax, as it was before these parts. The value a parcel names for its goods is the price before the discounts of the whole order; its cash and its total are those of the order.
+
+## 7. One second person, in one set of words
+
+The rights of the three panels are one already: paying, shipping and Odoo all ask `StaffModuleAccess` and `StaffCountryScope`, and each only names its own rights. What a second person is was written in several places, and they differed.
+
+There are two kinds, and each has one home:
+
+| Kind | Home | Who uses it |
+|---|---|---|
+| A switch or a key that the shop may want two people for | `SecondApprover`, by the switches of the platform's policy; the request lies in the inbox | shipping, Odoo and, from now on, paying |
+| A paper that one person writes and another approves, always | `AnotherPerson` | sellers of a market, papers of collecting, proved countries, instalment papers, rules of a settlement, differences of a settlement |
+
+- **Switches of paying.** With `second_approver_for_integration_switches` on, publishing the settings of the gateways or of the instalments, moving a gateway or taking it back, and switching the new pages wait for a second person, as they do in shipping and Odoo. A draft is seen only by the one who wrote it, so what it changes travels with the request. The words typed on the page are the reason. Another draft needs another approval. Off, nothing changes.
+- **Papers.** The papers of sellers and of collecting ask for the second person themselves, whatever calls them, decide once and hold the row while they do. A paper that nobody is known to have written is approved by nobody. Where nobody else holds the right, the page of the collecting papers lets the writer approve alone, as it did, and the log says `approved_alone`.
+- **The audit log.** Every approval of a paper names `written_by` and `approved_by`. The papers of sellers wrote no line before and write three now: `payments.seller_paper_written`, `_approved` and `_taken_back`.
+
+Kept as they are: the requests of matching with Odoo and of the commissions of creators (`ApprovalEngine`, several approvers), and the expenses, whose rules name roles and amounts.

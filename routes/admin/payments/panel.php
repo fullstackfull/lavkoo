@@ -26,7 +26,7 @@ Route::prefix('admin/payments/gateways')->name('admin.payments.gateways.')
     ->middleware(['admin', 'actch:admin_panel', 'module:' . implode(',', array_keys(May::all()))])
     ->group(function () {
         Route::get('/', [GatewayListController::class, 'index'])->name('index');
-        Route::post('switch', [GatewayListController::class, 'turn'])->middleware('module:' . May::ORDER_AND_SWITCH)->name('switch');
+        Route::post('switch', [GatewayListController::class, 'turn'])->middleware(['module:' . May::ORDER_AND_SWITCH, 'admin_step_up', 'second_approver:integration_switch'])->name('switch');
 
         Route::middleware(ThePaymentPanelIsReady::class)->group(function () {
             Route::get('places', [GatewayPlacesController::class, 'index'])->name('places');
@@ -37,7 +37,7 @@ Route::prefix('admin/payments/gateways')->name('admin.payments.gateways.')
 
             Route::get('draft', [SettingsDraftController::class, 'show'])->name('draft');
             Route::middleware('module:' . May::ORDER_AND_SWITCH . ',' . May::APPROVE_LINKS)->group(function () {
-                Route::post('draft/publish', [SettingsDraftController::class, 'publish'])->middleware('admin_step_up')->name('draft.publish');
+                Route::post('draft/publish', [SettingsDraftController::class, 'publish'])->middleware(['admin_step_up', 'second_approver:integration_switch'])->name('draft.publish');
                 Route::post('draft/bring-over', [SettingsDraftController::class, 'bringOver'])->name('draft.bring-over');
                 Route::post('draft/discard', [SettingsDraftController::class, 'discard'])->name('draft.discard');
                 Route::post('history/{version}/back', [SettingsHistoryController::class, 'back'])->whereNumber('version')->name('history.back');
@@ -90,7 +90,7 @@ Route::prefix('admin/payments/gateways')->name('admin.payments.gateways.')
 
             Route::prefix('{gateway}/move')->where(['gateway' => '[a-z0-9_-]+'])->controller(GatewayMoveController::class)->group(function () {
                 Route::get('/', 'show')->name('move');
-                Route::middleware(['module:' . May::APPROVE_LINKS, 'admin_step_up'])->group(function () {
+                Route::middleware(['module:' . May::APPROVE_LINKS, 'admin_step_up', 'second_approver:integration_switch'])->group(function () {
                     Route::post('/', 'move')->name('move.do');
                     Route::post('back', 'takeBack')->name('move.back');
                 });

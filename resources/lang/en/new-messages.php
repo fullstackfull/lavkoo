@@ -32914,4 +32914,5 @@ return [
 	'cash_a_shipping_company_paid_over' => 'Cash paid over by',
 	'the_statements_of_this_company_are_taken_on_the_page_of_its_account' => 'The statements of this company are taken on the page of its account. Its cash is followed there.',
 	'the_statements_of_this_account_are_read_at_its_desk' => 'The statements of this account are read at its own desk, so they are not taken here.',
+	'even_without_a_way' => 'Even where it leaves a shop with no way to pay',
 ];

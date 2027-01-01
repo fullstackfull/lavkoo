@@ -3,6 +3,7 @@
 namespace App\Services\Payments\Panel;
 
 use App\Models\PaymentCountryProposal;
+use App\Services\Approvals\AnotherPerson;
 use App\Services\AuditLogger;
 use App\Services\Payments\Engine\Abilities\GatewayAbilities;
 use App\Services\Payments\Engine\Data\GatewayAbility;
@@ -64,8 +65,8 @@ final class CountriesOfAGateway
     public function approve(int $id, int $adminId): void
     {
         $written = $this->decided(id: $id, adminId: $adminId, isApproved: true, do: function (PaymentCountryProposal $proposal) use ($adminId): GatewayAbility {
-            if ($proposal->written_by === $adminId) {
-                throw new DomainException('another_person_approves_what_you_wrote');
+            if (!AnotherPerson::mayApprove(writtenBy: $proposal->written_by, approvedBy: $adminId)) {
+                throw new DomainException(AnotherPerson::REFUSED);
             }
             if ($proposal->based_on !== $this->versionInForce(ability: $proposal->toAbility())) {
                 throw new DomainException('somebody_changed_this_country_just_now_so_look_at_it_again');
@@ -73,7 +74,7 @@ final class CountriesOfAGateway
 
             return $this->abilities->write(ability: $proposal->toAbility(), by: $proposal->written_by, approvedBy: $adminId);
         });
-        $this->record(action: 'payments.country_approved', ability: $written, id: $id);
+        $this->record(action: 'payments.country_approved', ability: $written, id: $id, more: AnotherPerson::inTheAudit(writtenBy: PaymentCountryProposal::query()->whereKey($id)->value('written_by'), approvedBy: $adminId));
     }
 
     /** @throws DomainException */
@@ -124,12 +125,13 @@ final class CountriesOfAGateway
         return $this->abilities->versions(gateway: $ability->gateway, country: $ability->country, region: $ability->region)[0]->version ?? 0;
     }
 
-    private function record(string $action, GatewayAbility $ability, ?int $id): void
+    /** @param array<string, mixed> $more */
+    private function record(string $action, GatewayAbility $ability, ?int $id, array $more = []): void
     {
         $this->audit->record(
             action: $action,
             subject: ['type' => 'payment_gateway_ability', 'id' => $id],
-            after: ['gateway' => $ability->gateway, 'country' => $ability->country, 'region' => $ability->region, 'source' => $ability->source, 'proved_on' => $ability->provedOn],
+            after: ['gateway' => $ability->gateway, 'country' => $ability->country, 'region' => $ability->region, 'source' => $ability->source, 'proved_on' => $ability->provedOn, ...$more],
             country: $ability->country,
         );
     }

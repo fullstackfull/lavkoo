@@ -53,7 +53,7 @@
                     @csrf
                     <input type="hidden" name="market" value="{{ $chosen->key }}">
                     @foreach (array_filter($asked) as $field => $value)@if ($field !== 'market')<input type="hidden" name="{{ $field }}" value="{{ $value }}">@endif @endforeach
-                    <x-k.step-up id="move" class="k-pay-sure" />
+                    <x-k.step-up id="move" action="integration_switch" class="k-pay-sure" />
                     <div class="k-pay-keep">
                         <p>{{ sideBySide([$name, $chosen->name]) }}</p>
                         <x-k.button type="submit" :variant="$plan->isMoved ? 'danger' : 'primary'">{{ translate($plan->isMoved ? 'take_it_back_to_its_old_settings' : 'move_it_in_this_market') }}</x-k.button>
