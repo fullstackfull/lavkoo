@@ -59,6 +59,12 @@ class CarrierDesks
         return (bool) $this->of($provider, $accountKey)->getAttribute($switch);
     }
 
+    /** Whether the statements of this account are read at its desk, where its fees are booked and its cash is counted. No second reader takes them then. */
+    public function readsStatementsOf(ProviderConfig $account): bool
+    {
+        return $this->isOn($account->provider->code(), self::keyOf($account), 'takes_statements');
+    }
+
     /** @return list<string> what an account of this company can be used for here: a company without a store has no switch for one */
     public function switchesOf(string $provider): array
     {

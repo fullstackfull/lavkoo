@@ -32913,4 +32913,5 @@ return [
 	'say_on_the_page_of_the_bank_which_line_was_this_transfer' => 'Bank lines are kept on the page of the bank. Say there which line was this transfer.',
 	'cash_a_shipping_company_paid_over' => 'Cash paid over by',
 	'the_statements_of_this_company_are_taken_on_the_page_of_its_account' => 'The statements of this company are taken on the page of its account. Its cash is followed there.',
+	'the_statements_of_this_account_are_read_at_its_desk' => 'The statements of this account are read at its own desk, so they are not taken here.',
 ];

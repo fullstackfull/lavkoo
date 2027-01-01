@@ -29473,4 +29473,5 @@ return [
 	'say_on_the_page_of_the_bank_which_line_was_this_transfer' => 'Los movimientos del banco se guardan en la página del banco. Indica allí cuál fue esta transferencia.',
 	'cash_a_shipping_company_paid_over' => 'Efectivo entregado por',
 	'the_statements_of_this_company_are_taken_on_the_page_of_its_account' => 'Los extractos de esta empresa se cargan en la página de su cuenta. Su efectivo se sigue allí.',
+	'the_statements_of_this_account_are_read_at_its_desk' => 'Los extractos de esta cuenta se leen en su propio escritorio, por eso no se toman aquí.',
 ];

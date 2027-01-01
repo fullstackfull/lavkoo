@@ -49,3 +49,32 @@ The parts had given one key two meanings, and joined, the later one stood on bot
 - `CarrierStatementChanged` has no listener and needs none: costs are booked in the same step, and the matching and the bank read the statement where it stands.
 
 Tests: `ATransferOfACarrierIsOneLineOfTheBankTest`, `ThePagesOfRunningTest`, `SettlementsAndOdooTest`, `SettlementPagesTest`.
+
+## 5. Every table with an amount has an answer for Odoo
+
+`docs/odoo/financial-events.md` is written from what the parts declare. Thirty-one tables had come with the new parts and nobody had answered for them, and two more could not be seen at all: the engine keeps an amount as it was written, so the guard, which looked for numbers, passed over `payment_attempts` and `payment_attempt_refunds`. It reads amounts in words now.
+
+What is tied to an event that stands:
+
+| New record | Event |
+|---|---|
+| an attempt of the engine | `payment.authorised`, `payment.captured`; money without an order is `payment.without_an_order` |
+| a refund of the engine | the refund it carries out: `refund.through_the_gateway`, `refund.by_the_desk`, `refund.after_a_cancellation` |
+| a capture of a later payment | `payment.pay_later_captured` |
+| a difference of a settlement, a fee, held money, a share of a transfer | `gateway_settlement.*`, now with company, currency, days and what takes it back |
+| cash a carrier holds | `carrier.cash_collected`: compared, books nothing, because the order was paid by `payment.cash_on_delivery` |
+| cash a carrier paid over | `carrier.cash_handed_over`, from the transfer and from the sheet of a courier alike |
+| a fee of a parcel | `expense.cost_of_an_order`, told by the running costs and by nobody else |
+| a wholesale price of a line | `invoice.order_sale`: the price stands in the line of the order |
+
+What reaches no stream, and why:
+
+| Record | Reason |
+|---|---|
+| offers of several sellers on one card, wholesale prices and groups | a price that is offered. What was charged stands in the order |
+| what is suggested to buy (`purchase_terms`, `sales_paces`, `empty_shelves`) | advice. It becomes `purchase.order` when a person orders |
+| what a provider says of its instalments, its tariff, the limits of an account or a road | terms. What they came to stands in the payment |
+| the prices of the units in a parcel | for the papers of the parcel. The sale stands in the order |
+| items of a comparison | each compares records that have events of their own |
+
+A statement of a carrier could also be read in three places: at its desk, in the file desk of the carriers without a connection, and in the sheet of the companies goods are entrusted to. Only the desk books a fee or counts cash. Where an account has `takes_statements` on, the other two turn its statement away and say where it is read; with the switch off, which is how it stands everywhere, they work as before.

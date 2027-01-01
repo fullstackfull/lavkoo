@@ -22309,4 +22309,5 @@ return [
 	'say_on_the_page_of_the_bank_which_line_was_this_transfer' => 'ব্যাংকের লাইনগুলো ব্যাংকের পাতায় রাখা হয়। কোন লাইনটি এই ট্রান্সফার ছিল তা সেখানে বলুন।',
 	'cash_a_shipping_company_paid_over' => 'নগদ জমা দিয়েছে',
 	'the_statements_of_this_company_are_taken_on_the_page_of_its_account' => 'এই কোম্পানির স্টেটমেন্ট তার অ্যাকাউন্টের পাতায় নেওয়া হয়। তার নগদ সেখানেই দেখা হয়।',
+	'the_statements_of_this_account_are_read_at_its_desk' => 'এই অ্যাকাউন্টের বিবরণী এর নিজস্ব ডেস্কে পড়া হয়, তাই এখানে নেওয়া হয় না।',
 ];
