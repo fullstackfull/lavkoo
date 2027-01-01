@@ -169,6 +169,8 @@
 .k-kept li > b { font-size: 46px; font-weight: 300; line-height: 1.1; letter-spacing: -.03em; color: var(--p-text); }
 .k-kept__why { padding-inline-start: 12px; border-inline-start: 2px solid #e9c78c; }
 .k-kept__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.k-by-hand > .k-ways__back { margin: 18px 0 20px; }
+.k-ways__maps { display: grid; gap: 14px; > * { margin: 0; } }
 .k-kept__names { margin: 14px 0; }
 .k-kept__desk { margin: 20px 0 0; }
 .k-carried { > ol { grid-template-columns: repeat(3, minmax(0, 1fr)); counter-reset: k-carried; }

@@ -27,6 +27,7 @@ use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ReportController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RulesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\SuppliedGoodsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
@@ -252,6 +253,16 @@ final class StaffIntegrationRoutes
             'look' => ['shipping_account'],
             'file' => ['shipping_account'],
             'take' => ['shipping_account'],
+        ],
+        SuppliedGoodsController::class => [
+            'show' => ['shipping_account'],
+            'read' => ['shipping_account'],
+            'take' => ['shipping_account'],
+            'takeAll' => ['shipping_account'],
+            'ways' => ['shipping_account'],
+            'saveWays' => ['shipping_account'],
+            'sample' => ['shipping_account'],
+            'saveMap' => ['shipping_account'],
         ],
         // One set of rules for every market of the shop, so they are nobody's who is restricted to some.
         RulesController::class => [

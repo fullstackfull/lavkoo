@@ -459,6 +459,31 @@
         "state": "composed",
         "composed": "Three numbered steps on one stage: take the waiting parcels, bring back the waybills, bring back the states; the files already brought stand below."
     },
+    "resources/views/admin-views/fulfillment/who-ships/goods-ways.blade.php": {
+        "name": "How its goods come into the shop",
+        "kind": "page",
+        "windows": [
+            "k-ways"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 14,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The switches and the price of the import on one pane, one line a choice, and below it where each of our words stands in its answers."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/goods.blade.php": {
+        "name": "Goods a further M5AZN account supplies",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three figures on one stage, each with its one button or the reason it is closed, over the list of the products with their cost against our price."
+    },
     "resources/views/admin-views/fulfillment/who-ships/index.blade.php": {
         "name": "Who ships for whom",
         "kind": "page",

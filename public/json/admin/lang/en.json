@@ -12081,6 +12081,7 @@
             "import_all_pending": "Import all pending",
             "m5azn_catalog_map_unverified": "M5azn catalog map unverified",
             "verify_field_map": "Verify field map",
+            "whose_account": "Whose account",
             "its_name_or_its_number_with_them": "Its name or its number with them",
             "search": "Search",
             "status": "Status",
@@ -12101,8 +12102,7 @@
             "product": "Product",
             "profit_margin": "Profit margin",
             "m5azn_margin_limitation": "M5azn margin limitation",
-            "minimum_margin_percent": "Minimum margin percent",
-            "whose_account": "Whose account"
+            "minimum_margin_percent": "Minimum margin percent"
         }
     },
     {

@@ -1,5 +1,7 @@
 {{-- What stands above the pages of one account. Expects $standing, $stands and $open; the card says the rest by itself, the others say here what holds the account. --}}
 @php
+    use App\Enums\Fulfillment\ProviderCode;
+    use App\Services\Fulfillment\AccountOfThePage;
     use App\Services\Fulfillment\Centre\PageOfAnAccount;
     use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
     use App\Services\Fulfillment\Providers\Mylerz\MylerzAccount;
@@ -12,6 +14,9 @@
     ] + match (true) {
         in_array($standing->account->provider, EntrustedCompanies::codes(), true) => ['kept' => ['what_it_keeps_for_us', route('admin.fulfillment-providers.who-ships.kept', $at)]],
         $standing->account->provider === MylerzAccount::CODE => ['files' => ['its_files', route('admin.fulfillment-providers.who-ships.files', $at)]],
+        $standing->account->provider === ProviderCode::M5azn->value => ['goods' => ['its_goods', $standing->stoodBefore
+            ? route('admin.fulfillment-providers.m5azn.products', array_filter([AccountOfThePage::FIELD => $standing->config->country]))
+            : route('admin.fulfillment-providers.who-ships.goods', $at)]],
         default => [],
     };
     $company = $standing->config->provider->label();

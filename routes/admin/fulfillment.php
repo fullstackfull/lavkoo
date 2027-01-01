@@ -27,6 +27,7 @@ use App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ReportController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RulesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\SuppliedGoodsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
 use App\Http\Middleware\EnsureFulfillmentMigrated;
@@ -150,6 +151,15 @@ Route::group([
             Route::post('kept/courier', [KeptByTheCompanyController::class, 'courier'])->middleware([$books, 'throttle:10,1,kept-courier'])->name('kept.courier');
             Route::post('kept/courier/{pickup}', [KeptByTheCompanyController::class, 'lookForTheCourier'])->whereNumber('pickup')->middleware([$books, 'throttle:20,1,kept-courier-look'])->name('kept.courier.look');
             Route::post('kept/courier/{pickup}/call-off', [KeptByTheCompanyController::class, 'callOff'])->whereNumber('pickup')->middleware([EnsureLogisticsRight::for(LogisticsRight::Cancel), 'throttle:20,1,kept-courier-off'])->name('kept.courier.call-off');
+            // What a further account of M5AZN supplies, and how it comes into the shop.
+            Route::get('goods', [SuppliedGoodsController::class, 'show'])->name('goods');
+            Route::post('goods/read/{list}', [SuppliedGoodsController::class, 'read'])->whereIn('list', SuppliedGoodsController::LISTS)->middleware([$accounts, 'throttle:6,1,goods-read'])->name('goods.read');
+            Route::post('goods/take', [SuppliedGoodsController::class, 'takeAll'])->middleware([$accounts, 'throttle:6,1,goods-take'])->name('goods.take-all');
+            Route::post('goods/take/{item}', [SuppliedGoodsController::class, 'take'])->whereNumber('item')->middleware($accounts)->name('goods.take');
+            Route::get('goods/ways', [SuppliedGoodsController::class, 'ways'])->name('goods.ways');
+            Route::post('goods/ways', [SuppliedGoodsController::class, 'saveWays'])->middleware([$accounts, 'admin_step_up'])->name('goods.ways.save');
+            Route::post('goods/maps/{map}/sample', [SuppliedGoodsController::class, 'sample'])->middleware([$accounts, 'throttle:10,1,goods-sample'])->name('goods.maps.sample');
+            Route::post('goods/maps/{map}', [SuppliedGoodsController::class, 'saveMap'])->middleware([$accounts, 'throttle:10,1,goods-map'])->name('goods.maps.save');
             // The files a person carries to Mylerz and back. The one that goes out holds addresses, so it is asked for with the right to book.
             Route::get('files', [FilesByHandController::class, 'show'])->name('files');
             Route::post('files/waiting', [FilesByHandController::class, 'waiting'])->middleware([$books, 'throttle:20,1,files-waiting'])->name('files.waiting');
