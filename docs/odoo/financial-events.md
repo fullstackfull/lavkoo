@@ -302,6 +302,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `gateway_confirmations` | `payment.captured` |
 | `inventory_cost_layers` | `purchase.goods_received`, `stock.cost_of_goods_sold` |
 | `legal_entity_commission_invoices` | `seller.commission` |
+| `money_not_handed_over` | `refund.by_the_desk`, `refund.after_a_cancellation`, `refund.of_an_edit` |
 | `mtn_cash_transactions` | `payment.captured` |
 | `myfatoorah_payment_attempts` | `payment.authorised`, `payment.captured` |
 | `operational_cost_allocations` | `expense.cost_of_an_order` |
