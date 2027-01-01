@@ -67,6 +67,16 @@ Read on 2026-12-31.
 
 Not read: `ziina.com/brand` answered 404. Anything inside a signed-in account of Ziina was not seen. Not documented at all: a list or search of payments, reading the registered address, a statement of settlements, an id of a notification, whether a payment was a test.
 
+## What the other parts have to do for it
+
+- **Engine** keeps everything `ProviderAnswer::$keep` names: `page` is where a customer is taken back to, `account_id` is compared with the next answer.
+- **Engine** accepts "collected" after "failed": a customer may try another card on the same page (question 5 above).
+- **Engine** writes `ziina` as the `payment_method` of the payment's row; the guard of `/payment` refuses the page otherwise.
+- **Engine**, when a start got no answer: nothing can be looked for. A notification that names no known payment is matched by its `ourReference`, which has to be the id of an open attempt, and is then read from Ziina as that attempt.
+- **Engine and the customer app**: the app ends a payment only on an address of the shop whose last part is `payment-success`, `payment-fail` or `payment-cancel`. The address given to `start` has to lead there after the server has asked Ziina, and the app has to be given `payment/ziina/pay` and not Ziina's own page, because it also counts the host it began on as the shop.
+- **Panel** includes `admin-views.payments.ziina.partials._notification-address` with `address`, and then runs the design register again.
+- **Carrying to the other six shops**: `config/ziina.php` is a new file and goes along.
+
 ## Decisions, each can be taken back
 
 - **No logo**, only the name: the terms ask for written permission.
