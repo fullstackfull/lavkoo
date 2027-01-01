@@ -29,6 +29,9 @@ class PlacesOfAnAddressForm implements FindsPlaces
     /** @var array<string, CountryForm|null> */
     private array $forms = [];
 
+    /** @var array<string, list<string>> by country: every name on a page asks for them, and the template is read out of the database */
+    private array $townLevels = [];
+
     public function __construct(
         private readonly PlacesOfTheStandingLists $standing,
         private readonly PlaceFinder $directory,
@@ -192,6 +195,12 @@ class PlacesOfAnAddressForm implements FindsPlaces
 
     /** @return list<string> the levels an address may name as its town, village or area */
     private function townLevels(CountryForm $form): array
+    {
+        return $this->townLevels[$form->country] ??= $this->readTownLevels($form);
+    }
+
+    /** @return list<string> */
+    private function readTownLevels(CountryForm $form): array
     {
         $chosen = array_column(array_filter($this->templates->template($form->country)['levels'], static fn (array $level): bool => (bool) ($level['chosen'] ?? false)), 'code');
 

@@ -30,8 +30,8 @@ class ShippingOfAChangedAddress
             return false;
         }
 
-        $chosen = CartShipping::query()->whereIn('cart_group_id', $cartGroupIds)->whereNotNull('shipping_method_id')->get();
-        $methods = ShippingMethod::query()->whereKey($chosen->pluck('shipping_method_id'))->get()->keyBy('id');
+        $chosen = CartShipping::query()->whereIn('cart_group_id', $cartGroupIds)->get();
+        $methods = ShippingMethod::query()->whereKey($chosen->map(static fn (CartShipping $shipping): ?int => $shipping->shipping_method_id)->filter())->get()->keyBy('id');
         $keepsTheSource = Schema::hasColumn('cart_shippings', 'rate_source');
 
         $hasChanged = false;
