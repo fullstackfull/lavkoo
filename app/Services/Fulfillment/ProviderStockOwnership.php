@@ -35,7 +35,7 @@ class ProviderStockOwnership
 
     public function __construct(
         private readonly ProviderRegistry $registry,
-        private readonly ProviderConnectionManager $connections,
+        private readonly AccountThatSupplies $supplier,
     ) {
     }
 
@@ -55,12 +55,12 @@ class ProviderStockOwnership
     public function controlledVariantKeys(ProviderCode $provider, int|string $productId): array
     {
         $product = $this->product($productId);
-        $account = $this->connections->config($provider, $product === null ? null : ProductsOfAnAccount::marketOf($product));
+        $account = $this->supplier->of(provider: $provider, productId: (int) $productId, market: $product === null ? null : ProductsOfAnAccount::marketOf($product));
         if (!$this->registry->adapter($provider, $account->account())->readiness()->canUse('inventory_sync')) {
             return [];
         }
 
-        $fresh = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', $provider->value), $account->country)
+        $fresh = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', $provider->value), $account->listKey())
             ->where('product_id', $productId)
             ->approved()
             ->where('stock_source', StockSource::ProviderSync->value)

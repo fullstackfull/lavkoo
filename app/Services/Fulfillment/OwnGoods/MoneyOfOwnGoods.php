@@ -36,7 +36,7 @@ class MoneyOfOwnGoods implements CarriesOwnGoods
         $whole = $this->whole($order, $lines, $account);
         $worth = round((float) $this->units->of($shipment)->sum('line_total'), $whole->decimals);
 
-        if ($this->isSentAgain($shipment)) {
+        if (self::replacesAnother($shipment)) {
             return $this->withoutCash($this->assessment($whole, $whole->blockedReason, 0.0, $worth, $worth));
         }
 

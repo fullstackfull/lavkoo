@@ -2,15 +2,19 @@
 
 namespace Tests\Feature\Fulfillment\Entrusted;
 
+use App\Enums\Fulfillment\CarrierEnvironment;
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Enums\Fulfillment\HoldReason;
 use App\Models\Order;
+use App\Models\OtoAccount;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
+use App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods;
+use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
 use App\Services\Fulfillment\Providers\Direct\DirectMoney;
 use App\Services\Fulfillment\Providers\Direct\DirectSchema;
 use App\Services\Fulfillment\Providers\Direct\DirectUnits;
-use App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods;
 use App\Services\Fulfillment\Providers\Oto\OtoSchema;
-use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -48,6 +52,8 @@ class AUnitHasOneSenderAmongAllCarriersTest extends EntrustedTestCase
         $theirs = $this->heldBy($way, $order, quantity: 1, worth: 500.0, cash: 500.0);
 
         $this->assertRefused('entrusted_units_are_not_free', fn () => $this->parcelOf($order, $account, [1 => 2]));
+        $this->assertRefused(HoldReason::MIXED_COD_BLOCKED, fn () => $this->parcelOf($order, $account));
+        config(['fulfillment.cod.allow_mixed' => true]);
         $mine = $this->release($this->parcelOf($order, $account));
         $this->assertSame([1, 500.0], [(int) DB::table('entrusted_parcel_units')->sum('quantity'), (float) $mine->cod_amount]);
 
@@ -59,6 +65,7 @@ class AUnitHasOneSenderAmongAllCarriersTest extends EntrustedTestCase
     public function test_what_is_entrusted_here_is_not_free_for_another_carrier(string $way, string $units, string $money): void
     {
         $account = $this->prepared($this->bostaShipping());
+        config(['fulfillment.cod.allow_mixed' => true]);
         $order = $this->cashOrder(1000.0, [1 => [2, 1000.0]]);
         $mine = $this->release($this->parcelOf($order, $account, [1 => 1]));
 
@@ -72,7 +79,7 @@ class AUnitHasOneSenderAmongAllCarriersTest extends EntrustedTestCase
     {
         $shipment = ProviderFulfillment::forceCreate([
             'order_id' => $order->id, 'provider' => $way === 'oto' ? 'oto' : 'aramex', 'status' => FulfillmentStatus::Submitted,
-            'reference' => "R-{$way}", 'idempotency_key' => $way, 'currency' => 'EGP', 'cod_amount' => $cash,
+            'reference' => "R-{$way}", 'idempotency_key' => $way, 'currency' => 'EGP', 'cod_amount' => $cash, 'fulfillment_account_id' => $this->accountThatSharesCash($way), 'fulfillment_account_country' => 'EG',
         ]);
         $unit = ['provider_fulfillment_id' => $shipment->id, 'order_id' => $order->id, 'order_detail_id' => DB::table('order_details')->where('order_id', $order->id)->value('id'), 'quantity' => $quantity, 'sku' => 'SKU1', 'title' => 'One', 'line_total' => $worth];
         $roads = ['origin_country' => 'EG', 'destination_country' => 'EG', 'weight_kg' => 1];
@@ -85,5 +92,18 @@ class AUnitHasOneSenderAmongAllCarriersTest extends EntrustedTestCase
         }
 
         return $shipment;
+    }
+
+    /** Two companies collect for one order only where each account was verified for it. */
+    private function accountThatSharesCash(string $way): int
+    {
+        if ($way === 'oto') {
+            return (int) OtoAccount::forceCreate(['public_key' => 'made-up', 'name' => 'Made up', 'country' => 'EG', 'environment' => 'test', 'enabled' => true, 'settings' => ['cod_verified' => true]])->id;
+        }
+        $book = CarrierAccountBook::of('aramex');
+        $account = $book->open(name: 'Made up', branch: 'EG', environment: CarrierEnvironment::Live);
+        $book->save(id: $account->id, enabled: true, settings: ['cod_verified' => true]);
+
+        return (int) $account->id;
     }
 }

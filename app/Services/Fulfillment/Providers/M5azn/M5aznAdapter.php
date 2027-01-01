@@ -12,6 +12,7 @@ use App\Models\ProviderFulfillment;
 use App\Models\ProviderProductMapping;
 use App\Models\ProviderSyncState;
 use App\Services\Fulfillment\CatalogStagingService;
+use App\Services\Fulfillment\Contracts\NamesTheServiceOfItsGoods;
 use App\Services\Fulfillment\Contracts\ProviderAdapter;
 use App\Services\Fulfillment\Contracts\ReconcilesSubmissions;
 use App\Services\Fulfillment\Contracts\ServesOneAccount;
@@ -56,7 +57,7 @@ use Throwable;
  * It speaks for ONE seller account: the one `forAccount()` built it for, and the platform-wide one as the container builds it. Its settings, its
  * login, its field maps and its reading times are that account's, and what it reads is written on the products that account serves.
  */
-class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneAccount
+class M5aznAdapter implements NamesTheServiceOfItsGoods, ProviderAdapter, ReconcilesSubmissions, ServesOneAccount
 {
     private const STOCK_FRESH_HOURS = 6;
 
@@ -77,6 +78,16 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         private readonly M5aznOrderNumbers $numbers,
         private readonly M5aznParcelRules $rules,
     ) {
+    }
+
+    public function servicesOf(array $externalIds, ProviderConfig $account): array
+    {
+        return array_map(static fn (?M5aznSupply $supply): ?string => $supply?->value, M5aznSupply::ofItems($externalIds, $account));
+    }
+
+    public function mayBePaidAtTheDoor(?string $service): bool
+    {
+        return $service === M5aznSupply::OwnStock->value;
     }
 
     public function forAccount(ProviderAccount $account): self
