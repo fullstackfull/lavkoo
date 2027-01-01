@@ -4,12 +4,14 @@ namespace App\Services\Odoo\Matching;
 
 use App\Models\Odoo\Matching\MatchingClosing;
 use App\Models\Odoo\Matching\MatchingClosingItem;
+use App\Models\Odoo\Matching\MatchingItem;
 use App\Models\Odoo\Matching\MatchingStep;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Odoo\Data\OdooScope;
 use Carbon\CarbonImmutable;
 use HashContext;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 
 /** What was frozen, whether it is still what was frozen, and the first day anything may be booked on. */
 class ClosedMonths
@@ -32,6 +34,18 @@ class ClosedMonths
     public function isUntouched(MatchingClosing $closing): bool
     {
         return hash_equals($closing->digest, $this->digestOf($closing));
+    }
+
+    /** Whether an event of the month came, changed or went since it was frozen: what is approved is the month as it stands, not as it stood. What is not final yet is no reason. */
+    public function hasMovedSince(MatchingClosing $closing): bool
+    {
+        $frozen = MatchingClosingItem::query()->where('odoo_matching_closing_id', $closing->id);
+        $standing = MatchingItem::query()->withoutGlobalScopes()->where('odoo_scope_id', $closing->odoo_scope_id)
+            ->whereDate('happened_on', '>=', $closing->period_from->toDateString())->whereDate('happened_on', '<=', $closing->period_until->toDateString());
+        $isTheSame = static fn (Builder $query): Builder => $query->whereColumn('odoo_matching_items.event_key', 'odoo_matching_closing_items.event_key')->whereColumn('odoo_matching_items.mark', 'odoo_matching_closing_items.mark');
+
+        return (clone $standing)->where('is_pending', false)->whereNotExists($isTheSame(clone $frozen))->exists()
+            || (clone $frozen)->where('is_pending', false)->whereNotExists($isTheSame(clone $standing))->exists();
     }
 
     /** The later of the day itself and the day after every month that is approved here or locked in the books, as far as was read. */

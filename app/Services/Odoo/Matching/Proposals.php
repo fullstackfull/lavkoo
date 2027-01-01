@@ -116,7 +116,7 @@ class Proposals
             $refusal = match (true) {
                 $closing->state !== MatchingClosing::FROZEN => translate('this_result_was_answered_already'),
                 $closing->blockers !== [] => translate('a_month_with_open_differences_cannot_be_approved'),
-                !$this->closed->isUntouched($closing) => translate('the_frozen_result_is_not_what_was_frozen'),
+                !$this->closed->isUntouched($closing) || $this->closed->hasMovedSince($closing) => translate('the_frozen_result_is_not_what_was_frozen'),
                 default => null,
             };
             $refusal === null || throw new MatchingRefused($refusal);
@@ -264,7 +264,7 @@ class Proposals
     {
         $closing = MatchingClosing::query()->withoutGlobalScopes()->whereKey($proposal->asked['closing'])->lockForUpdate()->first();
 
-        return $closing === null || $closing->state !== MatchingClosing::ASKED || $closing->digest !== $proposal->mark || !$this->closed->isUntouched($closing);
+        return $closing === null || $closing->state !== MatchingClosing::ASKED || $closing->digest !== $proposal->mark || !$this->closed->isUntouched($closing) || $this->closed->hasMovedSince($closing);
     }
 
     private function markOf(int $scopeId, string $kind, string $event): ?string

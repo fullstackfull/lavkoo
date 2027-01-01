@@ -61,6 +61,31 @@ class AMonthIsFrozenTest extends MatchingTestCase
         $this->assertSame(['payout:1', 'payout:9'], MatchingStep::query()->where('what', 'came_late')->get()->map(static fn (MatchingStep $step): string => $step->after['event'])->sort()->values()->all());
     }
 
+    public function testADifferenceThatCameAfterTheFreezeKeepsTheMonthFromBeingApproved(): void
+    {
+        $this->itAgrees();
+        $closing = $this->freeze();
+        $proposal = $this->ask($closing);
+        $this->source->rows[1][1] = $this->row('odoo', 'payout:1', '90');
+        $this->compare();
+
+        $this->assertSame([ProposalState::Lapsed, MatchingClosing::FROZEN], [$this->answer($proposal)->state, $closing->refresh()->state]);
+        $this->assertRefused(fn () => $this->ask($closing));
+        $this->assertSame([['what' => 'differences_without_an_answer', 'count' => 1]], $this->freeze()->blockers);
+    }
+
+    public function testAnEventThatCameAfterTheFreezeKeepsTheMonthFromBeingApproved(): void
+    {
+        $this->itAgrees();
+        $closing = $this->freeze();
+        array_push($this->source->rows[1], $this->row('shop', 'payout:9', '12', day: '2027-04-02'));
+        $this->compare();
+        $this->assertSame(MatchingClosing::FROZEN, $closing->refresh()->state);
+        array_push($this->source->rows[1], $this->row('shop', 'payout:8', '12', day: '2027-03-30'));
+        $this->compare();
+        $this->assertRefused(fn () => $this->ask($closing));
+    }
+
     public function testAFrozenFigureThatWasChangedIsNotApproved(): void
     {
         $this->itAgrees();
