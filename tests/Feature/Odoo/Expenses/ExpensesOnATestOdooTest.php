@@ -10,6 +10,7 @@ use App\Enums\Expenses\SendingState;
 use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
 use App\Models\Odoo\OdooEvent;
+use App\Models\Odoo\OdooPolicy;
 use App\Models\SalesChannelAccount;
 use App\Models\ShopExpense;
 use App\Models\ShopExpensePayment;
@@ -117,7 +118,7 @@ class ExpensesOnATestOdooTest extends ExpensesTestCase
         $this->tellAndHear();
         $this->tellAndHear();
         $this->assertSame(['50.000000', PaymentState::Partial, MatchingState::Matched], [$expense->refresh()->open_amount, $expense->payment_state, $expense->matching_state], $this->reasons());
-        $this->assertSame(['70.000000'], ShopExpensePayment::query()->pluck('amount')->all());
+        $this->assertSame(['70.000000'], ShopExpensePayment::query()->where('expense_id', $expense->id)->pluck('amount')->all());
 
         // Odoo keeps the account of a plan in a column of that plan.
         $plan = 'x_plan' . $this->read('account.analytic.account', [['id', '=', $this->lab['analytic'][0]]], ['plan_id'])[0]->values['plan_id'][0] . '_id';
@@ -143,6 +144,40 @@ class ExpensesOnATestOdooTest extends ExpensesTestCase
         $this->assertSame(['own_account', '4', '44', $this->lab['employee']], [$kept->values['payment_mode'], $kept->values['tax_amount_currency'], $kept->values['total_amount_currency'], $kept->values['employee_id'][0]]);
         $this->assertEquals([(string) $this->lab['analytic'][0] => 75, (string) $this->lab['analytic'][1] => 25], $kept->values['analytic_distribution']);
         $this->assertNull(app(LinkBook::class)->remoteOf($this->scope, new LocalRef('expense', (string) $expense->id), 'account.move'));
+    }
+
+    public function test_two_expenses_repaid_by_one_receipt_are_each_closed_once(): void
+    {
+        $journal = $this->idOf('account.journal', [['type', '=', 'purchase']]);
+        $policy = OdooPolicy::query()->where('domain', OdooDomain::Expenses->value)->sole();
+        $policy->update(['settings' => ['read_journals' => [$journal]] + $policy->settings]);
+        // Odoo asks a person before it approves the same amount of the same day again, and this lab is used more than once.
+        $nets = ['30.' . random_int(10, 99), '12.' . random_int(10, 99)];
+        $total = bcadd($nets[0], $nets[1], 2);
+        $expenses = array_map(function (string $net): ShopExpense {
+            $expense = $this->approved(['category' => 'employee_claims', 'paid_by' => 'employee', 'employee_id' => self::SECOND_MAKER, 'net' => $net, 'tax_recoverable' => '0', 'document_number' => 'C-' . $net, 'issued_on' => today()->toDateString(), 'due_on' => null], by: self::SECOND_MAKER);
+            app(ExpenseSending::class)->send($expense, $this->admin(self::MANAGER));
+
+            return $expense;
+        }, $nets);
+        $this->tellAndHear();
+        $there = array_map(fn (ShopExpense $expense): int => app(LinkBook::class)->remoteOf($this->scope, new LocalRef('expense', (string) $expense->id), CreateEmployeeExpense::MODEL)->id, $expenses);
+        $receipt = $this->postTogether($there);
+
+        $states = fn (): array => array_map(static fn (ShopExpense $expense): array => [$expense->refresh()->posting_state, $expense->payment_state, $expense->matching_state, $expense->open_amount], $expenses);
+        $this->tellAndHear();
+        $this->assertSame([[PostingState::Posted, PaymentState::Unpaid, MatchingState::Matched, $nets[0] . '0000'], [PostingState::Posted, PaymentState::Unpaid, MatchingState::Matched, $nets[1] . '0000']], $states(), $this->reasons());
+
+        $this->payInOdoo($receipt, '20');
+        $this->tellAndHear();
+        $this->assertSame([[PostingState::Posted, PaymentState::Unpaid, MatchingState::NotMatched, $nets[0] . '0000'], [PostingState::Posted, PaymentState::Unpaid, MatchingState::NotMatched, $nets[1] . '0000']], $states(), $this->reasons());
+
+        $this->payInOdoo($receipt, bcsub($total, '20', 2));
+        $this->tellAndHear();
+        $this->tellAndHear();
+        $this->assertSame([[PostingState::Posted, PaymentState::Paid, MatchingState::Matched, '0.000000'], [PostingState::Posted, PaymentState::Paid, MatchingState::Matched, '0.000000']], $states(), $this->reasons());
+        $this->assertSame([$nets[0] . '0000', $nets[1] . '0000'], ShopExpensePayment::query()->whereIn('expense_id', array_column($expenses, 'id'))->orderBy('expense_id')->pluck('amount')->all());
+        $this->assertSame(0, ShopExpense::query()->where('source', ExpenseSource::Odoo->value)->where('total', $total)->count(), 'the receipt did not come in as a bill');
     }
 
     public function test_a_bill_the_accountant_wrote_comes_in_once_as_a_draft(): void
@@ -240,6 +275,27 @@ class ExpensesOnATestOdooTest extends ExpensesTestCase
         app(HearingRun::class)->run(evenIfNotDue: true);
     }
 
+    /** @param list<int> $expenses @return int the one receipt they stand on */
+    private function postTogether(array $expenses): int
+    {
+        if ((float) $this->lab['release'] >= 19) {
+            $this->act('hr.expense', 'action_submit', $expenses);
+            $this->act('hr.expense', 'action_approve', $expenses);
+            $context = ['active_ids' => $expenses, 'active_model' => 'hr.expense'];
+            $window = $this->act('hr.expense.post.wizard', 'create', [], ['accounting_date' => today()->toDateString()], $context)[0];
+            $this->act('hr.expense.post.wizard', 'action_post_entry', [$window], [], $context);
+        } else {
+            $sheet = $this->act('hr.expense.sheet', 'create', [], ['name' => 'Together', 'employee_id' => $this->lab['employee'], 'expense_line_ids' => [[6, 0, $expenses]]])[0];
+            foreach (['action_submit_sheet', 'action_approve_expense_sheets', 'action_sheet_move_' . ((float) $this->lab['release'] >= 18 ? 'post' : 'create')] as $step) {
+                $this->act('hr.expense.sheet', $step, [$sheet]);
+            }
+        }
+        $receipts = array_unique(array_map(static fn (RemoteRecord $line): int => $line->values['move_id'][0], $this->read('account.move.line', [['expense_id', 'in', $expenses]], ['move_id'])));
+        $this->assertCount(1, $receipts);
+
+        return reset($receipts);
+    }
+
     private function payInOdoo(int $bill, string $amount): void
     {
         $context = ['active_model' => 'account.move', 'active_ids' => [$bill]];
@@ -251,7 +307,9 @@ class ExpensesOnATestOdooTest extends ExpensesTestCase
     private function act(string $model, string $method, array $ids, array $values = [], array $context = []): array
     {
         $answer = app(Line::class)->call($this->account->id, fn (OdooClient $client, SalesChannelAccount $account) => $client->change($account, $model, $method, $ids, $values, ['allowed_company_ids' => [$this->scope->companyId]] + $context));
-        $this->assertTrue($answer->ok(), $model . '.' . $method . ' ' . json_encode($answer->fault ?? null));
+        $fault = (string) json_encode($answer->fault ?? null);
+        // 17 and 18 cannot put "nothing" into words over XML-RPC: the step is done and the answer is a fault.
+        $this->assertTrue($answer->ok() || str_contains($fault, 'cannot marshal None'), $model . '.' . $method . ' ' . $fault);
 
         return $answer->ids();
     }
