@@ -13,9 +13,9 @@ class ChannelStatementLine extends Model
 {
     protected $table = 'channel_statement_lines';
 
-    protected $fillable = ['statement_id', 'source_id', 'line', 'kind', 'tax_of', 'label', 'order_reference', 'package_reference', 'item_reference', 'sku', 'fulfilled_by', 'funded_by', 'currency', 'amount', 'tax_inside', 'happened_on', 'in_force', 'alike_key', 'may_repeat', 'decided_by', 'decided_at'];
+    protected $fillable = ['statement_id', 'source_id', 'line', 'kind', 'tax_of', 'label', 'order_reference', 'package_reference', 'item_reference', 'sku', 'fulfilled_by', 'funded_by', 'currency', 'amount', 'tax_inside', 'original_currency', 'original_amount', 'provider_rate', 'happened_on', 'in_force', 'alike_key', 'may_repeat', 'decided_by', 'decided_at'];
 
-    protected $casts = ['statement_id' => 'integer', 'source_id' => 'integer', 'line' => 'integer', 'kind' => MovementKind::class, 'tax_of' => MovementKind::class, 'amount' => 'decimal:6', 'tax_inside' => 'decimal:6', 'happened_on' => 'date', 'may_repeat' => 'boolean', 'decided_at' => 'datetime'];
+    protected $casts = ['statement_id' => 'integer', 'source_id' => 'integer', 'line' => 'integer', 'kind' => MovementKind::class, 'tax_of' => MovementKind::class, 'amount' => 'decimal:6', 'tax_inside' => 'decimal:6', 'original_amount' => 'decimal:6', 'provider_rate' => 'decimal:10', 'happened_on' => 'date', 'may_repeat' => 'boolean', 'decided_at' => 'datetime'];
 
     protected static function booted(): void
     {

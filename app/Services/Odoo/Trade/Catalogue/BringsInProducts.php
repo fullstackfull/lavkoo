@@ -8,7 +8,6 @@ use App\Models\Category;
 use App\Models\Color;
 use App\Models\Product;
 use App\Services\Catalog\ProductCodeScope;
-use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
@@ -95,7 +94,7 @@ final readonly class BringsInProducts
             addedBy: 'admin', ownerId: $this->door->number(scope: $scope, domain: OdooDomain::Catalogue, setting: 'products_belong_to') ?? 1, shopId: 0, country: $country,
             code: $draft['code'] ?? $this->products->getUniqueProductSKUCode(country: $country),
         );
-        $weight = RemoteValue::text(record: $template, field: 'weight_uom_name') === 'kg' ? RemoteValue::amount(record: $template, field: 'weight') : null;
+        $weight = RemoteValue::text(record: $template, field: 'weight_uom_name') === ProductFacts::UNIT_OF_WEIGHT ? $this->templates->weightOf(scope: $scope, template: $template) : null;
         $product = new Product();
         $product->forceFill([
             ...$row,
