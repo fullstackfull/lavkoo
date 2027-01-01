@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Scopes\OneMarketsSettingsRowScope;
+use App\Services\Markets\DayOfTheMarket;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontMarketRows;
 use Carbon\Carbon;
@@ -106,6 +107,14 @@ class AddFundBonusCategories extends Model
         return $rows->applies($this->getTable())
             ? $rows->narrow($query, $this->getTable(), $money->countryInForce() ?? $rows->defaultCountry())
             : $query->when($money->currencyCodeInForce() !== null, static fn (Builder $query): Builder => $query->whereRaw('1 = 0'));
+    }
+
+    /** Those of today, by the day of the market whose money is in force. */
+    public function scopeOfToday(Builder $query): Builder
+    {
+        $today = DayOfTheMarket::todayIn(app(StorefrontCurrency::class)->countryInForce());
+
+        return $query->whereDate('start_date_time', '<=', $today)->whereDate('end_date_time', '>=', $today);
     }
 
     public function scopeActive($query)

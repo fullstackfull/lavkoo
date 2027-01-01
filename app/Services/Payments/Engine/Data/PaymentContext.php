@@ -24,6 +24,7 @@ final readonly class PaymentContext
         public PaymentChannel $channel,
         public ?string $deliverTo = null,
         public ?string $gateway = null,
+        public ?ChosenWay $way = null,
     ) {
     }
 

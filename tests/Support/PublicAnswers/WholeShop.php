@@ -66,7 +66,7 @@ final class WholeShop
         'payment_attempts.raised' => 'not_carried_out', 'payment_attempt_events.attempt_id' => 'an-attempt',
         'payment_attempt_refunds.attempt_id' => 'an-attempt', 'payment_attempt_refunds.state' => 'refused', 'payment_settings_versions.state' => 'discarded',
         'order_fulfillments.status' => 'delivered', 'provider_fulfillments.status' => 'delivered', 'provider_fulfillments.provider' => 'delivery_syria',
-        'sellers.app_language' => 'en', 'payment_follow_ups.payment_id' => 'a-payment-that-waits-for-a-person',
+        'sellers.app_language' => 'en', 'payment_follow_ups.payment_id' => 'a-payment-that-waits-for-a-person', 'payment_notices.payment_gateway_account_id' => 1,
         // The settlement of a gateway: each row belongs to the first of the rows it needs.
         'payment_settlement_profiles.merchant_account_id' => 1, 'payment_settlement_profiles.state' => 'draft', 'payment_settlement_profiles.time_zone' => 'Asia/Dubai',
         'payment_settlement_profiles.books' => null, 'payment_settlement_profiles.tolerances' => null, 'payment_settlement_profiles.settled_currency' => 'AED',

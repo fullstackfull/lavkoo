@@ -8,10 +8,12 @@ use App\Http\Requests\Admin\Storefront\NewMarketRequest;
 use App\Http\Requests\Admin\Storefront\StorefrontDefaultRequest;
 use App\Models\Market;
 use App\Services\Address\AddressCountry;
+use App\Services\Markets\CustomerEmailRule;
 use App\Services\Markets\Drafts\MarketDraftFile;
 use App\Services\Markets\MarketRegisterWriter;
 use App\Services\Markets\MarketSetup;
 use App\Services\Markets\NewMarketAmounts;
+use App\Services\Markets\UnitsOfTheCurrency;
 use App\Services\Markets\WhatAMarketNeeds;
 use App\Services\Storefront\StorefrontPermissionService;
 use App\Services\Storefront\StorefrontResolver;
@@ -31,6 +33,8 @@ class MarketRegisterController extends StorefrontAdminController
         private readonly MarketDraftFile $drafts,
         private readonly NewMarketAmounts $amounts,
         private readonly WhatAMarketNeeds $needs,
+        private readonly CustomerEmailRule $customerEmail,
+        private readonly UnitsOfTheCurrency $units,
     ) {
     }
 
@@ -83,10 +87,11 @@ class MarketRegisterController extends StorefrontAdminController
             'mayApproveTheLegalSide' => StorefrontPermissionService::canFor(permission: StorefrontPermissionService::LEGAL_APPROVE, country: $code),
             ...$this->choices(),
             ...match ($step) {
-                'money' => ['amounts' => $this->amounts->of($code)],
+                'money' => ['amounts' => $this->amounts->of($code), 'units' => $this->units->areTwoIn($code) ? ['prices' => $this->units->ofThePrices($code), 'partners' => $this->units->ofEachPartner($code), 'agree' => $this->units->agreeIn($code)] : null],
                 MarketSetup::REVIEW => ['needs' => $setup['is_shipped'] || $setup['is_retired'] ? [] : $this->needs->besidesTheOpening($code)],
                 'company_and_tax' => $this->setup->companyAndTaxOf(code: $code),
                 'payment_and_shipping' => $this->setup->paymentAndShippingOf(code: $code),
+                'language_and_places' => ['customerEmail' => $this->customerEmail->of($code)],
                 'theme' => ['theme' => $this->setup->themeOf(code: $code)],
                 'stock_prices_and_products' => $this->setup->stockAndProductsOf(code: $code),
                 default => [],

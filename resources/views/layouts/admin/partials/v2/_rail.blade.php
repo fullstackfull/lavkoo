@@ -1,4 +1,6 @@
 @php
+    use App\Services\Payments\Panel\PaymentPanelPermissionService;
+    use App\Services\Payments\Panel\PaymentPanelSwitch;
     use App\Utils\Helpers;
     $v2HasHome     = true;
     $v2HasCatalog  = Helpers::module_permission_check('catalog');
@@ -12,7 +14,8 @@
                      || Helpers::module_permission_check('system_settings')
                      || Helpers::module_permission_check('3rd_party_setup')
                      || Helpers::module_permission_check('themes_and_addons')
-                     || Helpers::module_permission_check('shop_features');
+                     || Helpers::module_permission_check('shop_features')
+                     || (PaymentPanelSwitch::isOn() && PaymentPanelPermissionService::canOpenThePages());
 @endphp
 
 <aside class="v2-rail">

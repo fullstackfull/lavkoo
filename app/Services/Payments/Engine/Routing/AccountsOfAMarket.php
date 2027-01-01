@@ -3,9 +3,11 @@
 namespace App\Services\Payments\Engine\Routing;
 
 use App\Models\PaymentAccountAssignment;
+use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Data\PaymentContext;
 use App\Services\Payments\Engine\EngineTables;
 use App\Services\Payments\Engine\Sellers\CollectionMandates;
+use App\Services\Payments\Engine\Settings\SettingsDocument;
 use DateTimeInterface;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Collection;
@@ -26,6 +28,34 @@ final class AccountsOfAMarket
         }
 
         return PaymentAccountAssignment::query()->where('market', $market)->with('account')->orderBy('id')->get()->groupBy('gateway');
+    }
+
+    /**
+     * The same of a document that is not in force. One that is stored already keeps its number, and an account is on or off as the document says.
+     *
+     * @param array{accounts: list<array<string, mixed>>, assignments: list<array<string, mixed>>} $document
+     * @return Collection<string, Collection<int, PaymentAccountAssignment>>
+     */
+    public function assignmentsAsWritten(array $document, string $market): Collection
+    {
+        if (!$this->tables->has('payment_account_assignments', 'payment_gateway_accounts')) {
+            return collect();
+        }
+
+        $rows = collect($document['assignments'])->where('market', $market);
+        $accounts = PaymentGatewayAccount::query()->findMany($rows->pluck('account_id')->unique())->keyBy('id');
+        $stored = PaymentAccountAssignment::query()->where('market', $market)->get()
+            ->mapWithKeys(static fn (PaymentAccountAssignment $one): array => [SettingsDocument::nameOf(row: $one->getAttributes(), key: SettingsDocument::ASSIGNMENT_KEY) => $one->id]);
+        foreach ($document['accounts'] as $written) {
+            $accounts->get($written['account_id'])?->setAttribute('status', $written['is_on']);
+        }
+
+        return $rows->map(static function (array $row) use ($accounts, $stored): PaymentAccountAssignment {
+            $assignment = new PaymentAccountAssignment($row);
+            $assignment->id = $stored->get(SettingsDocument::nameOf(row: $row, key: SettingsDocument::ASSIGNMENT_KEY));
+
+            return $assignment->setRelation('account', $accounts->get($row['account_id']));
+        })->groupBy('gateway');
     }
 
     /** @return list<int> accounts of another company that may collect for the one that sells */

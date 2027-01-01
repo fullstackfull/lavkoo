@@ -212,6 +212,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'storefront.wallet' => \App\Http\Middleware\EnsureWalletIsOpenInStorefront::class,
             // Names the way to pay a route takes (storefront.method:cash_on_delivery) and refuses it in a storefront that has switched it off (D2-V2).
             'storefront.method' => \App\Http\Middleware\EnsureStorefrontOffersPaymentMethod::class,
+            // Refuses an order or a payment of a customer whose e-mail is unknown, in a market that asks for one. No market does until the panel says so.
+            'storefront.email' => \App\Http\Middleware\EnsureTheCustomersEmailIsKnown::class,
             // Adopted by the admin screens that work on the products of one country, so their money is that country's (GCC-05).
             'money.market' => \App\Http\Middleware\ScopeMoneyToMarket::class,
             // Asks an employee to type their own password again before an action that changes who may do what (G-14). Off by default.

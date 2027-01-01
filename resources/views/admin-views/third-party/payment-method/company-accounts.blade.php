@@ -44,7 +44,7 @@
                                 </select>
                             </x-k.field>
                             <x-k.field :label="translate('gateway')" for="new-gateway-account-gateway" required>
-                                <select class="form-select" id="new-gateway-account-gateway" name="gateway" required>
+                                <select class="form-select" id="new-gateway-account-gateway" name="gateway" data-k-asks-for-keys required>
                                     @foreach ($gateways as $gateway)
                                         <option value="{{ $gateway }}" @selected(old('gateway') === $gateway)>{{ \App\Services\Payments\NameOfAGateway::shown(key: $gateway) }}</option>
                                     @endforeach
@@ -63,6 +63,7 @@
                             'formId' => 'new-gateway-account',
                             'label' => old('label'),
                             'held' => [],
+                            'ofGateway' => old('gateway', $gateways[0] ?? ''),
                         ])
                     </x-k.part>
                     <x-k.step-up id="new-gateway-account" action="credential_change" class="k-account-bench__sure" />

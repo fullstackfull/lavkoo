@@ -11,6 +11,7 @@ use App\Services\Payments\GatewayReferencesOfAPayment;
 use App\Services\Payments\GatewayReturnLog;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
+use App\Services\Payments\Gateways\TakesTheAccountOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\PendingRequest;
@@ -27,6 +28,7 @@ use Illuminate\Support\Str;
 class SslCommerzPaymentController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
+    use TakesTheAccountOfAPayment;
 
     /** The key this shop stores SSLCommerz's settings and its payments under. */
     private const GATEWAY = 'ssl_commerz';
@@ -59,27 +61,17 @@ class SslCommerzPaymentController extends Controller implements SaysWhatBecameOf
 
     public function __construct(PaymentRequest $payment, User $user)
     {
-        $config = $this->payment_config(self::GATEWAY, 'payment_config');
-        $values = null;
-        if (!is_null($config) && $config->mode == 'live') {
-            $values = json_decode($config->live_values);
-        } elseif (!is_null($config) && $config->mode == 'test') {
-            $values = json_decode($config->test_values);
-        }
+        $this->useTheSettingsOfTheShop();
 
-        // A configuration row whose mode is neither "live" nor "test" leaves the credential blob
-        // unread, and reading a property off it then throws — in the CONSTRUCTOR, which Laravel runs
-        // whenever it gathers this route's middleware. So one malformed settings row took down
-        // `route:list`, every page that enumerates routes, and this gateway's own endpoints. Guarded
-        // rather than assumed: an unusable configuration is a gateway that cannot take a payment,
-        // which is what the readiness check reports, not a fatal error.
-        if ($config && $values) {
-            $this->store_id = $values->store_id;
-            $this->store_password = $values->store_password;
-            $this->host = $config->mode == 'live' ? self::LIVE_HOST : self::SANDBOX_HOST;
-        }
         $this->payment = $payment;
         $this->user = $user;
+    }
+
+    private function useSettings(?object $values, string $mode): void
+    {
+        $this->store_id = $values->store_id ?? null;
+        $this->store_password = $values->store_password ?? null;
+        $this->host = $mode === 'live' ? self::LIVE_HOST : self::SANDBOX_HOST;
     }
 
     public function index(Request $request): JsonResponse|RedirectResponse
@@ -95,6 +87,10 @@ class SslCommerzPaymentController extends Controller implements SaysWhatBecameOf
         $data = $this->payment::where(['id' => $request['payment_id']])->where(['is_paid' => 0])->first();
         if (!isset($data)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
+        }
+
+        if (!$this->takesTheAccountOf(payment: $data)) {
+            return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
         }
 
         $payer_information = json_decode($data['payer_information']);
@@ -171,6 +167,10 @@ class SslCommerzPaymentController extends Controller implements SaysWhatBecameOf
             return redirect()->route('payment-fail');
         }
 
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return $this->payment_response($payment, $payment->is_paid ? ConcludesAGatewayReturn::SUCCESS : ConcludesAGatewayReturn::FAIL);
+        }
+
         $posted = GatewayAnswer::sentIn(request: $request);
         $signed = $this->signedFieldsOf(payment: $payment, posted: $posted);
         if ($payment->is_paid && $payment->transaction_id === $signed->text('tran_id')) {
@@ -196,6 +196,10 @@ class SslCommerzPaymentController extends Controller implements SaysWhatBecameOf
 
     public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
     {
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return GatewayTransactionState::unknown();
+        }
+
         return GatewayReferencesOfAPayment::theOneThatWasPaid(payment: $payment, ask: $this->stateOfTheOneStartedAs(...));
     }
 
@@ -224,6 +228,10 @@ class SslCommerzPaymentController extends Controller implements SaysWhatBecameOf
         $payment = $this->payment::where(['id' => $request['payment_id']])->first();
         if ($payment === null) {
             return redirect()->route('payment-fail');
+        }
+
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return $this->payment_response($payment, $payment->is_paid ? ConcludesAGatewayReturn::SUCCESS : ConcludesAGatewayReturn::FAIL);
         }
 
         $signed = $this->signedFieldsOf(payment: $payment, posted: GatewayAnswer::sentIn(request: $request));

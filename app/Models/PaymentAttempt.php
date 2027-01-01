@@ -51,6 +51,8 @@ class PaymentAttempt extends Model
         'heard_at' => 'datetime',
         'collected_at' => 'datetime',
         'carried_out_at' => 'datetime',
+        'ended_by' => 'integer',
+        'ended_at' => 'datetime',
     ];
 
     protected static function booted(): void

@@ -56,7 +56,35 @@ if (waysToPay) {
     $("#pay_offline_form").on("submit", (event) => { if (!event.originalEvent?.submitter) return; event.preventDefault(); checkoutFromPayment(); });
     window.addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });
     areTheTermsAccepted();
+    keepTheChoice();
     sayWhatIsPaid();
+}
+
+/* What the customer chose stands when the page is drawn anew, as long as it is still offered in this shop and this money. A page that names neither keeps nothing. */
+function keepTheChoice() {
+    const here = waysToPay.dataset?.lkPaysIn;
+    if (!here) return;
+    const place = "lk-way-to-pay:" + here;
+    try {
+        const before = sessionStorage.getItem(place), way = before && document.getElementById(before);
+        if (way && way.matches("[data-lk-way]") && !way.disabled) waysToPay.querySelectorAll("[data-lk-way]").forEach((one) => { one.checked = one === way; });
+        waysToPay.addEventListener("change", (event) => { if (event.target.matches("[data-lk-way]")) sessionStorage.setItem(place, event.target.id); });
+    } catch { /* A browser that keeps nothing shows what the shop chose. */ }
+}
+
+/* A payment that is still undecided: the shop is asked again, ever more seldom, and the page moves on only when the answer is known. */
+const paymentThatWaits = document.querySelector("[data-lk-pay-waits]");
+
+if (paymentThatWaits) {
+    const pauses = [4, 6, 10, 15, 20, 30, 30, 60, 60, 60, 60, 60];
+    const askAgain = () => {
+        const pause = pauses.shift();
+        if (pause) setTimeout(() => fetch(paymentThatWaits.dataset.lkPayWaits, { headers: { Accept: "application/json" }, cache: "no-store" })
+            .then((answer) => (answer.ok ? answer.json() : { state: "waiting" }))
+            .then(({ state }) => (state === "paid" || state === "not_paid" ? location.replace(paymentThatWaits.dataset.lkPayThen) : askAgain()))
+            .catch(askAgain), pause * 1000);
+    };
+    askAgain();
 }
 
 function checkoutFromPayment(button) {
