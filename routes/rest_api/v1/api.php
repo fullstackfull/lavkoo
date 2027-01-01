@@ -3,6 +3,7 @@
 use App\Http\Controllers\RestAPI\v1\GuestOrderController;
 use App\Http\Controllers\RestAPI\v1\SecondLookController;
 use App\Http\Controllers\Address\AddressCatalogController;
+use App\Http\Controllers\Address\AddressPlacesController;
 use App\Http\Controllers\RestAPI\v1\AppHealthController;
 use App\Http\Controllers\RestAPI\v1\AttributeController;
 use App\Http\Controllers\RestAPI\v1\ProfileController;
@@ -83,6 +84,11 @@ Route::get('/cash', function () {
     Route::group(['prefix' => 'address', 'middleware' => ['throttle:120,1,address-catalog-api']], function () {
         Route::get('regions', [AddressCatalogController::class, 'regions']);
         Route::get('cities', [AddressCatalogController::class, 'cities']);
+        Route::get('countries', [AddressPlacesController::class, 'countries']);
+        Route::get('form', [AddressPlacesController::class, 'form']);
+        Route::get('places', [AddressPlacesController::class, 'places']);
+        Route::get('places/{place}', [AddressPlacesController::class, 'place'])->whereNumber('place');
+        Route::post('missing-places', [AddressPlacesController::class, 'propose'])->middleware('throttle:6,1,address-missing-place-api');
     });
 
     /*
