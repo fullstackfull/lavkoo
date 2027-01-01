@@ -48,7 +48,7 @@ final class GovernedMarkets
     {
         $new = array_filter(
             array_keys($this->connectors->all()),
-            fn (string $gateway): bool => $this->connectors->connector($gateway) !== null && !isset(PaymentGatewayCatalog::startRoutes()[$gateway]),
+            fn (string $gateway): bool => $this->connectors->connector($gateway) !== null && (in_array($gateway, PaymentGatewayCatalog::ONLY_THROUGH_THE_ENGINE, true) || !isset(PaymentGatewayCatalog::startRoutes()[$gateway])),
         );
 
         return $new === [] ? [] : array_values(array_diff($new, app(BnplAdapters::class)->registered()));
