@@ -125,7 +125,7 @@ Three things Odoo itself needs:
 
 ## Questions for the owner
 
-Every answer is built and stands on the page "Your choices for the books", for each scope. The page proposes "our company sells them" for sellers and nothing else; nothing is in force until somebody saves it, and the writing each one touches waits until then.
+Every answer is built and stands on the page "Your choices for the books", for each scope. Each stands at "Not decided" until somebody chooses, so saving one answer decides no other. The writing each one touches waits until then; only the cost of goods goes on as it does today.
 
 1. A seller of the marketplace: does the company sell the goods itself, or as an agent for a commission?
 2. Points: is part of the sale put off until they are used, and at what worth?

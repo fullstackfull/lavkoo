@@ -47,7 +47,7 @@
 
                 <x-k.part :title="translate('odoo_choice_sellers')" :lead="translate('odoo_choice_sellers_help')">
                     <x-k.line :label="translate('odoo_choice_sellers_all')" for="seller_sales" :hint="$values['seller_sales'] === null ? translate('odoo_choice_nothing_saved_yet') : null">
-                        <select class="k-select" id="seller_sales" name="seller_sales">@foreach ($sellerWords as $choice => $word)<option value="{{ $choice }}" @selected(($kept('seller_sales') ?? 'principal') === $choice)>{{ translate($word) }}</option>@endforeach</select>
+                        <select class="k-select" id="seller_sales" name="seller_sales"><option value="">{{ translate('not_decided') }}</option>@foreach ($sellerWords as $choice => $word)<option value="{{ $choice }}" @selected($kept('seller_sales') === $choice)>{{ translate($word) }}</option>@endforeach</select>
                     </x-k.line>
                     @foreach ($ofSellers as $sellerId => $answer)
                         <x-k.line :label="($shops[$sellerId] ?? translate('seller')) . ' #' . $sellerId" :for="'of_seller_' . $sellerId">
