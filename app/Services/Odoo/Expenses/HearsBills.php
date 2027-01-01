@@ -4,8 +4,12 @@ namespace App\Services\Odoo\Expenses;
 
 use App\Enums\Expenses\ExpenseDocument;
 use App\Enums\Expenses\PostingState;
+use App\Enums\Odoo\InboundResult;
 use App\Enums\Odoo\OdooDomain;
 use App\Models\Supplier;
+use App\Services\Odoo\Contracts\LinkBook;
+use App\Services\Odoo\Contracts\PolicyBook;
+use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Expenses\Writes\CreateSupplierBill;
@@ -14,6 +18,20 @@ use App\Services\Odoo\Expenses\Writes\ExpenseWrite;
 /** The supplier bills and credit notes of the journals that were named as journals of expenses. The bills of the goods belong to the purchases and are not asked for. */
 final readonly class HearsBills extends TakesFromOdoo
 {
+    public function __construct(
+        ExpenseSettings $settings,
+        PolicyBook $policies,
+        LinkBook $links,
+        ReadsOdoo $odoo,
+        ExpenseBook $book,
+        ExpenseHistory $history,
+        ExpenseInOdoo $inOdoo,
+        EmployeeReceipts $receipts,
+        private HearsEmployeeExpenses $claims,
+    ) {
+        parent::__construct(settings: $settings, policies: $policies, links: $links, odoo: $odoo, book: $book, history: $history, inOdoo: $inOdoo, receipts: $receipts);
+    }
+
     public function model(): string
     {
         return CreateSupplierBill::MODEL;
@@ -32,6 +50,8 @@ final readonly class HearsBills extends TakesFromOdoo
         return [
             ['company_id', '=', $scope->companyId],
             ['move_type', 'in', ['in_invoice', 'in_refund', 'in_receipt']],
+            // What employees are owed is a document too, and its payment is heard nowhere else.
+            ...($this->receipts->areKnown(scope: $scope) ? ['|', ['line_ids.expense_id', '!=', false]] : []),
             ...($journals === [] ? [] : ['|', ['journal_id', 'in', $journals]]),
             ['invoice_origin', '=like', $this->inOdoo->beginningOfMarks(scope: $scope) . '%'],
         ];
@@ -42,18 +62,44 @@ final readonly class HearsBills extends TakesFromOdoo
         return ['account.move.line:move_id'];
     }
 
+    public function preview(OdooScope $scope, RemoteRecord $record): InboundResult
+    {
+        return $this->asExpenses(scope: $scope, record: $record, isReal: false) ?? parent::preview(scope: $scope, record: $record);
+    }
+
+    public function take(OdooScope $scope, RemoteRecord $record): InboundResult
+    {
+        return $this->asExpenses(scope: $scope, record: $record, isReal: true) ?? parent::take(scope: $scope, record: $record);
+    }
+
+    /** The receipt of employees is no bill of its own: each expense on it is looked at again. Null for a bill. */
+    private function asExpenses(OdooScope $scope, RemoteRecord $record, bool $isReal): ?InboundResult
+    {
+        $ids = $this->receipts->expensesOn(scope: $scope, document: $record->ref->id);
+        if ($ids === []) {
+            return null;
+        }
+        $results = [];
+        foreach ($this->odoo->all(scope: $scope, model: $this->claims->model(), where: [...$this->claims->where(scope: $scope), ['id', 'in', $ids]], fields: $this->claims->fields(scope: $scope)) as $expense) {
+            $results[] = $isReal ? $this->claims->take(scope: $scope, record: $expense) : $this->claims->preview(scope: $scope, record: $expense);
+        }
+        foreach ([InboundResult::Conflict, InboundResult::NeedsTying, InboundResult::Refused, InboundResult::Created, InboundResult::Updated, InboundResult::Unchanged] as $result) {
+            if (in_array($result, $results, true)) {
+                return $result;
+            }
+        }
+
+        return InboundResult::OutOfScope;
+    }
+
     protected function markOn(RemoteRecord $record): mixed
     {
         return $record->values['invoice_origin'] ?? null;
     }
 
-    protected function postingOf(RemoteRecord $record): PostingState
+    public function postingOf(RemoteRecord $record): PostingState
     {
-        return match ($record->values['state'] ?? null) {
-            'posted' => PostingState::Posted,
-            'cancel' => PostingState::Cancelled,
-            default => PostingState::NotPosted,
-        };
+        return EmployeeReceipts::postingOf(document: $record);
     }
 
     protected function dayOf(RemoteRecord $record): string
@@ -61,7 +107,7 @@ final readonly class HearsBills extends TakesFromOdoo
         return (string) ($record->values['invoice_date'] ?? '');
     }
 
-    protected function openOf(RemoteRecord $record): ?string
+    public function openOf(RemoteRecord $record): ?string
     {
         return isset($record->values['amount_residual']) ? (string) $record->values['amount_residual'] : null;
     }

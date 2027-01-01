@@ -202,7 +202,7 @@ def _shared():
     values['invoice_line_ids'][0][2].update({'tax_ids': [[6, 0, []]], 'analytic_distribution': {str(keys['analytic'][0]): 75, str(keys['analytic'][1]): 25}})
     bill = create(chief, 'account.move', values, in_north)
     chief.call('account.move', 'action_post', ids=[bill])
-    return look(chief, 'account.analytic.line', [['move_line_id.move_id', '=', bill]], ['amount', 'name'], order='id')
+    return look(chief, 'account.analytic.line', [['move_line_id.move_id', '=', bill]], ['account_id', 'x_plan2_id', 'amount', 'name'], order='id')
 
 
 def _bank_line(way, amount=720, words='LAB-BANK-1'):
@@ -694,6 +694,39 @@ def expenses():
     tell(topic, 'The documents it made', lambda: look(chief, 'account.move', [['line_ids.expense_id', '=', number]], ['name', 'move_type', 'state', 'amount_total', 'payment_state', 'partner_id']))
 
 
+def _done_in_silence(ask):
+    """17.0 and 18.0 do some things and cannot say so over XML-RPC; what has become of it is asked afterwards."""
+    try:
+        ask()
+    except Refused as refused:
+        if 'cannot marshal None' not in str(refused.said):
+            raise
+
+
+def _invoice_that_only_names_it():
+    order = plain_order(shop, [{'product_id': RED, 'product_uom_qty': 2, 'price_unit': 100}], in_north, client_order_ref='LAB-SO-UNTIED')
+    shop.call('sale.order', 'action_confirm', ids=[order], context=in_north)
+    values = {**invoice_values(reference='LAB-UNTIED'), 'invoice_origin': one(shop, 'sale.order', order, ['name'])['name']}
+    values['invoice_line_ids'][0][2]['product_id'] = RED
+    invoice = create(shop, 'account.move', values, in_north)
+    _done_in_silence(lambda: shop.call('account.move', 'action_post', ids=[invoice], context=in_north))
+    before = {**one(shop, 'sale.order', order, ['invoice_status', 'invoice_ids']), **one(shop, 'account.move', invoice, ['state'])}
+    _done_in_silence(lambda: _invoice_order(order))
+    after = one(shop, 'sale.order', order, ['invoice_status', 'invoice_ids'])
+    return [before['state'], before['invoice_status'], len(before['invoice_ids'])], [after['invoice_status'], len(after['invoice_ids'])]
+
+
+def the_journey():
+    topic = 'What an order on its way through the shop asks besides'
+    tell(topic, 'A confirmed order whose invoice names it in `invoice_origin` and not in `sale_line_ids`: the state of that invoice, the `invoice_status` of the order and how many invoices it knows; the same after somebody presses "Create invoice"', _invoice_that_only_names_it)
+    tell(topic, 'The unit of a product and the unit of its weight', lambda: (look(shop, 'uom.uom', [['name', '=', 'Units']], ['factor', 'rounding'])[0], one(shop, 'product.product', RED, ['uom_id', 'weight_uom_name'])))
+    north, gulf = keys['stock_locations']['north'], keys['stock_locations']['gulf']
+    tell(topic, '`child_of` over places: itself, one beside it, and the pieces that lie there', lambda: [
+        shop.call('stock.location', 'search_count', domain=[['id', '=', north], ['id', 'child_of', [north]]]), shop.call('stock.location', 'search_count', domain=[['id', '=', gulf], ['id', 'child_of', [north]]]),
+        len(look(shop, 'stock.quant', [['location_id', 'child_of', north], ['product_id', '=', RED]], ['id']))])
+    tell(topic, '`product_qty` of a movement beside `product_uom_qty`', lambda: {'the same' if move['product_qty'] == move['product_uom_qty'] else 'another' for move in look(shop, 'stock.move', [['product_id', '=', RED]], ['product_qty', 'product_uom_qty'])}.pop())
+
+
 def wire():
     topic = 'The way in: what is sent and what comes back'
     where = [['ref', '=', 'LAB-CUSTOMER']]
@@ -758,7 +791,7 @@ def wire():
         tell(topic, question, fault(*arguments))
 
 
-parts = {'wire': wire, 'failures': failures, 'invoices': invoices, 'orders': orders, 'dropship': dropship, 'valuation': valuation, 'references': references, 'dates': dates, 'rights': rights, 'expenses': expenses}
+parts = {'wire': wire, 'failures': failures, 'invoices': invoices, 'orders': orders, 'dropship': dropship, 'valuation': valuation, 'references': references, 'dates': dates, 'rights': rights, 'expenses': expenses, 'journey': the_journey}
 for name, part in parts.items():
     if only and name not in only:
         continue

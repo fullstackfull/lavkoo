@@ -61,6 +61,7 @@ final class FakeOdooLab
             'catalogue' => $this->person('catalogue', 'Lab integration that may keep goods', ['north', 'gulf']),
             'reader' => $this->person('reader', 'Lab reader of one company', ['north']),
         ];
+        $this->make('account.analytic.plan', ['name' => 'Project']);
         $plan = $this->make('account.analytic.plan', ['name' => 'Lab shops']);
         $shops = array_map(fn (string $name): int => $this->in('north', 'account.analytic.account', ['name' => $name, 'plan_id' => $plan]), ['Lab shop one', 'Lab shop two']);
         $this->db->set('res.company', $this->companies['north'], ['fiscalyear_lock_date' => self::CLOSED_UNTIL]);
@@ -96,7 +97,7 @@ final class FakeOdooLab
         }
         $own = $this->make('res.partner', ['name' => 'My Company', 'is_company' => true]);
         $this->db->add('res.company', ['name' => 'My Company', 'partner_id' => $own, 'currency_id' => $this->named('res.currency', 'USD'), 'country_id' => 1, 'active' => true, 'tax_calculation_rounding_method' => 'round_per_line', 'anglo_saxon_accounting' => false]);
-        $this->db->add('uom.uom', ['name' => 'Units', 'active' => true]);
+        $this->db->add('uom.uom', ['name' => 'Units', 'active' => true, ...($this->db->shape->major() < 19 ? ['factor' => 1.0, 'uom_type' => 'reference'] : ['relative_factor' => 1.0])]);
         foreach ($this->db->shape->major() >= 19 ? ['Goods', 'Expenses', 'Services'] : ['All', 'Saleable', 'Expenses'] as $number => $name) {
             $this->make('product.category', ['name' => $name] + ($this->db->shape->major() < 19 && $number > 0 ? ['parent_id' => 1] : []));
         }

@@ -4,6 +4,7 @@
     <x-k.way-to :href="route('admin.accounting.odoo.mapping.index', $books)" :open="Route::is('admin.accounting.odoo.mapping.index')">{{ translate('Odoo_Account_Mapping') }}</x-k.way-to>
     <x-k.way-to :href="route('admin.accounting.odoo.outbox.index', $books)" :open="Route::is('admin.accounting.odoo.outbox.index')">{{ translate('Odoo_Posting_Outbox') }}</x-k.way-to>
     <x-k.way-to :href="route('admin.accounting.odoo.reconciliation.index', $books)" :open="Route::is('admin.accounting.odoo.reconciliation.index')">{{ translate('Odoo_Three_Way_Reconciliation') }}</x-k.way-to>
+    <x-k.way-to :href="route('admin.accounting.odoo.matching.index')" :open="Route::is('admin.accounting.odoo.matching.*')">{{ translate('documents_and_matching') }}</x-k.way-to>
     @if (app(\App\Services\Odoo\Trade\Questions\TradeBoard::class)->scopes() !== [])
         <x-k.way-to :href="route('admin.accounting.odoo.trade.index')">{{ translate('odoo_trade_title') }}</x-k.way-to>
     @endif

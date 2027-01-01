@@ -25,10 +25,15 @@ enum MovementKind: string
     case Subscription = 'subscription';
     case Advertising = 'advertising';
     case Penalty = 'penalty';
+    case RefundFee = 'refund_fee';
+    case DisputeFee = 'dispute_fee';
+    case TransferFee = 'transfer_fee';
+    case ConversionFee = 'conversion_fee';
     case FeeTax = 'fee_tax';
     case TaxWithheld = 'tax_withheld';
     case Reimbursement = 'reimbursement';
     case Dispute = 'dispute';
+    case Adjustment = 'adjustment';
     case BroughtForward = 'brought_forward';
     case Hold = 'hold';
     case Release = 'release';
@@ -41,7 +46,7 @@ enum MovementKind: string
             self::Discount => MovementGroup::Discount,
             self::Refund => MovementGroup::Refund,
             self::FeeTax, self::TaxWithheld => MovementGroup::Tax,
-            self::Reimbursement, self::Dispute, self::BroughtForward => MovementGroup::Correction,
+            self::Reimbursement, self::Dispute, self::Adjustment, self::BroughtForward => MovementGroup::Correction,
             self::Hold, self::Release => MovementGroup::Held,
             self::Transfer => MovementGroup::Transfer,
             default => MovementGroup::Fee,
@@ -65,6 +70,11 @@ enum MovementKind: string
         return match ($this) {
             self::Commission => $source === SourceKind::Marketplace ? CostComponent::MarketplaceCommission : CostComponent::PaymentGateway,
             self::Instalment => CostComponent::PaymentGateway,
+            self::RefundFee, self::DisputeFee, self::TransferFee, self::ConversionFee => match ($source) {
+                SourceKind::Marketplace => CostComponent::MarketplaceServiceFee,
+                SourceKind::Gateway => CostComponent::PaymentGateway,
+                SourceKind::Carrier => CostComponent::CodCollection,
+            },
             self::Collection => $source === SourceKind::Gateway ? CostComponent::PaymentGateway : CostComponent::CodCollection,
             self::Shipping => $source === SourceKind::Marketplace ? CostComponent::MarketplaceShipping : CostComponent::Shipping,
             self::Fulfilment => $source === SourceKind::Marketplace ? CostComponent::FbaFulfillment : CostComponent::OrderProcessing,

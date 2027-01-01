@@ -19,10 +19,13 @@ use Closure;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
+use Tests\Support\Odoo\HearsAlone;
 
 /** Every change in Odoo is taken in once, whatever second it was written in and wherever a reading was cut off. */
 class HearingOdooTest extends OdooEngineTestCase
 {
+    use HearsAlone;
+
     /** @var list<int> */
     private array $taken = [];
 
@@ -79,7 +82,7 @@ class HearingOdooTest extends OdooEngineTestCase
                 return ($this->take)($record);
             }
         });
-        $this->app->tag(['test.hearer'], HearingRun::HEARERS);
+        $this->onlyHears('test.hearer');
         $this->travelTo('2027-07-10 08:00:00 UTC');
     }
 

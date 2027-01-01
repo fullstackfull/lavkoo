@@ -12,12 +12,15 @@ use App\Services\Odoo\Trade\RemoteValue;
 /** The same facts of an article from both sides, in one shape, so that they can be compared. A fact that cannot be compared is left out and never guessed. */
 final readonly class ProductFacts
 {
+    /** An Odoo that weighs in pounds is told and heard no weight. */
+    public const UNIT_OF_WEIGHT = 'kg';
+
     private const GRAMS_IN_A_KILO = '1000';
 
     /** Odoo keeps weights with two decimals as it comes, so ten grams is the least it can say. */
     private const GRAMS_ODOO_CAN_SAY = 10;
 
-    public function __construct(private LinkBook $links)
+    public function __construct(private LinkBook $links, private OdooTemplates $templates)
     {
     }
 
@@ -40,7 +43,7 @@ final readonly class ProductFacts
     }
 
     /** @return array<string, string|null> */
-    public function ofOdoo(RemoteRecord $template): array
+    public function ofOdoo(OdooScope $scope, RemoteRecord $template): array
     {
         $facts = [];
         if (RemoteValue::came(record: $template, field: 'name')) {
@@ -49,8 +52,8 @@ final readonly class ProductFacts
         if (RemoteValue::came(record: $template, field: 'categ_id')) {
             $facts['category'] = ($category = RemoteValue::id(record: $template, field: 'categ_id')) === null ? null : (string) $category;
         }
-        if (RemoteValue::text(record: $template, field: 'weight_uom_name') === 'kg' && ($kilos = RemoteValue::amount(record: $template, field: 'weight')) !== null) {
-            $facts['weight'] = bccomp($kilos, '0', 6) === 1 ? self::plain($kilos) : null;
+        if (RemoteValue::text(record: $template, field: 'weight_uom_name') === self::UNIT_OF_WEIGHT && ($kilos = $this->templates->weightOf(scope: $scope, template: $template)) !== null) {
+            $facts['weight'] = self::weight($kilos);
         }
         if (RemoteValue::came(record: $template, field: 'hs_code')) {
             $facts['customs_code'] = RemoteValue::text(record: $template, field: 'hs_code');
@@ -71,6 +74,12 @@ final readonly class ProductFacts
         }
 
         return $values;
+    }
+
+    /** Nought is how Odoo says that there is none. */
+    public static function weight(?string $kilos): ?string
+    {
+        return $kilos !== null && bccomp($kilos, '0', 6) === 1 ? self::plain($kilos) : null;
     }
 
     /** Whole grams, or null for a weight the shop has no figure for. */
