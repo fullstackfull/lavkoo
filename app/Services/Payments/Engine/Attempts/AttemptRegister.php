@@ -22,6 +22,7 @@ use App\Services\Payments\Engine\Data\ProviderAnswer;
 use App\Services\Payments\Engine\Data\RoutingDecision;
 use App\Services\Payments\Engine\Data\RoutingOffer;
 use App\Services\Payments\Engine\EngineTables;
+use App\Services\Payments\Engine\Routing\GatewayStops;
 use App\Services\Payments\PaymentFollowUps;
 use App\Services\Payments\SettlesAConfirmedPayment;
 use Brick\Math\BigDecimal;
@@ -56,6 +57,7 @@ final class AttemptRegister implements PaymentAttempts
         private readonly CarriesOutAPayment $carriesOut,
         private readonly PaymentFollowUps $followUps,
         private readonly EngineTables $tables,
+        private readonly GatewayStops $stops,
     ) {
     }
 
@@ -127,11 +129,41 @@ final class AttemptRegister implements PaymentAttempts
         return PaymentAttempt::query()->findOrFail($attemptId)->toAttempt();
     }
 
-    /** Marks it sent, once: whoever gets a yes calls the provider, and nobody else does. */
+    /**
+     * Marks it sent, once: whoever gets a yes calls the provider, and nobody else does. Two pages opened for one thing wait for each other here, and the
+     * second is not sent while the first may take the money. Nor is one whose goods were let go of, or whose gateway was stopped, since it was written.
+     */
     public function claimToSend(string $attemptId): bool
     {
-        return PaymentAttempt::query()->whereKey($attemptId)->where('state', PaymentState::CREATED)
-            ->update(['state' => PaymentState::SENT, 'sent_at' => now()]) === 1;
+        return DB::transaction(function () use ($attemptId): bool {
+            $others = $this->collected->hold(attempt: PaymentAttempt::query()->findOrFail($attemptId, ['id', 'subject']));
+            $attempt = $others->firstWhere('id', $attemptId);
+            if ($attempt->state !== PaymentState::CREATED
+                || $attempt->held_until?->isPast()
+                || $this->inTheWayOf(attempt: $attempt, others: $others) !== null
+                || isset($this->stops->standingIn(market: $attempt->market)[$attempt->gateway])) {
+                return false;
+            }
+
+            return $attempt->forceFill(['state' => PaymentState::SENT, 'sent_at' => now()])->save();
+        }, self::DEADLOCKS_TRIED_AGAIN);
+    }
+
+    /** What is known of the payment of an attempt: itself, or the other one for the same thing that it has to wait for. */
+    public function whatStandsFor(string $attemptId): Attempt
+    {
+        $attempt = PaymentAttempt::query()->findOrFail($attemptId);
+        $others = $attempt->subject === null ? collect() : PaymentAttempt::query()->where('subject', $attempt->subject)->get();
+
+        return (($attempt->state === PaymentState::CREATED ? $this->inTheWayOf(attempt: $attempt, others: $others) : null) ?? $attempt)->toAttempt();
+    }
+
+    /** @param Collection<int, PaymentAttempt> $others */
+    private function inTheWayOf(PaymentAttempt $attempt, Collection $others): ?PaymentAttempt
+    {
+        return $others->first(static fn (PaymentAttempt $other): bool => $other->id !== $attempt->id
+            && $other->carried_out_at === null
+            && in_array($other->state, self::NOBODY_PAYS_AGAIN, true));
     }
 
     /** The customer was sent to a gateway that runs on a controller of its own, and which says what became of the payment by its own door. */
