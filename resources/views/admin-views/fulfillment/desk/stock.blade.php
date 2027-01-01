@@ -45,6 +45,7 @@
                         <form method="POST" action="{{ $here->url('stock.compare') }}">@csrf<button class="k-btn k-btn--ghost k-btn--sm" type="submit">{{ translate('compare_with_the_whole_account') }}</button></form>
                     @endif
                 </x-slot:beside>
+                @if ($place->pattern->needsAContract())<x-k.facts :items="[[translate('goods_belong_to'), $desk->decided('goods_belong_to')]]" />@endif
                 @if ($goods->isEmpty())
                     <x-k.empty scene="rings_link" :title="translate('no_product_is_matched_yet')"><x-slot:action><x-k.button :href="$here->url('goods')">{{ translate('its_products') }}</x-k.button></x-slot:action></x-k.empty>
                 @else

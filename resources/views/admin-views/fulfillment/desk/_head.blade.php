@@ -1,5 +1,5 @@
 @php $tabs = ['places' => 'its_places', 'goods' => 'its_products', 'stock' => 'its_stock', 'money' => 'its_money']; @endphp
-<x-k.page-header :title="$here->carrier->label()" :subtitle="translate('goods_stock_and_money_of_this_carrier')" :back="route('admin.fulfillment-providers.index')">
+<x-k.page-header :title="$here->carrier->label()" :subtitle="translate('goods_stock_and_money_of_this_carrier')" :back="$here->back()">
     @isset($actions)
         <x-slot:actions>{{ $actions }}</x-slot:actions>
     @endisset

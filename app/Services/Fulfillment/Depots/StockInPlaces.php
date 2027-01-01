@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class StockInPlaces
 {
-    public const KEY_OF_A_PROMISE = 'carrier-place:%d:line:%d';
+    public const KEY_OF_A_PROMISE = 'carrier-place:%d:parcel:%d:line:%d';
 
     private const AT_A_TIME = 50;
 
@@ -172,22 +172,28 @@ class StockInPlaces
     {
         $standing = InventoryReservation::query()->where('location_id', $place->inventory_location_id)->where('product_id', $productId)->where('variant_key', $variantKey)
             ->where('state', InventoryReservation::RESERVED)->where('reservation_key', 'like', 'carrier-place:%')->pluck('quantity', 'reservation_key');
-        $parcels = $standing->isEmpty() ? collect() : DB::table('provider_fulfillment_items as lines')->leftJoin('provider_fulfillments as parcels', 'parcels.id', '=', 'lines.provider_fulfillment_id')
-            ->join('orders', 'orders.id', '=', 'lines.order_id')->whereIn('lines.order_detail_id', $standing->keys()->map(self::lineOf(...)))
-            ->get(['lines.order_detail_id', 'lines.status as line', 'parcels.shipped_at', 'parcels.status as parcel', 'parcels.delivered_at', 'orders.order_status'])->keyBy('order_detail_id');
+        $parcels = $standing->isEmpty() ? collect() : DB::table('provider_fulfillments as parcels')->join('orders', 'orders.id', '=', 'parcels.order_id')
+            ->whereIn('parcels.id', $standing->keys()->map(static fn (string $key): int => self::namedIn($key)['parcel'])->unique())
+            ->get(['parcels.id', 'parcels.shipped_at', 'parcels.status', 'parcels.delivered_at', 'orders.order_status'])->keyBy('id');
+        $cancelledLines = DB::table('provider_fulfillment_items')->whereIn('provider_fulfillment_id', $parcels->keys())->where('status', 'cancelled')->get(['provider_fulfillment_id', 'order_detail_id'])
+            ->keyBy(static fn (object $line): string => $line->provider_fulfillment_id . ':' . $line->order_detail_id);
 
-        return $standing->map(static function (int $units, string $key) use ($parcels): ?array {
-            $parcel = $parcels->get(self::lineOf($key));
+        return $standing->map(static function (int $units, string $key) use ($parcels, $cancelledLines): ?array {
+            ['parcel' => $id, 'line' => $line] = self::namedIn($key);
+            $parcel = $parcels->get($id);
             $left = $parcel?->shipped_at ?? $parcel?->delivered_at;
-            $isCancelled = $parcel !== null && ($parcel->line === 'cancelled' || $parcel->parcel === 'cancelled' || in_array($parcel->order_status, ['canceled', 'failed'], true));
+            $isCancelled = $parcel !== null && ($cancelledLines->has($id . ':' . $line) || $parcel->status === 'cancelled' || in_array($parcel->order_status, ['canceled', 'failed'], true));
 
             return $left === null && !$isCancelled ? null : ['key' => $key, 'units' => $units, 'left' => $left === null ? null : Carbon::parse($left)];
         })->filter()->values();
     }
 
-    private static function lineOf(string $key): int
+    /** @return array{parcel: int, line: int} */
+    private static function namedIn(string $key): array
     {
-        return (int) substr((string) strrchr($key, ':'), 1);
+        [, , , $parcel, , $line] = explode(':', $key);
+
+        return ['parcel' => (int) $parcel, 'line' => (int) $line];
     }
 
     private function comingIn(CarrierPlace $place, int $productId, string $variantKey): int
@@ -233,19 +239,15 @@ class StockInPlaces
             return 0;
         }
 
-        return (int) DB::table('return_shipments')->join('inventory_reservations as promises', static fn ($join) => $join
-            ->on('promises.reservation_key', '=', DB::raw(self::keyInSql($place->id))))
-            ->where('promises.location_id', $place->inventory_location_id)->where('promises.product_id', $productId)->where('promises.variant_key', $variantKey)
-            ->whereIn('return_shipments.status', $statuses)
-            ->when($since !== null, static fn ($query) => $query->where('return_shipments.received_at', '>', $since))
-            ->sum('return_shipments.qty');
-    }
+        // A line that went out in two parcels has two promises here, and what comes back of it is counted once.
+        $lines = InventoryReservation::query()->where('location_id', $place->inventory_location_id)->where('product_id', $productId)->where('variant_key', $variantKey)
+            ->where('reservation_key', 'like', 'carrier-place:' . $place->id . ':%')
+            ->whereIn('order_id', DB::table('return_shipments')->select('order_id')->whereIn('status', $statuses))
+            ->pluck('reservation_key')->map(static fn (string $key): int => self::namedIn($key)['line'])->unique();
 
-    private static function keyInSql(int $placeId): string
-    {
-        $head = sprintf("'carrier-place:%d:line:'", $placeId);
-
-        return DB::connection()->getDriverName() === 'sqlite' ? $head . ' || return_shipments.order_details_id' : 'CONCAT(' . $head . ', return_shipments.order_details_id)';
+        return $lines->isEmpty() ? 0 : (int) DB::table('return_shipments')->whereIn('order_details_id', $lines)->whereIn('status', $statuses)
+            ->when($since !== null, static fn ($query) => $query->where('received_at', '>', $since))
+            ->sum('qty');
     }
 
     /** @param array{sku: string, on_hand: ?int, forecasted: ?int} $row */

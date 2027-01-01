@@ -23,7 +23,7 @@ class CostsOfACarrier
 {
     public const SOURCE = 'carrier_wallet';
 
-    public function __construct(private readonly CostLedger $ledger, private readonly FxConverter $rates)
+    public function __construct(private readonly CostLedger $ledger, private readonly FxConverter $rates, private readonly CarrierDesks $desks)
     {
     }
 
@@ -82,7 +82,7 @@ class CostsOfACarrier
             periodDate: $day, source: self::SOURCE,
             identity: 'wallet:' . hash('sha256', $lines->map(static fn (CarrierMoneyLine $line): string => implode(':', [$line->external_key, $line->kind, Money::of($line->amount)->toStorage()]))->implode('|')),
             serviceRef: 'wallet:' . $first->currency, orderId: (int) $parcel->order_id, providerFulfillmentId: (int) $parcel->id, provider: $parcel->provider,
-            externalReference: (string) $lines->last()->external_key, calcInputs: ['lines' => $lines->pluck('external_key')->all()], occurredAt: $day,
+            externalReference: (string) $lines->last()->external_key, calcInputs: array_filter(['lines' => $lines->pluck('external_key')->all(), 'tax_in_charges' => $this->desks->of($parcel->provider, CarrierDesks::accountKeyOf($parcel))->tax_in_charges]), occurredAt: $day,
             fxRate: $inBooks['rate'] ?? null, baseAmount: $inBooks['amount'] ?? null, baseCurrency: $inBooks === null ? null : $this->rates->baseCurrency(), retiresEstimates: true,
         ));
 

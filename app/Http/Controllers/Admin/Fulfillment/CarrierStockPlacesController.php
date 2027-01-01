@@ -33,6 +33,7 @@ class CarrierStockPlacesController extends CarrierDeskController
             'here' => $here,
             'desk' => $here->desk,
             'places' => CarrierPlace::query()->ofAccount($here->provider(), $here->accountKey())->with('warehouse')->orderByDesc('is_active')->orderBy('name')->get(),
+            'knownPlaces' => $this->desks->parcels($here->provider())?->placesOf($here->accountKey()) ?? [],
             'warehouses' => Schema::hasTable('warehouses') ? Warehouse::query()->orderBy('name')->get(['id', 'name']) : collect(),
         ]);
     }
@@ -42,11 +43,11 @@ class CarrierStockPlacesController extends CarrierDeskController
         $here = DeskOfThePage::in($request);
         $said = $request->validate(array_fill_keys(CarrierDesk::SWITCHES, ['boolean']) + [
             'owner' => ['required', Rule::enum(OwnerOfTheCount::class)], 'money_currency' => ['nullable', 'string', 'regex:/^[A-Z]{3}$/'],
-        ]);
+        ] + array_map(static fn (array $answers): array => ['nullable', Rule::in($answers)], CarrierDesk::DECISIONS));
 
         return $this->done(function () use ($here, $request, $said): string {
             $switches = array_combine(CarrierDesk::SWITCHES, array_map($request->boolean(...), CarrierDesk::SWITCHES));
-            $this->desks->save($here->provider(), $here->accountKey(), $switches + ['owner' => $said['owner'], 'money_currency' => $said['money_currency'] ?? null], by: auth('admin')->id());
+            $this->desks->save($here->provider(), $here->accountKey(), $switches + array_intersect_key($said, CarrierDesk::DECISIONS) + ['owner' => $said['owner'], 'money_currency' => $said['money_currency'] ?? null], by: auth('admin')->id());
 
             return translate('it_is_written_down');
         });
