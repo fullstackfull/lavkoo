@@ -94,6 +94,30 @@ final readonly class CarrierPlacesList
     }
 
     /**
+     * A page of what the carrier lists, by a part of its name or its number, or under one of its own places.
+     *
+     * @return Collection<int, ProviderCity>
+     */
+    public function look(?string $text = null, ?string $level = null, ?string $under = null, int $after = 0, int $limit = 25): Collection
+    {
+        $text = trim((string) $text);
+        if ($text !== '') {
+            $this->keyWhatHasNoKeyYet();
+        }
+        $key = PlaceNames::wide($text);
+
+        return $this->live($level)->where('id', '>', $after)
+            ->when($text !== '', static fn (Builder $query) => $query->where(static function (Builder $any) use ($text, $key): void {
+                $any->where('external_id', $text)->orWhere('external_ref', $text);
+                if ($key !== '') {
+                    $any->orWhere('key_ar', 'like', $key . '%')->orWhere('key_en', 'like', $key . '%');
+                }
+            }))
+            ->when($under !== null, static fn (Builder $query) => $query->where('region_external_id', $under))
+            ->orderBy('id')->limit($limit)->get();
+    }
+
+    /**
      * @param list<string> $ids
      * @return Collection<string, ProviderCity>
      */

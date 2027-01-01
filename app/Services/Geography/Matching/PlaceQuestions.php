@@ -39,11 +39,7 @@ final readonly class PlaceQuestions
             return CarrierPlaceQuestion::query()->open()->where('scope_id', $scope->id)->count();
         }
 
-        $waiting = [];
-        foreach ($this->waiting->byPlace($scope) as $placeId => $orders) {
-            $waiting[$placeId] = $orders;
-        }
-        $waiting = $this->atTheLevel(scope: $scope, orders: $waiting);
+        $waiting = $this->ordersWaiting($scope);
 
         $seen = [];
         foreach ($this->neededIn(scope: $scope, waiting: $waiting) as $part) {
@@ -57,6 +53,12 @@ final readonly class PlaceQuestions
             ->each(static fn (CarrierPlaceQuestion $question) => $question->forceFill(['answered_at' => now(), 'orders_waiting' => 0])->save());
 
         return CarrierPlaceQuestion::query()->open()->where('scope_id', $scope->id)->count();
+    }
+
+    /** @return array<int, int> orders that stand still, by the place of the level the carrier needs */
+    public function ordersWaiting(CarrierPlaceScope $scope): array
+    {
+        return $this->atTheLevel(scope: $scope, orders: $this->waiting->byPlace($scope));
     }
 
     public function hasAWholeList(CarrierPlaceScope $scope): bool
@@ -170,10 +172,12 @@ final readonly class PlaceQuestions
     }
 
     /**
+     * The places somebody needs in this scope, each once.
+     *
      * @param array<int, int> $waiting
      * @return iterable<Collection<int, Place>>
      */
-    private function neededIn(CarrierPlaceScope $scope, array $waiting): iterable
+    public function neededIn(CarrierPlaceScope $scope, array $waiting): iterable
     {
         $done = [];
         foreach (array_chunk(array_keys($waiting), self::PART) as $ids) {

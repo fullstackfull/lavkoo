@@ -38,6 +38,12 @@ final readonly class PlaceDecisions
         return self::markOf(CarrierPlacesList::ofScope($scope)->links()->where('address_city_id', $placeId)->orderBy('id')->get());
     }
 
+    /** @param iterable<ProviderCityMapping> $links of one place */
+    public static function canBeUndone(iterable $links): bool
+    {
+        return collect($links)->contains(static fn (ProviderCityMapping $link): bool => array_key_exists(self::UNDO, $link->evidence ?? []));
+    }
+
     /** @param bool $replaces whether the link that stands may be taken away for it */
     public function approve(CarrierPlaceScope $scope, int $placeId, string $externalId, string $mark, Decider $by, bool $replaces = false, bool $keepsTheName = false): ProviderCityMapping
     {

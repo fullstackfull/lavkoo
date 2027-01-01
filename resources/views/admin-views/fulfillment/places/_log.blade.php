@@ -1,0 +1,14 @@
+{{-- What was linked, held, decided and taken back, the newest first. --}}
+@if ($lines->isEmpty())
+    <x-k.empty scene="rings_link" :title="translate('places_nothing_was_decided_yet')" />
+@else
+    <x-k.story>
+        @foreach ($lines as $line)
+            @php($after = (array) $line->after)
+            <x-k.moment :name="translate('place_log_' . str_replace('.', '_', $line->action))" :when="$line->created_at?->diffForHumans()" icon="link" :state="str_ends_with($line->action, '.held') ? 'bad' : null">
+                <p class="k-diary__line"><span>{{ $line->actor_name ?: translate('places_by_itself') }}</span>@foreach (['address_city_id' => 'places_our_number', 'external_city_id' => 'places_their_number', 'name' => 'name', 'carrier' => 'places_carrier', 'country' => 'country', 'approved' => 'places_how_many', 'held' => 'places_how_many'] as $field => $says)@if (isset($after[$field]) && is_scalar($after[$field]) && $after[$field] !== '')<span>{{ translate($says) }}: <bdi>{{ $after[$field] }}</bdi></span>@endif @endforeach @if (isset($after['held_reason']))<span>{{ translate('place_held_' . $after['held_reason']) }}</span>@endif</p>
+            </x-k.moment>
+        @endforeach
+    </x-k.story>
+    {{ $lines->links() }}
+@endif

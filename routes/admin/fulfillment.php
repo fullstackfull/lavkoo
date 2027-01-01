@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\Fulfillment\CarrierPlacesController;
 use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
 use App\Http\Controllers\Admin\Shipping\CrossBorderPairController;
 use App\Http\Controllers\Admin\Shipping\CrossBorderRouteRateController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Middleware\EnsureFulfillmentMigrated;
+use App\Http\Middleware\OnlyWhileThePlacesAreWorkedWith;
 use App\Http\Middleware\OnlyWhileTheRouteRateScreenIsOpen;
 use Illuminate\Support\Facades\Route;
 
@@ -62,6 +64,16 @@ Route::group([
     // Recording (or withdrawing) the proof that the invoice number we send comes back in the order list; it calls no provider.
     Route::post('torod-point/invoice-round-trip', [IntegrationCenterController::class, 'confirmInvoiceRoundTrip'])->name('torod.invoice-round-trip.confirm');
     Route::post('torod-point/invoice-round-trip/withdraw', [IntegrationCenterController::class, 'withdrawInvoiceRoundTrip'])->name('torod.invoice-round-trip.withdraw');
+
+    // The places of the carriers and ours, in every scope that is worked with. Nothing here calls a carrier: a list is read by the background job.
+    Route::middleware(OnlyWhileThePlacesAreWorkedWith::class)->prefix('places')->as('places.')->group(function () {
+        Route::get('{tab?}', [CarrierPlacesController::class, 'index'])->whereIn('tab', CarrierPlacesController::TABS)->name('index');
+        Route::get('ours/search', [CarrierPlacesController::class, 'search'])->name('search');
+        Route::post('scopes', [CarrierPlacesController::class, 'open'])->name('open');
+        Route::post('scopes/{scope}/close', [CarrierPlacesController::class, 'close'])->whereNumber('scope')->name('close');
+        Route::post('scopes/{scope}/read', [CarrierPlacesController::class, 'read'])->whereNumber('scope')->middleware('throttle:6,1,carrier-places-read')->name('read');
+        Route::post('scopes/{scope}/decide', [CarrierPlacesController::class, 'decide'])->whereNumber('scope')->middleware('throttle:60,1,carrier-places-decide')->name('decide');
+    });
 
     Route::get('{provider}', [IntegrationCenterController::class, 'show'])->whereIn('provider', ['m5azn', 'torod-point'])->name('show');
     // A provider's credentials, and the secret its webhooks are signed with: each write asks again like every credential write of the panel (G-14).

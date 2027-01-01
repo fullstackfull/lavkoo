@@ -11,6 +11,7 @@ use App\Services\Catalogue\ProductFacts;
 use App\Services\Catalogue\ProductFilterChoices;
 use App\Services\Catalogue\ProductQuestions;
 use App\Services\Documents\LongSheets;
+use App\Services\Geography\Matching\CarrierPlacesSwitch;
 use App\Services\Commerce\CampaignCoupons;
 use App\Services\Coupon\CouponRedemption;
 use App\Services\Coupon\CouponSwitches;
@@ -290,6 +291,9 @@ final class FeatureRegistry
                 Need::database('integration_settings'),
                 Need::given(static fn (): bool => self::hasACarrier(), 'needs_a_key_of_the_shipping_company'),
             ], page: ['admin.fulfillment-providers.index']),
+            new Feature(key: 'carrier_places', group: 'connections', reach: [Feature::PANEL], switch: FeatureSwitch::setting(CarrierPlacesSwitch::SETTING), needs: [
+                Need::database('carrier_place_scopes'),
+            ], page: ['admin.fulfillment-providers.places.index'], here: true),
             new Feature(key: 'delivery_syria', group: 'connections', reach: [Feature::PANEL], switch: FeatureSwitch::statusIn('delivery_syria'), needs: [
                 Need::given(static fn (): bool => app(DeliverySyriaConfigService::class)->secretToken() !== '', 'needs_a_key_of_the_shipping_company'),
             ], page: ['admin.third-party.delivery-syria']),
