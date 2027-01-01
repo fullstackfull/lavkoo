@@ -23184,4 +23184,11 @@ return [
 	'feature_carrier_places' => 'Direcciones y correspondencia de envíos',
 	'feature_what_carrier_places' => 'Las ciudades de cada empresa de envíos se vinculan solas con las nuestras cuando es seguro, y solo se le pregunta el resto, una vez por lugar',
 	'task_reads_the_places_of_the_carriers' => 'Lee las ciudades de las empresas de envío',
+	'city_sync_full' => 'Completa',
+	'city_sync_partial' => 'Incompleta',
+	'city_sync_failed' => 'Falló',
+	'mapping_status_pending' => 'Por decidir',
+	'mapping_status_approved' => 'Aprobado',
+	'mapping_status_rejected' => 'Rechazado',
+	'mapping_status_retired' => 'Ya no se usa',
 ];

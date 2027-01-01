@@ -15857,4 +15857,11 @@ return [
 	'feature_carrier_places' => 'पते और शिपिंग मिलान',
 	'feature_what_carrier_places' => 'जहाँ पक्का हो वहाँ हर शिपिंग कंपनी के शहर अपने आप हमारे शहरों से जुड़ते हैं, बाकी हर जगह के लिए एक बार ही पूछा जाता है',
 	'task_reads_the_places_of_the_carriers' => 'शिपिंग कंपनियों के शहर पढ़ता है',
+	'city_sync_full' => 'पूरी',
+	'city_sync_partial' => 'अधूरी',
+	'city_sync_failed' => 'विफल',
+	'mapping_status_pending' => 'फ़ैसला बाकी',
+	'mapping_status_approved' => 'मंज़ूर',
+	'mapping_status_rejected' => 'अस्वीकृत',
+	'mapping_status_retired' => 'अब इस्तेमाल में नहीं',
 ];

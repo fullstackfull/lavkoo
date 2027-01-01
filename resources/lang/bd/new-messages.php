@@ -16006,4 +16006,11 @@ return [
 	'feature_carrier_places' => 'ঠিকানা ও শিপিং মিলানো',
 	'feature_what_carrier_places' => 'নিশ্চিত হলে প্রতিটি শিপিং কোম্পানির শহর নিজে থেকেই আমাদের শহরের সঙ্গে যুক্ত হয়, বাকিটা প্রতি স্থানে একবারই জিজ্ঞাসা করা হয়',
 	'task_reads_the_places_of_the_carriers' => 'শিপিং কোম্পানির শহর পড়ে',
+	'city_sync_full' => 'সম্পূর্ণ',
+	'city_sync_partial' => 'অসম্পূর্ণ',
+	'city_sync_failed' => 'ব্যর্থ',
+	'mapping_status_pending' => 'সিদ্ধান্তের অপেক্ষায়',
+	'mapping_status_approved' => 'অনুমোদিত',
+	'mapping_status_rejected' => 'প্রত্যাখ্যাত',
+	'mapping_status_retired' => 'আর ব্যবহৃত হয় না',
 ];

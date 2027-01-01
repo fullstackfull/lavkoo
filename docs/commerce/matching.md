@@ -58,7 +58,9 @@ These guards are red on this branch until their owner adds the lines:
 | `EveryColumnAddedToOurOwnTablesRollsBackTest::REACHES_OUR_OWN_TABLES` | `2027_09_02_100000_keep_what_a_carrier_lists.php` |
 | `StaffIntegrationRoutes` or `NOT_JUDGED_BY_A_RULE`; `StaffOrderInventory`; `GCC-14C-STAFF-COUNTRY-SCOPES.md` | `CarrierPlacesController`: counts the parcels waiting for a place; refused to a restricted employee |
 | `StaffJobInventory` | `ReadThePlacesOfACarrier`: one record, one scope; `geography:carrier-places` in the schedule, 68 entries |
-| `EveryScheduledCommandDeclaresItsMarketTest` | `geography:carrier-places`: every market, each scope by its own account and country |
+| `EveryScheduledCommandDeclaresItsMarketTest`, `EveryScheduledTaskDeclaresItsMarketTest` (64 and 70 entries), `TheClockRunsEachTaskAtItsHourTest` (`*/5 * * * *`) | `geography:carrier-places`: every market, each scope by its own account and country |
+| `EveryQueuedClassDeclaresItsMarketTest` | `ReadThePlacesOfACarrier`: the country of its scope |
+| `NoWordIsAskedForInASpellingNoTranslatorWroteTest::CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME` | 1406 in place of 1387: 19 keys made of our own codes, each proven to have its words by `EveryCodeHasItsWordsTest` |
 | `.github/workflows/ci.yml` and `scripts/ci/gate-chunks.txt` | `tests/Feature/Geography`, beside `tests/Feature/Address`, in the strict job as well |
 
 ## First step for whoever goes on
