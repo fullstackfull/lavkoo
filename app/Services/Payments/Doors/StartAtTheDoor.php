@@ -97,7 +97,7 @@ final readonly class StartAtTheDoor
     /** What a page shows for the rest of an order of its reader, or null while its market runs on its old settings. */
     public function waysOfTheOrder(Request $request, Order|array $order): ?OfferedWays
     {
-        $order = $order instanceof Order ? $order : (new Order())->newFromBuilder($order);
+        $order = $order instanceof Order ? $order : Order::hydrate([$order])->first();
 
         return $this->offeredFor(
             request: $request,
