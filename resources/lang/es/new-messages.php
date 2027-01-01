@@ -25087,4 +25087,8 @@ return [
 	'who_ships_this_parcel' => '¿Quién envía este paquete?',
 	'sent_by' => 'Empresa de envío',
 	'what_was_before' => 'Lo anterior',
+	'a_rule_asks_for_what_the_shop_does_not_record' => 'La regla «:rule» pide «:fact», que la tienda aún no registra.',
+	'the_shop_does_not_record_this_yet' => 'La tienda aún no registra esto.',
+	'nothing_says_that_this_company_takes_these_goods' => 'Nada indica que :account acepte estos artículos: :kinds.',
+	'write_down_its_clearance' => 'Anote lo que la empresa aceptó transportar.',
 ];

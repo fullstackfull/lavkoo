@@ -17760,4 +17760,8 @@ return [
 	'who_ships_this_parcel' => 'यह पार्सल कौन भेजेगा?',
 	'sent_by' => 'डिलीवरी कंपनी',
 	'what_was_before' => 'इससे पहले',
+	'a_rule_asks_for_what_the_shop_does_not_record' => 'नियम ":rule" में ":fact" माँगा गया है, जिसे दुकान अभी दर्ज नहीं करती।',
+	'the_shop_does_not_record_this_yet' => 'दुकान अभी इसे दर्ज नहीं करती।',
+	'nothing_says_that_this_company_takes_these_goods' => 'ऐसा कोई प्रमाण नहीं है कि :account यह सामान लेती है: :kinds।',
+	'write_down_its_clearance' => 'कंपनी ने क्या ले जाने की सहमति दी है, वह लिखें।',
 ];

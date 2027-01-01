@@ -35421,4 +35421,8 @@ return [
 	'who_ships_this_parcel' => 'من يشحن هذا الطرد؟',
 	'sent_by' => 'شركة التوصيل',
 	'what_was_before' => 'ما قبل ذلك',
+	'a_rule_asks_for_what_the_shop_does_not_record' => 'القاعدة «:rule» تسأل عن «:fact»، والمتجر لا يسجل ذلك بعد.',
+	'the_shop_does_not_record_this_yet' => 'المتجر لا يسجل هذا بعد.',
+	'nothing_says_that_this_company_takes_these_goods' => 'لا يوجد ما يثبت أن :account تقبل هذه البضاعة: :kinds.',
+	'write_down_its_clearance' => 'سجّل ما وافقت الشركة على نقله.',
 ];

@@ -17909,4 +17909,8 @@ return [
 	'who_ships_this_parcel' => 'এই পার্সেল কে পাঠাবে?',
 	'sent_by' => 'ডেলিভারি কোম্পানি',
 	'what_was_before' => 'এর আগে যা হয়েছে',
+	'a_rule_asks_for_what_the_shop_does_not_record' => '":rule" নিয়মটি ":fact" জানতে চায়, যা দোকান এখনো সংরক্ষণ করে না।',
+	'the_shop_does_not_record_this_yet' => 'দোকান এখনো এটি সংরক্ষণ করে না।',
+	'nothing_says_that_this_company_takes_these_goods' => ':account এই পণ্যগুলো নেয় এমন কোনো প্রমাণ নেই: :kinds।',
+	'write_down_its_clearance' => 'কোম্পানি কী বহন করতে রাজি হয়েছে তা লিখে রাখুন।',
 ];

@@ -28551,4 +28551,8 @@ return [
 	'sent_by' => 'Delivery company',
 	'Aramex' => 'Aramex',
 	'what_was_before' => 'What was before',
+	'a_rule_asks_for_what_the_shop_does_not_record' => 'The rule ":rule" asks for ":fact", which the shop does not record yet.',
+	'the_shop_does_not_record_this_yet' => 'The shop does not record this yet.',
+	'nothing_says_that_this_company_takes_these_goods' => 'Nothing says that :account takes these goods: :kinds.',
+	'write_down_its_clearance' => 'Write down what the company agreed to carry.',
 ];
