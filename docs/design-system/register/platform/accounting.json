@@ -73,6 +73,77 @@
         "state": "composed",
         "composed": "Two rings that close when the three books agree, the last months one press away beside them, the period in words that unfolds into its two days, and the lines that differ first."
     },
+    "resources/views/admin-views/accounting/odoo/taxes/file.blade.php": {
+        "name": "File",
+        "kind": "page",
+        "windows": [
+            "'tax-' . $ability"
+        ],
+        "forms": [
+            "admin.accounting.odoo.taxes.answers",
+            "admin.accounting.odoo.taxes.goods",
+            "admin.accounting.odoo.taxes.registration",
+            "admin.accounting.odoo.taxes.sending",
+            "admin.accounting.odoo.taxes.sending.rehearse",
+            "admin.accounting.odoo.taxes.switch"
+        ],
+        "tables": 1,
+        "fields": 18,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A company's rules on the three years around today, solid while they decide, hatched while approved and off, dotted while proposed; what waits for a person, the open list of the rules, and one sheet of what the company answers"
+    },
+    "resources/views/admin-views/accounting/odoo/taxes/nothing-yet.blade.php": {
+        "name": "Nothing yet",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Rings apart with what is missing before a tax file can begin"
+    },
+    "resources/views/admin-views/accounting/odoo/taxes/report.blade.php": {
+        "name": "Report",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.taxes.report"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The tax taken on sales above the tax paid and to be taken back, each as long as its share, for every currency; what is not decided stands before the sums"
+    },
+    "resources/views/admin-views/accounting/odoo/taxes/rule.blade.php": {
+        "name": "Rule",
+        "kind": "page",
+        "windows": [
+            "tax-approve",
+            "tax-turn"
+        ],
+        "forms": [
+            "admin.accounting.odoo.taxes.rule.approve",
+            "admin.accounting.odoo.taxes.rule.end",
+            "admin.accounting.odoo.taxes.rule.revise",
+            "admin.accounting.odoo.taxes.rule.save",
+            "admin.accounting.odoo.taxes.rule.switch",
+            "admin.accounting.odoo.taxes.rule.tie"
+        ],
+        "tables": 1,
+        "fields": 27,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rate of one rule large, its four steps from written to deciding with what is still missing before a person approves it, then the sheet of the rule with its tax in Odoo beside it"
+    },
+    "resources/views/admin-views/accounting/odoo/taxes/sources.blade.php": {
+        "name": "Sources",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.taxes.adopt",
+            "admin.accounting.odoo.taxes.sources.bring-in"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "One bar of how surely the sources were read, the proposed rules by their rate, and under each question what was found with its doubt"
+    },
     "resources/views/admin-views/accounting/odoo/trade/_conflict.blade.php": {
         "name": "Conflict",
         "kind": "answer",
