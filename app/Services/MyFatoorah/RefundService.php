@@ -66,7 +66,7 @@ class RefundService
     {
         $paymentId = (string) $attempt->payment_request_id;
 
-        return MyFatoorahRefund::query()->where('external_identifier', $this->refundReference($attempt, $idempotencyKey))->exists()
+        return $attempt->statusEnum() !== AttemptStatus::Paid || MyFatoorahRefund::query()->where('external_identifier', $this->refundReference($attempt, $idempotencyKey))->exists()
             ? new MaySendBack(paymentId: $paymentId)
             : $this->recorded->judge(
                 paymentId: $paymentId,
