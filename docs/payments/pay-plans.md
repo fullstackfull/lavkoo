@@ -14,7 +14,7 @@ company, no page, no answer and no list is another one.
 | A widget a provider demands and "hide" contradict each other: publishing is refused | built, tested with an invented demand; no connector states one yet (`DemandsItsWidget`) |
 | Logos | place to upload built; no file of a provider is in the repository, see below |
 | `gateway_image` in `storefront_pay_later_methods`, and a company in one list only | built, tested |
-| The customer app | next, see the page of the app |
+| The customer app: product page, product sheet, basket, comparison, one row for a company named twice | built, tested, on `claude/pay-plans` of `fullstackfull/lavkooapp`; not seen on a real phone |
 | A plan of a real provider | not tried: needs its test account |
 | Switch in a live shop | not switched on in production |
 
@@ -33,7 +33,7 @@ company, no page, no answer and no list is another one.
 | Address | |
 |---|---|
 | `GET /pay-plans/product/{id}`, `POST /pay-plans/basket` | the website, answer already drawn |
-| `GET /api/v1/pay-plans/product/{id}`, `POST /api/v1/pay-plans/basket` | the app, answer in figures and words |
+| `GET /api/v1/pay-plans/product/{id}`, `POST /api/v1/pay-plans/basket` | the app, answer in figures and words. `/api/v1/config` carries `pay_plans: {product, cart}` only where a shop shows them, and an app that does not find it asks nothing |
 | `admin/payments/plans`, `admin/payments/gateways/{gateway}/plans` | the panel |
 
 ## What it adds to a page

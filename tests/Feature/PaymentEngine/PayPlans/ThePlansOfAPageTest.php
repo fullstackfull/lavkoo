@@ -169,6 +169,15 @@ class ThePlansOfAPageTest extends TestCase
     }
 
     #[Test]
+    public function an_app_is_told_where_plans_stand_and_nothing_where_there_are_none(): void
+    {
+        $this->assertArrayNotHasKey('pay_plans', $this->getJson('/api/v1/config')->assertOk()->json());
+
+        $this->marketShows('SA', [self::GATEWAY => ['product' => true, 'cart' => false]]);
+        $this->assertSame(['product' => true, 'cart' => false], $this->getJson('/api/v1/config')->assertOk()->json('pay_plans'));
+    }
+
+    #[Test]
     public function the_preview_of_the_panel_draws_the_draft_with_the_part_of_the_website(): void
     {
         DB::table('business_settings')->updateOrInsert(['type' => PaymentPanelSwitch::SETTING], ['value' => '1']);
