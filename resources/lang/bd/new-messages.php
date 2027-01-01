@@ -15979,7 +15979,6 @@ return [
 	'make_it_a_draft_again' => 'আবার খসড়া করুন',
 	'merchant_account' => 'মার্চেন্ট অ্যাকাউন্ট',
 	'missing_reason_settlement_tariff_missing' => 'এই গেটওয়ের চার্জ কেউ অনুমোদন করেননি',
-	'needs_a_person' => 'একজনের দেখা দরকার',
 	'no_charge_here' => 'কোনো চার্জ নেই',
 	'no_merchant_account_is_kept_yet' => 'এখনও কোনো মার্চেন্ট অ্যাকাউন্ট নেই',
 	'no_payment_after_that_day_is_taken_under_these_rules' => 'সেদিনের পর কোনো পেমেন্ট এই নিয়মে নেওয়া হবে না।',
@@ -16135,7 +16134,6 @@ return [
 	'where_it_was_paid' => 'কোথায় পরিশোধ হয়েছে',
 	'write_new_rules' => 'নতুন নিয়ম লিখুন',
 	'rate_of_the_provider' => 'প্রদানকারীর হার',
-	'statement' => 'বিবরণী',
 	'state_of_the_money' => 'টাকা কোথায় আছে',
 	'rules_of_this_account' => 'এই অ্যাকাউন্টের নিয়ম',
 	'how_often_it_settles' => 'কত ঘন ঘন টাকা পাঠায়',
@@ -16257,4 +16255,7 @@ return [
 	'paymob_check_keys_of_another_region' => 'কীগুলো বেছে নেওয়া অঞ্চলের নয়',
 	'paymob_check_keys_of_another_environment' => 'পরীক্ষার কী ও আসল কী মিশে গেছে',
 	'paymob_check_integration_missing' => 'অন্তত একটি ইন্টিগ্রেশন নম্বর লিখুন',
+	'waits_for_somebody_to_look' => 'কারও দেখার অপেক্ষায়',
+	'statement_of_the_gateway' => 'প্রদানকারীর বিবরণী',
+	'what_odoo_has_of_it' => 'Odoo-তে',
 ];

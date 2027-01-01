@@ -37,8 +37,8 @@
                     <li>
                         <div class="k-settle__who">
                             <a href="{{ route('admin.payment-settlements.show', $item->id) }}"><b>{{ $item->order_id ? translate('order') . ' ' . $item->order_id : $item->kind->inWords() }}</b></a>
-                            <span>{{ $item->kind->inWords() }} · <time datetime="{{ $item->happened_on->toDateString() }}">{{ dateForItsReaders($item->happened_on, 'j M Y') }}</time></span>
-                            <small><bdi>{{ $item->account?->label }}</bdi> · {{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $item->market) }}</small>
+                            <span>{{ sideBySide([$item->kind->inWords(), dateForItsReaders($item->happened_on, 'j M Y')]) }}</span>
+                            <small>{{ sideBySide([$item->account?->label, \App\Services\Storefront\StorefrontChoice::nameOf(country: $item->market)]) }}</small>
                         </div>
                         <dl class="k-settle__figures">
                             <div><dt>{{ $item->kind->value === 'collected' ? translate('the_customer_paid') : translate('amount') }}</dt><dd class="k-num" dir="ltr">{{ amountWithCode($item->paid_amount, $item->paid_currency) }}</dd></div>

@@ -23071,7 +23071,6 @@ return [
 	'make_it_a_draft_again' => 'إعادتها إلى مسودة',
 	'merchant_account' => 'حساب التاجر',
 	'missing_reason_settlement_tariff_missing' => 'لم يعتمد أحد رسوم هذه البوابة بعد',
-	'needs_a_person' => 'يحتاج إلى مراجعة',
 	'no_charge_here' => 'لا يوجد رسم',
 	'no_merchant_account_is_kept_yet' => 'لا يوجد حساب تاجر بعد',
 	'no_payment_after_that_day_is_taken_under_these_rules' => 'لن تُطبق هذه القواعد على أي دفعة بعد ذلك اليوم.',
@@ -23227,7 +23226,6 @@ return [
 	'where_it_was_paid' => 'مكان الدفع',
 	'write_new_rules' => 'كتابة قواعد جديدة',
 	'rate_of_the_provider' => 'سعر مزود الدفع',
-	'statement' => 'كشف',
 	'state_of_the_money' => 'أين وصل المال',
 	'rules_of_this_account' => 'قواعد هذا الحساب',
 	'how_often_it_settles' => 'موعد التحويل',
@@ -23348,4 +23346,7 @@ return [
 	'paymob_check_keys_of_another_region' => 'المفاتيح من منطقة غير التي اخترتها',
 	'paymob_check_keys_of_another_environment' => 'اختلطت مفاتيح التجربة بمفاتيح التشغيل الحقيقي',
 	'paymob_check_integration_missing' => 'اكتب رقم تكامل واحدًا على الأقل',
+	'waits_for_somebody_to_look' => 'ينتظر من يراجعه',
+	'statement_of_the_gateway' => 'كشف مزود الدفع',
+	'what_odoo_has_of_it' => 'في Odoo',
 ];

@@ -15830,7 +15830,6 @@ return [
 	'make_it_a_draft_again' => 'फिर से मसौदा बनाएँ',
 	'merchant_account' => 'व्यापारी खाता',
 	'missing_reason_settlement_tariff_missing' => 'इस गेटवे का शुल्क किसी ने स्वीकृत नहीं किया',
-	'needs_a_person' => 'किसी व्यक्ति की ज़रूरत है',
 	'no_charge_here' => 'कोई शुल्क नहीं',
 	'no_merchant_account_is_kept_yet' => 'अभी कोई व्यापारी खाता नहीं है',
 	'no_payment_after_that_day_is_taken_under_these_rules' => 'उस दिन के बाद कोई भुगतान इन नियमों में नहीं आएगा।',
@@ -15986,7 +15985,6 @@ return [
 	'where_it_was_paid' => 'भुगतान कहाँ हुआ',
 	'write_new_rules' => 'नए नियम लिखें',
 	'rate_of_the_provider' => 'प्रदाता की दर',
-	'statement' => 'विवरण',
 	'state_of_the_money' => 'पैसा कहाँ पहुँचा',
 	'rules_of_this_account' => 'इस खाते के नियम',
 	'how_often_it_settles' => 'कितनी बार भुगतान भेजता है',
@@ -16108,4 +16106,7 @@ return [
 	'paymob_check_keys_of_another_region' => 'कुंजियाँ चुने गए क्षेत्र की नहीं हैं',
 	'paymob_check_keys_of_another_environment' => 'जाँच और असली कुंजियाँ मिल गई हैं',
 	'paymob_check_integration_missing' => 'कम से कम एक इंटीग्रेशन नंबर लिखें',
+	'waits_for_somebody_to_look' => 'किसी के देखने की प्रतीक्षा में',
+	'statement_of_the_gateway' => 'प्रदाता का विवरण',
+	'what_odoo_has_of_it' => 'Odoo में',
 ];

@@ -26638,7 +26638,6 @@ return [
 	'make_it_a_draft_again' => 'Make it a draft again',
 	'merchant_account' => 'Merchant account',
 	'missing_reason_settlement_tariff_missing' => 'Nobody approved what this gateway charges',
-	'needs_a_person' => 'Needs a person',
 	'no_charge_here' => 'No charge here',
 	'no_merchant_account_is_kept_yet' => 'No merchant account is here yet',
 	'no_payment_after_that_day_is_taken_under_these_rules' => 'No payment after that day is taken under these rules.',
@@ -26913,4 +26912,9 @@ return [
 	'paymob_check_keys_of_another_region' => 'The keys are of another region than the one chosen',
 	'paymob_check_keys_of_another_environment' => 'Test keys and live keys are mixed up',
 	'paymob_check_integration_missing' => 'Write at least one integration number',
+	'The_payment_method_field_is_required.' => 'The payment method field is required.',
+	'First_name_is_required' => 'First name is required',
+	'waits_for_somebody_to_look' => 'Waits for somebody to look',
+	'statement_of_the_gateway' => 'Statement of the provider',
+	'what_odoo_has_of_it' => 'In Odoo',
 ];

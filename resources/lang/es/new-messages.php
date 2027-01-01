@@ -23157,7 +23157,6 @@ return [
 	'make_it_a_draft_again' => 'Volver a borrador',
 	'merchant_account' => 'Cuenta de comercio',
 	'missing_reason_settlement_tariff_missing' => 'Nadie aprobó lo que cobra esta pasarela',
-	'needs_a_person' => 'Necesita a una persona',
 	'no_charge_here' => 'Sin cargo',
 	'no_merchant_account_is_kept_yet' => 'Aún no hay ninguna cuenta de comercio',
 	'no_payment_after_that_day_is_taken_under_these_rules' => 'Ningún pago posterior a ese día sigue estas reglas.',
@@ -23313,7 +23312,6 @@ return [
 	'where_it_was_paid' => 'Dónde se pagó',
 	'write_new_rules' => 'Escribir reglas nuevas',
 	'rate_of_the_provider' => 'Tipo del proveedor',
-	'statement' => 'Extracto',
 	'state_of_the_money' => 'Dónde está el dinero',
 	'rules_of_this_account' => 'Reglas de esta cuenta',
 	'how_often_it_settles' => 'Cada cuánto transfiere',
@@ -23435,4 +23433,7 @@ return [
 	'paymob_check_keys_of_another_region' => 'Las claves son de una región distinta de la elegida',
 	'paymob_check_keys_of_another_environment' => 'Se mezclaron claves de prueba y claves reales',
 	'paymob_check_integration_missing' => 'Escribe al menos un número de integración',
+	'waits_for_somebody_to_look' => 'Espera a que alguien lo revise',
+	'statement_of_the_gateway' => 'Extracto del proveedor',
+	'what_odoo_has_of_it' => 'En Odoo',
 ];
