@@ -7,6 +7,7 @@ use App\Services\Odoo\Documents\Data\PaidLine;
 use App\Services\Odoo\Documents\Data\PaidOrder;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\OperationalCosts\Support\Money;
+use App\Services\Orders\DiscountsOfAnOrder;
 use App\Services\Storefront\InvoiceNumberAllocator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -95,14 +96,12 @@ final class PaidOrderReader
      */
     private function parts(object $order, Collection $details, bool $isIncluded): Collection
     {
-        $goods = $details->map(static fn (object $detail): Money => Money::of($detail->price ?? 0)->times((int) $detail->qty)->minus($detail->discount ?? 0));
-        $ofTheOrder = Money::of($order->discount_amount ?? 0)->plus($order->extra_discount ?? 0)->plus($order->refer_and_earn_discount ?? 0);
+        $discounts = DiscountsOfAnOrder::of(order: $order, details: $details);
         $shipping = Money::of($order->shipping_cost ?? 0);
-        $onGoods = $ofTheOrder->min(Money::sum($goods))->max(Money::zero());
-        $shares = $goods->isEmpty() ? [] : $onGoods->allocate($goods->all());
-        $onShipping = $ofTheOrder->minus($onGoods);
+        $onShipping = $discounts->offTheDelivery;
 
-        $parts = $details->map(static function (object $detail, int $place) use ($goods, $shares, $isIncluded): array {
+        $parts = $details->map(static function (object $detail) use ($discounts, $isIncluded): array {
+            $share = $discounts->offTheLine(line: (int) $detail->id);
             $onTop = $isIncluded ? Money::zero() : Money::of($detail->tax ?? 0);
 
             return [
@@ -112,8 +111,8 @@ final class PaidOrderReader
                 'variant' => (string) ($detail->variant ?? ''),
                 'name' => (string) (json_decode((string) $detail->product_details, associative: true)['name'] ?? ''),
                 'quantity' => (int) $detail->qty,
-                'paid' => $goods[$place]->minus($shares[$place])->plus($onTop),
-                'discount' => Money::of($detail->discount ?? 0)->plus($shares[$place]),
+                'paid' => DiscountsOfAnOrder::costOf(line: $detail)->minus($share)->plus($onTop),
+                'discount' => Money::of($detail->discount ?? 0)->plus($share),
                 'tax' => $isIncluded ? Money::ofNullable($detail->included_tax ?? null) : $onTop,
             ];
         });

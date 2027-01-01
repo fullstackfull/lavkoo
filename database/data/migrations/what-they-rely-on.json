@@ -3073,6 +3073,17 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_07_03_100100_name_the_payment_odoo_keeps_units_for": {
+        "creates": [],
+        "adds": [
+            "attempt_id"
+        ],
+        "relies_on": {
+            "odoo_stock_holds": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_07_04_100000_create_the_odoo_documents": {
         "creates": [
             "odoo_documents"
@@ -3319,8 +3330,26 @@
         "creates": [
             "payment_gateway_abilities"
         ],
-        "adds": [],
-        "relies_on": {},
+        "adds": [
+            "gateway",
+            "country_code",
+            "region",
+            "version",
+            "order_countries",
+            "currencies",
+            "channels",
+            "products",
+            "protocol",
+            "source",
+            "proved_on",
+            "is_withdrawn",
+            "written_by"
+        ],
+        "relies_on": {
+            "payment_account_assignments": [],
+            "payment_attempts": [],
+            "payment_gateway_accounts": []
+        },
         "changes_structure": true,
         "may_add_nothing": null
     },
@@ -3373,6 +3402,15 @@
         "relies_on": {
             "payment_gateway_abilities": []
         },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_08_01_100960_let_two_people_decide_about_money_put_aside": {
+        "creates": [
+            "payment_attempt_decisions"
+        ],
+        "adds": [],
+        "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
     },
@@ -3724,6 +3762,24 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_09_10_130000_keep_who_brings_goods_back": {
+        "creates": [
+            "who_ships_returns"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_10_140000_keep_what_a_decided_parcel_costs": {
+        "creates": [
+            "who_ships_prices"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_09_11_100000_let_a_carrier_have_several_accounts_in_a_country": {
         "creates": [],
         "adds": [
@@ -3787,7 +3843,6 @@
         "creates": [
             "direct_pickups",
             "direct_parcels",
-            "direct_parcel_units",
             "direct_files",
             "direct_file_rows"
         ],
@@ -3854,6 +3909,17 @@
         ],
         "adds": [],
         "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_16_100000_let_a_bank_line_pay_the_transfer_of_a_carrier": {
+        "creates": [],
+        "adds": [
+            "carrier_cash_movement_id"
+        ],
+        "relies_on": {
+            "channel_bank_uses": []
+        },
         "changes_structure": true,
         "may_add_nothing": null
     }

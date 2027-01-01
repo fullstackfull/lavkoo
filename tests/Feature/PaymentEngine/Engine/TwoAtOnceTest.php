@@ -9,7 +9,10 @@ use App\Models\PaymentAttemptRefund;
 use App\Models\PaymentRequest;
 use App\Models\PaymentSettingsVersion;
 use App\Services\Payments\Engine\Attempts\AsksTheProvider;
+use App\Services\Payments\Engine\Attempts\AttemptRegister;
+use App\Services\Payments\Engine\Attempts\DecidesMoneyPutAside;
 use App\Services\Payments\Engine\Data\Attempt;
+use App\Services\Payments\Engine\Data\ProviderAnswer;
 use App\Services\Payments\Engine\Settings\SettingsVersions;
 use Tests\Support\Concurrency\ConcurrentRunner;
 
@@ -120,6 +123,21 @@ final class TwoAtOnceTest extends PaymentEngineTestCase
         self::assertSame([1], array_values(array_filter(array_column($reports, 'number'))));
         self::assertSame(2, count(array_filter(array_column($reports, 'stale'))));
         self::assertSame(1, PaymentSettingsVersion::query()->where('state', PaymentSettingsVersion::PUBLISHED)->count());
+    }
+
+    public function test_money_put_aside_that_several_people_agree_to_at_one_moment_is_carried_out_once(): void
+    {
+        $attempt = $this->aSentOne();
+        app(AttemptRegister::class)->hear($attempt->toAttempt(), new ProviderAnswer(state: PaymentState::COLLECTED, reference: $attempt->provider_reference, units: 10000));
+        $decision = app(DecidesMoneyPutAside::class)->thatItIsItsMoney(
+            attemptId: $attempt->id, reference: $attempt->provider_reference, amount: '100', currency: 'AED', evidence: 'The statement of the gateway', by: 1,
+        );
+
+        $reports = $this->atOnce('agree', array_map(static fn (int $by): array => ['decision' => $decision->id, 'by' => $by], range(2, 5)));
+
+        self::assertSame(1, $this->sum('carried_out', $reports));
+        self::assertSame(3, count(array_keys(array_column($reports, 'refusal'), 'this_was_decided_already', true)));
+        self::assertSame([PaymentState::COLLECTED, null], [$attempt->refresh()->state, $attempt->raised]);
     }
 
     private function aSentOne(?int $order = null, string $market = 'AE', string $currency = 'AED'): PaymentAttempt

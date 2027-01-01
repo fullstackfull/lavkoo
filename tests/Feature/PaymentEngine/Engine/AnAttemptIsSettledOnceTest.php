@@ -268,6 +268,37 @@ final class AnAttemptIsSettledOnceTest extends PaymentEngineTestCase
         $this->assertSettledOnce($attempt);
     }
 
+    public function test_news_about_a_payment_of_another_shop_on_a_shared_account_changes_nothing_here(): void
+    {
+        $account = $this->aShopThatCollects();
+        $ours = $this->started();
+
+        foreach ([['PAID-THERE', null], [null, '11111111-2222-4333-8444-555555555555'], ['PAID-THERE', '11111111-2222-4333-8444-555555555555']] as [$number, $order]) {
+            self::assertNull(app(AsksTheProvider::class)->hearANotice(account: $account, notice: new Notice(event: 'payment', eventId: null, providerReference: $number, ourReference: $order)));
+        }
+
+        self::assertSame(PaymentState::WAITING, $this->rowOf($ours)->state);
+        self::assertSame([], CountsWhatWasPaidFor::$times);
+        self::assertSame(1, PaymentRequest::query()->count());
+    }
+
+    public function test_one_number_given_in_a_trial_and_for_real_money_pays_for_each_its_own(): void
+    {
+        $this->aShopThatCollects();
+        $trial = $this->started();
+        $this->fake->provider->collect($trial->id);
+        app(AsksTheProvider::class)->read(attemptId: $trial->id);
+        $real = $this->started();
+        PaymentAttempt::query()->whereKey($real->id)->update(['environment' => 'live', 'provider_reference' => $trial->providerReference]);
+
+        app(AttemptRegister::class)->hear(app(AttemptRegister::class)->ofId($real->id), new ProviderAnswer(
+            state: PaymentState::COLLECTED, reference: $trial->providerReference, units: 10000, currency: 'AED', environment: 'live',
+        ));
+
+        self::assertSame([PaymentState::COLLECTED, PaymentState::COLLECTED], [$this->rowOf($trial)->state, $this->rowOf($real)->state]);
+        self::assertSame([$trial->paymentRequestId => 1, $real->paymentRequestId => 1], CountsWhatWasPaidFor::$times);
+    }
+
     public function test_one_number_of_two_merchants_settles_two_payments_and_of_one_gateway_only_one(): void
     {
         $provider = new FakeProvider();

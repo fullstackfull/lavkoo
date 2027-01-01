@@ -66,6 +66,7 @@ final class WholeShop
         'payment_account_ways.account_id' => 1, 'payment_account_ways.company_id' => 1,
         'payment_collection_mandates.account_id' => 1, 'payment_collection_mandates.selling_company_id' => 1, 'payment_attempts.state' => 'failed',
         'payment_attempts.raised' => 'not_carried_out', 'payment_attempt_events.attempt_id' => 'an-attempt',
+        'payment_attempt_decisions.attempt_id' => 'an-attempt', 'payment_attempt_decisions.based_on' => 'amount_not_told', 'payment_attempt_decisions.currency' => 'AED',
         'payment_attempt_refunds.attempt_id' => 'an-attempt', 'payment_attempt_refunds.state' => 'refused', 'payment_settings_versions.state' => 'discarded',
         'order_fulfillments.status' => 'delivered', 'provider_fulfillments.status' => 'delivered', 'provider_fulfillments.provider' => 'delivery_syria',
         'carrier_place_scopes.country' => 'SA', 'carrier_place_scopes.origin_country' => '',

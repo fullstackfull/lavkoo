@@ -10,6 +10,7 @@ use App\Services\Fulfillment\Depots\CarrierDesks;
 use App\Services\Fulfillment\Depots\CashPaidOver;
 use App\Services\Fulfillment\Depots\DeskOfThePage;
 use App\Services\Fulfillment\Depots\MoneyOfACarrier;
+use App\Services\Odoo\Channels\ChannelMoney;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class CarrierMoneyController extends CarrierDeskController
 
     private const MOST_DAYS = 92;
 
-    public function __construct(private readonly MoneyOfACarrier $money, private readonly CashPaidOver $cash)
+    public function __construct(private readonly MoneyOfACarrier $money, private readonly CashPaidOver $cash, private readonly ChannelMoney $bank)
     {
         $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
@@ -46,6 +47,7 @@ class CarrierMoneyController extends CarrierDeskController
             'movements' => $movements->map(fn (CarrierCashMovement $movement): array => [
                 'is' => $movement, 'due' => $this->cash->due($movement), 'difference' => $this->cash->difference($movement), 'isOpen' => $this->cash->isOpen($movement),
             ]),
+            'readsTheBank' => $this->bank->readsTheBank(),
             'stillHeld' => $this->cash->stillHeld($here->provider(), $here->accountKey(), $here->desk->money_currency),
         ]);
     }

@@ -233,13 +233,17 @@ class RefundController extends BaseController
         // be written may STOP the refund is the operator's choice and nothing else about this changes with it: `performMoneyAction()`.
         $decide = fn (): bool => DB::transaction(function () use (
             $request, $refund, $order, $orderDetails, $loyaltyPoint, $refundStatusService, $refundTransactionService, $markingPaid,
-            $isOnItsWay, $goesBackDigitally,
+            $isOnItsWay, $goesBackDigitally, $decision,
         ): bool {
             if (!$markingPaid->mayDecide(status: $request['refund_status'], refundId: $refund['id'], orderId: $refund['order_id'])) {
                 return false;
             }
             if (!$goesBackDigitally && $request['refund_status'] !== 'approved' && $isOnItsWay()) {
                 throw new ThisMoneyIsOnItsWay();
+            }
+            if (!$goesBackDigitally && $request['refund_status'] === 'refunded'
+                && $this->throughTheEngine->isMoreThanIsLeft(what: $decision, order: $order, stored: (float) $refund['amount'], isWrittenDown: true)) {
+                throw ThePaymentsCannotGiveThisBack::becauseTheGatewayWasAsked();
             }
 
             $refundStatusService->takeOutOfThePayments(request: $request, order: $order, refund: $refund);

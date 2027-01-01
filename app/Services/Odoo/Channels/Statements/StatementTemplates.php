@@ -146,6 +146,12 @@ final class StatementTemplates
         return array_column($templates, null, 'key');
     }
 
+    /** @return array<string, StatementTemplate> those a new source may have: the statements of a shipping company are taken on the page of its account */
+    public function toChooseFrom(): array
+    {
+        return array_filter($this->all(), static fn (StatementTemplate $template): bool => $template->kind !== SourceKind::Carrier);
+    }
+
     public function of(string $key): StatementTemplate
     {
         return $this->all()[$key] ?? $this->all()['any_marketplace'];

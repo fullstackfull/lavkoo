@@ -29,17 +29,23 @@ enum M5aznSupply: string
      */
     public static function ofParcel(ProviderFulfillment $parcel, ProviderConfig $account): Collection
     {
+        return collect(self::ofItems($parcel->items->map(static fn (ProviderFulfillmentItem $line): string => (string) $line->external_product_id)->all(), $account))->unique(strict: true)->values();
+    }
+
+    /**
+     * @param list<string> $externalIds
+     * @return array<string, self|null> by the item, null where nobody knows
+     */
+    public static function ofItems(array $externalIds, ProviderConfig $account): array
+    {
         $types = RowsOfAnAccount::narrow(ProviderCatalogItem::where('provider', $account->provider->code()), $account->listKey())
-            ->whereIn('external_id', $parcel->items->pluck('external_product_id')->unique())
+            ->whereIn('external_id', array_unique($externalIds))
             ->pluck('product_type', 'external_id');
 
-        return $parcel->items
-            ->map(static fn (ProviderFulfillmentItem $line): ?self => match ($types[$line->external_product_id] ?? null) {
-                null => null,
-                self::OWN_STOCK => self::OwnStock,
-                default => self::FromAbroad,
-            })
-            ->unique(strict: true)
-            ->values();
+        return collect($externalIds)->unique()->mapWithKeys(static fn (string $id): array => [$id => match ($types[$id] ?? null) {
+            null => null,
+            self::OWN_STOCK => self::OwnStock,
+            default => self::FromAbroad,
+        }])->all();
     }
 }

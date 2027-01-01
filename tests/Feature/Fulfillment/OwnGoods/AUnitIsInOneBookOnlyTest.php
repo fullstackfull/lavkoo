@@ -3,18 +3,16 @@
 namespace Tests\Feature\Fulfillment\OwnGoods;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
-use App\Models\DirectParcel;
-use App\Models\DirectParcelUnit;
+use App\Models\CarrierParcel;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\FulfillmentRouter;
 use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
 use App\Services\Fulfillment\Providers\Direct\DirectSchema;
-use App\Services\Fulfillment\Providers\Direct\DirectUnits;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Fulfillment\OpensDirectAccounts;
 
-/** OTO, Aramex with Mylerz, and every other company each write their parcels down in a book; what one holds is not free in another. */
+/** Aramex, Mylerz and every other company write their parcels down in one shared book; what one holds is not free for another. */
 class AUnitIsInOneBookOnlyTest extends OwnGoodsTestCase
 {
     use OpensDirectAccounts;
@@ -43,7 +41,10 @@ class AUnitIsInOneBookOnlyTest extends OwnGoodsTestCase
         config(['fulfillment.cod.allow_mixed' => true]);
         $this->assertSame(280.0, (float) $this->direct($order, $swift, [2 => 1])->cod_amount);
 
+        CarrierParcel::noteWhetherItMayBeThere($held->id, true);
         $held->forceFill(['status' => FulfillmentStatus::Cancelled])->save();
+        $this->assertSame(0, app(UnitsOfAnOrder::class)->linesOf($order)->first()->left, 'nobody knows whether Aramex has it');
+        CarrierParcel::noteWhetherItMayBeThere($held->id, false);
         $this->assertSame(1, app(UnitsOfAnOrder::class)->linesOf($order)->first()->left, 'a cancelled parcel gives its units back');
     }
 
@@ -52,7 +53,7 @@ class AUnitIsInOneBookOnlyTest extends OwnGoodsTestCase
         $order = $this->orderOf([1 => [2, 100.0]]);
         $this->direct($order, $this->carrierAccount(), [1 => 1]);
 
-        $this->assertSame([1, 1], [app(DirectUnits::class)->linesOf($order)->first()->left, app(UnitsOfAnOrder::class)->linesOf($order)->first()->left]);
+        $this->assertSame(1, app(config('fulfillment.providers.aramex.units_of_own_goods'))->linesOf($order)->first()->left);
     }
 
     private function heldByAramex(Order $order, int $product, float $worth, float $cash): ProviderFulfillment
@@ -60,12 +61,12 @@ class AUnitIsInOneBookOnlyTest extends OwnGoodsTestCase
         $account = $this->aramexAccount(open: self::everythingOfAramex(), settings: ['cod_verified' => true], roads: ['SA:SA'])->config;
         $shipment = app(FulfillmentRouter::class)->parcelOfOwnGoods($order, $account->provider, $account, 'made up', null);
         $shipment->forceFill(['status' => FulfillmentStatus::Submitted, 'cod_amount' => $cash, 'total_amount' => $worth])->save();
-        $parcel = DirectParcel::query()->forceCreate([
-            'provider_fulfillment_id' => $shipment->id, 'order_id' => $order->id, 'channel' => DirectParcel::DIRECT, 'provider' => 'aramex', 'account_id' => $account->accountId, 'environment' => 'test',
-            'carrier' => 'aramex', 'reference' => 'AX-1', 'place_code' => 'MAIN', 'origin_country' => 'SA', 'destination_country' => 'SA', 'city_word' => 'Riyadh', 'weight_kg' => 1,
+        DB::table('carrier_parcels')->insert([
+            'provider_fulfillment_id' => $shipment->id, 'order_id' => $order->id, 'provider' => 'aramex', 'account_key' => (string) $account->accountId, 'booking_reference' => 'AX-1', 'role' => 'delivery_inside',
+            'address_seal' => str_repeat('0', 64),
         ]);
-        DirectParcelUnit::query()->forceCreate([
-            'direct_parcel_id' => $parcel->id, 'provider_fulfillment_id' => $shipment->id, 'order_id' => $order->id, 'product_id' => $product, 'quantity' => 1, 'sku' => 'SKU', 'title' => 'made up', 'line_total' => $worth,
+        DB::table('carrier_parcel_units')->insert([
+            'provider_fulfillment_id' => $shipment->id, 'order_id' => $order->id, 'product_id' => $product, 'quantity' => 1, 'sku' => 'SKU', 'title' => 'made up', 'line_total' => $worth,
             'order_detail_id' => DB::table('order_details')->where('order_id', $order->id)->where('product_id', $product)->value('id'),
         ]);
 

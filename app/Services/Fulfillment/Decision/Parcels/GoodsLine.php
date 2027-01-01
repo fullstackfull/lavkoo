@@ -15,6 +15,8 @@ final readonly class GoodsLine
      * @param string|null $holder the company in whose store the product stands, as the product or the order line says it
      * @param int|null $accountId the account the order line was placed under
      * @param float $stored what the customer pays for the line, as the platform stores money
+     * @param list<int>|null $sizeMillimetres length, width and height of one piece
+     * @param list<string>|null $goodsKinds
      */
     public function __construct(
         public int $id,
@@ -27,7 +29,15 @@ final readonly class GoodsLine
         public bool $isPlaced,
         public float $stored,
         public string $variant = '',
+        public ?array $sizeMillimetres = null,
+        public ?array $goodsKinds = null,
     ) {
+    }
+
+    /** @param list<int>|null $sizeMillimetres @param list<string>|null $goodsKinds */
+    public function knowing(?array $sizeMillimetres, ?array $goodsKinds): self
+    {
+        return new self(...['sizeMillimetres' => $sizeMillimetres, 'goodsKinds' => $goodsKinds] + get_object_vars($this));
     }
 
     /** These many of its units. */
@@ -59,10 +69,17 @@ final readonly class GoodsLine
 
         return new LineAsked(
             productId: $this->productId(), quantity: $this->quantity, sku: $this->sku(), brandId: is_numeric($this->product->brand_id ?? null) ? (int) $this->product->brand_id : null,
-            categoryIds: $this->categoryIds(), weightGrams: (int) ($this->product->weight_grams ?? 0) > 0 ? (int) $this->product->weight_grams : null,
+            categoryIds: $this->categoryIds(), weightGrams: $this->weightGrams(),
+            sizeMillimetres: $this->sizeMillimetres, goodsKinds: $this->goodsKinds,
             value: $value === null ? null : (string) $value, stockKind: $place->stockKind($this->sellerId),
             suppliedFrom: $place->isSuppliedByHolder ? $place->from : null, orderLineId: $this->isPlaced ? $this->id : null,
         );
+    }
+
+    /** Of one piece; null where nobody wrote it down. */
+    public function weightGrams(): ?int
+    {
+        return (int) ($this->product->weight_grams ?? 0) > 0 ? (int) $this->product->weight_grams : null;
     }
 
     private function sku(): ?string
@@ -77,7 +94,7 @@ final readonly class GoodsLine
     }
 
     /** @return list<int> every level */
-    private function categoryIds(): array
+    public function categoryIds(): array
     {
         $listed = json_decode((string) ($this->product->category_ids ?? ''), true);
         $ids = array_map(static fn (mixed $one): int => (int) (is_array($one) ? ($one['id'] ?? 0) : $one), is_array($listed) ? $listed : []);

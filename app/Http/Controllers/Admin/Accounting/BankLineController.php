@@ -12,6 +12,7 @@ use App\Models\ChannelPayout;
 use App\Models\ChannelStatement;
 use App\Models\ChannelStatementFile;
 use App\Services\Odoo\Channels\Bank\BankBook;
+use App\Services\Odoo\Channels\Bank\TransfersOfCarriers;
 use App\Services\Odoo\Channels\ChannelMoney;
 use App\Services\Odoo\Channels\MovementKind;
 use App\Services\Odoo\Channels\NotTaken;
@@ -25,6 +26,9 @@ use Illuminate\Validation\Rule;
 class BankLineController extends Controller
 {
     private const A_PAGE = 30;
+
+    /** How the page names a transfer of a shipping company beside the payouts. */
+    private const OF_A_CARRIER = 'transfer-';
 
     public function __construct(private readonly ChannelMoney $switches, private readonly BankBook $book)
     {
@@ -61,11 +65,11 @@ class BankLineController extends Controller
         return redirect()->route('admin.accounting.odoo.settlements.bank.account', $account->id);
     }
 
-    public function account(Request $request, string $account): View
+    public function account(Request $request, string $account, TransfersOfCarriers $transfers): View
     {
         $this->isOpen();
         $account = ChannelBankAccount::query()->findOrFail($account);
-        $lines = $account->lines()->inForce()->with(['uses' => static fn ($uses) => $uses->standing()->with('payout'), 'account'])->orderByDesc('booked_on')->orderByDesc('id')->paginate(self::A_PAGE);
+        $lines = $account->lines()->inForce()->with(['uses' => static fn ($uses) => $uses->standing()->with(['payout', 'carrierTransfer']), 'account'])->orderByDesc('booked_on')->orderByDesc('id')->paginate(self::A_PAGE);
         $chosen = $request->filled('line') ? $account->lines()->inForce()->with('account')->findOrFail((int) $request->query('line')) : null;
 
         return view('admin-views.odoo.channels.bank-account', [
@@ -76,6 +80,7 @@ class BankLineController extends Controller
             'chosen' => $chosen,
             'chosenLeft' => $chosen === null ? null : $this->book->leftOf($chosen),
             'mayHavePaid' => $chosen === null ? collect() : $this->book->mayHavePaid($chosen),
+            'mayBe' => $chosen === null ? collect() : $transfers->mayBe($chosen),
             'statements' => $chosen === null ? collect() : ChannelStatement::query()->inForce()->where('currency', $chosen->currency)->whereHas('source', static fn ($source) => $source
                 ->where('legal_entity_id', $account->legal_entity_id)->where('storefront_country', $account->storefront_country))->with('source')->latest('period_until')->limit(self::A_PAGE)->get(),
         ]);
@@ -94,18 +99,27 @@ class BankLineController extends Controller
         return redirect()->route('admin.accounting.odoo.settlements.bank.account', $account->id);
     }
 
-    public function payout(Request $request, string $line): RedirectResponse
+    public function payout(Request $request, string $line, TransfersOfCarriers $transfers): RedirectResponse
     {
         $line = $this->lineOf($line);
         $money = ['nullable', 'numeric', 'decimal:0,3', 'gt:0', 'max:99999999999'];
         $told = $request->validate([
-            'payout' => ['required', 'integer'],
+            'payout' => ['required', 'regex:/^(transfer-)?\d{1,18}$/'],
             'amount' => $money,
             'settled' => $money,
             'bank_fee' => ['nullable', 'numeric', 'decimal:0,3', 'min:0', 'max:99999999999'],
             'rate' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0', 'max:1000000'],
             'exchanged_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
         ]);
+        if (str_starts_with((string) $told['payout'], self::OF_A_CARRIER)) {
+            return $this->does(fn () => $transfers->arrived(
+                line: $line,
+                transfer: (int) substr($told['payout'], strlen(self::OF_A_CARRIER)),
+                amount: isset($told['amount']) ? (string) $told['amount'] : null,
+                bankFee: isset($told['bank_fee']) ? (string) $told['bank_fee'] : null,
+                by: auth('admin')->id(),
+            ));
+        }
         $payout = ChannelPayout::query()->inForce()->findOrFail($told['payout']);
 
         return $this->does(fn () => $this->book->payout(line: $line, payout: $payout, told: array_map(static fn (mixed $value): ?string => $value === null ? null : (string) $value, array_diff_key($told, ['payout' => null, 'exchanged_on' => null]) + ['rate_day' => $told['exchanged_on'] ?? null]), by: auth('admin')->id()));

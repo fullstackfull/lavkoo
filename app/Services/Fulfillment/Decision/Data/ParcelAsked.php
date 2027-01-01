@@ -24,6 +24,7 @@ final readonly class ParcelAsked
      * @param CarbonInterface|null $at the moment it is asked for, now where it is not said
      * @param string|null $customerPays what the customer pays for the delivery of this parcel, in the currency of the parcel
      * @param string|null $reference what its decision is kept under, for a parcel of an order that is there
+     * @param AccountOfACompany|null $broughtBy the account the goods went out with, for goods that come back or are exchanged
      * @param string|null $clock the time zone the days and the last hour of a rule are read in
      */
     public function __construct(
@@ -46,6 +47,8 @@ final readonly class ParcelAsked
         public WhereABookingStands $booking = WhereABookingStands::NotBooked,
         public ?string $customerPays = null,
         public ?string $reference = null,
+        public ?AccountOfACompany $broughtBy = null,
+        public ?string $broughtByService = null,
     ) {
     }
 

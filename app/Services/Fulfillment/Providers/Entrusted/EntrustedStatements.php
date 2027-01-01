@@ -5,6 +5,7 @@ namespace App\Services\Fulfillment\Providers\Entrusted;
 use App\Models\EntrustedMoneyLine;
 use App\Models\EntrustedParcel;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Depots\CarrierDesks;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -22,7 +23,7 @@ class EntrustedStatements
 
     private const MOST_DECIMALS = 3;
 
-    public function __construct(private readonly EntrustedCompanies $companies)
+    public function __construct(private readonly EntrustedCompanies $companies, private readonly CarrierDesks $desks)
     {
     }
 
@@ -36,6 +37,9 @@ class EntrustedStatements
     {
         $account = $this->companies->whole($accountId) ?? throw EntrustedRefusal::because('provider_account_missing');
         EntrustedCompanies::mustReadFiles($account);
+        if ($this->desks->readsStatementsOf($account)) {
+            throw EntrustedRefusal::because('the_statements_of_this_account_are_read_at_its_desk');
+        }
         $seen = [];
         $lines = [];
         foreach (EntrustedSheet::rows($file, array_values(array_diff(self::COLUMNS, ['parcel_number'])), ['parcel_number']) as $at => $row) {

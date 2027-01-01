@@ -7,7 +7,7 @@ Branch `claude/pay-local-gateways`, from `claude/payments-base`. Nothing here is
 **Done**: the three connectors run through the payment engine from the choice of the account to the answer, with their simulators, the page of the MTN code, the words in seven languages, and the switch "whole amounts only" of the Paymera that stood before. Paymob settles by itself, is told the notification address of each account, and gives back a part or the whole through the refunds of the engine. A terminal of MTN is offered only for what its own coins can make. The gaps of Paymob in Egypt are filled in the connector: see [Paymob in Egypt: what was there and what was missing](#paymob-in-egypt-what-was-there-and-what-was-missing). Paymera and MTN Cash are started and read, and **the money they collect waits for a person**, for the reason under "Next", point 1.
 
 **Next**
-1. The engine settles only what the provider told with amount **and currency**, and a connector may not fill in a currency from our side. Neither Paymera nor MTN Cash is known to name one. Either their answers turn out to carry a currency (a test account shows it), or the engine learns to take the currency recorded for the terminal as proof. Until one of the two, every payment accepted there is "amount not told" on the list of payments to look at.
+1. The engine settles only what the provider told with amount **and currency**, and neither Paymera nor MTN Cash is known to name one. So each payment accepted there is put aside until one person writes what the provider's panel shows and another approves it ([engine.md](engine.md#money-put-aside)). Or the contract of the account says that its one currency is meant where an answer names none: a choice on the sheet of the contract, off at first, offered only where the contract holds exactly one currency, written with the password and, where the shop asks for it, a second person. It counts for payments begun after it. A test account shows whether the answers carry a currency after all.
 2. The kiosk stays closed at the first opening of Egypt (decision of 2027-01-01, below). The other ways do not wait for it.
 3. One test payment with each provider, in the order of [What waits for a test account](#what-waits-for-a-test-account).
 
@@ -153,7 +153,7 @@ All under `https://developers.paymob.com/paymob-docs`; in brackets the day each 
 | `terminal_id`, `token` | Paymera gives them with the contract | required |
 | `username` | for a terminal opened without a secret key | one of the two |
 | `secret_key`, `platform` | where Paymera gave a secret key, and the platform name that goes with it | one of the two |
-| `terminal_currency` | must be `SYP` | required |
+| `terminal_currency` | must be `SYP`; without it the account is not opened, not offered, and the panel says why | required |
 | `terminal_unit` | `whole`, once a test payment of 1500 was shown by Paymera as 1500 pounds | required |
 | `unit_proof` | the number of that payment at Paymera | required |
 

@@ -64,7 +64,7 @@ class SettlementController extends Controller
                 'held' => Money::sum($of->map(static fn (ChannelStatement $statement): Money => $figures[$statement->id]->held())),
                 'to_decide' => $of->sum(static fn (ChannelStatement $statement): int => $figures[$statement->id]->canBeApproved() ? 0 : 1),
             ]),
-            'templates' => $templates->all(),
+            'templates' => $templates->toChooseFrom(),
             'accounts' => SalesChannelAccount::query()->orderBy('name')->get(),
             'bankAccounts' => ChannelBankAccount::query()->orderBy('name')->get(),
             'countries' => $this->switches->countriesToChooseFrom(),

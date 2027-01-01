@@ -15,7 +15,9 @@ use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Fawry\FawryConnector;
 use Carbon\CarbonImmutable;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Tests\Feature\PaymentEngine\Engine\PaymentEngineTestCase;
 use Tests\Support\Payments\CountsWhatWasPaidFor;
 use Tests\Support\Payments\OpensLocalAccounts;
@@ -61,6 +63,35 @@ final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
         $this->assertSame(['125.50', 'EGP', '01001234567', 'PayAtFawry'], [$sent['body']['amount'], $sent['body']['currencyCode'], $sent['body']['customerMobile'], $sent['body']['paymentMethod']]);
         $this->assertArrayNotHasKey('customerName', $sent['body']);
         $this->assertArrayNotHasKey('customerProfileId', $sent['body']);
+    }
+
+    public function test_a_price_with_piastres_is_shown_and_asked_for_exactly(): void
+    {
+        $attempt = $this->started($this->aFawryAttempt(amount: 1250.50));
+
+        $this->assertStringContainsString('1,250.50', $this->comesBack($attempt)->assertOk()->getContent());
+        $this->assertSame(['1250.50', 'EGP'], [$this->fawry->asked[0]['body']['amount'], $this->fawry->asked[0]['body']['currencyCode']]);
+    }
+
+    public function test_no_key_and_no_phone_is_written_into_the_log(): void
+    {
+        $this->openTheDoorOfNotifications();
+        $logged = '';
+        Event::listen(MessageLogged::class, static function (MessageLogged $line) use (&$logged): void {
+            $logged .= $line->message . json_encode($line->context);
+        });
+        $lost = $this->aFawryAttempt();
+        $this->fawry->loseTheNextAnswer();
+        $this->started($lost);
+        $attempt = $this->started($this->aFawryAttempt());
+        $this->fawry->pays($attempt->id);
+        $this->isTold($this->fawry->notification($attempt->id, signedWith: 'another key'), $this->account);
+        $this->isTold($this->fawry->notification($attempt->id), $this->account);
+
+        $this->assertSame(PaymentState::COLLECTED, $this->rowOf($attempt)->state);
+        foreach (['made-up-key-one', '01001234567', '1001234567', 'Mona', 'mona@'] as $secret) {
+            $this->assertStringNotContainsString($secret, $logged);
+        }
     }
 
     public function test_a_page_opened_ten_times_shows_one_number(): void

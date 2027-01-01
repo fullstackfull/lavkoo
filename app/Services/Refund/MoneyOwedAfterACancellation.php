@@ -5,6 +5,7 @@ namespace App\Services\Refund;
 use App\Models\CancellationReturn;
 use App\Models\Order;
 use App\Services\AuditLogger;
+use App\Services\Payments\Doors\RefundsAtTheDesk;
 use App\Services\Settlement\MoneyHeldUntilDelivery;
 use App\Services\Staff\SensitiveAdminAction;
 use App\Services\Storefront\OrderStorefrontSnapshot;
@@ -48,6 +49,7 @@ final class MoneyOwedAfterACancellation
         private readonly CreditNotes $creditNotes,
         private readonly SensitiveAdminAction $sensitive,
         private readonly AuditLogger $audit,
+        private readonly RefundsAtTheDesk $throughTheEngine,
     ) {
     }
 
@@ -90,6 +92,9 @@ final class MoneyOwedAfterACancellation
             }
 
             $amount = $way === self::NOTHING_IS_OWED ? 0.0 : $this->owedOn($held);
+            if ($this->throughTheEngine->isMoreThanIsLeft(what: GivenBack::onCancellation($held->id), order: $held, stored: $amount, isWrittenDown: false)) {
+                return false;
+            }
             CancellationReturn::query()->create(['order_id' => $held->id, 'way' => $way, 'amount' => $amount, 'note' => $note, 'admin_id' => $by]);
 
             if ($amount > 0) {

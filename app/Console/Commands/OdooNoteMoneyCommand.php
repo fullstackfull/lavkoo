@@ -56,6 +56,10 @@ class OdooNoteMoneyCommand extends Command
                 ->whereNull('myfatoorah_refunds.order_id')->where('myfatoorah_refunds.updated_at', '>=', $since)->distinct()->pluck('order_payment_shares.order_id')
                 ->each(static fn (int|string $orderId) => $records->orderMoved(orderId: $orderId));
         }
+        if (Schema::hasTable('payment_attempt_refunds') && Schema::hasTable('payment_attempts')) {
+            DB::table('payment_attempt_refunds')->join('payment_attempts', 'payment_attempts.id', '=', 'payment_attempt_refunds.attempt_id')->where('payment_attempt_refunds.updated_at', '>=', $since)
+                ->distinct()->pluck('payment_attempts.payment_request_id')->each(static fn (string $paymentId) => $records->paymentMoved(paymentId: $paymentId));
+        }
         $dues->since(moment: $since);
         $tills->since(moment: $since);
         $entries->since(moment: $since);

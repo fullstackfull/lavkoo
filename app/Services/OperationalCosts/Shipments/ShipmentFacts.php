@@ -34,6 +34,7 @@ final readonly class ShipmentFacts
         public bool $cancelledAfterAcceptance,
         public bool $returned,
         public ?string $reference = null,
+        public ?int $companyAccountId = null,
     ) {
     }
 

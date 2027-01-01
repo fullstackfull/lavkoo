@@ -7,11 +7,8 @@ use App\Enums\Geography\PlaceService;
 use App\Models\DirectParcel;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Depots\NotDone;
 use App\Services\Fulfillment\Providers\Aramex\AramexAccount;
-use App\Services\Fulfillment\Providers\Aramex\AramexPlanner;
-use App\Services\Fulfillment\Providers\Direct\DirectParcelRequest;
-use App\Services\Fulfillment\Providers\Direct\DirectParcels;
-use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
 use App\Services\Fulfillment\Providers\Direct\DirectSchema;
 use App\Services\Fulfillment\Providers\Oto\OtoRefusal;
 use App\Services\Geography\Contracts\ResolvesPlacesForCarriers;
@@ -69,7 +66,7 @@ class AParcelHasOneBookingWhicheverWayItGoesTest extends OtoTestCase
         $first = $otoIsFirst ? $this->parcelOf($order, $account) : $this->direct($order)->fulfillment;
         $this->release($first);
 
-        $this->assertThrows(fn () => $otoIsFirst ? $this->direct($order) : $this->parcelOf($order, $account), $otoIsFirst ? DirectRefusal::class : OtoRefusal::class);
+        $this->assertThrows(fn () => $otoIsFirst ? $this->direct($order) : $this->parcelOf($order, $account), $otoIsFirst ? NotDone::class : OtoRefusal::class);
         $this->assertSame(1, ProviderFulfillment::where('order_id', $order->id)->count());
         $this->assertSame($otoIsFirst ? [1, 0] : [0, 1], [$this->oto->callsTo('createShipment'), $this->aramex->callsTo('CreateShipments')]);
     }
@@ -79,7 +76,7 @@ class AParcelHasOneBookingWhicheverWayItGoesTest extends OtoTestCase
         $account = $this->accountThatSends();
         $order = $this->cashOrder([1 => [1, 600.0], 2 => [1, 400.0]], ['paid_amount' => 300]);
         $one = $this->parcelOf($order, $account, [1 => 1]);
-        $this->assertThrows(fn () => $this->direct($order, [2 => 1]), DirectRefusal::class);
+        $this->assertThrows(fn () => $this->direct($order, [2 => 1]), NotDone::class);
 
         config(['fulfillment.cod.allow_mixed' => true]);
         $other = $this->direct($order, [2 => 1])->fulfillment;
@@ -114,8 +111,6 @@ class AParcelHasOneBookingWhicheverWayItGoesTest extends OtoTestCase
     {
         $lineOf = DB::table('order_details')->where('order_id', $order->id)->pluck('id', 'product_id');
 
-        return app(DirectParcels::class)->make(new DirectParcelRequest(
-            order: $order, accountId: $this->direct->config->accountId, placeCode: 'MAIN', units: array_combine(array_map(static fn (int $id): int => $lineOf[$id], array_keys($units)), $units),
-        ), app(AramexPlanner::class));
+        return $this->directParcel($order, $this->direct->config, array_combine(array_map(static fn (int $id): int => $lineOf[$id], array_keys($units)), $units));
     }
 }

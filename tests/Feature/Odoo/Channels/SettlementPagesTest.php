@@ -151,6 +151,12 @@ class SettlementPagesTest extends SettlementTestCase
         $this->rollBackStaffScopeMigration();
     }
 
+    public function test_a_new_source_of_a_shipping_company_is_not_opened_here(): void
+    {
+        $this->get($this->at('index'))->assertOk()->assertSee('value="gateway_statement"', false)->assertDontSee('value="carrier_statement"', false);
+        $this->post($this->at('open'), ['name' => 'Swift', 'template' => 'carrier_statement', 'currency' => 'SAR', 'storefront_country' => 'SA'])->assertSessionHasErrors('template');
+    }
+
     public function test_three_decimals_stay_three_decimals(): void
     {
         $statement = $this->take($this->source(['storefront_country' => 'KW', 'currency' => 'KWD']), self::HEADER . "K-1,2027-01-04,Sale,1,10.125,KWD\nK-1,2027-01-04,Commission,1,-1.013,KWD\n");

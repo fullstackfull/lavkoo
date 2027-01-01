@@ -16,6 +16,7 @@ final readonly class ContractTerms
      * @param list<string> $appIds
      * @param list<string> $products
      * @param list<string> $languages
+     * @param list<string> $silentCurrencies the one currency an answer of the provider is taken to speak of where it names none
      */
     public function __construct(
         public array $markets = [],
@@ -26,6 +27,7 @@ final readonly class ContractTerms
         public array $appIds = [],
         public array $products = [],
         public array $languages = [],
+        public array $silentCurrencies = [],
     ) {
     }
 
@@ -49,6 +51,7 @@ final readonly class ContractTerms
             appIds: $list('appIds', strval(...)),
             products: $list('products', strval(...)),
             languages: $list('languages', strtolower(...)),
+            silentCurrencies: $list('silentCurrencies', strtoupper(...)),
         );
     }
 

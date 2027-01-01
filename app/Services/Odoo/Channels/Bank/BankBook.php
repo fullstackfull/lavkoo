@@ -8,6 +8,7 @@ use App\Models\ChannelBankUse;
 use App\Models\ChannelPayout;
 use App\Models\ChannelStatement;
 use App\Models\ChannelStatementFile;
+use App\Services\Fulfillment\Depots\CashPaidOver;
 use App\Services\Fulfillment\Support\CurrencyCode;
 use App\Services\Odoo\Channels\MovementKind;
 use App\Services\Odoo\Channels\NotTaken;
@@ -28,7 +29,7 @@ final class BankBook
 {
     private const AT_A_TIME = 500;
 
-    public function __construct(private readonly BankReader $reader, private readonly FxConverter $rates, private readonly LegalEntityRegistry $companies)
+    public function __construct(private readonly BankReader $reader, private readonly FxConverter $rates, private readonly LegalEntityRegistry $companies, private readonly CashPaidOver $cashOfCarriers)
     {
     }
 
@@ -190,7 +191,7 @@ final class BankBook
         return Money::of($line->amount)->minus(Money::sum($line->uses()->standing()->pluck('amount')));
     }
 
-    private function chargeLeftOf(ChannelBankLine $line): Money
+    public function chargeLeftOf(ChannelBankLine $line): Money
     {
         $left = Money::of($line->charge ?? '0')->minus(Money::sum($line->uses()->standing()->pluck('bank_fee')));
 
@@ -199,7 +200,18 @@ final class BankBook
 
     public function takeBack(ChannelBankUse $use): void
     {
-        ChannelBankUse::query()->whereKey($use->id)->whereNull('taken_back_at')->update(['taken_back_at' => now()]);
+        DB::transaction(function () use ($use): void {
+            ChannelBankUse::query()->whereKey($use->id)->whereNull('taken_back_at')->update(['taken_back_at' => now()]);
+            $this->tellTheCarriers([$use->carrier_cash_movement_id]);
+        });
+    }
+
+    /** @param iterable<?int> $transfers the book of a shipping company reads again what the bank shows of them */
+    private function tellTheCarriers(iterable $transfers): void
+    {
+        foreach (collect($transfers)->filter()->unique() as $transfer) {
+            $this->cashOfCarriers->readFromTheBank($transfer);
+        }
     }
 
     /** The same line came by a file and from Odoo: a person says whether it is one more or the same again. @throws NotTaken */
@@ -214,7 +226,7 @@ final class BankBook
     /** The bank took a line back with another one: neither counts any more, and what the first had paid is open again. @throws NotTaken */
     public function reverse(ChannelBankLine $line, ChannelBankLine $by): void
     {
-        DB::transaction(static function () use ($line, $by): void {
+        DB::transaction(function () use ($line, $by): void {
             $both = ChannelBankLine::query()->inForce()->whereKey([$line->id, $by->id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $first = $both->get($line->id);
             $second = $both->get($by->id);
@@ -222,9 +234,11 @@ final class BankBook
                 || $second->uses()->standing()->exists()) {
                 throw new NotTaken(translate('these_two_lines_do_not_undo_each_other'));
             }
+            $transfers = $first->uses()->standing()->get()->pluck('carrier_cash_movement_id');
             $first->uses()->standing()->update(['taken_back_at' => now()]);
             $first->update(['reversed_by_id' => $second->id]);
             $second->update(['reversed_by_id' => $first->id]);
+            $this->tellTheCarriers($transfers);
         });
     }
 

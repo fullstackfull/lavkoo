@@ -65,6 +65,7 @@ class CourierCashController extends Controller
             'courier' => $courier,
             'name' => $this->cash->nameOf($courier),
             'owed' => $this->cash->owedBy($courier),
+            'isKeptAtTheDesk' => $this->cash->isKeptAtTheDesk($courier),
             'isShort' => $isShort,
             'orders' => $orders,
             'cash' => $this->cash->of(orders: $orders->getCollection(), courier: $courier),

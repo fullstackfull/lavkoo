@@ -35,9 +35,24 @@ final class WhatIsPaidFor
             return 'order:' . $order;
         }
         $lines = array_column(array_column($this->linesOf(payment: $payment), 'row'), 'id');
+
+        return self::subjectOfABasket(lines: $lines);
+    }
+
+    /** @param list<int|string> $lines the numbers of its lines */
+    private static function subjectOfABasket(array $lines): ?string
+    {
         sort($lines);
 
         return $lines === [] ? null : 'basket:' . sha1(implode(',', $lines));
+    }
+
+    /** @param list<int|string> $lines the numbers of the lines of a basket @return list<string> the attempts to pay for that basket */
+    public function attemptsForABasket(array $lines): array
+    {
+        $subject = self::subjectOfABasket(lines: array_values(array_filter($lines)));
+
+        return $subject === null || !$this->tables->has('payment_attempts') ? [] : DB::table('payment_attempts')->where('subject', $subject)->pluck('id')->map(strval(...))->all();
     }
 
     /** @return list<int>|null the products, none where money is put in a wallet, null where a basket does not say what is in it, and for an order, which has lines of its own */
@@ -75,6 +90,18 @@ final class WhatIsPaidFor
         $line = $this->linesOf(payment: $payment)[0]['row'] ?? null;
 
         return blank($line['customer_id'] ?? null) ? null : ['customer_id' => (int) $line['customer_id'], 'is_guest' => (bool) ($line['is_guest'] ?? false)];
+    }
+
+    /** @return list<string> the attempts of the payment an order was written for, which it names by its reference */
+    public function attemptsThatWrote(int $orderId): array
+    {
+        $transaction = $this->tables->has('payment_attempts', 'payment_requests') ? DB::table('orders')->where('id', $orderId)->value('transaction_ref') : null;
+        if (blank($transaction)) {
+            return [];
+        }
+
+        return DB::table('payment_attempts')->join('payment_requests', 'payment_requests.id', '=', 'payment_attempts.payment_request_id')
+            ->where('payment_requests.transaction_id', $transaction)->pluck('payment_attempts.id')->map(strval(...))->all();
     }
 
     /** @return list<array<string, mixed>> */

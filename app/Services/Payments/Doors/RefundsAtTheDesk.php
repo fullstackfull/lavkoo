@@ -17,7 +17,9 @@ use App\Services\Payments\Engine\EngineTables;
 use App\Services\Payments\Panel\WordsOfPaying;
 use App\Services\Refund\GivenBack;
 use App\Services\Refund\ThePaymentsCannotGiveThisBack;
+use App\Services\Refund\WhatACancellationGaveBack;
 use App\Services\Refund\WhatAnOrderGaveBack;
+use App\Services\Refund\WhatAnOrderStillHolds;
 use App\Services\Storefront\RefundPayout;
 use Closure;
 use DomainException;
@@ -45,10 +47,14 @@ final class RefundsAtTheDesk
         'this_gateway_gives_back_the_whole_payment_only',
     ];
 
+    /** Two amounts that were counted in two currencies may differ by this much and be the same. */
+    private const ROUNDING = 0.01;
+
     public function __construct(
         private readonly GivesMoneyBack $money,
         private readonly RefundPayout $payout,
         private readonly EngineTables $tables,
+        private readonly WhatACancellationGaveBack $onCancellation,
     ) {
     }
 
@@ -131,11 +137,56 @@ final class RefundsAtTheDesk
     {
         $attempts = $this->thatTookTheMoneyOf(order: $order);
         $sent = $attempts->isEmpty() ? collect() : PaymentAttemptRefund::query()->whereIn('attempt_id', $attempts->pluck('id'))
-            ->whereNotIn('state', [RefundState::REFUSED, RefundState::CLAIMED])->where('asked_as', 'not like', $this->nameOf(what: $what) . '%')->get();
+            ->whereNotIn('state', [RefundState::REFUSED, RefundState::CLAIMED])->where('asked_as', 'not like', $what->prefix() . '%')->get();
 
         return $sent->pluck('currency')->unique()->count() === 1
             ? ['amount' => (float) $sent->sum('amount'), 'currency' => (string) $sent->first()->currency]
             : null;
+    }
+
+    /**
+     * Whether giving this back in another way would come to more than the customer paid, because a gateway was asked for some of it and no decision about
+     * the order says so yet: from the page of the payment, or by another decision whose answer is not known. Nothing is refused where no gateway was asked.
+     *
+     * Called in the transaction that pays, once the order is held.
+     *
+     * @param float $stored in the amounts the order is stored in
+     * @param bool $isWrittenDown whether the order is counted without it already, as it is once the desk has claimed its request
+     */
+    public function isMoreThanIsLeft(GivenBack $what, ?Order $order, float $stored, bool $isWrittenDown): bool
+    {
+        $sent = $stored > 0.0 ? $this->sentAndNotWrittenDown(what: $what, order: $order) : 0.0;
+        if ($sent <= 0.0) {
+            return false;
+        }
+        try {
+            $worth = $this->payout->wouldTake(what: $what, order: $order, stored: $stored, by: WhatAnOrderGaveBack::INTO_THE_WALLET);
+        } catch (ThePaymentsCannotGiveThisBack) {
+            return true;
+        }
+        if ((float) ($worth['amount'] ?? 0) <= 0.0) {
+            return true;
+        }
+        $returnedByHand = WhatAnOrderGaveBack::returnsGivenBack(edits: WhatAnOrderGaveBack::editsOf([$order->id]), by: [WhatAnOrderGaveBack::BY_HAND])->toFloat();
+        $holds = WhatAnOrderStillHolds::of($order)->inAll + $returnedByHand - ($isWrittenDown ? 0.0 : $stored);
+
+        return $sent - $holds * ((float) $worth['amount'] / $stored) > self::ROUNDING;
+    }
+
+    /** In the currency of the payment. What waits for a person to send it counts as sent. */
+    private function sentAndNotWrittenDown(GivenBack $what, ?Order $order): float
+    {
+        $attempts = $this->thatTookTheMoneyOf(order: $order);
+        if ($attempts->isEmpty()) {
+            return 0.0;
+        }
+        $sent = PaymentAttemptRefund::query()->whereIn('attempt_id', $attempts->pluck('id'))->where('state', '!=', RefundState::REFUSED)
+            ->where('asked_as', 'not like', $what->prefix() . '%')
+            ->where(static fn ($refunds) => $refunds->whereNull('order_id')->orWhere('order_id', $order->id))
+            ->when(DB::transactionLevel() > 0, static fn ($refunds) => $refunds->lockForUpdate())->get();
+        $written = RefundRequest::query()->withoutGlobalScopes()->whereIn('id', $sent->pluck('refund_request_id')->filter())->where('status', 'refunded')->pluck('id');
+
+        return (float) $sent->whereNotIn('refund_request_id', $written->all())->sum('amount');
     }
 
     public function wasPaidHere(?Order $order): bool
@@ -165,7 +216,7 @@ final class RefundsAtTheDesk
             by: $by,
             orderId: (int) $order->id,
             refundRequestId: $what->type === GivenBack::BY_THE_DESK ? $what->id : null,
-            isStillDue: fn () => $this->refuseWhatWasGivenAnotherWay(what: $what),
+            isStillDue: fn () => $this->refuseWhatWasGivenAnotherWay(what: $what, order: $order),
         );
         try {
             return $this->money->ask(asked: $asked);
@@ -177,10 +228,11 @@ final class RefundsAtTheDesk
     }
 
     /** Holds the decision itself, so that of two people who give it back in two ways at one moment the second finds the first. */
-    private function refuseWhatWasGivenAnotherWay(GivenBack $what): void
+    private function refuseWhatWasGivenAnotherWay(GivenBack $what, Order $order): void
     {
         $isDue = $what->type === GivenBack::BY_THE_DESK
             ? RefundRequest::query()->withoutGlobalScopes()->whereKey($what->id)->lockForUpdate()->first(['id', 'status'])?->status !== 'refunded'
+                && $this->onCancellation->forTheOrderHeld(orderId: $order->id) === null
             : DB::table('orders')->where('id', $what->id)->lockForUpdate()->value('id') !== null && CancellationReturn::query()->where('order_id', $what->id)->doesntExist();
         if (!$isDue) {
             throw new DomainException('this_money_was_given_back_already');
@@ -235,7 +287,7 @@ final class RefundsAtTheDesk
     private function of(GivenBack $what, Collection $attempts, bool $locks = false): Collection
     {
         return $attempts->isEmpty() ? collect() : PaymentAttemptRefund::query()
-            ->whereIn('attempt_id', $attempts->pluck('id'))->where('asked_as', 'like', $this->nameOf(what: $what) . '%')
+            ->whereIn('attempt_id', $attempts->pluck('id'))->where('asked_as', 'like', $what->prefix() . '%')
             ->when($locks, static fn ($refunds) => $refunds->lockForUpdate())
             ->get()->sortBy(static fn (PaymentAttemptRefund $refund): int => (int) substr(strrchr($refund->asked_as, '-'), 1))->values();
     }
@@ -249,11 +301,6 @@ final class RefundsAtTheDesk
     /** @param Collection<int, PaymentAttemptRefund> $before */
     private function newNameOf(GivenBack $what, Collection $before): string
     {
-        return $this->nameOf(what: $what) . ($before->count() + 1);
-    }
-
-    private function nameOf(GivenBack $what): string
-    {
-        return $what->type . '-' . $what->id . '-';
+        return $what->prefix() . ($before->count() + 1);
     }
 }

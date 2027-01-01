@@ -22,7 +22,7 @@ class SourceRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:160'],
-            'template' => ['required', 'string', Rule::in(array_keys($templates->all()))],
+            'template' => ['required', 'string', Rule::in(array_keys($templates->toChooseFrom()))],
             'account_id' => ['nullable', 'integer'],
             'storefront_country' => ['nullable', Rule::requiredIf($this->isNotFilled('account_id')), 'string', Rule::in($switches->countriesToChooseFrom())],
             'currency' => ['required', 'string', 'alpha', 'size:3'],

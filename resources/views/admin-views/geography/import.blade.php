@@ -28,7 +28,7 @@
 
         @if ($works->isNotEmpty())
             <section class="k-world__part" @if ($isBusy) data-k-again="20" @endif>
-                <h2 class="k-title">{{ translate('what_was_asked_for') }}</h2>
+                <h2 class="k-title">{{ translate('work_going_on_and_lately') }}</h2>
                 @include('admin-views.geography.partials._works')
             </section>
         @endif

@@ -7,6 +7,7 @@ use App\Exceptions\StalePaymentSettingsException;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentSettingsVersion;
 use App\Services\Payments\Engine\Attempts\AsksTheProvider;
+use App\Services\Payments\Engine\Attempts\DecidesMoneyPutAside;
 use App\Services\Payments\Engine\Attempts\GivesMoneyBack;
 use App\Services\Payments\Engine\Attempts\RefundAsked;
 use App\Services\Payments\Engine\ConnectorRegistry;
@@ -14,6 +15,7 @@ use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Engine\Settings\SettingsVersions;
 use DomainException;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\Payments\CountsWhatWasPaidFor;
 use Tests\Support\Payments\FakeConnector;
 use Tests\Support\Payments\FakeConnectorOfManyWays;
@@ -61,6 +63,21 @@ final class PaymentEngineOperations
         return ['carried_out' => array_sum(CountsWhatWasPaidFor::$times)];
     }
 
+    /** @param array{config: array<string, mixed>, decision: int, by: int} $args @return array{carried_out: int, refusal: ?string} */
+    public static function agreeAboutMoneyPutAside(array $args): array
+    {
+        self::connector(args: $args);
+        class_exists(CountsWhatWasPaidFor::class);
+        $refusal = null;
+        try {
+            app(DecidesMoneyPutAside::class)->agree(decisionId: $args['decision'], by: $args['by']);
+        } catch (DomainException $refused) {
+            $refusal = $refused->getMessage();
+        }
+
+        return ['carried_out' => array_sum(CountsWhatWasPaidFor::$times), 'refusal' => $refusal];
+    }
+
     /** @param array{config: array<string, mixed>, attempt: string, amount: string, as: string} $args @return array{sent: int, refusal: ?string} */
     public static function giveBack(array $args): array
     {
@@ -73,6 +90,21 @@ final class PaymentEngineOperations
         }
 
         return ['sent' => $connector->provider->timesCalled('refund'), 'refusal' => $refusal];
+    }
+
+    /**
+     * An employee presses a button of the panel, through its route.
+     *
+     * @param array{config: array<string, mixed>, admin: int, uri: string, data: array<string, mixed>} $args
+     * @return array{sent: int, status: int}
+     */
+    public static function press(array $args, int $index): array
+    {
+        $connector = self::connector(args: $args);
+        Event::fake();
+        $answer = ApprovalOperations::sendAForm(args: $args, index: $index);
+
+        return ['sent' => $connector->provider->timesCalled('refund'), 'status' => $answer['status']];
     }
 
     /** @param array{config: array<string, mixed>, draft: int} $args @return array{number: ?int, stale: bool} */

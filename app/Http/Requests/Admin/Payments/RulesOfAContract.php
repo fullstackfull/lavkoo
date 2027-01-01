@@ -28,7 +28,7 @@ final class RulesOfAContract
             'contract.currencies.*.on' => ['nullable', 'boolean'],
             'contract.currencies.*.minimum' => ['nullable', 'string', 'max:20', self::AMOUNT],
             'contract.currencies.*.maximum' => ['nullable', 'string', 'max:20', self::AMOUNT],
-            'contract.terms' => ['nullable', 'array:markets,order_countries,display_currencies,channels,domains,app_ids,products,languages'],
+            'contract.terms' => ['nullable', 'array:markets,order_countries,display_currencies,channels,domains,app_ids,products,languages,silent_currencies'],
             'contract.terms.markets.*' => ['nullable', 'string', 'max:16'],
             'contract.terms.order_countries.*' => ['nullable', 'string', 'max:200'],
             'contract.terms.display_currencies.*' => ['nullable', 'string', 'size:3'],
@@ -36,6 +36,7 @@ final class RulesOfAContract
             'contract.terms.domains' => ['nullable', 'string', 'max:1000'],
             'contract.terms.app_ids' => ['nullable', 'string', 'max:1000'],
             'contract.terms.products' => ['nullable', 'string', 'max:1000'],
+            'contract.terms.silent_currencies.*' => ['nullable', 'string', 'size:3'],
             'contract.terms.languages.*' => ['nullable', 'string', 'max:8'],
         ];
     }

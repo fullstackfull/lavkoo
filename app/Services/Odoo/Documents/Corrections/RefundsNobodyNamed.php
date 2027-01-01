@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Schema;
 /** Money a gateway sent back that a person asked for at its own page, so no request of the refund desk stands behind it. */
 class RefundsNobodyNamed
 {
-    public function __construct(private readonly WhatAPaymentCovered $covered)
+    public function __construct(private readonly WhatAPaymentCovered $covered, private readonly RefundsOfTheEngine $engine)
     {
     }
 
@@ -29,7 +29,7 @@ class RefundsNobodyNamed
     {
         $payments = $this->covered->of($order->id)->where('payment_type', WhatAPaymentCovered::GATEWAY)->pluck('payment_id')->map(strval(...))->all();
 
-        return $this->throughMyFatoorah(order: $order, payments: $payments)->concat($this->ofAPromiseToPayLater(payments: $payments))
+        return $this->throughMyFatoorah(order: $order, payments: $payments)->concat($this->ofAPromiseToPayLater(payments: $payments))->concat($this->ofTheEngine(order: $order, payments: $payments))
             ->map(fn (object $refund): ?GivenMoney => $this->read(order: $order, refund: $refund))->filter()->values()->all();
     }
 
@@ -46,7 +46,11 @@ class RefundsNobodyNamed
             amount: Money::of($refund->amount ?? 0)->round($order->decimals),
             line: null,
             quantity: null,
-            way: filled($refund->way) ? (string) $refund->way : ($order->paidWith ?: null),
+            way: match (true) {
+                $refund->is_by_hand ?? false => null,
+                filled($refund->way) => (string) $refund->way,
+                default => $order->paidWith ?: null,
+            },
             isCarriedOut: (bool) $refund->is_done,
             givenAt: (string) ($refund->done_at ?? $refund->updated_at),
             because: match (true) {
@@ -78,6 +82,16 @@ class RefundsNobodyNamed
                 'myfatoorah_refunds.updated_at', 'myfatoorah_payment_attempts.payment_request_id as payment', 'payment_requests.payment_method as way',
             ])
             ->map(static fn (object $refund): object => (object) ((array) $refund + ['type' => GivenMoney::BY_THE_GATEWAY, 'is_done' => $refund->status === MyFatoorahRefund::STATUS_EXECUTED]));
+    }
+
+    /** @param list<string> $payments */
+    private function ofTheEngine(PaidOrder $order, array $payments): Collection
+    {
+        return $this->engine->of(payments: $payments)
+            ->filter(static fn (object $refund): bool => $refund->decided === null && RefundsOfTheEngine::mayHaveLeft(refund: $refund) && in_array((int) $refund->order_id, [0, $order->id], true))
+            ->map(static fn (object $refund): object => (object) ((array) $refund + [
+                'type' => GivenMoney::BY_THE_GATEWAY, 'is_done' => RefundsOfTheEngine::hasLeft(refund: $refund), 'is_by_hand' => RefundsOfTheEngine::wasByHand(refund: $refund),
+            ]));
     }
 
     /** @param list<string> $payments */

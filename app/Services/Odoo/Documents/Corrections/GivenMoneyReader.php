@@ -33,7 +33,7 @@ class GivenMoneyReader
 
     private const REFUSED = 'refused';
 
-    public function __construct(private readonly WhatAPaymentCovered $covered, private readonly RefundsNobodyNamed $unnamed)
+    public function __construct(private readonly WhatAPaymentCovered $covered, private readonly RefundsNobodyNamed $unnamed, private readonly RefundsOfTheEngine $engine)
     {
     }
 
@@ -71,9 +71,10 @@ class GivenMoneyReader
         if ($unnamed === []) {
             return $given;
         }
-        $payments = $this->covered->of($order->id)->where('payment_type', WhatAPaymentCovered::GATEWAY)->pluck('payment_id')->all();
+        $payments = $this->paymentsOf(order: $order);
+        $isOfTheEngine = $this->engine->of(payments: $payments)->pluck('decided')->contains(static fn (?GivenBack $decided): bool => $decided?->is(GivenBack::ON_CANCELLATION, $order->id) === true);
         $named = WhatAnOrderGaveBack::sentThroughAGateway($payments)->pluck('refund_request_id')->filter()->all();
-        $open = array_filter($given, static fn (GivenMoney $one): bool => self::mayBeWhatAGatewaySent(one: $one, named: $named));
+        $open = array_filter($given, static fn (GivenMoney $one): bool => self::mayBeWhatAGatewaySent(one: $one, named: $named) && !($isOfTheEngine && $one->ref->type === GivenBack::ON_CANCELLATION));
         $beside = [];
         foreach ($unnamed as $sent) {
             $same = array_key_first(array_filter($open, static fn (GivenMoney $one): bool => $one->amount->equals($sent->amount) && $sent->because === null));
@@ -107,7 +108,7 @@ class GivenMoneyReader
             quantity: $quantity > 0 ? $quantity : null,
             way: match ($by) {
                 WhatAnOrderGaveBack::INTO_THE_WALLET => TakenMoneyReader::WALLET,
-                WhatAnOrderGaveBack::DIGITALLY_PAID => $this->theWayItWasPaid(order: $order),
+                WhatAnOrderGaveBack::DIGITALLY_PAID => $this->theWayItWent(order: $order, what: GivenBack::byTheDesk(refundRequestId: $id)),
                 default => $by,
             },
             isCarriedOut: $this->wasCarriedOut(order: $order, refundId: $id, by: $by),
@@ -145,7 +146,7 @@ class GivenMoneyReader
                 !$isAllOfIt => null,
                 $byHand->way === MoneyOwedAfterACancellation::IN_CASH => self::CASH,
                 $byHand->way === MoneyOwedAfterACancellation::BY_BANK_TRANSFER => self::BANK_TRANSFER,
-                default => $this->theWayItWasPaid(order: $order),
+                default => $this->theWayItWent(order: $order, what: GivenBack::onCancellation(orderId: $order->id)),
             },
             isCarriedOut: true,
             givenAt: (string) ($byHand->created_at
@@ -154,10 +155,30 @@ class GivenMoneyReader
         );
     }
 
+    /** Back through the gateway, or null where a person finished it in a way nobody can read. */
+    private function theWayItWent(PaidOrder $order, GivenBack $what): ?string
+    {
+        $wasByHand = $this->askedOfTheEngine(order: $order, what: $what)->contains(RefundsOfTheEngine::wasByHand(...));
+
+        return $wasByHand ? null : $this->theWayItWasPaid(order: $order);
+    }
+
+    /** @return Collection<int, object> */
+    private function askedOfTheEngine(PaidOrder $order, GivenBack $what): Collection
+    {
+        return $this->engine->of(payments: $this->paymentsOf(order: $order))->filter(static fn (object $refund): bool => $refund->decided?->is($what->type, $what->id) === true)->values();
+    }
+
+    /** @return list<string> */
+    private function paymentsOf(PaidOrder $order): array
+    {
+        return $this->covered->of($order->id)->where('payment_type', WhatAPaymentCovered::GATEWAY)->pluck('payment_id')->all();
+    }
+
     /** The one gateway that was paid through, or null where there were several and nothing says which of them gave it back. */
     private function theWayItWasPaid(PaidOrder $order): ?string
     {
-        $payments = $this->covered->of($order->id)->where('payment_type', WhatAPaymentCovered::GATEWAY)->pluck('payment_id')->all();
+        $payments = $this->paymentsOf(order: $order);
         if ($payments === []) {
             return $order->paidWith === '' ? null : $order->paidWith;
         }
@@ -185,10 +206,15 @@ class GivenMoneyReader
             MyFatoorahRefund::STATUS_REQUESTED, MyFatoorahRefund::STATUS_PENDING => self::NOT_ANSWERED,
             default => self::REFUSED,
         }) : collect();
+        $answers = $answers->concat($this->askedOfTheEngine(order: $order, what: GivenBack::byTheDesk(refundRequestId: $refundId))->map(static fn (object $sent): string => match (true) {
+            RefundsOfTheEngine::hasLeft(refund: $sent) => self::CARRIED_OUT,
+            RefundsOfTheEngine::mayHaveLeft(refund: $sent) => self::NOT_ANSWERED,
+            default => self::REFUSED,
+        }));
         if (!Schema::hasTable('bnpl_attempt_operations') || !Schema::hasTable('bnpl_payment_attempts')) {
             return $answers;
         }
-        $payments = $this->covered->of($order->id)->where('payment_type', WhatAPaymentCovered::GATEWAY)->pluck('payment_id')->all();
+        $payments = $this->paymentsOf(order: $order);
 
         return $answers->concat(DB::table('bnpl_attempt_operations')->join('bnpl_payment_attempts', 'bnpl_payment_attempts.id', '=', 'bnpl_attempt_operations.attempt_id')
             ->whereIn('bnpl_payment_attempts.payment_request_id', $payments)->where('bnpl_attempt_operations.operation', Operation::Refund->value)

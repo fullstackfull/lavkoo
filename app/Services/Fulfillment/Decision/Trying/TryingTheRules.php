@@ -7,6 +7,7 @@ use App\Services\Fulfillment\Decision\Data\NotAllowed;
 use App\Services\Fulfillment\Decision\Data\ParcelAsked;
 use App\Services\Fulfillment\Decision\Data\Reason;
 use App\Services\Fulfillment\Decision\Data\WhoShips;
+use App\Services\Fulfillment\Decision\Prices\ContractTariff;
 use App\Services\Fulfillment\Decision\Rules\OwnersRule;
 use App\Services\Fulfillment\Decision\Rules\OwnersRules;
 use App\Services\Fulfillment\Decision\Rules\VersionOfTheRules;
@@ -25,7 +26,8 @@ final readonly class TryingTheRules
     public function tryOrder(ParcelAsked $parcel, ?int $version = null): TriedOrder
     {
         $answer = $this->decision->decideBy($version === null ? $this->rules->current() : $this->rules->version($version), $parcel);
-        $price = $answer->chosen === null ? null : ($answer->chosen->price ?? $this->who->priceOf($answer->chosen, $parcel));
+        $lookedUp = $answer->chosen === null ? null : $this->who->lookUpPrice($answer->chosen, $parcel);
+        $price = $lookedUp?->price;
         [$cash, $currency] = [$parcel->payment->cash, $parcel->payment->cashCurrency];
         $isComparable = $price !== null && $price->currency === $currency;
 
@@ -36,12 +38,15 @@ final readonly class TryingTheRules
             carrierCost: $price,
             netCash: match (true) {
                 !$parcel->payment->collectsCash() => '0',
-                $isComparable => (string) BigDecimal::of($cash)->minus($price->amount),
+                $isComparable => (string) BigDecimal::of($cash)->minus($price->amount)->minus($price->tax ?? 0),
                 default => null,
             },
             open: array_values(array_filter([
                 $parcel->customerPays === null ? new Reason(key: 'what_the_customer_pays_for_the_delivery_is_not_known', repairKey: 'write_what_the_customer_pays') : null,
                 $answer->chosen !== null && $price === null ? new Reason(key: 'the_price_of_a_company_is_not_known', with: ['account' => $answer->chosen->name], repairKey: 'enter_the_prices_of_the_account') : null,
+                $lookedUp?->why?->key === ContractTariff::NO_CONTRACT ? null : $lookedUp?->why,
+                $price?->contractId !== null && $price->tax === null ? new Reason(key: 'the_contract_does_not_say_its_tax', repairKey: 'write_the_tax_of_the_contract') : null,
+                $answer->chosen?->preparedBy !== null && $price !== null && $price->preparing === null ? new Reason(key: 'what_preparing_the_goods_costs_is_not_known', repairKey: 'enter_the_prices_of_the_account') : null,
                 $parcel->payment->collectsCash() && $price !== null && !$isComparable ? new Reason(key: 'the_cash_and_the_price_are_in_different_currencies') : null,
             ])),
         );

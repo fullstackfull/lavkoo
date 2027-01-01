@@ -29,11 +29,7 @@ final class SettlementRowsToMatch implements GivesRowsToMatch
 
     public function kind(): string
     {
-        return match ($this->payer) {
-            SourceKind::Marketplace => 'channel_settlements',
-            SourceKind::Gateway => 'gateway_settlements',
-            SourceKind::Carrier => 'carrier_settlements',
-        };
+        return $this->side() . '_settlements';
     }
 
     public function needsSides(): array

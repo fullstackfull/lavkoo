@@ -8,9 +8,11 @@ use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Contracts\Scopes;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
+use App\Services\Odoo\Documents\Corrections\RefundsOfTheEngine;
 use App\Services\Payments\Settlements\Enums\Fact;
 use App\Services\Payments\Settlements\Enums\ItemKind;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Support\Str;
 
 /**
  * Whether Odoo holds the entry of a payment, by the ties the engine of Odoo wrote down. It asks no server, so a page never waits for Odoo.
@@ -21,8 +23,18 @@ class OdooOfAPayment
 {
     private const MODEL = 'account.payment';
 
-    public function __construct(private readonly Container $container)
+    public function __construct(private readonly Container $container, private readonly RefundsOfTheEngine $refunds)
     {
+    }
+
+    /** A payment and a refund have one name for everybody. What a bank took back has no entry of its own in Odoo that is made from here. */
+    private function nameOf(PaymentSettlementItem $item): ?LocalRef
+    {
+        return match ($item->kind) {
+            ItemKind::Collected => new LocalRef(type: 'payment', id: $item->payment_key),
+            ItemKind::GivenBack => $this->refunds->nameOf(id: Str::after($item->event_key, $item->kind->value . ':')),
+            default => null,
+        };
     }
 
     /** @return array{0: Fact, 1: ?string} */
@@ -39,8 +51,8 @@ class OdooOfAPayment
             return [Fact::NotUsed, null];
         }
 
-        $local = new LocalRef(type: $item->kind === ItemKind::Collected ? 'payment' : 'payment_refund', id: $item->payment_key);
-        foreach ($scopes as $scope) {
+        $local = $this->nameOf(item: $item);
+        foreach ($local === null ? [] : $scopes as $scope) {
             $remote = $this->container->make(LinkBook::class)->remoteOf(scope: $scope, local: $local, model: self::MODEL);
             if ($remote !== null) {
                 return [Fact::Yes, $remote->model . ' ' . $remote->id];

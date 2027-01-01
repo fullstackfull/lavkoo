@@ -8,15 +8,18 @@ use App\Models\LegalEntity;
 use App\Models\OdooTaxDecision;
 use App\Models\Order;
 use App\Services\Odoo\Data\LocalRef;
+use App\Services\Odoo\Documents\Data\PaidLine;
+use App\Services\Odoo\Documents\DocumentWaits;
+use App\Services\Odoo\Documents\Invoicing\PaidOrderReader;
 use App\Services\Odoo\Taxes\Data\TaxQuestion;
 use App\Services\Odoo\Taxes\TaxDecisionBook;
 use App\Services\Odoo\Taxes\TaxDesk;
 use App\Services\Odoo\Taxes\Who\TaxAnswers;
 use App\Services\Odoo\Taxes\Who\WhoOwesTheTax;
 use App\Services\OperationalCosts\Support\Money;
+use App\Services\Orders\DiscountsOfAnOrder;
 use App\Services\Shipping\DestinationCountryCode;
 use App\Services\Storefront\StorefrontCurrency;
-use App\Utils\OrderManager;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -36,6 +39,7 @@ class OrderTaxes
         private readonly GoodsClasses $classes,
         private readonly StorefrontCurrency $currencies,
         private readonly WhoOwesTheTax $who,
+        private readonly PaidOrderReader $paid,
     ) {
     }
 
@@ -87,14 +91,14 @@ class OrderTaxes
         $ofShipping = $this->whoOwes(order: $order, country: $country, storefront: $storefront, saleKind: TaxAnswers::SHIPPING, to: $to, taxDate: $taxDate);
         $facts = ['to' => $to, 'role' => $order->seller_is === 'admin' ? 'own_goods' : 'goods_of_a_seller'];
 
+        $prices = $this->pricesOf(order: $order);
         $questions = [];
         foreach ($order->details as $line) {
-            $paid = OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $line->id);
             $questions[] = $this->question(
                 order: $order,
                 line: (string) $line->id,
                 subject: TaxQuestion::GOODS,
-                amount: Money::of(orderAmount(order: $order, amount: $paid['total_refundable_amount'] - $line->tax)),
+                amount: $prices[(string) $line->id],
                 model: $line->tax_model,
                 charged: $linesKeepTheirTax ? $this->chargedOn(order: $order, line: $line) : null,
                 quantity: (string) $line->qty,
@@ -103,7 +107,7 @@ class OrderTaxes
             );
         }
 
-        $shipping = Money::of(orderAmount(order: $order, amount: $this->shippingPaid($order)));
+        $shipping = $prices[self::SHIPPING_LINE];
         if ($shipping->isPositive()) {
             $questions[] = $this->question(
                 order: $order,
@@ -187,11 +191,30 @@ class OrderTaxes
         };
     }
 
-    private function shippingPaid(Order $order): float
+    /**
+     * What was paid for each line and for the delivery, on the side it was priced on: the figures the invoice is made of, to the last unit, so that one
+     * line has one price on both.
+     *
+     * @return array<string, Money>
+     */
+    private function pricesOf(Order $order): array
     {
-        $givenFree = $order->extra_discount_type === 'free_shipping_over_order_amount' ? (float) $order->extra_discount : 0.0;
+        try {
+            $sale = $this->paid->read(orderId: (int) $order->id);
+            $paid = collect($sale?->lines)
+                ->mapWithKeys(static fn (PaidLine $line): array => [$line->line => $sale->hasTheTaxInItsPrices ? $line->paid : $line->paid->minus($line->chargedTax ?? 0)])
+                ->all();
+        } catch (DocumentWaits) {
+            // No invoice is made of an order whose own figures do not stand. Its tax is asked about all the same, by what it does say.
+            $discounts = DiscountsOfAnOrder::of(order: $order, details: $order->details);
+            $paid = $order->details
+                ->mapWithKeys(static fn (object $line): array => [(string) $line->id => DiscountsOfAnOrder::costOf(line: $line)->minus($discounts->offTheLine(line: (int) $line->id))])
+                ->put(self::SHIPPING_LINE, Money::of($order->shipping_cost ?? 0)->minus($discounts->offTheDelivery))
+                ->map(static fn (Money $amount): Money => Money::of(orderAmount(order: $order, amount: $amount->toFloat())))
+                ->all();
+        }
 
-        return $order->is_shipping_free ? 0.0 : max(0.0, (float) $order->shipping_cost - $givenFree);
+        return $paid + [self::SHIPPING_LINE => Money::zero()];
     }
 
     private function destinationOf(Order $order, string $home): ?string

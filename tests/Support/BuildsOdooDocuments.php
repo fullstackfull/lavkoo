@@ -6,6 +6,7 @@ use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
 use App\Models\Odoo\OdooPolicy;
 use App\Models\Odoo\OdooWriteRow;
+use App\Models\PaymentAttemptRefund;
 use App\Models\SalesChannelAccount;
 use App\Services\Accounting\Odoo\OdooTransport;
 use App\Services\Odoo\Contracts\LinkBook;
@@ -70,6 +71,26 @@ trait BuildsOdooDocuments
         }
         Schema::table('refund_requests', static fn (Blueprint $blueprint) => $blueprint->unsignedInteger('quantity')->nullable());
         (require database_path('migrations/2027_07_04_100000_create_the_odoo_documents.php'))->up();
+        array_map(Schema::dropIfExists(...), ['payment_attempt_refunds', 'payment_attempts']);
+        $attempts = glob(database_path('migrations/*_create_the_attempts_to_take_a_payment.php'));
+        (require $attempts[0])->up();
+    }
+
+    /** A payment taken through the engine of payments, and money given back out of it. */
+    protected function takenByTheEngine(string $payment, string $attempt, ?int $order = null, string $gateway = 'myfatoorah'): void
+    {
+        DB::table('payment_attempts')->insert([
+            'id' => $attempt, 'payment_request_id' => $payment, 'order_id' => $order, 'market' => 'SA', 'gateway' => $gateway, 'environment' => 'live', 'amount' => '110', 'currency' => 'SAR',
+            'channel' => 'web', 'state' => 'collected', 'collected_at' => '2026-06-15 09:00:00', 'created_at' => '2026-06-15 09:00:00', 'updated_at' => '2026-06-15 09:00:00',
+        ]);
+    }
+
+    /** @param array<string, mixed> $as */
+    protected function givenBackByTheEngine(string $id, string $attempt, string $amount, string $askedAs, string $state = 'given_back', array $as = []): void
+    {
+        PaymentAttemptRefund::query()->create($as + [
+            'id' => $id, 'attempt_id' => $attempt, 'asked_as' => $askedAs, 'amount' => $amount, 'currency' => 'SAR', 'state' => $state, 'heard_at' => '2026-07-03 09:00:00',
+        ]);
     }
 
     /** A server of one release, with a scope of its own. */

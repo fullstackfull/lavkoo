@@ -7,8 +7,12 @@ use App\Enums\Fulfillment\PaymentMode;
 use App\Models\BusinessSetting;
 use App\Models\CourierCashLine;
 use App\Models\Order;
+use App\Models\CarrierDesk;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Depots\CarrierDesks;
+use App\Services\Fulfillment\OwnGoods\CarrierParcelSchema;
 use App\Services\Fulfillment\ProviderRegistry;
+use App\Services\Fulfillment\Statements\StatementsOfACarrier;
 use App\Services\Fulfillment\Support\CurrencyCode;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Payments\WhatTheCourierCollects;
@@ -98,12 +102,51 @@ final class CashOfCouriers
             ->whereColumn('courier_cash_lines.order_id', 'orders.id')->where('courier_cash_lines.courier', $courier)->where('is_in_force', true);
         $arrived = $isConnected
             ? $this->ordersOf($courier)->whereHas('providerFulfillments', static fn (Builder $parcel): Builder => self::withItsCash($parcel->where('provider', $name)))
+                ->where(fn (Builder $mine): Builder => $mine->whereNotIn('orders.id', $this->keptAtTheDesk($name)->select('order_id'))->orWhereExists($lines))
             : WhatTheCourierCollects::narrow($this->ordersOf($courier)->where('order_status', 'delivered'));
 
         return $arrived
             ->when($this->since(), static fn (Builder $orders, Carbon $day): Builder => $orders->where('orders.created_at', '>=', $day))
             ->whereNotExists(static fn (QueryBuilder $line): QueryBuilder => $lines($line)->where('is_settled', true))
             ->when($isNamed !== null, static fn (Builder $orders): Builder => $orders->whereExists($lines, not: !$isNamed));
+    }
+
+    /** Whether the company's own statements are taken on the page of one of its accounts: the cash of its parcels is followed there and not a second time here. */
+    public function isKeptAtTheDesk(string $courier): bool
+    {
+        [$isConnected, $name] = self::partsOf($courier);
+
+        return $isConnected && $this->accountsWithStatements($name) !== [];
+    }
+
+    /**
+     * @param list<int> $orders
+     * @return list<int> those of them whose cash is followed on the page of the account
+     */
+    public function amongThoseOfTheDesk(string $courier, array $orders): array
+    {
+        [$isConnected, $name] = self::partsOf($courier);
+
+        return $isConnected ? $this->keptAtTheDesk($name)->whereIn('order_id', $orders)->distinct()->pluck('order_id')->all() : [];
+    }
+
+    /** @return Builder<ProviderFulfillment> the parcels of the accounts whose statements are taken on their own page */
+    private function keptAtTheDesk(string $company): Builder
+    {
+        $accounts = $this->accountsWithStatements($company);
+        $parcels = ProviderFulfillment::query()->whereNotNull('order_id');
+
+        return $accounts === [] ? $parcels->whereRaw('1 = 0') : $parcels->where(static function (Builder $any) use ($accounts, $company): void {
+            foreach ($accounts as $account) {
+                $any->orWhereIn('id', CarrierDesks::parcelsOf($company, $account)->select('id'));
+            }
+        });
+    }
+
+    /** @return list<string> */
+    private function accountsWithStatements(string $company): array
+    {
+        return CarrierDesks::isReady() && CarrierParcelSchema::ready() ? CarrierDesk::query()->where('provider', $company)->where(StatementsOfACarrier::SWITCH, true)->pluck('account_key')->all() : [];
     }
 
     /** @return array<string, array{owed: Money, missing: int, short: int}> by currency, what the courier has still to pay over */

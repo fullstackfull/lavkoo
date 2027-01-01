@@ -7,6 +7,7 @@ use App\Models\MyFatoorahRefund;
 use App\Models\Order;
 use App\Models\OrderEditHistory;
 use App\Models\OrderStatusHistory;
+use App\Models\PaymentAttemptRefund;
 use App\Models\RefundRequest;
 use App\Models\RefundTransaction;
 use App\Services\Odoo\Documents\Choices\OpenChoices;
@@ -74,5 +75,6 @@ class DocumentsServiceProvider extends ServiceProvider
         foreach ([OrderStatusHistory::class, OrderEditHistory::class, RefundRequest::class, RefundTransaction::class, CancellationReturn::class, MyFatoorahRefund::class] as $row) {
             $row::saved(static fn (Model $written) => $note($written->getAttribute('order_id')));
         }
+        PaymentAttemptRefund::saved(static fn (PaymentAttemptRefund $refund) => app(RecordsMoney::class)->paymentMoved(paymentId: $refund->attempt?->payment_request_id));
     }
 }
