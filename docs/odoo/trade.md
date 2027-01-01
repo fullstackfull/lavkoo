@@ -153,3 +153,19 @@ The simulator does not work out `uom.uom.factor`, `factor_inv` and `sequence`, `
 scripts/odoo-lab/lab.sh where 19.0 > /tmp/odoo.json
 ODOO_LAB=/tmp/odoo.json vendor/bin/phpunit tests/Feature/Odoo/Trade/OnATestOdooTest.php
 ```
+
+## Question for the owner
+
+When customers close their account, are their name and address emptied in Odoo too? Closed until answered: the partner is put away there and nothing written there changes.
+
+## Lines for lists kept by hand
+
+Red on purpose, not touched.
+
+- `docs/gcc/table-ownership.json`: `odoo_trade_questions`, `odoo_trade_units`, `odoo_trade_packs`, `odoo_trade_price_rules`, each of a company by its `scope_id`.
+- `App\Services\Privacy` / `PersonalColumns`: `odoo_trade_price_rules.reason` and `odoo_trade_questions.reason` hold a code of ours.
+- `ACompanyIsWrittenFromItsCountryTest`: `app/Services/Odoo/Trade/RecordsTradeEvents.php` takes it from `$scope->legalEntityId`; `app/Services/Odoo/Trade/Questions/TradeBoard.php` only reads.
+- `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest`, each "the column of a row": `TradePriceRule.php` 1; under `app/Services/Odoo/Trade`: `Catalogue/BringsInProducts.php` `create` 1, `Catalogue/FindsOurProduct.php` `namesInTheMarket` 1, `Catalogue/HearsVariants.php` `takenElsewhere` 1, `Catalogue/TellsCatalogue.php` `isTold` 1, `Prices/HearsPriceRules.php` `read` 1, `RecordsTradeEvents.php` outside a function 1 and `recordProduct` 1, `TradeSweep.php` `products` 1.
+- `StaffProductInventory`: `OdooTradeController`, scoped by the company of the scope (`odoo_scope.input:scope`, `odoo_question.route:question`), and a tie by `StaffCountryScope::coversEveryProduct()`. It is one more controller in the count of `StaffSliceSixScreensTest`.
+- `docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md`: the routes under `admin/accounting/odoo/trade` with these two rules.
+- `StaffJobInventoryTest`: `odoo:trade-sweep` and `odoo:trade-prices`, two more jobs. They act for no employee.
