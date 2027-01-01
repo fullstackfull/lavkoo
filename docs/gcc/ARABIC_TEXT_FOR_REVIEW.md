@@ -66134,7 +66134,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
 | 291 | 60 | Search engines and easier reading: found pages, true addresses, a nightly map |
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
-| 304 | 373 | Wholesale prices for businesses |
+| 304 | 373 | Wholesale prices: a business buys at the prices of its group |
 
 ## PR 220
 
