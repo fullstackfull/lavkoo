@@ -78,7 +78,7 @@ class PaymentFollowUp extends Model
     /** What was closed is the question what the gateway meant. Money that comes after that is another matter and is shown again. */
     public function wasClosedBeforeTheMoney(): bool
     {
-        return $this->state === self::CLOSED && $this->reason === PaymentFollowUps::ANSWER_TO_BE_READ;
+        return $this->state === self::CLOSED && in_array($this->reason, [PaymentFollowUps::ANSWER_TO_BE_READ, PaymentFollowUps::STILL_OPEN_AT_THE_GATEWAY], true);
     }
 
     public function reasonInWords(): string
@@ -104,6 +104,7 @@ class PaymentFollowUp extends Model
             PaymentFollowUps::TAKEN_AND_NOT_CONFIRMED => translate('the_gateway_took_money_that_does_not_match_the_payment'),
             PaymentFollowUps::ANSWER_TO_BE_READ => $this->whatTheGatewaySaid(),
             PaymentFollowUps::ENDED_BY_A_PERSON => translate('the_money_came_after_this_payment_was_ended_by_hand'),
+            PaymentFollowUps::STILL_OPEN_AT_THE_GATEWAY => translate('the_order_was_cancelled_and_its_payment_is_still_open_at_the_gateway'),
             PaymentFollowUps::NOT_CARRIED_OUT => translate('what_was_paid_for_was_not_carried_out'),
             default => translate('the_order_could_not_be_written'),
         };

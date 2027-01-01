@@ -17,6 +17,9 @@ use Illuminate\Support\Collection;
 #[Singleton]
 final class ChecksWays
 {
+    /** Longer than any code is open, and short enough that a slip of the pen does not empty the shelves for a year. */
+    public const MOST_HOURS_HELD = 720;
+
     public function __construct(private readonly PaymentConnectors $connectors, private readonly SettingsDocument $documents, private readonly WhatAnAccountOpens $accountOpens)
     {
     }
@@ -98,6 +101,8 @@ final class ChecksWays
             !self::isNamed(row: $row) => 'choose_a_way_to_pay_and_write_its_programme_rightly',
             $row['pays'] && !in_array($row['kind'], $assignment->methods ?? [], true) => 'open_this_way_for_the_account_first',
             !ChecksSettings::isABand(from: $row['min_amount'], to: $row['max_amount']) => 'the_amounts_from_and_to_are_not_right',
+            $row['hold_hours'] !== null && (!is_int($row['hold_hours']) || $row['hold_hours'] < 1 || $row['hold_hours'] > self::MOST_HOURS_HELD) => 'write_from_1_to_720_hours_for_keeping_the_goods',
+            $row['hold_hours'] !== null && !PaymentMethodKind::from($row['kind'])->mayBePaidLater() => 'goods_are_kept_for_hours_only_where_the_customer_may_pay_later',
             default => null,
         };
     }

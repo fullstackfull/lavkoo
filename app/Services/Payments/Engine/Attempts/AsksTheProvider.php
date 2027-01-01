@@ -72,13 +72,16 @@ final class AsksTheProvider
         if (!$this->makesLinks(gateway: $row->gateway)) {
             throw new PaymentWayNotOfferedException(gateway: $row->gateway, reason: ExclusionReason::METHOD);
         }
-        $endsAt = $row->held_until === null ? $endsAt : min($endsAt, $row->held_until);
 
         return $this->sendOnce(
             attemptId: $attemptId,
             kind: 'link',
-            question: static fn (PaymentConnector&MakesPaymentLinks $connector, AccountInUse $account, Attempt $attempt): ProviderAnswer
-                => $connector->link(account: $account, attempt: $attempt, endsAt: $endsAt, notifyAt: $notifyAt),
+            question: static function (PaymentConnector&MakesPaymentLinks $connector, AccountInUse $account, Attempt $attempt) use ($row, $endsAt, $notifyAt): ProviderAnswer {
+                // Read again, because sending it may have kept the goods longer.
+                $heldUntil = $row->refresh()->held_until;
+
+                return $connector->link(account: $account, attempt: $attempt, endsAt: $heldUntil === null ? $endsAt : min($endsAt, $heldUntil), notifyAt: $notifyAt);
+            },
         );
     }
 
@@ -139,10 +142,15 @@ final class AsksTheProvider
         };
     }
 
-    /** Ends a payment nobody made yet, where the provider can. What it answers is what is known from then on. */
-    public function end(string $attemptId): Attempt
+    public function canEnd(string $gateway): bool
     {
-        return $this->ask(attemptId: $attemptId, kind: 'another_way', question: static fn (PaymentConnector $connector, AccountInUse $account, Attempt $attempt): ?ProviderAnswer
+        return $this->connectors->connector($gateway) instanceof EndsWhatWaits;
+    }
+
+    /** Ends a payment nobody made yet, where the provider can. What it answers is what is known from then on. */
+    public function end(string $attemptId, string $because = 'another_way'): Attempt
+    {
+        return $this->ask(attemptId: $attemptId, kind: $because, question: static fn (PaymentConnector $connector, AccountInUse $account, Attempt $attempt): ?ProviderAnswer
             => $connector instanceof EndsWhatWaits ? $connector->end(account: $account, attempt: $attempt) : null);
     }
 
