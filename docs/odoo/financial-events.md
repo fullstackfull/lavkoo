@@ -11,9 +11,9 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 | Decision | Kinds | Meaning |
 |---|---|---|
 | makes a document | 26 | One document in Odoo, tied first to what is there already. |
-| ties to a document | 12 | It belongs to a document another event makes, or that Odoo or the bank has. None is made. |
-| matched only | 9 | Shown and compared. It books nothing. |
-| held | 27 | Nothing is told until the reason is settled. It is shown as open. |
+| ties to a document | 15 | It belongs to a document another event makes, or that Odoo or the bank has. None is made. |
+| matched only | 11 | Shown and compared. It books nothing. |
+| held | 30 | Nothing is told until the reason is settled. It is shown as open. |
 
 ## The events
 
@@ -119,7 +119,15 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 
 | Event | One source here | Decision | In Odoo | Why, and what keeps it from being counted twice | Company | Currency | Days | Taken back by |
 |---|---|---|---|---|---|---|---|---|
-| `tax.charged_on_an_order` | `order_taxes` | ties to a document | `account.tax` | The tax an order was charged. It is a line of the invoice and never an entry of its own. An order with none recorded is an order whose tax is not known here, not one without tax. | the company of the order | as the order; `order_taxes.currency_rate` | the tax day of the invoice | the credit note, by the same class |
+| `tax.charged_on_an_order` | `order_taxes` | matched only | nothing | What the order charged, which stays as it is. It is compared with what the rules say, `tax.output`, and a difference is for a person. An order with none recorded is an order whose tax is not known here, not one without tax. | the company of the order | as the order; `order_taxes.currency_rate` | the day of the order | `tax.output_given_back` |
+| `tax.collected_by_platform` | `odoo_tax_decisions` | matched only | nothing | The marketplace owes it. It is compared with the settlement and enters no account of ours. | the company that was asked about | of the document | as the sale | a correction of its own, by the rule and the rate of the original |
+| `tax.import` | `odoo_tax_decisions` | held | nothing | Duty and tax at the border come with the bill of the carrier or the customs. Until that bill is there, the amount is an estimate. | the company that was asked about | of the document | the day of the customs paper | a correction of its own, by the rule and the rate of the original |
+| `tax.input` | `odoo_tax_decisions` | ties to a document | `account.move.line` | The tax of a purchase is a line of the supplier bill, with the part that may be taken back told apart. | the company that was asked about | of the document | the tax day of the bill | a correction of its own, by the rule and the rate of the original |
+| `tax.output` | `odoo_tax_decisions` | ties to a document | `account.move.line` | The tax of a sale is a line of its invoice. The invoice is made once, by the documents part, with the tax decided here. | the company that was asked about | of the document | the day the company chose: of the order or of its delivery | a correction of its own, by the rule and the rate of the original |
+| `tax.output_given_back` | `odoo_tax_decisions` | ties to a document | `account.move.line` | The tax of a refund is a line of its credit note, by the treatment of the sale. | the company that was asked about | of the document | the day it was given back | nothing: what is given back is not taken again |
+| `tax.period` | `odoo_tax_decisions` | held | nothing | Closing a tax period, paying it and the tax on profit stay with the accountant. Only their data is given. | the company that was asked about | of the document | the period of the registration | a later period, by the accountant |
+| `tax.reverse_charge` | `odoo_tax_decisions` | ties to a document | `account.move.line` | Owed and taken back on the same bill by the tax of Odoo; it adds nothing to what the supplier is paid. | the company that was asked about | of the document | the tax day of the bill | a correction of its own, by the rule and the rate of the original |
+| `tax.withheld` | `odoo_tax_decisions` | held | nothing | What is kept back from a payment abroad is owed to the authority. Its account and its certificate are for the accountant to settle first. | the company that was asked about | of the document | the day of the payment | a correction of its own, by the rule and the rate of the original |
 
 ## Not told, and why
 
@@ -148,6 +156,9 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 - `seller.refund`: `refund`: the seller gives the earning of returned goods back. It is in the settlement with the earnings and follows their decision.
 - `stock.cost_of_goods_sold`: The cost of what left. Odoo books it by itself when the stock is valued automatically, and the present draft entries of costs book it too: one of the two, chosen in the scope and never both. Until it is chosen, the present way stays.
 - `stock.value_lost_or_found`: Counting differences, damage and expiry. The shop records pieces and no value. Odoo values an adjustment itself, so an entry from here would be the second.
+- `tax.import`: Duty and tax at the border come with the bill of the carrier or the customs. Until that bill is there, the amount is an estimate.
+- `tax.period`: Closing a tax period, paying it and the tax on profit stay with the accountant. Only their data is given.
+- `tax.withheld`: What is kept back from a payment abroad is owed to the authority. Its account and its certificate are for the accountant to settle first.
 - `till.difference_at_closing`: Counted cash less what the tickets say. The tills of the shop count no drawer and nothing records the figure today; it is there only once somebody closes a day here and types it. It is shown and never balanced by itself.
 - `till.unsent_sale_written_off`: A sale a phone took money for and never sent. The server never had it, so what it says is not proof. It waits for a person who has the cash or knows where it went.
 - `wallet.credit_by_hand`: `add_fund_by_admin`: a gift, an amends, cash received or a correction, and the entry does not say which. A person names it. A referral reward has the same word and is told apart by `referral_reward_grants`.
@@ -295,6 +306,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `odoo_approvals` | The amount a person allowed a document to be posted for. The document moves the money. |
 | `odoo_documents` | Where a document stands in Odoo. The money stands in the order, the refund or the ledger the document was made of. |
 | `odoo_reconciliations` | A comparison of records that have events of their own. |
+| `odoo_tax_rules` | A rule. What it came to stands in `odoo_tax_decisions`. |
 | `operational_cost_reconciliations` | A comparison of records that have events of their own. |
 | `payment_routing_rules` | Limits by which a way of paying is offered. |
 | `product_metrics` | A figure for a report, counted from records that have events of their own. |
