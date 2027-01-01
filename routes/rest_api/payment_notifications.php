@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\PaymentNotificationController;
+use App\Services\Payments\Engine\NotificationAddress;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -12,4 +13,4 @@ use Illuminate\Support\Facades\Route;
 Route::post('payments/notifications/{gateway}/{account}', [PaymentNotificationController::class, 'receive'])
     ->middleware('throttle:payment-account-webhooks')
     ->where(['gateway' => '[a-z0-9_]{1,64}', 'account' => '[A-Za-z0-9_-]{1,64}'])
-    ->name('payments.notifications');
+    ->name(NotificationAddress::ROUTE);

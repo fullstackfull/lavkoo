@@ -71,7 +71,7 @@ class AnAccountIsAskedForTheKeysOfItsOwnGatewayTest extends TestCase
     {
         $company = $this->aCompanyIn('KW');
         $typed = [];
-        foreach (GatewayAccountSecrets::namesOf($gateway) as $name) {
+        foreach (GatewayAccountSecrets::fieldsOf($gateway) as $name) {
             $typed[$name] = "typed-{$name}-canary";
         }
 

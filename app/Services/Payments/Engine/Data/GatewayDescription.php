@@ -20,6 +20,10 @@ final readonly class GatewayDescription
      * @param array<string, string> $regions region => host the server calls; empty where the provider has one
      * @param array<string, array{places: int, step: int}>|null $currencies
      * @param string $referenceScope 'gateway' where a reference is unique at the provider, 'merchant' where only inside one merchant
+     * @param bool $fixesTheAmount the provider guarantees in writing that a payment read by the reference it gave is of the amount it was asked for, so an
+     *     answer that names no amount still settles. False: such an answer waits for a person
+     * @param bool $tellsOurReference the provider answers a payment with the reference we gave it, so whose payment it is can be proved. Only then may an
+     *     account be shared with another shop
      */
     public function __construct(
         public string $key,
@@ -35,6 +39,8 @@ final readonly class GatewayDescription
         public ?string $logo = null,
         public ?string $documentation = null,
         public ?string $limit = null,
+        public bool $fixesTheAmount = false,
+        public bool $tellsOurReference = false,
     ) {
     }
 

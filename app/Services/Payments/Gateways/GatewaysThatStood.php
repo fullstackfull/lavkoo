@@ -213,7 +213,7 @@ final class GatewaysThatStood implements DescribesGateways
 
         return array_map(
             fn (string $name): CredentialField => $this->field(name: $name, isRequired: in_array($name, $needed, true)),
-            GatewayAccountSecrets::namesOf(gateway: $gateway),
+            GatewayAccountSecrets::fieldsOf(gateway: $gateway),
         );
     }
 

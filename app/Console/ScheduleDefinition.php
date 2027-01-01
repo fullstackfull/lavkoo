@@ -8,7 +8,6 @@ use App\Services\OperationalCosts\Support\OperationalCostsSwitch;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\ChecksOfTheMoney;
 use App\Services\Payments\FollowsUpPayments;
-use App\Services\Payments\GatewayAccountRegistry;
 use Illuminate\Console\Scheduling\Schedule;
 
 /**
@@ -279,16 +278,6 @@ class ScheduleDefinition
         */
         if (app(BnplMode::class)->isOn()) {
             $schedule->command('payments:reconcile-bnpl')->everyTenMinutes()->withoutOverlapping(30);
-        }
-
-        /*
-        | What a payment provider wrote before its payment was known, or while it could not be asked, is heard again.
-        |
-        | Registered only while companies have payment accounts of their own (GCC_PAYMENT_ACCOUNTS), and that ships off. One notice is tried again after a
-        | quarter of an hour, so a run every five minutes asks nothing of a provider more often than that.
-        */
-        if (app(GatewayAccountRegistry::class)->isEnabled()) {
-            $schedule->command('payments:hear-notices-again')->everyFiveMinutes()->withoutOverlapping(30);
         }
 
         /*

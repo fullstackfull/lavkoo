@@ -42,7 +42,16 @@ $read = static function (string $checkout) use ($proofs): array {
         'accounts' => $mayHaveAccounts,
     ];
 
-    $rows = [];
+    $rows = $connectors = [];
+    foreach (glob("$checkout/app/Services/Payments/{*,*/*}/*Connector.php", GLOB_BRACE) as $file) {
+        $source = (string) file_get_contents($file);
+        // What a connector says it can do is the list the engine lets it be asked by, so the list itself is the proof.
+        $key = $part($source, "~const (?:string )?KEY = '(\\w+)'~");
+        $declared = $part($source, '~capabilities: \[(.*?)\]~s');
+        if ($key !== '' && $declared !== '') {
+            $connectors[$key] = array_values(array_filter(array_keys(ABILITIES), static fn (string $ability): bool => preg_match('~PaymentCapability::' . strtoupper($ability) . '\b~', $declared) === 1));
+        }
+    }
     foreach (array_unique([...array_merge(...array_values(array_map(array_values(...), $lists))), ...array_merge(...array_map(array_keys(...), array_values($proofs)))]) as $gateway) {
         $can = [];
         foreach (array_keys(ABILITIES) as $ability) {
@@ -51,6 +60,9 @@ $read = static function (string $checkout) use ($proofs): array {
             if ($isProved && ($ability !== 'several_accounts' || in_array($gateway, $mayHaveAccounts, true))) {
                 $can[] = $ability;
             }
+        }
+        if (isset($connectors[$gateway]) && $can === []) {
+            continue;
         }
         $rows[$gateway] = [
             'standing' => match (true) {
@@ -64,6 +76,10 @@ $read = static function (string $checkout) use ($proofs): array {
     }
     uksort($rows, static fn (string $one, string $other): int => [array_search($rows[$one]['standing'], ['connected', 'addon', 'name_only'], true), $one]
         <=> [array_search($rows[$other]['standing'], ['connected', 'addon', 'name_only'], true), $other]);
+    ksort($connectors);
+    foreach ($connectors as $gateway => $can) {
+        $rows["$gateway, connector"] = ['standing' => 'connected', 'can' => $can, 'lists' => ['the engine']];
+    }
 
     return $rows;
 };

@@ -3,6 +3,7 @@
 namespace App\Services\Payments\Gateways;
 
 use App\Models\PaymentGatewayAccount;
+use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\GatewayAccountRegistry;
@@ -14,6 +15,7 @@ final class AccountsOnRecord implements OpensAccounts
     public function __construct(
         private readonly GatewayAccountRegistry $registry,
         private readonly GatewayAccountSecrets $secrets,
+        private readonly MerchantAccounts $merchants,
     ) {
     }
 
@@ -32,34 +34,10 @@ final class AccountsOnRecord implements OpensAccounts
         return $account === null ? null : $this->opened(account: $account);
     }
 
-    public function ofNotificationToken(string $gateway, string $token): ?AccountInUse
-    {
-        $account = $this->registry->byWebhookToken(token: $token);
-
-        return $account?->gateway === $gateway ? $this->opened(account: $account) : null;
-    }
-
     private function opened(PaymentGatewayAccount $account): ?AccountInUse
     {
-        $gateway = (string) $account->gateway;
-        $credentials = [];
-        foreach (GatewayAccountSecrets::namesOf(gateway: $gateway) as $name) {
-            $credentials[$name] = $this->secrets->read(account: $account, name: $name);
-        }
-        $credentials[GatewayAccountSecrets::WEBHOOK_SECRET] = $this->secrets->webhookSecret(account: $account);
-        $credentials = array_filter($credentials, is_string(...));
+        $needed = GatewayAccountSecrets::neededForAPayment(gateway: (string) $account->gateway);
 
-        if (array_diff(GatewayAccountSecrets::neededForAPayment(gateway: $gateway), array_keys($credentials)) !== []) {
-            return null;
-        }
-
-        return new AccountInUse(
-            id: (int) $account->id,
-            gateway: $gateway,
-            environment: GatewayAccountRegistry::environment((string) $account->environment),
-            region: null,
-            externalMerchant: null,
-            credentials: $credentials,
-        );
+        return array_diff($needed, $this->secrets->namesHeld(account: $account)) === [] ? $this->merchants->open(account: $account) : null;
     }
 }

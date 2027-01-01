@@ -15,7 +15,4 @@ interface OpensAccounts
 
     /** Whatever its status is now: a payment is asked about and given back through the account it was started with. */
     public function ofRecord(int $id): ?AccountInUse;
-
-    /** The account whose own notification address carries this token. */
-    public function ofNotificationToken(string $gateway, string $token): ?AccountInUse;
 }

@@ -60,7 +60,7 @@ trait TakesTheAccountOfAPayment
         }
 
         $values = [];
-        foreach (GatewayAccountSecrets::namesOf(gateway: self::GATEWAY) as $name) {
+        foreach (GatewayAccountSecrets::fieldsOf(gateway: self::GATEWAY) as $name) {
             $values[$name] = $account->secret($name) ?? '';
         }
         $this->accountInUse = $account->id;

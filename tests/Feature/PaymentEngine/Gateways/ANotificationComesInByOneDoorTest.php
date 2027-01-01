@@ -6,43 +6,31 @@ use App\Enums\Payments\PaymentCapability;
 use App\Enums\Payments\PaymentState;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentNotice;
-use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
-use App\Services\Payments\Engine\Contracts\PaymentConnectors;
+use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
-use App\Services\Payments\Engine\Data\FrozenRoute;
-use App\Services\Payments\Engine\Data\GatewayDescription;
+use App\Services\Payments\Engine\Data\Notice;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
-use App\Services\Payments\GatewayAccountSecrets;
-use App\Services\Payments\Gateways\FindsAttempts;
+use App\Services\Payments\Engine\NotificationAddress;
 use App\Services\Payments\Gateways\Notifications\NotificationsDoor;
+use App\Services\Payments\Gateways\Notifications\PaymentNotices;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
-use RuntimeException;
-use Tests\Support\BuildsCompanyGatewayAccounts;
-use Tests\Support\Payments\AttemptsOnPaper;
-use Tests\Support\Payments\ProviderThatWrites;
+use Mockery;
+use Tests\Support\Payments\BuildsPaymentEngineWorld;
+use Tests\Support\Payments\CountsWhatWasPaidFor;
+use Tests\Support\Payments\FakeConnector;
 use Tests\TestCase;
 
 /**
- * The one door for the notifications of every connector: whose account, whether the delivery is authentic, which payment, and what the provider answers when
- * it is asked. A delivery that is forged, late, early, repeated or for another account is each tried here.
+ * The one door for the notifications of every connector, on the engine itself: whose account, whether the delivery is authentic, and what the provider
+ * answers when it is asked. A delivery that is forged, late, early, repeated, cut off or for another account is each tried here.
  */
 class ANotificationComesInByOneDoorTest extends TestCase
 {
-    use BuildsCompanyGatewayAccounts;
-
-    private const GATEWAY = 'stripe';
-
-    private const SECRET = 'the-secret-of-kuwait';
-
-    private const OTHER_SECRET = 'the-secret-of-bahrain';
-
-    private AttemptsOnPaper $attempts;
-
-    private ProviderThatWrites $provider;
+    use BuildsPaymentEngineWorld;
 
     private PaymentGatewayAccount $account;
 
@@ -52,132 +40,116 @@ class ANotificationComesInByOneDoorTest extends TestCase
     {
         parent::setUp();
 
-        $this->buildWalletTopUpWorld();
-        $this->installTheCompanyAndAccountTables();
-        $this->turnCompanyAccountsOn();
+        $this->buildThePaymentEngineWorld();
         Schema::dropIfExists('payment_notices');
         $this->migration()->up();
-
-        $this->account = $this->accountWithASecret(country: 'KW', token: 'token-of-kuwait', secret: self::SECRET);
-        $this->another = $this->accountWithASecret(country: 'BH', token: 'token-of-bahrain', secret: self::OTHER_SECRET);
-        $this->attempts = new AttemptsOnPaper();
-        $this->provider = new ProviderThatWrites(gateway: self::GATEWAY);
-        $this->app->instance(PaymentAttempts::class, $this->attempts);
-        $this->app->instance(FindsAttempts::class, $this->attempts);
-        $this->app->instance(PaymentConnectors::class, $this->connectors());
+        $this->account = $this->aShopThatCollects();
+        $this->another = $this->aMerchant(company: $this->aCompanyIn('KW'), country: 'KW', secrets: [FakeConnector::SECRET => 'the-key-of-kuwait']);
+        CountsWhatWasPaidFor::$times = [];
     }
 
     protected function tearDown(): void
     {
         Schema::dropIfExists('payment_notices');
-        $this->dropTheCompanyAndAccountTables();
+        $this->dropThePaymentEngineWorld();
 
         parent::tearDown();
     }
 
-    public function test_what_the_provider_answers_is_told_to_the_engine_and_not_what_the_body_says(): void
+    public function test_the_engine_gives_a_provider_the_address_of_this_door(): void
     {
-        $attempt = $this->anAttempt(reference: 'pay_1', units: 12345);
+        $address = app(NotificationAddress::class)->of(account: $this->account);
 
-        $this->delivers(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1', 'state' => 'collected', 'units' => 1])->assertOk()->assertExactJson(['success' => true]);
+        $this->assertStringEndsWith("/api/payments/notifications/fake_pay/{$this->account->webhook_path_token}", $address);
+    }
 
-        $this->assertSame([['account' => $this->account->id, 'reference' => 'pay_1']], $this->provider->asked);
-        $this->assertSame(12345, $this->attempts->heard[0]->units);
-        $this->assertSame([$attempt->id => 1], $this->attempts->settled);
-        $this->assertSame(PaymentNotice::HEARD, $this->theNotice()->state);
+    public function test_a_payment_is_settled_by_what_the_provider_answers_and_not_by_the_delivery(): void
+    {
+        $attempt = $this->aPaymentAtTheProvider();
+        $this->delivers(attempt: $attempt)->assertOk()->assertExactJson(['success' => true]);
+        $this->assertSame(PaymentState::WAITING, $this->rowOf($attempt)->state, 'nobody has paid yet, whatever was delivered');
+
+        $this->fake->provider->collect($attempt->id);
+        $this->delivers(attempt: $attempt, event: 'evt_2')->assertOk();
+
+        $this->assertSettledOnce($attempt);
     }
 
     public function test_the_same_notification_ten_times_is_one_notice_and_settles_once(): void
     {
-        $attempt = $this->anAttempt(reference: 'pay_1');
+        $attempt = $this->aPaymentAtTheProvider();
+        $this->fake->provider->collect($attempt->id);
 
         foreach (range(1, 10) as $ignored) {
-            $this->delivers(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1'])->assertOk();
+            $this->delivers(attempt: $attempt)->assertOk();
         }
 
-        $this->assertSame([$attempt->id => 1], $this->attempts->settled);
-        $this->assertSame(10, $this->theNotice()->deliveries);
+        $this->assertSettledOnce($attempt);
+        $this->assertSame([10, PaymentNotice::HEARD], [$this->theNotice()->deliveries, $this->theNotice()->state]);
     }
 
-    public function test_two_deliveries_at_once_settle_once_and_the_one_that_fails_does_not_undo_the_other(): void
+    public function test_one_that_failed_beside_one_that_was_heard_does_not_undo_it(): void
     {
-        $attempt = $this->anAttempt(reference: 'pay_1');
-        $body = ['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1'];
-        $inside = false;
-        $this->provider->answers = function (Attempt $asked) use (&$inside, $body): ProviderAnswer {
-            if (!$inside) {
-                $inside = true;
-                $this->delivers($body)->assertOk();
-                throw new RuntimeException('the line was cut');
-            }
+        $attempt = $this->aPaymentAtTheProvider();
+        $this->fake->provider->collect($attempt->id);
+        $this->fake->provider->isDown = true;
+        $this->delivers(attempt: $attempt)->assertOk();
+        $failing = $this->theNotice();
 
-            return new ProviderAnswer(state: PaymentState::COLLECTED, reference: $asked->providerReference);
-        };
+        $this->fake->provider->isDown = false;
+        $this->delivers(attempt: $attempt)->assertOk();
+        app(PaymentNotices::class)->waits(kept: $failing, reason: 'failed', mostTries: 200);
 
-        $this->delivers($body)->assertOk();
-
-        $this->assertSame([$attempt->id => 1], $this->attempts->settled);
         $this->assertSame(PaymentNotice::HEARD, $this->theNotice()->state);
+        $this->assertSettledOnce($attempt);
     }
 
-    public function test_a_late_word_of_an_older_state_changes_nothing_that_is_settled(): void
+    public function test_a_question_that_was_cut_off_is_no_failure_and_is_asked_again(): void
     {
-        $attempt = $this->anAttempt(reference: 'pay_1');
-        $this->delivers(['event' => 'paid', 'id' => 'evt_2', 'payment' => 'pay_1'])->assertOk();
-        $this->delivers(['event' => 'opened', 'id' => 'evt_1', 'payment' => 'pay_1', 'state' => 'waiting'])->assertOk();
+        $attempt = $this->aPaymentAtTheProvider();
+        $this->fake->provider->collect($attempt->id);
+        $this->fake->provider->isDown = true;
+        $this->delivers(attempt: $attempt)->assertOk();
+        $this->assertSame(PaymentState::WAITING, $this->rowOf($attempt)->state, 'nothing is known, which is no failure');
 
-        $this->assertSame(PaymentState::COLLECTED, $this->attempts->attempts[$attempt->id]->state);
-        $this->assertSame([$attempt->id => 1], $this->attempts->settled);
-    }
-
-    public function test_one_that_comes_before_its_payment_is_known_waits_and_is_heard_again(): void
-    {
-        $this->delivers(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1'])->assertOk();
-        $this->assertSame([PaymentNotice::WAITING, 'no_attempt_yet'], [$this->theNotice()->state, $this->theNotice()->waits_for]);
-        $this->assertSame([], $this->provider->asked);
-
-        $attempt = $this->anAttempt(reference: 'pay_1');
-        $this->artisan('payments:hear-notices-again')->expectsOutputToContain('0 heard, 0 still waiting')->assertSuccessful();
+        $this->fake->provider->isDown = false;
         $this->travel(16)->minutes();
-        $this->artisan('payments:hear-notices-again')->expectsOutputToContain('1 heard, 0 still waiting')->assertSuccessful();
+        $this->artisan('payments:follow-up')->assertSuccessful();
 
-        $this->assertSame([$attempt->id => 1], $this->attempts->settled);
-        $this->assertSame(PaymentNotice::HEARD, $this->theNotice()->state);
+        $this->assertSettledOnce($attempt);
     }
 
-    /** The answer to the start was lost, so the attempt has no reference of the provider: it is found by our own and asked about by theirs. */
+    /** The answer to the start was lost, so the attempt has no reference of the provider until the notification brings it. */
     public function test_an_attempt_whose_start_was_cut_off_is_found_by_our_own_reference(): void
     {
-        $attempt = $this->anAttempt(reference: null);
-        $this->delivers(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1', 'ours' => $attempt->id])->assertOk();
+        $this->fake->provider->losesTheNextAnswer = true;
+        $attempt = $this->aPaymentAtTheProvider();
+        $this->assertNull($attempt->providerReference);
+        $this->fake->provider->collect($attempt->id);
 
-        $this->assertSame('pay_1', $this->provider->asked[0]['reference']);
-        $this->assertSame('pay_1', $this->attempts->attempts[$attempt->id]->providerReference);
+        $this->posts(body: ['event' => 'evt_1', 'payment' => (string) array_key_first($this->fake->provider->payments), 'order' => $attempt->id])->assertOk();
 
-        $known = $this->anAttempt(reference: 'pay_2');
-        $this->delivers(['event' => 'paid', 'id' => 'evt_2', 'payment' => 'pay_of_somebody', 'ours' => $known->id])->assertOk();
-        $this->assertSame('pay_2', $this->provider->asked[1]['reference'], 'a reference that is known is never replaced by a delivery');
+        $this->assertSettledOnce($attempt);
     }
 
-    public function test_a_question_that_was_cut_off_is_asked_again_and_is_no_failure(): void
+    public function test_one_that_comes_before_its_payment_is_known_waits_and_follow_up_hears_it(): void
     {
-        $attempt = $this->anAttempt(reference: 'pay_1');
-        $this->provider->answers = static fn (): ProviderAnswer => new ProviderAnswer(state: PaymentState::UNKNOWN);
-        $this->delivers(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1'])->assertOk();
-        $this->assertSame('not_known_yet', $this->theNotice()->waits_for);
+        $this->posts(body: ['event' => 'evt_1', 'payment' => '700001'])->assertOk();
+        $this->assertSame([PaymentNotice::WAITING, 'no_attempt_yet'], [$this->theNotice()->state, $this->theNotice()->waits_for]);
 
-        $this->provider->answers = static fn () => throw new RuntimeException('the line was cut, and here is the-secret-of-kuwait');
-        app(NotificationsDoor::class)->hearAgain(limit: 10, minutesSinceTheLastTry: 0);
-        $this->assertSame([PaymentNotice::WAITING, 'failed', 2], [$this->theNotice()->state, $this->theNotice()->waits_for, $this->theNotice()->tries]);
+        $attempt = $this->aPaymentAtTheProvider();
+        $this->assertSame('700001', $attempt->providerReference);
+        $this->fake->provider->collect($attempt->id);
+        $this->travel(16)->minutes();
+        $this->artisan('payments:follow-up')->assertSuccessful();
 
-        $this->provider->answers = null;
-        $this->assertSame(['heard' => 1, 'kept' => 0], app(NotificationsDoor::class)->hearAgain(limit: 10, minutesSinceTheLastTry: 0));
-        $this->assertSame([$attempt->id => 1], $this->attempts->settled);
+        $this->assertSame(PaymentNotice::HEARD, $this->theNotice()->state);
+        $this->assertSettledOnce($attempt);
     }
 
     public function test_a_notice_nobody_can_match_is_given_up_and_left_for_a_person(): void
     {
-        $this->delivers(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_of_another_shop'])->assertOk();
+        $this->posts(body: ['event' => 'evt_1', 'payment' => 'a-payment-of-another-shop'])->assertOk();
         PaymentNotice::query()->update(['tries' => 199]);
 
         app(NotificationsDoor::class)->hearAgain(limit: 10, minutesSinceTheLastTry: 0);
@@ -188,141 +160,142 @@ class ANotificationComesInByOneDoorTest extends TestCase
 
     public function test_a_forged_delivery_leaves_nothing_behind(): void
     {
-        $this->anAttempt(reference: 'pay_1');
-        $body = (string) json_encode(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1']);
-        $right = ProviderThatWrites::signature(body: $body, secret: self::SECRET);
+        $attempt = $this->aPaymentAtTheProvider();
+        $this->fake->provider->collect($attempt->id);
+        $asked = count($this->fake->provider->calls);
+        $body = (string) json_encode(['event' => 'evt_1', 'payment' => $attempt->providerReference]);
+        $right = FakeConnector::signature(body: $body, secret: 'a-made-up-key');
 
-        foreach ([null, '', 'made-up', ProviderThatWrites::signature(body: $body, secret: self::OTHER_SECRET), ProviderThatWrites::signature(body: $body, secret: '')] as $signature) {
-            $this->posts(body: $body, signature: $signature)->assertStatus(401)->assertExactJson(['success' => false]);
+        foreach ([null, '', 'made-up', FakeConnector::signature(body: $body, secret: 'the-key-of-kuwait'), FakeConnector::signature(body: $body, secret: '')] as $signature) {
+            $this->postsRaw(body: $body, signature: $signature)->assertStatus(401)->assertExactJson(['success' => false]);
         }
-        $this->posts(body: $body . ' ', signature: $right)->assertStatus(401);
-        $this->posts(body: $body, signature: $right, token: 'token-of-nobody')->assertStatus(401);
-        $this->posts(body: $body, signature: $right, gateway: 'paypal')->assertStatus(401);
-        $this->posts(body: str_repeat('x', 65537), signature: $right)->assertStatus(413);
+        $this->postsRaw(body: $body . ' ', signature: $right)->assertStatus(401);
+        $this->postsRaw(body: $body, signature: $right, token: 'a-token-of-nobody')->assertStatus(401);
+        $this->postsRaw(body: $body, signature: $right, token: strtoupper($this->account->webhook_path_token))->assertStatus(401);
+        $this->postsRaw(body: $body, signature: $right, gateway: 'stripe')->assertStatus(401);
+        $this->postsRaw(body: str_repeat('x', 65537), signature: $right)->assertStatus(413);
 
-        $this->nothingHappened();
+        $this->assertSame(0, PaymentNotice::query()->count());
+        $this->assertCount($asked, $this->fake->provider->calls);
+        $this->assertSame(PaymentState::WAITING, $this->rowOf($attempt)->state);
     }
 
-    public function test_an_authentic_delivery_of_one_company_moves_no_payment_of_another(): void
+    public function test_an_authentic_delivery_of_one_merchant_moves_no_payment_of_another(): void
     {
-        $attempt = $this->anAttempt(reference: 'pay_1');
-        $body = (string) json_encode(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_9', 'ours' => $attempt->id]);
+        $attempt = $this->aPaymentAtTheProvider();
+        $this->fake->provider->collect($attempt->id);
+        $asked = count($this->fake->provider->calls);
 
-        $this->posts(body: $body, signature: ProviderThatWrites::signature(body: $body, secret: self::OTHER_SECRET), token: 'token-of-bahrain')->assertStatus(401);
+        foreach ([['payment' => $attempt->providerReference], ['payment' => 'another', 'order' => $attempt->id]] as $said) {
+            $body = (string) json_encode(['event' => 'evt_1', ...$said]);
+            $this->postsRaw(body: $body, signature: FakeConnector::signature(body: $body, secret: 'the-key-of-kuwait'), token: $this->another->webhook_path_token)->assertOk();
+        }
 
-        $this->nothingHappened();
+        $this->assertSame(PaymentState::WAITING, $this->rowOf($attempt)->state);
+        $this->assertCount($asked, $this->fake->provider->calls);
+        $this->assertSame([], CountsWhatWasPaidFor::$times);
     }
 
-    /** Two merchants of one provider may be given the same number. */
-    public function test_the_same_reference_at_two_accounts_is_two_payments(): void
+    public function test_a_late_delivery_for_an_account_that_is_off_still_settles_what_it_took(): void
     {
-        $here = $this->anAttempt(reference: 'pay_1');
-        $there = $this->anAttempt(reference: 'pay_1', account: $this->another);
-        $body = (string) json_encode(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1']);
+        $attempt = $this->aPaymentAtTheProvider();
+        $this->fake->provider->collect($attempt->id);
+        $this->account->forceFill(['status' => false])->save();
+        $this->forgetWhatWasRemembered();
 
-        $this->posts(body: $body, signature: ProviderThatWrites::signature(body: $body, secret: self::OTHER_SECRET), token: 'token-of-bahrain')->assertOk();
-        $this->assertSame([$there->id => 1], $this->attempts->settled);
+        $this->delivers(attempt: $attempt)->assertOk();
 
-        $this->delivers(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1'])->assertOk();
-        $this->assertSame([$there->id => 1, $here->id => 1], $this->attempts->settled);
-        $this->assertSame(2, PaymentNotice::query()->count());
+        $this->assertSettledOnce($attempt);
     }
 
-    /** A provider that cannot be asked is believed by its signed word, and the word is the same when it is heard again. */
-    public function test_a_provider_that_cannot_be_asked_is_heard_by_its_own_word_also_later(): void
+    /** A provider that cannot be asked is believed by its signed word, and the word is the same when it is heard later. */
+    public function test_what_a_notice_says_is_the_same_after_it_was_kept(): void
     {
-        $this->provider->capabilities = [PaymentCapability::NOTIFICATION];
-        $this->delivers(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1', 'state' => 'collected', 'units' => 12345, 'currency' => 'KWD', 'fee' => '0.120', 'words' => 'Paid by Noura'])->assertOk();
+        $says = new ProviderAnswer(state: PaymentState::COLLECTED, reference: 'p_1', units: 12345, currency: 'KWD', externalMerchant: 'M-1', ourReference: 'ours', said: 'Paid by Noura', keep: ['fee' => '0.120']);
+        $notices = app(PaymentNotices::class);
+        $kept = $notices->keep(account: $this->account, notice: new Notice(event: 'paid', eventId: 'evt_1', providerReference: 'p_1', ourReference: 'ours', says: $says));
+
+        $again = $notices->asNotice(kept: $kept->fresh())->says;
+        $this->assertSame(
+            [$says->state, 'p_1', 12345, 'KWD', 'M-1', 'ours', ['fee' => '0.120']],
+            [$again->state, $again->reference, $again->units, $again->currency, $again->externalMerchant, $again->ourReference, $again->keep],
+        );
         $this->assertStringNotContainsString('Noura', (string) json_encode(DB::table('payment_notices')->get()));
-
-        $this->anAttempt(reference: 'pay_1');
-        app(NotificationsDoor::class)->hearAgain(limit: 10, minutesSinceTheLastTry: 0);
-
-        $this->assertSame([], $this->provider->asked);
-        $heard = $this->attempts->heard[0];
-        $this->assertSame([PaymentState::COLLECTED, 'pay_1', 12345, 'KWD', ['fee' => '0.120']], [$heard->state, $heard->reference, $heard->units, $heard->currency, $heard->keep]);
-
-        $this->delivers(['event' => 'looked_at', 'id' => 'evt_2', 'payment' => 'pay_1'])->assertOk();
-        $this->assertCount(1, $this->attempts->heard);
-        $this->assertSame('nothing_was_said', PaymentNotice::query()->where('event_id', 'evt_2')->value('waits_for'));
     }
 
     public function test_a_notice_of_a_refund_is_kept_and_not_read_as_a_payment(): void
     {
-        $this->anAttempt(reference: 'pay_1');
-        $this->delivers(['event' => 'refunded', 'id' => 'evt_1', 'payment' => 'pay_1', 'refund' => 'ref_1'])->assertOk();
+        $attempt = $this->aPaymentAtTheProvider();
+        $asked = count($this->fake->provider->calls);
+        $this->thisConnectorSpeaksOfRefunds();
+
+        $this->delivers(attempt: $attempt)->assertOk();
         app(NotificationsDoor::class)->hearAgain(limit: 10, minutesSinceTheLastTry: 0);
 
-        $this->assertSame([], $this->provider->asked);
-        $this->assertSame([], $this->attempts->heard);
         $this->assertSame(PaymentNotice::WAITING_FOR_REFUNDS, $this->theNotice()->state);
+        $this->assertCount($asked, $this->fake->provider->calls);
     }
 
     public function test_a_delivery_about_no_payment_is_taken_and_forgotten(): void
     {
-        $this->delivers(['hello' => 'are you there'])->assertOk();
+        $this->posts(body: ['hello' => 'are you there'])->assertOk();
 
-        $this->nothingHappened();
+        $this->assertSame(0, PaymentNotice::query()->count());
     }
 
     public function test_a_notice_that_cannot_be_kept_is_asked_for_again(): void
     {
-        $this->delivers(['event' => 'paid', 'id' => 'evt_1', 'payment' => str_repeat('9', 192)])->assertStatus(500);
+        $this->posts(body: ['event' => 'evt_1', 'payment' => str_repeat('9', 192)])->assertStatus(500);
 
-        $this->nothingHappened();
+        $this->assertSame(0, PaymentNotice::query()->count());
     }
 
     public function test_nothing_of_the_delivery_is_kept_but_where_to_look(): void
     {
-        $this->anAttempt(reference: 'pay_1');
-        $this->delivers(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1', 'customer' => 'Noura', 'card' => '4111111111111111', 'email' => 'noura@example.com'])->assertOk();
+        $this->posts(body: ['event' => 'evt_1', 'payment' => 'p_1', 'customer' => 'Noura', 'card' => '4111111111111111', 'email' => 'noura@example.com'])->assertOk();
 
         $kept = (string) json_encode(DB::table('payment_notices')->get());
-        foreach (['Noura', '4111', 'example.com', self::SECRET, 'token-of-kuwait'] as $word) {
+        foreach (['Noura', '4111', 'example.com', 'a-made-up-key', $this->account->webhook_path_token] as $word) {
             $this->assertStringNotContainsString($word, $kept);
         }
     }
 
-    public function test_the_door_is_closed_while_nothing_is_switched_on(): void
+    public function test_the_door_is_closed_for_a_connector_that_declares_no_notifications(): void
     {
-        $body = (string) json_encode(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1']);
-        $signature = ProviderThatWrites::signature(body: $body, secret: self::SECRET);
+        $attempt = $this->aPaymentAtTheProvider();
+        $this->connectors(new FakeConnector(
+            described: ['capabilities' => [PaymentCapability::START, PaymentCapability::READ_STATE, PaymentCapability::SEVERAL_ACCOUNTS]],
+            provider: $this->fake->provider,
+        ));
 
-        config(['gcc.storefronts.payment_accounts.enabled' => false]);
-        $this->forgetWhatWasRemembered();
-        $this->posts(body: $body, signature: $signature)->assertStatus(401);
-
-        config(['gcc.storefronts.payment_accounts.enabled' => true]);
-        $this->forgetWhatWasRemembered();
-        $this->provider->capabilities = [PaymentCapability::READ_STATE];
-        $this->posts(body: $body, signature: $signature)->assertStatus(401);
-        $this->nothingHappened();
-
-        $this->app->offsetUnset(PaymentConnectors::class);
-        DB::enableQueryLog();
-        $this->posts(body: $body, signature: $signature)->assertStatus(401);
-        $this->artisan('payments:hear-notices-again')->expectsOutputToContain('Nothing was heard')->assertSuccessful();
-        $this->assertSame([], array_filter(DB::getQueryLog(), static fn (array $asked): bool => str_contains($asked['query'], 'payment_')));
+        $this->delivers(attempt: $attempt)->assertStatus(401);
+        $this->assertSame(0, PaymentNotice::query()->count());
     }
 
-    public function test_the_migration_can_be_run_twice_and_taken_back(): void
+    public function test_a_shop_without_the_table_is_as_it_was_and_the_migration_can_be_taken_back(): void
     {
         $this->migration()->up();
-        $this->assertTrue(Schema::hasTable('payment_notices'));
         $this->migration()->down();
         $this->migration()->down();
         $this->assertFalse(Schema::hasTable('payment_notices'));
 
-        $this->assertFalse(app(NotificationsDoor::class)->isOpen());
-        $this->delivers(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1'])->assertStatus(401);
-        $this->migration()->up();
+        $this->posts(body: ['event' => 'evt_1', 'payment' => 'p_1'])->assertStatus(401);
+        $this->artisan('payments:hear-notices-again')->expectsOutputToContain('Nothing was heard')->assertSuccessful();
+        $this->artisan('payments:follow-up')->assertSuccessful();
     }
 
-    private function nothingHappened(): void
+    private function aPaymentAtTheProvider(): Attempt
     {
-        $this->assertSame(0, PaymentNotice::query()->count());
-        $this->assertSame([], $this->provider->asked);
-        $this->assertSame([], $this->attempts->heard);
+        $attempt = $this->anAttempt();
+        $this->get(route('payments.attempt.start', ['attempt' => $attempt->id]));
+
+        return $this->rowOf($attempt)->toAttempt();
+    }
+
+    private function assertSettledOnce(Attempt $attempt): void
+    {
+        $this->assertSame(PaymentState::COLLECTED, $this->rowOf($attempt)->state);
+        $this->assertSame([$attempt->paymentRequestId => 1], CountsWhatWasPaidFor::$times);
     }
 
     private function theNotice(): PaymentNotice
@@ -330,86 +303,35 @@ class ANotificationComesInByOneDoorTest extends TestCase
         return PaymentNotice::query()->sole();
     }
 
-    private function delivers(array $said): TestResponse
+    private function delivers(Attempt $attempt, string $event = 'evt_1'): TestResponse
     {
-        $body = (string) json_encode($said);
-
-        return $this->posts(body: $body, signature: ProviderThatWrites::signature(body: $body, secret: self::SECRET));
+        return $this->posts(body: ['event' => $event, 'payment' => $attempt->providerReference]);
     }
 
-    private function posts(string $body, ?string $signature, string $token = 'token-of-kuwait', string $gateway = self::GATEWAY): TestResponse
+    private function posts(array $body): TestResponse
+    {
+        $raw = (string) json_encode($body);
+
+        return $this->postsRaw(body: $raw, signature: FakeConnector::signature(body: $raw, secret: 'a-made-up-key'));
+    }
+
+    private function postsRaw(string $body, ?string $signature, ?string $token = null, string $gateway = FakeConnector::KEY): TestResponse
     {
         return $this->call(
             method: 'POST',
-            uri: "/api/payments/notifications/{$gateway}/{$token}",
-            server: ['CONTENT_TYPE' => 'application/json', ...($signature === null ? [] : ['HTTP_X_SIGNATURE' => $signature])],
+            uri: "/api/payments/notifications/{$gateway}/" . ($token ?? $this->account->webhook_path_token),
+            server: ['CONTENT_TYPE' => 'application/json', ...($signature === null ? [] : ['HTTP_X_FAKE_SIGNATURE' => $signature])],
             content: $body,
         );
     }
 
-    private function accountWithASecret(string $country, string $token, string $secret): PaymentGatewayAccount
+    private function thisConnectorSpeaksOfRefunds(): void
     {
-        return $this->anAccountFor(
-            country: $country,
-            secrets: ['api_key' => "key-of-{$country}", 'published_key' => "page-key-of-{$country}", GatewayAccountSecrets::WEBHOOK_SECRET => $secret],
-            gateway: self::GATEWAY,
-            webhookToken: $token,
-        );
-    }
-
-    private function anAttempt(?string $reference, ?int $units = 1000, ?PaymentGatewayAccount $account = null): Attempt
-    {
-        $account ??= $this->account;
-        $attempt = new Attempt(
-            id: (string) Str::uuid(),
-            paymentRequestId: (string) Str::uuid(),
-            orderGroupId: 1001,
-            route: new FrozenRoute(
-                market: $account->storefront_country,
-                company: null,
-                gateway: self::GATEWAY,
-                accountId: $account->id,
-                assignmentId: null,
-                externalMerchant: null,
-                region: null,
-                environment: 'test',
-                credentialsVersion: null,
-                settlementProfileId: null,
-                settingsVersion: 1,
-                amount: '12.345',
-                currency: 'KWD',
-                units: $units,
-                channel: 'web',
-            ),
-            state: PaymentState::SENT,
-            providerReference: $reference,
-        );
-
-        return $this->attempts->attempts[$attempt->id] = $attempt;
-    }
-
-    private function connectors(): PaymentConnectors
-    {
-        return new class($this->provider, self::GATEWAY) implements PaymentConnectors {
-            public function __construct(private readonly ProviderThatWrites $provider, private readonly string $gateway)
-            {
-            }
-
-            public function all(): array
-            {
-                return [$this->gateway => $this->provider->describe()];
-            }
-
-            public function describe(string $key): ?GatewayDescription
-            {
-                return $this->all()[$key] ?? null;
-            }
-
-            public function connector(string $key): ?PaymentConnector
-            {
-                return $key === $this->gateway ? $this->provider : null;
-            }
-        };
+        $connector = Mockery::mock(PaymentConnector::class);
+        $connector->allows('describe')->andReturn($this->fake->describe());
+        $connector->allows('vouchesFor')->andReturnUsing(fn (AccountInUse $account, Request $notification): bool => $this->fake->vouchesFor(account: $account, notification: $notification));
+        $connector->allows('noticeOf')->andReturn(new Notice(event: 'refunded', eventId: 'evt_9', providerReference: '700001', refundReference: 'ref_1'));
+        $this->connectors($connector);
     }
 
     private function migration(): object

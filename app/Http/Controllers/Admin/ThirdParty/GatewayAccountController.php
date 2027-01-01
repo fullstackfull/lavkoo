@@ -214,7 +214,7 @@ class GatewayAccountController extends Controller
     {
         $gatewaysOf = [];
         foreach ((array) config('gcc.storefronts.payment_accounts.gateways', []) as $gateway) {
-            foreach ([...GatewayAccountSecrets::namesOf(gateway: $gateway), GatewayAccountSecrets::WEBHOOK_SECRET] as $name) {
+            foreach ([...GatewayAccountSecrets::fieldsOf(gateway: $gateway), GatewayAccountSecrets::WEBHOOK_SECRET] as $name) {
                 $gatewaysOf[$name][] = $gateway;
             }
         }

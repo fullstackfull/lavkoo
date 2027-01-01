@@ -66128,13 +66128,14 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4220 lines in 3 pull requests.
+4445 lines in 5 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
 | 291 | 60 | Search engines and easier reading: found pages, true addresses, a nightly map |
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
+| 317 | 66 | Payments: Ziina, one connector, off in every shop |
 
 ## PR 220
 
@@ -70534,6 +70535,77 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `gateway_limit_addon` | لا يعمل إلا بإضافة غير مثبتة في هذا المتجر. |
 | `resources/lang/sa/new-messages.php` | `gateway_limit_name_only` | لا يوجد منه هنا إلا الاسم، ولا توجد صفحة تبدأ الدفع به. |
 | `resources/lang/sa/new-messages.php` | `gateway_limit_refund_confirmed_by_hand` | يؤكد شخص تنفيذ الاسترداد من موقع مزود الدفع. |
+
+## PR 317
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `ziina_access_token` | رمز الوصول |
+| `resources/lang/ae/new-messages.php` | `ziina_access_token_is_made_on_its_connect_page_and_shown_once` | أنشئه في ziina.com/business/connect من خيار "Other builder or custom". تعرضه Ziina مرة واحدة، وهو يفتح الحساب كله، فاحفظه هنا فقط. |
+| `resources/lang/ae/new-messages.php` | `ziina_webhook_secret` | سر الإشعارات |
+| `resources/lang/ae/new-messages.php` | `ziina_webhook_secret_is_chosen_by_you_without_it_no_notification_is_believed` | نص طويل عشوائي تختاره أنت وتعطيه لـ Ziina مع عنوان الإشعارات. وما دام فارغًا فلن يُقبل أي إشعار. |
+| `resources/lang/ae/new-messages.php` | `ziina_account_number` | رقم الحساب لدى Ziina |
+| `resources/lang/ae/new-messages.php` | `ziina_account_number_may_stay_empty_the_first_answer_names_it` | يمكن تركه فارغًا. وعند كتابته، تُوقَف للمراجعة أي دفعة تذكر Ziina أنها لحساب آخر. |
+| `resources/lang/ae/new-messages.php` | `ziina_limits_in_words` | أقل دفعة بالدرهم هي 2. الدنانير والريال العُماني تُقبل بمضاعفات 0.010. يمكن رد المبلغ خلال 60 يومًا. تحوّل Ziina المستحقات بالدرهم. والدفعة التي ضاع ردّها يُبحث عنها في تطبيق Ziina. |
+| `resources/lang/ae/new-messages.php` | `ziina_access_token_is_missing_or_cut` | رمز الوصول ناقص أو فيه مسافة. انسخه من جديد. |
+| `resources/lang/ae/new-messages.php` | `ziina_did_not_answer` | لم تردّ Ziina. حاول بعد قليل. |
+| `resources/lang/ae/new-messages.php` | `ziina_does_not_name_the_account_to_this_token_only_the_fields_were_looked_at` | الحقول مكتملة، لكن Ziina لم تؤكد الرمز. فهي لا تجيب عن هذا السؤال إلا لبعض الرموز، والتأكد يكون بدفعة تجريبية صغيرة. |
+| `resources/lang/ae/new-messages.php` | `ziina_token_is_of_another_account` | هذا الرمز لحساب آخر في Ziina غير المكتوب هنا. |
+| `resources/lang/ae/new-messages.php` | `ziina_account_is_not_a_business_account` | هذا الحساب ليس حساب أعمال لدى Ziina. |
+| `resources/lang/ae/new-messages.php` | `ziina_account_is_not_active` | تقول Ziina إن هذا الحساب غير مفعّل. |
+| `resources/lang/ae/new-messages.php` | `ziina_account_answered` | ردّت Ziina والحساب مفعّل. |
+| `resources/lang/ae/new-messages.php` | `this_gateway_is_set_up_with_an_account_of_a_company_and_not_here` | تُضبط هذه البوابة من حساب دفع خاص بشركة، وليس من هذه الصفحة. |
+| `resources/lang/ae/new-messages.php` | `ziina_notification_address` | عنوان الإشعارات |
+| `resources/lang/ae/new-messages.php` | `ziina_keeps_one_notification_address_for_an_account` | تخبر Ziina هذا العنوان بما آلت إليه الدفعة، وتحتفظ بعنوان واحد لكل حساب. |
+| `resources/lang/ae/new-messages.php` | `address_to_copy` | العنوان المطلوب نسخه |
+| `resources/lang/ae/new-messages.php` | `nothing_here_registers_this_address_at_ziina` | الحفظ والاختبار هنا لا يرسلان هذا العنوان إلى Ziina أبدًا، فأنت من يسجّله. |
+| `resources/lang/ae/new-messages.php` | `a_new_address_at_ziina_takes_the_place_of_the_one_the_account_has` | تسجيل عنوان جديد يلغي العنوان الموجود في الحساب، وما كان يعتمد على القديم لن تصله أخبار الدفعات. |
+| `resources/lang/ae/new-messages.php` | `ziina_has_no_way_to_show_the_address_that_is_registered_so_ask_whoever_uses_this_account_first` | لا تتيح Ziina معرفة العنوان المسجّل حاليًا. إن كان موقع أو نظام آخر يستخدم هذا الحساب، فاسأل صاحبه أولًا. |
+| `resources/lang/ae/new-messages.php` | `register_it_with_the_same_secret_that_is_saved_here` | سجّله مع سر الإشعارات نفسه المحفوظ هنا. |
+| `resources/lang/ks/new-messages.php` | `ziina_access_token` | رمز الوصول |
+| `resources/lang/ks/new-messages.php` | `ziina_access_token_is_made_on_its_connect_page_and_shown_once` | أنشئه في ziina.com/business/connect من خيار "Other builder or custom". تعرضه Ziina مرة واحدة، وهو يفتح الحساب كله، فاحفظه هنا فقط. |
+| `resources/lang/ks/new-messages.php` | `ziina_webhook_secret` | سر الإشعارات |
+| `resources/lang/ks/new-messages.php` | `ziina_webhook_secret_is_chosen_by_you_without_it_no_notification_is_believed` | نص طويل عشوائي تختاره أنت وتعطيه لـ Ziina مع عنوان الإشعارات. وما دام فارغًا فلن يُقبل أي إشعار. |
+| `resources/lang/ks/new-messages.php` | `ziina_account_number` | رقم الحساب لدى Ziina |
+| `resources/lang/ks/new-messages.php` | `ziina_account_number_may_stay_empty_the_first_answer_names_it` | يمكن تركه فارغًا. وعند كتابته، تُوقَف للمراجعة أي دفعة تذكر Ziina أنها لحساب آخر. |
+| `resources/lang/ks/new-messages.php` | `ziina_limits_in_words` | أقل دفعة بالدرهم هي 2. الدنانير والريال العُماني تُقبل بمضاعفات 0.010. يمكن رد المبلغ خلال 60 يومًا. تحوّل Ziina المستحقات بالدرهم. والدفعة التي ضاع ردّها يُبحث عنها في تطبيق Ziina. |
+| `resources/lang/ks/new-messages.php` | `ziina_access_token_is_missing_or_cut` | رمز الوصول ناقص أو فيه مسافة. انسخه من جديد. |
+| `resources/lang/ks/new-messages.php` | `ziina_did_not_answer` | لم تردّ Ziina. حاول بعد قليل. |
+| `resources/lang/ks/new-messages.php` | `ziina_does_not_name_the_account_to_this_token_only_the_fields_were_looked_at` | الحقول مكتملة، لكن Ziina لم تؤكد الرمز. فهي لا تجيب عن هذا السؤال إلا لبعض الرموز، والتأكد يكون بدفعة تجريبية صغيرة. |
+| `resources/lang/ks/new-messages.php` | `ziina_token_is_of_another_account` | هذا الرمز لحساب آخر في Ziina غير المكتوب هنا. |
+| `resources/lang/ks/new-messages.php` | `ziina_account_is_not_a_business_account` | هذا الحساب ليس حساب أعمال لدى Ziina. |
+| `resources/lang/ks/new-messages.php` | `ziina_account_is_not_active` | تقول Ziina إن هذا الحساب غير مفعّل. |
+| `resources/lang/ks/new-messages.php` | `ziina_account_answered` | ردّت Ziina والحساب مفعّل. |
+| `resources/lang/ks/new-messages.php` | `this_gateway_is_set_up_with_an_account_of_a_company_and_not_here` | تُضبط هذه البوابة من حساب دفع خاص بشركة، وليس من هذه الصفحة. |
+| `resources/lang/ks/new-messages.php` | `ziina_notification_address` | عنوان الإشعارات |
+| `resources/lang/ks/new-messages.php` | `ziina_keeps_one_notification_address_for_an_account` | تخبر Ziina هذا العنوان بما آلت إليه الدفعة، وتحتفظ بعنوان واحد لكل حساب. |
+| `resources/lang/ks/new-messages.php` | `address_to_copy` | العنوان المطلوب نسخه |
+| `resources/lang/ks/new-messages.php` | `nothing_here_registers_this_address_at_ziina` | الحفظ والاختبار هنا لا يرسلان هذا العنوان إلى Ziina أبدًا، فأنت من يسجّله. |
+| `resources/lang/ks/new-messages.php` | `a_new_address_at_ziina_takes_the_place_of_the_one_the_account_has` | تسجيل عنوان جديد يلغي العنوان الموجود في الحساب، وما كان يعتمد على القديم لن تصله أخبار الدفعات. |
+| `resources/lang/ks/new-messages.php` | `ziina_has_no_way_to_show_the_address_that_is_registered_so_ask_whoever_uses_this_account_first` | لا تتيح Ziina معرفة العنوان المسجّل حاليًا. إن كان موقع أو نظام آخر يستخدم هذا الحساب، فاسأل صاحبه أولًا. |
+| `resources/lang/ks/new-messages.php` | `register_it_with_the_same_secret_that_is_saved_here` | سجّله مع سر الإشعارات نفسه المحفوظ هنا. |
+| `resources/lang/sa/new-messages.php` | `ziina_access_token` | رمز الوصول |
+| `resources/lang/sa/new-messages.php` | `ziina_access_token_is_made_on_its_connect_page_and_shown_once` | أنشئه في ziina.com/business/connect من خيار "Other builder or custom". تعرضه Ziina مرة واحدة، وهو يفتح الحساب كله، فاحفظه هنا فقط. |
+| `resources/lang/sa/new-messages.php` | `ziina_webhook_secret` | سر الإشعارات |
+| `resources/lang/sa/new-messages.php` | `ziina_webhook_secret_is_chosen_by_you_without_it_no_notification_is_believed` | نص طويل عشوائي تختاره أنت وتعطيه لـ Ziina مع عنوان الإشعارات. وما دام فارغًا فلن يُقبل أي إشعار. |
+| `resources/lang/sa/new-messages.php` | `ziina_account_number` | رقم الحساب لدى Ziina |
+| `resources/lang/sa/new-messages.php` | `ziina_account_number_may_stay_empty_the_first_answer_names_it` | يمكن تركه فارغًا. وعند كتابته، تُوقَف للمراجعة أي دفعة تذكر Ziina أنها لحساب آخر. |
+| `resources/lang/sa/new-messages.php` | `ziina_limits_in_words` | أقل دفعة بالدرهم هي 2. الدنانير والريال العُماني تُقبل بمضاعفات 0.010. يمكن رد المبلغ خلال 60 يومًا. تحوّل Ziina المستحقات بالدرهم. والدفعة التي ضاع ردّها يُبحث عنها في تطبيق Ziina. |
+| `resources/lang/sa/new-messages.php` | `ziina_access_token_is_missing_or_cut` | رمز الوصول ناقص أو فيه مسافة. انسخه من جديد. |
+| `resources/lang/sa/new-messages.php` | `ziina_did_not_answer` | لم تردّ Ziina. حاول بعد قليل. |
+| `resources/lang/sa/new-messages.php` | `ziina_does_not_name_the_account_to_this_token_only_the_fields_were_looked_at` | الحقول مكتملة، لكن Ziina لم تؤكد الرمز. فهي لا تجيب عن هذا السؤال إلا لبعض الرموز، والتأكد يكون بدفعة تجريبية صغيرة. |
+| `resources/lang/sa/new-messages.php` | `ziina_token_is_of_another_account` | هذا الرمز لحساب آخر في Ziina غير المكتوب هنا. |
+| `resources/lang/sa/new-messages.php` | `ziina_account_is_not_a_business_account` | هذا الحساب ليس حساب أعمال لدى Ziina. |
+| `resources/lang/sa/new-messages.php` | `ziina_account_is_not_active` | تقول Ziina إن هذا الحساب غير مفعّل. |
+| `resources/lang/sa/new-messages.php` | `ziina_account_answered` | ردّت Ziina والحساب مفعّل. |
+| `resources/lang/sa/new-messages.php` | `this_gateway_is_set_up_with_an_account_of_a_company_and_not_here` | تُضبط هذه البوابة من حساب دفع خاص بشركة، وليس من هذه الصفحة. |
+| `resources/lang/sa/new-messages.php` | `ziina_notification_address` | عنوان الإشعارات |
+| `resources/lang/sa/new-messages.php` | `ziina_keeps_one_notification_address_for_an_account` | تخبر Ziina هذا العنوان بما آلت إليه الدفعة، وتحتفظ بعنوان واحد لكل حساب. |
+| `resources/lang/sa/new-messages.php` | `address_to_copy` | العنوان المطلوب نسخه |
+| `resources/lang/sa/new-messages.php` | `nothing_here_registers_this_address_at_ziina` | الحفظ والاختبار هنا لا يرسلان هذا العنوان إلى Ziina أبدًا، فأنت من يسجّله. |
+| `resources/lang/sa/new-messages.php` | `a_new_address_at_ziina_takes_the_place_of_the_one_the_account_has` | تسجيل عنوان جديد يلغي العنوان الموجود في الحساب، وما كان يعتمد على القديم لن تصله أخبار الدفعات. |
+| `resources/lang/sa/new-messages.php` | `ziina_has_no_way_to_show_the_address_that_is_registered_so_ask_whoever_uses_this_account_first` | لا تتيح Ziina معرفة العنوان المسجّل حاليًا. إن كان موقع أو نظام آخر يستخدم هذا الحساب، فاسأل صاحبه أولًا. |
+| `resources/lang/sa/new-messages.php` | `register_it_with_the_same_secret_that_is_saved_here` | سجّله مع سر الإشعارات نفسه المحفوظ هنا. |
 
 ## The Flutter apps
 

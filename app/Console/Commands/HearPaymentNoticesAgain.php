@@ -7,7 +7,8 @@ use Illuminate\Console\Command;
 
 /**
  * Hears again the notifications of the payment providers that came before their attempt was known, or whose question was cut off. It starts no payment and
- * gives nothing back; the provider is asked and the engine is told, which changes nothing for an attempt that is settled.
+ * gives nothing back; the provider is asked and the engine is told, which changes nothing for an attempt that is settled. `payments:follow-up` does the
+ * same every ten minutes; this is for a person who does not want to wait.
  */
 class HearPaymentNoticesAgain extends Command
 {
@@ -20,7 +21,7 @@ class HearPaymentNoticesAgain extends Command
     public function handle(NotificationsDoor $door): int
     {
         if (!$door->isOpen()) {
-            $this->warn('No gateway writes to this shop through this door. Nothing was heard.');
+            $this->warn('The tables of payments are not installed yet. Nothing was heard.');
 
             return self::SUCCESS;
         }

@@ -10,13 +10,15 @@ Every gateway the shops had before the one engine: what each can really do, whos
 | Stripe, PayPal, Paystack, Flutterwave, RazorPay, PayTabs, SSLCommerz, bKash, Paytm, LiqPay, MercadoPago, senangPay: start, return, notification and question as the account of the payment | built, tested with made-up providers |
 | The page of company accounts asks for the keys of the chosen gateway | built, tested |
 | A description of every gateway (`GatewaysThatStood`), with its own fields and what it cannot do | built, tested; the words were not read by a person who speaks them |
-| One door for the notifications of every connector, and hearing again | built, tested with a made-up connector; closed until the engine is bound |
+| One door for the notifications of every connector, and hearing again | built, tested on the engine with the made-up provider of `tests/Support/Payments` |
 | Notices of refunds | kept, and stopped because the engine has no door for them yet |
 | Refunds at the provider for the twelve | stopped because none of them has a refund written, and the abilities of each account have to be read in its contract first |
 | Paymera and MTN Cash with several accounts | not done here: part "Local gateways" |
 | The 23 add-ons and CinetPay | described only. Their code is in none of the seven shops |
 
-**Next:** when the engine is on `claude/payments-base`, bind `FindsAttempts` to it, delete `tests/Support/Payments/AttemptsOnPaper.php`, and hand refund notices to it.
+| The engine choosing among the accounts of the twelve | stopped because its router takes a gateway without a connector only as `addon`, and these are `connected`. Asked of the part "Engine"; until then they run the way that stood before |
+
+**Next:** when the engine has a door for refunds, hand it the notices that wait under `waiting_for_refunds`.
 
 **First step for whoever goes on:** `vendor/bin/phpunit tests/Feature/PaymentEngine/Gateways`, then `php scripts/payments/gateway_table.php --check`.
 
@@ -25,6 +27,7 @@ Every gateway the shops had before the one engine: what each can really do, whos
 Made by a script out of the files of each shop, never by hand. An ability is written where the file and the line that prove it are found in that very checkout (`scripts/payments/gateway_proofs.php`). "Accounts of companies" also needs the gateway on the list of `config/gcc.php`.
 
 - **connected**: the shop has the page that starts a payment. **addon**: there is an address for it and the code behind the address was never in the shop. **name_only**: a name in a list. **manual** and **internal**: no provider.
+- **"…, connector"** is the same provider reached by the engine through a connector of another part. What it can do is the list it declares, which is the list the engine asks it by. The row without that word is the controller that stood before, and it goes on serving what it serves.
 - No gateway here gives a statement through its code. Statement files of any gateway are read by `GatewayStatementCheck`, which stood before.
 - "Found by our reference" means that a payment whose answer was lost can be looked for.
 - `myfatoorah` and `my_fatoorah` are older spellings of `fatoorah`, and keep answering.
@@ -79,6 +82,10 @@ Shops are written together where their rows are the same. The first group is the
 | `worldpay` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
 | `xendit` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
 | `cinetpay` | name_only |  |  |  |  |  |  |  |  |  |  |  | currencies written down |
+| `mtn_cash, connector` | connected | yes | yes | yes |  |  |  |  |  |  | yes | yes | the engine |
+| `paymera, connector` | connected | yes | yes |  |  |  |  |  |  |  |  | yes | the engine |
+| `paymob_accept, connector` | connected | yes | yes | yes | yes |  |  | yes | yes | yes | yes | yes | the engine |
+| `ziina, connector` | connected | yes | yes |  | yes |  |  | yes | yes | yes | yes | yes | the engine |
 | `cash_on_delivery` | manual |  |  |  |  |  |  |  |  |  |  |  |  |
 | `offline_payment` | manual |  |  |  |  |  |  |  |  |  |  |  |  |
 | `pay_by_wallet` | internal |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -155,10 +162,9 @@ While accounts of companies are off, which is how every shop is shipped, no gate
 
 1. The token names the account, and the account's own secret is the only one that is tried.
 2. The connector vouches for the delivery over the body as it came, and says what it is about.
-3. An authentic delivery of one company about a payment of another is refused before anything is written.
-4. What was said is kept in `payment_notices`: references, state, amount and currency. Never the body, a header, the provider's own words or anything of a customer.
-5. The attempt is found by the provider's reference within that account, or by ours. The provider is asked, and its answer, not the body, goes to `PaymentAttempts::hear`. A provider that cannot be asked is believed by its signed word.
-6. What came too early or was cut off waits. `payments:hear-notices-again` runs every five minutes while accounts are on, and tries one notice again after a quarter of an hour, 200 times at most. Then it is `given_up`, for a person.
+3. What was said is kept in `payment_notices`: references, state, amount and currency. Never the body, a header, the provider's own words or anything of a customer.
+4. The engine looks for the payment among those of this account alone, asks the provider, and settles by its answer and not by the delivery (`AsksTheProvider::hearANotice`). A provider that cannot be asked is believed by its signed word.
+5. What came too early waits. `payments:follow-up`, which the clock runs every ten minutes, tries a notice again after a quarter of an hour, 200 times at most; then it is `given_up`, for a person. `payments:hear-notices-again --now` does it at once. An answer that was cut off is asked for again by the same run, as every open payment is.
 
 Every refusal is the same 401. The older addresses, `/api/payments/account/{token}/webhook` (MyFatoorah), `/api/myfatoorah/webhook` and `/api/payments/bnpl/{provider}/notification`, stay as they are.
 
@@ -188,6 +194,7 @@ And the pharmacy shop has a migration of its own, `2026_08_10_800030`, that writ
 - The twelve kept their controllers. They are handed the account of the payment instead of being written again as connectors: what settles an order today stays one piece of code.
 - MyFatoorah does not claim "refund asked": its question of a refund cannot tell a refusal from a wait. It does not claim "found by our reference" either.
 - A detail that is not a secret, such as the address of a provider's host, is asked only of the gateways that use it.
-- The door has no switch of its own. Accounts of companies, a connector that declares notifications and an account with a token are each needed, and all three are off as shipped.
+- The door has no switch of its own. A connector that declares notifications and an account with a token and a secret are needed, and a shop has no such account as shipped.
+- Notices are heard again by the run that follows payments, and not by a clock entry of their own, so its switch in the panel holds for both.
 - The same notice delivered again asks the provider again. It costs one question and can never miss a state.
-- A notification that waits is answered 200: the shop has kept it and needs no second delivery.
+- A notification that waits is answered 200: the shop has kept it and needs no second delivery. So is an authentic one about a payment this account does not have.

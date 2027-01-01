@@ -3,12 +3,11 @@
 namespace App\Services\Payments\Gateways\Notifications;
 
 use App\Enums\Payments\PaymentState;
+use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentNotice;
-use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Notice;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 use UnexpectedValueException;
 
 /** The notices of the providers, one row for one thing that was said to one account, however often it is delivered. */
@@ -16,12 +15,7 @@ final class PaymentNotices
 {
     private const LONGEST_REFERENCE = 191;
 
-    public function isReady(): bool
-    {
-        return Schema::hasTable('payment_notices');
-    }
-
-    public function keep(AccountInUse $account, Notice $notice): PaymentNotice
+    public function keep(PaymentGatewayAccount $account, Notice $notice): PaymentNotice
     {
         $said = [
             'gateway' => $account->gateway,

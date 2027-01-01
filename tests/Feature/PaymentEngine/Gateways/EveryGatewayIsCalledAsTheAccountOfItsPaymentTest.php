@@ -239,7 +239,7 @@ class EveryGatewayIsCalledAsTheAccountOfItsPaymentTest extends TestCase
     private function credentialsOf(string $merchant, string $gateway): array
     {
         $credentials = [];
-        foreach (GatewayAccountSecrets::namesOf($gateway) as $name) {
+        foreach (GatewayAccountSecrets::fieldsOf($gateway) as $name) {
             $credentials[$name] = match ($name) {
                 'base_url' => "https://{$merchant}-host.example.test",
                 'supported_country' => 'brasil',

@@ -6,6 +6,7 @@ use App\Models\PaymentGatewayAccount;
 use App\Services\MyFatoorah\GatewayConfigRepository;
 use App\Services\Payments\Bnpl\Providers\TabbyProvider;
 use App\Services\Payments\Bnpl\Providers\TamaraProvider;
+use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 
@@ -124,7 +125,7 @@ final class GatewayAccountSecrets
     }
 
     /** @return list<string> every name this gateway has a use for, the ones it does without last */
-    public static function namesOf(string $gateway): array
+    public static function fieldsOf(string $gateway): array
     {
         return [...self::neededForAPayment(gateway: $gateway), ...(self::OPTIONAL[$gateway] ?? [])];
     }
@@ -132,7 +133,7 @@ final class GatewayAccountSecrets
     /** A detail is taken only by a gateway that has a use for it, so a stray field of a form is stored nowhere. */
     private static function isAskedOf(string $gateway, string $name): bool
     {
-        return in_array($name, self::NAMES, true) || (in_array($name, self::DETAILS, true) && in_array($name, self::namesOf(gateway: $gateway), true));
+        return in_array($name, self::NAMES, true) || (in_array($name, self::DETAILS, true) && in_array($name, self::fieldsOf(gateway: $gateway), true));
     }
 
     /** @return list<string> every name something may be stored under beside the signing secret */
@@ -150,7 +151,7 @@ final class GatewayAccountSecrets
      */
     public function read(PaymentGatewayAccount $account, string $name): ?string
     {
-        if (!self::isAskedOf(gateway: (string) $account->gateway, name: $name)) {
+        if (!in_array($name, $this->namesOf(account: $account), true)) {
             return null;
         }
 
@@ -182,7 +183,7 @@ final class GatewayAccountSecrets
     {
         $held = [];
 
-        foreach (self::everyName() as $name) {
+        foreach ($this->namesOf(account: $account) as $name) {
             if ($this->has(account: $account, name: $name)) {
                 $held[] = $name;
             }
@@ -235,9 +236,10 @@ final class GatewayAccountSecrets
     public function put(PaymentGatewayAccount $account, array $secrets, array $clear = []): void
     {
         $blob = $this->blob(account: $account);
+        $names = $this->namesOf(account: $account);
 
         foreach ($secrets as $name => $value) {
-            if (self::isAskedOf(gateway: (string) $account->gateway, name: $name) && is_string($value) && trim($value) !== '') {
+            if (in_array($name, $names, true) && is_string($value) && trim($value) !== '') {
                 $blob[$name] = Crypt::encryptString(trim($value));
             }
         }
@@ -261,6 +263,24 @@ final class GatewayAccountSecrets
         }
 
         $account->save();
+    }
+
+    /**
+     * The names an account may hold: those above, and for one that assignments govern also the fields its gateway describes
+     * (App\Services\Payments\Engine\Data\GatewayDescription).
+     *
+     * @return list<string>
+     */
+    public function namesOf(PaymentGatewayAccount $account): array
+    {
+        $gateway = (string) $account->gateway;
+        $asked = array_values(array_filter(self::everyName(), static fn (string $name): bool => self::isAskedOf(gateway: $gateway, name: $name)));
+        if (!$account->isGovernedByAssignments()) {
+            return $asked;
+        }
+        $described = array_column(app(PaymentConnectors::class)->describe($gateway)?->fields ?? [], 'name');
+
+        return array_values(array_diff(array_unique([...$asked, ...$described]), [self::WEBHOOK_SECRET]));
     }
 
     /** @return array<string, string> ciphertext by name, the webhook secret's included */

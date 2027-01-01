@@ -82,6 +82,18 @@ final class PaymentAccountBinding
     }
 
     /**
+     * The stamp of the account that was chosen by assignment (App\Services\Payments\Engine), in the same words and the same place, so that everything
+     * that reads a payment by its stamp reads this one as well.
+     *
+     * @param array<string, mixed> $additionalData
+     * @return array<string, mixed>
+     */
+    public function stamp(array $additionalData, PaymentGatewayAccount $account, string $market, string $currencyCode): array
+    {
+        return [...$additionalData, self::KEY => $this->recordFor(account: $account, market: $market, currencyCode: $currencyCode)->toStored()];
+    }
+
+    /**
      * The account a payment of this gateway would be stamped with if it started in this request, or null for a payment that would carry no stamp.
      *
      * One answer for the payment that starts and for the checkout that offers it (App\Services\MyFatoorah\GatewayAvailability,

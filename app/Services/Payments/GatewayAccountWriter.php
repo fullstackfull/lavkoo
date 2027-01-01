@@ -70,7 +70,7 @@ final class GatewayAccountWriter
             );
         }
 
-        return $stored->first(static fn (PaymentGatewayAccount $account): bool => !$account->isReplaced())
+        return $stored->first(static fn (PaymentGatewayAccount $account): bool => $account->isTheOneOfItsCountry())
             ?? new PaymentGatewayAccount($identity + ['status' => false]);
     }
 

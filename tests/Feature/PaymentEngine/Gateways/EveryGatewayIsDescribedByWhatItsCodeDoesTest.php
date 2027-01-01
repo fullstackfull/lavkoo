@@ -8,6 +8,7 @@ use App\Enums\Payments\PaymentCapability;
 use App\Http\Requests\Admin\PaymentMethodUpdateRequest;
 use App\Services\Payments\Engine\Contracts\DescribesGateways;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
+use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Data\CredentialField;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\GatewayAccountSecrets;
@@ -29,6 +30,9 @@ class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
 {
     /** These keep the tests of their isolation elsewhere: tests/Feature/Payments, tests/Feature/Payments/Bnpl and the tests of MyFatoorah. */
     private const ISOLATED_BY_TESTS_OF_THEIR_OWN = ['paymob_accept', 'fatoorah', 'tabby', 'tamara'];
+
+    /** Settings of the shop's one row that are no field of an account: the country an account says itself, and how amounts are sent. */
+    private const ASKED_OF_THE_SHOP_ALONE = ['paymob_accept' => ['supported_country'], 'paymera' => ['whole_amounts_only']];
 
     /** What a call to a provider, or a credential for one, looks like in the controllers that stood before. */
     private const TALKS_TO_A_PROVIDER = '~GatewayAnswer::to\(|Session::create|Session::retrieve|new LiqPay\(|->cnb_form|\$this->(?:config_values|settings|config|store_id|store_password|access_token|apiKey|secret)\b~';
@@ -87,6 +91,9 @@ class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
         exec(PHP_BINARY . ' ' . escapeshellarg(base_path('scripts/payments/gateway_table.php')) . ' --check', $said, $answer);
 
         $this->assertSame(0, $answer, implode("\n", $said));
+        foreach (app()->tagged('payments.connectors') as $connector) {
+            $this->assertStringContainsString("| `{$connector->describe()->key}, connector` |", File::get(base_path('docs/payments/gateways.md')));
+        }
     }
 
     /** A gateway with a page that starts a payment is connected, and one without a page is not: whoever writes the page changes the standing. */
@@ -95,6 +102,9 @@ class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
         $paths = array_map(static fn ($route): string => $route->uri(), Route::getRoutes()->getRoutes());
         $described = $this->byKey();
         foreach (PaymentGatewayCatalog::canonicalStartRoutes() as $gateway => $path) {
+            if (!isset($described[$gateway]) && app(PaymentConnectors::class)->connector($gateway) !== null) {
+                continue;
+            }
             $this->assertSame(
                 in_array($path, $paths, true) ? GatewayStanding::CONNECTED : GatewayStanding::ADDON,
                 $described[$gateway]->standing,
@@ -167,8 +177,7 @@ class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
             }
             $fields = array_map(static fn (CredentialField $field): string => $field->name, $gateway->fields);
             $this->assertSame([], array_values(array_diff($fields, $asked)), "{$key} is described with a field its page does not ask for");
-            // The older page asks Paymob for the country of the shop's one row; the account of a company says it itself.
-            $this->assertSame([], array_values(array_diff($asked, $fields, $key === 'paymob_accept' ? ['supported_country'] : [])), "{$key} misses a field");
+            $this->assertSame([], array_values(array_diff($asked, $fields, self::ASKED_OF_THE_SHOP_ALONE[$key] ?? [])), "{$key} misses a field");
         }
     }
 

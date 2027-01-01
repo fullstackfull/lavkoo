@@ -61,6 +61,10 @@ final class WholeShop
 
     /** Columns that take one of a few words, which the code turns into an enum. */
     private const WORDS_WITH_A_MEANING = [
+        'payment_account_assignments.account_id' => 1, 'payment_account_assignments.company_id' => 1, 'payment_seller_appointments.company_id' => 1,
+        'payment_collection_mandates.account_id' => 1, 'payment_collection_mandates.selling_company_id' => 1, 'payment_attempts.state' => 'failed',
+        'payment_attempts.raised' => 'not_carried_out', 'payment_attempt_events.attempt_id' => 'an-attempt',
+        'payment_attempt_refunds.attempt_id' => 'an-attempt', 'payment_attempt_refunds.state' => 'refused', 'payment_settings_versions.state' => 'discarded',
         'order_fulfillments.status' => 'delivered', 'provider_fulfillments.status' => 'delivered', 'provider_fulfillments.provider' => 'delivery_syria',
         'sellers.app_language' => 'en', 'payment_follow_ups.payment_id' => 'a-payment-that-waits-for-a-person', 'payment_notices.payment_gateway_account_id' => 1,
     ];
@@ -242,6 +246,7 @@ final class WholeShop
         return self::WORDS_WITH_A_MEANING["$table.$column"] ?? match (true) {
             str_ends_with($column, 'storage_type') => 'public',
             str_ends_with($column, 'country') || str_ends_with($column, 'locale') || str_ends_with($column, '_language') => null,
+            "$table.$column" === 'payment_attempts.payment_request_id' => $this->marks->word(column: "$table.$column", owner: $owner),
             str_ends_with($column, '_id') || $column === 'referred_by' => $this->neighbour(column: $column, owner: $owner),
             $kind === 'flag' => (int) in_array($column, ['is_active', 'status', 'published', 'active_status', 'approved', 'is_checked'], true),
             $kind === 'integer' && in_array($column, ['status', 'is_active', 'priority', 'quantity', 'qty'], true) => 1,
