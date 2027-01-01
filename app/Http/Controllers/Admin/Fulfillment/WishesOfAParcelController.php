@@ -32,7 +32,7 @@ class WishesOfAParcelController extends CarrierDeskController
             $parcels->wish(parcel: $parcel, wishes: $said);
 
             return translate('it_is_written_down');
-        })->withInput();
+        }, typed: $said);
     }
 
     /** For a parcel that has no shipment yet, because its company takes none without these words. */
@@ -49,7 +49,7 @@ class WishesOfAParcelController extends CarrierDeskController
             $shipments->makeWith(orderId: $order, name: $name, box: new BoxOfAParcel(wishes: $said));
 
             return translate('the_shipment_is_made_and_waits');
-        })->withInput();
+        }, typed: $said);
     }
 
     /** @param list<string> $taken @return array<string, mixed> an empty field takes back what was said before */

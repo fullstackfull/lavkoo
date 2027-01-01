@@ -25,7 +25,9 @@ use App\Services\Fulfillment\Decision\Parcels\UnitsOfAShipment;
 use App\Services\Fulfillment\Decision\Rules\OwnersRules;
 use App\Services\Fulfillment\ShipmentAccounts;
 use App\Services\Settings\TablesOfTheShop;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use LogicException;
 
 /**
@@ -70,15 +72,48 @@ final class WhoBringsItBack
      * A person names the company for this one return. What its contract does not cover, and what the owner forbids, stays refused, and nothing is changed.
      *
      * @param array<int, int> $units
+     * @param string|null $why in the words of whoever chose; kept where {@see keepsWhy()}
      * @throws NotAllowed with every reason
      */
-    public function choose(ProviderFulfillment $shipment, ParcelJob $job, string $reference, ManualChoice $choice, array $units = []): WayBack
+    public function choose(ProviderFulfillment $shipment, ParcelJob $job, string $reference, ManualChoice $choice, array $units = [], ?string $why = null): WayBack
     {
         if (!$this->isAsked()) {
             throw new NotAllowed([new Reason(key: 'who_ships_for_whom_is_switched_off', repairKey: 'switch_it_on_first')]);
         }
 
-        return $this->decide($shipment, $job, $reference, $units, broughtByService: null, isByAPerson: true, changes: $choice);
+        return $this->decide($shipment, $job, $reference, $units, broughtByService: null, isByAPerson: true, changes: $choice, why: $why);
+    }
+
+    /** Takes back what a person chose for a return nobody was asked for yet. The next ask follows the rules again. @throws NotAllowed */
+    public function leaveToTheRules(ProviderFulfillment $shipment, string $reference): void
+    {
+        DB::transaction(function () use ($shipment, $reference): void {
+            Order::query()->whereKey($shipment->order_id)->lockForUpdate()->firstOrFail();
+            $row = $this->rowOf($shipment, $reference)->lockForUpdate()->first();
+            if ($row?->choice === null) {
+                return;
+            }
+            if ($row->asked_at !== null) {
+                throw self::staysWithItsCompany();
+            }
+            $chosen = $row->choice['account'];
+            $row->forceFill(['choice' => null, 'chosen_by' => null] + ($row->choice_why === null ? [] : ['choice_why' => null]))->save();
+            $this->audit->record(
+                action: 'shipping.return_left_to_the_rules', subject: ['type' => 'order', 'id' => $shipment->order_id],
+                before: ['shipment' => $shipment->id, 'company' => $chosen], after: ['shipment' => $shipment->id, 'company' => null],
+            );
+        });
+    }
+
+    /** What a person chose for this return and nobody was asked for yet. */
+    public function chosenByHand(ProviderFulfillment $shipment, string $reference): ?WhoShipsReturn
+    {
+        return $this->rowOf($shipment, $reference)->whereNotNull('choice')->whereNull('asked_at')->first();
+    }
+
+    public function keepsWhy(): bool
+    {
+        return $this->isAsked() && Schema::hasColumn(self::TABLE, 'choice_why');
     }
 
     /** From here on the decision stays. Called where the ask is written down, before the company hears of it. */
@@ -88,19 +123,19 @@ final class WhoBringsItBack
     }
 
     /** @param array<int, int> $units */
-    private function decide(ProviderFulfillment $shipment, ParcelJob $job, string $reference, array $units, ?string $broughtByService, bool $isByAPerson, ?ManualChoice $changes): WayBack
+    private function decide(ProviderFulfillment $shipment, ParcelJob $job, string $reference, array $units, ?string $broughtByService, bool $isByAPerson, ?ManualChoice $changes, ?string $why = null): WayBack
     {
         if ($job === ParcelJob::Deliver) {
             throw new LogicException('Who delivers a parcel is asked of WhoShipsAnOrder.');
         }
 
-        return DB::transaction(function () use ($shipment, $job, $reference, $units, $broughtByService, $isByAPerson, $changes): WayBack {
+        return DB::transaction(function () use ($shipment, $job, $reference, $units, $broughtByService, $isByAPerson, $changes, $why): WayBack {
             $order = Order::query()->whereKey($shipment->order_id)->lockForUpdate()->firstOrFail();
-            $row = WhoShipsReturn::query()->where('provider_fulfillment_id', $shipment->id)->where('reference', $reference)->lockForUpdate()->first();
+            $row = $this->rowOf($shipment, $reference)->lockForUpdate()->first();
             $broughtBy = $this->whoBrought($shipment);
             if ($row?->asked_at !== null) {
                 if ($changes !== null) {
-                    throw new NotAllowed([new Reason(key: 'this_return_was_asked_for_and_stays_with_its_company', repairKey: 'cancel_the_return_first')]);
+                    throw self::staysWithItsCompany();
                 }
 
                 return $this->wayBack($row, WhoShips::fromArray($row->decision), $broughtBy, $isByAPerson);
@@ -122,16 +157,26 @@ final class WhoBringsItBack
                 'job' => $job, 'outcome' => $answer->outcome, 'provider' => $answer->chosen?->account->provider, 'account_id' => $answer->chosen?->account->id, 'service' => $answer->chosen?->service,
                 'rule_id' => $answer->chosen?->ruleId, 'version' => $answer->version, 'decision' => $answer->toArray(), 'units' => $units,
                 'choice' => $choice?->toArray(), 'chosen_by' => $choice?->by, 'decided_at' => now(),
-            ])->save();
+            ] + ($why === null ? [] : ['choice_why' => $why]))->save();
             if ($changes !== null) {
                 $this->audit->record(
                     action: 'shipping.return_given_by_hand', subject: ['type' => 'order', 'id' => $order->id],
-                    before: ['shipment' => $shipment->id, 'company' => $before], after: ['shipment' => $shipment->id, 'company' => $changes->account->key()],
+                    before: ['shipment' => $shipment->id, 'company' => $before], after: ['shipment' => $shipment->id, 'company' => $changes->account->key(), 'why' => $why],
                 );
             }
 
             return $this->wayBack($row, $answer, $broughtBy, $isByAPerson);
         });
+    }
+
+    private function rowOf(ProviderFulfillment $shipment, string $reference): Builder
+    {
+        return WhoShipsReturn::query()->where('provider_fulfillment_id', $shipment->id)->where('reference', $reference);
+    }
+
+    private static function staysWithItsCompany(): NotAllowed
+    {
+        return new NotAllowed([new Reason(key: 'this_return_was_asked_for_and_stays_with_its_company', repairKey: 'cancel_the_return_first')]);
     }
 
     /** The goods as they went out: from the place they left to the customer. Goods of several places keep their country only where it is one. @param array<int, int> $units */

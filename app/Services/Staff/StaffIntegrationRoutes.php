@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\BookedThereController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CourierController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\FilesByHandController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController;
@@ -33,6 +34,7 @@ use App\Http\Controllers\Admin\Fulfillment\WhoShips\SuppliedGoodsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WarehousesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
+use App\Http\Controllers\Admin\Fulfillment\WhoBringsItBackController;
 use App\Http\Controllers\Admin\Fulfillment\WishesOfAParcelController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
@@ -299,6 +301,14 @@ final class StaffIntegrationRoutes
             'turn' => ['unavailable'],
             'goBack' => ['unavailable'],
             'choices' => ['unavailable'],
+        ],
+        WhoBringsItBackController::class => [
+            'choose' => ['fulfillment.route:id'],
+        ],
+        BookedThereController::class => [
+            'show' => ['shipping_account'],
+            'follow' => ['shipping_account'],
+            'code' => ['shipping_account'],
         ],
         WishesOfAParcelController::class => [
             'write' => ['fulfillment.route:id'],

@@ -10,9 +10,11 @@ use App\Models\CarrierParcel;
 use App\Models\CarrierParcelStep;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
+use App\Models\WhoShipsReturn;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\Contracts\SaysWhatAStepNeeds;
 use App\Services\Fulfillment\Contracts\TakesStepsOfAParcel;
+use App\Services\Fulfillment\Decision\Data\ManualChoice;
 use App\Services\Fulfillment\Decision\Returns\WayBack;
 use App\Services\Fulfillment\Depots\CarrierDesks;
 use App\Services\Fulfillment\Depots\DeskAnswer;
@@ -103,6 +105,24 @@ class StepsOfAParcel
         $adapter = $this->accounts->adapterFor($parcel);
 
         return $adapter instanceof TakesStepsOfAParcel && in_array($kind, $adapter->stepsItTakes(), true) ? $adapter : null;
+    }
+
+    /**
+     * A person names who brings the goods of this parcel back next, or leaves it to the owner's rules again. It is kept and nobody is asked.
+     *
+     * @throws NotDone
+     */
+    public function chooseWhoGoes(ProviderFulfillment $parcel, StepOfAParcel $kind, ?ManualChoice $choice, string $why): void
+    {
+        $this->desks->mustBeOn($parcel->provider, CarrierDesks::accountKeyOf($parcel), self::SWITCH);
+        $this->mustBePossible($parcel, $kind);
+        $this->whoGoes->choose(shipment: $parcel, job: ParcelJob::from($kind->value), nth: self::nextOf($parcel), units: $this->unitsOf($parcel, []), choice: $choice, why: $why);
+    }
+
+    /** Who was named by hand for the next time; null where nobody was. */
+    public function whoWasChosen(ProviderFulfillment $parcel, StepOfAParcel $kind): ?WhoShipsReturn
+    {
+        return $this->whoGoes->chosenByHand($parcel, ParcelJob::from($kind->value), self::nextOf($parcel));
     }
 
     /** Somebody arranged the step on the company's own page and writes down the number it has there. */
@@ -240,12 +260,16 @@ class StepsOfAParcel
             return null;
         }
         $this->mustBePossible($parcel, $kind);
-        $before = CarrierParcelStep::where('provider_fulfillment_id', $parcel->id)->whereIn('kind', [StepOfAParcel::BringBack->value, StepOfAParcel::Exchange->value])->count();
-
         return $this->whoGoes->mustBeWhoBroughtIt(
-            shipment: $parcel, job: ParcelJob::from($kind->value), nth: $before + 1, units: $this->unitsOf($parcel, $units),
+            shipment: $parcel, job: ParcelJob::from($kind->value), nth: self::nextOf($parcel), units: $this->unitsOf($parcel, $units),
             service: CarrierParcel::where('provider_fulfillment_id', $parcel->id)->value('service'), isByAPerson: $by !== null,
         );
+    }
+
+    /** Which time something of this parcel would be asked back next. */
+    private static function nextOf(ProviderFulfillment $parcel): int
+    {
+        return 1 + CarrierParcelStep::where('provider_fulfillment_id', $parcel->id)->whereIn('kind', [StepOfAParcel::BringBack->value, StepOfAParcel::Exchange->value])->count();
     }
 
     private function mustBePossible(ProviderFulfillment $parcel, StepOfAParcel $kind): void

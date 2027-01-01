@@ -29,14 +29,19 @@ abstract class CarrierDeskController extends Controller
         return [$thing['product_id'], $thing['variant_key']];
     }
 
-    /** @param Closure(): ?string $work what is done; its answer is the word of success, or null where it has told its own */
-    protected function done(Closure $work): RedirectResponse
+    /**
+     * @param Closure(): ?string $work what is done; its answer is the word of success, or null where it has told its own
+     * @param array<string, mixed> $typed what the form is filled with again where it was refused; never a password
+     */
+    protected function done(Closure $work, array $typed = []): RedirectResponse
     {
         try {
             $said = $work();
             $said === null || SafeToast::success($said);
         } catch (NotDone $refusal) {
             SafeToast::warning($refusal->getMessage());
+
+            return back()->withInput($typed);
         } catch (DeskDidNotAnswer $silence) {
             SafeToast::error(translate('the_carrier_did_not_answer'), $silence->getMessage());
         }

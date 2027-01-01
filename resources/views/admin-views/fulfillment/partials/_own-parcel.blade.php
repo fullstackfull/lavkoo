@@ -2,17 +2,22 @@
 @php
     use App\Enums\Fulfillment\ConditionOfReturnedGoods;
     use App\Enums\Fulfillment\FulfillmentStatus;
+    use App\Enums\Fulfillment\ParcelJob;
     use App\Enums\Fulfillment\StateOfAnAsk;
     use App\Enums\Fulfillment\StepOfAParcel;
     use App\Models\CarrierParcel;
     use App\Models\CarrierParcelStep;
+    use App\Models\EntrustedParcel;
     use App\Services\Fulfillment\Centre\LogisticsRight;
     use App\Services\Fulfillment\Centre\LogisticsRights;
     use App\Services\Fulfillment\Centre\NeedsOfAnAccount;
+    use App\Services\Fulfillment\Centre\PageOfTheRules;
     use App\Services\Fulfillment\Centre\WishesOfAParcel;
     use App\Services\Fulfillment\Depots\CarrierDesks;
     use App\Services\Fulfillment\OwnGoods\StepsOfAParcel;
+    use App\Services\Fulfillment\OwnGoods\WhoGoesForIt;
     use App\Services\Fulfillment\Providers\Aramex\AramexAccount;
+    use App\Services\Fulfillment\Providers\Flextock\FlextockConnector;
 
     $decided = \App\Services\Fulfillment\OwnGoods\CarrierParcelSchema::ready() ? CarrierParcel::where('provider_fulfillment_id', $fulfillment->id)->first() : null;
 @endphp
@@ -40,6 +45,12 @@
         foreach ($kinds as $kind) {
             $reasons[$kind->value] = rescue(static fn (): array => app(StepsOfAParcel::class)->reasonsFor($fulfillment, $kind), [], report: false);
         }
+        $theirs = $fulfillment->provider === FlextockConnector::CODE ? EntrustedParcel::ofShipment($fulfillment->id) : null;
+        $codeIsMissing = $theirs?->state === EntrustedParcel::MADE && $theirs->remote_code === null;
+        $mayChooseWhoGoes = $asksSteps && $withCustomer->isNotEmpty() && app(WhoGoesForIt::class)->mayBeChosen();
+        $chosenByHand = $mayChooseWhoGoes ? collect([StepOfAParcel::BringBack, StepOfAParcel::Exchange])->map(static fn (StepOfAParcel $kind) => app(StepsOfAParcel::class)->whoWasChosen($fulfillment, $kind))->filter() : collect();
+        $mayChooseWhoGoes = $mayChooseWhoGoes && app(LogisticsRights::class)->may(right: LogisticsRight::Return, country: $fulfillment->order?->storefront_country);
+        $companies = $mayChooseWhoGoes || $chosenByHand->isNotEmpty() ? app(PageOfTheRules::class)->accounts() : [];
         $batches = $waitsForPickup || $fulfillment->status === FulfillmentStatus::Pending ? app(\App\Services\Fulfillment\Stock\NearestExpiryFirst::class)->of($fulfillment) : collect();
         $titles = \App\Models\CarrierParcelUnit::where('provider_fulfillment_id', $fulfillment->id)->pluck('title', 'order_detail_id');
     @endphp
@@ -72,9 +83,27 @@
             @endforeach
         @endif
 
+        @if ($codeIsMissing)<p class="k-note">{{ translate('flextock_code_is_needed') }} <a href="{{ route('admin.fulfillment-providers.who-ships.booked', [$fulfillment->provider, CarrierDesks::accountKeyOf($fulfillment)]) }}">{{ translate('orders_whose_code_is_missing') }}</a></p>@endif
         @if ($hoursMissing !== [])
             <p class="k-note">{{ translate('write_the_hours_of_the_place_to_ask_for_the_courier') }} @if ($hoursMissing){{ translate('what_is_not_written_there') }}: {{ collect($hoursMissing)->map(static fn (string $hour): string => translate('place_' . $hour))->implode('، ') }}.@endif
                 <a href="{{ route('admin.fulfillment-providers.who-ships.needs', [$fulfillment->provider, CarrierDesks::accountKeyOf($fulfillment)]) }}">{{ translate('what_it_needs_from_us') }}</a></p>
+        @endif
+        @foreach ($chosenByHand as $way)
+            @php $named = $way->choice['account'] . '|' . $way->choice['service']; @endphp
+            <p><b>{{ translate($way->job->labelKey()) }}</b>: <bdi>{{ $companies[$named] ?? $way->choice['account'] }}</bdi>. <span class="k-note">{{ strtr(translate('chosen_by_hand_by'), [':name' => \App\Models\Admin::query()->whereKey($way->chosen_by)->value('name') ?? translate('nobody_by_name')]) }}@if ($way->choice_why) — <bdi>{{ $way->choice_why }}</bdi>@endif</span></p>
+        @endforeach
+        @if ($mayChooseWhoGoes)
+            <details class="k-dock__anyway" @if ($errors->hasAny(['company', 'why'])) open @endif><summary>{{ translate('choose_by_hand_who_brings_it_back') }}</summary>
+                <form method="POST" action="{{ route('admin.fulfillment-providers.fulfillments.back-with', $fulfillment->id) }}" class="k-sheet">@csrf
+                    <p class="k-note">{{ translate('your_choice_comes_before_the_rules_and_nobody_is_asked_now') }}</p>
+                    <div class="k-fields">
+                        <x-k.field :label="translate('return_or_exchange')" for="k-back-kind"><select class="form-select" id="k-back-kind" name="kind">@foreach ([StepOfAParcel::BringBack, StepOfAParcel::Exchange] as $kind)<option value="{{ $kind->value }}" @selected(old('kind') === $kind->value)>{{ translate(ParcelJob::from($kind->value)->labelKey()) }}</option>@endforeach</select></x-k.field>
+                        <x-k.field :label="translate('who_brings_it_back')" for="k-back-with" :error="$errors->first('company')"><select class="form-select" id="k-back-with" name="company"><option value="">{{ translate('nobody_the_rules_choose') }}</option>@foreach ($companies as $value => $label)<option value="{{ $value }}" @selected(old('company') === $value)>{{ $label }}</option>@endforeach</select></x-k.field>
+                        <x-k.field :label="translate('reason')" for="k-back-why" :error="$errors->first('why')" :hint="translate('needed_when_you_name_a_company')"><input class="form-control" id="k-back-why" name="why" maxlength="500" value="{{ old('why') }}"></x-k.field>
+                    </div>
+                    <x-k.step-up id="k-back-step-up" action="stock_release" :words="false" />
+                    <button class="k-btn k-btn--secondary" type="submit">{{ translate('save') }}</button>
+                </form></details>
         @endif
         @foreach ($kinds as $kind)
             <details class="k-dock__anyway"><summary>{{ translate($kind->labelKey()) }}</summary>
