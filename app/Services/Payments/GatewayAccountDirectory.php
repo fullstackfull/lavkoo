@@ -60,7 +60,8 @@ final class GatewayAccountDirectory
             ->orderBy('id')
             ->get();
 
-        return $accounts->map(fn (PaymentGatewayAccount $account): array => $this->rowOf(account: $account))->all();
+        return $accounts->reject(static fn (PaymentGatewayAccount $account): bool => $account->isGovernedByAssignments())
+            ->map(fn (PaymentGatewayAccount $account): array => $this->rowOf(account: $account))->values()->all();
     }
 
     /**
@@ -93,7 +94,7 @@ final class GatewayAccountDirectory
     {
         $gateway = (string) $account->gateway;
 
-        if (!$this->registry->covers(gateway: $gateway) || $gateway !== self::GATEWAY_SERVED_AT_THAT_ADDRESS || !($account->status || $account->isReplaced())) {
+        if (!$this->registry->covers(gateway: $gateway) || $gateway !== self::GATEWAY_SERVED_AT_THAT_ADDRESS || !($account->status || !$account->isTheOneOfItsCountry())) {
             return null;
         }
 

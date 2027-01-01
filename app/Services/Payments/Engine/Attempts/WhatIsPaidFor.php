@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Services\Payments\Engine\Attempts;
+
+use App\Models\PaymentRequest;
+use App\Services\Payments\BasketAPaymentStartedWith;
+use App\Services\Payments\Engine\EngineTables;
+use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Reads from a payment what it pays for, so that a second attempt for the same thing is known as one: an order, or the lines of a basket. Money for a
+ * wallet is for nothing that could be paid twice.
+ */
+#[Singleton]
+final class WhatIsPaidFor
+{
+    public function __construct(private readonly EngineTables $tables)
+    {
+    }
+
+    public function orderOf(PaymentRequest $payment): ?int
+    {
+        $order = self::kept(payment: $payment)['order_id'] ?? null;
+
+        return is_numeric($order) ? (int) $order : null;
+    }
+
+    public function subjectOf(PaymentRequest $payment): ?string
+    {
+        $order = $this->orderOf(payment: $payment);
+        if ($order !== null) {
+            return 'order:' . $order;
+        }
+        $lines = array_column(array_column($this->linesOf(payment: $payment), 'row'), 'id');
+        sort($lines);
+
+        return $lines === [] ? null : 'basket:' . sha1(implode(',', $lines));
+    }
+
+    /** Until when the goods of this basket are kept for who is paying. Null where nothing is held, which is never read as a hold that ended. */
+    public function heldUntil(PaymentRequest $payment): ?string
+    {
+        $line = $this->linesOf(payment: $payment)[0]['row'] ?? null;
+        if (blank($line['customer_id'] ?? null) || !$this->tables->has('checkout_holds')) {
+            return null;
+        }
+
+        return DB::table('checkout_holds')
+            ->where(['customer_id' => (int) $line['customer_id'], 'is_guest' => (bool) ($line['is_guest'] ?? false)])
+            ->where('expires_at', '>', now())
+            ->min('expires_at');
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function linesOf(PaymentRequest $payment): array
+    {
+        $groups = self::kept(payment: $payment)[BasketAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS]['groups'] ?? [];
+
+        return array_merge(...array_values(array_map(static fn (array $group): array => $group['cart_list'] ?? [], is_array($groups) ? $groups : [])));
+    }
+
+    /** @return array<string, mixed> */
+    private static function kept(PaymentRequest $payment): array
+    {
+        return json_decode((string) $payment->additional_data, true) ?: [];
+    }
+}

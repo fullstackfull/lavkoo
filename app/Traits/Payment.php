@@ -5,6 +5,8 @@ namespace App\Traits;
 use App\Exceptions\PaymentNamesNoCurrencyException;
 use App\Services\Checkout\WaysToPay;
 use App\Services\Payments\ConfirmedGatewayPolicy;
+use App\Services\Payments\Engine\DoorOfAPayment;
+use App\Services\Payments\Engine\StartsAPayment;
 use App\Services\Payments\PaymentAccountBinding;
 use App\Services\Storefront\GatewayCurrencyPolicy;
 use App\Services\Storefront\PaymentStorefront;
@@ -35,9 +37,18 @@ trait Payment
         }
 
         app(StorefrontPaymentMethods::class)->assertNotSwitchedOff(method: StorefrontPaymentMethods::DIGITAL_PAYMENT);
-        app(WaysToPay::class)->assertIsOpen(method: (string) $payment_info->getPaymentMethod());
-        app(GatewayCurrencyPolicy::class)->assertAcceptable(gateway: (string) $payment_info->getPaymentMethod(), currencyCode: $currencyCode);
-        app(ConfirmedGatewayPolicy::class)->assertConfirmed(gateway: (string) $payment_info->getPaymentMethod(), currencyCode: $currencyCode);
+
+        // Where assignments govern this gateway in this market the one choice answers for it, account, currency and limits together, and the settings
+        // of before are not asked (docs/payments/PROGRAM.md, rule 11). Everywhere else nothing is different.
+        $door = app(DoorOfAPayment::class);
+        $isGoverned = $door->governs(gateway: (string) $payment_info->getPaymentMethod(), additionalData: $payment_info->getAdditionalData());
+        $door->assertNotStopped(gateway: (string) $payment_info->getPaymentMethod(), additionalData: $payment_info->getAdditionalData());
+        app(WaysToPay::class)->assertIsOpen(method: $isGoverned ? StorefrontPaymentMethods::DIGITAL_PAYMENT : (string) $payment_info->getPaymentMethod());
+
+        if (!$isGoverned) {
+            app(GatewayCurrencyPolicy::class)->assertAcceptable(gateway: (string) $payment_info->getPaymentMethod(), currencyCode: $currencyCode);
+            app(ConfirmedGatewayPolicy::class)->assertConfirmed(gateway: (string) $payment_info->getPaymentMethod(), currencyCode: $currencyCode);
+        }
 
         $payment = new PaymentRequest();
         $payment->payment_amount = $payment_info->getPaymentAmount();
@@ -47,8 +58,9 @@ trait Payment
         $payment->receiver_id = $payment_info->getReceiverId();
         $payment->currency_code = $currencyCode;
         $payment->payment_method = $payment_info->getPaymentMethod();
-        $payment->additional_data = json_encode(app(PaymentAccountBinding::class)->record(
-            additionalData: PaymentStorefront::record(additionalData: $payment_info->getAdditionalData()),
+        $additionalData = PaymentStorefront::record(additionalData: $payment_info->getAdditionalData());
+        $payment->additional_data = json_encode($isGoverned ? $additionalData : app(PaymentAccountBinding::class)->record(
+            additionalData: $additionalData,
             gateway: (string) $payment_info->getPaymentMethod(),
             currencyCode: $currencyCode,
         ));
@@ -58,6 +70,11 @@ trait Payment
         $payment->attribute = $payment_info->getAttribute();
         $payment->attribute_id = $payment_info->getAttributeId();
         $payment->payment_platform = $payment_info->getPaymentPlatForm();
+
+        if ($isGoverned) {
+            return app(StartsAPayment::class)->begin(payment: $payment);
+        }
+
         $payment->save();
 
         $routes = PaymentGatewayCatalog::startRoutes();
