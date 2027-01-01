@@ -13237,6 +13237,8 @@ return [
 	'myfatoorah_gives_every_country_an_address_of_its_own_it_stands_in_your_agreement_or_ask_their_support' => 'মাইফাতুরাহ প্রতিটি দেশকে আলাদা ঠিকানা দেয়। এটি আপনার চুক্তিতে লেখা আছে, অথবা তাদের সাপোর্টকে জিজ্ঞাসা করুন',
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'মাইফাতুরাহ যেভাবে দিয়েছে ঠিকানাটি সেভাবে লিখুন। এটি myfatoorah.com দিয়ে শেষ হয়',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'শুধু Paymera দিয়ে থাকলে। সংরক্ষিত কী কখনো দেখানো হয় না, আর ঘর খালি রাখলে তা যেমন আছে তেমনই থাকে',
+	'paymob_is_asked_about_a_payment_with_this_key_the_saved_one_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'এই কী দিয়ে Paymob-কে পেমেন্ট সম্পর্কে জিজ্ঞাসা করা হয়। সংরক্ষিত কী কখনো দেখানো হয় না, আর ঘর খালি রাখলে সেটি আগের মতোই থাকে',
+	'paymob_api_key' => 'API কী',
 	'take_the_saved_key_away' => 'সংরক্ষিত কী মুছে দিন',
 	'the_plan_of_the_copies_was_saved' => 'কপির পরিকল্পনা সংরক্ষিত হয়েছে',
 	'the_shop_takes_no_copies_of_its_own_any_more' => 'দোকান আর নিজের কপি নেয় না',

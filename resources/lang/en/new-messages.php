@@ -23943,6 +23943,8 @@ return [
 	'myfatoorah_gives_every_country_an_address_of_its_own_it_stands_in_your_agreement_or_ask_their_support' => 'MyFatoorah gives every country its own address. It is written in your agreement, or their support can tell you',
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'Write the address as MyFatoorah gave it to you. It ends in myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'Only if Paymera gave you one. The saved key is never shown, and an empty field leaves it as it is',
+	'paymob_is_asked_about_a_payment_with_this_key_the_saved_one_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'Paymob is asked about a payment with this key. The saved key is never shown, and an empty field leaves it as it is',
+	'paymob_api_key' => 'API key',
 	'take_the_saved_key_away' => 'Remove the saved key',
 	'the_plan_of_the_copies_was_saved' => 'The plan for the copies is saved',
 	'the_shop_takes_no_copies_of_its_own_any_more' => 'The shop no longer copies itself',
