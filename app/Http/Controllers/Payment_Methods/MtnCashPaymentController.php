@@ -48,9 +48,11 @@ public function __construct()
 
     if (!is_null($config)) {
 
-        $values = $config->mode === 'test'
-            ? $config->test_values
-            : $config->live_values;
+        $values = match ($config->mode) {
+            'test' => $config->test_values,
+            'live' => $config->live_values,
+            default => null,
+        };
 
         if (is_array($values)) {
             $this->configValues = $values;

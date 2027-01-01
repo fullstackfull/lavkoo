@@ -239,6 +239,16 @@ class AnMtnCashInvoiceSettlesThePaymentItWasMadeForTest extends TestCase
         $this->assertSame([$payment], self::$settled);
     }
 
+    /** A row that says neither of the two is read as neither, and never as the real one. */
+    public function test_a_gateway_that_is_neither_in_test_nor_live_asks_mtn_for_nothing(): void
+    {
+        DB::table('addon_settings')->where('key_name', 'mtn_cash')->update(['mode' => 'sandbox']);
+
+        $this->press($this->aPayment(amount: 20))->assertStatus(503);
+
+        $this->assertSame([], $this->asked);
+    }
+
     /** What is not kept cannot be read by somebody else later. */
     public function test_of_an_answer_only_what_the_payment_needs_is_kept(): void
     {
