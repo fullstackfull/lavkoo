@@ -10,13 +10,17 @@ use App\Http\Middleware\MonitorRequest;
 use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
+use App\Models\PaymentFollowUp;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentRequest;
+use App\Services\Payments\FollowsUpPayments;
+use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Payments\GatewayConfirmations;
 use App\Services\Payments\GatewayReferencesOfAPayment;
 use App\Services\Payments\GatewaysThatCanBeAsked;
 use App\Services\Payments\PaymentAccountBinding;
+use App\Services\Payments\PaymentFollowUps;
 use Illuminate\Http\Client\Request as SentRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -58,7 +62,7 @@ class EveryGatewayIsCalledAsTheAccountOfItsPaymentTest extends TestCase
         $this->installTheConfirmationRegister();
         $this->installTheCompanyAndAccountTables();
         $this->turnCompanyAccountsOn();
-        config(['gcc.storefronts.payment_accounts.gateways' => $this->shippedGatewayList]);
+        config(['gcc.storefronts.payment_accounts.gateways' => [...$this->shippedGatewayList, ...array_keys(self::gateways())]]);
         $this->forgetWhatWasRemembered();
         $this->withoutMiddleware([
             Localization::class, DetectMobile::class, ApplySeoRedirects::class, NoIndexThemePreview::class,
@@ -95,9 +99,11 @@ class EveryGatewayIsCalledAsTheAccountOfItsPaymentTest extends TestCase
     }
 
     #[DataProvider('gateways')]
-    public function test_the_gateway_may_have_accounts_of_the_companies(string $gateway): void
+    public function test_the_gateway_has_accounts_of_the_companies_only_where_the_owner_lists_it(string $gateway): void
     {
-        $this->assertContains($gateway, $this->shippedGatewayList);
+        $this->assertTrue(app(GatewayAccountRegistry::class)->covers(gateway: $gateway));
+
+        $this->assertNotContains($gateway, $this->shippedGatewayList);
     }
 
     #[DataProvider('gateways')]
@@ -213,6 +219,44 @@ class EveryGatewayIsCalledAsTheAccountOfItsPaymentTest extends TestCase
             $this->assertSame(1, (int) $payment->refresh()->is_paid, "{$merchant} said it took the money");
             $this->assertSame(1, DB::table(GatewayConfirmations::TABLE)->where('payment_request_id', $payment->id)->count(), 'and is heard once');
         }
+    }
+
+    public function test_money_that_cannot_be_settled_because_another_merchant_has_its_number_stands_before_a_person(): void
+    {
+        (require database_path('migrations/2027_04_02_100000_create_payment_follow_ups_table.php'))->up();
+        $this->theMerchantsOf('paytabs');
+        $first = $this->aPaymentOf(self::KUWAIT, 'paytabs', 'SAR');
+        $second = $this->aPaymentOf(self::EMIRATES, 'paytabs', 'SAR');
+
+        foreach ([self::KUWAIT => $first, self::EMIRATES => $second] as $merchant => $payment) {
+            $this->withAReference($payment);
+            $this->comesBackSigned($payment, 'paytabs', 'SAR', as: $merchant, number: 'TST-OF-BOTH');
+        }
+        $this->assertSame([1, 0], [(int) $first->refresh()->is_paid, (int) $second->refresh()->is_paid]);
+
+        $this->travel(20)->minutes();
+        app(FollowsUpPayments::class)->run();
+
+        $case = PaymentFollowUp::query()->where('payment_id', $second->id)->sole();
+        $this->assertSame([PaymentFollowUp::UNBUILT, PaymentFollowUps::TAKEN_AND_NOT_CONFIRMED], [$case->state, $case->reason]);
+    }
+
+    public function test_money_at_a_gateway_that_cannot_be_asked_stands_before_a_person_at_its_return(): void
+    {
+        (require database_path('migrations/2027_04_02_100000_create_payment_follow_ups_table.php'))->up();
+        $this->theMerchantsOf('senang_pay');
+        $first = $this->aPaymentOf(self::KUWAIT, 'senang_pay', 'MYR');
+        $second = $this->aPaymentOf(self::EMIRATES, 'senang_pay', 'MYR');
+
+        foreach ([self::KUWAIT => $first, self::EMIRATES => $second, self::SHOP => $second] as $merchant => $payment) {
+            $this->comesBackSigned($payment, 'senang_pay', 'MYR', as: $merchant, number: '4711');
+        }
+
+        $this->assertSame([1, 0], [(int) $first->refresh()->is_paid, (int) $second->refresh()->is_paid]);
+        $case = PaymentFollowUp::query()->sole();
+        $this->assertSame([$second->id, PaymentFollowUp::UNBUILT, PaymentFollowUps::TAKEN_AND_NOT_CONFIRMED], [$case->payment_id, $case->state, $case->reason]);
+        app(FollowsUpPayments::class)->tryAgain(case: $case);
+        $this->assertSame(PaymentFollowUp::UNBUILT, $case->refresh()->state, 'it stays until a person has closed it');
     }
 
     /** @return array<string, PaymentGatewayAccount> */
@@ -334,10 +378,10 @@ class EveryGatewayIsCalledAsTheAccountOfItsPaymentTest extends TestCase
     /** @var array<string, mixed> what a provider says of a payment it took the money of */
     private array $paidAnswers = [];
 
-    private function comesBackSigned(PaymentRequest $payment, string $gateway, string $currency, string $as): void
+    private function comesBackSigned(PaymentRequest $payment, string $gateway, string $currency, string $as, ?string $number = null): void
     {
         $keys = $this->credentialsOf($as, $gateway);
-        $transaction = (string) crc32($payment->id);
+        $transaction = $number ?? (string) crc32($payment->id);
         $this->paidAnswers = [
             'tran_type' => 'Sale', 'cart_id' => $payment->id, 'cart_currency' => $currency, 'cart_amount' => '100.00', 'tran_currency' => $currency,
             'tran_total' => '100.00', 'payment_result' => ['response_status' => 'A'],
@@ -349,7 +393,7 @@ class EveryGatewayIsCalledAsTheAccountOfItsPaymentTest extends TestCase
             'liqpay' => $this->post('/payment/liqpay/callback?payment_id=' . $payment->id, $this->signedByLiqPay($payment, $currency, $keys['private_key'])),
             'paytm' => $this->post('/payment/paytm/response?payment_id=' . $payment->id, $this->signedByPaytm($payment, $keys['merchant_key'])),
             'ssl_commerz' => $this->post('/payment/sslcommerz/success?payment_id=' . $payment->id, $this->signedBySslCommerz($payment, $keys['store_password'], $transaction)),
-            'paytabs' => $this->post('/payment/paytabs/callback?payment_id=' . $payment->id, $this->signedByPayTabs($payment, $keys['server_key'])),
+            'paytabs' => $this->post('/payment/paytabs/callback?payment_id=' . $payment->id, $this->signedByPayTabs($payment, $keys['server_key'], $number)),
         };
     }
 
@@ -391,11 +435,11 @@ class EveryGatewayIsCalledAsTheAccountOfItsPaymentTest extends TestCase
     }
 
     /** @return array<string, string> */
-    private function signedByPayTabs(PaymentRequest $payment, string $key): array
+    private function signedByPayTabs(PaymentRequest $payment, string $key, ?string $number): array
     {
         $fields = ['cartId' => $payment->id, 'respStatus' => 'A', 'tranRef' => 'TST1'];
         ksort($fields);
-        $this->paidAnswers['tran_ref'] = 'T' . crc32($payment->id);
+        $this->paidAnswers['tran_ref'] = $number ?? 'T' . crc32($payment->id);
 
         return $fields + ['signature' => hash_hmac('sha256', http_build_query($fields), $key)];
     }

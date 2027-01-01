@@ -5,14 +5,17 @@ namespace Tests\Feature\PaymentEngine\Panel;
 use App\Enums\Payments\AccountStanding;
 use App\Http\Middleware\EnsureAdminStepUp;
 use App\Http\Middleware\EnsureSecondApprover;
+use App\Models\ApprovalRequest;
 use App\Models\PaymentAccountAssignment;
 use App\Models\PaymentCountryProposal;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentGatewayAbility;
+use App\Services\Approvals\SecondApprover;
 use App\Services\Payments\Panel\CountriesOfAGateway;
 use App\Services\Payments\Panel\PaymentPanelPermissionService;
 use App\Services\Payments\Panel\SettingsDesk;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\DrivesASecondApprover;
 use Tests\Support\Payments\FakeConnector;
 use Tests\Support\Payments\OpensThePaymentPagesOnTheEngine;
 use Tests\TestCase;
@@ -20,6 +23,7 @@ use Tests\TestCase;
 /** A contract from its first step to the word it is given in each shop, and the countries of its provider, by the forms of the pages. */
 class AContractIsWrittenAndTestedTest extends TestCase
 {
+    use DrivesASecondApprover;
     use OpensThePaymentPagesOnTheEngine;
 
     private const GATEWAYS = '/admin/payments/gateways';
@@ -62,7 +66,9 @@ class AContractIsWrittenAndTestedTest extends TestCase
         $account = $this->aGulfAccount();
         $this->send("/accounts/$account->id/contract", ['contract' => $this->contract()]);
         $this->assertSame('C-77', $account->refresh()->contract_reference);
-        $this->assertSame(1, DB::table('audit_logs')->where('action', 'payments.contract_written')->count());
+        $written = DB::table('audit_logs')->where('action', 'payments.contract_written')->get();
+        $this->assertCount(1, $written);
+        $this->assertStringContainsString('approved_alone', json_encode($written->first()), 'nobody was asked beside the one who wrote it');
 
         $this->send("/accounts/$account->id/contract", ['contract' => ['reference' => 'C-88', 'confirmed_by' => ''] + $this->contract()]);
         $this->assertSame('C-77', $account->refresh()->contract_reference, 'nobody confirmed the currency, so nothing of it is written');
@@ -70,6 +76,46 @@ class AContractIsWrittenAndTestedTest extends TestCase
         $this->signInAsStaff(adminId: self::NOUR);
         $this->get(self::GATEWAYS . "/accounts/$account->id/contract")->assertNotFound();
         $this->post(self::GATEWAYS . "/accounts/$account->id/contract", ['contract' => $this->contract()])->assertNotFound();
+    }
+
+    public function test_a_contract_waits_for_a_second_person_as_keys_do_and_that_person_reads_it(): void
+    {
+        $account = $this->aGulfAccount();
+        $this->buildTheApprovalTables();
+        $this->theShopSets('second_approver_for_credentials', 1);
+        $contract = "/accounts/$account->id/contract";
+        $this->assertStringContainsString('name="' . SecondApprover::REASON_FIELD . '"', $this->page($contract));
+
+        $form = ['contract' => $this->contract(), SecondApprover::REASON_FIELD => 'The bank sent a new contract'];
+        $this->withoutMiddleware([EnsureAdminStepUp::class])->post(self::GATEWAYS . $contract, $form)->assertRedirect();
+        $this->assertNull($account->refresh()->contract_reference, 'one person alone writes no contract');
+        $request = ApprovalRequest::query()->sole();
+        $this->assertStringContainsString('reference: C-77', $request->payload['shown']['contract']);
+        $this->assertStringContainsString('currencies.AED.maximum: 5000', $request->payload['shown']['contract']);
+
+        $request->forceFill(['status' => ApprovalRequest::STATUS_APPROVED])->save();
+        $this->post(self::GATEWAYS . $contract, $form)->assertRedirect();
+        $this->assertSame('C-77', $account->refresh()->contract_reference);
+        $this->assertStringNotContainsString('approved_alone', json_encode(DB::table('audit_logs')->where('action', 'payments.contract_written')->get()));
+
+        $this->dropTheApprovalTables();
+    }
+
+    public function test_an_account_is_checked_by_whoever_may_write_its_keys_and_by_nobody_else(): void
+    {
+        $account = $this->aGulfAccount();
+        DB::table($account->getTable())->where('id', $account->id)->update(['verified_at' => null]);
+        $this->insertStaffEmployee(id: 33, modules: [PaymentPanelPermissionService::SEE_ACCOUNTS]);
+        $this->signInAsStaff(adminId: 33);
+
+        $this->assertStringNotContainsString("/accounts/$account->id/check", $this->page('/' . FakeConnector::KEY . '?section=accounts'));
+        $this->post(self::GATEWAYS . "/accounts/$account->id/check")->assertRedirect(route('admin.dashboard.index'));
+        $this->assertNull($account->refresh()->verified_at);
+
+        $this->signInAsStaff(adminId: self::LAYLA);
+        $this->assertStringContainsString("/accounts/$account->id/check", $this->page('/' . FakeConnector::KEY . '?section=accounts'));
+        $this->send("/accounts/$account->id/check");
+        $this->assertNotNull($account->refresh()->verified_at);
     }
 
     public function test_the_test_tells_the_connection_the_merchant_and_the_basket_apart(): void

@@ -15,6 +15,7 @@ use App\Services\Payments\Local\MtnCash\MtnCashStep;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\NamesOfProvidersAreMadeUp;
 use Tests\Support\Payments\PaysLocally;
 use Tests\Support\Payments\SimulatedMtnCash;
 use Tests\TestCase;
@@ -76,7 +77,9 @@ class APaymentThroughMtnCashTest extends TestCase
         return [
             'how many coins make a pound was not recorded' => [['currency_fractional' => ''], '1500', 'not_sent_coins_not_recorded'],
             'a fraction at a terminal of whole pounds' => [['currency_fractional' => '1'], '12.75', 'not_sent_amount_not_exact'],
-            'an address that is not safe' => [['api_url' => 'http://mtn.example/pos'], '1500', 'not_sent_address_missing'],
+            'an address that is not safe' => [['api_url' => 'http://mtn.example/pos'], '1500', 'not_sent_address_is_not_theirs'],
+            'an address of somebody else' => [['api_url' => 'https://mtn.example.other.example/pos'], '1500', 'not_sent_address_is_not_theirs'],
+            'an address inside the network' => [['api_url' => 'https://169.254.169.254/latest'], '1500', 'not_sent_address_is_not_theirs'],
             'a key that is none' => [['private_key' => 'x'], '1500', 'not_sent_keys_missing'],
         ];
     }
@@ -89,6 +92,25 @@ class APaymentThroughMtnCashTest extends TestCase
         $answer = $this->start($account, $this->attemptThrough($account, $amount, 'SYP', 'SY'));
 
         $this->assertSame([PaymentState::FAILED, $reason], [$answer->state, $answer->said]);
+        $this->assertSame([], $this->mtn->asked);
+    }
+
+    public function test_while_no_host_of_mtn_is_known_nothing_is_sent_and_the_check_says_what_is_missing(): void
+    {
+        $this->assertSame([], (require config_path('mtn_cash.php'))['hosts'], 'a host is added from the contract with MTN, and this line with it');
+        config(['mtn_cash.hosts' => []]);
+
+        $this->assertSame('not_sent_address_of_the_contract_missing', $this->start($this->account(), $this->attempt())->said);
+        $check = $this->connector()->check($this->account());
+        $this->assertSame([false, false, 'mtn_check_address_of_the_contract_missing'], [$check->asked, $check->passed, $check->words]);
+        $this->assertSame([], $this->mtn->asked);
+    }
+
+    public function test_a_host_of_mtn_that_leads_into_the_network_is_sent_nothing(): void
+    {
+        NamesOfProvidersAreMadeUp::inThisApplication(but: ['mtn.example' => ['10.0.0.7']]);
+
+        $this->assertSame(PaymentState::UNKNOWN, $this->start($this->account(), $this->attempt())->state);
         $this->assertSame([], $this->mtn->asked);
     }
 

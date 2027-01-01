@@ -84,7 +84,7 @@ class TheWebsiteOfIraqTest extends TestCase
     {
         $this->itIs(StorefrontLifecycle::ACTIVE);
 
-        $page = $this->get(self::PRODUCT)->assertOk()->assertSee('Lamp of IQ')->assertSee('25,000.000')->getContent();
+        $page = $this->get(self::PRODUCT)->assertOk()->assertSee('Lamp of IQ')->assertSee('25,000')->assertDontSee('25,000.000')->getContent();
         $this->assertStringContainsString('/iq/', $page);
         $this->assertStringNotContainsString('Lamp of SA', $page);
         $this->assertNotSame(200, $this->get('/iq/product/lamp-sa')->getStatusCode(), 'a product of Saudi Arabia has no page and no price here');
@@ -92,7 +92,7 @@ class TheWebsiteOfIraqTest extends TestCase
         $this->post('/storefront', ['storefront' => 'IQ'])->assertRedirect();
         $this->get('/product/lamp-iq')->assertOk()->assertSee('Lamp of IQ');
         $this->post('/storefront', ['storefront' => 'SA'])->assertRedirect();
-        $this->get('/product/lamp-sa')->assertOk()->assertSee('Lamp of SA')->assertDontSee('25,000.000');
+        $this->get('/product/lamp-sa')->assertOk()->assertSee('Lamp of SA')->assertDontSee('25,000');
         $this->assertNotSame(200, $this->get('/product/lamp-iq')->getStatusCode());
 
         $this->assertSame(['/iq', self::PRODUCT], array_map(static fn (array $entry): string => (string) parse_url($entry['loc'], PHP_URL_PATH), app(StorefrontSitemap::class)->entriesOf('IQ')));

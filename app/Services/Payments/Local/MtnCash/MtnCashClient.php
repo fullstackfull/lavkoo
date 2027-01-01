@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments\Local\MtnCash;
 
+use App\Services\Payments\AddressOfAProvider;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Local\ProviderReply;
 use Illuminate\Http\Client\PendingRequest;
@@ -11,6 +12,10 @@ use SensitiveParameter;
 /** One signed call of a terminal. What it sends may hold a phone and a code, so nothing of a call is ever written anywhere. */
 final class MtnCashClient
 {
+    public function __construct(private readonly AddressOfAProvider $addresses)
+    {
+    }
+
     /** @param array<string, int|string> $body */
     public function ask(AccountInUse $account, string $name, #[SensitiveParameter] array $body): ?ProviderReply
     {
@@ -21,7 +26,11 @@ final class MtnCashClient
             return null;
         }
 
-        return ProviderReply::to(static fn (PendingRequest $http): Response => $http
+        $address = rtrim((string) $account->secret('api_url'), '/');
+        $connection = $this->addresses->connection(gateway: $account->gateway, address: $address);
+
+        return $connection === null ? null : ProviderReply::to(static fn (PendingRequest $http): Response => $http
+            ->withOptions($connection)
             ->withHeaders([
                 'Subject' => (string) $account->secret('terminal_id'),
                 'Request-Name' => $name,
@@ -29,7 +38,7 @@ final class MtnCashClient
                 'Accept-Language' => 'en',
             ])
             ->withBody($text, 'application/json')
-            ->post(rtrim((string) $account->secret('api_url'), '/')));
+            ->post($address));
     }
 
     public function invoice(AccountInUse $account, int $number): ?ProviderReply

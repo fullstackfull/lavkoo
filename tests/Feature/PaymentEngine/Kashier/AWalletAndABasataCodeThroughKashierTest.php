@@ -6,7 +6,9 @@ use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\Data\ShownToPay;
+use App\Services\Payments\Engine\Routing\WhatNobodyCanEnd;
 use App\Services\Payments\Engine\StartsAPayment;
+use App\Services\Payments\Kashier\KashierConnector;
 
 /** What is paid outside the shop beside InstaPay: a request to a mobile wallet and a code of Basata. Against a simulator alone. */
 final class AWalletAndABasataCodeThroughKashierTest extends KashierTestCase
@@ -71,6 +73,14 @@ final class AWalletAndABasataCodeThroughKashierTest extends KashierTestCase
         $this->assertStands(PaymentState::WAITING, $first);
         $this->assertCount(1, $this->provider->orders);
         $this->assertSame([], $this->provider->sessions);
+    }
+
+    public function test_a_customer_is_told_before_choosing_basata_that_nobody_can_take_its_code_back(): void
+    {
+        $nobodyEnds = app(WhatNobodyCanEnd::class);
+
+        $this->assertTrue($nobodyEnds->is(gateway: KashierConnector::KEY, way: new ChosenWay(kind: PaymentMethodKind::PAY_CODE, programme: 'basata')));
+        $this->assertFalse($nobodyEnds->is(gateway: KashierConnector::KEY, way: new ChosenWay(kind: PaymentMethodKind::INSTAPAY)), 'InstaPay is cancelled at Kashier.');
     }
 
     public function test_a_request_whose_answer_was_lost_holds_every_other_way_back(): void

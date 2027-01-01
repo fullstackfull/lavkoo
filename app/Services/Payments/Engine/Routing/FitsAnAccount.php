@@ -53,14 +53,9 @@ final class FitsAnAccount
             $gateway->regions !== [] && !isset($gateway->regions[$account->region]) => ExclusionReason::REGION_UNKNOWN,
             default => $this->contracts->whyNot(assignment: $assignment, context: $context, gateway: $gateway, known: $known)
                 ?? $this->ways->whyNot(assignment: $assignment, context: $context, open: $this->methods(assignment: $assignment, gateway: $gateway), known: $known)
-                ?? ($this->holdsWhatAPaymentNeeds(assignment: $assignment, account: $account, gateway: $gateway) ? null : ExclusionReason::MISSING_CREDENTIALS)
+                ?? ($gateway->asksForABranch && $assignment->branch() === null ? ExclusionReason::MISSING_CREDENTIALS : $this->accounts->whyNothingIsSent(account: $account))
                 ?? ($context->amount === null ? null : $this->whyNotOfThisAmount(assignment: $assignment, gateway: $gateway, context: $context, known: $known)),
         };
-    }
-
-    private function holdsWhatAPaymentNeeds(PaymentAccountAssignment $assignment, PaymentGatewayAccount $account, GatewayDescription $gateway): bool
-    {
-        return $this->accounts->missing(account: $account) === [] && (!$gateway->asksForABranch || $assignment->branch() !== null);
     }
 
     /** @return list<PaymentMethodKind> what the assignment opens and the gateway has */

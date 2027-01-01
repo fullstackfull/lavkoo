@@ -147,6 +147,6 @@ class TheDraftOfIraqTest extends AddressTestCase
 
         $this->assertSame([3, 3], [app(StorefrontCurrency::class)->decimalsOf('IQD'), config('gcc.storefronts.currency.decimals.IQD')]);
         $this->assertSame(app(StorefrontCurrency::class)->decimalsWrittenIn('KWD'), app(StorefrontCurrency::class)->decimalsWrittenIn('IQD'), 'written as the shop writes its other dinars');
-        $this->assertSame('25,000.000 IQD', amountWithCode(amount: 25000, currencyCode: 'IQD'));
+        $this->assertSame('25,000 IQD', amountWithCode(amount: 25000, currencyCode: 'IQD'));
     }
 }

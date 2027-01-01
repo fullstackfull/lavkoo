@@ -54,7 +54,9 @@
 
         <div class="k-account__do">
             <x-k.button size="sm" icon="file" :href="route('admin.payments.gateways.accounts.contract', ['account' => $id])">{{ translate('the_contract_and_its_test') }}</x-k.button>
-            <form action="{{ route('admin.payments.gateways.accounts.check', ['account' => $id]) }}" method="post">@csrf<x-k.button type="submit" size="sm" icon="refresh">{{ translate('check_the_connection') }}</x-k.button></form>
+            @if ($mayWriteKeys[$id])
+                <form action="{{ route('admin.payments.gateways.accounts.check', ['account' => $id]) }}" method="post">@csrf<x-k.button type="submit" size="sm" icon="refresh">{{ translate('check_the_connection') }}</x-k.button></form>
+            @endif
             @if ($account->isGoverned && !$isOn && $mayTurn($feltIn[$id]))
                 <form action="{{ route('admin.payments.gateways.save', ['gateway' => $gateway->key, 'section' => 'accounts']) }}" method="post">
                     @csrf<input type="hidden" name="rows[{{ $id }}]" value="1"><x-k.button type="submit" size="sm">{{ translate('switch_it_on_in_the_draft') }}</x-k.button>

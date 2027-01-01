@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Payment_Methods;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Models\MtnCashTerminal;
+use App\Services\Payments\AddressOfAProvider;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayTransactionState;
@@ -39,6 +40,8 @@ class MtnCashPaymentController extends Controller implements SaysWhatBecameOfAPa
 
     /** What a transaction says while its invoice may not be there at MTN. */
     private const NOT_KNOWN_TO_BE_MADE = ['created', 'creating', 'create_unknown', 'invoice_create_failed'];
+
+    private const NOT_AN_ADDRESS = 'The MTN API URL must be a public address that begins with https.';
 
     private array $configValues = [];
 
@@ -703,6 +706,11 @@ private function generateInvoiceNumber(): int
     return $invoice;
 }
 
+/** @return array<string, mixed>|null */
+private function connectionTo(string $apiUrl): ?array
+{
+    return app(AddressOfAProvider::class)->connection(gateway: self::GATEWAY, address: $apiUrl);
+}
 
 private function sendSignedRequest(
     string $requestName,
@@ -732,6 +740,18 @@ private function sendSignedRequest(
             'http_status' => 0,
             'data' => [
                 'Error' => 'MTN API URL is missing.',
+            ],
+        ];
+    }
+
+    $connection = $this->connectionTo($apiUrl);
+
+    if ($connection === null) {
+        return [
+            'transport_ok' => false,
+            'http_status' => 0,
+            'data' => [
+                'Error' => self::NOT_AN_ADDRESS,
             ],
         ];
     }
@@ -803,7 +823,7 @@ private function sendSignedRequest(
 
     try {
 
-        $response = Http::withHeaders([
+        $response = Http::withOptions($connection)->withHeaders([
             'Subject' => $terminal->terminal_id,
             'Request-Name' => $requestName,
             'X-Signature' => base64_encode($signature),
@@ -1145,6 +1165,12 @@ public function activate()
         ], 422);
     }
 
+    $connection = $this->connectionTo($apiUrl);
+
+    if ($connection === null) {
+        return response()->json(['status' => false, 'message' => self::NOT_AN_ADDRESS], 422);
+    }
+
     $terminal = MtnCashTerminal::where('terminal_id', $terminalId)->first();
 
     if (!$terminal) {
@@ -1211,7 +1237,7 @@ public function activate()
     }
 
     try {
-        $response = Http::withHeaders([
+        $response = Http::withOptions($connection)->withHeaders([
             'Subject' => $terminalId,
             'Request-Name' => 'pos_web/pos/activate',
             'X-Signature' => base64_encode($signature),
@@ -1287,6 +1313,12 @@ public function authTest()
         ], 422);
     }
 
+    $connection = $this->connectionTo($apiUrl);
+
+    if ($connection === null) {
+        return response()->json(['status' => false, 'message' => self::NOT_AN_ADDRESS], 422);
+    }
+
     try {
         $privateKey = Crypt::decryptString($terminal->private_key);
     } catch (\Throwable $e) {
@@ -1326,7 +1358,7 @@ public function authTest()
     }
 
     try {
-        $response = Http::withHeaders([
+        $response = Http::withOptions($connection)->withHeaders([
             'Subject' => $terminalId,
             'Request-Name' => 'pos_web/invoice/get',
             'X-Signature' => base64_encode($signature),

@@ -135,6 +135,7 @@ class AGatewayThatStoodIsGovernedByTheEngineTest extends TestCase
 
     public function test_moving_a_market_keeps_the_gateway_on_its_page_and_taking_it_back_restores_it(): void
     {
+        config(['gcc.storefronts.payment_accounts.gateways' => [...$this->shippedGatewayList, 'stripe']]);
         $this->theShopHasOn(gateway: 'stripe');
         $account = $this->anAccountFor(country: 'AE', secrets: $this->keysOf(gateway: 'stripe'), gateway: 'stripe');
         $asked = new MoveAsked(gateway: 'stripe', market: 'AE', owner: $this->company->id);

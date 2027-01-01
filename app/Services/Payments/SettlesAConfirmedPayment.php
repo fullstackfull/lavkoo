@@ -76,9 +76,10 @@ final class SettlesAConfirmedPayment
         if (!$this->confirmations->hold(gateway: $gateway, reference: $reference, paymentId: $paymentId, environment: $environment, merchant: $merchant)) {
             return null;
         }
+        $isShared = $merchant !== '' && $this->confirmations->isHeldByAnotherMerchantToo(gateway: $gateway, reference: $reference, paymentId: $paymentId);
         $settled = PaymentRequest::query()
             ->where(['id' => $paymentId, 'is_paid' => 0])
-            ->update(['payment_method' => $gateway, 'is_paid' => 1, 'transaction_id' => NumberOfASettledPayment::for(reference: $reference, paymentId: $paymentId)]);
+            ->update(['payment_method' => $gateway, 'is_paid' => 1, 'transaction_id' => NumberOfASettledPayment::for(reference: $reference, paymentId: $paymentId, isShared: $isShared)]);
 
         return $settled === 1 ? PaymentRequest::query()->find($paymentId) : null;
     }

@@ -39,6 +39,7 @@ enum ExclusionReason: string
     case TWO_ACCOUNTS_ALIKE = 'two_accounts_alike';
     case NO_CONNECTOR = 'no_connector';
     case MISSING_CREDENTIALS = 'missing_credentials';
+    case ADDRESS_OF_THE_CONTRACT = 'address_of_the_contract';
     case STOPPED_BY_SAFETY = 'stopped_by_safety';
     case OUTRANKED = 'outranked';
 }

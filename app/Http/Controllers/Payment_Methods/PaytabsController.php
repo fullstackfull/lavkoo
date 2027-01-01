@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Payment_Methods;
 
 use App\Models\PaymentRequest;
+use App\Services\Payments\AddressOfAProvider;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAnswer;
@@ -163,9 +164,13 @@ class PaytabsController extends Controller implements SaysWhatBecameOfAPayment
     /** @param array<string, mixed> $fields */
     private function ask(string $path, array $fields): GatewayAnswer
     {
-        return GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
+        $address = rtrim($this->config_values->base_url ?? '', '/') . '/' . $path;
+        $connection = app(AddressOfAProvider::class)->connection(gateway: self::GATEWAY, address: $address);
+
+        return $connection === null ? GatewayAnswer::of(decoded: null) : GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
+            ->withOptions($connection)
             ->withHeaders(['authorization' => $this->config_values->server_key ?? ''])
-            ->post(rtrim($this->config_values->base_url ?? '', '/') . '/' . $path, $fields + ['profile_id' => $this->config_values->profile_id ?? null]));
+            ->post($address, $fields + ['profile_id' => $this->config_values->profile_id ?? null]));
     }
 
     /** The transaction named in what PayTabs signed, empty where its signature does not hold. */

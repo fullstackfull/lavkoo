@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin\Payments;
 use App\Exceptions\GatewayAccountRefusedException;
 use App\Http\Requests\Admin\Payments\ContractRequest;
 use App\Http\Requests\Admin\Payments\PreviewRequest;
+use App\Services\Approvals\GuardedAction;
+use App\Services\Approvals\SecondApprover;
 use App\Services\AuditLogger;
 use App\Services\Payments\Engine\Data\AccountInAShop;
 use App\Services\Payments\Panel\AccountsInSight;
@@ -35,6 +37,7 @@ class ContractController extends PaymentPanelController
         private readonly AccountsInSight $sight,
         private readonly GatewayOverview $overview,
         private readonly AuditLogger $audit,
+        private readonly SecondApprover $approver,
     ) {
         parent::__construct(desk: $desk, markets: $markets, words: $words);
     }
@@ -94,7 +97,7 @@ class ContractController extends PaymentPanelController
             action: 'payments.contract_written',
             subject: ['type' => 'merchant_account', 'id' => $card->id],
             before: $card->contract->toFacts(),
-            after: $written->contract->toFacts(),
+            after: $written->contract->toFacts() + ($this->approver->isOn(action: GuardedAction::CredentialChange) ? [] : ['approved_alone' => true]),
             country: $card->country,
         );
         ToastMagic::success(translate('Updated_successfully'));

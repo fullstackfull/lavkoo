@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\PaymentEngine\LocalGateways;
 
+use App\Enums\Payments\AccountStanding;
 use App\Enums\Payments\ExclusionReason;
 use App\Enums\Payments\PaymentState;
 use App\Exceptions\PaymentWayNotOfferedException;
@@ -9,9 +10,12 @@ use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentGatewayMove;
 use App\Models\PaymentGatewayOffer;
 use App\Models\PaymentRequest;
+use App\Services\Payments\Engine\Accounts\MerchantAccounts;
+use App\Services\Payments\Engine\Accounts\StandingOfAccounts;
 use App\Services\Payments\Local\MtnCash\MtnCashConnector;
 use App\Services\Payments\Local\Paymera\PaymeraConnector;
 use App\Services\Payments\Local\Paymob\PaymobConnector;
+use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -149,6 +153,28 @@ final class TheLocalGatewaysRunThroughTheEngineTest extends PaymentEngineTestCas
         $this->assertSame([ExclusionReason::AMOUNT_NOT_EXACT->value], array_values($this->reasons($of('12.75'))));
         $this->assertSame([MtnCashConnector::KEY], $this->offered($of('1500.00')));
         $this->assertSame(1500, $this->anAttempt(market: 'SY', currency: 'SYP', amount: 1500, gateway: MtnCashConnector::KEY)->route->units);
+    }
+
+    public function test_an_account_of_mtn_is_not_opened_while_the_address_of_its_contract_is_missing(): void
+    {
+        $mtn = $this->anMtnTerminal();
+        config(['mtn_cash.hosts' => []]);
+        $account = PaymentGatewayAccount::query()->where('external_merchant', 'TERM-1')->sole();
+        $accounts = app(MerchantAccounts::class);
+
+        foreach ([fn () => $accounts->verify(account: $account, by: 1), fn () => $accounts->switch(account: $account, on: true)] as $opening) {
+            try {
+                $opening();
+                $this->fail('the account was opened');
+            } catch (DomainException $refused) {
+                $this->assertSame(AccountStanding::ADDRESS_IS_MISSING->value, $refused->getMessage());
+            }
+        }
+        $this->assertSame([AccountStanding::ADDRESS_IS_MISSING], array_column(app(StandingOfAccounts::class)->of(account: $account), 'standing'));
+        $decision = $this->decide($this->aContext(market: 'SY', company: (int) $account->legal_entity_id, currency: 'SYP', amount: '1500'));
+        $this->assertSame([], $this->offered($decision));
+        $this->assertSame([ExclusionReason::ADDRESS_OF_THE_CONTRACT->value], array_values($this->reasons($decision)));
+        $this->assertSame([], $mtn->asked);
     }
 
     public function test_an_amount_paymera_has_no_figure_for_is_not_offered_and_says_why(): void

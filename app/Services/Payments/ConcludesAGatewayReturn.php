@@ -122,6 +122,8 @@ final class ConcludesAGatewayReturn
         $reference = (string) $state->reference;
 
         if ($this->settledAnotherPayment(gateway: $gateway, payment: $payment, reference: $reference)) {
+            $this->showWhatNobodyWillAskAbout(gateway: $gateway, payment: $payment);
+
             return false;
         }
 
@@ -139,8 +141,17 @@ final class ConcludesAGatewayReturn
 
             return true;
         }
+        $this->showWhatNobodyWillAskAbout(gateway: $gateway, payment: $payment);
 
         return $this->wasSettledBefore(gateway: $gateway, payment: $payment, state: $state);
+    }
+
+    /** Any other gateway is asked again by the follow-up (FollowsUpPayments), which lists the money. This one said it once. */
+    private function showWhatNobodyWillAskAbout(string $gateway, PaymentRequest $payment): void
+    {
+        if (!$payment->refresh()->is_paid && !array_key_exists($gateway, GatewaysThatCanBeAsked::ALL)) {
+            $this->followUps->orderWasNotBuilt(payment: $payment, why: PaymentFollowUps::TAKEN_AND_NOT_CONFIRMED);
+        }
     }
 
     /**

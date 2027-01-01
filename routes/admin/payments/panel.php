@@ -50,7 +50,7 @@ Route::prefix('admin/payments/gateways')->name('admin.payments.gateways.')
                     Route::post('{account}', 'update')->whereNumber('account')->name('update');
                 });
                 Route::post('{account}/confirm', 'confirm')->whereNumber('account')->middleware(['module:' . May::APPROVE_LINKS, 'admin_step_up'])->name('confirm');
-                Route::post('{account}/check', 'check')->whereNumber('account')->middleware('throttle:12,1,payment-account-check')->name('check');
+                Route::post('{account}/check', 'check')->whereNumber('account')->middleware(['module:' . May::CHANGE_KEYS, 'throttle:12,1,payment-account-check'])->name('check');
                 Route::post('{account}/paper', [CollectionPaperController::class, 'store'])->whereNumber('account')->middleware('module:' . May::APPROVE_LINKS)->name('paper');
                 Route::get('{account}/stop', 'stopping')->whereNumber('account')->name('stopping');
                 // A stop is never kept waiting for a password: it only takes away.
@@ -60,7 +60,7 @@ Route::prefix('admin/payments/gateways')->name('admin.payments.gateways.')
             Route::controller(ContractController::class)->group(function () {
                 Route::get('{gateway}/contract', 'create')->where('gateway', '[a-z0-9_-]+')->middleware('module:' . May::CHANGE_KEYS)->name('contract.new');
                 Route::get('accounts/{account}/contract', 'show')->whereNumber('account')->name('accounts.contract');
-                Route::post('accounts/{account}/contract', 'update')->whereNumber('account')->middleware(['module:' . May::CHANGE_KEYS, 'admin_step_up'])->name('accounts.contract.write');
+                Route::post('accounts/{account}/contract', 'update')->whereNumber('account')->middleware(['module:' . May::CHANGE_KEYS, 'admin_step_up', 'second_approver:credential_change'])->name('accounts.contract.write');
             });
 
             Route::controller(ProvedCountryController::class)->group(function () {

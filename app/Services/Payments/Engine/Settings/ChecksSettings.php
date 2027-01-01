@@ -77,8 +77,8 @@ final class ChecksSettings
             $account = $accounts->get($row['account_id']);
             $words = match (true) {
                 $account === null || !$account->isGovernedByAssignments() => 'choose_an_account_that_can_serve_several_shops',
-                $row['is_on'] && $this->accounts->missing(account: $account) !== [] => 'a_payment_needs_keys_this_account_does_not_hold',
-                default => null,
+                !$row['is_on'] => null,
+                default => $this->whyItCannotBeOn(account: $account),
             };
             if ($words !== null) {
                 $problems[] = new SettingsProblem(words: $words, rows: ["accounts.$at"], gateway: $account?->gateway, market: null);
@@ -86,6 +86,13 @@ final class ChecksSettings
         }
 
         return $problems;
+    }
+
+    private function whyItCannotBeOn(PaymentGatewayAccount $account): ?string
+    {
+        $why = $this->accounts->whyNothingIsSent(account: $account);
+
+        return $why === null ? null : MerchantAccounts::inWords(why: $why);
     }
 
     private function whyNot(PaymentAccountAssignment $assignment, ?PaymentGatewayAccount $account): ?string

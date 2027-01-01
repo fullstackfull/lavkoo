@@ -2,6 +2,8 @@
 
 namespace App\Services\Payments\Engine\Move;
 
+use App\Enums\Payments\AccountStanding;
+use App\Enums\Payments\ExclusionReason;
 use App\Enums\Payments\PaymentCapability;
 use App\Enums\Payments\PaymentChannel;
 use App\Enums\Payments\PaymentMethodKind;
@@ -174,10 +176,13 @@ final class MovesAGateway
         $region = $account->region ?? $asked->region;
         $isMandated = $owner === null || $owner === $company || $this->mandates->accountsThatCollectFor(companyId: $company, market: $market, at: now())->contains($account->id);
 
+        $why = $this->accounts->whyNothingIsSent(account: $account);
+
         return ['accountId' => (int) $account->id, 'owner' => $owner, 'region' => $region, 'merchant' => $account->external_merchant ?? $asked->merchant, 'problems' => array_keys(array_filter([
             'say_whose_merchant_account_this_is' => $owner === null,
             'another_company_owns_this_account_and_nobody_approved_that_it_collects' => !$isMandated,
-            'a_payment_needs_keys_this_account_does_not_hold' => $this->accounts->missing(account: $account) !== [],
+            'a_payment_needs_keys_this_account_does_not_hold' => $why === ExclusionReason::MISSING_CREDENTIALS,
+            AccountStanding::ADDRESS_IS_MISSING->value => $why === ExclusionReason::ADDRESS_OF_THE_CONTRACT,
             'say_the_region_of_this_account' => $this->hasNoRegion(gateway: $gateway, region: $region),
         ]))];
     }
