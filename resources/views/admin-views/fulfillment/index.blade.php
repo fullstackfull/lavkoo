@@ -10,7 +10,7 @@
                 @if ($whoShipsIsReady)
                     <x-k.button variant="primary" :href="route('admin.fulfillment-providers.who-ships.index')">{{ translate('who_ships_for_whom') }}</x-k.button>
                 @endif
-                @if (\App\Models\StockPlaceRule::isReady())
+                @if (\App\Models\StockPlaceRule::isReady() && !app(\App\Services\Staff\StaffCountryScope::class)->restricts())
                     <x-k.button variant="secondary" icon="catalog" :href="route('admin.fulfillment-providers.where-goods-stand')">{{ translate('where_goods_stand') }}</x-k.button>
                 @endif
                 @if ($systemChecks !== null)

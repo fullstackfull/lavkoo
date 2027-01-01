@@ -35,7 +35,7 @@ final class GeoNamesSorter
         $owner = '';
         foreach (LinesOfAFile::of("{$files}/allCountries.zip", $one ?? 'allCountries.txt') as $line) {
             $part = explode("\t", $line, 16);
-            if (!isset($part[14]) || ($part[6] !== 'P' && $part[6] !== 'A') || strlen($part[8]) !== 2) {
+            if (count($part) < 15 || ($part[6] !== 'P' && $part[6] !== 'A') || strlen($part[8]) !== 2) {
                 continue;
             }
             $code = $part[8];

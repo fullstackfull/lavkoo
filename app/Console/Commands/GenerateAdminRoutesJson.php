@@ -29,10 +29,19 @@ class GenerateAdminRoutesJson extends Command
 
     /** Pages whose own heading says too little, the same as another one's, or one thing here and another there, when it is read away from the page. */
     private const NAMES_IN_THE_SEARCH = [
+        'admin/accounting/odoo/taxes/report' => 'tax_report_of_a_company',
+        'admin/accounting/odoo/taxes/sources' => 'tax_sources',
+        'admin/accounting/odoo/taxes/who' => 'tax_who_sells_and_pays',
+        'admin/accounting/odoo/trade/units' => 'odoo_trade_units',
         'admin/business-settings/inhouse-shop' => 'inhouse_shop',
         'admin/business-settings/inhouse-shop/setup' => 'Shop_Settings',
         'admin/delivery-man/withdraw-list' => 'delivery_Man_Withdraw_Request_List',
         'admin/notification-accounts' => 'notification_accounts_per_market',
+        'admin/odoo/expenses/new' => 'add_an_expense',
+        'admin/odoo/expenses/quick' => 'photograph_a_bill',
+        'admin/odoo/stock-and-orders/deliveries' => 'deliveries_in_odoo',
+        'admin/odoo/stock-and-orders/sales' => 'how_sales_are_told',
+        'admin/odoo/stock-and-orders/set-aside' => 'set_aside',
         'admin/pages-and-media/add' => 'Add_New_Page',
         'admin/pages-and-media/vendor-registration-settings/business-process' => 'business_Process',
         'admin/pages-and-media/vendor-registration-settings/download-app' => 'download_App',

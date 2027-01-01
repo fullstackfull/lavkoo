@@ -302,7 +302,7 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
         if ($shown === null || $attempt->shown !== null || !$this->tables->hasColumn('payment_attempts', 'shown')) {
             return;
         }
-        $paysFrom = $attempt->pays_from === null ? null : new PaysFrom(...$attempt->pays_from);
+        $paysFrom = $attempt->paysFrom();
         $attempt->shown = [
             ...get_object_vars($shown),
             'text' => $paysFrom === null || $shown->text === null ? $shown->text : str_replace($paysFrom->address, $paysFrom->masked(), $shown->text),

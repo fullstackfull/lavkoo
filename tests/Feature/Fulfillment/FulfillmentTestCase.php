@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
 use App\Models\ProviderProductMapping;
+use App\Services\Fulfillment\OwnGoods\CarrierParcelSchema;
 use App\Services\Fulfillment\Contracts\ProviderAdapter;
 use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\FulfillmentRouter;
@@ -44,6 +45,7 @@ abstract class FulfillmentTestCase extends TestCase
 
         Cache::flush();
         FulfillmentSchema::flush();
+        CarrierParcelSchema::flush();
         $this->buildCoreSchema();
         $this->runFulfillmentMigrations();
 

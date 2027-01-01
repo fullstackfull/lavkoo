@@ -281,7 +281,7 @@ function routeSegmentsOf(string $tree): array
         foreach ($declared as $group) {
             $after = substr($text, $group[0][1] + strlen($group[0][0]));
 
-            if (!preg_match('/group\(\s*function\s*\([^)]*\)\s*(?:use\s*\([^)]*\)\s*)?\{/', $after, $opening, PREG_OFFSET_CAPTURE)) {
+            if (!preg_match('/group\(\s*(?:static\s+)?function\s*\([^)]*\)\s*(?:use\s*\([^)]*\)\s*)?(?::\s*\w+\s*)?\{/', $after, $opening, PREG_OFFSET_CAPTURE)) {
                 continue;
             }
 

@@ -21,7 +21,8 @@
         "name": "Payment waiting",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The end of buying while the bank has not answered: the card of the waiting payment, which asks again by itself."
     },
     "resources/themes/default/web-views/checkout/payment.blade.php": {
         "name": "Choose Payment Method",

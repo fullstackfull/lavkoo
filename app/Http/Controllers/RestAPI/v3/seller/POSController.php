@@ -200,7 +200,7 @@ class POSController extends Controller
             'password' => CustomerService::aPasswordNobodyKnows(),
         ] + $this->mayServe->markOfTheShopThatAdds(sellerId: $this->mayServe->apiSeller($request)));
         if ($address !== null) {
-            ShippingAddress::create([...$address, 'customer_id' => $customer->id]);
+            ShippingAddress::create([...$address, 'customer_id' => $customer->id, 'is_guest' => 0]);
         }
 
         $token = Str::random(120);

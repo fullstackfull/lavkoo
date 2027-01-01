@@ -63,8 +63,16 @@ class AnEmployeeOfOneCountryShipsOnlyThereTest extends WhoShipsTestCase
 
     public function test_the_report_is_of_their_market(): void
     {
+        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.active' => ['SA', 'KW', 'OM']]);
         $markets = $this->get(route('admin.fulfillment-providers.who-ships.report', ['market' => 'OM']));
 
         $markets->assertSessionHasErrors('market');
+        $this->get(route('admin.fulfillment-providers.who-ships.report'))->assertOk()->assertViewHas('markets', ['KW']);
+    }
+
+    public function test_the_units_of_every_warehouse_together_are_closed(): void
+    {
+        $this->get(route('admin.fulfillment-providers.where-goods-stand'))->assertNotFound();
+        $this->post(route('admin.fulfillment-providers.where-goods-stand.save', 1), ['stops_when_old' => 1])->assertNotFound();
     }
 }
