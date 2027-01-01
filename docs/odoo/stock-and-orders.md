@@ -97,6 +97,24 @@ Found there and repaired: the movement of a return has to name the line of the s
 
 Only on the in-memory Odoo: lots and expiry, goods of another owner, tracking numbers (the lab has no `delivery` module), orders that begin in Odoo, matching.
 
+## Lines proposed for the lists kept by hand
+
+The guards are red and were not touched. A schedule of this part exists only while a place is open, so the counts of the schedule do not move for it.
+
+| list | line |
+|---|---|
+| `docs/gcc/table-ownership.json` | `odoo_stock_places`: `warehouse`, by `location_id`. `odoo_counted_units`, `odoo_stock_holds`: `derived`, by `place_id -> odoo_stock_places.location_id`. `odoo_set_aside`, `odoo_deliveries`: `derived`, by `scope_id -> odoo_scopes.legal_entity_id` |
+| `NoSecondStockEngineTest` | the migration `2027_07_03_100000_…`: it keeps who counts a shelf and which sales a figure holds already; the figure itself is in `inventory_location_balances` |
+| `OrderCreatorRegister::CREATORS` | `app/Services/Odoo/StockAndOrders/Orders/MakesOrdersOfOdoo.php`: `RECORDS_ITS_MARKET`, `NOT_A_NEW_SALE`, because Odoo has confirmed the sale already |
+| `PersonalColumns` | `odoo_set_aside.reason`, `odoo_stock_holds.reason`: a code of ours, never the words of a person |
+| `ACompanyIsWrittenFromItsCountryTest` `SOURCES` | `Orders/SalesOfTheShop.php`: the company recorded on the order, or that of the marketplace's account |
+| the same, `READS_ONLY` | `Fulfilment/DeliveriesFromOdoo.php`, `Orders/RecordsSales.php`, `Orders/SaleOfTheShop.php`, `Matching/OrdersToMatch.php`, `Returns/RecordsReturns.php`: they carry that company to the event and write it on no row of ours |
+| readers of the storefront key, and `storefront-key-stored-readings.php` | `Orders/SalesOfTheShop.php` `ofAMarketplace` 1, the shop of the account; `Panel/ShelfPages.php` `scopes` 1, the shop of the scope, shown as a name |
+| `StaffOrderInventory` | `SaleSettingsController`, `SetAsideController`: closed to an employee who is limited to a market |
+| `StaffProductInventory` | `ShelfController`: the same |
+| `docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md` | the twelve addresses `admin/odoo/stock-and-orders…`, each `unavailable` |
+| `StaffSliceSixScreensTest` | three controllers more |
+
 ## Taken from Premier Dash
 
 Nothing.
