@@ -39,7 +39,7 @@ final class PaymentNotices
                 ...$said,
                 'payment_gateway_account_id' => $account->id,
                 'says' => $says,
-                'state' => $notice->refundReference === null ? PaymentNotice::WAITING : PaymentNotice::WAITING_FOR_REFUNDS,
+                'state' => PaymentNotice::WAITING,
             ],
         );
         if (!$kept->wasRecentlyCreated) {

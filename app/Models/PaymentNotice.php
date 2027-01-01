@@ -30,10 +30,7 @@ class PaymentNotice extends Model
 
     public const HEARD = 'heard';
 
-    /** About a refund, which the engine has no door for yet. */
-    public const WAITING_FOR_REFUNDS = 'waiting_for_refunds';
-
-    /** Heard again as often as it is worth, and still about no attempt of this account. A person looks at it. */
+    /** Heard again as often as it is worth, and still about nothing this account has. A person looks at it. */
     public const GIVEN_UP = 'given_up';
 
     protected $fillable = [

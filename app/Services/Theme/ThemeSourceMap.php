@@ -2,6 +2,7 @@
 
 namespace App\Services\Theme;
 
+use App\Services\Markets\DayOfTheMarket;
 use App\Services\Profiles\ProfilesInTheApp;
 use App\Services\Theme\Components\ComponentLibrary;
 use Illuminate\Support\Carbon;
@@ -226,7 +227,7 @@ class ThemeSourceMap
         try {
             $deal = \App\Models\FlashDeal::query()
                 ->where(['deal_type' => 'flash_deal', 'status' => 1])
-                ->whereDate('start_date', '<=', now())->whereDate('end_date', '>=', now())
+                ->whereDate('start_date', '<=', DayOfTheMarket::today())->whereDate('end_date', '>=', DayOfTheMarket::today())
                 ->when((int) ($settings['deal_id'] ?? 0) > 0,
                     fn ($query) => $query->whereKey((int) $settings['deal_id']))
                 ->first(['id', 'end_date']);

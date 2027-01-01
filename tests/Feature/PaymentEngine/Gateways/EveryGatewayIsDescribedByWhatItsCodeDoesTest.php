@@ -96,8 +96,8 @@ class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
         }
     }
 
-    /** A gateway with a page that starts a payment is connected, and one without a page is not: whoever writes the page changes the standing. */
-    public function test_a_gateway_is_connected_exactly_where_this_shop_has_the_page_that_starts_it(): void
+    /** A gateway declares that it starts a payment exactly where the page that does it is here: whoever writes the page changes the description. */
+    public function test_a_gateway_can_start_exactly_where_this_shop_has_the_page_that_starts_it(): void
     {
         $paths = array_map(static fn ($route): string => $route->uri(), Route::getRoutes()->getRoutes());
         $described = $this->byKey();
@@ -105,11 +105,8 @@ class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
             if (!isset($described[$gateway]) && app(PaymentConnectors::class)->connector($gateway) !== null) {
                 continue;
             }
-            $this->assertSame(
-                in_array($path, $paths, true) ? GatewayStanding::CONNECTED : GatewayStanding::ADDON,
-                $described[$gateway]->standing,
-                $gateway,
-            );
+            $this->assertSame(GatewayStanding::ADDON, $described[$gateway]->standing, "{$gateway} has no connector");
+            $this->assertSame(in_array($path, $paths, true), $described[$gateway]->can(PaymentCapability::START), $gateway);
         }
     }
 

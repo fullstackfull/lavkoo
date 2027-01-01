@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\FlashDeal;
 use App\Models\FlashDealProduct;
 use App\Models\Product;
+use App\Services\Markets\DayOfTheMarket;
 use App\Utils\Helpers;
 use App\Utils\ProductManager;
 use Illuminate\Http\JsonResponse;
@@ -17,8 +18,8 @@ class DealController extends Controller
     {
         $user = Helpers::getCustomerInformation($request);
         $featuredDeal = FlashDeal::where(['deal_type' => 'feature_deal', 'status' => 1])
-                        ->whereDate('start_date', '<=', date('Y-m-d'))
-                        ->whereDate('end_date', '>=', date('Y-m-d'))
+                        ->whereDate('start_date', '<=', DayOfTheMarket::today())
+                        ->whereDate('end_date', '>=', DayOfTheMarket::today())
                         ->first();
 
         $productIDs = [];

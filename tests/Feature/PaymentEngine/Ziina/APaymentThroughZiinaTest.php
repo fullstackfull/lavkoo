@@ -148,30 +148,45 @@ class APaymentThroughZiinaTest extends TestCase
         $this->assertSame(in_array($status, ['requires_payment_instrument', 'requires_user_action'], true), $answer->redirectTo !== null);
     }
 
-    /** @return array<string, array{array<string, mixed>, string}> */
+    /** @return array<string, array{array<string, mixed>, string, PaymentState, int|null}> */
     public static function whatDisagrees(): array
     {
         return [
-            'another payment' => [['id' => 'another'], 'another_payment'],
-            'another account' => [['account_id' => 'another'], 'another_account'],
-            'less money' => [['amount' => 4999], 'another_amount'],
-            'a figure that is not whole' => [['amount' => 5000.5], 'another_amount'],
-            'another currency' => [['currency_code' => 'SAR'], 'another_currency'],
-            'the page of another attempt' => [['success_url' => 'https://shop.example/?payment_attempt=another'], 'another_attempt'],
-            'a tip on top' => [['tip_amount' => 100], 'more_was_taken'],
+            'another payment' => [['id' => 'another'], 'another_payment', PaymentState::COLLECTED, 5000],
+            'no number at all' => [['id' => null], 'http_200', PaymentState::UNKNOWN, null],
+            'another account than it was started under' => [['account_id' => 'another'], 'another_account', PaymentState::IN_REVIEW, 5000],
+            'less money' => [['amount' => 4999], 'another_amount', PaymentState::COLLECTED, 4999],
+            'a figure that is not whole' => [['amount' => 5000.5], 'another_amount', PaymentState::COLLECTED, null],
+            'another currency' => [['currency_code' => 'SAR'], 'another_currency', PaymentState::COLLECTED, 5000],
+            'the page of another attempt' => [['success_url' => 'https://shop.example/?payment_attempt=another'], 'another_attempt', PaymentState::COLLECTED, 5000],
+            'a tip on top' => [['tip_amount' => 100], 'more_was_taken', PaymentState::COLLECTED, 5100],
+            'a tip that is no number' => [['tip_amount' => 'some'], 'more_was_taken', PaymentState::COLLECTED, null],
         ];
     }
 
+    /**
+     * What the engine can see for itself is handed to it as money with Ziina's own figures, and it settles nothing with them and shows them to a person
+     * (AZiinaPaymentFromThePageToTheRefundTest). What only the connector knows is never called money.
+     */
     #[DataProvider('whatDisagrees')]
-    public function test_completed_that_disagrees_is_not_money(array $changed, string $because): void
+    public function test_completed_that_disagrees_says_so_in_ziinas_own_figures(array $changed, string $because, PaymentState $state, ?int $units): void
     {
         $attempt = $this->started('50.00', 'AED');
         $this->ziina->becomes($attempt->providerReference, 'completed', $changed);
 
         $answer = $this->read($attempt);
 
-        $this->assertSame(PaymentState::IN_REVIEW, $answer->state);
-        $this->assertSame($because, $answer->said);
+        $this->assertSame([$state, $because, $units], [$answer->state, $answer->said, $answer->units]);
+    }
+
+    public function test_a_payment_that_disagrees_before_it_is_paid_takes_nobody_to_its_page(): void
+    {
+        $attempt = $this->started('50.00', 'AED');
+        $this->ziina->becomes($attempt->providerReference, 'requires_payment_instrument', ['amount' => 6000]);
+
+        $answer = $this->read($attempt);
+
+        $this->assertSame([PaymentState::IN_REVIEW, null], [$answer->state, $answer->redirectTo]);
     }
 
     public function test_an_answer_that_was_cut_off_is_unknown_and_nothing_is_sent_again(): void

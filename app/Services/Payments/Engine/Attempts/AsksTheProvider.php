@@ -35,11 +35,11 @@ final class AsksTheProvider
     ) {
     }
 
-    /** Sends an attempt once. Called again it answers with what stands, and sends nothing. */
+    /** Sends an attempt once. Called again it answers with what stands, which may be another attempt for the same thing, and sends nothing. */
     public function start(string $attemptId, string $returnTo, string $notifyAt): Attempt
     {
         if (!$this->attempts->claimToSend(attemptId: $attemptId)) {
-            return PaymentAttempt::query()->findOrFail($attemptId)->toAttempt();
+            return $this->attempts->whatStandsFor(attemptId: $attemptId);
         }
 
         return $this->ask(

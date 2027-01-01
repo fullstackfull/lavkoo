@@ -20,7 +20,10 @@ use Illuminate\Support\Str;
  * Every way to pay this shop had before the engine, and what its code can really do: a capability is written here only where a file of the shop does it, and
  * docs/payments/gateways.md names that file. What a provider offers and nobody built is no capability.
  *
- * A gateway that has a connector of its own is described by that connector, and the engine reads the connector's description first.
+ * A gateway that has a connector of its own is described by that connector, and the engine reads the connector's description first. All others run on a
+ * controller of their own, which the engine calls an add-on. It hands one a payment where the description declares START and SEVERAL_ACCOUNTS: the page
+ * that starts a payment is in this shop, and it takes the money through the account the payment was stamped with. An add-on whose code is absent declares
+ * nothing, so it starts nothing.
  */
 final class GatewaysThatStood implements DescribesGateways
 {
@@ -110,7 +113,7 @@ final class GatewaysThatStood implements DescribesGateways
         foreach (self::ON_ONE_SET_OF_KEYS as $gateway => $fields) {
             yield $this->described(
                 gateway: $gateway,
-                standing: GatewayStanding::CONNECTED,
+                standing: GatewayStanding::ADDON,
                 capabilities: [PaymentCapability::START, PaymentCapability::READ_STATE],
                 methods: [$gateway === 'mtn_cash' ? PaymentMethodKind::MOBILE_WALLET : PaymentMethodKind::HOSTED_PAGE],
                 fields: $this->fields(names: $fields),
@@ -134,7 +137,7 @@ final class GatewaysThatStood implements DescribesGateways
 
         return $this->described(
             gateway: $gateway,
-            standing: GatewayStanding::CONNECTED,
+            standing: GatewayStanding::ADDON,
             capabilities: array_values(array_filter([
                 PaymentCapability::START,
                 $canBeAsked ? PaymentCapability::READ_STATE : null,
@@ -152,7 +155,7 @@ final class GatewaysThatStood implements DescribesGateways
     {
         return $this->described(
             gateway: GatewayConfigRepository::KEY,
-            standing: GatewayStanding::CONNECTED,
+            standing: GatewayStanding::ADDON,
             capabilities: [
                 PaymentCapability::START, PaymentCapability::READ_STATE, PaymentCapability::NOTIFICATION, PaymentCapability::REFUND,
                 PaymentCapability::PARTIAL_REFUND, PaymentCapability::CHECK_WITHOUT_WRITING, PaymentCapability::SEVERAL_ACCOUNTS,
@@ -168,7 +171,7 @@ final class GatewaysThatStood implements DescribesGateways
     {
         return $this->described(
             gateway: $gateway,
-            standing: GatewayStanding::CONNECTED,
+            standing: GatewayStanding::ADDON,
             capabilities: [
                 PaymentCapability::START, PaymentCapability::READ_STATE, PaymentCapability::FIND_BY_OUR_REFERENCE, PaymentCapability::NOTIFICATION,
                 PaymentCapability::CAPTURE, PaymentCapability::CANCEL, PaymentCapability::REFUND, PaymentCapability::PARTIAL_REFUND,

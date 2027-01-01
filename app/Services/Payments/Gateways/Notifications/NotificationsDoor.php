@@ -4,21 +4,25 @@ namespace App\Services\Payments\Gateways\Notifications;
 
 use App\Enums\Payments\PaymentCapability;
 use App\Enums\Payments\PaymentState;
+use App\Enums\Payments\RefundState;
+use App\Models\PaymentAttemptRefund;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentNotice;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\Attempts\AsksTheProvider;
+use App\Services\Payments\Engine\Attempts\GivesMoneyBack;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\EngineTables;
 use App\Services\Payments\GatewayAccountRegistry;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
  * The one door the connectors' notifications come in by. The address names the account; the account's own secret says whether the delivery is authentic; the
- * connector says what it is about; and the engine is told what the provider answers when it is asked. In any order and any number of times: what was said is
+ * connector says what it is about; and the engine is told what the provider answers when it is asked, about a payment or about a refund. In any order and any number of times: what was said is
  * kept first, and hearing the same thing again changes nothing, because the engine settles an attempt once.
  *
  * It answers nobody until a gateway has a connector that declares notifications and there is an account with an address of its own. Whose payment it is, what
@@ -38,6 +42,7 @@ final class NotificationsDoor
         private readonly GatewayAccountRegistry $registry,
         private readonly MerchantAccounts $accounts,
         private readonly AsksTheProvider $provider,
+        private readonly GivesMoneyBack $refunds,
         private readonly PaymentNotices $notices,
         private readonly EngineTables $tables,
     ) {
@@ -45,7 +50,7 @@ final class NotificationsDoor
 
     public function isOpen(): bool
     {
-        return $this->tables->has('payment_attempts') && $this->tables->has('payment_notices');
+        return $this->tables->has('payment_attempts', 'payment_attempt_refunds', 'payment_notices');
     }
 
     /** Throws only where the notice could not be kept, so that the provider sends it again. */
@@ -110,16 +115,8 @@ final class NotificationsDoor
 
     private function hear(PaymentGatewayAccount $account, PaymentNotice $kept): Delivery
     {
-        if ($kept->state === PaymentNotice::WAITING_FOR_REFUNDS) {
-            return Delivery::KEPT;
-        }
         try {
-            $attempt = $this->provider->hearANotice(account: $account, notice: $this->notices->asNotice(kept: $kept));
-            $reason = match (true) {
-                $attempt === null => 'no_attempt_yet',
-                $attempt->state === PaymentState::UNKNOWN => 'not_known_yet',
-                default => null,
-            };
+            $reason = $kept->refund_reference === null ? $this->whyAPaymentWaits(account: $account, kept: $kept) : $this->whyARefundWaits(account: $account, kept: $kept);
         } catch (Throwable $failure) {
             Log::error('payments.notification_not_heard', ['notice' => $kept->id, 'account' => $account->id, 'exception' => $failure::class]);
             $reason = 'failed';
@@ -132,5 +129,31 @@ final class NotificationsDoor
         $this->notices->heard(kept: $kept);
 
         return Delivery::HEARD;
+    }
+
+    private function whyAPaymentWaits(PaymentGatewayAccount $account, PaymentNotice $kept): ?string
+    {
+        $attempt = $this->provider->hearANotice(account: $account, notice: $this->notices->asNotice(kept: $kept));
+
+        return match (true) {
+            $attempt === null => 'no_attempt_yet',
+            $attempt->state === PaymentState::UNKNOWN => 'not_known_yet',
+            default => null,
+        };
+    }
+
+    /** A refund that was made at the provider's own site is none of ours to read, and is left for a person. */
+    private function whyARefundWaits(PaymentGatewayAccount $account, PaymentNotice $kept): ?string
+    {
+        $refund = PaymentAttemptRefund::query()
+            ->where('provider_reference', $kept->refund_reference)
+            ->whereHas('attempt', static fn (Builder $attempts): Builder => $attempts->where('account_id', $account->id))
+            ->first();
+
+        return match (true) {
+            $refund === null => 'no_refund_yet',
+            in_array($this->refunds->read(refund: $refund)->state, [RefundState::ASKED, RefundState::WAITING, RefundState::UNKNOWN], true) => 'not_known_yet',
+            default => null,
+        };
     }
 }

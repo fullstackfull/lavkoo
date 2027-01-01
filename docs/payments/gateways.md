@@ -11,14 +11,14 @@ Every gateway the shops had before the one engine: what each can really do, whos
 | The page of company accounts asks for the keys of the chosen gateway | built, tested |
 | A description of every gateway (`GatewaysThatStood`), with its own fields and what it cannot do | built, tested; the words were not read by a person who speaks them |
 | One door for the notifications of every connector, and hearing again | built, tested on the engine with the made-up provider of `tests/Support/Payments` |
-| Notices of refunds | kept, and stopped because the engine has no door for them yet |
+| Notices of refunds | built, tested on the engine: the refund they name is read at its provider |
 | Refunds at the provider for the twelve | stopped because none of them has a refund written, and the abilities of each account have to be read in its contract first |
-| Paymera and MTN Cash with several accounts | not done here: part "Local gateways" |
+| Paymera and MTN Cash with several accounts | through the connectors of the part "Local gateways"; their older controllers stay on the one set of keys |
 | The 23 add-ons and CinetPay | described only. Their code is in none of the seven shops |
+| The engine choosing among the accounts of these gateways, in a market a person moves | built, tested with every one of the thirteen that have an address of their own |
+| The same for Tabby and Tamara | stopped: the engine's router starts a gateway without a connector only where `PaymentGatewayCatalog::startRoutes()` has its address, and pay-later has its own way in. `MovesAGateway::plan()` does not ask that yet, so moving one of them would take it off the page until it is taken back. Asked of the part "Engine" |
 
-| The engine choosing among the accounts of the twelve | stopped because its router takes a gateway without a connector only as `addon`, and these are `connected`. Asked of the part "Engine"; until then they run the way that stood before |
-
-**Next:** when the engine has a door for refunds, hand it the notices that wait under `waiting_for_refunds`.
+**Next:** when Tabby and Tamara have an address the engine can send a customer to, add them to `AGatewayThatStoodIsGovernedByTheEngineTest`.
 
 **First step for whoever goes on:** `vendor/bin/phpunit tests/Feature/PaymentEngine/Gateways`, then `php scripts/payments/gateway_table.php --check`.
 
@@ -26,7 +26,7 @@ Every gateway the shops had before the one engine: what each can really do, whos
 
 Made by a script out of the files of each shop, never by hand. An ability is written where the file and the line that prove it are found in that very checkout (`scripts/payments/gateway_proofs.php`). "Accounts of companies" also needs the gateway on the list of `config/gcc.php`.
 
-- **connected**: the shop has the page that starts a payment. **addon**: there is an address for it and the code behind the address was never in the shop. **name_only**: a name in a list. **manual** and **internal**: no provider.
+- **connected**: the engine reaches the provider through a connector. **addon**: it runs on a controller of its own; where "start" is empty, there is an address and the code behind it was never in the shop, so it starts nothing. **name_only**: a name in a list. **manual** and **internal**: no provider.
 - **"…, connector"** is the same provider reached by the engine through a connector of another part. What it can do is the list it declares, which is the list the engine asks it by. The row without that word is the controller that stood before, and it goes on serving what it serves.
 - No gateway here gives a statement through its code. Statement files of any gateway are read by `GatewayStatementCheck`, which stood before.
 - "Found by our reference" means that a payment whose answer was lost can be looked for.
@@ -40,24 +40,24 @@ Shops are written together where their rows are the same. The first group is the
 
 | Gateway | Standing | starts | asked | found by our reference | writes to us | captures | cancels | gives back | a part of it | refund asked | connection tested | accounts of companies | Named in |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `bkash` | connected | yes | yes |  |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `fatoorah` | connected | yes | yes |  | yes |  |  | yes | yes |  | yes | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `flutterwave` | connected | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `liqpay` | connected | yes | yes | yes | yes |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `mercadopago` | connected | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `mtn_cash` | connected | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `paymera` | connected | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `paymob_accept` | connected | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `paypal` | connected | yes | yes |  |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `paystack` | connected | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `paytabs` | connected | yes | yes |  | yes |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `paytm` | connected | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `razor_pay` | connected | yes | yes |  |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `senang_pay` | connected | yes |  |  | yes |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `ssl_commerz` | connected | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `stripe` | connected | yes | yes |  |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `tabby` | connected | yes | yes | yes | yes | yes | yes | yes | yes | yes |  | yes | accounts |
-| `tamara` | connected | yes | yes | yes | yes | yes | yes | yes | yes | yes |  | yes | accounts |
+| `bkash` | addon | yes | yes |  |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `fatoorah` | addon | yes | yes |  | yes |  |  | yes | yes |  | yes | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `flutterwave` | addon | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `liqpay` | addon | yes | yes | yes | yes |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `mercadopago` | addon | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `mtn_cash` | addon | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `paymera` | addon | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `paymob_accept` | addon | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `paypal` | addon | yes | yes |  |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `paystack` | addon | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `paytabs` | addon | yes | yes |  | yes |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `paytm` | addon | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `razor_pay` | addon | yes | yes |  |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `senang_pay` | addon | yes |  |  | yes |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `ssl_commerz` | addon | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `stripe` | addon | yes | yes |  |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `tabby` | name_only | yes | yes | yes | yes | yes | yes | yes | yes | yes |  | yes | accounts |
+| `tamara` | name_only | yes | yes | yes | yes | yes | yes | yes | yes | yes |  | yes | accounts |
 | `amazon_pay` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
 | `cashfree` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
 | `ccavenue` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
@@ -94,24 +94,24 @@ Shops are written together where their rows are the same. The first group is the
 
 | Gateway | Standing | starts | asked | found by our reference | writes to us | captures | cancels | gives back | a part of it | refund asked | connection tested | accounts of companies | Named in |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `bkash` | connected | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `fatoorah` | connected | yes | yes |  | yes |  |  | yes | yes |  | yes | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `flutterwave` | connected | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `liqpay` | connected | yes | yes | yes | yes |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `mercadopago` | connected | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `mtn_cash` | connected | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `paymera` | connected | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `paymob_accept` | connected | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
-| `paypal` | connected | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `paystack` | connected | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `paytabs` | connected | yes | yes |  | yes |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `paytm` | connected | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `razor_pay` | connected | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `senang_pay` | connected | yes |  |  | yes |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `ssl_commerz` | connected | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `stripe` | connected | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
-| `tabby` | connected | yes | yes | yes | yes | yes | yes | yes | yes | yes |  | yes | accounts |
-| `tamara` | connected | yes | yes | yes | yes | yes | yes | yes | yes | yes |  | yes | accounts |
+| `bkash` | addon | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `fatoorah` | addon | yes | yes |  | yes |  |  | yes | yes |  | yes | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `flutterwave` | addon | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `liqpay` | addon | yes | yes | yes | yes |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `mercadopago` | addon | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `mtn_cash` | addon | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `paymera` | addon | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `paymob_accept` | addon | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `paypal` | addon | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `paystack` | addon | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `paytabs` | addon | yes | yes |  | yes |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `paytm` | addon | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `razor_pay` | addon | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `senang_pay` | addon | yes |  |  | yes |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `ssl_commerz` | addon | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `stripe` | addon | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `tabby` | name_only | yes | yes | yes | yes | yes | yes | yes | yes | yes |  | yes | accounts |
+| `tamara` | name_only | yes | yes | yes | yes | yes | yes | yes | yes | yes |  | yes | accounts |
 | `amazon_pay` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
 | `cashfree` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
 | `ccavenue` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
@@ -195,6 +195,8 @@ And the pharmacy shop has a migration of its own, `2026_08_10_800030`, that writ
 - MyFatoorah does not claim "refund asked": its question of a refund cannot tell a refusal from a wait. It does not claim "found by our reference" either.
 - A detail that is not a secret, such as the address of a provider's host, is asked only of the gateways that use it.
 - The door has no switch of its own. A connector that declares notifications and an account with a token and a secret are needed, and a shop has no such account as shipped.
+- A refund is read by the same door, among the refunds of the account alone. One made on the provider's own site is none of ours: it waits, is given up and is left for a person.
+- A MyFatoorah account that serves several shops is called at the host of its own country, whichever shop the payment is of; the currency is that of the payment's shop.
 - Notices are heard again by the run that follows payments, and not by a clock entry of their own, so its switch in the panel holds for both.
 - The same notice delivered again asks the provider again. It costs one question and can never miss a state.
 - A notification that waits is answered 200: the shop has kept it and needs no second delivery. So is an authentic one about a payment this account does not have.

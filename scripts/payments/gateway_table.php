@@ -65,17 +65,13 @@ $read = static function (string $checkout) use ($proofs): array {
             continue;
         }
         $rows[$gateway] = [
-            'standing' => match (true) {
-                in_array('start', $can, true) => 'connected',
-                in_array($gateway, $lists['start address'], true) => 'addon',
-                default => 'name_only',
-            },
+            'standing' => in_array($gateway, $lists['start address'], true) ? 'addon' : 'name_only',
             'can' => $can,
             'lists' => array_keys(array_filter($lists, static fn (array $list): bool => in_array($gateway, $list, true))),
         ];
     }
-    uksort($rows, static fn (string $one, string $other): int => [array_search($rows[$one]['standing'], ['connected', 'addon', 'name_only'], true), $one]
-        <=> [array_search($rows[$other]['standing'], ['connected', 'addon', 'name_only'], true), $other]);
+    uksort($rows, static fn (string $one, string $other): int => [$rows[$one]['can'] === [], $rows[$one]['standing'], $one]
+        <=> [$rows[$other]['can'] === [], $rows[$other]['standing'], $other]);
     ksort($connectors);
     foreach ($connectors as $gateway => $can) {
         $rows["$gateway, connector"] = ['standing' => 'connected', 'can' => $can, 'lists' => ['the engine']];

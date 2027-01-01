@@ -4,18 +4,20 @@ namespace Tests\Feature\PaymentEngine\Gateways;
 
 use App\Enums\Payments\PaymentCapability;
 use App\Enums\Payments\PaymentState;
+use App\Enums\Payments\RefundState;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentNotice;
+use App\Services\Payments\Engine\Attempts\GivesMoneyBack;
+use App\Services\Payments\Engine\Attempts\RefundAsked;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
-use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\Notice;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
 use App\Services\Payments\Engine\NotificationAddress;
 use App\Services\Payments\Gateways\Notifications\NotificationsDoor;
 use App\Services\Payments\Gateways\Notifications\PaymentNotices;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Mockery;
@@ -223,16 +225,42 @@ class ANotificationComesInByOneDoorTest extends TestCase
         $this->assertStringNotContainsString('Noura', (string) json_encode(DB::table('payment_notices')->get()));
     }
 
-    public function test_a_notice_of_a_refund_is_kept_and_not_read_as_a_payment(): void
+    public function test_a_notice_of_a_refund_reads_that_refund_and_no_payment(): void
     {
         $attempt = $this->aPaymentAtTheProvider();
-        $asked = count($this->fake->provider->calls);
-        $this->thisConnectorSpeaksOfRefunds();
-
+        $this->fake->provider->collect($attempt->id);
         $this->delivers(attempt: $attempt)->assertOk();
-        app(NotificationsDoor::class)->hearAgain(limit: 10, minutesSinceTheLastTry: 0);
+        $this->fake->provider->refundsAre = RefundState::WAITING;
+        $refund = app(GivesMoneyBack::class)->ask(new RefundAsked(attempt: $this->rowOf($attempt), amount: '10', askedAs: 'desk-1', by: 1));
+        $this->assertSame(RefundState::WAITING, $refund->state);
+        $this->thisConnectorSpeaksOfARefund(reference: $refund->provider_reference);
 
-        $this->assertSame(PaymentNotice::WAITING_FOR_REFUNDS, $this->theNotice()->state);
+        $this->posts(body: ['refund' => 'waits still'])->assertOk();
+        $this->assertSame('not_known_yet', PaymentNotice::query()->whereNotNull('refund_reference')->sole()->waits_for);
+
+        $this->fake->provider->refunds[$refund->provider_reference]['state'] = RefundState::GIVEN_BACK;
+        $this->posts(body: ['refund' => 'arrived'])->assertOk();
+
+        $this->assertSame(RefundState::GIVEN_BACK, $refund->refresh()->state);
+        $this->assertSame(PaymentNotice::HEARD, PaymentNotice::query()->whereNotNull('refund_reference')->sole()->state);
+        $this->assertSettledOnce($attempt);
+    }
+
+    public function test_a_refund_of_another_merchant_is_neither_read_nor_changed(): void
+    {
+        $attempt = $this->aPaymentAtTheProvider();
+        $this->fake->provider->collect($attempt->id);
+        $this->delivers(attempt: $attempt)->assertOk();
+        $this->fake->provider->refundsAre = RefundState::WAITING;
+        $refund = app(GivesMoneyBack::class)->ask(new RefundAsked(attempt: $this->rowOf($attempt), amount: '10', askedAs: 'desk-1', by: 1));
+        $this->thisConnectorSpeaksOfARefund(reference: $refund->provider_reference);
+        $asked = count($this->fake->provider->calls);
+        $body = '{"refund":"of another"}';
+
+        $this->postsRaw(body: $body, signature: FakeConnector::signature(body: $body, secret: 'the-key-of-kuwait'), token: $this->another->webhook_path_token)->assertOk();
+
+        $this->assertSame('no_refund_yet', PaymentNotice::query()->whereNotNull('refund_reference')->sole()->waits_for);
+        $this->assertSame(RefundState::WAITING, $refund->refresh()->state);
         $this->assertCount($asked, $this->fake->provider->calls);
     }
 
@@ -325,13 +353,15 @@ class ANotificationComesInByOneDoorTest extends TestCase
         );
     }
 
-    private function thisConnectorSpeaksOfRefunds(): void
+    private function thisConnectorSpeaksOfARefund(string $reference): void
     {
         $connector = Mockery::mock(PaymentConnector::class);
         $connector->allows('describe')->andReturn($this->fake->describe());
-        $connector->allows('vouchesFor')->andReturnUsing(fn (AccountInUse $account, Request $notification): bool => $this->fake->vouchesFor(account: $account, notification: $notification));
-        $connector->allows('noticeOf')->andReturn(new Notice(event: 'refunded', eventId: 'evt_9', providerReference: '700001', refundReference: 'ref_1'));
+        $connector->allows('vouchesFor')->andReturnUsing($this->fake->vouchesFor(...));
+        $connector->allows('readRefund')->andReturnUsing($this->fake->readRefund(...));
+        $connector->allows('noticeOf')->andReturn(new Notice(event: 'refunded', eventId: 'evt_9', providerReference: '700001', refundReference: $reference));
         $this->connectors($connector);
+        Route::getRoutes()->getByName(NotificationAddress::ROUTE)->flushController();
     }
 
     private function migration(): object
