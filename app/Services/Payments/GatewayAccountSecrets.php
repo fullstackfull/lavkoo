@@ -35,7 +35,7 @@ final class GatewayAccountSecrets
     public const NAMES = [
         ...self::NEEDED_WHERE_NOBODY_SAID,
         'api_secret', 'published_key', 'client_secret', 'access_token', 'private_key', 'server_key', 'hash', 'store_password', 'merchant_key', 'app_key',
-        'app_secret', 'token',
+        'app_secret', 'token', 'app_code', 'authorization', 'api_password',
     ];
 
     /** What a gateway is asked for until somebody writes down what it does need. */
@@ -52,6 +52,7 @@ final class GatewayAccountSecrets
         'integration_id_kiosk', 'integration_id_bank_instalments', 'integration_id_valu', 'integration_id_souhoola', 'integration_id_forsa',
         'integration_id_aman', 'integration_id_contact', 'integration_id_mogo', 'integration_id_tru', 'integration_id_sympl',
         'integration_id_seven', 'integration_id_klivvr', 'integration_id_halan', 'integration_id_premium', 'integration_id_mylo',
+        'signature_header', 'platform_type_id', 'number_of_payments',
     ];
 
     /**

@@ -11,10 +11,12 @@ use App\Services\Payments\Engine\Attempts\GivesMoneyBack;
 use App\Services\Payments\Engine\Attempts\RefundAsked;
 use App\Services\Payments\Engine\ConnectorRegistry;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
+use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Engine\Settings\SettingsVersions;
 use DomainException;
 use Tests\Support\Payments\CountsWhatWasPaidFor;
 use Tests\Support\Payments\FakeConnector;
+use Tests\Support\Payments\FakeConnectorOfManyWays;
 
 /**
  * What a worker process does in the races of the payments engine. The provider is invented and lives in every process by itself, so each process reports
@@ -26,6 +28,17 @@ final class PaymentEngineOperations
     public static function start(array $args): array
     {
         $connector = self::connector(args: $args);
+        app(AsksTheProvider::class)->start(attemptId: $args['attempt'], returnTo: 'https://shop.test/back', notifyAt: '');
+
+        return ['started' => $connector->provider->timesCalled('start')];
+    }
+
+    /** The same through a provider that shows a code to pay with anywhere. @param array{config: array<string, mixed>, attempt: string} $args @return array{started: int} */
+    public static function startWithACode(array $args): array
+    {
+        $connector = new FakeConnectorOfManyWays();
+        $connector->shows = new ShownToPay(as: ShownToPay::CODE, text: '770011');
+        $connector = self::connector(args: $args, connector: $connector);
         app(AsksTheProvider::class)->start(attemptId: $args['attempt'], returnTo: 'https://shop.test/back', notifyAt: '');
 
         return ['started' => $connector->provider->timesCalled('start')];
@@ -72,10 +85,9 @@ final class PaymentEngineOperations
     }
 
     /** @param array{config: array<string, mixed>} $args */
-    private static function connector(array $args): FakeConnector
+    private static function connector(array $args, FakeConnector $connector = new FakeConnector()): FakeConnector
     {
         config(['gcc' => $args['config']]);
-        $connector = new FakeConnector();
         app()->instance(PaymentConnectors::class, new ConnectorRegistry(tagged: [$connector], described: []));
 
         return $connector;

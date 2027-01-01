@@ -513,6 +513,9 @@ enum GlobalConstant
         ['key' => 'worldpay', 'value' => 'World Pay'],
         ['key' => 'sixcash', 'value' => 'Six Cash'],
         ['key' => 'ziina', 'value' => 'Ziina'],
+        ['key' => 'deema', 'value' => 'deema'],
+        ['key' => 'madfu', 'value' => 'Madfu'],
+        ['key' => 'taly', 'value' => 'Taly'],
     ];
 
     //currencies

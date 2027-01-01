@@ -25,6 +25,8 @@ final readonly class BnplPaymentIntent
      *                          cancel and a failure address is given this one three times: the page asks the provider which it was and
      *                          believes no address, and the customer app closes its payment window on an address that names an outcome
      * @param bool $isMadeInTheApp whether the customer pays from the mobile application
+     * @param string|null $orderCountry the country the order is of, where it was asked for; null is the country of the storefront
+     * @param string|null $notifyAt the address the account is notified at; null is the one address of the platform
      */
     public function __construct(
         public string $paymentRequestId,
@@ -34,6 +36,8 @@ final readonly class BnplPaymentIntent
         public string $returnUrl,
         public BnplPurchase $purchase,
         public bool $isMadeInTheApp = false,
+        public ?string $orderCountry = null,
+        public ?string $notifyAt = null,
     ) {
     }
 

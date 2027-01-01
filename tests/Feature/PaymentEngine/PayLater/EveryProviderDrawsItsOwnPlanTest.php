@@ -17,8 +17,8 @@ class EveryProviderDrawsItsOwnPlanTest extends TestCase
     public static function pricesAProviderDraws(): array
     {
         return [
-            'Tabby, a Saudi merchant' => ['tabby', 'SA', 'SA', 'SAR', '200', 'https://checkout.tabby.sa/tabby-promo.js'],
-            'Tabby, an Emirati merchant' => ['tabby', 'AE', 'AE', 'AED', '200', 'https://checkout.tabby.ai/tabby-promo.js'],
+            'Tabby, a Saudi merchant' => ['tabby', 'sa', 'SA', 'SAR', '200', 'https://checkout.tabby.sa/tabby-promo.js'],
+            'Tabby, an Emirati merchant' => ['tabby', 'ae', 'AE', 'AED', '200', 'https://checkout.tabby.ai/tabby-promo.js'],
             'Tamara, Saudi Arabia' => ['tamara', null, 'SA', 'SAR', '200', 'https://cdn-sandbox.tamara.co/widget-v2/tamara-widget.js'],
             'Tamara, the Emirates' => ['tamara', null, 'AE', 'AED', '200', 'https://cdn-sandbox.tamara.co/widget-v2/tamara-widget.js'],
             'Tamara, Bahrain' => ['tamara', null, 'BH', 'BHD', '20.125', 'https://cdn-sandbox.tamara.co/widget-v2/tamara-widget.js'],
@@ -46,9 +46,9 @@ class EveryProviderDrawsItsOwnPlanTest extends TestCase
     {
         return [
             'Tabby, whose merchant is in no region anybody wrote down' => ['tabby', null, 'SA', 'SAR', '200'],
-            'Tabby, a Saudi merchant and dirhams' => ['tabby', 'SA', 'SA', 'AED', '200'],
-            'Tabby, a Kuwaiti price' => ['tabby', 'AE', 'KW', 'KWD', '20'],
-            'Tabby, a third of a halala' => ['tabby', 'SA', 'SA', 'SAR', '200.005'],
+            'Tabby, a Saudi merchant and dirhams' => ['tabby', 'sa', 'SA', 'AED', '200'],
+            'Tabby, a Kuwaiti price' => ['tabby', 'ae', 'KW', 'KWD', '20'],
+            'Tabby, a third of a halala' => ['tabby', 'sa', 'SA', 'SAR', '200.005'],
             'Tamara, a country it does not name' => ['tamara', null, 'EG', 'EGP', '200'],
             'Tamara, the money of another country' => ['tamara', null, 'SA', 'AED', '200'],
             'Tamara, nothing to pay' => ['tamara', null, 'SA', 'SAR', '0'],
@@ -75,8 +75,8 @@ class EveryProviderDrawsItsOwnPlanTest extends TestCase
     #[Test]
     public function two_accounts_of_tabby_side_by_side_each_keep_their_own_platform_and_code(): void
     {
-        $saudi = $this->under('tabby', 'SA', 'SA', 'SAR', '200', merchantCode: 'shop_sa');
-        $emirati = $this->under('tabby', 'AE', 'AE', 'AED', '200', merchantCode: 'shop_ae');
+        $saudi = $this->under('tabby', 'sa', 'SA', 'SAR', '200', merchantCode: 'shop_sa');
+        $emirati = $this->under('tabby', 'ae', 'AE', 'AED', '200', merchantCode: 'shop_ae');
 
         $this->assertSame(WidgetMount::CONSTRUCTOR, $saudi->mount);
         $this->assertSame(['shop_sa', 'shop_ae'], [$saudi->inputs['merchantCode'], $emirati->inputs['merchantCode']]);
