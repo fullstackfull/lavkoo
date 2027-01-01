@@ -66127,7 +66127,7 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4289 lines in 4 pull requests.
+4518 lines in 5 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
@@ -66135,6 +66135,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | 291 | 60 | Search engines and easier reading: found pages, true addresses, a nightly map |
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
 | 377 | 69 | M5AZN for its three branches |
+| 384 | 229 | Bosta and Flextock for Egypt |
 
 ## PR 220
 
@@ -70444,6 +70445,240 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `m5azn_takes_no_cash_for_these_goods` | لا يحصّل M5AZN نقداً عند الباب لهذه البضاعة. |
 | `resources/lang/sa/new-messages.php` | `m5azn_collects_cash_in_another_currency` | يحصّل هذا الحساب النقد بعملة غير عملة الطلب، أو لم تُكتب عملته. |
 | `resources/lang/sa/new-messages.php` | `m5azn_takes_less_cash_than_this_on_this_road` | نقد هذه الشحنة أكثر مما يحصّله هذا الحساب على هذا الطريق. |
+
+## PR 384
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `bosta_needs_a_cost_below_the_price` | تحتاج بوسطة إلى تكلفة أكبر من صفر وأقل من السعر |
+| `resources/lang/ae/new-messages.php` | `bosta_opening_needs_pictures` | لا تسمح بوسطة بفتح الشحنة إلا مع صور للمنتجات، ولا يمكن إرسالها من هنا بعد |
+| `resources/lang/ae/new-messages.php` | `flextock_code_is_needed` | اكتب أولًا رمز فليكستوك لهذا الطلب. تجده في بوابة فليكستوك ويبدأ بـ FTT. |
+| `resources/lang/ae/new-messages.php` | `flextock_contract_does_not_say_who_delivers` | حدّد أولًا من يوصل حسب العقد مع فليكستوك: فليكستوك أو المتجر |
+| `resources/lang/ae/new-messages.php` | `flextock_delivers_itself` | فليكستوك توصل هذا بنفسها، فلا يُذكر ناقل آخر |
+| `resources/lang/ae/new-messages.php` | `flextock_list_of_places_was_not_read_in` | لم تُقرأ بعد قائمة المدن والمناطق من فليكستوك |
+| `resources/lang/ae/new-messages.php` | `flextock_needs_the_waybill_of_the_shop` | اكتب رمز الناقل ورقم بوليصة المتجر، أحرف إنجليزية وأرقام فقط |
+| `resources/lang/ae/new-messages.php` | `flextock_product_facts_do_not_fit` | تحتاج فليكستوك إلى رمز من 3 إلى 100 حرف واسم من 3 إلى 200 حرف وصورة |
+| `resources/lang/ae/new-messages.php` | `flextock_return_by_the_shop_is_closed` | ما أرسله المتجر مع ناقله يسترجعه المتجر بنفسه |
+| `resources/lang/ae/new-messages.php` | `bosta_missing_right_of_the_key` | وثائقها تذكر أمرين مختلفين عن حق المفتاح في طلب الاستلام |
+| `resources/lang/ae/new-messages.php` | `flextock_missing_places` | قائمة المدن والمناطق تأتي من مدير الحساب لديهم وتُقرأ من ملف |
+| `resources/lang/ae/new-messages.php` | `flextock_missing_courier_codes` | أكواد شركات التوصيل تأتي من مدير الحساب لديهم |
+| `resources/lang/ae/new-messages.php` | `flextock_missing_code` | لا ترسل رقمها الخاص للطلب. ينسخه شخص من لوحتها. |
+| `resources/lang/ks/new-messages.php` | `bosta_needs_a_cost_below_the_price` | تحتاج بوسطة إلى تكلفة أكبر من صفر وأقل من السعر |
+| `resources/lang/ks/new-messages.php` | `bosta_opening_needs_pictures` | لا تسمح بوسطة بفتح الشحنة إلا مع صور للمنتجات، ولا يمكن إرسالها من هنا بعد |
+| `resources/lang/ks/new-messages.php` | `flextock_code_is_needed` | اكتب أولًا رمز فليكستوك لهذا الطلب. تجده في بوابة فليكستوك ويبدأ بـ FTT. |
+| `resources/lang/ks/new-messages.php` | `flextock_contract_does_not_say_who_delivers` | حدّد أولًا من يوصل حسب العقد مع فليكستوك: فليكستوك أو المتجر |
+| `resources/lang/ks/new-messages.php` | `flextock_delivers_itself` | فليكستوك توصل هذا بنفسها، فلا يُذكر ناقل آخر |
+| `resources/lang/ks/new-messages.php` | `flextock_list_of_places_was_not_read_in` | لم تُقرأ بعد قائمة المدن والمناطق من فليكستوك |
+| `resources/lang/ks/new-messages.php` | `flextock_needs_the_waybill_of_the_shop` | اكتب رمز الناقل ورقم بوليصة المتجر، أحرف إنجليزية وأرقام فقط |
+| `resources/lang/ks/new-messages.php` | `flextock_product_facts_do_not_fit` | تحتاج فليكستوك إلى رمز من 3 إلى 100 حرف واسم من 3 إلى 200 حرف وصورة |
+| `resources/lang/ks/new-messages.php` | `flextock_return_by_the_shop_is_closed` | ما أرسله المتجر مع ناقله يسترجعه المتجر بنفسه |
+| `resources/lang/ks/new-messages.php` | `bosta_missing_right_of_the_key` | وثائقها تذكر أمرين مختلفين عن حق المفتاح في طلب الاستلام |
+| `resources/lang/ks/new-messages.php` | `flextock_missing_places` | قائمة المدن والمناطق تأتي من مدير الحساب لديهم وتُقرأ من ملف |
+| `resources/lang/ks/new-messages.php` | `flextock_missing_courier_codes` | أكواد شركات التوصيل تأتي من مدير الحساب لديهم |
+| `resources/lang/ks/new-messages.php` | `flextock_missing_code` | لا ترسل رقمها الخاص للطلب. ينسخه شخص من لوحتها. |
+| `resources/lang/sa/new-messages.php` | `bosta_needs_a_cost_below_the_price` | تحتاج بوسطة إلى تكلفة أكبر من صفر وأقل من السعر |
+| `resources/lang/sa/new-messages.php` | `bosta_opening_needs_pictures` | لا تسمح بوسطة بفتح الشحنة إلا مع صور للمنتجات، ولا يمكن إرسالها من هنا بعد |
+| `resources/lang/sa/new-messages.php` | `flextock_code_is_needed` | اكتب أولًا رمز فليكستوك لهذا الطلب. تجده في بوابة فليكستوك ويبدأ بـ FTT. |
+| `resources/lang/sa/new-messages.php` | `flextock_contract_does_not_say_who_delivers` | حدّد أولًا من يوصل حسب العقد مع فليكستوك: فليكستوك أو المتجر |
+| `resources/lang/sa/new-messages.php` | `flextock_delivers_itself` | فليكستوك توصل هذا بنفسها، فلا يُذكر ناقل آخر |
+| `resources/lang/sa/new-messages.php` | `flextock_list_of_places_was_not_read_in` | لم تُقرأ بعد قائمة المدن والمناطق من فليكستوك |
+| `resources/lang/sa/new-messages.php` | `flextock_needs_the_waybill_of_the_shop` | اكتب رمز الناقل ورقم بوليصة المتجر، أحرف إنجليزية وأرقام فقط |
+| `resources/lang/sa/new-messages.php` | `flextock_product_facts_do_not_fit` | تحتاج فليكستوك إلى رمز من 3 إلى 100 حرف واسم من 3 إلى 200 حرف وصورة |
+| `resources/lang/sa/new-messages.php` | `flextock_return_by_the_shop_is_closed` | ما أرسله المتجر مع ناقله يسترجعه المتجر بنفسه |
+| `resources/lang/sa/new-messages.php` | `bosta_missing_right_of_the_key` | وثائقها تذكر أمرين مختلفين عن حق المفتاح في طلب الاستلام |
+| `resources/lang/sa/new-messages.php` | `flextock_missing_places` | قائمة المدن والمناطق تأتي من مدير الحساب لديهم وتُقرأ من ملف |
+| `resources/lang/sa/new-messages.php` | `flextock_missing_courier_codes` | أكواد شركات التوصيل تأتي من مدير الحساب لديهم |
+| `resources/lang/sa/new-messages.php` | `flextock_missing_code` | لا ترسل رقمها الخاص للطلب. ينسخه شخص من لوحتها. |
+| `resources/lang/ae/new-messages.php` | `entrusted_account_answers` | الشركة ترد والمفاتيح صحيحة |
+| `resources/lang/ae/new-messages.php` | `entrusted_account_changed_meanwhile` | تغيّر الحساب أثناء تسجيل الدخول. حاول مرة أخرى. |
+| `resources/lang/ae/new-messages.php` | `entrusted_account_is_of_another_country` | هذا الحساب لدولة غير دولة الطلب |
+| `resources/lang/ae/new-messages.php` | `entrusted_address_is_too_short` | العنوان قصير ولا يكفي المندوب للوصول إلى الباب |
+| `resources/lang/ae/new-messages.php` | `entrusted_cash_is_not_owed` | العميل لا يدين بهذا المبلغ |
+| `resources/lang/ae/new-messages.php` | `entrusted_cash_is_over_the_limit` | المبلغ المطلوب تحصيله أكبر مما تقبله الشركة للشحنة الواحدة |
+| `resources/lang/ae/new-messages.php` | `entrusted_company_does_not_answer` | الشركة لا ترد الآن |
+| `resources/lang/ae/new-messages.php` | `entrusted_company_does_not_know_the_number` | الشركة لا تعرف هذا الرقم لهذه الشحنة |
+| `resources/lang/ae/new-messages.php` | `entrusted_company_gave_no_label` | لم تعطِ الشركة بوليصة لهذه الشحنة |
+| `resources/lang/ae/new-messages.php` | `entrusted_company_has_no_such_errand` | هذه الشركة لا تقدم هذه الخدمة من هنا |
+| `resources/lang/ae/new-messages.php` | `entrusted_company_prints_it_itself` | الشركة تطبع البوليصة بنفسها في مستودعها |
+| `resources/lang/ae/new-messages.php` | `entrusted_company_refused` | رفضت الشركة |
+| `resources/lang/ae/new-messages.php` | `entrusted_could_not_sign_in` | تعذر الدخول إلى الشركة. راجع المفاتيح. |
+| `resources/lang/ae/new-messages.php` | `entrusted_courier_was_asked_for_that_day` | طُلب مندوب لهذا المكان في ذلك اليوم من قبل |
+| `resources/lang/ae/new-messages.php` | `entrusted_currency_is_another` | العملة ليست عملة هذا الحساب |
+| `resources/lang/ae/new-messages.php` | `entrusted_day_is_not_right` | اختر اليوم أو يومًا بعده |
+| `resources/lang/ae/new-messages.php` | `entrusted_errand_is_looked_for_by_hand` | ابحث عن هذا الطلب في لوحة الشركة ثم اكتب رقمه هنا |
+| `resources/lang/ae/new-messages.php` | `entrusted_errand_is_settled_already` | تمت تسوية هذا من قبل |
+| `resources/lang/ae/new-messages.php` | `entrusted_errand_moves_no_money` | لا يُدفع ولا يُستلم مال عند الباب في هذه العملية |
+| `resources/lang/ae/new-messages.php` | `entrusted_errand_was_not_sent` | لم يُرسل شيء إلى الشركة |
+| `resources/lang/ae/new-messages.php` | `entrusted_file_cannot_be_read` | لا يمكن قراءة هذا الملف. استخدم ملف CSV بترميز UTF-8 حتى 5 ميجابايت. |
+| `resources/lang/ae/new-messages.php` | `entrusted_file_has_no_column` | ينقص الملف عمود |
+| `resources/lang/ae/new-messages.php` | `entrusted_file_line_is_not_complete` | سطر في الملف ناقص أو غير صحيح |
+| `resources/lang/ae/new-messages.php` | `entrusted_is_signing_in` | الحساب يسجّل الدخول الآن. حاول بعد لحظات. |
+| `resources/lang/ae/new-messages.php` | `entrusted_key_is_missing` | مفاتيح هذا الحساب غير مكتملة |
+| `resources/lang/ae/new-messages.php` | `entrusted_no_goods_stand_there` | لا توجد بضاعة للمتجر لدى هذه الخدمة |
+| `resources/lang/ae/new-messages.php` | `entrusted_no_label_after_the_end` | لا توجد بوليصة لشحنة انتهت |
+| `resources/lang/ae/new-messages.php` | `entrusted_no_such_product` | لا يوجد هذا المنتج أو هذا النوع منه |
+| `resources/lang/ae/new-messages.php` | `entrusted_nothing_left_to_send` | لم يبقَ في هذا الطلب ما يُرسل |
+| `resources/lang/ae/new-messages.php` | `entrusted_nothing_left_to_take_back` | لم يبقَ في هذه الشحنة ما يُسترجع |
+| `resources/lang/ae/new-messages.php` | `entrusted_nothing_waits_there` | لا توجد شحنة محجوزة تنتظر في هذا المكان |
+| `resources/lang/ae/new-messages.php` | `entrusted_number_is_followed_already` | هذا الرقم ناقص أو تتم متابعته من قبل |
+| `resources/lang/ae/new-messages.php` | `entrusted_order_changed_meanwhile` | تغيّر الطلب في هذه الأثناء. راجعه مرة أخرى. |
+| `resources/lang/ae/new-messages.php` | `entrusted_order_is_not_ready` | الطلب غير جاهز للإرسال |
+| `resources/lang/ae/new-messages.php` | `entrusted_parcel_is_not_with_the_customer` | لم تصل هذه الشحنة إلى العميل بعد |
+| `resources/lang/ae/new-messages.php` | `entrusted_parcel_was_not_planned` | لم تُجهَّز هذه الشحنة لهذه الشركة |
+| `resources/lang/ae/new-messages.php` | `entrusted_pickup_place_is_missing` | اختر المكان الذي يأتي إليه المندوب |
+| `resources/lang/ae/new-messages.php` | `entrusted_place_is_not_known` | لم يُحدَّد بعد أي مكان لدى الشركة يطابق هذا العنوان |
+| `resources/lang/ae/new-messages.php` | `entrusted_read_the_list_before_asking_again` | لم يصل رد واضح. اقرأ قائمة منتجات الشركة قبل المحاولة مرة أخرى. |
+| `resources/lang/ae/new-messages.php` | `entrusted_reason_is_missing` | اختر السبب |
+| `resources/lang/ae/new-messages.php` | `entrusted_receiver_has_no_name` | العنوان بدون اسم مستلم |
+| `resources/lang/ae/new-messages.php` | `entrusted_rests_after_too_many_requests` | طلبت الشركة الانتظار. لم يُرسل شيء، حاول بعد دقيقة. |
+| `resources/lang/ae/new-messages.php` | `entrusted_size_is_not_known` | الشركة لا تعرف هذا الحجم |
+| `resources/lang/ae/new-messages.php` | `entrusted_sku_belongs_to_another_product` | هذا الرمز لمنتج آخر أو تمت مطابقته من قبل |
+| `resources/lang/ae/new-messages.php` | `entrusted_stock_is_old_or_short` | المخزون الذي أبلغت به الشركة قديم أو لا يكفي |
+| `resources/lang/ae/new-messages.php` | `entrusted_units_are_not_free` | هذه الكمية غير متاحة |
+| `resources/lang/ae/new-messages.php` | `entrusted_waits_for_the_company` | بانتظار تأكيد الشركة. لا يُطلب مرة ثانية. |
+| `resources/lang/ae/new-messages.php` | `entrusted_service_shipping` | الشحن |
+| `resources/lang/ae/new-messages.php` | `entrusted_service_fulfilment` | التخزين والتجهيز |
+| `resources/lang/ae/new-messages.php` | `entrusted_missing_prices` | أسعارها وعملتها وتقريبها ومدة صلاحيتها غير موجودة في وثائقها |
+| `resources/lang/ae/new-messages.php` | `entrusted_missing_statements` | طريقة قراءة الكشوف غير موجودة في وثائقها. تُقرأ من ملف. |
+| `resources/lang/ae/new-messages.php` | `entrusted_missing_test_environment` | لا تذكر بيئة تجربة |
+| `resources/lang/ae/new-messages.php` | `entrusted_missing_volumetric` | طريقة حساب الحجم كوزن غير موجودة في وثائقها. اكتبها من العقد. |
+| `resources/lang/ae/new-messages.php` | `entrusted_missing_notices` | لا تصف رسائل تنبيه، لذلك نسأل عن الحالة |
+| `resources/lang/ae/new-messages.php` | `entrusted_missing_search_shape` | ردها عند البحث عن رقم غير موجود ليس في وثائقها |
+| `resources/lang/ae/new-messages.php` | `entrusted_missing_announce_goods` | إبلاغها بأن البضاعة في الطريق لم يُبنَ بعد |
+| `resources/lang/ae/new-messages.php` | `entrusted_missing_exchange` | طريقة طلب الاستبدال غير موجودة في وثائقها |
+| `resources/lang/ae/new-messages.php` | `entrusted_missing_pickup` | طريقة طلب حضور المندوب غير موجودة في وثائقها |
+| `resources/lang/ae/new-messages.php` | `entrusted_missing_held_stock` | لا تذكر البضاعة المحجوزة أو قيد الفحص |
+| `resources/lang/ae/new-messages.php` | `entrusted_missing_states` | وثائقها لا تذكر كل الحالات التي ترد بها |
+| `resources/lang/ae/new-messages.php` | `entrusted_branch_egypt` | مصر |
+| `resources/lang/ae/new-messages.php` | `entrusted_files_are_not_read` | قراءة الملفات غير مفتوحة لهذا الحساب |
+| `resources/lang/ae/new-messages.php` | `entrusted_say_which_service` | لهذا الحساب خدمتان. حدد لأي منهما هذه القائمة. |
+| `resources/lang/ks/new-messages.php` | `entrusted_account_answers` | الشركة ترد والمفاتيح صحيحة |
+| `resources/lang/ks/new-messages.php` | `entrusted_account_changed_meanwhile` | تغيّر الحساب أثناء تسجيل الدخول. حاول مرة أخرى. |
+| `resources/lang/ks/new-messages.php` | `entrusted_account_is_of_another_country` | هذا الحساب لدولة غير دولة الطلب |
+| `resources/lang/ks/new-messages.php` | `entrusted_address_is_too_short` | العنوان قصير ولا يكفي المندوب للوصول إلى الباب |
+| `resources/lang/ks/new-messages.php` | `entrusted_cash_is_not_owed` | العميل لا يدين بهذا المبلغ |
+| `resources/lang/ks/new-messages.php` | `entrusted_cash_is_over_the_limit` | المبلغ المطلوب تحصيله أكبر مما تقبله الشركة للشحنة الواحدة |
+| `resources/lang/ks/new-messages.php` | `entrusted_company_does_not_answer` | الشركة لا ترد الآن |
+| `resources/lang/ks/new-messages.php` | `entrusted_company_does_not_know_the_number` | الشركة لا تعرف هذا الرقم لهذه الشحنة |
+| `resources/lang/ks/new-messages.php` | `entrusted_company_gave_no_label` | لم تعطِ الشركة بوليصة لهذه الشحنة |
+| `resources/lang/ks/new-messages.php` | `entrusted_company_has_no_such_errand` | هذه الشركة لا تقدم هذه الخدمة من هنا |
+| `resources/lang/ks/new-messages.php` | `entrusted_company_prints_it_itself` | الشركة تطبع البوليصة بنفسها في مستودعها |
+| `resources/lang/ks/new-messages.php` | `entrusted_company_refused` | رفضت الشركة |
+| `resources/lang/ks/new-messages.php` | `entrusted_could_not_sign_in` | تعذر الدخول إلى الشركة. راجع المفاتيح. |
+| `resources/lang/ks/new-messages.php` | `entrusted_courier_was_asked_for_that_day` | طُلب مندوب لهذا المكان في ذلك اليوم من قبل |
+| `resources/lang/ks/new-messages.php` | `entrusted_currency_is_another` | العملة ليست عملة هذا الحساب |
+| `resources/lang/ks/new-messages.php` | `entrusted_day_is_not_right` | اختر اليوم أو يومًا بعده |
+| `resources/lang/ks/new-messages.php` | `entrusted_errand_is_looked_for_by_hand` | ابحث عن هذا الطلب في لوحة الشركة ثم اكتب رقمه هنا |
+| `resources/lang/ks/new-messages.php` | `entrusted_errand_is_settled_already` | تمت تسوية هذا من قبل |
+| `resources/lang/ks/new-messages.php` | `entrusted_errand_moves_no_money` | لا يُدفع ولا يُستلم مال عند الباب في هذه العملية |
+| `resources/lang/ks/new-messages.php` | `entrusted_errand_was_not_sent` | لم يُرسل شيء إلى الشركة |
+| `resources/lang/ks/new-messages.php` | `entrusted_file_cannot_be_read` | لا يمكن قراءة هذا الملف. استخدم ملف CSV بترميز UTF-8 حتى 5 ميجابايت. |
+| `resources/lang/ks/new-messages.php` | `entrusted_file_has_no_column` | ينقص الملف عمود |
+| `resources/lang/ks/new-messages.php` | `entrusted_file_line_is_not_complete` | سطر في الملف ناقص أو غير صحيح |
+| `resources/lang/ks/new-messages.php` | `entrusted_is_signing_in` | الحساب يسجّل الدخول الآن. حاول بعد لحظات. |
+| `resources/lang/ks/new-messages.php` | `entrusted_key_is_missing` | مفاتيح هذا الحساب غير مكتملة |
+| `resources/lang/ks/new-messages.php` | `entrusted_no_goods_stand_there` | لا توجد بضاعة للمتجر لدى هذه الخدمة |
+| `resources/lang/ks/new-messages.php` | `entrusted_no_label_after_the_end` | لا توجد بوليصة لشحنة انتهت |
+| `resources/lang/ks/new-messages.php` | `entrusted_no_such_product` | لا يوجد هذا المنتج أو هذا النوع منه |
+| `resources/lang/ks/new-messages.php` | `entrusted_nothing_left_to_send` | لم يبقَ في هذا الطلب ما يُرسل |
+| `resources/lang/ks/new-messages.php` | `entrusted_nothing_left_to_take_back` | لم يبقَ في هذه الشحنة ما يُسترجع |
+| `resources/lang/ks/new-messages.php` | `entrusted_nothing_waits_there` | لا توجد شحنة محجوزة تنتظر في هذا المكان |
+| `resources/lang/ks/new-messages.php` | `entrusted_number_is_followed_already` | هذا الرقم ناقص أو تتم متابعته من قبل |
+| `resources/lang/ks/new-messages.php` | `entrusted_order_changed_meanwhile` | تغيّر الطلب في هذه الأثناء. راجعه مرة أخرى. |
+| `resources/lang/ks/new-messages.php` | `entrusted_order_is_not_ready` | الطلب غير جاهز للإرسال |
+| `resources/lang/ks/new-messages.php` | `entrusted_parcel_is_not_with_the_customer` | لم تصل هذه الشحنة إلى العميل بعد |
+| `resources/lang/ks/new-messages.php` | `entrusted_parcel_was_not_planned` | لم تُجهَّز هذه الشحنة لهذه الشركة |
+| `resources/lang/ks/new-messages.php` | `entrusted_pickup_place_is_missing` | اختر المكان الذي يأتي إليه المندوب |
+| `resources/lang/ks/new-messages.php` | `entrusted_place_is_not_known` | لم يُحدَّد بعد أي مكان لدى الشركة يطابق هذا العنوان |
+| `resources/lang/ks/new-messages.php` | `entrusted_read_the_list_before_asking_again` | لم يصل رد واضح. اقرأ قائمة منتجات الشركة قبل المحاولة مرة أخرى. |
+| `resources/lang/ks/new-messages.php` | `entrusted_reason_is_missing` | اختر السبب |
+| `resources/lang/ks/new-messages.php` | `entrusted_receiver_has_no_name` | العنوان بدون اسم مستلم |
+| `resources/lang/ks/new-messages.php` | `entrusted_rests_after_too_many_requests` | طلبت الشركة الانتظار. لم يُرسل شيء، حاول بعد دقيقة. |
+| `resources/lang/ks/new-messages.php` | `entrusted_size_is_not_known` | الشركة لا تعرف هذا الحجم |
+| `resources/lang/ks/new-messages.php` | `entrusted_sku_belongs_to_another_product` | هذا الرمز لمنتج آخر أو تمت مطابقته من قبل |
+| `resources/lang/ks/new-messages.php` | `entrusted_stock_is_old_or_short` | المخزون الذي أبلغت به الشركة قديم أو لا يكفي |
+| `resources/lang/ks/new-messages.php` | `entrusted_units_are_not_free` | هذه الكمية غير متاحة |
+| `resources/lang/ks/new-messages.php` | `entrusted_waits_for_the_company` | بانتظار تأكيد الشركة. لا يُطلب مرة ثانية. |
+| `resources/lang/ks/new-messages.php` | `entrusted_service_shipping` | الشحن |
+| `resources/lang/ks/new-messages.php` | `entrusted_service_fulfilment` | التخزين والتجهيز |
+| `resources/lang/ks/new-messages.php` | `entrusted_missing_prices` | أسعارها وعملتها وتقريبها ومدة صلاحيتها غير موجودة في وثائقها |
+| `resources/lang/ks/new-messages.php` | `entrusted_missing_statements` | طريقة قراءة الكشوف غير موجودة في وثائقها. تُقرأ من ملف. |
+| `resources/lang/ks/new-messages.php` | `entrusted_missing_test_environment` | لا تذكر بيئة تجربة |
+| `resources/lang/ks/new-messages.php` | `entrusted_missing_volumetric` | طريقة حساب الحجم كوزن غير موجودة في وثائقها. اكتبها من العقد. |
+| `resources/lang/ks/new-messages.php` | `entrusted_missing_notices` | لا تصف رسائل تنبيه، لذلك نسأل عن الحالة |
+| `resources/lang/ks/new-messages.php` | `entrusted_missing_search_shape` | ردها عند البحث عن رقم غير موجود ليس في وثائقها |
+| `resources/lang/ks/new-messages.php` | `entrusted_missing_announce_goods` | إبلاغها بأن البضاعة في الطريق لم يُبنَ بعد |
+| `resources/lang/ks/new-messages.php` | `entrusted_missing_exchange` | طريقة طلب الاستبدال غير موجودة في وثائقها |
+| `resources/lang/ks/new-messages.php` | `entrusted_missing_pickup` | طريقة طلب حضور المندوب غير موجودة في وثائقها |
+| `resources/lang/ks/new-messages.php` | `entrusted_missing_held_stock` | لا تذكر البضاعة المحجوزة أو قيد الفحص |
+| `resources/lang/ks/new-messages.php` | `entrusted_missing_states` | وثائقها لا تذكر كل الحالات التي ترد بها |
+| `resources/lang/ks/new-messages.php` | `entrusted_branch_egypt` | مصر |
+| `resources/lang/ks/new-messages.php` | `entrusted_files_are_not_read` | قراءة الملفات غير مفتوحة لهذا الحساب |
+| `resources/lang/ks/new-messages.php` | `entrusted_say_which_service` | لهذا الحساب خدمتان. حدد لأي منهما هذه القائمة. |
+| `resources/lang/sa/new-messages.php` | `entrusted_account_answers` | الشركة ترد والمفاتيح صحيحة |
+| `resources/lang/sa/new-messages.php` | `entrusted_account_changed_meanwhile` | تغيّر الحساب أثناء تسجيل الدخول. حاول مرة أخرى. |
+| `resources/lang/sa/new-messages.php` | `entrusted_account_is_of_another_country` | هذا الحساب لدولة غير دولة الطلب |
+| `resources/lang/sa/new-messages.php` | `entrusted_address_is_too_short` | العنوان قصير ولا يكفي المندوب للوصول إلى الباب |
+| `resources/lang/sa/new-messages.php` | `entrusted_cash_is_not_owed` | العميل لا يدين بهذا المبلغ |
+| `resources/lang/sa/new-messages.php` | `entrusted_cash_is_over_the_limit` | المبلغ المطلوب تحصيله أكبر مما تقبله الشركة للشحنة الواحدة |
+| `resources/lang/sa/new-messages.php` | `entrusted_company_does_not_answer` | الشركة لا ترد الآن |
+| `resources/lang/sa/new-messages.php` | `entrusted_company_does_not_know_the_number` | الشركة لا تعرف هذا الرقم لهذه الشحنة |
+| `resources/lang/sa/new-messages.php` | `entrusted_company_gave_no_label` | لم تعطِ الشركة بوليصة لهذه الشحنة |
+| `resources/lang/sa/new-messages.php` | `entrusted_company_has_no_such_errand` | هذه الشركة لا تقدم هذه الخدمة من هنا |
+| `resources/lang/sa/new-messages.php` | `entrusted_company_prints_it_itself` | الشركة تطبع البوليصة بنفسها في مستودعها |
+| `resources/lang/sa/new-messages.php` | `entrusted_company_refused` | رفضت الشركة |
+| `resources/lang/sa/new-messages.php` | `entrusted_could_not_sign_in` | تعذر الدخول إلى الشركة. راجع المفاتيح. |
+| `resources/lang/sa/new-messages.php` | `entrusted_courier_was_asked_for_that_day` | طُلب مندوب لهذا المكان في ذلك اليوم من قبل |
+| `resources/lang/sa/new-messages.php` | `entrusted_currency_is_another` | العملة ليست عملة هذا الحساب |
+| `resources/lang/sa/new-messages.php` | `entrusted_day_is_not_right` | اختر اليوم أو يومًا بعده |
+| `resources/lang/sa/new-messages.php` | `entrusted_errand_is_looked_for_by_hand` | ابحث عن هذا الطلب في لوحة الشركة ثم اكتب رقمه هنا |
+| `resources/lang/sa/new-messages.php` | `entrusted_errand_is_settled_already` | تمت تسوية هذا من قبل |
+| `resources/lang/sa/new-messages.php` | `entrusted_errand_moves_no_money` | لا يُدفع ولا يُستلم مال عند الباب في هذه العملية |
+| `resources/lang/sa/new-messages.php` | `entrusted_errand_was_not_sent` | لم يُرسل شيء إلى الشركة |
+| `resources/lang/sa/new-messages.php` | `entrusted_file_cannot_be_read` | لا يمكن قراءة هذا الملف. استخدم ملف CSV بترميز UTF-8 حتى 5 ميجابايت. |
+| `resources/lang/sa/new-messages.php` | `entrusted_file_has_no_column` | ينقص الملف عمود |
+| `resources/lang/sa/new-messages.php` | `entrusted_file_line_is_not_complete` | سطر في الملف ناقص أو غير صحيح |
+| `resources/lang/sa/new-messages.php` | `entrusted_is_signing_in` | الحساب يسجّل الدخول الآن. حاول بعد لحظات. |
+| `resources/lang/sa/new-messages.php` | `entrusted_key_is_missing` | مفاتيح هذا الحساب غير مكتملة |
+| `resources/lang/sa/new-messages.php` | `entrusted_no_goods_stand_there` | لا توجد بضاعة للمتجر لدى هذه الخدمة |
+| `resources/lang/sa/new-messages.php` | `entrusted_no_label_after_the_end` | لا توجد بوليصة لشحنة انتهت |
+| `resources/lang/sa/new-messages.php` | `entrusted_no_such_product` | لا يوجد هذا المنتج أو هذا النوع منه |
+| `resources/lang/sa/new-messages.php` | `entrusted_nothing_left_to_send` | لم يبقَ في هذا الطلب ما يُرسل |
+| `resources/lang/sa/new-messages.php` | `entrusted_nothing_left_to_take_back` | لم يبقَ في هذه الشحنة ما يُسترجع |
+| `resources/lang/sa/new-messages.php` | `entrusted_nothing_waits_there` | لا توجد شحنة محجوزة تنتظر في هذا المكان |
+| `resources/lang/sa/new-messages.php` | `entrusted_number_is_followed_already` | هذا الرقم ناقص أو تتم متابعته من قبل |
+| `resources/lang/sa/new-messages.php` | `entrusted_order_changed_meanwhile` | تغيّر الطلب في هذه الأثناء. راجعه مرة أخرى. |
+| `resources/lang/sa/new-messages.php` | `entrusted_order_is_not_ready` | الطلب غير جاهز للإرسال |
+| `resources/lang/sa/new-messages.php` | `entrusted_parcel_is_not_with_the_customer` | لم تصل هذه الشحنة إلى العميل بعد |
+| `resources/lang/sa/new-messages.php` | `entrusted_parcel_was_not_planned` | لم تُجهَّز هذه الشحنة لهذه الشركة |
+| `resources/lang/sa/new-messages.php` | `entrusted_pickup_place_is_missing` | اختر المكان الذي يأتي إليه المندوب |
+| `resources/lang/sa/new-messages.php` | `entrusted_place_is_not_known` | لم يُحدَّد بعد أي مكان لدى الشركة يطابق هذا العنوان |
+| `resources/lang/sa/new-messages.php` | `entrusted_read_the_list_before_asking_again` | لم يصل رد واضح. اقرأ قائمة منتجات الشركة قبل المحاولة مرة أخرى. |
+| `resources/lang/sa/new-messages.php` | `entrusted_reason_is_missing` | اختر السبب |
+| `resources/lang/sa/new-messages.php` | `entrusted_receiver_has_no_name` | العنوان بدون اسم مستلم |
+| `resources/lang/sa/new-messages.php` | `entrusted_rests_after_too_many_requests` | طلبت الشركة الانتظار. لم يُرسل شيء، حاول بعد دقيقة. |
+| `resources/lang/sa/new-messages.php` | `entrusted_size_is_not_known` | الشركة لا تعرف هذا الحجم |
+| `resources/lang/sa/new-messages.php` | `entrusted_sku_belongs_to_another_product` | هذا الرمز لمنتج آخر أو تمت مطابقته من قبل |
+| `resources/lang/sa/new-messages.php` | `entrusted_stock_is_old_or_short` | المخزون الذي أبلغت به الشركة قديم أو لا يكفي |
+| `resources/lang/sa/new-messages.php` | `entrusted_units_are_not_free` | هذه الكمية غير متاحة |
+| `resources/lang/sa/new-messages.php` | `entrusted_waits_for_the_company` | بانتظار تأكيد الشركة. لا يُطلب مرة ثانية. |
+| `resources/lang/sa/new-messages.php` | `entrusted_service_shipping` | الشحن |
+| `resources/lang/sa/new-messages.php` | `entrusted_service_fulfilment` | التخزين والتجهيز |
+| `resources/lang/sa/new-messages.php` | `entrusted_missing_prices` | أسعارها وعملتها وتقريبها ومدة صلاحيتها غير موجودة في وثائقها |
+| `resources/lang/sa/new-messages.php` | `entrusted_missing_statements` | طريقة قراءة الكشوف غير موجودة في وثائقها. تُقرأ من ملف. |
+| `resources/lang/sa/new-messages.php` | `entrusted_missing_test_environment` | لا تذكر بيئة تجربة |
+| `resources/lang/sa/new-messages.php` | `entrusted_missing_volumetric` | طريقة حساب الحجم كوزن غير موجودة في وثائقها. اكتبها من العقد. |
+| `resources/lang/sa/new-messages.php` | `entrusted_missing_notices` | لا تصف رسائل تنبيه، لذلك نسأل عن الحالة |
+| `resources/lang/sa/new-messages.php` | `entrusted_missing_search_shape` | ردها عند البحث عن رقم غير موجود ليس في وثائقها |
+| `resources/lang/sa/new-messages.php` | `entrusted_missing_announce_goods` | إبلاغها بأن البضاعة في الطريق لم يُبنَ بعد |
+| `resources/lang/sa/new-messages.php` | `entrusted_missing_exchange` | طريقة طلب الاستبدال غير موجودة في وثائقها |
+| `resources/lang/sa/new-messages.php` | `entrusted_missing_pickup` | طريقة طلب حضور المندوب غير موجودة في وثائقها |
+| `resources/lang/sa/new-messages.php` | `entrusted_missing_held_stock` | لا تذكر البضاعة المحجوزة أو قيد الفحص |
+| `resources/lang/sa/new-messages.php` | `entrusted_missing_states` | وثائقها لا تذكر كل الحالات التي ترد بها |
+| `resources/lang/sa/new-messages.php` | `entrusted_branch_egypt` | مصر |
+| `resources/lang/sa/new-messages.php` | `entrusted_files_are_not_read` | قراءة الملفات غير مفتوحة لهذا الحساب |
+| `resources/lang/sa/new-messages.php` | `entrusted_say_which_service` | لهذا الحساب خدمتان. حدد لأي منهما هذه القائمة. |
+| `app/Services/Fulfillment/Providers/Entrusted/EntrustedPlaces.php` | line 110, letters that are compared and not shown | `$plain = strtr(mb_strtolower($word), ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ى' => 'ي', 'ة' => 'ه']);` |
 
 ## The Flutter apps
 

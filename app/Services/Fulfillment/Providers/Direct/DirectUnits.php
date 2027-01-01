@@ -4,6 +4,7 @@ namespace App\Services\Fulfillment\Providers\Direct;
 
 use App\Models\DirectParcelUnit;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedHolds;
 use App\Services\Fulfillment\Providers\Oto\OtoSchema;
 use App\Services\Fulfillment\Providers\Oto\OtoUnits;
 use Illuminate\Support\Collection;
@@ -18,7 +19,7 @@ class DirectUnits extends OtoUnits
 
     public function heldElsewhere(int $orderId): Collection
     {
-        return OtoSchema::ready() ? parent::inParcels($orderId) : collect();
+        return (OtoSchema::ready() ? parent::inParcels($orderId)->toBase() : collect())->concat(EntrustedHolds::of($orderId));
     }
 
     public function of(ProviderFulfillment $shipment): Collection

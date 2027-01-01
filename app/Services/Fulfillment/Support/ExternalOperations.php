@@ -24,6 +24,9 @@ final class ExternalOperations
     /** Said of a call whose answers describe goods, places or prices and no person. */
     public const THINGS = 'things';
 
+    /** Said of a call that answers a document. It names the receiver where no redaction can reach, so of its content nothing is kept in the log. */
+    public const DOCUMENT = 'document';
+
     /** @var array<string, array{0: string, 1: list<string>}> operation => [kind, allowed HTTP methods] */
     private const REGISTRY = [
         // M5AZN
@@ -115,9 +118,14 @@ final class ExternalOperations
         return !in_array($operation, self::ABOUT_THINGS, true) && (self::declaredBy()[$operation][2] ?? null) !== self::THINGS;
     }
 
+    public static function answersADocument(string $operation): bool
+    {
+        return (self::declaredBy()[$operation][2] ?? null) === self::DOCUMENT;
+    }
+
     /**
      * What the newer companies declare of their own calls, under `operations` of their entry in `config/fulfillment.php`: name => [kind, methods], and a third
-     * word `things` where no person is in the answers. A name is begun with the code of its company, so none of them can class a call of another. What is not
+     * word: `things` where no person is in the answers, `document` where the answer is one. A name is begun with the code of its company, so none of them can class a call of another. What is not
      * spelled so is not read, and a call nobody classed is a write.
      *
      * @return array<string, array{0: string, 1: list<string>, 2?: string}>
