@@ -15,10 +15,15 @@ use App\Http\Controllers\Admin\Fulfillment\OtoAccountController;
 use App\Http\Controllers\Admin\Fulfillment\OtoParcelController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
 use App\Http\Middleware\EnsureFulfillmentMigrated;
 use App\Http\Middleware\EnsureLogisticsRight;
 use App\Http\Middleware\OnlyWhileThePlacesAreWorkedWith;
 use App\Http\Middleware\OnlyWhileTheRouteRateScreenIsOpen;
+use App\Services\Fulfillment\Centre\LogisticsRight;
 use App\Services\Fulfillment\Providers\Oto\OtoPanel;
 use Illuminate\Support\Facades\Route;
 
@@ -72,6 +77,32 @@ Route::group([
     // Recording (or withdrawing) the proof that the invoice number we send comes back in the order list; it calls no provider.
     Route::post('torod-point/invoice-round-trip', [IntegrationCenterController::class, 'confirmInvoiceRoundTrip'])->name('torod.invoice-round-trip.confirm');
     Route::post('torod-point/invoice-round-trip/withdraw', [IntegrationCenterController::class, 'withdrawInvoiceRoundTrip'])->name('torod.invoice-round-trip.withdraw');
+
+    // Who ships for whom: an account of any company, its work and its roads. Saving asks nobody outside; the one look at an account is a POST by itself and reads.
+    Route::group(['prefix' => 'who-ships', 'as' => 'who-ships.'], function () {
+        $accounts = EnsureLogisticsRight::for(LogisticsRight::Accounts);
+        $switches = [$accounts, 'admin_step_up', 'second_approver:integration_switch'];
+        Route::get('/', [CompaniesController::class, 'index'])->name('index');
+        Route::post('/', [CompaniesController::class, 'store'])->middleware([$accounts, 'admin_step_up', 'second_approver:credential_change'])->name('store');
+        Route::group(['prefix' => '{carrier}/{account}', 'where' => ['carrier' => '[a-z0-9_]+', 'account' => '[0-9]+']], function () use ($accounts, $switches) {
+            Route::get('/', [AccountController::class, 'show'])->name('account');
+            Route::post('/', [AccountController::class, 'update'])->middleware([$accounts, 'admin_step_up', 'second_approver:credential_change'])->name('update');
+            Route::post('keys', [AccountController::class, 'keys'])->middleware([EnsureLogisticsRight::for(LogisticsRight::Secrets), 'admin_step_up', 'second_approver:credential_change'])->name('keys');
+            Route::post('contract', [AccountController::class, 'contract'])->middleware($accounts)->name('contract');
+            Route::post('turn', [AccountController::class, 'turn'])->middleware($switches)->name('turn');
+            Route::post('check', [AccountController::class, 'check'])->middleware([$accounts, 'throttle:6,1,who-ships-check'])->name('check');
+            // To stop is never made to wait for a password or a second person.
+            Route::post('stop', [AccountController::class, 'stop'])->middleware($accounts)->name('stop');
+            Route::post('go-on', [AccountController::class, 'goOn'])->middleware($switches)->name('go-on');
+            Route::get('work', [WorkController::class, 'show'])->name('work');
+            Route::post('work/roles', [WorkController::class, 'roles'])->middleware($switches)->name('work.roles');
+            Route::post('work/prove', [WorkController::class, 'proveRole'])->middleware($accounts)->name('work.prove');
+            Route::post('work/operations', [WorkController::class, 'operations'])->middleware($switches)->name('work.operations');
+            Route::get('roads', [RoadsController::class, 'show'])->name('roads');
+            Route::post('roads', [RoadsController::class, 'write'])->middleware($accounts)->name('roads.write');
+            Route::post('roads/choose', [RoadsController::class, 'choose'])->middleware($switches)->name('roads.choose');
+        });
+    });
 
     // OTO: several accounts to a shop, so its pages name the account. What asks OTO something is a POST with a limit of its own.
     Route::group(['prefix' => 'oto', 'as' => 'oto.'], function () {

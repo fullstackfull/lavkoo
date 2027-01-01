@@ -17,6 +17,10 @@ use App\Http\Controllers\Admin\Fulfillment\OtoAccountController;
 use App\Http\Controllers\Admin\Fulfillment\OtoParcelController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountOperationsController;
@@ -32,6 +36,7 @@ use App\Http\Controllers\Admin\SalesChannels\ChannelTaxonomyController;
 use App\Http\Controllers\Admin\ThirdParty\DeliverySyriaController;
 use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\AccountOfThePage;
+use App\Services\Fulfillment\Centre\MarketOfAnAccount;
 use App\Services\Fulfillment\Depots\DeskOfThePage;
 use App\Services\SalesChannels\Attention\AttentionRegistry;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
@@ -191,6 +196,33 @@ final class StaffIntegrationRoutes
             'action' => ['fulfillment.route:id'],
             'label' => ['fulfillment.route:id'],
             'logs' => ['unavailable'],
+        ],
+        // Who ships for whom. The list is narrowed where it is read (CompaniesOfTheShop); an account is of the market it says it serves, and a form that would
+        // move it to another is judged by both.
+        CompaniesController::class => [
+            'index' => ['list'],
+            'store' => ['shipping_account'],
+        ],
+        AccountController::class => [
+            'show' => ['shipping_account'],
+            'update' => ['shipping_account'],
+            'keys' => ['shipping_account'],
+            'contract' => ['shipping_account'],
+            'turn' => ['shipping_account'],
+            'check' => ['shipping_account'],
+            'stop' => ['shipping_account'],
+            'goOn' => ['shipping_account'],
+        ],
+        WorkController::class => [
+            'show' => ['shipping_account'],
+            'roles' => ['shipping_account'],
+            'proveRole' => ['shipping_account'],
+            'operations' => ['shipping_account'],
+        ],
+        RoadsController::class => [
+            'show' => ['shipping_account'],
+            'write' => ['shipping_account'],
+            'choose' => ['shipping_account'],
         ],
         // OTO. An account of it can serve several countries and companies at once, so its settings are nobody's who is restricted to some; a parcel is of
         // one order, like every other shipment.
@@ -397,6 +429,12 @@ final class StaffIntegrationRoutes
 
         if ($part === 'carrier_accounts') {
             return AccountOfThePage::choices(withThePlatformWideOne: false) === [] ? null : [];
+        }
+
+        if ($part === 'shipping_account') {
+            $markets = MarketOfAnAccount::inRequest($request);
+
+            return $markets === null ? null : ['countries' => $markets];
         }
 
         if ($part === 'carrier_account') {
