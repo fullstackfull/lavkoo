@@ -14,6 +14,7 @@ final readonly class WayToPay
     /**
      * @param list<PaymentMethodKind> $kinds
      * @param string|null $gateway whose account it is, and with it `way`, where the list names a way and not a gateway; neither leaves the server
+     * @param bool $staysOpen whether the number it gives cannot be cancelled, which the customer is told before they choose it
      */
     public function __construct(
         public string $key,
@@ -24,6 +25,7 @@ final readonly class WayToPay
         public bool $isDefault,
         public ?string $gateway = null,
         public ?ChosenWay $way = null,
+        public bool $staysOpen = false,
     ) {
     }
 
@@ -58,13 +60,15 @@ final readonly class WayToPay
     /** What choosing it means, in one sentence; null where the customer goes to the page of a provider and comes back. */
     public function meaning(): ?string
     {
-        return match (count($this->kinds) === 1 ? $this->kinds[0] : null) {
+        $meaning = match (count($this->kinds) === 1 ? $this->kinds[0] : null) {
             PaymentMethodKind::PAY_CODE => translate('you_get_a_number_and_pay_with_it_at_an_outlet_or_in_an_app'),
             PaymentMethodKind::INSTAPAY => translate('you_scan_a_code_or_agree_to_a_request_in_your_app'),
             PaymentMethodKind::MOBILE_WALLET => translate('you_agree_to_the_payment_in_your_wallet'),
             PaymentMethodKind::PAY_LATER, PaymentMethodKind::BANK_INSTALMENTS => translate('you_pay_in_parts_once_the_company_has_agreed'),
             default => null,
         };
+
+        return implode(' ', array_filter([$meaning, $this->staysOpen ? translate('this_number_cannot_be_cancelled_so_you_cannot_pay_another_way_until_it_ends') : null])) ?: null;
     }
 
     public function takesCardsAlone(): bool

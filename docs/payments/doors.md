@@ -37,6 +37,7 @@ What the website's payment page, the API and the two apps show of `ListsWaysToPa
 - Beside a QR stand `code`, for whoever types it, and `links`, the apps that open the payment: `to` is the key of the words on the button, `url` an https address. The apps are shown on a phone alone, before the QR. Nothing of them is left once the payment is over.
 - The names of the gateways of Iraq are `gateway_qi_card`, `gateway_zaincash`, `gateway_fastpay`, `gateway_fib`, `gateway_asiapay` and `pay_through_wayl`. A gateway without a picture stands by its name alone, on the website and in the app.
 - In the app, a link from this page opens the app it belongs to; a phone without it reads the address in the same window. Back from there the app asks the server whether the money came, and stays on the page where it did not.
+- A way whose number nobody can cancel (`RoutingOffer::$staysOpen`) says so in its sentence, before it is chosen, on the website and in `text` of the answer to the app.
 - A request instead of a QR, and back, is a new attempt (`FormsOfAPayment`). It is offered for InstaPay and, towards a request only, for a wallet, and only where the connector is an `EndsWhatWaits`. Where the first cannot be ended it stands, and the page says so. The address is never stored here; the page shows it masked.
 
 ## What was measured

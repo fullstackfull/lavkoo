@@ -14,6 +14,7 @@ use App\Services\Payments\Engine\Contracts\ListsWaysToPay;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Contracts\RoutesPayments;
 use App\Services\Payments\Engine\Contracts\TriesSettings;
+use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\Data\PaymentContext;
 use App\Services\Payments\Engine\Data\RoutingDecision;
@@ -47,6 +48,7 @@ final class PaymentRouter implements ListsWaysToPay, RoutesPayments, TriesSettin
         private readonly PaymentGatewayMode $modes,
         private readonly WhatCanStart $starts,
         private readonly FitsAWay $ways,
+        private readonly WhatNobodyCanEnd $nobodyEnds,
     ) {
     }
 
@@ -309,6 +311,7 @@ final class PaymentRouter implements ListsWaysToPay, RoutesPayments, TriesSettin
             asksForAWay: $way === null && $ways->isDivided(),
             isShown: $way === null || $ways->isShown(way: $way),
             carriesAt: $way === null ? WaysOfAnAssignment::PRIORITY : $ways->priorityOf(way: $way),
+            staysOpen: $this->nobodyEnds->is(gateway: $gateway->key, way: $way ?? (count($open) === 1 ? new ChosenWay(kind: $open[0]) : null)),
         );
     }
 

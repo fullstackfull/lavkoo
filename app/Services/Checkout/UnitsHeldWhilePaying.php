@@ -4,6 +4,8 @@ namespace App\Services\Checkout;
 
 use App\Models\Product;
 use App\Services\Marketplace\InventoryService;
+use App\Services\Payments\Engine\EngineTables;
+use DateTimeInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +16,8 @@ use Illuminate\Support\Facades\Schema;
  *
  * A shopper holds one basket at a time, so starting again replaces what they held. Another shopper is told the units are gone, before they pay. A hold never refuses
  * a payment that was taken, and a till hands over what is in its hand whatever is held.
+ *
+ * Units kept for a payment by a code belong to that payment, and stay until it is over or their time is, whatever else the shopper begins.
  */
 final class UnitsHeldWhilePaying
 {
@@ -26,6 +30,10 @@ final class UnitsHeldWhilePaying
     private const TABLE = 'checkout_holds';
 
     private const CLEARED_AT_ONCE = 200;
+
+    public function __construct(private readonly EngineTables $tables)
+    {
+    }
 
     /** 0 is a shop that holds nothing. */
     public static function minutes(): int
@@ -71,7 +79,7 @@ final class UnitsHeldWhilePaying
             }
 
             // Deleted by their number: a delete that finds nothing would lock the place other shoppers write to.
-            $over = DB::table(self::TABLE)->where($shopper)->orWhere('expires_at', '<=', now())->orderByRaw('expires_at > ? desc', [now()])->limit(self::CLEARED_AT_ONCE)->pluck('id');
+            $over = $this->notOfAPayment(holds: DB::table(self::TABLE)->where($shopper))->orWhere('expires_at', '<=', now())->orderByRaw('expires_at > ? desc', [now()])->limit(self::CLEARED_AT_ONCE)->pluck('id');
             if ($over->isNotEmpty()) {
                 DB::table(self::TABLE)->whereIn('id', $over)->delete();
             }
@@ -102,7 +110,7 @@ final class UnitsHeldWhilePaying
             return;
         }
 
-        DB::table(self::TABLE)->where(['customer_id' => $shopperId, 'is_guest' => $isGuest])
+        $this->notOfAPayment(holds: DB::table(self::TABLE)->where(['customer_id' => $shopperId, 'is_guest' => $isGuest]))
             ->when($productId !== null, static fn (Builder $holds): Builder => $holds->where(['product_id' => $productId, 'variant' => (string) $variant]))
             ->delete();
     }
@@ -111,6 +119,39 @@ final class UnitsHeldWhilePaying
     {
         $shopper = self::shopperOf(line: $line);
         $this->letGo(shopperId: $shopper['customer_id'] ?? null, isGuest: $shopper['is_guest'] ?? false, productId: (int) $line['product_id'], variant: $line['variant']);
+    }
+
+    /**
+     * What a shopper holds now is kept for one payment, and until another moment.
+     *
+     * @param array{customer_id: int, is_guest: bool} $shopper
+     *
+     * @return bool false where nothing of theirs is held any more
+     */
+    public function keepFor(string $attemptId, array $shopper, DateTimeInterface $until): bool
+    {
+        return $this->tables->hasColumn(self::TABLE, 'attempt_id')
+            && $this->notOfAPayment(holds: DB::table(self::TABLE)->where($shopper))->where('expires_at', '>', now())
+                ->update(['attempt_id' => $attemptId, 'expires_at' => $until, 'updated_at' => now()]) > 0;
+    }
+
+    /** @return bool whether anything is kept for this payment */
+    public function keepOnlyUntil(string $attemptId, DateTimeInterface $until): bool
+    {
+        return $this->tables->hasColumn(self::TABLE, 'attempt_id')
+            && DB::table(self::TABLE)->where('attempt_id', $attemptId)->where('expires_at', '>', $until)->update(['expires_at' => $until, 'updated_at' => now()]) > 0;
+    }
+
+    public function letGoOfAttempt(string $attemptId): void
+    {
+        if ($this->tables->hasColumn(self::TABLE, 'attempt_id')) {
+            DB::table(self::TABLE)->where('attempt_id', $attemptId)->delete();
+        }
+    }
+
+    private function notOfAPayment(Builder $holds): Builder
+    {
+        return $this->tables->hasColumn(self::TABLE, 'attempt_id') ? $holds->whereNull('attempt_id') : $holds;
     }
 
     /** @param array{customer_id: int, is_guest: bool} $shopper */
