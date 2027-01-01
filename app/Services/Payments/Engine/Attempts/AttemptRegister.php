@@ -20,6 +20,7 @@ use App\Services\Payments\Engine\Contracts\RoutesPayments;
 use App\Services\Payments\Engine\Contracts\SettlementProfiles;
 use App\Services\Payments\Engine\CountsTheUnits;
 use App\Services\Payments\Engine\Data\Attempt;
+use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\Data\PaymentContext;
 use App\Services\Payments\Engine\Data\PaysFrom;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
@@ -28,6 +29,7 @@ use App\Services\Payments\Engine\Data\RoutingOffer;
 use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Engine\EngineTables;
 use App\Services\Payments\Engine\Routing\GatewayStops;
+use App\Services\Payments\Engine\Routing\WhatAnAccountOpens;
 use App\Services\Payments\PaymentFollowUps;
 use App\Services\Payments\SettlesAConfirmedPayment;
 use Brick\Math\BigDecimal;
@@ -69,6 +71,7 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
         private readonly GatewayStops $stops,
         private readonly CountsTheUnits $units,
         private readonly TellsOfMoney $tells,
+        private readonly WhatAnAccountOpens $accountOpens,
     ) {
     }
 
@@ -501,16 +504,23 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
     }
 
     /** @return array<string, mixed> */
-    private function byWhichWay(RoutingOffer $offer, ?PaysFrom $paysFrom): array
+    private function byWhichWay(?ChosenWay $way, ?PaysFrom $paysFrom): array
     {
-        return $offer->way === null || !$this->tables->hasColumn('payment_attempts', 'way') ? [] : [
-            'way' => $offer->way->kind->value,
-            'programme' => $offer->way->programme,
-            'plan' => $offer->way->plan,
-            'integration' => $offer->way->integration,
+        return $way === null || !$this->tables->hasColumn('payment_attempts', 'way') ? [] : [
+            'way' => $way->kind->value,
+            'programme' => $way->programme,
+            'plan' => $way->plan,
+            'integration' => $way->integration,
             'pays_from' => $paysFrom === null ? null : get_object_vars($paysFrom),
             'payer_mark' => $paysFrom?->mark(),
         ];
+    }
+
+    /** @throws PaymentWayNotOfferedException where the account lost the number of this way since it was published */
+    private function withItsNumber(RoutingOffer $offer, PaymentGatewayAccount $account, PaymentContext $context): ?ChosenWay
+    {
+        return $offer->way === null ? null : $this->accountOpens->filledIn(way: $offer->way, account: $account, currency: $context->currency)
+            ?? throw new PaymentWayNotOfferedException(gateway: $offer->gateway, reason: ExclusionReason::WAY_OFF);
     }
 
     private function offerNow(PaymentContext $context, string $gateway, RoutingDecision $decision): RoutingOffer
@@ -555,7 +565,7 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
             'idempotency_key' => $attempt->id,
             'held_until' => $this->paidFor->heldUntil(payment: $payment),
             ...$this->underWhichContract(account: $account, offer: $offer, context: $context),
-            ...$this->byWhichWay(offer: $offer, paysFrom: $context->paysFrom),
+            ...$this->byWhichWay(way: $this->withItsNumber(offer: $offer, account: $account, context: $context), paysFrom: $context->paysFrom),
         ])->save();
 
         return $attempt;
