@@ -29708,4 +29708,5 @@ return [
 	'delivery_share_by_weight_help' => 'El envío más pesado lleva la parte mayor. Necesita el peso de cada producto.',
 	'delivery_share_by_parcels_help' => 'Cada envío lleva la misma parte.',
 	'delivery_share_on_the_first_help' => 'Los demás envíos no llevan precio de entrega.',
+	'even_without_a_way' => 'Aunque una tienda quede sin forma de pago',
 ];

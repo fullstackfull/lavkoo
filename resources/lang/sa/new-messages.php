@@ -30625,4 +30625,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'delivery_share_by_weight_help' => 'الطرد الأثقل يحمل جزءاً أكبر. يحتاج وزن كل منتج.',
 	'delivery_share_by_parcels_help' => 'لكل طرد الجزء نفسه.',
 	'delivery_share_on_the_first_help' => 'الطرود الأخرى بلا سعر توصيل.',
+	'even_without_a_way' => 'حتى لو بقي متجر بلا طريقة دفع',
 ];

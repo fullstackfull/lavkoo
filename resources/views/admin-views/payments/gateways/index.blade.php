@@ -105,6 +105,7 @@
                 @csrf
                 <input type="hidden" name="on" value="0">
                 <p>{{ translate('these_pages_can_be_switched_off_and_what_was_published_stays') }}</p>
+                <x-k.step-up id="switch" action="integration_switch" class="k-pay-sure" />
                 <x-k.button type="submit" variant="ghost" size="sm">{{ translate('switch_these_pages_off') }}</x-k.button>
             </form>
         @endif

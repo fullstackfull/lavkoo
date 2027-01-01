@@ -22399,4 +22399,5 @@ return [
 	'delivery_share_by_weight_help' => 'भारी पार्सल बड़ा हिस्सा लेता है। हर उत्पाद का वज़न चाहिए।',
 	'delivery_share_by_parcels_help' => 'हर पार्सल बराबर हिस्सा लेता है।',
 	'delivery_share_on_the_first_help' => 'बाकी पार्सलों पर डिलीवरी मूल्य नहीं होता।',
+	'even_without_a_way' => 'भले ही किसी दुकान में भुगतान का कोई तरीका न बचे',
 ];

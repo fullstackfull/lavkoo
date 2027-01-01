@@ -22548,4 +22548,5 @@ return [
 	'delivery_share_by_weight_help' => 'ভারী পার্সেল বড় অংশ নেয়। প্রতিটি পণ্যের ওজন লাগে।',
 	'delivery_share_by_parcels_help' => 'প্রতিটি পার্সেল সমান অংশ নেয়।',
 	'delivery_share_on_the_first_help' => 'অন্য পার্সেলে ডেলিভারির দাম থাকে না।',
+	'even_without_a_way' => 'কোনো দোকানে পরিশোধের উপায় না থাকলেও',
 ];

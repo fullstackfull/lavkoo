@@ -33148,4 +33148,5 @@ return [
 	'delivery_share_by_weight_help' => 'The heavier parcel carries the larger part. It needs the weight of each product.',
 	'delivery_share_by_parcels_help' => 'Each parcel carries the same part.',
 	'delivery_share_on_the_first_help' => 'The other parcels carry no delivery price.',
+	'even_without_a_way' => 'Even where it leaves a shop with no way to pay',
 ];

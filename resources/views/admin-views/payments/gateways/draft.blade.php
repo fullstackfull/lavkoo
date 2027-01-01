@@ -41,7 +41,7 @@
                     <input type="hidden" name="seen" value="{{ $draft->fingerprint() }}">
                     @include('admin-views.payments.gateways._no-way-left')
                     <x-k.field :label="translate('why_in_a_few_words')" for="publish-words"><input class="form-control" id="publish-words" name="words" maxlength="190"></x-k.field>
-                    <x-k.step-up id="publish" class="k-pay-sure" />
+                    <x-k.step-up id="publish" action="integration_switch" class="k-pay-sure" />
                     <x-k.button type="submit" variant="primary">{{ translate('publish_these_changes') }}</x-k.button>
                 </form>
             @endunless

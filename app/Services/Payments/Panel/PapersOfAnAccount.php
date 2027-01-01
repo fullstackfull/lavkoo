@@ -3,6 +3,7 @@
 namespace App\Services\Payments\Panel;
 
 use App\Models\PaymentCollectionMandate;
+use App\Services\Approvals\AnotherPerson;
 use App\Services\AuditLogger;
 use App\Services\Payments\Engine\EngineTables;
 use App\Services\Payments\Engine\Sellers\CollectionMandates;
@@ -67,20 +68,23 @@ final class PapersOfAnAccount
     /** @throws DomainException */
     public function approve(PaymentCollectionMandate $paper, AccountCard $account, SettingsContent $content, int $adminId): void
     {
-        if (!$this->mayApprove(paper: $paper, account: $account, content: $content, adminId: $adminId)) {
-            throw new DomainException('another_person_approves_what_you_wrote');
-        }
-        if ($paper->approved_at !== null || $paper->revoked_at !== null) {
-            throw new DomainException('this_paper_was_decided_already');
-        }
-        $this->mandates->approve(mandate: $paper, by: $adminId);
-        $this->record(action: 'payments.collection_paper_approved', paper: $paper, more: $paper->written_by === $adminId ? ['approved_alone' => true] : []);
+        $this->mandates->approve(mandate: $paper, by: $adminId, isTheOnlyOne: $this->isTheOnlyOne(paper: $paper, account: $account, content: $content, adminId: $adminId));
+        $this->record(action: 'payments.collection_paper_approved', paper: $paper, more: AnotherPerson::inTheAudit(writtenBy: $paper->written_by, approvedBy: $adminId));
     }
 
     /** Another person than the one who wrote it, or that one where there is no other. */
     public function mayApprove(PaymentCollectionMandate $paper, AccountCard $account, SettingsContent $content, int $adminId): bool
     {
-        return $paper->written_by !== $adminId || !PaymentPanelPermissionService::somebodyElseCanIn(
+        return AnotherPerson::mayApprove(
+            writtenBy: $paper->written_by,
+            approvedBy: $adminId,
+            isTheOnlyOne: $this->isTheOnlyOne(paper: $paper, account: $account, content: $content, adminId: $adminId),
+        );
+    }
+
+    private function isTheOnlyOne(PaymentCollectionMandate $paper, AccountCard $account, SettingsContent $content, int $adminId): bool
+    {
+        return $paper->written_by === $adminId && !PaymentPanelPermissionService::somebodyElseCanIn(
             adminId: $adminId,
             permission: PaymentPanelPermissionService::APPROVE_LINKS,
             markets: $this->marketsToAnswerFor(account: $account, market: $paper->market, content: $content),
