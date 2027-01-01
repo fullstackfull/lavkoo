@@ -53,6 +53,11 @@ trait StandsOnAnOdoo
         $this->buildOdooSchema();
         $this->buildOdooEngine();
         cache()->flush();
+        $this->meetAnOdoo($release);
+    }
+
+    protected function meetAnOdoo(string $release): void
+    {
         $real = self::realOdoo();
         if ($real === null) {
             $this->fakeOdoo = FakeOdooServer::lab($release)->listen('https://books.example.test');
