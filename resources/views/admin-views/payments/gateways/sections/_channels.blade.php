@@ -25,6 +25,7 @@
                     </fieldset>
                 @endforeach
             </div>
+            @if (in_array(\App\Enums\Payments\PaymentMethodKind::HOSTED_PAGE, $gateway->methods, true) && count($gateway->methods) > 1)<p class="k-pay-quiet">{{ translate('the_page_of_the_provider_may_still_show_a_way_you_leave_out_here') }}</p>@endif
         </x-k.part>
         @include('admin-views.payments.gateways._keep')
     </form>

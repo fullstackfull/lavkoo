@@ -39,7 +39,7 @@ final class LastWayToPay
     /** @param list<PaymentContext> $contexts @return list<PaymentContext> those a customer could not pay in */
     private function withoutAWay(SettingsContent $content, array $contexts): array
     {
-        $decisions = $this->settings->decideEach(content: $content, contexts: $contexts);
+        $decisions = $this->settings->listEach(content: $content, contexts: $contexts);
 
         return array_values(array_filter($contexts, static fn (int $place): bool => $decisions[$place]->offers === [], ARRAY_FILTER_USE_KEY));
     }

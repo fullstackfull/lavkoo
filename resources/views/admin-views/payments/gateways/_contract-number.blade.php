@@ -1,0 +1,2 @@
+<x-k.field :label="translate('number_of_the_contract')" for="contract-reference"><input class="form-control" id="contract-reference" name="contract[reference]" maxlength="191" value="{{ old('contract.reference', $contract->reference) }}"></x-k.field>
+<x-k.field :label="translate('branch_at_the_provider')" for="contract-branch" :hint="translate('leave_it_empty_where_the_provider_gave_none')"><input class="form-control" id="contract-branch" name="contract[branch]" maxlength="100" dir="ltr" value="{{ old('contract.branch', $contract->branch) }}"></x-k.field>

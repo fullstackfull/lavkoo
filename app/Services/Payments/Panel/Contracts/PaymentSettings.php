@@ -41,6 +41,14 @@ interface PaymentSettings
     public function decideEach(SettingsContent $content, array $contexts): array;
 
     /**
+     * What a checkout would show, as ListsWaysToPay::list() answers it: an account that is divided stands there as its ways.
+     *
+     * @param list<PaymentContext> $contexts
+     * @return list<RoutingDecision> in the order they were asked
+     */
+    public function listEach(SettingsContent $content, array $contexts): array;
+
+    /**
      * Puts them in force in one transaction, checks them again, and forgets what was cached.
      *
      * @throws SettingsMovedOn when `$basedOn` is no longer the version in force

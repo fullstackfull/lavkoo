@@ -25,6 +25,7 @@ final readonly class AccountCard
         public bool $isSharedOutside = false,
         public ?string $notifyAt = null,
         public ?string $returnTo = null,
+        public ContractFacts $contract = new ContractFacts(),
     ) {
     }
 

@@ -9,7 +9,7 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 | Ability | State |
 |---|---|
 | The list: gateway, accounts, the place in every market, currencies, state, last check, last notification, oldest settlement that does not agree; search and four filters | built, tested on the engine |
-| A page per gateway in eight sections; the form of an account is built from `GatewayDescription::fields` | built, tested on the engine |
+| A page per gateway in up to nine sections; the form of an account is built from `GatewayDescription::fields` | built, tested on the engine |
 | Draft per employee, difference, publish with the password asked again, versions, back to an older one | built, tested on the engine |
 | Somebody else published meanwhile: told on every page, own changes brought over, what both changed is named and theirs stays | built, tested |
 | The order of a market, dragged or numbered, for one channel or currency too, with the narrower rule that wins named | built, tested on the engine |
@@ -23,19 +23,32 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 | Payments a gateway gave no clear answer to, in the markets the employee works in; ended by hand with a reason, the password and a permission of its own, after the gateway was asked once more | built, tested on the engine |
 | A place in a gateway's page for the plans under the price | place built: `admin-views.payments.gateways.plans._way-to` is included once the part Plans brings it |
 | Every change in the audit, with its market and without a key | built, tested |
+| A contract in five steps, inside the accounts of a gateway: who and where, number and keys, what it allows, the test, how it stands in each shop | built, tested on the engine |
+| The test of a contract with a product or an amount: connection, approval of the merchant and the basket are three answers; no provider is asked and nothing is paid | built, tested on the engine |
+| States in plain words for each shop an account serves; one that does not work closes no other | built, tested on the engine |
+| A proved country of a provider, with its source and day, written by one person and approved by another; closed at once by one. A region is chosen, a server address is never typed | built, tested on the engine |
+| Countries of the order, plans and closed categories of one assignment | built, tested on the engine |
+| Preview with a product, its quantity and a coupon, who collects, in which books, and a reason for each way left out | built, tested on the engine |
+| Tabs of a gateway by the names of the Egyptian supplement: accounts, ways to pay, banks and instalment companies, order, settlements, test and log; the offers on the product page come with the part Plans | built, tested |
+| An account no shop fits says so, and nothing is made | built, tested |
+| A short guide in Arabic: [panel-guide-ar.md](panel-guide-ar.md) | written |
+| Banks, lending companies and plans inside a gateway, each with a line of its own: new payments, shown on the product and in the basket, refunds; limits and the number of the way at the provider | built, tested on the engine |
+| Two orders in a market: where the customer finds a way, and which account carries it first. One company is there once with its accounts beneath it | built, tested on the engine |
+| Ways and companies in the preview, each left out with its reason; in the difference, the versions and the audit | built, tested on the engine |
+| Refusing to publish what the page of a provider would break | built by the engine and shown at the account; it holds for a gateway whose description names `pageOpens` |
 | Connection check that says whether the provider was asked | passed on the simulator |
 | Notification address with a copy button | built, tested; where no address answers, the page says so |
 | Last notification, last trial payment, open attempts, oldest settlement | place built; shown as "not known", because no part tags a `TellsAboutAGateway` with `payments.panel.news` yet |
-| Fields of accounting | place built: `admin-views.payments.settlements._gateway-accounting` is included once it exists, with `gateway`, `accounts`, `content`, `markets`. The part Settlements has pages of its own under `admin-views.payment-settlements` and not this piece, so the section says the part is not installed |
+| Settlements of a gateway | each account leads to its page of the part Settlements once that part is switched on; until then the tab says so |
 | Cash, bank transfer and wallet in the list and the order | built; the part Gateways describes them, and their own settings decide what a customer sees |
 | Switch in a live shop | not switched on in production |
 
-**First step for whoever goes on:** run `tests/Feature/PaymentEngine/Panel`, then join the settlements to these pages: the piece `admin-views.payments.settlements._gateway-accounting` and a class that answers `TellsAboutAGateway`, tagged `payments.panel.news`.
+**First step for whoever goes on:** run `tests/Feature/PaymentEngine/Panel`. Still open is a class that answers `TellsAboutAGateway`, tagged `payments.panel.news`, and a page that sends a refund through the engine: today a refund goes through the page of the order, and the switch of refunds holds for what asks the engine.
 
 ## How it is put together
 
 - `Panel/Contracts/PaymentSettings` and `MerchantAccounts` are what the pages ask; `Panel/Engine` answers them from the engine. Nothing else of the panel knows a table of the engine.
-- `Panel/Data/SettingsContent` is the document of the pages: accounts, assignments, offers, each row under a key that says what it is about. `Panel/Engine/DocumentOfTheEngine` translates it.
+- `Panel/Data/SettingsContent` is the document of the pages: accounts, assignments, offers, ways and places, each row under a key that says what it is about. `Panel/Engine/DocumentOfTheEngine` translates it.
 - `Panel/SettingsDesk` holds the draft, compares, brings over and publishes. `Panel/SettingsGuard` decides what of a difference an employee may publish.
 
 ## Decisions
@@ -48,6 +61,14 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 6. Hiding beats every preference; among the others the narrower rule wins: market, then channel, then currency.
 7. Names, limits and order of a gateway that still runs on its old settings in a market are kept and do not count yet. The preview, the order and the difference say so and lead to the move.
 8. A question what a draft would do is answered by the engine from the document alone; nothing is written for it. Looking at a move makes it, compares and undoes it in one transaction; nothing of it stays.
+9. A contract is written by whoever may change keys, with the password asked again. It holds no key; changing one stays in the accounts, with a second person.
+10. The test asks as if the account were on, so that it can be tried before it is opened. Nothing is switched on by asking.
+11. The preview takes the unit price of a product, not that of a size or a colour, and leaves delivery and tax out; the page says so.
+12. Whoever wrote a country may not approve it. One that was written on a version since replaced is not approved and has to be written again.
+13. The first line of an account writes one for every way it has open, because from then on the engine opens only what has a line. A new bank, company or plan begins switched off. The page says that taking every line away opens the chosen ways again.
+14. A way goes with its assignment: an account that leaves a market takes its lines there with it.
+15. Whoever holds "order and switch" may switch a line and change both orders. Adding or taking away a line, its limits and its number at the provider need "approve links".
+16. The names offered while typing are those of [egypt.md](egypt.md), in `WordsOfPaying::PROGRAMMES`, until the part Paying later brings its register. Erada is not among them while it has no document. A bank is written by its provider's code and shown by it.
 
 ## Lines for lists that are kept by hand
 
@@ -58,13 +79,14 @@ Not made here; each guard is red until its line is added.
 | Table | Scope | By | Why |
 |---|---|---|---|
 | `payment_settings_drafts` | shared | | What one employee is writing; the document is about all shops, and what of it may be published is asked of the employee |
+| `payment_country_proposals` | shared | | A country of a provider that waits for a second person; a provider belongs to no shop |
 | `payment_account_checks` | derived | `account_id -> payment_gateway_accounts.storefront_country` | When an account was looked at and what came of it |
 
-- `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest`: `app/Services/Payments/Panel/MarketsOfTheShop.php` reads the STOREFRONT, the shops this installation offers and the currency of each; `app/Services/Payments/Panel/Engine/AccountsOfTheEngine.php` reads the STORED. `tests/Fixtures/storefront-key-stored-readings.php`: `AccountsOfTheEngine.php`, `card`: 1, the shop an account of one country belongs to.
+- `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest`: `app/Services/Payments/Panel/MarketsOfTheShop.php` reads the STOREFRONT, the shops this installation offers and the currency of each; `app/Services/Payments/Panel/Engine/AccountsOfTheEngine.php` reads the STORED; `app/Http/Controllers/Admin/Payments/ContractController.php` reads the COUNTRY, the one suggested for a contract. `tests/Fixtures/storefront-key-stored-readings.php`: `AccountsOfTheEngine.php`, `card`: 1, the shop an account of one country belongs to.
 - `ACompanyIsWrittenFromItsCountryTest`, `READS_ONLY`: `app/Services/Payments/Panel/Engine/AccountsOfTheEngine.php`.
 - `EveryCredentialWriteOfThePanelAsksAgainTest`, `OF_THE_PLATFORM`: `POST admin/payments/gateways/accounts` and `POST admin/payments/gateways/accounts/{account}`; both ask for the password and a second person.
 - `AdminRouteTableTest`, `permissionsTheRoleFormDoesNotOffer()`: it knows two of the lists the form of a role offers. `EmployeeRoleModules::all()` is the whole form, and the eight permissions of paying are on it.
-- `SaudiRouteSurfaceTest`, `DECLARED_ADDITIONS`: the 29 addresses below, all of the panel and behind its sign-in.
+- `SaudiRouteSurfaceTest`, `DECLARED_ADDITIONS`: the 37 addresses below, all of the panel and behind its sign-in.
 - `AddressesThatWriteOnAGet::REFUSED_FROM_ANOTHER_SITE`: `admin/payments/gateways/{gateway}/move`; see decision 8.
 - `EveryUnboundedWordIsAccountedForTest`, `ACCOUNTED_FOR`: `market` of `MoveRequest`, `PlacesRequest` and `PreviewRequest`, where the handler takes only a market the employee holds and answers 404 otherwise; `merchant` of `MoveRequest`, the number a provider gives a merchant.
 - `NoWordIsAskedForInASpellingNoTranslatorWroteTest`, `CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME`: 1387 to 1388. `WordsOfPaying::named()` asks for the word a gateway's own description brings, so that no list of gateways stands in the panel.
@@ -73,6 +95,7 @@ The lines for `DECLARED_ADDITIONS`:
 
 ```php
 'GET admin/payments/gateways | admin.payments.gateways.index',
+'GET admin/payments/gateways/accounts/{account}/contract | admin.payments.gateways.accounts.contract',
 'GET admin/payments/gateways/accounts/{account}/stop | admin.payments.gateways.accounts.stopping',
 'GET admin/payments/gateways/copy | admin.payments.gateways.copying',
 'GET admin/payments/gateways/draft | admin.payments.gateways.draft',
@@ -81,14 +104,19 @@ The lines for `DECLARED_ADDITIONS`:
 'GET admin/payments/gateways/preview | admin.payments.gateways.preview',
 'GET admin/payments/gateways/unanswered | admin.payments.gateways.unanswered',
 'GET admin/payments/gateways/{gateway} | admin.payments.gateways.show',
+'GET admin/payments/gateways/{gateway}/contract | admin.payments.gateways.contract.new',
+'GET admin/payments/gateways/{gateway}/countries | admin.payments.gateways.countries',
 'GET admin/payments/gateways/{gateway}/move | admin.payments.gateways.move',
 'POST admin/payments/gateways/accounts | admin.payments.gateways.accounts.store',
 'POST admin/payments/gateways/accounts/{account} | admin.payments.gateways.accounts.update',
 'POST admin/payments/gateways/accounts/{account}/check | admin.payments.gateways.accounts.check',
 'POST admin/payments/gateways/accounts/{account}/confirm | admin.payments.gateways.accounts.confirm',
+'POST admin/payments/gateways/accounts/{account}/contract | admin.payments.gateways.accounts.contract.write',
 'POST admin/payments/gateways/accounts/{account}/paper | admin.payments.gateways.accounts.paper',
 'POST admin/payments/gateways/accounts/{account}/stop | admin.payments.gateways.accounts.stop',
 'POST admin/payments/gateways/copy | admin.payments.gateways.copy',
+'POST admin/payments/gateways/countries/{proposal}/approve | admin.payments.gateways.countries.approve',
+'POST admin/payments/gateways/countries/{proposal}/drop | admin.payments.gateways.countries.drop',
 'POST admin/payments/gateways/draft/bring-over | admin.payments.gateways.draft.bring-over',
 'POST admin/payments/gateways/draft/discard | admin.payments.gateways.draft.discard',
 'POST admin/payments/gateways/draft/publish | admin.payments.gateways.draft.publish',
@@ -98,6 +126,8 @@ The lines for `DECLARED_ADDITIONS`:
 'POST admin/payments/gateways/places | admin.payments.gateways.places.save',
 'POST admin/payments/gateways/switch | admin.payments.gateways.switch',
 'POST admin/payments/gateways/unanswered/{attempt}/end | admin.payments.gateways.unanswered.end',
+'POST admin/payments/gateways/{gateway}/countries | admin.payments.gateways.countries.propose',
+'POST admin/payments/gateways/{gateway}/countries/close | admin.payments.gateways.countries.close',
 'POST admin/payments/gateways/{gateway}/move | admin.payments.gateways.move.do',
 'POST admin/payments/gateways/{gateway}/move/back | admin.payments.gateways.move.back',
 'POST admin/payments/gateways/{gateway}/{section} | admin.payments.gateways.save',

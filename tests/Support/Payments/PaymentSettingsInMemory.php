@@ -87,6 +87,11 @@ final class PaymentSettingsInMemory implements PaymentSettings
         return array_map(fn (PaymentContext $context): RoutingDecision => $this->decide(content: $content, context: $context), $contexts);
     }
 
+    public function listEach(SettingsContent $content, array $contexts): array
+    {
+        return $this->decideEach(content: $content, contexts: $contexts);
+    }
+
     private function decide(SettingsContent $content, PaymentContext $context): RoutingDecision
     {
         $this->askedAbout[] = $context;

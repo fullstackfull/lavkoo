@@ -60,7 +60,7 @@ class MerchantAccountController extends PaymentPanelController
         );
         ToastMagic::success(translate('the_account_is_there_switched_off_and_serves_no_market_yet'));
 
-        return redirect()->route('admin.payments.gateways.show', ['gateway' => $account->gateway, 'section' => 'markets']);
+        return redirect()->route('admin.payments.gateways.accounts.contract', ['account' => $account->id]);
     }
 
     public function update(MerchantAccountRequest $request, int $account): RedirectResponse

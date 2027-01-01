@@ -8,6 +8,7 @@ use App\Models\Admin;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentSettingsVersion;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts as AccountsOfAssignments;
+use App\Services\Payments\Engine\Contracts\ListsWaysToPay;
 use App\Services\Payments\Engine\Contracts\RoutesPayments;
 use App\Services\Payments\Engine\Contracts\TriesSettings;
 use App\Services\Payments\Engine\Data\PaymentContext;
@@ -44,6 +45,7 @@ final class SettingsOfTheEngine implements PaymentSettings
         private readonly RoutesPayments $router,
         private readonly AccountsOfAssignments $accounts,
         private readonly TriesSettings $trial,
+        private readonly ListsWaysToPay $lists,
         private readonly DocumentOfTheEngine $document,
     ) {
     }
@@ -105,6 +107,16 @@ final class SettingsOfTheEngine implements PaymentSettings
         return array_map(fn (PaymentContext $context): RoutingDecision => $this->trial->decideWith(document: $document, context: $context), $contexts);
     }
 
+    public function listEach(SettingsContent $content, array $contexts): array
+    {
+        if ($contexts === [] || $content->equals(other: $this->inForce()->content)) {
+            return array_map(fn (PaymentContext $context): RoutingDecision => $this->lists->list(context: $context), $contexts);
+        }
+        $document = $this->writtenOut(content: $content);
+
+        return array_map(fn (PaymentContext $context): RoutingDecision => $this->lists->listWith(document: $document, context: $context), $contexts);
+    }
+
     public function publish(SettingsContent $content, int $basedOn, int $adminId, ?string $words = null): PublishedSettings
     {
         $document = $this->writtenOut(content: $content);
@@ -150,9 +162,12 @@ final class SettingsOfTheEngine implements PaymentSettings
 
     private function published(PaymentSettingsVersion $version, array $accounts): PublishedSettings
     {
+        // One from before there were ways had none, and going back to it takes them away.
+        $document = $version->document + ['ways' => [], 'places' => []];
+
         return new PublishedSettings(
             version: $version->number,
-            content: $this->document->read(document: $this->documents->written(document: $version->document), accounts: $accounts),
+            content: $this->document->read(document: $this->documents->written(document: $document), accounts: $accounts),
             publishedAt: $version->published_at,
             adminId: $version->published_by,
             adminName: $version->published_by === null ? null : Admin::query()->whereKey($version->published_by)->value('name'),

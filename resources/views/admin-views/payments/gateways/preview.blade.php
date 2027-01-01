@@ -4,9 +4,9 @@
 @section('title', translate('preview_of_paying'))
 
 @php
-    use App\Enums\Payments\PaymentChannel;
     use App\Services\Payments\NameOfAGateway;
     use App\Services\Payments\Panel\PaymentPanelPermissionService;
+    use App\Services\Payments\Panel\WordsOfPaying;
 
     $seesAccounts = PaymentPanelPermissionService::seesAccounts();
     $offers = $preview->decision->offers;
@@ -16,6 +16,8 @@
 
         return $content->offerOf(gateway: $gateway, market: $market->key)[$field] ?? $content->offerOf(gateway: $gateway)[$field] ?? NameOfAGateway::shown(key: $gateway);
     };
+    $standsForAWay = static fn ($offer): bool => $offer->name() !== $offer->gateway;
+    $wayOf = static fn ($offer): string => $offer->way->programme === null ? WordsOfPaying::way($offer->way->kind->value) : WordsOfPaying::programme($offer->way->programme);
 @endphp
 
 @section('content')
@@ -25,24 +27,14 @@
         @include('admin-views.payments.gateways._head', ['current' => 'preview'])
 
         <form action="{{ route('admin.payments.gateways.preview') }}" method="get" class="k-pay-ask k-pay-ask--preview">
-            @if ($isOneMarket)
-                <input type="hidden" name="market" value="{{ $market->key }}">
-            @else
-                <x-k.field :label="translate('market')" for="preview-market"><select class="form-select" id="preview-market" name="market">@foreach ($markets as $one)<option value="{{ $one->key }}" @selected($one->key === $market->key)>{{ $one->name }}</option>@endforeach</select></x-k.field>
-            @endif
-            @if (count($companies) > 1)
-                <x-k.field :label="translate('company_that_sells')" for="preview-company"><select class="form-select" id="preview-company" name="company"><option value="">{{ translate('the_one_of_the_market') }}</option>@foreach ($companies as $id => $company)<option value="{{ $id }}" @selected(request('company') == $id)>{{ $company }}</option>@endforeach</select></x-k.field>
-            @endif
-            <x-k.field :label="translate('currency')" for="preview-currency"><select class="form-select" id="preview-currency" name="currency"><option value="">{{ translate('the_one_of_the_market') }}</option>@foreach ($currencies as $currency)<option @selected(request('currency') === $currency)>{{ $currency }}</option>@endforeach</select></x-k.field>
-            <x-k.field :label="translate('amount')" for="preview-amount"><input class="form-control k-num" id="preview-amount" name="amount" inputmode="decimal" dir="ltr" value="{{ $context->amount }}" placeholder="{{ number_format(100, $market->places, '.', '') }}"></x-k.field>
-            <x-k.field :label="translate('channel')" for="preview-channel"><select class="form-select" id="preview-channel" name="channel">@foreach (PaymentChannel::cases() as $channel)<option value="{{ $channel->value }}" @selected($channel === $context->channel)>{{ \App\Services\Payments\Panel\WordsOfPaying::channel($channel->value) }}</option>@endforeach</select></x-k.field>
-            <x-k.field :label="translate('address_of_delivery')" for="preview-to"><select class="form-select" id="preview-to" name="deliver_to"><option value="">{{ translate('in_the_same_market') }}</option>@foreach (\App\Enums\GlobalConstant::COUNTRIES as $country)<option value="{{ $country['code'] }}" @selected($context->deliverTo === $country['code'])>{{ $country['name'] }}</option>@endforeach</select></x-k.field>
+            @include('admin-views.payments.gateways._ask')
             @if ($draft->isBegun)
                 <x-k.field :label="translate('by_which_settings')" for="preview-of"><select class="form-select" id="preview-of" name="of"><option value="draft">{{ translate('your_draft') }}</option><option value="in_force" @selected(!$isOfTheDraft)>{{ translate('what_is_in_force') }}</option></select></x-k.field>
             @endif
             <x-k.button type="submit" variant="primary" icon="eye">{{ translate('show') }}</x-k.button>
         </form>
 
+        @include('admin-views.payments.gateways._basket')
         @include('admin-views.payments.gateways._waits-to-be-moved')
         <div class="k-pay-preview">
             <section class="k-counter" aria-label="{{ translate('what_the_customer_sees') }}">
@@ -52,23 +44,31 @@
                     @php($description = $overview->describe(key: $offer->gateway))
                     <div @class(['k-counter__way', 'is-chosen' => $offer->isDefault])>
                         <i aria-hidden="true"></i>
-                        <span><b>{{ $customerReads($offer->gateway) }}</b><small>{{ sideBySide(array_map(static fn ($method): string => \App\Services\Payments\Panel\WordsOfPaying::way($method->value), $offer->methods)) }}</small></span>
+                        <span><b>{{ $standsForAWay($offer) ? $wayOf($offer) : $customerReads($offer->gateway) }}</b><small>{{ match (true) { !$standsForAWay($offer) => sideBySide(array_map(static fn ($method): string => WordsOfPaying::way($method->value), $offer->methods)), $offer->way->programme !== null => WordsOfPaying::way($offer->way->kind->value), default => '' } }}</small>@unless ($offer->isShown)<small>{{ translate('not_shown_on_the_product_and_in_the_basket') }}</small>@endunless</span>
                         @if ($description) @include('admin-views.payments.gateways._logo', ['gateway' => $description, 'name' => $offer->gateway]) @endif
                     </div>
                 @empty
                     <p class="k-counter__none">{{ translate('no_gateway_is_offered_here_cash_transfer_and_wallet_follow_their_own_settings') }}</p>
                 @endforelse
+                {{-- The sentence under the price of a product belongs to the plans; their part says here whether it would be shown, and why not. --}}
+                @includeIf('admin-views.payments.gateways.plans._in-the-preview', ['market' => $market, 'context' => $context, 'basket' => $basket, 'offers' => $offers])
             </section>
 
             <div class="k-pay-preview__behind">
                 <section class="k-pane k-pay-pad">
                     <h2 class="k-title">{{ translate('what_happens_behind_it') }}</h2>
                     @foreach ($offers as $offer)
-                        @php($cost = $preview->costs[$offer->gateway])
+                        @php($cost = $preview->costs[$offer->name()])
+                        @php($card = $seesAccounts ? $accounts[$offer->accountId] ?? null : null)
+                        @php($server = $overview->describe(key: $offer->gateway)?->regions[$card?->region] ?? null)
                         <article class="k-behind">
-                            <h3><b class="k-num">{{ $loop->iteration }}</b><bdi>{{ NameOfAGateway::shown(key: $offer->gateway) }}</bdi></h3>
+                            <h3><b class="k-num">{{ $loop->iteration }}</b><bdi>{{ $standsForAWay($offer) ? sideBySide([$wayOf($offer), NameOfAGateway::shown(key: $offer->gateway)]) : NameOfAGateway::shown(key: $offer->gateway) }}</bdi></h3>
                             <x-k.facts :items="[
                                 [translate('merchant_account'), $seesAccounts ? ($offer->accountId === null ? (in_array($overview->describe(key: $offer->gateway)?->standing->value, ['manual', 'internal'], true) ? translate('no_account') : translate('its_old_settings')) : ($accounts[$offer->accountId]->label ?? translate('of_another_market'))) : null],
+                                [translate('who_collects'), $card?->companyName],
+                                [translate('mode'), $card === null ? null : translate($card->isTest() ? 'test' : 'live')],
+                                [translate('server_of_the_region'), $server === null ? null : (parse_url($server, PHP_URL_HOST) ?: $server)],
+                                [translate('recorded_in_the_books_of'), $card === null ? null : ($companies[$context->company] ?? $market->companyName)],
                                 [translate('settles_in'), $offer->settlementCurrency ?? translate('not_known')],
                                 [translate('fee_estimated'), $known($cost['fee'], $cost['currency'])],
                                 [translate('net_estimated'), $known($cost['net'], $cost['currency'])],
@@ -76,13 +76,14 @@
                             ]" />
                         </article>
                     @endforeach
+                    <p class="k-pay-quiet">{{ translate($offers === [] || !$context->isEnoughToStart() ? 'a_payment_could_not_be_started_like_this' : 'a_payment_could_be_started_like_this') }}</p>
                     @if ($context->amount === null)<p class="k-pay-quiet">{{ translate('write_an_amount_to_see_limits_and_fees') }}</p>@endif
                 </section>
                 <section class="k-pane k-pay-pad">
                     <h2 class="k-title">{{ translate('left_out_and_why') }}</h2>
                     <ul class="k-left-out">
                         @forelse ($preview->decision->excluded as $left)
-                            <li><b><bdi>{{ NameOfAGateway::shown(key: $left->gateway) }}</bdi></b>@if ($seesAccounts && isset($accounts[$left->accountId]))<small><bdi>{{ $accounts[$left->accountId]->label }}</bdi></small>@endif<span>{{ \App\Services\Payments\Panel\WordsOfPaying::reason($left->reason->value) }}@if ($left->detail) <bdi>{{ $left->detail }}</bdi>@endif</span></li>
+                            <li><b><bdi>{{ $left->way === null ? NameOfAGateway::shown(key: $left->gateway) : sideBySide([WordsOfPaying::wayByName($left->way), NameOfAGateway::shown(key: $left->gateway)]) }}</bdi></b>@if ($seesAccounts && isset($accounts[$left->accountId]))<small><bdi>{{ $accounts[$left->accountId]->label }}</bdi></small>@endif<span>{{ \App\Services\Payments\Panel\WordsOfPaying::reason($left->reason->value) }}@if ($left->detail) <bdi>{{ $left->detail }}</bdi>@endif</span></li>
                         @empty
                             <li>{{ translate('nothing_is_left_out') }}</li>
                         @endforelse

@@ -1,4 +1,33 @@
 {
+    "resources/views/admin-views/payments/gateways/contract-new.blade.php": {
+        "name": "Contract new",
+        "kind": "page",
+        "windows": [
+            "new-account"
+        ],
+        "forms": [
+            "admin.payments.gateways.accounts.store"
+        ],
+        "fields": 24,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The first three steps of a contract on one sheet under a stepper, with the country of the shop suggested and the keys written once"
+    },
+    "resources/views/admin-views/payments/gateways/contract.blade.php": {
+        "name": "Contract",
+        "kind": "page",
+        "windows": [
+            "contract"
+        ],
+        "forms": [
+            "admin.payments.gateways.accounts.contract",
+            "admin.payments.gateways.accounts.contract.write"
+        ],
+        "fields": 27,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One contract under its stepper: how it stands in each shop, the three answers of a test with a basket, and the sheet of what it allows"
+    },
     "resources/views/admin-views/payments/gateways/copy.blade.php": {
         "name": "Copy",
         "kind": "page",
@@ -10,6 +39,23 @@
         "old look": 0,
         "state": "composed",
         "composed": "The line of a market as it is beside the line as it would be"
+    },
+    "resources/views/admin-views/payments/gateways/countries.blade.php": {
+        "name": "Countries",
+        "kind": "page",
+        "windows": [
+            "'country-' . $proposal->id"
+        ],
+        "forms": [
+            "admin.payments.gateways.countries.approve",
+            "admin.payments.gateways.countries.close",
+            "admin.payments.gateways.countries.drop",
+            "admin.payments.gateways.countries.propose"
+        ],
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The countries a provider is proved to serve, those that wait for a second person first, each with its source and its day"
     },
     "resources/views/admin-views/payments/gateways/draft.blade.php": {
         "name": "Draft",
@@ -81,7 +127,7 @@
             "admin.payments.gateways.places",
             "admin.payments.gateways.places.save"
         ],
-        "fields": 6,
+        "fields": 8,
         "old look": 0,
         "state": "composed",
         "composed": "The line of a market, dragged or numbered, with the rule that says more named under the way it moves"
@@ -92,7 +138,7 @@
         "forms": [
             "admin.payments.gateways.preview"
         ],
-        "fields": 7,
+        "fields": 10,
         "old look": 0,
         "state": "composed",
         "composed": "What the customer reads on paper, and beside it the account, the fee and why each other way is left out"
@@ -109,17 +155,15 @@
         "kind": "answer",
         "windows": [
             "account-{{ $id }}",
-            "confirm-{{ $id }}",
-            "new-account"
+            "confirm-{{ $id }}"
         ],
         "forms": [
             "admin.payments.gateways.accounts.check",
             "admin.payments.gateways.accounts.confirm",
-            "admin.payments.gateways.accounts.store",
             "admin.payments.gateways.accounts.update",
             "admin.payments.gateways.save"
         ],
-        "fields": 10,
+        "fields": 4,
         "old look": 0,
         "state": "composed",
         "composed": "An account as a sheet: who it belongs to, how many markets share it, its addresses to copy, and the two ways to stop it apart"
@@ -141,7 +185,7 @@
         "forms": [
             "admin.payments.gateways.save"
         ],
-        "fields": 9,
+        "fields": 12,
         "old look": 0,
         "state": "composed",
         "composed": "A row for each market and currency with its limits, and the smallest coin it knows under them"
@@ -191,6 +235,17 @@
         "old look": 0,
         "state": "composed",
         "composed": "Every market first, then a row for each market with what it says for itself"
+    },
+    "resources/views/admin-views/payments/gateways/sections/_ways.blade.php": {
+        "name": "Ways",
+        "kind": "answer",
+        "forms": [
+            "admin.payments.gateways.save"
+        ],
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each way of an account with its banks, companies and plans under it, a line each with three switches, and below it the form that adds one switched off"
     },
     "resources/views/admin-views/payments/gateways/show.blade.php": {
         "name": "Show",
