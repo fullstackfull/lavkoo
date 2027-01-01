@@ -90,6 +90,8 @@ They are not written by this part. Until whoever owns them has read them, these 
 | `ACountryIsOfferedOnlyWhereTheShopSellsInSeveralTest` | take out `ProductDestinationPermissionController.php` |
 | `docs/gcc/table-ownership.json` | `"address_place_proposals": {"scope": "derived", "by": "country_code", "why": "A place a customer missed: its name, its country and what stands above it, and nothing of who wrote it."}` |
 | `ShippingRefusalTextTest` | `HOW_MANY_REASONS` from 13 to 16: three answers about a place were added |
+| `ThePanelLeadsAShopToNoPageOfAnotherCountryTest` | `assertCount(5, $itsPages)` to 6: the page of the four switches stands with the others. With 6 the whole test passes |
+| `CustomerTablesAreNotRewrittenTest`, `NAMES_A_CUSTOMER_TABLE` | `'database/migrations/2027_09_03_100200_keep_the_place_of_the_directory_in_an_address.php (shipping_addresses)'`: one nullable number, `geo_place_id` |
 | `SaudiRouteSurfaceTest` | the thirteen routes of `address/*`, `api/v1/address/*` and `admin/address-system/*` that the switches stand before |
 | `lavkooapp`, `test/storefront_cache_inventory_test.dart` | `controllers`: `lib/features/address/controllers/address_places_controller.dart`; `keys`: the same file with `::AppConstants.addressDraft` |
 

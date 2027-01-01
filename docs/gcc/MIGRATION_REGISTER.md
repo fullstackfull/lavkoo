@@ -265,7 +265,7 @@ Boundary: the file date **`2026-11-07`**. The deployment baseline `698aa1e` cont
 | `2027_06_01_100200_let_a_customer_name_the_address_offered_first.php` | `shipping_addresses` | `is_default` | 1 column added; 1 with a default; re-run is a no-op | drops the columns it added | 44 test files, e.g. `tests/Feature/SellerV3/AnswerShapesTest.php` |
 | `2027_06_01_100500_keep_the_part_a_product_was_taken_from.php` | `carts`, `order_details` | `came_from` | 1 column added; 2 nullable; re-run is a no-op | drops the columns it added — came_from | 2 test files, e.g. `tests/Feature/Analytics/AProductIsFollowedFromItsPartTest.php` |
 | `2027_09_03_100100_add_the_place_of_a_warehouse.php` | `warehouses` | `country_code`, `region_id`, `city_id` | 3 columns added; 2 nullable; re-run is a no-op | drops the columns it added | 179 test files, e.g. `tests/Feature/Address/TorodPiiTest.php` |
-| `2027_09_03_100200_keep_the_place_of_the_directory_in_an_address.php` | `shipping_addresses`, `warehouses` | `geo_place_id` | 1 column added; 1 nullable; re-run is a no-op | drops the columns it added — geo_place_id | 1 test files, e.g. `tests/Feature/Geography/Address/APlaceOfTheDirectoryIsWrittenInAnAddressTest.php` |
+| `2027_09_03_100200_keep_the_place_of_the_directory_in_an_address.php` | `shipping_addresses`, `warehouses` | `geo_place_id` | 1 column added; 2 nullable; re-run is a no-op | drops the columns it added — geo_place_id | 1 test files, e.g. `tests/Feature/Geography/Address/APlaceOfTheDirectoryIsWrittenInAnAddressTest.php` |
 
 ## Data only
 
