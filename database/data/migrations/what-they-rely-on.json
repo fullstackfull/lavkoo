@@ -2953,5 +2953,18 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_03_100100_add_the_place_of_a_warehouse": {
+        "creates": [],
+        "adds": [
+            "country_code",
+            "region_id",
+            "city_id"
+        ],
+        "relies_on": {
+            "warehouses": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

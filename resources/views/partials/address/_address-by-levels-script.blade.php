@@ -334,6 +334,11 @@
                     show(part('quick-row'), levels.length > 1);
                     show(part('missing'), levels.length > 0);
                     show(part('tell'), form.may_propose);
+                    // A place of no customer, such as a warehouse, is its country and its levels alone.
+                    if (root.hasAttribute('data-ua-place-only')) {
+                        root.querySelectorAll('[data-ua-level] .text-danger').forEach(function (star) { star.remove(); });
+                        form.fields.district.state = form.fields.national_address.state = 'hidden';
+                    }
                     show(part('district-row'), form.fields.district.state !== 'hidden');
                     part('district-name').textContent = form.fields.district.label;
                     district.disabled = form.fields.district.state === 'hidden';
@@ -367,8 +372,18 @@
                     show(state, !!text);
                 }
 
+                /** No country is chosen, where it may be left out. */
+                function putAway() {
+                    form = null;
+                    levels = [];
+                    told('');
+                    root.querySelectorAll('[data-ua-level]').forEach(function (row) { row.remove(); });
+                    ['quick-row', 'missing', 'district-row', 'national-row'].forEach(function (row) { show(part(row), false); });
+                }
+
                 function load(saved) {
                     var mine = ++turn;
+                    if (country && country.value === '') { putAway(); return; }
                     told(words.loading);
                     ask(root.getAttribute('data-form-url'), {country: country ? country.value : 'SA'}).then(function (answer) {
                         if (mine !== turn) { return; }

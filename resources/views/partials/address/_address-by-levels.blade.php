@@ -37,6 +37,8 @@
 @endphp
 <div class="unified-address ua-levels" data-unified-address data-ua-levels
      data-locale="{{ LanguageOfAFolder::isArabic(app()->getLocale()) ? 'ar' : 'en' }}"
+     @if ($placeOnly ?? false) data-ua-place-only @endif
+
      data-ua-country-selector="{{ $countrySelector ?? '' }}"
      data-form-url="{{ route('address.form') }}" data-places-url="{{ route('address.places') }}" data-missing-url="{{ route('address.missing-places') }}"
      data-token="{{ csrf_token() }}" data-draft="{{ $address === null ? 'address-draft:' . $idPrefix : '' }}"
