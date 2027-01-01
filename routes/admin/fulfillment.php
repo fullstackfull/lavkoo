@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ReportController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RulesController;
@@ -114,6 +115,9 @@ Route::group([
         Route::post('rules/{rule}/take-out', [RulesController::class, 'takeOut'])->where('rule', '-?[0-9]+')->middleware($writes)->name('rules.take-out');
         Route::get('report', [ReportController::class, 'show'])->name('report');
         Route::get('try', [TryAnOrderController::class, 'show'])->name('try');
+        Route::get('orders/{order}', [ParcelsOfAnOrderController::class, 'show'])->whereNumber('order')->name('orders');
+        Route::post('orders/{order}', [ParcelsOfAnOrderController::class, 'choose'])->whereNumber('order')->middleware(EnsureLogisticsRight::for(LogisticsRight::Book))->name('orders.choose');
+        Route::post('orders/{order}/ask', [ParcelsOfAnOrderController::class, 'ask'])->whereNumber('order')->middleware(EnsureLogisticsRight::for(LogisticsRight::Book))->name('orders.ask');
         Route::group(['prefix' => '{carrier}/{account}', 'where' => ['carrier' => '[a-z0-9_]+', 'account' => '[0-9]+']], function () use ($accounts, $switches) {
             Route::get('/', [AccountController::class, 'show'])->name('account');
             Route::post('/', [AccountController::class, 'update'])->middleware([$accounts, 'admin_step_up', 'second_approver:credential_change'])->name('update');

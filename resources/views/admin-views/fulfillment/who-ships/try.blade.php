@@ -69,7 +69,7 @@
                         <div>
                             <h2>{{ $answer->isChosen() ? $answer->chosen->name : translate($answer->outcome->labelKey()) }}</h2>
                             @if ($answer->isChosen())
-                                <p>{{ translate($answer->chosen->role->labelKey()) }}@if ($answer->chosen->booking), {{ translate($answer->chosen->booking->labelKey()) }}@endif</p>
+                                <p>{{ sideBySide([translate($answer->chosen->role->labelKey()), $answer->chosen->booking ? translate($answer->chosen->booking->labelKey()) : null]) }}</p>
                                 @if ($answer->chosen->ruleTitle)<p>{{ translate('by_the_rule') }}: {{ $answer->chosen->ruleTitle }}</p>@endif
                             @endif
                             @foreach ($answer->reasons as $reason)<p>{{ $reason->text() }}</p>@if ($reason->repair())<p class="k-verdict__repair">{{ $reason->repair() }}</p>@endif

@@ -31,7 +31,7 @@
             <div>
                 <h2>{{ translate(match (true) { $shown !== null => 'an_older_version', $current === null => 'no_rule_is_in_force_yet', $isOn => 'the_rules_choose_the_company', default => 'the_rules_are_switched_off' }) }}</h2>
                 <p>{{ translate($shown !== null ? 'you_only_look_at_it' : ($current !== null && $isOn ? 'bans_are_asked_first_then_your_order' : 'every_parcel_goes_as_it_always_went')) }}</p>
-                @if ($ofTheVersion)<p>{{ $when($ofTheVersion->saved_at) }}, {{ $who($ofTheVersion->saved_by) }}@if ($ofTheVersion->note)<q>{{ $ofTheVersion->note }}</q>@endif</p>@endif
+                @if ($ofTheVersion)<p>{{ sideBySide([$when($ofTheVersion->saved_at), $who($ofTheVersion->saved_by)]) }}@if ($ofTheVersion->note)<q>{{ $ofTheVersion->note }}</q>@endif</p>@endif
             </div>
             @if ($shown !== null)
                 <div class="k-decree__do">
@@ -51,7 +51,7 @@
             <section class="k-draft-waits" aria-labelledby="k-waits-name">
                 <div>
                     <h2 id="k-waits-name">{{ translate('a_draft_waits') }}</h2>
-                    <p>{{ translate('a_draft_ships_nothing') }} {{ $when($draft->updated_at) }}, {{ $who($draft->written_by) }}</p>
+                    <p>{{ translate('a_draft_ships_nothing') }} {{ sideBySide([$when($draft->updated_at), $who($draft->written_by)]) }}</p>
                     <dl>
                         @foreach (['new' => 'new_in_the_draft', 'changed' => 'changed_in_the_draft', 'gone' => 'taken_out_in_the_draft'] as $kind => $word)
                             @if ($changes[$kind] !== [])<div><dt>{{ translate($word) }}</dt><dd>{{ sideBySide($changes[$kind]) }}</dd></div>@endif

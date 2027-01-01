@@ -451,6 +451,18 @@
         "state": "composed",
         "composed": "Our companies by name, each with its accounts beside it as niches: joined rings and green where an account works, parted rings on sand where it has no work; how many work now on the night stage."
     },
+    "resources/views/admin-views/fulfillment/who-ships/order.blade.php": {
+        "name": "Order",
+        "kind": "page",
+        "forms": [
+            "admin.fulfillment-providers.who-ships.orders.ask",
+            "admin.fulfillment-providers.who-ships.orders.choose"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One parcel a pane: who ships it and why, what is in it, and the choice by hand beside it; who was left out is folded away."
+    },
     "resources/views/admin-views/fulfillment/who-ships/read.blade.php": {
         "name": "Read",
         "kind": "page",
