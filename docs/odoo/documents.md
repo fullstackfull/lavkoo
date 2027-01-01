@@ -70,11 +70,8 @@ Without `ODOO_LAB_WHERE` the same test runs on the simulator.
 - A credit note states the tax that is the part of the tax of the line which the amount is of the line, rounded for that note alone, for Odoo rounds each note by itself. Several notes of one line may so come to a unit more or less of tax than the line had.
 - A credit note lowers the quantity invoiced on the sales order, as the reversal of Odoo does.
 - A document of an order whose sales order is tied waits (`sale_line_not_tied`) until each of its lines is tied too, the fee for shipping as line `shipping`. Without it the sale would be invoiced once more.
-
-Tried on real Odoo 17, 18 and 19 (`test_the_invoice_of_a_sale_is_counted_on_the_sale`): the invoice is in `invoice_ids` and the sale says `invoiced`. Two facts for whoever writes the sales order:
-
-- A credit note for half brings the sale back to `to invoice`, for that piece, where the product is billed when ordered. This is Odoo's own way. Nobody may invoice such a sale by hand.
-- A discount written as a sale line of its own stays `to invoice`, for the invoice carries prices after discount and names goods and shipping only. Proposed: the sales order carries the same prices after discount, and no line for a discount. Open until the part of the orders answers.
+- A discount the sales order keeps as a line of its own is named on the invoice at nothing, for the prices of the goods are net of it. Otherwise Odoo keeps the sale `to invoice`. Tried on real Odoo 17, 18 and 19.
+- A credit note for half brings the sale back to `to invoice`, for that piece, where the product is billed when ordered. This is Odoo's own way, and nobody may invoice such a sale by hand.
 - An order edited after its invoice was posted waits for a person. No note is guessed.
 - A payment is set against an invoice only where what Odoo would take is the very share of that invoice.
 - The bank transfer a customer says they sent is no payment. The line of the bank is matched in Odoo.
@@ -128,7 +125,6 @@ This part does not edit those lists. Until they have these lines, the guards nam
 | `PersonalColumns` | `odoo_documents.reason`, `odoo_documents.reason_about`: a fixed word and the number of a record, never words of a person |
 | the list of readers of the storefront key and `storefront-key-stored-readings.php` | `DayOfAMarket.php` (of 1: the clock of the shop), `Invoicing/PaidOrderReader.php` (read 1: the shop of the order), `State/DocumentBook.php` (row 1: the shop of the scope), `Matching/OrdersToMatch.php`, `Recording/RecordsMoney.php`, `Recording/RecordsDues.php`, `Recording/AsksAgain.php`, `Payments/TellsTopUps.php`, `Tills/TicketsOfADay.php`, `Desk/CopyOfAnInvoice.php` (the shop of the record). The guard prints the counts |
 | `HarnessMoneyColumnsMatchProductionTest::UNREADABLE` | `tests/Support/BuildsOdooDocuments.php`, 1: the tables come from `whole-shop-structure.json`; an amount is decimal(30,12) |
-| `StaffIntegrationRoutes` | rules for `admin.accounting.odoo.documents.*`. Until then an employee limited to a country is refused, which is the safe side |
 | the menu of accounting | a link to `admin.accounting.odoo.documents.index` |
 | the chunks, the strict mode and the real engine of the gate | `tests/Feature/Odoo` |
 

@@ -178,8 +178,8 @@ class TheDocumentsStandInEveryReleaseTest extends TestCase
         $this->standOnTheLab($release);
         $this->open(...self::EVERY_WRITE_OF_AN_ORDER);
         $this->tie($this->scope, new LocalRef(type: 'product', id: '10'), 'product.product', $this->lab['products']['lipstick_variants'][0]);
-        $this->sold(lines: [['product_id' => 10, 'price' => 50, 'qty' => 2, 'tax' => 10]], as: self::ofJuly(['order_amount' => 110, 'total_tax_amount' => 10]));
-        [$sale, $line] = $this->saleInOdoo(goods: $this->lab['products']['lipstick_variants'][0], quantity: 2, price: '50');
+        $this->sold(lines: [['product_id' => 10, 'price' => 55, 'qty' => 2, 'discount' => 10, 'tax' => 10]], as: self::ofJuly(['order_amount' => 110, 'total_tax_amount' => 10]));
+        [$sale, $line] = $this->saleInOdoo(goods: $this->lab['products']['lipstick_variants'][0], quantity: 2, price: '55', discount: '-10');
         $this->tie($this->scope, new LocalRef(type: 'order', id: '100'), 'sale.order', $sale);
 
         $this->tellUntilItIsQuiet();
@@ -201,8 +201,8 @@ class TheDocumentsStandInEveryReleaseTest extends TestCase
         $this->assertSame(['to invoice', [$invoice->odoo_id, $note->odoo_id]], $this->saleSays($sale));
     }
 
-    /** @return array{0: int, 1: int} a confirmed sale and its line, as the part of the orders leaves them */
-    private function saleInOdoo(int $goods, int $quantity, string $price): array
+    /** @return array{0: int, 1: int} a confirmed sale and the line of its goods, as the part of the orders leaves them: a discount is a line of its own */
+    private function saleInOdoo(int $goods, int $quantity, string $price, string $discount): array
     {
         $odoo = app(OdooClient::class);
         $taxes = app(ReadsOdoo::class)->has($this->scope, 'sale.order.line', ['tax_ids']) ? 'tax_ids' : 'tax_id';
@@ -210,7 +210,10 @@ class TheDocumentsStandInEveryReleaseTest extends TestCase
         $of = ['allowed_company_ids' => [$this->scope->companyId]];
         $odoo->change($account, 'sale.order', 'create', [], [
             'partner_id' => $this->lab['partners']['customer'], 'company_id' => $this->scope->companyId, 'client_order_ref' => $reference = 'DOC-' . bin2hex(random_bytes(6)),
-            'order_line' => [[0, 0, ['product_id' => $goods, 'product_uom_qty' => $quantity, 'price_unit' => $price, $taxes => [[6, 0, [$this->lab['taxes']['north.sale.excluded']]]]]]],
+            'order_line' => array_map(
+                fn (array $line): array => [0, 0, $line + [$taxes => [[6, 0, [$this->lab['taxes']['north.sale.excluded']]]]]],
+                [['product_id' => $goods, 'product_uom_qty' => $quantity, 'price_unit' => $price], ['product_id' => $this->lab['products']['shipping'], 'product_uom_qty' => 1, 'price_unit' => $discount]],
+            ),
         ], $of);
         $sale = $this->there('sale.order', [['client_order_ref', '=', $reference]], ['order_line'])[0];
         $odoo->change($account, 'sale.order', 'action_confirm', [$sale->ref->id], [], $of);

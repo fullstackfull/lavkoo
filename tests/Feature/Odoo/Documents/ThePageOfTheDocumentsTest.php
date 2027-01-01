@@ -4,7 +4,6 @@ namespace Tests\Feature\Odoo\Documents;
 
 use App\Enums\Odoo\OdooDomain;
 use App\Http\Middleware\ModulePermissionMiddleware;
-use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\Admin;
 use App\Models\AuditLog;
 use App\Models\OdooDocument;
@@ -15,9 +14,6 @@ use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Documents\Desk\DocumentWords;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
-use App\Services\Staff\StaffCountryScope;
-use Closure;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use ReflectionClass;
@@ -107,6 +103,7 @@ class ThePageOfTheDocumentsTest extends AdminPagesTestCase
     public function test_an_employee_of_one_country_sees_no_document_of_another(): void
     {
         $this->document(['ref_id' => '100', 'number' => 'OURS/1', 'state' => 'posted', 'storefront_country' => 'SA']);
+        $ours = $this->document(['ref_id' => '101', 'state' => 'waiting', 'reason' => DocumentWaits::NO_JOURNAL]);
         $theirs = $this->document(['ref_id' => '200', 'number' => 'THEIRS/1', 'state' => 'posted', 'storefront_country' => 'KW', 'legal_entity_id' => 2, 'odoo_model' => 'account.move', 'odoo_id' => 57]);
         $this->setting(OdooDomain::Invoicing, 'copies', true);
         (require database_path('migrations/2026_11_25_100000_add_storefront_country_to_products.php'))->up();
@@ -117,21 +114,12 @@ class ThePageOfTheDocumentsTest extends AdminPagesTestCase
         $this->switchStaffScopesOn();
         $this->giveCountries(adminId: self::RESTRICTED, countries: ['SA']);
         $this->actingAs(Admin::query()->findOrFail(self::RESTRICTED), 'admin');
-        $this->get(route('admin.accounting.odoo.documents.index'))->assertNotFound();
-
-        // The shared guard lets nobody restricted in until it knows the page. The page holds by itself as well.
-        $this->app->instance(ScopeIntegrationsToStaffCountries::class, new class {
-            public function handle(Request $request, Closure $next): mixed
-            {
-                app(StaffCountryScope::class)->bind($request, $request->user('admin'));
-
-                return $next($request);
-            }
-        });
         $this->get(route('admin.accounting.odoo.documents.index'))->assertOk()->assertSee('OURS/1')->assertDontSee('THEIRS/1');
         $this->post(route('admin.accounting.odoo.documents.copy', $theirs))->assertNotFound();
         $this->post(route('admin.accounting.odoo.documents.ask-again', $theirs))->assertNotFound();
         $this->assertSame(0, DB::table('odoo_events')->count());
+        $this->post(route('admin.accounting.odoo.documents.ask-again', $ours))->assertRedirect();
+        $this->assertGreaterThan(0, DB::table('odoo_events')->count());
     }
 
     public function test_a_copy_is_the_paper_of_odoo_and_is_given_only_where_it_was_allowed(): void

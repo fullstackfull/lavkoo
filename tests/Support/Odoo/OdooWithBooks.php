@@ -30,6 +30,7 @@ final class OdooWithBooks extends OdooInMemory
             'account.move.line' => $always + $plain('char', 'name') + $plain('float', 'quantity', 'price_unit') + $plain('monetary', 'amount_residual_currency') + $plain('boolean', 'reconciled')
                 + $plain('selection', 'account_type', 'parent_state') + $link('product.product', 'product_id') + $link('account.payment', 'payment_id')
                 + ['tax_ids' => ['type' => 'many2many', 'relation' => 'account.tax'], 'sale_line_ids' => ['type' => 'many2many', 'relation' => 'sale.order.line']],
+            'sale.order.line' => $always + $plain('char', 'name') + $plain('float', 'price_unit', 'product_uom_qty') + $link('sale.order', 'order_id'),
             'account.payment' => $always + $plain('char', 'name', $isSeventeen ? 'ref' : 'memo') + $plain('selection', 'state', 'payment_type', 'partner_type') + $plain('monetary', 'amount')
                 + $plain('date', 'date') + $plain('boolean', 'is_reconciled') + $link('res.partner', 'partner_id') + $link('res.currency', 'currency_id') + $link('account.journal', 'journal_id')
                 + $link('account.payment.method.line', 'payment_method_line_id') + $link('account.move', 'move_id'),

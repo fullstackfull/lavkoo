@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\Accounting\OdooConnectionController;
 use App\Http\Controllers\Admin\Accounting\OdooMappingController;
 use App\Http\Controllers\Admin\Accounting\OdooOutboxController;
 use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
+use App\Http\Controllers\Admin\Odoo\Documents\OdooDocumentController;
 use App\Http\Controllers\Admin\Odoo\StockAndOrders\SaleSettingsController;
 use App\Http\Controllers\Admin\Odoo\StockAndOrders\SetAsideController;
 use App\Http\Controllers\Admin\Odoo\StockAndOrders\ShelfController;
@@ -327,6 +328,12 @@ final class StaffIntegrationRoutes
             'choose' => ['odoo_scope.input:scope', 'odoo_question.route:question'],
             'lookAgain' => ['odoo_scope.input:scope', 'odoo_question.route:question'],
         ],
+        // A document is judged by the company it was written for; the list is narrowed where its model is read.
+        OdooDocumentController::class => [
+            'index' => ['list'],
+            'askAgain' => ['odoo_document.route:document'],
+            'copy' => ['odoo_document.route:document'],
+        ],
         // The centre of the shops and Odoo decides for the whole installation: a connection carries every market, a stop holds all of them, and a row of the trail names
         // none, so whoever is restricted to some countries does not reach it.
         OdooCentreController::class => ['index' => ['unavailable'], 'turn' => ['unavailable'], 'settle' => ['unavailable'], 'stop' => ['unavailable'], 'lift' => ['unavailable'], 'trail' => ['unavailable']],
@@ -429,6 +436,7 @@ final class StaffIntegrationRoutes
             'company' => self::marketOfACompany(companyId: $id[0]),
             'odoo_mapping' => self::companyOfARow(table: 'odoo_account_mappings', rowId: $id[0]),
             'odoo_posting' => self::companyOfARow(table: 'odoo_posting_queue', rowId: $id[0]),
+            'odoo_document' => self::companyOfARow(table: 'odoo_documents', rowId: $id[0]),
             'odoo_scope' => self::companyOfARow(table: 'odoo_scopes', rowId: $id[0]),
             'odoo_question' => self::companyOfARow(table: 'odoo_scopes', rowId: (int) TradeQuestion::whereKey($id[0])->value('scope_id')),
             default => null,
