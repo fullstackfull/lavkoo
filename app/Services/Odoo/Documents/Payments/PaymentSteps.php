@@ -10,6 +10,7 @@ use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
+use App\Services\Odoo\Documents\Data\Movement;
 use App\Services\Odoo\Documents\DocumentStep;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\Invoicing\InvoiceSteps;
@@ -25,7 +26,7 @@ class PaymentSteps
 
     public const GIVEN = 'outbound';
 
-    private const FIELDS = ['name', 'state', 'payment_type', 'partner_id', 'currency_id', 'company_id', 'amount', 'date', 'move_id', 'is_reconciled'];
+    public const FIELDS = ['name', 'state', 'payment_type', 'partner_id', 'currency_id', 'company_id', 'amount', 'date', 'move_id', 'is_reconciled'];
 
     /** 17 keeps the reference in `ref`, 18 and 19 in `memo`. */
     private const MAY_FILL = ['payment_type', 'partner_type', 'partner_id', 'amount', 'currency_id', 'date', 'journal_id', 'payment_method_line_id', 'memo', 'ref'];
@@ -38,26 +39,27 @@ class PaymentSteps
     {
     }
 
-    public function create(string $name, OdooScope $scope, LocalRef $of, string $type, int $partnerId, Money $amount, string $currency, int $currencyId, string $day, string $way): DocumentStep
+    public function create(OdooScope $scope, Movement $movement, int $currencyId): DocumentStep
     {
-        $reference = $this->references->referenceOf($scope, $of);
+        [$type, $partnerId, $amount, $way] = [$movement->type, $movement->partnerId, $movement->amount, $movement->way];
+        $reference = $this->references->referenceOf($scope, $movement->of);
         $field = $this->odoo->has($scope, self::MODEL, ['memo']) ? 'memo' : 'ref';
         $methodLine = (int) $this->setting(scope: $scope, type: $type, name: 'method_line', way: $way);
 
         return new DocumentStep(
-            name: $name,
+            name: $movement->create,
             domain: OdooDomain::Payments,
             model: self::MODEL,
             method: 'create',
-            of: $of,
+            of: $movement->of,
             mayFill: self::MAY_FILL,
             values: [
                 'payment_type' => $type,
-                'partner_type' => 'customer',
+                'partner_type' => $movement->partnerType,
                 'partner_id' => $partnerId,
                 'amount' => (string) $amount,
                 'currency_id' => $currencyId,
-                'date' => $day,
+                'date' => $movement->day,
                 'journal_id' => $this->journal(scope: $scope, type: $type, way: $way),
                 $field => $reference,
             ] + ($methodLine > 0 ? ['payment_method_line_id' => $methodLine] : []),
@@ -68,15 +70,17 @@ class PaymentSteps
                 && OdooAnswer::money(record: $found, field: 'amount')?->equals($amount) === true,
             comparedBy: [],
             amount: $amount,
-            currency: $currency,
+            currency: $movement->currency,
         );
     }
 
     /** The amount is the version of a posting, so an approval that was given for one amount never posts another. */
-    public function post(string $name, OdooScope $scope, LocalRef $of, RemoteRecord $draft, Money $amount, string $currency): DocumentStep
+    public function post(OdooScope $scope, Movement $movement, RemoteRecord $draft): DocumentStep
     {
+        [$of, $amount, $currency] = [$movement->of, $movement->amount, $movement->currency];
+
         return new DocumentStep(
-            name: $name,
+            name: $movement->post,
             domain: OdooDomain::Payments,
             model: self::MODEL,
             method: 'action_post',
@@ -90,7 +94,7 @@ class PaymentSteps
             amount: $amount,
             currency: $currency,
             on: $draft->ref,
-            approval: $this->policies->setting($scope, OdooDomain::Payments, 'post_without_asking') === true ? null : $name,
+            approval: $this->policies->setting($scope, OdooDomain::Payments, 'post_without_asking') === true ? null : $movement->post,
         );
     }
 
@@ -138,6 +142,37 @@ class PaymentSteps
         );
     }
 
+    /** Sets money that came in against money that went out of the same customer, which is how a top-up becomes the balance of a wallet. Null where that is done. */
+    public function matchTwo(string $name, OdooScope $scope, LocalRef $of, RemoteRecord $taken, RemoteRecord $given, Money $amount, string $currency): ?DocumentStep
+    {
+        $entry = OdooAnswer::id(record: $given, field: 'move_id') ?? throw new DocumentWaits(reason: DocumentWaits::NO_OPEN_LINE_THERE, about: (string) $given->ref->id);
+        $isMatched = [['id', '=', $entry], ['line_ids.matched_credit_ids.credit_move_id.payment_id', '=', $taken->ref->id]];
+        if ($this->odoo->count($scope, InvoiceSteps::MODEL, $isMatched) > 0) {
+            return null;
+        }
+        foreach ([$taken, $given] as $one) {
+            if (OdooAnswer::money(record: $this->openLineOf(scope: $scope, payment: $one), field: 'amount_residual_currency')?->abs()->equals($amount) !== true) {
+                throw new DocumentWaits(reason: DocumentWaits::SHARE_IS_ANOTHER, about: (string) $one->ref->id);
+            }
+        }
+
+        return new DocumentStep(
+            name: $name,
+            domain: OdooDomain::Payments,
+            model: InvoiceSteps::MODEL,
+            method: 'js_assign_outstanding_line',
+            of: $of,
+            mayFill: ['line_id'],
+            values: ['line_id' => $this->openLineOf(scope: $scope, payment: $taken)->ref->id],
+            foundBy: $isMatched,
+            isThis: static fn (RemoteRecord $found): bool => $found->ref->id === $entry,
+            comparedBy: [],
+            amount: $amount,
+            currency: $currency,
+            on: new RemoteRef(model: InvoiceSteps::MODEL, id: $entry),
+        );
+    }
+
     public function read(OdooScope $scope, RemoteRef $payment): ?RemoteRecord
     {
         return $this->odoo->one($scope, $payment, self::FIELDS);
@@ -151,7 +186,7 @@ class PaymentSteps
     /** From 18 on a payment whose journal has no account for money on its way writes no entry, and then there is no line to set against anything. */
     private function openLineOf(OdooScope $scope, RemoteRecord $payment): RemoteRecord
     {
-        $where = [['payment_id', '=', $payment->ref->id], ['account_type', '=', 'asset_receivable'], ['parent_state', '=', 'posted'], ['reconciled', '=', false]];
+        $where = [['payment_id', '=', $payment->ref->id], ['account_type', 'in', ['asset_receivable', 'liability_payable']], ['parent_state', '=', 'posted'], ['reconciled', '=', false]];
         foreach ($this->odoo->all($scope, 'account.move.line', $where, ['amount_residual_currency', 'payment_id']) as $line) {
             return $line;
         }

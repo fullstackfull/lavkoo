@@ -107,9 +107,10 @@ final class OdooWithBooks extends OdooInMemory
     private function postAPayment(int $id): bool
     {
         $payment = $this->records['account.payment'][$id];
-        $this->put('account.payment', ['state' => $this->isSeventeen ? 'posted' : 'in_process', 'name' => "PAY/{$id}"], $id);
+        $entry = parent::put('account.move', ['move_type' => 'entry', 'state' => 'posted', 'name' => "PAY/{$id}", 'company_id' => 1, 'amount_total' => $payment['amount'], 'amount_residual' => 0.0]);
+        $this->put('account.payment', ['state' => $this->isSeventeen ? 'posted' : 'in_process', 'name' => "PAY/{$id}", 'move_id' => $entry], $id);
         parent::put('account.move.line', [
-            'payment_id' => $id, 'company_id' => 1, 'account_type' => 'asset_receivable', 'parent_state' => 'posted', 'reconciled' => false,
+            'payment_id' => $id, 'company_id' => 1, 'account_type' => $payment['partner_type'] === 'supplier' ? 'liability_payable' : 'asset_receivable', 'parent_state' => 'posted', 'reconciled' => false,
             'amount_residual_currency' => $payment['payment_type'] === 'inbound' ? -$payment['amount'] : $payment['amount'],
         ]);
 
@@ -120,14 +121,33 @@ final class OdooWithBooks extends OdooInMemory
     {
         $item = $this->records['account.move.line'][$line];
         $isTaken = $item['amount_residual_currency'] < 0;
-        $both = min(abs($item['amount_residual_currency']), $this->records['account.move'][$move]['amount_residual']);
-        $this->lower('account.move', $move, 'amount_residual', $both);
+        $other = $this->lineOfTheEntry($move);
+        if ($other === null) {
+            $both = min(abs($item['amount_residual_currency']), $this->records['account.move'][$move]['amount_residual']);
+            $this->lower('account.move', $move, 'amount_residual', $both);
+        } else {
+            $open = $this->records['account.move.line'][$other]['amount_residual_currency'];
+            $both = min(abs($item['amount_residual_currency']), abs($open));
+            $this->lower('account.move.line', $other, 'amount_residual_currency', $open < 0 ? -$both : $both);
+        }
         $this->lower('account.move.line', $line, 'amount_residual_currency', $isTaken ? -$both : $both);
         $this->put('account.move.line', ['reconciled' => $this->records['account.move.line'][$line]['amount_residual_currency'] == 0], $line);
         // The last payment alone: the memory compares one value with one value.
         $this->put('account.move', [$isTaken ? 'line_ids.matched_credit_ids.credit_move_id.payment_id' : 'line_ids.matched_debit_ids.debit_move_id.payment_id' => $item['payment_id']], $move);
 
         return true;
+    }
+
+    /** The open line of a payment whose own entry this is, or null where the entry is an invoice or a note. */
+    private function lineOfTheEntry(int $move): ?int
+    {
+        foreach ($this->records['account.move'][$move]['move_type'] === 'entry' ? $this->records['account.payment'] : [] as $id => $payment) {
+            if ($payment['move_id'] === $move) {
+                return array_search($id, array_map(static fn (array $line): int => $line['payment_id'], $this->records['account.move.line']), true) ?: null;
+            }
+        }
+
+        return null;
     }
 
     private function lower(string $model, int $id, string $field, float $by): void

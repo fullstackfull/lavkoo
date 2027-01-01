@@ -12,10 +12,16 @@ use App\Models\RefundTransaction;
 use App\Services\Odoo\Documents\Contracts\SaysTheTaxOfALine;
 use App\Services\Odoo\Documents\Corrections\TellsCreditNotes;
 use App\Services\Odoo\Documents\DocumentWrites;
+use App\Services\Odoo\Documents\Dues\TellsDues;
+use App\Services\Odoo\Documents\Dues\TellsPayouts;
+use App\Services\Odoo\Documents\Hearing\HearsInvoices;
+use App\Services\Odoo\Documents\Hearing\HearsPayments;
 use App\Services\Odoo\Documents\Invoicing\NoTaxIsDecided;
 use App\Services\Odoo\Documents\Invoicing\TellsInvoices;
+use App\Services\Odoo\Documents\Matching\OrdersToMatch;
 use App\Services\Odoo\Documents\Payments\TellsPayments;
 use App\Services\Odoo\Documents\Payments\TellsRefunds;
+use App\Services\Odoo\Documents\Payments\TellsTopUps;
 use App\Services\Odoo\Documents\Recording\RecordsMoney;
 use App\Services\Odoo\Documents\Register\DocumentEvents;
 use App\Services\Odoo\Documents\Register\EventsOfTheOtherParts;
@@ -32,8 +38,10 @@ class DocumentsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->tag([DocumentEvents::class], 'odoo.financial_events');
-        $this->app->tag([TellsInvoices::class, TellsCreditNotes::class, TellsPayments::class, TellsRefunds::class], 'odoo.tells');
+        $this->app->tag([TellsInvoices::class, TellsCreditNotes::class, TellsPayments::class, TellsRefunds::class, TellsTopUps::class, TellsDues::class, TellsPayouts::class], 'odoo.tells');
         $this->app->tag([DocumentWrites::class], 'odoo.writes');
+        $this->app->tag([HearsInvoices::class, HearsPayments::class], 'odoo.hears');
+        $this->app->tag([OrdersToMatch::class], 'odoo.matching');
         $this->app->bindIf(SaysTheTaxOfALine::class, NoTaxIsDecided::class);
         $this->app->bind(FinancialEventRegister::class, static fn (Application $app): FinancialEventRegister => new FinancialEventRegister(
             declared: $app->tagged('odoo.financial_events'),

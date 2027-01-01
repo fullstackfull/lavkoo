@@ -7,21 +7,23 @@ The register of every event that moves money is [financial-events.md](financial-
 | Piece | State |
 |---|---|
 | Register of financial events, its guard and its page | built |
-| Ten writes, each a switch of its own in the policy of the engine, off for every scope | built, no page yet |
+| Twenty writes, each a switch of its own in the policy of the engine, off for every scope | built, no page yet |
 | Book of documents (`odoo_documents`): where each stands and why one waits | built |
 | Who issues the official invoice, per market | built, asked of the scope's policy |
 | Invoice as a draft, and its posting | passed on the simulator (JSON-2, and XML-RPC of 17) |
 | Credit note for each time money went back, apart from goods and from money | passed on the simulator |
 | Payment: once for all the orders it paid for, posted, set against each invoice | passed on the simulator |
 | Refund: after it was carried out, set against its note | passed on the simulator |
-| The shop records the events (`order.paid`, `order.delivered`, `order.cancelled`, `refund.given`, `payment.captured`) | next; until then nothing is told |
-| Wallet top-up | next |
+| The shop notes the money of an order in the transaction that moves it, and an hourly run (`odoo:note-money`) finds what was missed | built |
+| Wallet top-up: money in, and the same amount owed to the customer | passed on the simulator |
+| Commission invoice of a seller, bill of a creator, payouts of both | passed on the simulator |
+| State, number and open amount coming back; nothing follows from them here | passed on the simulator |
+| Rows to match: invoice, notes, payments and refunds of each order, both sides | passed on the simulator |
 | Till sessions | next |
-| Dues of sellers and creators from their own ledgers | next |
-| State, number, open amount and permitted copy coming back | next |
+| Panel page, permitted copy of an invoice | next |
 | Coverage table per shop, guide to accounts and journals | next |
 
-Nothing here is switched on, and nothing records an event yet, so nothing calls Odoo. Not verified on a real Odoo.
+Nothing here is switched on. Not verified on a real Odoo.
 
 ## What was found
 
@@ -42,8 +44,12 @@ Nothing here is switched on, and nothing records an event yet, so nothing calls 
 - A tax the tax part decided that is not the tax the customer was charged stops the invoice.
 - Posting asks a person unless the scope says otherwise.
 - The day of an invoice is the day in the market of the shop, not on the server.
-- The dues of sellers and creators are told from an approved settlement or statement, not entry by entry.
-
+- The dues of sellers and creators are told from an approved settlement or statement, not entry by entry. The commission of a seller is the invoice the shop issued; the earnings of a seller are held until question 1 is answered.
+- A payout to a seller is a payment to them that is set against nothing, for the bill it would settle is held. The payment of a creator is set against the bill of their statement.
+- A top-up is two payments, for Odoo lets a payment stand only against what a partner owes. The bonus is not in it.
+- What is heard from Odoo is the documents tied here, and no others in the same books. A settled one is followed for 180 days.
+- A refund gives two rows to match: the note and the money.
+- A failure of the noting never stops the sale; a deadlock does, for the whole transaction has to run again.
 - A credit note states the tax that is the part of the tax of the line which the amount is of the line, rounded for that note alone, for Odoo rounds each note by itself. Several notes of one line may so come to a unit more or less of tax than the line had.
 - A credit note lowers the quantity invoiced on the sales order, as the reversal of Odoo does.
 - An order edited after its invoice was posted waits for a person. No note is guessed.
@@ -64,7 +70,10 @@ In the settings of its policies. What is missing keeps the document waiting with
 | returns | `credit_note_journal` | left out, it is the journal of sales |
 | payments | `journal.<way>`, `refund_journal.<way>` | the clearing journal of each way of paying; a refund leaves the journal it came into unless another is named |
 | payments | `method_line.<way>`, `refund_method_line.<way>` | optional |
-| all three | `post_without_asking` | only `true` posts without a person |
+| payments | `journal.seller_payout`, `journal.creator_payout` | the journals payouts leave from |
+| commissions | `commission_journal`, `commission_product`, `commission_taxes` | the last is a list of taxes, or `none` |
+| commissions | `creator_journal`, `creator_product`, `creator_taxes` | the same for the bills of creators |
+| all four | `post_without_asking` | only `true` posts without a person |
 
 Two things Odoo itself needs:
 
@@ -89,10 +98,10 @@ This part does not edit those lists. Until they have these lines, the guards nam
 |---|---|
 | `EveryServiceClassIsReachedBySomethingTest` and the lists of the engine | see [engine.md](engine.md) |
 | `ACompanyIsWrittenFromItsCountryTest::SOURCES` | `State/DocumentBook.php`: the company of the scope the document is written for |
-| the same, `READS_ONLY` | `app/Models/OdooDocument.php`, `Invoicing/PaidOrderReader.php`, `Invoicing/TellsInvoices.php`, `Data/PaidOrder.php`: they read the company of the order |
+| the same, `READS_ONLY` | `app/Models/OdooDocument.php`, `Invoicing/PaidOrderReader.php`, `Invoicing/TellsInvoices.php`, `Data/PaidOrder.php`, `Data/Due.php`, `Dues/DuesOfTheShop.php`, `Dues/TellsDues.php`, `Dues/TellsPayouts.php`, `Payments/TellsTopUps.php`, `Recording/*`: they read the company of the record |
 | `docs/gcc/table-ownership.json` | `odoo_documents`: scope `legal_entity`, by `legal_entity_id`, the company of the scope; also owned by `scope_id` |
 | `PersonalColumns` | `odoo_documents.reason`, `odoo_documents.reason_about`: a fixed word and the number of a record, never words of a person |
-| the list of readers of the storefront key and `storefront-key-stored-readings.php` | `DayOfAMarket.php` (of 1: the clock of the shop), `Invoicing/PaidOrderReader.php` (read 1: the shop of the order), `State/DocumentBook.php` (row 1: the shop of the scope) |
+| the list of readers of the storefront key and `storefront-key-stored-readings.php` | `DayOfAMarket.php` (of 1: the clock of the shop), `Invoicing/PaidOrderReader.php` (read 1: the shop of the order), `State/DocumentBook.php` (row 1: the shop of the scope), `Matching/OrdersToMatch.php`, `Recording/RecordsMoney.php`, `Recording/RecordsDues.php` (read: the shop of the record). The guard prints the counts |
 | `HarnessMoneyColumnsMatchProductionTest::UNREADABLE` | `tests/Support/BuildsOdooDocuments.php`, 1: the tables come from `whole-shop-structure.json`; an amount is decimal(30,12) |
 | the chunks, the strict mode and the real engine of the gate | `tests/Feature/Odoo` |
 
@@ -102,4 +111,4 @@ Nothing taken yet.
 
 ## First step for whoever goes on
 
-Record the events in the transactions of the shop, beginning where `WhatAPaymentCovered` writes a share. The names a teller hears stand in its `HEARS`.
+Run the documents against a real test Odoo with `scripts/odoo-lab/lab.sh`, then the till sessions.

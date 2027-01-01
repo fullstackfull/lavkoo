@@ -61,7 +61,7 @@ class TellsInvoices implements TellsOdoo
 
     public function steps(OdooScope $scope, ShopEvent $event): iterable
     {
-        if (!$this->writes->isOpen(name: DocumentWrites::CREATE_INVOICE, scope: $scope)) {
+        if ($event->of->type !== 'order' || !$this->writes->isOpen(name: DocumentWrites::CREATE_INVOICE, scope: $scope)) {
             return;
         }
 

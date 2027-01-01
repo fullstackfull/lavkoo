@@ -5,19 +5,24 @@ namespace App\Services\Odoo\Documents\Payments;
 use App\Enums\Odoo\DocumentKind;
 use App\Enums\Odoo\DocumentState;
 use App\Enums\Odoo\OdooDomain;
+use App\Models\OdooDocument;
 use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
+use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
+use App\Services\Odoo\Documents\Data\Movement;
 use App\Services\Odoo\Documents\Data\PaidOrder;
 use App\Services\Odoo\Documents\DayOfAMarket;
+use App\Services\Odoo\Documents\DocumentStep;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Invoicing\CustomerThere;
 use App\Services\Odoo\Documents\Invoicing\InvoiceSteps;
 use App\Services\Odoo\Documents\State\DocumentBook;
 use App\Services\OperationalCosts\Support\Money;
+use Generator;
 
 /** The way of one payment, in or out: made once, posted, and set against its document as soon as that is posted. */
 class WritesPaymentsDown
@@ -44,37 +49,25 @@ class WritesPaymentsDown
             ? [DocumentKind::Payment, DocumentWrites::CREATE_PAYMENT, DocumentWrites::POST_PAYMENT, DocumentWrites::MATCH_PAYMENT]
             : [DocumentKind::Refund, DocumentWrites::CREATE_REFUND, DocumentWrites::POST_REFUND, DocumentWrites::MATCH_REFUND];
         $day = DayOfAMarket::of(moment: $moment, country: $order->country);
-        $startsOn = $this->policies->startsOn($scope, OdooDomain::Payments);
-        if ($startsOn === null || $day < $startsOn) {
+        if (!$this->isSince(scope: $scope, day: $day)) {
             return;
         }
 
         try {
-            $ref = $this->links->remoteOf($scope, $of, PaymentSteps::MODEL);
-            if ($ref === null) {
-                yield $this->steps->create(
-                    name: $create,
-                    scope: $scope,
-                    of: $of,
-                    type: $type,
-                    partnerId: $this->customers->of(scope: $scope, customerId: $order->customerId),
-                    amount: $amount,
-                    currency: $order->currency,
-                    currencyId: $this->documents->currency(scope: $scope, code: $order->currency),
-                    day: $day,
-                    way: $way,
-                );
-                $ref = $this->links->remoteOf($scope, $of, PaymentSteps::MODEL);
-            }
-            $payment = $ref === null ? null : $this->steps->read(scope: $scope, payment: $ref);
+            $payment = yield from $this->writeDown(scope: $scope, movement: new Movement(
+                of: $of,
+                kind: $kind,
+                type: $type,
+                partnerId: $this->customers->of(scope: $scope, customerId: $order->customerId),
+                amount: $amount,
+                currency: $order->currency,
+                way: $way,
+                day: $day,
+                create: $create,
+                post: $post,
+                orderId: $order->id,
+            ));
             if ($payment === null) {
-                return;
-            }
-            if ($this->book->saw(scope: $scope, kind: $kind, of: $of, there: $payment, told: $amount, orderId: $order->id)->state === DocumentState::Draft && $this->writes->isOpen(name: $post, scope: $scope)) {
-                yield $this->steps->post(name: $post, scope: $scope, of: $of, draft: $payment, amount: $amount, currency: $order->currency);
-                $payment = $this->steps->read(scope: $scope, payment: $ref);
-            }
-            if ($payment === null || $this->book->saw(scope: $scope, kind: $kind, of: $of, there: $payment, told: $amount, orderId: $order->id)->state !== DocumentState::Posted) {
                 return;
             }
 
@@ -102,5 +95,37 @@ class WritesPaymentsDown
         } catch (DocumentWaits $because) {
             $this->book->waits(scope: $scope, kind: $kind, of: $of, because: $because, orderId: $order->id);
         }
+    }
+
+    public function isSince(OdooScope $scope, string $day): bool
+    {
+        $startsOn = $this->policies->startsOn($scope, OdooDomain::Payments);
+
+        return $startsOn !== null && $day >= $startsOn;
+    }
+
+    /**
+     * Made once and posted, each where its own switch is open.
+     *
+     * @return Generator<int, DocumentStep, mixed, ?RemoteRecord> the payment as it stands in Odoo, once it is posted there
+     */
+    public function writeDown(OdooScope $scope, Movement $movement): Generator
+    {
+        $saw = fn (RemoteRecord $there): OdooDocument => $this->book->saw(scope: $scope, kind: $movement->kind, of: $movement->of, there: $there, told: $movement->amount, orderId: $movement->orderId);
+        $ref = $this->links->remoteOf($scope, $movement->of, PaymentSteps::MODEL);
+        if ($ref === null) {
+            yield $this->steps->create(scope: $scope, movement: $movement, currencyId: $this->documents->currency(scope: $scope, code: $movement->currency));
+            $ref = $this->links->remoteOf($scope, $movement->of, PaymentSteps::MODEL);
+        }
+        $payment = $ref === null ? null : $this->steps->read(scope: $scope, payment: $ref);
+        if ($payment === null) {
+            return null;
+        }
+        if ($saw($payment)->state === DocumentState::Draft && $this->writes->isOpen(name: $movement->post, scope: $scope)) {
+            yield $this->steps->post(scope: $scope, movement: $movement, draft: $payment);
+            $payment = $this->steps->read(scope: $scope, payment: $ref);
+        }
+
+        return $payment !== null && $saw($payment)->state === DocumentState::Posted ? $payment : null;
     }
 }

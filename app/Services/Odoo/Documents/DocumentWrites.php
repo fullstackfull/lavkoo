@@ -21,6 +21,16 @@ class DocumentWrites implements DeclaresOdooWrites
     public const CREATE_REFUND = 'payments.create_refund';
     public const POST_REFUND = 'payments.post_refund';
     public const MATCH_REFUND = 'payments.match_refund';
+    public const CREATE_TOP_UP = 'payments.create_top_up';
+    public const POST_TOP_UP = 'payments.post_top_up';
+    public const MATCH_TOP_UP = 'payments.match_top_up';
+    public const CREATE_PAYOUT = 'payments.create_payout';
+    public const POST_PAYOUT = 'payments.post_payout';
+    public const MATCH_PAYOUT = 'payments.match_payout';
+    public const CREATE_COMMISSION_INVOICE = 'commissions.create_commission_invoice';
+    public const POST_COMMISSION_INVOICE = 'commissions.post_commission_invoice';
+    public const CREATE_CREATOR_BILL = 'commissions.create_creator_bill';
+    public const POST_CREATOR_BILL = 'commissions.post_creator_bill';
 
     private const MOVE = 'account.move';
 
@@ -43,6 +53,16 @@ class DocumentWrites implements DeclaresOdooWrites
             self::own(name: self::CREATE_REFUND, domain: OdooDomain::Payments, model: self::PAYMENT, method: 'create'),
             self::own(name: self::POST_REFUND, domain: OdooDomain::Payments, model: self::PAYMENT, method: 'action_post'),
             self::own(name: self::MATCH_REFUND, domain: OdooDomain::Payments, model: self::MOVE, method: 'js_assign_outstanding_line'),
+            self::own(name: self::CREATE_TOP_UP, domain: OdooDomain::Payments, model: self::PAYMENT, method: 'create'),
+            self::own(name: self::POST_TOP_UP, domain: OdooDomain::Payments, model: self::PAYMENT, method: 'action_post'),
+            self::own(name: self::MATCH_TOP_UP, domain: OdooDomain::Payments, model: self::MOVE, method: 'js_assign_outstanding_line'),
+            self::own(name: self::CREATE_PAYOUT, domain: OdooDomain::Payments, model: self::PAYMENT, method: 'create'),
+            self::own(name: self::POST_PAYOUT, domain: OdooDomain::Payments, model: self::PAYMENT, method: 'action_post'),
+            self::own(name: self::MATCH_PAYOUT, domain: OdooDomain::Payments, model: self::MOVE, method: 'js_assign_outstanding_line'),
+            self::own(name: self::CREATE_COMMISSION_INVOICE, domain: OdooDomain::Commissions, model: self::MOVE, method: 'create'),
+            self::own(name: self::POST_COMMISSION_INVOICE, domain: OdooDomain::Commissions, model: self::MOVE, method: 'action_post'),
+            self::own(name: self::CREATE_CREATOR_BILL, domain: OdooDomain::Commissions, model: self::MOVE, method: 'create'),
+            self::own(name: self::POST_CREATOR_BILL, domain: OdooDomain::Commissions, model: self::MOVE, method: 'action_post'),
         ];
     }
 

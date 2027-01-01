@@ -298,7 +298,7 @@ final class DocumentEvents implements DeclaresFinancialEvents, StatesFactsOfEven
 
         return [
             new EventRow(...$ofTheWallet, code: 'wallet.top_up', domain: Domain::Payments, source: 'wallet_top_ups', decision: Decision::CreatesADocument, odooModel: 'account.payment',
-                why: 'Money in, and the same amount owed to the customer: a payment whose other side is the account of wallets. It is no sale. The sale is the order the wallet pays later, so the amount is earned once.',
+                why: 'Money in, and the same amount owed to the customer. Odoo lets a payment stand only against what a partner owes, so it is two: one into the journal of the gateway and one out of it into the journal of wallets, set against each other. It is no sale. The sale is the order the wallet pays later, so the amount is earned once.',
                 dates: 'the day it was credited', takenBackBy: 'an approved correction'),
             new EventRow(...$ofTheWallet, code: 'wallet.top_up_bonus', domain: Domain::Payments, source: 'wallet_transactions', decision: Decision::HeldWithAReason, odooModel: 'account.move',
                 why: '`admin_bonus`: money nobody paid. Whether it is a cost of marketing when given or a discount when spent is accounting policy.',
@@ -341,7 +341,7 @@ final class DocumentEvents implements DeclaresFinancialEvents, StatesFactsOfEven
                 why: '`order_earning`: owed to the seller for goods that were theirs. As agent it is a debt from the sale on; as principal it is the purchase of the goods. The policy of the scope decides, and then the approved settlement is told once and not each entry.',
                 dates: $day, takenBackBy: '`seller.refund`'),
             new EventRow(...$ofTheLedger, code: 'seller.commission', decision: Decision::CreatesADocument, odooModel: 'account.move',
-                why: '`commission_charge`, less `return_adjustment`: what the platform earned. Told from the approved settlement, as its commission invoice (`legal_entity_commission_invoices`) where one was issued. It is the figure of the ledger and is never worked out again from the order.',
+                why: '`commission_charge`, less `return_adjustment`: what the platform earned. Told as the commission invoice of an approved settlement (`legal_entity_commission_invoices`). Where none was issued nothing is told. It is the figure of the ledger and is never worked out again from the order.',
                 dates: 'the day the settlement was approved', takenBackBy: 'a credit note of the same series'),
             new EventRow(...$ofTheLedger, code: 'seller.refund', decision: Decision::HeldWithAReason, odooModel: 'account.move',
                 why: '`refund`: the seller gives the earning of returned goods back. It is in the settlement with the earnings and follows their decision.',
@@ -358,8 +358,8 @@ final class DocumentEvents implements DeclaresFinancialEvents, StatesFactsOfEven
             new EventRow(...$ofTheLedger, code: 'seller.fee_or_adjustment', decision: Decision::HeldWithAReason, odooModel: 'account.move',
                 why: '`shipping_fee`, `penalty`, `bonus` and `manual_adjustment`. The first three have a name and no writer today. An adjustment that only lets a payout go again (`payout_release`, `payout_failed`) is not told at all, any other waits for a person who names it.',
                 dates: $day, takenBackBy: 'an entry with the other sign'),
-            new EventRow(...$ofTheLedger, code: 'seller.settlement', decision: Decision::CreatesADocument, odooModel: 'account.move',
-                why: 'An approved `vendor_settlements`: the claimed entries as one document per seller, company and currency. An entry belongs to one settlement, so it is told once. What nobody settled yet is shown as open.',
+            new EventRow(...$ofTheLedger, code: 'seller.settlement', decision: Decision::TiesToADocument, odooModel: 'account.move',
+                why: 'An approved `vendor_settlements` is the day its commission invoice is told, and that invoice is the document (`seller.commission`). The earnings in it are held with `seller.earning`. An entry belongs to one settlement, so it is told once. What nobody settled yet is shown as open.',
                 dates: '`approved_at`, for the period it names', takenBackBy: 'a reversal; an approved settlement is frozen'),
             new EventRow(...$ofTheLedger, code: 'seller.payout', decision: Decision::CreatesADocument, odooModel: 'account.payment',
                 why: '`payout` with status `paid`: money that has left. A payout, a settlement marked paid and an old withdrawal are three doors to one ledger, and the ledger entry is the one that is told. A reserved entry is no payment.',
@@ -385,8 +385,8 @@ final class DocumentEvents implements DeclaresFinancialEvents, StatesFactsOfEven
             new EventRow(...$ofTheLedger, code: 'creator.fee_or_correction', decision: Decision::TiesToADocument,
                 why: '`campaign_fee`, `bonus` and `correction`, entered by hand and agreed by a second person. They are lines of the statement they fall into. Their company is not named, so the statement waits until it is.',
                 dates: 'the day it was agreed', takenBackBy: 'a correction with the other sign'),
-            new EventRow(code: 'creator.paid', domain: Domain::Commissions, source: 'profile_ledger_entries', decision: Decision::TiesToADocument, odooModel: 'account.payment',
-                why: '`paid`: a person was paid outside the shop and a second person agreed. The shop pays nobody. The payment in Odoo is tied to it, and is registered from here only by an approval.',
+            new EventRow(code: 'creator.paid', domain: Domain::Commissions, source: 'profile_ledger_entries', decision: Decision::CreatesADocument, odooModel: 'account.payment',
+                why: '`paid`: a person was paid outside the shop and a second person agreed. The shop pays nobody. The payment is written down in Odoo once that is so, tied to the entry, posted only by an approval and set against the bill of its statement.',
                 company: self::COMPANY_OF_A_PERSON, currency: '`profile_ledger_entries.currency`', dates: '`profile_statements.paid_on`', takenBackBy: 'a correction'),
         ];
     }

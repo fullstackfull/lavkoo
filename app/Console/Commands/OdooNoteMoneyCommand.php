@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Odoo\Documents\Recording\RecordsDues;
 use App\Services\Odoo\Documents\Recording\RecordsMoney;
 use App\Services\Odoo\Engine\Installation;
 use Illuminate\Console\Command;
@@ -13,7 +14,7 @@ class OdooNoteMoneyCommand extends Command
 {
     protected $signature = 'odoo:note-money {--hours=26 : how far back}';
 
-    protected $description = 'Notes the payments and refunds that moved lately, for Odoo';
+    protected $description = 'Notes the payments, refunds and settlements that moved lately, for Odoo';
 
     private const AT_ONCE = 500;
 
@@ -28,7 +29,7 @@ class OdooNoteMoneyCommand extends Command
         'myfatoorah_refunds' => ['updated_at', 'order_id'],
     ];
 
-    public function handle(Installation $installation, RecordsMoney $records): int
+    public function handle(Installation $installation, RecordsMoney $records, RecordsDues $dues): int
     {
         if (!$installation->isOn()) {
             return self::SUCCESS;
@@ -46,6 +47,7 @@ class OdooNoteMoneyCommand extends Command
                     ->each(static fn (int|string $orderId) => $records->orderMoved(orderId: $orderId)),
             );
         }
+        $dues->since(moment: $since);
 
         return self::SUCCESS;
     }

@@ -33,6 +33,11 @@ final class DocumentWaits extends RuntimeException
     public const REFUND_NOT_CARRIED_OUT = 'refund_not_carried_out';
     public const WAY_NOT_KNOWN = 'way_not_known';
     public const COMPANY_IS_ANOTHER = 'company_is_another';
+    public const COMPANY_NOT_NAMED = 'company_not_named';
+    public const SELLER_NOT_TIED = 'seller_not_tied';
+    public const CREATOR_NOT_TIED = 'creator_not_tied';
+    public const SERVICE_PRODUCT_NOT_SET = 'service_product_not_set';
+    public const TAKEN_BACK_HERE = 'taken_back_here';
 
     public function __construct(public readonly string $reason, public readonly string $about = '')
     {

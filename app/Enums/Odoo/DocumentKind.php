@@ -12,4 +12,5 @@ enum DocumentKind: string
     case TillSession = 'till_session';
     case SellerSettlement = 'seller_settlement';
     case CreatorStatement = 'creator_statement';
+    case Payout = 'payout';
 }

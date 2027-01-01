@@ -49,7 +49,7 @@ class APaymentIsToldOnceAndSetAgainstItsInvoicesTest extends TestCase
         $this->assertMoney('220', $payment['amount']);
         $this->assertSame([22, 50, 'inbound'], [$payment['journal_id'], $payment['partner_id'], $payment['payment_type']]);
         $this->assertStringEndsWith('-PAYMENT-pay-1', $payment['memo']);
-        $this->assertSame([0.0, 0.0], array_column($this->odoo->records['account.move'], 'amount_residual'));
+        $this->assertSame([0.0, 0.0], array_column(array_filter($this->odoo->records['account.move'], static fn (array $move): bool => $move['move_type'] === 'out_invoice'), 'amount_residual'));
         $this->assertSame(2, $this->odoo->countCalls('js_assign_outstanding_line'));
         $this->assertSame(1, count(array_keys($this->odoo->writes(), 'account.payment.create', true)));
     }
