@@ -428,10 +428,8 @@ class WhoShipsForWhomTest extends FulfillmentTestCase
         };
         getWebConfig(name: OwnersRules::SWITCH);
         DB::enableQueryLog();
-        $both = [['account' => $this->one->key()], ['account' => $this->two->key(), 'place' => 2]];
-        $count($both); // whether a table is there is asked once and kept for hours, so it belongs to no number of companies
         $one = $count([['account' => $this->one->key()]]);
-        $two = $count($both);
+        $two = $count([['account' => $this->one->key()], ['account' => $this->two->key(), 'place' => 2]]);
 
         $this->assertSame($one, $two);
         $this->assertLessThanOrEqual(8, $one);
