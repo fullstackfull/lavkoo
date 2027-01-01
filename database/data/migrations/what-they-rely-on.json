@@ -3121,6 +3121,15 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_09_04_100200_keep_what_a_customer_chose_at_the_checkout": {
+        "creates": [
+            "oto_checkout_choices"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_09_05_100000_create_carrier_places_and_goods_tables": {
         "creates": [
             "carrier_desks",

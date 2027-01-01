@@ -21,7 +21,7 @@
                 <details class="lk-brought__points">
                     <summary>{{ translate('places_of_the_carrier_in_your_city') }}</summary>
                     <p>{{ translate('the_carrier_tells_you_which_place') }}</p>
-                    <ul>@foreach ($offers->points[$offer->optionId] as $point)<li><b><bdi>{{ $point['name'] }}</bdi></b> <bdi>{{ $point['address'] }}</bdi> <small><bdi>{{ $point['hours'] }}</bdi></small></li>@endforeach</ul>
+                    <ul>@foreach ($offers->points[$offer->optionId] as $point)<li><b><bdi>{{ $point['name'] }}</bdi></b> <span><bdi>{{ $point['address'] }}</bdi></span> <small><bdi>{{ $point['hours'] }}</bdi></small></li>@endforeach</ul>
                 </details>
             @endif
         @endforeach
