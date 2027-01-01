@@ -3014,5 +3014,18 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_08_01_100600_say_who_ended_an_attempt_nobody_answered": {
+        "creates": [],
+        "adds": [
+            "ended_by",
+            "ended_at",
+            "ended_because"
+        ],
+        "relies_on": {
+            "payment_attempts": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

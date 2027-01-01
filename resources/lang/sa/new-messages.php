@@ -24173,4 +24173,9 @@ ____________________________________________________on_search_engines_and_see_th
 	'this_is_more_than_what_is_left_to_give_back' => 'هذا أكبر من المبلغ المتبقي للرد.',
 	'this_gateway_gives_back_the_whole_payment_only' => 'هذه البوابة ترد الدفعة كاملة فقط.',
 	'name_what_shows_that_the_money_went_back' => 'اكتب المرجع الذي يثبت أن المال رُدّ.',
+	'the_gateway_gave_an_answer_a_person_has_to_read' => 'رد بوابة الدفع لا يطابق هذه الدفعة، ولا يُعرف هل أُخذ المبلغ. راجع الدفعة في موقع البوابة نفسها.',
+	'the_money_came_after_this_payment_was_ended_by_hand' => 'وصل المبلغ بعد أن أنهى أحد الموظفين هذه الدفعة يدويًا. تأكد هل دفع العميل بطريقة أخرى، ثم أعد المبلغ أو أنشئ الطلب.',
+	'only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand' => 'لا يمكن إنهاء دفعة يدويًا إلا إذا لم ترد البوابة عليها ردًا واضحًا.',
+	'wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying' => 'انتظر نصف ساعة من بدء الدفعة، فقد يكون العميل ما زال يدفع.',
+	'write_what_you_saw_at_the_gateway' => 'اكتب ما رأيته في موقع بوابة الدفع.',
 ];

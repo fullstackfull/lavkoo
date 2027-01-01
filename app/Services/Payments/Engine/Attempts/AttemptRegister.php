@@ -225,7 +225,12 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
 
                 return;
             }
-            $attempt->state = $this->after(now: $attempt->state, said: $answer->state);
+            if ($answer->state === PaymentState::IN_REVIEW) {
+                $this->showAPerson(attempt: $attempt);
+
+                return;
+            }
+            $attempt->state = $this->after(attempt: $attempt, said: $answer->state);
             $attempt->save();
         }, self::DEADLOCKS_TRIED_AGAIN);
     }
@@ -294,14 +299,35 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
     /** Only an answer that speaks of money stops an attempt: a refusal that does not agree is written down and changes nothing. */
     private function setAside(PaymentAttempt $attempt, ProviderAnswer $answer, AttemptRaised $why): void
     {
-        if (in_array($answer->state, [PaymentState::COLLECTED, PaymentState::AUTHORISED, PaymentState::IN_REVIEW], true)) {
+        $isNews = $attempt->raised !== $why;
+        $speaksOfMoney = in_array($answer->state, [PaymentState::COLLECTED, PaymentState::AUTHORISED, PaymentState::IN_REVIEW], true);
+        if ($speaksOfMoney) {
             $attempt->raised = $why;
             $attempt->state = PaymentState::IN_REVIEW;
         }
         $attempt->save();
         if ($answer->state->isMoneyTaken()) {
             $this->followUps->orderWasNotBuilt(payment: PaymentRequest::query()->findOrFail($attempt->payment_request_id), why: PaymentFollowUps::TAKEN_AND_NOT_CONFIRMED);
+        } elseif ($speaksOfMoney && $isNews) {
+            $this->list(attempt: $attempt);
         }
+    }
+
+    /** The connector has an answer it could not compare, and says why. It may be money, so an attempt that ended is shown as well and stays ended. */
+    private function showAPerson(PaymentAttempt $attempt): void
+    {
+        $isNews = $attempt->raised === null;
+        $attempt->raised ??= AttemptRaised::IN_REVIEW_AT_THE_GATEWAY;
+        $attempt->state = in_array($attempt->state, self::OPEN, true) ? PaymentState::IN_REVIEW : $attempt->state;
+        $attempt->save();
+        if ($isNews) {
+            $this->list(attempt: $attempt);
+        }
+    }
+
+    private function list(PaymentAttempt $attempt): void
+    {
+        $this->followUps->orderWasNotBuilt(payment: PaymentRequest::query()->findOrFail($attempt->payment_request_id), why: PaymentFollowUps::ANSWER_TO_BE_READ);
     }
 
     /** Money came for it already. The same news again is no news; another reference is a second payment under one attempt. */
@@ -320,8 +346,17 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
     }
 
     /** News arrives late and in any order: what is known is never made less known by it, and only money moves an attempt that ended. */
-    private function after(PaymentState $now, PaymentState $said): PaymentState
+    private function after(PaymentAttempt $attempt, PaymentState $said): PaymentState
     {
+        $now = $attempt->state;
+        $isDoubted = $now === PaymentState::IN_REVIEW && $attempt->raised === AttemptRaised::IN_REVIEW_AT_THE_GATEWAY;
+        if ($isDoubted && in_array($said, [PaymentState::FAILED, PaymentState::CANCELLED, PaymentState::EXPIRED], true)) {
+            $attempt->raised = null;
+            $this->followUps->closeWhatIsCarriedOut(payment: PaymentRequest::query()->findOrFail($attempt->payment_request_id));
+
+            return $said;
+        }
+
         return match (true) {
             !in_array($now, self::OPEN, true) => $now,
             in_array($said, [PaymentState::CREATED, PaymentState::SENT], true) => $now,

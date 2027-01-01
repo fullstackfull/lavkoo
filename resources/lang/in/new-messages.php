@@ -15894,4 +15894,9 @@ return [
 	'this_is_more_than_what_is_left_to_give_back' => 'यह लौटाने के लिए बची राशि से ज़्यादा है।',
 	'this_gateway_gives_back_the_whole_payment_only' => 'यह गेटवे केवल पूरा भुगतान लौटा सकता है।',
 	'name_what_shows_that_the_money_went_back' => 'वह संदर्भ लिखें जो दिखाए कि पैसा लौटाया गया।',
+	'the_gateway_gave_an_answer_a_person_has_to_read' => 'गेटवे का जवाब इस भुगतान से मेल नहीं खाता और यह पता नहीं कि पैसा लिया गया या नहीं। गेटवे की अपनी साइट पर भुगतान देखें।',
+	'the_money_came_after_this_payment_was_ended_by_hand' => 'किसी ने यह भुगतान हाथ से समाप्त किया, उसके बाद पैसा आया। देखें कि ग्राहक ने किसी और तरीके से भुगतान किया या नहीं, फिर पैसा लौटाएँ या ऑर्डर बनाएँ।',
+	'only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand' => 'हाथ से वही भुगतान समाप्त किया जा सकता है जिस पर गेटवे ने साफ़ जवाब नहीं दिया।',
+	'wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying' => 'भुगतान शुरू होने के आधे घंटे बाद तक रुकें। ग्राहक अभी भी भुगतान कर रहा हो सकता है।',
+	'write_what_you_saw_at_the_gateway' => 'गेटवे की साइट पर आपने जो देखा वह लिखें।',
 ];

@@ -16043,4 +16043,9 @@ return [
 	'this_is_more_than_what_is_left_to_give_back' => 'এটি ফেরত দেওয়ার বাকি পরিমাণের চেয়ে বেশি।',
 	'this_gateway_gives_back_the_whole_payment_only' => 'এই গেটওয়ে শুধু পুরো পেমেন্ট ফেরত দিতে পারে।',
 	'name_what_shows_that_the_money_went_back' => 'টাকা ফেরত গেছে তা দেখায় এমন রেফারেন্স লিখুন।',
+	'the_gateway_gave_an_answer_a_person_has_to_read' => 'গেটওয়ের উত্তর এই পেমেন্টের সাথে মেলে না, আর টাকা নেওয়া হয়েছে কি না জানা নেই। গেটওয়ের নিজের সাইটে পেমেন্টটি দেখুন।',
+	'the_money_came_after_this_payment_was_ended_by_hand' => 'কেউ হাতে এই পেমেন্ট শেষ করার পরে টাকা এসেছে। গ্রাহক অন্যভাবে দিয়েছেন কি না দেখুন, তারপর টাকা ফেরত দিন বা অর্ডার তৈরি করুন।',
+	'only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand' => 'শুধু সেই পেমেন্ট হাতে শেষ করা যায় যেটির স্পষ্ট উত্তর গেটওয়ে দেয়নি।',
+	'wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying' => 'পেমেন্ট শুরুর পর আধা ঘণ্টা অপেক্ষা করুন। গ্রাহক এখনও টাকা দিচ্ছেন এমন হতে পারে।',
+	'write_what_you_saw_at_the_gateway' => 'গেটওয়ের সাইটে যা দেখেছেন তা লিখুন।',
 ];

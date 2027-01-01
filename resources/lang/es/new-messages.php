@@ -23221,4 +23221,9 @@ return [
 	'this_is_more_than_what_is_left_to_give_back' => 'Es más de lo que queda por devolver.',
 	'this_gateway_gives_back_the_whole_payment_only' => 'Esta pasarela solo devuelve el pago completo.',
 	'name_what_shows_that_the_money_went_back' => 'Escribe la referencia que muestra que el dinero se devolvió.',
+	'the_gateway_gave_an_answer_a_person_has_to_read' => 'La respuesta de la pasarela no encaja con este pago y no se sabe si se cobró. Mira el pago en el sitio de la pasarela.',
+	'the_money_came_after_this_payment_was_ended_by_hand' => 'El dinero llegó después de que alguien terminara este pago a mano. Comprueba si el cliente pagó de otra forma y devuélvelo o crea el pedido.',
+	'only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand' => 'Solo se puede terminar a mano un pago al que la pasarela no dio una respuesta clara.',
+	'wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying' => 'Espera media hora desde que empezó el pago. El cliente puede estar pagando todavía.',
+	'write_what_you_saw_at_the_gateway' => 'Escribe lo que viste en el sitio de la pasarela.',
 ];

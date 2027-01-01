@@ -26700,4 +26700,9 @@ return [
 	'this_is_more_than_what_is_left_to_give_back' => 'This is more than what is left to give back.',
 	'this_gateway_gives_back_the_whole_payment_only' => 'This gateway can only give back the whole payment.',
 	'name_what_shows_that_the_money_went_back' => 'Write the reference that shows the money went back.',
+	'the_gateway_gave_an_answer_a_person_has_to_read' => 'The gateway\'s answer does not fit this payment, and it is not known whether money was taken. Look at the payment on the gateway\'s own site.',
+	'the_money_came_after_this_payment_was_ended_by_hand' => 'The money came after somebody ended this payment by hand. See whether the customer paid another way, then give it back or write the order.',
+	'only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand' => 'Only a payment the gateway gave no clear answer to can be ended by hand.',
+	'wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying' => 'Wait half an hour after the payment began. The customer may still be paying.',
+	'write_what_you_saw_at_the_gateway' => 'Write what you saw on the gateway\'s site.',
 ];

@@ -70615,6 +70615,21 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `decided_besides_the_opening` | قرارات أخرى مطلوبة |
 | `resources/lang/sa/new-messages.php` | `the_market_can_open_without_these_but_somebody_has_to_decide_them` | يمكن فتح السوق بدونها، لكن يلزم من يقررها. |
 | `resources/lang/sa/new-messages.php` | `will_be_filled` | سيُملأ |
+| `resources/lang/ae/new-messages.php` | `the_gateway_gave_an_answer_a_person_has_to_read` | رد بوابة الدفع لا يطابق هذه الدفعة، ولا يُعرف هل أُخذ المبلغ. راجع الدفعة في موقع البوابة نفسها. |
+| `resources/lang/ae/new-messages.php` | `the_money_came_after_this_payment_was_ended_by_hand` | وصل المبلغ بعد أن أنهى أحد الموظفين هذه الدفعة يدويًا. تأكد هل دفع العميل بطريقة أخرى، ثم أعد المبلغ أو أنشئ الطلب. |
+| `resources/lang/ae/new-messages.php` | `only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand` | لا يمكن إنهاء دفعة يدويًا إلا إذا لم ترد البوابة عليها ردًا واضحًا. |
+| `resources/lang/ae/new-messages.php` | `wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying` | انتظر نصف ساعة من بدء الدفعة، فقد يكون العميل ما زال يدفع. |
+| `resources/lang/ae/new-messages.php` | `write_what_you_saw_at_the_gateway` | اكتب ما رأيته في موقع بوابة الدفع. |
+| `resources/lang/ks/new-messages.php` | `the_gateway_gave_an_answer_a_person_has_to_read` | رد بوابة الدفع لا يطابق هذه الدفعة، ولا يُعرف هل أُخذ المبلغ. راجع الدفعة في موقع البوابة نفسها. |
+| `resources/lang/ks/new-messages.php` | `the_money_came_after_this_payment_was_ended_by_hand` | وصل المبلغ بعد أن أنهى أحد الموظفين هذه الدفعة يدويًا. تأكد هل دفع العميل بطريقة أخرى، ثم أعد المبلغ أو أنشئ الطلب. |
+| `resources/lang/ks/new-messages.php` | `only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand` | لا يمكن إنهاء دفعة يدويًا إلا إذا لم ترد البوابة عليها ردًا واضحًا. |
+| `resources/lang/ks/new-messages.php` | `wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying` | انتظر نصف ساعة من بدء الدفعة، فقد يكون العميل ما زال يدفع. |
+| `resources/lang/ks/new-messages.php` | `write_what_you_saw_at_the_gateway` | اكتب ما رأيته في موقع بوابة الدفع. |
+| `resources/lang/sa/new-messages.php` | `the_gateway_gave_an_answer_a_person_has_to_read` | رد بوابة الدفع لا يطابق هذه الدفعة، ولا يُعرف هل أُخذ المبلغ. راجع الدفعة في موقع البوابة نفسها. |
+| `resources/lang/sa/new-messages.php` | `the_money_came_after_this_payment_was_ended_by_hand` | وصل المبلغ بعد أن أنهى أحد الموظفين هذه الدفعة يدويًا. تأكد هل دفع العميل بطريقة أخرى، ثم أعد المبلغ أو أنشئ الطلب. |
+| `resources/lang/sa/new-messages.php` | `only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand` | لا يمكن إنهاء دفعة يدويًا إلا إذا لم ترد البوابة عليها ردًا واضحًا. |
+| `resources/lang/sa/new-messages.php` | `wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying` | انتظر نصف ساعة من بدء الدفعة، فقد يكون العميل ما زال يدفع. |
+| `resources/lang/sa/new-messages.php` | `write_what_you_saw_at_the_gateway` | اكتب ما رأيته في موقع بوابة الدفع. |
 
 ## The Flutter apps
 

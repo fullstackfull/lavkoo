@@ -29,6 +29,7 @@ final class CollectedMoney
     private const FOLLOW_UPS = [
         AttemptRaised::COLLECTED_TWICE->value => PaymentFollowUps::PAID_FOR_ALREADY,
         AttemptRaised::AFTER_THE_ORDER_WAS_CANCELLED->value => PaymentFollowUps::ORDER_WAS_CANCELLED,
+        AttemptRaised::AFTER_A_PERSON_ENDED_IT->value => PaymentFollowUps::ENDED_BY_A_PERSON,
         AttemptRaised::AFTER_THE_HOLD_ENDED->value => PaymentFollowUps::NO_LONGER_HELD,
     ];
 
@@ -98,6 +99,7 @@ final class CollectedMoney
     {
         return match (true) {
             $isTheSecond => AttemptRaised::COLLECTED_TWICE,
+            $attempt->ended_at !== null => AttemptRaised::AFTER_A_PERSON_ENDED_IT,
             $attempt->order_id !== null && $this->willNotBeSent(orderId: $attempt->order_id) => AttemptRaised::AFTER_THE_ORDER_WAS_CANCELLED,
             $attempt->held_until !== null && $attempt->held_until < now() => AttemptRaised::AFTER_THE_HOLD_ENDED,
             default => null,
