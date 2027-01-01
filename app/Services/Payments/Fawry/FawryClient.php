@@ -52,6 +52,14 @@ final class FawryClient
         ]));
     }
 
+    /** What the banks give this merchant. Fawry wants no signature here. */
+    public function bankPlans(AccountInUse $account): ProviderReply
+    {
+        return ProviderReply::to(static fn (PendingRequest $http): Response => $http->get(self::host(account: $account) . '/ECommerceWeb/api/merchant/installment-plans', [
+            'accountNumber' => (string) $account->secret('merchant_code'),
+        ]));
+    }
+
     public function refund(AccountInUse $account, string $number, string $amount): ProviderReply
     {
         $merchant = (string) $account->secret('merchant_code');

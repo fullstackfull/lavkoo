@@ -14,10 +14,11 @@ One connector, key `fawrypay`, for every shop that has a contract with Fawry in 
 | Money settled without a person | stopped because no page of Fawry names a currency in an answer about a payment. See "Currency" |
 | Cancelling an unpaid number, letting go of an authorisation | built, passed on the simulator, and called by nobody: the engine has no such call yet |
 | The number on the customer's page | stopped because the waiting page does not show it yet. The part Doors reads it with `FawryShown::of()` |
-| Request to a wallet, plans of the banks | not built |
+| Plans of the banks: read, with bank, months, limits and days | passed on the simulator, and shown nowhere yet |
+| Paying by a bank's plan, request to a wallet | not built |
 | In a live shop | not switched on in production |
 
-**Next**: the answers of the engine on the seven points under "Asked of the engine"; then the plans of the banks and the request to a wallet.
+**Next**: the answers of the engine on the seven points under "Asked of the engine"; then the request to a wallet.
 **First step for whoever goes on**: run `php vendor/bin/phpunit tests/Feature/PaymentEngine/Fawry`, then read "Decisions".
 
 ## Every way
@@ -32,7 +33,7 @@ States: «اختبار محلي» passed on the simulator · «Sandbox فعلي�
 | myFawry, QR or link | QR on the web, link in the apps | as above | yes | as for wallets | as for wallets | same | myFawryPayment | «اختبار محلي» |
 | Card, 3-D Secure at Fawry | Fawry's page | as above | yes | the page is left | yes | yes | checkoutLinkIntegration, refundApi | «اختبار محلي» |
 | Card held and then taken | none | | not offered | `payment/cancel` lets go of it | | | authorizeAndCapturePayments | «يتطلب اعتماد التاجر» |
-| Bank instalments | none | the plans can be read; how `rate` counts is not written, so no monthly price is shown | no: the documented call wants the card's data on our server | | | | payUsingBankInstallments, bankInstallments | «يتطلب اعتماد التاجر» |
+| Bank instalments | none | the plans can be read; how `rate` counts is not written, so no monthly price is shown | no: the documented call wants the card's data on our server | | | | payUsingBankInstallments, bankInstallments | reading «اختبار محلي», paying «يتطلب اعتماد التاجر» |
 | valU | Fawry's page | no, "know the plans at checkout" | yes | the page is left | not sent: no page says it is possible | same | valuHostedPayment | «اختبار محلي», refund «يتطلب اعتماد التاجر» |
 | Souhoola | Fawry's page | same | yes | same | same | same | souhoolaHostedPayment | same |
 | Forsa | Fawry's page | same | yes | same | same | same | forsaHostedPayment | same |
@@ -52,6 +53,7 @@ States: «اختبار محلي» passed on the simulator · «Sandbox فعلي�
 - **Three different things**: `cancelUnpaid` ends a number nobody paid; `voidAuthorisation` lets go of money a bank only holds; a refund gives back money that was taken. After the first two Fawry is asked, and its answer counts: a number paid in the same moment is paid.
 - **Refund**: goes through the account that took the money, also when that account is closed or has new keys. Fawry names no number for a refund and takes no key against repeating, so a refund whose answer was lost is never sent again; a person looks.
 - **Not sent to Fawry**: the customer's name and any number of a customer. An Egyptian mobile number and an e-mail address are, because the page demands them.
+- **Plans of the banks** (`FawryBankPlans`) are asked for by the merchant code alone. A plan is told only where it is active, online, within its days and limits and for any goods. A plan for certain goods is left out. Whether a card belongs to a plan is never asked here.
 - No card number is in our server or apps.
 
 ## Fields of an account
