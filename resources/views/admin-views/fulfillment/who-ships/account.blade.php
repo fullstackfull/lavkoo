@@ -149,6 +149,15 @@
                         <x-k.button variant="secondary" type="submit">{{ translate($row->enabled ? 'switch_it_off' : 'switch_it_on') }}</x-k.button>
                     </form>
                 @endif
+                @if ($history !== [])
+                    <x-k.pane class="k-side-of-account" :title="translate('who_changed_what_of_the_account')">
+                        <x-k.story>
+                            @foreach ($history as $line)
+                                <x-k.moment :name="$line['what']" :when="sideBySide([$line['when'], $line['who']])">{{ $line['more'] }}</x-k.moment>
+                            @endforeach
+                        </x-k.story>
+                    </x-k.pane>
+                @endif
             </x-slot:side>
         </x-k.bench>
     </div>

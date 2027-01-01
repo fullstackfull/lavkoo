@@ -22,6 +22,19 @@ use Tests\Support\Fulfillment\SimulatedConnector;
 /** An account is opened closed, given its work by name, and stopped with one press. Opening a page or saving one asks no company anything. */
 class TheAccountsOfShippingCompaniesTest extends WhoShipsTestCase
 {
+    public function test_the_card_says_who_changed_what_and_never_a_key(): void
+    {
+        $account = $this->carrierAccount('bosta', 'Bosta Cairo');
+        $this->post($this->at($account, 'update'), ['name' => 'Bosta of the delta', 'contract_number' => 'EG-7']);
+        $this->post($this->at($account, 'keys'), ['secrets' => ['api_key' => 'made-up-key-of-a-test']]);
+
+        $page = $this->get($this->at($account, 'account'))->assertOk();
+
+        $page->assertSee(translate('the_account_was_changed'))->assertSee(translate('contract_number'))->assertDontSee('made-up-key-of-a-test');
+        $this->assertContains(translate('keys_of_the_account'), array_column($page->viewData('history'), 'more'));
+        $this->assertNotContains('', array_column($page->viewData('history'), 'who'));
+    }
+
     public function test_before_the_tables_are_there_the_page_says_what_to_run(): void
     {
         Schema::drop('carrier_account_roads');

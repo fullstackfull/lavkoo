@@ -65,6 +65,7 @@ final readonly class PageOfAnAccount
                 ? CarrierPlace::query()->with('warehouse')->where('provider', $provider)->where('account_key', (string) $standing->account->id)->orderBy('name')->get()
                 : collect(),
             'readings' => $this->readingsOf($standing),
+            'history' => HistoryOfAnAccount::of($standing->account),
         ];
     }
 
