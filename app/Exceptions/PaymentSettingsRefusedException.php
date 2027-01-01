@@ -11,6 +11,6 @@ final class PaymentSettingsRefusedException extends RuntimeException
     /** @param non-empty-list<SettingsProblem> $problems */
     public function __construct(public readonly array $problems)
     {
-        parent::__construct(translate($problems[0]->words));
+        parent::__construct($problems[0]->words);
     }
 }

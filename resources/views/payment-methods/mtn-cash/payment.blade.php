@@ -97,8 +97,8 @@
 
     const paymentId = @json($payment->id);
 
-    const initiateUrl = @json(route('mtn-cash.initiate'));
-    const confirmUrl = @json(route('mtn-cash.confirm'));
+    const initiateUrl = @json($sendAddress ?? route('mtn-cash.initiate'));
+    const confirmUrl = @json($confirmAddress ?? route('mtn-cash.confirm'));
     const csrfToken = @json(csrf_token());
 
     const phoneInput = document.getElementById('phone');

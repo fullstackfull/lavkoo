@@ -6,6 +6,7 @@ use App\Models\PaymentRequest;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\PaymentAccountBinding;
+use App\Services\Payments\PaymentGatewayCatalog;
 use App\Traits\Processor;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -55,6 +56,7 @@ class EnsureGatewayTakesThisPayment
         'paytabs' => 'paytabs',
         'mtn-cash' => 'mtn_cash',
         'paymera' => 'paymera',
+        'ziina' => 'ziina',
     ];
 
     /**
@@ -124,9 +126,13 @@ class EnsureGatewayTakesThisPayment
         return $named !== [] && app(PaymentAttempts::class)->ofPayment((string) reset($named)) !== null;
     }
 
+    /**
+     * A gateway of the engine has no row of its own to be switched on by. Its address answers for an attempt the engine opened and for nothing else, and
+     * the engine opens none for a gateway the shop does not offer.
+     */
     private function isSwitchedOn(string $gateway): bool
     {
-        return payment_gateways()->contains('key_name', $gateway);
+        return in_array($gateway, PaymentGatewayCatalog::ONLY_THROUGH_THE_ENGINE, true) || payment_gateways()->contains('key_name', $gateway);
     }
 
     /** A request that names no payment is left to its gateway; one that names a payment must name it by its id and belong to this gateway. */
