@@ -26601,7 +26601,6 @@ return [
 	'terminal_currency' => 'Currency of the terminal',
 	'gateway_limit_refund_at_the_provider' => 'Money is given back on the website of the provider, not from here.',
 	'gateway_limit_cannot_be_asked' => 'The shop cannot ask it what became of a payment: only its signed answer says so. Money is given back on the website of the provider.',
-	'gateway_limit_one_set_of_keys' => 'One set of keys serves the whole shop: a company cannot have its own account yet.',
 	'gateway_limit_addon' => 'It works only with an add-on that is not installed in this shop.',
 	'gateway_limit_name_only' => 'Only its name is known here: no page can start a payment with it.',
 	'gateway_limit_refund_confirmed_by_hand' => 'Whether a refund was carried out is confirmed by a person, from the website of the provider.',

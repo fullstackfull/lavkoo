@@ -66127,14 +66127,14 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4613 lines in 6 pull requests.
+4610 lines in 6 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
 | 291 | 60 | Search engines and easier reading: found pages, true addresses, a nightly map |
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
-| 316 | 159 | Payments: the gateways that stood before, under one engine |
+| 316 | 156 | Payments: the gateways that stood before, under one engine |
 | 317 | 66 | Payments: Ziina, one connector, off in every shop |
 | 325 | 168 | Payments: Egypt and Syria as drafts, and what each needs before it opens |
 
@@ -70426,7 +70426,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `terminal_currency` | عملة نقطة البيع |
 | `resources/lang/ae/new-messages.php` | `gateway_limit_refund_at_the_provider` | يُعاد المال من موقع مزود الدفع، وليس من هنا. |
 | `resources/lang/ae/new-messages.php` | `gateway_limit_cannot_be_asked` | لا يستطيع المتجر أن يسأله عن مصير الدفعة، ولا يُعرف ذلك إلا من رده الموقَّع. ويُعاد المال من موقع مزود الدفع. |
-| `resources/lang/ae/new-messages.php` | `gateway_limit_one_set_of_keys` | مجموعة واحدة من المفاتيح تخدم المتجر كله، ولا يمكن بعد أن يكون لكل شركة حسابها. |
 | `resources/lang/ae/new-messages.php` | `gateway_limit_addon` | لا يعمل إلا بإضافة غير مثبتة في هذا المتجر. |
 | `resources/lang/ae/new-messages.php` | `gateway_limit_name_only` | لا يوجد منه هنا إلا الاسم، ولا توجد صفحة تبدأ الدفع به. |
 | `resources/lang/ae/new-messages.php` | `gateway_limit_refund_confirmed_by_hand` | يؤكد شخص تنفيذ الاسترداد من موقع مزود الدفع. |
@@ -70479,7 +70478,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `terminal_currency` | عملة نقطة البيع |
 | `resources/lang/ks/new-messages.php` | `gateway_limit_refund_at_the_provider` | يُعاد المال من موقع مزود الدفع، وليس من هنا. |
 | `resources/lang/ks/new-messages.php` | `gateway_limit_cannot_be_asked` | لا يستطيع المتجر أن يسأله عن مصير الدفعة، ولا يُعرف ذلك إلا من رده الموقَّع. ويُعاد المال من موقع مزود الدفع. |
-| `resources/lang/ks/new-messages.php` | `gateway_limit_one_set_of_keys` | مجموعة واحدة من المفاتيح تخدم المتجر كله، ولا يمكن بعد أن يكون لكل شركة حسابها. |
 | `resources/lang/ks/new-messages.php` | `gateway_limit_addon` | لا يعمل إلا بإضافة غير مثبتة في هذا المتجر. |
 | `resources/lang/ks/new-messages.php` | `gateway_limit_name_only` | لا يوجد منه هنا إلا الاسم، ولا توجد صفحة تبدأ الدفع به. |
 | `resources/lang/ks/new-messages.php` | `gateway_limit_refund_confirmed_by_hand` | يؤكد شخص تنفيذ الاسترداد من موقع مزود الدفع. |
@@ -70532,7 +70530,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `terminal_currency` | عملة نقطة البيع |
 | `resources/lang/sa/new-messages.php` | `gateway_limit_refund_at_the_provider` | يُعاد المال من موقع مزود الدفع، وليس من هنا. |
 | `resources/lang/sa/new-messages.php` | `gateway_limit_cannot_be_asked` | لا يستطيع المتجر أن يسأله عن مصير الدفعة، ولا يُعرف ذلك إلا من رده الموقَّع. ويُعاد المال من موقع مزود الدفع. |
-| `resources/lang/sa/new-messages.php` | `gateway_limit_one_set_of_keys` | مجموعة واحدة من المفاتيح تخدم المتجر كله، ولا يمكن بعد أن يكون لكل شركة حسابها. |
 | `resources/lang/sa/new-messages.php` | `gateway_limit_addon` | لا يعمل إلا بإضافة غير مثبتة في هذا المتجر. |
 | `resources/lang/sa/new-messages.php` | `gateway_limit_name_only` | لا يوجد منه هنا إلا الاسم، ولا توجد صفحة تبدأ الدفع به. |
 | `resources/lang/sa/new-messages.php` | `gateway_limit_refund_confirmed_by_hand` | يؤكد شخص تنفيذ الاسترداد من موقع مزود الدفع. |

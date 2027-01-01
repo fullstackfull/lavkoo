@@ -29,18 +29,21 @@ use Tests\TestCase;
 class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
 {
     /** These keep the tests of their isolation elsewhere: tests/Feature/Payments, tests/Feature/Payments/Bnpl and the tests of MyFatoorah. */
-    private const ISOLATED_BY_TESTS_OF_THEIR_OWN = ['paymob_accept', 'fatoorah', 'tabby', 'tamara'];
-
-    /** Settings of the shop's one row that are no field of an account: the country an account says itself, and how amounts are sent. */
-    private const ASKED_OF_THE_SHOP_ALONE = ['paymob_accept' => ['supported_country'], 'paymera' => ['whole_amounts_only']];
+    private const ISOLATED_BY_TESTS_OF_THEIR_OWN = ['fatoorah', 'tabby', 'tamara'];
 
     /** What a call to a provider, or a credential for one, looks like in the controllers that stood before. */
     private const TALKS_TO_A_PROVIDER = '~GatewayAnswer::to\(|Session::create|Session::retrieve|new LiqPay\(|->cnb_form|\$this->(?:config_values|settings|config|store_id|store_password|access_token|apiKey|secret)\b~';
 
     public function test_every_name_the_shop_knows_a_gateway_by_has_one_description(): void
     {
-        $keys = array_map(static fn (GatewayDescription $gateway): string => $gateway->key, $this->described());
-        $this->assertSame(array_unique($keys), $keys, 'described twice by one part');
+        foreach (app()->tagged('payments.gateways') as $part) {
+            $ofOnePart = array_map(static fn (GatewayDescription $gateway): string => $gateway->key, iterator_to_array($part->gateways(), false));
+            $this->assertSame(array_unique($ofOnePart), $ofOnePart, 'described twice by one part');
+        }
+        foreach (app()->tagged('payments.connectors') as $connector) {
+            $this->assertArrayNotHasKey($connector->describe()->key, $this->byKey(), 'a connector describes its gateway itself');
+        }
+        $keys = array_values(array_unique(array_map(static fn (GatewayDescription $gateway): string => $gateway->key, $this->described())));
 
         $this->assertSame([], array_values(array_diff($this->everyNameInAList(), $keys)), 'these gateways have no description: add one to GatewaysThatStood');
         $this->assertSame(
@@ -111,7 +114,7 @@ class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
     }
 
     /** A gateway that can start and may have no account of a company is one a payment of a company would take the shop's own money through. */
-    public function test_a_gateway_that_can_start_may_have_accounts_or_says_why_not(): void
+    public function test_a_gateway_that_can_start_may_have_accounts(): void
     {
         $mayHaveAccounts = (array) (require config_path('gcc.php'))['storefronts']['payment_accounts']['gateways'];
         foreach ($this->byKey() as $key => $gateway) {
@@ -120,9 +123,14 @@ class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
                 in_array($key, $mayHaveAccounts, true),
                 "{$key}: config/gcc.php and its description disagree about accounts of companies",
             );
-            if ($gateway->can(PaymentCapability::START) && !$gateway->can(PaymentCapability::SEVERAL_ACCOUNTS)) {
-                $this->assertSame(GatewaysThatStood::LIMIT_ONE_SET_OF_KEYS, $gateway->limit, "{$key} can start outside the choice of accounts and does not say so");
-            }
+            $this->assertSame(
+                $gateway->can(PaymentCapability::START),
+                $gateway->can(PaymentCapability::SEVERAL_ACCOUNTS),
+                "{$key} can start outside the choice of accounts",
+            );
+        }
+        foreach ($mayHaveAccounts as $key) {
+            $this->assertTrue(app(PaymentConnectors::class)->describe($key)?->can(PaymentCapability::SEVERAL_ACCOUNTS), "{$key} may have accounts and does not say that it reads them");
         }
     }
 
@@ -174,7 +182,22 @@ class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
             }
             $fields = array_map(static fn (CredentialField $field): string => $field->name, $gateway->fields);
             $this->assertSame([], array_values(array_diff($fields, $asked)), "{$key} is described with a field its page does not ask for");
-            $this->assertSame([], array_values(array_diff($asked, $fields, self::ASKED_OF_THE_SHOP_ALONE[$key] ?? [])), "{$key} misses a field");
+            $this->assertSame([], array_values(array_diff($asked, $fields)), "{$key} misses a field");
+        }
+    }
+
+    /** A new connector cannot bring a field an account has no name for: a secret would be stored without being hidden in the trail of changes. */
+    public function test_every_field_of_a_connector_has_its_name_among_the_secrets_or_the_details_of_an_account(): void
+    {
+        foreach (app()->tagged('payments.connectors') as $connector) {
+            foreach ($connector->describe()->fields as $field) {
+                $where = $connector->describe()->key . ': ' . $field->name;
+                if ($field->isSecret) {
+                    $this->assertContains($field->name, [...GatewayAccountSecrets::NAMES, GatewayAccountSecrets::WEBHOOK_SECRET], "{$where} is a secret, add it to GatewayAccountSecrets::NAMES");
+                } else {
+                    $this->assertContains($field->name, GatewayAccountSecrets::everyName(), "{$where} is no secret, add it to GatewayAccountSecrets::DETAILS");
+                }
+            }
         }
     }
 
@@ -205,7 +228,7 @@ class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
     {
         $described = $this->byKey();
 
-        $this->assertSame(['places' => 2, 'step' => 1], $described['paymob_accept']->currencies['SAR']);
+        $this->assertSame(['places' => 2, 'step' => 1], $described['paytabs']->currencies['SAR']);
         $this->assertSame(['places' => 3, 'step' => 1], $described['paytabs']->currencies['KWD']);
         $this->assertSame(['places' => 0, 'step' => 1], $described['stripe']->currencies['JPY']);
         $this->assertNull($described['mercadopago_pix']->currencies, 'nobody wrote any down, which is not the same as none');

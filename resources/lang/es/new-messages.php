@@ -23125,7 +23125,6 @@ return [
 	'webhook_secret' => 'Secreto de las notificaciones',
 	'gateway_limit_refund_at_the_provider' => 'El dinero se devuelve en el sitio del proveedor, no desde aquí.',
 	'gateway_limit_cannot_be_asked' => 'La tienda no puede preguntarle qué pasó con un pago: solo lo dice su respuesta firmada. El dinero se devuelve en el sitio del proveedor.',
-	'gateway_limit_one_set_of_keys' => 'Un solo juego de claves sirve a toda la tienda: una empresa aún no puede tener su propia cuenta.',
 	'gateway_limit_addon' => 'Solo funciona con un complemento que no está instalado en esta tienda.',
 	'gateway_limit_name_only' => 'Aquí solo se conoce su nombre: ninguna página puede iniciar un pago con él.',
 	'gateway_limit_refund_confirmed_by_hand' => 'Una persona confirma en el sitio del proveedor si el reembolso se realizó.',

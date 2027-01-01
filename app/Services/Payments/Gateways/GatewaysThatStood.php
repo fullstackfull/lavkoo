@@ -33,25 +33,20 @@ final class GatewaysThatStood implements DescribesGateways
 
     public const LIMIT_REFUND_CONFIRMED_BY_HAND = 'gateway_limit_refund_confirmed_by_hand';
 
-    public const LIMIT_ONE_SET_OF_KEYS = 'gateway_limit_one_set_of_keys';
-
     public const LIMIT_ADDON = 'gateway_limit_addon';
 
     public const LIMIT_NAME_ONLY = 'gateway_limit_name_only';
 
     /** The reference is made and kept here before the provider is called, or is the payment's own number, so a start whose answer was lost is found again. */
-    private const FOUND_BY_OUR_REFERENCE = ['paystack', 'flutterwave', 'ssl_commerz', 'paytm', 'liqpay', 'mercadopago', 'paymob_accept'];
+    private const FOUND_BY_OUR_REFERENCE = ['paystack', 'flutterwave', 'ssl_commerz', 'paytm', 'liqpay', 'mercadopago'];
 
     /** Their server writes to this shop by itself, and what it writes is checked with the key of the account. */
     private const WRITES_TO_US = ['paytabs', 'liqpay', 'senang_pay'];
 
-    private const CANNOT_BE_ASKED = ['senang_pay'];
+    /** It had accounts of companies before its connector, and is described there alone, as Paymera, MTN Cash and Ziina are. */
+    private const DESCRIBED_BY_ITS_CONNECTOR = 'paymob_accept';
 
-    /** These run on the shop's own settings row, and the part that owns them brings their accounts. */
-    private const ON_ONE_SET_OF_KEYS = [
-        'paymera' => ['terminal_id', 'username', 'token', '?secret_key', '?terminal_currency'],
-        'mtn_cash' => ['serial', 'api_url', 'terminal_id', 'activation_code'],
-    ];
+    private const CANNOT_BE_ASKED = ['senang_pay'];
 
     /** Gateways whose code is an add-on no checkout of the shop holds, with the fields their form asks for. */
     public const ADDONS = [
@@ -103,22 +98,12 @@ final class GatewaysThatStood implements DescribesGateways
     /** @return iterable<GatewayDescription> */
     public function gateways(): iterable
     {
-        foreach (GatewayAccountSecrets::gatewaysWithFieldsOfTheirOwn() as $gateway) {
+        foreach (array_diff(GatewayAccountSecrets::gatewaysWithFieldsOfTheirOwn(), [self::DESCRIBED_BY_ITS_CONNECTOR]) as $gateway) {
             yield match ($gateway) {
                 GatewayConfigRepository::KEY => $this->myFatoorah(),
                 TabbyProvider::GATEWAY, TamaraProvider::GATEWAY => $this->payLater(gateway: $gateway),
                 default => $this->onItsOwnController(gateway: $gateway),
             };
-        }
-        foreach (self::ON_ONE_SET_OF_KEYS as $gateway => $fields) {
-            yield $this->described(
-                gateway: $gateway,
-                standing: GatewayStanding::ADDON,
-                capabilities: [PaymentCapability::START, PaymentCapability::READ_STATE],
-                methods: [$gateway === 'mtn_cash' ? PaymentMethodKind::MOBILE_WALLET : PaymentMethodKind::HOSTED_PAGE],
-                fields: $this->fields(names: $fields),
-                limit: self::LIMIT_ONE_SET_OF_KEYS,
-            );
         }
         foreach (self::ADDONS as $gateway => $fields) {
             yield $this->described(gateway: $gateway, standing: GatewayStanding::ADDON, fields: $this->fields(names: $fields), limit: self::LIMIT_ADDON);
