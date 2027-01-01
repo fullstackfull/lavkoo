@@ -106,7 +106,7 @@ final readonly class RuleInWords
             RuleFact::HeldBy => $value === ConditionsOfARule::OF_THE_SHOP ? translate('a_place_of_the_shop') : $this->nameOf($value),
             RuleFact::IsAbroad, RuleFact::IsMixed => translate($value === '1' ? 'yes' : 'no'),
             RuleFact::Payment => translate(HowItIsPaid::tryFrom($value)?->labelKey() ?? $value),
-            RuleFact::Weekday => now()->startOfWeek()->addDays((int) $value - 1)->translatedFormat('l'),
+            RuleFact::Weekday => dateForItsReaders(date: now()->startOfWeek()->addDays((int) $value - 1), format: 'l'),
             default => $value,
         }), $values);
     }
