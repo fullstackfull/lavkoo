@@ -702,9 +702,16 @@
                     ['costs-products', 'Product_Costs', 'admin.operational-costs.product-costs.index', 'admin/operational-costs/product-costs*'],
                     ['costs-entries', 'Shipment_&_Storage_Costs', 'admin.operational-costs.entries.index', 'admin/operational-costs/entries*'],
                     ['costs-invoices', 'Invoices_&_Reconciliation', 'admin.operational-costs.invoices.index', 'admin/operational-costs/invoices*'],
+                    ...(app(\App\Services\Odoo\Expenses\ExpenseSettings::class)->isOn(switch: \App\Services\Odoo\Expenses\ExpenseSettings::ENTRY) ? [['shop-expenses', 'shop_expenses', 'admin.odoo.expenses.index', 'admin/odoo/expenses*']] : []),
                     ['costs-profit', 'Profitability', 'admin.operational-costs.profit.index', 'admin/operational-costs/profit*'],
                     ['costs-reports', 'Cost_Reports', 'admin.operational-costs.reports.index', 'admin/operational-costs/reports*'],
+                    ['costs-direct-supply', 'goods_sent_by_suppliers', 'admin.odoo.purchases.orders.index', 'admin/odoo/purchases*'],
                     ['costs-odoo', 'Odoo_Accounting', 'admin.accounting.odoo.index', 'admin/accounting/odoo*'],
+                    ...(app(\App\Services\Odoo\Channels\ChannelMoney::class)->keepsStatements() ? [['costs-settlements', 'what_the_channels_owe', 'admin.accounting.odoo.settlements.index', 'admin/accounting/odoo/settlements*']] : []),
+                    ['costs-odoo-stock', 'stock_and_orders_with_odoo', 'admin.odoo.stock-and-orders.shelves', 'admin/odoo/stock-and-orders*'],
+                    ...collect(app()->tagged(\App\Services\Odoo\Contracts\StandsInTheSidebar::TAG))
+                        ->flatMap(static fn (\App\Services\Odoo\Contracts\StandsInTheSidebar $part): array => $part->lines())
+                        ->map(static fn (\App\Services\Odoo\Data\SidebarLine $line): array => [$line->slug, $line->label, $line->route, $line->pattern])->all(),
                 ]];
             }
             if (app(\App\Services\Payments\Settlements\Panel\SettlementsInSight::class)->isOpen()) {
@@ -729,9 +736,10 @@
             @foreach ($v2ChannelGroups as $v2ChannelGroup)
                 <div class="v2-ctx-group">
                     <div class="v2-ctx-group-head"><span>{{ translate($v2ChannelGroup['name']) }}</span></div>
+                    @php $v2ChannelHere = collect($v2ChannelGroup['items'])->filter(fn (array $item): bool => Request::is($item[3]))->sortByDesc(fn (array $item): int => strlen($item[3]))->value(0); @endphp
                     @foreach ($v2ChannelGroup['items'] as [$v2ChannelSlug, $v2ChannelLabel, $v2ChannelRoute, $v2ChannelPattern])
                         @if (Route::has($v2ChannelRoute))
-                            <a class="v2-nav-item {{ Request::is($v2ChannelPattern) ? 'v2-is-active' : '' }}" data-item="{{ $v2ChannelSlug }}" href="{{ route($v2ChannelRoute) }}">
+                            <a class="v2-nav-item {{ $v2ChannelSlug === $v2ChannelHere ? 'v2-is-active' : '' }}" data-item="{{ $v2ChannelSlug }}" href="{{ route($v2ChannelRoute) }}">
                                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate($v2ChannelLabel) }}</span></span>
                                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="{{ $v2ChannelSlug }}" aria-label="{{ translate('pin') }}"></button></div>
                             </a>

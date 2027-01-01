@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment;
 
+use App\Services\DirectSupply\ParcelsOfSuppliers;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Decision\Parcels\WhoShipsAnOrder;
 use App\Enums\Fulfillment\EventOutcome;
@@ -50,6 +51,7 @@ class ProviderOrderDispatcher
     /** Holds that clear themselves once the underlying setting or data is fixed; the sweep retries them. */
     public const AUTO_RELEASABLE = [
         HoldReason::PROVIDER_DISABLED,
+        HoldReason::ODOO_SENDS_THE_REQUEST,
         HoldReason::EXTERNAL_WRITES_DISABLED,
         HoldReason::PROVIDER_NOT_READY,
         HoldReason::LIVE_SUBMISSION_UNPROVEN,
@@ -240,6 +242,10 @@ class ProviderOrderDispatcher
     {
         if (!$this->connections->isGloballyEnabled() || !$config->enabled || !$config->bool('dispatch_enabled')) {
             return [HoldReason::PROVIDER_DISABLED, null];
+        }
+
+        if (app(ParcelsOfSuppliers::class)->odooAsksFor(parcel: $fulfillment)) {
+            return [HoldReason::ODOO_SENDS_THE_REQUEST, null];
         }
 
         // A dry run is computed locally and sends nothing, so it is allowed on a host that may not write. A real send is not:

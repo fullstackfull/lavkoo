@@ -239,7 +239,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // these must never be part of it. (The `app/Exceptions/Handler.php` that used to carry such a list was never the handler in use,
         // and round 19 deleted it.)
         $exceptions->dontFlash([
-            'fulfillment_username', 'fulfillment_password', 'lastmile_email', 'lastmile_password', 'secrets',
+            'fulfillment_username', 'fulfillment_password', 'lastmile_email', 'lastmile_password', 'secrets', 'api_key',
             \App\Services\Staff\AdminStepUp::PASSWORD_FIELD,
         ]);
 

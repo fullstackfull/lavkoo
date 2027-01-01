@@ -31,6 +31,7 @@ class ChannelCredentialStore
         // no password here to store. The host, the database and the login are settings, not secrets: they identify the instance
         // rather than authorise anything, and a person has to be able to read them back on the connection page.
         'odoo' => ['api_key'],
+        'odoo_shop' => ['api_key'],
     ];
 
     /** What a complete set of typed credentials is, for the one case where it replaces a blob nobody can read. */
@@ -39,6 +40,7 @@ class ChannelCredentialStore
         'trendyol' => ['api_key', 'api_secret'],
         'noon' => ['key_id', 'private_key', 'project_code'],
         'odoo' => ['api_key'],
+        'odoo_shop' => ['api_key'],
     ];
 
     public const RUNTIME_KEYS = [
@@ -49,6 +51,7 @@ class ChannelCredentialStore
         // Written by the system, never typed in: the user id XML-RPC's sign-in answers, and what was LEARNED about the instance
         // so that a later call does not have to discover it again. The transport is kept because it is discovered, not configured.
         'odoo' => ['uid', 'transport', 'server_version'],
+        'odoo_shop' => ['uid', 'transport', 'server_version'],
     ];
 
     public function get(SalesChannelAccount $account): ChannelCredentials

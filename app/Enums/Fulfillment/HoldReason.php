@@ -34,4 +34,6 @@ final class HoldReason
     /** By the owner's rules of who ships for whom nobody may carry it, it is undecided, or another company was chosen. */
     public const WHO_SHIPS = 'hold_who_ships';
     public const MANUAL = 'hold_manual';
+    /** The agreement with this supplier says that Odoo asks them for the goods: a parcel sent from here as well would be a second request. */
+    public const ODOO_SENDS_THE_REQUEST = 'hold_odoo_sends_the_request';
 }

@@ -2,11 +2,14 @@
 
 namespace App\Services\Marketplace;
 
+use App\Enums\Odoo\OdooDomain;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Services\AuditLogger;
 use App\Services\Catalog\CostOfTheGoods;
+use App\Services\DirectSupply\Support\ShopNews;
 use App\Services\Marketplace\Batches\StockCause;
+use App\Services\Odoo\Data\LocalRef;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -91,9 +94,17 @@ class PurchaseOrderService
             return ['ok' => false, 'reason' => 'cannot_place_an_empty_order'];
         }
 
-        $po->status = PurchaseOrder::STATUS_ORDERED;
-        $po->ordered_at = now();
-        $po->save();
+        DB::transaction(static function () use ($po): void {
+            $po->status = PurchaseOrder::STATUS_ORDERED;
+            $po->ordered_at = now();
+            $po->save();
+            // What a seller of the marketplace buys is theirs and is told to nobody.
+            if ($po->seller_id === null) {
+                app(ShopNews::class)->tell(
+                    domain: OdooDomain::Purchasing, name: ShopNews::PURCHASE_ORDERED, of: new LocalRef(type: 'purchase_order', id: (string) $po->id, version: '1'), orderedBy: 'purchase_order:' . $po->id, country: null, company: null,
+                );
+            }
+        });
 
         $this->audit?->record(
             action: 'procurement.po_placed',

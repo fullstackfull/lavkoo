@@ -16,8 +16,10 @@ Proposed by the parts and agreed here on 2026-12-31. A new name is asked for, th
 | `return` | `return_shipments.id` | | `stock.picking` |
 | `refund` | `refund_requests.id` | | the credit note and the money back, each its own model |
 | `payment` | the row that recorded the money | | `account.payment` |
-| `purchase_order` | `marketplace_purchase_orders.id` or the table the part names | the line | `purchase.order` |
-| `supplier_bill` | the bill of `OperationalCosts` | the line | `account.move` |
+| `purchase_order` | `purchase_orders.id`, goods into our own stock | the line | `purchase.order` |
+| `direct_order` | `direct_orders.id`, what a supplier sends to the customer | `direct_order_lines.id` | `purchase.order`, `purchase.order.line` |
+| `supplier_bill` | `operational_cost_invoices.id`, whose `supplier_bills` row names it by `invoice_id` | `operational_cost_invoice_items.id` | `account.move` |
+| `supplier_money` | `supplier_money.id`, what was paid to a supplier or stands with them | | `account.payment`, made there; none is written from here |
 | `expense` | the expense | its division | `account.move` or `hr.expense` |
 | `channel_settlement`, `payout`, `vendor_settlement` | their own rows | the line | by the part |
 | `tax` | `taxes.id` or the rule of the tax part | | `account.tax` |

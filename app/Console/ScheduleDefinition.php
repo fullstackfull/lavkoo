@@ -7,6 +7,7 @@ use App\Services\Documents\LongSheets;
 use App\Services\Geography\Matching\CarrierPlacesSwitch;
 use App\Services\Geography\GeographySwitch;
 use App\Services\Geography\Works\DirectoryWorks;
+use App\Services\Odoo\Contracts\RunsByTheClock;
 use App\Services\OperationalCosts\Support\OperationalCostsSwitch;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\ChecksOfTheMoney;
@@ -173,6 +174,12 @@ class ScheduleDefinition
         $schedule->command('odoo:enqueue')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->when((bool) config('odoo.enabled'));
         $schedule->command('odoo:drain')->everyTenMinutes()->withoutOverlapping(30)->when((bool) config('odoo.enabled'));
         $schedule->command('odoo:reconcile')->dailyAt('05:25')->withoutOverlapping(60)->runInBackground()->when((bool) config('odoo.enabled'));
+        // What the shop and Odoo tell each other (docs/odoo/engine.md). Nothing leaves before the centre has opened a scope and a domain in it.
+        $schedule->command('odoo:tell')->everyMinute()->withoutOverlapping(30)->runInBackground()->when((bool) config('odoo.enabled'));
+        $schedule->command('odoo:hear')->everyMinute()->withoutOverlapping(30)->runInBackground()->when((bool) config('odoo.enabled'));
+        // Goods, prices and partners that changed past the models, and the lines of a price list whose day has come (docs/odoo/trade.md).
+        $schedule->command('odoo:trade-sweep')->dailyAt('03:40')->withoutOverlapping(120)->runInBackground()->when((bool) config('odoo.enabled'));
+        $schedule->command('odoo:trade-prices')->everyTenMinutes()->withoutOverlapping(30)->runInBackground()->when((bool) config('odoo.enabled'));
         $schedule->command('channels:prune')->dailyAt('03:55');
         $schedule->command('channels:dispatch')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->when(config('sales_channels.managed_dispatch_enabled') && config('sales_channels.buyer_data_transfer_enabled'));
         $schedule->command('channels:dispatch-sync')->everyFiveMinutes()->withoutOverlapping(30);
@@ -340,6 +347,12 @@ class ScheduleDefinition
         // so a server that was asleep then, or a copy that failed, is caught up with.
         if (app(BackupPlan::class)->isOn()) {
             $schedule->command('shop:backup --due')->hourlyAt(20)->withoutOverlapping(360)->runInBackground();
+        }
+
+        // What the parts of Odoo put on the clock from their own providers.
+        foreach (app()->tagged(RunsByTheClock::TAG) as $part) {
+            /** @var RunsByTheClock $part */
+            $part->putOn($schedule);
         }
     }
 }

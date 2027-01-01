@@ -50,6 +50,12 @@ final class LegalEntityRegistry
         return $this->isEnabled() && (bool) config('gcc.storefronts.legal_entities.required_to_sell');
     }
 
+    /** @return list<LegalEntity> the companies that sell; none while the shop keeps no register of them */
+    public function inUse(): array
+    {
+        return $this->isEnabled() && $this->isMigrated() ? LegalEntity::query()->where('status', true)->orderBy('country')->get()->all() : [];
+    }
+
     /**
      * The active entity of a country, or null while the registry is off, not migrated, or has none for that country. A company is registered in a
      * country, so a storefront's key is read as the country that storefront stands in: a second shop there is sold by the same company.
