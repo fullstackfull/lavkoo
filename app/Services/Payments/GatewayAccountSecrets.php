@@ -42,7 +42,7 @@ final class GatewayAccountSecrets
     private const NEEDED_WHERE_NOBODY_SAID = ['api_key', 'secret_key', 'public_key', 'hmac', 'integration_id', 'merchant_id'];
 
     /**
-     * What an account is called with beside its credentials: the name or the number the provider knows it by, its country, its host. It is stored as they
+     * What an account is called with beside its credentials: the name or the number the provider knows it by, its country, its host. It is stored encrypted as they
      * are, and is not a word the trail of changes hides wherever it stands. `password` is here because that trail leaves it out whole.
      */
     public const DETAILS = ['password', 'client_id', 'store_id', 'username', 'profile_id', 'base_url', 'supported_country', 'merchant_website_link', 'merchant_email'];

@@ -34,7 +34,7 @@ The thirteen pull requests below merged into `main` without the reading R5 asks 
 merge changed is only that no generated list can find them any more. Nothing in this part is regenerated -- it is the tool's output of 2026-11-29, kept verbatim -- and the
 `R5` row of [REVIEW_GATES.md](REVIEW_GATES.md) points at this section rather than at the pull request numbers it used to name.
 
-406 lines in 14 pull requests.
+247 lines in 13 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
@@ -51,7 +51,6 @@ merge changed is only that no generated list can find them any more. Nothing in 
 | 107 | 10 | docs(gcc): F-01, one active theme per storefront (what is done, the readers and the ones that cache, what is n |
 | 111 | 1 | feat(gcc): a storefront is a draft, ready, active or paused (browse only, maintenance or redirect), kept in th |
 | 115 | 156 | feat(gcc): the lifecycle and the legal texts of a storefront are run from the admin panel, behind three permis |
-| 316 | 159 | Payments: the gateways that stood before, under one engine |
 
 ## PR 42
 
@@ -66135,6 +66134,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
 | 291 | 60 | Search engines and easier reading: found pages, true addresses, a nightly map |
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
+| 316 | 159 | Payments: the gateways that stood before, under one engine |
 | 317 | 66 | Payments: Ziina, one connector, off in every shop |
 
 ## PR 220
