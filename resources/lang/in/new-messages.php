@@ -17409,4 +17409,6 @@ return [
 	'odoo_matching_kind_taxes' => 'कर',
 	'odoo_matching_kind_gateway_settlements' => 'भुगतान गेटवे के निपटान',
 	'odoo_matching_kind_carrier_settlements' => 'कूरियर के निपटान',
+	'odoo_matching_blocker_writes_whose_end_is_unknown' => 'दस्तावेज़ Odoo को भेजे गए, पहुँचे या नहीं पता नहीं',
+	'odoo_matching_decide_what_became_of_them' => 'देखें और तय करें',
 ];

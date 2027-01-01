@@ -31,6 +31,7 @@ class ClosingDesk
         private readonly BooksOfOdoo $books,
         private readonly ProfitBridge $bridge,
         private readonly ClosedMonths $closed,
+        private readonly WritesInDoubt $inDoubt,
         private readonly Trail $trail,
     ) {
     }
@@ -72,7 +73,7 @@ class ClosingDesk
             $this->itemsOf($scope, $period)->with('case')->chunkById(300, static function ($items) use ($closing): void {
                 MatchingClosingItem::query()->insert($items->map(static fn (MatchingItem $item): array => Arr::only($item->getAttributes(), self::COPIED) + ['odoo_matching_closing_id' => $closing->id, 'case_state' => $item->case?->state->value])->all());
             });
-            $closing->blockers = $this->blockers($closing, $run);
+            $closing->blockers = $this->blockers($scope, $closing, $run);
             $closing->digest = $this->closed->digestOf($closing);
             $closing->save();
             $this->trail->add(scopeId: $scope->id, about: Trail::CLOSING, aboutId: (int) $closing->id, what: 'frozen', by: $by, after: ['version' => $version, 'digest' => $closing->digest]);
@@ -92,13 +93,14 @@ class ClosingDesk
      *
      * @return list<array{what: string, count: int}>
      */
-    private function blockers(MatchingClosing $closing, MatchingRun $run): array
+    private function blockers(OdooScope $scope, MatchingClosing $closing, MatchingRun $run): array
     {
         $items = $closing->items()->where('is_pending', false);
         $isAnswered = static fn ($query) => $query->whereNull('case_state')->orWhereNotIn('case_state', [CaseState::Explained->value]);
         $counts = [
             'sides_not_read' => $run->reads()->where('is_needed', true)->whereNotIn('state', ['whole', 'until_a_day'])->count(),
             'nothing_was_compared' => MatchingRuns::wasAnythingCompared($run->totals) ? 0 : 1,
+            'writes_whose_end_is_unknown' => $this->inDoubt->countOf($scope),
             'differences_without_an_answer' => (clone $items)->whereIn('state', [MatchState::Duplicate, MatchState::Differs, MatchState::MissingHere, MatchState::MissingInOdoo, MatchState::Partial])->where($isAnswered)->count(),
             'money_that_is_overdue' => (clone $items)->where(['state' => MatchState::AwaitingTransfer, 'reason' => 'overdue'])->where($isAnswered)->count(),
             'events_without_evidence' => (clone $items)->where('state', MatchState::NoEvidence)->count(),

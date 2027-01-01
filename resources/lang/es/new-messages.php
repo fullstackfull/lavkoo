@@ -24734,4 +24734,6 @@ return [
 	'odoo_matching_kind_taxes' => 'Impuestos',
 	'odoo_matching_kind_gateway_settlements' => 'Liquidaciones de las pasarelas de pago',
 	'odoo_matching_kind_carrier_settlements' => 'Liquidaciones de los transportistas',
+	'odoo_matching_blocker_writes_whose_end_is_unknown' => 'documentos se enviaron a Odoo y no se sabe si llegaron',
+	'odoo_matching_decide_what_became_of_them' => 'Revisar y decidir',
 ];

@@ -28208,4 +28208,6 @@ return [
 	'odoo_matching_kind_taxes' => 'Taxes',
 	'odoo_matching_kind_gateway_settlements' => 'Settlements of the payment gateways',
 	'odoo_matching_kind_carrier_settlements' => 'Settlements of the carriers',
+	'odoo_matching_blocker_writes_whose_end_is_unknown' => 'documents were sent to Odoo and nobody knows if they arrived',
+	'odoo_matching_decide_what_became_of_them' => 'Look and decide',
 ];

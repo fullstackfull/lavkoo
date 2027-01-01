@@ -55,6 +55,7 @@ First step for whoever goes on: `vendor/bin/phpunit tests/Unit/Odoo/Matching tes
 - The state of an event is the worst of its five. The difference is the other side minus ours.
 - A percentage is given only when every needed side was read to its end, and is rounded down. Otherwise there is none.
 - No evidence opens no case. It is counted, can be filtered, and keeps a month from being approved.
+- A write to Odoo whose end nobody knows is an open difference of its company: it is shown above the list and keeps every month from being approved until a person decides in the engine. It counts for any month, because the month it would be in is not known either.
 - A missing or doubled record cannot be "left as it is". A difference can, by two people, until a figure of it changes.
 - A tie is made inside one kind, by two people, with a reason, for no more than is open. It cannot be taken back yet.
 - A month counts as locked in Odoo only by the lock for everybody or the one for good. A lock of sales, purchases, tax, or one with exceptions is named and leaves it open.

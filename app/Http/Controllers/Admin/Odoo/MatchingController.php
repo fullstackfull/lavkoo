@@ -8,6 +8,7 @@ use App\Services\Odoo\Data\MatchingPeriod;
 use App\Services\Odoo\Matching\MatchingBoard;
 use App\Services\Odoo\Matching\MatchingFile;
 use App\Services\Odoo\Matching\MatchingRuns;
+use App\Services\Odoo\Matching\WritesInDoubt;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ class MatchingController extends Controller
 {
     use ReadsOneCompany;
 
-    public function index(Request $request, MatchingBoard $board): View
+    public function index(Request $request, MatchingBoard $board, WritesInDoubt $inDoubt): View
     {
         $asked = $request->validate([
             'scope' => ['nullable', 'integer'], 'shown' => ['nullable', Rule::in(MatchingBoard::SHOWN)], 'kind' => ['nullable', 'string', 'max:40'],
@@ -32,7 +33,7 @@ class MatchingController extends Controller
 
         return view('admin-views.odoo.matching.index', $this->shared($scope) + ['asked' => $asked] + ($scope === null ? [] : [
             'run' => $board->lastRun($scope), 'items' => $board->page($scope, $asked), 'counts' => $board->counts($scope), 'sums' => $board->sums($scope), 'kinds' => $board->kinds($scope),
-            'today' => $this->scopes->today($scope),
+            'today' => $this->scopes->today($scope), 'inDoubt' => $inDoubt->countOf($scope),
         ]));
     }
 

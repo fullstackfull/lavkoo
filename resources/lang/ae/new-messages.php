@@ -35077,4 +35077,6 @@ return [
 	'odoo_matching_kind_taxes' => 'الضرائب',
 	'odoo_matching_kind_gateway_settlements' => 'تسويات بوابات الدفع',
 	'odoo_matching_kind_carrier_settlements' => 'تسويات شركات الشحن',
+	'odoo_matching_blocker_writes_whose_end_is_unknown' => 'مستندات أُرسلت إلى أودو ولا يُعرف هل وصلت',
+	'odoo_matching_decide_what_became_of_them' => 'راجعها وقرّر',
 ];

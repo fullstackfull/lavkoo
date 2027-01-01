@@ -6,12 +6,15 @@ use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
 use App\Models\Odoo\Matching\MatchingSetting;
 use App\Models\Odoo\OdooScopeRow;
+use App\Models\Odoo\OdooWriteRow;
 use App\Services\Accounting\Odoo\OdooTransport;
 use App\Services\Odoo\Contracts\Scopes;
 use App\Services\Odoo\Data\MatchingPeriod;
 use App\Services\Odoo\Engine\Installation;
 use App\Services\Odoo\Engine\ScopeBook;
+use App\Services\Odoo\Engine\UnknownWrites;
 use App\Services\Odoo\Matching\BooksOfOdoo;
+use App\Services\Odoo\Matching\ClosingDesk;
 use App\Services\Odoo\Matching\MatchingScopes;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsOdooWorld;
@@ -71,6 +74,26 @@ class WithTheEngineTest extends MatchingTestCase
         app(Installation::class)->rowOrNew()->update(['is_on' => false]);
         Installation::forget();
         $this->assertSame(['not_connected', null], [app(BooksOfOdoo::class)->of($scope, $this->march())['state'], app(BooksOfOdoo::class)->of($scope, $this->march())['profit']]);
+    }
+
+    public function testAWriteWhoseEndIsUnknownIsAnOpenDifferenceOfItsOwnCompanyUntilAPersonDecides(): void
+    {
+        $this->standOnOdooInMemory();
+        $scope = $this->openOdooScope($this->odooEngineConnection(), country: 'SA');
+        $write = static fn (int $scopeId, string $state): OdooWriteRow => OdooWriteRow::query()->create([
+            'scope_id' => $scopeId, 'name' => 'a_document', 'domain' => 'sales', 'model' => 'account.move', 'method' => 'create', 'local_type' => 'order', 'local_id' => $state, 'digest' => 'x', 'state' => $state,
+        ]);
+        $unknown = $write($scope->id, OdooWriteRow::UNKNOWN);
+        $write($scope->id, OdooWriteRow::DONE);
+        $write($scope->id + 1, OdooWriteRow::UNKNOWN);
+        $blocked = static fn (): ?int => array_column(app(ClosingDesk::class)->freeze($scope, '2027-03', 1)->blockers, 'count', 'what')['writes_whose_end_is_unknown'] ?? null;
+
+        $this->assertSame(1, $blocked());
+        $this->get(route('admin.accounting.odoo.matching.index', ['scope' => $scope->id]))->assertOk()
+            ->assertSee(translate('odoo_matching_blocker_writes_whose_end_is_unknown'))->assertDontSee(translate('everything_that_was_compared_agrees'));
+        $this->assertTrue(app(UnknownWrites::class)->isNotThere($unknown->id, 1, 'Looked in Odoo'));
+        $this->assertNull($blocked());
+        $this->get(route('admin.accounting.odoo.matching.index', ['scope' => $scope->id]))->assertOk()->assertDontSee(translate('odoo_matching_blocker_writes_whose_end_is_unknown'));
     }
 
     public function testWhatWasComparedIsStillReadAfterItsScopeWasClosed(): void

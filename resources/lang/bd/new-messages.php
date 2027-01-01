@@ -17558,4 +17558,6 @@ return [
 	'odoo_matching_kind_taxes' => 'কর',
 	'odoo_matching_kind_gateway_settlements' => 'পেমেন্ট গেটওয়ের নিষ্পত্তি',
 	'odoo_matching_kind_carrier_settlements' => 'কুরিয়ারের নিষ্পত্তি',
+	'odoo_matching_blocker_writes_whose_end_is_unknown' => 'নথি Odoo-তে পাঠানো হয়েছে, পৌঁছেছে কি না জানা নেই',
+	'odoo_matching_decide_what_became_of_them' => 'দেখে সিদ্ধান্ত নিন',
 ];

@@ -22,7 +22,11 @@
                 <x-k.word tone="warning">{{ translate('matching_is_off_for_this_company') }} <a href="{{ route('admin.accounting.odoo.matching.rules', ['scope' => $scope->id]) }}">{{ translate('odoo_matching_rules') }}</a></x-k.word>
             @endunless
 
-            @php($isWhole = $run?->state === 'whole')
+            @if ($inDoubt > 0)
+                <x-k.word tone="danger"><b class="k-num">{{ number_format($inDoubt) }}</b> {{ translate('odoo_matching_blocker_writes_whose_end_is_unknown') }} <a href="{{ route('admin.accounting.odoo.shops.waiting.index', ['kind' => 'unknown', 'stream' => $scope->id]) }}">{{ translate('odoo_matching_decide_what_became_of_them') }}</a></x-k.word>
+            @endif
+
+            @php($isWhole = $run?->state === 'whole' && $inDoubt === 0)
             <section class="k-pane k-night k-stage k-match-stage" aria-labelledby="k-match-name">
                 <x-k.scene :name="$isWhole && $counts['open'] === 0 ? 'rings' : 'rings_apart'" :height="112" />
                 <div>
