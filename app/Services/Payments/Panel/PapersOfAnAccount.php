@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Services\Payments\Panel;
+
+use App\Models\PaymentCollectionMandate;
+use App\Services\AuditLogger;
+use App\Services\Payments\Engine\EngineTables;
+use App\Services\Payments\Engine\Sellers\CollectionMandates;
+use App\Services\Payments\Panel\Data\AccountCard;
+use App\Services\Payments\Panel\Data\MarketCard;
+use App\Services\Payments\Panel\Data\SettingsContent;
+use Carbon\CarbonImmutable;
+use DomainException;
+
+/**
+ * The papers that let an account of one company take the payments of another. One person writes a paper down and another one approves it; until then, and
+ * from the moment it is taken back, the account takes nothing in that market.
+ */
+final class PapersOfAnAccount
+{
+    public function __construct(
+        private readonly CollectionMandates $mandates,
+        private readonly EngineTables $tables,
+        private readonly AccountsInSight $sight,
+        private readonly AuditLogger $audit,
+    ) {
+    }
+
+    /**
+     * What stands between an account and the markets it serves for another company than its own.
+     *
+     * @param array<int, AccountCard> $accounts
+     * @param array<string, MarketCard> $markets
+     * @return list<array{account: AccountCard, market: MarketCard, papers: list<PaymentCollectionMandate>}>
+     */
+    public function neededBy(array $accounts, array $markets, SettingsContent $content): array
+    {
+        $needed = [];
+        foreach ($this->tables->has('payment_collection_mandates') ? $accounts : [] as $account) {
+            foreach (array_intersect_key($markets, array_flip($content->marketsOf(account: $account->id))) as $market) {
+                if ($market->companyId !== null && $account->companyId !== $market->companyId) {
+                    $needed[] = ['account' => $account, 'market' => $market, 'papers' => $this->of(account: $account, market: $market)];
+                }
+            }
+        }
+
+        return $needed;
+    }
+
+    /** @throws DomainException */
+    public function write(AccountCard $account, MarketCard $market, string $document, ?string $providerSaid, string $from, ?string $until, int $adminId): void
+    {
+        $paper = $this->mandates->write(
+            accountId: $account->id,
+            sellingCompanyId: $market->companyId,
+            market: $market->key,
+            from: CarbonImmutable::parse($from)->startOfDay(),
+            until: $until === null ? null : CarbonImmutable::parse($until)->endOfDay(),
+            document: $document,
+            providerConfirmation: $providerSaid,
+            by: $adminId,
+        );
+        $this->record(action: 'payments.collection_paper_written', paper: $paper);
+    }
+
+    /** @throws DomainException */
+    public function approve(PaymentCollectionMandate $paper, int $adminId): void
+    {
+        if ($paper->written_by === $adminId) {
+            throw new DomainException('another_person_approves_what_you_wrote');
+        }
+        if ($paper->approved_at !== null || $paper->revoked_at !== null) {
+            throw new DomainException('this_paper_was_decided_already');
+        }
+        $this->mandates->approve(mandate: $paper, by: $adminId);
+        $this->record(action: 'payments.collection_paper_approved', paper: $paper);
+    }
+
+    public function revoke(PaymentCollectionMandate $paper, int $adminId): void
+    {
+        if ($paper->revoked_at === null) {
+            $this->mandates->revoke(mandate: $paper, by: $adminId);
+            $this->record(action: 'payments.collection_paper_taken_back', paper: $paper);
+        }
+    }
+
+    /** It is a word about the account and about the market, so whoever decides it answers for both. */
+    public function mayDecide(AccountCard $account, string $market, SettingsContent $content): bool
+    {
+        return PaymentPanelPermissionService::canIn(
+            permission: PaymentPanelPermissionService::APPROVE_LINKS,
+            markets: array_values(array_unique([...$this->sight->feltIn(account: $account, content: $content), $market])),
+        );
+    }
+
+    /** @return list<PaymentCollectionMandate> the newest first, those that were taken back left out */
+    private function of(AccountCard $account, MarketCard $market): array
+    {
+        return PaymentCollectionMandate::query()
+            ->where(['account_id' => $account->id, 'selling_company_id' => $market->companyId, 'market' => $market->key])
+            ->whereNull('revoked_at')->orderByDesc('id')->get()->all();
+    }
+
+    private function record(string $action, PaymentCollectionMandate $paper): void
+    {
+        $this->audit->record(
+            action: $action,
+            subject: ['type' => 'payment_collection_mandate', 'id' => $paper->id],
+            after: ['account' => $paper->account_id, 'company' => $paper->selling_company_id, 'document' => $paper->document_reference, 'from' => $paper->starts_at?->toDateString(), 'until' => $paper->ends_at?->toDateString()],
+            country: $paper->market,
+        );
+    }
+}
