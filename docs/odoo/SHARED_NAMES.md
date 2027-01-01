@@ -15,6 +15,9 @@ Proposed by the parts and agreed here on 2026-12-31. A new name is asked for, th
 | `channel_order` | `external_order_mappings.id` | the line there | the sale of a marketplace, also when an internal order was made to ship it: one sale, never two |
 | `return` | `return_shipments.id` | | `stock.picking` |
 | `refund` | `refund_requests.id` | | the credit note and the money back, each its own model |
+| `cancellation` | `orders.id` of the cancelled order | | the same two |
+| `gateway_refund` | `payment_attempt_refunds.id` or `myfatoorah_refunds.id` of one that no refund and no cancellation was decided for | | `account.payment` |
+| `carrier_transfer` | `carrier_cash_movements.id` of kind `transfer` | the use of a bank line | none: matched with the line of the bank |
 | `payment` | the row that recorded the money | | `account.payment` |
 | `purchase_order` | `purchase_orders.id`, goods into our own stock | the line | `purchase.order` |
 | `direct_order` | `direct_orders.id`, what a supplier sends to the customer | `direct_order_lines.id` | `purchase.order`, `purchase.order.line` |

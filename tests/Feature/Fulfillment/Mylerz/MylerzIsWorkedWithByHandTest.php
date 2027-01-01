@@ -14,6 +14,7 @@ use App\Models\Order;
 use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 use App\Services\Fulfillment\Decision\Data\NotAllowed;
+use App\Services\Fulfillment\Depots\CarrierDesks;
 use App\Services\Fulfillment\Depots\NotDone;
 use App\Services\Fulfillment\FulfillmentRecovery;
 use App\Services\Fulfillment\OwnGoods\FrozenDecision;
@@ -204,6 +205,23 @@ class MylerzIsWorkedWithByHandTest extends AramexTestCase
         $this->assertSame(['400.000000', '250.000000'], [$this->cashOf($one)->taken->toStorage(), $this->cashOf($two)->taken->toStorage()], 'told twice, counted once');
         $this->assertSame($order, Order::find(100)->getAttributes(), 'a statement pays no order');
         Http::assertNothingSent();
+    }
+
+    public function test_a_statement_the_desk_of_the_carrier_reads_is_not_taken_here(): void
+    {
+        foreach (['2027_09_05_*', '2027_09_14_*'] as $files) {
+            array_map(static fn (string $file) => (require $file)->up(), glob(database_path("migrations/{$files}.php")));
+        }
+        $account = $this->mylerz();
+        $one = $this->planned($this->orderOf([1 => [1, 400.0]]));
+        app(MylerzDesk::class)->take($account, $this->look($account, DirectFileDesk::WAYBILLS, [[$one->reference, '00123']]));
+        $rows = [['ST-1', '00123', '400', '30', '370', 'EGP', '2027-01-01']];
+        $looked = $this->look($account, DirectFileDesk::STATEMENT, $rows);
+        app(CarrierDesks::class)->save(MylerzAccount::CODE, CarrierDesks::keyOf($account->config), ['takes_statements' => true, 'money_currency' => 'EGP'], by: 1);
+
+        $this->assertThrows(fn () => app(MylerzDesk::class)->take($account, $looked), DirectRefusal::class);
+        $this->assertThrows(fn () => $this->look($account, DirectFileDesk::STATEMENT, $rows), DirectRefusal::class);
+        $this->assertSame(0, DirectFileRow::whereNotNull('taken_once')->where('statement_number', 'ST-1')->count());
     }
 
     public function test_a_file_that_is_none_of_ours_is_turned_away(): void

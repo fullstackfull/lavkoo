@@ -4,6 +4,7 @@ namespace App\Providers\Odoo;
 
 use App\Services\Odoo\Channels\FiguresOfStatements;
 use App\Services\Odoo\Channels\Odoo\BankLinesFromOdoo;
+use App\Services\Odoo\Channels\Odoo\CarrierTransfersToMatch;
 use App\Services\Odoo\Channels\Odoo\SettlementEvents;
 use App\Services\Odoo\Channels\Odoo\SettlementRowsToMatch;
 use App\Services\Odoo\Channels\Odoo\SettlementsToOdoo;
@@ -18,11 +19,12 @@ class ChannelsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // One row for each statement. The payments part gives a gateway's single payments, as a kind of its own.
-        $rows = array_map(static fn (SourceKind $payer): string => 'odoo.matching.' . $payer->value . '_settlements', SourceKind::cases());
-        foreach (SourceKind::cases() as $index => $payer) {
-            $this->app->bind($rows[$index], static fn (Application $app): SettlementRowsToMatch => new SettlementRowsToMatch(payer: $payer, figures: $app->make(FiguresOfStatements::class)));
+        // One row for each statement. The payments part gives a gateway's single payments, as a kind of its own, and a shipping company's transfers are read where its statements are kept.
+        $rows = [];
+        foreach ([SourceKind::Marketplace, SourceKind::Gateway] as $payer) {
+            $this->app->bind($rows[] = 'odoo.matching.' . $payer->value . '_settlements', static fn (Application $app): SettlementRowsToMatch => new SettlementRowsToMatch(payer: $payer, figures: $app->make(FiguresOfStatements::class)));
         }
+        $this->app->bind($rows[] = 'odoo.matching.' . SourceKind::Carrier->value . '_settlements', CarrierTransfersToMatch::class);
 
         $this->app->tag($rows, 'odoo.matching');
         $this->app->tag([SettlementEvents::class], 'odoo.financial_events');

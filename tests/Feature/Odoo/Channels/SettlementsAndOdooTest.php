@@ -16,6 +16,7 @@ use App\Services\Odoo\Channels\Odoo\BankLinesFromOdoo;
 use App\Services\Odoo\Channels\Odoo\DocumentsOfASettlement;
 use App\Services\Odoo\Channels\Odoo\DraftBillOfFees;
 use App\Services\Odoo\Channels\Odoo\SettlementsToOdoo;
+use App\Services\Odoo\Channels\Odoo\StatementTies;
 use App\Services\Odoo\Channels\Statements\PayoutBook;
 use App\Services\Odoo\Channels\Statements\StatementBook;
 use App\Services\Odoo\Contracts\GivesRowsToMatch;
@@ -127,6 +128,16 @@ class SettlementsAndOdooTest extends SettlementTestCase
         app(StatementBook::class)->approve($statement, 1);
 
         return $statement->fresh('source');
+    }
+
+    public function test_a_statement_of_a_shipping_company_makes_no_bill_because_its_fees_are_costs_where_it_is_kept(): void
+    {
+        $statement = $this->take($this->source(['template' => 'carrier_statement', 'name' => 'Swift']), "Statement No,Date,Order ID,COD Amount,Delivery Fee,Net Payable,Currency\n77,2027-01-02,1,1000,90,910,SAR\n");
+        app(StatementBook::class)->approve($statement, 1);
+        $this->odooHolds(['products' => ['shipping' => 41]] + $this->settings($statement->fresh('source')));
+
+        $this->assertSame([], $this->told($statement));
+        $this->assertFalse(app(StatementTies::class)->mayTie($this->scope(), (string) $statement->id, ''));
     }
 
     public function test_the_fees_of_an_approved_statement_become_one_draft_bill_with_no_sale_and_no_transfer_in_it(): void

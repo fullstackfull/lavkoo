@@ -39860,4 +39860,10 @@ return [
 	'take_the_currency_of_this_contract_as_the_one_the_gateway_means' => 'اعتبار عملة هذا العقد هي المقصودة لدى البوابة',
 	'the_currency_is_taken_as_told_only_where_the_contract_has_this_one_alone' => 'يمكن اختيار ذلك فقط عندما يقبل العقد عملة واحدة، ولهذه العملة',
 	'i_looked_at_the_gateway_and_agree' => 'راجعت البوابة وأوافق',
+	'the_account_of_the_customer' => 'حساب العميل',
+	'the_bank_shows_this_transfer_in_another_currency' => 'البنك يظهر هذا التحويل بعملة أخرى.',
+	'say_on_the_page_of_the_bank_which_line_was_this_transfer' => 'حركات البنك محفوظة في صفحة البنك. حدد هناك أي حركة هي هذا التحويل.',
+	'cash_a_shipping_company_paid_over' => 'نقد سلّمته شركة الشحن',
+	'the_statements_of_this_company_are_taken_on_the_page_of_its_account' => 'كشوف هذه الشركة تُرفع في صفحة حسابها، ونقدها يُتابع هناك.',
+	'the_statements_of_this_account_are_read_at_its_desk' => 'كشوف هذا الحساب تُقرأ في صفحة شركة الشحن نفسها، لذلك لا تُستلم هنا.',
 ];

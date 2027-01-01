@@ -7,6 +7,7 @@ use App\Services\Odoo\Contracts\ShopOutbox;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\ShopEvent;
 use App\Services\Odoo\Engine\Installation;
+use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Storefront\OrderLegalEntitySnapshot;
 use Illuminate\Database\ConcurrencyErrorDetector;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,7 @@ class RecordsMoney
         private readonly OrderLegalEntitySnapshot $companies,
         private readonly ShopOutbox $outbox,
         private readonly ConcurrencyErrorDetector $deadlocks,
+        private readonly WhatAPaymentCovered $covered,
     ) {
     }
 
@@ -46,6 +48,17 @@ class RecordsMoney
                 throw $failure;
             }
             report($failure);
+        }
+    }
+
+    /** Of every order the payment paid for. */
+    public function paymentMoved(?string $paymentId): void
+    {
+        if ($paymentId === null || !$this->installation->isOn()) {
+            return;
+        }
+        foreach ($this->covered->byThePayment(WhatAPaymentCovered::GATEWAY, $paymentId)->pluck('order_id') as $orderId) {
+            $this->orderMoved(orderId: $orderId);
         }
     }
 

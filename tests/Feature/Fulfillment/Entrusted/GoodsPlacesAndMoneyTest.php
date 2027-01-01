@@ -22,6 +22,7 @@ use App\Services\Fulfillment\Providers\Entrusted\EntrustedGoods;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedParcels;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedRefusal;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedService;
+use App\Services\Fulfillment\Depots\CarrierDesks;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedStatements;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedStockBook;
 use App\Services\Fulfillment\Providers\Flextock\FlextockPlaces;
@@ -286,6 +287,23 @@ class GoodsPlacesAndMoneyTest extends EntrustedTestCase
         $this->assertSame(0, EntrustedMoneyLine::count());
         $this->assertSame([3, 0], [$book->import($account->id, $file), $book->import($account->id, $file)]);
         $this->assertRefused('entrusted_currency_is_another', static fn () => $book->preview($account->id, EntrustedStatements::template() . "S-2,fee,,5,USD,2027-01-05\n"));
+    }
+
+    public function test_a_statement_its_desk_reads_is_not_taken_a_second_time_here(): void
+    {
+        foreach (['2027_09_05_*', '2027_09_14_*'] as $files) {
+            array_map(static fn (string $file) => (require $file)->up(), glob(database_path("migrations/{$files}.php")));
+        }
+        $account = $this->prepared($this->bostaShipping());
+        $key = CarrierDesks::keyOf($this->configOf($account));
+        $file = EntrustedStatements::template() . "S-1,fee,,5,EGP,2027-01-05\n";
+        app(CarrierDesks::class)->save($account->provider, $key, ['takes_statements' => true, 'money_currency' => 'EGP'], by: 1);
+
+        $this->assertRefused('the_statements_of_this_account_are_read_at_its_desk', static fn () => app(EntrustedStatements::class)->import($account->id, $file));
+        $this->assertSame(0, EntrustedMoneyLine::count());
+
+        app(CarrierDesks::class)->save($account->provider, $key, ['takes_statements' => false], by: 1);
+        $this->assertSame(1, app(EntrustedStatements::class)->import($account->id, $file), 'with the switch off it is as it was');
     }
 
     public function test_weight_by_size_is_counted_only_by_what_the_contract_says(): void

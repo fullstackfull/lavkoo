@@ -10,7 +10,7 @@ final readonly class GivenMoney
 {
     public const ON_AN_EDIT = 'order_edit';
 
-    /** Sent back from the page of a gateway, with no refund of the shop behind it: a row of `myfatoorah_refunds`. */
+    /** Sent back from the page of a gateway, with no refund of the shop behind it: a row of `myfatoorah_refunds`, or of `payment_attempt_refunds`. */
     public const BY_THE_GATEWAY = 'gateway_refund';
 
     /** The same of a promise to pay later: a row of `bnpl_attempt_operations`. */

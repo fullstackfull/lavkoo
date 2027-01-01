@@ -33001,4 +33001,10 @@ return [
 	'take_the_currency_of_this_contract_as_the_one_the_gateway_means' => 'Take the currency of this contract as the one the gateway means',
 	'the_currency_is_taken_as_told_only_where_the_contract_has_this_one_alone' => 'This can be chosen only where the contract takes one currency, and for that one',
 	'i_looked_at_the_gateway_and_agree' => 'I looked at the gateway and agree',
+	'the_account_of_the_customer' => 'The customer’s account',
+	'the_bank_shows_this_transfer_in_another_currency' => 'The bank shows this transfer in another currency.',
+	'say_on_the_page_of_the_bank_which_line_was_this_transfer' => 'Bank lines are kept on the page of the bank. Say there which line was this transfer.',
+	'cash_a_shipping_company_paid_over' => 'Cash paid over by',
+	'the_statements_of_this_company_are_taken_on_the_page_of_its_account' => 'The statements of this company are taken on the page of its account. Its cash is followed there.',
+	'the_statements_of_this_account_are_read_at_its_desk' => 'The statements of this account are read at its own desk, so they are not taken here.',
 ];

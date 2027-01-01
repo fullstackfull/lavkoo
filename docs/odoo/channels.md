@@ -53,7 +53,7 @@ What holds always:
 | Trendyol | channel, seller | account entries by interface; account export | ready to be tried | file |
 | noon | FBN, FBP | Statement Detail Report only; no interface for money was found that is permitted | by file | file |
 | Gateways | | settlement file | by file here; the gateway services of the shop stay as they are | file |
-| Carriers | | COD and fee statement | by file here; the carrier services stay as they are | file |
+| Carriers | | COD and fee statement | on the page of the carrier's account (`carrier_statements`), not here; the bank lines they paid by are here | file |
 | Any other marketplace | | one line for each movement | by file | the person names the columns |
 
 "Connected" is said only of an account whose last read of the money ended well and whose sign-in works. No account was called in this work, so none is called connected.
@@ -70,7 +70,7 @@ Odoo 17, 18 and 19 post the entry of a bank statement line when the line is made
 
 ## Decisions
 
-- Gateways and carriers are matching kinds of their own (`gateway_settlements`, `carrier_settlements`), one row for each statement.
+- Gateways and carriers are matching kinds of their own (`gateway_settlements`, one row for each statement; `carrier_settlements`, one row for each transfer a carrier's own statement names).
 - The tax of fees is shown and not handed to the cost ledger.
 - A bill is refused while a product or a tax is not chosen, rather than sent in part.
 - A line that came from a file and from Odoo waits for a person.

@@ -62,6 +62,7 @@ trait SharesStockWithOdoo
             $table->boolean('is_stock_decreased')->default(true);
         });
         (require database_path('migrations/2027_07_03_100000_create_the_stock_and_the_orders_shared_with_odoo.php'))->up();
+        (require database_path('migrations/2027_07_03_100100_name_the_payment_odoo_keeps_units_for.php'))->up();
         config(['sales_channels.enabled' => true, 'sales_channels.external_writes_enabled' => true]);
         Cache::flush();
         ChannelOperations::flush();

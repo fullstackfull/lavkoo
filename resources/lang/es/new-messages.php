@@ -29561,4 +29561,10 @@ return [
 	'take_the_currency_of_this_contract_as_the_one_the_gateway_means' => 'Tomar la moneda de este contrato como la que indica la pasarela',
 	'the_currency_is_taken_as_told_only_where_the_contract_has_this_one_alone' => 'Solo se puede elegir si el contrato acepta una única moneda, y para esa moneda',
 	'i_looked_at_the_gateway_and_agree' => 'He mirado la pasarela y estoy de acuerdo',
+	'the_account_of_the_customer' => 'La cuenta del cliente',
+	'the_bank_shows_this_transfer_in_another_currency' => 'El banco muestra esta transferencia en otra moneda.',
+	'say_on_the_page_of_the_bank_which_line_was_this_transfer' => 'Los movimientos del banco se guardan en la página del banco. Indica allí cuál fue esta transferencia.',
+	'cash_a_shipping_company_paid_over' => 'Efectivo entregado por',
+	'the_statements_of_this_company_are_taken_on_the_page_of_its_account' => 'Los extractos de esta empresa se cargan en la página de su cuenta. Su efectivo se sigue allí.',
+	'the_statements_of_this_account_are_read_at_its_desk' => 'Los extractos de esta cuenta se leen en su propio escritorio, por eso no se toman aquí.',
 ];

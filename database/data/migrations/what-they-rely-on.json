@@ -3073,6 +3073,17 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_07_03_100100_name_the_payment_odoo_keeps_units_for": {
+        "creates": [],
+        "adds": [
+            "attempt_id"
+        ],
+        "relies_on": {
+            "odoo_stock_holds": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_07_04_100000_create_the_odoo_documents": {
         "creates": [
             "odoo_documents"
@@ -3898,6 +3909,17 @@
         ],
         "adds": [],
         "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_16_100000_let_a_bank_line_pay_the_transfer_of_a_carrier": {
+        "creates": [],
+        "adds": [
+            "carrier_cash_movement_id"
+        ],
+        "relies_on": {
+            "channel_bank_uses": []
+        },
         "changes_structure": true,
         "may_add_nothing": null
     }

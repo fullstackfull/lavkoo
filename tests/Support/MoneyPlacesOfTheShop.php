@@ -11,6 +11,11 @@ final class MoneyPlacesOfTheShop
 
     private const A_WHOLE_NUMBER = '/int/i';
 
+    /** An amount that is kept as it was written, so that no digit of it is lost. */
+    private const AN_AMOUNT_IN_WORDS = '/(^|_)amount$/';
+
+    private const A_TEXT = '/^(string|varchar|char)/i';
+
     public function __construct(private readonly string $root)
     {
     }
@@ -42,6 +47,10 @@ final class MoneyPlacesOfTheShop
     public static function mayBeAnAmount(string $column, string $type): bool
     {
         if (preg_match(self::A_FRACTION, $type) === 1) {
+            return true;
+        }
+
+        if (preg_match(self::AN_AMOUNT_IN_WORDS, $column) === 1 && preg_match(self::A_TEXT, $type) === 1) {
             return true;
         }
 

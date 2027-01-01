@@ -18,6 +18,7 @@ use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderRegistry;
 use App\Services\Fulfillment\ShipmentAccounts;
 use App\Services\Fulfillment\Support\ProviderConfig;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
 
@@ -56,6 +57,12 @@ class CarrierDesks
     public function isOn(string $provider, string $accountKey, string $switch): bool
     {
         return (bool) $this->of($provider, $accountKey)->getAttribute($switch);
+    }
+
+    /** Whether the statements of this account are read at its desk, where its fees are booked and its cash is counted. No second reader takes them then. */
+    public function readsStatementsOf(ProviderConfig $account): bool
+    {
+        return $this->isOn($account->provider->code(), self::keyOf($account), 'takes_statements');
     }
 
     /** @return list<string> what an account of this company can be used for here: a company without a store has no switch for one */
@@ -111,6 +118,18 @@ class CarrierDesks
         $carrier = $this->carriers->identity($provider) ?? throw new NotDone(translate('this_carrier_is_not_known_here'));
 
         return $this->accountsOf($carrier)[$accountKey] ?? throw new NotDone(translate('this_account_is_not_known_here'));
+    }
+
+    /** The shop whose money an account collects: the one a further account was opened for, its country, or the home of the shop. Null for an account that is gone. */
+    public function marketOf(string $provider, string $accountKey): ?string
+    {
+        try {
+            $account = $this->account($provider, $accountKey);
+        } catch (NotDone) {
+            return null;
+        }
+
+        return $account->isFurther() ? $account->shopItSellsIn() : ($account->country ?: StorefrontResolver::fromConfig()->defaultCountry());
     }
 
     /** What names an account here. */

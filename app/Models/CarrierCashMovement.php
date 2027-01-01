@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** Cash a shipping company says it collected, or paid over to the bank of the shop. */
 class CarrierCashMovement extends Model
@@ -36,5 +37,16 @@ class CarrierCashMovement extends Model
     public function scopeOfAccount(Builder $query, string $provider, string $accountKey): void
     {
         $query->where('provider', $provider)->where('account_key', $accountKey);
+    }
+
+    public function bankUses(): HasMany
+    {
+        return $this->hasMany(ChannelBankUse::class, 'carrier_cash_movement_id');
+    }
+
+    /** What the company calls it. */
+    public function nameOfIt(): string
+    {
+        return (string) ($this->report_id ?? $this->external_key);
     }
 }

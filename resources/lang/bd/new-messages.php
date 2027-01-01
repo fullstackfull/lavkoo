@@ -22397,4 +22397,10 @@ return [
 	'take_the_currency_of_this_contract_as_the_one_the_gateway_means' => 'এই চুক্তির মুদ্রাকেই গেটওয়ের মুদ্রা ধরুন',
 	'the_currency_is_taken_as_told_only_where_the_contract_has_this_one_alone' => 'চুক্তিতে একটিমাত্র মুদ্রা থাকলে তবেই, এবং সেটির জন্যই এটি বেছে নেওয়া যায়',
 	'i_looked_at_the_gateway_and_agree' => 'আমি গেটওয়ে দেখেছি এবং একমত',
+	'the_account_of_the_customer' => 'গ্রাহকের অ্যাকাউন্ট',
+	'the_bank_shows_this_transfer_in_another_currency' => 'ব্যাংক এই ট্রান্সফার অন্য মুদ্রায় দেখাচ্ছে।',
+	'say_on_the_page_of_the_bank_which_line_was_this_transfer' => 'ব্যাংকের লাইনগুলো ব্যাংকের পাতায় রাখা হয়। কোন লাইনটি এই ট্রান্সফার ছিল তা সেখানে বলুন।',
+	'cash_a_shipping_company_paid_over' => 'নগদ জমা দিয়েছে',
+	'the_statements_of_this_company_are_taken_on_the_page_of_its_account' => 'এই কোম্পানির স্টেটমেন্ট তার অ্যাকাউন্টের পাতায় নেওয়া হয়। তার নগদ সেখানেই দেখা হয়।',
+	'the_statements_of_this_account_are_read_at_its_desk' => 'এই অ্যাকাউন্টের বিবরণী এর নিজস্ব ডেস্কে পড়া হয়, তাই এখানে নেওয়া হয় না।',
 ];

@@ -70679,6 +70679,12 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `entrusted_files_are_not_read` | قراءة الملفات غير مفتوحة لهذا الحساب |
 | `resources/lang/sa/new-messages.php` | `entrusted_say_which_service` | لهذا الحساب خدمتان. حدد لأي منهما هذه القائمة. |
 | `app/Services/Fulfillment/Providers/Entrusted/EntrustedPlaces.php` | line 110, letters that are compared and not shown | `$plain = strtr(mb_strtolower($word), ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ى' => 'ي', 'ة' => 'ه']);` |
+| `resources/lang/sa/new-messages.php` | `the_account_of_the_customer` | حساب العميل |
+| `resources/lang/sa/new-messages.php` | `the_bank_shows_this_transfer_in_another_currency` | البنك يظهر هذا التحويل بعملة أخرى. |
+| `resources/lang/sa/new-messages.php` | `say_on_the_page_of_the_bank_which_line_was_this_transfer` | حركات البنك محفوظة في صفحة البنك. حدد هناك أي حركة هي هذا التحويل. |
+| `resources/lang/sa/new-messages.php` | `cash_a_shipping_company_paid_over` | نقد سلّمته شركة الشحن |
+| `resources/lang/sa/new-messages.php` | `the_statements_of_this_company_are_taken_on_the_page_of_its_account` | كشوف هذه الشركة تُرفع في صفحة حسابها، ونقدها يُتابع هناك. |
+| `resources/lang/sa/new-messages.php` | `the_statements_of_this_account_are_read_at_its_desk` | كشوف هذا الحساب تُقرأ في صفحة شركة الشحن نفسها، لذلك لا تُستلم هنا. |
 
 ## The Flutter apps
 

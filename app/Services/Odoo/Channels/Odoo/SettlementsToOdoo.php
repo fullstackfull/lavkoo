@@ -104,10 +104,10 @@ final class SettlementsToOdoo implements DeclaresOdooWrites, TellsOdoo
         }
     }
 
-    /** The fees of a gateway go there always: the payments part settles them against their estimate. */
+    /** The fees of a gateway and of a shipping company go there always: the payments settle the one against its estimate, and the statements of the other are booked where they are kept. */
     private function goesByTheCosts(ChannelStatement $statement): bool
     {
-        if ($statement->source->kind === SourceKind::Gateway->value) {
+        if (!SourceKind::from($statement->source->kind)->isSettledHere()) {
             return true;
         }
         $account = $statement->source->account;
