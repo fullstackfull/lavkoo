@@ -5,6 +5,8 @@ namespace App\Services\Checkout;
 use App\Exceptions\CheckoutRefusedException;
 use App\Services\Fulfillment\CheckoutCodGuard;
 use App\Services\Payments\Bnpl\BnplMode;
+use App\Services\Payments\Doors\ContextOfADoor;
+use App\Services\Payments\Doors\WaysToPayHere;
 use App\Services\Storefront\StorefrontPaymentMethods;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +25,7 @@ class WaysToPay
 
     private const ON = 1;
 
-    public function __construct(private readonly CheckoutCodGuard $cash, private readonly BnplMode $payLater)
+    public function __construct(private readonly CheckoutCodGuard $cash, private readonly BnplMode $payLater, private readonly WaysToPayHere $here, private readonly ContextOfADoor $context)
     {
     }
 
@@ -81,7 +83,8 @@ class WaysToPay
     /** A gateway that is paid later is offered by its own rule and stands in no list of the platform ({@see \App\Services\Payments\Bnpl\BnplOffer}). */
     private function isAGatewaySwitchedOff(string $gateway): bool
     {
-        if ($this->payLater->concerns($gateway)) {
+        // A gateway that is chosen the new way is switched on and off in its assignment to the market, and its old row says nothing of it.
+        if ($this->payLater->concerns($gateway) || $this->here->governs(gateway: $gateway, market: $this->context->market())) {
             return false;
         }
 

@@ -82,6 +82,17 @@ final class StorefrontChoice
         ], StorefrontResolver::fromConfig()->reachableCountries());
     }
 
+    /** The code of the money a market trades in, or nothing where every market is still priced in the platform's own. Read from the register and not from a table: every page asks. */
+    public static function currencyOf(string $country): string
+    {
+        return app(StorefrontCurrency::class)->isEnabled() ? strtoupper((string) StorefrontResolver::fromConfig()->currencyOf($country)) : '';
+    }
+
+    public function flagOfTheChosen(): string
+    {
+        return self::flagOf(StorefrontCountry::of((string) collect($this->offered())->firstWhere('chosen', true)['country']));
+    }
+
     /** The address of a country's round flag. The drawings of the old library still show the former flag of Syria, so that one is drawn anew. */
     public static function flagOf(string $country): string
     {
@@ -109,6 +120,7 @@ final class StorefrontChoice
             'SA' => translate('market_SA'),
             'AE' => translate('market_AE'),
             'KW' => translate('market_KW'),
+            'EG' => translate('market_EG'),
             'QA' => translate('market_QA'),
             'BH' => translate('market_BH'),
             'OM' => translate('market_OM'),

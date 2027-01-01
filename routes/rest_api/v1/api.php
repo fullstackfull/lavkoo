@@ -36,6 +36,7 @@ use App\Http\Controllers\RestAPI\v1\NewsletterController;
 use App\Http\Controllers\RestAPI\v1\NotificationController;
 use App\Http\Controllers\RestAPI\v1\OrderController;
 use App\Http\Controllers\RestAPI\v1\OrderEditController;
+use App\Http\Controllers\RestAPI\v1\PaymentOptionsController;
 use App\Http\Controllers\RestAPI\v1\ProductController;
 use App\Http\Controllers\RestAPI\v1\ProductQuestionController;
 use App\Http\Controllers\RestAPI\v1\ReviewController;
@@ -483,6 +484,13 @@ Route::get('/cash', function () {
                 Route::get('digital-product-download-otp-verify', 'digital_product_download_otp_verify');
                 Route::post('digital-product-download-otp-resend', 'digital_product_download_otp_resend');
             });
+        });
+    });
+
+    Route::group(['prefix' => 'payment-options', 'middleware' => ['apiGuestCheck', 'storefront', 'throttle:60,1,payment-options']], function () {
+        Route::controller(PaymentOptionsController::class)->group(function () {
+            Route::get('/', 'options')->name('api.v1.payment-options');
+            Route::get('payment/{paymentId}', 'payment')->whereUuid('paymentId');
         });
     });
 

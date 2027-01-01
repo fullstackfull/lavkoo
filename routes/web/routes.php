@@ -43,6 +43,7 @@ use App\Http\Controllers\Web\StorefrontChoiceController;
 use App\Http\Controllers\Web\DigitalProductDownloadController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\PageController;
+use App\Http\Controllers\Web\PaymentWaitingController;
 use App\Http\Controllers\Web\PageSourceReportController;
 use App\Http\Controllers\Web\ProductFeedController;
 use App\Http\Controllers\Web\ProductCompareController;
@@ -565,6 +566,11 @@ Route::controller(PaymentController::class)->group(function () {
     Route::get('web-payment', 'web_payment_success')->name('web-payment-success');
     Route::get('payment-success', 'success')->name('payment-success');
     Route::get('payment-fail', 'fail')->name('payment-fail');
+});
+
+Route::controller(PaymentWaitingController::class)->middleware('throttle:60,1,payment-waiting')->group(function () {
+    Route::get('payment-waiting', 'show')->name('payment-waiting');
+    Route::get('payment-waiting/state', 'state')->name('payment-waiting.state');
 });
 
 // Paying later (D2-09), the same two pages for every provider. Outside the group of gateways below because those are this platform's own and give
