@@ -2,8 +2,8 @@
 
 namespace App\Services\Fulfillment\Support;
 
-use App\Enums\Fulfillment\ProviderCode;
 use App\Models\ProviderApiLog;
+use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\FulfillmentSchema;
 use Illuminate\Http\Client\ConnectionException;
@@ -37,7 +37,7 @@ class ProviderHttp
      * @param int|null $accountId the country's own account the call is made on, null for the platform-wide one: kept beside the call
      */
     public function send(
-        ProviderCode $provider,
+        ProviderIdentity $provider,
         string $operation,
         string $method,
         string $url,
@@ -161,7 +161,7 @@ class ProviderHttp
      * @param array<string, mixed> $query
      */
     private function log(
-        ProviderCode $provider,
+        ProviderIdentity $provider,
         string $operation,
         string $method,
         string $url,
@@ -186,7 +186,7 @@ class ProviderHttp
             }
 
             ProviderApiLog::create([
-                'provider' => $provider->value,
+                'provider' => $provider->code(),
                 'operation' => $operation,
                 'provider_fulfillment_id' => $fulfillmentId,
                 'correlation_id' => $result->correlationId,

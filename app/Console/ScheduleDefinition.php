@@ -4,6 +4,7 @@ namespace App\Console;
 
 use App\Services\Backup\BackupPlan;
 use App\Services\Documents\LongSheets;
+use App\Services\Geography\Matching\CarrierPlacesSwitch;
 use App\Services\OperationalCosts\Support\OperationalCostsSwitch;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\ChecksOfTheMoney;
@@ -126,6 +127,8 @@ class ScheduleDefinition
         $schedule->command('fulfillment:sync --only=products,inventory --due')->everyFiveMinutes()->withoutOverlapping(60)->runInBackground()->when((bool) config('fulfillment.enabled'));
         $schedule->command('fulfillment:sync --only=cities')->weekly()->sundays()->at('03:30')->withoutOverlapping(60)->when((bool) config('fulfillment.enabled'));
         $schedule->command('fulfillment:prune')->dailyAt('03:50');
+        // Reads for under a minute at a time and goes on where it stopped; while the places of the carriers are switched off, nothing is started.
+        $schedule->command('geography:carrier-places')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->when(static fn (): bool => app(CarrierPlacesSwitch::class)->isOn());
 
         /*
         | Sales channels (Amazon, Trendyol) and operational costs.

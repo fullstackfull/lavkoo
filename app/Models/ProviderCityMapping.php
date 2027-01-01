@@ -29,6 +29,9 @@ class ProviderCityMapping extends Model
         'evidence' => 'array',
         'approved_by' => 'integer',
         'approved_at' => 'datetime',
+        'scope_id' => 'integer',
+        'rule_version' => 'integer',
+        'held_at' => 'datetime',
     ];
 
     public function city(): BelongsTo

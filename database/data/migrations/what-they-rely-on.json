@@ -2945,6 +2945,136 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_09_01_100000_create_the_directory_of_places": {
+        "creates": [
+            "geo_sources",
+            "geo_numbers",
+            "geo_countries",
+            "geo_country_templates",
+            "geo_places",
+            "geo_place_names",
+            "geo_place_keys",
+            "geo_place_refs",
+            "geo_postcodes",
+            "geo_place_postcodes",
+            "geo_legacy_places",
+            "geo_place_changes"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_01_100100_create_the_releases_of_the_directory": {
+        "creates": [
+            "geo_releases",
+            "geo_release_countries",
+            "geo_staged_places",
+            "geo_release_problems"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_02_100000_keep_what_a_carrier_lists": {
+        "creates": [
+            "carrier_place_scopes",
+            "carrier_place_arrivals",
+            "carrier_place_questions",
+            "carrier_place_names"
+        ],
+        "adds": [
+            "scope_id",
+            "level",
+            "external_ref",
+            "parent_ref",
+            "key_ar",
+            "key_en",
+            "names",
+            "fields",
+            "is_selectable",
+            "coverage",
+            "our_place_id",
+            "release_name",
+            "rule_name",
+            "rule_version",
+            "held_reason",
+            "held_at",
+            "repeated",
+            "progress",
+            "heard_at",
+            "carrier",
+            "account_id",
+            "environment",
+            "country",
+            "service",
+            "origin_country",
+            "standing_list",
+            "levels",
+            "match_level",
+            "is_on",
+            "account_mark",
+            "failures",
+            "next_read_at",
+            "run_id",
+            "place_key",
+            "page",
+            "place",
+            "place_id",
+            "reason",
+            "orders_waiting",
+            "asked_at",
+            "answered_at",
+            "name",
+            "created_by"
+        ],
+        "relies_on": {
+            "provider_cities": [],
+            "provider_city_mappings": [],
+            "provider_city_sync_runs": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_03_100000_create_the_places_customers_miss": {
+        "creates": [
+            "address_place_proposals"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_04_100000_create_the_accounts_of_oto": {
+        "creates": [
+            "oto_accounts",
+            "oto_account_bindings"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_04_100100_create_the_parcels_of_oto": {
+        "creates": [
+            "oto_places",
+            "oto_pickup_places",
+            "oto_parcels",
+            "oto_parcel_units",
+            "oto_quotes",
+            "oto_choice_rules",
+            "oto_goods_kinds",
+            "oto_goods_limits",
+            "oto_notifications",
+            "oto_returns",
+            "oto_return_units"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_09_05_100000_create_carrier_places_and_goods_tables": {
         "creates": [
             "carrier_desks",

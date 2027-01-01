@@ -19,6 +19,8 @@ class ProviderCitySyncRun extends Model
 
     protected $casts = [
         'request' => 'array',
+        'progress' => 'array',
+        'heard_at' => 'datetime',
         'started_at' => 'datetime',
         'finished_at' => 'datetime',
     ];

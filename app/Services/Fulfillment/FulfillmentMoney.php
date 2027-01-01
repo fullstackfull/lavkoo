@@ -2,6 +2,8 @@
 
 namespace App\Services\Fulfillment;
 
+use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Contracts\CarriesOwnGoods;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Enums\Fulfillment\HoldReason;
 use App\Enums\Fulfillment\PaymentMode;
@@ -67,6 +69,16 @@ class FulfillmentMoney
             currency: $stamp,
             decimals: $decimals,
         );
+    }
+
+    /** What is true now for a shipment that stands: by its lines, or by its carrier's own record of the units in it ({@see CarriesOwnGoods}). */
+    public function ofShipment(Order $order, ProviderIdentity $provider, ProviderFulfillment $shipment, ProviderConfig $account): MoneyAssessment
+    {
+        $ownGoods = config('fulfillment.providers.' . $provider->code() . '.money_of_own_goods');
+
+        return is_string($ownGoods)
+            ? app($ownGoods)->moneyOf(order: $order, shipment: $shipment, account: $account)
+            : $this->assess($order, $provider, $shipment->loadMissing('items')->items, $this->allItems($order->id), $account);
     }
 
     /**

@@ -2,101 +2,125 @@
 
 namespace App\Http\Controllers\Admin\Fulfillment;
 
-use App\Enums\Fulfillment\OwnerOfTheCount;
-use App\Enums\Fulfillment\PatternOfAPlace;
+use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
-use App\Models\CarrierDesk;
-use App\Models\CarrierPlace;
-use App\Models\Warehouse;
-use App\Services\Fulfillment\Depots\CarrierDesks;
-use App\Services\Fulfillment\Depots\DeskOfThePage;
-use App\Services\Fulfillment\Depots\StockPlaces;
+use App\Http\Requests\Admin\CarrierPlaceDecisionRequest;
+use App\Jobs\ReadThePlacesOfACarrier;
+use App\Models\CarrierPlaceScope;
+use App\Services\Fulfillment\Exceptions\CityMappingRefusedException;
+use App\Services\Fulfillment\Support\SafeToast;
+use App\Services\Geography\Contracts\FindsPlaces;
+use App\Services\Geography\Data\CarrierScope;
+use App\Services\Geography\Data\Place;
+use App\Services\Geography\Matching\CarrierScopes;
+use App\Services\Geography\Matching\Decider;
+use App\Services\Geography\Matching\PlaceDecisions;
+use App\Services\Geography\Matching\PlacesCentre;
+use Devrabiul\ToastMagic\Facades\ToastMagic;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/** What an account is used for, the places it knows, and whose count is the true one in each. */
-class CarrierPlacesController extends CarrierDeskController
+/** «Addresses and shipping matching»: what the carriers list, what of ours it means, and the few questions only a person answers. */
+class CarrierPlacesController extends Controller
 {
-    public function __construct(private readonly CarrierDesks $desks, private readonly StockPlaces $places)
+    public const TABS = ['questions', 'matching', 'orders', 'carriers', 'simulation', 'log'];
+
+    public function __construct(private readonly PlacesCentre $centre)
     {
+        // Its lists and links are of accounts that serve several countries, so an employee of some countries only is refused until a rule names them.
         $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
-    public function index(Request $request): View
+    public function index(Request $request, string $tab = self::TABS[0]): View
     {
-        $here = DeskOfThePage::in($request);
+        $scopes = $this->centre->scopes();
+        $scope = $scopes->firstWhere('id', $request->integer('scope')) ?? $scopes->firstWhere('is_on', true);
 
-        return view('admin-views.fulfillment.desk.places', [
-            'here' => $here,
-            'desk' => $here->desk,
-            'places' => CarrierPlace::query()->ofAccount($here->provider(), $here->accountKey())->with('warehouse')->orderByDesc('is_active')->orderBy('name')->get(),
-            'warehouses' => Schema::hasTable('warehouses') ? Warehouse::query()->orderBy('name')->get(['id', 'name']) : collect(),
+        return view('admin-views.fulfillment.places.index', [
+            'tab' => $tab,
+            'scopes' => $scopes,
+            'scope' => $scope,
+            'openQuestions' => $this->centre->openQuestions($scope),
+            ...match (true) {
+                $tab === 'carriers' => $this->centre->carriers($scopes),
+                $tab === 'simulation' => $this->centre->simulation($request),
+                $tab === 'log' => $this->centre->log(),
+                $scope === null => [],
+                $tab === 'matching' => $this->centre->matching(scope: $scope, request: $request),
+                $tab === 'orders' => $this->centre->orders($scope),
+                default => $this->centre->questions($scope),
+            },
         ]);
     }
 
-    public function switches(Request $request): RedirectResponse
+    public function search(Request $request, FindsPlaces $places): JsonResponse
     {
-        $here = DeskOfThePage::in($request);
-        $said = $request->validate(array_fill_keys(CarrierDesk::SWITCHES, ['boolean']) + [
-            'owner' => ['required', Rule::enum(OwnerOfTheCount::class)], 'money_currency' => ['nullable', 'string', 'regex:/^[A-Z]{3}$/'],
-        ]);
+        $found = $places->search(country: strtoupper((string) $request->query('country')), text: (string) $request->query('q'));
 
-        return $this->done(function () use ($here, $request, $said): string {
-            $switches = array_combine(CarrierDesk::SWITCHES, array_map($request->boolean(...), CarrierDesk::SWITCHES));
-            $this->desks->save($here->provider(), $here->accountKey(), $switches + ['owner' => $said['owner'], 'money_currency' => $said['money_currency'] ?? null], by: auth('admin')->id());
-
-            return translate('it_is_written_down');
-        });
+        return response()->json(array_map(static fn (Place $place): array => [
+            'id' => $place->id, 'name_ar' => $place->names['ar'] ?? $place->name, 'name_en' => $place->names['en'] ?? $place->name, 'region' => implode(' / ', array_column($place->path, 'name')),
+        ], $found->places));
     }
 
-    public function save(Request $request): RedirectResponse
+    public function open(Request $request, CarrierScopes $scopes): RedirectResponse
     {
-        $here = DeskOfThePage::in($request);
-        $said = $request->validate([
-            'place_code' => ['required', 'string', 'max:100'], 'name' => ['required', 'string', 'max:160'], 'pattern' => ['required', Rule::enum(PatternOfAPlace::class)],
-            'owner' => ['nullable', Rule::enum(OwnerOfTheCount::class)], 'warehouse_id' => ['nullable', 'integer', 'min:1'], 'is_active' => ['boolean'],
-            'contract_with' => ['nullable', 'string', 'max:160'], 'contract_number' => ['nullable', 'string', 'max:100'],
-            'contract_from' => ['nullable', 'date_format:Y-m-d'], 'contract_until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:contract_from'],
-        ]);
+        $data = $request->validate(['carrier' => ['required', 'string', 'max:32'], 'account_id' => ['required', 'integer'], 'environment' => ['required', 'string', 'max:16'], 'country' => ['required', 'string', 'size:2']]);
+        // Only what is offered is opened: an account that is connected, in a country the shop delivers to.
+        $offered = $scopes->offered()->first(static fn (CarrierScope $one): bool => [$one->carrier, $one->accountId, $one->environment, $one->country] === [$data['carrier'], (int) $data['account_id'], $data['environment'], strtoupper($data['country'])]);
+        abort_if($offered === null, 404);
+        $scopes->open($offered);
+        ToastMagic::success(translate('places_scope_opened'));
 
-        return $this->done(function () use ($here, $request, $said): string {
-            $this->places->save($here->provider(), $here->accountKey(), ['is_active' => $request->boolean('is_active')] + $said, by: auth('admin')->id());
-
-            return translate('it_is_written_down');
-        });
+        return back();
     }
 
-    public function prove(Request $request, string $carrier, int $place): RedirectResponse
+    public function close(CarrierPlaceScope $scope, CarrierScopes $scopes): RedirectResponse
     {
-        $held = $this->placeOf(DeskOfThePage::in($request), $place);
-        $proof = $request->validate(['proof' => ['required', 'string', 'max:500']])['proof'];
+        $scope->is_on ? $scopes->close($scope) : $scopes->open($scope->asked());
+        ToastMagic::success(translate($scope->refresh()->is_on ? 'places_scope_opened' : 'places_scope_closed'));
 
-        return $this->done(function () use ($held, $proof): string {
-            $this->places->proveContract($held, $proof, by: auth('admin')->id());
-
-            return translate('it_is_written_down');
-        });
+        return back();
     }
 
-    public function owner(Request $request, string $carrier, int $place): RedirectResponse
+    /** Without a worker the list is read by the schedule and not while this page waits. */
+    public function read(CarrierPlaceScope $scope): RedirectResponse
     {
-        $here = DeskOfThePage::in($request);
-        $held = $this->placeOf($here, $place);
-        $said = $request->validate(['thing' => ['required', 'string', 'max:190'], 'owner' => ['required', Rule::enum(OwnerOfTheCount::class)]]);
-        [$product, $variant] = $this->thingOf($here, $said['thing']);
+        abort_unless($scope->is_on, 404);
+        $scope->forceFill(['next_read_at' => now()])->save();
+        if (config('queue.connections.' . config('queue.default') . '.driver') !== 'sync') {
+            ReadThePlacesOfACarrier::dispatch($scope->id);
+        }
+        ToastMagic::success(translate('places_list_is_read_in_the_background'));
 
-        return $this->done(function () use ($held, $product, $variant, $said): string {
-            $this->places->sayOwner($held, $product, $variant, OwnerOfTheCount::from($said['owner']), by: auth('admin')->id());
-
-            return translate('it_is_written_down');
-        });
+        return back();
     }
 
-    private function placeOf(DeskOfThePage $here, int $place): CarrierPlace
+    public function decide(CarrierPlaceDecisionRequest $request, CarrierPlaceScope $scope, PlaceDecisions $decisions): RedirectResponse
     {
-        return CarrierPlace::query()->ofAccount($here->provider(), $here->accountKey())->findOrFail($place);
+        abort_unless($scope->is_on, 404);
+        $admin = auth('admin')->user();
+        $by = new Decider(id: $admin?->getKey(), name: $admin?->name);
+        $placeId = $request->integer('place_id');
+        $mark = (string) $request->input('mark');
+        $externalId = (string) $request->input('external_id');
+
+        try {
+            match ($request->input('decision')) {
+                'approve' => $decisions->approve(scope: $scope, placeId: $placeId, externalId: $externalId, mark: $mark, by: $by, replaces: $request->boolean('replaces'), keepsTheName: $request->boolean('keeps_the_name')),
+                'refuse' => $decisions->refuse(scope: $scope, placeId: $placeId, externalId: $externalId, mark: $mark, by: $by),
+                'not_served' => $decisions->notServed(scope: $scope, placeId: $placeId, mark: $mark, by: $by, replaces: $request->boolean('replaces')),
+                'undo' => $decisions->undo(scope: $scope, placeId: $placeId, mark: $mark, by: $by),
+                'name' => $decisions->addName(scope: $scope, placeId: $placeId, name: (string) $request->input('name'), by: $by),
+            };
+        } catch (CityMappingRefusedException $refused) {
+            SafeToast::error('', translate($refused->translationKey));
+
+            return back();
+        }
+        ToastMagic::success(translate('place_decision_kept'));
+
+        return back();
     }
 }

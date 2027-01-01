@@ -15,11 +15,15 @@ final readonly class EligibilityDecision
 
     public const CROSS_BORDER = 'cross_border';
 
-    /** @param list<string> $reasons translation keys, empty when the order may proceed */
+    /**
+     * @param list<string> $reasons translation keys, empty when the order may proceed
+     * @param list<string> $otherCarriers carriers that hold the goods and do take them there, for whoever can choose one
+     */
     public function __construct(
         public string $kind,
         public bool $allowed,
         public array $reasons = [],
+        public array $otherCarriers = [],
     ) {
     }
 
@@ -29,10 +33,13 @@ final readonly class EligibilityDecision
         return new self(kind: self::LOCAL, allowed: true);
     }
 
-    /** @param list<string> $reasons */
-    public static function refused(string $kind, array $reasons): self
+    /**
+     * @param list<string> $reasons
+     * @param list<string> $otherCarriers
+     */
+    public static function refused(string $kind, array $reasons, array $otherCarriers = []): self
     {
-        return new self(kind: $kind, allowed: false, reasons: array_values(array_unique($reasons)));
+        return new self(kind: $kind, allowed: false, reasons: array_values(array_unique($reasons)), otherCarriers: $otherCarriers);
     }
 
     public function isCrossBorder(): bool

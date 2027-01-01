@@ -3,6 +3,7 @@
 use App\Enums\ViewPaths\Web\ProductCompare;
 use App\Enums\ViewPaths\Web\ShopFollower;
 use App\Http\Controllers\Address\AddressCatalogController;
+use App\Http\Controllers\Address\AddressPlacesController;
 use App\Http\Controllers\Customer\Auth\CustomerAuthController;
 use App\Http\Controllers\Customer\Auth\ForgotPasswordController;
 use App\Http\Controllers\Customer\Auth\LoginController;
@@ -186,6 +187,11 @@ Route::controller(WebController::class)->group(function () {
 Route::group(['prefix' => 'address', 'as' => 'address.', 'middleware' => ['throttle:120,1,address-catalog']], function () {
     Route::get('regions', [AddressCatalogController::class, 'regions'])->name('regions');
     Route::get('cities', [AddressCatalogController::class, 'cities'])->name('cities');
+    Route::get('countries', [AddressPlacesController::class, 'countries'])->name('countries');
+    Route::get('form', [AddressPlacesController::class, 'form'])->name('form');
+    Route::get('places', [AddressPlacesController::class, 'places'])->name('places');
+    Route::get('places/{place}', [AddressPlacesController::class, 'place'])->whereNumber('place')->name('place');
+    Route::post('missing-places', [AddressPlacesController::class, 'propose'])->middleware('throttle:6,1,address-missing-place')->name('missing-places');
 });
 
 Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestCheck']], function () {

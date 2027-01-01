@@ -2,19 +2,19 @@
 
 namespace App\Services\Staff;
 
+use App\Http\Controllers\Admin\Accounting\OdooConnectionController;
+use App\Http\Controllers\Admin\Accounting\OdooMappingController;
+use App\Http\Controllers\Admin\Accounting\OdooOutboxController;
+use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierGoodsController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierMoneyController;
-use App\Http\Controllers\Admin\Fulfillment\CarrierPlacesController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierStockController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierStockPlacesController;
 use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
 use App\Http\Controllers\Admin\Fulfillment\LiveVerificationController;
 use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
-use App\Http\Controllers\Admin\Accounting\OdooConnectionController;
-use App\Http\Controllers\Admin\Accounting\OdooMappingController;
-use App\Http\Controllers\Admin\Accounting\OdooOutboxController;
-use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountOperationsController;
@@ -242,7 +242,7 @@ final class StaffIntegrationRoutes
             'discoverCity' => ['carrier_account'],
         ],
         // The places, the goods, the stock and the money of a carrier's account: one account's, like its settings.
-        CarrierPlacesController::class => [
+        CarrierStockPlacesController::class => [
             'index' => ['carrier_desk'],
             'switches' => ['carrier_desk'],
             'save' => ['carrier_desk'],

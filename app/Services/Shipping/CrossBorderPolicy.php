@@ -73,6 +73,15 @@ final class CrossBorderPolicy
         return self::storedPairs()[$from . ':' . $to] ?? self::configured($from, $to);
     }
 
+    /** @return list<string> every country a recorded pair leads to, open or closed, in the order of their codes */
+    public static function recordedDestinations(): array
+    {
+        $destinations = array_values(array_unique(array_map(static fn (string $pair): string => substr($pair, 3), array_keys(self::storedPairs()))));
+        sort($destinations);
+
+        return $destinations;
+    }
+
     /** The kill switch: every cross-border pair refused, whatever the lists say. */
     public static function isClosed(): bool
     {
@@ -92,7 +101,7 @@ final class CrossBorderPolicy
         $from = DestinationCountryCode::of($source) ?? StorefrontResolver::fromConfig()->defaultCountry();
         $open = [];
 
-        foreach (StorefrontResolver::fromConfig()->countriesServed() as $country) {
+        foreach (DestinationsOutsideMarkets::named() as $country) {
             if (self::allows($from, $country)) {
                 $open[] = $country;
             }
@@ -124,6 +133,11 @@ final class CrossBorderPolicy
     /** What the owner wrote down: the source's own list, or its `*`. */
     private static function configured(string $source, string $destination): bool
     {
+        // A country without a shop of ours is opened by a person, pair by pair, and by no list that was written for the markets.
+        if (DestinationsOutsideMarkets::isOn() && !DestinationsOutsideMarkets::isAMarket($destination)) {
+            return false;
+        }
+
         $listed = config('gcc.shipping.cross_border.pairs.' . $source);
 
         if (!is_array($listed)) {

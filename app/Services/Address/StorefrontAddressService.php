@@ -6,6 +6,7 @@ use App\Enums\Address\AddressChannel;
 use App\Models\Order;
 use App\Models\ShippingAddress;
 use App\Services\Fulfillment\Support\SaudiPhone;
+use App\Services\Geography\Address\PlaceOfAnAddress;
 use App\Services\Shipping\ShippingEligibility;
 use App\Services\ShippingAddressService;
 use App\Services\Storefront\HomeCountry;
@@ -34,6 +35,7 @@ class StorefrontAddressService
         private readonly OrderAddressService $orderAddresses,
         private readonly CheckoutAddressGuard $guard,
         private readonly DefaultAddress $default,
+        private readonly PlaceOfAnAddress $places,
     ) {
     }
 
@@ -107,7 +109,7 @@ class StorefrontAddressService
         }
 
         return (string) json_encode(
-            AddressSnapshot::build($address) + ['needs_completion' => $this->needsCompletion($address)] + $deliverable,
+            AddressSnapshot::build($address) + ['needs_completion' => $this->needsCompletion($address)] + $this->places->ofASavedAddress($address) + $deliverable,
             JSON_UNESCAPED_UNICODE,
         );
     }
