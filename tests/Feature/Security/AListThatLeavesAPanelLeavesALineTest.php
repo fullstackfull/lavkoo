@@ -6,6 +6,7 @@ use App\Http\Middleware\RecordWhatIsDownloaded;
 use App\Models\AuditLog;
 use App\Services\Monitoring\Panels\SecurityPanel;
 use Illuminate\Auth\Events\Failed;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -49,7 +50,7 @@ class AListThatLeavesAPanelLeavesALineTest extends TestCase
 
         $lines = AuditLog::query()->where('action', 'export.downloaded')->orderBy('id')->get();
         $this->assertCount(3, $lines, 'each sheet of a panel, and no page');
-        $this->assertSame(['list' => 'probe.admin.customer.export', 'file' => 'Customers.xlsx', 'lines' => 3, 'filters' => ['is_active' => '1', 'searchValue' => 'yes'], 'unusually_large' => false], $lines[0]->context);
+        $this->assertSame(['file' => 'Customers.xlsx', 'filters' => ['is_active' => '1', 'searchValue' => 'yes'], 'lines' => 3, 'list' => 'probe.admin.customer.export', 'unusually_large' => false], Arr::sortRecursive($lines[0]->context));
         $this->assertSame(3, $lines[1]->context['lines'], 'each list is counted for itself');
     }
 
@@ -58,8 +59,8 @@ class AListThatLeavesAPanelLeavesALineTest extends TestCase
     {
         $this->post('vendor/delivery-man/withdraw/probe-export', ['_token' => 'x', 'status' => 'pending'])->assertOk();
 
-        $this->assertSame([['list' => 'probe.any', 'file' => 'Withdraws.xlsx', 'lines' => 3, 'filters' => ['status' => 'pending'], 'unusually_large' => false]],
-            AuditLog::query()->where('action', 'export.downloaded')->get()->pluck('context')->all());
+        $this->assertSame([['file' => 'Withdraws.xlsx', 'filters' => ['status' => 'pending'], 'lines' => 3, 'list' => 'probe.any', 'unusually_large' => false]],
+            AuditLog::query()->where('action', 'export.downloaded')->get()->map(static fn (AuditLog $line): array => Arr::sortRecursive($line->context))->all());
     }
 
     public function test_a_person_takes_only_so_many_lists_in_an_hour(): void

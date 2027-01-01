@@ -259,10 +259,11 @@ final class WholeShop
         $this->widenWhatIsTooNarrowForAMark();
     }
 
-    /** The migration of a column gives it the width of its values, such as a percentage, and a real engine refuses a mark in it. */
+    /** The migration of a column gives it the width of its values, such as a percentage, and a real engine refuses a mark in it. MySQL refuses a key that may be empty. */
     private function widenWhatIsTooNarrowForAMark(): void
     {
         foreach ($this->tables as $name => $table) {
+            $key = array_merge(...array_column(array_filter(Schema::getIndexes($name), static fn (array $index): bool => $index['primary']), 'columns'));
             foreach (Schema::getColumns($name) as ['name' => $column, 'type' => $type]) {
                 if (isset($table['columns'][$column])) {
                     continue;
@@ -274,7 +275,8 @@ final class WholeShop
                     default => null,
                 };
                 if ($wider !== null) {
-                    Schema::table($name, fn (Blueprint $blueprint) => $this->addColumn(blueprint: $blueprint, name: $column, type: $wider)->change());
+                    Schema::table($name, fn (Blueprint $blueprint) => $this->addColumn(blueprint: $blueprint, name: $column, type: $wider)
+                        ->nullable(!in_array($column, $key, true))->change());
                 }
             }
         }

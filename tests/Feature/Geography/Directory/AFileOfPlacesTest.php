@@ -58,7 +58,7 @@ class AFileOfPlacesTest extends DirectoryTestCase
         $releaseId = $this->entered($this->file($format, self::TABLE));
         $counts = app(DirectoryReleases::class)->preview($releaseId, 'XA');
 
-        $this->assertSame(['parent_not_certain' => 1, 'bad_point' => 1], $counts['set_apart']);
+        $this->assertEquals(['parent_not_certain' => 1, 'bad_point' => 1], $counts['set_apart'], 'MySQL keeps the keys of a JSON column in its own order.');
         $this->assertSame(5, DB::table('geo_places')->count(), 'Looking changes nothing.');
 
         $this->assertSame(['XA' => 'published'], app(DirectoryReleases::class)->install($releaseId));

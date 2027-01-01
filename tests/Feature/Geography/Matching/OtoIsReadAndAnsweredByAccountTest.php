@@ -68,7 +68,7 @@ class OtoIsReadAndAnsweredByAccountTest extends CarrierPlacesTestCase
         $this->assertSame('full', $run->verdict, (string) $run->reason);
         $this->assertNotNull($this->linkOf($scope, 'riyadh'));
         $answer = app(ResolvesPlacesForCarriers::class)->resolve($scope->asked(), $this->ids['riyadh']);
-        $this->assertSame(['country' => 'Kingdom of Saudi Arabia', 'state' => 'Riyadh Province', 'city' => 'Riyadh'], $answer->fields);
+        $this->assertEquals(['country' => 'Kingdom of Saudi Arabia', 'state' => 'Riyadh Province', 'city' => 'Riyadh'], $answer->fields, 'MySQL keeps the keys of a JSON column in its own order.');
         $this->assertSame(PlaceService::Unknown, $answer->service, 'a city on the list is not yet a city that is served');
     }
 

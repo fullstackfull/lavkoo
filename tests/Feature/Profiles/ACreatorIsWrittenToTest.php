@@ -47,10 +47,11 @@ class ACreatorIsWrittenToTest extends CommissionTestCase
 
     private function ask(): ProfileChangeRequest
     {
+        // Read back, as the page reads it: MySQL 8 keeps the words of a JSON column under keys in an order of its own.
         return ProfileChangeRequest::query()->updateOrCreate(
             ['profile_id' => $this->noor->id, 'seller_id' => $this->member->seller_id],
             ['state' => ProfileChangeRequest::WAITING, 'content' => ['networks' => [], 'words' => []], 'sent_at' => now()],
-        );
+        )->refresh();
     }
 
     private function answer(bool $agrees): void
