@@ -1010,6 +1010,12 @@ twenty-nine actions of its four screens is judged by that account (`carrier_desk
 each country, and by the country of the account the request names, where a carrier keeps several. The account of no country in particular is refused
 to anybody who is restricted, as its settings are.
 
+**The places of the carriers.** A scope of `carrier_place_scopes` names one country of delivery, and a decision in it reaches the places of that
+country alone, so the nine actions of `CarrierPlacesController` and `CarrierPlacesFileController` are judged by that country (`place_scope`,
+`place_country`) and not by the account, which may serve several. The pages show the scopes, what is offered, the simulation and the log of the
+employee's countries, and the waiting orders of their shops; a line of the log that names no country is shown to nobody who is restricted. The
+NUMBER of orders waiting beside a question counts every shop's, because it is counted once for everybody.
+
 **The channel taxonomy map (H2-08, H2-09, H2-10).** What our categories, brands and product types are called on a channel is recorded per
 market, so a row is judged by the market it names: `store` by the posted market and `forget` by the market of the row it names, read from
 the table rather than taken from the request. A mapping that names NO market is the answer wherever a market has none of its own, which
@@ -1453,6 +1459,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\SalesChannels\ChannelOrderController` | `GET admin/sales-channels/orders`<br>`GET admin/sales-channels/orders/{mapping}`<br>`POST admin/sales-channels/orders/{mapping}/route`<br>`POST admin/sales-channels/orders/{mapping}/dispatch`<br>`POST admin/sales-channels/orders/{mapping}/link-shipment`<br>`POST admin/sales-channels/orders/{mapping}/unlink-shipment`<br>`POST admin/sales-channels/orders/{mapping}/notify` |
 | `Admin\OperationalCosts\ProfitabilityController` | `GET admin/operational-costs/profit/orders/{type}/{id}` |
 | `Admin\MyFatoorah\SettingsController` | `POST admin/third-party/payment-method/myfatoorah/attempts/{attempt}/reverify`<br>`POST admin/third-party/payment-method/myfatoorah/attempts/{attempt}/rerun-hook`<br>`POST admin/third-party/payment-method/myfatoorah/attempts/{attempt}/refund`<br>`POST admin/third-party/payment-method/myfatoorah/refunds/{refund}/executed` |
+| `Admin\Fulfillment\CarrierPlacesController` | `GET admin/fulfillment-providers/places/{tab?}` |
 | `Admin\Fulfillment\CarrierStockController` | `GET admin/fulfillment-providers/desk/{carrier}/stock` |
 | `Admin\Fulfillment\TorodMatchingController` | `GET admin/fulfillment-providers/torod-point/matching`<br>`POST admin/fulfillment-providers/torod-point/matching/approve` |
 | `Admin\Deliveryman\DeliveryManCashCollectController` | `GET admin/delivery-man/collect-cash/{id}`<br>`POST admin/delivery-man/cash-receive/{id}` |

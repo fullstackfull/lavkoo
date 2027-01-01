@@ -29,7 +29,7 @@ class CarrierPlacesController extends Controller
 
     public function __construct(private readonly PlacesCentre $centre)
     {
-        // Its lists and links are of accounts that serve several countries, so an employee of some countries only is refused until a rule names them.
+        // An employee of some countries sees and decides for those alone: the rules are in StaffIntegrationRoutes.
         $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
