@@ -130,8 +130,9 @@ Fields narrower than their domain are named in the policy as in the matrix (`pro
 
 ## Asked of the engine
 
-- `PreviewRun` and `HearingRun` pass over a hearer whose model the server does not have. On 19.0 `product.packaging` is gone and today the preview of the whole catalogue ends there.
-- `tests/Support/Odoo/OdooInMemory.php` answers `=like`, and the tests of the preview name their own hearers.
+- `PreviewRun::run()`: pass over a hearer whose model the server does not have: `if ($hearer->domain() !== $domain || !$this->reader->has($scope, $hearer->model()))`. Tried in a copy: the preview of the whole catalogue then passes on 17.0, 18.0 and 19.0. Without it, it ends at `product.packaging` or `product.uom`.
+- `OdooEngineTestCase::setUp()` and the hearer of `TheCentreTest`: take away the hearers of the parts first, `(function (): void { unset($this->tags[HearingRun::HEARERS]); })->call($this->app);`. Tried in a copy: the nine tests of the engine that are red beside this part are green.
+- `ProposesTies` ties one record to one record, and an article is tied with its variants in one step. So goods are tied on the page of this part, and nothing is offered to the page of the engine yet; categories and suppliers could be.
 
 ## Asked of the laboratory
 
