@@ -45,11 +45,13 @@ class OdooOfAWarehouse extends OdooInMemory
             'stock.picking' => $always + ['name' => $text, 'sale_id' => $of('sale.order'), 'state' => $text, 'picking_type_code' => $text, 'picking_type_id' => $of('stock.picking.type'), 'partner_id' => $of('res.partner'),
                 'location_id' => $of('stock.location'), 'location_dest_id' => $of('stock.location'), 'backorder_id' => $of('stock.picking'), 'return_id' => $of('stock.picking'), 'carrier_tracking_ref' => $text,
                 'carrier_id' => $of('delivery.carrier'), 'date_done' => $moment, 'origin' => $text, 'company_id' => $of('res.company'), 'move_ids' => ['type' => 'one2many', 'relation' => 'stock.move'], 'note' => $text],
-            'sale.order' => $always + ['name' => $text, 'state' => $text, 'locked' => $flag, 'client_order_ref' => $text, 'origin' => $text, 'partner_id' => $of('res.partner'), 'pricelist_id' => $of('product.pricelist'),
+            'sale.order' => $always + ['name' => $text, 'state' => $text, 'locked' => $flag, 'client_order_ref' => $text, 'origin' => $text, 'partner_id' => $of('res.partner'), 'partner_shipping_id' => $of('res.partner'), 'x_channel' => $text, 'pricelist_id' => $of('product.pricelist'),
                 'warehouse_id' => $of('stock.warehouse'), 'team_id' => $of('crm.team'), 'date_order' => $moment, 'currency_id' => $of('res.currency'), 'amount_total' => $number, 'amount_untaxed' => $number,
                 'company_id' => $of('res.company'), 'order_line' => ['type' => 'one2many', 'relation' => 'sale.order.line']],
             'sale.order.line' => $always + ['order_id' => $of('sale.order'), 'product_id' => $of('product.product'), 'name' => $text, 'product_uom_qty' => $number, 'price_unit' => $number, 'discount' => $number,
-                'qty_delivered' => $number, 'price_total' => $number, 'tax_ids' => ['type' => 'many2many', 'relation' => 'account.tax'], 'display_type' => $text],
+                'qty_delivered' => $number, 'price_total' => $number, 'price_subtotal' => $number, 'price_tax' => $number, 'product_uom_id' => $of('uom.uom'), 'tax_ids' => ['type' => 'many2many', 'relation' => 'account.tax'], 'display_type' => $text],
+            'product.product' => $always + ['uom_id' => $of('uom.uom')],
+            'res.currency' => $always + ['name' => $text],
             'account.tax' => $always + ['amount' => $number, 'price_include' => $flag],
         ];
         $own = static fn (string $method): Closure => static fn (self $odoo, array $ids, array $given): mixed => $odoo->{$method}($ids[0], $given);
@@ -225,14 +227,16 @@ class OdooOfAWarehouse extends OdooInMemory
     public function total(int $sale): void
     {
         $net = $taxed = 0.0;
-        foreach ($this->linesOf($sale) as $line) {
+        foreach ($this->linesOf($sale) as $id => $line) {
             $amount = $line['price_unit'] * $line['product_uom_qty'];
-            $net += $amount;
-            $taxed += $amount;
+            $onTop = 0;
             foreach (($line['tax_ids'] ?? [])[0][2] ?? [] as $tax) {
                 $rate = $this->records['account.tax'][$tax];
-                $taxed += $rate['price_include'] ? 0 : $amount * $rate['amount'] / 100;
+                $onTop += $rate['price_include'] ? 0 : $amount * $rate['amount'] / 100;
             }
+            $net += $amount;
+            $taxed += $amount + $onTop;
+            $this->put('sale.order.line', ['price_subtotal' => round($amount, 3), 'price_tax' => round($onTop, 3)], $id);
         }
         $this->put('sale.order', ['amount_total' => round($taxed, 3), 'amount_untaxed' => round($net, 3)], $sale);
     }
@@ -399,6 +403,10 @@ class OdooOfAWarehouse extends OdooInMemory
         }
         $own = $record[$steps[0]] ?? false;
         $record[$steps[0]] = $own = is_array($own) ? $own[0] ?? false : $own;
+
+        if ($operator === '=like') {
+            return is_string($own) && str_starts_with($own, rtrim($value, '%'));
+        }
 
         return $operator === 'child_of' ? $this->isBelow($own, $value) : parent::holds($record, $steps[0], $operator, $value);
     }

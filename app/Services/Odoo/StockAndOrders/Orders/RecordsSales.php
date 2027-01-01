@@ -7,6 +7,7 @@ use App\Services\Odoo\Contracts\ShopOutbox;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\ShopEvent;
 use App\Services\Odoo\Engine\Installation;
+use App\Services\Odoo\StockAndOrders\Holds\CentralHold;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
 use Illuminate\Database\QueryException;
 use Throwable;
@@ -16,7 +17,7 @@ class RecordsSales
 {
     public const MOVED = 'order.moved';
 
-    public function __construct(private readonly Installation $installation, private readonly SalesOfTheShop $sales, private readonly ShopOutbox $outbox)
+    public function __construct(private readonly Installation $installation, private readonly SalesOfTheShop $sales, private readonly ShopOutbox $outbox, private readonly CentralHold $holds)
     {
     }
 
@@ -40,6 +41,7 @@ class RecordsSales
             $sale = $this->sales->read($nameOf());
             // An order is written before its lines, and is not a sale until it has them.
             if ($sale !== null && $sale->lines !== []) {
+                $this->holds->becameTheOrder($sale);
                 $this->outbox->record(new ShopEvent(
                     domain: OdooDomain::Sales, name: self::MOVED, of: new LocalRef(type: $sale->ref->type, id: $sale->ref->id, version: $sale->version()),
                     orderedBy: $sale->subject(), storefrontCountry: $sale->country, legalEntityId: $sale->legalEntityId, channel: $sale->channel,

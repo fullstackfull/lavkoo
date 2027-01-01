@@ -3,6 +3,7 @@
 namespace App\Services\Odoo\StockAndOrders\Orders;
 
 use App\Enums\Odoo\OdooDomain;
+use App\Models\OdooStockHold;
 use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Contracts\TellsOdoo;
@@ -12,6 +13,7 @@ use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Data\ShopEvent;
 use App\Services\Odoo\Engine\OdooStoppedHere;
+use App\Services\Odoo\StockAndOrders\Holds\CentralHold;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
 use App\Services\Odoo\StockAndOrders\Support\RemoteValue;
 use App\Services\Odoo\StockAndOrders\Support\SetAside;
@@ -38,6 +40,7 @@ class TellsSales implements TellsOdoo
         private readonly LinkBook $links,
         private readonly ReadsOdoo $odoo,
         private readonly SetAside $aside,
+        private readonly CentralHold $holds,
     ) {
     }
 
@@ -117,6 +120,11 @@ class TellsSales implements TellsOdoo
             return;
         }
         if (!$remote->isConfirmed() && $this->policy->confirms($scope, $sale)) {
+            // The units kept while the customer paid are free for a moment, and the sale takes them in the next.
+            foreach ($this->heldFor($scope, $sale) as $hold) {
+                yield $this->holds->lettingGo($hold);
+                $hold->update(['state' => OdooStockHold::GONE]);
+            }
             yield $this->method(StepsDeclared::CONFIRM_SALE, $remote, 'action_confirm', $sale, $version, ['sale', 'done']);
             $remote = $this->read($scope, $sale);
         }
@@ -144,6 +152,13 @@ class TellsSales implements TellsOdoo
             yield $this->method(StepsDeclared::CANCEL_SALE, $remote, 'action_cancel', $sale, $version, ['cancel'], ['disable_cancel_warning' => true]);
         }
         $this->aside->clear($scope, $sale->subject());
+    }
+
+    /** @return list<OdooStockHold> */
+    private function heldFor(OdooScope $scope, SaleOfTheShop $sale): array
+    {
+        return OdooStockHold::query()->where(['scope_id' => $scope->id, 'state' => OdooStockHold::HELD])->whereNotNull('orders')->whereNotNull('remote_id')->get()
+            ->filter(static fn (OdooStockHold $hold): bool => in_array($sale->orderId, $hold->orders, true))->values()->all();
     }
 
     private function whyItCannotBeWrittenAgain(OdooScope $scope, SaleInOdoo $remote): ?string

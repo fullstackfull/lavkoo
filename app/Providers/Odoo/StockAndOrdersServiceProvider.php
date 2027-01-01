@@ -10,6 +10,7 @@ use App\Models\ReturnShipment;
 use App\Services\Odoo\StockAndOrders\Fulfilment\DeliveriesFromOdoo;
 use App\Services\Odoo\StockAndOrders\Fulfilment\TellsDeliveries;
 use App\Services\Odoo\StockAndOrders\Orders\RecordsSales;
+use App\Services\Odoo\StockAndOrders\Orders\SalesFromOdoo;
 use App\Services\Odoo\StockAndOrders\Orders\TellsSales;
 use App\Services\Odoo\StockAndOrders\Returns\RecordsReturns;
 use App\Services\Odoo\StockAndOrders\Returns\ReturnsFromOdoo;
@@ -29,7 +30,7 @@ class StockAndOrdersServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(StockPlaces::class);
-        $this->app->tag([QuantsFromOdoo::class, MovesFromOdoo::class, DeliveriesFromOdoo::class, ReturnsFromOdoo::class], 'odoo.hears');
+        $this->app->tag([QuantsFromOdoo::class, MovesFromOdoo::class, SalesFromOdoo::class, DeliveriesFromOdoo::class, ReturnsFromOdoo::class], 'odoo.hears');
         $this->app->tag([TellsSales::class, TellsDeliveries::class, TellsReturns::class], 'odoo.tells');
         $this->app->tag([StepsDeclared::class], 'odoo.writes');
     }
@@ -42,6 +43,7 @@ class StockAndOrdersServiceProvider extends ServiceProvider
 
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('odoo:read-stock')->everyTenMinutes()->withoutOverlapping(30);
+            $schedule->command('odoo:let-holds-go')->everyMinute()->withoutOverlapping(10);
             $schedule->command('odoo:note-sales')->hourlyAt(23)->withoutOverlapping(50);
         });
     }

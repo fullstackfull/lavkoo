@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Services\Odoo\StockAndOrders\Orders;
+
+use App\Services\SalesChannels\Dispatch\ChannelOrderMarket;
+use App\Utils\OrderManager;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Writes an order that began in Odoo. Past the checkout on purpose: no units are taken, no customer is written to, no points or commission are earned and no payment is asked for. Its units
+ * are marked as sold, and since Odoo counted the sale they are not taken off a second time.
+ */
+class MakesOrdersOfOdoo
+{
+    public const PAID_WITH = 'odoo';
+
+    public function __construct(private readonly ChannelOrderMarket $market)
+    {
+    }
+
+    public function make(OrderThatBeganInOdoo $sale): int
+    {
+        return OrderManager::writeOrderRetryingOnDuplicateId(function () use ($sale): int {
+            $orderId = (int) OrderManager::generateNewOrderID();
+            $address = OrderManager::getOrderAddressSnapshot(addressId: $sale->addressId);
+            $amounts = ['order_amount' => $sale->total, 'init_order_amount' => $sale->total, 'discount_amount' => $sale->discount, 'shipping_cost' => $sale->shipping, 'total_tax_amount' => $sale->tax];
+            DB::table('orders')->insert(self::whatFits('orders', array_map(strval(...), $amounts) + [
+                'id' => $orderId, 'verification_code' => random_int(100000, 999999), 'customer_id' => $sale->customerId, 'is_guest' => 0, 'customer_type' => 'customer', 'seller_id' => 1, 'seller_is' => 'admin',
+                'payment_status' => 'unpaid', 'payment_method' => self::PAID_WITH, 'order_status' => 'confirmed', 'transaction_ref' => $sale->number, 'order_group_id' => OrderManager::generateUniqueOrderID(),
+                'paid_amount' => 0, 'admin_commission' => 0, 'tax_model' => 'exclude', 'order_type' => 'default_type', 'order_note' => 'Odoo ' . $sale->number,
+                'shipping_address' => $sale->addressId ?? 0, 'billing_address' => $sale->addressId ?? 0, 'shipping_address_data' => $address, 'billing_address_data' => $address, 'created_at' => now(), 'updated_at' => now(),
+            ] + $this->market->columnsOf($sale->country)));
+
+            $products = DB::table('products')->whereIn('id', array_column($sale->lines, 'product'))->get()->keyBy('id');
+            foreach ($sale->lines as $line) {
+                $product = $products[$line['product']];
+                DB::table('order_details')->insert(self::whatFits('order_details', [
+                    'order_id' => $orderId, 'product_id' => $line['product'], 'seller_id' => $product->user_id ?? 1, 'product_details' => json_encode($product, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                    'qty' => $line['units'], 'price' => (string) $line['price'], 'tax' => (string) $line['tax'], 'tax_model' => 'exclude', 'discount' => 0, 'discount_type' => 'discount_on_product',
+                    'variant' => $line['variant'], 'variation' => '[]', 'delivery_status' => 'pending', 'payment_status' => 'unpaid', 'is_stock_decreased' => 1, 'created_at' => now(), 'updated_at' => now(),
+                ]));
+            }
+            $this->market->recordOn(orderId: $orderId, market: $sale->country);
+
+            return $orderId;
+        });
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
+    private static function whatFits(string $table, array $row): array
+    {
+        return array_intersect_key($row, array_flip(Schema::getColumnListing($table)));
+    }
+}

@@ -51,6 +51,12 @@ final class Refs
         return new LocalRef(type: 'return', id: (string) $id);
     }
 
+    /** Units kept for a customer who is paying. */
+    public static function hold(int|string $id): LocalRef
+    {
+        return new LocalRef(type: 'hold', id: (string) $id);
+    }
+
     public static function tax(int|string $id): LocalRef
     {
         return new LocalRef(type: 'tax', id: (string) $id);
