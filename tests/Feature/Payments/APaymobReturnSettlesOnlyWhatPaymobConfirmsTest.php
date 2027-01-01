@@ -180,6 +180,27 @@ class APaymobReturnSettlesOnlyWhatPaymobConfirmsTest extends PaymentCurrencyTest
         $this->assertToldItIsPaid($concluded, orders: [$this->assertSettledIntoOneOrder($payment)]);
     }
 
+    /** While Paymob is not asked, its signed return is all there is, and it says the same about money that is only held or went back. */
+    public function test_a_return_that_is_believed_as_it_comes_settles_only_money_that_was_taken(): void
+    {
+        $this->returnsAreConfirmed(false);
+        $payment = $this->aSaudiOrderAtPaymob();
+        $before = $this->whatTheShopHolds();
+        $saying = fn (array $more): string => $this->aSignedReturn(transaction: self::TRANSACTION, amount: 100, secret: self::PLATFORM_HMAC, more: $more);
+
+        $this->get($saying(['is_auth' => 'true', 'is_capture' => 'false']))->assertOk()->assertViewIs('payment.myfatoorah-pending')->assertViewHas('reference', $payment);
+        $this->assertToldItIsNotPaid($this->get($saying(['is_voided' => 'true'])));
+        $this->assertToldItIsNotPaid($this->get($saying(['is_refunded' => 'true'])));
+        $this->assertSame($before, $this->whatTheShopHolds(), 'an order was made of money nobody had taken');
+        $this->assertFailedAttemptsRecorded(0);
+
+        $taken = $this->get($saying(['is_auth' => 'false', 'is_capture' => 'false']));
+        $order = $this->assertSettledIntoOneOrder($payment);
+        $this->assertToldItIsPaid($taken, orders: [$order]);
+        $this->assertToldItIsPaid($this->get($saying(['is_auth' => 'true'])), orders: [$order]);
+        $this->assertSame([], $this->whatPaymobWasAsked());
+    }
+
     /** An open transaction of another payment keeps nobody waiting for this one. */
     public function test_an_open_transaction_of_another_payment_says_nothing_of_this_one(): void
     {

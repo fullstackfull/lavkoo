@@ -31,6 +31,32 @@ What stands in the code of this part, what is next, and where whoever goes on st
 
 Everything ships empty. Without a row in `payment_gateway_moves` and without a connector nothing is governed the new way, and no row is written.
 
+## Contracts beside accounts
+
+An account is one contract: who signed it, for which country, and what it allows. All of it stands in `payment_gateway_accounts`, and there is no second table of it.
+
+| What | Where |
+|---|---|
+| Country of the contract, country of the merchant, reference, branch, from and until | `contract_country`, `merchant_country`, `contract_reference`, `branch_code`, `contract_starts_at`, `contract_ends_at` |
+| Region at the provider, environment, company | `region`, `environment`, `legal_entity_id` |
+| Currencies of payment with their limits and who confirmed them | `agreed_currencies`, as before |
+| Shops, countries of the order, currencies shown, channels, domains, app ids, products, languages | `contract_terms`, read by `Data/ContractTerms` |
+| Fees and the currency of settlement | the profile of the part Settlements |
+
+An empty list says that the contract does not speak of it, and narrows nothing. An account without any of these is chosen exactly as before.
+
+**Two contracts of one gateway in one shop** stand side by side when channel, currency, company, country of the order, dates, goods or amounts tell them apart. An assignment may narrow `order_countries`, `products`, `closed_categories` and `branch_code` further. Two that would take the same payment are refused when a version is published, and both set aside if it happens later because a date or a contract moved.
+
+**What a provider can do in a country** is a `GatewayAbility` for each gateway, country and region: countries of the order, currencies with their limits, channels, products, protocol, source, day of proof. A connector ships its own (tag `payments.abilities`); a person writes the next version with `GatewayAbilities::write()`. No version is changed or deleted. Three things are kept apart: announced (no day of proof), proved, withdrawn. A region is a name the connector knows, never an address. A protocol the connector does not speak answers `connector_too_old`.
+
+It is asked of a gateway that declares `provesItsCountries`, and of any contract that serves a shop outside its country. Such a contract needs all of it: the shop named in the contract, the company or an approved mandate, the currency, and the proved ability for that country.
+
+**How every account stands**: `StandingOfAccounts::of($account)` answers one `AccountStanding` for each shop it is assigned to.
+
+**Old accounts**: `CarriesOldAccountsOver::look()` says what would become of each and writes nothing. `carryOver($by)` gives an equal assignment to those that are plain, after the choice before and after was compared; the others keep the old way and say why. Nobody guesses the country of their contract.
+
+Frozen on the attempt: contract and merchant country, reference, branch, region, environment, country of the order, products, and the version of the ability.
+
 ## What was measured
 
 `tests/Feature/PaymentEngine/Engine/WhatIsOfferedAndInWhichOrderTest.php`, one old and one new gateway in one shop:
@@ -57,6 +83,7 @@ First step for whoever goes on: run `tests/Feature/PaymentEngine/Engine` on both
 - **Gateways**: register the door of notifications under the name `payments.notify` with the parameters `gateway` and `account` (`webhook_path_token`); `Engine/NotificationAddress` uses it as soon as it exists. Open the account with `OpensAccounts::ofNotificationToken()`, ask the connector `vouchesFor()` and `noticeOf()`, and hand the notice to `AsksTheProvider::hearANotice()`. Settle nothing yourself. Refunds are asked for, read and heard of through `GivesBack`; `hearRefund()` answers null for one nobody here asked for, and a person then looks at the provider. A gateway on a controller of its own is governed only if its description is `ADDON` and declares `START` and `SEVERAL_ACCOUNTS`, which says that its controller reads the account the payment is stamped with.
 - **Connectors**: throw where there was no answer, and the engine writes "unknown". Answer `FAILED` from `find()` only where the provider says for certain that it has no such payment. `fixesTheAmount` and `tellsOurReference` in the description are promises, each with its official source.
 - **Connectors, amounts**: `least` and `greatest` beside `places` and `step` in `currencies` are amounts as text, and leave the gateway out under or over them. Where the smallest coin depends on the account, implement `CountsAsItsAccount` beside `PaymentConnector`. An answer that says COLLECTED and names no amount or currency waits for a person, unless `fixesTheAmount` is promised.
+- **Doors, contracts**: `PaymentContext` takes `goods` (product ids; an empty list for a wallet), `order`, `site` and `displayCurrency`. Name them by their names: what is not passed is unknown, and a contract that limits goods then leaves the gateway out. The start of a payment fills them itself.
 - **Doors**: ask `GovernedMarkets::isAskedIn($market)` whether a market has anything to ask here. `governs()` is true for a connector that never ran another way in every market, also where nobody set anything, and is no answer to that. An old gateway a row hides is refused by `generate_link()`; an order paid in cash, from the wallet or by hand is not started there, so its door has to ask whether the way is offered. Show `RoutingDecision::$offers` in its order. `PaymentWayNotOfferedException` and `PaymentIsStillDecidedException` are `InvalidArgumentException`, so a door that caught a refusal before catches these.
 - **Settlements**: bind `SettlementProfiles`; the number it answers is frozen on the attempt. `payment_account_assignments.account_id` is the account of an assignment. In `payment_attempts`: `id`, `payment_request_id`, `subject`, `order_id`, `order_group_id`, `state`, `provider_reference`, `gateway`, `account_id`, `assignment_id`, `settlement_profile_id`, `market`, `company_id`, `currency`, `amount` (text), `collected_at`, `raised`. A basket has no order yet when its money comes: `collected()` is told before the order is written, so follow `order_group_id` to `orders.order_group_id` later, or `order_id` where the order stood already. A listener that fails loses its own writing and not the money, and is logged as `payments.money_was_not_heard_of`.
 
@@ -82,6 +109,12 @@ First step for whoever goes on: run `tests/Feature/PaymentEngine/Engine` on both
 - **A case closed while nobody knew of money is opened again** when money is named.
 - **An account that cannot be opened sends nothing.** The attempt stays as it was written and is logged; no other account is tried.
 
+- **A contract's country is never guessed** from an address, a language or a currency. Where it is missing on a gateway that proves its countries, the account waits with a reason.
+- **The country of an order without an address is the shop's.** An address whose country cannot be read is no country, and a contract that names countries then refuses.
+- **Goods nobody named are refused** where an assignment closes categories. Money for a wallet has no goods and passes.
+- **The domain is checked where the payment starts on the web.** An app id is checked only where the app says it, which none does yet.
+- **An order let go of on a promise** (`AUTHORISED`, settled by the ledger that keeps the promise) is shown as paid, and `AttemptRegister::carriedOutOnAPromise()` stops it from holding back another payment. It stays a promise until its money is proved.
+
 ## Lines the guards kept by hand need
 
 These guards stay red until a person adds the line; none was edited here.
@@ -97,6 +130,7 @@ These guards stay red until a person adds the line; none was edited here.
 | `payment_gateway_moves` | storefront | `market` | Since when the new way governs a gateway in a shop |
 | `payment_gateway_stops` | storefront | `market` | A stop of a gateway in a shop; an empty market stops it in all of them |
 | `payment_settings_versions` | shared | | One document for all shops, published as one |
+| `payment_gateway_abilities` | shared | | What a provider can do in a country, the same for every shop |
 | `payment_attempts` | storefront | `market` | The shop the payment was started in, frozen with its route |
 | `payment_attempt_events` | derived | `attempt_id -> payment_attempts.market` | What was heard of one attempt |
 | `payment_attempt_refunds` | derived | `attempt_id -> payment_attempts.market` | What was given back of one attempt |
@@ -107,7 +141,7 @@ Others:
 - `app/Services/Security/AddressesThatWriteOnAGet`: `pay/attempt/{attempt}` — the customer is sent there by their browser; it marks the attempt as sent once, and a second visit sends nothing.
 - `PersonalColumns`, "the number of another row, a flag, a date or a kind": `payment_attempts.credentials_version`, `payment_gateway_accounts.credentials_version` — a count, and no key.
 - `tests/Unit/Ci/GccMigrationsContractTest.php`, `NOT_EXPAND_ONLY`: `2027_08_01_100500_hold_a_reference_within_its_merchant.php` — rule 8 of PROGRAM.md; the wide key is laid before the narrow one goes, and code from before writes two empty columns, for which the wide key is exactly as narrow as the old one.
-- `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest` and `tests/Fixtures/storefront-key-stored-readings.php`: `MerchantAccounts` STORED, `add` 1, taken for the country of the merchant; `MovesAGateway` STORED, `giveItsCountryBack` 2, taken for the country of the merchant; `OldWay` STOREFRONT; `PaymentRouter` and `ComparesTheChoices` COUNTRY, where nobody knows yet where the parcel goes; `WhoSells` STOREFRONT and STORED, `marketOf` 1, taken for the shop.
+- `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest` and `tests/Fixtures/storefront-key-stored-readings.php`: `MerchantAccounts` STORED, `add` 1, taken for the country of the merchant; `CarriesOldAccountsOver` STORED, `lookAt` 2, taken for the country of the merchant; `PaymentContext` and `FitsAContract` COUNTRY, the shop where no address says where the parcel goes; `MovesAGateway` STORED, `giveItsCountryBack` 2, taken for the country of the merchant; `OldWay` STOREFRONT; `PaymentRouter` and `ComparesTheChoices` COUNTRY, where nobody knows yet where the parcel goes; `WhoSells` STOREFRONT and STORED, `marketOf` 1, taken for the shop.
 - `tests/Unit/Ci/CiStrictModeSplitRunsEveryDirectoryTest.php`, `ADDED_SINCE_THE_SPLIT`: `'tests/Feature/PaymentEngine'` — the directory of all parts of this program.
 
 `EveryServiceClassIsReachedBySomethingTest` and two lines of `ACompanyIsWrittenFromItsCountryTest` name files of `app/Services/Odoo` and were red before this part.

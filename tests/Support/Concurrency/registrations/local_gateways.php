@@ -9,3 +9,4 @@ use Tests\Support\Concurrency\Operations;
 Operations::register('local_gateways.press', [LocalGatewayOperations::class, 'press']);
 Operations::register('local_gateways.hear', [LocalGatewayOperations::class, 'hear']);
 Operations::register('local_gateways.press_mtn', [LocalGatewayOperations::class, 'pressMtn']);
+Operations::register('local_gateways.press_old_mtn', [LocalGatewayOperations::class, 'pressTheOldMtn']);

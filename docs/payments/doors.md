@@ -8,7 +8,7 @@ What the website's payment page, the API and the two apps show of `RoutesPayment
 | --- | --- |
 | The context of a question: market, currency, sum, address, device | `app/Services/Payments/Doors/ContextOfADoor.php` |
 | The answer as a page shows it | `WaysToPayHere`, `OfferedWays`, `WayToPay` in the same folder |
-| The second question, at the start, and its refusals | `StartAtTheDoor` (`payment-method`, `payment-changed`, `payment-open`) |
+| The second question, at the start, and its refusals | `StartAtTheDoor` (`payment_way_not_offered` and `payment_is_still_decided` as the engine names them, and `payment-changed`) |
 | A payment that is still undecided | `OpenPayments`, `OpenPayment`, page `payment-waiting` |
 | The app's question | `GET /api/v1/payment-options`, `GET /api/v1/payment-options/payment/{paymentId}` |
 | Tests, with an engine, a country and a gateway that are made up | `tests/Feature/PaymentEngine/Doors` |
