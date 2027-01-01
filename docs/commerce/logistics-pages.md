@@ -88,6 +88,9 @@ What stood before keeps its own rule (`3rd_party_setup`) until the owner turns o
 | A condition the shop does not record (`RuleFact::isRecorded()`) is shown, says so and cannot be picked; areas, groups of customers and kinds of goods are chosen from a list | built |
 | A price of a company on the page of an account | not built: no part keeps one yet |
 | Aramex: its courier is asked for, looked for and called off; a price that went up waits there for a person | built |
+| «جرّب طلباً» for a return or an exchange, with the company that delivered it | built, over DECISION |
+| English and Arabic with long names, wide and phone: nothing is cut on the fifteen pages | looked at |
+| Prices of an account; the choice of a warehouse for a market | **next**: DECISION builds them |
 | The return of one parcel given to a company by hand (`WhoBringsItBack::choose()`) | **waits**: no part asks that service yet when goods come back, so a choice would be kept and never used |
 | Storage fees without a parcel, a choice for each account | **next**: waits for RUNNING |
 | A trial against a real company | not run: it needs an account of the owner |
@@ -185,7 +188,7 @@ TryAnOrderController::class => [
 
 `tests/Fixtures/storefront-key-stored-readings.php`, which shop an account serves: see the names and counts the test prints for `WhoShips/AccountController`, `WhoShips/CompaniesController`, `Centre/MarketOfAnAccount`, `Centre/HistoryOfAnAccount` and the pages `who-ships/account` and `who-ships/index`.
 
-The register of words one side bounds alone: `app/Services/Fulfillment/Centre/OrderToTry.php choice`. It is the account and the service of a made-up parcel, read and never kept.
+The register of words one side bounds alone: `app/Services/Fulfillment/Centre/OrderToTry.php choice` and `brought_by`. Each is an account and a service of a made-up parcel, read and never kept.
 
 `EveryCredentialWriteOfThePanelAsksAgainTest`, `OF_THE_PLATFORM`: the three writes of a company's account, which ask for the password and a second person already: `POST admin/fulfillment-providers/who-ships`, `POST admin/fulfillment-providers/who-ships/{carrier}/{account}` and `POST admin/fulfillment-providers/who-ships/{carrier}/{account}/keys`.
 

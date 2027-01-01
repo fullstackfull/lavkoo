@@ -111,7 +111,7 @@ final readonly class ChoicesOfAFact
             RuleFact::FromCountry, RuleFact::ToCountry, RuleFact::SuppliedFrom => NameOfACountry::all(),
             RuleFact::IsAbroad, RuleFact::IsMixed => ['1' => translate('yes'), '0' => translate('no')],
             RuleFact::Payment => array_combine(array_column(HowItIsPaid::cases(), 'value'), array_map(static fn (HowItIsPaid $how): string => translate($how->labelKey()), HowItIsPaid::cases())),
-            RuleFact::GoodsKind => array_combine(OtoGoodsKind::KINDS, array_map(static fn (string $kind): string => translate('oto_goods_' . $kind), OtoGoodsKind::KINDS)),
+            RuleFact::GoodsKind => array_combine(OtoGoodsKind::KINDS, array_map(static fn (string $kind): string => translate('goods_kind_' . $kind), OtoGoodsKind::KINDS)),
             RuleFact::Speed => ['normal' => translate('speed_normal'), 'fast' => translate('speed_fast'), 'scheduled' => translate('speed_scheduled')],
             RuleFact::Weekday => array_combine(range(1, 7), array_map(static fn (int $day): string => now()->isoWeekday($day)->translatedFormat('l'), range(1, 7))),
             RuleFact::HeldBy => [ConditionsOfARule::OF_THE_SHOP => translate('a_place_of_the_shop')] + $this->accounts(),

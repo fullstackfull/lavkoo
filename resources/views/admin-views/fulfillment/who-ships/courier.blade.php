@@ -76,7 +76,7 @@
                             @foreach ($visits as $visit)
                                 @php $stands = $standsAt($visit); @endphp
                                 <tr>
-                                    <td class="k-visit__when">{{ dateForItsReaders(date: $visit->ready_at, format: 'l j M') }}<br><small>{{ dateForItsReaders(date: $visit->ready_at, format: 'g:i A') }} – {{ dateForItsReaders(date: $visit->latest_at, format: 'g:i A') }}</small></td>
+                                    <td class="k-visit__when"><span><span>{{ dateForItsReaders(date: $visit->ready_at, format: 'l j M') }}</span> <small>{{ dateForItsReaders(date: $visit->ready_at, format: 'g:i A') }} – {{ dateForItsReaders(date: $visit->latest_at, format: 'g:i A') }}</small></span></td>
                                     <td class="k-cell--grows"><bdi>{{ $places[$visit->place_code] ?? $visit->place_code }}</bdi>@if ($visit->status_text)<p class="k-note"><bdi>{{ $visit->status_text }}</bdi></p>@endif</td>
                                     <td class="k-table__num"><span class="k-num">{{ number_format($visit->parcels_count) }}</span></td>
                                     <td><x-k.badge :tone="$tones[$stands] ?? 'neutral'">{{ translate('pickup_state_' . $stands) }}</x-k.badge>@if ($stands === 'made' && $visit->cancel_state === DirectParcel::ASKED)<p class="k-note">{{ translate('calling_it_off_has_no_answer_yet') }}</p>@endif</td>

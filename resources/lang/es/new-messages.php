@@ -25188,4 +25188,6 @@ return [
 	'press_only_after_you_looked_at_the_company' => 'Pulse solo después de mirar su cuenta en la empresa. Si la visita sigue en pie, el mensajero puede venir dos veces.',
 	'let_these_parcels_wait_again' => 'Poner estos envíos de nuevo en espera',
 	'the_parcels_wait_for_a_new_visit' => 'Los envíos esperan una nueva visita',
+	'who_delivered_it' => 'La empresa que lo entregó',
+	'goods_go_back_with_it_where_no_rule_speaks' => 'La mercancía vuelve con ella si ninguna regla lo dice',
 ];

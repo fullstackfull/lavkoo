@@ -162,6 +162,17 @@ class TheRulesOfShippingTest extends WhoShipsTestCase
         $this->assertSame([], $this->bosta->asked ?? []);
     }
 
+    public function test_a_return_that_no_rule_names_goes_back_with_the_company_that_delivered_it(): void
+    {
+        app(WhatAnAccountMayDo::class)->giveRole($this->cairo, CarrierRole::DeliveryInside, true);
+        $this->keep($this->typed());
+        $this->post($this->rules('.force'));
+        $asked = ['job' => 'bring_back', 'market' => 'EG', 'from' => 'EG', 'to' => 'EG'];
+
+        $this->try($asked)->assertOk()->assertSee(translate('it_is_not_known_who_brought_this_parcel'));
+        $this->try(['brought_by' => $this->cairo->key() . '|'] + $asked)->assertOk()->assertDontSee(translate('it_is_not_known_who_brought_this_parcel'));
+    }
+
     public function test_before_the_tables_are_there_the_pages_say_so(): void
     {
         Schema::drop('who_ships_drafts');
