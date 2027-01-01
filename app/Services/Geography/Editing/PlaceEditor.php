@@ -12,6 +12,7 @@ use App\Services\Geography\Directory\PlaceText;
 use App\Services\Geography\Directory\PlaceTree;
 use App\Services\Geography\Directory\PlaceUses;
 use App\Services\Geography\Directory\PlaceWriter;
+use App\Services\Geography\Releases\CountryFigures;
 use App\Services\Geography\Releases\Sources;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
@@ -32,6 +33,7 @@ final class PlaceEditor
         private readonly PlaceUses $uses,
         private readonly ChosenLevels $chosen,
         private readonly Sources $sources,
+        private readonly CountryFigures $figures,
     ) {
     }
 
@@ -351,6 +353,7 @@ final class PlaceEditor
             'place_id' => $placeId, 'country_code' => $country, 'action' => $action, 'before' => json_encode($before, JSON_UNESCAPED_UNICODE), 'after' => json_encode($after, JSON_UNESCAPED_UNICODE),
             'reason' => $reason === null || trim($reason) === '' ? null : mb_substr(trim($reason), 0, 500), 'admin_id' => $by, 'created_at' => now(),
         ]);
+        $this->figures->areOld($country);
     }
 
     private function asSeen(int $placeId, ?string $seen): void

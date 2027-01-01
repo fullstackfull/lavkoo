@@ -2977,6 +2977,16 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_09_01_100200_keep_the_works_and_the_figures_of_the_directory": {
+        "creates": [
+            "geo_works",
+            "geo_country_levels"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_09_02_100000_keep_what_a_carrier_lists": {
         "creates": [
             "carrier_place_scopes",
@@ -3043,6 +3053,19 @@
         ],
         "adds": [],
         "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_03_100100_add_the_place_of_a_warehouse": {
+        "creates": [],
+        "adds": [
+            "country_code",
+            "region_id",
+            "city_id"
+        ],
+        "relies_on": {
+            "warehouses": []
+        },
         "changes_structure": true,
         "may_add_nothing": null
     },

@@ -207,7 +207,7 @@ final class RowsOfAFile
             is_string($value) => $value,
             is_bool($value) => $value ? '1' : '0',
             is_int($value) => (string) $value,
-            is_float($value) => rtrim(rtrim(number_format($value, 7, '.', ''), '0'), '.'),
+            is_float($value) => rtrim(rtrim(sprintf('%.7F', $value), '0'), '.'),
             $value instanceof DateTimeInterface => $value->format('Y-m-d'),
             is_array($value) => implode('|', array_filter($value, is_scalar(...))),
             default => '',

@@ -2,6 +2,7 @@
 
 namespace App\Services\Address;
 
+use App\Enums\GlobalConstant;
 use App\Models\AddressCity;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontCountry;
@@ -20,8 +21,9 @@ use Illuminate\Support\Facades\Schema;
  * **One country, one namespace.** `''` is the DEFAULT storefront's, which is where every alias on this platform already is, and the
  * default storefront's own code normalises BACK to `''` so that a country can never end up with two namespaces (some rows `''`, some
  * `'SA'`) and the unique key stop biting. A second shop in a country is given its country's namespace for the same reason: a city has one
- * list of spellings, whichever shop a customer typed one in. A country the platform has no storefront for gets `''` too: there is nowhere
- * else to put it, and the default market is where the legacy data is.
+ * list of spellings, whichever shop a customer typed one in. A country the platform has no storefront for has a namespace too: a parcel may go
+ * there, and its spellings written among those of the default market would answer for that market's cities. What was written there before is
+ * still read for its own country ({@see narrow()}). A code that is no country at all gets `''`.
  *
  * It is dormant before the migration: `applies()` is false, nothing is narrowed, nothing is written, and the table behaves exactly as it
  * does today -- one namespace, which is the same answer.
@@ -44,7 +46,7 @@ final class CityAliasNamespace
         return $this->columnReady ??= Schema::hasTable(self::TABLE) && Schema::hasColumn(self::TABLE, self::COLUMN);
     }
 
-    /** The namespace a country's aliases live in: its own code, or `''` for the default storefront and for a country we do not serve. */
+    /** The namespace a country's aliases live in: its own code, or `''` for the default storefront and for what is no country. */
     public function of(?string $country): string
     {
         if (!$this->applies()) {
@@ -53,11 +55,11 @@ final class CityAliasNamespace
 
         $code = StorefrontCountry::of((string) $country);
 
-        if ($code === '' || $code === $this->defaultCountry() || !in_array($code, StorefrontCountry::served(), true)) {
+        if ($code === '' || $code === $this->defaultCountry()) {
             return self::DEFAULT_STOREFRONT;
         }
 
-        return $code;
+        return in_array($code, StorefrontCountry::served(), true) || $this->isACountry($code) ? $code : self::DEFAULT_STOREFRONT;
     }
 
     /** The namespace the aliases of one of OUR cities live in, read from the city's region. */
@@ -80,13 +82,25 @@ final class CityAliasNamespace
     }
 
     /**
-     * Narrows an alias query to one namespace. Before the migration it narrows nothing, which is the same answer: one namespace.
+     * Narrows an alias query to one namespace. For a country we do not serve it also reads the spellings of its own cities that were written
+     * among the default ones before such a country had a namespace. Before the migration it narrows nothing, which is the same answer: one namespace.
      *
      * @param Builder<covariant \Illuminate\Database\Eloquent\Model> $aliases
      */
     public function narrow(Builder $aliases, string $namespace): Builder
     {
-        return $this->applies() ? $aliases->where($aliases->getModel()->qualifyColumn(self::COLUMN), $namespace) : $aliases;
+        if (!$this->applies()) {
+            return $aliases;
+        }
+        $column = $aliases->getModel()->qualifyColumn(self::COLUMN);
+        if ($namespace === self::DEFAULT_STOREFRONT || in_array($namespace, StorefrontCountry::served(), true)) {
+            return $aliases->where($column, $namespace);
+        }
+
+        $itsCities = AddressCity::query()->select('id')->whereHas('region', static fn (Builder $region) => $region->where('country_code', $namespace));
+
+        return $aliases->where(static fn (Builder $query) => $query->where($column, $namespace)
+            ->orWhere(static fn (Builder $old) => $old->where($column, self::DEFAULT_STOREFRONT)->whereIn($old->getModel()->qualifyColumn('city_id'), $itsCities)));
     }
 
     /**
@@ -104,6 +118,11 @@ final class CityAliasNamespace
     public function forget(): void
     {
         $this->columnReady = null;
+    }
+
+    private function isACountry(string $code): bool
+    {
+        return in_array($code, array_column(GlobalConstant::COUNTRIES, 'code'), true);
     }
 
     /** Asked of `StorefrontMarketRows`, which is the one place that answers which market the unmarked rows of any table belong to. */

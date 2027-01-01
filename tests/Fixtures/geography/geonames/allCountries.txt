@@ -1,0 +1,396 @@
+289656	Dawḩat Salwá	Dawhat Salwa	Bahr as Salwa,Baḩr as Salwá,Dawhat Salwa,Dawhat Salwah,Dawhat as Salwa,Dawhat as Salwah,Dawḩat Salwah,Dawḩat Salwá,Dawḩat as Salwah,Dawḩat as Salwá,Dohat as Salwa,Khalij Salwa,Khalīj Salwá,Salwa Sea,dawhat salway,khlyj slwy,خليج سلوى,دَوْحَة سَلْوَى	25.34667	50.64444	H	BAY	BH	BH,SA	00				0		-9999	Asia/Bahrain	2020-06-10
+290064	Madīnat Ḩamad	Madinat Hamad	Madinat Hamad,Madīnat Ḩamad,madinat hamad,مَدِينَة حَمَد	26.13333	50.5	A	ADM1H	BH		14				0		18	Asia/Bahrain	2018-10-05
+290065	Ra’s Zuwayyid	Ra's Zuwayyid	Ra's Zuwayyid,Ras Zuwaiyid,Ra’s Zuwayyid,ras zuayid,رَأْس زُوَيِّد	26.08694	50.61972	T	PT	BH		17				0		1	Asia/Bahrain	2020-06-10
+290066	Dawḩat az Zimmah	Dawhat az Zimmah	Dawhat Fakakah,Dawhat az Zimmah,Dawḩat Fakākah,Dawḩat az Zimmah,Zimma Bay,Zimna Bay,dawhat aalzimat,دَوْحَة اَلزِّمَّة	26.23667	50.64361	H	BAY	BH		01				0		-9999	Asia/Bahrain	2020-06-10
+290067	Ra’s az Zallāq	Ra's az Zallaq	Ra's az Zallaq,Ra’s az Zallāq,ras aalzalaaq,رَأْس اَلزَّلاَّق	26.04917	50.48278	T	PT	BH		17				0		5	Asia/Bahrain	2012-01-18
+290068	‘Ayn Yūsuf	`Ayn Yusuf	`Ayn Yusuf,عَيْن يُوسُف,‘Ayn Yūsuf	26.15722	50.59194	H	WLL	BH		16				0		4	Asia/Bahrain	2024-07-14
+290069	Jazīrat Ya‘şūf	Jazirat Ya`suf	Jazirat Ya`suf,Jazīrat Ya‘şūf,جَزِيرَة يَعْصُوف	26.10667	50.44528	T	ISL	BH		08				0		-9999	Asia/Bahrain	2012-01-18
+290070	Al Minţaqah al Wusţá	Al Mintaqah al Wusta	Al Mintaqah al Wusta,Al Minţaqah al Wusţá,Central Region,aalmintaqat aalwustay,اَلْمِنْطَقَة اَلْوُسْطَى	26.18333	50.51667	A	ADM1H	BH		11				57878		4	Asia/Bahrain	2018-01-10
+290073	Wādiyān	Wadiyan	Wadiyah,Wadiyan,Wādiyān,wadian,وَادِيَان	26.15917	50.61111	P	PPL	BH		16				0		7	Asia/Bahrain	2024-07-14
+290076	Umm Jidr aş Şummān	Umm Jidr as Summan	Umm Jidr as Summan,Umm Jidr aş Şummān,aum jidr aalsumaan,أُمّ جِدْر اَلصُّمَّان	25.89278	50.565	L	AREA	BH		17				0		28	Asia/Bahrain	2012-01-18
+290078	Umm Jidr	Umm Jidr	Umm Jidr,aum jidr,أُمّ جِدْر	26.01111	50.52611	P	PPL	BH		17				0		21	Asia/Bahrain	2012-01-18
+290082	Umm ash Sha‘ūm	Umm ash Sha`um	Umm ash Sha`um,Umm ash Shalum,Umm ash Shalūm,Umm ash Sha‘ūm,Umm ash Sholum,أُمّ اَلشَّعُوم	26.21667	50.58333	P	PPLX	BH		02				0		8	Asia/Bahrain	2020-06-10
+290084	Umm ash Shajar	Umm ash Shajar	Um el Shajar,Umm ash Shahin,Umm ash Shajar,Umm ash Shanin,aum aalshajar,أُمّ اَلشَّجَر	26.22833	50.65583	P	PPL	BH		15				0		-9999	Asia/Bahrain	2012-01-18
+290087	Umm al Ḩaşşam	Umm al Hassam	Umm al Hassam,Umm al Ḩaşşam,Umm al-Hassam,aum aalhasam,أُمّ اَلْحَصَّم	26.2025	50.59194	P	PPLX	BH		16				0		6	Asia/Bahrain	2020-06-10
+290088	Nakhl Umm ‘Abd Allāh	Nakhl Umm `Abd Allah	Nakhl Umm `Abd Allah,Nakhl Umm ‘Abd Allāh,نَخْل أُمّ عَبْد اَللَّٰه	26.15	50.58333	V	GROVE	BH		16				0		4	Asia/Bahrain	2017-11-08
+290089	Umm ‘Abd Allāh	Umm `Abd Allah	Umm `Abd Allah,Umm ‘Abd Allāh,أُمّ عَبْد اَللَّٰه	26.15	50.58333	L	LCTY	BH		16				0		4	Asia/Bahrain	2024-07-14
+290091	Tūblī	Tubli	Tubli,Tūblī,tubli,تُوبْلِي	26.18694	50.54944	P	PPL	BH		16				0		6	Asia/Bahrain	2015-05-06
+290093	Ţashshān	Tashshan	Tashshan,tashaan,Ţashshān,طَشَّان	26.21139	50.54611	P	PPLX	BH		16				0		9	Asia/Bahrain	2015-05-06
+290094	Şuwayfirah	Suwayfirah	Saafra Race Course,Suwayfirah,Swaifera,suayfirat,Şuwayfirah,صُوَيْفِرَة	26.11667	50.55	S	RECR	BH		17				0		26	Asia/Bahrain	2020-06-10
+290097	Sūq al Khamīs	Suq al Khamis	Suk al-Kh-mis,Suq al Khamis,Sūk al-Kh-mīs,Sūq al Khamīs,suq aalkhamis,سُوق اَلْخَمِيس	26.2	50.55	L	LCTY	BH		02				0		3	Asia/Bahrain	2012-01-18
+290101	Sufālah	Sufalah	Soufala,Sufala,Sufalah,Sufālah,sufalat,Σουφάλα,سُفَالَة	26.16278	50.62556	P	PPL	BH		16				0		4	Asia/Bahrain	2020-06-10
+290102	Sitrah	Sitrah	Port of Sitra,Port of Sitrah,Sitra,Sitra Oil Loading Terminal,Sitra Terminal,Sitrah,Sitrah Anchorage,sitrat,سِتْرَة	26.14444	50.64194	S	TRMO	BH		17				0		6	Asia/Bahrain	2015-05-06
+290104	Sitrah	Sitrah	Sitra,Sitrah,sitrat,strh,strt,sytrh,Ситра,סיטרה,سترة,ستره,سترہ,سِتْرَة	26.15472	50.62056	P	PPL	BH		16				72601		5	Asia/Bahrain	2025-11-13
+290105	Sitrah	Sitrah	Sitra,Sitrah,sitrat,سِتْرَة	26.15	50.61667	A	ADM1H	BH		06				47076		-2	Asia/Bahrain	2018-10-05
+290109	Qal‘at Shaykh Khālid	Qal`at Shaykh Khalid	Qal`at Shaykh Khalid,Qal‘at Shaykh Khālid,قَلْعَة شَيْخ خَالِد	26.16667	50.6	S	FT	BH		16				0		-9999	Asia/Bahrain	2015-05-06
+290112	Al Minţaqah ash Shamālīyah	Al Mintaqah ash Shamaliyah	Al Mintaqah ash Shamaliyah,Al Minţaqah ash Shamālīyah,Northern Region,aalmintaqat aalshamaliat,اَلْمِنْطَقَة اَلشَّمَالِيَّة	26.21667	50.48333	A	ADM1H	BH		10				47957		8	Asia/Bahrain	2018-10-05
+290113	Shahrakkān	Shahrakkan	Shaharakkan,Shahrakkan,Shahrakkān,shahrakaan,شَهْرَكَّان	26.07528	50.50139	P	PPL	BH		19				0		9	Asia/Bahrain	2022-09-21
+290118	Sār	Sar	Saar,Sar,Sār,sar,سَار	26.19417	50.48194	P	PPL	BH		19				6000		14	Asia/Bahrain	2026-09-06
+290120	Sanad	Sanad	Sanad,Sanad i Bahrain,sanad,snd,سند,سَنَد	26.15028	50.58194	P	PPL	BH		16				0		5	Asia/Bahrain	2015-05-06
+290121	Sanābis	Sanabis	As Sanabis,As Sanābīs,Sanabis,Sanābis,sanabis,سَنَابِس	26.22722	50.55083	P	PPL	BH		16				6564		6	Asia/Bahrain	2023-01-17
+290123	Samāhīj	Samahij	Samahidj,Samahij,Samāhīdj,Samāhīj,Simahij,samahij,سَمَاهِيج	26.28	50.635	P	PPL	BH		15				0		7	Asia/Bahrain	2020-06-10
+290127	Salmābād	Salmabad	Salambad,Salmabad,Salmābād,salmabad,سَلْمَابَاد	26.18306	50.52472	P	PPL	BH		19				0		5	Asia/Bahrain	2022-09-21
+290133	Şāfirah	Safirah	Safiah,Safirah,Safrah,safirat,Şāfirah,صَافِرَة	26.105	50.53861	P	PPL	BH		17				0		29	Asia/Bahrain	2020-06-10
+290136	Şadad	Sadad	Sadad,sadad,Şadad,صَدَد	26.08278	50.48972	P	PPL	BH		19				0		5	Asia/Bahrain	2022-09-21
+290142	Rayyā	Rayya	Raiya,Rayya,Rayyā,rayaa,رَيَّا	26.28333	50.63333	P	PPL	BH		15				0		9	Asia/Bahrain	2020-06-10
+290143	Rawḑat aş Şakhīr	Rawdat as Sakhir	Rawdat as Sakhir,Rawḑat aş Şakhīr,rawdat aalsakhir,رَوْضَة اَلصَّخِير	26.05	50.53333	V	GROVE	BH		17				0		31	Asia/Bahrain	2017-11-08
+290154	Qubayţ	Qubayt	Kubait,Qubayt,Qubayţ,qubayt,قُبَيْط	26.2	50.51667	P	PPL	BH		19				0		4	Asia/Bahrain	2022-09-21
+290160	Qalālī	Qalali	Galali,Kalali,Kalālī,Qalali,Qalani,Qalālī,Qalānī,qalaali,Καλάλι,Галали,قَلاَلِي	26.27333	50.65028	P	PPL	BH		15				0		8	Asia/Bahrain	2020-06-10
+290163	Nūr Juruft	Nur Juruft	Nur Juruft,Nūr Juruft,nur juruft,نُور جُرُفْت	26.23333	50.5	P	PPL	BH		10				0		6	Asia/Bahrain	2024-07-14
+290174	Marwazān	Marwazan	Marwazan,Marwazān,marwazan,مَرْوَزَان	26.22139	50.54389	P	PPLX	BH		16				0		7	Asia/Bahrain	2015-05-06
+290176	Marqūbān	Marquban	Markuban,Markūbān,Marquban,Marqūbān,marquban,مَرْقُوبَان	26.16417	50.61833	P	PPL	BH		16				0		4	Asia/Bahrain	2015-05-06
+290178	Maqābā	Maqaba	Magaba,Makaba,Maqaba,Maqabah,Maqābā,Mgaba,Muqaba,maqaba,مَقَابَا	26.21083	50.4875	P	PPL	BH		19				0		10	Asia/Bahrain	2024-06-12
+290179	Manī	Mani	Mani,Manī,mani,مَنِي	26.21667	50.55	P	PPL	BH		16				0		8	Asia/Bahrain	2012-01-18
+290186	Mahazzah	Mahazzah	Mahazzah,Muhazza,mahazat,مَهَزَّة	26.16944	50.62611	P	PPL	BH		16				0		4	Asia/Bahrain	2015-05-06
+290187	Madīnat ‘Īsá	Madinat `Isa	'Isa,Isa,Isa Town,Isa by,Madinat 'Isa,Madinat Isa,Madinat `Isa,Madinat-Isa,Madinat-İsa,Madīnat ‘Īsá,Mantinat Isa,Medinat Isa,Medine Isa,Medine İsa,isa sahara,isa taun,isataun,yi sa cheng,Μαντίνατ Ίσα,Мадинат-Иса,עיסא,شهرک عیسی,مدينة عيسى,مدینہ عیسیٰ,مَدِينَة عِيسَى,ঈসা শহর,ఇసా టౌన్,イーサ・タウン,伊萨城,伊薩城,이사타운	26.17361	50.54778	P	PPL	BH		17				38090		7	Asia/Bahrain	2020-06-10
+290188	Madīnat ‘Īsá	Madinat `Isa	Isa Town,Madinat `Isa,Madīnat ‘Īsá,مَدِينَة عِيسَى	26.16667	50.55	A	ADM1H	BH		12				38090		10	Asia/Bahrain	2018-10-05
+290191	Nakhl Lawzī	Nakhl Lawzi	Nakhal Lazi,Nakhal Lozi,Nakhl Lawzi,Nakhl Lawzī,nakhl lawzi,نَخْل لَوْزِي	26.13333	50.5	V	GROVE	BH		19				0		18	Asia/Bahrain	2022-09-21
+290193	Khuwayş	Khuways	Huwais,Khuwais,Khuways,Khuwayş,khuays,خُوَيْص	26.16667	50.5	P	PPL	BH		19				0		6	Asia/Bahrain	2022-09-21
+290198	Kawrah	Kawrah	Kawarah,Kawrah,kawrat,كَوْرَة	26.18333	50.56667	P	PPL	BH		16				0		1	Asia/Bahrain	2015-05-06
+290201	Karzakkān	Karzakkan	Karrzakkan,Karrzakkān,Karzakkan,Karzakkān,karzakaan,كَرْزَكَّان	26.11556	50.48194	P	PPL	BH		19				0		12	Asia/Bahrain	2022-09-21
+290203	Karrānah	Karranah	Karanah,Karrama,Karramah,Karranah,Karrāmah,Karrānah,Karānah,karaanat,كَرَّانَة	26.22917	50.50944	P	PPL	BH		19				0		11	Asia/Bahrain	2022-09-21
+290204	Karbābād	Karbabad	Karbabad,Karbābād,karbabad,كَرْبَابَاد	26.23028	50.52944	P	PPL	BH		16				0		6	Asia/Bahrain	2012-01-18
+290205	Kaflān	Kaflan	Kaflan,Kaflar,Kaflān,kaflaan,كَفْلاَن	26.18333	50.58333	P	PPL	BH		02				0		5	Asia/Bahrain	2020-06-10
+290210	Jusayrah	Jusayrah	Jasaira,Jasairah,Jusayrah,jusayrat,جُسَيْرَة	25.88333	50.6	P	PPL	BH		17				0		4	Asia/Bahrain	2012-01-18
+290212	Jurdāb	Jurdab	Jurdab,Jurdah,Jurdāb,jurdab,جُرْدَاب	26.16944	50.57528	P	PPL	BH		16				0		4	Asia/Bahrain	2024-07-14
+290215	Jidd Ḩafş	Jidd Hafs	Djidd Hafs,Djidd Ḥafṣ,Jadd Hafs,Jid Hafs,Jidd Hafs,Jidd Ḩafş,Judd Hafs,Judd Ḩafş,jid hafs,جِدّ حَفْص	26.21861	50.54778	P	PPL	BH		16				66588		6	Asia/Bahrain	2025-11-13
+290216	Jidd Ḩafş	Jidd Hafs	Jidd Hafs,Jidd Ḩafş,Jidhafs,jid hafs,جِدّ حَفْص	26.21667	50.53333	A	ADM1H	BH		05				55301		10	Asia/Bahrain	2018-10-05
+290217	Jidd ‘Alī	Jidd `Ali	Jidd `Ali,Jidd ‘Alī,Judd Ali,جِدّ عَلِي	26.17917	50.56028	P	PPL	BH		16				0		8	Asia/Bahrain	2024-07-14
+290218	Jidd al Ḩājj	Jidd al Hajj	Jidd al Hajj,Jidd al Ḩājj,jid aalhaj,جِدّ اَلْحَاجّ	26.23333	50.5	P	PPL	BH		10				0		6	Asia/Bahrain	2012-01-18
+290221	Jaww	Jaww	Djaww,Jau,Jaw,Jaww,jauu,jaw,jw,جو,جَوّ,ジャウウ	25.99861	50.61667	P	PPL	BH		17				0		6	Asia/Bahrain	2012-01-18
+290226	Jannūsān	Jannusan	Djannusan,Djannusān,Jannusan,Jannūsān,januwsan,جَنُّوسَان	26.23056	50.49472	P	PPL	BH		19				0		8	Asia/Bahrain	2022-09-21
+290229	Jamālah	Jamalah	Jamala,Jamalah,Jamālah,Jumaylat,Jumaylāt,jamalat,جَمَالَة	26.2	50.55	P	PPL	BH		16				0		3	Asia/Bahrain	2020-06-10
+290234	Jabalat Ḩabashī	Jabalat Habashi	Jabalat Habashi,Jabalat Habshi,Jabalat Ḩabashī,jabalat habashi,جَبَلَة حَبَشِي	26.21722	50.5275	P	PPL	BH		19				0		9	Asia/Bahrain	2022-09-21
+290239	Ḩillat as Sūq	Hillat as Suq	Hillat Abdul Saleh,Hillat as Suq,hilat aalsuwq,حِلَّة اَلسُّوق,Ḩillat as Sūq	26.2	50.55	P	PPL	BH		05				0		3	Asia/Bahrain	2024-05-14
+290240	Almaqsha	Almaqsha	Almaqsha,Almaqsha',Almaqsha ,almqshʿ,المقشع	26.22139	50.51667	P	PPL	BH		18				0		11	Asia/Bahrain	2020-06-22
+290245	Harbadīyah	Harbadiyah	Harbadiyah,Harbadīyah,harbadiat,هَرْبَدِيَّة	26.23333	50.5	P	PPL	BH		19				0		6	Asia/Bahrain	2022-09-21
+290247	Madīnat Ḩamad	Madinat Hamad	Hamad Town,Hamad by,Həməd,Khamad,Madinat Hamad,Madinat Hamadas,Madīnat Ḩamad,Mantinat Chamant,ha ma de zhen,hamada sahara,hamadeutaun,hmd,madinat hamad,mdynh hmd,mdynt hmd,Μαντίνατ Χαμάντ,Хамад,חמד,مدينة حمد,مدینه حمد,مدینہ حمد,مَدِينَة حَمَد,হামাদ শহর,ハマド・タウン,哈馬德鎮,哈马德镇,하마드타운	26.11528	50.50694	P	PPL	BH		19				133550		35	Asia/Bahrain	2025-11-13
+290249	Ḩālat Umm al Bayḑ	Halat Umm al Bayd	Halat As-Saud,Halat Umm al Baidh,Halat Umm al Bayd,Um al-Baidh,halat aum aalbayd,حَالَة أُمّ اَلْبَيْض,Ḩālat Umm al Bayḑ	26.11667	50.63333	P	PPL	BH		17				0		4	Asia/Bahrain	2020-06-10
+290250	Ḩālat as Sulţah	Halat as Sultah	Halat As Suluta,Halat al-Salata,Halat as Sultah,Hālat al-Salaṭa,halat aalsultat,حَالَة اَلسُّلْطَة,Ḩālat as Sulţah	26.24278	50.63861	P	PPL	BH		15				0		4	Asia/Bahrain	2020-06-10
+290251	Ḩālat an Na‘īm	Halat an Na`im	Halat Nu`aym,Halat al Naim,Halat an Na`im,Naim,حَالَة اَلنَّعِيم,Ḥālat Nu‘aym,Ḩālat an Na‘īm	26.23889	50.63528	P	PPL	BH		15				0		5	Asia/Bahrain	2020-06-10
+290252	Ḩālat al Khulayfāt	Halat al Khulayfat	Halat,Halat al Khulayfat,Halat-al-Khalaifat,Halat-at-Khulaifat,Hālat-al-Khalaifāt,Khulaffat,halat aalkhulayfat,حَالَة اَلْخُلَيْفَات,Ḩālat al Khulayfāt	26.25	50.63333	P	PPL	BH		15				0		4	Asia/Bahrain	2020-06-10
+290253	Ḩālat Abū Māhir	Halat Abu Mahir	Abu Mahir,Abū Māhir,Halat Abu Mahir,Halat Abu Mahur,Halat Abu Māhur,halat aabu mahir,حَالَة أَبُو مَاهِر,Ḩālat Abū Māhir	26.24444	50.61917	P	PPLX	BH		15				0		2	Asia/Bahrain	2012-01-18
+290255	Ḩālah	Halah	Halah,Halat,halat,حَالَة,Ḩālah,Ḩālāt	26.17333	50.62139	P	PPL	BH		16				0		3	Asia/Bahrain	2015-05-06
+290258	Al Minţaqah al Gharbīyah	Al Mintaqah al Gharbiyah	Al Mintaqah al Gharbiyah,Al Minţaqah al Gharbīyah,Western Region,aalmintaqat aalgharbiat,اَلْمِنْطَقَة اَلْغَرْبِيَّة	26.11667	50.48333	A	ADM1H	BH		08				27900		10	Asia/Bahrain	2018-01-10
+290260	Dumistān	Dumistan	Dumistan,Dumistān,dumistan,دُمِسْتَان	26.12639	50.48111	P	PPL	BH		19				0		7	Asia/Bahrain	2024-07-14
+290269	Dār Kulayb	Dar Kulayb	Dar Chulaib,Dar Kulaib,Dar Kulayb,Dār Kulaib,Dār Kulayb,dar kulayb,دَار كُلَيْب	26.06861	50.50389	P	PPL	BH		17				65466		10	Asia/Bahrain	2020-06-10
+290274	Būrī	Buri	Buri,Būrī,buri,بُورِي	26.15139	50.4975	P	PPL	BH		19				0		9	Asia/Bahrain	2022-09-21
+290275	Bū Qūwah	Bu Quwah	Abu Quwah,Bu Kuwarah,Bu Quwah,Bu Quwwah,Bukuwa,Buquwa,Bū Quwwah,Bū Qūwah,bu quwat,بُو قُووَة	26.20472	50.52	P	PPL	BH		19				0		7	Asia/Bahrain	2024-06-12
+290280	Bū ‘Ashīrah	Bu `Ashirah	Bu Ashira,Bu `Ashirah,Bū ‘Ashīrah,بُو عَشِيرَة	26.20778	50.57722	P	PPLX	BH		16				0		1	Asia/Bahrain	2020-06-10
+290282	Bilād al Qadīm	Bilad al Qadim	Bilad al Qadim,Bilad al-Kadim,Bilād al Qadīm,Bilād al-Kadīm,bilaad aalqadim,بِلاَد اَلْقَدِيم	26.21167	50.56194	P	PPLX	BH		16				0		9	Asia/Bahrain	2012-01-18
+290286	Bārbār	Barbar	Barbar,Bārbār,barbar,بَارْبَار	26.22944	50.48083	P	PPL	BH		19				0		7	Asia/Bahrain	2024-07-14
+290287	Banī Jamrah	Bani Jamrah	Bani Jamrah,Banī Jamrah,Jamra,Jamrah,bani jamrat,بَنِي جَمْرَة	26.20972	50.45972	P	PPL	BH		19				0		9	Asia/Bahrain	2016-11-14
+290291	Kingdom of Bahrain	Kingdom of Bahrain	Al Bahrayn,Al Baḩrayn,BAH,Ba-ren,Baareeni,Bachrain,Bachrein,Baharan,Bahareni,Bahareyini,Baharina,Bahrain,Bahrain nutome,Bahraina,Bahraini,Bahrajn,Bahrayn,Bahrein,Bahreina,Bahreinas,Bahrejn,Bahrene,Bahreyin,Bahreyn,Bahreïn,Bahreýn,Bahruaens,Bahruäns,Bahrâina,Bahréin,Bahrɛnɛ,Bairein,Bairéin,Bakhrain,Bakhrehjn,Bakhrein,Bakhrejn,Barani,Barein,Barejno,Baren,Bareyini,Baréin,Baxreyn,Baħrajn,Baҳrajn,Behreyn,Bhahareni,Báránì,Bəhreyn,Bəkhrəjn,Dawlat al Bahrayn,Dawlat al Baḩrayn,Kingdom of Bahrain,Mamlakat al Bahrayn,Mamlakat al Baḩrayn,Orileede Barani,Orílẹ́ède Báránì,Paleini,Shekdom of Bahrain,State of Bahrain,albhryn,ba lin,bahara'ina,baharae'ina,baharain,baharaina,baharen,baharena,baharin,baharina,bahhireni,bahireni,bahirina,bahraiൻ,bahreini,bahren,bahrena,bahreyin,bahriൻ,balein,baren,beharina,bhryn,bhryyn,bەھrېyyn,bەھrەyn,dawlat aalbahrayn,fd,i-Bahrain,il-Bahrain,mmlkt albhryn,pahrain,pakurain,prathes bahren,Μπαχρέιν,Бахрaин,Бахреин,Бахрейн,Бахрэйн,Баҳрайн,Бәхрәйн,Բահրեյն,בחריין,בחרין,البحرين,بحرين,بحرین,بحریٖن,بەحرەین,بەھرېيىن,بەھرەين,دَوْلَة اَلْبَحْرَيْن,مملكة البحرين,ܒܚܪܝܢ,बहराइन,बहरीन,बहरैन,बहारीन,बाहरेन,बाह्रेन,বাহরাইন,বাহারিন,বাহৰেইন,ਬਹਿਰੀਨ,બેહરીન,ବାହାରିନ୍,பகுரைன்,பஹ்ரைன்,బహరేన్,బహ్రెయిన్,ಬಹರೈನ್,ಬಹ್ರೇನ್,ബഹ്റിൻ,ബഹ്റൈന്‍,ബഹ്റൈൻ,බහරේන්,บาห์เรน,ประเทศบาห์เรน,ບາເຣນ,ບາເລນ,བ་རན,བཧ་རེན,བྷ་རེན,བྷཱ་རེན།,ဘာရိန်း,ბაჰრეინი,ባህሬን,ባሕሬን,បារែន,បារ៉ែន,バーレーン,巴林,바레인	26.03333	50.55	A	PCLI	BH		00				1600366		77	Asia/Bahrain	2026-10-12
+290294	Az Zinj	Az Zinj	Az Zinj,Zinj,aalzinj,اَلزِّنْج	26.21528	50.56417	P	PPLX	BH		16				0		5	Asia/Bahrain	2012-01-18
+290295	Az Zimmah	Az Zimmah	Az Zimmah,Zimma,Zimmah,aalzimat,اَلزِّمَّة	26.25528	50.64694	P	PPL	BH		15				0		8	Asia/Bahrain	2012-01-18
+290296	Az Zallāq	Az Zallaq	Al-Zallak,Al-Zallāk,Az Zallaq,Az Zallāq,Ehz-Zallak,Zalak,Zallak,Zallaq,Zellaq,Zelzaq,aalzalaaq,alzlaq,zai la ge,zaraku,zlaq,Ζαλάκ,Эз-Заллак,זאלאכ,الزلاق,اَلزَّلاَّق,زلاق,ザラーク,宰拉格	26.0475	50.48639	P	PPL	BH		17				9095		5	Asia/Bahrain	2026-05-25
+290298	‘Ayn ad Dār	`Ayn ad Dar	'Ain-ad-Dar,Ain al-Dar,`An ad Dar,`Ayn ad Dar,عَيْن اَلدَّار,‘An ad Dār,‘Ayn ad Dār,’Ain-ad-Dār	26.21667	50.53333	P	PPL	BH		05				0		10	Asia/Bahrain	2020-06-10
+290299	‘Awālī	`Awali	'Awali,Al Chirabia,Al Ghiraibat,Al `Awali,Al ‘Awālī,Awali,Bapco,Kirabad,Oil City,عَوَالِي,‘Awālī	26.08444	50.55056	P	PPL	BH		17				0		55	Asia/Bahrain	2024-06-13
+290302	Aş Şāliḩīyah	As Salihiyah	As Salihiyah,Aş Şāliḩīyah,aalsaalihiat,اَلصَّالِحِيَّة	26.21556	50.55	P	PPLX	BH		16				0		6	Asia/Bahrain	2012-01-18
+290303	Aş Şakhīr	As Sakhir	As Sakhir,Aş Şakhīr,Sakhir,aalsakhir,اَلصَّخِير	26.0625	50.52722	P	PPL	BH		17				0		22	Asia/Bahrain	2020-06-10
+290304	‘Askar	`Askar	Al `Askar,Al ‘Askar,`Askar,عَسْكَر,‘Askar	26.05722	50.61639	P	PPL	BH		17				0		8	Asia/Bahrain	2024-05-15
+290306	Ash Shākhūrah	Ash Shakhurah	Al-Shakhura,Al-Shākhūra,Ash Shakhurah,Ash Shākhūrah,Shakhura,Shakhurah,Shakhurq,Shākhūrah,aalshaakhurat,alshakhwrh,shakhwrh,الشاخوره,اَلشَّاخُورَة,شاخوره	26.21472	50.50694	P	PPL	BH		19				0		8	Asia/Bahrain	2022-09-21
+290308	Ar Ruq‘ah	Ar Ruq`ah	Ar Ruq`ah,Ar Ruq‘ah,Ruka'a,Ruka’a,Ruq`ah,Ruqa'ah,Ruqa’ah,Ruq‘ah,اَلرُّقْعَة	26.23333	50.5	P	PPL	BH		10				0		6	Asia/Bahrain	2012-01-18
+290309	Ar Rumaythah	Ar Rumaythah	Al-Rumaytha',Al-Rumaythā’,Ar Rumaytha,Ar Rumaythah,Ar Rumaythā,Rumaidha,Rumaidhah,Rumaitha,Rumaithah,Rumayzah,Rumayz̧ah,aalrumaythat,alrmytha,الرميثا,اَلرُّمَيْثَة	25.92043	50.55583	P	PPL	BH		17				0		39	Asia/Bahrain	2017-11-08
+290311	Ar Rifā‘ ash Sharqī	Ar Rifa` ash Sharqi	Al-Rifa` al-Sharki,Al-Rifā‘ al-Shārki,Ar Rifa` ash Sharqi,Ar Rifā‘ ash Sharqī,Rifa' Ash Sharqi,Rifa`a Ash Sharqi,Rifa‘a Ash Sharqi,Rifa’ Ash Sharqi,اَلرِّفَاع اَلشَّرْقِي	26.12389	50.57361	P	PPLX	BH		17				0		36	Asia/Bahrain	2015-05-06
+290312	Ar Rifā‘ ash Shamālī	Ar Rifa` ash Shamali	Al-Rifa` al-Shamali,Al-Rifā‘ al-Shamālī,Ar Rifa` ash Shamali,Ar Rifā‘ ash Shamālī,North Rifa`,North Rifā‘,Rifa'a Ash Shamal,Rifa` ash Shamal,Rifa’a Ash Shamal,Rifā‘ ash Shamāl,اَلرِّفَاع اَلشَّمَالِي	26.1375	50.55111	P	PPLX	BH		17				0		39	Asia/Bahrain	2015-05-06
+290314	Ar Rifā‘ wa al Minţaqah al Janūbīyah	Ar Rifa' wa al Mintaqah al Janubiyah		26.1	50.55	A	ADM1H	BH		13				0		33	Asia/Bahrain	2017-12-18
+290315	Ar Rifā‘ al Gharbī	Ar Rifa` al Gharbi	Al-Rifa` al Gharbi,Al-Rifā‘ al Gharbī,Ar Rifa` al Gharbi,Ar Rifā‘ al Gharbī,Rifa` al Gharbi,Rifa` al Qibli,Rifaa Al Gharbi,Rifā‘ al Gharbī,Rifā‘ al Qiblī,West Rifa`,West Rifā‘,اَلرِّفَاع اَلْغَرْبِي	26.13278	50.52028	P	PPLX	BH		17				0		38	Asia/Bahrain	2020-06-10
+290316	‘Arād	`Arad	Arad,Sar,Sār,`Arad,عَرَاد,‘Arād	26.25611	50.63222	P	PPL	BH		15				0		7	Asia/Bahrain	2024-05-15
+290319	An Nuwaydirāt	An Nuwaydirat	An Nuwaydirat,An Nuwaydirāt,Nououaintrat,Nuwaidirat,Nuwaidrat,Nuwaydirat,Nuwaydirāt,aalnuwaydirat,Νουουαϊντράτ,اَلنُّوَيْدِرَات	26.13472	50.5975	P	PPL	BH		17				0		4	Asia/Bahrain	2020-06-10
+290322	Al Wasmīyah	Al Wasmiyah	Al Wasmiyah,Al Wasmīyah,Wasmiya,Wasmiyah,Wasmīyah,aalwasmiat,اَلْوَسْمِيَّة	26.02111	50.475	P	PPL	BH		17				0		4	Asia/Bahrain	2020-06-10
+290323	Al Qurayyah	Al Qurayyah	Al Qurayyah,Kuraiya,Kuriya,Quraiyah,Qurayyah,aalqurayat,اَلْقُرَيَّة	26.19722	50.46278	P	PPL	BH		19				0		7	Asia/Bahrain	2022-09-21
+290324	Al Qaryah	Al Qaryah	Al Qaryah,Kariya,Qariya,Qarya,Qaryah,Qurayyah,Quryah,aalqaryat,اَلْقَرْيَة	26.18278	50.58361	P	PPL	BH		16				0		6	Asia/Bahrain	2012-01-18
+290325	Al Qaryah	Al Qaryah	Al Qaryah,Kuriya,aalqaryat,اَلْقَرْيَة	26.17222	50.61056	P	PPL	BH		16				0		4	Asia/Bahrain	2015-05-06
+290327	Al Qadam	Al Qadam	Al Qadam,Qadam,aalqadam,اَلْقَدَم	26.21556	50.51917	P	PPL	BH		19				0		8	Asia/Bahrain	2022-09-21
+290328	Al Muwaylighah	Al Muwaylighah	Al Muwaylighah,Muwailaha,Muwailghah,aalmuaylighat,اَلْمُوَيْلِغَة	26.20667	50.55889	P	PPL	BH		16				0		6	Asia/Bahrain	2012-01-18
+290330	Al Muşallá	Al Musalla	Al Musalla,Al Muşallá,Musalla,aalmusalay,اَلْمُصَلَّى	26.21222	50.53722	P	PPLX	BH		16				0		7	Asia/Bahrain	2020-06-10
+290331	Magsha	Magsha	Magsha,Mugsha,Muqsha',Muqshā’,mqshʿ alymn,مقشع اليمن	26	40	P	PPL	BH		16				0		1394	Asia/Riyadh	2024-07-14
+290332	Al Muharraq	Al Muharraq	Al Muharrak,Al Muharraq,Al Muḩarraq,Al'-Mukharrak,Al-Muharrak,Al-Muharraq,Al-Muḥarrak,Moharek,Muharrak,Muharraq,Muharraq Town,Muhurraq,aalmuharaq,al-Muharraq,mhrq,Аль-Мухаррак,اَلْمُحَرَّق,محرق	26.25722	50.61194	P	PPL	BH		15				176583		7	Asia/Bahrain	2025-11-13
+290333	Muharraq Governorate	Muharraq Governorate	Al Muharraq,Al Muḩarraq,Gouvernement Muharraq,Gouvernorat de Muharraq,Governatorato di Muharraq,Kagubernuran Muharraq,Kegubernuran Al Muharraq,Kyverneio Moucharak,Muhafazat al-Muharrak,Muharako muchafaza,Muharqa,Muharraaq,Muharrak kormanyzosag,Muharrak kormányzóság,Muharrakas muhafaza,Muharrakas muhāfaza,Muharraq,Muharraq Governorate,Muharraq Yoenetimi,Muharraq Yönetimi,Muharraq eskualdea,Muharraq guvernement,Muharraqi,Muharraqn kuvernoraatti,Muharrok,Muharroq,Mukharak,Mukharrak,Mukharrakˌ,Municipalitet Mukharrak,Mөkhərrak,Pentadbiran Al Muharraq,Provincia de Muharraq,Província de Muharraq,Tinh Muharraq,Tỉnh Muharraq,aalmuharaq,astan mhrq,governacio d'al-Muharraq,governació d'al-Muharraq,gubernio Muharrako,khe tmuhar rxk,mhafzh mhrq,mhafzt almhrq,mu ha la ge sheng,muhalakeuju,muharak alunarakam,muharak gavarnet,muharaka gavarnareta,muharaka gavarnoreta,muharaka gavharnoreta,muhararaka,muhararaka gabharnoreta,muharrak gavarnaret,muharrakku,muharraku xian,Κυβερνείο Μουχάρακ,Муніципалітет Мухаррак,Мухарак,Мухаррак,Мухаррақ,Мөхәррак,מוחארק,استان محرق,اَلْمُحَرَّق,محافظة المحرق,محافظه محرق,محافظہ محرق,मुहरक गवर्नरेट,मुहरक गव्हर्नोरेट,মুহাররাক গভর্নোরেট,ਮੁਹਰਰਕ,મુહારક ગવર્નોરેટ,முஹாரக் ஆளுநரகம்,ముహార్రక్ గవర్నరేట్,ಮುಹರಾಕ್ ಗವರ್ನೇಟ್,මුහරක් පළාත,เขตมุฮัรร็อก,ムハッラク県,ムハッラック,穆哈拉格省,무하라크주	26.25	50.61667	A	ADM1	BH		15				268106		3	Asia/Bahrain	2026-04-16
+290336	Al Markh	Al Markh	Al Markh,Markh,aalmarkh,اَلْمَرْخ	26.21028	50.47333	P	PPL	BH		19				0		11	Asia/Bahrain	2016-11-14
+290339	Al Manāmah	Al Manamah	Al Manamah,Al Manāmah,Manama,aalmanamat,اَلْمَنَامَة	26.21667	50.58333	A	ADM1H	BH		02				157370		8	Asia/Bahrain	2018-01-10
+290340	Manama	Manama	Al Manama,Al Manamah,Al Manāma,Al Manāmah,Al-Manama,Al-Manamah,Al-Manāmah,Maenamae,Manaama,Manam,Manama,Manamae,Manamah,Manameh,Manamo,Manáma,Manāma,Menama,Mename,Mänamä,WGF,aalmanamat,almnamh,almnamt,mai na ma,mai na mai,manama,mnamh,mnamہ,Μανάμα,Манамæ,Манама,Մանամա,מנאמה,المنامة,المنامه,اَلْمَنَامَة,منامه,منامہ,مەنامە,मनामा,মানামা,ਮਨਾਮਾ,ମାନାମା,மனாமா,മനാമ,มานามา,མ་ན་མ།,მანამა,ማናማ,マナーマ,麥納瑪,麦纳麦,마나마	26.22787	50.58565	P	PPLC	BH		16				147074		12	Asia/Bahrain	2019-09-05
+290341	Al Mamţalah	Al Mamtalah	Al M'ttalah,Al Mamtalah,Al Mamţalah,Al Matallah,Al Maţallah,Al Mumattalah,Al Mumaţţalah,Al Mutallah,Al M’ţţalah,Mattala,Mutallah,Muţallah,aalmamtalat,اَلْمَمْطَلَة	25.92417	50.51944	P	PPL	BH		17				0		8	Asia/Bahrain	2020-06-10
+290342	Al Mālikīyah	Al Malikiyah	Al Malikiyah,Al Mālikīyah,Al-Malikiyya,Al-Mālikiyya,Malichiya,Malikiyah,Mālikīyah,aalmalikiat,اَلْمَالِكِيَّة	26.09806	50.48667	P	PPL	BH		19				0		6	Asia/Bahrain	2022-09-21
+290344	Al Māḩūz	Al Mahuz	Al Mahuz,Al Māḩūz,Mahuz,aalmahuz,اَلْمَاحُوز	26.21222	50.58889	P	PPLX	BH		16				0		7	Asia/Bahrain	2024-07-14
+290345	Al Ma‘āmīr	Al Ma`amir	Al Ma`amir,Al Ma‘āmīr,Ma'amir,Ma’amir,اَلْمَعَامِير	26.13333	50.60861	P	PPL	BH		17				0		2	Asia/Bahrain	2015-05-06
+290346	Al Khārijīyah	Al Kharijiyah	Al Kharijiyah,Al Khārijīyah,Al-Kharidjiyya,Al-Khāridjiyya,Kharijiya,Kharijiyah,Khārijīyah,aalkharijiat,اَلْخَارِجِيَّة	26.16361	50.60472	P	PPL	BH		16				0		3	Asia/Bahrain	2020-06-10
+290347	Al Jufayr	Al Jufayr	Al Jufayr,Al-Djufayr,Jafair,Jufair,aaljufayr,اَلْجُفَيْر	26.21056	50.61167	P	PPLX	BH		16				0		7	Asia/Bahrain	2012-01-18
+290348	Al Jubaylāt	Al Jubaylat	Al Jubaylat,Al Jubaylāt,Jabailat,Jubailat,Jubailāt,aaljubaylaat,اَلْجُبَيْلاَت	26.18194	50.55333	P	PPL	BH		16				0		9	Asia/Bahrain	2020-06-10
+290351	Al Jasrah	Al Jasrah	Al Jasrah,Al-Djasra,Dzhasra,Jasra,Jasrah,Jesera,Tzasra,aaljasrat,aljsrh,arujasura,jsra,Τζάσρα,Джасра,אל-ג'סרה,الجسره,اَلْجَسْرَة,جسرا,جسرہ,アルジャスラ	26.16222	50.44917	P	PPL	BH		19				0		4	Asia/Bahrain	2016-11-14
+290352	Al Janabīyah	Al Janabiyah	Al Janabiyah,Al Janabīyah,Janabiya,Janabiyah,Janābīyah,aaljanabiat,اَلْجَنَبِيَّة	26.19	50.46778	P	PPL	BH		19				0		7	Asia/Bahrain	2022-09-21
+290353	Jabalat al Burhāmah	Jabalat al Burhamah	Al Jabalah,Jabala,Jabalah,Jabalat al Burhamah,Jabalat al Burhāmah,jabalat aalburhamat,جَبَلَة اَلْبُرْهَامَة	26.22306	50.54972	P	PPLX	BH		16				0		8	Asia/Bahrain	2020-06-10
+290354	‘Ālī	`Ali	`Ali,عَالِي,‘Ālī	26.16194	50.51639	P	PPL	BH		19				0		10	Asia/Bahrain	2022-09-21
+290356	Al Hujayr	Al Hujayr	Al Hujayr,Hujair,Husair,aalhujayr,اَلْهُجَيْر	26.18333	50.55	P	PPL	BH		16				0		5	Asia/Bahrain	2015-05-06
+290359	Al Hamalah	Al Hamalah	Al Hamalah,Al-Hamla,Hamala,Hamalah,aalhamalat,اَلْهَمَلَة	26.14333	50.45944	P	PPL	BH		19				0		6	Asia/Bahrain	2022-09-21
+290360	Al Ḩajar	Al Hajar	Al Hajar,Al Ḩajar,Hajar,aalhajar,اَلْحَجَر	26.21111	50.51389	P	PPL	BH		19				0		8	Asia/Bahrain	2022-09-21
+290363	Al Ḩadd	Al Hadd	Al Hadd,Al Hidd,Al Ḩadd,Al Ḩidd,Hadd,Hidd,aalhad,اَلْحَدّ	26.24556	50.65417	P	PPL	BH		15				12797		7	Asia/Bahrain	2020-06-10
+290364	Ghuraifa	Ghuraifa	Al Ghurayfah,Gharaifa,Ghuraifa,Ghuraifah,Ghurayfah,aalghurayfat,اَلْغُرَيْفَة	26.20549	50.602	P	PPLX	BH		16				0		6	Asia/Bahrain	2013-11-22
+290366	Al Busaytīn	Al Busaytin	Al Busaytin,Al Busaytīn,Basatin,Basātīn,Busaitin,aalbusaytin,اَلْبُسَيْتِين	26.26944	50.60778	P	PPL	BH		15				0	2	8	Asia/Bahrain	2020-06-10
+290368	Al Budayyi‘	Al Budayyi`	Al Buday`,Al Budayyi`,Al Budayyi‘,Al Buday‘,Al-Budaiya,Al-Budajji,Al-Budayyi',Al-Budayyiʿ,Badaiya`a,Badaiya‘a,Bountaigia,Budaia,Budaija,Budaiya,Buday`ah,Budayya`,Budayya‘,Buday‘ah,Ehl'-Budaji,bu dai ya,buda'iya sahara,budaiya,Μπουντάιγια,Эль-Будайи,בודיעא,البديع,البدیع,اَلْبُدَيِّع,বুদাইয়া শহর,ブダイヤ,布戴亚,布戴亞	26.21306	50.45	P	PPL	BH		19				0		5	Asia/Bahrain	2022-09-21
+290369	Al Bid‘ah	Al Bid`ah	Al Bid`ah,Al Bid‘ah,Bid`ah,Bid‘ah,اَلْبِدْعَة	26.22528	50.53722	P	PPLX	BH		16				0		9	Asia/Bahrain	2015-05-06
+290375	Al ‘Amar	Al `Amar	Al `Amar,Al `Umar,Al ‘Amar,Al ‘Umar,Amar,`Amur,اَلْعَمَر,‘Amur	25.98813	50.52791	P	PPL	BH		17				0		19	Asia/Bahrain	2020-06-10
+290376	Al ‘Akr	Al `Akr	'Aqur,Al `Akr,Al `Akur,Al `Aqr,Al `Aqur,Al ‘Akr,Al ‘Akur,Al ‘Aqr,Al ‘Aqur,Ikur,اَلْعَكْر,’Aqur	26.14306	50.61028	P	PPL	BH		16				0		4	Asia/Bahrain	2024-07-13
+290377	Al ‘Adlīyah	Al `Adliyah	Al `Adliyah,Al ‘Adlīyah,اَلْعَدْلِيَّة	26.21722	50.54056	P	PPLX	BH		16				0		9	Asia/Bahrain	2015-05-06
+290384	Ad Dūr	Ad Dur	Ad Dur,Ad Dūr,Dar al Manadil,Dur,Dār al Manādīl,aalduwr,اَلدُّور	25.97889	50.61499	P	PPL	BH		17				0		4	Asia/Bahrain	2024-07-13
+290385	Ad Dirāz	Ad Diraz	Ad Diraz,Ad Dirāz,Diraz,Ntiraz,aaldiraz,aldraz,draz,Ντιράζ,الدراز,اَلدِّرَاز,دراز	26.21806	50.47056	P	PPL	BH		19				0		12	Asia/Bahrain	2024-07-14
+290386	Ad Dayr	Ad Dayr	Ad Dayr,Dair,Dair-ar-Rahib,Dair-ar-Rāhib,Dayr ar Rahib,Dayr ar Rāhib,aaldayr,اَلدَّيْر	26.28417	50.62361	P	PPL	BH		15				0		9	Asia/Bahrain	2012-01-18
+290392	Abū Şaybi‘	Abu Saybi`	Abu Saibi',Abu Saibi’,Abu Saybi`,Abū Şaybi‘,أَبُو صَيْبِع	26.2175	50.50694	P	PPL	BH		19				0		9	Asia/Bahrain	2022-09-21
+290395	Abū Bahām	Abu Baham	Abu Baham,Abū Bahām,aabu baham,أَبُو بَهَام	26.2075	50.54417	P	PPL	BH		16				0		7	Asia/Bahrain	2015-05-06
+385036	As Sahlah al Fawqīyah	As Sahlah al Fawqiyah	As Sahlah al Fawqiyah,As Sahlah al Fawqīyah,Sahlat al Fuqiyah,Sahlat al Fūqīyah,Sihlatal Fukiya,aalsahlat aalfawqiat,اَلسَّهْلَة اَلْفَوْقِيَّة	26.20556	50.53056	P	PPLX	BH		19				0		9	Asia/Bahrain	2022-09-21
+385037	As Sahlat al Ḩadrīyah	As Sahlat al Hadriyah	As Sahlat al Hadriyah,As Sahlat al Ḩadrīyah,Sahlat al Hadriyah,Sahlat al `Awdah,Sahlat al Ḩadrīyah,Sahlat al ‘Awdah,Sahlat-al-`Audah,Sahlat-al-‘Audah,Sahlat-as-Saghirah,Sahlat-as-Saghīrah,Sihlatal Hadriya,aalsahlat aalhadriat,اَلسَّهْلَة اَلْحَدْرِيَّة	26.20167	50.53583	P	PPLX	BH		18				0		6	Asia/Bahrain	2020-06-11
+385038	Ar Rifā‘	Ar Rifa'	Al-Riffa,Ar Rifa,Ar Rifa',Ar Rifa`,Ar Rifā‘,Ar-Rifa,Ar-Rifa',Ar-Rifā‘,Er Rifaa,Rifa,Riffa,Ryfa,ar-Rifa',ar-Rifā‘,li fa,lipa,ri fi na,rifa,rihpa,ripha,riphpha,Ər-Rifa,Ριφά,Риффа,РиффаӀ,Рыфа,Ріффа,Ռիֆֆա,רפאע,الرفاع,اَلرِّفَاع,رفاع,रिफा,रीफा,রিফা,ਰਿਫ਼ਾ,રિફા,ரிஃபா,రిఫ్ఫా,ರಿಫಾ,රිෆා,ริไฟนา,リファー,里法,리파	26.13	50.555	P	PPL	BH		17				115495		43	Asia/Bahrain	2025-11-13
+385042	Al Qal‘ah	Al Qal`ah	Al Qal`ah,Al Qal‘ah,اَلْقَلْعَة	25.98083	50.53056	P	PPL	BH		17				0		61	Asia/Bahrain	2012-01-19
+7090954	Capital Governorate	Capital Governorate	Bashkala mukhafazasy,Baskent,Başkent,Caipital Govrenorate,Capital,Capital Governorate,Cefurba Gubernio,Fovaros kormanyzosag,Főváros kormányzóság,Gobernacion da capital,Gobernación da capital,Governacio de la Capital,Governació de la Capital,Governatorato della Capitale,Hiriburuaren eskualdea,Hoodsteedguwernement,Hoofdstedelijk gouvernement,Hovedstadsguvernementet,Hovudstadsguvernementet i Bahrain,Kabiserang Gobernasyon,Kagubernuran Ibu Kota,Kegubernuran Ibu Kota,Kyverneio tis Protevousas,Manama,Muhafazat al 'Asimah,Muhafazat al-Asima,Muḩāfaz̧at al ‘Āşimah,Prjavtooshon' mukhafaza,Provincia da Capital,Província da Capital,Siu-to Seng,Siú-to͘ Séng,Sostines muchafaza,Sostinės muchafaza,Stolichna mukhafaza,Stolichna provincija,Stolichnaja mukhafaza,manama,mhafzt alʿasmt,mhwz hbyrh,shou dou sheng,shou dou xian,sudoju,talainakara alunarakam,Ĉefurba Gubernio,Κυβερνείο της Πρωτεύουσας,Башкала мухафазасы,Манама,Прявтоошонь мухафаза,Столична мухафаза,Столична провинция,Столичная мухафаза,מחוז הבירה,استان عاصمه,محافظة العاصمة,محافظه پلازمېنه,محافظہ دارالحکومت، بحرین,মানামা,ਮਨਾਮਾ,தலைநகர ஆளுநரகம்,マナーマ,首都省,首都県,수도주	26.21667	50.58333	A	ADM1	BH		16				548345		8	Asia/Bahrain	2026-10-14
+7090972	Southern Governorate	Southern Governorate	Al-Muhafazat al-Dzanubijja,Al-Muhafazat al-Dżanubijja,Cənub qubernatorluğu,Deli kormanyzosag,Déli kormányzóság,Gobolka Koofur,Gouvernorat meridional,Gouvernorat méridional,Governacio del Sud,Governació del Sud,Governatorato Meridionale,Gubernatorat Kidul,Gubernatoriҳoi Ҷanubi,Gueney Valiligi,Güney Valiliği,Hanangoo Gubarnatorii,Haravayin muhafaza,Hegoaldeko eskualdea,Janubiy gubernatorligi,Jimbo la Kusini,Juzhna provincija,Juzhnaja mukhafaza,Kagubernuran Kidul,Kegubernuran Selatan,Kerajaan Selatan,Kudu Governorate,Oңtүstik okrugy,Pietu muchafaza,Pietų muchafaza,Provincia do Sul,Província do Sul,Soothren Govrenorate,Sorguvernementet i Bahrain,Sorlige guvernement,Southern Governorate,Suda Gubernio,Suedliches Gouvernement,Sur,Sydlige Guvernement,Sørguvernementet i Bahrain,Sørlige guvernement,Südliches Gouvernement,Tүshtүk gubernatorijalyk,Zuidelijk gouvernement,al Muhafazah Al Janubiyah,al Muḩāfaz̧ah Al Janūbīyah,al-Muhafazah al-Janobiyah,almhafzt aljnwbyt,dakhani raja khetara,daksina gabharnetoreta,jnwbyh,mhafzh jnwbyh,mhwz hdrwm,nambuju,nan bu xian,nan bu zhi shi ling,nan fang sheng,terku alunarakam,Губернаториҳои Ҷанубӣ,Көньяк мухафаза,Оңтүстік округы,Түштүк губернаториялык,Южна провинция,Южная мухафаза,Հարավային մուհաֆազա,מחוז הדרום,المحافظة الجنوبية,جنوبیه,محافظه جنوبيه,محافظہ جنوبیہ,দক্ষিণ গভর্নেটোরেট,ਦੱਖਣੀ ਰਾਜ ਖੇਤਰ,தெற்கு ஆளுநரகம்,南方省,南部県,南部知事領,남부주	25.86667	50.58333	A	ADM1	BH		17				305547		6	Asia/Bahrain	2026-04-16
+7090973	Central Governorate	Central Governorate	Central Governorate,al Muhafazah Al Wusta,al Muḩāfaz̧ah Al Wusţá,almhafzt alwsty,المحافظة الوسطى	26.16667	50.56667	A	ADM1H	BH		18				0		6	Asia/Bahrain	2017-03-21
+7090974	Northern Governorate	Northern Governorate	Al Muhafazah ash Shamaliyah,Al-Muhafazat asz-Szimalijja,Arewa,Eszaki kormanyzosag,Gouvernorat septentrional,Governacio del Nord,Governació del Nord,Governatorato Settentrionale,Iparraldeko eskualdea,Kaaba,Kagubernuran Kaler,Kagubernuran Kalér,Kaskazini,Kegubernuran Utara,Kuzey Valiligi,Kuzey Valiliği,Lor,Noerdliches Gouvernement,Noord,Norda gubernio,Nordguvernementet i Bahrain,Nordlige guvernement,Norte,Northern,Northern Governorate,Northren Govrenorate,Nördliches Gouvernement,Provincia do Norte,Província do Norte,Severna provincija,Severnaja mukhafaza,Shimoli,Shimoliy,Siaures muchafaza,Simal,Soltүstik,Tүndүk,Utara,Voreio Kyverneio,Waqooyi,al Muhafazah Ash Shamaliyah,al Muḩāfaz̧ah Ash Shamālīyah,almhafzt alshmalyt,bei bu,bei bu xian,bei fang sheng,bugbuju,mhafzh shmalyh,mhwz hzpwn,shmalyh,utari,uttarancala,vatakku alunarakam,Északi kormányzóság,Şimal,Šiaurės muchafaza,Βόρειο Κυβερνείο,Северна провинция,Северная мухафаза,Солтүстік,Түндүк,Төньяк мухафаза,Шимолӣ,מחוז הצפון,المحافظة الشمالية,شمالیه,محافظه شماليه,محافظہ شمالیہ,উত্তরাঞ্চল,ਉੱਤਰੀ,வடக்கு ஆளுநரகம்,北方省,北部,北部県,북부주	26.15	50.46667	A	ADM1	BH		19				379637		5	Asia/Bahrain	2026-04-16
+8643013	Seef	Seef	Seef,alsyf,dahyt alsyf,shifu,syf  bhryn,السیف,سیف، بحرین,ضاحية السيف,シーフ	26.23967	50.53685	P	PPL	BH		16				0		-9999	Asia/Bahrain	2013-11-18
+8643327	Al Juffair	Al Juffair		26.21111	50.60111	P	PPLX	BH		16				0		10	Asia/Bahrain	2014-12-30
+11048876	A'ali	A'ali	A'Ali	26.16298	50.51594	P	PPLX	BH		19				0	0	10	Asia/Bahrain	2024-05-09
+11048877	Abu Saiba	Abu Saiba		26.21782	50.50199	P	PPLX	BH		05				0	0	8	Asia/Bahrain	2016-01-19
+11048878	Adliya	Adliya		26.21604	50.58458	P	PPLX	BH		02				0	0	10	Asia/Bahrain	2016-01-19
+11704230	Artist Nasser AlYousif House	Artist Nasser AlYousif House		26.23046	50.57995	R	RD	BH		02				0		9	Asia/Bahrain	2017-10-04
+11874014	Beit Al Quran	Beit Al Quran		26.2397	50.5917	P	PPLH	BH		16				0		7	Asia/Bahrain	2020-04-15
+89823	Khawr Umm Qaşr	Khawr Umm Qasr	Khawr Umm Qasr,Khawr Umm Qaşr,Khor Um Qasr,Khor Umm Qasr,Khōr Umm Qasr	30.00052	47.961	H	CHNM	KW		00				0		0	Asia/Kuwait	2020-06-10
+105658	Al Ḩuzaym	Al Huzaym	Al Hazaim,Al Huzaim,Al Huzaym,Al Ḩuzaym,Hamd al Huzaym,Hazaim,Hazim,Huzaym,Huzeem,Ḩamḑ al Ḩuzaym,Ḩazim,Ḩuzaym	28.49139	48.33114	L	AREA	KW	SA	06				0		35	Asia/Kuwait	2020-06-10
+285361	Ḑulay‘ Zunayf	Dulay` Zunayf	Dhulai Zinaif,Dulay` Zinaf,Dulay` Zunayf,Dulay` az Zunayf,ضُلَيْع زُنَيْف,Ḑulay‘ Zināf,Ḑulay‘ Zunayf,Ḑulay‘ az Zunayf	28.99944	48.07417	T	HLL	KW		00				0		108	Asia/Kuwait	2020-06-10
+285362	Ra’s az Zawr	Ra's az Zawr	Ra's az Zawr,Ras Al-Zour,Ras az Zaur,Ras az Zor,Ra’s az Zawr,Rās az Zaur,ras aalzawr,رَأْس اَلزَّوْر	28.74333	48.39639	T	PT	KW		04				0		-9999	Asia/Kuwait	2020-06-10
+285363	Jāl az Zawr	Jal az Zawr	Jal Az-Zor,Jal az Zaur,Jal az Zawr,Jal az Zor,Jāl az Zawr,jal aalzawr,جَال اَلزَّوْر	29.51278	47.8075	T	SCRP	KW		00				0		22	Asia/Kuwait	2020-06-10
+285364	Dawḩat az Zawr	Dawhat az Zawr	Dawhat az Zarq,Dawhat az Zawr,Dawḩat az Zarq,Dawḩat az Zawr,Dohat az Zaur,dawhat aalzawr,دَوْحَة اَلزَّوْر	28.80833	48.31667	H	BAY	KW		00				0		-9999	Asia/Kuwait	2020-06-10
+285366	Ḩisū az̧ Z̧aby	Hisu az Zaby	Hasu Al-Thabi,Hissu adh Dhabi,Hisu az Zabi,Hisu az Zaby,hisu aalzabi,حِسُو أَلظَبِي,Ḩisū az̧ Z̧aby,Ḩisū az̧ Z̧abī	29.75	47.66667	H	WTRH	KW		00				0		69	Asia/Kuwait	2020-06-10
+285374	Makhfar al Wafrah	Makhfar al Wafrah	Makhfar al Wafrah,makhfar aalwafrat,مَخْفَر اَلْوَفْرَة	28.64528	47.93056	S	PP	KW		00				0		156	Asia/Kuwait	2012-01-18
+285375	‘Ushaysh al Jahrā’	`Ushaysh al Jahra'	`Ushaysh al Jahra',عُشَيْش اَلْجَهْرَاء,‘Ushaysh al Jahrā’	29.31583	47.66389	P	PPL	KW		00				0		46	Asia/Kuwait	2012-01-18
+285379	‘Ushayrij	`Ushayrij	Ashairij,Asheirij,Usharij,`Ushayrij,`Ushayriq,عُشَيْرِج,‘Ushayrij,‘Ushayriq	29.36306	47.78556	L	LCTY	KW		00				0		4	Asia/Kuwait	2020-06-10
+285381	Makhfar ‘Urayfijān	Makhfar `Urayfijan	Makhfar `Urayfijan,Makhfar ‘Urayfijān,`Urayfijan police post,مَخْفَر عُرَيْفِجَان,‘Urayfijān police post	28.84806	48.05778	S	PP	KW		00				0		68	Asia/Kuwait	2012-01-18
+285384	‘Urayfijān	`Urayfijan	Arefjan,`Araifjan,`Urayfijan,عُرَيْفِجَان,‘Araifjān,‘Urayfijān	28.9	48.18333	P	PPL	KW		00				0		18	Asia/Kuwait	2020-06-10
+285385	‘Urayfijān	`Urayfijan	`Urayfijan,عُرَيْفِجَان,‘Urayfijān	28.875	48.14167	L	AREA	KW		00				0		54	Asia/Kuwait	2012-01-18
+285388	Markaz Umm Şafq	Markaz Umm Safq	Markaz Umm Safq,Markaz Umm Şafq,markaz aum safq,مَرْكَز أُمّ صَفْق	28.65806	48.10083	S	PP	KW		00				0		78	Asia/Kuwait	2012-01-18
+285398	Umm Qaşbah	Umm Qasbah	Umm Qasabah,Umm Qasbah,Umm Qaşabah,Umm Qaşbah,aum qasbat,أُمّ قَصْبَة	28.99222	48.16556	P	PPL	KW		00				0		4	Asia/Kuwait	2012-01-18
+285455	Shumaymah	Shumaymah	Shumaymah,shmymt,shumaymat,شميمة,شُمَيْمَة	29.61778	48.15056	P	PPL	KW		05				0		5	Asia/Kuwait	2012-01-18
+285464	Darb ar Ruq‘ī	Darb ar Ruq`i	Darb Al-Raqie,Darb ar Ruq`i,Darb ar Ruq‘ī,دَرْب اَلرُّقْعِي	29.13333	47	R	RD	KW		00				0		260	Asia/Kuwait	2020-06-10
+285496	Jalīb ash Shuyūkh	Jalib ash Shuyukh	Jalib ash Shuyukh,Jalīb ash Shuyūkh,Qalib al Shuyukh,Qalib ash Shuyukh,Qalīb al Shuyūkh,Qalīb ash Shuyūkh,jalib aalshuyukh,جَلِيب اَلشُّيُوخ	29.25861	47.92417	P	PPLX	KW		00				0		41	Asia/Kuwait	2012-01-18
+285506	An Nuqrah	An Nuqrah	An Nuqrah,Muqrah,Nigra,Nugra,Nuqrah,aalnuqrat,اَلنُّقْرَة	29.3375	48.01056	P	PPLX	KW		00				0		27	Asia/Kuwait	2012-01-18
+285542	Az Zawr	Az Zawr	Az Zawr,Mina' Sa`ud,Mina' az Zawr,Mina' az-Zor,Minā’ az-Zor,Mīnā’ Sa‘ūd,Mīnā’ az Zawr,aalzawr,اَلزَّوْر	28.7375	48.37278	P	PPL	KW		04				0		5	Asia/Kuwait	2012-01-18
+285556	Manīfah	Manifah	Manifah,Manīfah,Munifah,Munīfah,manifat,مَنِيفَة	29.16083	48.08111	P	PPL	KW		00				0		53	Asia/Kuwait	2012-01-18
+285570	State of Kuwait	State of Kuwait	Al Kuwait,Al Kuwayt,Al Kuweit,Ciwait,Co-oet,Cuait,Cubhait,Cuibheit,Cuibhèit,Cuvaitum,Cuáit,Cô-oét,Dawlat al Kuwayt,Dawlat al-Kuwait,Dowlat al Kuwait,Khuweiti,Koeity,Koeweit,Koeweti,Kouveit,Kovaetaen,Koveyit,Kovätän,Kowait,Koweit,Kowet,Koweti,Koweyt,Koweït,Kowɛti,Kueiti,Kueveyt,Kuvait,Kuvajt,Kuvajti,Kuvajto,Kuveit,Kuveita,Kuveitas,Kuvejt,Kuveyt,Kuwait,Kuwait nutome,Kuwaiti,Kuwayt,Kuweit,Kuwejt,Kuwete,Kuweti,Kuweyt,Kuweyti,Kuweýt,Kwiyat,Kôeity,Köwêti,Kúveit,Kûweit,Küveyt,Kʻuveytʻ,Kˌuvajt,Kүvəjt,Quvayt,Shaikhdom of Kuwait,Sheikhdom of Kuwait,State of Kuwait,alkwyt,dawlat aalkuayt,i-Kuwait,il-Kuwajt,ke wei te,khuwet,kiweti,ku'et,kurae'ita,kuueto,kuvairr,kuvait,kuvaita,kuveiti,kuveta,kuweiteu,kuyeta,kuyt,kwwyt,kwwyyt,kwyt,kۇvەyt,prathes khuwet,Κουβέιτ,Кувајт,Кувейт,Күвәйт,Қувайт,Քուվեյթ,כוויית,כווית,الكويت,دَوْلَة اَلْكُوَيْت,كۇۋەيت,کويت,کویت,کوەیت,کُویت,ڪwyt,ڪويت,ܟܘܘܝܬ,कुवेत,कुवैत,কুয়েত,কুৱেইট,ਕੁਵੈਤ,કુવૈત,କୁଏତ୍,குவைத்,కువైట్,ಕುವೈತ್,കുവൈറ്റ്,කුවේටය,คูเวต,ประเทศคูเวต,ກູເວດ,ກເວດ,ཀ་ཝཊ,ཀུ་ཝེཊ,ཀུ་ཝེད་རྒྱལ་ཁབ།,ကူဝိတ်,კუვეიტი,ქუვეითი,ኩዌት,ክዌት,កវែត,កូវ៉ែត,クウェート,科威特,쿠웨이트	29.5	47.75	A	PCLI	KW		00				4865298		79	Asia/Kuwait	2026-10-12
+285590	Kayfān	Kayfan	Kaifan,Kayfan,Kayfān,Keefan,Kifan,Kīfān,kayfan,كَيْفَان	29.34139	47.96333	P	PPLX	KW		02				0		13	Asia/Kuwait	2020-06-10
+285599	Ju‘aydān	Ju`aydan	Ju`aydan,Juaidan,Ju‘aydān,جُعَيْدَان	28.96667	47.96722	P	PPL	KW		00				0		69	Asia/Kuwait	2020-06-10
+285603	Janūb as Surrah	Janub as Surrah	Janub as Surrah,Janūb as Surrah,South Surra,janub aalsurat,جَنُوب اَلسُّرَّة	29.26917	47.97806	P	PPL	KW		07				18496		49	Asia/Kuwait	2015-01-04
+285604	Jalīb ash Shuyūkh	Jalib ash Shuyukh	Jalib ash Shuyukh,Jalīb ash Shuyūkh,Jleeb al Shuyoukh,jalib aalshuyukh,جَلِيب اَلشُّيُوخ	29.26667	47.93333	P	PPLX	KW		00				0		33	Asia/Kuwait	2020-06-10
+285628	Muḩāfaz̧at Ḩawallī	Muhafazat Hawalli	Havallib,Hawalli,Khavalli,Khavally,Muhafazat Hawalli,Muḩāfaz̧at Ḩawallī,Province of Hawali,ha'oyali,havali,hawali,hawari,hwaly,muhafazat hawaliy,Хавалли,Хаваллы,Ҳavalli,Ҳавалли,حوالی,مُحَافَظَة حَوَلِّي,হাওয়ালি,ਹਾਵਾਲੀ,ሃዋሊ,Ḩawallī,ハワリー	29.3	48.05	A	ADM1	KW		08				714876		21	Asia/Kuwait	2026-10-14
+285629	Ḩawallī	Hawalli	Havalli,Hawali-nogra,Hawalli,Hawally,Hawaly,Khavalli,ha'oyali,havali,havalli,hawali,hawaliy,hawari,hwly,Хавалли,Ҳavalli,Ҳавалли,حولي,حولی,حَوَلِّي,ہawly,ہاولی,हवल्ली,হাওয়ালি,ਹਾਵਲੀ,ሃዋሊ,Ḩawallī,ハワリ	29.33278	48.02861	P	PPLA	KW		08				164212		19	Asia/Kuwait	2026-04-14
+285643	Duwaydāt	Duwaydat	Duwaydat,Duwaydāt,duaydat,دُوَيْدَات	28.58278	48.39917	P	PPL	KW		04				0		10	Asia/Kuwait	2012-01-18
+285646	Ḑulay‘ Su‘ūd	Dulay` Su`ud	Dhulai` Sa`ud,Dhulai‘ Sa‘ūd,Dulay` Sa`ud,Dulay` Su`ud,ضُلَيْع سُعُود,Ḑulay‘ Sa‘ūd,Ḑulay‘ Su‘ūd	29.20111	48.11111	P	PPL	KW		09				0		4	Asia/Kuwait	2017-06-22
+285654	Dant	Dant	Dant,dant,دَنْت	29.16667	48.11667	P	PPL	KW		00				0		13	Asia/Kuwait	2012-01-18
+285663	Bayān	Bayan	Bajan,Bayan,Bayān,bayan,byan,Баян,بيان,بَيَان	29.3032	48.04881	P	PPLX	KW		08				30635		20	Asia/Kuwait	2016-09-13
+285673	Az Zawr	Az Zawr	Az Zaur,Az Zawr,Az Zor,Failakka Village,Zor,aalzawr,اَلزَّوْر	29.4425	48.27472	P	PPL	KW		02				5750		5	Asia/Kuwait	2012-01-18
+285698	Aş Şulaybīkhāt	As Sulaybikhat	Al-Sulaibikhat,As Sulaybikhat,Aş Şulaybīkhāt,Sulaibikhat,Suleibikhat,aalsulaybikhat,اَلصُّلَيْبِيخَات	29.31528	47.83583	P	PPLX	KW		00				0		9	Asia/Kuwait	2020-06-10
+285704	As Sālimīyah	As Salimiyah	Ad Dumna,Ad Dumnah,Al Salmiya,As Salimiyah,As Sālimīyah,As-Salimiyah,As-Sālimiyah,Dimnah,Sal'mija,Salimiyah,Salmiya,Salmiyah,Salmiyyeh,aalsaalimiat,alsalmyt,Сальмия,السالمية,اَلسَّالِمِيَّة	29.33389	48.07611	P	PPLX	KW		08				147649		11	Asia/Kuwait	2026-09-14
+285711	Aş Şabāḩīyah	As Sabahiyah	Al-Sabahiyah,As Sabahiyah,Aş Şabāḩīyah,Subahiya,aalsabahiat,alsbahyt,الصباحية,اَلصَّبَاحِيَّة	29.10583	48.10806	P	PPL	KW		04				0		40	Asia/Kuwait	2020-07-09
+285713	Ash Shuwaykh	Ash Shuwaykh	Al Shuwaikh,Ash Shuwaykh,Bandar Shuwaik,Bandar Shuwaikh,Bandar ash Shuwaykh,Bander Shweikh,Port Shuwaikh,Shuwaikh,Shuwaikh Port,Shuwoikh,aalshuwaykh,اَلشُّوَيْخ	29.34361	47.94611	P	PPLX	KW		02				0		11	Asia/Kuwait	2016-09-13
+285716	Ash Shu‘aybah	Ash Shu`aybah	Al-Shuaiba,As Shu`aiba,As Shu‘aiba,Ash Shu`aiba,Ash Shu`aybah,Ash Shu‘aiba,Ash Shu‘aybah,Sha'iba,Shaab,Shaabah,Shauiba,Sha’iba,Shi'aibah,Shi’aibah,Shu`aybah,Shua'ibah,Shuaiba,Shua’ibah,Shu‘aybah,اَلشُّعَيْبَة	29.04111	48.1375	P	PPL	KW		04				0		15	Asia/Kuwait	2020-06-10
+285721	Ash Shāmīyah	Ash Shamiyah	Al Shamiya,Ash Shamiyah,Ash Shāmīyah,Shamiya,Shamiyah,Shamiyeh,Shamiyyeh,Shamīyah,aalshaamiat,اَلشَّامِيَّة	29.34722	47.96167	P	PPLX	KW		02				13762		9	Asia/Kuwait	2020-06-10
+285722	Ash Shadādīyah	Ash Shadadiyah	Ash Shadadiyah,Ash Shadādīyah,aalshadadiat,اَلشَّدَادِيَّة	29.26806	47.84556	P	PPLL	KW		00				0		21	Asia/Kuwait	2012-01-18
+285726	Ar Rumaythīyah	Ar Rumaythiyah	Ar Rumaythiyah,Ar Rumaythīyah,Rumaithiya,aalrumaythiat,alrmythyt,الرميثية,اَلرُّمَيْثِيَّة	29.31167	48.07417	P	PPLX	KW		08				58135		9	Asia/Kuwait	2020-06-10
+285728	Ar Riqqah	Ar Riqqah	Al-Riqqah,Ar Riqqah,Reqqa,aalriqat,alrqt,الرقة,اَلرِّقَّة	29.14583	48.09472	P	PPL	KW		04				52068		45	Asia/Kuwait	2012-01-18
+285734	Ar Rawḑah	Ar Rawdah	Ar Raudha,Ar Rawdah,Ar Rawḑah,Rowda,aalrawdat,اَلرَّوْضَة	29.32472	48.00139	P	PPLX	KW		02				0		28	Asia/Kuwait	2020-06-10
+285746	An Nuqayyāt	An Nuqayyat	Al-Nigaiyat,An Niggaiyat,An Nugayyat,An Nugayyāt,An Nuqay`at,An Nuqayyat,An Nuqayyāt,An Nuqay‘āt,aalnuqayaat,اَلنُّقَيَّات	28.94306	48.19861	P	PPL	KW		00				0		7	Asia/Kuwait	2020-06-10
+285747	An Nijfah	An Nijfah	Al Mijifa,Al Nijifa,Al-Najafa,An Nijfah,aalnijfat,اَلنِّجْفَة	29.24639	48.07583	P	PPL	KW		09				0		21	Asia/Kuwait	2017-06-22
+285750	An Nāmī	An Nami	An Nami,An Nāmī,aalnaami,اَلنَّامِي	28.63972	48.36444	P	PPL	KW		00				0		1	Asia/Kuwait	2024-07-13
+285760	Al Wafrah	Al Wafrah	Al Wafrah,aalwafrat,اَلْوَفْرَة	28.63917	47.93056	P	PPL	KW		04				10017		164	Asia/Kuwait	2013-05-04
+285764	Al ‘Uqaylah	Al `Uqaylah	Al `Uqaylah,Al `Uqlah,Al ‘Uqaylah,Al ‘Uqlah,Ugla,`Uqaila,`Uqallah,`Uqlah,اَلْعُقَيْلَة,‘Uqaila,‘Uqallah,‘Uqlah	29.17778	48.09472	P	PPLL	KW		00				0		28	Asia/Kuwait	2020-06-10
+285766	Al ‘Udaylīyah	Al `Udayliyah	Al `Udayliyah,Al ‘Udaylīyah,اَلْعُدَيْلِيَّة	29.3	47.96667	P	PPL	KW		00				0		30	Asia/Kuwait	2012-01-18
+285768	Al Qulay‘ah	Al Qulay`ah	Al Qulay`ah,Al Qulay‘ah,اَلْقُلَيْعَة	28.86583	48.27472	P	PPLL	KW		00				0		4	Asia/Kuwait	2012-01-18
+285770	Al Qash‘ānīyah	Al Qash`aniyah	Al Qash`aniya,Al Qash`aniyah,Al Qash‘aniya,Al Qash‘ānīyah,القشعانية,اَلْقَشْعَانِيَّة	29.98337	47.75866	P	PPLF	KW		05				0		30	Asia/Kuwait	2017-12-07
+285776	Al Maqwa‘	Al Maqwa`	Al Magwa,Al Maqwa`,Al Maqwa‘,Magwa,Majiwah,Majīwah,Maqwa,Maqwah,اَلْمَقْوَع	29.16667	47.98333	P	PPL	KW		00				0		46	Asia/Kuwait	2020-06-10
+285778	Al Manqaf	Al Manqaf	Al Manjaf,Al Manqaf,Al-Mangaf,Manqaf,aalmanqaf,almnqf,المنقف,اَلْمَنْقَف	29.09611	48.13278	P	PPL	KW		04				39025		14	Asia/Kuwait	2012-01-18
+285782	Al Mahbūlah	Al Mahbulah	Al Mahbulah,Al Mahbūlah,Al-Mahabulah,Al-Mahabūlah,Mahboola,aalmahbulat,almhbwlt,المهبولة,اَلْمَهْبُولَة	29.145	48.13028	P	PPL	KW		04				18178		7	Asia/Kuwait	2020-06-10
+285783	Al Maghāsil	Al Maghasil	Al Maghasil,Al Maghāsil,aalmaghasil,almghasl,المغاسل,اَلْمَغَاسِل	29.74194	48.09444	P	PPL	KW		00				0		3	Asia/Kuwait	2012-01-18
+285787	Kuwait City	Kuwait City	Al Kuwait,Al Kuwayt,Al-Kuwait,Ciudad de Kuwait,Ehl'-Kuvejt,KWI,Koeweit,Kota Kuwait,Koveyit,Koweit,Koweït,Kuvaeyt,Kuvajt,Kuvajto,Kuvajturbo,Kuveitas,Kuväyt,Kuwait,Kuwait City,Kuwait Stad,Kuwait by,Kuwait-Stadt,Kuwait-Urbo,Kuwayt,Kuweit,Kuwejt,Madinat al Kuwayt,Madinat al-Kuwait,Madīnat al Kuwayt,Pole tou Koubeit,aalkuayt,ke wei te shi,khuwet si ti,kuueto shi,kuweiteu,kuweiteusiti,kwwyt syty,mdyntalkwyt,Πόλη του Κουβέιτ,Эль-Кувейт,כווית סיטי,اَلْكُوَيْت,مدينة الكويت,คูเวตซิตี,クウェート市,科威特市,쿠웨이트,쿠웨이트시티	29.367	47.97429	P	PPLC	KW		02				60064		11	Asia/Kuwait	2025-06-12
+285788	Al Asimah Governorate	Al Asimah Governorate	Al 'Asimah  Governorate,Al Asimah,Al `Asimah,Al ‘Āşimah,Al ‘Āşimah  Governorate,Capital Governorate,Governorate of Metropolis,Muhafazat al Kuwayt,Muhafazat al `Asimah,Muḩāfaz̧at al Kuwayt,Muḩāfaz̧at al ‘Āşimah,ala asima,alʿasmt,aru・asuima,Əl-Asima,Əl-Əsimə,ʿeል ʿesiima,Әл-Асима,العاصمة,مُحَافَظَة اَلْعَاصِمَة,আল আসিমা,ਅਲ ਆਸਿਮਾ,አል አስiማ,アル・アースィマ	29.33333	47.91667	A	ADM1	KW		02				511001		7	Asia/Kuwait	2026-10-14
+285790	Al Khīrān	Al Khiran	Al Khiran,Al Khīrān,aalkhiran,اَلْخِيرَان	28.663	48.379	P	PPL	KW		04				0		12	Asia/Kuwait	2024-07-13
+285798	Muḩāfaz̧at al Jahrā’	Muhafazat al Jahra'	Al Dzahros muchafaza,Al Džahros muchafaza,Al Jahra,Al Jahra Governorate,Al Jahra Govrenorate,Al Jahra',Al Jahrāʼ,Al Jahrā’,Al-Dzahra,Al-Dżahra,Al-Jahra,Dzhakhra,Dzsahra kormanyzosag,Dzsahrá kormányzóság,El Cehra,El Cehrâ,El Jahra,Gouvernement al-Dschahra,Governacio d'Al Jahra,Governació d'Al Jahra,Jahra,Jahra guvernement,Kegubernuran Al-Jahra,Muhafazat al Jahra',Muhafazat al Jahrah,Muḩāfaz̧at al Jahrah,Muḩāfaz̧at al Jahrā',Muḩāfaz̧at al Jahrā’,Yahra,al jahra alunarakam,ala jahara Governorate,aljalaju,aljhraʾ,astan jhra,jahara gabharnareta,jahara xian,jhra awstany,jie he la sheng,Əl-Cahara Governorate,Əl-Dzhakhra Governorate,ʿeል jahira Governorate,Джахра,Әл-Джахра Governorate,Էլ Ջահրա,استان جهرا,الجهراء,جهرا اوستانی,محافظه الجهراء,محافظہ جہراء,مُحَافَظَة الجَهْرَاء,پارێزگای جەھرا,জাহরা গভর্নরেট,ਅਲ ਜਾਹਰਾ Governorate,அல் ஜஹ்ரா ஆளுநரகம்,አል ጃህራ Governorate,ジャハラー県,傑赫拉省,杰赫拉省,알자라주	29.5	47.5	A	ADM1	KW		05				307316		139	Asia/Kuwait	2026-10-14
+285799	Al Jahrā’	Al Jahra'	Al Jahara,Al Jahra,Al Jahra',Al Jahrah,Al Jahrā’,Al-Jaharah,Ehl'-Dzhakhra,El Chra,Iahara,Jahra Village,Jahrah,ala jahara,aljhraʾ,aljہra,arujafura,jhra,Əl-Cahra,Əl-Dzhakhra,Əl-Jakhra,ʿeል jahira,Эль-Джахра,Әл-Јахра,Әл-Джахра,الجهراء,الجہرا,اَلْجَهْرَاء,جهرا,अल जहरा,আল জাহরা,ਅਲ ਜਾਹਰਾ,አል ጃህራ,アルジャフラ	29.3375	47.65806	P	PPLA	KW		05				24281		40	Asia/Kuwait	2026-04-14
+285803	Al Ḩujayjah	Al Hujayjah	Al Hujayjah,Al Ḩujayjah,Al-Hijajah,Hagaija,Haqaija,Haqaijah,Hugaija,aalhujayjat,alhjyjt,الحجيجة,اَلْحُجَيْجَة	29.65472	48.13111	P	PPL	KW		05				0		3	Asia/Kuwait	2020-06-10
+285809	Al Ḩadīqah	Al Hadiqah	Al Hadeeqa,Al Hadiqah,Al Ḩadīqah,aalhadiqat,اَلْحَدِيقَة	29.33333	47.98333	P	PPLX	KW		00				0		22	Asia/Kuwait	2020-06-10
+285810	Al Funayţīs	Al Funaytis	Al Fanaitis,Al Funaitis,Al Funaytis,Al Funayţīs,Al-Finaitees,Fanaitis,Fneitees,Fraitsass,Funaitis,Funaitís,Funaytis,Funayţīs,aalfunaytis,alfnytys,الفنيطيس,اَلْفُنَيْطِيس	29.22528	48.10167	P	PPL	KW		09				1878		4	Asia/Kuwait	2017-06-22
+285811	Al Faḩāḩīl	Al Fahahil	Al Fahahil,Al Faḩāḩīl,Al Fuhaihil,Al Fuhayhil,Al Fuħaiħil,Al Fuḩayḩīl,Al Ifhaihil,Al-Fahaheel,Al-Fahahhel,Al-Fahahil,Fahaheel,Fahahil,Fahaihil,Fahaihīl,Fahayhil,Fahāhīl,Faḩayḩīl,Fuhayhil,Fuḩayḩīl,aalfuhayhil,alfhahyl,الفحاحيل,اَلْفُحَيْحِيل	29.0825	48.13028	P	PPL	KW		04				68290		18	Asia/Kuwait	2023-12-11
+285812	Al Finţās	Al Fintas	Al Fantas,Al Fintas,Al Fintass,Al Fintās,Al Finţās,Fantas,Fantass,Fanţās,Finatus,Fintas,Fintass,Finţās,Funtas,Funtás,aalfintas,alfntas,الفنطاس,اَلْفِنْطَاس	29.17389	48.12111	P	PPL	KW		04				23071		8	Asia/Kuwait	2024-07-13
+285813	Al Fayḩā’	Al Fayha'	Al Fayha',Al Fayḩā’,Fayha,اَلْفَيْحَاء	29.33639	47.97583	P	PPLX	KW		00				0		19	Asia/Kuwait	2020-06-10
+285815	Al Farwānīyah	Al Farwaniyah	Al Farvaniya,Al Farwania,Al Farwaniyah,Al Farwānīyah,Al-Farawaniyah,Al-Farwaniyyah,Ehl'-Farvanija,El Farvaniye,Farwaniah,Farwaniyyeh,aalfarwaniat,ala phara'oyaniyaha,ala pharavani'a,ala pharavaniya,alfrwanyt,alfrwanyہ,arufaruwaniya,frwanyh,Əl-Farvaniya,Əl-Farvaniə,ʿeል ፋriwaniya,Эль-Фарвания,Әл-Фарваниә,الفروانية,الفروانیہ,اَلْفَرْوَانِيَّة,فروانیه,अल फरवानिया,আল ফারওয়ানিয়াহ,ਅਲ ਫਰਵਾਨੀਆ,አል ፋርዋኒያ,アルファルワニーヤ	29.2775	47.95861	P	PPLA	KW		07				86525		44	Asia/Kuwait	2026-04-14
+285816	Muḩāfaz̧at al Farwānīyah	Muhafazat al Farwaniyah	Al Farvanigia Nkovernorate,Al Farvanijos muchafaza,Al Farwaniyah,Al Farwaniyah Governorate,Al Farwaniyah Govrenorate,Al Farwaniyahn kuvernoraatti,Al Farwānīyah,Al-Farwanijja,Al-Farwaniyah,El Farvaniyah,El Fervaniye Valiligi,El Fervaniye Valiliği,Faruanija,Farvanija,Farvanijas muhafaza,Farvanijja kormanyzosag,Farvánijja kormányzóság,Farvānijas muhāfaza,Farwaniya,Farwaniya guvernement,Gouvernement Al Farwaniya,Kegubernuran Al-Farwaniyah,Menicipalitet El'-Farvanija,Muhafazat al Farwaniyah,Muḩāfaz̧at al Farwānīyah,Tinh Al Farwaniyah,Tỉnh Al Farwaniyah,al pharvaniya gavarnaret,al pharvaniya gavarnet,ala pharabaniyaha gabharnoreta,ala pharavani'a,ala pharavaniya gavarnareta,ala pharavaniyaha gavarnoreta,ala pharaviniya gavharnoreta,alfrwanyt,alpaleuwaniyaju,astan frwanyh,faruwaniya xian,fei er wa ni ye sheng,frwanyh awstany,khe txalfar wa ni yah,muhafazat aalfarwaniat,parvaniya kavarnaret,Əl-Farvanija,Əl-Farvaniya,ʿeል ፋriwaniya,Αλ Φαρβανιγιά Γκοβερνοράτε,Меніципалітет Ель-Фарванія,Фарвания,Фаруания,Әл-Фарванийа,Էլ Ֆարվանիյահ,استان فروانیه,الفروانية,فروانیه اوستانی,محافظہ فروانیہ,مُحَافَظَة اَلْفَرْوَانِيَّة,پارێزگای فەروانیە,अल फरवानिया गवर्नरेट,अल फरविनिया गव्हर्नोरेट,আল ফারবানিয়াহ গভর্নোরেট,ਅਲ ਫਰਵਾਨੀਆ,અલ ફરવાનિયાહ ગવર્નોરેટ,பர்வானியா கவர்னரேட்,అల్ ఫర్వానియా గవర్నరేట్,ಅಲ್ ಫರ್ವಾನಿಯಾ ಗವರ್ನೇಟ್,අල් ෆවානියා පළාත,เขตอัลฟาร์วะนียะห์,አል ፋርዋኒያ,ファルワーニーヤ県,費爾瓦尼耶省,费尔瓦尼耶省,알파르와니야주	29.25	47.91667	A	ADM1	KW		07				1245502		41	Asia/Kuwait	2026-10-14
+285822	Al Bida‘	Al Bida`	Al Bid`,Al Bida`,Al Bida‘,Al Biddah,Al Bid‘,Al-Bidde,Bad'ah,Bad’ah,اَلْبِدَع	29.3025	48.08694	P	PPL	KW		00				0		6	Asia/Kuwait	2024-07-13
+285823	Al Bhar	Al Bhar	Al Bhar,aalbhar,اَلْبْهَر	29.38333	47.83333	P	PPL	KW		00				0		3	Asia/Kuwait	2012-01-18
+285828	Bahra	Bahra	Al Bahrah,Al Baḩrah,Al-Bahra,Bahra,Bahrah,Baḩrah,aalbahrat,اَلْبَحْرَة	29.66667	47.86667	P	PPL	KW		00				0		54	Asia/Kuwait	2012-01-18
+285839	Al Aḩmadī	Al Ahmadi	Ahmad,Ahmadi,Ahmedi,Al Ahmadi,Al Aħmadi,Al Aḩmadī,Ehl'-Akhmadi,El Ahmedi,aalaahmadi,ahmdy,ala ahamadi,alahmdy,aruahamadi,Əl-Ahmadi,Əl-Akhmadi,ʿeል ʿehimadi,Эль-Ахмади,Әл-Ахмади,احمدی,الأحمدي,الاحمدي,الاحمدی,اَلأَحْمَدِي,अल अहमदी,আল আহমাদি,ਅਲ ਅਹਮਦੀ,አል አህማዲ,アルアハマディ	29.07694	48.08389	P	PPLA	KW		04				637411		70	Asia/Kuwait	2026-04-14
+285841	Muḩāfaz̧at al Aḩmadī	Muhafazat al Ahmadi	Ahmadi,Ahmadi guvernement,Ahmadi kormanyzosag,Ahmadi kormányzóság,Ahmadí,Ahmedi,Ahmedi muhafaza,Ahmedi muhāfaza,Akhmadi,Al Achmadzio muchafaza,Al Achmadžio muchafaza,Al Achmanti Nkovernorate,Al Ahmadi,Al Ahmadi Governorate,Al Ahmadi Govrenorate,Al Ahmadin kuvernoraatti,Al Aḩmadī,Al-Ahmad,Al-Ahmadi,Ehl'-Akhmadi,El Ahmadi,El Ahmedi Valiligi,El Ahmedî Valiliği,Gouvernement Ahmadi,Governacio d'Ahmadi,Governació d'Ahmadí,Kegubernuran Al-Ahmadi,Muhafazat al Ahmadi,Municipalitet El'-Akhmadi,Muḩāfaz̧at al Aḩmadi,Muḩāfaz̧at al Aḩmadī,Province of Ahmadi,Tinh Al Ahmadi,Tỉnh Al Ahmadi,ahamadi prasasanika ancala,ahamadi xian,ahmdy awstany,ai ha mai di sheng,al ahmadi gavarnaret,al ahmadi gavarnet,al ahmati kavarnaret,al-amadiju,ala ahamadi,ala ahamadi gavarnareta,ala ahamadi gavarnoreta,ala ahamadi gavharnoreta,alahmdy,astan ahmdy,muhafazat aalaahmadi,xal xah ma di,Əl-Ahmadi,Əl-Akhmadi,ʿeል ʿehimadi,Αλ Αχμάντι Γκοβερνοράτε,Ахмади,Муніципалітет Ель-Ахмаді,Эль-Ахмади,Әл-Ахмади,Էլ Ահմադի,אל-אחמדי,احمدی اوستانی,استان احمدی,الأحمدي,محافظہ احمدی,مُحَافَظَة اَلأَحْمَدِي,پارێزگای ئەحمەدی,अल अहमदी गवर्नरेट,अल अहमदी गव्हर्नोरेट,আহমাদি প্রশাসনিক অঞ্চল,ਅਲ ਅਹਮਦੀ,અલ અહમદી ગવર્નોરેટ,அல் அஹ்மதி கவர்னரேட்,అల్ అహ్మది గవర్నరేట్,ಅಲ್ ಅಹ್ಮದಿ ಗವರ್ನೇಟ್,අල් අහමදි පළාත,อัลอาห์มาดี,አል አህማዲ,アハマディ県,艾哈迈迪省,알아마디주	28.91667	48	A	ADM1	KW		04				430923		76	Asia/Kuwait	2026-04-16
+285845	Al Ad‘amī	Al Ad`ami	Al Ad`ami,Al Ad‘amī,اَلأَدْعَمِي	28.81667	48.26667	P	PPL	KW		00				0		1	Asia/Kuwait	2012-01-18
+285848	Al ‘Abdalīyah	Al `Abdaliyah	Al `Abdaliyah,Al ‘Abdalīyah,اَلْعَبْدَلِيَّة	29.0425	47.70611	P	PPL	KW		00				0		116	Asia/Kuwait	2012-01-18
+285853	Aḑ Ḑibā‘īyah	Ad Diba`iyah	Ad Diba`iyah,Al Adhaba-iyah,Al-Dhubaiyah,Aḑ Ḑibā‘īyah,Dhuba`iyah,Dhuba‘iyah,Dubayeiha,اَلضِّبَاعِيَّة	28.93333	48.16667	P	PPL	KW		00				0		20	Asia/Kuwait	2020-07-09
+285855	Ad Dawḩah	Ad Dawhah	Ad Dawhah,Ad Dawḩah,Al Doha,Dauha,Doha,aaldawhat,اَلدَّوْحَة	29.36778	47.81	P	PPL	KW		00				0		5	Asia/Kuwait	2020-06-10
+285856	Ad Dasmah	Ad Dasmah	Ad Dasma',Ad Dasmah,Ad Dasmā’,Dasma,Dasmah,aaldasmat,اَلدَّسْمَة	29.365	48.00139	P	PPL	KW		02				17585		9	Asia/Kuwait	2015-01-04
+285857	Ad Da‘īyah	Ad Da`iyah	Ad Da`iyah,Ad Da‘īyah,Al Diya,Al Edeiya,اَلدَّعِيَّة	29.33333	47.98333	P	PPLX	KW		00				0		22	Asia/Kuwait	2020-06-10
+285864	Abū Ḩulayfah	Abu Hulayfah	Abi Huleifa,Abu Halaifa,Abu Halaifah,Abu Halifah,Abu Hulaifa,Abu Hulaifah,Abu Hulayfah,Abu Ḩulaifah,Abu-Hleifa,Abū Ḩulayfah,Halaifa,aabu hulayfat,abw hlyft,أَبُو حُلَيْفَة,ابو حليفة	29.13222	48.12611	P	PPL	KW		04				0		9	Asia/Kuwait	2020-06-10
+285866	Abraq Khayţān	Abraq Khaytan	Abrag Khitan,Abrag Khīţān,Abrak Khetan,Abraq Haytan,Abraq Khaitan,Abraq Khaytan,Abraq Khayţān,Abraq Khetan,Abraq Khitan,Abraq Khīţān,Khaitan,Khitan,Koetan,aabraq khaytan,أَبْرَق خَيْطَان	29.2925	47.96889	P	PPL	KW		07				0		37	Asia/Kuwait	2020-06-10
+384601	Aţ Ţawīl	At Tawil	At Tawil,Aţ Ţawīl,aaltawil,اَلطَّوِيل	28.97861	47.90722	P	PPL	KW		00				0		81	Asia/Kuwait	2012-01-19
+384610	Şubayḩīyah	Subayhiyah	Subayhiyah,subayhiat,Şubayḩīyah,صُبَيْحِيَّة	28.87944	47.91389	P	PPL	KW		00				0		84	Asia/Kuwait	2012-01-19
+384614	Wārah	Warah	Warah,Wārah,warat,وَارَة	28.99611	47.98222	P	PPL	KW		00				0		70	Asia/Kuwait	2012-01-19
+387897	Al Wafrah	Al Wafrah	Al Wafrah,aalwafrat,اَلْوَفْرَة	28.55417	48.05306	P	PPL	KW		00				0		110	Asia/Kuwait	2012-01-19
+387913	Al Khuwaysāt	Al Khuwaysat	Al Khuwaysat,Al Khuwaysāt,aalkhuaysat,اَلْخُوَيْسَات	29.40333	47.71111	P	PPL	KW		00				0		7	Asia/Kuwait	2012-01-19
+387937	Al Khiḑr	Al Khidr	Al Khidr,Al Khiḑr,aalkhidr,اَلْخِضْر	29.46444	48.28833	P	PPLL	KW		02				0		2	Asia/Kuwait	2024-07-13
+387938	Al Bulţ	Al Bult	Al Bult,Al Bulţ,aalbult,اَلْبُلْط	29.4575	48.28139	P	PPLL	KW		00				0		4	Asia/Kuwait	2024-07-14
+387939	Ash Shubaykah	Ash Shubaykah	Ash Shubaykah,aalshubaykat,اَلشُّبَيْكَة	29.43167	48.29917	P	PPLL	KW		02				0		6	Asia/Kuwait	2012-01-19
+387941	Ad Dasht	Ad Dasht	Ad Dasht,aaldasht,اَلدَّشْت	29.4625	48.31389	P	PPLL	KW		02				0		2	Asia/Kuwait	2012-01-19
+387943	Qullat Shujayr	Qullat Shujayr	Qullat Shujayr,qulat shujayr,قُلَّة شُجَيْر	29.45917	48.29972	P	PPL	KW		02				0		5	Asia/Kuwait	2012-01-19
+387948	Al ‘Awāzim	Al `Awazim	Al `Awazim,Al ‘Awāzim,اَلْعَوَازِم	29.42028	48.385	P	PPL	KW		02				0		4	Asia/Kuwait	2024-07-13
+387951	Bunayd al Qār	Bunayd al Qar	Bunayd al Qar,Bunayd al Qār,bunayd aalqar,بُنَيْد اَلْقَار	29.37556	48.0025	P	PPLX	KW		02				0		8	Asia/Kuwait	2012-01-19
+387952	Ad Da‘īyah	Ad Da`iyah	Ad Da`iyah,Ad Da‘īyah,Daiya,الدعية,اَلدَّعِيَّة	29.35806	48.01472	P	PPLX	KW		00				0		9	Asia/Kuwait	2020-06-11
+387953	Ash Sha‘b	Ash Sha`b	Ash Sha`b,Ash Sha‘b,Sha'ab,Sha’ab,الشعب,اَلشَّعْب	29.34694	48.025	P	PPLX	KW		00				0		12	Asia/Kuwait	2012-01-19
+387954	Al Qādisīyah	Al Qadisiyah	Al Qadisiyah,Al Qādisīyah,aalqadisiat,اَلْقَادِسِيَّة	29.35028	48.00694	P	PPLX	KW		00				0		14	Asia/Kuwait	2012-01-19
+387955	Maydān Ḩawallī	Maydan Hawalli	Maydan Hawalli,Maydān Ḩawallī,Sharq Hawalli,Sharq Ḩawallī,mydan hwly,sharq hawaliy,شَرْق حَوَلِّي,ميدان حولي	29.33611	48.0425	P	PPLX	KW		00				0		17	Asia/Kuwait	2012-01-19
+387956	Ar Rawḑah	Ar Rawdah	Ar Rawdah,Ar Rawḑah,aalrawdat,اَلرَّوْضَة	29.31583	48.00639	P	PPLX	KW		00				0		33	Asia/Kuwait	2012-01-19
+387957	Al Jābirīyah	Al Jabiriyah	Al Jabiriyah,Al Jābirīyah,aaljabiriat,اَلْجَابِرِيَّة	29.32222	48.02361	P	PPLX	KW		00				0		26	Asia/Kuwait	2012-01-19
+387958	Salwá	Salwa	Sal'va,Salwa,Salwá,salway,slwy,Сальва,سلوى,سَلْوَى	29.29583	48.07861	P	PPLX	KW		08				40945		15	Asia/Kuwait	2020-06-11
+387959	Mishrif	Mishrif	Mishref,Mishrif,Mushrif,mshrf,mushrif,مشرف,مُشْرِف	29.28917	48.05	P	PPLL	KW		00				0		16	Asia/Kuwait	2012-01-19
+387962	Al Masīlah	Al Masilah	Al Masilah,Al Massilah,Al Massīlah,Al Masīlah,Messila,aalmasilat,almsylt,المسيلة,اَلْمَسِيلَة	29.26194	48.07972	P	PPLL	KW		09				0		4	Asia/Kuwait	2020-06-11
+387964	Al Badawīyah	Al Badawiyah	Al Badawiyah,Al Badawīyah,aalbadawiat,اَلْبَدَوِيَّة	29.08139	48.11778	P	PPLX	KW		00				0		33	Asia/Kuwait	2012-01-19
+387981	‘Ashīsh ad Dawḩah	`Ashish ad Dawhah	`Ashish ad Dawhah,عَشِيش اَلدَّوْحَة,‘Ashīsh ad Dawḩah	29.38528	47.84222	P	PPL	KW		05				0		3	Asia/Kuwait	2012-01-19
+387989	Ash Sharq	Ash Sharq	Ash Sharq,aalsharq,اَلشَّرْق	29.37944	47.98722	P	PPLX	KW		02				0		7	Asia/Kuwait	2012-01-19
+387990	Al Qiblah	Al Qiblah	Al Qiblah,aalqiblat,اَلْقِبْلَة	29.37361	47.97167	P	PPLX	KW		00				0		15	Asia/Kuwait	2012-01-19
+387994	Al Murqāb	Al Murqab	Al Murqab,Al Murqāb,aalmurqab,اَلْمُرْقَاب	29.36556	47.97806	P	PPLX	KW		02				3699		11	Asia/Kuwait	2024-11-08
+387995	Aş Şāliḩīyah	As Salihiyah	As Salihiyah,Aş Şāliḩīyah,aalsaalihiat,اَلصَّالِحِيَّة	29.36333	47.96889	P	PPLX	KW		02				0		18	Asia/Kuwait	2012-01-19
+387997	Al Manşūrīyah	Al Mansuriyah	Al Mansuriyah,Al Manşūrīyah,aalmansuriat,اَلْمَنْصُورِيَّة	29.35556	47.98056	P	PPLX	KW		00				0		18	Asia/Kuwait	2012-01-19
+388012	Al Khālidīyah	Al Khalidiyah	Al Khalidiyah,Al Khālidīyah,aalkhalidiat,اَلْخَالِدِيَّة	29.32806	47.96556	P	PPLX	KW		00				0		21	Asia/Kuwait	2012-01-19
+388014	Al ‘Adīlīyah	Al `Adiliyah	Al `Adiliyah,Al `Udayliyah,Al ‘Adīlīyah,Al ‘Udaylīyah,اَلْعَدِيلِيَّة	29.32056	47.97694	P	PPLX	KW		00				0		30	Asia/Kuwait	2012-01-19
+388015	An Nuzhah	An Nuzhah	An Nuzhah,aalnuzhat,اَلنُّزْهَة	29.34167	47.98972	P	PPLX	KW		00				0		22	Asia/Kuwait	2012-01-19
+388018	Al Qādisīyah	Al Qadisiyah	Al Qadisiyah,Al Qādisīyah,aalqadisiat,اَلْقَادِسِيَّة	29.3475	47.985	P	PPLX	KW		00				0		21	Asia/Kuwait	2012-01-19
+388021	Ḑāhiyat ‘Abd Allāh as Sālim	Dahiyat `Abd Allah as Salim	Dahiyat `Abd Allah as Salim,ضَاهِيَة عَبْد اَللَّٰه اَلسَّالِم,Ḑāhiyat ‘Abd Allāh as Sālim	29.35139	47.98	P	PPLX	KW		00				0		19	Asia/Kuwait	2012-01-19
+388024	Al Mīnā’	Al Mina'	Al Mina',Al Mīnā’,اَلْمِينَاء	29.32972	47.93611	P	PPLX	KW		00				0		8	Asia/Kuwait	2024-07-14
+388036	Al Murayţibah	Al Muraytibah	Al Muraytibah,Al Murayţibah,aalmuraytibat,اَلْمُرَيْطِبَة	29.36472	47.6525	P	PPLX	KW		00				0		26	Asia/Kuwait	2012-01-19
+388048	‘Ashīsh al Jahrā’	`Ashish al Jahra'	Ashish al Jahrah,Ashīsh al Jahrah,`Ashish al Jahra',عَشِيش اَلْجَهْرَاء,‘Ashīsh al Jahrā’	29.31722	47.67778	P	PPL	KW		00				0		39	Asia/Kuwait	2012-01-19
+388052	Ad Dawḩah	Ad Dawhah	Ad Dawhah,Ad Dawḩah,aaldawhat,اَلدَّوْحَة	29.31444	47.81194	P	PPL	KW		00				0		13	Asia/Kuwait	2012-01-19
+388055	Ar Rayy	Ar Rayy	Ar Rayy,aalray,اَلرَّيّ	29.30917	47.93417	P	PPLX	KW		00				0		13	Asia/Kuwait	2012-01-19
+388056	Al Yarmūk	Al Yarmuk	Al Yarmuk,Al Yarmūk,aalyarmuk,اَلْيَرْمُوك	29.30778	47.9675	P	PPLX	KW		00				0		30	Asia/Kuwait	2012-01-19
+388058	Qurţubah	Qurtubah	Qortuba,Qurtuba,Qurtubah,Qurţubah,qurtubat,قُرْطُبَة	29.31222	47.98556	P	PPLX	KW		02				0		26	Asia/Kuwait	2016-09-13
+388060	As Surrah	As Surrah	As Surrah,aalsurat,اَلسُّرَّة	29.27528	47.99	P	PPLX	KW		07				0		50	Asia/Kuwait	2015-01-04
+388062	Janūb Khayţān	Janub Khaytan	Janub Khaytan,Janūb Khayţān,janub khaytan,جَنُوب خَيْطَان	29.27222	47.97778	P	PPLX	KW		00				0		45	Asia/Kuwait	2012-01-19
+388064	Al ‘Umarīyah	Al `Umariyah	Al `Umariyah,Al ‘Umarīyah,اَلْعُمَرِيَّة	29.29333	47.95333	P	PPLX	KW		00				0		28	Asia/Kuwait	2012-01-19
+388065	Ar Rābiyah	Ar Rabiyah	Ar Rabiyah,Ar Rābiyah,aalraabiat,اَلرَّابِيَة	29.295	47.93306	P	PPLX	KW		02				36447		24	Asia/Kuwait	2012-10-19
+388071	Al ‘Āriḑīyah	Al `Aridiyah	Al Aridiyah,Al `Aridiyah,Al Āridīyah,Al ‘Āriḑīyah,اَلْعَارِضِيَّة	29.28417	47.875	P	PPLX	KW		00				0		18	Asia/Kuwait	2012-01-19
+388088	Al ‘Abbāsīyah	Al `Abbasiyah	Al `Abbasiyah,Al ‘Abbāsīyah,اَلْعَبَّاسِيَّة	29.25028	47.93111	P	PPL	KW		00				0		45	Asia/Kuwait	2012-01-19
+388102	Aḑ Ḑubā‘īyah	Ad Duba`iyah	Ad Duba`iyah,Aḑ Ḑubā‘īyah,اَلضُّبَاعِيَّة	28.92361	48.20722	P	PPL	KW		00				0		7	Asia/Kuwait	2012-01-19
+412798	Qaşm Dasmān	Qasm Dasman	Qasm Dasman,Qaşm Dasmān,qasm dasman,قَصْم دَسْمَان	29.38	47.99611	P	PPLX	KW		00				0		8	Asia/Kuwait	2012-01-19
+412799	Al Bid‘	Al Bid`	Al Bid`,Al Bid‘,اَلْبِدْع	29.31222	48.08778	P	PPLX	KW		00				0		8	Asia/Kuwait	2024-07-13
+412800	Şabāḩ as Sālim	Sabah as Salim	Sabah Al Salem,Sabah as Salim,Sabah as Salim as Sabbah,Sabakh As Salim,sabah aalsaalim,Şabāḩ as Salim aş Sabbāḩ,Şabāḩ as Sālim,Сабах Ас Салим,صَبَاح اَلسَّالِم	29.25722	48.05722	P	PPL	KW		09				139163		32	Asia/Kuwait	2026-09-14
+414939	Umm Şiddah	Umm Siddah	Umm Siddah,Umm Şiddah,aum sidat,أُمّ صِدَّة	29.36194	47.9925	P	PPLX	KW		02				0		18	Asia/Kuwait	2012-01-19
+414978	Al ‘Arfajīyah	Al `Arfajiyah	Al `Arfajiyah,Al ‘Arfajīyah,العرفجية,اَلْعَرْفَجِيَّة	29.70028	48.09556	P	PPL	KW		05				0		4	Asia/Kuwait	2012-01-19
+414979	Al ‘Ulaymīyah	Al `Ulaymiyah	Al Alaymah,Al `Ulaymiyah,Al ‘Ulaymīyah,Al-`Alaimah,Al-‘Alaimah,العليميه,اَلْعُلَيْمِيَّة	29.68806	48.11417	P	PPL	KW		05				0		2	Asia/Kuwait	2020-06-11
+6942029	Highway of Death	Highway of Death	Auto-put smrti,Autocesta smrti,Autoestrada da Morte,Autopista de la muerte,Autostrada della morte,Doedens motorvaeg,Dödens motorväg,Kuoleman moottoritie,Mirties greitkelis,Shosse smerti,Snelweg des Doods,sinohaiuei,tryq almwt,Ауто-пут смрти,Шоссе смерти,طريق الموت,死のハイウェイ	29.3842	47.6518	P	PPL	KW						0		44	Asia/Kuwait	2025-11-01
+7329409	Al Quşūr	Al Qusur		29.21748	48.0726	P	PPL	KW		09				0		35	Asia/Kuwait	2017-06-22
+7329410	Al Qurayn	Al Qurayn		29.2043	48.0757	P	PPL	KW		09				0		37	Asia/Kuwait	2017-06-22
+7329411	Mubārak al Kabīr	Mubarak al Kabir	Mubarak Al-Kabeer,Mubarak al Kabir,Mubarak al'-Kabir,Muebarak el Kebir,Mübarak el Kebir,mbark alkbyr,mbark kbyr,mubaraka ala kabira,mubaraku・aru・kabiru,mubareki ʿeል kabiri,Мубарак аль-Кабир,مبارك الكبير,مبارک الکبیر,مبارک کبیر,मुबारक अल कबीर,মুবারক আল কাবির,ਮੁਬਾਰਕ ਅਲ ਕਬੀਰ,ሙባረክ አል ካቢር,ムバラク・アル・カビール	29.18979	48.08716	P	PPLA	KW		09				0		37	Asia/Kuwait	2026-04-14
+7329412	Aţ Ţarīq ad Dā’irī as Sābi‘ as Sarī‘	At Tariq ad Da'iri as Sabi` as Sari`		29.17838	48.07273	R	RD	KW		00				0		65	Asia/Kuwait	2010-08-06
+7733358	Muḩāfaz̧at Mubārak al Kabīr	Muhafazat Mubarak al Kabir	Mubarak al Kabir,Mubarak əl-Kabir,Mubārak al Kabīr,Muhafazat Mubarak al Kabir,Muḩāfaz̧at Mubārak al Kabīr,mbark alkbyr,mubaraka ala kabira,mubaraku・aru・kabiru,mubareki ʿeል kabiri,Мубарак әл-Кабир,مبارك الكبير,মুবারক আল কাবির,ਮੁਬਾਰਕ ਅਲ ਕਾਬਿਰ,ሙባረክ አል ካቢር,ムバーラク・アル・カービル	29.225	48.05	A	ADM1	KW		09				223716		54	Asia/Kuwait	2026-10-14
+8300014	Al ‘Adan	Al 'Adan	Al `Adan,Al ‘Adan,Al-Adan	29.23274	48.0685	P	PPL	KW		09				0		36	Asia/Kuwait	2017-06-22
+8986155	Jaber Al Ali	Jaber Al Ali	Jaber Al Ali,XIJ	29.17082	48.0724	P	PPLL	KW		04				0		57	Asia/Kuwait	2014-04-20
+10173853	Safat	Safat		29.37136	47.97298	P	PPLX	KW		02				0		12	Asia/Kuwait	2015-03-25
+11427343	Sawabir	Sawabir		29.37549	47.98254	P	PPLX	KW		02				0		24	Asia/Kuwait	2017-01-10
+11579278	Mazāri‘ al ‘Abdalī	Mazari' al 'Abdali	Abdali,Al `Abdali Farms,Al ‘Abdalī Farms,Mazari` al `Abdali,Mazāri‘ al ‘Abdalī,مزارع العبدلي	30.04219	47.72205	P	PPL	KW		05				6835		20	Asia/Kuwait	2024-06-15
+11593497	Al-Masayel	Al-Masayel		29.2393	48.08862	P	PPL	KW		09				2458		7	Asia/Kuwait	2017-06-22
+11593499	Abu Fatira	Abu Fatira		29.19746	48.10278	P	PPL	KW		09				1240		13	Asia/Kuwait	2017-06-22
+11593501	Abu Al Hasaniya	Abu Al Hasaniya		29.19076	48.11355	P	PPL	KW		09				1350		5	Asia/Kuwait	2017-06-22
+12216231	Ad Du‘ayyah	Ad Du`ayyah	Ad Du`ayyah,Ad Du‘ayyah,الدعية	29.36016	48.01206	A	ADM2	KW		02	12216231			0		4	Asia/Kuwait	2021-02-11
+12216232	Ad Dasmah	Ad Dasmah	Ad Dasmah,aldsmt,الدسمة	29.36434	48.00081	A	ADM2	KW		02	12216232			0		8	Asia/Kuwait	2021-02-11
+12216233	Ash Sharq	Ash Sharq	Ash Sharq,alshrq,الشرق	29.38053	47.98271	A	ADM2	KW		02	12216233			0		17	Asia/Kuwait	2021-02-11
+12216234	Murqāb	Murqab	Murqab,Murqāb,mrqab,مرقاب	29.36601	47.98277	A	ADM2	KW		02	12216234			0		14	Asia/Kuwait	2021-02-11
+12216235	Qiblah	Qiblah	Qiblah,qblt,قبلة	29.37076	47.97035	A	ADM2	KW		02	12216235			0		11	Asia/Kuwait	2021-02-11
+12216236	Al Fayḩā’	Al Fayha'	Al Fayha',Al Fayḩā’,الفيحاء	29.33709	47.98136	A	ADM2	KW		02	12216236			0		21	Asia/Kuwait	2021-02-11
+12216237	Ash Shuwaykh aş Şinā‘īyah Wāḩid	AshShuwaykhasSina`iyahWahid	Ash Shuwaykh aş Şinā‘īyah Wāḩid,AshShuwaykhasSina`iyahWahid,الشويخ الصناعية واحد	29.33718	47.93922	A	ADM2	KW		02	12216237			0		7	Asia/Kuwait	2021-04-17
+12216238	Ash Shuwaykh aş Şinā‘īyah Ithnān	AshShuwaykhasSina`iyahIthnan	Ash Shuwaykh aş Şinā‘īyah Ithnān,AshShuwaykhasSina`iyahIthnan,الشويخ الصناعية إثنان	29.32338	47.95055	A	ADM2	KW		02	12216238			0		11	Asia/Kuwait	2021-04-17
+12216239	Ash Shuwaykh aş Şinā‘īyah Thalāthah	AshShuwaykhasSina`iyahThalathah	Ash Shuwaykh aş Şinā‘īyah Thalāthah,AshShuwaykhasSina`iyahThalathah,الشويخ الصناعية ثلاثة	29.32091	47.93098	A	ADM2	KW		02	12216239			0		12	Asia/Kuwait	2021-04-17
+12216240	Ash Shuwaykh at Ta‘līmīyah	Ash Shuwaykh at Ta`limiyah	Ash Shuwaykh at Ta`limiyah,Ash Shuwaykh at Ta‘līmīyah,الشويخ التعليمية	29.33695	47.91897	A	ADM2	KW		02	12216240			0		4	Asia/Kuwait	2021-02-11
+12216323	Ar Rawḑah	Ar Rawdah	Ar Rawdah,Ar Rawḑah,alrwdt,الروضة	29.33047	47.99075	A	ADM2	KW		02	12216323			0		15	Asia/Kuwait	2021-02-11
+12216328	Mīnā’ ash Shuwaykh	Mina' ash Shuwaykh	Mina' ash Shuwaykh,Mīnā’ ash Shuwaykh,ميناء الشويخ	29.35125	47.91333	A	ADM2	KW		02	12216328			0		1	Asia/Kuwait	2021-02-11
+12216329	Mu‘askarāt al Mubārakīyah	Mu`askarat al Mubarakiyah	Mu`askarat al Mubarakiyah,Mu‘askarāt al Mubārakīyah,معسكرة المباركية	29.31574	47.91332	A	ADM2	KW		02	12216329			0		11	Asia/Kuwait	2021-02-11
+12216330	Mīnā’ ad Dawḩah	Mina' ad Dawhah	Mina' ad Dawhah,Mīnā’ ad Dawḩah,ميناء الدوحة	29.35243	47.78131	A	ADM2	KW		02	12216330			0		4	Asia/Kuwait	2021-02-11
+12216331	Jazīrat Umm an Namal	Jazirat Umm an Namal	Jazirat Umm an Namal,Jazīrat Umm an Namal,jzyrt am alnml,جزيرة أم النمل	29.38289	47.86789	A	ADM2	KW		02	12216331			0		5	Asia/Kuwait	2021-02-11
+12216332	Al Maqwa‘	Al Maqwa`	Al Maqwa`,Al Maqwa‘,المقوع	29.14045	48.04426	A	ADM2	KW		04	12216332			0		100	Asia/Kuwait	2021-02-11
+12216333	Janūb aş Şabāḩīyah	Janub as Sabahiyah	Janub as Sabahiyah,Janūb aş Şabāḩīyah,jnwb alsbahyt,جنوب الصباحية	29.08279	48.1079	A	ADM2	KW		04	12216333			0		44	Asia/Kuwait	2021-02-11
+12216334	Shamāl ash Shu‘aybah	Shamal ash Shu`aybah	Shamal ash Shu`aybah,Shamāl ash Shu‘aybah,شمال الشعيبة	29.05925	48.1155	A	ADM2	KW		04	12216334			0		33	Asia/Kuwait	2021-02-11
+12216335	Janūb ash Shu‘aybah	Janub ash Shu`aybah	Janub ash Shu`aybah,Janūb ash Shu‘aybah,جنوب الشعيبة	29.0205	48.12817	A	ADM2	KW		04	12216335			0		35	Asia/Kuwait	2021-02-11
+12216336	Mīnā’ ‘Abd Allāh	Mina' `Abd Allah	Mina' `Abd Allah,Mīnā’ ‘Abd Allāh,ميناء عبد الله	29.00208	48.1524	A	ADM2	KW		04	12216336			0		18	Asia/Kuwait	2021-02-11
+12216345	Al ‘Āriḑīyah Takhzīn wa Isti‘mālāt al Ḩukūmīyah	Al `Aridiyah Takhzin wa Isti`malat al Hukumiyah	Al `Aridiyah Takhzin wa Isti`malat al Hukumiyah,Al ‘Āriḑīyah Takhzīn wa Isti‘mālāt al Ḩukūmīyah,العارضية تخزين و استعمالات الحكومية	29.2791	47.91486	A	ADM2	KW		07	12216345			0		24	Asia/Kuwait	2021-02-11
+12216346	Al ‘Āriḑīyah	Al `Aridiyah	Al `Aridiyah,Al ‘Āriḑīyah,العارضية	29.28285	47.89428	A	ADM2	KW		07	12216346			0		22	Asia/Kuwait	2021-02-11
+12216347	Al Maţār	Al Matar	Al Matar,Al Maţār,almtar,المطار	29.23818	47.97349	A	ADM2	KW		07	12216347			0		48	Asia/Kuwait	2021-02-11
+12216348	Ḍāḩiyat Mubārak al ‘Abd Allāh	Dahiyat Mubarak al `Abd Allah	Dahiyat Mubarak al `Abd Allah,ضاحية مبارك العبد الله,Ḍāḩiyat Mubārak al ‘Abd Allāh	29.27556	48.04841	A	ADM2	KW		08	12216348			0		22	Asia/Kuwait	2021-02-11
+12216349	Ḑāḩiyat Abū Fuţayrah	Dahiyat Abu Futayrah	Dahiyat Abu Futayrah,dahyt abw ftyrt,ضاحية أبو فطيرة,Ḑāḩiyat Abū Fuţayrah	29.19756	48.10301	A	ADM2	KW		09	12216349			0		8	Asia/Kuwait	2021-02-11
+12216350	Dasmān	Dasman	Dasman,Dasmān,dsman,دسمان	29.36569	48.00013	A	ADM2	KW		02	12216350			0		9	Asia/Kuwait	2021-02-11
+12216351	Bunayd al Qār	Bunayd al Qar	Bunayd al Qar,Bunayd al Qār,bnyd alqar,بنيد القار	29.37501	48.00233	A	ADM2	KW		02	12216351			0		9	Asia/Kuwait	2021-02-11
+12216352	Al Manşūrīyah	Al Mansuriyah	Al Mansuriyah,Al Manşūrīyah,almnswryt,المنصورية	29.35568	47.99527	A	ADM2	KW		02	12216352			0		15	Asia/Kuwait	2021-02-11
+12216353	Al Qādisīyah	Al Qadisiyah	Al Qadisiyah,Al Qādisīyah,alqadsyt,القادسية	29.34888	48.00586	A	ADM2	KW		02	12216353			0		13	Asia/Kuwait	2021-02-11
+12216354	Ḑāḩiyat ‘Abd Allāh as Sālim	Dahiyat `Abd Allah as Salim	Dahiyat `Abd Allah as Salim,ضاحية عبد الله السالم,Ḑāḩiyat ‘Abd Allāh as Sālim	29.35304	47.9834	A	ADM2	KW		02	12216354			0		20	Asia/Kuwait	2021-02-11
+12216355	An Nuzhah	An Nuzhah	An Nuzhah,alnzht,النزهة	29.3427	47.99159	A	ADM2	KW		02	12216355			0		21	Asia/Kuwait	2021-02-11
+12216356	Al ‘Udaylīyah	Al `Udayliyah	Al `Udayliyah,Al ‘Udaylīyah,العديلية	29.32636	47.98148	A	ADM2	KW		02	12216356			0		24	Asia/Kuwait	2021-02-11
+12216357	Qurţubah	Qurtubah	Qurtubah,Qurţubah,qrtbt,قرطبة	29.31109	47.98681	A	ADM2	KW		02	12216357			0		27	Asia/Kuwait	2021-02-11
+12216358	Al Yarmūk	Al Yarmuk	Al Yarmuk,Al Yarmūk,alyrmwk,اليرموك	29.31118	47.96946	A	ADM2	KW		02	12216358			0		26	Asia/Kuwait	2021-02-11
+12216359	Al Khālidīyah	Al Khalidiyah	Al Khalidiyah,Al Khālidīyah,alkhaldyt,الخالدية	29.3266	47.96261	A	ADM2	KW		02	12216359			0		17	Asia/Kuwait	2021-02-11
+12216360	Kayfān	Kayfan	Kayfan,Kayfān,kyfan,كيفان	29.3386	47.9618	A	ADM2	KW		02	12216360			0		14	Asia/Kuwait	2021-02-11
+12216361	Ash Shāmīyah	Ash Shamiyah	Ash Shamiyah,Ash Shāmīyah,alshamyt,الشامية	29.34902	47.96785	A	ADM2	KW		02	12216361			0		14	Asia/Kuwait	2021-02-11
+12216362	Ash Shuwaykh	Ash Shuwaykh	Ash Shuwaykh,alshwykh,الشويخ	29.35202	47.95075	A	ADM2	KW		02	12216362			0		2	Asia/Kuwait	2021-02-11
+12216363	Ash Shuwaykh aş Şiḩḩīyah	Ash Shuwaykh as Sihhiyah	Ash Shuwaykh as Sihhiyah,Ash Shuwaykh aş Şiḩḩīyah,alshwykh alshyt,الشويخ الصحية	29.3254	47.8942	A	ADM2	KW		02	12216363			0		3	Asia/Kuwait	2021-02-11
+12216364	Gharnāţah	Gharnatah	Gharnatah,Gharnāţah,ghrnatt,غرناطة	29.31538	47.87289	A	ADM2	KW		02	12216364			0		47	Asia/Kuwait	2021-02-11
+12216365	Aş Şulaybikhāt	As Sulaybikhat	As Sulaybikhat,Aş Şulaybikhāt,alslybkhat,الصليبخات	29.31479	47.84514	A	ADM2	KW		02	12216365			0		8	Asia/Kuwait	2021-02-11
+12216366	Ad Dawḩah	Ad Dawhah	Ad Dawhah,Ad Dawḩah,aldwht,الدوحة	29.32001	47.80345	A	ADM2	KW		02	12216366			0		7	Asia/Kuwait	2021-02-11
+12216367	As Surrah	As Surrah	As Surrah,alsrt,السرة	29.31376	48.00741	A	ADM2	KW		02	12216367			0		35	Asia/Kuwait	2021-02-11
+12216368	Al Finţās	Al Fintas	Al Fintas,Al Finţās,alfntas,الفنطاس	29.17045	48.11907	A	ADM2	KW		04	12216368			0		10	Asia/Kuwait	2021-02-11
+12216369	Al ‘Uqaylah	Al `Uqaylah	Al `Uqaylah,Al ‘Uqaylah,العقيلة	29.16872	48.1009	A	ADM2	KW		04	12216369			0		26	Asia/Kuwait	2021-02-11
+12216370	Jābir al ‘Alī	Jabir al `Ali	Jabir al `Ali,Jābir al ‘Alī,جابر العلى	29.17001	48.08211	A	ADM2	KW		04	12216370			0		47	Asia/Kuwait	2021-02-11
+12216371	Az̧ Z̧ahr	Az Zahr	Az Zahr,Az̧ Z̧ahr,alzhr,الظهر	29.16591	48.06463	A	ADM2	KW		04	12216371			0		73	Asia/Kuwait	2021-02-11
+12216372	Al Mahbūlah	Al Mahbulah	Al Mahbulah,Al Mahbūlah,almhbwlt,المهبولة	29.15017	48.11867	A	ADM2	KW		04	12216372			0		4	Asia/Kuwait	2021-02-11
+12216373	Ar Riqqah	Ar Riqqah	Ar Riqqah,alrqt,الرقة	29.15037	48.1053	A	ADM2	KW		04	12216373			0		28	Asia/Kuwait	2021-02-11
+12216374	Hadīyah	Hadiyah	Hadiyah,Hadīyah,hdyt,هدية	29.15009	48.09017	A	ADM2	KW		04	12216374			0		45	Asia/Kuwait	2021-02-11
+12216375	Abū Ḩalīfah	Abu Halifah	Abu Halifah,Abū Ḩalīfah,abw hlyft,أبو حليفة	29.13106	48.12766	A	ADM2	KW		04	12216375			0		10	Asia/Kuwait	2021-02-11
+12216376	Fahd al Aḩmad	Fahd al Ahmad	Fahd al Ahmad,Fahd al Aḩmad,fhd alahmd,فهد الأحمد	29.12726	48.1062	A	ADM2	KW		04	12216376			0		30	Asia/Kuwait	2021-02-11
+12216377	Al Manqaf	Al Manqaf	Al Manqaf,almnqf,المنقف	29.10716	48.12582	A	ADM2	KW		04	12216377			0		19	Asia/Kuwait	2021-02-11
+12216378	Aş Şabāḩīyah	As Sabahiyah	As Sabahiyah,Aş Şabāḩīyah,alsbahyt,الصباحية	29.10494	48.10532	A	ADM2	KW		04	12216378			0		46	Asia/Kuwait	2021-02-11
+12216379	Al Faḩaḩīl	Al Fahahil	Al Fahahil,Al Faḩaḩīl,alfhahyl,الفحاحيل	29.08318	48.1336	A	ADM2	KW		04	12216379			0		10	Asia/Kuwait	2021-02-11
+12216380	Madīnat al Aḩmadī	Madinat al Ahmadi	Madinat al Ahmadi,Madīnat al Aḩmadī,mdynt alahmdy,مدينة الأحمدي	29.08348	48.07371	A	ADM2	KW		04	12216380			0		86	Asia/Kuwait	2021-02-11
+12216389	Ar Rayy	Ar Rayy	Ar Rayy,alry,الري	29.30902	47.94357	A	ADM2	KW		07	12216389			0		16	Asia/Kuwait	2021-02-11
+12216390	Ar Raq‘ī	Ar Raq`i	Ar Raq`i,Ar Raq‘ī,الرقعي	29.3052	47.91495	A	ADM2	KW		07	12216390			0		18	Asia/Kuwait	2021-02-11
+12216391	Al Andalus	Al Andalus	Al Andalus,alandls,الاندلس	29.30302	47.8732	A	ADM2	KW		07	12216391			0		14	Asia/Kuwait	2021-02-11
+12216392	Abraq Khayţān	Abraq Khaytan	Abraq Khaytan,Abraq Khayţān,abrq khytan,أبرق خيطان	29.29053	47.97268	A	ADM2	KW		07	12216392			0		30	Asia/Kuwait	2021-02-11
+12216393	Al ‘Umarīyah	Al `Umariyah	Al `Umariyah,Al ‘Umarīyah,العمرية	29.29734	47.95335	A	ADM2	KW		07	12216393			0		27	Asia/Kuwait	2021-02-11
+12216394	Ar Rābiyah	Ar Rabiyah	Ar Rabiyah,Ar Rābiyah,alrabyt,الرابية	29.29715	47.93885	A	ADM2	KW		07	12216394			0		19	Asia/Kuwait	2021-02-11
+12216395	Al Firdaws	Al Firdaws	Al Firdaws,alfrdws,الفردوس	29.2833	47.87481	A	ADM2	KW		07	12216395			0		19	Asia/Kuwait	2021-02-11
+12216396	Şabāḩ an Nāşir	Sabah an Nasir	Sabah an Nasir,sbah alnasr,Şabāḩ an Nāşir,صباح الناصر	29.27081	47.88296	A	ADM2	KW		07	12216396			0		27	Asia/Kuwait	2021-02-11
+12216397	Ar Riḩāb	Ar Rihab	Ar Rihab,Ar Riḩāb,alrhab,الرحاب	29.28485	47.9383	A	ADM2	KW		07	12216397			0		26	Asia/Kuwait	2021-02-11
+12216398	Ishbīliyah	Ishbiliyah	Ishbiliyah,Ishbīliyah,ashbylyt,إشبيلية	29.27402	47.93925	A	ADM2	KW		07	12216398			0		30	Asia/Kuwait	2021-02-11
+12216399	Al Farwānīyah	Al Farwaniyah	Al Farwaniyah,Al Farwānīyah,alfrwanyt,الفروانية	29.28023	47.95745	A	ADM2	KW		07	12216399			0		38	Asia/Kuwait	2021-02-11
+12216400	Aḑ Ḑajīj	Ad Dajij	Ad Dajij,Aḑ Ḑajīj,aldjyj,الضجيج	29.26313	47.96305	A	ADM2	KW		07	12216400			0		41	Asia/Kuwait	2021-02-11
+12216401	Jalīb ash Shuyūkh	Jalib ash Shuyukh	Jalib ash Shuyukh,Jalīb ash Shuyūkh,jlyb alshywkh,جليب الشيوخ	29.25962	47.93363	A	ADM2	KW		07	12216401			0		41	Asia/Kuwait	2021-02-11
+12216402	Khayţān al Janūbī	Khaytan al Janubi	Khaytan al Janubi,Khayţān al Janūbī,khytan,خيطان	29.27685	47.97786	A	ADM2	KW		07	12216402			0		43	Asia/Kuwait	2021-02-11
+12216403	As Sālimīyah	As Salimiyah	As Salimiyah,As Sālimīyah,alsalmyt,السالمية	29.33483	48.06775	A	ADM2	KW		08	12216403			0		10	Asia/Kuwait	2021-02-11
+12216404	Ar Rumaythīyah	Ar Rumaythiyah	Ar Rumaythiyah,Ar Rumaythīyah,alrmythyt,الرميثية	29.31613	48.07388	A	ADM2	KW		08	12216404			0		11	Asia/Kuwait	2021-02-11
+12216405	Salwá	Salwa	Salwa,Salwá,slwy,سلوى	29.29428	48.07929	A	ADM2	KW		08	12216405			0		10	Asia/Kuwait	2021-02-11
+12216406	Mushrif	Mushrif	Mushrif,mshrf,مشرف	29.27964	48.06258	A	ADM2	KW		08	12216406			0		14	Asia/Kuwait	2021-02-11
+12216407	Bayān	Bayan	Bayan,Bayān,byan,بيان	29.29794	48.05126	A	ADM2	KW		08	12216407			0		21	Asia/Kuwait	2021-02-11
+12216408	Al Jābirīyah	Al Jabiriyah	Al Jabiriyah,Al Jabriya,Al Jābirīyah,Jabriya,aljabryt,الجابرية	29.32002	48.02563	A	ADM2	KW		08	12216408			66056		23	Asia/Kuwait	2026-04-23
+12216409	Ḩawallī	Hawalli	Hawalli,hwly,حولي,Ḩawallī	29.33783	48.02354	A	ADM2	KW		08	12216409			0		14	Asia/Kuwait	2021-02-11
+12216410	Ash Shuhadā’	Ash Shuhada'	Ash Shuhada',Ash Shuhadā’,الشهداء	29.2714	48.03364	A	ADM2	KW		08	12216410			0		40	Asia/Kuwait	2021-02-11
+12216411	Ḩaţţīn	Hattin	Hattin,htyn,حطين,Ḩaţţīn	29.28388	48.01995	A	ADM2	KW		08	12216411			0		24	Asia/Kuwait	2021-02-11
+12216412	As Salām	As Salam	As Salam,As Salām,alslam,السلام	29.29327	48.01669	A	ADM2	KW		08	12216412			0		31	Asia/Kuwait	2021-02-11
+12216413	Aş Şadīq	As Sadiq	As Sadiq,Aş Şadīq,alsdyq,الصديق	29.29443	47.99195	A	ADM2	KW		08	12216413			0		28	Asia/Kuwait	2021-02-11
+12216414	Ash Sha‘b	Ash Sha`b	Ash Sha`b,Ash Sha‘b,الشعب	29.34855	48.0276	A	ADM2	KW		08	12216414			0		7	Asia/Kuwait	2021-02-11
+12216415	Az Zahrā’	Az Zahra'	Az Zahra',Az Zahrā’,الزهراء	29.27524	47.99567	A	ADM2	KW		08	12216415			0		48	Asia/Kuwait	2021-02-11
+12216416	Şabāḩ as Sālim	Sabah as Salim	Sabah as Salim,sbah alsalm,Şabāḩ as Sālim,صباح السالم	29.25423	48.06678	A	ADM2	KW		09	12216416			0		18	Asia/Kuwait	2021-02-11
+12216417	Al Masīlah	Al Masilah	Al Masilah,Al Masīlah,almsylt,المسيلة	29.2372	48.08749	A	ADM2	KW		09	12216417			0		7	Asia/Kuwait	2021-02-11
+12216418	Al ‘Adān	Al `Adan	Al `Adan,Al ‘Adān,العدان	29.23401	48.06756	A	ADM2	KW		09	12216418			0		33	Asia/Kuwait	2021-02-11
+12216419	Al Funayţīs	Al Funaytis	Al Funaytis,Al Funayţīs,alfnytys,الفنيطيس	29.2201	48.09294	A	ADM2	KW		09	12216419			0		9	Asia/Kuwait	2021-02-11
+12216420	Al Quşūr	Al Qusur	Al Qusur,Al Quşūr,alqswr,القصور	29.21604	48.07345	A	ADM2	KW		09	12216420			0		33	Asia/Kuwait	2021-02-11
+12216421	Mubārak al Kabīr	Mubarak al Kabir	Mubarak al Kabir,Mubārak al Kabīr,mbark alkbyr,مبارك الكبير	29.18865	48.08048	A	ADM2	KW		09	12216421			0		47	Asia/Kuwait	2021-02-11
+12216422	Janūb al Wusţá	Janub al Wusta	Janub al Wusta,Janūb al Wusţá,jnwb alwsty,جنوب الوسطى	29.18704	48.03645	A	ADM2	KW		09	12216422			0		89	Asia/Kuwait	2021-02-11
+12216423	Al Wusţá	Al Wusta	Al Wusta,Al Wusţá,alwsty,الوسطى	29.23887	48.03154	A	ADM2	KW		09	12216423			0		66	Asia/Kuwait	2021-02-11
+12216424	Şabḩan	Sabhan	Sabhan,sbhan,Şabḩan,صبحان	29.23376	48.00937	A	ADM2	KW		09	12216424			0		55	Asia/Kuwait	2021-02-11
+12216425	Al Qurayn	Al Qurayn	Al Qurayn,alqryn,القرين	29.20105	48.07865	A	ADM2	KW		09	12216425			0		40	Asia/Kuwait	2021-02-11

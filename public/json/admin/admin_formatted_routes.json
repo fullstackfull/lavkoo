@@ -2357,6 +2357,17 @@
         "type": "page"
     },
     {
+        "page_title": "address_abilities_title",
+        "page_title_value": "address_abilities_title",
+        "key": "YWRtaW4vYWRkcmVzcy1zeXN0ZW0vYWJpbGl0aWVz",
+        "uri": "admin/address-system/abilities",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/address/abilities",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "regions_of_the_addresses",
         "page_title_value": "regions_of_the_addresses",
         "key": "YWRtaW4vYWRkcmVzcy1zeXN0ZW0vcmVnaW9ucw==",

@@ -99,4 +99,75 @@
             }, 250);
         });
     });
+
+    // A country is chosen and its places are there; without this script the button beside it does it.
+    onStart('select[data-k-goes]', (choice) => choice.addEventListener('change', () => {
+        choice.form.querySelectorAll('input[name="under"], input[name="q"]').forEach((field) => { field.disabled = true; });
+        choice.form.submit();
+    }));
+
+    // Keeps the lines of a table whose words hold what was typed.
+    onStart('[data-k-sift]', (field) => {
+        const lines = [...document.querySelectorAll(`${field.dataset.kSift} [data-k-words]`)];
+        field.addEventListener('input', () => {
+            const typed = field.value.trim().toLowerCase();
+            lines.forEach((line) => { line.hidden = !line.dataset.kWords.includes(typed); });
+        });
+    });
+
+    // While a work goes on the page looks again, unless somebody is writing on it.
+    onStart('[data-k-again]', (part) => setInterval(() => {
+        const isWriting = [...document.querySelectorAll('input[type="file"], input[type="search"]')].some((field) => field.value !== '') || document.querySelector('details[open]');
+        if (!document.hidden && !isWriting) location.reload();
+    }, Number(part.dataset.kAgain) * 1000));
+
+    // Another place of the same country, found by any name; the field that is sent keeps its number.
+    onStart('[data-k-place]', (pick) => {
+        const field = pick.querySelector('input');
+        const words = field.cloneNode();
+        let asked = 0;
+        let waits;
+        field.type = 'hidden';
+        field.removeAttribute('id');
+        words.removeAttribute('name');
+        pick.append(words);
+        const close = () => pick.querySelector('ul')?.remove();
+        const offer = (places) => {
+            close();
+            const list = document.createElement('ul');
+            places.forEach((place) => {
+                const line = document.createElement('li');
+                const button = document.createElement('button');
+                const where = document.createElement('small');
+                button.type = 'button';
+                button.dir = 'auto';
+                button.textContent = place.name;
+                where.textContent = place.where;
+                button.append(where);
+                button.addEventListener('click', () => { field.value = place.id; words.value = place.name; words.setCustomValidity(''); close(); });
+                line.append(button);
+                list.append(line);
+            });
+            if (!places.length) {
+                const none = document.createElement('p');
+                none.textContent = pick.dataset.kNone;
+                list.append(none);
+            }
+            pick.append(list);
+        };
+        words.addEventListener('input', () => {
+            const typed = words.value.trim();
+            const mine = ++asked;
+            field.value = /^\d+$/.test(typed) ? typed : '';
+            words.setCustomValidity(field.value || !typed ? '' : pick.dataset.kNone);
+            clearTimeout(waits);
+            if (typed.length < 2 || field.value) { close(); return; }
+            waits = setTimeout(async () => {
+                const answer = await fetch(`${pick.dataset.kPlace}&q=${encodeURIComponent(typed)}`, { headers: { Accept: 'application/json' } });
+                if (answer.ok && mine === asked) offer(await answer.json());
+            }, 250);
+        });
+        document.addEventListener('click', (event) => { if (!pick.contains(event.target)) close(); });
+        pick.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
+    });
 })();
