@@ -11,5 +11,5 @@ class OdooCursor extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['scope_id' => 'integer', 'walk' => 'array', 'claimed_at' => 'datetime', 'finished_at' => 'datetime', 'swept_at' => 'datetime'];
+    protected $casts = ['scope_id' => 'integer', 'walk' => 'array', 'claimed_at' => 'datetime', 'finished_at' => 'datetime', 'swept_at' => 'datetime', 'hinted_at' => 'datetime'];
 }

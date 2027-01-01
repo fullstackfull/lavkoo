@@ -1,0 +1,104 @@
+// The shops and Odoo: two shores and the streams between them, the landing of a connection, the gates of a stream, what is tied to what.
+@import "../mixins";
+
+// ---- a state: a small knot on the thread, and its word
+.k-knot { --is: var(--p-muted); display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; line-height: 1.4; color: var(--p-text-2); white-space: nowrap;
+  i { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border: 1.5px solid var(--is); border-radius: 50%; color: var(--is); }
+  &.is-well { --is: var(--p-em); } &:is(.is-late, .is-waits_for_preview) { --is: var(--p-sand); } &.is-stopped { --is: var(--p-bad); color: var(--p-bad); } }
+
+// ---- the two shores
+.k-shores { display: grid; gap: 24px; margin-bottom: 30px; padding: clamp(20px, 3vw, 34px);
+  > header { h2 { margin: 0; font-size: clamp(20px, 1.1rem + .6vw, 27px); font-weight: 800; line-height: 1.4; color: var(--p-text); } p { max-width: 62ch; margin: 6px 0 0; color: var(--p-text-2); } }
+  > footer { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px; } }
+.k-shores__none { display: grid; justify-items: center; gap: 10px; text-align: center; p { margin: 0; color: var(--p-text-2); } }
+.k-shores__streams { display: grid; margin: 0; padding: 0; list-style: none;
+  li { --thread: var(--p-line-strong); margin: 0; border-top: 1px solid var(--p-line); &.is-well { --thread: var(--p-em); } &:is(.is-late, .is-waits_for_preview) { --thread: var(--p-sand); } &.is-stopped { --thread: var(--p-bad); } }
+  a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 1.3fr) minmax(0, 1fr); align-items: center; gap: 16px; min-height: 68px; padding: 12px 0; color: var(--p-text); text-decoration: none; &:hover b { text-decoration: underline; text-underline-offset: 4px; } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; border-radius: 10px; } } }
+.k-shores__here, .k-shores__there { min-width: 0; b { font-size: 15.5px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; } }
+.k-shores__here { display: flex; align-items: center; gap: 11px; > :first-child { flex: none; } }
+.k-shores__there { display: grid; justify-items: end; text-align: end; small { font-size: 13px; color: var(--p-muted); } }
+.k-shores__thread { display: flex; align-items: center; gap: 12px; > i { flex: 1; height: 2px; border-radius: 1px; background: var(--thread); } }
+.k-shores :is(li.is-off, li.is-waits_for_preview) .k-shores__thread > i, .k-shores.is-still .k-shores__thread > i { background: repeating-linear-gradient(90deg, var(--thread) 0 6px, transparent 6px 12px); }
+.k-shores:not(.is-still) li.is-well .k-shores__thread > i { background: linear-gradient(90deg, var(--thread) 40%, color-mix(in srgb, var(--thread) 30%, transparent) 50%, var(--thread) 60%) 0 0 / 200% 100%; animation: k-shores-runs 3.2s linear infinite; }
+@keyframes k-shores-runs { to { background-position: -200% 0; } }
+.k-shores__moved { display: grid; gap: 10px; max-width: 56ch; p { display: flex; gap: 9px; margin: 0; color: var(--p-text); > svg { flex: none; margin-top: 3px; color: var(--p-bad); } } .k-btn { justify-self: start; } }
+
+// ---- what is stopped
+.k-halts { display: grid; margin: 0; padding: 0; list-style: none;
+  li { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(220px, auto); align-items: start; gap: 12px 14px; margin: 0; padding: 16px 0; border-top: 1px solid var(--p-line); > svg { margin-top: 3px; color: var(--p-bad); } p { margin: 2px 0; color: var(--p-text-2); } small { color: var(--p-muted); } }
+  form { display: grid; gap: 8px; .k-btn { justify-self: start; } } }
+.k-halt-all { display: grid; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--p-line); .k-field { margin: 0; } }
+.k-halt-all ~ h3 { margin: 20px 0 6px; font-size: 16px; font-weight: 800; color: var(--p-text); }
+.k-halt-one { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 10px; padding: 10px 0; .k-field { margin: 0; } }
+
+// ---- the connections, each at its berth
+.k-berths { display: grid; margin: 0; padding: 0; list-style: none;
+  li { --rope: var(--p-shelf); margin: 0; border-top: 1px solid var(--p-line); &.is-well { --rope: var(--p-em); } &.is-held { --rope: var(--p-bad); } }
+  a { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, .8fr) minmax(0, 1.6fr); align-items: center; gap: 6px 18px; min-height: 60px; padding: 12px 14px; border-inline-start: 3px solid var(--rope); color: var(--p-text); text-decoration: none; transition: background-color var(--p-fast); &:hover { background: var(--p-fill); } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: -2px; } }
+  b { overflow-wrap: anywhere; } span { overflow-wrap: anywhere; color: var(--p-text-2); } small { font-size: 13.5px; color: var(--p-muted); } em { font-style: normal; font-size: 14px; color: var(--p-text-2); } .is-held em { color: var(--p-bad); font-weight: 600; } }
+
+// ---- the landing of a connection
+.k-landing { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; margin-bottom: 26px; padding: clamp(20px, 3vw, 32px); h2 { margin: 0 0 18px; font-size: clamp(20px, 1.1rem + .6vw, 27px); font-weight: 800; line-height: 1.4; color: var(--p-text); } }
+.k-landing__two { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); align-items: start; gap: 26px; > .k-sheet { display: grid; gap: 34px; min-width: 0; } form > .k-btn { margin-top: 14px; } }
+.k-landing__two .k-turned h3.is-plain { color: var(--p-text); }
+.k-landing__found { display: grid; gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; li { margin: 0; } span:not(.k-knot) { display: flex; align-items: center; gap: 7px; color: var(--p-text-2); } }
+.k-landing__doors { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+
+// ---- the gates of a stream
+.k-sluice { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); align-items: start; gap: 20px 30px; margin-bottom: 26px; padding: clamp(20px, 3vw, 32px); h2 { margin: 0; font-size: clamp(20px, 1.1rem + .6vw, 27px); font-weight: 800; line-height: 1.4; color: var(--p-text); } p { margin: 6px 0 0; color: var(--p-text-2); }
+  form { display: grid; gap: 10px; grid-column: 2; } }
+.k-gates { display: grid; }
+.k-gate { border-top: 1px solid var(--p-line); &:last-child { border-bottom: 1px solid var(--p-line); }
+  > summary { display: grid; grid-template-columns: 54px minmax(160px, 1fr) auto minmax(0, 1.3fr) auto; align-items: center; gap: 6px 18px; min-height: 68px; padding: 10px 8px; cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } &:hover { background: var(--p-fill); } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: -2px; } > svg { color: var(--p-muted); transition: rotate var(--p-base); } }
+  &[open] > summary > svg { rotate: 180deg; } }
+// Two threads, the shop's above and Odoo's below: the one that runs is drawn whole.
+.k-gate__way { display: grid; gap: 7px; i { height: 3px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--p-line-strong) 0 4px, transparent 4px 9px); } i:first-child { margin-inline-end: 12px; } i:last-child { margin-inline-start: 12px; }
+  &:is(.is-to_odoo, .is-both) i:first-child { background: var(--p-em); } &:is(.is-from_odoo, .is-both) i:last-child { background: var(--p-sand); } }
+.k-gate__name { display: grid; b { font-size: 16px; font-weight: 700; color: var(--p-text); } small { font-size: 13.5px; color: var(--p-muted); } }
+.k-gate__facts { display: flex; flex-wrap: wrap; gap: 2px 16px; min-width: 0; font-size: 13.5px; color: var(--p-text-2); a { font-weight: 700; color: var(--p-link); } }
+.k-gate__open { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 30px; padding: 14px 8px 30px; > form { display: grid; align-content: start; gap: 18px; min-width: 0; > .k-btn { justify-self: start; } } h3 { margin: 0 0 10px; font-size: 15.5px; font-weight: 800; color: var(--p-text); } aside { min-width: 0; p { color: var(--p-text-2); } } }
+.k-gate__own { margin: 0; padding: 0; border: 0; legend { font-size: 14.5px; font-weight: 700; color: var(--p-text); } label { display: flex; align-items: center; gap: 10px; min-height: 44px; } }
+.k-gate__fields { > summary { min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--p-link); cursor: pointer; } > p { font-size: 14px; color: var(--p-muted); } }
+.k-gate__field { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.k-gate__able { display: grid; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; } code { overflow-wrap: anywhere; } small { flex-basis: 100%; color: var(--p-muted); } }
+.k-gate__would { margin: 0 0 12px; div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--p-line); } dt { font-weight: 500; color: var(--p-text-2); } dd { margin: 0; font-size: 17px; font-weight: 700; color: var(--p-text); } }
+.k-gate__do { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+
+// ---- what is which
+.k-knots-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px 24px; margin-bottom: 24px; padding: clamp(20px, 3vw, 32px); h2 { margin: 0; font-size: clamp(20px, 1.1rem + .6vw, 27px); font-weight: 800; line-height: 1.4; color: var(--p-text); } p { margin: 6px 0 0; color: var(--p-text-2); }
+  form { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; gap: 12px; label { display: grid; gap: 6px; margin: 0; min-width: 0; font-size: 13.5px; color: var(--p-text-2); } } }
+.k-knots { margin-bottom: 34px;
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { --thread: var(--p-line-strong); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(150px, .8fr) minmax(0, 1fr); align-items: center; gap: 10px 18px; margin: 0; padding: 14px 0; border-top: 1px solid var(--p-line); &.is-certain { --thread: var(--p-em); } } }
+.k-knots__ours { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; cursor: pointer; > input { width: 20px; height: 20px; flex: none; accent-color: var(--p-em); } > span { display: grid; min-width: 0; } b { overflow-wrap: anywhere; color: var(--p-text); } small { color: var(--p-muted); } }
+.k-knots__why { display: grid; gap: 6px; text-align: center; i { height: 2px; background: repeating-linear-gradient(90deg, var(--thread) 0 6px, transparent 6px 12px); } .is-certain & i { background: var(--thread); } em { font-style: normal; font-size: 13.5px; color: var(--p-text-2); } }
+.k-knots__theirs { display: grid; grid-template-columns: auto minmax(90px, 130px); align-items: center; gap: 4px 10px; margin: 0; b { grid-column: 1 / -1; overflow-wrap: anywhere; color: var(--p-text); } span { font-size: 13.5px; color: var(--p-muted); } }
+.k-knots__do { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid var(--p-line-strong); background: var(--p-canvas); p { margin: 0; color: var(--p-text-2); } }
+.k-pairs { margin: 0 0 18px; padding: 0; list-style: none; li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; padding: 10px 0; border-top: 1px solid var(--p-line); > svg { color: var(--p-em); } > small { margin-inline-start: auto; color: var(--p-muted); } } summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; color: var(--p-link); cursor: pointer; } details form { display: flex; gap: 8px; } }
+
+.k-leaflet__do input[type="number"] { min-width: 150px; }
+
+// ---- two values on one scale
+.k-scales.k-leaflet__do { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; form { display: grid; align-content: start; gap: 8px; padding-top: 12px; border-top: 3px solid var(--p-sand); } form + form { border-top-color: var(--p-em); } p { margin: 0; overflow-wrap: anywhere; font-size: 16px; color: var(--p-text); } .k-btn { justify-self: start; } }
+
+.k-gate, .k-pairs, .k-leaflet, .k-turned { code { color: inherit; } }
+
+// ---- the trail
+.k-diary { display: grid; gap: 28px; h2 { margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--p-text); } p { margin: 2px 0; } summary { min-height: 44px; display: inline-flex; align-items: center; color: var(--p-link); cursor: pointer; } dl { margin: 0; text-align: left; } dd { margin: 0 0 8px; overflow-wrap: anywhere; } dt { font-size: 13px; color: var(--p-muted); } ins { text-decoration: none; font-weight: 600; } del { color: var(--p-muted); } }
+.k-diary__ask { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; .form-select { width: min(100%, 360px); } }
+
+@media (max-width: 991px) {
+  .k-landing__two, .k-gate__open, .k-sluice { grid-template-columns: minmax(0, 1fr); }
+  .k-sluice form { grid-column: 1; }
+  .k-gate > summary { grid-template-columns: 40px minmax(0, 1fr) auto; > .k-knot { grid-column: 2; } .k-gate__facts { grid-column: 2 / -1; } > svg { grid-area: 1 / 3; } }
+  .k-knots-head form { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 699px) {
+  .k-shores__streams a { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .k-shores__there { justify-items: start; text-align: start; }
+  .k-halts li { grid-template-columns: auto minmax(0, 1fr); form { grid-column: 1 / -1; } }
+  .k-halt-one, .k-berths a, .k-landing, .k-knots li, .k-gate__field, .k-scales.k-leaflet__do { grid-template-columns: minmax(0, 1fr); }
+  .k-knots__why i { display: none; } .k-knots__why { text-align: start; }
+  .k-landing > svg, .k-landing > .k-scene { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .k-shores li.is-well .k-shores__thread > i { animation: none !important; } }

@@ -28,6 +28,7 @@ trait OpensOdooScopes
     protected function buildOdooEngine(bool $isOn = true): void
     {
         (require database_path('migrations/2027_07_01_100000_create_the_odoo_engine.php'))->up();
+        (require database_path('migrations/2027_07_01_100100_hear_a_hint_of_odoo_and_keep_what_a_preview_found.php'))->up();
         Installation::forget();
         config(['odoo.enabled' => true, 'odoo.external_writes_enabled' => true, 'odoo.rate_limits.default.max' => 100000]);
         app(Installation::class)->rowOrNew()->update(['is_on' => $isOn]);

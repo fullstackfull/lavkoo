@@ -95,6 +95,7 @@ final class WholeShop
         $this->letPeopleIn();
         $this->takeOrders();
         $this->writeDownWhoIsWho();
+        $this->tieTheShopToOdoo();
         $this->putSomethingInEveryOtherTable();
         Cache::flush();
 
@@ -541,6 +542,29 @@ final class WholeShop
         $this->row('profile_commission_movements', self::SHOP, ['line_id' => 1, 'kind' => 'written', 'reference_type' => 'order', 'reference_id' => self::CUSTOMERS_ORDER]);
         $this->row('profile_ledger_entries', self::SHOP, ['id' => 1, 'profile_id' => 1, 'legal_entity_id' => 0, 'type' => 'commission', 'reference_type' => 'movement', 'reference_id' => 1]);
         $this->row('profile_statements', self::SHOP, ['profile_id' => 1, 'legal_entity_id' => 0, 'after_entry_id' => 0, 'until_entry_id' => 1, 'status' => 'draft', 'open_key' => null]);
+    }
+
+    /** One stream to a company in Odoo that is shut, in an installation that has not switched the engine on, with something in each of its books. */
+    private function tieTheShopToOdoo(): void
+    {
+        $ofTheOrder = ['local_type' => 'order', 'local_id' => (string) self::CUSTOMERS_ORDER, 'local_line' => '', 'local_version' => '1'];
+        $ofTheProduct = ['local_type' => 'product', 'local_id' => (string) self::PRODUCT, 'local_line' => ''];
+
+        $this->row('odoo_installations', self::PLATFORM, ['id' => 1, 'is_on' => 0]);
+        $this->row('odoo_databases', self::PLATFORM, ['id' => 1, 'basis' => 'uuid']);
+        $this->row('odoo_connections', self::PLATFORM, ['account_id' => 1, 'database_id' => 1, 'found' => []]);
+        $this->row('odoo_shapes', self::PLATFORM, ['account_id' => 1, 'model' => 'sale.order', 'is_there' => 1, 'fields' => []]);
+        $this->row('odoo_scopes', self::PLATFORM, ['id' => 1, 'account_id' => 1, 'database_id' => 1, 'company_id' => 1, 'legal_entity_id' => null, 'storefront_country' => '', 'channel' => '', 'is_open' => 0]);
+        $this->row('odoo_policies', self::PLATFORM, ['scope_id' => 1, 'domain' => 'sales', 'direction' => 'off', 'decides' => 'ask', 'fields' => [], 'operations' => [], 'settings' => [], 'preview' => null]);
+        $this->row('odoo_stops', self::PLATFORM, ['level' => 'domain', 'of' => 'prices']);
+        $this->row('odoo_links', self::PLATFORM, ['scope_id' => 1, 'model' => 'product.product', 'remote_id' => 1, ...$ofTheProduct]);
+        $this->row('odoo_events', self::CUSTOMER, ['id' => 1, 'scope_id' => 1, 'domain' => 'sales', 'storefront_country' => null, 'legal_entity_id' => null, 'channel' => '', 'state' => 'held', ...$ofTheOrder]);
+        $this->row('odoo_writes', self::CUSTOMER, ['scope_id' => 1, 'event_id' => 1, 'domain' => 'sales', 'model' => 'sale.order', 'on_id' => null, 'remote_id' => null, 'state' => 'unknown', ...$ofTheOrder]);
+        $this->row('odoo_heard', self::PLATFORM, ['scope_id' => 1, 'domain' => 'partners', 'model' => 'res.partner', 'remote_id' => 1, 'state' => 'needs_person', 'result' => 'needs_tying']);
+        $this->row('odoo_cursors', self::PLATFORM, ['scope_id' => 1, 'domain' => 'partners', 'model' => 'res.partner']);
+        $this->row('odoo_conflicts', self::PLATFORM, ['scope_id' => 1, 'domain' => 'catalogue', 'model' => 'product.product', 'remote_id' => 1, 'state' => 'open', ...$ofTheProduct]);
+        $this->row('odoo_approvals', self::CUSTOMER, ['scope_id' => 1, 'state' => 'asked', ...$ofTheOrder]);
+        $this->row('odoo_trail', self::PLATFORM, ['scope_id' => 1, 'what' => 'scope_added', 'before' => null, 'after' => []]);
     }
 
     private function putSomethingInEveryOtherTable(): void

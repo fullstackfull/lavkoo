@@ -10,10 +10,10 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 
 | Decision | Kinds | Meaning |
 |---|---|---|
-| makes a document | 26 | One document in Odoo, tied first to what is there already. |
-| ties to a document | 15 | It belongs to a document another event makes, or that Odoo or the bank has. None is made. |
-| matched only | 11 | Shown and compared. It books nothing. |
-| held | 30 | Nothing is told until the reason is settled. It is shown as open. |
+| makes a document | 30 | One document in Odoo, tied first to what is there already. |
+| ties to a document | 17 | It belongs to a document another event makes, or that Odoo or the bank has. None is made. |
+| matched only | 17 | Shown and compared. It books nothing. |
+| held | 36 | Nothing is told until the reason is settled. It is shown as open. |
 
 ## The events
 
@@ -23,11 +23,20 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 |---|---|---|---|---|---|---|---|---|
 | `carrier.cash_handed_over` | `courier_cash_statements` | ties to a document | `account.bank.statement.line` | Cash an outside courier collected at the door and handed over, less its fee. It empties the clearing account of the courier. The payment of each order is `payment.cash_on_delivery` already. | the companies of the orders in it | of the statement | the day it was paid out | a corrected statement |
 | `channel.fee` | `operational_cost_entries` | ties to a document | `account.move` | A fee of the marketplace. The draft entries of costs that stand tell it today; the settlement ties to them and books no fee twice. | the company the account of the channel is set to | of the statement | `occurred_at` | an adjustment of the marketplace |
-| `channel.payout_received` | `sales_channel_events` | ties to a document | `account.bank.statement.line` | A transfer of a marketplace, a gateway or a carrier reaching the bank. It empties the clearing account of whoever held the money and is no income. | the company the account of the channel is set to | of the statement | the day of the bank | the bank |
+| `channel.payout_received` | `channel_bank_uses` | ties to a document | `account.bank.statement.line` | What the bank shows of a payout of a marketplace, a gateway or a carrier. It is no income. Its line is in Odoo already, and a second one is never written, because Odoo books it at once. | the company of the source of the statement | of the statement; what the bank shows is in the currency of its account, with the rate and its day kept | the day the bank booked it | the line of the bank that undoes it |
 | `channel.refund` | `external_order_mappings` | makes a document | `account.move` | What the marketplace gave its customer back (`refunded_total`). The shop pays nothing itself: the next settlement is lower. | the company the account of the channel is set to | of the statement | the day the marketplace states | an adjustment of the marketplace |
 | `channel.sale` | `external_order_mappings` | makes a document | `account.move` | A sale on a marketplace. One sale, also when an internal order (`payment_method = marketplace_prepaid`) was made to ship it: `invoice.order_sale` leaves those orders out. Per order or summed by settlement is a setting of the scope. | the company the account of the channel is set to | of the statement | the day of the order; tax by the tax decision | `channel.refund` |
 | `channel.statement_line` | `operational_cost_invoices` | matched only | nothing | A line of a statement (`kind = marketplace_statement`). It proves sales, refunds, fees and holds that have events of their own, and is no event beside them. A line that belongs to nothing waits for a person. | the company the account of the channel is set to | of the statement | the period of the statement | a corrected statement |
 | `gateway.fee` | `operational_cost_entries` | ties to a document | `account.move` | What a gateway kept. The draft entries of costs that stand tell it; the settlement of the gateway ties to them. | the company the account of the channel is set to | of the statement | the day of the payment, or of the statement | the statement |
+| `settlement.aside` | `channel_statement_lines` | held | nothing | Nobody has said yet what it is. | the company of the source of the statement | of the statement; what the bank shows is in the currency of its account, with the rate and its day kept | the day of the line | a line with the other sign in a later statement; a statement taken by mistake is taken back whole |
+| `settlement.bank_fee` | `channel_bank_uses` | held | `account.move` | It is booked while the line of the bank is reconciled in Odoo. Its account is a choice of the accountant. | the company of the source of the statement | of the statement; what the bank shows is in the currency of its account, with the rate and its day kept | the day the bank booked it | the line of the bank that undoes it |
+| `settlement.discount` | `channel_statement_lines` | matched only | nothing | A discount changes what is owed and is no fee; who pays it is written beside it. | the company of the source of the statement | of the statement; what the bank shows is in the currency of its account, with the rate and its day kept | the day of the line | a line with the other sign in a later statement; a statement taken by mistake is taken back whole |
+| `settlement.exchange_difference` | `channel_bank_uses` | held | `account.move` | Odoo works out its own when it reconciles. The one here is shown and not written. | the company of the source of the statement | of the statement; what the bank shows is in the currency of its account, with the rate and its day kept | the day the bank booked it | the line of the bank that undoes it |
+| `settlement.fee_tax` | `channel_statement_lines` | held | `account.move` | Whether the tax of a fee is claimed back is a decision of tax. Without a tax chosen for it no bill is written. | the company of the source of the statement | of the statement; what the bank shows is in the currency of its account, with the rate and its day kept | the day of the line | a line with the other sign in a later statement; a statement taken by mistake is taken back whole |
+| `settlement.fees` | `channel_statement_lines` | makes a document | `account.move` | A draft bill of the channel, only where it was chosen, and never where the ledger of the costs holds the same fees and posts them (`channel.fee`). | the company of the source of the statement | of the statement; what the bank shows is in the currency of its account, with the rate and its day kept | the day of the line | a line with the other sign in a later statement; a statement taken by mistake is taken back whole |
+| `settlement.held` | `channel_statement_lines` | matched only | nothing | It is still owed to the shop: no fee and no loss. | the company of the source of the statement | of the statement; what the bank shows is in the currency of its account, with the rate and its day kept | the day of the line | a line with the other sign in a later statement; a statement taken by mistake is taken back whole |
+| `settlement.payout` | `channel_payouts` | matched only | nothing | An announcement is a claim and not money. | the company of the source of the statement | of the statement; what the bank shows is in the currency of its account, with the rate and its day kept | the day it was announced | the payout is ended |
+| `settlement.tax_withheld` | `channel_statement_lines` | held | nothing | What the channel paid to the tax office in the name of the shop waits for its accountant. | the company of the source of the statement | of the statement; what the bank shows is in the currency of its account, with the rate and its day kept | the day of the line | a line with the other sign in a later statement; a statement taken by mistake is taken back whole |
 
 ### documents
 
@@ -94,8 +103,17 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 
 | Event | One source here | Decision | In Odoo | Why, and what keeps it from being counted twice | Company | Currency | Days | Taken back by |
 |---|---|---|---|---|---|---|---|---|
-| `expense.cost_of_an_order` | `operational_cost_entries` | makes a document | `account.move` | Picking, packing, storage, delivery and the like, from `OperationalCosts`. The draft entries that stand (`PKSA-COST-…`) stay the one way they are told. A bill for the same service replaces the estimate and is not told beside it. | the company of the scope | `operational_cost_entries.base_currency` | `period_date` | the entry that supersedes it |
-| `expense.service_bill` | `operational_cost_invoices` | makes a document | `account.move` | A bill of kind `service`. One `in_invoice` per provider and number; the costs it covers become what it says. | the company of the scope | `operational_cost_invoices.currency` | `invoice_date` | a credit note of the provider |
+| `expense.bank_deduction` | `shop_expenses` | ties to a document | `account.move` | The bank statement of Odoo holds the entry already; the expense is tied to it. | the company of `shop_expenses.country` | `shop_expenses.currency` | the day of the bank | the bank |
+| `expense.between_companies` | `shop_expense_shares` | held | nothing | Two companies settle by papers the accountants make. Which papers is a question of policy, so the shop keeps their numbers and makes none. | the company of `shop_expenses.country` | `shop_expenses.currency` | the day the papers were made | the accountants |
+| `expense.bill` | `shop_expenses` | makes a document | `account.move` | One bill for one approved expense, found by the mark of the shop before a second is made. | the company of `shop_expenses.country` | `shop_expenses.currency` | `issued_on` of the paper, `served_on` for the books, `due_on` | `expense.credit_note` |
+| `expense.cost_of_an_order` | `operational_cost_entries` | makes a document | `account.move` | Picking, packing, storage, delivery and the like, from `OperationalCosts`. The draft entries that stand (`PKSA-COST-…`) stay the one way they are told; this part tells none. A bill for the same service replaces the estimate and is not told beside it. | the company of the scope | `operational_cost_entries.base_currency` | `period_date` | the entry that supersedes it |
+| `expense.credit_note` | `shop_expenses` | makes a document | `account.move` | A paper of its own that takes back; the first bill is not changed. | the company of `shop_expenses.country` | `shop_expenses.currency` | `issued_on` of the paper, `served_on` for the books, `due_on` | a new bill |
+| `expense.employee` | `shop_expenses` | makes a document | `hr.expense` | What an employee paid is owed to the employee; no supplier bill is made beside it. | the company of `shop_expenses.country` | `shop_expenses.currency` | `issued_on` | the refusal in Odoo before it is posted, an approved reversal after |
+| `expense.further_paper` | `shop_expenses` | matched only | nothing | A card slip, a statement and a bill of one fee are three papers of one expense. | the company of `shop_expenses.country` | `shop_expenses.currency` | `issued_on` | nothing: it moves no money of its own |
+| `expense.payment` | `shop_expense_payments` | matched only | nothing | The payment is entered from the bank statement in Odoo. Entering it from here too would pay the bill twice in the books. | the company of `shop_expenses.country` | `shop_expense_payments.currency` | `paid_on` | the bank |
+| `expense.repayment` | `shop_expense_payments` | matched only | nothing | It closes what is owed to the employee and is no expense. | the company of `shop_expenses.country` | `shop_expense_payments.currency` | `paid_on` | the bank |
+| `expense.service_bill` | `operational_cost_invoices` | makes a document | `account.move` | A bill of kind `service`. One `in_invoice` per provider and number; the costs it covers become what it says. This part tells none; an expense written for the same paper names it in `cost_invoice_id`. | the company of the scope | `operational_cost_invoices.currency` | `invoice_date` | a credit note of the provider |
+| `expense.transfer` | `shop_expenses` | ties to a document | `account.move` | Money between two accounts of one company, or an advance, is no cost; its bank entry stands in Odoo. | the company of `shop_expenses.country` | `shop_expenses.currency` | the day of the bank | the bank |
 
 ### purchases
 
@@ -137,6 +155,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 - `auction.commission`: What the owner of the article pays the platform, once for each article. A second payment is kept as `paid_again` and is money to give back, not income. The add-on is not in this repository, so its rules cannot be read and nothing is told.
 - `auction.entry_fee`: What a bidder pays to take part. Whether it is earned or goes back to those who lose is not known here. The add-on is not in this repository, so its rules cannot be read and nothing is told.
 - `dropship.supplier_cost`: `provider_cost`: what whoever sends the goods straight to the customer says it costs. It is a claim until their bill comes and is then told as `purchase.supplier_bill`, never beside it.
+- `expense.between_companies`: Two companies settle by papers the accountants make. Which papers is a question of policy, so the shop keeps their numbers and makes none.
 - `invoice.sale_of_a_seller`: An order whose goods belong to a seller of the marketplace (`seller_is = seller`). Whether the company sells it or only takes a commission is a matter of the contract and of accounting policy. Until the policy of the scope says principal or agent, no invoice is made of it.
 - `payment.offline_transfer`: What the customer says they sent is a claim. Even when a person marked the order paid, the bank line is the proof: the payment is tied to `account.bank.statement.line`, and is registered without one only by an approval.
 - `payment.without_an_order`: Money a gateway took and no order stands against, or a second payment of one order. It is the money of the customer and no revenue. It waits until an order stands against it or a person gives it back.
@@ -154,6 +173,11 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 - `seller.fee_or_adjustment`: `shipping_fee`, `penalty`, `bonus` and `manual_adjustment`. The first three have a name and no writer today. An adjustment that only lets a payout go again (`payout_release`, `payout_failed`) is not told at all, any other waits for a person who names it.
 - `seller.free_delivery_share`: `free_shipping_over_order_amount`: who bore the delivery the customer did not pay. It moves the wallets and has no entry in the ledger, so the ledger does not hold all that is owed. It waits for the owner to say which of the two books decides.
 - `seller.refund`: `refund`: the seller gives the earning of returned goods back. It is in the settlement with the earnings and follows their decision.
+- `settlement.aside`: Nobody has said yet what it is.
+- `settlement.bank_fee`: It is booked while the line of the bank is reconciled in Odoo. Its account is a choice of the accountant.
+- `settlement.exchange_difference`: Odoo works out its own when it reconciles. The one here is shown and not written.
+- `settlement.fee_tax`: Whether the tax of a fee is claimed back is a decision of tax. Without a tax chosen for it no bill is written.
+- `settlement.tax_withheld`: What the channel paid to the tax office in the name of the shop waits for its accountant.
 - `stock.cost_of_goods_sold`: The cost of what left. Odoo books it by itself when the stock is valued automatically, and the present draft entries of costs book it too: one of the two, chosen in the scope and never both. Until it is chosen, the present way stays.
 - `stock.value_lost_or_found`: Counting differences, damage and expiry. The shop records pieces and no value. Odoo values an adjustment itself, so an entry from here would be the second.
 - `tax.import`: Duty and tax at the border come with the bill of the carrier or the customs. Until that bill is there, the amount is an estimate.
@@ -228,6 +252,10 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `auction_commission_payments` | `auction.commission` |
 | `auction_products` | `auction.commission` |
 | `bnpl_payment_attempts` | `payment.authorised`, `payment.pay_later_captured` |
+| `channel_bank_lines` | `channel.payout_received`, `settlement.bank_fee` |
+| `channel_payout_parts` | `settlement.payout` |
+| `channel_statement_lines` | `channel.sale`, `channel.refund` |
+| `channel_statements` | `settlement.fees`, `settlement.held` |
 | `coupon_redemptions` | `invoice.order_sale` |
 | `coupons` | `invoice.order_sale` |
 | `courier_cash_lines` | `carrier.cash_handed_over` |
@@ -264,7 +292,9 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `purchase_order_items` | `purchase.order` |
 | `referral_customers` | `promotion.referral_discount`, `promotion.referral_reward` |
 | `refund_transactions` | `refund.by_the_desk`, `seller.refund` |
+| `sales_channel_events` | `channel.payout_received` |
 | `seller_wallets` | `seller.earning`, `seller.commission`, `seller.payout`, `seller.cash_kept_by_the_shop` |
+| `shop_expense_lines` | `expense.bill`, `expense.credit_note` |
 | `transactions` | `seller.discount_share`, `seller.free_delivery_share`, `promotion.referral_discount` |
 | `users` | `wallet.top_up`, `wallet.spent`, `points.earned` |
 | `vendor_payout_requests` | `seller.payout` |
@@ -328,6 +358,9 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `shipping_methods` | A price or a rate offered. What was charged stands in the order. |
 | `shipping_rule_drafts` | A price or a rate offered. What was charged stands in the order. |
 | `shipping_zones` | A price or a rate offered. What was charged stands in the order. |
+| `shop_expense_budgets` | What may be spent. A plan. |
+| `shop_expense_contracts` | What a draft of the next period begins with. Nothing is owed until a paper is approved. |
+| `shop_expense_rules` | From which amount on whose approval is needed. |
 | `stock_clearance_products` | A price or a rate offered. What was charged stands in the order. |
 | `stock_clearance_setups` | A price or a rate offered. What was charged stands in the order. |
 | `taxes` | A rule. What it came to stands where it was applied. |
