@@ -70,7 +70,7 @@ Odoo 17, 18 and 19 post the entry of a bank statement line when the line is made
 
 ## Decisions
 
-- Carriers are a matching kind of their own (`carrier_settlements`).
+- Gateways and carriers are matching kinds of their own (`gateway_settlements`, `carrier_settlements`), one row for each statement.
 - The tax of fees is shown and not handed to the cost ledger.
 - A bill is refused while a product or a tax is not chosen, rather than sent in part.
 - A line that came from a file and from Odoo waits for a person.
@@ -82,7 +82,7 @@ Odoo 17, 18 and 19 post the entry of a bank statement line when the line is made
 One import, one store of lines and one bank stand here; what is particular to a gateway stands in the part Settlements of the payments.
 
 - Here: sources, files, statements, lines, payouts, the bank, and their pages.
-- There: tariffs, the expected net, the tie from a line to a payment, the rows `gateway_settlements`, the events `gateway_settlement.*`, and the real fee against its estimate in the costs. So a gateway's fees are neither handed to the costs nor billed from here.
+- There: tariffs, the expected net, the tie from a line to a payment, the rows `gateway_payments` (one for each payment), the events `gateway_settlement.*`, and the real fee against its estimate in the costs. So a gateway's fees are neither handed to the costs nor billed from here.
 - `HearsOfStatements`, tag `StatementBook::HEARERS`: told inside the transaction when a statement is taken, changed by a person, approved or taken back.
 - In a gateway's file `item_reference` is the reference of the gateway and `order_reference` ours.
 - `original_currency`, `original_amount` and `provider_rate` stand on the one line of a row that the customer paid or got back, and not on its fees. A column `transaction_amount` is the original only where a settled amount stands beside it.
