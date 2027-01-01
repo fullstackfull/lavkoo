@@ -67,7 +67,7 @@ class KeptByTheCompanyController extends WhoShipsController
         return AskingACompany::through(static function () use ($account, $goods): string {
             $read = $goods->propose($account);
 
-            return translate('products_in_its_list') . ': ' . number_format($read['listed']) . ' · ' . translate('new_matches_for_you_to_check') . ': ' . number_format($read['proposed']);
+            return sideBySide([translate('products_in_its_list') . ': ' . number_format($read['listed']), translate('new_matches_for_you_to_check') . ': ' . number_format($read['proposed'])]);
         });
     }
 

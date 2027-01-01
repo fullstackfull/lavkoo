@@ -135,6 +135,7 @@ final class MoneyGivenAnotherWay
                 before: ['record' => $record->name, 'way' => $record->way, 'amount' => $record->stored->toFloat()],
                 after: ['way' => WhatAnOrderGaveBack::DIGITALLY_PAID],
                 context: ['reason' => $judged->said->reason, 'payment_id' => $judged->paymentId, 'admin_id' => $judged->said->by],
+                country: DB::table('orders')->where('id', $record->orderId)->value('storefront_country'),
             );
         }
     }

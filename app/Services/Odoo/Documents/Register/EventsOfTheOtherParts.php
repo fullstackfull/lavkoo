@@ -39,6 +39,7 @@ final class EventsOfTheOtherParts implements DeclaresFinancialEvents, StatesFact
             'external_order_lines' => ['channel.sale'],
             'provider_fulfillment_items' => ['dropship.supplier_cost'],
             'delivery_syria_parcels' => ['carrier.cash_handed_over', 'expense.cost_of_an_order'],
+            'money_not_handed_over' => ['refund.by_the_desk', 'refund.after_a_cancellation', 'refund.of_an_edit'],
         ];
     }
 
