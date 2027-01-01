@@ -29510,7 +29510,6 @@ return [
 	'read_the_names_of_its_pickup_places' => 'Leer los nombres de los lugares de recogida',
 	'the_courier_was_asked_to_come' => 'Se pidió el mensajero',
 	'ask_how_it_stands' => 'Preguntar cómo está',
-	'call_it_off' => 'Anular la visita',
 	'pickup_state_asked' => 'Esperando a la empresa',
 	'pickup_state_made' => 'Confirmada',
 	'pickup_state_refused' => 'Rechazada',

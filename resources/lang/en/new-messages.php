@@ -32949,7 +32949,6 @@ return [
 	'read_the_names_of_its_pickup_places' => 'Read the names of the pickup places',
 	'the_courier_was_asked_to_come' => 'The courier was asked to come',
 	'ask_how_it_stands' => 'Ask how it stands',
-	'call_it_off' => 'Call it off',
 	'pickup_state_asked' => 'Waiting for the company',
 	'pickup_state_made' => 'Confirmed',
 	'pickup_state_refused' => 'Refused',
