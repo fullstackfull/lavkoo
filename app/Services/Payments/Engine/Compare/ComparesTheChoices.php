@@ -17,6 +17,7 @@ use App\Services\Payments\Engine\Move\MovePlan;
 use App\Services\Payments\Engine\Move\MovesAGateway;
 use App\Services\Payments\Engine\Move\OldSettings;
 use App\Services\Payments\Engine\Routing\OldWay;
+use App\Services\Payments\Engine\Routing\TheShopsOwnWays;
 use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontCurrency;
@@ -111,7 +112,7 @@ final class ComparesTheChoices
     /** @return array<string, WayToPay> */
     private function before(PaymentContext $context): array
     {
-        $known = $this->oldWay->gateways(context: $context);
+        $known = $this->oldWay->ways(context: $context);
         $judged = $this->oldWay->inTheMarket(market: $context->market, ask: fn (): array => $this->rules->judge(
             gateways: $known,
             amount: $context->amount,
@@ -127,7 +128,7 @@ final class ComparesTheChoices
         $accounts = $this->named(numbers: $numbers);
         $ways = [];
         foreach ($offered as $place => $gateway) {
-            $ways[$gateway] = $this->way($gateway, $place, $numbers[$gateway], $this->oldSettings->environment(gateway: $gateway), $context, $accounts);
+            $ways[$gateway] = $this->way($gateway, $place, $numbers[$gateway], $this->environmentBefore(gateway: $gateway), $context, $accounts);
         }
 
         return $ways;
@@ -156,6 +157,12 @@ final class ComparesTheChoices
             units: $this->units(gateway: $gateway, context: $context),
             merchant: $accounts->get($account),
         );
+    }
+
+    /** Cash, the wallet and a transfer by hand are neither test nor live. */
+    private function environmentBefore(string $gateway): string
+    {
+        return TheShopsOwnWays::kindOf($this->connectors->describe($gateway)) === null ? $this->oldSettings->environment(gateway: $gateway) : '';
     }
 
     private function units(string $gateway, PaymentContext $context): ?int

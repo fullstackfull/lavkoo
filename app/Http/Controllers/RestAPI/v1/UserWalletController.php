@@ -96,8 +96,7 @@ class UserWalletController extends Controller
     public function bonus_list(Request $request): JsonResponse
     {
         $addFundBonusCategories = AddFundBonusCategories::active()->inTheMoneyInForce()
-            ->whereDate('start_date_time', '<=', now())
-            ->whereDate('end_date_time', '>=', now())
+            ->ofToday()
             ->get();
         return response()->json(['bonus_list' => $addFundBonusCategories], 200);
     }

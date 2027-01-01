@@ -43,6 +43,7 @@ use App\Http\Controllers\Web\StorefrontChoiceController;
 use App\Http\Controllers\Web\DigitalProductDownloadController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\PageController;
+use App\Http\Controllers\Web\PaymentWaitingController;
 use App\Http\Controllers\Web\PageSourceReportController;
 use App\Http\Controllers\Web\ProductFeedController;
 use App\Http\Controllers\Web\ProductCompareController;
@@ -226,8 +227,8 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::get('checkout-payment', 'checkout_payment')->name('checkout-payment')->middleware('storefront.available');
         // POST, not GET: these two place orders. As GETs they were CSRF-exposed
         // and a link prefetch could create an order.
-        Route::post('checkout-complete', 'getCashOnDeliveryCheckoutComplete')->name('checkout-complete')->middleware(['storefront.sellable', 'storefront.method:cash_on_delivery']);
-        Route::post('offline-payment-checkout-complete', 'getOfflinePaymentCheckoutComplete')->name('offline-payment-checkout-complete')->middleware(['storefront.sellable', 'storefront.method:offline_payment']);
+        Route::post('checkout-complete', 'getCashOnDeliveryCheckoutComplete')->name('checkout-complete')->middleware(['storefront.sellable', 'storefront.method:cash_on_delivery', 'storefront.email']);
+        Route::post('offline-payment-checkout-complete', 'getOfflinePaymentCheckoutComplete')->name('offline-payment-checkout-complete')->middleware(['storefront.sellable', 'storefront.method:offline_payment', 'storefront.email']);
         Route::get('order-placed', 'order_placed')->name('order-placed');
         Route::get('order-placed-success', 'getOrderPlaceView')->name('order-placed-success');
         Route::get('shop-cart', 'shop_cart')->name('shop-cart')->middleware('storefront.available');
@@ -238,7 +239,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::post('digital-product-download-otp-verify', 'getDigitalProductDownloadOtpVerify')->name('digital-product-download-otp-verify')->middleware('throttle:10,1,digital-download-code');
         Route::post('digital-product-download-otp-reset', 'getDigitalProductDownloadOtpReset')->name('digital-product-download-otp-reset');
         Route::get('pay-offline-method-list', 'pay_offline_method_list')->name('pay-offline-method-list')->middleware('guestCheck');
-        Route::post('checkout-complete-wallet', 'checkout_complete_wallet')->name('checkout-complete-wallet')->middleware(['storefront.sellable', 'storefront.wallet']);
+        Route::post('checkout-complete-wallet', 'checkout_complete_wallet')->name('checkout-complete-wallet')->middleware(['storefront.sellable', 'storefront.wallet', 'storefront.email']);
 
         Route::post('subscription', 'subscription')->name('subscription')->middleware('throttle:10,1,subscription');
         // The all-vendors action, which already filters on shop_name. It used to point at a
@@ -555,8 +556,8 @@ Route::group(['namespace' => 'Customer', 'prefix' => 'customer', 'as' => 'custom
 
 Route::group(['namespace' => 'Customer', 'prefix' => 'customer', 'as' => 'customer.'], function () {
     Route::controller(PaymentController::class)->group(function () {
-        Route::post('web-payment-request', 'payment')->name('web-payment-request')->middleware(['storefront.sellable', 'storefront.method:digital_payment']);
-        Route::post('customer-add-fund-request', 'customer_add_to_fund_request')->name('add-fund-request')->middleware(['storefront.sellable', 'storefront.method:digital_payment']);
+        Route::post('web-payment-request', 'payment')->name('web-payment-request')->middleware(['storefront.sellable', 'storefront.method:digital_payment', 'storefront.email']);
+        Route::post('customer-add-fund-request', 'customer_add_to_fund_request')->name('add-fund-request')->middleware(['storefront.sellable', 'storefront.method:digital_payment', 'storefront.email']);
         Route::post('customer-order-edit-pay-amount', 'customerOrderEditPayDueAmount')->name('customer-order-edit-pay-amount');
     });
 });
@@ -565,6 +566,11 @@ Route::controller(PaymentController::class)->group(function () {
     Route::get('web-payment', 'web_payment_success')->name('web-payment-success');
     Route::get('payment-success', 'success')->name('payment-success');
     Route::get('payment-fail', 'fail')->name('payment-fail');
+});
+
+Route::controller(PaymentWaitingController::class)->middleware('throttle:60,1,payment-waiting')->group(function () {
+    Route::get('payment-waiting', 'show')->name('payment-waiting');
+    Route::get('payment-waiting/state', 'state')->name('payment-waiting.state');
 });
 
 // Paying later (D2-09), the same two pages for every provider. Outside the group of gateways below because those are this platform's own and give

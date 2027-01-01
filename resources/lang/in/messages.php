@@ -5977,7 +5977,7 @@ return [
 	"store_secondary_banner" => "द्वितीयक बैनर स्टोर करें",
 	"stores" => "भंडार",
 	"street_1,_street_2,_street_3,_street_4" => "गली 1, गली 2, गली 3, गली 4",
-	"stripe" => "धारी",
+	"stripe" => "Stripe",
 	"sub" => "उप",
 	"sub-title" => "उपशीर्षक",
 	"sub_Categories" => "उपश्रेणियाँ",

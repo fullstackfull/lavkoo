@@ -673,20 +673,7 @@ A name without a mark has no line in `.env.example`: the shop runs without it.
 
 ## `app/Http/Controllers/Payment_Methods/PaystackController.php`
 
-- `MERCHANT_EMAIL`
-- `PAYSTACK_PAYMENT_URL`
-- `PAYSTACK_PUBLIC_KEY`
 - `PAYSTACK_SECRET_KEY`
-
-## `app/Http/Controllers/Payment_Methods/PaytmController.php`
-
-- `PAYTM_MERCHANT_KEY`
-- `PAYTM_MERCHANT_MID`
-- `PAYTM_MERCHANT_WEBSITE`
-- `PAYTM_REFUND_URL`
-- `PAYTM_STATUS_QUERY_NEW_URL`
-- `PAYTM_STATUS_QUERY_URL`
-- `PAYTM_TXN_URL`
 
 ## `app/Http/Controllers/SharedController.php`
 

@@ -15,5 +15,7 @@ enum AttemptRaised: string
     case ANOTHER_REFERENCE = 'another_reference';
     case REFERENCE_SETTLED_ANOTHER = 'reference_settled_another';
     case AMOUNT_NOT_TOLD = 'amount_not_told';
+    case IN_REVIEW_AT_THE_GATEWAY = 'in_review_at_the_gateway';
+    case AFTER_A_PERSON_ENDED_IT = 'after_a_person_ended_it';
     case NOT_CARRIED_OUT = 'not_carried_out';
 }

@@ -26,7 +26,7 @@ use RuntimeException;
  *
  * Register it with `$this->connectors(new FakeConnector())` of {@see BuildsPaymentEngineWorld}.
  */
-final class FakeConnector implements PaymentConnector
+class FakeConnector implements PaymentConnector
 {
     public const KEY = 'fake_pay';
 

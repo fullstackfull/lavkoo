@@ -111,9 +111,6 @@ final class GatewaysThatStood implements DescribesGateways
         foreach (self::NAMES as $gateway) {
             yield $this->described(gateway: $gateway, standing: GatewayStanding::NAME_ONLY, limit: self::LIMIT_NAME_ONLY);
         }
-        yield new GatewayDescription(key: 'cash_on_delivery', words: 'cash_on_delivery', standing: GatewayStanding::MANUAL, methods: [PaymentMethodKind::CASH_ON_DELIVERY]);
-        yield new GatewayDescription(key: 'offline_payment', words: 'offline_payment', standing: GatewayStanding::MANUAL, methods: [PaymentMethodKind::MANUAL_TRANSFER]);
-        yield new GatewayDescription(key: 'pay_by_wallet', words: 'pay_by_wallet', standing: GatewayStanding::INTERNAL, methods: [PaymentMethodKind::SHOP_WALLET]);
     }
 
     private function onItsOwnController(string $gateway): GatewayDescription

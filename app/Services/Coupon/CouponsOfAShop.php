@@ -59,7 +59,7 @@ final class CouponsOfAShop
             ->whereIn('seller_id', ['0', $sellerId])
             ->whereNot(static fn (Builder $own): Builder => $own->where(self::whatMakesOneItsOwn(sellerId: $sellerId)))
             ->where('status', 1)
-            ->whereDate('expire_date', '>=', today())
+            ->tap(CouponsByTheirDays::notOver(...))
             ->latest('id')
             ->get();
     }

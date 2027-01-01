@@ -1,0 +1,79 @@
+{
+    "resources/views/admin-views/payment-settlements/account.blade.php": {
+        "name": "Account",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The statements of an account as one reckoning from opening to closing balance, held money set apart below it, and its rules by day"
+    },
+    "resources/views/admin-views/payment-settlements/accounts.blade.php": {
+        "name": "Accounts",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The merchant accounts as rows that say whether rules hold for them today and lead to what their statements come to"
+    },
+    "resources/views/admin-views/payment-settlements/differences.blade.php": {
+        "name": "Differences",
+        "kind": "page",
+        "forms": [
+            "admin.payment-settlements.differences.agree",
+            "admin.payment-settlements.differences.doubt",
+            "admin.payment-settlements.differences.explain",
+            "to its own address"
+        ],
+        "fields": 12,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each difference with its figures, age and person, the reason unfolding in its place and the second person's agreement beside it"
+    },
+    "resources/views/admin-views/payment-settlements/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What is expected, stated and received in large figures for each currency, then each payment as one line of four separate facts on a road: paid, transferred, in the bank, in Odoo"
+    },
+    "resources/views/admin-views/payment-settlements/profile.blade.php": {
+        "name": "Profile",
+        "kind": "page",
+        "windows": [
+            "approve-rules",
+            "close-books"
+        ],
+        "forms": [
+            "admin.payment-settlements.profiles.again",
+            "admin.payment-settlements.profiles.approve",
+            "admin.payment-settlements.profiles.close",
+            "admin.payment-settlements.profiles.end",
+            "admin.payment-settlements.profiles.propose",
+            "admin.payment-settlements.profiles.send-back",
+            "admin.payment-settlements.profiles.update"
+        ],
+        "fields": 29,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rules in the order a person agrees them: what they hold for, when the money comes, what the provider keeps with steps that are added in place, and where it is booked"
+    },
+    "resources/views/admin-views/payment-settlements/show.blade.php": {
+        "name": "Show",
+        "kind": "page",
+        "forms": [
+            "admin.payment-settlements.differences.agree",
+            "admin.payment-settlements.differences.doubt",
+            "admin.payment-settlements.differences.explain"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One payment read along its road, from the order through the attempt, the rules, the statement and the transfer to the bank and Odoo, in columns that are links both ways"
+    }
+}

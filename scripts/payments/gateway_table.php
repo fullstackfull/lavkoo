@@ -17,7 +17,7 @@ const ABILITIES = [
     'cancel' => 'cancels', 'refund' => 'gives back', 'partial_refund' => 'a part of it', 'read_refund' => 'refund asked', 'check_without_writing' => 'connection tested',
     'several_accounts' => 'accounts of companies',
 ];
-const BY_HAND = ['cash_on_delivery' => 'manual', 'offline_payment' => 'manual', 'pay_by_wallet' => 'internal'];
+const BY_HAND = ['cash_on_delivery' => 'manual', 'offline_payment' => 'manual', 'wallet' => 'internal'];
 
 $proofs = require __DIR__ . '/gateway_proofs.php';
 
