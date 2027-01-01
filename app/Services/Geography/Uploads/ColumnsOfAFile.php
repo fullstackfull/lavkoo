@@ -53,7 +53,7 @@ final class ColumnsOfAFile
         self::OUR_PARENT => ['ourparent', 'parentplaceid'],
         self::COUNTRY => ['countrycode', 'iso2', 'الدوله'],
         self::LEVEL => ['type', 'kind', 'المستوي', 'النوع'],
-        self::NAME => ['title', 'originalname', 'الاسم'],
+        self::NAME => ['title', 'originalname', 'الاسم', 'district', 'quarter', 'neighbourhood', 'الحي'],
         self::ARABIC => ['arabicname', 'namearabic', 'arname', 'ar', 'الاسمالعربي', 'الاسمبالعربيه'],
         self::ENGLISH => ['englishname', 'nameenglish', 'enname', 'en', 'latinname', 'الاسمالانجليزي', 'الاسمبالانجليزيه'],
         self::OTHERS => ['aliases', 'alternatenames', 'altnames', 'اسماءاخري'],
@@ -62,7 +62,7 @@ final class ColumnsOfAFile
         self::LATITUDE => ['lat', 'y', 'خطالعرض'],
         self::LONGITUDE => ['lon', 'lng', 'long', 'x', 'خطالطول'],
         self::POPULATION => ['pop', 'inhabitants', 'السكان'],
-        self::POSTCODES => ['postcode', 'postalcode', 'zip', 'zipcode', 'الرمزالبريدي'],
+        self::POSTCODES => ['postcode', 'postalcode', 'zip', 'zipcode', 'الرمزالبريدي', 'الرمز', 'رمز'],
         self::STATUS => ['state', 'active', 'الحاله'],
     ];
 

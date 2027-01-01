@@ -8,13 +8,15 @@
         "tables": 1,
         "fields": 7,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The first lines of the file as they stand in it, and under them one question for every meaning a column may have, already answered where the head says it."
     },
     "resources/views/admin-views/geography/compare.blade.php": {
         "name": "Compare",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Two versions side by side as four columns, new, changed, no longer named and the same, each with its figure and its first places."
     },
     "resources/views/admin-views/geography/country.blade.php": {
         "name": "Country",
@@ -28,7 +30,8 @@
         "fields": 6,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Each level of a country as a column under a line: how many, of how many where a source says so, and how many carry an Arabic name, an English name and a postcode. Under it its releases."
     },
     "resources/views/admin-views/geography/directory.blade.php": {
         "name": "Directory",
@@ -39,7 +42,8 @@
         ],
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A way down through a country as stops, its places under each other with both names, and beside them the place one stands in, with the door to add one there."
     },
     "resources/views/admin-views/geography/import.blade.php": {
         "name": "Import",
@@ -53,7 +57,8 @@
         "fields": 1,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The whole directory as one figure on a dark card with its two great deeds, the works at hand with their bar, and every country with what it holds and lacks; the near ones first."
     },
     "resources/views/admin-views/geography/place.blade.php": {
         "name": "Place",
@@ -63,6 +68,7 @@
         ],
         "fields": 16,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One place read from top to bottom: its names, what lies under it, where it comes from and its history. Beside it what hangs on it, and under that one folded deed for each change."
     }
 }

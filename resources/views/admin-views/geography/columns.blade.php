@@ -28,7 +28,7 @@
                     <x-k.field :label="translate('licence')" for="file-licence" name="licence" required :hint="translate('on_what_terms_you_may_use_it')" :error="$errors->first('licence') ?: null"><input class="form-control" id="file-licence" name="licence" value="{{ old('licence') }}" maxlength="80" required dir="auto"></x-k.field>
                     <x-k.field :label="translate('address_of_the_source')" for="file-url" name="url" :error="$errors->first('url') ?: null"><input class="form-control" id="file-url" type="url" name="url" value="{{ old('url') }}" maxlength="255" dir="ltr"></x-k.field>
                     <label class="k-ticked"><input class="form-check-input" type="checkbox" name="may_be_passed_on" value="1" @checked(old('may_be_passed_on'))><span>{{ translate('it_may_be_given_to_other_shops') }}</span></label>
-                    <x-k.button type="submit" variant="primary">{{ translate('read_the_file') }}</x-k.button>
+                    <p><x-k.button type="submit" variant="primary">{{ translate('read_the_file') }}</x-k.button></p>
                     <p class="k-note">{{ translate('nothing_changes_before_you_say_so') }}</p>
                 </aside>
             </div>
