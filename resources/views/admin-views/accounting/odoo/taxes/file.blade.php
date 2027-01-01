@@ -96,8 +96,7 @@
                     <x-k.part :title="translate('tax_answers')" :lead="translate('tax_answers_help')">
                         <x-k.line :label="translate('tax_answer_day')" for="day" :hint="translate('tax_answer_day_help')">
                             <select class="form-select" id="day" name="day">
-                                <option value="">{{ translate('tax_not_answered') }}</option>
-                                @foreach (\App\Services\Odoo\Taxes\TaxPolicies::DAYS as $day)<option value="{{ $day }}" @selected(($answers['day'] ?? null) === $day)>{{ TaxWords::say('tax_day_' . $day) }}</option>@endforeach
+                                @foreach (\App\Services\Odoo\Taxes\TaxPolicies::DAYS as $day)<option value="{{ $day }}" @selected($dayOfASale === $day)>{{ TaxWords::say('tax_day_' . $day) }}</option>@endforeach
                             </select>
                         </x-k.line>
                         <x-k.line :label="translate('tax_who_sells_and_pays')" :hint="translate('tax_who_sells_and_pays_help')">

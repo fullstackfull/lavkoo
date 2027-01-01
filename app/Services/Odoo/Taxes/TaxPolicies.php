@@ -7,7 +7,7 @@ use App\Services\AuditLogger;
 use App\Services\Odoo\Taxes\Who\TaxAnswers;
 use Illuminate\Support\Facades\DB;
 
-/** What a company answered about its own taxes and nobody may answer for it: on which day a sale is taxed. */
+/** What a company chose about its own taxes: on which day a sale is taxed. Until it chooses, the day of the order counts, as the owner decided. */
 class TaxPolicies
 {
     public const PLACED = 'placed';
@@ -19,9 +19,9 @@ class TaxPolicies
 
     private const SETTING = 'odoo_tax_policies';
 
-    public function dayOf(int $legalEntityId): ?string
+    public function dayOf(int $legalEntityId): string
     {
-        return $this->answer($legalEntityId, 'day', self::DAYS);
+        return $this->answer($legalEntityId, 'day', self::DAYS) ?? self::PLACED;
     }
 
     /** @return array<string, string> */

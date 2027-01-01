@@ -17,10 +17,11 @@ What a customer is charged does not change. `order_taxes` stays what it is; this
 | Report by registration, period and currency | built |
 | Settings for sending invoices to an authority | built as a rehearsal: it builds no official format and sends nothing |
 | Register of sources | built: 210 leads and 38 proposed rules, each rule with what a search returned of its page; **no page was opened** |
-| Supplier bills, fees, imports, customs, withholding, excise | decided by the same rules when asked; nobody asks yet (see "How another part uses it") |
+| Supplier bills and expenses | each line is asked about, with the country written for the supplier |
+| Imports, customs, withholding, excise | decided by the same rules when asked (see "How another part uses it") |
 | Periodic and profit taxes | figures for the accountant only, in the report |
 
-Not switched on in production. First step of the next session: the questions below, then the purchases part calls `TaxDesk::ask()` for its bills.
+Not switched on in production. First step of the next session: the questions below.
 
 ## Switches
 
@@ -104,7 +105,7 @@ Nothing asks for a release by its number: whether a model is there is asked of t
 
 ## A supplier's country, and a kind without a tax line
 
-**Where a supplier or a seller is** decides whether a tax is withheld from what they are paid. A person writes it: in the form of the supplier (Suppliers), or on the settings page of the shop of a seller. It is kept in `odoo_tax_party_seats`; `PartySeats::countryOf()` gives it to whoever asks, as the fact `from`. While it is missing, a service or a fee that is bought waits with the gap `party_country_missing`. Withholding is asked only when the country is known and is another one than that of the tax. Nobody asks with the country of a seller yet.
+**Where a supplier or a seller is** decides whether a tax is withheld from what they are paid. A person writes it: in the form of the supplier (Suppliers), or on the settings page of the shop of a seller. It is kept in `odoo_tax_party_seats`; `PartySeats::countryOf()` gives it to whoever asks, as the fact `from`. While it is missing, a service or a fee that is bought waits with the gap `party_country_missing`. Withholding is asked only when the country is known and is another one than that of the tax. The expenses and the bills of suppliers hand it over; an expense that names no supplier from the list has no place for a country, and its service waits until one is chosen. Nobody asks with the country of a seller yet.
 
 **No tax line in Odoo for a kind.** Exempt, zero-rated and out of scope have no rate, and some books in Odoo have no 0% tax for them. On the page of such a rule a person says so once: it counts for that set of books, for sales or for purchases, and for every rule of the kind (`odoo_tax_kinds_without_a_line`, `KindsWithoutALine`). Until it is said the document waits with `tax_not_tied`. A rule that was tied goes by its tie, and a kind with a rate always needs its tax. Whether a tax return needs the 0% line is a question for the accountant.
 
@@ -156,11 +157,13 @@ It checks taxes that were recorded and decides none; the decision is new.
 For the qualified accountant of each company, before anything is switched on:
 
 1. Which rules of the register are right, from which day, and for which goods?
-2. On which day is a sale taxed: when it is placed or when it is delivered? (`day`; not answered: not decided)
+2. On which day is a sale taxed? **Answered by the owner on 2027-01-01: the day of the order.** It counts for every company that has not chosen; the day of delivery can be chosen on the page of its file (`day`, `TaxPolicies`). A change counts for what is decided after it.
 3. Is the tax rounded by line or by document?
 4. Which part of the tax of purchases may be taken back?
 5. Payments abroad: what is withheld, on which account, with which certificate?
 6. Imports: who is the importer, and which paper gives the base of the customs?
+
+Whose amount goes into the document? **Answered by the owner on 2027-01-01: the amount of the shop.** It counts until Odoo is chosen for a country on the page of who sells and who pays (`TaxAnswers::sideOn()`).
 
 For the owner, all in the panel and none of them blocking the building: the selling company of each shop, who pays on each channel, and the goods of sellers.
 
@@ -173,7 +176,4 @@ For the owner, all in the panel and none of them blocking the building: the sell
 - `ScheduleDefinition`, after `odoo:hear`: `$schedule->command('odoo:taxes:decide')->dailyAt('04:10')->withoutOverlapping(60)->runInBackground()->when((bool) config('odoo.enabled'));`, with its row in `ScheduleInWords` and in the two lists of `tests/Feature/Queue`. Not put in from the provider: those lists read only the schedule of `ScheduleDefinition`, and the line would stand outside them.
 - `tests/Support/StaffExportInventory.php`: `OdooTaxReportController`, `admin/accounting/odoo/taxes/report/file`: the decisions of one company for a period, no data of a customer; settled by the company the employee was given.
 - `.github/workflows/ci.yml` (`paths` of a group and the strict-mode job) and `scripts/ci/gate-chunks.txt`: `tests/Feature/Odoo`, for all parts at once.
-- EXPENSES, `ExpenseTaxes::question()`: `facts: ['from' => $this->seats->countryOf(party: OdooTaxPartySeat::SUPPLIER, partyId: $expense->supplier_id)],` with `PartySeats $seats` in the constructor. Until then every service waits with "the country of the supplier is not written", also where it is written.
-- PURCHASES, `TaxesOfABill::questionsOf()`: the same fact beside `to`, with the supplier of the bill.
-- DOCUMENTS, `TheTaxOfAnInvoiceIsTheOneThatWasDecidedTest`: take out `$this->assertWaitsFor('tax_side_not_chosen');`, the line after it that saves `side`, and the import of `TaxPolicies`. The shop works the tax out until Odoo is chosen, as the owner decided, so no document waits for the side any more.
 - The menu, a fixed list in `resources/views/layouts/admin/partials/v2/_side-bar.blade.php`, after `costs-odoo`: `['costs-odoo-taxes', 'tax_file', 'admin.accounting.odoo.taxes.index', 'admin/accounting/odoo/taxes*'],`

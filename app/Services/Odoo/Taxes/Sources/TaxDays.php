@@ -6,7 +6,7 @@ use App\Services\Odoo\Taxes\TaxPolicies;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
-/** The day a sale is taxed on, in the time of its country, by the event the company chose. Not chosen, or not happened yet, is null. */
+/** The day a sale is taxed on, in the time of its country, by the event that counts for the company. Not happened yet is null. */
 class TaxDays
 {
     public function __construct(private readonly TaxPolicies $policies)
@@ -18,7 +18,6 @@ class TaxDays
         $moment = match ($this->policies->dayOf($legalEntityId)) {
             TaxPolicies::PLACED => $placedAt,
             TaxPolicies::DELIVERED => $deliveredAt,
-            default => null,
         };
 
         return $this->inTheTimeOf(country: $country, moment: $moment);

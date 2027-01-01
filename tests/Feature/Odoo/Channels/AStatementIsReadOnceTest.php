@@ -89,7 +89,7 @@ class AStatementIsReadOnceTest extends SettlementTestCase
         $this->take($source, self::A_WEEK);
         $lines = array_filter(explode("\n", self::A_WEEK));
         $mixed = $lines[0] . "\n" . implode("\n", array_reverse(array_slice($lines, 1))) . "\n";
-        $excel = tempnam(sys_get_temp_dir(), 'settlement') . '.xlsx';
+        $excel = sys_get_temp_dir() . '/settlement-' . bin2hex(random_bytes(8)) . '.xlsx';
         $writer = new Writer();
         $writer->openToFile($excel);
         foreach ($lines as $line) {

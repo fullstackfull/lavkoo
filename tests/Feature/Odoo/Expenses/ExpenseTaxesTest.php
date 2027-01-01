@@ -5,6 +5,7 @@ namespace Tests\Feature\Odoo\Expenses;
 use App\Enums\Expenses\PostingState;
 use App\Enums\Expenses\SendingState;
 use App\Models\OdooTaxDecision;
+use App\Models\OdooTaxPartySeat;
 use App\Models\OdooTaxTie;
 use App\Models\ShopExpense;
 use App\Services\Odoo\Data\LocalRef;
@@ -16,6 +17,7 @@ use App\Services\Odoo\Expenses\ExpenseSettings;
 use App\Services\Odoo\Expenses\TellsExpenses;
 use App\Services\Odoo\Taxes\TaxPolicies;
 use App\Services\Odoo\Taxes\TaxSwitches;
+use App\Services\Odoo\Taxes\TaxWords;
 use Tests\Support\BuildsTaxFiles;
 
 /** What the tax part decides about the lines of an expense, and the closed period of the books. The rates are invented. */
@@ -69,10 +71,26 @@ class ExpenseTaxesTest extends ExpensesTestCase
         $this->assertSame([], $this->books->records['account.move']);
     }
 
-    public function test_a_service_waits_until_the_tax_withheld_from_its_seller_is_decided_too(): void
+    public function test_a_service_waits_for_the_country_of_its_supplier_and_is_decided_with_it(): void
     {
         $this->taxesAreDecided();
-        $this->assertHeld('expense_odoo_tax_not_decided', $this->sent(['category' => 'rent']));
+        $waits = $this->sent(['category' => 'rent', 'supplier_id' => 1]);
+        $this->assertHeld('expense_odoo_tax_not_decided', $waits);
+        $this->assertContains('party_country_missing', OdooTaxDecision::query()->standing()->pluck('missing')->all());
+        $this->assertStringContainsString(TaxWords::say('tax_gap_party_country_missing'), (string) $waits->moments()->where('what', 'held_back')->first()->said());
+
+        $this->theSupplierIsIn('SA');
+        $expense = $this->sent(['category' => 'rent', 'supplier_id' => 1, 'document_number' => 'R-78', 'net' => '200', 'tax_recoverable' => '40']);
+        $this->assertSame([SendingState::Sent, null], [$expense->sending_state, $expense->sending_reason]);
+        $this->assertSame([[6, 0, [9]]], reset($this->books->records['account.move'])['invoice_line_ids'][0][2]['tax_ids']);
+    }
+
+    public function test_a_service_from_abroad_waits_for_the_tax_withheld_from_its_supplier(): void
+    {
+        $this->taxesAreDecided();
+        $this->theSupplierIsIn('YY');
+        $this->assertHeld('expense_odoo_tax_not_decided', $this->sent(['category' => 'rent', 'supplier_id' => 1]));
+        $this->assertNotContains('party_country_missing', OdooTaxDecision::query()->standing()->pluck('missing')->all());
     }
 
     public function test_every_line_goes_with_its_tax_and_its_part_of_the_discount(): void
@@ -163,6 +181,11 @@ class ExpenseTaxesTest extends ExpensesTestCase
         $this->books->handle(app(TellsExpenses::class));
 
         return $expense->refresh();
+    }
+
+    private function theSupplierIsIn(string $country): void
+    {
+        OdooTaxPartySeat::query()->create(['party' => OdooTaxPartySeat::SUPPLIER, 'party_id' => 1, 'country' => $country, 'written_by' => 1]);
     }
 
     private function taxesAreDecided(bool $isInsideThePrice = false): void

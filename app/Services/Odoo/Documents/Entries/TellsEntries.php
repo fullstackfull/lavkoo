@@ -12,6 +12,7 @@ use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\ShopEvent;
 use App\Services\Odoo\Documents\Choices\DocumentChoices;
+use App\Services\Odoo\Documents\Choices\OpenChoices;
 use App\Services\Odoo\Documents\DayOfAMarket;
 use App\Services\Odoo\Documents\DocumentStep;
 use App\Services\Odoo\Documents\DocumentWaits;
@@ -40,6 +41,7 @@ class TellsEntries implements TellsOdoo
         private readonly DocumentBook $book,
         private readonly LinkBook $links,
         private readonly StorefrontCurrency $currencies,
+        private readonly OpenChoices $openChoices,
     ) {
     }
 
@@ -54,6 +56,11 @@ class TellsEntries implements TellsOdoo
     }
 
     public function steps(OdooScope $scope, ShopEvent $event): iterable
+    {
+        return $this->openChoices->holding(scope: $scope, domain: $this->domain(), event: $event, steps: $this->documentsOf(scope: $scope, event: $event));
+    }
+
+    private function documentsOf(OdooScope $scope, ShopEvent $event): iterable
     {
         [$create, $post] = $this->rules->writesOf(type: $event->of->type) ?? [null, null];
         if ($create === null || !$this->writes->isOpen(name: $create, scope: $scope)) {
