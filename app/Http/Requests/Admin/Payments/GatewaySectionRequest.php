@@ -30,13 +30,17 @@ class GatewaySectionRequest extends FormRequest
             'accounts' => ['rows.*' => ['required', 'in:0,1']],
             'markets' => ['rows.*' => ['array'], 'rows.*.*' => ['nullable', 'string', 'max:16']],
             'currencies' => [
-                'rows.*' => ['array:on,min,max,from,until,priority'],
+                'rows.*' => ['array:on,min,max,from,until,priority,countries,products,closed'],
                 'rows.*.on' => ['required', 'in:0,1'],
                 'rows.*.min' => ['nullable', 'regex:/^\d{1,15}(\.\d{1,6})?$/'],
                 'rows.*.max' => ['nullable', 'regex:/^\d{1,15}(\.\d{1,6})?$/'],
                 'rows.*.from' => ['nullable', 'date_format:Y-m-d'],
                 'rows.*.until' => ['nullable', 'date_format:Y-m-d'],
                 'rows.*.priority' => ['required', 'integer', 'between:1,999'],
+                'rows.*.countries' => ['nullable', 'string', 'max:400', 'regex:/^[A-Za-z\s,،]*$/u'],
+                'rows.*.products' => ['nullable', 'string', 'max:1000', 'regex:/^[\w.:\-\s,،]*$/u'],
+                'rows.*.closed' => ['array'],
+                'rows.*.closed.*' => ['nullable', 'integer'],
             ],
             'another-currency' => ['rows.account' => ['required', 'integer'], 'rows.market' => ['required', 'string', 'max:16'], 'rows.currency' => ['required', Rule::in($this->currenciesOfTheGateway())]],
             'channels' => [
@@ -60,6 +64,9 @@ class GatewaySectionRequest extends FormRequest
                         $validator->errors()->add("rows.$key.$limit", translate('this_currency_has_no_coin_that_small'));
                     }
                 }
+                if (preg_match('/^([A-Za-z]{2}([\s,،]+|$))*$/u', trim((string) ($row['countries'] ?? ''))) !== 1) {
+                    $validator->errors()->add("rows.$key.countries", translate('name_the_countries_by_their_two_letters'));
+                }
                 if (filled($row['min'] ?? null) && filled($row['max'] ?? null) && is_numeric($row['min']) && is_numeric($row['max']) && bccomp($row['min'], $row['max'], 6) > 0) {
                     $validator->errors()->add("rows.$key.max", translate('the_most_is_less_than_the_least'));
                 }
@@ -75,7 +82,21 @@ class GatewaySectionRequest extends FormRequest
     {
         $rows = $this->validated('rows');
 
-        return $this->route('section') === 'order' ? array_map(static fn (?string $position): ?int => blank($position) ? null : (int) $position, $rows) : $rows;
+        return match ($this->route('section')) {
+            'order' => array_map(static fn (?string $position): ?int => blank($position) ? null : (int) $position, $rows),
+            'currencies' => array_map(self::withLists(...), $rows),
+            default => $rows,
+        };
+    }
+
+    /** Countries and products are typed in one line. @param array<string, mixed> $row @return array<string, mixed> */
+    private static function withLists(array $row): array
+    {
+        foreach (array_intersect(['countries', 'products'], array_keys($row)) as $field) {
+            $row[$field] = preg_split('/[\s,،]+/u', (string) $row[$field], flags: PREG_SPLIT_NO_EMPTY);
+        }
+
+        return $row;
     }
 
     /** @return list<string> */

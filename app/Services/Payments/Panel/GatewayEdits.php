@@ -78,7 +78,7 @@ final class GatewayEdits
     }
 
     /**
-     * Limits, days, priority, channels and ways of the assignments a form showed. A field the form did not carry stays.
+     * Limits, days, priority, channels, ways, countries and goods of the assignments a form showed. A field the form did not carry stays.
      *
      * @param array<string, array<string, mixed>> $rows by the key of the assignment
      */
@@ -88,7 +88,7 @@ final class GatewayEdits
             if (array_key_exists('on', $row)) {
                 $row['on'] = $row['on'] === '1';
             }
-            $content = $content->with(section: SettingsContent::ASSIGNMENTS, key: $key, row: array_intersect_key($row, array_flip(['on', 'min', 'max', 'from', 'until', 'priority', 'channels', 'methods'])));
+            $content = $content->with(section: SettingsContent::ASSIGNMENTS, key: $key, row: array_intersect_key($row, array_flip(['on', 'min', 'max', 'from', 'until', 'priority', 'channels', 'methods', 'countries', 'products', 'closed'])));
         }
 
         return $content;

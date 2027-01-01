@@ -70869,48 +70869,450 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 
 | File | Key | Text |
 |---|---|---|
+| `resources/lang/ae/new-messages.php` | `a_key_is_written_once_and_never_shown_again` | يُكتب المفتاح مرة واحدة ولا يُعرض بعدها. |
 | `resources/lang/ae/new-messages.php` | `a_payment_a_gateway_does_not_answer_is_shown_here` | تظهر هنا كل دفعة لا ترد عليها البوابة |
+| `resources/lang/ae/new-messages.php` | `a_payment_could_be_started_like_this` | يمكن بدء الدفع بهذه الصورة. |
+| `resources/lang/ae/new-messages.php` | `a_payment_could_not_be_started_like_this` | لا يمكن بدء الدفع بهذه الصورة. |
+| `resources/lang/ae/new-messages.php` | `a_payment_runs_without_it_and_its_settlement_waits` | الدفع يعمل من دونها، وتُسجَّل التسويات بعد تفعيلها. |
+| `resources/lang/ae/new-messages.php` | `a_proved_country_opens_nothing_by_itself_a_contract_a_market_and_the_switches_still_have_to` | إثبات البلد وحده لا يفتح شيئًا. يلزم معه عقد وسوق وتشغيل. |
+| `resources/lang/ae/new-messages.php` | `a_region_is_a_short_name_and_not_an_address` | المنطقة اسم قصير وليست عنوان موقع |
+| `resources/lang/ae/new-messages.php` | `add_a_contract` | إضافة عقد |
+| `resources/lang/ae/new-messages.php` | `add_a_country_of_the_provider` | إضافة بلد للمزود |
 | `resources/lang/ae/new-messages.php` | `an_answer_a_person_has_to_read` | رد يحتاج أن يقرأه شخص |
+| `resources/lang/ae/new-messages.php` | `announced_and_not_proved` | معلن ولم يثبت بعد |
+| `resources/lang/ae/new-messages.php` | `another_account_takes_this_payment` | يستقبل هذه الدفعة حساب آخر |
+| `resources/lang/ae/new-messages.php` | `another_choice_would_be_made_than_today` | سيختلف الاختيار عما هو عليه اليوم، لذلك لم يتغير شيء |
+| `resources/lang/ae/new-messages.php` | `another_merchant_took_its_place_and_it_only_finishes_its_payments` | حل محله حساب تاجر آخر، ويكمل فقط المدفوعات التي استقبلها. |
+| `resources/lang/ae/new-messages.php` | `as_it_stands_in_the_contract_and_not_as_you_wish_it` | اكتب ما ينص عليه العقد. توسيع الحد هنا لا يوسّع العقد. |
+| `resources/lang/ae/new-messages.php` | `as_the_contract_says` | كما في العقد |
+| `resources/lang/ae/new-messages.php` | `books_of_the_company` | حسابات الشركة المحاسبية |
+| `resources/lang/ae/new-messages.php` | `branch_at_the_provider` | الفرع عند المزود |
+| `resources/lang/ae/new-messages.php` | `by_the_names_the_provider_gives_them` | بأسمائها عند المزود، وبينها مسافة. |
+| `resources/lang/ae/new-messages.php` | `categories_it_does_not_take` | أقسام لا يقبلها |
+| `resources/lang/ae/new-messages.php` | `close_this_country_now` | أغلق هذا البلد الآن |
+| `resources/lang/ae/new-messages.php` | `contract_begins_on` | يبدأ العقد في |
+| `resources/lang/ae/new-messages.php` | `contract_ends_on` | ينتهي العقد في |
+| `resources/lang/ae/new-messages.php` | `contracts_of_this_gateway_that_stand_already` | عقود هذه البوابة الموجودة من قبل |
+| `resources/lang/ae/new-messages.php` | `countries_an_order_may_go_to` | البلدان التي يُشحن إليها الطلب |
+| `resources/lang/ae/new-messages.php` | `countries_of_the_provider` | بلدان المزود |
+| `resources/lang/ae/new-messages.php` | `country_of_the_contract` | بلد العقد |
+| `resources/lang/ae/new-messages.php` | `country_the_merchant_works_in_at_the_provider` | بلد عمل التاجر عند المزود |
+| `resources/lang/ae/new-messages.php` | `currency_a_price_is_shown_in` | عملة عرض السعر |
+| `resources/lang/ae/new-messages.php` | `drop_it` | ألغه |
+| `resources/lang/ae/new-messages.php` | `each_account_has_its_own_settlement_rules` | لكل حساب قواعده للرسوم والتسوية. |
 | `resources/lang/ae/new-messages.php` | `end_this_payment` | أنهِ هذه الدفعة |
 | `resources/lang/ae/new-messages.php` | `every_payment_has_an_answer` | كل دفعة لها رد |
+| `resources/lang/ae/new-messages.php` | `financing_products_in_the_contract` | خطط التقسيط في العقد |
+| `resources/lang/ae/new-messages.php` | `gateway_section_accounting` | التسويات |
+| `resources/lang/ae/new-messages.php` | `gateway_section_channels` | طرق الدفع والقنوات |
+| `resources/lang/ae/new-messages.php` | `gateway_section_review` | الاختبار والسجل |
+| `resources/lang/ae/new-messages.php` | `how_it_stands_in_each_shop` | حالته في كل متجر |
+| `resources/lang/ae/new-messages.php` | `i_read_the_source_and_agree` | قرأت المصدر وأوافق |
+| `resources/lang/ae/new-messages.php` | `ids_of_the_apps` | معرّفات التطبيقات |
+| `resources/lang/ae/new-messages.php` | `it_counts_for_new_payments_at_once_and_what_was_begun_goes_on` | يسري فورًا على المدفوعات الجديدة، وما بدأ من قبل يكمل كما كان. |
+| `resources/lang/ae/new-messages.php` | `it_counts_only_after_another_person_agreed` | لا يسري إلا بعد موافقة شخص آخر. |
+| `resources/lang/ae/new-messages.php` | `it_is_written_and_waits_for_another_person` | كُتب وينتظر موافقة شخص آخر. |
+| `resources/lang/ae/new-messages.php` | `it_was_dropped_and_nothing_changed` | أُلغي ولم يتغير شيء. |
+| `resources/lang/ae/new-messages.php` | `its_contracts_then_serve_the_country_they_were_signed_in` | تخدم عقوده عندئذ البلد الذي وُقّعت فيه. |
+| `resources/lang/ae/new-messages.php` | `its_page_or_the_number_of_its_letter` | صفحته، أو رقم رسالته. |
+| `resources/lang/ae/new-messages.php` | `keys_of_this_account_are_missing` | مفاتيح هذا الحساب ناقصة |
+| `resources/lang/ae/new-messages.php` | `leave_it_empty_where_it_has_no_end` | اتركه فارغًا إذا لم يكن للعقد نهاية. |
+| `resources/lang/ae/new-messages.php` | `leave_it_empty_where_the_provider_gave_none` | اتركه فارغًا إذا لم يعطك المزود رقمًا. |
+| `resources/lang/ae/new-messages.php` | `left_to_pay_before_delivery_and_tax` | المتبقي للدفع قبل التوصيل والضريبة |
 | `resources/lang/ae/new-messages.php` | `look_for_this_payment_in_the_page_of_the_gateway_first_if_its_money_comes_later_it_is_recorded_and_no_order_is_written` | ابحث عن هذه الدفعة في صفحة البوابة أولًا. إذا وصل مالها لاحقًا نسجله ولا ننشئ طلبًا. |
 | `resources/lang/ae/new-messages.php` | `may_end_a_payment_the_gateway_gave_no_clear_answer_to` | يستطيع إنهاء دفعة لم ترد البوابة عليها بوضوح |
+| `resources/lang/ae/new-messages.php` | `money_the_contract_takes` | العملات والحدود في العقد |
+| `resources/lang/ae/new-messages.php` | `name_the_countries_by_their_two_letters` | اكتب رمز كل بلد بحرفين، مثل AE |
+| `resources/lang/ae/new-messages.php` | `name_the_currencies_and_their_limits_rightly` | راجع العملات وأقل مبلغ وأعلى مبلغ لكل منها |
+| `resources/lang/ae/new-messages.php` | `needed_as_soon_as_a_currency_is_chosen` | مطلوب متى اخترت عملة. |
+| `resources/lang/ae/new-messages.php` | `no_country_is_written_for_this_provider` | لا يوجد بلد مسجل لهذا المزود |
 | `resources/lang/ae/new-messages.php` | `no_order_was_written_yet` | لم يُكتب طلب بعد |
+| `resources/lang/ae/new-messages.php` | `no_payment_goes_through_this_account_today` | لا تمر أي دفعة عبر هذا الحساب اليوم |
+| `resources/lang/ae/new-messages.php` | `no_shop_fits_this_account_and_nothing_was_made` | لا يوجد سوق مناسب لهذا الحساب. لم يُنشأ شيء. |
+| `resources/lang/ae/new-messages.php` | `number_and_keys` | الرقم والمفاتيح |
 | `resources/lang/ae/new-messages.php` | `number_at_the_gateway` | الرقم لدى البوابة |
 | `resources/lang/ae/new-messages.php` | `number_of_this_payment` | رقم هذه الدفعة |
+| `resources/lang/ae/new-messages.php` | `on_which_day_you_read_it` | تاريخ قراءة المصدر |
+| `resources/lang/ae/new-messages.php` | `one_account_that_does_not_work_closes_no_other` | تعطل حساب لا يغلق غيره. |
+| `resources/lang/ae/new-messages.php` | `one_contract_that_covers_several_shops_is_tied_to_them_and_its_keys_are_not_written_twice` | العقد الذي يشمل عدة متاجر يُربط بكل منها. لا تكتب مفاتيحه مرتين. |
+| `resources/lang/ae/new-messages.php` | `only_where_the_contract_says_more` | فقط إذا نص العقد على أكثر من ذلك |
+| `resources/lang/ae/new-messages.php` | `or_an_amount` | أو مبلغ |
+| `resources/lang/ae/new-messages.php` | `paying_for_this_basket` | دفع هذه السلة |
+| `resources/lang/ae/new-messages.php` | `payment_way_bank_instalments` | تقسيط ببطاقة البنك |
+| `resources/lang/ae/new-messages.php` | `payment_way_instapay` | إنستاباي |
+| `resources/lang/ae/new-messages.php` | `payment_way_pay_code` | رمز يُدفع في منفذ |
+| `resources/lang/ae/new-messages.php` | `payment_way_provider_app` | تطبيق المزود |
 | `resources/lang/ae/new-messages.php` | `payments_without_an_answer` | دفعات بلا رد |
+| `resources/lang/ae/new-messages.php` | `price_after_its_discount` | السعر بعد الخصم |
+| `resources/lang/ae/new-messages.php` | `product_by_number_or_code` | المنتج (رقمه أو رمزه) |
+| `resources/lang/ae/new-messages.php` | `proved` | مثبت |
+| `resources/lang/ae/new-messages.php` | `ready_for_testing` | جاهز للاختبار |
+| `resources/lang/ae/new-messages.php` | `ready_to_take_payments` | جاهز لاستقبال المدفوعات |
+| `resources/lang/ae/new-messages.php` | `recorded_in_the_books_of` | يُسجل في حسابات |
+| `resources/lang/ae/new-messages.php` | `register_the_company_first_and_come_back` | سجّل الشركة أولًا ثم عد إلى هنا. |
+| `resources/lang/ae/new-messages.php` | `save_and_go_on_to_the_test` | احفظ وانتقل إلى الاختبار |
+| `resources/lang/ae/new-messages.php` | `save_the_contract` | احفظ العقد |
+| `resources/lang/ae/new-messages.php` | `say_where_the_provider_says_so` | اكتب المصدر الذي ذكر فيه المزوّد ذلك |
+| `resources/lang/ae/new-messages.php` | `say_which_version_of_its_interface_this_is_true_of` | اكتب إصدار واجهة المزوّد الذي ينطبق عليه هذا |
+| `resources/lang/ae/new-messages.php` | `say_who_confirmed_this_currency_and_on_which_day` | اكتب من أكد هذه العملة وفي أي يوم |
+| `resources/lang/ae/new-messages.php` | `see_its_settlements` | عرض تسوياته |
+| `resources/lang/ae/new-messages.php` | `server_of_the_region` | خادم المنطقة |
+| `resources/lang/ae/new-messages.php` | `settings_field_closed` | أقسام لا يقبلها |
+| `resources/lang/ae/new-messages.php` | `settings_field_countries` | بلدان الطلبات |
+| `resources/lang/ae/new-messages.php` | `settings_field_products` | خطط التقسيط |
+| `resources/lang/ae/new-messages.php` | `shops_the_contract_allows` | المتاجر التي يسمح بها العقد |
+| `resources/lang/ae/new-messages.php` | `somebody_changed_this_country_just_now_so_look_at_it_again` | غيّر شخص آخر بيانات هذا البلد الآن. راجعها ثم احفظ. |
+| `resources/lang/ae/new-messages.php` | `test_if_it_fits` | اختبر التوافق |
+| `resources/lang/ae/new-messages.php` | `the_address_behind_a_region_is_known_to_the_connector_and_is_never_typed` | اختر المنطقة. عنوانها معروف ولا يُكتب. |
+| `resources/lang/ae/new-messages.php` | `the_approval_of_the_merchant` | اعتماد التاجر |
+| `resources/lang/ae/new-messages.php` | `the_connection_to_the_provider` | الاتصال بالمزود |
+| `resources/lang/ae/new-messages.php` | `the_connector_needs_an_update` | يتطلب تحديث الموصل |
+| `resources/lang/ae/new-messages.php` | `the_contract_and_its_test` | العقد واختباره |
+| `resources/lang/ae/new-messages.php` | `the_contract_and_the_assignment_open_nothing_together` | لا يوجد ما يسمح به العقد وإعدادات هذا المتجر معًا |
+| `resources/lang/ae/new-messages.php` | `the_contract_is_not_in_force_today` | العقد غير سارٍ اليوم |
+| `resources/lang/ae/new-messages.php` | `the_coupon_takes_off` | يخصم الكوبون |
+| `resources/lang/ae/new-messages.php` | `the_currency_is_not_in_the_contract` | عملة غير مشمولة بالعقد |
+| `resources/lang/ae/new-messages.php` | `the_day_it_was_proved_is_not_right` | تاريخ الإثبات غير صحيح |
 | `resources/lang/ae/new-messages.php` | `the_gateway_answered_now_and_nothing_had_to_be_ended` | ردّت البوابة الآن ولم نحتج إلى إنهاء شيء |
+| `resources/lang/ae/new-messages.php` | `the_keys_are_changed_on_the_page_of_the_accounts` | تتغير المفاتيح من صفحة الحسابات. |
+| `resources/lang/ae/new-messages.php` | `the_market_is_not_allowed_by_the_contract` | السوق غير مصرح به في العقد |
+| `resources/lang/ae/new-messages.php` | `the_page_of_the_provider_may_still_show_a_way_you_leave_out_here` | قد تعرض صفحة المزوّد طريقة أخفيتها هنا. أغلقها عنده أيضًا. |
+| `resources/lang/ae/new-messages.php` | `the_provider_did_not_confirm_this_country` | لا يوجد إثبات أن المزوّد يخدم هذا البلد |
+| `resources/lang/ae/new-messages.php` | `the_region_at_the_provider_is_not_set` | منطقة المزوّد غير محددة |
 | `resources/lang/ae/new-messages.php` | `the_same_basket_cannot_be_paid_again_until_the_gateway_answers_or_you_end_the_payment` | لا يمكن دفع السلة نفسها مرة أخرى حتى ترد البوابة أو تنهي أنت الدفعة |
+| `resources/lang/ae/new-messages.php` | `the_settlements_are_not_switched_on_yet` | التسويات غير مفعّلة بعد |
+| `resources/lang/ae/new-messages.php` | `these_are_suggested_by_the_shop_look_at_them_before_you_save` | البلدان مقترحة حسب المتجر. راجعها قبل الحفظ. |
 | `resources/lang/ae/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |
+| `resources/lang/ae/new-messages.php` | `this_account_is_switched_off` | هذا الحساب متوقف |
+| `resources/lang/ae/new-messages.php` | `this_account_runs_on_its_old_settings` | يعمل هذا الحساب على إعداداته القديمة |
+| `resources/lang/ae/new-messages.php` | `this_account_serves_no_shop_yet` | هذا الحساب غير مرتبط بأي متجر بعد |
+| `resources/lang/ae/new-messages.php` | `this_country_counts_as_proved_now` | أصبح هذا البلد مثبتًا. |
+| `resources/lang/ae/new-messages.php` | `this_country_is_closed_now` | أُغلق هذا البلد. |
+| `resources/lang/ae/new-messages.php` | `this_country_is_closed` | مغلق |
+| `resources/lang/ae/new-messages.php` | `this_coupon_pays_for_the_delivery_and_not_for_the_goods` | هذا الكوبون للتوصيل لا للمنتجات. |
+| `resources/lang/ae/new-messages.php` | `this_market_sells_no_product_with_this_number_or_code` | لا يباع في هذا السوق منتج بهذا الرقم أو الرمز. |
 | `resources/lang/ae/new-messages.php` | `this_payment_is_ended_and_the_customer_can_pay_again` | انتهت هذه الدفعة ويستطيع العميل الدفع من جديد |
+| `resources/lang/ae/new-messages.php` | `this_was_decided_already` | اتُّخذ القرار في هذا من قبل. |
+| `resources/lang/ae/new-messages.php` | `three_letters_each_such_as_AED_SAR` | ثلاثة أحرف لكل عملة، مثل AED SAR. |
+| `resources/lang/ae/new-messages.php` | `tie_it_to_markets` | اربطه بالأسواق |
+| `resources/lang/ae/new-messages.php` | `two_accounts_clash` | تعارض حسابين |
+| `resources/lang/ae/new-messages.php` | `two_letters_each_such_as_AE_SA` | حرفان لكل بلد، مثل AE SA. |
+| `resources/lang/ae/new-messages.php` | `version_of_its_interface` | إصدار واجهة المزود |
+| `resources/lang/ae/new-messages.php` | `waits_for_the_approval_of_the_company` | بانتظار اعتماد الشركة |
+| `resources/lang/ae/new-messages.php` | `websites` | المواقع |
+| `resources/lang/ae/new-messages.php` | `what_it_allows` | ما يسمح به العقد |
 | `resources/lang/ae/new-messages.php` | `what_the_gateway_said` | ماذا قالت البوابة |
+| `resources/lang/ae/new-messages.php` | `what_you_leave_empty_narrows_nothing` | ما تتركه فارغًا لا يقيّد شيئًا. |
+| `resources/lang/ae/new-messages.php` | `where_the_provider_says_so` | مصدر الإثبات عند المزود |
+| `resources/lang/ae/new-messages.php` | `which_orders_it_takes` | الطلبات التي يقبلها |
+| `resources/lang/ae/new-messages.php` | `who_and_where` | الشركة والبلد |
+| `resources/lang/ae/new-messages.php` | `who_at_the_provider_confirmed_this_money` | من أكد هذه العملات |
+| `resources/lang/ae/new-messages.php` | `who_collects` | الشركة التي تقبض |
+| `resources/lang/ae/new-messages.php` | `why_left_out_connector_too_old` | يلزم تحديث الموصل لهذا البلد |
+| `resources/lang/ae/new-messages.php` | `why_left_out_contract_not_in_force` | العقد غير سارٍ اليوم |
+| `resources/lang/ae/new-messages.php` | `why_left_out_currency_not_in_contract` | العملة غير مشمولة بالعقد |
+| `resources/lang/ae/new-messages.php` | `why_left_out_goods` | لا يقبل منتجًا في هذه السلة |
+| `resources/lang/ae/new-messages.php` | `why_left_out_market_not_in_contract` | السوق غير مصرح به في العقد |
+| `resources/lang/ae/new-messages.php` | `why_left_out_not_proved` | لا يوجد إثبات أن المزود يخدم هذا البلد |
+| `resources/lang/ae/new-messages.php` | `why_left_out_order_country` | لا يقبل الطلبات المرسلة إلى هذا البلد |
+| `resources/lang/ae/new-messages.php` | `why_left_out_product` | خطة التقسيط غير مفتوحة هنا |
+| `resources/lang/ae/new-messages.php` | `why_left_out_site` | العقد لا يذكر هذا الموقع أو التطبيق |
+| `resources/lang/ae/new-messages.php` | `why_this_account_narrower_country` | اختير لبلد هذا الطلب تحديدًا |
+| `resources/lang/ks/new-messages.php` | `a_key_is_written_once_and_never_shown_again` | يُكتب المفتاح مرة واحدة ولا يُعرض بعدها. |
 | `resources/lang/ks/new-messages.php` | `a_payment_a_gateway_does_not_answer_is_shown_here` | تظهر هنا كل دفعة لا ترد عليها البوابة |
+| `resources/lang/ks/new-messages.php` | `a_payment_could_be_started_like_this` | يمكن بدء الدفع بهذه الصورة. |
+| `resources/lang/ks/new-messages.php` | `a_payment_could_not_be_started_like_this` | لا يمكن بدء الدفع بهذه الصورة. |
+| `resources/lang/ks/new-messages.php` | `a_payment_runs_without_it_and_its_settlement_waits` | الدفع يعمل من دونها، وتُسجَّل التسويات بعد تفعيلها. |
+| `resources/lang/ks/new-messages.php` | `a_proved_country_opens_nothing_by_itself_a_contract_a_market_and_the_switches_still_have_to` | إثبات البلد وحده لا يفتح شيئًا. يلزم معه عقد وسوق وتشغيل. |
+| `resources/lang/ks/new-messages.php` | `a_region_is_a_short_name_and_not_an_address` | المنطقة اسم قصير وليست عنوان موقع |
+| `resources/lang/ks/new-messages.php` | `add_a_contract` | إضافة عقد |
+| `resources/lang/ks/new-messages.php` | `add_a_country_of_the_provider` | إضافة بلد للمزود |
 | `resources/lang/ks/new-messages.php` | `an_answer_a_person_has_to_read` | رد يحتاج أن يقرأه شخص |
+| `resources/lang/ks/new-messages.php` | `announced_and_not_proved` | معلن ولم يثبت بعد |
+| `resources/lang/ks/new-messages.php` | `another_account_takes_this_payment` | يستقبل هذه الدفعة حساب آخر |
+| `resources/lang/ks/new-messages.php` | `another_choice_would_be_made_than_today` | سيختلف الاختيار عما هو عليه اليوم، لذلك لم يتغير شيء |
+| `resources/lang/ks/new-messages.php` | `another_merchant_took_its_place_and_it_only_finishes_its_payments` | حل محله حساب تاجر آخر، ويكمل فقط المدفوعات التي استقبلها. |
+| `resources/lang/ks/new-messages.php` | `as_it_stands_in_the_contract_and_not_as_you_wish_it` | اكتب ما ينص عليه العقد. توسيع الحد هنا لا يوسّع العقد. |
+| `resources/lang/ks/new-messages.php` | `as_the_contract_says` | كما في العقد |
+| `resources/lang/ks/new-messages.php` | `books_of_the_company` | حسابات الشركة المحاسبية |
+| `resources/lang/ks/new-messages.php` | `branch_at_the_provider` | الفرع عند المزود |
+| `resources/lang/ks/new-messages.php` | `by_the_names_the_provider_gives_them` | بأسمائها عند المزود، وبينها مسافة. |
+| `resources/lang/ks/new-messages.php` | `categories_it_does_not_take` | أقسام لا يقبلها |
+| `resources/lang/ks/new-messages.php` | `close_this_country_now` | أغلق هذا البلد الآن |
+| `resources/lang/ks/new-messages.php` | `contract_begins_on` | يبدأ العقد في |
+| `resources/lang/ks/new-messages.php` | `contract_ends_on` | ينتهي العقد في |
+| `resources/lang/ks/new-messages.php` | `contracts_of_this_gateway_that_stand_already` | عقود هذه البوابة الموجودة من قبل |
+| `resources/lang/ks/new-messages.php` | `countries_an_order_may_go_to` | البلدان التي يُشحن إليها الطلب |
+| `resources/lang/ks/new-messages.php` | `countries_of_the_provider` | بلدان المزود |
+| `resources/lang/ks/new-messages.php` | `country_of_the_contract` | بلد العقد |
+| `resources/lang/ks/new-messages.php` | `country_the_merchant_works_in_at_the_provider` | بلد عمل التاجر عند المزود |
+| `resources/lang/ks/new-messages.php` | `currency_a_price_is_shown_in` | عملة عرض السعر |
+| `resources/lang/ks/new-messages.php` | `drop_it` | ألغه |
+| `resources/lang/ks/new-messages.php` | `each_account_has_its_own_settlement_rules` | لكل حساب قواعده للرسوم والتسوية. |
 | `resources/lang/ks/new-messages.php` | `end_this_payment` | أنهِ هذه الدفعة |
 | `resources/lang/ks/new-messages.php` | `every_payment_has_an_answer` | كل دفعة لها رد |
+| `resources/lang/ks/new-messages.php` | `financing_products_in_the_contract` | خطط التقسيط في العقد |
+| `resources/lang/ks/new-messages.php` | `gateway_section_accounting` | التسويات |
+| `resources/lang/ks/new-messages.php` | `gateway_section_channels` | طرق الدفع والقنوات |
+| `resources/lang/ks/new-messages.php` | `gateway_section_review` | الاختبار والسجل |
+| `resources/lang/ks/new-messages.php` | `how_it_stands_in_each_shop` | حالته في كل متجر |
+| `resources/lang/ks/new-messages.php` | `i_read_the_source_and_agree` | قرأت المصدر وأوافق |
+| `resources/lang/ks/new-messages.php` | `ids_of_the_apps` | معرّفات التطبيقات |
+| `resources/lang/ks/new-messages.php` | `it_counts_for_new_payments_at_once_and_what_was_begun_goes_on` | يسري فورًا على المدفوعات الجديدة، وما بدأ من قبل يكمل كما كان. |
+| `resources/lang/ks/new-messages.php` | `it_counts_only_after_another_person_agreed` | لا يسري إلا بعد موافقة شخص آخر. |
+| `resources/lang/ks/new-messages.php` | `it_is_written_and_waits_for_another_person` | كُتب وينتظر موافقة شخص آخر. |
+| `resources/lang/ks/new-messages.php` | `it_was_dropped_and_nothing_changed` | أُلغي ولم يتغير شيء. |
+| `resources/lang/ks/new-messages.php` | `its_contracts_then_serve_the_country_they_were_signed_in` | تخدم عقوده عندئذ البلد الذي وُقّعت فيه. |
+| `resources/lang/ks/new-messages.php` | `its_page_or_the_number_of_its_letter` | صفحته، أو رقم رسالته. |
+| `resources/lang/ks/new-messages.php` | `keys_of_this_account_are_missing` | مفاتيح هذا الحساب ناقصة |
+| `resources/lang/ks/new-messages.php` | `leave_it_empty_where_it_has_no_end` | اتركه فارغًا إذا لم يكن للعقد نهاية. |
+| `resources/lang/ks/new-messages.php` | `leave_it_empty_where_the_provider_gave_none` | اتركه فارغًا إذا لم يعطك المزود رقمًا. |
+| `resources/lang/ks/new-messages.php` | `left_to_pay_before_delivery_and_tax` | المتبقي للدفع قبل التوصيل والضريبة |
 | `resources/lang/ks/new-messages.php` | `look_for_this_payment_in_the_page_of_the_gateway_first_if_its_money_comes_later_it_is_recorded_and_no_order_is_written` | ابحث عن هذه الدفعة في صفحة البوابة أولًا. إذا وصل مالها لاحقًا نسجله ولا ننشئ طلبًا. |
 | `resources/lang/ks/new-messages.php` | `may_end_a_payment_the_gateway_gave_no_clear_answer_to` | يستطيع إنهاء دفعة لم ترد البوابة عليها بوضوح |
+| `resources/lang/ks/new-messages.php` | `money_the_contract_takes` | العملات والحدود في العقد |
+| `resources/lang/ks/new-messages.php` | `name_the_countries_by_their_two_letters` | اكتب رمز كل بلد بحرفين، مثل AE |
+| `resources/lang/ks/new-messages.php` | `name_the_currencies_and_their_limits_rightly` | راجع العملات وأقل مبلغ وأعلى مبلغ لكل منها |
+| `resources/lang/ks/new-messages.php` | `needed_as_soon_as_a_currency_is_chosen` | مطلوب متى اخترت عملة. |
+| `resources/lang/ks/new-messages.php` | `no_country_is_written_for_this_provider` | لا يوجد بلد مسجل لهذا المزود |
 | `resources/lang/ks/new-messages.php` | `no_order_was_written_yet` | لم يُكتب طلب بعد |
+| `resources/lang/ks/new-messages.php` | `no_payment_goes_through_this_account_today` | لا تمر أي دفعة عبر هذا الحساب اليوم |
+| `resources/lang/ks/new-messages.php` | `no_shop_fits_this_account_and_nothing_was_made` | لا يوجد سوق مناسب لهذا الحساب. لم يُنشأ شيء. |
+| `resources/lang/ks/new-messages.php` | `number_and_keys` | الرقم والمفاتيح |
 | `resources/lang/ks/new-messages.php` | `number_at_the_gateway` | الرقم لدى البوابة |
 | `resources/lang/ks/new-messages.php` | `number_of_this_payment` | رقم هذه الدفعة |
+| `resources/lang/ks/new-messages.php` | `on_which_day_you_read_it` | تاريخ قراءة المصدر |
+| `resources/lang/ks/new-messages.php` | `one_account_that_does_not_work_closes_no_other` | تعطل حساب لا يغلق غيره. |
+| `resources/lang/ks/new-messages.php` | `one_contract_that_covers_several_shops_is_tied_to_them_and_its_keys_are_not_written_twice` | العقد الذي يشمل عدة متاجر يُربط بكل منها. لا تكتب مفاتيحه مرتين. |
+| `resources/lang/ks/new-messages.php` | `only_where_the_contract_says_more` | فقط إذا نص العقد على أكثر من ذلك |
+| `resources/lang/ks/new-messages.php` | `or_an_amount` | أو مبلغ |
+| `resources/lang/ks/new-messages.php` | `paying_for_this_basket` | دفع هذه السلة |
+| `resources/lang/ks/new-messages.php` | `payment_way_bank_instalments` | تقسيط ببطاقة البنك |
+| `resources/lang/ks/new-messages.php` | `payment_way_instapay` | إنستاباي |
+| `resources/lang/ks/new-messages.php` | `payment_way_pay_code` | رمز يُدفع في منفذ |
+| `resources/lang/ks/new-messages.php` | `payment_way_provider_app` | تطبيق المزود |
 | `resources/lang/ks/new-messages.php` | `payments_without_an_answer` | دفعات بلا رد |
+| `resources/lang/ks/new-messages.php` | `price_after_its_discount` | السعر بعد الخصم |
+| `resources/lang/ks/new-messages.php` | `product_by_number_or_code` | المنتج (رقمه أو رمزه) |
+| `resources/lang/ks/new-messages.php` | `proved` | مثبت |
+| `resources/lang/ks/new-messages.php` | `ready_for_testing` | جاهز للاختبار |
+| `resources/lang/ks/new-messages.php` | `ready_to_take_payments` | جاهز لاستقبال المدفوعات |
+| `resources/lang/ks/new-messages.php` | `recorded_in_the_books_of` | يُسجل في حسابات |
+| `resources/lang/ks/new-messages.php` | `register_the_company_first_and_come_back` | سجّل الشركة أولًا ثم عد إلى هنا. |
+| `resources/lang/ks/new-messages.php` | `save_and_go_on_to_the_test` | احفظ وانتقل إلى الاختبار |
+| `resources/lang/ks/new-messages.php` | `save_the_contract` | احفظ العقد |
+| `resources/lang/ks/new-messages.php` | `say_where_the_provider_says_so` | اكتب المصدر الذي ذكر فيه المزوّد ذلك |
+| `resources/lang/ks/new-messages.php` | `say_which_version_of_its_interface_this_is_true_of` | اكتب إصدار واجهة المزوّد الذي ينطبق عليه هذا |
+| `resources/lang/ks/new-messages.php` | `say_who_confirmed_this_currency_and_on_which_day` | اكتب من أكد هذه العملة وفي أي يوم |
+| `resources/lang/ks/new-messages.php` | `see_its_settlements` | عرض تسوياته |
+| `resources/lang/ks/new-messages.php` | `server_of_the_region` | خادم المنطقة |
+| `resources/lang/ks/new-messages.php` | `settings_field_closed` | أقسام لا يقبلها |
+| `resources/lang/ks/new-messages.php` | `settings_field_countries` | بلدان الطلبات |
+| `resources/lang/ks/new-messages.php` | `settings_field_products` | خطط التقسيط |
+| `resources/lang/ks/new-messages.php` | `shops_the_contract_allows` | المتاجر التي يسمح بها العقد |
+| `resources/lang/ks/new-messages.php` | `somebody_changed_this_country_just_now_so_look_at_it_again` | غيّر شخص آخر بيانات هذا البلد الآن. راجعها ثم احفظ. |
+| `resources/lang/ks/new-messages.php` | `test_if_it_fits` | اختبر التوافق |
+| `resources/lang/ks/new-messages.php` | `the_address_behind_a_region_is_known_to_the_connector_and_is_never_typed` | اختر المنطقة. عنوانها معروف ولا يُكتب. |
+| `resources/lang/ks/new-messages.php` | `the_approval_of_the_merchant` | اعتماد التاجر |
+| `resources/lang/ks/new-messages.php` | `the_connection_to_the_provider` | الاتصال بالمزود |
+| `resources/lang/ks/new-messages.php` | `the_connector_needs_an_update` | يتطلب تحديث الموصل |
+| `resources/lang/ks/new-messages.php` | `the_contract_and_its_test` | العقد واختباره |
+| `resources/lang/ks/new-messages.php` | `the_contract_and_the_assignment_open_nothing_together` | لا يوجد ما يسمح به العقد وإعدادات هذا المتجر معًا |
+| `resources/lang/ks/new-messages.php` | `the_contract_is_not_in_force_today` | العقد غير سارٍ اليوم |
+| `resources/lang/ks/new-messages.php` | `the_coupon_takes_off` | يخصم الكوبون |
+| `resources/lang/ks/new-messages.php` | `the_currency_is_not_in_the_contract` | عملة غير مشمولة بالعقد |
+| `resources/lang/ks/new-messages.php` | `the_day_it_was_proved_is_not_right` | تاريخ الإثبات غير صحيح |
 | `resources/lang/ks/new-messages.php` | `the_gateway_answered_now_and_nothing_had_to_be_ended` | ردّت البوابة الآن ولم نحتج إلى إنهاء شيء |
+| `resources/lang/ks/new-messages.php` | `the_keys_are_changed_on_the_page_of_the_accounts` | تتغير المفاتيح من صفحة الحسابات. |
+| `resources/lang/ks/new-messages.php` | `the_market_is_not_allowed_by_the_contract` | السوق غير مصرح به في العقد |
+| `resources/lang/ks/new-messages.php` | `the_page_of_the_provider_may_still_show_a_way_you_leave_out_here` | قد تعرض صفحة المزوّد طريقة أخفيتها هنا. أغلقها عنده أيضًا. |
+| `resources/lang/ks/new-messages.php` | `the_provider_did_not_confirm_this_country` | لا يوجد إثبات أن المزوّد يخدم هذا البلد |
+| `resources/lang/ks/new-messages.php` | `the_region_at_the_provider_is_not_set` | منطقة المزوّد غير محددة |
 | `resources/lang/ks/new-messages.php` | `the_same_basket_cannot_be_paid_again_until_the_gateway_answers_or_you_end_the_payment` | لا يمكن دفع السلة نفسها مرة أخرى حتى ترد البوابة أو تنهي أنت الدفعة |
+| `resources/lang/ks/new-messages.php` | `the_settlements_are_not_switched_on_yet` | التسويات غير مفعّلة بعد |
+| `resources/lang/ks/new-messages.php` | `these_are_suggested_by_the_shop_look_at_them_before_you_save` | البلدان مقترحة حسب المتجر. راجعها قبل الحفظ. |
 | `resources/lang/ks/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |
+| `resources/lang/ks/new-messages.php` | `this_account_is_switched_off` | هذا الحساب متوقف |
+| `resources/lang/ks/new-messages.php` | `this_account_runs_on_its_old_settings` | يعمل هذا الحساب على إعداداته القديمة |
+| `resources/lang/ks/new-messages.php` | `this_account_serves_no_shop_yet` | هذا الحساب غير مرتبط بأي متجر بعد |
+| `resources/lang/ks/new-messages.php` | `this_country_counts_as_proved_now` | أصبح هذا البلد مثبتًا. |
+| `resources/lang/ks/new-messages.php` | `this_country_is_closed_now` | أُغلق هذا البلد. |
+| `resources/lang/ks/new-messages.php` | `this_country_is_closed` | مغلق |
+| `resources/lang/ks/new-messages.php` | `this_coupon_pays_for_the_delivery_and_not_for_the_goods` | هذا الكوبون للتوصيل لا للمنتجات. |
+| `resources/lang/ks/new-messages.php` | `this_market_sells_no_product_with_this_number_or_code` | لا يباع في هذا السوق منتج بهذا الرقم أو الرمز. |
 | `resources/lang/ks/new-messages.php` | `this_payment_is_ended_and_the_customer_can_pay_again` | انتهت هذه الدفعة ويستطيع العميل الدفع من جديد |
+| `resources/lang/ks/new-messages.php` | `this_was_decided_already` | اتُّخذ القرار في هذا من قبل. |
+| `resources/lang/ks/new-messages.php` | `three_letters_each_such_as_AED_SAR` | ثلاثة أحرف لكل عملة، مثل AED SAR. |
+| `resources/lang/ks/new-messages.php` | `tie_it_to_markets` | اربطه بالأسواق |
+| `resources/lang/ks/new-messages.php` | `two_accounts_clash` | تعارض حسابين |
+| `resources/lang/ks/new-messages.php` | `two_letters_each_such_as_AE_SA` | حرفان لكل بلد، مثل AE SA. |
+| `resources/lang/ks/new-messages.php` | `version_of_its_interface` | إصدار واجهة المزود |
+| `resources/lang/ks/new-messages.php` | `waits_for_the_approval_of_the_company` | بانتظار اعتماد الشركة |
+| `resources/lang/ks/new-messages.php` | `websites` | المواقع |
+| `resources/lang/ks/new-messages.php` | `what_it_allows` | ما يسمح به العقد |
 | `resources/lang/ks/new-messages.php` | `what_the_gateway_said` | ماذا قالت البوابة |
+| `resources/lang/ks/new-messages.php` | `what_you_leave_empty_narrows_nothing` | ما تتركه فارغًا لا يقيّد شيئًا. |
+| `resources/lang/ks/new-messages.php` | `where_the_provider_says_so` | مصدر الإثبات عند المزود |
+| `resources/lang/ks/new-messages.php` | `which_orders_it_takes` | الطلبات التي يقبلها |
+| `resources/lang/ks/new-messages.php` | `who_and_where` | الشركة والبلد |
+| `resources/lang/ks/new-messages.php` | `who_at_the_provider_confirmed_this_money` | من أكد هذه العملات |
+| `resources/lang/ks/new-messages.php` | `who_collects` | الشركة التي تقبض |
+| `resources/lang/ks/new-messages.php` | `why_left_out_connector_too_old` | يلزم تحديث الموصل لهذا البلد |
+| `resources/lang/ks/new-messages.php` | `why_left_out_contract_not_in_force` | العقد غير سارٍ اليوم |
+| `resources/lang/ks/new-messages.php` | `why_left_out_currency_not_in_contract` | العملة غير مشمولة بالعقد |
+| `resources/lang/ks/new-messages.php` | `why_left_out_goods` | لا يقبل منتجًا في هذه السلة |
+| `resources/lang/ks/new-messages.php` | `why_left_out_market_not_in_contract` | السوق غير مصرح به في العقد |
+| `resources/lang/ks/new-messages.php` | `why_left_out_not_proved` | لا يوجد إثبات أن المزود يخدم هذا البلد |
+| `resources/lang/ks/new-messages.php` | `why_left_out_order_country` | لا يقبل الطلبات المرسلة إلى هذا البلد |
+| `resources/lang/ks/new-messages.php` | `why_left_out_product` | خطة التقسيط غير مفتوحة هنا |
+| `resources/lang/ks/new-messages.php` | `why_left_out_site` | العقد لا يذكر هذا الموقع أو التطبيق |
+| `resources/lang/ks/new-messages.php` | `why_this_account_narrower_country` | اختير لبلد هذا الطلب تحديدًا |
+| `resources/lang/sa/new-messages.php` | `a_key_is_written_once_and_never_shown_again` | يُكتب المفتاح مرة واحدة ولا يُعرض بعدها. |
 | `resources/lang/sa/new-messages.php` | `a_payment_a_gateway_does_not_answer_is_shown_here` | تظهر هنا كل دفعة لا ترد عليها البوابة |
+| `resources/lang/sa/new-messages.php` | `a_payment_could_be_started_like_this` | يمكن بدء الدفع بهذه الصورة. |
+| `resources/lang/sa/new-messages.php` | `a_payment_could_not_be_started_like_this` | لا يمكن بدء الدفع بهذه الصورة. |
+| `resources/lang/sa/new-messages.php` | `a_payment_runs_without_it_and_its_settlement_waits` | الدفع يعمل من دونها، وتُسجَّل التسويات بعد تفعيلها. |
+| `resources/lang/sa/new-messages.php` | `a_proved_country_opens_nothing_by_itself_a_contract_a_market_and_the_switches_still_have_to` | إثبات البلد وحده لا يفتح شيئًا. يلزم معه عقد وسوق وتشغيل. |
+| `resources/lang/sa/new-messages.php` | `a_region_is_a_short_name_and_not_an_address` | المنطقة اسم قصير وليست عنوان موقع |
+| `resources/lang/sa/new-messages.php` | `add_a_contract` | إضافة عقد |
+| `resources/lang/sa/new-messages.php` | `add_a_country_of_the_provider` | إضافة بلد للمزود |
 | `resources/lang/sa/new-messages.php` | `an_answer_a_person_has_to_read` | رد يحتاج أن يقرأه شخص |
+| `resources/lang/sa/new-messages.php` | `announced_and_not_proved` | معلن ولم يثبت بعد |
+| `resources/lang/sa/new-messages.php` | `another_account_takes_this_payment` | يستقبل هذه الدفعة حساب آخر |
+| `resources/lang/sa/new-messages.php` | `another_choice_would_be_made_than_today` | سيختلف الاختيار عما هو عليه اليوم، لذلك لم يتغير شيء |
+| `resources/lang/sa/new-messages.php` | `another_merchant_took_its_place_and_it_only_finishes_its_payments` | حل محله حساب تاجر آخر، ويكمل فقط المدفوعات التي استقبلها. |
+| `resources/lang/sa/new-messages.php` | `as_it_stands_in_the_contract_and_not_as_you_wish_it` | اكتب ما ينص عليه العقد. توسيع الحد هنا لا يوسّع العقد. |
+| `resources/lang/sa/new-messages.php` | `as_the_contract_says` | كما في العقد |
+| `resources/lang/sa/new-messages.php` | `books_of_the_company` | حسابات الشركة المحاسبية |
+| `resources/lang/sa/new-messages.php` | `branch_at_the_provider` | الفرع عند المزود |
+| `resources/lang/sa/new-messages.php` | `by_the_names_the_provider_gives_them` | بأسمائها عند المزود، وبينها مسافة. |
+| `resources/lang/sa/new-messages.php` | `categories_it_does_not_take` | أقسام لا يقبلها |
+| `resources/lang/sa/new-messages.php` | `close_this_country_now` | أغلق هذا البلد الآن |
+| `resources/lang/sa/new-messages.php` | `contract_begins_on` | يبدأ العقد في |
+| `resources/lang/sa/new-messages.php` | `contract_ends_on` | ينتهي العقد في |
+| `resources/lang/sa/new-messages.php` | `contracts_of_this_gateway_that_stand_already` | عقود هذه البوابة الموجودة من قبل |
+| `resources/lang/sa/new-messages.php` | `countries_an_order_may_go_to` | البلدان التي يُشحن إليها الطلب |
+| `resources/lang/sa/new-messages.php` | `countries_of_the_provider` | بلدان المزود |
+| `resources/lang/sa/new-messages.php` | `country_of_the_contract` | بلد العقد |
+| `resources/lang/sa/new-messages.php` | `country_the_merchant_works_in_at_the_provider` | بلد عمل التاجر عند المزود |
+| `resources/lang/sa/new-messages.php` | `currency_a_price_is_shown_in` | عملة عرض السعر |
+| `resources/lang/sa/new-messages.php` | `drop_it` | ألغه |
+| `resources/lang/sa/new-messages.php` | `each_account_has_its_own_settlement_rules` | لكل حساب قواعده للرسوم والتسوية. |
 | `resources/lang/sa/new-messages.php` | `end_this_payment` | أنهِ هذه الدفعة |
 | `resources/lang/sa/new-messages.php` | `every_payment_has_an_answer` | كل دفعة لها رد |
+| `resources/lang/sa/new-messages.php` | `financing_products_in_the_contract` | خطط التقسيط في العقد |
+| `resources/lang/sa/new-messages.php` | `gateway_section_accounting` | التسويات |
+| `resources/lang/sa/new-messages.php` | `gateway_section_channels` | طرق الدفع والقنوات |
+| `resources/lang/sa/new-messages.php` | `gateway_section_review` | الاختبار والسجل |
+| `resources/lang/sa/new-messages.php` | `how_it_stands_in_each_shop` | حالته في كل متجر |
+| `resources/lang/sa/new-messages.php` | `i_read_the_source_and_agree` | قرأت المصدر وأوافق |
+| `resources/lang/sa/new-messages.php` | `ids_of_the_apps` | معرّفات التطبيقات |
+| `resources/lang/sa/new-messages.php` | `it_counts_for_new_payments_at_once_and_what_was_begun_goes_on` | يسري فورًا على المدفوعات الجديدة، وما بدأ من قبل يكمل كما كان. |
+| `resources/lang/sa/new-messages.php` | `it_counts_only_after_another_person_agreed` | لا يسري إلا بعد موافقة شخص آخر. |
+| `resources/lang/sa/new-messages.php` | `it_is_written_and_waits_for_another_person` | كُتب وينتظر موافقة شخص آخر. |
+| `resources/lang/sa/new-messages.php` | `it_was_dropped_and_nothing_changed` | أُلغي ولم يتغير شيء. |
+| `resources/lang/sa/new-messages.php` | `its_contracts_then_serve_the_country_they_were_signed_in` | تخدم عقوده عندئذ البلد الذي وُقّعت فيه. |
+| `resources/lang/sa/new-messages.php` | `its_page_or_the_number_of_its_letter` | صفحته، أو رقم رسالته. |
+| `resources/lang/sa/new-messages.php` | `keys_of_this_account_are_missing` | مفاتيح هذا الحساب ناقصة |
+| `resources/lang/sa/new-messages.php` | `leave_it_empty_where_it_has_no_end` | اتركه فارغًا إذا لم يكن للعقد نهاية. |
+| `resources/lang/sa/new-messages.php` | `leave_it_empty_where_the_provider_gave_none` | اتركه فارغًا إذا لم يعطك المزود رقمًا. |
+| `resources/lang/sa/new-messages.php` | `left_to_pay_before_delivery_and_tax` | المتبقي للدفع قبل التوصيل والضريبة |
 | `resources/lang/sa/new-messages.php` | `look_for_this_payment_in_the_page_of_the_gateway_first_if_its_money_comes_later_it_is_recorded_and_no_order_is_written` | ابحث عن هذه الدفعة في صفحة البوابة أولًا. إذا وصل مالها لاحقًا نسجله ولا ننشئ طلبًا. |
 | `resources/lang/sa/new-messages.php` | `may_end_a_payment_the_gateway_gave_no_clear_answer_to` | يستطيع إنهاء دفعة لم ترد البوابة عليها بوضوح |
+| `resources/lang/sa/new-messages.php` | `money_the_contract_takes` | العملات والحدود في العقد |
+| `resources/lang/sa/new-messages.php` | `name_the_countries_by_their_two_letters` | اكتب رمز كل بلد بحرفين، مثل AE |
+| `resources/lang/sa/new-messages.php` | `name_the_currencies_and_their_limits_rightly` | راجع العملات وأقل مبلغ وأعلى مبلغ لكل منها |
+| `resources/lang/sa/new-messages.php` | `needed_as_soon_as_a_currency_is_chosen` | مطلوب متى اخترت عملة. |
+| `resources/lang/sa/new-messages.php` | `no_country_is_written_for_this_provider` | لا يوجد بلد مسجل لهذا المزود |
 | `resources/lang/sa/new-messages.php` | `no_order_was_written_yet` | لم يُكتب طلب بعد |
+| `resources/lang/sa/new-messages.php` | `no_payment_goes_through_this_account_today` | لا تمر أي دفعة عبر هذا الحساب اليوم |
+| `resources/lang/sa/new-messages.php` | `no_shop_fits_this_account_and_nothing_was_made` | لا يوجد سوق مناسب لهذا الحساب. لم يُنشأ شيء. |
+| `resources/lang/sa/new-messages.php` | `number_and_keys` | الرقم والمفاتيح |
 | `resources/lang/sa/new-messages.php` | `number_at_the_gateway` | الرقم لدى البوابة |
 | `resources/lang/sa/new-messages.php` | `number_of_this_payment` | رقم هذه الدفعة |
+| `resources/lang/sa/new-messages.php` | `on_which_day_you_read_it` | تاريخ قراءة المصدر |
+| `resources/lang/sa/new-messages.php` | `one_account_that_does_not_work_closes_no_other` | تعطل حساب لا يغلق غيره. |
+| `resources/lang/sa/new-messages.php` | `one_contract_that_covers_several_shops_is_tied_to_them_and_its_keys_are_not_written_twice` | العقد الذي يشمل عدة متاجر يُربط بكل منها. لا تكتب مفاتيحه مرتين. |
+| `resources/lang/sa/new-messages.php` | `only_where_the_contract_says_more` | فقط إذا نص العقد على أكثر من ذلك |
+| `resources/lang/sa/new-messages.php` | `or_an_amount` | أو مبلغ |
+| `resources/lang/sa/new-messages.php` | `paying_for_this_basket` | دفع هذه السلة |
+| `resources/lang/sa/new-messages.php` | `payment_way_bank_instalments` | تقسيط ببطاقة البنك |
+| `resources/lang/sa/new-messages.php` | `payment_way_instapay` | إنستاباي |
+| `resources/lang/sa/new-messages.php` | `payment_way_pay_code` | رمز يُدفع في منفذ |
+| `resources/lang/sa/new-messages.php` | `payment_way_provider_app` | تطبيق المزود |
 | `resources/lang/sa/new-messages.php` | `payments_without_an_answer` | دفعات بلا رد |
+| `resources/lang/sa/new-messages.php` | `price_after_its_discount` | السعر بعد الخصم |
+| `resources/lang/sa/new-messages.php` | `product_by_number_or_code` | المنتج (رقمه أو رمزه) |
+| `resources/lang/sa/new-messages.php` | `proved` | مثبت |
+| `resources/lang/sa/new-messages.php` | `ready_for_testing` | جاهز للاختبار |
+| `resources/lang/sa/new-messages.php` | `ready_to_take_payments` | جاهز لاستقبال المدفوعات |
+| `resources/lang/sa/new-messages.php` | `recorded_in_the_books_of` | يُسجل في حسابات |
+| `resources/lang/sa/new-messages.php` | `register_the_company_first_and_come_back` | سجّل الشركة أولًا ثم عد إلى هنا. |
+| `resources/lang/sa/new-messages.php` | `save_and_go_on_to_the_test` | احفظ وانتقل إلى الاختبار |
+| `resources/lang/sa/new-messages.php` | `save_the_contract` | احفظ العقد |
+| `resources/lang/sa/new-messages.php` | `say_where_the_provider_says_so` | اكتب المصدر الذي ذكر فيه المزوّد ذلك |
+| `resources/lang/sa/new-messages.php` | `say_which_version_of_its_interface_this_is_true_of` | اكتب إصدار واجهة المزوّد الذي ينطبق عليه هذا |
+| `resources/lang/sa/new-messages.php` | `say_who_confirmed_this_currency_and_on_which_day` | اكتب من أكد هذه العملة وفي أي يوم |
+| `resources/lang/sa/new-messages.php` | `see_its_settlements` | عرض تسوياته |
+| `resources/lang/sa/new-messages.php` | `server_of_the_region` | خادم المنطقة |
+| `resources/lang/sa/new-messages.php` | `settings_field_closed` | أقسام لا يقبلها |
+| `resources/lang/sa/new-messages.php` | `settings_field_countries` | بلدان الطلبات |
+| `resources/lang/sa/new-messages.php` | `settings_field_products` | خطط التقسيط |
+| `resources/lang/sa/new-messages.php` | `shops_the_contract_allows` | المتاجر التي يسمح بها العقد |
+| `resources/lang/sa/new-messages.php` | `somebody_changed_this_country_just_now_so_look_at_it_again` | غيّر شخص آخر بيانات هذا البلد الآن. راجعها ثم احفظ. |
+| `resources/lang/sa/new-messages.php` | `test_if_it_fits` | اختبر التوافق |
+| `resources/lang/sa/new-messages.php` | `the_address_behind_a_region_is_known_to_the_connector_and_is_never_typed` | اختر المنطقة. عنوانها معروف ولا يُكتب. |
+| `resources/lang/sa/new-messages.php` | `the_approval_of_the_merchant` | اعتماد التاجر |
+| `resources/lang/sa/new-messages.php` | `the_connection_to_the_provider` | الاتصال بالمزود |
+| `resources/lang/sa/new-messages.php` | `the_connector_needs_an_update` | يتطلب تحديث الموصل |
+| `resources/lang/sa/new-messages.php` | `the_contract_and_its_test` | العقد واختباره |
+| `resources/lang/sa/new-messages.php` | `the_contract_and_the_assignment_open_nothing_together` | لا يوجد ما يسمح به العقد وإعدادات هذا المتجر معًا |
+| `resources/lang/sa/new-messages.php` | `the_contract_is_not_in_force_today` | العقد غير سارٍ اليوم |
+| `resources/lang/sa/new-messages.php` | `the_coupon_takes_off` | يخصم الكوبون |
+| `resources/lang/sa/new-messages.php` | `the_currency_is_not_in_the_contract` | عملة غير مشمولة بالعقد |
+| `resources/lang/sa/new-messages.php` | `the_day_it_was_proved_is_not_right` | تاريخ الإثبات غير صحيح |
 | `resources/lang/sa/new-messages.php` | `the_gateway_answered_now_and_nothing_had_to_be_ended` | ردّت البوابة الآن ولم نحتج إلى إنهاء شيء |
+| `resources/lang/sa/new-messages.php` | `the_keys_are_changed_on_the_page_of_the_accounts` | تتغير المفاتيح من صفحة الحسابات. |
+| `resources/lang/sa/new-messages.php` | `the_market_is_not_allowed_by_the_contract` | السوق غير مصرح به في العقد |
+| `resources/lang/sa/new-messages.php` | `the_page_of_the_provider_may_still_show_a_way_you_leave_out_here` | قد تعرض صفحة المزوّد طريقة أخفيتها هنا. أغلقها عنده أيضًا. |
+| `resources/lang/sa/new-messages.php` | `the_provider_did_not_confirm_this_country` | لا يوجد إثبات أن المزوّد يخدم هذا البلد |
+| `resources/lang/sa/new-messages.php` | `the_region_at_the_provider_is_not_set` | منطقة المزوّد غير محددة |
 | `resources/lang/sa/new-messages.php` | `the_same_basket_cannot_be_paid_again_until_the_gateway_answers_or_you_end_the_payment` | لا يمكن دفع السلة نفسها مرة أخرى حتى ترد البوابة أو تنهي أنت الدفعة |
+| `resources/lang/sa/new-messages.php` | `the_settlements_are_not_switched_on_yet` | التسويات غير مفعّلة بعد |
+| `resources/lang/sa/new-messages.php` | `these_are_suggested_by_the_shop_look_at_them_before_you_save` | البلدان مقترحة حسب المتجر. راجعها قبل الحفظ. |
 | `resources/lang/sa/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |
+| `resources/lang/sa/new-messages.php` | `this_account_is_switched_off` | هذا الحساب متوقف |
+| `resources/lang/sa/new-messages.php` | `this_account_runs_on_its_old_settings` | يعمل هذا الحساب على إعداداته القديمة |
+| `resources/lang/sa/new-messages.php` | `this_account_serves_no_shop_yet` | هذا الحساب غير مرتبط بأي متجر بعد |
+| `resources/lang/sa/new-messages.php` | `this_country_counts_as_proved_now` | أصبح هذا البلد مثبتًا. |
+| `resources/lang/sa/new-messages.php` | `this_country_is_closed_now` | أُغلق هذا البلد. |
+| `resources/lang/sa/new-messages.php` | `this_country_is_closed` | مغلق |
+| `resources/lang/sa/new-messages.php` | `this_coupon_pays_for_the_delivery_and_not_for_the_goods` | هذا الكوبون للتوصيل لا للمنتجات. |
+| `resources/lang/sa/new-messages.php` | `this_market_sells_no_product_with_this_number_or_code` | لا يباع في هذا السوق منتج بهذا الرقم أو الرمز. |
 | `resources/lang/sa/new-messages.php` | `this_payment_is_ended_and_the_customer_can_pay_again` | انتهت هذه الدفعة ويستطيع العميل الدفع من جديد |
+| `resources/lang/sa/new-messages.php` | `this_was_decided_already` | اتُّخذ القرار في هذا من قبل. |
+| `resources/lang/sa/new-messages.php` | `three_letters_each_such_as_AED_SAR` | ثلاثة أحرف لكل عملة، مثل AED SAR. |
+| `resources/lang/sa/new-messages.php` | `tie_it_to_markets` | اربطه بالأسواق |
+| `resources/lang/sa/new-messages.php` | `two_accounts_clash` | تعارض حسابين |
+| `resources/lang/sa/new-messages.php` | `two_letters_each_such_as_AE_SA` | حرفان لكل بلد، مثل AE SA. |
+| `resources/lang/sa/new-messages.php` | `version_of_its_interface` | إصدار واجهة المزود |
+| `resources/lang/sa/new-messages.php` | `waits_for_the_approval_of_the_company` | بانتظار اعتماد الشركة |
+| `resources/lang/sa/new-messages.php` | `websites` | المواقع |
+| `resources/lang/sa/new-messages.php` | `what_it_allows` | ما يسمح به العقد |
 | `resources/lang/sa/new-messages.php` | `what_the_gateway_said` | ماذا قالت البوابة |
+| `resources/lang/sa/new-messages.php` | `what_you_leave_empty_narrows_nothing` | ما تتركه فارغًا لا يقيّد شيئًا. |
+| `resources/lang/sa/new-messages.php` | `where_the_provider_says_so` | مصدر الإثبات عند المزود |
+| `resources/lang/sa/new-messages.php` | `which_orders_it_takes` | الطلبات التي يقبلها |
+| `resources/lang/sa/new-messages.php` | `who_and_where` | الشركة والبلد |
+| `resources/lang/sa/new-messages.php` | `who_at_the_provider_confirmed_this_money` | من أكد هذه العملات |
+| `resources/lang/sa/new-messages.php` | `who_collects` | الشركة التي تقبض |
+| `resources/lang/sa/new-messages.php` | `why_left_out_connector_too_old` | يلزم تحديث الموصل لهذا البلد |
+| `resources/lang/sa/new-messages.php` | `why_left_out_contract_not_in_force` | العقد غير سارٍ اليوم |
+| `resources/lang/sa/new-messages.php` | `why_left_out_currency_not_in_contract` | العملة غير مشمولة بالعقد |
+| `resources/lang/sa/new-messages.php` | `why_left_out_goods` | لا يقبل منتجًا في هذه السلة |
+| `resources/lang/sa/new-messages.php` | `why_left_out_market_not_in_contract` | السوق غير مصرح به في العقد |
+| `resources/lang/sa/new-messages.php` | `why_left_out_not_proved` | لا يوجد إثبات أن المزود يخدم هذا البلد |
+| `resources/lang/sa/new-messages.php` | `why_left_out_order_country` | لا يقبل الطلبات المرسلة إلى هذا البلد |
+| `resources/lang/sa/new-messages.php` | `why_left_out_product` | خطة التقسيط غير مفتوحة هنا |
+| `resources/lang/sa/new-messages.php` | `why_left_out_site` | العقد لا يذكر هذا الموقع أو التطبيق |
+| `resources/lang/sa/new-messages.php` | `why_this_account_narrower_country` | اختير لبلد هذا الطلب تحديدًا |

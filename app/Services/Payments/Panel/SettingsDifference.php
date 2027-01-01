@@ -13,7 +13,7 @@ use App\Services\Payments\Panel\Data\SettingsContent;
 final class SettingsDifference
 {
     /** What ties an account, and with it a company and a bank, to a market. Changing any of the rest is a matter of order and of on and off. */
-    private const TIES = ['currency', 'company', 'channels', 'methods', 'min', 'max', 'from', 'until'];
+    private const TIES = ['currency', 'company', 'channels', 'methods', 'countries', 'products', 'closed', 'min', 'max', 'from', 'until'];
 
     public function __construct(private readonly MerchantAccounts $accounts)
     {

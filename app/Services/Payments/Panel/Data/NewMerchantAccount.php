@@ -17,6 +17,7 @@ final readonly class NewMerchantAccount
         public ?string $externalMerchant,
         public bool $isSharedOutside,
         #[SensitiveParameter] private array $secrets,
+        public ContractFacts $contract = new ContractFacts(),
     ) {
     }
 

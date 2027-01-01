@@ -13,10 +13,10 @@ use Brick\Math\BigDecimal;
  * fields named here exist: what is not known is dropped when it is read, so a key of a provider cannot get into a draft, a version or a difference.
  *
  *  accounts     "12"               on
- *  assignments  "12|AE|3|AED"      account, market, company, currency; channels, methods, min, max, from, until, priority, on
+ *  assignments  "12|AE|3|AED"      account, market, company, currency; channels, methods, countries, products, closed, min, max, from, until, priority, on
  *  offers       "ziina|AE|*|*"     gateway, market, currency, channel ("*" for every one); on, position, is_default, name_ar, name_en, environment
  *
- * An assignment with no channel or no way serves none. In an offer a field that is null says nothing, and a wider row answers.
+ * An assignment with no channel or no way serves none; one that names no country, product or closed category leaves that to the contract. In an offer a field that is null says nothing, and a wider row answers.
  * An offer hides or says nothing: no row can show what another one hides, so "shown" is never written.
  */
 final readonly class SettingsContent
@@ -134,6 +134,9 @@ final readonly class SettingsContent
             'priority' => max(1, (int) ($row['priority'] ?? 10)),
             'channels' => self::among(PaymentChannel::cases(), $row['channels'] ?? []),
             'methods' => self::among(PaymentMethodKind::cases(), $row['methods'] ?? []),
+            'countries' => self::list(array_map(strtoupper(...), array_filter((array) ($row['countries'] ?? []), is_string(...))), '/^[A-Z]{2}$/'),
+            'products' => self::list((array) ($row['products'] ?? []), '/^[\w.:-]{1,64}$/'),
+            'closed' => array_map(intval(...), self::list((array) ($row['closed'] ?? []), '/^[1-9]\d{0,18}$/')),
             'min' => self::amount($row['min'] ?? null),
             'max' => self::amount($row['max'] ?? null),
             'from' => self::text($row['from'] ?? null),
@@ -166,6 +169,15 @@ final readonly class SettingsContent
     private static function among(array $cases, mixed $chosen): array
     {
         return array_values(array_intersect(array_column($cases, 'value'), array_filter((array) $chosen, 'is_string')));
+    }
+
+    /** @param array<mixed> $chosen @return list<string> what is written as it has to be, in one order, so the same choice is the same row */
+    private static function list(array $chosen, string $as): array
+    {
+        $kept = array_values(array_unique(array_filter(array_map(static fn (mixed $one): string => is_scalar($one) ? trim((string) $one) : '', $chosen), static fn (string $one): bool => preg_match($as, $one) === 1)));
+        sort($kept, SORT_NATURAL);
+
+        return $kept;
     }
 
     /** 10, 10.0 and 10.00 are one limit; what is not a figure is no limit and is refused by the form before it comes here. */

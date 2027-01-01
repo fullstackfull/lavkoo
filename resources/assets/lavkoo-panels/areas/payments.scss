@@ -160,3 +160,21 @@
 .k-pane + .k-pay-warn, .k-pay-ask + .k-pay-warn { margin-block: 18px; }
 
 .k-pay-fields > .k-btn { align-self: end; justify-self: start; }
+
+// A contract with a gateway: five steps, the shops it may serve, and how it stands in each.
+.k-contract__steps { margin-bottom: 20px; > li { align-content: start; } }
+.k-pay-note:has(+ .k-proved) { margin-bottom: 20px; }
+.k-contract__part, .k-proved { margin-bottom: 20px; }
+.k-contract__part > .k-pay-ask { margin-top: 16px; }
+.k-contract__part > .k-account__do { margin-top: 14px; }
+.k-contract .k-contract__sub { margin: 22px 0 10px; font-size: 15.5px; font-weight: 800; color: var(--p-text); }
+.k-contract .k-pay-chips { margin-top: 14px; > span { flex-basis: 168px; } @media (max-width: 575px) { > span { flex-basis: 100%; } } }
+.k-contract__shops { display: flex; gap: 10px; margin-bottom: 18px; padding-bottom: 4px; overflow-x: auto; scrollbar-width: thin; a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; flex: none; gap: 0 10px; min-width: 168px; padding: 12px 16px; border-radius: 14px; background: var(--p-fill); font-size: 14.5px; font-weight: 700; color: var(--p-text); text-decoration: none; transition: background-color var(--p-fast); small { grid-column: 2; font-size: 13px; font-weight: 500; color: var(--p-muted); } &:hover { background: var(--p-fill-2); } &[aria-current] { box-shadow: inset 0 0 0 2px var(--p-em); } &:focus-visible { outline: 2px solid var(--p-focus); } } .k-flag { border-radius: 50%; } }
+.k-pay-tick { display: flex; align-items: flex-start; gap: 10px; align-self: end; margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--p-text); > input { flex: none; margin: 1px 0 0; } }
+.k-contract__already { margin: 6px 0; padding: 0; list-style: none; li { padding: 3px 0; } small { color: var(--p-muted); } }
+.k-contract__money { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr)); gap: 14px 26px; fieldset { display: grid; grid-template-columns: 74px minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; } legend { float: inline-start; margin: 0; } .k-field { margin: 0; } }
+.k-standing { display: grid; gap: 0; margin: 12px 0; padding: 0; list-style: none; li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 11px 0; border-top: 1px solid var(--p-line); font-size: 14.5px; color: var(--p-text); &:first-child { border-top: 0; } } b { min-width: 150px; font-weight: 700; } small { font-size: 13px; color: var(--p-muted); } .k-flag { border-radius: 50%; } }
+.k-three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 0 30px; margin: 18px 0 0; padding: 0; list-style: none; li { display: grid; align-content: start; gap: 4px; padding: 16px 0 4px; border-top: 3px solid var(--p-sand); &.is-good { border-color: var(--p-ok); color: inherit; } } b { font-size: 15.5px; font-weight: 800; color: var(--p-text); } span { @include words; } small { font-size: 13px; color: var(--p-muted); } }
+.k-pay-basket { margin-block: 4px 20px; }
+.k-pay-row__more { grid-column: 1 / -1; }
+.k-account-add { justify-self: start; }

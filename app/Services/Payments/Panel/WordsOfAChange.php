@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments\Panel;
 
+use App\Models\Category;
 use App\Services\Payments\NameOfAGateway;
 use App\Services\Payments\Panel\Contracts\MerchantAccounts;
 use App\Services\Payments\Panel\Data\SettingChange;
@@ -67,10 +68,12 @@ final class WordsOfAChange
             is_bool($value) => translate($value ? 'it_is_on' : 'it_is_off'),
             $field === 'channels' => $value === [] ? translate('none') : sideBySide(array_map(static fn (string $one): string => WordsOfPaying::channel($one), $value)),
             $field === 'methods' => $value === [] ? translate('none') : sideBySide(array_map(static fn (string $one): string => WordsOfPaying::way($one), $value)),
+            $field === 'countries', $field === 'products' => $value === [] ? translate('as_the_contract_says') : sideBySide($value),
+            $field === 'closed' => $value === [] ? translate('none') : sideBySide(Category::query()->whereKey($value)->pluck('name')->all()),
             $field === 'environment' => translate($value === 'live' ? 'live' : 'test'),
             is_array($value) => sideBySide(array_map(
                 fn (string $one): string => WordsOfPaying::field($one) . ': ' . $this->value(field: $one, value: $value[$one], section: $section),
-                array_keys(array_filter(array_intersect_key($value, array_flip(['on', 'position', 'min', 'max', 'channels', 'methods', 'name_ar', 'name_en'])), static fn (mixed $one): bool => $one !== null)),
+                array_keys(array_filter(array_intersect_key($value, array_flip(['on', 'position', 'min', 'max', 'channels', 'methods', 'countries', 'products', 'closed', 'name_ar', 'name_en'])), static fn (mixed $one): bool => $one !== null)),
             )),
             default => (string) $value,
         };

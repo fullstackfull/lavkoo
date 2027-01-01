@@ -22,6 +22,9 @@
                 @foreach ($sections as $one)
                     <a href="{{ route('admin.payments.gateways.show', ['gateway' => $gateway->key, 'section' => $one]) }}" @if ($one === $section) aria-current="page" @endif>{{ \App\Services\Payments\Panel\WordsOfPaying::section($one) }}</a>
                 @endforeach
+                @if (in_array('accounts', $sections, true) && ($gateway->provesItsCountries || $gateway->regions !== []))
+                    <a href="{{ route('admin.payments.gateways.countries', ['gateway' => $gateway->key]) }}">{{ translate('countries_of_the_provider') }}</a>
+                @endif
                 {{-- The plans under the price have pages and settings of their own; their part draws the way to them. --}}
                 @includeIf('admin-views.payments.gateways.plans._way-to', ['gateway' => $gateway])
             </nav>

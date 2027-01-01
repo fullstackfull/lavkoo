@@ -5,6 +5,7 @@ namespace Tests\Support\Payments;
 use App\Services\Payments\Engine\Data\ConnectionCheck;
 use App\Services\Payments\Panel\Contracts\MerchantAccounts;
 use App\Services\Payments\Panel\Data\AccountCard;
+use App\Services\Payments\Panel\Data\ContractFacts;
 use App\Services\Payments\Panel\Data\NewMerchantAccount;
 
 final class MerchantAccountsInMemory implements MerchantAccounts
@@ -48,6 +49,16 @@ final class MerchantAccountsInMemory implements MerchantAccounts
             $old->id, $old->gateway, $label, $old->companyId, $old->companyName, $old->country, $old->environment, $old->region, $old->externalMerchant,
             array_keys($this->secrets[$id]), $old->isVerified, $old->isGoverned, $isSharedOutside, $old->notifyAt, $old->returnTo,
         );
+    }
+
+    public function writeContract(int $id, ContractFacts $contract): AccountCard
+    {
+        return $this->cards[$id] = new AccountCard(...[...get_object_vars($this->cards[$id]), 'contract' => $contract]);
+    }
+
+    public function standing(int $id): array
+    {
+        return [];
     }
 
     public function confirm(int $id, int $adminId): AccountCard

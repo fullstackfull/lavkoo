@@ -4,7 +4,10 @@ namespace App\Services\Payments\Panel;
 
 use App\Enums\Payments\GatewayStanding;
 use App\Enums\Payments\PaymentCapability;
+use App\Models\Category;
+use App\Services\Payments\Engine\Data\AccountInAShop;
 use App\Services\Payments\Engine\Data\GatewayDescription;
+use App\Services\Payments\Panel\Contracts\MerchantAccounts;
 use App\Services\Payments\Panel\Contracts\PaymentSettings;
 use App\Services\Payments\Panel\Data\AccountCard;
 use App\Services\Payments\Panel\Data\DraftOnTheDesk;
@@ -14,6 +17,7 @@ use App\Services\Payments\Panel\Data\SettingsContent;
 use App\Services\Payments\Panel\Data\SettingsRefusal;
 use App\Services\Payments\Panel\PaymentPanelPermissionService as May;
 use App\Services\Payments\PaymentGatewayCatalog;
+use App\Services\Payments\Settlements\Panel\SettlementsInSight;
 
 /** What each section of a gateway's page is made of. Only the open one is worked out. */
 final class PageOfAGateway
@@ -30,6 +34,8 @@ final class PageOfAGateway
         private readonly SettingsHistory $history,
         private readonly PapersOfAnAccount $papers,
         private readonly PaymentSettings $settings,
+        private readonly MerchantAccounts $merchants,
+        private readonly SettlementsInSight $settlements,
     ) {
     }
 
@@ -54,6 +60,8 @@ final class PageOfAGateway
                 'accounts' => $this->accountsOf(gateway: $gateway, content: $content),
                 'assignments' => $this->edits->assignmentsInSight(content: $content, gateway: $gateway),
                 'refusals' => $this->refusalsOf(gateway: $gateway, content: $content),
+                'seesSettlements' => $section === 'accounting' && $this->settlements->isOpen(),
+                'categories' => $section === 'currencies' ? $this->mainCategories() : [],
             ],
             'order' => ['orders' => $this->ordersOf(gateway: $gateway, content: $content)],
             'review' => [
@@ -99,11 +107,26 @@ final class PageOfAGateway
         return [
             'accounts' => $accounts,
             'served' => array_map(static fn (AccountCard $account): array => $content->marketsOf(account: $account->id), $accounts),
+            'standing' => array_map(fn (AccountCard $account): array => $this->standingOf(account: $account), $accounts),
             'feltIn' => array_map(fn (AccountCard $account): array => $this->accounts->feltIn(account: $account, content: $content), $accounts),
             'mayWriteKeys' => array_map(fn (AccountCard $account): bool => $this->accounts->mayWriteTheKeysOf(account: $account, content: $content), $accounts),
             'mayConfirm' => array_map(fn (AccountCard $account): bool => May::canIn(permission: May::APPROVE_LINKS, markets: $this->accounts->feltIn(account: $account, content: $content) ?: null), $accounts),
             'mayOpen' => May::can(permission: May::CHANGE_KEYS) && $gateway->fields !== [],
         ];
+    }
+
+    /** @return array<int, string> */
+    private function mainCategories(): array
+    {
+        return Category::query()->where('position', 0)->orderBy('name')->pluck('name', 'id')->all();
+    }
+
+    /** @return list<AccountInAShop> in the markets of the reader */
+    private function standingOf(AccountCard $account): array
+    {
+        $seen = $this->markets->seen();
+
+        return array_values(array_filter($this->merchants->standing(id: $account->id), static fn (AccountInAShop $one): bool => $one->market === null || isset($seen[$one->market])));
     }
 
     /**
