@@ -8,6 +8,7 @@ use App\Services\Fulfillment\Decision\Accounts\DecisionRecords;
 use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\RowsOfAnAccount;
+use Illuminate\Support\Collection;
 
 /**
  * Whose goods a product is: the account of the carrier whose item it is matched to.
@@ -34,13 +35,37 @@ class AccountThatSupplies
         }
 
         $matches = ProviderProductMapping::where('provider', $provider->code())->where('product_id', $productId)->orderBy('id')->get();
-        $match = $variantKey === null
-            ? $matches->first(static fn (ProviderProductMapping $mapping): bool => (int) $mapping->getAttribute(RowsOfAnAccount::ACCOUNT) > 0)
-            : $matches->firstWhere('variant_key', $variantKey) ?? $matches->firstWhere('variant_key', '');
+        $match = self::matchOf($matches, $variantKey);
         $further = (int) $match?->getAttribute(RowsOfAnAccount::ACCOUNT);
 
         return $further === 0 ? $ofTheCountry : $this->connections
             ->forAccount(ProviderAccount::recorded(provider: $provider, id: $further, country: (string) $match->getAttribute(RowsOfAnAccount::COLUMN)))
             ->config($provider);
+    }
+
+    /**
+     * The further accounts that supply some lines, in one question for all of them. A line left out is supplied by the account of its shop's country.
+     *
+     * @param array<int, array{product: int, variant: string}> $lines
+     * @return array<int, int> the account by the key of its line
+     */
+    public function furtherOnesOf(ProviderIdentity $provider, array $lines): array
+    {
+        if ($lines === [] || !DecisionRecords::began()) {
+            return [];
+        }
+        $matches = ProviderProductMapping::where('provider', $provider->code())->whereIn('product_id', array_unique(array_column($lines, 'product')))->orderBy('id')->get()->groupBy('product_id');
+
+        return array_filter(array_map(
+            static fn (array $line): int => (int) self::matchOf($matches->get($line['product'], new Collection()), $line['variant'])?->getAttribute(RowsOfAnAccount::ACCOUNT), $lines,
+        ));
+    }
+
+    /** @param Collection<int, ProviderProductMapping> $matches of one product */
+    private static function matchOf(Collection $matches, ?string $variantKey): ?ProviderProductMapping
+    {
+        return $variantKey === null
+            ? $matches->first(static fn (ProviderProductMapping $mapping): bool => (int) $mapping->getAttribute(RowsOfAnAccount::ACCOUNT) > 0)
+            : $matches->firstWhere('variant_key', $variantKey) ?? $matches->firstWhere('variant_key', '');
     }
 }

@@ -135,6 +135,7 @@ class PaymentController extends Controller
         $refusal = app(ShippingEligibility::class)->refusalBeforePayment(
             cartGroupIds: $cartGroupIds,
             address: empty($addressId) ? null : ShippingAddress::query()->find($addressId),
+            method: $request['payment_method'] === null ? null : (string) $request['payment_method'],
         );
 
         return $refusal === null ? null : translate($refusal);

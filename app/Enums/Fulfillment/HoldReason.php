@@ -31,5 +31,7 @@ final class HoldReason
     public const STOCK_TOO_OLD = 'hold_stock_too_old';
     public const DECISION_IS_OF_ANOTHER_ADDRESS = 'hold_decision_is_of_another_address';
     public const ALREADY_WITH_PROVIDER = 'hold_already_with_provider';
+    /** By the owner's rules of who ships for whom nobody may carry it, it is undecided, or another company was chosen. */
+    public const WHO_SHIPS = 'hold_who_ships';
     public const MANUAL = 'hold_manual';
 }

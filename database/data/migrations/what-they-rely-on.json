@@ -3196,6 +3196,24 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_09_10_110000_keep_who_ships_for_whom": {
+        "creates": [
+            "who_ships_versions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_10_120000_keep_the_decision_with_the_parcel": {
+        "creates": [
+            "who_ships_decisions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_09_11_100000_let_a_carrier_have_several_accounts_in_a_country": {
         "creates": [],
         "adds": [
