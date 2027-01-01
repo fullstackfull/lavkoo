@@ -39,7 +39,7 @@ final class ParcelsOfGoods
     {
         $lines = $this->facts->toldOf($lines);
         $open = $lines->filter(static fn (GoodsLine $line): bool => !isset($places[$line->id]));
-        $places += $open->isEmpty() ? [] : $this->where->of($open);
+        $places += $open->isEmpty() ? [] : $this->where->of($open, $to);
 
         $rates = $this->currency->forOneReading();
         $parcels = [];

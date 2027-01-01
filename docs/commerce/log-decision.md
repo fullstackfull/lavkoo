@@ -98,6 +98,18 @@ Rules carry a job: `deliver`, `bring_back` or `exchange`. A rule for returns say
 
 A company of the shared book of parcels is left out for goods that wait for a clearance (`TransportClearance`), so they are not promised first and held later. The order is asked when it is placed after its credit was written.
 
+### The warehouse of a basket
+
+Where several warehouses could send the same goods, `Decision/Warehouses/ChoiceOfAWarehouse` holds the owner's choice for each market: `of(market)`, `write(market, WarehouseChoice, order)`. A market nobody chose for stays "not decided", and the warehouse unknown.
+
+| Choice | Takes | Takes none where |
+|---|---|---|
+| nearest | the shortest distance between the town of the warehouse and the smallest place of the address that has a point | a place is not known, or two are as near to the kilometre |
+| holds all | the only one that holds all a seller's goods of that market in the basket | none does, or several do |
+| in order | the first of the owner's list that holds enough | the list names none that does |
+
+Only warehouses with all that is ordered of a product are asked. Why one was taken, or none, is `PlaceOfGoods::$why` (a `Reason`), on `ParcelOfGoods::$place` for a basket and in `goods.place.why` of a kept decision. An order keeps the warehouse it was given.
+
 ### How it is decided
 
 1. Bans come first. A condition nobody can answer counts for a ban and not for a gift.
