@@ -24568,7 +24568,7 @@ return [
 	'tax_turn_on' => 'Activar',
 	'tax_turn_off' => 'Desactivar',
 	'tax_answers' => 'Lo que solo la empresa puede responder',
-	'tax_answers_help' => 'Consulte a su contable. Mientras falte una respuesta, las líneas afectadas quedan sin decidir.',
+	'tax_answers_help' => 'Consulte a su contable. Mientras no elija, cuenta el día del pedido.',
 	'tax_not_answered' => 'Sin respuesta',
 	'tax_answer_day' => 'Qué día se grava una venta',
 	'tax_answer_day_help' => 'El día determina la regla y el tipo.',

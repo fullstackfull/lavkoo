@@ -85,6 +85,7 @@ class ThePagesOfTheTaxFileTest extends AdminPagesTestCase
     {
         $of = ['entity' => self::COMPANY];
         $this->post(route('admin.accounting.odoo.taxes.switch', $of), ['ability' => TaxSwitches::DECIDE, 'is_on' => 1])->assertRedirect();
+        $this->get(route('admin.accounting.odoo.taxes.index', $of))->assertOk()->assertSee('<option value="placed" selected', false);
         $this->post(route('admin.accounting.odoo.taxes.answers', $of), ['day' => 'delivered'])->assertRedirect();
 
         $this->assertTrue(app(TaxSwitches::class)->isOn(TaxSwitches::DECIDE, self::COMPANY));
