@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Http\Controllers\Admin\Fulfillment;
+
+use App\Enums\Fulfillment\OwnerOfTheCount;
+use App\Enums\Fulfillment\PatternOfAPlace;
+use App\Models\CarrierDesk;
+use App\Models\CarrierPlace;
+use App\Models\Warehouse;
+use App\Services\Fulfillment\Depots\CarrierDesks;
+use App\Services\Fulfillment\Depots\DeskOfThePage;
+use App\Services\Fulfillment\Depots\StockPlaces;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+/** What an account is used for, the places it knows, and whose count is the true one in each. */
+class CarrierPlacesController extends CarrierDeskController
+{
+    public function __construct(private readonly CarrierDesks $desks, private readonly StockPlaces $places)
+    {
+        parent::__construct();
+    }
+
+    public function index(Request $request): View
+    {
+        $here = DeskOfThePage::in($request);
+
+        return view('admin-views.fulfillment.desk.places', $here->forTheView() + [
+            'places' => CarrierPlace::query()->ofAccount($here->provider(), $here->country())->with('warehouse')->orderByDesc('is_active')->orderBy('name')->get(),
+            'warehouses' => Schema::hasTable('warehouses') ? Warehouse::query()->orderBy('name')->get(['id', 'name']) : collect(),
+        ]);
+    }
+
+    public function switches(Request $request): RedirectResponse
+    {
+        $here = DeskOfThePage::in($request);
+        $said = $request->validate(array_fill_keys(CarrierDesk::SWITCHES, ['boolean']) + [
+            'owner' => ['required', Rule::enum(OwnerOfTheCount::class)], 'money_currency' => ['nullable', 'string', 'regex:/^[A-Z]{3}$/'],
+        ]);
+
+        return $this->done(function () use ($here, $request, $said): string {
+            $switches = array_combine(CarrierDesk::SWITCHES, array_map($request->boolean(...), CarrierDesk::SWITCHES));
+            $this->desks->save($here->provider(), $here->country(), $switches + ['owner' => $said['owner'], 'money_currency' => $said['money_currency'] ?? null], by: auth('admin')->id());
+
+            return translate('it_is_written_down');
+        });
+    }
+
+    public function save(Request $request): RedirectResponse
+    {
+        $here = DeskOfThePage::in($request);
+        $said = $request->validate([
+            'code' => ['required', 'string', 'max:100'], 'name' => ['required', 'string', 'max:160'], 'pattern' => ['required', Rule::enum(PatternOfAPlace::class)],
+            'owner' => ['nullable', Rule::enum(OwnerOfTheCount::class)], 'warehouse_id' => ['nullable', 'integer', 'min:1'], 'is_active' => ['boolean'],
+            'contract_with' => ['nullable', 'string', 'max:160'], 'contract_number' => ['nullable', 'string', 'max:100'],
+            'contract_from' => ['nullable', 'date_format:Y-m-d'], 'contract_until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:contract_from'],
+        ]);
+
+        return $this->done(function () use ($here, $request, $said): string {
+            $this->places->save($here->provider(), $here->country(), ['is_active' => $request->boolean('is_active')] + $said, by: auth('admin')->id());
+
+            return translate('it_is_written_down');
+        });
+    }
+
+    public function prove(Request $request, string $carrier, int $place): RedirectResponse
+    {
+        $held = $this->placeOf(DeskOfThePage::in($request), $place);
+        $proof = $request->validate(['proof' => ['required', 'string', 'max:500']])['proof'];
+
+        return $this->done(function () use ($held, $proof): string {
+            $this->places->proveContract($held, $proof, by: auth('admin')->id());
+
+            return translate('it_is_written_down');
+        });
+    }
+
+    public function owner(Request $request, string $carrier, int $place): RedirectResponse
+    {
+        $here = DeskOfThePage::in($request);
+        $held = $this->placeOf($here, $place);
+        $said = $request->validate(['thing' => ['required', 'string', 'max:190'], 'owner' => ['required', Rule::enum(OwnerOfTheCount::class)]]);
+        [$product, $variant] = $this->thingOf($here, $said['thing']);
+
+        return $this->done(function () use ($held, $product, $variant, $said): string {
+            $this->places->sayOwner($held, $product, $variant, OwnerOfTheCount::from($said['owner']), by: auth('admin')->id());
+
+            return translate('it_is_written_down');
+        });
+    }
+
+    private function placeOf(DeskOfThePage $here, int $place): CarrierPlace
+    {
+        return CarrierPlace::query()->ofAccount($here->provider(), $here->country())->findOrFail($place);
+    }
+}

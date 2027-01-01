@@ -2,6 +2,10 @@
 
 namespace App\Services\Staff;
 
+use App\Http\Controllers\Admin\Fulfillment\CarrierGoodsController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierMoneyController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierPlacesController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierStockController;
 use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
 use App\Http\Controllers\Admin\Fulfillment\LiveVerificationController;
 use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
@@ -235,6 +239,44 @@ final class StaffIntegrationRoutes
             'rejectCity' => ['carrier_account'],
             'retireCity' => ['carrier_account'],
             'discoverCity' => ['carrier_account'],
+        ],
+        // The places, the goods, the stock and the money of a carrier's account: one account's, like its settings.
+        CarrierPlacesController::class => [
+            'index' => ['carrier_account'],
+            'switches' => ['carrier_account'],
+            'save' => ['carrier_account'],
+            'prove' => ['carrier_account'],
+            'owner' => ['carrier_account'],
+        ],
+        CarrierGoodsController::class => [
+            'index' => ['carrier_account'],
+            'read' => ['carrier_account'],
+            'approve' => ['carrier_account'],
+            'refuse' => ['carrier_account'],
+            'make' => ['carrier_account'],
+            'box' => ['carrier_account'],
+            'unit' => ['carrier_account'],
+        ],
+        CarrierStockController::class => [
+            'index' => ['carrier_account'],
+            'read' => ['carrier_account'],
+            'compare' => ['carrier_account'],
+            'tell' => ['carrier_account'],
+            'settle' => ['carrier_account'],
+            'send' => ['carrier_account'],
+            'arrived' => ['carrier_account'],
+            'unfitLeft' => ['carrier_account'],
+            'waiting' => ['carrier_account'],
+            'packed' => ['carrier_account'],
+            'branches' => ['carrier_account'],
+            'promise' => ['carrier_account'],
+        ],
+        CarrierMoneyController::class => [
+            'index' => ['carrier_account'],
+            'read' => ['carrier_account'],
+            'expected' => ['carrier_account'],
+            'bank' => ['carrier_account'],
+            'close' => ['carrier_account'],
         ],
         // The payment-gateway monitor: an attempt names a payment request and not an order, and the actions refund money.
         MyFatoorahSettingsController::class => [
