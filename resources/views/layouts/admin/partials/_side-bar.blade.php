@@ -460,6 +460,17 @@
                         </a>
                     </li>
                 @endif
+                @if (Helpers::module_permission_check('wholesale') && app(\App\Services\Wholesale\WholesaleSettings::class)->areOn())
+                    <li>
+                        <a class="nav-link {{ Request::is('admin/wholesale*') ? 'active' : '' }}"
+                           href="{{ route('admin.wholesale.index') }}" title="{{ translate('wholesale_prices') }}">
+                            <i class="fi fi-sr-shop"></i>
+                            <span class="aside-mini-hidden-element text-truncate flex-grow-1">
+                                {{ translate('wholesale_prices') }}
+                            </span>
+                        </a>
+                    </li>
+                @endif
                 @if (Helpers::module_permission_check('creator_commissions') && app(\App\Services\Profiles\Commission\CommissionStage::class)->isOn())
                     <li>
                         <a class="nav-link {{ Request::is('admin/creator-commissions*') ? 'active' : '' }}"

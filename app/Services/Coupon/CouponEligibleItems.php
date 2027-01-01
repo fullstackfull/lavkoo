@@ -2,6 +2,7 @@
 
 namespace App\Services\Coupon;
 
+use App\Services\Wholesale\WholesalePrices;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -118,6 +119,10 @@ final class CouponEligibleItems
     /** Whether this line is one the coupon discounts. A covered set of null is "every line", which is what no rule means. */
     public static function covers(?array $coveredProductIds, mixed $cartItem): bool
     {
+        if (app(WholesalePrices::class)->isPassedByOfCoupons(line: $cartItem)) {
+            return false;
+        }
+
         if ($coveredProductIds === null) {
             return true;
         }
@@ -130,17 +135,13 @@ final class CouponEligibleItems
     /** Whether any line of this group is one the coupon discounts: what decides a free-delivery coupon, whose discount is of a parcel and not of a line. */
     public static function coversAnyOf(?array $coveredProductIds, iterable $cartItems): bool
     {
-        if ($coveredProductIds === null) {
-            return true;
-        }
-
         foreach ($cartItems as $cartItem) {
             if (self::covers($coveredProductIds, $cartItem)) {
                 return true;
             }
         }
 
-        return false;
+        return $coveredProductIds === null && collect($cartItems)->isEmpty();
     }
 
     /** @param array{products: list<int>, categories: list<int>, brands: list<int>} $rule */

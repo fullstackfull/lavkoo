@@ -1281,6 +1281,7 @@ enum GlobalConstant
         'operational_costs' => 'operational_costs',
         'themes_and_addons' => 'themes_and_addons',
         'creator_commissions' => 'creator_commissions',
+        'wholesale' => 'wholesale',
         'creator_advice' => 'creator_advice',
         'shop_features' => 'shop_features',
     ];

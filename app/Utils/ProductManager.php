@@ -2434,7 +2434,7 @@ class ProductManager
             ])->first();
 
             if ($digitalVariation) {
-                $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $digitalVariation['price']);
+                $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $digitalVariation['price'], variant: $digitalVariation['variant_key']);
                 $price = $digitalVariation['price'] - $discount;
                 $discountedUnitPrice = $digitalVariation['price'] - $discount;
                 $unit_price = $digitalVariation['price'];
@@ -2477,7 +2477,7 @@ class ProductManager
             $checkVariant = collect($variations)->where('type', $firstVariant)->first();
 
             if ($checkVariant) {
-                $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $checkVariant['price']);
+                $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $checkVariant['price'], variant: $firstVariant);
                 $price = $checkVariant['price'] - $discount;
                 $firstVariantInCart = true;
             }
@@ -2500,7 +2500,7 @@ class ProductManager
                     ->count() > 0);
         }
 
-        $discountType = getProductPriceByType(product: $product, type: 'discount_type', result: 'string');
+        $discountType = getProductPriceByType(product: $product, type: 'discount_type', result: 'string', price: $price + $discount, variant: $firstVariant);
         return [
             'first_variant_in_cart' => $firstVariantInCart,
             'quantity' => $initialProductQuantity,

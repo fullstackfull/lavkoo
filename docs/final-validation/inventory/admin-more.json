@@ -422,5 +422,6 @@
 {"id":"PM-d8f11e4fa4","kind":"permission","surface":"admin","name":"Employee may: Theme restore","key":"employee theme_restore","source":"app/Services/Staff/EmployeeRoleModules.php","market":"each","role":"employee"},
 {"id":"PM-42dfc43838","kind":"permission","surface":"admin","name":"Employee may: Theme styles","key":"employee theme_styles","source":"app/Services/Staff/EmployeeRoleModules.php","market":"each","role":"employee"},
 {"id":"PM-4362e211ac","kind":"permission","surface":"admin","name":"Employee may: Theme view","key":"employee theme_view","source":"app/Services/Staff/EmployeeRoleModules.php","market":"each","role":"employee"},
-{"id":"PM-517a8cc31f","kind":"permission","surface":"admin","name":"Employee may: Themes and addons","key":"employee themes_and_addons","source":"app/Services/Staff/EmployeeRoleModules.php","market":"each","role":"employee"}
+{"id":"PM-517a8cc31f","kind":"permission","surface":"admin","name":"Employee may: Themes and addons","key":"employee themes_and_addons","source":"app/Services/Staff/EmployeeRoleModules.php","market":"each","role":"employee"},
+{"id":"PM-781a9240c6","kind":"permission","surface":"admin","name":"Employee may: Wholesale","key":"employee wholesale","source":"app/Services/Staff/EmployeeRoleModules.php","market":"each","role":"employee"}
 ]}

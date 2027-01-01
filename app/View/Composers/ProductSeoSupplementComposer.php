@@ -132,7 +132,7 @@ class ProductSeoSupplementComposer
     /** What the basket asks for one unit, so a crawler reads the price a shopper pays and not the one crossed out beside it. */
     private function priceCharged(Product $product): float|string
     {
-        $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price);
+        $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price, isPublic: true);
 
         return $discount > 0 ? $product->unit_price - WholeCoins::of(amount: $discount) : $product->unit_price;
     }

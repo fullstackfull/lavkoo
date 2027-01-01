@@ -260,6 +260,12 @@
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-bulk-import" aria-label="{{ translate('pin') }}"></button></div>
                 </a>
             @endif
+            @if (app(\App\Services\Wholesale\WholesaleSettings::class)->sellersMaySetThem() && $doors->open(route('vendor.wholesale.index')))
+                <a class="v2-nav-item {{ Request::is('vendor/wholesale*') ? 'v2-is-active' : '' }}" data-item="v-wholesale" href="{{ route('vendor.wholesale.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('wholesale_prices') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-wholesale" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
             @if ($doors->open(route('vendor.products.request-restock-list')))
                 <a class="v2-nav-item {{ Request::is('vendor/products/request-restock-list') ? 'v2-is-active' : '' }}" data-item="v-restock" href="{{ route('vendor.products.request-restock-list') }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Request_Restock_List') }}</span></span>

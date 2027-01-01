@@ -51,6 +51,7 @@ use App\Services\Settlement\MoneyHeldUntilDelivery;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Wholesale\WholesaleOfAnOrder;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
@@ -234,6 +235,8 @@ trait OrderEditManager
                 ] + BundleDiscountOfALine::toRecord(discount: (float) ($item[BundleDiscountOfALine::COLUMN] ?? 0))
             );
 
+            app(WholesaleOfAnOrder::class)->recordAnEdit(orderId: $order->id, orderDetailsId: $detail->id, editedLine: $item);
+
             $keepIds[] = $detail->id;
             $finalAmount = (($item['price'] ?? 0) - ($item['discount'] ?? 0)) * ($item['qty'] ?? 0);
             $totalPrice += $finalAmount;
@@ -251,6 +254,7 @@ trait OrderEditManager
         if (!empty($keepIds)) {
             OrderDetailsRewards::where('order_id', $order->id)->whereNotIn('order_details_id', $keepIds)->delete();
             OrderDetail::where('order_id', $order->id)->whereNotIn('id', $keepIds)->delete();
+            app(WholesaleOfAnOrder::class)->forgetTheLinesThatWent(orderId: $order->id, keptLines: $keepIds);
         }
 
         $linesNow = OrderDetail::where('order_id', $order->id)->get();
