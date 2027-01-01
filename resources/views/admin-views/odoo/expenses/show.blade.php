@@ -17,7 +17,7 @@
         $mayStand = $expense->sending_state->mayStandInOdoo();
         $facts = [
             [translate('company'), StorefrontChoice::nameOf(country: $expense->country)],
-            [translate('category'), $expense->category->label()],
+            [translate('expense_category'), $expense->category->label()],
             [translate('what_it_is_to_the_books'), $expense->nature->label()],
             [translate('number_on_the_paper'), $expense->document_number],
             [translate('day_of_the_paper'), $day($expense->issued_on)],
@@ -52,7 +52,7 @@
                 <div class="k-exp-twin__two" aria-hidden="true"><i></i><i></i></div>
                 <div>
                     <h2>{{ translate('may_be_a_second_one') }}</h2>
-                    <p>{{ translate('expense_like_' . $expense->likeness_reason) }} @if ($like)<a href="{{ route('admin.odoo.expenses.show', $like->id) }}">{{ $like->name() }} <bdi>{{ $like->party_name }}</bdi></a>, <span class="k-num">{{ CostFormat::amount($like->total, $like->currency) }}</span>@endif</p>
+                    <p>{{ translate('expense_like_' . $expense->likeness_reason) }} @if ($like)<a href="{{ route('admin.odoo.expenses.show', $like->id) }}">{{ $like->name() }} <bdi>{{ $like->party_name }}</bdi></a> – <span class="k-num">{{ CostFormat::amount($like->total, $like->currency) }}</span>@endif</p>
                     @if ($seesAll)
                         <div class="k-exp-ways">
                             @if ($like)<form method="POST" action="{{ route('admin.odoo.expenses.likeness', $expense->id) }}">@csrf<input type="hidden" name="answer" value="one"><input type="hidden" name="of" value="{{ $like->id }}"><button class="k-btn k-btn--primary" type="submit">{{ translate('the_same_expense_keep_the_paper_with_it') }}</button></form>@endif
@@ -141,7 +141,7 @@
             </div>
 
             <aside class="k-exp-side">
-                <section @class(['k-pane k-exp-verdict', 'k-night k-stage' => $mayDecide]) aria-label="{{ translate('approval') }}">
+                <section @class(['k-exp-verdict', 'k-pane' => $isWaiting, 'k-night k-stage' => $mayDecide]) aria-label="{{ translate('approval') }}">
                     <header><x-k.badge :tone="$expense->state->tone()">{{ $expense->state->label() }}</x-k.badge>
                         @if ($isWaiting)<p>{{ $mayDecide ? translate('waits_for_you') : translate('waits_for_another') }}</p>@endif</header>
                     @if ($isWaiting && $stillAsked->isNotEmpty())
@@ -171,7 +171,7 @@
                     </dl>
                     @if ($expense->sending_reason)<x-k.word tone="warning">{{ $heldBecause }}</x-k.word>@endif
                     @if ($expense->odoo_total !== null)
-                        <p class="k-note">{{ translate('odoo_says') }}: <span class="k-num">{{ $money($expense->odoo_total) }}</span>, {{ translate('open') }} <span class="k-num">{{ $money($expense->odoo_open_amount) }}</span></p>
+                        <p class="k-note">{{ translate('odoo_says') }}: <span class="k-num">{{ $money($expense->odoo_total) }}</span> – {{ translate('open') }} <span class="k-num">{{ $money($expense->odoo_open_amount) }}</span></p>
                     @endif
                     @if ($isApproved && $expense->evidence_of_id === null)
                         <div class="k-exp-ways">
@@ -212,7 +212,7 @@
                     <x-k.story>
                         @foreach ($expense->moments->sortByDesc('id') as $moment)
                             <x-k.moment :name="translate('expense_moment_' . $moment->what)" :icon="$marks[$moment->what] ?? 'edit'" :state="$loop->first ? 'now' : (in_array($moment->what, ['refused', 'held_back'], true) ? 'bad' : null)"
-                                        :when="($names[$moment->admin_id] ?? ($moment->by_whom === 'odoo' ? 'Odoo' : translate('the_shop'))) . ', ' . dateForItsReaders($moment->created_at, 'j M Y, H:i')">
+                                        :when="mb_chr(0x2068) . ($names[$moment->admin_id] ?? ($moment->by_whom === 'odoo' ? 'Odoo' : translate('the_shop'))) . mb_chr(0x2069) . ' – ' . dateForItsReaders($moment->created_at, 'j M Y, H:i')">
                                 @if (filled($moment->said()))<bdi>{{ $moment->said() }}</bdi>@endif
                             </x-k.moment>
                         @endforeach

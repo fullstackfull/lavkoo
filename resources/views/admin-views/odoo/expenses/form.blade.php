@@ -36,7 +36,7 @@
             <x-k.word tone="warning">{{ translate('the_approval_falls_when_these_change') }}</x-k.word>
         @endif
 
-        <form method="POST" action="{{ $expense ? route('admin.odoo.expenses.update', $expense->id) : route('admin.odoo.expenses.store') }}" enctype="multipart/form-data" autocomplete="off" class="k-exp-form" data-k-exp-form data-currencies="{{ json_encode($currencies) }}">
+        <form method="POST" action="{{ $expense ? route('admin.odoo.expenses.update', $expense->id) : route('admin.odoo.expenses.store') }}" enctype="multipart/form-data" autocomplete="off" class="k-exp-form" data-k-exp-form data-currencies="{{ json_encode($currencies) }}" data-decimals="{{ json_encode($decimals) }}" @if (getWebConfig(name: 'currency_symbol_position') === 'left') data-code-first @endif>
             @csrf
             @if ($expense)<input type="hidden" name="version" value="{{ $expense->version }}">@endif
             <div class="k-exp-form__sheet">
@@ -57,7 +57,7 @@
                         <x-k.field :label="translate('due_on')" for="due_on" :error="$errors->first('due_on')"><input class="k-input" type="date" id="due_on" name="due_on" value="{{ $day('due_on') }}"></x-k.field>
                     </div>
                     <div class="k-fields">
-                        <x-k.field :label="translate('category')" for="category" required :error="$errors->first('category')">
+                        <x-k.field :label="translate('expense_category')" for="category" required :error="$errors->first('category')">
                             <select class="k-select" id="category" name="category" required><option value="">{{ translate('choose') }}</option>@foreach (ExpenseCategory::cases() as $category)<option value="{{ $category->value }}" @selected($said('category') === $category->value)>{{ $category->label() }}</option>@endforeach</select>
                         </x-k.field>
                         <x-k.field :label="translate('what_it_is_to_the_books')" for="nature" :help="translate('what_it_is_to_the_books_help')">

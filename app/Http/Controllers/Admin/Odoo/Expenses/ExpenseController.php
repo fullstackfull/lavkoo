@@ -197,10 +197,12 @@ class ExpenseController extends ExpensePagesController
     {
         $admin = $this->admin();
         $countries = $this->access->countriesOf(admin: $admin);
+        $currencies = array_combine($countries, array_map($this->money->currencyOf(...), $countries));
 
         return [
             'countries' => $countries,
-            'currencies' => array_combine($countries, array_map($this->money->currencyOf(...), $countries)),
+            'currencies' => $currencies,
+            'decimals' => collect($currencies)->unique()->mapWithKeys(fn (string $code): array => [$code => $this->money->decimalsOf(currency: $code)])->all(),
             'suppliers' => Supplier::query()->ownedBy(null)->where('status', Supplier::STATUS_ACTIVE)->orderBy('name')->limit(self::MOST_SUPPLIERS)->pluck('name', 'id'),
             // Somebody who sees only their own expenses can only say that they paid themselves.
             'employees' => $this->access->seesAll(admin: $admin) ? Admin::query()->orderBy('name')->pluck('name', 'id') : collect([$admin->id => $admin->name]),

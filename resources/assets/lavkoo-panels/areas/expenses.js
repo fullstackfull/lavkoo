@@ -9,9 +9,10 @@
         const found = /^(\d+)(?:\.(\d{1,6}))?$/.exec((text || '').trim());
         return found ? BigInt(found[1]) * PARTS + BigInt((found[2] || '').padEnd(6, '0')) : null;
     };
-    const said = (units, currency) => {
-        const whole = (units / PARTS).toLocaleString('en-US'), part = (units % PARTS).toString().padStart(6, '0').replace(/0+$/, '').padEnd(2, '0');
-        return `${currency}\u00a0${whole}.${part}`;
+    const write = (units, currency, decimals, isCodeFirst) => {
+        const whole = (units / PARTS).toLocaleString('en-US'), part = (units % PARTS).toString().padStart(6, '0').replace(/0+$/, '').padEnd(decimals[currency] ?? 2, '0');
+        const figure = part === '' ? whole : `${whole}.${part}`;
+        return isCodeFirst ? `${currency}\u00a0${figure}` : `${figure}\u00a0${currency}`;
     };
 
     onStart('[data-k-exp-shot]', (shot) => {
@@ -40,6 +41,7 @@
 
     onStart('[data-k-exp-form]', (form) => {
         const field = (name) => form.elements[name], part = (name) => form.querySelector(`[data-k-exp-${name}]`);
+        const decimals = JSON.parse(form.dataset.decimals), said = (units, currency) => write(units, currency, decimals, 'codeFirst' in form.dataset);
         const currencies = JSON.parse(form.dataset.currencies), shares = form.querySelector('[data-k-exp-rows="shares"]'), parts = part('parts');
 
         const count = () => {

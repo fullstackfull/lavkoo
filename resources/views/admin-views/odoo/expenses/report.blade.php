@@ -53,7 +53,7 @@
 
         @if ($budgets->isNotEmpty())
             <section class="k-exp-plans"><h2>{{ translate('budgets') }}</h2>
-                <ul>@foreach ($budgets as $line)<li @class(['is-late' => $line['is_over']])><span>{{ ExpenseCategory::tryFrom($line['budget']->category)?->label() ?? $line['budget']->category }} <small class="k-num">{{ $line['budget']->period }}</small></span>
+                <ul>@foreach ($budgets as $line)<li @class(['is-late' => $line['is_over']])><span>{{ ExpenseCategory::tryFrom($line['budget']->category)?->label() ?? $line['budget']->category }} <small>{{ $line['budget']->periodInWords() }}</small></span>
                     <span class="k-exp-plans__bar" style="--k-share: {{ min(100, max(0, (float) $line['spent']->times(100)->dividedBy((string) $line['budget']->amount, 6)->toScale(1))) }}" aria-hidden="true"></span>
                     <b class="k-num">{{ $money($line['spent']) }}</b><small>{{ translate('of') }} <span class="k-num">{{ $money($line['budget']->amount) }}</span></small></li>@endforeach</ul></section>
         @endif

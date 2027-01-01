@@ -45,7 +45,7 @@
                     @foreach ($rules as $rule)
                         <li><b><span>{{ translate('from') }}</span> <span class="k-num">{{ CostFormat::amount($rule->from_amount, $rule->currency) }}</span></b>
                             <p>{{ $rule->role_id === null ? translate('anyone_who_may_approve') : ($roles[$rule->role_id] ?? '') }} (<span class="k-num">{{ $rule->approvers }}</span>)
-                                <small>{{ $rule->country === null ? translate('every_company') : StorefrontChoice::nameOf(country: $rule->country) }}, {{ $rule->category === null ? translate('every_category') : (ExpenseCategory::tryFrom($rule->category)?->label() ?? $rule->category) }}</small></p>
+                                <small>{{ $rule->country === null ? translate('every_company') : StorefrontChoice::nameOf(country: $rule->country) }} – {{ $rule->category === null ? translate('every_kind_of_expense') : (ExpenseCategory::tryFrom($rule->category)?->label() ?? $rule->category) }}</small></p>
                             <form method="POST" action="{{ route('admin.odoo.expenses.settings.rules.drop', $rule->id) }}">@csrf @method('DELETE')<button class="k-round" type="submit" aria-label="{{ translate('delete') }}" data-k-tip="{{ translate('delete') }}"><x-k.icon name="trash" :size="16" /></button></form></li>
                     @endforeach
                 </ol>
@@ -57,7 +57,7 @@
                     <x-k.field :label="translate('role')" for="r-role"><select class="k-select" id="r-role" name="role_id"><option value="">{{ translate('anyone_who_may_approve') }}</option>@foreach ($roles as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select></x-k.field>
                     <x-k.field :label="translate('how_many_people')" for="r-many" required><input class="k-input" type="number" min="1" max="5" id="r-many" name="approvers" value="1" dir="ltr" required></x-k.field>
                     <x-k.field :label="translate('company')" for="r-country"><select class="k-select" id="r-country" name="country"><option value="">{{ translate('every_company') }}</option>@foreach ($countries as $one)<option value="{{ $one }}">{{ StorefrontChoice::nameOf(country: $one) }}</option>@endforeach</select></x-k.field>
-                    <x-k.field :label="translate('category')" for="r-category"><select class="k-select" id="r-category" name="category"><option value="">{{ translate('every_category') }}</option>@foreach (ExpenseCategory::cases() as $category)<option value="{{ $category->value }}">{{ $category->label() }}</option>@endforeach</select></x-k.field>
+                    <x-k.field :label="translate('expense_category')" for="r-category"><select class="k-select" id="r-category" name="category"><option value="">{{ translate('every_kind_of_expense') }}</option>@foreach (ExpenseCategory::cases() as $category)<option value="{{ $category->value }}">{{ $category->label() }}</option>@endforeach</select></x-k.field>
                 </div>
                 <button class="k-btn" type="submit"><x-k.icon name="plus" :size="16" />{{ translate('add_a_rule') }}</button>
             </form>
@@ -65,12 +65,12 @@
 
         <x-k.part :title="translate('budgets')" :lead="translate('budgets_help')">
             @if ($budgets->isNotEmpty())
-                <x-k.facts lines>@foreach ($budgets as $budget)<div><dt>{{ ExpenseCategory::tryFrom($budget->category)?->label() ?? $budget->category }} <small>{{ StorefrontChoice::nameOf(country: $budget->country) }}, <span class="k-num">{{ $budget->period }}</span></small></dt><dd class="k-num">{{ CostFormat::amount($budget->amount, $budget->currency) }}</dd></div>@endforeach</x-k.facts>
+                <x-k.facts lines>@foreach ($budgets as $budget)<div><dt>{{ ExpenseCategory::tryFrom($budget->category)?->label() ?? $budget->category }} <small>{{ StorefrontChoice::nameOf(country: $budget->country) }} – {{ $budget->periodInWords() }}</small></dt><dd class="k-num">{{ CostFormat::amount($budget->amount, $budget->currency) }}</dd></div>@endforeach</x-k.facts>
             @endif
             <form method="POST" action="{{ route('admin.odoo.expenses.settings.budgets.save') }}">@csrf
                 <div class="k-fields">
                     <x-k.field :label="translate('company')" for="b-country" required><select class="k-select" id="b-country" name="country" required>@foreach ($countries as $one)<option value="{{ $one }}">{{ StorefrontChoice::nameOf(country: $one) }}</option>@endforeach</select></x-k.field>
-                    <x-k.field :label="translate('category')" for="b-category" required><select class="k-select" id="b-category" name="category" required>@foreach (ExpenseCategory::cases() as $category)<option value="{{ $category->value }}">{{ $category->label() }}</option>@endforeach</select></x-k.field>
+                    <x-k.field :label="translate('expense_category')" for="b-category" required><select class="k-select" id="b-category" name="category" required>@foreach (ExpenseCategory::cases() as $category)<option value="{{ $category->value }}">{{ $category->label() }}</option>@endforeach</select></x-k.field>
                     <x-k.field :label="translate('month_or_year')" for="b-period" :hint="now()->format('Y-m') . ' / ' . now()->format('Y')" required><input class="k-input" id="b-period" name="period" value="{{ old('period', now()->format('Y-m')) }}" maxlength="7" dir="ltr" required></x-k.field>
                     <x-k.field :label="translate('amount')" for="b-amount" :hint="translate('zero_takes_the_budget_away')" required><input class="k-input" id="b-amount" name="amount" inputmode="decimal" dir="ltr" required></x-k.field>
                 </div>

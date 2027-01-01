@@ -15869,7 +15869,7 @@ return [
 	'expense_paper_says_another_amount' => 'कागज़ की रकम हिस्से के बराबर नहीं है।',
 	'expense_paper_was_added' => 'कागज़ जोड़ा गया',
 	'expense_payment_paid' => 'चुकाया',
-	'expense_payment_partial' => 'आंशिक भुगतान, बाकी',
+	'expense_payment_partial' => 'आंशिक भुगतान',
 	'expense_payment_unpaid' => 'नहीं चुकाया',
 	'expense_payment_was_written_down' => 'भुगतान दर्ज हुआ',
 	'expense_posting_cancelled' => 'बही में रद्द',
@@ -16087,4 +16087,8 @@ return [
 	'expense_odoo_did_not_answer' => 'Odoo ने उत्तर नहीं दिया। थोड़ी देर बाद फिर कोशिश करें।',
 	'expense_odoo_tax_does_not_come_back' => 'चुना गया कर Odoo में लागत का हिस्सा बनता है और वापस नहीं मिलता। अपने खाते वाला कर चुनें।',
 	'expense_moment_paper_not_found' => 'एक कागज़ नहीं भेजा गया क्योंकि उसकी फ़ाइल नहीं मिली',
+	'expense_category' => 'खर्च का प्रकार',
+	'paid_in_part_still_open' => 'आंशिक भुगतान, बाकी',
+	'no_expense_contracts_yet_help' => 'किराया या सदस्यता एक बार जोड़ें। हर अवधि में उसका मसौदा बनेगा और बिल की प्रतीक्षा करेगा।',
+	'every_kind_of_expense' => 'सभी प्रकार',
 ];

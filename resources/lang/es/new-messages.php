@@ -23196,7 +23196,7 @@ return [
 	'expense_paper_says_another_amount' => 'El importe del documento no es el de la parte.',
 	'expense_paper_was_added' => 'Documento añadido',
 	'expense_payment_paid' => 'Pagado',
-	'expense_payment_partial' => 'Pagado en parte, pendiente',
+	'expense_payment_partial' => 'Pagado en parte',
 	'expense_payment_unpaid' => 'Sin pagar',
 	'expense_payment_was_written_down' => 'Pago registrado',
 	'expense_posting_cancelled' => 'Anulado en los libros',
@@ -23414,4 +23414,8 @@ return [
 	'expense_odoo_did_not_answer' => 'Odoo no respondió. Inténtalo de nuevo en un momento.',
 	'expense_odoo_tax_does_not_come_back' => 'El impuesto elegido se registra en Odoo como parte del coste y no se recupera. Elige un impuesto con cuenta propia.',
 	'expense_moment_paper_not_found' => 'No se envió un documento porque no se encontró su archivo',
+	'expense_category' => 'Tipo de gasto',
+	'paid_in_part_still_open' => 'Pagado en parte, pendiente',
+	'no_expense_contracts_yet_help' => 'Añade un alquiler o una suscripción una vez. Su borrador se escribe cada periodo y espera la factura.',
+	'every_kind_of_expense' => 'Todos los tipos',
 ];

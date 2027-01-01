@@ -92,8 +92,8 @@
                 <x-slot:actions>
                     <form method="GET" action="{{ route('admin.odoo.expenses.index') }}" class="k-exp-ask">
                         @foreach (array_diff_key($kept, array_flip(['category', 'nature', 'from', 'to', 'country'])) as $name => $value)<input type="hidden" name="{{ $name }}" value="{{ $value }}">@endforeach
-                        <select class="k-pick" name="category" aria-label="{{ translate('category') }}">
-                            <option value="">{{ translate('category') }}: {{ translate('all') }}</option>
+                        <select class="k-pick" name="category" aria-label="{{ translate('expense_category') }}">
+                            <option value="">{{ translate('expense_category') }}: {{ translate('all') }}</option>
                             @foreach (ExpenseCategory::cases() as $category)<option value="{{ $category->value }}" @selected($filters->category === $category)>{{ $category->label() }}</option>@endforeach
                         </select>
                         <select class="k-pick" name="nature" aria-label="{{ translate('what_it_is_to_the_books') }}">
@@ -117,7 +117,7 @@
                     <x-k.empty scene="search_none" :title="translate('nothing_here_matches_the_filters')" :text="translate('nothing_here_matches_the_filters_help')" />
                 @else
                     <table class="k-table k-table--folds k-exp-rows">
-                        <thead><tr><th>{{ translate('payee') }}</th><th>{{ translate('category') }}</th><th>{{ translate('Date') }}</th><th>{{ translate('how_it_stands') }}</th><th class="k-table__num">{{ translate('amount') }}</th></tr></thead>
+                        <thead><tr><th>{{ translate('payee') }}</th><th>{{ translate('expense_category') }}</th><th>{{ translate('Date') }}</th><th>{{ translate('how_it_stands') }}</th><th class="k-table__num">{{ translate('amount') }}</th></tr></thead>
                         <tbody>
                         @foreach ($expenses as $expense)
                             <tr @class(['is-over' => !$expense->state->isStanding()])>
@@ -126,7 +126,7 @@
                                     <span class="k-table__under"><span class="k-num">{{ $expense->name() }}</span>@if ($expense->document_number) <bdi>{{ $expense->document_number }}</bdi>@endif
                                         @if (count($countries) > 1)<span>{{ StorefrontChoice::nameOf(country: $expense->country) }}</span>@endif</span>
                                 </td>
-                                <td data-k-name="{{ translate('category') }}"><span class="k-exp-kind"><x-k.icon :name="$expense->category->icon()" :size="16" />{{ $expense->category->label() }}</span>
+                                <td data-k-name="{{ translate('expense_category') }}"><span class="k-exp-kind"><x-k.icon :name="$expense->category->icon()" :size="16" />{{ $expense->category->label() }}</span>
                                     @unless ($expense->nature->isRunningCost())<span class="k-table__under">{{ $expense->nature->label() }}</span>@endunless</td>
                                 <td data-k-name="{{ translate('Date') }}"><time datetime="{{ $expense->issued_on->toDateString() }}">{{ dateForItsReaders($expense->issued_on, 'j M Y') }}</time>
                                     @if ($expense->isOverdue())<span class="k-table__under is-late">{{ translate('was_due_on') }} {{ dateForItsReaders($expense->due_on, 'j M') }}</span>@endif</td>
@@ -139,7 +139,7 @@
                                     </span>
                                 </td>
                                 <td class="k-table__num" data-k-name="{{ translate('amount') }}"><b class="k-num">{{ CostFormat::amount($expense->total, $expense->currency) }}</b>
-                                    <span class="k-table__under">{{ $expense->payment_state->label() }}@if ($expense->payment_state->value === 'partial'): <span class="k-num">{{ CostFormat::amount($expense->open_amount, $expense->currency) }}</span>@endif</span></td>
+                                    <span class="k-table__under">{{ $expense->payment_state->value === 'partial' ? translate('paid_in_part_still_open') : $expense->payment_state->label() }}@if ($expense->payment_state->value === 'partial'): <span class="k-num">{{ CostFormat::amount($expense->open_amount, $expense->currency) }}</span>@endif</span></td>
                             </tr>
                         @endforeach
                         </tbody>

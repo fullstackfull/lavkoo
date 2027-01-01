@@ -16,7 +16,7 @@
         </x-k.page-header>
         @include('admin-views.odoo.expenses.partials._wrong')
         @if ($contracts->isEmpty())
-            <x-k.empty scene="hourglass" :title="translate('no_contracts_yet')" :text="translate('no_contracts_yet_help')" />
+            <x-k.empty scene="hourglass" :title="translate('no_contracts_yet')" :text="translate('no_expense_contracts_yet_help')" />
         @else
             <ol class="k-exp-again">
                 @foreach ($contracts as $contract)
@@ -36,7 +36,7 @@
                 <div class="k-fields">
                     <x-k.field :label="translate('name')" for="c-name" required><input class="k-input" id="c-name" name="name" value="{{ old('name') }}" maxlength="191" required></x-k.field>
                     <x-k.field :label="translate('company')" for="c-country" required><select class="k-select" id="c-country" name="country" required>@foreach ($countries as $one)<option value="{{ $one }}" @selected(old('country') === $one)>{{ StorefrontChoice::nameOf(country: $one) }} ({{ $currencies[$one] }})</option>@endforeach</select></x-k.field>
-                    <x-k.field :label="translate('category')" for="c-category" required><select class="k-select" id="c-category" name="category" required>@foreach (ExpenseCategory::cases() as $category)<option value="{{ $category->value }}" @selected(old('category') === $category->value)>{{ $category->label() }}</option>@endforeach</select></x-k.field>
+                    <x-k.field :label="translate('expense_category')" for="c-category" required><select class="k-select" id="c-category" name="category" required>@foreach (ExpenseCategory::cases() as $category)<option value="{{ $category->value }}" @selected(old('category') === $category->value)>{{ $category->label() }}</option>@endforeach</select></x-k.field>
                     <x-k.field :label="translate('supplier')" for="c-supplier"><select class="k-select" id="c-supplier" name="supplier_id"><option value="">{{ translate('not_in_the_list') }}</option>@foreach ($suppliers as $id => $name)<option value="{{ $id }}" @selected((int) old('supplier_id') === $id)>{{ $name }}</option>@endforeach</select></x-k.field>
                     <x-k.field :label="translate('payee')" for="c-party" :hint="translate('payee_help')"><input class="k-input" id="c-party" name="party_name" value="{{ old('party_name') }}" maxlength="191"></x-k.field>
                     <x-k.field :label="translate('Currency')" for="c-currency" :hint="translate('empty_means_the_companys')"><input class="k-input" id="c-currency" name="currency" value="{{ old('currency') }}" maxlength="3" dir="ltr"></x-k.field>

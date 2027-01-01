@@ -26675,7 +26675,7 @@ return [
 	'expense_paper_says_another_amount' => 'The amount of the paper is not that of the part.',
 	'expense_paper_was_added' => 'The paper was added',
 	'expense_payment_paid' => 'Paid',
-	'expense_payment_partial' => 'Paid in part, still open',
+	'expense_payment_partial' => 'Paid in part',
 	'expense_payment_unpaid' => 'Not paid',
 	'expense_payment_was_written_down' => 'The payment was written down',
 	'expense_posting_cancelled' => 'Cancelled in the books',
@@ -26889,4 +26889,8 @@ return [
 	'expense_odoo_did_not_answer' => 'Odoo did not answer. Try again in a little while.',
 	'expense_odoo_tax_does_not_come_back' => 'The chosen tax is booked in Odoo as part of the cost and does not come back. Choose a tax with an account of its own.',
 	'expense_moment_paper_not_found' => 'A paper whose file was not found was not sent',
+	'expense_category' => 'Kind of expense',
+	'paid_in_part_still_open' => 'Paid in part, still open',
+	'no_expense_contracts_yet_help' => 'Add a rent or a subscription once. Its draft is then written each period and waits for the bill.',
+	'every_kind_of_expense' => 'Every kind',
 ];

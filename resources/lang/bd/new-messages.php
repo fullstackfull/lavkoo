@@ -16018,7 +16018,7 @@ return [
 	'expense_paper_says_another_amount' => 'কাগজের অঙ্ক অংশের সমান নয়।',
 	'expense_paper_was_added' => 'কাগজ যোগ হয়েছে',
 	'expense_payment_paid' => 'পরিশোধিত',
-	'expense_payment_partial' => 'আংশিক পরিশোধ, বাকি',
+	'expense_payment_partial' => 'আংশিক পরিশোধ',
 	'expense_payment_unpaid' => 'অপরিশোধিত',
 	'expense_payment_was_written_down' => 'পরিশোধ লেখা হয়েছে',
 	'expense_posting_cancelled' => 'খাতায় বাতিল',
@@ -16236,4 +16236,8 @@ return [
 	'expense_odoo_did_not_answer' => 'Odoo উত্তর দেয়নি। একটু পরে আবার চেষ্টা করুন।',
 	'expense_odoo_tax_does_not_come_back' => 'বেছে নেওয়া কর Odoo-তে খরচের অংশ হয় এবং ফেরত আসে না। নিজস্ব হিসাব আছে এমন কর বেছে নিন।',
 	'expense_moment_paper_not_found' => 'একটি কাগজ পাঠানো হয়নি, কারণ তার ফাইল পাওয়া যায়নি',
+	'expense_category' => 'খরচের ধরন',
+	'paid_in_part_still_open' => 'আংশিক পরিশোধ, বাকি',
+	'no_expense_contracts_yet_help' => 'ভাড়া বা সাবস্ক্রিপশন একবার যোগ করুন। প্রতি মেয়াদে তার খসড়া লেখা হবে এবং বিলের অপেক্ষায় থাকবে।',
+	'every_kind_of_expense' => 'সব ধরন',
 ];
