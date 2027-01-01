@@ -30,6 +30,7 @@ use App\Http\Controllers\Admin\Fulfillment\WhoShips\ReportController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RulesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\SuppliedGoodsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\WarehousesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
 use App\Http\Middleware\EnsureFulfillmentMigrated;
 use App\Http\Middleware\EnsureLogisticsRight;
@@ -117,6 +118,9 @@ Route::group([
         Route::post('rules/{rule}/read', [RulesController::class, 'read'])->where('rule', '-?[0-9]+')->middleware($writes)->name('rules.read');
         Route::post('rules/{rule}', [RulesController::class, 'put'])->where('rule', '-?[0-9]+')->middleware($writes)->name('rules.put');
         Route::post('rules/{rule}/take-out', [RulesController::class, 'takeOut'])->where('rule', '-?[0-9]+')->middleware($writes)->name('rules.take-out');
+        // For each market: which of several warehouses sends the same goods.
+        Route::get('warehouses', [WarehousesController::class, 'show'])->name('warehouses');
+        Route::post('warehouses/{market}', [WarehousesController::class, 'choose'])->where('market', '[A-Z]{2}')->middleware($puts)->name('warehouses.choose');
         Route::get('report', [ReportController::class, 'show'])->name('report');
         Route::get('try', [TryAnOrderController::class, 'show'])->name('try');
         Route::get('orders/{order}', [ParcelsOfAnOrderController::class, 'show'])->whereNumber('order')->name('orders');

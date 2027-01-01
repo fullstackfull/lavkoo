@@ -613,6 +613,20 @@
         "state": "composed",
         "composed": "The parcel is filled in on one side; the answer stands on the night stage beside it with its three amounts, over who may and who was left out with each reason."
     },
+    "resources/views/admin-views/fulfillment/who-ships/warehouses.blade.php": {
+        "name": "Which warehouse sends",
+        "kind": "page",
+        "windows": [
+            "k-depots-sure"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.who-ships.warehouses.choose"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The markets and what each chose stand on one stage; under it the four choices for the open market, and the numbers of the warehouses only where the owner writes the order."
+    },
     "resources/views/admin-views/fulfillment/who-ships/work.blade.php": {
         "name": "Work of an account",
         "kind": "page",

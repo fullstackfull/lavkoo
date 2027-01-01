@@ -30,6 +30,7 @@ use App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RulesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\SuppliedGoodsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\WarehousesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
@@ -274,6 +275,10 @@ final class StaffIntegrationRoutes
             'saveMap' => ['shipping_account'],
         ],
         // One set of rules for every market of the shop, so they are nobody's who is restricted to some.
+        WarehousesController::class => [
+            'show' => ['unavailable'],
+            'choose' => ['unavailable'],
+        ],
         RulesController::class => [
             'index' => ['unavailable'],
             'edit' => ['unavailable'],

@@ -26,6 +26,7 @@ All under `/admin/fulfillment-providers/who-ships`, in the area sheet `dispatch`
 | The rules | Who ships for whom, in which order, and since when? |
 | One rule | The editor: several choices and exceptions, the summary in words before it is saved, the effect on a safe sample, the versions and the way back. |
 | Try an order | Who would ship this, who would not, and why? No call outside. |
+| Which warehouse sends | Where several warehouses hold the same goods, which one sends them in this market? |
 | The report by company | What did each company cost, deliver, lose and still owe, within one market, period and service? |
 | What it keeps (Bosta, Flextock) | What did the company tell us: places, matches, stock, and the visits of its courier? |
 | Its files (Mylerz) | Which file goes out, which came back, and what would it do? |
@@ -90,7 +91,8 @@ What stood before keeps its own rule (`3rd_party_setup`) until the owner turns o
 | Aramex: its courier is asked for, looked for and called off; a price that went up waits there for a person | built |
 | «جرّب طلباً» for a return or an exchange, with the company that delivered it | built, over DECISION |
 | English and Arabic with long names, wide and phone: nothing is cut on the fifteen pages | looked at |
-| Prices of an account; the choice of a warehouse for a market | **next**: DECISION builds them |
+| Which warehouse sends, for each market; the reason is read on the page of the order | built, over DECISION |
+| Prices of an account | **next**: DECISION builds them |
 | The return of one parcel given to a company by hand (`WhoBringsItBack::choose()`) | **waits**: no part asks that service yet when goods come back, so a choice would be kept and never used |
 | Storage fees without a parcel, a choice for each account | **next**: waits for RUNNING |
 | A trial against a real company | not run: it needs an account of the owner |
@@ -201,4 +203,4 @@ For the pages of Bosta and Flextock, Mylerz and the further accounts of M5AZN:
 - `StaffProductInventory`: `KeptByTheCompanyController` and `SuppliedGoodsController`, `SCOPED`, slice 6: every action is `shipping_account` in StaffIntegrationRoutes, the market of the account; a product is found by its code or out of the account's own list.
 - `StaffOrderInventory`: `FilesByHandController` and `CourierController`, `SCOPED`, slice 6: the same rule; each reads the parcels of that account only.
 - The document of the staff scopes lists `who-ships/{carrier}/{account}/kept`, `/kept/goods`, `/kept/goods/pair`, `/kept/goods/make`, `/goods` and `/goods/take/{item}` under the products.
-- `StaffSliceSixScreensTest` counts four controllers of `WhoShips` more.
+- `StaffSliceSixScreensTest` counts five controllers of `WhoShips` more; `WarehousesController` reads names of warehouses only and is `unavailable` to anybody who is restricted.

@@ -12227,6 +12227,7 @@
             "nobody_by_name": "Nobody by name",
             "rules_of_shipping_subtitle": "Rules of shipping subtitle",
             "who_ships_for_whom": "Who ships for whom",
+            "which_warehouse_sends": "Which warehouse sends",
             "try_an_order": "Try an order",
             "write_a_rule": "Write a rule",
             "version": "Version",
@@ -12257,6 +12258,21 @@
             "rules_of_shipping": "Rules of shipping",
             "now": "Now",
             "afterwards": "Afterwards"
+        }
+    },
+    {
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL3doby1zaGlwcy93YXJlaG91c2Vz",
+        "page_title": "which_warehouse_sends",
+        "page_title_value": "which_warehouse_sends",
+        "keywords": {
+            "which_warehouse_sends": "Which warehouse sends",
+            "when_several_warehouses_hold_the_same_goods": "When several warehouses hold the same goods",
+            "rules_of_shipping": "Rules of shipping",
+            "which_warehouse_sends_first": "Which warehouse sends first",
+            "there_is_no_warehouse_yet": "There is no warehouse yet",
+            "number_the_warehouses_one_goes_first": "Number the warehouses one goes first",
+            "orders_keep_the_warehouse_they_were_given": "Orders keep the warehouse they were given",
+            "save": "Save"
         }
     },
     {
