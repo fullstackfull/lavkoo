@@ -66127,7 +66127,7 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4454 lines in 5 pull requests.
+4505 lines in 6 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
@@ -66136,6 +66136,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
 | 317 | 66 | Payments: Ziina, one connector, off in every shop |
 | 325 | 168 | Payments: Egypt and Syria as drafts, and what each needs before it opens |
+| 332 | 51 | Payments: the customer's e-mail, the Syrian pound and the market's own day |
 
 ## PR 220
 
@@ -70615,6 +70616,62 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `decided_besides_the_opening` | قرارات أخرى مطلوبة |
 | `resources/lang/sa/new-messages.php` | `the_market_can_open_without_these_but_somebody_has_to_decide_them` | يمكن فتح السوق بدونها، لكن يلزم من يقررها. |
 | `resources/lang/sa/new-messages.php` | `will_be_filled` | سيُملأ |
+
+## PR 332
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `the_new_unit_of_the_currency` | الجديدة |
+| `resources/lang/ae/new-messages.php` | `the_old_unit_of_the_currency` | القديمة |
+| `resources/lang/ae/new-messages.php` | `new_or_old_unit_of_the_currency` | العملة الجديدة أم القديمة |
+| `resources/lang/ae/new-messages.php` | `the_currency_kept_its_code_when_it_got_a_new_unit_so_everybody_has_to_count_in_the_same_one` | العملة الجديدة تحمل رمز القديمة نفسه. حدّد بأيهما كُتبت الأسعار، وبأيهما تحسب كل شركة دفع وشحن. لا يُحوَّل أي مبلغ. |
+| `resources/lang/ae/new-messages.php` | `everybody_counts_in_the_same_unit` | الجميع يحسب بالعملة نفسها |
+| `resources/lang/ae/new-messages.php` | `nothing_is_sold_here_until_everybody_counts_in_the_same_unit` | لا يبدأ البيع هنا حتى يحسب الجميع بالعملة نفسها |
+| `resources/lang/ae/new-messages.php` | `prices_shipping_costs_and_limits` | الأسعار وتكاليف الشحن والحدود |
+| `resources/lang/ae/new-messages.php` | `the_units_of_the_currency_were_saved_and_no_amount_was_changed` | حُفظ الاختيار، ولم يتغير أي مبلغ. |
+| `resources/lang/ae/new-messages.php` | `customer_email_is_always_required` | مطلوب دائمًا |
+| `resources/lang/ae/new-messages.php` | `customer_email_is_required_only_where_the_way_to_pay_needs_it` | فقط إذا احتاجته وسيلة الدفع |
+| `resources/lang/ae/new-messages.php` | `customer_email_is_not_required` | غير مطلوب |
+| `resources/lang/ae/new-messages.php` | `it_is_asked_for_before_an_order_is_placed_or_a_payment_is_started` | يُتحقق منه قبل إرسال الطلب أو بدء الدفع. ولا يُسأل عنه من حُفظ بريده من قبل. |
+| `resources/lang/ae/new-messages.php` | `is_it_required` | هل هو مطلوب؟ |
+| `resources/lang/ae/new-messages.php` | `not_decided_and_asked_for_as_before` | لم يُحدَّد: كما كان من قبل |
+| `resources/lang/ae/new-messages.php` | `the_rule_of_the_customers_email_was_saved` | حُفظت قاعدة البريد الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `write_your_email_address_to_complete_the_order` | اكتب بريدك الإلكتروني للمتابعة |
+| `resources/lang/ae/new-messages.php` | `this_email_address_is_not_written_correctly` | البريد الإلكتروني غير صحيح. راجعه وحاول مرة أخرى. |
+| `resources/lang/ks/new-messages.php` | `the_new_unit_of_the_currency` | الجديدة |
+| `resources/lang/ks/new-messages.php` | `the_old_unit_of_the_currency` | القديمة |
+| `resources/lang/ks/new-messages.php` | `new_or_old_unit_of_the_currency` | العملة الجديدة أم القديمة |
+| `resources/lang/ks/new-messages.php` | `the_currency_kept_its_code_when_it_got_a_new_unit_so_everybody_has_to_count_in_the_same_one` | العملة الجديدة تحمل رمز القديمة نفسه. حدّد بأيهما كُتبت الأسعار، وبأيهما تحسب كل شركة دفع وشحن. لا يُحوَّل أي مبلغ. |
+| `resources/lang/ks/new-messages.php` | `everybody_counts_in_the_same_unit` | الجميع يحسب بالعملة نفسها |
+| `resources/lang/ks/new-messages.php` | `nothing_is_sold_here_until_everybody_counts_in_the_same_unit` | لا يبدأ البيع هنا حتى يحسب الجميع بالعملة نفسها |
+| `resources/lang/ks/new-messages.php` | `prices_shipping_costs_and_limits` | الأسعار وتكاليف الشحن والحدود |
+| `resources/lang/ks/new-messages.php` | `the_units_of_the_currency_were_saved_and_no_amount_was_changed` | حُفظ الاختيار، ولم يتغير أي مبلغ. |
+| `resources/lang/ks/new-messages.php` | `customer_email_is_always_required` | مطلوب دائمًا |
+| `resources/lang/ks/new-messages.php` | `customer_email_is_required_only_where_the_way_to_pay_needs_it` | فقط إذا احتاجته وسيلة الدفع |
+| `resources/lang/ks/new-messages.php` | `customer_email_is_not_required` | غير مطلوب |
+| `resources/lang/ks/new-messages.php` | `it_is_asked_for_before_an_order_is_placed_or_a_payment_is_started` | يُتحقق منه قبل إرسال الطلب أو بدء الدفع. ولا يُسأل عنه من حُفظ بريده من قبل. |
+| `resources/lang/ks/new-messages.php` | `is_it_required` | هل هو مطلوب؟ |
+| `resources/lang/ks/new-messages.php` | `not_decided_and_asked_for_as_before` | لم يُحدَّد: كما كان من قبل |
+| `resources/lang/ks/new-messages.php` | `the_rule_of_the_customers_email_was_saved` | حُفظت قاعدة البريد الإلكتروني |
+| `resources/lang/ks/new-messages.php` | `write_your_email_address_to_complete_the_order` | اكتب بريدك الإلكتروني للمتابعة |
+| `resources/lang/ks/new-messages.php` | `this_email_address_is_not_written_correctly` | البريد الإلكتروني غير صحيح. راجعه وحاول مرة أخرى. |
+| `resources/lang/sa/new-messages.php` | `the_new_unit_of_the_currency` | الجديدة |
+| `resources/lang/sa/new-messages.php` | `the_old_unit_of_the_currency` | القديمة |
+| `resources/lang/sa/new-messages.php` | `new_or_old_unit_of_the_currency` | العملة الجديدة أم القديمة |
+| `resources/lang/sa/new-messages.php` | `the_currency_kept_its_code_when_it_got_a_new_unit_so_everybody_has_to_count_in_the_same_one` | العملة الجديدة تحمل رمز القديمة نفسه. حدّد بأيهما كُتبت الأسعار، وبأيهما تحسب كل شركة دفع وشحن. لا يُحوَّل أي مبلغ. |
+| `resources/lang/sa/new-messages.php` | `everybody_counts_in_the_same_unit` | الجميع يحسب بالعملة نفسها |
+| `resources/lang/sa/new-messages.php` | `nothing_is_sold_here_until_everybody_counts_in_the_same_unit` | لا يبدأ البيع هنا حتى يحسب الجميع بالعملة نفسها |
+| `resources/lang/sa/new-messages.php` | `prices_shipping_costs_and_limits` | الأسعار وتكاليف الشحن والحدود |
+| `resources/lang/sa/new-messages.php` | `the_units_of_the_currency_were_saved_and_no_amount_was_changed` | حُفظ الاختيار، ولم يتغير أي مبلغ. |
+| `resources/lang/sa/new-messages.php` | `customer_email_is_always_required` | مطلوب دائمًا |
+| `resources/lang/sa/new-messages.php` | `customer_email_is_required_only_where_the_way_to_pay_needs_it` | فقط إذا احتاجته وسيلة الدفع |
+| `resources/lang/sa/new-messages.php` | `customer_email_is_not_required` | غير مطلوب |
+| `resources/lang/sa/new-messages.php` | `it_is_asked_for_before_an_order_is_placed_or_a_payment_is_started` | يُتحقق منه قبل إرسال الطلب أو بدء الدفع. ولا يُسأل عنه من حُفظ بريده من قبل. |
+| `resources/lang/sa/new-messages.php` | `is_it_required` | هل هو مطلوب؟ |
+| `resources/lang/sa/new-messages.php` | `not_decided_and_asked_for_as_before` | لم يُحدَّد: كما كان من قبل |
+| `resources/lang/sa/new-messages.php` | `the_rule_of_the_customers_email_was_saved` | حُفظت قاعدة البريد الإلكتروني |
+| `resources/lang/sa/new-messages.php` | `write_your_email_address_to_complete_the_order` | اكتب بريدك الإلكتروني للمتابعة |
+| `resources/lang/sa/new-messages.php` | `this_email_address_is_not_written_correctly` | البريد الإلكتروني غير صحيح. راجعه وحاول مرة أخرى. |
 
 ## The Flutter apps
 
