@@ -3,21 +3,27 @@
 namespace App\Http\Controllers\Admin\Odoo\Expenses;
 
 use App\Enums\Expenses\ExpenseAbility;
+use App\Enums\Expenses\ExpenseQuestion;
 use App\Enums\Expenses\ShareKind;
 use App\Exceptions\ExpenseRefusedException;
 use App\Http\Controllers\Admin\OperationalCosts\CsvDownload;
 use App\Http\Requests\Admin\Odoo\ExpenseRequest;
 use App\Models\Admin;
+use App\Models\Product;
+use App\Models\PurchaseOrder;
 use App\Models\ShopExpense;
+use App\Models\ShopExpenseCompanyPaper;
 use App\Models\Supplier;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\Odoo\Expenses\ExpenseAccess;
 use App\Services\Odoo\Expenses\ExpenseApprovals;
 use App\Services\Odoo\Expenses\ExpenseBook;
+use App\Services\Odoo\Expenses\ExpenseChoices;
 use App\Services\Odoo\Expenses\ExpenseDesk;
 use App\Services\Odoo\Expenses\ExpenseDivision;
 use App\Services\Odoo\Expenses\ExpenseFilters;
 use App\Services\Odoo\Expenses\ExpenseImport;
+use App\Services\Odoo\Expenses\ExpenseIntoGoods;
 use App\Services\Odoo\Expenses\ExpenseMoney;
 use App\Services\Odoo\Expenses\ExpensePapers;
 use App\Services\Odoo\Expenses\ExpenseSeal;
@@ -49,7 +55,7 @@ class ExpenseController extends ExpensePagesController
     ) {
     }
 
-    public function index(Request $request, ExpenseDesk $desk, ExpenseApprovals $approvals): View
+    public function index(Request $request, ExpenseDesk $desk, ExpenseApprovals $approvals, ExpenseChoices $choices): View
     {
         $admin = $this->admin();
         $filters = ExpenseFilters::fromRequest(request: $request);
@@ -58,6 +64,7 @@ class ExpenseController extends ExpensePagesController
 
         return view('admin-views.odoo.expenses.index', [
             'filters' => $filters,
+            'categories' => $choices->categoriesFor(admin: $admin),
             'expenses' => $expenses,
             'counts' => $desk->counts(admin: $admin, filters: $filters),
             'stage' => $desk->stage(admin: $admin, country: $filters->country),
@@ -94,11 +101,14 @@ class ExpenseController extends ExpensePagesController
         }, done: 'expense_was_written_down');
     }
 
-    public function show(int $id, ExpenseApprovals $approvals, ExpenseSending $sending, ExpenseDivision $division, ExpenseSums $sums): View
+    public function show(int $id, ExpenseApprovals $approvals, ExpenseSending $sending, ExpenseDivision $division, ExpenseSums $sums, ExpenseIntoGoods $goods, ExpenseChoices $choices): View
     {
         $admin = $this->admin();
         $expense = $this->access->find(admin: $admin, id: $id)->load(['lines', 'shares', 'papers', 'payments', 'decisions', 'moments', 'evidence', 'supplier', 'employee']);
         $may = static fn (ExpenseAbility $ability): bool => app(ExpenseAccess::class)->mayIn(admin: $admin, ability: $ability, country: $expense->country);
+
+        $parts = $goods->partsOf(expense: $expense);
+        $mayEnterGoods = $may(ExpenseAbility::Send) && $goods->mayEnter(expense: $expense);
 
         return view('admin-views.odoo.expenses.show', [
             'expense' => $expense,
@@ -117,6 +127,12 @@ class ExpenseController extends ExpensePagesController
             'maySend' => $may(ExpenseAbility::Send) && $sending->isPossible(),
             'mayPost' => $may(ExpenseAbility::Post) && $sending->isPossible(),
             'mayHandOn' => $may(ExpenseAbility::Send),
+            'goodsParts' => $parts,
+            'orderOfTheParts' => $parts->isEmpty() ? null : PurchaseOrder::query()->whereKey($parts[0]->purchase_order_id)->value('reference'),
+            'productsOfTheParts' => $parts->isEmpty() ? collect() : Product::query()->whereKey($parts->pluck('product_id'))->pluck('name', 'id'),
+            'orders' => $mayEnterGoods ? $goods->orders() : null,
+            'reckoned' => ShopExpenseCompanyPaper::query()->where('expense_id', $expense->id)->get()->keyBy('share_id'),
+            'reckonBy' => $may(ExpenseAbility::Send) ? $choices->open(country: $expense->country, question: ExpenseQuestion::BetweenCompanies, day: $expense->issued_on->toDateString())?->id : null,
             'heldBecause' => $expense->sending_reason === null ? null : strtr(translate($expense->sending_reason), (array) ($expense->moments->where('what', 'held_back')->last()?->facts['named'] ?? [])),
             'seesAll' => $this->access->seesAll(admin: $admin),
             'countries' => $this->access->countriesOf(admin: $admin),
@@ -219,6 +235,7 @@ class ExpenseController extends ExpensePagesController
             'employees' => $this->access->seesAll(admin: $admin) ? Admin::query()->orderBy('name')->pluck('name', 'id') : collect([$admin->id => $admin->name]),
             'companies' => ExpenseAccess::companies(),
             'shareKinds' => ShareKind::cases(),
+            'categories' => app(ExpenseChoices::class)->categoriesFor(admin: $admin),
         ];
     }
 

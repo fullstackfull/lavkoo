@@ -12,6 +12,7 @@ enum ExpenseAbility: string
     case Send = 'send';
     case Post = 'post';
     case Export = 'export';
+    case Payroll = 'payroll';
     case Settle = 'settle';
 
     /** What a holder of the module has before anybody named roles: writing down an expense of their own, and nothing beyond it. */

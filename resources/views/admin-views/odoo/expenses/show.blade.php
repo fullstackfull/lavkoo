@@ -122,6 +122,8 @@
                                         @if ($isMine && $share->is_between_companies)
                                             @if ($share->paper_number)<small>{{ translate('paper_between_the_companies') }}: <bdi>{{ $share->paper_number }}</bdi></small>
                                             @else<small class="is-late">{{ translate('waits_for_a_paper_between_the_companies') }}</small>
+                                                @if ($reckoned->has($share->id))<small>{{ translate('has_to_stand_on_the_paper') }}: <span class="k-num">{{ $money($reckoned[$share->id]->net) }}</span>, {{ translate('without_the_tax_the_accountants_add') }}</small>@endif
+                                                @if ($isApproved && $reckonBy !== null && $reckoned->get($share->id)?->choice_id !== $reckonBy)<form method="POST" action="{{ route('admin.odoo.expenses.shares.reckon', [$expense->id, $share->id]) }}">@csrf<button type="submit" class="k-exp-mine">{{ translate('reckon_the_amount') }}</button></form>@endif
                                                 @if ($isApproved && $mayHandOn)<button type="button" class="k-exp-mine" data-bs-toggle="modal" data-bs-target="#k-exp-between-{{ $share->id }}">{{ translate('write_the_paper_down') }}</button>@endif
                                             @endif
                                         @endif</span>
@@ -132,6 +134,24 @@
                         </ol>
                     @endif
                 </section>
+
+                @if ($orders !== null || $goodsParts->isNotEmpty())
+                    <section class="k-exp-share">
+                        <h2>{{ translate('what_the_goods_would_bear') }}</h2>
+                        <p class="k-note">{{ translate('what_the_goods_would_bear_help') }}</p>
+                        @if ($goodsParts->isNotEmpty())
+                            <x-k.facts lines>
+                                @foreach ($goodsParts as $part)<div><dt><bdi>{{ $productsOfTheParts[$part->product_id] ?? translate('product') . ' ' . $part->product_id }}</bdi> <small><bdi>{{ $orderOfTheParts }}</bdi>, {{ translate('quantity') }} <span class="k-num">{{ $part->quantity }}</span></small></dt><dd class="k-num">{{ CostFormat::amount($part->cost, $part->currency) }}</dd></div>@endforeach
+                            </x-k.facts>
+                            @if ($mayHandOn)<form method="POST" action="{{ route('admin.odoo.expenses.goods.take_back', $expense->id) }}">@csrf @method('DELETE')<button class="k-btn" type="submit">{{ translate('take_the_division_back') }}</button></form>@endif
+                        @elseif ($orders->isNotEmpty())
+                            <form method="POST" action="{{ route('admin.odoo.expenses.goods.divide', $expense->id) }}">@csrf
+                                <x-k.field :label="translate('purchase_order_that_came')" for="k-goods-order" required><select class="k-select" id="k-goods-order" name="purchase_order" required>@foreach ($orders as $order)<option value="{{ $order->id }}">{{ $order->reference }}</option>@endforeach</select></x-k.field>
+                                <button class="k-btn" type="submit">{{ translate('divide_it_over_the_goods') }}</button>
+                            </form>
+                        @else<p class="k-note">{{ translate('no_purchase_order_has_come') }}</p>@endif
+                    </section>
+                @endif
 
                 @if ($expense->description || $expense->note)<p class="k-exp-text">{{ $expense->description }}@if ($expense->note)<small>{{ $expense->note }}</small>@endif</p>@endif
                 <x-k.facts :items="$facts" class="k-exp-facts" />

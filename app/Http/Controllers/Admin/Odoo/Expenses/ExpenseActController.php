@@ -7,6 +7,7 @@ use App\Models\ShopExpense;
 use App\Services\Odoo\Expenses\ExpenseAccess;
 use App\Services\Odoo\Expenses\ExpenseApprovals;
 use App\Services\Odoo\Expenses\ExpenseBetweenCompanies;
+use App\Services\Odoo\Expenses\ExpenseIntoGoods;
 use App\Services\Odoo\Expenses\ExpenseBook;
 use App\Services\Odoo\Expenses\ExpenseLikeness;
 use App\Services\Odoo\Expenses\ExpensePapers;
@@ -118,6 +119,29 @@ class ExpenseActController extends ExpensePagesController
             amount: $asked['amount'],
             admin: $this->admin(),
         ), done: 'expense_paper_was_added');
+    }
+
+    public function reckonPaper(int $id, int $share, ExpenseBetweenCompanies $papers): RedirectResponse
+    {
+        return $this->attempt(function () use ($id, $share, $papers): void {
+            $papers->prepare(share: $this->find($id)->shares()->findOrFail($share), admin: $this->admin());
+        }, done: 'expense_paper_was_reckoned');
+    }
+
+    public function intoGoods(Request $request, int $id, ExpenseIntoGoods $goods): RedirectResponse
+    {
+        $asked = $request->validate(['purchase_order' => ['required', 'integer', 'min:1']]);
+
+        return $this->attempt(function () use ($id, $asked, $goods): void {
+            $goods->prepare(expense: $this->find($id), orderId: (int) $asked['purchase_order'], admin: $this->admin());
+        }, done: 'expense_was_divided_over_goods');
+    }
+
+    public function outOfGoods(int $id, ExpenseIntoGoods $goods): RedirectResponse
+    {
+        return $this->attempt(function () use ($id, $goods): void {
+            $goods->takeBack(expense: $this->find($id), admin: $this->admin());
+        }, done: 'expense_was_taken_from_goods');
     }
 
     private function find(int $id): ShopExpense

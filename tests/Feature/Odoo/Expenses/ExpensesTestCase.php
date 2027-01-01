@@ -47,7 +47,7 @@ abstract class ExpensesTestCase extends AdminPagesTestCase
         $this->buildPlatformProcurementSchema();
         $this->buildAuditLogTable();
         $this->buildStaffCountryTable();
-        foreach (['2026_11_25_100000_add_storefront_country_to_products', '2027_07_07_100000_create_the_expenses_of_the_shop', '2027_07_07_100100_create_the_rules_of_the_expenses'] as $migration) {
+        foreach (['2026_11_25_100000_add_storefront_country_to_products', '2027_07_07_100000_create_the_expenses_of_the_shop', '2027_07_07_100100_create_the_rules_of_the_expenses', '2027_07_07_100200_create_the_choices_of_the_expenses'] as $migration) {
             (require database_path("migrations/{$migration}.php"))->up();
         }
         $this->keepPapersInAFolderOfThisTest();
@@ -78,6 +78,11 @@ abstract class ExpensesTestCase extends AdminPagesTestCase
                 ExpenseAbility::Post->value => [self::ROLE_OF_DIRECTORS], ExpenseAbility::Export->value => $managers,
             ],
         );
+    }
+
+    protected function as(int $admin): static
+    {
+        return $this->actingAs($this->admin($admin), 'admin');
     }
 
     protected function admin(int $id): Admin

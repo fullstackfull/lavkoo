@@ -36,7 +36,7 @@ class ExpensesFromThePhoneTest extends PlatformAdminTestCase
         $this->buildPlatformProcurementSchema();
         $this->buildAuditLogTable();
         $this->buildStaffCountryTable();
-        foreach (['2027_07_07_100000_create_the_expenses_of_the_shop', '2027_07_07_100100_create_the_rules_of_the_expenses'] as $migration) {
+        foreach (['2027_07_07_100000_create_the_expenses_of_the_shop', '2027_07_07_100100_create_the_rules_of_the_expenses', '2027_07_07_100200_create_the_choices_of_the_expenses'] as $migration) {
             (require database_path("migrations/{$migration}.php"))->up();
         }
         $this->keepPapersInAFolderOfThisTest();
