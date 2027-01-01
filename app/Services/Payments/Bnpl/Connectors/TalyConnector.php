@@ -38,6 +38,8 @@ final class TalyConnector extends InstalmentConnector
 {
     public const KEY = 'taly';
 
+    public const PROTOCOL = 'v2';
+
     private const CLIENT = 'client_id';
 
     private const CLIENT_SECRET = 'client_secret';
@@ -47,8 +49,6 @@ final class TalyConnector extends InstalmentConnector
     private const PASSWORD = 'password';
 
     private const SANDBOX = 'https://api.dev-taly.io';
-
-    private const PLACES = 3;
 
     /** Taly's number for the order, which a refund asks for. Its token for the same order is the reference. */
     private const KEPT_ORDER = 'taly_order';
@@ -88,9 +88,10 @@ final class TalyConnector extends InstalmentConnector
                 new CredentialField(name: GatewayAccountSecrets::WEBHOOK_SECRET, words: 'paying_later_notification_secret', help: 'taly_settles_by_its_signed_notification_so_this_key_is_needed'),
                 new CredentialField(name: TalyPlans::NUMBER_OF_PAYMENTS, words: 'taly_number_of_payments', isSecret: false, isRequired: false, help: 'taly_number_of_payments_is_three_or_four_as_in_your_contract'),
             ],
-            currencies: ['KWD' => ['places' => self::PLACES, 'step' => 1]],
             documentation: 'https://docs.taly.io',
             limit: 'taly_limits_in_words',
+            protocols: [self::PROTOCOL],
+            provesItsCountries: true,
         );
     }
 

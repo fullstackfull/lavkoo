@@ -7,7 +7,6 @@ use App\Enums\Payments\PaymentCapability;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplPurchaseReader;
-use App\Services\Payments\Bnpl\Providers\TamaraCountry;
 use App\Services\Payments\Bnpl\Providers\TamaraProvider;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\CredentialField;
@@ -20,9 +19,11 @@ use Illuminate\Http\Request;
 /** Tamara to the engine. One host for each environment and none for a country: the country is said of the order, and has to be one whose money is paid in. */
 final class TamaraConnector extends PromiseConnector
 {
-    /** An order nobody made is answered 404, and only to somebody whose token is known. */
     public const KEY = 'tamara';
 
+    public const PROTOCOL = 'direct-api';
+
+    /** An order nobody made is answered 404, and only to somebody whose token is known. */
     protected const ANSWERS_TO_ITS_OWN = [200, 404];
 
     public function __construct(BnplMode $mode, BnplPurchaseReader $purchases, private readonly TamaraProvider $tamara)
@@ -32,11 +33,6 @@ final class TamaraConnector extends PromiseConnector
 
     public function describe(): GatewayDescription
     {
-        $currencies = [];
-        foreach (TamaraCountry::cases() as $country) {
-            $currencies[$country->currency()] = ['places' => $country->places(), 'step' => 1];
-        }
-
         return new GatewayDescription(
             key: self::KEY,
             words: 'tamara',
@@ -57,9 +53,10 @@ final class TamaraConnector extends PromiseConnector
                 new CredentialField(name: 'public_key', words: 'public_key', isSecret: false, isRequired: false, help: 'without_it_no_plan_is_shown_under_a_price'),
                 new CredentialField(name: GatewayAccountSecrets::WEBHOOK_SECRET, words: 'tamara_notification_token', isRequired: false, help: 'paying_later_without_it_no_notification_is_believed'),
             ],
-            currencies: $currencies,
             documentation: 'https://docs.tamara.co',
             limit: 'paying_later_gives_money_back_at_the_order',
+            protocols: [self::PROTOCOL],
+            provesItsCountries: true,
         );
     }
 
@@ -89,16 +86,5 @@ final class TamaraConnector extends PromiseConnector
     protected function gapIn(AccountInUse $account): ?string
     {
         return blank($account->secret('api_key')) ? 'keys_missing' : null;
-    }
-
-    protected function whyNotOf(AccountInUse $account, string $orderCountry, string $currency): ?string
-    {
-        $country = TamaraCountry::tryFrom($orderCountry);
-
-        return match (true) {
-            $country === null => 'country_not_documented',
-            $country->currency() !== $currency => 'another_currency',
-            default => null,
-        };
     }
 }

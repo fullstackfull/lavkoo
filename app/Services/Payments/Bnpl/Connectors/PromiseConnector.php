@@ -7,6 +7,7 @@ use App\Enums\Payments\PaymentChannel;
 use App\Enums\Payments\PaymentState;
 use App\Enums\Payments\RefundState;
 use App\Models\PaymentRequest;
+use App\Services\Markets\WorldCurrency;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplPaymentIntent;
 use App\Services\Payments\Bnpl\BnplProvider;
@@ -37,6 +38,8 @@ use Illuminate\Http\Request;
  */
 abstract class PromiseConnector implements PaymentConnector
 {
+    use CountsInTheCoinOfItsCurrency;
+
     /** @var list<int> the statuses by which the provider's server shows that it knows these keys */
     protected const ANSWERS_TO_ITS_OWN = [200];
 
@@ -50,9 +53,6 @@ abstract class PromiseConnector implements PaymentConnector
     /** What is missing on this account or contradicts what it says it is, in one word. Null where nothing does. */
     abstract protected function gapIn(AccountInUse $account): ?string;
 
-    /** Why an order of this country in this currency is not one the provider documents. Null where it is. */
-    abstract protected function whyNotOf(AccountInUse $account, string $orderCountry, string $currency): ?string;
-
     /** What the provider's server answers to the keys of this account, asked for something that changes nothing. */
     abstract protected function statusForTheKeysOf(AccountInUse $account): ?int;
 
@@ -60,13 +60,6 @@ abstract class PromiseConnector implements PaymentConnector
     protected function isOpen(): bool
     {
         return $this->mode->isOn();
-    }
-
-    public function amount(string $amount, string $currency): ExactAmount
-    {
-        $takes = $this->describe()->currencies[strtoupper($currency)] ?? throw new AmountNotExact(amount: $amount, currency: $currency);
-
-        return ExactAmount::of(amount: $amount, currency: $currency, places: $takes['places'], step: $takes['step']);
     }
 
     public function start(AccountInUse $account, Attempt $attempt, string $returnTo, string $notifyAt): ProviderAnswer
@@ -98,16 +91,16 @@ abstract class PromiseConnector implements PaymentConnector
         }
 
         $country = $purchase->deliveryAddress?->country ?? StorefrontCountry::of($route->market);
-        $whyNot = $this->whyNotOf(account: $account, orderCountry: $country, currency: $route->currency);
-        if ($whyNot !== null) {
-            return self::notSent($whyNot);
+        // What was proved of the provider was asked about the country the order went to when the attempt was opened. An address changed since was not.
+        if ($country !== $route->orderCountry) {
+            return self::notSent('order_of_another_country');
         }
 
         $outcome = $this->adapterOf(account: $account)->start(
             intent: new BnplPaymentIntent(
                 paymentRequestId: $attempt->paymentRequestId,
                 storefrontCountry: StorefrontCountry::of($route->market),
-                amount: (string) BigDecimal::of($exact->amount)->toScale($this->describe()->currencies[$exact->currency]['places']),
+                amount: (string) BigDecimal::ofUnscaledValue($exact->units, WorldCurrency::decimalsOf($exact->currency)),
                 currency: $exact->currency,
                 returnUrl: $returnTo,
                 purchase: $purchase,

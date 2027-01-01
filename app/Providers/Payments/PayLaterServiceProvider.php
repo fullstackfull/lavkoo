@@ -6,6 +6,7 @@ use App\Enums\Bnpl\AttemptStatus;
 use App\Models\BnplPaymentAttempt;
 use App\Models\PaymentAttempt;
 use App\Services\Payments\Bnpl\ChosenByTheEngine;
+use App\Services\Payments\Bnpl\Connectors\AbilitiesOfPayingLater;
 use App\Services\Payments\Bnpl\Connectors\DeemaConnector;
 use App\Services\Payments\Bnpl\Connectors\MadfuConnector;
 use App\Services\Payments\Bnpl\Connectors\PromisesOfTheEngine;
@@ -30,6 +31,7 @@ class PayLaterServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->tag(self::CONNECTORS, 'payments.connectors');
+        $this->app->tag(AbilitiesOfPayingLater::class, 'payments.abilities');
         $this->app->scoped(ChosenByTheEngine::class);
         $this->app->tag(self::PLANS, 'payments.plans');
     }

@@ -107,7 +107,7 @@ final readonly class TabbyProvider implements BnplProvider
         return match (true) {
             $account->region !== null => TabbyRegion::tryFrom((string) $account->region),
             MarketRegister::added($country) => null,
-            default => TabbyRegion::tryFrom($country) ?? TabbyRegion::EMIRATES,
+            default => TabbyRegion::ofCountry($country) ?? TabbyRegion::EMIRATES,
         };
     }
 

@@ -31,6 +31,8 @@ final class DeemaConnector extends InstalmentConnector
 {
     public const KEY = 'deema';
 
+    public const PROTOCOL = 'v1';
+
     private const API_KEY = 'api_key';
 
     private const SIGNATURE_HEADER = 'signature_header';
@@ -38,8 +40,6 @@ final class DeemaConnector extends InstalmentConnector
     private const LIVE = 'https://api.deema.me/api/merchant/v1';
 
     private const SANDBOX = 'https://sandbox-api.deema.me/api/merchant/v1';
-
-    private const PLACES = 3;
 
     private const NOT_FOUND = 404;
 
@@ -82,9 +82,10 @@ final class DeemaConnector extends InstalmentConnector
                 new CredentialField(name: self::SIGNATURE_HEADER, words: 'deema_signature_header', isSecret: false, isRequired: false, help: 'deema_signature_header_is_the_name_you_wrote_in_its_portal'),
                 new CredentialField(name: 'public_key', words: 'public_key', isSecret: false, isRequired: false, help: 'without_it_no_plan_is_shown_under_a_price'),
             ],
-            currencies: ['KWD' => ['places' => self::PLACES, 'step' => 1]],
             documentation: 'https://docs.deema.me',
             limit: 'deema_limits_in_words',
+            protocols: [self::PROTOCOL],
+            provesItsCountries: true,
         );
     }
 

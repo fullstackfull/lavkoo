@@ -47,8 +47,11 @@ class ThreeMoreProvidersOfInstalmentsTest extends ApiAddressTestCase
     {
         [$market, $currency] = $gateway === 'madfu' ? ['SA', 'SAR'] : ['KW', 'KWD'];
         $company = $this->aCompanyIn($market);
-        $account = $this->aMerchant(company: $company, country: $market, gateway: $gateway, environment: $environment, secrets: [...self::KEYS[$gateway], ...$keys]);
+        $account = $this->aMerchant(company: $company, country: $market, gateway: $gateway, environment: $environment, secrets: [...self::KEYS[$gateway], ...$keys], facts: ['merchant_country' => $market]);
         $this->takes($account, $market, $company, $currency);
+        if ($gateway === 'madfu') {
+            $this->isProvedInThePanel('madfu', 'SA', 'SAR', protocol: 'checkout');
+        }
 
         return $account;
     }
@@ -175,6 +178,17 @@ class ThreeMoreProvidersOfInstalmentsTest extends ApiAddressTestCase
         $this->assertSame(['failed', []], [$attempt->refresh()->state->value, $this->instalments->asked]);
     }
 
+    public function test_madfu_is_only_announced_until_somebody_proves_its_money(): void
+    {
+        $company = $this->aCompanyIn('SA');
+        $account = $this->aMerchant(company: $company, country: 'SA', gateway: 'madfu', secrets: SimulatedInstalments::MADFU, facts: ['merchant_country' => 'SA']);
+        $this->takes($account, 'SA', $company, 'SAR');
+
+        $this->assertSame([$account->id => 'not_proved'], $this->reasons($this->decide($this->aContext('SA', $company, 'SAR', gateway: 'madfu'))));
+        $this->isProvedInThePanel('madfu', 'SA', 'SAR', protocol: 'checkout');
+        $this->assertSame(['madfu'], $this->offered($this->decide($this->aContext('SA', $company, 'SAR', gateway: 'madfu'))));
+    }
+
     public function test_madfu_that_says_paid_and_names_no_amount_is_shown_to_a_person(): void
     {
         $this->aShopWith('madfu');
@@ -201,7 +215,7 @@ class ThreeMoreProvidersOfInstalmentsTest extends ApiAddressTestCase
         $connector = app(PaymentConnectors::class)->connector($gateway);
         $right = $connector->check(app(MerchantAccounts::class)->open(account: $this->aShopWith($gateway)));
         $market = $gateway === 'madfu' ? 'SA' : 'KW';
-        $wrong = $connector->check(app(MerchantAccounts::class)->open(account: $this->aMerchant(company: $this->aCompanyIn($market === 'SA' ? 'KW' : 'SA'), country: $market, gateway: $gateway, secrets: [...self::KEYS[$gateway], $key => 'another'])));
+        $wrong = $connector->check(app(MerchantAccounts::class)->open(account: $this->aMerchant(company: $this->aCompanyIn($market === 'SA' ? 'KW' : 'SA'), country: $market, gateway: $gateway, secrets: [...self::KEYS[$gateway], $key => 'another'], facts: ['merchant_country' => $market])));
 
         $this->assertSame([[true, true], [true, false, 'paying_later_check_keys_refused']], [[$right->asked, $right->passed], [$wrong->asked, $wrong->passed, $wrong->words]]);
         $this->assertSame([], $this->instalments->orders);
