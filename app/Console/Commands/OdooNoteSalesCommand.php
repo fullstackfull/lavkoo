@@ -3,17 +3,19 @@
 namespace App\Console\Commands;
 
 use App\Models\OdooSetAside;
+use App\Models\ReturnShipment;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Engine\Installation;
 use App\Services\Odoo\StockAndOrders\Orders\LinesInOdoo;
 use App\Services\Odoo\StockAndOrders\Orders\RecordsSales;
+use App\Services\Odoo\StockAndOrders\Returns\RecordsReturns;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
 use Illuminate\Console\Command;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/** Looks over the sales that moved lately, for what a writer of the shop changed without saying so. What was noted already is not noted twice. */
+/** Looks over the sales that moved and the returns that came in lately, for what a writer of the shop changed without saying so. What was noted already is not noted twice. */
 class OdooNoteSalesCommand extends Command
 {
     protected $signature = 'odoo:note-sales {--hours=26 : how far back}';
@@ -22,7 +24,7 @@ class OdooNoteSalesCommand extends Command
 
     private const AT_ONCE = 500;
 
-    public function handle(Installation $installation, RecordsSales $records): int
+    public function handle(Installation $installation, RecordsSales $records, RecordsReturns $returns): int
     {
         if (!$installation->isOn()) {
             return self::SUCCESS;
@@ -31,6 +33,10 @@ class OdooNoteSalesCommand extends Command
         DB::table('orders')->where('updated_at', '>=', $since)->select('id')->lazyById(self::AT_ONCE)->each(static fn (object $order) => $records->orderMoved($order->id));
         if (Schema::hasTable('external_order_mappings')) {
             DB::table('external_order_mappings')->where('external_updated_at', '>=', $since)->select('id')->lazyById(self::AT_ONCE)->each(static fn (object $order) => $records->channelOrderMoved($order->id));
+        }
+        if (Schema::hasTable('return_shipments')) {
+            ReturnShipment::withoutGlobalScopes()->whereIn('status', [ReturnShipment::STATUS_RECEIVED, ReturnShipment::STATUS_RESTOCKED])->where('updated_at', '>=', $since)
+                ->lazyById(self::AT_ONCE)->each(static fn (ReturnShipment $return) => $returns->received(return: $return));
         }
 
         // Sent before its lines had names of their own: looked at once. Where a person has to name them there: once an hour, until it is done.

@@ -20,6 +20,7 @@ use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Engine\OdooStoppedHere;
 use App\Services\Odoo\StockAndOrders\Orders\SaleOfTheShop;
 use App\Services\Odoo\StockAndOrders\Stock\StockPlaces;
+use App\Services\Odoo\StockAndOrders\Support\BesideTheSale;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
 use App\Services\Odoo\StockAndOrders\Support\StepInOdoo;
 use App\Services\Odoo\StockAndOrders\Support\StepsDeclared;
@@ -50,6 +51,7 @@ class CentralHold
         private readonly NamesReferences $references,
         private readonly ReadsOdoo $odoo,
         private readonly WritesToOdoo $writer,
+        private readonly BesideTheSale $beside,
     ) {
     }
 
@@ -96,9 +98,11 @@ class CentralHold
     /** The payment came to nothing. Odoo is told later, by whoever lets go of what is over. @param array{customer_id: int, is_guest: bool} $shopper */
     public function letGo(array $shopper): void
     {
-        if ($this->places->areInUse()) {
-            $this->waiting($shopper)->update(['state' => OdooStockHold::LETTING_GO]);
-        }
+        $this->beside->try(function () use ($shopper): void {
+            if ($this->places->areInUse()) {
+                $this->waiting($shopper)->update(['state' => OdooStockHold::LETTING_GO]);
+            }
+        });
     }
 
     /** The units that were kept are those of this order now: they are counted once, as the order's. */

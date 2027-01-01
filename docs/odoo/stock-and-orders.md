@@ -69,6 +69,8 @@ Nothing happens until: the engine is open for the domain `stock` (see [engine.md
 | hold in Odoo | the place says `central_hold` | our own hold alone, as today |
 | orders from Odoo | mark and value typed, and "make orders" | not read; with a mark alone they wait for a person |
 
+A sale, a return or a payment that came to nothing goes on when its note for Odoo fails: the failure is reported, and `odoo:note-sales` finds within the hour what was not noted. Only a deadlock or a lost connection inside the shop's transaction is passed on, for the transaction is gone already and has to begin again (`Support/BesideTheSale.php`).
+
 Commands, each doing nothing while no place is open or no sale is told: `odoo:read-stock`, `odoo:note-sales`, `odoo:let-holds-go`.
 
 ## Decisions, each of which can be taken back
@@ -97,6 +99,8 @@ Commands, each doing nothing while no place is open or no sale is told: `odoo:re
 | a sale sent before lines had references: tied later, one sale | passed | passed | passed |
 | the same with two lines alike: held, named by a person, confirmed | passed | passed | passed |
 | an invoice on the lines: it is in `invoice_ids`, and `invoice_status` is `invoiced` | passed | passed | passed |
+
+`AnOrderIsSoldSentInvoicedAndPaidTest` takes one order through this part and the documents together, on the simulator of 17.0, 18.0 and 19.0: sold, sent, invoiced, paid, and still one of each when told ten times over. With a discount the invoice has to name the line of the discount too, or the sale stays `to invoice`.
 
 Found there and repaired: the movement of a return has to name the line of the sale, or Odoo goes on counting the goods as delivered.
 
