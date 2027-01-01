@@ -4,7 +4,7 @@ Part ENGINE of [PROGRAM.md](PROGRAM.md). Code `app/Services/Odoo/Engine`, tests 
 
 ## Where it stands
 
-Done, passed on MariaDB 10.11 and SQLite against `tests/Support/Odoo/OdooInMemory.php` over JSON-2 and XML-RPC, and the doors, a walk and discovery **verified on a test Odoo 17.0, 18.0 and 19.0** (`AgainstARealOdooTest`, with `ODOO_LAB_WHERE`). Not switched on in production:
+Done, passed on MariaDB 10.11 and SQLite against `tests/Support/Odoo/OdooInMemory.php` over JSON-2 and XML-RPC, and the doors, a walk and discovery passed on the simulator and **verified on a test Odoo 17.0, 18.0 and 19.0**. Both are asked the same lines, `MeetsAnOdooTestCase`: `OnTheSimulatorOfOdoo19Test` and its two sisters, and `AgainstARealOdooTest` with `ODOO_LAB_WHERE`. Not switched on in production:
 
 - who this shop is, which Odoo database an account really leads to, several connections each with its own key, scopes, policies with a field and a write of their own, stops, links, references;
 - the reading door, the writing door, the outbox and its worker, the walks through what changed and their worker, the preview, conflicts, approvals, the decision of a person on a write nobody knows the end of;
@@ -14,7 +14,9 @@ Done, passed on MariaDB 10.11 and SQLite against `tests/Support/Odoo/OdooInMemor
 
 Not tried: MySQL itself (MariaDB only), a walk over a database with many thousands of records, and any Odoo with somebody's real data.
 
-**Next, first step for whoever goes on:** put the lines below into the hand-kept lists, if the owner of the lists agrees. Then `tests/Support/Odoo/FakeOdooServer` of the lab in place of `OdooInMemory`, when it is there.
+Two places where the simulator lets through what a real Odoo does not: it makes a contact without a name, and it does not know the rights on `res.groups`.
+
+**Next, first step for whoever goes on:** put the lines below into the hand-kept lists, if the owner of the lists agrees.
 
 ## The centre
 
@@ -86,5 +88,4 @@ The guards are red and were not touched.
 - `PersonalColumns`: every `odoo_*.reason` holds a code of ours or an employee's words, `odoo_databases.identity` a digest, `odoo_trail.before/after` settings without secrets.
 - `EveryMoneyMovementHasADecisionTest`: `odoo_approvals.amount` moves nothing; it is what the person who approves was shown.
 - `EveryCredentialWriteOfThePanelAsksAgainTest`, OF_THE_PLATFORM: `POST admin/accounting/odoo/shops/connections` and `POST admin/accounting/odoo/shops/connections/{account}`, both with `api_key`; the size 32 becomes 34. Both ask for the password and for a second person already.
-- `EveryServiceClassIsReachedBySomethingTest` is red for one contract of the base, the one that gives the rows to match money with. It waits for the part that matches money and needs no line. Its name is left out here on purpose: the guard takes any file that names a class for a use of it.
 - `EveryColumnAddedToOurOwnTablesRollsBackTest`, REACHES_OUR_OWN_TABLES, last line: `'2027_07_01_100100_hear_a_hint_of_odoo_and_keep_what_a_preview_found.php',`. Tried with the line in place: this test and `EveryColumnAddedToTheInstallationsTablesRollsBackTest` are both green, so the migration goes back and comes again. The line was taken out again.
