@@ -100,6 +100,7 @@ class ThePlansOfLendersOthersCarryTest extends TestCase
             $sixMonths['more_than_the_price']['value'], $sixMonths['fees']['value'],
         ]);
         $this->assertSame(array_fill(0, 6, '340.00'), array_column($sixMonths['later'], 'value'));
+        $this->assertStringStartsWith('7-', $sixMonths['promise'], 'the basket finds the length a customer chose by it');
     }
 
     #[Test]

@@ -104,10 +104,7 @@ final readonly class PlansInWords
             'more_than_the_price' => $more->isPositive() ? $write((string) $more) : null,
             'valid_until' => $plan->validUntil?->format(DATE_ATOM),
             'valid_until_words' => $plan->validUntil === null ? null : dateForItsReaders(date: $plan->validUntil, format: 'j F Y'),
-            'decides_words' => match ($plan->decides) {
-                LenderDecides::AFTER_THE_ORDER => translate('pay_plan_the_company_decides_after_the_order'),
-                default => translate('pay_plan_the_company_decides_while_you_pay'),
-            },
+            'decides_words' => $plan->decides === LenderDecides::AFTER_THE_ORDER ? translate('pay_plan_the_company_decides_after_the_order') : null,
             'terms_url' => self::webAddress($plan->termsUrl),
         ];
     }
@@ -118,12 +115,12 @@ final readonly class PlansInWords
         return blank($plan->way?->plan) || $plan->accountId === null ? null : $this->marked->onto(plan: $plan->way->plan, accountId: $plan->accountId, context: $context, way: $plan->way);
     }
 
-    /** The same for two plans that ask the same money of a customer, so that a page can tell when a plan that was looked at is another now. */
+    /** Its number of payments, and a sign that is the same for two plans that ask the same money. So a page finds the plan that was looked at, and can tell when it is another now. */
     private static function promiseOf(ProviderPlan $plan): string
     {
         $exact = static fn (string $amount): string => (string) BigDecimal::of($amount)->strippedOfTrailingZeros();
 
-        return substr(hash('sha256', implode('|', [$plan->currency, $exact($plan->total), $exact($plan->first->amount), ...array_map(static fn (PlanPayment $one): string => $exact($one->amount), $plan->later)])), 0, 16);
+        return $plan->numberOfPayments() . '-' . substr(hash('sha256', implode('|', [$plan->currency, $exact($plan->total), $exact($plan->first->amount), ...array_map(static fn (PlanPayment $one): string => $exact($one->amount), $plan->later)])), 0, 16);
     }
 
     /** One sentence, the same on the website and in the app. An unequal first payment is named first, as it is paid. */
@@ -141,7 +138,9 @@ final readonly class PlansInWords
             ]),
         };
 
-        return $period === null ? $line : sideBySide([$line, $period]);
+        $isBegunToday = $isAlike && ($plan->first->dueOn === null || $plan->first->dueOn->format('Y-m-d') === now()->toDateString());
+
+        return sideBySide(array_filter([$line, $period, $isBegunToday ? lcfirst(translate('pay_plan_the_first_today')) : null]));
     }
 
     /** An amount keeps its own direction inside a sentence of another. */

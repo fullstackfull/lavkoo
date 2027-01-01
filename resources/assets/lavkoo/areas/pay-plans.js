@@ -162,7 +162,8 @@
         /* Of the plans one company has for this price, the one that was looked at last, or its first. */
         pick(key) {
             const one = this.providers.get(key), last = remembered(LOOKED_AT), isTheirs = remembered() === key;
-            const found = one.promises.indexOf(isTheirs ? last : "");
+            const sameLength = one.promises.findIndex((promise) => isTheirs && last && promise.split("-")[0] === last.split("-")[0]);
+            const found = isTheirs && one.promises.includes(last) ? one.promises.indexOf(last) : sameLength;
             const at = Math.min(Math.max(this.picked[key] ?? found, 0), Math.max(one.promises.length - 1, 0));
             const plan = this.plans.querySelector(`[data-later-key="${CSS.escape(key)}"]`);
             plan.querySelectorAll("[data-later-plan]").forEach((said) => { said.hidden = Number(said.dataset.laterPlan) !== at; });

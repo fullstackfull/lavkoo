@@ -17084,10 +17084,10 @@ return [
 	'payment_programme_vodafone_cash' => 'Vodafone Cash',
 	'payment_programme_we_pay' => 'WE Pay',
 	'pay_plan_the_company_decides_after_the_order' => 'অর্ডারের পরে কোম্পানি সিদ্ধান্ত নেয়।',
-	'pay_plan_the_company_decides_while_you_pay' => 'আপনি দাম দেওয়ার সময় কোম্পানি সিদ্ধান্ত নেয়।',
 	'pay_plan_line_first_then_alike_and_a_last' => 'আজ :first দিন, তারপর :amount করে :payments, আর শেষটি :last',
 	'pay_plan_see_the_plans_when_you_pay' => 'দাম দেওয়ার সময় প্ল্যান দেখুন',
 	'pay_plan_this_plan_is_another_than_the_one_you_looked_at' => 'এটি আপনার আগে বেছে নেওয়া প্ল্যান নয়। দাম দেওয়ার আগে আবার দেখুন।',
 	'pay_plan_i_have_seen_the_new_plan' => 'নতুন প্ল্যানটি দেখেছি',
 	'pay_plan_a_bank_and_no_company_that_lends_it_stands_after_them' => 'ব্যাংকের কার্ডে। ঋণ দেওয়া কোম্পানিগুলোর পরে দেখায়।',
+	'pay_plan_the_first_today' => 'প্রথমটি আজ',
 ];
