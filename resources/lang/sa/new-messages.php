@@ -25758,6 +25758,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'odoo_matching_kind_supplier_bills' => 'فواتير الموردين',
 	'odoo_matching_kind_expenses' => 'المصروفات',
 	'odoo_matching_kind_orders' => 'الطلبات',
+	'odoo_matching_kind_sales' => 'البيع والتسليم والمرتجعات',
 	'odoo_matching_kind_payments' => 'المدفوعات',
 	'odoo_matching_case_open' => 'ينتظر جوابًا',
 	'odoo_matching_case_waiting' => 'لم يحن موعده',

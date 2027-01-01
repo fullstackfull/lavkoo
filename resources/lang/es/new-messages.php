@@ -24813,6 +24813,7 @@ return [
 	'odoo_matching_kind_supplier_bills' => 'Facturas de proveedores',
 	'odoo_matching_kind_expenses' => 'Gastos',
 	'odoo_matching_kind_orders' => 'Pedidos',
+	'odoo_matching_kind_sales' => 'Ventas, entregas y devoluciones',
 	'odoo_matching_kind_payments' => 'Pagos',
 	'odoo_matching_case_open' => 'Espera respuesta',
 	'odoo_matching_case_waiting' => 'Aún no vencida',

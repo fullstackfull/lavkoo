@@ -12,7 +12,7 @@ Built, passed on the in-memory Odoo, and verified on a test Odoo 17.0, 18.0 and 
 - **Deliveries**: each part of a split shipment and what waits is a row of its own; the number of the parcel reaches the order, and no second shipment is made.
 - **Returns**: with quantity and condition, both ways, bound to the movement that took the goods there. Money given back moves no goods.
 - **Orders that begin in Odoo**: only with the mark of the shop's channel, else not read; in doubt they wait for a person.
-- **Matching** (`orders`) and the financial events `sale.order_placed`, `stock.cost_of_goods_sold`, `stock.value_lost_or_found`.
+- **Matching** (kind `sales`; the invoices and the money of the orders are the kind `orders` of the documents) and the financial events `sale.order_placed`, `stock.cost_of_goods_sold`, `stock.value_lost_or_found`.
 - **Panel**: shelves, one shelf, sales, deliveries, what was set aside. Accounting → Odoo → Stock and orders, permission `operational_costs`.
 
 **Next, first step for whoever goes on:** read `OnARealOdooTest`, then try a marked order of Odoo and a hold of two shops on the lab; the lab has no field for the mark yet.
