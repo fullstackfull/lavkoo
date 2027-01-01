@@ -2,27 +2,32 @@
 
 namespace App\Services\Fulfillment\Providers\Direct;
 
+use App\Models\Order;
 use App\Services\Fulfillment\Data\MoneyAssessment;
+use App\Services\Fulfillment\OwnGoods\BoxOfAParcel;
 use App\Services\Fulfillment\Support\ProviderConfig;
-use Illuminate\Support\Collection;
 
-/** A parcel as it would be, before anything of it is written. */
+/** A parcel, or goods on their way back, as the carrier is asked about them before anything is written. */
 final readonly class DirectPlan
 {
-    /** @param Collection<int, object> $lines @param array<int, int> $units by order line */
     public function __construct(
-        public DirectParcelRequest $request,
+        public Order $order,
         public ProviderConfig $account,
-        public Collection $lines,
-        public array $units,
+        public string $placeCode,
+        public BoxOfAParcel $box,
         public MoneyAssessment $money,
         public float $weightKg,
         public string $country,
+        public bool $isReturn = false,
     ) {
     }
 
-    public function isReturn(): bool
+    /** @return array<string, mixed> */
+    public function columns(): array
     {
-        return $this->request->returns !== null;
+        return [
+            'place_code' => $this->placeCode, 'weight_kg' => $this->weightKg, 'length_cm' => $this->box->lengthCm, 'width_cm' => $this->box->widthCm, 'height_cm' => $this->box->heightCm,
+            'boxes' => max(1, $this->box->boxes),
+        ];
     }
 }

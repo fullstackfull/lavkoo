@@ -3,7 +3,6 @@
 namespace App\Services\Fulfillment\Providers\Aramex;
 
 use App\Models\DirectParcel;
-use App\Models\DirectParcelUnit;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Services\Address\AddressSnapshot;
@@ -143,6 +142,6 @@ class AramexShipment
 
     private function contentOf(DirectParcel $parcel): string
     {
-        return mb_substr($parcel->units->map(static fn (DirectParcelUnit $unit): string => $unit->quantity . ' x ' . $unit->title)->implode(', '), 0, 200);
+        return mb_substr($parcel->goods()->map(static fn (object $unit): string => $unit->quantity . ' x ' . $unit->title)->implode(', '), 0, 200);
     }
 }

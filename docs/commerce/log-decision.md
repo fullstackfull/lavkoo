@@ -110,6 +110,23 @@ Where several warehouses could send the same goods, `Decision/Warehouses/ChoiceO
 
 Only warehouses with all that is ordered of a product are asked. Why one was taken, or none, is `PlaceOfGoods::$why` (a `Reason`), on `ParcelOfGoods::$place` for a basket and in `goods.place.why` of a kept decision. An order keeps the warehouse it was given.
 
+### Three prices, never one
+
+| | Where it comes from | Where it is read |
+|---|---|---|
+| What the customer pays | The shop's ways of delivery, zones and route rates, as before. Nothing here changes it | `ParcelAsked::$customerPays`; null for one of several parcels of an order, for the delivery was sold once |
+| What the contract says | The contract of the company in the costs of the shop (`operational_cost_contracts`), or an offer a connector keeps (`TellsPricesKeptHere`), which goes first | `WhoMayCarry::lookUpPrice()` → `PriceLookedUp` (a price, or why there is none) |
+| What was billed | The settled entries of the same ledger. An estimate does not count | `KeptPrices::ofOrder(orderId)` → `MoneyOfAParcel::$real` by currency |
+
+One calculator works out both the estimate of a shipment and the price before a booking (`ServiceCostCalculator`). A contract now also says, each empty until written: `volume_divisor` (the greater of weight and size is charged), `weight_step_kg`, `money_step`, `tax_percent`, `delivery_days`. Remote areas are rules by town, additions, packing, cash and return are parts of a contract as they were. A contract for one account has the code `company.number` (`bosta.1003`) and goes before the one of the company.
+
+- `KeptPrice`: amount without tax, tax beside it (null = the contract does not say), parts, rounding, charged grams, days, last day, version of the contract, and `preparing` where another company prepares the goods. Goods one company prepares and carries are priced once.
+- A weight, size, town or figure that is missing leaves the whole price unknown, with the reason. Cheapest then leaves the parcel undecided.
+- The size of a parcel is that of its pieces beside each other; a box is larger, and nobody measures it.
+- With a `volume_divisor` the estimate of a shipment that is already booked reads "weight unknown": shipments do not carry sizes yet.
+- `who_ships_prices` keeps customer's price and contract beside the decision until it is booked, then for good. Show it to staff who may see costs, never to a seller or a customer.
+- A basket that leaves in several parcels still has one price for its delivery; how it is shared among them is the owner's to say.
+
 ### How it is decided
 
 1. Bans come first. A condition nobody can answer counts for a ban and not for a gift.
@@ -137,9 +154,11 @@ Making and splitting shipments is not done here. Goods whose parcel was given to
 ## Done
 
 - Accounts, roles, roads, modes and contracts; rules with versions; trying; manual choice; basket, checkout, app, order and queue.
+- Returns and exchanges; the facts of a rule from the shop's own data; the warehouse of a basket; the three prices.
 
 ## Next
 
+- Returns: RUNNING asks `WhoBringsItBack` before it books one; the price of a return is not kept yet.
 - RUNNING makes the shipments out of the kept decisions (`ShipmentsOfTheDecisions` on `claude/log-running`, not merged yet). Where a company moves to the shared book of parcels, its entry names `UnitsOfAnOrder` as `units_of_own_goods`. PAGES draws the pages.
 
 **First step for whoever goes on:** `Decision/Parcels/WhoShipsAnOrder.php`.
@@ -159,3 +178,4 @@ Left red on purpose; whoever keeps the lists decides.
 - `EveryPersonalColumnOfACopyIsAnsweredForTest`: `who_ships_versions.note` is what the owner says about a version and nobody's data.
 - `EveryColumnAddedToOurOwnTablesRollsBackTest`: `2027_09_10_110000_keep_who_ships_for_whom.php` and `2027_09_10_120000_keep_the_decision_with_the_parcel.php`. Both go back by dropping the table they made.
 - `docs/gcc/table-ownership.json`: `who_ships_returns` → Fulfillment. `EveryColumnAddedToOurOwnTablesRollsBackTest`: `2027_09_10_130000_keep_who_brings_goods_back.php`, which goes back by dropping its table.
+- `docs/gcc/table-ownership.json`: `who_ships_prices` → Fulfillment. `EveryColumnAddedToOurOwnTablesRollsBackTest`: `2027_09_10_140000_keep_what_a_decided_parcel_costs.php`, which goes back by dropping its table.

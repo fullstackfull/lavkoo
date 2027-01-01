@@ -253,7 +253,13 @@ final readonly class WhoShipsByTheOwnersRules implements DecidesWhoShips
         }
         if ($rule->ranks !== HowTheOwnerRanks::OwnPlaces) {
             $may = array_map(fn (Candidate $one): Candidate => $one->priced($this->who->priceOf($one, $parcel)), $may);
-            $unknown = array_filter($may, static fn (Candidate $one): bool => $one->price === null || ($rule->ranks === HowTheOwnerRanks::Fastest && $one->price->days === null));
+            // One that carries only is not set against one that prepares the goods too, while nobody knows what the preparing costs.
+            $isPreparingCompared = count(array_unique(array_map(static fn (Candidate $one): string => (string) $one->preparedBy?->key(), $may))) > 1;
+            $isUnknown = static fn (Candidate $one): bool => match ($rule->ranks) {
+                HowTheOwnerRanks::Fastest => $one->price?->days === null,
+                default => $one->price?->whole() === null || ($isPreparingCompared && $one->preparedBy !== null && $one->price->preparing === null),
+            };
+            $unknown = array_filter($may, $isUnknown);
             if ($unknown !== []) {
                 return [new Reason(
                     key: $rule->ranks === HowTheOwnerRanks::Cheapest ? 'the_price_of_a_company_is_not_known' : 'the_days_of_a_company_are_not_known',
@@ -263,7 +269,7 @@ final readonly class WhoShipsByTheOwnersRules implements DecidesWhoShips
             if ($rule->ranks === HowTheOwnerRanks::Cheapest && count(array_unique(array_map(static fn (Candidate $one): string => $one->price->currency, $may))) > 1) {
                 return [new Reason(key: 'the_prices_are_in_different_currencies', with: ['rule' => $rule->title], repairKey: 'enter_its_prices_or_rank_by_your_own_order')];
             }
-            $measure = static fn (Candidate $one): int => $rule->ranks === HowTheOwnerRanks::Cheapest ? (int) round((float) $one->price->amount * 1000) : $one->price->days;
+            $measure = static fn (Candidate $one): int => $rule->ranks === HowTheOwnerRanks::Cheapest ? (int) round((float) $one->price->whole() * 1000) : $one->price->days;
             $may = self::smallestOf($may, $measure);
         }
         // Among equals of a price or a speed the place the owner gave still speaks.

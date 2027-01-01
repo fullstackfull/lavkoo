@@ -57,6 +57,7 @@ class ShipmentFactsFactory
             cancelledAfterAcceptance: $fulfillment->status === FulfillmentStatus::Cancelled && $accepted,
             returned: $fulfillment->status === FulfillmentStatus::Returned,
             reference: $fulfillment->reference,
+            companyAccountId: $fulfillment->accountId(),
         );
     }
 

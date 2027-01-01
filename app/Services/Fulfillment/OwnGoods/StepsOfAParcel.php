@@ -79,6 +79,36 @@ class StepsOfAParcel
         return $step->refresh();
     }
 
+    /**
+     * For a desk of the company that asks for one thing for many parcels at once, such as a visit of the courier: the same step, by the same rules, written
+     * before the company hears of it.
+     *
+     * @throws NotDone
+     */
+    public function open(ProviderFulfillment $parcel, StepOfAParcel $kind, string $form, ?CarbonInterface $wantedOn = null, ?int $by = null): CarrierParcelStep
+    {
+        return $this->write($parcel, $kind, $form, [], StateOfAnAsk::Unknown, ['wanted_on' => $wantedOn, 'asked_by' => $by])[0];
+    }
+
+    /** What the company itself told later of an ask whose answer was lost. */
+    public function learned(CarrierParcelStep $step, DeskAnswer $answer): bool
+    {
+        return $this->finish($step, $answer->state, $answer->reference, $answer->message, null);
+    }
+
+    /** The pickup that stands for a parcel, asked or arranged; one that was refused or called off stands no more. */
+    public static function pickupOf(int $shipmentId): ?CarrierParcelStep
+    {
+        return CarrierParcelStep::where('provider_fulfillment_id', $shipmentId)->where('kind', StepOfAParcel::Pickup->value)->where('state', '!=', StateOfAnAsk::Refused->value)->latest('id')->first();
+    }
+
+    /** The company took back a pickup that was arranged. Another one may be asked for. */
+    public function calledOff(CarrierParcelStep $pickup, string $because): void
+    {
+        $pickup->fill(['state' => StateOfAnAsk::Refused, 'open_key' => null, 'answer' => mb_substr($because, 0, 500)])->save();
+        $this->audit->record(action: 'carrier_parcel.step', subject: $pickup, after: $pickup->only(['provider_fulfillment_id', 'kind', 'state', 'answer']));
+    }
+
     /** What became of an ask whose answer was lost, as a person saw it at the company. */
     public function settle(CarrierParcelStep $step, bool $wasDone, ?string $numberThere, string $whatWasChecked, ?int $by): void
     {

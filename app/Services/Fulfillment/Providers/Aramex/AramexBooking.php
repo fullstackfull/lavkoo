@@ -149,8 +149,8 @@ class AramexBooking
     private function made(DirectParcel $parcel, string $number, array $shown = []): SubmissionResult
     {
         $charged = data_get($shown, 'ShipmentDetails.ChargeableWeight.Value');
-        $parcel->update([
-            'booking_state' => DirectParcel::MADE, 'number_state' => DirectParcel::MADE, 'waybill_number' => $number,
+        $parcel->isMade([
+            'waybill_number' => $number,
             'charged_kg' => is_numeric($charged) && (float) $charged > 0 ? (float) $charged : $parcel->charged_kg,
         ]);
 

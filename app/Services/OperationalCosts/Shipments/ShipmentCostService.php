@@ -54,7 +54,7 @@ class ShipmentCostService
         $computed = [];
         foreach ($components as $component) {
             $context = $component === CostComponent::CodCollection ? $base->withValue($facts->codAmount) : $base;
-            $computed[$component->value] = $this->calculator->price($facts->providerCode, [$component], $context, $facts->sellerId)[0];
+            $computed[$component->value] = $this->calculator->price($facts->providerCode, [$component], $context, $facts->sellerId, accountId: $facts->companyAccountId)[0];
         }
 
         $computed = $this->withoutNoiseWhenThereIsNoContract($computed);
