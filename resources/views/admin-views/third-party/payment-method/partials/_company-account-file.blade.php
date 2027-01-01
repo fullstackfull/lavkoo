@@ -38,6 +38,7 @@
             <x-k.part :title="translate('keys_of_the_account')" :lead="translate('leave_a_field_empty_to_keep_the_key_that_is_already_saved')" :level="3">
                 @include('admin-views.third-party.payment-method.partials._company-account-fields', [
                     'label' => $account['label'],
+                    'ofGateway' => $account['gateway'],
                     'credentials' => $account['pay_later'] === null
                         ? $credentials
                         : array_intersect_key($credentials, array_flip([...$account['pay_later']['credentials'], ...$held])),

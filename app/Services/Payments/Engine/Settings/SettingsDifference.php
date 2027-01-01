@@ -12,17 +12,17 @@ final class SettingsDifference
     public const TAKEN_OUT = 'taken_out';
 
     /**
-     * @param array{assignments: list<array<string, mixed>>, offers: list<array<string, mixed>>} $before
-     * @param array{assignments: list<array<string, mixed>>, offers: list<array<string, mixed>>} $after
+     * @param array{accounts: list<array<string, mixed>>, assignments: list<array<string, mixed>>, offers: list<array<string, mixed>>} $before
+     * @param array{accounts: list<array<string, mixed>>, assignments: list<array<string, mixed>>, offers: list<array<string, mixed>>} $after
      * @return list<array{part: string, kind: string, row: array<string, mixed>, columns: array<string, array{mixed, mixed}>}> `columns`: name => [before, after]
      */
     public static function between(array $before, array $after): array
     {
         $changes = [];
-        foreach (['assignments' => SettingsDocument::ASSIGNMENT_KEY, 'offers' => SettingsDocument::OFFER_KEY] as $part => $key) {
+        foreach (['assignments' => SettingsDocument::ASSIGNMENT_KEY, 'offers' => SettingsDocument::OFFER_KEY, 'accounts' => SettingsDocument::ACCOUNT_KEY] as $part => $key) {
             $name = static fn (array $row): string => SettingsDocument::nameOf(row: $row, key: $key);
-            $old = array_column(array_map(static fn (array $row): array => [$name($row), $row], $before[$part]), 1, 0);
-            $new = array_column(array_map(static fn (array $row): array => [$name($row), $row], $after[$part]), 1, 0);
+            $old = array_column(array_map(static fn (array $row): array => [$name($row), $row], $before[$part] ?? []), 1, 0);
+            $new = array_column(array_map(static fn (array $row): array => [$name($row), $row], $after[$part] ?? []), 1, 0);
             foreach ($new as $at => $row) {
                 $columns = self::columns(before: $old[$at] ?? [], after: $row);
                 if ($columns !== []) {
@@ -30,8 +30,8 @@ final class SettingsDifference
                 }
             }
             foreach (array_diff_key($old, $new) as $row) {
-                // An assignment that is off is as good as not there, and stays only because payments point at it.
-                if ($part === 'offers' || $row['is_on']) {
+                // An assignment that is off is as good as not there, and stays only because payments point at it. An account nobody names stays as it is.
+                if ($part === 'offers' || ($part === 'assignments' && $row['is_on'])) {
                     $changes[] = ['part' => $part, 'kind' => self::TAKEN_OUT, 'row' => $row, 'columns' => []];
                 }
             }

@@ -6,6 +6,7 @@ use App\Enums\GlobalConstant;
 use App\Services\Analytics\AnalyticsPermissionService;
 use App\Services\DeveloperPortal\DeveloperPortalPermissionService;
 use App\Services\Monitoring\MonitoringPermissionService;
+use App\Services\Payments\Panel\PaymentPanelPermissionService;
 use App\Services\Storefront\StorefrontPermissionService;
 use App\Services\Theme\ThemePermissionService;
 
@@ -27,6 +28,7 @@ final class EmployeeRoleModules
             + ThemePermissionService::all()
             + AnalyticsPermissionService::all()
             + DeveloperPortalPermissionService::all()
+            + PaymentPanelPermissionService::all()
         );
     }
 }

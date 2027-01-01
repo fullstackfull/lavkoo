@@ -53,6 +53,9 @@
                     @if (array_sum($market['places']) > 0)
                         <div><dt>{{ translate('governorates_and_cities_to_add') }}</dt><dd class="k-num" data-places>{{ $market['places']['regions'] }} / {{ $market['places']['cities'] }}</dd></div>
                     @endif
+                    @if ($market['customer_email'])
+                        <div><dt>{{ translate('email_of_the_customer') }}</dt><dd data-customer-email="{{ $market['customer_email']->value }}">{{ $market['customer_email']->label() }}</dd></div>
+                    @endif
                     @if ($market['given'] !== [])
                         <div><dt>{{ translate('will_be_filled') }}</dt><dd data-given="{{ implode(' ', array_keys($market['given'])) }}">{{ implode(', ', array_map(MarketDrafts::nameOfField(...), array_keys($market['given']))) }}</dd></div>
                     @endif

@@ -1,6 +1,6 @@
 # Egypt and Syria as markets of this shop
 
-State: the drafts, their page, the list of who decides what, and the amounts of a market are built. **No market is opened, and nothing here opens one.**
+State: the drafts, their page, the list of who decides what, the amounts of a market, the rule of the customer's e-mail and the unit of a currency that has two are built. **No market is opened, and nothing here opens one.** Nothing of this was tried with a provider: there is no test account yet.
 
 Next: the owner's answers to the questions at the end. First step after that: number 1 below, on the test server.
 
@@ -25,9 +25,34 @@ Whoever carries the core to the other six shops leaves the folder `database/data
 
 Read on 2026-12-31: postal codes from the Universal Postal Union ([Egypt](https://www.upu.int/UPU/media/upu/PostalEntitiesFiles/addressingUnit/egyEn.pdf), of 2023; [Syria](https://www.upu.int/UPU/media/upu/PostalEntitiesFiles/addressingUnit/syrEn.pdf), of 2004); Syrian numbers from the [ITU bulletin 1344](https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-OB.1344-2026-OAS-PDF-E.pdf); Egyptian numbers from libphonenumber, which is not an official source; places from OCHA (CC BY-IGO). The source has the Egyptian places in English only: their Arabic names were written for this shop and somebody from Egypt has to read them once.
 
-**The Syrian pound changed on 1 January 2026.** One new pound is 100 old ones and the code is still SYP. Every price, shipping cost and limit is typed in new pounds. Ask each courier and each payment provider which of the two it counts in before its account is connected. This rests on a search result that quotes the UN Treasury page of rates; the page itself could not be read from here, so the finance manager confirms it.
+**The Syrian pound changed on 1 January 2026.** One new pound is 100 old ones and the code is still SYP. [Which pound](#new-or-old-pounds) is asked in the panel. This rests on a search result that quotes the UN Treasury page of rates; the page itself could not be read from here, so the finance manager confirms it.
 
 A postal code is checked only in the markets named in `GCC_POSTAL_CODE_ENFORCED_IN` or its general switch. It ships off, and an empty code is always accepted.
+
+## The customer's e-mail
+
+Each market has one setting, in its setup under language, phone and addresses. It is kept in `business_settings` under `customer_email_of_markets`; there is no migration.
+
+| Value | What is asked |
+|---|---|
+| Not decided | As before this setting. Every market but Egypt is here |
+| `always` | Before every order, every payment and every top-up of the wallet. The draft of Egypt is born with it |
+| `when_the_way_to_pay_needs_it` | Only for a gateway in `CustomerEmailRule::GATEWAYS_THAT_NEED_IT` |
+| `not_required` | Never, and a guest may leave it out of the address |
+
+The server asks (`storefront.email` on the twelve routes that place an order or start a payment). It looks in the account, then in the address of the order, then in the other saved addresses of that customer. Only when none has one does it want the field `customer_email` beside the order:
+
+- The app is answered 403 with `errors[0].code = customer_email`; the website is sent back with the message, or answered `{"status":0,"code":"customer_email"}` where it asked without leaving the page.
+- What is typed is kept with the address of the order, so it is asked for once. It is never written into the account: there it would be a way to sign in that nobody proved.
+- A till, the payment of what is left of an order that exists, and the answer of a provider are not asked.
+
+The list of gateways that need it stands on their documents and was **not tried with the provider**.
+
+## New or old pounds
+
+A draft may say `currency_has_two_units`. The setup of that market then asks, in the step of the money, which pound the prices are in and which one each gateway that may collect there and each way of sending counts in. Nothing is chosen beforehand.
+
+Until all of them say the same, the currency is not ready: the market cannot be marked ready, and one that is open stops selling the moment a new courier or gateway is added that has not said it. Nothing is converted. A provider that counts in the other pound is not used there.
 
 ## Laying the drafts
 
@@ -56,7 +81,7 @@ The panel's one button "sell in several countries" turns the same switches on an
 Each market goes this way alone. Every step is on the setup page of the market, which names what is missing and who decides it.
 
 1. Lay the drafts and read both identities.
-2. Money: add the currency under Currencies with a rate the finance manager gives, then the smallest order and the free shipping amount. Empty means none.
+2. Money: add the currency under Currencies with a rate the finance manager gives, then the smallest order and the free shipping amount. Empty means none. In Syria, say which pound the prices are in.
 3. Company and tax: the owner names the company that sells; a tax adviser of the country approves the tax, or approves in writing that there is none.
 4. Legal texts written, approved, and read by a lawyer of the country.
 5. Payment: at least one way confirmed for this country, by a person, with a reference. A gateway confirmed elsewhere does not count, and an empty list is never filled from another country.
@@ -70,8 +95,10 @@ To stop it: **Pause** on the same page, with a message. Only this market stops s
 
 ## What was checked and what was not
 
-- Offers and coupons end at midnight of the market in a market that was added. The six keep the day of the platform's clock, as before. Not covered: coupon lists of a seller's shop, campaign coupons, the bonus of the wallet and the admin's own lists, which still use the platform's clock.
-- The full test world (`scripts/staging-world`) was not run: it needs a database structure that is not in the repository. The scenario `tests/Browser/validation/add-the-two-markets.js` was therefore not run. Its Syrian prices are invented and in old pounds.
+- Offers, coupons (in the basket, the till, the seller's and the admin's lists, campaigns and profiles) and the bonus of the wallet end at midnight of the market in a market that was added. The six keep the day of the platform's clock, as before.
+- An address in each of the two, city included, is saved and ordered to: seven digits in Egypt, no postal code in Syria. The rule of the postal code speaks only while the address system and its own switch are on.
+- All tests of this part pass on SQLite and on MariaDB 10.11 in strict mode.
+- The full test world (`scripts/staging-world`) was not run: it needs `installation/backup/database.sql`, which is not in the repository. The scenario `tests/Browser/validation/add-the-two-markets.js` was therefore not run; it is ready, with the postal codes of the two countries. Its prices are invented.
 - No provider, courier or SMS account of either country was contacted.
 
 ## Questions for the owner

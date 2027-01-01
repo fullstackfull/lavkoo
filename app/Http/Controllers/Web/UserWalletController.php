@@ -133,8 +133,7 @@ class UserWalletController extends Controller
     public function getAddFundBonusList()
     {
         return AddFundBonusCategories::inTheMoneyInForce()->where('is_active', 1)
-            ->whereDate('start_date_time', '<=', date('Y-m-d'))
-            ->whereDate('end_date_time', '>=', date('Y-m-d'))
+            ->ofToday()
             ->get();
     }
 

@@ -8,6 +8,7 @@ use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayReferencesOfAPayment;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
+use App\Services\Payments\Gateways\TakesTheAccountOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -26,6 +27,7 @@ use Stripe\Stripe;
 class StripePaymentController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
+    use TakesTheAccountOfAPayment;
 
     /** The key the shop stores Stripe's settings and its payments under. */
     private const GATEWAY = 'stripe';
@@ -35,13 +37,13 @@ class StripePaymentController extends Controller implements SaysWhatBecameOfAPay
 
     public function __construct(PaymentRequest $payment)
     {
-        $config = $this->payment_config('stripe', 'payment_config');
-        if (!is_null($config) && $config->mode == 'live') {
-            $this->config_values = json_decode($config->live_values);
-        } elseif (!is_null($config) && $config->mode == 'test') {
-            $this->config_values = json_decode($config->test_values);
-        }
+        $this->useTheSettingsOfTheShop();
         $this->payment = $payment;
+    }
+
+    private function useSettings(?object $values, string $mode): void
+    {
+        $this->config_values = $values;
     }
 
     public function index(Request $request): View|Factory|JsonResponse|Application
@@ -59,6 +61,10 @@ class StripePaymentController extends Controller implements SaysWhatBecameOfAPay
         if (blank($data?->currency_code)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
+        if (!$this->takesTheAccountOf(payment: $data)) {
+            return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
+        }
+
         $config = $this->config_values;
 
         return view('payment.stripe', compact('data', 'config'));
@@ -69,6 +75,10 @@ class StripePaymentController extends Controller implements SaysWhatBecameOfAPay
         $data = $this->payment::where(['id' => $request['payment_id']])->where(['is_paid' => 0])->first();
         // A payment that names no currency is not asked for at all: any currency put in its place would be a guess about somebody's money.
         if (blank($data?->currency_code)) {
+            return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
+        }
+
+        if (!$this->takesTheAccountOf(payment: $data)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
@@ -125,6 +135,10 @@ class StripePaymentController extends Controller implements SaysWhatBecameOfAPay
             return $this->payment_response($payment, ConcludesAGatewayReturn::SUCCESS);
         }
 
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return $this->payment_response($payment, $payment->is_paid ? ConcludesAGatewayReturn::SUCCESS : ConcludesAGatewayReturn::FAIL);
+        }
+
         $state = $this->stateOf(session: $this->sessionNamed(id: $request['payment_session_id']));
         $page = app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state);
 
@@ -133,6 +147,10 @@ class StripePaymentController extends Controller implements SaysWhatBecameOfAPay
 
     public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
     {
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return GatewayTransactionState::unknown();
+        }
+
         return GatewayReferencesOfAPayment::theOneThatWasPaid(
             payment: $payment,
             ask: fn (string $session): GatewayTransactionState => $this->stateOf(session: $this->sessionNamed(id: $session)),

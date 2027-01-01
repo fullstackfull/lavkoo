@@ -4,9 +4,12 @@ namespace App\Services\Payments\Engine;
 
 use App\Enums\Payments\ExclusionReason;
 use App\Exceptions\PaymentWayNotOfferedException;
+use App\Services\Payments\Engine\Data\PaymentContext;
 use App\Services\Payments\Engine\Routing\GatewayStops;
 use App\Services\Payments\Engine\Routing\GovernedMarkets;
+use App\Services\Payments\Engine\Routing\OffersOfAMarket;
 use App\Services\Payments\Engine\Sellers\WhoSells;
+use App\Services\Payments\Engine\Settings\SettingsInForce;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\DB;
 
@@ -17,8 +20,12 @@ use Illuminate\Support\Facades\DB;
 #[Singleton]
 final class DoorOfAPayment
 {
-    public function __construct(private readonly GovernedMarkets $governed, private readonly GatewayStops $stops, private readonly WhoSells $sellers)
-    {
+    public function __construct(
+        private readonly GovernedMarkets $governed,
+        private readonly GatewayStops $stops,
+        private readonly WhoSells $sellers,
+        private readonly SettingsInForce $settings,
+    ) {
     }
 
     /** @param array<string, mixed> $additionalData what the payment starts with */
@@ -38,6 +45,29 @@ final class DoorOfAPayment
         $stopped = $this->stops->standingIn(market: $this->marketOf(additionalData: $additionalData));
         if (isset($stopped[$this->keyOf(gateway: $gateway)])) {
             throw new PaymentWayNotOfferedException(gateway: $gateway, reason: ExclusionReason::STOPPED_BY_SAFETY);
+        }
+    }
+
+    /**
+     * A gateway that still runs on its old settings is started as it always was, unless a row of the market hides it: what the page does not show cannot be
+     * asked for by its name either.
+     *
+     * @param array<string, mixed> $additionalData
+     * @throws PaymentWayNotOfferedException
+     */
+    public function assertNotHidden(string $gateway, string $currency, array $additionalData): void
+    {
+        $context = new PaymentContext(
+            market: $this->marketOf(additionalData: $additionalData),
+            company: null,
+            currency: $currency,
+            amount: null,
+            channel: ChannelOfTheRequest::of(request: request()),
+        );
+        $rows = $this->settings->offers(market: $context->market)->get($this->keyOf(gateway: $gateway), collect());
+        $why = OffersOfAMarket::of(rows: $rows, context: $context)->whySwitchedOff();
+        if ($why !== null) {
+            throw new PaymentWayNotOfferedException(gateway: $gateway, reason: $why);
         }
     }
 

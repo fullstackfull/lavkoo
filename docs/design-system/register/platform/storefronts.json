@@ -120,9 +120,10 @@
         "name": "Language and places",
         "kind": "answer",
         "forms": [
+            "admin.storefronts.markets.customer-email",
             "admin.storefronts.markets.update"
         ],
-        "fields": 9,
+        "fields": 10,
         "old look": 0,
         "state": "composed",
         "composed": "A mobile number of the country drawn with a space for every digit over the fields that decide it"
@@ -132,9 +133,10 @@
         "kind": "answer",
         "forms": [
             "admin.storefronts.markets.amounts",
+            "admin.storefronts.markets.units",
             "admin.storefronts.markets.update"
         ],
-        "fields": 2,
+        "fields": 3,
         "old look": 0,
         "state": "composed",
         "composed": "Three coins struck with the letters of the currency as they are typed"

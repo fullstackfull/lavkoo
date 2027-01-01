@@ -11,6 +11,15 @@ enum PaymentMethodKind: string
     case APPLE_PAY = 'apple_pay';
     case GOOGLE_PAY = 'google_pay';
     case BANK_TRANSFER = 'bank_transfer';
+    /** Out of a bank account at the bank's own app: a code to scan or a request sent to the customer's payment address. */
+    case INSTAPAY = 'instapay';
+    /** A number the customer pays at an outlet or machine before it ends: Fawry, Basata, a kiosk. */
+    case PAY_CODE = 'pay_code';
+    /** The app of the provider itself, as myFawry. */
+    case PROVIDER_APP = 'provider_app';
+    /** A card whose bank divides the sum. The bank is the programme. */
+    case BANK_INSTALMENTS = 'bank_instalments';
+    /** A company that lends to the customer. The company is the programme. */
     case PAY_LATER = 'pay_later';
     case CASH_ON_DELIVERY = 'cash_on_delivery';
     case MANUAL_TRANSFER = 'manual_transfer';

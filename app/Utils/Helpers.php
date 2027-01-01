@@ -650,8 +650,7 @@ class Helpers
     public static function add_fund_to_wallet_bonus($amount)
     {
         $bonuses = AddFundBonusCategories::inTheMoneyInForce()->where('is_active', 1)
-            ->whereDate('start_date_time', '<=', now())
-            ->whereDate('end_date_time', '>=', now())
+            ->ofToday()
             ->where('min_add_money_amount', '<=', $amount)
             ->get();
 

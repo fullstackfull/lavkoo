@@ -1,4 +1,6 @@
 @php
+    use App\Services\Payments\Panel\PaymentPanelPermissionService;
+    use App\Services\Payments\Panel\PaymentPanelSwitch;
     use App\Utils\Helpers;
     $v2HasHome     = true;
     $v2HasCatalog  = Helpers::module_permission_check('catalog');
@@ -7,12 +9,13 @@
     $v2HasMarketing = Helpers::module_permission_check('marketing');
     $v2HasPeople   = Helpers::module_permission_check('people');
     $v2HasReports  = Helpers::module_permission_check('reports');
-    $v2HasChannels = Helpers::module_permission_check('sales_channels') || Helpers::module_permission_check('operational_costs') || \App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens();
+    $v2HasChannels = Helpers::module_permission_check('sales_channels') || Helpers::module_permission_check('operational_costs') || \App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens() || app(\App\Services\Payments\Settlements\Panel\SettlementsInSight::class)->isOpen();
     $v2HasSettings = Helpers::module_permission_check('business_settings')
                      || Helpers::module_permission_check('system_settings')
                      || Helpers::module_permission_check('3rd_party_setup')
                      || Helpers::module_permission_check('themes_and_addons')
-                     || Helpers::module_permission_check('shop_features');
+                     || Helpers::module_permission_check('shop_features')
+                     || (PaymentPanelSwitch::isOn() && PaymentPanelPermissionService::canOpenThePages());
 @endphp
 
 <aside class="v2-rail">
