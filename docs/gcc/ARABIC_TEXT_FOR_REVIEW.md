@@ -34,7 +34,7 @@ The thirteen pull requests below merged into `main` without the reading R5 asks 
 merge changed is only that no generated list can find them any more. Nothing in this part is regenerated -- it is the tool's output of 2026-11-29, kept verbatim -- and the
 `R5` row of [REVIEW_GATES.md](REVIEW_GATES.md) points at this section rather than at the pull request numbers it used to name.
 
-476 lines in 14 pull requests.
+247 lines in 13 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
@@ -66127,7 +66127,7 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4289 lines in 4 pull requests.
+4518 lines in 5 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
