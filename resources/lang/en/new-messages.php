@@ -28882,5 +28882,4 @@ return [
 	'tax_kind_has_a_line_after_all' => 'Ask for its tax again',
 	'when_one_is_connected_its_records_are_compared_here' => 'Once a company is connected, its records are compared here',
 	'without_the_tax_the_accountants_add' => 'before the tax the accountants add',
-	'odoo_matching_kind_sales' => 'Sales, deliveries and returns',
 ];

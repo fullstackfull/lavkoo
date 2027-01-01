@@ -26354,5 +26354,4 @@ ____________________________________________________on_search_engines_and_see_th
 	'tax_kind_has_a_line_after_all' => 'اطلب ضريبته من جديد',
 	'when_one_is_connected_its_records_are_compared_here' => 'عند ربط شركة تظهر مطابقة سجلاتها هنا',
 	'without_the_tax_the_accountants_add' => 'قبل الضريبة التي يضيفها المحاسبون',
-	'odoo_matching_kind_sales' => 'البيع والتسليم والمرتجعات',
 ];

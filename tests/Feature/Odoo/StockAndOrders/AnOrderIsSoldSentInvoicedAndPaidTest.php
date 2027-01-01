@@ -77,11 +77,9 @@ class AnOrderIsSoldSentInvoicedAndPaidTest extends TestCase
         $there = $this->there('account.move', [['id', '=', $invoice->odoo_id]], ['amount_residual'])[0]->values;
         $this->assertMoney('0', $there['amount_residual']);
         $sale = $this->sale();
-        // The goods are told net of their discount: until the invoice names the line of the discount too, that line is still open in Odoo.
         $named = array_merge(...array_map(static fn (RemoteRecord $row): array => $row->values['sale_line_ids'], $this->there('account.move.line', [['move_id', '=', $invoice->odoo_id]], ['sale_line_ids'])));
-        $open = array_keys(array_diff(array_combine($keys, $tied), $named));
-        $this->assertContains($open, isset($order['discount_amount']) ? [[], ['discount-1']] : [[]]);
-        $this->assertSame([[(int) $invoice->odoo_id], $open === [] ? 'invoiced' : 'to invoice'], [$sale['invoice_ids'], $sale['invoice_status']]);
+        $this->assertSame([], array_diff($tied, $named), 'the invoice names every line of the sale, the one of the discount too');
+        $this->assertSame([[(int) $invoice->odoo_id], 'invoiced'], [$sale['invoice_ids'], $sale['invoice_status']]);
         $this->assertSame([[], []], [OdooSetAside::query()->where('state', OdooSetAside::OPEN)->pluck('reason')->all(), OdooEvent::query()->whereNotNull('reason')->pluck('reason', 'name')->all()]);
 
         // Told ten times over, it is still one of each.

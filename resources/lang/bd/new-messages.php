@@ -18244,5 +18244,4 @@ return [
 	'tax_kind_has_a_line_after_all' => 'আবার এর কর চান',
 	'when_one_is_connected_its_records_are_compared_here' => 'কোনো কোম্পানি যুক্ত হলে তার রেকর্ড এখানে তুলনা করা হবে',
 	'without_the_tax_the_accountants_add' => 'হিসাবরক্ষকদের যোগ করা করের আগে',
-	'odoo_matching_kind_sales' => 'বিক্রয়, ডেলিভারি ও ফেরত',
 ];

@@ -25420,5 +25420,4 @@ return [
 	'tax_kind_has_a_line_after_all' => 'Volver a pedir su impuesto',
 	'when_one_is_connected_its_records_are_compared_here' => 'Cuando se conecte una, sus registros se compararán aquí',
 	'without_the_tax_the_accountants_add' => 'antes del impuesto que añaden los contables',
-	'odoo_matching_kind_sales' => 'Ventas, entregas y devoluciones',
 ];

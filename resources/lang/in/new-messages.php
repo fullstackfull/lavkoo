@@ -18095,5 +18095,4 @@ return [
 	'tax_kind_has_a_line_after_all' => 'इसका कर फिर माँगें',
 	'when_one_is_connected_its_records_are_compared_here' => 'कंपनी जुड़ने पर उसके रिकॉर्ड की तुलना यहाँ होगी',
 	'without_the_tax_the_accountants_add' => 'लेखाकारों द्वारा जोड़े जाने वाले कर से पहले',
-	'odoo_matching_kind_sales' => 'बिक्री, डिलीवरी और वापसी',
 ];
