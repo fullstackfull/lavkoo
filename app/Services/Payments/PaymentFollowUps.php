@@ -54,6 +54,9 @@ final class PaymentFollowUps
     /** The money came after a person had ended the attempt. The customer may have paid another way since. */
     public const ENDED_BY_A_PERSON = 'the_money_came_after_this_payment_was_ended_by_hand';
 
+    /** No money came. The order was cancelled, and what the customer was given to pay with could not be ended. */
+    public const STILL_OPEN_AT_THE_GATEWAY = 'the_order_was_cancelled_and_its_payment_is_still_open_at_the_gateway';
+
     /** Reasons that another attempt does not change, or must not be left to a machine. A person decides. */
     private const FINAL = [
         PaidBasketCannotBeOrderedException::PRODUCT_GONE,
@@ -67,6 +70,7 @@ final class PaymentFollowUps
         self::NO_LONGER_HELD,
         self::ANSWER_TO_BE_READ,
         self::ENDED_BY_A_PERSON,
+        self::STILL_OPEN_AT_THE_GATEWAY,
     ];
 
     /** Nobody is written to about a payment the shop has long settled with them by hand. */

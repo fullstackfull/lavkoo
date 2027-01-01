@@ -3,6 +3,7 @@
 namespace Tests\Feature\PaymentEngine\Engine;
 
 use App\Enums\Payments\PaymentChannel;
+use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Models\LegalEntity;
 use App\Models\PaymentAccountAssignment;
@@ -14,6 +15,7 @@ use App\Models\PaymentSettingsVersion;
 use App\Services\Payments\Engine\Compare\ComparesTheChoices;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Contracts\RoutesPayments;
+use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\Move\CarriesOldAccountsOver;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\Move\MoveAsked;
@@ -25,6 +27,7 @@ use App\Services\Payments\SettlesAConfirmedPayment;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\Payments\FakeConnectorWithNumbers;
 
 /** docs/payments/PROGRAM.md, rule 11: preview, move, move again, take back, and leave what is not plain. */
 final class AGatewayIsMovedAndTakenBackTest extends PaymentEngineTestCase
@@ -123,6 +126,18 @@ final class AGatewayIsMovedAndTakenBackTest extends PaymentEngineTestCase
         }
         self::assertSame([0, 0, 0], [PaymentGatewayAccount::query()->count(), PaymentSettingsVersion::query()->count(), PaymentGatewayMove::query()->count()]);
         self::assertSame([self::PAYMOB], $this->offered($this->decide($this->aContext('AE', $this->company, 'AED'))));
+    }
+
+    public function test_only_the_ways_its_account_has_a_number_for_are_moved(): void
+    {
+        $connector = new FakeConnectorWithNumbers([...get_object_vars($this->paymobAsItStands()), 'methods' => [PaymentMethodKind::HOSTED_PAGE, PaymentMethodKind::CARD, PaymentMethodKind::PAY_CODE]]);
+        $connector->numbers = ['AED' => [new ChosenWay(kind: PaymentMethodKind::CARD, integration: '33')]];
+        $this->connectors($connector);
+        $this->anAccountFor(country: 'AE', secrets: self::KEYS);
+
+        $this->moves()->move(asked: $this->asked(), by: 7);
+
+        self::assertEqualsCanonicalizing(['hosted_page', 'card'], PaymentAccountAssignment::query()->sole()->methods);
     }
 
     /** Its controller reads the account it is handed, but it has no page a payment could be started at, so the choice would hide it once it was moved. */
