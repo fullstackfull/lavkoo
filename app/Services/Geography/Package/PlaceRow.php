@@ -7,7 +7,8 @@ namespace App\Services\Geography\Package;
  *
  * `r` its number there, `u` the number of its parent, `l` level, `k` the source's own word for its kind, `n` name as written there, `y`/`x` latitude and
  * longitude, `p` population, `w` weight, `s` `active` or `historic`, `c` whether others lie under it, `t` names as [language, name, kind, preferred, from, to],
- * `i` numbers of other sources as [what, number], `z` postcodes. What is empty is left out. A parent always comes before what lies under it.
+ * `i` numbers of other sources as [what, number], `z` postcodes, `m` our own number where the row speaks of a place the directory has, `a` where it does nothing
+ * but say which place others lie under. What is empty is left out. A parent always comes before what lies under it.
  */
 final class PlaceRow
 {

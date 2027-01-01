@@ -102,6 +102,7 @@ final class DirectoryReleases
         $sourceId = $this->sources->number($sourceCode, $package->manifest['sources'][$sourceCode] ?? null);
         $isWhole = ($package->manifest['covers'] ?? 'whole') === 'whole';
         $problems = new ReleaseProblems($releaseId, $country);
+        $problems->carry($package->manifest['countries'][$country]['problems'] ?? []);
         $standing = $this->standing($country, $sourceCode);
 
         if ($publish && $isWhole && $standing !== null && (int) $standing->release_id !== $releaseId && $standing->fingerprint === $package->fingerprintOf($country)) {

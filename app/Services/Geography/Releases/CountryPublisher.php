@@ -251,7 +251,13 @@ final class CountryPublisher
             return;
         }
         $row->place_id = $placeId;
+        DB::table('geo_staged_places')->where('country_code', $country)->where('position', $row->position)->update(['place_id' => $placeId]);
         $facts = $row->facts;
+        if (isset($facts['a'])) {
+            $this->parents[$row->ref] = [$placeId, DB::table('geo_places')->where('id', $placeId)->value('path') . "{$placeId}/"];
+
+            return;
+        }
         $facts['t'] = [['', $facts['n'], 'variant'], ...($facts['t'] ?? [])];
         DB::table('geo_place_names')->where('place_id', $placeId)->where('source_id', $sourceId)->whereNull('written_by')->where('is_refused', false)->delete();
         DB::table('geo_place_refs')->where('place_id', $placeId)->where('source_id', $sourceId)->where('ref', $row->ref)->delete();

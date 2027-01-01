@@ -70,7 +70,7 @@ final class CountryStage
         return match (true) {
             (string) $row['r'] === '' || mb_strlen((string) $row['r']) > PlaceRow::MAX_REF => 'bad_number',
             $level === null => 'unknown_level',
-            ($level === PlaceLevel::Country) !== !isset($row['u']) => 'no_parent',
+            !isset($row['m']) && ($level === PlaceLevel::Country) !== !isset($row['u']) => 'no_parent',
             !is_string($row['n'] ?? null) || mb_strlen($row['n']) > PlaceRow::MAX_NAME || PlaceText::key($row['n']) === '' => 'no_name',
             !$this->isPoint($row['y'] ?? null, $row['x'] ?? null) => 'bad_point',
             !is_array($row['t'] ?? []) || count($row['t'] ?? []) > self::MAX_NAMES || !is_array($row['i'] ?? []) || !is_array($row['z'] ?? []) => 'bad_names',

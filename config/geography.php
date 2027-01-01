@@ -32,8 +32,8 @@ return [
     'upload' => [
         'max_bytes' => 64 * 1024 ** 2,
         'max_unpacked_bytes' => 512 * 1024 ** 2,
-        'max_entries' => 20,
-        'max_rows' => 1000000,
+        'max_entries' => 200,
+        'max_rows' => 200000,
         'max_columns' => 60,
         'preview_rows' => 20,
     ],

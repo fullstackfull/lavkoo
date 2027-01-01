@@ -28,6 +28,21 @@ final class ReleaseProblems
         }
     }
 
+    /**
+     * What was set apart already when the package was made.
+     *
+     * @param array{counts?: array<string, int>, rows?: list<array{0: string, 1: string, 2: string|null}>} $before
+     */
+    public function carry(array $before): void
+    {
+        foreach ($before['rows'] ?? [] as [$problem, $line, $detail]) {
+            $this->add((string) $problem, $line === null ? null : (string) $line, $detail === null ? null : (string) $detail);
+        }
+        foreach ($before['counts'] ?? [] as $problem => $many) {
+            $this->counts[$problem] = max($this->counts[$problem] ?? 0, (int) $many);
+        }
+    }
+
     /** @return array<string, int> */
     public function counts(): array
     {
