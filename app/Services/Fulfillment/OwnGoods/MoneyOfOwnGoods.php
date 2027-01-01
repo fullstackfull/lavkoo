@@ -36,7 +36,7 @@ class MoneyOfOwnGoods implements CarriesOwnGoods
         $whole = $this->whole($order, $lines, $account);
         $worth = round((float) $this->units->of($shipment)->sum('line_total'), $whole->decimals);
 
-        if (self::replacesAnother($shipment)) {
+        if ($this->isSentAgain($shipment)) {
             return $this->withoutCash($this->assessment($whole, $whole->blockedReason, 0.0, $worth, $worth));
         }
 
@@ -85,7 +85,7 @@ class MoneyOfOwnGoods implements CarriesOwnGoods
         return $order !== null && $this->units->linesOf($order)->every(static fn (object $line): bool => $line->left <= 0);
     }
 
-    private static function replacesAnother(ProviderFulfillment $shipment): bool
+    protected function isSentAgain(ProviderFulfillment $shipment): bool
     {
         $book = match (true) {
             $shipment->provider === OtoAccounts::CODE => OtoParcel::query(),
