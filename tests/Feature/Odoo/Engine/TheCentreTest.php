@@ -220,6 +220,9 @@ class TheCentreTest extends AdminPagesTestCase
         $this->assertToastContains(translate('why_odoo_the_stream_is_there_already'));
         $this->from($this->to('index'))->post($this->to('connections.streams', $account->id), ['company_id' => 1, 'storefront_country' => 'XX'])->assertSessionHasErrors('storefront_country');
         $this->from($this->to('index'))->post($this->to('connections.store'), ['name' => 'No key', 'base_url' => 'not an address'])->assertSessionHasErrors(['base_url', 'api_key']);
+        $this->from($this->to('index'))->post($this->to('connections.store'), ['name' => 'A slip', 'base_url' => 'not an address', 'api_key' => self::KEY])->assertSessionHasErrors('base_url');
+        $this->assertSame('A slip', session()->getOldInput('name'));
+        $this->assertStringNotContainsString(self::KEY, serialize(session()->all()), 'a key is kept sealed, and nowhere else');
     }
 
     public function test_a_stream_names_the_company_that_sells_where_the_shop_has_companies(): void
