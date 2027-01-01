@@ -11,7 +11,7 @@ use App\Services\Payments\Engine\Data\ProviderAnswer;
 use App\Services\Payments\Engine\Data\ShownToPay;
 
 /** The invented connector with what one of many ways adds: plans that come and go, something shown to pay with, and taking that back. */
-final class FakeConnectorOfManyWays extends FakeConnector implements AsksAboutPlans, EndsWhatWaits
+class FakeConnectorOfManyWays extends FakeConnector implements AsksAboutPlans, EndsWhatWaits
 {
     /** @var list<string> by the provider's own numbers */
     public array $plans = [];

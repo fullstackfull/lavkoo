@@ -40,6 +40,7 @@ final class ChecksSettings
     {
         $assignments = $this->documents->assignmentsOf(document: $document);
         $accounts = PaymentGatewayAccount::query()->whereKey($assignments->pluck('account_id')->unique()->all())->get()->keyBy('id');
+        $assignments->each(static fn (PaymentAccountAssignment $one): PaymentAccountAssignment => $one->setRelation('account', $accounts->get($one->account_id)));
         $problems = [
             ...$this->doubled(rows: $document['assignments'], key: SettingsDocument::ASSIGNMENT_KEY, part: 'assignments'),
             ...$this->doubled(rows: $document['offers'], key: SettingsDocument::OFFER_KEY, part: 'offers'),
@@ -49,7 +50,6 @@ final class ChecksSettings
             ...$this->ofTheAccounts(rows: $document['accounts']),
             ...$this->ways->problems(document: $document, assignments: $assignments),
         ];
-        $assignments->each(static fn (PaymentAccountAssignment $one): PaymentAccountAssignment => $one->setRelation('account', $accounts->get($one->account_id)));
         $sound = $assignments->filter(function (PaymentAccountAssignment $assignment, int $at) use ($accounts, &$problems): bool {
             $words = $this->whyNot(assignment: $assignment, account: $accounts->get($assignment->account_id));
             if ($words !== null) {
