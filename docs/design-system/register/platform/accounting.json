@@ -88,7 +88,7 @@
             "admin.accounting.odoo.taxes.switch"
         ],
         "tables": 1,
-        "fields": 18,
+        "fields": 16,
         "old look": 0,
         "state": "composed",
         "composed": "A company's rules on the three years around today, solid while they decide, hatched while approved and off, dotted while proposed; what waits for a person, the open list of the rules, and one sheet of what the company answers"
@@ -143,5 +143,84 @@
         "old look": 0,
         "state": "composed",
         "composed": "One bar of how surely the sources were read, the proposed rules by their rate, and under each question what was found with its doubt"
+    },
+    "resources/views/admin-views/accounting/odoo/taxes/who.blade.php": {
+        "name": "Who",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.taxes.who.channel",
+            "admin.accounting.odoo.taxes.who.choose",
+            "admin.accounting.odoo.taxes.who.company",
+            "admin.accounting.odoo.taxes.who.registration",
+            "admin.accounting.odoo.taxes.who.sellers",
+            "admin.accounting.odoo.taxes.who.side"
+        ],
+        "tables": 1,
+        "fields": 24,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every channel and the goods of sellers in a row, a full dot in the seat of who pays and an empty ring while nobody decided; below, every option with what it means and what was found beside it"
+    },
+    "resources/views/admin-views/accounting/odoo/trade/_conflict.blade.php": {
+        "name": "Conflict",
+        "kind": "answer",
+        "forms": [
+            "admin.accounting.odoo.trade.choose"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "both values side by side, one chosen for each field"
+    },
+    "resources/views/admin-views/accounting/odoo/trade/_refused.blade.php": {
+        "name": "Refused",
+        "kind": "answer",
+        "forms": [
+            "admin.accounting.odoo.trade.again"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "one button that tries again"
+    },
+    "resources/views/admin-views/accounting/odoo/trade/_tie.blade.php": {
+        "name": "Tie",
+        "kind": "answer",
+        "forms": [
+            "admin.accounting.odoo.trade.decide",
+            "admin.accounting.odoo.trade.tie"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the answer to which article is which, pairing of variants in a second step"
+    },
+    "resources/views/admin-views/accounting/odoo/trade/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.trade.sure"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "questions of the trade as leaflets, each with its answers on the same sheet"
+    },
+    "resources/views/admin-views/accounting/odoo/trade/not-open.blade.php": {
+        "name": "Not open",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "empty state with the two rings apart"
+    },
+    "resources/views/admin-views/accounting/odoo/trade/units.blade.php": {
+        "name": "Units",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.trade.units.read",
+            "admin.accounting.odoo.trade.units.tie"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "units of the shop and of Odoo joined by threads"
     }
 }

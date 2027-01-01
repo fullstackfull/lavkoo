@@ -3,14 +3,18 @@
 namespace App\Services\Odoo\Taxes\Who;
 
 use App\Models\OdooTaxAnswer;
+use App\Services\Odoo\Taxes\TaxProposals;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
 
-/** The shops and countries whose tax answers the signed-in employee may open. A country without a shop is there too when something is sold in it by a channel. */
+/** The shops and countries whose tax answers the signed-in employee may open. A country without a shop is there too when something was found about its taxes, because a channel may sell into it. */
 class TaxShops
 {
-    public function __construct(private readonly StaffCountryScope $scope, private readonly WhoPaysSuggestions $suggestions)
+    /** The register has a file of the European Union beside those of countries. Nobody is registered in a union. */
+    private const A_UNION = 'EU';
+
+    public function __construct(private readonly StaffCountryScope $scope, private readonly WhoPaysSuggestions $suggestions, private readonly TaxProposals $proposals)
     {
     }
 
@@ -20,6 +24,7 @@ class TaxShops
         $countries = [
             ...StorefrontResolver::fromConfig()->countriesOffered(),
             ...$this->suggestions->countries(),
+            ...array_diff($this->proposals->countries(), [self::A_UNION]),
             ...OdooTaxAnswer::query()->distinct()->orderBy('country')->pluck('country')->all(),
         ];
         $allowed = $this->scope->boundCountries();

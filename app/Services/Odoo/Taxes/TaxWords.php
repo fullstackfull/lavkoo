@@ -2,8 +2,8 @@
 
 namespace App\Services\Odoo\Taxes;
 
-use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontChoice;
+use App\Services\Storefront\StorefrontResolver;
 use Locale;
 
 /**
@@ -203,7 +203,7 @@ class TaxWords
     /** A country without a shop has no name of its own in the settings, so it is called by its name in the language of the reader. */
     public static function country(string $code): string
     {
-        return in_array($code, ProductCountry::configured(), true)
+        return in_array($code, StorefrontResolver::fromConfig()->configuredCountries(), true)
             ? StorefrontChoice::nameOf(country: $code)
             : (Locale::getDisplayRegion('-' . $code, getLanguageCode(country_code: getDefaultLanguage())) ?: $code);
     }

@@ -4,6 +4,7 @@ namespace App\Services\Odoo\Taxes;
 
 use App\Models\BusinessSetting;
 use App\Services\AuditLogger;
+use App\Services\Odoo\Taxes\Who\TaxAnswers;
 use Illuminate\Support\Facades\DB;
 
 /** What a company answered about its own taxes and nobody may answer for it: on which day a sale is taxed. */
@@ -12,6 +13,9 @@ class TaxPolicies
     public const PLACED = 'placed';
     public const DELIVERED = 'delivered';
     public const DAYS = [self::PLACED, self::DELIVERED];
+
+    /** The side is answered in TaxAnswers now. The name stays for the part of the expenses, which still says it here. */
+    public const SHOP = TaxAnswers::SHOP;
 
     private const SETTING = 'odoo_tax_policies';
 
