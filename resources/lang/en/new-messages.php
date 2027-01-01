@@ -27404,7 +27404,4 @@ return [
 	'paymob_mylo_integration_number' => 'Integration number for instalments with Mylo',
 	'paymob_number_of_a_way_of_egypt_is_in_settings_payment_integrations' => 'For an account in Egypt only. In the Paymob dashboard: Settings, Payment Integrations. Leave what you do not offer empty. Where the number differs by currency write: EGP 123, USD 456',
 	'paymob_check_integration_not_readable' => 'One of the integration numbers cannot be read. Write the number alone, or: EGP 123, USD 456',
-	'waits_for_somebody_to_look' => 'Waits for somebody to look',
-	'statement_of_the_gateway' => 'Statement of the provider',
-	'what_odoo_has_of_it' => 'In Odoo',
 ];
