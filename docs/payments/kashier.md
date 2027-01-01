@@ -41,6 +41,7 @@ Test and live are two hosts with keys of their own. A key marked for the other o
 - **By the server** (`POST /v3/orders`): InstaPay, a request to a wallet, a Basata code. No tip and no fee is sent. No PIN and no code sent by SMS is asked for.
 - **What is shown** (`ShownToPay`) is kept with the attempt by the engine, so the same QR or code is shown when a page is opened again, and whoever asks for the same way again is sent to the first.
 - **From the QR to the request and back**, or to another gateway: the engine asks `KashierConnector::end()` before anything else opens. It sends `CANCEL` for InstaPay and reads the order again. While the collection is still open nothing new is begun; if it was paid in the meantime, it settles and nothing new is begun. A request to a wallet, a Basata code and a link have no published way to be ended, so they hold every other way back until their own end or a person ends them.
+- **Told before it is chosen.** A Basata code is named in `nobodyEnds`, so the shop can say first that it stays open until its own end. The source is `/docs/direct-api/kiosk-payments`: it makes a code with an `expireAt` and publishes no operation that ends one. It does not say in words that none exists, so the contract is asked. A request to a wallet has no published way either, but is not named there: whether a wallet gets a request or the page is known only once the customer gives a number, and the page holds nobody.
 - **Ending may be asked several times** for one payment. The order is read first, and `CANCEL` is sent only while it is open.
 - **Goods kept for a payment.** A Basata code tells when it ends. An InstaPay collection does not: the unit of `validity` is not published, so the connector neither fits it to the time a shop keeps the goods nor tells when it ends. Whoever sets that time for InstaPay makes it no shorter than the validity of the contract; money that comes later goes to a person.
 - **A page of Kashier** cannot be ended either, and the engine does not hold another way back for it, because it is paid only by whoever stands on it. It closes by itself after half an hour. Two payments of one order would be raised by the engine for a person.
@@ -87,7 +88,7 @@ A card page also takes Apple Pay and the other way round, and the description sa
 5. Whether wallets, Basata, bank instalments and each lender give money back at all, and whether they and InstaPay give back a part.
 6. The name of each lender and bank for the page, and whether their prices can be asked for.
 7. Whether an order keeps `CAPTURED` after a part was given back. Its refund answer names `PARTIALLY_REFUNDED`; its list of order states does not.
-8. Whether a page can be ended before its time.
+8. Whether a page, a Basata code or a request to a wallet can be ended before its time, and how long a request to a wallet lasts.
 
 ## A line a guard waits for
 
