@@ -236,8 +236,16 @@
                 var turn = 0;
                 var isMissing = false;
                 var writtenRows = Array.prototype.slice.call(scope.querySelectorAll('[data-ua-other]'));
-                var cityRow = writtenRows.filter(function (row) { return row.querySelector('[name$="city"]'); })[0];
-                var postalRow = writtenRows.filter(function (row) { return row.querySelector('[name$="zip"], [name$="zip_code"]'); })[0];
+                var cityRow = writtenRowOf('[name$="city"]');
+                var postalRow = writtenRowOf('[name$="zip"], [name$="zip_code"]');
+
+                /** Where one row holds both, each of the two is shown by the field it stands in. */
+                function writtenRowOf(control) {
+                    var row = writtenRows.filter(function (row) { return row.querySelector(control); })[0];
+                    var holdsBoth = row && row.querySelector('[name$="city"]') && row.querySelector('[name$="zip"], [name$="zip_code"]');
+
+                    return holdsBoth ? row.querySelector(control).closest('.form-group') || row : row;
+                }
 
                 function use(row, visible) {
                     if (!row) { return; }
@@ -336,12 +344,13 @@
                     show(part('tell'), form.may_propose);
                     // A place of no customer, such as a warehouse, is its country and its levels alone.
                     if (root.hasAttribute('data-ua-place-only')) {
-                        root.querySelectorAll('[data-ua-level] .text-danger').forEach(function (star) { star.remove(); });
+                        root.querySelectorAll('[data-ua-level] .text-danger').forEach(function (star) { star.textContent = ''; });
                         form.fields.district.state = form.fields.national_address.state = 'hidden';
                     }
                     show(part('district-row'), form.fields.district.state !== 'hidden');
                     part('district-name').textContent = form.fields.district.label;
                     district.disabled = form.fields.district.state === 'hidden';
+                    show(root.querySelector('.ua-notice'), form.fields.national_address.state !== 'hidden');
                     show(part('national-row'), form.fields.national_address.state !== 'hidden');
                     national.disabled = form.fields.national_address.state === 'hidden';
                     national.required = form.fields.national_address.state === 'required';
