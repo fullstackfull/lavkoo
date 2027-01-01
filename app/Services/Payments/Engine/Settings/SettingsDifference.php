@@ -19,7 +19,7 @@ final class SettingsDifference
     public static function between(array $before, array $after): array
     {
         $changes = [];
-        foreach (['assignments' => SettingsDocument::ASSIGNMENT_KEY, 'offers' => SettingsDocument::OFFER_KEY, 'accounts' => SettingsDocument::ACCOUNT_KEY] as $part => $key) {
+        foreach (['assignments' => SettingsDocument::ASSIGNMENT_KEY, 'offers' => SettingsDocument::OFFER_KEY, 'accounts' => SettingsDocument::ACCOUNT_KEY, 'ways' => SettingsDocument::WAY_KEY, 'places' => SettingsDocument::PLACE_KEY] as $part => $key) {
             $name = static fn (array $row): string => SettingsDocument::nameOf(row: $row, key: $key);
             $old = array_column(array_map(static fn (array $row): array => [$name($row), $row], $before[$part] ?? []), 1, 0);
             $new = array_column(array_map(static fn (array $row): array => [$name($row), $row], $after[$part] ?? []), 1, 0);
@@ -31,7 +31,7 @@ final class SettingsDifference
             }
             foreach (array_diff_key($old, $new) as $row) {
                 // An assignment that is off is as good as not there, and stays only because payments point at it. An account nobody names stays as it is.
-                if ($part === 'offers' || ($part === 'assignments' && $row['is_on'])) {
+                if (in_array($part, ['offers', 'ways', 'places'], true) || ($part === 'assignments' && $row['is_on'])) {
                     $changes[] = ['part' => $part, 'kind' => self::TAKEN_OUT, 'row' => $row, 'columns' => []];
                 }
             }

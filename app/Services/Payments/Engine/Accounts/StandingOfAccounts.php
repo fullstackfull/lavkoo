@@ -100,12 +100,14 @@ final class StandingOfAccounts
     /** @return list<int> */
     private function clashes(PaymentAccountAssignment $assignment): array
     {
+        $ways = $this->accounts->known(context: $this->context($assignment, (int) $assignment->company_id, PaymentChannel::WEB, null), gateways: [], at: now());
+
         return PaymentAccountAssignment::query()
             ->where(['gateway' => $assignment->gateway, 'market' => $assignment->market, 'company_id' => $assignment->company_id, 'currency' => $assignment->currency, 'is_on' => true])
             ->whereKeyNot($assignment->id)->with('account')->get()
             ->filter(fn (PaymentAccountAssignment $other): bool => $other->account?->status
                 && $other->account->environment === $assignment->account->environment
-                && AssignmentRank::areAlike(one: $assignment, other: $other)
+                && AssignmentRank::areAlike(one: $assignment, other: $other, ways: $ways->waysOf(assignment: $assignment), otherWays: $ways->waysOf(assignment: $other))
                 && $this->whyNot(assignment: $other) === null)
             ->pluck('account_id')->map(intval(...))->unique()->values()->all();
     }

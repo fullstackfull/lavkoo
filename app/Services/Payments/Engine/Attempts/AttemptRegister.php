@@ -21,15 +21,20 @@ use App\Services\Payments\Engine\Contracts\SettlementProfiles;
 use App\Services\Payments\Engine\CountsTheUnits;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\PaymentContext;
+use App\Services\Payments\Engine\Data\PaysFrom;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
 use App\Services\Payments\Engine\Data\RoutingDecision;
 use App\Services\Payments\Engine\Data\RoutingOffer;
+use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Engine\EngineTables;
 use App\Services\Payments\Engine\Routing\GatewayStops;
 use App\Services\Payments\PaymentFollowUps;
 use App\Services\Payments\SettlesAConfirmedPayment;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonInterface;
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -191,7 +196,13 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
     {
         return $others->first(static fn (PaymentAttempt $other): bool => $other->id !== $attempt->id
             && $other->carried_out_at === null
-            && in_array($other->state, self::NOBODY_PAYS_AGAIN, true));
+            && self::holdsOthersBack(attempt: $other));
+    }
+
+    /** Either it may have taken the money, or the customer still holds something that will take it. */
+    private static function holdsOthersBack(PaymentAttempt $attempt): bool
+    {
+        return in_array($attempt->state, self::NOBODY_PAYS_AGAIN, true) || $attempt->mayBePaidElsewhere();
     }
 
     /** The customer was sent to a gateway that runs on a controller of its own, and which says what became of the payment by its own door. */
@@ -227,6 +238,8 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
             $this->note(attempt: $attempt, answer: $answer, kind: $kind);
             $attempt->heard_at = now();
             $attempt->kept = [...($attempt->kept ?? []), ...$answer->keep];
+            $this->keepWhatIsShown(attempt: $attempt, shown: $answer->shown);
+            $this->forgetThePayer(attempt: $attempt);
             if ($attempt->state->isMoneyTaken()) {
                 $this->lookAtMoneyAfterMoney(attempt: $attempt, answer: $answer);
                 $attempt->save();
@@ -253,6 +266,57 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
             $attempt->state = $this->after(attempt: $attempt, said: $answer->state);
             $attempt->save();
         }, self::DEADLOCKS_TRIED_AGAIN);
+    }
+
+    /** The first one stays: what the customer may have written down is not exchanged for another while it can still be paid. */
+    private function keepWhatIsShown(PaymentAttempt $attempt, ?ShownToPay $shown): void
+    {
+        if ($shown === null || $attempt->shown !== null || !$this->tables->hasColumn('payment_attempts', 'shown')) {
+            return;
+        }
+        $paysFrom = $attempt->pays_from === null ? null : new PaysFrom(...$attempt->pays_from);
+        $attempt->shown = [
+            ...get_object_vars($shown),
+            'text' => $paysFrom === null || $shown->text === null ? $shown->text : str_replace($paysFrom->address, $paysFrom->masked(), $shown->text),
+        ];
+        $attempt->shown_until = self::moment($shown->endsAt);
+    }
+
+    private function forgetThePayer(PaymentAttempt $attempt): void
+    {
+        if ($attempt->pays_from !== null) {
+            $attempt->pays_from = null;
+        }
+    }
+
+    /** One that was to ask the customer on their phone, and lost where, is not turned into something else: it ends, and the customer chooses again. */
+    public function stillHoldsThePayer(string $attemptId): bool
+    {
+        $attempt = PaymentAttempt::query()->findOrFail($attemptId);
+        if ($attempt->state !== PaymentState::CREATED || $attempt->payer_mark === null || $attempt->pays_from !== null) {
+            return true;
+        }
+        $this->heard(attemptId: $attemptId, answer: new ProviderAnswer(state: PaymentState::FAILED, said: ExclusionReason::PAYER_NOT_NAMED->value), kind: 'payer');
+
+        return false;
+    }
+
+    /** Addresses of payments nobody went on with. */
+    public function forgetPayersOfBefore(CarbonInterface $moment): int
+    {
+        return $this->tables->hasColumn('payment_attempts', 'pays_from')
+            ? PaymentAttempt::query()->whereNotNull('pays_from')->where('created_at', '<', $moment)->update(['pays_from' => null])
+            : 0;
+    }
+
+    /** A date nobody can read is no end: the answer it came with counts all the same. */
+    private static function moment(?string $written): ?CarbonInterface
+    {
+        try {
+            return blank($written) ? null : Carbon::parse($written)->setTimezone(config('app.timezone'));
+        } catch (InvalidFormatException) {
+            return null;
+        }
     }
 
     /** @param Collection<int, PaymentAttempt> $others */
@@ -304,9 +368,10 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
         if ($answer->reference === null && $attempt->provider_reference === null) {
             return true;
         }
-        $isPromised = $this->connectors->describe($attempt->gateway)?->fixesTheAmount === true;
+        $gateway = $this->connectors->describe($attempt->gateway);
+        $namesItsCurrency = $answer->currency !== null || ($gateway?->onlyCurrency !== null && $gateway->onlyCurrency === $attempt->currency);
 
-        return !$isPromised && ($answer->units === null || $attempt->units === null || $answer->currency === null);
+        return $gateway?->fixesTheAmount !== true && ($answer->units === null || $attempt->units === null || !$namesItsCurrency);
     }
 
     private function isOfAnotherAttempt(PaymentAttempt $attempt, string $reference): bool
@@ -409,8 +474,8 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
 
     private function refuseASecondPayment(?string $subject): void
     {
-        $other = $subject === null ? null : PaymentAttempt::query()->where('subject', $subject)->whereIn('state', self::NOBODY_PAYS_AGAIN)
-            ->whereNull('carried_out_at')->orderByDesc('created_at')->first();
+        $other = $subject === null ? null : PaymentAttempt::query()->where('subject', $subject)->whereNull('carried_out_at')->orderByDesc('created_at')->get()
+            ->first(static fn (PaymentAttempt $one): bool => self::holdsOthersBack(attempt: $one));
         if ($other !== null) {
             throw new PaymentIsStillDecidedException(attemptId: (string) $other->id, isTaken: $other->state->isMoneyTaken());
         }
@@ -435,11 +500,27 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
         ];
     }
 
+    /** @return array<string, mixed> */
+    private function byWhichWay(RoutingOffer $offer, ?PaysFrom $paysFrom): array
+    {
+        return $offer->way === null || !$this->tables->hasColumn('payment_attempts', 'way') ? [] : [
+            'way' => $offer->way->kind->value,
+            'programme' => $offer->way->programme,
+            'plan' => $offer->way->plan,
+            'integration' => $offer->way->integration,
+            'pays_from' => $paysFrom === null ? null : get_object_vars($paysFrom),
+            'payer_mark' => $paysFrom?->mark(),
+        ];
+    }
+
     private function offerNow(PaymentContext $context, string $gateway, RoutingDecision $decision): RoutingOffer
     {
         $offer = $decision->offers[0] ?? null;
         if ($offer === null || $offer->accountId === null) {
             throw new PaymentWayNotOfferedException(gateway: $gateway, reason: $decision->excluded[0]->reason ?? ExclusionReason::NO_ASSIGNMENT);
+        }
+        if ($offer->asksForAWay) {
+            throw new PaymentWayNotOfferedException(gateway: $gateway, reason: ExclusionReason::WAY_OFF);
         }
 
         return $offer;
@@ -463,7 +544,7 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
             'region' => $account->region,
             'environment' => $account->environment,
             'credentials_version' => $account->credentials_version,
-            'settlement_profile_id' => app()->bound(SettlementProfiles::class) ? app(SettlementProfiles::class)->inForce($offer->assignmentId, $context) : null,
+            'settlement_profile_id' => app()->bound(SettlementProfiles::class) ? app(SettlementProfiles::class)->inForce($offer->assignmentId, $context->by(way: $offer->way)) : null,
             'settings_version' => $version,
             'amount' => $context->amount,
             'currency' => strtoupper($context->currency),
@@ -474,6 +555,7 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
             'idempotency_key' => $attempt->id,
             'held_until' => $this->paidFor->heldUntil(payment: $payment),
             ...$this->underWhichContract(account: $account, offer: $offer, context: $context),
+            ...$this->byWhichWay(offer: $offer, paysFrom: $context->paysFrom),
         ])->save();
 
         return $attempt;

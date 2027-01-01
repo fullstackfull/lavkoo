@@ -29,6 +29,12 @@ final readonly class GatewayDescription
      * @param bool $provesItsCountries a contract is chosen only where a proved {@see GatewayAbility} names the merchant's country and region, and the order's
      *     country, currency and channel; with none, nothing is offered
      * @param bool $asksForABranch a payment cannot be started without the code of a branch, which the account or the assignment names
+     * @param list<string> $pageOpens ways, by {@see ChosenWay::name()}, that the provider's own page opens whatever it is asked. A shop that closes one of
+     *     them cannot publish the page with the others, unless the provider set up an integration for it
+     * @param list<string> $givesBackWhole ways whose money goes back whole or not at all
+     * @param list<string> $givesNothingBack ways whose money does not go back through the gateway
+     * @param string|null $onlyCurrency the one currency the provider deals in, where its answers name none. A promise with its official source: an answer
+     *     without a currency is then money in this one, and in no other
      */
     public function __construct(
         public string $key,
@@ -49,11 +55,21 @@ final readonly class GatewayDescription
         public array $protocols = [],
         public bool $provesItsCountries = false,
         public bool $asksForABranch = false,
+        public array $pageOpens = [],
+        public array $givesBackWhole = [],
+        public array $givesNothingBack = [],
+        public ?string $onlyCurrency = null,
     ) {
     }
 
     public function can(PaymentCapability $capability): bool
     {
         return in_array($capability, $this->capabilities, true);
+    }
+
+    /** @param list<string> $ways one of the lists above */
+    public function isAmong(?ChosenWay $way, array $ways): bool
+    {
+        return $way !== null && array_intersect([$way->name(), $way->kind->value], $ways) !== [];
     }
 }
