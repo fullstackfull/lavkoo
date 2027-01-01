@@ -55,14 +55,14 @@ class CashPaidOver
         return $difference === null || !$difference->isZero();
     }
 
-    /** What the company still holds by its own words: what it reported as collected without what it paid over or moved to its credit. */
-    public function stillHeld(string $provider, string $accountKey): Money
+    /** What the company still holds by its own words: what it reported as collected without what it paid over or moved to its credit. Null where it has reported nothing collected: a transfer alone does not say what is left. */
+    public function stillHeld(string $provider, string $accountKey): ?Money
     {
         $sums = CarrierCashMovement::query()->ofAccount($provider, $accountKey)->get()
             ->filter(static fn (CarrierCashMovement $movement): bool => $movement->kind === CarrierCashMovement::REPORT || $movement->status === CarrierCashMovement::COMPLETED)
             ->groupBy('kind')->map(static fn ($same): Money => Money::sum($same->pluck('amount')->all()));
 
-        return ($sums[CarrierCashMovement::REPORT] ?? Money::zero())->minus($sums[CarrierCashMovement::TRANSFER] ?? Money::zero())->minus($sums[CarrierCashMovement::TO_CREDIT] ?? Money::zero());
+        return ($sums[CarrierCashMovement::REPORT] ?? null)?->minus($sums[CarrierCashMovement::TRANSFER] ?? Money::zero())->minus($sums[CarrierCashMovement::TO_CREDIT] ?? Money::zero());
     }
 
     /** One line of the bank's own statement, of one transfer. */

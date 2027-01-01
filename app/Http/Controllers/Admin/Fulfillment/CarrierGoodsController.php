@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Fulfillment;
 
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\CarrierBox;
 use App\Models\CarrierGood;
 use App\Models\CarrierListedGood;
@@ -21,7 +22,7 @@ class CarrierGoodsController extends CarrierDeskController
 
     public function __construct(private readonly GoodsOfACarrier $goods)
     {
-        parent::__construct();
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(Request $request): View

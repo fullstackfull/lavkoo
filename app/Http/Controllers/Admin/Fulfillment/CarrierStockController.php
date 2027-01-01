@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Fulfillment;
 
 use App\Enums\Fulfillment\StateOfAnAsk;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\CarrierGood;
 use App\Models\CarrierGoodsSent;
 use App\Models\CarrierPlace;
@@ -38,7 +39,7 @@ class CarrierStockController extends CarrierDeskController
         private readonly PackingAtACarrier $packing,
         private readonly PromisesAtAPlace $promises,
     ) {
-        parent::__construct();
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(Request $request): View
@@ -59,7 +60,7 @@ class CarrierStockController extends CarrierDeskController
                 'owner' => $this->places->ownerOf($place, $good->product_id, $good->variant_key),
             ]])->all(),
             'readings' => $place === null ? collect() : CarrierStockReading::query()->ofAccount($here->provider(), $here->accountKey())->where('scope', CarrierStockReading::PLACE)
-                ->whereIn('place_code', [$place->code, ''])->whereIn('sku', $goods->pluck('sku'))->get()->groupBy('sku'),
+                ->whereIn('place_code', [$place->place_code, ''])->whereIn('sku', $goods->pluck('sku'))->get()->groupBy('sku'),
             'names' => DB::table('products')->whereIn('id', $goods->pluck('product_id')->unique())->pluck('name', 'id'),
             'unknown' => $place === null ? collect() : CarrierStockWrite::query()->where('carrier_place_id', $place->id)->where('state', StateOfAnAsk::Unknown)->latest('id')->get(),
             'sendings' => $place === null ? collect() : CarrierGoodsSent::query()->where('carrier_place_id', $place->id)->whereNull('closed_at')->with('lines')->latest('id')->limit(self::A_PAGE)->get(),
@@ -190,7 +191,11 @@ class CarrierStockController extends CarrierDeskController
         $held = $this->placeOf(DeskOfThePage::in($request), $place);
         $said = $request->validate(['order' => ['required', 'string', 'max:120'], 'step' => ['required', Rule::in(['picked', 'packed'])]]);
 
-        return $this->done(fn (): string => translate($this->packing->say($held, $said['order'], isPickedOnly: $said['step'] === 'picked', by: auth('admin')->id())->state->labelKey()));
+        return $this->done(function () use ($held, $said): string {
+            $state = $this->packing->say($held, $said['order'], isPickedOnly: $said['step'] === 'picked', by: auth('admin')->id())->state;
+
+            return translate($state->labelKey());
+        });
     }
 
     public function branches(Request $request): RedirectResponse

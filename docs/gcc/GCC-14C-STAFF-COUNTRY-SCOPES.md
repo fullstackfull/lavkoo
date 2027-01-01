@@ -1003,7 +1003,12 @@ The sales channels, the fulfilment providers, the payment-gateway monitor, Odoo 
 `ScopeIntegrationsToStaffCountries` is registered by the constructors of the sales-channel, provider, gateway and cost controllers and, for
 Odoo, by its route group in `routes/admin/odoo-accounting.php` -- after the sign-in check and the module permission of the route -- and two
 registries hold the rules. `App\Services\Staff\StaffIntegrationRoutes` holds
-the rule of each of their 116 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 12 cost actions.
+the rule of each of their 145 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 12 cost actions.
+
+**The desk of a carrier.** The places, the goods, the stock and the money a shipping company holds are those of one ACCOUNT, and each of the
+twenty-nine actions of its four screens is judged by that account (`carrier_desk`): by the country it is for, where the carrier has one account for
+each country, and by the country of the account the request names, where a carrier keeps several. The account of no country in particular is refused
+to anybody who is restricted, as its settings are.
 
 **The channel taxonomy map (H2-08, H2-09, H2-10).** What our categories, brands and product types are called on a channel is recorded per
 market, so a row is judged by the market it names: `store` by the posted market and `forget` by the market of the row it names, read from
@@ -1252,6 +1257,8 @@ A restricted employee who has the permission of one of these screens still sees 
 | `Admin\Marketplace\ReturnLogisticsController` | `GET admin/marketplace/returns`<br>`POST admin/marketplace/returns`<br>`POST admin/marketplace/returns/{id}/receive` |
 | `Admin\Fulfillment\IntegrationCenterController` | `GET admin/fulfillment-providers/{provider}` |
 | `Admin\Fulfillment\M5aznProductsController` | `GET admin/fulfillment-providers/m5azn/products`<br>`POST admin/fulfillment-providers/m5azn/products/import-all`<br>`POST admin/fulfillment-providers/m5azn/products/{item}/import` |
+| `Admin\Fulfillment\CarrierGoodsController` | `GET admin/fulfillment-providers/desk/{carrier}/goods` |
+| `Admin\Fulfillment\CarrierStockController` | `GET admin/fulfillment-providers/desk/{carrier}/stock`<br>`POST admin/fulfillment-providers/desk/{carrier}/stock/{place}/send` |
 | `Admin\Fulfillment\TorodMatchingController` | `GET admin/fulfillment-providers/torod-point/matching`<br>`POST admin/fulfillment-providers/torod-point/matching/approve`<br>`POST admin/fulfillment-providers/torod-point/matching/{mapping}/retire`<br>`POST admin/fulfillment-providers/torod-point/matching/push`<br>`GET admin/fulfillment-providers/torod-point/products/search` |
 | `Admin\SalesChannels\ChannelProductController` | `GET admin/sales-channels/products`<br>`GET admin/sales-channels/products/product-search`<br>`POST admin/sales-channels/products/{mapping}/link`<br>`POST admin/sales-channels/products/{mapping}/ignore`<br>`POST admin/sales-channels/products/{mapping}/unignore`<br>`POST admin/sales-channels/products/{mapping}/accept-suggestion`<br>`POST admin/sales-channels/products/{mapping}/settings`<br>`POST admin/sales-channels/products/{mapping}/fulfilment-mode` |
 | `Admin\SalesChannels\ChannelListingController` | `GET admin/sales-channels/listings/{product}`<br>`POST admin/sales-channels/listings/{product}/accounts/{account}`<br>`POST admin/sales-channels/listings/drafts/{draft}/identify` |
@@ -1446,6 +1453,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\SalesChannels\ChannelOrderController` | `GET admin/sales-channels/orders`<br>`GET admin/sales-channels/orders/{mapping}`<br>`POST admin/sales-channels/orders/{mapping}/route`<br>`POST admin/sales-channels/orders/{mapping}/dispatch`<br>`POST admin/sales-channels/orders/{mapping}/link-shipment`<br>`POST admin/sales-channels/orders/{mapping}/unlink-shipment`<br>`POST admin/sales-channels/orders/{mapping}/notify` |
 | `Admin\OperationalCosts\ProfitabilityController` | `GET admin/operational-costs/profit/orders/{type}/{id}` |
 | `Admin\MyFatoorah\SettingsController` | `POST admin/third-party/payment-method/myfatoorah/attempts/{attempt}/reverify`<br>`POST admin/third-party/payment-method/myfatoorah/attempts/{attempt}/rerun-hook`<br>`POST admin/third-party/payment-method/myfatoorah/attempts/{attempt}/refund`<br>`POST admin/third-party/payment-method/myfatoorah/refunds/{refund}/executed` |
+| `Admin\Fulfillment\CarrierStockController` | `GET admin/fulfillment-providers/desk/{carrier}/stock` |
 | `Admin\Fulfillment\TorodMatchingController` | `GET admin/fulfillment-providers/torod-point/matching`<br>`POST admin/fulfillment-providers/torod-point/matching/approve` |
 | `Admin\Deliveryman\DeliveryManCashCollectController` | `GET admin/delivery-man/collect-cash/{id}`<br>`POST admin/delivery-man/cash-receive/{id}` |
 | `Admin\Deliveryman\DeliverymanWithdrawController` | `POST admin/delivery-man/withdraw-update-status/{id}` |

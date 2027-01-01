@@ -9,7 +9,7 @@ use App\Services\Fulfillment\Contracts\WritesStorefrontStock;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderRegistry;
 use App\Services\Fulfillment\Providers\Oto\AsksOto;
-use App\Services\Fulfillment\Providers\Oto\OtoIsNotConnected;
+use App\Services\Fulfillment\Providers\Oto\AsksThroughTheClient;
 use App\Services\Fulfillment\Readiness\Compatibility\MigrationsSection;
 use App\Services\Fulfillment\Support\CurrencyRateSource;
 use App\Services\Fulfillment\Support\NoChannelHolds;
@@ -40,7 +40,7 @@ class FulfillmentServiceProvider extends ServiceProvider
         // The storefront's own number stays Fulfillment's to write, however asks for it.
         $this->app->bind(WritesStorefrontStock::class, StorefrontStockRefresher::class);
         // The connection to OTO binds itself over this one; until it does, nothing is ever sent there.
-        $this->app->bindIf(AsksOto::class, OtoIsNotConnected::class);
+        $this->app->bindIf(AsksOto::class, AsksThroughTheClient::class);
         $this->app->singleton(ProviderRegistry::class);
         $this->app->singleton(ProviderConnectionManager::class);
 

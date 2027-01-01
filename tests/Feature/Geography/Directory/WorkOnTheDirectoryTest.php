@@ -4,8 +4,10 @@ namespace Tests\Feature\Geography\Directory;
 
 use App\Enums\Geography\DirectoryWorkKind;
 use App\Enums\Geography\PlaceLevel;
-use App\Services\Geography\Contracts\FindsPlaces;
+use App\Enums\Geography\PlaceStatus;
 use App\Services\Geography\Coverage\Coverage;
+use App\Services\Geography\Data\Place;
+use App\Services\Geography\Directory\PlaceFinder;
 use App\Services\Geography\Editing\PlaceEditor;
 use App\Services\Geography\Sources\GeoNamesCountry;
 use App\Services\Geography\Works\DirectoryWorks;
@@ -41,10 +43,16 @@ class WorkOnTheDirectoryTest extends DirectoryTestCase
         $this->assertSame(1, $this->works()->goOn());
         $this->assertSame('finished', $this->work($workId)->state, (string) $this->work($workId)->problem);
 
-        $finds = app(FindsPlaces::class);
+        $finds = app(PlaceFinder::class);
         $this->assertSame('KW', $finds->search('KW', 'حولي')->places[0]->country);
         $this->assertNotEmpty($finds->search('KW', 'hawalli')->places);
         $this->assertNotEmpty($finds->search('BH', 'المنامة')->places);
+        foreach (['الفحيحيل', 'Fahaheel', 'Al Fahahil'] as $called) {
+            $area = $finds->search('KW', $called)->places;
+            $this->assertSame([['الفحاحيل', 'admin2']], array_map(static fn (Place $place): array => [$place->names['ar'] ?? null, $place->level], $area), "{$called}: the area and its town are offered once, by the names of both.");
+        }
+        app(PlaceEditor::class)->putAway($area[0]->id, PlaceStatus::Held, by: 1, reason: 'not an area', seen: app(PlaceEditor::class)->effect($area[0]->id)->mark());
+        $this->assertSame('locality', $finds->search('KW', 'الفحيحيل')->places[0]->level, 'Without the area the town is offered again.');
         $this->assertSame(0, DB::table('geo_places')->whereIn('name', ['Khalīj as Sāyir'])->count());
         $kinds = DB::table('geo_places')->where('country_code', 'KW')->groupBy('level')->selectRaw('level, count(*) as many')->pluck('many', 'level');
         $this->assertSame(6, (int) $kinds['admin1'], 'Six governorates, as the source names them.');
@@ -109,7 +117,7 @@ class WorkOnTheDirectoryTest extends DirectoryTestCase
 
         $this->assertSame('failed', $this->work($workId)->state);
         $this->assertSame(0, DB::table('geo_places')->count());
-        $this->assertFalse($this->works()->hasOpen());
+        $this->assertFalse($this->works()->hasSomethingToDo());
 
         $this->assertTrue($this->works()->resume($workId));
         Http::swap(new Factory());

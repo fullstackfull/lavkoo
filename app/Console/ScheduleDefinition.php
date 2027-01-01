@@ -132,7 +132,7 @@ class ScheduleDefinition
         // Reads for under a minute at a time and goes on where it stopped; while the places of the carriers are switched off, nothing is started.
         $schedule->command('geography:carrier-places')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->when(static fn (): bool => app(CarrierPlacesSwitch::class)->isOn());
         // One at a time by a lock of its own that a killed run gives back, so what was cut goes on with the next minute.
-        $schedule->command('geography:go-on')->everyMinute()->runInBackground()->when(static fn (): bool => app(GeographySwitch::class)->isOn() && app(DirectoryWorks::class)->hasOpen());
+        $schedule->command('geography:go-on')->everyMinute()->runInBackground()->when(static fn (): bool => app(GeographySwitch::class)->isOn() && app(DirectoryWorks::class)->hasSomethingToDo());
         $schedule->command('geography:refresh')->monthlyOn(5, '02:40')->when(static fn (): bool => app(GeographySwitch::class)->looksForNewReleases());
 
         /*

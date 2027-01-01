@@ -80,6 +80,17 @@ final class ExternalOperations
         'oto_cancel_order' => [self::WRITE, ['POST']],
         'oto_create_shipment' => [self::WRITE, ['POST']],
         'oto_cancel_shipment' => [self::WRITE, ['POST']],
+        'oto_product_list' => [self::READ, ['POST']],
+        'oto_product_create' => [self::WRITE, ['POST']],
+        'oto_box_create' => [self::WRITE, ['POST']],
+        'oto_stock_of_a_place' => [self::READ, ['GET']],
+        'oto_stock_of_the_account' => [self::READ, ['GET']],
+        'oto_stock_set' => [self::WRITE, ['POST']],
+        'oto_inventory_order_create' => [self::WRITE, ['POST']],
+        'oto_packing_orders' => [self::READ, ['POST']],
+        'oto_packing_status' => [self::WRITE, ['POST']],
+        'oto_pickup_branches' => [self::READ, ['POST']],
+        'oto_expected_prices' => [self::READ, ['POST']],
         'oto_create_return' => [self::WRITE, ['POST']],
     ];
 

@@ -10,7 +10,8 @@
 
 @section('content')
     <x-k.area name="supply" script />
-    <div class="content container-fluid">
+    <x-k.area name="depot" />
+    <div class="content container-fluid k-depot">
         @include('admin-views.fulfillment.desk._head', ['open' => 'money'])
         @if ($errors->any())<p class="k-field__error" role="alert">{{ $errors->first() }}</p>@endif
 
@@ -21,7 +22,7 @@
             <button class="k-btn k-btn--secondary" type="submit">{{ translate('show') }}</button>
         </form>
 
-        <x-k.pane :title="translate('cash_it_took_at_the_doors')" :note="translate('taking_it_from_a_customer_is_not_paying_it_to_you')">
+        <x-k.pane class="k-night k-stage" :title="translate('cash_it_took_at_the_doors')" :note="translate('taking_it_from_a_customer_is_not_paying_it_to_you')">
             <x-k.figures :rows="[
                 ['label' => translate('still_with_the_carrier_by_its_own_words'), 'value' => $sum($stillHeld, $desk->money_currency)],
                 ['label' => translate('put_into_its_wallet_and_no_cost'), 'value' => $sum(Money::of($topUps), $desk->money_currency)],
@@ -36,7 +37,7 @@
                             @foreach ($movements as $row)
                                 @php $movement = $row['is']; @endphp
                                 <tr>
-                                    <td class="k-cell--grows"><b>{{ translate('cash_movement_' . $movement->kind) }}</b> <bdi class="k-note k-num" dir="ltr">{{ $movement->external_id }}</bdi>
+                                    <td class="k-cell--grows"><b>{{ translate('cash_movement_' . $movement->kind) }}</b> <bdi class="k-note k-num" dir="ltr">{{ $movement->external_key }}</bdi>
                                         <p class="k-note">@if ($movement->happened_at){{ dateForItsReaders($movement->happened_at, 'j M Y') }}@endif @if ($movement->period_from && $movement->period_until)· {{ dateForItsReaders($movement->period_from, 'j M') }} – {{ dateForItsReaders($movement->period_until, 'j M Y') }}@endif @if ($movement->received_reference)· <bdi dir="ltr">{{ $movement->received_reference }}</bdi>@endif</p>
                                     </td>
                                     <td class="k-table__num"><span class="k-num" dir="ltr">{{ $sum($row['due'], $movement->currency) }}</span></td>
@@ -44,7 +45,7 @@
                                     <td class="k-table__num"><span class="k-num" dir="ltr">{{ $sum(Money::ofNullable($movement->received_amount), $movement->currency) }}</span></td>
                                     <td class="k-table__num">
                                         <b class="k-num" dir="ltr">{{ $sum($row['difference'], $movement->currency) }}</b>
-                                        @if ($movement->difference_closed_at)<p class="k-note"><bdi>{{ $movement->difference_proof }}</bdi></p>@elseif ($row['isOpen'] && $movement->kind !== CarrierCashMovement::OTHER)<x-k.badge tone="warning">{{ translate('open') }}</x-k.badge>@endif
+                                        @if ($movement->difference_closed_at)<p class="k-note"><bdi>{{ $movement->difference_proof }}</bdi></p>@elseif ($row['isOpen'] && $movement->kind !== CarrierCashMovement::OTHER)<x-k.badge tone="warning">{{ translate('still_open') }}</x-k.badge>@endif
                                     </td>
                                     <td class="k-table__num">
                                         @if ($movement->kind === CarrierCashMovement::TRANSFER)<button class="k-btn k-btn--secondary k-btn--sm" type="button" data-bs-toggle="modal" data-bs-target="#k-bank-{{ $movement->id }}">{{ translate('line_of_the_bank') }}</button>@endif
@@ -69,13 +70,13 @@
             @else
                 <div class="k-table-wrap">
                     <table class="k-table k-table--folds">
-                        <thead><tr><th>{{ translate('parcel') }}</th><th class="k-table__num">{{ translate('charged') }}</th><th class="k-table__num">{{ translate('given_back') }}</th><th class="k-table__num">{{ translate('its_list_of_parcels_says') }}</th><th class="k-table__num">{{ translate('price_list') }}</th><th class="k-table__num">{{ translate('difference') }}</th><th></th></tr></thead>
+                        <thead><tr><th>{{ translate('shipment') }}</th><th class="k-table__num">{{ translate('charged') }}</th><th class="k-table__num">{{ translate('given_back') }}</th><th class="k-table__num">{{ translate('its_list_of_parcels_says') }}</th><th class="k-table__num">{{ translate('price_list') }}</th><th class="k-table__num">{{ translate('difference') }}</th><th></th></tr></thead>
                         <tbody>
                             @foreach ($parcels as $row)
                                 <tr>
                                     <td class="k-cell--grows">
                                         @if ($row['parcel'])<a href="{{ route('admin.fulfillment-providers.fulfillments.show', $row['parcel']->id) }}"><b class="k-num" dir="ltr">{{ $row['parcel']->reference }}</b></a>@else<bdi class="k-num" dir="ltr">{{ $row['reference'] ?? '—' }}</bdi> <x-k.badge tone="warning">{{ translate('without_a_parcel') }}</x-k.badge>@endif
-                                        <p class="k-note"><bdi>{{ $row['carrier'] }}</bdi> @if ($row['bill'])· <bdi dir="ltr">{{ $row['bill'] }}</bdi>@endif</p>
+                                        <p class="k-note"><bdi>{{ $row['carrier'] }}</bdi> @if ($row['bill'])· <bdi dir="ltr">{{ $row['bill'] }}</bdi>@endif @if ($row['unclear'] > 0)<x-k.badge tone="warning">{{ translate('lines_that_say_no_clear_thing') }}: {{ number_format($row['unclear']) }}</x-k.badge>@endif</p>
                                     </td>
                                     @foreach (['charged', 'refunded', 'billed', 'expected'] as $figure)<td class="k-table__num"><span class="k-num" dir="ltr">{{ $sum($row[$figure], $row['currency']) }}</span></td>@endforeach
                                     <td class="k-table__num"><b class="k-num" dir="ltr">{{ $sum($row['difference'], $row['currency']) }}</b></td>
@@ -94,7 +95,7 @@
         @foreach ($movements as $row)
             @php $movement = $row['is']; @endphp
             @if ($movement->kind === CarrierCashMovement::TRANSFER)
-                <x-k.dialog id="k-bank-{{ $movement->id }}" size="narrow" :title="translate('line_of_the_bank')" :of="$movement->external_id">
+                <x-k.dialog id="k-bank-{{ $movement->id }}" size="narrow" :title="translate('line_of_the_bank')" :of="$movement->external_key">
                     <form method="POST" action="{{ $here->url('money.bank', ['movement' => $movement->id]) }}">@csrf
                         <div class="modal-body k-fields">
                             <x-k.field class="is-whole" :label="translate('reference_at_the_bank')" for="k-bank-ref-{{ $movement->id }}" required><input class="form-control" id="k-bank-ref-{{ $movement->id }}" name="reference" maxlength="120" dir="ltr" value="{{ $movement->received_reference }}" required></x-k.field>
@@ -106,7 +107,7 @@
                 </x-k.dialog>
             @endif
             @if ($row['isOpen'] && $row['difference'] !== null)
-                <x-k.dialog id="k-close-{{ $movement->id }}" size="narrow" :title="translate('what_proves_the_difference')" :of="$movement->external_id">
+                <x-k.dialog id="k-close-{{ $movement->id }}" size="narrow" :title="translate('what_proves_the_difference')" :of="$movement->external_key">
                     <form method="POST" action="{{ $here->url('money.close', ['movement' => $movement->id]) }}">@csrf
                         <div class="modal-body"><x-k.field :label="translate('what_proves_the_difference')" for="k-proof-of-{{ $movement->id }}" required><textarea class="form-control" id="k-proof-of-{{ $movement->id }}" name="proof" rows="2" maxlength="500" required></textarea></x-k.field></div>
                         <div class="modal-footer"><button class="k-btn k-btn--primary" type="submit">{{ translate('save') }}</button></div>

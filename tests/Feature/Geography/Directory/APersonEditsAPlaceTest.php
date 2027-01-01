@@ -5,7 +5,7 @@ namespace Tests\Feature\Geography\Directory;
 use App\Enums\Geography\PlaceLevel;
 use App\Enums\Geography\PlaceNameKind;
 use App\Enums\Geography\PlaceStatus;
-use App\Services\Geography\Contracts\FindsPlaces;
+use App\Services\Geography\Directory\PlaceFinder;
 use App\Services\Geography\Editing\EditRefusedException;
 use App\Services\Geography\Editing\PlaceEditor;
 use Illuminate\Support\Facades\DB;
@@ -42,7 +42,7 @@ class APersonEditsAPlaceTest extends DirectoryTestCase
         $this->editor->addName($village, 'ar', 'أم الرمل', PlaceNameKind::Translation, self::BY);
         $this->editor->addName($village, 'ar', 'أم الرمال', PlaceNameKind::Translation, self::BY);
         app()->setLocale('sa');
-        $this->assertSame('أم الرمال', app(FindsPlaces::class)->find('XA', $village)->name);
+        $this->assertSame('أم الرمال', app(PlaceFinder::class)->find('XA', $village)->name);
         $this->assertSame([], $this->found('أم الرمل'));
 
         $wrong = DB::table('geo_place_names')->where('place_id', $village)->where('name', 'أم رملة')->value('id');
@@ -62,7 +62,7 @@ class APersonEditsAPlaceTest extends DirectoryTestCase
         $this->assertSame(2, $effect->under);
         $this->editor->move($capital, $this->places['south'], self::BY, 'wrong side', $effect->mark());
 
-        $this->assertSame([$this->places['XA'], $this->places['south'], $capital], array_column(app(FindsPlaces::class)->find('XA', $this->places['district-one'])->path, 'id'));
+        $this->assertSame([$this->places['XA'], $this->places['south'], $capital], array_column(app(PlaceFinder::class)->find('XA', $this->places['district-one'])->path, 'id'));
         $this->assertTreeIsTrue();
     }
 
@@ -88,10 +88,10 @@ class APersonEditsAPlaceTest extends DirectoryTestCase
         $this->assertSame([2, 1, ['regions_and_cities_of_the_older_list' => 1]], [$effect->under, $effect->postcodes, $effect->uses]);
         $this->editor->merge($from, $into, self::BY, 'the same town', '2026-06-01', $effect->mark());
 
-        $merged = app(FindsPlaces::class)->find('XA', $from);
+        $merged = app(PlaceFinder::class)->find('XA', $from);
         $this->assertSame(['merged', $into], [$merged->status, $merged->mergedIntoId]);
         $this->assertSame([$into], $this->found('Madar City'));
-        $this->assertSame($into, app(FindsPlaces::class)->find('XA', $this->places['district-two'])->parentId);
+        $this->assertSame($into, app(PlaceFinder::class)->find('XA', $this->places['district-two'])->parentId);
         $this->assertSame(1, DB::table('geo_place_postcodes')->where('place_id', $into)->count());
         $this->assertSame($from, (int) DB::table('geo_legacy_places')->value('place_id'), 'Who kept the number goes on with it and is led on.');
         $this->assertTreeIsTrue();
@@ -106,7 +106,7 @@ class APersonEditsAPlaceTest extends DirectoryTestCase
     public function test_a_merge_leads_on_what_was_merged_before(): void
     {
         $this->editor->merge($this->places['village'], $this->places['old-harbour'], self::BY, 'one');
-        $this->assertSame($this->places['old-harbour'], app(FindsPlaces::class)->find('XA', $this->places['merged'])->mergedIntoId);
+        $this->assertSame($this->places['old-harbour'], app(PlaceFinder::class)->find('XA', $this->places['merged'])->mergedIntoId);
     }
 
     public function test_a_place_is_divided(): void
@@ -117,8 +117,8 @@ class APersonEditsAPlaceTest extends DirectoryTestCase
         $new = $this->editor->split($capital, 'New Madar', ['ar' => 'المدار الجديدة'], [$this->places['district-two']], self::BY, 'grew', $seen);
 
         $this->assertSame([$new], $this->found('المدار الجديدة'));
-        $this->assertSame($new, app(FindsPlaces::class)->find('XA', $this->places['district-two'])->parentId);
-        $this->assertSame($capital, app(FindsPlaces::class)->find('XA', $this->places['district-one'])->parentId);
+        $this->assertSame($new, app(PlaceFinder::class)->find('XA', $this->places['district-two'])->parentId);
+        $this->assertSame($capital, app(PlaceFinder::class)->find('XA', $this->places['district-one'])->parentId);
         $this->assertTreeIsTrue();
     }
 
@@ -127,7 +127,7 @@ class APersonEditsAPlaceTest extends DirectoryTestCase
         $village = $this->places['village'];
         $this->editor->putAway($village, PlaceStatus::Historic, self::BY, 'nobody lives there');
         $this->assertSame([], $this->found('Umm Ramla'));
-        $this->assertSame('historic', app(FindsPlaces::class)->find('XA', $village)->status);
+        $this->assertSame('historic', app(PlaceFinder::class)->find('XA', $village)->status);
         $this->editor->bringBack($village, self::BY);
         $this->assertSame([$village], $this->found('Umm Ramla'));
         $this->refused('this_place_cannot_be_put_away', fn () => $this->editor->putAway($this->places['XA'], PlaceStatus::Held, self::BY, 'x'));
@@ -155,7 +155,7 @@ class APersonEditsAPlaceTest extends DirectoryTestCase
     /** @return list<int> */
     private function found(string $words): array
     {
-        return array_column(app(FindsPlaces::class)->search(country: 'XA', text: $words)->places, 'id');
+        return array_column(app(PlaceFinder::class)->search(country: 'XA', text: $words)->places, 'id');
     }
 
     /** Every way down from the country is the way of the place above and that place, and a place says rightly whether others lie under it. */

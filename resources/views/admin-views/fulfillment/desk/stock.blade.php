@@ -9,7 +9,8 @@
 
 @section('content')
     <x-k.area name="supply" script />
-    <div class="content container-fluid">
+    <x-k.area name="depot" />
+    <div class="content container-fluid k-depot">
         @include('admin-views.fulfillment.desk._head', ['open' => 'stock'])
         @if ($errors->any())<p class="k-field__error" role="alert">{{ $errors->first() }}</p>@endif
 
@@ -67,7 +68,7 @@
                                     @php
                                         ['is' => $is, 'owner' => $owner] = $standing[$good->id];
                                         $told = $readings[$good->sku] ?? collect();
-                                        $there = $told->firstWhere('place_code', $place->code);
+                                        $there = $told->firstWhere('place_code', $place->place_code);
                                         $nowhere = $told->firstWhere('place_code', '');
                                     @endphp
                                     <tr>

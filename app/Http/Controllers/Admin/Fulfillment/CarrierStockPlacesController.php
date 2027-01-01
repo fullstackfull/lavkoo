@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Fulfillment;
 
 use App\Enums\Fulfillment\OwnerOfTheCount;
 use App\Enums\Fulfillment\PatternOfAPlace;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\CarrierDesk;
 use App\Models\CarrierPlace;
 use App\Models\Warehouse;
@@ -21,7 +22,7 @@ class CarrierStockPlacesController extends CarrierDeskController
 {
     public function __construct(private readonly CarrierDesks $desks, private readonly StockPlaces $places)
     {
-        parent::__construct();
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(Request $request): View
@@ -55,7 +56,7 @@ class CarrierStockPlacesController extends CarrierDeskController
     {
         $here = DeskOfThePage::in($request);
         $said = $request->validate([
-            'code' => ['required', 'string', 'max:100'], 'name' => ['required', 'string', 'max:160'], 'pattern' => ['required', Rule::enum(PatternOfAPlace::class)],
+            'place_code' => ['required', 'string', 'max:100'], 'name' => ['required', 'string', 'max:160'], 'pattern' => ['required', Rule::enum(PatternOfAPlace::class)],
             'owner' => ['nullable', Rule::enum(OwnerOfTheCount::class)], 'warehouse_id' => ['nullable', 'integer', 'min:1'], 'is_active' => ['boolean'],
             'contract_with' => ['nullable', 'string', 'max:160'], 'contract_number' => ['nullable', 'string', 'max:100'],
             'contract_from' => ['nullable', 'date_format:Y-m-d'], 'contract_until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:contract_from'],

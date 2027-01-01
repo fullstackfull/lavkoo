@@ -14,7 +14,7 @@ use App\Services\Fulfillment\Support\ProviderConfig;
 interface KeepsGoodsForTheShop
 {
     /**
-     * @return array{goods: list<array{sku: string, name: ?string, barcode: ?string, external_id: ?string}>, is_last: bool}
+     * @return array{goods: list<array{sku: string, name: ?string, barcode: ?string, external_key: ?string}>, is_last: bool}
      *
      * @throws DeskDidNotAnswer
      */

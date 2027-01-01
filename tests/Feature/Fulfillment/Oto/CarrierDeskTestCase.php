@@ -38,7 +38,7 @@ abstract class CarrierDeskTestCase extends AdminPagesTestCase
         parent::setUp();
         $before = ['2026_11_25_100000_add_storefront_country_to_products.php', '2026_12_14_100000_carry_three_decimals_on_provider_fulfillment_money.php', '2026_12_23_100000_add_country_to_provider_credentials_and_cities.php',
             '2027_02_22_100000_record_the_account_a_shipment_is_sent_under.php', '2027_02_22_100100_keep_each_accounts_lists_apart.php'];
-        foreach ([...$before, '2027_09_05_100000_keep_the_places_and_goods_of_a_carrier.php', '2027_09_05_100100_keep_the_money_of_a_carrier.php'] as $file) {
+        foreach ([...$before, '2027_09_05_100000_create_carrier_places_and_goods_tables.php', '2027_09_05_100100_create_carrier_money_tables.php'] as $file) {
             (require database_path('migrations/' . $file))->up();
         }
         FulfillmentSchema::flush();
@@ -82,7 +82,7 @@ abstract class CarrierDeskTestCase extends AdminPagesTestCase
     {
         $pattern === PatternOfAPlace::WarehouseSystem && $this->itHasAWarehouse($accountKey);
 
-        return app(StockPlaces::class)->save(self::OTO, $accountKey, $with + ['code' => $code, 'name' => 'Place ' . $code, 'pattern' => $pattern->value], by: 1);
+        return app(StockPlaces::class)->save(self::OTO, $accountKey, $with + ['place_code' => $code, 'name' => 'Place ' . $code, 'pattern' => $pattern->value], by: 1);
     }
 
     protected function product(int $id, array $with = []): int

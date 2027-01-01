@@ -54,7 +54,7 @@ class TheDeskOfACarrierHasItsPagesTest extends CarrierDeskTestCase
         $this->product(1);
         $this->oto->products['']['SKU1'] = ['sku' => 'SKU1', 'name' => 'Product 1', 'barcode' => 'BC1'];
         $this->act('switches', ['matches_goods' => 1, 'reads_stock' => 1, 'writes_stock' => 1, 'sends_goods_in' => 1, 'packs' => 1, 'offers_pickup' => 1, 'owner' => 'shop', 'money_currency' => 'SAR']);
-        $this->act('places.save', ['code' => 'RUH', 'name' => 'Riyadh', 'pattern' => 'warehouse_system', 'is_active' => 1]);
+        $this->act('places.save', ['place_code' => 'RUH', 'name' => 'Riyadh', 'pattern' => 'warehouse_system', 'is_active' => 1]);
         $place = CarrierPlace::query()->sole();
         $this->act('goods.read');
         $this->assertSame(CarrierGood::MATCHED, CarrierGood::query()->sole()->state);
@@ -118,7 +118,7 @@ class TheDeskOfACarrierHasItsPagesTest extends CarrierDeskTestCase
     {
         $this->switchOn(['writes_stock', 'reads_money'], accountKey: 'KW', with: ['money_currency' => 'KWD', 'owner' => OwnerOfTheCount::Shop]);
         $theirs = $this->place('N', accountKey: 'KW');
-        $movement = CarrierCashMovement::query()->create(['provider' => 'oto', 'account_key' => 'KW', 'external_id' => '1', 'kind' => 'transfer', 'amount' => 5, 'asked' => 5]);
+        $movement = CarrierCashMovement::query()->create(['provider' => 'oto', 'account_key' => 'KW', 'external_key' => '1', 'kind' => 'transfer', 'amount' => 5, 'asked' => 5]);
         foreach ([
             ['stock.read', ['place' => $theirs->id]], ['stock.tell', ['place' => $theirs->id]], ['places.prove', ['place' => $theirs->id]], ['places.owner', ['place' => $theirs->id]],
             ['money.bank', ['movement' => $movement->id]], ['money.close', ['movement' => $movement->id]],

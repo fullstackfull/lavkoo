@@ -9,7 +9,8 @@
 
 @section('content')
     <x-k.area name="supply" script />
-    <div class="content container-fluid">
+    <x-k.area name="depot" />
+    <div class="content container-fluid k-depot">
         @include('admin-views.fulfillment.desk._head', ['open' => 'places'])
 
         <x-k.pane :title="translate('places_goods_leave_from')" :note="translate('what_each_place_is_and_whose_count_is_the_true_one')">
@@ -18,8 +19,8 @@
                 <form method="POST" action="{{ $here->url('places.save') }}" class="k-sheet">
                     @csrf
                     <div class="k-fields">
-                        <x-k.field :label="translate('code_the_carrier_knows_it_by')" for="k-place-code" :error="$errors->first('code')" required>
-                            <input class="form-control" id="k-place-code" name="code" maxlength="100" dir="ltr" value="{{ old('code') }}" required>
+                        <x-k.field :label="translate('code_the_carrier_knows_it_by')" for="k-place-code" :error="$errors->first('place_code')" required>
+                            <input class="form-control" id="k-place-code" name="place_code" maxlength="100" dir="ltr" value="{{ old('place_code') }}" required>
                         </x-k.field>
                         <x-k.field :label="translate('name')" for="k-place-name" :error="$errors->first('name')" required>
                             <input class="form-control" id="k-place-name" name="name" maxlength="160" value="{{ old('name') }}" required>
@@ -76,7 +77,7 @@
                         <tbody>
                             @foreach ($places as $place)
                                 <tr>
-                                    <td class="k-cell--grows"><b><bdi>{{ $place->name }}</bdi></b> <bdi class="k-note k-num" dir="ltr">{{ $place->code }}</bdi>@if (!$place->is_active) <x-k.badge>{{ translate('not_in_use') }}</x-k.badge>@endif</td>
+                                    <td class="k-cell--grows"><b><bdi>{{ $place->name }}</bdi></b> <bdi class="k-note k-num" dir="ltr">{{ $place->place_code }}</bdi>@if (!$place->is_active) <x-k.badge>{{ translate('not_in_use') }}</x-k.badge>@endif</td>
                                     <td>{{ translate($place->pattern->labelKey()) }}</td>
                                     <td>{{ translate($place->pattern->mayHoldTheGoods() ? ($place->owner ?? $desk->owner)->labelKey() : 'the_carrier_holds_nothing_here') }}</td>
                                     <td>
@@ -108,10 +109,12 @@
             <form method="POST" action="{{ $here->url('switches') }}" class="k-sheet">
                 @csrf
                 <x-k.facts :items="[[translate('warehouse_system_of_this_account'), translate(match ($desk->has_a_warehouse_system) { true => 'the_carrier_says_it_has_one', false => 'the_carrier_says_it_has_none', null => 'not_asked_yet_read_a_stock' })]]" />
-                <div class="k-fields">
+                <div class="k-depot__switches">
                     @foreach (CarrierDesk::SWITCHES as $switch)
                         <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="{{ $switch }}" value="1" @checked($desk->$switch)> {{ translate('desk_' . $switch) }}</label>
                     @endforeach
+                </div>
+                <div class="k-fields">
                     <x-k.field :label="translate('whose_count_is_the_true_one')" for="k-desk-owner">
                         <select class="form-select" id="k-desk-owner" name="owner">
                             @foreach (OwnerOfTheCount::cases() as $owner)
