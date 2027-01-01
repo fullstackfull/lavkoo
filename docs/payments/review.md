@@ -25,15 +25,17 @@ payments of two merchants are both kept under the number `1`, which is the fault
 - A refund whose answer was lost stays unknown in every connector, and is not sent again.
 - What the settlements write is asked about in the market it is written for, and a second person has to agree.
 - The migrations switch nothing on.
+- A payment opened before a gateway was moved is settled after the move, and after it was taken back, with the account it was opened with
+  (`AGatewayIsMovedAndTakenBackTest::test_a_payment_that_was_open_before_the_move_is_settled_after_it_with_the_account_it_was_opened_with`).
 
 Run on MariaDB 10.11 in a throwaway database: `TwoAtOnceTest` 7, `AnAttemptIsSettledOnceTest` 22, `TwoAtOnceCountAPaymentOnceTest` and
 `TheFeeReachesTheRunningCostsOnceTest` 9, all passing and none skipped.
 
 ## Not reached yet
 
-What pages and answers show; page load and the number of questions to the database; the move there and back with payments that are open; the table of the
+What pages and answers show; page load and the number of questions to the database; the table of the
 acceptance rows. No refund of an order goes through the engine yet (`panel.md`), so that way is not proved.
 
 ## Next step
 
-The table of the acceptance rows, then the move with open payments, then page load.
+The table of the acceptance rows, then page load.
