@@ -3179,5 +3179,24 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_14_100100_create_the_steps_of_a_parcel": {
+        "creates": [
+            "carrier_parcel_steps",
+            "carrier_returned_units"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_14_100200_create_the_rules_of_the_places_stock_lives_in": {
+        "creates": [
+            "stock_place_rules"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

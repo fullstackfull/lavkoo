@@ -28,6 +28,7 @@ final class HoldReason
     public const PHONE_INVALID = 'hold_phone_invalid';
     public const ACKNOWLEDGEMENT_REQUIRED = 'hold_acknowledgement_required';
     public const GOODS_NOT_CLEARED = 'hold_goods_not_cleared';
+    public const STOCK_TOO_OLD = 'hold_stock_too_old';
     public const DECISION_IS_OF_ANOTHER_ADDRESS = 'hold_decision_is_of_another_address';
     public const ALREADY_WITH_PROVIDER = 'hold_already_with_provider';
     public const MANUAL = 'hold_manual';

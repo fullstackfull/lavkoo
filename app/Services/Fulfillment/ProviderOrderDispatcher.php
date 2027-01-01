@@ -62,6 +62,7 @@ class ProviderOrderDispatcher
         HoldReason::PHONE_INVALID,
         HoldReason::GOODS_NOT_CLEARED,
         HoldReason::DECISION_IS_OF_ANOTHER_ADDRESS,
+        HoldReason::STOCK_TOO_OLD,
     ];
 
     /** Holds that only a person's send answers: they are not released by a sweep, and are released by the click that approves them. */

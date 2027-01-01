@@ -3,13 +3,16 @@
 namespace Tests\Support\Fulfillment;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Enums\Fulfillment\StepOfAParcel;
 use App\Models\CarrierParcel;
+use App\Models\CarrierParcelStep;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\ConfiguredProvider;
 use App\Services\Fulfillment\Contracts\ProviderAdapter;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Contracts\ReconcilesSubmissions;
 use App\Services\Fulfillment\Contracts\ServesOneAccount;
+use App\Services\Fulfillment\Contracts\TakesStepsOfAParcel;
 use App\Services\Fulfillment\Data\CancellationResult;
 use App\Services\Fulfillment\Data\CapabilityState;
 use App\Services\Fulfillment\Data\ConnectionTestResult;
@@ -17,12 +20,14 @@ use App\Services\Fulfillment\Data\PreflightResult;
 use App\Services\Fulfillment\Data\ReadinessReport;
 use App\Services\Fulfillment\Data\StatusSnapshot;
 use App\Services\Fulfillment\Data\SubmissionResult;
+use App\Services\Fulfillment\Depots\DeskAnswer;
+use App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods;
 use App\Services\Fulfillment\Support\ProviderAccount;
 use Closure;
 use RuntimeException;
 
 /** A shipping company nobody knows, for the shop's own goods. It reaches no network; what it was asked is written here. */
-final class SimulatedCarrier implements ProviderAdapter, ReconcilesSubmissions, ServesOneAccount
+final class SimulatedCarrier implements ProviderAdapter, ReconcilesSubmissions, ServesOneAccount, TakesStepsOfAParcel
 {
     /** @var array<string, string> the company's own orders: its number by the booking reference it was asked under */
     public array $booked = [];
@@ -34,6 +39,12 @@ final class SimulatedCarrier implements ProviderAdapter, ReconcilesSubmissions, 
 
     /** @var (Closure(ProviderFulfillment): ?StatusSnapshot)|null */
     public ?Closure $tells = null;
+
+    /** @var list<string> */
+    public array $stepsAsked = [];
+
+    /** @var list<StepOfAParcel> */
+    public array $steps = [StepOfAParcel::Pickup, StepOfAParcel::PickupChange, StepOfAParcel::BringBack];
 
     private ?int $account = null;
 
@@ -47,7 +58,7 @@ final class SimulatedCarrier implements ProviderAdapter, ReconcilesSubmissions, 
         app()->instance('simulated-carrier.' . $code, $carrier);
         config(['fulfillment.providers.' . $code => $with + [
             'label' => ucfirst($code), 'reference_code' => strtoupper(substr($code, 0, 2)), 'role' => 'shipping_only', 'supplies_goods' => false, 'adapter' => 'simulated-carrier.' . $code,
-            'money_of_own_goods' => \App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods::class, 'routes' => ['*:*'], 'cash_on_delivery_routes' => ['*:*'], 'secret_keys' => ['api_key'],
+            'money_of_own_goods' => MoneyOfOwnGoods::class, 'routes' => ['*:*'], 'cash_on_delivery_routes' => ['*:*'], 'secret_keys' => ['api_key'],
         ]]);
 
         return $carrier;
@@ -111,6 +122,18 @@ final class SimulatedCarrier implements ProviderAdapter, ReconcilesSubmissions, 
     public function mapStatus(string $providerStatus): ?FulfillmentStatus
     {
         return FulfillmentStatus::tryFrom($providerStatus);
+    }
+
+    public function stepsItTakes(): array
+    {
+        return $this->steps;
+    }
+
+    public function take(ProviderFulfillment $parcel, CarrierParcelStep $step): DeskAnswer
+    {
+        $this->stepsAsked[] = $step->kind->value;
+
+        return $this->losesItsAnswer ? DeskAnswer::unknown('no answer') : DeskAnswer::done('STEP-' . $step->id);
     }
 
     private static function bookingReferenceOf(ProviderFulfillment $fulfillment): string
