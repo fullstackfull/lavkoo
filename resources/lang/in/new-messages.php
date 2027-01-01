@@ -17084,4 +17084,12 @@ return [
 	'fib_business' => 'FIB Business ऐप खोलें',
 	'fib_corporate' => 'FIB Corporate ऐप खोलें',
 	'or_write_this_code_in_the_app' => 'या ऐप में यह कोड लिखें',
+	'the_order_was_cancelled_and_its_payment_is_still_open_at_the_gateway' => 'ऑर्डर रद्द हो गया, लेकिन ग्राहक अब भी उसका भुगतान कर सकता है: गेटवे पर भुगतान बंद नहीं हो सका। उसे गेटवे की साइट पर बंद करें',
+	'the_gateway_did_not_end_this_payment_so_it_can_still_be_paid_there' => 'गेटवे ने यह भुगतान बंद नहीं किया, इसलिए ग्राहक वहाँ अब भी भुगतान कर सकता है। यहाँ तभी बंद करें जब ग्राहक को फिर भी दूसरे तरीके से भुगतान करने देना हो',
+	'write_from_1_to_720_hours_for_keeping_the_goods' => 'सामान रोककर रखने के लिए 1 से 720 तक पूरे घंटे लिखें, या इसे खाली छोड़ दें',
+	'hours_the_goods_are_kept_for_a_payment_code' => 'भुगतान कोड के लिए सामान रोककर रखने के घंटे',
+	'goods_kept_for_a_payment_code_cannot_be_sold_to_anybody_else_meanwhile' => 'जब तक ग्राहक भुगतान नहीं करता, कोई और यह सामान नहीं खरीद सकता। बहुत से बिना भुगतान वाले कोड से उत्पाद खत्म हुआ दिख सकता है। सामान कोड की अवधि से ज़्यादा कभी नहीं रोका जाता। पूरी दुकान के मिनट लागू रखने के लिए इसे खाली छोड़ दें',
+	'goods_are_kept_for_hours_only_where_the_customer_may_pay_later' => 'सामान घंटों तक केवल उसी तरीके के लिए रोका जा सकता है जिसमें ग्राहक बाद में भुगतान कर सके, जैसे भुगतान कोड',
+	'this_number_cannot_be_cancelled_so_you_cannot_pay_another_way_until_it_ends' => 'यह नंबर रद्द नहीं किया जा सकता। इसे चुनने पर इसकी अवधि खत्म होने तक आप दूसरे तरीके से भुगतान नहीं कर सकेंगे',
+	'nobody_can_take_this_number_back_so_the_customer_may_pay_twice' => 'गेटवे पर यह नंबर कोई रद्द नहीं कर सकता। ग्राहक को दूसरे तरीके से भुगतान करने देंगे तो वह दो बार भुगतान कर सकता है। कारण लिखें',
 ];

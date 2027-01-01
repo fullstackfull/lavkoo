@@ -24409,4 +24409,12 @@ return [
 	'fib_business' => 'Abrir la app FIB Business',
 	'fib_corporate' => 'Abrir la app FIB Corporate',
 	'or_write_this_code_in_the_app' => 'O escriba este código en la app',
+	'the_order_was_cancelled_and_its_payment_is_still_open_at_the_gateway' => 'El pedido se canceló, pero el cliente aún puede pagarlo: no se pudo cerrar el pago en la pasarela. Ciérralo en el sitio de la pasarela',
+	'the_gateway_did_not_end_this_payment_so_it_can_still_be_paid_there' => 'La pasarela no cerró este pago, así que el cliente aún puede pagarlo allí. Ciérralo aquí solo si quieres que el cliente pueda pagar de otra forma de todos modos',
+	'write_from_1_to_720_hours_for_keeping_the_goods' => 'Escribe un número entero de horas, de 1 a 720, para reservar los productos, o déjalo vacío',
+	'hours_the_goods_are_kept_for_a_payment_code' => 'Horas que se reservan los productos para un código de pago',
+	'goods_kept_for_a_payment_code_cannot_be_sold_to_anybody_else_meanwhile' => 'Hasta que el cliente pague, nadie más puede comprar estos productos. Muchos códigos sin pagar pueden hacer que un producto parezca agotado. Nunca se reservan más tiempo del que dura el código. Déjalo vacío para usar los minutos de toda la tienda',
+	'goods_are_kept_for_hours_only_where_the_customer_may_pay_later' => 'Los productos solo se reservan por horas en una forma de pago que el cliente pueda pagar más tarde, como un código de pago',
+	'this_number_cannot_be_cancelled_so_you_cannot_pay_another_way_until_it_ends' => 'Este número no se puede cancelar. Si lo eliges, no podrás pagar de otra forma hasta que caduque',
+	'nobody_can_take_this_number_back_so_the_customer_may_pay_twice' => 'Nadie puede cancelar este número en la pasarela. Si dejas que el cliente pague de otra forma, podría pagar dos veces. Escribe el motivo',
 ];

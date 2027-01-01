@@ -24314,4 +24314,12 @@ return [
 	'fib_business' => 'افتح تطبيق FIB للأعمال',
 	'fib_corporate' => 'افتح تطبيق FIB للشركات',
 	'or_write_this_code_in_the_app' => 'أو اكتب هذا الرمز في التطبيق',
+	'the_order_was_cancelled_and_its_payment_is_still_open_at_the_gateway' => 'أُلغي الطلب، لكن العميل ما زال يستطيع الدفع له، لأن إنهاء الدفعة لدى بوابة الدفع لم ينجح. أنهِ الدفعة في موقع البوابة',
+	'the_gateway_did_not_end_this_payment_so_it_can_still_be_paid_there' => 'لم تُنهِ بوابة الدفع هذه الدفعة، وما زال العميل يستطيع دفعها هناك. أنهِها هنا فقط إن أردت أن يدفع العميل بطريقة أخرى رغم ذلك',
+	'write_from_1_to_720_hours_for_keeping_the_goods' => 'اكتب عدد ساعات حجز البضاعة رقمًا صحيحًا من 1 إلى 720، أو اتركه فارغًا',
+	'hours_the_goods_are_kept_for_a_payment_code' => 'ساعات حجز البضاعة لرمز الدفع',
+	'goods_kept_for_a_payment_code_cannot_be_sold_to_anybody_else_meanwhile' => 'لا يستطيع أحد غير العميل شراء هذه البضاعة إلى أن يدفع، وقد يبدو المنتج نافدًا إن كثرت الرموز غير المدفوعة. لا تُحجز البضاعة أطول من مدة صلاحية الرمز. اتركه فارغًا لتُحجز بالدقائق المحددة للمتجر كله',
+	'goods_are_kept_for_hours_only_where_the_customer_may_pay_later' => 'لا تُحجز البضاعة بالساعات إلا لطريقة يمكن للعميل أن يدفع بها لاحقًا، مثل رمز الدفع',
+	'this_number_cannot_be_cancelled_so_you_cannot_pay_another_way_until_it_ends' => 'لا يمكن إلغاء هذا الرقم. إذا اخترته، فلن تستطيع الدفع بطريقة أخرى حتى تنتهي مدته',
+	'nobody_can_take_this_number_back_so_the_customer_may_pay_twice' => 'لا أحد يستطيع إلغاء هذا الرقم لدى بوابة الدفع. إذا سمحت للعميل بالدفع بطريقة أخرى، فقد يدفع مرتين. اكتب السبب',
 ];

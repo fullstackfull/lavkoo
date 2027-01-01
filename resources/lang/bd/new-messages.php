@@ -17233,4 +17233,12 @@ return [
 	'fib_business' => 'FIB Business অ্যাপ খুলুন',
 	'fib_corporate' => 'FIB Corporate অ্যাপ খুলুন',
 	'or_write_this_code_in_the_app' => 'অথবা অ্যাপে এই কোডটি লিখুন',
+	'the_order_was_cancelled_and_its_payment_is_still_open_at_the_gateway' => 'অর্ডার বাতিল হয়েছে, কিন্তু গ্রাহক এখনও এর টাকা দিতে পারেন: গেটওয়েতে পেমেন্টটি বন্ধ করা যায়নি। গেটওয়ের সাইটে সেটি বন্ধ করুন',
+	'the_gateway_did_not_end_this_payment_so_it_can_still_be_paid_there' => 'গেটওয়ে এই পেমেন্ট বন্ধ করেনি, তাই গ্রাহক সেখানে এখনও টাকা দিতে পারেন। তবুও গ্রাহককে অন্যভাবে টাকা দিতে দিতে চাইলে তবেই এখানে বন্ধ করুন',
+	'write_from_1_to_720_hours_for_keeping_the_goods' => 'পণ্য ধরে রাখার জন্য ১ থেকে ৭২০ পর্যন্ত পূর্ণ ঘণ্টা লিখুন, অথবা খালি রাখুন',
+	'hours_the_goods_are_kept_for_a_payment_code' => 'পেমেন্ট কোডের জন্য পণ্য ধরে রাখার ঘণ্টা',
+	'goods_kept_for_a_payment_code_cannot_be_sold_to_anybody_else_meanwhile' => 'গ্রাহক টাকা না দেওয়া পর্যন্ত অন্য কেউ এই পণ্য কিনতে পারবেন না। অনেক কোডের টাকা বাকি থাকলে পণ্য শেষ হয়ে গেছে বলে মনে হতে পারে। কোডের মেয়াদের চেয়ে বেশি সময় পণ্য ধরে রাখা হয় না। পুরো দোকানের মিনিট রাখতে এটি খালি রাখুন',
+	'goods_are_kept_for_hours_only_where_the_customer_may_pay_later' => 'গ্রাহক পরে টাকা দিতে পারেন এমন উপায়ের জন্যই পণ্য কয়েক ঘণ্টা ধরে রাখা যায়, যেমন পেমেন্ট কোড',
+	'this_number_cannot_be_cancelled_so_you_cannot_pay_another_way_until_it_ends' => 'এই নম্বর বাতিল করা যায় না। এটি বেছে নিলে এর মেয়াদ শেষ না হওয়া পর্যন্ত আপনি অন্যভাবে টাকা দিতে পারবেন না',
+	'nobody_can_take_this_number_back_so_the_customer_may_pay_twice' => 'গেটওয়েতে এই নম্বর কেউ বাতিল করতে পারে না। গ্রাহককে অন্যভাবে টাকা দিতে দিলে তিনি দুবার টাকা দিয়ে ফেলতে পারেন। কারণ লিখুন',
 ];
