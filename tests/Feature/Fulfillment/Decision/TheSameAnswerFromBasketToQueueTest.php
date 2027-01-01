@@ -11,7 +11,6 @@ use App\Models\ProviderFulfillment;
 use App\Models\ProviderProductMapping;
 use App\Models\ShippingAddress;
 use App\Models\WhoShipsDecision;
-use App\Models\WhoShipsVersion;
 use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
@@ -49,7 +48,7 @@ class TheSameAnswerFromBasketToQueueTest extends FulfillmentTestCase
         parent::setUp();
         $this->carrierAccountTables();
         (require database_path('migrations/2026_12_29_100000_create_audit_logs_and_name_the_market_each_line_concerns.php'))->up();
-        $this->basketAndWarehouses();
+        $this->warehouseTables();
         config(['address_coverage.carriers.bosta.needs' => 'country', 'address_coverage.carriers.mylerz.needs' => 'country']);
         SimulatedConnector::as('bosta', country: 'SA');
         SimulatedConnector::as('mylerz', country: 'SA');
@@ -238,7 +237,7 @@ class TheSameAnswerFromBasketToQueueTest extends FulfillmentTestCase
         $this->assertSame('bosta', $after['w1']->provider);
         $this->assertSame('mylerz', $after['w2']->provider);
         $this->assertNotSame($after['w1']->version, $after['w2']->version);
-        $this->assertSame(2, WhoShipsVersion::query()->count());
+        $this->assertDatabaseCount('who_ships_versions', 2);
     }
 
     public function test_goods_that_moved_since_do_not_move_the_parcel(): void
@@ -382,31 +381,20 @@ class TheSameAnswerFromBasketToQueueTest extends FulfillmentTestCase
         }
     }
 
-    private function basketAndWarehouses(): void
+    private function warehouseTables(): void
     {
-        Schema::dropIfExists('carts');
-        Schema::create('carts', static function (Blueprint $table): void {
-            $table->id();
-            $table->string('cart_group_id');
-            $table->unsignedBigInteger('product_id');
-            $table->integer('quantity')->default(1);
-            $table->double('price')->default(0);
-            $table->double('discount')->default(0);
-            $table->double('tax')->default(0);
+        Schema::table('carts', static function (Blueprint $table): void {
+            $table->text('variant')->nullable();
+            $table->decimal('discount', 18, 12)->default(0);
+            $table->decimal('tax', 18, 12)->nullable();
             $table->string('tax_model')->nullable();
-            $table->string('variant')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->default('admin');
-            $table->unsignedBigInteger('customer_id')->nullable();
-            $table->boolean('is_guest')->default(false);
-            $table->boolean('is_checked')->default(true);
-            $table->double('shipping_cost')->default(0);
+            $table->decimal('shipping_cost', 18, 12)->nullable();
         });
         foreach (['700007_create_warehouses_table', '700008_create_warehouse_stock_table'] as $table) {
             (require database_path("installation-tables/2026_08_09_{$table}.php"))->up();
         }
-        if (!Schema::hasColumn('warehouses', 'country_code')) {
-            Schema::table('warehouses', static fn (Blueprint $table) => $table->string('country_code', 2)->nullable());
-        }
+        (require database_path('migrations/2027_09_03_100100_add_the_place_of_a_warehouse.php'))->up();
     }
 }
