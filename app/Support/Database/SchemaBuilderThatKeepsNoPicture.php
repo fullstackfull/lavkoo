@@ -42,7 +42,7 @@ final class SchemaBuilderThatKeepsNoPicture extends MySqlBuilder
             $nothing = $pdo->prepare('select * from ' . $this->grammar->wrapTable($table) . ' limit 0');
             $nothing->execute();
         } catch (PDOException $failure) {
-            return $failure->getCode() === self::NO_SUCH_TABLE ? null : throw $failure;
+            return ($failure->errorInfo[0] ?? null) === self::NO_SUCH_TABLE ? null : throw $failure;
         }
 
         return $nothing;

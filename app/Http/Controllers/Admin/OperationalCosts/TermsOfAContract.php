@@ -11,19 +11,15 @@ final class TermsOfAContract
     public static function inWords(OperationalCostContract $contract): array
     {
         $terms = $contract->settings ?? [];
-        $said = [
-            'tax_of_the_contract_percent' => static fn (string $tax): string => percentInFigures(figure: $tax),
-            'cubic_centimetres_that_weigh_a_kilogram' => static fn (string $divisor): string => $divisor,
-            'weight_is_rounded_up_to_kg' => static fn (string $step): string => $step,
-            'amount_is_rounded_up_to' => static fn (string $step): string => amountWithCode(amount: $step, currencyCode: $contract->currency),
-            'days_the_company_promises' => static fn (string $days): string => $days,
+        $say = static fn (string $key, callable $inWords): string => ($terms[$key] ?? '') === '' ? translate('not_written_down') : $inWords((string) $terms[$key]);
+        $asItIs = static fn (string $kept): string => $kept;
+
+        return [
+            [translate('tax_of_the_contract_percent'), $say('tax_percent', static fn (string $tax): string => percentInFigures(figure: $tax))],
+            [translate('cubic_centimetres_that_weigh_a_kilogram'), $say('volume_divisor', $asItIs)],
+            [translate('weight_is_rounded_up_to_kg'), $say('weight_step_kg', $asItIs)],
+            [translate('amount_is_rounded_up_to'), $say('money_step', static fn (string $step): string => amountWithCode(amount: $step, currencyCode: $contract->currency))],
+            [translate('days_the_company_promises'), $say('delivery_days', $asItIs)],
         ];
-        $kept = ['tax_percent', 'volume_divisor', 'weight_step_kg', 'money_step', 'delivery_days'];
-
-        return array_map(static function (string $label, callable $inWords, string $key) use ($terms): array {
-            $value = $terms[$key] ?? null;
-
-            return [translate($label), $value === null || $value === '' ? translate('not_written_down') : $inWords((string) $value)];
-        }, array_keys($said), $said, $kept);
     }
 }
