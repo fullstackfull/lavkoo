@@ -3,7 +3,6 @@
 
 @section('title', translate('pay_plan_plans_under_the_price'))
 
-@use('App\Services\Payments\NameOfAGateway')
 @use('App\Services\Payments\PayPlans\Desk\WordsOfThePlans')
 
 @section('content')
@@ -28,7 +27,7 @@
                 <x-k.part :title="translate('pay_plan_order_of_the_companies')" :lead="translate('drag_a_way_or_write_its_number_the_smaller_comes_first')">
                     <ol class="k-line-up" data-k-line-up>
                         @foreach ($companies as $key => $company)
-                            @php($name = NameOfAGateway::shown(key: $key))
+                            @php($name = $company->name())
                             @php($isPaying = in_array($key, $paying, true))
                             <li @class(['is-hidden' => !$isPaying])>
                                 <span class="k-line-up__grip" data-k-grip aria-hidden="true"><i></i></span>
@@ -36,6 +35,7 @@
                                 @include('admin-views.payments.plans._mark', ['logo' => $marks[$key] ?? null])
                                 <div class="k-line-up__who">
                                     <b><bdi>{{ $name }}</bdi></b>
+                                    @if ($company->isABank())<small>{{ translate('pay_plan_a_bank_and_no_company_that_lends_it_stands_after_them') }}</small>@endif
                                     <small @class(['is-bad' => !$isPaying])>{{ translate($isPaying ? 'pay_plan_takes_payments_here' : 'pay_plan_takes_no_payments_here_so_nothing_is_shown') }}</small>
                                     <small>{{ $draft->content->isDecided(gateway: $key)
                                         ? sideBySide([WordsOfThePlans::field('product') . ': ' . translate($draft->content->shows(gateway: $key, place: 'product') ? 'shown' : 'hidden'), WordsOfThePlans::field('cart') . ': ' . translate($draft->content->shows(gateway: $key, place: 'cart') ? 'shown' : 'hidden')])

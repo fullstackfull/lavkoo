@@ -5,6 +5,8 @@ namespace Tests\Feature\PaymentEngine\PayPlans;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Http\Middleware\EnsureAdminStepUp;
 use App\Http\Middleware\EnsureSecondApprover;
+use App\Models\PaymentAccountAssignment;
+use App\Models\PaymentAccountWay;
 use App\Models\PayPlanDraft;
 use App\Models\PayPlanMark;
 use App\Models\PayPlanPaper;
@@ -75,6 +77,34 @@ class ThePlansAreSetInThePanelTest extends TestCase
         $this->get(self::PLANS . '/preview?market=AE')->assertOk();
         $this->get('/admin/payments/gateways/cash_on_delivery/plans')->assertNotFound();
         $this->assertSame(0, PayPlanDraft::query()->count() + PayPlanVersion::query()->count(), 'looking writes nothing');
+    }
+
+    #[Test]
+    public function a_lender_that_another_gateway_carries_is_set_up_by_its_own_name(): void
+    {
+        $valu = 'pay_later:valu';
+        $this->assertStringNotContainsString($valu, $this->inside($this->get(self::PLANS . '?market=AE')->assertOk()->getContent()), 'nobody carries it');
+        $assignment = PaymentAccountAssignment::query()->where(['market' => 'AE'])->sole();
+        foreach (['valu' => 'pay_later', '' => 'bank_instalments'] as $programme => $kind) {
+            PaymentAccountWay::query()->create([
+                ...$assignment->only(['account_id', 'market', 'company_id', 'currency']), 'kind' => $kind, 'programme' => $programme, 'plan' => '', 'pays' => true, 'shows' => true,
+            ]);
+        }
+        $assignment->forceFill(['methods' => ['pay_later', 'bank_instalments']])->save();
+
+        $index = $this->inside($this->get(self::PLANS . '?market=AE')->assertOk()->getContent());
+        $this->assertStringContainsString('name="places[' . $valu . ']"', $index);
+        $this->assertStringContainsString('valU', $index);
+
+        $ofValu = "/admin/payments/gateways/{$valu}/plans";
+        $this->assertStringContainsString('/propose', $this->inside($this->get($ofValu . '?market=AE')->assertOk()->getContent()));
+        $this->post($ofValu, ['cart' => '1'] + self::EVERYTHING_OPEN)->assertSessionHasNoErrors()->assertRedirect();
+        $this->post(self::PLANS . '/order', ['market' => 'AE', 'places' => [$valu => 2, self::HALVES => 1, 'nobody' => 3]])->assertSessionHasNoErrors()->assertRedirect();
+        $this->publish();
+
+        $this->assertSame([self::HALVES, $valu], $this->inForce()->order);
+        $this->assertTrue($this->inForce()->shows(gateway: $valu, place: 'cart'));
+        $this->get('/admin/payments/gateways/pay_later:/plans')->assertNotFound();
     }
 
     #[Test]

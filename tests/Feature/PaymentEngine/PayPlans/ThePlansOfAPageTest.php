@@ -129,7 +129,7 @@ class ThePlansOfAPageTest extends TestCase
     {
         $this->marketShows('SA', [self::GATEWAY => ['product' => true]]);
 
-        $plan = $this->getJson('/api/v1/pay-plans/product/' . WholeShop::IN_HOUSE_PRODUCT . '?variant=Red-50ml&quantity=2&guest_id=' . WholeShop::GUEST_ID)->assertOk()->json('providers.0.plan');
+        $plan = $this->getJson('/api/v1/pay-plans/product/' . WholeShop::IN_HOUSE_PRODUCT . '?variant=Red-50ml&quantity=2&guest_id=' . WholeShop::GUEST_ID)->assertOk()->json('providers.0.plans.0');
 
         $this->assertSame('216.00', $plan['total']['value']);
         $this->assertStringContainsString('SAR', $plan['total']['text']);

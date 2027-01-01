@@ -33,7 +33,7 @@ class PayPlanDeskController extends PayPlanPanelController
     {
         $market = $this->market(request: $request);
         $shared = $this->shared(market: $market);
-        $companies = $this->gateways->all();
+        $companies = $this->gateways->in(market: $market, decided: $shared['draft']->content);
         $order = $shared['draft']->content->order;
         uksort($companies, static fn (string $one, string $other): int => [self::placeOf(order: $order, gateway: $one), $one] <=> [self::placeOf(order: $order, gateway: $other), $other]);
 
@@ -65,7 +65,7 @@ class PayPlanDeskController extends PayPlanPanelController
     public function order(Request $request): RedirectResponse
     {
         $places = $request->validate(['places' => ['required', 'array'], 'places.*' => ['required', 'integer', 'between:1,' . self::LAST_PLACE]])['places'];
-        $places = array_intersect_key($places, $this->gateways->all());
+        $places = array_filter($places, fn (string $key): bool => $this->gateways->find(key: $key) !== null, ARRAY_FILTER_USE_KEY);
         asort($places);
 
         return $this->kept(

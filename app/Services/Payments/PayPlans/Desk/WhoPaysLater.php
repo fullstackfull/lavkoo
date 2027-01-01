@@ -7,42 +7,65 @@ use App\Enums\Payments\PaymentMethodKind;
 use App\Services\Payments\Bnpl\Plans\DemandsItsWidget;
 use App\Services\Payments\Bnpl\Plans\PlanSources;
 use App\Services\Payments\Bnpl\Plans\WidgetDemand;
+use App\Services\Payments\Engine\Contracts\ListsWaysToPay;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
-use App\Services\Payments\Engine\Contracts\RoutesPayments;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\Data\PaymentContext;
+use App\Services\Payments\Engine\Data\RoutingOffer;
 use App\Services\Payments\Panel\Data\MarketCard;
+use App\Services\Payments\PayPlans\Data\PlanSettings;
+use App\Services\Payments\PayPlans\Data\WhoLends;
+use App\Services\Payments\PayPlans\PlansOfALender;
 
-/** The gateways a plan can be shown of, in which markets they take payments now, and what their contracts demand. */
+/** The companies and banks a plan can be shown of, in which markets they take payments now, and what their contracts demand. */
 final readonly class WhoPaysLater
 {
-    public function __construct(private PaymentConnectors $gateways, private PlanSources $sources, private RoutesPayments $routes)
+    private const CHANNELS = [PaymentChannel::WEB, PaymentChannel::ANDROID, PaymentChannel::IOS];
+
+    public function __construct(private PaymentConnectors $gateways, private PlanSources $sources, private ListsWaysToPay $ways, private PlansOfALender $lenders)
     {
     }
 
-    /** @return array<string, GatewayDescription> by key */
+    /** @return array<string, WhoLends> by key, those with a gateway of their own. One that only carries others lends nothing and is not here. */
     public function all(): array
     {
-        return array_filter($this->gateways->all(), $this->isOne(...));
+        $own = array_diff_key(array_filter($this->gateways->all(), $this->isOne(...)), array_flip($this->lenders->carriers()));
+
+        return array_map(static fn (GatewayDescription $one): WhoLends => WhoLends::called(key: $one->key), $own);
     }
 
-    public function find(string $gateway): ?GatewayDescription
+    /** @return array<string, WhoLends> with the companies and the banks other gateways carry here, and those somebody decided about before */
+    public function in(MarketCard $market, PlanSettings $decided): array
     {
-        $described = $this->gateways->describe(key: $gateway);
+        $carried = array_filter(
+            array_map(static fn (string $key): WhoLends => WhoLends::called(key: $key), [...$this->payingIn(market: $market), ...array_map(strval(...), array_keys($decided->gateways))]),
+            static fn (WhoLends $who): bool => $who->way !== null,
+        );
 
-        return $described !== null && $this->isOne(gateway: $described) ? $described : null;
+        return $this->all() + array_column($carried, null, 'key');
     }
 
-    /** @return list<string> those a customer of this market can pay with, whatever the amount */
+    public function find(string $key): ?WhoLends
+    {
+        $who = WhoLends::called(key: $key);
+
+        return $who->way !== null ? $who : $this->all()[$key] ?? null;
+    }
+
+    /** @return list<string> those a customer of this market can pay with on the website or in an app, whatever the amount */
     public function payingIn(MarketCard $market): array
     {
-        return $market->companyId === null ? [] : array_column($this->routes->decide(new PaymentContext(
+        if ($market->companyId === null) {
+            return [];
+        }
+
+        return collect(self::CHANNELS)->flatMap(fn (PaymentChannel $channel): array => $this->ways->list(new PaymentContext(
             market: $market->key,
             company: $market->companyId,
             currency: $market->currency,
             amount: null,
-            channel: PaymentChannel::WEB,
-        ))->offers, 'gateway');
+            channel: $channel,
+        ))->offers)->map(static fn (RoutingOffer $offer): string => $offer->name())->unique()->values()->all();
     }
 
     public function demandOf(string $gateway, string $market): ?WidgetDemand
@@ -53,9 +76,9 @@ final readonly class WhoPaysLater
     }
 
     /** Whether the provider says its plans itself. Without that there is only a table on paper. */
-    public function speaksForItself(string $gateway): bool
+    public function speaksForItself(WhoLends $who): bool
     {
-        return $this->sources->of($gateway) !== null;
+        return $who->way !== null || $this->sources->of($who->key) !== null;
     }
 
     private function isOne(GatewayDescription $gateway): bool

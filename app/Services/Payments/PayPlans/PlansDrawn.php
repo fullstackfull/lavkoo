@@ -23,6 +23,7 @@ final readonly class PlansDrawn
         $said = $this->words->of(shown: $shown, withTheSign: true);
         $said['providers'] = array_map(static fn (array $one): array => [
             'key' => $one['key'],
+            'promises' => array_column($one['plans'], 'promise'),
             'widget' => $one['widget'],
             'tab' => view('web-views.partials.pay-plans._tab', ['one' => $one])->render(),
             'plan' => view('web-views.partials.pay-plans._plan', ['one' => $one])->render(),

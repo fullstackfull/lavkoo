@@ -24261,4 +24261,11 @@ return [
 	'payment_programme_valu' => 'valU',
 	'payment_programme_vodafone_cash' => 'Vodafone Cash',
 	'payment_programme_we_pay' => 'WE Pay',
+	'pay_plan_the_company_decides_after_the_order' => 'La empresa decide después del pedido.',
+	'pay_plan_the_company_decides_while_you_pay' => 'La empresa decide mientras pagas.',
+	'pay_plan_line_first_then_alike_and_a_last' => 'Pagas :first hoy, luego :payments de :amount y un último de :last',
+	'pay_plan_see_the_plans_when_you_pay' => 'Verás los planes al pagar',
+	'pay_plan_this_plan_is_another_than_the_one_you_looked_at' => 'Este plan no es el que elegiste antes. Míralo otra vez antes de pagar.',
+	'pay_plan_i_have_seen_the_new_plan' => 'He visto el plan nuevo',
+	'pay_plan_a_bank_and_no_company_that_lends_it_stands_after_them' => 'Con tarjeta de un banco. Va después de las empresas que financian.',
 ];

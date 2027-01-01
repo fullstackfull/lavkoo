@@ -24166,4 +24166,11 @@ return [
 	'payment_programme_valu' => 'ڤاليو',
 	'payment_programme_vodafone_cash' => 'فودافون كاش',
 	'payment_programme_we_pay' => 'وي باي',
+	'pay_plan_the_company_decides_after_the_order' => 'الشركة تقرر بعد الطلب.',
+	'pay_plan_the_company_decides_while_you_pay' => 'الشركة تقرر أثناء الدفع.',
+	'pay_plan_line_first_then_alike_and_a_last' => 'تدفع اليوم :first، ثم :payments، كل دفعة :amount، والأخيرة :last',
+	'pay_plan_see_the_plans_when_you_pay' => 'تعرف على الخطط عند الدفع',
+	'pay_plan_this_plan_is_another_than_the_one_you_looked_at' => 'هذه الخطة تختلف عن التي اخترتها قبل ذلك. راجعها قبل أن تدفع.',
+	'pay_plan_i_have_seen_the_new_plan' => 'اطلعت على الخطة الجديدة',
+	'pay_plan_a_bank_and_no_company_that_lends_it_stands_after_them' => 'ببطاقة بنك. يظهر بعد شركات التقسيط.',
 ];

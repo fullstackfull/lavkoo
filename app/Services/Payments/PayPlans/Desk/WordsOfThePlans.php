@@ -5,8 +5,8 @@ namespace App\Services\Payments\PayPlans\Desk;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Shop;
-use App\Services\Payments\NameOfAGateway;
 use App\Services\Payments\PayPlans\Data\PlanChange;
+use App\Services\Payments\PayPlans\Data\WhoLends;
 
 /** The settings of the plans as a person reads them. Each key stands here whole, so that a word nobody translated is found before. */
 final class WordsOfThePlans
@@ -17,7 +17,7 @@ final class WordsOfThePlans
     public function of(PlanChange $change): array
     {
         return [
-            'what' => $change->gateway === null ? translate('pay_plan_order_of_the_companies') : NameOfAGateway::shown(key: $change->gateway),
+            'what' => $change->gateway === null ? translate('pay_plan_order_of_the_companies') : WhoLends::called(key: $change->gateway)->name(),
             'field' => $change->gateway === null ? '' : self::field(field: $change->field),
             'from' => $this->value(field: $change->field, value: $change->from),
             'to' => $this->value(field: $change->field, value: $change->to),
@@ -83,7 +83,7 @@ final class WordsOfThePlans
     private function value(string $field, mixed $value): string
     {
         return match (true) {
-            $field === 'order' => $value === [] ? translate('pay_plan_as_they_come') : sideBySide(array_map(static fn (string $one): string => NameOfAGateway::shown(key: $one), $value)),
+            $field === 'order' => $value === [] ? translate('pay_plan_as_they_come') : sideBySide(array_map(static fn (string $one): string => WhoLends::called(key: $one)->name(), $value)),
             in_array($field, ['product', 'cart'], true) => match ($value) {
                 true => translate('shown'),
                 false => translate('hidden'),

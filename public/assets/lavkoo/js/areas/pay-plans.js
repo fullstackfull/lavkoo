@@ -1,18 +1,19 @@
 /* What may be paid later under a price. Each <lk-later> asks the server what its own form has chosen and draws the answer; an answer for a choice that was left is thrown away.
    It wakes by being put into the page and sleeps by being taken out, so a part that is drawn again never has two. Pressing a provider starts nothing: it shows its plan and is
-   remembered in this window of the browser as `lk.payLater`. */
+   remembered in this window of the browser as `lk.payLater`, by the name the checkout knows it by; the plan that was looked at is remembered beside it, so that the basket can say
+   when it is another now. */
 (function () {
     "use strict";
 
     if (!window.customElements || customElements.get("lk-later")) return;
 
-    const REMEMBERED = "lk.payLater", LIVES = 60000, PROVIDER_WAITS = 8000, LONGEST_TIMER = 3600000;
+    const REMEMBERED = "lk.payLater", LOOKED_AT = "lk.payLater.plan", LIVES = 60000, PROVIDER_WAITS = 8000, LONGEST_TIMER = 3600000;
     const NOT_ASKED = ["_token", "id", "price", "product_variation_code"];
     const answers = new Map(), scripts = {};
     let widgets = 0;
 
-    const remembered = () => { try { return sessionStorage.getItem(REMEMBERED); } catch { return null; } };
-    const remember = (key) => { try { sessionStorage.setItem(REMEMBERED, key); } catch { /* a browser that keeps nothing forgets it with the page */ } };
+    const remembered = (what = REMEMBERED) => { try { return sessionStorage.getItem(what); } catch { return null; } };
+    const remember = (value, what = REMEMBERED) => { try { value ? sessionStorage.setItem(what, value) : sessionStorage.removeItem(what); } catch { /* a browser that keeps nothing forgets it with the page */ } };
 
     /* A product is read and its answer is kept for a minute. The basket is asked by POST, because its prices are refreshed on the way, and it is never kept: its address says nothing of what is in it. */
     const answerOf = async (address, signal, isSent) => {
@@ -28,23 +29,24 @@
     };
 
     const within = (promise, time) => Promise.race([promise, new Promise((_, late) => setTimeout(() => late(new Error("late")), time))]);
-    const fetched = (src) => scripts[src] = scripts[src] || new Promise((there, gone) => {
-        document.head.append(Object.assign(document.createElement("script"), { src, async: true, onload: there, onerror: () => { delete scripts[src]; gone(new Error("gone")); } }));
+    const fetched = ({ script: src, is_module: isModule, integrity }) => scripts[src] = scripts[src] || new Promise((there, gone) => {
+        const checked = integrity ? { integrity, crossOrigin: "anonymous" } : {};
+        document.head.append(Object.assign(document.createElement("script"), { src, async: true, ...(isModule ? { type: "module" } : {}), ...checked, onload: there, onerror: () => { delete scripts[src]; gone(new Error("gone")); } }));
     });
 
     /* The three ways a provider's own widget stands on a page (App\Enums\Bnpl\WidgetMount). */
     const mounts = {
         async constructor(place, widget) {
-            await fetched(widget.script);
+            await fetched(widget);
             place.id = place.id || `lk-later-widget-${++widgets}`;
-            new window[widget.name]({ selector: `#${place.id}`, ...widget.inputs });
+            new window[widget.name]({ [widget.place_input]: widget.place_is_an_id ? place.id : `#${place.id}`, ...widget.inputs });
         },
         async element(place, widget) {
             if (widget.config_name) window[widget.config_name] = widget.config;
             const element = document.createElement(widget.name);
             Object.entries(widget.inputs).forEach(([name, value]) => element.setAttribute(name, value));
             place.replaceChildren(element);
-            await fetched(widget.script);
+            await fetched(widget);
         },
         script(place, widget) {
             return new Promise((there, gone) => {
@@ -55,7 +57,7 @@
         },
     };
 
-    const made = (html) => { const shell = document.createElement("template"); shell.innerHTML = html.trim(); return shell.content.firstElementChild; };
+    const made = (html) => { const shell = document.createElement("template"); shell.innerHTML = html.trim(); return [...shell.content.children]; };
 
     customElements.define("lk-later", class extends HTMLElement {
         connectedCallback() {
@@ -65,6 +67,8 @@
             this.plans = this.querySelector("[data-later-plans]");
             this.rows = this.querySelector("[data-later-rows]");
             this.more = this.querySelector("[data-later-more]");
+            this.changed = this.querySelector("[data-later-changed]");
+            this.picked = {};
             this.leaving = new AbortController();
             const signal = this.leaving.signal;
             this.addEventListener("click", (event) => this.pressed(event), { signal });
@@ -135,9 +139,9 @@
             const there = this.order.map((key) => this.providers.get(key)).filter(Boolean);
             if (!there.length) return this.awaited.size ? undefined : this.close();
             this.hidden = false;
-            this.names.replaceChildren(...there.map((one) => made(one.tab)));
-            this.plans.replaceChildren(...there.map((one) => made(one.plan)));
-            this.rows.replaceChildren(...there.map((one) => made(one.row)));
+            this.names.replaceChildren(...there.flatMap((one) => made(one.tab)));
+            this.plans.replaceChildren(...there.flatMap((one) => made(one.plan)));
+            this.rows.replaceChildren(...there.flatMap((one) => made(one.row)));
             this.names.hidden = there.length < 2;
             this.classList.toggle("has-several", there.length > 1);
             this.more.hidden = false;
@@ -149,10 +153,32 @@
         show(key) {
             this.shown = key;
             this.names.querySelectorAll("[data-later-key]").forEach((name) => name.setAttribute("aria-pressed", String(name.dataset.laterKey === key)));
-            this.rows.querySelectorAll("[data-later-key]").forEach((row) => row.classList.toggle("is-chosen", row.dataset.laterKey === key));
             this.plans.querySelectorAll("[data-later-key]").forEach((plan) => { plan.hidden = plan.dataset.laterKey !== key; });
+            this.pick(key);
             const one = this.providers.get(key), place = this.plans.querySelector(`[data-later-key="${CSS.escape(key)}"] [data-later-widget]`);
             if (one.widget && place && !place.childNodes.length) this.mount(one, place);
+        }
+
+        /* Of the plans one company has for this price, the one that was looked at last, or its first. */
+        pick(key) {
+            const one = this.providers.get(key), last = remembered(LOOKED_AT), isTheirs = remembered() === key;
+            const found = one.promises.indexOf(isTheirs ? last : "");
+            const at = Math.min(Math.max(this.picked[key] ?? found, 0), Math.max(one.promises.length - 1, 0));
+            const plan = this.plans.querySelector(`[data-later-key="${CSS.escape(key)}"]`);
+            plan.querySelectorAll("[data-later-plan]").forEach((said) => { said.hidden = Number(said.dataset.laterPlan) !== at; });
+            plan.querySelectorAll("[data-later-pick]").forEach((pick) => pick.setAttribute("aria-pressed", String(Number(pick.dataset.laterPick) === at)));
+            this.rows.querySelectorAll("[data-later-key]").forEach((row) => row.classList.toggle("is-chosen", row.dataset.laterKey === key && Number(row.dataset.laterPlan || 0) === at));
+            this.seen = one.promises[at] || "";
+            if (this.changed) this.changed.hidden = !(isTheirs && last && last !== this.seen);
+        }
+
+        /* What a customer pressed is a wish and no consent: it is carried on by name, with the plan they saw. */
+        lookAt(key) {
+            this.chosen = key;
+            this.show(key);
+            remember(key);
+            remember(this.seen, LOOKED_AT);
+            if (this.changed) this.changed.hidden = true;
         }
 
         /* Only the provider that is looked at loads anything of its own. One that does not come leaves the others where they are. */
@@ -166,11 +192,13 @@
 
         pressed(event) {
             const name = event.target.closest("[data-later-names] [data-later-key]");
-            if (name) {
-                this.chosen = name.dataset.laterKey;
-                remember(this.chosen);
-                this.show(this.chosen);
+            if (name) this.lookAt(name.dataset.laterKey);
+            const pick = event.target.closest("[data-later-pick]");
+            if (pick) {
+                this.picked[this.shown] = Number(pick.dataset.laterPick);
+                this.lookAt(this.shown);
             }
+            if (event.target.closest("[data-later-seen]")) this.lookAt(this.shown);
             if (event.target.closest("[data-later-more]")) {
                 const sheet = this.querySelector("dialog");
                 window.lk?.open ? window.lk.open(sheet.id) : sheet.showModal();
@@ -180,6 +208,7 @@
         close() {
             this.hidden = true;
             [this.names, this.plans, this.rows].forEach((part) => part.replaceChildren());
+            if (this.changed) this.changed.hidden = true;
         }
     });
 })();
