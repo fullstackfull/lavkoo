@@ -25,8 +25,14 @@ class AUnitHasOneSenderAmongAllCarriersTest extends EntrustedTestCase
                 (require $migration)->up();
             }
         }
+    }
+
+    /** What these remember of the tables would be false for the next test, which has none of them. */
+    protected function tearDown(): void
+    {
         DirectSchema::flush();
         OtoSchema::flush();
+        parent::tearDown();
     }
 
     public static function others(): array

@@ -18,6 +18,7 @@ use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
 use App\Services\Fulfillment\ProviderRegistry;
 use App\Services\Fulfillment\Providers\Bosta\BostaConnector;
+use App\Services\Fulfillment\Providers\Direct\DirectSchema;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedParcelRequest;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedParcels;
@@ -27,6 +28,7 @@ use App\Services\Fulfillment\Providers\Entrusted\EntrustedService;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedStockBook;
 use App\Services\Fulfillment\Providers\Flextock\FlextockConnector;
 use App\Services\Fulfillment\Providers\Flextock\FlextockPlaces;
+use App\Services\Fulfillment\Providers\Oto\OtoSchema;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -49,6 +51,8 @@ abstract class EntrustedTestCase extends FulfillmentTestCase
         parent::setUp();
 
         EntrustedSchema::flush();
+        DirectSchema::flush();
+        OtoSchema::flush();
         foreach ([...glob(database_path('migrations/2027_02_22_100000_*.php')), ...glob(database_path('migrations/2027_09_12_*.php'))] as $file) {
             (require $file)->up();
         }
