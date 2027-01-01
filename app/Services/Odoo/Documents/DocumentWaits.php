@@ -13,6 +13,8 @@ final class DocumentWaits extends RuntimeException
     public const CURRENCY_NOT_FROZEN = 'currency_not_frozen';
     public const CUSTOMER_NOT_TIED = 'customer_not_tied';
     public const PRODUCT_NOT_TIED = 'product_not_tied';
+    /** The sale is tied to Odoo and this line of it is not: an invoice beside it would leave the sale to be invoiced once more. */
+    public const SALE_LINE_NOT_TIED = 'sale_line_not_tied';
     public const SHIPPING_PRODUCT_NOT_SET = 'shipping_product_not_set';
     public const TAX_NOT_DECIDED = 'tax_not_decided';
     public const TAX_IS_NOT_WHAT_WAS_CHARGED = 'tax_is_not_what_was_charged';

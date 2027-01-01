@@ -98,10 +98,10 @@ class SalesOfTheShop
         // A tax of a marketplace is an amount and never one of our own classes, so it is not known which it is.
         $lines = $mapping->lines->filter(static fn (ExternalOrderLine $line): bool => $line->activeQuantity() > 0)->sortBy('id')->flatMap(static function (ExternalOrderLine $line): array {
             $share = static fn (?string $amount): Money => Money::of($amount ?? '0')->times($line->activeQuantity())->dividedBy(max(1, $line->quantity));
-            $goods = new SaleLine(kind: SaleLine::GOODS, quantity: $line->activeQuantity(), unitPrice: Money::of((string) ($line->unit_price ?? '0')), taxes: null, productId: $line->product_id, variant: (string) $line->variant_key, of: (string) $line->id);
+            $goods = new SaleLine(kind: SaleLine::GOODS, key: (string) $line->id, quantity: $line->activeQuantity(), unitPrice: Money::of((string) ($line->unit_price ?? '0')), taxes: null, productId: $line->product_id, variant: (string) $line->variant_key);
             $discount = $share($line->discount_total);
 
-            return $discount->isZero() ? [$goods] : [$goods, new SaleLine(kind: SaleLine::DISCOUNT, quantity: 1, unitPrice: $discount->negated(), taxes: null)];
+            return $discount->isZero() ? [$goods] : [$goods, new SaleLine(kind: SaleLine::DISCOUNT, key: SaleLine::DISCOUNT . '-' . $line->id, quantity: 1, unitPrice: $discount->negated(), taxes: null)];
         })->values()->all();
         $shipping = Money::of((string) ($mapping->shipping_total ?? '0'));
 
@@ -109,7 +109,7 @@ class SalesOfTheShop
             ref: Refs::channelOrder(id: $mappingId),
             kind: SaleOfTheShop::OF_A_MARKETPLACE,
             number: $mapping->external_order_id,
-            lines: $shipping->isZero() ? $lines : [...$lines, new SaleLine(kind: SaleLine::SHIPPING, quantity: 1, unitPrice: $shipping, taxes: null)],
+            lines: $shipping->isZero() ? $lines : [...$lines, new SaleLine(kind: SaleLine::SHIPPING, key: SaleLine::SHIPPING, quantity: 1, unitPrice: $shipping, taxes: null)],
             total: Money::of((string) ($mapping->order_total ?? '0')),
             currency: $mapping->currency ?? null,
             customerId: null,
@@ -143,7 +143,7 @@ class SalesOfTheShop
             $group = json_encode($taxesOfIt);
             $price = Money::of((string) $detail->price);
             $discount = Money::of((string) ($detail->discount ?? 0));
-            $lines[] = new SaleLine(kind: SaleLine::GOODS, quantity: (int) $detail->qty, unitPrice: $price, taxes: $taxesOfIt, productId: (int) $detail->product_id, variant: (string) $detail->variant, of: (string) $detail->id);
+            $lines[] = new SaleLine(kind: SaleLine::GOODS, key: (string) $detail->id, quantity: (int) $detail->qty, unitPrice: $price, taxes: $taxesOfIt, productId: (int) $detail->product_id, variant: (string) $detail->variant, name: self::nameOf($detail));
             $net[$group] = ($net[$group] ?? Money::zero())->plus($price->times((int) $detail->qty)->minus($discount));
             $off[$group] = ($off[$group] ?? Money::zero())->plus($discount);
         }
@@ -160,21 +160,28 @@ class SalesOfTheShop
         }
         foreach ($off as $group => $amount) {
             if (!$amount->isZero()) {
-                $lines[] = new SaleLine(kind: SaleLine::DISCOUNT, quantity: 1, unitPrice: $amount->negated(), taxes: json_decode($group, true));
+                $lines[] = new SaleLine(kind: SaleLine::DISCOUNT, key: SaleLine::DISCOUNT . '-' . (array_search($group, array_keys($off), true) + 1), quantity: 1, unitPrice: $amount->negated(), taxes: json_decode($group, true));
             }
         }
 
         $shipping = Money::of((string) ($order->shipping_cost ?? 0))->minus($isOffTheGoods ? 0 : $extra);
         if (!$shipping->isZero()) {
-            $lines[] = new SaleLine(kind: SaleLine::SHIPPING, quantity: 1, unitPrice: $shipping, taxes: $taxes->ofShipping());
+            $lines[] = new SaleLine(kind: SaleLine::SHIPPING, key: SaleLine::SHIPPING, quantity: 1, unitPrice: $shipping, taxes: $taxes->ofShipping());
         }
         // Taken off after the tax was worked out, so there is none on it.
         $invited = Money::of((string) ($order->refer_and_earn_discount ?? 0));
         if (!$invited->isZero()) {
-            $lines[] = new SaleLine(kind: SaleLine::DISCOUNT, quantity: 1, unitPrice: $invited->negated(), taxes: []);
+            $lines[] = new SaleLine(kind: SaleLine::DISCOUNT, key: SaleLine::DISCOUNT . '-invited', quantity: 1, unitPrice: $invited->negated(), taxes: []);
         }
 
         return $lines;
+    }
+
+    private static function nameOf(object $detail): ?string
+    {
+        $name = json_decode((string) ($detail->product_details ?? ''), associative: true)['name'] ?? null;
+
+        return is_string($name) && trim($name) !== '' ? trim($name) : null;
     }
 
     private function currencyOfThePlatform(): ?string

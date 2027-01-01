@@ -27,6 +27,7 @@ use App\Services\Odoo\Channels\Statements\StatementBook;
 use App\Services\Odoo\Channels\Statements\StatementReader;
 use App\Services\Odoo\Channels\Statements\StatementsFromTheInterface;
 use App\Services\Odoo\Channels\Statements\StatementTemplates;
+use App\Services\Odoo\Channels\Statements\WhatAFileNeeds;
 use App\Services\Odoo\Channels\WhereASettlementStands;
 use App\Services\OperationalCosts\Support\Money;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -36,7 +37,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
-/** What marketplaces, gateways and carriers owe: their statements, what they announced to pay, and what the bank shows of it. It compares and writes down; it pays nobody. */
+/** What marketplaces, gateways and carriers owe: their statements, what they announced to pay, and what the bank shows of it. It compares and writes down; it pays nobody. */use Symfony\Component\HttpFoundation\StreamedResponse;
+
 class SettlementController extends Controller
 {
     private const A_PAGE = 50;
@@ -100,6 +102,27 @@ class SettlementController extends Controller
             'waiting' => $interface->waiting($source),
             'bankAccounts' => ChannelBankAccount::query()->where('currency', '!=', '')->orderBy('name')->get()->where('legal_entity_id', $source->legal_entity_id),
         ]);
+    }
+
+    /** What the file must hold, for a person to hand to the support of the channel. */
+    public function needs(string $source, WhatAFileNeeds $needs, StatementTemplates $templates): View
+    {
+        $source = $this->sourceOf($source);
+
+        return view('admin-views.odoo.channels.needs', ['source' => $source, 'template' => $templates->of($source->template)] + $needs->of($source));
+    }
+
+    public function example(string $source, WhatAFileNeeds $needs): StreamedResponse
+    {
+        $source = $this->sourceOf($source);
+        $rows = $needs->example($source);
+
+        return response()->streamDownload(static function () use ($rows): void {
+            $sheet = fopen('php://output', 'wb');
+            foreach ($rows as $row) {
+                fputcsv($sheet, $row, escape: '');
+            }
+        }, $source->template . '-example.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function change(Request $request, string $source, SourcesOfStatements $sources): RedirectResponse

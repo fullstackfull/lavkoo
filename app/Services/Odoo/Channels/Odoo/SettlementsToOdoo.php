@@ -12,6 +12,7 @@ use App\Services\Odoo\Channels\SourceKind;
 use App\Services\Odoo\Channels\Statements\FeesForTheCosts;
 use App\Services\Odoo\Channels\Statements\StatementBook;
 use App\Services\Odoo\Contracts\DeclaresOdooWrites;
+use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Contracts\ReadsOdoo;
@@ -58,6 +59,11 @@ final class SettlementsToOdoo implements DeclaresOdooWrites, TellsOdoo
         if ($statement === null) {
             return;
         }
+        // A person tied the bill they had written by hand, or ours is there already.
+        $of = new LocalRef(type: 'channel_settlement', id: (string) $statement->id);
+        if ($this->container->make(LinkBook::class)->remoteOf(scope: $scope, local: $of, model: DraftBillOfFees::MODEL) !== null) {
+            return;
+        }
         $this->holdUnless($this->switches->keepsStatements(), 'settlements_are_switched_off');
         if ($this->goesByTheCosts($statement)) {
             return;
@@ -80,7 +86,6 @@ final class SettlementsToOdoo implements DeclaresOdooWrites, TellsOdoo
         }
         $this->holdUnless($currency !== null, 'settlement_currency_not_in_odoo');
 
-        $of = new LocalRef(type: 'channel_settlement', id: (string) $statement->id);
         yield new DraftBillOfFees(
             of: $of, company: $scope->companyId, partner: $partner, journal: $journal, currency: $currency, currencyCode: $statement->currency, reference: $statement->number,
             mark: $this->container->make(NamesReferences::class)->referenceOf(scope: $scope, local: $of),

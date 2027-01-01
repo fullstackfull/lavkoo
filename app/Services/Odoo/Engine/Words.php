@@ -40,7 +40,7 @@ class Words
             'already_tied' => translate('why_odoo_one_of_the_two_is_tied_already'),
             'not_found_in_odoo' => translate('why_odoo_it_was_not_found_there'),
             'employee_lost_the_right' => translate('why_odoo_the_employee_lost_the_right'),
-            'part_failed', 'operation_not_declared', 'field_not_allowed', 'nobody_tells_it' => translate('why_odoo_the_program_failed'),
+            'part_failed', 'operation_not_declared', 'field_not_allowed', 'nobody_tells_it', 'same_version_other_values', 'proof_not_named' => translate('why_odoo_the_program_failed'),
             'another_run_sends_it' => translate('why_odoo_another_run_does_it'),
             'never_read', 'never_written' => translate('why_odoo_it_was_never_tried'),
             'scope_exists' => translate('why_odoo_the_stream_is_there_already'),

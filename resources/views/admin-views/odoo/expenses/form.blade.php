@@ -1,6 +1,5 @@
 @extends('layouts.admin.app')
 
-@use('App\Enums\Expenses\ExpenseCategory')
 @use('App\Enums\Expenses\ExpenseDocument')
 @use('App\Enums\Expenses\ExpenseNature')
 @use('App\Models\ShopExpense')
@@ -58,7 +57,7 @@
                     </div>
                     <div class="k-fields">
                         <x-k.field :label="translate('expense_category')" for="category" required :error="$errors->first('category')">
-                            <select class="k-select" id="category" name="category" required><option value="">{{ translate('choose') }}</option>@foreach (ExpenseCategory::cases() as $category)<option value="{{ $category->value }}" @selected($said('category') === $category->value)>{{ $category->label() }}</option>@endforeach</select>
+                            <select class="k-select" id="category" name="category" required><option value="">{{ translate('choose') }}</option>@foreach ($categories as $category)<option value="{{ $category->value }}" @selected($said('category') === $category->value)>{{ $category->label() }}</option>@endforeach</select>
                         </x-k.field>
                         <x-k.field :label="translate('what_it_is_to_the_books')" for="nature" :help="translate('what_it_is_to_the_books_help')">
                             <select class="k-select" id="nature" name="nature">@foreach (ExpenseNature::cases() as $nature)<option value="{{ $nature->value }}" @selected($said('nature', 'running') === $nature->value)>{{ $nature->label() }}</option>@endforeach</select>

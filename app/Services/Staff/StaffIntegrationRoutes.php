@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\Accounting\OdooTaxReportController;
 use App\Http\Controllers\Admin\Accounting\OdooTaxRuleController;
 use App\Http\Controllers\Admin\Accounting\OdooTaxSourcesController;
 use App\Http\Controllers\Admin\Accounting\OdooTaxWhoController;
+use App\Http\Controllers\Admin\Odoo\Documents\OdooDocumentController;
 use App\Http\Controllers\Admin\Odoo\StockAndOrders\SaleSettingsController;
 use App\Http\Controllers\Admin\Odoo\StockAndOrders\SetAsideController;
 use App\Http\Controllers\Admin\Odoo\StockAndOrders\ShelfController;
@@ -332,6 +333,12 @@ final class StaffIntegrationRoutes
             'choose' => ['odoo_scope.input:scope', 'odoo_question.route:question'],
             'lookAgain' => ['odoo_scope.input:scope', 'odoo_question.route:question'],
         ],
+        // A document is judged by the company it was written for; the list is narrowed where its model is read.
+        OdooDocumentController::class => [
+            'index' => ['list'],
+            'askAgain' => ['odoo_document.route:document'],
+            'copy' => ['odoo_document.route:document'],
+        ],
         // A tax file belongs to a company and a rule to the company of its row; a proposal of the register belongs to none and is taken over for a company that is named.
         // Who sells and who pays is answered for a country. Bringing the register in writes the proposals of every country, and a seller is of no one country.
         OdooTaxFileController::class => [
@@ -478,6 +485,7 @@ final class StaffIntegrationRoutes
             'company' => self::marketOfACompany(companyId: $id[0]),
             'odoo_mapping' => self::companyOfARow(table: 'odoo_account_mappings', rowId: $id[0]),
             'odoo_posting' => self::companyOfARow(table: 'odoo_posting_queue', rowId: $id[0]),
+            'odoo_document' => self::companyOfARow(table: 'odoo_documents', rowId: $id[0]),
             'odoo_scope' => self::companyOfARow(table: 'odoo_scopes', rowId: $id[0]),
             'odoo_tax_rule' => self::companyOfARow(table: 'odoo_tax_rules', rowId: $id[0]),
             'odoo_question' => self::companyOfARow(table: 'odoo_scopes', rowId: (int) TradeQuestion::whereKey($id[0])->value('scope_id')),

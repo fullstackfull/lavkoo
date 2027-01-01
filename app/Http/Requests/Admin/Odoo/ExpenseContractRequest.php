@@ -23,7 +23,7 @@ class ExpenseContractRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:191'],
             'country' => ['required', Rule::in(app(ExpenseAccess::class)->countriesOf(admin: $this->user('admin')))],
-            'category' => ['required', Rule::enum(ExpenseCategory::class)],
+            'category' => ['required', Rule::enum(ExpenseCategory::class)->except([ExpenseCategory::Payroll])],
             'supplier_id' => ['nullable', 'integer', 'min:1'],
             'party_name' => ['nullable', 'string', 'max:191', 'required_without:supplier_id'],
             'currency' => ['nullable', 'string', 'size:3', 'alpha'],

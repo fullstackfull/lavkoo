@@ -22,6 +22,7 @@ use App\Services\Odoo\StockAndOrders\Support\StepsDeclared;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Tests\Feature\Odoo\StockAndOrders\Support\NamesTheLinesOfASale;
 use Tests\Feature\Odoo\StockAndOrders\Support\TellsOfOrders;
 use Tests\Support\BuildsReturnDumpTables;
 use Tests\TestCase;
@@ -35,6 +36,7 @@ use Tests\TestCase;
 class OnARealOdooTest extends TestCase
 {
     use BuildsReturnDumpTables;
+    use NamesTheLinesOfASale;
     use TellsOfOrders;
 
     /** @var array<string, mixed> */
@@ -140,6 +142,41 @@ class OnARealOdooTest extends TestCase
         $this->assertSame(10, $this->inTheStore());
     }
 
+    public function test_two_lines_alike_an_added_and_a_cancelled_one_keep_their_own_line_there(): void
+    {
+        $this->twoAlikeAnAddedAndACancelledLine();
+    }
+
+    public function test_the_lines_of_a_sale_sent_before_they_had_names_are_tied_later_without_a_second_sale(): void
+    {
+        $this->linesSentBeforeTheyHadNamesAreTiedLater();
+    }
+
+    public function test_two_lines_alike_sent_before_they_had_names_wait_for_a_person_who_names_them(): void
+    {
+        $this->twoAlikeSentBeforeTheyHadNamesWaitForAPerson();
+    }
+
+    public function test_an_invoice_on_the_lines_stands_on_the_sale_and_leaves_nothing_to_invoice(): void
+    {
+        $this->theInvoiceStandsOnTheSale();
+    }
+
+    protected function person(string $model, string $method, array $ids = [], array $values = []): mixed
+    {
+        return $this->there($model, $method, match ($method) { 'create' => [$values], 'write' => [$ids, $values], default => [$ids] }, mayAnswerNothing: !in_array($method, ['create', 'write'], true));
+    }
+
+    protected function seenByAPerson(string $model, array $domain, array $fields): array
+    {
+        return $this->there($model, 'search_read', [$domain], ['fields' => $fields, 'order' => 'id']);
+    }
+
+    protected function whereItIs(): array
+    {
+        return $this->lab;
+    }
+
     private function connect(): void
     {
         $isNew = $this->lab['release'] === '19.0';
@@ -154,8 +191,7 @@ class OnARealOdooTest extends TestCase
         foreach ([OdooDomain::Fulfilment, OdooDomain::Returns] as $domain) {
             $this->setOdooPolicy($this->scope, $domain, SyncDirection::Both, ['operations' => [StepsDeclared::SEND_DELIVERY, StepsDeclared::RECEIVE_RETURN]]);
         }
-        $fee = $this->lab['products']['shipping'];
-        $this->salesPolicy([SalePolicy::CONFIRM_WHEN => SalePolicy::PLACED, SalePolicy::CANCEL_CONFIRMED => SalePolicy::CANCEL, SalePolicy::WAREHOUSE => $this->lab['warehouses']['gulf'], SalePolicy::DISCOUNT_PRODUCT => $fee, SalePolicy::SHIPPING_PRODUCT => $fee]);
+        $this->salesPolicy([SalePolicy::CONFIRM_WHEN => SalePolicy::PLACED, SalePolicy::CANCEL_CONFIRMED => SalePolicy::CANCEL] + $this->settingsOfTheSale());
         app(LinkBook::class)->tie($this->scope, Refs::customer(id: self::CUSTOMER), new RemoteRef(model: Refs::PARTNER, id: $this->lab['partners']['customer']));
         app(LinkBook::class)->tie($this->scope, Refs::tax(id: self::TAX), new RemoteRef(model: Refs::TAX, id: $this->lab['taxes']['gulf.sale.excluded']));
     }
@@ -182,12 +218,6 @@ class OnARealOdooTest extends TestCase
             'remote_location_id' => $this->shelf, 'remote_unfit_location_id' => $this->damaged, 'remote_delivery_type_id' => $warehouse['out_type_id'][0], 'remote_receipt_type_id' => $warehouse['in_type_id'][0],
             'remote_customer_location_id' => $this->there('stock.location', 'search', [[['usage', '=', 'customer']]], ['limit' => 1])[0],
         ];
-    }
-
-    /** 2.500, less 0.200 and 0.110, is 2.190; ten in a hundred is 0.219; the delivery 1.000. @return array{order: array<string, mixed>, line: array<string, mixed>} */
-    private function saleOfTheLab(): array
-    {
-        return ['order' => ['order_amount' => '3.409', 'discount_amount' => '0.110', 'total_tax_amount' => '0.219'], 'line' => ['tax' => '0.219']];
     }
 
     /** @return array<string, mixed> */

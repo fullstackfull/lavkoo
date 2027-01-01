@@ -20,6 +20,7 @@ use App\Services\Odoo\Trade\Prices\HearsPriceRules;
 use App\Services\Odoo\Trade\Prices\HearsSalesPrices;
 use App\Services\Odoo\Trade\Prices\TellsPrices;
 use App\Services\Odoo\Trade\RecordsTradeEvents;
+use App\Services\Odoo\Trade\TradeFinancialEvents;
 use App\Services\Odoo\Trade\TradeWrites;
 use App\User;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,7 @@ class TradeServiceProvider extends ServiceProvider
         $this->app->tag(self::HEARS, 'odoo.hears');
         $this->app->tag(self::TELLS, 'odoo.tells');
         $this->app->tag([TradeWrites::class], 'odoo.writes');
+        $this->app->tag([TradeFinancialEvents::class], 'odoo.financial_events');
     }
 
     public function boot(): void

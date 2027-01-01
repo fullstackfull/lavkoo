@@ -16,6 +16,7 @@
                 <x-k.button variant="primary" icon="plus" data-k-make>{{ translate('add_a_source') }}</x-k.button>
             </x-slot:actions>
         </x-k.page-header>
+        @include('admin-views.odoo.engine._menu')
 
         <x-k.maker :open="$errors->any()">
             <form class="k-pane k-sheet k-settle__new" method="POST" action="{{ route('admin.accounting.odoo.settlements.open') }}">

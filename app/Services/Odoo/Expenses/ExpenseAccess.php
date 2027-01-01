@@ -3,6 +3,7 @@
 namespace App\Services\Odoo\Expenses;
 
 use App\Enums\Expenses\ExpenseAbility;
+use App\Enums\Expenses\ExpenseCategory;
 use App\Exceptions\ExpenseRefusedException;
 use App\Models\Admin;
 use App\Models\ShopExpense;
@@ -72,10 +73,13 @@ final readonly class ExpenseAccess
         return config('gcc.storefronts.enabled') ? StorefrontCountry::served() : [HomeCountry::code()];
     }
 
-    /** @return Builder<ShopExpense> what this employee may see: all of their companies', or only what they wrote or are to be repaid */
+    /** @return Builder<ShopExpense> what this employee may see: all of their companies', or only what they wrote or are to be repaid. What was paid to employees only the roles named for it see. */
     public function visibleTo(Admin $admin): Builder
     {
         $expenses = ShopExpense::query()->whereIn('country', $this->countriesOf(admin: $admin));
+        if (!$this->may(admin: $admin, ability: ExpenseAbility::Payroll)) {
+            $expenses->where('category', '!=', ExpenseCategory::Payroll->value);
+        }
         if ($this->seesAll(admin: $admin)) {
             return $expenses;
         }

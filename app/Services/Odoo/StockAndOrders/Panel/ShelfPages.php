@@ -29,7 +29,7 @@ class ShelfPages
     public function scopes(): Collection
     {
         return OdooScopeRow::query()->orderBy('id')->get()->mapWithKeys(static fn (OdooScopeRow $row): array => [
-            $row->id => implode(' · ', array_filter([$row->company_name ?: '#' . $row->company_id, $row->storefront_country, $row->channel])),
+            $row->id => sideBySide([$row->company_name ?: '#' . $row->company_id, $row->storefront_country, $row->channel]),
         ]);
     }
 

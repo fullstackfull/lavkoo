@@ -1,6 +1,5 @@
 @extends('layouts.admin.app')
 
-@use('App\Enums\Expenses\ExpenseCategory')
 @use('App\Models\ShopExpense')
 @use('App\Services\Storefront\StorefrontChoice')
 
@@ -45,7 +44,7 @@
             </div>
 
             <fieldset class="k-exp-kinds"><legend>{{ translate('what_was_it_for') }}</legend>
-                @foreach (ExpenseCategory::cases() as $category)
+                @foreach ($categories as $category)
                     <label><input type="radio" name="category" value="{{ $category->value }}" required @checked(old('category') === $category->value)><span><x-k.icon :name="$category->icon()" :size="20" />{{ $category->label() }}</span></label>
                 @endforeach
             </fieldset>

@@ -8,7 +8,7 @@ use App\Services\OperationalCosts\Support\Money;
 /** A sale of Odoo read into what an order of ours needs, once nothing about it is in doubt. */
 final readonly class OrderThatBeganInOdoo
 {
-    /** @param list<array{product: int, variant: string, units: int, price: Money, tax: Money}> $lines without tax, by the unit */
+    /** @param list<array{there: int, product: int, variant: string, units: int, price: Money, tax: Money}> $lines without tax, by the unit */
     public function __construct(
         public string $number,
         public int $customerId,

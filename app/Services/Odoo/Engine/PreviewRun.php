@@ -4,9 +4,7 @@ namespace App\Services\Odoo\Engine;
 
 use App\Enums\Odoo\OdooDomain;
 use App\Models\Odoo\OdooPolicy;
-use App\Services\Odoo\Contracts\HearsOdoo;
 use App\Services\Odoo\Data\OdooScope;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Facades\DB;
 
 /** Says what a first import would make, change, refuse and leave to a person. Whatever a part writes on the way is taken back. */
@@ -14,21 +12,25 @@ class PreviewRun
 {
     private const EXAMPLES = 10;
 
-    public function __construct(private readonly Container $container, private readonly Reader $reader, private readonly Trail $trail)
+    public function __construct(private readonly Hearers $hearers, private readonly Reader $reader, private readonly Trail $trail)
     {
     }
 
     /**
-     * @return array{is_whole: bool, read: int, results: array<string, int>, examples: array<string, list<string>>} examples as `model,id`
+     * @return array{is_whole: bool, read: int, results: array<string, int>, examples: array<string, list<string>>, not_there: list<string>} examples as `model,id`; the models
+     *     that this release of Odoo has not, of which therefore nothing was looked at
      * @throws OdooStoppedHere
      */
     public function run(OdooScope $scope, OdooDomain $domain, int $seconds = 50): array
     {
         $until = now()->addSeconds($seconds);
-        $found = ['is_whole' => true, 'read' => 0, 'results' => [], 'examples' => []];
-        foreach ($this->container->tagged(HearingRun::HEARERS) as $hearer) {
-            /** @var HearsOdoo $hearer */
+        $found = ['is_whole' => true, 'read' => 0, 'results' => [], 'examples' => [], 'not_there' => []];
+        foreach ($this->hearers->all() as $hearer) {
             if ($hearer->domain() !== $domain) {
+                continue;
+            }
+            if (!$this->reader->has($scope, $hearer->model())) {
+                $found['not_there'] = array_values(array_unique([...$found['not_there'], $hearer->model()]));
                 continue;
             }
             foreach ($this->reader->all($scope, $hearer->model(), $hearer->where($scope), $hearer->fields($scope)) as $record) {
