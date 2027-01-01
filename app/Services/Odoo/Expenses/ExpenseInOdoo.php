@@ -11,6 +11,7 @@ use App\Models\ShopExpenseLine;
 use App\Models\ShopExpensePaper;
 use App\Models\ShopExpenseShare;
 use App\Services\Odoo\Contracts\LinkBook;
+use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Data\LocalRef;
@@ -41,7 +42,37 @@ final readonly class ExpenseInOdoo
         private ReadsOdoo $odoo,
         private ExpenseMoney $money,
         private ExpensePapers $papers,
+        private NamesReferences $references,
     ) {
+    }
+
+    /** What the document in Odoo carries, so that it is found there again. */
+    public function markOf(OdooScope $scope, int|string $expenseId): string
+    {
+        return $this->references->referenceOf(scope: $scope, local: new LocalRef(type: self::LOCAL, id: (string) $expenseId));
+    }
+
+    /** The number of the expense a mark of this scope names; null for anything else. */
+    public function expenseOf(OdooScope $scope, mixed $mark): ?int
+    {
+        $text = is_string($mark) ? trim(strip_tags($mark)) : '';
+        $number = preg_match('/(\d+)$/', $text, $found) === 1 ? (int) $found[1] : 0;
+
+        return $number > 0 && $this->markOf(scope: $scope, expenseId: $number) === $text ? $number : null;
+    }
+
+    /** What every mark of this scope begins with. */
+    public function beginningOfMarks(OdooScope $scope): string
+    {
+        return substr($this->markOf(scope: $scope, expenseId: 0), 0, -1);
+    }
+
+    /** The sum the document has in Odoo; null when it is not there. */
+    public function totalThere(OdooScope $scope, RemoteRef $document): ?Money
+    {
+        $there = $this->odoo->one(scope: $scope, ref: $document, fields: ['amount_total']);
+
+        return $there === null ? null : Money::of((string) $there->values['amount_total']);
     }
 
     public static function refOf(ShopExpense $expense): LocalRef
@@ -81,7 +112,7 @@ final readonly class ExpenseInOdoo
             'res_id' => $document->id,
             'datas' => base64_encode($contents),
             'mimetype' => $paper->mime,
-            'description' => $scope->installation . '/expense_paper/' . $paper->id,
+            'description' => $this->references->referenceOf(scope: $scope, local: new LocalRef(type: self::LOCAL_PAPER, id: (string) $paper->id)),
         ]);
     }
 
@@ -116,7 +147,7 @@ final readonly class ExpenseInOdoo
             'invoice_date_due' => $expense->due_on?->toDateString(),
             'ref' => $expense->document_number ?? $expense->name(),
             'payment_reference' => $expense->settlement_reference,
-            'invoice_origin' => ExpenseWrite::mark(scope: $scope, expenseId: $expense->id),
+            'invoice_origin' => $this->markOf(scope: $scope, expenseId: $expense->id),
             'invoice_line_ids' => array_map(static fn (array $line): array => [0, 0, $line], $this->linesOf(scope: $scope, expense: $expense)),
         ], static fn (mixed $value): bool => $value !== null), total: (string) $expense->total);
     }
@@ -146,7 +177,7 @@ final readonly class ExpenseInOdoo
             'account_id' => $this->accountOf(scope: $scope, expense: $expense),
             'tax_ids' => [[6, 0, $this->taxesOf(scope: $scope, expense: $expense)]],
             'analytic_distribution' => $distribution === [] ? null : $distribution,
-            'description' => ExpenseWrite::mark(scope: $scope, expenseId: $expense->id),
+            'description' => $this->markOf(scope: $scope, expenseId: $expense->id),
             // Odoo 17 knows no vendor on it.
             'vendor_id' => $partner !== null && $this->odoo->has(scope: $scope, model: CreateEmployeeExpense::MODEL, fields: ['vendor_id']) ? $partner->id : null,
         ], static fn (mixed $value): bool => $value !== null));

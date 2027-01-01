@@ -17,6 +17,7 @@ use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Expenses\Writes\CreateSupplierBill;
 use App\Services\Odoo\Expenses\Writes\ExpenseWrite;
 use App\Services\OperationalCosts\Support\Money;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
 /** The expenses as the shop has them, as their other papers have them and as Odoo has them. What only Odoo has comes as a row with nothing of the shop beside it. */
@@ -46,8 +47,12 @@ final readonly class ExpenseRows implements GivesRowsToMatch
         if (!$this->settings->isOn(switch: ExpenseSettings::ENTRY)) {
             return;
         }
-        $expenses = $this->ofTheShop(scope: $scope)->whereDate('issued_on', '>=', $period->from)->whereDate('issued_on', '<=', $period->until);
+        $given = [];
+        $isWithin = static fn (string $column): Closure => static fn (Builder $query): Builder => $query->whereDate($column, '>=', $period->from)->whereDate($column, '<=', $period->until);
+        $expenses = $this->ofTheShop(scope: $scope)->where(static fn (Builder $query): Builder => $query->where($isWithin('issued_on'))
+            ->orWhereHas('payments', $isWithin('paid_on'))->orWhereHas('evidence', $isWithin('issued_on')));
         foreach ($expenses->with(['payments', 'evidence'])->lazyById() as $expense) {
+            $given[$expense->id] = false;
             yield from $this->ofTheExpense(expense: $expense);
         }
         foreach ([[$this->bills, 'invoice_date'], [$this->claims, 'date']] as [$reader, $day]) {
@@ -56,8 +61,19 @@ final readonly class ExpenseRows implements GivesRowsToMatch
             }
             $where = [...$reader->where(scope: $scope), [$day, '>=', $period->from], [$day, '<=', $period->until]];
             foreach ($this->odoo->all(scope: $scope, model: $reader->model(), where: $where, fields: $reader->fields(scope: $scope)) as $record) {
-                yield $this->ofOdoo(scope: $scope, record: $record);
+                $row = $this->ofOdoo(scope: $scope, record: $record);
+                yield $row;
+                $id = (int) $row->local?->id;
+                if ($id !== 0 && !isset($given[$id])) {
+                    $expense = $this->ofTheShop(scope: $scope)->with(['payments', 'evidence'])->find($id);
+                    yield from $expense === null ? [] : $this->ofTheExpense(expense: $expense);
+                }
+                $given[$id] = true;
             }
+        }
+        // An event is given whole: the document in Odoo may carry a day outside the period.
+        foreach (array_keys($given, false, true) as $id) {
+            yield from $this->ofOdooFor(scope: $scope, local: new LocalRef(type: ExpenseInOdoo::LOCAL, id: (string) $id));
         }
     }
 
@@ -68,8 +84,14 @@ final readonly class ExpenseRows implements GivesRowsToMatch
             return;
         }
         yield from $this->ofTheExpense(expense: $expense);
+        yield from $this->ofOdooFor(scope: $scope, local: ExpenseInOdoo::refOf(expense: $expense));
+    }
+
+    /** @return iterable<MatchingRow> the documents in Odoo that are tied to it */
+    private function ofOdooFor(OdooScope $scope, LocalRef $local): iterable
+    {
         foreach ([$this->bills, $this->claims] as $reader) {
-            $remote = $this->links->remoteOf(scope: $scope, local: ExpenseInOdoo::refOf(expense: $expense), model: $reader->model());
+            $remote = $this->links->remoteOf(scope: $scope, local: $local, model: $reader->model());
             $record = $remote === null ? null : $this->odoo->one(scope: $scope, ref: $remote, fields: $reader->fields(scope: $scope));
             if ($record !== null) {
                 yield $this->ofOdoo(scope: $scope, record: $record);

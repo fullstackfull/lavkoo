@@ -33,7 +33,7 @@ final readonly class HearsBills extends TakesFromOdoo
             ['company_id', '=', $scope->companyId],
             ['move_type', 'in', ['in_invoice', 'in_refund', 'in_receipt']],
             ...($journals === [] ? [] : ['|', ['journal_id', 'in', $journals]]),
-            ['invoice_origin', '=like', $scope->installation . '/expense/%'],
+            ['invoice_origin', '=like', $this->inOdoo->beginningOfMarks(scope: $scope) . '%'],
         ];
     }
 

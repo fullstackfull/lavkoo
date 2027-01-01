@@ -16233,4 +16233,5 @@ return [
 	'whose_money_was_it' => 'টাকা কার ছিল?',
 	'write_the_paper_down' => 'কাগজ লিখে রাখুন',
 	'zero_takes_the_budget_away' => 'শূন্য দিলে বাজেট সরে যায়',
+	'expense_odoo_did_not_answer' => 'Odoo উত্তর দেয়নি। একটু পরে আবার চেষ্টা করুন।',
 ];

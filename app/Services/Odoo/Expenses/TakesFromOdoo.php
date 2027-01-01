@@ -40,6 +40,7 @@ abstract readonly class TakesFromOdoo implements HearsOdoo
         protected ReadsOdoo $odoo,
         protected ExpenseBook $book,
         protected ExpenseHistory $history,
+        protected ExpenseInOdoo $inOdoo,
     ) {
     }
 
@@ -82,7 +83,7 @@ abstract readonly class TakesFromOdoo implements HearsOdoo
             return InboundResult::OutOfScope;
         }
         $local = $this->links->localOf(scope: $scope, remote: $record->ref, type: ExpenseInOdoo::LOCAL);
-        $expense = ShopExpense::query()->lockForUpdate()->find((int) ($local?->id ?? ExpenseWrite::expenseOf(scope: $scope, mark: $this->markOn(record: $record))));
+        $expense = ShopExpense::query()->lockForUpdate()->find((int) ($local?->id ?? $this->inOdoo->expenseOf(scope: $scope, mark: $this->markOn(record: $record))));
         if ($expense !== null) {
             return $this->bringUpToDate(scope: $scope, record: $record, expense: $expense, isTied: $local !== null, isReal: $isReal);
         }

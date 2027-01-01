@@ -26886,4 +26886,5 @@ return [
 	'whose_money_was_it' => 'Whose money was it?',
 	'write_the_paper_down' => 'Write the paper down',
 	'zero_takes_the_budget_away' => 'Zero takes the budget away',
+	'expense_odoo_did_not_answer' => 'Odoo did not answer. Try again in a little while.',
 ];

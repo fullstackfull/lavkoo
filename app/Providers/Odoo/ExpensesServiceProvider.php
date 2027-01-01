@@ -18,6 +18,7 @@ class ExpensesServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->tag([TellsExpenses::class], 'odoo.tells');
+        $this->app->tag([TellsExpenses::class], 'odoo.writes');
         $this->app->tag([HearsBills::class, HearsEmployeeExpenses::class], 'odoo.hears');
         $this->app->tag([ExpenseEvents::class], 'odoo.financial_events');
         $this->app->tag([ExpenseRows::class], 'odoo.matching');

@@ -11,25 +11,12 @@ use App\Services\Odoo\Data\RemoteRef;
 use App\Services\OperationalCosts\Support\Money;
 use InvalidArgumentException;
 
-/** What the writes of an expense share. The reference that finds an earlier attempt names this shop and the expense, so number 100 of two shops is never one thing. */
+/** What the writes of an expense share. */
 abstract readonly class ExpenseWrite implements OdooWrite
 {
     /** @param array<string, mixed> $values */
     public function __construct(protected OdooScope $scope, protected LocalRef $local, protected array $values)
     {
-    }
-
-    public static function mark(OdooScope $scope, int|string $expenseId): string
-    {
-        return $scope->installation . '/expense/' . $expenseId;
-    }
-
-    /** The number of the expense a mark of this shop names; null for anything else. */
-    public static function expenseOf(OdooScope $scope, mixed $mark): ?int
-    {
-        $pattern = '~^' . preg_quote($scope->installation . '/expense/', '~') . '(\d+)$~';
-
-        return is_string($mark) && preg_match($pattern, trim(strip_tags($mark)), $found) === 1 ? (int) $found[1] : null;
     }
 
     public function domain(): OdooDomain

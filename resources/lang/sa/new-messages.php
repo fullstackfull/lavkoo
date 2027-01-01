@@ -24359,4 +24359,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'whose_money_was_it' => 'من مال من دُفع؟',
 	'write_the_paper_down' => 'تسجيل الورقة',
 	'zero_takes_the_budget_away' => 'الصفر يلغي الميزانية',
+	'expense_odoo_did_not_answer' => 'لم يجب أودو الآن. حاول بعد قليل.',
 ];

@@ -23411,4 +23411,5 @@ return [
 	'whose_money_was_it' => '¿De quién era el dinero?',
 	'write_the_paper_down' => 'Registrar el documento',
 	'zero_takes_the_budget_away' => 'Cero elimina el presupuesto',
+	'expense_odoo_did_not_answer' => 'Odoo no respondió. Inténtalo de nuevo en un momento.',
 ];

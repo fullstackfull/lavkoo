@@ -15,9 +15,11 @@ use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Contracts\Scopes;
 use App\Services\Odoo\Contracts\ShopOutbox;
+use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Engine\OdooStoppedHere;
 use App\Services\Odoo\Expenses\Writes\CreateSupplierBill;
 use App\Services\Odoo\Expenses\Writes\ExpenseWrite;
 use App\Services\OperationalCosts\Support\Money;
@@ -57,11 +59,16 @@ final readonly class ExpenseSending
         $this->access->mustBeAllowed(admin: $admin, ability: ExpenseAbility::Send, country: $expense->country);
         $scope = $this->scopeOf(expense: $expense, event: TellsExpenses::SEND);
         $ref = new RemoteRef(model: CreateSupplierBill::MODEL, id: $moveId);
-        $there = $this->container->make(ReadsOdoo::class)->one(scope: $scope, ref: $ref, fields: ['company_id', 'currency_id', 'amount_total', 'amount_residual', 'state', 'payment_state']);
         $inOdoo = $this->container->make(ExpenseInOdoo::class);
+        try {
+            $there = $this->container->make(ReadsOdoo::class)->one(scope: $scope, ref: $ref, fields: ['company_id', 'currency_id', 'amount_total', 'amount_residual', 'state', 'payment_state']);
+            $currency = $inOdoo->currencyId(scope: $scope, code: $expense->currency);
+        } catch (OdooStoppedHere) {
+            throw new ExpenseRefusedException(reason: 'expense_odoo_did_not_answer');
+        }
         if ($there === null
             || ExpenseWrite::idOf($there->values['company_id'] ?? null) !== $scope->companyId
-            || ExpenseWrite::idOf($there->values['currency_id'] ?? null) !== $inOdoo->currencyId(scope: $scope, code: $expense->currency)
+            || ExpenseWrite::idOf($there->values['currency_id'] ?? null) !== $currency
             || !Money::of((string) ($there->values['amount_total'] ?? 0))->equals((string) $expense->total)) {
             throw new ExpenseRefusedException(reason: 'expense_odoo_that_is_another_document');
         }
@@ -101,8 +108,9 @@ final readonly class ExpenseSending
                 }
                 $locked->forceFill(['posting_state' => PostingState::Waiting])->save();
             }
-            $this->container->make(ShopOutbox::class)->record(event: $this->eventOf(expense: $locked, name: $event));
-            $this->history->tell(expense: $locked, what: $event === TellsExpenses::SEND ? 'asked_to_send' : 'asked_to_post', admin: $admin);
+            $asked = $event === TellsExpenses::SEND ? 'asked_to_send' : 'asked_to_post';
+            $this->history->tell(expense: $locked, what: $asked, admin: $admin);
+            $this->container->make(ShopOutbox::class)->record(event: $this->eventOf(expense: $locked, name: $event, admin: $admin, time: $locked->moments()->where('what', $asked)->count()));
         });
     }
 
@@ -119,21 +127,26 @@ final readonly class ExpenseSending
             throw new ExpenseRefusedException(reason: 'expense_odoo_is_not_connected');
         }
         $scope = $this->container->make(Scopes::class)->of(event: $this->eventOf(expense: $expense, name: $event));
-        if ($scope === null || !$this->container->make(PolicyBook::class)->direction(scope: $scope, domain: OdooDomain::Expenses)->writes()) {
+        $policies = $this->container->make(PolicyBook::class);
+        $startsOn = $scope === null ? null : $policies->startsOn(scope: $scope, domain: OdooDomain::Expenses);
+        // Before its first day the outbox keeps nothing, and the expense would wait for good.
+        if ($startsOn === null || $startsOn > today()->toDateString() || !$policies->direction(scope: $scope, domain: OdooDomain::Expenses)->writes()) {
             throw new ExpenseRefusedException(reason: 'expense_odoo_no_place_for_this_company');
         }
 
         return $scope;
     }
 
-    private function eventOf(ShopExpense $expense, string $name): ShopEvent
+    /** The outbox keeps an event of one version once. What was held back and is asked for again is another event, so the version says for which time it is asked. */
+    private function eventOf(ShopExpense $expense, string $name, ?Admin $admin = null, int $time = 1): ShopEvent
     {
         return new ShopEvent(
             domain: OdooDomain::Expenses,
             name: $name,
-            of: ExpenseInOdoo::refOf(expense: $expense),
+            of: new LocalRef(type: ExpenseInOdoo::LOCAL, id: (string) $expense->id, version: $expense->version . '.' . $time),
             orderedBy: 'expense:' . $expense->id,
             storefrontCountry: $expense->country,
+            facts: $admin === null ? [] : [TellsExpenses::ASKED_BY => $admin->id],
         );
     }
 

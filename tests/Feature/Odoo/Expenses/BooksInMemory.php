@@ -6,6 +6,7 @@ use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
 use App\Enums\Odoo\WriteResult;
 use App\Services\Odoo\Contracts\LinkBook;
+use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Contracts\OdooWrite;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Contracts\ReadsOdoo;
@@ -22,9 +23,9 @@ use App\Services\Odoo\Data\WriteAnswer;
 use Illuminate\Contracts\Container\Container;
 
 /** A few tables of an Odoo and the engine around them, in memory: enough to see what the expenses ask for, and to lose an answer on purpose. */
-final class BooksInMemory implements LinkBook, PolicyBook, ReadsOdoo, Scopes, ShopOutbox, WritesToOdoo
+final class BooksInMemory implements LinkBook, NamesReferences, PolicyBook, ReadsOdoo, Scopes, ShopOutbox, WritesToOdoo
 {
-    private const CONTRACTS = [LinkBook::class, PolicyBook::class, ReadsOdoo::class, Scopes::class, ShopOutbox::class, WritesToOdoo::class];
+    private const CONTRACTS = [LinkBook::class, NamesReferences::class, PolicyBook::class, ReadsOdoo::class, Scopes::class, ShopOutbox::class, WritesToOdoo::class];
 
     /** @var array<string, array<int, array<string, mixed>>> */
     public array $records = ['res.currency' => [1 => ['name' => 'SAR'], 2 => ['name' => 'KWD'], 3 => ['name' => 'USD']], 'account.move' => [], 'hr.expense' => [], 'ir.attachment' => []];
@@ -103,6 +104,11 @@ final class BooksInMemory implements LinkBook, PolicyBook, ReadsOdoo, Scopes, Sh
         $this->tie(scope: $scope, local: $write->of(), remote: $ref);
 
         return new WriteAnswer(result: WriteResult::Done, ref: $ref);
+    }
+
+    public function referenceOf(OdooScope $scope, LocalRef $local, int $longest = 64, bool $withVersion = false): string
+    {
+        return strtoupper("T-{$scope->id}-{$local->type}-{$local->id}");
     }
 
     public function record(ShopEvent $event): void
