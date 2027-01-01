@@ -49,6 +49,16 @@ final class FromTheCodeOfFibToTheMoneyTest extends FibTestCase
         $this->assertStands(PaymentState::WAITING, $attempt);
     }
 
+    public function test_the_page_of_a_payment_outside_the_shop_draws_it_without_a_page_of_its_own(): void
+    {
+        $attempt = $this->shown();
+
+        $this->comesBack($attempt)->assertOk()
+            ->assertSee(SimulatedFib::QR, escape: false)
+            ->assertSee('S3LE-NZ2S-ZNGF')
+            ->assertSee('https://personal.stage.first-iraqi-bank.co/?link=' . $attempt->providerReference, escape: false);
+    }
+
     public function test_opened_ten_times_it_is_the_same_code_and_no_other_is_made(): void
     {
         $attempt = $this->shown();

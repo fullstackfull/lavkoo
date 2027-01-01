@@ -70857,6 +70857,114 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `paymob_number_of_this_way_is_not_the_one_on_the_account` | الرقم المكتوب هنا لطريقة الدفع هذه يختلف عن الرقم الموجود في حساب Paymob. |
 | `resources/lang/sa/new-messages.php` | `paymob_does_not_have_this_way_at_this_account` | لا تقدّم Paymob طريقة الدفع هذه في منطقة هذا الحساب. |
 | `resources/lang/sa/new-messages.php` | `paymob_page_would_show_a_way_this_shop_closed` | ستعرض صفحة Paymob طريقة دفع أغلقها هذا المتجر. افتح طرق الدفع واحدة واحدة بدلًا من الصفحة. |
+| `resources/lang/ae/new-messages.php` | `fastpay_address_of_the_service` | عنوان الخدمة |
+| `resources/lang/ae/new-messages.php` | `fastpay_check_address_is_not_theirs` | هذا ليس عنوان https تابعًا لـ FastPay |
+| `resources/lang/ae/new-messages.php` | `fastpay_check_address_of_another_environment` | هذا العنوان للبيئة الأخرى: للتجربة عنوان وللدفع الحقيقي عنوان آخر |
+| `resources/lang/ae/new-messages.php` | `fastpay_check_another_merchant` | رقم المتجر يختلف عن الرقم الذي فُتح به هذا الحساب |
+| `resources/lang/ae/new-messages.php` | `fastpay_check_keys_missing` | رقم المتجر أو كلمة مروره غير مكتوب |
+| `resources/lang/ae/new-messages.php` | `fastpay_check_keys_refused` | رفض FastPay رقم المتجر أو كلمة مروره. انسخهما من جديد |
+| `resources/lang/ae/new-messages.php` | `fastpay_check_no_answer` | لم يرد FastPay. حاول مرة أخرى بعد قليل |
+| `resources/lang/ae/new-messages.php` | `fastpay_check_passed_the_first_payment_proves_the_rest` | قبل FastPay رقم المتجر وكلمة مروره. وأول دفعة تثبت الباقي. |
+| `resources/lang/ae/new-messages.php` | `fastpay_gives_it_with_the_store_password` | يعطيك إياه FastPay مع كلمة مرور المتجر |
+| `resources/lang/ae/new-messages.php` | `fastpay_limits_in_words` | بالدينار العراقي فقط، ومن دون كسور. يُعاد مال الدفعة من هنا مرة واحدة، كله أو جزء منه، وما بعد ذلك يتم من لوحة FastPay. |
+| `resources/lang/ae/new-messages.php` | `fastpay_names_one_address_for_trying_and_one_for_real` | اكتب العنوان المذكور في عقدك مع FastPay. عنوان التجربة غير عنوان الدفع الحقيقي |
+| `resources/lang/ae/new-messages.php` | `fastpay_refund_secret_key` | المفتاح السري لإعادة المال |
+| `resources/lang/ae/new-messages.php` | `fastpay_refund_secret_key_stands_in_store_details_without_it_nothing_is_given_back` | تجده في Store Details في لوحة التاجر لدى FastPay. من دونه لا يُعاد أي مبلغ من هنا |
+| `resources/lang/ae/new-messages.php` | `fastpay_store_id` | رقم المتجر (Store ID) |
+| `resources/lang/ae/new-messages.php` | `fastpay_store_password` | كلمة مرور المتجر |
+| `resources/lang/ae/new-messages.php` | `fastpay_store_password_stays_on_the_server` | تبقى على الخادم، ولا تصل إلى التطبيق أو المتصفح أبدًا |
+| `resources/lang/ae/new-messages.php` | `fib` | المصرف العراقي الأول (FIB) |
+| `resources/lang/ae/new-messages.php` | `fib_address_is_needed_for_real_payments_alone` | يلزم للدفع الحقيقي فقط: اكتب العنوان المذكور في عقدك مع المصرف. وللتجربة اتركه فارغًا |
+| `resources/lang/ae/new-messages.php` | `fib_address_of_the_service` | عنوان الخدمة |
+| `resources/lang/ae/new-messages.php` | `fib_check_address_is_not_theirs` | هذا ليس عنوان https تابعًا للمصرف العراقي الأول |
+| `resources/lang/ae/new-messages.php` | `fib_check_address_missing` | اكتب عنوان الخدمة للدفع الحقيقي |
+| `resources/lang/ae/new-messages.php` | `fib_check_address_of_another_environment` | هذا العنوان للبيئة الأخرى: للتجربة عنوان وللدفع الحقيقي عنوان آخر |
+| `resources/lang/ae/new-messages.php` | `fib_check_another_merchant` | معرّف العميل يختلف عن الذي فُتح به هذا الحساب |
+| `resources/lang/ae/new-messages.php` | `fib_check_keys_missing` | معرّف العميل أو المفتاح السري غير مكتوب |
+| `resources/lang/ae/new-messages.php` | `fib_check_keys_refused` | رفض المصرف معرّف العميل أو المفتاح السري. انسخهما من جديد |
+| `resources/lang/ae/new-messages.php` | `fib_check_no_answer` | لم يرد المصرف. حاول مرة أخرى بعد قليل |
+| `resources/lang/ae/new-messages.php` | `fib_check_passed_the_first_payment_proves_the_rest` | قبل المصرف المفاتيح. وأول دفعة تثبت الباقي. |
+| `resources/lang/ae/new-messages.php` | `fib_check_refundable_for_is_no_length_of_time` | مدة إعادة الدفعة مكتوبة بشكل خاطئ. اكتبها مثل P7D أو PT48H |
+| `resources/lang/ae/new-messages.php` | `fib_client_id` | معرّف العميل (Client ID) |
+| `resources/lang/ae/new-messages.php` | `fib_client_secret` | المفتاح السري (Client secret) |
+| `resources/lang/ae/new-messages.php` | `fib_client_secret_stays_on_the_server` | يبقى على الخادم، ولا يصل إلى التطبيق أو المتصفح أبدًا |
+| `resources/lang/ae/new-messages.php` | `fib_gives_it_with_the_client_secret` | يعطيك إياه المصرف مع المفتاح السري |
+| `resources/lang/ae/new-messages.php` | `fib_limits_in_words` | بالدينار العراقي فقط، ومن دون كسور. تُعاد الدفعة كاملة، وفقط إذا كان عقدك مع المصرف يسمح بذلك. |
+| `resources/lang/ae/new-messages.php` | `fib_refundable_for` | المدة التي يمكن فيها إعادة الدفعة |
+| `resources/lang/ae/new-messages.php` | `fib_refundable_for_is_written_as_the_contract_says` | كما في عقدك: P7D تعني سبعة أيام، وPT48H تعني 48 ساعة. يُبلَّغ المصرف بها عند إنشاء الدفعة، فالدفعة التي أُنشئت من دونها لا يمكن إعادتها من هنا |
+| `resources/lang/ae/new-messages.php` | `programme_fib` | المصرف العراقي الأول (FIB) |
+| `resources/lang/ks/new-messages.php` | `fastpay_address_of_the_service` | عنوان الخدمة |
+| `resources/lang/ks/new-messages.php` | `fastpay_check_address_is_not_theirs` | هذا ليس عنوان https تابعًا لـ FastPay |
+| `resources/lang/ks/new-messages.php` | `fastpay_check_address_of_another_environment` | هذا العنوان للبيئة الأخرى: للتجربة عنوان وللدفع الحقيقي عنوان آخر |
+| `resources/lang/ks/new-messages.php` | `fastpay_check_another_merchant` | رقم المتجر يختلف عن الرقم الذي فُتح به هذا الحساب |
+| `resources/lang/ks/new-messages.php` | `fastpay_check_keys_missing` | رقم المتجر أو كلمة مروره غير مكتوب |
+| `resources/lang/ks/new-messages.php` | `fastpay_check_keys_refused` | رفض FastPay رقم المتجر أو كلمة مروره. انسخهما من جديد |
+| `resources/lang/ks/new-messages.php` | `fastpay_check_no_answer` | لم يرد FastPay. حاول مرة أخرى بعد قليل |
+| `resources/lang/ks/new-messages.php` | `fastpay_check_passed_the_first_payment_proves_the_rest` | قبل FastPay رقم المتجر وكلمة مروره. وأول دفعة تثبت الباقي. |
+| `resources/lang/ks/new-messages.php` | `fastpay_gives_it_with_the_store_password` | يعطيك إياه FastPay مع كلمة مرور المتجر |
+| `resources/lang/ks/new-messages.php` | `fastpay_limits_in_words` | بالدينار العراقي فقط، ومن دون كسور. يُعاد مال الدفعة من هنا مرة واحدة، كله أو جزء منه، وما بعد ذلك يتم من لوحة FastPay. |
+| `resources/lang/ks/new-messages.php` | `fastpay_names_one_address_for_trying_and_one_for_real` | اكتب العنوان المذكور في عقدك مع FastPay. عنوان التجربة غير عنوان الدفع الحقيقي |
+| `resources/lang/ks/new-messages.php` | `fastpay_refund_secret_key` | المفتاح السري لإعادة المال |
+| `resources/lang/ks/new-messages.php` | `fastpay_refund_secret_key_stands_in_store_details_without_it_nothing_is_given_back` | تجده في Store Details في لوحة التاجر لدى FastPay. من دونه لا يُعاد أي مبلغ من هنا |
+| `resources/lang/ks/new-messages.php` | `fastpay_store_id` | رقم المتجر (Store ID) |
+| `resources/lang/ks/new-messages.php` | `fastpay_store_password` | كلمة مرور المتجر |
+| `resources/lang/ks/new-messages.php` | `fastpay_store_password_stays_on_the_server` | تبقى على الخادم، ولا تصل إلى التطبيق أو المتصفح أبدًا |
+| `resources/lang/ks/new-messages.php` | `fib` | المصرف العراقي الأول (FIB) |
+| `resources/lang/ks/new-messages.php` | `fib_address_is_needed_for_real_payments_alone` | يلزم للدفع الحقيقي فقط: اكتب العنوان المذكور في عقدك مع المصرف. وللتجربة اتركه فارغًا |
+| `resources/lang/ks/new-messages.php` | `fib_address_of_the_service` | عنوان الخدمة |
+| `resources/lang/ks/new-messages.php` | `fib_check_address_is_not_theirs` | هذا ليس عنوان https تابعًا للمصرف العراقي الأول |
+| `resources/lang/ks/new-messages.php` | `fib_check_address_missing` | اكتب عنوان الخدمة للدفع الحقيقي |
+| `resources/lang/ks/new-messages.php` | `fib_check_address_of_another_environment` | هذا العنوان للبيئة الأخرى: للتجربة عنوان وللدفع الحقيقي عنوان آخر |
+| `resources/lang/ks/new-messages.php` | `fib_check_another_merchant` | معرّف العميل يختلف عن الذي فُتح به هذا الحساب |
+| `resources/lang/ks/new-messages.php` | `fib_check_keys_missing` | معرّف العميل أو المفتاح السري غير مكتوب |
+| `resources/lang/ks/new-messages.php` | `fib_check_keys_refused` | رفض المصرف معرّف العميل أو المفتاح السري. انسخهما من جديد |
+| `resources/lang/ks/new-messages.php` | `fib_check_no_answer` | لم يرد المصرف. حاول مرة أخرى بعد قليل |
+| `resources/lang/ks/new-messages.php` | `fib_check_passed_the_first_payment_proves_the_rest` | قبل المصرف المفاتيح. وأول دفعة تثبت الباقي. |
+| `resources/lang/ks/new-messages.php` | `fib_check_refundable_for_is_no_length_of_time` | مدة إعادة الدفعة مكتوبة بشكل خاطئ. اكتبها مثل P7D أو PT48H |
+| `resources/lang/ks/new-messages.php` | `fib_client_id` | معرّف العميل (Client ID) |
+| `resources/lang/ks/new-messages.php` | `fib_client_secret` | المفتاح السري (Client secret) |
+| `resources/lang/ks/new-messages.php` | `fib_client_secret_stays_on_the_server` | يبقى على الخادم، ولا يصل إلى التطبيق أو المتصفح أبدًا |
+| `resources/lang/ks/new-messages.php` | `fib_gives_it_with_the_client_secret` | يعطيك إياه المصرف مع المفتاح السري |
+| `resources/lang/ks/new-messages.php` | `fib_limits_in_words` | بالدينار العراقي فقط، ومن دون كسور. تُعاد الدفعة كاملة، وفقط إذا كان عقدك مع المصرف يسمح بذلك. |
+| `resources/lang/ks/new-messages.php` | `fib_refundable_for` | المدة التي يمكن فيها إعادة الدفعة |
+| `resources/lang/ks/new-messages.php` | `fib_refundable_for_is_written_as_the_contract_says` | كما في عقدك: P7D تعني سبعة أيام، وPT48H تعني 48 ساعة. يُبلَّغ المصرف بها عند إنشاء الدفعة، فالدفعة التي أُنشئت من دونها لا يمكن إعادتها من هنا |
+| `resources/lang/ks/new-messages.php` | `programme_fib` | المصرف العراقي الأول (FIB) |
+| `resources/lang/sa/new-messages.php` | `fastpay_address_of_the_service` | عنوان الخدمة |
+| `resources/lang/sa/new-messages.php` | `fastpay_check_address_is_not_theirs` | هذا ليس عنوان https تابعًا لـ FastPay |
+| `resources/lang/sa/new-messages.php` | `fastpay_check_address_of_another_environment` | هذا العنوان للبيئة الأخرى: للتجربة عنوان وللدفع الحقيقي عنوان آخر |
+| `resources/lang/sa/new-messages.php` | `fastpay_check_another_merchant` | رقم المتجر يختلف عن الرقم الذي فُتح به هذا الحساب |
+| `resources/lang/sa/new-messages.php` | `fastpay_check_keys_missing` | رقم المتجر أو كلمة مروره غير مكتوب |
+| `resources/lang/sa/new-messages.php` | `fastpay_check_keys_refused` | رفض FastPay رقم المتجر أو كلمة مروره. انسخهما من جديد |
+| `resources/lang/sa/new-messages.php` | `fastpay_check_no_answer` | لم يرد FastPay. حاول مرة أخرى بعد قليل |
+| `resources/lang/sa/new-messages.php` | `fastpay_check_passed_the_first_payment_proves_the_rest` | قبل FastPay رقم المتجر وكلمة مروره. وأول دفعة تثبت الباقي. |
+| `resources/lang/sa/new-messages.php` | `fastpay_gives_it_with_the_store_password` | يعطيك إياه FastPay مع كلمة مرور المتجر |
+| `resources/lang/sa/new-messages.php` | `fastpay_limits_in_words` | بالدينار العراقي فقط، ومن دون كسور. يُعاد مال الدفعة من هنا مرة واحدة، كله أو جزء منه، وما بعد ذلك يتم من لوحة FastPay. |
+| `resources/lang/sa/new-messages.php` | `fastpay_names_one_address_for_trying_and_one_for_real` | اكتب العنوان المذكور في عقدك مع FastPay. عنوان التجربة غير عنوان الدفع الحقيقي |
+| `resources/lang/sa/new-messages.php` | `fastpay_refund_secret_key` | المفتاح السري لإعادة المال |
+| `resources/lang/sa/new-messages.php` | `fastpay_refund_secret_key_stands_in_store_details_without_it_nothing_is_given_back` | تجده في Store Details في لوحة التاجر لدى FastPay. من دونه لا يُعاد أي مبلغ من هنا |
+| `resources/lang/sa/new-messages.php` | `fastpay_store_id` | رقم المتجر (Store ID) |
+| `resources/lang/sa/new-messages.php` | `fastpay_store_password` | كلمة مرور المتجر |
+| `resources/lang/sa/new-messages.php` | `fastpay_store_password_stays_on_the_server` | تبقى على الخادم، ولا تصل إلى التطبيق أو المتصفح أبدًا |
+| `resources/lang/sa/new-messages.php` | `fib` | المصرف العراقي الأول (FIB) |
+| `resources/lang/sa/new-messages.php` | `fib_address_is_needed_for_real_payments_alone` | يلزم للدفع الحقيقي فقط: اكتب العنوان المذكور في عقدك مع المصرف. وللتجربة اتركه فارغًا |
+| `resources/lang/sa/new-messages.php` | `fib_address_of_the_service` | عنوان الخدمة |
+| `resources/lang/sa/new-messages.php` | `fib_check_address_is_not_theirs` | هذا ليس عنوان https تابعًا للمصرف العراقي الأول |
+| `resources/lang/sa/new-messages.php` | `fib_check_address_missing` | اكتب عنوان الخدمة للدفع الحقيقي |
+| `resources/lang/sa/new-messages.php` | `fib_check_address_of_another_environment` | هذا العنوان للبيئة الأخرى: للتجربة عنوان وللدفع الحقيقي عنوان آخر |
+| `resources/lang/sa/new-messages.php` | `fib_check_another_merchant` | معرّف العميل يختلف عن الذي فُتح به هذا الحساب |
+| `resources/lang/sa/new-messages.php` | `fib_check_keys_missing` | معرّف العميل أو المفتاح السري غير مكتوب |
+| `resources/lang/sa/new-messages.php` | `fib_check_keys_refused` | رفض المصرف معرّف العميل أو المفتاح السري. انسخهما من جديد |
+| `resources/lang/sa/new-messages.php` | `fib_check_no_answer` | لم يرد المصرف. حاول مرة أخرى بعد قليل |
+| `resources/lang/sa/new-messages.php` | `fib_check_passed_the_first_payment_proves_the_rest` | قبل المصرف المفاتيح. وأول دفعة تثبت الباقي. |
+| `resources/lang/sa/new-messages.php` | `fib_check_refundable_for_is_no_length_of_time` | مدة إعادة الدفعة مكتوبة بشكل خاطئ. اكتبها مثل P7D أو PT48H |
+| `resources/lang/sa/new-messages.php` | `fib_client_id` | معرّف العميل (Client ID) |
+| `resources/lang/sa/new-messages.php` | `fib_client_secret` | المفتاح السري (Client secret) |
+| `resources/lang/sa/new-messages.php` | `fib_client_secret_stays_on_the_server` | يبقى على الخادم، ولا يصل إلى التطبيق أو المتصفح أبدًا |
+| `resources/lang/sa/new-messages.php` | `fib_gives_it_with_the_client_secret` | يعطيك إياه المصرف مع المفتاح السري |
+| `resources/lang/sa/new-messages.php` | `fib_limits_in_words` | بالدينار العراقي فقط، ومن دون كسور. تُعاد الدفعة كاملة، وفقط إذا كان عقدك مع المصرف يسمح بذلك. |
+| `resources/lang/sa/new-messages.php` | `fib_refundable_for` | المدة التي يمكن فيها إعادة الدفعة |
+| `resources/lang/sa/new-messages.php` | `fib_refundable_for_is_written_as_the_contract_says` | كما في عقدك: P7D تعني سبعة أيام، وPT48H تعني 48 ساعة. يُبلَّغ المصرف بها عند إنشاء الدفعة، فالدفعة التي أُنشئت من دونها لا يمكن إعادتها من هنا |
+| `resources/lang/sa/new-messages.php` | `programme_fib` | المصرف العراقي الأول (FIB) |
 
 ## The Flutter apps
 
