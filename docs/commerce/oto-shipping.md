@@ -8,7 +8,9 @@ The connector `oto`: a shop hands a parcel to OTO, and OTO hands it to the deliv
 |---|---|
 | Simulator (`tests/Support/Fulfillment/OtoSimulator.php`) | built |
 | Accounts, tokens, switches, abilities, the client | built · passed on the simulator |
-| Cities, coverage, prices, sending, returns, notifications, the panel | next |
+| Cities, coverage, prices, choosing, sending, cancelling, labels | built · passed on the simulator |
+| Notifications, the sweep behind them, returns, replacements | built · passed on the simulator |
+| The panel | next |
 
 **First step for whoever goes on:** `tests/Feature/Fulfillment/Oto/OtoTestCase.php` opens a shop with the simulator; `OtoClient::ask()` is the one door out.
 
@@ -53,7 +55,64 @@ Read on 2027-01-01 at `docs.tryoto.com` (the whole text, `llms-full.txt`) and `s
 
 **Not read:** priority rules and automation, the guide of statuses, the kinds of services, the list of covered countries, delivery estimation, updating a pick-up place.
 
+## How a parcel goes out
+
+1. `OtoParcels::plan()` gives a preview: units, weight, city in OTO's own words, cash, the offers with their cost and, for each carrier left out, why. Nothing is written at OTO.
+2. `OtoParcels::make()` keeps the chosen offer, its price and its units. No unit of an order lies in two parcels.
+3. The release of the standing engine sends it: `createOrder`, then `createShipment`; or, where the account says so, both in the one `createOrder`. A parcel remembers its way and never changes it.
+4. An answer that was lost is looked for with `orderDetails` before anything is asked again. Not proved means `reconcile_pending`, and a person may say it was not made.
+5. A price that went up between choosing and sending holds the parcel for a person. The customer is never charged for it.
+
+An order paid by card, Tabby, Tamara or any later payment carries no cash. An order another courier, a supplier or a sales channel holds is refused, and so is a sale at the till.
+
+## Cities
+
+`getCities` gives no id, so a place gets an identity of ours, made from OTO's words, and OTO is always answered in those words. Listed, delivered to and collected from are three columns. A city that leaves the list is marked and not deleted, and a list that was cut off marks nothing. `OtoPlaces` is tagged `geography.carriers` for "Matching". Coverage is asked only with the point of the address itself.
+
+## Notifications
+
+Address: `POST /api/fulfillment-webhooks/oto/{public key of the account}/{orderStatus|shipmentError|newOrders|walletTransaction}`.
+
+Believed: the order number, the status and the time of `orderStatus` and `walletTransaction`, because the signature covers them. Everything else is asked of OTO. `shipmentError` is a reason to ask, and `newOrders` never makes a sale. A message more than 5 minutes ahead is refused; one older than 24 hours is a reason to ask and no more. Each is kept once. `fulfillment:poll` takes up what was not worked on.
+
+**For "OTO stock and money":** rows of `oto_notifications` with `kind = walletTransaction` and `outcome = for_the_money` are yours. The amount is not kept, because the signature does not cover it.
+
+## Returns
+
+`OtoReturns::ask()` brings some or all units of a delivered parcel back. It changes no stock, writes no credit note and gives no money back. A replacement is a new parcel that names the one it replaces and collects no cash.
+
+## Lines proposed for lists kept by hand
+
+These guards are red until the owner of each list agrees.
+
+`docs/gcc/table-ownership.json`, under `tables`:
+
+```json
+"oto_accounts": {"scope": "provider_account", "by": "its own id; `country` names the country it is the account of"},
+"oto_account_bindings": {"scope": "derived", "by": "oto_account_id -> oto_accounts"},
+"oto_places": {"scope": "provider_account", "by": "oto_account_id"},
+"oto_pickup_places": {"scope": "provider_account", "by": "oto_account_id"},
+"oto_parcels": {"scope": "derived", "by": "order_id -> orders"},
+"oto_parcel_units": {"scope": "derived", "by": "order_id -> orders"},
+"oto_quotes": {"scope": "provider_account", "by": "oto_account_id"},
+"oto_choice_rules": {"scope": "provider_account", "by": "oto_account_id"},
+"oto_goods_kinds": {"scope": "global", "why": "what a category holds, such as perfume, is the same in every country"},
+"oto_goods_limits": {"scope": "provider_account", "by": "oto_account_id"},
+"oto_notifications": {"scope": "provider_account", "by": "oto_account_id"},
+"oto_returns": {"scope": "derived", "by": "order_id -> orders"},
+"oto_return_units": {"scope": "derived", "by": "oto_return_id -> oto_returns"}
+```
+
+`ExternalWriteGuardTest`: six writes (`oto_create_order`, `oto_create_shipment`, `oto_update_order`, `oto_cancel_order`, `oto_cancel_shipment`, `oto_create_return`), the sign-in `oto_refresh_token`, the reads of `oto_*` that OTO documents as POST, and the client scanned through `OtoOperation`.
+
+`ASaudiShipmentTravelsAsItDidTest`, the recorded `both are asked about`: 23 -> 24. The round that asks for statuses looks once whether the shop has an account of OTO. No request differs.
+
 ## Decisions
+
+- OTO is asked about open parcels inside the standing `fulfillment:poll`, not by a command of its own.
+- The telephone is sent with its country code. OTO's sample shows a national number and states no rule, so this is the first thing to look at on a trial account.
+- A price is used for 30 minutes unless the account says otherwise, since OTO gives no validity.
+- A carrier takes perfume, sprays, liquids or cosmetics only after somebody confirmed it for that carrier.
 
 - OTO carries the shop's own goods and supplies none, so `supplies_goods` is off in its configuration and no product form, list or report offers it.
 - Its accounts have a book of their own (`KeepsItsOwnAccounts`); the other two carriers keep theirs where they were.

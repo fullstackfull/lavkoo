@@ -63,6 +63,7 @@ final class WholeShop
     private const WORDS_WITH_A_MEANING = [
         'order_fulfillments.status' => 'delivered', 'provider_fulfillments.status' => 'delivered', 'provider_fulfillments.provider' => 'delivery_syria',
         'sellers.app_language' => 'en', 'payment_follow_ups.payment_id' => 'a-payment-that-waits-for-a-person',
+        'oto_accounts.country' => 'SA', 'oto_places.country' => 'SA', 'oto_parcels.origin_country' => 'SA', 'oto_parcels.destination_country' => 'SA', 'oto_goods_kinds.category_id' => 1,
     ];
 
     private const MOMENTS_TO_COME = '/(end|expire|expires|until|valid_to|release|due)/';
@@ -278,8 +279,8 @@ final class WholeShop
             'order_details_id', 'order_detail_id', 'refund_request_id', 'order_discount_share_id' => $stranger ? 2 : 1,
             'delivery_man_id' => $stranger ? self::OTHER_RIDER_ID : self::RIDER_ID,
             'settlement_id' => $owner === self::OTHER_SHOP ? 2 : 1,
-            'product_work_id', 'batch_id', 'order_fulfillment_id' => $stranger || $owner === self::OTHER_SHOP ? 2 : 1,
-            'admin_id', 'admin_role_id', 'supplier_id', 'warehouse_id' => 1,
+            'product_work_id', 'batch_id', 'order_fulfillment_id', 'provider_fulfillment_id' => $stranger || $owner === self::OTHER_SHOP ? 2 : 1,
+            'admin_id', 'admin_role_id', 'supplier_id', 'warehouse_id', 'oto_account_id', 'oto_return_id' => 1,
             default => null,
         };
     }

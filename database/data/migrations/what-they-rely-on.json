@@ -2954,5 +2954,24 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_04_100100_create_the_parcels_of_oto": {
+        "creates": [
+            "oto_places",
+            "oto_pickup_places",
+            "oto_parcels",
+            "oto_parcel_units",
+            "oto_quotes",
+            "oto_choice_rules",
+            "oto_goods_kinds",
+            "oto_goods_limits",
+            "oto_notifications",
+            "oto_returns",
+            "oto_return_units"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

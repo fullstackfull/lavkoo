@@ -7,6 +7,7 @@ use App\Jobs\Fulfillment\DispatchProviderFulfillment;
 use App\Jobs\Fulfillment\ProcessProviderEvent;
 use App\Jobs\Fulfillment\ReconcileProviderFulfillment;
 use App\Jobs\Fulfillment\RouteOrderFulfillment;
+use App\Jobs\Fulfillment\WorkOnOtoNotification;
 use Illuminate\Foundation\Bus\PendingDispatch;
 
 /**
@@ -53,6 +54,13 @@ class FulfillmentQueue
     {
         if (!$this->runsInline()) {
             $this->configure(ProcessProviderEvent::dispatch($eventId));
+        }
+    }
+
+    public function dispatchOtoNotification(int $notificationId): void
+    {
+        if (!$this->runsInline()) {
+            $this->configure(WorkOnOtoNotification::dispatch($notificationId));
         }
     }
 

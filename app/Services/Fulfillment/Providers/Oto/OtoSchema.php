@@ -12,7 +12,7 @@ final class OtoSchema
 
     public static function ready(): bool
     {
-        return self::has('oto_account_bindings');
+        return self::has('oto_return_units');
     }
 
     public static function has(string $table): bool

@@ -95,13 +95,15 @@ enum OtoOperation: string
     {
         return match ($this) {
             self::Health, self::RefreshToken, self::AccountInfo => null,
+            // What became of a parcel already sent must stay answerable whatever is switched off after it left.
+            self::OrderDetails => null,
             self::Cities, self::AvailableCities, self::AvailableCitiesForPickup, self::Coverage => OtoSwitch::Matching,
             self::FeesOfOto, self::FeesOfOwnContracts, self::FeesOfAnOrder, self::DeliveryOptions, self::Timeslots => OtoSwitch::Pricing,
             self::CreateOrder, self::UpdateOrder => OtoSwitch::Ordering,
             self::CreateShipment => OtoSwitch::Booking,
             self::CancelOrder, self::CancelShipment => OtoSwitch::Cancelling,
             self::Label => OtoSwitch::Printing,
-            self::OrderStatus, self::OrderHistory, self::OrderDetails => OtoSwitch::Tracking,
+            self::OrderStatus, self::OrderHistory => OtoSwitch::Tracking,
             self::CreateReturn, self::ReturnDetails => OtoSwitch::Returning,
             self::CreditTransactions, self::ShipmentTransactions, self::CodTransactions => OtoSwitch::Collecting,
             self::Orders, self::PickupLocations, self::Brands, self::Carriers, self::CarrierBranches => OtoSwitch::Reading,

@@ -336,6 +336,7 @@ return [
             'adapter' => \App\Services\Fulfillment\Providers\Oto\OtoAdapter::class,
             // A shop may hold several accounts of OTO in one country, so they are not kept one to a country like the two carriers above.
             'account_book' => \App\Services\Fulfillment\Providers\Oto\OtoAccounts::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\Providers\Oto\OtoMoney::class,
             // docs.tryoto.com/api-reference/introduction/sandbox, read 2027-01-01.
             'environments' => [
                 'live' => 'https://api.tryoto.com',
@@ -345,6 +346,19 @@ return [
             // behind the offer a parcel is sent on, and it is asked parcel by parcel; a country is not promised here.
             'routes' => ['*:*'],
             'cash_on_delivery_routes' => ['*:*'],
+            // docs.tryoto.com/api-reference, read 2027-01-01. `false` = "not documented", never "not wanted".
+            'documented' => [
+                'login' => true,
+                'create_order' => true,
+                'order_details' => true,
+                'cancel_order' => true,
+                'return_order' => true,
+                'order_status_webhook' => true,
+                'price_validity' => false,
+                'new_orders_signature' => false,
+                'shipment_error_signature' => false,
+                'list_of_returns_response_schema' => false,
+            ],
         ],
     ],
 ];
