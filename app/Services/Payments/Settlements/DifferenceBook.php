@@ -4,6 +4,7 @@ namespace App\Services\Payments\Settlements;
 
 use App\Models\PaymentSettlementDifference;
 use App\Models\PaymentSettlementTie;
+use App\Services\Approvals\AnotherPerson;
 use App\Services\AuditLogger;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Payments\Settlements\Enums\DifferenceKind;
@@ -72,8 +73,8 @@ final class DifferenceBook
     public function agree(PaymentSettlementDifference $difference, int $by): void
     {
         $this->move(difference: $difference, from: [DifferenceState::Explained], action: 'payment_settlement.difference_agreed', says: static function (PaymentSettlementDifference $row) use ($by): array {
-            if ($row->proposed_by === null || $row->proposed_by === $by) {
-                throw new NotSettled(translate('another_person_has_to_agree_to_it'));
+            if (!AnotherPerson::mayApprove(writtenBy: $row->proposed_by, approvedBy: $by)) {
+                throw new NotSettled(translate(AnotherPerson::REFUSED));
             }
             if ($row->kind === DifferenceKind::ToldTwice && $row->reason === DifferenceReason::TwoMovements) {
                 PaymentSettlementTie::query()->where('item_id', $row->item_id)->whereNotNull('in_force')->whereNotNull('repeats')->update(['repeats' => null]);
@@ -100,7 +101,8 @@ final class DifferenceBook
                 throw new NotSettled(translate('somebody_was_quicker_look_at_it_again'));
             }
             $row->update($says($row));
-            $this->audit->record(action: $action, subject: $row, context: ['difference' => $row->id, 'amount' => $row->difference, 'currency' => $row->currency, 'reason' => $row->reason?->value]);
+            $this->audit->record(action: $action, subject: $row, context: ['difference' => $row->id, 'amount' => $row->difference, 'currency' => $row->currency, 'reason' => $row->reason?->value]
+                + ($row->state === DifferenceState::Agreed ? AnotherPerson::inTheAudit(writtenBy: $row->proposed_by, approvedBy: $row->approved_by) : []));
         });
         $difference->refresh();
     }

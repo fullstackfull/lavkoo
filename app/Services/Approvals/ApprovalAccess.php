@@ -33,6 +33,7 @@ final class ApprovalAccess
     public const MODULES_OF_THE_INBOX = [
         'marketplace', 'people', 'orders', '3rd_party_setup', 'system_settings', 'business_settings', 'sales_channels', 'operational_costs',
         'storefront_lifecycle', 'storefront_default', 'creator_commissions', 'marketing', PaymentPanelPermissionService::CHANGE_KEYS,
+        PaymentPanelPermissionService::ORDER_AND_SWITCH, PaymentPanelPermissionService::APPROVE_LINKS,
     ];
 
     /** A request that names no module is a shop's payout, which the marketplace module has always decided. */

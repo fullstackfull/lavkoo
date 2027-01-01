@@ -16,6 +16,7 @@
                     <form action="{{ route('admin.payments.gateways.switch') }}" method="post">
                         @csrf
                         <input type="hidden" name="on" value="{{ $isOn ? 0 : 1 }}">
+                        <x-k.step-up id="switch" action="integration_switch" class="k-pay-sure" />
                         <x-k.button type="submit" :variant="$isOn ? 'secondary' : 'primary'">{{ translate($isOn ? 'switch_these_pages_off' : 'switch_these_pages_on') }}</x-k.button>
                     </form>
                 @endif

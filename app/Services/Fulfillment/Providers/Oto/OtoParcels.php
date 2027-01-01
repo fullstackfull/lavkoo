@@ -250,7 +250,7 @@ class OtoParcels
 
     private function writeUnits(ProviderFulfillment $shipment, array $units, Collection $lines, int $decimals): void
     {
-        $taken = $this->units->everywhere((int) $shipment->order_id)->groupBy('order_detail_id');
+        $taken = $this->units->inParcels((int) $shipment->order_id)->groupBy('order_detail_id');
         foreach ($units as $lineId => $quantity) {
             $line = $lines[$lineId];
             OtoParcelUnit::create([

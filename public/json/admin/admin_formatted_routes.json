@@ -2379,6 +2379,17 @@
         "type": "page"
     },
     {
+        "page_title": "order_from_several_places",
+        "page_title_value": "order_from_several_places",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL3doby1zaGlwcy93YXJlaG91c2Vz",
+        "uri": "admin/fulfillment-providers/who-ships/warehouses",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/fulfillment/who-ships/warehouses",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "report_by_company",
         "page_title_value": "report_by_company",
         "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL3doby1zaGlwcy9yZXBvcnQ=",

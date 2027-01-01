@@ -3,13 +3,13 @@
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\SkipsUntilMigrated;
+use App\Services\Fulfillment\Depots\NotDone;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Providers\Bosta\BostaPickups;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedGoods;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedRefusal;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedService;
-use App\Services\Fulfillment\Providers\Entrusted\EntrustedStatements;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedStockBook;
 use App\Services\Fulfillment\Providers\Flextock\FlextockPlaces;
 use App\Services\Fulfillment\Support\ProviderConfig;
@@ -21,19 +21,18 @@ class FulfillmentCompanyCommand extends Command
     use SkipsUntilMigrated;
 
     protected $signature = 'fulfillment:company
-        {act : places, goods, stock, pickup-places, courier or statement}
+        {act : places, goods, stock, pickup-places or courier}
         {account : the number of the account}
         {--service=fulfilment : shipping or fulfilment}
-        {--file= : a CSV file: the places of Flextock, or a statement}
-        {--keep : keep the lines of the statement, which are only shown without it}
+        {--file= : a CSV file with the places of Flextock}
         {--from= : the company\'s number of the place the courier comes to}
         {--day= : the day the courier comes, as 2027-01-31}
         {--name= : who hands the parcels over}
         {--phone= : the telephone of that person}';
 
-    protected $description = 'Read the places, goods, stock or statement of an account spoken to directly, or ask its courier to come';
+    protected $description = 'Read the places, goods or stock of an account spoken to directly, or ask its courier to come';
 
-    public function handle(EntrustedCompanies $companies, EntrustedGoods $goods, EntrustedStockBook $stock, EntrustedStatements $statements, BostaPickups $pickups, FlextockPlaces $flextock): int
+    public function handle(EntrustedCompanies $companies, EntrustedGoods $goods, EntrustedStockBook $stock, BostaPickups $pickups, FlextockPlaces $flextock): int
     {
         if (!config('fulfillment.enabled')) {
             $this->line('Fulfillment integrations are disabled; nothing to do.');
@@ -51,13 +50,12 @@ class FulfillmentCompanyCommand extends Command
                 'places' => $this->places($companies->accountOrRefuse($id, $service), $companies, $flextock),
                 'goods' => $goods->propose($id),
                 'stock' => ['read' => $stock->read($id)],
-                'pickup-places' => $pickups->locations($id),
+                'pickup-places' => $pickups->keepLocations($id),
                 'courier' => $pickups->ask(accountId: $id, leavesFrom: (string) $this->option('from'), day: (string) $this->option('day'), contact: ['name' => (string) $this->option('name'), 'phone' => (string) $this->option('phone')])
                     ->only(['id', 'state', 'wanted_on', 'parcels', 'last_error']),
-                'statement' => $this->option('keep') ? ['new' => $statements->import($id, $this->file())] : $statements->preview($id, $this->file()),
                 default => throw EntrustedRefusal::because('entrusted_company_has_no_such_errand', (string) $this->argument('act')),
             };
-        } catch (EntrustedRefusal|ProviderUnavailableException $refusal) {
+        } catch (NotDone|ProviderUnavailableException $refusal) {
             $this->error($refusal->getMessage());
 
             return self::FAILURE;

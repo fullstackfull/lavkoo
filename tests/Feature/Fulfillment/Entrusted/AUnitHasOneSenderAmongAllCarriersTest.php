@@ -22,7 +22,7 @@ class AUnitHasOneSenderAmongAllCarriersTest extends EntrustedTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        foreach (['2027_09_04', '2027_09_13', '2027_09_14'] as $day) {
+        foreach (['2027_09_04', '2027_09_13'] as $day) {
             foreach (glob(database_path("migrations/{$day}_*.php")) as $migration) {
                 (require $migration)->up();
             }
@@ -49,11 +49,11 @@ class AUnitHasOneSenderAmongAllCarriersTest extends EntrustedTestCase
         $order = $this->cashOrder(1000.0, [1 => [2, 1000.0]]);
         $theirs = $this->heldBy($way, $order, quantity: 1, worth: 500.0, cash: 500.0);
 
-        $this->assertRefused('entrusted_units_are_not_free', fn () => $this->parcelOf($order, $account, [1 => 2]));
+        $this->assertRefused('these_units_are_in_another_parcel_or_not_the_shops', fn () => $this->parcelOf($order, $account, [1 => 2]));
         $this->assertRefused(HoldReason::MIXED_COD_BLOCKED, fn () => $this->parcelOf($order, $account));
         config(['fulfillment.cod.allow_mixed' => true]);
         $mine = $this->release($this->parcelOf($order, $account));
-        $this->assertSame([1, 500.0], [(int) DB::table('entrusted_parcel_units')->sum('quantity'), (float) $mine->cod_amount]);
+        $this->assertSame([1, 500.0], [(int) DB::table('carrier_parcel_units')->where('provider_fulfillment_id', $mine->id)->sum('quantity'), (float) $mine->cod_amount]);
 
         $theirs->forceFill(['status' => FulfillmentStatus::Cancelled])->save();
         $this->assertSame(500.0, (float) $this->parcelOf($order, $account)->cod_amount, 'what the other let go of is free again');

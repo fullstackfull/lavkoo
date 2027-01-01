@@ -38,6 +38,19 @@ class GoodsComingBack
         }
     }
 
+    /** Nobody brings them after all. @return bool false where somebody has had them in hand already */
+    public function noLonger(CarrierParcelStep $step, string $because): bool
+    {
+        if (CarrierReturnedUnit::where('carrier_parcel_step_id', $step->id)->exists()) {
+            return false;
+        }
+        $references = array_map(static fn (int $lineId): string => self::referenceOf($step, $lineId), array_keys($step->units ?? []));
+        $waiting = Schema::hasTable('return_shipments') ? ReturnShipment::whereIn('reference', $references)->lockForUpdate()->get()->filter->isOpen() : collect();
+        $waiting->each(fn (ReturnShipment $return) => $this->returns->close($return, $because));
+
+        return true;
+    }
+
     /**
      * What somebody saw of one line that came back, each unit once.
      *

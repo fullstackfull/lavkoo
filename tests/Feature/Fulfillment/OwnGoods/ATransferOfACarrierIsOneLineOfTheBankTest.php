@@ -157,7 +157,7 @@ class ATransferOfACarrierIsOneLineOfTheBankTest extends OwnGoodsTestCase
     private function twoParcels(): array
     {
         $order = $this->orderOf([1 => [2, 1000.0]], overrides: $this->partPaid());
-        $account = $this->carrierAccount(switches: ['makes_parcels', 'takes_statements', 'books_costs']);
+        $account = $this->runningAccount(switches: ['makes_parcels', 'takes_statements', 'books_costs']);
 
         return array_map(function (int $ignored) use ($order, $account): ProviderFulfillment {
             $parcel = $this->release($this->direct($order, $account, [1 => 1]))->refresh();

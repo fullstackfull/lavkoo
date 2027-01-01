@@ -94697,6 +94697,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `cash_a_shipping_company_paid_over` | نقد سلّمته شركة الشحن |
 | `resources/lang/sa/new-messages.php` | `the_statements_of_this_company_are_taken_on_the_page_of_its_account` | كشوف هذه الشركة تُرفع في صفحة حسابها، ونقدها يُتابع هناك. |
 | `resources/lang/sa/new-messages.php` | `the_statements_of_this_account_are_read_at_its_desk` | كشوف هذا الحساب تُقرأ في صفحة شركة الشحن نفسها، لذلك لا تُستلم هنا. |
+| `resources/lang/sa/new-messages.php` | `even_without_a_way` | حتى لو بقي متجر بلا طريقة دفع |
 
 ## The Flutter apps
 

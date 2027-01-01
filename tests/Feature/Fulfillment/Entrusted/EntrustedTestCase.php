@@ -4,8 +4,10 @@ namespace Tests\Feature\Fulfillment\Entrusted;
 
 use App\Enums\Fulfillment\CarrierEnvironment;
 use App\Enums\Fulfillment\CarrierOperation;
+use App\Enums\Fulfillment\CarrierRole;
 use App\Enums\Fulfillment\HowFarDocumented;
 use App\Enums\Fulfillment\OperationMode;
+use App\Models\CarrierDesk;
 use App\Models\EntrustedGood;
 use App\Models\EntrustedParcel;
 use App\Models\Order;
@@ -13,15 +15,19 @@ use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
+use App\Services\Fulfillment\Depots\CarrierDesks;
+use App\Services\Fulfillment\Depots\NotDone;
 use App\Services\Fulfillment\FulfillmentRecovery;
 use App\Services\Fulfillment\FulfillmentSchema;
+use App\Services\Fulfillment\OwnGoods\BoxOfAParcel;
+use App\Services\Fulfillment\OwnGoods\FrozenDecision;
+use App\Services\Fulfillment\OwnGoods\ParcelPlan;
+use App\Services\Fulfillment\OwnGoods\ParcelsOfOwnGoods;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
 use App\Services\Fulfillment\ProviderRegistry;
 use App\Services\Fulfillment\Providers\Bosta\BostaConnector;
 use App\Services\Fulfillment\Providers\Direct\DirectSchema;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
-use App\Services\Fulfillment\Providers\Entrusted\EntrustedParcelRequest;
-use App\Services\Fulfillment\Providers\Entrusted\EntrustedParcels;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedRefusal;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedSchema;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedService;
@@ -53,8 +59,10 @@ abstract class EntrustedTestCase extends FulfillmentTestCase
         EntrustedSchema::flush();
         DirectSchema::flush();
         OtoSchema::flush();
-        foreach ([...glob(database_path('migrations/2027_02_22_100000_*.php')), ...glob(database_path('migrations/2027_09_12_*.php'))] as $file) {
-            (require $file)->up();
+        foreach (['2026_12_14_100000', '2027_02_22_100000', '2027_02_22_100100', '2027_09_05', '2027_09_12', '2027_09_14'] as $day) {
+            foreach (glob(database_path("migrations/{$day}_*.php")) as $file) {
+                (require $file)->up();
+            }
         }
         $this->carrierAccountTables();
         FulfillmentSchema::flush();
@@ -146,20 +154,24 @@ abstract class EntrustedTestCase extends FulfillmentTestCase
     }
 
     /** @param array<int, int> $units by product */
-    protected function requestOf(Order $order, OpenedAccount $account, array $units = [], mixed ...$more): EntrustedParcelRequest
+    protected function requestOf(Order $order, OpenedAccount $account, array $units = [], mixed ...$more): ParcelPlan
     {
         $lineOf = DB::table('order_details')->where('order_id', $order->id)->pluck('id', 'product_id');
+        $ofTheBox = array_intersect_key($more, array_flip(['weightKg', 'lengthCm', 'widthCm', 'heightCm']));
+        $isShipping = $account->service === EntrustedService::Shipping;
 
-        return new EntrustedParcelRequest(...$more + [
-            'order' => $order, 'accountId' => $account->id, 'service' => $account->service, 'leavesFrom' => $account->service === EntrustedService::Shipping ? 'loc-1' : null,
-            'units' => array_combine(array_map(static fn (int $productId): int => $lineOf[$productId], array_keys($units)), $units),
-        ]);
+        return new ParcelPlan(
+            order: $order, account: app(EntrustedCompanies::class)->whole($account->id), leavesFrom: $isShipping ? 'loc-1' : '',
+            decision: new FrozenDecision(role: ($isShipping ? CarrierRole::DeliveryInside : CarrierRole::Packing)->value, service: $account->service->value, ruleReference: 'rule:1:v1'),
+            units: array_combine(array_map(static fn (int $productId): int => $lineOf[$productId], array_keys($units)), $units),
+            box: new BoxOfAParcel(...$ofTheBox, wishes: array_diff_key($more, $ofTheBox)),
+        );
     }
 
     /** @param array<int, int> $units by product */
     protected function parcelOf(Order $order, OpenedAccount $account, array $units = [], mixed ...$more): ProviderFulfillment
     {
-        return app(EntrustedParcels::class)->make($this->requestOf($order, $account, $units, ...$more));
+        return app(ParcelsOfOwnGoods::class)->make($this->requestOf($order, $account, $units, ...$more));
     }
 
     protected function release(ProviderFulfillment $shipment): ProviderFulfillment
@@ -195,6 +207,11 @@ abstract class EntrustedTestCase extends FulfillmentTestCase
             $this->assertSame($key, $refusal->key, $refusal->getMessage());
 
             return;
+        } catch (NotDone $refusal) {
+            // The shared book may say which goods it means, after its sentence.
+            $this->assertStringStartsWith(translate($key), $refusal->getMessage());
+
+            return;
         }
         $this->fail("nothing refused it; {$key} was expected");
     }
@@ -206,6 +223,7 @@ abstract class EntrustedTestCase extends FulfillmentTestCase
         $id = $book->open(name: 'Simulated account', branch: 'EG', environment: CarrierEnvironment::Live, facts: ['parcel_currency' => 'EGP', 'cash_currency' => 'EGP', 'settlement_currency' => 'EGP'])->id;
         $book->save(id: $id, enabled: true, settings: $settings + ['cod_verified' => true, 'reads_files' => true], secrets: $secrets);
         $this->serviceOpened($account = new OpenedAccount(provider: $provider, id: $id, service: $service), $open);
+        app(CarrierDesks::class)->save($provider, (string) $id, array_fill_keys(CarrierDesk::SWITCHES_OF_RUNNING, true) + ['money_currency' => 'EGP'], by: 1);
 
         return $account;
     }

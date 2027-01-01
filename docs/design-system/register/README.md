@@ -10,8 +10,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 1082 | 1013 | 69 | 0 | 555 | 1388 | 252 | 4858 | 207 |
-| [The platform panel](#the-platform-panel) | 675 | 649 | 26 | 0 | 396 | 1096 | 170 | 3669 | 140 |
+| **All** | 1089 | 1020 | 69 | 0 | 560 | 1396 | 257 | 4891 | 209 |
+| [The platform panel](#the-platform-panel) | 682 | 656 | 26 | 0 | 401 | 1104 | 175 | 3702 | 142 |
 | [The vendor panel](#the-vendor-panel) | 125 | 119 | 6 | 0 | 74 | 149 | 23 | 540 | 25 |
 | [The website](#the-website) | 227 | 190 | 37 | 0 | 85 | 143 | 18 | 649 | 42 |
 | [Letters and sheets](#letters-and-sheets) | 55 | 55 | 0 | 0 | 0 | 0 | 41 | 0 | 0 |
@@ -49,7 +49,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [employee](platform/employee.json) | 4 | 4 | 0 | 0 | 3 | 4 | 0 | 18 | 2 |
 | [file-manager](platform/file-manager.json) | 1 | 1 | 0 | 0 | 2 | 2 | 0 | 7 | 2 |
 | [frame](platform/frame.json) | 15 | 6 | 9 | 0 | 7 | 6 | 1 | 6 | 0 |
-| [fulfillment](platform/fulfillment.json) | 44 | 44 | 0 | 0 | 41 | 51 | 19 | 286 | 2 |
+| [fulfillment](platform/fulfillment.json) | 51 | 51 | 0 | 0 | 44 | 59 | 24 | 319 | 4 |
 | [geography](platform/geography.json) | 6 | 6 | 0 | 0 | 0 | 11 | 2 | 36 | 2 |
 | [inhouse-shop](platform/inhouse-shop.json) | 3 | 3 | 0 | 0 | 3 | 4 | 0 | 13 | 2 |
 | [installation](platform/installation.json) | 9 | 9 | 0 | 0 | 0 | 5 | 0 | 22 | 0 |
@@ -66,7 +66,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [pages-and-media](platform/pages-and-media.json) | 8 | 7 | 1 | 0 | 7 | 18 | 0 | 26 | 4 |
 | [partials](platform/partials.json) | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 2 | 0 |
 | [payment-settlements](platform/payment-settlements.json) | 7 | 7 | 0 | 0 | 2 | 20 | 0 | 74 | 0 |
-| [payments](platform/payments.json) | 31 | 30 | 1 | 0 | 13 | 52 | 1 | 166 | 1 |
+| [payments](platform/payments.json) | 31 | 30 | 1 | 0 | 15 | 52 | 1 | 166 | 1 |
 | [pos](platform/pos.json) | 5 | 5 | 0 | 0 | 14 | 9 | 1 | 66 | 1 |
 | [product](platform/product.json) | 19 | 19 | 0 | 0 | 14 | 26 | 9 | 199 | 14 |
 | [product-cards](platform/product-cards.json) | 1 | 1 | 0 | 0 | 2 | 5 | 0 | 2 | 0 |

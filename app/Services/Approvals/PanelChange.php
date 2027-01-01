@@ -11,6 +11,7 @@ use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\AccountOfThePage;
 use App\Services\Identity\PlainRowId;
 use App\Services\Payments\GatewayAccountRegistry;
+use App\Services\Payments\Panel\WhatASecondPersonReads;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Staff\AdminStepUp;
 use Illuminate\Database\Eloquent\Model;
@@ -31,7 +32,7 @@ final class PanelChange
     private const NOT_THE_CHANGE = ['_token', '_method', '_step', AdminStepUp::PASSWORD_FIELD, SecondApprover::REASON_FIELD];
 
     /** @var array<string, list<string>> the fields in which a screen has always asked for a reason of its own, by action: they are the reason, and no part of the change */
-    private const REASONS_OF_THEIR_OWN = ['store_switch' => ['reason'], 'stock_release' => ['reason', 'note']];
+    private const REASONS_OF_THEIR_OWN = ['store_switch' => ['reason'], 'stock_release' => ['reason', 'note'], 'integration_switch' => ['words']];
 
     /** @var array<string, list<string>> the fields whose VALUE the person who decides may read, by action */
     private const READABLE = [
@@ -48,7 +49,7 @@ final class PanelChange
         'settlement_destination' => ['method_name', 'input_name', 'input_data', 'customer_input', 'customer_placeholder', 'status'],
         'stock_release' => ['mode'],
         'legal_page' => ['title', 'description', 'status'],
-        'integration_switch' => ['key_name', 'type', 'status', 'enabled', 'allowed', 'dry_run'],
+        'integration_switch' => ['key_name', 'type', 'status', 'enabled', 'allowed', 'dry_run', 'on', 'market', 'region', 'merchant', 'even_without_a_way'],
         'commission_rate' => [
             'commission', 'commission_status', 'label', 'scope_type', 'rate_type', 'percentage', 'fixed_amount', 'min_amount', 'max_amount', 'priority',
             'is_active', 'starts_at', 'ends_at',
@@ -72,6 +73,7 @@ final class PanelChange
         self::BOTH_FORMS_OF_A_PAGE => 'status',
         'admin.pages-and-media.update-status' => 'status',
         'admin.zender.settings.toggle' => 'enabled',
+        'admin.payments.gateways.switch' => 'on',
         'admin.sales-channels.accounts.writes' => 'allowed',
         'admin.sales-channels.accounts.dry-run' => 'dry_run',
         'admin.vendors.sales-commission-update' => 'commission_status',
@@ -94,6 +96,7 @@ final class PanelChange
         'admin.sales-channels.accounts.writes' => 'writes_on_this_account',
         'admin.sales-channels.accounts.dry-run' => 'dry_run_mode',
         'admin.vendors.sales-commission-update' => 'its_own_commission',
+        'admin.payments.gateways.switch' => 'the_new_pages_of_the_gateways_are_on',
         'admin.third-party.payment-method.accounts.agreement' => 'the_provider_takes_this_currency_through_this_account',
     ];
 
@@ -143,6 +146,7 @@ final class PanelChange
         private readonly ChannelAccountCountry $channelCountries,
         private readonly GatewayAccountRegistry $gatewayAccounts,
         private readonly GoodsWaitingToLeave $goods,
+        private readonly WhatASecondPersonReads $paying,
     ) {
     }
 
@@ -324,7 +328,7 @@ final class PanelChange
         $values = array_map($this->inWords(...), array_diff_key($this->lineByLine(sent: $this->readable(sent: $sent, action: $action)), [(string) $switch => true]));
 
         return ($switch === null ? [] : [self::WHAT_A_SWITCH_DOES[(string) $request->route()->getName()] ?? $switch => $request->boolean($switch)])
-            + $this->withTheRoleByName(shown: $values);
+            + $this->withTheRoleByName(shown: $values) + $this->paying->of(request: $request);
     }
 
     /**
@@ -413,7 +417,7 @@ final class PanelChange
             $request->routeIs(self::GATEWAY_ACCOUNTS) => $this->gatewayAccounts->ofRecord(id: (int) $account)?->storefront_country
                 ?? (strtoupper(trim((string) $request->input('country'))) ?: null),
             $request->routeIs(self::CARRIER_ACCOUNTS) => AccountOfThePage::in($request)?->country ?: null,
-            default => null,
+            default => $this->paying->countryOf(request: $request),
         };
     }
 
@@ -429,7 +433,7 @@ final class PanelChange
             $action === GuardedAction::SettlementDestination => OfflinePaymentMethod::find(PlainRowId::in($request->route('id') ?? $request->input('id')))?->method_name,
             $action === GuardedAction::StockRelease => $this->goods->behind(request: $request)['order'],
             $action === GuardedAction::LegalPage => $this->pageNamedIn(request: $request)?->title,
-            $action === GuardedAction::IntegrationSwitch => $request->route('account')?->name,
+            $action === GuardedAction::IntegrationSwitch => $this->paying->gatewayOf(request: $request) ?? $request->route('account')?->name,
             $action === GuardedAction::CommissionRate => WhoseCommission::namedIn(request: $request),
             default => null,
         };

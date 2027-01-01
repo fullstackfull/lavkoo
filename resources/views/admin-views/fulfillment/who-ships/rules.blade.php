@@ -5,6 +5,7 @@
 @php
     use App\Services\Fulfillment\Centre\LogisticsRight;
     use App\Services\Fulfillment\Centre\LogisticsRights;
+    use App\Services\Fulfillment\Decision\Rules\RuleInWords;
 
     $rights = app(LogisticsRights::class);
     $mayWrite = $shown === null && $rights->may(right: LogisticsRight::WritePolicy);
@@ -21,6 +22,7 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('rules_of_shipping')" :subtitle="translate('rules_of_shipping_subtitle')" :back="route('admin.fulfillment-providers.who-ships.index')" :back-label="translate('who_ships_for_whom')">
             <x-slot:actions>
+                <x-k.button variant="secondary" :href="route('admin.fulfillment-providers.who-ships.warehouses')">{{ translate('order_from_several_places') }}</x-k.button>
                 <x-k.button variant="secondary" :href="route('admin.fulfillment-providers.who-ships.try')">{{ translate('try_an_order') }}</x-k.button>
                 @if ($mayWrite)<x-k.button variant="primary" icon="plus" :href="$to('.edit', 0)">{{ translate('write_a_rule') }}</x-k.button>@endif
             </x-slot:actions>
@@ -93,6 +95,8 @@
                 </section>
             @endif
         @endforeach
+
+        <p class="k-laws__back"><x-k.icon name="refresh" :size="18" /><span>{{ RuleInWords::ofReturnsWithoutARule() }}</span></p>
 
         @if ($history->isNotEmpty())
             <section class="k-past" aria-labelledby="k-past-name">

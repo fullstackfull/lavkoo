@@ -21,6 +21,10 @@ return new class extends Migration {
                 $table->string('external_key', 120)->nullable();
                 $table->string('answer', 500)->nullable();
                 $table->json('units')->nullable();
+                // Asked of the customer with this step and with no parcel, in the money of the shipment.
+                $table->decimal('cash', 24, 3)->default(0);
+                // The company's own word for why the goods come back, where it wants one of a list.
+                $table->string('reason', 40)->nullable();
                 $table->date('wanted_on')->nullable();
                 $table->string('note', 500)->nullable();
                 $table->boolean('by_hand')->default(false);

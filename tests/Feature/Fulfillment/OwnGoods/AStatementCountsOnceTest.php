@@ -38,7 +38,7 @@ class AStatementCountsOnceTest extends OwnGoodsTestCase
 
     public function test_switched_off_no_file_is_read(): void
     {
-        $this->carrierAccount();
+        $this->runningAccount();
 
         $this->assertNotDone(fn () => $this->preview([['X', '', '', '', 'SAR', '10', '', '', '']]));
         $this->assertSame(0, CarrierStatement::count());
@@ -229,7 +229,7 @@ class AStatementCountsOnceTest extends OwnGoodsTestCase
     private function twoParcels(): array
     {
         $order = $this->orderOf([1 => [2, 1000.0]], overrides: $this->partPaid());
-        $account = $this->carrierAccount(switches: ['makes_parcels', 'takes_statements', 'books_costs']);
+        $account = $this->runningAccount(switches: ['makes_parcels', 'takes_statements', 'books_costs']);
 
         return array_map(fn (int $ignored): ProviderFulfillment => $this->release($this->direct($order, $account, [1 => 1]))->refresh(), [1, 2]);
     }

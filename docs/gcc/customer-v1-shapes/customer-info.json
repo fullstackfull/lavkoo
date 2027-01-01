@@ -19,6 +19,9 @@
         "phone": "string",
         "referral_user_count": "int",
         "show_auction_menu_for_customer": "int",
+        "storage": {
+            "[]": "empty"
+        },
         "updated_at": "string",
         "wallet_balance": "null"
     }

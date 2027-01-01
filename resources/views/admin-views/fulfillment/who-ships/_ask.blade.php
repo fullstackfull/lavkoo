@@ -10,6 +10,7 @@
 <fieldset class="k-clause" data-k-ask="{{ $fact->value }}" @disabled($said === null) @if ($said === null) hidden @endif>
     <legend>{{ translate($fact->labelKey()) }}</legend>
     <input type="hidden" name="{{ $name }}[asked]" value="1">
+    @unless ($fact->isRecorded())<p class="k-clause__not-yet">{{ translate('the_shop_does_not_record_this_yet') }}</p>@endunless
     @if ($fact->isAFigure())
         <div class="k-clause__figures">
             @foreach (['min' => 'no_less_than', 'max' => 'no_more_than'] as $end => $word)
