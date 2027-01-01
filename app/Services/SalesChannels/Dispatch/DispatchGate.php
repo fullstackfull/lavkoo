@@ -11,8 +11,8 @@ use App\Models\ExternalOrderMapping;
 use App\Models\FulfillmentRoutingDecision;
 use App\Models\ProviderProductMapping;
 use App\Models\SalesChannelAccount;
+use App\Services\Fulfillment\AccountThatSupplies;
 use App\Services\Fulfillment\FulfillmentSchema;
-use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\Support\ProductsOfAnAccount;
 use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use App\Services\SalesChannels\Support\ChannelOperations;
@@ -39,7 +39,7 @@ class DispatchGate
     public function __construct(
         private readonly ChannelOrderMarket $market,
         private readonly OrderPlacedAfterTheStop $afterTheStop,
-        private readonly ProviderConnectionManager $connections,
+        private readonly AccountThatSupplies $supplier,
     ) {
     }
 
@@ -157,11 +157,13 @@ class DispatchGate
         return $blockers;
     }
 
-    /** The country of the carrier account the line will be placed under: its code is read from that account's list, once the accounts keep a list each. */
+    /** Whose list the line's item is read from: that of the account which supplies the product, once the accounts keep a list each. */
     private function carrierAccountOf(string $provider, ExternalOrderLine $line): string
     {
         return FulfillmentSchema::accountsKeepTheirOwnLists()
-            ? $this->connections->config(ProviderCode::from($provider), ProductsOfAnAccount::marketOfTheProduct((int) $line->product_id))->country
+            ? $this->supplier->of(
+                provider: ProviderCode::from($provider), productId: (int) $line->product_id, market: ProductsOfAnAccount::marketOfTheProduct((int) $line->product_id), variantKey: (string) $line->variant_key,
+            )->listKey()
             : RowsOfAnAccount::PLATFORM_WIDE;
     }
 }
