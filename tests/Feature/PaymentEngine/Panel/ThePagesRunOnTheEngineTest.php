@@ -13,11 +13,13 @@ use App\Models\PaymentSettingsVersion;
 use App\Services\Payments\Engine\Contracts\RoutesPayments;
 use App\Services\Payments\Engine\Data\CredentialField;
 use App\Services\Payments\Engine\Data\GatewayDescription;
+use App\Services\Payments\Engine\NotificationAddress;
 use App\Services\Payments\Panel\GatewayOverview;
 use App\Services\Payments\Panel\PaymentPanelPermissionService;
 use App\Services\Payments\Panel\SettingsDesk;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Tests\Support\Payments\FakeConnector;
 use Tests\Support\Payments\OpensThePaymentPagesOnTheEngine;
 use Tests\TestCase;
@@ -125,6 +127,26 @@ class ThePagesRunOnTheEngineTest extends TestCase
 
         $this->assertStringNotContainsString($links, $this->get(self::GATEWAYS . '/preview?market=AE')->getContent());
         $this->assertSame('running', $this->app->make(GatewayOverview::class)->rows(content: $this->app->make(SettingsDesk::class)->inForce()->content)[0]->state);
+    }
+
+    public function test_an_account_says_that_nothing_answers_notifications_yet(): void
+    {
+        $this->aMerchant(company: $this->companyOf('AE'));
+
+        $this->assertStringContainsString(translate('this_account_has_no_address_for_notifications_yet'), $this->get(self::GATEWAYS . '/' . FakeConnector::KEY . '?section=accounts')->assertOk()->getContent());
+    }
+
+    public function test_the_address_for_notifications_is_shown_with_what_the_gateway_says_of_it(): void
+    {
+        $this->connectors(new FakeConnector(['key' => 'ziina']));
+        $account = $this->aMerchant(company: $this->companyOf('AE'), gateway: 'ziina');
+        Route::post('pay/notify/{gateway}/{account}', static fn () => null)->name(NotificationAddress::ROUTE);
+        Route::getRoutes()->refreshNameLookups();
+        $shown = $this->get(self::GATEWAYS . '/ziina?section=accounts')->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-k-copy="' . route(NotificationAddress::ROUTE, ['gateway' => 'ziina', 'account' => $account->webhook_path_token]), $shown);
+        $this->assertStringContainsString(translate('ziina_keeps_one_notification_address_for_an_account'), $shown);
+        $this->assertStringNotContainsString(translate('this_account_has_no_address_for_notifications_yet'), $shown);
     }
 
     public function test_every_section_opens_on_the_engine(): void

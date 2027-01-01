@@ -41,7 +41,8 @@
             </div>
         @endforeach
         {{-- What a gateway has to say of its own about that address: its part writes the piece, this page shows it. --}}
-        @if ($account->notifyAt) @includeIf('admin-views.payments.' . $gateway->key . '.partials._notification-address', ['address' => $account->notifyAt]) @endif
+        @if ($account->notifyAt) @includeIf('admin-views.payments.' . $gateway->key . '.partials._notification-address', ['address' => $account->notifyAt])
+        @elseif ($account->isGoverned) <p class="k-pay-note"><x-k.icon name="info" :size="17" /><span>{{ translate('this_account_has_no_address_for_notifications_yet') }}</span></p> @endif
 
         <div class="k-account__do">
             <form action="{{ route('admin.payments.gateways.accounts.check', ['account' => $id]) }}" method="post">@csrf<x-k.button type="submit" size="sm" icon="refresh">{{ translate('check_the_connection') }}</x-k.button></form>
