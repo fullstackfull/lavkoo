@@ -13,6 +13,7 @@ use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Kashier\KashierWay;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /** Cards, Apple Pay, banks, lenders and links: one page of Kashier for one payment, held to what was chosen. Against a simulator alone. */
@@ -25,6 +26,7 @@ final class APaymentOnThePageOfKashierTest extends KashierTestCase
         $page = $this->opensThePage($attempt)->assertRedirect()->headers->get('Location');
         $asked = $this->provider->asked[0];
 
+        Http::assertSentCount(count($this->provider->asked));
         $this->assertStringStartsWith('https://payments.kashier.io/sessions/', $page);
         $this->assertSame(
             ['test-api.kashier.io', '/v3/payment/sessions', 'ksk_test_MID-1-1', 'payment-key-of-MID-1-1'],

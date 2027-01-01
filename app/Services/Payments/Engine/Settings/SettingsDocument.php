@@ -43,7 +43,7 @@ final class SettingsDocument
 
     private const WAY = [
         'account_id' => 0, 'market' => '', 'company_id' => 0, 'currency' => '', 'kind' => '', 'programme' => '', 'plan' => '', 'pays' => false, 'shows' => false, 'refunds' => true,
-        'min_amount' => null, 'max_amount' => null, 'priority' => WaysOfAnAssignment::PRIORITY, 'integration' => null,
+        'min_amount' => null, 'max_amount' => null, 'priority' => WaysOfAnAssignment::PRIORITY, 'integration' => null, 'hold_hours' => null,
     ];
 
     private const ASSIGNMENT = [
@@ -234,6 +234,8 @@ final class SettingsDocument
             'max_amount' => self::amount($row['max_amount']),
             'priority' => (int) $row['priority'],
             'integration' => trim((string) $row['integration']) ?: null,
+            // What is no number stays as it was written, for the check to say so.
+            'hold_hours' => blank($row['hold_hours']) ? null : (ctype_digit((string) $row['hold_hours']) ? (int) $row['hold_hours'] : (string) $row['hold_hours']),
         ];
     }
 
