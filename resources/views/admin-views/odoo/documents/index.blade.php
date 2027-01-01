@@ -10,6 +10,7 @@
     <x-k.area name="odoo-documents" />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('odoo_documents')" :subtitle="translate('odoo_documents_subtitle')" />
+        @include('admin-views.odoo.engine._menu')
 
         @if (!$stands)
             <x-k.empty scene="receipt" :title="translate('odoo_no_documents_here')" :text="translate('odoo_no_documents_here_help')" />

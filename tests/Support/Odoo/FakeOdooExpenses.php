@@ -155,7 +155,7 @@ final class FakeOdooExpenses extends FakeOdooApp
             'hr.expense.action_refuse' => $this->decide($env, $ids, ['submitted', 'approved'], 'refused'),
             'hr.expense.action_reset' => $this->decide($env, $ids, ['submitted', 'approved', 'refused'], false),
             'hr.expense.action_post' => $this->askHowToPost($env, $ids),
-            'hr.expense.post.wizard.action_post_entry' => $this->postAll($env, array_values((array) $env->says('active_ids', []))),
+            'hr.expense.post.wizard.action_post_entry' => $this->postAll($env, array_values((array) $env->says('active_ids', [])), $this->db->value('hr.expense.post.wizard', $ids[0], 'accounting_date')),
             'hr.expense.sheet.action_submit_sheet' => $this->decideSheet($env, $ids, 'submit'),
             'hr.expense.sheet.action_approve_expense_sheets' => $this->decideSheet($env, $ids, 'approve'),
             'hr.expense.sheet.action_sheet_move_post', 'hr.expense.sheet.action_sheet_move_create' => $this->db->shape->method($model, $method) === null ? self::NOT_MINE : $this->postSheets($env, $ids),
@@ -194,11 +194,15 @@ final class FakeOdooExpenses extends FakeOdooApp
         }
     }
 
-    /** @param list<int> $ids @return array<string, mixed> */
-    private function postAll(FakeOdooEnv $env, array $ids): array
+    /** One receipt for each employee, dated by the window and not by the expense. @param list<int> $ids @return array<string, mixed> */
+    private function postAll(FakeOdooEnv $env, array $ids, string|false $day): array
     {
         $this->demandApproved($ids);
-        $made = array_map(fn (int $id): int => $this->post($env, [$id], 'in_receipt'), $ids);
+        $ofEach = [];
+        foreach ($ids as $id) {
+            $ofEach[$this->db->value('hr.expense', $id, 'employee_id')][] = $id;
+        }
+        $made = array_map(fn (array $expenses): int => $this->post($env, $expenses, 'in_receipt', $day), array_values($ofEach));
 
         return $this->window('account.move', 'New expense entries', [], count($made) === 1 ? $made[0] : false);
     }
@@ -229,7 +233,7 @@ final class FakeOdooExpenses extends FakeOdooApp
     }
 
     /** @param list<int> $expenses */
-    private function post(FakeOdooEnv $env, array $expenses, string $kind): int
+    private function post(FakeOdooEnv $env, array $expenses, string $kind, string|false $day = false): int
     {
         $first = $this->db->row('hr.expense', $expenses[0]);
         foreach ($expenses as $expense) {
@@ -242,8 +246,12 @@ final class FakeOdooExpenses extends FakeOdooApp
         }
         $root = $env->asRoot()->in($first['company_id']);
         $entry = $this->db->create($root, 'account.move', [
-            'move_type' => $kind, 'company_id' => $first['company_id'], 'partner_id' => $this->contactOf($first['employee_id']), 'invoice_date' => $first['date'], 'currency_id' => $first['currency_id'],
-            'ref' => $this->major() >= 19 || !($first['sheet_id'] ?? false) ? $first['name'] : $this->db->value('hr.expense.sheet', $first['sheet_id'], 'name'),
+            'move_type' => $kind, 'company_id' => $first['company_id'], 'partner_id' => $this->contactOf($first['employee_id']), 'invoice_date' => $day ?: $first['date'], 'currency_id' => $first['currency_id'],
+            'ref' => match (true) {
+                $this->major() < 19 && ($first['sheet_id'] ?? false) => $this->db->value('hr.expense.sheet', $first['sheet_id'], 'name'),
+                count($expenses) > 1 => 'Expenses of ' . $this->db->value('hr.employee', $first['employee_id'], 'name'),
+                default => $first['name'],
+            },
             'invoice_line_ids' => array_map(fn (int $expense): array => [0, 0, [
                 'name' => $this->db->value('hr.employee', $first['employee_id'], 'name') . ': ' . $this->db->value('hr.expense', $expense, 'name'), 'product_id' => $this->db->value('hr.expense', $expense, 'product_id'), 'quantity' => 1.0,
                 'price_unit' => $this->totalOf($expense), 'tax_ids' => [[6, 0, []]], 'expense_id' => $expense, 'analytic_distribution' => $this->db->value('hr.expense', $expense, 'analytic_distribution'),

@@ -79,6 +79,16 @@
         "old look": 0,
         "state": "waits"
     },
+    "resources/views/admin-views/odoo/documents/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.documents.ask-again",
+            "admin.accounting.odoo.documents.copy"
+        ],
+        "old look": 0,
+        "state": "waits"
+    },
     "resources/views/admin-views/odoo/engine/centre.blade.php": {
         "name": "Centre",
         "kind": "page",

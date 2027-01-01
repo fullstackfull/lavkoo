@@ -41,6 +41,7 @@ abstract readonly class TakesFromOdoo implements HearsOdoo
         protected ExpenseBook $book,
         protected ExpenseHistory $history,
         protected ExpenseInOdoo $inOdoo,
+        protected EmployeeReceipts $receipts,
     ) {
     }
 
@@ -59,15 +60,21 @@ abstract readonly class TakesFromOdoo implements HearsOdoo
         return DB::transaction(fn (): InboundResult => $this->decide(scope: $scope, record: $record, isReal: true));
     }
 
+    /** The record with what stands elsewhere in Odoo and is needed to judge it. */
+    public function complete(OdooScope $scope, RemoteRecord $record): RemoteRecord
+    {
+        return $record;
+    }
+
     /** The mark of the shop on a record of Odoo, which finds an expense whose answer was lost. */
     abstract protected function markOn(RemoteRecord $record): mixed;
 
-    abstract protected function postingOf(RemoteRecord $record): PostingState;
+    abstract public function postingOf(RemoteRecord $record): PostingState;
 
     abstract protected function dayOf(RemoteRecord $record): string;
 
-    /** What is still to be paid; null where the release of the server does not say. */
-    abstract protected function openOf(RemoteRecord $record): ?string;
+    /** What is still to be paid; null where the books do not say it of this one. */
+    abstract public function openOf(RemoteRecord $record): ?string;
 
     /** @return array<string, mixed>|null the fields of a new expense; null when it cannot be told whose it is */
     abstract protected function asTyped(OdooScope $scope, RemoteRecord $record, string $country): ?array;
@@ -85,7 +92,7 @@ abstract readonly class TakesFromOdoo implements HearsOdoo
         $local = $this->links->localOf(scope: $scope, remote: $record->ref, type: ExpenseInOdoo::LOCAL);
         $expense = ShopExpense::query()->lockForUpdate()->find((int) ($local?->id ?? $this->inOdoo->expenseOf(scope: $scope, mark: $this->markOn(record: $record))));
         if ($expense !== null) {
-            return $this->bringUpToDate(scope: $scope, record: $record, expense: $expense, isTied: $local !== null, isReal: $isReal);
+            return $this->bringUpToDate(scope: $scope, record: $this->complete(scope: $scope, record: $record), expense: $expense, isTied: $local !== null, isReal: $isReal);
         }
 
         return $this->settings->isOn(switch: ExpenseSettings::FROM_ODOO) ? $this->begin(scope: $scope, record: $record, isReal: $isReal) : InboundResult::OutOfScope;
@@ -99,7 +106,7 @@ abstract readonly class TakesFromOdoo implements HearsOdoo
         $agree = $total->equals((string) $expense->total);
         // Paid there and not here is a payment that was made; paid here and not there is one the books have yet to see.
         $paidThere = $agree && $openThere !== null && $posting === PostingState::Posted ? Money::of((string) $expense->open_amount)->minus($openThere) : Money::zero();
-        $isMatched = $agree && $posting === PostingState::Posted && ($openThere === null || !$paidThere->isNegative());
+        $isMatched = $agree && $posting === PostingState::Posted && $openThere !== null && !$paidThere->isNegative();
         $said = [
             'sending_state' => $expense->sending_state === SendingState::FromOdoo ? SendingState::FromOdoo : SendingState::Sent,
             'posting_state' => $posting === PostingState::NotPosted && $expense->posting_state === PostingState::Waiting ? PostingState::Waiting : $posting,
@@ -158,7 +165,11 @@ abstract readonly class TakesFromOdoo implements HearsOdoo
     private function begin(OdooScope $scope, RemoteRecord $record, bool $isReal): InboundResult
     {
         $start = $this->policies->startsOn(scope: $scope, domain: OdooDomain::Expenses);
-        if ($start === null || $this->dayOf(record: $record) < $start || $this->postingOf(record: $record) !== PostingState::Posted) {
+        if ($start === null || $this->dayOf(record: $record) < $start) {
+            return InboundResult::OutOfScope;
+        }
+        $record = $this->complete(scope: $scope, record: $record);
+        if ($this->postingOf(record: $record) !== PostingState::Posted) {
             return InboundResult::OutOfScope;
         }
         $country = $this->countryOf(scope: $scope);
