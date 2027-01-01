@@ -39,7 +39,7 @@ final class QiCardConnector implements EndsWhatWaits, PaymentConnector
 
     public const USER = 'username';
 
-    public const PASSWORD = 'password';
+    public const PASSWORD = 'api_password';
 
     public const TERMINAL = 'terminal_id';
 

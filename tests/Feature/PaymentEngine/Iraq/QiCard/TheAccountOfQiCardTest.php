@@ -66,7 +66,7 @@ final class TheAccountOfQiCardTest extends QiCardTestCase
         $good = $accounts->check(account: $this->account);
         $this->assertSame([true, true, 'qi_card_check_answered', 'T-1'], [$good->asked, $good->passed, $good->words, $good->externalMerchant]);
 
-        $wrong = $accounts->check(account: $this->account, secrets: ['password' => 'another']);
+        $wrong = $accounts->check(account: $this->account, secrets: ['api_password' => 'another']);
         $this->assertSame([true, false, 'qi_card_check_refused'], [$wrong->asked, $wrong->passed, $wrong->words]);
         $this->assertSame([['find', 'find'], []], [$this->qi->calls(), $this->qi->payments]);
 

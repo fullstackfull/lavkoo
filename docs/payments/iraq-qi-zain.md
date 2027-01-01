@@ -13,7 +13,7 @@ Two connectors of the one payment engine, `qi_card` and `zaincash`, off in every
 | Reading a refund later | stopped: no call for it is documented, a person closes it | passed on the simulator, from the list of refunds |
 | Ending an unpaid payment, apart from a refund | passed on the simulator | stopped: no call for it is documented |
 | A check that takes no money | passed on the simulator | passed on the simulator |
-| Two requests at one moment | interleaved in one process; not raced in two processes on MariaDB | the same |
+| Two requests at one moment | passed with one request held inside the other, in one process; the locks are raced in separate processes by the engine's own `TwoAtOnceTest`, on MariaDB 10.11, with its invented provider | the same |
 | Words in the seven folders of `resources/lang` | built, tested; nobody who speaks them has read them | the same |
 | Anything with an account of the provider | not verified | not verified |
 | Switch in a live shop | not switched on in production | not switched on in production |

@@ -89,9 +89,11 @@ Shops are written together where their rows are the same. The first group is the
 | `mtn_cash, connector` | connected | yes | yes | yes |  |  |  |  |  |  | yes | yes | the engine |
 | `paymera, connector` | connected | yes | yes |  |  |  |  |  |  |  |  | yes | the engine |
 | `paymob_accept, connector` | connected | yes | yes | yes | yes |  |  | yes | yes | yes | yes | yes | the engine |
+| `qi_card, connector` | connected | yes | yes | yes | yes |  | yes | yes | yes |  | yes | yes | the engine |
 | `tabby, connector` | connected | yes | yes | yes | yes | yes | yes |  |  |  | yes | yes | the engine |
 | `taly, connector` | connected | yes |  |  | yes |  |  | yes | yes |  | yes | yes | the engine |
 | `tamara, connector` | connected | yes | yes | yes | yes | yes | yes |  |  |  | yes | yes | the engine |
+| `zaincash, connector` | connected | yes | yes |  | yes |  |  | yes | yes | yes | yes | yes | the engine |
 | `ziina, connector` | connected | yes | yes |  | yes |  |  | yes | yes | yes | yes | yes | the engine |
 | `cash_on_delivery` | manual |  |  |  |  |  |  |  |  |  |  |  |  |
 | `offline_payment` | manual |  |  |  |  |  |  |  |  |  |  |  |  |

@@ -60,10 +60,10 @@ final class SimulatedQiCard
     {
         openssl_pkey_export($key = openssl_pkey_new(['private_key_bits' => 2048]), $private);
         $host = $live ? self::LIVE_HOST : self::TEST_HOST;
-        $this->terminals[$id] = ['user' => 'user-of-' . $id, 'password' => 'made-up-password-of-' . $id, 'host' => $host, 'key' => $private];
+        $this->terminals[$id] = ['user' => 'user-of-' . $id, 'api_password' => 'made-up-password-of-' . $id, 'host' => $host, 'key' => $private];
 
         return array_filter([
-            'username' => 'user-of-' . $id, 'password' => 'made-up-password-of-' . $id, 'terminal_id' => $id,
+            'username' => 'user-of-' . $id, 'api_password' => 'made-up-password-of-' . $id, 'terminal_id' => $id,
             'public_key' => openssl_pkey_get_details($key)['key'], 'base_url' => $live ? 'https://' . $host . '/api/v1' : '',
         ]);
     }
@@ -133,7 +133,7 @@ final class SimulatedQiCard
 
         $answer = match (true) {
             $known === null || $known['host'] !== $address['host'] => self::error(9),
-            ($sent->header('Authorization')[0] ?? '') !== 'Basic ' . base64_encode($known['user'] . ':' . $known['password']) => self::error(27),
+            ($sent->header('Authorization')[0] ?? '') !== 'Basic ' . base64_encode($known['user'] . ':' . $known['api_password']) => self::error(27),
             $refusal !== null => self::error($refusal),
             $call === 'create' => $this->create(terminal: $terminal, body: $body, host: $address['host']),
             $call === 'find' => $this->tell(terminal: $terminal, id: $this->numberOf(basename($address['path'])) ?? ''),
