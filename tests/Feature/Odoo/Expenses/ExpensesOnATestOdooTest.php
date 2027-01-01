@@ -61,11 +61,11 @@ class ExpensesOnATestOdooTest extends ExpensesTestCase
 
     protected function setUp(): void
     {
+        parent::setUp();
         $where = getenv('ODOO_LAB');
         if ($where === false || $where === '') {
             $this->markTestSkipped('No test Odoo was named in ODOO_LAB.');
         }
-        parent::setUp();
         $this->lab = json_decode((string) file_get_contents($where), true, 512, JSON_THROW_ON_ERROR);
         // A test Odoo runs on this very machine. Any other address stays forbidden, a real Odoo of a shop first of all.
         $this->assertSame('127.0.0.1', parse_url($this->lab['base_url'], PHP_URL_HOST));

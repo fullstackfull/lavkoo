@@ -78,4 +78,5 @@ Red on purpose, not touched.
 - `tests/Fixtures/money/amounts-written-without-the-shared-writer.php`: `partials/_strip.blade.php` twice (`$share($cost)`, a percentage) and `report.blade.php` three times (the words of a period, the name of a category, a percentage for a bar).
 - `App\Services\Security\AddressesThatWriteOnAGet`: `admin/odoo/expenses/export` writes nothing; the word found is `ResourceBundle::create` of PHP.
 - `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest`: `app/Services/Odoo/Expenses/ExpenseAccess.php` reads the country, because a company is its country.
+- `tests/Support/DailyManagementRoutes.php` and `GrantModelTest.php` were tried with the lines above and taken back: `GrantModelTest`, `CapabilitiesTest`, `RoutesTest` and `LevelsTwoAndThreeAreNotBuiltTest` pass with them.
 - `odoo_approvals.amount` of the engine has no decision in `EveryMoneyMovementHasADecisionTest`: it is the amount a person is asked about and moves nothing.
