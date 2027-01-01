@@ -19,6 +19,7 @@ use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
+use App\Services\Payments\Doors\RefundsAtTheDesk;
 use App\Services\Refund\MarkingARefundRequestPaid;
 use App\Services\Refund\PiecesOfALine;
 use App\Services\Storefront\LedgerOrigin;
@@ -160,6 +161,9 @@ class RefundController extends Controller
         }
         if ($request->refund_status == 'refunded' && app(BnplOrderDesk::class)->isThePlatformsToRefund($refund)) {
             return response()->json(['message' => translate('this_order_was_paid_later_so_the_platform_sends_its_money_back')], 302);
+        }
+        if (in_array($request->refund_status, ['refunded', 'rejected'], true) && app(RefundsAtTheDesk::class)->isThePlatformsToSend($refund, $request->refund_status)) {
+            return response()->json(['message' => translate('this_order_was_paid_through_the_platform_so_only_the_platform_sends_its_money_back')], 302);
         }
         if($refund->status != 'refunded')
         {

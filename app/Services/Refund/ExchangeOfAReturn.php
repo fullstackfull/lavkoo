@@ -11,6 +11,7 @@ use App\Models\RefundRequest;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
 use App\Services\Marketplace\InventoryService;
+use App\Services\Payments\Doors\RefundsAtTheDesk;
 use App\Services\Platform\Policy;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Utils\OrderManager;
@@ -57,6 +58,7 @@ final class ExchangeOfAReturn
         private readonly InventoryService $inventory,
         private readonly OrderItemOwnershipSnapshotter $ownership,
         private readonly AuditLogger $audit,
+        private readonly RefundsAtTheDesk $throughTheEngine,
     ) {
     }
 
@@ -103,6 +105,15 @@ final class ExchangeOfAReturn
         return $refund->wanted === self::ANOTHER_ONE && $refund->status === self::APPROVED && $refund->exchange_order_id === null;
     }
 
+    /** The customer gets the money or another one, and not both. */
+    private function moneyIsOnItsWay(RefundRequest $refund): bool
+    {
+        return $this->throughTheEngine->isOnItsWay(
+            what: GivenBack::byTheDesk(refundRequestId: $refund->id),
+            order: Order::withoutGlobalScopes()->find($refund->order_id),
+        )();
+    }
+
     /**
      * Writes the order of the other one and closes the request with it. Null when somebody did already, or gave the money back.
      *
@@ -113,7 +124,7 @@ final class ExchangeOfAReturn
         $orderId = OrderManager::writeOrderRetryingOnDuplicateId(function () use ($refund, $by, $byId): ?int {
             DB::table('refund_requests')->where('id', $refund->id)->lockForUpdate()->value('id');
             $held = RefundRequest::query()->withoutGlobalScopes()->find($refund->id);
-            if ($held === null || !self::waitsFor($held)) {
+            if ($held === null || !self::waitsFor($held) || $this->moneyIsOnItsWay(refund: $held)) {
                 return null;
             }
 
