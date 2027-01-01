@@ -143,7 +143,7 @@
                     <form method="POST" action="{{ route('admin.accounting.odoo.taxes.goods', $of) }}">
                         @csrf
                         <div class="k-fields">
-                            <x-k.field :label="translate('tax_goods_of')" for="goods-subject" required><select class="form-select" id="goods-subject" name="subject">@foreach (['product', 'category'] as $subject)<option value="{{ $subject }}">{{ TaxWords::say('tax_goods_' . $subject) }}</option>@endforeach</select></x-k.field>
+                            <x-k.field :label="translate('tax_goods_of')" for="goods-subject" required><select class="form-select" id="goods-subject" name="goods_kind">@foreach (['product', 'category'] as $subject)<option value="{{ $subject }}">{{ TaxWords::say('tax_goods_' . $subject) }}</option>@endforeach</select></x-k.field>
                             <x-k.field :label="translate('tax_goods_number')" for="goods-id" required><input class="form-control" type="number" min="1" id="goods-id" name="subject_id" required></x-k.field>
                             <x-k.field :label="translate('tax_goods_class')" for="goods-class" required><input class="form-control" id="goods-class" name="goods_class" dir="ltr" pattern="[a-z0-9_]+" maxlength="64" required></x-k.field>
                             <x-k.field :label="translate('tax_evidence')" for="goods-evidence"><input class="form-control" id="goods-evidence" name="evidence" maxlength="500"></x-k.field>

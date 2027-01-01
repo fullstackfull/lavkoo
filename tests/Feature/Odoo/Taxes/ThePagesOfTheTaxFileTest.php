@@ -176,7 +176,7 @@ class ThePagesOfTheTaxFileTest extends AdminPagesTestCase
             'tax_registration_' => array_column(TaxRegistrationState::cases(), 'value'), 'tax_gap_' => array_column(TaxGap::cases(), 'value'),
             'tax_fact_' => TaxQuestion::FACTS, 'tax_switch_' => TaxSwitches::ALL, 'tax_day_' => TaxPolicies::DAYS, 'tax_side_' => TaxPolicies::SIDES,
             'tax_collector_' => TaxPolicies::COLLECTORS, 'tax_topic_' => $topics->pluck('topic')->unique()->all(), 'tax_reading_' => $topics->pluck('reading')->unique()->all(),
-            'tax_differs_' => ['company', 'active', 'use', 'method', 'rate', 'next_base', 'gone'], 'tax_sending_by_' => SendingRehearsal::SENDERS,
+            'tax_differs_' => ['company', 'active', 'use', 'method', 'rate', 'next_base', 'rounding', 'gone'], 'tax_sending_by_' => SendingRehearsal::SENDERS,
         ];
         foreach ($words as $start => $values) {
             foreach ($values as $value) {
@@ -195,7 +195,7 @@ class ThePagesOfTheTaxFileTest extends AdminPagesTestCase
     private function written(): array
     {
         return [
-            'title' => 'Ten', 'tax_kind' => 'consumption', 'direction' => 'sale', 'treatment' => 'ordinary', 'method' => 'percent', 'rate' => '10', 'rounding' => 'line',
+            'title' => 'Ten', 'tax_kind' => 'consumption', 'direction' => 'sale', 'treatment' => 'ordinary', 'worked_by' => 'percent', 'rate' => '10', 'rounding' => 'line',
             'sequence' => 20, 'needs_registration' => 1, 'state' => 'documented', 'source_url' => 'https://law.example/tax', 'source_article' => '7', 'is_read' => 1,
             'begins_on' => '2026-01-01', 'last_checked_on' => '2026-05-01', 'checked_by' => 'An accountant with a name', 'conditions' => ['to' => 'home, KW', 'from' => ''],
             'examples' => [['amount' => '110', 'includes_tax' => 1, 'decimals' => 2, 'quantity' => '1', 'tax' => '10'], ['amount' => '100', 'decimals' => 2, 'quantity' => '1', 'tax' => '10'], ['amount' => '', 'tax' => '']],

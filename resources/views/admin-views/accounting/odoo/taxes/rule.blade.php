@@ -60,9 +60,9 @@
                                 @include('admin-views.accounting.odoo.taxes._pick', ['name' => 'tax_kind', 'values' => array_column(\App\Enums\Odoo\TaxKind::cases(), 'value'), 'words' => 'tax_kind', 'now' => $rule->tax_kind->value])
                                 @include('admin-views.accounting.odoo.taxes._pick', ['name' => 'direction', 'values' => array_column(\App\Enums\Odoo\TaxDirection::cases(), 'value'), 'words' => 'tax_direction', 'now' => $rule->direction->value])
                                 @include('admin-views.accounting.odoo.taxes._pick', ['name' => 'treatment', 'values' => array_column(\App\Enums\Odoo\TaxTreatment::ofARule(), 'value'), 'words' => 'tax_treatment', 'now' => $rule->treatment->value])
-                                @include('admin-views.accounting.odoo.taxes._pick', ['name' => 'method', 'values' => array_column(\App\Enums\Odoo\TaxMethod::cases(), 'value'), 'words' => 'tax_method', 'now' => $rule->method->value])
+                                @include('admin-views.accounting.odoo.taxes._pick', ['name' => 'worked_by', 'values' => array_column(\App\Enums\Odoo\TaxMethod::cases(), 'value'), 'words' => 'tax_method', 'now' => $rule->method->value])
                                 <x-k.field :label="translate('tax_rate')" for="rate" :hint="translate('tax_rate_help')"><input class="form-control" dir="ltr" inputmode="decimal" id="rate" name="rate" value="{{ old('rate', $rule->rate === null ? '' : OdooTaxFigures::plain($rule->rate)) }}"></x-k.field>
-                                <x-k.field :label="translate('tax_rate_currency')" for="rate_currency"><input class="form-control" dir="ltr" maxlength="3" id="rate_currency" name="rate_currency" value="{{ old('rate_currency', $rule->rate_currency) }}"></x-k.field>
+                                <x-k.field :label="translate('tax_rate_currency')" for="in_currency"><input class="form-control" dir="ltr" maxlength="3" id="in_currency" name="in_currency" value="{{ old('in_currency', $rule->rate_currency) }}"></x-k.field>
                                 @include('admin-views.accounting.odoo.taxes._pick', ['name' => 'rounding', 'values' => array_column(\App\Enums\Odoo\TaxRounding::cases(), 'value'), 'words' => 'tax_rounding', 'now' => $rule->rounding->value])
                                 <x-k.field :label="translate('tax_sequence')" for="sequence" :hint="translate('tax_sequence_help')"><input class="form-control" type="number" min="0" max="999" id="sequence" name="sequence" required value="{{ old('sequence', $rule->sequence) }}"></x-k.field>
                                 <x-k.field :label="translate('tax_deductible_percent')" for="deductible" :hint="translate('tax_deductible_percent_help')"><input class="form-control" dir="ltr" inputmode="decimal" id="deductible" name="deductible_percent" value="{{ old('deductible_percent', $rule->deductible_percent === null ? '' : OdooTaxFigures::plain($rule->deductible_percent)) }}"></x-k.field>
@@ -93,7 +93,7 @@
                                 <x-k.field :label="translate('tax_checked_by')" for="checked_by" :hint="translate('tax_checked_by_help')"><input class="form-control" id="checked_by" name="checked_by" maxlength="190" value="{{ old('checked_by', $rule->checked_by) }}"></x-k.field>
                             </div>
                             <label class="k-tax-form__tick"><input type="checkbox" class="form-check-input" name="is_read" value="1" @checked($rule->source_reading === \App\Services\Odoo\Taxes\TaxProposals::READ)> {{ translate('tax_source_was_read') }}</label>
-                            <x-k.field :label="translate('tax_reason')" for="reason"><textarea class="form-control" id="reason" name="reason" rows="3" maxlength="2000">{{ old('reason', $rule->reason) }}</textarea></x-k.field>
+                            <x-k.field :label="translate('tax_reason')" for="because"><textarea class="form-control" id="because" name="because" rows="3" maxlength="2000">{{ old('because', $rule->reason) }}</textarea></x-k.field>
                         </x-k.part>
 
                         <x-k.part :title="translate('tax_examples')">

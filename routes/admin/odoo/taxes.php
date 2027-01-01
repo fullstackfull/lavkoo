@@ -14,8 +14,8 @@ Route::group([
     'prefix' => 'admin/accounting/odoo/taxes',
     'as' => 'admin.accounting.odoo.taxes.',
     'middleware' => ['admin', 'actch:admin_panel', 'module:operational_costs', EnsureSalesChannelsMigrated::class, ScopeIntegrationsToStaffCountries::class],
-], static function (): void {
-    Route::controller(OdooTaxFileController::class)->group(static function (): void {
+], function () {
+    Route::controller(OdooTaxFileController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('switch', 'turn')->middleware('admin_step_up')->name('switch');
         Route::post('answers', 'answers')->name('answers');
@@ -31,7 +31,7 @@ Route::group([
     Route::get('sources', [OdooTaxSourcesController::class, 'index'])->name('sources');
     Route::post('sources', [OdooTaxSourcesController::class, 'bringIn'])->middleware('throttle:6,1')->name('sources.bring-in');
 
-    Route::controller(OdooTaxRuleController::class)->group(static function (): void {
+    Route::controller(OdooTaxRuleController::class)->group(function () {
         Route::post('sources/{proposal}/adopt', 'adopt')->whereNumber('proposal')->name('adopt');
         Route::get('rules/{rule}', 'show')->whereNumber('rule')->name('rule');
         Route::post('rules/{rule}', 'save')->whereNumber('rule')->name('rule.save');

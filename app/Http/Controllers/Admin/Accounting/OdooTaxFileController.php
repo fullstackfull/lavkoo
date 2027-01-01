@@ -125,14 +125,14 @@ class OdooTaxFileController extends Controller
     {
         $entity = $this->entity($request);
         $said = $request->validate([
-            'subject' => ['required', Rule::in([GoodsClasses::PRODUCT, GoodsClasses::CATEGORY])],
-            'subject_id' => ['required', 'integer', 'min:1', Rule::exists($request->input('subject') === GoodsClasses::PRODUCT ? 'products' : 'categories', 'id')],
+            'goods_kind' => ['required', Rule::in([GoodsClasses::PRODUCT, GoodsClasses::CATEGORY])],
+            'subject_id' => ['required', 'integer', 'min:1', Rule::exists($request->input('goods_kind') === GoodsClasses::PRODUCT ? 'products' : 'categories', 'id')],
             'goods_class' => ['required', 'string', 'max:64', 'regex:/^[a-z0-9_]+$/'],
             'evidence' => ['nullable', 'string', 'max:500'],
         ]);
         $this->file->classGoods(
             entity: $entity,
-            subject: $said['subject'],
+            subject: $said['goods_kind'],
             subjectId: (int) $said['subject_id'],
             class: $said['goods_class'],
             evidence: $said['evidence'] ?? null,

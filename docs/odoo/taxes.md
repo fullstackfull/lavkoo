@@ -145,4 +145,5 @@ For the owner:
 - `StaffIntegrationRoutes`: rules for `admin.accounting.odoo.taxes.*`. Until then an employee limited to a country is refused, which is the safe side.
 - `ScheduleDefinition`: `odoo:taxes:decide`, daily.
 - `tests/Support/StaffExportInventory.php`: `OdooTaxReportController`, `admin/accounting/odoo/taxes/report/file`: the decisions of one company for a period, no data of a customer; settled by the company the employee was given.
+- `.github/workflows/ci.yml` (`paths` of a group and the strict-mode job) and `scripts/ci/gate-chunks.txt`: `tests/Feature/Odoo`, for all parts at once.
 - The menu of accounting: a link to `admin.accounting.odoo.taxes.index`.
