@@ -34,7 +34,7 @@
                 ]" />
                 @if ($decision !== null)
                     <x-k.facts :items="array_values(array_filter([
-                        [translate('what_was_written'), translate($decision->is_its_money ? 'it_is_the_money_of_this_order' : 'it_is_not_the_money_of_this_order')],
+                        [translate('what_was_written'), $decision->is_its_money ? translate('it_is_the_money_of_this_order') : translate('it_is_not_the_money_of_this_order')],
                         $decision->is_its_money ? [translate('number_at_the_gateway'), $decision->reference] : null,
                         $decision->is_its_money ? [translate('amount'), amountWithCode(amount: $decision->amount, currencyCode: $decision->currency)] : null,
                         [translate('what_shows_it'), $decision->evidence],
@@ -61,11 +61,11 @@
                         @continue($money->whyNot(attempt: $attempt, isItsMoney: $isItsMoney) !== null)
                         @php($id = ($isItsMoney ? 'its-' : 'not-') . $attempt->id)
                         <details class="k-account__keys">
-                            <summary>{{ translate($isItsMoney ? 'it_is_the_money_of_this_order' : 'it_is_not_the_money_of_this_order') }}</summary>
+                            <summary>{{ $isItsMoney ? translate('it_is_the_money_of_this_order') : translate('it_is_not_the_money_of_this_order') }}</summary>
                             <form action="{{ route('admin.payments.gateways.put-aside.write', ['attempt' => $attempt->id]) }}" method="post" autocomplete="off">
                                 @csrf
                                 <input type="hidden" name="is_its_money" value="{{ (int) $isItsMoney }}">
-                                <p class="k-pay-quiet">{{ translate($isItsMoney ? 'copy_the_number_the_amount_and_the_currency_from_the_page_of_the_gateway' : 'the_order_can_then_be_paid_again_and_no_money_is_sent_back') }}</p>
+                                <p class="k-pay-quiet">{{ $isItsMoney ? translate('copy_the_number_the_amount_and_the_currency_from_the_page_of_the_gateway') : translate('the_order_can_then_be_paid_again_and_no_money_is_sent_back') }}</p>
                                 @if ($isItsMoney)
                                     <div class="k-pay-fields">
                                         <x-k.field :label="translate('number_at_the_gateway')" :for="'reference-' . $id" required><input class="form-control k-num" id="reference-{{ $id }}" name="reference" maxlength="191" dir="ltr" required></x-k.field>
