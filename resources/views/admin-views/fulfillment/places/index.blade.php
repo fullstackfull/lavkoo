@@ -6,7 +6,8 @@
     @php
         $here = static fn (string $to, array $with = []): string => route('admin.fulfillment-providers.places.index', ['tab' => $to] + array_filter(['scope' => $scope?->id] + $with, static fn ($value): bool => $value !== null && $value !== ''));
         $carrierName = static fn (string $code): string => (string) config("fulfillment.providers.{$code}.label", $code);
-        $nameOfScope = static fn ($one): string => $carrierName($one->carrier) . ($one->account?->name && ! in_array($one->account->name, [$one->carrier, $carrierName($one->carrier)], true) ? ' · ' . $one->account->name : '') . ' · ' . $one->country . ($one->service !== '' ? ' · ' . $one->service : '');
+        $nameOfScope = static fn ($one): string => sideBySide([$carrierName($one->carrier), in_array($one->account?->name, [$one->carrier, $carrierName($one->carrier)], true) ? null : $one->account?->name, $one->country, $one->service]);
+        $nameOfEnvironment = static fn (string $environment): string => translate($environment === 'live' ? 'places_environment_live' : 'places_environment_test');
         $needsAScope = ! in_array($tab, ['carriers', 'simulation', 'log'], true);
     @endphp
     <x-k.area name="supply" script />
@@ -27,7 +28,7 @@
                 <label for="places-scope">{{ translate('places_this_counts_for') }}</label>
                 <select class="form-control" id="places-scope" name="scope">
                     @foreach ($scopes->where('is_on', true) as $one)
-                        <option value="{{ $one->id }}" @selected($one->id === $scope->id)>{{ $nameOfScope($one) }} · {{ translate('places_environment_' . ($one->environment === 'live' ? 'live' : 'test')) }}</option>
+                        <option value="{{ $one->id }}" @selected($one->id === $scope->id)>{{ sideBySide([$nameOfScope($one), $nameOfEnvironment($one->environment)]) }}</option>
                     @endforeach
                 </select>
                 <button class="k-btn k-btn--secondary" type="submit">{{ translate('show') }}</button>

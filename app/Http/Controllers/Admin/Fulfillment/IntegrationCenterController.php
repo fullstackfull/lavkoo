@@ -18,6 +18,7 @@ use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\FieldMapDefinitions;
 use App\Services\Fulfillment\FieldMapStore;
 use App\Services\Fulfillment\ProviderConnectionManager;
+use App\Services\Fulfillment\Providers\Oto\OtoPanel;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodInvoiceRoundTrip;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodStockConfirmation;
 use App\Services\Fulfillment\Readiness\FulfillmentPreflight;
@@ -83,6 +84,8 @@ class IntegrationCenterController extends Controller
                 $this->listedAccounts(code: $code, pages: $pages, unopenedToo: $restricted),
             )),
             'integrationMode' => $this->connections->mode(),
+            // An account of OTO may serve several countries, so it is shown where the platform-wide accounts are.
+            'oto' => $restricted ? null : OtoPanel::standing(),
             // What the checks count and the log lists is of every account at once, so it is shown to whoever runs the platform and to nobody else.
             'systemChecks' => $restricted ? null : $this->preflight->runtime(request: $request),
         ]);

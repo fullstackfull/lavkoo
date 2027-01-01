@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -14,14 +15,21 @@ class Warehouse extends Model
     public const STATUS_INACTIVE = 'inactive';
 
     protected $fillable = [
-        'seller_id', 'name', 'code', 'address', 'is_default', 'status', 'created_by',
+        'seller_id', 'name', 'code', 'address', 'is_default', 'status', 'created_by', 'country_code', 'region_id', 'city_id',
     ];
 
     protected $casts = [
         'seller_id' => 'integer',
         'is_default' => 'boolean',
         'created_by' => 'integer',
+        'region_id' => 'integer',
+        'city_id' => 'integer',
     ];
+
+    public function standsIn(): BelongsTo
+    {
+        return $this->belongsTo(AddressCity::class, 'city_id');
+    }
 
     public function stock(): HasMany
     {

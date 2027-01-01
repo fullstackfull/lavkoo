@@ -82,8 +82,6 @@ return new class extends Migration
                 $table->string('status_reason', 40)->nullable();
                 $table->boolean('is_selectable')->default(true);
                 $table->boolean('has_children')->default(false);
-                // The division that is offered in place of a town of the same name at the same spot.
-                $table->unsignedBigInteger('offered_as_id')->nullable();
                 $table->unsignedBigInteger('merged_into_id')->nullable();
                 $table->date('merged_from')->nullable();
                 $table->unsignedSmallInteger('source_id')->nullable();
@@ -96,7 +94,6 @@ return new class extends Migration
                 $table->index(['country_code', 'level', 'status'], 'geo_places_level_idx');
                 $table->index(['country_code', 'status', 'is_selectable', 'weight', 'id'], 'geo_places_largest_idx');
                 $table->index('merged_into_id', 'geo_places_merged_idx');
-                $table->index('offered_as_id', 'geo_places_offered_as_idx');
             });
         }
 

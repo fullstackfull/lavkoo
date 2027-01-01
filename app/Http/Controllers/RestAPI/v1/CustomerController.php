@@ -24,6 +24,7 @@ use App\Services\Storefront\OrderMarketReading;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\AddressSnapshot;
 use App\Services\Address\StorefrontAddressService;
+use App\Services\Geography\Address\PlaceOfAnAddress;
 use App\Services\Shipping\CrossBorderPolicy;
 use App\Services\Shipping\ShippingEligibility;
 use App\Services\CustomerAccountDeletionGuardService;
@@ -370,8 +371,10 @@ class CustomerController extends Controller
             );
         }
 
+        $places = app(PlaceOfAnAddress::class);
+
         return response()->json(
-            $addresses->map(static fn (ShippingAddress $address): array => AddressSnapshot::build($address) + $flagOf($address))->values(),
+            $addresses->map(static fn (ShippingAddress $address): array => AddressSnapshot::build($address) + $places->ofASavedAddress($address) + $flagOf($address))->values(),
             200,
         );
     }

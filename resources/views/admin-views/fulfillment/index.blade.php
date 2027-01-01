@@ -94,6 +94,17 @@
                     </footer>
                 </article>
             @endforeach
+            @if ($oto !== null)
+                <article @class(['k-harbour__one', 'is-joined' => $oto['enabled'] > 0])>
+                    <header>
+                        @include('admin-views.fulfillment.partials._rings', ['joined' => $oto['enabled'] > 0])
+                        <h2><bdi>OTO</bdi></h2>
+                        <p>{{ translate('provider_role_shipping_platform') }}</p>
+                        <p class="k-harbour__state"><b>{{ translate($oto['enabled'] > 0 ? 'enabled' : 'Disabled') }}</b><span>{{ translate('oto_accounts') }}: <span class="k-num">{{ $oto['accounts'] }}</span></span></p>
+                    </header>
+                    <footer><x-k.button variant="secondary" icon="settings" :href="route('admin.fulfillment-providers.oto.index')">{{ translate('settings') }}</x-k.button></footer>
+                </article>
+            @endif
         </div>
     </div>
 @endsection

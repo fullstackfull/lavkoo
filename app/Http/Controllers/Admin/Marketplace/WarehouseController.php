@@ -7,6 +7,8 @@ use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\Product;
 use App\Models\Shop;
 use App\Models\Warehouse;
+use App\Services\Geography\Address\DeliveryCountries;
+use App\Services\Geography\Address\PlaceOfAWarehouse;
 use App\Services\Marketplace\WarehouseMarkets;
 use App\Services\Marketplace\GoodsByNumber;
 use App\Services\Marketplace\WarehousesAsBuildings;
@@ -34,6 +36,8 @@ class WarehouseController extends BaseController
         private readonly WarehouseMarkets $markets,
         private readonly StaffCountryScope $staff,
         private readonly WarehousesAsBuildings $buildings,
+        private readonly PlaceOfAWarehouse $place,
+        private readonly DeliveryCountries $countries,
     ) {
         // Slice 5 of the staff country scopes (GCC-14c): these four screens MOVE stock, so a restricted employee reaches only the
         // products of their own countries on them -- the lists and the balances, and every write that names a product, a batch or a
@@ -55,7 +59,7 @@ class WarehouseController extends BaseController
                 $listing = $this->markets->narrow(query: $listing, countries: $bound);
             }
 
-            $warehouses = $listing->get();
+            $warehouses = $listing->when(PlaceOfAWarehouse::isAskedFor(), static fn ($query) => $query->with('standsIn'))->get();
         }
 
         // Optional product-distribution lookup.
@@ -77,6 +81,7 @@ class WarehouseController extends BaseController
             'goods' => $product ? (GoodsByNumber::of(productIds: [$product->id])[$product->id] ?? null) : null,
             'street' => $this->buildings->of(warehouses: $warehouses),
             'shops' => Shop::whereNotNull('seller_id')->where('author_type', '!=', 'admin')->orderBy('name')->limit(self::MOST_SHOPS)->pluck('name', 'seller_id'),
+            'countries' => PlaceOfAWarehouse::isAskedFor() ? $this->countries->listed() : [],
             'waiting' => $product ? [] : $this->buildings->waitingForAPlace(most: 6),
         ]);
     }
@@ -90,6 +95,7 @@ class WarehouseController extends BaseController
             'is_default' => 'nullable|boolean',
             'seller_id' => 'nullable|integer|exists:sellers,id',
         ]);
+        $place = $this->place->read(input: $request->all());
         $validated['seller_id'] ??= null;
         $validated['is_default'] = (bool) ($validated['is_default'] ?? false);
         $validated['status'] = Warehouse::STATUS_ACTIVE;
@@ -100,7 +106,7 @@ class WarehouseController extends BaseController
             Warehouse::ownedBy($validated['seller_id'])->update(['is_default' => false]);
         }
 
-        $warehouse = Warehouse::create($validated);
+        $warehouse = Warehouse::create($validated + $place);
         $this->audit->record(action: 'warehouse.created', subject: ['type' => 'warehouse', 'id' => $warehouse->id], after: ['name' => $warehouse->name]);
         ToastMagic::success(translate('warehouse_created'));
 
@@ -117,10 +123,11 @@ class WarehouseController extends BaseController
             'status' => 'nullable|in:active,inactive',
             'is_default' => 'nullable|boolean',
         ]);
+        $place = $this->place->read(input: $request->all());
         if (($validated['is_default'] ?? false)) {
             Warehouse::ownedBy($warehouse->seller_id)->where('id', '!=', $id)->update(['is_default' => false]);
         }
-        $warehouse->update($validated + ['is_default' => (bool) ($validated['is_default'] ?? false)]);
+        $warehouse->update($validated + $place + ['is_default' => (bool) ($validated['is_default'] ?? false)]);
         ToastMagic::success(translate('warehouse_updated'));
 
         return back();

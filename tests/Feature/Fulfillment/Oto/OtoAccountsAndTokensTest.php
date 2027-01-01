@@ -38,6 +38,25 @@ class OtoAccountsAndTokensTest extends OtoTestCase
         $this->assertSame([], $this->oto->calls);
     }
 
+    public function test_the_round_asks_a_shop_that_never_opened_an_account_nothing_more_and_follows_it_from_the_first_one(): void
+    {
+        $this->artisan('fulfillment:poll')->run();
+        $asksAboutOto = function (): bool {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->artisan('fulfillment:poll')->run();
+
+            return array_filter(DB::getQueryLog(), static fn (array $query): bool => str_contains($query['query'] . json_encode($query['bindings']), 'oto_')) !== [];
+        };
+
+        $this->assertFalse($asksAboutOto());
+        $this->assertDatabaseMissing('business_settings', ['type' => OtoAccounts::OPENED]);
+
+        app(OtoAccounts::class)->open(name: 'First', environment: OtoEnvironment::Test, country: 'SA');
+
+        $this->assertTrue($asksAboutOto(), 'the settings held before the first account do not hide it');
+    }
+
     public function test_a_new_account_is_shut_rehearses_and_has_every_switch_off(): void
     {
         $account = $this->accounts()->open(name: 'New', environment: OtoEnvironment::Test);
@@ -94,6 +113,26 @@ class OtoAccountsAndTokensTest extends OtoTestCase
         } catch (ProviderUnavailableException) {
         }
         $this->assertSame(0, $this->oto->callsTo('createOrder'));
+    }
+
+    public function test_with_external_writes_off_none_of_the_writes_leaves_whatever_switch_is_open(): void
+    {
+        config(['fulfillment.external_writes_enabled' => false]);
+        $account = $this->handle($this->otoAccount(open: OtoSwitch::cases()));
+        $writes = array_filter(OtoOperation::cases(), static fn (OtoOperation $operation): bool => ExternalOperations::isWrite(operation: $operation->value, method: $operation->method()));
+        $this->assertCount(6, $writes);
+
+        $refused = 0;
+        foreach ($writes as $operation) {
+            try {
+                app(OtoClient::class)->ask($account, $operation, ['orderId' => 'X']);
+            } catch (ProviderUnavailableException) {
+                $refused++;
+            }
+        }
+
+        $this->assertSame(6, $refused);
+        $this->assertSame([], array_filter($this->oto->calls, static fn (array $call): bool => !str_contains(json_encode($call), 'refreshToken')));
     }
 
     public function test_one_token_serves_many_calls_and_is_renewed_when_it_lapses(): void

@@ -59,4 +59,8 @@
             </ul>
         </section>
     @endif
+    {{-- The way to OTO, only where an account of it is open and nobody else sends this order. --}}
+    @if (\App\Services\Fulfillment\Providers\Oto\OtoPanel::offersToSend($order['id']))
+        <p class="k-order__shipments"><x-k.button variant="secondary" icon="truck" :href="route('admin.fulfillment-providers.oto.parcels.prepare', $order['id'])">{{ translate('oto_prepare_a_parcel') }}</x-k.button></p>
+    @endif
 @endif

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Enums\PagedList;
 use App\Enums\Address\AddressChannel;
+use App\Enums\Address\AddressAbility;
+use App\Services\Geography\Address\AddressAbilities;
 use App\Enums\LedgerActor;
 use App\Services\DigitalFileAddressService;
 use App\Services\DigitalProductFileService;
@@ -754,7 +756,7 @@ class OrderController extends Controller
                 $this->addressUpdates->update(
                     order: $orderModel,
                     addressType: $request->address_type,
-                    input: $request->only(['contact_person_name', 'phone', 'city', 'zip', 'email', 'address', 'latitude', 'longitude', 'region_id', 'city_id', 'district', 'national_address']),
+                    input: $request->only(['contact_person_name', 'phone', 'city', 'zip', 'email', 'address', 'latitude', 'longitude', 'region_id', 'city_id', 'district', 'national_address', ...(AddressAbilities::isOn(AddressAbility::PlacesForm) ? ['country'] : [])]),
                     channel: AddressChannel::Api,
                 );
             } catch (ValidationException $exception) {

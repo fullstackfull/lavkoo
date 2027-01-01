@@ -47,7 +47,23 @@ php artisan geography:install /a/folder/<package>.zip
 
 The other shops copy the same file and its `.sha256` and run the second line; they fetch nothing. Where the source cannot be reached, a package from another machine does the same. The files of GeoNames change daily, so a package made on another day has another version.
 
-@@MEASURES@@
+## Measured with the whole world
+
+On a machine with 4 cores and MariaDB 10.11, memory limit of PHP 1 GB. Times are of an import that other work ran beside.
+
+| Step | Time | Memory of PHP | Result |
+|---|---|---|---|
+| Package from the files | 197 s | 239 MB | 252 countries and territories, 175 MB |
+| First import, killed during Indonesia and gone on with | 817 s | 296 MB | 5,779,481 places |
+| The same package again | 739 s | 268 MB | nothing changed; 28 rows set apart the first time came in |
+| A newer package | 960 s | 268 MB | 151,456 changed, 5,628,053 the same, none missing |
+| @@CLEAN@@
+
+- **Numbers stay.** 2,086,373 places were written down after the cut and the resume, by the number of the source and by ours. After the two later releases each of them still has its number; none is gone and none is doubled.
+- **Size:** about 4.8 GB in the database, of it keys 1.7 GB, places 1.5 GB, outside numbers 0.8 GB, names 0.6 GB.
+- **Search with the network cut** (17 countries from Bahrain to China, 255 places taken by chance, limit 25): @@SEARCH@@
+
+
 
 ## What the source gives, country by country
 
