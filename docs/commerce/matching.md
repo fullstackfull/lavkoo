@@ -13,6 +13,8 @@ Part "Matching" of `docs/commerce/PROGRAM.md`, branch `claude/geo-matching`. Eve
 | One question per place and scope, only for places that are needed, with the orders waiting | `PlaceQuestions`, `WaitingOrders` |
 | Decisions: approve, refuse, replace, not served, other name, undo; a page that is behind is refused | `PlaceDecisions` |
 | The answer for a parcel: local, no network, four answers | `PlacesForCarriers` (`ResolvesPlacesForCarriers`) |
+| A list that comes as a file: uploaded, its columns named by a person, then read like any other | `PlacesOfAFile`, `FilesOfCarriers`, `CarrierPlacesFileController`, `2027_09_02_100100_take_a_carriers_list_from_a_file.php` |
+| Between two readings the needed places are looked at every hour, without asking a carrier | `CarrierPlacesWork::lookAgain` |
 | The centre | `CarrierPlacesController`, `admin-views/fulfillment/places` |
 
 All of `app/Services/Geography/Matching` is tested in `tests/Feature/Geography/Matching`.
@@ -40,6 +42,15 @@ All of `app/Services/Geography/Matching` is tested in `tests/Feature/Geography/M
 - A decision sends nothing: a held parcel goes on by `fulfillment:recover`, which stands already, with its own checks.
 - An employee who is restricted to some countries is refused here until the owner of `StaffIntegrationRoutes` writes a rule.
 
+## A list that comes as a file
+
+Offered for a connected account whose carrier has no adapter tagged `geography.carriers` and needs a linked place (`config/address_coverage.php`). The file is taken by the shelf of the directory (`Geography/Uploads`), so its size, kind and unpacking are limited there and no formula is run.
+
+- It is whole only when a person says so, or when the number of cities the company states is reached. A number that is not reached links nothing, whatever is ticked. A file cut exactly at the end of a line looks whole: only the stated number shows it.
+- Rows of another country are left out. A country that is not written in two letters, or a level nobody knows, fails the whole file with that reason.
+- A parcel is sent the words of the file under the file's own heads (`City Code: RUH`).
+- A file is read once. A newer one replaces it; what is no longer in it is marked, and its links are held.
+
 ## OTO
 
 `OtoPlaces` is read like every other list, by account and environment. A city has no number at OTO: it is linked by its name and its state, and answered in the three words OTO sent (`country`, `state`, `city`). Passed on the simulator, never seen at OTO.
@@ -48,7 +59,7 @@ A parcel of OTO does not use these links yet: `OtoPlaces::linked()` reads `place
 
 ## What is not done
 
-- Uploading an official file with a wizard for its columns, for a carrier without a list to call.
+- No carrier of today needs the upload: Torod and OTO give a list, M5AZN takes names. It was tried with an invented carrier, never with a real company's file.
 - An adapter for LogesTechs. Its known failures are played by `ScriptedCarrier`; nothing calls it.
 - Nothing was verified at a provider. No live account was called.
 - `ShippingEligibility::cityIsServed` still answers "served" for what is not known. It belongs to the part "Address".
@@ -72,4 +83,4 @@ These guards are red on this branch until their owner adds the lines:
 
 ## First step for whoever goes on
 
-Run `tests/Feature/Geography/Matching`, then read `CarrierPlacesWork::goOn()`: it is the whole way of a scope in one method. Next comes the upload of a carrier's file; the part "Directory" has the reading of files and columns for it (`Geography/Uploads`).
+Run `tests/Feature/Geography/Matching`, then read `CarrierPlacesWork::goOn()`: it is the whole way of a scope in one method. Next comes an adapter for LogesTechs, and an agreement with "Directory" and "Address" on places that stand only in `geo_places`.

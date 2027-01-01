@@ -62,8 +62,10 @@
                         @if ($plan['account']->bool('dry_run', true))<p role="note">{{ translate('oto_only_rehearses_note') }}</p>@endif
                         <h2 class="k-title">{{ translate('oto_offers') }}</h2>
                         @if ($plan['allowed'] === [])<p class="k-harbour__wrong" role="alert"><x-k.icon name="alert" :size="18" /><span>{{ translate('oto_no_allowed_carrier_for_this_parcel') }}</span></p>@endif
+                        @php($wanted = $plan['customers']?->among($plan['allowed']))
+                        @if ($plan['customers'])<p role="note">{{ translate('oto_the_customer_chose') }}: <bdi>{{ $plan['customers']->option_name }}</bdi>@if ($plan['customers']->slot_day), {{ dateForItsReaders($plan['customers']->slot_day, 'j M') }} <bdi dir="ltr">{{ $plan['customers']->slot_from }} - {{ $plan['customers']->slot_to }}</bdi>@endif. @unless ($wanted){{ translate('oto_what_the_customer_chose_is_not_offered_now') }}@endunless</p>@endif
                         @foreach ($plan['allowed'] as $offer)
-                            <label class="k-choice"><input class="form-check-input" type="radio" form="oto-parcel" name="option_id" value="{{ $offer->optionId }}" @checked($loop->first)><input type="hidden" form="oto-parcel" name="seen[{{ $offer->optionId }}]" value="{{ $offer->costs($plan['money']->codAmount) }}">
+                            <label class="k-choice"><input class="form-check-input" type="radio" form="oto-parcel" name="option_id" value="{{ $offer->optionId }}" @checked($wanted ? $wanted->optionId === $offer->optionId : $loop->first)><input type="hidden" form="oto-parcel" name="seen[{{ $offer->optionId }}]" value="{{ $offer->costs($plan['money']->codAmount) }}">
                                 <span class="k-oto__offer"><b><bdi>{{ $offer->name }}</bdi></b> <b class="k-num" dir="ltr">{{ $money($offer->costs($plan['money']->codAmount), $offer->currency) }}</b>
                                 <small>{{ implode(', ', array_filter([
                                     translate('oto_contract_' . $offer->contract),

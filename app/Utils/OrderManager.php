@@ -57,6 +57,7 @@ use App\Services\Wallet\WalletPaymentRefused;
 use App\Services\DiscountShares\OrderDiscountShares;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
+use App\Services\Fulfillment\Providers\Oto\OtoCheckout;
 use App\Services\Loyalty\PointsRecordedOnTheLines;
 use App\Services\Marketplace\CategoriesUpwards;
 use App\Services\Marketplace\InventoryService;
@@ -2252,6 +2253,8 @@ class OrderManager
                 orderId: $order_id,
                 vendorCart: $vendorWiseCart
             );
+
+            app(OtoCheckout::class)->becameTheOrder(cartGroupId: (string) $vendorWiseCart['cart_group_id'], orderId: (int) $order_id);
 
             // The lines are saved, the order is stamped once from the country they belong to, and only
             // then do the money rows take that currency. The order cannot be stamped before its lines

@@ -53,6 +53,7 @@
     @endif
     <input type="hidden" name="{{ $namePrefix }}region_id" value="{{ $saved['region_id'] ?? '' }}" data-ua-region>
     <input type="hidden" name="{{ $namePrefix }}city_id" value="{{ $saved['city_id'] ?? '' }}" data-ua-city-id>
+    <input type="hidden" name="{{ $namePrefix }}place_id" value="{{ $saved['place_id'] ?? '' }}" data-ua-place>
     <div class="ua-state" data-ua-state role="status" hidden></div>
 
     <div class="{{ $groupClass }} ua-wide" data-ua-quick-row hidden>

@@ -35,6 +35,7 @@ class PlaceOfAWarehouse
         }
 
         $code = AddressCountry::anyCountryIsoCode($country);
+        $input = $this->places->read(input: $input, country: $country);
         $place = $this->places->ofTheDirectory(input: $input, country: $code, held: $held);
         $ofTheDirectory = $this->keepsPlacesOfTheDirectory() ? ['geo_place_id' => $place === null ? null : PlacesOfAnAddressForm::directoryIdOf($place->id)] : [];
         if ($place !== null) {
@@ -62,7 +63,7 @@ class PlaceOfAWarehouse
 
         return $warehouse->geo_place_id === null || $warehouse->country_code === null
             ? null
-            : $this->listed->find(country: $warehouse->country_code, placeId: PlacesOfAnAddressForm::placeIdOfTheDirectory($warehouse->geo_place_id))?->name;
+            : $this->listed->find(country: $warehouse->country_code, placeId: $warehouse->geo_place_id)?->name;
     }
 
     private function keepsPlacesOfTheDirectory(): bool

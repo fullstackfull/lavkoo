@@ -64,11 +64,11 @@ class StorefrontAddressService
     }
 
     /** Whether the city of this address is the one it picked from the list, so the free-text city is not asked for: always so in Saudi Arabia. */
-    public function takesItsCityFromTheList(mixed $country, mixed $cityId): bool
+    public function takesItsCityFromTheList(mixed $country, mixed $cityId, mixed $placeId = null): bool
     {
         $country = $this->text($country);
 
-        return $this->requiresStructured($country) || ($this->filled($cityId) && $this->addresses->offersPlacesOf($country));
+        return $this->requiresStructured($country) || (($this->filled($cityId) || $this->places->namesATown(placeId: $placeId, country: $country)) && $this->addresses->offersPlacesOf($country));
     }
 
     /**
@@ -264,7 +264,7 @@ class StorefrontAddressService
     {
         $prefix = $billing ? 'billing_' : '';
         $required = ['contact_person_name', 'address_type', 'address', 'country', 'phone'];
-        if (!$this->takesItsCityFromTheList(country: $this->text($posted[$prefix . 'country'] ?? null), cityId: $posted[$prefix . 'city_id'] ?? null)) {
+        if (!$this->takesItsCityFromTheList(country: $this->text($posted[$prefix . 'country'] ?? null), cityId: $posted[$prefix . 'city_id'] ?? null, placeId: $posted[$prefix . 'place_id'] ?? null)) {
             $required[] = 'city';
         }
 
@@ -421,7 +421,7 @@ class StorefrontAddressService
             $input['zip'] = $attributes['zip'];
         }
 
-        foreach (self::STRUCTURED_FIELDS as $field) {
+        foreach ([...self::STRUCTURED_FIELDS, 'place_id'] as $field) {
             if (array_key_exists($prefix . $field, $posted)) {
                 $input[$field] = $posted[$prefix . $field];
             }

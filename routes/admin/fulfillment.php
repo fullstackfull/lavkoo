@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\Fulfillment\CarrierGoodsController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierMoneyController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierPlacesController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierPlacesFileController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierStockController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierStockPlacesController;
 use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
@@ -105,6 +106,9 @@ Route::group([
         Route::post('scopes/{scope}/close', [CarrierPlacesController::class, 'close'])->whereNumber('scope')->name('close');
         Route::post('scopes/{scope}/read', [CarrierPlacesController::class, 'read'])->whereNumber('scope')->middleware('throttle:6,1,carrier-places-read')->name('read');
         Route::post('scopes/{scope}/decide', [CarrierPlacesController::class, 'decide'])->whereNumber('scope')->middleware('throttle:60,1,carrier-places-decide')->name('decide');
+        Route::post('scopes/{scope}/file', [CarrierPlacesFileController::class, 'upload'])->whereNumber('scope')->middleware('throttle:6,1,carrier-places-file')->name('file.upload');
+        Route::get('scopes/{scope}/file/{mark}', [CarrierPlacesFileController::class, 'columns'])->whereNumber('scope')->where('mark', '[a-z0-9]{32}')->name('file.columns');
+        Route::post('scopes/{scope}/file/{mark}', [CarrierPlacesFileController::class, 'take'])->whereNumber('scope')->where('mark', '[a-z0-9]{32}')->name('file.take');
     });
 
     // The goods, the stock and the money of an account of a carrier that can hold or tell them (config/carrier_desks.php). What asks the carrier is limited.

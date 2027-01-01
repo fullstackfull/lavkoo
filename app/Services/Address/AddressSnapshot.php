@@ -61,7 +61,7 @@ final class AddressSnapshot
         $placeId = (int) ($data['geo_place_id'] ?? 0);
         $place = $hasCity || $placeId < 1 || $country === null
             ? null
-            : app(PlacesOfAnAddressForm::class)->find(country: $country, placeId: PlacesOfAnAddressForm::placeIdOfTheDirectory($placeId));
+            : app(PlacesOfAnAddressForm::class)->find(country: $country, placeId: $placeId);
         if ($place === null) {
             return [];
         }

@@ -10,7 +10,9 @@ class OtoChoiceRule extends Model
     public const CHEAPEST = 'cheapest';
     public const FASTEST = 'fastest';
     public const OWN_ORDER = 'own_order';
-    public const RANKS = [self::CHEAPEST, self::FASTEST, self::OWN_ORDER];
+    /** The customer takes one of the allowed at the checkout. Where nobody took one, the cheapest stands first. */
+    public const CUSTOMER = 'customer';
+    public const RANKS = [self::CHEAPEST, self::FASTEST, self::OWN_ORDER, self::CUSTOMER];
 
     protected $table = 'oto_choice_rules';
 

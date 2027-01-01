@@ -46,6 +46,7 @@ use App\Http\Controllers\RestAPI\v1\StorefrontController;
 use App\Http\Controllers\RestAPI\v1\ThemeSectionController;
 use App\Http\Controllers\RestAPI\v1\UserLoyaltyController;
 use App\Http\Controllers\RestAPI\v1\UserWalletController;
+use App\Http\Controllers\RestAPI\v1\WayOfDeliveryController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Customer\PaymentController;
 
@@ -190,6 +191,11 @@ Route::get('/cash', function () {
             Route::post('choose-for-order', 'choose_for_order');
             Route::get('chosen', 'chosen_shipping_methods');
             Route::get('check-shipping-type', 'check_shipping_type');
+        });
+        // How the customer would like the basket to be brought, where the shop leaves that to them: an empty list everywhere else.
+        Route::controller(WayOfDeliveryController::class)->middleware('throttle:30,1,way-of-delivery-api')->group(function () {
+            Route::post('ways-of-delivery', 'index');
+            Route::post('choose-way-of-delivery', 'choose');
         });
     });
 

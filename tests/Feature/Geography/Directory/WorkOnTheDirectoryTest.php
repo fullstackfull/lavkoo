@@ -51,6 +51,7 @@ class WorkOnTheDirectoryTest extends DirectoryTestCase
             $area = $finds->search('KW', $called)->places;
             $this->assertSame([['الفحاحيل', 'admin2']], array_map(static fn (Place $place): array => [$place->names['ar'] ?? null, $place->level], $area), "{$called}: the area and its town are offered once, by the names of both.");
         }
+        $this->assertSame(['locality'], DB::table('geo_places')->where('offered_as_id', $area[0]->id)->pluck('level')->all());
         app(PlaceEditor::class)->putAway($area[0]->id, PlaceStatus::Held, by: 1, reason: 'not an area', seen: app(PlaceEditor::class)->effect($area[0]->id)->mark());
         $this->assertSame('locality', $finds->search('KW', 'الفحيحيل')->places[0]->level, 'Without the area the town is offered again.');
         $this->assertSame(0, DB::table('geo_places')->whereIn('name', ['Khalīj as Sāyir'])->count());
@@ -59,6 +60,25 @@ class WorkOnTheDirectoryTest extends DirectoryTestCase
         $this->assertSame(0, DB::table('geo_places as p')->leftJoin('geo_places as u', 'u.id', '=', 'p.parent_id')->where('p.level', '!=', 'country')->whereNull('u.id')->count());
         $this->assertSame(0, DB::table('geo_postcodes')->count());
         $this->assertSame(10, DB::table('geo_places')->where('country_code', 'BH')->where('status', 'historic')->where('level', 'admin1')->count(), 'The divisions of old are kept and not offered.');
+    }
+
+    public function test_the_report_of_coverage_says_how_many_there_are_and_a_whole_only_where_it_is_known(): void
+    {
+        $this->serveTheFilesOfGeoNames();
+        $this->works()->ask(DirectoryWorkKind::World);
+        $this->works()->goOn();
+        $file = config('geography.directory') . '/coverage.md';
+
+        $this->artisan('geography:status', ['--report' => $file])->assertSuccessful();
+
+        $counted = DB::table('geo_country_levels')->where('country_code', 'KW')->pluck('active', 'level')->map(static fn (mixed $many): int => (int) $many)->all();
+        $there = DB::table('geo_places')->where('country_code', 'KW')->where('status', 'active')->groupBy('level')->selectRaw('level, count(*) as many')->pluck('many', 'level')->map(static fn (mixed $many): int => (int) $many)->all();
+        $this->assertEqualsCanonicalizing($there, array_filter($counted));
+        $page = (string) file_get_contents($file);
+        $this->assertStringContainsString('| KW | admin1 | 6 | 6 | [ISO 3166-2](', $page);
+        $this->assertStringContainsString('licensed under CC BY 4.0', $page);
+        $this->assertMatchesRegularExpression('/^\| KW [^|]+\| 6 \|.*\| block \|$/m', $page, 'The country, its governorates and the level that is not here.');
+        $this->assertDoesNotMatchRegularExpression('/%/', $page);
     }
 
     public function test_the_same_files_again_keep_every_number_and_what_changed_goes_in(): void

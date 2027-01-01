@@ -26,6 +26,9 @@ class CarrierPlacesReadCommand extends Command
             $run = $work->goOn($scope);
             $this->line(sprintf('%s #%d %s: %s', $scope->carrier, $scope->account_id, $scope->country, $run === null ? 'nothing to read now' : trim($run->verdict . ' ' . $run->distinct_ids . ' ' . $run->reason)));
         }
+        foreach ($this->option('scope') === null ? $work->toLookAt() : [] as $scope) {
+            $this->line(sprintf('%s #%d %s: %d open questions', $scope->carrier, $scope->account_id, $scope->country, $work->lookAgain($scope)));
+        }
 
         return self::SUCCESS;
     }

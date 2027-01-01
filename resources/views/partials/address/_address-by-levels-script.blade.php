@@ -25,6 +25,7 @@
             var WAIT_BEFORE_ASKING_MS = 220;
             var WAIT_FOR_AN_ANSWER_MS = 15000;
             var PAGE = 30;
+            var TOWN = 'city';
             var SHORTEST_QUICK_WORD = 2;
 
             function node(tag, className, text) {
@@ -228,6 +229,7 @@
                 var country = selector ? scope.querySelector(selector) : null;
                 var region = part('region');
                 var city = part('city-id');
+                var placeId = part('place');
                 var district = part('district');
                 var national = part('national');
                 var draftKey = root.getAttribute('data-draft');
@@ -256,6 +258,13 @@
                 function columns(place) {
                     region.value = place && place.region_id ? place.region_id : '';
                     city.value = place && place.city_id ? place.city_id : '';
+                    placeId.value = place && place.id ? place.id : '';
+                }
+
+                /** The number of the town that is chosen, or nothing: a town of the directory has no city_id. */
+                function town() {
+                    var place = deepest();
+                    return place && place.level === TOWN ? String(place.id || place.city_id) : '';
                 }
 
                 function deepest() {
@@ -267,7 +276,7 @@
 
                 function settle() {
                     columns(deepest());
-                    if (city.value !== '') { forgetTheWrittenCity(); }
+                    if (town() !== '') { forgetTheWrittenCity(); }
                     levels.forEach(function (level, position) {
                         var above = position === 0 || levels[position - 1].chooser.chosen();
                         var box = level.chooser.input;
@@ -279,11 +288,11 @@
                     });
                     use(cityRow, form !== null && (!form.has_places || (isMissing && !form.levels[form.levels.length - 1].required)));
                     keep();
-                    root.dispatchEvent(new CustomEvent('unified-address:change', {bubbles: true, detail: {regionId: region.value, cityId: city.value}}));
+                    root.dispatchEvent(new CustomEvent('unified-address:change', {bubbles: true, detail: {regionId: levels[0] && levels[0].chooser.chosen() ? 'chosen' : '', cityId: town()}}));
                 }
 
                 function chose(position, place) {
-                    var before = city.value;
+                    var before = town();
                     levels.slice(position + 1).forEach(function (level) {
                         var below = level.chooser.chosen();
                         if (below && !(below.path || []).some(function (above) { return above.id === place.id; })) { level.chooser.empty(); }
@@ -306,7 +315,7 @@
                     });
                 }
 
-                function forgetTheDistrictOf(before) { if (before !== '' && before !== city.value) { district.value = ''; } }
+                function forgetTheDistrictOf(before) { if (before !== '' && before !== town()) { district.value = ''; } }
 
                 function setMissing(on) {
                     isMissing = on;
@@ -338,7 +347,7 @@
                         return {row: row, chooser: Chooser({
                             input: input, words: words, locale: locale, ask: askFor(position),
                             onChoose: function (place) { chose(position, place); },
-                            onClear: function () { var before = city.value; levels.slice(position + 1).forEach(function (level) { level.chooser.empty(); }); settle(); forgetTheDistrictOf(before); },
+                            onClear: function () { var before = town(); levels.slice(position + 1).forEach(function (level) { level.chooser.empty(); }); settle(); forgetTheDistrictOf(before); },
                         })};
                     });
                     show(part('quick-row'), levels.length > 1);
@@ -422,10 +431,12 @@
                 }
 
                 function saved() {
-                    var of = function (kind, value) {
-                        return value === '' ? null : {id: null, name: root.getAttribute('data-' + kind + '-' + locale), name_ar: root.getAttribute('data-' + kind + '-ar'), name_en: root.getAttribute('data-' + kind + '-en'), region_id: region.value, city_id: kind === 'city' ? value : null, path: []};
+                    var of = function (kind, value, id) {
+                        return !value && !root.getAttribute('data-' + kind + '-' + locale) ? null : {id: id, level: kind, name: root.getAttribute('data-' + kind + '-' + locale), name_ar: root.getAttribute('data-' + kind + '-ar'), name_en: root.getAttribute('data-' + kind + '-en'), region_id: region.value, city_id: kind === 'city' ? value : null, path: []};
                     };
-                    return {region: of('region', region.value), city: of('city', city.value), place: root.getAttribute('data-place') || null};
+                    var number = Number(root.getAttribute('data-place')) || null;
+                    var itsTown = of(TOWN, city.value, number);
+                    return {region: of('region', region.value, itsTown ? null : number), city: itsTown, place: number};
                 }
 
                 var quick = Chooser({

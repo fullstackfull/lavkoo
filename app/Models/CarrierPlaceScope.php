@@ -23,6 +23,8 @@ class CarrierPlaceScope extends Model
         'is_on' => 'boolean',
         'failures' => 'integer',
         'next_read_at' => 'datetime',
+        'looked_at' => 'datetime',
+        'list_file' => 'array',
     ];
 
     public function scopeOn(Builder $query): Builder
