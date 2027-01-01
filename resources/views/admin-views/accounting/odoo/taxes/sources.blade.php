@@ -41,6 +41,7 @@
                                     <span>{{ TaxWords::say('tax_direction_' . $proposal->direction->value) }}</span><span>{{ TaxWords::say('tax_treatment_' . $proposal->treatment->value) }}</span><span dir="ltr">{{ OdooTaxFigures::days($proposal) }}</span>
                                     @if ($proposal->source_url)<a href="{{ $proposal->source_url }}" target="_blank" rel="noopener noreferrer"><bdi>{{ $proposal->source_article ?: $proposal->source_title }}</bdi></a>@endif
                                 </p>
+                                @if ($proposal->source_words)<details class="k-tax-words"><summary>{{ translate('tax_words_of_the_search') }} <span dir="ltr">{{ $proposal->source_seen_on?->format('Y-m-d') }}</span></summary><p><bdi>{{ $proposal->source_words }}</bdi></p></details>@endif
                             </div>
                             @if ($taken->has($proposal->code))
                                 <x-k.badge tone="info">{{ translate('tax_already_taken') }}</x-k.badge>

@@ -9,6 +9,11 @@ enum TaxGap: string
     case NoCountry = 'no_country';
     case NoTaxDate = 'no_tax_date';
     case NoCurrency = 'no_currency';
+    case SellingCompanyUnknown = 'selling_company_unknown';
+    case SellingCompanyNotInTheBooks = 'selling_company_not_in_the_books';
+    case SellerRegistrationUnknown = 'seller_registration_unknown';
+    case WebsiteOrAppUnknown = 'website_or_app_unknown';
+    case BuyerPlaceUnknown = 'buyer_place_unknown';
     case CollectorUnknown = 'collector_unknown';
     case CollectedTaxUnknown = 'collected_tax_unknown';
     case RegistrationUnknown = 'registration_unknown';

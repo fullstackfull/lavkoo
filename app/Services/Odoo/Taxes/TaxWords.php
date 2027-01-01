@@ -2,6 +2,10 @@
 
 namespace App\Services\Odoo\Taxes;
 
+use App\Services\Storefront\ProductCountry;
+use App\Services\Storefront\StorefrontChoice;
+use Locale;
+
 /**
  * The words of the tax pages that follow from what a row holds. Each is written out, so that whoever looks for the words of the panel finds them, and a
  * value without a word is shown by its own name instead of adding a phrase to the language files.
@@ -23,8 +27,42 @@ class TaxWords
             'tax_day_delivered' => translate('tax_day_delivered'),
             'tax_side_shop' => translate('tax_side_shop'),
             'tax_side_odoo' => translate('tax_side_odoo'),
-            'tax_collector_company' => translate('tax_collector_company'),
-            'tax_collector_platform' => translate('tax_collector_platform'),
+            'tax_seat_channel' => translate('tax_seat_channel'),
+            'tax_seat_company' => translate('tax_seat_company'),
+            'tax_seat_seller' => translate('tax_seat_seller'),
+            'tax_seat_split' => translate('tax_seat_split'),
+            'tax_seat_by_registration' => translate('tax_seat_by_registration'),
+            'tax_seat_not_decided' => translate('tax_seat_not_decided'),
+            'tax_seat_as_the_rest' => translate('tax_seat_as_the_rest'),
+            'tax_collector_channel_means' => translate('tax_collector_channel_means'),
+            'tax_collector_company_means' => translate('tax_collector_company_means'),
+            'tax_collector_seller_means' => translate('tax_collector_seller_means'),
+            'tax_collector_split_means' => translate('tax_collector_split_means'),
+            'tax_collector_not_decided_means' => translate('tax_collector_not_decided_means'),
+            'tax_debtor_company_means' => translate('tax_debtor_company_means'),
+            'tax_debtor_seller_means' => translate('tax_debtor_seller_means'),
+            'tax_debtor_by_registration_means' => translate('tax_debtor_by_registration_means'),
+            'tax_debtor_not_decided_means' => translate('tax_debtor_not_decided_means'),
+            'tax_debtor_as_the_rest_means' => translate('tax_debtor_as_the_rest_means'),
+            'tax_part_own_goods' => translate('tax_part_own_goods'),
+            'tax_part_goods_of_a_seller' => translate('tax_part_goods_of_a_seller'),
+            'tax_part_cross_border' => translate('tax_part_cross_border'),
+            'tax_part_shipping' => translate('tax_part_shipping'),
+            'tax_part_fees' => translate('tax_part_fees'),
+            'tax_side_shop_means' => translate('tax_side_shop_means'),
+            'tax_side_odoo_means' => translate('tax_side_odoo_means'),
+            'tax_about_selling_company' => translate('tax_about_selling_company'),
+            'tax_about_collector' => translate('tax_about_collector'),
+            'tax_about_seller_goods' => translate('tax_about_seller_goods'),
+            'tax_about_side' => translate('tax_about_side'),
+            'tax_when_registered' => translate('tax_when_registered'),
+            'tax_when_not_registered' => translate('tax_when_not_registered'),
+            'tax_treatment_owed_by_seller' => translate('tax_treatment_owed_by_seller'),
+            'tax_gap_selling_company_unknown' => translate('tax_gap_selling_company_unknown'),
+            'tax_gap_selling_company_not_in_the_books' => translate('tax_gap_selling_company_not_in_the_books'),
+            'tax_gap_seller_registration_unknown' => translate('tax_gap_seller_registration_unknown'),
+            'tax_gap_website_or_app_unknown' => translate('tax_gap_website_or_app_unknown'),
+            'tax_gap_buyer_place_unknown' => translate('tax_gap_buyer_place_unknown'),
             'tax_kind_consumption' => translate('tax_kind_consumption'),
             'tax_kind_customs' => translate('tax_kind_customs'),
             'tax_kind_excise' => translate('tax_kind_excise'),
@@ -159,6 +197,27 @@ class TaxWords
             'tax_treatment' => translate('tax_treatment'),
             'tax_state' => translate('tax_state'),
             default => $word,
+        };
+    }
+
+    /** A country without a shop has no name of its own in the settings, so it is called by its name in the language of the reader. */
+    public static function country(string $code): string
+    {
+        return in_array($code, ProductCountry::configured(), true)
+            ? StorefrontChoice::nameOf(country: $code)
+            : (Locale::getDisplayRegion('-' . $code, getLanguageCode(country_code: getDefaultLanguage())) ?: $code);
+    }
+
+    /** A channel the shop has no word for is called by the name it was given. */
+    public static function channel(string $channel): string
+    {
+        return match ($channel) {
+            'website' => translate('tax_channel_website'),
+            'app' => translate('tax_channel_app'),
+            'amazon' => translate('tax_channel_amazon'),
+            'noon' => translate('tax_channel_noon'),
+            'trendyol' => translate('tax_channel_trendyol'),
+            default => $channel,
         };
     }
 }

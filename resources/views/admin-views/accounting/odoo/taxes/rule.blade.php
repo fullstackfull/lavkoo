@@ -92,6 +92,7 @@
                                 <x-k.field :label="translate('tax_last_checked')" for="last_checked_on"><input class="form-control" type="date" id="last_checked_on" name="last_checked_on" value="{{ old('last_checked_on', $rule->last_checked_on?->format('Y-m-d')) }}"></x-k.field>
                                 <x-k.field :label="translate('tax_checked_by')" for="checked_by" :hint="translate('tax_checked_by_help')"><input class="form-control" id="checked_by" name="checked_by" maxlength="190" value="{{ old('checked_by', $rule->checked_by) }}"></x-k.field>
                             </div>
+                            @if ($rule->source_words)<p class="k-tax__note">{{ translate('tax_words_of_the_search') }} <span dir="ltr">{{ $rule->source_seen_on?->format('Y-m-d') }}</span>: <bdi>{{ $rule->source_words }}</bdi></p>@endif
                             <label class="k-tax-form__tick"><input type="checkbox" class="form-check-input" name="is_read" value="1" @checked($rule->source_reading === \App\Services\Odoo\Taxes\TaxProposals::READ)> {{ translate('tax_source_was_read') }}</label>
                             <x-k.field :label="translate('tax_reason')" for="because"><textarea class="form-control" id="because" name="because" rows="3" maxlength="2000">{{ old('because', $rule->reason) }}</textarea></x-k.field>
                         </x-k.part>

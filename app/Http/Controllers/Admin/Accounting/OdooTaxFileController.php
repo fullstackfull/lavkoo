@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin\Accounting;
 use App\Enums\Odoo\TaxKind;
 use App\Enums\Odoo\TaxRegistrationState;
 use App\Enums\Odoo\TaxTreatment;
-use App\Enums\SalesChannels\SalesChannel;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
 use App\Models\OdooTaxDecision;
@@ -57,7 +56,6 @@ class OdooTaxFileController extends Controller
             'entity' => $entity,
             'switches' => collect(TaxSwitches::ALL)->mapWithKeys(fn (string $ability): array => [$ability => $this->switches->isOn($ability, $entity->id)]),
             'answers' => $this->policies->of($entity->id),
-            'channels' => $this->marketplaces(),
             'registrations' => OdooTaxRegistration::query()->where('legal_entity_id', $entity->id)->orderByDesc('begins_on')->get(),
             'rules' => $rules,
             'drawn' => $rules->sortBy(static fn (OdooTaxRule $rule): int => $rule->decides() ? 0 : 1)->take(self::DRAWN),
@@ -86,17 +84,10 @@ class OdooTaxFileController extends Controller
         $entity = $this->entity($request);
         $said = $request->validate([
             'day' => ['nullable', Rule::in(TaxPolicies::DAYS)],
-            'side' => ['nullable', Rule::in(TaxPolicies::SIDES)],
-            'collector' => ['array'],
-            'collector.*' => ['nullable', Rule::in(TaxPolicies::COLLECTORS)],
         ]);
-        $collectors = [];
-        foreach ($this->marketplaces() as $channel) {
-            $collectors['collector:' . $channel] = $said['collector'][$channel] ?? null;
-        }
         $this->policies->save(
             legalEntityId: $entity->id,
-            answers: ['day' => $said['day'] ?? null, 'side' => $said['side'] ?? null] + $collectors,
+            answers: ['day' => $said['day'] ?? null],
             country: $entity->country,
         );
 
@@ -168,15 +159,6 @@ class OdooTaxFileController extends Controller
         };
 
         return back();
-    }
-
-    /** @return list<string> */
-    private function marketplaces(): array
-    {
-        return array_values(array_map(
-            static fn (SalesChannel $channel): string => $channel->value,
-            array_filter(SalesChannel::cases(), static fn (SalesChannel $channel): bool => $channel !== SalesChannel::Storefront),
-        ));
     }
 
     private function entity(Request $request): LegalEntity

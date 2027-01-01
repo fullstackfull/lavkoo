@@ -8,7 +8,7 @@ use App\Models\OdooTaxDecision;
 use App\Models\OdooTaxTie;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Taxes\TaxDecisionBook;
-use App\Services\Odoo\Taxes\TaxPolicies;
+use App\Services\Odoo\Taxes\Who\TaxAnswers;
 use App\Services\OperationalCosts\Support\Money;
 use Illuminate\Support\Collection;
 
@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
  */
 class TaxesOfADocument
 {
-    public function __construct(private readonly TaxDecisionBook $book, private readonly TaxPolicies $policies)
+    public function __construct(private readonly TaxDecisionBook $book, private readonly TaxAnswers $answers)
     {
     }
 
@@ -40,10 +40,8 @@ class TaxesOfADocument
         if ($this->comesToAnotherTotal($rows)) {
             return $this->held('tax_total_is_not_what_was_charged');
         }
-        $side = $this->policies->sideOf($scope->legalEntityId);
-        if ($side === null) {
-            return $this->held('tax_side_not_chosen');
-        }
+        $decided = $rows->first();
+        $side = $this->answers->sideOn(country: $decided->country, day: $decided->tax_date->format('Y-m-d'), knownAt: $decided->decided_at);
 
         $ties = OdooTaxTie::query()->where('scope_id', $scope->id)->whereIn('rule_id', $rows->pluck('rule_id')->filter()->unique())->get()->keyBy('rule_id');
         $lines = [];
