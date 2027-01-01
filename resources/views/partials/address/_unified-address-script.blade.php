@@ -1,3 +1,5 @@
+@php($byLevels = \App\Services\Geography\Address\AddressAbilities::isOn(\App\Enums\Address\AddressAbility::PlacesForm))
+@includeWhen($byLevels, 'partials.address._address-by-levels-script')
 @once
     <style>
         .unified-address [data-ua-combobox] { position: relative; }
@@ -503,6 +505,9 @@
             function init(scope) {
                 (scope || document).querySelectorAll('[data-unified-address]:not([data-ua-ready])').forEach(function (root) {
                     root.setAttribute('data-ua-ready', '1');
+@if ($byLevels)
+                    if (root.hasAttribute('data-ua-levels')) { window.addressByLevels(root); return; }
+@endif
                     UnifiedAddress(root);
                 });
             }

@@ -2,7 +2,10 @@
 
 namespace App\Services\Geography\Data;
 
-/** A place of our directory. `id` is ours and never changes; `path` are its parents from the country down, without itself. */
+/**
+ * A place of our directory. `id` is ours and never changes; `path` are its parents from the country down, without itself. One that is not `active` is no
+ * longer offered and still opens; `mergedIntoId` is the place that stands for it now.
+ */
 final readonly class Place
 {
     /**
@@ -19,6 +22,8 @@ final readonly class Place
         public array $path = [],
         public bool $isSelectable = true,
         public bool $hasChildren = false,
+        public string $status = 'active',
+        public ?int $mergedIntoId = null,
     ) {
     }
 }

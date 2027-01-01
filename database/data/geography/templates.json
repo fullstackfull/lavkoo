@@ -1,0 +1,1104 @@
+{
+ "_meta": {
+  "note": "Names and order of the levels of a country and the fields of its addresses, written for this project. '*' is every country without a template of its own. The panel keeps what a shop changes. A level named here that the directory holds no place of is written by hand. `chosen` marks the levels a customer may stop at; where no level has it, these are the city, the district and the block."
+ },
+ "countries": {
+  "*": {
+   "levels": [
+    {
+     "code": "admin1",
+     "names": {
+      "ar": "التقسيم الأول",
+      "en": "First division"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "admin2",
+     "names": {
+      "ar": "التقسيم الثاني",
+      "en": "Second division"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "admin3",
+     "names": {
+      "ar": "التقسيم الثالث",
+      "en": "Third division"
+     },
+     "use": "hidden"
+    },
+    {
+     "code": "admin4",
+     "names": {
+      "ar": "التقسيم الرابع",
+      "en": "Fourth division"
+     },
+     "use": "hidden"
+    },
+    {
+     "code": "admin5",
+     "names": {
+      "ar": "التقسيم الخامس",
+      "en": "Fifth division"
+     },
+     "use": "hidden"
+    },
+    {
+     "code": "locality",
+     "names": {
+      "ar": "المدينة أو القرية",
+      "en": "City, town or village"
+     },
+     "use": "required"
+    },
+    {
+     "code": "district",
+     "names": {
+      "ar": "الحي",
+      "en": "District"
+     },
+     "use": "optional"
+    }
+   ],
+   "fields": [
+    {
+     "code": "street",
+     "names": {
+      "ar": "الشارع",
+      "en": "Street"
+     },
+     "use": "required"
+    },
+    {
+     "code": "building",
+     "names": {
+      "ar": "المبنى",
+      "en": "Building"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "floor",
+     "names": {
+      "ar": "الطابق",
+      "en": "Floor"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "apartment",
+     "names": {
+      "ar": "الشقة",
+      "en": "Apartment"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "landmark",
+     "names": {
+      "ar": "علامة مميزة",
+      "en": "Landmark"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "description",
+     "names": {
+      "ar": "وصف الموقع",
+      "en": "Description of the place"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "map_point",
+     "names": {
+      "ar": "الموقع على الخريطة",
+      "en": "Point on the map"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "postcode",
+     "names": {
+      "ar": "الرمز البريدي",
+      "en": "Postcode"
+     },
+     "use": "optional"
+    }
+   ]
+  },
+  "SA": {
+   "levels": [
+    {
+     "code": "admin1",
+     "names": {
+      "ar": "المنطقة",
+      "en": "Region"
+     },
+     "use": "required"
+    },
+    {
+     "code": "admin2",
+     "names": {
+      "ar": "المحافظة",
+      "en": "Governorate"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "locality",
+     "names": {
+      "ar": "المدينة أو القرية",
+      "en": "City or village"
+     },
+     "use": "required"
+    },
+    {
+     "code": "district",
+     "names": {
+      "ar": "الحي",
+      "en": "District"
+     },
+     "use": "optional"
+    }
+   ],
+   "fields": [
+    {
+     "code": "street",
+     "names": {
+      "ar": "الشارع",
+      "en": "Street"
+     },
+     "use": "required"
+    },
+    {
+     "code": "building",
+     "names": {
+      "ar": "رقم المبنى",
+      "en": "Building number"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "floor",
+     "names": {
+      "ar": "الطابق",
+      "en": "Floor"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "apartment",
+     "names": {
+      "ar": "الشقة",
+      "en": "Apartment"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "landmark",
+     "names": {
+      "ar": "علامة مميزة",
+      "en": "Landmark"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "description",
+     "names": {
+      "ar": "وصف الموقع",
+      "en": "Description of the place"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "map_point",
+     "names": {
+      "ar": "الموقع على الخريطة",
+      "en": "Point on the map"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "postcode",
+     "names": {
+      "ar": "الرمز البريدي",
+      "en": "Postcode"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "national_address",
+     "names": {
+      "ar": "العنوان الوطني المختصر",
+      "en": "Short National Address"
+     },
+     "use": "optional"
+    }
+   ]
+  },
+  "AE": {
+   "levels": [
+    {
+     "code": "admin1",
+     "names": {
+      "ar": "الإمارة",
+      "en": "Emirate"
+     },
+     "use": "required"
+    },
+    {
+     "code": "admin3",
+     "names": {
+      "ar": "المجتمع السكني",
+      "en": "Community"
+     },
+     "use": "optional",
+     "chosen": true
+    },
+    {
+     "code": "locality",
+     "names": {
+      "ar": "المدينة",
+      "en": "City"
+     },
+     "use": "required",
+     "chosen": true
+    },
+    {
+     "code": "district",
+     "names": {
+      "ar": "المنطقة",
+      "en": "Area"
+     },
+     "use": "optional",
+     "chosen": true
+    }
+   ],
+   "fields": [
+    {
+     "code": "street",
+     "names": {
+      "ar": "الشارع",
+      "en": "Street"
+     },
+     "use": "required"
+    },
+    {
+     "code": "building",
+     "names": {
+      "ar": "المبنى أو الفيلا",
+      "en": "Building or villa"
+     },
+     "use": "required"
+    },
+    {
+     "code": "floor",
+     "names": {
+      "ar": "الطابق",
+      "en": "Floor"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "apartment",
+     "names": {
+      "ar": "الشقة",
+      "en": "Apartment"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "landmark",
+     "names": {
+      "ar": "علامة مميزة",
+      "en": "Landmark"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "description",
+     "names": {
+      "ar": "وصف الموقع",
+      "en": "Description of the place"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "map_point",
+     "names": {
+      "ar": "الموقع على الخريطة",
+      "en": "Point on the map"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "postcode",
+     "names": {
+      "ar": "الرمز البريدي",
+      "en": "Postcode"
+     },
+     "use": "hidden"
+    }
+   ]
+  },
+  "KW": {
+   "levels": [
+    {
+     "code": "admin1",
+     "names": {
+      "ar": "المحافظة",
+      "en": "Governorate"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "admin2",
+     "names": {
+      "ar": "المنطقة",
+      "en": "Area"
+     },
+     "use": "required",
+     "chosen": true
+    },
+    {
+     "code": "locality",
+     "names": {
+      "ar": "المدينة أو الموقع",
+      "en": "Town or other place"
+     },
+     "use": "optional",
+     "chosen": true
+    },
+    {
+     "code": "district",
+     "names": {
+      "ar": "المنطقة",
+      "en": "Area"
+     },
+     "use": "hidden"
+    },
+    {
+     "code": "block",
+     "names": {
+      "ar": "القطعة",
+      "en": "Block"
+     },
+     "use": "required"
+    }
+   ],
+   "fields": [
+    {
+     "code": "street",
+     "names": {
+      "ar": "الشارع",
+      "en": "Street"
+     },
+     "use": "required"
+    },
+    {
+     "code": "avenue",
+     "names": {
+      "ar": "الجادة",
+      "en": "Avenue"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "building",
+     "names": {
+      "ar": "المنزل أو المبنى",
+      "en": "House or building"
+     },
+     "use": "required"
+    },
+    {
+     "code": "floor",
+     "names": {
+      "ar": "الطابق",
+      "en": "Floor"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "apartment",
+     "names": {
+      "ar": "الشقة",
+      "en": "Apartment"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "landmark",
+     "names": {
+      "ar": "علامة مميزة",
+      "en": "Landmark"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "description",
+     "names": {
+      "ar": "وصف الموقع",
+      "en": "Description of the place"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "map_point",
+     "names": {
+      "ar": "الموقع على الخريطة",
+      "en": "Point on the map"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "postcode",
+     "names": {
+      "ar": "الرمز البريدي",
+      "en": "Postcode"
+     },
+     "use": "optional"
+    }
+   ]
+  },
+  "QA": {
+   "levels": [
+    {
+     "code": "admin1",
+     "names": {
+      "ar": "البلدية",
+      "en": "Municipality"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "locality",
+     "names": {
+      "ar": "المدينة",
+      "en": "City"
+     },
+     "use": "required"
+    },
+    {
+     "code": "district",
+     "names": {
+      "ar": "المنطقة",
+      "en": "District"
+     },
+     "use": "optional"
+    }
+   ],
+   "fields": [
+    {
+     "code": "zone",
+     "names": {
+      "ar": "رقم المنطقة",
+      "en": "Zone number"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "street",
+     "names": {
+      "ar": "رقم الشارع أو اسمه",
+      "en": "Street number or name"
+     },
+     "use": "required"
+    },
+    {
+     "code": "building",
+     "names": {
+      "ar": "رقم المبنى",
+      "en": "Building number"
+     },
+     "use": "required"
+    },
+    {
+     "code": "floor",
+     "names": {
+      "ar": "الطابق",
+      "en": "Floor"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "apartment",
+     "names": {
+      "ar": "الشقة",
+      "en": "Apartment"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "landmark",
+     "names": {
+      "ar": "علامة مميزة",
+      "en": "Landmark"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "description",
+     "names": {
+      "ar": "وصف الموقع",
+      "en": "Description of the place"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "map_point",
+     "names": {
+      "ar": "الموقع على الخريطة",
+      "en": "Point on the map"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "postcode",
+     "names": {
+      "ar": "الرمز البريدي",
+      "en": "Postcode"
+     },
+     "use": "hidden"
+    }
+   ]
+  },
+  "BH": {
+   "levels": [
+    {
+     "code": "admin1",
+     "names": {
+      "ar": "المحافظة",
+      "en": "Governorate"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "locality",
+     "names": {
+      "ar": "المدينة أو القرية",
+      "en": "City or village"
+     },
+     "use": "required"
+    },
+    {
+     "code": "district",
+     "names": {
+      "ar": "الحي",
+      "en": "District"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "block",
+     "names": {
+      "ar": "المجمع",
+      "en": "Block"
+     },
+     "use": "required"
+    }
+   ],
+   "fields": [
+    {
+     "code": "road",
+     "names": {
+      "ar": "الطريق",
+      "en": "Road"
+     },
+     "use": "required"
+    },
+    {
+     "code": "building",
+     "names": {
+      "ar": "المبنى أو المنزل",
+      "en": "Building or house"
+     },
+     "use": "required"
+    },
+    {
+     "code": "floor",
+     "names": {
+      "ar": "الطابق",
+      "en": "Floor"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "apartment",
+     "names": {
+      "ar": "الشقة",
+      "en": "Apartment"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "landmark",
+     "names": {
+      "ar": "علامة مميزة",
+      "en": "Landmark"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "description",
+     "names": {
+      "ar": "وصف الموقع",
+      "en": "Description of the place"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "map_point",
+     "names": {
+      "ar": "الموقع على الخريطة",
+      "en": "Point on the map"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "postcode",
+     "names": {
+      "ar": "الرمز البريدي",
+      "en": "Postcode"
+     },
+     "use": "hidden"
+    }
+   ]
+  },
+  "OM": {
+   "levels": [
+    {
+     "code": "admin1",
+     "names": {
+      "ar": "المحافظة",
+      "en": "Governorate"
+     },
+     "use": "required"
+    },
+    {
+     "code": "admin2",
+     "names": {
+      "ar": "الولاية",
+      "en": "Wilayat"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "locality",
+     "names": {
+      "ar": "المدينة أو القرية",
+      "en": "City or village"
+     },
+     "use": "required"
+    },
+    {
+     "code": "district",
+     "names": {
+      "ar": "الحي",
+      "en": "District"
+     },
+     "use": "optional"
+    }
+   ],
+   "fields": [
+    {
+     "code": "street",
+     "names": {
+      "ar": "الشارع",
+      "en": "Street"
+     },
+     "use": "required"
+    },
+    {
+     "code": "building",
+     "names": {
+      "ar": "المبنى",
+      "en": "Building"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "floor",
+     "names": {
+      "ar": "الطابق",
+      "en": "Floor"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "apartment",
+     "names": {
+      "ar": "الشقة",
+      "en": "Apartment"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "landmark",
+     "names": {
+      "ar": "علامة مميزة",
+      "en": "Landmark"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "description",
+     "names": {
+      "ar": "وصف الموقع",
+      "en": "Description of the place"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "map_point",
+     "names": {
+      "ar": "الموقع على الخريطة",
+      "en": "Point on the map"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "postcode",
+     "names": {
+      "ar": "الرمز البريدي",
+      "en": "Postcode"
+     },
+     "use": "optional"
+    }
+   ]
+  },
+  "EG": {
+   "levels": [
+    {
+     "code": "admin1",
+     "names": {
+      "ar": "المحافظة",
+      "en": "Governorate"
+     },
+     "use": "required"
+    },
+    {
+     "code": "admin2",
+     "names": {
+      "ar": "المركز أو القسم",
+      "en": "Markaz or kism"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "locality",
+     "names": {
+      "ar": "المدينة أو القرية",
+      "en": "City or village"
+     },
+     "use": "required"
+    },
+    {
+     "code": "district",
+     "names": {
+      "ar": "الحي أو المنطقة",
+      "en": "District"
+     },
+     "use": "optional"
+    }
+   ],
+   "fields": [
+    {
+     "code": "street",
+     "names": {
+      "ar": "الشارع",
+      "en": "Street"
+     },
+     "use": "required"
+    },
+    {
+     "code": "building",
+     "names": {
+      "ar": "المبنى",
+      "en": "Building"
+     },
+     "use": "required"
+    },
+    {
+     "code": "floor",
+     "names": {
+      "ar": "الطابق",
+      "en": "Floor"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "apartment",
+     "names": {
+      "ar": "الشقة",
+      "en": "Apartment"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "landmark",
+     "names": {
+      "ar": "علامة مميزة",
+      "en": "Landmark"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "description",
+     "names": {
+      "ar": "وصف الموقع",
+      "en": "Description of the place"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "map_point",
+     "names": {
+      "ar": "الموقع على الخريطة",
+      "en": "Point on the map"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "postcode",
+     "names": {
+      "ar": "الرمز البريدي",
+      "en": "Postcode"
+     },
+     "use": "optional"
+    }
+   ]
+  },
+  "SY": {
+   "levels": [
+    {
+     "code": "admin1",
+     "names": {
+      "ar": "المحافظة",
+      "en": "Governorate"
+     },
+     "use": "required"
+    },
+    {
+     "code": "admin2",
+     "names": {
+      "ar": "المنطقة",
+      "en": "District"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "admin3",
+     "names": {
+      "ar": "الناحية",
+      "en": "Subdistrict"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "locality",
+     "names": {
+      "ar": "المدينة أو القرية",
+      "en": "City or village"
+     },
+     "use": "required"
+    },
+    {
+     "code": "district",
+     "names": {
+      "ar": "الحي",
+      "en": "Quarter"
+     },
+     "use": "optional"
+    }
+   ],
+   "fields": [
+    {
+     "code": "street",
+     "names": {
+      "ar": "الشارع",
+      "en": "Street"
+     },
+     "use": "required"
+    },
+    {
+     "code": "building",
+     "names": {
+      "ar": "المبنى",
+      "en": "Building"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "floor",
+     "names": {
+      "ar": "الطابق",
+      "en": "Floor"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "apartment",
+     "names": {
+      "ar": "الشقة",
+      "en": "Apartment"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "landmark",
+     "names": {
+      "ar": "علامة مميزة",
+      "en": "Landmark"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "description",
+     "names": {
+      "ar": "وصف الموقع",
+      "en": "Description of the place"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "map_point",
+     "names": {
+      "ar": "الموقع على الخريطة",
+      "en": "Point on the map"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "postcode",
+     "names": {
+      "ar": "الرمز البريدي",
+      "en": "Postcode"
+     },
+     "use": "hidden"
+    }
+   ]
+  },
+  "IQ": {
+   "levels": [
+    {
+     "code": "admin1",
+     "names": {
+      "ar": "المحافظة",
+      "en": "Governorate"
+     },
+     "use": "required"
+    },
+    {
+     "code": "admin2",
+     "names": {
+      "ar": "القضاء",
+      "en": "District"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "admin3",
+     "names": {
+      "ar": "الناحية",
+      "en": "Subdistrict"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "locality",
+     "names": {
+      "ar": "المدينة أو القرية",
+      "en": "City or village"
+     },
+     "use": "required"
+    },
+    {
+     "code": "district",
+     "names": {
+      "ar": "الحي أو المحلة",
+      "en": "Quarter"
+     },
+     "use": "optional"
+    }
+   ],
+   "fields": [
+    {
+     "code": "lane",
+     "names": {
+      "ar": "الزقاق",
+      "en": "Lane"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "street",
+     "names": {
+      "ar": "الشارع",
+      "en": "Street"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "building",
+     "names": {
+      "ar": "رقم الدار أو المبنى",
+      "en": "House or building"
+     },
+     "use": "required"
+    },
+    {
+     "code": "floor",
+     "names": {
+      "ar": "الطابق",
+      "en": "Floor"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "apartment",
+     "names": {
+      "ar": "الشقة",
+      "en": "Apartment"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "landmark",
+     "names": {
+      "ar": "علامة مميزة",
+      "en": "Landmark"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "description",
+     "names": {
+      "ar": "وصف الموقع",
+      "en": "Description of the place"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "map_point",
+     "names": {
+      "ar": "الموقع على الخريطة",
+      "en": "Point on the map"
+     },
+     "use": "optional"
+    },
+    {
+     "code": "postcode",
+     "names": {
+      "ar": "الرمز البريدي",
+      "en": "Postcode"
+     },
+     "use": "optional"
+    }
+   ]
+  }
+ }
+}

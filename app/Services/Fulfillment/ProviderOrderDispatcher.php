@@ -292,7 +292,7 @@ class ProviderOrderDispatcher
      */
     private function reassessMoney(ProviderFulfillment $fulfillment, Order $order, ProviderIdentity $provider, ProviderConfig $account): ?array
     {
-        $money = $this->money->assess($order, $provider, $fulfillment->loadMissing('items')->items, $this->money->allItems($order->id), $account);
+        $money = $this->money->ofShipment($order, $provider, $fulfillment, $account);
         if ($money->blockedReason !== null) {
             return [$money->blockedReason, null];
         }

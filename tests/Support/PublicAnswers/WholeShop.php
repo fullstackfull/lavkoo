@@ -64,6 +64,7 @@ final class WholeShop
         'order_fulfillments.status' => 'delivered', 'provider_fulfillments.status' => 'delivered', 'provider_fulfillments.provider' => 'delivery_syria',
         'sellers.app_language' => 'en', 'payment_follow_ups.payment_id' => 'a-payment-that-waits-for-a-person',
         'carrier_place_scopes.country' => 'SA', 'carrier_place_scopes.origin_country' => '',
+        'oto_accounts.country' => 'SA', 'oto_places.country' => 'SA', 'oto_parcels.origin_country' => 'SA', 'oto_parcels.destination_country' => 'SA', 'oto_goods_kinds.category_id' => 1,
     ];
 
     private const MOMENTS_TO_COME = '/(end|expire|expires|until|valid_to|release|due)/';
@@ -120,6 +121,10 @@ final class WholeShop
             $name = $column['name'];
             if (!array_key_exists($name, $values) && !$column['auto_increment']) {
                 $row[$name] = $this->valueFor(table: $table, column: $name, type: $this->tables[$table]['columns'][$name] ?? $this->kindOf($column['type_name']), owner: $owner, row: $values);
+                if ($row[$name] === null && !$column['nullable']) {
+                    // A table nobody wrote a row for by hand points at the first row of whatever it belongs to, and that of another owner at the second.
+                    $row[$name] = str_ends_with($name, '_id') ? 1 + (int) in_array($owner, [self::STRANGER, self::OTHER_SHOP], true) : '';
+                }
             }
         }
         DB::table($table)->insert(array_map(static fn (mixed $value): mixed => is_array($value) ? json_encode($value) : $value, $row));
@@ -279,8 +284,8 @@ final class WholeShop
             'order_details_id', 'order_detail_id', 'refund_request_id', 'order_discount_share_id' => $stranger ? 2 : 1,
             'delivery_man_id' => $stranger ? self::OTHER_RIDER_ID : self::RIDER_ID,
             'settlement_id' => $owner === self::OTHER_SHOP ? 2 : 1,
-            'product_work_id', 'batch_id', 'order_fulfillment_id' => $stranger || $owner === self::OTHER_SHOP ? 2 : 1,
-            'admin_id', 'admin_role_id', 'supplier_id', 'warehouse_id', 'scope_id', 'place_id', 'run_id', 'account_id' => 1,
+            'product_work_id', 'batch_id', 'order_fulfillment_id', 'provider_fulfillment_id' => $stranger || $owner === self::OTHER_SHOP ? 2 : 1,
+            'admin_id', 'admin_role_id', 'supplier_id', 'warehouse_id', 'scope_id', 'place_id', 'run_id', 'account_id', 'oto_account_id', 'oto_return_id' => 1,
             default => null,
         };
     }

@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\Fulfillment\CarrierGoodsController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierMoneyController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierPlacesController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierStockController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierStockPlacesController;
 use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
 use App\Http\Controllers\Admin\Shipping\CrossBorderPairController;
 use App\Http\Controllers\Admin\Shipping\CrossBorderRouteRateController;
@@ -73,6 +77,44 @@ Route::group([
         Route::post('scopes/{scope}/close', [CarrierPlacesController::class, 'close'])->whereNumber('scope')->name('close');
         Route::post('scopes/{scope}/read', [CarrierPlacesController::class, 'read'])->whereNumber('scope')->middleware('throttle:6,1,carrier-places-read')->name('read');
         Route::post('scopes/{scope}/decide', [CarrierPlacesController::class, 'decide'])->whereNumber('scope')->middleware('throttle:60,1,carrier-places-decide')->name('decide');
+    });
+
+    // The goods, the stock and the money of an account of a carrier that can hold or tell them (config/carrier_desks.php). What asks the carrier is limited.
+    Route::prefix('desk/{carrier}')->as('desk.')->where(['carrier' => '[a-z0-9-]+'])->group(function () {
+        Route::get('places', [CarrierStockPlacesController::class, 'index'])->name('places');
+        Route::post('places', [CarrierStockPlacesController::class, 'save'])->name('places.save');
+        Route::post('switches', [CarrierStockPlacesController::class, 'switches'])->middleware('admin_step_up')->name('switches');
+        Route::post('places/{place}/proof', [CarrierStockPlacesController::class, 'prove'])->whereNumber('place')->name('places.prove');
+        Route::post('places/{place}/owner', [CarrierStockPlacesController::class, 'owner'])->whereNumber('place')->name('places.owner');
+
+        Route::get('goods', [CarrierGoodsController::class, 'index'])->name('goods');
+        Route::post('goods/read', [CarrierGoodsController::class, 'read'])->middleware('throttle:6,1,desk-goods-read')->name('goods.read');
+        Route::post('goods/approve', [CarrierGoodsController::class, 'approve'])->name('goods.approve');
+        Route::post('goods/make', [CarrierGoodsController::class, 'make'])->middleware('throttle:30,1,desk-goods-make')->name('goods.make');
+        Route::post('goods/box', [CarrierGoodsController::class, 'box'])->middleware('throttle:30,1,desk-goods-box')->name('goods.box');
+        Route::post('goods/unit', [CarrierGoodsController::class, 'unit'])->name('goods.unit');
+        Route::post('goods/{good}/refuse', [CarrierGoodsController::class, 'refuse'])->whereNumber('good')->name('goods.refuse');
+
+        Route::get('stock', [CarrierStockController::class, 'index'])->name('stock');
+        Route::post('stock/compare', [CarrierStockController::class, 'compare'])->middleware('throttle:6,1,desk-stock-compare')->name('stock.compare');
+        Route::post('stock/branches', [CarrierStockController::class, 'branches'])->middleware('throttle:30,1,desk-stock-branches')->name('stock.branches');
+        Route::prefix('stock/{place}')->whereNumber('place')->group(function () {
+            Route::post('read', [CarrierStockController::class, 'read'])->middleware('throttle:6,1,desk-stock-read')->name('stock.read');
+            Route::post('tell', [CarrierStockController::class, 'tell'])->middleware('throttle:30,1,desk-stock-tell')->name('stock.tell');
+            Route::post('settle/{write}', [CarrierStockController::class, 'settle'])->whereNumber('write')->name('stock.settle');
+            Route::post('send', [CarrierStockController::class, 'send'])->middleware('throttle:10,1,desk-stock-send')->name('stock.send');
+            Route::post('arrived/{sending}', [CarrierStockController::class, 'arrived'])->whereNumber('sending')->name('stock.arrived');
+            Route::post('unfit-left', [CarrierStockController::class, 'unfitLeft'])->name('stock.unfit-left');
+            Route::post('waiting', [CarrierStockController::class, 'waiting'])->middleware('throttle:20,1,desk-stock-waiting')->name('stock.waiting');
+            Route::post('packed', [CarrierStockController::class, 'packed'])->middleware('throttle:60,1,desk-stock-packed')->name('stock.packed');
+            Route::post('promise', [CarrierStockController::class, 'promise'])->name('stock.promise');
+        });
+
+        Route::get('money', [CarrierMoneyController::class, 'index'])->name('money');
+        Route::post('money/read', [CarrierMoneyController::class, 'read'])->middleware('throttle:6,1,desk-money-read')->name('money.read');
+        Route::post('money/expected', [CarrierMoneyController::class, 'expected'])->middleware('throttle:30,1,desk-money-expected')->name('money.expected');
+        Route::post('money/{movement}/bank', [CarrierMoneyController::class, 'bank'])->whereNumber('movement')->name('money.bank');
+        Route::post('money/{movement}/close', [CarrierMoneyController::class, 'close'])->whereNumber('movement')->name('money.close');
     });
 
     Route::get('{provider}', [IntegrationCenterController::class, 'show'])->whereIn('provider', ['m5azn', 'torod-point'])->name('show');

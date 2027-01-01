@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Enums\Address\AddressAbility;
+use App\Services\Geography\Address\AddressAbilities;
 use App\Services\Analytics\Support\PrivacyGate;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Marketplace\PaymentRoutingService;
@@ -450,7 +452,12 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
             'national_address_pattern' => '^' . NationalAddress::inputPattern() . '$',
             'regions_url' => url('api/v1/address/regions'),
             'cities_url' => url('api/v1/address/cities'),
-        ];
+        ] + (AddressAbilities::isOn(AddressAbility::PlacesForm) ? ['places' => [
+            'countries_url' => url('api/v1/address/countries'),
+            'form_url' => url('api/v1/address/form'),
+            'places_url' => url('api/v1/address/places'),
+            'missing_url' => AddressAbilities::isOn(AddressAbility::MissingPlaces) ? url('api/v1/address/missing-places') : null,
+        ]] : []);
     }
 
     public function getBusinessPagesList(Request $request)

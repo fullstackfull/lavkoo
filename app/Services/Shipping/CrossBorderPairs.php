@@ -52,7 +52,7 @@ final class CrossBorderPairs
     public function record(string $source, string $destination, bool $open, ?int $adminId = null): bool
     {
         $from = $this->marketNamed($source);
-        $to = $this->marketNamed($destination);
+        $to = $this->destinationNamed($destination);
 
         if ($from === $to) {
             throw new PairNotRecorded('a market always sells inside its own country, so there is no pair to open or close');
@@ -115,6 +115,14 @@ final class CrossBorderPairs
         }
 
         return $rows->get()->all();
+    }
+
+    /** The end of a pair: a market, and where the ability is on any other country as well. */
+    private function destinationNamed(string $value): string
+    {
+        $code = DestinationCountryCode::of($value);
+
+        return $code !== null && DestinationsOutsideMarkets::mayBeNamed($code) ? $code : $this->marketNamed($value);
     }
 
     /** The code of a country this platform has a storefront in, or a refusal: a pair is recorded between countries, for every shop of its source. */

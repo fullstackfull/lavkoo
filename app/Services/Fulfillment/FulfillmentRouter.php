@@ -117,7 +117,7 @@ class FulfillmentRouter
                 return;
             }
 
-            $money = $this->money->assess($order, $provider, $fulfillment->items, $this->money->allItems($order->id), $account);
+            $money = $this->money->ofShipment($order, $provider, $fulfillment, $account);
             if ($money->blockedReason !== null) {
                 return;
             }
@@ -161,7 +161,7 @@ class FulfillmentRouter
      */
     private function create(Order $order, ProviderIdentity $provider, Collection $items, Collection $allItems, ?ProviderConfig $account): ?ProviderFulfillment
     {
-        $generation = (int) ProviderFulfillment::where('order_id', $order->id)->where('provider', $provider->code())->max('generation') + 1;
+        $generation = self::nextGeneration($order, $provider);
         $itemIds = $items->pluck('id')->sort()->values()->all();
         $money = $this->money->assess($order, $provider, $items, $allItems, $account);
         $hold = $account === null ? HoldReason::ACCOUNT_MISSING : $money->blockedReason;
@@ -192,6 +192,31 @@ class FulfillmentRouter
         ]);
 
         return $fulfillment;
+    }
+
+    /**
+     * The parcel of a carrier that takes the shop's own goods ({@see CarriesOwnGoods}). No line of the order changes hands, so no item row is written:
+     * which units are in it is the carrier's record, and it is written by the caller in the same transaction, under the lock of the order.
+     */
+    public function parcelOfOwnGoods(Order $order, ProviderIdentity $provider, ProviderConfig $account, string $contents, ?int $madeBy): ProviderFulfillment
+    {
+        $generation = self::nextGeneration($order, $provider);
+
+        return ProviderFulfillment::create([
+            'reference' => $order->id . '-' . $provider->referenceCode() . $generation,
+            'order_id' => $order->id,
+            'provider' => $provider->code(),
+            'generation' => $generation,
+            'idempotency_key' => hash('sha256', implode('|', ['v1', $order->id, $provider->code(), $generation, $contents])),
+            'status' => FulfillmentStatus::Pending,
+            'created_by_type' => $madeBy === null ? 'system' : 'admin',
+            'created_by' => $madeBy,
+        ] + ShipmentAccounts::stamp($account));
+    }
+
+    private static function nextGeneration(Order $order, ProviderIdentity $provider): int
+    {
+        return (int) ProviderFulfillment::where('order_id', $order->id)->where('provider', $provider->code())->max('generation') + 1;
     }
 
     /** A fulfillment for this order+provider that is not finished: new unrouted items must not start a second one. */
