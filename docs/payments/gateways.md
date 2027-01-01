@@ -85,6 +85,8 @@ Shops are written together where their rows are the same. The first group is the
 | `asiapay, connector` | connected | yes | yes | yes | yes |  |  | yes |  |  | yes | yes | the engine |
 | `deema, connector` | connected | yes | yes | yes | yes |  |  | yes | yes |  | yes | yes | the engine |
 | `fawrypay, connector` | connected | yes | yes | yes | yes |  |  | yes | yes |  | yes | yes | the engine |
+| `fastpay, connector` | connected | yes | yes | yes | yes |  |  | yes | yes | yes | yes | yes | the engine |
+| `fib, connector` | connected | yes | yes |  | yes |  |  | yes |  | yes | yes | yes | the engine |
 | `madfu, connector` | connected | yes | yes | yes |  |  |  |  |  |  | yes | yes | the engine |
 | `kashier, connector` | connected | yes | yes | yes | yes |  |  | yes | yes | yes | yes | yes | the engine |
 | `mtn_cash, connector` | connected | yes | yes | yes |  |  |  |  |  |  | yes | yes | the engine |
