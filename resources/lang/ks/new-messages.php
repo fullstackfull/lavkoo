@@ -24226,6 +24226,8 @@ return [
 	'odoo_it_lags' => 'متأخر',
 	'odoo_it_may_be_sent_again' => 'يمكن إرساله مرة أخرى',
 	'odoo_it_may_be_written_to' => 'الكتابة مسموحة',
+	'approval_scope_odoo_business' => 'كتابة أعمال المتاجر في أودو',
+	'approval_scope_help_odoo_business' => 'يسمح للمتاجر بالكتابة في أودو عبر هذا الاتصال. وهذا وحده لا يكتب شيئًا: لكل نوع من البيانات مفتاحه الخاص.',
 	'odoo_it_reads_and_the_host_does_not_let_it_write' => 'يقرأ فقط. الكتابة إلى Odoo مغلقة على هذا الخادم.',
 	'odoo_it_stands_differently_now' => 'تغيّر الأمر في هذه الأثناء. راجعه من جديد.',
 	'odoo_leave_it_out' => 'اتركه',

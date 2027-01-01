@@ -108,8 +108,8 @@ final class ChannelLabels
         // Every approval a master admin can record, from all four integrations. Two of them were added on separate branches
         // and each is its own decision: `return_decisions` moves a customer's money, `accounting_posting` writes into
         // somebody's books, and neither belongs inside the other or inside `product_writes`.
-        'approval_scope_' => ['product_writes', 'webhook_management', 'notification_management', 'buyer_data_transfer', 'return_decisions', 'accounting_posting'],
-        'approval_scope_help_' => ['product_writes', 'webhook_management', 'notification_management', 'buyer_data_transfer', 'return_decisions', 'accounting_posting'],
+        'approval_scope_' => ['product_writes', 'webhook_management', 'notification_management', 'buyer_data_transfer', 'return_decisions', 'accounting_posting', 'odoo_business'],
+        'approval_scope_help_' => ['product_writes', 'webhook_management', 'notification_management', 'buyer_data_transfer', 'return_decisions', 'accounting_posting', 'odoo_business'],
         'dispatch_state_' => ['claimed', 'blocked', 'materialized', 'accepted', 'failed', 'cancelled'],
         'dispatch_reason_' => ['payment_method_unknown', 'database_error', 'orders_table_not_supported', 'managed_dispatch_off', 'buyer_data_transfer_off', 'account_off', 'dispatch_capability_off', 'buyer_data_approval_missing', 'shipments_are_created_by_the_provider_directly', 'shipment_creation_not_declared', 'already_dispatched', 'shipment_already_known', 'order_not_open', 'fulfilment_not_ours', 'placed_after_the_market_stopped', 'cash_on_delivery_not_supported', 'destination_not_supported', 'currency_not_supported', 'account_names_no_market', 'delivered_outside_the_accounts_market', 'currency_is_not_the_markets_own', 'market_currency_not_in_force', 'market_has_no_selling_company', 'order_mixes_selling_companies', 'no_routing_decision_to_one_provider', 'no_active_lines', 'line_without_product', 'product_not_physical', 'product_owned_by_other_provider', 'provider_mapping_not_approved', 'claim_lost', 'provider_changed', 'recipient_incomplete', 'audit_not_written', 'order_number_busy', 'attempts_exhausted', 'channel_cannot_give_the_recipient', 'order_not_found_at_channel', 'not_shipped_by_the_seller', 'recipient_not_permitted', 'channel_error', 'channel_buyer_data_off', 'channel_not_approved', 'channel_account_off', 'channel_capability_off', 'channel_global_off', 'channel_auth_needed', 'buyer_data_expired'],
         'dispatch_problem_' => ['name_missing', 'phone_missing', 'phone_not_a_saudi_mobile', 'phone_not_of_the_market', 'address_missing', 'city_missing', 'country_not_supported'],
@@ -203,9 +203,9 @@ final class ChannelLabels
         'stock_share_mode_fixed', 'stock_share_mode_percent', 'stock_share_mode_priority',
         'price_source_help_internal', 'price_source_help_channel', 'price_source_help_manual',
         'approval_scope_product_writes', 'approval_scope_webhook_management', 'approval_scope_notification_management', 'approval_scope_buyer_data_transfer',
-        'approval_scope_return_decisions', 'approval_scope_accounting_posting',
+        'approval_scope_return_decisions', 'approval_scope_accounting_posting', 'approval_scope_odoo_business',
         'approval_scope_help_product_writes', 'approval_scope_help_webhook_management', 'approval_scope_help_notification_management', 'approval_scope_help_buyer_data_transfer',
-        'approval_scope_help_return_decisions', 'approval_scope_help_accounting_posting',
+        'approval_scope_help_return_decisions', 'approval_scope_help_accounting_posting', 'approval_scope_help_odoo_business',
         'dispatch_state_claimed',
         'dispatch_state_blocked',
         'dispatch_state_materialized',

@@ -17152,6 +17152,8 @@ return [
 	'odoo_it_lags' => 'পিছিয়ে আছে',
 	'odoo_it_may_be_sent_again' => 'এটি আবার পাঠানো যেতে পারে',
 	'odoo_it_may_be_written_to' => 'লেখার অনুমতি আছে',
+	'approval_scope_odoo_business' => 'দোকানগুলোর কাজ Odoo-তে লেখা',
+	'approval_scope_help_odoo_business' => 'এই সংযোগ দিয়ে দোকানগুলোকে Odoo-তে লিখতে দেয়। শুধু এতে কিছু লেখা হয় না: প্রতিটি ধরনের তথ্যের নিজস্ব সুইচ আছে।',
 	'odoo_it_reads_and_the_host_does_not_let_it_write' => 'এটি পড়ে। এই সার্ভারে Odoo-তে লেখা বন্ধ আছে।',
 	'odoo_it_stands_differently_now' => 'এর মধ্যে এটি বদলে গেছে। আবার দেখুন।',
 	'odoo_leave_it_out' => 'এটি বাদ দিন',

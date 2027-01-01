@@ -40,6 +40,8 @@ Two places where the simulator lets through what a real Odoo does not: it makes 
 | waits for a person | approvals, lost answers, conflicts, events, records | `waiting.*` |
 | who changed what | the trail, with before and after | `trail` |
 
+Whether the shops may write over a connection (`odoo_business`) is given on its page, with a reason, the password and the second person, by whoever holds `operational_costs`, and only after the server was looked at. It is one of `ChannelAccountService::EXTRA_SCOPES` and goes when the capability it belongs to goes; the pages of the sales channels do not offer it.
+
 A stop asks for a reason and nothing else. Everything that opens something asks for the password again. An employee restricted to some countries does not reach these pages: a connection carries every market. Words of a code are in `Words`; an unknown code is shown as it came.
 
 ## What a part does
@@ -101,6 +103,12 @@ The guards are red and were not touched.
 
 - `tests/Unit/SalesChannels/ChannelOperationsTest.php`, writes that finish a placed order: `'odoo.engine_write'`, after `'odoo.create_draft_entry'`.
 - `tests/Feature/SalesChannels/ChannelHttpTest.php`, calls that are not a GET and only read: `'odoo.engine_read'`.
+- `tests/Feature/SalesChannels/CredentialsNeverReachTheLogTest.php`, `$exercised`: `['odoo']` becomes `['odoo', 'odoo_shop']`. That the key of such a connection stands in no log is proved in `WhoLetsTheShopWriteTest`.
+- `tests/Feature/Security/OneTimeCodesByAppModeTest.php`, RANDOM_DRAWS_THAT_ARE_NOT_ONE_TIME_CODES, before `RecoveryCodes.php`:
+  `'app/Services/Odoo/Engine/Installation.php' => ['count' => 1, 'what' => 'a letter of the short name this shop puts before its references in Odoo, which authorises nothing'],`
+  `'app/Services/Odoo/Engine/Line.php' => ['count' => 1, 'what' => 'the jitter of the rest a connection takes'],`
+  `'app/Services/Odoo/Engine/TellingRun.php' => ['count' => 1, 'what' => 'the jitter of a retry pause'],`
+  Tried with them, and with the two lines above, in place: `MakesOrdersOfOdoo.php` of the stock and the orders is the only one left, a delivery code for CODE_ISSUERS_THAT_NEVER_ASK_THE_MODE. The lines were taken out again.
 - `tests/Feature/Queue/EveryScheduledCommandDeclaresItsMarketTest.php`: `odoo:hear` and `odoo:tell`, `THE_RECORD_IT_SWEEPS`, evidence `app/Models/Odoo/OdooScopeRow.php` / `storefront_country`; both in the list of those that consult the pause; the size 50 becomes 52.
 - `docs/gcc/table-ownership.json`: the fifteen `odoo_*` tables of the migration. `odoo_installations`, `odoo_databases`, `odoo_connections`, `odoo_shapes`, `odoo_stops` belong to the platform; the others are of a scope and carry `scope_id`.
 - `ACompanyIsWrittenFromItsCountryTest`: SOURCES `OdooScopeRow` (`$this->legal_entity_id`), `TellingRun` (`$event->legal_entity_id`), `Outbox` (`$event->legalEntityId`); `ScopeSettings` and `ConnectionController` (the company a person chose for the stream); READS_ONLY `OdooEvent`, `OdooScope`, `ShopEvent`, `ScopeBook`, `Centre`.

@@ -27794,6 +27794,8 @@ return [
 	'odoo_it_lags' => 'Behind',
 	'odoo_it_may_be_sent_again' => 'It may be sent again',
 	'odoo_it_may_be_written_to' => 'Writing is allowed',
+	'approval_scope_odoo_business' => 'Writing the business of the shops into Odoo',
+	'approval_scope_help_odoo_business' => 'Lets the shops write into Odoo over this connection. This alone writes nothing: every kind of data has its own switch.',
 	'odoo_it_reads_and_the_host_does_not_let_it_write' => 'It reads. Writing to Odoo is switched off on this server.',
 	'odoo_it_stands_differently_now' => 'It has changed meanwhile. Look at it again.',
 	'odoo_leave_it_out' => 'Leave it out',

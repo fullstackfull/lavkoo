@@ -17003,6 +17003,8 @@ return [
 	'odoo_it_lags' => 'पीछे है',
 	'odoo_it_may_be_sent_again' => 'इसे फिर भेजा जा सकता है',
 	'odoo_it_may_be_written_to' => 'लिखने की अनुमति है',
+	'approval_scope_odoo_business' => 'दुकानों का काम Odoo में लिखना',
+	'approval_scope_help_odoo_business' => 'दुकानों को इस कनेक्शन से Odoo में लिखने देता है। केवल इससे कुछ नहीं लिखा जाता: हर प्रकार के डेटा का अपना स्विच है।',
 	'odoo_it_reads_and_the_host_does_not_let_it_write' => 'यह पढ़ता है। इस सर्वर पर Odoo में लिखना बंद है।',
 	'odoo_it_stands_differently_now' => 'इस बीच यह बदल गया है। फिर देखें।',
 	'odoo_leave_it_out' => 'इसे छोड़ दें',

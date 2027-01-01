@@ -24330,6 +24330,8 @@ return [
 	'odoo_it_lags' => 'Retrasado',
 	'odoo_it_may_be_sent_again' => 'Se puede enviar otra vez',
 	'odoo_it_may_be_written_to' => 'Se permite escribir',
+	'approval_scope_odoo_business' => 'Escribir la actividad de las tiendas en Odoo',
+	'approval_scope_help_odoo_business' => 'Permite que las tiendas escriban en Odoo con esta conexión. Esto solo no escribe nada: cada tipo de datos tiene su propio interruptor.',
 	'odoo_it_reads_and_the_host_does_not_let_it_write' => 'Solo lee. Escribir en Odoo está desactivado en este servidor.',
 	'odoo_it_stands_differently_now' => 'Ha cambiado entretanto. Míralo otra vez.',
 	'odoo_leave_it_out' => 'Dejarlo fuera',
