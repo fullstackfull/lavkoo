@@ -375,7 +375,7 @@ return [
             'connector' => \App\Services\Fulfillment\Providers\Bosta\BostaConnector::class,
             'adapter' => \App\Services\Fulfillment\Providers\Bosta\BostaAdapter::class,
             'client' => \App\Services\Fulfillment\Providers\Bosta\BostaClient::class,
-            'money_of_own_goods' => \App\Services\Fulfillment\Providers\Direct\DirectMoney::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\Providers\Entrusted\EntrustedMoney::class,
             'places' => \App\Services\Fulfillment\Providers\Bosta\BostaPlaces::class,
             'desks' => [
                 'shipping' => \App\Services\Fulfillment\Providers\Bosta\BostaDelivery::class,
@@ -429,7 +429,7 @@ return [
             'connector' => \App\Services\Fulfillment\Providers\Flextock\FlextockConnector::class,
             'adapter' => \App\Services\Fulfillment\Providers\Flextock\FlextockAdapter::class,
             'client' => \App\Services\Fulfillment\Providers\Flextock\FlextockClient::class,
-            'money_of_own_goods' => \App\Services\Fulfillment\Providers\Direct\DirectMoney::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\Providers\Entrusted\EntrustedMoney::class,
             'places' => \App\Services\Fulfillment\Providers\Flextock\FlextockPlaces::class,
             'desks' => ['fulfilment' => \App\Services\Fulfillment\Providers\Flextock\FlextockWarehouse::class],
             'environments' => ['fulfilment' => ['live' => 'https://api.flextock.com']],

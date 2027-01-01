@@ -3,8 +3,8 @@
 namespace App\Services\Fulfillment\Providers\Bosta;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
-use App\Models\DirectErrand;
-use App\Services\Fulfillment\Providers\Direct\CompanyAnswer;
+use App\Models\EntrustedErrand;
+use App\Services\Fulfillment\Providers\Entrusted\CompanyAnswer;
 
 /**
  * The states of Bosta. A state is a number whose meaning depends on the kind of delivery, so both are kept in the word of the shipment: "47 Exception [SEND]".
@@ -62,8 +62,8 @@ final class BostaStates
         return match (true) {
             in_array($code, [48, 49], true) => FulfillmentStatus::Cancelled,
             in_array($code, self::NEEDS_SOMEBODY, true) => FulfillmentStatus::NeedsAttention,
-            in_array($code, self::CAME_BACK, true) => $kind === DirectErrand::TAKE_BACK ? FulfillmentStatus::Returned : FulfillmentStatus::Delivered,
-            $code === 45 => $kind === DirectErrand::COLLECT_CASH ? FulfillmentStatus::Delivered : FulfillmentStatus::InTransit,
+            in_array($code, self::CAME_BACK, true) => $kind === EntrustedErrand::TAKE_BACK ? FulfillmentStatus::Returned : FulfillmentStatus::Delivered,
+            $code === 45 => $kind === EntrustedErrand::COLLECT_CASH ? FulfillmentStatus::Delivered : FulfillmentStatus::InTransit,
             $code === 47 => FulfillmentStatus::DeliveryFailed,
             in_array($code, [10, 11, 20, 40], true) => FulfillmentStatus::Processing,
             in_array($code, [21, 22, 23, 24, 25, 30, 41], true) => FulfillmentStatus::InTransit,

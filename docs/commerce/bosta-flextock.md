@@ -21,13 +21,13 @@ The connectors `bosta` and `flextock`, for Egypt. A shop hands a parcel to Bosta
 
 **Next:** the answers of the two companies to "What is missing", then one account of each, checked and read only.
 
-**First step for whoever goes on:** `tests/Feature/Fulfillment/Direct/DirectTestCase.php` opens a shop with both simulators and takes every step an owner would take.
+**First step for whoever goes on:** `tests/Feature/Fulfillment/Entrusted/EntrustedTestCase.php` opens a shop with both simulators and takes every step an owner would take.
 
 ## How it is put together
 
-- `Providers/Direct` is what the two share; `Providers/Bosta` and `Providers/Flextock` hold what each company says: a client, a desk for each service, its places, its states, and `*Connector`, which tells "Decision" what is documented and what is missing.
-- `DirectCompanies` is the one door to an account. One account may hold the keys of both Bosta services, and whoever asks names the service: `shipping` or `fulfilment`. Each has its address, key, road, modes and places.
-- A parcel is a row of `provider_fulfillments` as always, and the standing dispatcher releases, retries and looks for it. `direct_parcels` keeps what that row has no column for.
+- `Providers/Entrusted` is what the two share; `Providers/Bosta` and `Providers/Flextock` hold what each company says: a client, a desk for each service, its places, its states, and `*Connector`, which tells "Decision" what is documented and what is missing.
+- `EntrustedCompanies` is the one door to an account. One account may hold the keys of both Bosta services, and whoever asks names the service: `shipping` or `fulfilment`. Each has its address, key, road, modes and places.
+- A parcel is a row of `provider_fulfillments` as always, and the standing dispatcher releases, retries and looks for it. `entrusted_parcels` keeps what that row has no column for.
 - The operations are declared in the entries of `config/fulfillment.php`. They are refused while writing outward is off, and while the operation of the account is closed, before even signing in.
 
 | Act | Operation of the account |
@@ -162,6 +162,6 @@ Pages below `help.flextock.com/external-integration/`, without a version.
 
 Left red on purpose; whoever keeps the lists decides.
 
-- `docs/gcc/table-ownership.json`: `direct_parcels`, `direct_parcel_units`, `direct_errands`, `direct_errand_units`, `direct_goods`, `direct_stock`, `direct_places`, `direct_notices`, `direct_pickups`, `direct_money_lines` → Fulfillment.
-- `PersonalColumns`, the reasons of `EveryPersonalColumnOfACopyIsAnsweredForTest`: `direct_parcels.place_identity`, `direct_parcels.place_fields`, `direct_places.identity`, `direct_places.parent_identity` and `direct_errands.reason` stay in a copy. They are the company's own numbers and names of a city or district, and its word for why goods come back; none holds a street, name or telephone. `direct_parcels.courier_note` is emptied in `PersonalDataScrub`.
+- `docs/gcc/table-ownership.json`: `entrusted_parcels`, `entrusted_parcel_units`, `entrusted_errands`, `entrusted_errand_units`, `entrusted_goods`, `entrusted_stock`, `entrusted_places`, `entrusted_notices`, `entrusted_pickups`, `entrusted_money_lines` → Fulfillment.
+- `PersonalColumns`, the reasons of `EveryPersonalColumnOfACopyIsAnsweredForTest`: `entrusted_parcels.place_identity`, `entrusted_parcels.place_fields`, `entrusted_places.identity`, `entrusted_places.parent_identity` and `entrusted_errands.reason` stay in a copy. They are the company's own numbers and names of a city or district, and its word for why goods come back; none holds a street, name or telephone. `entrusted_parcels.courier_note` is emptied in `PersonalDataScrub`.
 - `NoTestReachesALiveProviderTest::PROVIDER_ENDPOINTS`: `app.bosta.co`, `api-fulfillment.bosta.co`, `api.flextock.com`. The application dials them, and the tests fake them.

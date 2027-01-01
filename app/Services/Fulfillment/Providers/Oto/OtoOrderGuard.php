@@ -5,9 +5,9 @@ namespace App\Services\Fulfillment\Providers\Oto;
 use App\Models\DeliverySyriaParcel;
 use App\Models\Order;
 use App\Services\Fulfillment\OrderEligibility;
-use App\Services\Fulfillment\Providers\Direct\DirectCompanies;
-use App\Services\Fulfillment\Providers\Direct\DirectSchema;
-use App\Services\Fulfillment\Providers\Direct\DirectUnits;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedSchema;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedUnits;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -31,7 +31,7 @@ class OtoOrderGuard
     /** A parcel of this order, not cancelled, lies with a company the shop speaks to directly. */
     protected function isWithAnotherConnector(Order $order): bool
     {
-        return DirectCompanies::wereEverOpened() && DirectSchema::ready() && app(DirectUnits::class)->inParcels((int) $order->id)->isNotEmpty();
+        return EntrustedCompanies::wereEverOpened() && EntrustedSchema::ready() && app(EntrustedUnits::class)->inParcels((int) $order->id)->isNotEmpty();
     }
 
     private function cameFromASalesChannel(Order $order): bool

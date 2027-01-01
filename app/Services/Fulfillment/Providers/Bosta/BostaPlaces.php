@@ -3,16 +3,16 @@
 namespace App\Services\Fulfillment\Providers\Bosta;
 
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
-use App\Services\Fulfillment\Providers\Direct\CompanyAnswer;
-use App\Services\Fulfillment\Providers\Direct\DirectCompanies;
-use App\Services\Fulfillment\Providers\Direct\DirectPlaces;
-use App\Services\Fulfillment\Providers\Direct\DirectService;
+use App\Services\Fulfillment\Providers\Entrusted\CompanyAnswer;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedPlaces;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedService;
 use App\Services\Fulfillment\Support\ProviderConfig;
 
 /** The places of Bosta: cities, which are governorates and a few more, and their districts with what each of them takes. Both services list them alike. */
-class BostaPlaces extends DirectPlaces
+class BostaPlaces extends EntrustedPlaces
 {
-    public function __construct(DirectCompanies $companies, private readonly BostaClient $client)
+    public function __construct(EntrustedCompanies $companies, private readonly BostaClient $client)
     {
         parent::__construct($companies);
     }
@@ -24,14 +24,14 @@ class BostaPlaces extends DirectPlaces
 
     protected function wholeList(ProviderConfig $account, string $country): array
     {
-        $isShipping = DirectCompanies::serviceOf($account) === DirectService::Shipping;
+        $isShipping = EntrustedCompanies::serviceOf($account) === EntrustedService::Shipping;
         $answer = $this->client->ask(
             $account,
             $isShipping ? BostaOperation::Districts : BostaOperation::Zones,
             $isShipping ? ['countryId' => config('fulfillment.providers.bosta.country_ids.' . $country) ?? throw new ProviderUnavailableException(translate('hold_route_unsupported'))] : [],
         );
         if (!$answer->ok() || $answer->rows('data') === []) {
-            throw new ProviderUnavailableException($answer->message ?? translate('direct_company_does_not_answer'));
+            throw new ProviderUnavailableException($answer->message ?? translate('entrusted_company_does_not_answer'));
         }
 
         $places = [];

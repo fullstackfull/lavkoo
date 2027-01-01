@@ -4,10 +4,10 @@ namespace App\Services\Fulfillment\Providers\Flextock;
 
 use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
-use App\Services\Fulfillment\Providers\Direct\CompanyAnswer;
-use App\Services\Fulfillment\Providers\Direct\CompanyClient;
-use App\Services\Fulfillment\Providers\Direct\DirectCompanies;
-use App\Services\Fulfillment\Providers\Direct\DirectService;
+use App\Services\Fulfillment\Providers\Entrusted\CompanyAnswer;
+use App\Services\Fulfillment\Providers\Entrusted\CompanyClient;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedService;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderHttp;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -29,12 +29,12 @@ class FlextockClient extends CompanyClient
     private const TURN_SECONDS = 50;
     private const WAIT_SECONDS = 30;
 
-    public function __construct(DirectCompanies $companies, ProviderHttp $http)
+    public function __construct(EntrustedCompanies $companies, ProviderHttp $http)
     {
         parent::__construct($companies, $http);
     }
 
-    public static function keysOf(DirectService $service): array
+    public static function keysOf(EntrustedService $service): array
     {
         return self::TYPED;
     }
@@ -65,13 +65,13 @@ class FlextockClient extends CompanyClient
     {
         try {
             return Cache::lock('flextock-token:' . $account->accountId, self::TURN_SECONDS)->block(self::WAIT_SECONDS, function () use ($account, $refused, $mayRenew): string {
-                $now = $this->companies->account((int) $account->accountId, DirectCompanies::serviceOf($account)) ?? throw new ProviderUnavailableException(translate('provider_account_missing'));
+                $now = $this->companies->account((int) $account->accountId, EntrustedCompanies::serviceOf($account)) ?? throw new ProviderUnavailableException(translate('provider_account_missing'));
                 $kept = $now->secret(self::ACCESS_TOKEN);
 
                 return $kept !== null && $kept !== $refused ? $kept : $this->issue($now, $mayRenew);
             });
         } catch (LockTimeoutException) {
-            throw new ProviderUnavailableException(translate('direct_is_signing_in'));
+            throw new ProviderUnavailableException(translate('entrusted_is_signing_in'));
         }
     }
 
@@ -80,19 +80,19 @@ class FlextockClient extends CompanyClient
         $refresh = $mayRenew ? $account->secret(self::REFRESH_TOKEN) : null;
         $typed = array_combine(self::TYPED, array_map($account->secret(...), self::TYPED));
         if (in_array(null, $typed, true)) {
-            throw new ProviderUnavailableException(translate('direct_key_is_missing'));
+            throw new ProviderUnavailableException(translate('entrusted_key_is_missing'));
         }
 
         $answer = $refresh === null ? null : CompanyAnswer::from($this->send($account, FlextockOperation::RenewToken, ['refresh' => $refresh], [], null, []));
         if ($answer?->text('access') === null) {
             $answer = CompanyAnswer::from($this->send($account, FlextockOperation::SignIn, $typed, [], null, []));
         }
-        $access = $answer->text('access') ?? throw new ProviderUnavailableException(translate('direct_could_not_sign_in'));
+        $access = $answer->text('access') ?? throw new ProviderUnavailableException(translate('entrusted_could_not_sign_in'));
 
         $isKept = CarrierAccountBook::of($account->provider->code())->keepIssued((int) $account->accountId, self::PASSWORD, $typed[self::PASSWORD], [
             self::ACCESS_TOKEN => $access, self::REFRESH_TOKEN => $answer->text('refresh') ?? $refresh,
         ]);
 
-        return $isKept ? $access : throw new ProviderUnavailableException(translate('direct_account_changed_meanwhile'));
+        return $isKept ? $access : throw new ProviderUnavailableException(translate('entrusted_account_changed_meanwhile'));
     }
 }

@@ -3,7 +3,7 @@
 namespace App\Services\Fulfillment\Providers\Flextock;
 
 use App\Enums\Fulfillment\CarrierOperation;
-use App\Services\Fulfillment\Providers\Direct\CompanyOperation;
+use App\Services\Fulfillment\Providers\Entrusted\CompanyOperation;
 
 /**
  * Every question this shop puts to Flextock (help.flextock.com/external-integration, read 2027-01-01; the pages name no version). Most of its reads are

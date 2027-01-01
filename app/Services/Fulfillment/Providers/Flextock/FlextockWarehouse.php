@@ -3,22 +3,22 @@
 namespace App\Services\Fulfillment\Providers\Flextock;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
-use App\Models\DirectErrand;
-use App\Models\DirectErrandUnit;
-use App\Models\DirectParcel;
-use App\Models\DirectParcelUnit;
+use App\Models\EntrustedErrand;
+use App\Models\EntrustedErrandUnit;
+use App\Models\EntrustedParcel;
+use App\Models\EntrustedParcelUnit;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
-use App\Services\Fulfillment\Providers\Direct\CompanyAnswer;
-use App\Services\Fulfillment\Providers\Direct\CompanyDesk;
-use App\Services\Fulfillment\Providers\Direct\DirectAddress;
-use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
-use App\Services\Fulfillment\Providers\Direct\KeepsGoods;
-use App\Services\Fulfillment\Providers\Direct\ParcelFacts;
-use App\Services\Fulfillment\Providers\Direct\PrintsLabels;
-use App\Services\Fulfillment\Providers\Direct\ReadsManyAtOnce;
-use App\Services\Fulfillment\Providers\Direct\RunsErrands;
-use App\Services\Fulfillment\Providers\Direct\Sighting;
+use App\Services\Fulfillment\Providers\Entrusted\CompanyAnswer;
+use App\Services\Fulfillment\Providers\Entrusted\CompanyDesk;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedAddress;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedRefusal;
+use App\Services\Fulfillment\Providers\Entrusted\KeepsGoods;
+use App\Services\Fulfillment\Providers\Entrusted\ParcelFacts;
+use App\Services\Fulfillment\Providers\Entrusted\PrintsLabels;
+use App\Services\Fulfillment\Providers\Entrusted\ReadsManyAtOnce;
+use App\Services\Fulfillment\Providers\Entrusted\RunsErrands;
+use App\Services\Fulfillment\Providers\Entrusted\Sighting;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Support\Collection;
 
@@ -47,13 +47,13 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
     {
     }
 
-    public function refusal(ProviderFulfillment $shipment, DirectParcel $parcel, Order $order, ProviderConfig $account): ?string
+    public function refusal(ProviderFulfillment $shipment, EntrustedParcel $parcel, Order $order, ProviderConfig $account): ?string
     {
         $by = $account->string('delivery_by');
         $namesACourier = $parcel->own_courier_code !== null || $parcel->own_waybill !== null;
 
         return match (true) {
-            $parcel->units->contains(static fn (DirectParcelUnit $unit): bool => $unit->company_sku === null) => 'hold_mapping_missing',
+            $parcel->units->contains(static fn (EntrustedParcelUnit $unit): bool => $unit->company_sku === null) => 'hold_mapping_missing',
             !in_array($by, [self::BY_THE_COMPANY, self::BY_THE_SHOP], true) => 'flextock_contract_does_not_say_who_delivers',
             $by === self::BY_THE_COMPANY && $namesACourier => 'flextock_delivers_itself',
             $by === self::BY_THE_SHOP && ($parcel->own_courier_code === null || preg_match('/^[A-Za-z0-9]+$/', (string) $parcel->own_waybill) !== 1) => 'flextock_needs_the_waybill_of_the_shop',
@@ -61,14 +61,14 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
         };
     }
 
-    public function bodyOf(ProviderFulfillment $shipment, DirectParcel $parcel, Order $order, ProviderConfig $account): array
+    public function bodyOf(ProviderFulfillment $shipment, EntrustedParcel $parcel, Order $order, ProviderConfig $account): array
     {
         $decimals = $shipment->money_decimals;
         $cash = round((float) $shipment->cod_amount, $decimals);
         $paid = round((float) $shipment->total_amount - $cash, $decimals);
         $shipping = round((float) $shipment->shipping_allocation, $decimals);
 
-        return DirectAddress::filled([
+        return EntrustedAddress::filled([
             'allow_package_open' => $parcel->may_be_opened,
             'customer_address' => self::address($order, $parcel, $account),
             'line_items' => $parcel->units->groupBy('company_sku')->map(static fn (Collection $same, string $sku): array => [
@@ -112,7 +112,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
         return true;
     }
 
-    public function look(DirectParcel $parcel, ProviderConfig $account): Sighting
+    public function look(EntrustedParcel $parcel, ProviderConfig $account): Sighting
     {
         $answer = $this->client->ask($account, FlextockOperation::OrderStatus, ['order_code' => $parcel->our_number], fulfillmentId: $parcel->provider_fulfillment_id);
         $facts = self::factsOf($answer->data);
@@ -144,12 +144,12 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
         return $found;
     }
 
-    public function cannotCancel(DirectParcel $parcel): ?string
+    public function cannotCancel(EntrustedParcel $parcel): ?string
     {
         return $parcel->remote_code === null ? 'flextock_code_is_needed' : null;
     }
 
-    public function cancel(DirectParcel $parcel, ProviderConfig $account): CompanyAnswer
+    public function cancel(EntrustedParcel $parcel, ProviderConfig $account): CompanyAnswer
     {
         return $this->client->ask($account, FlextockOperation::CancelOrder, ['order_code' => $parcel->remote_code, 'order_type' => 'outbound'], fulfillmentId: $parcel->provider_fulfillment_id);
     }
@@ -159,13 +159,13 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
         return FlextockStates::of($word);
     }
 
-    public function cannotPrint(DirectParcel $parcel): ?string
+    public function cannotPrint(EntrustedParcel $parcel): ?string
     {
         return $this->cannotCancel($parcel);
     }
 
     /** Only accounts whose contract is for delivery or shipment alone get one; Flextock refuses it to the others. */
-    public function label(DirectParcel $parcel, ProviderConfig $account): ?string
+    public function label(EntrustedParcel $parcel, ProviderConfig $account): ?string
     {
         $answer = $this->client->ask(
             $account,
@@ -180,7 +180,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
 
     public function errands(): array
     {
-        return [DirectErrand::TAKE_BACK];
+        return [EntrustedErrand::TAKE_BACK];
     }
 
     public function reasons(string $kind): array
@@ -188,12 +188,12 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
         return [];
     }
 
-    public function cannotRun(string $kind, DirectParcel $parcel): ?string
+    public function cannotRun(string $kind, EntrustedParcel $parcel): ?string
     {
         return $this->cannotCancel($parcel) ?? ($parcel->own_waybill === null ? null : 'flextock_return_by_the_shop_is_closed');
     }
 
-    public function run(DirectErrand $errand, DirectParcel $parcel, Order $order, ProviderConfig $account): CompanyAnswer
+    public function run(EntrustedErrand $errand, EntrustedParcel $parcel, Order $order, ProviderConfig $account): CompanyAnswer
     {
         return $this->client->ask($account, FlextockOperation::CreateReturn, [
             'outbound_order_code' => $parcel->remote_code, 'order_date' => now()->format('Y-m-d'), 'integration_source' => $account->string('integration_source', self::SOURCE),
@@ -210,12 +210,12 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
         return new ParcelFacts();
     }
 
-    public function lookForErrand(DirectErrand $errand, ProviderConfig $account): Sighting
+    public function lookForErrand(EntrustedErrand $errand, ProviderConfig $account): Sighting
     {
-        return Sighting::unknown(translate('direct_errand_is_looked_for_by_hand'));
+        return Sighting::unknown(translate('entrusted_errand_is_looked_for_by_hand'));
     }
 
-    public function statusOfErrand(DirectErrand $errand, string $word): ?FulfillmentStatus
+    public function statusOfErrand(EntrustedErrand $errand, string $word): ?FulfillmentStatus
     {
         return null;
     }
@@ -224,7 +224,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
     {
         $answer = $this->client->ask($account, FlextockOperation::Products);
         if (!$answer->ok() || !array_is_list($answer->data)) {
-            throw DirectRefusal::because('direct_company_does_not_answer', (string) $answer->message);
+            throw EntrustedRefusal::because('entrusted_company_does_not_answer', (string) $answer->message);
         }
 
         return ['is_last' => true, 'rows' => array_values(array_filter(array_map(static fn (array $row): ?array => CompanyAnswer::word($row['sku_code'] ?? null) === null ? null
@@ -236,7 +236,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
     {
         $description = mb_strlen($good['description']) >= self::LENGTH_OF_A_NAME[0] ? $good['description'] : $good['title'];
         if (!self::fits($good['sku'], self::LENGTH_OF_A_SKU) || !self::fits($good['title'], self::LENGTH_OF_A_NAME) || !self::fits($good['image'], [3, self::MOST_LENGTH_OF_AN_IMAGE])) {
-            throw DirectRefusal::because('flextock_product_facts_do_not_fit', $good['title']);
+            throw EntrustedRefusal::because('flextock_product_facts_do_not_fit', $good['title']);
         }
         $answer = $this->client->ask($account, FlextockOperation::CreateProducts, ['products' => [[
             'sku_code' => $good['sku'], 'sku_name' => $good['title'], 'sku_description' => mb_substr($description, 0, self::LENGTH_OF_A_DESCRIPTION), 'sku_image_url' => $good['image'],
@@ -262,7 +262,7 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
     {
         $answer = $this->client->ask($account, FlextockOperation::Stock, ['skus' => $skus]);
         if (!$answer->ok() || !is_array($answer->get('skus'))) {
-            throw DirectRefusal::because('direct_company_does_not_answer', (string) $answer->message);
+            throw EntrustedRefusal::because('entrusted_company_does_not_answer', (string) $answer->message);
         }
 
         return collect($answer->rows('skus'))->filter(static fn (array $row): bool => in_array($row['sku_code'] ?? null, $skus, true))->map(static fn (array $row): array => [
@@ -273,11 +273,11 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
     }
 
     /** Whether a code typed by a person is that of an order with these goods. */
-    public function isTheCodeOf(string $code, DirectParcel $parcel, ProviderConfig $account): bool
+    public function isTheCodeOf(string $code, EntrustedParcel $parcel, ProviderConfig $account): bool
     {
         $answer = $this->client->ask($account, FlextockOperation::OrderDetails, ['order_code' => $code], fulfillmentId: $parcel->provider_fulfillment_id);
         if (!$answer->ok()) {
-            throw DirectRefusal::because('direct_company_does_not_answer', (string) $answer->message);
+            throw EntrustedRefusal::because('entrusted_company_does_not_answer', (string) $answer->message);
         }
         $there = collect((array) $answer->get('sku', []))->map(static fn (mixed $row): ?string => is_array($row) ? CompanyAnswer::word($row['sku_code'] ?? $row['sku'] ?? null) : CompanyAnswer::word($row))
             ->filter()->unique()->sort()->values()->all();
@@ -298,11 +298,11 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
     }
 
     /** @return array<string, mixed> */
-    private static function address(Order $order, DirectParcel $parcel, ProviderConfig $account): array
+    private static function address(Order $order, EntrustedParcel $parcel, ProviderConfig $account): array
     {
-        $door = DirectAddress::of($order, $account->country);
+        $door = EntrustedAddress::of($order, $account->country);
 
-        return DirectAddress::filled([
+        return EntrustedAddress::filled([
             'first_name' => $door->firstName, 'last_name' => $door->lastName, 'phone_number' => $door->mobile, 'country' => $parcel->place_fields['country'] ?? null,
             'city' => $parcel->place_fields['city'] ?? null, 'area' => $parcel->place_fields['area'] ?? null, 'address_line1' => $door->line,
             'building_no' => $door->building, 'floor_no' => $door->floor, 'apartment_no' => $door->apartment, 'note' => $parcel->courier_note,

@@ -5,12 +5,12 @@ namespace App\Console\Commands;
 use App\Console\Commands\Concerns\SkipsUntilMigrated;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Providers\Bosta\BostaPickups;
-use App\Services\Fulfillment\Providers\Direct\DirectCompanies;
-use App\Services\Fulfillment\Providers\Direct\DirectGoods;
-use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
-use App\Services\Fulfillment\Providers\Direct\DirectService;
-use App\Services\Fulfillment\Providers\Direct\DirectStatements;
-use App\Services\Fulfillment\Providers\Direct\DirectStockBook;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedGoods;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedRefusal;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedService;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedStatements;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedStockBook;
 use App\Services\Fulfillment\Providers\Flextock\FlextockPlaces;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Console\Command;
@@ -33,7 +33,7 @@ class FulfillmentCompanyCommand extends Command
 
     protected $description = 'Read the places, goods, stock or statement of an account spoken to directly, or ask its courier to come';
 
-    public function handle(DirectCompanies $companies, DirectGoods $goods, DirectStockBook $stock, DirectStatements $statements, BostaPickups $pickups, FlextockPlaces $flextock): int
+    public function handle(EntrustedCompanies $companies, EntrustedGoods $goods, EntrustedStockBook $stock, EntrustedStatements $statements, BostaPickups $pickups, FlextockPlaces $flextock): int
     {
         if (!config('fulfillment.enabled')) {
             $this->line('Fulfillment integrations are disabled; nothing to do.');
@@ -46,7 +46,7 @@ class FulfillmentCompanyCommand extends Command
         $id = (int) $this->argument('account');
 
         try {
-            $service = DirectService::tryFrom((string) $this->option('service')) ?? throw DirectRefusal::because('provider_account_missing');
+            $service = EntrustedService::tryFrom((string) $this->option('service')) ?? throw EntrustedRefusal::because('provider_account_missing');
             $said = match ($this->argument('act')) {
                 'places' => $this->places($companies->accountOrRefuse($id, $service), $companies, $flextock),
                 'goods' => $goods->propose($id),
@@ -55,9 +55,9 @@ class FulfillmentCompanyCommand extends Command
                 'courier' => $pickups->ask(accountId: $id, leavesFrom: (string) $this->option('from'), day: (string) $this->option('day'), contact: ['name' => (string) $this->option('name'), 'phone' => (string) $this->option('phone')])
                     ->only(['id', 'state', 'wanted_on', 'parcels', 'last_error']),
                 'statement' => $this->option('keep') ? ['new' => $statements->import($id, $this->file())] : $statements->preview($id, $this->file()),
-                default => throw DirectRefusal::because('direct_company_has_no_such_errand', (string) $this->argument('act')),
+                default => throw EntrustedRefusal::because('entrusted_company_has_no_such_errand', (string) $this->argument('act')),
             };
-        } catch (DirectRefusal|ProviderUnavailableException $refusal) {
+        } catch (EntrustedRefusal|ProviderUnavailableException $refusal) {
             $this->error($refusal->getMessage());
 
             return self::FAILURE;
@@ -67,17 +67,17 @@ class FulfillmentCompanyCommand extends Command
         return self::SUCCESS;
     }
 
-    /** @return array{listed: int, missing: int} @throws DirectRefusal */
-    private function places(ProviderConfig $account, DirectCompanies $companies, FlextockPlaces $flextock): array
+    /** @return array{listed: int, missing: int} @throws EntrustedRefusal */
+    private function places(ProviderConfig $account, EntrustedCompanies $companies, FlextockPlaces $flextock): array
     {
         return $companies->places($account) instanceof FlextockPlaces ? $flextock->import($account, $this->file()) : $companies->places($account)->read($account);
     }
 
-    /** @throws DirectRefusal */
+    /** @throws EntrustedRefusal */
     private function file(): string
     {
         $path = (string) $this->option('file');
 
-        return is_file($path) && is_readable($path) ? (string) file_get_contents($path) : throw DirectRefusal::because('direct_file_cannot_be_read');
+        return is_file($path) && is_readable($path) ? (string) file_get_contents($path) : throw EntrustedRefusal::because('entrusted_file_cannot_be_read');
     }
 }

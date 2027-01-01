@@ -3,21 +3,21 @@
 namespace App\Services\Fulfillment\Providers\Bosta;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
-use App\Models\DirectErrand;
-use App\Models\DirectErrandUnit;
-use App\Models\DirectParcel;
-use App\Models\DirectParcelUnit;
+use App\Models\EntrustedErrand;
+use App\Models\EntrustedErrandUnit;
+use App\Models\EntrustedParcel;
+use App\Models\EntrustedParcelUnit;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
-use App\Services\Fulfillment\Providers\Direct\CompanyAnswer;
-use App\Services\Fulfillment\Providers\Direct\CompanyDesk;
-use App\Services\Fulfillment\Providers\Direct\DirectCompanies;
-use App\Services\Fulfillment\Providers\Direct\DirectAddress;
-use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
-use App\Services\Fulfillment\Providers\Direct\KeepsGoods;
-use App\Services\Fulfillment\Providers\Direct\ParcelFacts;
-use App\Services\Fulfillment\Providers\Direct\RunsErrands;
-use App\Services\Fulfillment\Providers\Direct\Sighting;
+use App\Services\Fulfillment\Providers\Entrusted\CompanyAnswer;
+use App\Services\Fulfillment\Providers\Entrusted\CompanyDesk;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedAddress;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedRefusal;
+use App\Services\Fulfillment\Providers\Entrusted\KeepsGoods;
+use App\Services\Fulfillment\Providers\Entrusted\ParcelFacts;
+use App\Services\Fulfillment\Providers\Entrusted\RunsErrands;
+use App\Services\Fulfillment\Providers\Entrusted\Sighting;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Support\Collection;
 
@@ -36,14 +36,14 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
     {
     }
 
-    public function refusal(ProviderFulfillment $shipment, DirectParcel $parcel, Order $order, ProviderConfig $account): ?string
+    public function refusal(ProviderFulfillment $shipment, EntrustedParcel $parcel, Order $order, ProviderConfig $account): ?string
     {
-        return $parcel->units->contains(static fn (DirectParcelUnit $unit): bool => $unit->company_sku === null) ? 'hold_mapping_missing' : null;
+        return $parcel->units->contains(static fn (EntrustedParcelUnit $unit): bool => $unit->company_sku === null) ? 'hold_mapping_missing' : null;
     }
 
-    public function bodyOf(ProviderFulfillment $shipment, DirectParcel $parcel, Order $order, ProviderConfig $account): array
+    public function bodyOf(ProviderFulfillment $shipment, EntrustedParcel $parcel, Order $order, ProviderConfig $account): array
     {
-        $key = $account->secret(DirectCompanies::WEBHOOK_KEY);
+        $key = $account->secret(EntrustedCompanies::WEBHOOK_KEY);
 
         return [
             'type' => 'FORWARD',
@@ -52,9 +52,9 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
             'uniqueOrderReference' => $parcel->our_number,
             'items' => $this->goods($parcel->units, $shipment->money_decimals),
             'shippingAddress' => self::address($order, $parcel, $account),
-            'shipment' => DirectAddress::filled(['codAmount' => (string) (float) $shipment->cod_amount, 'note' => $parcel->courier_note, 'allowToOpenPackage' => $parcel->may_be_opened]),
+            'shipment' => EntrustedAddress::filled(['codAmount' => (string) (float) $shipment->cod_amount, 'note' => $parcel->courier_note, 'allowToOpenPackage' => $parcel->may_be_opened]),
             'customer' => self::person($order, $account),
-        ] + ($key === null ? [] : ['externalPlatform' => ['platform' => 'custom_api', 'webhookUrl' => route('fulfillment.webhooks.direct', ['account' => $account->string('public_key')])]]);
+        ] + ($key === null ? [] : ['externalPlatform' => ['platform' => 'custom_api', 'webhookUrl' => route('fulfillment.webhooks.entrusted', ['account' => $account->string('public_key')])]]);
     }
 
     public function book(ProviderFulfillment $shipment, array $body, ProviderConfig $account): CompanyAnswer
@@ -80,7 +80,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
         return false;
     }
 
-    public function look(DirectParcel $parcel, ProviderConfig $account): Sighting
+    public function look(EntrustedParcel $parcel, ProviderConfig $account): Sighting
     {
         if ($parcel->remote_id !== null) {
             return $this->view($parcel->remote_id, $account, $parcel->provider_fulfillment_id);
@@ -100,12 +100,12 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
             : Sighting::unknown(null);
     }
 
-    public function cannotCancel(DirectParcel $parcel): ?string
+    public function cannotCancel(EntrustedParcel $parcel): ?string
     {
-        return $parcel->remote_id === null ? 'direct_waits_for_the_company' : null;
+        return $parcel->remote_id === null ? 'entrusted_waits_for_the_company' : null;
     }
 
-    public function cancel(DirectParcel $parcel, ProviderConfig $account): CompanyAnswer
+    public function cancel(EntrustedParcel $parcel, ProviderConfig $account): CompanyAnswer
     {
         return $this->client->ask($account, BostaOperation::CancelOrder, about: ['number' => (string) $parcel->remote_id], fulfillmentId: $parcel->provider_fulfillment_id);
     }
@@ -117,27 +117,27 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
 
     public function errands(): array
     {
-        return [DirectErrand::TAKE_BACK, DirectErrand::EXCHANGE];
+        return [EntrustedErrand::TAKE_BACK, EntrustedErrand::EXCHANGE];
     }
 
     public function reasons(string $kind): array
     {
-        return $kind === DirectErrand::TAKE_BACK ? self::REASONS : [];
+        return $kind === EntrustedErrand::TAKE_BACK ? self::REASONS : [];
     }
 
-    public function cannotRun(string $kind, DirectParcel $parcel): ?string
+    public function cannotRun(string $kind, EntrustedParcel $parcel): ?string
     {
-        return $parcel->remote_id === null ? 'direct_waits_for_the_company' : null;
+        return $parcel->remote_id === null ? 'entrusted_waits_for_the_company' : null;
     }
 
-    public function run(DirectErrand $errand, DirectParcel $parcel, Order $order, ProviderConfig $account): CompanyAnswer
+    public function run(EntrustedErrand $errand, EntrustedParcel $parcel, Order $order, ProviderConfig $account): CompanyAnswer
     {
-        $back = $errand->units->where('goes_back', true)->map(static fn (DirectErrandUnit $unit): array => [
+        $back = $errand->units->where('goes_back', true)->map(static fn (EntrustedErrandUnit $unit): array => [
             'orderItemId' => $unit->sku, 'skuCode' => $unit->sku, 'quantity' => $unit->quantity,
         ])->values()->all();
         $common = ['referenceOrderId' => $parcel->remote_id, 'customer' => self::person($order, $account), 'shipment' => ['codAmount' => (string) $errand->cash]];
         $door = self::address($order, $parcel, $account);
-        if ($errand->kind === DirectErrand::TAKE_BACK) {
+        if ($errand->kind === EntrustedErrand::TAKE_BACK) {
             return $this->client->ask($account, BostaOperation::CreateReturn, $common + ['returnReason' => $errand->reason, 'items' => $back, 'pickupAddress' => $door]);
         }
         $prices = $parcel->units->pluck('line_total', 'order_detail_id');
@@ -145,7 +145,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
 
         return $this->client->ask($account, BostaOperation::CreateExchange, $common + [
             'returnItems' => $back, 'shippingAddress' => $door,
-            'items' => $errand->units->where('goes_back', false)->map(static fn (DirectErrandUnit $unit): array => [
+            'items' => $errand->units->where('goes_back', false)->map(static fn (EntrustedErrandUnit $unit): array => [
                 'skuCode' => $unit->sku, 'quantity' => $unit->quantity, 'price' => round((float) $prices[$unit->order_detail_id] / max(1, (int) $quantities[$unit->order_detail_id]), 2),
             ])->values()->all(),
         ]);
@@ -157,23 +157,23 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
     }
 
     /** A return carries no number of ours at Bosta, so one whose answer was lost cannot be told from another, and a person looks for it there. */
-    public function lookForErrand(DirectErrand $errand, ProviderConfig $account): Sighting
+    public function lookForErrand(EntrustedErrand $errand, ProviderConfig $account): Sighting
     {
-        return $errand->remote_id === null ? Sighting::unknown(translate('direct_errand_is_looked_for_by_hand')) : $this->view($errand->remote_id, $account, null);
+        return $errand->remote_id === null ? Sighting::unknown(translate('entrusted_errand_is_looked_for_by_hand')) : $this->view($errand->remote_id, $account, null);
     }
 
-    public function statusOfErrand(DirectErrand $errand, string $word): ?FulfillmentStatus
+    public function statusOfErrand(EntrustedErrand $errand, string $word): ?FulfillmentStatus
     {
         $status = BostaStates::ofAnOrder($word);
 
-        return $status === FulfillmentStatus::Delivered && $errand->kind === DirectErrand::TAKE_BACK ? FulfillmentStatus::Returned : $status;
+        return $status === FulfillmentStatus::Delivered && $errand->kind === EntrustedErrand::TAKE_BACK ? FulfillmentStatus::Returned : $status;
     }
 
     public function listed(ProviderConfig $account, int $page): array
     {
         $answer = $this->client->ask($account, BostaOperation::Products, ['page' => $page, 'limit' => self::PRODUCTS_ON_A_PAGE]);
         if (!$answer->ok() || !is_array($answer->get('data'))) {
-            throw DirectRefusal::because('direct_company_does_not_answer', (string) $answer->message);
+            throw EntrustedRefusal::because('entrusted_company_does_not_answer', (string) $answer->message);
         }
         $rows = $answer->rows('data');
         $total = $answer->get('meta.total');
@@ -188,10 +188,10 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
     public function make(ProviderConfig $account, array $good): CompanyAnswer
     {
         if ($good['cost'] === null || $good['cost'] <= 0 || $good['cost'] >= $good['price']) {
-            throw DirectRefusal::because('bosta_needs_a_cost_below_the_price', $good['title']);
+            throw EntrustedRefusal::because('bosta_needs_a_cost_below_the_price', $good['title']);
         }
 
-        return $this->client->ask($account, BostaOperation::CreateProduct, DirectAddress::filled([
+        return $this->client->ask($account, BostaOperation::CreateProduct, EntrustedAddress::filled([
             'name' => $good['title'], 'description' => $good['description'], 'skuCode' => $good['sku'], 'price' => $good['price'], 'itemValue' => $good['cost'],
             'images' => $good['image'] === '' ? [] : [['url' => $good['image']]], 'weight' => $good['weight_grams'],
         ]));
@@ -213,7 +213,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
             }
             $good = (array) $answer->get('data', []);
             if (!$answer->ok() || CompanyAnswer::word($good['skuCode'] ?? null) !== $sku) {
-                throw DirectRefusal::because('direct_company_does_not_answer', (string) $answer->message);
+                throw EntrustedRefusal::because('entrusted_company_does_not_answer', (string) $answer->message);
             }
             $rows[] = ['company_sku' => $sku] + array_map(
                 static fn (string $field): ?int => is_numeric($good[$field] ?? null) ? (int) $good[$field] : null,
@@ -232,7 +232,7 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
         return $answer->ok() && $facts->remoteId === $id ? Sighting::found($facts) : Sighting::unknown($answer->message);
     }
 
-    /** @param Collection<int, DirectParcelUnit> $units @return list<array<string, mixed>> one row for each SKU, whatever lines of the order it lies in */
+    /** @param Collection<int, EntrustedParcelUnit> $units @return list<array<string, mixed>> one row for each SKU, whatever lines of the order it lies in */
     private function goods(Collection $units, int $decimals): array
     {
         return $units->groupBy('company_sku')->map(static fn (Collection $same, string $sku): array => [
@@ -254,12 +254,12 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
     }
 
     /** @return array<string, mixed> */
-    private static function address(Order $order, DirectParcel $parcel, ProviderConfig $account): array
+    private static function address(Order $order, EntrustedParcel $parcel, ProviderConfig $account): array
     {
-        $door = DirectAddress::of($order, $account->country);
+        $door = EntrustedAddress::of($order, $account->country);
         $place = $parcel->place_fields;
 
-        return DirectAddress::filled([
+        return EntrustedAddress::filled([
             'firstLine' => $door->line, 'cityName' => $place['city'] ?? null, 'cityId' => $place['cityId'] ?? null, 'districtId' => $place['districtId'] ?? null,
             'buildingNumber' => $door->building, 'floor' => $door->floor, 'apartment' => $door->apartment,
         ]);
@@ -268,8 +268,8 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
     /** @return array<string, string> */
     private static function person(Order $order, ProviderConfig $account): array
     {
-        $door = DirectAddress::of($order, $account->country);
+        $door = EntrustedAddress::of($order, $account->country);
 
-        return DirectAddress::filled(['firstName' => $door->firstName, 'lastName' => $door->lastName, 'mobile' => $door->mobile]);
+        return EntrustedAddress::filled(['firstName' => $door->firstName, 'lastName' => $door->lastName, 'mobile' => $door->mobile]);
     }
 }

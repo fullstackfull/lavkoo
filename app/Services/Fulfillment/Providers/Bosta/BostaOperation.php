@@ -3,7 +3,7 @@
 namespace App\Services\Fulfillment\Providers\Bosta;
 
 use App\Enums\Fulfillment\CarrierOperation;
-use App\Services\Fulfillment\Providers\Direct\CompanyOperation;
+use App\Services\Fulfillment\Providers\Entrusted\CompanyOperation;
 
 /**
  * Every question this shop puts to Bosta. Shipping: docs.bosta.co/api, version 2.0.0; fulfilment: docs-fulfillment.bosta.co, which names no version.

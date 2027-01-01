@@ -13,7 +13,7 @@ use App\Services\Fulfillment\Decision\Data\DocumentedOperation;
 use App\Services\Fulfillment\Decision\Data\DocumentedRoad;
 use App\Services\Fulfillment\Decision\Data\DocumentedRole;
 use App\Services\Fulfillment\Decision\Data\Evidence;
-use App\Services\Fulfillment\Providers\Direct\DirectService;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedService;
 
 /** What Flextock writes about itself and what it leaves out. Who delivers is a fact of the contract: Flextock, or the shop with a waybill of its own. */
 final class FlextockConnector implements DescribesAConnector
@@ -30,17 +30,17 @@ final class FlextockConnector implements DescribesAConnector
 
     public function describe(): ConnectorDescription
     {
-        $service = DirectService::Fulfilment;
+        $service = EntrustedService::Fulfilment;
 
         return new ConnectorDescription(
             provider: self::CODE,
             branches: [new CarrierBranch(
-                code: self::COUNTRY, country: self::COUNTRY, labelKey: 'direct_branch_egypt', addresses: ['live' => config('fulfillment.providers.flextock.environments.fulfilment.live')],
-                evidence: self::read(self::START), missing: ['direct_missing_test_environment'],
+                code: self::COUNTRY, country: self::COUNTRY, labelKey: 'entrusted_branch_egypt', addresses: ['live' => config('fulfillment.providers.flextock.environments.fulfilment.live')],
+                evidence: self::read(self::START), missing: ['entrusted_missing_test_environment'],
             )],
             roles: [
                 self::role(CarrierRole::Storage, self::PRODUCTS),
-                self::role(CarrierRole::Counting, self::INVENTORY, ['direct_missing_held_stock']),
+                self::role(CarrierRole::Counting, self::INVENTORY, ['entrusted_missing_held_stock']),
                 self::role(CarrierRole::Reserving, self::ORDERS),
                 self::role(CarrierRole::Packing, self::ORDERS),
                 self::role(CarrierRole::DeliveryInside, self::ORDERS),
@@ -48,16 +48,16 @@ final class FlextockConnector implements DescribesAConnector
                 self::role(CarrierRole::Tracking, self::ORDERS),
                 self::role(CarrierRole::Printing, self::ORDERS, ['flextock_missing_code']),
                 self::role(CarrierRole::Returning, self::ORDERS, ['flextock_missing_code']),
-                self::waitingRole(CarrierRole::Receiving, ['direct_missing_announce_goods']),
-                self::waitingRole(CarrierRole::Exchanging, ['direct_missing_exchange']),
-                self::waitingRole(CarrierRole::Pickup, ['direct_missing_pickup']),
-                self::waitingRole(CarrierRole::ReadingStatements, ['direct_missing_statements']),
+                self::waitingRole(CarrierRole::Receiving, ['entrusted_missing_announce_goods']),
+                self::waitingRole(CarrierRole::Exchanging, ['entrusted_missing_exchange']),
+                self::waitingRole(CarrierRole::Pickup, ['entrusted_missing_pickup']),
+                self::waitingRole(CarrierRole::ReadingStatements, ['entrusted_missing_statements']),
             ],
             operations: [
                 self::operation(CarrierOperation::CheckAccount, self::START, ['flextock_sign_in']),
                 self::operation(CarrierOperation::ReadCatalogue, self::PRODUCTS, ['flextock_products']),
                 self::operation(CarrierOperation::WriteGoods, self::PRODUCTS, ['flextock_create_products']),
-                self::operation(CarrierOperation::ReadStock, self::INVENTORY, ['flextock_stock'], ['direct_missing_held_stock']),
+                self::operation(CarrierOperation::ReadStock, self::INVENTORY, ['flextock_stock'], ['entrusted_missing_held_stock']),
                 self::operation(CarrierOperation::OrderPreparing, self::ORDERS, ['flextock_create_order', 'flextock_order_status', 'flextock_order_details'], ['flextock_missing_courier_codes', 'flextock_missing_code']),
                 self::operation(CarrierOperation::Track, self::ORDERS, ['flextock_order_status', 'flextock_order_details']),
                 self::operation(CarrierOperation::CancelParcel, self::ORDERS, ['flextock_cancel_order', 'flextock_order_status', 'flextock_order_details'], ['flextock_missing_code']),
@@ -66,12 +66,12 @@ final class FlextockConnector implements DescribesAConnector
                 // The only change it knows of an order that is made: that its label was printed.
                 self::operation(CarrierOperation::ChangeParcel, self::ORDERS, ['flextock_labels'], ['flextock_missing_code']),
                 self::waiting(CarrierOperation::ReadPlaces, self::ORDERS, 'flextock_missing_places'),
-                self::waiting(CarrierOperation::ReadPrices, self::START, 'direct_missing_prices'),
-                self::waiting(CarrierOperation::ReadStatements, self::START, 'direct_missing_statements'),
-                self::waiting(CarrierOperation::ReceiveEvents, self::ORDERS, 'direct_missing_notices'),
-                self::waiting(CarrierOperation::AnnounceGoods, self::PRODUCTS, 'direct_missing_announce_goods'),
-                self::waiting(CarrierOperation::AskPickup, self::ORDERS, 'direct_missing_pickup'),
-                self::waiting(CarrierOperation::BookExchange, self::ORDERS, 'direct_missing_exchange'),
+                self::waiting(CarrierOperation::ReadPrices, self::START, 'entrusted_missing_prices'),
+                self::waiting(CarrierOperation::ReadStatements, self::START, 'entrusted_missing_statements'),
+                self::waiting(CarrierOperation::ReceiveEvents, self::ORDERS, 'entrusted_missing_notices'),
+                self::waiting(CarrierOperation::AnnounceGoods, self::PRODUCTS, 'entrusted_missing_announce_goods'),
+                self::waiting(CarrierOperation::AskPickup, self::ORDERS, 'entrusted_missing_pickup'),
+                self::waiting(CarrierOperation::BookExchange, self::ORDERS, 'entrusted_missing_exchange'),
             ],
             services: [new CarrierService(code: $service->value, labelKey: $service->labelKey(), preparesAndDelivers: true, takesAWaybillOfAnother: true, evidence: self::read(self::ORDERS))],
             roads: [new DocumentedRoad(branch: self::COUNTRY, from: self::COUNTRY, to: self::COUNTRY, evidence: self::read(self::ORDERS), service: $service->value, cash: true)],

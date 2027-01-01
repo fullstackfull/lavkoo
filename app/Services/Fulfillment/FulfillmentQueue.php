@@ -7,7 +7,7 @@ use App\Jobs\Fulfillment\DispatchProviderFulfillment;
 use App\Jobs\Fulfillment\ProcessProviderEvent;
 use App\Jobs\Fulfillment\ReconcileProviderFulfillment;
 use App\Jobs\Fulfillment\RouteOrderFulfillment;
-use App\Jobs\Fulfillment\WorkOnDirectNotice;
+use App\Jobs\Fulfillment\WorkOnEntrustedNotice;
 use App\Jobs\Fulfillment\WorkOnOtoNotification;
 use Illuminate\Foundation\Bus\PendingDispatch;
 
@@ -65,10 +65,10 @@ class FulfillmentQueue
         }
     }
 
-    public function dispatchDirectNotice(int $noticeId): void
+    public function dispatchEntrustedNotice(int $noticeId): void
     {
         if (!$this->runsInline()) {
-            $this->configure(WorkOnDirectNotice::dispatch($noticeId));
+            $this->configure(WorkOnEntrustedNotice::dispatch($noticeId));
         }
     }
 

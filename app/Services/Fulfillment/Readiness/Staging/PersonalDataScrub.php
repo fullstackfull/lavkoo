@@ -112,7 +112,7 @@ final class PersonalDataScrub
             new ScrubTable('order_edit_histories', ['edited_user_name' => $text(''), 'order_due_payment_info' => $emptied, 'order_due_payment_note' => $text(''), 'order_return_payment_info' => $emptied, 'order_return_payment_note' => $text('')]),
             new ScrubTable('delivery_histories', ['latitude' => $text('0'), 'longitude' => $text('0'), 'location' => $text('')]),
             new ScrubTable('delivery_syria_parcels', ['note' => $text('')]),
-            new ScrubTable('direct_parcels', ['courier_note' => $nothing]),
+            new ScrubTable('entrusted_parcels', ['courier_note' => $nothing]),
             new ScrubTable('offline_payments', ['payment_info' => $emptied]),
             new ScrubTable('payment_requests', ['payer_information' => $emptied, 'receiver_information' => $emptied, 'additional_data' => $emptied]),
             new ScrubTable('payment_follow_ups', ['note' => $text('')]),

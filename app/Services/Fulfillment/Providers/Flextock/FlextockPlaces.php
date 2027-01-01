@@ -2,19 +2,19 @@
 
 namespace App\Services\Fulfillment\Providers\Flextock;
 
-use App\Models\DirectPlace;
+use App\Models\EntrustedPlace;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
-use App\Services\Fulfillment\Providers\Direct\DirectCompanies;
-use App\Services\Fulfillment\Providers\Direct\DirectPlaces;
-use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
-use App\Services\Fulfillment\Providers\Direct\DirectSheet;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedPlaces;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedRefusal;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedSheet;
 use App\Services\Fulfillment\Support\ProviderConfig;
 
 /**
  * The places of Flextock. An order names a country, a city and an area in Flextock's own spelling, and no list of them can be asked for: its account manager
  * sends one (help.flextock.com, "Orders", read 2027-01-01). A person reads that file in, and what is in it is the list.
  */
-class FlextockPlaces extends DirectPlaces
+class FlextockPlaces extends EntrustedPlaces
 {
     public const COLUMNS = ['country', 'city', 'area'];
     private const ARABIC = ['city_ar', 'area_ar'];
@@ -24,12 +24,12 @@ class FlextockPlaces extends DirectPlaces
         return FlextockConnector::CODE;
     }
 
-    /** @return array{listed: int, missing: int} @throws DirectRefusal where the file is not such a list */
+    /** @return array{listed: int, missing: int} @throws EntrustedRefusal where the file is not such a list */
     public function import(ProviderConfig $account, string $file): array
     {
-        DirectCompanies::mustReadFiles($account);
+        EntrustedCompanies::mustReadFiles($account);
         $places = [];
-        foreach (DirectSheet::rows($file, self::COLUMNS, self::ARABIC) as $row) {
+        foreach (EntrustedSheet::rows($file, self::COLUMNS, self::ARABIC) as $row) {
             $parent = sha1(self::key($row['country']) . '|' . self::key($row['city']));
             $identity = sha1($parent . '|' . self::key($row['area']));
             $places[$identity] = [
@@ -44,7 +44,7 @@ class FlextockPlaces extends DirectPlaces
     protected function wholeList(ProviderConfig $account, string $country): array
     {
         $places = self::ofAccount($account)->where('country', $country)->whereNull('missing_since')->orderBy('id')->get()
-            ->map(static fn (DirectPlace $place): array => $place->only(['identity', 'parent_identity', 'place_en', 'place_ar', 'parent_en', 'parent_ar', 'fields', 'takes_delivery', 'takes_pickup']))->all();
+            ->map(static fn (EntrustedPlace $place): array => $place->only(['identity', 'parent_identity', 'place_en', 'place_ar', 'parent_en', 'parent_ar', 'fields', 'takes_delivery', 'takes_pickup']))->all();
 
         return $places === [] ? throw new ProviderUnavailableException(translate('flextock_list_of_places_was_not_read_in')) : $places;
     }
