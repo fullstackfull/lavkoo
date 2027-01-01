@@ -16976,7 +16976,7 @@ return [
 	'odoo_each_domain_has_its_own_switch_besides' => 'केवल इससे कुछ नहीं लिखा जाता। हर प्रकार का डेटा उसकी धारा के पेज पर खोला जाता है।',
 	'odoo_events_that_found_no_way' => 'बातें जो Odoo तक नहीं पहुँचीं',
 	'odoo_every_change_is_written_here' => 'इन सेटिंग का हर बदलाव दिन, व्यक्ति और कारण सहित यहाँ लिखा जाता है।',
-	'odoo_every_company_of_the_shop' => 'सभी कंपनियाँ',
+	'odoo_choose_the_selling_company' => 'कंपनी चुनें',
 	'odoo_every_market_shares_one_company_or_each_has_its_own' => 'सभी बाज़ार Odoo में एक कंपनी साझा कर सकते हैं, या हर एक की अपनी हो सकती है।',
 	'odoo_every_stream' => 'सभी धाराएँ',
 	'odoo_everything_is_stopped' => 'सब कुछ रुका है',

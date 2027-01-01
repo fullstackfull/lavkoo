@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Odoo;
 
 use App\Enums\SalesChannels\SalesChannel;
 use App\Http\Controllers\Controller;
+use App\Models\LegalEntity;
 use App\Models\Odoo\OdooConnection;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\Odoo\Engine\Centre;
@@ -153,9 +154,11 @@ class ConnectionController extends Controller
     public function addStream(Request $request, int $account): RedirectResponse
     {
         $account = $this->connections->find($account);
+        $companies = array_map(static fn (LegalEntity $entity): int => (int) $entity->id, $this->centre->companies());
         $asked = $request->validate([
             'company_id' => ['required', 'integer', 'min:1'],
-            'legal_entity_id' => ['nullable', 'integer', Rule::in(array_map(static fn ($entity): int => (int) $entity->id, $this->centre->companies()))],
+            // A stream that names none would take the papers of every company of the shop into the books of one.
+            'legal_entity_id' => [$companies === [] ? 'nullable' : 'required', 'integer', Rule::in($companies)],
             'storefront_country' => ['nullable', 'string', Rule::in($this->centre->markets())],
             'channel' => ['nullable', Rule::enum(SalesChannel::class)],
         ]);

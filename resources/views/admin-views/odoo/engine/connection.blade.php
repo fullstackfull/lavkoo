@@ -78,8 +78,8 @@
                                 <select class="form-select" id="channel" name="channel"><option value="">{{ translate('every_channel_of_the_shop') }}</option>@foreach ($channels as $channel)<option value="{{ $channel->value }}" @selected(old('channel') === $channel->value)>{{ \App\Services\Odoo\Engine\Words::channel($channel->value) }}</option>@endforeach</select>
                             </x-k.line>
                             @if ($companies !== [])
-                                <x-k.line :label="translate('odoo_selling_company')" for="legal_entity_id">
-                                    <select class="form-select" id="legal_entity_id" name="legal_entity_id"><option value="">{{ translate('odoo_every_company_of_the_shop') }}</option>@foreach ($companies as $company)<option value="{{ $company->id }}" @selected((int) old('legal_entity_id') === (int) $company->id)>{{ $company->legal_name }} ({{ $company->country }})</option>@endforeach</select>
+                                <x-k.line :label="translate('odoo_selling_company')" for="legal_entity_id" required>
+                                    <select class="form-select" id="legal_entity_id" name="legal_entity_id" required><option value="">{{ translate('odoo_choose_the_selling_company') }}</option>@foreach ($companies as $company)<option value="{{ $company->id }}" @selected((int) old('legal_entity_id') === (int) $company->id)>{{ $company->legal_name }} ({{ $company->country }})</option>@endforeach</select>
                                 </x-k.line>
                             @endif
                         </x-k.part>

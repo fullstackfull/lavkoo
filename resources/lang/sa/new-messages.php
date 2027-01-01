@@ -25239,7 +25239,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'odoo_each_domain_has_its_own_switch_besides' => 'هذا وحده لا يكتب شيئًا. كل نوع من البيانات يُفتح في صفحة الربط الخاص به.',
 	'odoo_events_that_found_no_way' => 'أمور لم تصل إلى Odoo',
 	'odoo_every_change_is_written_here' => 'يُكتب هنا كل تغيير في هذه الإعدادات مع يومه وصاحبه وسببه.',
-	'odoo_every_company_of_the_shop' => 'كل الشركات',
+	'odoo_choose_the_selling_company' => 'اختر الشركة',
 	'odoo_every_market_shares_one_company_or_each_has_its_own' => 'يمكن أن تشترك كل الأسواق في شركة واحدة في Odoo، أو أن يكون لكل سوق شركته.',
 	'odoo_every_stream' => 'كل عمليات الربط',
 	'odoo_everything_is_stopped' => 'كل شيء متوقف',

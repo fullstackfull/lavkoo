@@ -27767,7 +27767,7 @@ return [
 	'odoo_each_domain_has_its_own_switch_besides' => 'This alone writes nothing. Each kind of data is opened on the page of its stream.',
 	'odoo_events_that_found_no_way' => 'Things Odoo was not told',
 	'odoo_every_change_is_written_here' => 'Every change of these settings is written here with its day, its person and its reason.',
-	'odoo_every_company_of_the_shop' => 'Every company',
+	'odoo_choose_the_selling_company' => 'Choose the company',
 	'odoo_every_market_shares_one_company_or_each_has_its_own' => 'All markets can share one company in Odoo, or each can have its own.',
 	'odoo_every_stream' => 'Every stream',
 	'odoo_everything_is_stopped' => 'Everything is stopped',

@@ -17125,7 +17125,7 @@ return [
 	'odoo_each_domain_has_its_own_switch_besides' => 'শুধু এতে কিছু লেখা হয় না। প্রতিটি ধরনের তথ্য তার প্রবাহের পাতায় খোলা হয়।',
 	'odoo_events_that_found_no_way' => 'যা Odoo-কে জানানো যায়নি',
 	'odoo_every_change_is_written_here' => 'এসব সেটিংয়ের প্রতিটি বদল দিন, ব্যক্তি ও কারণসহ এখানে লেখা হয়।',
-	'odoo_every_company_of_the_shop' => 'সব কোম্পানি',
+	'odoo_choose_the_selling_company' => 'কোম্পানি বেছে নিন',
 	'odoo_every_market_shares_one_company_or_each_has_its_own' => 'সব বাজার Odoo-তে একটি কোম্পানি ভাগ করতে পারে, অথবা প্রতিটির নিজস্ব থাকতে পারে।',
 	'odoo_every_stream' => 'সব প্রবাহ',
 	'odoo_everything_is_stopped' => 'সব থেমে আছে',

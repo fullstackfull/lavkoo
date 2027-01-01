@@ -24303,7 +24303,7 @@ return [
 	'odoo_each_domain_has_its_own_switch_besides' => 'Esto solo no escribe nada. Cada tipo de datos se abre en la página de su flujo.',
 	'odoo_events_that_found_no_way' => 'Cosas que no llegaron a Odoo',
 	'odoo_every_change_is_written_here' => 'Aquí se escribe cada cambio de estos ajustes con su día, su persona y su motivo.',
-	'odoo_every_company_of_the_shop' => 'Todas las empresas',
+	'odoo_choose_the_selling_company' => 'Elige la empresa',
 	'odoo_every_market_shares_one_company_or_each_has_its_own' => 'Todos los mercados pueden compartir una empresa en Odoo o tener cada uno la suya.',
 	'odoo_every_stream' => 'Todos los flujos',
 	'odoo_everything_is_stopped' => 'Todo está detenido',

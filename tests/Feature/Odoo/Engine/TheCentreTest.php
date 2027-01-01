@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Tests\Feature\SalesChannels\AdminPagesTestCase;
 use Tests\Support\BuildsOdooWorld;
+use Tests\Support\NumbersInvoicesPerCompany;
 use Tests\Support\Odoo\HearsAlone;
 use Tests\Support\Odoo\OdooInMemory;
 use Tests\Support\Odoo\OpensOdooScopes;
@@ -45,6 +46,7 @@ class TheCentreTest extends AdminPagesTestCase
 {
     use HearsAlone;
     use BuildsOdooWorld;
+    use NumbersInvoicesPerCompany;
     use OpensOdooScopes;
 
     private const KEY = 'a-key-nobody-may-see';
@@ -212,6 +214,23 @@ class TheCentreTest extends AdminPagesTestCase
         $this->assertToastContains(translate('why_odoo_the_stream_is_there_already'));
         $this->from($this->to('index'))->post($this->to('connections.streams', $account->id), ['company_id' => 1, 'storefront_country' => 'XX'])->assertSessionHasErrors('storefront_country');
         $this->from($this->to('index'))->post($this->to('connections.store'), ['name' => 'No key', 'base_url' => 'not an address'])->assertSessionHasErrors(['base_url', 'api_key']);
+    }
+
+    public function test_a_stream_names_the_company_that_sells_where_the_shop_has_companies(): void
+    {
+        $this->runTheMigrationsOfInvoiceNumbers();
+        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.legal_entities.enabled' => true]);
+        $company = $this->aCompanyThatNumbersItsInvoices(country: 'SA', series: 'A');
+        $this->press('turn', says: ['is_on' => 1, 'reason' => 'We begin']);
+        $this->press('connections.store', says: ['name' => 'Shops', 'base_url' => self::ODOO_HOST, 'api_key' => self::KEY]);
+        $account = SalesChannelAccount::query()->where('channel', OdooConnections::SHOP_CHANNEL)->sole();
+        $this->press('connections.look', $account->id);
+
+        $this->get($this->to('connections.show', $account->id))->assertOk()->assertSee(translate('odoo_choose_the_selling_company'));
+        $this->from($this->to('index'))->post($this->to('connections.streams', $account->id), ['company_id' => 1])->assertSessionHasErrors('legal_entity_id');
+        $this->assertSame(0, OdooScopeRow::query()->count());
+        $this->press('connections.streams', $account->id, ['company_id' => 1, 'legal_entity_id' => $company->id]);
+        $this->assertSame($company->id, OdooScopeRow::query()->sole()->legal_entity_id);
     }
 
     public function test_the_connection_of_the_books_is_not_changed_from_here_and_no_other_kind_is_found(): void
