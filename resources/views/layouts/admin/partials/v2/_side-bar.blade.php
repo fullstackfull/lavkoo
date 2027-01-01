@@ -699,9 +699,11 @@
                     ['costs-products', 'Product_Costs', 'admin.operational-costs.product-costs.index', 'admin/operational-costs/product-costs*'],
                     ['costs-entries', 'Shipment_&_Storage_Costs', 'admin.operational-costs.entries.index', 'admin/operational-costs/entries*'],
                     ['costs-invoices', 'Invoices_&_Reconciliation', 'admin.operational-costs.invoices.index', 'admin/operational-costs/invoices*'],
+                    ...(app(\App\Services\Odoo\Expenses\ExpenseSettings::class)->isOn(switch: \App\Services\Odoo\Expenses\ExpenseSettings::ENTRY) ? [['shop-expenses', 'shop_expenses', 'admin.odoo.expenses.index', 'admin/odoo/expenses*']] : []),
                     ['costs-profit', 'Profitability', 'admin.operational-costs.profit.index', 'admin/operational-costs/profit*'],
                     ['costs-reports', 'Cost_Reports', 'admin.operational-costs.reports.index', 'admin/operational-costs/reports*'],
                     ['costs-odoo', 'Odoo_Accounting', 'admin.accounting.odoo.index', 'admin/accounting/odoo*'],
+                    ...(app(\App\Services\Odoo\Channels\ChannelMoney::class)->keepsStatements() ? [['costs-settlements', 'what_the_channels_owe', 'admin.accounting.odoo.settlements.index', 'admin/accounting/odoo/settlements*']] : []),
                 ]];
             }
             if (\App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens()) {

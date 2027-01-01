@@ -43,5 +43,6 @@ class EngineServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Route::middleware('web')->group(base_path('routes/admin/odoo/engine.php'));
+        Route::prefix('api')->group(base_path('routes/rest_api/odoo_notices.php'));
     }
 }

@@ -88,6 +88,7 @@
             <div class="k-file__aside">
                 @include('admin-views.product.partials.file._found')
                 @include('admin-views.product.partials.file._facts')
+                @include('admin-views.product.partials.file._odoo')
             </div>
         </div>
     </div>

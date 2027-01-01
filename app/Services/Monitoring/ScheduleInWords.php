@@ -61,6 +61,8 @@ final class ScheduleInWords
             'odoo:hear' => translate('task_takes_in_what_changed_in_odoo'),
             'odoo:reconcile' => translate('task_compares_the_books_with_odoo'),
             'odoo:tell' => translate('task_tells_odoo_what_happened_in_the_shop'),
+            'odoo:trade-prices' => translate('odoo_trade_task_prices'),
+            'odoo:trade-sweep' => translate('odoo_trade_task_sweep'),
             'scheduler-heartbeat' => translate('task_says_that_the_plan_is_alive'),
             'search:reindex-products' => translate('task_writes_the_search_index_anew'),
             'seller:escalate-issues' => translate('task_reports_problems_nobody_answered'),
