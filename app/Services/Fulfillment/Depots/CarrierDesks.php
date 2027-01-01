@@ -11,6 +11,7 @@ use App\Services\Fulfillment\Contracts\KnowsItsParcels;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Contracts\TellsItsMoney;
 use App\Services\Fulfillment\FulfillmentSchema;
+use App\Services\Fulfillment\OwnGoods\CarrierParcelSchema;
 use App\Services\Fulfillment\OwnGoods\ParcelsOfOwnGoods;
 use App\Services\Fulfillment\OwnGoods\ParcelsOfTheBook;
 use App\Services\Fulfillment\ProviderConnectionManager;
@@ -61,6 +62,10 @@ class CarrierDesks
     public function switchesOf(string $provider): array
     {
         $ofAStore = is_array(config('carrier_desks.' . $provider)) ? CarrierDesk::SWITCHES : ['books_costs'];
+
+        if (!CarrierParcelSchema::ready()) {
+            return $ofAStore;
+        }
 
         return [...$ofAStore, ...(ParcelsOfOwnGoods::isFor($provider) ? CarrierDesk::SWITCHES_OF_RUNNING : ['takes_statements'])];
     }

@@ -19,7 +19,8 @@
                     @csrf
                     <div class="k-fields">
                         <x-k.field class="is-whole" :label="translate('file_of_the_company')" for="k-sheet" :error="$errors->first('sheet')" :hint="translate('csv_or_excel_with_one_row_for_each_parcel')" required>
-                            <input class="form-control" type="file" id="k-sheet" name="sheet" accept=".csv,.txt,.xlsx" required>
+                            <input class="form-control" type="file" data-picture="courier_statement" id="k-sheet" name="sheet" accept=".csv,.xlsx" required>
+                            <x-media-guide for="courier_statement" />
                         </x-k.field>
                         <x-k.field :label="translate('how_it_writes_a_day')" for="k-day-first" :error="$errors->first('day_first')">
                             <select class="form-select" id="k-day-first" name="day_first">

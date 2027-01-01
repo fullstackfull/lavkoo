@@ -38,7 +38,7 @@
                             <h2>{{ $row['name'] }}</h2>
                             <p>{{ strtr(translate('parcels_and_orders'), [':parcels' => number_format($facts->parcels), ':orders' => number_format($facts->orders())]) }}</p>
                         </header>
-                        <div class="k-reckoning__bar" aria-hidden="true">@foreach ($row['shares'] as $share => $number)<i class="is-{{ $share }}" style="flex-grow: {{ $number }}"></i>@endforeach</div>
+                        <div class="k-reckoning__bar" aria-hidden="true">@foreach ($row['shares'] as $share => $number)<i class="is-{{ $share }}" style="--k-parcels: {{ $number }}"></i>@endforeach</div>
                         <ul class="k-reckoning__shares">@foreach ($row['shares'] as $share => $number)<li class="is-{{ $share }}"><b class="k-num">{{ number_format($number) }}</b> {{ translate($words[$share]) }}</li>@endforeach</ul>
                         <dl>
                             <div><dt>{{ translate('cost_of_an_order') }}</dt><dd>@forelse ($row['cost'] as $cost)<span class="k-num">{{ $cost['amount'] }}</span>@if ($cost['isEstimate'])<small>{{ translate('partly_an_estimate') }}</small>@endif @empty<span>{{ translate('not_known') }}</span>@endforelse</dd></div>

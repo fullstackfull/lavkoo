@@ -24676,4 +24676,6 @@ return [
 	'fees_of_no_parcel' => 'Cargos que no son de un paquete',
 	'so_many_parcels_have_no_cost_yet' => 'Aún no se sabe el coste de :number paquetes; quedan fuera de la media.',
 	'the_report_changes_no_rule' => 'Las empresas van por nombre. El informe no cambia reglas ni prefiere a nadie: decides tú.',
+	'take_these_batches_first' => 'Tome primero estos lotes',
+	'without_a_batch' => 'Sin lote',
 ];

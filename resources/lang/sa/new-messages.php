@@ -25611,4 +25611,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'fees_of_no_parcel' => 'رسوم لا تخص طرداً',
 	'so_many_parcels_have_no_cost_yet' => 'لم تُعرف بعد تكلفة :number من هذه الطرود، فهي خارج المتوسط.',
 	'the_report_changes_no_rule' => 'الشركات بترتيب أسمائها. هذا التقرير لا يغيّر قاعدة ولا يفضّل شركة: القرار لك.',
+	'take_these_batches_first' => 'خذ هذه الدفعات أولًا',
+	'without_a_batch' => 'بلا دفعة',
 ];

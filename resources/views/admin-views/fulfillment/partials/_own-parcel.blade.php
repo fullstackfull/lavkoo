@@ -24,6 +24,7 @@
             $waitsForPickup => [$hasPickup ? StepOfAParcel::PickupChange : StepOfAParcel::Pickup],
             default => [],
         };
+        $batches = $waitsForPickup || $fulfillment->status === FulfillmentStatus::Pending ? app(\App\Services\Fulfillment\Stock\NearestExpiryFirst::class)->of($fulfillment) : collect();
         $titles = \App\Models\CarrierParcelUnit::where('provider_fulfillment_id', $fulfillment->id)->pluck('title', 'order_detail_id');
     @endphp
     <section>
@@ -38,16 +39,24 @@
         ]" />
         @if ($decided->replaces_fulfillment_id)<p><a href="{{ route('admin.fulfillment-providers.fulfillments.show', $decided->replaces_fulfillment_id) }}">{{ translate('it_goes_out_instead_of_this_parcel') }}</a></p>@endif
 
+        @if ($batches->isNotEmpty())
+            <h3 class="k-title">{{ translate('take_these_batches_first') }}</h3>
+            @foreach ($batches as $row)
+                <p><bdi>{{ $titles[$row['line']->orderLineId] ?? '#' . $row['line']->orderLineId }}</bdi> — @foreach ($row['take'] as $batch)<bdi class="k-num" dir="ltr">{{ $batch['batch'] }} ×{{ $batch['units'] }}</bdi> <span class="k-note">{{ translate('expires') }} {{ dateForItsReaders(\Illuminate\Support\Carbon::parse($batch['expires']), 'j M Y') }}</span>@if (!$loop->last), @endif @endforeach
+                    @if ($row['without_a_batch'] > 0)<x-k.badge>{{ translate('without_a_batch') }} <span class="k-num" dir="ltr">×{{ $row['without_a_batch'] }}</span></x-k.badge>@endif</p>
+            @endforeach
+        @endif
+
         @foreach ($kinds as $kind)
             <details class="k-dock__anyway"><summary>{{ translate($kind->labelKey()) }}</summary>
-                <form method="POST" action="{{ route('admin.fulfillment-providers.steps.ask', $fulfillment->id) }}">@csrf
+                <form method="POST" action="{{ route('admin.fulfillment-providers.steps.ask', $fulfillment->id) }}" class="k-sheet">@csrf
                     <input type="hidden" name="kind" value="{{ $kind->value }}"><input type="hidden" name="form" value="{{ \Illuminate\Support\Str::uuid() }}">
-                    @if ($kind->bringsGoodsBack())
+                    <div class="k-fields">@if ($kind->bringsGoodsBack())
                         @foreach ($withCustomer as $line => $unit)<x-k.field :label="$unit->title" :for="$kind->value . '-' . $line"><input class="form-control" type="number" min="0" max="{{ $unit->left }}" id="{{ $kind->value }}-{{ $line }}" name="units[{{ $line }}]" value="{{ $unit->left }}"></x-k.field>@endforeach
                     @endif
                     <x-k.field :label="translate('wanted_for_the_day')" :for="$kind->value . '-day'"><input class="form-control" type="date" id="{{ $kind->value }}-day" name="wanted_on" min="{{ today()->format('Y-m-d') }}"></x-k.field>
                     <x-k.field :label="translate('note')" :for="$kind->value . '-note'"><input class="form-control" id="{{ $kind->value }}-note" name="note" maxlength="500"></x-k.field>
-                    <x-k.field :label="translate('its_number_if_arranged_there_already')" :for="$kind->value . '-number'" :hint="translate('with_a_number_the_company_is_not_asked')"><input class="form-control" id="{{ $kind->value }}-number" name="number_there" maxlength="120" dir="ltr"></x-k.field>
+                    <x-k.field :label="translate('its_number_if_arranged_there_already')" :for="$kind->value . '-number'" :hint="translate('with_a_number_the_company_is_not_asked')"><input class="form-control" id="{{ $kind->value }}-number" name="number_there" maxlength="120" dir="ltr"></x-k.field></div>
                     <x-k.step-up :id="'step-' . $kind->value" action="stock_release" :words="false" />
                     <button class="k-btn k-btn--secondary" type="submit">{{ translate($kind->labelKey()) }}</button>
                 </form></details>
@@ -60,10 +69,10 @@
                 @if ($step->note)<p class="k-note"><bdi>{{ $step->note }}</bdi></p>@endif
                 @if ($step->settled_at === null)
                     <details class="k-dock__anyway"><summary>{{ translate('say_what_became_of_it') }}</summary>
-                        <form method="POST" action="{{ route('admin.fulfillment-providers.steps.settle', [$fulfillment->id, $step->id]) }}">@csrf
-                            <x-k.field :label="translate('what_does_its_page_show')" :for="'done-' . $step->id"><select class="form-select" id="done-{{ $step->id }}" name="was_done"><option value="1">{{ translate('it_was_made_there') }}</option><option value="0">{{ translate('it_was_not_made_there') }}</option></select></x-k.field>
+                        <form method="POST" action="{{ route('admin.fulfillment-providers.steps.settle', [$fulfillment->id, $step->id]) }}" class="k-sheet">@csrf
+                            <div class="k-fields"><x-k.field :label="translate('what_does_its_page_show')" :for="'done-' . $step->id"><select class="form-select" id="done-{{ $step->id }}" name="was_done"><option value="1">{{ translate('it_was_made_there') }}</option><option value="0">{{ translate('it_was_not_made_there') }}</option></select></x-k.field>
                             <x-k.field :label="translate('its_number_there')" :for="'there-' . $step->id"><input class="form-control" id="there-{{ $step->id }}" name="number_there" maxlength="120" dir="ltr"></x-k.field>
-                            <x-k.field :label="translate('what_did_you_look_at')" :for="'checked-' . $step->id" required><input class="form-control" id="checked-{{ $step->id }}" name="checked" maxlength="500" required></x-k.field>
+                            <x-k.field :label="translate('what_did_you_look_at')" :for="'checked-' . $step->id" required><input class="form-control" id="checked-{{ $step->id }}" name="checked" maxlength="500" required></x-k.field></div>
                             <x-k.step-up :id="'settle-' . $step->id" action="stock_release" :words="false" />
                             <button class="k-btn k-btn--secondary" type="submit">{{ translate('save') }}</button>
                         </form></details>
@@ -73,9 +82,9 @@
                         <p><bdi>{{ $titles[$line] ?? '#' . $line }}</bdi> <span class="k-num" dir="ltr">×{{ $quantity }}</span> — @forelse ($seen as $unit){{ translate($unit->condition->labelKey()) }} <span class="k-num" dir="ltr">×{{ $unit->quantity }}</span>@if (!$loop->last), @endif @empty{{ translate('waits_until_somebody_looked_at_it') }}@endforelse</p>
                         @if ($seen->isEmpty())
                             <details class="k-dock__anyway"><summary>{{ translate('it_came_back_look_at_it') }}</summary>
-                                <form method="POST" action="{{ route('admin.fulfillment-providers.steps.look', [$fulfillment->id, $step->id]) }}">@csrf
+                                <form method="POST" action="{{ route('admin.fulfillment-providers.steps.look', [$fulfillment->id, $step->id]) }}" class="k-sheet">@csrf
                                     <input type="hidden" name="line" value="{{ $line }}">
-                                    @foreach (ConditionOfReturnedGoods::cases() as $condition)<x-k.field :label="translate($condition->labelKey())" :for="'seen-' . $step->id . '-' . $line . '-' . $condition->value"><input class="form-control" type="number" min="0" max="{{ $quantity }}" value="0" id="seen-{{ $step->id }}-{{ $line }}-{{ $condition->value }}" name="seen[{{ $condition->value }}]"></x-k.field>@endforeach
+                                    <div class="k-fields">@foreach (ConditionOfReturnedGoods::cases() as $condition)<x-k.field :label="translate($condition->labelKey())" :for="'seen-' . $step->id . '-' . $line . '-' . $condition->value"><input class="form-control" type="number" min="0" max="{{ $quantity }}" value="0" id="seen-{{ $step->id }}-{{ $line }}-{{ $condition->value }}" name="seen[{{ $condition->value }}]"></x-k.field>@endforeach</div>
                                     <p class="k-note">{{ translate('only_sealed_units_go_on_sale_again') }}</p>
                                     <button class="k-btn k-btn--secondary" type="submit">{{ translate('save') }}</button>
                                 </form></details>

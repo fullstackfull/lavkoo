@@ -70,6 +70,20 @@ class AParcelGoesOutWithAnyCarrierOnceTest extends OwnGoodsTestCase
         $this->assertSame(2, ProviderFulfillment::count());
     }
 
+    public function test_an_older_app_reads_a_direct_parcel_as_it_read_every_other_and_learns_no_company(): void
+    {
+        $order = $this->orderOf([1 => [2, 80.0]]);
+        $swift = $this->carrierAccount();
+        $this->release($this->direct($order, $swift, [1 => 1]));
+        $this->release($this->parcelOf($order, $this->accountThatSends()));
+
+        ['shipments' => [$direct, $oto]] = app(CustomerFulfillmentPresenter::class)->forOrder($order->id);
+
+        $this->assertSame(array_keys($oto), array_keys($direct));
+        $this->assertSame([['name', 'quantity'], $oto['status']], [array_keys($direct['items'][0]), $direct['status']]);
+        $this->assertStringNotContainsStringIgnoringCase(self::SWIFT, (string) json_encode(array_diff_key($direct, ['tracking_number' => 0, 'tracking_url' => 0])));
+    }
+
     public function test_an_answer_that_was_lost_waits_and_nobody_else_is_asked(): void
     {
         $order = $this->orderOf([1 => [1, 40.0]]);

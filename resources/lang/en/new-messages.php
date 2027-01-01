@@ -28140,4 +28140,6 @@ return [
 	'fees_of_no_parcel' => 'Fees that belong to no parcel',
 	'so_many_parcels_have_no_cost_yet' => 'The cost of :number of these parcels is not known yet, so they are outside the mean.',
 	'the_report_changes_no_rule' => 'Companies stand by name. The report changes no rule and prefers nobody: the decision is yours.',
+	'take_these_batches_first' => 'Take these batches first',
+	'without_a_batch' => 'Without a batch',
 ];
