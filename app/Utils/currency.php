@@ -370,10 +370,15 @@ if (!function_exists('moneyDecimalsHeld')) {
 }
 
 if (!function_exists('amountInFigures')) {
-    /** An amount with so many decimals and nothing beside it, as the readers of this page write one: "1,234.50", "1 234,50" in French, "1.234,50" in Italian. */
-    function amountInFigures(string|int|float|null $amount, int $decimals): string
+    /**
+     * An amount with so many decimals and nothing beside it, as the readers of this page write one: "1,234.50", "1 234,50" in French, "1.234,50" in Italian. Where
+     * its currency is named, a whole amount of one whose coins nobody uses has none ({@see StorefrontCurrency::decimalsShownOf()}).
+     */
+    function amountInFigures(string|int|float|null $amount, int $decimals, ?string $currencyCode = null): string
     {
-        return app(AmountInWords::class)->figure(amount: $amount, decimals: $decimals);
+        $shown = $currencyCode === null ? $decimals : app(StorefrontCurrency::class)->decimalsShownOf(amount: $amount, decimals: $decimals, currencyCode: $currencyCode);
+
+        return app(AmountInWords::class)->figure(amount: $amount, decimals: $shown);
     }
 }
 
@@ -399,7 +404,7 @@ if (!function_exists('setCurrencySymbol')) {
         $symbol = getCurrencySymbol(currencyCode: $currencyCode, type: $type);
 
         return app(AmountInWords::class)->besideItsSign(
-            figure: amountInFigures(amount: $amount, decimals: moneyDecimals(type: $type)),
+            figure: amountInFigures(amount: $amount, decimals: moneyDecimals(type: $type), currencyCode: getCurrencyCode(type: $type)),
             sign: $symbol,
             isSignFirst: getWebConfig('currency_symbol_position') === 'left',
             gap: spaceBesideCurrencySymbol(symbol: $symbol),
@@ -746,6 +751,7 @@ if (!function_exists('amountWithoutCode')) {
         return amountInFigures(
             amount: (float) $amount,
             decimals: blank($currencyCode) ? moneyDecimals() : app(StorefrontCurrency::class)->decimalsWrittenIn($currencyCode),
+            currencyCode: blank($currencyCode) ? getCurrencyCode() : $currencyCode,
         );
     }
 }
@@ -899,9 +905,10 @@ if (!function_exists('getFormatCurrency')) {
     /**
      * @param string|int|float $amount
      * @param int|null $decimals how many a figure below a thousand is written out with; those of the money in force where none are named
+     * @param string|null $currencyCode what the amount is in; the money in force where neither is named
      * @return string
      */
-    function getFormatCurrency(string|int|float $amount, ?int $decimals = null): string
+    function getFormatCurrency(string|int|float $amount, ?int $decimals = null, ?string $currencyCode = null): string
     {
         $suffixes = ["1t+" => 1000000000000, "B+" => 1000000000, "M+" => 1000000, "K+" => 1000];
         foreach ($suffixes as $suffix => $factor) {
@@ -913,7 +920,7 @@ if (!function_exists('getFormatCurrency')) {
         }
 
         if (!isset($formattedValue)) {
-            $formattedValue = amountInFigures(amount: $amount, decimals: $decimals ?? moneyDecimals());
+            $formattedValue = amountInFigures(amount: $amount, decimals: $decimals ?? moneyDecimals(), currencyCode: $currencyCode ?? ($decimals === null ? getCurrencyCode() : null));
         }
 
         return $formattedValue;
@@ -932,12 +939,13 @@ if (!function_exists('orderMoneyAbbreviated')) {
      */
     function orderMoneyAbbreviated(object|array|null $order, string|int|float|null $amount = 0): string
     {
-        $decimals = app(StorefrontCurrency::class)->decimalsWrittenIn(orderCurrencyCode(order: $order));
+        $currencyCode = orderCurrencyCode(order: $order);
+        $decimals = app(StorefrontCurrency::class)->decimalsWrittenIn($currencyCode);
 
         $symbol = orderCurrencySymbol(order: $order);
 
         return app(AmountInWords::class)->besideItsSign(
-            figure: getFormatCurrency(amount: orderAmount(order: $order, amount: $amount), decimals: $decimals),
+            figure: getFormatCurrency(amount: orderAmount(order: $order, amount: $amount), decimals: $decimals, currencyCode: $currencyCode),
             sign: $symbol,
             isSignFirst: true,
             gap: spaceBesideCurrencySymbol(symbol: $symbol),

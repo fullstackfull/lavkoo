@@ -651,6 +651,9 @@ return [
             // The currencies that do not use two decimals (ISO 4217). The register of markets is laid over this list; a currency neither of them names is
             // written with the decimals ISO 4217 gives it, and one the standard does not know with the number typed under `decimal_point_settings`.
             'decimals' => ['KWD' => 3, 'BHD' => 3, 'OMR' => 3],
+            // The currencies whose coins nobody uses (the owner's word of 2027-01-01): an amount without a fraction is written without one, "25,000" and never
+            // "25,000.000". It is about writing alone. An amount that holds a fraction shows it, so that what is read is what is charged.
+            'written_whole' => ['IQD'],
             // Whether the customer app is told how many decimals each currency is written with, where a storefront keeps the platform's money: the default one, and
             // every one while `enabled` above is off. On, by the owner's decision 1 of 2026-12-26 (F-045): GET api/v1/config carries `currency_decimals`, the
             // decimals of every active currency by its code, and the app writes 13.99 where the website does. An older build ignores the field and reads the rest

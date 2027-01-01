@@ -139,7 +139,7 @@ final class PlatformFiguresService
 
         return array_replace($block, array_map(
             static fn (string $written): ?string => $block[$written] === null ? null : app(AmountInWords::class)->besideItsSign(
-                figure: amountInFigures(amount: $block[$written], decimals: $block['decimals']),
+                figure: amountInFigures(amount: $block[$written], decimals: $block['decimals'], currencyCode: $block['currency']),
                 sign: (string) $block['currency'],
                 isSignFirst: false,
                 gap: ' ',
