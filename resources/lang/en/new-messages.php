@@ -27558,6 +27558,7 @@ return [
 	'write_with_whom_the_contract_of_this_warehouse_is_and_its_number' => 'Write who the contract of this warehouse is with, and its number.',
 	'this_account_is_not_known_here' => 'This shop has no such account.',
 	'cash_on_delivery_is_not_taken_for_these_products' => 'Cash on delivery is not available for these products. Please choose another way to pay.',
+	'shipping_price_is_another_one_for_this_address' => 'The price of shipping to this address is different. Look at the new total, then pay.',
 	'lines_that_say_no_clear_thing' => 'Lines it does not explain',
 	'oto_can_oto_product_list' => 'Read its product list',
 	'oto_can_oto_product_create' => 'Create a product there',

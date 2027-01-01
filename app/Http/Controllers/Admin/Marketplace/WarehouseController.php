@@ -123,7 +123,7 @@ class WarehouseController extends BaseController
             'status' => 'nullable|in:active,inactive',
             'is_default' => 'nullable|boolean',
         ]);
-        $place = $this->place->read(input: $request->all());
+        $place = $this->place->read(input: $request->all(), held: $warehouse->geo_place_id);
         if (($validated['is_default'] ?? false)) {
             Warehouse::ownedBy($warehouse->seller_id)->where('id', '!=', $id)->update(['is_default' => false]);
         }

@@ -3,7 +3,7 @@
 namespace Tests\Feature\Geography\Directory;
 
 use App\Services\Geography\Contracts\DescribesCountries;
-use App\Services\Geography\Contracts\FindsPlaces;
+use App\Services\Geography\Directory\PlaceFinder;
 use App\Services\Geography\Data\Place;
 use App\Services\Geography\Data\PlacePage;
 use App\Services\Geography\Directory\PlaceText;
@@ -30,7 +30,7 @@ class PlacesAreFoundTest extends DirectoryTestCase
     {
         $this->assertSame([$this->places['capital']], $this->ids($this->found('Al Madar')));
         $this->assertSame([$this->places['other-madar']], $this->ids($this->found('Al Madar', country: 'xb')));
-        $this->assertNull(app(FindsPlaces::class)->find('XB', $this->places['capital']));
+        $this->assertNull(app(PlaceFinder::class)->find('XB', $this->places['capital']));
         $this->assertSame([], $this->found('Al Madar', country: 'XB', underId: $this->places['north'])->places);
     }
 
@@ -53,11 +53,11 @@ class PlacesAreFoundTest extends DirectoryTestCase
     {
         $this->assertSame([$this->places['village']], $this->ids($this->found('um ramla')) ?: $this->ids($this->found('umm ramla')));
         foreach (['ruin' => 'historic', 'merged' => 'merged', 'held' => 'held'] as $called => $status) {
-            $place = app(FindsPlaces::class)->find('XA', $this->places[$called]);
+            $place = app(PlaceFinder::class)->find('XA', $this->places[$called]);
             $this->assertSame($status, $place?->status);
             $this->assertFalse($place->isSelectable);
         }
-        $this->assertSame($this->places['village'], app(FindsPlaces::class)->find('XA', $this->places['merged'])->mergedIntoId);
+        $this->assertSame($this->places['village'], app(PlaceFinder::class)->find('XA', $this->places['merged'])->mergedIntoId);
         $this->assertNotContains($this->places['ruin'], $this->ids($this->found('harbour')));
     }
 
@@ -69,7 +69,7 @@ class PlacesAreFoundTest extends DirectoryTestCase
 
     public function test_the_first_level_of_a_country_is_what_it_has(): void
     {
-        $finder = app(FindsPlaces::class);
+        $finder = app(PlaceFinder::class);
 
         $this->assertEqualsCanonicalizing([$this->places['north'], $this->places['south']], $this->ids($finder->children('XA')));
         $this->assertEqualsCanonicalizing([$this->places['other-madar'], $this->places['zeros']], $this->ids($finder->children('XB')));
@@ -105,7 +105,7 @@ class PlacesAreFoundTest extends DirectoryTestCase
     public function test_names_are_given_in_the_language_of_the_reader(): void
     {
         app()->setLocale('sa');
-        $place = app(FindsPlaces::class)->find('XA', $this->places['district-one']);
+        $place = app(PlaceFinder::class)->find('XA', $this->places['district-one']);
 
         $this->assertSame('الحي الأول', $place->name);
         $this->assertSame(['زنادية', 'محافظة الشمال', 'المدار'], array_column($place->path, 'name'));
@@ -130,7 +130,7 @@ class PlacesAreFoundTest extends DirectoryTestCase
     /** @param list<string> $levels */
     private function found(string $typed, string $country = 'XA', ?int $underId = null, array $levels = [], ?string $after = null, int $limit = 25): PlacePage
     {
-        return app(FindsPlaces::class)->search(country: $country, text: $typed, underId: $underId, levels: $levels, after: $after, limit: $limit);
+        return app(PlaceFinder::class)->search(country: $country, text: $typed, underId: $underId, levels: $levels, after: $after, limit: $limit);
     }
 
     /** @return list<int> */

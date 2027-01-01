@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Controllers\Admin\Geography\PlacesDirectoryController;
 use App\Services\Geography\Contracts\DescribesCountries;
 use App\Services\Geography\Contracts\FindsPlaces;
 use App\Services\Geography\Directory\CountryForms;
@@ -15,7 +16,8 @@ class GeographyServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(FindsPlaces::class, PlaceFinder::class);
+        // The address form and the carriers write numbers of the standing lists, so those go on answering them until both read the directory by its own numbers.
+        $this->app->when([PlacesDirectoryController::class])->needs(FindsPlaces::class)->give(PlaceFinder::class);
         $this->app->bind(DescribesCountries::class, CountryForms::class);
         $this->app->tag([UsesByOldAddresses::class], PlaceUses::TAG);
     }

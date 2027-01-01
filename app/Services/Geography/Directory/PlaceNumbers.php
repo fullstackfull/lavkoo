@@ -14,10 +14,13 @@ final class PlaceNumbers
 
     public const POSTCODES = 'postcodes';
 
+    /** Above every number of the standing lists, as the address form (regions from 1,000,000,000 on) writes them, so that one is never taken for the other; and below what an app keeps in 32 bits. */
+    private const PLACES_FROM = 2_000_000_001;
+
     /** @return int the first of `$howMany` numbers that follow one another */
     public function take(string $of, int $howMany = 1): int
     {
-        DB::table('geo_numbers')->insertOrIgnore(['name' => $of, 'next_number' => 1]);
+        DB::table('geo_numbers')->insertOrIgnore(['name' => $of, 'next_number' => $of === self::PLACES ? self::PLACES_FROM : 1]);
 
         return DB::transaction(static function () use ($of, $howMany): int {
             $first = (int) DB::table('geo_numbers')->where('name', $of)->lockForUpdate()->value('next_number');

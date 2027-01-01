@@ -16906,6 +16906,7 @@ return [
 	'write_with_whom_the_contract_of_this_warehouse_is_and_its_number' => 'গুদামের চুক্তি কার সঙ্গে ও তার নম্বর লিখুন।',
 	'this_account_is_not_known_here' => 'দোকানে এমন কোনো অ্যাকাউন্ট নেই।',
 	'cash_on_delivery_is_not_taken_for_these_products' => 'এই পণ্যগুলোর জন্য ক্যাশ অন ডেলিভারি নেই। অন্য পেমেন্ট পদ্ধতি বেছে নিন।',
+	'shipping_price_is_another_one_for_this_address' => 'এই ঠিকানায় পাঠানোর খরচ আলাদা। নতুন মোট দেখে তারপর মূল্য পরিশোধ করুন।',
 	'lines_that_say_no_clear_thing' => 'যে লাইনগুলোর অর্থ স্পষ্ট নয়',
 	'oto_can_oto_product_list' => 'পণ্যের তালিকা পড়া',
 	'oto_can_oto_product_create' => 'সেখানে পণ্য তৈরি করা',

@@ -6,7 +6,6 @@ use App\Enums\PagedList;
 use App\Models\AddressPlaceProposal;
 use App\Services\Address\AddressText;
 use App\Services\AuditLogger;
-use App\Services\Geography\Contracts\FindsPlaces;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\LengthAwarePaginator as Paginator;
 use Illuminate\Support\Facades\Schema;
@@ -18,7 +17,7 @@ class ProposedPlaces
 
     private const MOST_WORDS = 6;
 
-    public function __construct(private readonly FindsPlaces $places, private readonly AuditLogger $audit)
+    public function __construct(private readonly PlacesOfAnAddressForm $places, private readonly AuditLogger $audit)
     {
     }
 

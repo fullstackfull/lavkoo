@@ -24084,6 +24084,7 @@ return [
 	'write_with_whom_the_contract_of_this_warehouse_is_and_its_number' => 'Escribe con quién es el contrato de este almacén y su número.',
 	'this_account_is_not_known_here' => 'La tienda no tiene esa cuenta.',
 	'cash_on_delivery_is_not_taken_for_these_products' => 'El pago contra entrega no está disponible para estos productos. Elija otra forma de pago.',
+	'shipping_price_is_another_one_for_this_address' => 'El precio del envío a esta dirección es otro. Revisa el nuevo total y luego paga.',
 	'lines_that_say_no_clear_thing' => 'Líneas que no explica',
 	'oto_can_oto_product_list' => 'Leer la lista de productos',
 	'oto_can_oto_product_create' => 'Crear un producto allí',
