@@ -179,8 +179,10 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
      */
     public function claimToSend(string $attemptId): bool
     {
-        return DB::transaction(function () use ($attemptId): bool {
-            $others = $this->collected->hold(attempt: PaymentAttempt::query()->findOrFail($attemptId, ['id', 'subject']));
+        $about = PaymentAttempt::query()->findOrFail($attemptId, ['id', 'subject']);
+
+        return DB::transaction(function () use ($attemptId, $about): bool {
+            $others = $this->collected->hold(attempt: $about);
             $attempt = $others->firstWhere('id', $attemptId);
             if ($attempt->state !== PaymentState::CREATED
                 || $attempt->held_until?->isPast()
@@ -246,8 +248,9 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
 
     private function write(string $attemptId, ProviderAnswer $answer, string $kind): void
     {
-        DB::transaction(function () use ($attemptId, $answer, $kind): void {
-            $others = $this->collected->hold(attempt: PaymentAttempt::query()->findOrFail($attemptId, ['id', 'subject']));
+        $about = PaymentAttempt::query()->findOrFail($attemptId, ['id', 'subject']);
+        DB::transaction(function () use ($attemptId, $answer, $kind, $about): void {
+            $others = $this->collected->hold(attempt: $about);
             $attempt = $others->firstWhere('id', $attemptId);
             $this->note(attempt: $attempt, answer: $answer, kind: $kind);
             $attempt->heard_at = now();

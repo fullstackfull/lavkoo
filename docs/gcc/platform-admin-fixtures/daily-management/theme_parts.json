@@ -5,7 +5,7 @@
             {
                 "key": "first_screen",
                 "name": "First screen with two slides",
-                "about": "Full-width slideshow — add a slide per campaign",
+                "about": "Full-width slideshow. Add a slide per campaign",
                 "picture": "/assets/lavkoo/placeholders/wide-forest.webp",
                 "cards": 2
             },

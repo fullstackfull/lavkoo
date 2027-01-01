@@ -285,7 +285,7 @@ class AnOperatorMovesTheMoneyOfAnOrderPaidLaterTest extends ApiAddressTestCase
     /** The record of an edit says that somebody gave 20 back by hand, and the whole of the promise is asked back beside it. */
     public function test_money_that_is_written_down_as_given_by_hand_is_not_sent_as_well(): void
     {
-        foreach (['2026_01_11_211839_create_order_edit_histories_table.php', '2027_08_01_100970_remember_money_that_was_written_down_and_not_handed_over.php'] as $migration) {
+        foreach (['2026_11_26_100000_add_storefront_snapshot_to_orders_table.php', '2026_01_11_211839_create_order_edit_histories_table.php', '2027_08_01_100970_remember_money_that_was_written_down_and_not_handed_over.php'] as $migration) {
             (require database_path('migrations/' . $migration))->up();
         }
         $this->ask('capture', ['amount' => '100.000']);

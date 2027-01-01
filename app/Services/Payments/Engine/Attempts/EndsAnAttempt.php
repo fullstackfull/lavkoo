@@ -67,8 +67,10 @@ final class EndsAnAttempt
             $this->provider->end(attemptId: $attemptId, because: 'ended_for_a_person');
         }
 
-        return DB::transaction(function () use ($attemptId, $because, $by, $knowingItIsOpen): Attempt {
-            $attempt = $this->collected->hold(attempt: PaymentAttempt::query()->findOrFail($attemptId, ['id', 'subject']))->firstWhere('id', $attemptId);
+        $about = PaymentAttempt::query()->findOrFail($attemptId, ['id', 'subject']);
+
+        return DB::transaction(function () use ($attemptId, $because, $by, $knowingItIsOpen, $about): Attempt {
+            $attempt = $this->collected->hold(attempt: $about)->firstWhere('id', $attemptId);
             $this->refuse(why: $this->hasEndedAtTheProvider(attempt: $attempt) ? null : $this->whyNot(attempt: $attempt) ?? $this->whyItStaysOpen(attempt: $attempt, isKnown: $knowingItIsOpen));
             PaymentAttemptEvent::query()->insertOrIgnore([
                 'attempt_id' => $attempt->id,

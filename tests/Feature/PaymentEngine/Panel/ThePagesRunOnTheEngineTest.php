@@ -243,7 +243,7 @@ class ThePagesRunOnTheEngineTest extends TestCase
 
         $this->send("/unanswered/$attempt->id/end", ['because' => 'They asked for a card', 'knowing_it_is_open' => '1']);
         $this->assertSame([PaymentState::CANCELLED, self::LAYLA], [$attempt->refresh()->state, $attempt->ended_by]);
-        $this->assertStringContainsString('"knowing_it_is_open":true', (string) DB::table('audit_logs')->where('action', 'payments.attempt_ended_by_hand')->value('after'));
+        $this->assertTrue(json_decode((string) DB::table('audit_logs')->where('action', 'payments.attempt_ended_by_hand')->value('after'), true)['knowing_it_is_open']);
     }
 
     public function test_a_refund_no_gateway_finishes_is_closed_by_who_may_give_back_and_in_their_own_market_only(): void

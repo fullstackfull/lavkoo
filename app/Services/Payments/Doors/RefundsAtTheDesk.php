@@ -297,7 +297,7 @@ final class RefundsAtTheDesk
         $isDue = $what->type === GivenBack::BY_THE_DESK
             ? RefundRequest::query()->withoutGlobalScopes()->whereKey($what->id)->lockForUpdate()->first(['id', 'status'])?->status !== 'refunded'
                 && $this->onCancellation->forTheOrderHeld(orderId: $order->id) === null
-            : DB::table('orders')->where('id', $what->id)->lockForUpdate()->value('id') !== null && CancellationReturn::query()->where('order_id', $what->id)->where('way', '!=', MoneyOwedAfterACancellation::NOT_HANDED_OVER)->doesntExist();
+            : DB::table('orders')->where('id', $what->id)->lockForUpdate()->value('id') !== null && CancellationReturn::query()->where('order_id', $what->id)->where('way', '!=', MoneyOwedAfterACancellation::NOT_HANDED_OVER)->lockForUpdate()->value('order_id') === null;
         if (!$isDue) {
             throw new DomainException('this_money_was_given_back_already');
         }

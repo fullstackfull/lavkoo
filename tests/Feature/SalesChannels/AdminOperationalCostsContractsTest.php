@@ -99,7 +99,7 @@ class AdminOperationalCostsContractsTest extends AdminPagesTestCase
         $this->post(route('admin.operational-costs.contracts.store'), $this->headerPayload(['volume_divisor' => '5000', 'weight_step_kg' => '0.5', 'money_step' => '', 'tax_percent' => '0', 'delivery_days' => '2']));
         $contract = OperationalCostContract::firstOrFail();
 
-        $this->assertSame(['volume_divisor' => '5000', 'weight_step_kg' => '0.5', 'tax_percent' => '0', 'delivery_days' => '2'], array_diff_key($contract->settings, ['expected_components' => 1, 'tolerance_percent' => 1]));
+        $this->assertEquals(['volume_divisor' => '5000', 'weight_step_kg' => '0.5', 'tax_percent' => '0', 'delivery_days' => '2'], array_diff_key($contract->settings, ['expected_components' => 1, 'tolerance_percent' => 1]), 'MySQL keeps the keys of a JSON column in its own order.');
         $this->get(route('admin.operational-costs.contracts.edit', $contract->id))->assertOk()->assertSee('name="volume_divisor" value="5000"', escape: false);
         $this->post(route('admin.operational-costs.contracts.store'), $this->headerPayload(['volume_divisor' => '0']))->assertSessionHasErrors('volume_divisor');
     }

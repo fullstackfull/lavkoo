@@ -86,6 +86,8 @@ use Illuminate\Cache\Events\KeyForgetFailed;
 use Illuminate\Cache\Events\KeyForgotten;
 use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Cache\Repository;
+use App\Support\Database\MySqlConnectionOfTheShop;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -132,6 +134,7 @@ class AppServiceProvider extends ServiceProvider
         // without this line every one of those constructors received null and
         // every `$this->audit?->record()` in the marketplace was a silent no-op.
         $this->app->singleton(AuditLogger::class);
+        Connection::resolverFor('mysql', static fn (...$parts): MySqlConnectionOfTheShop => new MySqlConnectionOfTheShop(...$parts));
         $this->app->bind(ThrottleRequests::class, LimitRequestsOfAnAddress::class);
         $this->app->bind(Writer::class, SheetWriter::class);
 

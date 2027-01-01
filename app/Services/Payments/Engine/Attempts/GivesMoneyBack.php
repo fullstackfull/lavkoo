@@ -122,10 +122,13 @@ final class GivesMoneyBack
     {
         self::refuseNoEvidence(evidence: $evidence);
 
-        return DB::transaction(function () use ($refund, $wasGivenBack, $evidence, $by): PaymentAttemptRefund {
-            $attempt = PaymentAttempt::query()->findOrFail($refund->attempt_id);
-            PaymentRequest::query()->whereKey($attempt->payment_request_id)->lockForUpdate()->first();
+        // Read before the transaction: under REPEATABLE READ the first plain read fixes what it can see, and what stands behind the lock has to be newer.
+        $paymentId = PaymentAttempt::query()->whereKey($refund->attempt_id)->value('payment_request_id');
+
+        return DB::transaction(function () use ($refund, $wasGivenBack, $evidence, $by, $paymentId): PaymentAttemptRefund {
+            PaymentRequest::query()->whereKey($paymentId)->lockForUpdate()->first();
             $stored = PaymentAttemptRefund::query()->lockForUpdate()->findOrFail($refund->id);
+            $attempt = PaymentAttempt::query()->findOrFail($refund->attempt_id);
             $why = match (true) {
                 $stored->state !== RefundState::CLAIMED => 'what_became_of_this_refund_is_known',
                 $wasGivenBack && BigDecimal::of($stored->amount)->isGreaterThan($this->left(attempt: $attempt)) => 'this_is_more_than_what_is_left_to_give_back',

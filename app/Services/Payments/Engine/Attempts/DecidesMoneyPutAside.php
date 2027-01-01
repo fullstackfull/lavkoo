@@ -70,8 +70,9 @@ final class DecidesMoneyPutAside
     public function agree(int $decisionId, int $by): PaymentAttempt
     {
         $attemptId = PaymentAttemptDecision::query()->findOrFail($decisionId)->attempt_id;
-        DB::transaction(function () use ($attemptId, $decisionId, $by): void {
-            $others = $this->collected->hold(attempt: PaymentAttempt::query()->findOrFail($attemptId, ['id', 'subject']));
+        $about = PaymentAttempt::query()->findOrFail($attemptId, ['id', 'subject']);
+        DB::transaction(function () use ($attemptId, $decisionId, $by, $about): void {
+            $others = $this->collected->hold(attempt: $about);
             $attempt = $others->firstWhere('id', $attemptId);
             $decision = $this->thatWaits(id: $decisionId);
             $this->refuse(why: $attempt->raised?->value === $decision->based_on ? $this->whyItDoesNotFit(attempt: $attempt, decision: $decision) : 'the_gateway_said_more_since_so_look_at_it_again');

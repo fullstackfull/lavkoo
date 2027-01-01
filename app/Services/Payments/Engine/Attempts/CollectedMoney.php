@@ -57,6 +57,8 @@ final class CollectedMoney
     /**
      * Every attempt for the same thing, held in one order so that two answers at one moment wait for each other.
      *
+     * The attempt is read before the transaction: under REPEATABLE READ the first plain read fixes what it can see, and what stands behind the lock has to be newer.
+     *
      * @return Collection<int, PaymentAttempt>
      */
     public function hold(PaymentAttempt $attempt): Collection
