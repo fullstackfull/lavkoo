@@ -17,6 +17,8 @@ final class LogisticsRights
 {
     public const SETTING = 'shipping_rights_apart';
 
+    private const COSTS = 'operational_costs';
+
     private const PAGES = 'admin.fulfillment-providers.';
 
     /** What each page that stood before asks for once the rights are apart, by the name of its route. The first that fits is meant; a page that only shows is not named. */
@@ -59,6 +61,12 @@ final class LogisticsRights
     public function may(LogisticsRight $right, ?string $country = null): bool
     {
         return $this->access->inCountry(admin: auth('admin')->user(), country: $country === '' ? null : $country, permissions: [$right->value]);
+    }
+
+    /** What a company costs the shop is read by whoever may open the costs of the shop, and by nobody for having the shipping pages. */
+    public function mayReadCosts(?string $country = null): bool
+    {
+        return $this->access->inCountry(admin: auth('admin')->user(), country: $country === '' ? null : $country, permissions: [self::COSTS]);
     }
 
     /** Whether the signed-in person may do on a page that stood before what the button beside this question does. */

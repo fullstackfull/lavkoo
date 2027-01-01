@@ -34,6 +34,7 @@
                     @unless ($answer->isChosen())
                         @foreach ($answer->reasons as $reason)<p class="k-held"><x-k.icon name="alert" :size="18" /><span>{{ $reason->text() }} {{ $reason->repair() }}</span></p>@endforeach
                     @endunless
+                    @if ($one['whyThisWarehouse'])<p>{{ sideBySide(array_filter([$one['whyThisWarehouse']->text(), $one['whyThisWarehouse']->repair()])) }}</p>@endif
                     @if ($one['shipment'])<x-k.button variant="link" :href="route('admin.fulfillment-providers.fulfillments.show', $one['shipment'])">{{ translate('view_shipment_details') }}</x-k.button>@endif
                 </div>
                 <ul>@foreach ($one['goods'] as $line)<li><span dir="auto">{{ $line['name'] }}</span> <bdi class="k-num" dir="ltr">× {{ $line['units'] }}</bdi></li>@endforeach</ul>
@@ -47,6 +48,7 @@
                         <x-k.button variant="primary" type="submit">{{ translate('save') }}</x-k.button>
                     </form>
                 @endif
+                @if ($money = $prices->get($one['parcel']))@include('admin-views.fulfillment.who-ships._three-prices', ['money' => $money])@endif
                 @if ($answer->leftOut !== [])
                     <details><summary>{{ translate('who_was_left_out_and_why') }}</summary>
                         <ul>@foreach ($answer->leftOut as $out)<li><b>{{ $out->name }}</b> @foreach ($out->reasons as $reason){{ $reason->text() }} @endforeach</li>@endforeach</ul></details>

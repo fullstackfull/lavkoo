@@ -4,6 +4,7 @@ namespace App\Services\Fulfillment\Centre;
 
 use App\Enums\Fulfillment\HowItIsPaid;
 use App\Enums\Fulfillment\RuleFact;
+use App\Models\OtoGoodsKind;
 use App\Services\Fulfillment\Decision\Rules\ConditionsOfARule;
 use App\Services\Localization\LanguageOfAFolder;
 use App\Services\Settings\TablesOfTheShop;
@@ -33,6 +34,8 @@ final readonly class ChoicesOfAFact
         'district' => ['geo_places', 'id', 'name'],
         'village' => ['geo_places', 'id', 'name'],
         'influencer_shop' => ['public_profiles', 'id', 'slug'],
+        'area' => ['shipping_zones', 'id', 'name'],
+        'customer_group' => ['customer_segments', 'key', 'name'],
         'currency' => ['currencies', 'code', 'name'],
         'cash_currency' => ['currencies', 'code', 'name'],
     ];
@@ -45,7 +48,7 @@ final readonly class ChoicesOfAFact
     public static function isTyped(RuleFact $fact): bool
     {
         return in_array($fact, [
-            RuleFact::Branch, RuleFact::Supplier, RuleFact::Customer, RuleFact::CustomerGroup, RuleFact::Postcode, RuleFact::Area, RuleFact::Sku, RuleFact::StockKind, RuleFact::GoodsKind,
+            RuleFact::Branch, RuleFact::Supplier, RuleFact::Customer, RuleFact::Postcode, RuleFact::Sku, RuleFact::StockKind,
             RuleFact::DeliveryPolicy, RuleFact::Channel,
         ], true);
     }
@@ -108,6 +111,7 @@ final readonly class ChoicesOfAFact
             RuleFact::FromCountry, RuleFact::ToCountry, RuleFact::SuppliedFrom => NameOfACountry::all(),
             RuleFact::IsAbroad, RuleFact::IsMixed => ['1' => translate('yes'), '0' => translate('no')],
             RuleFact::Payment => array_combine(array_column(HowItIsPaid::cases(), 'value'), array_map(static fn (HowItIsPaid $how): string => translate($how->labelKey()), HowItIsPaid::cases())),
+            RuleFact::GoodsKind => array_combine(OtoGoodsKind::KINDS, array_map(static fn (string $kind): string => translate('goods_kind_' . $kind), OtoGoodsKind::KINDS)),
             RuleFact::Speed => ['normal' => translate('speed_normal'), 'fast' => translate('speed_fast'), 'scheduled' => translate('speed_scheduled')],
             RuleFact::Weekday => array_combine(range(1, 7), array_map(static fn (int $day): string => now()->isoWeekday($day)->translatedFormat('l'), range(1, 7))),
             RuleFact::HeldBy => [ConditionsOfARule::OF_THE_SHOP => translate('a_place_of_the_shop')] + $this->accounts(),
