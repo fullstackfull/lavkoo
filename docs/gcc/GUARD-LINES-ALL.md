@@ -15,7 +15,7 @@ After the lines are in, run `php docs/gcc/tools/build_migration_register.php` on
 
 ### 1. Whose each table is
 
-List: `docs/gcc/table-ownership.json`, `tables` (202 tables), and `adds_owner_columns_through_a_variable`
+List: `docs/gcc/table-ownership.json`, `tables` (204 tables), and `adds_owner_columns_through_a_variable`
 
 Reason: each table says whether its rows belong to a country, a company, a carrier account or to nobody.
 
@@ -224,6 +224,8 @@ Tried: the guard is green with these lines. (`TableOwnershipTest`)
 "payment_attempt_decisions": {"scope": "derived", "by": "attempt_id -> payment_attempts", "why": "what two people decided about money that did not fit its payment"},
 "who_ships_prices": {"scope": "derived", "by": "order_id -> orders", "why": "what a parcel costs and what the customer pays for it, as decided"},
 "who_ships_returns": {"scope": "derived", "by": "order_id -> orders", "why": "who brings the goods of an order back"},
+"carrier_stock_days": {"scope": "provider_account", "by": "account_key", "why": "How many pieces stood at one account of a carrier on a day; the key names the account."},
+"money_not_handed_over": {"scope": "derived", "by": "order_id -> orders", "why": "what the record of a refund said before a person corrected it"},
 ```
 
 And under `adds_owner_columns_through_a_variable`:
@@ -574,6 +576,7 @@ Tried: the guard is green with these lines.
         'app/Services/Payments/PayPlans/PriceBeingShown.php' => 'the merchant account and the terms of a payment are of the country the shop stands in',
         'app/Services/Shipping/DestinationsOutsideMarkets.php' => 'a parcel goes to a country',
         'app/Services/Fulfillment/Centre/PageOfAnAccount.php' => 'who may read what a carrier costs is asked for the country of the account',
+        'resources/views/admin-views/fulfillment/partials/_own-parcel.blade.php' => 'who may read what a parcel costs is asked for the country of its order',
 ```
 
 In `STOREFRONT` (these ask about the shop):
@@ -691,6 +694,7 @@ In `STOREFRONT` (these ask about the shop):
         'resources/views/partials/wholesale/_prices.blade.php' => 'the row names the shop it belongs to',
         'resources/views/vendor-views/wholesale/index.blade.php' => 'the row names the shop it belongs to',
         'app/Services/Odoo/Channels/Bank/TransfersOfCarriers.php' => 'the bank account and the transfer are of one shop',
+        'app/Services/Refund/MoneyGivenAnotherWay.php' => 'the audit line of a corrected refund names the shop the order was placed in',
 ```
 
 Take out `ProductDestinationPermissionController.php` and `CrossBorderPolicy.php`: they ask `DestinationsOutsideMarkets` now.
@@ -809,6 +813,8 @@ In `tests/Fixtures/storefront-key-stored-readings.php`:
     'resources/views/vendor-views/wholesale/index.blade.php' => ['STOREFRONT' => ['-' => 2]],
     'app/Services/Odoo/Channels/Bank/TransfersOfCarriers.php' => ['STOREFRONT' => ['belongsToTheAccountOf' => 1]],
     'app/Services/Fulfillment/Centre/PageOfAnAccount.php' => ['COUNTRY' => ['pricesOf' => 1]],
+    'resources/views/admin-views/fulfillment/partials/_own-parcel.blade.php' => ['COUNTRY' => ['-' => 1]],
+    'app/Services/Refund/MoneyGivenAnotherWay.php' => ['STOREFRONT' => ['correct' => 1]],
 ```
 
 In the same file `CompanyConnection.php` `of` goes from 1 to 2, and for `TabbyProvider.php` `'through' => 1` becomes `'regionOf' => 1`.
@@ -1379,7 +1385,7 @@ Reason: every one of them has a rule for every action.
 Tried: the guard is green.
 
 ```php
-assertCount(62, StaffIntegrationRoutes::controllers())   // 22 before
+assertCount(63, StaffIntegrationRoutes::controllers())   // 22 before
 assertCount(11, StaffCostRoutes::controllers())          // 5 before
 ```
 
@@ -1544,7 +1550,7 @@ The second case of the same guard reads two of the nine lists of rights. Its `pe
 
 ### 31. Keys of companies
 
-List: `EveryCredentialWriteOfThePanelAsksAgainTest`, `OF_THE_PLATFORM`, count 32 to 42
+List: `EveryCredentialWriteOfThePanelAsksAgainTest`, `OF_THE_PLATFORM`, count 32 to 44
 
 Reason: each of these asks for the password again and, where the switch is on, for a second person. `book-again` and `clearances` store no key: they let goods go and ask for the same reason.
 
@@ -1667,10 +1673,10 @@ Reason: five places of the expenses write an amount a service made ready, and on
 
 List: `CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME`, in `tests/Unit/Localization`
 
-Reason: 387 more calls. Each is the label of a closed list of words (the state of a parcel, a kind of payment). All of them have a text in Arabic and in English. In Spanish, Bengali and Hindi words are missing that only the administration sees: 134 when they were counted, before the last merge.
+Reason: 397 more calls. Each is the label of a closed list of words (the state of a parcel, a kind of payment). All of them have a text in Arabic and in English. In Spanish, Bengali and Hindi words are missing that only the administration sees: 134 when they were counted, before the last merge.
 
 ```text
-1387 to 1771
+1387 to 1781
 ```
 
 ### 41. Names of companies in Spanish
@@ -1752,6 +1758,7 @@ Tried: this guard and the one of the tables of the installation walk every one o
 '2027_08_01_100900_keep_the_goods_for_a_code_as_long_as_the_shop_says.php',
 '2027_08_01_100950_name_who_agreed_to_what_a_gateway_proved.php',
 '2027_08_01_100960_let_two_people_decide_about_money_put_aside.php',
+'2027_08_01_100970_remember_money_that_was_written_down_and_not_handed_over.php',
 '2027_08_07_100100_tell_the_lender_and_its_share_in_a_settlement.php',
 '2027_09_01_100200_keep_the_works_and_the_figures_of_the_directory.php',
 '2027_09_01_100300_say_as_what_a_town_is_offered.php',
@@ -1765,11 +1772,24 @@ Tried: this guard and the one of the tables of the installation walk every one o
 '2027_09_10_140000_keep_what_a_decided_parcel_costs.php',
 '2027_09_11_100000_let_a_carrier_have_several_accounts_in_a_country.php',
 '2027_09_11_100100_keep_which_supply_an_item_of_a_carrier_is_of.php',
+'2027_09_14_100400_share_out_what_a_shelf_costs.php',
 '2027_09_15_100000_keep_the_draft_of_who_ships_for_whom.php',
 '2027_09_16_100000_let_a_bank_line_pay_the_transfer_of_a_carrier.php',
 ```
 
-### 46. Quantities that are not a stock
+### 46. Tables that are made to their end
+
+List: `GccMigrationsContractTest`, `unguardedCreates()`
+
+Reason: the migrations of the payments ask `FinishedTable::stands()` in place of `hasTable()`. It asks the same, and also whether the last key was made, so that a migration which stopped half way is finished. Its reader has to know the name; no line of a list is needed.
+
+Tried: the guard is green with this line.
+
+```php
+if (!$this->sourceAsks($onTheWayUp, 'hasTable', $table) && !str_contains($onTheWayUp, 'FinishedTable::stands(' . $table . ',')) {
+```
+
+### 47. Quantities that are not a stock
 
 List: `NoSecondStockEngineTest`
 
@@ -1788,11 +1808,12 @@ Tried: the guard is green with these lines.
 'database/migrations/2027_09_05_100000_create_carrier_places_and_goods_tables.php' => 'what a carrier says it stores for us, compared and never sold from',
 'database/migrations/2027_09_10_130000_keep_who_brings_goods_back.php' => 'the pieces of an order that come back',
 'database/migrations/2027_09_12_100000_create_what_entrusted_parcels_need.php' => 'the pieces of an order in a parcel',
-'database/migrations/2027_09_14_100000_create_the_parcels_of_any_carrier.php' => 'the pieces of an order in a parcel',
-'database/migrations/2027_09_14_100100_create_the_steps_of_a_parcel.php' => 'the pieces of an order that came back',
+'database/migrations/2027_09_14_100000_create_the_parcels_of_any_carrier.php' => 'how many pieces a company counted on a day, to share out its storage',
+'database/migrations/2027_09_14_100100_create_the_steps_of_a_parcel.php' => 'how many pieces a company counted on a day, to share out its storage',
+'database/migrations/2027_09_14_100400_share_out_what_a_shelf_costs.php' => 'how many pieces a company counted on a day, to share out its storage',
 ```
 
-### 47. Tables of customers
+### 48. Tables of customers
 
 List: `CustomerTablesAreNotRewrittenTest`
 
@@ -1806,7 +1827,7 @@ Reason: the guard cannot read the name of a table out of a variable. Read by a p
 'database/migrations/2027_09_03_100200_keep_the_place_of_the_directory_in_an_address.php (shipping_addresses)'
 ```
 
-### 48. Rules of the shop
+### 49. Rules of the shop
 
 List: `PolicyRegistryLegalSeparationTest`, `EXPECTED_POLICIES`
 
@@ -1819,7 +1840,7 @@ Tried: the guard is green with these lines.
 'finance' => ['settlements_of_gateways_are_kept', 'fees_of_payments_come_from_their_settlement', 'settlements_of_channels_are_kept', 'bank_lines_are_laid_beside_payouts', 'fees_of_statements_go_to_the_costs'],
 ```
 
-### 49. Answers of the shipping
+### 50. Answers of the shipping
 
 List: `ShippingRefusalTextTest`, `HOW_MANY_REASONS`
 
@@ -1831,7 +1852,7 @@ Tried: the guard is green with these lines.
 13 to 17
 ```
 
-### 50. What a phone of the administration may do
+### 51. What a phone of the administration may do
 
 List: `GrantModelTest`, `docs/gcc/platform-admin-fixtures/me.json` and its copy in the app
 
@@ -1843,7 +1864,7 @@ Tried: `GrantModelTest`, `CapabilitiesTest`, `RoutesTest` and `LevelsTwoAndThree
 'expenses', 'expense_entry', 'expense_approval', 'expense_payments',   // 67 to 71
 ```
 
-### 51. Calls to Odoo
+### 52. Calls to Odoo
 
 List: `ChannelOperationsTest`, `ChannelHttpTest`
 
@@ -1854,7 +1875,7 @@ Reason: Odoo is asked by POST also where nothing is written.
 'odoo.engine_read',           // POST that is no write
 ```
 
-### 52. Orders made by a program
+### 53. Orders made by a program
 
 List: `OrderCreatorRegister::CREATORS`
 
@@ -1864,7 +1885,7 @@ Reason: Odoo has confirmed the sale already, so no stop of the shop applies to i
 app/Services/Odoo/StockAndOrders/Orders/MakesOrdersOfOdoo.php: RECORDS_ITS_MARKET, NOT_A_NEW_SALE
 ```
 
-### 53. Pages while a shop is closed
+### 54. Pages while a shop is closed
 
 List: `StorefrontSalesRoutesTest` and `ResolveStorefrontMiddlewareTest`
 
@@ -1879,7 +1900,7 @@ Reason: who waits for a payment and who looks at their own wholesale place must 
 'api/v1/pay-plans', 'api/v1/payment-options'
 ```
 
-### 54. Ways of paying
+### 55. Ways of paying
 
 List: `PaymentGatewayCatalogTest`, `GatewayAddressesTakeOnlyTheirOwnPaymentsTest`, `AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest`
 
@@ -1891,9 +1912,9 @@ Reason: Ziina is offered in the Emirates and has a start of its own. The three a
 'payment/mtn-cash-code/{payment}', 'payment/mtn-cash-code/{payment}/confirm', 'payment/mtn-cash-code/{payment}/send'   // the addresses that are no start, here and in EnsureGatewayTakesThisPayment
 ```
 
-### 55. Addresses added to the Saudi surface
+### 56. Addresses added to the Saudi surface
 
-List: `SaudiRouteSurfaceTest`, `DECLARED_ADDITIONS` (555 addresses)
+List: `SaudiRouteSurfaceTest`, `DECLARED_ADDITIONS` (558 addresses)
 
 Reason: all of them are new. None that existed is gone or changed but for the guards named above.
 
@@ -1973,6 +1994,7 @@ GET admin/fulfillment-providers/who-ships/{carrier}/{account}/files/{file} | adm
 GET admin/fulfillment-providers/who-ships/{carrier}/{account}/goods | admin.fulfillment-providers.who-ships.goods
 GET admin/fulfillment-providers/who-ships/{carrier}/{account}/goods/ways | admin.fulfillment-providers.who-ships.goods.ways
 GET admin/fulfillment-providers/who-ships/{carrier}/{account}/kept | admin.fulfillment-providers.who-ships.kept
+GET admin/fulfillment-providers/who-ships/{carrier}/{account}/needs | admin.fulfillment-providers.who-ships.needs
 GET admin/fulfillment-providers/who-ships/{carrier}/{account}/roads | admin.fulfillment-providers.who-ships.roads
 GET admin/fulfillment-providers/who-ships/{carrier}/{account}/work | admin.fulfillment-providers.who-ships.work
 GET admin/geography | admin.geography.directory.index
@@ -2281,6 +2303,8 @@ POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/pickup-place
 POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/places | admin.fulfillment-providers.who-ships.kept.places
 POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/stock | admin.fulfillment-providers.who-ships.kept.stock
 POST admin/fulfillment-providers/who-ships/{carrier}/{account}/keys | admin.fulfillment-providers.who-ships.keys
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/needs/places/{code?} | admin.fulfillment-providers.who-ships.needs.place
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/needs/terms | admin.fulfillment-providers.who-ships.needs.terms
 POST admin/fulfillment-providers/who-ships/{carrier}/{account}/roads | admin.fulfillment-providers.who-ships.roads.write
 POST admin/fulfillment-providers/who-ships/{carrier}/{account}/roads/choose | admin.fulfillment-providers.who-ships.roads.choose
 POST admin/fulfillment-providers/who-ships/{carrier}/{account}/stop | admin.fulfillment-providers.who-ships.stop
