@@ -8,7 +8,7 @@ Part CHANNELS of [the work with Odoo](PROGRAM.md). Code in `app/Services/Odoo/Ch
 |---|---|
 | Stood before | Fees of Amazon and Trendyol read into the cost ledger; `ManualStatementImporter`, `ChargeOverlapMatcher`; statements of sellers and of gateways compared with orders |
 | Built | The four stages below, six templates, five pages and the preview, the bank book, a draft bill of fees, the reader of Odoo's bank lines, rows for the matching centre |
-| Passed on the simulator | The tests of this part with invented files; the draft bill and the bank lines through the real engine and `OdooInMemory`, over JSON-2 and XML-RPC |
+| Passed on the simulator | The tests of this part with invented files; the draft bill and the bank lines through the real engine and `OdooInMemory`, over JSON-2 and XML-RPC; the draft bill also in the simulated Odoo 17, 18 and 19, with an answer that is lost. Reading the bank there waits for `amount_currency` of a bank line in the simulator |
 | Verified on a test Odoo | Nothing yet |
 | Not switched on in production | All of it |
 
@@ -66,12 +66,23 @@ Odoo 17, 18 and 19 post the entry of a bank statement line when the line is made
 
 ## Decisions
 
-- Gateways and carriers are matching kinds of their own (`gateway_settlements`, `carrier_settlements`).
+- Carriers are a matching kind of their own (`carrier_settlements`).
 - The tax of fees is shown and not handed to the cost ledger.
 - A bill is refused while a product or a tax is not chosen, rather than sent in part.
 - A line that came from a file and from Odoo waits for a person.
 - Bank lines that belong to nothing are shown on the page of the account and not given to the matching centre.
 - A file that waits for its preview is kept 24 hours, on the private disk, for the person who brought it.
+
+## With the payments part
+
+One import, one store of lines and one bank stand here; what is particular to a gateway stands in the part Settlements of the payments.
+
+- Here: sources, files, statements, lines, payouts, the bank, and their pages.
+- There: tariffs, the expected net, the tie from a line to a payment, the rows `gateway_settlements`, the events `gateway_settlement.*`, and the real fee against its estimate in the costs. So a gateway's fees are neither handed to the costs nor billed from here.
+- `HearsOfStatements`, tag `StatementBook::HEARERS`: told inside the transaction when a statement is taken, changed by a person, approved or taken back.
+- In a gateway's file `item_reference` is the reference of the gateway and `order_reference` ours.
+- `original_currency`, `original_amount` and `provider_rate` stand on the one line of a row that the customer paid or got back, and not on its fees. A column `transaction_amount` is the original only where a settled amount stands beside it.
+- `SourcesOfStatements::open()` takes `legal_entity_id` for a gateway: who holds the merchant account.
 
 ## Evidence pack (invented)
 

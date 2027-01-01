@@ -10,7 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 class StatementFileRequest extends FormRequest
 {
     public const FIELDS = ['number', 'date', 'label', 'label_more', 'label_last', 'order', 'package', 'item', 'sku', 'total', 'debit', 'credit', 'tax_inside', 'currency', 'payout', 'payable', 'from', 'until', 'paid_on', 'fulfilled_by', 'funded_by',
-        'sale', 'refund', 'commission', 'instalment', 'fee_tax', 'dispute', 'held', 'collected', 'shipping', 'collection', 'return_handling', 'fulfilment', 'channel_discount'];
+        'sale', 'refund', 'commission', 'instalment', 'fee_tax', 'dispute', 'held', 'collected', 'shipping', 'collection', 'return_handling', 'fulfilment', 'channel_discount',
+        'refund_fee', 'dispute_fee', 'transfer_fee', 'conversion_fee', 'adjustment', 'original_currency', 'original_amount', 'provider_rate'];
 
     public function authorize(ChannelMoney $switches): bool
     {

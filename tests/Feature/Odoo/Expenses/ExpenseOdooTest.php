@@ -213,8 +213,23 @@ class ExpenseOdooTest extends ExpensesTestCase
         $this->assertArrayNotHasKey('vendor_id', $kept);
 
         $this->books->records['hr.expense'][101] = ['state' => 'done', 'date' => '2027-03-01'] + $kept;
+        $receipt = ['company_id' => [11, 'One'], 'currency_id' => [1, 'SAR'], 'state' => 'posted', 'payment_state' => 'partial', 'amount_total' => '100', 'amount_residual' => '70'];
+        $this->books->records['account.move'][400] = $receipt;
+        $this->books->records['account.move.line'] = [1 => ['move_id' => [400, 'RCPT'], 'expense_id' => [101, 'Mine']], 2 => ['move_id' => [400, 'RCPT'], 'expense_id' => [102, 'Another']], 3 => ['move_id' => [400, 'RCPT'], 'expense_id' => false]];
+        $hear = fn (): InboundResult => app(HearsBills::class)->take($this->scope('SA'), new RemoteRecord(new RemoteRef('account.move', 400), $this->books->records['account.move'][400]));
+
+        $this->assertSame(InboundResult::Updated, $hear());
+        $this->assertSame([PostingState::Posted, MatchingState::NotMatched, PaymentState::Unpaid, '40.000000'], [...$this->statesOf($expense), $expense->refresh()->open_amount], 'a part of a receipt of two expenses is not said to be of either');
+        $this->books->records['account.move'][400] = ['payment_state' => 'reversed', 'amount_residual' => '0'] + $receipt;
+        $hear();
+        $this->assertSame([PostingState::Cancelled, MatchingState::Differs, PaymentState::Unpaid], $this->statesOf($expense), 'reversed is not paid');
+        $rows = collect(iterator_to_array(app(ExpenseRows::class)->rows($this->scope('SA'), new MatchingPeriod('2027-03-01', '2027-03-31', 'UTC')), preserve_keys: false));
+        $this->assertSame([], $rows->filter(static fn (MatchingRow $row): bool => $row->remote?->model === 'account.move')->all(), 'the receipt is no bill beside its expenses');
+
+        $this->books->records['account.move'][400] = ['payment_state' => 'paid', 'amount_residual' => '0'] + $receipt;
         $record = new RemoteRecord(new RemoteRef('hr.expense', 101), $this->books->records['hr.expense'][101]);
         $this->assertSame([InboundResult::Updated, InboundResult::Unchanged], [app(HearsEmployeeExpenses::class)->take($this->scope('SA'), $record), app(HearsEmployeeExpenses::class)->take($this->scope('SA'), $record)]);
+        $this->assertSame([MatchingState::Matched, 1], [$expense->refresh()->matching_state, ShopExpense::query()->count()]);
         $this->assertSame([PaymentState::Paid, 'repayment'], [$expense->refresh()->payment_state, ShopExpensePayment::query()->sole()->kind]);
     }
 

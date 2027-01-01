@@ -12,10 +12,12 @@ use App\Services\Odoo\Expenses\Writes\CreateEmployeeExpense;
 use App\Services\Odoo\Expenses\Writes\ExpenseWrite;
 use App\Services\OperationalCosts\Support\Money;
 
-/** What employees paid, from Odoo's own expenses. Releases before 19 do not say on it what is open, so there only paid and not paid is known. */
+/** What employees paid, from Odoo's own expenses; whether it is in the books and repaid is read from its receipt. */
 final readonly class HearsEmployeeExpenses extends TakesFromOdoo
 {
-    private const NEWER_FIELDS = ['amount_residual', 'vendor_id'];
+    private const NEWER_FIELDS = ['vendor_id'];
+
+    private const RECEIPT = 'receipt';
 
     public function model(): string
     {
@@ -35,9 +37,17 @@ final readonly class HearsEmployeeExpenses extends TakesFromOdoo
         return [['company_id', '=', $scope->companyId]];
     }
 
+    /** A payment touches the receipt and not the expense: {@see HearsBills} hears of it and asks here. */
     public function alsoChangesWith(): array
     {
         return [];
+    }
+
+    public function complete(OdooScope $scope, RemoteRecord $record): RemoteRecord
+    {
+        $isOwedToAnEmployee = ($record->values['payment_mode'] ?? null) === 'own_account';
+
+        return new RemoteRecord(ref: $record->ref, values: [self::RECEIPT => $isOwedToAnEmployee ? $this->receipts->of(scope: $scope, expense: $record) : null] + $record->values, writtenAt: $record->writtenAt);
     }
 
     protected function markOn(RemoteRecord $record): mixed
@@ -45,12 +55,12 @@ final readonly class HearsEmployeeExpenses extends TakesFromOdoo
         return $record->values['description'] ?? null;
     }
 
-    protected function postingOf(RemoteRecord $record): PostingState
+    public function postingOf(RemoteRecord $record): PostingState
     {
-        return match ($record->values['state'] ?? null) {
-            // `done` is the word of 17 and 18 for posted and paid.
-            'posted', 'in_payment', 'paid', 'done' => PostingState::Posted,
-            'refused' => PostingState::Cancelled,
+        return match (true) {
+            ($record->values['state'] ?? null) === 'refused' => PostingState::Cancelled,
+            isset($record->values[self::RECEIPT]) => $record->values[self::RECEIPT]['posting'],
+            $this->isPaidByTheCompany(record: $record) => PostingState::Posted,
             default => PostingState::NotPosted,
         };
     }
@@ -60,13 +70,15 @@ final readonly class HearsEmployeeExpenses extends TakesFromOdoo
         return (string) ($record->values['date'] ?? '');
     }
 
-    protected function openOf(RemoteRecord $record): ?string
+    public function openOf(RemoteRecord $record): ?string
     {
-        if (in_array($record->values['state'] ?? null, ['paid', 'done'], true)) {
-            return '0';
-        }
+        return $this->isPaidByTheCompany(record: $record) ? '0' : ($record->values[self::RECEIPT]['open'] ?? null);
+    }
 
-        return isset($record->values['amount_residual']) && is_numeric($record->values['amount_residual']) && ($record->values['state'] ?? null) !== 'draft' ? (string) $record->values['amount_residual'] : null;
+    /** What went out of an account of the company at once leaves nothing open. */
+    private function isPaidByTheCompany(RemoteRecord $record): bool
+    {
+        return ($record->values['payment_mode'] ?? null) === 'company_account' && in_array($record->values['state'] ?? null, ['paid', 'done'], true);
     }
 
     protected function totalOf(RemoteRecord $record): string

@@ -2995,6 +2995,28 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_07_03_100000_create_the_stock_and_the_orders_shared_with_odoo": {
+        "creates": [
+            "odoo_stock_places",
+            "odoo_counted_units",
+            "odoo_deliveries",
+            "odoo_set_aside",
+            "odoo_stock_holds"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_04_100000_create_the_odoo_documents": {
+        "creates": [
+            "odoo_documents"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_07_06_100000_create_the_settlements_of_channels": {
         "creates": [
             "channel_statement_sources",
@@ -3062,6 +3084,26 @@
     "2027_07_08_100100_create_the_tax_decisions_of_every_line": {
         "creates": [
             "odoo_tax_decisions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_09_100000_create_the_odoo_matching_centre": {
+        "creates": [
+            "odoo_matching_settings",
+            "odoo_matching_runs",
+            "odoo_matching_reads",
+            "odoo_matching_items",
+            "odoo_matching_refs",
+            "odoo_matching_shares",
+            "odoo_matching_cases",
+            "odoo_matching_proposals",
+            "odoo_matching_limits",
+            "odoo_matching_closings",
+            "odoo_matching_closing_items",
+            "odoo_matching_steps"
         ],
         "adds": [],
         "relies_on": {},

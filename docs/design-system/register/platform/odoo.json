@@ -79,6 +79,16 @@
         "old look": 0,
         "state": "waits"
     },
+    "resources/views/admin-views/odoo/documents/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.documents.ask-again",
+            "admin.accounting.odoo.documents.copy"
+        ],
+        "old look": 0,
+        "state": "waits"
+    },
     "resources/views/admin-views/odoo/engine/centre.blade.php": {
         "name": "Centre",
         "kind": "page",
@@ -287,5 +297,146 @@
         "old look": 0,
         "state": "composed",
         "composed": "Three columns: the paper itself, the receipt with who bears it, and the states with the payments and what happened. Two papers that look alike stand side by side to be compared."
+    },
+    "resources/views/admin-views/odoo/matching/event.blade.php": {
+        "name": "Event",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.again",
+            "admin.accounting.odoo.matching.answer",
+            "admin.accounting.odoo.matching.ask",
+            "admin.accounting.odoo.matching.describe",
+            "admin.accounting.odoo.matching.tie"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/matching/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "windows": [
+            "matching-compare",
+            "matching-file"
+        ],
+        "forms": [
+            "admin.accounting.odoo.matching.compare",
+            "admin.accounting.odoo.matching.file",
+            "admin.accounting.odoo.matching.index"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/matching/month.blade.php": {
+        "name": "Month",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.answer",
+            "admin.accounting.odoo.matching.months.ask",
+            "admin.accounting.odoo.matching.months.file"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/matching/months.blade.php": {
+        "name": "Months",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.months.freeze"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/matching/record.blade.php": {
+        "name": "Record",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.record"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/matching/rules.blade.php": {
+        "name": "Rules",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.answer",
+            "admin.accounting.odoo.matching.limit",
+            "admin.accounting.odoo.matching.switches"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/deliveries.blade.php": {
+        "name": "Deliveries",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What Odoo reported of goods that go out and come back, one line for each delivery with its units, its parcel number and its state, found by any of its numbers."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/not-ready.blade.php": {
+        "name": "Not ready",
+        "kind": "page",
+        "old look": 0,
+        "state": "apart",
+        "why": "It is seen only before the tables of this part are there, and holds one sentence that says so."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/sales.blade.php": {
+        "name": "Sales",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.stock-and-orders.names",
+            "admin.odoo.stock-and-orders.sales.save",
+            "to its own address"
+        ],
+        "fields": 12,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The life of a sale in Odoo as one sheet: when it is confirmed, changed and cancelled, which sales are told, where they are written and which sales of Odoo are ours, with what is still undecided said on top."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/set-aside.blade.php": {
+        "name": "Set aside",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.stock-and-orders.aside.leave",
+            "admin.odoo.stock-and-orders.aside.order"
+        ],
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the store and Odoo do not agree on, each with its reason and both amounts side by side, and the two answers a person may give beside it."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/shelf.blade.php": {
+        "name": "Shelf",
+        "kind": "page",
+        "windows": [
+            "close-the-shelf",
+            "open-the-shelf"
+        ],
+        "forms": [
+            "admin.odoo.stock-and-orders.names",
+            "admin.odoo.stock-and-orders.shelf.close",
+            "admin.odoo.stock-and-orders.shelf.open",
+            "admin.odoo.stock-and-orders.shelf.save",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "While Odoo counts the shelf, a night stage says who does each step of a sale and since when, above what lies on the shelf with its batches; before that, one sheet of three parts decides it, and opening and closing each ask once."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/shelves.blade.php": {
+        "name": "Shelves",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every shelf of the store is a plate whose two rings are linked while Odoo counts it and apart while the store does, with its products, the units kept for paying customers and the figures that grew too old."
     }
 }
