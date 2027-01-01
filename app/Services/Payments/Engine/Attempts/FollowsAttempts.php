@@ -4,7 +4,9 @@ namespace App\Services\Payments\Engine\Attempts;
 
 use App\Enums\Payments\PaymentCapability;
 use App\Enums\Payments\PaymentState;
+use App\Enums\Payments\RefundState;
 use App\Models\PaymentAttempt;
+use App\Models\PaymentAttemptRefund;
 use App\Models\PaymentRequest;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\EngineTables;
@@ -25,20 +27,23 @@ final class FollowsAttempts
     /** The customer is on the provider's page for the first minutes, and comes back with the news. */
     private const FIRST_MINUTES = 3;
 
+    private const MINUTES_BETWEEN_REFUNDS = 60;
+
     public function __construct(
         private readonly EngineTables $tables,
         private readonly PaymentConnectors $connectors,
         private readonly AsksTheProvider $provider,
         private readonly CollectedMoney $collected,
         private readonly CarriesOutAPayment $carriesOut,
+        private readonly GivesMoneyBack $refunds,
     ) {
     }
 
-    /** @return array{asked: int, carried_out: int} */
+    /** @return array{asked: int, carried_out: int, refunds: int} */
     public function follow(): array
     {
         if (!$this->tables->has('payment_attempts')) {
-            return ['asked' => 0, 'carried_out' => 0];
+            return ['asked' => 0, 'carried_out' => 0, 'refunds' => 0];
         }
         $due = PaymentAttempt::query()
             ->whereIn('state', [PaymentState::SENT, PaymentState::WAITING, PaymentState::UNKNOWN, PaymentState::AUTHORISED])
@@ -51,7 +56,17 @@ final class FollowsAttempts
             $this->askAbout(attempt: $attempt);
         }
 
-        return ['asked' => $due->count(), 'carried_out' => $this->carriesOut->whatWasLeft()];
+        return ['asked' => $due->count(), 'carried_out' => $this->carriesOut->whatWasLeft(), 'refunds' => $this->askAboutRefunds()];
+    }
+
+    private function askAboutRefunds(): int
+    {
+        return PaymentAttemptRefund::query()->with('attempt')
+            ->whereIn('state', [RefundState::WAITING, RefundState::UNKNOWN])->whereNotNull('provider_reference')
+            ->where('heard_at', '<=', now()->subMinutes(self::MINUTES_BETWEEN_REFUNDS))
+            ->orderBy('heard_at')->limit(self::AT_ONCE)->get()
+            ->each(fn (PaymentAttemptRefund $refund): PaymentAttemptRefund => $this->refunds->read(refund: $refund))
+            ->count();
     }
 
     private function askAbout(PaymentAttempt $attempt): void
