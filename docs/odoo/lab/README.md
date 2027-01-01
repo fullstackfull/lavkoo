@@ -12,11 +12,14 @@ scripts/odoo-lab/lab.sh where   19.0    # address, database, logins, keys, ids, 
 scripts/odoo-lab/lab.sh reset   19.0    # as it was when made, in seconds
 scripts/odoo-lab/lab.sh stop    19.0
 scripts/odoo-lab/lab.sh record  19.0    # asks every question again and rewrites docs/odoo/lab/19.0.md
+scripts/odoo-lab/lab.sh compare 19.0    # asks the simulator the same; needs no Odoo
 ```
 
 Run as root on Ubuntu 24.04. The hosts it needs: `github.com`, `archive.ubuntu.com`, `pypi.org`, `files.pythonhosted.org`; all were open. Keys are made in the container, kept outside the repository, and worth nothing elsewhere. It listens on the machine itself only.
 
 What is in it: three companies (`north` in SAR, `gulf` in KWD with three decimals, `east` that the integration user is not in), four warehouses, a lipstick in two colours with barcodes, a cream billed on delivery, a shipping fee, a perfume the supplier sends straight, taxes of 10% on top and included, a customer, a supplier, an employee, two analytic accounts, books of `north` closed until 2026-06-30, and three users with a key each: `shop` (sales, stock, purchases, billing: the narrow integration user), `catalogue` (also goods, prices, the books, expenses) and `reader` (one company, stock).
+
+For tests there is a [simulator](simulator.md) that was compared with these answers.
 
 The answers in full: [19.0](19.0.md) · [18.0](18.0.md) · [17.0](17.0.md).
 
@@ -86,4 +89,5 @@ From 18.0 on a new company has no warehouse until somebody makes one.
 
 - Test Odoo of 19.0, 18.0, 17.0: built, and all of the above **verified on a test Odoo** of each release.
 - Not proved here: Enterprise, Odoo.sh and Odoo Online (no public source); several workers and a proxy in front; webhooks; electronic invoicing.
-- Next: `tests/Support/Odoo/FakeOdooServer`, then the journeys and the table of acceptance.
+- [The simulator](simulator.md): built, compared question by question with the three recorded pages, and reached by the shop's own client and engine in `tests/Feature/Odoo/Lab`.
+- Next: the journeys and the table of acceptance, on the simulator and on the test Odoo.
