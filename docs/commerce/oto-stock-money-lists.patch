@@ -1,0 +1,197 @@
+diff --git a/docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md b/docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md
+index 4da3d085..f3248d5a 100644
+--- a/docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md
++++ b/docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md
+@@ -1096,8 +1096,8 @@ product manager, the products table, and a product id in a request. The first fo
+ typed property or parameter of its own -- because a route whose service reads products reads products; the fifth is not, because one hop out `'product_ids'` is as likely to be
+ the name of a field in a form's schema as a product a route was handed.
+ 
+-**66 controllers: 7 scoped in slice 1, 5 scoped in slice 2, 9 scoped in slice 3, 9 scoped in slice 4, 8 scoped in slice 5, 11 scoped in slice 6, 17 not needed, 0 out of slice 6.**
+-**208 routes read or name a product: 66 scoped in slice 1, 15 scoped in slice 2, 13 scoped in slice 3, 23 scoped in slice 4, 20 scoped in slice 5, 29 scoped in slice 6, 42 not needed, 0 out of slice 6.**
++**68 controllers: 7 scoped in slice 1, 5 scoped in slice 2, 9 scoped in slice 3, 9 scoped in slice 4, 8 scoped in slice 5, 13 scoped in slice 6, 17 not needed, 0 out of slice 6.**
++**211 routes read or name a product: 66 scoped in slice 1, 15 scoped in slice 2, 13 scoped in slice 3, 23 scoped in slice 4, 20 scoped in slice 5, 32 scoped in slice 6, 42 not needed, 0 out of slice 6.**
+ 
+ The slices that follow slice 3 (the people, the dashboard, the reports and the shared layout), in the order proposed:
+ 
+@@ -1150,6 +1150,8 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
+ | `Admin\Marketplace\ReturnLogisticsController` | 5 | 3 | scoped in slice 5 | A return names a product, an order, a line, or several of those. Narrowed in slice 5 by whichever it names -- the product directly, or every product of the order or line it points at -- and the queue is narrowed through the order each return is of (StaffCountryOrderScope on ReturnShipment, subject `returns`). A return that names neither a product nor an order belongs to no market and fails closed. Every action has a rule in StaffMarketplaceRoutes. |
+ | `Admin\Marketplace\WarehouseController` | 5 | 3 | scoped in slice 5 | Places and transfers the stock of a product by id. Narrowed in slice 5: both writes are judged by the product id, and the per-shelf breakdown is narrowed through the product of each balance (StaffCountryProductRowScope on WarehouseStock). The WAREHOUSE itself carries no market -- inventory_locations gained one and the marketplace's own warehouses table did not -- so a restricted employee still sees every shelf on the list, which the survey says rather than implies. |
+ | `Admin\Fulfillment\M5aznProductsController` | 3 | 3 | scoped in slice 6 | A row of M5azn's own catalogue names the country of the ACCOUNT that lists it, and joins products with the QUERY BUILDER, so no scope reaches it. Settled by the account the page is for (`carrier_account` in StaffIntegrationRoutes, g:342): a country's own list belongs to that country's employees, and the platform-wide list, which holds the products of every country that has no account of its own, is refused to anybody who is restricted. Slice 6 had left it to whoever holds the default storefront's market. |
++| `Admin\Fulfillment\CarrierGoodsController` | 7 | 1 | scoped in slice 6 | Our products beside the list of one carrier ACCOUNT. Every action is judged by the account the page is for: `carrier_desk` in StaffIntegrationRoutes, which refuses the platform-wide account to anybody who is restricted. |
++| `Admin\Fulfillment\CarrierStockController` | 12 | 2 | scoped in slice 6 | The stock one carrier ACCOUNT holds of our products, place by place. Every action is judged by the account the page is for: `carrier_desk` in StaffIntegrationRoutes, which refuses the platform-wide account to anybody who is restricted. |
+ | `Admin\Fulfillment\TorodMatchingController` | 13 | 5 | scoped in slice 6 | The warehouse's items and the courier's cities are those of the ACCOUNT whose list they are in. Settled the same way as M5azn's, by the account the page is for: `carrier_account` for all thirteen actions, so the platform-wide list is refused to anybody who is restricted. |
+ | `Admin\SalesChannels\ChannelProductController` | 8 | 8 | scoped in slice 6 | A channel listing belongs to the market its ACCOUNT sells in, not to the product it points at -- product_id is NULL for exactly the rows this screen exists for. Narrowed in slice 6 by the account (StaffCountryChannelAccountScope), and LINKING one is judged by the listing's account AND the posted product. Every action has a rule in StaffIntegrationRoutes. |
+ | `Admin\SalesChannels\ChannelListingController` | 9 | 3 | scoped in slice 6 | One of OUR products going out to a channel: judged by the product at the start and by the draft's product from then on (StaffCountryProductRowScope on ChannelListingDraft). Every action has a rule in StaffIntegrationRoutes. |
+@@ -1327,8 +1329,8 @@ It walks the real route table and fails for an admin controller that reads any o
+ The scan reads the models, the repositories, the tables, the relations, the services that hold the sums, the wallets, and an order id in a request, in the source of each action and
+ in the file of each controller. The scoped controllers are exactly the ones that have rules in `StaffOrderRoutes`, and a test keeps this document in step.
+ 
+-**55 controllers: 13 scoped in slice 2, 19 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 5 scoped in slice 6, 12 not needed, 0 out of slice 6.**
+-**165 routes read or name an order: 55 scoped in slice 2, 61 scoped in slice 3, 1 scoped in slice 4, 8 scoped in slice 5, 15 scoped in slice 6, 25 not needed, 0 out of slice 6.**
++**56 controllers: 13 scoped in slice 2, 19 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 6 scoped in slice 6, 12 not needed, 0 out of slice 6.**
++**166 routes read or name an order: 55 scoped in slice 2, 61 scoped in slice 3, 1 scoped in slice 4, 8 scoped in slice 5, 16 scoped in slice 6, 25 not needed, 0 out of slice 6.**
+ 
+ | Slice | What it takes |
+ |---|---|
+@@ -1376,6 +1378,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
+ | `Admin\Fulfillment\ProviderFulfillmentController` | 5 | 1 | scoped in slice 6 | A provider shipment is a shipment of one order, so it follows that order where a screen asked to be narrowed (StaffCountryOrderScope on ProviderFulfillment, subject `provider_fulfillments`), and an action on one is judged by the order it ships. The provider API logs are the provider's traffic for the whole platform and are refused. Every action has a rule in StaffIntegrationRoutes. |
+ | `Admin\SalesChannels\ChannelOrderController` | 7 | 7 | scoped in slice 6 | A channel order belongs to its ACCOUNT, not to an order of ours: order_id stays NULL until we take responsibility for fulfilling it, so the account is the key the row always has. Narrowed in slice 6 by the account (StaffCountryChannelAccountScope). Every action has a rule in StaffIntegrationRoutes. |
+ | `Admin\OperationalCosts\ProfitabilityController` | 3 | 1 | scoped in slice 6 | The profit page of ONE sale names an order of ours or a channel order and is judged by whichever it names. The LIST and its export are read by SaleDocumentReader with the query builder and the rollup has no market dimension, so both are refused together rather than narrowing a page whose export hands over every market. Every action has a rule in StaffCostRoutes. |
++| `Admin\Fulfillment\CarrierStockController` | 12 | 1 | scoped in slice 6 | Reads the lines of the orders whose parcels are promised from a place of one carrier ACCOUNT, to count what is free there. Every action is judged by the account the page is for: `carrier_desk` in StaffIntegrationRoutes, which refuses the platform-wide account to anybody who is restricted. |
+ | `Admin\Fulfillment\TorodMatchingController` | 13 | 2 | scoped in slice 6 | The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the ACCOUNT the page is for, like the list they are about: every one of its thirteen actions is `carrier_account` in StaffIntegrationRoutes. |
+ | `Admin\ChattingController` | 3 | 1 | scoped in slice 3 | Beside a conversation stand the figures of the person who writes: the orders a delivery man has on the way, what he delivered and his last orders, and a customer's own. WhatIsKnownOfWhoWrites reads them in the employee's countries, and only for an employee who may read orders at all; the conversations carry no country and are not narrowed. |
+ | `Admin\Marketplace\SlaController` | 3 | 1 | scoped in slice 5 | The page of the deadlines counts the orders that still wait for their shop, by the time they have left. OrdersAgainstTheClock counts them in the employee's countries; the deadlines are one setting of the marketplace and the breaches are the shops' own. |
+diff --git a/docs/gcc/table-ownership.json b/docs/gcc/table-ownership.json
+index 0f871def..e04deb96 100644
+--- a/docs/gcc/table-ownership.json
++++ b/docs/gcc/table-ownership.json
+@@ -1069,6 +1069,54 @@
+             "scope": "shared",
+             "why": "The pages that are the same everywhere. What differs by country is LEGAL text, and each market's own is owned by `storefront_legal_documents`, which `StorefrontLegalPages` serves in place of the page of the same name; a market column here would be a second owner of the same words."
+         },
++        "carrier_boxes": {
++            "scope": "provider_account",
++            "by": "provider with account_key, the carrier account the row is about: the country it is for, or the account's own id where the carrier keeps several; '' is the platform-wide account"
++        },
++        "carrier_cash_movements": {
++            "scope": "provider_account",
++            "by": "provider with account_key, the carrier account the row is about: the country it is for, or the account's own id where the carrier keeps several; '' is the platform-wide account"
++        },
++        "carrier_desks": {
++            "scope": "provider_account",
++            "by": "provider with account_key, the carrier account the row is about: the country it is for, or the account's own id where the carrier keeps several; '' is the platform-wide account"
++        },
++        "carrier_goods": {
++            "scope": "provider_account",
++            "by": "provider with account_key, the carrier account the row is about: the country it is for, or the account's own id where the carrier keeps several; '' is the platform-wide account"
++        },
++        "carrier_goods_sent": {
++            "scope": "derived",
++            "by": "carrier_place_id, the place of one carrier account"
++        },
++        "carrier_goods_sent_lines": {
++            "scope": "derived",
++            "by": "carrier_goods_sent_id, and through it the place of one carrier account"
++        },
++        "carrier_listed_goods": {
++            "scope": "provider_account",
++            "by": "provider with account_key, the carrier account the row is about: the country it is for, or the account's own id where the carrier keeps several; '' is the platform-wide account"
++        },
++        "carrier_money_lines": {
++            "scope": "provider_account",
++            "by": "provider with account_key, the carrier account the row is about: the country it is for, or the account's own id where the carrier keeps several; '' is the platform-wide account"
++        },
++        "carrier_place_owners": {
++            "scope": "derived",
++            "by": "carrier_place_id, the place of one carrier account"
++        },
++        "carrier_places": {
++            "scope": "provider_account",
++            "by": "provider with account_key, the carrier account the row is about: the country it is for, or the account's own id where the carrier keeps several; '' is the platform-wide account"
++        },
++        "carrier_stock_readings": {
++            "scope": "provider_account",
++            "by": "provider with account_key, the carrier account the row is about: the country it is for, or the account's own id where the carrier keeps several; '' is the platform-wide account"
++        },
++        "carrier_stock_writes": {
++            "scope": "derived",
++            "by": "carrier_place_id, the place of one carrier account"
++        },
+         "cart_shippings": {
+             "scope": "derived",
+             "by": "cart_group_id -> carts.product_id -> products.storefront_country"
+@@ -1534,6 +1582,10 @@
+             "by": "seller_id",
+             "why": "One row per seller per order: what the order came to, what the seller is owed, what the platform took. The seller is a column of its own and the market is the order's, so the payout of a Kuwaiti order is read through `order_id` and not from the seller, who sells in more than one market."
+         },
++        "packing_units": {
++            "scope": "derived",
++            "by": "product_id: a carton or a pack is the product's, as its barcode is"
++        },
+         "payment_follow_ups": {
+             "scope": "derived",
+             "by": "payment_id -> payment_requests.storefront_country",
+diff --git a/tests/Feature/StaffScope/StaffOrderRouteInventoryTest.php b/tests/Feature/StaffScope/StaffOrderRouteInventoryTest.php
+index b4c712ed..b3994aef 100644
+--- a/tests/Feature/StaffScope/StaffOrderRouteInventoryTest.php
++++ b/tests/Feature/StaffScope/StaffOrderRouteInventoryTest.php
+@@ -186,6 +186,7 @@ class StaffOrderRouteInventoryTest extends TestCase
+         $this->assertSame([
+             'App\Http\Controllers\Admin\AdvancedSearchController' => 'the search',
+             'App\Http\Controllers\Admin\ChattingController' => 'the page itself',
++            'App\Http\Controllers\Admin\Fulfillment\CarrierStockController' => 'the integration screens',
+             'App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController' => 'the integration screens',
+             'App\Http\Controllers\Admin\Fulfillment\TorodMatchingController' => 'the integration screens',
+             'App\Http\Controllers\Admin\HelpAndSupport\SupportTicketController' => 'the page itself',
+diff --git a/tests/Feature/StaffScope/StaffSliceSixScreensTest.php b/tests/Feature/StaffScope/StaffSliceSixScreensTest.php
+index 468552e4..1b72e085 100644
+--- a/tests/Feature/StaffScope/StaffSliceSixScreensTest.php
++++ b/tests/Feature/StaffScope/StaffSliceSixScreensTest.php
+@@ -800,6 +800,7 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
+      * types: eighteen and five. The fulfilment-provider HUB then came in (+1) -- it had been in no registry and carried no middleware at all,
+      * while the four screens hanging off it each carried one -- so nineteen and five. D2-08 then added the three pages of the same groups that
+      * had no rule (+3): what waits for a person, the calls and events of the channels, and Delivery Syria. Twenty-two and five.
++     * The desk of a carrier then added its four (+4), each judged by the account it is for. Twenty-six and five.
+      *
+      * The number is no longer in this test's NAME. It used to be, and it was wrong -- it said sixteen while the registries held fourteen --
+      * because a count in a name is not checked by anything and goes stale the first time somebody adds a controller. The assertions are the
+@@ -807,7 +808,7 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
+      */
+     public function test_the_two_registries_name_every_controller_of_the_slice(): void
+     {
+-        $this->assertCount(22, StaffIntegrationRoutes::controllers());
++        $this->assertCount(26, StaffIntegrationRoutes::controllers());
+         $this->assertCount(5, StaffCostRoutes::controllers());
+     }
+ }
+diff --git a/tests/Support/StaffOrderInventory.php b/tests/Support/StaffOrderInventory.php
+index 809b98d0..fdb0010d 100644
+--- a/tests/Support/StaffOrderInventory.php
++++ b/tests/Support/StaffOrderInventory.php
+@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\Deliveryman\DeliveryManCashCollectController;
+ use App\Http\Controllers\Admin\Deliveryman\DeliveryManController;
+ use App\Http\Controllers\Admin\Deliveryman\DeliverymanWithdrawController;
+ use App\Http\Controllers\Admin\ExpenseTransactionReportController;
++use App\Http\Controllers\Admin\Fulfillment\CarrierStockController;
+ use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
+ use App\Http\Controllers\Admin\Marketplace\FulfillmentController;
+ use App\Http\Controllers\Admin\Marketplace\PurchaseOrderController;
+@@ -187,6 +188,10 @@ final class StaffOrderInventory
+             'class' => self::NOT_NEEDED, 'slice' => null,
+             'reason' => 'Counts the order lines of a product the employee works with: the lines of their own products, narrowed by the product scope of slice 1. It lists no order.',
+         ],
++        CarrierStockController::class => [
++            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
++            'reason' => 'Reads the lines of the orders whose parcels are promised from a place of one carrier ACCOUNT, to count what is free there. Every action is judged by the account the page is for: `carrier_desk` in StaffIntegrationRoutes, which refuses the platform-wide account to anybody who is restricted.',
++        ],
+         TorodMatchingController::class => [
+             'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+             'reason' => 'The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the ACCOUNT the page is for, like the list they are about: every one of its thirteen actions is `carrier_account` in StaffIntegrationRoutes.',
+diff --git a/tests/Support/StaffProductInventory.php b/tests/Support/StaffProductInventory.php
+index 85732b1c..37094366 100644
+--- a/tests/Support/StaffProductInventory.php
++++ b/tests/Support/StaffProductInventory.php
+@@ -2,6 +2,8 @@
+ 
+ namespace Tests\Support;
+ 
++use App\Http\Controllers\Admin\Fulfillment\CarrierStockController;
++use App\Http\Controllers\Admin\Fulfillment\CarrierGoodsController;
+ use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
+ use App\Http\Controllers\Admin\AdvertisingController;
+ use App\Http\Controllers\Admin\CustomerMessagesController;
+@@ -267,6 +269,14 @@ final class StaffProductInventory
+             'class' => self::SCOPED, 'slice' => 'slice 6',
+             'reason' => 'A row of M5azn\'s own catalogue names the country of the ACCOUNT that lists it, and joins products with the QUERY BUILDER, so no scope reaches it. Settled by the account the page is for (`carrier_account` in StaffIntegrationRoutes, g:342): a country\'s own list belongs to that country\'s employees, and the platform-wide list, which holds the products of every country that has no account of its own, is refused to anybody who is restricted. Slice 6 had left it to whoever holds the default storefront\'s market.',
+         ],
++        CarrierGoodsController::class => [
++            'class' => self::SCOPED, 'slice' => 'slice 6',
++            'reason' => 'Our products beside the list of one carrier ACCOUNT. Every action is judged by the account the page is for: `carrier_desk` in StaffIntegrationRoutes, which refuses the platform-wide account to anybody who is restricted.',
++        ],
++        CarrierStockController::class => [
++            'class' => self::SCOPED, 'slice' => 'slice 6',
++            'reason' => 'The stock one carrier ACCOUNT holds of our products, place by place. Every action is judged by the account the page is for: `carrier_desk` in StaffIntegrationRoutes, which refuses the platform-wide account to anybody who is restricted.',
++        ],
+         TorodMatchingController::class => [
+             'class' => self::SCOPED, 'slice' => 'slice 6',
+             'reason' => 'The warehouse\'s items and the courier\'s cities are those of the ACCOUNT whose list they are in. Settled the same way as M5azn\'s, by the account the page is for: `carrier_account` for all thirteen actions, so the platform-wide list is refused to anybody who is restricted.',

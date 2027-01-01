@@ -34,6 +34,10 @@ git apply docs/commerce/oto-stock-money-join.patch
 
 Two more things are asked of that part: a link to `admin.fulfillment-providers.desk.places` with `['carrier' => 'oto', 'account' => $account->id]` on the page of an account, and reading the answer with `JSON_BIGINT_AS_STRING`, because `dcInvoiceNumber` can be longer than a whole number here and is then not shown.
 
+## Lists kept by hand
+
+Five guards are red on this branch because lists that only a person changes do not name the new tables and screens: the owners of the thirteen tables, the two staff inventories, the count of the integration registry (22 to 26) and the controllers that another registry narrows. The exact lines are in `docs/commerce/oto-stock-money-lists.patch`; with it applied those guards pass.
+
 ## Decided here, and easy to change
 
 1. Places live in the tables stock lives in already (`inventory_locations`, balances and reservations). Nothing sells from them and no channel is shown them.
