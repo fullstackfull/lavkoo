@@ -41,6 +41,8 @@ final class PaymobConnector implements PaymentConnector
 
     private const KEPT_ORDER = 'paymob_order';
 
+    private const KEPT_INTENTION = 'paymob_intention';
+
     private const CURRENCIES = ['EGP', 'SAR', 'AED', 'USD', 'EUR', 'GBP'];
 
     /** One number for each way to pay. The way without one is not shown. */
@@ -82,6 +84,7 @@ final class PaymobConnector implements PaymentConnector
             regions: PaymobRegion::hosts(),
             currencies: array_fill_keys(self::CURRENCIES, ['places' => self::PLACES, 'step' => 1]),
             referenceScope: 'merchant',
+            tellsOurReference: true,
             documentation: 'https://developers.paymob.com/paymob-docs',
             limit: 'paymob_needs_the_email_and_the_phone_of_the_customer',
         );
@@ -97,7 +100,7 @@ final class PaymobConnector implements PaymentConnector
     public function start(AccountInUse $account, Attempt $attempt, string $returnTo, string $notifyAt): ProviderAnswer
     {
         // Pressed twice, or tried again after an answer was lost: what was made is looked for and nothing is made beside it.
-        if ($attempt->state !== PaymentState::CREATED || $attempt->providerReference !== null) {
+        if (!in_array($attempt->state, [PaymentState::CREATED, PaymentState::SENT], true) || $attempt->providerReference !== null) {
             return $this->read(account: $account, attempt: $attempt);
         }
 
@@ -137,8 +140,9 @@ final class PaymobConnector implements PaymentConnector
                 'phone_number' => $purchase->phone,
             ],
             'special_reference' => $attempt->id,
-            'notification_url' => $notifyAt,
             'redirection_url' => $returnTo,
+            // Where the shop has no address for notifications none is named, and the one written in the dashboard of Paymob stands.
+            ...($notifyAt === '' ? [] : ['notification_url' => $notifyAt]),
         ]);
 
         return $this->startedBy(reply: $reply, account: $account, attempt: $attempt, region: $region, integrations: $integrations);
@@ -244,6 +248,8 @@ final class PaymobConnector implements PaymentConnector
 
         $said = ProviderReply::holding(fields: $body['obj']);
         $parent = $said->text('parent_transaction.id') ?: $said->text('parent_transaction');
+        $transaction = $parent !== '' ? $parent : $said->text('id');
+        $ours = self::ourReferenceIn(said: $said);
 
         return new Notice(
             event: match (true) {
@@ -253,8 +259,10 @@ final class PaymobConnector implements PaymentConnector
             },
             // One transaction is told of again when something becomes of it, so what is signed names the event and the number alone does not.
             eventId: hash('sha256', (string) PaymobSignature::signedTextOf(message: $notification)),
-            providerReference: ($parent !== '' ? $parent : $said->text('id')) ?: null,
-            ourReference: self::ourReferenceIn(said: $said),
+            // Our reference alone where there is one: it finds the attempt, and Paymob then says which transaction paid it. The number in the notice may be
+            // of a try that was declined, and is not proved to belong to the reference beside it.
+            providerReference: $ours === null && $transaction !== '' ? $transaction : null,
+            ourReference: $ours,
             refundReference: $parent !== '' && $said->flag('is_refund') === true ? $said->text('id') : null,
         );
     }
@@ -344,13 +352,13 @@ final class PaymobConnector implements PaymentConnector
         $unfit = $this->whatDoesNotFitIn(shown: $reply->field('payment_methods'), integrations: $integrations, account: $account, currency: $attempt->route->currency);
 
         return $unfit !== null
-            ? new ProviderAnswer(state: PaymentState::FAILED, reference: $reply->text('id') ?: null, said: $unfit)
+            ? new ProviderAnswer(state: PaymentState::FAILED, said: $unfit)
             : new ProviderAnswer(
+                // No reference yet: one intention may see several tries, and the payment is the one that took the money.
                 state: PaymentState::WAITING,
-                reference: $reply->text('id') ?: null,
                 ourReference: $attempt->id,
                 redirectTo: $region->checkout(publicKey: (string) $account->secret('public_key'), clientSecret: $clientSecret),
-                keep: array_filter([self::KEPT_ORDER => $reply->text('intention_order_id')]),
+                keep: array_filter([self::KEPT_INTENTION => $reply->text('id'), self::KEPT_ORDER => $reply->text('intention_order_id')]),
             );
     }
 
@@ -399,10 +407,16 @@ final class PaymobConnector implements PaymentConnector
 
         return new ProviderAnswer(
             state: $doubt === null ? $state : PaymentState::IN_REVIEW,
-            reference: $said->text('id') ?: null,
+            // Named only where the money was taken: a try that was declined, and the hold before a capture, have numbers of their own.
+            reference: $doubt !== null || $state === PaymentState::COLLECTED ? ($said->text('id') ?: null) : null,
             units: $said->whole('amount_cents'),
             currency: strtoupper($said->text('currency')) ?: null,
             externalMerchant: $said->text('profile_id') ?: null,
+            environment: match ($said->flag('is_live')) {
+                true => 'live',
+                false => 'test',
+                null => null,
+            },
             ourReference: $ours ?? $attempt->id,
             said: $doubt,
             keep: array_filter([

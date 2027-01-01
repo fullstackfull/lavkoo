@@ -23,7 +23,7 @@ trait PaysLocally
         return new Attempt(
             id: (string) Str::uuid(),
             paymentRequestId: $paymentRequestId ?? (string) Str::uuid(),
-            orderGroupId: 1001,
+            orderGroupId: '1001',
             route: new FrozenRoute(
                 market: $market,
                 company: 1,
