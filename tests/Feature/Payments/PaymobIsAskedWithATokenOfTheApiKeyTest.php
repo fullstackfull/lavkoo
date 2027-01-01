@@ -60,13 +60,13 @@ class PaymobIsAskedWithATokenOfTheApiKeyTest extends TestCase
         ], $this->asked);
     }
 
-    public function test_without_a_token_nothing_is_asked_and_nothing_is_known(): void
+    public function test_an_api_key_paymob_gives_no_token_for_changes_nothing(): void
     {
         $this->thePlatformHasTheApiKey();
         $this->givesAToken = false;
 
-        $this->assertFalse($this->transaction(account: null));
-        $this->assertCount(1, $this->asked);
+        $this->assertTrue($this->transaction(account: null));
+        $this->assertSame(['ksa.paymob.com/api/acceptance/transactions/7', 'Token platform-secret-key', null], $this->asked[1]);
     }
 
     /** @return array<string, array{array<string, string>, string}> */

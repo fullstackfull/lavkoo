@@ -261,13 +261,16 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
 
     /**
      * How this shop says who it is. Paymob's questions about a transaction are asked with a token made from the API key ("Transaction inquiry",
-     * 28 June 2026, read 31 December 2026). A shop that has written no API key is asked for as before, with its secret key.
+     * 28 June 2026, read 31 December 2026). A shop that has written no API key, or one Paymob gives no token for, is asked for as before, with its secret key:
+     * settings of an earlier form may still hold an API key that is long out of use.
      */
     private function identity(?PaymentGatewayAccount $account): ?string
     {
         $apiKey = $this->key(account: $account, name: 'api_key');
+        $secretKey = $this->key(account: $account, name: 'secret_key');
+        $asBefore = $secretKey === null ? null : 'Token ' . $secretKey;
         if ($apiKey === null) {
-            return 'Token ' . $this->key(account: $account, name: 'secret_key');
+            return $asBefore;
         }
 
         $response = $this->http()->post($this->host() . self::TOKEN_PATH, ['api_key' => $apiKey]);
@@ -275,7 +278,7 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
         if (!is_string($token) || $token === '') {
             Log::warning('paymob.inquiry_was_given_no_token', ['account' => $account?->id, 'status' => $response->status()]);
 
-            return null;
+            return $asBefore;
         }
 
         return 'Bearer ' . $token;
