@@ -147,7 +147,7 @@ final class FakeOdooBooks extends FakeOdooApp
             'account.move.reversal' => ['date' => $this->db->today(), 'move_ids' => array_values((array) $env->says('active_ids', [])), 'company_id' => $env->company()],
             'account.bank.statement.line' => ['date' => $this->db->today(), 'journal_id' => $this->journal($env->company(), 'bank')],
             'account.tax' => ['active' => true, 'amount_type' => 'percent', 'type_tax_use' => 'sale', 'company_id' => $env->company(), 'country_id' => $this->db->value('res.company', $env->company(), 'country_id'), 'tax_group_id' => $this->db->first('account.tax.group', ['company_id' => $env->company()]) ?? false],
-            'account.journal' => ['active' => true, 'company_id' => $env->company()],
+            'account.journal' => $this->journalDefaults($env, $values),
             'account.account' => ['active' => true, 'reconcile' => in_array($values['account_type'] ?? '', ['asset_receivable', 'liability_payable'], true)] + ($this->major() < 18 ? ['company_id' => $env->company()] : ['company_ids' => [$env->company()]]),
             'account.analytic.account' => ['company_id' => $env->company()],
             'account.analytic.line' => ['date' => $this->db->today(), 'company_id' => $env->company()],
@@ -205,6 +205,46 @@ final class FakeOdooBooks extends FakeOdooApp
         }
 
         return $this->db->value('account.journal', $move['journal_id'], 'default_account_id') ?: $this->account($move['company_id'], $isSale ? '400000' : '600000');
+    }
+
+    /** A bank or a till gets an account of its own, of the next free number and its own name, and waits on the account the company keeps for that. */
+    private function journalDefaults(FakeOdooEnv $env, array $values): array
+    {
+        $company = (int) ($values['company_id'] ?? $env->company());
+        $type = $values['type'] ?? false;
+        $found = ['active' => true, 'company_id' => $company];
+        $isMoney = in_array($type, ['bank', 'cash'], true);
+        if (!isset($values['code'])) {
+            $found['code'] = $isMoney ? $this->nextCodeOfAJournal($type === 'bank' ? 'BNK' : 'CSH', $company) : throw new FakeOdooDoesNotKnow('A journal that is no bank and no till and is made without a code is not simulated: 19.0 names it, the releases before refuse it.');
+        }
+        if (!$isMoney) {
+            return $found + ['suspense_account_id' => false] + (isset($values['default_account_id']) ? [] : ['default_account_id' => match ($type) {
+                'sale' => $this->account($company, '400000'),
+                'purchase' => $this->account($company, '600000'),
+                default => false,
+            }]);
+        }
+
+        return $found
+            + (isset($values['suspense_account_id']) ? [] : ['suspense_account_id' => $this->account($company, '101402')])
+            + (isset($values['default_account_id']) ? [] : ['default_account_id' => $this->db->create($env->asRoot()->in($company), 'account.account', [
+                'code' => $this->nextCodeOfAnAccount($type === 'bank' ? '1014' : '1015', $company), 'name' => $values['name'] ?? $found['code'] ?? $values['code'], 'account_type' => 'asset_cash',
+            ])]);
+    }
+
+    private function nextCodeOfAJournal(string $prefix, int $company): string
+    {
+        for ($number = 1; $this->db->first('account.journal', ['code' => $prefix . $number, 'company_id' => $company]) !== null; $number++);
+
+        return $prefix . $number;
+    }
+
+    private function nextCodeOfAnAccount(string $prefix, int $company): string
+    {
+        $isTaken = fn (string $code): bool => $this->db->first('account.account', fn (array $row): bool => $row['code'] === $code && $this->isOfCompany($row, $company)) !== null;
+        for ($number = 1; $isTaken(sprintf('%s%02d', $prefix, $number)); $number++);
+
+        return sprintf('%s%02d', $prefix, $number);
     }
 
     // ---- documents: made, changed, deleted -------------------------------------------------------------------------

@@ -315,4 +315,27 @@ class MoneyInOdooTest extends TestCase
         $this->expectExceptionMessage('without specifying a foreign currency');
         $read(['amount_currency' => 5]);
     }
+
+    #[DataProvider('releasesAtHand')]
+    public function test_a_journal_that_names_no_account_gets_one_and_a_bank_takes_lines_at_once(string $release): void
+    {
+        $this->stand($release);
+        $made = function (string $type): array {
+            $row = ['name' => "{$this->mark} {$type}", 'type' => $type, 'code' => strtoupper(bin2hex(random_bytes(2))), 'company_id' => $this->here['companies']['north']];
+
+            return $this->books->one('account.journal', $this->books->create('account.journal', $row), ['default_account_id', 'suspense_account_id', 'active']);
+        };
+        $account = fn (array $journal): array => $this->books->one('account.account', $journal['default_account_id'][0], ['code', 'name', 'account_type']);
+        ['code' => $first, 'name' => $name, 'account_type' => $type] = $account($bank = $made('bank'));
+        $this->assertSame(["{$this->mark} bank", 'asset_cash', '1014', true], [$name, $type, substr($first, 0, 4), $bank['active']]);
+        $this->assertSame((string) ((int) $first + 1), $account($made('bank'))['code'], 'each has an account of its own');
+        $till = $made('cash');
+        $this->assertSame(["{$this->mark} cash", 'asset_cash', '1015'], [$account($till)['name'], $account($till)['account_type'], substr($account($till)['code'], 0, 4)]);
+        $this->assertSame($bank['suspense_account_id'], $till['suspense_account_id']);
+        $this->assertSame(['400000', '600000', false, false], [$account($made('sale'))['code'], $account($made('purchase'))['code'], $made('general')['default_account_id'], $made('sale')['suspense_account_id']]);
+
+        $line = $this->books->create('account.bank.statement.line', ['journal_id' => $bank['id'], 'date' => '2027-01-12', 'amount' => 720.12, 'payment_ref' => 'PAY-1']);
+        $read = $this->shop->one('account.bank.statement.line', $line, ['amount', 'amount_residual', 'state']);
+        $this->assertEquals([720.12, -720.12, 'posted'], [$read['amount'], $read['amount_residual'], $read['state']]);
+    }
 }

@@ -89,7 +89,7 @@ The answers in full: [19.0](19.0.md) · [18.0](18.0.md) · [17.0](17.0.md).
 42. An invoice that names the order only in `invoice_origin` is not an invoice of the order. Posted or not, the order stays `to invoice` with no invoice, and "Create invoice" makes a second one over the full amount, on all three releases. Each line of the invoice names its line of the sale in `sale_line_ids`, and a line that is not tied holds the invoice back.
 
 **The bank**
-43. The narrow user reads the lines of a bank statement and may not enter any. `amount` is in the currency of the bank and `amount_currency` in `foreign_currency_id`; without a foreign currency it is 0 and not the amount. `amount_residual` is in the foreign currency where there is one. The currency of the bank given as the foreign one is dropped together with its amount. The same on all three releases.
+43. The narrow user reads the lines of a bank statement and may not enter any. `amount` is in the currency of the bank and `amount_currency` in `foreign_currency_id`; without a foreign currency it is 0 and not the amount. `amount_residual` is in the foreign currency where there is one. The currency of the bank given as the foreign one is dropped together with its amount. A bank or cash journal made without accounts gets a cash account of its own, of the next free number and its own name, and the suspense account of the company. The same on all three releases.
 
 From 18.0 on a new company has no warehouse until somebody makes one.
 
