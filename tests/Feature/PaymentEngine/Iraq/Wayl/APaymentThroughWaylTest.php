@@ -12,6 +12,7 @@ use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Engine\StartsAPayment;
 use App\Services\Payments\Iraq\Wayl\WaylConnector;
+use App\Services\Payments\Iraq\Wayl\WaylPaidWith;
 use Carbon\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Payments\FakeConnector;
@@ -44,12 +45,13 @@ final class APaymentThroughWaylTest extends WaylTestCase
     public function test_the_way_is_empty_until_wayl_says_it_and_stands_beside_the_gateway(): void
     {
         $attempt = $this->started($this->aPayment());
-        $this->assertArrayNotHasKey(WaylConnector::PAID_WITH, $attempt->kept);
+        $this->assertArrayNotHasKey(WaylPaidWith::SAID, $attempt->kept);
 
         $this->provider->pay($attempt->id, with: 'ZainCash');
         $this->comesBack($attempt);
         $row = $this->rowOf($attempt);
-        $this->assertSame(['wayl', 'ZainCash'], [$row->gateway, $row->kept[WaylConnector::PAID_WITH]]);
+        $this->assertSame(['wayl', 'ZainCash', 'mobile_wallet', 'zaincash'], [$row->gateway, $row->kept[WaylPaidWith::SAID], $row->kept['paid_way'], $row->kept['paid_programme']]);
+        $this->assertSame([WaylPaidWith::SAID => 'SomeNewBank'], WaylPaidWith::of(said: 'SomeNewBank'));
     }
 
     public function test_money_of_fib_inside_wayl_is_of_wayl_in_payment_settlement_and_refund(): void
@@ -58,7 +60,7 @@ final class APaymentThroughWaylTest extends WaylTestCase
         $paid = $this->paid(with: 'FIB');
         $refund = $this->giveBack($paid, '25000', 'one');
 
-        $this->assertSame([$this->account->id, 'wayl', 'FIB'], [$this->rowOf($paid)->account_id, $paid->route->gateway, $paid->kept[WaylConnector::PAID_WITH]]);
+        $this->assertSame([$this->account->id, 'wayl', 'FIB'], [$this->rowOf($paid)->account_id, $paid->route->gateway, $paid->kept[WaylPaidWith::SAID]]);
         $this->assertSame(0, PaymentAttempt::query()->where('account_id', $direct->id)->count());
         $this->assertSame(1, PaymentAttempt::query()->count());
         foreach (['start', 'read', 'refund'] as $call) {

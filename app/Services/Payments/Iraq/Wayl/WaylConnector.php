@@ -37,9 +37,6 @@ final class WaylConnector implements PaymentConnector, EndsWhatWaits
 {
     public const KEY = 'wayl';
 
-    /** Kept with the attempt: what the customer really paid with, empty until Wayl says so. */
-    public const PAID_WITH = 'wayl_paid_with';
-
     public function __construct(private readonly WaylClient $wayl, private readonly GivesBackThroughWayl $refunds)
     {
     }
@@ -233,7 +230,7 @@ final class WaylConnector implements PaymentConnector, EndsWhatWaits
             currency: $link->text('currency') ?: null,
             ourReference: $attempt->id,
             said: $call . '_' . substr(Str::slug($status, '_'), 0, 40),
-            keep: array_filter([self::PAID_WITH => substr($link->text('paymentMethod'), 0, 60)]),
+            keep: WaylPaidWith::of(said: $link->text('paymentMethod')),
         );
     }
 
