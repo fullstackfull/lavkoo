@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Fulfillment\Aramex;
 
+use App\Enums\Fulfillment\CarrierOperation;
+use App\Enums\Fulfillment\CarrierRole;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Models\DirectParcel;
 use App\Models\DirectPickup;
@@ -12,7 +14,6 @@ use App\Services\Fulfillment\Providers\Aramex\AramexPlaces;
 use App\Services\Fulfillment\Providers\Aramex\AramexReturns;
 use App\Services\Fulfillment\Providers\Aramex\AramexStatements;
 use App\Services\Fulfillment\Providers\Aramex\AramexSweep;
-use App\Services\Fulfillment\Providers\Aramex\AramexSwitch;
 use App\Services\Fulfillment\Providers\Direct\DirectFileDesk;
 use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
 use App\Services\Fulfillment\Providers\Direct\SheetsOfACarrier;
@@ -137,7 +138,7 @@ class WhatFollowsAShipmentOfAramexTest extends AramexTestCase
         $this->assertSame('unpaid', $parcel->fulfillment->order->payment_status);
         $this->assertCount($calls, $this->aramex->calls);
 
-        $shut = $this->accountOf(open: [AramexSwitch::Tracking]);
+        $shut = $this->accountOf(open: [CarrierOperation::Track]);
         $this->assertThrows(fn () => app(AramexStatements::class)->look($shut, $path, 'statement.csv'), DirectRefusal::class);
         unlink($path);
     }
@@ -185,11 +186,9 @@ class WhatFollowsAShipmentOfAramexTest extends AramexTestCase
     public function test_one_number_in_two_accounts_is_two_shipments(): void
     {
         $this->accountThatSends();
-        $this->accountOf(country: 'AE', open: [AramexSwitch::Booking, AramexSwitch::Collecting, AramexSwitch::Tracking], settings: ['roads' => ['AE:EG', 'EG:EG'], 'pickup_places' => [
-            ['code' => 'MAIN', 'is_used' => true, 'contact' => 'Store', 'phone' => '01000000000', 'line1' => 'Zone 1', 'city' => 'Cairo', 'country' => 'EG'],
-        ]], number: '20002');
         $one = $this->parcelOf($this->orderOf([1 => [1, 400.0]]));
-        $other = $this->parcelOf($this->orderOf([2 => [1, 400.0]], 101), accountCountry: 'AE');
+        $this->accountOf(open: [CarrierOperation::BookParcel, CarrierRole::CashAtTheDoor, CarrierOperation::Track], number: '20002');
+        $other = $this->parcelOf($this->orderOf([2 => [1, 400.0]], 101));
         $this->release($one);
         $this->release($other);
 
@@ -205,7 +204,7 @@ class WhatFollowsAShipmentOfAramexTest extends AramexTestCase
     public function test_each_role_is_opened_by_itself(): void
     {
         $order = $this->orderOf([1 => [1, 400.0]], overrides: ['payment_status' => 'paid', 'payment_method' => 'card']);
-        $this->accountOf(open: [AramexSwitch::Booking]);
+        $this->accountOf(open: [CarrierOperation::BookParcel]);
         $parcel = $this->parcelOf($order);
         $this->release($parcel);
         $this->assertSame('44000000001', $parcel->waybill_number);
@@ -213,14 +212,14 @@ class WhatFollowsAShipmentOfAramexTest extends AramexTestCase
         $this->assertSame(0, $this->aramex->callsTo('TrackShipments'), 'delivery only');
 
         $kept = $this->aramex->shipments('20001');
-        $this->accountOf(open: [AramexSwitch::Tracking], facts: ['shipments' => $kept]);
+        $this->accountOf(open: [CarrierOperation::Track], facts: ['shipments' => $kept]);
         $this->travel(1)->hours();
         $this->aramex->step('20001', '44000000001', 'SIM-DONE', now()->subMinutes(5)->format('Y-m-d\TH:i:s'));
         $this->poll();
         $this->assertSame(FulfillmentStatus::Delivered, $this->shipmentOf($parcel)->status);
         $this->assertThrows(fn () => $this->parcelOf($this->orderOf([2 => [1, 400.0]], 101)), DirectRefusal::class);
 
-        $this->accountOf(open: [AramexSwitch::Returning], facts: ['next' => 44000000009]);
+        $this->accountOf(open: [CarrierOperation::BookReturn], facts: ['next' => 44000000009]);
         $this->assertTrue(app(AramexReturns::class)->book($this->parcelOf($order, returns: $parcel->provider_fulfillment_id))->isAccepted());
         $this->assertThrows(fn () => $this->parcelOf($this->orderOf([3 => [1, 400.0]], 102)), DirectRefusal::class);
     }

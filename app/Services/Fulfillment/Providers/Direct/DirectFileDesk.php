@@ -118,7 +118,7 @@ class DirectFileDesk
             return $parcel !== null;
         }
         if ($kind === self::WAYBILLS) {
-            if ($parcel->waybill_number !== null || !$this->tracker->linkProviderReference($parcel->provider_fulfillment_id, $row->waybill_number, $row->waybill_number, 'by_hand')) {
+            if ($parcel->waybill_number !== null || !$this->tracker->linkProviderReference($parcel->provider_fulfillment_id, $parcel->reference, $row->waybill_number, 'by_hand')) {
                 return false;
             }
             $parcel->update(['waybill_number' => $row->waybill_number, 'number_state' => DirectParcel::MADE, 'booking_state' => DirectParcel::MADE]);

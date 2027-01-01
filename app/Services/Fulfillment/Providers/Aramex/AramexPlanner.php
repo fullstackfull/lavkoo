@@ -2,6 +2,9 @@
 
 namespace App\Services\Fulfillment\Providers\Aramex;
 
+use App\Enums\Fulfillment\CarrierOperation;
+use App\Enums\Fulfillment\CarrierRole;
+use App\Enums\Fulfillment\OperationMode;
 use App\Enums\Geography\PlaceService;
 use App\Models\DirectParcel;
 use App\Services\Fulfillment\Providers\Direct\DirectPlan;
@@ -20,11 +23,9 @@ class AramexPlanner implements PlansForACarrier
     ) {
     }
 
-    public function account(string $country): ProviderConfig
+    public function account(int $id): ProviderConfig
     {
-        $account = AramexAccount::ofCountry($country)->config;
-
-        return $account->accountId === null ? throw DirectRefusal::because('provider_account_missing') : $account;
+        return AramexAccount::numbered($id)->config;
     }
 
     /** @return array<string, mixed> */
@@ -40,12 +41,16 @@ class AramexPlanner implements PlansForACarrier
         }
         $ours = strtoupper((string) ($place['country'] ?? ''));
         [$from, $to] = $plan->isReturn() ? [$plan->country, $ours] : [$ours, $plan->country];
-        if ($ours === '' || !$account->opensTheRoad($from, $to)) {
+        if ($ours === '' || !$account->road($from, $to)->isOpen) {
             throw DirectRefusal::because('direct_this_road_is_closed', "{$from} > {$to}");
         }
         if ($from !== $to && $cash > 0) {
             throw DirectRefusal::because('direct_no_cash_across_a_border');
         }
+        if ($cash > 0 && !$account->road($from, $to)->takesCash) {
+            throw DirectRefusal::because('direct_cash_is_closed');
+        }
+        $plan->isReturn() || $account->mustBeInRole(CarrierRole::ofDelivery($from, $to));
         if ($from !== $to && ($plan->request->customsValue ?? 0) <= 0) {
             throw DirectRefusal::because('direct_customs_facts_are_missing');
         }
@@ -75,10 +80,14 @@ class AramexPlanner implements PlansForACarrier
 
     private function refuseWhatIsShut(AramexAccount $account, DirectPlan $plan, float $cash): void
     {
-        if (!$account->isOpen($plan->isReturn() ? AramexSwitch::Returning : AramexSwitch::Booking)) {
+        $account->mustTakeBookings();
+        if ($account->modeOf($plan->isReturn() ? CarrierOperation::BookReturn : CarrierOperation::BookParcel) === OperationMode::Closed) {
             throw DirectRefusal::because('direct_this_ability_is_closed');
         }
-        if ($cash > 0 && !$account->isOpen(AramexSwitch::Collecting)) {
+        if ($plan->isReturn()) {
+            $account->mustBeInRole(CarrierRole::Returning);
+        }
+        if ($cash > 0 && !$account->isInRole(CarrierRole::CashAtTheDoor)) {
             throw DirectRefusal::because('direct_cash_is_closed');
         }
         $missing = $account->missingForAShipment(withCash: $cash > 0, isMeasured: $plan->request->lengthCm !== null);
@@ -103,7 +112,7 @@ class AramexPlanner implements PlansForACarrier
         if ($this->places->serviceAt($account, $theirs) === PlaceService::NotServed) {
             throw DirectRefusal::because('direct_carrier_does_not_come_there');
         }
-        if (!$account->isOpen(AramexSwitch::Pricing)) {
+        if (!$account->lets(CarrierOperation::ReadPrices)) {
             return [];
         }
         $cash = $plan->money->codAmount;

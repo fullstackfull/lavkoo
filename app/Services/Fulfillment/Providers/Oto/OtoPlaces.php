@@ -10,7 +10,10 @@ use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Geography\Contracts\ListsPlacesOfACarrier;
 use App\Services\Geography\Contracts\ResolvesPlacesForCarriers;
+use App\Services\Geography\Data\CarrierPlace;
 use App\Services\Geography\Data\CarrierScope;
+use App\Services\Geography\Directory\DirectorySchema;
+use App\Services\Geography\Directory\StandingLists;
 use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -107,7 +110,14 @@ class OtoPlaces implements ListsPlacesOfACarrier
             return $this->destination($this->kept($account, $country)->where('identity', $chosen)->first());
         }
 
-        return $this->linked($account, $address, $country) ?? $this->destination($this->sameWords($account, $address, $country));
+        $place = $this->linked($account, $address, $country);
+        if ($place?->service === PlaceService::NotServed) {
+            return null;
+        }
+
+        return isset($place?->fields['city'])
+            ? new OtoDestination(country: $country, cityWord: $place->fields['city'], stateWord: $place->fields['state'] ?? null)
+            : $this->destination($this->sameWords($account, $address, $country));
     }
 
     /** Cities a person may mean by a word, for them to choose from. None is chosen for them. @param list<int> $accountIds @return Collection<int, OtoPlace> */
@@ -202,19 +212,30 @@ class OtoPlaces implements ListsPlacesOfACarrier
         return null;
     }
 
-    private function linked(ProviderConfig $account, array $address, string $country): ?OtoDestination
+    /** What the centre of the links answers for the place of an address, or null where it has nothing to say. */
+    private function linked(ProviderConfig $account, array $address, string $country): ?CarrierPlace
     {
-        $placeId = (int) ($address['place_id'] ?? 0);
-        if ($placeId <= 0 || !app()->bound(ResolvesPlacesForCarriers::class)) {
+        $cityId = $this->cityOf($address, $country);
+        if ($cityId === null || !app()->bound(ResolvesPlacesForCarriers::class)) {
             return null;
         }
-        $place = app(ResolvesPlacesForCarriers::class)->resolve(
-            new CarrierScope(carrier: OtoAccounts::CODE, accountId: (int) $account->accountId, environment: $account->string('environment'), country: $country),
-            $placeId,
-        );
 
-        return $place->service === PlaceService::NotServed || !isset($place->fields['city']) ? null
-            : new OtoDestination(country: $country, cityWord: $place->fields['city'], stateWord: $place->fields['state'] ?? null);
+        return app(ResolvesPlacesForCarriers::class)->resolve(
+            new CarrierScope(carrier: OtoAccounts::CODE, accountId: (int) $account->accountId, environment: $account->string('environment'), country: $country),
+            $cityId,
+        );
+    }
+
+    /** The number a link is made to: of `address_cities`. An address of the directory names a place of the directory, and the city it stands for is asked there. */
+    private function cityOf(array $address, string $country): ?int
+    {
+        $cityId = (int) ($address['city_id'] ?? 0);
+        if ($cityId > 0) {
+            return $cityId;
+        }
+        $placeId = (int) ($address['geo_place_id'] ?? $address['place_id'] ?? 0);
+
+        return $placeId > 0 && DirectorySchema::isThere() ? app(StandingLists::class)->numbersOf(country: $country, placeId: $placeId)['city_id'] : null;
     }
 
     /** The one listed city with exactly these words. Two of one name are told apart by their state or not at all. */

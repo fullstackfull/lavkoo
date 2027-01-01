@@ -2,6 +2,8 @@
 
 namespace App\Services\Fulfillment\Providers\Aramex;
 
+use App\Enums\Fulfillment\CarrierOperation;
+use App\Enums\Fulfillment\CarrierRole;
 use App\Models\DirectParcel;
 use App\Models\DirectPickup;
 use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
@@ -23,13 +25,14 @@ class AramexPickups
 
     /**
      * @param Collection<int, DirectParcel> $parcels
+     * @param bool $isApproved a person said yes to this very visit
      * @throws DirectRefusal
      */
-    public function ask(AramexAccount $account, string $placeCode, Collection $parcels, CarbonInterface $readyAt, CarbonInterface $latestAt, CarbonInterface $closesAt, ?int $madeBy = null): DirectPickup
+    public function ask(AramexAccount $account, string $placeCode, Collection $parcels, CarbonInterface $readyAt, CarbonInterface $latestAt, CarbonInterface $closesAt, ?int $madeBy = null, bool $isApproved = false): DirectPickup
     {
-        if (!$account->isOpen(AramexSwitch::Pickup)) {
-            throw DirectRefusal::because('direct_this_ability_is_closed');
-        }
+        $account->mustLet(CarrierOperation::AskPickup, $isApproved);
+        $account->mustBeInRole(CarrierRole::Pickup);
+        $account->mustTakeBookings();
         $place = $account->place($placeCode) ?? throw DirectRefusal::because('direct_this_place_is_not_used');
         $missing = array_values(array_filter(['pickup_package_type', 'weight_unit', 'volume_unit'], static fn (string $term): bool => $account->term($term) === null));
         if ($missing !== []) {
@@ -82,8 +85,9 @@ class AramexPickups
     }
 
     /** @throws DirectRefusal where there is nothing that could be called off */
-    public function callOff(DirectPickup $pickup, AramexAccount $account, string $why): DirectPickup
+    public function callOff(DirectPickup $pickup, AramexAccount $account, string $why, bool $isApproved = false): DirectPickup
     {
+        $account->mustLet(CarrierOperation::CancelPickup, $isApproved);
         if ($pickup->state !== DirectParcel::MADE || $pickup->carrier_guid === null || $pickup->cancel_state === DirectParcel::MADE) {
             throw DirectRefusal::because('direct_this_visit_cannot_be_called_off');
         }

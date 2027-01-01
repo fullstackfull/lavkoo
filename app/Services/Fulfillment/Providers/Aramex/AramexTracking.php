@@ -2,6 +2,8 @@
 
 namespace App\Services\Fulfillment\Providers\Aramex;
 
+use App\Enums\Fulfillment\CarrierOperation;
+use App\Enums\Fulfillment\CarrierRole;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Models\DirectParcel;
 use App\Services\Fulfillment\Support\AppTime;
@@ -23,7 +25,7 @@ class AramexTracking
     /** @return string|null the code of the newest step, null where there is none to tell */
     public function read(DirectParcel $parcel, AramexAccount $account): ?string
     {
-        if ($parcel->waybill_number === null || !$account->isOpen(AramexSwitch::Tracking)) {
+        if ($parcel->waybill_number === null || !$account->lets(CarrierOperation::Track) || !$account->isInRole(CarrierRole::Tracking)) {
             return null;
         }
         $answer = $this->client->ask($account, AramexOperation::Track, AramexBooking::trackingOf($parcel->waybill_number), $parcel->reference, $parcel->provider_fulfillment_id);

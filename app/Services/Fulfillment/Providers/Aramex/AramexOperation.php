@@ -40,19 +40,4 @@ enum AramexOperation: string
             self::CancelPickup => ['Shipping', 'CancelPickup', 'PickupCancelationRequest'],
         };
     }
-
-    /** The switches any one of which lets it be asked. @return list<AramexSwitch> */
-    public function switches(): array
-    {
-        return match ($this) {
-            self::States, self::Cities, self::IsServed => [AramexSwitch::Places],
-            self::Rate => [AramexSwitch::Pricing],
-            // A booking whose answer was lost is looked for with it, so it comes with the booking too.
-            self::Track => [AramexSwitch::Tracking, AramexSwitch::Booking, AramexSwitch::Returning],
-            self::IsDelivered => [AramexSwitch::Tracking],
-            self::TrackPickup, self::CreatePickup, self::CancelPickup => [AramexSwitch::Pickup],
-            self::ReserveNumber, self::CreateShipment => [AramexSwitch::Booking, AramexSwitch::Returning],
-            self::PrintLabel => [AramexSwitch::Printing],
-        };
-    }
 }

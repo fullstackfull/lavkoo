@@ -77,6 +77,7 @@ class OtoAccounts implements KeepsItsOwnAccounts
             enabled: $account->enabled,
             baseUrl: $account->environment->baseUrl(),
             settings: array_replace(self::defaults(), $settings, [
+                'name' => $account->name,
                 'environment' => $account->environment->value,
                 // What the dispatcher asks every carrier: for OTO a parcel goes out only where both its order and its shipment may be made.
                 'dispatch_enabled' => $settings['switches'][OtoSwitch::Ordering->value] && $settings['switches'][OtoSwitch::Booking->value],

@@ -35,7 +35,7 @@ class MylerzAdapter implements ProviderAdapter, ServesOneAccount
     /** Everything is shut. @return array<string, mixed> */
     public static function defaultSettings(): array
     {
-        return ['dispatch_enabled' => false, 'auto_dispatch' => false, 'dry_run' => true, 'cod_supported' => false, 'cod_verified' => false, 'switches' => [], 'roads' => [], 'pickup_places' => []];
+        return ['dispatch_enabled' => false, 'auto_dispatch' => false, 'dry_run' => true, 'cod_supported' => false, 'cod_verified' => false, 'pickup_places' => []];
     }
 
     public function forAccount(ProviderAccount $account): ProviderAdapter

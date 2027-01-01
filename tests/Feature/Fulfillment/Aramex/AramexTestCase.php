@@ -2,17 +2,17 @@
 
 namespace Tests\Feature\Fulfillment\Aramex;
 
+use App\Enums\Fulfillment\CarrierOperation;
+use App\Enums\Fulfillment\CarrierRole;
 use App\Enums\Geography\PlaceService;
 use App\Models\DirectParcel;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\FulfillmentRecovery;
 use App\Services\Fulfillment\FulfillmentSchema;
-use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
 use App\Services\Fulfillment\Providers\Aramex\AramexAccount;
 use App\Services\Fulfillment\Providers\Aramex\AramexPlanner;
-use App\Services\Fulfillment\Providers\Aramex\AramexSwitch;
 use App\Services\Fulfillment\Providers\Direct\DirectParcelRequest;
 use App\Services\Fulfillment\Providers\Direct\DirectParcels;
 use App\Services\Fulfillment\Providers\Direct\DirectSchema;
@@ -24,20 +24,27 @@ use App\Services\Geography\Data\CarrierScope;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Fulfillment\FulfillmentTestCase;
 use Tests\Support\Fulfillment\AramexSimulator;
+use Tests\Support\Fulfillment\OpensDirectAccounts;
 
 /** A shop with the tables of the direct carriers, and Aramex itself played by the simulator. No account, until a test opens one. */
 abstract class AramexTestCase extends FulfillmentTestCase
 {
+    use OpensDirectAccounts;
+
     protected AramexSimulator $aramex;
+
+    /** The one that was opened last. */
+    protected ?AramexAccount $account = null;
 
     protected function setUp(): void
     {
         parent::setUp();
         OtoSchema::flush();
         DirectSchema::flush();
-        foreach ([...glob(database_path('migrations/2026_12_23_100000_*.php')), ...glob(database_path('migrations/2027_02_22_100000_*.php')), ...glob(database_path('migrations/2027_09_04_*.php')), ...glob(database_path('migrations/2027_09_13_*.php'))] as $file) {
+        foreach ([...glob(database_path('migrations/2027_02_22_100000_*.php')), ...glob(database_path('migrations/2027_09_04_*.php'))] as $file) {
             (require $file)->up();
         }
+        $this->directTables();
         FulfillmentSchema::flush();
         $this->aramex = AramexSimulator::start();
         config(['gcc.storefronts.phone.EG' => ['country_code' => '20', 'national_length' => 10, 'trunk_zero' => true, 'pattern' => '/^1[0125]\d{8}$/'], 'fulfillment.currency' => 'EGP']);
@@ -61,27 +68,17 @@ abstract class AramexTestCase extends FulfillmentTestCase
         });
     }
 
-    /** @param list<AramexSwitch> $open @param array<string, mixed> $settings */
-    protected function accountOf(string $country = 'EG', array $open = [], array $settings = [], string $number = '20001', array $facts = []): AramexAccount
+    /** @param list<CarrierOperation|CarrierRole> $open @param array<string, mixed> $settings @param array<string, mixed> $facts of the account at Aramex */
+    protected function accountOf(array $open = [], array $settings = [], string $number = '20001', array $facts = [], array $roads = ['EG:EG']): AramexAccount
     {
         $this->aramex->account($number, $facts);
-        app(ProviderConnectionManager::class)->save(
-            provider: AramexAccount::identity(),
-            enabled: true,
-            baseUrl: AramexSimulator::TEST,
-            settings: $settings + [
-                'switches' => array_fill_keys(array_map(static fn (AramexSwitch $switch): string => $switch->value, $open), true),
-            ] + AramexSimulator::settings($country, $number),
-            secrets: AramexSimulator::SECRETS,
-            country: $country,
-        );
 
-        return AramexAccount::ofCountry($country);
+        return $this->account = $this->aramexAccount(open: $open, settings: $settings, number: $number, roads: $roads);
     }
 
-    protected function accountThatSends(array $settings = [], array $facts = []): AramexAccount
+    protected function accountThatSends(array $settings = [], array $facts = [], array $roads = ['EG:EG']): AramexAccount
     {
-        return $this->accountOf(open: array_values(array_filter(AramexSwitch::cases(), static fn (AramexSwitch $switch): bool => $switch !== AramexSwitch::International)), settings: $settings, facts: $facts);
+        return $this->accountOf(open: self::everythingOfAramex(), settings: $settings, facts: $facts, roads: $roads);
     }
 
     /** @param array<int, array{0: int, 1: float}> $lines quantity and total by product */
@@ -106,7 +103,7 @@ abstract class AramexTestCase extends FulfillmentTestCase
         $lineOf = DB::table('order_details')->where('order_id', $order->id)->pluck('id', 'product_id');
 
         return new DirectParcelRequest(...$more + [
-            'order' => $order, 'accountCountry' => 'EG', 'placeCode' => 'MAIN', 'units' => array_combine(array_map(static fn (int $productId): int => $lineOf[$productId], array_keys($units)), $units),
+            'order' => $order, 'accountId' => (int) $this->account?->config->accountId, 'placeCode' => 'MAIN', 'units' => array_combine(array_map(static fn (int $productId): int => $lineOf[$productId], array_keys($units)), $units),
         ]);
     }
 

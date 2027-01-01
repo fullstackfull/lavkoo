@@ -53,17 +53,17 @@ final class AramexSimulator
     private array $refused = [];
 
     /** What the shop writes in its account. The words only an agreement gives are the simulator's own, and no word of Aramex. @return array<string, mixed> */
-    public static function settings(string $country, string $number): array
+    public static function settings(string $number): array
     {
         return [
-            'account_number' => $number, 'account_entity' => 'CAI', 'account_country_code' => $country, 'dispatch_enabled' => true, 'auto_dispatch' => true, 'dry_run' => false,
+            'account_number' => $number, 'account_entity' => 'CAI', 'test_address' => self::TEST,
             'product_group' => 'SIM-DOM', 'product_type' => 'SIM-DAY', 'return_product_type' => 'SIM-BACK', 'payment_type' => 'SIM-P', 'weight_unit' => 'SIM-KG', 'length_unit' => 'SIM-CM',
             'volume_unit' => 'SIM-CM3', 'cash_service_code' => 'SIM-CASH', 'label_report_id' => 1, 'label_report_type' => 'SIM-URL', 'pickup_package_type' => 'SIM-BOX', 'volumetric_divisor' => 5000,
-            'roads' => ["{$country}:{$country}"], 'cod_supported' => true, 'cod_verified' => true,
+            'cod_supported' => true, 'cod_verified' => true,
             'status_map' => ['SIM-GOES' => 'in_transit', 'SIM-DOOR' => 'out_for_delivery', 'SIM-DONE' => 'delivered', 'SIM-BACK' => 'returned'],
             'pickup_places' => [
-                ['code' => 'MAIN', 'is_used' => true, 'contact' => 'Store', 'company' => 'Shop', 'phone' => '01000000000', 'line1' => 'Industrial zone 4', 'city' => 'Cairo', 'country' => $country],
-                ['code' => 'HALL', 'is_used' => true, 'packed_by_another' => true, 'contact' => 'Hall', 'phone' => '01000000001', 'line1' => 'Hall 2', 'city' => 'Cairo', 'country' => $country],
+                ['code' => 'MAIN', 'is_used' => true, 'contact' => 'Store', 'company' => 'Shop', 'phone' => '01000000000', 'line1' => 'Industrial zone 4', 'city' => 'Cairo', 'country' => 'EG'],
+                ['code' => 'HALL', 'is_used' => true, 'packed_by_another' => true, 'contact' => 'Hall', 'phone' => '01000000001', 'line1' => 'Hall 2', 'city' => 'Cairo', 'country' => 'EG'],
             ],
         ];
     }

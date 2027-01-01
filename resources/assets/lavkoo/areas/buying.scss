@@ -139,3 +139,8 @@ body.lk .lk-placed-window { justify-items: center; padding: 34px 26px 24px; .lk-
 
 // Who buys without an account sees that the door is open, before they write their address once more.
 body.lk .lk-addressed__door { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: -10px 0; color: var(--lk-muted-text); }
+
+// How it is brought, where the customer may choose.
+body.lk .lk-brought { display: grid; gap: 14px; min-width: 0; &[hidden] { display: none; } h2 { margin: 0; font-size: calc(20px * var(--lk-scale, 1)); } h3 { margin: 0; font-size: calc(16px * var(--lk-scale, 1)); } p { margin: 0; color: var(--lk-second-ink); font-size: calc(14.5px * var(--lk-scale, 1)); }
+  &__part { display: grid; gap: 10px; margin: 0; } &__time[hidden] { display: none; }
+  &__points { padding-inline: 16px; summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; } ul { display: grid; gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; } li { display: grid; line-height: 1.6; } small { color: var(--lk-second-ink); } } }

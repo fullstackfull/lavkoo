@@ -2,8 +2,8 @@
 
 namespace App\Services\Fulfillment\Providers\Aramex;
 
+use App\Enums\Fulfillment\CarrierOperation;
 use App\Enums\Geography\PlaceService;
-use App\Models\IntegrationSetting;
 use App\Services\Address\AddressSnapshot;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Geography\Contracts\ListsPlacesOfACarrier;
@@ -84,7 +84,7 @@ class AramexPlaces implements ListsPlacesOfACarrier
     /** Whether Aramex says it comes to this place with the service of this account. The kind of service it asks for is a number only Aramex gives. */
     public function serviceAt(AramexAccount $account, array $address): PlaceService
     {
-        if ($account->term('service_mode') === null || !$account->isOpen(AramexSwitch::Places)) {
+        if ($account->term('service_mode') === null || !$account->lets(CarrierOperation::ReadPlaces)) {
             return PlaceService::Unknown;
         }
         $answer = $this->client->ask($account, AramexOperation::IsServed, [
@@ -106,12 +106,9 @@ class AramexPlaces implements ListsPlacesOfACarrier
 
     private function accountOf(CarrierScope $scope): AramexAccount
     {
-        $country = (string) IntegrationSetting::where('provider', AramexAccount::CODE)->whereKey($scope->accountId)->value('country');
-        $account = AramexAccount::ofCountry($country);
+        $account = rescue(static fn (): AramexAccount => AramexAccount::numbered($scope->accountId), null, false);
 
-        return $account->config->accountId === $scope->accountId && $account->environment() === $scope->environment
-            ? $account
-            : throw new ProviderUnavailableException(translate('provider_account_missing'));
+        return $account?->environment() === $scope->environment ? $account : throw new ProviderUnavailableException(translate('provider_account_missing'));
     }
 
     /** @return list<array{Code: string, Name: string}> */

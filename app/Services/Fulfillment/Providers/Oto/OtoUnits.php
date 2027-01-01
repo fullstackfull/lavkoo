@@ -94,7 +94,7 @@ class OtoUnits
     }
 
     /** @param array<string, mixed> $product @return list<int> */
-    private static function categoriesOf(array $product): array
+    public static function categoriesOf(array $product): array
     {
         $listed = $product['category_ids'] ?? [];
         $listed = is_string($listed) ? (json_decode($listed, true) ?: []) : $listed;

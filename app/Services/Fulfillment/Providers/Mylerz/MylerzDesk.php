@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Providers\Mylerz;
 
+use App\Enums\Fulfillment\CarrierRole;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Models\DirectFile;
 use App\Models\DirectParcel;
@@ -38,7 +39,7 @@ class MylerzDesk
      */
     public function write(MylerzAccount $account, string $path): int
     {
-        if (!$account->isOpen(MylerzSwitch::FileForReview)) {
+        if (!$account->writesAFileForReview()) {
             throw DirectRefusal::because('direct_this_ability_is_closed');
         }
         $rows = $this->waiting($account)->map($this->rowOf(...))->values()->all();
@@ -49,23 +50,22 @@ class MylerzDesk
 
     public function look(MylerzAccount $account, string $kind, string $path, string $name, ?int $by = null): DirectFile
     {
-        $this->refuseWhatIsShut($account, $kind);
+        $account->mustBeInRole(self::roleOf($kind));
 
         return $this->files->look($account->config, $kind, $path, $name, $by);
     }
 
     public function take(MylerzAccount $account, DirectFile $file, ?int $by = null): int
     {
-        $this->refuseWhatIsShut($account, $file->kind);
+        $account->mustBeInRole(self::roleOf($file->kind));
 
         return $this->files->take($file, $account->config, $by);
     }
 
-    private function refuseWhatIsShut(MylerzAccount $account, string $kind): void
+    /** A waybill and a step tell where a parcel is; a statement tells of money. */
+    private static function roleOf(string $kind): CarrierRole
     {
-        if (!$account->isOpen($kind === DirectFileDesk::STATEMENT ? MylerzSwitch::ReadingStatements : MylerzSwitch::ReadingFiles)) {
-            throw DirectRefusal::because('direct_this_ability_is_closed');
-        }
+        return $kind === DirectFileDesk::STATEMENT ? CarrierRole::ReadingStatements : CarrierRole::Tracking;
     }
 
     /** @return list<string> */

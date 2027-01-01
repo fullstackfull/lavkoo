@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Providers\Aramex;
 
+use App\Enums\Fulfillment\CarrierOperation;
 use App\Models\DirectParcel;
 use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\Support\SoapBody;
@@ -61,7 +62,7 @@ class AramexBooking
         }
 
         // A shipment nobody has touched yet may show no step at all. A label printed for its number shows that it stands.
-        $label = $account->isOpen(AramexSwitch::Printing) && $account->term('label_report_id') !== null ? $this->label($parcel, $account) : null;
+        $label = $account->lets(CarrierOperation::ReadLabel) && $account->term('label_report_id') !== null ? $this->label($parcel, $account) : null;
 
         return $label !== null && $label->ok() && $label->text('ShipmentNumber') === $parcel->waybill_number
             ? $this->made($parcel, $parcel->waybill_number)
@@ -156,9 +157,13 @@ class AramexBooking
         return $this->accepted($parcel);
     }
 
+    /**
+     * The shipment is known by our own reference, which Aramex keeps as `Reference1`, and its waybill is its number of tracking: the engine lets one reference
+     * stand once for a company and a country, and two accounts in one country are each given their numbers from the beginning.
+     */
     private function accepted(DirectParcel $parcel): SubmissionResult
     {
-        return SubmissionResult::accepted(providerReference: $parcel->waybill_number, trackingNumber: $parcel->waybill_number, providerCost: $parcel->price);
+        return SubmissionResult::accepted(providerReference: $parcel->reference, trackingNumber: $parcel->waybill_number, providerCost: $parcel->price);
     }
 
     /** A price asked longer ago than the shop allows is asked anew before anything is bought. Less or the same is taken; more waits for somebody of the shop. */

@@ -74,7 +74,7 @@
                         @foreach ($countries as $country)<option value="{{ $country['name_en'] }}" @selected(old('country') === $country['name_en'])>{{ $country['name'] }}</option>@endforeach
                     </select>
                 </x-k.field>
-                @include('partials.address._unified-address-fields', ['ui' => 'bs5', 'idPrefix' => 'warehouse-place', 'countrySelector' => '#warehouse-country', 'placeOnly' => true, 'address' => ['region_id' => old('region_id'), 'city_id' => old('city_id')]])
+                @include('partials.address._unified-address-fields', ['ui' => 'bs5', 'idPrefix' => 'warehouse-place', 'countrySelector' => '#warehouse-country', 'placeOnly' => true, 'address' => ['country' => old('country'), 'region_id' => old('region_id'), 'city_id' => old('city_id'), 'geo_place_id' => old('place_id')]])
             @endif
             <x-k.field :label="translate('address')" for="warehouse-address" :error="$errors->first('address')">
                 <input type="text" name="address" id="warehouse-address" class="form-control" maxlength="512" value="{{ old('address') }}">

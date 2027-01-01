@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Providers\Mylerz;
 
+use App\Enums\Fulfillment\CarrierRole;
 use App\Models\DirectParcel;
 use App\Services\Address\AddressSnapshot;
 use App\Services\Fulfillment\Providers\Direct\DirectPlan;
@@ -16,11 +17,9 @@ use App\Services\Fulfillment\Support\ProviderConfig;
  */
 class MylerzPlanner implements PlansForACarrier
 {
-    public function account(string $country): ProviderConfig
+    public function account(int $id): ProviderConfig
     {
-        $account = MylerzAccount::ofCountry($country)->config;
-
-        return $account->accountId === null ? throw DirectRefusal::because('provider_account_missing') : $account;
+        return MylerzAccount::numbered($id)->config;
     }
 
     /** @return array<string, mixed> */
@@ -30,17 +29,23 @@ class MylerzPlanner implements PlansForACarrier
         if ($plan->isReturn()) {
             throw DirectRefusal::because('mylerz_returns_wait_for_the_contract');
         }
-        if (!$account->isOpen(MylerzSwitch::FileForReview)) {
+        $account->mustTakeBookings();
+        if (!$account->writesAFileForReview()) {
             throw DirectRefusal::because('direct_this_ability_is_closed');
         }
-        if ($plan->money->codAmount > 0 && !$account->isOpen(MylerzSwitch::Collecting)) {
+        if ($plan->money->codAmount > 0 && !$account->isInRole(CarrierRole::CashAtTheDoor)) {
             throw DirectRefusal::because('direct_cash_is_closed');
         }
         $place = $account->place($plan->request->placeCode) ?? throw DirectRefusal::because('direct_this_place_is_not_used');
         $from = strtoupper((string) ($place['country'] ?? ''));
-        if ($from === '' || !$account->opensTheRoad($from, $plan->country)) {
+        $road = $account->road($from, $plan->country);
+        if ($from !== $plan->country || !$road->isOpen) {
             throw DirectRefusal::because('direct_this_road_is_closed', "{$from} > {$plan->country}");
         }
+        if ($plan->money->codAmount > 0 && !$road->takesCash) {
+            throw DirectRefusal::because('direct_cash_is_closed');
+        }
+        $account->mustBeInRole(CarrierRole::DeliveryInside);
         $address = OtoOrderBody::addressOf($plan->request->order);
         $city = trim((string) (AddressSnapshot::cityName($address) ?? $address['city'] ?? ''));
 

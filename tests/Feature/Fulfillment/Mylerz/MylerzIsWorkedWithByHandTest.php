@@ -2,12 +2,17 @@
 
 namespace Tests\Feature\Fulfillment\Mylerz;
 
+use App\Enums\Fulfillment\CarrierOperation;
+use App\Enums\Fulfillment\CarrierRole;
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Enums\Fulfillment\OperationMode;
 use App\Models\DirectFile;
 use App\Models\DirectFileRow;
 use App\Models\DirectParcel;
 use App\Models\Order;
-use App\Services\Fulfillment\ProviderConnectionManager;
+use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
+use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
+use App\Services\Fulfillment\Decision\Data\NotAllowed;
 use App\Services\Fulfillment\ProviderRegistry;
 use App\Services\Fulfillment\Providers\Direct\DirectFileDesk;
 use App\Services\Fulfillment\Providers\Direct\DirectParcelRequest;
@@ -18,7 +23,6 @@ use App\Services\Fulfillment\Providers\Mylerz\MylerzAccount;
 use App\Services\Fulfillment\Providers\Mylerz\MylerzAdapter;
 use App\Services\Fulfillment\Providers\Mylerz\MylerzDesk;
 use App\Services\Fulfillment\Providers\Mylerz\MylerzPlanner;
-use App\Services\Fulfillment\Providers\Mylerz\MylerzSwitch;
 use App\Services\Fulfillment\Support\ExternalOperations;
 use Illuminate\Support\Facades\Http;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -28,7 +32,11 @@ use Tests\Feature\Fulfillment\Aramex\AramexTestCase;
 /** Mylerz has no public interface, so nothing is ever sent to it. What a person carries between the two in a file is counted once. */
 class MylerzIsWorkedWithByHandTest extends AramexTestCase
 {
+    private const ALL = [CarrierOperation::BookParcel, CarrierRole::DeliveryInside, CarrierRole::CashAtTheDoor, CarrierRole::Tracking, CarrierRole::ReadingStatements];
+
     private string $folder;
+
+    private MylerzAccount $byHand;
 
     protected function setUp(): void
     {
@@ -47,7 +55,12 @@ class MylerzIsWorkedWithByHandTest extends AramexTestCase
 
     public function test_with_every_switch_on_it_still_sends_nothing_and_says_it_is_not_connected(): void
     {
-        $this->mylerz(settings: ['dispatch_enabled' => true, 'auto_dispatch' => true, 'dry_run' => false]);
+        $account = new AccountOfACompany(provider: MylerzAccount::CODE, id: (int) $this->mylerz(settings: ['dispatch_enabled' => true, 'auto_dispatch' => true, 'dry_run' => false])->config->accountId);
+        foreach (CarrierOperation::cases() as $operation) {
+            foreach ([OperationMode::ReadOnly, OperationMode::AfterApproval, OperationMode::ByItself] as $mode) {
+                $this->assertThrows(fn () => app(WhatAnAccountMayDo::class)->setMode($account, $operation, $mode), NotAllowed::class);
+            }
+        }
         $parcel = $this->planned($this->orderOf([1 => [1, 400.0]]));
         $shipment = $this->release($parcel);
         $adapter = app(ProviderRegistry::class)->adapter(MylerzAccount::CODE);
@@ -56,7 +69,7 @@ class MylerzIsWorkedWithByHandTest extends AramexTestCase
         $this->assertSame([null, DirectParcel::NONE, DirectParcel::BY_HAND], [$parcel->waybill_number, $parcel->booking_state, $parcel->channel]);
         $this->assertSame([false, false], [$adapter->testConnection()->ok, $adapter->readiness()->configured]);
         $this->assertFalse($adapter->submit($shipment, dryRun: false)->isAccepted());
-        $this->assertSame([], array_filter(ExternalOperations::registered(), static fn (string $operation): bool => str_contains($operation, 'mylerz')));
+        $this->assertSame([], array_filter([...ExternalOperations::registered(), ...array_keys(ExternalOperations::declaredBy())], static fn (string $operation): bool => str_contains($operation, 'mylerz')));
         Http::assertNothingSent();
     }
 
@@ -71,18 +84,18 @@ class MylerzIsWorkedWithByHandTest extends AramexTestCase
     public static function shutThings(): array
     {
         return [
-            'nothing open' => [['switches' => []], 'direct_this_ability_is_closed'],
+            'nothing open' => [['open' => []], 'direct_this_ability_is_closed'],
             'no road' => [['roads' => []], 'direct_this_road_is_closed'],
-            'a road abroad' => [['roads' => ['SA:EG'], 'pickup_places' => [['code' => 'MAIN', 'is_used' => true, 'country' => 'SA']]], 'direct_this_road_is_closed'],
-            'cash shut' => [['switches' => ['file_for_review' => true]], 'direct_cash_is_closed'],
-            'a place not used' => [['pickup_places' => []], 'direct_this_place_is_not_used'],
+            'a road abroad' => [['roads' => ['SA:EG'], 'settings' => ['pickup_places' => [['code' => 'MAIN', 'is_used' => true, 'country' => 'SA']]]], 'direct_this_road_is_closed'],
+            'cash shut' => [['open' => [CarrierOperation::BookParcel, CarrierRole::DeliveryInside]], 'direct_cash_is_closed'],
+            'a place not used' => [['settings' => ['pickup_places' => []]], 'direct_this_place_is_not_used'],
         ];
     }
 
     #[DataProvider('shutThings')]
-    public function test_it_is_shut_until_opened(array $settings, string $reason): void
+    public function test_it_is_shut_until_opened(array $opened, string $reason): void
     {
-        $this->mylerz(settings: $settings);
+        $this->mylerz(...$opened);
 
         $this->expectExceptionMessage(translate($reason));
         try {
@@ -180,20 +193,15 @@ class MylerzIsWorkedWithByHandTest extends AramexTestCase
         $this->assertSame(1, $this->aramex->callsTo('CreateShipments'));
     }
 
-    /** @param array<string, mixed> $settings */
-    private function mylerz(array $settings = []): MylerzAccount
+    /** @param list<CarrierOperation|CarrierRole>|null $open @param array<string, mixed> $settings @param list<string> $roads */
+    private function mylerz(array $settings = [], ?array $open = null, array $roads = ['EG:EG']): MylerzAccount
     {
-        app(ProviderConnectionManager::class)->save(provider: MylerzAccount::identity(), enabled: true, baseUrl: null, settings: $settings + [
-            'switches' => array_fill_keys(array_column(MylerzSwitch::cases(), 'value'), true), 'roads' => ['EG:EG'], 'pickup_places' => [['code' => 'MAIN', 'is_used' => true, 'country' => 'EG']],
-            'cod_supported' => true, 'cod_verified' => true,
-        ], secrets: [], country: 'EG');
-
-        return MylerzAccount::ofCountry('EG');
+        return $this->byHand = $this->mylerzAccount(open: $open ?? self::ALL, settings: $settings, roads: $roads);
     }
 
     private function planned(Order $order): DirectParcel
     {
-        return app(DirectParcels::class)->make(new DirectParcelRequest(order: $order, accountCountry: 'EG', placeCode: 'MAIN'), app(MylerzPlanner::class));
+        return app(DirectParcels::class)->make(new DirectParcelRequest(order: $order, accountId: $this->byHand->config->accountId, placeCode: 'MAIN'), app(MylerzPlanner::class));
     }
 
     /** @param list<list<string>> $rows */

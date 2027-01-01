@@ -7,10 +7,8 @@ use App\Enums\Geography\PlaceService;
 use App\Models\DirectParcel;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
-use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\Providers\Aramex\AramexAccount;
 use App\Services\Fulfillment\Providers\Aramex\AramexPlanner;
-use App\Services\Fulfillment\Providers\Aramex\AramexSwitch;
 use App\Services\Fulfillment\Providers\Direct\DirectParcelRequest;
 use App\Services\Fulfillment\Providers\Direct\DirectParcels;
 use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
@@ -23,29 +21,26 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Fulfillment\Oto\OtoTestCase;
 use Tests\Support\Fulfillment\AramexSimulator;
+use Tests\Support\Fulfillment\OpensDirectAccounts;
 
 /** Aramex may be reached on an account of its own and through OTO by the same shop. Goods of an order go by one of the two, and the cash is asked once. */
 class AParcelHasOneBookingWhicheverWayItGoesTest extends OtoTestCase
 {
+    use OpensDirectAccounts;
+
     private AramexSimulator $aramex;
+
+    private AramexAccount $direct;
 
     protected function setUp(): void
     {
         parent::setUp();
-        foreach ([...glob(database_path('migrations/2026_12_23_100000_*.php')), ...glob(database_path('migrations/2027_09_13_*.php'))] as $file) {
-            (require $file)->up();
-        }
+        $this->directTables();
         DirectSchema::flush();
         $this->aramex = AramexSimulator::start();
         $this->aramex->account('20001', ['currency' => 'SAR']);
-        app(ProviderConnectionManager::class)->save(
-            provider: AramexAccount::identity(),
-            enabled: true,
-            baseUrl: AramexSimulator::TEST,
-            settings: ['switches' => array_fill_keys(array_column(AramexSwitch::cases(), 'value'), true)] + AramexSimulator::settings('SA', '20001'),
-            secrets: AramexSimulator::SECRETS,
-            country: 'SA',
-        );
+        $places = [['code' => 'MAIN', 'is_used' => true, 'contact' => 'Store', 'phone' => '0550000000', 'line1' => 'Zone 1', 'city' => 'Riyadh', 'country' => 'SA']];
+        $this->direct = $this->aramexAccount(open: self::everythingOfAramex(), settings: ['pickup_places' => $places], roads: ['SA:SA']);
         $this->app->instance(ResolvesPlacesForCarriers::class, new class implements ResolvesPlacesForCarriers {
             public function resolve(CarrierScope $scope, int $placeId): CarrierPlace
             {
@@ -89,7 +84,7 @@ class AParcelHasOneBookingWhicheverWayItGoesTest extends OtoTestCase
         $parcel = $this->direct($this->cashOrder([1 => [1, 300.0]]));
         $this->release($parcel->fulfillment);
 
-        $this->assertSame([DirectParcel::DIRECT, 'aramex', 'aramex', AramexAccount::ofCountry('SA')->config->accountId, 'SIM-DOM', '44000000001'], [
+        $this->assertSame([DirectParcel::DIRECT, 'aramex', 'aramex', $this->direct->config->accountId, 'SIM-DOM', '44000000001'], [
             $parcel->refresh()->channel, $parcel->provider, $parcel->carrier, $parcel->account_id, $parcel->service, $parcel->waybill_number,
         ]);
         $this->assertSame(FulfillmentStatus::Submitted, $parcel->fulfillment->status);
@@ -111,7 +106,7 @@ class AParcelHasOneBookingWhicheverWayItGoesTest extends OtoTestCase
         $lineOf = DB::table('order_details')->where('order_id', $order->id)->pluck('id', 'product_id');
 
         return app(DirectParcels::class)->make(new DirectParcelRequest(
-            order: $order, accountCountry: 'SA', placeCode: 'MAIN', units: array_combine(array_map(static fn (int $id): int => $lineOf[$id], array_keys($units)), $units),
+            order: $order, accountId: $this->direct->config->accountId, placeCode: 'MAIN', units: array_combine(array_map(static fn (int $id): int => $lineOf[$id], array_keys($units)), $units),
         ), app(AramexPlanner::class));
     }
 }

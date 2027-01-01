@@ -8,7 +8,7 @@ use App\Services\Fulfillment\Support\SoapBody;
 
 /**
  * The one door to Aramex: SOAP 1.1 over HTTPS, as the contracts at ws.aramex.net/ShippingAPI.V2 describe it (read 2027-01-01). Every call names the
- * account it is made on and the operation it is, waits for that account's switch, and is asked once.
+ * account it is made on and the operation it is. Whether that operation is open for the account is asked at the door of every carrier, `ProviderHttp`.
  */
 class AramexClient
 {
@@ -24,14 +24,10 @@ class AramexClient
     /**
      * @param array<string, mixed> $with the fields after `ClientInfo` and `Transaction`, in the order of the contract
      * @param string $reference our own reference of what is asked about
-     * @throws ProviderUnavailableException where the switch is shut or the account is not complete: nothing was sent
+     * @throws ProviderUnavailableException where the operation is closed or the account is not complete: nothing was sent
      */
     public function ask(AramexAccount $account, AramexOperation $operation, array $with = [], string $reference = '', ?int $fulfillmentId = null): AramexAnswer
     {
-        $isOpen = collect($operation->switches())->contains(static fn (AramexSwitch $switch): bool => $account->isOpen($switch));
-        if (!$isOpen) {
-            throw new ProviderUnavailableException(translate('direct_this_ability_is_closed'));
-        }
         $missing = $account->missing();
         if ($missing !== []) {
             throw new ProviderUnavailableException(translate('direct_account_is_not_complete') . ' (' . implode(', ', $missing) . ')');
@@ -51,7 +47,7 @@ class AramexClient
             headers: ['SOAPAction' => '"' . self::NAMESPACE . 'Service_1_0/' . $name . '"'],
             json: SoapBody::forLog($fields),
             fulfillmentId: $fulfillmentId,
-            accountId: $account->config->idOfACountrysOwnAccount(),
+            accountId: $account->config->accountId,
             soap: SoapBody::write(request: $request, namespace: self::NAMESPACE, fields: $fields, foreign: self::WORDS),
         ));
     }

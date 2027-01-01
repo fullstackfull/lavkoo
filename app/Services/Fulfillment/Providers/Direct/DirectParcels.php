@@ -14,6 +14,7 @@ use App\Services\Fulfillment\OrderEligibility;
 use App\Services\Fulfillment\Providers\Oto\OtoMoney;
 use App\Services\Fulfillment\Providers\Oto\OtoOrderGuard;
 use App\Services\Fulfillment\Support\DestinationCountry;
+use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -81,7 +82,8 @@ class DirectParcels
     private function planOf(DirectParcelRequest $request, PlansForACarrier $carrier): DirectPlan
     {
         $order = $request->order;
-        $account = $carrier->account($request->accountCountry);
+        $account = $carrier->account($request->accountId);
+        $this->refuseTheAccountOfAnotherShop($order, $account);
         $isReturn = $request->returns !== null;
         $refusal = $isReturn ? null : $this->guard->refusal($order);
         if ($refusal !== null) {
@@ -106,8 +108,18 @@ class DirectParcels
             units: $units,
             money: $money,
             weightKg: $request->weightKg ?? $this->weightOf($lines, $units),
-            country: DestinationCountry::deliveryOf($order->id) ?? $account->country,
+            country: DestinationCountry::deliveryOf($order->id) ?? throw DirectRefusal::because('hold_address_incomplete'),
         );
+    }
+
+    /** An account that serves one shop carries nothing of another, wherever the parcel would go. */
+    private function refuseTheAccountOfAnotherShop(Order $order, ProviderConfig $account): void
+    {
+        $serves = strtoupper($account->string('storefront_country'));
+        $sells = strtoupper((string) data_get($order, 'storefront_country'));
+        if ($serves !== '' && $sells !== '' && $serves !== $sells) {
+            throw DirectRefusal::because('direct_this_account_serves_another_shop');
+        }
     }
 
     /** Goods that came to the customer, in whichever parcel and by whichever carrier of these, less what is on its way back already. */

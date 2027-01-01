@@ -9,14 +9,16 @@ use App\Models\CarrierPlaceQuestion;
 use App\Models\CarrierPlaceScope;
 use App\Models\ProviderCityMapping;
 use App\Services\Address\LegacyCityMatcher;
+use App\Services\Geography\Data\CarrierScope;
 use App\Services\Geography\Data\Place;
 use App\Services\Geography\PlacesOfTheAddressBook;
+use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
-/** What the pages of the centre show. It reads and decides nothing. */
+/** What the pages of the centre show, to an employee of some countries what is of those. It reads and decides nothing. */
 final readonly class PlacesCentre
 {
     private const A_PAGE = 25;
@@ -27,6 +29,7 @@ final readonly class PlacesCentre
         private CarrierListReader $reader,
         private ScopeFigures $figures,
         private PlaceQuestions $questions,
+        private FilesOfCarriers $files,
         private WaitingOrders $waiting,
         private PlacesToLink $places,
         private PlaceSuggestions $suggestions,
@@ -35,6 +38,7 @@ final readonly class PlacesCentre
         private PlacesRehearsal $rehearsal,
         private PlacesOfTheAddressBook $ours,
         private LegacyCityMatcher $matcher,
+        private StaffCountryScope $staff,
     ) {
     }
 
@@ -43,7 +47,7 @@ final readonly class PlacesCentre
     {
         $accounts = [];
 
-        return CarrierPlaceScope::query()->orderByDesc('is_on')->orderBy('carrier')->orderBy('country')->orderBy('id')->get()
+        return CarrierPlaceScope::query()->when($this->staff->restricts(), fn (Builder $query) => $query->whereIn('country', $this->staff->boundCountries()))->orderByDesc('is_on')->orderBy('carrier')->orderBy('country')->orderBy('id')->get()
             ->each(function (CarrierPlaceScope $scope) use (&$accounts): void {
                 $accounts[$scope->carrier] ??= $this->accounts->of($scope->carrier);
                 $scope->setRelation('account', $accounts[$scope->carrier]->get($scope->account_id));
@@ -113,10 +117,11 @@ final readonly class PlacesCentre
     /** @return array<string, mixed> */
     public function carriers(Collection $scopes): array
     {
-        $offered = $this->scopes->offered();
+        $offered = $this->scopes->offered()->filter(fn (CarrierScope $scope): bool => $this->staff->allows(country: $scope->country))->values();
 
         return [
             'offered' => $offered,
+            'byFile' => $scopes->filter($this->files->isReadFromAFile(...))->pluck('id')->flip(),
             'accounts' => $offered->pluck('carrier')->unique()->mapWithKeys(fn (string $carrier): array => [$carrier => $this->accounts->of($carrier)]),
             'stands' => $scopes->mapWithKeys(fn (CarrierPlaceScope $scope): array => [$scope->id => ['run' => $this->reader->runsOf($scope)->latest('id')->first(), 'figures' => $this->figures->of($scope)]]),
         ];
@@ -125,7 +130,7 @@ final readonly class PlacesCentre
     /** @return array<string, mixed> */
     public function simulation(Request $request): array
     {
-        $countries = StorefrontResolver::fromConfig()->countriesOffered();
+        $countries = $this->staff->narrow(countries: StorefrontResolver::fromConfig()->countriesOffered());
         $asked = $request->validate(['country' => ['nullable', 'string', 'size:2'], 'origin' => ['nullable', 'string', 'size:2'], 'place' => ['nullable', 'integer', 'min:1'], 'city' => ['nullable', 'string', 'max:120'], 'state' => ['nullable', 'string', 'max:120']]);
         $country = in_array($asked['country'] ?? null, $countries, true) ? $asked['country'] : ($countries[0] ?? '');
         $placeId = (int) ($asked['place'] ?? 0);
@@ -145,11 +150,16 @@ final readonly class PlacesCentre
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * A line that names no country is shown to nobody who is restricted: whose it is cannot be told.
+     *
+     * @return array<string, mixed>
+     */
     public function log(): array
     {
         return ['lines' => AuditLog::query()
             ->where(static fn (Builder $query) => $query->where('action', 'like', 'provider_city_mapping.%')->orWhere('action', 'like', 'carrier_place_%'))
+            ->when($this->staff->restricts(), fn (Builder $query) => $query->whereIn('storefront_country', $this->staff->boundCountries()))
             ->latest('id')->simplePaginate(self::A_PAGE)];
     }
 

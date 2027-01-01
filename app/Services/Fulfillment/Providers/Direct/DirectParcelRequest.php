@@ -8,6 +8,7 @@ use App\Models\Order;
 final readonly class DirectParcelRequest
 {
     /**
+     * @param int $accountId the number of the account it goes on: a country names none
      * @param array<int, int> $units by order line; empty: everything that is free
      * @param int|null $returns the delivered parcel whose goods come back, for a return
      * @param float|null $customsValue what the goods are declared at, in the money of the order, where the parcel crosses a border
@@ -15,7 +16,7 @@ final readonly class DirectParcelRequest
      */
     public function __construct(
         public Order $order,
-        public string $accountCountry,
+        public int $accountId,
         public string $placeCode,
         public array $units = [],
         public ?float $weightKg = null,

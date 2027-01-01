@@ -25,7 +25,7 @@ class AParcelIsBookedOnceAtAramexTest extends AramexTestCase
 
         $shipment = $this->release($parcel);
 
-        $this->assertSame([FulfillmentStatus::Submitted, '44000000001', '44000000001'], [$shipment->status, $shipment->provider_reference, $parcel->waybill_number]);
+        $this->assertSame([FulfillmentStatus::Submitted, $parcel->reference, '44000000001', '44000000001'], [$shipment->status, $shipment->provider_reference, $shipment->tracking_number, $parcel->waybill_number]);
         $asked = $this->aramex->lastTo('CreateShipments')['Shipments']['Shipment'];
         $this->assertSame(['44000000001', $parcel->reference, 'Cairo', 'C', 'SIM-DOM', 'SIM-DAY'], [
             $asked['Number'], $asked['Reference1'], $asked['Consignee']['PartyAddress']['City'], $asked['Consignee']['PartyAddress']['StateOrProvinceCode'], $asked['Details']['ProductGroup'], $asked['Details']['ProductType'],
@@ -71,7 +71,7 @@ class AParcelIsBookedOnceAtAramexTest extends AramexTestCase
         $this->assertSame(1, $this->aramex->callsTo('CreateShipments'));
         $shipment = $parcel->fulfillment()->first();
         if ($wasDone) {
-            $this->assertSame([FulfillmentStatus::Submitted, '44000000001'], [$shipment->status, $shipment->provider_reference], 'its label was there, so it stands');
+            $this->assertSame([FulfillmentStatus::Submitted, '44000000001'], [$shipment->status, $shipment->tracking_number], 'its label was there, so it stands');
 
             return;
         }
@@ -170,7 +170,7 @@ class AParcelIsBookedOnceAtAramexTest extends AramexTestCase
         $this->accountThatSends();
         $parcel = $this->parcelOf($this->orderOf([1 => [1, 400.0]]));
         $shipment = $this->release($parcel);
-        $adapter = app(AramexAdapter::class)->forAccount(AramexAccount::ofCountry('EG')->config->account());
+        $adapter = app(AramexAdapter::class)->forAccount($this->account->config->account());
 
         $first = $adapter->labelUrl($shipment);
         $this->assertSame('https://ws.aramex.net/simulated/44000000001.pdf', $first);
@@ -216,9 +216,9 @@ class AParcelIsBookedOnceAtAramexTest extends AramexTestCase
     {
         $this->accountThatSends();
         $parcel = $this->parcelOf($this->orderOf([1 => [1, 400.0]]));
-        $preview = json_encode(app(AramexAdapter::class)->forAccount(AramexAccount::ofCountry('EG')->config->account())->submit($parcel->fulfillment()->first(), dryRun: true));
+        $preview = json_encode(app(AramexAdapter::class)->forAccount($this->account->config->account())->submit($parcel->fulfillment()->first(), dryRun: true));
         $this->release($parcel);
-        app(AramexAdapter::class)->forAccount(AramexAccount::ofCountry('EG')->config->account())->labelUrl($parcel->fulfillment()->first());
+        app(AramexAdapter::class)->forAccount($this->account->config->account())->labelUrl($parcel->fulfillment()->first());
 
         $kept = $preview . json_encode(DB::table('provider_api_logs')->get());
         $this->assertGreaterThan(3, DB::table('provider_api_logs')->count());

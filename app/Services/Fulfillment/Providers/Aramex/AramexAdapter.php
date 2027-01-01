@@ -2,8 +2,11 @@
 
 namespace App\Services\Fulfillment\Providers\Aramex;
 
+use App\Enums\Fulfillment\CarrierOperation;
+use App\Enums\Fulfillment\CarrierRole;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\HoldReason;
+use App\Enums\Fulfillment\OperationMode;
 use App\Models\DirectParcel;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
@@ -22,6 +25,7 @@ use App\Services\Fulfillment\Data\StatusSnapshot;
 use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\ProviderConnectionManager;
+use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
 use App\Services\Fulfillment\Providers\Direct\DirectSchema;
 use App\Services\Fulfillment\Providers\Oto\OtoOrderBody;
 use App\Services\Fulfillment\Providers\Oto\OtoOrderGuard;
@@ -33,6 +37,12 @@ use App\Services\Fulfillment\Support\SoapBody;
 /** Aramex as one of the carriers of this shop, on an account of its own and with no platform between. It speaks for one account at a time. */
 class AramexAdapter implements ProvidesShippingLabel, ProviderAdapter, ReconcilesSubmissions, ServesOneAccount
 {
+    /** What the engine asks a carrier about, and the operation of the account that answers it. */
+    private const ABILITIES = [
+        'dispatch' => CarrierOperation::BookParcel, 'places' => CarrierOperation::ReadPlaces, 'pricing' => CarrierOperation::ReadPrices, 'booking' => CarrierOperation::BookParcel,
+        'printing' => CarrierOperation::ReadLabel, 'pickup' => CarrierOperation::AskPickup, 'tracking' => CarrierOperation::Track, 'returning' => CarrierOperation::BookReturn,
+    ];
+
     private ?ProviderAccount $account = null;
 
     public function __construct(
@@ -50,7 +60,7 @@ class AramexAdapter implements ProvidesShippingLabel, ProviderAdapter, Reconcile
     {
         return [
             'environment' => AramexAccount::TEST, 'dispatch_enabled' => false, 'auto_dispatch' => false, 'dry_run' => true, 'cod_supported' => false, 'cod_verified' => false,
-            'switches' => [], 'roads' => [], 'pickup_places' => [], 'status_map' => [], 'number_way' => AramexAccount::NUMBER_FIRST,
+            'pickup_places' => [], 'status_map' => [], 'number_way' => AramexAccount::NUMBER_FIRST,
         ];
     }
 
@@ -77,10 +87,9 @@ class AramexAdapter implements ProvidesShippingLabel, ProviderAdapter, Reconcile
             default => CapabilityState::READY_DISABLED,
         };
         $capabilities = [];
-        foreach (AramexSwitch::cases() as $switch) {
-            $capabilities[$switch->value] = new CapabilityState(key: $switch->value, state: $state($account->isOpen($switch)));
+        foreach (self::ABILITIES as $ability => $operation) {
+            $capabilities[$ability] = new CapabilityState(key: $ability, state: $state($account->modeOf($operation) !== OperationMode::Closed));
         }
-        $capabilities['dispatch'] = new CapabilityState(key: 'dispatch', state: $state($account->isOpen(AramexSwitch::Booking)));
         // No operation of the contract does these.
         foreach (['cancel_shipment', 'notices', 'statements'] as $absent) {
             $capabilities[$absent] = new CapabilityState(key: $absent, state: CapabilityState::UNDOCUMENTED);
@@ -94,7 +103,7 @@ class AramexAdapter implements ProvidesShippingLabel, ProviderAdapter, Reconcile
     {
         $account = $this->account();
         try {
-            $answer = $this->client->ask($account, AramexOperation::States, ['CountryCode' => $account->config->country ?: $account->country()]);
+            $answer = $this->client->ask($account, AramexOperation::States, ['CountryCode' => $account->country()]);
         } catch (ProviderUnavailableException $refusal) {
             return new ConnectionTestResult(ok: false, message: $refusal->getMessage());
         }
@@ -120,14 +129,21 @@ class AramexAdapter implements ProvidesShippingLabel, ProviderAdapter, Reconcile
         if ([$parcel->environment, $parcel->account_entity, $parcel->account_country] !== [$account->environment(), $account->entity(), $account->country()]) {
             return PreflightResult::hold(HoldReason::PROVIDER_NOT_READY, translate('direct_account_changed_meanwhile'));
         }
-        if (!$account->opensTheRoad($parcel->origin_country, $parcel->destination_country)) {
+        $road = $account->road($parcel->origin_country, $parcel->destination_country);
+        if (!$road->isOpen) {
             return PreflightResult::hold(HoldReason::ROUTE_UNSUPPORTED, translate('direct_this_road_is_closed'));
+        }
+        try {
+            $account->mustTakeBookings();
+            $account->mustBeInRole(CarrierRole::ofDelivery($parcel->origin_country, $parcel->destination_country));
+        } catch (DirectRefusal $refusal) {
+            return PreflightResult::hold(HoldReason::PROVIDER_NOT_READY, $refusal->getMessage());
         }
         $refusal = $this->guard->refusal($order);
         if ($refusal !== null) {
             return PreflightResult::hold(HoldReason::MANUAL, translate(str_replace('oto_refuses_', 'direct_refuses_', $refusal)));
         }
-        if ($cash > 0 && (!$account->isOpen(AramexSwitch::Collecting) || $parcel->origin_country !== $parcel->destination_country)) {
+        if ($cash > 0 && (!$account->isInRole(CarrierRole::CashAtTheDoor) || !$road->takesCash || $parcel->origin_country !== $parcel->destination_country)) {
             return PreflightResult::hold(HoldReason::MANUAL, translate('direct_cash_is_closed'));
         }
         if ($account->place($parcel->place_code) === null) {
@@ -194,7 +210,7 @@ class AramexAdapter implements ProvidesShippingLabel, ProviderAdapter, Reconcile
     {
         $parcel = self::parcelOf($fulfillment);
         $account = $this->account();
-        if ($parcel?->booking_state !== DirectParcel::MADE || $account->term('label_report_id') === null) {
+        if ($parcel?->booking_state !== DirectParcel::MADE || $account->term('label_report_id') === null || !$account->lets(CarrierOperation::ReadLabel)) {
             return null;
         }
         $answer = $this->booking->label($parcel, $account);
