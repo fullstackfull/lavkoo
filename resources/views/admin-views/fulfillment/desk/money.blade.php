@@ -6,7 +6,7 @@
 @endphp
 @extends('layouts.admin.app')
 
-@section('title', $here->carrier->label() . ' · ' . translate('its_money'))
+@section('title', sideBySide([$here->carrier->label(), translate('its_money')]))
 
 @section('content')
     <x-k.area name="supply" script />
@@ -38,7 +38,9 @@
                                 @php $movement = $row['is']; @endphp
                                 <tr>
                                     <td class="k-cell--grows"><b>{{ translate('cash_movement_' . $movement->kind) }}</b> <bdi class="k-note k-num" dir="ltr">{{ $movement->external_key }}</bdi>
-                                        <p class="k-note">@if ($movement->happened_at){{ dateForItsReaders($movement->happened_at, 'j M Y') }}@endif @if ($movement->period_from && $movement->period_until)· {{ dateForItsReaders($movement->period_from, 'j M') }} – {{ dateForItsReaders($movement->period_until, 'j M Y') }}@endif @if ($movement->received_reference)· <bdi dir="ltr">{{ $movement->received_reference }}</bdi>@endif</p>
+                                        @if ($movement->happened_at)<p class="k-note">{{ dateForItsReaders($movement->happened_at, 'j M Y') }}</p>@endif
+                                        @if ($movement->period_from && $movement->period_until)<p class="k-note">{{ dateForItsReaders($movement->period_from, 'j M') }} – {{ dateForItsReaders($movement->period_until, 'j M Y') }}</p>@endif
+                                        @if ($movement->received_reference)<p class="k-note"><bdi dir="ltr">{{ $movement->received_reference }}</bdi></p>@endif
                                     </td>
                                     <td class="k-table__num"><span class="k-num" dir="ltr">{{ $sum($row['due'], $movement->currency) }}</span></td>
                                     <td class="k-table__num"><span class="k-num" dir="ltr">{{ $sum(Money::of($movement->amount), $movement->currency) }}</span></td>
@@ -77,7 +79,7 @@
                                 <tr>
                                     <td class="k-cell--grows">
                                         @if ($row['parcel'])<a href="{{ route('admin.fulfillment-providers.fulfillments.show', $row['parcel']->id) }}"><b class="k-num" dir="ltr">{{ $row['parcel']->reference }}</b></a>@else<bdi class="k-num" dir="ltr">{{ $row['reference'] ?? '—' }}</bdi> <x-k.badge tone="warning">{{ translate('without_a_parcel') }}</x-k.badge>@endif
-                                        <p class="k-note"><bdi>{{ $row['carrier'] }}</bdi> @if ($row['bill'])· <bdi dir="ltr">{{ $row['bill'] }}</bdi>@endif @if ($row['unclear'] > 0)<x-k.badge tone="warning">{{ translate('lines_that_say_no_clear_thing') }}: {{ number_format($row['unclear']) }}</x-k.badge>@endif</p>
+                                        <p class="k-note"><bdi>{{ $row['carrier'] }}</bdi></p>@if ($row['bill'])<p class="k-note"><bdi dir="ltr">{{ $row['bill'] }}</bdi></p>@endif @if ($row['unclear'] > 0)<p class="k-note"><x-k.badge tone="warning">{{ translate('lines_that_say_no_clear_thing') }}: {{ number_format($row['unclear']) }}</x-k.badge></p>@endif
                                     </td>
                                     @foreach (['charged', 'refunded', 'billed', 'expected'] as $figure)<td class="k-table__num"><span class="k-num" dir="ltr">{{ $sum($row[$figure], $row['currency']) }}</span></td>@endforeach
                                     <td class="k-table__num"><b class="k-num" dir="ltr">{{ $sum($row['difference'], $row['currency']) }}</b></td>

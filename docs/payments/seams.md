@@ -30,7 +30,7 @@ Tests: `tests/Feature/Odoo/StockAndOrders/CentralHoldTest.php`.
 
 ## 3. Words with two meanings
 
-The parts had given one key two meanings, and joined, the later one stood on both pages: a merchant account that was not carried over said ":account is switched off.", and the page of a purchase request said "Current and recent work" above its lines. Each meaning has its own key now.
+The parts had given one key two meanings, and joined, the later one stood on both pages: a merchant account that was not carried over said ":account is switched off.". Each meaning has its own key now.
 
 ## 4. One owner for each kind of statement
 

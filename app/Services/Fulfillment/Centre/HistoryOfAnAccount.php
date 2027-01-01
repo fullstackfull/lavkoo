@@ -43,7 +43,7 @@ final class HistoryOfAnAccount
             })
             ->latest('id')->limit(self::NEWEST)->get()
             ->map(static fn (AuditLog $line): array => [
-                'what' => translate(self::word($line)), 'more' => self::more($line), 'who' => (string) $line->actor_name, 'when' => $line->created_at->translatedFormat('j F Y, H:i'),
+                'what' => translate(self::word($line)), 'more' => self::more($line), 'who' => (string) $line->actor_name, 'when' => dateForItsReaders(date: $line->created_at, format: 'j F Y, H:i'),
             ])->all();
     }
 

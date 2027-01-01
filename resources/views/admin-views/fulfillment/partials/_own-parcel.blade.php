@@ -42,7 +42,7 @@
         @if ($batches->isNotEmpty())
             <h3 class="k-title">{{ translate('take_these_batches_first') }}</h3>
             @foreach ($batches as $row)
-                <p><bdi>{{ $titles[$row['line']->orderLineId] ?? '#' . $row['line']->orderLineId }}</bdi> — @foreach ($row['take'] as $batch)<bdi class="k-num" dir="ltr">{{ $batch['batch'] }} ×{{ $batch['units'] }}</bdi> <span class="k-note">{{ translate('expires') }} {{ dateForItsReaders(\Illuminate\Support\Carbon::parse($batch['expires']), 'j M Y') }}</span>@if (!$loop->last), @endif @endforeach
+                <p><bdi>{{ $titles[$row['line']->orderLineId] ?? '#' . $row['line']->orderLineId }}</bdi>: @foreach ($row['take'] as $batch)<bdi class="k-num" dir="ltr">{{ $batch['batch'] }} ×{{ $batch['units'] }}</bdi> <span class="k-note">{{ translate('expires') }} {{ dateForItsReaders(\Illuminate\Support\Carbon::parse($batch['expires']), 'j M Y') }}</span>@if (!$loop->last), @endif @endforeach
                     @if ($row['without_a_batch'] > 0)<x-k.badge>{{ translate('without_a_batch') }} <span class="k-num" dir="ltr">×{{ $row['without_a_batch'] }}</span></x-k.badge>@endif</p>
             @endforeach
         @endif
@@ -79,7 +79,7 @@
                 @elseif ($step->kind->bringsGoodsBack() && $step->state === StateOfAnAsk::Done)
                     @foreach ($step->units ?? [] as $line => $quantity)
                         @php $seen = $step->returnedUnits->where('order_detail_id', $line); @endphp
-                        <p><bdi>{{ $titles[$line] ?? '#' . $line }}</bdi> <span class="k-num" dir="ltr">×{{ $quantity }}</span> — @forelse ($seen as $unit){{ translate($unit->condition->labelKey()) }} <span class="k-num" dir="ltr">×{{ $unit->quantity }}</span>@if (!$loop->last), @endif @empty{{ translate('waits_until_somebody_looked_at_it') }}@endforelse</p>
+                        <p><bdi>{{ $titles[$line] ?? '#' . $line }}</bdi> <span class="k-num" dir="ltr">×{{ $quantity }}</span>: @forelse ($seen as $unit){{ translate($unit->condition->labelKey()) }} <span class="k-num" dir="ltr">×{{ $unit->quantity }}</span>@if (!$loop->last), @endif @empty{{ translate('waits_until_somebody_looked_at_it') }}@endforelse</p>
                         @if ($seen->isEmpty())
                             <details class="k-dock__anyway"><summary>{{ translate('it_came_back_look_at_it') }}</summary>
                                 <form method="POST" action="{{ route('admin.fulfillment-providers.steps.look', [$fulfillment->id, $step->id]) }}" class="k-sheet">@csrf

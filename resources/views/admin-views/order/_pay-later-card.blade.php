@@ -83,7 +83,7 @@
                                     {{ $operation->amount }} {{ $operation->currency }}
                                 @endif
                                 <small>
-                                    {{ dateForItsReaders($operation->created_at, 'j F Y, g:i A') }}{{ $operation->last_error_code ? ' – ' . $operation->last_error_code : '' }}
+                                    {{ sideBySide([dateForItsReaders($operation->created_at, 'j F Y, g:i A'), $operation->last_error_code]) }}
                                 </small>
                             </span>
                             <x-k.badge :tone="$answers[$operation->state][0]">{{ $answers[$operation->state][1] }}</x-k.badge>

@@ -3,6 +3,7 @@
 namespace App\Services\Fulfillment;
 
 use App\Enums\Fulfillment\HoldReason;
+use App\Models\CarrierAccount;
 use App\Models\Order;
 use App\Models\ProviderFulfillmentItem;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
@@ -61,7 +62,7 @@ class CodPolicy
         $hasInHouse = DB::table('order_details')->where('order_id', $order->id)->count() > $providerItems->count();
         $collectors = count($providers) + ($hasInHouse ? 1 : 0);
 
-        if ($collectors <= 1) {
+        if ($collectors <= 1 && !self::areOfSeveralAccounts($providerItems)) {
             return new CollectionPlan(true, null, [$providers[0] => $owed], $orderTotal);
         }
 
@@ -134,6 +135,11 @@ class CodPolicy
      */
     private function isVerifiedFor(ProviderIdentity $provider, ?Collection $lines): bool
     {
+        if ($lines !== null && self::areOfSeveralAccounts($lines)) {
+            return $lines->groupBy(static fn (ProviderFulfillmentItem $line): int => (int) OwnershipHistory::accountIdOf($line))
+                ->every(fn (Collection $ofOneAccount): bool => $this->isVerifiedFor($provider, $ofOneAccount));
+        }
+
         try {
             $account = $lines === null
                 ? $this->connections->config($provider, StorefrontCatalog::country())
@@ -143,5 +149,13 @@ class CodPolicy
         }
 
         return $account->bool('cod_verified');
+    }
+
+    /** Two accounts of one company are two parties that collect, each paid out by itself. @param Collection<int, ProviderFulfillmentItem> $lines */
+    private static function areOfSeveralAccounts(Collection $lines): bool
+    {
+        $accounts = $lines->map(OwnershipHistory::accountIdOf(...))->unique();
+
+        return $accounts->count() > 1 && $accounts->contains(static fn (?int $account): bool => (int) $account >= CarrierAccount::FIRST_NUMBER);
     }
 }

@@ -243,7 +243,7 @@ final class AGatewayIsMovedAndTakenBackTest extends PaymentEngineTestCase
             $plain->id => [],
             $keyless->id => ['say_whose_merchant_account_this_is', 'a_payment_needs_keys_this_account_does_not_hold'],
             $unused->id => ['no_payment_goes_through_this_account_today'],
-            $off->id => ['this_merchant_account_is_switched_off'],
+            $off->id => ['this_gateway_account_is_switched_off'],
         ], array_column(array_map(static fn (OldAccount $one): array => [$one->accountId, $one->problems], $found), 1, 0));
 
         app(CarriesOldAccountsOver::class)->carryOver(by: 7);

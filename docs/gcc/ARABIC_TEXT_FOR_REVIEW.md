@@ -70680,8 +70680,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `entrusted_say_which_service` | لهذا الحساب خدمتان. حدد لأي منهما هذه القائمة. |
 | `app/Services/Fulfillment/Providers/Entrusted/EntrustedPlaces.php` | line 110, letters that are compared and not shown | `$plain = strtr(mb_strtolower($word), ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ى' => 'ي', 'ة' => 'ه']);` |
 | `resources/lang/sa/new-messages.php` | `the_account_of_the_customer` | حساب العميل |
-| `resources/lang/sa/new-messages.php` | `this_merchant_account_is_switched_off` | هذا الحساب متوقف |
-| `resources/lang/sa/new-messages.php` | `what_the_order_asked_for` | ما طُلب |
 | `resources/lang/sa/new-messages.php` | `the_bank_shows_this_transfer_in_another_currency` | البنك يظهر هذا التحويل بعملة أخرى. |
 | `resources/lang/sa/new-messages.php` | `say_on_the_page_of_the_bank_which_line_was_this_transfer` | حركات البنك محفوظة في صفحة البنك. حدد هناك أي حركة هي هذا التحويل. |
 | `resources/lang/sa/new-messages.php` | `cash_a_shipping_company_paid_over` | نقد سلّمته شركة الشحن |

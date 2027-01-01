@@ -45,7 +45,7 @@
                                     @if ($place->positionFrom)<small>{{ translate('its_place_comes_from') }}: {{ sideBySide($words->choice(...$place->positionFrom)) }}</small>@endif
                                     @if ($place->hiddenBy)<small class="is-bad">{{ translate('hidden_by') }}: {{ sideBySide($words->choice(...$place->hiddenBy)) }}</small>@endif
                                     @foreach ($place->narrower as $narrower)
-                                        <small class="k-line-up__narrower">{{ sideBySide(array_slice($words->choice($narrower['market'], $narrower['currency'], $narrower['channel']), 1)) }}: @if ($narrower['on'] === false){{ translate('hidden') }}@else<b class="k-num">{{ $narrower['position'] ?? '–' }}</b>@endif — {{ translate('this_rule_says_more_and_wins') }}</small>
+                                        <small class="k-line-up__narrower">{{ sideBySide(array_slice($words->choice($narrower['market'], $narrower['currency'], $narrower['channel']), 1)) }}: @if ($narrower['on'] === false){{ translate('hidden') }}@else<b class="k-num">{{ $narrower['position'] ?? '–' }}</b>@endif. {{ translate('this_rule_says_more_and_wins') }}</small>
                                     @endforeach
                                 </div>
                                 <label class="k-line-up__shown"><span class="visually-hidden">{{ translate('shown') }}: {{ $name }}</span>

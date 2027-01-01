@@ -14,6 +14,7 @@ use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Engine\Settings\SettingsVersions;
 use DomainException;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\Payments\CountsWhatWasPaidFor;
 use Tests\Support\Payments\FakeConnector;
 use Tests\Support\Payments\FakeConnectorOfManyWays;
@@ -73,6 +74,21 @@ final class PaymentEngineOperations
         }
 
         return ['sent' => $connector->provider->timesCalled('refund'), 'refusal' => $refusal];
+    }
+
+    /**
+     * An employee presses a button of the panel, through its route.
+     *
+     * @param array{config: array<string, mixed>, admin: int, uri: string, data: array<string, mixed>} $args
+     * @return array{sent: int, status: int}
+     */
+    public static function press(array $args, int $index): array
+    {
+        $connector = self::connector(args: $args);
+        Event::fake();
+        $answer = ApprovalOperations::sendAForm(args: $args, index: $index);
+
+        return ['sent' => $connector->provider->timesCalled('refund'), 'status' => $answer['status']];
     }
 
     /** @param array{config: array<string, mixed>, draft: int} $args @return array{number: ?int, stale: bool} */

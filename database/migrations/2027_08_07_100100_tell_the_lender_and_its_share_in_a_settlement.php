@@ -32,19 +32,30 @@ return new class extends Migration {
 
     public function down(): void
     {
-        $this->forget('payment_settlement_tariffs', 'programme');
-        $this->forget('payment_settlement_items', 'programme');
-        $this->forget('payment_settlement_items', 'expected_share');
+        $tariffs = self::emptyColumns(in: 'payment_settlement_tariffs', columns: ['programme']);
+        $items = self::emptyColumns(in: 'payment_settlement_items', columns: ['programme', 'expected_share']);
+
+        if ($tariffs !== []) {
+            Schema::table('payment_settlement_tariffs', static fn (Blueprint $table) => $table->dropColumn($tariffs));
+        }
+        if ($items !== []) {
+            Schema::table('payment_settlement_items', static fn (Blueprint $table) => $table->dropColumn($items));
+        }
     }
 
-    private function forget(string $from, string $column): void
+    /**
+     * @param list<string> $columns
+     * @return list<string> those of them that are there, and hold nothing
+     */
+    private static function emptyColumns(string $in, array $columns): array
     {
-        if (!Schema::hasTable($from) || !Schema::hasColumn($from, $column)) {
-            return;
+        $there = Schema::hasTable($in) ? array_values(array_filter($columns, static fn (string $column): bool => Schema::hasColumn($in, $column))) : [];
+        foreach ($there as $column) {
+            if (DB::table($in)->whereNotNull($column)->exists()) {
+                throw new RuntimeException("{$in}.{$column} holds what is written nowhere else. Rolling this migration back would forget it.");
+            }
         }
-        if (DB::table($from)->whereNotNull($column)->exists()) {
-            throw new RuntimeException("{$from}.{$column} holds what is written nowhere else. Rolling this migration back would forget it.");
-        }
-        Schema::table($from, static fn (Blueprint $table) => $table->dropColumn($column));
+
+        return $there;
     }
 };

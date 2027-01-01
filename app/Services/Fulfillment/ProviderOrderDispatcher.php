@@ -4,6 +4,7 @@ namespace App\Services\Fulfillment;
 
 use App\Services\DirectSupply\ParcelsOfSuppliers;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
+use App\Services\Fulfillment\Decision\Accounts\RoadsOfAccounts;
 use App\Services\Fulfillment\Decision\Parcels\WhoShipsAnOrder;
 use App\Enums\Fulfillment\EventOutcome;
 use App\Enums\Fulfillment\FulfillmentStatus;
@@ -20,7 +21,6 @@ use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
 use App\Services\Fulfillment\OwnGoods\WhatHoldsAParcel;
 use App\Services\Fulfillment\Support\DestinationCountry;
-use App\Services\Fulfillment\Support\ProviderRouteSupport;
 use App\Services\Shipping\ShippingEligibility;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -93,6 +93,7 @@ class ProviderOrderDispatcher
         private readonly ShipmentAccounts $accounts,
         private readonly WhatHoldsAParcel $ownGoods,
         private readonly WhoShipsAnOrder $whoShips,
+        private readonly RoadsOfAccounts $roads,
     ) {
     }
 
@@ -111,7 +112,7 @@ class ProviderOrderDispatcher
         [$id, $token, $dryRun, $account] = $claim;
         $fulfillment = ProviderFulfillment::with('items')->findOrFail($id);
         $adapter = $this->registry->adapter($fulfillment->provider, $account);
-        $sync = $this->sync->ofAccount($account->country);
+        $sync = $this->sync->ofAccount($account->listKey());
 
         $sync->attempted($fulfillment->provider, ProviderSyncRecorder::ORDERS);
 
@@ -261,7 +262,7 @@ class ProviderOrderDispatcher
             return [HoldReason::AWAITING_APPROVAL, null];
         }
 
-        // H1-02: the destination against the routes this provider declares it serves. A shipment to a country the carrier does not
+        // H1-02: the destination against the roads of the account it goes out on ({@see RoadsOfAccounts}), or the routes its provider declares. A shipment to a country the carrier does not
         // cover would be sent and refused by the carrier, after the customer paid, so it is held here instead -- before the adapter is
         // asked to build anything. The destination is the market the order records (C-15's DestinationCountry), and a provider that
         // declares nothing serves the platform's own market, which is every provider today.
@@ -276,8 +277,9 @@ class ProviderOrderDispatcher
         $destination = ShippingEligibility::deliveryCountryOf($fulfillment->order_id)
             ?? DestinationCountry::ofOrder($fulfillment->order_id)
             ?? $source;
-        if (!$isRoadAnswered && !ProviderRouteSupport::serves($fulfillment->provider, $source, $destination)) {
-            return [HoldReason::ROUTE_UNSUPPORTED, "{$source} to {$destination} is not a route this provider declares it serves."];
+        $closed = $isRoadAnswered ? null : $this->roads->whyClosedTo(shipment: $fulfillment, account: $config, source: $source, destination: $destination);
+        if ($closed !== null) {
+            return [HoldReason::ROUTE_UNSUPPORTED, $closed];
         }
 
         // H1-06: the engine asked again, on the order's own facts, for a shipment that has been waiting. A permission withdrawn, or a

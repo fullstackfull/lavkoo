@@ -116,14 +116,14 @@
                         <x-k.field :label="translate('odoo_account')" for="odoo_account_id" required>
                             <select class="form-control" id="odoo_account_id" name="odoo_account_id" required>
                                 @foreach ($chart['accounts'] as $account)
-                                    <option value="{{ $account['id'] }}">{{ ($account['code'] ?? '') . ' — ' . ($account['name'] ?? '') }}</option>
+                                    <option value="{{ $account['id'] }}">{{ sideBySide([$account['code'] ?? null, $account['name'] ?? null]) }}</option>
                                 @endforeach
                             </select>
                         </x-k.field>
                         <x-k.field :label="translate('odoo_journal')" for="odoo_journal_id" required>
                             <select class="form-control" id="odoo_journal_id" name="odoo_journal_id" required>
                                 @foreach ($chart['journals'] as $journal)
-                                    <option value="{{ $journal['id'] }}">{{ ($journal['code'] ?? '') . ' — ' . ($journal['name'] ?? '') }}</option>
+                                    <option value="{{ $journal['id'] }}">{{ sideBySide([$journal['code'] ?? null, $journal['name'] ?? null]) }}</option>
                                 @endforeach
                             </select>
                         </x-k.field>

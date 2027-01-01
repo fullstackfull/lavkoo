@@ -51,7 +51,7 @@ final class CarriesOldAccountsOver
         $old = new OldAccount(...$facts);
         $problem = match (true) {
             $account->isReplaced() => 'another_merchant_took_its_place_and_it_only_finishes_its_payments',
-            !$account->status => 'this_merchant_account_is_switched_off',
+            !$account->status => 'this_gateway_account_is_switched_off',
             $this->settings->accountOf(gateway: $account->gateway, market: $account->storefront_country)?->id !== $account->id => 'no_payment_goes_through_this_account_today',
             default => null,
         };

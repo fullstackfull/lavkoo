@@ -22,7 +22,7 @@
                     <li>
                         <strong>{{ translate($finding['label']) }}</strong>
                         @if ($finding['page'] !== 'home')<span>({{ translateIfKnown($finding['page']) }})</span>@endif
-                        — {{ translate($finding['reason_key']) }}. {{ translate($finding['fix_key']) }}.
+                        <span>{{ translate($finding['reason_key']) }}. {{ translate($finding['fix_key']) }}.</span>
                     </li>
                 @endforeach
             </ul>

@@ -48,7 +48,7 @@
                     @foreach ($rules as $rule)
                         <li><b><span>{{ translate('from') }}</span> <span class="k-num">{{ CostFormat::amount($rule->from_amount, $rule->currency) }}</span></b>
                             <p>{{ $rule->role_id === null ? translate('anyone_who_may_approve') : ($roles[$rule->role_id] ?? '') }} (<span class="k-num">{{ $rule->approvers }}</span>)
-                                <small>{{ $rule->country === null ? translate('every_company') : StorefrontChoice::nameOf(country: $rule->country) }} – {{ $rule->category === null ? translate('every_kind_of_expense') : (ExpenseCategory::tryFrom($rule->category)?->label() ?? $rule->category) }}</small></p>
+                                <small>{{ sideBySide([$rule->country === null ? translate('every_company') : StorefrontChoice::nameOf(country: $rule->country), $rule->category === null ? translate('every_kind_of_expense') : (ExpenseCategory::tryFrom($rule->category)?->label() ?? $rule->category)]) }}</small></p>
                             <form method="POST" action="{{ route('admin.odoo.expenses.settings.rules.drop', $rule->id) }}">@csrf @method('DELETE')<button class="k-round" type="submit" aria-label="{{ translate('delete') }}" data-k-tip="{{ translate('delete') }}"><x-k.icon name="trash" :size="16" /></button></form></li>
                     @endforeach
                 </ol>
@@ -68,7 +68,7 @@
 
         <x-k.part :title="translate('budgets')" :lead="translate('budgets_help')">
             @if ($budgets->isNotEmpty())
-                <x-k.facts lines>@foreach ($budgets as $budget)<div><dt>{{ ExpenseCategory::tryFrom($budget->category)?->label() ?? $budget->category }} <small>{{ StorefrontChoice::nameOf(country: $budget->country) }} – {{ $budget->periodInWords() }}</small></dt><dd class="k-num">{{ CostFormat::amount($budget->amount, $budget->currency) }}</dd></div>@endforeach</x-k.facts>
+                <x-k.facts lines>@foreach ($budgets as $budget)<div><dt>{{ ExpenseCategory::tryFrom($budget->category)?->label() ?? $budget->category }} <small>{{ sideBySide([StorefrontChoice::nameOf(country: $budget->country), $budget->periodInWords()]) }}</small></dt><dd class="k-num">{{ CostFormat::amount($budget->amount, $budget->currency) }}</dd></div>@endforeach</x-k.facts>
             @endif
             <form method="POST" action="{{ route('admin.odoo.expenses.settings.budgets.save') }}">@csrf
                 <div class="k-fields">
@@ -90,7 +90,7 @@
                         @foreach ($countries as $one)
                             @php $choice = $choices[$one . '|' . $question->value] ?? null; @endphp
                             <div><dt>{{ StorefrontChoice::nameOf(country: $one) }}
-                                    @if ($choice)<small>{{ dateForItsReaders($choice->created_at, 'j M Y') }} – <bdi>{{ $choice->reason }}</bdi></small>@endif</dt>
+                                    @if ($choice)<small>{{ dateForItsReaders($choice->created_at, 'j M Y') }}: <bdi>{{ $choice->reason }}</bdi></small>@endif</dt>
                                 <dd>{{ $choice === null ? translate('expense_nobody_has_answered') : $choice->answer->label() }}
                                     @if ($choice?->starts_on)<small>{{ translate('from') }} {{ dateForItsReaders($choice->starts_on, 'j M Y') }}</small>@endif
                                     @if ($choice && isset($choice->facts[ShopExpenseChoice::MARGIN]))<small>– {{ percentInFigures(figure: CostFormat::figure($choice->facts[ShopExpenseChoice::MARGIN])) }}</small>@endif

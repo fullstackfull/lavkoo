@@ -17,7 +17,7 @@
                 $span = $card['span'] ?? null;
                 $isLinked = !empty($card['banner_id']);
                 $size = $arranged === 'mosaic' && $span ? ($sizeNames[$span] ?? $span) : ($group['type'] === 'hero_banner' ? translate('slide') . ' ' . ($index + 1) : null);
-                $said = implode(' — ', array_filter([$size, $card['title'] ?? null, $isLinked ? translate('edit_banner') . ' #' . $card['banner_id'] : null]));
+                $said = sideBySide([$size, $card['title'] ?? null, $isLinked ? translate('edit_banner') . ' #' . $card['banner_id'] : null]);
             @endphp
             <{{ $isLinked ? 'a' : 'span' }} @class(['k-section__tile', 'is-' . $span => $span && $arranged === 'mosaic', 'is-off' => $isLinked && ($card['published'] ?? true) === false, 'is-empty' => empty($card['image'])]) data-k-tip="{{ $said }}"
                 @if ($isLinked) href="{{ route('admin.banner.update', ['id' => $card['banner_id']]) }}" aria-label="{{ $said }}" @endif>

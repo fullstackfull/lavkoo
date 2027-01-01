@@ -1,4 +1,4 @@
-<x-k.entry :title="translate('vendor') . ' | ' . translate('reset_password')" :heading="translate('reset_password')"
+<x-k.entry :title="sideBySide([translate('vendor'), translate('reset_password')])" :heading="translate('reset_password')"
            :lead="translate('choose_a_new_password_for_your_shop_account')" :line="translate('three_doors_and_you_are_back_in_your_shop')">
     <x-slot:under>@include('vendor-views.auth.partials._three-doors', ['at' => 3])</x-slot:under>
 

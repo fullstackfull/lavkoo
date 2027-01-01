@@ -28,7 +28,7 @@
                 <li @class(['is-none' => $all === 0])>
                     <h2>@include('admin-views.geography.partials._level', ['code' => $level['code'], 'names' => $level['names']])</h2>
                     <b class="k-num">{{ number_format($all) }}</b>
-                    @if ($level['known'])<p>{{ translate('of_all_known') }} <b class="k-num">{{ number_format($level['known']) }}</b> <small><a class="k-link" href="{{ $level['known_from']['url'] }}" target="_blank" rel="noopener noreferrer" dir="ltr">{{ $level['known_from']['name'] }}</a> · <span class="k-num">{{ $level['known_from']['read_on'] }}</span></small></p>@else<p class="k-note">{{ translate('nobody_says_how_many_there_are') }}</p>@endif
+                    @if ($level['known'])<p>{{ translate('of_all_known') }} <b class="k-num">{{ number_format($level['known']) }}</b> <small><a class="k-link" href="{{ $level['known_from']['url'] }}" target="_blank" rel="noopener noreferrer" dir="ltr">{{ $level['known_from']['name'] }}</a>{{ session('direction') === 'rtl' ? '،' : ',' }} <span class="k-num">{{ $level['known_from']['read_on'] }}</span></small></p>@else<p class="k-note">{{ translate('nobody_says_how_many_there_are') }}</p>@endif
                     @if ($all > 0)
                         <dl>
                             @foreach (['with_arabic' => 'with_an_arabic_name', 'with_english' => 'with_an_english_name', 'with_postcode' => 'with_a_postcode'] as $column => $says)

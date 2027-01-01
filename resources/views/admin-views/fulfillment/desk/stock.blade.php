@@ -5,7 +5,7 @@
 @endphp
 @extends('layouts.admin.app')
 
-@section('title', $here->carrier->label() . ' · ' . translate('its_stock'))
+@section('title', sideBySide([$here->carrier->label(), translate('its_stock')]))
 
 @section('content')
     <x-k.area name="supply" script />
@@ -75,8 +75,8 @@
                                     <tr>
                                         <td class="k-cell--grows">
                                             <bdi>{{ $names[$good->product_id] ?? '—' }}</bdi> @if ($good->variant_key !== '')<bdi class="k-note">{{ $good->variant_key }}</bdi>@endif
-                                            <p class="k-note"><bdi class="k-num" dir="ltr">{{ $good->sku }}</bdi> · {{ translate($owner->labelKey()) }}
-                                                @if ($is->readAt) · {{ dateForItsReaders($is->readAt, 'j M H:i') }}@endif
+                                            <p class="k-note"><bdi class="k-num" dir="ltr">{{ $good->sku }}</bdi></p>
+                                            <p class="k-note">{{ sideBySide([translate($owner->labelKey()), $is->readAt ? dateForItsReaders($is->readAt, 'j M H:i') : null]) }}
                                                 @if ($is->readAt && $is->isOld) <x-k.badge tone="warning">{{ translate('an_old_figure') }}</x-k.badge>@endif
                                             </p>
                                             @if ($owner === OwnerOfTheCount::Shop && $there && $there->on_hand !== $is->onHand)<p class="k-note">{{ translate('the_carrier_says') }}: <b class="k-num">{{ $known($there->on_hand) }}</b></p>@endif
@@ -113,7 +113,7 @@
                     @if ($compared === [])
                         <p class="k-note">{{ translate('they_say_the_same') }}</p>
                     @else
-                        <x-k.facts lines :items="array_map(static fn (array $row): array => [$row['sku'], translate('in_places') . ' ' . number_format($row['in_places']) . ' · ' . translate('whole_account') . ' ' . $known($row['everywhere'])], $compared)" />
+                        <x-k.facts lines :items="array_map(static fn (array $row): array => [$row['sku'], sideBySide([translate('in_places') . ' ' . number_format($row['in_places']), translate('whole_account') . ' ' . $known($row['everywhere'])])], $compared)" />
                     @endif
                 @endif
             </x-k.pane>
@@ -134,7 +134,7 @@
                             <p><bdi class="k-num" dir="ltr">{{ $sending->reference }}</bdi> <x-k.badge>{{ translate($sending->direction === CarrierGoodsSent::IN ? 'going_in' : 'going_out') }}</x-k.badge> <x-k.badge tone="info">{{ translate($sending->state->labelKey()) }}</x-k.badge> @if ($sending->expected_on)<span class="k-note">{{ dateForItsReaders($sending->expected_on, 'j M Y') }}</span>@endif @if ($sending->answer)<bdi class="k-note">{{ $sending->answer }}</bdi>@endif</p>
                             @foreach ($sending->lines as $line)
                                 <div class="k-fields">
-                                    <x-k.field :label="$line->sku . ' · ' . number_format($line->units)" for="k-arrived-{{ $line->id }}" :hint="translate('units_that_arrived')" required><input class="form-control" type="number" min="0" dir="ltr" id="k-arrived-{{ $line->id }}" name="counted[{{ $line->id }}][arrived]" required></x-k.field>
+                                    <x-k.field :label="sideBySide([$line->sku, number_format($line->units)])" for="k-arrived-{{ $line->id }}" :hint="translate('units_that_arrived')" required><input class="form-control" type="number" min="0" dir="ltr" id="k-arrived-{{ $line->id }}" name="counted[{{ $line->id }}][arrived]" required></x-k.field>
                                     <x-k.field :label="translate('of_them_unfit')" for="k-unfit-{{ $line->id }}" required><input class="form-control" type="number" min="0" value="0" dir="ltr" id="k-unfit-{{ $line->id }}" name="counted[{{ $line->id }}][unfit]" required></x-k.field>
                                     <x-k.field :label="translate('batch_number')" for="k-batch-{{ $line->id }}"><input class="form-control" dir="ltr" maxlength="100" id="k-batch-{{ $line->id }}" name="counted[{{ $line->id }}][batch_number]" value="{{ $line->batch_number }}"></x-k.field>
                                     <x-k.field :label="translate('expiry_date')" for="k-expiry-{{ $line->id }}"><input class="form-control" type="date" id="k-expiry-{{ $line->id }}" name="counted[{{ $line->id }}][expiry_date]" value="{{ $line->expiry_date?->format('Y-m-d') }}"></x-k.field>
@@ -159,7 +159,7 @@
                     @if ($batches->isNotEmpty())
                         <h3 class="k-title">{{ translate('batches_counted_in_the_first_to_expire_on_top') }}</h3>
                         <p class="k-note">{{ translate('the_carrier_is_not_told_which_batch_to_send_first') }}</p>
-                        <x-k.facts lines :items="$batches->map(static fn ($line): array => [$line->sku . ' · ' . $line->batch_number, ($line->expiry_date ? dateForItsReaders($line->expiry_date, 'j M Y') . ' · ' : '') . number_format($line->units_arrived - $line->units_unfit)])->all()" />
+                        <x-k.facts lines :items="$batches->map(static fn ($line): array => [sideBySide([$line->sku, $line->batch_number]), sideBySide([$line->expiry_date ? dateForItsReaders($line->expiry_date, 'j M Y') : null, number_format($line->units_arrived - $line->units_unfit)])])->all()" />
                     @endif
                 </x-k.pane>
             @endif
@@ -189,7 +189,7 @@
                     <input class="form-control" name="units" type="number" min="1" value="1" dir="ltr" aria-label="{{ translate('units') }}" required>
                     <button class="k-btn k-btn--secondary" type="submit">{{ translate('ask') }}</button>
                 </form>
-                @if ($branches !== null)<p>{{ $branches === [] ? translate('no_branch_of_yours_has_it_there') : implode(' · ', $branches) }}</p>@endif
+                @if ($branches !== null)<p>{{ $branches === [] ? translate('no_branch_of_yours_has_it_there') : sideBySide($branches) }}</p>@endif
             </x-k.pane>
         @endif
     </div>

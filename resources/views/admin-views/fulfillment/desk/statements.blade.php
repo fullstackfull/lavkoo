@@ -4,7 +4,7 @@
 @endphp
 @extends('layouts.admin.app')
 
-@section('title', $here->carrier->label() . ' · ' . translate('its_statements'))
+@section('title', sideBySide([$here->carrier->label(), translate('its_statements')]))
 
 @section('content')
     <x-k.area name="supply" script />

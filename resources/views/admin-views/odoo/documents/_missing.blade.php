@@ -15,7 +15,7 @@
             <div>
                 <dt>{{ translate($word) }}</dt>
                 <dd>
-                    @forelse ($missing[$kind] as $field)<a href="#{{ str_replace('.', '_', $field) }}">{{ $wordOf($field) }}</a>@if (!$loop->last)<span aria-hidden="true"> · </span>@endif @empty{{ translate('odoo_missing_nothing') }}@endforelse
+                    @forelse ($missing[$kind] as $field)<a href="#{{ str_replace('.', '_', $field) }}">{{ $wordOf($field) }}</a>@if (!$loop->last){{ session('direction') === 'rtl' ? '،' : ',' }} @endif @empty{{ translate('odoo_missing_nothing') }}@endforelse
                 </dd>
             </div>
         @endforeach

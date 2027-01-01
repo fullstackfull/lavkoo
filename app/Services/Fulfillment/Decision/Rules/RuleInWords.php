@@ -38,7 +38,7 @@ final readonly class RuleInWords
         $jobs = implode(', ', array_map(static fn ($job): string => translate($job->labelKey()), $rule->jobs));
         $conditions = $rule->conditions === []
             ? self::say('the_rule_speaks_of_every_parcel', ['jobs' => $jobs])
-            : self::say('the_rule_speaks_of_parcels_where', ['jobs' => $jobs, 'conditions' => implode(' · ', array_map($this->condition(...), $rule->conditions))]);
+            : self::say('the_rule_speaks_of_parcels_where', ['jobs' => $jobs, 'conditions' => sideBySide(array_map($this->condition(...), $rule->conditions))]);
 
         return [$conditions, ...($rule->kind === RuleKind::Ban ? $this->ban($rule) : $this->companies($rule))];
     }
@@ -123,7 +123,7 @@ final readonly class RuleInWords
         $standing = $this->standing->of($account);
         $label = $standing->describes?->service($service)?->labelKey;
 
-        return $standing->name() . ($standing->row?->environment === CarrierEnvironment::Test ? ' — ' . translate('trial_account') : '') . ($label === null ? '' : ' — ' . translate($label));
+        return sideBySide([$standing->name(), $standing->row?->environment === CarrierEnvironment::Test ? translate('trial_account') : null, $label === null ? null : translate($label)]);
     }
 
     private static function figure(Condition $condition, float $value): string

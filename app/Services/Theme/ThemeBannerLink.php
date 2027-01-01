@@ -67,8 +67,7 @@ class ThemeBannerLink
                 ->get(['id', 'banner_type', 'title', 'published'])
                 ->map(fn (Banner $banner) => [
                     'value' => $banner->id,
-                    'label' => '#' . $banner->id . ' — ' . translate(str_replace('_', ' ', $banner->banner_type))
-                        . ($banner->title ? ' — ' . Str::limit($banner->title, 30) : '')
+                    'label' => sideBySide(['#' . $banner->id, translate(str_replace('_', ' ', $banner->banner_type)), $banner->title ? Str::limit($banner->title, 30) : null])
                         . ($banner->published ? '' : ' (' . translate('unpublished') . ')'),
                 ])->all();
         } catch (\Throwable) {
@@ -414,8 +413,7 @@ class ThemeBannerLink
             $registry = app(SectionRegistry::class);
 
             foreach ($this->activeThemeSections() as $section) {
-                $where = translate($registry->types()[$section->type]['label'] ?? $section->type)
-                    . ' — ' . translate($section->page)
+                $where = sideBySide([translate($registry->types()[$section->type]['label'] ?? $section->type), translate($section->page)])
                     . ' (' . ($section->version->status === 'published' ? translate('published') : translate('draft')) . ')';
 
                 if ($section->type === 'store_banner') {
@@ -428,7 +426,7 @@ class ThemeBannerLink
                 foreach ($section->blocks as $block) {
                     $bannerId = (int) ($block->settings['banner_id'] ?? 0);
                     if ($bannerId > 0) {
-                        $usage['ids'][$bannerId][] = $where . $this->blockRoleSuffix($block);
+                        $usage['ids'][$bannerId][] = sideBySide([$where, $this->roleOfABlock($block)]);
                     }
                 }
             }
@@ -554,15 +552,15 @@ class ThemeBannerLink
             ->values();
     }
 
-    /** " — wide tile" style suffix describing a block's role inside its section. */
-    private function blockRoleSuffix(ThemeBlock $block): string
+    /** "wide tile" or "slide 2": the part a block plays inside its section, empty when it plays none. */
+    private function roleOfABlock(ThemeBlock $block): string
     {
         $span = $block->settings['span'] ?? null;
         if ($block->type === 'mosaic_tile' && $span) {
-            return ' — ' . translate($span . '_tile');
+            return translate($span . '_tile');
         }
         if ($block->type === 'slide') {
-            return ' — ' . translate('slide') . ' ' . $block->sort_order;
+            return translate('slide') . ' ' . $block->sort_order;
         }
         return '';
     }

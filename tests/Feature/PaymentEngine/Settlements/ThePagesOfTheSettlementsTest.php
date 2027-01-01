@@ -64,7 +64,7 @@ class ThePagesOfTheSettlementsTest extends SettlementTestCase
     {
         [$account, $own, $other] = $this->world();
 
-        $this->get(route('admin.payment-settlements.index'))->assertOk()->assertSee('The customer paid')->assertSee('The provider transferred')->assertSee('Received at the bank')->assertSee('Odoo has it')
+        $this->get(route('admin.payment-settlements.index'))->assertOk()->assertSee('The customer paid')->assertSee('The provider transferred')->assertSee('The bank received')->assertSee('Odoo has it')
             ->assertSee(route('admin.payment-settlements.show', $own), false)->assertSee(amountWithCode('95', 'AED'));
         $this->get(route('admin.payment-settlements.show', $own))->assertOk()->assertSee('ref-A')->assertSee('S1')->assertSee('PAYOUT-T1')->assertSee('BANK-T1')->assertSee(route('admin.payment-settlements.accounts.show', $account->id), false);
         foreach (['PAYOUT-T1', 'BANK-T1', 'S1'] as $asked) {

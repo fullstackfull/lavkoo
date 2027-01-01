@@ -34,7 +34,7 @@
                     @else
                         <ul>
                             @foreach ($attention as $check)
-                                <li><x-k.badge :tone="$check->status === 'fail' ? 'danger' : 'warning'">{{ translate('check_status_' . $check->status) }}</x-k.badge><span><strong>{{ $check->name }}</strong> — {{ $check->detail }}</span></li>
+                                <li><x-k.badge :tone="$check->status === 'fail' ? 'danger' : 'warning'">{{ translate('check_status_' . $check->status) }}</x-k.badge><span><strong>{{ $check->name }}</strong>: {{ $check->detail }}</span></li>
                             @endforeach
                         </ul>
                     @endif

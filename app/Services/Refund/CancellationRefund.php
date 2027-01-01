@@ -9,6 +9,7 @@ use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\WalletPosting;
 use App\Services\Fulfillment\OrderEligibility;
 use App\Services\Payments\Bnpl\BnplMode;
+use App\Services\Payments\Doors\RefundsAtTheDesk;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Pos\HowATillCountsASale;
 use App\Services\Settlement\AWalletSaleAtAShopsTill;
@@ -72,6 +73,7 @@ final class CancellationRefund
         private readonly CreditNotes $creditNotes,
         private readonly MoneyHeldUntilDelivery $moneyHeld,
         private readonly MoneyOwedAfterACancellation $owed,
+        private readonly RefundsAtTheDesk $throughTheEngine,
     ) {
     }
 
@@ -236,7 +238,8 @@ final class CancellationRefund
             return new CancellationRefundOutcome(claimed: true);
         }
 
-        $paid = CustomerWalletWriter::write(
+        $isSentAlready = $this->throughTheEngine->isMoreThanIsLeft(what: GivenBack::onCancellation($canceled['id']), order: $canceled, stored: $stored, isWrittenDown: false);
+        $paid = !$isSentAlready && CustomerWalletWriter::write(
             customerId: $canceled['customer_id'],
             posting: $credit,
             origin: LedgerOrigin::order(id: $canceled['id'], by: $by),
