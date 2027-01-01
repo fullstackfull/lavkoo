@@ -9,7 +9,7 @@
 @section('title', $item->kind->inWords())
 
 @section('content')
-    <x-k.area name="settlements" />
+    <x-k.area name="payment-settlements" />
     <div class="content container-fluid k-settle">
         <x-k.page-header :title="$item->order_id ? translate('order') . ' ' . $item->order_id : $item->kind->inWords()" :subtitle="$item->kind->inWords() . ' · ' . dateForItsReaders($item->happened_on, 'j M Y')" :back="route('admin.payment-settlements.index')" :back-label="translate('settlements_of_the_gateways')" />
         @if ($item->environment !== 'live')<p class="k-settle__test"><x-k.icon name="alert" :size="18" />{{ translate('these_payments_are_of_a_test_and_no_money_moved') }}</p>@endif

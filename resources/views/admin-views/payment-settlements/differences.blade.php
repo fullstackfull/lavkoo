@@ -3,7 +3,7 @@
 @section('title', translate('what_does_not_agree'))
 
 @section('content')
-    <x-k.area name="settlements" />
+    <x-k.area name="payment-settlements" />
     <div class="content container-fluid k-settle">
         <x-k.page-header :title="translate('what_does_not_agree')" :subtitle="translate('one_person_says_why_and_another_agrees_and_no_entry_is_made_to_balance_it')" />
         @include('admin-views.payment-settlements.partials._ways', ['at' => 'differences'])

@@ -8,30 +8,25 @@ use Illuminate\Support\Facades\Route;
 // Payments, the part "settlements". Loaded by its provider in app/Providers/Payments. Every address is a 404 while the shop does not keep settlements.
 Route::prefix('admin/payment-settlements')->as('admin.payment-settlements.')
     ->middleware(['admin', 'actch:admin_panel', 'module:payments_approve_settlements,payments_see_accounts,payments_export'])->group(function (): void {
-        Route::controller(SettlementController::class)->group(function (): void {
-            Route::get('/', 'index')->name('index');
-            Route::get('payments/{payment}', 'show')->whereNumber('payment')->name('show');
-        });
-        Route::controller(SettlementDifferenceController::class)->prefix('differences')->as('differences.')->group(function (): void {
-            Route::get('/', 'index')->name('index');
-            Route::post('{difference}/explain', 'explain')->whereNumber('difference')->name('explain');
-            Route::post('{difference}/agree', 'agree')->whereNumber('difference')->name('agree');
-            Route::post('{difference}/doubt', 'doubt')->whereNumber('difference')->name('doubt');
-        });
-        Route::controller(SettlementAccountController::class)->group(function (): void {
-            Route::get('accounts', 'index')->name('accounts.index');
-            Route::get('accounts/{account}', 'show')->whereNumber('account')->name('accounts.show');
-            Route::get('accounts/{account}/rules', 'create')->whereNumber('account')->name('profiles.create');
-            Route::post('accounts/{account}/rules', 'store')->whereNumber('account')->name('profiles.store');
-            Route::prefix('rules/{profile}')->whereNumber('profile')->as('profiles.')->group(function (): void {
-                Route::get('/', 'edit')->name('edit');
-                Route::post('/', 'update')->name('update');
-                Route::post('again', 'startFrom')->name('again');
-                Route::post('propose', 'propose')->name('propose');
-                Route::post('approve', 'approve')->middleware('admin_step_up')->name('approve');
-                Route::post('send-back', 'sendBack')->name('send-back');
-                Route::post('end', 'end')->name('end');
-                Route::post('close', 'closeUntil')->middleware('admin_step_up')->name('close');
-            });
-        });
+        Route::get('/', [SettlementController::class, 'index'])->name('index');
+        Route::get('payments/{payment}', [SettlementController::class, 'show'])->whereNumber('payment')->name('show');
+
+        Route::get('differences', [SettlementDifferenceController::class, 'index'])->name('differences.index');
+        Route::post('differences/{difference}/explain', [SettlementDifferenceController::class, 'explain'])->whereNumber('difference')->name('differences.explain');
+        Route::post('differences/{difference}/agree', [SettlementDifferenceController::class, 'agree'])->whereNumber('difference')->name('differences.agree');
+        Route::post('differences/{difference}/doubt', [SettlementDifferenceController::class, 'doubt'])->whereNumber('difference')->name('differences.doubt');
+
+        Route::get('accounts', [SettlementAccountController::class, 'index'])->name('accounts.index');
+        Route::get('accounts/{account}', [SettlementAccountController::class, 'show'])->whereNumber('account')->name('accounts.show');
+        Route::get('accounts/{account}/rules', [SettlementAccountController::class, 'create'])->whereNumber('account')->name('profiles.create');
+        Route::post('accounts/{account}/rules', [SettlementAccountController::class, 'store'])->whereNumber('account')->name('profiles.store');
+
+        Route::get('rules/{profile}', [SettlementAccountController::class, 'edit'])->whereNumber('profile')->name('profiles.edit');
+        Route::post('rules/{profile}', [SettlementAccountController::class, 'update'])->whereNumber('profile')->name('profiles.update');
+        Route::post('rules/{profile}/again', [SettlementAccountController::class, 'startFrom'])->whereNumber('profile')->name('profiles.again');
+        Route::post('rules/{profile}/propose', [SettlementAccountController::class, 'propose'])->whereNumber('profile')->name('profiles.propose');
+        Route::post('rules/{profile}/approve', [SettlementAccountController::class, 'approve'])->whereNumber('profile')->middleware('admin_step_up')->name('profiles.approve');
+        Route::post('rules/{profile}/send-back', [SettlementAccountController::class, 'sendBack'])->whereNumber('profile')->name('profiles.send-back');
+        Route::post('rules/{profile}/end', [SettlementAccountController::class, 'end'])->whereNumber('profile')->name('profiles.end');
+        Route::post('rules/{profile}/close', [SettlementAccountController::class, 'closeUntil'])->whereNumber('profile')->middleware('admin_step_up')->name('profiles.close');
     });

@@ -131,6 +131,8 @@ final class PersonalDataScrub
             new ScrubTable('vendor_payout_requests', ['method_details' => $emptied, 'review_note' => $text('')]),
             new ScrubTable('courier_cash_statements', ['note' => $nothing]),
             new ScrubTable('courier_cash_lines', ['note' => $nothing]),
+            new ScrubTable('payment_settlement_differences', ['note' => $nothing]),
+            new ScrubTable('payment_settlement_shares', ['bank_reference' => $nothing]),
             new ScrubTable('legal_entity_commission_invoices', ['recipient' => $emptied]),
             new ScrubTable('vendor_withdraw_method_infos', ['method_info' => $emptied]),
             new ScrubTable('vendor_bank_change_logs', ['previous' => $emptied, 'current' => $emptied, 'ip_address' => $text('')]),
