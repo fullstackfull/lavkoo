@@ -143,7 +143,7 @@ class ThePanelLeadsAShopToNoPageOfAnotherCountryTest extends TestCase
     public static function shopsAndTheNameOfTheGateway(): array
     {
         return [
-            'Saudi Arabia' => ['SA', 'MyFatoorah — Saudi Arabia', true], 'Iraq' => ['IQ', 'MyFatoorah', false],
+            'Saudi Arabia' => ['SA', 'MyFatoorah: Saudi Arabia', true], 'Iraq' => ['IQ', 'MyFatoorah', false],
             'Kuwait' => ['KW', 'MyFatoorah', false], 'Syria' => ['SY', 'MyFatoorah', false],
         ];
     }
