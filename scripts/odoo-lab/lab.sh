@@ -162,9 +162,10 @@ shape() {
 }
 
 compare() {
-    local home port_of_it=$((port - 200)) running
+    local home port_of_it=$((port - 200)) running today
     home="$(mktemp -d)"
-    ODOO_LAB_SIMULATOR="$home" ODOO_LAB_RELEASE="$release" php -S "127.0.0.1:$port_of_it" "$HERE/simulator.php" >"$home/log" 2>&1 &
+    today="$(grep -oP '"write_date": "\K[0-9-]{10}' "$HERE/../../docs/odoo/lab/$release.md" | tail -1)"
+    ODOO_LAB_TODAY="$today" ODOO_LAB_SIMULATOR="$home" ODOO_LAB_RELEASE="$release" php -S "127.0.0.1:$port_of_it" "$HERE/simulator.php" >"$home/log" 2>&1 &
     running=$!
     # shellcheck disable=SC2064
     trap "kill $running; rm -rf '$home'" EXIT

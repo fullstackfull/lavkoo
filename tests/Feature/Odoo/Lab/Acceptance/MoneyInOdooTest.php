@@ -263,4 +263,35 @@ class MoneyInOdooTest extends TestCase
 
         $this->assertSame((int) $release >= 18 ? ['3.705', '0.371', '4.076'] : ['3.720', '0.372', '4.092'], [self::figure($found['amount_untaxed']), self::figure($found['amount_tax']), self::figure($found['amount_total'])]);
     }
+
+    #[DataProvider('releasesAtHand')]
+    public function test_two_expenses_of_an_employee_are_one_document_and_on_19_it_has_the_day_of_the_window(string $release): void
+    {
+        $this->stand($release);
+        $expenses = array_map(fn (int $price): int => $this->books->create('hr.expense', [
+            'name' => "{$this->mark} {$price}", 'employee_id' => $this->here['employee'], 'product_id' => $this->here['products']['expense'], 'total_amount_currency' => $price, 'date' => '2026-12-10', 'tax_ids' => [[6, 0, []]],
+        ]), [30, 12]);
+
+        if ((int) $release >= 19) {
+            $this->books->call('hr.expense', 'action_submit', $expenses);
+            $this->hand('catalogue')->call('hr.expense', 'action_approve', $expenses);
+            $context = ['active_ids' => $expenses, 'active_model' => 'hr.expense'];
+            $window = $this->books->create('hr.expense.post.wizard', ['accounting_date' => '2026-12-20'], $context);
+            $this->books->call('hr.expense.post.wizard', 'action_post_entry', [$window], $context);
+        } else {
+            $sheet = $this->books->create('hr.expense.sheet', ['name' => $this->mark, 'employee_id' => $this->here['employee'], 'expense_line_ids' => [[6, 0, $expenses]]]);
+            foreach (['action_submit_sheet', 'action_approve_expense_sheets', 'action_sheet_move_' . ((int) $release === 18 ? 'post' : 'create')] as $step) {
+                $this->books->call('hr.expense.sheet', $step, [$sheet]);
+            }
+        }
+
+        $lines = $this->books->find('account.move.line', [['expense_id', 'in', $expenses], ['price_unit', '>', 0]], ['move_id']);
+        $documents = array_values(array_unique(array_map(static fn (array $line): int => $line['move_id'][0], $lines)));
+        $this->assertCount(1, $documents);
+        $document = $this->books->one('account.move', $documents[0], ['amount_total', 'move_type', 'state', 'invoice_date']);
+        $this->assertSame(['42.000', 'posted'], [self::figure($document['amount_total']), $document['state']]);
+        if ((int) $release >= 19) {
+            $this->assertSame(['in_receipt', '2026-12-20'], [$document['move_type'], $document['invoice_date']]);
+        }
+    }
 }
