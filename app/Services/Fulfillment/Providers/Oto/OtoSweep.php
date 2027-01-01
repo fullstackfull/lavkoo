@@ -21,6 +21,7 @@ class OtoSweep
         private readonly OtoReturns $returns,
         private readonly OtoBooking $booking,
         private readonly OtoRates $rates,
+        private readonly OtoCheckout $checkout,
     ) {
     }
 
@@ -35,6 +36,7 @@ class OtoSweep
             + $this->closeWhatNobodyWaitsFor()
             + $this->followReturns();
         $this->rates->forgetOld();
+        $this->checkout->forgetOld();
 
         return $looked;
     }

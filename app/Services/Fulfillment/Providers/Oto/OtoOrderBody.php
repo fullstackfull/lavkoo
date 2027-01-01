@@ -13,6 +13,10 @@ use Illuminate\Support\Collection;
 /** One parcel written as an order of OTO: field by field after docs.tryoto.com/api-reference, Create Order, read 2027-01-01. */
 class OtoOrderBody
 {
+    public function __construct(private readonly OtoCheckout $checkout)
+    {
+    }
+
     /**
      * @param Collection<int, OtoParcelUnit> $units
      * @return array<string, mixed>
@@ -48,11 +52,21 @@ class OtoOrderBody
                 'hsCode' => $unit->hs_code,
                 'itemOrigin' => $unit->origin_country,
             ]))->values()->all(),
-        ]) + ($parcel->crossesABorder() ? self::filled([
+        ]) + $this->preferredTime($parcel) + ($parcel->crossesABorder() ? self::filled([
             'customsValue' => $parcel->customs_value,
             'customsCurrency' => $parcel->customs_currency,
             'item_description' => $parcel->customs_description,
         ]) : []);
+    }
+
+    /** The hours the customer would like, as long as their day is not over. A parcel sent in place of another is not waited for at the old time. @return array<string, string> */
+    private function preferredTime(OtoParcel $parcel): array
+    {
+        $choice = $parcel->replaces_fulfillment_id === null ? $this->checkout->ofOrder((int) $parcel->order_id) : null;
+
+        return $choice?->slot_day === null || $choice->slot_day->lt(today()) ? [] : [
+            'deliverySlotDate' => $choice->slot_day->format('d/m/Y'), 'deliverySlotFrom' => $choice->slot_from, 'deliverySlotTo' => $choice->slot_to,
+        ];
     }
 
     /** OTO takes goods back by their `sku`, so two lines of one parcel may not share one. */

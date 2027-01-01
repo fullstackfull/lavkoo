@@ -12,6 +12,7 @@ use App\Http\Controllers\Customer\Auth\SocialAuthController;
 use App\Http\Controllers\Customer\PaymentController;
 use App\Http\Controllers\Customer\RewardPointController;
 use App\Http\Controllers\Customer\SystemController;
+use App\Http\Controllers\Customer\WayOfDeliveryController;
 use App\Http\Controllers\Payment_Methods\BkashPaymentController;
 use App\Http\Controllers\Payment_Methods\BnplPaymentController;
 use App\Http\Controllers\Payment_Methods\FlutterwaveV3Controller;
@@ -552,6 +553,12 @@ Route::group(['namespace' => 'Customer', 'prefix' => 'customer', 'as' => 'custom
         Route::get('set-shipping-method', 'setShippingMethod')->name('set-shipping-method');
         Route::post('choose-shipping-address', 'getChooseShippingAddress')->name('choose-shipping-address');
         Route::post('choose-shipping-address-other', 'getChooseShippingAddressOther')->name('choose-shipping-address-other');
+    });
+
+    // How the customer would like the basket to be brought, where the shop leaves that to them. Both may ask a carrier, so both are limited.
+    Route::controller(WayOfDeliveryController::class)->prefix('way-of-delivery')->as('way-of-delivery.')->middleware('throttle:30,1,way-of-delivery')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'choose')->name('choose');
     });
 
     Route::group(['prefix' => 'reward-points', 'as' => 'reward-points.', 'middleware' => ['auth:customer']], function () {

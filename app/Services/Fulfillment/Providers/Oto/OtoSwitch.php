@@ -17,6 +17,10 @@ enum OtoSwitch: string
     case Storage = 'storage';
     case StockWriting = 'stock_writing';
     case Collecting = 'collecting';
+    /** What a customer may choose at the checkout. Each needs the one before it, and none of them changes what the customer pays. */
+    case CustomersChoice = 'customers_choice';
+    case CustomersTime = 'customers_time';
+    case CustomersPickup = 'customers_pickup';
 
     public function labelKey(): string
     {
