@@ -10,6 +10,7 @@ use App\Services\OperationalCosts\Data\ComputedCost;
 use App\Services\OperationalCosts\Data\ServiceContext;
 use App\Services\OperationalCosts\Exceptions\CostInputMissing;
 use App\Services\OperationalCosts\Support\FxConverter;
+use App\Services\OperationalCosts\Support\Money;
 
 /**
  * Prices services of one company from the contract that was in force on the day of the service.
@@ -23,6 +24,8 @@ use App\Services\OperationalCosts\Support\FxConverter;
  */
 class ServiceCostCalculator
 {
+    private const CUBIC_CENTIMETRES = 1000000;
+
     public function __construct(
         private readonly ContractService $contracts,
         private readonly RuleCalculator $rules,
@@ -32,20 +35,53 @@ class ServiceCostCalculator
 
     /**
      * @param list<CostComponent> $components
+     * @param int|null $accountId the account the service was bought under, where the company keeps several
      * @return list<ComputedCost>
      */
-    public function price(string $providerCode, array $components, ServiceContext $context, int $sellerId = 0, ?string $currency = null): array
+    public function price(string $providerCode, array $components, ServiceContext $context, int $sellerId = 0, ?string $currency = null, ?int $accountId = null): array
     {
-        $contract = $this->contracts->contractFor($providerCode, $context->serviceDate, $sellerId, $currency);
-        if ($contract === null) {
-            return array_map(static fn (CostComponent $component): ComputedCost => ComputedCost::missing($component, 'no_contract'), $components);
-        }
+        $contract = $this->contractOf($providerCode, $context, $sellerId, $currency, $accountId);
 
+        return $contract === null
+            ? array_map(static fn (CostComponent $component): ComputedCost => ComputedCost::missing($component, 'no_contract'), $components)
+            : $this->priceUnder($contract, $components, $context);
+    }
+
+    /** A contract written for one account (`company.number`) goes before the one of the company. */
+    public function contractOf(string $providerCode, ServiceContext $context, int $sellerId = 0, ?string $currency = null, ?int $accountId = null): ?OperationalCostContract
+    {
+        $ofTheAccount = ($accountId ?? 0) === 0 ? null : $this->contracts->contractFor($providerCode . '.' . $accountId, $context->serviceDate, $sellerId, $currency);
+
+        return $ofTheAccount ?? $this->contracts->contractFor($providerCode, $context->serviceDate, $sellerId, $currency);
+    }
+
+    /**
+     * @param list<CostComponent> $components
+     * @return list<ComputedCost>
+     */
+    public function priceUnder(OperationalCostContract $contract, array $components, ServiceContext $context): array
+    {
         $rules = $contract->rules()->where('is_active', true)->orderBy('priority')->orderBy('id')->get()->groupBy('service_type');
         $expected = (array) ($contract->settings['expected_components'] ?? []);
-        $context = $this->inTheCurrencyOf($contract, $context);
+        $context = $this->inTheCurrencyOf($contract, $context)->withWeight($this->chargedWeight($contract, $context));
 
         return array_map(fn (CostComponent $component): ComputedCost => $this->priceOne($contract, $component, $rules->get($component->value)?->all() ?? [], $context, in_array($component->value, $expected, true)), $components);
+    }
+
+    /**
+     * What the company charges by: the greater of what the parcel weighs and what its size weighs, rounded up to the step of the contract. A contract that
+     * says neither charges by what it weighs, and one that weighs the size has no weight for a parcel whose size nobody knows.
+     */
+    public function chargedWeight(OperationalCostContract $contract, ServiceContext $context): ?Money
+    {
+        $weight = $context->weightKg;
+        $divisor = $contract->settings['volume_divisor'] ?? null;
+        if ($weight !== null && $divisor !== null) {
+            $weight = $context->volumeM3 === null ? null : $weight->max($context->volumeM3->times(self::CUBIC_CENTIMETRES)->dividedBy($divisor));
+        }
+        $step = $contract->settings['weight_step_kg'] ?? null;
+
+        return $weight === null || $step === null ? $weight : $weight->upTo($step);
     }
 
     private function inTheCurrencyOf(OperationalCostContract $contract, ServiceContext $context): ServiceContext

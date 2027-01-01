@@ -2,8 +2,8 @@
 
 namespace App\Services\Fulfillment;
 
-use App\Services\Fulfillment\Contracts\ProviderIdentity;
-use App\Enums\Fulfillment\EventOutcome;
+use App\Services\Fulfillment\Decision\Accounts\RoadsOfAccounts;
+use App\Services\Fulfillment\Decision\Parcels\WhoShipsAnOrder;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\HoldReason;
 use App\Models\Order;
@@ -16,8 +16,8 @@ use App\Services\Fulfillment\Support\PiiRedactor;
 use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
+use App\Services\Fulfillment\OwnGoods\WhatHoldsAParcel;
 use App\Services\Fulfillment\Support\DestinationCountry;
-use App\Services\Fulfillment\Support\ProviderRouteSupport;
 use App\Services\Shipping\ShippingEligibility;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -59,6 +59,10 @@ class ProviderOrderDispatcher
         HoldReason::ROUTE_UNSUPPORTED,
         HoldReason::ADDRESS_INCOMPLETE,
         HoldReason::PHONE_INVALID,
+        HoldReason::GOODS_NOT_CLEARED,
+        HoldReason::DECISION_IS_OF_ANOTHER_ADDRESS,
+        HoldReason::STOCK_TOO_OLD,
+        HoldReason::WHO_SHIPS,
     ];
 
     /** Holds that only a person's send answers: they are not released by a sweep, and are released by the click that approves them. */
@@ -81,8 +85,11 @@ class ProviderOrderDispatcher
         private readonly FulfillmentQueue $queue,
         private readonly ProviderSyncRecorder $sync,
         private readonly FulfillmentCancellation $cancellation,
-        private readonly FulfillmentMoney $money,
+        private readonly MoneyBeforeBooking $money,
         private readonly ShipmentAccounts $accounts,
+        private readonly WhatHoldsAParcel $ownGoods,
+        private readonly WhoShipsAnOrder $whoShips,
+        private readonly RoadsOfAccounts $roads,
     ) {
     }
 
@@ -101,7 +108,7 @@ class ProviderOrderDispatcher
         [$id, $token, $dryRun, $account] = $claim;
         $fulfillment = ProviderFulfillment::with('items')->findOrFail($id);
         $adapter = $this->registry->adapter($fulfillment->provider, $account);
-        $sync = $this->sync->ofAccount($account->country);
+        $sync = $this->sync->ofAccount($account->listKey());
 
         $sync->attempted($fulfillment->provider, ProviderSyncRecorder::ORDERS);
 
@@ -172,7 +179,11 @@ class ProviderOrderDispatcher
                 return null;
             }
 
-            $hold = $this->providerHold($fulfillment, $order, $config, $adapter, $manual) ?? $this->reassessMoney($fulfillment, $order, $provider, $config);
+            $leave = $this->whoShips->beforeBooking(shipment: $fulfillment, order: $order, provider: $provider, config: $config, isByAPerson: $manual);
+            $hold = $this->providerHold($fulfillment, $order, $config, $adapter, $manual, isRoadAnswered: $leave?->isGiven ?? false)
+                ?? $this->ownGoods->before($fulfillment, $order, $config)
+                ?? $this->money->reassess($fulfillment, $order, $provider, $config)
+                ?? $leave?->hold;
             if ($hold === null) {
                 $preflight = $adapter->preflight($fulfillment->loadMissing('items'));
                 $hold = $preflight->ok ? null : [$preflight->holdReason, $preflight->detail];
@@ -198,6 +209,9 @@ class ProviderOrderDispatcher
                 'next_attempt_at' => null,
                 'hold_reason' => null,
             ] + ShipmentAccounts::stamp($config))->save();
+            if ($leave !== null && !$dryRun) {
+                $this->whoShips->noteBooked($leave);
+            }
 
             return [$fulfillment->id, $token, $dryRun, $config->account()];
         });
@@ -217,8 +231,11 @@ class ProviderOrderDispatcher
         };
     }
 
-    /** @return array{0:string,1:?string}|null [reason, detail] when the provider itself is not ready to receive orders */
-    private function providerHold(ProviderFulfillment $fulfillment, ?Order $order, ProviderConfig $config, ProviderAdapter $adapter, bool $manual): ?array
+    /**
+     * @param bool $isRoadAnswered the owner's rules chose a company for this shipment, and its road was looked at with them
+     * @return array{0:string,1:?string}|null [reason, detail] when the provider itself is not ready to receive orders
+     */
+    private function providerHold(ProviderFulfillment $fulfillment, ?Order $order, ProviderConfig $config, ProviderAdapter $adapter, bool $manual, bool $isRoadAnswered): ?array
     {
         if (!$this->connections->isGloballyEnabled() || !$config->enabled || !$config->bool('dispatch_enabled')) {
             return [HoldReason::PROVIDER_DISABLED, null];
@@ -237,7 +254,7 @@ class ProviderOrderDispatcher
             return [HoldReason::AWAITING_APPROVAL, null];
         }
 
-        // H1-02: the destination against the routes this provider declares it serves. A shipment to a country the carrier does not
+        // H1-02: the destination against the roads of the account it goes out on ({@see RoadsOfAccounts}), or the routes its provider declares. A shipment to a country the carrier does not
         // cover would be sent and refused by the carrier, after the customer paid, so it is held here instead -- before the adapter is
         // asked to build anything. The destination is the market the order records (C-15's DestinationCountry), and a provider that
         // declares nothing serves the platform's own market, which is every provider today.
@@ -252,8 +269,9 @@ class ProviderOrderDispatcher
         $destination = ShippingEligibility::deliveryCountryOf($fulfillment->order_id)
             ?? DestinationCountry::ofOrder($fulfillment->order_id)
             ?? $source;
-        if (!ProviderRouteSupport::serves($fulfillment->provider, $source, $destination)) {
-            return [HoldReason::ROUTE_UNSUPPORTED, "{$source} to {$destination} is not a route this provider declares it serves."];
+        $closed = $isRoadAnswered ? null : $this->roads->whyClosedTo(shipment: $fulfillment, account: $config, source: $source, destination: $destination);
+        if ($closed !== null) {
+            return [HoldReason::ROUTE_UNSUPPORTED, $closed];
         }
 
         // H1-06: the engine asked again, on the order's own facts, for a shipment that has been waiting. A permission withdrawn, or a
@@ -279,28 +297,6 @@ class ProviderOrderDispatcher
         if (!$manual && !$config->bool('dry_run', true) && $goLive && $order?->created_at !== null
             && $order->created_at->lt(Carbon::parse($goLive))) {
             return [HoldReason::BEFORE_GO_LIVE, null];
-        }
-
-        return null;
-    }
-
-    /**
-     * The order may have been paid, part-paid, or had its cash-collection rules changed since the shipment was routed.
-     * What is sent must be what is true now: a provider told to collect cash the customer has already paid collects it twice.
-     *
-     * @return array{0:string,1:?string}|null [reason, detail] when the money can no longer be assigned safely
-     */
-    private function reassessMoney(ProviderFulfillment $fulfillment, Order $order, ProviderIdentity $provider, ProviderConfig $account): ?array
-    {
-        $money = $this->money->assess($order, $provider, $fulfillment->loadMissing('items')->items, $this->money->allItems($order->id), $account);
-        if ($money->blockedReason !== null) {
-            return [$money->blockedReason, null];
-        }
-
-        if ($money->differsFrom($fulfillment)) {
-            $changes = $money->changesTo($fulfillment);
-            $fulfillment->forceFill($money->columns())->save();
-            $this->tracker->record($fulfillment->provider, 'system', 'money', $fulfillment->id, null, null, null, null, EventOutcome::APPLIED, 'money_reassessed_before_send', $changes);
         }
 
         return null;

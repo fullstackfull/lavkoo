@@ -29,6 +29,9 @@ class AddressImporter
 
     private const MAX_CODE_LENGTH = 16;
 
+    /** The sources whose files were written when there was one country, and so name none. */
+    private const SAUDI_SOURCES = ['nad_snapshot_2022', 'spl_lookups_v3_1'];
+
     private const MAX_REGION_SORT = 65535;
 
     private const MAX_CITY_RANK = 4294967295;
@@ -42,11 +45,11 @@ class AddressImporter
     }
 
     /**
-     * @return array{regions: array<string, int>, cities: array<string, int>, aliases: array<string, int>, problems: list<string>, applied: bool}
+     * @return array{regions: array<string, int>, cities: array<string, int>, aliases: array<string, int>, problems: list<string>, notes: list<string>, applied: bool}
      */
     public function import(?string $regionsPath, ?string $citiesPath, bool $apply, bool $refreshNames = false, ?string $aliasesPath = null): array
     {
-        $report = ['regions' => $this->emptyCounts(), 'cities' => $this->emptyCounts(), 'aliases' => $this->emptyCounts(), 'problems' => [], 'applied' => $apply];
+        $report = ['regions' => $this->emptyCounts(), 'cities' => $this->emptyCounts(), 'aliases' => $this->emptyCounts(), 'problems' => [], 'notes' => [], 'applied' => $apply];
 
         $regionsFile = $regionsPath === null ? null : $this->read($regionsPath, 'regions');
         $citiesFile = $citiesPath === null ? null : $this->read($citiesPath, 'cities');
@@ -54,12 +57,12 @@ class AddressImporter
 
         $run = function () use (&$report, $regionsFile, $citiesFile, $aliasesFile, $apply, $refreshNames): void {
             if ($regionsFile !== null) {
-                [$report['regions'], $problems] = $this->importRegions($regionsFile, $apply, $refreshNames);
+                [$report['regions'], $problems, $report['notes']] = $this->importRegions($regionsFile, $apply, $refreshNames);
                 array_push($report['problems'], ...$problems);
             }
             if ($citiesFile !== null) {
                 $announcedRegions = array_map(self::refOf(...), $regionsFile['regions'] ?? []);
-                [$report['cities'], $problems] = $this->importCities($citiesFile, $apply, $refreshNames, $announcedRegions);
+                [$report['cities'], $problems] = $this->importCities($citiesFile, $apply, $refreshNames, $announcedRegions, $regionsFile);
                 array_push($report['problems'], ...$problems);
             }
             if ($aliasesFile !== null) {
@@ -107,18 +110,22 @@ class AddressImporter
         return $document;
     }
 
-    /** @return array{0: array<string, int>, 1: list<string>} */
+    /** @return array{0: array<string, int>, 1: list<string>, 2: list<string>} */
     private function importRegions(array $file, bool $apply, bool $refreshNames): array
     {
         $counts = $this->emptyCounts();
         $problems = [];
+        $notes = [];
         $source = (string) $file['_meta']['source'];
         $snapshot = $this->snapshotDate($file);
         $now = now();
         $country = $this->countryOf($file);
+        if (!isset($file['_meta']['country']) && !in_array($source, self::SAUDI_SOURCES, true)) {
+            $notes[] = "the file of {$source} names no country and is read as {$country}: write `_meta.country`";
+        }
 
         foreach ($file['regions'] as $position => $row) {
-            $problem = $this->regionProblem($row);
+            $problem = $this->regionProblem($row) ?? $this->anotherCountry((string) $row['code'], $country);
             if ($problem !== null) {
                 $counts['skipped']++;
                 $problems[] = "region row {$position}: {$problem}";
@@ -131,7 +138,7 @@ class AddressImporter
             $nameAr = $this->name($row['name_ar']);
             $nameEn = $this->name($row['name_en']);
 
-            $existing = AddressRegion::query()->where('source', $source)->where('source_ref', $ref)->first()
+            $existing = AddressRegion::query()->where('country_code', $country)->where('source', $source)->where('source_ref', $ref)->first()
                 ?? AddressRegion::query()->where('country_code', $country)->where('code', $code)->first();
 
             if ($existing === null) {
@@ -163,14 +170,15 @@ class AddressImporter
             }
         }
 
-        return [$counts, $problems];
+        return [$counts, $problems, $notes];
     }
 
     /**
      * @param list<string> $announcedRegions region refs the regions file of the same run lists: on a dry run they do not exist yet
+     * @param array<string, mixed>|null $regionsFile the regions file of the same run
      * @return array{0: array<string, int>, 1: list<string>}
      */
-    private function importCities(array $file, bool $apply, bool $refreshNames, array $announcedRegions = []): array
+    private function importCities(array $file, bool $apply, bool $refreshNames, array $announcedRegions, ?array $regionsFile): array
     {
         $counts = $this->emptyCounts();
         $problems = [];
@@ -178,12 +186,17 @@ class AddressImporter
         $snapshot = $this->snapshotDate($file);
         $now = now();
 
-        $regionIds = AddressRegion::query()->pluck('id', 'source_ref')->all();
-        $existing = AddressCity::query()->where('source', $source)->get()->keyBy('source_ref');
+        [$regionIds, $uncertainRegions] = $this->regionsOfTheFile($file, $regionsFile);
+        $standing = 0;
         $seen = [];
         $batch = [];
+        $existing = collect();
 
         foreach ($file['cities'] as $position => $row) {
+            if ($position % self::CHUNK === 0) {
+                $refs = array_values(array_filter(array_map(self::refOf(...), array_slice($file['cities'], $position, self::CHUNK)), static fn (string $ref): bool => $ref !== ''));
+                $existing = AddressCity::query()->where('source', $source)->whereIn('source_ref', $refs)->get()->keyBy('source_ref');
+            }
             $problem = $this->cityProblem($row);
             if ($problem === null && isset($seen[(string) $row['ref']])) {
                 $problem = "ref {$row['ref']} repeated";
@@ -203,12 +216,16 @@ class AddressImporter
             $seen[$ref] = true;
             if ($regionId === null) {
                 $counts['skipped']++;
-                $problems[] = "ref {$ref}: region {$regionRef} is not in the region list";
+                $problems[] = isset($uncertainRegions[$regionRef])
+                    ? "ref {$ref}: region {$regionRef} is a region of more than one country: write `_meta.country`"
+                    : "ref {$ref}: region {$regionRef} is not in the region list";
+                $standing += $existing->has($ref) ? 1 : 0;
 
                 continue;
             }
 
             $current = $existing->get($ref);
+            $standing += $current === null ? 0 : 1;
             if ($current === null) {
                 $counts['created']++;
                 $batch[] = [
@@ -247,7 +264,7 @@ class AddressImporter
             AddressCity::query()->insert($batch);
         }
 
-        $counts['not_in_file'] = $existing->keys()->diff(array_keys($seen))->count();
+        $counts['not_in_file'] = max(0, AddressCity::query()->where('source', $source)->count() - $standing - $counts['created'] * (int) $apply);
 
         return [$counts, $problems];
     }
@@ -263,11 +280,15 @@ class AddressImporter
         $counts = $this->emptyCounts();
         $problems = [];
         $citySource = (string) ($file['_meta']['city_source'] ?? '');
-        $cityIds = AddressCity::query()->where('source', $citySource)->pluck('id', 'source_ref')->all();
+        $cityIds = [];
         $plannedCityRefs = [];
         $aliasNamespace = app(CityAliasNamespace::class);
 
-        foreach ($file['aliases'] as $row) {
+        foreach (array_values($file['aliases']) as $position => $row) {
+            if ($position % self::CHUNK === 0) {
+                $refs = array_map(static fn (mixed $alias): string => is_array($alias) && is_scalar($alias['city_ref'] ?? null) ? (string) $alias['city_ref'] : '', array_slice($file['aliases'], $position, self::CHUNK));
+                $cityIds = AddressCity::query()->where('source', $citySource)->whereIn('source_ref', array_unique($refs))->pluck('id', 'source_ref')->all();
+            }
             $alias = $this->name($row['alias'] ?? null);
             $key = AddressText::key($alias);
             $cityRef = (string) ($row['city_ref'] ?? '');
@@ -314,7 +335,6 @@ class AddressImporter
         return is_string($value) ? trim((string) preg_replace('/\s+/u', ' ', $value)) : '';
     }
 
-    /** What keeps a row of the regions file from being stored (the same answer for a dry run and for the import), or null when it can be. */
     /**
      * The country a regions file is about: `_meta.country`, or Saudi Arabia when it names none.
      *
@@ -339,6 +359,40 @@ class AddressImporter
         return $country;
     }
 
+    /** A code of ISO 3166-2 says its country itself, so a file read as another one's is a mistake and not an import. */
+    private function anotherCountry(string $code, string $country): ?string
+    {
+        return preg_match('/^([A-Z]{2})-/', $code, $found) === 1 && $found[1] !== $country ? "code {$code} is not one of {$country}" : null;
+    }
+
+    /**
+     * A ref is a number of its SOURCE, so "1" may be a region of two countries. The regions are read within the country the cities file names; a file that names
+     * none takes the country of the regions file beside it, and without one only a ref that means one region anywhere is believed.
+     *
+     * @return array{0: array<string, int>, 1: array<string, true>} the id of each ref, and the refs that mean more than one region
+     */
+    private function regionsOfTheFile(array $file, ?array $regionsFile): array
+    {
+        $country = isset($file['_meta']['country']) ? $this->countryOf($file) : ($regionsFile === null ? null : $this->countryOf($regionsFile));
+        $source = (string) $file['_meta']['source'];
+        $near = array_filter([$file['_meta']['region_source'] ?? null, $regionsFile['_meta']['source'] ?? null, $source], is_string(...));
+        $ids = $uncertain = [];
+
+        $regions = AddressRegion::query()->when($country !== null, static fn ($query) => $query->where('country_code', $country))->whereNotNull('source_ref')->orderBy('id')->get(['id', 'source', 'source_ref']);
+        foreach ($regions->groupBy('source_ref') as $ref => $ofTheRef) {
+            $nearest = $ofTheRef->whereIn('source', $near);
+            $chosen = $ofTheRef->count() === 1 ? $ofTheRef : $nearest;
+            if ($chosen->count() === 1) {
+                $ids[(string) $ref] = (int) $chosen->first()->id;
+            } else {
+                $uncertain[(string) $ref] = true;
+            }
+        }
+
+        return [$ids, $uncertain];
+    }
+
+    /** What keeps a row of the regions file from being stored (the same answer for a dry run and for the import), or null when it can be. */
     private function regionProblem(mixed $row): ?string
     {
         if (!is_array($row)) {

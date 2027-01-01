@@ -55,8 +55,10 @@ use App\Models\DigitalProductVariation;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Services\Wallet\WalletPaymentRefused;
 use App\Services\DiscountShares\OrderDiscountShares;
+use App\Services\Fulfillment\Decision\Parcels\WhoShipsAnOrder;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
+use App\Services\Fulfillment\Providers\Oto\OtoCheckout;
 use App\Services\Loyalty\PointsRecordedOnTheLines;
 use App\Services\Marketplace\CategoriesUpwards;
 use App\Services\Marketplace\InventoryService;
@@ -2253,6 +2255,8 @@ class OrderManager
                 vendorCart: $vendorWiseCart
             );
 
+            app(OtoCheckout::class)->becameTheOrder(cartGroupId: (string) $vendorWiseCart['cart_group_id'], orderId: (int) $order_id);
+
             // The lines are saved, the order is stamped once from the country they belong to, and only
             // then do the money rows take that currency. The order cannot be stamped before its lines
             // exist, so a line that asked for the order's currency as it was inserted would read an
@@ -2264,6 +2268,9 @@ class OrderManager
             // Who brought this order, where the shop credits anybody. It reads nothing for a customer who opened no link and entered no coupon.
             app(OrderCredit::class)->write(orderId: $order_id, couponCode: CouponGrant::couponOfTheCart($vendorWiseCartList)['code'])
                 && app(CommissionLines::class)->write(orderId: $order_id);
+
+            // Who ships each parcel of it, by the rules of the owner, which may ask who brought it. An order that was taken is never lost over this answer: it is asked again before any booking.
+            app(WhoShipsAnOrder::class)->askWhenPlaced(orderId: $order_id);
 
             // Which legal texts the customer confirmed they were shown, recorded against THIS order while its
             // transaction is still open (GCC-11, I2-05).

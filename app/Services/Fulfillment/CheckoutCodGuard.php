@@ -40,8 +40,12 @@ class CheckoutCodGuard
             ->groupBy('cart_group_id');
 
         foreach ($providersByGroup as $rows) {
-            if ($this->splitsCash($rows->pluck('fulfillment_provider')->unique()->values())) {
+            $providers = $rows->pluck('fulfillment_provider')->unique()->values();
+            if ($this->splitsCash($providers)) {
                 return translate('cash_on_delivery_unavailable_for_mixed_provider_cart');
+            }
+            if (!$providers->filter()->every($this->policy->takesCash(...))) {
+                return translate('cash_on_delivery_is_not_taken_for_these_products');
             }
         }
 

@@ -2,15 +2,40 @@
 
 namespace App\Services\Staff;
 
-use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
-use App\Http\Controllers\Admin\Fulfillment\LiveVerificationController;
-use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
-use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
-use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Accounting\OdooConnectionController;
 use App\Http\Controllers\Admin\Accounting\OdooMappingController;
 use App\Http\Controllers\Admin\Accounting\OdooOutboxController;
 use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierGoodsController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierMoneyController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierPlacesController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierPlacesFileController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierStockController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierStockPlacesController;
+use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
+use App\Http\Controllers\Admin\Fulfillment\LiveVerificationController;
+use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
+use App\Http\Controllers\Admin\Fulfillment\OtoAccountController;
+use App\Http\Controllers\Admin\Fulfillment\OtoParcelController;
+use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
+use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\BookedThereController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\CourierController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\FilesByHandController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\NeedsController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\ReportController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\RulesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\SuppliedGoodsController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\WarehousesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
+use App\Http\Controllers\Admin\Fulfillment\WhoBringsItBackController;
+use App\Http\Controllers\Admin\Fulfillment\WishesOfAParcelController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountOperationsController;
@@ -26,6 +51,8 @@ use App\Http\Controllers\Admin\SalesChannels\ChannelTaxonomyController;
 use App\Http\Controllers\Admin\ThirdParty\DeliverySyriaController;
 use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\AccountOfThePage;
+use App\Services\Fulfillment\Centre\MarketOfAnAccount;
+use App\Services\Fulfillment\Depots\DeskOfThePage;
 use App\Services\SalesChannels\Attention\AttentionRegistry;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Storefront\LegalEntityRegistry;
@@ -185,6 +212,146 @@ final class StaffIntegrationRoutes
             'label' => ['fulfillment.route:id'],
             'logs' => ['unavailable'],
         ],
+        // Who ships for whom. The list is narrowed where it is read (CompaniesOfTheShop); an account is of the market it says it serves, and a form that would
+        // move it to another is judged by both.
+        CompaniesController::class => [
+            'index' => ['list'],
+            'store' => ['shipping_account'],
+        ],
+        AccountController::class => [
+            'show' => ['shipping_account'],
+            'update' => ['shipping_account'],
+            'keys' => ['shipping_account'],
+            'contract' => ['shipping_account'],
+            'turn' => ['shipping_account'],
+            'check' => ['shipping_account'],
+            'stop' => ['shipping_account'],
+            'goOn' => ['shipping_account'],
+        ],
+        WorkController::class => [
+            'show' => ['shipping_account'],
+            'roles' => ['shipping_account'],
+            'proveRole' => ['shipping_account'],
+            'operations' => ['shipping_account'],
+        ],
+        RoadsController::class => [
+            'show' => ['shipping_account'],
+            'write' => ['shipping_account'],
+            'choose' => ['shipping_account'],
+        ],
+        KeptByTheCompanyController::class => [
+            'show' => ['shipping_account'],
+            'places' => ['shipping_account'],
+            'goods' => ['shipping_account'],
+            'decide' => ['shipping_account'],
+            'pair' => ['shipping_account'],
+            'make' => ['shipping_account'],
+            'stock' => ['shipping_account'],
+            'pickupPlaces' => ['shipping_account'],
+            'courier' => ['shipping_account'],
+            'lookForTheCourier' => ['shipping_account'],
+            'callOff' => ['shipping_account'],
+        ],
+        NeedsController::class => [
+            'show' => ['shipping_account'],
+            'terms' => ['shipping_account'],
+            'place' => ['shipping_account'],
+        ],
+        CourierController::class => [
+            'show' => ['shipping_account'],
+            'ask' => ['shipping_account'],
+            'look' => ['shipping_account'],
+            'notAsked' => ['shipping_account'],
+            'callOff' => ['shipping_account'],
+            'takePrice' => ['shipping_account'],
+        ],
+        FilesByHandController::class => [
+            'show' => ['shipping_account'],
+            'waiting' => ['shipping_account'],
+            'empty' => ['shipping_account'],
+            'look' => ['shipping_account'],
+            'file' => ['shipping_account'],
+            'take' => ['shipping_account'],
+        ],
+        SuppliedGoodsController::class => [
+            'show' => ['shipping_account'],
+            'read' => ['shipping_account'],
+            'take' => ['shipping_account'],
+            'takeAll' => ['shipping_account'],
+            'ways' => ['shipping_account'],
+            'saveWays' => ['shipping_account'],
+            'sample' => ['shipping_account'],
+            'saveMap' => ['shipping_account'],
+        ],
+        // One set of rules for every market of the shop, so they are nobody's who is restricted to some.
+        WarehousesController::class => [
+            'show' => ['unavailable'],
+            'choose' => ['unavailable'],
+            'share' => ['unavailable'],
+        ],
+        RulesController::class => [
+            'index' => ['unavailable'],
+            'edit' => ['unavailable'],
+            'read' => ['unavailable'],
+            'put' => ['unavailable'],
+            'takeOut' => ['unavailable'],
+            'throwAway' => ['unavailable'],
+            'effect' => ['unavailable'],
+            'putIntoForce' => ['unavailable'],
+            'turn' => ['unavailable'],
+            'goBack' => ['unavailable'],
+            'choices' => ['unavailable'],
+        ],
+        WhoBringsItBackController::class => [
+            'choose' => ['fulfillment.route:id'],
+        ],
+        BookedThereController::class => [
+            'show' => ['shipping_account'],
+            'follow' => ['shipping_account'],
+            'code' => ['shipping_account'],
+        ],
+        WishesOfAParcelController::class => [
+            'write' => ['fulfillment.route:id'],
+            'make' => ['order.route:order'],
+        ],
+        ParcelsOfAnOrderController::class => [
+            'show' => ['order.route:order'],
+            'ask' => ['order.route:order'],
+            'choose' => ['order.route:order'],
+        ],
+        // One market at a time, and only one that is the employee's.
+        ReportController::class => [
+            'show' => ['list'],
+        ],
+        TryAnOrderController::class => [
+            'show' => ['unavailable'],
+        ],
+        // OTO. An account of it can serve several countries and companies at once, so its settings are nobody's who is restricted to some; a parcel is of
+        // one order, like every other shipment.
+        OtoAccountController::class => [
+            'index' => ['unavailable'],
+            'store' => ['unavailable'],
+            'show' => ['unavailable'],
+            'update' => ['unavailable'],
+            'check' => ['unavailable'],
+            'readPlaces' => ['unavailable'],
+            'savePlaces' => ['unavailable'],
+            'readCities' => ['unavailable'],
+            'addRule' => ['unavailable'],
+            'removeRule' => ['unavailable'],
+            'saveGoods' => ['unavailable'],
+            'labels' => ['unavailable'],
+        ],
+        OtoParcelController::class => [
+            'prepare' => ['order.route:order'],
+            'preview' => ['order.route:order'],
+            'make' => ['order.route:order'],
+            'acceptPrice' => ['fulfillment.route:id'],
+            'offers' => ['fulfillment.route:id'],
+            'bookAgain' => ['fulfillment.route:id'],
+            'bringBack' => ['fulfillment.route:id'],
+            'returnNotMade' => ['fulfillment.route:id'],
+        ],
         // The read-only checks run against a fulfilment provider, and the evidence file they leave: both are about ONE account, and the
         // file names the orders the checks tried, which are that account's (G-10, G-16; g:342).
         LiveVerificationController::class => [
@@ -235,6 +402,60 @@ final class StaffIntegrationRoutes
             'rejectCity' => ['carrier_account'],
             'retireCity' => ['carrier_account'],
             'discoverCity' => ['carrier_account'],
+        ],
+        // The places, the goods, the stock and the money of a carrier's account: one account's, like its settings.
+        CarrierStockPlacesController::class => [
+            'index' => ['carrier_desk'],
+            'switches' => ['carrier_desk'],
+            'save' => ['carrier_desk'],
+            'prove' => ['carrier_desk'],
+            'owner' => ['carrier_desk'],
+        ],
+        CarrierGoodsController::class => [
+            'index' => ['carrier_desk'],
+            'read' => ['carrier_desk'],
+            'approve' => ['carrier_desk'],
+            'refuse' => ['carrier_desk'],
+            'make' => ['carrier_desk'],
+            'box' => ['carrier_desk'],
+            'unit' => ['carrier_desk'],
+        ],
+        CarrierStockController::class => [
+            'index' => ['carrier_desk'],
+            'read' => ['carrier_desk'],
+            'compare' => ['carrier_desk'],
+            'tell' => ['carrier_desk'],
+            'settle' => ['carrier_desk'],
+            'send' => ['carrier_desk'],
+            'arrived' => ['carrier_desk'],
+            'unfitLeft' => ['carrier_desk'],
+            'waiting' => ['carrier_desk'],
+            'packed' => ['carrier_desk'],
+            'branches' => ['carrier_desk'],
+            'promise' => ['carrier_desk'],
+        ],
+        CarrierMoneyController::class => [
+            'index' => ['carrier_desk'],
+            'read' => ['carrier_desk'],
+            'expected' => ['carrier_desk'],
+            'bank' => ['carrier_desk'],
+            'close' => ['carrier_desk'],
+        ],
+        // The places a carrier lists and what of ours they mean. Each scope of them names ONE country of delivery, and a decision in it reaches the places
+        // of that country alone, so it is judged by that country and not by the account, which may serve several. The centre shows the scopes, the orders
+        // and the log of the employee's countries (`PlacesCentre`).
+        CarrierPlacesController::class => [
+            'index' => ['list:' . StaffCountryScope::SUBJECT_PROVIDER_FULFILLMENTS, 'place_scope.input:scope?'],
+            'search' => ['place_country.posted'],
+            'open' => ['place_country.posted'],
+            'close' => ['place_scope.route:scope'],
+            'read' => ['place_scope.route:scope'],
+            'decide' => ['place_scope.route:scope'],
+        ],
+        CarrierPlacesFileController::class => [
+            'upload' => ['place_scope.route:scope'],
+            'columns' => ['place_scope.route:scope'],
+            'take' => ['place_scope.route:scope'],
         ],
         // The payment-gateway monitor: an attempt names a payment request and not an order, and the actions refund money.
         MyFatoorahSettingsController::class => [
@@ -328,8 +549,21 @@ final class StaffIntegrationRoutes
             return AccountOfThePage::choices(withThePlatformWideOne: false) === [] ? null : [];
         }
 
+        if ($part === 'shipping_account') {
+            $markets = MarketOfAnAccount::inRequest($request);
+
+            return $markets === null ? null : ['countries' => $markets];
+        }
+
         if ($part === 'carrier_account') {
             return self::marketOfACarrierAccount(request: $request);
+        }
+
+        if ($part === 'carrier_desk') {
+            // The account of no country in particular is no restricted employee's, as with the settings of a carrier.
+            $country = (string) DeskOfThePage::countryNamedBy($request);
+
+            return $country === '' ? null : ['countries' => [$country]];
         }
 
         [$subject, $where] = array_pad(explode('.', $part, 2), 2, '');
@@ -339,6 +573,7 @@ final class StaffIntegrationRoutes
                 'routing_rule' => self::marketOfARoutingRule(productId: $request->input('product_id'), country: $request->input('country')),
                 'taxonomy_mapping' => self::marketOfATaxonomyMapping(market: $request->input('market')),
                 'account' => self::marketOfADescribedAccount(request: $request),
+                'place_country' => self::countryNamed(country: $request->input('country')),
                 default => null,
             };
         }
@@ -375,6 +610,7 @@ final class StaffIntegrationRoutes
             'routing_rule' => self::marketOfARoutingRuleRow(ruleId: $id[0]),
             'taxonomy_mapping' => self::marketOfATaxonomyMappingRow(mappingId: $id[0]),
             'attention_row' => self::ownerOfAnAttentionRow(sourceKey: (string) $request->route('source'), rowId: $id[0]),
+            'place_scope' => self::countryNamed(country: DB::table('carrier_place_scopes')->where('id', $id[0])->value('country')),
             'company' => self::marketOfACompany(companyId: $id[0]),
             'odoo_mapping' => self::companyOfARow(table: 'odoo_account_mappings', rowId: $id[0]),
             'odoo_posting' => self::companyOfARow(table: 'odoo_posting_queue', rowId: $id[0]),
@@ -432,6 +668,14 @@ final class StaffIntegrationRoutes
         $account = AccountOfThePage::in($request);
 
         return $account === null || $account->isPlatformWide() ? null : ['countries' => [$account->country]];
+    }
+
+    /** @return array{countries: list<string>}|null null where no country is named, which is nobody's who is restricted */
+    private static function countryNamed(mixed $country): ?array
+    {
+        $code = is_string($country) ? strtoupper(trim($country)) : '';
+
+        return $code === '' ? null : ['countries' => [$code]];
     }
 
     /** @return array{accounts: list<int>}|null null when the row is gone, so a restricted employee is answered as for something that does not exist */

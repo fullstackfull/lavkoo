@@ -300,7 +300,7 @@ class ShipmentTracker
         ], 'retry:' . $code);
     }
 
-    public function awaitReconciliation(int $fulfillmentId, string $code, string $message, \DateTimeInterface $nextCheck): void
+    public function awaitReconciliation(int $fulfillmentId, string $code, string $message, ?\DateTimeInterface $nextCheck): void
     {
         $this->simpleTransition($fulfillmentId, FulfillmentStatus::ReconcilePending, [
             'last_error_code' => $code,
@@ -432,6 +432,13 @@ class ShipmentTracker
                 'cancel_next_at' => $retryAt,
             ])->save();
         });
+    }
+
+    /** The number and the address a parcel is followed by, where a carrier gives them after it took the parcel, or gives new ones for a parcel booked again. */
+    public function learnTracking(int $fulfillmentId, string $number, ?string $url): void
+    {
+        ProviderFulfillment::whereKey($fulfillmentId)->where(static fn ($known) => $known->whereNull('tracking_number')->orWhere('tracking_number', '!=', $number))
+            ->update(['tracking_number' => mb_substr($number, 0, 120), 'tracking_url' => $url]);
     }
 
     /** Record an event row that did not come with a webhook receipt (a poll, an operator action). */

@@ -47,7 +47,7 @@ class ProductProviderAssignmentService
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly InventorySyncService $inventory,
-        private readonly ProviderConnectionManager $connections,
+        private readonly AccountThatSupplies $supplier,
     ) {
     }
 
@@ -243,6 +243,8 @@ class ProductProviderAssignmentService
      * installation and every row written before the column existed, so this cannot refuse an assignment that works today. And taking a
      * provider away (`$target` null) never reaches here: in-house is not a carrier and has no coverage to have.
      *
+     * A further account says itself which shop it sells in, and which roads its parcels may take is asked for each order.
+     *
      * Every provider's declared routes default to the Saudi one, so Saudi Arabia is unchanged and any other market is refused until
      * somebody writes that carrier's real coverage down. Which carrier serves which country, under which contract and company id, is the
      * owner's question Q-33.
@@ -257,6 +259,11 @@ class ProductProviderAssignmentService
             return null;
         }
 
+        $supplier = $this->supplier->of(provider: $target, productId: (int) $product->id, market: $market);
+        if ($supplier->isFurther() && $supplier->servesTheShopOf($country)) {
+            return null;
+        }
+
         // The country is named in the detail, because an operator who sees only "not served" cannot tell what to declare.
         return AssignmentResult::refused('fulfillment_provider_does_not_serve_the_products_market', $country);
     }
@@ -268,8 +275,8 @@ class ProductProviderAssignmentService
      */
     private function variantsWithoutApprovedMapping(object $product, ProviderCode $provider): array
     {
-        $account = $this->connections->config($provider, ProductsOfAnAccount::marketOf($product));
-        $approved = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', $provider->value), $account->country)
+        $account = $this->supplier->of(provider: $provider, productId: (int) $product->id, market: ProductsOfAnAccount::marketOf($product));
+        $approved = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', $provider->value), $account->listKey())
             ->where('product_id', $product->id)
             ->where('status', MappingStatus::Approved->value)
             ->pluck('variant_key')

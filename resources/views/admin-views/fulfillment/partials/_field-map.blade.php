@@ -1,4 +1,4 @@
-{{-- One verifiable field map: where each of our words stands in their answer. Expects $capability and $map (required, fields, stored). --}}
+{{-- One verifiable field map: where each of our words stands in their answer. Expects $capability and $map (required, fields, stored); $saveAt and $sampleAt where the account is not one of $page. --}}
 @php($stored = $map['stored'])
 <details class="k-pane k-dock__proof" data-field-map>
     <summary>
@@ -7,7 +7,7 @@
         <x-k.icon name="chevron-down" :size="18" />
     </summary>
 
-    <form method="POST" action="{{ $page->url('admin.fulfillment-providers.field-map.save', [$card['slug'], $capability]) }}">
+    @isset($saveAt)<form method="POST" action="{{ $saveAt }}">@else<form method="POST" action="{{ $page->url('admin.fulfillment-providers.field-map.save', [$card['slug'], $capability]) }}">@endisset
         @csrf
         <x-k.field :label="translate('items_path')" :for="'items-path-' . $capability"><input class="form-control" type="text" dir="ltr" id="items-path-{{ $capability }}" name="items_path" value="{{ $stored->itemsPath }}" placeholder="data"></x-k.field>
         <ul class="k-dock__map">
@@ -21,7 +21,7 @@
         </ul>
         <div class="k-dock__row">
             <button class="k-btn k-btn--secondary" type="button" data-field-map-sample
-                    data-url="{{ $page->url('admin.fulfillment-providers.field-map.sample', [$card['slug'], $capability]) }}"
+                    data-url="{{ $sampleAt ?? $page->url('admin.fulfillment-providers.field-map.sample', [$card['slug'], $capability]) }}"
                     data-token="{{ csrf_token() }}" data-target="sample-{{ $capability }}" data-loading="{{ translate('Loading') }}…" data-failed="{{ translate('no_answer_came') }}">{{ translate('fetch_real_sample') }}</button>
             <button class="k-btn k-btn--quiet" type="button" data-apply-proposal>{{ translate('use_proposed_paths') }}</button>
             <button class="k-btn k-btn--secondary" type="submit">{{ translate('save_map') }}</button>

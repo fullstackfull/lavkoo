@@ -3,10 +3,12 @@
 namespace App\Services\Fulfillment;
 
 use App\Enums\Fulfillment\HoldReason;
-use App\Enums\Fulfillment\ProviderCode;
+use App\Models\CarrierAccount;
 use App\Models\Order;
 use App\Models\ProviderFulfillmentItem;
+use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Data\CollectionPlan;
+use App\Services\Fulfillment\Decision\Accounts\VerifiedForCash;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use App\Services\Storefront\StorefrontCatalog;
@@ -18,11 +20,13 @@ use Illuminate\Support\Facades\DB;
  *
  *   One collector  → that collector collects everything the customer still owes.
  *   Several        → HELD, unless mixed COD is enabled in the environment AND every provider involved is
- *                    marked `cod_verified` AND no in-house delivery shares the order. Then the amount is
+ *                    verified for cash AND no in-house delivery shares the order. Then the amount is
  *                    split pro rata by shipped value, summing exactly to what is owed.
  *
  * The in-house flow books the WHOLE `order_amount` as the delivery man's cash in hand, so an order that
  * is part in-house, part provider can never be split safely and is always held.
+ *
+ * This says what each PROVIDER collects. What each of its parcels collects is {@see CashOfTheParcels}.
  */
 class CodPolicy
 {
@@ -31,6 +35,8 @@ class CodPolicy
         private readonly CodAllocator $allocator,
         private readonly ProviderConnectionManager $connections,
         private readonly ShipmentAccounts $accounts,
+        private readonly ProviderRegistry $registry,
+        private readonly VerifiedForCash $verified,
     ) {
     }
 
@@ -58,7 +64,7 @@ class CodPolicy
         $hasInHouse = DB::table('order_details')->where('order_id', $order->id)->count() > $providerItems->count();
         $collectors = count($providers) + ($hasInHouse ? 1 : 0);
 
-        if ($collectors <= 1) {
+        if ($collectors <= 1 && !self::areOfSeveralAccounts($providerItems)) {
             return new CollectionPlan(true, null, [$providers[0] => $owed], $orderTotal);
         }
 
@@ -96,8 +102,8 @@ class CodPolicy
         }
 
         foreach ($providers as $provider) {
-            $code = ProviderCode::tryFrom($provider);
-            if ($code === null || !$this->isVerifiedFor($code, $lines?->where('provider', $provider))) {
+            $identity = $this->registry->identity($provider);
+            if ($identity === null || !$this->isVerifiedFor($identity, $lines?->where('provider', $provider))) {
                 return false;
             }
         }
@@ -106,13 +112,36 @@ class CodPolicy
     }
 
     /**
+     * Does the account the storefront being served would send under take cash at all? An account that is not there, or cannot be opened, is not known to
+     * refuse it: the parcel is held for that reason when it comes to it.
+     */
+    public function takesCash(string $provider): bool
+    {
+        $identity = $this->registry->identity($provider);
+        if ($identity === null || !FulfillmentSchema::accountsReady()) {
+            return true;
+        }
+
+        try {
+            return $this->connections->config($identity, StorefrontCatalog::country())->bool('cod_supported', true);
+        } catch (ProviderUnavailableException) {
+            return true;
+        }
+    }
+
+    /**
      * It is an ACCOUNT that is verified to share cash, not a carrier: the one the lines were placed under, and before the order is placed the
      * one the storefront that is being served would place them under.
      *
      * @param Collection<int, ProviderFulfillmentItem>|null $lines
      */
-    private function isVerifiedFor(ProviderCode $provider, ?Collection $lines): bool
+    private function isVerifiedFor(ProviderIdentity $provider, ?Collection $lines): bool
     {
+        if ($lines !== null && self::areOfSeveralAccounts($lines)) {
+            return $lines->groupBy(static fn (ProviderFulfillmentItem $line): int => (int) OwnershipHistory::accountIdOf($line))
+                ->every(fn (Collection $ofOneAccount): bool => $this->isVerifiedFor($provider, $ofOneAccount));
+        }
+
         try {
             $account = $lines === null
                 ? $this->connections->config($provider, StorefrontCatalog::country())
@@ -121,6 +150,14 @@ class CodPolicy
             return false;
         }
 
-        return $account->bool('cod_verified');
+        return $this->verified->isVerified($account);
+    }
+
+    /** Two accounts of one company are two parties that collect, each paid out by itself. @param Collection<int, ProviderFulfillmentItem> $lines */
+    private static function areOfSeveralAccounts(Collection $lines): bool
+    {
+        $accounts = $lines->map(OwnershipHistory::accountIdOf(...))->unique();
+
+        return $accounts->count() > 1 && $accounts->contains(static fn (?int $account): bool => (int) $account >= CarrierAccount::FIRST_NUMBER);
     }
 }

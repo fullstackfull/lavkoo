@@ -10,6 +10,7 @@ use App\Models\OperationalCostInvoice;
 use App\Models\OperationalCostInvoiceItem;
 use App\Models\ProviderFulfillment;
 use App\Services\AuditLogger;
+use App\Services\Fulfillment\Depots\CostsOfACarrier;
 use App\Services\OperationalCosts\CostLedger;
 use App\Services\OperationalCosts\Data\CostDraft;
 use App\Services\OperationalCosts\Data\LayerReceipt;
@@ -56,6 +57,7 @@ class InvoiceService
         private readonly ShipmentFactsFactory $shipmentFacts,
         private readonly ReconciliationService $reconciliation,
         private readonly PurchaseOrderInvoiceLinks $purchaseOrders,
+        private readonly CostsOfACarrier $carrierCosts,
     ) {
     }
 
@@ -210,6 +212,9 @@ class InvoiceService
             $amount = $net['amount'] ?? Money::of($item->amount);
             $fx = $this->fx->convert($amount, $item->currency, $this->fx->baseCurrency());
             $forAShipment = in_array($subjectType, ['shipment', 'external_shipment'], true);
+            if ($subjectType === 'shipment') {
+                $this->carrierCosts->giveWayToTheBill($subjectId, $component, by: $invoice->approved_by);
+            }
 
             $outcome = $this->ledger->record(new CostDraft(
                 subjectType: $subjectType,

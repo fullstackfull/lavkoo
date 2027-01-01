@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment;
 
+use App\Services\Fulfillment\Contracts\CarriesOwnGoods;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
@@ -59,14 +60,34 @@ class FulfillmentAggregator
         $required = array_values(array_filter($statuses, static fn (FulfillmentStatus $status): bool => $status !== FulfillmentStatus::Cancelled));
         $unfinished = array_values(array_filter($required, static fn (FulfillmentStatus $status): bool => !$status->isTerminal()));
         $notHandedOver = ProviderFulfillmentItem::where('order_id', $orderId)->where('status', ProviderFulfillmentItem::STATUS_UNROUTED)->exists();
+        $ownGoods = self::carrierOfOwnGoods($fulfillments);
+        $status = self::statusFor($statuses);
+        if ($ownGoods !== null) {
+            $everyUnitLeft = $ownGoods->everyUnitIsInAParcel($orderId);
+            $inHouse = !$everyUnitLeft;
+            $notHandedOver = $notHandedOver || !$everyUnitLeft;
+            $status = $everyUnitLeft ? $status : match ($status) {
+                self::DELIVERED => self::PARTIALLY_DELIVERED,
+                self::SHIPPED => self::PARTIALLY_SHIPPED,
+                default => $status,
+            };
+        }
 
         return new FulfillmentSummary(
-            status: $this->withBlockedCancellations(self::statusFor($statuses), $fulfillments),
+            status: $this->withBlockedCancellations($status, $fulfillments),
             fulfillments: $fulfillments,
             mixed: $providers > 1 || ($providers >= 1 && $inHouse),
             allRequiredFinished: $fulfillments->isNotEmpty() && $unfinished === [] && !$notHandedOver,
             deliveryBlockedReason: $unfinished === [] && !$notHandedOver ? null : 'provider_shipments_not_delivered',
         );
+    }
+
+    /** One delivered parcel is not a delivered order: a carrier that takes an order in several parcels is asked whether all of it left. */
+    private static function carrierOfOwnGoods(Collection $fulfillments): ?CarriesOwnGoods
+    {
+        $answers = $fulfillments->pluck('provider')->unique()->map(static fn (string $code): mixed => config("fulfillment.providers.{$code}.money_of_own_goods"))->first(static fn (mixed $class): bool => is_string($class));
+
+        return $answers === null ? null : app($answers);
     }
 
     /** A cancellation that cannot finish by itself needs a person, whatever else the order is doing. */

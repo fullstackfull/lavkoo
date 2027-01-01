@@ -3,6 +3,7 @@
 use App\Enums\ViewPaths\Web\ProductCompare;
 use App\Enums\ViewPaths\Web\ShopFollower;
 use App\Http\Controllers\Address\AddressCatalogController;
+use App\Http\Controllers\Address\AddressPlacesController;
 use App\Http\Controllers\Customer\Auth\CustomerAuthController;
 use App\Http\Controllers\Customer\Auth\ForgotPasswordController;
 use App\Http\Controllers\Customer\Auth\LoginController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Customer\Auth\SocialAuthController;
 use App\Http\Controllers\Customer\PaymentController;
 use App\Http\Controllers\Customer\RewardPointController;
 use App\Http\Controllers\Customer\SystemController;
+use App\Http\Controllers\Customer\WayOfDeliveryController;
 use App\Http\Controllers\Payment_Methods\BkashPaymentController;
 use App\Http\Controllers\Payment_Methods\BnplPaymentController;
 use App\Http\Controllers\Payment_Methods\FlutterwaveV3Controller;
@@ -186,6 +188,11 @@ Route::controller(WebController::class)->group(function () {
 Route::group(['prefix' => 'address', 'as' => 'address.', 'middleware' => ['throttle:120,1,address-catalog']], function () {
     Route::get('regions', [AddressCatalogController::class, 'regions'])->name('regions');
     Route::get('cities', [AddressCatalogController::class, 'cities'])->name('cities');
+    Route::get('countries', [AddressPlacesController::class, 'countries'])->name('countries');
+    Route::get('form', [AddressPlacesController::class, 'form'])->name('form');
+    Route::get('places', [AddressPlacesController::class, 'places'])->name('places');
+    Route::get('places/{place}', [AddressPlacesController::class, 'place'])->whereNumber('place')->name('place');
+    Route::post('missing-places', [AddressPlacesController::class, 'propose'])->middleware('throttle:6,1,address-missing-place')->name('missing-places');
 });
 
 Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestCheck']], function () {
@@ -546,6 +553,12 @@ Route::group(['namespace' => 'Customer', 'prefix' => 'customer', 'as' => 'custom
         Route::get('set-shipping-method', 'setShippingMethod')->name('set-shipping-method');
         Route::post('choose-shipping-address', 'getChooseShippingAddress')->name('choose-shipping-address');
         Route::post('choose-shipping-address-other', 'getChooseShippingAddressOther')->name('choose-shipping-address-other');
+    });
+
+    // How the customer would like the basket to be brought, where the shop leaves that to them. Asking keeps the price a carrier named, so it is no GET.
+    Route::controller(WayOfDeliveryController::class)->prefix('way-of-delivery')->as('way-of-delivery.')->middleware('throttle:30,1,way-of-delivery')->group(function () {
+        Route::post('offers', 'index')->name('index');
+        Route::post('choose', 'choose')->name('choose');
     });
 
     Route::group(['prefix' => 'reward-points', 'as' => 'reward-points.', 'middleware' => ['auth:customer']], function () {

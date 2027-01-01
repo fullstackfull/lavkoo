@@ -8,7 +8,9 @@ use App\Enums\Fulfillment\ProviderCode;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
 use App\Models\ProviderSyncState;
+use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
+use App\Services\Fulfillment\OwnGoods\ShipmentsOfTheDecisions;
 use App\Services\Fulfillment\Support\PiiRedactor;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
@@ -41,6 +43,7 @@ class FulfillmentRecovery
         private readonly ShipmentTracker $tracker,
         private readonly FulfillmentQueue $queue,
         private readonly ProviderSyncRecorder $sync,
+        private readonly ShipmentsOfTheDecisions $decisions,
     ) {
     }
 
@@ -66,6 +69,19 @@ class FulfillmentRecovery
         }
 
         return $created;
+    }
+
+    /** Shipments of the shop's own goods, for orders that became ready after who ships them was decided. */
+    public function makeDecidedShipments(int $limit = 100): int
+    {
+        if (!$this->decisions->isAsked()) {
+            return 0;
+        }
+
+        $orderIds = $this->rotatingIds('decided', 'who_ships_decisions.order_id', $limit, fn () => $this->decisions->waitingIn()
+            ->whereIn('order_id', DB::table('orders')->select('id')->whereNotIn('order_status', OrderEligibility::FINISHED_STATUSES))->toBase()->select('order_id')->distinct());
+
+        return $orderIds->sum(fn (int $orderId): int => count($this->decisions->makeFor($orderId)['made']));
     }
 
     /** Items of orders that were cancelled before being routed will never ship: stop scanning them. */
@@ -216,19 +232,28 @@ class FulfillmentRecovery
         $polled = 0;
 
         foreach ($this->connections->isGloballyEnabled() ? ProviderCode::cases() : [] as $code) {
-            foreach ($this->connections->accounts($code) as $account) {
-                $polled += $account->enabled ? $this->pollAccount($code, $account, $perAccount) : 0;
-            }
+            $polled += $this->pollCarrier($code, $perAccount);
         }
 
         return $polled;
     }
 
-    private function pollAccount(ProviderCode $code, ProviderConfig $account, int $limit): int
+    /** The same for one carrier, for those that have a schedule of their own. */
+    public function pollCarrier(ProviderIdentity $carrier, int $perAccount = 50): int
+    {
+        $polled = 0;
+        foreach ($this->connections->isGloballyEnabled() ? $this->connections->accounts($carrier) : [] as $account) {
+            $polled += $account->enabled ? $this->pollAccount($carrier, $account, $perAccount) : 0;
+        }
+
+        return $polled;
+    }
+
+    private function pollAccount(ProviderIdentity $code, ProviderConfig $account, int $limit): int
     {
         $polled = 0;
         $adapter = $this->registry->adapter($code, $account->account());
-        $open = ShipmentAccounts::narrow(ProviderFulfillment::where('provider', $code->value), $account->account())
+        $open = ShipmentAccounts::narrow(ProviderFulfillment::where('provider', $code->code()), $account->account())
             ->whereIn('status', [
                 FulfillmentStatus::Submitted->value, FulfillmentStatus::Processing->value, FulfillmentStatus::InTransit->value,
                 FulfillmentStatus::OutForDelivery->value, FulfillmentStatus::DeliveryPostponed->value, FulfillmentStatus::DeliveryFailed->value,
@@ -265,7 +290,7 @@ class FulfillmentRecovery
             }
         }
 
-        $this->sync->ofAccount($account->country)->reconciled($code->value);
+        $this->sync->ofAccount($account->listKey())->reconciled($code->code());
 
         return $polled;
     }
@@ -284,6 +309,7 @@ class FulfillmentRecovery
         foreach ([
             'closed_unrouted_items' => fn (): int => $this->closeUnroutedItemsOfClosedOrders(),
             'routed' => fn (): int => $this->routeEligibleOrders(),
+            'made_as_decided' => fn (): int => $this->makeDecidedShipments(),
             'money_holds_released' => fn (): int => $this->reevaluateMoneyHolds(),
             'cancelled_for_closed_orders' => fn (): int => $this->cancelForClosedOrders(),
             'stuck_recovered' => fn (): int => $this->recoverStuckDispatching(),

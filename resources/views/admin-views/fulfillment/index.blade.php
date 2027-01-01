@@ -7,10 +7,16 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('Fulfillment_Providers')" :subtitle="translate('fulfillment_providers_subtitle')">
             <x-slot:actions>
+                @if ($whoShipsIsReady)
+                    <x-k.button variant="primary" :href="route('admin.fulfillment-providers.who-ships.index')">{{ translate('who_ships_for_whom') }}</x-k.button>
+                @endif
+                @if (\App\Models\StockPlaceRule::isReady())
+                    <x-k.button variant="secondary" icon="catalog" :href="route('admin.fulfillment-providers.where-goods-stand')">{{ translate('where_goods_stand') }}</x-k.button>
+                @endif
                 @if ($systemChecks !== null)
                     <x-k.button variant="secondary" icon="history" :href="route('admin.fulfillment-providers.logs')">{{ translate('what_was_said_between_us') }}</x-k.button>
                 @endif
-                <x-k.button icon="truck" :href="route('admin.fulfillment-providers.fulfillments.index')">{{ translate('all_provider_fulfillments') }}</x-k.button>
+                <x-k.button :variant="$whoShipsIsReady ? 'secondary' : 'primary'" icon="truck" :href="route('admin.fulfillment-providers.fulfillments.index')">{{ translate('all_provider_fulfillments') }}</x-k.button>
             </x-slot:actions>
         </x-k.page-header>
 
@@ -94,6 +100,17 @@
                     </footer>
                 </article>
             @endforeach
+            @if ($oto !== null)
+                <article @class(['k-harbour__one', 'is-joined' => $oto['enabled'] > 0])>
+                    <header>
+                        @include('admin-views.fulfillment.partials._rings', ['joined' => $oto['enabled'] > 0])
+                        <h2><bdi>OTO</bdi></h2>
+                        <p>{{ translate('provider_role_shipping_platform') }}</p>
+                        <p class="k-harbour__state"><b>{{ translate($oto['enabled'] > 0 ? 'enabled' : 'Disabled') }}</b><span>{{ translate('oto_accounts') }}: <span class="k-num">{{ $oto['accounts'] }}</span></span></p>
+                    </header>
+                    <footer><x-k.button variant="secondary" icon="settings" :href="route('admin.fulfillment-providers.oto.index')">{{ translate('settings') }}</x-k.button></footer>
+                </article>
+            @endif
         </div>
     </div>
 @endsection

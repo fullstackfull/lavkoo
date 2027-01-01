@@ -55,7 +55,7 @@
                             </select>
                         </x-k.field>
                         <span class="k-tariff__between" aria-hidden="true"><x-k.scene name="van" :height="56" /></span>
-                        <x-k.field :label="translate('ships_to')" for="destination" :hint="translate('the_figures_are_typed_in_the_money_of_the_market_the_parcel_arrives_in')" required>
+                        <x-k.field :label="translate('ships_to')" for="destination" :hint="translate('the_figures_are_typed_in_the_money_of_the_market_the_parcel_arrives_in') . ($namesOtherCountries ? '. ' . translate('a_country_without_a_shop_is_priced_in_the_money_of_the_shop_that_sends') : '')" required>
                             <select class="form-select" id="destination" name="destination" required>
                                 @foreach ($destinations as $destination)
                                     <option value="{{ $destination }}" data-k-currency="{{ $money[$destination]['currency'] ?? '' }}" @selected($arrivesIn === $destination)>{{ $nameOf($destination) }}{{ ($money[$destination]['currency'] ?? null) ? ' (' . $money[$destination]['currency'] . ')' : '' }}</option>

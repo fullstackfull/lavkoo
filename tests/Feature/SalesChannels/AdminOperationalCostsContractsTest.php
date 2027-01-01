@@ -94,6 +94,16 @@ class AdminOperationalCostsContractsTest extends AdminPagesTestCase
         $this->assertSame(1, OperationalCostContractRevision::first()->actor_id, 'The admin who typed it in is recorded.');
     }
 
+    public function test_the_terms_of_a_tariff_are_kept_as_typed_and_an_empty_one_is_not_kept(): void
+    {
+        $this->post(route('admin.operational-costs.contracts.store'), $this->headerPayload(['volume_divisor' => '5000', 'weight_step_kg' => '0.5', 'money_step' => '', 'tax_percent' => '0', 'delivery_days' => '2']));
+        $contract = OperationalCostContract::firstOrFail();
+
+        $this->assertSame(['volume_divisor' => '5000', 'weight_step_kg' => '0.5', 'tax_percent' => '0', 'delivery_days' => '2'], array_diff_key($contract->settings, ['expected_components' => 1, 'tolerance_percent' => 1]));
+        $this->get(route('admin.operational-costs.contracts.edit', $contract->id))->assertOk()->assertSee('name="volume_divisor" value="5000"', escape: false);
+        $this->post(route('admin.operational-costs.contracts.store'), $this->headerPayload(['volume_divisor' => '0']))->assertSessionHasErrors('volume_divisor');
+    }
+
     public function test_a_contract_can_belong_to_a_seller(): void
     {
         $this->post(route('admin.operational-costs.contracts.store'), $this->headerPayload(['seller_id' => '9']));

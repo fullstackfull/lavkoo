@@ -17,6 +17,7 @@ use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\FulfillmentCancellation;
 use App\Services\Fulfillment\OperatorActions;
+use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
 use App\Services\Fulfillment\ParcelsOnTheRoad;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
 use App\Services\Fulfillment\ProviderRegistry;
@@ -54,6 +55,7 @@ class ProviderFulfillmentController extends Controller
         private readonly ShipmentTracker $tracker,
         private readonly ShipmentAccounts $accounts,
         private readonly ParcelsOnTheRoad $road,
+        private readonly UnitsOfAnOrder $ownGoods,
     ) {
         // Slice 6 of the staff country scopes (GCC-14c): a provider shipment follows the order it carries. Inert while the switch is off.
         $this->middleware(ScopeIntegrationsToStaffCountries::class);
@@ -97,6 +99,7 @@ class ProviderFulfillmentController extends Controller
 
         return view('admin-views.fulfillment.fulfillment-show', [
             'fulfillment' => $fulfillment,
+            'ownUnits' => $fulfillment->items->isEmpty() ? $this->ownGoods->of($fulfillment) : collect(),
             'logs' => ProviderApiLog::where('provider_fulfillment_id', $id)->latest('id')->limit(20)->get(),
             'canLabel' => $this->registry->isKnown($fulfillment->provider) && $this->registry->adapter($fulfillment->provider) instanceof ProvidesShippingLabel && $fulfillment->provider_secondary_reference !== null,
             'sendsForReal' => $this->accounts->settingsOf($fulfillment)?->bool('dry_run', true) === false,

@@ -10,6 +10,7 @@ use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentEvent;
 use App\Models\ProviderProductMapping;
 use App\Models\ProviderSyncState;
+use App\Services\Fulfillment\Decision\Accounts\VerifiedForCash;
 use App\Services\Fulfillment\Data\CapabilityState;
 use App\Services\Fulfillment\FieldMapDefinitions;
 use App\Services\Fulfillment\FieldMapStore;
@@ -140,7 +141,7 @@ class GoLiveReadiness
     private function fieldMapsVerified(ProviderCode $provider): GoLiveItem
     {
         $unverified = array_values(array_filter(
-            array_keys($this->definitions->for($provider)),
+            array_keys(array_filter($this->definitions->for($provider), static fn (array $definition): bool => !($definition['optional'] ?? false))),
             fn (string $capability): bool => !$this->fieldMaps->get($provider, $capability)->verified,
         ));
 
@@ -154,7 +155,7 @@ class GoLiveReadiness
         $mapped = 0;
         if (FulfillmentSchema::productColumnReady()) {
             $products = static fn () => ProductsOfAnAccount::narrow(DB::table('products')->where('products.fulfillment_provider', $config->provider->code()), $config);
-            $matched = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', $config->provider->code()), $config->country)
+            $matched = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', $config->provider->code()), $config->listKey())
                 ->where('status', MappingStatus::Approved->value)
                 ->select('product_id');
             $assigned = $products()->count();
@@ -251,12 +252,12 @@ class GoLiveReadiness
 
     private function country(): string
     {
-        return $this->account->country ?? RowsOfAnAccount::PLATFORM_WIDE;
+        return $this->account?->listKey() ?? RowsOfAnAccount::PLATFORM_WIDE;
     }
 
     private function cashOnDelivery(ProviderConfig $config): GoLiveItem
     {
-        $settled = !$config->bool('cod_supported', true) || $config->bool('cod_verified');
+        $settled = !$config->bool('cod_supported', true) || app(VerifiedForCash::class)->isVerified($config);
 
         return $this->item('cod_settlement', $settled, $settled ? '' : translate('the_cash_on_delivery_settlement_is_not_verified'), advisory: true);
     }

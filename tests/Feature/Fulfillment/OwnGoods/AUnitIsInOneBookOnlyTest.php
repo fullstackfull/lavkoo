@@ -1,0 +1,75 @@
+<?php
+
+namespace Tests\Feature\Fulfillment\OwnGoods;
+
+use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Models\CarrierParcel;
+use App\Models\Order;
+use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\FulfillmentRouter;
+use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
+use App\Services\Fulfillment\Providers\Direct\DirectSchema;
+use Illuminate\Support\Facades\DB;
+use Tests\Support\Fulfillment\OpensDirectAccounts;
+
+/** Aramex, Mylerz and every other company write their parcels down in one shared book; what one holds is not free for another. */
+class AUnitIsInOneBookOnlyTest extends OwnGoodsTestCase
+{
+    use OpensDirectAccounts;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->directTables();
+        DirectSchema::flush();
+    }
+
+    protected function tearDown(): void
+    {
+        DirectSchema::flush();
+        parent::tearDown();
+    }
+
+    public function test_what_aramex_holds_is_not_free_for_another_company_and_its_cash_is_not_asked_again(): void
+    {
+        $order = $this->orderOf([1 => [1, 600.0], 2 => [1, 400.0]], overrides: $this->partPaid());
+        $held = $this->heldByAramex($order, product: 1, worth: 600, cash: 420);
+        $swift = $this->runningAccount();
+
+        $this->assertNotDone(fn () => $this->direct($order, $swift, [1 => 1]));
+        $this->assertNotDone(fn () => $this->direct($order, $swift, [2 => 1]));
+        config(['fulfillment.cod.allow_mixed' => true]);
+        $this->assertSame(280.0, (float) $this->direct($order, $swift, [2 => 1])->cod_amount);
+
+        CarrierParcel::noteWhetherItMayBeThere($held->id, true);
+        $held->forceFill(['status' => FulfillmentStatus::Cancelled])->save();
+        $this->assertSame(0, app(UnitsOfAnOrder::class)->linesOf($order)->first()->left, 'nobody knows whether Aramex has it');
+        CarrierParcel::noteWhetherItMayBeThere($held->id, false);
+        $this->assertSame(1, app(UnitsOfAnOrder::class)->linesOf($order)->first()->left, 'a cancelled parcel gives its units back');
+    }
+
+    public function test_what_another_company_holds_is_not_free_for_aramex(): void
+    {
+        $order = $this->orderOf([1 => [2, 100.0]]);
+        $this->direct($order, $this->runningAccount(), [1 => 1]);
+
+        $this->assertSame(1, app(config('fulfillment.providers.aramex.units_of_own_goods'))->linesOf($order)->first()->left);
+    }
+
+    private function heldByAramex(Order $order, int $product, float $worth, float $cash): ProviderFulfillment
+    {
+        $account = $this->aramexAccount(open: self::everythingOfAramex(), roads: ['SA:SA'])->config;
+        $shipment = app(FulfillmentRouter::class)->parcelOfOwnGoods($order, $account->provider, $account, 'made up', null);
+        $shipment->forceFill(['status' => FulfillmentStatus::Submitted, 'cod_amount' => $cash, 'total_amount' => $worth])->save();
+        DB::table('carrier_parcels')->insert([
+            'provider_fulfillment_id' => $shipment->id, 'order_id' => $order->id, 'provider' => 'aramex', 'account_key' => (string) $account->accountId, 'booking_reference' => 'AX-1', 'role' => 'delivery_inside',
+            'address_seal' => str_repeat('0', 64),
+        ]);
+        DB::table('carrier_parcel_units')->insert([
+            'provider_fulfillment_id' => $shipment->id, 'order_id' => $order->id, 'product_id' => $product, 'quantity' => 1, 'sku' => 'SKU', 'title' => 'made up', 'line_total' => $worth,
+            'order_detail_id' => DB::table('order_details')->where('order_id', $order->id)->where('product_id', $product)->value('id'),
+        ]);
+
+        return $shipment;
+    }
+}

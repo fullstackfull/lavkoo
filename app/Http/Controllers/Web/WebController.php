@@ -24,6 +24,7 @@ use App\Services\Customer\WalletOrderDebit;
 use App\Services\Analytics\Analytics;
 use App\Services\DigitalFileAddressService;
 use App\Services\DigitalProductFileService;
+use App\Services\Fulfillment\Decision\Rules\OwnersRules;
 use App\Services\Fulfillment\CheckoutCodGuard;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Wallet\WalletPaymentRefused;
@@ -89,6 +90,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use App\Services\Marketplace\PaymentRoutingService;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use App\Services\Reviews\ReviewSort;
+use App\Services\Fulfillment\Providers\Oto\OtoCheckout;
 use App\Services\Shipping\CheckoutCustomsQuote;
 use App\Services\Shipping\ShippingEligibility;
 use function App\Utils\payment_gateways;
@@ -114,7 +116,10 @@ class WebController extends Controller
     {
         $addressId = session('address_id');
 
-        return $addressId === null ? null : ShippingAddress::query()->whereKey($addressId)->first(['country', 'city_id']);
+        // The rules of who ships for whom may ask for the region and the postcode too.
+        $columns = OwnersRules::areOn() ? ['*'] : ['country', 'city_id', 'city', 'state', ...(AddressSchema::placeColumnReady() ? ['geo_place_id'] : [])];
+
+        return $addressId === null ? null : ShippingAddress::query()->whereKey($addressId)->first($columns);
     }
 
     /**
@@ -123,21 +128,19 @@ class WebController extends Controller
      * The website reads the address the session is checking out with, which is the same address the order will carry. One engine answers
      * for every surface, so a basket refused in the app is refused on the website with the same words.
      */
-    private function crossBorderRefusal(Request $request): ?string
+    private function crossBorderRefusal(Request $request, string $method): ?string
     {
-        if (!ShippingEligibility::isOn()) {
+        if (!ShippingEligibility::isAsked()) {
             return null;
         }
 
-        $address = $this->destinationOfThisCheckout();
-
-        $decision = app(ShippingEligibility::class)->decide(
-            CartManager::get_cart_group_ids(request: $request, type: 'checked'),
-            $address?->country,
-            $address?->city_id,
+        $refusal = app(ShippingEligibility::class)->refusalBeforePayment(
+            cartGroupIds: CartManager::get_cart_group_ids(request: $request, type: 'checked'),
+            address: $this->destinationOfThisCheckout(),
+            method: $method,
         );
 
-        return $decision->allowed ? null : translate($decision->reasons[0]);
+        return $refusal === null ? null : translate($refusal);
     }
 
     /**
@@ -598,6 +601,7 @@ class WebController extends Controller
                 'activeMinimumMethods' => count($availablePaymentMethod) > 0,
                 // What the customer is told about customs duty before they pay (H1-09). Null on every order that crosses no border.
                 'customsDuty' => $this->customsDutyQuote($request),
+                'choosesTheWayOfDelivery' => app(OtoCheckout::class)->isOpen(),
                 // And which tax is in the total of such an order (h:189). Null on every other order, and while the naming is off.
                 'orderTax' => app(CheckoutCustomsQuote::class)->taxOfTheCart(
                     CartManager::get_cart_group_ids(request: $request, type: 'checked'),
@@ -684,7 +688,7 @@ class WebController extends Controller
 
         // H1-06: the same engine the API asks, asked here too, so the website and the app refuse the same basket for the same reason. With
         // the cross-border switch off it answers allowed and this changes nothing.
-        if ($shippingRefusal = $this->crossBorderRefusal($request)) {
+        if ($shippingRefusal = $this->crossBorderRefusal(request: $request, method: PaymentMethodsOnTheRoute::CASH_ON_DELIVERY)) {
             if ($request->ajax()) {
                 return response()->json(['status' => 0, 'message' => $shippingRefusal]);
             }
@@ -969,7 +973,7 @@ class WebController extends Controller
         // may send a parcel to that country), not what the PRODUCT is permitted to do, what the carrier is contracted to carry, whether a
         // regulated line has a recorded clearance, or whether the duty on the route can be determined at all. Asked before the guest's
         // account is created, for the reason the address refusal above is: a refusal must not leave an account behind with no order.
-        if ($shippingRefusal = $this->crossBorderRefusal($request)) {
+        if ($shippingRefusal = $this->crossBorderRefusal(request: $request, method: 'offline_payment')) {
             Toastr::error($shippingRefusal);
 
             return back();
@@ -1102,7 +1106,7 @@ class WebController extends Controller
 
             // D1-17: as on the offline-payment checkout above, and before the wallet is debited rather than after -- a cross-border refusal
             // found after the money has left the wallet is a refund and an apology.
-            if ($shippingRefusal = $this->crossBorderRefusal($request)) {
+            if ($shippingRefusal = $this->crossBorderRefusal(request: $request, method: 'pay_by_wallet')) {
                 Toastr::error($shippingRefusal);
 
                 return back();

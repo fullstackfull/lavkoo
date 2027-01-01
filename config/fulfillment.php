@@ -224,6 +224,11 @@ return [
             'routes' => ['SA:SA'],
             'cash_on_delivery_routes' => ['SA:SA'],
             'adapter' => \App\Services\Fulfillment\Providers\M5azn\M5aznAdapter::class,
+            // Accounts of its branches in the Emirates and Oman, and further ones in Saudi Arabia. The account that stood before stays where it is.
+            'more_accounts' => 'carrier_accounts.m5azn',
+            'connector' => \App\Services\Fulfillment\Providers\M5azn\M5aznConnector::class,
+            // What a person types. The token is issued for these and is thrown away with them.
+            'secret_keys' => ['email', 'password', 'webhook_secret'],
             // M5AZN's official docs (m5azn-api.stoplight.io, retrieved 2026-11-05) document nine
             // operations. These flags state what that documentation actually establishes — they are
             // not aspirations. `false` means "not documented", not "not wanted".
@@ -323,6 +328,212 @@ return [
                 'warehouse_order_status_by_id' => false,
                 'cod_collection_method_values' => false,
                 'error_response_format' => false,
+            ],
+        ],
+
+        'oto' => [
+            'label' => 'OTO',
+            'label_ar' => 'أوتو',
+            'reference_code' => 'OT',
+            // It carries the shop's own goods and supplies none, so it is not among the sources a product can be given.
+            'role' => 'shipping_platform',
+            'supplies_goods' => false,
+            'adapter' => \App\Services\Fulfillment\Providers\Oto\OtoAdapter::class,
+            // A shop may hold several accounts of OTO in one country, so they are not kept one to a country like the two carriers above.
+            'account_book' => \App\Services\Fulfillment\Providers\Oto\OtoAccounts::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods::class,
+            'units_of_own_goods' => \App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder::class,
+            // docs.tryoto.com/api-reference/introduction/sandbox, read 2027-01-01.
+            'environments' => [
+                'live' => 'https://api.tryoto.com',
+                'test' => 'https://staging-api.tryoto.com',
+            ],
+            // OTO is a platform over many carriers. Whether a place is served, and whether cash is collected there, is the word of the carrier
+            // behind the offer a parcel is sent on, and it is asked parcel by parcel; a country is not promised here.
+            'routes' => ['*:*'],
+            'cash_on_delivery_routes' => ['*:*'],
+            // docs.tryoto.com/api-reference, read 2027-01-01. `false` = "not documented", never "not wanted".
+            'documented' => [
+                'login' => true,
+                'create_order' => true,
+                'order_details' => true,
+                'cancel_order' => true,
+                'return_order' => true,
+                'order_status_webhook' => true,
+                'price_validity' => false,
+                'new_orders_signature' => false,
+                'shipment_error_signature' => false,
+                'list_of_returns_response_schema' => false,
+            ],
+        ],
+
+        // docs.bosta.co/api version 2.0.0 and docs-fulfillment.bosta.co, read 2027-01-01. Shipping and fulfilment are two services, each with a key and an
+        // address of its own; one account may hold either or both.
+        'bosta' => [
+            'label' => 'Bosta',
+            'label_ar' => 'بوسطة',
+            'reference_code' => 'BO',
+            'role' => 'shipping_and_fulfilment',
+            'supplies_goods' => false,
+            'account_book' => 'carrier_accounts.bosta',
+            'connector' => \App\Services\Fulfillment\Providers\Bosta\BostaConnector::class,
+            'adapter' => \App\Services\Fulfillment\Providers\Bosta\BostaAdapter::class,
+            'client' => \App\Services\Fulfillment\Providers\Bosta\BostaClient::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods::class,
+            'units_of_own_goods' => \App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder::class,
+            'facts_of_a_parcel' => \App\Services\Fulfillment\Providers\Entrusted\EntrustedPlanner::class,
+            'places' => \App\Services\Fulfillment\Providers\Bosta\BostaPlaces::class,
+            'desks' => [
+                'shipping' => \App\Services\Fulfillment\Providers\Bosta\BostaDelivery::class,
+                'fulfilment' => \App\Services\Fulfillment\Providers\Bosta\BostaWarehouse::class,
+            ],
+            // No test environment is documented for either, so there is none to choose.
+            'environments' => [
+                'shipping' => ['live' => 'https://app.bosta.co/api/v2'],
+                'fulfilment' => ['live' => 'https://api-fulfillment.bosta.co/api/v1'],
+            ],
+            'secret_keys' => ['shipping_key', 'fulfilment_key', 'webhook_key'],
+            // Bosta's own number of a country, which its list of districts is asked by.
+            'country_ids' => ['EG' => '60e4482c7cb7d4bc4849c4d5'],
+            // The most cash one delivery may collect, in the currency of the country.
+            'most_cash' => 30000,
+            'routes' => ['EG:EG'],
+            'cash_on_delivery_routes' => ['EG:EG'],
+            'operations' => [
+                'bosta_create_delivery' => ['write', ['POST']],
+                'bosta_find_deliveries' => ['read', ['POST']],
+                'bosta_view_delivery' => ['read', ['GET']],
+                'bosta_terminate_delivery' => ['write', ['DELETE']],
+                'bosta_labels' => ['read', ['POST'], 'document'],
+                'bosta_locations' => ['read', ['GET']],
+                'bosta_districts' => ['read', ['GET'], 'things'],
+                'bosta_ask_pickup' => ['write', ['POST']],
+                'bosta_find_pickups' => ['read', ['GET']],
+                'bosta_delete_pickup' => ['write', ['DELETE']],
+                'bosta_create_order' => ['write', ['POST']],
+                'bosta_find_orders' => ['read', ['GET']],
+                'bosta_view_order' => ['read', ['GET']],
+                'bosta_cancel_order' => ['write', ['PUT']],
+                'bosta_create_return' => ['write', ['POST']],
+                'bosta_create_exchange' => ['write', ['POST']],
+                'bosta_zones' => ['read', ['GET'], 'things'],
+                'bosta_products' => ['read', ['GET'], 'things'],
+                'bosta_product' => ['read', ['GET'], 'things'],
+                'bosta_create_product' => ['write', ['POST'], 'things'],
+            ],
+            'documented' => [],
+        ],
+
+        // help.flextock.com/external-integration, read 2027-01-01. Most of its questions are POST requests.
+        'flextock' => [
+            'label' => 'Flextock',
+            'label_ar' => 'فلكستوك',
+            'reference_code' => 'FX',
+            'role' => 'fulfilment_center',
+            'supplies_goods' => false,
+            'account_book' => 'carrier_accounts.flextock',
+            'connector' => \App\Services\Fulfillment\Providers\Flextock\FlextockConnector::class,
+            'adapter' => \App\Services\Fulfillment\Providers\Flextock\FlextockAdapter::class,
+            'client' => \App\Services\Fulfillment\Providers\Flextock\FlextockClient::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods::class,
+            'units_of_own_goods' => \App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder::class,
+            'facts_of_a_parcel' => \App\Services\Fulfillment\Providers\Entrusted\EntrustedPlanner::class,
+            'places' => \App\Services\Fulfillment\Providers\Flextock\FlextockPlaces::class,
+            'desks' => ['fulfilment' => \App\Services\Fulfillment\Providers\Flextock\FlextockWarehouse::class],
+            'environments' => ['fulfilment' => ['live' => 'https://api.flextock.com']],
+            'secret_keys' => ['username', 'password', 'key'],
+            'routes' => ['EG:EG'],
+            'cash_on_delivery_routes' => ['EG:EG'],
+            'operations' => [
+                'flextock_sign_in' => ['auth', ['POST']],
+                'flextock_renew_token' => ['auth', ['POST']],
+                'flextock_products' => ['read', ['POST'], 'things'],
+                'flextock_create_products' => ['write', ['POST'], 'things'],
+                // Asked by SKU only. Without SKUs Flextock marks what it answered as received, and that would be a change there.
+                'flextock_stock' => ['read', ['POST'], 'things'],
+                'flextock_create_order' => ['write', ['POST']],
+                'flextock_order_status' => ['read', ['POST']],
+                'flextock_order_details' => ['read', ['GET']],
+                'flextock_cancel_order' => ['write', ['POST']],
+                'flextock_create_return' => ['write', ['POST']],
+                // Flextock marks the orders as printed when it answers their labels, so it waits with the writes.
+                'flextock_labels' => ['write', ['POST'], 'document'],
+            ],
+            'documented' => [],
+        ],
+
+        // Mylerz is not connected: no public interface for merchants of Egypt was found on mylerz.com (read 2027-01-01), so it has no operation here and
+        // its adapter makes no call at all. Parcels are written in a file for a person, and what that person brings back is read from files.
+        'mylerz' => [
+            'label' => 'Mylerz',
+            'label_ar' => 'مايلرز',
+            'reference_code' => 'ML',
+            'role' => 'shipping_and_fulfilment',
+            'supplies_goods' => false,
+            'account_book' => 'carrier_accounts.mylerz',
+            'connector' => \App\Services\Fulfillment\Providers\Mylerz\MylerzConnector::class,
+            'adapter' => \App\Services\Fulfillment\Providers\Mylerz\MylerzAdapter::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods::class,
+            'units_of_own_goods' => \App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder::class,
+            'facts_of_a_parcel' => \App\Services\Fulfillment\Providers\Mylerz\MylerzPlanner::class,
+            'secret_keys' => [],
+            'routes' => [],
+            'cash_on_delivery_routes' => [],
+            'operations' => [],
+            'documented' => [
+                'public_interface' => false,
+            ],
+        ],
+
+        // Aramex on an account of the shop's own. That it also keeps and packs goods is another contract, and no page of theirs is a proof of one.
+        'aramex' => [
+            'label' => 'Aramex',
+            'label_ar' => 'أرامكس',
+            'reference_code' => 'AX',
+            'role' => 'shipping_company',
+            'supplies_goods' => false,
+            'account_book' => 'carrier_accounts.aramex',
+            'connector' => \App\Services\Fulfillment\Providers\Aramex\AramexConnector::class,
+            'adapter' => \App\Services\Fulfillment\Providers\Aramex\AramexAdapter::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods::class,
+            'units_of_own_goods' => \App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder::class,
+            'facts_of_a_parcel' => \App\Services\Fulfillment\Providers\Aramex\AramexPlanner::class,
+            'secret_keys' => \App\Services\Fulfillment\Providers\Aramex\AramexAccount::SECRETS,
+            // The dispatcher is let through here because each account has its own roads, and those are asked before a parcel is planned and before it is sent.
+            'routes' => ['*:*'],
+            'cash_on_delivery_routes' => ['*:*'],
+            // SOAP, so every question is a POST too. Printing asks for the paper of a shipment that stands, by its number.
+            'operations' => [
+                'aramex_states' => ['read', ['POST'], 'things'],
+                'aramex_cities' => ['read', ['POST'], 'things'],
+                'aramex_is_served' => ['read', ['POST']],
+                'aramex_rate' => ['read', ['POST']],
+                'aramex_track' => ['read', ['POST']],
+                'aramex_is_delivered' => ['read', ['POST']],
+                'aramex_track_pickup' => ['read', ['POST']],
+                'aramex_print_label' => ['read', ['POST']],
+                'aramex_reserve_number' => ['write', ['POST']],
+                'aramex_create_shipment' => ['write', ['POST']],
+                'aramex_create_pickup' => ['write', ['POST']],
+                'aramex_cancel_pickup' => ['write', ['POST']],
+            ],
+            // The contracts under ws.aramex.net/ShippingAPI.V2 (`?singleWsdl`), read 2027-01-01. `false`: no operation does it, or it is not said.
+            'documented' => [
+                'create_shipment' => true,
+                'reserve_shipment_number' => true,
+                'print_label' => true,
+                'create_pickup' => true,
+                'cancel_pickup' => true,
+                'track_shipment' => true,
+                'calculate_rate' => true,
+                'list_of_cities' => true,
+                'cancel_shipment' => false,
+                'search_by_own_reference' => false,
+                'notices' => false,
+                'statement_of_collection' => false,
+                'price_validity' => false,
+                'list_of_tracking_codes' => false,
+                'test_address' => false,
             ],
         ],
     ],

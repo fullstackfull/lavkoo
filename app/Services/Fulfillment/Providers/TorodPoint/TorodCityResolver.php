@@ -3,6 +3,7 @@
 namespace App\Services\Fulfillment\Providers\TorodPoint;
 
 use App\Enums\Fulfillment\ProviderCode;
+use App\Enums\Geography\PlaceService;
 use App\Models\AddressCity;
 use App\Models\ProviderCity;
 use App\Models\ProviderCityAlias;
@@ -20,6 +21,10 @@ use App\Services\Fulfillment\Support\FieldMap;
 use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
 use App\Services\Fulfillment\Support\RowsOfAnAccount;
+use App\Services\Geography\Data\CarrierPlace;
+use App\Services\Geography\Data\CarrierScope;
+use App\Services\Geography\Matching\CarrierScopes;
+use App\Services\Geography\Matching\PlacesForCarriers;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -52,6 +57,7 @@ class TorodCityResolver
         private readonly AuditLogger $audit,
         private readonly ProviderCityCountry $lists,
         private readonly ProviderConnectionManager $connections,
+        private readonly PlacesForCarriers $places,
         private readonly ?ProviderAccount $account = null,
     ) {
     }
@@ -68,6 +74,7 @@ class TorodCityResolver
             audit: $this->audit,
             lists: $this->lists,
             connections: $this->connections,
+            places: $this->places,
             account: $account,
         );
     }
@@ -173,7 +180,7 @@ class TorodCityResolver
         }
 
         $saved = ProviderCityAlias::updateOrCreate(
-            ['provider' => self::PROVIDER, 'alias' => $normalized] + RowsOfAnAccount::stamp($this->listOf(null)),
+            ['provider' => self::PROVIDER, 'alias' => $normalized] + RowsOfAnAccount::stamp($this->listOf(null), 'provider_city_aliases'),
             ['external_city_id' => $externalCityId, 'created_by' => $by],
         );
         $this->audit->record(action: 'provider_city_alias.saved', subject: ['type' => 'provider_city_alias', 'id' => $saved->id], after: ['provider' => self::PROVIDER, 'external_city_id' => $externalCityId]);
@@ -215,6 +222,10 @@ class TorodCityResolver
 
     private function fromApprovedMapping(int $cityId, string $cityName, ?string $country = null): CityResolution
     {
+        if ($this->placeInItsScope($cityId)?->service === PlaceService::NotServed) {
+            return CityResolution::notServed(cityName: $cityName, addressCityId: $cityId);
+        }
+
         $mapping = $this->mappings->approvedFor(provider: self::PROVIDER, cityId: $cityId);
         if ($mapping !== null) {
             // An id is only an id within the list it was read from. A mapping approved on another list than the one this parcel is looked up in
@@ -233,6 +244,22 @@ class TorodCityResolver
             1 => CityResolution::pendingReview(cityName: $cityName, addressCityId: $cityId, candidateId: $pending[0]),
             default => CityResolution::ambiguous(cityName: $cityName, addressCityId: $cityId, candidateIds: $pending),
         };
+    }
+
+    /** What the links of the scope say of the city, where the shop works with scopes: the country is the city's own and never the one somebody typed. */
+    private function placeInItsScope(int $cityId): ?CarrierPlace
+    {
+        if (!$this->places->areWorkedWith()) {
+            return null;
+        }
+
+        $accountId = $this->account?->id ?? $this->connections->accountIdFor(ProviderCode::TorodPoint);
+        $country = $accountId === null ? null : AddressCity::query()->with('region')->find($cityId)?->region?->country_code;
+
+        return $country === null ? null : $this->places->resolve(
+            scope: new CarrierScope(carrier: self::PROVIDER, accountId: $accountId, environment: $this->connections->config(ProviderCode::TorodPoint)->string('environment', CarrierScopes::LIVE), country: (string) $country),
+            placeId: $cityId,
+        );
     }
 
     private function fromAlias(string $normalized, ?string $country = null): ?ProviderCity

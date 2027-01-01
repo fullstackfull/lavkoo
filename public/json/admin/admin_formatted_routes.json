@@ -2280,6 +2280,17 @@
         "type": "page"
     },
     {
+        "page_title": "where_goods_stand",
+        "page_title_value": "where_goods_stand",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL3doZXJlLWdvb2RzLXN0YW5k",
+        "uri": "admin/fulfillment-providers/where-goods-stand",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/fulfillment/where-goods-stand",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "provider_api_logs",
         "page_title_value": "provider_api_logs",
         "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL2xvZ3M=",
@@ -2309,6 +2320,83 @@
         "uri_count": 4,
         "method": "GET",
         "view": "admin-views/fulfillment/torod-matching",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "who_ships_for_whom",
+        "page_title_value": "who_ships_for_whom",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL3doby1zaGlwcw==",
+        "uri": "admin/fulfillment-providers/who-ships",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/fulfillment/who-ships/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "rules_of_shipping",
+        "page_title_value": "rules_of_shipping",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL3doby1zaGlwcy9ydWxlcw==",
+        "uri": "admin/fulfillment-providers/who-ships/rules",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/fulfillment/who-ships/rules",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "what_the_draft_would_change",
+        "page_title_value": "what_the_draft_would_change",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL3doby1zaGlwcy9ydWxlcy9lZmZlY3Q=",
+        "uri": "admin/fulfillment-providers/who-ships/rules/effect",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views/fulfillment/who-ships/effect",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "order_from_several_places",
+        "page_title_value": "order_from_several_places",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL3doby1zaGlwcy93YXJlaG91c2Vz",
+        "uri": "admin/fulfillment-providers/who-ships/warehouses",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/fulfillment/who-ships/warehouses",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "report_by_company",
+        "page_title_value": "report_by_company",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL3doby1zaGlwcy9yZXBvcnQ=",
+        "uri": "admin/fulfillment-providers/who-ships/report",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/fulfillment/who-ships/report",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "try_an_order",
+        "page_title_value": "try_an_order",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL3doby1zaGlwcy90cnk=",
+        "uri": "admin/fulfillment-providers/who-ships/try",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/fulfillment/who-ships/try",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "oto_accounts",
+        "page_title_value": "oto_accounts",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL290bw==",
+        "uri": "admin/fulfillment-providers/oto",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/fulfillment/oto/index",
         "priority": 2,
         "type": "page"
     },
@@ -2357,6 +2445,17 @@
         "type": "page"
     },
     {
+        "page_title": "address_abilities_title",
+        "page_title_value": "address_abilities_title",
+        "key": "YWRtaW4vYWRkcmVzcy1zeXN0ZW0vYWJpbGl0aWVz",
+        "uri": "admin/address-system/abilities",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/address/abilities",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "regions_of_the_addresses",
         "page_title_value": "regions_of_the_addresses",
         "key": "YWRtaW4vYWRkcmVzcy1zeXN0ZW0vcmVnaW9ucw==",
@@ -2397,6 +2496,28 @@
         "uri_count": 3,
         "method": "GET",
         "view": "admin-views/address/import",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "directory_of_places",
+        "page_title_value": "directory_of_places",
+        "key": "YWRtaW4vZ2VvZ3JhcGh5",
+        "uri": "admin/geography",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/geography/directory",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "import_and_coverage",
+        "page_title_value": "import_and_coverage",
+        "key": "YWRtaW4vZ2VvZ3JhcGh5L2ltcG9ydA==",
+        "uri": "admin/geography/import",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/geography/import",
         "priority": 2,
         "type": "page"
     },

@@ -4,7 +4,9 @@ namespace App\Jobs\Fulfillment;
 
 use App\Jobs\Concerns\CarriesItsStorefront;
 use App\Jobs\Concerns\MarketOfTheWork;
+use App\Services\Fulfillment\FulfillmentQueue;
 use App\Services\Fulfillment\FulfillmentRouter;
+use App\Services\Fulfillment\OwnGoods\ShipmentsOfTheDecisions;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -25,10 +27,14 @@ class RouteOrderFulfillment implements ShouldQueue
         $this->carryTheCurrentStorefront();
     }
 
-    public function handle(FulfillmentRouter $router): void
+    public function handle(FulfillmentRouter $router, ShipmentsOfTheDecisions $decisions, FulfillmentQueue $queue): void
     {
-        $this->withoutPersonalDataInFailures(fn () => $router->route($this->orderId));
+        $this->withoutPersonalDataInFailures(function () use ($router, $decisions, $queue): void {
+            $router->route($this->orderId);
+            array_map($queue->dispatchFulfillment(...), $decisions->makeFor($this->orderId)['made']);
+        });
     }
+
     /**
      * The market the order was sold in, and the dispatching request's only when the order records none. Routing is queued from the checkout
      * hook, from a status change in a panel and from the recovery sweep: the order knows its market in all three, and a panel knows none.

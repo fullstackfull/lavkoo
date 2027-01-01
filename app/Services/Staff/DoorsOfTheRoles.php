@@ -6,6 +6,8 @@ use App\Models\Admin;
 use App\Services\AdminService;
 use App\Services\Analytics\AnalyticsPermissionService;
 use App\Services\DeveloperPortal\DeveloperPortalPermissionService;
+use App\Services\Fulfillment\Centre\LogisticsRight;
+use App\Services\Geography\GeographyPermissionService;
 use App\Services\Monitoring\MonitoringPermissionService;
 use App\Services\Storefront\StorefrontPermissionService;
 use App\Services\Storefront\StorefrontResolver;
@@ -89,6 +91,18 @@ final class DoorsOfTheRoles
                     MonitoringPermissionService::INFRASTRUCTURE => translate('may_see_servers_and_backups'),
                     MonitoringPermissionService::SETTINGS => translate('may_set_when_an_alarm_rings'),
                 ],
+            ],
+            'geography' => [
+                'name' => translate('directory_of_places'), 'icon' => 'globe', 'door' => 'business_settings', 'look' => GeographyPermissionService::VIEW, 'given' => [GeographyPermissionService::VIEW],
+                'rights' => [
+                    GeographyPermissionService::VIEW => translate('may_look_into_the_directory_of_places'),
+                    GeographyPermissionService::EDIT => translate('may_change_places'),
+                    GeographyPermissionService::IMPORT => translate('may_bring_in_and_restore_countries'),
+                ],
+            ],
+            'shipping_companies' => [
+                'name' => translate('Fulfillment_Providers'), 'icon' => 'truck', 'door' => '3rd_party_setup', 'look' => null, 'given' => [],
+                'rights' => array_map(static fn (string $label): string => translate($label), LogisticsRight::all()),
             ],
             'interface' => [
                 'name' => translate('for_developers'), 'icon' => 'code', 'door' => 'system_settings', 'look' => DeveloperPortalPermissionService::VIEW, 'given' => [DeveloperPortalPermissionService::VIEW],

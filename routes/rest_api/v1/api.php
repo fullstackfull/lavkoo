@@ -3,6 +3,7 @@
 use App\Http\Controllers\RestAPI\v1\GuestOrderController;
 use App\Http\Controllers\RestAPI\v1\SecondLookController;
 use App\Http\Controllers\Address\AddressCatalogController;
+use App\Http\Controllers\Address\AddressPlacesController;
 use App\Http\Controllers\RestAPI\v1\AppHealthController;
 use App\Http\Controllers\RestAPI\v1\AttributeController;
 use App\Http\Controllers\RestAPI\v1\ProfileController;
@@ -45,6 +46,7 @@ use App\Http\Controllers\RestAPI\v1\StorefrontController;
 use App\Http\Controllers\RestAPI\v1\ThemeSectionController;
 use App\Http\Controllers\RestAPI\v1\UserLoyaltyController;
 use App\Http\Controllers\RestAPI\v1\UserWalletController;
+use App\Http\Controllers\RestAPI\v1\WayOfDeliveryController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Customer\PaymentController;
 
@@ -83,6 +85,11 @@ Route::get('/cash', function () {
     Route::group(['prefix' => 'address', 'middleware' => ['throttle:120,1,address-catalog-api']], function () {
         Route::get('regions', [AddressCatalogController::class, 'regions']);
         Route::get('cities', [AddressCatalogController::class, 'cities']);
+        Route::get('countries', [AddressPlacesController::class, 'countries']);
+        Route::get('form', [AddressPlacesController::class, 'form']);
+        Route::get('places', [AddressPlacesController::class, 'places']);
+        Route::get('places/{place}', [AddressPlacesController::class, 'place'])->whereNumber('place');
+        Route::post('missing-places', [AddressPlacesController::class, 'propose'])->middleware('throttle:6,1,address-missing-place-api');
     });
 
     /*
@@ -184,6 +191,11 @@ Route::get('/cash', function () {
             Route::post('choose-for-order', 'choose_for_order');
             Route::get('chosen', 'chosen_shipping_methods');
             Route::get('check-shipping-type', 'check_shipping_type');
+        });
+        // How the customer would like the basket to be brought, where the shop leaves that to them: an empty list everywhere else.
+        Route::controller(WayOfDeliveryController::class)->middleware('throttle:30,1,way-of-delivery-api')->group(function () {
+            Route::post('ways-of-delivery', 'index');
+            Route::post('choose-way-of-delivery', 'choose');
         });
     });
 

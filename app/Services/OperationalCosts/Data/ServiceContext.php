@@ -28,23 +28,24 @@ final readonly class ServiceContext
         public ?string $serviceLevel = null,
         public int $days = 1,
         public bool $valueWasNotConvertible = false,
+        public ?string $cityInOtherWords = null,
     ) {
     }
 
     public function withValue(?Money $value): self
     {
-        return new self(
-            $this->serviceDate, $this->currency, $this->units, $this->shipments, $this->orders, $value, $this->weightKg,
-            $this->volumeM3, $this->city, $this->country, $this->paymentMethod, $this->salesChannel, $this->serviceLevel, $this->days,
-        );
+        return new self(...['value' => $value, 'valueWasNotConvertible' => false] + get_object_vars($this));
+    }
+
+    /** What the company charges by, where its contract weighs a parcel by its size or rounds its weight up. */
+    public function withWeight(?Money $weightKg): self
+    {
+        return new self(...['weightKg' => $weightKg] + get_object_vars($this));
     }
 
     /** The same facts with the value stated in another currency; null when it could not be converted (then a rule that needs the value says the rate is missing). */
     public function inCurrency(string $currency, ?Money $convertedValue): self
     {
-        return new self(
-            $this->serviceDate, $currency, $this->units, $this->shipments, $this->orders, $convertedValue, $this->weightKg,
-            $this->volumeM3, $this->city, $this->country, $this->paymentMethod, $this->salesChannel, $this->serviceLevel, $this->days, valueWasNotConvertible: $convertedValue === null,
-        );
+        return new self(...['currency' => $currency, 'value' => $convertedValue, 'valueWasNotConvertible' => $convertedValue === null] + get_object_vars($this));
     }
 }

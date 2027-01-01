@@ -6,6 +6,7 @@ use App\Models\Profile\ProfileMember;
 use App\Models\Profile\PublicProfile;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Profiles\ProfileSettings;
+use Closure;
 use Illuminate\Database\DetectsConcurrencyErrors;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -82,6 +83,21 @@ class OrderCredit
         }
     }
 
+    /**
+     * The person an order of this request would be credited to last, by the same rules and without writing anything; 0 for nobody.
+     *
+     * @param Closure(): array<array-key, mixed> $buyers whoever has an e-mail address or a telephone of the buyer, read only where somebody would be credited
+     */
+    public function wouldBeWrittenFor(Request $request, ?string $couponCode, Closure $buyers): int
+    {
+        $settlement = PaymentSettlementScope::current();
+        $credit = $settlement === null ? $this->toKeep($request, $couponCode)[self::KEPT_WITH_A_PAYMENT_AS] ?? null : $settlement->credit;
+        $people = $credit === null ? [] : array_column(array_filter([$credit, $credit[self::SHARED_WITH] ?? null]), 'profile_id');
+        $buyers = $people === [] ? [] : $buyers();
+
+        return (int) (array_find($people, fn (int|string $profileId): bool => !$this->isOneOf($buyers, (int) $profileId)) ?? 0);
+    }
+
     /** @return array{profile_id: int, basis: string, link_id: int|null, coupon_id: int|null, touched_at: string|null, days: int, share_percent?: int, shared_with?: array<string, mixed>}|null */
     private function decide(Request $request, ?string $couponCode): ?array
     {
@@ -127,17 +143,20 @@ class OrderCredit
     /** Whether the person bought it: the same e-mail address or telephone on the order and on their account. Nothing of it is kept. */
     private function isTheirOwn(int|string $orderId, int $profileId): bool
     {
-        $accounts = DB::table('sellers')->whereIn('id', array_filter([PublicProfile::query()->whereKey($profileId)->value('seller_id'), ProfileMember::query()->where('profile_id', $profileId)->value('seller_id')]))->get(['email', 'phone']);
-        if ($accounts->isEmpty()) {
-            return false;
-        }
         $order = DB::table('orders')->where('id', $orderId)->first(['customer_id', 'is_guest', 'shipping_address_data', 'billing_address_data']);
-        $buyers = [
+
+        return $this->isOneOf([
             json_decode((string) $order->shipping_address_data, true), json_decode((string) $order->billing_address_data, true),
             (array) ($order->is_guest ? [] : DB::table('users')->where('id', $order->customer_id)->first(['email', 'phone'])),
-        ];
+        ], $profileId);
+    }
 
-        return array_intersect(self::waysToReach($accounts->all()), self::waysToReach($buyers)) !== [];
+    /** @param array<array-key, mixed> $buyers */
+    private function isOneOf(array $buyers, int $profileId): bool
+    {
+        $accounts = DB::table('sellers')->whereIn('id', array_filter([PublicProfile::query()->whereKey($profileId)->value('seller_id'), ProfileMember::query()->where('profile_id', $profileId)->value('seller_id')]))->get(['email', 'phone']);
+
+        return $accounts->isNotEmpty() && array_intersect(self::waysToReach($accounts->all()), self::waysToReach($buyers)) !== [];
     }
 
     /**

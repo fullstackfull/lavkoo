@@ -1,0 +1,10 @@
+BH.15	Muharraq	Muharraq	290333
+BH.16	Manama	Manama	7090954
+BH.17	Southern Governorate	Southern Governorate	7090972
+BH.19	Northern	Northern	7090974
+KW.08	Hawalli	Hawalli	285628
+KW.02	Al Asimah	Al Asimah	285788
+KW.05	Al Jahra Governorate	Al Jahra Governorate	285798
+KW.07	Al Farwaniyah	Al Farwaniyah	285816
+KW.04	Al Aḩmadī	Al Ahmadi	285841
+KW.09	Mubārak al Kabīr	Mubarak al Kabir	7733358

@@ -79,7 +79,7 @@ class ProviderSyncService
             return true;
         }
 
-        $lastAttempt = RowsOfAnAccount::narrow(ProviderSyncState::where('provider', $provider->value), $account->country ?? RowsOfAnAccount::PLATFORM_WIDE)
+        $lastAttempt = RowsOfAnAccount::narrow(ProviderSyncState::where('provider', $provider->value), $account?->listKey() ?? RowsOfAnAccount::PLATFORM_WIDE)
             ->where('capability', $task)
             ->value('last_attempt_at');
 

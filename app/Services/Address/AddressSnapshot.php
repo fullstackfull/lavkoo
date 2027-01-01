@@ -3,6 +3,9 @@
 namespace App\Services\Address;
 
 use App\Models\AddressCity;
+use App\Services\Geography\Address\PlacesOfAnAddressForm;
+use App\Services\Geography\Address\PlacesOfTheStandingLists;
+use App\Services\Geography\Data\Place;
 use App\Services\Localization\LanguageOfAFolder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -38,11 +41,37 @@ final class AddressSnapshot
         $data['city_name_en'] = $city?->name_en;
         $data['region_name_ar'] = $city?->region?->name_ar;
         $data['region_name_en'] = $city?->region?->name_en;
+        $data = [...$data, ...self::namesOfTheDirectory($data, hasCity: $city !== null)];
         $data['district'] = $data['district'] ?? null;
         $data['national_address'] = $city === null ? null : ($data['national_address'] ?? null);
         $data['address_schema'] = $city !== null && $data['national_address'] !== null ? self::SCHEMA_UNIFIED : self::SCHEMA_LEGACY;
 
         return $data;
+    }
+
+    /**
+     * The names of a place of the directory as they are at this moment. An address without one gets no key it did not have.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, string|null>
+     */
+    private static function namesOfTheDirectory(array $data, bool $hasCity): array
+    {
+        $country = AddressCountry::anyCountryIsoCode(is_string($data['country'] ?? null) ? $data['country'] : null);
+        $placeId = (int) ($data['geo_place_id'] ?? 0);
+        $place = $hasCity || $placeId < 1 || $country === null
+            ? null
+            : app(PlacesOfAnAddressForm::class)->find(country: $country, placeId: $placeId);
+        if ($place === null) {
+            return [];
+        }
+
+        $isATown = $place->level === PlacesOfTheStandingLists::LEVEL_CITY;
+        $names = static fn (Place $named, string $of): array => [$of . '_name_ar' => $named->names['ar'] ?? $named->name, $of . '_name_en' => $named->names['en'] ?? $named->name];
+        $divisionId = array_column($place->path, 'id', 'level')[PlacesOfTheStandingLists::LEVEL_REGION] ?? null;
+        $division = $isATown ? ($divisionId === null ? null : app(PlacesOfAnAddressForm::class)->find(country: $country, placeId: $divisionId)) : $place;
+
+        return ($isATown ? $names($place, 'city') : []) + ($division === null ? [] : $names($division, 'region'));
     }
 
     /** @param object|array<string, mixed> $snapshot */
