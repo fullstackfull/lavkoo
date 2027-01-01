@@ -9,24 +9,18 @@ use App\Services\Fulfillment\Providers\Direct\DirectPlan;
 use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
 use App\Services\Fulfillment\Providers\Direct\PlansForACarrier;
 use App\Services\Fulfillment\Providers\Oto\OtoOrderBody;
-use App\Services\Fulfillment\Support\ProviderConfig;
 
 /**
  * Whether a parcel may be written in the file for Mylerz. The place is the one of the customer's own address in our words: which words the company uses for its
  * governorates and areas is not known here, and nothing is put in their place. No price is shown, since none was given.
  */
-class MylerzPlanner implements PlansForACarrier
+class MylerzPlanner extends PlansForACarrier
 {
-    public function account(int $id): ProviderConfig
-    {
-        return MylerzAccount::numbered($id)->config;
-    }
-
     /** @return array<string, mixed> */
-    public function columnsOf(DirectPlan $plan): array
+    protected function columnsOf(DirectPlan $plan): array
     {
         $account = new MylerzAccount($plan->account);
-        if ($plan->isReturn()) {
+        if ($plan->isReturn) {
             throw DirectRefusal::because('mylerz_returns_wait_for_the_contract');
         }
         $account->mustTakeBookings();
@@ -36,7 +30,7 @@ class MylerzPlanner implements PlansForACarrier
         if ($plan->money->codAmount > 0 && !$account->isInRole(CarrierRole::CashAtTheDoor)) {
             throw DirectRefusal::because('direct_cash_is_closed');
         }
-        $place = $account->place($plan->request->placeCode) ?? throw DirectRefusal::because('direct_this_place_is_not_used');
+        $place = $account->place($plan->placeCode) ?? throw DirectRefusal::because('direct_this_place_is_not_used');
         $from = strtoupper((string) ($place['country'] ?? ''));
         $road = $account->road($from, $plan->country);
         if ($from !== $plan->country || !$road->isOpen) {
@@ -46,7 +40,7 @@ class MylerzPlanner implements PlansForACarrier
             throw DirectRefusal::because('direct_cash_is_closed');
         }
         $account->mustBeInRole(CarrierRole::DeliveryInside);
-        $address = OtoOrderBody::addressOf($plan->request->order);
+        $address = OtoOrderBody::addressOf($plan->order);
         $city = trim((string) (AddressSnapshot::cityName($address) ?? $address['city'] ?? ''));
 
         return [

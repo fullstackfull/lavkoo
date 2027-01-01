@@ -11,5 +11,5 @@ class DirectFileRow extends Model
 
     protected $guarded = ['id'];
 
-    protected $casts = ['collected' => 'float', 'fees' => 'float', 'transferred' => 'float', 'expected' => 'float', 'happened_at' => 'datetime', 'transferred_on' => 'date'];
+    protected $casts = ['happened_at' => 'datetime'];
 }

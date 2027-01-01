@@ -5,16 +5,22 @@ namespace Tests\Feature\Fulfillment\Aramex;
 use App\Enums\Fulfillment\CarrierOperation;
 use App\Enums\Fulfillment\CarrierRole;
 use App\Enums\Geography\PlaceService;
+use App\Enums\Fulfillment\StepOfAParcel;
+use App\Models\CarrierParcelStep;
+use App\Models\CarrierStatement;
 use App\Models\DirectParcel;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\OwnGoods\StepsOfAParcel;
+use App\Services\Fulfillment\Providers\Direct\SheetsOfACarrier;
+use App\Services\Fulfillment\Statements\CashOfAParcel;
+use App\Services\Fulfillment\Statements\CashOfParcels;
+use App\Services\Fulfillment\Statements\StatementsOfACarrier;
+use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\FulfillmentRecovery;
 use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
 use App\Services\Fulfillment\Providers\Aramex\AramexAccount;
-use App\Services\Fulfillment\Providers\Aramex\AramexPlanner;
-use App\Services\Fulfillment\Providers\Direct\DirectParcelRequest;
-use App\Services\Fulfillment\Providers\Direct\DirectParcels;
 use App\Services\Fulfillment\Providers\Direct\DirectSchema;
 use App\Services\Fulfillment\Providers\Oto\OtoSchema;
 use App\Services\Fulfillment\Support\ProviderAccount;
@@ -98,19 +104,45 @@ abstract class AramexTestCase extends FulfillmentTestCase
     }
 
     /** @param array<int, int> $units by product */
-    protected function requestOf(Order $order, array $units = [], mixed ...$more): DirectParcelRequest
+    protected function parcelOf(Order $order, array $units = [], ?int $accountId = null, string $placeCode = 'MAIN', mixed ...$box): DirectParcel
+    {
+        return $this->directParcel($order, AramexAccount::numbered($accountId ?? (int) $this->account?->config->accountId)->config, $this->byLine($order, $units), $placeCode, ...$box);
+    }
+
+    /** Somebody of the shop asks for goods that were delivered. @param array<int, int> $units by product */
+    protected function bringBack(DirectParcel $sent, array $units = [], ?string $form = null): CarrierParcelStep
+    {
+        return app(StepsOfAParcel::class)->ask($sent->fulfillment()->first(), StepOfAParcel::BringBack, $form ?? bin2hex(random_bytes(4)), $this->byLine(Order::find($sent->order_id), $units), by: 1);
+    }
+
+    protected function returnOf(CarrierParcelStep $step): DirectParcel
+    {
+        return DirectParcel::where('carrier_parcel_step_id', $step->id)->firstOrFail();
+    }
+
+    /** A statement of the company in a file, looked at. @param list<list<string>> $rows waybill, transfer, cash, fee, currency, day */
+    protected function statementOf(ProviderConfig $account, array $rows): CarrierStatement
+    {
+        $path = tempnam(sys_get_temp_dir(), 'statement') . '.csv';
+        SheetsOfACarrier::write($path, ['awb', 'transfer_reference', 'cod_amount', 'shipping_fee', 'currency', 'date'], $rows);
+        try {
+            return app(StatementsOfACarrier::class)->preview($account->provider->code(), (string) $account->accountId, $path, 'statement.csv', by: 1);
+        } finally {
+            unlink($path);
+        }
+    }
+
+    protected function cashOf(DirectParcel $parcel): CashOfAParcel
+    {
+        return app(CashOfParcels::class)->of(collect([$parcel->fulfillment()->first()]))[$parcel->provider_fulfillment_id];
+    }
+
+    /** @param array<int, int> $units by product @return array<int, int> by order line */
+    private function byLine(Order $order, array $units): array
     {
         $lineOf = DB::table('order_details')->where('order_id', $order->id)->pluck('id', 'product_id');
 
-        return new DirectParcelRequest(...$more + [
-            'order' => $order, 'accountId' => (int) $this->account?->config->accountId, 'placeCode' => 'MAIN', 'units' => array_combine(array_map(static fn (int $productId): int => $lineOf[$productId], array_keys($units)), $units),
-        ]);
-    }
-
-    /** @param array<int, int> $units by product */
-    protected function parcelOf(Order $order, array $units = [], mixed ...$more): DirectParcel
-    {
-        return app(DirectParcels::class)->make($this->requestOf($order, $units, ...$more), app(AramexPlanner::class));
+        return array_combine(array_map(static fn (int $productId): int => $lineOf[$productId], array_keys($units)), $units);
     }
 
     protected function release(DirectParcel $parcel): ProviderFulfillment

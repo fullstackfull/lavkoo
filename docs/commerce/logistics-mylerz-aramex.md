@@ -71,8 +71,8 @@ So `MylerzAdapter` makes no call, whatever is opened: no operation can be set fu
 
 ## How a parcel goes out with Aramex
 
-1. `DirectParcels::plan()` shows units, weight, the weight by size where the agreement gives the divisor, cash, the city in Aramex's words and the price with its parts and the moment it was asked. Nothing is written.
-2. `DirectParcels::make()` takes the units. No unit lies in two parcels, whether the other one goes directly or through OTO: both ask the same rows under a lock on the order.
+1. `ParcelsOfOwnGoods::look()`, the book every company shares, shows units, cash and, out of `AramexPlanner`, the weight, the city in Aramex's words and the price with its parts. Nothing is written.
+2. `ParcelsOfOwnGoods::make()` takes the units with the decision, and writes what Aramex alone needs (place, size, codes, price, waybill, files) in `direct_parcels`. Clearance of goods, the kept address and the money are judged as for any company, before Aramex is asked.
 3. The release of the standing engine reserves a number, keeps it, and makes the shipment under it.
 4. A lost answer is looked for by that number: first among the steps, then by its label. Not proved means "waiting for the booking to be confirmed"; nothing is sent again and no other carrier is asked. Only a person may say that it was not made, and then it is looked for once more first.
 5. A price older than `price_minutes` is asked anew before the shipment is made. A dearer one waits for a person.
@@ -99,7 +99,9 @@ Secrets of Aramex: `user_name`, `password`, `account_pin`. They travel in the bo
 
 ## Files
 
-`DirectFileDesk` reads CSV and XLSX in our columns: waybill numbers, steps, and a statement of collection. A file is looked at first and taken once; each row says new, repeated, unknown parcel, conflict, unreadable or "differs from what was to be collected". A cell that looks like a formula is kept as text. A statement pays no order, and "delivered" is never read as money received.
+`DirectFileDesk` reads CSV and XLSX in our columns: waybill numbers, and steps. A file is looked at first and taken once; each row says new, repeated, unknown parcel, conflict or unreadable. A cell that looks like a formula is kept as text. A statement pays no order, and "delivered" is never read as money received. A statement of collection goes through `StatementsOfACarrier`, like that of any company.
+
+`MylerzDesk::write()` gives each parcel to a person once: the rules of the shop, the clearance and the money are asked again, what may not go waits with its reason, and what is in the file waits for its number and goes into no second file. `write(isLost: true)` writes those in hand once more. "Was not booked" on the shipment (`ShipmentTracker::confirmNotCreated`) lets one go again.
 
 ## What has to be asked
 
@@ -141,8 +143,8 @@ Secrets of Aramex: `user_name`, `password`, `account_pin`. They travel in the bo
 ## For the other parts
 
 - **DECISION:** `AramexConnector` and `MylerzConnector` describe the two. Neither tells a kept price or refuses a parcel by weight, since neither company's limits are documented.
-- **PAGES:** the services to call are `DirectParcels`, `AramexPlanner`, `MylerzPlanner`, `AramexBooking::acceptPrice()`, `AramexPickups`, `AramexReturns`, `AramexStatements`, `MylerzDesk`. What a company has to give is in `ConnectorDescription::$missing`. A file for review holds customers' addresses: give it to the person who asked and remove it.
-- **RUNNING:** rows of a statement are in `direct_file_rows`; `expected` is what was to be collected. A refused order that comes back is `AramexReturns`.
+- **PAGES:** parcels, steps and statements are on the pages every company shares. Of this part's own: `AramexBooking::acceptPrice()`, `AramexPickups::ask()` for one visit for many parcels, `MylerzDesk::write()`, `inHand()`, `look()`, `take()`. What a company has to give is in `ConnectorDescription::$missing`. A place needs `ready_from`, `collected_until` and `closes_at` (HH:MM) before a pickup can be asked from the page of a parcel. A file for review holds customers' addresses: delete it after it is given.
+- **RUNNING:** done. Units, decision, cash, steps and statements of both companies are in the shared book. A return is a step "bring back"; its waybill is the key of the step, so its fee counts for the parcel it came out of.
 - **The shared engine:** `provider_fulfillments` lets one reference of a carrier stand once for a company **and a country**. Two accounts of one company in Egypt are both given numbers from the beginning, so a second parcel would be held as a repeat. Here the reference is ours and the waybill is the number of tracking. Other companies with several accounts in one country meet the same.
 
 ## Lines proposed for lists kept by hand
@@ -153,7 +155,6 @@ Left red on purpose; whoever keeps the list decides.
 
 ```json
 "direct_parcels": {"scope": "derived", "by": "order_id -> orders"},
-"direct_parcel_units": {"scope": "derived", "by": "order_id -> orders"},
 "direct_pickups": {"scope": "provider_account", "by": "provider and account_id"},
 "direct_files": {"scope": "provider_account", "by": "provider and account_id"},
 "direct_file_rows": {"scope": "derived", "by": "direct_file_id -> direct_files"}
@@ -166,7 +167,7 @@ Left red on purpose; whoever keeps the list decides.
 | **Aramex** | Carrier | Implemented, Unverified | `app/Services/Fulfillment/Providers/Aramex`, declared in `config/fulfillment.php` under `providers.aramex`. Tests: `tests/Feature/Fulfillment/Aramex` | None | UNKNOWN |
 | **Mylerz** | Carrier | Partially implemented, Unverified | `app/Services/Fulfillment/Providers/Mylerz`, by files and by hand only: no public interface was found. Tests: `tests/Feature/Fulfillment/Mylerz` | None | UNKNOWN |
 
-For the shop an account serves (`DirectParcels::refuseTheAccountOfAnotherShop`), which compares the shop of the account with the shop of the order and no country:
+For the shop an account serves (`ParcelsOfOwnGoods::refuseTheAccountOfAnotherShop`), which compares the shop of the account with the shop of the order and no country:
 
-- `tests/Fixtures/storefront-key-stored-readings.php`: `'app/Services/Fulfillment/Providers/Direct/DirectParcels.php' => ['STOREFRONT' => ['refuseTheAccountOfAnotherShop' => 2]],`
-- `tests/Unit/Architecture/EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest.php`, among the readers of the STOREFRONT: `'app/Services/Fulfillment/Providers/Direct/DirectParcels.php' => 'an account that serves one shop carries nothing of another',`
+- `tests/Fixtures/storefront-key-stored-readings.php`: `'app/Services/Fulfillment/OwnGoods/ParcelsOfOwnGoods.php' => ['STOREFRONT' => ['refuseTheAccountOfAnotherShop' => 2]],`
+- `tests/Unit/Architecture/EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest.php`, among the readers of the STOREFRONT: `'app/Services/Fulfillment/OwnGoods/ParcelsOfOwnGoods.php' => 'an account that serves one shop carries nothing of another',`

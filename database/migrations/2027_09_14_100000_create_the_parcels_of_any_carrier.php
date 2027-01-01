@@ -39,6 +39,8 @@ return new class extends Migration
                 $table->char('address_seal', 64);
                 $table->date('promised_on')->nullable();
                 $table->timestamp('decided_at')->nullable();
+                // The company was asked for it and nobody knows yet what became of it: even cancelled here, it keeps its units.
+                $table->boolean('may_be_there')->default(false);
                 $table->unsignedBigInteger('made_by')->nullable();
                 $table->timestamps();
                 $table->unique(['provider', 'account_key', 'booking_reference'], 'carrier_parcels_booked_once');

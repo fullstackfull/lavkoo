@@ -7,12 +7,14 @@ use App\Models\CarrierParcel;
 use App\Models\CarrierParcelUnit;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Contracts\KnowsMoreOfItsParcels;
 use App\Services\Fulfillment\Data\MoneyAssessment;
 use App\Services\Fulfillment\Depots\CarrierDesks;
 use App\Services\Fulfillment\Depots\NotDone;
 use App\Services\Fulfillment\FulfillmentRouter;
 use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Fulfillment\OrderEligibility;
+use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -37,18 +39,32 @@ class ParcelsOfOwnGoods
     }
 
     /**
-     * What the parcel would be: its units, what it is worth and what is collected with it. Writes nothing.
+     * What the parcel would be: its units, what it is worth, what is collected with it, and what the company itself says of it. Writes nothing. The company
+     * may be asked by it, so it is not called under a lock.
      *
-     * @return array{lines: Collection, units: array<int, int>, money: MoneyAssessment}
+     * @return array{lines: Collection, units: array<int, int>, money: MoneyAssessment, facts: FactsOfAParcel|null}
      *
      * @throws NotDone
      */
     public function look(ParcelPlan $plan): array
     {
+        $judged = $this->judge($plan);
+
+        return $judged + ['facts' => self::factsFrom($plan->account->provider->code())?->factsOf($plan, $judged['lines'], $judged['units'], $judged['money'])];
+    }
+
+    /**
+     * @return array{lines: Collection, units: array<int, int>, money: MoneyAssessment}
+     *
+     * @throws NotDone
+     */
+    private function judge(ParcelPlan $plan): array
+    {
         if (!CarrierParcelSchema::ready() || !FulfillmentSchema::shipmentsNameTheirAccount() || !self::isFor($plan->account->provider->code())) {
             throw new NotDone(translate('this_carrier_takes_no_goods_of_the_shop_here'));
         }
         $this->desks->mustBeOn($plan->account->provider->code(), CarrierDesks::keyOf($plan->account), self::SWITCH);
+        self::refuseTheAccountOfAnotherShop($plan);
         $holder = $this->holders->insteadOfTheShop($plan->order);
         if ($holder !== null) {
             throw new NotDone(translate($holder . '_is_not_sent_by_the_shop'));
@@ -68,13 +84,23 @@ class ParcelsOfOwnGoods
         return ['lines' => $lines, 'units' => $units, 'money' => $money];
     }
 
-    /** @throws NotDone where nothing was made */
-    public function make(ParcelPlan $plan): ProviderFulfillment
+    /**
+     * @param array{units: array<int, int>, money: MoneyAssessment, facts: FactsOfAParcel|null}|null $seen what {@see look()} answered for this plan; asked here where nobody did
+     *
+     * @throws NotDone where nothing was made
+     */
+    public function make(ParcelPlan $plan, ?array $seen = null): ProviderFulfillment
     {
-        return DB::transaction(function () use ($plan): ProviderFulfillment {
+        $seen ??= $this->look($plan);
+
+        return DB::transaction(function () use ($plan, $seen): ProviderFulfillment {
             $order = Order::whereKey($plan->order->id)->lockForUpdate()->firstOrFail();
-            $plan = new ParcelPlan($order, $plan->account, $plan->decision, $plan->units, $plan->leavesFrom, $plan->replaces, $plan->madeBy);
-            ['lines' => $lines, 'units' => $units, 'money' => $money] = $this->look($plan);
+            $plan = new ParcelPlan($order, $plan->account, $plan->decision, $plan->units, $plan->leavesFrom, $plan->replaces, $plan->madeBy, $plan->box);
+            ['lines' => $lines, 'units' => $units, 'money' => $money] = $this->judge($plan);
+            $facts = $seen['facts'];
+            if ($facts !== null && ($units !== $seen['units'] || $money->columns() !== $seen['money']->columns())) {
+                throw new NotDone(translate('direct_order_changed_meanwhile'));
+            }
 
             $shipment = $this->router->parcelOfOwnGoods(
                 order: $order,
@@ -87,9 +113,10 @@ class ParcelsOfOwnGoods
             $this->writeUnits($shipment, $units, $lines, $money->decimals);
             CarrierParcel::create([
                 'provider_fulfillment_id' => $shipment->id, 'order_id' => $order->id, 'provider' => $shipment->provider, 'account_key' => CarrierDesks::keyOf($plan->account),
-                'booking_reference' => $plan->account->string('order_prefix') . $shipment->reference, 'replaces_fulfillment_id' => $plan->replaces,
+                'booking_reference' => self::prefixOf($plan->account) . $shipment->reference, 'replaces_fulfillment_id' => $plan->replaces,
                 'leaves_from' => $plan->leavesFrom, 'address_seal' => AddressSeal::of($order), 'made_by' => $plan->madeBy,
-            ] + $plan->decision->asColumns());
+            ] + self::decided($plan->decision, $facts));
+            $facts === null || self::factsFrom($shipment->provider)->keep($shipment, $facts);
 
             return $shipment;
         }, attempts: 3);
@@ -102,12 +129,15 @@ class ParcelsOfOwnGoods
      */
     public function decideAgain(CarrierParcel $parcel, FrozenDecision $decision): void
     {
-        DB::transaction(static function () use ($parcel, $decision): void {
+        $facts = $this->factsAnew($parcel, $decision);
+        DB::transaction(static function () use ($parcel, $decision, $facts): void {
             $shipment = ProviderFulfillment::whereKey($parcel->provider_fulfillment_id)->lockForUpdate()->firstOrFail();
-            if (!$shipment->status->isCancellableLocally()) {
+            $parcel->refresh();
+            if (!$parcel->mayStillChange()) {
                 throw new NotDone(translate('a_booked_parcel_keeps_its_decision'));
             }
-            $parcel->fill($decision->asColumns() + ['address_seal' => AddressSeal::of(Order::findOrFail($parcel->order_id))])->save();
+            $parcel->fill(self::decided($decision, $facts) + ['address_seal' => AddressSeal::of(Order::findOrFail($parcel->order_id))])->save();
+            $facts === null || self::factsFrom($parcel->provider)->keep($shipment, $facts);
         });
     }
 
@@ -115,6 +145,57 @@ class ParcelsOfOwnGoods
     public static function isFor(string $provider): bool
     {
         return config("fulfillment.providers.{$provider}.money_of_own_goods") === MoneyOfOwnGoods::class && config("carrier_desks.{$provider}.parcels") === null;
+    }
+
+    /** The company is asked once more, for the address of now: its word for the city is another one. */
+    private function factsAnew(CarrierParcel $parcel, FrozenDecision $decision): ?FactsOfAParcel
+    {
+        $keeper = self::factsFrom($parcel->provider);
+        if ($keeper === null || !$parcel->mayStillChange()) {
+            return null;
+        }
+        $order = Order::findOrFail($parcel->order_id);
+        $account = $this->desks->account($parcel->provider, $parcel->account_key);
+        $plan = new ParcelPlan(
+            order: $order, account: $account, decision: $decision, units: $parcel->units->pluck('quantity', 'order_detail_id')->all(),
+            leavesFrom: $parcel->leaves_from, replaces: $parcel->replaces_fulfillment_id, madeBy: $parcel->made_by, box: $keeper->boxOf($parcel->fulfillment),
+        );
+
+        return $keeper->factsOf($plan, $this->units->linesOf($order), $plan->units, $this->money->moneyOf($order, $parcel->fulfillment, $account));
+    }
+
+    /** @return array<string, mixed> what was decided, with the service and the price of the company itself where the decision names none */
+    private static function decided(FrozenDecision $decision, ?FactsOfAParcel $facts): array
+    {
+        $columns = $decision->asColumns();
+        if ($facts === null) {
+            return $columns;
+        }
+
+        return ['service' => $decision->service === '' ? $facts->service : $decision->service]
+            + ($decision->price === null && $facts->price !== null ? ['price' => $facts->price, 'price_currency' => $facts->currency] : [])
+            + $columns;
+    }
+
+    private static function factsFrom(string $provider): ?KnowsMoreOfItsParcels
+    {
+        $class = config("fulfillment.providers.{$provider}.facts_of_a_parcel");
+
+        return $class === null ? null : app($class);
+    }
+
+    private static function prefixOf(ProviderConfig $account): string
+    {
+        return $account->string('reference_prefix') ?: $account->string('order_prefix');
+    }
+
+    /** An account that serves one shop carries nothing of another, nor an order whose shop is not recorded, wherever the parcel would go. */
+    private static function refuseTheAccountOfAnotherShop(ParcelPlan $plan): void
+    {
+        $serves = strtoupper($plan->account->string('storefront_country'));
+        if ($serves !== '' && $serves !== strtoupper((string) data_get($plan->order, 'storefront_country'))) {
+            throw new NotDone(translate('direct_this_account_serves_another_shop'));
+        }
     }
 
     /** @return array<int, int> */

@@ -21,17 +21,21 @@ The part RUNNING of [PROGRAM.md](PROGRAM.md): what happens to goods and money af
 | Statements from CSV or Excel, looked at first, counted once, taken back | built, page built; no real file of a company was seen |
 | Delivered, taken, received and matched as four facts | built, tested |
 | Report by company and account | built; PAGES drew its page |
+| Aramex and Mylerz in the shared book of parcels: units, decision, clearance, cash, steps, statements | simulated; `direct_parcels` keeps only what the company itself needs |
+| A parcel a person books from a file: asked for by the same rules, in one file only, waiting for its number | built, tested |
 
 ## Half done
 
-- **Decided parcels of OTO, Aramex, Mylerz, Bosta and Flextock.** The decision is kept and the booking asks it, but the parcel itself is made by a person at the page of that company. Each wants facts that no order holds (a place of theirs, a box, a service), and none is guessed. Companies on the shared book get their shipment by themselves.
+- **Decided parcels of OTO, Bosta and Flextock.** The decision is kept and the booking asks it, but the parcel itself is made by a person at the page of that company. Each wants facts that no order holds (a place of theirs, a box, a service), and none is guessed. Companies on the shared book, Aramex and Mylerz among them, get their shipment by themselves; Aramex without a size where its agreement does not ask for one.
 - **Which batch to take first** is shown to who packs, where batches are written down. Nothing reserves a batch.
 - **A closed road in the basket.** `ShippingEligibility` says it while border trade, coverage or the owner's rules are on. With all three off the basket lets the order through, and it is held before booking.
 
 ## Next
 
-1. Aramex and Mylerz to the shared book of parcels, or not: one decision, best taken before either opens. See below.
-2. Calls to real companies: they wait for an account and an approval. None was made.
+1. Bosta and then Flextock to the shared book of parcels. See below.
+2. The rules of returns and exchanges (`WhoBringsItBack`) before a step is asked.
+3. Storage without a parcel: a choice for each account on its page, beginning with "not decided".
+4. Calls to real companies: they wait for an account and an approval. None was made.
 
 ## Switches
 
@@ -46,13 +50,17 @@ All are off. They stand on the Places page of an account (`carrier_desks`): `mak
 
 `units_of_own_goods => UnitsOfAnOrder::class` stands beside it: without that the parcels wait as soon as the owner's rules are on.
 
-Aramex and Mylerz (`direct_parcels`) and Bosta and Flextock (`entrusted_parcels`) keep books of parcels of their own. They stand. What is free and what is left to collect is judged over all four books (`UnitsOfAnOrder::everywhere()`), and the steps, the clearance and the four facts of this part read only the shared one. Until somebody moves them over, their returns, pickups and files are worked at their own desk. With two companies on one order, cash is collected by both only where `fulfillment.cod.allow_mixed` is on and both accounts are verified.
+A company that has to know more of a parcel than the shared book does (a place in its words, a size, a price) names `facts_of_a_parcel`, a `KnowsMoreOfItsParcels`. It is asked outside of every lock, and once more when somebody decides again. `AramexPlanner` is the example.
+
+A company that is worked with by hand gives each parcel to a person through `BookingsByHand::give()`. Nothing else may put a parcel in a file: that is where the rules, the clearance and the money are asked. A number that came without it is taken, and noted as booked.
+
+Bosta and Flextock (`entrusted_parcels`) still keep a book of their own. What is free and what is left to collect is judged over it too (`UnitsOfAnOrder::everywhere()`). With two companies on one order, cash is collected by both only where `fulfillment.cod.allow_mixed` is on and both accounts are verified.
 
 ## For who decides and who draws
 
 - `ShipmentsOfTheDecisions::makeFor(orderId)` makes what was decided and has no shipment yet; it answers what it made and what waits, with the reason. The order calls it from the queue and the sweep calls it again. While the owner's rules are off it reads and makes nothing.
 - A parcel given to another company is made again only once the first shipment is cancelled. What a person cancelled is not made again by itself.
-- Every booking goes through `ProviderOrderDispatcher`. Its order of questions is: may this account do it and is its road open, are the goods cleared, what is the money, and last the owner's rules.
+- Every booking goes through `ProviderOrderDispatcher`, or for a file a person takes, through `BookingsByHand`, which asks the same and calls `beforeBooking` and `noteBooked`. Its order of questions is: may this account do it and is its road open, are the goods cleared, what is the money, and last the owner's rules.
 - `ReportByCompany::of(market, kind, from, until, provider, account)` gives the rows; it chooses and changes nothing.
 
 ## Decided here
@@ -76,5 +84,5 @@ Not edited. To add, with the reason:
 
 - `docs/gcc/table-ownership.json`, scope `derived`: `carrier_parcels`, `carrier_parcel_units`, `carrier_parcel_steps`, `carrier_returned_units` by `provider_fulfillment_id -> provider_fulfillments.order_id -> orders`; `carrier_statements`, `carrier_transfer_parts`, `carrier_goods_clearances` by the account (`provider`, `account_key`); `carrier_statement_lines` by `carrier_statement_id`; `stock_place_rules` by `inventory_location_id`.
 - `PersonalColumns`: `carrier_parcel_steps.note`, `carrier_returned_units.note`, `carrier_parcels.reason` are words of an employee about goods; `carrier_parcels.address_seal` is a digest and no address; `carrier_statement_lines.identity` is the key of a line in a file.
-- `tests/Fixtures/storefront-key-stored-readings.php`: `ReportByCompany.php`, `ordersOf`, 2 readings for the country an order was sold in; and its row among the readers.
+- `tests/Fixtures/storefront-key-stored-readings.php`: `ReportByCompany.php`, `ordersOf`, 2 readings for the country an order was sold in; and its row among the readers. `ParcelsOfOwnGoods.php`, `refuseTheAccountOfAnotherShop`, 2 readings of the shop of an order, in place of `Direct/DirectParcels.php`.
 - `StaffIntegrationRoutes`: every action of `CarrierStatementsController` by `carrier_desk`, like `CarrierMoneyController`. `ParcelStepsController` by the order of the fulfillment in `{id}`, like `ProviderFulfillmentController`. `CarrierStockPlacesController`: `clear` and `withdraw` by `carrier_desk`. `WhereGoodsStandController` stays `unavailable`, for a shelf serves several countries.

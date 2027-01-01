@@ -300,7 +300,7 @@ class ShipmentTracker
         ], 'retry:' . $code);
     }
 
-    public function awaitReconciliation(int $fulfillmentId, string $code, string $message, \DateTimeInterface $nextCheck): void
+    public function awaitReconciliation(int $fulfillmentId, string $code, string $message, ?\DateTimeInterface $nextCheck): void
     {
         $this->simpleTransition($fulfillmentId, FulfillmentStatus::ReconcilePending, [
             'last_error_code' => $code,

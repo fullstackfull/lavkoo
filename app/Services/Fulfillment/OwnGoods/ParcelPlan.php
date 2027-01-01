@@ -20,6 +20,7 @@ final readonly class ParcelPlan
         public string $leavesFrom = '',
         public ?int $replaces = null,
         public ?int $madeBy = null,
+        public BoxOfAParcel $box = new BoxOfAParcel(),
     ) {
     }
 }
