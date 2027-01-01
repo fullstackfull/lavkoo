@@ -37,6 +37,12 @@
         line.addEventListener('pointercancel', letGo);
     });
 
+    // The piece a gateway's own part writes about its address carries the address on the button itself.
+    onStart('[data-k-copy]', (button) => button.addEventListener('click', async () => {
+        const isTaken = await navigator.clipboard?.writeText(button.dataset.kCopy).then(() => true, () => false);
+        if (isTaken) window.toastMagic?.success(button.dataset.kCopied);
+    }));
+
     onStart('[data-k-copies]', (button) => {
         const word = button.querySelector('span:last-child');
         const says = word.textContent;
