@@ -51,7 +51,7 @@ class GoodsOfACarrier
             foreach ($read['goods'] as $good) {
                 CarrierListedGood::query()->updateOrCreate(
                     ['provider' => $provider, 'account_key' => $accountKey, 'sku' => $good['sku']],
-                    ['name' => $good['name'], 'barcode' => $good['barcode'], 'external_id' => $good['external_id'], 'seen_at' => $began],
+                    ['name' => $good['name'], 'barcode' => $good['barcode'], 'external_key' => $good['external_key'], 'seen_at' => $began],
                 );
                 $seen[$good['sku']] = true;
             }
@@ -153,7 +153,7 @@ class GoodsOfACarrier
                 default => CarrierGood::ASKED,
             },
             'sku_in_force' => $answer->state === StateOfAnAsk::Refused ? null : $thing['sku'],
-            'external_id' => $answer->reference, 'answer' => $answer->message,
+            'external_key' => $answer->reference, 'answer' => $answer->message,
         ])->save();
         $this->audit->record(action: 'carrier_good.made', subject: $good, after: $good->getAttributes());
 
@@ -198,7 +198,7 @@ class GoodsOfACarrier
             $there = $listed->get($good->sku);
             $good->fill($there === null
                 ? ['state' => CarrierGood::REFUSED, 'sku_in_force' => null, 'answer' => translate('the_list_does_not_have_it')]
-                : ['state' => CarrierGood::MATCHED, 'external_id' => $there->external_id, 'answer' => null])->save();
+                : ['state' => CarrierGood::MATCHED, 'external_key' => $there->external_key, 'answer' => null])->save();
         }
     }
 
@@ -237,7 +237,7 @@ class GoodsOfACarrier
         try {
             $row = CarrierGood::query()->updateOrCreate(
                 ['provider' => $provider, 'account_key' => $accountKey, 'product_id' => $thing['product_id'], 'variant_key' => $thing['variant_key']],
-                ['sku' => $good->sku, 'barcode' => $good->barcode, 'external_id' => $good->external_id, 'state' => $state, 'found_by' => $foundBy,
+                ['sku' => $good->sku, 'barcode' => $good->barcode, 'external_key' => $good->external_key, 'state' => $state, 'found_by' => $foundBy,
                     'sku_in_force' => $state === CarrierGood::MATCHED ? $good->sku : null, 'answer' => null, 'updated_by' => $by],
             );
         } catch (UniqueConstraintViolationException) {

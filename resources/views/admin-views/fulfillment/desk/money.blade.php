@@ -37,7 +37,7 @@
                             @foreach ($movements as $row)
                                 @php $movement = $row['is']; @endphp
                                 <tr>
-                                    <td class="k-cell--grows"><b>{{ translate('cash_movement_' . $movement->kind) }}</b> <bdi class="k-note k-num" dir="ltr">{{ $movement->external_id }}</bdi>
+                                    <td class="k-cell--grows"><b>{{ translate('cash_movement_' . $movement->kind) }}</b> <bdi class="k-note k-num" dir="ltr">{{ $movement->external_key }}</bdi>
                                         <p class="k-note">@if ($movement->happened_at){{ dateForItsReaders($movement->happened_at, 'j M Y') }}@endif @if ($movement->period_from && $movement->period_until)· {{ dateForItsReaders($movement->period_from, 'j M') }} – {{ dateForItsReaders($movement->period_until, 'j M Y') }}@endif @if ($movement->received_reference)· <bdi dir="ltr">{{ $movement->received_reference }}</bdi>@endif</p>
                                     </td>
                                     <td class="k-table__num"><span class="k-num" dir="ltr">{{ $sum($row['due'], $movement->currency) }}</span></td>
@@ -70,7 +70,7 @@
             @else
                 <div class="k-table-wrap">
                     <table class="k-table k-table--folds">
-                        <thead><tr><th>{{ translate('parcel') }}</th><th class="k-table__num">{{ translate('charged') }}</th><th class="k-table__num">{{ translate('given_back') }}</th><th class="k-table__num">{{ translate('its_list_of_parcels_says') }}</th><th class="k-table__num">{{ translate('price_list') }}</th><th class="k-table__num">{{ translate('difference') }}</th><th></th></tr></thead>
+                        <thead><tr><th>{{ translate('shipment') }}</th><th class="k-table__num">{{ translate('charged') }}</th><th class="k-table__num">{{ translate('given_back') }}</th><th class="k-table__num">{{ translate('its_list_of_parcels_says') }}</th><th class="k-table__num">{{ translate('price_list') }}</th><th class="k-table__num">{{ translate('difference') }}</th><th></th></tr></thead>
                         <tbody>
                             @foreach ($parcels as $row)
                                 <tr>
@@ -95,7 +95,7 @@
         @foreach ($movements as $row)
             @php $movement = $row['is']; @endphp
             @if ($movement->kind === CarrierCashMovement::TRANSFER)
-                <x-k.dialog id="k-bank-{{ $movement->id }}" size="narrow" :title="translate('line_of_the_bank')" :of="$movement->external_id">
+                <x-k.dialog id="k-bank-{{ $movement->id }}" size="narrow" :title="translate('line_of_the_bank')" :of="$movement->external_key">
                     <form method="POST" action="{{ $here->url('money.bank', ['movement' => $movement->id]) }}">@csrf
                         <div class="modal-body k-fields">
                             <x-k.field class="is-whole" :label="translate('reference_at_the_bank')" for="k-bank-ref-{{ $movement->id }}" required><input class="form-control" id="k-bank-ref-{{ $movement->id }}" name="reference" maxlength="120" dir="ltr" value="{{ $movement->received_reference }}" required></x-k.field>
@@ -107,7 +107,7 @@
                 </x-k.dialog>
             @endif
             @if ($row['isOpen'] && $row['difference'] !== null)
-                <x-k.dialog id="k-close-{{ $movement->id }}" size="narrow" :title="translate('what_proves_the_difference')" :of="$movement->external_id">
+                <x-k.dialog id="k-close-{{ $movement->id }}" size="narrow" :title="translate('what_proves_the_difference')" :of="$movement->external_key">
                     <form method="POST" action="{{ $here->url('money.close', ['movement' => $movement->id]) }}">@csrf
                         <div class="modal-body"><x-k.field :label="translate('what_proves_the_difference')" for="k-proof-of-{{ $movement->id }}" required><textarea class="form-control" id="k-proof-of-{{ $movement->id }}" name="proof" rows="2" maxlength="500" required></textarea></x-k.field></div>
                         <div class="modal-footer"><button class="k-btn k-btn--primary" type="submit">{{ translate('save') }}</button></div>

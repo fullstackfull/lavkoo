@@ -118,7 +118,7 @@ class TheDeskOfACarrierHasItsPagesTest extends CarrierDeskTestCase
     {
         $this->switchOn(['writes_stock', 'reads_money'], accountKey: 'KW', with: ['money_currency' => 'KWD', 'owner' => OwnerOfTheCount::Shop]);
         $theirs = $this->place('N', accountKey: 'KW');
-        $movement = CarrierCashMovement::query()->create(['provider' => 'oto', 'account_key' => 'KW', 'external_id' => '1', 'kind' => 'transfer', 'amount' => 5, 'asked' => 5]);
+        $movement = CarrierCashMovement::query()->create(['provider' => 'oto', 'account_key' => 'KW', 'external_key' => '1', 'kind' => 'transfer', 'amount' => 5, 'asked' => 5]);
         foreach ([
             ['stock.read', ['place' => $theirs->id]], ['stock.tell', ['place' => $theirs->id]], ['places.prove', ['place' => $theirs->id]], ['places.owner', ['place' => $theirs->id]],
             ['money.bank', ['movement' => $movement->id]], ['money.close', ['movement' => $movement->id]],

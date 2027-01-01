@@ -30,7 +30,7 @@ class OtoGoods implements KeepsGoodsForTheShop
         foreach ($rows as $row) {
             $sku = trim((string) ($row['sku'] ?? ''));
             if ($sku !== '') {
-                $goods[] = ['sku' => $sku, 'name' => $this->word($row['name'] ?? null), 'barcode' => $this->word($row['barcode'] ?? null), 'external_id' => $this->word($row['productId'] ?? null)];
+                $goods[] = ['sku' => $sku, 'name' => $this->word($row['name'] ?? null), 'barcode' => $this->word($row['barcode'] ?? null), 'external_key' => $this->word($row['productId'] ?? null)];
             }
         }
         $isCounted = is_numeric($told['productCount'] ?? null);

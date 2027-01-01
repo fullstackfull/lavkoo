@@ -541,6 +541,11 @@ final class WholeShop
         $this->row('profile_commission_movements', self::SHOP, ['line_id' => 1, 'kind' => 'written', 'reference_type' => 'order', 'reference_id' => self::CUSTOMERS_ORDER]);
         $this->row('profile_ledger_entries', self::SHOP, ['id' => 1, 'profile_id' => 1, 'legal_entity_id' => 0, 'type' => 'commission', 'reference_type' => 'movement', 'reference_id' => 1]);
         $this->row('profile_statements', self::SHOP, ['profile_id' => 1, 'legal_entity_id' => 0, 'after_entry_id' => 0, 'until_entry_id' => 1, 'status' => 'draft', 'open_key' => null]);
+        $this->row('carrier_places', self::PLATFORM, ['id' => 1]);
+        $this->row('carrier_place_owners', self::SHOP, ['carrier_place_id' => 1]);
+        $this->row('carrier_stock_writes', self::SHOP, ['carrier_place_id' => 1]);
+        $this->row('carrier_goods_sent', self::PLATFORM, ['id' => 1, 'carrier_place_id' => 1]);
+        $this->row('carrier_goods_sent_lines', self::SHOP, ['carrier_goods_sent_id' => 1]);
     }
 
     private function putSomethingInEveryOtherTable(): void

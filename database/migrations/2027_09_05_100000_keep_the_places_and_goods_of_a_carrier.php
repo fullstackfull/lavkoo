@@ -80,7 +80,7 @@ return new class extends Migration
                 $table->string('sku', 150);
                 $table->string('name', 255)->nullable();
                 $table->string('barcode', 100)->nullable()->index();
-                $table->string('external_id', 100)->nullable();
+                $table->string('external_key', 100)->nullable();
                 $table->timestamp('seen_at')->nullable();
                 $table->timestamps();
                 $table->unique(['provider', 'account_key', 'sku'], 'carrier_listed_goods_sku_unique');
@@ -96,7 +96,7 @@ return new class extends Migration
                 $table->string('variant_key', 150)->default('');
                 $table->string('sku', 150);
                 $table->string('barcode', 100)->nullable();
-                $table->string('external_id', 100)->nullable();
+                $table->string('external_key', 100)->nullable();
                 $table->string('state', 16);
                 $table->string('found_by', 16)->nullable();
                 // The sku once it is certain, null before: two things of the shop never share one thing of the carrier.
@@ -191,7 +191,7 @@ return new class extends Migration
                 $table->date('expected_on')->nullable();
                 $table->string('note', 500)->nullable();
                 $table->string('state', 16)->index();
-                $table->string('external_id', 100)->nullable();
+                $table->string('external_key', 100)->nullable();
                 $table->string('answer', 500)->nullable();
                 $table->timestamp('sent_at')->nullable();
                 $table->timestamp('closed_at')->nullable();

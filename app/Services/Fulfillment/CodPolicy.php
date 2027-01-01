@@ -115,7 +115,7 @@ class CodPolicy
     public function takesCash(string $provider): bool
     {
         $identity = $this->registry->identity($provider);
-        if ($identity === null) {
+        if ($identity === null || !FulfillmentSchema::accountsReady()) {
             return true;
         }
 
