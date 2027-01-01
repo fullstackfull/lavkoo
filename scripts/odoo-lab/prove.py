@@ -202,7 +202,7 @@ def _shared():
     values['invoice_line_ids'][0][2].update({'tax_ids': [[6, 0, []]], 'analytic_distribution': {str(keys['analytic'][0]): 75, str(keys['analytic'][1]): 25}})
     bill = create(chief, 'account.move', values, in_north)
     chief.call('account.move', 'action_post', ids=[bill])
-    return look(chief, 'account.analytic.line', [['move_line_id.move_id', '=', bill]], ['amount', 'name'], order='id')
+    return look(chief, 'account.analytic.line', [['move_line_id.move_id', '=', bill]], ['account_id', 'x_plan2_id', 'amount', 'name'], order='id')
 
 
 def _bank_line(way, amount=720, words='LAB-BANK-1'):

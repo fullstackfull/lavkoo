@@ -143,7 +143,7 @@ class TheWritingDoorTest extends OdooEngineTestCase
         OdooScopeRow::query()->update(['is_open' => true]);
         config(['app.url' => 'https://a-copy.example.test']);
         $this->assertSame([WriteResult::HeldBack, 'shop_address_changed'], $held());
-        app(Installation::class)->settleHere();
+        app(Installation::class)->settleHere(adminId: 4);
         app(Installation::class)->rowOrNew()->update(['is_on' => false]);
         $this->assertSame([WriteResult::HeldBack, 'engine_off'], $held());
         $this->assertCount($writes, $this->odoo->calls);

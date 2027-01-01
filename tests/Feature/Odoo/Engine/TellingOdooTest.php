@@ -4,6 +4,7 @@ namespace Tests\Feature\Odoo\Engine;
 
 use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
+use App\Models\Admin;
 use App\Models\Odoo\OdooEvent;
 use App\Models\Odoo\OdooScopeRow;
 use App\Models\Odoo\OdooStop;
@@ -14,6 +15,7 @@ use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\ShopEvent;
 use App\Services\Odoo\Engine\Installation;
 use App\Services\Odoo\Engine\TellingRun;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -188,7 +190,7 @@ class TellingOdooTest extends OdooEngineTestCase
     {
         $scope = $this->open();
         $this->record(...array_map(fn (int $id): ShopEvent => $this->event((string) $id), range(1, 12)));
-        $this->odoo->beforeAnswer = static fn () => throw new \Illuminate\Http\Client\ConnectionException('cURL error 7: Failed to connect');
+        $this->odoo->beforeAnswer = static fn () => throw new ConnectionException('cURL error 7: Failed to connect');
         $before = count($this->odoo->calls);
         app(TellingRun::class)->run();
 
@@ -205,7 +207,7 @@ class TellingOdooTest extends OdooEngineTestCase
     {
         $this->open();
         DB::table('admins')->where('id', 4)->update(['status' => 1]);
-        $this->actingAs(\App\Models\Admin::query()->findOrFail(4), 'admin');
+        $this->actingAs(Admin::query()->findOrFail(4), 'admin');
         $this->record($this->event('1', facts: [TellingRun::NEEDS_RIGHT => 'sales_channels']), $this->event('2', facts: [TellingRun::NEEDS_RIGHT => 'sales_channels']));
         app(TellingRun::class)->run(limit: 1);
         DB::table('admin_roles')->where('id', 4)->update(['module_access' => json_encode([])]);

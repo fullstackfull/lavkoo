@@ -66,7 +66,7 @@ class InventoryService
             if (!$product) {
                 return ['ok' => false, 'reason' => 'product_not_found'];
             }
-            if (app(ProviderStockOwnership::class)->controllingProvider($productId) !== null) {
+            if (app(ProviderStockOwnership::class)->isSetElsewhere($productId)) {
                 // A fulfillment warehouse sets this product's stock: a typed correction would only stand in for its figure until the next sync.
                 return ['ok' => false, 'reason' => 'stock_is_set_by_the_warehouse_sync'];
             }

@@ -17,6 +17,7 @@ use App\Services\Identity\SignInOfAnApp;
 use App\Services\Marketplace\SellerAgreement;
 use App\Services\Marketplace\WhatATierBrings;
 use App\Services\Money\MoneyRules;
+use App\Services\Odoo\Channels\ChannelMoney;
 use App\Services\Privacy\ClosedAccounts;
 use App\Services\Privacy\ConsentRules;
 use App\Services\Privacy\FormerlyClosedAccounts;
@@ -695,6 +696,21 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => false,
                     'label' => 'approved_settlements_can_be_taken_out_as_a_bank_file',
                     'help' => 'the_file_names_the_account_and_the_amount_of_each_shop_and_changes_nothing_here',
+                ],
+                ChannelMoney::STATEMENTS => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'the_statements_of_marketplaces_gateways_and_carriers_are_kept',
+                    'help' => 'a_page_beside_the_accounting_takes_their_files_and_shows_what_is_owed_what_is_held_and_what_was_paid_out_no_money_moves',
+                ],
+                ChannelMoney::BANK => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'the_lines_of_your_bank_are_laid_beside_the_payouts',
+                    'help' => 'only_a_line_of_the_bank_says_that_a_payout_arrived_works_with_the_switch_above',
+                ],
+                ChannelMoney::COSTS => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'the_fees_of_an_approved_statement_count_as_running_costs',
+                    'help' => 'only_where_the_channel_does_not_send_its_fees_by_itself_so_that_none_counts_twice',
                 ],
                 CommissionInvoices::RULE => [
                     'type' => 'toggle', 'default' => false,
