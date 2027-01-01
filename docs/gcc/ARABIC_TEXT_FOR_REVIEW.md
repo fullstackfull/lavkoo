@@ -66127,13 +66127,14 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4220 lines in 3 pull requests.
+4593 lines in 4 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
 | 291 | 60 | Search engines and easier reading: found pages, true addresses, a nightly map |
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
+| 304 | 373 | Wholesale prices for businesses |
 
 ## PR 220
 
@@ -70369,6 +70370,384 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `only_visitors_who_may_be_measured_are_counted` | لا يُحسب إلا الزوار الذين يجوز قياس زياراتهم. |
 | `resources/lang/sa/new-messages.php` | `each_visitor_is_counted_once_and_an_order_that_was_cancelled_or_came_back_is_left_out` | يُحسب كل زائر مرة واحدة، ولا يُحسب طلب أُلغي أو أُرجع. |
 | `resources/lang/sa/new-messages.php` | `a_product_belongs_to_the_part_it_was_taken_from_last_within_a_day` | يُنسب المنتج إلى آخر جزء أُخذ منه خلال يوم. |
+
+## PR 304
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `your_wholesale_price` | سعر الجملة الخاص بك |
+| `resources/lang/ae/new-messages.php` | `the_smallest_order_at_your_wholesale_prices_is_:amount` | أقل طلب بأسعار الجملة الخاصة بك هو :amount |
+| `resources/lang/ae/new-messages.php` | `a_new_group` | مجموعة جديدة |
+| `resources/lang/ae/new-messages.php` | `a_pharmacy_a_salon_or_a_small_shop_buys_here_at_prices_of_its_own` | الصيدلية أو الصالون أو المحل الصغير يشتري هنا بأسعار خاصة به. |
+| `resources/lang/ae/new-messages.php` | `a_pharmacy_or_a_salon_buys_here_at_prices_of_its_own` | الصيدلية أو الصالون يشتري بأسعار خاصة به. |
+| `resources/lang/ae/new-messages.php` | `a_word_to_the_customer` | كلمة إلى العميل |
+| `resources/lang/ae/new-messages.php` | `and_what_the_same_goods_come_to_at_the_prices_of_everybody` | وكم تبلغ البضاعة نفسها بسعر الجميع. |
+| `resources/lang/ae/new-messages.php` | `ask_for_wholesale_prices` | اطلب أسعار الجملة |
+| `resources/lang/ae/new-messages.php` | `at_the_prices_of_everybody` | بسعر الجميع |
+| `resources/lang/ae/new-messages.php` | `below_what_it_costs` | أقل من تكلفته |
+| `resources/lang/ae/new-messages.php` | `bought_by_the_groups_this_month` | اشترته المجموعات هذا الشهر |
+| `resources/lang/ae/new-messages.php` | `bring_the_sheet` | ارفع الجدول |
+| `resources/lang/ae/new-messages.php` | `customers_ask_from_their_account_and_you_can_put_anybody_into_a_group_yourself` | يطلب العملاء ذلك من حساباتهم، ويمكنك أن تضيف أي عميل إلى مجموعة بنفسك. |
+| `resources/lang/ae/new-messages.php` | `delete_the_group` | احذف المجموعة |
+| `resources/lang/ae/new-messages.php` | `door_what_wholesale` | مجموعات الجهات التي تشتري بأسعار خاصة، وأعضاؤها وطلباتها وأسعارها |
+| `resources/lang/ae/new-messages.php` | `every_kind` | كل الأنواع |
+| `resources/lang/ae/new-messages.php` | `everybody_pays` | يدفع الجميع |
+| `resources/lang/ae/new-messages.php` | `everybody_pays_as_little` | الجميع يدفع هذا أو أقل |
+| `resources/lang/ae/new-messages.php` | `for_the_goods_of_the_platform_alone_a_price_of_its_own_counts_where_it_is_lower` | لبضاعة المتجر نفسه فقط. وإذا كان للمنتج سعر خاص أقل، يُحسب السعر الأقل. |
+| `resources/lang/ae/new-messages.php` | `for_you_and_your_colleagues` | لك ولزملائك |
+| `resources/lang/ae/new-messages.php` | `from_how_many_pieces` | ابتداءً من كم قطعة |
+| `resources/lang/ae/new-messages.php` | `give_a_group_its_own_price_for_your_goods_nobody_else_sees_it` | أعطِ المجموعة سعرًا خاصًا لبضاعتك. لا يراه أحد غيرها. |
+| `resources/lang/ae/new-messages.php` | `goods_that_were_sold_at_the_price_of_a_group_stand_here` | تظهر هنا البضاعة التي بيعت بسعر مجموعة. |
+| `resources/lang/ae/new-messages.php` | `group_is_off` | متوقفة |
+| `resources/lang/ae/new-messages.php` | `group_is_on` | تعمل |
+| `resources/lang/ae/new-messages.php` | `into_which_group` | إلى أي مجموعة |
+| `resources/lang/ae/new-messages.php` | `its_members_buy_at_its_prices` | يشتري أعضاؤها بأسعارها |
+| `resources/lang/ae/new-messages.php` | `kind_if_only_one` | النوع، إن كان واحدًا فقط |
+| `resources/lang/ae/new-messages.php` | `leave_it_empty_for_no_limit` | اتركه فارغًا إن لم يكن هناك حد |
+| `resources/lang/ae/new-messages.php` | `less_than_everybody_pays` | أقل مما يدفعه الجميع |
+| `resources/lang/ae/new-messages.php` | `let_in` | تم القبول |
+| `resources/lang/ae/new-messages.php` | `let_in_now` | اقبل الطلب |
+| `resources/lang/ae/new-messages.php` | `lines_that_were_not_taken` | أسطر لم تُقبل |
+| `resources/lang/ae/new-messages.php` | `look_the_number_up_before_you_let_a_business_in` | تأكد من الرقم قبل أن تقبل الجهة. |
+| `resources/lang/ae/new-messages.php` | `make_a_group_first_then_let_them_in` | أنشئ مجموعة أولًا، ثم اقبل الطلب. |
+| `resources/lang/ae/new-messages.php` | `make_the_group` | أنشئ المجموعة |
+| `resources/lang/ae/new-messages.php` | `many_prices_at_once` | أسعار كثيرة دفعة واحدة |
+| `resources/lang/ae/new-messages.php` | `name_of_the_business` | اسم الجهة |
+| `resources/lang/ae/new-messages.php` | `name_of_the_group` | اسم المجموعة |
+| `resources/lang/ae/new-messages.php` | `no_group_bought_anything_in_this_time` | لم تشترِ أي مجموعة شيئًا في هذه المدة |
+| `resources/lang/ae/new-messages.php` | `no_price_for_this_product` | لا يوجد سعر لهذا المنتج |
+| `resources/lang/ae/new-messages.php` | `no_price_of_its_own_yet` | لا توجد أسعار خاصة بعد |
+| `resources/lang/ae/new-messages.php` | `no_request_here` | لا توجد طلبات هنا |
+| `resources/lang/ae/new-messages.php` | `nobody_buys_in_this_group_yet` | لا أحد في هذه المجموعة بعد |
+| `resources/lang/ae/new-messages.php` | `off_every_price` | خصم على كل الأسعار |
+| `resources/lang/ae/new-messages.php` | `off_every_price_in_percent` | خصم على كل الأسعار، بالنسبة المئوية |
+| `resources/lang/ae/new-messages.php` | `only_you_and_the_shops_that_sell_here_read_it` | لا يقرؤه إلا أنت والمتاجر التي تبيع هنا. |
+| `resources/lang/ae/new-messages.php` | `orders_that_are_there_keep_the_prices_they_were_sold_at` | الطلبات السابقة تبقى بأسعارها التي بيعت بها. |
+| `resources/lang/ae/new-messages.php` | `orders_that_were_cancelled_or_came_back_whole_are_not_counted` | لا تُحسب الطلبات الملغاة أو المرتجعة كلها. |
+| `resources/lang/ae/new-messages.php` | `paid_by_the_groups` | ما دفعته المجموعات |
+| `resources/lang/ae/new-messages.php` | `price_of_one` | سعر القطعة |
+| `resources/lang/ae/new-messages.php` | `prices_for_businesses` | أسعار للجهات والمحلات |
+| `resources/lang/ae/new-messages.php` | `prices_of_its_own` | أسعار خاصة |
+| `resources/lang/ae/new-messages.php` | `prices_taken_away` | أسعار أُزيلت |
+| `resources/lang/ae/new-messages.php` | `prices_written` | أسعار سُجلت |
+| `resources/lang/ae/new-messages.php` | `put_into_the_group` | أضف إلى المجموعة |
+| `resources/lang/ae/new-messages.php` | `register_or_tax_number` | رقم السجل التجاري أو الرقم الضريبي |
+| `resources/lang/ae/new-messages.php` | `sheet` | الجدول |
+| `resources/lang/ae/new-messages.php` | `smallest_order` | أقل مبلغ للطلب |
+| `resources/lang/ae/new-messages.php` | `take_the_sheet_change_it_and_bring_it_back_an_emptied_price_goes_away` | نزّل الجدول وعدّله ثم ارفعه. السعر الذي تتركه فارغًا يُزال. |
+| `resources/lang/ae/new-messages.php` | `take_this_price_away` | أزل هذا السعر |
+| `resources/lang/ae/new-messages.php` | `take_this_price_away_question` | هل تزيل هذا السعر؟ |
+| `resources/lang/ae/new-messages.php` | `tell_us_about_your_business` | عرّفنا بنشاطك |
+| `resources/lang/ae/new-messages.php` | `the_group_and_its_prices_go_and_orders_keep_theirs_question` | تُحذف المجموعة وأسعارها، وتبقى الطلبات بأسعارها. هل تحذفها؟ |
+| `resources/lang/ae/new-messages.php` | `the_group_buys_in_one_country_and_pays_in_its_money` | تشتري المجموعة في بلد واحد وتدفع بعملته. |
+| `resources/lang/ae/new-messages.php` | `the_group_is_deleted` | حُذفت المجموعة |
+| `resources/lang/ae/new-messages.php` | `the_group_is_there_now_give_it_its_prices` | أُنشئت المجموعة. أعطها أسعارها الآن. |
+| `resources/lang/ae/new-messages.php` | `the_lowest_price_that_holds_counts_and_never_two_on_top_of_each_other` | يُحسب أقل سعر ينطبق، ولا يُجمع سعران أبدًا. |
+| `resources/lang/ae/new-messages.php` | `the_price_is_gone` | أُزيل السعر |
+| `resources/lang/ae/new-messages.php` | `the_price_is_written` | سُجل السعر |
+| `resources/lang/ae/new-messages.php` | `the_price_is_written_and_everybody_pays_as_little_already` | سُجل السعر، لكنه لا يغيّر شيئًا لأن الجميع يدفع هذا أو أقل. |
+| `resources/lang/ae/new-messages.php` | `the_price_is_written_and_it_is_below_what_the_goods_cost` | سُجل السعر. انتبه: هو أقل من تكلفة البضاعة. |
+| `resources/lang/ae/new-messages.php` | `the_shop_makes_the_groups_and_you_give_them_your_prices` | إدارة المتجر تنشئ المجموعات، وأنت تعطيها أسعارك. |
+| `resources/lang/ae/new-messages.php` | `there_is_no_group_yet` | لا توجد مجموعات بعد |
+| `resources/lang/ae/new-messages.php` | `they_read_it_in_their_account` | يقرؤها العميل في حسابه |
+| `resources/lang/ae/new-messages.php` | `this_customer_will_pay_what_everybody_pays_question` | سيدفع هذا العميل سعر الجميع. هل تخرجه من المجموعة؟ |
+| `resources/lang/ae/new-messages.php` | `turn_down` | ارفض |
+| `resources/lang/ae/new-messages.php` | `turned_down` | مرفوضة |
+| `resources/lang/ae/new-messages.php` | `we_could_not_say_yes_this_time` | لم نتمكن من قبول طلبك هذه المرة |
+| `resources/lang/ae/new-messages.php` | `we_look_at_your_business_and_answer_here` | نراجع بيانات نشاطك ونجيبك هنا. |
+| `resources/lang/ae/new-messages.php` | `what_do_you_buy_and_how_much` | ماذا تشتري، وكم تقريبًا؟ |
+| `resources/lang/ae/new-messages.php` | `what_holds_for_the_group` | إعدادات المجموعة |
+| `resources/lang/ae/new-messages.php` | `what_the_groups_bought` | مشتريات المجموعات |
+| `resources/lang/ae/new-messages.php` | `what_they_wrote` | ما كتبوه |
+| `resources/lang/ae/new-messages.php` | `who_asks_to_come_in` | طلبات الانضمام |
+| `resources/lang/ae/new-messages.php` | `wholesale_groups` | مجموعات الجملة |
+| `resources/lang/ae/new-messages.php` | `wholesale_prices` | أسعار الجملة |
+| `resources/lang/ae/new-messages.php` | `wholesale_prices_are_off_nobody_buys_by_them_yet` | أسعار الجملة متوقفة. يمكنك تجهيز كل شيء، ولا يشتري بها أحد بعد. زر التشغيل هنا: |
+| `resources/lang/ae/new-messages.php` | `write_a_name_a_phone_or_a_number` | اكتب اسمًا أو هاتفًا أو رقمًا |
+| `resources/lang/ae/new-messages.php` | `write_one_above_or_bring_many_in_a_sheet` | اكتب سعرًا في الأعلى، أو ارفع أسعارًا كثيرة في جدول. |
+| `resources/lang/ae/new-messages.php` | `write_the_price` | سجّل السعر |
+| `resources/lang/ae/new-messages.php` | `you_buy_at_wholesale_prices` | أنت تشتري بأسعار الجملة |
+| `resources/lang/ae/new-messages.php` | `you_can_ask_again_with_other_details` | يمكنك أن تطلب مرة أخرى ببيانات أخرى. |
+| `resources/lang/ae/new-messages.php` | `you_see_your_price_at_every_product_that_has_one` | ترى سعرك عند كل منتج له سعر خاص. |
+| `resources/lang/ae/new-messages.php` | `your_business` | نشاطك |
+| `resources/lang/ae/new-messages.php` | `your_prices` | أسعارك |
+| `resources/lang/ae/new-messages.php` | `your_request_is_with_us` | وصلنا طلبك |
+| `resources/lang/ae/new-messages.php` | `your_request_was_sent_read_the_answer_here` | أُرسل طلبك. ستقرأ الجواب هنا. |
+| `resources/lang/ae/new-messages.php` | `a_price_is_more_than_nothing` | يجب أن يكون السعر أكبر من صفر. |
+| `resources/lang/ae/new-messages.php` | `choose_the_country_of_the_group` | اختر بلد المجموعة. |
+| `resources/lang/ae/new-messages.php` | `no_customer_is_known_by_this` | لا يوجد عميل بهذه البيانات. |
+| `resources/lang/ae/new-messages.php` | `saved_and_no_order_that_is_there_changes` | حُفظ. ولا يتغير أي طلب سابق. |
+| `resources/lang/ae/new-messages.php` | `somebody_answered_this_request_already` | سبق أن أجاب أحد عن هذا الطلب. |
+| `resources/lang/ae/new-messages.php` | `somebody_buys_in_this_group_move_them_first_or_switch_it_off` | في هذه المجموعة أعضاء. انقلهم أولًا أو أوقف المجموعة. |
+| `resources/lang/ae/new-messages.php` | `the_customer_reads_the_answer_in_their_account` | يقرأ العميل الجواب في حسابه. |
+| `resources/lang/ae/new-messages.php` | `the_line_has_no_price` | لا يوجد سعر في السطر، ولا سعر سابق ليُزال. |
+| `resources/lang/ae/new-messages.php` | `the_number_of_pieces_is_not_right` | عدد القطع غير صحيح. |
+| `resources/lang/ae/new-messages.php` | `the_sheet_is_empty` | الجدول فارغ. |
+| `resources/lang/ae/new-messages.php` | `this_customer_buys_at_the_prices_of_the_group_now` | يشتري هذا العميل الآن بأسعار المجموعة. |
+| `resources/lang/ae/new-messages.php` | `this_customer_buys_in_a_group_of_another_country` | هذا العميل في مجموعة بلد آخر، ولا يمكنك تغييرها. |
+| `resources/lang/ae/new-messages.php` | `this_customer_pays_what_everybody_pays_again` | عاد هذا العميل يدفع سعر الجميع. |
+| `resources/lang/ae/new-messages.php` | `this_file_cannot_be_read_as_a_sheet` | لا يمكن قراءة هذا الملف كجدول. |
+| `resources/lang/ae/new-messages.php` | `this_group_buys_in_another_country` | هذه المجموعة تشتري في بلد غير بلد المنتج. |
+| `resources/lang/ae/new-messages.php` | `wholesale_prices_are_not_offered_now` | أسعار الجملة غير متاحة الآن. |
+| `resources/lang/ae/new-messages.php` | `you_buy_at_wholesale_prices_already` | أنت تشتري بأسعار الجملة بالفعل. |
+| `resources/lang/ae/new-messages.php` | `your_request_is_waiting_for_an_answer` | طلبك ينتظر الجواب. |
+| `resources/lang/ae/new-messages.php` | `feature_wholesale_prices` | أسعار الجملة |
+| `resources/lang/ae/new-messages.php` | `feature_what_wholesale_prices` | الصيدلية أو الصالون أو المحل الصغير يشتري بأسعار خاصة. تضع العملاء في مجموعات، ولا يرى هذه الأسعار أحد غيرهم. |
+| `resources/lang/ae/new-messages.php` | `the_members_of_the_groups_pay_what_everybody_pays_until_it_is_on_again` | سيدفع أعضاء المجموعات سعر الجميع حتى تعيد تشغيلها. |
+| `resources/lang/ae/new-messages.php` | `feature_coupons_on_wholesale_goods` | الكوبونات على بضاعة الجملة |
+| `resources/lang/ae/new-messages.php` | `feature_what_coupons_on_wholesale_goods` | يعمل الكوبون أيضًا على البضاعة التي تباع بسعر مجموعة. |
+| `resources/lang/ae/new-messages.php` | `feature_sellers_have_wholesale_prices` | أسعار جملة للبائعين |
+| `resources/lang/ae/new-messages.php` | `feature_what_sellers_have_wholesale_prices` | يمكن للبائعين أن يعطوا المجموعات سعرًا خاصًا لبضاعتهم. |
+| `resources/lang/ae/new-messages.php` | `sheet_of_the_prices_of_a_wholesale_group` | جدول أسعار مجموعة الجملة |
+| `resources/lang/ks/new-messages.php` | `your_wholesale_price` | سعر الجملة الخاص بك |
+| `resources/lang/ks/new-messages.php` | `the_smallest_order_at_your_wholesale_prices_is_:amount` | أقل طلب بأسعار الجملة الخاصة بك هو :amount |
+| `resources/lang/ks/new-messages.php` | `a_new_group` | مجموعة جديدة |
+| `resources/lang/ks/new-messages.php` | `a_pharmacy_a_salon_or_a_small_shop_buys_here_at_prices_of_its_own` | الصيدلية أو الصالون أو المحل الصغير يشتري هنا بأسعار خاصة به. |
+| `resources/lang/ks/new-messages.php` | `a_pharmacy_or_a_salon_buys_here_at_prices_of_its_own` | الصيدلية أو الصالون يشتري بأسعار خاصة به. |
+| `resources/lang/ks/new-messages.php` | `a_word_to_the_customer` | كلمة إلى العميل |
+| `resources/lang/ks/new-messages.php` | `and_what_the_same_goods_come_to_at_the_prices_of_everybody` | وكم تبلغ البضاعة نفسها بسعر الجميع. |
+| `resources/lang/ks/new-messages.php` | `ask_for_wholesale_prices` | اطلب أسعار الجملة |
+| `resources/lang/ks/new-messages.php` | `at_the_prices_of_everybody` | بسعر الجميع |
+| `resources/lang/ks/new-messages.php` | `below_what_it_costs` | أقل من تكلفته |
+| `resources/lang/ks/new-messages.php` | `bought_by_the_groups_this_month` | اشترته المجموعات هذا الشهر |
+| `resources/lang/ks/new-messages.php` | `bring_the_sheet` | ارفع الجدول |
+| `resources/lang/ks/new-messages.php` | `customers_ask_from_their_account_and_you_can_put_anybody_into_a_group_yourself` | يطلب العملاء ذلك من حساباتهم، ويمكنك أن تضيف أي عميل إلى مجموعة بنفسك. |
+| `resources/lang/ks/new-messages.php` | `delete_the_group` | احذف المجموعة |
+| `resources/lang/ks/new-messages.php` | `door_what_wholesale` | مجموعات الجهات التي تشتري بأسعار خاصة، وأعضاؤها وطلباتها وأسعارها |
+| `resources/lang/ks/new-messages.php` | `every_kind` | كل الأنواع |
+| `resources/lang/ks/new-messages.php` | `everybody_pays` | يدفع الجميع |
+| `resources/lang/ks/new-messages.php` | `everybody_pays_as_little` | الجميع يدفع هذا أو أقل |
+| `resources/lang/ks/new-messages.php` | `for_the_goods_of_the_platform_alone_a_price_of_its_own_counts_where_it_is_lower` | لبضاعة المتجر نفسه فقط. وإذا كان للمنتج سعر خاص أقل، يُحسب السعر الأقل. |
+| `resources/lang/ks/new-messages.php` | `for_you_and_your_colleagues` | لك ولزملائك |
+| `resources/lang/ks/new-messages.php` | `from_how_many_pieces` | ابتداءً من كم قطعة |
+| `resources/lang/ks/new-messages.php` | `give_a_group_its_own_price_for_your_goods_nobody_else_sees_it` | أعطِ المجموعة سعرًا خاصًا لبضاعتك. لا يراه أحد غيرها. |
+| `resources/lang/ks/new-messages.php` | `goods_that_were_sold_at_the_price_of_a_group_stand_here` | تظهر هنا البضاعة التي بيعت بسعر مجموعة. |
+| `resources/lang/ks/new-messages.php` | `group_is_off` | متوقفة |
+| `resources/lang/ks/new-messages.php` | `group_is_on` | تعمل |
+| `resources/lang/ks/new-messages.php` | `into_which_group` | إلى أي مجموعة |
+| `resources/lang/ks/new-messages.php` | `its_members_buy_at_its_prices` | يشتري أعضاؤها بأسعارها |
+| `resources/lang/ks/new-messages.php` | `kind_if_only_one` | النوع، إن كان واحدًا فقط |
+| `resources/lang/ks/new-messages.php` | `leave_it_empty_for_no_limit` | اتركه فارغًا إن لم يكن هناك حد |
+| `resources/lang/ks/new-messages.php` | `less_than_everybody_pays` | أقل مما يدفعه الجميع |
+| `resources/lang/ks/new-messages.php` | `let_in` | تم القبول |
+| `resources/lang/ks/new-messages.php` | `let_in_now` | اقبل الطلب |
+| `resources/lang/ks/new-messages.php` | `lines_that_were_not_taken` | أسطر لم تُقبل |
+| `resources/lang/ks/new-messages.php` | `look_the_number_up_before_you_let_a_business_in` | تأكد من الرقم قبل أن تقبل الجهة. |
+| `resources/lang/ks/new-messages.php` | `make_a_group_first_then_let_them_in` | أنشئ مجموعة أولًا، ثم اقبل الطلب. |
+| `resources/lang/ks/new-messages.php` | `make_the_group` | أنشئ المجموعة |
+| `resources/lang/ks/new-messages.php` | `many_prices_at_once` | أسعار كثيرة دفعة واحدة |
+| `resources/lang/ks/new-messages.php` | `members` | الأعضاء |
+| `resources/lang/ks/new-messages.php` | `name_of_the_business` | اسم الجهة |
+| `resources/lang/ks/new-messages.php` | `name_of_the_group` | اسم المجموعة |
+| `resources/lang/ks/new-messages.php` | `no_group_bought_anything_in_this_time` | لم تشترِ أي مجموعة شيئًا في هذه المدة |
+| `resources/lang/ks/new-messages.php` | `no_price_for_this_product` | لا يوجد سعر لهذا المنتج |
+| `resources/lang/ks/new-messages.php` | `no_price_of_its_own_yet` | لا توجد أسعار خاصة بعد |
+| `resources/lang/ks/new-messages.php` | `no_request_here` | لا توجد طلبات هنا |
+| `resources/lang/ks/new-messages.php` | `nobody_buys_in_this_group_yet` | لا أحد في هذه المجموعة بعد |
+| `resources/lang/ks/new-messages.php` | `off_every_price` | خصم على كل الأسعار |
+| `resources/lang/ks/new-messages.php` | `off_every_price_in_percent` | خصم على كل الأسعار، بالنسبة المئوية |
+| `resources/lang/ks/new-messages.php` | `only_you_and_the_shops_that_sell_here_read_it` | لا يقرؤه إلا أنت والمتاجر التي تبيع هنا. |
+| `resources/lang/ks/new-messages.php` | `orders_that_are_there_keep_the_prices_they_were_sold_at` | الطلبات السابقة تبقى بأسعارها التي بيعت بها. |
+| `resources/lang/ks/new-messages.php` | `orders_that_were_cancelled_or_came_back_whole_are_not_counted` | لا تُحسب الطلبات الملغاة أو المرتجعة كلها. |
+| `resources/lang/ks/new-messages.php` | `paid_by_the_groups` | ما دفعته المجموعات |
+| `resources/lang/ks/new-messages.php` | `price_of_one` | سعر القطعة |
+| `resources/lang/ks/new-messages.php` | `prices_for_businesses` | أسعار للجهات والمحلات |
+| `resources/lang/ks/new-messages.php` | `prices_of_its_own` | أسعار خاصة |
+| `resources/lang/ks/new-messages.php` | `prices_taken_away` | أسعار أُزيلت |
+| `resources/lang/ks/new-messages.php` | `prices_written` | أسعار سُجلت |
+| `resources/lang/ks/new-messages.php` | `put_into_the_group` | أضف إلى المجموعة |
+| `resources/lang/ks/new-messages.php` | `register_or_tax_number` | رقم السجل التجاري أو الرقم الضريبي |
+| `resources/lang/ks/new-messages.php` | `sheet` | الجدول |
+| `resources/lang/ks/new-messages.php` | `smallest_order` | أقل مبلغ للطلب |
+| `resources/lang/ks/new-messages.php` | `take_the_sheet_change_it_and_bring_it_back_an_emptied_price_goes_away` | نزّل الجدول وعدّله ثم ارفعه. السعر الذي تتركه فارغًا يُزال. |
+| `resources/lang/ks/new-messages.php` | `take_this_price_away` | أزل هذا السعر |
+| `resources/lang/ks/new-messages.php` | `take_this_price_away_question` | هل تزيل هذا السعر؟ |
+| `resources/lang/ks/new-messages.php` | `tell_us_about_your_business` | عرّفنا بنشاطك |
+| `resources/lang/ks/new-messages.php` | `the_group_and_its_prices_go_and_orders_keep_theirs_question` | تُحذف المجموعة وأسعارها، وتبقى الطلبات بأسعارها. هل تحذفها؟ |
+| `resources/lang/ks/new-messages.php` | `the_group_buys_in_one_country_and_pays_in_its_money` | تشتري المجموعة في بلد واحد وتدفع بعملته. |
+| `resources/lang/ks/new-messages.php` | `the_group_is_deleted` | حُذفت المجموعة |
+| `resources/lang/ks/new-messages.php` | `the_group_is_there_now_give_it_its_prices` | أُنشئت المجموعة. أعطها أسعارها الآن. |
+| `resources/lang/ks/new-messages.php` | `the_lowest_price_that_holds_counts_and_never_two_on_top_of_each_other` | يُحسب أقل سعر ينطبق، ولا يُجمع سعران أبدًا. |
+| `resources/lang/ks/new-messages.php` | `the_price_is_gone` | أُزيل السعر |
+| `resources/lang/ks/new-messages.php` | `the_price_is_written` | سُجل السعر |
+| `resources/lang/ks/new-messages.php` | `the_price_is_written_and_everybody_pays_as_little_already` | سُجل السعر، لكنه لا يغيّر شيئًا لأن الجميع يدفع هذا أو أقل. |
+| `resources/lang/ks/new-messages.php` | `the_price_is_written_and_it_is_below_what_the_goods_cost` | سُجل السعر. انتبه: هو أقل من تكلفة البضاعة. |
+| `resources/lang/ks/new-messages.php` | `the_shop_makes_the_groups_and_you_give_them_your_prices` | إدارة المتجر تنشئ المجموعات، وأنت تعطيها أسعارك. |
+| `resources/lang/ks/new-messages.php` | `there_is_no_group_yet` | لا توجد مجموعات بعد |
+| `resources/lang/ks/new-messages.php` | `they_read_it_in_their_account` | يقرؤها العميل في حسابه |
+| `resources/lang/ks/new-messages.php` | `this_customer_will_pay_what_everybody_pays_question` | سيدفع هذا العميل سعر الجميع. هل تخرجه من المجموعة؟ |
+| `resources/lang/ks/new-messages.php` | `turn_down` | ارفض |
+| `resources/lang/ks/new-messages.php` | `turned_down` | مرفوضة |
+| `resources/lang/ks/new-messages.php` | `we_could_not_say_yes_this_time` | لم نتمكن من قبول طلبك هذه المرة |
+| `resources/lang/ks/new-messages.php` | `we_look_at_your_business_and_answer_here` | نراجع بيانات نشاطك ونجيبك هنا. |
+| `resources/lang/ks/new-messages.php` | `what_do_you_buy_and_how_much` | ماذا تشتري، وكم تقريبًا؟ |
+| `resources/lang/ks/new-messages.php` | `what_holds_for_the_group` | إعدادات المجموعة |
+| `resources/lang/ks/new-messages.php` | `what_the_groups_bought` | مشتريات المجموعات |
+| `resources/lang/ks/new-messages.php` | `what_they_wrote` | ما كتبوه |
+| `resources/lang/ks/new-messages.php` | `who_asks_to_come_in` | طلبات الانضمام |
+| `resources/lang/ks/new-messages.php` | `wholesale_groups` | مجموعات الجملة |
+| `resources/lang/ks/new-messages.php` | `wholesale_prices` | أسعار الجملة |
+| `resources/lang/ks/new-messages.php` | `wholesale_prices_are_off_nobody_buys_by_them_yet` | أسعار الجملة متوقفة. يمكنك تجهيز كل شيء، ولا يشتري بها أحد بعد. زر التشغيل هنا: |
+| `resources/lang/ks/new-messages.php` | `write_a_name_a_phone_or_a_number` | اكتب اسمًا أو هاتفًا أو رقمًا |
+| `resources/lang/ks/new-messages.php` | `write_one_above_or_bring_many_in_a_sheet` | اكتب سعرًا في الأعلى، أو ارفع أسعارًا كثيرة في جدول. |
+| `resources/lang/ks/new-messages.php` | `write_the_price` | سجّل السعر |
+| `resources/lang/ks/new-messages.php` | `you_buy_at_wholesale_prices` | أنت تشتري بأسعار الجملة |
+| `resources/lang/ks/new-messages.php` | `you_can_ask_again_with_other_details` | يمكنك أن تطلب مرة أخرى ببيانات أخرى. |
+| `resources/lang/ks/new-messages.php` | `you_see_your_price_at_every_product_that_has_one` | ترى سعرك عند كل منتج له سعر خاص. |
+| `resources/lang/ks/new-messages.php` | `your_business` | نشاطك |
+| `resources/lang/ks/new-messages.php` | `your_prices` | أسعارك |
+| `resources/lang/ks/new-messages.php` | `your_request_is_with_us` | وصلنا طلبك |
+| `resources/lang/ks/new-messages.php` | `your_request_was_sent_read_the_answer_here` | أُرسل طلبك. ستقرأ الجواب هنا. |
+| `resources/lang/ks/new-messages.php` | `a_price_is_more_than_nothing` | يجب أن يكون السعر أكبر من صفر. |
+| `resources/lang/ks/new-messages.php` | `choose_the_country_of_the_group` | اختر بلد المجموعة. |
+| `resources/lang/ks/new-messages.php` | `no_customer_is_known_by_this` | لا يوجد عميل بهذه البيانات. |
+| `resources/lang/ks/new-messages.php` | `saved_and_no_order_that_is_there_changes` | حُفظ. ولا يتغير أي طلب سابق. |
+| `resources/lang/ks/new-messages.php` | `somebody_answered_this_request_already` | سبق أن أجاب أحد عن هذا الطلب. |
+| `resources/lang/ks/new-messages.php` | `somebody_buys_in_this_group_move_them_first_or_switch_it_off` | في هذه المجموعة أعضاء. انقلهم أولًا أو أوقف المجموعة. |
+| `resources/lang/ks/new-messages.php` | `the_customer_reads_the_answer_in_their_account` | يقرأ العميل الجواب في حسابه. |
+| `resources/lang/ks/new-messages.php` | `the_line_has_no_price` | لا يوجد سعر في السطر، ولا سعر سابق ليُزال. |
+| `resources/lang/ks/new-messages.php` | `the_number_of_pieces_is_not_right` | عدد القطع غير صحيح. |
+| `resources/lang/ks/new-messages.php` | `the_sheet_is_empty` | الجدول فارغ. |
+| `resources/lang/ks/new-messages.php` | `this_customer_buys_at_the_prices_of_the_group_now` | يشتري هذا العميل الآن بأسعار المجموعة. |
+| `resources/lang/ks/new-messages.php` | `this_customer_buys_in_a_group_of_another_country` | هذا العميل في مجموعة بلد آخر، ولا يمكنك تغييرها. |
+| `resources/lang/ks/new-messages.php` | `this_customer_pays_what_everybody_pays_again` | عاد هذا العميل يدفع سعر الجميع. |
+| `resources/lang/ks/new-messages.php` | `this_file_cannot_be_read_as_a_sheet` | لا يمكن قراءة هذا الملف كجدول. |
+| `resources/lang/ks/new-messages.php` | `this_group_buys_in_another_country` | هذه المجموعة تشتري في بلد غير بلد المنتج. |
+| `resources/lang/ks/new-messages.php` | `wholesale_prices_are_not_offered_now` | أسعار الجملة غير متاحة الآن. |
+| `resources/lang/ks/new-messages.php` | `you_buy_at_wholesale_prices_already` | أنت تشتري بأسعار الجملة بالفعل. |
+| `resources/lang/ks/new-messages.php` | `your_request_is_waiting_for_an_answer` | طلبك ينتظر الجواب. |
+| `resources/lang/ks/new-messages.php` | `feature_wholesale_prices` | أسعار الجملة |
+| `resources/lang/ks/new-messages.php` | `feature_what_wholesale_prices` | الصيدلية أو الصالون أو المحل الصغير يشتري بأسعار خاصة. تضع العملاء في مجموعات، ولا يرى هذه الأسعار أحد غيرهم. |
+| `resources/lang/ks/new-messages.php` | `the_members_of_the_groups_pay_what_everybody_pays_until_it_is_on_again` | سيدفع أعضاء المجموعات سعر الجميع حتى تعيد تشغيلها. |
+| `resources/lang/ks/new-messages.php` | `feature_coupons_on_wholesale_goods` | الكوبونات على بضاعة الجملة |
+| `resources/lang/ks/new-messages.php` | `feature_what_coupons_on_wholesale_goods` | يعمل الكوبون أيضًا على البضاعة التي تباع بسعر مجموعة. |
+| `resources/lang/ks/new-messages.php` | `feature_sellers_have_wholesale_prices` | أسعار جملة للبائعين |
+| `resources/lang/ks/new-messages.php` | `feature_what_sellers_have_wholesale_prices` | يمكن للبائعين أن يعطوا المجموعات سعرًا خاصًا لبضاعتهم. |
+| `resources/lang/ks/new-messages.php` | `sheet_of_the_prices_of_a_wholesale_group` | جدول أسعار مجموعة الجملة |
+| `resources/lang/sa/new-messages.php` | `your_wholesale_price` | سعر الجملة الخاص بك |
+| `resources/lang/sa/new-messages.php` | `the_smallest_order_at_your_wholesale_prices_is_:amount` | أقل طلب بأسعار الجملة الخاصة بك هو :amount |
+| `resources/lang/sa/new-messages.php` | `a_new_group` | مجموعة جديدة |
+| `resources/lang/sa/new-messages.php` | `a_pharmacy_a_salon_or_a_small_shop_buys_here_at_prices_of_its_own` | الصيدلية أو الصالون أو المحل الصغير يشتري هنا بأسعار خاصة به. |
+| `resources/lang/sa/new-messages.php` | `a_pharmacy_or_a_salon_buys_here_at_prices_of_its_own` | الصيدلية أو الصالون يشتري بأسعار خاصة به. |
+| `resources/lang/sa/new-messages.php` | `a_word_to_the_customer` | كلمة إلى العميل |
+| `resources/lang/sa/new-messages.php` | `and_what_the_same_goods_come_to_at_the_prices_of_everybody` | وكم تبلغ البضاعة نفسها بسعر الجميع. |
+| `resources/lang/sa/new-messages.php` | `ask_for_wholesale_prices` | اطلب أسعار الجملة |
+| `resources/lang/sa/new-messages.php` | `at_the_prices_of_everybody` | بسعر الجميع |
+| `resources/lang/sa/new-messages.php` | `below_what_it_costs` | أقل من تكلفته |
+| `resources/lang/sa/new-messages.php` | `bought_by_the_groups_this_month` | اشترته المجموعات هذا الشهر |
+| `resources/lang/sa/new-messages.php` | `bring_the_sheet` | ارفع الجدول |
+| `resources/lang/sa/new-messages.php` | `customers_ask_from_their_account_and_you_can_put_anybody_into_a_group_yourself` | يطلب العملاء ذلك من حساباتهم، ويمكنك أن تضيف أي عميل إلى مجموعة بنفسك. |
+| `resources/lang/sa/new-messages.php` | `delete_the_group` | احذف المجموعة |
+| `resources/lang/sa/new-messages.php` | `door_what_wholesale` | مجموعات الجهات التي تشتري بأسعار خاصة، وأعضاؤها وطلباتها وأسعارها |
+| `resources/lang/sa/new-messages.php` | `every_kind` | كل الأنواع |
+| `resources/lang/sa/new-messages.php` | `everybody_pays` | يدفع الجميع |
+| `resources/lang/sa/new-messages.php` | `everybody_pays_as_little` | الجميع يدفع هذا أو أقل |
+| `resources/lang/sa/new-messages.php` | `for_the_goods_of_the_platform_alone_a_price_of_its_own_counts_where_it_is_lower` | لبضاعة المتجر نفسه فقط. وإذا كان للمنتج سعر خاص أقل، يُحسب السعر الأقل. |
+| `resources/lang/sa/new-messages.php` | `for_you_and_your_colleagues` | لك ولزملائك |
+| `resources/lang/sa/new-messages.php` | `from_how_many_pieces` | ابتداءً من كم قطعة |
+| `resources/lang/sa/new-messages.php` | `give_a_group_its_own_price_for_your_goods_nobody_else_sees_it` | أعطِ المجموعة سعرًا خاصًا لبضاعتك. لا يراه أحد غيرها. |
+| `resources/lang/sa/new-messages.php` | `goods_that_were_sold_at_the_price_of_a_group_stand_here` | تظهر هنا البضاعة التي بيعت بسعر مجموعة. |
+| `resources/lang/sa/new-messages.php` | `group_is_off` | متوقفة |
+| `resources/lang/sa/new-messages.php` | `group_is_on` | تعمل |
+| `resources/lang/sa/new-messages.php` | `into_which_group` | إلى أي مجموعة |
+| `resources/lang/sa/new-messages.php` | `its_members_buy_at_its_prices` | يشتري أعضاؤها بأسعارها |
+| `resources/lang/sa/new-messages.php` | `kind_if_only_one` | النوع، إن كان واحدًا فقط |
+| `resources/lang/sa/new-messages.php` | `leave_it_empty_for_no_limit` | اتركه فارغًا إن لم يكن هناك حد |
+| `resources/lang/sa/new-messages.php` | `less_than_everybody_pays` | أقل مما يدفعه الجميع |
+| `resources/lang/sa/new-messages.php` | `let_in` | تم القبول |
+| `resources/lang/sa/new-messages.php` | `let_in_now` | اقبل الطلب |
+| `resources/lang/sa/new-messages.php` | `lines_that_were_not_taken` | أسطر لم تُقبل |
+| `resources/lang/sa/new-messages.php` | `look_the_number_up_before_you_let_a_business_in` | تأكد من الرقم قبل أن تقبل الجهة. |
+| `resources/lang/sa/new-messages.php` | `make_a_group_first_then_let_them_in` | أنشئ مجموعة أولًا، ثم اقبل الطلب. |
+| `resources/lang/sa/new-messages.php` | `make_the_group` | أنشئ المجموعة |
+| `resources/lang/sa/new-messages.php` | `many_prices_at_once` | أسعار كثيرة دفعة واحدة |
+| `resources/lang/sa/new-messages.php` | `name_of_the_business` | اسم الجهة |
+| `resources/lang/sa/new-messages.php` | `name_of_the_group` | اسم المجموعة |
+| `resources/lang/sa/new-messages.php` | `no_group_bought_anything_in_this_time` | لم تشترِ أي مجموعة شيئًا في هذه المدة |
+| `resources/lang/sa/new-messages.php` | `no_price_for_this_product` | لا يوجد سعر لهذا المنتج |
+| `resources/lang/sa/new-messages.php` | `no_price_of_its_own_yet` | لا توجد أسعار خاصة بعد |
+| `resources/lang/sa/new-messages.php` | `no_request_here` | لا توجد طلبات هنا |
+| `resources/lang/sa/new-messages.php` | `nobody_buys_in_this_group_yet` | لا أحد في هذه المجموعة بعد |
+| `resources/lang/sa/new-messages.php` | `off_every_price` | خصم على كل الأسعار |
+| `resources/lang/sa/new-messages.php` | `off_every_price_in_percent` | خصم على كل الأسعار، بالنسبة المئوية |
+| `resources/lang/sa/new-messages.php` | `only_you_and_the_shops_that_sell_here_read_it` | لا يقرؤه إلا أنت والمتاجر التي تبيع هنا. |
+| `resources/lang/sa/new-messages.php` | `orders_that_are_there_keep_the_prices_they_were_sold_at` | الطلبات السابقة تبقى بأسعارها التي بيعت بها. |
+| `resources/lang/sa/new-messages.php` | `orders_that_were_cancelled_or_came_back_whole_are_not_counted` | لا تُحسب الطلبات الملغاة أو المرتجعة كلها. |
+| `resources/lang/sa/new-messages.php` | `paid_by_the_groups` | ما دفعته المجموعات |
+| `resources/lang/sa/new-messages.php` | `price_of_one` | سعر القطعة |
+| `resources/lang/sa/new-messages.php` | `prices_for_businesses` | أسعار للجهات والمحلات |
+| `resources/lang/sa/new-messages.php` | `prices_of_its_own` | أسعار خاصة |
+| `resources/lang/sa/new-messages.php` | `prices_taken_away` | أسعار أُزيلت |
+| `resources/lang/sa/new-messages.php` | `prices_written` | أسعار سُجلت |
+| `resources/lang/sa/new-messages.php` | `put_into_the_group` | أضف إلى المجموعة |
+| `resources/lang/sa/new-messages.php` | `register_or_tax_number` | رقم السجل التجاري أو الرقم الضريبي |
+| `resources/lang/sa/new-messages.php` | `sheet` | الجدول |
+| `resources/lang/sa/new-messages.php` | `smallest_order` | أقل مبلغ للطلب |
+| `resources/lang/sa/new-messages.php` | `take_the_sheet_change_it_and_bring_it_back_an_emptied_price_goes_away` | نزّل الجدول وعدّله ثم ارفعه. السعر الذي تتركه فارغًا يُزال. |
+| `resources/lang/sa/new-messages.php` | `take_this_price_away` | أزل هذا السعر |
+| `resources/lang/sa/new-messages.php` | `take_this_price_away_question` | هل تزيل هذا السعر؟ |
+| `resources/lang/sa/new-messages.php` | `tell_us_about_your_business` | عرّفنا بنشاطك |
+| `resources/lang/sa/new-messages.php` | `the_group_and_its_prices_go_and_orders_keep_theirs_question` | تُحذف المجموعة وأسعارها، وتبقى الطلبات بأسعارها. هل تحذفها؟ |
+| `resources/lang/sa/new-messages.php` | `the_group_buys_in_one_country_and_pays_in_its_money` | تشتري المجموعة في بلد واحد وتدفع بعملته. |
+| `resources/lang/sa/new-messages.php` | `the_group_is_deleted` | حُذفت المجموعة |
+| `resources/lang/sa/new-messages.php` | `the_group_is_there_now_give_it_its_prices` | أُنشئت المجموعة. أعطها أسعارها الآن. |
+| `resources/lang/sa/new-messages.php` | `the_lowest_price_that_holds_counts_and_never_two_on_top_of_each_other` | يُحسب أقل سعر ينطبق، ولا يُجمع سعران أبدًا. |
+| `resources/lang/sa/new-messages.php` | `the_price_is_gone` | أُزيل السعر |
+| `resources/lang/sa/new-messages.php` | `the_price_is_written` | سُجل السعر |
+| `resources/lang/sa/new-messages.php` | `the_price_is_written_and_everybody_pays_as_little_already` | سُجل السعر، لكنه لا يغيّر شيئًا لأن الجميع يدفع هذا أو أقل. |
+| `resources/lang/sa/new-messages.php` | `the_price_is_written_and_it_is_below_what_the_goods_cost` | سُجل السعر. انتبه: هو أقل من تكلفة البضاعة. |
+| `resources/lang/sa/new-messages.php` | `the_shop_makes_the_groups_and_you_give_them_your_prices` | إدارة المتجر تنشئ المجموعات، وأنت تعطيها أسعارك. |
+| `resources/lang/sa/new-messages.php` | `there_is_no_group_yet` | لا توجد مجموعات بعد |
+| `resources/lang/sa/new-messages.php` | `they_read_it_in_their_account` | يقرؤها العميل في حسابه |
+| `resources/lang/sa/new-messages.php` | `this_customer_will_pay_what_everybody_pays_question` | سيدفع هذا العميل سعر الجميع. هل تخرجه من المجموعة؟ |
+| `resources/lang/sa/new-messages.php` | `turn_down` | ارفض |
+| `resources/lang/sa/new-messages.php` | `turned_down` | مرفوضة |
+| `resources/lang/sa/new-messages.php` | `we_could_not_say_yes_this_time` | لم نتمكن من قبول طلبك هذه المرة |
+| `resources/lang/sa/new-messages.php` | `we_look_at_your_business_and_answer_here` | نراجع بيانات نشاطك ونجيبك هنا. |
+| `resources/lang/sa/new-messages.php` | `what_do_you_buy_and_how_much` | ماذا تشتري، وكم تقريبًا؟ |
+| `resources/lang/sa/new-messages.php` | `what_holds_for_the_group` | إعدادات المجموعة |
+| `resources/lang/sa/new-messages.php` | `what_the_groups_bought` | مشتريات المجموعات |
+| `resources/lang/sa/new-messages.php` | `what_they_wrote` | ما كتبوه |
+| `resources/lang/sa/new-messages.php` | `who_asks_to_come_in` | طلبات الانضمام |
+| `resources/lang/sa/new-messages.php` | `wholesale_groups` | مجموعات الجملة |
+| `resources/lang/sa/new-messages.php` | `wholesale_prices` | أسعار الجملة |
+| `resources/lang/sa/new-messages.php` | `wholesale_prices_are_off_nobody_buys_by_them_yet` | أسعار الجملة متوقفة. يمكنك تجهيز كل شيء، ولا يشتري بها أحد بعد. زر التشغيل هنا: |
+| `resources/lang/sa/new-messages.php` | `write_a_name_a_phone_or_a_number` | اكتب اسمًا أو هاتفًا أو رقمًا |
+| `resources/lang/sa/new-messages.php` | `write_one_above_or_bring_many_in_a_sheet` | اكتب سعرًا في الأعلى، أو ارفع أسعارًا كثيرة في جدول. |
+| `resources/lang/sa/new-messages.php` | `write_the_price` | سجّل السعر |
+| `resources/lang/sa/new-messages.php` | `you_buy_at_wholesale_prices` | أنت تشتري بأسعار الجملة |
+| `resources/lang/sa/new-messages.php` | `you_can_ask_again_with_other_details` | يمكنك أن تطلب مرة أخرى ببيانات أخرى. |
+| `resources/lang/sa/new-messages.php` | `you_see_your_price_at_every_product_that_has_one` | ترى سعرك عند كل منتج له سعر خاص. |
+| `resources/lang/sa/new-messages.php` | `your_business` | نشاطك |
+| `resources/lang/sa/new-messages.php` | `your_prices` | أسعارك |
+| `resources/lang/sa/new-messages.php` | `your_request_is_with_us` | وصلنا طلبك |
+| `resources/lang/sa/new-messages.php` | `your_request_was_sent_read_the_answer_here` | أُرسل طلبك. ستقرأ الجواب هنا. |
+| `resources/lang/sa/new-messages.php` | `a_price_is_more_than_nothing` | يجب أن يكون السعر أكبر من صفر. |
+| `resources/lang/sa/new-messages.php` | `choose_the_country_of_the_group` | اختر بلد المجموعة. |
+| `resources/lang/sa/new-messages.php` | `no_customer_is_known_by_this` | لا يوجد عميل بهذه البيانات. |
+| `resources/lang/sa/new-messages.php` | `saved_and_no_order_that_is_there_changes` | حُفظ. ولا يتغير أي طلب سابق. |
+| `resources/lang/sa/new-messages.php` | `somebody_answered_this_request_already` | سبق أن أجاب أحد عن هذا الطلب. |
+| `resources/lang/sa/new-messages.php` | `somebody_buys_in_this_group_move_them_first_or_switch_it_off` | في هذه المجموعة أعضاء. انقلهم أولًا أو أوقف المجموعة. |
+| `resources/lang/sa/new-messages.php` | `the_customer_reads_the_answer_in_their_account` | يقرأ العميل الجواب في حسابه. |
+| `resources/lang/sa/new-messages.php` | `the_line_has_no_price` | لا يوجد سعر في السطر، ولا سعر سابق ليُزال. |
+| `resources/lang/sa/new-messages.php` | `the_number_of_pieces_is_not_right` | عدد القطع غير صحيح. |
+| `resources/lang/sa/new-messages.php` | `the_sheet_is_empty` | الجدول فارغ. |
+| `resources/lang/sa/new-messages.php` | `this_customer_buys_at_the_prices_of_the_group_now` | يشتري هذا العميل الآن بأسعار المجموعة. |
+| `resources/lang/sa/new-messages.php` | `this_customer_buys_in_a_group_of_another_country` | هذا العميل في مجموعة بلد آخر، ولا يمكنك تغييرها. |
+| `resources/lang/sa/new-messages.php` | `this_customer_pays_what_everybody_pays_again` | عاد هذا العميل يدفع سعر الجميع. |
+| `resources/lang/sa/new-messages.php` | `this_file_cannot_be_read_as_a_sheet` | لا يمكن قراءة هذا الملف كجدول. |
+| `resources/lang/sa/new-messages.php` | `this_group_buys_in_another_country` | هذه المجموعة تشتري في بلد غير بلد المنتج. |
+| `resources/lang/sa/new-messages.php` | `wholesale_prices_are_not_offered_now` | أسعار الجملة غير متاحة الآن. |
+| `resources/lang/sa/new-messages.php` | `you_buy_at_wholesale_prices_already` | أنت تشتري بأسعار الجملة بالفعل. |
+| `resources/lang/sa/new-messages.php` | `your_request_is_waiting_for_an_answer` | طلبك ينتظر الجواب. |
+| `resources/lang/sa/new-messages.php` | `feature_wholesale_prices` | أسعار الجملة |
+| `resources/lang/sa/new-messages.php` | `feature_what_wholesale_prices` | الصيدلية أو الصالون أو المحل الصغير يشتري بأسعار خاصة. تضع العملاء في مجموعات، ولا يرى هذه الأسعار أحد غيرهم. |
+| `resources/lang/sa/new-messages.php` | `the_members_of_the_groups_pay_what_everybody_pays_until_it_is_on_again` | سيدفع أعضاء المجموعات سعر الجميع حتى تعيد تشغيلها. |
+| `resources/lang/sa/new-messages.php` | `feature_coupons_on_wholesale_goods` | الكوبونات على بضاعة الجملة |
+| `resources/lang/sa/new-messages.php` | `feature_what_coupons_on_wholesale_goods` | يعمل الكوبون أيضًا على البضاعة التي تباع بسعر مجموعة. |
+| `resources/lang/sa/new-messages.php` | `feature_sellers_have_wholesale_prices` | أسعار جملة للبائعين |
+| `resources/lang/sa/new-messages.php` | `feature_what_sellers_have_wholesale_prices` | يمكن للبائعين أن يعطوا المجموعات سعرًا خاصًا لبضاعتهم. |
+| `resources/lang/sa/new-messages.php` | `sheet_of_the_prices_of_a_wholesale_group` | جدول أسعار مجموعة الجملة |
 
 ## The Flutter apps
 
