@@ -71,6 +71,53 @@ final readonly class ExpenseSums
             });
     }
 
+    /**
+     * The expenses of every category that cost more than was planned for its month or its year, of this year and the one before.
+     *
+     * @param Builder<ShopExpense> $expenses
+     *
+     * @return Builder<ShopExpense>
+     */
+    public function onlyOverBudget(Builder $expenses): Builder
+    {
+        $over = $this->overspent();
+        $running = $expenses->counted()->where(['state' => ExpenseState::Approved->value, 'nature' => ExpenseNature::Running->value]);
+
+        return $over === [] ? $running->whereKey([]) : $running->where(static function (Builder $any) use ($over): void {
+            foreach ($over as $budget) {
+                [$from, $to] = self::daysOf(period: $budget->period);
+                $any->orWhere(static fn (Builder $one): Builder => $one->where(['country' => $budget->country, 'category' => $budget->category])->whereDate('issued_on', '>=', $from)->whereDate('issued_on', '<=', $to));
+            }
+        });
+    }
+
+    /** @return list<ShopExpenseBudget> */
+    private function overspent(): array
+    {
+        $over = [];
+        $plans = ShopExpenseBudget::query()->where('period', '>=', (string) (today()->year - 1))->get()->groupBy(static fn (ShopExpenseBudget $budget): string => $budget->country . '|' . $budget->period);
+        foreach ($plans as $ofAPeriod) {
+            [$from, $to] = self::daysOf(period: $ofAPeriod[0]->period);
+            $spent = $this->of(country: $ofAPeriod[0]->country, from: $from, to: $to)['by_category'];
+            foreach ($ofAPeriod as $budget) {
+                if (($spent[$budget->category] ?? Money::zero())->compareTo((string) $budget->amount) > 0) {
+                    $over[] = $budget;
+                }
+            }
+        }
+
+        return $over;
+    }
+
+    /** @return array{0: CarbonImmutable, 1: CarbonImmutable} */
+    private static function daysOf(string $period): array
+    {
+        $isYear = strlen($period) === 4;
+        $from = CarbonImmutable::createFromFormat('!Y-m', $isYear ? $period . '-01' : $period);
+
+        return [$from, $isYear ? $from->endOfYear() : $from->endOfMonth()];
+    }
+
     /** Whether this expense, once it counts, takes its category over what was planned for its month or its year. */
     public function takesItOver(ShopExpense $expense): ?ShopExpenseBudget
     {

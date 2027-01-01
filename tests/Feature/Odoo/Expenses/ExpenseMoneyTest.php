@@ -6,6 +6,7 @@ use App\Enums\Expenses\ExpenseState;
 use App\Enums\Expenses\Likeness;
 use App\Enums\Expenses\PaymentState;
 use App\Models\ShopExpense;
+use App\Models\ShopExpenseBudget;
 use App\Models\ShopExpensePayment;
 use App\Models\ShopExpenseRule;
 use App\Services\Odoo\Expenses\ExpenseApprovals;
@@ -16,7 +17,9 @@ use App\Services\Odoo\Expenses\ExpenseImport;
 use App\Services\Odoo\Expenses\ExpenseLikeness;
 use App\Services\Odoo\Expenses\ExpensePapers;
 use App\Services\Odoo\Expenses\ExpensePayments;
+use App\Services\Odoo\Expenses\ExpenseFilters;
 use App\Services\Odoo\Expenses\ExpenseSettings;
+use App\Services\Odoo\Expenses\ExpenseStatement;
 use App\Services\Odoo\Expenses\ExpenseSums;
 use App\Services\Odoo\Expenses\ExpenseAccess;
 use App\Models\ShopExpenseContract;
@@ -254,6 +257,36 @@ class ExpenseMoneyTest extends ExpensesTestCase
         $this->assertSame([$there->id], $access->visibleTo($this->admin(self::MANAGER))->pluck('id')->all());
         $this->assertSame([], $access->visibleTo($this->admin(self::SECOND_MAKER))->pluck('id')->all(), 'a maker sees their own');
         $this->assertRefused('expense_you_may_not_do_this', fn () => $this->approve(app(ExpenseApprovals::class)->submit($here, $this->admin(self::MAKER))));
+    }
+
+    public function test_the_statement_of_a_payee_is_their_bills_and_payments_with_what_stays_open(): void
+    {
+        $bill = $this->approved();
+        $this->pay($bill, '70', 'TR-1');
+        $this->approved(['document_number' => 'C-1', 'document_type' => 'credit_note', 'net' => '10', 'tax_recoverable' => '2', 'issued_on' => '2027-03-09']);
+        $this->approved(['supplier_id' => 2, 'document_number' => 'F-9']);
+        $this->write(['document_number' => 'R-not-approved']);
+
+        $lines = app(ExpenseStatement::class)->of(expense: $bill->refresh(), visible: app(ExpenseAccess::class)->visibleTo($this->admin(self::MANAGER)))->all();
+
+        $this->assertSame([
+            ['SAR', '2027-03-01', 'bill', $bill->name(), 'R-77', '120.00', '', '120.00'], ['SAR', '2027-03-05', 'payment', $bill->name(), 'TR-1', '', '70.00', '50.00'],
+            ['SAR', '2027-03-09', 'credit_note', $lines[2][3], 'C-1', '-12.00', '', '38.00'],
+        ], $lines);
+    }
+
+    public function test_the_view_over_budget_holds_the_expenses_of_what_cost_more_than_was_planned(): void
+    {
+        $rent = $this->approved();
+        $this->approved(['document_number' => 'T-1', 'category' => 'telecoms']);
+        $this->approved(['document_number' => 'R-feb', 'issued_on' => '2027-02-01']);
+        $view = fn (): array => ExpenseFilters::ofView(ShopExpense::query(), ExpenseFilters::OVER_BUDGET)->pluck('id')->all();
+        $this->assertSame([], $view());
+
+        ShopExpenseBudget::query()->insert([
+            ['country' => 'SA', 'category' => 'rent', 'period' => '2027-03', 'amount' => '99.99', 'currency' => 'SAR'], ['country' => 'SA', 'category' => 'telecoms', 'period' => '2027-03', 'amount' => '100', 'currency' => 'SAR'],
+        ]);
+        $this->assertSame([$rent->id], $view(), 'what was planned exactly is not over it');
     }
 
     private function pay(ShopExpense $expense, string $amount, string $reference): void

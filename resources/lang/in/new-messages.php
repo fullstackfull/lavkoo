@@ -16091,4 +16091,12 @@ return [
 	'paid_in_part_still_open' => 'आंशिक भुगतान, बाकी',
 	'no_expense_contracts_yet_help' => 'किराया या सदस्यता एक बार जोड़ें। हर अवधि में उसका मसौदा बनेगा और बिल की प्रतीक्षा करेगा।',
 	'every_kind_of_expense' => 'सभी प्रकार',
+	'phone_room_expenses' => 'खर्च',
+	'phone_key_expenses' => 'खर्च और उनके कागज़ पढ़ना',
+	'phone_key_expense_entry' => 'बिल की तस्वीर लेना और खर्च जोड़ना',
+	'phone_key_expense_approval' => 'खर्च मंज़ूर या अस्वीकार करना',
+	'phone_key_expense_payments' => 'खर्च का भुगतान दर्ज करना',
+	'expense_is_not_there' => 'यह खर्च मौजूद नहीं है।',
+	'expense_view_over_budget' => 'बजट से ऊपर',
+	'statement_of_this_payee' => 'इस प्राप्तकर्ता का विवरण',
 ];

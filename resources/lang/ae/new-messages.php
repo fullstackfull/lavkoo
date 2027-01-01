@@ -33765,4 +33765,12 @@ return [
 	'paid_in_part_still_open' => 'مدفوع جزئيًا والباقي',
 	'no_expense_contracts_yet_help' => 'أضف الإيجار أو الاشتراك مرة واحدة، فتُكتب مسودته في كل فترة وتنتظر الفاتورة.',
 	'every_kind_of_expense' => 'كل الأنواع',
+	'phone_room_expenses' => 'المصروفات',
+	'phone_key_expenses' => 'قراءة المصروفات وأوراقها',
+	'phone_key_expense_entry' => 'تصوير فاتورة وتسجيل مصروف',
+	'phone_key_expense_approval' => 'الموافقة على مصروف أو رفضه',
+	'phone_key_expense_payments' => 'تسجيل دفعة لمصروف',
+	'expense_is_not_there' => 'هذا المصروف غير موجود.',
+	'expense_view_over_budget' => 'فوق الميزانية',
+	'statement_of_this_payee' => 'كشف حساب هذه الجهة',
 ];

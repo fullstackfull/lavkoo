@@ -13,7 +13,7 @@
         $day = static fn (mixed $date): string => $date === null ? '' : dateForItsReaders($date, 'j M Y');
         $isApproved = $expense->state->value === 'approved';
         $isWaiting = $expense->state->value === 'submitted';
-        $isOwed = $isApproved && $expense->evidence_of_id === null && Money::of((string) $expense->open_amount)->isPositive();
+        $isOwed = $expense->isOwed();
         $mayStand = $expense->sending_state->mayStandInOdoo();
         $facts = [
             [translate('company'), StorefrontChoice::nameOf(country: $expense->country)],
@@ -193,6 +193,7 @@
                             <ol>@foreach ($expense->payments as $payment)<li><span><time datetime="{{ $payment->paid_on->toDateString() }}">{{ $day($payment->paid_on) }}</time> <bdi>{{ $payment->reference }}</bdi></span><b class="k-num">{{ $money($payment->amount) }}</b></li>@endforeach</ol>
                         @endif
                         <p class="k-exp-paid__open"><span>{{ translate('still_open') }}</span><b class="k-num">{{ $money($expense->open_amount) }}</b></p>
+                        @if ($mayExport)<p class="k-exp-ways"><a class="k-btn" href="{{ route('admin.odoo.expenses.statement', $expense->id) }}"><x-k.icon name="download" :size="16" />{{ translate('statement_of_this_payee') }}</a></p>@endif
                         @if ($isOwed && $mayPay)
                             <details class="k-exp-more"><summary>{{ translate('write_a_payment_down') }}</summary>
                                 <form method="POST" action="{{ route('admin.odoo.expenses.pay', $expense->id) }}">@csrf

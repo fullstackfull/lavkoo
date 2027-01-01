@@ -32,6 +32,7 @@ Route::group(['prefix' => 'admin/odoo/expenses', 'as' => 'admin.odoo.expenses.',
             Route::post('import', 'import')->name('import');
             Route::get('{id}', 'show')->whereNumber('id')->name('show');
             Route::get('{id}/edit', 'edit')->whereNumber('id')->name('edit');
+            Route::get('{id}/statement', 'statement')->whereNumber('id')->name('statement');
             Route::post('{id}', 'update')->whereNumber('id')->name('update');
         });
 

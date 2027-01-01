@@ -148,6 +148,12 @@ class ShopExpense extends Model
         return Money::of($this->total)->minus((string) $this->open_amount);
     }
 
+    /** Approved, counting by itself, and not paid to the end. */
+    public function isOwed(): bool
+    {
+        return $this->state === ExpenseState::Approved && $this->evidence_of_id === null && Money::of((string) $this->open_amount)->isPositive();
+    }
+
     public function isOverdue(): bool
     {
         return $this->due_on !== null && $this->due_on->isBefore(today()) && Money::of($this->open_amount)->isPositive() && $this->state->isStanding() && $this->evidence_of_id === null;

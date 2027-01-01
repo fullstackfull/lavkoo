@@ -26893,4 +26893,12 @@ return [
 	'paid_in_part_still_open' => 'Paid in part, still open',
 	'no_expense_contracts_yet_help' => 'Add a rent or a subscription once. Its draft is then written each period and waits for the bill.',
 	'every_kind_of_expense' => 'Every kind',
+	'phone_room_expenses' => 'Expenses',
+	'phone_key_expenses' => 'Read the expenses and their papers',
+	'phone_key_expense_entry' => 'Photograph a bill and add an expense',
+	'phone_key_expense_approval' => 'Approve or refuse an expense',
+	'phone_key_expense_payments' => 'Record a payment of an expense',
+	'expense_is_not_there' => 'This expense is not there.',
+	'expense_view_over_budget' => 'Over budget',
+	'statement_of_this_payee' => 'Statement of this payee',
 ];

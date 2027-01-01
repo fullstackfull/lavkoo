@@ -23,6 +23,7 @@ use App\Services\Odoo\Expenses\ExpensePapers;
 use App\Services\Odoo\Expenses\ExpenseSeal;
 use App\Services\Odoo\Expenses\ExpenseSending;
 use App\Services\Odoo\Expenses\ExpenseSettings;
+use App\Services\Odoo\Expenses\ExpenseStatement;
 use App\Services\Odoo\Expenses\ExpenseSums;
 use App\Utils\Helpers;
 use Illuminate\Http\RedirectResponse;
@@ -112,6 +113,7 @@ class ExpenseController extends ExpensePagesController
             'mayChange' => $may(ExpenseAbility::Enter) && ($this->access->seesAll(admin: $admin) || $expense->created_by === $admin->id)
                 && $expense->state->isOpenToChange() && !$expense->sending_state->mayStandInOdoo() && $expense->evidence_of_id === null,
             'mayPay' => $may(ExpenseAbility::Pay),
+            'mayExport' => $may(ExpenseAbility::Export),
             'maySend' => $may(ExpenseAbility::Send) && $sending->isPossible(),
             'mayPost' => $may(ExpenseAbility::Post) && $sending->isPossible(),
             'mayHandOn' => $may(ExpenseAbility::Send),
@@ -159,6 +161,15 @@ class ExpenseController extends ExpensePagesController
             $decimals($expense, $expense->open_amount), $expense->rate, $expense->company_currency, $expense->company_cost === null ? '' : bcadd($expense->company_cost, '0', $this->money->decimalsOf(currency: $expense->company_currency)),
             $expense->payment_state->value, $expense->sending_state->value, $expense->posting_state->value, $expense->matching_state->value, $expense->papers_count,
         ]));
+    }
+
+    /** Every bill and payment of the same payee in the same company, with what stayed open after each. */
+    public function statement(int $id, ExpenseStatement $statement, CsvDownload $download): StreamedResponse
+    {
+        $expense = $this->access->find(admin: $this->admin(), id: $id);
+        abort_unless($this->access->mayIn(admin: $this->admin(), ability: ExpenseAbility::Export, country: $expense->country), 403);
+
+        return $download->stream(filename: 'statement-' . $expense->name() . '-' . now()->format('Ymd') . '.csv', headings: ExpenseStatement::HEADS, rows: $statement->of(expense: $expense, visible: $this->access->visibleTo(admin: $this->admin())));
     }
 
     public function import(Request $request, ExpenseImport $import): RedirectResponse

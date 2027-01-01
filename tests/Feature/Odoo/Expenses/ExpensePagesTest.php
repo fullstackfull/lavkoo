@@ -144,6 +144,8 @@ class ExpensePagesTest extends ExpensesTestCase
         $file = $this->as(self::MANAGER)->get(route('admin.odoo.expenses.export', ['category' => 'rent']))->assertOk()->streamedContent();
         $this->assertStringContainsString('R-77', $file);
         $this->assertStringNotContainsString('F-1', $file);
+        $this->as(self::MAKER)->get(route('admin.odoo.expenses.statement', $rent->id))->assertForbidden();
+        $this->as(self::MANAGER)->get(route('admin.odoo.expenses.statement', $rent->id))->assertOk();
     }
 
     public function test_an_empty_page_a_file_and_its_wrong_lines_are_shown(): void

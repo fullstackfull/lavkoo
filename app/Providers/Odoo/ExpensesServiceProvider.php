@@ -27,6 +27,7 @@ class ExpensesServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Route::middleware('web')->group(base_path('routes/admin/odoo/expenses.php'));
+        Route::prefix('api')->group(base_path('routes/rest_api/platform_admin_expenses.php'));
 
         $this->commands([WriteExpenseDraftsOfContracts::class]);
         // Asked every day and answered with nothing while the contracts are switched off.

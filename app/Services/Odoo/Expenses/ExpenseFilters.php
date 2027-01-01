@@ -28,8 +28,9 @@ final readonly class ExpenseFilters
     public const REFUSED = 'refused';
     public const UNMATCHED = 'unmatched';
     public const ALIKE = 'alike';
+    public const OVER_BUDGET = 'over_budget';
 
-    public const VIEWS = [self::ALL, self::WAITING, self::DUE, self::OVERDUE, self::PAID, self::RECURRING, self::WITHOUT_PAPER, self::ALIKE, self::UNMATCHED, self::REFUSED];
+    public const VIEWS = [self::ALL, self::WAITING, self::DUE, self::OVERDUE, self::PAID, self::RECURRING, self::WITHOUT_PAPER, self::OVER_BUDGET, self::ALIKE, self::UNMATCHED, self::REFUSED];
 
     public function __construct(
         public string $view = self::ALL,
@@ -122,6 +123,7 @@ final readonly class ExpenseFilters
             self::PAID => $expenses->counted()->where('payment_state', PaymentState::Paid->value),
             self::RECURRING => $expenses->whereNotNull('contract_id'),
             self::WITHOUT_PAPER => $expenses->counted()->whereDoesntHave('papers'),
+            self::OVER_BUDGET => app(ExpenseSums::class)->onlyOverBudget(expenses: $expenses),
             self::ALIKE => $expenses->where('likeness', Likeness::Possible->value)->counted(),
             self::UNMATCHED => $expenses->counted()->whereIn('sending_state', [SendingState::Sent->value, SendingState::Unknown->value, SendingState::FromOdoo->value])->where('matching_state', '!=', MatchingState::Matched->value),
             self::REFUSED => $expenses->whereIn('state', [ExpenseState::Refused->value, ExpenseState::Returned->value]),

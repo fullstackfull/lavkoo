@@ -23418,4 +23418,12 @@ return [
 	'paid_in_part_still_open' => 'Pagado en parte, pendiente',
 	'no_expense_contracts_yet_help' => 'Añade un alquiler o una suscripción una vez. Su borrador se escribe cada periodo y espera la factura.',
 	'every_kind_of_expense' => 'Todos los tipos',
+	'phone_room_expenses' => 'Gastos',
+	'phone_key_expenses' => 'Leer los gastos y sus documentos',
+	'phone_key_expense_entry' => 'Fotografiar una factura y añadir un gasto',
+	'phone_key_expense_approval' => 'Aprobar o rechazar un gasto',
+	'phone_key_expense_payments' => 'Registrar el pago de un gasto',
+	'expense_is_not_there' => 'Este gasto no existe.',
+	'expense_view_over_budget' => 'Por encima del presupuesto',
+	'statement_of_this_payee' => 'Estado de cuenta de este beneficiario',
 ];

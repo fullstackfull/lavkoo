@@ -16240,4 +16240,12 @@ return [
 	'paid_in_part_still_open' => 'আংশিক পরিশোধ, বাকি',
 	'no_expense_contracts_yet_help' => 'ভাড়া বা সাবস্ক্রিপশন একবার যোগ করুন। প্রতি মেয়াদে তার খসড়া লেখা হবে এবং বিলের অপেক্ষায় থাকবে।',
 	'every_kind_of_expense' => 'সব ধরন',
+	'phone_room_expenses' => 'খরচ',
+	'phone_key_expenses' => 'খরচ ও তার কাগজ পড়া',
+	'phone_key_expense_entry' => 'বিলের ছবি তোলা ও খরচ যোগ করা',
+	'phone_key_expense_approval' => 'খরচ অনুমোদন বা প্রত্যাখ্যান করা',
+	'phone_key_expense_payments' => 'খরচের পরিশোধ লিখে রাখা',
+	'expense_is_not_there' => 'এই খরচ নেই।',
+	'expense_view_over_budget' => 'বাজেটের বেশি',
+	'statement_of_this_payee' => 'এই প্রাপকের হিসাব বিবরণী',
 ];
