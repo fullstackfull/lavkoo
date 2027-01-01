@@ -6,6 +6,9 @@ use App\Services\Fulfillment\Providers\Oto\OtoPlaces;
 use App\Services\Fulfillment\Contracts\NotesStockChanged;
 use App\Services\Fulfillment\Contracts\ReportsChannelHolds;
 use App\Services\Fulfillment\Contracts\WritesStorefrontStock;
+use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
+use App\Services\Fulfillment\Decision\Contracts\DecidesWhoShips;
+use App\Services\Fulfillment\Decision\WhoShipsByTheOwnersRules;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderRegistry;
 use App\Services\Fulfillment\Providers\Oto\AsksOto;
@@ -17,6 +20,7 @@ use App\Services\Fulfillment\StorefrontStockRefresher;
 use App\Services\Fulfillment\Support\NoStockNotes;
 use App\Services\Fulfillment\Support\StoreCurrencyRateSource;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -43,6 +47,10 @@ class FulfillmentServiceProvider extends ServiceProvider
         $this->app->bindIf(AsksOto::class, AsksThroughTheClient::class);
         $this->app->singleton(ProviderRegistry::class);
         $this->app->singleton(ProviderConnectionManager::class);
+        $this->app->bind(DecidesWhoShips::class, WhoShipsByTheOwnersRules::class);
+        foreach (['m5azn', 'bosta', 'flextock', 'mylerz', 'aramex'] as $company) {
+            $this->app->bind(CarrierAccountBook::SERVICE . $company, static fn (Container $app): CarrierAccountBook => $app->make(CarrierAccountBook::class, ['provider' => $company]));
+        }
 
         // The compatibility check must list the migrations `php artisan migrate` would run, module paths included: those are
         // registered on the shared 'migrator' instance, not on a Migrator the container would build by itself.
