@@ -33,13 +33,15 @@
             </dd></div>
         </dl>
 
-        @foreach (array_filter(['address_for_notifications' => $account->notifyAt, 'address_of_return' => $account->returnTo]) as $words => $address)
+        @foreach (array_filter(['address_for_notifications' => view()->exists('admin-views.payments.' . $gateway->key . '.partials._notification-address') ? null : $account->notifyAt, 'address_of_return' => $account->returnTo]) as $words => $address)
             <div class="k-pay-address">
                 <label for="address-{{ $id }}-{{ $loop->index }}">{{ \App\Services\Payments\Panel\WordsOfPaying::named($words) }}</label>
                 <input class="form-control" id="address-{{ $id }}-{{ $loop->index }}" value="{{ $address }}" dir="ltr" readonly>
                 <x-k.button size="sm" icon="copy" data-k-copies="#address-{{ $id }}-{{ $loop->index }}" data-k-copied="{{ translate('Copied') }}"><span>{{ translate('copy') }}</span></x-k.button>
             </div>
         @endforeach
+        {{-- What a gateway has to say of its own about that address: its part writes the piece, this page shows it. --}}
+        @if ($account->notifyAt) @includeIf('admin-views.payments.' . $gateway->key . '.partials._notification-address', ['address' => $account->notifyAt]) @endif
 
         <div class="k-account__do">
             <form action="{{ route('admin.payments.gateways.accounts.check', ['account' => $id]) }}" method="post">@csrf<x-k.button type="submit" size="sm" icon="refresh">{{ translate('check_the_connection') }}</x-k.button></form>
