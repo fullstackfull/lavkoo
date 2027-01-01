@@ -486,7 +486,7 @@ class PaymeraController extends Controller implements SaysWhatBecameOfAPayment
             'username' => (string) $this->values->token,
             'Authorization' => 'Bearer ' . $this->values->token,
             'X-Secret-Key' => $this->secretKey(),
-            'X-Platform' => 'deliverysyria',
+            'X-Platform' => (string) config('services.paymera.platform'),
         ];
     }
 
