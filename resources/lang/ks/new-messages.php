@@ -23203,7 +23203,7 @@ return [
 	'what_lies_under_it_goes_along' => 'ينتقل معه كل ما يتبعه',
 	'what_the_columns_mean' => 'معنى الأعمدة',
 	'what_the_two_say_differently' => 'الفرق بين الإصدارين',
-	'what_was_asked_for' => 'الأعمال الجارية والأخيرة',
+	'what_was_asked_for' => 'ما طُلب',
 	'what_was_set_apart' => 'مُستبعد من هذا الإصدار',
 	'where_a_line_says_none' => 'يُستخدم حين لا يذكره السطر',
 	'where_it_comes_from' => 'مصدره',
@@ -29337,4 +29337,7 @@ return [
 	'delivery_of_the_offer' => 'التوصيل',
 	'this_offer_is_in_stock' => 'متوفر',
 	'this_offer_is_delivered_free' => 'مجاني',
+	'odoo_matching_kind_gateway_payments' => 'المدفوعات عبر البوابات',
+	'work_going_on_and_lately' => 'الأعمال الجارية والأخيرة',
+	'this_gateway_account_is_switched_off' => 'هذا الحساب متوقف',
 ];
