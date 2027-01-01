@@ -3047,6 +3047,18 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_09_02_100100_take_a_carriers_list_from_a_file": {
+        "creates": [],
+        "adds": [
+            "list_file",
+            "looked_at"
+        ],
+        "relies_on": {
+            "carrier_place_scopes": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_09_03_100000_create_the_places_customers_miss": {
         "creates": [
             "address_place_proposals"

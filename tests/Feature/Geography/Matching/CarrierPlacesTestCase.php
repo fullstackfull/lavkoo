@@ -27,7 +27,7 @@ abstract class CarrierPlacesTestCase extends TorodAddressTestCase
         parent::setUp();
 
         // The migrations of the tables this one widens, which the older worlds leave out.
-        foreach (['2026_12_23_100000_add_country_to_provider_credentials_and_cities', '2027_02_22_100100_keep_each_accounts_lists_apart', '2027_02_22_100000_say_which_account_a_shipment_travels_under', '2027_09_02_100000_keep_what_a_carrier_lists'] as $migration) {
+        foreach (['2026_12_23_100000_add_country_to_provider_credentials_and_cities', '2027_02_22_100100_keep_each_accounts_lists_apart', '2027_02_22_100000_say_which_account_a_shipment_travels_under', '2027_09_02_100000_keep_what_a_carrier_lists', '2027_09_02_100100_take_a_carriers_list_from_a_file'] as $migration) {
             foreach (glob(database_path('migrations/' . substr($migration, 0, 17) . '*.php')) as $file) {
                 (require $file)->up();
             }

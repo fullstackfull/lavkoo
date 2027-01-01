@@ -249,9 +249,12 @@
         "kind": "answer",
         "forms": [
             "admin.fulfillment-providers.places.close",
+            "admin.fulfillment-providers.places.file.upload",
             "admin.fulfillment-providers.places.open",
             "admin.fulfillment-providers.places.read"
         ],
+        "fields": 1,
+        "uploads": 1,
         "old look": 0,
         "state": "composed",
         "composed": "Each list as a pane: whether it is whole, how it was read, and the figures of its account alone."
@@ -298,6 +301,17 @@
         "old look": 0,
         "state": "composed",
         "composed": "An address is tried: our place at one side, and by a thread what each carrier would be sent, word for word."
+    },
+    "resources/views/admin-views/fulfillment/places/file.blade.php": {
+        "name": "File",
+        "kind": "page",
+        "forms": [
+            "admin.fulfillment-providers.places.file.take"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 0,
+        "state": "waits"
     },
     "resources/views/admin-views/fulfillment/places/index.blade.php": {
         "name": "Index",
