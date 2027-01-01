@@ -57,11 +57,11 @@ On a machine with 4 cores and MariaDB 10.11, memory limit of PHP 1 GB. Times are
 | First import, killed during Indonesia and gone on with | 817 s | 296 MB | 5,779,481 places |
 | The same package again | 739 s | 268 MB | nothing changed; 28 rows set apart the first time came in |
 | A newer package | 960 s | 268 MB | 151,456 changed, 5,628,053 the same, none missing |
-| @@CLEAN@@
+| The newer package into an empty database, with the code as it is now | 1,405 s, beside two rounds of the tests | 304 MB | 5,779,509 places, nothing set apart |
 
 - **Numbers stay.** 2,086,373 places were written down after the cut and the resume, by the number of the source and by ours. After the two later releases each of them still has its number; none is gone and none is doubled.
-- **Size:** about 4.8 GB in the database, of it keys 1.7 GB, places 1.5 GB, outside numbers 0.8 GB, names 0.6 GB.
-- **Search with the network cut** (17 countries from Bahrain to China, 255 places taken by chance, limit 25): @@SEARCH@@
+- **Size:** about 5.0 GB in the database, of it places 1.7 GB, keys 1.6 GB, outside numbers 0.8 GB, names 0.6 GB.
+- **Search with the network cut** (17 countries from Bahrain to China, 255 places taken by chance, limit 25): half of the answers within 7 ms, 95 of 100 within 30 ms, the slowest 75 ms. Each of the places taken is found by its own name; where a hundred others share the name, on a later page; and where its area is offered in its place, as that area.
 
 
 
@@ -93,7 +93,7 @@ Every active place has a point. Nothing is invented for what is missing: the for
 - The two kinds of number are never compared: a `city_id` stays a number of `address_cities`, and a place is kept in a column of its own, `place_id`, by whoever adds one.
 - `geo_legacy_places` (`kind` `region` or `city`, `legacy_id`, `place_id`, `found_by`, `decided_by`) leads from an old row to its place. A row is there only where the link is certain or a person made it. No row means "not known", and the old address keeps working by its old number.
 - The old Saudi rows came from files of SPL. They are linked to, and never copied into the new directory: no name, code or coordinate of theirs feeds it.
-- `StandingLists` writes those links, by name within a country and, for a city, within its region: where one place answers to both names, or one place alone to either of them and its name has no word more. Of the lists of AE, BH, KW, OM and QA that stand in the repository 143 of 169 rows are linked so, and 26 wait for a person.
+- `StandingLists` writes those links, by name within a country and, for a city, within its region: where one place answers to both names, or one place alone to either of them and its name has no word more. Of the lists of AE, BH, KW, OM and QA that stand in the repository 144 of 169 rows are linked so, and 25 wait for a person.
 - Numbers of places begin at 2,000,000,001. The address form numbers the old regions from 1,000,000,000 on and cities from 1, so a number of one kind is never a number of the other, and all of them stay below what 32 bits hold.
 - Going back is dropping the `geo_` tables. Nothing old has changed.
 
@@ -117,6 +117,7 @@ Every active place has a point. Nothing is invented for what is missing: the for
 - **A place that a release no longer names is held, not removed**, and comes back with its number when the source names it again.
 - **Ruins, abandoned and former places are `historic`**: found by who opens them, never offered to a customer.
 - **Names under `ar` are in Arabic letters.** The source has Latin spellings filed under Arabic; they are kept for the search without a language.
+- **A town is offered once.** Where the template lets a customer choose an area (Kuwait, the Emirates) and a town of its name lies at the same spot, the area is offered and is found by the names of both.
 - **Same names are no fault.** Two villages of one name in one governorate are two places.
 - **One file reader for the panel and the package.** An uploaded file goes through the same stage, check, comparison and release. It stays in the shop and goes into no package.
 - **Overture Divisions is held.** Read on 2027-01-01 at docs.overturemaps.org/attribution and /guides/divisions: the theme is published under ODbL, which asks that a database made from it is passed on under the same terms. Its sources differ (OpenStreetMap and Microsoft ODbL; geoBoundaries, Esri and LINZ CC BY 4.0). A layer that seven shops copy and edit meets that duty, so the owner decides.
