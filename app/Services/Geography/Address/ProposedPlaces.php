@@ -8,6 +8,8 @@ use App\Services\Address\AddressText;
 use App\Services\AuditLogger;
 use App\Services\Geography\Contracts\FindsPlaces;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator as Paginator;
+use Illuminate\Support\Facades\Schema;
 
 /** The places customers could not find, for a person to look at. A proposal is a name and never an address: no row says who wrote it or for which order. */
 class ProposedPlaces
@@ -35,7 +37,7 @@ class ProposedPlaces
         }
 
         $proposal = AddressPlaceProposal::query()->createOrFirst(
-            ['country_code' => $country, 'parent_place_id' => $parent?->id ?? 0, 'name_key' => mb_substr($key, 0, 191)],
+            ['country_code' => $country, 'parent_place' => $parent?->id ?? 0, 'name_key' => mb_substr($key, 0, 191)],
             ['parent_name' => $parent?->name, 'name' => $name, 'times' => 0, 'status' => AddressPlaceProposal::WAITING],
         );
         $proposal->newQuery()->whereKey($proposal->getKey())->increment('times');
@@ -45,14 +47,36 @@ class ProposedPlaces
 
     public function listed(string $status): LengthAwarePaginator
     {
-        return AddressPlaceProposal::query()->where('status', $status)->orderByDesc('times')->orderBy('id')->paginate(PagedList::sizeOrTheShopsDefault());
+        if (!$this->canBeRead()) {
+            return new Paginator(items: [], total: 0, perPage: PagedList::sizeOrTheShopsDefault());
+        }
+
+        return AddressPlaceProposal::query()->where('status', $status)->orderByDesc('times')->orderBy('id')->paginate(PagedList::sizeOrTheShopsDefault())->withQueryString();
     }
 
-    public function decide(AddressPlaceProposal $proposal, string $status, int $adminId): void
+    /** @return array<string, int> how many names wait, were added and were refused; empty where the table is not there yet */
+    public function counts(): array
     {
+        return $this->canBeRead()
+            ? AddressPlaceProposal::query()->selectRaw('status, count(*) as names')->groupBy('status')->pluck('names', 'status')->map(static fn (mixed $names): int => (int) $names)->all()
+            : [];
+    }
+
+    public function decide(int $proposalId, string $status, int $adminId): void
+    {
+        $proposal = AddressPlaceProposal::query()->findOrFail($proposalId);
         $was = $proposal->status;
+        if ($was === $status) {
+            return;
+        }
+
         $proposal->update(['status' => $status, 'decided_by' => $adminId, 'decided_at' => now()]);
         $this->audit->record(action: 'address.missing_place_decided', before: ['status' => $was], after: ['status' => $status]);
+    }
+
+    private function canBeRead(): bool
+    {
+        return Schema::hasTable(AddressAbilities::PROPOSALS_TABLE);
     }
 
     /** A name of a place: letters, few words, no number longer than that of a district, no mark of a mail address or a link. */

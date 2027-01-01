@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->string('country_code', 2);
             // 0 is the country itself, so that the unique key holds.
-            $table->unsignedBigInteger('parent_place_id')->default(0);
+            $table->unsignedBigInteger('parent_place')->default(0);
             $table->string('parent_name', 191)->nullable();
             $table->string('name', 191);
             $table->string('name_key', 191);
@@ -27,7 +27,7 @@ return new class extends Migration
             $table->timestamp('decided_at')->nullable();
             $table->timestamps();
 
-            $table->unique(['country_code', 'parent_place_id', 'name_key'], 'address_place_proposals_once');
+            $table->unique(['country_code', 'parent_place', 'name_key'], 'address_place_proposals_once');
             $table->index(['status', 'times'], 'address_place_proposals_waiting');
         });
     }

@@ -13,9 +13,11 @@ class AddressPlaceProposal extends Model
 
     public const REFUSED = 'refused';
 
+    public const STATUSES = [self::WAITING, self::ADDED, self::REFUSED];
+
     protected $table = 'address_place_proposals';
 
-    protected $fillable = ['country_code', 'parent_place_id', 'parent_name', 'name', 'name_key', 'times', 'status', 'decided_by', 'decided_at'];
+    protected $fillable = ['country_code', 'parent_place', 'parent_name', 'name', 'name_key', 'times', 'status', 'decided_by', 'decided_at'];
 
-    protected $casts = ['parent_place_id' => 'integer', 'times' => 'integer', 'decided_at' => 'datetime'];
+    protected $casts = ['parent_place' => 'integer', 'times' => 'integer', 'decided_at' => 'datetime'];
 }

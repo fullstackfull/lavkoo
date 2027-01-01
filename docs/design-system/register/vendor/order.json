@@ -59,7 +59,7 @@
             "vendor.orders.update-deliver-info"
         ],
         "tables": 3,
-        "fields": 32,
+        "fields": 37,
         "uploads": 1,
         "old look": 0,
         "state": "composed",
