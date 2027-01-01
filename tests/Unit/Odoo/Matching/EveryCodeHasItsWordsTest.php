@@ -56,7 +56,7 @@ class EveryCodeHasItsWordsTest extends TestCase
             'asked' => $values(ProposalKind::cases()), 'answer' => $values(ProposalState::cases()), 'why' => CaseBook::REASONS, 'shown' => MatchingBoard::SHOWN, 'order' => MatchingBoard::ORDERS, 'switch' => MatchingScopes::SWITCHES,
             'step' => [...array_map(static fn (string $kind): string => "asked_$kind", $values(ProposalKind::cases())), ...array_map(static fn (ProposalState $state): string => "answered_{$state->value}", array_filter(ProposalState::cases(), static fn (ProposalState $state): bool => $state !== ProposalState::Asked)), 'opened', 'settled', 'opened_again', 'moved', 'cannot_be_seen', 'described', 'explained', 'handed_over', 'frozen', 'came_late', 'switched'],
             'side' => ['shop', 'channel', 'gateway', 'carrier', 'supplier', 'bank', 'odoo'], 'month' => ['frozen', 'asked', 'approved', 'replaced'],
-            'figure' => [...EventComparison::MONEY_PARTS, ...EventComparison::TAXES, ...EventComparison::QUANTITIES], 'reason' => $this->reasons(),
+            'line' => ['costs_that_came_other_than_estimated'], 'figure' => [...EventComparison::MONEY_PARTS, ...EventComparison::TAXES, ...EventComparison::QUANTITIES], 'reason' => $this->reasons(),
         ];
     }
 

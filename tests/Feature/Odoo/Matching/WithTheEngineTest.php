@@ -6,13 +6,16 @@ use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
 use App\Models\Odoo\Matching\MatchingSetting;
 use App\Models\Odoo\OdooScopeRow;
+use App\Services\Accounting\Odoo\OdooTransport;
 use App\Services\Odoo\Contracts\Scopes;
 use App\Services\Odoo\Data\MatchingPeriod;
 use App\Services\Odoo\Engine\Installation;
 use App\Services\Odoo\Engine\ScopeBook;
 use App\Services\Odoo\Matching\BooksOfOdoo;
 use App\Services\Odoo\Matching\MatchingScopes;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsOdooWorld;
+use Tests\Support\Odoo\FakeOdooServer;
 use Tests\Support\Odoo\OdooInMemory;
 use Tests\Support\Odoo\OpensOdooScopes;
 
@@ -23,6 +26,7 @@ class WithTheEngineTest extends MatchingTestCase
     use OpensOdooScopes;
 
     private OdooInMemory $odoo;
+    private FakeOdooServer $simulator;
 
     protected function setUp(): void
     {
@@ -30,6 +34,11 @@ class WithTheEngineTest extends MatchingTestCase
         $this->app->bind(Scopes::class, ScopeBook::class);
         $this->buildOdooSchema();
         $this->buildOdooEngine();
+    }
+
+    /** A small Odoo whose every record the test names itself. */
+    private function standOnOdooInMemory(): void
+    {
         $this->odoo = (new OdooInMemory(self::ODOO_HOST))->listen();
         $this->odoo->shapes['res.company'] += ['fiscalyear_lock_date' => ['type' => 'date'], 'hard_lock_date' => ['type' => 'date'], 'currency_id' => ['type' => 'many2one', 'relation' => 'res.currency']];
         $this->odoo->shapes['account.move.line'] = [
@@ -43,6 +52,7 @@ class WithTheEngineTest extends MatchingTestCase
 
     public function testTheProfitAndTheLocksAreOfThisCompanyAndThisMonthAlone(): void
     {
+        $this->standOnOdooInMemory();
         $scope = $this->openOdooScope($this->odooEngineConnection(), country: 'SA');
         $this->setOdooPolicy($scope, OdooDomain::Sales, SyncDirection::FromOdoo);
         $said = app(BooksOfOdoo::class)->of($scope, $this->march());
@@ -53,6 +63,7 @@ class WithTheEngineTest extends MatchingTestCase
 
     public function testASwitchedOffEngineIsNotConnectedAndABrokenLineIsNotRead(): void
     {
+        $this->standOnOdooInMemory();
         $scope = $this->openOdooScope($this->odooEngineConnection(), country: 'SA');
         $this->setOdooPolicy($scope, OdooDomain::Sales, SyncDirection::FromOdoo);
         unset($this->odoo->shapes['account.move.line']);
@@ -64,6 +75,7 @@ class WithTheEngineTest extends MatchingTestCase
 
     public function testWhatWasComparedIsStillReadAfterItsScopeWasClosed(): void
     {
+        $this->standOnOdooInMemory();
         $scope = $this->openOdooScope($this->odooEngineConnection(), country: 'SA');
         MatchingSetting::query()->delete();
         $this->assertSame([], app(MatchingScopes::class)->visible(), 'no domain of it was opened and nothing was ever switched on for it');
@@ -77,6 +89,44 @@ class WithTheEngineTest extends MatchingTestCase
         $this->assertSame([$scope->id], array_keys(app(MatchingScopes::class)->visible()));
         $this->assertSame([], app(MatchingScopes::class)->all(), 'the daily run leaves it alone');
         $this->get(route('admin.accounting.odoo.matching.index'))->assertOk()->assertSee('shop of payout:1');
+    }
+
+    /** The simulator answers with the field shapes recorded from the real releases, so a name or a question one of them does not know fails here. */
+    #[DataProvider('releases')]
+    public function testEachReleaseIsAskedOnlyWhatItKnows(string $release, array $locks): void
+    {
+        $this->simulator = FakeOdooServer::lab($release);
+        $account = $this->odooEngineConnection($release === '19.0' ? OdooTransport::Json2 : OdooTransport::XmlRpc);
+        $this->simulator->serve($account);
+        $scope = $this->openOdooScope(account: $account->fresh(), companyId: $this->simulator->where()['companies']['north'], country: 'SA');
+        foreach (['north' => 1000.25, 'gulf' => 77.0] as $company => $sale) {
+            $this->enter($company, '2027-03-10', $sale, 'income');
+        }
+        $this->enter('north', '2027-03-31', -250.5, 'expense');
+        $this->enter('north', '2027-04-01', 9.0, 'income');
+        $this->enter('north', '2027-03-12', 8.0, 'income', isPosted: false);
+        $said = app(BooksOfOdoo::class)->of($scope, $this->march());
+
+        $this->assertSame(['read', $locks, '749.750000'], [$said['state'], $said['locks'], $said['profit']]);
+        $this->simulator->assertNothingWritten();
+    }
+
+    /** @return array<string, array{0: string, 1: array<string, string>}> */
+    public static function releases(): array
+    {
+        return array_map(static fn (string $release): array => [$release, ['fiscalyear_lock_date' => '2026-06-30']], ['17' => '17.0', '18' => '18.0', '19' => '19.0']);
+    }
+
+    private function enter(string $company, string $day, float $earned, string $type, bool $isPosted = true): void
+    {
+        $id = $this->simulator->where()['companies'][$company];
+        $isOfIt = static fn (array $row): bool => in_array($id, (array) ($row['company_ids'] ?? $row['company_id']), true);
+        $account = fn (string $wanted): int => $this->simulator->rows('account.account', static fn (array $row): bool => $row['account_type'] === $wanted && $isOfIt($row))[0]['id'];
+        $journal = $this->simulator->rows('account.journal', static fn (array $row): bool => $row['type'] === 'general' && $isOfIt($row))[0]['id'];
+        $line = static fn (int $on, float $balance): array => [0, 0, ['account_id' => $on, 'name' => 'entry', 'debit' => max(0.0, $balance), 'credit' => max(0.0, -$balance)]];
+        $hand = $this->simulator->as('shop', $id);
+        $move = $hand->create('account.move', ['move_type' => 'entry', 'journal_id' => $journal, 'date' => $day, 'line_ids' => [$line($account($type), -$earned), $line($account('asset_cash'), $earned)]]);
+        $isPosted && $hand->call('account.move', 'action_post', [$move]);
     }
 
     private function march(): MatchingPeriod

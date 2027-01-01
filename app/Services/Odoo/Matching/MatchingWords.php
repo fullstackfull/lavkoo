@@ -11,8 +11,14 @@ final class MatchingWords
     public static function of(string $group, string $code): string
     {
         $key = "odoo_matching_{$group}_" . str_replace('.', '_', $code);
-        $said = translateIfKnown($key);
+        $said = self::known($key);
 
         return $said === $key ? str_replace(['_', '.'], ' ', $code) : $said;
+    }
+
+    /** What another part of the shop answered with a key of its own. */
+    public static function known(string $key): string
+    {
+        return translateIfKnown($key);
     }
 }

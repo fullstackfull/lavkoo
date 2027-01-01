@@ -24076,7 +24076,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'odoo_matching_from_one_profit_to_the_other' => 'من ربح المتجر إلى ربح الدفاتر',
 	'odoo_matching_from_one_profit_to_the_other_help' => 'قد يختلف الرقمان لأسباب صحيحة. كل سبب في سطر، والباقي لا يُخفى',
 	'odoo_matching_estimated_profit_of_the_shop' => 'الربح المقدّر في تقرير المتجر',
-	'odoo_matching_costs_that_came_other_than_estimated' => 'تكاليف جاءت بغير ما قُدِّر',
 	'odoo_matching_what_nobody_has_explained' => 'ما لم يفسره أحد',
 	'odoo_matching_profit_of_the_books' => 'ربح الدفاتر في أودو',
 	'odoo_matching_a_part_of_the_bridge_could_not_be_read' => 'تعذرت قراءة أحد التفسيرات، فقد يكون الباقي أكبر من حقيقته',
@@ -24290,4 +24289,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'odoo_matching_figure_fee_tax' => 'ضريبة الرسوم',
 	'odoo_matching_figure_delivered' => 'المسلَّم',
 	'odoo_matching_figure_returned' => 'المرتجع',
+	'odoo_matching_line_costs_that_came_other_than_estimated' => 'تكاليف جاءت بغير ما قُدِّر',
 ];

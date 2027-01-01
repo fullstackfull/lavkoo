@@ -11,7 +11,8 @@
         ],
         "fields": 11,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Our amount and the other side's facing each other with the signed difference between them, five states side by side, the records, the trail, and the answer with its second person"
     },
     "resources/views/admin-views/odoo/matching/index.blade.php": {
         "name": "Index",
@@ -27,7 +28,8 @@
         ],
         "fields": 7,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Two rings that close as more agrees, the differences still waiting in one large figure with their sum both ways, how far each side was read, and the list by weight, amount or age"
     },
     "resources/views/admin-views/odoo/matching/month.blade.php": {
         "name": "Month",
@@ -39,7 +41,8 @@
         ],
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The shop's report and the books of Odoo as two separate locks, what was compared, the bridge from one profit to the other with its unexplained rest, and what stops the approval"
     },
     "resources/views/admin-views/odoo/matching/months.blade.php": {
         "name": "Months",
@@ -49,7 +52,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One month to compare and freeze, and every frozen result with its version and what stops it"
     },
     "resources/views/admin-views/odoo/matching/record.blade.php": {
         "name": "Record",
@@ -59,7 +63,8 @@
         ],
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A record of the shop or a document of Odoo looked up from either end, with what hangs on it"
     },
     "resources/views/admin-views/odoo/matching/rules.blade.php": {
         "name": "Rules",
@@ -71,6 +76,7 @@
         ],
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What is switched on for this company, the limits of rounding with their reasons, and what waits for a second person"
     }
 }

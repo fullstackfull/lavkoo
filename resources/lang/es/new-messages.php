@@ -23122,7 +23122,6 @@ return [
 	'odoo_matching_from_one_profit_to_the_other' => 'Del beneficio de la tienda al de los libros',
 	'odoo_matching_from_one_profit_to_the_other_help' => 'Pueden diferir por buenas razones. Cada razón tiene su línea y el resto no se oculta',
 	'odoo_matching_estimated_profit_of_the_shop' => 'Beneficio estimado en el informe de la tienda',
-	'odoo_matching_costs_that_came_other_than_estimated' => 'Costes distintos de lo estimado',
 	'odoo_matching_what_nobody_has_explained' => 'Lo que nadie ha explicado',
 	'odoo_matching_profit_of_the_books' => 'Beneficio de los libros en Odoo',
 	'odoo_matching_a_part_of_the_bridge_could_not_be_read' => 'No se pudo leer una de las explicaciones; el resto puede ser mayor de lo real',
@@ -23336,4 +23335,5 @@ return [
 	'odoo_matching_figure_fee_tax' => 'Impuesto de la comisión',
 	'odoo_matching_figure_delivered' => 'Entregado',
 	'odoo_matching_figure_returned' => 'Devuelto',
+	'odoo_matching_line_costs_that_came_other_than_estimated' => 'Costes distintos de lo estimado',
 ];

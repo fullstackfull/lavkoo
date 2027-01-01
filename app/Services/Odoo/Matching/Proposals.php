@@ -62,14 +62,14 @@ class Proposals
         $to = MatchingItem::query()->where(['odoo_scope_id' => $scope->id, 'event_key' => Verdict::keyOf($from->kind, $toEvent)])->first();
         $part = Money::of($amount);
         $refusal = match (true) {
-            $to === null || $to->id === $from->id => 'there_is_no_such_event_to_tie_it_to',
-            isset($row->figures[RecordShares::TIED_BY]) => 'this_record_was_tied_by_two_people_already',
-            !$row->isFinal => 'a_record_that_is_not_final_cannot_be_tied',
-            !collect($to->evidence)->contains('currency', $row->currency) => 'the_two_are_not_in_one_currency',
-            $part->isZero() || $part->isNegative() !== Money::of($row->amount)->isNegative() || $part->abs()->compareTo(Money::of($row->amount)->abs()) > 0 => 'only_what_is_still_open_of_a_record_can_be_tied',
+            $to === null || $to->id === $from->id => translate('there_is_no_such_event_to_tie_it_to'),
+            isset($row->figures[RecordShares::TIED_BY]) => translate('this_record_was_tied_by_two_people_already'),
+            !$row->isFinal => translate('a_record_that_is_not_final_cannot_be_tied'),
+            !collect($to->evidence)->contains('currency', $row->currency) => translate('the_two_are_not_in_one_currency'),
+            $part->isZero() || $part->isNegative() !== Money::of($row->amount)->isNegative() || $part->abs()->compareTo(Money::of($row->amount)->abs()) > 0 => translate('only_what_is_still_open_of_a_record_can_be_tied'),
             default => null,
         };
-        $refusal === null || throw new MatchingRefused(translate($refusal));
+        $refusal === null || throw new MatchingRefused($refusal);
 
         return $this->ask($scope, ProposalKind::Tie, $from->case()->first(), $from->mark, [
             'from' => $from->event, 'to' => $toEvent, 'kind' => $from->kind, 'reference' => $row->reference, 'currency' => $row->currency, 'amount' => $part->toStorage(), 'record' => $kept,
@@ -114,12 +114,12 @@ class Proposals
         return DB::transaction(function () use ($scope, $closing, $why, $by): MatchingProposal {
             $closing = MatchingClosing::query()->whereKey($closing->id)->lockForUpdate()->firstOrFail();
             $refusal = match (true) {
-                $closing->state !== MatchingClosing::FROZEN => 'this_result_was_answered_already',
-                $closing->blockers !== [] => 'a_month_with_open_differences_cannot_be_approved',
-                !$this->closed->isUntouched($closing) => 'the_frozen_result_is_not_what_was_frozen',
+                $closing->state !== MatchingClosing::FROZEN => translate('this_result_was_answered_already'),
+                $closing->blockers !== [] => translate('a_month_with_open_differences_cannot_be_approved'),
+                !$this->closed->isUntouched($closing) => translate('the_frozen_result_is_not_what_was_frozen'),
                 default => null,
             };
-            $refusal === null || throw new MatchingRefused(translate($refusal));
+            $refusal === null || throw new MatchingRefused($refusal);
             $closing->fill(['state' => MatchingClosing::ASKED])->save();
 
             return $this->ask($scope, ProposalKind::Closing, null, $closing->digest, ['closing' => (int) $closing->id], $why, $by, $this->words([$this->scopes->nameOf($scope), $closing->period_from->format('Y-m')]));
@@ -133,7 +133,7 @@ class Proposals
         $decide = $agrees ? $this->engine->approve(...) : $this->engine->reject(...);
         $refusal = $this->access->refusal(request: $request, admin: $admin)
             ?? (($decide($request, actorId: $admin->getKey(), actorType: ApprovalAccess::ASKED_BY_AN_ADMIN, actorName: $admin->name, note: $note))['reason'] ?? null);
-        $refusal === null || throw new MatchingRefused(translate($refusal));
+        $refusal === null || throw new MatchingRefused(MatchingWords::known($refusal));
     }
 
     /** Called when a request of the approvals was saved: what was asked for happens in the same transaction as the answer, whichever page gave it. */

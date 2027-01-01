@@ -26603,7 +26603,6 @@ return [
 	'odoo_matching_from_one_profit_to_the_other' => 'From the shop\'s profit to the profit of the books',
 	'odoo_matching_from_one_profit_to_the_other_help' => 'The two may differ for good reasons. Each reason stands on a line; the rest is not hidden',
 	'odoo_matching_estimated_profit_of_the_shop' => 'Estimated profit in the shop\'s report',
-	'odoo_matching_costs_that_came_other_than_estimated' => 'Costs that came out other than estimated',
 	'odoo_matching_what_nobody_has_explained' => 'What nobody has explained',
 	'odoo_matching_profit_of_the_books' => 'Profit of the books in Odoo',
 	'odoo_matching_a_part_of_the_bridge_could_not_be_read' => 'One of the explanations could not be read, so the rest may be too large',
@@ -26817,4 +26816,5 @@ return [
 	'odoo_matching_figure_fee_tax' => 'Tax on the fee',
 	'odoo_matching_figure_delivered' => 'Delivered',
 	'odoo_matching_figure_returned' => 'Returned',
+	'odoo_matching_line_costs_that_came_other_than_estimated' => 'Costs that came out other than estimated',
 ];

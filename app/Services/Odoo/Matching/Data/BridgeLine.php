@@ -15,7 +15,10 @@ final readonly class BridgeLine
     public const DIVISION = 'division';
     public const CAUSES = [self::TIMING, self::ESTIMATE, self::RECOGNITION, self::DIVISION];
 
-    /** @param string $amount what it adds to the profit of the shop's report on the way to the profit of the books, signed */
+    /**
+     * @param string $words a code, written out as `odoo_matching_line_<code>` in every language
+     * @param string $amount what it adds to the profit of the shop's report on the way to the profit of the books, signed
+     */
     public function __construct(public string $cause, public string $words, public string $currency, public string $amount, public string $reference = '')
     {
     }

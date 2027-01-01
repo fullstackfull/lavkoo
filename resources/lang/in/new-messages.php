@@ -15795,7 +15795,6 @@ return [
 	'odoo_matching_from_one_profit_to_the_other' => 'दुकान के लाभ से खातों के लाभ तक',
 	'odoo_matching_from_one_profit_to_the_other_help' => 'दोनों उचित कारणों से अलग हो सकते हैं। हर कारण एक पंक्ति में है; बाक़ी छिपाया नहीं जाता',
 	'odoo_matching_estimated_profit_of_the_shop' => 'दुकान की रिपोर्ट में अनुमानित लाभ',
-	'odoo_matching_costs_that_came_other_than_estimated' => 'लागत जो अनुमान से अलग निकली',
 	'odoo_matching_what_nobody_has_explained' => 'जिसे किसी ने नहीं समझाया',
 	'odoo_matching_profit_of_the_books' => 'Odoo के खातों का लाभ',
 	'odoo_matching_a_part_of_the_bridge_could_not_be_read' => 'एक स्पष्टीकरण पढ़ा नहीं जा सका, इसलिए बाक़ी असल से ज़्यादा हो सकता है',
@@ -16009,4 +16008,5 @@ return [
 	'odoo_matching_figure_fee_tax' => 'शुल्क पर कर',
 	'odoo_matching_figure_delivered' => 'पहुँचाया गया',
 	'odoo_matching_figure_returned' => 'लौटाया गया',
+	'odoo_matching_line_costs_that_came_other_than_estimated' => 'लागत जो अनुमान से अलग निकली',
 ];

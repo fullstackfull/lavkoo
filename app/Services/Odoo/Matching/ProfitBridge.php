@@ -46,7 +46,7 @@ class ProfitBridge
         $shop = $this->shop($scope, $period);
         $bridge = ['currency' => $currency, 'shop' => $shop, 'lines' => [], 'books' => $books['profit'], 'is_complete' => true, 'explained' => null, 'unexplained' => null];
         $lines = $shop['estimated'] === null || $shop['actual'] === null ? [] : [
-            new BridgeLine(cause: BridgeLine::ESTIMATE, words: 'odoo_matching_costs_that_came_other_than_estimated', currency: $shop['currency'], amount: Money::of($shop['actual'])->minus($shop['estimated'])->toStorage()),
+            new BridgeLine(cause: BridgeLine::ESTIMATE, words: 'costs_that_came_other_than_estimated', currency: $shop['currency'], amount: Money::of($shop['actual'])->minus($shop['estimated'])->toStorage()),
         ];
         foreach ($this->app->tagged(ExplainsTheProfit::TAG) as $part) {
             try {

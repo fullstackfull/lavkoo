@@ -15944,7 +15944,6 @@ return [
 	'odoo_matching_from_one_profit_to_the_other' => 'দোকানের লাভ থেকে খাতার লাভ',
 	'odoo_matching_from_one_profit_to_the_other_help' => 'দুটি যুক্তিসঙ্গত কারণে আলাদা হতে পারে। প্রতিটি কারণ এক লাইনে; বাকিটা লুকানো হয় না',
 	'odoo_matching_estimated_profit_of_the_shop' => 'দোকানের প্রতিবেদনে আনুমানিক লাভ',
-	'odoo_matching_costs_that_came_other_than_estimated' => 'যে খরচ আনুমানের চেয়ে আলাদা হয়েছে',
 	'odoo_matching_what_nobody_has_explained' => 'যা কেউ ব্যাখ্যা করেনি',
 	'odoo_matching_profit_of_the_books' => 'Odoo-র খাতার লাভ',
 	'odoo_matching_a_part_of_the_bridge_could_not_be_read' => 'একটি ব্যাখ্যা পড়া যায়নি, তাই বাকিটা বেশি দেখাতে পারে',
@@ -16158,4 +16157,5 @@ return [
 	'odoo_matching_figure_fee_tax' => 'ফির কর',
 	'odoo_matching_figure_delivered' => 'পৌঁছানো',
 	'odoo_matching_figure_returned' => 'ফেরত',
+	'odoo_matching_line_costs_that_came_other_than_estimated' => 'যে খরচ আনুমানের চেয়ে আলাদা হয়েছে',
 ];

@@ -51,7 +51,7 @@
                     <dl class="k-match-bridge">
                         <div class="is-end"><dt>{{ translate('odoo_matching_estimated_profit_of_the_shop') }}</dt><dd>@include('admin-views.odoo.matching._amount', ['amount' => $shop['estimated'], 'currency' => $shop['currency']])</dd></div>
                         @foreach ($bridge['lines'] as $line)
-                            <div><dt>{{ translateIfKnown($line['words']) }}<small>{{ \App\Services\Odoo\Matching\MatchingWords::of(group: 'cause', code: $line['cause']) }}@if ($line['reference'] !== '') (<bdi>{{ $line['reference'] }}</bdi>)@endif</small></dt><dd>@include('admin-views.odoo.matching._amount', ['amount' => $line['amount'], 'currency' => $line['currency']])</dd></div>
+                            <div><dt>{{ \App\Services\Odoo\Matching\MatchingWords::of(group: 'line', code: $line['words']) }}<small>{{ \App\Services\Odoo\Matching\MatchingWords::of(group: 'cause', code: $line['cause']) }}@if ($line['reference'] !== '') (<bdi>{{ $line['reference'] }}</bdi>)@endif</small></dt><dd>@include('admin-views.odoo.matching._amount', ['amount' => $line['amount'], 'currency' => $line['currency']])</dd></div>
                         @endforeach
                         <div class="is-rest"><dt>{{ translate('odoo_matching_what_nobody_has_explained') }}</dt><dd>@include('admin-views.odoo.matching._amount', ['amount' => $bridge['unexplained'], 'currency' => $bridge['currency']])</dd></div>
                         <div class="is-end"><dt>{{ translate('odoo_matching_profit_of_the_books') }}</dt><dd>@include('admin-views.odoo.matching._amount', ['amount' => $bridge['books'], 'currency' => $books['currency'] ?? $bridge['currency']])</dd></div>
