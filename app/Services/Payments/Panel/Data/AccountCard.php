@@ -22,6 +22,7 @@ final readonly class AccountCard
         public array $keysHeld = [],
         public bool $isVerified = false,
         public bool $isGoverned = true,
+        public bool $isSharedOutside = false,
         public ?string $notifyAt = null,
         public ?string $returnTo = null,
     ) {

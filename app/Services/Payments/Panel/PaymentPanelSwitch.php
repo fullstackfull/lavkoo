@@ -25,7 +25,7 @@ final class PaymentPanelSwitch
     /** The settings are written by another part of the program, which this installation may not have yet. */
     public static function isInstalled(): bool
     {
-        return app()->bound(PaymentSettings::class) && app()->bound(MerchantAccounts::class) && app()->bound(PaymentConnectors::class);
+        return app()->bound(PaymentSettings::class) && app()->bound(MerchantAccounts::class) && app()->bound(PaymentConnectors::class) && app(PaymentSettings::class)->areThere();
     }
 
     public static function isReady(): bool

@@ -14,6 +14,8 @@ final readonly class NewMerchantAccount
         public string $country,
         public string $environment,
         public ?string $region,
+        public ?string $externalMerchant,
+        public bool $isSharedOutside,
         #[SensitiveParameter] private array $secrets,
     ) {
     }

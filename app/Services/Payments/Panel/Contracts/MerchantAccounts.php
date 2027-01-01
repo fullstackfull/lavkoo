@@ -20,13 +20,16 @@ interface MerchantAccounts
     public function open(NewMerchantAccount $account): AccountCard;
 
     /**
-     * A blank field keeps the stored key.
+     * A blank field keeps the stored key. New keys have to be checked or confirmed again before the account takes another payment.
      *
      * @param array<string, string|null> $secrets
      * @throws GatewayAccountRefusedException
      */
-    public function write(int $id, ?string $label, #[SensitiveParameter] array $secrets): AccountCard;
+    public function write(int $id, string $label, bool $isSharedOutside, #[SensitiveParameter] array $secrets, int $adminId): AccountCard;
 
-    /** Takes no money, registers no address and changes nothing at the provider. */
-    public function check(int $id): ConnectionCheck;
+    /** Takes no money, registers no address and changes nothing at the provider. Where the provider knew the account, it may be used from then on. */
+    public function check(int $id, int $adminId): ConnectionCheck;
+
+    /** A person says that the keys are of this merchant, for a provider that cannot be asked. @throws GatewayAccountRefusedException */
+    public function confirm(int $id, int $adminId): AccountCard;
 }

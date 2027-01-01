@@ -4,6 +4,7 @@ namespace Tests\Support\Payments;
 
 use App\Enums\Payments\ExclusionReason;
 use App\Enums\Payments\PaymentMethodKind;
+use App\Enums\Payments\WhyThisAccount;
 use App\Services\Payments\Engine\Data\PaymentContext;
 use App\Services\Payments\Engine\Data\RoutingDecision;
 use App\Services\Payments\Engine\Data\RoutingExclusion;
@@ -18,7 +19,7 @@ use App\Services\Payments\Panel\SettingsMovedOn;
 use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Support\Facades\Event;
 
-/** Stands in for the engine until it is on the shared branch: small rules of its own, enough for the pages to have something to show and to be refused. */
+/** Stands in for the engine where a page is what is tested: small rules of its own, enough for the pages to have something to show and to be refused. */
 final class PaymentSettingsInMemory implements PaymentSettings
 {
     /** @var array<int, PublishedSettings> */
@@ -58,17 +59,35 @@ final class PaymentSettingsInMemory implements PaymentSettings
         foreach ($content->assignments as $key => $row) {
             $account = $this->accounts->find(id: $row['account']);
             $reason = match (true) {
-                $account === null, $account->companyId !== $row['company'] && $account->region !== 'mandate' => ExclusionReason::ANOTHER_COMPANY,
-                $account->gateway === 'paymob_accept' && $row['currency'] === 'KWD' => ExclusionReason::CURRENCY,
+                $account === null, $account->companyId !== $row['company'] && $account->region !== 'mandate' => 'this_account_is_of_another_gateway',
+                $account->gateway === 'paymob_accept' && $row['currency'] === 'KWD' => 'this_gateway_does_not_take_this_currency',
                 default => null,
             };
-            $reason === null ?: $refusals[] = new SettingsRefusal(section: SettingsContent::ASSIGNMENTS, key: $key, reason: $reason);
+            $reason === null ?: $refusals[] = new SettingsRefusal(section: SettingsContent::ASSIGNMENTS, key: $key, words: $reason);
         }
 
         return $refusals;
     }
 
-    public function decideWith(SettingsContent $content, PaymentContext $context): RoutingDecision
+    /** Whatever an account was tied for runs by these settings. */
+    public function governs(string $gateway, string $market): bool
+    {
+        $accounts = $this->inForce()->content->assignments;
+
+        return in_array([$gateway, $market], array_map(fn (array $row): array => [$this->accounts->cards[$row['account']]->gateway ?? null, $row['market']], $accounts));
+    }
+
+    public function areThere(): bool
+    {
+        return true;
+    }
+
+    public function decideEach(SettingsContent $content, array $contexts): array
+    {
+        return array_map(fn (PaymentContext $context): RoutingDecision => $this->decide(content: $content, context: $context), $contexts);
+    }
+
+    private function decide(SettingsContent $content, PaymentContext $context): RoutingDecision
     {
         $this->askedAbout[] = $context;
         [$offers, $excluded] = [[], []];
@@ -83,14 +102,14 @@ final class PaymentSettingsInMemory implements PaymentSettings
             } else {
                 $offers[] = new RoutingOffer(
                     gateway: $account->gateway, accountId: $account->id, assignmentId: $account->id, position: $place->position ?? 99, isDefault: $place->isDefault,
-                    methods: array_map(PaymentMethodKind::from(...), $row['methods']), because: 'the_only_account_that_fits', settlementCurrency: $account->id === 1 ? 'AED' : null,
+                    methods: array_map(PaymentMethodKind::from(...), $row['methods']), because: WhyThisAccount::ONLY_ONE->value, settlementCurrency: $account->id === 1 ? 'AED' : null,
                 );
             }
         }
         foreach ($this->byHand as $gateway => $method) {
             $place = (new OrderOfTheGateways())->read(content: $content, gateways: [$gateway], market: $context->market, currency: $context->currency, channel: $context->channel->value)[0];
             if ($place->isOn) {
-                $offers[] = new RoutingOffer(gateway: $gateway, accountId: null, assignmentId: null, position: $place->position ?? 99, isDefault: $place->isDefault, methods: [$method], because: 'by_hand_and_without_an_account');
+                $offers[] = new RoutingOffer(gateway: $gateway, accountId: null, assignmentId: null, position: $place->position ?? 99, isDefault: $place->isDefault, methods: [$method], because: WhyThisAccount::OLD_SETTINGS->value);
             } else {
                 $excluded[] = new RoutingExclusion(gateway: $gateway, reason: ExclusionReason::HIDDEN_BY_RULE);
             }

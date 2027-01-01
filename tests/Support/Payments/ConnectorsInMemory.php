@@ -33,7 +33,7 @@ final class ConnectorsInMemory implements PaymentConnectors
                     new CredentialField(name: 'secret_key', words: 'secret_key'), new CredentialField(name: 'public_key', words: 'public_key', isSecret: false),
                     new CredentialField(name: 'integration_id', words: 'integration_id', isSecret: false), new CredentialField(name: 'hmac', words: 'hmac'),
                 ],
-                regions: ['uae' => 'https://uae.paymob.com', 'ksa' => 'https://ksa.paymob.com'], currencies: ['AED' => $two, 'SAR' => $two],
+                regions: ['uae' => 'https://uae.provider.test', 'ksa' => 'https://ksa.provider.test'], currencies: ['AED' => $two, 'SAR' => $two],
             ),
             new GatewayDescription(
                 key: 'stripe', words: 'stripe', standing: GatewayStanding::ADDON, capabilities: [PaymentCapability::START], methods: [PaymentMethodKind::CARD],

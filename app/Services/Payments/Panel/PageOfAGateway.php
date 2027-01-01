@@ -3,13 +3,17 @@
 namespace App\Services\Payments\Panel;
 
 use App\Enums\Payments\GatewayStanding;
+use App\Enums\Payments\PaymentCapability;
 use App\Services\Payments\Engine\Data\GatewayDescription;
+use App\Services\Payments\Panel\Contracts\PaymentSettings;
 use App\Services\Payments\Panel\Data\AccountCard;
 use App\Services\Payments\Panel\Data\DraftOnTheDesk;
+use App\Services\Payments\Panel\Data\MarketCard;
 use App\Services\Payments\Panel\Data\PlaceInTheOrder;
 use App\Services\Payments\Panel\Data\SettingsContent;
 use App\Services\Payments\Panel\Data\SettingsRefusal;
 use App\Services\Payments\Panel\PaymentPanelPermissionService as May;
+use App\Services\Payments\PaymentGatewayCatalog;
 
 /** What each section of a gateway's page is made of. Only the open one is worked out. */
 final class PageOfAGateway
@@ -24,6 +28,8 @@ final class PageOfAGateway
         private readonly GatewayEdits $edits,
         private readonly OrderOfTheGateways $order,
         private readonly SettingsHistory $history,
+        private readonly PapersOfAnAccount $papers,
+        private readonly PaymentSettings $settings,
     ) {
     }
 
@@ -41,9 +47,9 @@ final class PageOfAGateway
         $content = $draft->content;
 
         return match ($section) {
-            'running' => ['mayWriteAll' => May::canIn(permission: May::ORDER_AND_SWITCH, markets: null)],
+            'running' => ['mayWriteAll' => May::canIn(permission: May::ORDER_AND_SWITCH, markets: null), 'moved' => $this->movedIn(gateway: $gateway)],
             'accounts' => $this->accountsSection(gateway: $gateway, content: $content),
-            'markets' => ['accounts' => $this->accountsOf(gateway: $gateway, content: $content), 'chosen' => $this->chosenMarkets(gateway: $gateway, content: $content)],
+            'markets' => $this->marketsSection(gateway: $gateway, content: $content),
             'currencies', 'channels', 'accounting' => [
                 'accounts' => $this->accountsOf(gateway: $gateway, content: $content),
                 'assignments' => $this->edits->assignmentsInSight(content: $content, gateway: $gateway),
@@ -59,6 +65,32 @@ final class PageOfAGateway
         };
     }
 
+    /** @return array<string, bool> by market: whether it runs on the new settings there. Nothing for a gateway that has no old ones or cannot leave them. */
+    private function movedIn(GatewayDescription $gateway): array
+    {
+        $hasOldSettings = isset(PaymentGatewayCatalog::startRoutes()[$gateway->key]) && $gateway->can(PaymentCapability::SEVERAL_ACCOUNTS);
+
+        return $hasOldSettings && May::seesAccounts()
+            ? array_map(fn (MarketCard $market): bool => $this->settings->governs(gateway: $gateway->key, market: $market->key), $this->markets->seen())
+            : [];
+    }
+
+    /** @return array<string, mixed> */
+    private function marketsSection(GatewayDescription $gateway, SettingsContent $content): array
+    {
+        $accounts = $this->accountsOf(gateway: $gateway, content: $content);
+        $papers = $this->papers->neededBy(accounts: $accounts, markets: $this->markets->seen(), content: $content);
+
+        return [
+            'accounts' => $accounts,
+            'chosen' => $this->chosenMarkets(gateway: $gateway, content: $content),
+            'papers' => $papers,
+            'mayDecide' => collect($papers)->mapWithKeys(fn (array $one): array => [
+                $one['account']->id . $one['market']->key => $this->papers->mayDecide(account: $one['account'], market: $one['market']->key, content: $content),
+            ])->all(),
+        ];
+    }
+
     /** @return array<string, mixed> */
     private function accountsSection(GatewayDescription $gateway, SettingsContent $content): array
     {
@@ -69,6 +101,7 @@ final class PageOfAGateway
             'served' => array_map(static fn (AccountCard $account): array => $content->marketsOf(account: $account->id), $accounts),
             'feltIn' => array_map(fn (AccountCard $account): array => $this->accounts->feltIn(account: $account, content: $content), $accounts),
             'mayWriteKeys' => array_map(fn (AccountCard $account): bool => $this->accounts->mayWriteTheKeysOf(account: $account, content: $content), $accounts),
+            'mayConfirm' => array_map(fn (AccountCard $account): bool => May::canIn(permission: May::APPROVE_LINKS, markets: $this->accounts->feltIn(account: $account, content: $content) ?: null), $accounts),
             'mayOpen' => May::can(permission: May::CHANGE_KEYS) && $gateway->fields !== [],
         ];
     }

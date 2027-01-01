@@ -5,9 +5,9 @@ namespace App\Services\Payments\Panel;
 use App\Contracts\Repositories\PaymentAccountCheckRepositoryInterface;
 use App\Enums\Payments\GatewayStanding;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
-use App\Services\Payments\Engine\Contracts\RoutesPayments;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\NameOfAGateway;
+use App\Services\Payments\Panel\Contracts\PaymentSettings;
 use App\Services\Payments\Panel\Data\AccountCard;
 use App\Services\Payments\Panel\Data\GatewayRow;
 use App\Services\Payments\Panel\Data\MarketCard;
@@ -27,6 +27,7 @@ final class GatewayOverview
         private readonly OrderOfTheGateways $order,
         private readonly NewsOfTheGateways $news,
         private readonly PaymentAccountCheckRepositoryInterface $checks,
+        private readonly PaymentSettings $settings,
     ) {
     }
 
@@ -76,6 +77,26 @@ final class GatewayOverview
         return array_values(array_unique([...$tied, ...$named, ...$byHand]));
     }
 
+    /**
+     * Gateways that are tied to a market in these settings and still run there as they did before, so nothing of it reaches a customer yet.
+     *
+     * @return list<array{gateway: string, market: string}>
+     */
+    public function waitToBeMoved(SettingsContent $content): array
+    {
+        $accounts = $this->accounts->all(content: $content);
+        $markets = $this->markets->seen();
+        $waiting = [];
+        foreach ($content->assignments as $row) {
+            $gateway = ($accounts[$row['account']] ?? null)?->gateway;
+            if ($row['on'] && $gateway !== null && isset($markets[$row['market']]) && !$this->settings->governs(gateway: $gateway, market: $row['market'])) {
+                $waiting["$gateway|{$row['market']}"] = ['gateway' => $gateway, 'market' => $row['market']];
+            }
+        }
+
+        return array_values($waiting);
+    }
+
     public static function nameOf(GatewayDescription $gateway): string
     {
         return NameOfAGateway::shown(key: $gateway->key);
@@ -99,7 +120,7 @@ final class GatewayOverview
         foreach (array_unique(array_column($ties, 'market')) as $market) {
             $place = $this->placeIn(content: $content, gateway: $gateway->key, market: $market);
             $places[$market] = $place->position;
-            $isShown = $isShown || ($place->isOn && in_array($market, array_column($running, 'market'), true));
+            $isShown = $isShown || ($place->isOn && in_array($market, array_column($running, 'market'), true) && $this->settings->governs(gateway: $gateway->key, market: $market));
         }
 
         foreach ($this->isByHand(gateway: $gateway) ? $seen : [] as $market => $card) {
@@ -112,7 +133,7 @@ final class GatewayOverview
         return new GatewayRow(
             gateway: $gateway,
             name: self::nameOf(gateway: $gateway),
-            state: $this->stateOf(gateway: $gateway, isTied: $ties !== [], isShown: $isShown),
+            state: $this->stateOf(gateway: $gateway, isShown: $isShown),
             accounts: $own,
             places: $places,
             currencies: array_values(array_unique($this->isByHand(gateway: $gateway) ? array_map(static fn (MarketCard $market): string => $market->currency, array_intersect_key($seen, $places)) : array_column($ties, 'currency'))),
@@ -126,11 +147,11 @@ final class GatewayOverview
         return $this->order->read(content: $content, gateways: [$gateway], market: $market)[0];
     }
 
-    private function stateOf(GatewayDescription $gateway, bool $isTied, bool $isShown): string
+    private function stateOf(GatewayDescription $gateway, bool $isShown): string
     {
         return match (true) {
             $isShown => GatewayRow::RUNNING,
-            $isTied, $this->isGoverned(gateway: $gateway) => GatewayRow::STOPPED,
+            $this->isGoverned(gateway: $gateway) => GatewayRow::STOPPED,
             $this->isByHand(gateway: $gateway) => GatewayRow::BY_HAND,
             $gateway->standing->mayStartAPayment() => GatewayRow::OLD_SETTINGS,
             default => GatewayRow::NOT_CONNECTED,
@@ -144,8 +165,8 @@ final class GatewayOverview
 
     private function isGoverned(GatewayDescription $gateway): bool
     {
-        return $gateway->standing->mayStartAPayment() && app()->bound(RoutesPayments::class)
-            && collect($this->markets->seen())->contains(static fn ($market): bool => app(RoutesPayments::class)->governs(gateway: $gateway->key, market: $market->key));
+        return $gateway->standing->mayStartAPayment()
+            && collect($this->markets->seen())->contains(fn (MarketCard $market): bool => $this->settings->governs(gateway: $gateway->key, market: $market->key));
     }
 
     private function isAskedFor(GatewayRow $row, array $asked): bool

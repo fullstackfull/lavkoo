@@ -248,7 +248,7 @@ final class SettingsDesk
 
     private static function refusalKey(SettingsRefusal $refusal): string
     {
-        return implode(' ', [$refusal->section, $refusal->key, $refusal->reason->value]);
+        return implode(' ', [$refusal->section, $refusal->key, $refusal->words]);
     }
 
     private function admin(): Admin

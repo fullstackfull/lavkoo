@@ -15,6 +15,12 @@ use App\Services\Payments\Panel\SettingsMovedOn;
  */
 interface PaymentSettings
 {
+    /** False until the tables of the engine and of the panel are laid. */
+    public function areThere(): bool;
+
+    /** False while a gateway still runs in this market the way it did before there were these settings: what they say of it waits until it is moved. */
+    public function governs(string $gateway, string $market): bool;
+
     /** Version 0 with nothing in it while nothing was ever published. */
     public function inForce(): PublishedSettings;
 
@@ -26,8 +32,13 @@ interface PaymentSettings
     /** Every reason these settings could not be put in force: two accounts that come out alike, a company with no mandate, a currency not contracted. @return list<SettingsRefusal> */
     public function refusalsOf(SettingsContent $content): array;
 
-    /** The same answer as RoutesPayments::decide(), as if these settings were in force. It calls no provider and writes nothing. */
-    public function decideWith(SettingsContent $content, PaymentContext $context): RoutingDecision;
+    /**
+     * The same answers as RoutesPayments::decide(), as if these settings were in force. It calls no provider and leaves nothing behind.
+     *
+     * @param list<PaymentContext> $contexts
+     * @return list<RoutingDecision> in the order they were asked
+     */
+    public function decideEach(SettingsContent $content, array $contexts): array;
 
     /**
      * Puts them in force in one transaction, checks them again, and forgets what was cached.

@@ -4,6 +4,8 @@ namespace App\Services\Payments\Panel;
 
 use App\Models\LegalEntity;
 use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\Engine\Data\PaymentContext;
+use App\Services\Payments\Engine\Sellers\WhoSells;
 use App\Services\Payments\Panel\Data\MarketCard;
 use App\Services\Storefront\LegalEntityRegistry;
 use App\Services\Storefront\StorefrontChoice;
@@ -15,7 +17,7 @@ final class MarketsOfTheShop
     /** @var array<string, MarketCard>|null */
     private ?array $cards = null;
 
-    public function __construct(private readonly LegalEntityRegistry $companies)
+    public function __construct(private readonly LegalEntityRegistry $companies, private readonly WhoSells $sellers)
     {
     }
 
@@ -30,15 +32,20 @@ final class MarketsOfTheShop
         $this->cards = [];
         foreach ($resolver->storefrontsOffered() as $market) {
             $currency = strtoupper($resolver->currencyOf(countryCode: $market));
-            $company = $this->companies->forCountry(country: $market);
+            $companyId = $this->sellers->in(market: $market);
+            $company = $companyId === null || $companyId === PaymentContext::THE_SHOP_ITSELF ? null : $this->companies->byId(id: $companyId);
             $this->cards[$market] = new MarketCard(
                 key: $market,
                 name: StorefrontChoice::nameOf(country: $market),
                 flag: StorefrontChoice::flagOf(country: $market),
                 currency: $currency,
                 places: CurrencyMinorUnit::places(currencyCode: $currency),
-                companyId: $company?->id,
-                companyName: $company === null ? null : self::nameOf(company: $company),
+                companyId: $companyId,
+                companyName: match (true) {
+                    $company !== null => self::nameOf(company: $company),
+                    $companyId === PaymentContext::THE_SHOP_ITSELF => translate('the_shop_itself'),
+                    default => null,
+                },
             );
         }
 
@@ -67,6 +74,12 @@ final class MarketsOfTheShop
     public function isOnlyOne(): bool
     {
         return count($this->all()) === 1;
+    }
+
+    /** @return array<int, string> the companies that sell in the markets the reader works in, by number */
+    public function companies(): array
+    {
+        return array_filter(array_column($this->seen(), 'companyName', 'companyId'));
     }
 
     /** @return list<string> */

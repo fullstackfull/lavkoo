@@ -39,18 +39,23 @@ final class MerchantAccountsInMemory implements MerchantAccounts
         );
     }
 
-    public function write(int $id, ?string $label, array $secrets): AccountCard
+    public function write(int $id, string $label, bool $isSharedOutside, array $secrets, int $adminId): AccountCard
     {
         $this->secrets[$id] = array_filter($secrets) + ($this->secrets[$id] ?? []);
         $old = $this->cards[$id];
 
         return $this->cards[$id] = new AccountCard(
-            $old->id, $old->gateway, $label ?? $old->label, $old->companyId, $old->companyName, $old->country, $old->environment, $old->region, $old->externalMerchant,
-            array_keys($this->secrets[$id]), $old->isVerified, $old->isGoverned, $old->notifyAt, $old->returnTo,
+            $old->id, $old->gateway, $label, $old->companyId, $old->companyName, $old->country, $old->environment, $old->region, $old->externalMerchant,
+            array_keys($this->secrets[$id]), $old->isVerified, $old->isGoverned, $isSharedOutside, $old->notifyAt, $old->returnTo,
         );
     }
 
-    public function check(int $id): ConnectionCheck
+    public function confirm(int $id, int $adminId): AccountCard
+    {
+        return $this->cards[$id];
+    }
+
+    public function check(int $id, int $adminId): ConnectionCheck
     {
         $this->checked[] = $id;
 

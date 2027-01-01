@@ -30,7 +30,7 @@ final class WordsOfAChange
     /** The thing a row is about: an account and its market, or a gateway and where the rule holds. */
     public function row(string $section, string $key): string
     {
-        $parts = explode('|', $key);
+        $parts = array_pad(explode('|', $key), 4, SettingsContent::EVERY);
 
         return match ($section) {
             SettingsContent::ACCOUNTS => $this->account(id: (int) $key),

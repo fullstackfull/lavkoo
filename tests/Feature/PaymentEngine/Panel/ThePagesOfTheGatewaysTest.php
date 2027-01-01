@@ -269,6 +269,11 @@ class ThePagesOfTheGatewaysTest extends TestCase
         $this->assertSame(['admin_step_up', 'second_approver:credential_change'], $asks('accounts.store'));
         $this->assertSame(['admin_step_up', 'second_approver:credential_change'], $asks('accounts.update'));
         $this->assertSame(['admin_step_up'], $asks('draft.publish'));
+        foreach (['accounts.confirm', 'papers.approve', 'move.do', 'move.back'] as $decision) {
+            $this->assertSame(['admin_step_up'], $asks($decision), $decision);
+            $this->assertContains('module:' . May::APPROVE_LINKS, Route::getRoutes()->getByName("admin.payments.gateways.$decision")->gatherMiddleware(), $decision);
+        }
+        $this->assertSame([], $asks('papers.revoke'), 'a paper is taken back at once');
         $this->assertSame([], $asks('accounts.stop'));
     }
 

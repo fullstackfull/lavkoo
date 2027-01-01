@@ -139,6 +139,34 @@ final class WordsOfPaying
         };
     }
 
+    /** Why this account and not another one. */
+    public static function because(string $value): string
+    {
+        return match ($value) {
+            'only_one' => translate('why_this_account_only_one'),
+            'narrower_channel' => translate('why_this_account_narrower_channel'),
+            'narrower_method' => translate('why_this_account_narrower_method'),
+            'narrower_amount' => translate('why_this_account_narrower_amount'),
+            'smaller_priority' => translate('why_this_account_smaller_priority'),
+            'old_settings' => translate('why_this_account_old_settings'),
+            default => $value,
+        };
+    }
+
+    /** What of a way to pay is otherwise once its gateway runs on the new settings. */
+    public static function moved(string $value): string
+    {
+        return match ($value) {
+            'offered' => translate('whether_it_is_offered'),
+            'position' => translate('its_place_in_the_order'),
+            'accountId' => translate('the_account_that_takes_the_money'),
+            'environment' => translate('mode'),
+            'currency' => translate('currency'),
+            'amount', 'units' => translate('amount'),
+            default => $value,
+        };
+    }
+
     /** A word that a description of a gateway, a check or a choice brings with it: whoever adds a gateway writes its words, and no list of them stands here. */
     public static function named(string $key): string
     {
