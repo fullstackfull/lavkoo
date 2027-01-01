@@ -24545,4 +24545,6 @@ return [
 	'let_the_customer_pay_another_way' => 'Dejar que el cliente pague de otra forma',
 	'no_customer_holds_an_unpaid_number' => 'Ningún cliente tiene un número sin pagar',
 	'a_code_or_request_a_customer_can_still_pay_is_shown_here' => 'Aquí aparece cada código o solicitud que un cliente aún puede pagar',
+	'contract' => 'Contrato',
+	'api_password' => 'Contraseña de la API',
 ];

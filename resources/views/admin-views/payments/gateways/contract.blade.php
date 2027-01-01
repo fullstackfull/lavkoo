@@ -94,7 +94,7 @@
                 <x-k.part :title="'3. ' . translate('what_it_allows')" :lead="translate('as_it_stands_in_the_contract_and_not_as_you_wish_it')">
                     @include('admin-views.payments.gateways._contract-fields')
                 </x-k.part>
-                <x-k.step-up id="contract" class="k-pay-sure" />
+                <x-k.step-up id="contract" action="credential_change" class="k-pay-sure" />
                 <div class="k-pay-keep"><p>{{ translate('it_counts_for_new_payments_at_once_and_what_was_begun_goes_on') }}</p><x-k.button type="submit" variant="primary">{{ translate('save_the_contract') }}</x-k.button></div>
             </form>
         @elseif ($contract->isWritten())

@@ -24450,4 +24450,5 @@ return [
 	'let_the_customer_pay_another_way' => 'اسمح للعميل بالدفع بطريقة أخرى',
 	'no_customer_holds_an_unpaid_number' => 'لا يوجد رقم دفع لم يُدفع بعد',
 	'a_code_or_request_a_customer_can_still_pay_is_shown_here' => 'يظهر هنا كل رمز أو طلب دفع ما زال العميل يستطيع دفعه',
+	'api_password' => 'كلمة مرور الواجهة البرمجية',
 ];

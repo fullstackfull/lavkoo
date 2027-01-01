@@ -28019,4 +28019,5 @@ return [
 	'let_the_customer_pay_another_way' => 'Let the customer pay another way',
 	'no_customer_holds_an_unpaid_number' => 'No customer holds an unpaid number',
 	'a_code_or_request_a_customer_can_still_pay_is_shown_here' => 'A code or request a customer can still pay is shown here',
+	'api_password' => 'API password',
 ];

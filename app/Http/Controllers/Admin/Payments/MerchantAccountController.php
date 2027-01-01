@@ -90,6 +90,7 @@ class MerchantAccountController extends PaymentPanelController
     public function check(int $account, PaymentAccountCheckRepositoryInterface $checks): RedirectResponse
     {
         $card = $this->card(id: $account);
+        abort_unless($this->sight->mayWriteTheKeysOf(account: $card, content: $this->desk->inForce()->content), 403);
         try {
             $check = $this->accounts->check(id: $card->id, adminId: auth('admin')->id());
         } catch (GatewayAccountRefusedException $refusal) {

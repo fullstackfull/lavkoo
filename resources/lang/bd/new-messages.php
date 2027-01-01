@@ -17368,4 +17368,6 @@ return [
 	'let_the_customer_pay_another_way' => 'গ্রাহককে অন্য উপায়ে পরিশোধ করতে দিন',
 	'no_customer_holds_an_unpaid_number' => 'কোনো গ্রাহকের কাছে অপরিশোধিত নম্বর নেই',
 	'a_code_or_request_a_customer_can_still_pay_is_shown_here' => 'গ্রাহক এখনও পরিশোধ করতে পারেন এমন কোড বা অনুরোধ এখানে দেখা যায়',
+	'contract' => 'চুক্তি',
+	'api_password' => 'API পাসওয়ার্ড',
 ];

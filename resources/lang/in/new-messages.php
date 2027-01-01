@@ -17219,4 +17219,6 @@ return [
 	'let_the_customer_pay_another_way' => 'ग्राहक को दूसरे तरीके से भुगतान करने दें',
 	'no_customer_holds_an_unpaid_number' => 'किसी ग्राहक के पास बिना भुगतान का नंबर नहीं है',
 	'a_code_or_request_a_customer_can_still_pay_is_shown_here' => 'ग्राहक जिस कोड या अनुरोध का भुगतान अब भी कर सकता है, वह यहाँ दिखता है',
+	'contract' => 'अनुबंध',
+	'api_password' => 'API पासवर्ड',
 ];
