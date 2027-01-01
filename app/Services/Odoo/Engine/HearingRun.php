@@ -76,10 +76,12 @@ class HearingRun
     {
         $cursor = $this->cursorOf($scope, $hearer, $hearer->model());
         $policy = $this->policies->policy($scope, $hearer->domain());
-        $isDue = $evenIfNotDue || $cursor->walk !== null || $cursor->finished_at === null || $cursor->finished_at->lte(now()->subMinutes($policy->every_minutes));
+        $isDue = $evenIfNotDue || $cursor->walk !== null || $cursor->finished_at === null || $cursor->hinted_at !== null || $cursor->finished_at->lte(now()->subMinutes($policy->every_minutes));
         if (!$isDue || !$this->walk->claim($cursor)) {
             return;
         }
+        // Before anything is read, so that a hint that comes meanwhile stands for the next time.
+        $cursor->update(['hinted_at' => null]);
         $reason = null;
         try {
             $this->identity->confirm($scope->accountId);

@@ -19,7 +19,7 @@ class OdooInMemory
 {
     /** @var array<string, array<string, array<string, mixed>>> */
     public array $shapes = [
-        'res.company' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'char'], 'create_date' => ['type' => 'datetime']],
+        'res.company' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'char'], 'currency_id' => ['type' => 'many2one', 'relation' => 'res.currency'], 'create_date' => ['type' => 'datetime']],
         'ir.config_parameter' => ['id' => ['type' => 'integer'], 'key' => ['type' => 'char'], 'value' => ['type' => 'text']],
         'res.partner' => [
             'id' => ['type' => 'integer'], 'name' => ['type' => 'char'], 'ref' => ['type' => 'char'], 'email' => ['type' => 'char'], 'credit_limit' => ['type' => 'float'],
@@ -45,6 +45,9 @@ class OdooInMemory
 
     /** A server that gives fewer records than it was asked for. */
     public int $pageAtMost = PHP_INT_MAX;
+
+    /** @var list<string> what the user of the key may not do, as `res.partner.create` */
+    public array $forbidden = [];
 
     public string $now = '2027-07-10 08:00:00.250000';
 
@@ -84,6 +87,9 @@ class OdooInMemory
 
     protected function answer(Request $request): mixed
     {
+        if (str_ends_with($request->url(), '/xmlrpc/2/common')) {
+            return Http::response($this->xml(['server_version' => '19.0', 'server_version_info' => [19, 0, 0, 'final', 0, ''], 'protocol_version' => 1]), 200, ['Content-Type' => 'text/xml']);
+        }
         $isJson = preg_match('~/json/2/([^/]+)/([^/]+)$~', $request->url(), $named) === 1;
         if ($isJson) {
             [$model, $method, $given] = [$named[1], $named[2], json_decode($request->body(), true, 512, JSON_THROW_ON_ERROR)];
@@ -94,7 +100,7 @@ class OdooInMemory
         if (!isset($this->shapes[$model])) {
             return $this->refusal($isJson, "the model '{$model}' does not exist", 404);
         }
-        $isWrite = !in_array($method, ['search_read', 'search_count', 'fields_get'], true);
+        $isWrite = !in_array($method, ['search_read', 'search_count', 'fields_get', 'has_access'], true);
         $goesWrong = $isWrite ? array_shift($this->nextWrites) : null;
         if ($goesWrong === 'lost_before') {
             return $this->lost();
@@ -110,7 +116,7 @@ class OdooInMemory
             return $this->lost();
         }
 
-        return $isJson ? Http::response($value) : Http::response($this->xml($value), 200, ['Content-Type' => 'text/xml']);
+        return $isJson ? Http::response(json_encode($value, JSON_THROW_ON_ERROR), 200, ['Content-Type' => 'application/json']) : Http::response($this->xml($value), 200, ['Content-Type' => 'text/xml']);
     }
 
     protected function nameOf(string $model, int $id): string
@@ -133,6 +139,9 @@ class OdooInMemory
     /** @param array<string, mixed> $given */
     private function doRead(string $model, string $method, array $given): mixed
     {
+        if ($method === 'has_access') {
+            return !in_array($model . '.' . $given['operation'], $this->forbidden, true);
+        }
         if ($method === 'fields_get') {
             return $this->shapes[$model];
         }
