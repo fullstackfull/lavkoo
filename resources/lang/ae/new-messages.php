@@ -4162,7 +4162,7 @@ return [
 	'category is required!' => 'Category is required!',
 	'Shipping Cost is required!' => 'Shipping Cost is required!',
 	'Product images is required!' => 'Product images is required!',
-	'Product thumbnail is required!' => 'Product thumbnail is required!',
+	'Product thumbnail is required!' => 'الصورة المصغرة للمنتج مطلوبة!',
 	'Code is required!' => 'Code is required!',
 	'The minimum order quantity is required!' => 'The minimum order quantity is required!',
 	'The minimum order quantity must be positive!' => 'The minimum order quantity must be positive!',
