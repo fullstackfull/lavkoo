@@ -42,7 +42,7 @@ class ALenderHasItsOwnChargeTest extends SettlementTestCase
     {
         $account = $this->account('EG', 'kashier');
         $profile = $this->profile($account, says: ['settled_currency' => 'EGP'], charges: [
-            $this->rate('2', '1'), $this->rate('1', '0', PaymentMethodKind::INSTAPAY), $this->rate('5', '0', PaymentMethodKind::PAY_LATER), $this->rate('7', '3', PaymentMethodKind::PAY_LATER, 'valu'),
+            $this->rate('2', '1'), $this->rate('1', '0', PaymentMethodKind::INSTAPAY), $this->rate('5', '0', PaymentMethodKind::PAY_LATER), $this->rate('7', '3', null, 'valu'),
         ]);
         $fee = fn (string $id, PaymentMethodKind $way, ?string $programme = null): array => $this->taken($this->attempt($account, $id, '1000', 'EGP', $profile, $this->by($way, $programme) + ['market' => 'EG']))->only(['expected_fee', 'expected_fee_tax', 'programme']);
 

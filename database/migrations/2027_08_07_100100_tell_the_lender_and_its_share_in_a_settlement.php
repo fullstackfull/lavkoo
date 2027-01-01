@@ -11,31 +11,40 @@ use Illuminate\Support\Facades\Schema;
  * the customer's own and is written nowhere here.
  */
 return new class extends Migration {
-    private const COLUMNS = ['payment_settlement_tariffs' => ['programme'], 'payment_settlement_items' => ['programme', 'expected_share']];
-
     public function up(): void
     {
-        foreach (self::COLUMNS as $name => $columns) {
-            foreach ($columns as $column) {
-                if (Schema::hasTable($name) && !Schema::hasColumn($name, $column)) {
-                    Schema::table($name, static fn (Blueprint $table) => $column === 'programme' ? $table->string($column, 40)->nullable() : $table->decimal($column, 24, 6)->nullable());
-                }
-            }
+        if (Schema::hasTable('payment_settlement_tariffs') && !Schema::hasColumn('payment_settlement_tariffs', 'programme')) {
+            Schema::table('payment_settlement_tariffs', static function (Blueprint $table): void {
+                $table->string('programme', 40)->nullable();
+            });
+        }
+        if (Schema::hasTable('payment_settlement_items') && !Schema::hasColumn('payment_settlement_items', 'programme')) {
+            Schema::table('payment_settlement_items', static function (Blueprint $table): void {
+                $table->string('programme', 40)->nullable();
+            });
+        }
+        if (Schema::hasTable('payment_settlement_items') && !Schema::hasColumn('payment_settlement_items', 'expected_share')) {
+            Schema::table('payment_settlement_items', static function (Blueprint $table): void {
+                $table->decimal('expected_share', 24, 6)->nullable();
+            });
         }
     }
 
     public function down(): void
     {
-        foreach (self::COLUMNS as $name => $columns) {
-            foreach ($columns as $column) {
-                if (!Schema::hasTable($name) || !Schema::hasColumn($name, $column)) {
-                    continue;
-                }
-                if (DB::table($name)->whereNotNull($column)->exists()) {
-                    throw new RuntimeException("{$name}.{$column} holds what is written nowhere else. Rolling this migration back would forget it.");
-                }
-                Schema::table($name, static fn (Blueprint $table) => $table->dropColumn($column));
-            }
+        $this->forget('payment_settlement_tariffs', 'programme');
+        $this->forget('payment_settlement_items', 'programme');
+        $this->forget('payment_settlement_items', 'expected_share');
+    }
+
+    private function forget(string $from, string $column): void
+    {
+        if (!Schema::hasTable($from) || !Schema::hasColumn($from, $column)) {
+            return;
         }
+        if (DB::table($from)->whereNotNull($column)->exists()) {
+            throw new RuntimeException("{$from}.{$column} holds what is written nowhere else. Rolling this migration back would forget it.");
+        }
+        Schema::table($from, static fn (Blueprint $table) => $table->dropColumn($column));
     }
 };

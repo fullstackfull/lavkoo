@@ -3074,9 +3074,7 @@
     "2027_08_07_100100_tell_the_lender_and_its_share_in_a_settlement": {
         "creates": [],
         "adds": [
-            "payment_settlement_tariffs",
             "programme",
-            "payment_settlement_items",
             "expected_share"
         ],
         "relies_on": {
