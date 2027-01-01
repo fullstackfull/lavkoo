@@ -86,13 +86,6 @@
         "state": "composed",
         "composed": "The line of a market, dragged or numbered, with the rule that says more named under the way it moves"
     },
-    "resources/views/admin-views/payments/gateways/plans/_way-to.blade.php": {
-        "name": "Way to",
-        "kind": "answer",
-        "old look": 0,
-        "state": "composed",
-        "composed": "One tab from the page of a gateway to the plans of that company"
-    },
     "resources/views/admin-views/payments/gateways/preview.blade.php": {
         "name": "Preview",
         "kind": "page",
@@ -216,6 +209,20 @@
         "old look": 0,
         "state": "composed",
         "composed": "The markets a stop is felt in as flags, and what goes on all the same"
+    },
+    "resources/views/admin-views/payments/gateways/unanswered.blade.php": {
+        "name": "Unanswered",
+        "kind": "page",
+        "windows": [
+            "end-{{ $attempt->id }}"
+        ],
+        "forms": [
+            "admin.payments.gateways.unanswered.end"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each payment a gateway left open as a card of its own: market, sum, what the gateway said, and the one act a person may do after looking"
     },
     "resources/views/admin-views/payments/plans/frame.blade.php": {
         "name": "Frame",

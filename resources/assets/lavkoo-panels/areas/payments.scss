@@ -82,6 +82,8 @@
 .k-account__do { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid var(--p-line); }
 .k-account__keys, .k-account-new { > summary { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; color: var(--p-link); cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 4px; border-radius: 6px; } } form > .k-btn { margin-top: 14px; } }
 
+.k-unanswered { margin-bottom: 14px; } .k-unanswered__sum { font-size: 19px; font-weight: 800; color: var(--p-text); }
+
 // ---- the markets an account serves beside the ones it could
 .k-reaches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; li { display: grid; margin: 0; } }
 .k-reach-to { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr) 22px; align-content: start; align-items: center; gap: 2px 12px; margin: 0; padding: 16px; border-radius: 18px; background: var(--p-fill); cursor: pointer; transition: background-color var(--p-fast), box-shadow var(--p-fast);

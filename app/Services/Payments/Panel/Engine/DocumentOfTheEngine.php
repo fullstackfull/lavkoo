@@ -26,7 +26,7 @@ final class DocumentOfTheEngine
     /**
      * @param array<int, string> $gateways the gateway of each account
      * @param array{assignments: list<array<string, mixed>>} $inForce what another part wrote on an assignment stays on it
-     * @return array{assignments: list<array<string, mixed>>, offers: list<array<string, mixed>>}
+     * @return array{accounts: list<array<string, mixed>>, assignments: list<array<string, mixed>>, offers: list<array<string, mixed>>}
      */
     public function written(SettingsContent $content, array $gateways, array $inForce): array
     {
@@ -36,6 +36,11 @@ final class DocumentOfTheEngine
         }
 
         return $this->documents->written(document: [
+            'accounts' => array_map(
+                static fn (int $id, array $row): array => ['account_id' => $id, 'is_on' => $row['on']],
+                array_keys($switched = array_intersect_key($content->accounts, $gateways)),
+                $switched,
+            ),
             'assignments' => array_map(static fn (string $key, array $row): array => [
                 'account_id' => $row['account'],
                 'gateway' => $gateways[$row['account']] ?? '',
@@ -89,15 +94,23 @@ final class DocumentOfTheEngine
         ]);
     }
 
+    /** Which accounts a document switches on and off. @param array{accounts?: list<array{account_id: int, is_on: bool}>} $document @return array<int, bool> */
+    public static function switchesOf(array $document): array
+    {
+        return array_column($document['accounts'] ?? [], 'is_on', 'account_id');
+    }
+
     /** The key of the panel for a place of the engine's document, such as `assignments.3`. @return array{section: string, key: string} */
     public static function rowAt(array $document, string $place): array
     {
         [$part, $at] = explode('.', $place);
         $row = $document[$part][(int) $at];
 
-        return $part === 'assignments'
-            ? ['section' => SettingsContent::ASSIGNMENTS, 'key' => SettingsDocument::nameOf(row: $row, key: SettingsDocument::ASSIGNMENT_KEY)]
-            : ['section' => SettingsContent::OFFERS, 'key' => self::offerKey(row: $row)];
+        return match ($part) {
+            'accounts' => ['section' => SettingsContent::ACCOUNTS, 'key' => (string) $row['account_id']],
+            'assignments' => ['section' => SettingsContent::ASSIGNMENTS, 'key' => SettingsDocument::nameOf(row: $row, key: SettingsDocument::ASSIGNMENT_KEY)],
+            default => ['section' => SettingsContent::OFFERS, 'key' => self::offerKey(row: $row)],
+        };
     }
 
     /** Those the panel wrote, and the row of every market an account serves the gateway in. @return list<array<string, mixed>> */

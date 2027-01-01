@@ -3031,8 +3031,7 @@
     "2027_08_02_100000_create_the_drafts_of_the_payment_settings": {
         "creates": [
             "payment_settings_drafts",
-            "payment_account_checks",
-            "payment_account_switches"
+            "payment_account_checks"
         ],
         "adds": [],
         "relies_on": {},
@@ -3071,6 +3070,18 @@
                 "payer_id"
             ]
         },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_08_10_100000_create_pay_plan_tables": {
+        "creates": [
+            "pay_plan_versions",
+            "pay_plan_drafts",
+            "pay_plan_papers",
+            "pay_plan_marks"
+        ],
+        "adds": [],
+        "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
     }

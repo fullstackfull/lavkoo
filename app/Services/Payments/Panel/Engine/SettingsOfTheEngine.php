@@ -2,7 +2,6 @@
 
 namespace App\Services\Payments\Panel\Engine;
 
-use App\Contracts\Repositories\PaymentAccountSwitchesRepositoryInterface;
 use App\Exceptions\PaymentSettingsRefusedException;
 use App\Exceptions\StalePaymentSettingsException;
 use App\Models\Admin;
@@ -10,7 +9,9 @@ use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentSettingsVersion;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts as AccountsOfAssignments;
 use App\Services\Payments\Engine\Contracts\RoutesPayments;
+use App\Services\Payments\Engine\Contracts\TriesSettings;
 use App\Services\Payments\Engine\Data\PaymentContext;
+use App\Services\Payments\Engine\Data\RoutingDecision;
 use App\Services\Payments\Engine\EngineTables;
 use App\Services\Payments\Engine\Settings\ChecksSettings;
 use App\Services\Payments\Engine\Settings\SettingsDocument;
@@ -23,13 +24,12 @@ use App\Services\Payments\Panel\Data\SettingsContent;
 use App\Services\Payments\Panel\Data\SettingsRefusal;
 use App\Services\Payments\Panel\SettingsMovedOn;
 use App\Services\Payments\Panel\SettingsRefused;
-use DomainException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The versions of the engine, as the panel asks for them. Whether an account is on is a word of the account and not of a version; the panel keeps beside each
- * version how the accounts stood, so that an older draft never switches on again what somebody stopped meanwhile.
+ * The versions of the engine, as the panel asks for them. A version says which accounts it switched on; of the one in force the accounts themselves are
+ * asked, because an account may have been stopped since without a new version.
  */
 final class SettingsOfTheEngine implements PaymentSettings
 {
@@ -43,7 +43,7 @@ final class SettingsOfTheEngine implements PaymentSettings
         private readonly ChecksSettings $checks,
         private readonly RoutesPayments $router,
         private readonly AccountsOfAssignments $accounts,
-        private readonly PaymentAccountSwitchesRepositoryInterface $switches,
+        private readonly TriesSettings $trial,
         private readonly DocumentOfTheEngine $document,
     ) {
     }
@@ -69,13 +69,13 @@ final class SettingsOfTheEngine implements PaymentSettings
 
     public function version(int $version): ?PublishedSettings
     {
-        $accounts = $this->switches->ofVersion(version: $version) ?? $this->switchesNow();
         if ($version === 0) {
-            return new PublishedSettings(version: 0, content: $this->document->read(document: ['assignments' => [], 'offers' => []], accounts: $accounts));
+            return new PublishedSettings(version: 0, content: $this->document->read(document: ['assignments' => [], 'offers' => []], accounts: $this->switchesNow()));
         }
         $stored = $this->stored(number: $version);
+        $itsOwn = $stored === null || $version === $this->inForce->number() ? [] : DocumentOfTheEngine::switchesOf(document: $stored->document);
 
-        return $stored === null ? null : $this->published(version: $stored, accounts: $accounts);
+        return $stored === null ? null : $this->published(version: $stored, accounts: $itsOwn ?: $this->switchesNow());
     }
 
     public function history(int $most = 50): array
@@ -92,61 +92,38 @@ final class SettingsOfTheEngine implements PaymentSettings
     {
         $document = $this->writtenOut(content: $content);
 
-        return [
-            ...$this->asRefusals(problems: $this->checks->problems(document: $document), document: $document),
-            ...$this->accountsThatCannotBeOn(content: $content),
-        ];
+        return $this->asRefusals(problems: $this->checks->problems(document: $document), document: $document);
     }
 
-    /** Laid out in a transaction that is always taken back, as the engine itself does to compare. What is in force already is only asked about. */
     public function decideEach(SettingsContent $content, array $contexts): array
     {
-        $decide = fn (): array => array_map(fn (PaymentContext $context) => $this->router->decide(context: $context), $contexts);
         if ($contexts === [] || $content->equals(other: $this->inForce()->content)) {
-            return $decide();
+            return array_map(fn (PaymentContext $context): RoutingDecision => $this->router->decide(context: $context), $contexts);
         }
-
         $document = $this->writtenOut(content: $content);
-        DB::beginTransaction();
-        try {
-            $this->documents->putInForce(document: $document);
-            foreach ($this->changedSwitches(content: $content) as $id => $isOn) {
-                DB::table('payment_gateway_accounts')->where('id', $id)->update(['status' => $isOn]);
-            }
 
-            return $decide();
-        } finally {
-            DB::rollBack();
-        }
+        return array_map(fn (PaymentContext $context): RoutingDecision => $this->trial->decideWith(document: $document, context: $context), $contexts);
     }
 
     public function publish(SettingsContent $content, int $basedOn, int $adminId, ?string $words = null): PublishedSettings
     {
         $document = $this->writtenOut(content: $content);
         try {
-            $published = DB::transaction(function () use ($content, $document, $basedOn, $adminId, $words): PaymentSettingsVersion {
+            $published = DB::transaction(function () use ($document, $basedOn, $adminId, $words): PaymentSettingsVersion {
                 $draft = $this->versions->draft(by: $adminId, document: $document);
                 if ($draft->based_on !== $basedOn) {
                     throw new SettingsMovedOn(basedOn: $basedOn, inForce: $draft->based_on);
                 }
-                $this->switches->keep(version: $basedOn, accounts: $this->switchesNow());
-                foreach ($this->changedSwitches(content: $content) as $id => $isOn) {
-                    $this->accounts->switch(account: PaymentGatewayAccount::query()->lockForUpdate()->findOrFail($id), on: $isOn);
-                }
-                $published = $this->versions->publish(draft: $draft, by: $adminId, note: $words);
-                $this->switches->keep(version: $published->number, accounts: $this->switchesNow());
 
-                return $published;
+                return $this->versions->publish(draft: $draft, by: $adminId, note: $words);
             });
         } catch (StalePaymentSettingsException $stale) {
             throw new SettingsMovedOn(basedOn: $basedOn, inForce: $stale->number);
         } catch (PaymentSettingsRefusedException $refused) {
             if ($this->onlyStopsAccounts(content: $content, document: $document)) {
-                return $this->stopAccounts(content: $content, basedOn: $basedOn);
+                return $this->stopAccounts(content: $content);
             }
             throw new SettingsRefused(refusals: $this->asRefusals(problems: $refused->problems, document: $document));
-        } catch (DomainException $refused) {
-            throw new SettingsRefused(refusals: [new SettingsRefusal(section: SettingsContent::ACCOUNTS, key: '0', words: $refused->getMessage())]);
         }
 
         return $this->published(version: $published, accounts: $this->switchesNow());
@@ -160,13 +137,12 @@ final class SettingsOfTheEngine implements PaymentSettings
     }
 
     /** What is in force may have become wrong since, and no new version is made of it then. An account is stopped all the same. */
-    private function stopAccounts(SettingsContent $content, int $basedOn): PublishedSettings
+    private function stopAccounts(SettingsContent $content): PublishedSettings
     {
-        DB::transaction(function () use ($content, $basedOn): void {
+        DB::transaction(function () use ($content): void {
             foreach ($this->changedSwitches(content: $content) as $id => $isOn) {
                 $this->accounts->switch(account: PaymentGatewayAccount::query()->lockForUpdate()->findOrFail($id), on: $isOn);
             }
-            $this->switches->keep(version: $basedOn, accounts: $this->switchesNow());
         });
 
         return $this->inForce();
@@ -214,20 +190,6 @@ final class SettingsOfTheEngine implements PaymentSettings
             static fn (bool $isOn, int $id): bool => $isOn !== $now[$id],
             ARRAY_FILTER_USE_BOTH,
         );
-    }
-
-    /** @return list<SettingsRefusal> */
-    private function accountsThatCannotBeOn(SettingsContent $content): array
-    {
-        $turnedOn = array_keys(array_filter($this->changedSwitches(content: $content)));
-        $refusals = [];
-        foreach ($turnedOn === [] ? [] : PaymentGatewayAccount::query()->whereKey($turnedOn)->get() as $account) {
-            if ($this->accounts->missing(account: $account) !== []) {
-                $refusals[] = new SettingsRefusal(section: SettingsContent::ACCOUNTS, key: (string) $account->id, words: 'a_payment_needs_keys_this_account_does_not_hold');
-            }
-        }
-
-        return $refusals;
     }
 
     /** @param list<SettingsProblem> $problems @return list<SettingsRefusal> */
