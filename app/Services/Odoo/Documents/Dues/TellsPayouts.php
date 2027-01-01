@@ -10,6 +10,7 @@ use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Documents\Choices\OpenChoices;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Invoicing\InvoiceSteps;
@@ -29,6 +30,7 @@ class TellsPayouts implements TellsOdoo
         private readonly PaymentSteps $steps,
         private readonly DocumentWrites $writes,
         private readonly DocumentBook $book,
+        private readonly OpenChoices $openChoices,
     ) {
     }
 
@@ -43,6 +45,11 @@ class TellsPayouts implements TellsOdoo
     }
 
     public function steps(OdooScope $scope, ShopEvent $event): iterable
+    {
+        return $this->openChoices->holding(scope: $scope, domain: $this->domain(), event: $event, steps: $this->documentsOf(scope: $scope, event: $event));
+    }
+
+    private function documentsOf(OdooScope $scope, ShopEvent $event): iterable
     {
         $of = new LocalRef(type: $event->of->type, id: $event->of->id);
         $whose = $this->dues->partnerAndCompany(of: $of);

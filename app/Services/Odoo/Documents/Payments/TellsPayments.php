@@ -8,6 +8,7 @@ use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Documents\Choices\OpenChoices;
 use App\Services\Odoo\Documents\Data\TakenMoney;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\DocumentWrites;
@@ -26,6 +27,7 @@ class TellsPayments implements TellsOdoo
         private readonly WritesPaymentsDown $payments,
         private readonly DocumentWrites $writes,
         private readonly DocumentBook $book,
+        private readonly OpenChoices $openChoices,
     ) {
     }
 
@@ -40,6 +42,11 @@ class TellsPayments implements TellsOdoo
     }
 
     public function steps(OdooScope $scope, ShopEvent $event): iterable
+    {
+        return $this->openChoices->holding(scope: $scope, domain: $this->domain(), event: $event, steps: $this->documentsOf(scope: $scope, event: $event));
+    }
+
+    private function documentsOf(OdooScope $scope, ShopEvent $event): iterable
     {
         if ($event->of->type !== 'order' || !$this->writes->isOpen(name: DocumentWrites::CREATE_PAYMENT, scope: $scope)) {
             return;

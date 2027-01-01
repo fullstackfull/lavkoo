@@ -15,6 +15,7 @@ use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Documents\Choices\OpenChoices;
 use App\Services\Odoo\Documents\Data\GivenMoney;
 use App\Services\Odoo\Documents\Data\LineTax;
 use App\Services\Odoo\Documents\Data\PaidLine;
@@ -57,6 +58,7 @@ class TellsCreditNotes implements TellsOdoo
         private readonly PolicyBook $policies,
         private readonly ShopOutbox $outbox,
         private readonly NamesReferences $references,
+        private readonly OpenChoices $openChoices,
     ) {
     }
 
@@ -71,6 +73,11 @@ class TellsCreditNotes implements TellsOdoo
     }
 
     public function steps(OdooScope $scope, ShopEvent $event): iterable
+    {
+        return $this->openChoices->holding(scope: $scope, domain: $this->domain(), event: $event, steps: $this->documentsOf(scope: $scope, event: $event));
+    }
+
+    private function documentsOf(OdooScope $scope, ShopEvent $event): iterable
     {
         $orderId = EventOfAnOrder::orderOf(event: $event);
         if ($orderId === null || !$this->writes->isOpen(name: DocumentWrites::CREATE_CREDIT_NOTE, scope: $scope)) {

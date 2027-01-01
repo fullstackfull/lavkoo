@@ -21,6 +21,7 @@ What is covered, shop by shop: [coverage.md](coverage.md). Accounts and journals
 | Rows to match: invoice, notes, payments and refunds of each order, both sides | passed on the simulator |
 | A day of the tills: its tickets in one invoice, one payment for each way, a note for a ticket that came back | passed on the simulator |
 | What waits is asked again once a day, and at once when a person asks | built |
+| An event whose document waits for a decision is held by the engine and not counted as told; saving the choices tells it again at once | built, tested with ten askings, two payments of one order, and another scope |
 | The tax of every line, asked of the tax part | verified on a test Odoo 17.0, 18.0 and 19.0 |
 | Page "Documents in Odoo" (`admin.accounting.odoo.documents.index`): how many stand where, what holds them back, asking again | built |
 | Copy of an invoice: the paper Odoo printed, for who may see the page, each asking in the trail, off unless `copies` is true | passed on the simulator; the field was read by hand on a test Odoo 17.0, 18.0 and 19.0 |
@@ -136,6 +137,19 @@ Smaller ones that came up while building the answers:
 
 - As an agent, who declares the tax of the seller's goods? The receipt states none for them.
 - Money put into a wallet by hand says no reason, so it waits for a person. Fees and corrections by hand of a seller do too.
+
+## What an event is held for
+
+Each teller goes through `Choices/OpenChoices`. What can be told of an event is told; then, if something has yet to be decided, the event is held under the name `documents.<reason>`. However often an order is asked for, one event waits for each name.
+
+| Settled by | Names |
+|---|---|
+| the page of the choices, which tells the engine itself | `seller_policy_not_set`, `choice_not_made`, `account_not_set`, `no_journal`, `service_product_not_set`, `tax_not_decided` |
+| elsewhere | `no_issuer`, `shipping_product_not_set`, `customer_not_tied`, `product_not_tied`, `seller_not_tied`, `creator_not_tied` |
+
+Whoever settles one elsewhere calls `AsksAgain::choiceWasMade('documents.<reason>', $scope)`: the taxes when a rule is approved, the matching and the trade when a customer or product is tied. Until they do, it is found within a day. Any other reason holds no event: it is over when something happens, such as an invoice being posted.
+
+No page sets `issuer`, `sale_journal`, `shipping_product`, `guest_partner`, the journals of the ways of paying and those of commissions yet. That is the next piece of this part.
 
 ## Lines proposed for the lists of the guards
 

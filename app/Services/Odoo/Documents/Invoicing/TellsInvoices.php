@@ -14,6 +14,7 @@ use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Documents\Choices\OpenChoices;
 use App\Services\Odoo\Documents\Data\LineTax;
 use App\Services\Odoo\Documents\Data\PaidLine;
 use App\Services\Odoo\Documents\Data\PaidOrder;
@@ -46,6 +47,7 @@ class TellsInvoices implements TellsOdoo
         private readonly PolicyBook $policies,
         private readonly InvoiceNumberAllocator $numbers,
         private readonly ShopOutbox $outbox,
+        private readonly OpenChoices $openChoices,
     ) {
     }
 
@@ -60,6 +62,11 @@ class TellsInvoices implements TellsOdoo
     }
 
     public function steps(OdooScope $scope, ShopEvent $event): iterable
+    {
+        return $this->openChoices->holding(scope: $scope, domain: $this->domain(), event: $event, steps: $this->documentsOf(scope: $scope, event: $event));
+    }
+
+    private function documentsOf(OdooScope $scope, ShopEvent $event): iterable
     {
         if ($event->of->type !== 'order' || !$this->writes->isOpen(name: DocumentWrites::CREATE_INVOICE, scope: $scope)) {
             return;
