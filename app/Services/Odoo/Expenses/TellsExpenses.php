@@ -114,6 +114,8 @@ final readonly class TellsExpenses implements DeclaresOdooWrites, TellsOdoo
             $attachment = $this->inOdoo->paperFor(scope: $scope, paper: $paper, document: $document);
             if ($attachment !== null) {
                 yield $attachment;
+            } else {
+                $this->history->tell(expense: $expense, what: 'paper_not_found', facts: ['name' => $paper->name], by: ExpenseHistory::BY_ODOO);
             }
         }
     }

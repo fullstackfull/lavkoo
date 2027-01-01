@@ -26887,4 +26887,6 @@ return [
 	'write_the_paper_down' => 'Write the paper down',
 	'zero_takes_the_budget_away' => 'Zero takes the budget away',
 	'expense_odoo_did_not_answer' => 'Odoo did not answer. Try again in a little while.',
+	'expense_odoo_tax_does_not_come_back' => 'The chosen tax is booked in Odoo as part of the cost and does not come back. Choose a tax with an account of its own.',
+	'expense_moment_paper_not_found' => 'A paper whose file was not found was not sent',
 ];

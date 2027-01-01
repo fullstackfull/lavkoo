@@ -28,7 +28,8 @@ final class BooksInMemory implements LinkBook, NamesReferences, PolicyBook, Read
     private const CONTRACTS = [LinkBook::class, NamesReferences::class, PolicyBook::class, ReadsOdoo::class, Scopes::class, ShopOutbox::class, WritesToOdoo::class];
 
     /** @var array<string, array<int, array<string, mixed>>> */
-    public array $records = ['res.currency' => [1 => ['name' => 'SAR'], 2 => ['name' => 'KWD'], 3 => ['name' => 'USD']], 'account.move' => [], 'hr.expense' => [], 'ir.attachment' => []];
+    public array $records = ['res.currency' => [1 => ['name' => 'SAR'], 2 => ['name' => 'KWD'], 3 => ['name' => 'USD']], 'account.move' => [], 'hr.expense' => [], 'ir.attachment' => [],
+        'account.tax.repartition.line' => [1 => ['tax_id' => 9, 'document_type' => 'invoice', 'repartition_type' => 'tax', 'use_in_tax_closing' => true]]];
 
     /** @var list<ShopEvent> */
     public array $events = [];

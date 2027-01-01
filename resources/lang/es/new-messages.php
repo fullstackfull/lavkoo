@@ -23412,4 +23412,6 @@ return [
 	'write_the_paper_down' => 'Registrar el documento',
 	'zero_takes_the_budget_away' => 'Cero elimina el presupuesto',
 	'expense_odoo_did_not_answer' => 'Odoo no respondió. Inténtalo de nuevo en un momento.',
+	'expense_odoo_tax_does_not_come_back' => 'El impuesto elegido se registra en Odoo como parte del coste y no se recupera. Elige un impuesto con cuenta propia.',
+	'expense_moment_paper_not_found' => 'No se envió un documento porque no se encontró su archivo',
 ];

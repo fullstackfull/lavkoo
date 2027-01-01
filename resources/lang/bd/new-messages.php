@@ -16234,4 +16234,6 @@ return [
 	'write_the_paper_down' => 'কাগজ লিখে রাখুন',
 	'zero_takes_the_budget_away' => 'শূন্য দিলে বাজেট সরে যায়',
 	'expense_odoo_did_not_answer' => 'Odoo উত্তর দেয়নি। একটু পরে আবার চেষ্টা করুন।',
+	'expense_odoo_tax_does_not_come_back' => 'বেছে নেওয়া কর Odoo-তে খরচের অংশ হয় এবং ফেরত আসে না। নিজস্ব হিসাব আছে এমন কর বেছে নিন।',
+	'expense_moment_paper_not_found' => 'একটি কাগজ পাঠানো হয়নি, কারণ তার ফাইল পাওয়া যায়নি',
 ];

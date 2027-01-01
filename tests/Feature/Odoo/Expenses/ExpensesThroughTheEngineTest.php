@@ -100,6 +100,17 @@ class ExpensesThroughTheEngineTest extends ExpensesTestCase
         $this->assertSame(SendingState::Sent, $expense->refresh()->sending_state, $this->reasons());
     }
 
+    public function test_a_tax_that_odoo_books_as_a_cost_holds_the_bill_back(): void
+    {
+        $this->odoo->records['account.tax.repartition.line'][1]['use_in_tax_closing'] = false;
+        $expense = $this->approved();
+        app(ExpenseSending::class)->send($expense, $this->admin(self::MANAGER));
+        $this->run10Times();
+
+        $this->assertSame([SendingState::Held, 'expense_odoo_tax_does_not_come_back'], [$expense->refresh()->sending_state, $expense->sending_reason]);
+        $this->assertArrayNotHasKey('account.move', $this->odoo->records);
+    }
+
     public function test_a_right_that_was_taken_away_meanwhile_sends_and_posts_nothing(): void
     {
         $expense = $this->approved();
@@ -124,6 +135,7 @@ class ExpensesThroughTheEngineTest extends ExpensesTestCase
 
         $this->assertSame(0, $this->odoo->countCalls('action_post'));
         $this->assertSame(PostingState::NotPosted, $expense->refresh()->posting_state);
+        $this->assertSame(translate('expense_odoo_holds_another_amount'), $expense->moments()->where('what', 'held_back')->sole()->said());
     }
 
     public function test_with_the_expenses_or_the_engine_off_nothing_is_asked_of_odoo(): void
@@ -176,6 +188,8 @@ class ExpensesThroughTheEngineTest extends ExpensesTestCase
             'account.move.line' => $company + $of('char', ['name']) + $of('float', ['quantity', 'price_unit']) + $of('many2one', ['account_id']) + $of('many2many', ['tax_ids']) + $of('json', ['analytic_distribution']),
             'ir.attachment' => $company + $of('char', ['name', 'res_model', 'mimetype']) + $of('text', ['description']) + $of('binary', ['datas']) + $of('many2one_reference', ['res_id']),
         ];
+        $odoo->shapes['account.tax.repartition.line'] = $company + $of('many2one', ['tax_id']) + $of('selection', ['document_type', 'repartition_type']) + $of('boolean', ['use_in_tax_closing']);
+        $odoo->records['account.tax.repartition.line'] = [1 => ['tax_id' => 9, 'document_type' => 'invoice', 'repartition_type' => 'tax', 'use_in_tax_closing' => true, 'company_id' => 1]];
         $odoo->records['res.currency'] = [3 => ['name' => 'SAR']];
         $odoo->methods['account.move.action_post'] = static function (OdooInMemory $odoo, array $ids): bool {
             $odoo->put('account.move', ['state' => 'posted'], $ids[0]);

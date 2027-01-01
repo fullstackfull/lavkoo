@@ -16085,4 +16085,6 @@ return [
 	'write_the_paper_down' => 'कागज़ दर्ज करें',
 	'zero_takes_the_budget_away' => 'शून्य से बजट हट जाता है',
 	'expense_odoo_did_not_answer' => 'Odoo ने उत्तर नहीं दिया। थोड़ी देर बाद फिर कोशिश करें।',
+	'expense_odoo_tax_does_not_come_back' => 'चुना गया कर Odoo में लागत का हिस्सा बनता है और वापस नहीं मिलता। अपने खाते वाला कर चुनें।',
+	'expense_moment_paper_not_found' => 'एक कागज़ नहीं भेजा गया क्योंकि उसकी फ़ाइल नहीं मिली',
 ];

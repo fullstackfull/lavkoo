@@ -220,7 +220,13 @@ final readonly class ExpenseInOdoo
             return [];
         }
 
-        return [ExpenseWrite::idOf($this->setting(scope: $scope, name: 'purchase_tax')) ?? throw new ExpenseRefusedException(reason: 'expense_odoo_no_tax')];
+        $tax = ExpenseWrite::idOf($this->setting(scope: $scope, name: 'purchase_tax')) ?? throw new ExpenseRefusedException(reason: 'expense_odoo_no_tax');
+        // A tax without an account of its own is booked as part of the cost (`account_tax.py`, `use_in_tax_closing`), and would not come back.
+        $comesBack = $this->odoo->count(scope: $scope, model: 'account.tax.repartition.line', where: [
+            ['tax_id', '=', $tax], ['document_type', '=', 'invoice'], ['repartition_type', '=', 'tax'], ['use_in_tax_closing', '=', true],
+        ]) > 0;
+
+        return $comesBack ? [$tax] : throw new ExpenseRefusedException(reason: 'expense_odoo_tax_does_not_come_back');
     }
 
     /** What of the cost each analytic account bears, in percent. The part of another company is no analytic part of this one. @return array<string, float> */

@@ -213,7 +213,7 @@
                         @foreach ($expense->moments->sortByDesc('id') as $moment)
                             <x-k.moment :name="translate('expense_moment_' . $moment->what)" :icon="$marks[$moment->what] ?? 'edit'" :state="$loop->first ? 'now' : (in_array($moment->what, ['refused', 'held_back'], true) ? 'bad' : null)"
                                         :when="($names[$moment->admin_id] ?? ($moment->by_whom === 'odoo' ? 'Odoo' : translate('the_shop'))) . ', ' . dateForItsReaders($moment->created_at, 'j M Y, H:i')">
-                                @if (filled($moment->facts['reason'] ?? null))<bdi>{{ str_starts_with((string) $moment->facts['reason'], 'expense_') ? translate($moment->facts['reason']) : $moment->facts['reason'] }}</bdi>@endif
+                                @if (filled($moment->said()))<bdi>{{ $moment->said() }}</bdi>@endif
                             </x-k.moment>
                         @endforeach
                     </x-k.story>

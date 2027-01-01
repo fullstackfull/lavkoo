@@ -16,4 +16,16 @@ class ShopExpenseMoment extends Model
         'admin_id' => 'integer',
         'facts' => 'array',
     ];
+
+    /** Why it happened, in the words of a person or in ours; the name of a paper where it was about one. */
+    public function said(): ?string
+    {
+        $reason = $this->facts['reason'] ?? $this->facts['why'] ?? null;
+
+        return match (true) {
+            $reason === null => $this->facts['name'] ?? null,
+            str_starts_with((string) $reason, 'expense_') => strtr(translate($reason), (array) ($this->facts['named'] ?? [])),
+            default => (string) $reason,
+        };
+    }
 }

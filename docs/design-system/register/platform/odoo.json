@@ -1,0 +1,101 @@
+{
+    "resources/views/admin-views/odoo/expenses/contracts.blade.php": {
+        "name": "Contracts",
+        "kind": "page",
+        "windows": [
+            "k-exp-contract"
+        ],
+        "forms": [
+            "admin.odoo.expenses.contracts.store",
+            "admin.odoo.expenses.contracts.turn"
+        ],
+        "fields": 13,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/expenses/form.blade.php": {
+        "name": "Form",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.expenses.update"
+        ],
+        "fields": 34,
+        "uploads": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/expenses/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "windows": [
+            "k-exp-file"
+        ],
+        "forms": [
+            "admin.odoo.expenses.import",
+            "admin.odoo.expenses.index"
+        ],
+        "tables": 1,
+        "fields": 5,
+        "uploads": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/expenses/quick.blade.php": {
+        "name": "Quick",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.expenses.store"
+        ],
+        "fields": 8,
+        "uploads": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/expenses/report.blade.php": {
+        "name": "Report",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/expenses/settings.blade.php": {
+        "name": "Settings",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.expenses.settings.budgets.save",
+            "admin.odoo.expenses.settings.rules.add",
+            "admin.odoo.expenses.settings.rules.drop",
+            "admin.odoo.expenses.settings.save"
+        ],
+        "fields": 12,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/expenses/show.blade.php": {
+        "name": "Show",
+        "kind": "page",
+        "windows": [
+            "k-exp-between-{{ $share->id }}",
+            "k-exp-tie"
+        ],
+        "forms": [
+            "admin.odoo.expenses.cancel",
+            "admin.odoo.expenses.decide",
+            "admin.odoo.expenses.likeness",
+            "admin.odoo.expenses.papers.add",
+            "admin.odoo.expenses.pay",
+            "admin.odoo.expenses.post",
+            "admin.odoo.expenses.send",
+            "admin.odoo.expenses.shares.paper",
+            "admin.odoo.expenses.submit",
+            "admin.odoo.expenses.tie"
+        ],
+        "fields": 9,
+        "uploads": 1,
+        "old look": 0,
+        "state": "waits"
+    }
+}

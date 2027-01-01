@@ -24360,4 +24360,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'write_the_paper_down' => 'تسجيل الورقة',
 	'zero_takes_the_budget_away' => 'الصفر يلغي الميزانية',
 	'expense_odoo_did_not_answer' => 'لم يجب أودو الآن. حاول بعد قليل.',
+	'expense_odoo_tax_does_not_come_back' => 'الضريبة المختارة في أودو تُسجَّل ضمن التكلفة ولا تُسترد. اختر ضريبة لها حساب خاص.',
+	'expense_moment_paper_not_found' => 'ورقة لم نجد ملفها فلم تُرسل',
 ];
