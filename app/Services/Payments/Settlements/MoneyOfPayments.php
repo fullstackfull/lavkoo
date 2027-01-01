@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments\Settlements;
 
+use App\Enums\Payments\PaymentMethodKind;
 use App\Models\PaymentSettlementItem;
 use App\Models\PaymentSettlementProfile;
 use App\Services\OperationalCosts\Support\FxConverter;
@@ -49,7 +50,8 @@ final class MoneyOfPayments
 
         return $this->writeOnce(key: ItemKind::Collected->value . ':' . $money->attempt->id, row: fn (): array => $this->ofTheRoute($money->attempt) + [
             'kind' => ItemKind::Collected,
-            'way' => $money->way?->value,
+            'way' => $money->way?->value ?? $route->way?->kind->value,
+            'programme' => $money->programme ?? $route->way?->programme,
             'origin' => $money->origin?->value,
             'order_id' => $money->orderId,
             'provider_reference' => $money->attempt->providerReference,
@@ -72,7 +74,8 @@ final class MoneyOfPayments
         return $this->writeOnce(key: $money->kind->value . ':' . $money->key, row: fn (): array => $this->ofTheRoute($money->attempt) + [
             'kind' => $money->kind,
             'parent_id' => $parent?->id,
-            'way' => $parent?->way,
+            'way' => $parent?->way ?? $money->attempt->route->way?->kind->value,
+            'programme' => $parent?->programme ?? $money->attempt->route->way?->programme,
             'origin' => $parent?->origin,
             'order_id' => $parent?->order_id,
             'provider_reference' => $money->reference,
@@ -163,6 +166,7 @@ final class MoneyOfPayments
         return $settled + $this->inTheBooks(profile: $profile, settled: $settled, day: CarbonImmutable::instance($at)->toDateString()) + [
             'profile_id' => $profile->id,
             'expected_fee' => $charge->fee?->toStorage(),
+            'expected_share' => $charge->share?->toStorage(),
             'expected_fee_tax' => $charge->tax?->toStorage(),
             'expected_net' => $whole === null ? null : Money::of($settled['settled_amount'])->minus($whole)->toStorage(),
             'worked_out_by' => $charge->workedOutBy,
@@ -227,23 +231,59 @@ final class MoneyOfPayments
     /** @param array<string, mixed> $row */
     private function chargeOf(PaymentSettlementProfile $profile, array $row, ItemKind $kind, Money $on, CarbonInterface $at): Charge
     {
-        $charge = $this->tariffs->charge(profile: $profile, for: $kind->chargedFor(), on: $on, at: $at, way: $row['way'] ?? null, origin: $row['origin'] ?? null);
-        if ($kind !== ItemKind::GivenBack) {
-            return $charge;
-        }
+        $charge = fn (ChargedFor $for, Money $on): Charge => $this->tariffs->charge(
+            profile: $profile, for: $for, on: $on, at: $at, way: $row['way'] ?? null, origin: $row['origin'] ?? null, programme: $row['programme'] ?? null,
+        );
 
-        // Whether the first fee comes back is said by the tariff or not known. It is never taken for granted, and an unknown is written beside the figure.
-        $isBack = $this->tariffs->charge(profile: $profile, for: ChargedFor::Collection, on: $on, at: $at, way: $row['way'] ?? null, origin: $row['origin'] ?? null)->workedOutBy['is_given_back'] ?? null;
-        $parent = $isBack === true && ($row['parent_id'] ?? null) !== null ? PaymentSettlementItem::query()->find($row['parent_id']) : null;
-        if ($charge->whole() === null || $parent?->expected_fee === null || $parent->expected_fee_tax === null) {
-            return new Charge(fee: $charge->fee, tax: $charge->tax, workedOutBy: $charge->workedOutBy + ['first_fee_comes_back' => $isBack]);
+        return match ($kind) {
+            ItemKind::Collected => $this->withTheInstalments(fee: $charge(ChargedFor::Collection, $on), share: $charge(ChargedFor::Instalments, $on), way: $row['way'] ?? null),
+            ItemKind::GivenBack => $this->withWhatComesBack(fee: $charge(ChargedFor::Refund, $on), row: $row, on: $on, charge: $charge, currency: $profile->settled_currency),
+            ItemKind::Disputed => $charge(ChargedFor::Dispute, $on),
+        };
+    }
+
+    /**
+     * A share of the shop in the instalments is added where the rules name one. Where they name none, a fee written for this way or lender is the whole price;
+     * the general fee alone is not taken for it, because what the instalments cost is then not known.
+     */
+    private function withTheInstalments(Charge $fee, Charge $share, ?string $way): Charge
+    {
+        $isByInstalments = in_array($way, [PaymentMethodKind::BANK_INSTALMENTS->value, PaymentMethodKind::PAY_LATER->value], true);
+
+        return match (true) {
+            !$isByInstalments => $fee,
+            isset($share->workedOutBy['tariff']) => $fee->plus($share),
+            $fee->workedOutBy['names_the_way'] ?? false => $fee,
+            default => new Charge(fee: null, tax: null, workedOutBy: ['general_fee' => $fee->workedOutBy] + $share->workedOutBy),
+        };
+    }
+
+    /**
+     * Whether the first fee, or the share in the instalments, comes back is said by the tariff or not known. It is never taken for granted, and an unknown is
+     * written beside the figure.
+     *
+     * @param array<string, mixed> $row
+     * @param callable(ChargedFor, Money): Charge $charge
+     */
+    private function withWhatComesBack(Charge $fee, array $row, Money $on, callable $charge, string $currency): Charge
+    {
+        $parent = ($row['parent_id'] ?? null) === null ? null : PaymentSettlementItem::query()->find($row['parent_id']);
+        $first = Money::of($parent?->settled_amount ?? '0');
+        $before = ['fee' => $charge(ChargedFor::Collection, $first)] + ($parent?->expected_share === null ? [] : ['share' => $charge(ChargedFor::Instalments, $first)]);
+        $isBack = array_map(static fn (Charge $one): ?bool => $one->workedOutBy['is_given_back'] ?? null, $before);
+        $said = ['first_fee_comes_back' => $isBack['fee']] + (array_key_exists('share', $isBack) ? ['share_comes_back' => $isBack['share']] : []);
+        $comes = array_filter($before, static fn (Charge $one, string $name): bool => $isBack[$name] === true && $one->whole() !== null, ARRAY_FILTER_USE_BOTH);
+        if ($fee->whole() === null || $comes === [] || $parent?->expected_fee === null || $parent->expected_fee_tax === null) {
+            return new Charge(fee: $fee->fee, tax: $fee->tax, workedOutBy: $fee->workedOutBy + $said);
         }
-        $share = fn (string $whole): Money => $this->rounded->in(Money::of($whole)->times($on->abs())->dividedBy($parent->settled_amount), $profile->settled_currency);
+        $part = fn (Money $whole): Money => $this->rounded->in($whole->times($on->abs())->dividedBy($first), $currency);
+        $back = Money::sum(array_map(static fn (Charge $one): string => $part($one->fee)->toStorage(), $comes));
 
         return new Charge(
-            fee: $charge->fee->minus($share($parent->expected_fee)),
-            tax: $charge->tax->minus($share($parent->expected_fee_tax)),
-            workedOutBy: $charge->workedOutBy + ['first_fee_comes_back' => true, 'given_back' => $share($parent->expected_fee)->toStorage()],
+            fee: $fee->fee->minus($back),
+            tax: $fee->tax->minus(Money::sum(array_map(static fn (Charge $one): string => $part($one->tax)->toStorage(), $comes))),
+            workedOutBy: $fee->workedOutBy + $said + ['given_back' => $back->toStorage()],
+            share: isset($comes['share']) ? $part($comes['share']->fee)->negated() : null,
         );
     }
 }

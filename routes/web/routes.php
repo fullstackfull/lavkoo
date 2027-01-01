@@ -27,6 +27,7 @@ use App\Http\Controllers\Payment_Methods\RazorPayController;
 use App\Http\Controllers\Payment_Methods\SenangPayController;
 use App\Http\Controllers\Payment_Methods\SslCommerzPaymentController;
 use App\Http\Controllers\Payment_Methods\StripePaymentController;
+use App\Http\Controllers\Web\PayPlanController;
 use App\Http\Controllers\Web\GuestOrderController;
 use App\Http\Controllers\Web\SecondLookController;
 use App\Http\Controllers\Web\OpenCustomerMessageController;
@@ -439,6 +440,12 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
             Route::post('store', 'contact_store')->name('store')->middleware('throttle:10,1,contact');
         });
     });
+});
+
+// What may be paid later under a price. It is asked beside the page and only where a shop shows it.
+Route::prefix('pay-plans')->name('pay-plans.')->controller(PayPlanController::class)->middleware(['storefront.available', 'throttle:120,1,pay-plans'])->group(function () {
+    Route::get('product/{product}', 'product')->whereNumber('product')->name('product');
+    Route::post('basket', 'basket')->name('basket');
 });
 
 Route::group(['prefix' => 'cart', 'as' => 'cart.', 'namespace' => 'Web'], function () {

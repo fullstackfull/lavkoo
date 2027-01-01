@@ -5,9 +5,12 @@ namespace Tests\Feature\PaymentEngine\Doors;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Models\PaymentRequest;
+use App\Services\Payments\Doors\Shown\PageOfAPayment;
+use App\Services\Payments\Doors\Shown\WhatTheAttemptKeeps;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Contracts\RoutesPayments;
+use App\Services\Payments\Engine\Data\ShownToPay;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\PublicAnswers\WholeShop;
 
@@ -63,6 +66,23 @@ class TheWaysToPayAreDrawnTest extends DrawnPaymentPageTestCase
         $this->assertSame([], $this->waysOn($page));
         $this->assertSame([], $this->footOf($page));
         $this->assertStringContainsString(e(translate('payment_methods_are_not_available_at_this_time.')), $page);
+    }
+
+    public function test_a_payment_outside_the_shop_is_found_again_beside_the_basket_and_beside_the_orders(): void
+    {
+        $this->engine->offers('EG', 'stripe');
+        $payment = PaymentRequest::query()->create([
+            'payer_id' => WholeShop::CUSTOMER_ID, 'payment_amount' => 250, 'currency_code' => 'EGP', 'payment_method' => 'stripe', 'is_paid' => 0,
+            'attribute' => 'order', 'additional_data' => json_encode(['is_guest' => 0]),
+        ]);
+        $this->engine->holds($payment->id, PaymentState::WAITING, kept: WhatTheAttemptKeeps::toKeep(new ShownToPay(as: ShownToPay::CODE, text: '9204117736')));
+        $itsPage = PageOfAPayment::addressOf($this->engine->ofPayment($payment->id));
+
+        foreach ([$this->payingIn('EG', 'sa'), $this->get(route('account-oder'))->assertOk()->getContent()] as $page) {
+            $this->assertStringContainsString('href="' . $itsPage . '"', $page);
+            $this->assertStringContainsString(translate('a_payment_of_yours_is_waiting'), $page);
+        }
+        $this->get(route('payment-waiting', ['payment' => $payment->id]))->assertRedirect($itsPage);
     }
 
     public function test_an_undecided_payment_is_drawn_as_waiting(): void

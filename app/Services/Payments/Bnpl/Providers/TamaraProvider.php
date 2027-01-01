@@ -13,6 +13,7 @@ use App\Services\Payments\Bnpl\BnplPaymentIntent;
 use App\Services\Payments\Bnpl\BnplProvider;
 use App\Services\Payments\Bnpl\BnplProviderOutcome;
 use App\Services\Payments\Bnpl\BnplPurchaseLine;
+use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Payments\GatewayAnswer;
@@ -51,6 +52,8 @@ final readonly class TamaraProvider implements BnplProvider
     /** Tamara takes no capture without the name of a courier, and the money of an order is not taken by whoever knows which one carries it. */
     private const COURIER_NOT_NAMED = 'N/A';
 
+    private const ORDER_NOBODY_MADE = 'a-look-at-the-connection';
+
     /** How far Tamara's clock and this one may differ on whether a signature is still in force. */
     private const SECONDS_BETWEEN_CLOCKS = 60;
 
@@ -69,8 +72,25 @@ final readonly class TamaraProvider implements BnplProvider
 
     public function through(PaymentGatewayAccount $account): self
     {
-        $token = $this->secrets->read($account, 'api_key');
-        $host = self::HOSTS[(string) $account->environment] ?? null;
+        return $this->speaking(
+            host: self::HOSTS[(string) $account->environment] ?? null,
+            token: $this->secrets->read($account, 'api_key'),
+            notificationSecret: $this->secrets->webhookSecret($account),
+        );
+    }
+
+    /** For an account the engine opened, in its own environment. */
+    public function speakingFor(AccountInUse $account): self
+    {
+        return $this->speaking(
+            host: self::HOSTS[$account->environment] ?? null,
+            token: $account->secret('api_key'),
+            notificationSecret: $account->secret(GatewayAccountSecrets::WEBHOOK_SECRET),
+        );
+    }
+
+    private function speaking(?string $host, #[SensitiveParameter] ?string $token, #[SensitiveParameter] ?string $notificationSecret): self
+    {
         if ($token === null || $host === null) {
             throw ProviderUnavailable::accountCannotBeUsed(self::GATEWAY);
         }
@@ -79,8 +99,14 @@ final readonly class TamaraProvider implements BnplProvider
             secrets: $this->secrets,
             pages: $this->pages,
             connection: new ProviderConnection(provider: self::GATEWAY, host: $host, credential: $token),
-            notificationSecret: $this->secrets->webhookSecret($account),
+            notificationSecret: $notificationSecret,
         );
+    }
+
+    /** What its server answers to this token, asked for an order nobody made. Null where it did not answer. */
+    public function statusForTheseKeys(): ?int
+    {
+        return $this->line()->statusOf('merchants/orders/reference-id/' . self::ORDER_NOBODY_MADE);
     }
 
     public function start(BnplPaymentIntent $intent, string $externalIdentifier): BnplProviderOutcome
@@ -208,7 +234,7 @@ final readonly class TamaraProvider implements BnplProvider
             'order_reference_id' => $externalIdentifier,
             'order_number' => $externalIdentifier,
             'description' => "Order {$externalIdentifier}",
-            'country_code' => $intent->storefrontCountry,
+            'country_code' => $intent->orderCountry ?? $intent->storefrontCountry,
             'locale' => AppLanguageCode::of(app()->getLocale()) === 'ar' ? 'ar_SA' : 'en_US',
             'total_amount' => $this->money($intent->amount, $intent->currency),
             'tax_amount' => $this->money((string) $taxOnTop, $intent->currency),
@@ -216,12 +242,12 @@ final readonly class TamaraProvider implements BnplProvider
             'discount' => ['name' => 'Discount', 'amount' => $this->money($besides['discount'], $intent->currency)],
             'items' => array_map(fn (BnplPurchaseLine $line): array => $this->itemOf($line, $intent->currency), $intent->purchase->lines),
             'consumer' => $this->nameOf($customer) + array_filter(['phone_number' => $customer->phone, 'email' => $customer->email]),
-            ...($address === null ? [] : ['shipping_address' => $this->addressFor($address, $customer, $intent->storefrontCountry)]),
+            ...($address === null ? [] : ['shipping_address' => $this->addressFor($address, $customer, $intent->orderCountry ?? $intent->storefrontCountry)]),
             'merchant_url' => [
                 'success' => $page,
                 'failure' => $page,
                 'cancel' => $page,
-                'notification' => route('payments.bnpl.notification', ['provider' => self::GATEWAY]),
+                'notification' => $intent->notifyAt ?? route('payments.bnpl.notification', ['provider' => self::GATEWAY]),
             ],
             'platform' => (string) config('app.name'),
             'is_mobile' => $intent->isMadeInTheApp,

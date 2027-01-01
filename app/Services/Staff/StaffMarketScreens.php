@@ -15,14 +15,17 @@ use App\Http\Controllers\Admin\POS\CartController;
 use App\Http\Controllers\Admin\POS\POSController;
 use App\Http\Controllers\Admin\POS\POSOrderController;
 use App\Http\Controllers\Admin\Payments\CollectionPaperController;
+use App\Http\Controllers\Admin\Payments\ContractController;
 use App\Http\Controllers\Admin\Payments\GatewayController;
 use App\Http\Controllers\Admin\Payments\GatewayListController;
 use App\Http\Controllers\Admin\Payments\GatewayMoveController;
 use App\Http\Controllers\Admin\Payments\GatewayPlacesController;
 use App\Http\Controllers\Admin\Payments\MerchantAccountController;
 use App\Http\Controllers\Admin\Payments\PaymentPreviewController;
+use App\Http\Controllers\Admin\Payments\ProvedCountryController;
 use App\Http\Controllers\Admin\Payments\SettingsDraftController;
 use App\Http\Controllers\Admin\Payments\SettingsHistoryController;
+use App\Http\Controllers\Admin\Payments\UnansweredPaymentController;
 use App\Http\Controllers\Admin\Product\BrandController;
 use App\Http\Controllers\Admin\Product\ProductController;
 use App\Http\Controllers\Admin\Product\ReviewController;
@@ -277,7 +280,7 @@ final class StaffMarketScreens
         return match ($controller) {
             NotificationAccountController::class, ApprovalController::class,
             GatewayListController::class, GatewayController::class, MerchantAccountController::class, GatewayPlacesController::class,
-            CollectionPaperController::class, GatewayMoveController::class, PaymentPreviewController::class, SettingsDraftController::class, SettingsHistoryController::class => true,
+            UnansweredPaymentController::class, CollectionPaperController::class, ContractController::class, ProvedCountryController::class, GatewayMoveController::class, PaymentPreviewController::class, SettingsDraftController::class, SettingsHistoryController::class => true,
             CampaignController::class => app(CampaignMarkets::class)->applies(),
             // A new deal or banner runs in the markets of its form, which are narrowed to the employee's own, and in none that is not theirs.
             FlashDealController::class, FeaturedDealController::class, BannerController::class => in_array($action, ['getAddView', 'add'], true)

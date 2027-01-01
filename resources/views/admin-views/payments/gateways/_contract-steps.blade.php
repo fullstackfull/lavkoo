@@ -1,0 +1,1 @@
+<x-k.steps class="k-contract__steps" :at="$at" :items="[translate('who_and_where'), translate('number_and_keys'), translate('what_it_allows'), translate('test_if_it_fits'), translate('how_it_stands')]" />

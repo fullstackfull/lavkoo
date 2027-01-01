@@ -44,6 +44,8 @@ class APaymentThroughZiinaTest extends TestCase
         $described = $this->connector->describe();
         $this->assertSame('ziina', $described->key);
         $this->assertSame(['places' => 3, 'step' => 10], $described->currencies['KWD']);
+        $this->assertSame(['places' => 2, 'step' => 1, 'least' => '2.00'], $described->currencies['AED']);
+        $this->assertSame(['AED'], array_keys(array_column(array_map(static fn (string $code): array => ['code' => $code, ...$described->currencies[$code]], array_keys($described->currencies)), 'least', 'code')), 'Ziina states a least for no other currency.');
         $this->assertSame([], array_intersect(['EGP', 'SYP', 'IQD'], array_keys($described->currencies)));
 
         foreach ([PaymentCapability::FIND_BY_OUR_REFERENCE, PaymentCapability::CAPTURE, PaymentCapability::CANCEL, PaymentCapability::DISPUTE, PaymentCapability::STATEMENT] as $undocumented) {

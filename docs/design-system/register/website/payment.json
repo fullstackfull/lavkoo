@@ -58,6 +58,16 @@
         "state": "composed",
         "composed": "The way from our door to senangPay with what is paid there; without its keys the page says so and leads back to the other ways to pay"
     },
+    "resources/views/payment/shown.blade.php": {
+        "name": "Shown",
+        "kind": "page",
+        "forms": [
+            "payments.attempt.instead"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "waits"
+    },
     "resources/views/payment/stripe.blade.php": {
         "name": "Payment: stripe",
         "kind": "page",

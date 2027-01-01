@@ -11,6 +11,7 @@ use App\Services\Payments\Panel\Data\PublishedSettings;
 use App\Services\Payments\Panel\Data\SettingChange;
 use App\Services\Payments\Panel\Data\SettingsContent;
 use App\Services\Payments\Panel\Data\SettingsRefusal;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -47,7 +48,8 @@ final class SettingsDesk
             return new DraftOnTheDesk(content: $inForce->content, base: $inForce->content, inForce: $inForce, basedOn: $inForce->version, isBegun: false, changes: []);
         }
 
-        $content = SettingsContent::fromArray($kept->content);
+        // One begun before there were ways says nothing of them.
+        $content = SettingsContent::fromArray($kept->content + Arr::only($base->toArray(), [SettingsContent::WAYS, SettingsContent::PLACES]));
 
         return new DraftOnTheDesk(
             content: $content,
@@ -213,7 +215,7 @@ final class SettingsDesk
     private function onlyTheMarkets(array $markets, SettingsContent $of, SettingsContent $on): SettingsContent
     {
         $content = $on->toArray();
-        foreach ([SettingsContent::ASSIGNMENTS, SettingsContent::OFFERS] as $section) {
+        foreach ([SettingsContent::ASSIGNMENTS, SettingsContent::OFFERS, SettingsContent::WAYS, SettingsContent::PLACES] as $section) {
             $isTheirs = static fn (array $row): bool => in_array($row['market'], $markets, true);
             $content[$section] = array_filter($of->toArray()[$section], $isTheirs) + array_filter($content[$section], static fn (array $row): bool => !$isTheirs($row));
         }
