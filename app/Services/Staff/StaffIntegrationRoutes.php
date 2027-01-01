@@ -5,6 +5,8 @@ namespace App\Services\Staff;
 use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
 use App\Http\Controllers\Admin\Fulfillment\LiveVerificationController;
 use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
+use App\Http\Controllers\Admin\Fulfillment\OtoAccountController;
+use App\Http\Controllers\Admin\Fulfillment\OtoParcelController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Accounting\OdooConnectionController;
@@ -184,6 +186,32 @@ final class StaffIntegrationRoutes
             'action' => ['fulfillment.route:id'],
             'label' => ['fulfillment.route:id'],
             'logs' => ['unavailable'],
+        ],
+        // OTO. An account of it can serve several countries and companies at once, so its settings are nobody's who is restricted to some; a parcel is of
+        // one order, like every other shipment.
+        OtoAccountController::class => [
+            'index' => ['unavailable'],
+            'store' => ['unavailable'],
+            'show' => ['unavailable'],
+            'update' => ['unavailable'],
+            'check' => ['unavailable'],
+            'readPlaces' => ['unavailable'],
+            'savePlaces' => ['unavailable'],
+            'readCities' => ['unavailable'],
+            'addRule' => ['unavailable'],
+            'removeRule' => ['unavailable'],
+            'saveGoods' => ['unavailable'],
+            'labels' => ['unavailable'],
+        ],
+        OtoParcelController::class => [
+            'prepare' => ['order.route:order'],
+            'preview' => ['order.route:order'],
+            'make' => ['order.route:order'],
+            'acceptPrice' => ['fulfillment.route:id'],
+            'offers' => ['fulfillment.route:id'],
+            'bookAgain' => ['fulfillment.route:id'],
+            'bringBack' => ['fulfillment.route:id'],
+            'returnNotMade' => ['fulfillment.route:id'],
         ],
         // The read-only checks run against a fulfilment provider, and the evidence file they leave: both are about ONE account, and the
         // file names the orders the checks tried, which are that account's (G-10, G-16; g:342).

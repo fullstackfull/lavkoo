@@ -25,6 +25,8 @@ final readonly class OtoParcelRequest
         public ?string $customsCurrency = null,
         public ?int $replaces = null,
         public ?int $madeBy = null,
+        /** What the person saw for the chosen offer. A dearer one is shown again and not taken. */
+        public ?float $seenPrice = null,
     ) {
     }
 }

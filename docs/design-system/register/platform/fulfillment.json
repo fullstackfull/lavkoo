@@ -5,6 +5,9 @@
         "address": "/admin/fulfillment-providers/fulfillments/2",
         "seen by": "the head office",
         "windows": [
+            "'oto-not-made-' . $return->id",
+            "oto-book-again",
+            "oto-return",
             "shipment-not-created",
             "shipment-redispatch",
             "shipment-release"
@@ -14,7 +17,7 @@
             "admin.fulfillment-providers.fulfillments.label",
             "to its own address"
         ],
-        "fields": 6,
+        "fields": 9,
         "old look": 0,
         "state": "composed",
         "composed": "One parcel standing on a road drawn from the shop to the door, with the day of every stop it has passed and the branch where it was cancelled or came back; beside its state the next deed, under it its goods with their pictures and sum, its papers, one story of ours and theirs, the steps by hand."
@@ -73,6 +76,120 @@
         "old look": 0,
         "state": "composed",
         "composed": "Rings apart, what is missing, and the one command that joins them."
+    },
+    "resources/views/admin-views/fulfillment/oto/_carriers.blade.php": {
+        "name": "Carriers",
+        "kind": "answer",
+        "forms": [
+            "admin.fulfillment-providers.oto.goods.save",
+            "admin.fulfillment-providers.oto.rules.add",
+            "admin.fulfillment-providers.oto.rules.remove"
+        ],
+        "tables": 1,
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rules as a folding table, a sheet that adds one, and the limits by kind of goods"
+    },
+    "resources/views/admin-views/fulfillment/oto/_cities.blade.php": {
+        "name": "Cities",
+        "kind": "answer",
+        "forms": [
+            "admin.fulfillment-providers.oto.cities.read",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A search over the cities read, with delivery and collection told apart by badges"
+    },
+    "resources/views/admin-views/fulfillment/oto/_connection.blade.php": {
+        "name": "Connection",
+        "kind": "answer",
+        "windows": [
+            "oto-account"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.oto.check",
+            "admin.fulfillment-providers.oto.update"
+        ],
+        "fields": 14,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The state on the night pane with its one button, the settings as one sheet, abilities and message addresses beside it"
+    },
+    "resources/views/admin-views/fulfillment/oto/_events.blade.php": {
+        "name": "Events",
+        "kind": "answer",
+        "tables": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The messages of OTO and the questions put to it, in words and not in codes"
+    },
+    "resources/views/admin-views/fulfillment/oto/_labels.blade.php": {
+        "name": "Labels",
+        "kind": "answer",
+        "forms": [
+            "admin.fulfillment-providers.oto.labels"
+        ],
+        "tables": 2,
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Booked parcels to tick for their labels, and the returns below"
+    },
+    "resources/views/admin-views/fulfillment/oto/_places.blade.php": {
+        "name": "Places",
+        "kind": "answer",
+        "forms": [
+            "admin.fulfillment-providers.oto.places.read",
+            "admin.fulfillment-providers.oto.places.save"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One part of a sheet for each warehouse: whether it sends, which of ours it is, how goods leave"
+    },
+    "resources/views/admin-views/fulfillment/oto/account.blade.php": {
+        "name": "Account",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One account under six tabs of one look"
+    },
+    "resources/views/admin-views/fulfillment/oto/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "windows": [
+            "oto-open"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.oto.store"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What waits for a hand first, then a harbour card for each account, and the sheet that adds one"
+    },
+    "resources/views/admin-views/fulfillment/oto/labels.blade.php": {
+        "name": "Labels",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One row and one button for each label"
+    },
+    "resources/views/admin-views/fulfillment/oto/prepare.blade.php": {
+        "name": "Prepare",
+        "kind": "page",
+        "forms": [
+            "admin.fulfillment-providers.oto.parcels.preview"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The parcel as a sheet, and beside it what will be sent and the offers to choose from"
     },
     "resources/views/admin-views/fulfillment/provider.blade.php": {
         "name": "Fulfillment: provider",
