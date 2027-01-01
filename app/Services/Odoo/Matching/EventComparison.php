@@ -27,9 +27,9 @@ class EventComparison
 
     /** What two documents have to say alike before an amount means anything. No limit of rounding covers any of them. */
     private const IDENTITY = ['company', 'party', 'document'];
-    private const MONEY_PARTS = ['net', 'discount', 'shipping', 'fee', 'withheld'];
-    private const QUANTITIES = ['quantity', 'delivered', 'returned'];
-    private const TAXES = ['tax', 'fee_tax'];
+    public const MONEY_PARTS = ['net', 'discount', 'shipping', 'fee', 'withheld'];
+    public const QUANTITIES = ['quantity', 'delivered', 'returned'];
+    public const TAXES = ['tax', 'fee_tax'];
 
     /** The worst first. */
     private const SEVERITY = [

@@ -101,6 +101,11 @@ class AMonthIsFrozenTest extends MatchingTestCase
         $this->assertSame(['729.500000', '700.000000', '29.500000'], [$closing->bridge['books'], $closing->bridge['explained'], $closing->bridge['unexplained']]);
         $this->assertSame([BridgeLine::ESTIMATE, BridgeLine::TIMING], array_column($closing->bridge['lines'], 'cause'));
         $this->assertSame('2027-03-01', app(ClosedMonths::class)->firstOpenDay($this->riyadh, '2027-02-10'));
+        $this->assertFalse($closing->booksAreLocked(), 'a lock until the end of February leaves March open');
+        foreach ([['fiscalyear_lock_date', '2027-03-31', true], ['hard_lock_date', '2027-04-30', true], ['fiscalyear_lock_date', '2027-03-30', false], ['tax_lock_date', '2027-12-31', false], ['period_lock_date', '2027-12-31', false]] as [$lock, $day, $isLocked]) {
+            $closing->books = ['locks' => [$lock => $day]] + $closing->books;
+            $this->assertSame($isLocked, $closing->booksAreLocked(), "$lock $day");
+        }
     }
 
     public function testWithoutOdooThereIsNoProfitOfTheBooksAndNoRest(): void

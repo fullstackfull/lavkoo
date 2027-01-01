@@ -9,10 +9,11 @@ use App\Services\Odoo\Contracts\GivesRowsToMatch;
 use App\Services\Odoo\Contracts\Scopes;
 use App\Services\Odoo\Data\MatchingPeriod;
 use App\Services\Odoo\Data\OdooScope;
-use App\Services\Storefront\LegalEntityRegistry;
-use App\Services\Storefront\StorefrontResolver;
 use App\Services\Staff\StaffCompanyScope;
 use App\Services\Staff\StaffCountryScope;
+use App\Services\Storefront\LegalEntityRegistry;
+use App\Services\Storefront\StorefrontChoice;
+use App\Services\Storefront\StorefrontResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Schema;
@@ -63,10 +64,16 @@ class MatchingScopes
         return $this->all()[$id] ?? ($this->app->bound(Scopes::class) ? $this->app->make(Scopes::class)->byId($id) : null);
     }
 
-    /** @return array<int, OdooScope> those the signed-in employee may see: all of them where nobody narrows them */
+    /** @return array<int, OdooScope> those the signed-in employee may see, with the ones that were closed after they had been compared */
     public function visible(): array
     {
-        return array_filter($this->all(), $this->maySee(...));
+        $known = $this->all();
+        foreach (self::isMigrated() ? MatchingSetting::query()->whereNotIn('odoo_scope_id', array_keys($known))->pluck('odoo_scope_id') : [] as $closed) {
+            $known[(int) $closed] = $this->byId((int) $closed);
+        }
+        ksort($known);
+
+        return array_filter($known, fn (?OdooScope $scope): bool => $scope !== null && $this->maySee($scope));
     }
 
     /**
@@ -169,7 +176,7 @@ class MatchingScopes
     public function nameOf(OdooScope $scope): string
     {
         $company = $scope->legalEntityId === null ? null : $this->entities->byId($scope->legalEntityId);
-        $market = $scope->storefrontCountry === '' ? '' : (string) (config('gcc.storefronts.countries')[$scope->storefrontCountry]['name'] ?? $scope->storefrontCountry);
+        $market = $scope->storefrontCountry === '' ? '' : StorefrontChoice::nameOf(country: $scope->storefrontCountry);
 
         return sideBySide(array_unique([(string) ($company?->trade_name ?: $company?->legal_name), $market, $scope->channel])) ?: '#' . $scope->companyId;
     }

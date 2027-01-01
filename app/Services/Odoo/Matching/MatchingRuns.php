@@ -13,6 +13,7 @@ use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\MatchingPeriod;
 use App\Services\Odoo\Data\MatchingRow;
 use App\Services\Odoo\Data\OdooScope;
+use App\Services\Odoo\Engine\OdooStoppedHere;
 use App\Services\Odoo\Matching\Contracts\SaysHowFarItRead;
 use App\Services\Odoo\Matching\Data\SideRead;
 use App\Services\Odoo\Matching\Data\Verdict;
@@ -130,8 +131,9 @@ class MatchingRuns
             $reads = $this->reads($scope, $source, $wide, $events);
         } catch (Throwable $broken) {
             // What did come may be half of it, so nothing is compared and nothing that was known is changed.
-            report($broken);
-            $this->keepReads($run, $source, array_map(static fn (string $side): SideRead => new SideRead(side: $side, state: ReadState::NotToTheEnd, reason: class_basename($broken)), $source->needsSides()), []);
+            $isHeld = $broken instanceof OdooStoppedHere;
+            $isHeld || report($broken);
+            $this->keepReads($run, $source, array_map(static fn (string $side): SideRead => new SideRead(side: $side, state: ReadState::NotToTheEnd, reason: mb_substr($isHeld ? $broken->reason : class_basename($broken), 0, 80)), $source->needsSides()), []);
 
             return ['is_whole' => false] + $this->countOf($scope, $source->kind(), $period);
         }

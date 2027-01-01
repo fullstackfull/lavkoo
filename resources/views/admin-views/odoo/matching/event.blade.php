@@ -44,7 +44,15 @@
                         @foreach ($records as $number => $record)
                             <li>
                                 <div><small>{{ \App\Services\Odoo\Matching\MatchingWords::of(group: 'side', code: $record['side']) }}@unless ($record['final']) ({{ translate('odoo_matching_not_final') }})@endunless</small><b><bdi>{{ $record['reference'] }}</bdi></b><small>{{ dateForItsReaders(\Illuminate\Support\Carbon::parse($record['on']), 'j M Y') }}</small></div>
-                                <strong>@include('admin-views.odoo.matching._amount', ['amount' => $record['amount'], 'currency' => $record['currency']])</strong>
+                                <strong>
+                                    @include('admin-views.odoo.matching._amount', ['amount' => $record['amount'], 'currency' => $record['currency']])
+                                    @foreach (array_intersect_key($record['figures'] ?? [], array_flip([...\App\Services\Odoo\Matching\EventComparison::MONEY_PARTS, ...\App\Services\Odoo\Matching\EventComparison::TAXES])) as $figure => $value)
+                                        <small>{{ \App\Services\Odoo\Matching\MatchingWords::of(group: 'figure', code: $figure) }}: @include('admin-views.odoo.matching._amount', ['amount' => $value, 'currency' => $record['currency']])</small>
+                                    @endforeach
+                                    @foreach (array_intersect_key($record['figures'] ?? [], array_flip(\App\Services\Odoo\Matching\EventComparison::QUANTITIES)) as $figure => $value)
+                                        <small>{{ \App\Services\Odoo\Matching\MatchingWords::of(group: 'figure', code: $figure) }}: <bdi class="k-num">{{ rtrim(rtrim(\App\Services\OperationalCosts\Support\Money::of($value)->toStorage(), '0'), '.') }}</bdi></small>
+                                    @endforeach
+                                </strong>
                                 <nav>
                                     @if ($record['here'])<a href="{{ $record['here'] }}">{{ translate('odoo_matching_open_here') }}</a>@endif
                                     @if ($record['there'])<a href="{{ $record['there'] }}" target="_blank" rel="noopener">{{ translate('odoo_matching_open_in_odoo') }} <x-k.icon name="external" :size="13" /></a>@endif

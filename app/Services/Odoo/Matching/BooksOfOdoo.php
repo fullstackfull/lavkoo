@@ -7,6 +7,7 @@ use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Data\MatchingPeriod;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRef;
+use App\Services\Odoo\Engine\OdooStoppedHere;
 use Illuminate\Contracts\Foundation\Application;
 use Throwable;
 
@@ -17,6 +18,8 @@ class BooksOfOdoo
     private const LOCKS = ['period_lock_date', 'fiscalyear_lock_date', 'tax_lock_date', 'sale_lock_date', 'purchase_lock_date', 'hard_lock_date'];
     /** The `account_type` of the accounts of profit and loss; the last came with Odoo 19, and an unknown one finds nothing in an older one. */
     private const PROFIT_AND_LOSS = ['income', 'income_other', 'expense', 'expense_depreciation', 'expense_direct_cost', 'expense_other'];
+
+    private const NOBODY_IS_THERE = ['engine_off', 'scope_unknown', 'connection_unknown'];
 
     public function __construct(private readonly Application $app)
     {
@@ -37,6 +40,8 @@ class BooksOfOdoo
             foreach ($odoo->all($scope, 'account.move.line', [['parent_state', '=', 'posted'], ['date', '>=', $period->from], ['date', '<=', $period->until], ['account_id.account_type', 'in', self::PROFIT_AND_LOSS]], ['balance']) as $line) {
                 $sum = $sum->plus((string) $line->values['balance']);
             }
+        } catch (OdooStoppedHere $stopped) {
+            return ['state' => in_array($stopped->reason, self::NOBODY_IS_THERE, true) ? 'not_connected' : 'not_read'] + $nothing;
         } catch (Throwable $broken) {
             report($broken);
 

@@ -26,9 +26,9 @@
                 <p>{{ translate('odoo_matching_frozen_with_all_that_was_known_until') }} {{ dateForItsReaders($closing->cut_at, 'j M Y, g:i A') }}</p>
             </section>
             <section class="k-pane" aria-labelledby="k-books">
-                <x-k.icon :name="($books['locks'] ?? []) === [] ? 'unlock' : 'lock'" :size="26" />
+                <x-k.icon :name="!$closing->booksAreLocked() ? 'unlock' : 'lock'" :size="26" />
                 <h2 id="k-books">{{ translate('odoo_matching_the_books_in_odoo') }}</h2>
-                <strong>{{ $books['state'] !== 'read' ? \App\Services\Odoo\Matching\MatchingWords::of(group: 'books', code: $books['state']) : (($books['locks'] ?? []) === [] ? translate('odoo_matching_books_are_not_locked') : translate('odoo_matching_books_are_locked')) }}</strong>
+                <strong>{{ $books['state'] !== 'read' ? \App\Services\Odoo\Matching\MatchingWords::of(group: 'books', code: $books['state']) : (!$closing->booksAreLocked() ? translate('odoo_matching_books_are_not_locked') : translate('odoo_matching_books_are_locked')) }}</strong>
                 @foreach ($books['locks'] ?? [] as $lock => $day)<p>{{ \App\Services\Odoo\Matching\MatchingWords::of(group: 'lock', code: $lock) }}: {{ dateForItsReaders(\Illuminate\Support\Carbon::parse($day), 'j M Y') }}</p>@endforeach
                 <p>{{ translate('odoo_matching_the_two_are_closed_apart') }}</p>
             </section>

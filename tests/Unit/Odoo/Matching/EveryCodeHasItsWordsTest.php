@@ -9,6 +9,7 @@ use App\Enums\Odoo\Matching\ProposalState;
 use App\Enums\Odoo\Matching\ReadState;
 use App\Enums\Odoo\MatchState;
 use App\Services\Odoo\Matching\CaseBook;
+use App\Services\Odoo\Matching\EventComparison;
 use App\Services\Odoo\Matching\MatchingBoard;
 use App\Services\Odoo\Matching\MatchingScopes;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -55,7 +56,7 @@ class EveryCodeHasItsWordsTest extends TestCase
             'asked' => $values(ProposalKind::cases()), 'answer' => $values(ProposalState::cases()), 'why' => CaseBook::REASONS, 'shown' => MatchingBoard::SHOWN, 'order' => MatchingBoard::ORDERS, 'switch' => MatchingScopes::SWITCHES,
             'step' => [...array_map(static fn (string $kind): string => "asked_$kind", $values(ProposalKind::cases())), ...array_map(static fn (ProposalState $state): string => "answered_{$state->value}", array_filter(ProposalState::cases(), static fn (ProposalState $state): bool => $state !== ProposalState::Asked)), 'opened', 'settled', 'opened_again', 'moved', 'cannot_be_seen', 'described', 'explained', 'handed_over', 'frozen', 'came_late', 'switched'],
             'side' => ['shop', 'channel', 'gateway', 'carrier', 'supplier', 'bank', 'odoo'], 'month' => ['frozen', 'asked', 'approved', 'replaced'],
-            'reason' => $this->reasons(),
+            'figure' => [...EventComparison::MONEY_PARTS, ...EventComparison::TAXES, ...EventComparison::QUANTITIES], 'reason' => $this->reasons(),
         ];
     }
 

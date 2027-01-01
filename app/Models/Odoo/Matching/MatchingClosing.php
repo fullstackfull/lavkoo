@@ -44,4 +44,12 @@ class MatchingClosing extends Model
     {
         return $this->hasMany(related: MatchingClosingItem::class, foreignKey: 'odoo_matching_closing_id');
     }
+
+    /** Whether Odoo takes no entry of this month from anybody any more. A lock of one kind of document, or one with exceptions for advisers, leaves it open. */
+    public function booksAreLocked(): bool
+    {
+        $wholeLocks = array_intersect_key($this->books['locks'] ?? [], ['fiscalyear_lock_date' => true, 'hard_lock_date' => true]);
+
+        return $wholeLocks !== [] && max($wholeLocks) >= $this->period_until->format('Y-m-d');
+    }
 }
