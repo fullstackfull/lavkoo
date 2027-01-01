@@ -88,6 +88,7 @@
                 </section>
 
                 @includeWhen($fulfillment->provider === \App\Services\Fulfillment\Providers\Oto\OtoAccounts::CODE, 'admin-views.fulfillment.partials._oto-parcel')
+                @includeWhen(\App\Services\Fulfillment\OwnGoods\ParcelsOfOwnGoods::isFor($fulfillment->provider), 'admin-views.fulfillment.partials._own-parcel')
 
                 @if ($status === FulfillmentStatus::DryRun && !empty($fulfillment->meta['payload_preview']))
                     <section class="k-parcel__preview">

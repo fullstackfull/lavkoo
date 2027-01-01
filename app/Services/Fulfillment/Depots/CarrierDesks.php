@@ -57,6 +57,14 @@ class CarrierDesks
         return (bool) $this->of($provider, $accountKey)->getAttribute($switch);
     }
 
+    /** @return list<string> what an account of this company can be used for here: a company without a store has no switch for one */
+    public function switchesOf(string $provider): array
+    {
+        $ofAStore = is_array(config('carrier_desks.' . $provider)) ? CarrierDesk::SWITCHES : ['books_costs'];
+
+        return [...$ofAStore, ...(ParcelsOfOwnGoods::isFor($provider) ? CarrierDesk::SWITCHES_OF_RUNNING : ['takes_statements'])];
+    }
+
     /** @throws NotDone */
     public function mustBeOn(string $provider, string $accountKey, string $switch): CarrierDesk
     {

@@ -39,10 +39,38 @@
             "to its own address"
         ],
         "tables": 1,
-        "fields": 15,
+        "fields": 17,
         "old look": 0,
         "state": "composed",
         "composed": "Every place the goods leave from as one line with whose count is true there and how its contract stands; under it the switches of the account, all off at first."
+    },
+    "resources/views/admin-views/fulfillment/desk/statement.blade.php": {
+        "name": "Statement",
+        "kind": "page",
+        "windows": [
+            "k-explain-{{ $parcel->id }}",
+            "k-take-back",
+            "k-take-back-sure"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 2,
+        "fields": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/fulfillment/desk/statements.blade.php": {
+        "name": "Statements",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "uploads": 1,
+        "old look": 0,
+        "state": "waits"
     },
     "resources/views/admin-views/fulfillment/desk/stock.blade.php": {
         "name": "Stock",
@@ -63,6 +91,8 @@
         "seen by": "the head office",
         "windows": [
             "'oto-not-made-' . $return->id",
+            "'settle-' . $step->id",
+            "'step-' . $kind->value",
             "oto-book-again",
             "oto-return",
             "shipment-not-created",
@@ -72,9 +102,12 @@
         "forms": [
             "admin.fulfillment-providers.fulfillments.action",
             "admin.fulfillment-providers.fulfillments.label",
+            "admin.fulfillment-providers.steps.ask",
+            "admin.fulfillment-providers.steps.look",
+            "admin.fulfillment-providers.steps.settle",
             "to its own address"
         ],
-        "fields": 9,
+        "fields": 17,
         "old look": 0,
         "state": "composed",
         "composed": "One parcel standing on a road drawn from the shop to the door, with the day of every stop it has passed and the branch where it was cancelled or came back; beside its state the next deed, under it its goods with their pictures and sum, its papers, one story of ours and theirs, the steps by hand."
@@ -344,5 +377,20 @@
         "old look": 0,
         "state": "composed",
         "composed": "Two lists joined by threads: unmatched first, a likely match one press away, any product or city found by its name; our cities beside theirs."
+    },
+    "resources/views/admin-views/fulfillment/where-goods-stand.blade.php": {
+        "name": "Where goods stand",
+        "kind": "page",
+        "windows": [
+            "k-rule-{{ $location->id }}"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.where-goods-stand",
+            "admin.fulfillment-providers.where-goods-stand.save"
+        ],
+        "tables": 2,
+        "fields": 7,
+        "old look": 0,
+        "state": "waits"
     }
 }

@@ -1,4 +1,7 @@
-@php $tabs = ['places' => 'its_places', 'goods' => 'its_products', 'stock' => 'its_stock', 'money' => 'its_money']; @endphp
+@php
+    $tabs = ['places' => 'its_places', 'goods' => 'its_products', 'stock' => 'its_stock', 'money' => 'its_money'] + ($here->desk->takes_statements ? ['statements' => 'its_statements'] : []);
+    $tabs = config('carrier_desks.' . $here->provider()) === null ? array_diff_key($tabs, ['goods' => 0, 'stock' => 0]) : $tabs;
+@endphp
 <x-k.page-header :title="$here->carrier->label()" :subtitle="translate('goods_stock_and_money_of_this_carrier')" :back="$here->back()">
     @isset($actions)
         <x-slot:actions>{{ $actions }}</x-slot:actions>

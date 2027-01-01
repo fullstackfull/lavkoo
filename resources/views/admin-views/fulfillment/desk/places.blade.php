@@ -111,7 +111,7 @@
                 @csrf
                 <x-k.facts :items="[[translate('warehouse_system_of_this_account'), translate(match ($desk->has_a_warehouse_system) { true => 'the_carrier_says_it_has_one', false => 'the_carrier_says_it_has_none', null => 'not_asked_yet_read_a_stock' })]]" />
                 <div class="k-depot__switches">
-                    @foreach (CarrierDesk::SWITCHES as $switch)
+                    @foreach ($switches as $switch)
                         <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="{{ $switch }}" value="1" @checked($desk->$switch)> {{ translate('desk_' . $switch) }}</label>
                     @endforeach
                 </div>
@@ -139,6 +139,25 @@
                         </x-k.field>
                     @endforeach
                 </div>
+                @if ($desk->takes_statements)
+                    <input type="hidden" name="tells_where_fees_are_paid" value="1">
+                    <fieldset class="k-depot__switches">
+                        <legend class="k-note">{{ translate('fees_a_package_covers_already') }}</legend>
+                        @foreach (CarrierDesk::FEES as $fee)
+                            <label class="form-check"><input class="form-check-input" type="checkbox" name="fees_in_package[]" value="{{ $fee }}" @checked(in_array($fee, $desk->fees_in_package ?? [], true))> {{ translate('statement_fee_' . $fee) }}</label>
+                        @endforeach
+                    </fieldset>
+                    <div class="k-fields">
+                        <x-k.field :label="translate('fees_are_paid_through')" for="k-desk-through" :error="$errors->first('paid_through')" :hint="translate('a_fee_paid_through_a_platform_is_a_cost_there_and_not_here')">
+                            <select class="form-select" id="k-desk-through" name="paid_through">
+                                <option value="">{{ translate('straight_to_this_company') }}</option>
+                                @foreach ((array) config('fulfillment.providers') as $code => $other)
+                                    @if ($code !== $here->provider())<option value="{{ $code }}" @selected($desk->paid_through === $code)>{{ $other['label'] ?? $code }}</option>@endif
+                                @endforeach
+                            </select>
+                        </x-k.field>
+                    </div>
+                @endif
                 <x-k.step-up id="k-desk-switches" action="credential_change" />
                 <button class="k-btn k-btn--primary" type="submit">{{ translate('save') }}</button>
             </form>
