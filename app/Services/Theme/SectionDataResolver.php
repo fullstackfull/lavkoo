@@ -15,6 +15,7 @@ use App\Models\Review;
 use App\Models\SocialMedia;
 use App\Services\Marketplace\OutsideSellers;
 use App\Services\Marketplace\ReviewsOfShops;
+use App\Services\Markets\DayOfTheMarket;
 use App\Services\Storefront\OrderStorefront;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontPathPrefix;
@@ -838,9 +839,9 @@ class SectionDataResolver
                 ->when($dealId, fn ($query) => $query->where('id', $dealId))
                 ->when(!$dealId, fn ($query) => $query
                     ->where('status', 1)
-                    ->whereDate('start_date', '<=', date('Y-m-d'))
+                    ->whereDate('start_date', '<=', DayOfTheMarket::today())
                     ->whereNotIn('id', array_filter(array_map('intval', $exclude))))
-                ->whereDate('end_date', '>=', date('Y-m-d'))
+                ->whereDate('end_date', '>=', DayOfTheMarket::today())
                 ->withCount('activeProducts as products_count')
                 ->orderByDesc('id')
                 ->first();
@@ -988,8 +989,8 @@ class SectionDataResolver
     {
         return $this->safely(function () use ($limit) {
             $deal = \App\Models\FlashDeal::where(['deal_type' => 'feature_deal', 'status' => 1])
-                ->whereDate('start_date', '<=', date('Y-m-d'))
-                ->whereDate('end_date', '>=', date('Y-m-d'))
+                ->whereDate('start_date', '<=', DayOfTheMarket::today())
+                ->whereDate('end_date', '>=', DayOfTheMarket::today())
                 ->latest('id')
                 ->first();
 
@@ -1024,8 +1025,8 @@ class SectionDataResolver
         return $this->safely(fn () => \App\Models\Coupon::where('status', 1)
             ->forStorefront()
             ->offeredTo(customerId: auth('customer')->id())
-            ->whereDate('start_date', '<=', date('Y-m-d'))
-            ->whereDate('expire_date', '>=', date('Y-m-d'))
+            ->whereDate('start_date', '<=', DayOfTheMarket::today())
+            ->whereDate('expire_date', '>=', DayOfTheMarket::today())
             ->whereIn('coupon_type', ['discount_on_purchase', 'free_delivery'])
             // A coupon written for one customer is that customer's, as in the app's own list of coupons.
             ->where(static fn ($coupons) => $coupons->whereNull('customer_id')->orWhereIn('customer_id', [0, (int) auth('customer')->id()]))

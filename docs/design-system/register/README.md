@@ -10,8 +10,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 931 | 864 | 67 | 0 | 474 | 1092 | 207 | 3931 | 193 |
-| [The platform panel](#the-platform-panel) | 537 | 513 | 24 | 0 | 316 | 807 | 131 | 2783 | 127 |
+| **All** | 933 | 865 | 68 | 0 | 474 | 1094 | 207 | 3933 | 193 |
+| [The platform panel](#the-platform-panel) | 539 | 514 | 25 | 0 | 316 | 809 | 131 | 2785 | 127 |
 | [The vendor panel](#the-vendor-panel) | 120 | 114 | 6 | 0 | 73 | 145 | 22 | 525 | 24 |
 | [The website](#the-website) | 219 | 182 | 37 | 0 | 85 | 140 | 13 | 623 | 42 |
 | [Letters and sheets](#letters-and-sheets) | 55 | 55 | 0 | 0 | 0 | 0 | 41 | 0 | 0 |
@@ -64,6 +64,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [pages-and-media](platform/pages-and-media.json) | 8 | 7 | 1 | 0 | 7 | 18 | 0 | 26 | 4 |
 | [partials](platform/partials.json) | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 2 | 0 |
 | [payment-settlements](platform/payment-settlements.json) | 6 | 6 | 0 | 0 | 2 | 16 | 0 | 55 | 0 |
+| [payments](platform/payments.json) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [pos](platform/pos.json) | 5 | 5 | 0 | 0 | 14 | 9 | 1 | 61 | 1 |
 | [product](platform/product.json) | 19 | 19 | 0 | 0 | 14 | 26 | 9 | 199 | 14 |
 | [product-facts](platform/product-facts.json) | 2 | 2 | 0 | 0 | 0 | 2 | 0 | 7 | 0 |
@@ -79,14 +80,14 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [settings](platform/settings.json) | 6 | 6 | 0 | 0 | 5 | 9 | 0 | 24 | 0 |
 | [shipping](platform/shipping.json) | 3 | 3 | 0 | 0 | 0 | 6 | 1 | 11 | 0 |
 | [shipping-method](platform/shipping-method.json) | 2 | 2 | 0 | 0 | 0 | 6 | 0 | 19 | 0 |
-| [storefronts](platform/storefronts.json) | 13 | 13 | 0 | 0 | 14 | 29 | 0 | 63 | 0 |
+| [storefronts](platform/storefronts.json) | 14 | 14 | 0 | 0 | 14 | 31 | 0 | 64 | 0 |
 | [support-ticket](platform/support-ticket.json) | 2 | 2 | 0 | 0 | 0 | 4 | 0 | 4 | 0 |
 | [system](platform/system.json) | 3 | 1 | 2 | 0 | 0 | 2 | 1 | 9 | 0 |
 | [system-setup](platform/system-setup.json) | 17 | 16 | 1 | 0 | 16 | 26 | 1 | 69 | 2 |
 | [telemetry](platform/telemetry.json) | 27 | 27 | 0 | 0 | 1 | 12 | 0 | 32 | 0 |
 | [theme](platform/theme.json) | 4 | 4 | 0 | 0 | 0 | 21 | 1 | 33 | 4 |
 | [theme-features](platform/theme-features.json) | 2 | 2 | 0 | 0 | 0 | 4 | 0 | 5 | 2 |
-| [third-party](platform/third-party.json) | 18 | 17 | 1 | 0 | 62 | 43 | 1 | 134 | 2 |
+| [third-party](platform/third-party.json) | 18 | 17 | 1 | 0 | 62 | 43 | 1 | 135 | 2 |
 | [transaction](platform/transaction.json) | 9 | 9 | 0 | 0 | 1 | 3 | 4 | 15 | 0 |
 | [vat-tax](platform/vat-tax.json) | 2 | 0 | 2 | 0 | 0 | 1 | 0 | 7 | 0 |
 | [vendor](platform/vendor.json) | 14 | 14 | 0 | 0 | 4 | 25 | 5 | 56 | 4 |

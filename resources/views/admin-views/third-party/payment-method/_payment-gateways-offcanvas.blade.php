@@ -6,7 +6,7 @@
     $credentials = app(MaskedCredentials::class);
     $mode = $gateway->mode ?: ($gateway->live_values['mode'] ?? 'test');
     $keys = $credentials->fields(set: $gateway->live_values);
-    $skip = ['gateway', 'mode', 'status', 'supported_country', $key === 'paystack' ? 'callback_url' : 'terminal_currency', ...($key === 'paymera' ? ['secret_key'] : [])];
+    $skip = ['gateway', 'mode', 'status', 'supported_country', $key === 'paystack' ? 'callback_url' : 'terminal_currency', ...($key === 'paymera' ? ['secret_key', 'whole_amounts_only'] : [])];
     $asksForKeys = array_diff(array_keys($keys), $skip) !== [];
 @endphp
 <form action="{{ route('admin.third-party.payment-method.addon-payment-set') }}" method="POST"
@@ -117,6 +117,15 @@
                             @foreach(app(\App\Services\Payments\PaymentGatewayCatalog::class)->declaredCurrencies()['paymera'] as $terminalCurrency => $terminalCurrencyName)
                                 <option value="{{ $terminalCurrency }}" {{ ($gateway->live_values['terminal_currency'] ?? '') === $terminalCurrency ? 'selected' : '' }}>{{ $terminalCurrency }}</option>
                             @endforeach
+                        </select>
+                    </x-k.line>
+                @endif
+                @if($gateway->key_name === 'paymera')
+                    <x-k.line :label="translate('amounts_paymera_is_sent')" for="gateway-key-paymera-whole_amounts_only" kind="whole"
+                              :hint="translate('with_whole_amounts_only_an_amount_with_a_fraction_is_not_sent_and_the_customer_chooses_another_way') . '.'">
+                        <select class="js-select form-select w-100" id="gateway-key-paymera-whole_amounts_only" name="whole_amounts_only">
+                            <option value="">{{ translate('every_amount_rounded_to_a_whole_one') }}</option>
+                            <option value="1" {{ (string) ($gateway->live_values['whole_amounts_only'] ?? '') === '1' ? 'selected' : '' }}>{{ translate('whole_amounts_only') }}</option>
                         </select>
                     </x-k.line>
                 @endif

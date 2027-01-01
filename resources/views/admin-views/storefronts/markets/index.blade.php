@@ -9,6 +9,9 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('register_of_markets')" :subtitle="translate('a_market_is_added_here_as_a_draft_and_sells_only_when_everything_it_needs_is_on_record_and_a_person_activates_it')" :back="route('admin.storefronts.index')" :backLabel="translate('storefronts')">
             <x-slot:actions>
+                @if ($mayLayDrafts)
+                    <x-k.button icon="layers" :href="route('admin.storefronts.markets.drafts')">{{ translate('drafts_of_new_markets') }}</x-k.button>
+                @endif
                 @if ($mayAddAMarket)
                     <x-k.button variant="primary" icon="plus" :href="route('admin.storefronts.markets.create')">{{ translate('add_a_market') }}</x-k.button>
                 @endif

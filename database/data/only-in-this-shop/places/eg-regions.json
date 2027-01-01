@@ -1,0 +1,201 @@
+{
+  "_meta": {
+    "source": "eg_iso3166_2",
+    "country": "EG",
+    "snapshot_date": "2026-12-18",
+    "origin": "https://data.humdata.org/dataset/cod-ab-egy (OCHA Common Operational Datasets, administrative boundaries of CAPMAS), read 2026-12-31; codes: ISO 3166-2",
+    "license": "CC BY-IGO",
+    "description": "The 27 governorates of Egypt with their ISO 3166-2 codes."
+  },
+  "regions": [
+    {
+      "ref": "EGY.001",
+      "code": "EG-C",
+      "name_ar": "القاهرة",
+      "name_en": "Cairo",
+      "sort": 1
+    },
+    {
+      "ref": "EGY.002",
+      "code": "EG-ALX",
+      "name_ar": "الإسكندرية",
+      "name_en": "Alexandria",
+      "sort": 2
+    },
+    {
+      "ref": "EGY.003",
+      "code": "EG-PTS",
+      "name_ar": "بورسعيد",
+      "name_en": "Port Said",
+      "sort": 3
+    },
+    {
+      "ref": "EGY.004",
+      "code": "EG-SUZ",
+      "name_ar": "السويس",
+      "name_en": "Suez",
+      "sort": 4
+    },
+    {
+      "ref": "EGY.005",
+      "code": "EG-DT",
+      "name_ar": "دمياط",
+      "name_en": "Damietta",
+      "sort": 5
+    },
+    {
+      "ref": "EGY.006",
+      "code": "EG-DK",
+      "name_ar": "الدقهلية",
+      "name_en": "Dakahlia",
+      "sort": 6
+    },
+    {
+      "ref": "EGY.007",
+      "code": "EG-SHR",
+      "name_ar": "الشرقية",
+      "name_en": "Sharqia",
+      "sort": 7
+    },
+    {
+      "ref": "EGY.008",
+      "code": "EG-KB",
+      "name_ar": "القليوبية",
+      "name_en": "Qalyubia",
+      "sort": 8
+    },
+    {
+      "ref": "EGY.009",
+      "code": "EG-KFS",
+      "name_ar": "كفر الشيخ",
+      "name_en": "Kafr El Sheikh",
+      "sort": 9
+    },
+    {
+      "ref": "EGY.010",
+      "code": "EG-GH",
+      "name_ar": "الغربية",
+      "name_en": "Gharbia",
+      "sort": 10
+    },
+    {
+      "ref": "EGY.011",
+      "code": "EG-MNF",
+      "name_ar": "المنوفية",
+      "name_en": "Monufia",
+      "sort": 11
+    },
+    {
+      "ref": "EGY.012",
+      "code": "EG-BH",
+      "name_ar": "البحيرة",
+      "name_en": "Beheira",
+      "sort": 12
+    },
+    {
+      "ref": "EGY.013",
+      "code": "EG-IS",
+      "name_ar": "الإسماعيلية",
+      "name_en": "Ismailia",
+      "sort": 13
+    },
+    {
+      "ref": "EGY.014",
+      "code": "EG-GZ",
+      "name_ar": "الجيزة",
+      "name_en": "Giza",
+      "sort": 14
+    },
+    {
+      "ref": "EGY.015",
+      "code": "EG-BNS",
+      "name_ar": "بني سويف",
+      "name_en": "Beni Suef",
+      "sort": 15
+    },
+    {
+      "ref": "EGY.016",
+      "code": "EG-FYM",
+      "name_ar": "الفيوم",
+      "name_en": "Faiyum",
+      "sort": 16
+    },
+    {
+      "ref": "EGY.017",
+      "code": "EG-MN",
+      "name_ar": "المنيا",
+      "name_en": "Minya",
+      "sort": 17
+    },
+    {
+      "ref": "EGY.018",
+      "code": "EG-AST",
+      "name_ar": "أسيوط",
+      "name_en": "Asyut",
+      "sort": 18
+    },
+    {
+      "ref": "EGY.019",
+      "code": "EG-SHG",
+      "name_ar": "سوهاج",
+      "name_en": "Sohag",
+      "sort": 19
+    },
+    {
+      "ref": "EGY.020",
+      "code": "EG-KN",
+      "name_ar": "قنا",
+      "name_en": "Qena",
+      "sort": 20
+    },
+    {
+      "ref": "EGY.021",
+      "code": "EG-ASN",
+      "name_ar": "أسوان",
+      "name_en": "Aswan",
+      "sort": 21
+    },
+    {
+      "ref": "EGY.022",
+      "code": "EG-LX",
+      "name_ar": "الأقصر",
+      "name_en": "Luxor",
+      "sort": 22
+    },
+    {
+      "ref": "EGY.023",
+      "code": "EG-BA",
+      "name_ar": "البحر الأحمر",
+      "name_en": "Red Sea",
+      "sort": 23
+    },
+    {
+      "ref": "EGY.024",
+      "code": "EG-WAD",
+      "name_ar": "الوادي الجديد",
+      "name_en": "New Valley",
+      "sort": 24
+    },
+    {
+      "ref": "EGY.025",
+      "code": "EG-MT",
+      "name_ar": "مطروح",
+      "name_en": "Matrouh",
+      "sort": 25
+    },
+    {
+      "ref": "EGY.026",
+      "code": "EG-SIN",
+      "name_ar": "شمال سيناء",
+      "name_en": "North Sinai",
+      "sort": 26
+    },
+    {
+      "ref": "EGY.027",
+      "code": "EG-JS",
+      "name_ar": "جنوب سيناء",
+      "name_en": "South Sinai",
+      "sort": 27
+    }
+  ]
+}

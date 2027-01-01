@@ -5,6 +5,7 @@ use App\Models\FlashDealProduct;
 use App\Models\Product;
 use App\Models\Review;
 use App\Services\Checkout\WholeCoins;
+use App\Services\Markets\DayOfTheMarket;
 use App\Utils\ProductManager;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -306,8 +307,8 @@ if (!function_exists('getFeaturedDealsProductList')) {
 
         return Cache::remember($cacheKey, CACHE_FOR_3_HOURS, function () {
             $featuredDealID = FlashDeal::where(['deal_type' => 'feature_deal', 'status' => 1])
-                ->whereDate('start_date', '<=', date('Y-m-d'))
-                ->whereDate('end_date', '>=', date('Y-m-d'))->pluck('id')->first();
+                ->whereDate('start_date', '<=', DayOfTheMarket::today())
+                ->whereDate('end_date', '>=', DayOfTheMarket::today())->pluck('id')->first();
             $featuredDealProductIDs = $featuredDealID ? FlashDealProduct::where('flash_deal_id', $featuredDealID)->pluck('product_id')->toArray() : [];
             return ProductManager::getPriorityWiseFeatureDealQuery(
                 query: Product::active()->with(['category', 'brand', 'clearanceSale' => function ($query) {
