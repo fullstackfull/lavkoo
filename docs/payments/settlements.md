@@ -10,11 +10,11 @@ Part of [PROGRAM.md](PROGRAM.md). Branch `claude/pay-settlements`. Nothing here 
 | Bound | to the engine, whose payments and refunds are read every hour, and to the general import, whose tables are read and never written to |
 | Proved | with invented data on SQLite, MariaDB 10.11 and MySQL 8.0: on the real engine with a provider that does not exist, on a fake of the import (`StatementsInMemory`), and on the real import in a throwaway merge with `claude/odoo-channels` at `818f35b6d`. No provider, bank or Odoo was asked |
 | Off | both switches, for every shop |
-| Waits | for `claude/odoo-channels` to join this base. Until then there are no statements, every payment waits for its evidence, and five tests of `TheStatementsOfTheImportAreReadTest` are skipped |
+| Import of the statements | joined. `TheStatementsOfTheImportAreReadTest` passed whole on 2027-01-01 on SQLite, with none skipped. No real statement of a provider was read |
 
 ## First step for whoever goes on
 
-1. When `claude/odoo-channels` is on the base, run `TheStatementsOfTheImportAreReadTest`. Its five skipped tests run by themselves then.
+1. Done on 2027-01-01: the import is on the base and its tests run.
 2. Replace the number field "source of its statements" on the page of the rules with a choice of the sources of the import, and link a statement to its page there.
 3. The engine stores `way` and `programme` of an attempt now, and the payments and the report read them. Each connector with a page of many ways has to keep `paid_way` and `paid_programme` (see Iraq below).
 4. Get one real export from Kashier, Fawry and Paymob (see below) and compare its columns with the template `gateway_statement` of the import.
