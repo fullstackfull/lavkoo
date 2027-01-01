@@ -3236,5 +3236,18 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_13_100000_create_the_parcels_of_direct_carriers": {
+        "creates": [
+            "direct_pickups",
+            "direct_parcels",
+            "direct_parcel_units",
+            "direct_files",
+            "direct_file_rows"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
