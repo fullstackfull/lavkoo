@@ -3,13 +3,13 @@
 namespace App\Services\Odoo\Documents\Invoicing;
 
 use App\Enums\Odoo\OdooDomain;
+use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
-use App\Services\Odoo\Documents\DocumentReference;
 use App\Services\Odoo\Documents\DocumentStep;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\OdooAnswer;
@@ -27,18 +27,19 @@ class InvoiceSteps
     ];
 
     private const MAY_FILL = [
-        'move_type', 'company_id', 'partner_id', 'currency_id', 'journal_id', 'invoice_date', 'ref', 'payment_reference', 'invoice_origin', 'reversed_entry_id',
+        'move_type', 'company_id', 'partner_id', 'currency_id', 'journal_id', 'invoice_date', 'ref', 'payment_reference', 'invoice_origin', 'reversed_entry_id', 'invoice_line_ids',
         'invoice_line_ids.product_id', 'invoice_line_ids.name', 'invoice_line_ids.quantity', 'invoice_line_ids.price_unit', 'invoice_line_ids.tax_ids', 'invoice_line_ids.sale_line_ids',
     ];
 
-    public function __construct(private readonly ReadsOdoo $odoo, private readonly PolicyBook $policies)
+    public function __construct(private readonly ReadsOdoo $odoo, private readonly PolicyBook $policies, private readonly NamesReferences $references)
     {
     }
 
     /** @param array<string, mixed> $values the rest of the document: its partner, its lines, its days */
-    public function draft(string $name, OdooDomain $domain, OdooScope $scope, LocalRef $of, string $type, Money $total, int $currencyId, array $values): DocumentStep
+    public function draft(string $name, OdooDomain $domain, OdooScope $scope, LocalRef $of, string $type, Money $total, string $currency, array $values): DocumentStep
     {
-        $reference = DocumentReference::of(scope: $scope, local: $of);
+        $currencyId = $this->currency(scope: $scope, code: $currency);
+        $reference = $this->references->referenceOf($scope, $of);
 
         return new DocumentStep(
             name: $name,
@@ -54,25 +55,30 @@ class InvoiceSteps
                 && OdooAnswer::id(record: $found, field: 'partner_id') === $values['partner_id']
                 && OdooAnswer::id(record: $found, field: 'currency_id') === $currencyId
                 && OdooAnswer::money(record: $found, field: 'amount_total')?->equals($total) === true,
+            comparedBy: ['amount_total'],
+            amount: $total,
+            currency: $currency,
         );
     }
 
-    public function post(string $name, OdooDomain $domain, OdooScope $scope, LocalRef $of, RemoteRecord $draft): DocumentStep
+    /** The amount is the version of a posting, so an approval that was given for one amount never posts another. */
+    public function post(string $name, OdooDomain $domain, OdooScope $scope, LocalRef $of, RemoteRecord $draft, Money $total, string $currency): DocumentStep
     {
-        $total = OdooAnswer::money(record: $draft, field: 'amount_total');
-
         return new DocumentStep(
             name: $name,
             domain: $domain,
             model: self::MODEL,
             method: 'action_post',
-            of: $of,
+            of: new LocalRef(type: $of->type, id: $of->id, line: $of->line, version: "{$total} {$currency}"),
             mayFill: [],
             values: [],
             foundBy: [['id', '=', $draft->ref->id], ['state', '=', 'posted']],
             isThis: static fn (RemoteRecord $found): bool => $found->ref->id === $draft->ref->id
                 && OdooAnswer::text(record: $found, field: 'state') === 'posted'
-                && $total !== null && OdooAnswer::money(record: $found, field: 'amount_total')?->equals($total) === true,
+                && OdooAnswer::money(record: $found, field: 'amount_total')?->equals($total) === true,
+            comparedBy: ['state', 'amount_total'],
+            amount: $total,
+            currency: $currency,
             on: $draft->ref,
             approval: $this->isPostedWithoutAsking(scope: $scope, domain: $domain) ? null : $name,
         );

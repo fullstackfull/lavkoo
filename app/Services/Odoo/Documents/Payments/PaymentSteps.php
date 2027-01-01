@@ -3,13 +3,13 @@
 namespace App\Services\Odoo\Documents\Payments;
 
 use App\Enums\Odoo\OdooDomain;
+use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
-use App\Services\Odoo\Documents\DocumentReference;
 use App\Services\Odoo\Documents\DocumentStep;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\Invoicing\InvoiceSteps;
@@ -34,13 +34,13 @@ class PaymentSteps
 
     private const GIVEN_UP = ['cancel', 'canceled', 'rejected'];
 
-    public function __construct(private readonly ReadsOdoo $odoo, private readonly PolicyBook $policies)
+    public function __construct(private readonly ReadsOdoo $odoo, private readonly PolicyBook $policies, private readonly NamesReferences $references)
     {
     }
 
-    public function create(string $name, OdooScope $scope, LocalRef $of, string $type, int $partnerId, Money $amount, int $currencyId, string $day, string $way): DocumentStep
+    public function create(string $name, OdooScope $scope, LocalRef $of, string $type, int $partnerId, Money $amount, string $currency, int $currencyId, string $day, string $way): DocumentStep
     {
-        $reference = DocumentReference::of(scope: $scope, local: $of);
+        $reference = $this->references->referenceOf($scope, $of);
         $field = $this->odoo->has($scope, self::MODEL, ['memo']) ? 'memo' : 'ref';
         $methodLine = (int) $this->setting(scope: $scope, type: $type, name: 'method_line', way: $way);
 
@@ -66,24 +66,29 @@ class PaymentSteps
                 && OdooAnswer::id(record: $found, field: 'partner_id') === $partnerId
                 && OdooAnswer::id(record: $found, field: 'currency_id') === $currencyId
                 && OdooAnswer::money(record: $found, field: 'amount')?->equals($amount) === true,
+            comparedBy: [],
+            amount: $amount,
+            currency: $currency,
         );
     }
 
-    public function post(string $name, OdooScope $scope, LocalRef $of, RemoteRecord $draft): DocumentStep
+    /** The amount is the version of a posting, so an approval that was given for one amount never posts another. */
+    public function post(string $name, OdooScope $scope, LocalRef $of, RemoteRecord $draft, Money $amount, string $currency): DocumentStep
     {
-        $amount = OdooAnswer::money(record: $draft, field: 'amount');
-
         return new DocumentStep(
             name: $name,
             domain: OdooDomain::Payments,
             model: self::MODEL,
             method: 'action_post',
-            of: $of,
+            of: new LocalRef(type: $of->type, id: $of->id, line: $of->line, version: "{$amount} {$currency}"),
             mayFill: [],
             values: [],
             foundBy: [['id', '=', $draft->ref->id], ['state', 'in', self::POSTED]],
             isThis: static fn (RemoteRecord $found): bool => $found->ref->id === $draft->ref->id
-                && $amount !== null && OdooAnswer::money(record: $found, field: 'amount')?->equals($amount) === true,
+                && OdooAnswer::money(record: $found, field: 'amount')?->equals($amount) === true,
+            comparedBy: ['amount'],
+            amount: $amount,
+            currency: $currency,
             on: $draft->ref,
             approval: $this->policies->setting($scope, OdooDomain::Payments, 'post_without_asking') === true ? null : $name,
         );
@@ -95,10 +100,10 @@ class PaymentSteps
      * Odoo takes as much as both have open, so it is asked only where that is the very share of this document, or where an edit made the document smaller than
      * the payment, which pays nothing else.
      *
-     * @param LocalRef $of what the document stands for here
+     * @param LocalRef $of the payment, with the document as its line: one payment is set against several, and one document takes several payments
      * @param bool $isAllOfIt the payment is for this document alone
      */
-    public function match(string $name, OdooScope $scope, LocalRef $of, RemoteRecord $payment, RemoteRef $document, Money $share, bool $isAllOfIt): ?DocumentStep
+    public function match(string $name, OdooScope $scope, LocalRef $of, RemoteRecord $payment, RemoteRef $document, Money $share, string $currency, bool $isAllOfIt): ?DocumentStep
     {
         [$ofTheDocument, $side] = OdooAnswer::text(record: $payment, field: 'payment_type') === self::TAKEN
             ? ['matched_credit_ids', 'credit_move_id']
@@ -126,6 +131,9 @@ class PaymentSteps
             values: ['line_id' => $line->ref->id],
             foundBy: $isMatched,
             isThis: static fn (RemoteRecord $found): bool => $found->ref->id === $document->id,
+            comparedBy: [],
+            amount: $share,
+            currency: $currency,
             on: $document,
         );
     }

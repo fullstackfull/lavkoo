@@ -4,6 +4,7 @@ namespace App\Providers\Odoo;
 
 use App\Services\Odoo\Documents\Contracts\SaysTheTaxOfALine;
 use App\Services\Odoo\Documents\Corrections\TellsCreditNotes;
+use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Invoicing\NoTaxIsDecided;
 use App\Services\Odoo\Documents\Invoicing\TellsInvoices;
 use App\Services\Odoo\Documents\Payments\TellsPayments;
@@ -22,6 +23,7 @@ class DocumentsServiceProvider extends ServiceProvider
     {
         $this->app->tag([DocumentEvents::class], 'odoo.financial_events');
         $this->app->tag([TellsInvoices::class, TellsCreditNotes::class, TellsPayments::class, TellsRefunds::class], 'odoo.tells');
+        $this->app->tag([DocumentWrites::class], 'odoo.writes');
         $this->app->bindIf(SaysTheTaxOfALine::class, NoTaxIsDecided::class);
         $this->app->bind(FinancialEventRegister::class, static fn (Application $app): FinancialEventRegister => new FinancialEventRegister(
             declared: $app->tagged('odoo.financial_events'),

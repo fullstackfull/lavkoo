@@ -13,6 +13,7 @@ use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Documents\Data\PaidOrder;
 use App\Services\Odoo\Documents\DayOfAMarket;
 use App\Services\Odoo\Documents\DocumentWaits;
+use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Invoicing\CustomerThere;
 use App\Services\Odoo\Documents\Invoicing\InvoiceSteps;
 use App\Services\Odoo\Documents\State\DocumentBook;
@@ -28,6 +29,7 @@ class WritesPaymentsDown
         private readonly DocumentBook $book,
         private readonly LinkBook $links,
         private readonly PolicyBook $policies,
+        private readonly DocumentWrites $writes,
     ) {
     }
 
@@ -38,7 +40,9 @@ class WritesPaymentsDown
      */
     public function steps(OdooScope $scope, PaidOrder $order, LocalRef $of, string $type, Money $amount, Money $share, string $way, string $moment, DocumentKind $against, LocalRef $counterpart): iterable
     {
-        [$kind, $word] = $type === PaymentSteps::TAKEN ? [DocumentKind::Payment, 'payment'] : [DocumentKind::Refund, 'refund'];
+        [$kind, $create, $post, $match] = $type === PaymentSteps::TAKEN
+            ? [DocumentKind::Payment, DocumentWrites::CREATE_PAYMENT, DocumentWrites::POST_PAYMENT, DocumentWrites::MATCH_PAYMENT]
+            : [DocumentKind::Refund, DocumentWrites::CREATE_REFUND, DocumentWrites::POST_REFUND, DocumentWrites::MATCH_REFUND];
         $day = DayOfAMarket::of(moment: $moment, country: $order->country);
         $startsOn = $this->policies->startsOn($scope, OdooDomain::Payments);
         if ($startsOn === null || $day < $startsOn) {
@@ -49,12 +53,13 @@ class WritesPaymentsDown
             $ref = $this->links->remoteOf($scope, $of, PaymentSteps::MODEL);
             if ($ref === null) {
                 yield $this->steps->create(
-                    name: "payments.create_{$word}",
+                    name: $create,
                     scope: $scope,
                     of: $of,
                     type: $type,
                     partnerId: $this->customers->of(scope: $scope, customerId: $order->customerId),
                     amount: $amount,
+                    currency: $order->currency,
                     currencyId: $this->documents->currency(scope: $scope, code: $order->currency),
                     day: $day,
                     way: $way,
@@ -65,8 +70,8 @@ class WritesPaymentsDown
             if ($payment === null) {
                 return;
             }
-            if ($this->book->saw(scope: $scope, kind: $kind, of: $of, there: $payment, told: $amount, orderId: $order->id)->state === DocumentState::Draft) {
-                yield $this->steps->post(name: "payments.post_{$word}", scope: $scope, of: $of, draft: $payment);
+            if ($this->book->saw(scope: $scope, kind: $kind, of: $of, there: $payment, told: $amount, orderId: $order->id)->state === DocumentState::Draft && $this->writes->isOpen(name: $post, scope: $scope)) {
+                yield $this->steps->post(name: $post, scope: $scope, of: $of, draft: $payment, amount: $amount, currency: $order->currency);
                 $payment = $this->steps->read(scope: $scope, payment: $ref);
             }
             if ($payment === null || $this->book->saw(scope: $scope, kind: $kind, of: $of, there: $payment, told: $amount, orderId: $order->id)->state !== DocumentState::Posted) {
@@ -74,20 +79,21 @@ class WritesPaymentsDown
             }
 
             $document = $this->book->of(scope: $scope, kind: $against, of: $counterpart);
-            if ($document?->state !== DocumentState::Posted) {
+            if ($document?->state !== DocumentState::Posted || !$this->writes->isOpen(name: $match, scope: $scope)) {
                 return;
             }
-            $match = $this->steps->match(
-                name: "payments.match_{$word}",
+            $step = $this->steps->match(
+                name: $match,
                 scope: $scope,
-                of: $counterpart,
+                of: new LocalRef(type: $of->type, id: $of->id, line: "{$counterpart->type}.{$counterpart->id}"),
                 payment: $payment,
                 document: new RemoteRef(model: InvoiceSteps::MODEL, id: $document->odoo_id),
                 share: $share,
+                currency: $order->currency,
                 isAllOfIt: $share->equals($amount),
             );
-            if ($match !== null) {
-                yield $match;
+            if ($step !== null) {
+                yield $step;
             }
             $settled = $this->documents->read(scope: $scope, document: new RemoteRef(model: InvoiceSteps::MODEL, id: $document->odoo_id));
             if ($settled !== null) {

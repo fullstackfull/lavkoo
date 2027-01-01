@@ -6,7 +6,6 @@ use App\Enums\Odoo\OdooDomain;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Documents\Data\PaidOrder;
-use App\Services\Odoo\Documents\DocumentSwitches;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\Invoicing\PaidOrderReader;
 
@@ -15,17 +14,18 @@ class OrdersOfAScope
 {
     public const SOLD_BY_THE_COMPANY = 'principal';
 
+    public const BY_THE_SESSION = 'session';
+
     public function __construct(
         private readonly PaidOrderReader $orders,
         private readonly PolicyBook $policies,
-        private readonly DocumentSwitches $switches,
     ) {
     }
 
     public function of(OdooScope $scope, int $orderId): ?PaidOrder
     {
         $order = $this->orders->read(orderId: $orderId);
-        if ($order === null || $order->isFromAMarketplace || ($order->isATillSale && $this->switches->isOn(ability: DocumentSwitches::TILL_SESSIONS, scope: $scope))) {
+        if ($order === null || $order->isFromAMarketplace || ($order->isATillSale && $this->policies->setting($scope, OdooDomain::Invoicing, 'tills') === self::BY_THE_SESSION)) {
             return null;
         }
         if ($scope->legalEntityId !== null && $order->legalEntityId !== $scope->legalEntityId) {

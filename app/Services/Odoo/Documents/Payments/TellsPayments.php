@@ -9,8 +9,8 @@ use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\ShopEvent;
 use App\Services\Odoo\Documents\Data\TakenMoney;
-use App\Services\Odoo\Documents\DocumentSwitches;
 use App\Services\Odoo\Documents\DocumentWaits;
+use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Orders\OrdersOfAScope;
 use App\Services\Odoo\Documents\State\DocumentBook;
 
@@ -23,7 +23,7 @@ class TellsPayments implements TellsOdoo
         private readonly OrdersOfAScope $orders,
         private readonly TakenMoneyReader $taken,
         private readonly WritesPaymentsDown $payments,
-        private readonly DocumentSwitches $switches,
+        private readonly DocumentWrites $writes,
         private readonly DocumentBook $book,
     ) {
     }
@@ -40,7 +40,7 @@ class TellsPayments implements TellsOdoo
 
     public function steps(OdooScope $scope, ShopEvent $event): iterable
     {
-        if ($event->of->type !== 'order' || !$this->switches->isOn(ability: DocumentSwitches::REGISTER_PAYMENT, scope: $scope)) {
+        if ($event->of->type !== 'order' || !$this->writes->isOpen(name: DocumentWrites::CREATE_PAYMENT, scope: $scope)) {
             return;
         }
 

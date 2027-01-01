@@ -5,10 +5,10 @@ namespace App\Services\Odoo\Documents\State;
 use App\Enums\Odoo\DocumentKind;
 use App\Enums\Odoo\DocumentState;
 use App\Models\OdooDocument;
+use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
-use App\Services\Odoo\Documents\DocumentReference;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\OdooAnswer;
 use App\Services\OperationalCosts\Support\Money;
@@ -25,6 +25,10 @@ class DocumentBook
         'canceled' => DocumentState::Cancelled,
         'rejected' => DocumentState::Cancelled,
     ];
+
+    public function __construct(private readonly NamesReferences $references)
+    {
+    }
 
     public function waits(OdooScope $scope, DocumentKind $kind, LocalRef $of, DocumentWaits $because, ?int $orderId = null): OdooDocument
     {
@@ -81,7 +85,7 @@ class DocumentBook
             'storefront_country' => $scope->storefrontCountry,
             'order_id' => $orderId,
             'state' => DocumentState::Waiting,
-            'reference' => DocumentReference::of(scope: $scope, local: $of),
+            'reference' => $this->references->referenceOf($scope, $of),
         ]);
         $document->order_id ??= $orderId;
 

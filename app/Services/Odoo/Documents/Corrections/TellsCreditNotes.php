@@ -7,6 +7,7 @@ use App\Enums\Odoo\DocumentState;
 use App\Enums\Odoo\OdooDomain;
 use App\Models\OdooDocument;
 use App\Services\Odoo\Contracts\LinkBook;
+use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Contracts\ShopOutbox;
 use App\Services\Odoo\Contracts\TellsOdoo;
@@ -19,10 +20,9 @@ use App\Services\Odoo\Documents\Data\LineTax;
 use App\Services\Odoo\Documents\Data\PaidLine;
 use App\Services\Odoo\Documents\Data\PaidOrder;
 use App\Services\Odoo\Documents\DayOfAMarket;
-use App\Services\Odoo\Documents\DocumentReference;
 use App\Services\Odoo\Documents\DocumentStep;
-use App\Services\Odoo\Documents\DocumentSwitches;
 use App\Services\Odoo\Documents\DocumentWaits;
+use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Invoicing\CustomerThere;
 use App\Services\Odoo\Documents\Invoicing\InvoiceSteps;
 use App\Services\Odoo\Documents\Invoicing\MoveLines;
@@ -48,11 +48,12 @@ class TellsCreditNotes implements TellsOdoo
         private readonly MoveLines $lines,
         private readonly InvoiceSteps $steps,
         private readonly CustomerThere $customers,
-        private readonly DocumentSwitches $switches,
+        private readonly DocumentWrites $writes,
         private readonly DocumentBook $book,
         private readonly LinkBook $links,
         private readonly PolicyBook $policies,
         private readonly ShopOutbox $outbox,
+        private readonly NamesReferences $references,
     ) {
     }
 
@@ -69,7 +70,7 @@ class TellsCreditNotes implements TellsOdoo
     public function steps(OdooScope $scope, ShopEvent $event): iterable
     {
         $orderId = EventOfAnOrder::orderOf(event: $event);
-        if ($orderId === null || !$this->switches->isOn(ability: DocumentSwitches::DRAFT_CREDIT_NOTE, scope: $scope)) {
+        if ($orderId === null || !$this->writes->isOpen(name: DocumentWrites::CREATE_CREDIT_NOTE, scope: $scope)) {
             return;
         }
         $invoice = $this->book->of(scope: $scope, kind: DocumentKind::Invoice, of: new LocalRef(type: 'order', id: (string) $orderId));
@@ -98,10 +99,10 @@ class TellsCreditNotes implements TellsOdoo
             $this->refuseWithoutItsInvoice(order: $order, invoice: $invoice);
             $amounts = $this->credited->of(order: $order, given: $given, wanted: $one, taxes: $this->lines->taxesOf(scope: $scope, order: $order));
             $total = Money::sum(array_map(static fn (array $amount): Money => $amount['net']->plus($amount['tax']), $amounts));
-            $there = $this->standing(scope: $scope, invoice: $invoice, one: $one, total: $total);
+            $there = $this->standing(scope: $scope, invoice: $invoice, given: $given, one: $one, total: $total);
             if ($there === null) {
                 yield $this->draftOf(scope: $scope, order: $order, invoice: $invoice, amounts: $amounts, total: $total, one: $one);
-                $there = $this->standing(scope: $scope, invoice: $invoice, one: $one, total: $total);
+                $there = $this->standing(scope: $scope, invoice: $invoice, given: $given, one: $one, total: $total);
             }
         } catch (DocumentWaits $because) {
             $this->book->waits(scope: $scope, kind: DocumentKind::CreditNote, of: $one->ref, because: $because, orderId: $order->id);
@@ -113,11 +114,11 @@ class TellsCreditNotes implements TellsOdoo
             return;
         }
         $document = $this->book->saw(scope: $scope, kind: DocumentKind::CreditNote, of: $one->ref, there: $there, told: $total, orderId: $order->id);
-        if ($document->state !== DocumentState::Draft || !$this->switches->isOn(ability: DocumentSwitches::POST_CREDIT_NOTE, scope: $scope)) {
+        if ($document->state !== DocumentState::Draft || !$this->writes->isOpen(name: DocumentWrites::POST_CREDIT_NOTE, scope: $scope)) {
             return;
         }
 
-        yield $this->steps->post(name: 'returns.post_credit_note', domain: OdooDomain::Returns, scope: $scope, of: $one->ref, draft: $there);
+        yield $this->steps->post(name: DocumentWrites::POST_CREDIT_NOTE, domain: OdooDomain::Returns, scope: $scope, of: $one->ref, draft: $there, total: $total, currency: $order->currency);
 
         $posted = $this->steps->read(scope: $scope, document: $there->ref);
         if ($posted !== null && $this->book->saw(scope: $scope, kind: DocumentKind::CreditNote, of: $one->ref, there: $posted, told: $total, orderId: $order->id)->state === DocumentState::Posted) {
@@ -125,7 +126,6 @@ class TellsCreditNotes implements TellsOdoo
                 domain: OdooDomain::Returns,
                 name: 'credit_note.posted',
                 of: $one->ref,
-                orderedBy: $event->orderedBy,
                 storefrontCountry: $event->storefrontCountry,
                 legalEntityId: $event->legalEntityId,
                 channel: $event->channel,
@@ -143,8 +143,12 @@ class TellsCreditNotes implements TellsOdoo
         }
     }
 
-    /** The tied note, the one an earlier attempt left behind, or one a person made of the same invoice for the same amount. */
-    private function standing(OdooScope $scope, OdooDocument $invoice, GivenMoney $one, Money $total): ?RemoteRecord
+    /**
+     * The tied note, the one an earlier attempt left behind, or one a person made of the same invoice for the same amount.
+     *
+     * @param list<GivenMoney> $given
+     */
+    private function standing(OdooScope $scope, OdooDocument $invoice, array $given, GivenMoney $one, Money $total): ?RemoteRecord
     {
         $tied = $this->links->remoteOf($scope, $one->ref, InvoiceSteps::MODEL);
         if ($tied !== null) {
@@ -157,9 +161,9 @@ class TellsCreditNotes implements TellsOdoo
             ]),
             fn (RemoteRecord $note): bool => $this->links->localOf($scope, $note->ref, 'refund') === null && $this->links->localOf($scope, $note->ref, 'cancellation') === null,
         ));
-        $reference = DocumentReference::of(scope: $scope, local: $one->ref);
+        $reference = $this->references->referenceOf($scope, $one->ref);
         $ours = array_values(array_filter($free, static fn (RemoteRecord $note): bool => OdooAnswer::text(record: $note, field: 'ref') === $reference));
-        $candidates = $ours === [] ? $this->madeByHand(notes: $free, scope: $scope) : $ours;
+        $candidates = $ours === [] ? $this->madeByHand(notes: $free, scope: $scope, given: $given) : $ours;
         if ($candidates === []) {
             return null;
         }
@@ -176,13 +180,14 @@ class TellsCreditNotes implements TellsOdoo
      * A note that carries the reference of another refund of ours belongs to that one.
      *
      * @param list<RemoteRecord> $notes
+     * @param list<GivenMoney> $given
      * @return list<RemoteRecord>
      */
-    private function madeByHand(array $notes, OdooScope $scope): array
+    private function madeByHand(array $notes, OdooScope $scope, array $given): array
     {
-        $ours = "{$scope->installation}-{$scope->id}-";
+        $ours = array_map(fn (GivenMoney $one): string => $this->references->referenceOf($scope, $one->ref), $given);
 
-        return array_values(array_filter($notes, static fn (RemoteRecord $note): bool => !str_starts_with(OdooAnswer::text(record: $note, field: 'ref') ?? '', $ours)));
+        return array_values(array_filter($notes, static fn (RemoteRecord $note): bool => !in_array(OdooAnswer::text(record: $note, field: 'ref'), $ours, true)));
     }
 
     /** @param list<array{line: PaidLine, quantity: int, net: Money, tax: Money, of: LineTax}> $amounts */
@@ -191,13 +196,13 @@ class TellsCreditNotes implements TellsOdoo
         $hasItsOwnJournal = (int) $this->policies->setting($scope, OdooDomain::Returns, 'credit_note_journal') > 0;
 
         return $this->steps->draft(
-            name: 'returns.create_credit_note',
+            name: DocumentWrites::CREATE_CREDIT_NOTE,
             domain: OdooDomain::Returns,
             scope: $scope,
             of: $one->ref,
             type: self::TYPE,
             total: $total,
-            currencyId: $this->steps->currency(scope: $scope, code: $order->currency),
+            currency: $order->currency,
             values: [
                 'partner_id' => $this->customers->of(scope: $scope, customerId: $order->customerId),
                 'journal_id' => $hasItsOwnJournal

@@ -2,41 +2,61 @@
 
 namespace Tests\Support;
 
+use App\Enums\Odoo\OdooDomain;
+use App\Enums\Odoo\SyncDirection;
+use App\Models\Odoo\OdooPolicy;
+use App\Models\Odoo\OdooWriteRow;
+use App\Models\SalesChannelAccount;
+use App\Services\Accounting\Odoo\OdooTransport;
 use App\Services\Odoo\Contracts\LinkBook;
-use App\Services\Odoo\Contracts\PolicyBook;
-use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Contracts\ShopOutbox;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
+use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Data\ShopEvent;
-use App\Enums\Odoo\OdooDomain;
 use App\Services\Odoo\Documents\Contracts\SaysTheTaxOfALine;
 use App\Services\Odoo\Documents\Data\LineTax;
 use App\Services\Odoo\Documents\Data\PaidLine;
 use App\Services\Odoo\Documents\Data\PaidOrder;
-use App\Services\Odoo\Documents\DocumentSwitches;
+use App\Services\Odoo\Documents\DocumentWrites;
+use App\Services\Odoo\Engine\TellingRun;
 use App\Services\OperationalCosts\Support\Money;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\Odoo\OdooWithBooks;
+use Tests\Support\Odoo\OpensOdooScopes;
 
-/** Orders of a shop and an Odoo in memory, for the documents. The country, the tax and its rate are made up. */
+/** Orders of a shop, the engine as it stands, and an Odoo with books in memory. The tax and its rate are made up. */
 trait BuildsOdooDocuments
 {
-    use BuildsAuditLogTable;
+    use BuildsOdooWorld;
+    use BuildsSalesChannelSchema;
+    use OpensOdooScopes;
 
-    protected PlaysOdooForDocuments $odoo;
+    protected OdooWithBooks $odoo;
+
+    protected SalesChannelAccount $account;
+
+    protected OdooScope $scope;
 
     /** @var list<string> */
     protected array $tablesOfTheShop = [
-        'orders', 'order_details', 'order_payment_shares', 'order_status_histories', 'order_edit_histories', 'refund_requests', 'refund_transactions', 'business_settings',
+        'orders', 'order_details', 'order_payment_shares', 'order_status_histories', 'order_edit_histories', 'refund_requests', 'refund_transactions',
         'legal_entity_invoice_numbers', 'legal_entity_credit_notes', 'wallet_transactions', 'payment_requests', 'cancellation_returns', 'myfatoorah_refunds', 'myfatoorah_payment_attempts',
         'bnpl_attempt_operations', 'bnpl_payment_attempts', 'wallet_top_ups', 'offline_payments',
     ];
 
+    private int $told = 0;
+
     protected function buildOdooDocuments(): void
     {
-        $this->buildAuditLogTable();
+        $this->buildSalesChannelSchema();
+        $this->buildOdooSchema();
+        $this->buildOdooEngine();
+        cache()->flush();
         $structure = json_decode((string) file_get_contents(base_path('tests/Fixtures/whole-shop-structure.json')), associative: true)['tables'];
         foreach ([...$this->tablesOfTheShop, 'odoo_documents'] as $table) {
             Schema::dropIfExists($table);
@@ -46,36 +66,86 @@ trait BuildsOdooDocuments
         }
         Schema::table('refund_requests', static fn (Blueprint $blueprint) => $blueprint->unsignedInteger('quantity')->nullable());
         (require database_path('migrations/2027_07_04_100000_create_the_odoo_documents.php'))->up();
-        clearWebConfigCacheKeys();
 
-        $this->odoo = new PlaysOdooForDocuments();
-        foreach ([ReadsOdoo::class, LinkBook::class, PolicyBook::class, ShopOutbox::class] as $contract) {
-            $this->app->instance($contract, $this->odoo);
-        }
-        $this->odoo->put(model: 'res.currency', values: ['name' => 'SAR'], id: 1);
-        $this->odoo->put(model: 'res.currency', values: ['name' => 'KWD'], id: 2);
-        $this->odoo->settings = ['invoicing.issuer' => 'odoo', 'invoicing.sale_journal' => 7, 'invoicing.shipping_product' => 90, 'invoicing.guest_partner' => 60, 'payments.journal.cash_on_delivery' => 21, 'payments.journal.myfatoorah' => 22, 'payments.journal.tabby' => 23, 'payments.journal.wallet' => 24, 'payments.journal.cash' => 25];
-        $this->odoo->link(new LocalRef(type: 'customer', id: '5'), 'res.partner', 50);
+        $this->connectTo(isSeventeen: false);
+    }
+
+    /** A server of one release, with a scope of its own. */
+    protected function connectTo(bool $isSeventeen): void
+    {
+        $this->odoo = new OdooWithBooks(self::ODOO_HOST, $isSeventeen);
+        Http::swap(new HttpFactory());
+        $this->odoo->listen();
+        $this->odoo->put('ir.config_parameter', ['value' => $isSeventeen ? 'the-uuid-of-seventeen' : 'the-uuid-of-this-database'], 1);
+        $this->odoo->put('res.currency', ['name' => 'SAR'], 1);
+        $this->odoo->put('res.currency', ['name' => 'KWD'], 2);
+        $this->account = $this->odooEngineConnection($isSeventeen ? OdooTransport::XmlRpc : OdooTransport::Json2);
+        $this->scope = $this->openOdooScope(account: $this->account, country: 'SA', legalEntityId: 1);
+        $this->setUpBooksOf($this->scope);
+    }
+
+    /** The policies of the documents with every write still closed, and what the documents name in Odoo. */
+    protected function setUpBooksOf(OdooScope $scope): void
+    {
+        $this->setOdooPolicy($scope, OdooDomain::Invoicing, SyncDirection::ToOdoo, ['starts_on' => '2026-01-01', 'settings' => [
+            'issuer' => 'odoo', 'sale_journal' => 7, 'shipping_product' => 90, 'guest_partner' => 60, 'post_without_asking' => true,
+        ]]);
+        $this->setOdooPolicy($scope, OdooDomain::Returns, SyncDirection::ToOdoo, ['starts_on' => '2026-01-01', 'settings' => ['post_without_asking' => true]]);
+        $this->setOdooPolicy($scope, OdooDomain::Payments, SyncDirection::ToOdoo, ['starts_on' => '2026-01-01', 'settings' => [
+            'post_without_asking' => true, 'journal' => ['cash_on_delivery' => 21, 'myfatoorah' => 22, 'tabby' => 23, 'wallet' => 24, 'cash' => 25],
+        ]]);
+        $this->tie($scope, new LocalRef(type: 'customer', id: '5'), 'res.partner', 50);
         foreach ([1, 2, 3] as $product) {
-            $this->odoo->link(new LocalRef(type: 'product', id: (string) $product), 'product.product', 70 + $product);
+            $this->tie($scope, new LocalRef(type: 'product', id: (string) $product), 'product.product', 70 + $product);
         }
     }
 
-    protected function scope(int $id = 1, ?int $company = 1, string $installation = 'shop-a', string $country = 'SA'): OdooScope
+    protected function tie(OdooScope $scope, LocalRef $local, string $model, int $id): void
     {
-        return new OdooScope(id: $id, installation: $installation, accountId: 1, database: 'db', companyId: 10, legalEntityId: $company, storefrontCountry: $country);
+        app(LinkBook::class)->tie($scope, $local, new RemoteRef(model: $model, id: $id));
     }
 
-    protected function open(string ...$abilities): void
+    protected function open(string ...$writes): void
     {
-        foreach ($abilities as $ability) {
-            app(DocumentSwitches::class)->set(ability: $ability, scope: $this->scope(), isOn: true);
+        $this->openIn($this->scope, ...$writes);
+    }
+
+    protected function openIn(OdooScope $scope, string ...$writes): void
+    {
+        foreach (app(DocumentWrites::class)->operations() as $operation) {
+            if (in_array($operation->name, $writes, true)) {
+                $policy = OdooPolicy::query()->where('scope_id', $scope->id)->where('domain', $operation->domain->value)->sole();
+                $policy->update(['operations' => array_values(array_unique([...($policy->operations ?? []), $operation->name]))]);
+            }
         }
     }
 
-    protected function happened(string $name, int|string $id, string $type = 'order', OdooDomain $domain = OdooDomain::Invoicing): ShopEvent
+    protected function setting(OdooDomain $domain, string $name, mixed $value): void
     {
-        return new ShopEvent(domain: $domain, name: $name, of: new LocalRef(type: $type, id: (string) $id), storefrontCountry: 'SA', legalEntityId: 1);
+        $policy = OdooPolicy::query()->where('scope_id', $this->scope->id)->where('domain', $domain->value)->sole();
+        $settings = $policy->settings;
+        data_set($settings, $name, $value);
+        $policy->update(['settings' => $settings]);
+    }
+
+    /** Something happened to an order, once more, and the engine works off all that waits. */
+    protected function tell(string $name = 'order.paid', int $order = 100): void
+    {
+        $this->told++;
+        app(ShopOutbox::class)->record(new ShopEvent(
+            domain: OdooDomain::Invoicing,
+            name: $name,
+            of: new LocalRef(type: 'order', id: (string) $order, version: (string) $this->told),
+            storefrontCountry: 'SA',
+            legalEntityId: 1,
+        ));
+        app(TellingRun::class)->run();
+    }
+
+    /** @return list<string> the names of the writes that were done, in the order they were first asked for */
+    protected function sent(): array
+    {
+        return OdooWriteRow::query()->whereIn('state', [OdooWriteRow::DONE, OdooWriteRow::FOUND])->orderBy('id')->pluck('name')->all();
     }
 
     /** @param string $rate the made-up rate every line is taxed at */
@@ -144,7 +214,7 @@ trait BuildsOdooDocuments
     /** @return array<string, mixed> */
     protected function theOnly(string $model, string $type = 'out_invoice'): array
     {
-        $found = array_values(array_filter($this->odoo->records[$model] ?? [], static fn (array $record): bool => $model !== 'account.move' || $record['move_type'] === $type));
+        $found = array_values(array_filter(array_map(static fn (array $record, int $id): array => $record + ['id' => $id], $this->odoo->records[$model] ?? [], array_keys($this->odoo->records[$model] ?? [])), static fn (array $record): bool => $model !== 'account.move' || $record['move_type'] === $type));
         $this->assertCount(1, $found);
 
         return $found[0];

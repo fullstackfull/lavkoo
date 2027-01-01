@@ -19,8 +19,8 @@ use App\Services\Odoo\Documents\Data\PaidLine;
 use App\Services\Odoo\Documents\Data\PaidOrder;
 use App\Services\Odoo\Documents\DayOfAMarket;
 use App\Services\Odoo\Documents\DocumentStep;
-use App\Services\Odoo\Documents\DocumentSwitches;
 use App\Services\Odoo\Documents\DocumentWaits;
+use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\OdooAnswer;
 use App\Services\Odoo\Documents\Orders\OrdersOfAScope;
 use App\Services\Odoo\Documents\State\DocumentBook;
@@ -39,7 +39,7 @@ class TellsInvoices implements TellsOdoo
         private readonly MoveLines $lines,
         private readonly InvoiceSteps $steps,
         private readonly CustomerThere $customers,
-        private readonly DocumentSwitches $switches,
+        private readonly DocumentWrites $writes,
         private readonly DocumentBook $book,
         private readonly LinkBook $links,
         private readonly PolicyBook $policies,
@@ -60,7 +60,7 @@ class TellsInvoices implements TellsOdoo
 
     public function steps(OdooScope $scope, ShopEvent $event): iterable
     {
-        if (!$this->switches->isOn(ability: DocumentSwitches::DRAFT_INVOICE, scope: $scope)) {
+        if (!$this->writes->isOpen(name: DocumentWrites::CREATE_INVOICE, scope: $scope)) {
             return;
         }
 
@@ -85,11 +85,11 @@ class TellsInvoices implements TellsOdoo
             return;
         }
         $document = $this->book->saw(scope: $scope, kind: DocumentKind::Invoice, of: $of, there: $there, told: $order->total, orderId: $order->id);
-        if ($document->state !== DocumentState::Draft || !$this->switches->isOn(ability: DocumentSwitches::POST_INVOICE, scope: $scope)) {
+        if ($document->state !== DocumentState::Draft || !$this->writes->isOpen(name: DocumentWrites::POST_INVOICE, scope: $scope)) {
             return;
         }
 
-        yield $this->steps->post(name: 'invoicing.post_invoice', domain: OdooDomain::Invoicing, scope: $scope, of: $of, draft: $there);
+        yield $this->steps->post(name: DocumentWrites::POST_INVOICE, domain: OdooDomain::Invoicing, scope: $scope, of: $of, draft: $there, total: $order->total, currency: $order->currency);
 
         $posted = $this->steps->read(scope: $scope, document: $there->ref);
         if ($posted !== null && $this->book->saw(scope: $scope, kind: DocumentKind::Invoice, of: $of, there: $posted, told: $order->total, orderId: $order->id)->state === DocumentState::Posted) {
@@ -104,7 +104,6 @@ class TellsInvoices implements TellsOdoo
             domain: OdooDomain::Invoicing,
             name: 'invoice.posted',
             of: new LocalRef(type: 'order', id: (string) $order->id),
-            orderedBy: $event->orderedBy,
             storefrontCountry: $event->storefrontCountry,
             legalEntityId: $event->legalEntityId,
             channel: $event->channel,
@@ -160,13 +159,13 @@ class TellsInvoices implements TellsOdoo
         $number = $this->issuer(scope: $scope) === InvoiceIssuer::Shop ? $this->numbers->of((object) ['id' => $order->id]) : null;
 
         return $this->steps->draft(
-            name: 'invoicing.create_invoice',
+            name: DocumentWrites::CREATE_INVOICE,
             domain: OdooDomain::Invoicing,
             scope: $scope,
             of: $of,
             type: 'out_invoice',
             total: $order->total,
-            currencyId: $this->steps->currency(scope: $scope, code: $order->currency),
+            currency: $order->currency,
             values: [
                 'partner_id' => $this->customers->of(scope: $scope, customerId: $order->customerId),
                 'journal_id' => $this->steps->journal(scope: $scope, domain: OdooDomain::Invoicing, setting: 'sale_journal'),

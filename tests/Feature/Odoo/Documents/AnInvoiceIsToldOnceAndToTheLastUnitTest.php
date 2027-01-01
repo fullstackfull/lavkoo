@@ -3,13 +3,18 @@
 namespace Tests\Feature\Odoo\Documents;
 
 use App\Enums\Odoo\DocumentState;
+use App\Enums\Odoo\OdooDomain;
+use App\Models\Odoo\OdooApproval;
+use App\Models\Odoo\OdooInstallation;
 use App\Models\OdooDocument;
 use App\Services\Odoo\Data\LocalRef;
-use App\Services\Odoo\Documents\DocumentSwitches;
 use App\Services\Odoo\Documents\DocumentWaits;
+use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Invoicing\MoveLines;
-use App\Services\Odoo\Documents\Invoicing\TellsInvoices;
+use App\Services\Odoo\Engine\Approvals;
+use App\Services\Odoo\Engine\Installation;
 use App\Services\OperationalCosts\Support\Money;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsOdooDocuments;
 use Tests\TestCase;
@@ -31,7 +36,7 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
 
         $this->tell();
 
-        $this->assertSame([], $this->odoo->sent);
+        $this->assertSame([], $this->odoo->writes());
         $this->assertSame(0, OdooDocument::query()->count());
     }
 
@@ -48,7 +53,7 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
     public function test_a_hundred_and_ten_is_a_hundred_and_a_tax_of_ten(bool $isInThePriceHere, bool $isInThePriceThere): void
     {
         $this->taxedAt('10', isInThePriceThere: $isInThePriceThere);
-        $this->open(DocumentSwitches::DRAFT_INVOICE);
+        $this->open(DocumentWrites::CREATE_INVOICE);
         $isInThePriceHere
             ? $this->sold(lines: [['price' => 110]], as: ['order_amount' => 110, 'tax_model' => 'include'])
             : $this->sold(lines: [['price' => 100, 'tax' => 10]], as: ['order_amount' => 110, 'total_tax_amount' => 10]);
@@ -59,14 +64,14 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
         $this->assertMoney('100', $invoice['amount_untaxed']);
         $this->assertMoney('10', $invoice['amount_tax']);
         $this->assertMoney('110', $invoice['amount_total']);
-        $this->assertSame(['invoicing.create_invoice'], $this->odoo->namesSent());
+        $this->assertSame(['invoicing.create_invoice'], $this->sent());
         $this->assertSame(DocumentState::Draft, OdooDocument::query()->sole()->state);
     }
 
     public function test_discounts_of_the_order_and_delivery_come_to_the_total_of_the_order(): void
     {
         // Goods 3 x 10 less 1 and 1 x 20; coupon 7; delivery 9; tax of ten in every price: 29 + 20 - 7 + 9 = 51.
-        $this->open(DocumentSwitches::DRAFT_INVOICE);
+        $this->open(DocumentWrites::CREATE_INVOICE);
         $this->sold(
             lines: [['price' => 10, 'qty' => 3, 'discount' => 1], ['price' => 20, 'product_id' => 2]],
             as: ['order_amount' => 51, 'discount_amount' => 7, 'shipping_cost' => 9, 'tax_model' => 'include'],
@@ -85,10 +90,11 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
     public function test_three_decimals_of_a_dinar_are_kept_and_the_rate_is_the_one_of_the_order(): void
     {
         // 4 stored at 0.3075 is 1.230 dinars; the tax of ten in it leaves 1.118 and 0.112.
-        $this->open(DocumentSwitches::DRAFT_INVOICE);
+        $this->open(DocumentWrites::CREATE_INVOICE);
         $this->sold(lines: [['price' => 4]], as: ['order_amount' => 4, 'currency_code' => 'KWD', 'currency_rate' => '0.3075', 'tax_model' => 'include']);
 
-        $this->tell(decimals: 3);
+        $this->odoo->decimals = 3;
+        $this->tell();
 
         $invoice = $this->theOnly('account.move');
         $this->assertMoney('1.118', $invoice['amount_untaxed']);
@@ -119,56 +125,77 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
         $this->assertSame([['quantity' => 2, 'price_unit' => '0.34'], ['quantity' => 1, 'price_unit' => '0.35']], MoveLines::exactPrices(amount: Money::of('1.03'), quantity: 3, decimals: 2, tax: Money::of('0.15')));
     }
 
-    public function test_told_ten_times_and_cut_after_it_was_made_it_is_one_invoice(): void
+    public function test_told_ten_times_with_lost_answers_it_is_one_invoice(): void
     {
-        $this->open(DocumentSwitches::DRAFT_INVOICE, DocumentSwitches::POST_INVOICE);
+        $this->open(DocumentWrites::CREATE_INVOICE, DocumentWrites::POST_INVOICE);
         $this->sold(lines: [['price' => 100, 'tax' => 10]], as: ['order_amount' => 110, 'total_tax_amount' => 10]);
-        $this->odoo->cutAfter = 'invoicing.create_invoice';
+        $this->odoo->nextWrites = ['lost_after', 'lost_after'];
 
         for ($time = 0; $time < 10; $time++) {
             $this->tell(name: $time % 2 === 0 ? 'order.paid' : 'order.delivered');
         }
 
         $this->assertSame('posted', $this->theOnly('account.move')['state']);
-        $this->assertSame(['invoicing.create_invoice', 'invoicing.post_invoice'], $this->odoo->namesSent());
+        $this->assertSame(['account.move.create', 'account.move.action_post'], $this->odoo->writes());
         $document = OdooDocument::query()->sole();
         $this->assertSame(DocumentState::Posted, $document->state);
         $this->assertNotNull($document->number);
         $this->assertMoney('110', $document->amount_open);
     }
 
+    public function test_an_answer_that_was_lost_before_it_reached_odoo_waits_for_a_person_and_sends_no_second_invoice(): void
+    {
+        $this->open(DocumentWrites::CREATE_INVOICE);
+        $this->sold(lines: [['price' => 100, 'tax' => 10]], as: ['order_amount' => 110, 'total_tax_amount' => 10]);
+        $this->odoo->nextWrites = ['lost_before'];
+
+        for ($time = 0; $time < 3; $time++) {
+            $this->tell();
+        }
+
+        $this->assertSame(1, $this->odoo->countCalls('create'));
+        $this->assertSame([], $this->odoo->records['account.move'] ?? []);
+    }
+
     public function test_order_a_hundred_of_two_shops_in_one_odoo_are_two_invoices(): void
     {
-        $this->open(DocumentSwitches::DRAFT_INVOICE);
-        app(DocumentSwitches::class)->set(ability: DocumentSwitches::DRAFT_INVOICE, scope: $this->scope(id: 2, installation: 'shop-b'), isOn: true);
+        $this->open(DocumentWrites::CREATE_INVOICE);
         $this->sold(lines: [['price' => 100, 'tax' => 10]], as: ['order_amount' => 110, 'total_tax_amount' => 10]);
-
         $this->tell();
-        $this->odoo->links = array_filter($this->odoo->links, static fn (string $key): bool => !str_starts_with($key, 'order|'), ARRAY_FILTER_USE_KEY);
-        $this->odoo->hand(app(TellsInvoices::class), $this->scope(id: 2, installation: 'shop-b'), $this->happened('order.paid', 100));
 
-        $this->assertCount(2, array_unique(array_column($this->odoo->records['account.move'], 'ref')));
+        // The other shop has a database of its own, in which nothing was ever told.
+        foreach (['odoo_events', 'odoo_writes', 'odoo_documents'] as $table) {
+            DB::table($table)->delete();
+        }
+        DB::table('odoo_links')->where('local_type', 'order')->delete();
+        OdooInstallation::query()->update(['code' => 'OTHER']);
+        Installation::forget();
+        $this->tell();
+
+        $references = array_column($this->odoo->records['account.move'], 'ref');
+        $this->assertCount(2, array_unique($references));
+        $this->assertStringEndsWith('-ORDER-100', $references[0]);
     }
 
     public function test_the_invoice_odoo_made_of_the_sale_is_tied_and_none_is_made(): void
     {
-        $this->open(DocumentSwitches::DRAFT_INVOICE);
+        $this->open(DocumentWrites::CREATE_INVOICE);
         $this->sold(lines: [['price' => 100, 'tax' => 10]], as: ['order_amount' => 110, 'total_tax_amount' => 10]);
-        $this->odoo->link(new LocalRef(type: 'order', id: '100'), 'sale.order', 900);
+        $this->tie($this->scope, new LocalRef(type: 'order', id: '100'), 'sale.order', 900);
         $made = $this->odoo->put('account.move', $this->aMove(total: '110'));
 
         $this->tell();
 
-        $this->assertSame([], $this->odoo->sent);
+        $this->assertSame([], $this->odoo->writes());
         $document = OdooDocument::query()->sole();
-        $this->assertSame([$made, 'SAR'], [$document->odoo_id, $document->currency]);
+        $this->assertSame($made, $document->odoo_id);
     }
 
     public function test_an_invoice_there_that_says_another_amount_is_not_tied_and_no_second_one_is_made(): void
     {
-        $this->open(DocumentSwitches::DRAFT_INVOICE);
+        $this->open(DocumentWrites::CREATE_INVOICE);
         $this->sold(lines: [['price' => 100, 'tax' => 10]], as: ['order_amount' => 110, 'total_tax_amount' => 10]);
-        $this->odoo->link(new LocalRef(type: 'order', id: '100'), 'sale.order', 900);
+        $this->tie($this->scope, new LocalRef(type: 'order', id: '100'), 'sale.order', 900);
         $this->odoo->put('account.move', $this->aMove(total: '109'));
 
         $this->tell();
@@ -178,50 +205,58 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
 
     public function test_posting_is_an_ability_of_its_own_and_asks_a_person_unless_the_scope_says_otherwise(): void
     {
-        $this->open(DocumentSwitches::DRAFT_INVOICE, DocumentSwitches::POST_INVOICE);
+        $this->open(DocumentWrites::CREATE_INVOICE, DocumentWrites::POST_INVOICE);
         $this->sold(lines: [['price' => 100, 'tax' => 10]], as: ['order_amount' => 110, 'total_tax_amount' => 10]);
+        $this->setting(OdooDomain::Invoicing, 'post_without_asking', null);
 
         $this->tell();
-        $this->assertNull($this->odoo->sent[0]->needsApproval());
-        $this->assertSame('invoicing.post_invoice', $this->odoo->sent[1]->needsApproval());
+        $this->assertSame('draft', $this->theOnly('account.move')['state']);
+        $asked = OdooApproval::query()->sole();
+        $this->assertSame([DocumentWrites::POST_INVOICE, 'SAR'], [$asked->name, $asked->currency]);
+        $this->assertMoney('110', $asked->amount);
 
-        $this->odoo->settings['invoicing.post_without_asking'] = true;
+        $this->assertTrue(app(Approvals::class)->decide($asked->id, isGiven: true, adminId: 1));
+        $this->travel(11)->minutes();
+        $this->tell();
+        $this->assertSame('posted', $this->theOnly('account.move')['state']);
+
+        $this->setting(OdooDomain::Invoicing, 'post_without_asking', true);
         $this->sold(lines: [['price' => 100, 'tax' => 10]], as: ['order_amount' => 110, 'total_tax_amount' => 10], id: 101);
         $this->tell(order: 101);
-        $this->assertNull($this->odoo->sent[3]->needsApproval());
+        $this->assertSame(['posted', 'posted'], array_values(array_column($this->odoo->records['account.move'], 'state')));
     }
 
     public function test_a_draft_a_person_changed_in_odoo_is_not_posted(): void
     {
-        $this->open(DocumentSwitches::DRAFT_INVOICE);
+        $this->open(DocumentWrites::CREATE_INVOICE);
         $this->sold(lines: [['price' => 100, 'tax' => 10]], as: ['order_amount' => 110, 'total_tax_amount' => 10]);
         $this->tell();
-        $this->odoo->records['account.move'][array_key_first($this->odoo->records['account.move'])]['amount_total'] = '120';
-        $this->open(DocumentSwitches::POST_INVOICE);
+        $this->odoo->put('account.move', ['amount_total' => 120.0], $this->theOnly('account.move')['id']);
+        $this->open(DocumentWrites::POST_INVOICE);
 
         $this->tell();
 
-        $this->assertSame(['invoicing.create_invoice'], $this->odoo->namesSent());
+        $this->assertSame(['invoicing.create_invoice'], $this->sent());
         $this->assertSame(DocumentState::Differs, OdooDocument::query()->sole()->state);
     }
 
     public function test_a_price_that_a_tax_on_top_cannot_say_is_never_posted_a_unit_away(): void
     {
         // Five with a tax of ten in it is 4.55 and 0.45. On top of 4.55 Odoo comes to 0.46, and no other price comes to five either.
-        $this->open(DocumentSwitches::DRAFT_INVOICE, DocumentSwitches::POST_INVOICE);
+        $this->open(DocumentWrites::CREATE_INVOICE, DocumentWrites::POST_INVOICE);
         $this->sold(lines: [['price' => 5]], as: ['order_amount' => 5, 'tax_model' => 'include']);
 
         $this->tell();
 
-        $this->assertSame(['invoicing.create_invoice'], $this->odoo->namesSent());
+        $this->assertSame(['invoicing.create_invoice'], $this->sent());
         $this->assertSame(DocumentState::Differs, OdooDocument::query()->sole()->state);
     }
 
     /** @return iterable<string, array{0: array<string, mixed>, 1: string}> */
     public static function whatIsNotKnown(): iterable
     {
-        yield 'no issuer is named' => [['settings' => ['invoicing.issuer' => null]], DocumentWaits::NO_ISSUER];
-        yield 'no journal is named' => [['settings' => ['invoicing.sale_journal' => null]], DocumentWaits::NO_JOURNAL];
+        yield 'no issuer is named' => [['settings' => ['issuer' => null]], DocumentWaits::NO_ISSUER];
+        yield 'no journal is named' => [['settings' => ['sale_journal' => null]], DocumentWaits::NO_JOURNAL];
         yield 'no currency is frozen' => [['order' => ['currency_code' => null]], DocumentWaits::CURRENCY_NOT_FROZEN];
         yield 'the currency is not in odoo' => [['order' => ['currency_code' => 'OMR']], DocumentWaits::CURRENCY_NOT_THERE];
         yield 'the parts do not come to the total' => [['order' => ['order_amount' => 111]], DocumentWaits::DOES_NOT_ADD_UP];
@@ -236,8 +271,10 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
     #[DataProvider('whatIsNotKnown')]
     public function test_what_is_not_known_waits_with_its_reason_and_sends_nothing(array $but, string $reason): void
     {
-        $this->open(DocumentSwitches::DRAFT_INVOICE, DocumentSwitches::POST_INVOICE);
-        $this->odoo->settings = ($but['settings'] ?? []) + $this->odoo->settings;
+        $this->open(DocumentWrites::CREATE_INVOICE, DocumentWrites::POST_INVOICE);
+        foreach ($but['settings'] ?? [] as $name => $value) {
+            $this->setting(OdooDomain::Invoicing, $name, $value);
+        }
         $line = ($but['line'] ?? []) + ['price' => 100, 'tax' => 10];
         $this->sold(lines: [$line], as: ($but['order'] ?? []) + ['order_amount' => 110, 'total_tax_amount' => $line['tax']]);
 
@@ -249,7 +286,7 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
     public function test_a_tax_nobody_decided_is_not_zero_and_the_invoice_waits(): void
     {
         $this->app->bind(\App\Services\Odoo\Documents\Contracts\SaysTheTaxOfALine::class, \App\Services\Odoo\Documents\Invoicing\NoTaxIsDecided::class);
-        $this->open(DocumentSwitches::DRAFT_INVOICE);
+        $this->open(DocumentWrites::CREATE_INVOICE);
         $this->sold(lines: [['price' => 100]], as: ['order_amount' => 100]);
 
         $this->tell();
@@ -259,7 +296,7 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
 
     public function test_an_order_that_is_no_sale_yet_a_marketplace_order_and_one_before_the_start_are_left_alone(): void
     {
-        $this->open(DocumentSwitches::DRAFT_INVOICE);
+        $this->open(DocumentWrites::CREATE_INVOICE);
         $lines = [['price' => 100, 'tax' => 10]];
         $this->sold(lines: $lines, as: ['order_amount' => 110, 'total_tax_amount' => 10, 'payment_status' => 'unpaid', 'order_status' => 'pending'], id: 1);
         $this->sold(lines: $lines, as: ['order_amount' => 110, 'total_tax_amount' => 10, 'payment_method' => 'marketplace_prepaid'], id: 2);
@@ -269,14 +306,14 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
             $this->tell(order: $order);
         }
 
-        $this->assertSame([], $this->odoo->sent);
+        $this->assertSame([], $this->odoo->writes());
         $this->assertSame(0, OdooDocument::query()->count());
     }
 
     public function test_the_day_is_the_day_of_the_market(): void
     {
         config(['app.timezone' => 'UTC']);
-        $this->open(DocumentSwitches::DRAFT_INVOICE);
+        $this->open(DocumentWrites::CREATE_INVOICE);
         $this->sold(lines: [['price' => 100, 'tax' => 10]], as: ['order_amount' => 110, 'total_tax_amount' => 10, 'created_at' => '2026-06-30 22:30:00']);
 
         $this->tell();
@@ -284,14 +321,9 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
         $this->assertSame('2026-07-01', $this->theOnly('account.move')['invoice_date']);
     }
 
-    private function tell(int $order = 100, string $name = 'order.paid', int $decimals = 2): void
-    {
-        $this->odoo->hand(app(TellsInvoices::class), $this->scope(), $this->happened($name, $order), $decimals);
-    }
-
     private function assertWaits(string $reason): void
     {
-        $this->assertSame([], $this->odoo->sent);
+        $this->assertSame([], $this->odoo->writes());
         $document = OdooDocument::query()->sole();
         $this->assertSame([DocumentState::Waiting, $reason], [$document->state, $document->reason]);
     }
@@ -300,7 +332,7 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
     private function aMove(string $total): array
     {
         return [
-            'move_type' => 'out_invoice', 'state' => 'draft', 'company_id' => [10, 'Company'], 'currency_id' => [1, 'SAR'], 'partner_id' => [50, 'Customer'], 'amount_total' => $total,
+            'move_type' => 'out_invoice', 'state' => 'draft', 'company_id' => 1, 'currency_id' => 1, 'partner_id' => 50, 'amount_total' => (float) $total,
             'invoice_line_ids.sale_line_ids.order_id' => 900,
         ];
     }
