@@ -267,7 +267,7 @@ class OnePageSaysHowEveryFeatureStandsTest extends ProfilesOfTheWholeShopTestCas
     {
         $told = $this->told();
 
-        $this->assertSame(['outside_sellers'], array_keys(array_filter($told['features'], static fn (bool $isOn, string $key): bool => FeatureRegistry::of($key)->group === 'sellers', ARRAY_FILTER_USE_BOTH)));
+        $this->assertSame(['outside_sellers', 'product_cards'], array_keys(array_filter($told['features'], static fn (bool $isOn, string $key): bool => FeatureRegistry::of($key)->group === 'sellers', ARRAY_FILTER_USE_BOTH)));
         foreach (array_keys($told['features']) as $key) {
             $this->assertNotContains(FeatureRegistry::of($key)->group, ['safety', 'connections', 'papers'], $key);
         }
