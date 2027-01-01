@@ -173,11 +173,12 @@
         "forms": [
             "admin.accounting.odoo.shops.stop",
             "admin.accounting.odoo.shops.streams.accept",
+            "admin.accounting.odoo.shops.streams.company",
             "admin.accounting.odoo.shops.streams.decide",
             "admin.accounting.odoo.shops.streams.open",
             "admin.accounting.odoo.shops.streams.preview"
         ],
-        "fields": 11,
+        "fields": 12,
         "old look": 0,
         "state": "composed",
         "composed": "Fifteen gates, one for each kind of data, with two small threads that show which way it goes; an open gate holds its rules and, beside them, what a first reading would do"
