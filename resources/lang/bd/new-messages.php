@@ -17377,7 +17377,7 @@ return [
 	'the_gateway_cannot_give_this_back_so_it_waits_for_a_person_in_refunds_to_finish_by_hand' => 'গেটওয়ে নিজে এটি ফেরত দিতে পারে না, তাই হাতে শেষ করার ফেরতের তালিকায় একজনের অপেক্ষায় আছে। এখনও কিছু পাঠানো হয়নি',
 	'the_gateway_refused_to_give_this_money_back_and_nothing_was_sent' => 'গেটওয়ে এই টাকা ফেরত দিতে অস্বীকার করেছে, কিছুই পাঠানো হয়নি। আবার চেষ্টা করা যাবে',
 	'the_gateway_took_this_refund_and_has_not_finished_it_yet_look_again_later' => 'গেটওয়ে এই ফেরত গ্রহণ করেছে, এখনও শেষ করেনি। ফল দেখতে পরে আবার চাপুন; দুবার পাঠানো হবে না',
-	'nobody_knows_yet_whether_the_gateway_gave_this_back_it_is_not_sent_again' => 'গেটওয়ে এটি ফেরত দিয়েছে কি না এখনও জানা নেই। আমরা আবার জিজ্ঞেস করি, দুবার পাঠাই না',
+	'nobody_knows_yet_whether_the_gateway_gave_this_back_it_is_not_sent_again' => 'গেটওয়ে এটি ফেরত দিয়েছে কি না এখনও জানা নেই, দুবার পাঠানো হবে না। উত্তর না এলে হাতে শেষ করার ফেরতের তালিকায় একজন কী হয়েছে তা নিশ্চিত করেন',
 	'it_cannot_be_told_what_part_of_the_payment_this_refund_is_so_nothing_was_sent' => 'এই ফেরত মূল পেমেন্টের কোন অংশ তা জানা যায় না, তাই কিছু পাঠানো হয়নি',
 	'this_money_was_given_back_already' => 'এই টাকা আগেই ফেরত দেওয়া হয়েছে',
 	'this_money_already_goes_back_through_the_gateway_so_no_other_way_can_be_chosen' => 'এই টাকা গেটওয়ের মাধ্যমে ইতিমধ্যে ফেরত যাচ্ছে, তাই অন্য উপায় বাছা বা অনুরোধ প্রত্যাখ্যান করা যাবে না',

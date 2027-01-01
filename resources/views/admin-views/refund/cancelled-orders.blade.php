@@ -58,7 +58,7 @@
                             </dl>
                         </div>
 
-                        @if ($wentBack)<p class="k-promise__sent"><x-k.badge :tone="$wentBack->tone()">{{ $wentBack->inWords() }}</x-k.badge></p>@endif
+                        @if ($wentBack)<p class="k-muted" role="status">{{ $wentBack->inWords() }}</p>@endif
 
                         <footer>
                             <details>

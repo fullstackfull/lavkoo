@@ -34899,7 +34899,7 @@ return [
 	'the_gateway_cannot_give_this_back_so_it_waits_for_a_person_in_refunds_to_finish_by_hand' => 'لا تستطيع بوابة الدفع إعادة هذا المبلغ بنفسها، فصار مهمة لموظف في قائمة المبالغ التي تُعاد يدويًا. لم يُرسل شيء بعد',
 	'the_gateway_refused_to_give_this_money_back_and_nothing_was_sent' => 'رفضت بوابة الدفع إعادة هذا المبلغ، ولم يُرسل شيء. يمكن المحاولة مرة أخرى',
 	'the_gateway_took_this_refund_and_has_not_finished_it_yet_look_again_later' => 'استلمت بوابة الدفع طلب إعادة المبلغ ولم تنهه بعد. اضغط لاحقًا لمعرفة النتيجة، ولن يُرسل مرتين',
-	'nobody_knows_yet_whether_the_gateway_gave_this_back_it_is_not_sent_again' => 'لا يُعرف بعد هل أعادت بوابة الدفع هذا المبلغ. نسأل عنه مرة أخرى ولا نرسله مرتين',
+	'nobody_knows_yet_whether_the_gateway_gave_this_back_it_is_not_sent_again' => 'لا يُعرف بعد هل أعادت بوابة الدفع هذا المبلغ، ولن يُرسل مرتين. إن لم يصل جوابها، يؤكد موظف ما حدث من قائمة المبالغ التي تُعاد يدويًا',
 	'it_cannot_be_told_what_part_of_the_payment_this_refund_is_so_nothing_was_sent' => 'تعذر تحديد ما يقابل هذا المبلغ من الدفعة الأصلية، فلم يُرسل شيء',
 	'this_money_was_given_back_already' => 'أُعيد هذا المبلغ من قبل',
 	'this_money_already_goes_back_through_the_gateway_so_no_other_way_can_be_chosen' => 'هذا المبلغ في طريقه إلى العميل عبر بوابة الدفع، فلا يمكن اختيار طريقة أخرى أو رفض الطلب',

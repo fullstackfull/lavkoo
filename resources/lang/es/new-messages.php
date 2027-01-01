@@ -24554,7 +24554,7 @@ return [
 	'the_gateway_cannot_give_this_back_so_it_waits_for_a_person_in_refunds_to_finish_by_hand' => 'La pasarela no puede devolverlo por sí misma, así que espera a una persona en la lista de reembolsos a mano. Aún no se ha enviado nada',
 	'the_gateway_refused_to_give_this_money_back_and_nothing_was_sent' => 'La pasarela rechazó devolver este dinero y no se envió nada. Puede intentarlo de nuevo',
 	'the_gateway_took_this_refund_and_has_not_finished_it_yet_look_again_later' => 'La pasarela aceptó este reembolso y aún no lo ha terminado. Pulse de nuevo más tarde para ver el resultado; no se envía dos veces',
-	'nobody_knows_yet_whether_the_gateway_gave_this_back_it_is_not_sent_again' => 'Aún no se sabe si la pasarela devolvió este dinero. Volvemos a preguntar y nunca lo enviamos dos veces',
+	'nobody_knows_yet_whether_the_gateway_gave_this_back_it_is_not_sent_again' => 'Aún no se sabe si la pasarela devolvió este dinero, y no se envía dos veces. Si no llega respuesta, una persona confirma lo ocurrido en la lista de reembolsos a mano',
 	'it_cannot_be_told_what_part_of_the_payment_this_refund_is_so_nothing_was_sent' => 'No se puede saber qué parte del pago es este reembolso, así que no se envió nada',
 	'this_money_was_given_back_already' => 'Este dinero ya se devolvió',
 	'this_money_already_goes_back_through_the_gateway_so_no_other_way_can_be_chosen' => 'Este dinero ya se está devolviendo por la pasarela, así que no se puede elegir otra forma ni rechazar la solicitud',

@@ -17228,7 +17228,7 @@ return [
 	'the_gateway_cannot_give_this_back_so_it_waits_for_a_person_in_refunds_to_finish_by_hand' => 'गेटवे इसे खुद नहीं लौटा सकता, इसलिए यह हाथ से पूरे किए जाने वाले रिफंड की सूची में किसी व्यक्ति की प्रतीक्षा में है। अभी कुछ नहीं भेजा गया',
 	'the_gateway_refused_to_give_this_money_back_and_nothing_was_sent' => 'गेटवे ने यह पैसा लौटाने से मना किया और कुछ नहीं भेजा गया। आप फिर कोशिश कर सकते हैं',
 	'the_gateway_took_this_refund_and_has_not_finished_it_yet_look_again_later' => 'गेटवे ने यह रिफंड स्वीकार किया है और अभी पूरा नहीं किया। परिणाम देखने के लिए बाद में फिर दबाएँ; यह दो बार नहीं भेजा जाता',
-	'nobody_knows_yet_whether_the_gateway_gave_this_back_it_is_not_sent_again' => 'अभी पता नहीं कि गेटवे ने यह लौटाया या नहीं। हम फिर पूछते हैं और दो बार नहीं भेजते',
+	'nobody_knows_yet_whether_the_gateway_gave_this_back_it_is_not_sent_again' => 'अभी पता नहीं कि गेटवे ने यह लौटाया या नहीं, और यह दो बार नहीं भेजा जाता। जवाब न आए तो कोई व्यक्ति हाथ से पूरे किए जाने वाले रिफंड की सूची में बताता है कि क्या हुआ',
 	'it_cannot_be_told_what_part_of_the_payment_this_refund_is_so_nothing_was_sent' => 'यह पता नहीं चल सका कि यह रिफंड भुगतान का कौन सा हिस्सा है, इसलिए कुछ नहीं भेजा गया',
 	'this_money_was_given_back_already' => 'यह पैसा पहले ही लौटाया जा चुका है',
 	'this_money_already_goes_back_through_the_gateway_so_no_other_way_can_be_chosen' => 'यह पैसा पहले से गेटवे के ज़रिए लौट रहा है, इसलिए दूसरा तरीका नहीं चुना जा सकता और अनुरोध अस्वीकार नहीं हो सकता',

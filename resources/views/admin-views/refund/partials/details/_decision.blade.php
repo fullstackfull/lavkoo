@@ -46,7 +46,7 @@
     </ul>
 
     @if ($wentBack)
-        <p class="k-return__sent"><x-k.badge :tone="$wentBack->tone()">{{ $wentBack->inWords() }}</x-k.badge></p>
+        <p class="k-return__differs" role="status"><x-k.icon name="info" :size="17" /> {{ $wentBack->inWords() }}</p>
     @endif
 
     @if ($note || $refund['payment_info'])

@@ -39,16 +39,6 @@ final readonly class WhatBecameOfARefund
         };
     }
 
-    public function tone(): string
-    {
-        return match ($this->stillOpen()) {
-            null => 'success',
-            RefundState::REFUSED => 'danger',
-            RefundState::WAITING => 'info',
-            default => 'warning',
-        };
-    }
-
     private function stillOpen(): ?RefundState
     {
         foreach ($this->refunds as $refund) {
