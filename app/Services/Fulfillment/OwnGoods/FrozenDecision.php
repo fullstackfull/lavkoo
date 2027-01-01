@@ -2,7 +2,9 @@
 
 namespace App\Services\Fulfillment\OwnGoods;
 
+use App\Services\Fulfillment\Decision\Data\WhoShips;
 use Carbon\CarbonInterface;
+use InvalidArgumentException;
 
 /** What was decided for one parcel, as it is written down with it and never worked out again. */
 final readonly class FrozenDecision
@@ -24,6 +26,18 @@ final readonly class FrozenDecision
         public bool $priceIsEstimate = true,
         public ?CarbonInterface $promisedOn = null,
     ) {
+    }
+
+    /** What the owner's rules answered, as it is written down with the parcel. Ask only for an answer that chose somebody. */
+    public static function of(WhoShips $answer, string $way = 'direct', ?CarbonInterface $promisedOn = null): self
+    {
+        $chosen = $answer->chosen ?? throw new InvalidArgumentException('Nobody was chosen.');
+
+        return new self(
+            role: $chosen->role->value, service: (string) $chosen->service, way: $way,
+            ruleReference: $chosen->ruleId === null ? 'by_hand' : 'rule:' . $chosen->ruleId . ($answer->version === null ? '' : ':v' . $answer->version),
+            reason: $chosen->ruleTitle, price: $chosen->price?->amount, priceCurrency: $chosen->price?->currency, promisedOn: $promisedOn ?? ($chosen->price?->days === null ? null : now()->addDays($chosen->price->days)),
+        );
     }
 
     /** @return array<string, mixed> the columns of `carrier_parcels` */
