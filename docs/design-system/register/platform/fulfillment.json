@@ -429,12 +429,72 @@
         "state": "composed",
         "composed": "Where the account stands on the night stage, with the six steps to its first parcel and the stop of new bookings; under it whose account it is as one sheet, its keys, proof and places beside."
     },
+    "resources/views/admin-views/fulfillment/who-ships/courier.blade.php": {
+        "name": "The courier of Aramex",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "How many booked parcels wait and the hours to ask for, on one stage; under it the prices that went up, old beside new, and the visits with how each stands."
+    },
     "resources/views/admin-views/fulfillment/who-ships/effect.blade.php": {
         "name": "Effect",
         "kind": "page",
         "old look": 0,
         "state": "composed",
         "composed": "Made-up parcels with who ships them now and who would after the draft; what is different stands first."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/file.blade.php": {
+        "name": "One file that was brought",
+        "kind": "page",
+        "forms": [
+            "admin.fulfillment-providers.who-ships.files.take"
+        ],
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the file would do, counted by result on one stage with the button that takes it, over its lines."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/files.blade.php": {
+        "name": "Files carried by hand",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three numbered steps on one stage: take the waiting parcels, bring back the waybills, bring back the states; the files already brought stand below."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/goods-ways.blade.php": {
+        "name": "How its goods come into the shop",
+        "kind": "page",
+        "windows": [
+            "k-ways"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 14,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The switches and the price of the import on one pane, one line a choice, and below it where each of our words stands in its answers."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/goods.blade.php": {
+        "name": "Goods a further M5AZN account supplies",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three figures on one stage, each with its one button or the reason it is closed, over the list of the products with their cost against our price."
     },
     "resources/views/admin-views/fulfillment/who-ships/index.blade.php": {
         "name": "Who ships for whom",
@@ -450,6 +510,19 @@
         "old look": 0,
         "state": "composed",
         "composed": "Our companies by name, each with its accounts beside it as niches: joined rings and green where an account works, parted rings on sand where it has no work; how many work now on the night stage."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/kept.blade.php": {
+        "name": "What a company keeps for the shop",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 2,
+        "fields": 7,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What Bosta or Flextock told, each as one figure with its hour and the one button that asks again; our products beside its list and its stock; the visits of its courier."
     },
     "resources/views/admin-views/fulfillment/who-ships/order.blade.php": {
         "name": "Order",
@@ -535,10 +608,26 @@
         "forms": [
             "to its own address"
         ],
-        "fields": 14,
+        "fields": 15,
         "old look": 0,
         "state": "composed",
         "composed": "The parcel is filled in on one side; the answer stands on the night stage beside it with its three amounts, over who may and who was left out with each reason."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/warehouses.blade.php": {
+        "name": "Order from several places",
+        "kind": "page",
+        "windows": [
+            "k-depots-sure",
+            "k-share-sure"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.who-ships.warehouses.choose",
+            "admin.fulfillment-providers.who-ships.warehouses.share"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The markets stand on one stage; under it two questions for the open market, which warehouse sends and how one delivery price is shared, each saved by itself."
     },
     "resources/views/admin-views/fulfillment/who-ships/work.blade.php": {
         "name": "Work of an account",

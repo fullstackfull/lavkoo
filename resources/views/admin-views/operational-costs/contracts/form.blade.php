@@ -38,7 +38,7 @@
                 <div class="k-parties__ring" aria-hidden="true"><x-k.scene name="rings_link" :height="92" /></div>
                 <div class="k-parties__them">
                     <x-k.field :label="translate('Company_Name')" for="party_name" required :error="$errors->first('party_name')">
-                        <input class="k-input k-parties__name" id="party_name" name="party_name" value="{{ old('party_name', $contract?->party_name) }}" maxlength="160" required>
+                        <input class="k-input k-parties__name" id="party_name" name="party_name" value="{{ old('party_name', $contract?->party_name ?? $asked['party_name'] ?? null) }}" maxlength="160" required>
                     </x-k.field>
                     <x-k.field :label="translate('kind_of_company')" for="party_type" required :error="$errors->first('party_type')">
                         <select class="k-select" id="party_type" name="party_type" required>
@@ -52,7 +52,7 @@
                         <input class="k-input" id="reference" name="reference" value="{{ old('reference', $contract?->reference) }}" maxlength="120">
                     </x-k.field>
                     <x-k.field class="is-wide" :label="translate('company_code')" for="provider_code" required :hint="translate('company_code_help')" :error="$errors->first('provider_code')">
-                        <input class="k-input" id="provider_code" name="provider_code" value="{{ old('provider_code', $contract?->provider_code) }}" maxlength="64" required list="provider-codes" dir="ltr">
+                        <input class="k-input" id="provider_code" name="provider_code" value="{{ old('provider_code', $contract?->provider_code ?? $asked['provider_code'] ?? null) }}" maxlength="64" required list="provider-codes" dir="ltr">
                         <datalist id="provider-codes">
                             @foreach ($providerCodes as $providerCode)<option value="{{ $providerCode }}"></option>@endforeach
                         </datalist>

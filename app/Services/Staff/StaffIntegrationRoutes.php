@@ -21,11 +21,16 @@ use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\CourierController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\FilesByHandController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ReportController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RulesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\SuppliedGoodsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\WarehousesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
@@ -230,7 +235,51 @@ final class StaffIntegrationRoutes
             'write' => ['shipping_account'],
             'choose' => ['shipping_account'],
         ],
+        KeptByTheCompanyController::class => [
+            'show' => ['shipping_account'],
+            'places' => ['shipping_account'],
+            'goods' => ['shipping_account'],
+            'decide' => ['shipping_account'],
+            'pair' => ['shipping_account'],
+            'make' => ['shipping_account'],
+            'stock' => ['shipping_account'],
+            'pickupPlaces' => ['shipping_account'],
+            'courier' => ['shipping_account'],
+            'lookForTheCourier' => ['shipping_account'],
+            'callOff' => ['shipping_account'],
+        ],
+        CourierController::class => [
+            'show' => ['shipping_account'],
+            'ask' => ['shipping_account'],
+            'look' => ['shipping_account'],
+            'notAsked' => ['shipping_account'],
+            'callOff' => ['shipping_account'],
+            'takePrice' => ['shipping_account'],
+        ],
+        FilesByHandController::class => [
+            'show' => ['shipping_account'],
+            'waiting' => ['shipping_account'],
+            'empty' => ['shipping_account'],
+            'look' => ['shipping_account'],
+            'file' => ['shipping_account'],
+            'take' => ['shipping_account'],
+        ],
+        SuppliedGoodsController::class => [
+            'show' => ['shipping_account'],
+            'read' => ['shipping_account'],
+            'take' => ['shipping_account'],
+            'takeAll' => ['shipping_account'],
+            'ways' => ['shipping_account'],
+            'saveWays' => ['shipping_account'],
+            'sample' => ['shipping_account'],
+            'saveMap' => ['shipping_account'],
+        ],
         // One set of rules for every market of the shop, so they are nobody's who is restricted to some.
+        WarehousesController::class => [
+            'show' => ['unavailable'],
+            'choose' => ['unavailable'],
+            'share' => ['unavailable'],
+        ],
         RulesController::class => [
             'index' => ['unavailable'],
             'edit' => ['unavailable'],

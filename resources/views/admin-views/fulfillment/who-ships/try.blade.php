@@ -29,6 +29,7 @@
                     <div class="k-segments" data-k-segments>@foreach (ParcelJob::cases() as $job)<label><input type="radio" name="job" value="{{ $job->value }}" @checked($of('job', 'deliver') === $job->value)>{{ translate($job->labelKey()) }}</label>@endforeach</div>
                     <div class="k-fields">
                         <x-k.field :label="translate('shop_of_the_account')" for="t-market"><select class="form-select" id="t-market" name="market">@foreach (ProductCountry::offered() as $market)<option value="{{ $market }}" @selected($of('market') === $market)>{{ ProductCountry::label(country: $market) }}</option>@endforeach</select></x-k.field>
+                        <x-k.field class="k-trial__brought" :label="translate('who_delivered_it')" for="t-brought" :hint="translate('goods_go_back_with_it_where_no_rule_speaks')"><select class="form-select" id="t-brought" name="brought_by"><option value="">{{ translate('not_known') }}</option>@foreach ($accounts as $value => $label)<option value="{{ $value }}" @selected($of('brought_by') === $value)>{{ $label }}</option>@endforeach</select></x-k.field>
                         @foreach (['from' => 'the_goods_leave_from', 'to' => 'the_parcel_goes_to'] as $end => $word)
                             <x-k.field :label="translate($word)" :for="'t-' . $end"><select class="form-select js-select2-custom" id="t-{{ $end }}" name="{{ $end }}"><option value="">{{ translate('not_known') }}</option>@foreach (NameOfACountry::all() as $country => $label)<option value="{{ $country }}" @selected($of($end) === $country)>{{ $label }}</option>@endforeach</select></x-k.field>
                         @endforeach
@@ -77,14 +78,15 @@
                         </div>
                         <dl>
                             <div><dt>{{ translate('the_customer_pays_for_delivery') }}</dt><dd class="k-num">{{ $money($tried->customerPays, $tried->parcel->currency) }}</dd></div>
-                            <div><dt>{{ translate('the_company_costs') }}</dt><dd class="k-num">{{ $tried->carrierCost === null ? translate('not_known') : amountWithCode(amount: $tried->carrierCost->amount, currencyCode: $tried->carrierCost->currency) }}</dd></div>
-                            <div><dt>{{ translate('cash_that_is_left') }}</dt><dd class="k-num">{{ $money($tried->netCash, $tried->parcel->payment->cashCurrency) }}</dd></div>
+                            @if ($mayReadCosts)<div><dt>{{ translate('the_company_costs') }}</dt><dd class="k-num">{{ $tried->carrierCost === null ? translate('not_known') : amountWithCode(amount: $tried->carrierCost->amount, currencyCode: $tried->carrierCost->currency) }}</dd></div>
+                            <div><dt>{{ translate('cash_that_is_left') }}</dt><dd class="k-num">{{ $money($tried->netCash, $tried->parcel->payment->cashCurrency) }}</dd></div>@endif
                         </dl>
                     </section>
-                    @foreach ($tried->open as $reason)<p class="k-held"><x-k.icon name="alert" :size="18" /><span>{{ $reason->text() }} {{ $reason->repair() }}</span></p>@endforeach
+                    @if ($mayReadCosts && $tried->carrierCost)<section class="k-pane k-stood"><h2 class="k-title">{{ translate('how_the_price_of_the_contract_is_made') }}</h2>@include('admin-views.fulfillment.who-ships._contract-price', ['price' => $tried->carrierCost])</section>@endif
+                    @foreach ($mayReadCosts ? $tried->open : [] as $reason)<p class="k-held"><x-k.icon name="alert" :size="18" /><span>{{ $reason->text() }} {{ $reason->repair() }}</span></p>@endforeach
                     @if ($answer->candidates !== [])
                         <section class="k-pane k-stood"><h2 class="k-title">{{ translate('who_may') }}</h2>
-                            <ol>@foreach ($answer->candidates as $one)<li><b>{{ $one->name }}</b><span class="k-num">{{ $one->price === null ? translate('not_known') : amountWithCode(amount: $one->price->amount, currencyCode: $one->price->currency) }}</span>@if ($one->ruleTitle)<small>{{ $one->ruleTitle }}</small>@endif</li>@endforeach</ol></section>
+                            <ol>@foreach ($answer->candidates as $one)<li><b>{{ $one->name }}</b>@if ($mayReadCosts)<span class="k-num">{{ $one->price === null ? translate('not_known') : amountWithCode(amount: $one->price->amount, currencyCode: $one->price->currency) }}</span>@endif @if ($one->ruleTitle)<small>{{ $one->ruleTitle }}</small>@endif</li>@endforeach</ol></section>
                     @endif
                     @if ($answer->leftOut !== [])
                         <section class="k-pane k-stood k-stood--out"><h2 class="k-title">{{ translate('who_was_left_out_and_why') }}</h2>

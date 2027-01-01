@@ -35,7 +35,10 @@
                         @foreach ($ofTheGroup as $fact)
                             @include('admin-views.fulfillment.who-ships._ask', ['said' => $rule['conditions'][$fact->value] ?? null, 'names' => $names[$fact->value] ?? []])
                         @endforeach
-                        <p class="k-adds"><span>{{ translate('add_a_condition') }}</span>@foreach ($ofTheGroup as $fact)<button type="button" data-k-adds="{{ $fact->value }}" @if (isset($rule['conditions'][$fact->value])) hidden @endif>{{ translate($fact->labelKey()) }}</button>@endforeach</p>
+                        <p class="k-adds"><span>{{ translate('add_a_condition') }}</span>@foreach ($ofTheGroup as $fact)<button type="button" data-k-adds="{{ $fact->value }}" @if (isset($rule['conditions'][$fact->value])) hidden @endif @disabled(!$fact->isRecorded())>{{ translate($fact->labelKey()) }}</button>@endforeach</p>
+                        @if (($unrecorded = collect($ofTheGroup)->reject(static fn ($fact): bool => $fact->isRecorded()))->isNotEmpty())
+                            <p class="k-adds__not-yet">{{ sideBySide($unrecorded->map(static fn ($fact): string => translate($fact->labelKey()))->all()) }}: {{ translate('the_shop_does_not_record_this_yet') }}</p>
+                        @endif
                     </div>
                 </x-k.part>
             @endforeach

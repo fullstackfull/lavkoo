@@ -81,6 +81,14 @@ class EntrustedGoods
         });
     }
 
+    /** The one product and variant the shop calls by this code, as {@see propose()} would match it. @return array{product_id: int, variant_key: string} @throws EntrustedRefusal where none or more than one is */
+    public function called(string $ourCode): array
+    {
+        $found = $this->ourCodes([$ourCode])[$ourCode] ?? [];
+
+        return count($found) === 1 ? $found[0] : throw EntrustedRefusal::because('entrusted_no_such_product');
+    }
+
     /** Makes the product at the company under the shop's own code. @throws EntrustedRefusal where nothing was made, or it is not known */
     public function makeThere(int $accountId, int $productId, string $variant, int $by): EntrustedGood
     {

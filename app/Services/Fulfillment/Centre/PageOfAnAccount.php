@@ -14,19 +14,23 @@ use App\Models\CarrierAccountRoad;
 use App\Models\CarrierAccountRole;
 use App\Models\CarrierPlace;
 use App\Models\LegalEntity;
+use App\Models\OperationalCostContract;
 use App\Models\ProviderSyncState;
 use App\Services\Fulfillment\Decision\Accounts\DecisionRecords;
 use App\Services\Fulfillment\Decision\Accounts\StandingOfAnAccount;
 use App\Services\Fulfillment\Decision\Data\DocumentedRoad;
 use App\Services\Fulfillment\Decision\Data\DocumentedRole;
 use App\Services\Fulfillment\Support\RowsOfAnAccount;
+use App\Services\OperationalCosts\Calculation\ServiceCostCalculator;
+use App\Services\OperationalCosts\Data\ServiceContext;
+use App\Services\Settings\TablesOfTheShop;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
 /** What the three pages of one account show. It reads what is kept here and asks no company. */
 final readonly class PageOfAnAccount
 {
-    public function __construct(private CompaniesOfTheShop $companies)
+    public function __construct(private CompaniesOfTheShop $companies, private LogisticsRights $rights, private ServiceCostCalculator $prices, private TablesOfTheShop $tables)
     {
     }
 
@@ -66,6 +70,19 @@ final readonly class PageOfAnAccount
                 : collect(),
             'readings' => $this->readingsOf($standing),
             'history' => HistoryOfAnAccount::of($standing->account),
+        ] + $this->pricesOf($standing);
+    }
+
+    /** @return array{mayReadCosts: bool, prices: OperationalCostContract|null, codeOfThePrices: string} the contract its parcels are priced by today: its own, or the one of its company */
+    private function pricesOf(StandingOfAnAccount $standing): array
+    {
+        $account = $standing->account;
+        $mayRead = $this->tables->has('operational_cost_contracts') && $this->rights->mayReadCosts(country: $standing->row->storefront_country);
+
+        return [
+            'mayReadCosts' => $mayRead,
+            'prices' => $mayRead ? $this->prices->contractOf(providerCode: $account->provider, context: new ServiceContext(serviceDate: now(), currency: ''), accountId: $account->id) : null,
+            'codeOfThePrices' => $account->provider . '.' . $account->id,
         ];
     }
 

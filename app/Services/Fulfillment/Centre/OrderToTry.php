@@ -36,6 +36,7 @@ final readonly class OrderToTry
             'cash' => ['nullable', 'numeric', 'min:0'],
             'customer_pays' => ['nullable', 'numeric', 'min:0'],
             'choice' => ['nullable', 'string', 'max:120'],
+            'brought_by' => ['nullable', 'string', 'max:120'],
         ];
     }
 
@@ -49,6 +50,8 @@ final readonly class OrderToTry
         $product = $this->product($typed);
         [$choice, $service] = RuleAsWritten::accountAndService($typed['choice'] ?? '');
         $currency = $typed['currency'] ?? null;
+        $isDelivery = ($typed['job'] ?? ParcelJob::Deliver->value) === ParcelJob::Deliver->value;
+        [$broughtBy, $broughtByService] = $isDelivery ? [null, null] : RuleAsWritten::accountAndService($typed['brought_by'] ?? '');
 
         return $this->trying->tryOrder(DraftOfAnOrder::parcel([
             'job' => $typed['job'] ?? null, 'seller' => ['market' => $typed['market'] ?? null, 'seller_id' => $typed['seller'] ?? 0],
@@ -61,6 +64,7 @@ final readonly class OrderToTry
             ]],
             'payment' => ['how' => $typed['paid'] ?? null, 'cash' => $typed['cash'] ?? null, 'cash_currency' => $currency],
             'held_by' => $typed['held_by'] ?? null, 'currency' => $currency, 'speed' => $typed['speed'] ?? null, 'choice' => $choice, 'choice_service' => $service, 'customer_pays' => $typed['customer_pays'] ?? null,
+            'brought_by' => $broughtBy, 'brought_by_service' => $broughtByService,
         ]));
     }
 
