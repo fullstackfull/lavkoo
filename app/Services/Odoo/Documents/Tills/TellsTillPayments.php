@@ -8,6 +8,7 @@ use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Documents\Choices\OpenChoices;
 use App\Services\Odoo\Documents\Data\Movement;
 use App\Services\Odoo\Documents\Data\TakenMoney;
 use App\Services\Odoo\Documents\DocumentWaits;
@@ -35,6 +36,7 @@ class TellsTillPayments implements TellsOdoo
         private readonly CustomerThere $customers,
         private readonly DocumentWrites $writes,
         private readonly DocumentBook $book,
+        private readonly OpenChoices $openChoices,
     ) {
     }
 
@@ -49,6 +51,11 @@ class TellsTillPayments implements TellsOdoo
     }
 
     public function steps(OdooScope $scope, ShopEvent $event): iterable
+    {
+        return $this->openChoices->holding(scope: $scope, domain: $this->domain(), event: $event, steps: $this->documentsOf(scope: $scope, event: $event));
+    }
+
+    private function documentsOf(OdooScope $scope, ShopEvent $event): iterable
     {
         // The event names a part of a day. The day itself, which has no part in its name, is for the invoice.
         $part = new LocalRef(type: $event->of->type, id: $event->of->id);

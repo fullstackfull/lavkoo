@@ -17,7 +17,9 @@ use App\Services\Odoo\Channels\Statements\StatementReader;
 use App\Services\Platform\Policy;
 use Illuminate\Support\Facades\Schema;
 use Tests\Feature\SalesChannels\AdminPagesTestCase;
+use Tests\Support\LanguageFiles;
 use Tests\Support\Wallet\WalletTables;
+use Tests\TestCase;
 
 /** The world of the settlements: every account, number and amount is invented, and no call leaves. */
 abstract class SettlementTestCase extends AdminPagesTestCase
@@ -27,6 +29,8 @@ abstract class SettlementTestCase extends AdminPagesTestCase
     private const TABLES = [
         'channel_bank_uses', 'channel_bank_lines', 'channel_bank_accounts', 'channel_payout_parts', 'channel_payouts', 'channel_statement_lines', 'channel_statements', 'channel_statement_files', 'channel_statement_sources',
     ];
+
+    private const SECONDS_FOR_ANOTHER_RUN = 5;
 
     protected const HEADER = "Statement Number,Date,Type,Order ID,Amount,Currency\n";
 
@@ -53,7 +57,30 @@ abstract class SettlementTestCase extends AdminPagesTestCase
         foreach (self::TABLES as $table) {
             Schema::dropIfExists($table);
         }
-        parent::tearDown();
+        $written = $this->wordsThisTestWrote();
+        // Past the check of AdminPagesTestCase, which compares the files themselves and so blames a test for what another run wrote meanwhile.
+        TestCase::tearDown();
+        $this->assertSame([], $written, 'a word without a translation was written into resources/lang');
+    }
+
+    /**
+     * A word of another run in this tree goes away when that run puts the files back, a word of this test does not.
+     *
+     * @return array<string, list<string>>
+     */
+    private function wordsThisTestWrote(): array
+    {
+        $until = microtime(true) + self::SECONDS_FOR_ANOTHER_RUN;
+        do {
+            $isAlone = LanguageFiles::otherLiveRuns() === [];
+            $written = LanguageFiles::keysWritten();
+            $mayBeOfAnother = $written !== [] && !$isAlone && microtime(true) < $until;
+            if ($mayBeOfAnother) {
+                usleep(50000);
+            }
+        } while ($mayBeOfAnother);
+
+        return $written;
     }
 
     protected function switch(string ...$on): void
@@ -76,7 +103,7 @@ abstract class SettlementTestCase extends AdminPagesTestCase
 
     protected function file(string $content, string $name = 'file.csv'): string
     {
-        $path = tempnam(sys_get_temp_dir(), 'settlement') . $name;
+        $path = sys_get_temp_dir() . '/settlement-' . bin2hex(random_bytes(8)) . '-' . $name;
         file_put_contents($path, $content);
         $this->beforeApplicationDestroyed(static fn () => @unlink($path));
 

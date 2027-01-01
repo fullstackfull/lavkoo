@@ -137,4 +137,26 @@ class GoodsInOdooTest extends TestCase
         $this->expectExceptionMessage($barcode);
         $this->kept($release, 1, $barcode);
     }
+
+    #[DataProvider('releasesAtHand')]
+    public function test_an_article_of_a_company_has_its_price_in_a_list_of_no_company_only_from_19_on(string $release): void
+    {
+        $this->stand($release);
+        $north = $this->here['companies']['north'];
+        $article = $this->books->create('product.template', ['name' => "{$this->mark} cream", 'company_id' => $north]);
+        $money = $this->books->find('res.currency', [['name', '=', 'SAR']], ['name'])[0]['id'];
+        $price = function (int|false $companyOfTheList) use ($article, $money): array {
+            $list = $this->books->create('product.pricelist', ['name' => $this->mark, 'currency_id' => $money, 'company_id' => $companyOfTheList]);
+            $item = $this->books->create('product.pricelist.item', ['pricelist_id' => $list, 'applied_on' => '1_product', 'product_tmpl_id' => $article, 'compute_price' => 'fixed', 'fixed_price' => 80]);
+            $read = $this->books->one('product.pricelist.item', $item, ['company_id', 'currency_id']);
+
+            return [$read['company_id'][0] ?? false, $read['currency_id'][0]];
+        };
+        $this->assertSame([$north, $money], $price($north));
+        if ((int) $release < 19) {
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('Incompatible companies');
+        }
+        $this->assertSame([$north, $money], $price(false), 'the price takes the company of its article');
+    }
 }

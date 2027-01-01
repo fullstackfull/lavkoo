@@ -10,6 +10,7 @@ use App\Enums\Odoo\TaxKind;
 use App\Enums\Odoo\TaxTreatment;
 use App\Exceptions\ExpenseRefusedException;
 use App\Models\OdooTaxDecision;
+use App\Models\OdooTaxPartySeat;
 use App\Models\ShopExpense;
 use App\Models\ShopExpenseLine;
 use App\Services\Odoo\Data\LocalRef;
@@ -20,6 +21,7 @@ use App\Services\Odoo\Taxes\TaxDesk;
 use App\Services\Odoo\Taxes\TaxSwitches;
 use App\Services\Odoo\Taxes\TaxWords;
 use App\Services\Odoo\Taxes\Ties\TaxesOfADocument;
+use App\Services\Odoo\Taxes\Who\PartySeats;
 use App\Services\OperationalCosts\Support\Money;
 
 /**
@@ -29,7 +31,7 @@ use App\Services\OperationalCosts\Support\Money;
  */
 final readonly class ExpenseTaxes
 {
-    public function __construct(private TaxDesk $desk, private TaxDecisionBook $book, private TaxesOfADocument $taxes, private TaxSwitches $switches, private ExpenseMoney $money)
+    public function __construct(private TaxDesk $desk, private TaxDecisionBook $book, private TaxesOfADocument $taxes, private TaxSwitches $switches, private ExpenseMoney $money, private PartySeats $seats)
     {
     }
 
@@ -122,7 +124,8 @@ final readonly class ExpenseTaxes
             decimals: $this->money->decimalsOf(currency: $expense->currency),
             priceIncludesTax: false,
             chargedTax: $line['tax'],
-            evidence: ['source' => 'shop_expenses', 'tax_date' => 'the day of the paper', 'subject' => 'the category'],
+            facts: ['from' => $this->seats->countryOf(party: OdooTaxPartySeat::SUPPLIER, partyId: $expense->supplier_id)],
+            evidence: ['source' => 'shop_expenses', 'tax_date' => 'the day of the paper', 'subject' => 'the category', 'origin' => 'the country written for the supplier'],
         );
     }
 

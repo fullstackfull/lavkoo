@@ -9,6 +9,7 @@ use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
+use App\Services\Odoo\Documents\Choices\OpenChoices;
 use App\Services\Odoo\Documents\Data\GivenMoney;
 use App\Services\Odoo\Documents\Data\PaidOrder;
 use App\Services\Odoo\Documents\DocumentWaits;
@@ -28,7 +29,7 @@ class DocumentBook
         'rejected' => DocumentState::Cancelled,
     ];
 
-    public function __construct(private readonly NamesReferences $references)
+    public function __construct(private readonly NamesReferences $references, private readonly OpenChoices $choices)
     {
     }
 
@@ -45,6 +46,7 @@ class DocumentBook
 
     public function waits(OdooScope $scope, DocumentKind $kind, LocalRef $of, DocumentWaits $because, ?int $orderId = null): OdooDocument
     {
+        $this->choices->note(because: $because);
         $document = $this->row(scope: $scope, kind: $kind, of: $of, orderId: $orderId);
         $isInOdoo = $document->odoo_id !== null;
         $document->fill([

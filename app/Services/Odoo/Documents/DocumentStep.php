@@ -3,6 +3,7 @@
 namespace App\Services\Odoo\Documents;
 
 use App\Enums\Odoo\OdooDomain;
+use App\Services\Odoo\Contracts\ComparesMore;
 use App\Services\Odoo\Contracts\OdooWrite;
 use App\Services\Odoo\Contracts\StatesAnAmount;
 use App\Services\Odoo\Data\LocalRef;
@@ -12,7 +13,7 @@ use App\Services\OperationalCosts\Support\Money;
 use Closure;
 
 /** One thing the documents may do in Odoo. The factories of each kind of document say what it may fill and how it is known again. */
-final readonly class DocumentStep implements OdooWrite, StatesAnAmount
+final readonly class DocumentStep implements ComparesMore, OdooWrite, StatesAnAmount
 {
     /**
      * @param list<string> $mayFill
@@ -71,8 +72,12 @@ final readonly class DocumentStep implements OdooWrite, StatesAnAmount
 
     public function mayFill(): array
     {
-        // The engine reads the fields of this list to know a record again. Those that are only compared are in it for that.
-        return [...$this->mayFill, ...$this->comparedBy];
+        return $this->mayFill;
+    }
+
+    public function alsoCompares(): array
+    {
+        return $this->comparedBy;
     }
 
     public function values(): array

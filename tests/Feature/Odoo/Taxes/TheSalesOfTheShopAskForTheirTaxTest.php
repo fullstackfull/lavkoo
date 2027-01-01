@@ -96,12 +96,21 @@ class TheSalesOfTheShopAskForTheirTaxTest extends ApiAddressTestCase
         $this->assertSame($before, DB::table('orders')->get()->toJson() . DB::table('order_details')->get()->toJson());
     }
 
+    public function test_the_day_of_the_order_counts_for_a_company_that_has_not_chosen(): void
+    {
+        $this->taxesAreOn(self::COMPANY);
+        config(['gcc.storefronts.countries.AE.timezone' => 'Pacific/Kiritimati']);
+        $placedAt = now()->subDay()->setTime(21, 30);
+        DB::table('orders')->update(['created_at' => $placedAt]);
+        $this->artisan('odoo:taxes:decide');
+
+        $this->assertSame([null], OdooTaxDecision::query()->distinct()->pluck('missing')->all());
+        $this->assertSame([$placedAt->addDay()->toDateString()], OdooTaxDecision::query()->get()->map(static fn (OdooTaxDecision $row): string => $row->tax_date->toDateString())->unique()->values()->all());
+    }
+
     public function test_the_day_of_the_tax_is_the_companys_to_choose(): void
     {
         $this->taxesAreOn(self::COMPANY);
-        $this->artisan('odoo:taxes:decide');
-        $this->assertSame(['no_tax_date'], OdooTaxDecision::query()->distinct()->pluck('missing')->all());
-
         app(TaxPolicies::class)->save(legalEntityId: self::COMPANY, answers: ['day' => TaxPolicies::DELIVERED]);
         $this->artisan('odoo:taxes:decide');
         $this->assertSame(['no_tax_date'], OdooTaxDecision::query()->distinct()->pluck('missing')->all(), 'it has not been delivered');

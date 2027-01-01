@@ -14,6 +14,7 @@ use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Documents\Choices\OpenChoices;
 use App\Services\Odoo\Documents\Data\PaidLine;
 use App\Services\Odoo\Documents\Data\PaidOrder;
 use App\Services\Odoo\Documents\DocumentStep;
@@ -44,6 +45,7 @@ class TellsTillDays implements TellsOdoo
         private readonly LinkBook $links,
         private readonly PolicyBook $policies,
         private readonly ShopOutbox $outbox,
+        private readonly OpenChoices $openChoices,
     ) {
     }
 
@@ -58,6 +60,11 @@ class TellsTillDays implements TellsOdoo
     }
 
     public function steps(OdooScope $scope, ShopEvent $event): iterable
+    {
+        return $this->openChoices->holding(scope: $scope, domain: $this->domain(), event: $event, steps: $this->documentsOf(scope: $scope, event: $event));
+    }
+
+    private function documentsOf(OdooScope $scope, ShopEvent $event): iterable
     {
         if ($event->of->type !== TillDays::TYPE || !$this->writes->isOpen(name: DocumentWrites::CREATE_TILL_INVOICE, scope: $scope)
             || $this->policies->setting($scope, OdooDomain::Invoicing, 'tills') !== OrdersOfAScope::BY_THE_SESSION) {

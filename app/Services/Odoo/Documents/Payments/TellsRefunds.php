@@ -7,6 +7,7 @@ use App\Enums\Odoo\OdooDomain;
 use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Documents\Choices\OpenChoices;
 use App\Services\Odoo\Documents\Corrections\EventOfAnOrder;
 use App\Services\Odoo\Documents\Corrections\GivenMoneyReader;
 use App\Services\Odoo\Documents\Data\GivenMoney;
@@ -27,6 +28,7 @@ class TellsRefunds implements TellsOdoo
         private readonly WritesPaymentsDown $payments,
         private readonly DocumentWrites $writes,
         private readonly DocumentBook $book,
+        private readonly OpenChoices $openChoices,
     ) {
     }
 
@@ -41,6 +43,11 @@ class TellsRefunds implements TellsOdoo
     }
 
     public function steps(OdooScope $scope, ShopEvent $event): iterable
+    {
+        return $this->openChoices->holding(scope: $scope, domain: $this->domain(), event: $event, steps: $this->documentsOf(scope: $scope, event: $event));
+    }
+
+    private function documentsOf(OdooScope $scope, ShopEvent $event): iterable
     {
         $orderId = EventOfAnOrder::orderOf(event: $event);
         if ($orderId === null || !$this->writes->isOpen(name: DocumentWrites::CREATE_REFUND, scope: $scope)) {

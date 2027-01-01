@@ -8,7 +8,7 @@ Part CHANNELS of [the work with Odoo](PROGRAM.md). Code in `app/Services/Odoo/Ch
 |---|---|
 | Stood before | Fees of Amazon and Trendyol read into the cost ledger; `ManualStatementImporter`, `ChargeOverlapMatcher`; statements of sellers and of gateways compared with orders |
 | Built | The four stages below, six templates, six pages and the preview, the bank book, a draft bill of fees, the reader of Odoo's bank lines, rows for the matching centre |
-| Passed on the simulator | The tests of this part with invented files; the draft bill and the bank lines through the real engine and `OdooInMemory`, over JSON-2 and XML-RPC; the draft bill and the tie of a bill written by hand in the simulated 17, 18 and 19. Reading the bank there waits for `amount_currency` of a bank line in the simulator |
+| Passed on the simulator | The tests of this part with invented files; the draft bill and the bank lines through the real engine and `OdooInMemory`, over JSON-2 and XML-RPC; the draft bill and the tie of a bill written by hand in the simulated 17, 18 and 19. A bank line is read there once in all three |
 | Verified on a test Odoo | Community 17.0, 18.0 and 19.0 of the laboratory, on 2027-01-01 (`TheBillOfFeesInOdooTest`): the draft bill written once although its answer was lost; a bill written by hand proposed, tied, and no second one written; a bank line read once |
 | Not switched on in production | All of it |
 
@@ -130,7 +130,5 @@ These guards stay red until somebody who keeps the list agrees. `docs/gcc/table-
 | `PolicyRegistryLegalSeparationTest` | the three switches, group `finance` | off by default |
 | `SaudiRouteSurfaceTest`, `EveryIntegrationSettingsRouteSaysWhoseItIsTest` | the routes `admin.accounting.odoo.settlements.*` | the rows are narrowed by `ScopeStatementsToStaffCountries` |
 | `CiEveryTestDirectoryRunsOnARealEngineTest`, `CiStrictModeCoverageIsDeclaredTest`, `gate-chunks.txt` | `tests/Feature/Odoo` | one line for all parts |
-
-`TheCentreTest::test_what_is_ticked_is_tied_and_a_tie_is_undone_with_a_reason` (the engine's) opens the page of ties without naming a part and takes the first for its own. With `StatementTies` the settlements stand first. Proposed for lines 255 and 262: `$this->to('ties.index', ['part' => 'customer,res.partner'])`.
 
 `SettlementEvents` takes the place of what the documents part had proposed for `channel.payout_received`, because the line of the bank is its one source now. `EveryMoneyMovementHasADecisionTest` stays red for `odoo_approvals.amount`, a table of the engine.

@@ -7,6 +7,7 @@ use App\Enums\Odoo\TaxDirection;
 use App\Models\Odoo\OdooEvent;
 use App\Models\Odoo\OdooScopeRow;
 use App\Models\OdooTaxDecision;
+use App\Models\OdooTaxPartySeat;
 use App\Models\OdooTaxTie;
 use App\Models\OperationalCostInvoice;
 use App\Models\Supplier;
@@ -50,9 +51,9 @@ class TheTaxRulesOfASupplierBillTest extends PurchasesInOdooTestCase
     }
 
     /** 100 and a tax beside it, approved, and the tax of it decided to be no cost. */
-    private function billed(string $tax = '10', string $number = 'B-1', array $with = []): OperationalCostInvoice
+    private function billed(string $tax = '10', string $number = 'B-1', array $with = [], string $kind = 'goods'): OperationalCostInvoice
     {
-        $bill = $this->bill($this->supplier, [['quantity' => 1, 'unit_price' => 100, 'tax_amount' => $tax]], $number, $with + ['legal_entity_id' => self::COMPANY, 'tax_state' => SupplierBills::TAX_NOT_A_COST]);
+        $bill = $this->bill($this->supplier, [['kind' => $kind, 'quantity' => 1, 'unit_price' => 100, 'tax_amount' => $tax]], $number, $with + ['legal_entity_id' => self::COMPANY, 'tax_state' => SupplierBills::TAX_NOT_A_COST]);
         app(SupplierBills::class)->approve($bill, adminId: 1);
 
         return $bill->fresh();
@@ -106,6 +107,24 @@ class TheTaxRulesOfASupplierBillTest extends PurchasesInOdooTestCase
         $this->assertSame([self::TAX], $this->taxesThere());
         $this->assertSame([5, 110.0], [$this->there('account.move')[0]['fiscal_position_id'], $this->there('account.move')[0]['amount_total']]);
         $this->assertMoney('10', OdooTaxDecision::query()->sole()->tax);
+    }
+
+    public function test_a_fee_waits_for_the_country_of_the_supplier_and_is_decided_with_it(): void
+    {
+        $this->taxesAreOn(self::COMPANY, TaxSwitches::DECIDE, TaxSwitches::HOLD);
+        $this->tiedRule();
+        $bill = $this->billed(kind: 'fee');
+        $this->assertSame([OdooEvent::HELD, 'party_country_missing'], $this->work($bill));
+        $this->assertSame([], $this->there('account.move'));
+
+        $seat = OdooTaxPartySeat::query()->create(['party' => OdooTaxPartySeat::SUPPLIER, 'party_id' => $this->supplier->id, 'country' => 'YY', 'written_by' => 1]);
+        $abroad = $this->work($bill);
+        $this->assertSame(OdooEvent::HELD, $abroad[0], 'what is withheld from a supplier abroad is not decided');
+        $this->assertNotSame('party_country_missing', $abroad[1]);
+
+        $seat->update(['country' => 'XX']);
+        $this->assertSame([OdooEvent::TOLD, null], $this->work($bill));
+        $this->assertSame([self::TAX], $this->taxesThere());
     }
 
     public function test_holding_without_deciding_lets_no_bill_through(): void

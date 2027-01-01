@@ -61,6 +61,8 @@ final class FakeOdooCatalogue extends FakeOdooApp
             $this->demandOneBarcode($id);
         } elseif ($model === 'product.template.attribute.line') {
             $this->makeVariants($env, $this->db->value($model, $id, 'product_tmpl_id'), true);
+        } elseif ($model === 'product.pricelist.item') {
+            $this->demandOneCompanyOfAPrice($id);
         }
     }
 
@@ -68,6 +70,8 @@ final class FakeOdooCatalogue extends FakeOdooApp
     {
         if ($model === 'product.template') {
             $this->passOn($env, $id, $changed);
+        } elseif ($model === 'product.pricelist.item') {
+            $this->demandOneCompanyOfAPrice($id);
         } elseif ($model === 'product.template.attribute.line') {
             $this->makeVariants($env, $this->db->value($model, $id, 'product_tmpl_id'), true);
         } elseif ($model === 'product.product') {
@@ -154,7 +158,43 @@ final class FakeOdooCatalogue extends FakeOdooApp
             'product.attribute.value' => $field === 'display_name' ? $this->db->value('product.attribute', $this->db->value($model, $id, 'attribute_id'), 'name') . ': ' . $this->db->value($model, $id, 'name') : self::NOT_MINE,
             'product.pricelist' => $field === 'display_name' ? $this->db->value($model, $id, 'name') . ' (' . $this->db->value('res.currency', $this->db->value($model, $id, 'currency_id'), 'name') . ')' : self::NOT_MINE,
             'ir.attachment' => $this->ofAttachment($id, $field),
+            'product.pricelist.item' => $this->major() >= 19 ? $this->ofAPrice($env, $id, $field) : self::NOT_MINE,
             'res.company' => $field === 'country_id' ? $this->db->value($model, $id, $field) : self::NOT_MINE,
+            default => self::NOT_MINE,
+        };
+    }
+
+    /** An article of a company has its price only in a list of that company, and from 19.0 on in one of no company too. */
+    private function demandOneCompanyOfAPrice(int $id): void
+    {
+        $item = $this->db->row('product.pricelist.item', $id);
+        $company = $this->companyOfAPrice($item);
+        foreach (['product.template' => $item['product_tmpl_id'] ?? false, 'product.product' => $item['product_id'] ?? false] as $model => $article) {
+            $ofTheArticle = $article ? $this->db->value('product.template', $model === 'product.product' ? $this->template($article) : $article, 'company_id') : false;
+            if ($ofTheArticle && $ofTheArticle !== $company) {
+                throw FakeOdooRefusal::rule("Incompatible companies on records:\n- a price of company '" . ($company ? $this->db->value('res.company', $company, 'name') : '') . "' and an article that belongs to another company.");
+            }
+        }
+    }
+
+    /** @param array<string, mixed> $item */
+    private function companyOfAPrice(array $item): int|false
+    {
+        $ofTheList = ($item['pricelist_id'] ?? false) ? $this->db->value('product.pricelist', $item['pricelist_id'], 'company_id') : false;
+        $mayBeOfTheArticle = $this->major() >= 19 && ($item['product_tmpl_id'] ?? false);
+
+        return $ofTheList ?: ($mayBeOfTheArticle ? $this->db->value('product.template', $item['product_tmpl_id'], 'company_id') : false) ?: false;
+    }
+
+    /** From 19.0 on a price takes its company from its list or else from its article, and its currency from the list or else from that company. Before, both are those of the list. */
+    private function ofAPrice(FakeOdooEnv $env, int $id, string $field): mixed
+    {
+        $item = $this->db->row('product.pricelist.item', $id);
+
+        return match ($field) {
+            'company_id' => $this->companyOfAPrice($item),
+            'currency_id' => (($item['pricelist_id'] ?? false) ? $this->db->value('product.pricelist', $item['pricelist_id'], 'currency_id') : false)
+                ?: $this->db->value('res.company', $this->companyOfAPrice($item) ?: $env->company(), 'currency_id'),
             default => self::NOT_MINE,
         };
     }
