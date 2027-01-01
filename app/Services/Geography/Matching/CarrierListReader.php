@@ -39,7 +39,7 @@ final class CarrierListReader
     /** Null where the carrier lists nothing that could be linked, or where the list is being read by somebody else at this moment. */
     public function read(CarrierPlaceScope $scope): ?ProviderCitySyncRun
     {
-        $adapter = $this->carriers->of($scope->carrier);
+        $adapter = $this->carriers->ofScope($scope);
         if ($adapter === null) {
             return null;
         }
@@ -49,6 +49,17 @@ final class CarrierListReader
             ->get(fn (): ?ProviderCitySyncRun => $this->readAlone(scope: $scope, adapter: $adapter, until: microtime(true) + $seconds));
 
         return $run === false ? null : $run;
+    }
+
+    /** Changes what a scope reads, and ends a reading of it that was not finished. False where somebody reads it at this moment. */
+    public function whileNobodyReads(CarrierPlaceScope $scope, callable $change): bool
+    {
+        return (bool) $this->store->lock(provider: $scope->listKey(), list: $scope->listCountry(), seconds: self::SECONDS_TO_WRITE)->get(fn (): bool => DB::transaction(function () use ($scope, $change): bool {
+            $this->runsOf($scope)->where('verdict', ListReading::Reading->value)->get()->each($this->givenUp(...));
+            $change();
+
+            return true;
+        }));
     }
 
     private function readAlone(CarrierPlaceScope $scope, ListsPlacesOfACarrier $adapter, float $until): ?ProviderCitySyncRun
@@ -245,7 +256,12 @@ final class CarrierListReader
             $waits = array_values((array) config('carrier_places.hours_after_a_failure'));
             $scope->forceFill([
                 'failures' => $failures,
-                'next_read_at' => $failures === 0 ? now()->addDays((int) config('carrier_places.days_between_readings')) : now()->addHours((int) ($waits[$failures - 1] ?? end($waits))),
+                // A file says the same however often it is read.
+                'next_read_at' => match (true) {
+                    $scope->list_file !== null => null,
+                    $failures === 0 => now()->addDays((int) config('carrier_places.days_between_readings')),
+                    default => now()->addHours((int) ($waits[$failures - 1] ?? end($waits))),
+                },
             ])->save();
         });
 
@@ -268,8 +284,7 @@ final class CarrierListReader
             return $open;
         }
         if ($open !== null) {
-            $open->forceFill(['verdict' => ListReading::Stopped->value, 'reason' => 'list_reading_given_up', 'finished_at' => now()])->save();
-            CarrierPlaceArrival::query()->where('run_id', $open->id)->delete();
+            $this->givenUp($open);
         }
 
         return ProviderCitySyncRun::create(RowsOfAnAccount::stamp($scope->listCountry()) + [
@@ -280,6 +295,12 @@ final class CarrierListReader
             'started_at' => now(),
             'heard_at' => now(),
         ]);
+    }
+
+    private function givenUp(ProviderCitySyncRun $open): void
+    {
+        $open->forceFill(['verdict' => ListReading::Stopped->value, 'reason' => 'list_reading_given_up', 'finished_at' => now()])->save();
+        CarrierPlaceArrival::query()->where('run_id', $open->id)->delete();
     }
 
     /** @return Builder<ProviderCitySyncRun> */

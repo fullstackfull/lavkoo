@@ -14,14 +14,18 @@ class PlaceOfAnAddress
     {
     }
 
-    /** @return array{region_id: int|null, city_id: int|null} */
+    /** @return array{region_id: int|null, city_id: int|null} numbers of the lists that stand, and none for a place of the directory: that one is told by its own number alone */
     public function columnsOf(Place $place): array
     {
+        if (PlacesOfAnAddressForm::directoryIdOf($place->id) !== null) {
+            return ['region_id' => null, 'city_id' => null];
+        }
+
         $ids = [...array_column($place->path, 'id', 'level'), $place->level => $place->id];
         $region = $ids[PlacesOfTheStandingLists::LEVEL_REGION] ?? null;
 
         return [
-            'region_id' => $region === null || PlacesOfAnAddressForm::directoryIdOf($region) !== null ? $region : PlacesOfTheStandingLists::regionIdOf($region),
+            'region_id' => $region === null ? null : PlacesOfTheStandingLists::regionIdOf($region),
             'city_id' => $ids[PlacesOfTheStandingLists::LEVEL_CITY] ?? null,
         ];
     }
@@ -37,8 +41,7 @@ class PlaceOfAnAddress
     }
 
     /**
-     * What a saved address tells a form over its own columns, and nothing while the form is off. A place of the directory is told with the numbers a form has
-     * for it, so that the form opens with it and sends the same back.
+     * What a saved address tells a form over its own columns, and nothing while the form is off: the number the form opens with and sends back.
      *
      * @return array{place_id?: int|null, region_id?: int|null, city_id?: int|null}
      */
@@ -48,7 +51,7 @@ class PlaceOfAnAddress
         $country = AddressCountry::anyCountryIsoCode(is_string($written = data_get($address, 'country')) ? $written : null);
         $place = $directoryId < 1 || $country === null || !AddressAbilities::isOn(AddressAbility::PlacesForm)
             ? null
-            : $this->places->find(country: $country, placeId: PlacesOfAnAddressForm::placeIdOfTheDirectory($directoryId));
+            : $this->places->find(country: $country, placeId: $directoryId);
         if ($place !== null) {
             return ['place_id' => $place->id] + $this->columnsOf($place);
         }
@@ -59,7 +62,8 @@ class PlaceOfAnAddress
     }
 
     /**
-     * What a client sent, with the region and city of the place it named by one number. A place of another country is refused and never dropped in silence.
+     * What a client sent, with the region and city of the place it named by one number. A place of the directory has neither and keeps its number. A place of
+     * another country is refused and never dropped in silence.
      *
      * @param array<string, mixed> $input
      * @return array<string, mixed>
@@ -83,30 +87,35 @@ class PlaceOfAnAddress
             throw ValidationException::withMessages(['city_id' => [translate('address_place_of_another_country')]]);
         }
 
-        return [...$input, ...$this->columnsOf($place)];
+        return [...$input, ...$this->columnsOf($place)] + (PlacesOfAnAddressForm::directoryIdOf($place->id) === null ? [] : ['place_id' => $place->id]);
+    }
+
+    /** Whether the number a form sends names a town, so that its city is not asked for in words. */
+    public function namesATown(mixed $placeId, mixed $country): bool
+    {
+        $code = AddressCountry::anyCountryIsoCode(is_scalar($country) ? (string) $country : null);
+
+        return $code !== null && is_numeric($placeId) && AddressAbilities::isOn(AddressAbility::PlacesForm)
+            && $this->places->find(country: $code, placeId: (int) $placeId)?->level === PlacesOfTheStandingLists::LEVEL_CITY;
     }
 
     /**
-     * The place of the directory that was named with the numbers a form sends, or null where none of them is of the directory.
+     * The place of the directory that what was sent names, or null where it names none.
      *
      * @param array<string, mixed> $input
      * @param int|null $held the place of the directory the address has already, which it may keep after it was put away
-     * @throws ValidationException where it is of another country, is offered no more, or does not lie in the division named with it
+     * @throws ValidationException where it is of another country, or is offered no more
      */
     public function ofTheDirectory(array $input, ?string $country, ?int $held = null): ?Place
     {
-        $named = static fn (string $field): ?int => is_numeric($input[$field] ?? null) ? PlacesOfAnAddressForm::directoryIdOf((int) $input[$field]) : null;
-        $division = $named('region_id');
-        $directoryId = $named('city_id') ?? $division;
+        $directoryId = is_numeric($input['place_id'] ?? null) ? PlacesOfAnAddressForm::directoryIdOf((int) $input['place_id']) : null;
         if ($directoryId === null) {
             return null;
         }
 
-        $place = $country === null ? null : $this->places->find(country: $country, placeId: PlacesOfAnAddressForm::placeIdOfTheDirectory($directoryId));
+        $place = $country === null ? null : $this->places->find(country: $country, placeId: $directoryId);
         $isOffered = $place !== null && ($directoryId === $held || ($place->status === 'active' && $this->places->formOfTheDirectory($country) !== null));
-        $liesInIt = $place !== null && ($division === null || $division === $directoryId
-            || in_array(PlacesOfAnAddressForm::placeIdOfTheDirectory($division), array_column($place->path, 'id'), true));
-        if (!$isOffered || !$liesInIt) {
+        if (!$isOffered) {
             throw ValidationException::withMessages(['city_id' => [translate('address_place_of_another_country')]]);
         }
 

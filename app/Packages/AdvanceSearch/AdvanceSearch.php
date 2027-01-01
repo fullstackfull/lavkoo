@@ -37,7 +37,7 @@ class AdvanceSearch
 
     /** The regions and cities of the Saudi addresses, found where the menu leads to them. */
     private const PAGES_OF_THE_ADDRESS_SYSTEM = [
-        'admin/address-system', 'admin/address-system/regions', 'admin/address-system/cities', 'admin/address-system/legacy', 'admin/address-system/import',
+        'admin/address-system', 'admin/address-system/abilities', 'admin/address-system/regions', 'admin/address-system/cities', 'admin/address-system/legacy', 'admin/address-system/import',
     ];
 
     /** Pages of several markets that a shop of one country still needs, by the name they carry there. */

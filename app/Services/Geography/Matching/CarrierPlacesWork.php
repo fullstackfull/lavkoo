@@ -26,8 +26,30 @@ final readonly class CarrierPlacesWork
     public function due(): Collection
     {
         return !$this->switch->isOn() ? collect() : CarrierPlaceScope::query()->on()
-            ->where(static fn ($query) => $query->whereNull('next_read_at')->orWhere('next_read_at', '<=', now()))
+            ->where('next_read_at', '<=', now())
             ->orderBy('next_read_at')->get();
+    }
+
+    /** @return Collection<int, CarrierPlaceScope> the ones whose needed places were not looked at for a while: orders come in between two readings */
+    public function toLookAt(): Collection
+    {
+        return !$this->switch->isOn() ? collect() : CarrierPlaceScope::query()->on()
+            ->where(static fn ($query) => $query->whereNull('looked_at')->orWhere('looked_at', '<=', now()->subMinutes((int) config('carrier_places.minutes_between_looks'))))
+            ->orderBy('id')->get();
+    }
+
+    /** Asks no carrier. Links only while the last reading was whole, and asks about what is needed since. @return int how many questions stand open */
+    public function lookAgain(CarrierPlaceScope $scope): int
+    {
+        if (!$this->switch->isOn() || !$scope->is_on || !$this->isTheAccountItWas($scope)) {
+            return 0;
+        }
+        $run = $this->reader->runsOf($scope)->where('verdict', '<>', ListReading::Reading->value)->latest('id')->first();
+        if ($run?->verdict === ListReading::Whole->value) {
+            $this->link(scope: $scope, run: $run);
+        }
+
+        return $this->asked($scope);
     }
 
     /** Null where there is nothing to read, or somebody else reads it at this moment. */
@@ -46,9 +68,17 @@ final readonly class CarrierPlacesWork
             $this->checks->afterAWholeReading($scope);
             $this->link(scope: $scope, run: $run);
         }
-        $this->questions->refresh($scope);
+        $this->asked($scope);
 
         return $run;
+    }
+
+    private function asked(CarrierPlaceScope $scope): int
+    {
+        $open = $this->questions->refresh($scope);
+        $scope->forceFill(['looked_at' => now()])->save();
+
+        return $open;
     }
 
     public function link(CarrierPlaceScope $scope, ProviderCitySyncRun $run): int

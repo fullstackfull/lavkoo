@@ -14,6 +14,8 @@ final class CarrierPlacesSwitch
 
     private bool $foundWide = false;
 
+    private bool $foundFiles = false;
+
     public function __construct(private readonly TablesOfTheShop $tables)
     {
     }
@@ -25,7 +27,7 @@ final class CarrierPlacesSwitch
 
     public function isReady(): bool
     {
-        return $this->tables->has('carrier_place_scopes') && $this->listsAreWidened();
+        return $this->tables->has('carrier_place_scopes') && $this->listsAreWidened() && ($this->foundFiles = $this->foundFiles || Schema::hasColumn('carrier_place_scopes', 'looked_at'));
     }
 
     /** Have the lists that stood before been given their new columns? Until then they are read and written as they were. */

@@ -4,7 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** The places customers could not find in the lists. A name and how often it was named; nobody who named it. */
+/**
+ * The places customers could not find in the lists. A name and how often it was named; nobody who named it.
+ *
+ * No table that stands can hold them: address_regions, address_cities and geo_places are what a form offers, and a word of a customer nobody has looked at yet
+ * must never be offered to another one; an address of a customer names its owner, which this list must not.
+ */
 return new class extends Migration
 {
     public function up(): void
