@@ -112,12 +112,12 @@ class DirectParcels
         );
     }
 
-    /** An account that serves one shop carries nothing of another, wherever the parcel would go. */
+    /** An account that serves one shop carries nothing of another, nor an order whose shop is not recorded, wherever the parcel would go. */
     private function refuseTheAccountOfAnotherShop(Order $order, ProviderConfig $account): void
     {
         $serves = strtoupper($account->string('storefront_country'));
         $sells = strtoupper((string) data_get($order, 'storefront_country'));
-        if ($serves !== '' && $sells !== '' && $serves !== $sells) {
+        if ($serves !== '' && $serves !== $sells) {
             throw DirectRefusal::because('direct_this_account_serves_another_shop');
         }
     }
