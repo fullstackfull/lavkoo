@@ -117,6 +117,9 @@ class TheMarketsThisShopPreparesTest extends AddressTestCase
 
         $this->travelTo(Carbon::parse('2026-07-10 21:30:00', 'UTC'));
         $this->assertSame('2026-07-11', $this->servedIn('SY', static fn (): string => DayOfTheMarket::today()));
+        // Half past midnight on the platform's clock of these tests, and still the day before in the Gulf.
+        $this->travelTo(Carbon::parse('2026-07-11 00:30:00', (string) config('app.timezone')));
+        $this->assertNotSame(date('Y-m-d', now()->getTimestamp()), now()->setTimezone('Asia/Riyadh')->format('Y-m-d'));
         foreach (['SA', 'KW', 'AE'] as $shipped) {
             $this->assertSame(date('Y-m-d', now()->getTimestamp()), $this->servedIn($shipped, static fn (): string => DayOfTheMarket::today()), "{$shipped} keeps the day it had");
         }

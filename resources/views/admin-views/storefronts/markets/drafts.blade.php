@@ -54,10 +54,10 @@
                         <div><dt>{{ translate('governorates_and_cities_to_add') }}</dt><dd class="k-num" data-places>{{ $market['places']['regions'] }} / {{ $market['places']['cities'] }}</dd></div>
                     @endif
                     @if ($market['given'] !== [])
-                        <div><dt>{{ translate('will_be_filled') }}</dt><dd data-given="{{ implode(' ', array_keys($market['given'])) }}">{{ implode(', ', array_map(static fn (string $field): string => translate('market_field_' . $field), array_keys($market['given']))) }}</dd></div>
+                        <div><dt>{{ translate('will_be_filled') }}</dt><dd data-given="{{ implode(' ', array_keys($market['given'])) }}">{{ implode(', ', array_map(MarketDrafts::nameOfField(...), array_keys($market['given']))) }}</dd></div>
                     @endif
                     @if ($market['differences'] !== [])
-                        <div><dt>{{ translate('differs_from_the_draft_and_stays_as_a_person_wrote_it') }}</dt><dd data-differs="{{ implode(' ', array_keys($market['differences'])) }}">{{ implode(', ', array_map(static fn (string $field): string => translate('market_field_' . $field), array_keys($market['differences']))) }}</dd></div>
+                        <div><dt>{{ translate('differs_from_the_draft_and_stays_as_a_person_wrote_it') }}</dt><dd data-differs="{{ implode(' ', array_keys($market['differences'])) }}">{{ implode(', ', array_map(MarketDrafts::nameOfField(...), array_keys($market['differences']))) }}</dd></div>
                     @endif
                 </x-k.facts>
                 @foreach ($market['notes'] as $note)

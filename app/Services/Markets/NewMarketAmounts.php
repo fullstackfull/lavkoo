@@ -45,6 +45,17 @@ final class NewMarketAmounts
         };
     }
 
+    /** What an amount is called on the page. */
+    public static function nameOf(string $setting): string
+    {
+        return match ($setting) {
+            'minimum_order_amount' => translate('market_amount_minimum_order_amount'),
+            'free_delivery_over_amount' => translate('market_amount_free_delivery_over_amount'),
+            'minimum_add_fund_amount' => translate('market_amount_minimum_add_fund_amount'),
+            'maximum_add_fund_amount' => translate('market_amount_maximum_add_fund_amount'),
+        };
+    }
+
     /**
      * @param array<string, ?string> $amounts by setting; null takes one away
      * @throws InvalidArgumentException with the reason, when nothing is written

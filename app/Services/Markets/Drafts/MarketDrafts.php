@@ -79,11 +79,31 @@ final class MarketDrafts
         return is_array($done) ? $done : throw new InvalidArgumentException('The drafts are being laid by somebody else at this moment.');
     }
 
+    /** What a field of a draft is called on the page. */
+    public static function nameOfField(string $field): string
+    {
+        return match ($field) {
+            'country' => translate('market_field_country'),
+            'path' => translate('market_field_path'),
+            'currency' => translate('market_field_currency'),
+            'decimals' => translate('market_field_decimals'),
+            'name' => translate('market_field_name'),
+            'names' => translate('market_field_names'),
+            'timezone' => translate('market_field_timezone'),
+            'default_language' => translate('market_field_default_language'),
+            'languages' => translate('market_field_languages'),
+            'phone' => translate('market_field_phone'),
+            'postal_code_pattern' => translate('market_field_postal_code_pattern'),
+            'address_places' => translate('market_field_address_places'),
+            default => $field,
+        };
+    }
+
     /** @return array<string, mixed> */
     private function planOf(string $code): array
     {
         $draft = $this->file->attributesOf($code);
-        $row = $this->register->rows()->firstWhere('code', $code);
+        $row = $this->register->rows()->keyBy('code')->get($code);
         $state = $row === null ? null : $this->lifecycle->statusOf($code)['state'];
         $why = $this->whyItStays(code: $code, draft: $draft, row: $row, state: $state);
         $given = $row === null || $why !== null ? [] : $this->whatIsEmptyIn(row: $row, draft: $draft);
