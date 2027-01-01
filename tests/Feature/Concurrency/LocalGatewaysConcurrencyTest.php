@@ -6,8 +6,11 @@ use App\Enums\Payments\PaymentState;
 use App\Models\PaymentRequest;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Local\MtnCash\MtnCashConnector;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Tests\Feature\PaymentEngine\Engine\PaymentEngineTestCase;
+use Tests\Support\BuildsATerminalOfMtn;
 use Tests\Support\Concurrency\ConcurrentRunner;
 use Tests\Support\Payments\OpensLocalAccounts;
 use Tests\Support\Payments\WalksALocalPayment;
@@ -18,6 +21,7 @@ use Tests\Support\Payments\WalksALocalPayment;
  */
 class LocalGatewaysConcurrencyTest extends PaymentEngineTestCase
 {
+    use BuildsATerminalOfMtn;
     use OpensLocalAccounts;
     use WalksALocalPayment;
 
@@ -50,6 +54,21 @@ class LocalGatewaysConcurrencyTest extends PaymentEngineTestCase
         $results = $this->together('local_gateways.press_mtn', array_fill(0, 4, ['attempt' => $attempt->id, 'key' => $this->mtnKey]));
 
         $this->assertSame(1, array_sum(array_column($results, 'made')));
+    }
+
+    public function test_four_presses_on_the_page_that_stands_today_make_one_invoice(): void
+    {
+        $this->buildATerminalOfMtn();
+        $settings = json_encode(['terminal_id' => 'TERM-1', 'api_url' => 'https://gateway.example.test/mtn']);
+        DB::table('addon_settings')->where('key_name', 'mtn_cash')->delete();
+        DB::table('addon_settings')->insert(['id' => (string) Str::uuid(), 'key_name' => 'mtn_cash', 'settings_type' => 'payment_config', 'mode' => 'test', 'is_active' => 1, 'live_values' => $settings, 'test_values' => $settings]);
+        $payment = (string) Str::uuid();
+        DB::table('payment_requests')->insert(['id' => $payment, 'payment_amount' => 1500, 'currency_code' => 'SYP', 'payment_method' => 'mtn_cash', 'is_paid' => 0]);
+
+        $results = $this->together('local_gateways.press_old_mtn', array_fill(0, 4, ['payment' => $payment]));
+
+        $this->assertSame(1, DB::table('mtn_cash_transactions')->where('payment_id', $payment)->count());
+        $this->assertCount(1, array_merge(...array_column($results, 'made')));
     }
 
     public function test_notices_and_the_customer_who_comes_back_at_one_moment_settle_once_in_each_country(): void

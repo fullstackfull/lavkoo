@@ -7,6 +7,7 @@ use App\Enums\Payments\ExclusionReason;
 use App\Enums\Payments\PaymentState;
 use App\Exceptions\PaymentIsStillDecidedException;
 use App\Exceptions\PaymentWayNotOfferedException;
+use App\Models\PaymentAccountAssignment;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentAttemptEvent;
 use App\Models\PaymentGatewayAccount;
@@ -86,7 +87,7 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
             $this->refuseAnotherFigure(payment: $payment, context: $context);
             $subject = $this->paidFor->subjectOf(payment: $payment);
             $this->refuseASecondPayment(subject: $subject);
-            $offer = $this->offerNow(context: $context, gateway: $gateway, decision: $decision = $this->routes->decide($this->forOneGateway($context, $gateway)));
+            $offer = $this->offerNow(context: $context, gateway: $gateway, decision: $decision = $this->routes->decide($context->forGateway($gateway)));
 
             return $this->store(payment: $payment, context: $context, offer: $offer, version: $decision->version, subject: $subject)->toAttempt();
         }, self::DEADLOCKS_TRIED_AGAIN);
@@ -199,6 +200,25 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
         PaymentAttempt::query()->whereKey($attemptId)->where('state', PaymentState::CREATED)->update(['state' => PaymentState::WAITING, 'sent_at' => now()]);
     }
 
+    /**
+     * The order was let go of on a promise of the provider, and its money comes later. The ledger that keeps the promise settled the payment first; here it
+     * only stops holding back another payment. Answers whether that is so now.
+     */
+    public function carriedOutOnAPromise(string $attemptId, ?string $orderGroupId = null): bool
+    {
+        return DB::transaction(function () use ($attemptId, $orderGroupId): bool {
+            $attempt = PaymentAttempt::query()->lockForUpdate()->findOrFail($attemptId);
+            if ($attempt->carried_out_at !== null) {
+                return true;
+            }
+            if ($attempt->state !== PaymentState::AUTHORISED || !PaymentRequest::query()->whereKey($attempt->payment_request_id)->where('is_paid', 1)->exists()) {
+                return false;
+            }
+
+            return $attempt->forceFill(['carried_out_at' => now(), 'order_group_id' => $attempt->order_group_id ?? $orderGroupId])->save();
+        }, self::DEADLOCKS_TRIED_AGAIN);
+    }
+
     private function write(string $attemptId, ProviderAnswer $answer, string $kind): void
     {
         DB::transaction(function () use ($attemptId, $answer, $kind): void {
@@ -253,7 +273,7 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
         $stored = PaymentRequest::query()->findOrFail($attempt->payment_request_id);
         if ($stored->is_paid && $stored->transaction_id === $attempt->provider_reference) {
             // Another door settled it with this very reference, and carried out what it paid for.
-            $attempt->forceFill(['state' => PaymentState::COLLECTED, 'collected_at' => now(), 'carried_out_at' => now()])->save();
+            $attempt->forceFill(['state' => PaymentState::COLLECTED, 'collected_at' => now(), 'carried_out_at' => $attempt->carried_out_at ?? now()])->save();
             $this->tells->collected(attempt: $attempt);
 
             return;
@@ -396,17 +416,23 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
         }
     }
 
-    private function forOneGateway(PaymentContext $context, string $gateway): PaymentContext
+    /** @return array<string, mixed> what the contract said at this moment; it may say something else tomorrow */
+    private function underWhichContract(PaymentGatewayAccount $account, RoutingOffer $offer, PaymentContext $context): array
     {
-        return new PaymentContext(
-            market: $context->market,
-            company: $context->company,
-            currency: $context->currency,
-            amount: $context->amount,
-            channel: $context->channel,
-            deliverTo: $context->deliverTo,
-            gateway: $gateway,
-        );
+        if (!$this->tables->hasColumn('payment_attempts', 'contract_country')) {
+            return [];
+        }
+        $assignment = PaymentAccountAssignment::query()->find($offer->assignmentId)?->setRelation('account', $account);
+
+        return [
+            'contract_country' => $account->contract_country,
+            'merchant_country' => $account->merchant_country,
+            'contract_reference' => $assignment?->contract_reference ?? $account->contract_reference,
+            'branch_code' => $assignment?->branch(),
+            'order_country' => $context->orderCountry(),
+            'products' => $offer->products ?: null,
+            'ability' => $offer->ability,
+        ];
     }
 
     private function offerNow(PaymentContext $context, string $gateway, RoutingDecision $decision): RoutingOffer
@@ -447,6 +473,7 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
             'reference_scope' => $this->accounts->referenceScope(account: $account),
             'idempotency_key' => $attempt->id,
             'held_until' => $this->paidFor->heldUntil(payment: $payment),
+            ...$this->underWhichContract(account: $account, offer: $offer, context: $context),
         ])->save();
 
         return $attempt;

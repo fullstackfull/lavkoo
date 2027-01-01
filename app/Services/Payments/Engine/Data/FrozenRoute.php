@@ -11,6 +11,7 @@ namespace App\Services\Payments\Engine\Data;
  */
 final readonly class FrozenRoute
 {
+    /** @param list<string> $products the provider's products the contract opened, empty where it named none */
     public function __construct(
         public string $market,
         public ?int $company,
@@ -27,6 +28,13 @@ final readonly class FrozenRoute
         public string $currency,
         public ?int $units,
         public string $channel,
+        public ?string $contractCountry = null,
+        public ?string $merchantCountry = null,
+        public ?string $contractReference = null,
+        public ?string $branchCode = null,
+        public ?string $orderCountry = null,
+        public array $products = [],
+        public ?string $ability = null,
         public ?ChosenWay $way = null,
     ) {
     }

@@ -8,7 +8,7 @@ What the website's payment page, the API and the two apps show of `RoutesPayment
 | --- | --- |
 | The context of a question: market, currency, sum, address, device | `app/Services/Payments/Doors/ContextOfADoor.php` |
 | The answer as a page shows it | `WaysToPayHere`, `OfferedWays`, `WayToPay` in the same folder |
-| The second question, at the start, and its refusals | `StartAtTheDoor` (`payment-method`, `payment-open` and `payment-changed`) |
+| The second question, at the start, and its refusals | `StartAtTheDoor` (`payment_way_not_offered`, `payment_is_still_decided` and `payment-changed`; a way of the shop's own keeps `payment-method`) |
 | A payment that is still undecided | `OpenPayments`, `OpenPayment`, page `payment-waiting` |
 | A payment made outside the shop: a QR, a number, a request, a link | `app/Services/Payments/Doors/Shown`, page `pay/attempt/{attempt}` drawn by `payment/shown.blade.php` |
 | The e-mail address a market asks for | `EmailAtTheDoor`, `EmailAsked`, partial `_email-of-the-customer`; the rule and the check are of Markets |

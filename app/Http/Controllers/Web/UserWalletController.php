@@ -33,7 +33,7 @@ class UserWalletController extends Controller
 
         return app(WaysToPayHere::class)->of(
             market: $contextHere->market(),
-            context: static fn (): PaymentContext => $contextHere->here(channel: PaymentChannel::WEB, amount: null, shoppingIn: session('currency_code')),
+            context: static fn (): PaymentContext => $contextHere->here(channel: PaymentChannel::WEB, amount: null, shoppingIn: session('currency_code'), goods: []),
         )?->withoutPayingLater()->rows();
     }
 

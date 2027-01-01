@@ -72,6 +72,8 @@ class TheAppIsToldWhatIsDecidedTest extends DoorsTestCase
         $this->ask('EG', with: $platform === null ? [] : ['X-Platform' => $platform])->assertOk();
 
         $this->assertSame($channels, array_map(static fn ($context) => $context->channel, $this->engine->asked));
+        $this->assertNotEmpty($this->engine->asked[0]->goods);
+        $this->assertNull($this->engine->asked[0]->site, 'an app stands in no domain');
     }
 
     public function test_the_payment_of_a_customer_is_told_to_them_alone(): void
@@ -97,7 +99,7 @@ class TheAppIsToldWhatIsDecidedTest extends DoorsTestCase
 
         $answer = $this->start('EG', 'stripe')->assertForbidden();
 
-        $this->assertSame('payment-method', $answer->json('errors.0.code'));
+        $this->assertSame('payment_way_not_offered', $answer->json('errors.0.code'));
         $this->assertSame([self::ITS_GATEWAY], array_column($answer->json('methods_available_now'), 'key_name'));
         $this->assertSame(0, PaymentRequest::query()->count());
 

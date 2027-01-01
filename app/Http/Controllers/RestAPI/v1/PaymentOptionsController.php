@@ -56,7 +56,7 @@ class PaymentOptionsController extends Controller
         return match ($request['for'] ?? self::BASKET) {
             self::ORDER => $this->forTheOrder($request),
             self::WALLET => $this->answer(offered: $this->door->offeredFor($request, fn (PaymentChannel $channel): PaymentContext => $this->context->here(
-                channel: $channel, amount: null, shoppingIn: $this->door->currencyNamedIn($request),
+                channel: $channel, amount: null, shoppingIn: $this->door->currencyNamedIn($request), goods: [],
             ))?->withoutPayingLater(), open: null, isShut: false),
             default => $this->forTheBasket($request),
         };
@@ -80,7 +80,7 @@ class PaymentOptionsController extends Controller
 
         return $this->answer(
             offered: $this->door->offeredFor($request, fn (PaymentChannel $channel): PaymentContext => $this->context->here(
-                channel: $channel, amount: $amount, shoppingIn: $this->door->currencyNamedIn($request), addressId: $this->addressOfTheCaller($request),
+                channel: $channel, amount: $amount, shoppingIn: $this->door->currencyNamedIn($request), addressId: $this->addressOfTheCaller($request), goods: $this->door->goodsOfTheBasket($request),
             )),
             open: $isBeingPaid ?? $this->door->newestOpenPaymentOf($request),
             isShut: $isBeingPaid !== null,

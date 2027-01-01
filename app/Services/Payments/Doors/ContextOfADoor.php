@@ -34,8 +34,11 @@ final readonly class ContextOfADoor
         return $this->sellers->marketOf(order: $order);
     }
 
-    /** @param float|null $amount as the shop keeps money, before it is turned into the customer's currency; null while there is nothing to pay yet */
-    public function here(PaymentChannel $channel, ?float $amount, ?string $shoppingIn, int|string|null $addressId = null): PaymentContext
+    /**
+     * @param float|null $amount as the shop keeps money, before it is turned into the customer's currency; null while there is nothing to pay yet
+     * @param list<int>|null $goods the products paid for, none for money that goes to a wallet, null where nobody knows them yet
+     */
+    public function here(PaymentChannel $channel, ?float $amount, ?string $shoppingIn, int|string|null $addressId = null, ?array $goods = null): PaymentContext
     {
         $currency = CheckoutCurrency::forOrder(shoppingIn: $shoppingIn);
         $market = $this->market();
@@ -47,6 +50,8 @@ final readonly class ContextOfADoor
             amount: $this->written(amount: $amount, currency: $currency),
             channel: $channel,
             deliverTo: $addressId ? DestinationCountryCode::of(ShippingAddress::query()->whereKey($addressId)->value('country')) : null,
+            goods: $goods,
+            site: self::siteOf(channel: $channel),
         );
     }
 
@@ -64,6 +69,8 @@ final readonly class ContextOfADoor
             amount: $this->written(amount: (float) $order->edit_due_amount, currency: $currency),
             channel: $channel,
             deliverTo: DestinationCountryCode::of(data_get($address, 'country')),
+            order: $order->id === null ? null : (int) $order->id,
+            site: self::siteOf(channel: $channel),
         );
     }
 
@@ -78,6 +85,8 @@ final readonly class ContextOfADoor
             currency: $context->currency,
             amount: $this->inPlacesOf(amount: (float) $typed, currency: $context->currency),
             channel: $channel,
+            goods: [],
+            site: $context->site,
         );
     }
 
@@ -86,6 +95,12 @@ final readonly class ContextOfADoor
         return $addressId && $customerId
             ? ShippingAddress::query()->whereKey($addressId)->where(['customer_id' => $customerId, 'is_guest' => (int) $isGuest])->value('id')
             : null;
+    }
+
+    /** The domain the customer stands in, as the start of the payment tells it to the engine too. */
+    private static function siteOf(PaymentChannel $channel): ?string
+    {
+        return $channel === PaymentChannel::WEB ? request()->getHost() : null;
     }
 
     private function written(?float $amount, string $currency): ?string

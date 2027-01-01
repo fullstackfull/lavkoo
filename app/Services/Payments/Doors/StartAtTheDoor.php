@@ -4,6 +4,8 @@ namespace App\Services\Payments\Doors;
 
 use App\Enums\Payments\PaymentChannel;
 use App\Exceptions\CheckoutRefusedException;
+use App\Exceptions\PaymentIsStillDecidedException;
+use App\Exceptions\PaymentWayNotOfferedException;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Services\Checkout\WhatTheCustomerPays;
@@ -46,7 +48,7 @@ final readonly class StartAtTheDoor
         return $this->refusalWhileOpen($this->openPaymentOf($request)) ?? $this->refusalOf(
             request: $request,
             offered: $this->offeredFor($request, fn (PaymentChannel $channel): PaymentContext => $this->context->here(
-                channel: $channel, amount: $amount, shoppingIn: $this->currencyNamedIn($request), addressId: $addressId,
+                channel: $channel, amount: $amount, shoppingIn: $this->currencyNamedIn($request), addressId: $addressId, goods: $this->goodsOfTheBasket($request),
             )),
             route: 'checkout-payment',
         );
@@ -84,7 +86,7 @@ final readonly class StartAtTheDoor
 
         if ($refusal === null && $this->ways->areAskedIn($this->context->market())) {
             $offered = $this->offeredFor($request, fn (PaymentChannel $channel): PaymentContext => $this->context->here(
-                channel: $channel, amount: $this->amountOfTheBasket(request: $request, couponCode: $couponCode), shoppingIn: $this->currencyNamedIn($request), addressId: $addressId,
+                channel: $channel, amount: $this->amountOfTheBasket(request: $request, couponCode: $couponCode), shoppingIn: $this->currencyNamedIn($request), addressId: $addressId, goods: $this->goodsOfTheBasket($request),
             ));
             $refusal = $this->refusalOfAnotherSum(request: $request, offered: $offered, route: 'checkout-payment') ?? ($offered->allowsOwnWay($method) ? null : $this->refused(offered: $offered, code: 'payment-method', message: translate('this_payment_method_is_not_available_for_this_order'), route: 'checkout-payment'));
         }
@@ -151,6 +153,12 @@ final readonly class StartAtTheDoor
         return Cart::query()->whereIn('cart_group_id', CartManager::get_cart_group_ids(request: $request, type: 'checked'))->where('is_checked', 1)->pluck('id');
     }
 
+    /** @return list<int> the products that are about to be paid for */
+    public function goodsOfTheBasket(Request $request): array
+    {
+        return Cart::query()->whereKey($this->linesOfTheBasket($request))->distinct()->pluck('product_id')->map(intval(...))->values()->all();
+    }
+
     public function amountOfTheBasket(Request $request, ?string $couponCode): float
     {
         return WhatTheCustomerPays::ofTheOrders(OrderManager::processOrderGenerateData(data: ['coupon_code' => $couponCode ?? '', 'requestObj' => $request]));
@@ -176,7 +184,7 @@ final readonly class StartAtTheDoor
     private function refusalWhileOpen(?OpenPayment $open): ?PaymentStartRefused
     {
         return $open === null || !$open->holdsBack() ? null : new PaymentStartRefused(
-            code: 'payment-open',
+            code: PaymentIsStillDecidedException::CODE,
             message: translate('your_first_payment_is_still_being_confirmed_do_not_pay_again'),
             route: 'checkout-payment',
         );
@@ -190,7 +198,7 @@ final readonly class StartAtTheDoor
 
         return $this->refusalOfAnotherSum(request: $request, offered: $offered, route: $route) ?? ($offered->has($this->keyOf((string) $request['payment_method']))
             ? null
-            : $this->refused(offered: $offered, code: 'payment-method', message: translate('this_payment_method_is_not_available_for_this_order'), route: $route));
+            : $this->refused(offered: $offered, code: PaymentWayNotOfferedException::CODE, message: translate('this_payment_method_is_not_available_for_this_order'), route: $route));
     }
 
     private function refusalOfAnotherSum(Request $request, OfferedWays $offered, string $route): ?PaymentStartRefused

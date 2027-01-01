@@ -561,7 +561,7 @@ class WebController extends Controller
         $door = app(StartAtTheDoor::class);
         $contextHere = app(ContextOfADoor::class);
         $waysHere = app(WaysToPayHere::class)->of(market: $contextHere->market(), context: static fn (): PaymentContext => $contextHere->here(
-            channel: PaymentChannel::WEB, amount: (float) $amount, shoppingIn: $door->currencyNamedIn($request), addressId: session('address_id'),
+            channel: PaymentChannel::WEB, amount: (float) $amount, shoppingIn: $door->currencyNamedIn($request), addressId: session('address_id'), goods: $door->goodsOfTheBasket($request),
         ));
         $openPayment = $door->newestOpenPaymentOf(request: $request);
         $paymentGatewaysList = $waysHere?->rows() ?? $this->resolvePaymentGateways((float) $amount);

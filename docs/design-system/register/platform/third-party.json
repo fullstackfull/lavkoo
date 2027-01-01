@@ -235,7 +235,7 @@
             "admin.third-party.payment-method.mtn-cash.import-original-keys",
             "admin.third-party.payment-method.payment-status"
         ],
-        "fields": 18,
+        "fields": 20,
         "uploads": 1,
         "old look": 0,
         "state": "composed",

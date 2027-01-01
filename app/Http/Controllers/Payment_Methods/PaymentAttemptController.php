@@ -53,7 +53,8 @@ final class PaymentAttemptController extends Controller
         $payment = PaymentRequest::query()->findOrFail($attempt->paymentRequestId);
 
         return match (true) {
-            $attempt->state === PaymentState::COLLECTED => $this->payment_response($payment, ConcludesAGatewayReturn::SUCCESS),
+            $attempt->state === PaymentState::COLLECTED,
+            $attempt->state === PaymentState::AUTHORISED && (bool) $payment->is_paid => $this->payment_response($payment, ConcludesAGatewayReturn::SUCCESS),
             $this->page->isFor($attempt) => response()->view('payment.shown', $this->page->of(attempt: $attempt, payment: $payment))->header('Cache-Control', 'no-store, private'),
             $attempt->state->isUndecided() => response()->view('payment.myfatoorah-pending', [
                 'amount' => $attempt->route->amount,
