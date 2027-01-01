@@ -209,6 +209,7 @@ class OdooInMemory
             '>=' => $own >= $value,
             '<' => $own < $value,
             '<=' => $own <= $value,
+            'ilike' => is_string($own) && mb_stripos($own, $value) !== false,
             '=like' => is_string($own) && preg_match(self::patternOf($value), $own) === 1,
         };
     }

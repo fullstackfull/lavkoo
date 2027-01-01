@@ -132,6 +132,8 @@ class ThePagesOfStockAndOrdersTest extends AdminPagesTestCase
         $stood = $policy->fresh()->only(['direction', 'is_open', 'starts_on']);
         $form = ['scope' => $this->scope->id, 'version' => $policy->version, 'confirm_when' => SalePolicy::PAID, 'unrecorded_tax' => 'number', 'unrecorded_tax_id' => 41, 'discount_product_id' => self::DISCOUNT,
             'shipping_product_id' => self::SHIPPING, 'guest_partner_id' => self::PARTNER, 'tells_till' => '1', 'mark_field' => 'x_channel', 'mark_value' => 'KW-SHOP'];
+        $this->get($this->to('sales'))->assertOk()->assertDontSee(translate('still_to_be_decided'))->assertSee('<option value="placed" selected', false)->assertSee('<option value="again" selected', false)->assertSee('<option value="cancel" selected', false);
+        $policy->update(['settings' => [SalePolicy::SHIPPING_PRODUCT => self::SHIPPING]]);
         $this->get($this->to('sales'))->assertOk()->assertSee(translate('still_to_be_decided'));
 
         $this->post($this->to('sales.save'), ['guest_partner_id' => 777] + $form)->assertSessionHasErrors('guest_partner_id');

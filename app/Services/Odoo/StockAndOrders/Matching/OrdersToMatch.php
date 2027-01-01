@@ -15,6 +15,7 @@ use App\Services\Odoo\Data\MatchingRow;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Data\WaitsForAChoice;
 use App\Services\Odoo\StockAndOrders\Orders\RecordsSales;
 use App\Services\Odoo\StockAndOrders\Orders\SaleInOdoo;
 use App\Services\Odoo\StockAndOrders\Orders\SaleLine;
@@ -165,9 +166,19 @@ class OrdersToMatch implements GivesRowsToMatch
 
     private function belongs(OdooScope $scope, SaleOfTheShop $sale): bool
     {
-        return $this->policy->tells($scope, $sale) && $this->policy->began($scope, $sale) && $this->scopes->of(new ShopEvent(
+        return $this->policy->tells($scope, $sale) && $this->policy->began($scope, $sale) && !$this->isASellers($scope, $sale) && $this->scopes->of(new ShopEvent(
             domain: OdooDomain::Sales, name: RecordsSales::MOVED, of: $sale->ref, storefrontCountry: $sale->country, legalEntityId: $sale->legalEntityId, channel: $sale->channel,
         ))?->id === $scope->id;
+    }
+
+    /** One that waits for the choice is shown as missing there, for it is. */
+    private function isASellers(OdooScope $scope, SaleOfTheShop $sale): bool
+    {
+        try {
+            return $this->policy->isSoldForASeller($scope, $sale);
+        } catch (WaitsForAChoice) {
+            return false;
+        }
     }
 
     private static function eventOf(LocalRef $local): string

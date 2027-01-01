@@ -1,5 +1,8 @@
 @extends('layouts.admin.app')
 
+@use('App\Services\Odoo\Documents\Choices\NumbersOfTheBooks')
+@use('App\Services\Odoo\Documents\Payments\WaysOfTheShop')
+
 @section('title', translate('odoo_choices'))
 
 @php
@@ -33,21 +36,60 @@
                 @else
                     <span>{{ translate('connection_with_odoo') }}: <b><bdi>{{ $scopes->first() }}</bdi></b></span>
                 @endif
-                <form method="POST" action="{{ route('admin.accounting.odoo.documents.choices.names', $chosen) }}">
+                <form method="POST" action="{{ route('admin.accounting.odoo.documents.choices.names', $chosen) }}" class="k-row">
                     @csrf
+                    <input class="k-input" type="search" name="guest" minlength="2" maxlength="80" value="{{ old('guest') }}" placeholder="{{ translate('odoo_choice_look_for_guest') }}" aria-label="{{ translate('odoo_choice_look_for_guest') }}">
                     <button class="k-btn k-btn--secondary" type="submit"><x-k.icon name="refresh" :size="16" />{{ translate('read_the_names_from_odoo') }}</button>
                 </form>
             </div>
             @error('version')<x-k.word tone="danger">{{ $message }}</x-k.word>@enderror
+
+            @include('admin-views.odoo.documents._missing')
 
             <form method="POST" action="{{ route('admin.accounting.odoo.documents.choices.save') }}" class="k-sheet" id="document-choices">
                 @csrf
                 <input type="hidden" name="scope" value="{{ $chosen }}">
                 <input type="hidden" name="version" value="{{ $version }}">
 
+                <x-k.part :title="translate('odoo_choice_invoices')" :lead="translate('odoo_choice_invoices_help')">
+                    <x-k.line :label="translate('odoo_choice_issuer')" for="issuer" :hint="translate('odoo_choice_issuer_help')">
+                        <select class="k-select" id="issuer" name="issuer"><option value="">{{ translate('not_decided') }}</option>@foreach (['shop' => 'odoo_choice_issuer_shop', 'odoo' => 'odoo_choice_issuer_odoo', 'outside' => 'odoo_choice_issuer_outside'] as $choice => $word)<option value="{{ $choice }}" @selected($kept('issuer') === $choice)>{{ translate($word) }}</option>@endforeach</select>
+                        @error('issuer')<span class="k-field__error" role="alert">{{ $message }}</span>@enderror
+                    </x-k.line>
+                    @foreach (NumbersOfTheBooks::OF_INVOICES as $field => [$ignored, $list])
+                        <x-k.line :label="translate('odoo_choice_' . $field)" :for="$field" :hint="match ($field) { 'credit_note_journal' => translate('odoo_choice_credit_note_journal_help'), 'guest_partner' => translate('odoo_choice_guest_partner_help'), default => null }">@include('admin-views.odoo.stock-and-orders._named', ['name' => $field, 'options' => $names[$list], 'value' => $values[$field]])</x-k.line>
+                    @endforeach
+                    <x-k.line :label="translate('odoo_choice_tills')" for="tills">
+                        <select class="k-select" id="tills" name="tills"><option value="">{{ translate('odoo_choice_tills_by_sale') }}</option><option value="session" @selected($kept('tills') === 'session')>{{ translate('odoo_choice_tills_by_day') }}</option></select>
+                    </x-k.line>
+                    <x-k.line :label="translate('odoo_choice_copies')" for="copies" :hint="translate('odoo_choice_copies_help')">
+                        <select class="k-select" id="copies" name="copies"><option value="0">{{ translate('odoo_choice_copies_closed') }}</option><option value="1" @selected((bool) $kept('copies'))>{{ translate('odoo_choice_copies_open') }}</option></select>
+                    </x-k.line>
+                </x-k.part>
+
+                <x-k.part :title="translate('odoo_choice_ways')" :lead="translate('odoo_choice_ways_help')">
+                    @foreach ($ways as $way => $word)
+                        <x-k.line :label="$word">
+                            @include('admin-views.odoo.documents._journal_of_a_way', ['field' => 'journal', 'says' => translate(in_array($way, WaysOfTheShop::ONLY_OUT, true) ? 'odoo_choice_money_leaves_from' : 'odoo_choice_money_comes_into'), 'none' => translate('not_decided'), 'options' => $names['money_journals'], 'value' => $journals[$way] ?? null])
+                            @if (!in_array($way, WaysOfTheShop::ONLY_OUT, true))
+                                @include('admin-views.odoo.documents._journal_of_a_way', ['field' => 'refund_journal', 'says' => translate('odoo_choice_refunds_leave_from'), 'none' => translate('odoo_choice_the_same_journal'), 'options' => $names['money_journals'], 'value' => $refundJournals[$way] ?? null])
+                            @endif
+                        </x-k.line>
+                    @endforeach
+                </x-k.part>
+
+                <x-k.part :title="translate('odoo_choice_commissions')" :lead="translate('odoo_choice_commissions_help')">
+                    @foreach (NumbersOfTheBooks::OF_COMMISSIONS as $field => [$ignored, $list])
+                        <x-k.line :label="translate('odoo_choice_' . $field)" :for="$field">@include('admin-views.odoo.stock-and-orders._named', ['name' => $field, 'options' => $names[$list], 'value' => $values[$field]])</x-k.line>
+                    @endforeach
+                    @foreach (['commission', 'creator'] as $paper)
+                        @include('admin-views.odoo.documents._tax_of_a_paper', ['taxes' => $names[NumbersOfTheBooks::TAXES[$paper]]])
+                    @endforeach
+                </x-k.part>
+
                 <x-k.part :title="translate('odoo_choice_sellers')" :lead="translate('odoo_choice_sellers_help')">
                     <x-k.line :label="translate('odoo_choice_sellers_all')" for="seller_sales" :hint="$values['seller_sales'] === null ? translate('odoo_choice_nothing_saved_yet') : null">
-                        <select class="k-select" id="seller_sales" name="seller_sales">@foreach ($sellerWords as $choice => $word)<option value="{{ $choice }}" @selected(($kept('seller_sales') ?? 'principal') === $choice)>{{ translate($word) }}</option>@endforeach</select>
+                        <select class="k-select" id="seller_sales" name="seller_sales"><option value="">{{ translate('not_decided') }}</option>@foreach ($sellerWords as $choice => $word)<option value="{{ $choice }}" @selected($kept('seller_sales') === $choice)>{{ translate($word) }}</option>@endforeach</select>
                     </x-k.line>
                     @foreach ($ofSellers as $sellerId => $answer)
                         <x-k.line :label="($shops[$sellerId] ?? translate('seller')) . ' #' . $sellerId" :for="'of_seller_' . $sellerId">
@@ -82,15 +124,10 @@
                 </x-k.part>
 
                 <x-k.part :title="translate('odoo_choice_papers_of_sellers')" :lead="translate('odoo_choice_papers_of_sellers_help')">
-                    @foreach (['agent_product' => 'services', 'seller_share_product' => 'services', 'seller_share_journal' => 'bill_journals', 'seller_goods_product' => 'services', 'seller_goods_journal' => 'bill_journals'] as $field => $list)
+                    @foreach (NumbersOfTheBooks::OF_SELLERS as $field => [$ignored, $list])
                         <x-k.line :label="translate('odoo_choice_' . $field)" :for="$field">@include('admin-views.odoo.stock-and-orders._named', ['name' => $field, 'options' => $names[$list], 'value' => $values[$field]])</x-k.line>
                     @endforeach
-                    <x-k.line :label="translate('odoo_choice_seller_goods_tax')" for="seller_goods_tax" :hint="translate('odoo_choice_seller_goods_tax_help')">
-                        <select class="k-select" id="seller_goods_tax" name="seller_goods_tax"><option value="">{{ translate('not_decided') }}</option>@foreach (['none' => 'odoo_choice_no_tax', 'number' => 'odoo_choice_this_tax'] as $choice => $word)<option value="{{ $choice }}" @selected($kept('seller_goods_tax') === $choice)>{{ translate($word) }}</option>@endforeach</select>
-                    </x-k.line>
-                    <div data-k-when="seller_goods_tax=number">
-                        <x-k.line :label="translate('number_of_the_tax_in_odoo')" for="seller_goods_tax_id">@include('admin-views.odoo.stock-and-orders._named', ['name' => 'seller_goods_tax_id', 'options' => $names['taxes'], 'value' => $values['seller_goods_tax_id']])</x-k.line>
-                    </div>
+                    @include('admin-views.odoo.documents._tax_of_a_paper', ['paper' => 'seller_goods', 'taxes' => $names[NumbersOfTheBooks::TAXES['seller_goods']]])
                 </x-k.part>
 
                 <x-k.part :title="translate('odoo_choice_accounts')" :lead="translate('odoo_choice_accounts_help')">

@@ -19,6 +19,8 @@ final class Refs
 
     public const PICKING = 'stock.picking';
 
+    public const PICKING_TYPE = 'stock.picking.type';
+
     public const TAX = 'account.tax';
 
     public static function product(int|string $id, string $variant = ''): LocalRef

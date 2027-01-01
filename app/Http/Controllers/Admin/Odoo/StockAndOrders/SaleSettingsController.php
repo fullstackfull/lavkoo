@@ -70,7 +70,7 @@ class SaleSettingsController extends Controller
         $scopes = $this->pages->scopes();
         $chosen = (int) $request->query('scope', $scopes->keys()->first());
         $scope = $scopes->has($chosen) ? $this->scopes->byId($chosen) : null;
-        $settings = $scope === null ? [] : $this->settings->of($scope);
+        $settings = ($scope === null ? [] : $this->settings->of($scope)) + SalePolicy::UNLESS_SAID;
         $tax = $settings[SalePolicy::UNRECORDED_TAX] ?? null;
 
         return view('admin-views.odoo.stock-and-orders.sales', [

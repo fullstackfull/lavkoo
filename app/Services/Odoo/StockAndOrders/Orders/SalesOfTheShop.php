@@ -86,6 +86,7 @@ class SalesOfTheShop
             tracking: $money->text('third_party_delivery_tracking_id') ?: null,
             movedAt: $order->updated_at,
             addressId: empty($order->is_guest) && (int) ($order->shipping_address ?? 0) > 0 ? (int) $order->shipping_address : null,
+            sellerId: ($order->seller_is ?? 'admin') === 'seller' ? (int) ($order->seller_id ?? 0) : null,
         );
     }
 

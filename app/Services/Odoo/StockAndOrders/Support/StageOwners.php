@@ -6,7 +6,7 @@ use App\Enums\Odoo\KeptBy;
 use App\Models\OdooStockPlace;
 use App\Services\Odoo\StockAndOrders\Stock\StockPlaces;
 
-/** Who does a stage of a sale, by the shelves its goods are sold from. Where the shelves do not agree, or nobody decided, nobody does it by itself. */
+/** Who does a stage of a sale, by the shelves its goods are sold from. What no shelf of Odoo feeds is counted, sent and taken back by the shop. Where the shelves do not agree, nobody does it by itself. */
 class StageOwners
 {
     public function __construct(private readonly StockPlaces $places)
@@ -34,7 +34,7 @@ class StageOwners
         $owners = [];
         foreach ($productIds as $productId) {
             $place = $this->places->feeding($productId);
-            $owners[] = $place === null ? KeptBy::Undecided : $owner($place);
+            $owners[] = $place === null ? KeptBy::Shop : $owner($place);
         }
 
         return $owners !== [] && count(array_unique($owners, SORT_REGULAR)) === 1 ? $owners[0] : KeptBy::Undecided;

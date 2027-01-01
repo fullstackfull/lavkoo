@@ -127,6 +127,52 @@ class OnARealOdooTest extends TestCase
         $this->assertEquals(0, $this->there('sale.order.line', 'search_read', [[['order_id', '=', $this->saleThere()['id']], ['product_id', '=', $this->product]]], ['fields' => ['qty_delivered']])[0]['qty_delivered']);
     }
 
+    public function test_where_the_shop_counts_a_sale_follows_it_from_the_order_to_the_return_and_no_shelf_is_opened(): void
+    {
+        $this->salesPolicy($this->settingsOfTheSale());
+        $this->place(...$this->saleOfTheLab());
+        $this->tell();
+        $this->change(100, ['order_amount' => '4.409', 'shipping_cost' => '2.000']);
+        $this->tell();
+        $this->assertSame([null, null], [$this->lastReason(), $this->reasonAside()]);
+        $sale = $this->saleThere();
+        $this->assertEquals(['sale', 4.409], [$sale['state'], $sale['amount_total']]);
+
+        $this->change(100, ['order_status' => 'out_for_delivery']);
+        $this->tell();
+        $return = ReturnShipment::create(['order_id' => 100, 'order_details_id' => DB::table('order_details')->value('id'), 'product_id' => self::PRODUCT, 'qty' => 1, 'status' => ReturnShipment::STATUS_AUTHORIZED, 'restock' => true]);
+        $this->assertTrue(app(ReturnLogisticsService::class)->receive(rma: $return, isFitForSale: true)['ok']);
+        $this->tell();
+        $this->hearAll();
+        $this->assertSame([null, null], [$this->lastReason(), $this->reasonAside('return:' . $return->id)]);
+        $this->assertSame([9.0, 9, 'out_for_delivery'], [$this->quant($this->shelf)['quantity'], $this->inTheStore(), DB::table('orders')->where('id', 100)->value('order_status')]);
+        $back = $this->there('stock.move', 'search_read', [[['product_id', '=', $this->product], ['origin_returned_move_id', '!=', false]]], ['fields' => ['state', 'picking_type_id']]);
+        $receipts = $this->there('stock.warehouse', 'read', [[$this->lab['warehouses']['gulf']]], ['fields' => ['in_type_id']])[0]['in_type_id'][0];
+        $this->assertSame([['done', $receipts]], array_map(static fn (array $move): array => [$move['state'], $move['picking_type_id'][0]], $back));
+    }
+
+    public function test_a_sale_that_was_invoiced_is_not_written_again_and_its_cancellation_leaves_the_invoice_to_its_note(): void
+    {
+        $this->salesPolicy($this->settingsOfTheSale());
+        $this->place(...$this->saleOfTheLab());
+        $this->tell();
+        $delivery = app(LinkBook::class)->remoteOf($this->scope, Refs::order(100, line: 'shipping'), Refs::SALE_LINE)->id;
+        $invoice = $this->there('account.move', 'create', [['move_type' => 'out_invoice', 'company_id' => $this->lab['companies']['gulf'], 'partner_id' => $this->lab['partners']['customer'], 'invoice_line_ids' => [
+            [0, 0, ['name' => 'Delivery', 'quantity' => 1, 'price_unit' => 1, 'tax_ids' => [[6, 0, []]], 'sale_line_ids' => [[6, 0, [$delivery]]]]],
+        ]]]);
+        $this->there('account.move', 'action_post', [[$invoice]], mayAnswerNothing: true);
+
+        $this->change(100, ['order_amount' => '4.409', 'shipping_cost' => '2.000']);
+        $this->tell();
+        $this->assertSame('changed_after_it_was_invoiced', $this->reasonAside());
+        $this->assertEquals(['sale', 3.409], [$this->saleThere()['state'], $this->saleThere()['amount_total']]);
+
+        $this->change(100, ['order_status' => 'canceled']);
+        $this->tell();
+        $this->assertSame([null, 'cancel'], [$this->reasonAside(), $this->saleThere()['state']]);
+        $this->assertSame('posted', $this->there('account.move', 'read', [[$invoice]], ['fields' => ['state']])[0]['state']);
+    }
+
     public function test_units_kept_while_paying_are_reserved_there_and_given_back(): void
     {
         $place = $this->openPlace(['sharing' => StockSharing::CentralHold, 'when_silent' => WhenOdooIsSilent::Refuse] + $this->shelfThere());

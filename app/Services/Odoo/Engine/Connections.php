@@ -77,12 +77,19 @@ class Connections
         });
     }
 
-    /** Whether the shop may do business over it at all. Every write keeps its own switches besides. */
+    /**
+     * Whether the shop may do business over it at all. Every write keeps its own switches besides. It is taken back at any time, and given only once the server was looked at.
+     *
+     * @throws OdooStoppedHere
+     */
     public function letWrite(SalesChannelAccount $account, bool $mayWrite, int $adminId, string $reason): void
     {
         $approvals = (array) ($account->capability_approvals ?? []);
         unset($approvals[ChannelOperations::SCOPE_ODOO_BUSINESS]);
         if ($mayWrite) {
+            if (!OdooConnection::query()->where('account_id', $account->id)->whereNotNull('database_id')->whereNull('held_because')->exists()) {
+                throw new OdooStoppedHere('connection_unknown');
+            }
             $approvals[ChannelOperations::SCOPE_ODOO_BUSINESS] = ['by' => $adminId, 'at' => now()->toIso8601String(), 'reason' => $reason];
         }
         $account->forceFill(['capability_approvals' => $approvals] + (self::isOurs($account) ? ['write_enabled' => $mayWrite] : []))->save();

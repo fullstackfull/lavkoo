@@ -5,8 +5,15 @@ namespace App\Services\Odoo\StockAndOrders\Orders;
 use App\Enums\Odoo\OdooDomain;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Data\OdooScope;
+use App\Services\Odoo\Data\WaitsForAChoice;
+use App\Services\Odoo\Documents\Choices\DocumentChoices;
+use App\Services\Odoo\Documents\Choices\OpenChoices;
+use App\Services\Odoo\Documents\DocumentWaits;
 
-/** What was decided about the sales of one scope, in the settings of its policy. Whatever nobody decided stays the cautious way: nothing is confirmed, changed or cancelled by itself. */
+/**
+ * What was decided about the sales of one scope, in the settings of its policy. What a scope does not say follows the owner's rule for all shops: a sale is confirmed in Odoo as soon as it is
+ * placed, and changed or cancelled there when it is here. Whether sales are told at all is a switch of its own.
+ */
 class SalePolicy
 {
     /** When a sale told to Odoo is confirmed there, which reserves the goods. */
@@ -57,8 +64,29 @@ class SalePolicy
     /** How far the total of Odoo may be from what the customer pays, for its rounding of taxes; nothing while it is not said. */
     public const DIFFERENCE = 'total_may_differ';
 
-    public function __construct(private readonly PolicyBook $policies)
+    public const UNLESS_SAID = [
+        self::CONFIRM_WHEN => self::PLACED,
+        self::CHANGE_CONFIRMED => self::AGAIN,
+        self::CANCEL_CONFIRMED => self::CANCEL,
+        self::UNRECORDED_TAX => self::HOLD,
+    ];
+
+    public function __construct(private readonly PolicyBook $policies, private readonly DocumentChoices $choices)
     {
+    }
+
+    /**
+     * Whether a seller sells this through us. Then it is the seller's sale and no sales order of our company; the documents write its receipt.
+     *
+     * @throws WaitsForAChoice while nobody has said whose sale a seller's is
+     */
+    public function isSoldForASeller(OdooScope $scope, SaleOfTheShop $sale): bool
+    {
+        try {
+            return $sale->sellerId !== null && $this->choices->ofSeller(scope: $scope, sellerId: $sale->sellerId) === DocumentChoices::AGENT;
+        } catch (DocumentWaits $because) {
+            throw new WaitsForAChoice(choice: OpenChoices::nameOf(reason: $because->reason), reason: $because->reason);
+        }
     }
 
     public function tells(OdooScope $scope, SaleOfTheShop $sale): bool
@@ -97,6 +125,6 @@ class SalePolicy
 
     public function setting(OdooScope $scope, string $name): mixed
     {
-        return $this->policies->setting($scope, OdooDomain::Sales, $name);
+        return $this->policies->setting($scope, OdooDomain::Sales, $name) ?? self::UNLESS_SAID[$name] ?? null;
     }
 }

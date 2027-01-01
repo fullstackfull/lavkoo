@@ -6,18 +6,25 @@ use App\Enums\Odoo\KeptBy;
 use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
 use App\Events\OrderChangedStatus;
+use App\Models\Odoo\OdooEvent;
 use App\Models\OdooDelivery;
 use App\Models\ReturnShipment;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Odoo\Contracts\LinkBook;
+use App\Services\Odoo\Contracts\ShopOutbox;
+use App\Services\Odoo\Data\ShopEvent;
 use App\Services\Odoo\Engine\HearingRun;
 use App\Services\Odoo\StockAndOrders\Orders\SalePolicy;
+use App\Services\Odoo\StockAndOrders\Returns\RecordsReturns;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
 use App\Services\Odoo\StockAndOrders\Support\StepsDeclared;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Schema;
+use PDOException;
 use Tests\Feature\Odoo\StockAndOrders\Support\TellsOfOrders;
 use Tests\Support\BuildsReturnDumpTables;
 use Tests\TestCase;
@@ -157,6 +164,55 @@ class DeliveriesAndReturnsTest extends TestCase
             $this->assertSame(9, $this->inTheStore());
         }
         $this->assertCount(2, $this->odoo->records['stock.picking']);
+    }
+
+    public function test_where_the_shop_counts_its_deliveries_and_returns_are_told_and_the_status_of_the_order_stays_its_own(): void
+    {
+        [$sale, $picking] = $this->confirmed();
+        $this->assertNull($this->reasonAside());
+        $this->change(100, ['order_status' => 'out_for_delivery']);
+        $this->tell();
+        $this->hearAll();
+        $this->assertSame(['done', 'out_for_delivery', 8], [$this->odoo->records['stock.picking'][$picking]['state'], $this->parcelOfTheOrder()[1], $this->inTheStore()]);
+
+        $return = $this->openReturn(units: 1);
+        app(ReturnLogisticsService::class)->receive(rma: $return, isFitForSale: true);
+        $this->tell();
+        $this->hearAll();
+        $this->tell();
+        $back = array_key_last($this->odoo->records['stock.picking']);
+        $move = array_values($this->odoo->movesOf($back))[0];
+        $this->assertSame(['done', 1, self::CUSTOMERS, self::STOCK, array_key_first($this->odoo->movesOf($picking))], [
+            $this->odoo->records['stock.picking'][$back]['state'], $this->odoo->records['stock.picking'][$back]['picking_type_id'], $move['location_id'], $move['location_dest_id'], $move['origin_returned_move_id'],
+        ]);
+        $this->assertCount(2, $this->odoo->records['stock.picking']);
+        $this->assertSame(9, $this->inTheStore(), 'the shop put it back on its own shelf, and the figure of Odoo moves nothing here');
+
+        $damaged = $this->openReturn(units: 1);
+        app(ReturnLogisticsService::class)->receive(rma: $damaged, isFitForSale: false);
+        $this->tell();
+        $this->assertSame('no_place_for_unfit_goods', $this->reasonAside('return:' . $damaged->id));
+    }
+
+    public function test_goods_are_received_when_the_note_for_odoo_fails_and_the_hourly_look_notes_them_once(): void
+    {
+        $this->confirmed();
+        $outbox = app(ShopOutbox::class);
+        $this->app->instance(ShopOutbox::class, new class () implements ShopOutbox {
+            public function record(ShopEvent $event): void
+            {
+                throw new QueryException('mysql', 'insert ignore into `odoo_events`', [], new PDOException('Data too long for column'));
+            }
+        });
+        Exceptions::fake();
+        $return = $this->openReturn(units: 1);
+        $this->assertTrue(app(ReturnLogisticsService::class)->receive(rma: $return, isFitForSale: true)['ok']);
+        $this->assertSame([ReturnShipment::STATUS_RESTOCKED, 0], [$return->fresh()->status, OdooEvent::query()->where('name', RecordsReturns::RECEIVED)->count()]);
+
+        $this->app->instance(ShopOutbox::class, $outbox);
+        $this->artisan('odoo:note-sales');
+        $this->artisan('odoo:note-sales');
+        $this->assertSame([(string) $return->id], OdooEvent::query()->where('name', RecordsReturns::RECEIVED)->pluck('local_id')->all());
     }
 
     public function test_of_two_lines_alike_the_one_the_customer_sends_back_is_the_one_that_comes_back_there(): void

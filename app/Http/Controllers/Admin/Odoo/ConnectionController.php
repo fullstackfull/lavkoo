@@ -112,7 +112,12 @@ class ConnectionController extends Controller
     public function letWrite(Request $request, int $account): RedirectResponse
     {
         $asked = $request->validate(['may_write' => ['required', 'boolean'], 'reason' => ['required', 'string', 'max:190']]);
-        $this->connections->letWrite(account: $this->connections->find($account), mayWrite: (bool) $asked['may_write'], adminId: $this->admin(), reason: $asked['reason']);
+        $account = $this->connections->find($account);
+        try {
+            $this->connections->letWrite(account: $account, mayWrite: (bool) $asked['may_write'], adminId: $this->admin(), reason: $asked['reason']);
+        } catch (OdooStoppedHere $stopped) {
+            return $this->refused($stopped);
+        }
         SafeToast::success(translate('saved'));
 
         return back();

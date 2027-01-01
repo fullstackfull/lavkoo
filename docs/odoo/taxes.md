@@ -176,4 +176,36 @@ For the owner, all in the panel and none of them blocking the building: the sell
 - `ScheduleDefinition`, after `odoo:hear`: `$schedule->command('odoo:taxes:decide')->dailyAt('04:10')->withoutOverlapping(60)->runInBackground()->when((bool) config('odoo.enabled'));`, with its row in `ScheduleInWords` and in the two lists of `tests/Feature/Queue`. Not put in from the provider: those lists read only the schedule of `ScheduleDefinition`, and the line would stand outside them.
 - `tests/Support/StaffExportInventory.php`: `OdooTaxReportController`, `admin/accounting/odoo/taxes/report/file`: the decisions of one company for a period, no data of a customer; settled by the company the employee was given.
 - `.github/workflows/ci.yml` (`paths` of a group and the strict-mode job) and `scripts/ci/gate-chunks.txt`: `tests/Feature/Odoo`, for all parts at once.
+- `SaudiRouteSurfaceTest::DECLARED_ADDITIONS`, under "The tax file of a company. Pages of staff; no address of a customer, and no amount that is charged changes.":
+
+```php
+'GET admin/accounting/odoo/taxes | admin.accounting.odoo.taxes.index',
+'GET admin/accounting/odoo/taxes/report | admin.accounting.odoo.taxes.report',
+'GET admin/accounting/odoo/taxes/report/file | admin.accounting.odoo.taxes.report.file',
+'GET admin/accounting/odoo/taxes/rules/{rule} | admin.accounting.odoo.taxes.rule',
+'GET admin/accounting/odoo/taxes/sources | admin.accounting.odoo.taxes.sources',
+'GET admin/accounting/odoo/taxes/who | admin.accounting.odoo.taxes.who',
+'POST admin/accounting/odoo/taxes/answers | admin.accounting.odoo.taxes.answers',
+'POST admin/accounting/odoo/taxes/goods | admin.accounting.odoo.taxes.goods',
+'POST admin/accounting/odoo/taxes/registration | admin.accounting.odoo.taxes.registration',
+'POST admin/accounting/odoo/taxes/rules/{rule} | admin.accounting.odoo.taxes.rule.save',
+'POST admin/accounting/odoo/taxes/rules/{rule}/approve | admin.accounting.odoo.taxes.rule.approve',
+'POST admin/accounting/odoo/taxes/rules/{rule}/end | admin.accounting.odoo.taxes.rule.end',
+'POST admin/accounting/odoo/taxes/rules/{rule}/no-line | admin.accounting.odoo.taxes.rule.no-line',
+'POST admin/accounting/odoo/taxes/rules/{rule}/revise | admin.accounting.odoo.taxes.rule.revise',
+'POST admin/accounting/odoo/taxes/rules/{rule}/switch | admin.accounting.odoo.taxes.rule.switch',
+'POST admin/accounting/odoo/taxes/rules/{rule}/tie | admin.accounting.odoo.taxes.rule.tie',
+'POST admin/accounting/odoo/taxes/sending | admin.accounting.odoo.taxes.sending',
+'POST admin/accounting/odoo/taxes/sending/rehearse | admin.accounting.odoo.taxes.sending.rehearse',
+'POST admin/accounting/odoo/taxes/sources | admin.accounting.odoo.taxes.sources.bring-in',
+'POST admin/accounting/odoo/taxes/sources/{proposal}/adopt | admin.accounting.odoo.taxes.adopt',
+'POST admin/accounting/odoo/taxes/switch | admin.accounting.odoo.taxes.switch',
+'POST admin/accounting/odoo/taxes/who/channel | admin.accounting.odoo.taxes.who.channel',
+'POST admin/accounting/odoo/taxes/who/choose | admin.accounting.odoo.taxes.who.choose',
+'POST admin/accounting/odoo/taxes/who/company | admin.accounting.odoo.taxes.who.company',
+'POST admin/accounting/odoo/taxes/who/registration | admin.accounting.odoo.taxes.who.registration',
+'POST admin/accounting/odoo/taxes/who/seller/{seller} | admin.accounting.odoo.taxes.who.seat',
+'POST admin/accounting/odoo/taxes/who/sellers | admin.accounting.odoo.taxes.who.sellers',
+'POST admin/accounting/odoo/taxes/who/side | admin.accounting.odoo.taxes.who.side',
+```
 - The menu, a fixed list in `resources/views/layouts/admin/partials/v2/_side-bar.blade.php`, after `costs-odoo`: `['costs-odoo-taxes', 'tax_file', 'admin.accounting.odoo.taxes.index', 'admin/accounting/odoo/taxes*'],`

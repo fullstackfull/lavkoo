@@ -68,7 +68,7 @@ class SaleSettings
     {
         $settings = $this->of($scope);
 
-        return array_values(array_filter([SalePolicy::CONFIRM_WHEN, SalePolicy::UNRECORDED_TAX, SalePolicy::DISCOUNT_PRODUCT, SalePolicy::SHIPPING_PRODUCT], static fn (string $name): bool => ($settings[$name] ?? null) === null));
+        return array_values(array_filter([SalePolicy::DISCOUNT_PRODUCT, SalePolicy::SHIPPING_PRODUCT], static fn (string $name): bool => ($settings[$name] ?? null) === null));
     }
 
     private function policy(OdooScope $scope): ?OdooPolicy

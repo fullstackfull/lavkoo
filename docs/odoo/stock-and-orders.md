@@ -12,7 +12,7 @@ Built, passed on the in-memory Odoo, and verified on a test Odoo 17.0, 18.0 and 
 - **Deliveries**: each part of a split shipment and what waits is a row of its own; the number of the parcel reaches the order, and no second shipment is made.
 - **Returns**: with quantity and condition, both ways, bound to the movement that took the goods there. Money given back moves no goods.
 - **Orders that begin in Odoo**: only with the mark of the shop's channel, else not read; in doubt they wait for a person.
-- **Matching** (kind `sales`; the invoices and the money of the orders are the kind `orders` of the documents) and the financial events `sale.order_placed`, `stock.cost_of_goods_sold`, `stock.value_lost_or_found`.
+- **Matching** (kind `sales`; the invoices and the money of the orders are the kind `order_documents`) and the financial events `sale.order_placed`, `stock.cost_of_goods_sold`, `stock.value_lost_or_found`.
 - **Panel**: shelves, one shelf, sales, deliveries, what was set aside. Accounting → Odoo → Stock and orders, permission `operational_costs`.
 
 **Next, first step for whoever goes on:** read `OnARealOdooTest`, then try a marked order of Odoo and a hold of two shops on the lab; the lab has no field for the mark yet.
@@ -33,6 +33,11 @@ Built, passed on the in-memory Odoo, and verified on a test Odoo 17.0, 18.0 and 
 | goods that come back | the shop | `ReturnLogisticsService`; money given back never restocks |
 | **a shelf opened for Odoo** | **Odoo** | `odoo_stock_places`, `inventory_locations.source_of_truth = odoo` |
 
+**The owner's rule for all shops (2027-01-01): the shop counts its goods, sends them and takes them back; Odoo is told.** So no shelf has to be opened. Opening one stays possible and is the exception. What no shelf of Odoo feeds:
+
+- a sale is not held because Odoo has too few units; only a delivery that left here and is short there is shown to a person (`left_here_short_there`);
+- its delivery is done in Odoo when it has left here, and its return goes back the way it left, with the kind of receipt that Odoo names on the delivery (`return_picking_type_id`). Damaged goods wait for a person, for no place for them is named.
+
 There is no second counter. A figure of Odoo lands in `inventory_location_balances`, and the store's number is worked out from it whole each time.
 
 ## How a figure is made
@@ -48,10 +53,10 @@ Which sales Odoo shows is looked up one by one, by the sale and its transfers, a
 - **Lines**: every line of the sale is tied to its line in Odoo (`order`, line = `order_details.id`; `channel_order`, line = `external_order_lines.id`), read back after each write by the reference in the last row of its description (`name`, the one field all three releases have). The delivery is the line `shipping`, a discount `discount-1`, `discount-2`, `discount-invited`, and on a marketplace's order `discount-<line>`. An edit writes a tied line in place; a line that is gone here stays there with no units. Where two lines of an older sale say the same, or somebody copied a line, the sale waits as `lines_not_matched` until a person writes the reference, which the page shows, into the description; `odoo:note-sales` looks again each hour.
 - **Sales sent before lines had references** are found by `odoo:note-sales` and tied by product, units and price, without a second sale.
 - **For the invoice**: a discount is a line of the sale, so an invoice that tells the goods net of it has to name that line too, in a row of zero (`sale_line_ids`, quantity 1). Otherwise Odoo keeps the sale `to invoice`.
-- **Taxes**: our own tax where it is tied to one of Odoo (`tax` in [SHARED_NAMES.md](SHARED_NAMES.md)); else what the [tax part](taxes.md) decided of the same sale; else the setting for a sale without a recorded tax. What none of them answers holds the sale.
-- **Confirming**: never, when placed, or when paid. Before it, the total of Odoo must be that of the customer, to the decimals of the currency; the allowed difference is nothing until somebody types one.
-- **A confirmed sale changed or cancelled here**: set aside for a person, unless the shop chose otherwise. Goods that left are never cancelled.
-- **Which sales**: those of the shop itself. Sellers, tills and marketplaces each have a switch.
+- **Taxes**: our own tax where it is tied to one of Odoo (`tax` in [SHARED_NAMES.md](SHARED_NAMES.md)); else what the [tax part](taxes.md) decided of the same sale; else the setting for a sale without a recorded tax. What none of them answers holds the sale, and that is also what happens where a shop says nothing.
+- **Confirming**: as soon as it is placed, where a shop says nothing else (owner, 2027-01-01); or when paid, or never. Before it, the total of Odoo must be that of the customer, to the decimals of the currency; the allowed difference is nothing until somebody types one.
+- **A confirmed sale changed or cancelled here** is changed or cancelled there, where a shop says nothing else (owner, 2027-01-01). Goods that left are never cancelled. A sale that has an invoice is not written again and waits (`changed_after_it_was_invoiced`). One that is cancelled then is cancelled there too, its invoice stays, and the documents write the credit note once the money went back.
+- **Which sales**: those of the shop itself. Sellers, tills and marketplaces each have a switch. A seller's sale, at a till too, waits until the page of choices says whose it is (`seller_policy_not_set`): one our company sells is told, one sold for the seller is no sales order, and the documents write its receipt.
 - **An order made to fulfil a marketplace's order** goes under the marketplace's order (`channel_order`), so it is never a second sale.
 - **From Odoo** nothing moves the status of an order, a payment, a refund, a shipment or a message. What a person did to our sale there is shown and not followed.
 
@@ -64,10 +69,12 @@ Nothing happens until: the engine is open for the domain `stock` (see [engine.md
 | ability | switch | off |
 |---|---|---|
 | sales told | domain `sales`, and its day of beginning | no event is told |
-| confirming, changing and cancelling in Odoo | settings of the sales page | an offer stays an offer; the rest is set aside |
+| confirming, changing and cancelling in Odoo | settings of the sales page | they follow the owner's rule, and nothing is told while the domain `sales` is off |
 | deliveries, returns | domains `fulfilment`, `returns`; the steps `send_delivery`, `receive_return` each have their own | nothing is validated in Odoo |
 | hold in Odoo | the place says `central_hold` | our own hold alone, as today |
 | orders from Odoo | mark and value typed, and "make orders" | not read; with a mark alone they wait for a person |
+
+A sale, a return or a payment that came to nothing goes on when its note for Odoo fails: the failure is reported, and `odoo:note-sales` finds within the hour what was not noted. Only a deadlock or a lost connection inside the shop's transaction is passed on, for the transaction is gone already and has to begin again (`Support/BesideTheSale.php`).
 
 Commands, each doing nothing while no place is open or no sale is told: `odoo:read-stock`, `odoo:note-sales`, `odoo:let-holds-go`.
 
@@ -97,6 +104,10 @@ Commands, each doing nothing while no place is open or no sale is told: `odoo:re
 | a sale sent before lines had references: tied later, one sale | passed | passed | passed |
 | the same with two lines alike: held, named by a person, confirmed | passed | passed | passed |
 | an invoice on the lines: it is in `invoice_ids`, and `invoice_status` is `invoiced` | passed | passed | passed |
+| the shop counts, no shelf opened: told and confirmed at once, changed, sent, one returned | passed | passed | passed |
+| invoiced, then changed: waits; then cancelled: cancelled there, the invoice stays posted | passed | passed | passed |
+
+`AnOrderIsSoldSentInvoicedAndPaidTest` takes one order through this part and the documents together, on the simulator of 17.0, 18.0 and 19.0: sold, sent, invoiced, paid, and still one of each when told ten times over. The invoice names every line of the sale, the one of a discount too, and nothing is left to invoice. An order cancelled after its invoice is cancelled there and has its credit note.
 
 Found there and repaired: the movement of a return has to name the line of the sale, or Odoo goes on counting the goods as delivered.
 
