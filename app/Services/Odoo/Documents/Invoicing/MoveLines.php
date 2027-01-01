@@ -101,6 +101,17 @@ class MoveLines
         ], $right[0] ?? $ways[0]);
     }
 
+    /**
+     * @param array<LineTax> $taxes
+     * @return array{fiscal_position_id?: int} a document carries one position; where its lines name several, none is sent and the taxes of the lines say it all
+     */
+    public static function positionOf(array $taxes): array
+    {
+        $named = array_unique(array_map(static fn (LineTax $tax): ?int => $tax->position, array_values($taxes)));
+
+        return count($named) === 1 && $named[0] !== null ? ['fiscal_position_id' => $named[0]] : [];
+    }
+
     private function taxOf(OdooScope $scope, PaidOrder $order, PaidLine $line): LineTax
     {
         $tax = $this->taxes->of(scope: $scope, order: $order, line: $line, ref: new LocalRef(type: 'order', id: (string) $order->id, line: $line->line));

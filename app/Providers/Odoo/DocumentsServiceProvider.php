@@ -16,7 +16,7 @@ use App\Services\Odoo\Documents\Dues\TellsDues;
 use App\Services\Odoo\Documents\Dues\TellsPayouts;
 use App\Services\Odoo\Documents\Hearing\HearsInvoices;
 use App\Services\Odoo\Documents\Hearing\HearsPayments;
-use App\Services\Odoo\Documents\Invoicing\NoTaxIsDecided;
+use App\Services\Odoo\Documents\Invoicing\TaxFromTheDesk;
 use App\Services\Odoo\Documents\Invoicing\TellsInvoices;
 use App\Services\Odoo\Documents\Matching\OrdersToMatch;
 use App\Services\Odoo\Documents\Matching\TillDaysToMatch;
@@ -45,7 +45,7 @@ class DocumentsServiceProvider extends ServiceProvider
         $this->app->tag([DocumentWrites::class], 'odoo.writes');
         $this->app->tag([HearsInvoices::class, HearsPayments::class], 'odoo.hears');
         $this->app->tag([OrdersToMatch::class, TillDaysToMatch::class], 'odoo.matching');
-        $this->app->bindIf(SaysTheTaxOfALine::class, NoTaxIsDecided::class);
+        $this->app->bindIf(SaysTheTaxOfALine::class, TaxFromTheDesk::class);
         $this->app->bind(FinancialEventRegister::class, static fn (Application $app): FinancialEventRegister => new FinancialEventRegister(
             declared: $app->tagged('odoo.financial_events'),
             proposed: $app->make(EventsOfTheOtherParts::class),

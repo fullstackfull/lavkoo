@@ -176,7 +176,7 @@ class TellsInvoices implements TellsOdoo
                     static fn (PaidLine $line): array => self::whole(line: $line, tax: $taxes[$line->line]),
                     $order->lines,
                 ), areTiedToTheSale: true),
-            ] + ($number === null ? [] : ['payment_reference' => $number]),
+            ] + MoveLines::positionOf(taxes: $taxes) + ($number === null ? [] : ['payment_reference' => $number]),
         );
     }
 

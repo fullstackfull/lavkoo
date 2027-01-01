@@ -8,6 +8,7 @@ use App\Models\Odoo\OdooApproval;
 use App\Models\Odoo\OdooInstallation;
 use App\Models\OdooDocument;
 use App\Services\Odoo\Data\LocalRef;
+use App\Services\Odoo\Documents\Contracts\SaysTheTaxOfALine;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Invoicing\MoveLines;
@@ -285,7 +286,7 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
 
     public function test_a_tax_nobody_decided_is_not_zero_and_the_invoice_waits(): void
     {
-        $this->app->bind(\App\Services\Odoo\Documents\Contracts\SaysTheTaxOfALine::class, \App\Services\Odoo\Documents\Invoicing\NoTaxIsDecided::class);
+        $this->mock(SaysTheTaxOfALine::class)->shouldReceive('of')->andReturnNull();
         $this->open(DocumentWrites::CREATE_INVOICE);
         $this->sold(lines: [['price' => 100]], as: ['order_amount' => 100]);
 

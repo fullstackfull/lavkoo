@@ -8,8 +8,9 @@ final readonly class LineTax
     /**
      * @param list<int> $odooTaxIds
      * @param bool $isInThePriceThere whether those taxes of Odoo expect a price with the tax in it
+     * @param int|null $position the fiscal position the document is to carry there
      */
-    public function __construct(public string $net, public string $tax, public array $odooTaxIds, public bool $isInThePriceThere)
+    public function __construct(public string $net, public string $tax, public array $odooTaxIds, public bool $isInThePriceThere, public ?int $position = null)
     {
     }
 }

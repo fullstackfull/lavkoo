@@ -219,7 +219,7 @@ class TellsCreditNotes implements TellsOdoo
                 'invoice_origin' => (string) $order->id,
                 'reversed_entry_id' => $invoice->odoo_id,
                 'invoice_line_ids' => $this->lines->of(scope: $scope, order: $order, amounts: $amounts, areTiedToTheSale: true),
-            ],
+            ] + MoveLines::positionOf(taxes: array_column($amounts, 'of')),
         );
     }
 

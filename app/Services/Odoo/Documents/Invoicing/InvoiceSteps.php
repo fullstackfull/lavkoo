@@ -27,7 +27,7 @@ class InvoiceSteps
     ];
 
     private const MAY_FILL = [
-        'move_type', 'company_id', 'partner_id', 'currency_id', 'journal_id', 'invoice_date', 'ref', 'payment_reference', 'invoice_origin', 'reversed_entry_id', 'invoice_line_ids',
+        'move_type', 'company_id', 'partner_id', 'currency_id', 'journal_id', 'invoice_date', 'ref', 'payment_reference', 'invoice_origin', 'reversed_entry_id', 'fiscal_position_id', 'invoice_line_ids',
         'invoice_line_ids.product_id', 'invoice_line_ids.name', 'invoice_line_ids.quantity', 'invoice_line_ids.price_unit', 'invoice_line_ids.tax_ids', 'invoice_line_ids.sale_line_ids',
     ];
 
