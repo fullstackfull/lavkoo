@@ -21,6 +21,7 @@ use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\MatchingRow;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRef;
+use App\Services\Odoo\Documents\Choices\DocumentChoices;
 use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Recording\RecordsMoney;
 use App\Services\Odoo\Engine\HearingRun;
@@ -429,6 +430,7 @@ class JourneyOfAnOrderTest extends TestCase
         $agreements = app(SupplyAgreements::class);
         $agreements->approve($agreements->draft(['supplier_id' => $supplier->id, 'role' => 'buys_and_sells', 'starts_on' => '2026-01-01'], adminId: 1), adminId: 2);
 
+        $this->setOdooPolicy($this->scope, OdooDomain::Invoicing, SyncDirection::ToOdoo, ['settings' => [DocumentChoices::SELLER_SALES => DocumentChoices::AGENT]]);
         $asPlaced = ['order_group_id' => 'basket', 'order_status' => 'confirmed', 'payment_status' => 'unpaid', 'created_at' => now(), 'updated_at' => now()];
         $this->sold(id: 100, lines: [
             ['product_id' => $product->id, 'qty' => 1, 'price' => 100, 'variant' => $lines["{$this->mark}-0"], 'delivery_status' => 'pending'],

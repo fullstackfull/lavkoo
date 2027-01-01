@@ -4,7 +4,7 @@
 
 @php
     $choices = static fn (string $field): mixed => old($field, $values[$field]);
-    $missingWords = ['discount_product_id' => 'service_for_discounts', 'shipping_product_id' => 'service_for_delivery'];
+    $missingWords = ['discount_product_id' => 'service_for_discounts', 'shipping_product_id' => 'service_for_delivery', 'guest_partner_id' => 'contact_for_guests', 'channel_partner_id' => 'contact_for_marketplaces'];
 @endphp
 
 @section('content')
@@ -40,8 +40,9 @@
 
                 <x-k.part :title="translate('which_other_sales_are_told')" :lead="translate('which_other_sales_are_told_help')">
                     @foreach (['tells_seller' => 'sales_of_sellers', 'tells_till' => 'sales_at_the_till', 'tells_marketplace' => 'sales_on_marketplaces'] as $field => $word)
-                        <x-k.line :label="translate($word)" :for="$field" kind="switch"><input class="k-switch" type="checkbox" id="{{ $field }}" name="{{ $field }}" value="1" @checked($choices($field))></x-k.line>
+                        <x-k.line :label="translate($word)" :for="$field" kind="switch"><input type="hidden" name="{{ $field }}" value="0"><input class="k-switch" type="checkbox" id="{{ $field }}" name="{{ $field }}" value="1" @checked($choices($field))></x-k.line>
                     @endforeach
+                    <x-k.way-to :href="route('admin.accounting.odoo.documents.choices.index', ['scope' => $chosen])">{{ translate('odoo_choice_sellers') }}</x-k.way-to>
                 </x-k.part>
 
                 <x-k.part :title="translate('amounts_of_a_sale')" :lead="translate('amounts_of_a_sale_help')">

@@ -56,7 +56,7 @@ Which sales Odoo shows is looked up one by one, by the sale and its transfers, a
 - **Taxes**: our own tax where it is tied to one of Odoo (`tax` in [SHARED_NAMES.md](SHARED_NAMES.md)); else what the [tax part](taxes.md) decided of the same sale; else the setting for a sale without a recorded tax. What none of them answers holds the sale, and that is also what happens where a shop says nothing.
 - **Confirming**: as soon as it is placed, where a shop says nothing else (owner, 2027-01-01); or when paid, or never. Before it, the total of Odoo must be that of the customer, to the decimals of the currency; the allowed difference is nothing until somebody types one.
 - **A confirmed sale changed or cancelled here** is changed or cancelled there, where a shop says nothing else (owner, 2027-01-01). Goods that left are never cancelled. A sale that has an invoice is not written again and waits (`changed_after_it_was_invoiced`). One that is cancelled then is cancelled there too, its invoice stays, and the documents write the credit note once the money went back.
-- **Which sales**: those of the shop itself. Sellers, tills and marketplaces each have a switch. A seller's sale, at a till too, waits until the page of choices says whose it is (`seller_policy_not_set`): one our company sells is told, one sold for the seller is no sales order, and the documents write its receipt.
+- **Which sales**: all of them (owner, 2027-01-01): of the shop, of sellers, of tills and of marketplaces. Each of the last three has a switch to leave it out. A sale of a marketplace names no tax of ours: it waits until the tax part or the accountant said which. Its invoice is not written here. A seller's sale, at a till too, waits until the page of choices says whose it is (`seller_policy_not_set`): one our company sells is told, one sold for the seller is no sales order, and the documents write its receipt.
 - **An order made to fulfil a marketplace's order** goes under the marketplace's order (`channel_order`), so it is never a second sale.
 - **From Odoo** nothing moves the status of an order, a payment, a refund, a shipment or a message. What a person did to our sale there is shown and not followed.
 
@@ -84,7 +84,7 @@ Commands, each doing nothing while no place is open or no sale is told: `odoo:re
 2. One open place feeds a product in the store. Opening takes over only products that are tied, physical, ours, and of no provider.
 3. A figure is whole units, rounded down. Kits are not covered.
 4. Goods of another owner in Odoo are not sold.
-5. A sale of a till is not told to Odoo by itself, so its units stay "not shown yet" until it is.
+5. A ticket of a till is a sale of its own, and the one invoice of the day names its lines. Where the step `send_delivery` is closed, Odoo keeps such a sale `to invoice`, for its goods have not left there. Where a shop leaves the tills out, their units stay "not shown yet".
 6. A hold in Odoo is a reserved transfer, not a sale. Four seconds to ask, ten in all; without an answer the units are refused, or sold down to the margin that was typed.
 7. An order that began in Odoo is made only where a shelf of Odoo feeds its goods, and only for a country that orders record.
 8. The number of a parcel that Odoo gives for an order of a marketplace is shown, and not sent on to the marketplace by itself.

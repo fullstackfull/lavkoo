@@ -6,6 +6,7 @@ use App\Enums\Odoo\OdooDomain;
 use App\Models\Odoo\OdooPolicy;
 use App\Services\AuditLogger;
 use App\Services\Odoo\Data\OdooScope;
+use App\Services\Odoo\StockAndOrders\Orders\SaleOfTheShop;
 use App\Services\Odoo\StockAndOrders\Orders\SalePolicy;
 use App\Services\Odoo\StockAndOrders\Orders\SalesFromOdoo;
 use Illuminate\Support\Arr;
@@ -66,9 +67,10 @@ class SaleSettings
     /** @return list<string> what a sale cannot be told without */
     public function missing(OdooScope $scope): array
     {
-        $settings = $this->of($scope);
+        $settings = $this->of($scope) + SalePolicy::UNLESS_SAID;
+        $ofMarketplaces = $settings[SalePolicy::TELLS . '.' . SaleOfTheShop::OF_A_MARKETPLACE] === true ? [SalePolicy::MARKETPLACE_CUSTOMER] : [];
 
-        return array_values(array_filter([SalePolicy::DISCOUNT_PRODUCT, SalePolicy::SHIPPING_PRODUCT], static fn (string $name): bool => ($settings[$name] ?? null) === null));
+        return array_values(array_filter([SalePolicy::DISCOUNT_PRODUCT, SalePolicy::SHIPPING_PRODUCT, SalePolicy::GUEST, ...$ofMarketplaces], static fn (string $name): bool => ($settings[$name] ?? null) === null));
     }
 
     private function policy(OdooScope $scope): ?OdooPolicy

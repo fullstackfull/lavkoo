@@ -11,7 +11,7 @@ use App\Services\Odoo\Documents\Choices\OpenChoices;
 use App\Services\Odoo\Documents\DocumentWaits;
 
 /**
- * What was decided about the sales of one scope, in the settings of its policy. What a scope does not say follows the owner's rule for all shops: a sale is confirmed in Odoo as soon as it is
+ * What was decided about the sales of one scope, in the settings of its policy. What a scope does not say follows the owner's rule for all shops: every sale is told, those of sellers, tills and marketplaces too; it is confirmed in Odoo as soon as it is
  * placed, and changed or cancelled there when it is here. Whether sales are told at all is a switch of its own.
  */
 class SalePolicy
@@ -65,6 +65,9 @@ class SalePolicy
     public const DIFFERENCE = 'total_may_differ';
 
     public const UNLESS_SAID = [
+        self::TELLS . '.' . SaleOfTheShop::OF_A_SELLER => true,
+        self::TELLS . '.' . SaleOfTheShop::OF_A_TILL => true,
+        self::TELLS . '.' . SaleOfTheShop::OF_A_MARKETPLACE => true,
         self::CONFIRM_WHEN => self::PLACED,
         self::CHANGE_CONFIRMED => self::AGAIN,
         self::CANCEL_CONFIRMED => self::CANCEL,
