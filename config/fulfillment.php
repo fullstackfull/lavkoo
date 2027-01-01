@@ -226,6 +226,9 @@ return [
             'adapter' => \App\Services\Fulfillment\Providers\M5azn\M5aznAdapter::class,
             // Accounts of its branches in the Emirates and Oman, and further ones in Saudi Arabia. The account that stood before stays where it is.
             'more_accounts' => 'carrier_accounts.m5azn',
+            'connector' => \App\Services\Fulfillment\Providers\M5azn\M5aznConnector::class,
+            // What a person types. The token is issued for these and is thrown away with them.
+            'secret_keys' => ['email', 'password', 'webhook_secret'],
             // M5AZN's official docs (m5azn-api.stoplight.io, retrieved 2026-11-05) document nine
             // operations. These flags state what that documentation actually establishes — they are
             // not aspirations. `false` means "not documented", not "not wanted".

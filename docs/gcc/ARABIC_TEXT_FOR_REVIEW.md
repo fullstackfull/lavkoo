@@ -66127,13 +66127,14 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4220 lines in 3 pull requests.
+4289 lines in 4 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
 | 291 | 60 | Search engines and easier reading: found pages, true addresses, a nightly map |
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
+| 377 | 69 | M5AZN for its three branches |
 
 ## PR 220
 
@@ -70369,6 +70370,80 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `only_visitors_who_may_be_measured_are_counted` | لا يُحسب إلا الزوار الذين يجوز قياس زياراتهم. |
 | `resources/lang/sa/new-messages.php` | `each_visitor_is_counted_once_and_an_order_that_was_cancelled_or_came_back_is_left_out` | يُحسب كل زائر مرة واحدة، ولا يُحسب طلب أُلغي أو أُرجع. |
 | `resources/lang/sa/new-messages.php` | `a_product_belongs_to_the_part_it_was_taken_from_last_within_a_day` | يُنسب المنتج إلى آخر جزء أُخذ منه خلال يوم. |
+
+## PR 377
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `field_map_tracking` | استجابة التتبع |
+| `resources/lang/ae/new-messages.php` | `field_map_wallet` | استجابة المحفظة |
+| `resources/lang/ae/new-messages.php` | `m5azn_address_is_of_another_branch` | هذا العنوان لفرع آخر من M5AZN. لم يُرسل شيء: مفاتيح هذا الحساب لا تذهب إلا إلى فرعه. |
+| `resources/lang/ae/new-messages.php` | `m5azn_no_order_to_ask_the_tracking_of` | لا يوجد بعد طلب لهذا الحساب برقم من M5AZN، فلا تتبع يُقرأ. |
+| `resources/lang/ae/new-messages.php` | `m5azn_branch_sa` | السعودية (m5azn.com) |
+| `resources/lang/ae/new-messages.php` | `m5azn_branch_ae` | الإمارات (m5azn.ae) |
+| `resources/lang/ae/new-messages.php` | `m5azn_branch_om` | عُمان (m5azn.om) |
+| `resources/lang/ae/new-messages.php` | `m5azn_service_own_stock` | بضاعة من مخزون الفرع |
+| `resources/lang/ae/new-messages.php` | `m5azn_service_chinese_supply` | بضاعة تأتي من الخارج مثل الصين |
+| `resources/lang/ae/new-messages.php` | `m5azn_terms_not_read_by_us` | ذكر المالك هذه الاتفاقية. لم يستطع نظامنا قراءتها، فيجب أن يراجعها شخص. |
+| `resources/lang/ae/new-messages.php` | `m5azn_missing_response_shapes` | مثال على رد الطلب الجديد وقائمة الطلبات والتتبع والمحفظة |
+| `resources/lang/ae/new-messages.php` | `m5azn_missing_repeated_number` | ماذا يحدث إذا أُرسل رقم الطلب مرتين، وكم أقصى طول له |
+| `resources/lang/ae/new-messages.php` | `m5azn_missing_currencies` | عملة التكلفة والنقد والمحفظة |
+| `resources/lang/ae/new-messages.php` | `m5azn_missing_settlement` | متى يُحوَّل النقد المحصَّل، وكشف به |
+| `resources/lang/ae/new-messages.php` | `m5azn_missing_supply_types` | أي قوائم المنتجات تأتي من الصين |
+| `resources/lang/ae/new-messages.php` | `m5azn_missing_trial_environment` | بيئة للتجربة |
+| `resources/lang/ae/new-messages.php` | `m5azn_missing_roads_of_oman` | الدول التي يوصل إليها هذا الفرع، وهل يوصل داخل عُمان، وهل يحصّل نقداً |
+| `resources/lang/ae/new-messages.php` | `m5azn_missing_cancel_and_return` | كيف يُلغى الطلب أو يُرجَع، ومن يدفع |
+| `resources/lang/ae/new-messages.php` | `m5azn_missing_events` | هل يمكنه إرسال رسائل لنا عن الطلب |
+| `resources/lang/ae/new-messages.php` | `m5azn_goods_of_two_supplies_go_in_parcels_of_their_own` | لا يمكن جمع بضاعة من الخارج وبضاعة من مخزون الفرع في شحنة واحدة. لم يُرسل شيء. |
+| `resources/lang/ae/new-messages.php` | `m5azn_takes_no_cash_for_these_goods` | لا يحصّل M5AZN نقداً عند الباب لهذه البضاعة. |
+| `resources/lang/ae/new-messages.php` | `m5azn_collects_cash_in_another_currency` | يحصّل هذا الحساب النقد بعملة غير عملة الطلب، أو لم تُكتب عملته. |
+| `resources/lang/ae/new-messages.php` | `m5azn_takes_less_cash_than_this_on_this_road` | نقد هذه الشحنة أكثر مما يحصّله هذا الحساب على هذا الطريق. |
+| `resources/lang/ks/new-messages.php` | `field_map_tracking` | استجابة التتبع |
+| `resources/lang/ks/new-messages.php` | `field_map_wallet` | استجابة المحفظة |
+| `resources/lang/ks/new-messages.php` | `m5azn_address_is_of_another_branch` | هذا العنوان لفرع آخر من M5AZN. لم يُرسل شيء: مفاتيح هذا الحساب لا تذهب إلا إلى فرعه. |
+| `resources/lang/ks/new-messages.php` | `m5azn_no_order_to_ask_the_tracking_of` | لا يوجد بعد طلب لهذا الحساب برقم من M5AZN، فلا تتبع يُقرأ. |
+| `resources/lang/ks/new-messages.php` | `m5azn_branch_sa` | السعودية (m5azn.com) |
+| `resources/lang/ks/new-messages.php` | `m5azn_branch_ae` | الإمارات (m5azn.ae) |
+| `resources/lang/ks/new-messages.php` | `m5azn_branch_om` | عُمان (m5azn.om) |
+| `resources/lang/ks/new-messages.php` | `m5azn_service_own_stock` | بضاعة من مخزون الفرع |
+| `resources/lang/ks/new-messages.php` | `m5azn_service_chinese_supply` | بضاعة تأتي من الخارج مثل الصين |
+| `resources/lang/ks/new-messages.php` | `m5azn_terms_not_read_by_us` | ذكر المالك هذه الاتفاقية. لم يستطع نظامنا قراءتها، فيجب أن يراجعها شخص. |
+| `resources/lang/ks/new-messages.php` | `m5azn_missing_response_shapes` | مثال على رد الطلب الجديد وقائمة الطلبات والتتبع والمحفظة |
+| `resources/lang/ks/new-messages.php` | `m5azn_missing_repeated_number` | ماذا يحدث إذا أُرسل رقم الطلب مرتين، وكم أقصى طول له |
+| `resources/lang/ks/new-messages.php` | `m5azn_missing_currencies` | عملة التكلفة والنقد والمحفظة |
+| `resources/lang/ks/new-messages.php` | `m5azn_missing_settlement` | متى يُحوَّل النقد المحصَّل، وكشف به |
+| `resources/lang/ks/new-messages.php` | `m5azn_missing_supply_types` | أي قوائم المنتجات تأتي من الصين |
+| `resources/lang/ks/new-messages.php` | `m5azn_missing_trial_environment` | بيئة للتجربة |
+| `resources/lang/ks/new-messages.php` | `m5azn_missing_roads_of_oman` | الدول التي يوصل إليها هذا الفرع، وهل يوصل داخل عُمان، وهل يحصّل نقداً |
+| `resources/lang/ks/new-messages.php` | `m5azn_missing_cancel_and_return` | كيف يُلغى الطلب أو يُرجَع، ومن يدفع |
+| `resources/lang/ks/new-messages.php` | `m5azn_missing_events` | هل يمكنه إرسال رسائل لنا عن الطلب |
+| `resources/lang/ks/new-messages.php` | `m5azn_goods_of_two_supplies_go_in_parcels_of_their_own` | لا يمكن جمع بضاعة من الخارج وبضاعة من مخزون الفرع في شحنة واحدة. لم يُرسل شيء. |
+| `resources/lang/ks/new-messages.php` | `m5azn_takes_no_cash_for_these_goods` | لا يحصّل M5AZN نقداً عند الباب لهذه البضاعة. |
+| `resources/lang/ks/new-messages.php` | `m5azn_collects_cash_in_another_currency` | يحصّل هذا الحساب النقد بعملة غير عملة الطلب، أو لم تُكتب عملته. |
+| `resources/lang/ks/new-messages.php` | `m5azn_takes_less_cash_than_this_on_this_road` | نقد هذه الشحنة أكثر مما يحصّله هذا الحساب على هذا الطريق. |
+| `resources/lang/sa/new-messages.php` | `field_map_tracking` | استجابة التتبع |
+| `resources/lang/sa/new-messages.php` | `field_map_wallet` | استجابة المحفظة |
+| `resources/lang/sa/new-messages.php` | `m5azn_address_is_of_another_branch` | هذا العنوان لفرع آخر من M5AZN. لم يُرسل شيء: مفاتيح هذا الحساب لا تذهب إلا إلى فرعه. |
+| `resources/lang/sa/new-messages.php` | `m5azn_no_order_to_ask_the_tracking_of` | لا يوجد بعد طلب لهذا الحساب برقم من M5AZN، فلا تتبع يُقرأ. |
+| `resources/lang/sa/new-messages.php` | `m5azn_branch_sa` | السعودية (m5azn.com) |
+| `resources/lang/sa/new-messages.php` | `m5azn_branch_ae` | الإمارات (m5azn.ae) |
+| `resources/lang/sa/new-messages.php` | `m5azn_branch_om` | عُمان (m5azn.om) |
+| `resources/lang/sa/new-messages.php` | `m5azn_service_own_stock` | بضاعة من مخزون الفرع |
+| `resources/lang/sa/new-messages.php` | `m5azn_service_chinese_supply` | بضاعة تأتي من الخارج مثل الصين |
+| `resources/lang/sa/new-messages.php` | `m5azn_terms_not_read_by_us` | ذكر المالك هذه الاتفاقية. لم يستطع نظامنا قراءتها، فيجب أن يراجعها شخص. |
+| `resources/lang/sa/new-messages.php` | `m5azn_missing_response_shapes` | مثال على رد الطلب الجديد وقائمة الطلبات والتتبع والمحفظة |
+| `resources/lang/sa/new-messages.php` | `m5azn_missing_repeated_number` | ماذا يحدث إذا أُرسل رقم الطلب مرتين، وكم أقصى طول له |
+| `resources/lang/sa/new-messages.php` | `m5azn_missing_currencies` | عملة التكلفة والنقد والمحفظة |
+| `resources/lang/sa/new-messages.php` | `m5azn_missing_settlement` | متى يُحوَّل النقد المحصَّل، وكشف به |
+| `resources/lang/sa/new-messages.php` | `m5azn_missing_supply_types` | أي قوائم المنتجات تأتي من الصين |
+| `resources/lang/sa/new-messages.php` | `m5azn_missing_trial_environment` | بيئة للتجربة |
+| `resources/lang/sa/new-messages.php` | `m5azn_missing_roads_of_oman` | الدول التي يوصل إليها هذا الفرع، وهل يوصل داخل عُمان، وهل يحصّل نقداً |
+| `resources/lang/sa/new-messages.php` | `m5azn_missing_cancel_and_return` | كيف يُلغى الطلب أو يُرجَع، ومن يدفع |
+| `resources/lang/sa/new-messages.php` | `m5azn_missing_events` | هل يمكنه إرسال رسائل لنا عن الطلب |
+| `resources/lang/sa/new-messages.php` | `m5azn_goods_of_two_supplies_go_in_parcels_of_their_own` | لا يمكن جمع بضاعة من الخارج وبضاعة من مخزون الفرع في شحنة واحدة. لم يُرسل شيء. |
+| `resources/lang/sa/new-messages.php` | `m5azn_takes_no_cash_for_these_goods` | لا يحصّل M5AZN نقداً عند الباب لهذه البضاعة. |
+| `resources/lang/sa/new-messages.php` | `m5azn_collects_cash_in_another_currency` | يحصّل هذا الحساب النقد بعملة غير عملة الطلب، أو لم تُكتب عملته. |
+| `resources/lang/sa/new-messages.php` | `m5azn_takes_less_cash_than_this_on_this_road` | نقد هذه الشحنة أكثر مما يحصّله هذا الحساب على هذا الطريق. |
 
 ## The Flutter apps
 

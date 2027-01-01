@@ -3,9 +3,11 @@
 namespace App\Services\Fulfillment;
 
 use App\Enums\Fulfillment\ProviderCode;
+use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\Support\FieldMap;
 use App\Services\Fulfillment\Support\FieldMapDetector;
 use App\Services\Fulfillment\Support\ProviderAccount;
+use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\StoredFieldMap;
 
 /**
@@ -34,7 +36,13 @@ class FieldMapStore
 
     public function get(ProviderCode $provider, string $capability): StoredFieldMap
     {
-        $stored = (array) ($this->connections->config($provider)->get('field_maps', [])[$capability] ?? []);
+        return $this->in(account: $this->connections->config($provider), capability: $capability);
+    }
+
+    /** The same out of a configuration that is at hand, for a caller that asks for several maps at once. */
+    public function in(ProviderConfig $account, string $capability): StoredFieldMap
+    {
+        $stored = (array) ($account->get('field_maps', [])[$capability] ?? []);
         $paths = (array) ($stored['paths'] ?? []);
         $itemsPath = isset($stored['items_path']) && $stored['items_path'] !== '' ? (string) $stored['items_path'] : null;
         $verifiedAt = $stored['verified_at'] ?? null;
@@ -120,6 +128,13 @@ class FieldMapStore
      */
     private function persist(ProviderCode $provider, array $maps, array $auditContext): void
     {
+        $account = $this->connections->config($provider);
+        if ($account->isFurther()) {
+            CarrierAccountBook::of($provider->value)->save(id: $account->accountId, settings: ['field_maps' => $maps]);
+
+            return;
+        }
+
         $this->connections->save(
             provider: $provider,
             enabled: null,

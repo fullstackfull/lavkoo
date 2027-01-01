@@ -3195,5 +3195,46 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_11_100000_let_a_carrier_have_several_accounts_in_a_country": {
+        "creates": [],
+        "adds": [
+            "account_id"
+        ],
+        "relies_on": {
+            "capability": [],
+            "country": [],
+            "external_id": [],
+            "external_variant_id": [],
+            "pci_provider_account_external_unique": [],
+            "pci_provider_country_external_unique": [],
+            "ppm_provider_account_external_unique": [],
+            "ppm_provider_country_external_unique": [],
+            "provider": [],
+            "provider_sync_states_account_unique": [],
+            "provider_sync_states_country_unique": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_11_100100_keep_which_supply_an_item_of_a_carrier_is_of": {
+        "creates": [],
+        "adds": [
+            "product_type"
+        ],
+        "relies_on": {
+            "provider_catalog_items": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_11_100200_create_m5azn_order_numbers_table": {
+        "creates": [
+            "m5azn_order_numbers"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

@@ -31,8 +31,11 @@ use App\Services\Fulfillment\Support\MarketPhone;
  */
 class M5aznPayloadBuilder
 {
-    /** @return array<string, mixed> */
-    public function build(ProviderFulfillment $fulfillment, Order $order, ProviderConfig $config): array
+    /**
+     * @param int|null $number what M5AZN is to know this parcel by ({@see M5aznOrderNumbers}), null for the order's own number
+     * @return array<string, mixed>
+     */
+    public function build(ProviderFulfillment $fulfillment, Order $order, ProviderConfig $config, ?int $number = null): array
     {
         $address = $this->address($order);
         $isCod = $fulfillment->payment_mode === PaymentMode::CashOnDelivery;
@@ -41,7 +44,7 @@ class M5aznPayloadBuilder
         [$first, $last] = $this->splitName(AddressSnapshot::plain($address, 'contact_person_name'));
 
         return [
-            'id' => (int) $order->id,
+            'id' => $number ?? (int) $order->id,
             'total' => (float) $fulfillment->total_amount,
             'payment_method' => $isCod ? 'cod' : 'card',
             'cod_amount' => $isCod ? (float) $fulfillment->cod_amount : 0.0,

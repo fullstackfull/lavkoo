@@ -15,12 +15,19 @@ final class M5aznFieldMaps
     public const CATALOG = 'catalog';
     public const INVENTORY = 'inventory';
     public const ORDERS = 'orders';
+    public const TRACKING = 'tracking';
+    public const WALLET = 'wallet';
+
+    /** Answers that are ONE record and not a list. Nothing that stood before waits for their maps. */
+    public const SINGLE_RECORDS = [self::TRACKING, self::WALLET];
 
     /** Logical fields that must resolve before a map may be verified. */
     public const REQUIRED = [
         self::CATALOG => ['id', 'name'],
         self::INVENTORY => ['id', 'stock'],
         self::ORDERS => ['reference', 'status'],
+        self::TRACKING => ['tracking_number'],
+        self::WALLET => ['balance'],
     ];
 
     /** @var array<string, array<string, list<string>>> */
@@ -47,6 +54,14 @@ final class M5aznFieldMaps
             'reference' => ['id', 'order_id', 'orderId', 'order_number'],
             'external_order_id' => ['platform_order_id', 'external_id', 'external_order_id', 'store_order_id'],
             'status' => ['status', 'order_status', 'state'],
+        ],
+        self::TRACKING => [
+            'tracking_number' => ['data.tracking_number', 'data.trackingNumber', 'tracking_number'],
+            'status' => ['data.shipment_status', 'data.status', 'shipment_status'],
+        ],
+        self::WALLET => [
+            'balance' => ['data.balance', 'data.wallet', 'balance', 'wallet'],
+            'currency' => ['data.currency', 'currency'],
         ],
     ];
 
