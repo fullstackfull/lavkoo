@@ -40,6 +40,7 @@ final class FollowsAttempts
         private readonly CarriesOutAPayment $carriesOut,
         private readonly GivesMoneyBack $refunds,
         private readonly AttemptRegister $attempts,
+        private readonly EndsWhatACancelledOrderLeft $cancelled,
     ) {
     }
 
@@ -82,6 +83,9 @@ final class FollowsAttempts
         if ($this->connectors->connector($attempt->gateway) === null) {
             $this->takeOverFromItsOwnController(attempt: $attempt);
 
+            return;
+        }
+        if ($this->cancelled->end(attempt: $attempt)) {
             return;
         }
         $canBeAsked = $attempt->provider_reference === null ? PaymentCapability::FIND_BY_OUR_REFERENCE : PaymentCapability::READ_STATE;

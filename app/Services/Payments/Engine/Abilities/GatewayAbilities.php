@@ -57,19 +57,33 @@ final class GatewayAbilities
     }
 
     /**
-     * Writes the next version of a country and region, whatever version the given one says it is.
+     * What would be written, as it would be written: for a page that asks a second person before anything counts.
      *
      * @throws DomainException with the first thing that is not right
      */
-    public function write(GatewayAbility $ability, ?int $by): GatewayAbility
+    public function checked(GatewayAbility $ability): GatewayAbility
     {
-        if (!$this->tables->has('payment_gateway_abilities')) {
-            throw new DomainException('the_tables_of_payments_are_not_installed_yet');
-        }
         $ability = $this->clean(ability: $ability);
         $problem = $this->whyNot(ability: $ability);
-        if ($problem !== null) {
-            throw new DomainException($problem);
+
+        return $problem === null ? $ability : throw new DomainException($problem);
+    }
+
+    /**
+     * Writes the next version of a country and region, whatever version the given one says it is. A proof opens a country to payments, so it is written when
+     * two people read it. What is taken back or only announced opens nothing, and one person is enough.
+     *
+     * @param int|null $approvedBy the other person, who read the proof as well
+     * @throws DomainException with the first thing that is not right
+     */
+    public function write(GatewayAbility $ability, ?int $by, ?int $approvedBy = null): GatewayAbility
+    {
+        if (!$this->tables->hasColumn('payment_gateway_abilities', 'approved_by')) {
+            throw new DomainException('the_tables_of_payments_are_not_installed_yet');
+        }
+        $ability = $this->checked(ability: $ability);
+        if ($ability->isProved() && ($by === null || $approvedBy === null || $by === $approvedBy)) {
+            throw new DomainException('another_person_approves_what_you_wrote');
         }
         $newest = $this->versions(gateway: $ability->gateway, country: $ability->country, region: $ability->region)[0]->version ?? 0;
         try {
@@ -77,7 +91,7 @@ final class GatewayAbilities
                 'gateway' => $ability->gateway, 'country_code' => $ability->country, 'region' => (string) $ability->region, 'version' => $newest + 1,
                 'order_countries' => $ability->orderCountries, 'currencies' => $ability->currencies, 'channels' => $ability->channels,
                 'products' => $ability->products, 'protocol' => $ability->protocol, 'source' => $ability->source, 'proved_on' => $ability->provedOn,
-                'is_withdrawn' => $ability->isWithdrawn, 'written_by' => $by,
+                'is_withdrawn' => $ability->isWithdrawn, 'written_by' => $by, 'approved_by' => $approvedBy,
             ])->toAbility();
         } catch (UniqueConstraintViolationException) {
             throw new DomainException('somebody_changed_this_country_just_now_so_look_at_it_again');

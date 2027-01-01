@@ -70840,6 +70840,12 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_programme_off` | هذا البرنامج متوقف لهذا الحساب |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_plan_not_offered` | خطة التقسيط هذه غير متاحة من هذا الحساب لهذا المبلغ |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_payer_not_named` | عنوان طلب الدفع أو موافقة العميل غير موجودة |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_order_was_cancelled_and_its_payment_is_still_open_at_the_gateway` | أُلغي الطلب، لكن العميل ما زال يستطيع الدفع له، لأن إنهاء الدفعة لدى بوابة الدفع لم ينجح. أنهِ الدفعة في موقع البوابة |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_gateway_did_not_end_this_payment_so_it_can_still_be_paid_there` | لم تُنهِ بوابة الدفع هذه الدفعة، وما زال العميل يستطيع دفعها هناك. أنهِها هنا فقط إن أردت أن يدفع العميل بطريقة أخرى رغم ذلك |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `write_from_1_to_720_hours_for_keeping_the_goods` | اكتب عدد ساعات حجز البضاعة رقمًا صحيحًا من 1 إلى 720، أو اتركه فارغًا |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `hours_the_goods_are_kept_for_a_payment_code` | ساعات حجز البضاعة لرمز الدفع |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `goods_kept_for_a_payment_code_cannot_be_sold_to_anybody_else_meanwhile` | لا يستطيع أحد غير العميل شراء هذه البضاعة إلى أن يدفع، وقد يبدو المنتج نافدًا إن كثرت الرموز غير المدفوعة. لا تُحجز البضاعة أطول من مدة صلاحية الرمز. اتركه فارغًا لتُحجز بالدقائق المحددة للمتجر كله |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `goods_are_kept_for_hours_only_where_the_customer_may_pay_later` | لا تُحجز البضاعة بالساعات إلا لطريقة يمكن للعميل أن يدفع بها لاحقًا، مثل رمز الدفع |
 
 ## PR 363
 
@@ -70857,6 +70863,8 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `paymob_number_of_this_way_is_not_the_one_on_the_account` | الرقم المكتوب هنا لطريقة الدفع هذه يختلف عن الرقم الموجود في حساب Paymob. |
 | `resources/lang/sa/new-messages.php` | `paymob_does_not_have_this_way_at_this_account` | لا تقدّم Paymob طريقة الدفع هذه في منطقة هذا الحساب. |
 | `resources/lang/sa/new-messages.php` | `paymob_page_would_show_a_way_this_shop_closed` | ستعرض صفحة Paymob طريقة دفع أغلقها هذا المتجر. افتح طرق الدفع واحدة واحدة بدلًا من الصفحة. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `this_number_cannot_be_cancelled_so_you_cannot_pay_another_way_until_it_ends` | لا يمكن إلغاء هذا الرقم. إذا اخترته، فلن تستطيع الدفع بطريقة أخرى حتى تنتهي مدته |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `nobody_can_take_this_number_back_so_the_customer_may_pay_twice` | لا أحد يستطيع إلغاء هذا الرقم لدى بوابة الدفع. إذا سمحت للعميل بالدفع بطريقة أخرى، فقد يدفع مرتين. اكتب السبب |
 
 ## The Flutter apps
 
