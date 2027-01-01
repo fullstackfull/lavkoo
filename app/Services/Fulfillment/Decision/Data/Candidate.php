@@ -34,6 +34,11 @@ final readonly class Candidate
     ) {
     }
 
+    public function priced(?KeptPrice $price): self
+    {
+        return new self(...['price' => $price] + get_object_vars($this));
+    }
+
     /** @return array<string, mixed> what is kept with the parcel; no price of a carrier is in it, so it may be read by who may read the parcel */
     public function toArray(): array
     {
