@@ -37,6 +37,11 @@ final class OdooConnections
 {
     public const CHANNEL = 'odoo';
 
+    /** A connection made in the centre of the shops and Odoo. It keeps nobody's books here, so no method of this class answers it. */
+    public const SHOP_CHANNEL = 'odoo_shop';
+
+    public const CHANNELS = [self::CHANNEL, self::SHOP_CHANNEL];
+
     public function __construct(private readonly LegalEntityRegistry $registry)
     {
     }

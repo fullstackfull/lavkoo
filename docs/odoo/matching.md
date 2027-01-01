@@ -15,7 +15,7 @@ The centre compares what each side says of one event, keeps the answer with its 
 | Locks and profit of the books | passed on the simulator of 17, 18 and 19; not run on a real Odoo |
 | "Documents and matching" on the page of an order, a purchase and a vendor settlement | built |
 | The same on the pages of expenses, supplier bills and channel settlements | waits for the parts that own those pages: one line, below |
-| Real rows | `taxes` and `expenses` give them; the others are on their way. See "Open with other parts" |
+| Real rows | `taxes`, `expenses` and the settlements of channels, gateways and carriers give them; the others are on their way. See "Open with other parts" |
 
 Every switch is off for every company. Nothing is switched on in production.
 

@@ -2968,12 +2968,52 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_07_01_100100_hear_a_hint_of_odoo_and_keep_what_a_preview_found": {
+        "creates": [],
+        "adds": [
+            "notice_key",
+            "hinted_at",
+            "preview"
+        ],
+        "relies_on": {
+            "odoo_connections": [],
+            "odoo_cursors": [],
+            "odoo_policies": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_07_02_100000_create_the_trade_with_odoo": {
         "creates": [
             "odoo_trade_questions",
             "odoo_trade_units",
             "odoo_trade_packs",
             "odoo_trade_price_rules"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_06_100000_create_the_settlements_of_channels": {
+        "creates": [
+            "channel_statement_sources",
+            "channel_statement_files",
+            "channel_statements",
+            "channel_statement_lines",
+            "channel_payouts",
+            "channel_payout_parts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_06_100100_create_the_bank_lines_of_companies": {
+        "creates": [
+            "channel_bank_accounts",
+            "channel_bank_lines",
+            "channel_bank_uses"
         ],
         "adds": [],
         "relies_on": {},

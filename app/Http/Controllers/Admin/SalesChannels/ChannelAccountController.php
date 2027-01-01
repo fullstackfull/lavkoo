@@ -103,6 +103,9 @@ class ChannelAccountController extends Controller
 
     public function show(SalesChannelAccount $account): View|RedirectResponse
     {
+        if ($account->channel === OdooConnections::SHOP_CHANNEL) {
+            return redirect()->route('admin.accounting.odoo.shops.connections.show', $account->id);
+        }
         if ($account->channel === OdooConnections::CHANNEL) {
             // An accounting connection is kept in this table and is no channel, so the page of its account is the Odoo screen.
             return redirect()->route('admin.accounting.odoo.index', array_filter([OdooBooksOfTheRequest::COMPANY => $account->legal_entity_id]));

@@ -14,6 +14,10 @@ class Installation
 
     private static bool $ready = false;
 
+    public function __construct(private readonly Trail $trail)
+    {
+    }
+
     public function isOn(): bool
     {
         return $this->row()?->is_on === true;
@@ -60,9 +64,19 @@ class Installation
     }
 
     /** A person says that the shop itself moved to its new address and that this is not a copy of it. */
-    public function settleHere(): void
+    public function settleHere(int $adminId): void
     {
         $this->rowOrNew()->update(['home' => self::home()]);
+        $this->trail->write('shop_settled', (string) parse_url((string) config('app.url'), PHP_URL_HOST), adminId: $adminId);
+    }
+
+    public function turn(bool $isOn, int $adminId, string $reason): void
+    {
+        $row = $this->rowOrNew();
+        if ($row->is_on !== $isOn) {
+            $row->update(['is_on' => $isOn]);
+            $this->trail->write($isOn ? 'engine_on' : 'engine_off', adminId: $adminId, reason: $reason);
+        }
     }
 
     private static function home(): string
