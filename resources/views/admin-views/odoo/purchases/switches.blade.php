@@ -1,5 +1,7 @@
 @extends('layouts.admin.app')
 
+@use('App\Services\DirectSupply\Support\SupplyWords')
+
 @section('title', translate('goods_sent_by_suppliers'))
 
 @section('content')
@@ -11,7 +13,7 @@
         <form method="POST" action="{{ route('admin.odoo.purchases.switches.save') }}" class="k-pane k-sheet" id="supply-switches">
             @csrf
             @foreach ($switches as $switch => $isOn)
-                <x-k.line :label="translate($switch)" :hint="translate($switch . '_help')" :for="$switch" kind="switch">
+                <x-k.line :label="SupplyWords::of($switch)" :hint="SupplyWords::of($switch . '_help')" :for="$switch" kind="switch">
                     <input class="k-switch" type="checkbox" id="{{ $switch }}" name="{{ $switch }}" value="1" @checked($isOn)>
                 </x-k.line>
             @endforeach

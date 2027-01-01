@@ -11,8 +11,12 @@ use App\Models\SupplierClaim;
 use App\Models\SupplierMoney;
 use App\Models\SupplyAgreement;
 use App\Models\SupplySource;
+use App\Services\DirectSupply\Data\LineMargin;
 use App\Services\DirectSupply\SupplierAccounts;
+use App\Services\DirectSupply\SupplierBills;
+use App\Services\DirectSupply\SupplierClaims;
 use App\Services\DirectSupply\Support\SupplySwitches;
+use App\Services\DirectSupply\Support\SupplyWords;
 use App\Services\Staff\StaffCostRoutes;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -166,6 +170,26 @@ class ThePagesOfGoodsSentBySuppliersTest extends AdminPagesTestCase
             $this->assertContains('module:operational_costs', $address->gatherMiddleware(), $address->getName());
             $this->assertContains(ScopeIntegrationsToStaffCountries::class, $address->gatherMiddleware(), $address->getName());
             $this->assertSame(['unavailable'], StaffCostRoutes::ruleOf(controller: $address->getControllerClass(), method: $address->getActionMethod()), $address->getName());
+        }
+    }
+
+    public function test_every_code_of_this_part_has_a_word_of_its_own(): void
+    {
+        $refusals = [];
+        foreach ([...glob(app_path('Services/DirectSupply/*.php')), ...glob(app_path('Services/DirectSupply/Support/*.php'))] as $file) {
+            preg_match_all("/new SupplyRefusal\\('([a-z_]+)'/", file_get_contents($file), $found);
+            $refusals = [...$refusals, ...$found[1]];
+        }
+        $codes = [
+            'supply_refused' => array_unique($refusals), 'bill_tax' => SupplierBills::TAX_STATES, 'claim_reason' => SupplierClaims::REASONS,
+            'supplier' => [SupplierBills::BILL, SupplierBills::CREDIT_NOTE], 'margin_of_line' => [LineMargin::UNKNOWN, LineMargin::ESTIMATED, LineMargin::FINAL],
+        ];
+
+        $this->assertGreaterThan(40, count($codes['supply_refused']));
+        foreach ($codes as $family => $ofFamily) {
+            foreach ($ofFamily as $code) {
+                $this->assertNotSame(str_replace('_', ' ', $family . '_' . $code), SupplyWords::of($family . '_' . $code), $family . '_' . $code);
+            }
         }
     }
 }

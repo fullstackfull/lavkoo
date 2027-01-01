@@ -25,7 +25,7 @@ trait SaysWhyNot
 
             return back()->withInput();
         }
-        SafeToast::success(translate($said));
+        SafeToast::success($said);
 
         return $then ?? back();
     }

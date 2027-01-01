@@ -1,8 +1,10 @@
 @extends('layouts.admin.app')
 
+@use('App\Enums\DirectSupply\SupplyRole')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostFormat')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostLabels')
 @use('App\Services\DirectSupply\SupplyAgreements')
+@use('App\Services\DirectSupply\Support\SupplyWords')
 
 @section('title', translate('agreements_with_suppliers'))
 
@@ -27,10 +29,10 @@
                         @endphp
                         <tr>
                             <td class="k-cell--key"><bdi>{{ $agreement->supplier?->name }}</bdi>@if ($agreement->contract_ref)<span class="k-table__under"><bdi>{{ $agreement->contract_ref }}</bdi></span>@endif</td>
-                            <td>{{ translate('supply_role_' . $agreement->role) }}<span class="k-table__under">@if ($agreement->commission_percent !== null){{ translate('our_commission') }}: <span class="k-num">{{ CostFormat::percent($agreement->commission_percent) }}</span>@else{{ translate('request_sent_by_' . $agreement->request_sent_by) }}@endif</span></td>
-                            <td>{{ $where === [] ? translate('everywhere') : implode(' · ', $where) }}</td>
+                            <td>{{ SupplyRole::from($agreement->role)->label() }}<span class="k-table__under">@if ($agreement->commission_percent !== null){{ translate('our_commission') }}: <span class="k-num">{{ CostFormat::percent($agreement->commission_percent) }}</span>@else{{ SupplyWords::of('request_sent_by_' . $agreement->request_sent_by) }}@endif</span></td>
+                            <td>{{ $where === [] ? translate('everywhere') : sideBySide($where) }}</td>
                             <td>{{ dateForItsReaders($agreement->starts_on, 'j M Y') }} – {{ $agreement->ends_on ? dateForItsReaders($agreement->ends_on, 'j M Y') : translate('without_an_end') }}</td>
-                            <td><x-k.badge :tone="['draft' => 'warning', 'approved' => 'success'][$agreement->status] ?? 'neutral'">{{ translate('agreement_status_' . $agreement->status) }}</x-k.badge></td>
+                            <td><x-k.badge :tone="['draft' => 'warning', 'approved' => 'success'][$agreement->status] ?? 'neutral'">{{ SupplyWords::of('agreement_status_' . $agreement->status) }}</x-k.badge></td>
                             <td><div class="k-row">
                                 @if ($agreement->status === SupplyAgreements::DRAFT)
                                     <form method="POST" action="{{ route('admin.odoo.purchases.agreements.approve', $agreement->id) }}">@csrf<button class="k-btn k-btn--primary k-btn--sm" type="submit">{{ translate('approve') }}</button></form>
@@ -61,7 +63,7 @@
                 @include('admin-views.odoo.purchases._day', ['name' => 'starts_on', 'label' => translate('valid_from'), 'isNeeded' => true])
                 @include('admin-views.odoo.purchases._day', ['name' => 'ends_on', 'label' => translate('valid_to')])
                 <x-k.field :label="translate('sales_channel')" for="sales_channel" :error="$errors->first('sales_channel')">
-                    <select class="k-select" id="sales_channel" name="sales_channel"><option value="">{{ translate('every_channel') }}</option>@foreach ($channels as $channel)<option value="{{ $channel->value }}" @selected(old('sales_channel') === $channel->value)>{{ translate($channel->labelKey()) }}</option>@endforeach</select>
+                    <select class="k-select" id="sales_channel" name="sales_channel"><option value="">{{ translate('every_channel') }}</option>@foreach ($channels as $channel)<option value="{{ $channel->value }}" @selected(old('sales_channel') === $channel->value)>{{ CostLabels::channel($channel->value) }}</option>@endforeach</select>
                 </x-k.field>
                 <x-k.field :label="translate('country_of_the_storefront')" for="storefront_country" :hint="translate('two_letters_or_empty_for_every_country')" :error="$errors->first('storefront_country')"><input class="k-input" id="storefront_country" name="storefront_country" maxlength="2" value="{{ old('storefront_country') }}" dir="ltr"></x-k.field>
                 @include('admin-views.odoo.purchases._company')

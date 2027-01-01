@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\OperationalCosts;
 
 use App\Enums\OperationalCosts\CostClass;
+use App\Enums\OperationalCosts\CostComponent;
 use App\Enums\SalesChannels\SalesChannel;
 use App\Services\OperationalCosts\Profit\ConversionGaps;
 use App\Services\OperationalCosts\Reports\CostFalls;
@@ -147,6 +148,14 @@ final class CostLabels
         }
 
         return $channel === null || $channel === '' ? CostFormat::DASH : $channel;
+    }
+
+    /** A kind of cost by name; one this version does not know is shown as it is. */
+    public static function component(string $component): string
+    {
+        $case = CostComponent::tryFrom($component);
+
+        return $case === null ? $component : (string) translate($case->labelKey());
     }
 
     /** A company that handles shipments, by the name the fulfillment settings give it. */

@@ -37,6 +37,14 @@ enum GoodsSource: string
 
     public function label(): string
     {
-        return translate('goods_source_' . $this->value);
+        return match ($this) {
+            self::OwnWarehouse => translate('goods_source_own_warehouse'),
+            self::OwnStockElsewhere => translate('goods_source_own_stock_elsewhere'),
+            self::SupplierDirect => translate('goods_source_supplier_direct'),
+            self::ChannelWarehouse => translate('goods_source_channel_warehouse'),
+            self::OutsidePacker => translate('goods_source_outside_packer'),
+            self::Vendor => translate('goods_source_vendor'),
+            self::Unknown => translate('goods_source_unknown'),
+        };
     }
 }

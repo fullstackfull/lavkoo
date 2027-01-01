@@ -13,6 +13,7 @@ use App\Services\DirectSupply\SheetOfABill;
 use App\Services\DirectSupply\SupplierAccounts;
 use App\Services\DirectSupply\SupplierBills;
 use App\Services\DirectSupply\Support\SupplyRefusal;
+use App\Services\DirectSupply\Support\SupplyWords;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\OperationalCosts\Exceptions\InvalidContractChange;
 use App\Services\OperationalCosts\Invoices\InvoiceResult;
@@ -128,33 +129,33 @@ class BillController extends Controller
     {
         $asked = $request->validate(['line_id' => ['required', 'integer'], 'quantity' => DecimalRules::amount(), 'amount' => DecimalRules::amount(), 'tax_amount' => DecimalRules::amount()]);
 
-        return $this->done(fn () => $this->bills->divide(item: $this->supply->bill(invoiceId: $bill)->invoice->items->findOrFail($item), parts: [$asked], adminId: $this->adminId()), 'bill_line_was_divided');
+        return $this->done(fn () => $this->bills->divide(item: $this->supply->bill(invoiceId: $bill)->invoice->items->findOrFail($item), parts: [$asked], adminId: $this->adminId()), translate('bill_line_was_divided'));
     }
 
     public function divideByCost(Request $request, int $bill, int $item): RedirectResponse
     {
         $lines = $request->validate(['line_ids' => ['required', 'array', 'min:1', 'max:200'], 'line_ids.*' => ['integer', 'distinct']])['line_ids'];
 
-        return $this->done(fn () => $this->bills->divideByCost(item: $this->supply->bill(invoiceId: $bill)->invoice->items->findOrFail($item), lineIds: $lines, adminId: $this->adminId()), 'bill_line_was_divided');
+        return $this->done(fn () => $this->bills->divideByCost(item: $this->supply->bill(invoiceId: $bill)->invoice->items->findOrFail($item), lineIds: $lines, adminId: $this->adminId()), translate('bill_line_was_divided'));
     }
 
     public function tax(Request $request, int $bill): RedirectResponse
     {
         $state = $request->validate(['tax_state' => ['required', Rule::in(SupplierBills::TAX_STATES)]])['tax_state'];
 
-        return $this->done(fn () => $this->bills->decideTax(bill: $this->supply->bill(invoiceId: $bill), taxState: $state, adminId: $this->adminId()), 'tax_was_decided');
+        return $this->done(fn () => $this->bills->decideTax(bill: $this->supply->bill(invoiceId: $bill), taxState: $state, adminId: $this->adminId()), translate('tax_was_decided'));
     }
 
     public function approve(int $bill): RedirectResponse
     {
-        return $this->done(fn () => $this->bills->approve(invoice: $this->supply->bill(invoiceId: $bill)->invoice, adminId: $this->adminId()), 'bill_was_approved');
+        return $this->done(fn () => $this->bills->approve(invoice: $this->supply->bill(invoiceId: $bill)->invoice, adminId: $this->adminId()), translate('bill_was_approved'));
     }
 
     public function void(Request $request, int $bill): RedirectResponse
     {
         $reason = $request->validate(['reason' => ['required', 'string', 'max:500']])['reason'];
 
-        return $this->done(fn () => $this->invoices->void(invoice: $this->supply->bill(invoiceId: $bill)->invoice, adminId: $this->adminId(), reason: $reason), 'invoice_voided');
+        return $this->done(fn () => $this->invoices->void(invoice: $this->supply->bill(invoiceId: $bill)->invoice, adminId: $this->adminId(), reason: $reason), translate('invoice_voided'));
     }
 
     /** @return list<array<string, string|null>> */
@@ -162,7 +163,7 @@ class BillController extends Controller
     {
         $read = $this->sheet->read(text: $text);
         if ($read['errors'] !== []) {
-            throw ValidationException::withMessages(['paper' => array_map(static fn (array $error): string => translate('line') . ' ' . $error['line'] . ': ' . translate('bill_sheet_' . $error['code']), array_slice($read['errors'], 0, 20))]);
+            throw ValidationException::withMessages(['paper' => array_map(static fn (array $error): string => translate('line') . ' ' . $error['line'] . ': ' . SupplyWords::of('bill_sheet_' . $error['code']), array_slice($read['errors'], 0, 20))]);
         }
 
         return $read['items'];

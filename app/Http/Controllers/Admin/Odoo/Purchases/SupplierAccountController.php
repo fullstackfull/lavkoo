@@ -66,20 +66,20 @@ class SupplierAccountController extends Controller
             'reference' => ['required', 'string', 'max:120'], 'legal_entity_id' => ['nullable', 'integer', Rule::exists('legal_entities', 'id')], 'note' => ['nullable', 'string', 'max:500'],
         ]);
 
-        return $this->done(fn () => $this->accounts->moneyGiven(supplier: $this->supply->supplier(supplierId: $supplier), companyId: isset($asked['legal_entity_id']) ? (int) $asked['legal_entity_id'] : null, kind: $asked['kind'], amount: $asked['amount'], currency: strtoupper($asked['currency']), happenedOn: $asked['happened_on'], reference: $asked['reference'], adminId: $this->adminId(), note: $asked['note'] ?? null), 'money_was_recorded');
+        return $this->done(fn () => $this->accounts->moneyGiven(supplier: $this->supply->supplier(supplierId: $supplier), companyId: isset($asked['legal_entity_id']) ? (int) $asked['legal_entity_id'] : null, kind: $asked['kind'], amount: $asked['amount'], currency: strtoupper($asked['currency']), happenedOn: $asked['happened_on'], reference: $asked['reference'], adminId: $this->adminId(), note: $asked['note'] ?? null), translate('money_was_recorded'));
     }
 
     public function use(Request $request, int $supplier, int $money): RedirectResponse
     {
         $asked = $request->validate(['invoice_id' => ['required', 'integer'], 'amount' => DecimalRules::positiveAmount(), 'used_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'], 'reference' => ['required', 'string', 'max:120']]);
 
-        return $this->done(fn () => $this->accounts->use(money: SupplierMoney::query()->where('supplier_id', $supplier)->findOrFail($money), invoice: $this->supply->bill(invoiceId: (int) $asked['invoice_id'])->invoice, amount: $asked['amount'], usedOn: $asked['used_on'], reference: $asked['reference'], adminId: $this->adminId()), 'money_was_used');
+        return $this->done(fn () => $this->accounts->use(money: SupplierMoney::query()->where('supplier_id', $supplier)->findOrFail($money), invoice: $this->supply->bill(invoiceId: (int) $asked['invoice_id'])->invoice, amount: $asked['amount'], usedOn: $asked['used_on'], reference: $asked['reference'], adminId: $this->adminId()), translate('money_was_used'));
     }
 
     public function giveUp(Request $request, int $supplier, int $claim): RedirectResponse
     {
         $why = $request->validate(['why' => ['required', 'string', 'max:500']])['why'];
 
-        return $this->done(fn () => $this->claims->giveUp(claim: SupplierClaim::query()->where('supplier_id', $supplier)->findOrFail($claim), why: $why, adminId: $this->adminId()), 'claim_was_given_up');
+        return $this->done(fn () => $this->claims->giveUp(claim: SupplierClaim::query()->where('supplier_id', $supplier)->findOrFail($claim), why: $why, adminId: $this->adminId()), translate('claim_was_given_up'));
     }
 }

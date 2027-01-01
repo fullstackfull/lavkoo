@@ -1,6 +1,7 @@
 @extends('layouts.admin.app')
 
 @use('App\Enums\DirectSupply\DirectOrderState')
+@use('App\Enums\DirectSupply\SupplyRole')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostLabels')
 
 @section('title', translate('requests_to_suppliers'))
@@ -39,7 +40,7 @@
                     @foreach ($orders as $order)
                         <tr>
                             <td class="k-cell--key"><a href="{{ route('admin.odoo.purchases.orders.show', $order->id) }}"><bdi>{{ $order->reference }}</bdi></a>@if ($order->supplier_order_number)<span class="k-table__under"><bdi>{{ $order->supplier_order_number }}</bdi></span>@endif</td>
-                            <td><bdi>{{ $order->supplier?->name }}</bdi><span class="k-table__under">{{ translate('supply_role_' . $order->role) }}</span></td>
+                            <td><bdi>{{ $order->supplier?->name }}</bdi><span class="k-table__under">{{ SupplyRole::from($order->role)->label() }}</span></td>
                             <td><a href="{{ route('admin.odoo.purchases.sales.show', [$order->sale_type, $order->sale_id]) }}">{{ translate($order->sale_type === 'order' ? 'order_of_the_shop' : 'order_of_a_channel') }} <span class="k-num">#{{ $order->sale_id }}</span></a>@if ($order->sales_channel)<span class="k-table__under">{{ CostLabels::channel($order->sales_channel) }}</span>@endif</td>
                             <td><bdi>{{ $order->tracking_number ?: '—' }}</bdi></td>
                             <td><x-k.badge :tone="DirectOrderState::from($order->state)->tone()">{{ DirectOrderState::from($order->state)->label() }}</x-k.badge></td>

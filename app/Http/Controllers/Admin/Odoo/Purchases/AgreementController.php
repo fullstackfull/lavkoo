@@ -39,16 +39,16 @@ class AgreementController extends Controller
 
     public function store(AgreementRequest $request): RedirectResponse
     {
-        return $this->done(fn () => $this->agreements->draft(data: $request->validated(), adminId: $this->adminId()), 'agreement_was_drafted');
+        return $this->done(fn () => $this->agreements->draft(data: $request->validated(), adminId: $this->adminId()), translate('agreement_was_drafted'));
     }
 
     public function approve(int $agreement): RedirectResponse
     {
-        return $this->done(fn () => $this->agreements->approve(agreement: SupplyAgreement::findOrFail($agreement), adminId: $this->adminId()), 'agreement_was_approved');
+        return $this->done(fn () => $this->agreements->approve(agreement: SupplyAgreement::findOrFail($agreement), adminId: $this->adminId()), translate('agreement_was_approved'));
     }
 
     public function withdraw(int $agreement): RedirectResponse
     {
-        return $this->done(fn () => $this->agreements->withdraw(agreement: SupplyAgreement::findOrFail($agreement), adminId: $this->adminId()), 'agreement_was_withdrawn');
+        return $this->done(fn () => $this->agreements->withdraw(agreement: SupplyAgreement::findOrFail($agreement), adminId: $this->adminId()), translate('agreement_was_withdrawn'));
     }
 }

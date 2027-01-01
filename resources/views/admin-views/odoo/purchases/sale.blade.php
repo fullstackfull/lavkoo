@@ -2,10 +2,12 @@
 
 @use('App\Enums\DirectSupply\DirectOrderState')
 @use('App\Enums\DirectSupply\GoodsSource')
-@use('App\Enums\OperationalCosts\CostComponent')
+@use('App\Enums\DirectSupply\SupplyRole')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostFormat')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostLabels')
+@use('App\Services\DirectSupply\MarginOfLines')
 @use('App\Services\DirectSupply\Data\LineMargin')
+@use('App\Services\DirectSupply\Support\SupplyWords')
 
 @section('title', translate('sale') . ' #' . $sale->subjectId)
 
@@ -13,7 +15,7 @@
     <x-k.area name="costs" script />
     @php
         $address = [$sale->subjectType, $sale->subjectId];
-        $costName = static fn (string $kind): string => CostComponent::tryFrom($kind) ? translate(CostComponent::from($kind)->labelKey()) : translate($kind);
+        $costName = static fn (string $kind): string => $kind === MarginOfLines::CREATOR ? translate('creator_commission') : CostLabels::component($kind);
         $asked = $orders->flatMap(fn ($order) => $order->state === DirectOrderState::CalledOff->value ? [] : $order->lines->map(fn ($line): string => $line->line_type . ':' . $line->line_id))->all();
         $toAsk = $sources->filter(fn ($source, string $key): bool => $source->source === GoodsSource::SupplierDirect->value && !in_array($key, $asked, true));
     @endphp
@@ -36,16 +38,16 @@
                             <span class="k-beside__no">{{ $loop->iteration }}</span>
                             <div><b><bdi>{{ $products[$line->productId] ?? $line->sku ?? $key }}</bdi></b>
                                 <small><span>{{ translate('quantity') }}: <span class="k-num">{{ $line->quantity }}</span></span>@if ($line->sku)<bdi>{{ $line->sku }}</bdi>@endif</small>
-                                <small><b>{{ $source ? GoodsSource::from($source->source)->label() : translate('goods_source_unknown') }}</b>@if ($source?->supplier) <bdi>{{ $source->supplier->name }}</bdi>@endif @if ($source?->role) <span>{{ translate('supply_role_' . $source->role) }}</span>@endif</small></div>
+                                <small><b>{{ $source ? GoodsSource::from($source->source)->label() : translate('goods_source_unknown') }}</b>@if ($source?->supplier) <bdi>{{ $source->supplier->name }}</bdi>@endif @if ($source?->role) <span>{{ SupplyRole::from($source->role)->label() }}</span>@endif</small></div>
                             <strong class="k-num">{{ CostFormat::amount($line->revenue, $sale->currency) }}</strong>
                         </div>
                         <div class="k-beside__between">
                             <b class="k-num">{{ CostFormat::amount($margin?->margin(), $margin?->currency) }}</b>
-                            <em>{{ translate('margin_of_line_' . ($margin?->state() ?? LineMargin::UNKNOWN)) }}</em>
+                            <em>{{ SupplyWords::of('margin_of_line_' . ($margin?->state() ?? LineMargin::UNKNOWN)) }}</em>
                         </div>
                         <div class="k-beside__ours">
                             @if ($margin)
-                                <x-k.facts lines :items="collect($margin->costs)->map(fn (array $cost, string $kind): array => [$costName($kind), $cost['amount'] === null ? translate('not_known_yet') : CostFormat::amount($cost['amount'], $margin->currency) . ($cost['state'] === LineMargin::ESTIMATED ? ' · ' . translate('estimated') : '')])->values()->all()" />
+                                <x-k.facts lines :items="collect($margin->costs)->map(fn (array $cost, string $kind): array => [$costName($kind), $cost['amount'] === null ? translate('not_known_yet') : sideBySide([CostFormat::amount($cost['amount'], $margin->currency), $cost['state'] === LineMargin::ESTIMATED ? translate('estimated') : null])])->values()->all()" />
                             @endif
                         </div>
                         @unless (in_array($key, $asked, true))
@@ -76,7 +78,7 @@
                     @foreach ($sale->lines as $line)
                         @php $key = $line->targetType . ':' . $line->targetId; @endphp
                         @continue(!$toAsk->has($key))
-                        <x-k.field :label="translate('cost_of_one') . ' · ' . ($products[$line->productId] ?? $line->sku ?? $key)" :for="'cost-' . $loop->index" :hint="$toAsk[$key]->supplier?->name">
+                        <x-k.field :label="sideBySide([translate('cost_of_one'), $products[$line->productId] ?? $line->sku ?? $key])" :for="'cost-' . $loop->index" :hint="$toAsk[$key]->supplier?->name">
                             <input class="k-input" type="number" min="0" step="any" id="cost-{{ $loop->index }}" name="unit_costs[{{ $key }}]" value="{{ old('unit_costs.' . $key) }}">
                         </x-k.field>
                     @endforeach

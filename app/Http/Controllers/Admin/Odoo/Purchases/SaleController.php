@@ -70,14 +70,14 @@ class SaleController extends Controller
         ]);
         $line = collect($document->lines)->first(static fn (SaleLine $line): bool => $line->targetType . ':' . $line->targetId === $asked['line']) ?? abort(404);
 
-        return $this->done(fn () => $this->sources->say(sale: $document, line: $line, source: GoodsSource::from($asked['source']), supplierId: isset($asked['supplier_id']) ? (int) $asked['supplier_id'] : null, adminId: $this->adminId(), note: $asked['note'] ?? null), 'source_was_said');
+        return $this->done(fn () => $this->sources->say(sale: $document, line: $line, source: GoodsSource::from($asked['source']), supplierId: isset($asked['supplier_id']) ? (int) $asked['supplier_id'] : null, adminId: $this->adminId(), note: $asked['note'] ?? null), translate('source_was_said'));
     }
 
     public function prepare(Request $request, string $type, int $sale): RedirectResponse
     {
         $asked = $request->validate(['unit_costs' => ['nullable', 'array', 'max:200'], 'unit_costs.*' => DecimalRules::amount(), 'currency' => ['nullable', 'regex:/^[A-Za-z]{3}\z/']]);
 
-        return $this->done(fn () => $this->orders->prepare(sale: $this->sale($type, $sale), adminId: $this->adminId(), unitCosts: array_filter($asked['unit_costs'] ?? [], filled(...)), currency: isset($asked['currency']) ? strtoupper($asked['currency']) : null), 'requests_were_prepared');
+        return $this->done(fn () => $this->orders->prepare(sale: $this->sale($type, $sale), adminId: $this->adminId(), unitCosts: array_filter($asked['unit_costs'] ?? [], filled(...)), currency: isset($asked['currency']) ? strtoupper($asked['currency']) : null), translate('requests_were_prepared'));
     }
 
     private function sale(string $type, int $sale): SaleDocument

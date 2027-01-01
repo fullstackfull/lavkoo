@@ -14,6 +14,6 @@ final class SupplyRefusal extends DomainException
 
     public function said(): string
     {
-        return translate('supply_refused_' . $this->why);
+        return SupplyWords::of('supply_refused_' . $this->why);
     }
 }

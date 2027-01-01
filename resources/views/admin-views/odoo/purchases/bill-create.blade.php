@@ -1,5 +1,7 @@
 @extends('layouts.admin.app')
 
+@use('App\Services\DirectSupply\Support\SupplyWords')
+
 @section('title', translate('add_a_bill'))
 
 @section('content')
@@ -19,7 +21,7 @@
             <section class="k-sheetform" aria-label="{{ translate('bill_of_the_supplier') }}">
                 <div class="k-fields">
                     <x-k.field :label="translate('what_it_is')" for="kind" required :error="$errors->first('kind')">
-                        <select class="k-select" id="kind" name="kind" required>@foreach (['bill', 'credit_note'] as $kind)<option value="{{ $kind }}" @selected(old('kind') === $kind)>{{ translate('supplier_' . $kind) }}</option>@endforeach</select>
+                        <select class="k-select" id="kind" name="kind" required>@foreach (['bill', 'credit_note'] as $kind)<option value="{{ $kind }}" @selected(old('kind') === $kind)>{{ SupplyWords::of('supplier_' . $kind) }}</option>@endforeach</select>
                     </x-k.field>
                     @include('admin-views.odoo.purchases._supplier', ['isNeeded' => true])
                     <x-k.field :label="translate('invoice_number')" for="invoice_number" required :error="$errors->first('invoice_number')"><input class="k-input" id="invoice_number" name="invoice_number" maxlength="120" required value="{{ old('invoice_number') }}"></x-k.field>
@@ -28,7 +30,7 @@
                     <x-k.field :label="translate('Currency')" for="currency" required :error="$errors->first('currency')"><input class="k-input" id="currency" name="currency" maxlength="3" required value="{{ old('currency') }}" dir="ltr"></x-k.field>
                     @include('admin-views.odoo.purchases._company')
                     <x-k.field :label="translate('the_tax_of_this_bill')" for="tax_state" required :hint="translate('the_tax_of_this_bill_help')" :error="$errors->first('tax_state')">
-                        <select class="k-select" id="tax_state" name="tax_state" required>@foreach ($taxStates as $taxState)<option value="{{ $taxState }}" @selected(old('tax_state') === $taxState)>{{ translate('bill_tax_' . $taxState) }}</option>@endforeach</select>
+                        <select class="k-select" id="tax_state" name="tax_state" required>@foreach ($taxStates as $taxState)<option value="{{ $taxState }}" @selected(old('tax_state') === $taxState)>{{ SupplyWords::of('bill_tax_' . $taxState) }}</option>@endforeach</select>
                     </x-k.field>
                     <x-k.field :label="translate('bill_it_puts_right')" for="corrects_invoice_id" :hint="translate('bill_it_puts_right_help')" :error="$errors->first('corrects_invoice_id')"><input class="k-input" type="number" min="1" step="1" id="corrects_invoice_id" name="corrects_invoice_id" value="{{ old('corrects_invoice_id', request()->integer('corrects') ?: '') }}"></x-k.field>
                 </div>
@@ -44,7 +46,7 @@
                     <tbody>
                     @for ($index = 0; $index < max(count($typed), $blankLines); $index++)
                         <tr>
-                            <td data-k-name="{{ translate('what_it_is') }}"><select class="k-select" name="items[{{ $index }}][kind]" aria-label="{{ translate('what_it_is') }}">@foreach (['goods', 'shipping', 'fee'] as $kind)<option value="{{ $kind }}" @selected(($typed[$index]['kind'] ?? '') === $kind)>{{ translate('bill_line_' . $kind) }}</option>@endforeach</select></td>
+                            <td data-k-name="{{ translate('what_it_is') }}"><select class="k-select" name="items[{{ $index }}][kind]" aria-label="{{ translate('what_it_is') }}">@foreach (['goods', 'shipping', 'fee'] as $kind)<option value="{{ $kind }}" @selected(($typed[$index]['kind'] ?? '') === $kind)>{{ SupplyWords::of('bill_line_' . $kind) }}</option>@endforeach</select></td>
                             @foreach ($fields as $field => $longest)
                                 <td data-k-name="{{ $names[$field] }}"><input class="k-input" name="items[{{ $index }}][{{ $field }}]" maxlength="{{ $longest }}" value="{{ $typed[$index][$field] ?? '' }}" aria-label="{{ $names[$field] }}"></td>
                             @endforeach

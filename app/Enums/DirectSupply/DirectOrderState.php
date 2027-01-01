@@ -22,7 +22,15 @@ enum DirectOrderState: string
 
     public function label(): string
     {
-        return translate('direct_order_state_' . $this->value);
+        return match ($this) {
+            self::Draft => translate('direct_order_state_draft'),
+            self::WaitsForOdoo => translate('direct_order_state_waits_for_odoo'),
+            self::Sent => translate('direct_order_state_sent'),
+            self::Accepted => translate('direct_order_state_accepted'),
+            self::Shipped => translate('direct_order_state_shipped'),
+            self::Delivered => translate('direct_order_state_delivered'),
+            self::CalledOff => translate('direct_order_state_called_off'),
+        };
     }
 
     /** The tone of `x-k.badge`. */

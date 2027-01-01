@@ -4,8 +4,9 @@
 @use('App\Http\Controllers\Admin\OperationalCosts\CostLabels')
 @use('App\Models\OperationalCostInvoice')
 @use('App\Services\DirectSupply\SupplierBills')
+@use('App\Services\DirectSupply\Support\SupplyWords')
 
-@section('title', translate('supplier_' . $bill->kind) . ' ' . $invoice->invoice_number)
+@section('title', SupplyWords::of('supplier_' . $bill->kind) . ' ' . $invoice->invoice_number)
 
 @section('content')
     <x-k.area name="costs" script />
@@ -14,7 +15,7 @@
         $isApproved = $invoice->status === OperationalCostInvoice::STATUS_APPROVED;
     @endphp
     <div class="content container-fluid k-costs k-overview">
-        <x-k.page-header :title="translate('supplier_' . $bill->kind) . ' ' . $invoice->invoice_number" :subtitle="$bill->supplier?->name" :back="route('admin.odoo.purchases.bills.index')" :back-label="translate('bills_of_suppliers')">
+        <x-k.page-header :title="SupplyWords::of('supplier_' . $bill->kind) . ' ' . $invoice->invoice_number" :subtitle="$bill->supplier?->name" :back="route('admin.odoo.purchases.bills.index')" :back-label="translate('bills_of_suppliers')">
             @if ($invoice->file_path)<x-slot:actions><a class="k-btn k-btn--secondary" href="{{ route('admin.odoo.purchases.bills.paper', $invoice->id) }}"><x-k.icon name="download" :size="16" />{{ translate('file_of_the_bill') }}</a></x-slot:actions> @endif
         </x-k.page-header>
         @include('admin-views.odoo.purchases._ways')
@@ -36,7 +37,7 @@
                             <li @class(['is-open' => !$left[$item->id]->isZero()])>
                                 <div class="k-beside__theirs">
                                     <span class="k-beside__no">{{ $item->line_no }}</span>
-                                    <div><b>{{ translate('bill_line_' . SupplierBills::kindOf($item->cost_component)) }}</b>@if ($item->description)<span><bdi>{{ $item->description }}</bdi></span>@endif
+                                    <div><b>{{ SupplyWords::of('bill_line_' . SupplierBills::kindOf($item->cost_component)) }}</b>@if ($item->description)<span><bdi>{{ $item->description }}</bdi></span>@endif
                                         <small><span>{{ translate('quantity') }}: <span class="k-num">{{ CostFormat::figure($item->quantity) }}</span></span>@if ($item->sku)<bdi>{{ $item->sku }}</bdi>@endif @if ($item->external_reference)<bdi>{{ $item->external_reference }}</bdi>@endif
                                             @if ($item->tax_amount !== null)<span>{{ translate('tax') }}: <span class="k-num">{{ CostFormat::amount($item->tax_amount, $invoice->currency) }}</span></span>@endif</small></div>
                                     <strong class="k-num">{{ CostFormat::amount($item->amount, $invoice->currency) }}</strong>
@@ -54,7 +55,7 @@
                                         @csrf
                                         <select class="k-select" name="line_id" required aria-label="{{ translate('line_of_a_request') }}">
                                             <option value="">{{ translate('line_of_a_request') }}</option>
-                                            @foreach ($lines as $line)<option value="{{ $line->id }}">{{ $line->directOrder->reference }} · {{ $line->sku ?: $line->description ?: '#' . $line->product_id }} ×{{ CostFormat::figure($line->quantity) }}</option>@endforeach
+                                            @foreach ($lines as $line)<option value="{{ $line->id }}">{{ sideBySide([$line->directOrder->reference, $line->sku ?: $line->description ?: '#' . $line->product_id, '×' . CostFormat::figure($line->quantity)]) }}</option>@endforeach
                                         </select>
                                         <input class="k-input" type="number" min="0" step="any" name="quantity" aria-label="{{ translate('quantity') }}" placeholder="{{ translate('quantity') }}">
                                         <input class="k-input" type="number" min="0" step="any" name="amount" aria-label="{{ translate('amount') }}" placeholder="{{ translate('amount') }}">
@@ -64,7 +65,7 @@
                                         <details class="k-beside__decide"><summary>{{ translate('divide_by_the_cost_of_the_goods') }}</summary>
                                             <form method="POST" action="{{ route('admin.odoo.purchases.bills.divide-by-cost', [$invoice->id, $item->id]) }}" class="k-fields">
                                                 @csrf
-                                                @foreach ($lines as $line)<label><input class="form-check-input" type="checkbox" name="line_ids[]" value="{{ $line->id }}"> <bdi>{{ $line->directOrder->reference }} · {{ $line->sku ?: $line->description }}</bdi></label>@endforeach
+                                                @foreach ($lines as $line)<label><input class="form-check-input" type="checkbox" name="line_ids[]" value="{{ $line->id }}"> <bdi>{{ sideBySide([$line->directOrder->reference, $line->sku ?: $line->description]) }}</bdi></label>@endforeach
                                                 <button class="k-btn" type="submit">{{ translate('divide') }}</button>
                                             </form>
                                         </details>
@@ -85,7 +86,7 @@
                         [translate('Invoice_Date'), dateForItsReaders($invoice->invoice_date, 'j M Y')],
                         [translate('pay_until'), $bill->due_on ? dateForItsReaders($bill->due_on, 'j M Y') : null],
                         [translate('company'), $company],
-                        [translate('the_tax_of_this_bill'), translate('bill_tax_' . $bill->tax_state)],
+                        [translate('the_tax_of_this_bill'), SupplyWords::of('bill_tax_' . $bill->tax_state)],
                         [translate('bill_it_puts_right'), $bill->corrects_invoice_id ? '#' . $bill->corrects_invoice_id : null],
                         [translate('note'), $invoice->notes],
                     ]" />
@@ -102,7 +103,7 @@
                     <x-k.pane class="k-sheeted" :title="translate('the_tax_of_this_bill')">
                         <form method="POST" action="{{ route('admin.odoo.purchases.bills.tax', $invoice->id) }}" class="k-fields">
                             @csrf
-                            <select class="k-select" name="tax_state" aria-label="{{ translate('the_tax_of_this_bill') }}">@foreach ($taxStates as $taxState)<option value="{{ $taxState }}" @selected($bill->tax_state === $taxState)>{{ translate('bill_tax_' . $taxState) }}</option>@endforeach</select>
+                            <select class="k-select" name="tax_state" aria-label="{{ translate('the_tax_of_this_bill') }}">@foreach ($taxStates as $taxState)<option value="{{ $taxState }}" @selected($bill->tax_state === $taxState)>{{ SupplyWords::of('bill_tax_' . $taxState) }}</option>@endforeach</select>
                             <button class="k-btn" type="submit">{{ translate('save_the_decision') }}</button>
                         </form>
                     </x-k.pane>

@@ -2687,6 +2687,105 @@
         "type": "page"
     },
     {
+        "page_title": "goods_sent_by_suppliers",
+        "page_title_value": "goods_sent_by_suppliers",
+        "key": "YWRtaW4vb2Rvby9wdXJjaGFzZXMvc3dpdGNoZXM=",
+        "uri": "admin/odoo/purchases/switches",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/odoo/purchases/switches",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "requests_to_suppliers",
+        "page_title_value": "requests_to_suppliers",
+        "key": "YWRtaW4vb2Rvby9wdXJjaGFzZXM=",
+        "uri": "admin/odoo/purchases",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/odoo/purchases/orders",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "agreements_with_suppliers",
+        "page_title_value": "agreements_with_suppliers",
+        "key": "YWRtaW4vb2Rvby9wdXJjaGFzZXMvYWdyZWVtZW50cw==",
+        "uri": "admin/odoo/purchases/agreements",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/odoo/purchases/agreements",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "bills_of_suppliers",
+        "page_title_value": "bills_of_suppliers",
+        "key": "YWRtaW4vb2Rvby9wdXJjaGFzZXMvYmlsbHM=",
+        "uri": "admin/odoo/purchases/bills",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/odoo/purchases/bills",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "add_a_bill",
+        "page_title_value": "add_a_bill",
+        "key": "YWRtaW4vb2Rvby9wdXJjaGFzZXMvYmlsbHMvbmV3",
+        "uri": "admin/odoo/purchases/bills/new",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views/odoo/purchases/bill-create",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "accounts_of_suppliers",
+        "page_title_value": "accounts_of_suppliers",
+        "key": "YWRtaW4vb2Rvby9wdXJjaGFzZXMvYWNjb3VudHM=",
+        "uri": "admin/odoo/purchases/accounts",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/odoo/purchases/accounts",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "tax_of_odoo",
+        "page_title_value": "tax_of_odoo",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RheGVz",
+        "uri": "admin/accounting/odoo/taxes",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/accounting/odoo/taxes/nothing-yet",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "tax_of_odoo",
+        "page_title_value": "tax_of_odoo",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RheGVzL3JlcG9ydA==",
+        "uri": "admin/accounting/odoo/taxes/report",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views/accounting/odoo/taxes/nothing-yet",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "tax_of_odoo",
+        "page_title_value": "tax_of_odoo",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RheGVzL3NvdXJjZXM=",
+        "uri": "admin/accounting/odoo/taxes/sources",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views/accounting/odoo/taxes/nothing-yet",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "AI_Configuration",
         "page_title_value": "AI_Configuration",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvYWktc2V0dGluZw==",

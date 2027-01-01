@@ -39,13 +39,13 @@ class SwitchController extends Controller
             $wanted[$switch] = $request->boolean($switch);
         }
 
-        return $this->done(fn () => $this->switches->save(wanted: $wanted), 'switches_were_saved');
+        return $this->done(fn () => $this->switches->save(wanted: $wanted), translate('switches_were_saved'));
     }
 
     public function close(Request $request): RedirectResponse
     {
         $asked = $request->validate(['closed_until' => ['required', 'date_format:Y-m-d', 'before:today'], 'legal_entity_id' => ['nullable', 'integer', Rule::exists('legal_entities', 'id')]]);
 
-        return $this->done(fn () => $this->closedBooks->close(companyId: isset($asked['legal_entity_id']) ? (int) $asked['legal_entity_id'] : null, until: $asked['closed_until'], adminId: $this->adminId()), 'books_were_closed');
+        return $this->done(fn () => $this->closedBooks->close(companyId: isset($asked['legal_entity_id']) ? (int) $asked['legal_entity_id'] : null, until: $asked['closed_until'], adminId: $this->adminId()), translate('books_were_closed'));
     }
 }

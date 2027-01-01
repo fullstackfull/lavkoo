@@ -2,6 +2,7 @@
 
 @use('App\Http\Controllers\Admin\OperationalCosts\CostFormat')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostLabels')
+@use('App\Services\DirectSupply\Support\SupplyWords')
 
 @section('title', translate('bills_of_suppliers'))
 
@@ -32,7 +33,7 @@
                         </div>
                         <div class="k-post__cover">
                             <h2><bdi>{{ $bill->supplier?->name }}</bdi></h2>
-                            <p><span>{{ translate('supplier_' . $bill->kind) }}</span> <time datetime="{{ $bill->invoice->invoice_date->toDateString() }}">{{ dateForItsReaders($bill->invoice->invoice_date, 'j M Y') }}</time></p>
+                            <p><span>{{ SupplyWords::of('supplier_' . $bill->kind) }}</span> <time datetime="{{ $bill->invoice->invoice_date->toDateString() }}">{{ dateForItsReaders($bill->invoice->invoice_date, 'j M Y') }}</time></p>
                             @if ($bill->due_on)<p>{{ translate('pay_until') }}: {{ dateForItsReaders($bill->due_on, 'j M Y') }}</p>@endif
                         </div>
                     </li>

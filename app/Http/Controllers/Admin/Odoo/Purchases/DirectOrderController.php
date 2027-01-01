@@ -63,28 +63,28 @@ class DirectOrderController extends Controller
     {
         $number = $request->validate(['supplier_order_number' => ['nullable', 'string', 'max:120']])['supplier_order_number'] ?? null;
 
-        return $this->done(fn () => $this->orders->sent(order: $this->supply->order(orderId: $order), supplierNumber: $number, adminId: $this->adminId()), 'request_was_marked_sent');
+        return $this->done(fn () => $this->orders->sent(order: $this->supply->order(orderId: $order), supplierNumber: $number, adminId: $this->adminId()), translate('request_was_marked_sent'));
     }
 
     public function accepted(Request $request, int $order): RedirectResponse
     {
         $number = $request->validate(['supplier_order_number' => ['required', 'string', 'max:120']])['supplier_order_number'];
 
-        return $this->done(fn () => $this->orders->accepted(order: $this->supply->order(orderId: $order), supplierNumber: $number, adminId: $this->adminId()), 'request_was_accepted');
+        return $this->done(fn () => $this->orders->accepted(order: $this->supply->order(orderId: $order), supplierNumber: $number, adminId: $this->adminId()), translate('request_was_accepted'));
     }
 
     public function callOff(Request $request, int $order): RedirectResponse
     {
         $asked = $request->validate(['why' => ['required', 'string', 'max:500'], 'quantities' => ['nullable', 'array', 'max:200'], 'quantities.*' => DecimalRules::amount()]);
 
-        return $this->done(fn () => $this->orders->callOff(order: $this->supply->order(orderId: $order), quantities: array_filter($asked['quantities'] ?? [], filled(...)), why: $asked['why'], supplierAgreed: $request->boolean('supplier_agreed'), adminId: $this->adminId()), 'request_was_called_off');
+        return $this->done(fn () => $this->orders->callOff(order: $this->supply->order(orderId: $order), quantities: array_filter($asked['quantities'] ?? [], filled(...)), why: $asked['why'], supplierAgreed: $request->boolean('supplier_agreed'), adminId: $this->adminId()), translate('request_was_called_off'));
     }
 
     public function cost(Request $request, int $order, int $line): RedirectResponse
     {
         $cost = $request->validate(['unit_cost' => DecimalRules::amount(required: true)])['unit_cost'];
 
-        return $this->done(fn () => $this->orders->costSaid(line: $this->supply->order(orderId: $order)->lines->findOrFail($line), unitCost: $cost, adminId: $this->adminId()), 'cost_was_kept');
+        return $this->done(fn () => $this->orders->costSaid(line: $this->supply->order(orderId: $order)->lines->findOrFail($line), unitCost: $cost, adminId: $this->adminId()), translate('cost_was_kept'));
     }
 
     public function delivery(Request $request, int $order, int $line): RedirectResponse
@@ -101,14 +101,14 @@ class DirectOrderController extends Controller
         return $this->done(fn () => $this->deliveries->tell(
             line: $this->supply->order(orderId: $order)->lines->findOrFail($line), kind: $asked['kind'], quantity: $asked['quantity'], reference: $asked['reference'], toldBy: 'person', adminId: $this->adminId(),
             happenedAt: isset($asked['happened_on']) ? CarbonImmutable::parse($asked['happened_on']) : null, trackingNumber: $asked['tracking_number'] ?? null, carrier: $asked['carrier'] ?? null,
-        ), 'delivery_was_kept');
+        ), translate('delivery_was_kept'));
     }
 
     public function claim(Request $request, int $order, int $line): RedirectResponse
     {
         $asked = $request->validate(['reason' => ['required', Rule::in(SupplierClaims::REASONS)], 'quantity' => DecimalRules::positiveAmount(), 'reference' => ['required', 'string', 'max:120'], 'amount' => DecimalRules::amount()]);
 
-        return $this->done(fn () => $this->claims->open(line: $this->supply->order(orderId: $order)->lines->findOrFail($line), reason: $asked['reason'], quantity: $asked['quantity'], reference: $asked['reference'], adminId: $this->adminId(), amount: $asked['amount'] ?? null), 'claim_was_opened');
+        return $this->done(fn () => $this->claims->open(line: $this->supply->order(orderId: $order)->lines->findOrFail($line), reason: $asked['reason'], quantity: $asked['quantity'], reference: $asked['reference'], adminId: $this->adminId(), amount: $asked['amount'] ?? null), translate('claim_was_opened'));
     }
 
     public function collection(Request $request, int $order): RedirectResponse
@@ -118,6 +118,6 @@ class DirectOrderController extends Controller
             'currency' => ['required', 'regex:/^[A-Za-z]{3}\z/'], 'happened_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'], 'reference' => ['required', 'string', 'max:120'],
         ]);
 
-        return $this->done(fn () => $this->collections->tell(order: $this->supply->order(orderId: $order), kind: $asked['kind'], collectedBy: $asked['collected_by'], amount: $asked['amount'], currency: strtoupper($asked['currency']), happenedOn: $asked['happened_on'], reference: $asked['reference'], adminId: $this->adminId()), 'collection_was_kept');
+        return $this->done(fn () => $this->collections->tell(order: $this->supply->order(orderId: $order), kind: $asked['kind'], collectedBy: $asked['collected_by'], amount: $asked['amount'], currency: strtoupper($asked['currency']), happenedOn: $asked['happened_on'], reference: $asked['reference'], adminId: $this->adminId()), translate('collection_was_kept'));
     }
 }

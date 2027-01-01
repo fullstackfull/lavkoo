@@ -10,6 +10,9 @@ enum SupplyRole: string
 
     public function label(): string
     {
-        return translate('supply_role_' . $this->value);
+        return match ($this) {
+            self::BuysAndSells => translate('supply_role_buys_and_sells'),
+            self::Mediates => translate('supply_role_mediates'),
+        };
     }
 }
