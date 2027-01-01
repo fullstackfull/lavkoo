@@ -36,6 +36,7 @@ final class GatewayAccountSecrets
         ...self::NEEDED_WHERE_NOBODY_SAID,
         'api_secret', 'published_key', 'client_secret', 'access_token', 'private_key', 'server_key', 'hash', 'store_password', 'merchant_key', 'app_key',
         'app_secret', 'token', 'secure_key', 'app_code', 'authorization', 'api_password', 'payment_api_key',
+        'refund_secret_key',
     ];
 
     /** What a gateway is asked for until somebody writes down what it does need. */
@@ -54,6 +55,7 @@ final class GatewayAccountSecrets
         'integration_id_seven', 'integration_id_klivvr', 'integration_id_halan', 'integration_id_premium', 'integration_id_mylo',
         'merchant_code', 'number_valid_minutes', 'signature_header', 'platform_type_id', 'number_of_payments',
         'instapay_validity', 'instapay_qr_at', 'lender_names',
+        'refundable_for',
     ];
 
     /**
