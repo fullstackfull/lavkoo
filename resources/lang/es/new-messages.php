@@ -17341,6 +17341,8 @@ return [
 	'task_reports_problems_nobody_answered' => 'Eleva los problemas sin respuesta',
 	'task_says_that_the_plan_is_alive' => 'Dice que el plan está vivo',
 	'task_sends_messages_to_the_shops_again' => 'Reenvía mensajes a las tiendas',
+	'task_takes_in_what_changed_in_odoo' => 'Recoge lo que cambió en Odoo',
+	'task_tells_odoo_what_happened_in_the_shop' => 'Cuenta a Odoo lo que pasó en la tienda',
 	'task_sends_the_books_to_odoo' => 'Envía los libros a Odoo',
 	'task_sends_the_comparison_of_the_channels' => 'Envía la comparación de los canales',
 	'task_sends_the_work_of_the_channels' => 'Envía el trabajo de los canales',
