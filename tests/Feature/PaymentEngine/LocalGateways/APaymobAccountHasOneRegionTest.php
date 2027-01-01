@@ -10,11 +10,7 @@ use App\Models\User;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ExactAmount;
-use App\Services\Payments\Local\Paymob\PaymobClient;
 use App\Services\Payments\Local\Paymob\PaymobConnector;
-use App\Services\Payments\Local\Paymob\PaymobLines;
-use App\Services\Payments\Local\Paymob\PaymobPurchase;
-use App\Services\Payments\Local\Paymob\TellsWhatIsPaidFor;
 use App\Services\Payments\PaymobTransactionInquiry;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Client\Request as Sent;
@@ -86,7 +82,7 @@ class APaymobAccountHasOneRegionTest extends TestCase
     public function test_egypt_and_saudi_arabia_pay_at_the_same_moment_each_at_its_own_host(): void
     {
         $paymob = $this->paymob();
-        $egyptian = $this->attemptThrough($this->egypt(), '125.50', 'EGP', 'EG');
+        $egyptian = $this->attemptThrough($this->egypt(), '1250.50', 'EGP', 'EG');
         $saudi = $this->attemptThrough($this->saudi(), '80.00', 'SAR', 'SA');
 
         $inEgypt = $this->start($this->egypt(), $egyptian);
@@ -94,15 +90,20 @@ class APaymobAccountHasOneRegionTest extends TestCase
         $this->assertStringStartsWith('https://eg.checkout.paymob.com/?publicKey=egy_pk_test_1&clientSecret=', $inEgypt->redirectTo);
         $this->assertStringStartsWith('https://ksa.paymob.com/unifiedcheckout/?publicKey=', $inSaudi->redirectTo);
 
-        $paymob->pay($egyptian->id);
-        $paymob->pay($saudi->id);
+        $this->assertSame([[self::EGYPT, 125050, 'EGP'], [self::SAUDI, 8000, 'SAR']], array_map(static fn (array $one): array => [$one['host'], $one['body']['amount'], $one['body']['currency']], $paymob->asked));
+
+        $toldOfEgypt = $paymob->notification($paymob->pay($egyptian->id));
+        $toldOfSaudi = $paymob->notification($paymob->pay($saudi->id));
+        $this->assertTrue($this->connector()->vouchesFor($this->egypt(), $toldOfEgypt) && $this->connector()->vouchesFor($this->saudi(), $toldOfSaudi));
+        $this->assertFalse($this->connector()->vouchesFor($this->egypt(), $toldOfSaudi) || $this->connector()->vouchesFor($this->saudi(), $toldOfEgypt), 'neither account hears for the other');
+        $this->assertSame([$egyptian->id, $saudi->id], [$this->connector()->noticeOf($toldOfEgypt)->ourReference, $this->connector()->noticeOf($toldOfSaudi)->ourReference]);
 
         // In the meantime every setting of the shop that names a host says something else.
         config(['gcc.storefronts.payment_accounts.inquiry.paymob_host' => 'https://uae.paymob.com']);
         $egyptian = $this->after($egyptian, $inEgypt);
         $saudi = $this->after($saudi, $inSaudi);
 
-        foreach ([[$this->saudi(), $saudi, self::SAUDI, 8000, 'SAR'], [$this->egypt(), $egyptian, self::EGYPT, 12550, 'EGP']] as [$account, $attempt, $host, $units, $currency]) {
+        foreach ([[$this->saudi(), $saudi, self::SAUDI, 8000, 'SAR'], [$this->egypt(), $egyptian, self::EGYPT, 125050, 'EGP']] as [$account, $attempt, $host, $units, $currency]) {
             $paymob->asked = [];
             $answer = $this->connector()->read($account, $attempt);
             $this->assertSame([PaymentState::COLLECTED, $units, $currency], [$answer->state, $answer->units, $answer->currency]);
@@ -204,11 +205,6 @@ class APaymobAccountHasOneRegionTest extends TestCase
 
     private function connector(): PaymobConnector
     {
-        return new PaymobConnector(new PaymobClient(), new class implements TellsWhatIsPaidFor {
-            public function of(Attempt $attempt, ExactAmount $amount): PaymobPurchase|string
-            {
-                return new PaymobPurchase(lines: PaymobLines::ofOnePayment('Payment', $amount), firstName: 'Mona', lastName: 'Said', email: 'mona@example.test', phone: '+201001234567');
-            }
-        });
+        return $this->aPaymobConnector();
     }
 }
