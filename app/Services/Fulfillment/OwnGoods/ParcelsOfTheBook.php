@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Services\Fulfillment\OwnGoods;
+
+use App\Models\CarrierParcel;
+use App\Models\CarrierParcelUnit;
+use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Contracts\KnowsItsParcels;
+use App\Services\Fulfillment\Depots\LineOfAParcel;
+
+/** What the desk of goods, stock and money has to know of a parcel, for every company that keeps no book of its own. */
+class ParcelsOfTheBook implements KnowsItsParcels
+{
+    public function linesOf(ProviderFulfillment $parcel): array
+    {
+        return !CarrierParcelSchema::ready() ? [] : CarrierParcelUnit::where('provider_fulfillment_id', $parcel->id)->orderBy('id')->get()->map(static fn (CarrierParcelUnit $unit): LineOfAParcel => new LineOfAParcel(
+            parcelId: (int) $parcel->id,
+            orderId: (int) $unit->order_id,
+            orderLineId: (int) $unit->order_detail_id,
+            productId: $unit->product_id === null ? null : (int) $unit->product_id,
+            variantKey: $unit->variant_key,
+            units: $unit->quantity,
+            sku: $unit->sku,
+        ))->all();
+    }
+
+    public function leavesFrom(ProviderFulfillment $parcel): ?string
+    {
+        return CarrierParcelSchema::ready() ? (CarrierParcel::where('provider_fulfillment_id', $parcel->id)->value('leaves_from') ?: null) : null;
+    }
+
+    public function placesOf(string $accountKey): array
+    {
+        return [];
+    }
+
+    public function parcelsComingBackAs(string $accountKey, array $names): array
+    {
+        return [];
+    }
+}

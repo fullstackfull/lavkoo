@@ -1,31 +1,32 @@
 <?php
 
-namespace App\Services\Fulfillment\Providers\Oto;
+namespace App\Services\Fulfillment\OwnGoods;
 
 use App\Enums\Fulfillment\HoldReason;
 use App\Enums\Fulfillment\PaymentMode;
 use App\Models\Order;
+use App\Models\CarrierParcel;
 use App\Models\OtoParcel;
-use App\Models\OtoParcelUnit;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
 use App\Services\Fulfillment\Contracts\CarriesOwnGoods;
 use App\Services\Fulfillment\Data\MoneyAssessment;
 use App\Services\Fulfillment\FulfillmentMoney;
+use App\Services\Fulfillment\Providers\Oto\OtoAccounts;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use Illuminate\Support\Collection;
 
 /**
- * What a parcel sent through OTO is worth, and the cash collected with it.
+ * What a parcel of the shop's own goods is worth, and the cash collected with it, whichever company brings it.
  *
  * What the order owes is read where it always was, `FulfillmentMoney` and `CodPolicy`, as if all goods went in one parcel. Here it is only divided. A
  * parcel that has left keeps its figure, since a courier is already told to collect it; the rest is shared among those that have not, by what is in
  * them, and the one that completes the order takes what is left, so the parts always make the whole. An order paid by card, wallet or a later payment
  * owes nothing and every part of it is nothing.
  */
-class OtoMoney implements CarriesOwnGoods
+class MoneyOfOwnGoods implements CarriesOwnGoods
 {
-    public function __construct(private readonly OtoUnits $units)
+    public function __construct(private readonly UnitsOfAnOrder $units, private readonly CashInSeveralParcels $several)
     {
     }
 
@@ -42,12 +43,7 @@ class OtoMoney implements CarriesOwnGoods
         $cash = $this->share($order, $shipment, $lines, $whole->codAmount, 'cod_amount', $whole->decimals);
         $total = $this->share($order, $shipment, $lines, $whole->totalAmount, 'total_amount', $whole->decimals);
 
-        return $this->assessment($whole, $whole->blockedReason, $cash, $worth, $total);
-    }
-
-    protected function isSentAgain(ProviderFulfillment $shipment): bool
-    {
-        return OtoParcel::where('provider_fulfillment_id', $shipment->id)->first()?->replaces_fulfillment_id !== null;
+        return $this->assessment($whole, $whole->blockedReason ?? $this->several->refusal($order, $account, $cash, $shipment), $cash, $worth, $total);
     }
 
     /** What a parcel that is not made yet would be worth, with these units in it. */
@@ -64,10 +60,13 @@ class OtoMoney implements CarriesOwnGoods
         }
         $worth = round($worth, $whole->decimals);
 
+        $cash = $this->share($order, null, $after, $whole->codAmount, 'cod_amount', $whole->decimals, $worth);
+        $isTheLast = $after->every(static fn (object $line): bool => $line->left <= 0);
+
         return $this->assessment(
             whole: $whole,
-            blocked: $whole->blockedReason,
-            cash: $this->share($order, null, $after, $whole->codAmount, 'cod_amount', $whole->decimals, $worth),
+            blocked: $whole->blockedReason ?? $this->several->refusal($order, $account, $cash, leavesGoodsBehind: !$isTheLast),
+            cash: $cash,
             worth: $worth,
             total: $this->share($order, null, $after, $whole->totalAmount, 'total_amount', $whole->decimals, $worth),
         );
@@ -84,6 +83,17 @@ class OtoMoney implements CarriesOwnGoods
         $order = Order::find($orderId);
 
         return $order !== null && $this->units->linesOf($order)->every(static fn (object $line): bool => $line->left <= 0);
+    }
+
+    protected function isSentAgain(ProviderFulfillment $shipment): bool
+    {
+        $book = match (true) {
+            $shipment->provider === OtoAccounts::CODE => OtoParcel::query(),
+            CarrierParcelSchema::ready() => CarrierParcel::query(),
+            default => null,
+        };
+
+        return $book !== null && $book->where('provider_fulfillment_id', $shipment->id)->whereNotNull('replaces_fulfillment_id')->exists();
     }
 
     private function assessment(MoneyAssessment $whole, ?string $blocked, float $cash, float $worth, float $total): MoneyAssessment

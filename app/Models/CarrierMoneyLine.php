@@ -25,6 +25,9 @@ class CarrierMoneyLine extends Model
 
     public const EXPECTED = 'expected';
 
+    /** Told by a file the company settles by. */
+    public const STATEMENT = 'statement';
+
     public const CHARGE = 'charge';
 
     public const REFUND = 'refund';
@@ -36,6 +39,15 @@ class CarrierMoneyLine extends Model
 
     /** Money put into the wallet there: it is still the shop's, and no cost. */
     public const TOP_UP = 'top_up';
+
+    /** Cash the company says it took at a door. It is the shop's money and no cost. */
+    public const CASH = 'cash';
+
+    /** The tax of the fees: shown beside them and booked as no cost. */
+    public const TAX = 'tax';
+
+    /** A fee that is inside a package, or that a platform takes for this company: it is a cost there, and not here a second time. */
+    public const COVERED = 'covered';
 
     /** @param Builder<self> $query */
     public function scopeOfAccount(Builder $query, string $provider, string $accountKey): void

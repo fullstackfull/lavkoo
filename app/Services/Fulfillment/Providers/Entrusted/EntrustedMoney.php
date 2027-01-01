@@ -5,15 +5,16 @@ namespace App\Services\Fulfillment\Providers\Entrusted;
 use App\Models\EntrustedErrand;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
-use App\Services\Fulfillment\Providers\Oto\OtoMoney;
+use App\Services\Fulfillment\OwnGoods\CashInSeveralParcels;
+use App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods;
 use App\Services\Fulfillment\Support\ProviderConfig;
 
 /** What the order owes is divided among its parcels by the one rule there is for goods of the shop's own, counted over the parcels of these companies. */
-class EntrustedMoney extends OtoMoney
+class EntrustedMoney extends MoneyOfOwnGoods
 {
-    public function __construct(private readonly EntrustedUnits $ownUnits)
+    public function __construct(private readonly EntrustedUnits $ownUnits, CashInSeveralParcels $several)
     {
-        parent::__construct($ownUnits);
+        parent::__construct($ownUnits, $several);
     }
 
     /** An exchange is an errand here and never a parcel of its own. */

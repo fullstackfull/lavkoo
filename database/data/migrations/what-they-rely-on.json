@@ -3285,5 +3285,66 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_14_100000_create_the_parcels_of_any_carrier": {
+        "creates": [
+            "carrier_parcels",
+            "carrier_parcel_units",
+            "carrier_goods_clearances"
+        ],
+        "adds": [
+            "makes_parcels",
+            "asks_steps",
+            "takes_statements"
+        ],
+        "relies_on": {
+            "carrier_desks": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_14_100100_create_the_steps_of_a_parcel": {
+        "creates": [
+            "carrier_parcel_steps",
+            "carrier_returned_units"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_14_100200_create_the_rules_of_the_places_stock_lives_in": {
+        "creates": [
+            "stock_place_rules"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_14_100300_create_the_statements_of_carriers": {
+        "creates": [
+            "carrier_statements",
+            "carrier_statement_lines",
+            "carrier_transfer_parts"
+        ],
+        "adds": [
+            "fees_in_package",
+            "paid_through"
+        ],
+        "relies_on": {
+            "carrier_desks": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_15_100000_keep_the_draft_of_who_ships_for_whom": {
+        "creates": [
+            "who_ships_drafts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

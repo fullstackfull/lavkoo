@@ -3,8 +3,12 @@
 namespace App\Services\Fulfillment;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Models\CarrierParcelUnit;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
+use App\Services\Fulfillment\Decision\KeptDecisions;
+use App\Services\Fulfillment\OwnGoods\ParcelsOfOwnGoods;
+use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
 use App\Services\Fulfillment\Support\SecretRedactor;
 
 /**
@@ -12,13 +16,13 @@ use App\Services\Fulfillment\Support\SecretRedactor;
  *
  * The customer does not need to understand the fulfillment infrastructure, so this exposes shipment
  * number, plain-language status, the items in it and a tracking number — and nothing about providers:
- * no provider name, no internal reference, no error text.
+ * no internal reference, no error text, and the name of a company only where the owner lets customers see it.
  */
 class CustomerFulfillmentPresenter
 {
     private const MIXED_NOTICE_KEY = 'mixed_provider_order_notice';
 
-    public function __construct(private readonly FulfillmentAggregator $aggregator)
+    public function __construct(private readonly FulfillmentAggregator $aggregator, private readonly UnitsOfAnOrder $units, private readonly KeptDecisions $decisions)
     {
     }
 
@@ -56,6 +60,7 @@ class CustomerFulfillmentPresenter
     private function shipment(ProviderFulfillment $fulfillment, int $number): array
     {
         $status = $fulfillment->status;
+        $company = $this->companyShown($fulfillment);
 
         return [
             'shipment_number' => $number,
@@ -65,11 +70,26 @@ class CustomerFulfillmentPresenter
             'tracking_url' => $status->isAcceptedByProvider() ? $fulfillment->tracking_url : null,
             'shipped_at' => $fulfillment->shipped_at?->toIso8601String(),
             'delivered_at' => $fulfillment->delivered_at?->toIso8601String(),
-            'items' => $fulfillment->items->map(static fn (ProviderFulfillmentItem $item): array => [
-                'name' => SecretRedactor::truncate($item->name, 191),
-                'quantity' => $item->quantity,
-            ])->values()->all(),
-        ];
+            'items' => $this->goodsIn($fulfillment),
+        ] + ($company === null ? [] : ['sent_by' => $company]);
+    }
+
+    /** The public name of the company, where the owner's rule lets customers see it. Never the name of an account, which is the owner's own. */
+    private function companyShown(ProviderFulfillment $fulfillment): ?string
+    {
+        $decision = $this->decisions->ofShipment((int) $fulfillment->id);
+
+        return ($decision?->decision['chosen']['shown'] ?? false) ? (string) config("fulfillment.providers.{$decision->provider}.label", $decision->provider) : null;
+    }
+
+    /** @return list<array{name: string, quantity: int}> */
+    private function goodsIn(ProviderFulfillment $fulfillment): array
+    {
+        $goods = $fulfillment->items->isEmpty() && ParcelsOfOwnGoods::isFor($fulfillment->provider)
+            ? $this->units->of($fulfillment)->map(static fn (CarrierParcelUnit $unit): array => ['name' => SecretRedactor::truncate($unit->title, 191), 'quantity' => $unit->quantity])
+            : $fulfillment->items->map(static fn (ProviderFulfillmentItem $item): array => ['name' => SecretRedactor::truncate($item->name, 191), 'quantity' => $item->quantity]);
+
+        return $goods->values()->all();
     }
 
     /** Provider-side detail collapsed to the few states a customer understands. */
