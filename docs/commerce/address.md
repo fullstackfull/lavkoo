@@ -78,6 +78,21 @@ A form asks in at most two steps: the first division of the country, and the pla
 - A return, a pick-up and a replacement use the copy the order keeps. A warehouse may stay without a place.
 - The district stays free text. National Address and postcode are checked for their form only, and no form says that an address was verified.
 
+## Lines proposed for the lists kept by hand
+
+They are not written by this part. Until whoever owns them has read them, these guards stay red.
+
+| List | Line |
+|---|---|
+| `SaudiLiteralsAllowListTest` | `'config/address_forms.php' => ['SA' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'config/address_forms.php', 'why' => 'one row of the countries whose form has fields of its own']]` |
+| `EveryReaderOfTheStorefrontKey…Test`, the country | `'app/Services/Geography/Address/DeliveryCountries.php' => 'where the shop of a country may deliver to is asked of the country it stands in'` |
+| the same, no longer readers | take out `ProductDestinationPermissionController.php` and `CrossBorderPolicy.php`: they ask `DestinationsOutsideMarkets` now |
+| `ACountryIsOfferedOnlyWhereTheShopSellsInSeveralTest` | take out `ProductDestinationPermissionController.php` |
+| `docs/gcc/table-ownership.json` | `"address_place_proposals": {"scope": "derived", "by": "country_code", "why": "A place a customer missed: its name, its country and what stands above it, and nothing of who wrote it."}` |
+| `ShippingRefusalTextTest` | `HOW_MANY_REASONS` from 13 to 16: three answers about a place were added |
+| `SaudiRouteSurfaceTest` | the thirteen routes of `address/*`, `api/v1/address/*` and `admin/address-system/*` that the switches stand before |
+| `lavkooapp`, `test/storefront_cache_inventory_test.dart` | `controllers`: `lib/features/address/controllers/address_places_controller.dart`; `keys`: the same file with `::AppConstants.addressDraft` |
+
 ## Next
 
 - The app of sellers opens the address of an order by its `city_id`. Where the order stands in a place of the directory it shows the name as written and keeps the place, and does not open the lists at it.
