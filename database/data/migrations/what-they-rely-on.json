@@ -2945,7 +2945,7 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
-    "2027_09_05_100000_keep_the_places_and_goods_of_a_carrier": {
+    "2027_09_05_100000_create_carrier_places_and_goods_tables": {
         "creates": [
             "carrier_desks",
             "carrier_places",
@@ -2964,7 +2964,7 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
-    "2027_09_05_100100_keep_the_money_of_a_carrier": {
+    "2027_09_05_100100_create_carrier_money_tables": {
         "creates": [
             "carrier_money_lines",
             "carrier_cash_movements"

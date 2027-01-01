@@ -26,7 +26,7 @@ No account of OTO was used. "Passed on the simulator" means this part's own stan
 
 ## The join with `claude/oto-shipping`
 
-`docs/commerce/oto-stock-money-join.patch` was applied to both branches merged (with `ede5c1d7` of theirs), and its test passes there. It adds eleven cases to `OtoOperation`, their lines in `ExternalOperations`, `AsksThroughTheClient`, which answers our questions through `OtoClient`, and the binding in `FulfillmentServiceProvider`. All but the first and the last touch files of that part, so it is theirs to apply:
+`docs/commerce/oto-stock-money-join.patch` was applied to both branches merged (with `f21e72b7` of theirs), and its test passes there. It adds eleven cases to `OtoOperation`, their lines in `ExternalOperations`, `AsksThroughTheClient`, which answers our questions through `OtoClient`, and the binding in `FulfillmentServiceProvider`. All but the first and the last touch files of that part, so it is theirs to apply:
 
 ```
 git apply docs/commerce/oto-stock-money-join.patch
