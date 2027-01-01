@@ -31,8 +31,10 @@ class SupplyAgreements
 
     public const SENT_BY = ['shop', 'odoo'];
 
+    private const ANY_COMPANY = 0;
+
     /** What an agreement may narrow itself to, and the value that means "any". */
-    private const NARROWS = ['provider_code' => '', 'sales_channel' => '', 'account_id' => 0, 'storefront_country' => '', 'legal_entity_id' => 0];
+    private const NARROWS = ['provider_code' => '', 'sales_channel' => '', 'account_id' => 0, 'storefront_country' => '', 'legal_entity_id' => self::ANY_COMPANY];
 
     public function __construct(
         private readonly WhoseSale $whose,

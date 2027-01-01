@@ -102,7 +102,7 @@ class DocumentChoiceController extends Controller
             'refund_journal' => ['array'],
             'refund_journal.*' => $number,
             ...array_map(static fn (array $answers): array => ['nullable', Rule::in($answers)], DocumentChoices::ANSWERS),
-            'point_worth' => ['nullable', 'required_if:points,' . DocumentChoices::WHEN_EARNED, 'decimal:0,6', 'gt:0', 'max:1000'],
+            'point_worth' => ['nullable', 'required_if:points,' . DocumentChoices::WHEN_EARNED, 'numeric', 'decimal:0,6', 'gt:0', 'max:1000'],
             'of_seller' => ['nullable', 'array'],
             'of_seller.*' => ['nullable', $answer],
             'another_seller' => ['nullable', 'integer', Rule::exists('sellers', 'id')],

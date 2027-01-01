@@ -40,6 +40,10 @@ final class EventsOfTheOtherParts implements DeclaresFinancialEvents, StatesFact
             'provider_fulfillment_items' => ['dropship.supplier_cost'],
             'delivery_syria_parcels' => ['carrier.cash_handed_over', 'expense.cost_of_an_order'],
             'courier_cash_lines' => ['carrier.cash_handed_over'],
+            ...array_fill_keys(['carrier_cash_movements', 'carrier_transfer_parts', 'entrusted_errands'], ['carrier.cash_handed_over']),
+            ...array_fill_keys(['carrier_money_lines', 'carrier_statement_lines', 'direct_file_rows', 'entrusted_money_lines'], ['carrier.cash_handed_over', 'expense.cost_of_an_order']),
+            ...array_fill_keys(['carrier_parcels', 'direct_parcels', 'entrusted_parcels', 'oto_parcels'], ['expense.cost_of_an_order']),
+            'wholesale_order_lines' => ['invoice.order_sale'],
         ];
     }
 
@@ -54,16 +58,22 @@ final class EventsOfTheOtherParts implements DeclaresFinancialEvents, StatesFact
                 'products', 'product_stocks', 'digital_product_variations', 'deal_of_the_days', 'flash_deal_products', 'stock_clearance_products', 'stock_clearance_setups',
                 'category_shipping_costs', 'cross_border_shipping_rates', 'delivery_syria_governorate_rates', 'shipping_methods', 'shipping_zones', 'shipping_rule_drafts',
                 'provider_catalog_items', 'provider_product_mappings', 'sales_channel_product_mappings',
+                'product_card_offers', 'wholesale_prices',
             ], $price),
             ...array_fill_keys(['product_price_changes', 'provider_price_changes', 'exchange_rate_logs'], 'The history of a price or a rate. The rate an order was made at is frozen in the order.'),
             ...array_fill_keys(['carts', 'cart_shippings', 'abandoned_cart_reminders'], 'A basket. Nothing is owed until it is an order.'),
             ...array_fill_keys(['analytics_daily', 'analytics_events', 'analytics_sessions', 'analytics_visitors', 'telemetry_daily', 'seller_insights', 'seller_sla_breaches', 'product_metrics'], $figure),
-            ...array_fill_keys(['operational_cost_reconciliations', 'odoo_reconciliations'], 'A comparison of records that have events of their own.'),
-            ...array_fill_keys(['inventory_pools', 'inventory_source_policies', 'seller_pricing_policies', 'sellers', 'taxes'], $rule),
+            ...array_fill_keys(['carrier_parcel_units', 'direct_parcel_units', 'entrusted_parcel_units', 'oto_parcel_units'], 'What lies in a parcel, at the price frozen in the order.'),
+            ...array_fill_keys(['operational_cost_reconciliations', 'odoo_reconciliations', 'odoo_matching_closing_items', 'odoo_matching_items', 'odoo_matching_shares'], 'A comparison of records that have events of their own.'),
+            ...array_fill_keys([
+                'inventory_pools', 'inventory_source_policies', 'seller_pricing_policies', 'sellers', 'taxes', 'carrier_account_roads', 'odoo_matching_limits', 'pay_plan_papers',
+                'payment_account_assignments', 'payment_account_ways', 'payment_settlement_tariffs', 'wholesale_groups',
+            ], $rule),
             'inventory_location_balances' => 'Pieces, not money. Their value stands in `inventory_cost_consumptions`.',
             ...array_fill_keys([
                 'address_cities', 'ai_setting_logs', 'ai_settings', 'api_snapshots', 'product_works', 'provider_city_sync_runs', 'reviews', 'seller_bulk_jobs',
-            ], 'Counts, places or marks. No money.'),
+                'geo_country_levels', 'geo_places', 'packing_units',
+            ], 'Counts, places, sizes or marks. No money.'),
         ];
     }
 

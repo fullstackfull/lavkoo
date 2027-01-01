@@ -390,7 +390,7 @@ class CustomerController extends Controller
             'address' => 'required',
             'city' => $isStructured ? 'nullable' : 'required',
             'zip' => !$isStructured && getWebConfig(name: 'delivery_zip_code_area_restriction') ? 'required' : 'nullable',
-            'country' => 'required',
+            'country' => 'required|string|max:191',
             'phone' => 'required',
             'latitude' => $isStructured ? 'nullable' : 'required',
             'longitude' => $isStructured ? 'nullable' : 'required',

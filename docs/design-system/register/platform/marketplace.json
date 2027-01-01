@@ -511,7 +511,8 @@
         ],
         "fields": 14,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Bottles that run dry along the coming weeks with the count of goods at each stop, under them each product with how much to order, and a foot that counts the drafts, one for each supplier."
     },
     "resources/views/admin-views/marketplace/suppliers.blade.php": {
         "name": "Suppliers",

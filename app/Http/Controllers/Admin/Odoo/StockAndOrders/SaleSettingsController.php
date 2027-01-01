@@ -96,7 +96,7 @@ class SaleSettingsController extends Controller
             'cancel_confirmed' => ['nullable', Rule::in([SalePolicy::ASIDE, SalePolicy::CANCEL])],
             'total_may_differ' => ['nullable', 'decimal:0,3', 'min:0', 'max:1'],
             'unrecorded_tax' => ['nullable', Rule::in([SalePolicy::HOLD, SalePolicy::NO_TAX, 'number'])],
-            'unrecorded_tax_id' => ['required_if:unrecorded_tax,number', ...$number],
+            'unrecorded_tax_id' => ['required_if:unrecorded_tax,number', 'nullable', 'integer', 'min:1'],
             'mark_field' => ['nullable', 'required_with:mark_value', 'regex:/^[a-z][a-z0-9_]{1,60}$/'],
             'mark_value' => ['nullable', 'required_with:mark_field', 'string', 'max:100'],
             ...array_fill_keys(array_keys(self::NUMBERS), $number),

@@ -10,6 +10,7 @@ use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\Data\FrozenRoute;
 use App\Services\Payments\Engine\Data\PaysFrom;
 use App\Services\Payments\Engine\Data\ShownToPay;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -117,6 +118,18 @@ class PaymentAttempt extends Model
             && ($this->shown_until === null || $this->shown_until->isFuture());
     }
 
+    /** Null too where the address was locked with a key this installation no longer has: the order can still be read, and nobody is asked to pay from an address that is not known. */
+    public function paysFrom(): ?PaysFrom
+    {
+        try {
+            return $this->pays_from === null ? null : new PaysFrom(...$this->pays_from);
+        } catch (DecryptException $unreadable) {
+            report($unreadable);
+
+            return null;
+        }
+    }
+
     public function toAttempt(): Attempt
     {
         return new Attempt(
@@ -154,7 +167,7 @@ class PaymentAttempt extends Model
             kept: $this->kept ?? [],
             raised: $this->raised?->value,
             shown: $this->shown === null ? null : new ShownToPay(...$this->shown),
-            paysFrom: $this->pays_from === null ? null : new PaysFrom(...$this->pays_from),
+            paysFrom: $this->paysFrom(),
         );
     }
 }

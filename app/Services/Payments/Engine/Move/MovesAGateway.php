@@ -41,8 +41,8 @@ use Illuminate\Support\Facades\DB;
 #[Singleton]
 final class MovesAGateway
 {
-    /** What a person says with the move where the old account did not. */
-    private const SAID_BY_THE_MOVE = ['legal_entity_id', 'region', 'external_merchant'];
+    /** What a person says with the move where the old account did not, and the country its company is of. */
+    private const SAID_BY_THE_MOVE = ['storefront_country', 'legal_entity_id', 'region', 'external_merchant'];
 
     public function __construct(
         private readonly PaymentConnectors $connectors,

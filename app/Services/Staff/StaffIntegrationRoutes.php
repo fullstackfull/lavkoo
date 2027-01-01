@@ -22,6 +22,9 @@ use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierStatementsController;
+use App\Http\Controllers\Admin\Fulfillment\ParcelStepsController;
+use App\Http\Controllers\Admin\Fulfillment\WhereGoodsStandController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ReportController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RulesController;
@@ -270,6 +273,26 @@ final class StaffIntegrationRoutes
         ReportController::class => [
             'show' => ['list'],
         ],
+        ParcelStepsController::class => [
+            'ask' => ['fulfillment.route:id'],
+            'settle' => ['fulfillment.route:id'],
+            'look' => ['fulfillment.route:id'],
+        ],
+        // It adds the units of every warehouse together, whichever market each serves.
+        WhereGoodsStandController::class => [
+            'index' => ['unavailable'],
+            'save' => ['unavailable'],
+        ],
+        // The statements of one account at the desk; the page finds no statement and no parcel of another account.
+        CarrierStatementsController::class => [
+            'index' => ['carrier_desk'],
+            'bring' => ['carrier_desk'],
+            'show' => ['carrier_desk'],
+            'take' => ['carrier_desk'],
+            'takeBack' => ['carrier_desk'],
+            'throwAway' => ['carrier_desk'],
+            'close' => ['carrier_desk'],
+        ],
         TryAnOrderController::class => [
             'show' => ['unavailable'],
         ],
@@ -354,6 +377,8 @@ final class StaffIntegrationRoutes
         CarrierStockPlacesController::class => [
             'index' => ['carrier_desk'],
             'switches' => ['carrier_desk'],
+            'clear' => ['carrier_desk'],
+            'withdraw' => ['carrier_desk'],
             'save' => ['carrier_desk'],
             'prove' => ['carrier_desk'],
             'owner' => ['carrier_desk'],

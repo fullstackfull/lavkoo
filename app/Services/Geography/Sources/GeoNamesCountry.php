@@ -31,6 +31,9 @@ final class GeoNamesCountry
 
     private const NUMBERS = ['wkdt' => 'wikidata', 'unlc' => 'unlocode', 'lauc' => 'lau'];
 
+    /** As GeoNamesSorter lays a place. */
+    private const COLUMNS = 12;
+
     private const PLACES_AT_ONCE = 20000;
 
     private const LATIN = '/^[\p{Latin}\p{Common}\p{Inherited}]+$/u';
@@ -127,6 +130,9 @@ final class GeoNamesCountry
         $parts = [];
         foreach (LinesOfAFile::of($path) as $line) {
             $part = explode("\t", $line);
+            if (count($part) < self::COLUMNS) {
+                continue;
+            }
             $ref = $part[0];
             if ($ref === $countryRef) {
                 $held[$ref] = [$part, ''];
@@ -149,6 +155,9 @@ final class GeoNamesCountry
         $wanted = array_flip($parts);
         foreach ($wanted === [] ? [] : LinesOfAFile::of($path) as $line) {
             $part = explode("\t", $line);
+            if (count($part) < self::COLUMNS) {
+                continue;
+            }
             if ($part[5] === 'P' && isset($wanted[$part[0]]) && !in_array($part[6], self::NO_LONGER, true)) {
                 $towns[$part[0]] = [$part, ''];
             }
@@ -215,6 +224,9 @@ final class GeoNamesCountry
         }
         foreach (LinesOfAFile::of($path) as $line) {
             $part = explode("\t", $line);
+            if (count($part) < self::COLUMNS) {
+                continue;
+            }
             if (isset($held[$part[0]])) {
                 continue;
             }

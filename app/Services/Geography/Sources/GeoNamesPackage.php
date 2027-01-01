@@ -68,7 +68,7 @@ final class GeoNamesPackage
         $countries = [];
         foreach (LinesOfAFile::of($path) as $line) {
             $part = explode("\t", $line);
-            if ($line === '' || $line[0] === '#' || !isset($part[16]) || (int) $part[16] === 0) {
+            if ($line === '' || $line[0] === '#' || count($part) < 17 || (int) $part[16] === 0) {
                 continue;
             }
             $countries[$part[0]] = [
@@ -86,7 +86,7 @@ final class GeoNamesPackage
         $parents = [];
         foreach (LinesOfAFile::of($path, 'hierarchy.txt') as $line) {
             $part = explode("\t", $line);
-            if (isset($part[1]) && strcasecmp($part[2] ?? '', 'ADM') !== 0 && !in_array(strtolower($part[2] ?? ''), ['cbsa', 'tourism', 'un m49 region', 'comarca', 'rgn', 'rgn-nuts', 'amt'], true)) {
+            if (count($part) > 1 && strcasecmp($part[2] ?? '', 'ADM') !== 0 && !in_array(strtolower($part[2] ?? ''), ['cbsa', 'tourism', 'un m49 region', 'comarca', 'rgn', 'rgn-nuts', 'amt'], true)) {
                 $parents[(int) $part[1]] ??= (int) $part[0];
             }
         }

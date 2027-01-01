@@ -273,6 +273,11 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `auction_commission_payments` | `auction.commission` |
 | `auction_products` | `auction.commission` |
 | `bnpl_payment_attempts` | `payment.authorised`, `payment.pay_later_captured` |
+| `carrier_cash_movements` | `carrier.cash_handed_over` |
+| `carrier_money_lines` | `carrier.cash_handed_over`, `expense.cost_of_an_order` |
+| `carrier_parcels` | `expense.cost_of_an_order` |
+| `carrier_statement_lines` | `carrier.cash_handed_over`, `expense.cost_of_an_order` |
+| `carrier_transfer_parts` | `carrier.cash_handed_over` |
 | `channel_bank_lines` | `channel.payout_received`, `settlement.bank_fee` |
 | `channel_payout_parts` | `settlement.payout` |
 | `channel_statement_lines` | `channel.sale`, `channel.refund` |
@@ -287,7 +292,12 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `delivery_syria_parcels` | `carrier.cash_handed_over`, `expense.cost_of_an_order` |
 | `deliveryman_balances` | `rider.charge_earned`, `rider.cash_in_hand`, `rider.payout` |
 | `deliveryman_wallets` | `rider.charge_earned`, `rider.cash_in_hand`, `rider.payout` |
+| `direct_file_rows` | `carrier.cash_handed_over`, `expense.cost_of_an_order` |
 | `direct_order_lines` | `dropship.request` |
+| `direct_parcels` | `expense.cost_of_an_order` |
+| `entrusted_errands` | `carrier.cash_handed_over` |
+| `entrusted_money_lines` | `carrier.cash_handed_over`, `expense.cost_of_an_order` |
+| `entrusted_parcels` | `expense.cost_of_an_order` |
 | `external_order_lines` | `channel.sale` |
 | `gateway_confirmations` | `payment.captured` |
 | `inventory_cost_layers` | `purchase.goods_received`, `stock.cost_of_goods_sold` |
@@ -304,6 +314,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `order_item_commissions` | `seller.commission` |
 | `order_payment_returns` | `refund.by_the_desk`, `refund.through_the_gateway`, `refund.into_the_wallet`, `refund.of_an_edit` |
 | `order_transactions` | `invoice.order_sale`, `payment.cash_on_delivery`, `seller.earning` |
+| `oto_parcels` | `expense.cost_of_an_order` |
 | `payment_requests` | `payment.captured`, `wallet.top_up`, `payment.due_of_an_edit`, `auction.entry_fee`, `auction.claim`, `auction.commission` |
 | `paytabs_invoices` | `payment.captured` |
 | `profile_commission_lines` | `creator.commission` |
@@ -325,6 +336,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `users` | `wallet.top_up`, `wallet.spent`, `points.earned` |
 | `vendor_payout_requests` | `seller.payout` |
 | `vendor_settlements` | `seller.settlement` |
+| `wholesale_order_lines` | `invoice.order_sale` |
 | `withdraw_requests` | `seller.payout`, `rider.payout` |
 
 ## Tables whose figures move nothing
@@ -334,16 +346,18 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `abandoned_cart_reminders` | A basket. Nothing is owed until it is an order. |
 | `add_fund_bonus_categories` | A rule. The bonus that was given stands in `wallet_transactions.admin_bonus`. |
 | `add_fund_bonus_categorieses` | The same rule under the second name one model gives it. |
-| `address_cities` | Counts, places or marks. No money. |
+| `address_cities` | Counts, places, sizes or marks. No money. |
 | `admin_wallet_histories` | Nothing writes or reads it. |
-| `ai_setting_logs` | Counts, places or marks. No money. |
-| `ai_settings` | Counts, places or marks. No money. |
+| `ai_setting_logs` | Counts, places, sizes or marks. No money. |
+| `ai_settings` | Counts, places, sizes or marks. No money. |
 | `analytics_daily` | A figure for a report, counted from records that have events of their own. |
 | `analytics_events` | A figure for a report, counted from records that have events of their own. |
 | `analytics_sessions` | A figure for a report, counted from records that have events of their own. |
 | `analytics_visitors` | A figure for a report, counted from records that have events of their own. |
-| `api_snapshots` | Counts, places or marks. No money. |
+| `api_snapshots` | Counts, places, sizes or marks. No money. |
 | `approval_requests` | What a second person is asked about. The money moves where the approved change writes it. |
+| `carrier_account_roads` | A rule. What it came to stands where it was applied. |
+| `carrier_parcel_units` | What lies in a parcel, at the price frozen in the order. |
 | `cart_shippings` | A basket. Nothing is owed until it is an order. |
 | `carts` | A basket. Nothing is owed until it is an order. |
 | `category_shipping_costs` | A price or a rate offered. What was charged stands in the order. |
@@ -352,35 +366,50 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `deal_of_the_days` | A price or a rate offered. What was charged stands in the order. |
 | `delivery_syria_governorate_rates` | A price or a rate offered. What was charged stands in the order. |
 | `digital_product_variations` | A price or a rate offered. What was charged stands in the order. |
+| `direct_parcel_units` | What lies in a parcel, at the price frozen in the order. |
 | `discount_agreements` | An agreement on shares. What it came to for an order stands in `order_discount_shares`. |
+| `entrusted_parcel_units` | What lies in a parcel, at the price frozen in the order. |
 | `exchange_rate_logs` | The history of a price or a rate. The rate an order was made at is frozen in the order. |
 | `flash_deal_products` | A price or a rate offered. What was charged stands in the order. |
+| `geo_country_levels` | Counts, places, sizes or marks. No money. |
+| `geo_places` | Counts, places, sizes or marks. No money. |
 | `inventory_location_balances` | Pieces, not money. Their value stands in `inventory_cost_consumptions`. |
 | `inventory_pools` | A rule. What it came to stands where it was applied. |
 | `inventory_source_policies` | A rule. What it came to stands where it was applied. |
 | `legal_entities` | The company itself: its numbers are names, not amounts. |
 | `odoo_approvals` | The amount a person allowed a document to be posted for. The document moves the money. |
 | `odoo_documents` | Where a document stands in Odoo. The money stands in the order, the refund or the ledger the document was made of. |
+| `odoo_matching_closing_items` | A comparison of records that have events of their own. |
+| `odoo_matching_items` | A comparison of records that have events of their own. |
+| `odoo_matching_limits` | A rule. What it came to stands where it was applied. |
+| `odoo_matching_shares` | A comparison of records that have events of their own. |
 | `odoo_reconciliations` | A comparison of records that have events of their own. |
 | `odoo_tax_rules` | A rule. What it came to stands in `odoo_tax_decisions`. |
 | `odoo_trade_packs` | How many pieces a pack holds. No money. |
 | `odoo_trade_price_rules` | A price or a rate offered. What was charged stands in the order. |
 | `odoo_trade_units` | The ratio of two units. No money. |
 | `operational_cost_reconciliations` | A comparison of records that have events of their own. |
+| `oto_parcel_units` | What lies in a parcel, at the price frozen in the order. |
+| `packing_units` | Counts, places, sizes or marks. No money. |
+| `pay_plan_papers` | A rule. What it came to stands where it was applied. |
+| `payment_account_assignments` | A rule. What it came to stands where it was applied. |
+| `payment_account_ways` | A rule. What it came to stands where it was applied. |
 | `payment_routing_rules` | Limits by which a way of paying is offered. |
+| `payment_settlement_tariffs` | A rule. What it came to stands where it was applied. |
+| `product_card_offers` | A price or a rate offered. What was charged stands in the order. |
 | `product_metrics` | A figure for a report, counted from records that have events of their own. |
 | `product_price_changes` | The history of a price or a rate. The rate an order was made at is frozen in the order. |
 | `product_stocks` | A price or a rate offered. What was charged stands in the order. |
-| `product_works` | Counts, places or marks. No money. |
+| `product_works` | Counts, places, sizes or marks. No money. |
 | `products` | A price or a rate offered. What was charged stands in the order. |
 | `profile_commission_rules` | A rule. What it came to stands in the ledger of the person. |
 | `provider_catalog_items` | A price or a rate offered. What was charged stands in the order. |
-| `provider_city_sync_runs` | Counts, places or marks. No money. |
+| `provider_city_sync_runs` | Counts, places, sizes or marks. No money. |
 | `provider_price_changes` | The history of a price or a rate. The rate an order was made at is frozen in the order. |
 | `provider_product_mappings` | A price or a rate offered. What was charged stands in the order. |
-| `reviews` | Counts, places or marks. No money. |
+| `reviews` | Counts, places, sizes or marks. No money. |
 | `sales_channel_product_mappings` | A price or a rate offered. What was charged stands in the order. |
-| `seller_bulk_jobs` | Counts, places or marks. No money. |
+| `seller_bulk_jobs` | Counts, places, sizes or marks. No money. |
 | `seller_insights` | A figure for a report, counted from records that have events of their own. |
 | `seller_pricing_policies` | A rule. What it came to stands where it was applied. |
 | `seller_sla_breaches` | A figure for a report, counted from records that have events of their own. |
@@ -397,6 +426,8 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `supply_agreements` | A rule: who sells the goods and at what commission. What it came to stands in the lines of the sale. |
 | `taxes` | A rule. What it came to stands where it was applied. |
 | `telemetry_daily` | A figure for a report, counted from records that have events of their own. |
+| `wholesale_groups` | A rule. What it came to stands where it was applied. |
+| `wholesale_prices` | A price or a rate offered. What was charged stands in the order. |
 
 ## Looked for and not found in the shop
 

@@ -19,6 +19,7 @@ use App\Services\Payments\Local\Paymob\PaymobRegion;
 use App\Services\Payments\Local\Paymob\PaymobWay;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Illuminate\Support\Facades\Http;
 use Tests\Support\Payments\PaysLocally;
 use Tests\Support\Payments\SimulatedPaymob;
 use Tests\TestCase;
@@ -38,6 +39,7 @@ final class EveryWayOfPaymobInEgyptTest extends TestCase
         parent::setUp();
 
         $this->paymob = SimulatedPaymob::open();
+        Http::preventStrayRequests();
         $this->paymob->merchant('501', 'https://accept.paymob.com', 'egy_sk_test_1', 'api-eg', 'hmac-eg', array_fill_keys(
             [...array_map($this->numberOf(...), PaymobWay::cases()), 900],
             ['currency' => 'EGP', 'live' => false],
