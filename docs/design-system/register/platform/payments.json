@@ -256,7 +256,7 @@
         "forms": [
             "admin.payments.gateways.save"
         ],
-        "fields": 9,
+        "fields": 10,
         "old look": 0,
         "state": "composed",
         "composed": "Each way of an account with its banks, companies and plans under it, a line each with three switches, and below it the form that adds one switched off"

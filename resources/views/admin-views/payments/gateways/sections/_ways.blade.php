@@ -29,12 +29,15 @@
                                     @endforeach
                                 </div>
                                 @if ($mayTie)
-                                    <details class="k-account__keys" @if ($way['min'] !== null || $way['max'] !== null || $way['integration'] !== null || $errors->has("rows.$line.*")) open @endif>
+                                    <details class="k-account__keys" @if ($way['min'] !== null || $way['max'] !== null || $way['integration'] !== null || $way['hold_hours'] !== null || $errors->has("rows.$line.*")) open @endif>
                                         <summary>{{ translate('limits_and_number_at_the_provider') }}</summary>
                                         <div class="k-pay-fields">
                                             <x-k.field :label="translate('least')" for="way-least-{{ $line }}"><input class="form-control k-num" id="way-least-{{ $line }}" name="rows[{{ $line }}][min]" inputmode="decimal" dir="ltr" value="{{ old("rows.$line.min", $way['min']) }}"></x-k.field>
                                             <x-k.field :label="translate('most')" for="way-most-{{ $line }}"><input class="form-control k-num" id="way-most-{{ $line }}" name="rows[{{ $line }}][max]" inputmode="decimal" dir="ltr" value="{{ old("rows.$line.max", $way['max']) }}"></x-k.field>
                                             <x-k.field :label="translate('settings_field_integration')" for="way-number-{{ $line }}" :hint="translate('only_where_the_provider_gave_this_way_a_number_of_its_own')"><input class="form-control" id="way-number-{{ $line }}" name="rows[{{ $line }}][integration]" maxlength="64" dir="ltr" autocomplete="off" value="{{ old("rows.$line.integration", $way['integration']) }}"></x-k.field>
+                                            @if (\App\Enums\Payments\PaymentMethodKind::from($way['kind'])->mayBePaidLater())
+                                                <x-k.field :label="\App\Services\Payments\Panel\WordsOfPaying::field('hold_hours')" for="way-hold-{{ $line }}" :hint="translate('goods_kept_for_a_payment_code_cannot_be_sold_to_anybody_else_meanwhile')" :error="$errors->first('rows.' . $line . '.hold_hours')"><input class="form-control k-num" id="way-hold-{{ $line }}" name="rows[{{ $line }}][hold_hours]" type="number" min="1" max="720" dir="ltr" value="{{ old("rows.$line.hold_hours", $way['hold_hours']) }}"></x-k.field>
+                                            @endif
                                             <label class="k-line-up__first"><input class="form-check-input" type="checkbox" name="rows[{{ $line }}][gone]" value="1"><span>{{ translate('take_this_line_away') }}</span></label>
                                         </div>
                                     </details>

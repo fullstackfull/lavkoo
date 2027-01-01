@@ -12,6 +12,7 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 /** The payments a gateway gave no clear answer to, and the one thing a person can do about them. */
 class UnansweredPaymentController extends PaymentPanelController
@@ -23,9 +24,12 @@ class UnansweredPaymentController extends PaymentPanelController
         parent::__construct(desk: $desk, markets: $markets, words: $words);
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        return $this->page(view: 'unanswered', draft: $this->desk->draft(), data: ['attempts' => $this->payments->inSight(perPage: self::PER_PAGE), 'payments' => $this->payments]);
+        $isHeld = $request->boolean('held');
+        $attempts = $isHeld ? $this->payments->heldByCustomers(perPage: self::PER_PAGE) : $this->payments->inSight(perPage: self::PER_PAGE);
+
+        return $this->page(view: 'unanswered', draft: $this->desk->draft(), data: ['attempts' => $attempts->withQueryString(), 'payments' => $this->payments, 'isHeld' => $isHeld]);
     }
 
     public function end(EndAPaymentRequest $request, string $attempt): RedirectResponse
@@ -34,11 +38,14 @@ class UnansweredPaymentController extends PaymentPanelController
         abort_unless($this->payments->mayEnd(attempt: $attempt), 403);
 
         try {
-            $this->payments->end(attempt: $attempt, because: $request->validated('because'), adminId: auth('admin')->id())
+            $this->payments->end(attempt: $attempt, because: $request->validated('because'), adminId: auth('admin')->id(), knowingItIsOpen: $request->boolean('knowing_it_is_open'))
                 ? ToastMagic::success(translate('this_payment_is_ended_and_the_customer_can_pay_again'))
                 : ToastMagic::info(translate('the_gateway_answered_now_and_nothing_had_to_be_ended'));
         } catch (DomainException $refused) {
             ToastMagic::error(WordsOfPaying::named($refused->getMessage()));
+            if ($refused->getMessage() === PaymentsWithoutAnAnswer::STILL_OPEN) {
+                return back()->with('still_open', $attempt->id)->withInput();
+            }
         }
 
         return back();

@@ -72,6 +72,7 @@
                                 [translate('settles_in'), $offer->settlementCurrency ?? translate('not_known')],
                                 [translate('fee_estimated'), $known($cost['fee'], $cost['currency'])],
                                 [translate('net_estimated'), $known($cost['net'], $cost['currency'])],
+                                [translate('if_the_customer_wants_another_way'), $offer->staysOpen ? translate('they_wait_until_this_number_ends_because_nobody_can_cancel_it') : null],
                                 [translate('why_this_account'), \App\Services\Payments\Panel\WordsOfPaying::because($offer->because)],
                             ]" />
                         </article>
