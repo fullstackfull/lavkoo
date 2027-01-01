@@ -4,6 +4,7 @@ namespace App\Services\Odoo\Expenses;
 
 use App\Enums\Expenses\ExpenseDocument;
 use App\Enums\Expenses\ExpenseState;
+use App\Enums\Expenses\PostingState;
 use App\Models\ShopExpense;
 use App\Models\ShopExpensePayment;
 use App\Services\Odoo\Contracts\GivesRowsToMatch;
@@ -29,6 +30,7 @@ final readonly class ExpenseRows implements GivesRowsToMatch
         private LinkBook $links,
         private HearsBills $bills,
         private HearsEmployeeExpenses $claims,
+        private EmployeeReceipts $receipts,
     ) {
     }
 
@@ -61,6 +63,10 @@ final readonly class ExpenseRows implements GivesRowsToMatch
             }
             $where = [...$reader->where(scope: $scope), [$day, '>=', $period->from], [$day, '<=', $period->until]];
             foreach ($this->odoo->all(scope: $scope, model: $reader->model(), where: $where, fields: $reader->fields(scope: $scope)) as $record) {
+                if ($reader === $this->bills && $this->receipts->expensesOn(scope: $scope, document: $record->ref->id) !== []) {
+                    // The expenses on it give their own rows.
+                    continue;
+                }
                 $row = $this->ofOdoo(scope: $scope, record: $record);
                 yield $row;
                 $id = (int) $row->local?->id;
@@ -152,6 +158,8 @@ final readonly class ExpenseRows implements GivesRowsToMatch
 
     private function ofOdoo(OdooScope $scope, RemoteRecord $record): MatchingRow
     {
+        $reader = $record->ref->model === CreateSupplierBill::MODEL ? $this->bills : $this->claims;
+        $record = $reader->complete(scope: $scope, record: $record);
         $values = $record->values;
         $local = $this->links->localOf(scope: $scope, remote: $record->ref, type: ExpenseInOdoo::LOCAL);
         $isABill = $record->ref->model === CreateSupplierBill::MODEL;
@@ -168,11 +176,11 @@ final readonly class ExpenseRows implements GivesRowsToMatch
             figures: array_map($signed, array_filter([
                 'net' => $values['amount_untaxed'] ?? null,
                 'tax' => $values['amount_tax'] ?? $values['tax_amount_currency'] ?? null,
-                'open' => $values['amount_residual'] ?? null,
+                'open' => $reader->openOf(record: $record),
             ], static fn (mixed $amount): bool => is_numeric($amount))),
             local: $local,
             remote: $record->ref,
-            isFinal: in_array($values['state'] ?? null, ['posted', 'in_payment', 'paid', 'done'], true) && ExpenseWrite::idOf($values['company_id'] ?? null) === $scope->companyId,
+            isFinal: $reader->postingOf(record: $record) === PostingState::Posted && ExpenseWrite::idOf($values['company_id'] ?? null) === $scope->companyId,
         );
     }
 }

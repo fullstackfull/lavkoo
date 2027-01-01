@@ -244,6 +244,7 @@ final class BooksInMemory implements LinkBook, NamesReferences, PolicyBook, Read
             $value = is_array($values[$field] ?? null) ? $values[$field][0] : ($values[$field] ?? null);
             $stack[] = match ($operator) {
                 '=' => $value === $asked,
+                '!=' => ($value ?? false) !== $asked,
                 'in' => in_array($value, $asked, true),
                 '>=' => $value >= $asked,
                 '<=' => $value <= $asked,

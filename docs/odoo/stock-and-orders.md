@@ -1,0 +1,120 @@
+# Stock and orders
+
+Part STOCK AND ORDERS of [PROGRAM.md](PROGRAM.md). Code `app/Services/Odoo/StockAndOrders`, tests `tests/Feature/Odoo/StockAndOrders`, tables `database/migrations/2027_07_03_100000_create_the_stock_and_the_orders_shared_with_odoo.php`.
+
+## Where it stands
+
+Built, passed on the in-memory Odoo, and verified on a test Odoo 17.0, 18.0 and 19.0 for what the last table says. **Not switched on anywhere.**
+
+- **Stock**: a place is one shelf of ours that one location of Odoo counts, with a named owner of the balance, the hold, the shipping and the receiving. The net figure: ten, two sold, Odoo says eight: eight, however often it says so. Longest age, lots and expiry, damaged goods and goods of another owner apart.
+- **Hold**: two shops on the same units keep them in Odoo while a customer pays, with a stated answer when Odoo is silent.
+- **Sales**: each order is told as one `sale.order`, its total compared with what the customer pays before it is confirmed; changed and cancelled under the settings of the shop.
+- **Deliveries**: each part of a split shipment and what waits is a row of its own; the number of the parcel reaches the order, and no second shipment is made.
+- **Returns**: with quantity and condition, both ways, bound to the movement that took the goods there. Money given back moves no goods.
+- **Orders that begin in Odoo**: only with the mark of the shop's channel, else not read; in doubt they wait for a person.
+- **Matching** (`orders`) and the financial events `sale.order_placed`, `stock.cost_of_goods_sold`, `stock.value_lost_or_found`.
+- **Panel**: shelves, one shelf, sales, deliveries, what was set aside. Accounting → Odoo → Stock and orders, permission `operational_costs`.
+
+**Next, first step for whoever goes on:** read `OnARealOdooTest`, then try a marked order of Odoo and a hold of two shops on the lab; the lab has no field for the mark yet.
+
+## Who owns what today
+
+| balance or stage | owner | where |
+|---|---|---|
+| what the store sells from | the shop | `products.current_stock` and `qty` in `products.variation`; taken when the order is placed (`OrderManager::addOrderDetailsData`), given back by `order_details.is_stock_decreased` |
+| a product assigned to Torod Point | Torod, while its synchronisation is on and fresh | `ProviderStockOwnership`, `InventorySyncService` |
+| a product of M5AZN | M5AZN, by its own flow | `InventorySyncService` |
+| what a marketplace may sell | the shelf, less the holds of store and marketplaces and the reserve | `PoolNet`, `ReservationService`, told through `StockEventOutbox` |
+| goods at a marketplace (FBA, FBN) | the marketplace | `inventory_locations.source_of_truth = channel` |
+| units of a customer who is paying | the shop | `UnitsHeldWhilePaying`, `checkout_holds` |
+| batches and expiry | the shop | `ProductBatch`, `BatchesFollowTheStock`, first expired first out |
+| the order of a marketplace that we ship | the marketplace's order; ours is made from it | `ChannelOrderMaterializer`, `external_order_mappings.order_id` |
+| shipping | the provider of the product | LogesTechs is a carrier and keeps no balance |
+| goods that come back | the shop | `ReturnLogisticsService`; money given back never restocks |
+| **a shelf opened for Odoo** | **Odoo** | `odoo_stock_places`, `inventory_locations.source_of_truth = odoo` |
+
+There is no second counter. A figure of Odoo lands in `inventory_location_balances`, and the store's number is worked out from it whole each time.
+
+## How a figure is made
+
+`free in Odoo + units held for customers who are paying − our sales Odoo does not show yet`.
+
+Which sales Odoo shows is looked up one by one, by the sale and its transfers, and kept with the figure (`odoo_counted_units`). It is never guessed from a time or a difference. The promises are read before and after the quantities; if anything moved in between, the earlier figure stays. A quantity that Odoo took off its list is zero only where goods of that product passed the shelf before; otherwise nothing is known and nothing is written. A figure older than the place allows is not sold from, and is kept.
+
+## How a sale is told
+
+`RecordsSales` records the event in the transaction of the order; `TellsSales` reads the order as it is now and brings Odoo there. The prices are ours, each discount is a line of its own, and nothing is left to a price list of Odoo.
+
+- **Taxes**: our own tax where it is tied to one of Odoo (`tax` in [SHARED_NAMES.md](SHARED_NAMES.md)); else what the [tax part](taxes.md) decided of the same sale; else the setting for a sale without a recorded tax. What none of them answers holds the sale.
+- **Confirming**: never, when placed, or when paid. Before it, the total of Odoo must be that of the customer, to the decimals of the currency; the allowed difference is nothing until somebody types one.
+- **A confirmed sale changed or cancelled here**: set aside for a person, unless the shop chose otherwise. Goods that left are never cancelled.
+- **Which sales**: those of the shop itself. Sellers, tills and marketplaces each have a switch.
+- **An order made to fulfil a marketplace's order** goes under the marketplace's order (`channel_order`), so it is never a second sale.
+- **From Odoo** nothing moves the status of an order, a payment, a refund, a shipment or a message. What a person did to our sale there is shown and not followed.
+
+17.0 rounds a price to two decimals until its setting `Product Price` is raised; a shop with three decimals is then held by the comparison of the total, not told wrongly.
+
+## Switches
+
+Nothing happens until: the engine is open for the domain `stock` (see [engine.md](engine.md)), and a place has every owner named, a longest age, and is opened. Closing it gives the shelf the count it had.
+
+| ability | switch | off |
+|---|---|---|
+| sales told | domain `sales`, and its day of beginning | no event is told |
+| confirming, changing and cancelling in Odoo | settings of the sales page | an offer stays an offer; the rest is set aside |
+| deliveries, returns | domains `fulfilment`, `returns`; the steps `send_delivery`, `receive_return` each have their own | nothing is validated in Odoo |
+| hold in Odoo | the place says `central_hold` | our own hold alone, as today |
+| orders from Odoo | mark and value typed, and "make orders" | not read; with a mark alone they wait for a person |
+
+Commands, each doing nothing while no place is open or no sale is told: `odoo:read-stock`, `odoo:note-sales`, `odoo:let-holds-go`.
+
+## Decisions, each of which can be taken back
+
+1. Two shops on the same units: a location of their own in Odoo each, or one hold in Odoo. No percentages: nothing would keep them true.
+2. One open place feeds a product in the store. Opening takes over only products that are tied, physical, ours, and of no provider.
+3. A figure is whole units, rounded down. Kits are not covered.
+4. Goods of another owner in Odoo are not sold.
+5. A sale of a till is not told to Odoo by itself, so its units stay "not shown yet" until it is.
+6. A hold in Odoo is a reserved transfer, not a sale. Four seconds to ask, ten in all; without an answer the units are refused, or sold down to the margin that was typed.
+7. An order that began in Odoo is made only where a shelf of Odoo feeds its goods, and only for a country that orders record.
+8. The number of a parcel that Odoo gives for an order of a marketplace is shown, and not sent on to the marketplace by itself.
+9. An employee who is limited to a country or a company does not see these pages: they show the whole connection.
+
+## What was tried on a real Odoo
+
+`OnARealOdooTest`, on the lab of [lab/README.md](lab/README.md), company with three decimals. It is skipped where no lab is named.
+
+| tried | 17.0 | 18.0 | 19.0 |
+|---|---|---|---|
+| ten, two sold, told, confirmed at 3.409, sent in two parts: eight all along | passed | passed | passed |
+| cancelled: units free again, once | passed | passed | passed |
+| sent and received by the shop, one good and one damaged, no credit note | passed | passed | passed |
+| units kept while paying, refused to the other shop, given back | passed | passed | passed |
+
+Found there and repaired: the movement of a return has to name the line of the sale, or Odoo goes on counting the goods as delivered.
+
+19.0 was asked over JSON-2, the two before it over XML-RPC. The tests of this folder also pass on MariaDB 10.11 and MySQL 8.0 with `ONLY_FULL_GROUP_BY`.
+
+Only on the in-memory Odoo: lots and expiry, goods of another owner, tracking numbers (the lab has no `delivery` module), orders that begin in Odoo, matching.
+
+## Lines proposed for the lists kept by hand
+
+The guards are red and were not touched. A schedule of this part exists only while a place is open, so the counts of the schedule do not move for it.
+
+| list | line |
+|---|---|
+| `docs/gcc/table-ownership.json` | `odoo_stock_places`: `warehouse`, by `location_id`. `odoo_counted_units`, `odoo_stock_holds`: `derived`, by `place_id -> odoo_stock_places.location_id`. `odoo_set_aside`, `odoo_deliveries`: `derived`, by `scope_id -> odoo_scopes.legal_entity_id` |
+| `NoSecondStockEngineTest` | the migration `2027_07_03_100000_…`: it keeps who counts a shelf and which sales a figure holds already; the figure itself is in `inventory_location_balances` |
+| `OrderCreatorRegister::CREATORS` | `app/Services/Odoo/StockAndOrders/Orders/MakesOrdersOfOdoo.php`: `RECORDS_ITS_MARKET`, `NOT_A_NEW_SALE`, because Odoo has confirmed the sale already |
+| `PersonalColumns` | `odoo_set_aside.reason`, `odoo_stock_holds.reason`: a code of ours, never the words of a person |
+| `ACompanyIsWrittenFromItsCountryTest` `SOURCES` | `Orders/SalesOfTheShop.php`: the company recorded on the order, or that of the marketplace's account |
+| the same, `READS_ONLY` | `Fulfilment/DeliveriesFromOdoo.php`, `Orders/RecordsSales.php`, `Orders/SaleOfTheShop.php`, `Matching/OrdersToMatch.php`, `Returns/RecordsReturns.php`: they carry that company to the event and write it on no row of ours |
+| readers of the storefront key, and `storefront-key-stored-readings.php` | `Orders/SalesOfTheShop.php` `ofAMarketplace` 1, the shop of the account; `Panel/ShelfPages.php` `scopes` 1, the shop of the scope, shown as a name |
+| `StaffOrderInventory` | `SaleSettingsController`, `SetAsideController`: closed to an employee who is limited to a market |
+| `StaffProductInventory` | `ShelfController`: the same |
+| `docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md` | the twelve addresses `admin/odoo/stock-and-orders…`, each `unavailable` |
+| `StaffSliceSixScreensTest` | three controllers more |
+
+## Taken from Premier Dash
+
+Nothing.

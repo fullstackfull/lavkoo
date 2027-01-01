@@ -135,9 +135,9 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 
 | Event | One source here | Decision | In Odoo | Why, and what keeps it from being counted twice | Company | Currency | Days | Taken back by |
 |---|---|---|---|---|---|---|---|---|
-| `sale.order_placed` | `orders` | matched only | `sale.order` | An order is a promise and books nothing. The sales order is made from the same row as the invoice, and the invoice is made from the sales order where one exists. | the company of the order | `orders.currency_code` | the day it was placed | cancellation |
+| `sale.order_placed` | `orders` | matched only | `sale.order` | An order is a promise and books nothing. Its sale in Odoo is written once under the reference of the order, and the invoice is made from it where one exists. | the company of the order | `orders.currency_code` | the day it was placed | cancellation |
 | `stock.cost_of_goods_sold` | `inventory_cost_consumptions` | held | `account.move` | The cost of what left. Odoo books it by itself when the stock is valued automatically, and the present draft entries of costs book it too: one of the two, chosen in the scope and never both. Until it is chosen, the present way stays. | the company of the scope | `inventory_cost_consumptions.currency` | `consumed_at` | `reversed_at`, when goods come back sound |
-| `stock.value_lost_or_found` | `stock_movements` | held | `stock.move` | Counting differences, damage and expiry. The shop records pieces and no value. Odoo values an adjustment itself, so an entry from here would be the second. | the company of the scope | not recorded | the day of the movement | the opposite movement |
+| `stock.value_lost_or_found` | `stock_movements` | held | `stock.move` | Counting differences, damage and expiry. The shop records pieces and no value, and Odoo values an adjustment itself, so an entry from here would be the second. | the company of the scope | not recorded | the day of the movement | the opposite movement |
 
 ### taxes
 
@@ -185,7 +185,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 - `settlement.fee_tax`: Whether the tax of a fee is claimed back is a decision of tax. Without a tax chosen for it no bill is written.
 - `settlement.tax_withheld`: What the channel paid to the tax office in the name of the shop waits for its accountant.
 - `stock.cost_of_goods_sold`: The cost of what left. Odoo books it by itself when the stock is valued automatically, and the present draft entries of costs book it too: one of the two, chosen in the scope and never both. Until it is chosen, the present way stays.
-- `stock.value_lost_or_found`: Counting differences, damage and expiry. The shop records pieces and no value. Odoo values an adjustment itself, so an entry from here would be the second.
+- `stock.value_lost_or_found`: Counting differences, damage and expiry. The shop records pieces and no value, and Odoo values an adjustment itself, so an entry from here would be the second.
 - `tax.import`: Duty and tax at the border come with the bill of the carrier or the customs. Until that bill is there, the amount is an estimate.
 - `tax.period`: Closing a tax period, paying it and the tax on profit stay with the accountant. Only their data is given.
 - `tax.withheld`: What is kept back from a payment abroad is owed to the authority. Its account and its certificate are for the accountant to settle first.

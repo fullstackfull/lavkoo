@@ -11,6 +11,9 @@ use App\Http\Controllers\Admin\Accounting\OdooConnectionController;
 use App\Http\Controllers\Admin\Accounting\OdooMappingController;
 use App\Http\Controllers\Admin\Accounting\OdooOutboxController;
 use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
+use App\Http\Controllers\Admin\Odoo\StockAndOrders\SaleSettingsController;
+use App\Http\Controllers\Admin\Odoo\StockAndOrders\SetAsideController;
+use App\Http\Controllers\Admin\Odoo\StockAndOrders\ShelfController;
 use App\Http\Controllers\Admin\Accounting\OdooTradeController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\Odoo\CentreController as OdooCentreController;
@@ -292,6 +295,25 @@ final class StaffIntegrationRoutes
         OdooReconciliationController::class => [
             'index' => ['list', 'company.input:entity?'],
             'build' => ['company.input:entity'],
+        ],
+        // A shelf feeds the shops of several markets and a connection belongs to a whole company, so none of it is narrowed.
+        ShelfController::class => [
+            'index' => ['unavailable'],
+            'show' => ['unavailable'],
+            'save' => ['unavailable'],
+            'open' => ['unavailable'],
+            'close' => ['unavailable'],
+            'names' => ['unavailable'],
+        ],
+        SaleSettingsController::class => [
+            'index' => ['unavailable'],
+            'save' => ['unavailable'],
+        ],
+        SetAsideController::class => [
+            'index' => ['unavailable'],
+            'deliveries' => ['unavailable'],
+            'leave' => ['unavailable'],
+            'makeOrder' => ['unavailable'],
         ],
         // A scope keeps one company's stream with Odoo. The pages themselves offer only the scopes of the employee's companies.
         OdooTradeController::class => [
