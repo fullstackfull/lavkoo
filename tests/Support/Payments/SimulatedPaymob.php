@@ -25,6 +25,12 @@ final class SimulatedPaymob
     /** @var list<array{host: string, path: string, body: array<string, mixed>, authorization: string}> */
     public array $asked = [];
 
+    /** @var array<string, array<string, mixed>> links by our reference */
+    public array $links = [];
+
+    /** @var array<int, array<int, list<array<string, mixed>>>>|null by integration number and amount, as the published widget reads them; null: no answer */
+    public ?array $bankPlans = [];
+
     private bool $losesTheNextAnswer = false;
 
     private int $next = 192036400;
@@ -53,7 +59,7 @@ final class SimulatedPaymob
     /** @param array<string, mixed> $as what differs from a plain card payment that went through */
     public function pay(string $ourReference, array $as = []): int
     {
-        $intention = $this->intentions[$ourReference];
+        $intention = $this->intentions[$ourReference] ?? $this->links[$ourReference];
         $id = $this->next++;
         $this->transactions[$id] = array_replace([
             'id' => $id,
@@ -136,14 +142,21 @@ final class SimulatedPaymob
     {
         $address = parse_url($sent->url());
         $host = $address['scheme'] . '://' . $address['host'];
-        $body = $sent->data();
+        $body = $sent->isMultipart() ? array_column($sent->data(), 'contents', 'name') : $sent->data();
         $authorization = $sent->header('Authorization')[0] ?? '';
         $this->asked[] = ['host' => $host, 'path' => $address['path'], 'body' => $body, 'authorization' => $authorization];
 
         $answer = match (true) {
             $address['path'] === '/v1/intention/' => $this->intend(merchant: $this->merchantBy(host: $host, key: 'secret', value: str_replace('Token ', '', $authorization)), body: $body),
             $address['path'] === '/api/auth/tokens' => $this->token(merchant: $this->merchantBy(host: $host, key: 'api', value: $body['api_key'] ?? '')),
-            $address['path'] === '/api/ecommerce/orders/transaction_inquiry' => $this->inquire(merchant: $this->merchantOfToken(host: $host, authorization: $authorization), find: fn (array $one): bool => $one['order']['merchant_order_id'] === $body['merchant_order_id']),
+            $address['path'] === '/api/ecommerce/orders/transaction_inquiry' => $this->inquire(merchant: $this->merchantOfToken(host: $host, authorization: $authorization), find: fn (array $one): bool => isset($body['order_id'])
+                ? (string) $one['order']['id'] === (string) $body['order_id']
+                : $one['order']['merchant_order_id'] === $body['merchant_order_id']),
+            $address['path'] === '/api/ecommerce/installment-plans/product' => $this->bankPlans === null
+                ? Http::response(['detail' => 'not now'], 503)
+                : Http::response(['data' => $this->bankPlans[$body['integration_id']][$body['amount_cents']] ?? []]),
+            $address['path'] === '/api/ecommerce/payment-links' => $this->linked(merchant: $this->merchantOfToken(host: $host, authorization: $authorization), body: $body, host: $host),
+            $address['path'] === '/api/ecommerce/payment-links/cancel' => $this->unlinked(merchant: $this->merchantOfToken(host: $host, authorization: $authorization), link: (string) $body['payment_link_id']),
             str_starts_with($address['path'], '/api/acceptance/transactions/') => $this->inquire(merchant: $this->merchantOfToken(host: $host, authorization: $authorization), find: fn (array $one): bool => (string) $one['id'] === basename($address['path'])),
             $address['path'] === '/api/acceptance/void_refund/refund' => $this->giveBack(merchant: $this->merchantBy(host: $host, key: 'secret', value: str_replace('Token ', '', $authorization)), body: $body),
             default => Http::response(['detail' => 'no such address'], 404),
@@ -218,6 +231,39 @@ final class SimulatedPaymob
             'confirmed' => false,
             'payment_methods' => array_map(static fn (int $number): array => ['integration_id' => $number, 'method_type' => 'online'] + $known[$number], $body['payment_methods']),
         ], 201);
+    }
+
+    /** @param array<string, string> $body */
+    private function linked(?string $merchant, array $body, string $host): mixed
+    {
+        $number = (int) ($body['payment_methods'] ?? 0);
+        $known = $this->merchants[$merchant]['integrations'][$number] ?? null;
+
+        if ($merchant === null || $known === null || ($known['live'] ? 'true' : 'false') !== $body['is_live']) {
+            return $merchant === null ? Http::response(['detail' => 'incorrect credentials'], 401) : Http::response(['detail' => 'Integration ID/Name does not exist in our system .'], 404);
+        }
+        if (isset($this->links[$body['reference_id']])) {
+            return Http::response(['message' => 'Reference ID already exists.'], 400);
+        }
+
+        $order = $this->next++;
+        $link = $this->next++;
+        $this->links[$body['reference_id']] = ['amount' => (int) $body['amount_cents'], 'currency' => $known['currency'], 'payment_methods' => [$number], 'merchant' => $merchant, 'order' => $order, 'link' => $link, 'ended' => false] + $body;
+
+        return Http::response(['id' => $link, 'currency' => null, 'reference_id' => $body['reference_id'], 'amount_cents' => (int) $body['amount_cents'], 'expires_at' => $body['expires_at'], 'client_url' => $host . '/api/ecommerce/payment-links/unrestricted?token=made-up-' . $link, 'state' => 'created', 'order' => $order]);
+    }
+
+    private function unlinked(?string $merchant, string $link): mixed
+    {
+        foreach ($this->links as $reference => $one) {
+            if ($one['merchant'] === $merchant && (string) $one['link'] === $link) {
+                $this->links[$reference]['ended'] = true;
+
+                return Http::response(['success' => true, 'message' => 'Canceled by merchant', 'payment_link_id' => (int) $link]);
+            }
+        }
+
+        return Http::response(['detail' => 'Not found.'], 404);
     }
 
     private function inquire(?string $merchant, \Closure $find): mixed

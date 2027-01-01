@@ -59,6 +59,12 @@ final readonly class ProviderReply
         return $this->status !== null && $this->status >= 400 && $this->status < 500 && !in_array($this->status, [408, 409, 425, 429], true);
     }
 
+    /** @return array<array-key, mixed> for an answer that is a list and has no names */
+    public function all(): array
+    {
+        return $this->fields;
+    }
+
     public function field(string $path): mixed
     {
         return Arr::get($this->fields, $path);
