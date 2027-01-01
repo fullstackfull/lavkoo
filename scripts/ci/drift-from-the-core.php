@@ -29,6 +29,12 @@ function isLeftToTheShop(string $path): bool
         || count($parts) === 1 && str_ends_with($file, '.sql');
 }
 
+/** What the core holds for itself, being a shop as well: it is never carried, and a shop where it stands has something that is not its own. */
+function isOfTheCoreAlone(string $path): bool
+{
+    return str_starts_with($path, 'database/data/only-in-this-shop/');
+}
+
 /** @return array<string, string> the name in the core => the name in the shop */
 function namesOf(string $file): array
 {
@@ -128,6 +134,9 @@ $onlyInItsSpaces = 0;
 $inTheCore = git($asked['core'], ['cat-file', '--batch']);
 $inTheShop = git($asked['shop'], ['cat-file', '--batch']);
 foreach (filesOf($asked['core'], $asked['at'] ?? 'HEAD') as $path => $id) {
+    if (isOfTheCoreAlone($path)) {
+        continue;
+    }
     $here = $inTheShopsNames($path);
     $seen[$here] = true;
     if (!isset($ofTheShop[$here])) {

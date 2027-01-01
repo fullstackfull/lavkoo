@@ -26,7 +26,7 @@ What the website's payment page, the API and the two apps show of `RoutesPayment
 
 ## What was measured
 
-The payment page drawn by the theme in a whole shop, the middle of 15 loads on the machine of the tests: before 598 questions to the database and 516 ms; with everything off 601 and 497 ms; with a gateway chosen the new way 623 and 518 ms. The times differ less than two runs of the same page do.
+The payment page drawn by the theme in a whole shop, the middle of 15 loads on the machine of the tests: before 598 questions to the database and 516 ms; with everything off 601 and 497 ms (one question more since a connector is governed everywhere); with a gateway chosen the new way 623 and 518 ms. The times differ less than two runs of the same page do.
 
 ## Guards that stay red until a person adds the line
 

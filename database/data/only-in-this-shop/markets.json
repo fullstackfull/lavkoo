@@ -1,0 +1,54 @@
+{
+  "_meta": {
+    "description": "The markets this shop may lay as drafts. No price, tax, exchange rate, company or account stands here: a person gives them in the setup of the market.",
+    "read_on": "2026-12-31",
+    "sources": {
+      "currency": "ISO 4217, as moneyphp/money carries it; Syria: https://treasury.un.org/operationalrates/default.php",
+      "timezone": "IANA time zone database",
+      "phone": "https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-OB.1344-2026-OAS-PDF-E.pdf (Syria, 17 June 2026); https://github.com/google/libphonenumber (Egypt)",
+      "postal_code": "https://www.upu.int/UPU/media/upu/PostalEntitiesFiles/addressingUnit/egyEn.pdf and https://www.upu.int/UPU/media/upu/PostalEntitiesFiles/addressingUnit/syrEn.pdf"
+    }
+  },
+  "markets": [
+    {
+      "code": "EG",
+      "country": "EG",
+      "path": "eg",
+      "currency": "EGP",
+      "decimals": 2,
+      "name": "Egypt",
+      "names": { "en": "Egypt", "sa": "مصر" },
+      "timezone": "Africa/Cairo",
+      "default_language": "sa",
+      "languages": ["sa", "en"],
+      "phone": { "country_code": "20", "national_length": 10, "trunk_zero": true, "pattern": "/^(?:10\\d{8}|11\\d{8}|12\\d{8}|15\\d{8})$/" },
+      "postal_code_pattern": "/^\\d{7}$/",
+      "address_places": "from_the_list",
+      "places": { "regions": "places/eg-regions.json", "cities": "places/eg-cities.json" },
+      "notes": [
+        { "en": "The clock moves in summer. Offers end by the clock of Cairo.", "sa": "تتغير الساعة في الصيف، وتنتهي العروض بتوقيت القاهرة." },
+        { "en": "The postal code has seven digits since the post office renewed it. The old one had five.", "sa": "الرمز البريدي سبعة أرقام بعد أن جدّده البريد المصري، وكان خمسة." }
+      ]
+    },
+    {
+      "code": "SY",
+      "country": "SY",
+      "path": "sy",
+      "currency": "SYP",
+      "decimals": 2,
+      "name": "Syria",
+      "names": { "en": "Syria", "sa": "سوريا" },
+      "timezone": "Asia/Damascus",
+      "default_language": "sa",
+      "languages": ["sa", "en"],
+      "phone": { "country_code": "963", "national_length": 9, "trunk_zero": true, "pattern": "/^9\\d{8}$/" },
+      "postal_code_pattern": null,
+      "address_places": "from_the_list",
+      "places": { "regions": "places/sy-regions.json", "cities": "places/sy-cities.json" },
+      "notes": [
+        { "en": "Since January 2026 a new pound is worth 100 old ones, and its code is still SYP. Write every price, shipping cost and limit in new pounds, and ask each courier and payment provider which of the two it counts in.", "sa": "منذ يناير 2026 تساوي الليرة الجديدة 100 ليرة قديمة، ورمزها ما زال SYP. اكتب كل سعر وتكلفة شحن وحد بالليرة الجديدة، واسأل كل شركة شحن ودفع بأي الليرتين تحسب." },
+        { "en": "Syria has no postal code in use, so an address is not asked for one.", "sa": "لا يوجد رمز بريدي مستعمل في سوريا، فلا يُطلب في العنوان." }
+      ]
+    }
+  ]
+}

@@ -8,8 +8,11 @@ use App\Http\Requests\Admin\Storefront\NewMarketRequest;
 use App\Http\Requests\Admin\Storefront\StorefrontDefaultRequest;
 use App\Models\Market;
 use App\Services\Address\AddressCountry;
+use App\Services\Markets\Drafts\MarketDraftFile;
 use App\Services\Markets\MarketRegisterWriter;
 use App\Services\Markets\MarketSetup;
+use App\Services\Markets\NewMarketAmounts;
+use App\Services\Markets\WhatAMarketNeeds;
 use App\Services\Storefront\StorefrontPermissionService;
 use App\Services\Storefront\StorefrontResolver;
 use DateTimeZone;
@@ -25,17 +28,22 @@ class MarketRegisterController extends StorefrontAdminController
     public function __construct(
         private readonly MarketSetup $setup,
         private readonly MarketRegisterWriter $register,
+        private readonly MarketDraftFile $drafts,
+        private readonly NewMarketAmounts $amounts,
+        private readonly WhatAMarketNeeds $needs,
     ) {
     }
 
     public function index(): View
     {
         $register = $this->setup->register();
+        $mayAddAMarket = StorefrontPermissionService::canAddAMarket();
 
         return view('admin-views.storefronts.markets.index', [
             'registerIsOn' => $register['is_on'],
             'markets' => array_values(array_filter($register['markets'], static fn (array $market): bool => StorefrontPermissionService::canRead(country: $market['code']))),
-            'mayAddAMarket' => $register['is_on'] && StorefrontPermissionService::canAddAMarket(),
+            'mayAddAMarket' => $register['is_on'] && $mayAddAMarket,
+            'mayLayDrafts' => $mayAddAMarket && $this->drafts->exists(),
         ]);
     }
 
@@ -64,14 +72,19 @@ class MarketRegisterController extends StorefrontAdminController
         $code = strtoupper($country);
         abort_unless($this->setup->exists(code: $code) && isset(MarketSetup::STEPS[$step]) && StorefrontPermissionService::canRead(country: $code), 404);
 
+        $setup = $this->setup->of(code: $code);
+
         return view('admin-views.storefronts.markets.setup', [
-            'setup' => $this->setup->of(code: $code),
+            'setup' => $setup,
+            'notes' => $setup['is_shipped'] ? [] : $this->drafts->notesOf($code),
             'step' => $step,
             'screens' => $this->setup->screensOf(step: $step),
             'mayWriteTheLegalSide' => StorefrontPermissionService::canFor(permission: StorefrontPermissionService::LEGAL_WRITE, country: $code),
             'mayApproveTheLegalSide' => StorefrontPermissionService::canFor(permission: StorefrontPermissionService::LEGAL_APPROVE, country: $code),
             ...$this->choices(),
             ...match ($step) {
+                'money' => ['amounts' => $this->amounts->of($code)],
+                MarketSetup::REVIEW => ['needs' => $setup['is_shipped'] || $setup['is_retired'] ? [] : $this->needs->besidesTheOpening($code)],
                 'company_and_tax' => $this->setup->companyAndTaxOf(code: $code),
                 'payment_and_shipping' => $this->setup->paymentAndShippingOf(code: $code),
                 'theme' => ['theme' => $this->setup->themeOf(code: $code)],

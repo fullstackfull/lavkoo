@@ -8,6 +8,9 @@
         </div>
     </div>
 </x-k.part>
+@if ($needs !== [])
+    @include('admin-views.storefronts.markets.partials._needs')
+@endif
 @if ($setup['may_be_changed'])
     <x-k.part :title="translate('what_else_can_be_done_with_this_market')">
         @if ($isRetired)

@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use InvalidArgumentException;
 use Tests\Feature\Address\ApiAddressTestCase;
+use Tests\Support\AddsWhatAnEarlierOrderIsServedFrom;
 use Tests\Support\BuildsLedgerTables;
 use Tests\Support\BuildsLegalEntityWorld;
 use Tests\Support\BuildsSixStorefrontCheckoutWorld;
@@ -38,6 +39,7 @@ use Tests\Support\Wallet\ProvesMarketAccounts;
  */
 class AMarketThatWasAddedIsAShopOfItsOwnTest extends ApiAddressTestCase
 {
+    use AddsWhatAnEarlierOrderIsServedFrom;
     use BuildsLedgerTables;
     use BuildsLegalEntityWorld;
     use BuildsSixStorefrontCheckoutWorld;
@@ -141,6 +143,36 @@ class AMarketThatWasAddedIsAShopOfItsOwnTest extends ApiAddressTestCase
 
         $this->assertSame(['EG' => 33, 'JO' => 10, 'XE' => 10, 'SA' => 10], $this->heights(), 'a theme is of one shop, and the second shop in the country has not got it');
         $this->assertSame(2, Theme::query()->count());
+    }
+
+    public function test_one_market_is_stopped_and_opened_again_alone_and_what_was_sold_in_it_is_still_followed(): void
+    {
+        config(['gcc.storefronts.lifecycle.enforced' => true]);
+        $this->addWhatAnEarlierOrderIsServedFrom();
+        $this->openTheThree();
+        $customer = $this->makeCustomer();
+        $order = $this->placeAnOrderIn('EG', $customer);
+        $lifecycle = app(StorefrontLifecycle::class);
+
+        $lifecycle->pause(country: 'EG', mode: StorefrontLifecycle::BROWSE_ONLY, by: self::REGISTRAR, reason: 'The courier is on strike', message: 'Back soon');
+        $this->forgetWhatThePlatformRemembers();
+
+        $this->assertSame([false, true, true], array_map($lifecycle->isOpenForSale(...), ['EG', 'JO', 'SA']));
+        $this->fillTheCartFrom(customer: $customer, country: 'EG', productId: self::PRODUCT_OF['EG']);
+        $this->asTheApp(customer: $customer, country: 'EG')->getJson(self::PLACE_ORDER)->assertUnprocessable()->assertJsonPath('code', 'storefront_not_sellable');
+        $this->assertSame(1, DB::table('orders')->where('storefront_country', 'EG')->count());
+        $this->asTheApp(customer: $customer, country: 'EG')->getJson("/api/v1/order/track?order_id={$order}")->assertOk()->assertJsonPath('id', $order);
+        $this->asTheApp(customer: $customer, country: 'EG')->getJson("/api/v1/customer/order/details?order_id={$order}")->assertOk();
+        DB::table('orders')->where('id', $order)->update(['order_status' => 'delivered']);
+        DB::table('order_details')->where('order_id', $order)->update(['delivery_status' => 'delivered']);
+        $line = (int) DB::table('order_details')->where('order_id', $order)->value('id');
+        $this->asTheApp(customer: $customer, country: 'EG')->postJson('/api/v1/customer/order/refund-store', ['order_details_id' => $line, 'amount' => self::PRICE_OF['EG'], 'refund_reason' => 'The box arrived damaged'])->assertOk();
+        $this->assertSame(1, DB::table('refund_requests')->where('order_id', $order)->count(), 'a return is asked for while the market is stopped');
+        $this->assertSame('JO', $this->orderRow($this->placeAnOrderIn('JO', $customer))->storefront_country, 'the market beside it goes on selling');
+
+        $lifecycle->resume(country: 'EG', by: self::REGISTRAR, reason: 'The strike is over');
+        $this->forgetWhatThePlatformRemembers();
+        $this->assertSame('EG', $this->orderRow($this->placeAnOrderIn('EG', $customer))->storefront_country);
     }
 
     // ---- the wallet and the points -------------------------------------------------------------------------------------------------------------------
