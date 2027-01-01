@@ -88,3 +88,14 @@ A plan or a lender the page cannot be held to is refused with a word (`not_sent_
 
 - The chosen way on the attempt. Until it is there, a payment through the engine is a card on the page; the tests put the way in through `KashierWithAChosenWay`.
 - Ending what waits before a payment at any gateway begins. `KashierConnector::end()` is ready for it.
+
+## Lines the shared lists need
+
+Not written here, because these lists are shared. They were tried in a copy: with them the tests of `tests/Feature/PaymentEngine/Gateways` pass and nothing else turns red.
+
+- `GatewayAccountSecrets::NAMES`: `'payment_api_key'`
+- `GatewayAccountSecrets::DETAILS`: `'instapay_validity', 'instapay_qr_at', 'lender_names'`
+- `PaymentGatewayCatalog::ONLY_THROUGH_THE_ENGINE`: `'kashier'`
+- `GATEWAYS_PAYMENT_METHODS` in `app/Library/Constant.php`: `['key' => 'kashier', 'value' => 'Kashier']`
+
+Until the first two are there, no account of Kashier is to be opened in the panel.

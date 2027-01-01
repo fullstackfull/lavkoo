@@ -161,6 +161,24 @@ final class InstapayFromTheQrToTheMoneyTest extends KashierTestCase
         $this->assertStands(PaymentState::UNKNOWN, $attempt);
     }
 
+    public function test_a_reference_kashier_has_already_is_asked_for_and_not_called_a_failure(): void
+    {
+        $this->provider->refusesWith = '20909';
+        $attempt = $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY, from: self::AGREED));
+
+        $this->assertStands(PaymentState::UNKNOWN, $attempt);
+    }
+
+    public function test_a_paid_order_whose_reference_only_contains_ours_is_not_ours(): void
+    {
+        $attempt = $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY));
+        $another = $this->provider->pay($attempt->id);
+        $this->provider->change($another, ['merchantOrderId' => $attempt->id . '-2']);
+        $this->comesBack($attempt);
+
+        $this->assertStands(PaymentState::WAITING, $attempt);
+    }
+
     public function test_from_the_qr_to_the_request_and_back_one_collection_is_open(): void
     {
         $order = $this->anOrderOf('EG', $this->account->legal_entity_id, 125.50);
