@@ -102,7 +102,7 @@ Making and splitting shipments is not done here. Goods whose parcel was given to
 
 ## Next
 
-- RUNNING makes the shipments out of the kept decisions. PAGES draws the pages.
+- RUNNING makes the shipments out of the kept decisions (`ShipmentsOfTheDecisions` on `claude/log-running`, not merged yet). Where a company moves to the shared book of parcels, its entry names `UnitsOfAnOrder` as `units_of_own_goods`. PAGES draws the pages.
 
 **First step for whoever goes on:** `Decision/Parcels/WhoShipsAnOrder.php`.
 

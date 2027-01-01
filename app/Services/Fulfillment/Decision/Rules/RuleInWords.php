@@ -6,6 +6,8 @@ use App\Enums\Fulfillment\CarrierEnvironment;
 use App\Enums\Fulfillment\HowItIsPaid;
 use App\Enums\Fulfillment\RuleFact;
 use App\Enums\Fulfillment\RuleKind;
+use App\Enums\GlobalConstant;
+use App\Services\Address\AddressCountry;
 use App\Services\Fulfillment\Decision\Accounts\StandingOfAccounts;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 use App\Services\Localization\LanguageOfAFolder;
@@ -106,7 +108,8 @@ final readonly class RuleInWords
             RuleFact::HeldBy => $value === ConditionsOfARule::OF_THE_SHOP ? translate('a_place_of_the_shop') : $this->nameOf($value),
             RuleFact::IsAbroad, RuleFact::IsMixed => translate($value === '1' ? 'yes' : 'no'),
             RuleFact::Payment => translate(HowItIsPaid::tryFrom($value)?->labelKey() ?? $value),
-            RuleFact::Weekday => dateForItsReaders(date: now()->startOfWeek()->addDays((int) $value - 1), format: 'l'),
+            RuleFact::Weekday => dateForItsReaders(date: now()->isoWeekday((int) $value), format: 'l'),
+            RuleFact::FromCountry, RuleFact::ToCountry => AddressCountry::readable(array_column(GlobalConstant::COUNTRIES, 'name', 'code')[$value] ?? $value),
             default => $value,
         }), $values);
     }
