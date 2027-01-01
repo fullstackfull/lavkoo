@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\Accounting\OdooConnectionController;
 use App\Http\Controllers\Admin\Accounting\OdooMappingController;
 use App\Http\Controllers\Admin\Accounting\OdooOutboxController;
 use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
+use App\Http\Controllers\Admin\Accounting\OdooTradeController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountOperationsController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Admin\SalesChannels\ChannelProductController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelRoutingController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelTaxonomyController;
 use App\Http\Controllers\Admin\ThirdParty\DeliverySyriaController;
+use App\Models\Odoo\TradeQuestion;
 use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\AccountOfThePage;
 use App\Services\SalesChannels\Attention\AttentionRegistry;
@@ -286,6 +288,18 @@ final class StaffIntegrationRoutes
             'index' => ['list', 'company.input:entity?'],
             'build' => ['company.input:entity'],
         ],
+        // A scope keeps one company's stream with Odoo. The pages themselves offer only the scopes of the employee's companies.
+        OdooTradeController::class => [
+            'index' => ['list', 'odoo_scope.input:scope?'],
+            'units' => ['list', 'odoo_scope.input:scope?'],
+            'readUnits' => ['odoo_scope.input:scope'],
+            'tieUnit' => ['odoo_scope.input:scope'],
+            'tieSure' => ['odoo_scope.input:scope'],
+            'tie' => ['odoo_scope.input:scope', 'odoo_question.route:question'],
+            'decide' => ['odoo_scope.input:scope', 'odoo_question.route:question'],
+            'choose' => ['odoo_scope.input:scope', 'odoo_question.route:question'],
+            'lookAgain' => ['odoo_scope.input:scope', 'odoo_question.route:question'],
+        ],
     ];
 
     /** @return list<class-string> the controllers whose actions a staff country scope covers among the integrations of slice 6 */
@@ -378,6 +392,8 @@ final class StaffIntegrationRoutes
             'company' => self::marketOfACompany(companyId: $id[0]),
             'odoo_mapping' => self::companyOfARow(table: 'odoo_account_mappings', rowId: $id[0]),
             'odoo_posting' => self::companyOfARow(table: 'odoo_posting_queue', rowId: $id[0]),
+            'odoo_scope' => self::companyOfARow(table: 'odoo_scopes', rowId: $id[0]),
+            'odoo_question' => self::companyOfARow(table: 'odoo_scopes', rowId: (int) TradeQuestion::whereKey($id[0])->value('scope_id')),
             default => null,
         };
     }

@@ -15,7 +15,7 @@ The centre compares what each side says of one event, keeps the answer with its 
 | Locks and profit of the books | passed on the simulator of 17, 18 and 19; not run on a real Odoo |
 | "Documents and matching" on the page of an order, a purchase and a vendor settlement | built |
 | The same on the pages of expenses, supplier bills and channel settlements | waits for the parts that own those pages: one line, below |
-| Real rows | `taxes` is the first source that gives them; the others are on their way. See "Open with other parts" |
+| Real rows | `taxes` and `expenses` give them; the others are on their way. See "Open with other parts" |
 
 Every switch is off for every company. Nothing is switched on in production.
 
@@ -38,6 +38,9 @@ First step for whoever goes on: `vendor/bin/phpunit tests/Unit/Odoo/Matching tes
 
 - `TaxesToMatch` gives no row while its switch is off, and does not say so. Until it implements `MayBeSwitchedOff` (`isOnFor()` answers with its switch for the comparison), no month can be approved where that switch is off.
 - `TaxesToMatch` names `tax_class` for the shop and not for Odoo. Equal taxes are therefore "no evidence", because nobody has shown that the class is the same. The ties of its rules to the taxes of Odoo can name the class on that side.
+- `ExpenseRows` too gives no row while its switch is off and does not say so.
+- `ExpenseRows` gives each payment of an expense as an event of its own (`expense_payment:<id>`) with a row of the shop alone, in a kind that needs Odoo. Each of them will stand as "here and not in Odoo". Payments need a kind of their own, or their row from Odoo or the bank.
+- The page of an expense does not show "documents and matching" yet: the one line of the table above, with the type `expense`.
 - The menu of the books (`accounting/odoo/_books-menu.blade.php`) has no entry for this centre yet. The pages are reached from each other, from the records and by address.
 
 ## What was found
