@@ -3,8 +3,10 @@
 namespace App\Services\Payments\Panel\Contracts;
 
 use App\Exceptions\GatewayAccountRefusedException;
+use App\Services\Payments\Engine\Data\AccountInAShop;
 use App\Services\Payments\Engine\Data\ConnectionCheck;
 use App\Services\Payments\Panel\Data\AccountCard;
+use App\Services\Payments\Panel\Data\ContractFacts;
 use App\Services\Payments\Panel\Data\NewMerchantAccount;
 use SensitiveParameter;
 
@@ -26,6 +28,12 @@ interface MerchantAccounts
      * @throws GatewayAccountRefusedException
      */
     public function write(int $id, string $label, bool $isSharedOutside, #[SensitiveParameter] array $secrets, int $adminId): AccountCard;
+
+    /** What the contract says, without its keys. A payment that began keeps what was said then. @throws GatewayAccountRefusedException */
+    public function writeContract(int $id, ContractFacts $contract): AccountCard;
+
+    /** How the account stands in every shop it is tied to by the settings in force, also while it is off. @return list<AccountInAShop> */
+    public function standing(int $id): array;
 
     /** Takes no money, registers no address and changes nothing at the provider. Where the provider knew the account, it may be used from then on. */
     public function check(int $id, int $adminId): ConnectionCheck;

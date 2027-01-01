@@ -32,6 +32,7 @@ class ThePaymentsOfTheEngineAreWrittenDownTest extends PaymentEngineTestCase
         parent::setUp();
         array_map(Schema::dropIfExists(...), self::TABLES);
         (require database_path('migrations/2027_08_07_100000_create_the_settlements_of_payment_accounts.php'))->up();
+        (require database_path('migrations/2027_08_07_100100_tell_the_lender_and_its_share_in_a_settlement.php'))->up();
         $this->keep(true);
     }
 

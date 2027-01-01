@@ -59,15 +59,14 @@
         "composed": "The way from our door to senangPay with what is paid there; without its keys the page says so and leads back to the other ways to pay"
     },
     "resources/views/payment/shown.blade.php": {
-        "name": "Payment: a code, a number or a request",
+        "name": "Shown",
         "kind": "page",
         "forms": [
             "payments.attempt.instead"
         ],
         "fields": 2,
         "old look": 0,
-        "state": "composed",
-        "composed": "What is paid outside the shop on one card: a QR, a number that is copied or a request in an app, with the sum, the time left, three steps and how it stands."
+        "state": "waits"
     },
     "resources/views/payment/stripe.blade.php": {
         "name": "Payment: stripe",

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin\Payments\Settlements;
 
 use App\Http\Controllers\Controller;
 use App\Models\PaymentSettlementDifference;
+use App\Models\PaymentSettlementItem;
+use App\Services\Payments\Settlements\ClaimsOnPayments;
 use App\Services\Payments\Settlements\DifferenceBook;
 use App\Services\Payments\Settlements\Enums\DifferenceReason;
 use App\Services\Payments\Settlements\NotSettled;
@@ -48,6 +50,23 @@ class SettlementDifferenceController extends Controller
         $told = $request->validate(['reason' => ['required', Rule::enum(DifferenceReason::class)], 'note' => ['required', 'string', 'max:500']]);
 
         return $this->answer(fn () => $this->book->explain(difference: $row, reason: DifferenceReason::from($told['reason']), note: $told['note'], responsible: null, by: auth('admin')->id()), translate('another_person_looks_at_it_now'));
+    }
+
+    public function follow(string $difference): RedirectResponse
+    {
+        $row = $this->find($difference);
+
+        return $this->answer(fn () => $this->book->follow(difference: $row, by: auth('admin')->id()), translate('you_follow_it_now'));
+    }
+
+    public function claim(Request $request, ClaimsOnPayments $claims, string $payment): RedirectResponse
+    {
+        abort_unless($this->sight->isOpen(), 404);
+        $item = $this->sight->narrow(PaymentSettlementItem::query())->findOrFail($payment);
+        abort_unless($this->sight->mayDecide($item->market), 403);
+        $told = $request->validate(['amount' => ['required', 'numeric', 'gt:0', 'regex:/^\d{1,12}(\.\d{1,3})?$/'], 'note' => ['required', 'string', 'max:500']]);
+
+        return $this->answer(fn () => $claims->write(item: $item, amount: (string) $told['amount'], note: $told['note'], by: auth('admin')->id()), translate('the_claim_is_written_down_and_no_money_moved'));
     }
 
     public function agree(string $difference): RedirectResponse

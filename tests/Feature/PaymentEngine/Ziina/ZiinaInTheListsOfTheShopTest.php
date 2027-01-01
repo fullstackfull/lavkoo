@@ -56,7 +56,7 @@ class ZiinaInTheListsOfTheShopTest extends TestCase
         $this->assertSame(['AED', 'BHD', 'EUR', 'GBP', 'INR', 'KWD', 'OMR', 'QAR', 'SAR', 'USD'], array_keys($currencies));
         $this->assertSame(array_keys((new PaymentGatewayCatalog())->declaredCurrencies()['ziina']), array_keys($currencies));
         $this->assertSame(['places' => 3, 'step' => 10], $currencies['KWD']);
-        $this->assertSame(['places' => 2, 'step' => 1], $currencies['AED']);
+        $this->assertSame(['places' => 2, 'step' => 1, 'least' => '2.00'], $currencies['AED']);
     }
 
     public function test_a_row_of_the_older_page_never_offers_it_and_leaves_the_others_as_they_were(): void

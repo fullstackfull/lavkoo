@@ -43,7 +43,7 @@
                     <form method="get" class="k-pay-fields">
                         <input type="hidden" name="market" value="{{ $chosen->key }}">
                         @if ($companies !== [])<x-k.field :label="translate('company_it_belongs_to')" for="move-owner"><select class="form-select" id="move-owner" name="owner"><option value="">{{ translate('choose') }}</option>@foreach ($companies as $id => $company)<option value="{{ $id }}" @selected(($asked['owner'] ?? null) == $id)>{{ $company }}</option>@endforeach</select></x-k.field>@endif
-                        @if ($gateway->regions !== [])<x-k.field :label="translate('region_at_the_provider')" for="move-region"><select class="form-select" id="move-region" name="region"><option value="">{{ translate('choose') }}</option>@foreach (array_keys($gateway->regions) as $region)<option value="{{ $region }}" @selected(($asked['region'] ?? null) === $region)>{{ strtoupper($region) }}</option>@endforeach</select></x-k.field>@endif
+                        @if ($gateway->regions !== [])<x-k.field :label="translate('region_at_the_provider')" for="move-region"><select class="form-select" id="move-region" name="region"><option value="">{{ translate('choose') }}</option>@foreach (array_keys($gateway->regions) as $region)<option value="{{ $region }}" @selected(($asked['region'] ?? null) === $region)>{{ \App\Services\Payments\Panel\WordsOfPaying::region($region) }}</option>@endforeach</select></x-k.field>@endif
                         <x-k.button type="submit">{{ translate('look_again') }}</x-k.button>
                     </form>
                 @endif

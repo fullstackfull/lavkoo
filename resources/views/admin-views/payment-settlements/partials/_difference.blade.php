@@ -22,10 +22,14 @@
         @if ($row->statement_key)<span>{{ translate('statement_of_the_gateway') }}: <a href="{{ route('admin.payment-settlements.index', ['search' => $row->statement_key]) }}"><bdi class="k-num" dir="ltr">{{ $row->statement_key }}</bdi></a></span>@endif
         @if ($row->responsible)<span>{{ translate('looked_after_by') }}: <bdi>{{ $row->responsible->name }}</bdi></span>@endif
     </p>
+    @if (!$row->reason && $row->note)<p class="k-settle__said"><bdi>{{ $row->note }}</bdi></p>@endif
     @if ($row->reason)
         <p class="k-settle__said"><b>{{ $row->reason->inWords() }}</b> <bdi>{{ $row->note }}</bdi>
             @if ($row->proposer)<small>{{ translate('explained_by') }} <bdi>{{ $row->proposer->name }}</bdi></small>@endif @if ($row->approver)<small>{{ translate('agreed_to_by') }} <bdi>{{ $row->approver->name }}</bdi></small>@endif
         </p>
+    @endif
+    @if ($isOpen && $mayDecide && $row->state->needsAPerson() && $row->responsible_id !== auth('admin')->id())
+        <form method="POST" action="{{ route('admin.payment-settlements.differences.follow', $row->id) }}">@csrf<button class="k-btn k-btn--ghost" type="submit">{{ translate('i_follow_this') }}</button></form>
     @endif
     @if ($isOpen && $mayDecide)
         @if ($row->state === DifferenceState::Explained && $row->proposed_by !== auth('admin')->id())

@@ -24,6 +24,7 @@ use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Collection;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
+use App\Services\Payments\PaymentGatewayCatalog;
 use App\Services\Profiles\ProfilesInTheApp;
 use App\Services\Storefront\MarketSupportTelephone;
 use App\Services\Storefront\MultiCountryMode;
@@ -253,7 +254,9 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
             'payment_methods' => $paymentMethods,
             // The methods THIS storefront may offer (J-09.4), beside the global list and never in place of it: a client that reads only
             // `payment_methods` is answered exactly what it was answered before this existed.
-            'storefront_payment_methods' => $waysHere === null ? $this->paymentMethodsOfTheStorefront(paymentMethods: $paymentMethods) : $paymentMethods,
+            'storefront_payment_methods' => $waysHere === null
+                ? $this->withoutThoseOfTheListBelow(methods: $this->paymentMethodsOfTheStorefront(paymentMethods: $paymentMethods))
+                : $paymentMethods,
             'offline_payment' => $offlinePayment,
             'payment_method_image_path' => dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image'),
             'ref_earning_status' => getWebConfig(name: 'ref_earning_status') ?? 0,
@@ -346,6 +349,16 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
             // And which features work here at this moment, as the page of the features in the panel has it, so that an app shows or hides them by one list.
             // The settings above keep their names and their answers. How a protection stands is not among them.
             + app(FeatureStates::class)->toldToTheApps());
+    }
+
+    /** A company with a row among the gateways and an account for paying later stands in the list of paying later alone, which knows its amounts. */
+    private function withoutThoseOfTheListBelow(Collection $methods): Collection
+    {
+        $payLater = app(BnplMode::class);
+
+        return $payLater->isOn()
+            ? $methods->reject(static fn (object $method): bool => $payLater->concerns(PaymentGatewayCatalog::canonicalKey((string) $method->key_name)))->values()
+            : $methods;
     }
 
     /** @return array{storefront_pay_later_methods?: \Illuminate\Support\Collection} */

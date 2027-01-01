@@ -5,11 +5,13 @@ namespace App\Services\Payments\Panel\Engine;
 use App\Exceptions\GatewayAccountRefusedException;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts as AccountsOfAssignments;
+use App\Services\Payments\Engine\Accounts\StandingOfAccounts;
 use App\Services\Payments\Engine\Data\ConnectionCheck;
 use App\Services\Payments\Engine\NotificationAddress;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Payments\Panel\Contracts\MerchantAccounts;
 use App\Services\Payments\Panel\Data\AccountCard;
+use App\Services\Payments\Panel\Data\ContractFacts;
 use App\Services\Payments\Panel\Data\NewMerchantAccount;
 use App\Services\Payments\Panel\WordsOfPaying;
 use DomainException;
@@ -25,6 +27,7 @@ final class AccountsOfTheEngine implements MerchantAccounts
         private readonly AccountsOfAssignments $accounts,
         private readonly GatewayAccountSecrets $secrets,
         private readonly NotificationAddress $notifications,
+        private readonly StandingOfAccounts $standings,
     ) {
     }
 
@@ -51,7 +54,7 @@ final class AccountsOfTheEngine implements MerchantAccounts
             companyId: $account->companyId,
             externalMerchant: $account->externalMerchant,
             secrets: $account->secrets(),
-            facts: ['label' => $account->label, 'region' => $account->region, 'is_shared_outside' => $account->isSharedOutside],
+            facts: ['label' => $account->label, 'region' => $account->region, 'is_shared_outside' => $account->isSharedOutside] + array_filter($account->contract->toFacts()),
         ));
     }
 
@@ -62,6 +65,18 @@ final class AccountsOfTheEngine implements MerchantAccounts
 
             return $this->accounts->renewKeys(account: $account, secrets: $secrets, by: $adminId);
         });
+    }
+
+    public function writeContract(int $id, ContractFacts $contract): AccountCard
+    {
+        return $this->written(fn (): PaymentGatewayAccount => $this->accounts->change(account: PaymentGatewayAccount::query()->findOrFail($id), facts: $contract->toFacts()));
+    }
+
+    public function standing(int $id): array
+    {
+        $account = PaymentGatewayAccount::query()->findOrFail($id);
+
+        return $account->isGovernedByAssignments() ? $this->standings->of(account: $account) : [];
     }
 
     public function check(int $id, int $adminId): ConnectionCheck
@@ -119,6 +134,7 @@ final class AccountsOfTheEngine implements MerchantAccounts
             isGoverned: $isGoverned,
             isSharedOutside: (bool) $account->is_shared_outside,
             notifyAt: $isGoverned ? ($this->notifications->of(account: $account) ?: null) : null,
+            contract: ContractFacts::of(account: $account),
         );
     }
 }

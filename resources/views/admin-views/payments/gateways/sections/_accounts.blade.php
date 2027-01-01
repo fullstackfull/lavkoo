@@ -33,6 +33,14 @@
             </dd></div>
         </dl>
 
+        @if ($standing[$id] !== [])
+            <ul class="k-standing">
+                @foreach ($standing[$id] as $one)
+                    <li>@if ($one->market)<x-k.flag :market="$one->market" :size="22" /><b>{{ $markets[$one->market]->name }} <bdi class="k-num">{{ $one->currency }}</bdi></b>@endif<x-k.badge :tone="match ($one->standing) { \App\Enums\Payments\AccountStanding::READY => 'success', \App\Enums\Payments\AccountStanding::READY_TO_TEST => 'info', \App\Enums\Payments\AccountStanding::NOT_ASSIGNED => 'neutral', default => 'warning' }">{{ translate($one->standing->value) }}</x-k.badge></li>
+                @endforeach
+            </ul>
+        @endif
+
         @foreach (array_filter(['address_for_notifications' => view()->exists('admin-views.payments.' . $gateway->key . '.partials._notification-address') ? null : $account->notifyAt, 'address_of_return' => $account->returnTo]) as $words => $address)
             <div class="k-pay-address">
                 <label for="address-{{ $id }}-{{ $loop->index }}">{{ \App\Services\Payments\Panel\WordsOfPaying::named($words) }}</label>
@@ -45,6 +53,7 @@
         @elseif ($account->isGoverned) <p class="k-pay-note"><x-k.icon name="info" :size="17" /><span>{{ translate('this_account_has_no_address_for_notifications_yet') }}</span></p> @endif
 
         <div class="k-account__do">
+            <x-k.button size="sm" icon="file" :href="route('admin.payments.gateways.accounts.contract', ['account' => $id])">{{ translate('the_contract_and_its_test') }}</x-k.button>
             <form action="{{ route('admin.payments.gateways.accounts.check', ['account' => $id]) }}" method="post">@csrf<x-k.button type="submit" size="sm" icon="refresh">{{ translate('check_the_connection') }}</x-k.button></form>
             @if ($account->isGoverned && !$isOn && $mayTurn($feltIn[$id]))
                 <form action="{{ route('admin.payments.gateways.save', ['gateway' => $gateway->key, 'section' => 'accounts']) }}" method="post">
@@ -98,41 +107,5 @@
 @endforelse
 
 @if ($mayOpen)
-    <details class="k-pane k-sheet k-account-new" @if ($errors->any() || $accounts === []) open @endif>
-        <summary><x-k.icon name="plus" :size="17" />{{ translate('open_an_account') }}</summary>
-        <form action="{{ route('admin.payments.gateways.accounts.store') }}" method="post" autocomplete="off">
-            @csrf
-            <input type="hidden" name="gateway" value="{{ $gateway->key }}">
-            <div class="k-pay-fields">
-                <x-k.field :label="translate('name_of_the_account')" for="new-label" required><input class="form-control" id="new-label" name="label" maxlength="120" required value="{{ old('label') }}"></x-k.field>
-                @if ($isOneMarket)
-                    <input type="hidden" name="market" value="{{ array_key_first($markets) }}">
-                @else
-                    <x-k.field :label="translate('company_it_belongs_to')" for="new-market" required>
-                        <select class="form-select" id="new-market" name="market" required>
-                            @foreach ($markets as $market)<option value="{{ $market->key }}" @disabled($market->companyId === null) @selected(old('market') === $market->key)>{{ sideBySide([$market->companyName ?? translate('no_company'), $market->name]) }}</option>@endforeach
-                        </select>
-                    </x-k.field>
-                @endif
-                <x-k.field :label="translate('mode')" for="new-environment" required>
-                    <select class="form-select" id="new-environment" name="environment" required>
-                        <option value="test">{{ translate('test') }}</option>
-                        <option value="live" @selected(old('environment') === 'live')>{{ translate('live') }}</option>
-                    </select>
-                </x-k.field>
-                @if ($gateway->regions !== [])
-                    <x-k.field :label="translate('region_at_the_provider')" for="new-region" required>
-                        <select class="form-select" id="new-region" name="region" required>
-                            @foreach ($gateway->regions as $region => $host)<option value="{{ $region }}" @selected(old('region') === $region)>{{ strtoupper($region) }} — {{ parse_url($host, PHP_URL_HOST) ?: $host }}</option>@endforeach
-                        </select>
-                    </x-k.field>
-                @endif
-                <x-k.field :label="translate('number_of_the_merchant_at_the_provider')" for="new-merchant" :hint="translate('leave_it_empty_where_the_provider_tells_it_by_itself')"><input class="form-control" id="new-merchant" name="external_merchant" maxlength="120" dir="ltr" value="{{ old('external_merchant') }}"></x-k.field>
-                @include('admin-views.payments.gateways.sections._keys', ['formId' => 'new', 'held' => []])
-                        <label class="k-pay-tick"><input class="form-check-input" type="checkbox" name="is_shared_outside" value="1" @checked(old('is_shared_outside'))><span>{{ translate('this_account_also_takes_payments_for_another_shop_or_program') }}</span></label>
-            </div>
-            <x-k.step-up id="new-account" action="credential_change" class="k-pay-sure" />
-            <div class="k-pay-keep"><p>{{ translate('a_new_account_is_off_and_serves_no_market') }}</p><x-k.button type="submit" variant="primary">{{ translate('open_an_account') }}</x-k.button></div>
-        </form>
-    </details>
+    <x-k.button variant="primary" icon="plus" class="k-account-add" :href="route('admin.payments.gateways.contract.new', ['gateway' => $gateway->key])">{{ translate('add_a_contract') }}</x-k.button>
 @endif

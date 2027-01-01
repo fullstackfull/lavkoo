@@ -41,7 +41,7 @@ final class SettingsGuard
     {
         $account = match ($change->section) {
             SettingsContent::ACCOUNTS => (int) $change->key,
-            SettingsContent::ASSIGNMENTS => (int) strtok($change->key, '|'),
+            SettingsContent::ASSIGNMENTS, SettingsContent::WAYS => (int) strtok($change->key, '|'),
             default => null,
         };
 

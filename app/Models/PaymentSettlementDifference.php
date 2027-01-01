@@ -26,6 +26,7 @@ class PaymentSettlementDifference extends Model
     public const ABOUT_TRANSFER = 'transfer';
     public const ABOUT_LINE = 'line';
     public const ABOUT_STATEMENT = 'statement';
+    public const ABOUT_ATTEMPT = 'attempt';
 
     protected $table = 'payment_settlement_differences';
 

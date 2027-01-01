@@ -1,0 +1,18 @@
+{{-- One screen of the preview: the look of the website and the part under the price, and nothing else of a page. --}}
+@php($experience = \App\Services\Theme\Experience\ExperienceContract::defaults())
+<!DOCTYPE html>
+<html lang="{{ $language }}" dir="{{ $direction }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{{ translate('pay_plan_preview') }}</title>
+    @include('partials.experience.head', ['experience' => $experience])
+    @stack('look')
+</head>
+<body class="lk lk-later-alone">
+    @if ($hasAPrice) @include('web-views.partials.pay-plans._space') @else<p>{{ translate('pay_plan_this_choice_has_no_price') }}</p>@endif
+    <x-lk.area name="pay-plans" script />
+    @stack('script')
+</body>
+</html>

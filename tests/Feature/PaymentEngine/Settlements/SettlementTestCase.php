@@ -42,7 +42,7 @@ abstract class SettlementTestCase extends AdminPagesTestCase
         CarbonImmutable::setTestNow(self::TODAY);
         $this->travelTo(CarbonImmutable::parse(self::TODAY));
         foreach (['2026_11_27_100000_create_legal_entities_table', '2026_11_28_100000_create_payment_gateway_accounts_table', '2027_03_12_100000_keep_the_account_of_a_replaced_merchant',
-            '2027_03_21_100000_keep_what_a_provider_agreed_to_on_its_account', '2027_08_07_100000_create_the_settlements_of_payment_accounts'] as $migration) {
+            '2027_03_21_100000_keep_what_a_provider_agreed_to_on_its_account', '2027_08_07_100000_create_the_settlements_of_payment_accounts', '2027_08_07_100100_tell_the_lender_and_its_share_in_a_settlement'] as $migration) {
             (require database_path("migrations/{$migration}.php"))->up();
         }
         $this->statements = new StatementsInMemory();

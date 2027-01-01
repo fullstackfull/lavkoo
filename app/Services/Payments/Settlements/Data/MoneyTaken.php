@@ -24,6 +24,7 @@ final readonly class MoneyTaken
         public ?PaymentMethodKind $way = null,
         public ?Origin $origin = null,
         public ?int $orderId = null,
+        public ?string $programme = null,
     ) {
     }
 }

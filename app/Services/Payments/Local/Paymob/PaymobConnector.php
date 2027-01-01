@@ -8,6 +8,8 @@ use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Enums\Payments\RefundState;
 use App\Services\Payments\Engine\AmountNotExact;
+use App\Services\Payments\Engine\Contracts\AsksAboutPlans;
+use App\Services\Payments\Engine\Contracts\EndsWhatWaits;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
@@ -24,6 +26,7 @@ use App\Services\Payments\Local\ProviderReply;
 use App\Services\Payments\Local\TheSameAccount;
 use DateTimeInterface;
 use Illuminate\Http\Request;
+use RuntimeException;
 
 /**
  * Paymob through its Intention API and its hosted page, for an account that names its region (docs/payments/local-gateways.md).
@@ -33,7 +36,7 @@ use Illuminate\Http\Request;
  *
  * A notification says where to look and never what is true: Paymob signs the transaction and not our reference, so the state is read from Paymob.
  */
-final class PaymobConnector implements PaymentConnector
+final class PaymobConnector implements PaymentConnector, AsksAboutPlans, EndsWhatWaits
 {
     public const KEY = 'paymob_accept';
 
@@ -50,6 +53,9 @@ final class PaymobConnector implements PaymentConnector
     private const KEPT_NUMBERS = 'paymob_numbers';
 
     public const KEPT_NUMBER_USED = 'paymob_number_used';
+
+    /** Paymob has no transaction to tell of where nobody tried to pay. */
+    private const NOBODY_TRIED = 'inquiry_http_404';
 
     private const CURRENCIES = ['EGP', 'SAR', 'AED', 'USD', 'EUR', 'GBP'];
 
@@ -102,6 +108,8 @@ final class PaymobConnector implements PaymentConnector
             tellsOurReference: true,
             documentation: 'https://developers.paymob.com/paymob-docs',
             limit: 'paymob_needs_the_email_and_the_phone_of_the_customer',
+            givesBackWhole: self::namesOfWays(static fn (PaymobWay $way): bool => $way->givesBack() && !$way->givesBackAPart()),
+            givesNothingBack: self::namesOfWays(static fn (PaymobWay $way): bool => !$way->givesBack()),
         );
     }
 
@@ -186,6 +194,54 @@ final class PaymobConnector implements PaymentConnector
         return PaymobNumbers::waysOf(account: $account, currency: $currency);
     }
 
+    /**
+     * Why these ways cannot be opened at this account, by {@see ChosenWay::name()}, each with the key of its words. Asked before settings are published, so
+     * that no customer chooses a way Paymob is then not told of. Calls nobody.
+     *
+     * @param list<ChosenWay> $open what the shop opens, each with the number written beside it where there is one
+     * @param list<ChosenWay> $closed what it closes by name
+     *
+     * @return array<string, string>
+     */
+    public function whyNotOpen(AccountInUse $account, string $currency, array $open, array $closed = []): array
+    {
+        $region = PaymobRegion::tryFrom((string) $account->region);
+        $reasons = [];
+
+        foreach ($open as $chosen) {
+            $reasons[$chosen->name()] = $chosen->kind === PaymentMethodKind::HOSTED_PAGE
+                ? self::whyNotThePage(account: $account, region: $region, currency: $currency, closed: $closed)
+                : self::whyNotTheWay(account: $account, region: $region, currency: $currency, chosen: $chosen);
+        }
+
+        return array_filter($reasons);
+    }
+
+    public function stillOffers(AccountInUse $account, Attempt $attempt): bool
+    {
+        $way = $attempt->route->way;
+        $refusal = $this->plans->whyNot(
+            account: $account,
+            amount: $this->amount(amount: $attempt->route->amount, currency: $attempt->route->currency),
+            plan: (string) $way?->plan,
+            bank: $way?->programme,
+        );
+
+        return $refusal === PaymobBankPlans::NOT_CONFIRMED ? throw new RuntimeException($refusal) : $refusal === null;
+    }
+
+    /** Only a link can be ended. For a page or a number of a kiosk no such call is documented, so what was not paid is said to wait still. */
+    public function end(AccountInUse $account, Attempt $attempt): ProviderAnswer
+    {
+        if (isset($attempt->kept[PaymobLinks::KEPT_LINK])) {
+            return $this->endLink(account: $account, attempt: $attempt);
+        }
+
+        $found = $this->read(account: $account, attempt: $attempt);
+
+        return $found->said === self::NOBODY_TRIED ? new ProviderAnswer(state: PaymentState::WAITING, ourReference: $attempt->id) : $found;
+    }
+
     /** A link to be paid by until it ends, in the way the attempt names or by card. One attempt has a page or a link, never both. */
     public function link(AccountInUse $account, Attempt $attempt, DateTimeInterface $endsAt, string $notifyAt): ProviderAnswer
     {
@@ -238,8 +294,7 @@ final class PaymobConnector implements PaymentConnector
 
         $isEnded = $this->links->end(token: $token, link: $link);
         $found = $this->read(account: $account, attempt: $attempt);
-        // Paymob has no transaction to tell of where nobody tried to pay.
-        $nobodyPaid = $found->state === PaymentState::FAILED || $found->said === 'inquiry_http_404';
+        $nobodyPaid = $found->state === PaymentState::FAILED || $found->said === self::NOBODY_TRIED;
 
         return $isEnded && $nobodyPaid ? new ProviderAnswer(state: PaymentState::CANCELLED, ourReference: $attempt->id) : $found;
     }
@@ -423,6 +478,41 @@ final class PaymobConnector implements PaymentConnector
             PaymobNumbers::all(account: $account) === [] => 'integration_missing',
             default => null,
         };
+    }
+
+    /** @param list<ChosenWay> $closed */
+    private static function whyNotThePage(AccountInUse $account, ?PaymobRegion $region, string $currency, array $closed): ?string
+    {
+        $shown = $region === null ? [] : PaymobNumbers::shownFor(account: $account, region: $region, way: null, currency: $currency);
+        $closedNumbers = array_map(static fn (ChosenWay $one): ?int => PaymobWay::of(way: $one) === null ? null : PaymobNumbers::of(account: $account, way: PaymobWay::of(way: $one), currency: $currency), $closed);
+
+        return match (true) {
+            $shown === [] => 'paymob_has_no_number_for_this_way_in_this_currency',
+            array_intersect($shown, array_filter($closedNumbers)) !== [] => 'paymob_page_would_show_a_way_this_shop_closed',
+            default => null,
+        };
+    }
+
+    private static function whyNotTheWay(AccountInUse $account, ?PaymobRegion $region, string $currency, ChosenWay $chosen): ?string
+    {
+        $way = PaymobWay::of(way: $chosen);
+        $number = $way === null ? null : PaymobNumbers::of(account: $account, way: $way, currency: $currency);
+
+        return match (true) {
+            $region === null || $way?->isOfferedIn(region: $region) !== true => 'paymob_does_not_have_this_way_at_this_account',
+            $number === null => 'paymob_has_no_number_for_this_way_in_this_currency',
+            $chosen->integration !== null && $chosen->integration !== (string) $number => 'paymob_number_of_this_way_is_not_the_one_on_the_account',
+            default => null,
+        };
+    }
+
+    /** @param callable(PaymobWay): bool $which @return list<string> by {@see ChosenWay::name()} */
+    private static function namesOfWays(callable $which): array
+    {
+        return array_values(array_map(
+            static fn (PaymobWay $way): string => ChosenWay::nameOf(kind: $way->kind()->value, programme: $way->programme()),
+            array_filter(PaymobWay::cases(), $which),
+        ));
     }
 
     /** @return list<int>|string what Paymob is told to show for this attempt and nothing beside it, or in one word why there is nothing to show */

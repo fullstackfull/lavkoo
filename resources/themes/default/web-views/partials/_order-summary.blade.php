@@ -91,6 +91,9 @@ $goOn = match (true) {
             @if ($totalSavedAmount > 0)
                 <p class="lk-sums__saved"><x-lk.icon name="tag" size="17" />{{ translate('you_have_saved') }}: <strong data-lk-sum="saved">{{ webCurrencyConverter(amount: $totalSavedAmount) }}</strong></p>
             @endif
+            @if ($isInTheBasket && $cart->count() > 0)
+                @include('web-views.partials.pay-plans._under', ['place' => 'cart', 'ask' => route('pay-plans.basket'), 'isSent' => true])
+            @endif
         </div>
 
         @if (auth('customer')->check() && session()->has('coupon_discount'))

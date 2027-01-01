@@ -34,6 +34,7 @@ class PaymentPreviewController extends PaymentPanelController
         return $this->page(view: 'preview', draft: $draft, data: [
             'market' => $market,
             'context' => $request->context(),
+            'basket' => $request->basket(),
             'isOfTheDraft' => $request->isOfTheDraft(),
             'companies' => collect($this->markets->seen())->whereNotNull('companyId')->pluck('companyName', 'companyId')->all(),
             'currencies' => $this->markets->currencies(),
