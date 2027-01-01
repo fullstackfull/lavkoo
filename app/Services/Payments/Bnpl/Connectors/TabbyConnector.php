@@ -22,7 +22,7 @@ final class TabbyConnector extends PromiseConnector
 {
     public const KEY = 'tabby';
 
-    private const PLACES = 2;
+    public const PROTOCOL = 'v2';
 
     public function __construct(BnplMode $mode, BnplPurchaseReader $purchases, private readonly TabbyProvider $tabby)
     {
@@ -53,12 +53,10 @@ final class TabbyConnector extends PromiseConnector
                 new CredentialField(name: GatewayAccountSecrets::WEBHOOK_SECRET, words: 'paying_later_notification_secret', isRequired: false, help: 'paying_later_without_it_no_notification_is_believed'),
             ],
             regions: TabbyRegion::hosts(),
-            currencies: array_fill_keys(
-                array_map(static fn (TabbyRegion $region): string => $region->currency(), TabbyRegion::cases()),
-                ['places' => self::PLACES, 'step' => 1],
-            ),
             documentation: 'https://docs.tabby.ai',
             limit: 'paying_later_gives_money_back_at_the_order',
+            protocols: [self::PROTOCOL],
+            provesItsCountries: true,
         );
     }
 
@@ -95,18 +93,6 @@ final class TabbyConnector extends PromiseConnector
             $secretKey === '' || blank($account->secret('merchant_id')) => 'keys_missing',
             !TabbyProvider::isOfThisEnvironment($secretKey, $account->isTest()) => 'keys_of_another_environment',
             $publicKey !== '' && str_starts_with($publicKey, 'pk_test') !== $account->isTest() => 'keys_of_another_environment',
-            default => null,
-        };
-    }
-
-    /** What its documents say of a merchant of one region is that it sells in that country, in that money. Nothing says that it may sell in the other. */
-    protected function whyNotOf(AccountInUse $account, string $orderCountry, string $currency): ?string
-    {
-        $region = TabbyRegion::tryFrom((string) $account->region);
-
-        return match (true) {
-            $region?->value !== $orderCountry => 'order_of_another_country',
-            $region->currency() !== $currency => 'another_currency',
             default => null,
         };
     }

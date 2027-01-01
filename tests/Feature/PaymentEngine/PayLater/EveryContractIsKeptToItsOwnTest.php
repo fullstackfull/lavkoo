@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\PaymentEngine\PayLater;
 
-use App\Enums\Payments\ExclusionReason;
 use App\Enums\Payments\PaymentChannel;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Models\BnplPaymentAttempt;
@@ -11,10 +10,13 @@ use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentGatewayOffer;
 use App\Services\Payments\Bnpl\BnplMode;
+use App\Services\Payments\Bnpl\Connectors\AbilitiesOfPayingLater;
 use App\Services\Payments\Bnpl\Providers\TabbyRegion;
 use App\Services\Payments\Bnpl\Providers\TamaraCountry;
+use App\Services\Payments\Engine\Abilities\GatewayAbilities;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
+use App\Services\Payments\Engine\Sellers\CollectionMandates;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -49,7 +51,7 @@ class EveryContractIsKeptToItsOwnTest extends ApiAddressTestCase
     {
         $rows = [];
         foreach (TabbyRegion::cases() as $region) {
-            $rows["Tabby {$region->value}"] = ['tabby', $region->value, $region->value, $region->currency()];
+            $rows["Tabby {$region->country()}"] = ['tabby', $region->country(), $region->country(), $region->currency()];
         }
         foreach (TamaraCountry::cases() as $country) {
             $rows["Tamara {$country->value}"] = ['tamara', $country->value, $country->value, $country->currency()];
@@ -106,21 +108,78 @@ class EveryContractIsKeptToItsOwnTest extends ApiAddressTestCase
     public function test_an_emirati_contract_serves_a_saudi_order_only_when_all_agree(): void
     {
         $saudi = $this->aCompanyIn('SA');
-        $emirati = $this->aCompanyIn('AE');
-        $account = $this->aTabbyMerchant($emirati, 'AE');
+        $account = $this->aTabbyMerchant($this->aCompanyIn('AE'), 'AE');
+        app(MerchantAccounts::class)->change(account: $account, facts: ['contract_country' => 'AE']);
         $this->takes($account, 'SA', $saudi, 'SAR');
+        $why = fn (): array => $this->reasons($this->decide($this->aContext('SA', $saudi, 'SAR', gateway: 'tabby')));
 
-        $this->assertSame([ExclusionReason::ANOTHER_COMPANY->value], array_values($this->reasons($this->decide($this->aContext('SA', $saudi, 'SAR', gateway: 'tabby')))), 'the company that sells has no contract and no mandate');
+        $this->assertSame([$account->id => 'another_company'], $why());
+        $mandates = app(CollectionMandates::class);
+        $mandates->approve($mandates->write(
+            accountId: $account->id, sellingCompanyId: $saudi->id, market: 'SA', from: now()->subDay(), until: null, document: 'Paper 1', providerConfirmation: 'Letter 1', by: 1,
+        ), by: 2);
+        $this->assertSame([$account->id => 'market_not_in_contract'], $why());
+        app(MerchantAccounts::class)->change(account: $account, facts: ['contract_terms' => ['markets' => ['SA']]]);
+        $this->assertSame([$account->id => 'order_country'], $why(), 'what the code ships proves a merchant of the Emirates for the Emirates');
+        $this->isProvedInThePanel('tabby', 'AE', 'AED', protocol: 'v2', region: 'ae', countries: ['AE', 'SA']);
+        $this->assertSame([$account->id => 'currency'], $why());
         $this->asksToPayLater('tabby', 'SA')->assertForbidden();
+        $this->assertSame([], $this->tabby->asked);
 
-        // Somebody writes the same merchant under the company that sells: the merchant's region is still the Emirates, and Tabby is not asked.
-        PaymentGatewayAccount::query()->whereKey($account->id)->update(['legal_entity_id' => $saudi->id]);
-        $this->asksToPayLater('tabby', 'SA')->assertOk();
-        $attempt = PaymentAttempt::query()->sole();
-        $this->get(route('payments.attempt.start', ['attempt' => $attempt->id]));
-        $this->assertSame(['failed', 'not_sent_order_of_another_country', []], [
-            $attempt->refresh()->state->value, DB::table('payment_attempt_events')->where('attempt_id', $attempt->id)->value('said'), $this->tabby->asked,
+        $this->isProvedInThePanel('tabby', 'AE', 'AED SAR', protocol: 'v2', region: 'ae', countries: ['AE', 'SA']);
+        $attempt = $this->goesToTheProvider('tabby', 'SA');
+        $this->assertSame(['ae', 'SA', 'AE/ae/v2', ['api.tabby.ai']], [
+            $attempt->route->region, $attempt->route->orderCountry, $attempt->route->ability, array_values(array_unique($this->tabby->hostsAskedWith('sk_test_of-ae'))),
         ]);
+    }
+
+    public function test_a_country_is_added_in_the_panel_with_its_proof_and_without_code(): void
+    {
+        $company = $this->aCompanyIn('KW');
+        $account = $this->aTabbyMerchant($company, 'SA', key: 'sk_test_kuwait', code: 'shop_kw', worksIn: 'KW');
+        $this->takes($account, 'KW', $company, 'KWD');
+        $why = fn (): array => $this->reasons($this->decide($this->aContext('KW', $company, 'KWD', gateway: 'tabby')));
+
+        $this->assertSame([$account->id => 'not_proved'], $why());
+        $this->isProvedInThePanel('tabby', 'KW', 'KWD', protocol: 'v2', region: 'sa', provedOn: null);
+        $this->assertSame([$account->id => 'not_proved'], $why(), 'announced and not proved');
+        $this->isProvedInThePanel('tabby', 'KW', 'KWD', protocol: 'v3', region: 'sa');
+        $this->assertSame([$account->id => 'connector_too_old'], $why(), 'the connector has to be renewed first');
+        $this->asksToPayLater('tabby', 'KW')->assertForbidden();
+        $this->assertSame([], $this->tabby->asked);
+
+        $this->isProvedInThePanel('tabby', 'KW', 'KWD', protocol: 'v2', region: 'sa');
+        $attempt = $this->goesToTheProvider('tabby', 'KW');
+        $this->isPromised($account, $attempt);
+
+        $this->assertSame([1, 55000, ['api.tabby.sa']], [$this->ordersPlaced(), $attempt->route->units, array_values(array_unique($this->tabby->hostsAskedWith('sk_test_kuwait')))]);
+        $this->assertSame('55.000', $this->tabby->payments[$attempt->providerReference]['amount']);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function addresses(): array
+    {
+        return ['an address' => ['https://api.tabby.sa'], 'a host' => ['api.tabby.kw'], 'a path' => ['sa/../ae']];
+    }
+
+    #[DataProvider('addresses')]
+    public function test_the_address_of_a_server_is_written_by_nobody(string $typed): void
+    {
+        $this->expectExceptionMessage('a_region_is_a_short_name_and_not_an_address');
+
+        $this->isProvedInThePanel('tabby', 'KW', 'KWD', protocol: 'v2', region: $typed);
+    }
+
+    public function test_every_country_the_code_ships_names_the_page_and_the_day(): void
+    {
+        $shipped = collect(app(AbilitiesOfPayingLater::class)->abilities());
+
+        $this->assertSame(['tabby' => 2, 'tamara' => 5, 'deema' => 1, 'taly' => 1, 'madfu' => 1], $shipped->countBy('gateway')->all());
+        foreach ($shipped as $ability) {
+            $this->assertStringStartsWith('https://', $ability->source);
+            $this->assertSame($ability->gateway !== 'madfu', $ability->isProved(), $ability->gateway);
+            $this->assertTrue(app(GatewayAbilities::class)->isSpoken($ability), $ability->gateway);
+        }
     }
 
     public function test_two_contracts_for_one_market_are_told_apart_by_the_channel(): void
@@ -203,10 +262,14 @@ class EveryContractIsKeptToItsOwnTest extends ApiAddressTestCase
     public function test_an_order_sent_to_another_country_is_not_the_contracts(string $gateway): void
     {
         $this->aContract($gateway, 'SA', 'SA', 'SAR');
-        $this->asksToPayLater($gateway, 'SA', deliverTo: 'AE')->assertOk();
+        $this->asksToPayLater($gateway, 'SA', deliverTo: 'AE')->assertForbidden();
+        $this->assertSame(0, PaymentAttempt::query()->count());
+
+        // The address is changed between the choice and the page of the provider.
+        $this->asksToPayLater($gateway, 'SA')->assertOk();
+        DB::table('shipping_addresses')->update(['country' => self::COUNTRIES['AE']]);
         $attempt = PaymentAttempt::query()->sole();
         $this->get(route('payments.attempt.start', ['attempt' => $attempt->id]));
-
         $this->assertSame(['failed', [], []], [$attempt->refresh()->state->value, $this->tabby->asked, $this->tamara->asked]);
     }
 

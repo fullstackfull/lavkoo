@@ -2,6 +2,7 @@
 
 namespace Tests\Support\Payments;
 
+use App\Enums\Payments\PaymentChannel;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Models\BnplPaymentAttempt;
 use App\Models\LegalEntity;
@@ -18,10 +19,12 @@ use App\Services\Payments\Bnpl\Connectors\TamaraConnector;
 use App\Services\Payments\Bnpl\Connectors\TalyConnector;
 use App\Services\Payments\Bnpl\Providers\TabbyProvider;
 use App\Services\Payments\Bnpl\Providers\TamaraProvider;
+use App\Services\Payments\Engine\Abilities\GatewayAbilities;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\Attempts\AsksTheProvider;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Data\Attempt;
+use App\Services\Payments\Engine\Data\GatewayAbility;
 use App\Services\Payments\Engine\StartsAPayment;
 use App\Services\Payments\GatewayAccountSecrets;
 use Illuminate\Database\Schema\Blueprint;
@@ -112,14 +115,15 @@ trait BuildsAPayLaterShop
     }
 
     /** A merchant of Tabby on the platform of its region, and a key that says for which environment it is. */
-    protected function aTabbyMerchant(LegalEntity $company, string $region, string $environment = 'test', ?string $key = null, ?string $code = null): PaymentGatewayAccount
+    protected function aTabbyMerchant(LegalEntity $company, string $region, string $environment = 'test', ?string $key = null, ?string $code = null, ?string $worksIn = null): PaymentGatewayAccount
     {
+        $worksIn ??= $region;
         $key ??= "sk_{$environment}_of-" . strtolower($region);
         $this->tabby->merchant(region: $region, key: $key);
 
         return $this->aMerchant(company: $company, country: $region, gateway: 'tabby', merchant: $code ?? "lavkoo_{$region}", environment: $environment, secrets: [
-            'secret_key' => $key, 'merchant_id' => $code ?? "lavkoo_{$region}", GatewayAccountSecrets::WEBHOOK_SECRET => self::SAID_BETWEEN_US . $region,
-        ], facts: ['region' => $region]);
+            'secret_key' => $key, 'merchant_id' => $code ?? "lavkoo_{$region}", GatewayAccountSecrets::WEBHOOK_SECRET => self::SAID_BETWEEN_US . $worksIn,
+        ], facts: ['region' => strtolower($region), 'merchant_country' => $worksIn]);
     }
 
     protected function aTamaraMerchant(LegalEntity $company, string $country, string $environment = 'test', ?string $key = null, ?string $code = null): PaymentGatewayAccount
@@ -129,7 +133,23 @@ trait BuildsAPayLaterShop
 
         return $this->aMerchant(company: $company, country: $country, gateway: 'tamara', merchant: $code ?? "tamara-{$country}", environment: $environment, secrets: [
             'api_key' => $key, GatewayAccountSecrets::WEBHOOK_SECRET => self::SAID_BETWEEN_US . $country,
-        ]);
+        ], facts: ['merchant_country' => $country]);
+    }
+
+    /** What a person writes in the panel: a country that the provider says it works in, with the page that says so. @param list<string> $countries of the order */
+    protected function isProvedInThePanel(string $gateway, string $country, string $currency, string $protocol, ?string $region = null, array $countries = [], ?string $provedOn = '2026-12-31'): GatewayAbility
+    {
+        return app(GatewayAbilities::class)->write(ability: new GatewayAbility(
+            gateway: $gateway,
+            country: $country,
+            region: $region,
+            orderCountries: $countries ?: [$country],
+            currencies: array_fill_keys(explode(' ', $currency), []),
+            channels: array_column(PaymentChannel::cases(), 'value'),
+            protocol: $protocol,
+            source: 'A letter of the provider',
+            provedOn: $provedOn,
+        ), by: 1);
     }
 
     /** What the panel does: the account takes this currency in this market, and the gateway is on there. @param array<string, mixed> $instead */
@@ -170,7 +190,7 @@ trait BuildsAPayLaterShop
     /** The provider writes to the address of this account, with the account's own proof of who it is. */
     protected function notifies(PaymentGatewayAccount $account, Attempt $attempt, ?string $secret = null): ?Attempt
     {
-        $secret ??= self::SAID_BETWEEN_US . ($account->region ?? $account->storefront_country);
+        $secret ??= self::SAID_BETWEEN_US . $account->merchant_country;
         $connector = app(PaymentConnectors::class)->connector($account->gateway);
         $delivery = $account->gateway === 'tabby'
             ? $this->aTabbyDelivery(attempt: $attempt, secret: $secret)

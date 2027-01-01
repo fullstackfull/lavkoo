@@ -36,6 +36,8 @@ final class MadfuConnector extends InstalmentConnector
 {
     public const KEY = 'madfu';
 
+    public const PROTOCOL = 'checkout';
+
     private const API_KEY = 'api_key';
 
     private const APP_CODE = 'app_code';
@@ -55,9 +57,8 @@ final class MadfuConnector extends InstalmentConnector
 
     private const CHECKOUT = ['test' => 'https://checkout-staging.madfu.com.sa', 'live' => 'https://checkout.madfu.com.sa'];
 
-    private const CURRENCY = 'SAR';
-
-    private const PLACES = 2;
+    /** A request carries no currency, so no other can be meant. */
+    public const CURRENCY = 'SAR';
 
     private const STATES = [
         '124' => PaymentState::WAITING,
@@ -92,9 +93,11 @@ final class MadfuConnector extends InstalmentConnector
                 new CredentialField(name: self::USER, words: 'madfu_user_name', isSecret: false, help: 'madfu_sends_these_when_the_shop_is_accepted'),
                 new CredentialField(name: self::PASSWORD, words: 'madfu_password', help: 'madfu_sends_these_when_the_shop_is_accepted'),
             ],
-            currencies: [self::CURRENCY => ['places' => self::PLACES, 'step' => 1]],
+            currencies: [self::CURRENCY => ['places' => 2, 'step' => 1]],
             documentation: 'https://madfuapis.readme.io',
             limit: 'madfu_limits_in_words',
+            protocols: [self::PROTOCOL],
+            provesItsCountries: true,
         );
     }
 

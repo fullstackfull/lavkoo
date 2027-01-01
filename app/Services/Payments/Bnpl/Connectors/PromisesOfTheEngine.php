@@ -10,6 +10,7 @@ use App\Services\Payments\Bnpl\BnplAdapters;
 use App\Services\Payments\Bnpl\BnplAuthorisation;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOrderRelease;
+use App\Services\Payments\Engine\Attempts\AttemptRegister;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
@@ -35,6 +36,7 @@ final class PromisesOfTheEngine
         private readonly PaymentAttempts $attempts,
         private readonly PaymentConnectors $connectors,
         private readonly EngineTables $tables,
+        private readonly AttemptRegister $register,
     ) {
     }
 
@@ -120,13 +122,11 @@ final class PromisesOfTheEngine
     /** The order stands, so the attempt is found by it and another payment for the same thing waits for nothing. */
     private function sayThatItWasCarriedOut(BnplPaymentAttempt $promise): void
     {
-        if ($promise->hook_completed_at === null) {
-            return;
+        if ($promise->hook_completed_at !== null) {
+            $this->register->carriedOutOnAPromise(
+                attemptId: (string) $promise->external_identifier,
+                orderGroupId: DB::table('orders')->where('transaction_ref', $promise->provider_reference)->value('order_group_id'),
+            );
         }
-
-        PaymentAttempt::query()->whereKey($promise->external_identifier)->whereNull('carried_out_at')->update([
-            'carried_out_at' => $promise->hook_completed_at,
-            'order_group_id' => DB::table('orders')->where('transaction_ref', $promise->provider_reference)->value('order_group_id'),
-        ]);
     }
 }

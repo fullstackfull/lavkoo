@@ -10,9 +10,9 @@ namespace App\Services\Payments\Bnpl\Providers;
  */
 enum TabbyRegion: string
 {
-    case SAUDI_ARABIA = 'SA';
+    case SAUDI_ARABIA = 'sa';
 
-    case EMIRATES = 'AE';
+    case EMIRATES = 'ae';
 
     public function api(): string
     {
@@ -22,6 +22,17 @@ enum TabbyRegion: string
     public function checkout(): string
     {
         return 'https://checkout.tabby.' . $this->ending() . '/';
+    }
+
+    /** Where a merchant of this region works. */
+    public function country(): string
+    {
+        return strtoupper($this->value);
+    }
+
+    public static function ofCountry(string $country): ?self
+    {
+        return self::tryFrom(strtolower($country));
     }
 
     /** The one currency Tabby documents for a merchant of this region. */

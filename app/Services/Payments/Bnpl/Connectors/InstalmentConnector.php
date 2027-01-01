@@ -28,6 +28,8 @@ use Illuminate\Http\Request;
  */
 abstract class InstalmentConnector implements PaymentConnector
 {
+    use CountsInTheCoinOfItsCurrency;
+
     public function __construct(private readonly BnplPurchaseReader $purchases)
     {
     }
@@ -42,13 +44,6 @@ abstract class InstalmentConnector implements PaymentConnector
 
     /** What its server answers to these keys, asked for something that changes nothing. */
     abstract protected function knowsTheKeysOf(AccountInUse $account): ProviderReply;
-
-    public function amount(string $amount, string $currency): ExactAmount
-    {
-        $takes = $this->describe()->currencies[strtoupper($currency)] ?? throw new AmountNotExact(amount: $amount, currency: $currency);
-
-        return ExactAmount::of(amount: $amount, currency: $currency, places: $takes['places'], step: $takes['step']);
-    }
 
     public function start(AccountInUse $account, Attempt $attempt, string $returnTo, string $notifyAt): ProviderAnswer
     {
