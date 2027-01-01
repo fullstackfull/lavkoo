@@ -3,8 +3,13 @@
 namespace App\Services\Marketplace;
 
 use App\Models\PaymentRoutingRule;
+use App\Models\Scopes\StaffCountryPaymentRoutingScope;
+use App\Services\Payments\Engine\ChannelOfTheRequest;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCountry;
+use App\Services\Storefront\StorefrontCurrency;
+use Closure;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -40,41 +45,71 @@ class PaymentRoutingService
             return $available;
         }
 
-        $rules = $this->activeRules();
-        $storefront = $this->storefrontBeingServed();
-        $limits = app(RoutingLimitCurrency::class);
-
-        $hidden = [];
-        $preferredOrder = [];   // gateway_code => priority
-
-        foreach ($rules as $rule) {
-            if (!in_array($rule->gateway_code, $available, true)) {
-                continue;
-            }
-
-            $total = $rule->namesAnAmount() ? $limits->orderTotalFor(rule: $rule, amount: $amount) : null;
-
-            if (!$rule->matches(amount: $total, country: $country, storefront: $storefront)) {
-                continue;
-            }
-            if ($rule->action === PaymentRoutingRule::ACTION_HIDE) {
-                $hidden[$rule->gateway_code] = true;
-            } elseif ($rule->action === PaymentRoutingRule::ACTION_PREFER && !isset($preferredOrder[$rule->gateway_code])) {
-                $preferredOrder[$rule->gateway_code] = $rule->priority;
-            }
-        }
+        ['hidden' => $hidden, 'preferred' => $preferredOrder] = $this->judge(
+            gateways: $available,
+            amount: $amount,
+            country: $country,
+            storefront: $this->storefrontBeingServed(),
+            currency: $this->currencyInForce(...),
+            channel: ChannelOfTheRequest::value(),
+        );
 
         // Remove hidden gateways.
         $remaining = array_values(array_filter($available, fn ($g) => !isset($hidden[$g])));
 
         // Preferred (that survived hiding), in priority order, then the rest in their original order.
-        $preferred = array_keys($preferredOrder);
         asort($preferredOrder);
         $preferred = array_values(array_filter(array_keys($preferredOrder), fn ($g) => in_array($g, $remaining, true)));
 
         $rest = array_values(array_filter($remaining, fn ($g) => !in_array($g, $preferred, true)));
 
         return array_merge($preferred, $rest);
+    }
+
+    /**
+     * The one place a rule is judged: which of these gateways it hides, and which it prefers and by what priority. What hides beats what prefers.
+     *
+     * Asked for a context that is named in full, and not only for the request being served, so that a preview of another market reads the rules as that
+     * market's checkout does.
+     *
+     * @param list<string> $gateways
+     * @param float|string|null $amount null where there is no order yet: a rule that names an amount is then left alone
+     * @param Closure|string|null $currency asked for only once a rule names one or an amount
+     * @return array{hidden: array<string, true>, preferred: array<string, int>}
+     */
+    public function judge(array $gateways, float|string|null $amount, ?string $country, ?string $storefront, Closure|string|null $currency, ?string $channel): array
+    {
+        $judged = ['hidden' => [], 'preferred' => []];
+        if ($gateways === [] || !Schema::hasTable('payment_routing_rules')) {
+            return $judged;
+        }
+        $limits = app(RoutingLimitCurrency::class);
+        foreach ($this->activeRules() as $rule) {
+            $gateway = $rule->gateway_code;
+            if (!in_array($gateway, $gateways, true) || !$rule->channelMatches($channel)) {
+                continue;
+            }
+            if ($rule->namesACurrency() || $rule->namesAnAmount()) {
+                $currency = value($currency);
+            }
+            if ($rule->namesACurrency() && !$rule->currencyMatches($currency)) {
+                continue;
+            }
+            if ($rule->namesAnAmount() && $amount === null) {
+                continue;
+            }
+            $total = $rule->namesAnAmount() ? $limits->orderTotalFor(rule: $rule, amount: $amount, currency: $currency) : null;
+            if (!$rule->matches(amount: $total, country: $country, storefront: $storefront)) {
+                continue;
+            }
+            if ($rule->action === PaymentRoutingRule::ACTION_HIDE) {
+                $judged['hidden'][$gateway] = true;
+            } elseif ($rule->action === PaymentRoutingRule::ACTION_PREFER) {
+                $judged['preferred'][$gateway] ??= $rule->priority;
+            }
+        }
+
+        return $judged;
     }
 
     /**
@@ -97,10 +132,8 @@ class PaymentRoutingService
         }
 
         $codes = $models->pluck($codeAttribute)->filter()->values()->all();
-        $resolved = $this->resolve($codes, $amount, $country);
 
-        $byCode = $models->keyBy($codeAttribute);
-        return collect($resolved)->map(fn ($code) => $byCode->get($code))->filter()->values();
+        return $this->inTheOrderOf(codes: $this->resolve($codes, $amount, $country), models: $models, codeAttribute: $codeAttribute);
     }
 
     /**
@@ -148,9 +181,7 @@ class PaymentRoutingService
         }
 
         $kept = $this->resolveWithoutAnOrder($models->pluck($codeAttribute)->filter()->values()->all());
-        $byCode = $models->keyBy($codeAttribute);
-
-        return collect($kept)->map(fn ($code) => $byCode->get($code))->filter()->values();
+        return $this->inTheOrderOf(codes: $kept, models: $models, codeAttribute: $codeAttribute);
     }
 
     /**
@@ -176,12 +207,14 @@ class PaymentRoutingService
         }
 
         $country = StorefrontCountry::of($storefront);
+        $currency = $this->currencyInForce();
+        $channel = ChannelOfTheRequest::value();
         $hidden = [];
         foreach ($this->activeRules() as $rule) {
             // The storefront is the one being asked about, which is the whole input this method has, so a
             // rule bound to a storefront is judged here as well as one bound to a destination -- which is
             // the country that storefront stands in, and not its own code.
-            if ($rule->action === PaymentRoutingRule::ACTION_HIDE && !$rule->namesAnAmount() && $rule->storefrontMatches($storefront) && $rule->countryMatches($country) && in_array($rule->gateway_code, $available, true)) {
+            if ($rule->action === PaymentRoutingRule::ACTION_HIDE && !$rule->namesAnAmount() && $rule->storefrontMatches($storefront) && $rule->currencyMatches($currency) && $rule->channelMatches($channel) && $rule->countryMatches($country) && in_array($rule->gateway_code, $available, true)) {
                 $hidden[$rule->gateway_code] = true;
             }
         }
@@ -202,9 +235,7 @@ class PaymentRoutingService
         }
 
         $kept = $this->resolveForStorefront($models->pluck($codeAttribute)->filter()->values()->all(), $storefront);
-        $byCode = $models->keyBy($codeAttribute);
-
-        return collect($kept)->map(fn ($code) => $byCode->get($code))->filter()->values();
+        return $this->inTheOrderOf(codes: $kept, models: $models, codeAttribute: $codeAttribute);
     }
 
     /**
@@ -241,10 +272,28 @@ class PaymentRoutingService
         return StorefrontCatalog::storefront();
     }
 
-    /** The active rules in the order they are judged. */
+    /**
+     * The rows of these gateways, in this order. Two rows of one gateway both stay: which of them takes the money is chosen elsewhere, and dropping one
+     * here would have been that choice, made by the order of a table.
+     */
+    private function inTheOrderOf(array $codes, Collection $models, string $codeAttribute): Collection
+    {
+        $byCode = $models->groupBy($codeAttribute);
+
+        return collect($codes)->flatMap(static fn (string $code): Collection => $byCode->get($code, collect()))->values();
+    }
+
+    private function currencyInForce(): ?string
+    {
+        $currencies = app(StorefrontCurrency::class);
+
+        return $currencies->currencyCodeInForce() ?? $currencies->platformCurrencyCode();
+    }
+
+    /** The active rules in the order they are judged. Every one of them, whoever asks: a rule an employee may not read still governs the checkout. */
     private function activeRules()
     {
-        return PaymentRoutingRule::where('status', PaymentRoutingRule::STATUS_ACTIVE)->orderBy('priority')->orderBy('id')->get();
+        return PaymentRoutingRule::withoutGlobalScope(StaffCountryPaymentRoutingScope::class)->where('status', PaymentRoutingRule::STATUS_ACTIVE)->orderBy('priority')->orderBy('id')->get();
     }
 
     /** The active rules, for display. */

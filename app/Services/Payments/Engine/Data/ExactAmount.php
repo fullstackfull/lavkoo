@@ -22,7 +22,7 @@ final readonly class ExactAmount
     public static function of(string $amount, string $currency, int $places, int $step = 1): self
     {
         $decimal = BigDecimal::of($amount);
-        $units = $decimal->multipliedBy(10 ** $places)->stripTrailingZeros();
+        $units = $decimal->multipliedBy(10 ** $places)->strippedOfTrailingZeros();
 
         if ($units->getScale() > 0 || !$units->toBigInteger()->mod($step)->isZero()) {
             throw new AmountNotExact(amount: $amount, currency: $currency);

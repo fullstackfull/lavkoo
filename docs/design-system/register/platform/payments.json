@@ -186,5 +186,12 @@
         "old look": 0,
         "state": "composed",
         "composed": "The markets a stop is felt in as flags, and what goes on all the same"
+    },
+    "resources/views/admin-views/payments/ziina/partials/_notification-address.blade.php": {
+        "name": "Notification address",
+        "kind": "answer",
+        "old look": 0,
+        "state": "apart",
+        "why": "A part of the page of a payment account, in the register until that page draws it: it has no page of its own to compose."
     }
 }
