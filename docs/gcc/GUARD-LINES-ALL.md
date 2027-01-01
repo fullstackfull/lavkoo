@@ -15,7 +15,7 @@ After the lines are in, run `php docs/gcc/tools/build_migration_register.php` on
 
 ### 1. Whose each table is
 
-List: `docs/gcc/table-ownership.json`, `tables` (204 tables), and `adds_owner_columns_through_a_variable`
+List: `docs/gcc/table-ownership.json`, `tables` (202 tables), and `adds_owner_columns_through_a_variable`
 
 Reason: each table says whether its rows belong to a country, a company, a carrier account or to nobody.
 
@@ -70,10 +70,8 @@ Tried: the guard is green with these lines. (`TableOwnershipTest`)
 "direct_pickups": {"scope": "provider_account", "by": "provider and account_id"},
 "direct_supply_closed_books": {"scope": "legal_entity", "by": "legal_entity_id", "why": "Direct supply closed books: of one company, which the row names. The companies of the shop keep separate books, so a row of one is never read for another."},
 "empty_shelves": {"scope": "derived", "by": "product_id -> products.storefront_country", "why": "The days a product could not be bought, so that they do not count as days without a sale."},
-"entrusted_errand_units": {"scope": "derived", "by": "entrusted_errand_id -> entrusted_errands.carrier_account_id", "why": "Which goods an errand of a carrier carries."},
 "entrusted_errands": {"scope": "provider_account", "by": "carrier_account_id", "why": "Errands at one account of a carrier, whose number and contract they are."},
 "entrusted_goods": {"scope": "provider_account", "by": "carrier_account_id", "why": "Goods at one account of a carrier, whose number and contract they are."},
-"entrusted_money_lines": {"scope": "provider_account", "by": "carrier_account_id", "why": "Money lines at one account of a carrier, whose number and contract they are."},
 "entrusted_notices": {"scope": "provider_account", "by": "carrier_account_id", "why": "Notices at one account of a carrier, whose number and contract they are."},
 "entrusted_parcel_units": {"scope": "derived", "by": "provider_fulfillment_id -> provider_fulfillments.order_id", "why": "Entrusted parcel units: what belongs to one parcel, which is of one order."},
 "entrusted_parcels": {"scope": "provider_account", "by": "carrier_account_id", "why": "Parcels at one account of a carrier, whose number and contract they are."},
@@ -575,6 +573,7 @@ Tried: the guard is green with these lines.
         'app/Services/Payments/Panel/Engine/AccountsOfTheEngine.php' => 'the merchant account and the terms of a payment are of the country the shop stands in',
         'app/Services/Payments/PayPlans/PriceBeingShown.php' => 'the merchant account and the terms of a payment are of the country the shop stands in',
         'app/Services/Shipping/DestinationsOutsideMarkets.php' => 'a parcel goes to a country',
+        'app/Services/Fulfillment/Centre/PageOfAnAccount.php' => 'who may read what a carrier costs is asked for the country of the account',
 ```
 
 In `STOREFRONT` (these ask about the shop):
@@ -809,6 +808,7 @@ In `tests/Fixtures/storefront-key-stored-readings.php`:
     'resources/views/partials/wholesale/_prices.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/vendor-views/wholesale/index.blade.php' => ['STOREFRONT' => ['-' => 2]],
     'app/Services/Odoo/Channels/Bank/TransfersOfCarriers.php' => ['STOREFRONT' => ['belongsToTheAccountOf' => 1]],
+    'app/Services/Fulfillment/Centre/PageOfAnAccount.php' => ['COUNTRY' => ['pricesOf' => 1]],
 ```
 
 In the same file `CompanyConnection.php` `of` goes from 1 to 2, and for `TabbyProvider.php` `'through' => 1` becomes `'regionOf' => 1`.
@@ -1184,6 +1184,10 @@ Tried: the guard asks for two more things. Its expected list of controllers narr
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'Money a person has to give back by hand, each of one order and market. MarketsOfTheShop takes only a market the employee holds, and any other answers 404.',
         ],
+        'App\Http\Controllers\Admin\Fulfillment\ParcelStepsController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'The steps of one parcel: asking for it, looking and settling, by its order. Every action has a rule in StaffIntegrationRoutes.',
+        ],
 ```
 
 ### 23. Employees of one country: the products
@@ -1250,6 +1254,14 @@ Tried: green, with three more rows and two words, below.
         'App\Http\Controllers\Admin\Wholesale\WholesalePriceController' => [
             'class' => self::SCOPED, 'slice' => 'slice 5',
             'reason' => 'The wholesale prices of a group, on the page and as a sheet. Every action has a rule in StaffMarketplaceRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The goods a carrier keeps for us, by its account. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\WhoShips\SuppliedGoodsController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The goods a supplier sends, by its account. Every action has a rule in StaffIntegrationRoutes.',
         ],
 ```
 
@@ -1367,7 +1379,7 @@ Reason: every one of them has a rule for every action.
 Tried: the guard is green.
 
 ```php
-assertCount(57, StaffIntegrationRoutes::controllers())   // 22 before
+assertCount(62, StaffIntegrationRoutes::controllers())   // 22 before
 assertCount(11, StaffCostRoutes::controllers())          // 5 before
 ```
 
@@ -1412,6 +1424,12 @@ Reason: `StaffScopeDocTest` compares the document with the rules of the code. Th
 In the survey of the products:
 POST admin/accounting/odoo/trade/questions/{question}/tie (App\Http\Controllers\Admin\Accounting\OdooTradeController)
 GET admin/fulfillment-providers/where-goods-stand (App\Http\Controllers\Admin\Fulfillment\WhereGoodsStandController)
+GET admin/fulfillment-providers/who-ships/{carrier}/{account}/kept (App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController)
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/goods (App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController)
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/goods/pair (App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController)
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/goods/make (App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController)
+GET admin/fulfillment-providers/who-ships/{carrier}/{account}/goods (App\Http\Controllers\Admin\Fulfillment\WhoShips\SuppliedGoodsController)
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/goods/take/{item} (App\Http\Controllers\Admin\Fulfillment\WhoShips\SuppliedGoodsController)
 GET admin/fulfillment-providers/who-ships/try (App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController)
 POST admin/marketplace/purchase-orders/suggested (App\Http\Controllers\Admin\Marketplace\SuggestedOrderController)
 POST admin/marketplace/purchase-orders/suggested/terms (App\Http\Controllers\Admin\Marketplace\SuggestedOrderController)
@@ -1440,6 +1458,7 @@ POST admin/fulfillment-providers/oto/orders/{order}/parcel (App\Http\Controllers
 POST admin/fulfillment-providers/oto/parcels/{id}/offers (App\Http\Controllers\Admin\Fulfillment\OtoParcelController)
 POST admin/fulfillment-providers/oto/parcels/{id}/book-again (App\Http\Controllers\Admin\Fulfillment\OtoParcelController)
 POST admin/fulfillment-providers/oto/parcels/{id}/returns (App\Http\Controllers\Admin\Fulfillment\OtoParcelController)
+POST admin/fulfillment-providers/fulfillments/{id}/steps (App\Http\Controllers\Admin\Fulfillment\ParcelStepsController)
 GET admin/fulfillment-providers/who-ships/orders/{order} (App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController)
 POST admin/fulfillment-providers/who-ships/orders/{order} (App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController)
 POST admin/fulfillment-providers/who-ships/orders/{order}/ask (App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController)
@@ -1605,11 +1624,11 @@ Tried: the guard is green with these lines.
     'geo_sources.terms_note', 'payment_settlement_profiles.branch', 'shop_expenses.branch',
 ],
 'a code or a sentence the program itself writes, about an order, a listing or a request and never about who asked' => [
-    'carrier_parcels.reason', 'carrier_place_questions.reason', 'entrusted_errands.reason', 'odoo_cursors.reason',
-    'odoo_documents.reason', 'odoo_documents.reason_about', 'odoo_events.reason', 'odoo_heard.reason',
-    'odoo_matching_cases.reason', 'odoo_matching_items.reason', 'odoo_matching_reads.reason', 'odoo_set_aside.reason',
-    'odoo_stock_holds.reason', 'odoo_stops.reason', 'odoo_trade_price_rules.reason', 'odoo_trade_questions.reason',
-    'odoo_writes.reason', 'payment_settlement_differences.reason', 'provider_city_mappings.held_reason', 'supplier_claims.reason',
+    'carrier_parcels.reason', 'carrier_place_questions.reason', 'odoo_cursors.reason', 'odoo_documents.reason',
+    'odoo_documents.reason_about', 'odoo_events.reason', 'odoo_heard.reason', 'odoo_matching_cases.reason',
+    'odoo_matching_items.reason', 'odoo_matching_reads.reason', 'odoo_set_aside.reason', 'odoo_stock_holds.reason',
+    'odoo_stops.reason', 'odoo_trade_price_rules.reason', 'odoo_trade_questions.reason', 'odoo_writes.reason',
+    'payment_settlement_differences.reason', 'provider_city_mappings.held_reason', 'supplier_claims.reason', 'carrier_parcel_steps.reason',
 ],
 'the owner\'s own notes on a market, an alert or a task' => [
     'odoo_approvals.reason', 'odoo_matching_closing_items.reason', 'odoo_tax_answers.reason', 'odoo_tax_rules.reason',
@@ -1648,10 +1667,10 @@ Reason: five places of the expenses write an amount a service made ready, and on
 
 List: `CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME`, in `tests/Unit/Localization`
 
-Reason: 361 new calls, 3 gone. Each is the label of a closed list of words (the state of a parcel, a kind of payment). All of them have a text in Arabic and in English. In Spanish, Bengali and Hindi 134 words are missing that only the administration sees.
+Reason: 387 more calls. Each is the label of a closed list of words (the state of a parcel, a kind of payment). All of them have a text in Arabic and in English. In Spanish, Bengali and Hindi words are missing that only the administration sees: 134 when they were counted, before the last merge.
 
 ```text
-1387 to 1745
+1387 to 1771
 ```
 
 ### 41. Names of companies in Spanish
@@ -1874,7 +1893,7 @@ Reason: Ziina is offered in the Emirates and has a start of its own. The three a
 
 ### 55. Addresses added to the Saudi surface
 
-List: `SaudiRouteSurfaceTest`, `DECLARED_ADDITIONS` (521 addresses)
+List: `SaudiRouteSurfaceTest`, `DECLARED_ADDITIONS` (555 addresses)
 
 Reason: all of them are new. None that existed is gone or changed but for the guards named above.
 
@@ -1946,7 +1965,14 @@ GET admin/fulfillment-providers/who-ships/rules/choices | admin.fulfillment-prov
 GET admin/fulfillment-providers/who-ships/rules/effect | admin.fulfillment-providers.who-ships.rules.effect
 GET admin/fulfillment-providers/who-ships/rules/{rule} | admin.fulfillment-providers.who-ships.rules.edit
 GET admin/fulfillment-providers/who-ships/try | admin.fulfillment-providers.who-ships.try
+GET admin/fulfillment-providers/who-ships/warehouses | admin.fulfillment-providers.who-ships.warehouses
 GET admin/fulfillment-providers/who-ships/{carrier}/{account} | admin.fulfillment-providers.who-ships.account
+GET admin/fulfillment-providers/who-ships/{carrier}/{account}/courier | admin.fulfillment-providers.who-ships.courier
+GET admin/fulfillment-providers/who-ships/{carrier}/{account}/files | admin.fulfillment-providers.who-ships.files
+GET admin/fulfillment-providers/who-ships/{carrier}/{account}/files/{file} | admin.fulfillment-providers.who-ships.files.file
+GET admin/fulfillment-providers/who-ships/{carrier}/{account}/goods | admin.fulfillment-providers.who-ships.goods
+GET admin/fulfillment-providers/who-ships/{carrier}/{account}/goods/ways | admin.fulfillment-providers.who-ships.goods.ways
+GET admin/fulfillment-providers/who-ships/{carrier}/{account}/kept | admin.fulfillment-providers.who-ships.kept
 GET admin/fulfillment-providers/who-ships/{carrier}/{account}/roads | admin.fulfillment-providers.who-ships.roads
 GET admin/fulfillment-providers/who-ships/{carrier}/{account}/work | admin.fulfillment-providers.who-ships.work
 GET admin/geography | admin.geography.directory.index
@@ -2223,10 +2249,37 @@ POST admin/fulfillment-providers/who-ships/rules/turn | admin.fulfillment-provid
 POST admin/fulfillment-providers/who-ships/rules/{rule} | admin.fulfillment-providers.who-ships.rules.put
 POST admin/fulfillment-providers/who-ships/rules/{rule}/read | admin.fulfillment-providers.who-ships.rules.read
 POST admin/fulfillment-providers/who-ships/rules/{rule}/take-out | admin.fulfillment-providers.who-ships.rules.take-out
+POST admin/fulfillment-providers/who-ships/warehouses/{market} | admin.fulfillment-providers.who-ships.warehouses.choose
+POST admin/fulfillment-providers/who-ships/warehouses/{market}/share | admin.fulfillment-providers.who-ships.warehouses.share
 POST admin/fulfillment-providers/who-ships/{carrier}/{account} | admin.fulfillment-providers.who-ships.update
 POST admin/fulfillment-providers/who-ships/{carrier}/{account}/check | admin.fulfillment-providers.who-ships.check
 POST admin/fulfillment-providers/who-ships/{carrier}/{account}/contract | admin.fulfillment-providers.who-ships.contract
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/courier | admin.fulfillment-providers.who-ships.courier.ask
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/courier/prices/{parcel} | admin.fulfillment-providers.who-ships.courier.price
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/courier/{visit}/call-off | admin.fulfillment-providers.who-ships.courier.call-off
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/courier/{visit}/look | admin.fulfillment-providers.who-ships.courier.look
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/courier/{visit}/not-asked | admin.fulfillment-providers.who-ships.courier.not-asked
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/files/empty/{kind} | admin.fulfillment-providers.who-ships.files.empty
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/files/look/{kind} | admin.fulfillment-providers.who-ships.files.look
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/files/waiting | admin.fulfillment-providers.who-ships.files.waiting
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/files/{file}/take | admin.fulfillment-providers.who-ships.files.take
 POST admin/fulfillment-providers/who-ships/{carrier}/{account}/go-on | admin.fulfillment-providers.who-ships.go-on
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/goods/maps/{map} | admin.fulfillment-providers.who-ships.goods.maps.save
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/goods/maps/{map}/sample | admin.fulfillment-providers.who-ships.goods.maps.sample
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/goods/read/{list} | admin.fulfillment-providers.who-ships.goods.read
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/goods/take | admin.fulfillment-providers.who-ships.goods.take-all
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/goods/take/{item} | admin.fulfillment-providers.who-ships.goods.take
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/goods/ways | admin.fulfillment-providers.who-ships.goods.ways.save
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/courier | admin.fulfillment-providers.who-ships.kept.courier
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/courier/{pickup} | admin.fulfillment-providers.who-ships.kept.courier.look
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/courier/{pickup}/call-off | admin.fulfillment-providers.who-ships.kept.courier.call-off
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/goods | admin.fulfillment-providers.who-ships.kept.goods
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/goods/make | admin.fulfillment-providers.who-ships.kept.goods.make
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/goods/pair | admin.fulfillment-providers.who-ships.kept.goods.pair
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/goods/{good} | admin.fulfillment-providers.who-ships.kept.goods.decide
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/pickup-places | admin.fulfillment-providers.who-ships.kept.pickup-places
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/places | admin.fulfillment-providers.who-ships.kept.places
+POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/stock | admin.fulfillment-providers.who-ships.kept.stock
 POST admin/fulfillment-providers/who-ships/{carrier}/{account}/keys | admin.fulfillment-providers.who-ships.keys
 POST admin/fulfillment-providers/who-ships/{carrier}/{account}/roads | admin.fulfillment-providers.who-ships.roads.write
 POST admin/fulfillment-providers/who-ships/{carrier}/{account}/roads/choose | admin.fulfillment-providers.who-ships.roads.choose

@@ -29708,4 +29708,7 @@ return [
 	'delivery_share_by_parcels_help' => 'Cada envío lleva la misma parte.',
 	'delivery_share_on_the_first_help' => 'Los demás envíos no llevan precio de entrega.',
 	'even_without_a_way' => 'Aunque una tienda quede sin forma de pago',
+	'import_needs_review' => 'Necesita revisión',
+	'import_blocked' => 'No se pudo importar',
+	'import_finished' => 'Importación terminada',
 ];

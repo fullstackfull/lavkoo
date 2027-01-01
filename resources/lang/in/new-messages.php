@@ -22395,4 +22395,7 @@ return [
 	'delivery_share_by_parcels_help' => 'हर पार्सल बराबर हिस्सा लेता है।',
 	'delivery_share_on_the_first_help' => 'बाकी पार्सलों पर डिलीवरी मूल्य नहीं होता।',
 	'even_without_a_way' => 'भले ही किसी दुकान में भुगतान का कोई तरीका न बचे',
+	'import_needs_review' => 'समीक्षा की ज़रूरत है',
+	'import_blocked' => 'इंपोर्ट नहीं हो सका',
+	'import_finished' => 'इंपोर्ट पूरा हुआ',
 ];

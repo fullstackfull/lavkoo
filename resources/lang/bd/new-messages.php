@@ -22544,4 +22544,7 @@ return [
 	'delivery_share_by_parcels_help' => 'প্রতিটি পার্সেল সমান অংশ নেয়।',
 	'delivery_share_on_the_first_help' => 'অন্য পার্সেলে ডেলিভারির দাম থাকে না।',
 	'even_without_a_way' => 'কোনো দোকানে পরিশোধের উপায় না থাকলেও',
+	'import_needs_review' => 'পর্যালোচনা প্রয়োজন',
+	'import_blocked' => 'ইমপোর্ট করা যায়নি',
+	'import_finished' => 'ইমপোর্ট শেষ হয়েছে',
 ];
