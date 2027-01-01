@@ -17931,4 +17931,9 @@ return [
 	'no_parcel_may_go_into_a_file_now' => 'अभी कोई पार्सल फ़ाइल में नहीं जा सकता। कारण हर एक के पेज पर लिखा है।',
 	'parcels_in_a_file_that_wait_for_their_number' => 'फ़ाइल में पार्सल अपने नंबर की प्रतीक्षा में',
 	'i_lost_the_file_give_it_again' => 'फ़ाइल खो गई, फिर से दें',
+	'delivery_share_not_decided' => 'तय नहीं किया गया',
+	'delivery_share_by_value' => 'सामान के मूल्य के अनुसार',
+	'delivery_share_by_weight' => 'वज़न के अनुसार',
+	'delivery_share_by_parcels' => 'सभी पार्सलों में बराबर',
+	'delivery_share_on_the_first' => 'पूरा पहले पार्सल पर',
 ];

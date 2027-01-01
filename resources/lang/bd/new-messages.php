@@ -18080,4 +18080,9 @@ return [
 	'no_parcel_may_go_into_a_file_now' => 'এখন কোনো পার্সেল ফাইলে যেতে পারে না। কারণ প্রতিটির পাতায় লেখা আছে।',
 	'parcels_in_a_file_that_wait_for_their_number' => 'ফাইলে থাকা পার্সেল নম্বরের অপেক্ষায়',
 	'i_lost_the_file_give_it_again' => 'ফাইল হারিয়েছি, আবার দিন',
+	'delivery_share_not_decided' => 'ঠিক করা হয়নি',
+	'delivery_share_by_value' => 'পণ্যের মূল্য অনুযায়ী',
+	'delivery_share_by_weight' => 'ওজন অনুযায়ী',
+	'delivery_share_by_parcels' => 'সব পার্সেলে সমানভাবে',
+	'delivery_share_on_the_first' => 'পুরোটা প্রথম পার্সেলে',
 ];

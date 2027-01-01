@@ -35592,4 +35592,9 @@ return [
 	'no_parcel_may_go_into_a_file_now' => 'لا توجد شحنة يمكن وضعها في ملف الآن. سبب الانتظار مكتوب في صفحة كل شحنة.',
 	'parcels_in_a_file_that_wait_for_their_number' => 'شحنات في ملف تنتظر رقم البوليصة',
 	'i_lost_the_file_give_it_again' => 'ضاع الملف، أعطني إياه مرة أخرى',
+	'delivery_share_not_decided' => 'غير محدد',
+	'delivery_share_by_value' => 'حسب قيمة البضاعة',
+	'delivery_share_by_weight' => 'حسب الوزن',
+	'delivery_share_by_parcels' => 'بالتساوي بين الطرود',
+	'delivery_share_on_the_first' => 'كله على الطرد الأول',
 ];

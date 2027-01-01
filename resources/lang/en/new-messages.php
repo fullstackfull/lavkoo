@@ -28723,4 +28723,9 @@ return [
 	'parcels_in_a_file_that_wait_for_their_number' => 'parcels in a file that wait for their number',
 	'i_lost_the_file_give_it_again' => 'I lost the file, give it again',
 	'Please_update_the_payment_status_first' => 'Please update the payment status first',
+	'delivery_share_not_decided' => 'Not decided',
+	'delivery_share_by_value' => 'By the value of the goods',
+	'delivery_share_by_weight' => 'By weight',
+	'delivery_share_by_parcels' => 'Equally among the parcels',
+	'delivery_share_on_the_first' => 'All on the first parcel',
 ];

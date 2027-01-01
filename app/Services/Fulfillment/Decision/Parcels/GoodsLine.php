@@ -69,11 +69,17 @@ final readonly class GoodsLine
 
         return new LineAsked(
             productId: $this->productId(), quantity: $this->quantity, sku: $this->sku(), brandId: is_numeric($this->product->brand_id ?? null) ? (int) $this->product->brand_id : null,
-            categoryIds: $this->categoryIds(), weightGrams: (int) ($this->product->weight_grams ?? 0) > 0 ? (int) $this->product->weight_grams : null,
+            categoryIds: $this->categoryIds(), weightGrams: $this->weightGrams(),
             sizeMillimetres: $this->sizeMillimetres, goodsKinds: $this->goodsKinds,
             value: $value === null ? null : (string) $value, stockKind: $place->stockKind($this->sellerId),
             suppliedFrom: $place->isSuppliedByHolder ? $place->from : null, orderLineId: $this->isPlaced ? $this->id : null,
         );
+    }
+
+    /** Of one piece; null where nobody wrote it down. */
+    public function weightGrams(): ?int
+    {
+        return (int) ($this->product->weight_grams ?? 0) > 0 ? (int) $this->product->weight_grams : null;
     }
 
     private function sku(): ?string

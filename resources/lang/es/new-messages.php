@@ -25258,4 +25258,9 @@ return [
 	'no_parcel_may_go_into_a_file_now' => 'Ningún envío puede ir ahora en un archivo. El motivo está en la página de cada uno.',
 	'parcels_in_a_file_that_wait_for_their_number' => 'envíos en un archivo que esperan su número',
 	'i_lost_the_file_give_it_again' => 'Perdí el archivo, dámelo otra vez',
+	'delivery_share_not_decided' => 'Sin decidir',
+	'delivery_share_by_value' => 'Según el valor de los productos',
+	'delivery_share_by_weight' => 'Según el peso',
+	'delivery_share_by_parcels' => 'A partes iguales entre los paquetes',
+	'delivery_share_on_the_first' => 'Todo en el primer paquete',
 ];

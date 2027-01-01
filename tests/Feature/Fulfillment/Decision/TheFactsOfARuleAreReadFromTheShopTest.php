@@ -142,6 +142,35 @@ class TheFactsOfARuleAreReadFromTheShopTest extends FulfillmentTestCase
         $this->assertTrue($ask([4])->isChosen());
     }
 
+    public function test_what_may_travel_is_asked_once_for_a_parcel_however_many_companies_are_looked_at(): void
+    {
+        $this->places();
+        foreach (glob(database_path('migrations/2027_09_14_*.php')) as $migration) {
+            (require $migration)->up();
+        }
+        DB::table('oto_goods_kinds')->insert(['category_id' => 4, 'kind' => 'perfume']);
+        config(['fulfillment.providers.bosta.money_of_own_goods' => MoneyOfOwnGoods::class]);
+        $companies = [$this->one];
+        foreach (range(2, 4) as $number) {
+            $company = $this->carrierAccount('bosta', 'Number ' . $number, branch: 'SA');
+            $this->opensRoad($company, 'SA', 'SA');
+            $companies[] = $company;
+        }
+        $count = function (array $given): int {
+            $this->rules([$this->gives('All', $given)]);
+            $ask = fn () => $this->whoShips(['from' => 'SA', 'to' => ['country' => 'SA'], 'seller' => ['market' => 'SA'], 'lines' => [['product_id' => 7, 'quantity' => 1, 'category_ids' => [4]]]]);
+            $this->assertCount(count($given), $ask()->candidates);
+            DB::flushQueryLog();
+            $ask();
+
+            return count(array_filter(DB::getQueryLog(), static fn (array $asked): bool => str_contains($asked['query'], 'oto_goods_kinds') || str_contains($asked['query'], 'carrier_goods_clearances')));
+        };
+        DB::enableQueryLog();
+
+        $this->assertSame(2, $count([$this->one]));
+        $this->assertSame(2, $count($companies));
+    }
+
     private function parcelOfTheOrder(): ParcelAsked
     {
         return array_values(app(ParcelsOfAnOrder::class)->of(Order::query()->findOrFail(100), new Collection()))[0]->asked;
