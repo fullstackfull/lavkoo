@@ -70,9 +70,13 @@ final class MoneyPutAside
 
     public function mayAgree(PaymentAttemptDecision $decision, PaymentAttempt $attempt, int $adminId): bool
     {
-        return AnotherPerson::mayApprove(writtenBy: $decision->written_by, approvedBy: $adminId, isTheOnlyOne: !PaymentPanelPermissionService::somebodyElseCanIn(
-            adminId: $adminId, permission: PaymentPanelPermissionService::END_ATTEMPTS, markets: [$attempt->market],
-        ));
+        return AnotherPerson::mayApprove(
+            writtenBy: $decision->written_by,
+            approvedBy: $adminId,
+            isTheOnlyOne: $decision->written_by === $adminId && !PaymentPanelPermissionService::somebodyElseCanIn(
+                adminId: $adminId, permission: PaymentPanelPermissionService::END_ATTEMPTS, markets: [$attempt->market],
+            ),
+        );
     }
 
     /** As a key to translate. */
