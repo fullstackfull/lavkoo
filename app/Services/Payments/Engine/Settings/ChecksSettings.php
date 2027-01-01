@@ -64,7 +64,7 @@ final class ChecksSettings
         $gateway = $this->connectors->describe($assignment->gateway);
 
         return match (true) {
-            $account === null || !$account->isGovernedByAssignments() => 'choose_an_account_that_can_serve_several_shops',
+            $account === null || ($assignment->is_on && !$account->isGovernedByAssignments()) => 'choose_an_account_that_can_serve_several_shops',
             $gateway === null || $gateway->key !== $assignment->gateway || $account->gateway !== $assignment->gateway => 'this_account_is_of_another_gateway',
             $assignment->market === '' || preg_match('/^[A-Z]{3}$/', $assignment->currency) !== 1 => 'choose_the_shop_and_the_currency',
             !$this->isABand(assignment: $assignment) => 'the_amounts_from_and_to_are_not_right',

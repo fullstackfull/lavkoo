@@ -153,7 +153,7 @@ final class SettingsDocument
             return null;
         }
         try {
-            return (string) BigDecimal::of((string) $amount)->stripTrailingZeros();
+            return (string) BigDecimal::of((string) $amount)->strippedOfTrailingZeros();
         } catch (MathException) {
             return (string) $amount;
         }

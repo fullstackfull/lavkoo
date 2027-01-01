@@ -3,17 +3,12 @@
 namespace Tests\Feature\PaymentEngine\Engine;
 
 use App\Enums\Payments\ExclusionReason;
-use App\Enums\Payments\GatewayStanding;
-use App\Enums\Payments\PaymentCapability;
-use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Exceptions\PaymentWayNotOfferedException;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Contracts\RoutesPayments;
-use App\Services\Payments\Engine\Data\CredentialField;
-use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\Routing\GatewayStops;
 use App\Services\Payments\PaymentAccountBinding;
 use App\Services\Payments\SettlesAConfirmedPayment;
@@ -97,17 +92,5 @@ final class EveryDoorAsksTheOneChoiceTest extends PaymentEngineTestCase
 
         self::assertSame($old->id, $this->theRecordOf($payment)->accountId);
         self::assertSame(2, PaymentGatewayAccount::query()->count());
-    }
-
-    private function paymobAsItStands(): GatewayDescription
-    {
-        return new GatewayDescription(
-            key: self::PAYMOB,
-            words: 'paymob',
-            standing: GatewayStanding::ADDON,
-            capabilities: [PaymentCapability::START, PaymentCapability::SEVERAL_ACCOUNTS],
-            methods: [PaymentMethodKind::CARD],
-            fields: array_map(static fn (string $name): CredentialField => new CredentialField(name: $name, words: $name), ['hmac', 'secret_key', 'public_key', 'integration_id']),
-        );
     }
 }
