@@ -10,10 +10,10 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 1081 | 1004 | 69 | 8 | 554 | 1385 | 252 | 4846 | 207 |
-| [The platform panel](#the-platform-panel) | 674 | 646 | 26 | 2 | 395 | 1093 | 170 | 3657 | 140 |
+| **All** | 1082 | 1013 | 69 | 0 | 555 | 1388 | 252 | 4858 | 207 |
+| [The platform panel](#the-platform-panel) | 675 | 649 | 26 | 0 | 396 | 1096 | 170 | 3669 | 140 |
 | [The vendor panel](#the-vendor-panel) | 125 | 119 | 6 | 0 | 74 | 149 | 23 | 540 | 25 |
-| [The website](#the-website) | 227 | 184 | 37 | 6 | 85 | 143 | 18 | 649 | 42 |
+| [The website](#the-website) | 227 | 190 | 37 | 0 | 85 | 143 | 18 | 649 | 42 |
 | [Letters and sheets](#letters-and-sheets) | 55 | 55 | 0 | 0 | 0 | 0 | 41 | 0 | 0 |
 
 ## The platform panel
@@ -49,24 +49,24 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [employee](platform/employee.json) | 4 | 4 | 0 | 0 | 3 | 4 | 0 | 18 | 2 |
 | [file-manager](platform/file-manager.json) | 1 | 1 | 0 | 0 | 2 | 2 | 0 | 7 | 2 |
 | [frame](platform/frame.json) | 15 | 6 | 9 | 0 | 7 | 6 | 1 | 6 | 0 |
-| [fulfillment](platform/fulfillment.json) | 44 | 43 | 0 | 1 | 41 | 51 | 19 | 286 | 2 |
+| [fulfillment](platform/fulfillment.json) | 44 | 44 | 0 | 0 | 41 | 51 | 19 | 286 | 2 |
 | [geography](platform/geography.json) | 6 | 6 | 0 | 0 | 0 | 11 | 2 | 36 | 2 |
 | [inhouse-shop](platform/inhouse-shop.json) | 3 | 3 | 0 | 0 | 3 | 4 | 0 | 13 | 2 |
 | [installation](platform/installation.json) | 9 | 9 | 0 | 0 | 0 | 5 | 0 | 22 | 0 |
 | [integrations](platform/integrations.json) | 5 | 5 | 0 | 0 | 1 | 7 | 0 | 29 | 0 |
 | [kohl](platform/kohl.json) | 2 | 2 | 0 | 0 | 2 | 2 | 2 | 37 | 4 |
 | [long-sheets](platform/long-sheets.json) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [marketplace](platform/marketplace.json) | 36 | 35 | 0 | 1 | 20 | 92 | 8 | 193 | 1 |
+| [marketplace](platform/marketplace.json) | 36 | 36 | 0 | 0 | 20 | 92 | 8 | 193 | 1 |
 | [monitoring](platform/monitoring.json) | 35 | 35 | 0 | 0 | 7 | 19 | 1 | 64 | 0 |
 | [notification](platform/notification.json) | 2 | 2 | 0 | 0 | 0 | 3 | 0 | 14 | 2 |
 | [notification-accounts](platform/notification-accounts.json) | 1 | 1 | 0 | 0 | 1 | 2 | 0 | 9 | 0 |
-| [odoo](platform/odoo.json) | 44 | 43 | 1 | 0 | 25 | 127 | 11 | 318 | 7 |
-| [operational-costs](platform/operational-costs.json) | 16 | 16 | 0 | 0 | 0 | 28 | 11 | 163 | 0 |
+| [odoo](platform/odoo.json) | 44 | 43 | 1 | 0 | 25 | 127 | 11 | 319 | 7 |
+| [operational-costs](platform/operational-costs.json) | 16 | 16 | 0 | 0 | 0 | 28 | 11 | 168 | 0 |
 | [order](platform/order.json) | 7 | 7 | 0 | 0 | 22 | 21 | 9 | 68 | 1 |
 | [pages-and-media](platform/pages-and-media.json) | 8 | 7 | 1 | 0 | 7 | 18 | 0 | 26 | 4 |
 | [partials](platform/partials.json) | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 2 | 0 |
 | [payment-settlements](platform/payment-settlements.json) | 7 | 7 | 0 | 0 | 2 | 20 | 0 | 74 | 0 |
-| [payments](platform/payments.json) | 30 | 29 | 1 | 0 | 12 | 49 | 1 | 160 | 1 |
+| [payments](platform/payments.json) | 31 | 30 | 1 | 0 | 13 | 52 | 1 | 166 | 1 |
 | [pos](platform/pos.json) | 5 | 5 | 0 | 0 | 14 | 9 | 1 | 66 | 1 |
 | [product](platform/product.json) | 19 | 19 | 0 | 0 | 14 | 26 | 9 | 199 | 14 |
 | [product-cards](platform/product-cards.json) | 1 | 1 | 0 | 0 | 2 | 5 | 0 | 2 | 0 |
@@ -132,13 +132,13 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | [blogs](website/blogs.json) | 4 | 4 | 0 | 0 | 0 | 2 | 0 | 2 | 0 |
 | [cart](website/cart.json) | 2 | 2 | 0 | 0 | 0 | 2 | 1 | 7 | 0 |
-| [checkout](website/checkout.json) | 5 | 4 | 0 | 1 | 0 | 8 | 2 | 46 | 0 |
+| [checkout](website/checkout.json) | 5 | 5 | 0 | 0 | 0 | 8 | 2 | 46 | 0 |
 | [customer-views](website/customer-views.json) | 9 | 8 | 1 | 0 | 0 | 8 | 0 | 20 | 0 |
 | [errors](website/errors.json) | 12 | 12 | 0 | 0 | 0 | 2 | 0 | 2 | 0 |
 | [order](website/order.json) | 5 | 5 | 0 | 0 | 2 | 9 | 0 | 21 | 3 |
 | [pages](website/pages.json) | 5 | 5 | 0 | 0 | 1 | 2 | 0 | 6 | 0 |
-| [partials](website/partials.json) | 13 | 5 | 4 | 4 | 0 | 2 | 1 | 10 | 0 |
-| [payment](website/payment.json) | 9 | 8 | 0 | 1 | 0 | 4 | 1 | 2 | 0 |
+| [partials](website/partials.json) | 13 | 9 | 4 | 0 | 0 | 2 | 1 | 10 | 0 |
+| [payment](website/payment.json) | 9 | 9 | 0 | 0 | 0 | 4 | 1 | 2 | 0 |
 | [payment-methods](website/payment-methods.json) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
 | [pieces](website/pieces.json) | 37 | 6 | 31 | 0 | 43 | 33 | 2 | 213 | 12 |
 | [products](website/products.json) | 5 | 5 | 0 | 0 | 4 | 8 | 1 | 41 | 0 |

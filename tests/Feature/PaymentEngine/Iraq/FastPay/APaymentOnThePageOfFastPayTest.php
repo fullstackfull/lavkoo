@@ -122,8 +122,23 @@ final class APaymentOnThePageOfFastPayTest extends FastPayTestCase
             'no amount' => [['received_amount' => null], PaymentState::IN_REVIEW, AttemptRaised::AMOUNT_NOT_TOLD],
             'another currency' => [['currency' => 'USD'], PaymentState::IN_REVIEW, AttemptRaised::ANOTHER_CURRENCY],
             'another order' => [['merchant_order_id' => str_repeat('a', 32)], PaymentState::WAITING, null],
+            'declined' => [['status' => 'Declined'], PaymentState::FAILED, null],
+            'expired' => [['status' => 'EXPIRED'], PaymentState::EXPIRED, null],
             'a word nobody published' => [['status' => 'Pending'], PaymentState::WAITING, null],
         ];
+    }
+
+    public function test_a_payment_that_was_declined_and_then_paid_on_the_same_page_settles_once(): void
+    {
+        $attempt = $this->onThePage();
+        $this->provider->pay($this->numberOf($attempt), ['status' => 'Declined']);
+        $this->comesBack($attempt);
+        $this->assertStands(PaymentState::FAILED, $attempt, null);
+
+        $transaction = $this->provider->pay($this->numberOf($attempt));
+        $this->isTold($this->provider->notification($this->numberOf($attempt)))->assertOk();
+
+        $this->assertSettledOnce($attempt, $transaction);
     }
 
     public function test_the_same_amount_written_another_way_is_the_same_amount(): void

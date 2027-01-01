@@ -11,7 +11,7 @@
             "admin.accounting.odoo.settlements.bank.take-back"
         ],
         "tables": 1,
-        "fields": 12,
+        "fields": 13,
         "uploads": 1,
         "old look": 0,
         "state": "composed",

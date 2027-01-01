@@ -2,12 +2,15 @@
 
 namespace App\Services\Fulfillment\Statements;
 
+use App\Enums\Fulfillment\CarrierRole;
 use App\Events\CarrierStatementChanged;
 use App\Models\CarrierDesk;
 use App\Models\CarrierMoneyLine;
 use App\Models\CarrierStatement;
 use App\Models\CarrierStatementLine;
 use App\Services\AuditLogger;
+use App\Services\Fulfillment\Decision\Accounts\StandingOfAccounts;
+use App\Services\Fulfillment\Decision\Data\NotAllowed;
 use App\Services\Fulfillment\Depots\CarrierDesks;
 use App\Services\Fulfillment\Depots\CostsOfACarrier;
 use App\Services\Fulfillment\Depots\MoneyOfACarrier;
@@ -31,6 +34,7 @@ class StatementsOfACarrier
         private readonly CostsOfACarrier $costs,
         private readonly TransfersOfAStatement $transfers,
         private readonly AuditLogger $audit,
+        private readonly StandingOfAccounts $standing,
     ) {
     }
 
@@ -41,7 +45,7 @@ class StatementsOfACarrier
      */
     public function preview(string $provider, string $accountKey, string $file, string $fileName, ?bool $isDayFirst = null, bool $feesAreKept = false, ?int $by = null): CarrierStatement
     {
-        $desk = $this->desks->mustBeOn($provider, $accountKey, self::SWITCH);
+        $desk = $this->deskThatReads($provider, $accountKey);
         ['names' => $names, 'lines' => $lines] = SheetOfACarrier::read($file, $desk->money_currency, $isDayFirst);
         if ($lines === []) {
             throw new NotDone(translate('this_file_has_no_amounts'));
@@ -57,7 +61,7 @@ class StatementsOfACarrier
      */
     public function keep(string $provider, string $accountKey, array $lines, array $names, string $fileName, bool $feesAreKept, ?int $by): CarrierStatement
     {
-        $this->desks->mustBeOn($provider, $accountKey, self::SWITCH);
+        $this->deskThatReads($provider, $accountKey);
         $rows = collect($lines)->map(static fn (array $line): string => (string) json_encode(Arr::except($line, ['row_number', 'state']), JSON_UNESCAPED_UNICODE))->sort()->values();
         $fingerprint = hash('sha256', $rows->implode("\n"));
 
@@ -91,7 +95,7 @@ class StatementsOfACarrier
     /** Somebody looked at it and says that it counts. */
     public function take(CarrierStatement $statement, ?int $by): CarrierStatement
     {
-        $desk = $this->desks->mustBeOn($statement->provider, $statement->account_key, self::SWITCH);
+        $desk = $this->deskThatReads($statement->provider, $statement->account_key);
         $touched = DB::transaction(function () use ($statement, $desk, $by): Collection {
             $this->lockTheDesk($statement->provider, $statement->account_key);
             $statement->refresh();
@@ -160,6 +164,15 @@ class StatementsOfACarrier
             $statement->lines()->delete();
             $statement->delete();
         });
+    }
+
+    /** @throws NotDone where the switch is off, or the owner did not give the account this role */
+    private function deskThatReads(string $provider, string $accountKey): CarrierDesk
+    {
+        $desk = $this->desks->mustBeOn($provider, $accountKey, self::SWITCH);
+        $why = $this->standing->ofConfig($this->desks->account($provider, $accountKey))->whyNotInRole(CarrierRole::ReadingStatements, null);
+
+        return $why === [] ? $desk : throw new NotDone((new NotAllowed($why))->getMessage());
     }
 
     private function count(CarrierStatement $statement, CarrierStatementLine $line, CarrierDesk $desk): void

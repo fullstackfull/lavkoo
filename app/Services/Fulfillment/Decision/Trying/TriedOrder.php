@@ -11,7 +11,7 @@ use App\Services\Fulfillment\Decision\Data\WhoShips;
 final readonly class TriedOrder
 {
     /**
-     * @param string|null $netCash what is left of the cash at the door after the carrier has taken its price, in the currency of the cash
+     * @param string|null $netCash what is left of the cash at the door after the carrier has taken its price and the tax its contract states, in the currency of the cash
      * @param list<Reason> $open what about the money could not be told
      */
     public function __construct(

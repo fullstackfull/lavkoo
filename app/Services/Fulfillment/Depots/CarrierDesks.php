@@ -168,7 +168,7 @@ class CarrierDesks
     /** Null for a carrier whose parcels are known by the items of their shipments. */
     public function parcels(string $provider): ?KnowsItsParcels
     {
-        $desk = ParcelsOfOwnGoods::isFor($provider) ? app(ParcelsOfTheBook::class) : $this->deskOf($provider, 'parcels');
+        $desk = ParcelsOfOwnGoods::isFor($provider) ? new ParcelsOfTheBook($provider, $this) : $this->deskOf($provider, 'parcels');
 
         return $desk instanceof KnowsItsParcels ? $desk : null;
     }

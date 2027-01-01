@@ -315,6 +315,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `order_payment_returns` | `refund.by_the_desk`, `refund.through_the_gateway`, `refund.into_the_wallet`, `refund.of_an_edit` |
 | `order_transactions` | `invoice.order_sale`, `payment.cash_on_delivery`, `seller.earning` |
 | `oto_parcels` | `expense.cost_of_an_order` |
+| `payment_attempt_decisions` | `payment.without_an_order` |
 | `payment_attempt_refunds` | `refund.through_the_gateway`, `refund.by_the_desk`, `refund.after_a_cancellation` |
 | `payment_attempts` | `payment.authorised`, `payment.captured`, `payment.without_an_order` |
 | `payment_requests` | `payment.captured`, `wallet.top_up`, `payment.due_of_an_edit`, `auction.entry_fee`, `auction.claim`, `auction.commission` |

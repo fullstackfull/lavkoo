@@ -105,7 +105,7 @@ There are two kinds, and each has one home:
 | Kind | Home | Who uses it |
 |---|---|---|
 | A switch or a key that the shop may want two people for | `SecondApprover`, by the switches of the platform's policy; the request lies in the inbox | shipping, Odoo and, from now on, paying |
-| A paper that one person writes and another approves, always | `AnotherPerson` | sellers of a market, papers of collecting, proved countries, instalment papers, rules of a settlement, differences of a settlement |
+| A paper that one person writes and another approves, always | `AnotherPerson` | sellers of a market, papers of collecting, proved countries, instalment papers, rules of a settlement, differences of a settlement, money a gateway told of that fitted no payment |
 
 - **Switches of paying.** With `second_approver_for_integration_switches` on, publishing the settings of the gateways or of the instalments, moving a gateway or taking it back, and switching the new pages wait for a second person, as they do in shipping and Odoo. A draft is seen only by the one who wrote it, so what it changes travels with the request. The words typed on the page are the reason. Another draft needs another approval. Off, nothing changes.
 - **Papers.** The papers of sellers and of collecting ask for the second person themselves, whatever calls them, decide once and hold the row while they do. A paper that nobody is known to have written is approved by nobody. Where nobody else holds the right, the page of the collecting papers lets the writer approve alone, as it did, and the log says `approved_alone`.

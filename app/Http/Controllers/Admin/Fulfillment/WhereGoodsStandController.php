@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Fulfillment;
 
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\InventoryLocation;
 use App\Models\Product;
 use App\Models\StockPlaceRule;
@@ -14,6 +15,11 @@ use Illuminate\Http\Request;
 /** Where the units of a product are, each counted once, and how far the count of a place is trusted. */
 class WhereGoodsStandController extends CarrierDeskController
 {
+    public function __construct()
+    {
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
+    }
+
     public function index(Request $request, GoodsInEveryPlace $goods): View
     {
         $this->mustBeMigrated();

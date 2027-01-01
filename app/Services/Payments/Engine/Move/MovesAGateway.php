@@ -41,8 +41,8 @@ use Illuminate\Support\Facades\DB;
 #[Singleton]
 final class MovesAGateway
 {
-    /** What a person says with the move where the old account did not. */
-    private const SAID_BY_THE_MOVE = ['legal_entity_id', 'region', 'external_merchant'];
+    /** What a person says with the move where the old account did not, and the country its company is of. */
+    private const SAID_BY_THE_MOVE = ['storefront_country', 'legal_entity_id', 'region', 'external_merchant'];
 
     public function __construct(
         private readonly PaymentConnectors $connectors,
@@ -183,6 +183,7 @@ final class MovesAGateway
             'another_company_owns_this_account_and_nobody_approved_that_it_collects' => !$isMandated,
             'a_payment_needs_keys_this_account_does_not_hold' => $why === ExclusionReason::MISSING_CREDENTIALS,
             AccountStanding::ADDRESS_IS_MISSING->value => $why === ExclusionReason::ADDRESS_OF_THE_CONTRACT,
+            AccountStanding::TERMINAL_NOT_RECORDED->value => $why === ExclusionReason::TERMINAL_NOT_RECORDED,
             'say_the_region_of_this_account' => $this->hasNoRegion(gateway: $gateway, region: $region),
         ]))];
     }

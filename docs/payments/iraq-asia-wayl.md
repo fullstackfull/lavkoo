@@ -38,7 +38,7 @@ The check in the panel makes nothing. AsiaPay: a token is asked for, which prove
 ## AsiaPay
 
 - **Start**: a token, then `preOrder` with the attempt as `merch_order_id` (32 letters and figures). The customer is sent only to https at the very host and port the account is called at.
-- **Settled** only by `queryOrder`: `PAY_SUCCESS`, our order, the amount, the currency. It is the one state that is documented. Every other word leaves the payment undecided and is written down.
+- **Settled** only by `queryOrder`: `PAY_SUCCESS`, our order, the amount, the currency. It is the one state that is documented. Every other word leaves the payment undecided and is written down. The page was read again on 2027-01-01 for a declined payment: it names no word for one, so a decline is not guessed.
 - **A notification** is believed where `sign` is a JWT under the private key, its content names the same order, and nothing in the body contradicts it. Then the order is asked about. Nothing in it is money.
 - **Undecided**: no call that closes a page is documented, so an open page holds every other gateway back for its half hour, and the customer is led back to the same page. An order whose answer was lost holds them back until it is known or a person decides.
 - **A refund** names no amount, so the whole goes back or nothing. `refund_request_no` is the number of the refund itself. Only `REFUND_SUCCESS` is given back. No question about a refund is documented: one whose answer was lost is never sent again and waits for a person.

@@ -7,6 +7,7 @@ use App\Enums\Payments\ExclusionReason;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
+use App\Services\Payments\Engine\Contracts\KnowsWhatItsTerminalTakes;
 use App\Services\Payments\Engine\Contracts\StandsAtHostsOfItsProvider;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\ConnectionCheck;
@@ -245,6 +246,7 @@ final class MerchantAccounts
         return match (true) {
             $this->missing(account: $account) !== [] => ExclusionReason::MISSING_CREDENTIALS,
             $connector instanceof StandsAtHostsOfItsProvider && !$connector->isAtItsProvider(account: $this->open(account: $account)) => ExclusionReason::ADDRESS_OF_THE_CONTRACT,
+            $connector instanceof KnowsWhatItsTerminalTakes && !$connector->isItsTerminalRecorded(account: $this->open(account: $account)) => ExclusionReason::TERMINAL_NOT_RECORDED,
             default => null,
         };
     }
@@ -260,7 +262,11 @@ final class MerchantAccounts
     /** The same for whoever reads a refusal, as a key to translate. */
     public static function inWords(ExclusionReason $why): string
     {
-        return $why === ExclusionReason::ADDRESS_OF_THE_CONTRACT ? AccountStanding::ADDRESS_IS_MISSING->value : 'a_payment_needs_keys_this_account_does_not_hold';
+        return match ($why) {
+            ExclusionReason::ADDRESS_OF_THE_CONTRACT => AccountStanding::ADDRESS_IS_MISSING->value,
+            ExclusionReason::TERMINAL_NOT_RECORDED => AccountStanding::TERMINAL_NOT_RECORDED->value,
+            default => 'a_payment_needs_keys_this_account_does_not_hold',
+        };
     }
 
     /** What its references are held under: nothing where the provider numbers every payment of every merchant, else the merchant itself. */

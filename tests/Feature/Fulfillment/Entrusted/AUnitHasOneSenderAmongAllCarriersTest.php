@@ -9,11 +9,10 @@ use App\Models\Order;
 use App\Models\OtoAccount;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
+use App\Services\Fulfillment\Providers\Direct\DirectSchema;
+use App\Services\Fulfillment\OwnGoods\CashInSeveralParcels;
 use App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods;
 use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
-use App\Services\Fulfillment\Providers\Direct\DirectMoney;
-use App\Services\Fulfillment\Providers\Direct\DirectSchema;
-use App\Services\Fulfillment\Providers\Direct\DirectUnits;
 use App\Services\Fulfillment\Providers\Oto\OtoSchema;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -24,7 +23,7 @@ class AUnitHasOneSenderAmongAllCarriersTest extends EntrustedTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        foreach (['2027_09_04', '2027_09_13'] as $day) {
+        foreach (['2027_09_04', '2027_09_13', '2027_09_14'] as $day) {
             foreach (glob(database_path("migrations/{$day}_*.php")) as $migration) {
                 (require $migration)->up();
             }
@@ -41,12 +40,14 @@ class AUnitHasOneSenderAmongAllCarriersTest extends EntrustedTestCase
 
     public static function others(): array
     {
-        return ['OTO' => ['oto', UnitsOfAnOrder::class, MoneyOfOwnGoods::class], 'a carrier reached directly' => ['direct', DirectUnits::class, DirectMoney::class]];
+        return ['OTO' => ['oto', UnitsOfAnOrder::class, MoneyOfOwnGoods::class], 'a carrier of the shared book' => ['direct', UnitsOfAnOrder::class, MoneyOfOwnGoods::class]];
     }
 
     #[DataProvider('others')]
     public function test_what_another_carrier_holds_is_not_free_here(string $way): void
     {
+        // Whether two companies may collect at all is asked in TheCashOfAnOrderIsCollectedOnceTest. Here they may.
+        $this->mock(CashInSeveralParcels::class)->allows('refusal')->andReturnNull();
         $account = $this->prepared($this->bostaShipping());
         $order = $this->cashOrder(1000.0, [1 => [2, 1000.0]]);
         $theirs = $this->heldBy($way, $order, quantity: 1, worth: 500.0, cash: 500.0);
@@ -87,8 +88,8 @@ class AUnitHasOneSenderAmongAllCarriersTest extends EntrustedTestCase
             DB::table('oto_parcels')->insert(['provider_fulfillment_id' => $shipment->id, 'order_id' => $order->id, 'oto_account_id' => 1, 'order_number' => 'O1', 'booking_way' => 'two', 'pickup_location_code' => 'W', 'destination_city_word' => 'Cairo'] + $roads);
             DB::table('oto_parcel_units')->insert($unit);
         } else {
-            $parcel = DB::table('direct_parcels')->insertGetId(['provider_fulfillment_id' => $shipment->id, 'order_id' => $order->id, 'channel' => 'direct', 'provider' => 'aramex', 'account_id' => 1, 'environment' => 'live', 'carrier' => 'aramex', 'reference' => 'D1', 'place_code' => 'W', 'city_word' => 'Cairo'] + $roads);
-            DB::table('direct_parcel_units')->insert($unit + ['direct_parcel_id' => $parcel]);
+            DB::table('carrier_parcels')->insert(['provider_fulfillment_id' => $shipment->id, 'order_id' => $order->id, 'provider' => 'aramex', 'account_key' => (string) $shipment->fulfillment_account_id, 'booking_reference' => 'D1', 'role' => 'delivery_inside', 'address_seal' => str_repeat('0', 64)]);
+            DB::table('carrier_parcel_units')->insert($unit);
         }
 
         return $shipment;

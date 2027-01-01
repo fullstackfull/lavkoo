@@ -52,6 +52,9 @@ final class GeoNamesPostcodes
         $codes = [];
         foreach (LinesOfAFile::of($this->path) as $line) {
             $part = explode("\t", $line);
+            if (count($part) < 7) {
+                continue;
+            }
             $key = PlaceText::postcode($part[1]);
             if ($key === '' || mb_strlen($part[1]) > 20) {
                 continue;

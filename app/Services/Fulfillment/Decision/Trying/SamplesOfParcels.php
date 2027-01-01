@@ -13,6 +13,8 @@ use App\Services\Storefront\StorefrontResolver;
 /** Parcels nobody ordered, one for each rule and made to be what it speaks of, and a plain one. So a rule is seen at work where it matters. */
 final class SamplesOfParcels
 {
+    private const NO_COMPANY = 0;
+
     /**
      * @param list<OwnersRule> $rules
      * @return list<ParcelAsked> each once
@@ -39,7 +41,7 @@ final class SamplesOfParcels
         $home = StorefrontResolver::fromConfig()->defaultCountry();
 
         return [
-            'seller' => ['market' => $home, 'legal_entity_id' => 0, 'branch' => '-', 'channel' => 'web', 'seller_id' => 0, 'supplier' => '-', 'influencer_shop_id' => 0, 'customer_id' => 0, 'customer_groups' => []],
+            'seller' => ['market' => $home, 'legal_entity_id' => self::NO_COMPANY, 'branch' => '-', 'channel' => 'web', 'seller_id' => 0, 'supplier' => '-', 'influencer_shop_id' => 0, 'customer_id' => 0, 'customer_groups' => []],
             'from' => $home,
             'to' => ['country' => $home, 'governorate_id' => 0, 'city_id' => 0, 'centre_id' => 0, 'district_id' => 0, 'village_id' => 0, 'postcode' => '-', 'areas' => []],
             'lines' => [[

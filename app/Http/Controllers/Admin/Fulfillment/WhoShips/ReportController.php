@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Fulfillment\WhoShips;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Services\Fulfillment\Centre\PageOfTheReport;
 use App\Services\Fulfillment\Report\KindOfService;
 use Carbon\CarbonImmutable;
@@ -13,6 +14,11 @@ use Illuminate\View\View;
 /** What each company cost, delivered, lost and still owes. It changes no rule and prefers nobody. */
 class ReportController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
+    }
+
     public function show(Request $request, PageOfTheReport $page): View
     {
         $markets = $page->markets();

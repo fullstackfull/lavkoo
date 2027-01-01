@@ -66,6 +66,7 @@ Whole dinars. An amount with a fraction is refused before anything is asked and 
 ## What the simulators made up
 
 `tests/Support/Payments/SimulatedFastPay.php`: the address of the service; that an order nobody paid yet answers 404 like one it never saw; that an order number is taken once; every status but `Success`.
+`Declined` and `Expired` are read as refused and ended, whatever their capitals. FastPay publishes neither word, so this is our reading; any other word stays unknown, and a later `Success` still settles.
 `tests/Support/Payments/SimulatedFib.php`: that the status tells of a refund; that a cancelled payment is `DECLINED` with `PAYMENT_CANCELLATION` at once; how it refuses.
 
 ## What the contract has to answer

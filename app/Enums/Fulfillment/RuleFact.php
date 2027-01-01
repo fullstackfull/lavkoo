@@ -51,6 +51,12 @@ enum RuleFact: string
     case Currency = 'currency';
     case CashCurrency = 'cash_currency';
 
+    /** Nothing in the shop writes these down yet, so a page shows them and no rule may ask for them. */
+    public function isRecorded(): bool
+    {
+        return !in_array($this, [self::Branch, self::Speed, self::DeliveryPolicy], true);
+    }
+
     /** A line of the parcel answers it, and each line by itself. */
     public function isOfALine(): bool
     {

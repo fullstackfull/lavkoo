@@ -9,6 +9,7 @@ use App\Exceptions\PaymentIsStillDecidedException;
 use App\Exceptions\PaymentWayNotOfferedException;
 use App\Models\PaymentAccountAssignment;
 use App\Models\PaymentAttempt;
+use App\Models\PaymentAttemptDecision;
 use App\Models\PaymentAttemptEvent;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentRequest;
@@ -52,6 +53,9 @@ use InvalidArgumentException;
 final class AttemptRegister implements FindsAttempts, PaymentAttempts
 {
     private const DEADLOCKS_TRIED_AGAIN = 5;
+
+    /** Kept with an attempt as it is written: what the contract says later changes no payment that was begun. */
+    private const MEANS_ITS_CURRENCY = 'an_answer_without_a_currency_means_this_one';
 
     /** States an answer may still move away from without anybody looking. */
     private const OPEN = [PaymentState::CREATED, PaymentState::SENT, PaymentState::WAITING, PaymentState::UNKNOWN, PaymentState::AUTHORISED];
@@ -257,6 +261,11 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
 
                 return;
             }
+            if ($this->wasSaidNotToBeItsMoney(attempt: $attempt)) {
+                $this->listWhatCameAfterTheEnd(attempt: $attempt, answer: $answer);
+
+                return;
+            }
             $against = $this->whatDoesNotAgree(attempt: $attempt, answer: $answer);
             if ($against !== null) {
                 $this->setAside(attempt: $attempt, answer: $answer, why: $against);
@@ -302,7 +311,7 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
         if ($shown === null || $attempt->shown !== null || !$this->tables->hasColumn('payment_attempts', 'shown')) {
             return;
         }
-        $paysFrom = $attempt->pays_from === null ? null : new PaysFrom(...$attempt->pays_from);
+        $paysFrom = $attempt->paysFrom();
         $attempt->shown = [
             ...get_object_vars($shown),
             'text' => $paysFrom === null || $shown->text === null ? $shown->text : str_replace($paysFrom->address, $paysFrom->masked(), $shown->text),
@@ -344,6 +353,35 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
             return blank($written) ? null : Carbon::parse($written)->setTimezone(config('app.timezone'));
         } catch (InvalidFormatException) {
             return null;
+        }
+    }
+
+    /**
+     * Two people read the money at the provider and agree that it is the money of this payment ({@see DecidesMoneyPutAside}). Inside their transaction, which
+     * holds every attempt for the same thing. It is settled under the number they read, and where that number settled another payment it stays in review.
+     *
+     * @param Collection<int, PaymentAttempt> $others
+     */
+    public function settleByTheWordOfPeople(PaymentAttempt $attempt, Collection $others, string $reference): void
+    {
+        $attempt->forceFill(['provider_reference' => $reference, 'raised' => null]);
+        $this->settle(attempt: $attempt, others: $others);
+    }
+
+    private function wasSaidNotToBeItsMoney(PaymentAttempt $attempt): bool
+    {
+        return $attempt->ended_at !== null && $this->tables->has('payment_attempt_decisions')
+            && PaymentAttemptDecision::query()->where(['attempt_id' => $attempt->id, 'is_its_money' => false, 'is_approved' => true])->exists();
+    }
+
+    /** The order is free since, and stays free: news of money changes nothing and stands in the list. */
+    private function listWhatCameAfterTheEnd(PaymentAttempt $attempt, ProviderAnswer $answer): void
+    {
+        $isNews = $answer->state->isMoneyTaken() && $attempt->raised !== AttemptRaised::AFTER_A_PERSON_ENDED_IT;
+        $attempt->raised = $isNews ? AttemptRaised::AFTER_A_PERSON_ENDED_IT : $attempt->raised;
+        $attempt->save();
+        if ($isNews) {
+            $this->followUps->orderWasNotBuilt(payment: PaymentRequest::query()->findOrFail($attempt->payment_request_id), why: PaymentFollowUps::ENDED_BY_A_PERSON);
         }
     }
 
@@ -397,12 +435,13 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
             return true;
         }
         $gateway = $this->connectors->describe($attempt->gateway);
-        $namesItsCurrency = $answer->currency !== null || ($gateway?->onlyCurrency !== null && $gateway->onlyCurrency === $attempt->currency);
+        $namesItsCurrency = $answer->currency !== null || ($attempt->kept[self::MEANS_ITS_CURRENCY] ?? null) === $attempt->currency
+            || ($gateway?->onlyCurrency !== null && $gateway->onlyCurrency === $attempt->currency);
 
         return $gateway?->fixesTheAmount !== true && ($answer->units === null || $attempt->units === null || !$namesItsCurrency);
     }
 
-    private function isOfAnotherAttempt(PaymentAttempt $attempt, string $reference): bool
+    public function isOfAnotherAttempt(PaymentAttempt $attempt, string $reference): bool
     {
         return PaymentAttempt::query()
             ->where(['gateway' => $attempt->gateway, 'environment' => $attempt->environment, 'reference_scope' => $attempt->reference_scope, 'provider_reference' => $reference])
@@ -536,6 +575,14 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
         ];
     }
 
+    private function isMeantBySilence(PaymentGatewayAccount $account, string $currency): bool
+    {
+        $one = [strtoupper($currency)];
+
+        return $this->connectors->describe($account->gateway)?->namesNoCurrency === true
+            && $account->contract()->silentCurrencies === $one && array_keys($account->agreed_currencies ?? []) === $one;
+    }
+
     /** @return array<string, mixed> */
     private function byWhichWay(?ChosenWay $way, ?PaysFrom $paysFrom): array
     {
@@ -594,6 +641,7 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
             'units' => $this->units->of(gateway: $offer->gateway, amount: $context->amount, currency: $context->currency, account: $account)?->units,
             'channel' => $context->channel->value,
             'state' => PaymentState::CREATED,
+            'kept' => $this->isMeantBySilence(account: $account, currency: $context->currency) ? [self::MEANS_ITS_CURRENCY => strtoupper($context->currency)] : null,
             'reference_scope' => $this->accounts->referenceScope(account: $account),
             'idempotency_key' => $attempt->id,
             'held_until' => $this->paidFor->heldUntil(payment: $payment),

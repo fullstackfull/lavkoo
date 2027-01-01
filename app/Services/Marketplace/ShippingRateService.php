@@ -84,6 +84,12 @@ class ShippingRateService
         return $rate === null ? $fallbackCost : (float) $rate['cost'];
     }
 
+    /** Whether an address lies in a zone, which may be one of several it lies in. */
+    public function serves(ShippingZone $zone, ?string $country, ?string $region): bool
+    {
+        return $this->zoneMatches($zone, $country, $region, isCatchAll: empty($zone->countries));
+    }
+
     private function zoneMatches(ShippingZone $zone, ?string $country, ?string $region, bool $isCatchAll): bool
     {
         if (!$isCatchAll && !$zone->matchesCountry($country)) {

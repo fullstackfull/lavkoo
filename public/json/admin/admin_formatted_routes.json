@@ -2874,8 +2874,8 @@
         "type": "page"
     },
     {
-        "page_title": "odoo_trade_title",
-        "page_title_value": "odoo_trade_title",
+        "page_title": "odoo_trade_units",
+        "page_title_value": "odoo_trade_units",
         "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RyYWRlL3VuaXRz",
         "uri": "admin/accounting/odoo/trade/units",
         "uri_count": 5,
@@ -2896,8 +2896,8 @@
         "type": "page"
     },
     {
-        "page_title": "stock_and_orders_with_odoo",
-        "page_title_value": "stock_and_orders_with_odoo",
+        "page_title": "how_sales_are_told",
+        "page_title_value": "how_sales_are_told",
         "key": "YWRtaW4vb2Rvby9zdG9jay1hbmQtb3JkZXJzL3NhbGVz",
         "uri": "admin/odoo/stock-and-orders/sales",
         "uri_count": 4,
@@ -2907,8 +2907,8 @@
         "type": "page"
     },
     {
-        "page_title": "stock_and_orders_with_odoo",
-        "page_title_value": "stock_and_orders_with_odoo",
+        "page_title": "deliveries_in_odoo",
+        "page_title_value": "deliveries_in_odoo",
         "key": "YWRtaW4vb2Rvby9zdG9jay1hbmQtb3JkZXJzL2RlbGl2ZXJpZXM=",
         "uri": "admin/odoo/stock-and-orders/deliveries",
         "uri_count": 4,
@@ -2918,8 +2918,8 @@
         "type": "page"
     },
     {
-        "page_title": "stock_and_orders_with_odoo",
-        "page_title_value": "stock_and_orders_with_odoo",
+        "page_title": "set_aside",
+        "page_title_value": "set_aside",
         "key": "YWRtaW4vb2Rvby9zdG9jay1hbmQtb3JkZXJzL3NldC1hc2lkZQ==",
         "uri": "admin/odoo/stock-and-orders/set-aside",
         "uri_count": 4,
@@ -3061,8 +3061,8 @@
         "type": "page"
     },
     {
-        "page_title": "shop_expenses",
-        "page_title_value": "shop_expenses",
+        "page_title": "add_an_expense",
+        "page_title_value": "add_an_expense",
         "key": "YWRtaW4vb2Rvby9leHBlbnNlcy9uZXc=",
         "uri": "admin/odoo/expenses/new",
         "uri_count": 4,
@@ -3072,8 +3072,8 @@
         "type": "page"
     },
     {
-        "page_title": "shop_expenses",
-        "page_title_value": "shop_expenses",
+        "page_title": "photograph_a_bill",
+        "page_title_value": "photograph_a_bill",
         "key": "YWRtaW4vb2Rvby9leHBlbnNlcy9xdWljaw==",
         "uri": "admin/odoo/expenses/quick",
         "uri_count": 4,
@@ -3116,8 +3116,8 @@
         "type": "page"
     },
     {
-        "page_title": "tax_of_odoo",
-        "page_title_value": "tax_of_odoo",
+        "page_title": "tax_who_sells_and_pays",
+        "page_title_value": "tax_who_sells_and_pays",
         "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RheGVzL3dobw==",
         "uri": "admin/accounting/odoo/taxes/who",
         "uri_count": 5,
@@ -3127,8 +3127,8 @@
         "type": "page"
     },
     {
-        "page_title": "tax_of_odoo",
-        "page_title_value": "tax_of_odoo",
+        "page_title": "tax_report_of_a_company",
+        "page_title_value": "tax_report_of_a_company",
         "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RheGVzL3JlcG9ydA==",
         "uri": "admin/accounting/odoo/taxes/report",
         "uri_count": 5,
@@ -3138,8 +3138,8 @@
         "type": "page"
     },
     {
-        "page_title": "tax_of_odoo",
-        "page_title_value": "tax_of_odoo",
+        "page_title": "tax_sources",
+        "page_title_value": "tax_sources",
         "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RheGVzL3NvdXJjZXM=",
         "uri": "admin/accounting/odoo/taxes/sources",
         "uri_count": 5,

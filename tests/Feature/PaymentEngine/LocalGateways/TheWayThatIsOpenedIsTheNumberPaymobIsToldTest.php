@@ -32,6 +32,7 @@ use App\Services\Payments\Local\Paymob\PaymobWay;
 use DomainException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\PaymentEngine\Engine\PaymentEngineTestCase;
+use Illuminate\Support\Facades\Http;
 use Tests\Support\Payments\OpensLocalAccounts;
 use Tests\Support\Payments\SimulatedPaymob;
 use Tests\Support\Payments\WalksALocalPayment;
@@ -54,6 +55,7 @@ final class TheWayThatIsOpenedIsTheNumberPaymobIsToldTest extends PaymentEngineT
 
         $this->connectors(app(PaymobConnector::class));
         $this->paymob = SimulatedPaymob::open();
+        Http::preventStrayRequests();
         $keys = static fn (string $at): array => ['public_key' => "{$at}_pk_test_1", 'secret_key' => "{$at}_sk_test_1", 'api_key' => "api-$at", 'hmac' => "hmac-$at"];
         $numbers = array_combine(array_column(PaymobWay::cases(), 'value'), array_map(self::numberOf(...), PaymobWay::cases()));
         $this->paymob->merchant('501', 'https://accept.paymob.com', 'egy_sk_test_1', 'api-egy', 'hmac-egy', array_fill_keys(array_values($numbers), ['currency' => 'EGP', 'live' => false]));

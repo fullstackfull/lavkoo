@@ -351,7 +351,8 @@
         "tables": 1,
         "fields": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The first lines of the file as they stand, under them a field for each thing a column may say, and beside both what holds for the whole file: its level, its cities and whether it is complete."
     },
     "resources/views/admin-views/fulfillment/places/index.blade.php": {
         "name": "Index",

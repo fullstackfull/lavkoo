@@ -7,6 +7,7 @@ use App\Models\OtoGoodsKind;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\Providers\Oto\OtoSchema;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 
 /**
  * Perfume, sprays and liquids travel only with a company that said it takes them, on the service and the road it said it for. What nobody cleared waits; that
@@ -27,12 +28,26 @@ class TransportClearance
     public function missing(string $provider, string $accountKey, string $service, string $road, array $categoryIds): array
     {
         $kinds = self::kindsOf($categoryIds);
-        if ($kinds === []) {
-            return [];
-        }
-        $cleared = CarrierGoodsClearance::query()->where('provider', $provider)->where('account_key', $accountKey)->whereIn('kind', $kinds)
-            ->whereIn('service', array_unique(['', $service]))->whereIn('road', array_unique(['', $road]))
-            ->where(static fn ($still) => $still->whereNull('valid_until')->orWhere('valid_until', '>=', now()->toDateString()))->pluck('kind')->all();
+
+        return self::missingAmong(clearances: $this->ofTheseKinds($kinds), kinds: $kinds, provider: $provider, accountKey: $accountKey, service: $service, road: $road);
+    }
+
+    /** @param list<string> $kinds @return Collection<int, CarrierGoodsClearance> what is cleared today, of every company */
+    public function ofTheseKinds(array $kinds): Collection
+    {
+        return $kinds === [] ? new Collection() : CarrierGoodsClearance::query()->whereIn('kind', $kinds)
+            ->where(static fn ($still) => $still->whereNull('valid_until')->orWhere('valid_until', '>=', now()->toDateString()))->get();
+    }
+
+    /**
+     * @param Collection<int, CarrierGoodsClearance> $clearances
+     * @param list<string> $kinds
+     * @return list<string>
+     */
+    public static function missingAmong(Collection $clearances, array $kinds, string $provider, string $accountKey, string $service, string $road): array
+    {
+        $cleared = $clearances->filter(static fn (CarrierGoodsClearance $one): bool => $one->provider === $provider && $one->account_key === $accountKey
+            && in_array((string) $one->service, ['', $service], true) && in_array((string) $one->road, ['', $road], true))->pluck('kind')->all();
 
         return array_values(array_diff($kinds, $cleared));
     }

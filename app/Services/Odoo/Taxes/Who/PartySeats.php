@@ -52,7 +52,10 @@ class PartySeats
             blank($country)
                 ? OdooTaxPartySeat::query()->where(['party' => $party, 'party_id' => $partyId])->delete()
                 : OdooTaxPartySeat::query()->updateOrCreate(['party' => $party, 'party_id' => $partyId], ['country' => $country, 'written_by' => $by->id]);
-            $this->audit->recordOrFail(action: 'odoo.taxes.party_seat', subject: ['type' => $party, 'id' => (string) $partyId], before: ['country' => $before], after: ['country' => $country ?: null]);
+            $this->audit->recordOrFail(
+                action: 'odoo.taxes.party_seat', subject: ['type' => $party, 'id' => (string) $partyId], before: ['country' => $before], after: ['country' => $country ?: null],
+                country: $country ?: $before,
+            );
         });
     }
 }

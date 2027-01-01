@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Decision\Parcels;
 
+use App\Enums\Fulfillment\DeliveryShare;
 use App\Enums\Fulfillment\HowItIsPaid;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 
@@ -14,6 +15,8 @@ final readonly class FactsOfASale
     /**
      * @param float $owed what is still to be collected at the door for all of it
      * @param int|null $customerId 0 for a guest
+     * @param int|null $influencerShopId the public profile that brought the customer, 0 for nobody
+     * @param DeliveryShare|null $sharedBy how the delivery of an order was shared among its parcels when it was placed; null asks the choice of today
      * @param ProviderCurrency|null $currency what the money of an order is told in; that of its market for a basket
      */
     public function __construct(
@@ -23,6 +26,8 @@ final readonly class FactsOfASale
         public ?int $customerId = null,
         public ?string $channel = null,
         public ?ProviderCurrency $currency = null,
+        public ?int $influencerShopId = null,
+        public ?DeliveryShare $sharedBy = null,
     ) {
     }
 

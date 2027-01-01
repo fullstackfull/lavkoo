@@ -5,12 +5,12 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * What a parcel handed to a carrier without a platform between is remembered with, its collections, and the files of a carrier that is worked with by
- * hand. Only new tables; no row of an order is touched.
+ * What a carrier without a platform between has to know of a parcel beside the shared book, its collections, and the files of a carrier that is worked with
+ * by hand. Only new tables; no row of an order is touched.
  */
 return new class extends Migration
 {
-    private const TABLES = ['direct_file_rows', 'direct_files', 'direct_parcel_units', 'direct_parcels', 'direct_pickups'];
+    private const TABLES = ['direct_file_rows', 'direct_files', 'direct_parcels', 'direct_pickups'];
 
     public function up(): void
     {
@@ -57,7 +57,8 @@ return new class extends Migration
                 $table->unsignedBigInteger('provider_fulfillment_id')->nullable()->unique('direct_parcels_of_a_shipment');
                 $table->unsignedBigInteger('order_id')->index();
                 $table->string('direction', 12)->default('delivery');
-                $table->unsignedBigInteger('returns_fulfillment_id')->nullable()->index();
+                // Goods on their way back were asked for by a step of the shared book.
+                $table->unsignedBigInteger('carrier_parcel_step_id')->nullable()->unique('direct_parcels_of_a_step');
                 $table->string('channel', 12);
                 $table->string('provider', 40);
                 $table->unsignedBigInteger('account_id');
@@ -101,22 +102,6 @@ return new class extends Migration
                 $table->unique(['provider', 'account_id', 'waybill_number'], 'direct_parcels_waybill_once');
             });
         }
-        if (!Schema::hasTable('direct_parcel_units')) {
-            Schema::create('direct_parcel_units', static function (Blueprint $table): void {
-                $table->id();
-                $table->unsignedBigInteger('direct_parcel_id');
-                $table->unsignedBigInteger('provider_fulfillment_id')->nullable()->index();
-                $table->unsignedBigInteger('order_id')->index();
-                $table->unsignedBigInteger('order_detail_id')->index();
-                $table->unsignedBigInteger('product_id')->nullable();
-                $table->unsignedInteger('quantity');
-                $table->string('sku', 191);
-                $table->string('title', 255);
-                $table->decimal('line_total', 14, 3)->default(0);
-                $table->timestamps();
-                $table->unique(['direct_parcel_id', 'order_detail_id'], 'direct_parcel_units_once');
-            });
-        }
     }
 
     private function files(): void
@@ -151,13 +136,6 @@ return new class extends Migration
                 $table->string('waybill_number', 80)->nullable();
                 $table->string('state_word', 40)->nullable();
                 $table->timestamp('happened_at')->nullable();
-                $table->string('statement_number', 80)->nullable();
-                $table->decimal('collected', 14, 3)->nullable();
-                $table->decimal('fees', 14, 3)->nullable();
-                $table->decimal('transferred', 14, 3)->nullable();
-                $table->string('currency', 8)->nullable();
-                $table->date('transferred_on')->nullable();
-                $table->decimal('expected', 14, 3)->nullable();
                 $table->timestamps();
             });
         }

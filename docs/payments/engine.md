@@ -103,6 +103,17 @@ Everything here ships empty. An account without a row in `payment_account_ways` 
 
 **Giving back.** `givesBackWhole` and `givesNothingBack` in the description name ways or programmes. What cannot go back is written down with `GivesMoneyBack::claim()`: nothing is sent and nothing counts as given back. A person closes it with `settleClaim()` and a paper.
 
+## Money put aside
+
+Money that did not fit its payment (no currency or amount told, another amount, another number) waits in review. `DecidesMoneyPutAside` lets people end that:
+
+- **It is the money of this payment**: one person writes the number, the amount, the currency and what shows it. Amount and currency must be those of the payment, the number one the provider named for it where it named any, and not that of another payment. When a second person agrees it settles as the provider's own word would, once. An order that was paid, cancelled or lost its goods in the meantime makes no second one: the money is recorded and listed.
+- **It is not**: the attempt ends, the order can be paid again. News of money after that changes nothing, whatever it says, and is listed.
+- If the reason it stands aside changes before the second person agrees, what was written no longer counts. Money of a trial is never confirmed.
+- Nothing is sent back and no provider is asked. Each word stays in `payment_attempt_decisions` with who wrote it and who agreed.
+
+`GatewayDescription::namesNoCurrency` marks a provider whose answers name none. `ContractTerms::silentCurrencies` is the choice of an account that its one currency is meant; it is kept with each attempt as it is written.
+
 ## What was measured
 
 `tests/Feature/PaymentEngine/Engine/WhatIsOfferedAndInWhichOrderTest.php`, one old and one new gateway in one shop:
