@@ -16792,4 +16792,13 @@ return [
 	'oto_tab_money' => 'पैसा',
 	'oto_outcome_money_read' => 'पैसे की सूचियाँ पढ़ ली गईं',
 	'oto_waits_money_to_be_read' => 'पैसे के संदेश सूचियाँ पढ़े जाने के इंतज़ार में',
+	'capability_order_tracking' => 'ऑर्डर ट्रैकिंग',
+	'capability_supplier_wallet' => 'वॉलेट शेष',
+	'field_map_tracking' => 'ट्रैकिंग की प्रतिक्रिया',
+	'field_map_wallet' => 'वॉलेट की प्रतिक्रिया',
+	'map_field_tracking_number' => 'ट्रैकिंग नंबर',
+	'map_field_balance' => 'शेष राशि',
+	'map_field_currency' => 'मुद्रा',
+	'm5azn_address_is_of_another_branch' => 'यह पता M5AZN की दूसरी शाखा का है। कुछ नहीं भेजा गया: इस खाते की कुंजियाँ केवल इसकी अपनी शाखा को जाती हैं।',
+	'm5azn_no_order_to_ask_the_tracking_of' => 'इस खाते के किसी ऑर्डर का अभी M5AZN नंबर नहीं है, इसलिए पढ़ने के लिए कोई ट्रैकिंग नहीं है।',
 ];

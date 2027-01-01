@@ -16941,4 +16941,13 @@ return [
 	'oto_tab_money' => 'অর্থ',
 	'oto_outcome_money_read' => 'অর্থের তালিকা পড়া হয়েছে',
 	'oto_waits_money_to_be_read' => 'অর্থের বার্তা তালিকা পড়ার অপেক্ষায়',
+	'capability_order_tracking' => 'অর্ডার ট্র্যাকিং',
+	'capability_supplier_wallet' => 'ওয়ালেটের ব্যালেন্স',
+	'field_map_tracking' => 'ট্র্যাকিংয়ের উত্তর',
+	'field_map_wallet' => 'ওয়ালেটের উত্তর',
+	'map_field_tracking_number' => 'ট্র্যাকিং নম্বর',
+	'map_field_balance' => 'ব্যালেন্স',
+	'map_field_currency' => 'মুদ্রা',
+	'm5azn_address_is_of_another_branch' => 'এই ঠিকানা M5AZN-এর অন্য শাখার। কিছুই পাঠানো হয়নি: এই অ্যাকাউন্টের চাবি শুধু নিজের শাখায় যায়।',
+	'm5azn_no_order_to_ask_the_tracking_of' => 'এই অ্যাকাউন্টের কোনো অর্ডারের এখনও M5AZN নম্বর নেই, তাই পড়ার মতো ট্র্যাকিং নেই।',
 ];

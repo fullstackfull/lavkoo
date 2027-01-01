@@ -24018,4 +24018,13 @@ return [
 	'oto_tab_money' => 'الأموال',
 	'oto_outcome_money_read' => 'قُرئت قوائم الأموال',
 	'oto_waits_money_to_be_read' => 'رسائل عن الأموال بانتظار قراءة قوائمها',
+	'capability_order_tracking' => 'تتبع الطلب',
+	'capability_supplier_wallet' => 'رصيد المحفظة',
+	'field_map_tracking' => 'استجابة التتبع',
+	'field_map_wallet' => 'استجابة المحفظة',
+	'map_field_tracking_number' => 'رقم التتبع',
+	'map_field_balance' => 'الرصيد',
+	'map_field_currency' => 'العملة',
+	'm5azn_address_is_of_another_branch' => 'هذا العنوان لفرع آخر من M5AZN. لم يُرسل شيء: مفاتيح هذا الحساب لا تذهب إلا إلى فرعه.',
+	'm5azn_no_order_to_ask_the_tracking_of' => 'لا يوجد بعد طلب لهذا الحساب برقم من M5AZN، فلا تتبع يُقرأ.',
 ];

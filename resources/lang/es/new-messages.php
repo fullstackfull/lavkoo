@@ -24119,4 +24119,13 @@ return [
 	'oto_tab_money' => 'Dinero',
 	'oto_outcome_money_read' => 'Se leyeron las listas de dinero',
 	'oto_waits_money_to_be_read' => 'mensajes de dinero esperan a que se lean sus listas',
+	'capability_order_tracking' => 'Seguimiento del pedido',
+	'capability_supplier_wallet' => 'Saldo de la cartera',
+	'field_map_tracking' => 'Respuesta de seguimiento',
+	'field_map_wallet' => 'Respuesta de la cartera',
+	'map_field_tracking_number' => 'Número de seguimiento',
+	'map_field_balance' => 'Saldo',
+	'map_field_currency' => 'Moneda',
+	'm5azn_address_is_of_another_branch' => 'Esta dirección es de otra sucursal de M5AZN. No se envió nada: las claves de esta cuenta solo van a su propia sucursal.',
+	'm5azn_no_order_to_ask_the_tracking_of' => 'Ningún pedido de esta cuenta tiene aún un número de M5AZN, así que no hay seguimiento que leer.',
 ];

@@ -140,7 +140,7 @@ class GoLiveReadiness
     private function fieldMapsVerified(ProviderCode $provider): GoLiveItem
     {
         $unverified = array_values(array_filter(
-            array_keys($this->definitions->for($provider)),
+            array_keys(array_filter($this->definitions->for($provider), static fn (array $definition): bool => !($definition['optional'] ?? false))),
             fn (string $capability): bool => !$this->fieldMaps->get($provider, $capability)->verified,
         ));
 

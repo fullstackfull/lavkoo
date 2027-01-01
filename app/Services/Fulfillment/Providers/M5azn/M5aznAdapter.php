@@ -26,6 +26,7 @@ use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\FieldMapStore;
 use App\Services\Fulfillment\InventorySyncService;
 use App\Services\Fulfillment\ProviderConnectionManager;
+use App\Services\Fulfillment\ShipmentAccounts;
 use App\Services\Fulfillment\Support\FieldMap;
 use App\Services\Fulfillment\Support\HttpResult;
 use App\Services\Fulfillment\Support\ProviderAccount;
@@ -40,6 +41,7 @@ use App\Services\Fulfillment\Support\SecretRedactor;
 use App\Services\Fulfillment\Support\StoredFieldMap;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Closure;
 use Throwable;
 
 /**
@@ -139,17 +141,17 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         $credentials = $missing === [];
         $global = $this->connections->isGloballyEnabled() && $config->enabled;
 
-        $catalogMap = $this->fieldMaps->get($this->code(), M5aznFieldMaps::CATALOG);
-        $inventoryMap = $this->fieldMaps->get($this->code(), M5aznFieldMaps::INVENTORY);
-        $ordersMap = $this->fieldMaps->get($this->code(), M5aznFieldMaps::ORDERS);
+        $mapped = fn (string $capability): bool => $this->fieldMaps->in(account: $config, capability: $capability)->verified;
 
         $capabilities = [
             'connection' => $this->state('connection', $credentials, $global, true),
             'catalog_sync' => $this->state('catalog_sync', $credentials, $global, $config->bool('product_sync_enabled')),
-            'catalog_import' => $this->gated('catalog_import', $credentials && $global && $config->bool('import_enabled') && $config->get('default_category_id') !== null, $catalogMap->verified, 'field_map_unverified', $credentials),
-            'inventory_sync' => $this->gated('inventory_sync', $credentials && $global && $config->bool('inventory_sync_enabled'), $inventoryMap->verified, 'field_map_unverified', $credentials),
+            'catalog_import' => $this->gated('catalog_import', $credentials && $global && $config->bool('import_enabled') && $config->get('default_category_id') !== null, $mapped(M5aznFieldMaps::CATALOG), 'field_map_unverified', $credentials),
+            'inventory_sync' => $this->gated('inventory_sync', $credentials && $global && $config->bool('inventory_sync_enabled'), $mapped(M5aznFieldMaps::INVENTORY), 'field_map_unverified', $credentials),
             'dispatch' => $this->state('dispatch', $credentials, $global, $config->bool('dispatch_enabled'), $this->connections->allowsSubmission($config)),
-            'status_poll' => $this->gated('status_poll', $credentials && $global && (array) $config->get('status_map', []) !== [], $ordersMap->verified, 'field_map_unverified', $credentials),
+            'status_poll' => $this->gated('status_poll', $credentials && $global && (array) $config->get('status_map', []) !== [], $mapped(M5aznFieldMaps::ORDERS), 'field_map_unverified', $credentials),
+            'order_tracking' => $this->gated('order_tracking', $credentials && $global, $mapped(M5aznFieldMaps::TRACKING), 'field_map_unverified', $credentials),
+            'supplier_wallet' => $this->gated('supplier_wallet', $credentials && $global, $mapped(M5aznFieldMaps::WALLET), 'field_map_unverified', $credentials),
             'cancel' => new CapabilityState('cancel', CapabilityState::UNDOCUMENTED, 'm5azn_no_cancel_endpoint'),
             'webhooks' => new CapabilityState('webhooks', CapabilityState::UNDOCUMENTED, 'm5azn_no_webhooks'),
             'margin_management' => new CapabilityState('margin_management', CapabilityState::UNDOCUMENTED, 'm5azn_margin_managed_on_platform'),
@@ -260,6 +262,51 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         $status = $map->string($result->json, 'status') ?? $map->string((array) Arr::get($result->json, 'data', []), 'status');
 
         return $status === null ? null : new StatusSnapshot($status, raw: SecretRedactor::redact($result->json));
+    }
+
+    /**
+     * Where M5AZN says a parcel is, read through a verified map; null when it says nothing this account could read.
+     *
+     * @return array{tracking_number: string, status: ?string}|null
+     */
+    public function trackingOf(ProviderFulfillment $fulfillment): ?array
+    {
+        $read = $fulfillment->provider_reference === null ? [] : $this->readOne(M5aznFieldMaps::TRACKING, fn (): HttpResult => $this->client->orderTracking($fulfillment->provider_reference));
+        $number = $read['tracking_number'] ?? null;
+
+        return $number === null ? null : ['tracking_number' => $number, 'status' => $read['status']];
+    }
+
+    /**
+     * What is in this account's wallet. The documentation names no currency for it, so the currency is the one the answer itself states, and
+     * null where it states none: a figure without its money is shown as that and added to nothing.
+     *
+     * @return array{balance: float, currency: ?string}|null
+     */
+    public function walletBalance(): ?array
+    {
+        $read = $this->readOne(M5aznFieldMaps::WALLET, $this->client->wallet(...));
+
+        return is_numeric($read['balance'] ?? null) ? ['balance' => (float) $read['balance'], 'currency' => $read['currency']] : null;
+    }
+
+    /**
+     * @param Closure(): HttpResult $ask
+     * @return array<string, ?string> each field of the capability as the answer has it; empty while its map is not verified or nothing came
+     */
+    private function readOne(string $capability, Closure $ask): array
+    {
+        $this->ensureCallable();
+        $stored = $this->fieldMaps->get($this->code(), $capability);
+        $result = $stored->verified ? $ask() : null;
+
+        if ($result === null || !$result->ok() || $result->json === null) {
+            return [];
+        }
+
+        $fields = array_keys(M5aznFieldMaps::CANDIDATES[$capability]);
+
+        return array_combine($fields, array_map(static fn (string $field): ?string => $stored->map()->string($result->json, $field), $fields));
     }
 
     public function mapStatus(string $providerStatus): ?FulfillmentStatus
@@ -504,14 +551,26 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
     {
         $this->ensureCallable();
 
+        $single = in_array($capability, M5aznFieldMaps::SINGLE_RECORDS, true);
+        $shipment = $capability === M5aznFieldMaps::TRACKING ? $this->latestShipmentWithAReference() : null;
+        if ($capability === M5aznFieldMaps::TRACKING && $shipment === null) {
+            return ['ok' => false, 'error' => translate('m5azn_no_order_to_ask_the_tracking_of'), 'items' => [], 'proposal' => [], 'items_path' => null];
+        }
+
         $result = match ($capability) {
+            M5aznFieldMaps::TRACKING => $this->client->orderTracking($shipment),
+            M5aznFieldMaps::WALLET => $this->client->wallet(),
             M5aznFieldMaps::INVENTORY => $this->client->quantityChanges(days: 1),
             M5aznFieldMaps::ORDERS => $this->client->orders(),
             default => $this->client->myProducts(['product_type' => $this->config()->string('catalog_product_type', 'local')]),
         };
 
         $stored = $this->fieldMaps->get($this->code(), $capability);
-        $items = $result->ok() && $result->json !== null ? FieldMap::extractItems($result->json, $stored->itemsPath) : null;
+        $items = match (true) {
+            !$result->ok() || $result->json === null => null,
+            $single => [$result->json],
+            default => FieldMap::extractItems($result->json, $stored->itemsPath),
+        };
         if ($items === null) {
             return ['ok' => false, 'error' => $result->ok() ? 'No list of records was found in the response.' : $result->message(), 'items' => [], 'proposal' => [], 'items_path' => null];
         }
@@ -520,10 +579,16 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
 
         return [
             'ok' => true,
-            'items' => PiiRedactor::redact(SecretRedactor::redact($items), strict: $capability === M5aznFieldMaps::ORDERS),
+            'items' => PiiRedactor::redact(SecretRedactor::redact($items), strict: $single || $capability === M5aznFieldMaps::ORDERS),
             'proposal' => $this->fieldMaps->propose($items, M5aznFieldMaps::CANDIDATES[$capability] ?? []),
             'items_path' => $stored->itemsPath,
         ];
+    }
+
+    private function latestShipmentWithAReference(): ?string
+    {
+        return ShipmentAccounts::narrow(ProviderFulfillment::where('provider', $this->code()->value), $this->config()->account())
+            ->whereNotNull('provider_reference')->latest('id')->value('provider_reference');
     }
 
     private function interpretCreateResponse(HttpResult $result, ProviderConfig $config): SubmissionResult

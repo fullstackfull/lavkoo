@@ -27586,4 +27586,13 @@ return [
 	'oto_tab_money' => 'Money',
 	'oto_outcome_money_read' => 'The money lists were read',
 	'oto_waits_money_to_be_read' => 'messages about money wait until its lists are read',
+	'capability_order_tracking' => 'Order tracking',
+	'capability_supplier_wallet' => 'Wallet balance',
+	'field_map_tracking' => 'Tracking response',
+	'field_map_wallet' => 'Wallet response',
+	'map_field_tracking_number' => 'Tracking number',
+	'map_field_balance' => 'Balance',
+	'map_field_currency' => 'Currency',
+	'm5azn_address_is_of_another_branch' => 'This address belongs to another M5AZN branch. Nothing was sent: the keys of this account go only to its own branch.',
+	'm5azn_no_order_to_ask_the_tracking_of' => 'No order of this account has an M5AZN number yet, so there is no tracking to read.',
 ];
