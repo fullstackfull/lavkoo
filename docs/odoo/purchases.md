@@ -51,7 +51,7 @@ Every switch is off in every shop. Not switched on in production.
 11. The pages need the permission of the operational costs. An employee of one country is refused, for a bill covers several.
 12. In Odoo a bill is a draft. Posting needs its own switch, an approval and the same amount there. An order that also serves another sale is neither confirmed nor cancelled from here. No method that sends a message is called.
 13. The entry in the side menu is there while everything is off: it is where the switches are. It is the only difference.
-14. The day of the tax of a bill is the date the supplier wrote on it, and its country that of the company that buys. `to` and the class of the goods are said only when every part of the line says the same; the country a supplier sells from is kept nowhere, so a rule that asks for it holds the bill.
+14. The day of the tax of a bill is the date the supplier wrote on it, and its country that of the company that buys. `to` and the class of the goods are said only when every part of the line says the same; `from` is the country written in the form of the supplier. While it is missing, a line that is a fee waits, and so does any line a rule asks it for.
 15. A credit note is taxed as the line it takes back was. One that takes back parts of several lines waits.
 16. A tax that Odoo expects inside the price holds the bill: the price of a supplier is written without it.
 17. A request goes to Odoo only once the sale and every one of its lines are tied there. Without the line, the order that Odoo's own rule made could not be found, and a second one would be asked for.

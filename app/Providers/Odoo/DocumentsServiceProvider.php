@@ -9,6 +9,7 @@ use App\Models\OrderEditHistory;
 use App\Models\OrderStatusHistory;
 use App\Models\RefundRequest;
 use App\Models\RefundTransaction;
+use App\Services\Odoo\Documents\Choices\OpenChoices;
 use App\Services\Odoo\Documents\Contracts\SaysTheTaxOfALine;
 use App\Services\Odoo\Documents\Corrections\TellsCreditNotes;
 use App\Services\Odoo\Documents\DocumentWrites;
@@ -40,6 +41,9 @@ use Illuminate\Support\ServiceProvider;
 /** Odoo: customer invoices, credit notes, payments, refunds, commissions, balances and the register of financial events. */
 class DocumentsServiceProvider extends ServiceProvider
 {
+    /** @var list<class-string> */
+    public array $singletons = [OpenChoices::class];
+
     public function register(): void
     {
         $this->app->tag([OnTheClock::class], RunsByTheClock::TAG);
