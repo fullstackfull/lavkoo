@@ -27,14 +27,14 @@
 | المتجر | المستودع | تطبيق الزبون | تطبيق البائع | الفرع `claude/all-together` | ما فيه |
 |---|---|---|---|---|---|
 | لافكو | `lavkoo` | `lavkooapp` | `lavkooappseller` | موجود ومفحوص في مستودع الموقع | المحرك كله، وكل البوابات أدناه، ومسودات مصر وسوريا والعراق |
-| العراق | `web_iraqcosmatic_98` | `iraq_cosmatic_new_89_app` | `selleriraq_new_98_app` | غير مثبت | المخطط له: المحرك مع البوابات العراقية الست |
-| سوريا | `web_pharmacy_98` | `syria_cosmatic_new98_app` | `sellersyria_new_98_app` | غير مثبت | المخطط له: المحرك. عنده من قبل Paymera وMTN Cash |
-| كارت سوريا | `cartsyria_web_98` | `cartsyria_cosmatic_89_app` | `cartsyria_seller_98_app` | غير مثبت | المخطط له: المحرك |
-| دار العروس | `adaralarous_web_98` | `daralarous_cosmatic_98_app` | `daralarous_seller_98_app` | غير مثبت | المخطط له: المحرك |
-| الكويت | `kwit_web_98` | `kwitcosmatic_98_app` | `kwit_seller_98_app` | غير مثبت | المخطط له: المحرك |
-| جوفيلاب | `juilab_web_98` | `juvilab_cosmatic_98_app` | `juvilab_seller_98_app` | غير مثبت | المخطط له: المحرك |
+| العراق | `web_iraqcosmatic_98` | `iraq_cosmatic_new_89_app` | `selleriraq_new_98_app` | موجود. 6158 اختبار دفع، والأحمر اثنان، كلاهما قائمة حماية | المحرك مع البوابات العراقية الست |
+| سوريا | `web_pharmacy_98` | `syria_cosmatic_new98_app` | `sellersyria_new_98_app` | موجود. 6247 اختبار دفع، والأحمر اثنان، كلاهما قائمة حماية | المحرك. عنده من قبل Paymera وMTN Cash |
+| كارت سوريا | `cartsyria_web_98` | `cartsyria_cosmatic_89_app` | `cartsyria_seller_98_app` | موجود. 6203 اختبار دفع، والأحمر اثنان، كلاهما قائمة حماية | المحرك |
+| دار العروس | `adaralarous_web_98` | `daralarous_cosmatic_98_app` | `daralarous_seller_98_app` | موجود. 6203 اختبار دفع، والأحمر اثنان، كلاهما قائمة حماية | المحرك |
+| الكويت | `kwit_web_98` | `kwitcosmatic_98_app` | `kwit_seller_98_app` | موجود. 6203 اختبار دفع، والأحمر اثنان، كلاهما قائمة حماية | المحرك |
+| جوفيلاب | `juilab_web_98` | `juvilab_cosmatic_98_app` | `juvilab_seller_98_app` | موجود. 6203 اختبار دفع، والأحمر اثنان، كلاهما قائمة حماية | المحرك |
 
-«غير مثبت» تعني أنني لم أفتح ذلك المستودع ولا التطبيقات. أكمل هذا العمود من نتيجة النقل.
+شُغّلت هذه الاختبارات في كل موقع بعد النقل، في 1 كانون الثاني 2027. القائمتان الباقيتان هما `AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest` و`GatewayAddressesTakeOnlyTheirOwnPaymentsTest`: تنتظران أن يُكتب فيهما عنوان رمز MTN Cash بموافقة صاحب المتاجر. في العراق أُعيدت اختبارات السوق وحدها بعد إصلاحها ونجحت.
 
 **ما هو خاص بلافكو**
 
@@ -232,7 +232,7 @@ Paymob وPaymera وMTN Cash القديمة ما زالت في مكانها لم�
 | أين توجد الأسواق؟ | في مجلد واحد `database/data/only-in-this-shop` لا يُنقل | `docs/payments/markets.md` |
 | هل يُكشف المجلد إذا نُقل بالخطأ؟ | نعم، يُذكر كفرق | `AShopThatDriftsFromTheCoreIsToldWhereTest::test_what_the_core_holds_for_itself_alone_is_drift_where_a_shop_has_it` |
 | ماذا يرى متجر بلا المجلد؟ | لا صفحة مسودات ولا رابط ولا سوق | `DraftsOfMarketsInThePanelTest::test_a_shop_that_prepares_nothing_has_no_such_page_and_no_link_to_it`، `MarketDraftsAreLaidSafelyTest::test_a_shop_that_prepares_nothing_has_nothing_to_lay` |
-| هل فُحصت المتاجر الستة نفسها؟ | غير مثبت. يُشغّل فحص الفروق في كل متجر بعد النقل | لا يوجد |
+| هل فُحصت المتاجر الستة نفسها؟ | نعم. لا توجد ملفات الأسواق والأماكن في أي متجر منها. كود الدفع وOdoo والشحن والأماكن فيها هو كود لافكو، إلا رقم شركة LogesTechs في `config/fulfillment.php` وسطرًا يخص متجر سوريا | `scripts/ci/drift-from-the-core.php` لكل متجر |
 
 ## 5. الفتح على مراحل والرجوع
 
