@@ -35,11 +35,12 @@ class OtoParcels
         private readonly OtoChoice $choice,
         private readonly OrderEligibility $eligibility,
         private readonly FulfillmentRouter $router,
+        private readonly OtoCheckout $checkout,
     ) {
     }
 
     /**
-     * @return array{account: ProviderConfig, pickup: OtoPickupPlace, lines: Collection, units: array<int, int>, money: MoneyAssessment, destination: OtoDestination, weight: float, allowed: list<OtoOffer>, left_out: list<array{offer: OtoOffer, reason: string}>, valid_until: \Illuminate\Support\Carbon}
+     * @return array{account: ProviderConfig, pickup: OtoPickupPlace, lines: Collection, units: array<int, int>, money: MoneyAssessment, destination: OtoDestination, weight: float, allowed: list<OtoOffer>, left_out: list<array{offer: OtoOffer, reason: string}>, valid_until: \Illuminate\Support\Carbon, customers: \App\Models\OtoCheckoutChoice|null}
      * @throws OtoRefusal
      */
     public function plan(OtoParcelRequest $request, bool $anew = false): array
@@ -84,7 +85,8 @@ class OtoParcels
         ]);
 
         return ['account' => $account, 'pickup' => $pickup, 'lines' => $lines, 'units' => $units, 'money' => $money, 'destination' => $destination, 'weight' => $weight,
-            'allowed' => $among['allowed'], 'left_out' => $among['left_out'], 'valid_until' => $quote->valid_until];
+            'allowed' => $among['allowed'], 'left_out' => $among['left_out'], 'valid_until' => $quote->valid_until,
+            'customers' => $request->replaces === null ? $this->checkout->ofOrder((int) $order->id) : null];
     }
 
     /** @throws OtoRefusal where nothing was made */
@@ -94,7 +96,11 @@ class OtoParcels
             throw OtoRefusal::because('hold_provider_not_ready');
         }
         $plan = $this->plan($request);
-        $offer = $request->optionId === null ? ($plan['allowed'][0] ?? null) : collect($plan['allowed'])->firstWhere('optionId', $request->optionId);
+        $offer = match (true) {
+            $request->optionId !== null => collect($plan['allowed'])->firstWhere('optionId', $request->optionId),
+            $plan['customers'] !== null => $plan['customers']->among($plan['allowed']) ?? throw OtoRefusal::because('oto_what_the_customer_chose_is_not_offered_now'),
+            default => $plan['allowed'][0] ?? null,
+        };
         if ($offer === null) {
             throw OtoRefusal::because('oto_no_allowed_carrier_for_this_parcel');
         }

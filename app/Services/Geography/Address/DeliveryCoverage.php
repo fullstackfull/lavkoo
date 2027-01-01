@@ -17,10 +17,10 @@ use App\Services\Fulfillment\Support\ProviderRouteSupport;
 use App\Services\Geography\Contracts\ResolvesPlacesForCarriers;
 use App\Services\Geography\Data\CarrierScope;
 use App\Services\Geography\Data\PlaceAsked;
+use App\Services\Geography\Directory\StandingLists;
 use App\Services\Geography\Matching\PlacesForCarriers;
 use App\Services\Shipping\ShippingRefusal;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -35,6 +35,7 @@ class DeliveryCoverage
         private readonly LegacyCityMatcher $writtenCities,
         private readonly ProviderRegistry $carriers,
         private readonly ProviderConnectionManager $connections,
+        private readonly StandingLists $standingLists,
     ) {
     }
 
@@ -149,15 +150,9 @@ class DeliveryCoverage
      */
     private function ofAPlaceOfTheDirectory(string $carrier, string $source, string $destination, int $directoryId): PlaceService
     {
-        $path = (string) DB::table('geo_places')->where('id', $directoryId)->where('country_code', $destination)->value('path');
-        foreach ([$directoryId, ...array_reverse(array_map(intval(...), array_filter(explode('/', $path))))] as $placeId) {
-            $cityIds = DB::table('geo_legacy_places')->where('kind', 'city')->where('place_id', $placeId)->pluck('legacy_id');
-            if ($cityIds->isNotEmpty()) {
-                return $cityIds->count() === 1 ? $this->ofACity(carrier: $carrier, source: $source, destination: $destination, cityId: (int) $cityIds->first()) : PlaceService::NeedsLink;
-            }
-        }
+        $cityId = $this->standingLists->numbersOf(country: $destination, placeId: $directoryId)['city_id'];
 
-        return PlaceService::NeedsLink;
+        return $cityId === null ? PlaceService::NeedsLink : $this->ofACity(carrier: $carrier, source: $source, destination: $destination, cityId: $cityId);
     }
 
     /** An old address names its city in words: what a person decided about the words comes first, then the one city of ours they can mean. */

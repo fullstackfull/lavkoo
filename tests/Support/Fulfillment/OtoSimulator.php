@@ -316,7 +316,7 @@ final class OtoSimulator
             'POST dcList' => ['data' => [['Name' => 'SMSA Express', 'code' => 'smsa'], ['Name' => 'Aramex', 'code' => 'aramex'], ['Name' => 'Deliver Now', 'code' => 'delivernow']], 'success' => true],
             'POST checkDCBranchList' => ['pickupPoints' => array_values(array_filter($account['branches'], static fn (array $branch): bool => $branch['country'] === ($body['countryCode'] ?? null)
                 && (!isset($body['city']) || $branch['city'] === $body['city'])))],
-            'POST availableTimeslots' => ['success' => true, 'availableSlots' => [['times' => ['9:30AM-11:30AM', '5:30PM-7:30PM'], 'day' => Carbon::now()->format('d/m/Y')]]],
+            'POST availableTimeslots' => ['success' => true, 'availableSlots' => array_map(static fn (int $days): array => ['times' => ['9:30AM-11:30AM', '5:30PM-7:30PM'], 'day' => Carbon::now()->addDays($days)->format('d/m/Y')], [0, 1])],
             'GET getPickupLocationList' => $this->pickupLocations($account, $body),
             'GET getBrandList' => ['success' => true, 'clientStores' => $account['brands']],
             'POST createReturnShipment' => $this->createReturn($account, $body),

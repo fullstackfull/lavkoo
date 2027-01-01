@@ -7,5 +7,6 @@
 .k-trees__note { max-width: 760px; margin: 0 0 16px; font-size: 14.5px; line-height: 1.7; color: var(--p-text-2); }
 .k-trees__try { display: grid; grid-template-columns: 110px 150px minmax(0, 1fr) minmax(0, 1fr) auto; align-items: start; gap: 12px 16px; margin: 0 0 12px; > button { margin-top: 27px; } }
 .k-trees__book { margin-bottom: 14px; }
-@media (max-width: 767px) { .k-trees, .k-trees__try { grid-template-columns: minmax(0, 1fr); } .k-trees__try > button { margin-top: 0; } .k-trees__scope select.form-control { flex: 1 1 100%; } .k-trees__list > li { flex-wrap: wrap; } }
+.k-trees__file { flex: 1 1 320px; max-width: 460px; > .k-btn { margin-top: 12px; } }
+@media (max-width: 767px) { .k-trees__file { flex-basis: 100%; } .k-trees__book:has(.k-trees__file) .k-roads__say { flex-wrap: wrap; } .k-trees, .k-trees__try { grid-template-columns: minmax(0, 1fr); } .k-trees__try > button { margin-top: 0; } .k-trees__scope select.form-control { flex: 1 1 100%; } .k-trees__list > li { flex-wrap: wrap; } }
 .k-roads__city > div { .k-btn { margin-top: 10px; text-decoration: none; } label { margin: 0 0 6px; color: #0c2c21; } .form-control { background: #fffdf8; border-color: rgb(12 44 33 / .2); color: #0c2c21; } }

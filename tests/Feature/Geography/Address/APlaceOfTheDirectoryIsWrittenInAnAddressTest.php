@@ -8,10 +8,11 @@ use App\Enums\Geography\PlaceLevel;
 use App\Enums\Geography\PlaceService;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\AddressSnapshot;
+use App\Services\Address\OrderAddressService;
+use App\Services\Address\StorefrontAddressService;
 use App\Services\Geography\Address\AddressPlaces;
 use App\Services\Geography\Address\DeliveryCoverage;
 use App\Services\Geography\Address\PlaceOfAnAddress;
-use App\Services\Geography\Address\PlacesOfAnAddressForm;
 use App\Services\Geography\Contracts\ResolvesPlacesForCarriers;
 use App\Services\Geography\Data\CarrierPlace;
 use App\Services\Geography\Data\PlaceAsked;
@@ -50,7 +51,7 @@ class APlaceOfTheDirectoryIsWrittenInAnAddressTest extends PlacesTestCase
 
     private function numberOf(string $called): int
     {
-        return PlacesOfAnAddressForm::placeIdOfTheDirectory($this->places[$called]);
+        return $this->places[$called];
     }
 
     /** @param array<string, mixed> $input */
@@ -70,7 +71,7 @@ class APlaceOfTheDirectoryIsWrittenInAnAddressTest extends PlacesTestCase
 
         $this->getJson(self::API . 'places?country=EG&parent_id=' . $this->numberOf('north'))->assertOk()
             ->assertJsonPath('places.*.id', [$this->numberOf('harbour-north')])
-            ->assertJsonPath('places.0.region_id', $this->numberOf('north'))->assertJsonPath('places.0.city_id', $this->numberOf('harbour-north'));
+            ->assertJsonPath('places.0.region_id', null)->assertJsonPath('places.0.city_id', null);
 
         $twins = $this->getJson(self::API . 'places?country=EG&q=' . urlencode('الميناء'))->assertOk()->json('places');
         $this->assertSame([['North Trial', 'Upper Centre'], ['South Trial']], array_map(static fn (array $place): array => array_column($place['path'], 'name'), $twins));
@@ -134,14 +135,14 @@ class APlaceOfTheDirectoryIsWrittenInAnAddressTest extends PlacesTestCase
     {
         $this->switchOn(AddressAbility::PlacesForm);
 
-        $columns = $this->columns(['country' => 'Egypt', 'region_id' => $this->numberOf('north'), 'city_id' => $this->numberOf('harbour-north'), 'district' => 'شارع التجربة']);
+        $columns = $this->columns(['country' => 'Egypt', 'place_id' => $this->numberOf('harbour-north'), 'district' => 'شارع التجربة']);
 
         $this->assertSame(
             ['geo_place_id' => $this->places['harbour-north'], 'region_id' => null, 'city_id' => null, 'national_address' => null, 'city' => 'الميناء الجديد', 'district' => 'شارع التجربة'],
             $columns,
         );
         $this->assertSame(
-            ['place_id' => $this->numberOf('harbour-north'), 'region_id' => $this->numberOf('north'), 'city_id' => $this->numberOf('harbour-north')],
+            ['place_id' => $this->numberOf('harbour-north'), 'region_id' => null, 'city_id' => null],
             app(PlaceOfAnAddress::class)->ofASavedAddress($columns + ['country' => 'Egypt']),
         );
         $this->getJson(self::API . 'places/' . $this->numberOf('harbour-north') . '?country=EG')->assertOk()->assertJsonPath('place.name_en', 'New Harbour');
@@ -160,17 +161,18 @@ class APlaceOfTheDirectoryIsWrittenInAnAddressTest extends PlacesTestCase
         }
     }
 
-    public function test_a_place_of_another_country_or_another_division_or_one_that_was_put_away_is_refused(): void
+    public function test_a_place_of_another_country_or_one_that_was_put_away_or_stands_in_the_wrong_field_is_refused(): void
     {
         $this->switchOn(AddressAbility::PlacesForm);
         $this->place('EG', 'ruin', 'south', PlaceLevel::Locality, 'Old Ruin', 'خربة', status: 'historic');
         $forged = [
-            ['country' => 'Luxembourg', 'city_id' => $this->numberOf('harbour-north')],
-            ['country' => 'Saudi Arabia', 'region_id' => $this->numberOf('north'), 'city_id' => $this->numberOf('harbour-north')],
-            ['country' => 'Egypt', 'region_id' => $this->numberOf('south'), 'city_id' => $this->numberOf('harbour-north')],
-            ['country' => 'Egypt', 'city_id' => $this->numberOf('ruin')],
+            ['country' => 'Luxembourg', 'place_id' => $this->numberOf('harbour-north')],
+            ['country' => 'Saudi Arabia', 'place_id' => $this->numberOf('harbour-north')],
+            ['country' => 'Egypt', 'place_id' => $this->numberOf('ruin')],
+            ['country' => 'Egypt', 'place_id' => $this->saudi['riyadh']],
             ['country' => 'Egypt', 'city_id' => $this->saudi['riyadh']],
-            ['country' => 'Egypt', 'city_id' => $this->places['harbour-north']],
+            ['country' => 'Egypt', 'region_id' => $this->numberOf('north'), 'city_id' => $this->numberOf('harbour-north')],
+            ['country' => 'Saudi Arabia', 'region_id' => $this->numberOf('north'), 'city_id' => $this->numberOf('harbour-north')],
         ];
 
         foreach ($forged as $at => $input) {
@@ -183,7 +185,7 @@ class APlaceOfTheDirectoryIsWrittenInAnAddressTest extends PlacesTestCase
         }
 
         $held = (object) ['country' => 'Egypt', 'city' => 'خربة', 'geo_place_id' => $this->places['ruin']];
-        $this->assertSame($this->places['ruin'], $this->columns(['country' => 'Egypt', 'city_id' => $this->numberOf('ruin')], existing: $held)['geo_place_id']);
+        $this->assertSame($this->places['ruin'], $this->columns(['country' => 'Egypt', 'place_id' => $this->numberOf('ruin')], existing: $held)['geo_place_id']);
     }
 
     public function test_a_country_stays_with_the_lists_that_stand_while_they_hold_it_and_its_old_addresses_open_afterwards(): void
@@ -231,10 +233,39 @@ class APlaceOfTheDirectoryIsWrittenInAnAddressTest extends PlacesTestCase
         $this->assertSame([$city], $asked);
     }
 
+    public function test_every_door_writes_the_place_in_its_own_column_and_leaves_the_city_empty(): void
+    {
+        $this->switchOn(AddressAbility::PlacesForm);
+        $place = $this->numberOf('harbour-north');
+        $kept = ['region_id' => null, 'city_id' => null, 'geo_place_id' => $place, 'city' => 'الميناء الجديد'];
+        $of = static fn (array $written): array => array_replace($kept, array_intersect_key($written, $kept));
+        $sent = ['country' => 'Egypt', 'city' => null, 'place_id' => $place];
+
+        foreach (AddressChannel::cases() as $channel) {
+            $this->assertEquals($kept, $of($this->columns($sent, channel: $channel)), $channel->value);
+        }
+
+        $shop = app(StorefrontAddressService::class);
+        $form = ['contact_person_name' => 'Trial Person', 'address_type' => 'home', 'address' => 'Street 1', 'phone' => '+201000000000', 'country' => 'Egypt', 'city' => '', 'region_id' => '', 'city_id' => '', 'place_id' => $place];
+        $this->assertFalse($shop->isIncomplete(posted: $form, billing: false, guest: false));
+        $this->assertTrue($shop->isIncomplete(posted: ['place_id' => $this->numberOf('north')] + $form, billing: false, guest: false));
+        $billing = array_combine(array_map(static fn (string $field): string => "billing_{$field}", array_keys($form)), $form);
+        foreach ([[$form, false], [$billing, true]] as [$posted, $isBilling]) {
+            $row = DB::table('shipping_addresses')->find($shop->saveFromCheckout(posted: $posted, billing: $isBilling));
+            $this->assertEquals($kept, $of((array) $row));
+        }
+
+        $till = app(ShippingAddressService::class)->getAddAddressData(request: $form + ['zip_code' => null], customerId: 1, addressType: 'home');
+        $this->assertEquals($kept, $of($till));
+
+        $copy = app(OrderAddressService::class)->revise(snapshot: ['country' => 'Egypt', 'city' => 'Somewhere', 'phone' => '1'], changes: [], structuredInput: ['place_id' => $place], channel: AddressChannel::Panel);
+        $this->assertEquals($kept, $of($copy));
+    }
+
     public function test_without_the_column_or_with_the_form_off_the_directory_changes_nothing(): void
     {
         $this->getJson(self::API . 'places?country=EG')->assertNotFound();
-        $this->assertSame([], $this->columns(['country' => 'Egypt', 'city' => 'Somewhere', 'city_id' => $this->numberOf('harbour-north')]));
+        $this->assertSame([], $this->columns(['country' => 'Egypt', 'city' => 'Somewhere', 'place_id' => $this->numberOf('harbour-north')]));
 
         $this->switchOn(AddressAbility::PlacesForm);
         (require database_path('migrations/2027_09_03_100200_keep_the_place_of_the_directory_in_an_address.php'))->down();
