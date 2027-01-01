@@ -4,26 +4,27 @@ namespace Tests\Support\Payments;
 
 use App\Models\LegalEntity;
 use App\Models\PaymentAttempt;
+use App\Models\PaymentAttemptRefund;
 use App\Models\PaymentFollowUp;
 use App\Models\PaymentGatewayAccount;
-use App\Services\Payments\Engine\Accounts\MerchantAccounts;
-use App\Services\Payments\Engine\Attempts\AsksTheProvider;
+use App\Services\Payments\Engine\Attempts\GivesMoneyBack;
+use App\Services\Payments\Engine\Attempts\RefundAsked;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\GatewayDescription;
-use App\Services\Payments\Engine\Data\RefundAnswer;
+use App\Services\Payments\Engine\NotificationAddress;
 use App\Services\Payments\Engine\Sellers\SellerAppointments;
 use App\Services\Payments\Engine\StartsAPayment;
 use App\Services\Payments\Ziina\ZiinaConnector;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 
 /**
  * Ziina on the real choice, the real accounts and the real attempts of the engine, with {@see SimulatedZiina} where Ziina would be.
  *
- * Two doors stand in for parts that are not built yet: `isNotified()` does what the door of notifications has to do (docs/payments/engine.md), and
- * `givesBack()` opens the account of an attempt and asks the connector, where the engine will have a service for money given back.
+ * Nothing else is played: a notification is posted to the address the shop gives for the account, and money is given back by the engine's own service.
  */
 trait PaysWithZiinaThroughTheEngine
 {
@@ -36,6 +37,8 @@ trait PaysWithZiinaThroughTheEngine
         parent::setUp();
         CountsWhatWasPaidFor::forget();
         $this->buildThePaymentEngineWorld();
+        Schema::dropIfExists('payment_notices');
+        (require database_path('migrations/2027_08_03_100000_create_payment_notices_table.php'))->up();
         session(['local' => 'en']);
         $this->ziina = SimulatedZiina::open();
         $this->opensZiinaBeside();
@@ -43,6 +46,7 @@ trait PaysWithZiinaThroughTheEngine
 
     protected function tearDown(): void
     {
+        Schema::dropIfExists('payment_notices');
         $this->dropThePaymentEngineWorld();
         parent::tearDown();
     }
@@ -127,29 +131,20 @@ trait PaysWithZiinaThroughTheEngine
         self::fail('Ziina was not asked for this payment.');
     }
 
-    /** What the door of notifications does with a delivery. Null where it was not believed, or is of no payment of this account. */
-    protected function isNotified(PaymentGatewayAccount $account, Request $delivery): ?Attempt
+    /** Ziina posts this delivery to the address the panel shows for the account. */
+    protected function isNotified(PaymentGatewayAccount $account, Request $delivery): TestResponse
     {
-        $connector = app(ZiinaConnector::class);
-        if (!$connector->vouchesFor(account: app(MerchantAccounts::class)->open(account: $account), notification: $delivery)) {
-            return null;
-        }
-        $notice = $connector->noticeOf(notification: $delivery);
-
-        return $notice === null ? null : app(AsksTheProvider::class)->hearANotice(account: $account, notice: $notice);
+        return $this->call(
+            method: 'POST',
+            uri: app(NotificationAddress::class)->of(account: $account),
+            server: array_intersect_key($delivery->server->all(), array_flip(['REMOTE_ADDR', 'CONTENT_TYPE', 'HTTP_X_HMAC_SIGNATURE'])),
+            content: $delivery->getContent(),
+        );
     }
 
-    protected function givesBack(Attempt $attempt, string $amount, string $askedAs): RefundAnswer
+    protected function givesBack(Attempt $attempt, string $amount, string $askedAs): PaymentAttemptRefund
     {
-        $connector = app(ZiinaConnector::class);
-        $account = PaymentGatewayAccount::query()->findOrFail($attempt->route->accountId);
-
-        return $connector->refund(
-            account: app(MerchantAccounts::class)->open(account: $account),
-            attempt: $this->asItStands(attempt: $attempt),
-            amount: $connector->amount(amount: $amount, currency: $attempt->route->currency),
-            idempotencyKey: $attempt->id . ':' . $askedAs,
-        );
+        return app(GivesMoneyBack::class)->ask(new RefundAsked(attempt: $this->rowOf($attempt), amount: $amount, askedAs: $askedAs));
     }
 
     protected function asItStands(Attempt $attempt): Attempt

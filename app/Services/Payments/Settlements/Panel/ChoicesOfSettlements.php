@@ -29,6 +29,12 @@ final class ChoicesOfSettlements
         return LegalEntity::query()->get(['id', 'trade_name', 'legal_name'])->mapWithKeys(static fn (LegalEntity $company): array => [$company->id => $company->trade_name ?: $company->legal_name])->all();
     }
 
+    /** @return list<string> the banks, lenders and networks of outlets payments went through */
+    public function programmes(): array
+    {
+        return $this->sight->narrow(PaymentSettlementItem::query())->whereNotNull('programme')->distinct()->orderBy('programme')->pluck('programme')->all();
+    }
+
     /** @return list<string> */
     public function currencies(): array
     {

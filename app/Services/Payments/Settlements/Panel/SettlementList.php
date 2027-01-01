@@ -23,6 +23,8 @@ final class SettlementList
         return $this->sight->narrow(PaymentSettlementItem::query())
             ->where('environment', $asked->isOfATest ? '<>' : '=', 'live')
             ->tap(fn (Builder $items) => $this->whose($items, $asked))
+            ->when($asked->way, static fn (Builder $items, string $way) => $items->where('way', $way))
+            ->when($asked->programme, static fn (Builder $items, string $programme) => $items->where('programme', $programme))
             ->when($asked->currency, static fn (Builder $items, string $currency) => $items->where(static fn (Builder $either) => $either->where('paid_currency', $currency)->orWhere('settled_currency', $currency)))
             ->when($asked->from, static fn (Builder $items, string $day) => $items->whereDate('happened_on', '>=', $day))
             ->when($asked->until, static fn (Builder $items, string $day) => $items->whereDate('happened_on', '<=', $day))
@@ -70,7 +72,8 @@ final class SettlementList
             ->mapWithKeys(static fn (string $currency): array => [$currency => array_map(static fn (array $of): Money => Money::of((string) ($of[$currency] ?? '0'))->round(6), $sums)])->all();
     }
 
-    private static function open(Builder $rows): Builder
+    /** What still waits for somebody. */
+    public static function open(Builder $rows): Builder
     {
         return $rows->whereNotNull('in_force')->whereIn('state', [DifferenceState::Waiting->value, DifferenceState::Open->value, DifferenceState::Explained->value]);
     }

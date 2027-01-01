@@ -127,6 +127,9 @@ class ThePaymentPageShowsWhatIsDecidedTest extends DoorsTestCase
         $this->start('EG', 'stripe');
 
         $this->assertEquals($this->engine->asked[0], $this->engine->asked[1]);
+        $this->assertSame(DB::table('carts')->where('is_checked', 1)->distinct()->pluck('product_id')->map(intval(...))->all(), $this->engine->asked[0]->goods, 'a contract that closes some goods has to be told which ones are paid for');
+        $this->assertNotEmpty($this->engine->asked[0]->goods);
+        $this->assertSame('localhost', $this->engine->asked[0]->site);
     }
 
     public function test_a_basket_whose_payment_is_undecided_is_waited_for_and_not_paid_again(): void

@@ -20,7 +20,7 @@ final class SettlementSwitches
 
     public function areKept(): bool
     {
-        return (bool) $this->policy->get(self::KEPT) && Schema::hasTable('payment_settlement_items');
+        return (bool) $this->policy->get(self::KEPT) && Schema::hasColumn('payment_settlement_items', 'programme');
     }
 
     public function tellTheCosts(): bool

@@ -40,9 +40,14 @@ final class StatementsOfTheImport implements ProviderStatements
         'transfer' => LineKind::Transfer,
         'commission' => LineKind::Fee,
         'collection' => LineKind::Fee,
-        'instalment' => LineKind::Fee,
+        'instalment' => LineKind::InstalmentShare,
         'subscription' => LineKind::Fee,
         'penalty' => LineKind::Fee,
+        'refund_fee' => LineKind::RefundFee,
+        'dispute_fee' => LineKind::DisputeFee,
+        'transfer_fee' => LineKind::TransferFee,
+        'conversion_fee' => LineKind::ConversionFee,
+        'adjustment' => LineKind::Adjustment,
     ];
 
     public function __construct(private readonly EngineTables $tables)
@@ -70,10 +75,13 @@ final class StatementsOfTheImport implements ProviderStatements
                 currency: $line->currency,
                 amount: (string) $line->amount,
                 happenedOn: $line->happened_on === null ? null : substr((string) $line->happened_on, 0, 10),
-                // The import has one column for a reference, whoever gave it, so it is looked for on both sides.
-                providerReference: $line->order_reference,
+                // A file with one column for a reference is read there as ours, whoever gave it.
+                providerReference: $line->item_reference ?? $line->order_reference,
                 ourReference: $line->order_reference,
                 label: $line->label,
+                originalCurrency: $line->original_currency,
+                originalAmount: self::figure($line->original_amount),
+                rate: self::figure($line->provider_rate),
             ))->all();
     }
 
@@ -115,6 +123,11 @@ final class StatementsOfTheImport implements ProviderStatements
             $kind === 'dispute' => Money::of($amount)->isNegative() ? LineKind::Dispute : LineKind::DisputeWon,
             default => self::KINDS[$kind] ?? LineKind::Unnamed,
         };
+    }
+
+    private static function figure(mixed $figure): ?string
+    {
+        return $figure === null ? null : (string) $figure;
     }
 
     private static function day(?string $day): ?string

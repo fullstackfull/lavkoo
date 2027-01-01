@@ -512,6 +512,7 @@ const GATEWAYS_PAYMENT_METHODS = [
     ['key' => 'phonepe', 'value' => 'PhonePe'],
     ['key' => 'cashfree', 'value' => 'Cashfree'],
     ['key' => 'ziina', 'value' => 'Ziina'],
+    ['key' => 'kashier', 'value' => 'Kashier'],
     ['key' => 'deema', 'value' => 'deema'],
     ['key' => 'madfu', 'value' => 'Madfu'],
     ['key' => 'taly', 'value' => 'Taly'],

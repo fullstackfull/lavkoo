@@ -24,6 +24,8 @@ use LogicException;
  * @property string|null $settled_currency
  * @property string|null $settled_amount before any fee; null where nobody can say it yet
  * @property string|null $expected_fee
+ * @property string|null $expected_share the part of the fee that is for the customer's instalments
+ * @property string|null $programme the bank, the lending company or the network of outlets
  * @property string|null $expected_fee_tax
  * @property string|null $expected_net
  * @property CarbonImmutable $happened_on
@@ -50,6 +52,7 @@ class PaymentSettlementItem extends Model
         'books_amount' => 'string',
         'books_rate' => 'string',
         'expected_fee' => 'string',
+        'expected_share' => 'string',
         'expected_fee_tax' => 'string',
         'expected_net' => 'string',
         'worked_out_by' => 'array',

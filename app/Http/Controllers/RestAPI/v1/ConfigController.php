@@ -50,6 +50,7 @@ use function App\Utils\payment_gateways;
 use App\Models\BusinessPage;
 use App\Models\LoginSetup;
 use App\Models\MetaAppIntegration;
+use App\Services\Payments\Doors\EmailAtTheDoor;
 class ConfigController extends Controller
 {
     use SettingsTrait, MaintenanceModeTrait, CacheManagerTrait;
@@ -400,10 +401,12 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
             ->values();
     }
 
-    /** Where an app asks what one basket or one order may be paid with. Absent while nothing is chosen the new way here, and then the lists above are the answer. */
+    /** Where an app asks what one basket or one order may be paid with. Absent while nothing is chosen the new way here and no e-mail address is asked for, and then the lists above are the answer. */
     private function whereTheWaysAreAskedFor(?OfferedWays $waysHere): array
     {
-        return $waysHere === null ? [] : ['payment_options' => ['url' => route('api.v1.payment-options'), 'version' => $waysHere->version]];
+        return $waysHere === null && !app(EmailAtTheDoor::class)->isAskedSomewhere()
+            ? []
+            : ['payment_options' => ['url' => route('api.v1.payment-options'), 'version' => $waysHere?->version]];
     }
 
     /**

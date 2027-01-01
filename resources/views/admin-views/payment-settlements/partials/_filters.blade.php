@@ -1,4 +1,5 @@
 @php
+    use App\Enums\Payments\PaymentMethodKind;
     use App\Services\Payments\Settlements\Panel\SettlementQuestion;
 
     $accounts = $choices->accounts();
@@ -6,10 +7,11 @@
     $isAsked = $asked != new SettlementQuestion();
 @endphp
 <form class="k-settle__filters" method="GET" action="{{ $action }}" role="search" aria-label="{{ translate('Filter') }}">
+    @isset($by)<input type="hidden" name="by" value="{{ $by }}">@endisset
     @isset($show)<input type="hidden" name="show" value="{{ $show }}">@endisset
-    <x-k.field class="is-search" :label="translate('search')" for="k-settle-search" :hint="$searchHint">
+    @isset($searchHint)<x-k.field class="is-search" :label="translate('search')" for="k-settle-search" :hint="$searchHint">
         <input class="form-control" type="search" id="k-settle-search" name="search" maxlength="191" value="{{ $asked->search }}">
-    </x-k.field>
+    </x-k.field>@endisset
     @if (count($markets) > 1)
         <x-k.field :label="translate('market')" for="k-settle-market">
             <select class="form-select" id="k-settle-market" name="market">
@@ -46,6 +48,22 @@
     </x-k.field>
     <x-k.field :label="translate('from')" for="k-settle-from"><input class="form-control" type="date" id="k-settle-from" name="from" value="{{ $asked->from }}"></x-k.field>
     <x-k.field :label="translate('to')" for="k-settle-until"><input class="form-control" type="date" id="k-settle-until" name="until" value="{{ $asked->until }}"></x-k.field>
+    @if ($hasWays ?? false)
+        <x-k.field :label="translate('way_of_paying')" for="k-settle-way">
+            <select class="form-select" id="k-settle-way" name="way">
+                <option value="">{{ translate('all') }}</option>
+                @foreach (PaymentMethodKind::cases() as $way)<option value="{{ $way->value }}" @selected($asked->way === $way->value)>{{ translate('way_of_paying_' . $way->value) }}</option>@endforeach
+            </select>
+        </x-k.field>
+        @if ($programmes = $choices->programmes())
+            <x-k.field :label="translate('bank_or_lender')" for="k-settle-programme">
+                <select class="form-select" id="k-settle-programme" name="programme">
+                    <option value="">{{ translate('all') }}</option>
+                    @foreach ($programmes as $programme)<option value="{{ $programme }}" @selected($asked->programme === $programme)>{{ Str::headline($programme) }}</option>@endforeach
+                </select>
+            </x-k.field>
+        @endif
+    @endif
     @if ($hasStates ?? false)
         <x-k.field :label="translate('state_of_the_money')" for="k-settle-state">
             <select class="form-select" id="k-settle-state" name="state">

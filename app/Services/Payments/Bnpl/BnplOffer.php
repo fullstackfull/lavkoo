@@ -25,8 +25,8 @@ final class BnplOffer
         private readonly BnplMode $mode,
         private readonly BnplEligibility $eligibility,
         private readonly BnplAmountRange $range,
-        private readonly MarksOfTheProviders $marks,
         private readonly ChosenByTheEngine $engine,
+        private readonly MarksOfTheProviders $marks,
     ) {
     }
 

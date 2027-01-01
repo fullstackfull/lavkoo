@@ -5,6 +5,7 @@ namespace App\Services\Payments\Doors;
 use App\Enums\Payments\PaymentState;
 use App\Models\PaymentRequest;
 use App\Services\Payments\BasketAPaymentStartedWith;
+use App\Services\Payments\Doors\Shown\PageOfAPayment;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Storefront\MarketOfAPayment;
@@ -23,7 +24,7 @@ final readonly class OpenPayments
     /** Attempts that ended stand among the rows as well, so more than the last one is looked at, and not a customer's whole past. */
     private const LOOKED_AT = 10;
 
-    public function __construct(private Container $container, private WaysToPayHere $ways)
+    public function __construct(private Container $container, private WaysToPayHere $ways, private PageOfAPayment $page)
     {
     }
 
@@ -47,7 +48,7 @@ final readonly class OpenPayments
             ->sortBy(static fn (Attempt $attempt): bool => $attempt->state === PaymentState::WAITING)->first();
         $payment = $attempt === null ? null : PaymentRequest::query()->find($attempt->paymentRequestId);
 
-        return $payment === null ? null : $this->described(payment: $payment, state: $attempt->state);
+        return $payment === null ? null : $this->described(payment: $payment, attempt: $attempt);
     }
 
     /** @return list<OpenPayment> the newest first */
@@ -89,9 +90,9 @@ final readonly class OpenPayments
 
     private function ifUndecided(PaymentRequest $payment): ?OpenPayment
     {
-        $state = $this->container->make(PaymentAttempts::class)->ofPayment($payment->id)?->state;
+        $attempt = $this->container->make(PaymentAttempts::class)->ofPayment($payment->id);
 
-        return $state?->isUndecided() === true ? $this->described(payment: $payment, state: $state) : null;
+        return $attempt?->state->isUndecided() === true ? $this->described(payment: $payment, attempt: $attempt) : null;
     }
 
     /** A guest and a registered customer are numbered apart and may carry the same number. */
@@ -100,19 +101,20 @@ final readonly class OpenPayments
         return (string) $payment->payer_id === (string) $payerId && (bool) ($this->keptWith($payment)['is_guest'] ?? false) === $isGuest;
     }
 
-    private function described(PaymentRequest $payment, PaymentState $state): OpenPayment
+    private function described(PaymentRequest $payment, Attempt $attempt): OpenPayment
     {
         $kept = $this->keptWith($payment);
 
         return new OpenPayment(
             id: (string) $payment->id,
-            state: $state,
+            state: $attempt->state,
             amount: (string) $payment->payment_amount,
             currency: (string) $payment->currency_code,
             market: MarketOfAPayment::namedIn($kept),
             orderId: MarketOfAPayment::orderNamedIn($kept),
             lines: BasketAPaymentStartedWith::ofThePayment($kept)?->lines()->pluck('id')->map(static fn (mixed $id): int => (int) $id)->values()->all() ?? [],
             startedAt: (string) $payment->created_at?->toIso8601String(),
+            page: $this->page->isFor($attempt) ? PageOfAPayment::addressOf($attempt) : null,
         );
     }
 

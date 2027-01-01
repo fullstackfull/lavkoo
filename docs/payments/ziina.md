@@ -11,10 +11,11 @@ One connector for the seven shops, key `ziina`, off in every one of them. **Noth
 | Starting a payment, its page, three currencies on one account | passed on the simulator |
 | Reading a payment; only `completed` that agrees in account, id, amount and currency is money | passed on the simulator |
 | Lost answer: stays unknown, nothing is sent twice | passed on the simulator |
-| Refund, whole and in part, with a state of its own | passed on the simulator |
-| Notification: signature over the raw body, the account's own secret, Ziina's addresses | passed on the simulator |
+| Refund through the engine's `GivesMoneyBack`, whole and in part; one whose answer was lost is read and never sent again | passed on the simulator |
+| Under 2 dirhams Ziina is not offered (`least` in its description) | passed on the simulator |
+| Notification through the shop's one door, `payments.notify`: signature over the raw body, the account's own secret, Ziina's addresses | passed on the simulator |
 | Name, currencies and start page in every list of gateways | built, tested |
-| Notice with the address to copy, `admin-views.payments.ziina.partials._notification-address` | built, tested; the part Panel has to show it on the page of an account |
+| Notice with the address to copy, `admin-views.payments.ziina.partials._notification-address` | built, tested on the real page of an account: what registering does is said beside the address, and no button of that page tells Ziina anything |
 | Words in the seven folders of `resources/lang` | built, tested; nobody who speaks them has read them |
 | Settlement | stopped because Ziina documents no statement and no call for one. What a payment's own answer says (`settled`, `fee_amount`) is kept with the attempt |
 | Anything with an account of Ziina | not verified |
@@ -26,7 +27,7 @@ The engine governs Ziina by itself in every market where it is on: `GovernedMark
 
 ## The journeys
 
-`WhereZiinaIsOfferedTest` and `AZiinaPaymentFromThePageToTheRefundTest`, through the real engine; only Ziina is simulated.
+`WhereZiinaIsOfferedTest` and `AZiinaPaymentFromThePageToTheRefundTest`, through the real engine, its door of notifications and its refunds; only Ziina is simulated.
 
 | Journey | Held by |
 |---|---|
@@ -38,6 +39,7 @@ The engine governs Ziina by itself in every market where it is on: `GovernedMark
 | Hiding before preferring; the start follows what was shown | `test_hiding_comes_before_preferring_…` |
 | Another channel; an address that changes what is allowed | `test_it_is_refused_on_another_channel_…` |
 | Three decimals | `test_dinars_are_taken_exactly_…` |
+| The least amount | `test_under_two_dirhams_…` |
 | Nothing offered; an old app that names it | `test_where_nothing_is_offered_…` |
 | Paid, waiting, declined, called off, given back | `test_the_customer_is_told_…` |
 | One payment for two orders | `test_one_payment_of_ziina_never_pays_for_two_orders` |
@@ -45,9 +47,14 @@ The engine governs Ziina by itself in every market where it is on: `GovernedMark
 | Forged or foreign notification; the registered address untouched | `test_a_notification_that_is_forged_…` |
 | Notification before the customer; the page closed and opened again | `test_the_notification_may_come_before_…` |
 | Tables made again; Ziina closed while a payment is open | `test_the_tables_made_again_…` |
+| A refund that was refused; one whose answer was lost | `test_a_refund_ziina_refused_…` |
+| No answer, ended by a person, paid again, and the first one paid after all | `test_a_person_ends_a_payment_…` |
+| An answer only a person can judge is on their list | `test_an_answer_only_a_person_can_judge_…` |
+| A notification before its payment is known is kept and heard again | `test_when_the_answer_to_the_start_is_lost_…` |
+| The page of the account: the address shown, nothing registered | `TheAccountOfZiinaInThePanelTest` |
 | Order, payment, settlement and refund kept apart | `test_the_figures_of_the_order_…` |
 
-Not run: Odoo and the split of a settlement, which are not built on the base; two requests at the same instant. Two doors are played by the tests because nobody has built them yet: the one that receives notifications, and the one that gives money back.
+Not run with Ziina: a statement, the split of a settlement and Odoo. The part Settlements tests them with figures of its own, and Ziina documents no statement. Two requests at the same instant were not tried either.
 
 ## What the owner has to do
 
@@ -96,14 +103,10 @@ Not read: `ziina.com/brand` answered 404. Anything inside a signed-in account of
 
 ## What the other parts have to do for it
 
-- **Engine** lists for a person a payment whose connector answers "in review". Today it is kept and nobody is told: that is a payment of another account where the account has no number of its own yet.
-- **Engine** gives a person a way to end an attempt whose start got no answer. Ziina cannot be searched, so it stays unknown, and the same basket cannot be paid again until a notification names it.
-- **Engine** has the service that gives money back against an attempt, and **Gateways** the door that receives notifications.
 - **Engine** keeps everything `ProviderAnswer::$keep` names: `page` is where a customer is taken back to, `account_id` is compared with the next answer.
 - **Engine** accepts "collected" after "failed": a customer may try another card on the same page (question 5 above).
 - **Engine**, when a start got no answer: nothing can be looked for. A notification that names no known payment is matched by its `ourReference`, which has to be the id of an open attempt, and is then read from Ziina as that attempt.
 - **The customer app** is given `pay/attempt/{id}` by the engine and ends on an address of the shop whose last part is `payment-success`, `payment-fail` or `payment-cancel`; the tests hold both.
-- **Panel** includes `admin-views.payments.ziina.partials._notification-address` with `address`, and then runs the design register again.
 - **Carrying to the other six shops**: `config/ziina.php` is a new file and goes along.
 
 ## Decisions, each can be taken back
@@ -111,7 +114,7 @@ Not read: `ziina.com/brand` answered 404. Anything inside a signed-in account of
 - **No logo**, only the name: the terms ask for written permission.
 - `allow_tips` is always false; an answer with a tip in it is held for a person.
 - Money that disagrees is handed to the engine as money, in Ziina's own figures, because the engine refuses it, names the reason and lists it. Called "in review" by the connector it was seen by nobody. Only what the engine cannot compare is still "in review".
-- The least of 2 dirhams is asked when the payment starts, not when it is offered: a market that sells for less gets a least amount on its assignment.
+- The least of 2 dirhams stands once, in `config/ziina.php`. The choice leaves Ziina out under it, and the connector refuses to send less all the same.
 - The message at Ziina is the id of the attempt and nothing of the customer. With it a person can find a payment in Ziina's app whose answer was lost.
 - `operation_id` is kept and never sent: the documentation gives it in the answer only, so it does not make sending twice safe.
 - **The environment** is the one the attempt was started in. Ziina's answer does not say "test", so this cannot be compared with anything of theirs.
