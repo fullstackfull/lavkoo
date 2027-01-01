@@ -51,7 +51,7 @@
                         </x-k.field>
                         @if ($gateway->regions !== [])
                             <x-k.field :label="translate('region_at_the_provider')" for="new-region" required :hint="translate('the_address_behind_a_region_is_known_to_the_connector_and_is_never_typed')">
-                                <select class="form-select" id="new-region" name="region" required>
+                                <select class="form-select" id="new-region" name="region" required data-k-region>
                                     <option value="">{{ translate('choose') }}</option>
                                     @foreach ($gateway->regions as $region => $host)<option value="{{ $region }}" @selected(old('region') === $region)>{{ \App\Services\Payments\Panel\WordsOfPaying::region($region) }} — {{ parse_url($host, PHP_URL_HOST) ?: $host }}</option>@endforeach
                                 </select>
@@ -64,7 +64,7 @@
                     <div class="k-pay-fields">
                         @include('admin-views.payments.gateways._contract-number')
                         <x-k.field :label="translate('number_of_the_merchant_at_the_provider')" for="new-merchant" :hint="translate('leave_it_empty_where_the_provider_tells_it_by_itself')"><input class="form-control" id="new-merchant" name="external_merchant" maxlength="120" dir="ltr" value="{{ old('external_merchant') }}"></x-k.field>
-                        @include('admin-views.payments.gateways.sections._keys', ['formId' => 'new', 'held' => []])
+                        @include('admin-views.payments.gateways.sections._keys', ['formId' => 'new', 'held' => [], 'region' => null])
                         <label class="k-pay-tick"><input class="form-check-input" type="checkbox" name="is_shared_outside" value="1" @checked(old('is_shared_outside'))><span>{{ translate('this_account_also_takes_payments_for_another_shop_or_program') }}</span></label>
                     </div>
                 </x-k.part>

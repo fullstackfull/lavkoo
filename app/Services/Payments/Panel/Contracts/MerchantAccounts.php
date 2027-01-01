@@ -35,6 +35,14 @@ interface MerchantAccounts
     /** How the account stands in every shop it is tied to by the settings in force, also while it is off. @return list<AccountInAShop> */
     public function standing(int $id): array;
 
+    /**
+     * Which of these ways the account cannot open in this currency, from what it holds and without asking the provider.
+     *
+     * @param list<string> $methods
+     * @return array<string, string> by way, why not in words a person reads; nothing where its connector does not say
+     */
+    public function whyNotOpen(int $id, string $currency, array $methods): array;
+
     /** Takes no money, registers no address and changes nothing at the provider. Where the provider knew the account, it may be used from then on. */
     public function check(int $id, int $adminId): ConnectionCheck;
 

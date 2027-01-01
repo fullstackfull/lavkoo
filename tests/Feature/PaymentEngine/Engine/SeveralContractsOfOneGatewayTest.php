@@ -12,6 +12,7 @@ use App\Exceptions\PaymentWayNotOfferedException;
 use App\Models\LegalEntity;
 use App\Models\PaymentAccountAssignment;
 use App\Models\PaymentAttempt;
+use App\Models\PaymentGatewayAbility;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Abilities\GatewayAbilities;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
@@ -104,9 +105,9 @@ final class SeveralContractsOfOneGatewayTest extends PaymentEngineTestCase
         self::assertSame([$account->id => 'currency_not_in_contract'], $why());
         app(MerchantAccounts::class)->change(account: $account, facts: ['agreed_currencies' => ['AED' => $this->confirmed(), 'SAR' => $this->confirmed()]]);
         self::assertSame([$account->id => 'order_country'], $why());
-        $this->abilities()->write($this->ability(self::REGIONAL, 'AE', 'others', 'AED', countries: ['AE', 'SA']), by: 1);
+        $this->abilities()->write($this->ability(self::REGIONAL, 'AE', 'others', 'AED', countries: ['AE', 'SA']), by: 1, approvedBy: 2);
         self::assertSame([$account->id => 'currency'], $why());
-        $this->abilities()->write($this->ability(self::REGIONAL, 'AE', 'others', 'AED', 'SAR', countries: ['AE', 'SA']), by: 1);
+        $this->abilities()->write($this->ability(self::REGIONAL, 'AE', 'others', 'AED', 'SAR', countries: ['AE', 'SA']), by: 1, approvedBy: 2);
 
         $offer = $this->decide($this->aContext('SA', $this->saudi, 'SAR'))->offers[0];
         self::assertSame([$account->id, 'AE/others/v2'], [$offer->accountId, $offer->ability]);
@@ -121,13 +122,13 @@ final class SeveralContractsOfOneGatewayTest extends PaymentEngineTestCase
         $context = $this->aContext('SA', $this->emirati, 'SAR', gateway: FakeConnector::KEY);
 
         self::assertSame([$account->id => 'not_proved'], $this->reasons($this->decide($context)));
-        $this->abilities()->write($this->ability(FakeConnector::KEY, 'AE', null, 'SAR', countries: ['SA'], protocol: 'the only one'), by: 1);
+        $this->abilities()->write($this->ability(FakeConnector::KEY, 'AE', null, 'SAR', countries: ['SA'], protocol: 'the only one'), by: 1, approvedBy: 2);
         self::assertSame([FakeConnector::KEY], $this->offered($this->decide($context)));
     }
 
     public function test_two_contracts_of_one_shop_are_told_apart_by_channel_currency_and_country_of_the_order(): void
     {
-        $this->abilities()->write($this->ability(self::COMMON, 'AE', null, 'AED', 'SAR', countries: ['AE', 'OM']), by: 1);
+        $this->abilities()->write($this->ability(self::COMMON, 'AE', null, 'AED', 'SAR', countries: ['AE', 'OM']), by: 1, approvedBy: 2);
         $site = $this->aContract(self::COMMON, 'AE', assigned: ['channels' => ['web']]);
         $app = $this->aContract(self::COMMON, 'AE', assigned: ['channels' => ['ios', 'android']], offered: false);
         $abroad = $this->aContract(self::COMMON, 'AE', assigned: ['channels' => ['web'], 'order_countries' => ['OM']], offered: false);
@@ -173,15 +174,40 @@ final class SeveralContractsOfOneGatewayTest extends PaymentEngineTestCase
 
         $this->abilities()->write($this->ability(self::REGIONAL, 'KW', 'others', 'KWD', proved: null), by: 1);
         self::assertSame([$account->id => 'not_proved'], $why(), 'It was only announced.');
-        $this->abilities()->write($this->ability(self::REGIONAL, 'KW', 'others', 'KWD', protocol: 'v3'), by: 1);
+        $this->abilities()->write($this->ability(self::REGIONAL, 'KW', 'others', 'KWD', protocol: 'v3'), by: 1, approvedBy: 2);
         self::assertSame([$account->id => 'connector_too_old'], $why());
         self::assertSame(AccountStanding::CONNECTOR_NEEDS_AN_UPDATE, $this->standing($account));
-        $written = $this->abilities()->write($this->ability(self::REGIONAL, 'KW', 'others', 'KWD'), by: 1);
+        $written = $this->abilities()->write($this->ability(self::REGIONAL, 'KW', 'others', 'KWD'), by: 1, approvedBy: 2);
         self::assertSame([3, [self::REGIONAL]], [$written->version, $this->offered($this->decide($this->aContext('KW', $company, 'KWD')))]);
 
         $this->abilities()->write($this->ability(self::REGIONAL, 'KW', 'others', 'KWD', isWithdrawn: true), by: 1);
         self::assertSame([$account->id => 'not_proved'], $why());
         self::assertSame([4, 3, 2, 1], array_column($this->abilities()->versions(self::REGIONAL, 'KW', 'others'), 'version'));
+    }
+
+    #[DataProvider('peopleWhoAreNotTwo')]
+    public function test_a_proof_counts_when_two_people_read_it(?int $by, ?int $approvedBy): void
+    {
+        $proof = $this->ability(self::REGIONAL, 'KW', 'others', 'KWD');
+
+        try {
+            $this->abilities()->write($proof, by: $by, approvedBy: $approvedBy);
+            self::fail('One person opened a country.');
+        } catch (DomainException $refused) {
+            self::assertSame('another_person_approves_what_you_wrote', $refused->getMessage());
+        }
+        self::assertSame([], $this->abilities()->versions(self::REGIONAL, 'KW', 'others'));
+        self::assertSame('KWD', array_key_first($this->abilities()->checked($proof)->currencies), 'A page can look at it before it asks the other person.');
+
+        $this->abilities()->write($proof, by: 1, approvedBy: 2);
+        $row = PaymentGatewayAbility::query()->sole();
+        self::assertSame([1, 2, true], [$row->written_by, $row->approved_by, $row->toAbility()->isProved()]);
+    }
+
+    /** @return array<string, array{?int, ?int}> */
+    public static function peopleWhoAreNotTwo(): array
+    {
+        return ['nobody else' => [1, null], 'the same person twice' => [1, 1], 'a writer nobody knows' => [null, 2]];
     }
 
     /** @return array<string, array{array<string, mixed>, string}> */
@@ -204,7 +230,7 @@ final class SeveralContractsOfOneGatewayTest extends PaymentEngineTestCase
         $facts = [...get_object_vars($this->ability(self::REGIONAL, 'AE', 'others', 'AED')), ...$instead];
 
         $this->expectExceptionObject(new DomainException($words));
-        $this->abilities()->write(new GatewayAbility(...$facts), by: 1);
+        $this->abilities()->write(new GatewayAbility(...$facts), by: 1, approvedBy: 2);
     }
 
     public function test_an_attempt_keeps_what_the_contract_said_and_is_followed_and_given_back_by_it(): void

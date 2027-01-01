@@ -4,6 +4,9 @@
     <x-k.way-to :href="route('admin.payments.gateways.index')" :open="$current === 'index'">{{ translate('payment_gateways') }}</x-k.way-to>
     <x-k.way-to :href="route('admin.payments.gateways.places')" :open="$current === 'places'">{{ translate('order_of_the_ways_to_pay') }}</x-k.way-to>
     <x-k.way-to :href="route('admin.payments.gateways.preview')" :open="$current === 'preview'">{{ translate('preview_of_paying') }}</x-k.way-to>
+    @if (Route::has('admin.payments.plans.index'))
+        <x-k.way-to :href="route('admin.payments.plans.index')">{{ translate('pay_plan_plans_under_the_price') }}</x-k.way-to>
+    @endif
     @unless ($isOneMarket)
         <x-k.way-to :href="route('admin.payments.gateways.copying')" :open="$current === 'copy'">{{ translate('copy_to_another_market') }}</x-k.way-to>
     @endunless

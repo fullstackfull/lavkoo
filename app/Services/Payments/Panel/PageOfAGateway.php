@@ -62,6 +62,7 @@ final class PageOfAGateway
                 'assignments' => $this->edits->assignmentsInSight(content: $content, gateway: $gateway),
                 'refusals' => $this->refusalsOf(gateway: $gateway, content: $content),
                 'seesSettlements' => $section === 'accounting' && $this->settlements->isOpen(),
+                'whyNotOpen' => $section === 'channels' ? $this->whyNotOpen(gateway: $gateway, content: $content) : [],
                 'categories' => $section === 'currencies' ? $this->mainCategories() : [],
             ],
             'ways' => [
@@ -176,6 +177,15 @@ final class PageOfAGateway
         }
 
         return $orders;
+    }
+
+    /** @return array<string, array<string, string>> by the key of the assignment: the ways its account cannot open, and why */
+    private function whyNotOpen(GatewayDescription $gateway, SettingsContent $content): array
+    {
+        return array_map(
+            fn (array $tie): array => $this->merchants->whyNotOpen(id: $tie['account'], currency: $tie['currency'], methods: array_column($gateway->methods, 'value')),
+            $this->edits->assignmentsInSight(content: $content, gateway: $gateway),
+        );
     }
 
     /** @return array<string, SettingsRefusal> by the key of the assignment or of the way */

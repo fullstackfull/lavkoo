@@ -5,6 +5,7 @@ namespace App\Services\Payments\Panel;
 use App\Enums\Payments\PaymentChannel;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Services\Payments\Engine\Data\GatewayDescription;
+use App\Services\Payments\Panel\Contracts\MerchantAccounts;
 use App\Services\Payments\Panel\Data\AccountCard;
 use App\Services\Payments\Panel\Data\SettingsContent;
 
@@ -14,8 +15,12 @@ final class GatewayEdits
     /** The till is served by the ways of a shop counter and is given to an account by hand. */
     private const CHANNELS_AT_FIRST = [PaymentChannel::WEB, PaymentChannel::ANDROID, PaymentChannel::IOS, PaymentChannel::PAY_LINK];
 
-    public function __construct(private readonly AccountsInSight $accounts, private readonly MarketsOfTheShop $markets, private readonly OrderOfTheGateways $order)
-    {
+    public function __construct(
+        private readonly AccountsInSight $accounts,
+        private readonly MerchantAccounts $merchants,
+        private readonly MarketsOfTheShop $markets,
+        private readonly OrderOfTheGateways $order,
+    ) {
     }
 
     /** @param array<string, array{on?: ?string, name_ar?: ?string, name_en?: ?string, environment?: ?string}> $rows by market, "*" for every one */
@@ -180,7 +185,7 @@ final class GatewayEdits
         return array_filter($content->assignments, static fn (array $row): bool => isset($accounts[$row['account']], $markets[$row['market']]));
     }
 
-    /** What tying this account to a market would be, with the ways the gateway really carries out. */
+    /** What tying this account to a market would be, with the ways the gateway really carries out and this account can open. */
     public function tied(SettingsContent $content, GatewayDescription $gateway, AccountCard $account, string $market, string $currency): SettingsContent
     {
         $company = $this->markets->all()[$market]->companyId ?? $account->companyId;
@@ -188,11 +193,15 @@ final class GatewayEdits
             return $content;
         }
         $key = SettingsContent::assignmentKey(account: $account->id, market: $market, company: $company, currency: $currency);
+        if (isset($content->assignments[$key])) {
+            return $content;
+        }
+        $methods = array_column($gateway->methods, 'value');
 
-        return isset($content->assignments[$key]) ? $content : $content->with(section: SettingsContent::ASSIGNMENTS, key: $key, row: [
+        return $content->with(section: SettingsContent::ASSIGNMENTS, key: $key, row: [
             'on' => true,
             'channels' => array_column(self::CHANNELS_AT_FIRST, 'value'),
-            'methods' => array_map(static fn (PaymentMethodKind $method): string => $method->value, $gateway->methods),
+            'methods' => array_values(array_diff($methods, array_keys($this->merchants->whyNotOpen(id: $account->id, currency: $currency, methods: $methods)))),
         ]);
     }
 

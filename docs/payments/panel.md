@@ -18,6 +18,7 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 | A stop in one market, a stop of the account in all of them; both at once, with no waiting for a password | built, tested on the engine |
 | Order and rules carried to another market after a look, without an account or a key | built, tested |
 | Papers by which an account collects for another company: written by one, approved by another person, or by the same one where nobody else may | built, tested on the engine |
+| A key only some regions of a provider have is asked for there alone; a market is given only the ways the account can open, and the page says why not | built, tested with an invented connector |
 | Moving a gateway of one market to the new settings after the differences are shown, and back | built, tested on the engine |
 | Eight permissions, asked again when saving and when publishing | built, tested |
 | Payments a gateway gave no clear answer to, in the markets the employee works in; ended by hand with a reason, the password and a permission of its own, after the gateway was asked once more | built, tested on the engine |
@@ -72,6 +73,7 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 16. The names offered while typing are those of [egypt.md](egypt.md), in `WordsOfPaying::PROGRAMMES`, until the part Paying later brings its register. Erada is not among them while it has no document. A bank is written by its provider's code and shown by it.
 17. The owner, 1 January 2027: a stop asks for no password, and in a shop with one administrator that one approves their own papers. They still type their password, and the audit says `approved_alone`. As soon as anybody else who can sign in may approve in those markets, the second person is needed again.
 18. A country of a provider still needs a second person in every shop; the owner was asked about papers only.
+19. Iraq needs no page of its own. A gateway that is only its provider's page (Wayl) says that the provider chooses the ways inside it.
 
 ## Lines for lists that are kept by hand
 
@@ -92,7 +94,7 @@ Not made here; each guard is red until its line is added.
 - `SaudiRouteSurfaceTest`, `DECLARED_ADDITIONS`: the 39 addresses below, all of the panel and behind its sign-in.
 - `AddressesThatWriteOnAGet::REFUSED_FROM_ANOTHER_SITE`: `admin/payments/gateways/{gateway}/move`; see decision 8.
 - `EveryUnboundedWordIsAccountedForTest`, `ACCOUNTED_FOR`: `market` of `MoveRequest`, `PlacesRequest` and `PreviewRequest`, where the handler takes only a market the employee holds and answers 404 otherwise; `merchant` of `MoveRequest`, the number a provider gives a merchant.
-- `NoWordIsAskedForInASpellingNoTranslatorWroteTest`, `CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME`: 7 more for the panel. Measured on 1 January 2027: the base stands at 1404 against 1387 without this branch, and at 1411 with it. They are the word a gateway's own description brings, so that no list of gateways stands in the panel, and the words of a state and of a refusal.
+- `NoWordIsAskedForInASpellingNoTranslatorWroteTest`, `CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME`: 7 more for the panel. Measured on 1 January 2027: a base without the seven stood at 1404 against 1387 and at 1411 with them; each round that is joined adds its own. They are the word a gateway's own description brings, so that no list of gateways stands in the panel, and the words of a state and of a refusal.
 - `scripts/localization/words-without-a-text.json`, `in English`, `es`, `shared`: 92 to 111. Names of companies and ways of paying (Fawry, valU, Apple Pay) are written the same in Spanish as in English.
 - `tests/Support/StaffOrderInventory.php` and the two tables of `docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md`: `Admin\Payments\RefundForAPersonController`, scoped, by `RefundsForAPerson`: it lists the refunds of the payments of the employee's markets and closes one only there; it shows the number of an order and reads no order.
 
