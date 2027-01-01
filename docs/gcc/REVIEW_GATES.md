@@ -69,7 +69,7 @@ The second table names the pull requests that have no step of their own, because
 `docs/gcc/tools/build_review_merge_table.php` writes both tables from the history and from GitHub's list of the pull requests (`docs/gcc/tools/tracker-generator/data/lavkoo-pulls.json`, refreshed with `fetch_lavkoo_pulls.py`), and the same CI job is red when a step of `main` that a branch's own history holds has no row here. A squash leaves no trace of the head that was read, so its row says "not known here" until that list records the pull request as merged. A merge cannot carry its own row: the next branch that is cut from `main`, or takes it in, writes it with that command. On `main` itself the job names the steps that still wait for their row and is not red for them.
 
 <!-- merge table: written by docs/gcc/tools/build_review_merge_table.php -->
-231 steps of `main`. 183 of them touch a review (R1 145, R2 92, R3 0, R4 60, R5 109, R6 164; one step can touch several), and 183 of those went in with a gate open.
+232 steps of `main`. 184 of them touch a review (R1 145, R2 92, R3 0, R4 60, R5 109, R6 165; one step can touch several), and 184 of those went in with a gate open.
 
 | Day (UTC) | On `main` | Head that went in | Came as | Reviews it touches | State |
 |---|---|---|---|---|---|
@@ -304,6 +304,7 @@ The second table names the pull requests that have no step of their own, because
 | 2026-12-31 | `17dad0d3` | `cf86263e` | PR 289 | R1, R2, R5 | merged with the gate open |
 | 2026-12-31 | `bf284f37` | `c0295c13` | PR 290 | R1, R2, R4, R5, R6 | merged with the gate open |
 | 2026-12-31 | `df03f52c` | `b0c488ec` | PR 305 | none | no review reads it |
+| 2026-12-31 | `7c6e814c` | `60db45e7` | PR 308 | R6 | merged with the gate open |
 
 61 more pull requests went in inside one of these steps. 59 of them touch a review (R1 41, R2 38, R3 0, R4 1, R5 36, R6 58), and 59 of those went in with a gate open.
 

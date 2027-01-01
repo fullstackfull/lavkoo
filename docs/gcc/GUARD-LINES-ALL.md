@@ -2482,6 +2482,8 @@ POST vendor/wholesale/{group}/sheet | vendor.wholesale.import
 ### Kept where they are
 
 - `scripts/ci/leak-guard-allow.json`: the sixteen false alarms, with their lines, in `docs/commerce/directory-proposed-lines.md`.
+- `scripts/ci/leak-guard-allow.json`, one line more, for Lavkoo alone: rule `oversized-not-scanned`, path `docs/gcc/reviews/R5-arabic-texts-of-the-platform.md`, no `line`. Reason: the
+  sheet for the reader of Arabic changed by 8.9 MB, and the guard reads up to 8. Its 27,154 lines were read with the guard's own rules on 2027-01-01, and nothing was found.
 - The menu of the accounting: the line of the tax file in `docs/odoo/taxes.md`, and the link to the documents in `docs/odoo/documents.md`.
 - The two apps (`storefront_cache_inventory_test.dart`, `customer_v1_answer_shapes_test.dart`, `seller_v3_answer_shapes_test.dart`): in `docs/commerce/address.md`.
 - The last two pages of shipping (a parcel booked at the company, and who brings a return back): at the end of `docs/commerce/logistics-pages.md`.
