@@ -6,8 +6,10 @@ Page "المصروفات" in the finance part of the panel, `/admin/odoo/expense
 |---|---|
 | Draft by hand, from a phone with a picture, from a file, by import, from a contract, from a bill of Odoo | built, tested |
 | Approvals, payments, division, budget, duplicates, papers, export, statement of a payee, effect on margin | built, tested, also with several processes at the same moment on MariaDB |
-| To Odoo: supplier bill, credit note, `hr.expense`, the paper, posting, a tie to what stands | passed on the simulator, verified on test databases of Odoo 17.0, 18.0 and 19.0 |
-| From Odoo: bills and expenses written there | the same |
+| To Odoo: supplier bill, `hr.expense`, the paper, posting | verified on test databases of Odoo 17.0, 18.0 and 19.0 |
+| To Odoo: the tax of every line by the tax part, and no posting into a closed period | the same |
+| From Odoo: bills written there | the same |
+| Credit note, tie to what stands, lost answers, expenses of employees written in Odoo | tested against an Odoo in memory (`BooksInMemory`, `OdooInMemory`), not on a real one |
 | Management app | the interface is built and tested; no screen of the app exists |
 | Payroll, putting a cost into the price of goods, papers between two companies written by the shop | closed, see the questions |
 
@@ -34,6 +36,12 @@ Who may do what: the module `operational_costs` lets an employee write and see *
 ## What Odoo is told
 
 Only drafts. Posting is an ability of its own. A tax whose line has no account is booked by Odoo as part of the cost (`account_tax.py`), so a **recoverable tax needs an account on that tax**; the preflight of the settings cannot see every case, the matching does.
+**Taxes.** Before an expense goes, `ExpenseTaxes` asks `TaxDesk` about every line (`Purchase`, the day of the paper, the line's part of the discount taken off). The switches are those of the [tax part](taxes.md), by company:
+`decide` keeps the answers and changes nothing; with `hold` an open line, an untied tax or a tax other than the one on the paper holds the expense, and the lines carry the taxes of the ties. With `hold` off the one `purchase_tax` of the settings is used.
+Held by name, never guessed: a category that does not say goods or service (`other`, `petty_cash`, `employee_claims`, `customs_duties`), and a credit note, because the shop does not know its first bill. A service also waits for a rule of the tax withheld, since the country of a supplier is not written anywhere.
+
+**Closed periods.** Odoo posts a bill of a closed month into a later one without a word. Before posting, the month of the draft and the closing days of the company are read, and the bill is held if it would move.
+
 A lost answer is looked for and never sent again. Incoming: posted documents of the company's named journals, after the first day, tied or shown as a difference; no figure of the shop is overwritten.
 
 ## The management app
@@ -64,6 +72,7 @@ What the app needs:
 2. Which costs may enter the value of goods, and by which key? Closed.
 3. Payroll: is there an approved payroll unit? Until then no category holds it.
 4. May a picture be read by a service, and which one?
+5. For the accountant: is the tax of an expense taken by the day of its paper (built so), or by another day?
 
 ## Lines for lists kept by hand
 

@@ -30,7 +30,7 @@ final readonly class CreateSupplierBill extends ExpenseWrite
     public function mayFill(): array
     {
         return [
-            'move_type', 'company_id', 'partner_id', 'journal_id', 'currency_id', 'invoice_date', 'date', 'invoice_date_due', 'ref', 'payment_reference', 'invoice_origin', 'invoice_line_ids',
+            'move_type', 'company_id', 'partner_id', 'journal_id', 'currency_id', 'invoice_date', 'date', 'invoice_date_due', 'ref', 'payment_reference', 'invoice_origin', 'fiscal_position_id', 'invoice_line_ids',
             'invoice_line_ids.name', 'invoice_line_ids.quantity', 'invoice_line_ids.price_unit', 'invoice_line_ids.account_id', 'invoice_line_ids.tax_ids', 'invoice_line_ids.analytic_distribution',
             // Never filled: Odoo adds it up. It is named to be read back when an earlier attempt is looked for.
             'amount_total',

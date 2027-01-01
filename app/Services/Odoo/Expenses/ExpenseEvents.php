@@ -4,6 +4,8 @@ namespace App\Services\Odoo\Expenses;
 
 use App\Enums\Odoo\FinancialDecision;
 use App\Enums\Odoo\OdooDomain;
+use App\Models\OperationalCostEntry;
+use App\Models\OperationalCostInvoice;
 use App\Models\ShopExpense;
 use App\Models\ShopExpenseBudget;
 use App\Models\ShopExpenseContract;
@@ -45,6 +47,8 @@ final readonly class ExpenseEvents implements DeclaresFinancialEvents, NamesMone
             $kind('expense.further_paper', ShopExpense::class, FinancialDecision::MatchedOnly, null, 'A card slip, a statement and a bill of one fee are three papers of one expense.'),
             $kind('expense.transfer', ShopExpense::class, FinancialDecision::TiesToADocument, CreateSupplierBill::MODEL, 'Money between two accounts of one company, or an advance, is no cost; its bank entry stands in Odoo.'),
             $kind('expense.between_companies', ShopExpenseShare::class, FinancialDecision::HeldWithAReason, null, 'Two companies settle by papers the accountants make. Which papers is a question of policy, so the shop keeps their numbers and makes none.'),
+            $kind('expense.cost_of_an_order', OperationalCostEntry::class, FinancialDecision::CreatesADocument, CreateSupplierBill::MODEL, 'Picking, packing, storage, delivery and the like, from `OperationalCosts`. The draft entries that stand (`PKSA-COST-…`) stay the one way they are told; this part tells none. A bill for the same service replaces the estimate and is not told beside it.'),
+            $kind('expense.service_bill', OperationalCostInvoice::class, FinancialDecision::CreatesADocument, CreateSupplierBill::MODEL, 'A bill of kind `service`. One `in_invoice` per provider and number; the costs it covers become what it says. This part tells none; an expense written for the same paper names it in `cost_invoice_id`.'),
         ];
     }
 
@@ -65,6 +69,8 @@ final readonly class ExpenseEvents implements DeclaresFinancialEvents, NamesMone
             'expense.further_paper' => $facts('`issued_on`', 'nothing: it moves no money of its own'),
             'expense.transfer' => $facts('the day of the bank', 'the bank'),
             'expense.between_companies' => $facts('the day the papers were made', 'the accountants'),
+            'expense.cost_of_an_order' => new EventFacts(part: 'expenses', company: 'the company of the scope', currency: '`operational_cost_entries.base_currency`', dates: '`period_date`', takenBackBy: 'the entry that supersedes it'),
+            'expense.service_bill' => new EventFacts(part: 'expenses', company: 'the company of the scope', currency: '`operational_cost_invoices.currency`', dates: '`invoice_date`', takenBackBy: 'a credit note of the provider'),
         ];
     }
 
