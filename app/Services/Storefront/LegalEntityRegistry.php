@@ -3,7 +3,9 @@
 namespace App\Services\Storefront;
 
 use App\Models\LegalEntity;
+use App\Services\Payments\Engine\Sellers\SellerAppointments;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -51,6 +53,9 @@ final class LegalEntityRegistry
     /**
      * The active entity of a country, or null while the registry is off, not migrated, or has none for that country. A company is registered in a
      * country, so a storefront's key is read as the country that storefront stands in: a second shop there is sold by the same company.
+     *
+     * A company of another country sells here while an approved appointment names it ({@see SellerAppointments}). An appointed company that is no longer
+     * active leaves the market without a seller: another one does not step in for it.
      */
     public function forCountry(string $country): ?LegalEntity
     {
@@ -59,14 +64,19 @@ final class LegalEntityRegistry
         }
 
         $code = StorefrontCountry::of($country);
-        $remembered = $this->entities[$code] ?? null;
+        $market = strtoupper(trim($country));
+        $remembered = $this->entities[$market] ?? null;
 
         if ($remembered !== null && time() - $remembered['at'] < self::ANSWER_SECONDS) {
             return $remembered['entity'];
         }
 
-        $entity = LegalEntity::query()->where('country', $code)->where('status', true)->first();
-        $this->entities[$code] = ['entity' => $entity, 'at' => time()];
+        $appointed = app(SellerAppointments::class)->companyOf(market: $market) ?? ($market === $code ? null : app(SellerAppointments::class)->companyOf(market: $code));
+        $entity = LegalEntity::query()
+            ->when($appointed === null, static fn (Builder $own): Builder => $own->where('country', $code), static fn (Builder $named): Builder => $named->whereKey($appointed))
+            ->where('status', true)
+            ->first();
+        $this->entities[$market] = ['entity' => $entity, 'at' => time()];
 
         return $entity;
     }

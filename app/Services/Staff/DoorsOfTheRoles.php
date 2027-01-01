@@ -9,6 +9,9 @@ use App\Services\DeveloperPortal\DeveloperPortalPermissionService;
 use App\Services\Fulfillment\Centre\LogisticsRight;
 use App\Services\Geography\GeographyPermissionService;
 use App\Services\Monitoring\MonitoringPermissionService;
+use App\Services\Payments\Panel\PaymentPanelPermissionService;
+use App\Services\Payments\Panel\PaymentPanelSwitch;
+use App\Services\Payments\Panel\WordsOfPaying;
 use App\Services\Storefront\StorefrontPermissionService;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Theme\ThemePermissionService;
@@ -24,6 +27,9 @@ final class DoorsOfTheRoles
 {
     /** The room of what somebody may read of the countries they do not work in. */
     private const OTHER_COUNTRIES = 'staff_scope';
+
+    /** The room of the gateways of paying, which is asked about once their pages are switched on. */
+    private const GATEWAYS = 'payments';
 
     /** @return array<string, array{name: string, what: string, icon: string}> by module */
     public static function doors(): array
@@ -125,6 +131,10 @@ final class DoorsOfTheRoles
                 'name' => translate('money_of_every_country'), 'icon' => 'coins', 'door' => null, 'look' => null, 'given' => [],
                 'rights' => [StaffPermissionService::TRANSACTIONS_EVERY_COUNTRY => translate('may_read_transactions_of_countries_that_are_not_theirs')],
             ],
+            self::GATEWAYS => [
+                'name' => translate('payment_gateways'), 'icon' => 'card', 'door' => null, 'look' => null, 'given' => [],
+                'rights' => array_map(WordsOfPaying::named(...), PaymentPanelPermissionService::all()),
+            ],
         ];
     }
 
@@ -134,7 +144,11 @@ final class DoorsOfTheRoles
      */
     public static function isAskedAbout(string $room): bool
     {
-        return $room !== self::OTHER_COUNTRIES || StorefrontResolver::fromConfig()->isEnabled();
+        return match ($room) {
+            self::OTHER_COUNTRIES => StorefrontResolver::fromConfig()->isEnabled(),
+            self::GATEWAYS => PaymentPanelSwitch::isOn(),
+            default => true,
+        };
     }
 
     /**

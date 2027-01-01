@@ -1,0 +1,1 @@
+<x-k.empty scene="rings_apart" :title="translate('no_account_serves_a_market_yet')" :text="translate('choose_its_markets_first')"><x-slot:action><x-k.button :href="route('admin.payments.gateways.show', ['gateway' => $gateway->key, 'section' => 'markets'])">{{ translate('gateway_section_markets') }}</x-k.button></x-slot:action></x-k.empty>

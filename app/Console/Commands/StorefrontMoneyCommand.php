@@ -2,12 +2,11 @@
 
 namespace App\Console\Commands;
 
-use App\Models\BusinessSetting;
+use App\Services\Storefront\StorefrontAmountsWriter;
 use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class StorefrontMoneyCommand extends Command
@@ -23,7 +22,7 @@ class StorefrontMoneyCommand extends Command
 
     protected $description = 'Gives a storefront that trades in its own currency its own money settings: its minimum order and free-delivery threshold in that currency, and its own loyalty programme (status, earn rate, exchange rate, minimum points). The platform\'s own values are typed in the platform\'s money and are never read by such a storefront. A market in another country earns and converts no points until its programme is adopted here with loyalty_point_status 1; what an adopted programme is not given is the platform\'s. Works while the switches are off, and then nothing reads the value yet';
 
-    public function handle(StorefrontCurrency $storefrontCurrency): int
+    public function handle(StorefrontCurrency $storefrontCurrency, StorefrontAmountsWriter $amounts): int
     {
         $country = strtoupper(trim((string) $this->argument('country')));
         $setting = (string) $this->argument('setting');
@@ -31,7 +30,7 @@ class StorefrontMoneyCommand extends Command
         $resolver = StorefrontResolver::fromConfig();
         $currencyCode = in_array($country, $resolver->configuredCountries(), true) ? $resolver->currencyOf($country) : '';
         $decimals = $this->isLoyalty($setting) ? self::LOYALTY_DECIMALS : $storefrontCurrency->decimalsOf($currencyCode);
-        $normalised = is_string($amount) ? $this->normalised(amount: trim($amount), decimals: $decimals) : null;
+        $normalised = is_string($amount) ? $amounts->normalised(amount: trim($amount), decimals: $decimals) : null;
 
         $refusal = $this->refusal(
             country: $country,
@@ -49,7 +48,7 @@ class StorefrontMoneyCommand extends Command
             return self::FAILURE;
         }
 
-        [$before, $after] = $this->write(country: $country, setting: $setting, currencyCode: $currencyCode, amount: $normalised);
+        [$before, $after] = $amounts->write(storefront: $country, setting: $setting, currencyCode: $currencyCode, amount: $normalised);
 
         $this->info(sprintf('%s %s: %s -> %s (%s).', $country, $setting, $before ?? 'not set', $after ?? 'not set', $currencyCode));
         $this->line(match (true) {
@@ -96,62 +95,5 @@ class StorefrontMoneyCommand extends Command
     private function isSettable(string $setting): bool
     {
         return in_array($setting, StorefrontCurrency::STOREFRONT_AMOUNTS, true) || $this->isLoyalty($setting);
-    }
-
-    /** The amount with exactly the decimals of the currency, or null when it is not a plain non-negative number that fits them. */
-    private function normalised(string $amount, int $decimals): ?string
-    {
-        if (preg_match('/^(\d+)(?:\.(\d+))?$/', $amount, $parts) !== 1) {
-            return null;
-        }
-
-        $fraction = $parts[2] ?? '';
-
-        if (strlen($fraction) > $decimals) {
-            return null;
-        }
-
-        $whole = ltrim($parts[1], '0');
-        $whole = $whole === '' ? '0' : $whole;
-
-        return $decimals > 0 ? $whole . '.' . str_pad($fraction, $decimals, '0') : $whole;
-    }
-
-    /**
-     * Changes one amount of the storefront's row inside a transaction that locks it, writes the row back tagged with the storefront's currency
-     * (or deletes it when nothing is left in it), and drops the settings cache. A row that is tagged with another currency is started over.
-     *
-     * @return array{0: ?string, 1: ?string} the amount before and after
-     */
-    private function write(string $country, string $setting, string $currencyCode, ?string $amount): array
-    {
-        $name = StorefrontCurrency::amountRowName($country);
-
-        $result = DB::transaction(function () use ($name, $setting, $currencyCode, $amount): array {
-            $row = BusinessSetting::query()->where('type', $name)->lockForUpdate()->first();
-            $stored = json_decode((string) $row?->value, true);
-            $stored = is_array($stored) && strcasecmp((string) ($stored['currency'] ?? ''), $currencyCode) === 0 ? $stored : [];
-            $before = isset($stored[$setting]) ? (string) $stored[$setting] : null;
-
-            if ($amount === null) {
-                unset($stored[$setting]);
-            } else {
-                $stored[$setting] = $amount;
-            }
-
-            $amounts = array_intersect_key($stored, array_flip([...StorefrontCurrency::STOREFRONT_AMOUNTS, ...StorefrontCurrency::LOYALTY_SETTINGS]));
-
-            if ($amounts === []) {
-                BusinessSetting::query()->where('type', $name)->delete();
-            } else {
-                BusinessSetting::query()->updateOrInsert(['type' => $name], ['value' => json_encode(['currency' => strtoupper($currencyCode)] + $amounts), 'updated_at' => now()]);
-            }
-
-            return [$before, $amount];
-        });
-
-        clearWebConfigCacheKeys();
-
-        return $result;
     }
 }

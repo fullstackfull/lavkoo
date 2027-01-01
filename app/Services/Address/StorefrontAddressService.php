@@ -5,6 +5,7 @@ namespace App\Services\Address;
 use App\Enums\Address\AddressChannel;
 use App\Models\Order;
 use App\Models\ShippingAddress;
+use App\Services\Markets\CustomerEmailRule;
 use App\Services\Fulfillment\Support\SaudiPhone;
 use App\Services\Geography\Address\PlaceOfAnAddress;
 use App\Services\Shipping\ShippingEligibility;
@@ -36,6 +37,7 @@ class StorefrontAddressService
         private readonly CheckoutAddressGuard $guard,
         private readonly DefaultAddress $default,
         private readonly PlaceOfAnAddress $places,
+        private readonly CustomerEmailRule $emailRule,
     ) {
     }
 
@@ -274,7 +276,7 @@ class StorefrontAddressService
             }
         }
 
-        return $guest && !$this->filled($posted[$billing ? 'billing_contact_email' : 'email'] ?? null);
+        return $guest && !$this->emailRule->mayBeLeftOutOfAnAddress() && !$this->filled($posted[$billing ? 'billing_contact_email' : 'email'] ?? null);
     }
 
     /**

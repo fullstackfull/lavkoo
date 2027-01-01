@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Tests\Support\LanguageFiles;
+use Tests\Support\NamesOfProvidersAreMadeUp;
 use Tests\Support\RefusesASilentColumnRead;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\Structure\RealStructure;
@@ -58,6 +59,7 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        NamesOfProvidersAreMadeUp::inThisApplication();
         FulfillmentSchema::flush();
         OtoSchema::flush();
         AddressSchema::flush();

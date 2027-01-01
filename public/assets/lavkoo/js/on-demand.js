@@ -51,6 +51,7 @@
         });
         if (document.querySelector("[data-lightbox]")) needs("lightbox");
         if (document.querySelector("[class*='form-advance-']")) needs("forms");
+        if (document.querySelector("lk-later")) needs("later");
     };
     document.addEventListener("DOMContentLoaded", look);
     document.addEventListener("lk:start", look);

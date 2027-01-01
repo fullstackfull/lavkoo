@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\RecordsEveryChangeAsOneAction;
+use App\Services\Payments\Engine\Data\ContractTerms;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -45,6 +47,13 @@ class PaymentGatewayAccount extends Model
         'in_use' => 'boolean',
         'legal_entity_id' => 'integer',
         'agreed_currencies' => 'array',
+        'governed_by_assignments' => 'boolean',
+        'is_shared_outside' => 'boolean',
+        'credentials_version' => 'integer',
+        'verified_at' => 'datetime',
+        'contract_terms' => 'array',
+        'contract_starts_at' => 'datetime',
+        'contract_ends_at' => 'datetime',
     ];
 
     public function legalEntity(): BelongsTo
@@ -58,7 +67,33 @@ class PaymentGatewayAccount extends Model
      */
     public function isReplaced(): bool
     {
-        return $this->canBeKeptBesideAnother() && $this->in_use === null;
+        return $this->canBeKeptBesideAnother() && $this->in_use === null && !$this->isGovernedByAssignments();
+    }
+
+    /**
+     * It serves the markets its assignments name (App\Services\Payments\Engine), and is nobody's one account of a country. Never so before the migration
+     * that adds the column has run.
+     */
+    public function isGovernedByAssignments(): bool
+    {
+        return (bool) ($this->getAttributes()['governed_by_assignments'] ?? false);
+    }
+
+    /** What its contract names beside its money, which is in `agreed_currencies`. */
+    public function contract(): ContractTerms
+    {
+        return ContractTerms::of($this->contract_terms);
+    }
+
+    public function isUnderContractAt(DateTimeInterface $moment): bool
+    {
+        return ($this->contract_starts_at === null || $this->contract_starts_at <= $moment) && ($this->contract_ends_at === null || $this->contract_ends_at > $moment);
+    }
+
+    /** The one account its country takes new payments of this gateway through, as long as no assignment governs it. */
+    public function isTheOneOfItsCountry(): bool
+    {
+        return !$this->isReplaced() && !$this->isGovernedByAssignments();
     }
 
     /** Is there room to keep what its provider agreed to (App\Services\Payments\GatewayAgreements)? Not before the migration that adds the column has run. */

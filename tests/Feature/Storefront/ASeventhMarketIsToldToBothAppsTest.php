@@ -133,6 +133,34 @@ class ASeventhMarketIsToldToBothAppsTest extends TestCase
         $this->assertSame($this->recorded('deep-link'), $this->getJson('/api/v1/deep-link/resolve?url=' . urlencode('https://shop.test/jo/products'))->assertOk()->json());
     }
 
+    /** Two markets laid as drafts together: neither app is told of one that is a draft, and opening one does not open the other. */
+    public function test_two_drafts_are_told_one_by_one_as_each_is_opened(): void
+    {
+        config(['gcc.storefronts.lifecycle.opens_a_market' => true]);
+        $languages = DB::table('business_settings')->where('type', 'language')->value('value');
+        $this->buildTheRegisterOfMarkets();
+        DB::table('business_settings')->where('type', 'language')->update(['value' => $languages]);
+        Cache::flush();
+        LocalisedSettings::forget();
+        $alike = ['default_language' => 'ar', 'languages' => null, 'postal_code_pattern' => null];
+        $this->addMarket([...$this->egypt(), ...$alike, 'names' => ['ar' => 'مصر']]);
+        $this->addMarket([...$this->egypt(), ...$alike, 'code' => 'SY', 'country' => 'SY', 'path' => 'sy', 'currency' => 'SYP', 'name' => 'Syria', 'names' => ['ar' => 'سوريا'], 'timezone' => 'Asia/Damascus',
+            'phone' => ['country_code' => '963', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => '/^9\d{8}$/']]);
+        $told = fn (): array => array_column($this->getJson('/api/v1/storefronts')->assertOk()->json('storefronts'), 'currency', 'country');
+        $before = $told();
+        $this->assertSame([], array_intersect_key($before, ['EG' => 1, 'SY' => 1]));
+
+        foreach (['EG' => 'EGP', 'SY' => 'SYP'] as $market => $currency) {
+            $this->activateStorefrontFor($market);
+            app(MarketsAnOperatorHasOpened::class)->forget();
+            Cache::flush();
+            $before[$market] = $currency;
+            $this->assertEqualsCanonicalizing($before, $told());
+            $path = strtolower($market);
+            $this->assertSame($market, $this->getJson('/api/v1/deep-link/resolve?url=' . urlencode("https://shop.test/{$path}/products"))->assertOk()->json('storefront'));
+        }
+    }
+
     /** @return array<string, mixed> */
     private function recorded(string $name): array
     {

@@ -651,6 +651,9 @@ return [
             // The currencies that do not use two decimals (ISO 4217). The register of markets is laid over this list; a currency neither of them names is
             // written with the decimals ISO 4217 gives it, and one the standard does not know with the number typed under `decimal_point_settings`.
             'decimals' => ['KWD' => 3, 'BHD' => 3, 'OMR' => 3],
+            // The currencies whose coins nobody uses (the owner's word of 2027-01-01): an amount without a fraction is written without one, "25,000" and never
+            // "25,000.000". It is about writing alone. An amount that holds a fraction shows it, so that what is read is what is charged.
+            'written_whole' => ['IQD'],
             // Whether the customer app is told how many decimals each currency is written with, where a storefront keeps the platform's money: the default one, and
             // every one while `enabled` above is off. On, by the owner's decision 1 of 2026-12-26 (F-045): GET api/v1/config carries `currency_decimals`, the
             // decimals of every active currency by its code, and the app writes 13.99 where the website does. An older build ignores the field and reads the rest
@@ -1019,6 +1022,11 @@ return [
             // Taking a gateway off this list sends the NEW payments of every market through its platform row again. A payment already stamped keeps being
             // verified and refunded through its own account; it is only the account's own notification address that stops answering.
             'gateways' => ['paymob_accept', 'fatoorah', 'tabby', 'tamara'],
+            // Twelve more may be listed when the owner decides it, and are not as shipped: stripe, paypal, paystack, flutterwave, razor_pay, paytabs, ssl_commerz,
+            // bkash, paytm, liqpay, mercadopago and senang_pay. Each makes every call about a payment with the account it is stamped with, or makes none
+            // (App\Services\Payments\Gateways\TakesTheAccountOfAPayment). None of them gives money back from here, so there is no such call to make. Held
+            // gateway by gateway by tests/Feature/PaymentEngine/Gateways/EveryGatewayIsCalledAsTheAccountOfItsPaymentTest.php. The engine of payments
+            // needs no line here: an account that assignments govern is never looked for through this list.
             // A customer's return from a gateway proves nothing by itself. Off by default: the return is read exactly as it is today. When it is on, a
             // return settles only after the server has confirmed the payment with the gateway itself, and a return it cannot confirm settles nothing.
             'confirm_returns' => filter_var(env('GCC_PAYMENT_CONFIRM_RETURNS', false), FILTER_VALIDATE_BOOLEAN),

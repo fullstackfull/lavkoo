@@ -70,7 +70,7 @@ final class GatewayAccountWriter
             );
         }
 
-        return $stored->first(static fn (PaymentGatewayAccount $account): bool => !$account->isReplaced())
+        return $stored->first(static fn (PaymentGatewayAccount $account): bool => $account->isTheOneOfItsCountry())
             ?? new PaymentGatewayAccount($identity + ['status' => false]);
     }
 
@@ -247,7 +247,7 @@ final class GatewayAccountWriter
             return;
         }
 
-        $everyName = [...GatewayAccountSecrets::NAMES, GatewayAccountSecrets::WEBHOOK_SECRET];
+        $everyName = [...GatewayAccountSecrets::everyName(), GatewayAccountSecrets::WEBHOOK_SECRET];
 
         $this->secrets->put(account: $account, secrets: $given, clear: $ofAnotherMerchant ? array_diff($everyName, array_keys($given)) : []);
     }

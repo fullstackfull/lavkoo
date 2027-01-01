@@ -39,6 +39,24 @@ final class PaymentFollowUps
     /** What was paid for is no order -- money for a wallet, what an edited order still owes -- and carrying it out broke off. */
     public const NOT_CARRIED_OUT = 'what_was_paid_for_was_not_carried_out';
 
+    /** Another payment for the same basket or order had already been taken. */
+    public const PAID_FOR_ALREADY = 'the_same_thing_had_already_been_paid_for';
+
+    /** The money came after the order was cancelled. */
+    public const ORDER_WAS_CANCELLED = 'the_order_had_been_cancelled_before_the_money_came';
+
+    /** The money came after the goods were let go of. Nothing is sent before a person looked. */
+    public const NO_LONGER_HELD = 'the_goods_were_no_longer_held_when_the_money_came';
+
+    /** The gateway's answer could not be compared with the payment. Whether money was taken is not known. */
+    public const ANSWER_TO_BE_READ = 'the_gateway_gave_an_answer_a_person_has_to_read';
+
+    /** The money came after a person had ended the attempt. The customer may have paid another way since. */
+    public const ENDED_BY_A_PERSON = 'the_money_came_after_this_payment_was_ended_by_hand';
+
+    /** No money came. The order was cancelled, and what the customer was given to pay with could not be ended. */
+    public const STILL_OPEN_AT_THE_GATEWAY = 'the_order_was_cancelled_and_its_payment_is_still_open_at_the_gateway';
+
     /** Reasons that another attempt does not change, or must not be left to a machine. A person decides. */
     private const FINAL = [
         PaidBasketCannotBeOrderedException::PRODUCT_GONE,
@@ -47,6 +65,12 @@ final class PaymentFollowUps
         self::BASKET_NOT_KEPT,
         self::TAKEN_AND_NOT_CONFIRMED,
         self::NOT_CARRIED_OUT,
+        self::PAID_FOR_ALREADY,
+        self::ORDER_WAS_CANCELLED,
+        self::NO_LONGER_HELD,
+        self::ANSWER_TO_BE_READ,
+        self::ENDED_BY_A_PERSON,
+        self::STILL_OPEN_AT_THE_GATEWAY,
     ];
 
     /** Nobody is written to about a payment the shop has long settled with them by hand. */
@@ -82,15 +106,14 @@ final class PaymentFollowUps
             }
 
             $case = $this->rowOf(paymentId: (string) $payment['id']);
-            if ($case->state === PaymentFollowUp::CLOSED) {
-                return;
-            }
-
             $reason = match (true) {
                 is_string($why) => $why,
                 $why instanceof PaidBasketCannotBeOrderedException => $why->reason,
                 default => self::COULD_NOT_BE_WRITTEN,
             };
+            if ($case->state === PaymentFollowUp::CLOSED && !$case->wasClosedBeforeTheMoney()) {
+                return;
+            }
             $attempts = $case->build_attempts + 1;
             $isFinal = in_array($reason, self::FINAL, true);
             $case->update([
@@ -122,7 +145,7 @@ final class PaymentFollowUps
     {
         $this->quietly(function () use ($payment, $orderIds, $basket, $areNew): void {
             $known = $this->caseOf(paymentId: (string) $payment['id']);
-            if (in_array($known?->state, [PaymentFollowUp::CLOSED, PaymentFollowUp::OVER], true)) {
+            if (in_array($known?->state, [PaymentFollowUp::CLOSED, PaymentFollowUp::OVER], true) && !$known->wasClosedBeforeTheMoney()) {
                 return;
             }
 

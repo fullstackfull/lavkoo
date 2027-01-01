@@ -6,10 +6,18 @@ use App\Enums\Wallet\MarketBalanceKind;
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use App\Enums\Payments\PaymentChannel;
+use App\Services\Payments\Doors\ContextOfADoor;
+use App\Services\Payments\Doors\WaysToPayHere;
+use App\Services\Payments\Engine\Data\PaymentContext;
 use Illuminate\Http\Request;
+use App\Models\Setting;
 use App\Models\WalletTransaction;
+use Illuminate\Support\Collection;
 use App\Utils\Helpers;
 use App\Models\AddFundBonusCategories;
+use App\Services\Payments\Doors\EmailAtTheDoor;
+use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use App\Services\Wallet\DaysOfALedger;
 use App\Services\Wallet\MarketBalanceReader;
 use Brian2694\Toastr\Facades\Toastr;
@@ -17,6 +25,17 @@ use function App\Utils\payment_gateways;
 
 class UserWalletController extends Controller
 {
+
+    /** @return Collection<int, Setting>|null null while the market runs on its old settings */
+    private function waysToAddMoneyHere(): ?Collection
+    {
+        $contextHere = app(ContextOfADoor::class);
+
+        return app(WaysToPayHere::class)->of(
+            market: $contextHere->market(),
+            context: static fn (): PaymentContext => $contextHere->here(channel: PaymentChannel::WEB, amount: null, shoppingIn: session('currency_code'), goods: []),
+        )?->withoutPayingLater()->rows();
+    }
 
     public function index(Request $request): View|RedirectResponse
     {
@@ -28,7 +47,7 @@ class UserWalletController extends Controller
             $totalWalletBalance = app(MarketBalanceReader::class)->wallet(auth('customer')->user());
 
             $walletTransactionList = $this->getWalletTransactionList(request: $request, types: $transactionTypes);
-            $paymentGatewayList = payment_gateways();
+            $paymentGatewayList = $this->waysToAddMoneyHere() ?? app(MethodsThisMarketCanCollectWith::class)->keep(methods: payment_gateways());
             $addFundBonusList = $this->getAddFundBonusList();
 
             $filterCount = count((array) $request['types']) + (int)!empty($request['transaction_range']) + (int)!empty($request['filter_by']);
@@ -50,6 +69,7 @@ class UserWalletController extends Controller
                 'totalWalletBalance' => $totalWalletBalance,
                 'walletTransactionList' => $walletTransactionList,
                 'paymentGatewayList' => $paymentGatewayList,
+                'emailAsked' => app(EmailAtTheDoor::class)->asks(request: $request, gateways: $paymentGatewayList->pluck('key_name')),
                 'addFundBonusList' => $addFundBonusList,
                 'transactionTypes' => (array) $request->get('types', []),
                 'filterCount' => $filterCount,
@@ -116,8 +136,7 @@ class UserWalletController extends Controller
     public function getAddFundBonusList()
     {
         return AddFundBonusCategories::inTheMoneyInForce()->where('is_active', 1)
-            ->whereDate('start_date_time', '<=', date('Y-m-d'))
-            ->whereDate('end_date_time', '>=', date('Y-m-d'))
+            ->ofToday()
             ->get();
     }
 

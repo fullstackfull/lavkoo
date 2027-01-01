@@ -31,6 +31,9 @@ use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RefundReversalService;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
+use App\Services\Payments\Doors\RefundsAtTheDesk;
+use App\Services\Payments\Doors\ThisMoneyIsOnItsWay;
+use App\Services\Refund\GivenBack;
 use App\Services\Refund\MarkingARefundRequestPaid;
 use App\Services\Refund\PiecesOfALine;
 use App\Services\Refund\RefundAtAGlance;
@@ -38,6 +41,7 @@ use App\Services\Refund\SecondLookAtARefusal;
 use App\Services\DiscountShares\DiscountSharesOfARefund;
 use App\Services\Refund\TheCommissionOfARefund;
 use App\Services\Refund\ThePaymentsCannotGiveThisBack;
+use App\Services\Refund\WhatAnOrderGaveBack;
 use App\Services\RefundStatusService;
 use App\Services\RefundTransactionService;
 use App\Services\Settlement\AWalletSaleAtAShopsTill;
@@ -81,6 +85,7 @@ class RefundController extends BaseController
         private readonly DiscountSharesOfARefund                    $discountSharesOfARefund,
         private readonly AWalletSaleAtAShopsTill                    $walletSales,
         private readonly BnplOrderDesk                              $payLater,
+        private readonly RefundsAtTheDesk                           $throughTheEngine,
     ) {
         $this->middleware(ScopeOrdersToStaffCountries::class);
     }
@@ -195,12 +200,25 @@ class RefundController extends BaseController
             return response()->json(['error' => $waits]);
         }
 
+        $decision = GivenBack::byTheDesk(refundRequestId: $refund['id']);
+        $goesBackDigitally = $request['refund_status'] == 'refunded' && $request['payment_method'] === WhatAnOrderGaveBack::DIGITALLY_PAID;
+
         // D2-09: of an order paid later the provider gives the money back, and it is asked before anything here says that it did, outside every
         // transaction. An answer that was lost is asked for again under the same name, so pressing again sends nothing twice.
         $sentBack = $paidLater === null ? null : $this->payLater->refundWasDecided(order: $paidLater->order, refund: $refund);
         if ($sentBack !== null && !$sentBack->isDone()) {
             return response()->json(['error' => $sentBack->inWords()]);
         }
+
+        // The same of an order paid through the engine: its money goes back through the account that took it, once, and only a yes is written down.
+        $givenBack = $paidLater === null && $goesBackDigitally
+            ? $this->throughTheEngine->giveBack(what: $decision, order: $order, stored: $refund['amount'], by: auth('admin')->id())
+            : null;
+        if ($givenBack !== null && !$givenBack->isDone()) {
+            return response()->json(['error' => $givenBack->inWords()]);
+        }
+
+        $isOnItsWay = $this->throughTheEngine->isOnItsWay(what: $decision, order: $order);
 
         // RF-01 and RF-11: one transaction, and the claim inside it decides who pays. The read of the status above is not a claim -- two
         // requests that arrive together both pass it and both pay -- so the move to `refunded` is made here, conditionally, and everything
@@ -215,9 +233,13 @@ class RefundController extends BaseController
         // be written may STOP the refund is the operator's choice and nothing else about this changes with it: `performMoneyAction()`.
         $decide = fn (): bool => DB::transaction(function () use (
             $request, $refund, $order, $orderDetails, $loyaltyPoint, $refundStatusService, $refundTransactionService, $markingPaid,
+            $isOnItsWay, $goesBackDigitally,
         ): bool {
             if (!$markingPaid->mayDecide(status: $request['refund_status'], refundId: $refund['id'], orderId: $refund['order_id'])) {
                 return false;
+            }
+            if (!$goesBackDigitally && $request['refund_status'] !== 'approved' && $isOnItsWay()) {
+                throw new ThisMoneyIsOnItsWay();
             }
 
             $refundStatusService->takeOutOfThePayments(request: $request, order: $order, refund: $refund);
@@ -246,6 +268,8 @@ class RefundController extends BaseController
             $paid = $this->sensitive->performMoneyAction($decide);
         } catch (OrderPaidBackByItsCancellationException) {
             return response()->json(['error' => translate('the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again')]);
+        } catch (ThisMoneyIsOnItsWay) {
+            return response()->json(['error' => translate('this_money_already_goes_back_through_the_gateway_so_no_other_way_can_be_chosen')]);
         } catch (ThePaymentsCannotGiveThisBack $refusal) {
             return response()->json(['error' => $refusal->getMessage()]);
         } catch (WalletCreditRefused) {

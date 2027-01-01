@@ -4,3 +4,4 @@
         <span class="lk-price__saving">{{ translate('you_save') }} <bdi dir="ltr">{{ getProductPriceByType(product: $product, type: 'discount', result: 'string') }}</bdi></span>
     @endif
 </x-lk.price>
+@include('web-views.partials.pay-plans._under', ['place' => 'product', 'ask' => route('pay-plans.product', ['product' => $product->id])])

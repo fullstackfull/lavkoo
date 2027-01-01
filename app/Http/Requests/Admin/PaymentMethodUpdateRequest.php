@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\GlobalConstant;
+use App\Http\Controllers\Payment_Methods\PaymeraController;
 use App\Models\Setting;
 use App\Services\Payments\PaymentGatewayCatalog;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -138,7 +140,9 @@ class PaymentMethodUpdateRequest extends FormRequest
                 'public_key' => 'required',
                 'secret_key' => 'required',
                 'integration_id' => 'required',
-                'hmac' => 'required'
+                'hmac' => 'required',
+                // Asked for by Paymob's questions about a transaction. Left empty it stays what it is, because the form never shows the saved one.
+                'api_key' => [Rule::excludeIf(blank($this['api_key'])), 'string', 'max:2048'],
             ];
         } elseif ($this['gateway'] == 'mercadopago') {
             if (!isset($this['supported_country']) || $this['supported_country'] == '') {
@@ -331,6 +335,11 @@ elseif ($this['gateway'] == 'paymera') {
                     Rule::excludeIf(blank($this['terminal_currency'])),
                     Rule::in(array_keys(app(PaymentGatewayCatalog::class)->declaredCurrencies()['paymera'])),
                 ],
+                PaymeraController::WHOLE_AMOUNTS_ONLY => [Rule::excludeIf(blank($this[PaymeraController::WHOLE_AMOUNTS_ONLY])), Rule::in(['1'])],
+            ];
+        } elseif (in_array($this['gateway'], PaymentGatewayCatalog::ONLY_THROUGH_THE_ENGINE, true)) {
+            $additionalDataRules = [
+                'status' => [static fn (string $attribute, mixed $value, Closure $fail) => $fail(translate('this_gateway_is_set_up_with_an_account_of_a_company_and_not_here'))],
             ];
         }
 

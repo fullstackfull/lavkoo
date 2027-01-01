@@ -53,6 +53,8 @@ use App\Services\Identity\ANewPassword;
 use App\Services\Identity\ProofBeforeAWeightyChange;
 use App\Services\Orders\LinkOfAnOrder;
 use App\Services\Orders\OrderHistory;
+use App\Services\Payments\Doors\StartAtTheDoor;
+use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
@@ -66,6 +68,7 @@ use Illuminate\Support\Str;
 use Modules\Auction\app\Services\AuctionAccountDeletionGuardService;
 use function App\Utils\payment_gateways;
 use App\Services\Storefront\StorefrontCurrency;
+use Illuminate\Support\Collection;
 
 class UserProfileController extends Controller
 {
@@ -370,7 +373,7 @@ class UserProfileController extends Controller
     public function account_order(Request $request)
     {
         $order_by = $request->order_by ?? 'desc';
-        $paymentGatewayList = payment_gateways();
+        $paymentGatewayList = $this->gatewaysOfTheMarket();
         $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
@@ -390,8 +393,12 @@ class UserProfileController extends Controller
         // Empty while storefronts are off and while the customer has bought in one market only, which is what leaves the page as it is today.
         $marketsToOffer = $this->orderMarketReading->marketsOfCustomer(customerId: auth('customer')->id());
 
+        // What is paid outside the shop is no order before the money came, and this is where somebody looks for it.
+        $openPayment = app(StartAtTheDoor::class)->newestOpenPaymentOf(request: $request);
+
         return view(VIEW_FILE_NAMES['account_orders'], compact(
             'orders',
+            'openPayment',
             'orderOnItsWay',
             'order_by',
             'paymentGatewayList',
@@ -415,14 +422,14 @@ class UserProfileController extends Controller
         if ($order) {
             $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
             $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
-            $paymentGatewayList = payment_gateways();
+            $paymentGatewayList = $this->gatewaysOfTheMarket();
             $isPhysicalProduct = $order->details()->whereHas('product', fn($q) => $q->where('product_type', 'physical'))->exists();;
             $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
 
             if ($cashOnDeliveryStatus && $cashOnDeliveryStatus['status'] && $isPhysicalProduct) {
                 $availablePaymentMethod = ['cash_on_delivery'];
             }
-            if (getWebConfig(name: 'digital_payment') && !$this->storefrontPaymentMethods->isSwitchedOff(method: StorefrontPaymentMethods::DIGITAL_PAYMENT) && count(payment_gateways()) > 0) {
+            if (getWebConfig(name: 'digital_payment') && !$this->storefrontPaymentMethods->isSwitchedOff(method: StorefrontPaymentMethods::DIGITAL_PAYMENT) && count($paymentGatewayList) > 0) {
                 $availablePaymentMethod = ['payment_gateways'];
             }
             if ($offlinePaymentStatus && $offlinePaymentStatus['status'] == 1 && count($offlinePaymentMethods) > 0) {
@@ -466,7 +473,7 @@ class UserProfileController extends Controller
 
     public function account_order_details_seller_info(Request $request)
     {
-        $paymentGatewayList = payment_gateways();
+        $paymentGatewayList = $this->gatewaysOfTheMarket();
         $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
@@ -499,7 +506,7 @@ class UserProfileController extends Controller
 
     public function account_order_details_delivery_man_info(Request $request)
     {
-        $paymentGatewayList = payment_gateways();
+        $paymentGatewayList = $this->gatewaysOfTheMarket();
         $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
@@ -531,7 +538,7 @@ class UserProfileController extends Controller
 
     public function getAccountOrderDetailsReviewsView(Request $request): View|RedirectResponse
     {
-        $paymentGatewayList = payment_gateways();
+        $paymentGatewayList = $this->gatewaysOfTheMarket();
         $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
@@ -733,7 +740,7 @@ class UserProfileController extends Controller
     public function track_order_wise_result(Request $request)
     {
         if (auth('customer')->check()) {
-            $paymentGatewayList = payment_gateways();
+            $paymentGatewayList = $this->gatewaysOfTheMarket();
             $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
             $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
             $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
@@ -1104,5 +1111,11 @@ class UserProfileController extends Controller
 
         Toastr::success(translate('product_restock_request_removed_successfully'));
         return redirect()->route('user-restock-requests');
+    }
+
+    /** @return Collection<int, object> the gateways the shop has switched on that the market of this page can collect with */
+    private function gatewaysOfTheMarket(): Collection
+    {
+        return app(MethodsThisMarketCanCollectWith::class)->keep(methods: payment_gateways());
     }
 }

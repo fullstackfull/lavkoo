@@ -17,6 +17,10 @@ function sayWhatIsPaid() {
     const way = chosenWayToPay();
     waysToPay.querySelectorAll(".lk-way").forEach((plate) => plate.classList.toggle("is-chosen", !!way && plate.contains(way)));
     if (!way) return;
+    const together = way.closest("details");
+    if (together) together.open = true;
+    emailFor(way);
+    plansOf(way);
     const [before, after] = way.dataset.lkDo.split(":amount"), sum = document.querySelector("[data-lk-sums] [data-lk-sum=total]");
     document.querySelectorAll("[data-lk-say-what]").forEach((button) => {
         const words = document.createElement("span");
@@ -25,6 +29,41 @@ function sayWhatIsPaid() {
         button.replaceChildren(words);
     });
 }
+
+/** The field of the e-mail address where the chosen way needs one; null where none is asked for. Beside a way that does not need it, it is put away. */
+function emailFor(way) {
+    const asked = document.querySelector("[data-lk-email]"), field = asked?.querySelector("input");
+    if (!field) return null;
+    const isNeeded = asked.dataset.lkEmail === "*" || asked.dataset.lkEmail.split(" ").includes(way.id);
+    asked.hidden = !isNeeded;
+    return isNeeded ? field : null;
+}
+
+/** Asks once for the plans of a way that is paid in parts and unfolds them under it. Where there are none, or nobody answers, the customer finds them on the page of the provider. */
+function plansOf(way) {
+    const place = way.form?.querySelector("[data-lk-plans]");
+    if (!place || place.lkAsked) return place?.lkAsked || null;
+    place.hidden = false;
+    place.lkIsAsking = true;
+    place.lkAsked = fetch(place.dataset.lkPlans, { method: "POST", body: new FormData(way.form), signal: AbortSignal.timeout?.(10000), credentials: "same-origin", headers: { "X-Requested-With": "XMLHttpRequest" } })
+        .then((answer) => { if (!answer.ok) throw new Error(answer.status); return answer.status === 204 ? "" : answer.text(); })
+        .then((plans) => { place.innerHTML = plans; place.hidden = !plans; if (plans) sayWhichPlanWasLookedAt(way, place); })
+        .catch(() => { place.hidden = true; })
+        .finally(() => { place.lkIsAsking = false; });
+    return place.lkAsked;
+}
+
+/* The plan that was looked at beside the price is named, never chosen. Where none asks the same money any more, that is said. */
+function sayWhichPlanWasLookedAt(way, place) {
+    try {
+        const promise = sessionStorage.getItem("lk.payLater") === way.id && sessionStorage.getItem("lk.payLater.plan");
+        if (!promise) return;
+        const same = [...place.querySelectorAll("[data-lk-promise]")].find((plan) => plan.dataset.lkPromise === promise);
+        same ? same.querySelector(".lk-choice__said")?.append(seenBefore(place.querySelector("[data-lk-seen-before]"))) : place.querySelector("[data-lk-plan-is-another]").hidden = false;
+    } catch { /* A browser that keeps nothing says nothing. */ }
+}
+
+const seenBefore = (saidBy) => Object.assign(document.createElement("small"), { className: "lk-way__seen", textContent: saidBy.dataset.lkSeenBefore });
 
 /** An order says which legal texts were accepted only once the box beside them is ticked, whichever way it is paid. */
 function areTheTermsAccepted() {
@@ -56,7 +95,45 @@ if (waysToPay) {
     $("#pay_offline_form").on("submit", (event) => { if (!event.originalEvent?.submitter) return; event.preventDefault(); checkoutFromPayment(); });
     window.addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });
     areTheTermsAccepted();
+    keepTheChoice();
     sayWhatIsPaid();
+    sayWhatWasLookedAt();
+}
+
+/* A way whose mark the customer pressed under a price is named as the one they looked at. It is not chosen for them and is never sent. */
+function sayWhatWasLookedAt() {
+    try {
+        const key = sessionStorage.getItem("lk.payLater"), way = key && document.getElementById(key);
+        if (!way || !way.matches("[data-lk-way]") || way.disabled || !waysToPay.dataset?.lkSeenBefore) return;
+        way.closest(".lk-way").querySelector(".lk-way__said")?.append(seenBefore(waysToPay));
+    } catch { /* A browser that keeps nothing says nothing. */ }
+}
+
+/* What the customer chose stands when the page is drawn anew, as long as it is still offered in this shop and this money. A page that names neither keeps nothing. */
+function keepTheChoice() {
+    const here = waysToPay.dataset?.lkPaysIn;
+    if (!here) return;
+    const place = "lk-way-to-pay:" + here;
+    try {
+        const before = sessionStorage.getItem(place), way = before && document.getElementById(before);
+        if (way && way.matches("[data-lk-way]") && !way.disabled) waysToPay.querySelectorAll("[data-lk-way]").forEach((one) => { one.checked = one === way; });
+        waysToPay.addEventListener("change", (event) => { if (event.target.matches("[data-lk-way]")) sessionStorage.setItem(place, event.target.id); });
+    } catch { /* A browser that keeps nothing shows what the shop chose. */ }
+}
+
+/* A payment that is still undecided: the shop is asked again, ever more seldom, and the page moves on only when the answer is known. */
+const paymentThatWaits = document.querySelector("[data-lk-pay-waits]");
+
+if (paymentThatWaits) {
+    const pauses = [4, 6, 10, 15, 20, 30, 30, 60, 60, 60, 60, 60];
+    const askAgain = () => {
+        const pause = pauses.shift();
+        if (pause) setTimeout(() => fetch(paymentThatWaits.dataset.lkPayWaits, { headers: { Accept: "application/json" }, cache: "no-store" })
+            .then((answer) => (answer.ok ? answer.json() : { state: "waiting" }))
+            .then(({ state }) => (state === "paid" || state === "not_paid" ? location.replace(paymentThatWaits.dataset.lkPayThen) : askAgain()))
+            .catch(askAgain), pause * 1000);
+    };
+    askAgain();
 }
 
 function checkoutFromPayment(button) {
@@ -71,7 +148,18 @@ function checkoutFromPayment(button) {
         box?.focus();
         return toastr.error(inTheirWords("Agree to the terms first."));
     }
+    // Whoever is quicker than the lender waits for its plans, and sends nothing in between.
+    if (form.querySelector("[data-lk-plans]")?.lkIsAsking) {
+        window.lk?.waits(button, true);
+        return plansOf(way).then(() => { window.lk?.waits(button, false); if (chosenWayToPay() === way) checkoutFromPayment(button); });
+    }
     if (!form.reportValidity()) return;
+    const email = emailFor(way);
+    if (email) {
+        if (!email.reportValidity()) return;
+        form.querySelector(`input[name="${email.name}"]`)?.remove();
+        form.append(Object.assign(document.createElement("input"), { type: "hidden", name: email.name, value: email.value.trim() }));
+    }
     window.lk?.waits(button, true);
     $(".action-checkout-function").attr("disabled", true);
     HTMLFormElement.prototype.submit.call(form);

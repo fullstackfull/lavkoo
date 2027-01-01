@@ -512,6 +512,10 @@ enum GlobalConstant
         ['key' => 'payfast', 'value' => 'Pay Fast'],
         ['key' => 'worldpay', 'value' => 'World Pay'],
         ['key' => 'sixcash', 'value' => 'Six Cash'],
+        ['key' => 'ziina', 'value' => 'Ziina'],
+        ['key' => 'deema', 'value' => 'deema'],
+        ['key' => 'madfu', 'value' => 'Madfu'],
+        ['key' => 'taly', 'value' => 'Taly'],
     ];
 
     //currencies
@@ -1133,6 +1137,7 @@ enum GlobalConstant
         // every gateway list and in historical payment_requests rows — so no second card appears and no
         // old record becomes unresolvable. The customer-facing title lives in additional_data.
         'fatoorah',
+        'ziina',
     ];
 
     /**

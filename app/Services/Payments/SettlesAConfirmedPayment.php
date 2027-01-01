@@ -3,6 +3,7 @@
 namespace App\Services\Payments;
 
 use App\Models\PaymentRequest;
+use App\Services\Payments\Engine\Attempts\CollectedMoney;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\DB;
 
@@ -29,7 +30,7 @@ use Illuminate\Support\Facades\DB;
 #[Singleton]
 final class SettlesAConfirmedPayment
 {
-    public function __construct(private readonly GatewayConfirmations $confirmations)
+    public function __construct(private readonly GatewayConfirmations $confirmations, private readonly CollectedMoney $collected)
     {
     }
 
@@ -55,15 +56,31 @@ final class SettlesAConfirmedPayment
         }
 
         return DB::transaction(function () use ($gateway, $payment, $reference): ?PaymentRequest {
-            if (!$this->confirmations->hold(gateway: $gateway, reference: $reference, paymentId: $payment->id)) {
-                return null;
-            }
+            $settled = $this->take(gateway: $gateway, paymentId: (string) $payment->id, reference: $reference);
 
-            $settled = PaymentRequest::query()
-                ->where(['id' => $payment->id, 'is_paid' => 0])
-                ->update(['payment_method' => $gateway, 'is_paid' => 1, 'transaction_id' => $reference]);
-
-            return $settled === 1 ? $payment->refresh() : null;
+            return $settled !== null && $this->collected->mayBeCarriedOut(payment: $settled, reference: $reference) ? $settled : null;
         });
+    }
+
+    /**
+     * The same three writes for an answer that was compared with the frozen route of its attempt already, unit by unit
+     * (App\Services\Payments\Engine\Attempts\AttemptRegister). Inside the caller's transaction, which holds the attempt.
+     */
+    public function settleWhatWasProved(string $gateway, string $paymentId, string $reference, string $environment, string $merchant): ?PaymentRequest
+    {
+        return $this->take(gateway: $gateway, paymentId: $paymentId, reference: $reference, environment: $environment, merchant: $merchant);
+    }
+
+    private function take(string $gateway, string $paymentId, string $reference, string $environment = '', string $merchant = ''): ?PaymentRequest
+    {
+        if (!$this->confirmations->hold(gateway: $gateway, reference: $reference, paymentId: $paymentId, environment: $environment, merchant: $merchant)) {
+            return null;
+        }
+        $isShared = $merchant !== '' && $this->confirmations->isHeldByAnotherMerchantToo(gateway: $gateway, reference: $reference, paymentId: $paymentId);
+        $settled = PaymentRequest::query()
+            ->where(['id' => $paymentId, 'is_paid' => 0])
+            ->update(['payment_method' => $gateway, 'is_paid' => 1, 'transaction_id' => NumberOfASettledPayment::for(reference: $reference, paymentId: $paymentId, isShared: $isShared)]);
+
+        return $settled === 1 ? PaymentRequest::query()->find($paymentId) : null;
     }
 }

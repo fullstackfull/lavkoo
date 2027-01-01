@@ -15,6 +15,7 @@ use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Staff\AdminStepUp;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 
 /**
@@ -37,7 +38,7 @@ final class PanelChange
         'role_change' => ['name', 'modules', 'role_id', 'status', 'email'],
         'credential_change' => [
             'gateway', 'mode', 'status', 'channel', 'name', 'country', 'active', 'driver', AccountOfThePage::FIELD, 'environment', 'label', 'company', 'merchant',
-            'currency', 'confirmed_by', 'confirmed_on', 'reference', 'minimum_amount', 'maximum_amount',
+            'currency', 'confirmed_by', 'confirmed_on', 'reference', 'minimum_amount', 'maximum_amount', self::CONTRACT,
         ],
         'store_switch' => [
             'maintenance_mode', 'all_system', 'user_app', 'user_website', 'vendor_app', 'deliveryman_app', 'vendor_panel', 'maintenance_duration',
@@ -53,6 +54,9 @@ final class PanelChange
             'is_active', 'starts_at', 'ends_at',
         ],
     ];
+
+    /** What a merchant's contract says, sent as a form within the form. The person who decides reads every line of it. */
+    private const CONTRACT = 'contract';
 
     /** The screens that are one switch, and the field it is: a switch that is off sends nothing, and "off" is what the approver has to read. */
     private const SWITCHES = [
@@ -222,7 +226,21 @@ final class PanelChange
     /** @return array<string, mixed> everything the request carries that is the change */
     private function sent(Request $request, GuardedAction $action): array
     {
-        return $this->withoutDatesTheirLengthSays(sent: $request->except($this->notTheChange(action: $action)));
+        return $this->withTheContractInWords(sent: $this->withoutDatesTheirLengthSays(sent: $request->except($this->notTheChange(action: $action))));
+    }
+
+    /**
+     * @param array<string, mixed> $sent
+     * @return array<string, mixed>
+     */
+    private function withTheContractInWords(array $sent): array
+    {
+        if (!is_array($sent[self::CONTRACT] ?? null)) {
+            return $sent;
+        }
+        $lines = array_filter(Arr::dot($sent[self::CONTRACT]), static fn (mixed $value): bool => is_scalar($value) && $value !== '');
+
+        return [...$sent, self::CONTRACT => implode("\n", array_map(static fn (string $name, mixed $value): string => "{$name}: {$value}", array_keys($lines), $lines))];
     }
 
     /** @return list<string> */

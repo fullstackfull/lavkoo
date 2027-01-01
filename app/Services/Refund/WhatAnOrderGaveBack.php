@@ -3,6 +3,7 @@
 namespace App\Services\Refund;
 
 use App\Enums\Bnpl\Operation;
+use App\Enums\Payments\RefundState;
 use App\Models\BnplAttemptOperation;
 use App\Models\MyFatoorahRefund;
 use App\Services\Money\DecimalAmount;
@@ -127,7 +128,9 @@ final class WhatAnOrderGaveBack
      */
     public static function sentThroughAGateway(array $paymentIds): Collection
     {
-        return $paymentIds === [] ? collect() : self::sentThroughMyFatoorah($paymentIds)->concat(self::sentForAPromiseToPayLater($paymentIds));
+        return $paymentIds === [] ? collect() : self::sentThroughMyFatoorah($paymentIds)
+            ->concat(self::sentForAPromiseToPayLater($paymentIds))
+            ->concat(self::sentOutOfAnAttempt($paymentIds));
     }
 
     /** @param list<string> $paymentIds */
@@ -146,6 +149,25 @@ final class WhatAnOrderGaveBack
                 'myfatoorah_refunds.amount',
                 'myfatoorah_refunds.order_id',
                 'myfatoorah_refunds.refund_request_id',
+            ]);
+    }
+
+    /** @param list<string> $paymentIds */
+    private static function sentOutOfAnAttempt(array $paymentIds): Collection
+    {
+        if (!Schema::hasTable('payment_attempt_refunds')) {
+            return collect();
+        }
+
+        return DB::table('payment_attempt_refunds')
+            ->join('payment_attempts', 'payment_attempts.id', '=', 'payment_attempt_refunds.attempt_id')
+            ->whereIn('payment_attempts.payment_request_id', $paymentIds)
+            ->whereNotIn('payment_attempt_refunds.state', [RefundState::REFUSED->value, RefundState::CLAIMED->value])
+            ->get([
+                'payment_attempts.payment_request_id as payment_id',
+                'payment_attempt_refunds.amount',
+                'payment_attempt_refunds.order_id',
+                'payment_attempt_refunds.refund_request_id',
             ]);
     }
 

@@ -6,6 +6,7 @@ use App\Models\PaymentGatewayAccount;
 use App\Services\MyFatoorah\GatewayConfigRepository;
 use App\Services\Payments\Bnpl\Providers\TabbyProvider;
 use App\Services\Payments\Bnpl\Providers\TamaraProvider;
+use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 
@@ -31,7 +32,31 @@ use Illuminate\Support\Facades\Crypt;
 final class GatewayAccountSecrets
 {
     /** The credential names a gateway account may hold. A name not listed is not stored, so a stray form field cannot become a credential. */
-    public const NAMES = ['api_key', 'secret_key', 'public_key', 'hmac', 'integration_id', 'merchant_id'];
+    public const NAMES = [
+        ...self::NEEDED_WHERE_NOBODY_SAID,
+        'api_secret', 'published_key', 'client_secret', 'access_token', 'private_key', 'server_key', 'hash', 'store_password', 'merchant_key', 'app_key',
+        'app_secret', 'token', 'secure_key', 'app_code', 'authorization', 'api_password', 'payment_api_key',
+        'refund_secret_key',
+    ];
+
+    /** What a gateway is asked for until somebody writes down what it does need. */
+    private const NEEDED_WHERE_NOBODY_SAID = ['api_key', 'secret_key', 'public_key', 'hmac', 'integration_id', 'merchant_id'];
+
+    /**
+     * What an account is called with beside its credentials: the name or the number the provider knows it by, its country, its host. It is stored encrypted as they
+     * are, and is not a word the trail of changes hides wherever it stands. `password` is here because that trail leaves it out whole.
+     */
+    public const DETAILS = [
+        'password', 'client_id', 'store_id', 'username', 'profile_id', 'base_url', 'supported_country', 'merchant_website_link', 'merchant_email',
+        'terminal_id', 'terminal_currency', 'terminal_unit', 'unit_proof', 'platform', 'serial', 'api_url', 'currency_fractional', 'account_id',
+        'integration_id_wallet', 'integration_id_apple_pay', 'integration_id_google_pay',
+        'integration_id_kiosk', 'integration_id_bank_instalments', 'integration_id_valu', 'integration_id_souhoola', 'integration_id_forsa',
+        'integration_id_aman', 'integration_id_contact', 'integration_id_mogo', 'integration_id_tru', 'integration_id_sympl',
+        'integration_id_seven', 'integration_id_klivvr', 'integration_id_halan', 'integration_id_premium', 'integration_id_mylo',
+        'merchant_code', 'app_id', 'number_valid_minutes', 'signature_header', 'platform_type_id', 'number_of_payments',
+        'instapay_validity', 'instapay_qr_at', 'lender_names',
+        'refundable_for',
+    ];
 
     /**
      * What a payment is started and proved with, per gateway. A payment stamped with an account is taken with the account's own credentials and with no
@@ -45,6 +70,37 @@ final class GatewayAccountSecrets
         'fatoorah' => ['api_key'],
         TabbyProvider::GATEWAY => ['secret_key', 'merchant_id'],
         TamaraProvider::GATEWAY => ['api_key'],
+        'stripe' => ['api_key', 'published_key'],
+        'paypal' => ['client_secret'],
+        'paystack' => ['secret_key'],
+        'flutterwave' => ['secret_key'],
+        'razor_pay' => ['api_key', 'api_secret'],
+        'paytabs' => ['server_key'],
+        'ssl_commerz' => ['store_password'],
+        'bkash' => ['app_key', 'app_secret'],
+        'paytm' => ['merchant_key', 'merchant_id'],
+        'liqpay' => ['public_key', 'private_key'],
+        'mercadopago' => ['access_token', 'public_key'],
+        'senang_pay' => ['secret_key', 'merchant_id'],
+    ];
+
+    /** Those of {@see DETAILS} a gateway cannot be called without. */
+    public const DETAILS_NEEDED = [
+        'paypal' => ['client_id'],
+        'paytabs' => ['profile_id', 'base_url'],
+        'ssl_commerz' => ['store_id'],
+        'bkash' => ['username', 'password'],
+        'paytm' => ['merchant_website_link'],
+        // MercadoPago is told a figure and no currency, and takes it in that of the account's country.
+        'mercadopago' => ['supported_country'],
+    ];
+
+    /** What a gateway has a field for and does without. */
+    public const OPTIONAL = [
+        // Only the questions about a payment that is already made are asked with it, by PaymobTransactionInquiry.
+        'paymob_accept' => ['api_key'],
+        'paystack' => ['public_key', 'merchant_email'],
+        'flutterwave' => ['public_key', 'hash'],
     ];
 
     /** The webhook signing secret, which lives in its own column because a webhook address resolves it without reading the credentials. */
@@ -59,7 +115,7 @@ final class GatewayAccountSecrets
      */
     public static function neededToTakePayments(string $gateway): array
     {
-        $needed = self::NEEDED_FOR_A_PAYMENT[$gateway] ?? self::NAMES;
+        $needed = self::neededForAPayment(gateway: $gateway);
         $isToldWithASignature = match ($gateway) {
             GatewayConfigRepository::KEY => (bool) config('myfatoorah.webhook.require_signature', true),
             TabbyProvider::GATEWAY, TamaraProvider::GATEWAY => true,
@@ -67,6 +123,36 @@ final class GatewayAccountSecrets
         };
 
         return $isToldWithASignature ? [...$needed, self::WEBHOOK_SECRET] : $needed;
+    }
+
+    /** @return list<string> the gateways somebody wrote down the fields of */
+    public static function gatewaysWithFieldsOfTheirOwn(): array
+    {
+        return array_keys(self::NEEDED_FOR_A_PAYMENT);
+    }
+
+    /** @return list<string> what every call about a payment of this gateway is made with */
+    public static function neededForAPayment(string $gateway): array
+    {
+        return [...(self::NEEDED_FOR_A_PAYMENT[$gateway] ?? self::NEEDED_WHERE_NOBODY_SAID), ...(self::DETAILS_NEEDED[$gateway] ?? [])];
+    }
+
+    /** @return list<string> every name this gateway has a use for, the ones it does without last */
+    public static function fieldsOf(string $gateway): array
+    {
+        return [...self::neededForAPayment(gateway: $gateway), ...(self::OPTIONAL[$gateway] ?? [])];
+    }
+
+    /** A detail is taken only by a gateway that has a use for it, so a stray field of a form is stored nowhere. */
+    private static function isAskedOf(string $gateway, string $name): bool
+    {
+        return in_array($name, self::NAMES, true) || (in_array($name, self::DETAILS, true) && in_array($name, self::fieldsOf(gateway: $gateway), true));
+    }
+
+    /** @return list<string> every name something may be stored under beside the signing secret */
+    public static function everyName(): array
+    {
+        return [...self::NAMES, ...self::DETAILS];
     }
 
     /**
@@ -78,7 +164,7 @@ final class GatewayAccountSecrets
      */
     public function read(PaymentGatewayAccount $account, string $name): ?string
     {
-        if (!in_array($name, self::NAMES, true)) {
+        if (!in_array($name, $this->namesOf(account: $account), true)) {
             return null;
         }
 
@@ -110,7 +196,7 @@ final class GatewayAccountSecrets
     {
         $held = [];
 
-        foreach (self::NAMES as $name) {
+        foreach ($this->namesOf(account: $account) as $name) {
             if ($this->has(account: $account, name: $name)) {
                 $held[] = $name;
             }
@@ -163,9 +249,10 @@ final class GatewayAccountSecrets
     public function put(PaymentGatewayAccount $account, array $secrets, array $clear = []): void
     {
         $blob = $this->blob(account: $account);
+        $names = $this->namesOf(account: $account);
 
         foreach ($secrets as $name => $value) {
-            if (in_array($name, self::NAMES, true) && is_string($value) && trim($value) !== '') {
+            if (in_array($name, $names, true) && is_string($value) && trim($value) !== '') {
                 $blob[$name] = Crypt::encryptString(trim($value));
             }
         }
@@ -189,6 +276,24 @@ final class GatewayAccountSecrets
         }
 
         $account->save();
+    }
+
+    /**
+     * The names an account may hold: those above, and for one that assignments govern also the fields its gateway describes
+     * (App\Services\Payments\Engine\Data\GatewayDescription).
+     *
+     * @return list<string>
+     */
+    public function namesOf(PaymentGatewayAccount $account): array
+    {
+        $gateway = (string) $account->gateway;
+        $asked = array_values(array_filter(self::everyName(), static fn (string $name): bool => self::isAskedOf(gateway: $gateway, name: $name)));
+        if (!$account->isGovernedByAssignments()) {
+            return $asked;
+        }
+        $described = array_column(app(PaymentConnectors::class)->describe($gateway)?->fields ?? [], 'name');
+
+        return array_values(array_diff(array_unique([...$asked, ...$described]), [self::WEBHOOK_SECRET]));
     }
 
     /** @return array<string, string> ciphertext by name, the webhook secret's included */

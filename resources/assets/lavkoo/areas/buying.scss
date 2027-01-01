@@ -102,13 +102,26 @@ body.lk .lk-way { position: relative; border: 1px solid var(--lk-hair); border-r
   &.is-chosen .lk-way__sign:not(:has(img)) { background: var(--lk-primary); color: var(--lk-on-primary, #fff); }
   .lk-way__sign::after { content: none; }
   &__said { display: grid; gap: 2px; min-width: 0; line-height: 1.6; b { font-size: calc(17px * var(--lk-scale, 1)); } span { color: var(--lk-second-ink); font-size: calc(14.5px * var(--lk-scale, 1)); } }
+  &__seen { width: fit-content; margin-top: 4px; padding: 1px 10px; border-radius: 999px; background: var(--lk-fill-strong); color: var(--lk-text); font-size: calc(13px * var(--lk-scale, 1)); }
   &__mark { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--lk-muted-text); border-radius: 50%; color: transparent; transition: background .2s, border-color .2s; svg { width: 15px; height: 15px; } }
   &.is-chosen .lk-way__mark { border-color: var(--lk-primary); background: var(--lk-primary); color: var(--lk-on-primary, #fff); }
   &__needs { margin: 0 18px; padding: 12px 0 14px; border-top: 1px dashed var(--lk-hair); } &:not(.is-chosen) .lk-way__needs { display: none; } &.is-chosen .lk-way__needs { animation: lk-way-unfolds .35s ease both; }
+  .lk-way__needs[hidden] { display: none; }
   &__more { display: inline-flex; align-items: center; min-height: 44px; color: var(--lk-text); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; } #bring_change_amount { padding-top: 6px; .lk-field { max-width: 320px; } }
   &__short { margin: -4px 18px 16px; padding-inline-start: 68px; color: var(--lk-error); font-size: calc(14.5px * var(--lk-scale, 1)); }
   &__sums { display: grid; gap: 8px; div { display: flex; justify-content: space-between; gap: 16px; } dt { font-weight: 400; color: var(--lk-second-ink); } dd { margin: 0; font-weight: 600; white-space: nowrap; } }
   &__kinds { display: flex; flex-wrap: wrap; gap: 8px; &:has(> :only-child) { display: none; } } }
+// The plans of a way that is paid in parts.
+body.lk .lk-plans { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0;
+  legend { float: none; width: auto; margin: 0 0 10px; padding: 0; color: var(--lk-text); font-size: calc(16px * var(--lk-scale, 1)); font-weight: 700; }
+  .lk-choice { margin: 0; } a { display: inline-flex; align-items: center; width: fit-content; min-height: 44px; color: var(--lk-text); text-decoration: underline; text-underline-offset: 4px; }
+  &__another { margin: 0; font-size: calc(14.5px * var(--lk-scale, 1)); line-height: 1.6; &[hidden] { display: none; } } }
+// The wallets stand together under one heading, each of them a plate like the others.
+body.lk .lk-wallets { border: 1px solid var(--lk-hair); border-radius: 24px; background: var(--lk-surface);
+  > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 24px; cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } > .lk-icon { transition: transform .2s; } }
+  &[open] > summary > .lk-icon { transform: rotate(180deg); } &__signs { display: flex; gap: 6px; img { width: 28px; height: 28px; object-fit: contain; border-radius: 8px; background: #fff; } }
+  &__all { display: grid; gap: 10px; padding: 0 12px 12px; } .lk-way__sign { display: grid; place-items: center; width: 52px; height: 62px; border-radius: 26px 26px 12px 12px; background: var(--lk-fill-strong); } > summary .lk-way__said { display: grid; gap: 2px; min-width: 0; line-height: 1.6; b { font-size: calc(17px * var(--lk-scale, 1)); } span { color: var(--lk-second-ink); font-size: calc(14.5px * var(--lk-scale, 1)); } } }
+@media (prefers-reduced-motion: reduce) { body.lk .lk-wallets > summary > .lk-icon { transition: none; } }
 @keyframes lk-way-unfolds { from { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { body.lk .lk-way.is-chosen .lk-way__needs { animation: none; } }
 body.lk .lk-by-hand { display: grid; gap: 16px; &__where { display: grid; margin: 0; padding: 4px 18px; border-radius: 18px; background: var(--lk-fill-strong); div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 50px; & + div { border-top: 1px solid var(--lk-hair); } } dt { font-weight: 400; color: var(--lk-second-ink); } dd { display: flex; align-items: center; gap: 4px; margin: 0; font-weight: 600; overflow-wrap: anywhere; } .is-sum dd { white-space: nowrap; } }
@@ -124,6 +137,7 @@ body.lk .lk-choice.is-missing .lk-choice__mark { border-color: var(--lk-error); 
 body.lk .lk-buys-end { display: grid; justify-items: center; padding-block: clamp(28px, 6vw, 72px); }
 body.lk .lk-placed { display: grid; justify-items: center; gap: 14px; width: 100%; max-width: 520px; text-align: center;
   &__title { margin: 4px 0 0; font-size: calc(clamp(24px, 4vw, 32px) * var(--lk-scale, 1)); line-height: 1.4; } &__text { max-width: 44ch; margin: 0; color: var(--lk-second-ink); line-height: 1.8; }
+  &__sums { display: grid; gap: 8px; width: 100%; margin: 6px 0 0; padding: 14px 18px; border-radius: 20px; background: var(--lk-pane-over); div { display: flex; justify-content: space-between; gap: 16px; } dt { font-weight: 400; color: var(--lk-second-ink); } dd { margin: 0; font-weight: 600; } }
   &__orders { display: grid; gap: 10px; width: 100%; margin: 8px 0 0; padding: 0; list-style: none; text-align: start; }
   &__orders .lk-ticket { filter: drop-shadow(0 10px 14px var(--lk-shade)); }
   // Several orders of one purchase are the lines of one paper.

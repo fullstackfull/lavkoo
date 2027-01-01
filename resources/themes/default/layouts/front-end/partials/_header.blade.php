@@ -69,7 +69,7 @@
             <div class="lk-top__tools navbar-toolbar">
                 <button type="button" class="lk-top__tool is-find open-search-form-mobile" aria-label="{{ translate('search') }}"><x-lk.icon name="search" size="21" /></button>
                 <button type="button" class="lk-top__place" data-lk-open="lk-place" aria-haspopup="dialog" aria-label="{{ $storefrontChoice->isOffered() ? translate('store') . ', ' . translate('currency') . ', ' . translate('language_of_the_shop') : $whatTheWindowAsks }}">
-                    <x-lk.icon name="globe" size="19" />
+                    @if ($storefrontChoice->isOffered())<img class="lk-top__flag" src="{{ $storefrontChoice->flagOfTheChosen() }}" alt="" width="22" height="22">@else<x-lk.icon name="globe" size="19" />@endif
                     <span>
                         @if ($storefrontChoice->isOffered())<b>{{ \App\Services\Storefront\StorefrontChoice::nameOf(\App\Services\Storefront\StorefrontContext::current()->storefront) }}</b>@endif
                         <small>{{ $languageNow ? languageNameForItsReaders(code: $languageNow['code'], name: $languageNow['name']) : '' }}@if ($currency_model == 'multi_currency') <bdi>{{ session('currency_code') }}</bdi>@endif</small>
@@ -295,7 +295,7 @@
                         <a href="{{route('customer.auth.login')}}"><x-lk.icon name="user" />{{ translate('sign_in')}}</a>
                         <a href="{{route('customer.auth.sign-up')}}"><x-lk.icon name="user-plus" />{{ translate('sign_up')}}</a>
                     @endif
-                    <button type="button" data-lk-open="lk-place"><x-lk.icon name="globe" />
+                    <button type="button" data-lk-open="lk-place">@if ($storefrontChoice->isOffered())<img class="lk-top__flag" src="{{ $storefrontChoice->flagOfTheChosen() }}" alt="" width="22" height="22" loading="lazy">@else<x-lk.icon name="globe" />@endif
                         @if ($storefrontChoice->isOffered()){{ \App\Services\Storefront\StorefrontChoice::nameOf(\App\Services\Storefront\StorefrontContext::current()->storefront) }}@else{{ translate('language_of_the_shop') }}@endif
                         <small>{{ $languageNow ? languageNameForItsReaders(code: $languageNow['code'], name: $languageNow['name']) : '' }}@if ($currency_model == 'multi_currency') <bdi>{{ session('currency_code') }}</bdi>@endif</small>
                     </button>

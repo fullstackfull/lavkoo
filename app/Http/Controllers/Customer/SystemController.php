@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Models\ShippingMethod;
+use App\Services\Markets\CustomerEmailRule;
 use App\Services\Shipping\ChosenShippingMethod;
 use App\Services\Shipping\DestinationShippingCost;
 use App\Services\Shipping\ShippingOfAChangedAddress;
@@ -145,14 +146,16 @@ class SystemController extends Controller
         parse_str($request['billing'], $billing);
 
         if (!auth('customer')->check()) {
+            // A guest who asks for an account is asked for it all the same: the account is made under it.
+            $mayLeaveTheEmailOut = !$request['is_check_create_account'] && app(CustomerEmailRule::class)->mayBeLeftOutOfAnAddress();
 
-            if (empty($shipping['email'])) {
+            if (empty($shipping['email']) && !$mayLeaveTheEmailOut) {
                 return response()->json([
                     'errors' => translate('Shipping email is required.'),
                 ], 403);
             }
 
-            if (!filter_var($shipping['email'], FILTER_VALIDATE_EMAIL)) {
+            if (!empty($shipping['email']) && !filter_var($shipping['email'], FILTER_VALIDATE_EMAIL)) {
                 return response()->json([
                     'errors' => translate('Shipping email must be a valid email address.'),
                 ], 403);
@@ -160,13 +163,13 @@ class SystemController extends Controller
 
             if ($billingInputByCustomer && $request->billing_addresss_same_shipping == 'false') {
 
-                if (empty($billing['billing_contact_email'])) {
+                if (empty($billing['billing_contact_email']) && !$mayLeaveTheEmailOut) {
                     return response()->json([
                         'errors' => translate('Billing email is required.'),
                     ], 403);
                 }
 
-                if (!filter_var($billing['billing_contact_email'], FILTER_VALIDATE_EMAIL)) {
+                if (!empty($billing['billing_contact_email']) && !filter_var($billing['billing_contact_email'], FILTER_VALIDATE_EMAIL)) {
                     return response()->json([
                         'errors' => translate('Billing email must be a valid email address.'),
                     ], 403);

@@ -607,7 +607,7 @@ class Helpers
     public static function set_symbol($amount): string
     {
         return app(AmountInWords::class)->besideItsSign(
-            figure: amountInFigures(amount: $amount, decimals: moneyDecimals(type: 'web')),
+            figure: amountInFigures(amount: $amount, decimals: moneyDecimals(type: 'web'), currencyCode: getCurrencyCode(type: 'web')),
             sign: (string) currency_symbol(),
             isSignFirst: getWebConfig(name: 'currency_symbol_position') == 'left',
             gap: '',
@@ -650,8 +650,7 @@ class Helpers
     public static function add_fund_to_wallet_bonus($amount)
     {
         $bonuses = AddFundBonusCategories::inTheMoneyInForce()->where('is_active', 1)
-            ->whereDate('start_date_time', '<=', now())
-            ->whereDate('end_date_time', '>=', now())
+            ->ofToday()
             ->where('min_add_money_amount', '<=', $amount)
             ->get();
 
@@ -805,6 +804,10 @@ if (!function_exists('payment_gateways')) {
          * their behaviour is left exactly as it was.
          */
         return $paymentGatewaysList->reject(function ($gateway): bool {
+            if (in_array($gateway->key_name ?? null, \App\Services\Payments\PaymentGatewayCatalog::ONLY_THROUGH_THE_ENGINE, true)) {
+                return true;
+            }
+
             if (($gateway->key_name ?? null) !== \App\Services\MyFatoorah\GatewayConfigRepository::KEY) {
                 return false;
             }

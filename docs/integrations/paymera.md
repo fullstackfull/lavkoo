@@ -10,6 +10,7 @@ Tests: `tests/Feature/Payment/PaymeraCallbackTest.php`, `tests/Feature/Payment/P
 | `PAYMERA_SECRET_KEY` | Environment (`config('services.paymera.secret_key')`) | Value of the `X-Secret-Key` header sent to Paymera, with the token as a bearer. Set it where Paymera gave the shop one. Never commit it. |
 | Terminal ID, username and token | Admin payment settings (`addon_settings`, key `paymera`) | A terminal opened with a username and no header secret is asked with both (HTTP Basic). |
 | The currency this terminal takes | The same screen, `terminal_currency` | Optional: `SYP` or `USD`. Paymera is told a figure and no currency, so the shop cannot see which one a terminal takes; the operator records it here. When recorded, it is the only currency the platform offers Paymera for: a shop that prices in several currencies stores the payment in it, and a payment in the other one is refused before Paymera is asked. When not recorded, both are accepted. |
+| Amounts sent to Paymera | The same screen, `whole_amounts_only` | Optional. Empty, an amount is sent rounded, as described under "amount rounding". With `1`, an amount with a fraction is not sent: a customer who pays for a basket on the website is led back to choose another way, and anybody else is told that the payment did not work. A payment sent before the setting was turned on is read at the figure it was sent with. |
 
 A payment in a currency the platform does not offer Paymera for (`PaymentGatewayCatalog::declaresCurrency()`: SYP and USD) is refused before Paymera is asked, whatever is recorded.
 

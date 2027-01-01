@@ -48,7 +48,7 @@
                                 </div>
                             @endif
                             @if ($providerFulfillment->payment_mode === \App\Enums\Fulfillment\PaymentMode::CashOnDelivery)
-                                <div><dt>{{ translate('cash_to_collect') }}</dt><dd class="k-num">{{ app(\App\Services\Localization\AmountInWords::class)->besideItsSign(figure: amountInFigures(amount: (float) $providerFulfillment->cod_amount, decimals: $providerFulfillment->money_decimals), sign: (string) $providerFulfillment->currency, isSignFirst: false, gap: ' ') }}</dd></div>
+                                <div><dt>{{ translate('cash_to_collect') }}</dt><dd class="k-num">{{ app(\App\Services\Localization\AmountInWords::class)->besideItsSign(figure: amountInFigures(amount: (float) $providerFulfillment->cod_amount, decimals: $providerFulfillment->money_decimals, currencyCode: $providerFulfillment->currency), sign: (string) $providerFulfillment->currency, isSignFirst: false, gap: ' ') }}</dd></div>
                             @endif
                         </x-k.facts>
                         @if ($canManageFulfillments)

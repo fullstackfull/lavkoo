@@ -11,7 +11,9 @@ use App\Models\OrderEditHistory;
 use App\Models\RefundRequest;
 use App\Services\AuditLogger;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
+use App\Services\Payments\Doors\RefundsAtTheDesk;
 use App\Services\Refund\CancellationRefund;
+use App\Services\Refund\GivenBack;
 use App\Services\Staff\AdminStepUp;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCountry;
@@ -60,6 +62,7 @@ final class RefundApproval
         private readonly AuditLogger $audit,
         private readonly CancellationRefund $cancellations,
         private readonly BnplOrderDesk $payLater,
+        private readonly RefundsAtTheDesk $throughTheEngine,
     ) {
     }
 
@@ -77,7 +80,8 @@ final class RefundApproval
             content: ['payment_method' => $request['payment_method'], 'payment_info' => $request['payment_info']],
             reason: $this->reasonIn(request: $request) ?: SecondApprover::reasonIn($request['approved_note'] ?? $refund['approved_note'] ?? null),
             subject: ['type' => RefundRequest::class, 'id' => (int) $refund['id']],
-            sentByTheProvider: $this->payLater->askedBackBeside(order: $order, refund: $refund),
+            sentByTheProvider: $this->payLater->askedBackBeside(order: $order, refund: $refund)
+                ?? $this->throughTheEngine->askedBackBeside(what: GivenBack::byTheDesk(refundRequestId: $refund['id']), order: $order),
         );
     }
 
@@ -257,7 +261,7 @@ final class RefundApproval
      * @param array<string, mixed>|ArrayAccess<string, mixed>|null $order
      * @param array<string, mixed> $content
      * @param array{type: string, id: int} $subject
-     * @param array{amount: float, currency: string}|null $sentByTheProvider what a provider was asked to send back besides, for an order paid later
+     * @param array{amount: float, currency: string}|null $sentByTheProvider what a provider was asked to send back besides
      */
     private function whyAnOrdersMoneyWaits(
         string $door,
@@ -271,7 +275,7 @@ final class RefundApproval
         $money = $this->inTheOrdersMoney(order: $order, stored: $stored);
         $earlier = $this->alreadyReturned(order: $order);
 
-        // The desk's own refunds of such an order are among what the provider sent, so the larger of the two counts and not their sum.
+        // The desk's own refunds of an order a provider gives back are among what the provider sent, so the larger of the two counts and not their sum.
         if ($sentByTheProvider !== null && strcasecmp($sentByTheProvider['currency'], $money['currency']) === 0) {
             $earlier = max($earlier, $sentByTheProvider['amount']);
         }

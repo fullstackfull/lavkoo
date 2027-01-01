@@ -8,6 +8,7 @@ use App\Services\DeveloperPortal\DeveloperPortalPermissionService;
 use App\Services\Fulfillment\Centre\LogisticsRight;
 use App\Services\Geography\GeographyPermissionService;
 use App\Services\Monitoring\MonitoringPermissionService;
+use App\Services\Payments\Panel\PaymentPanelPermissionService;
 use App\Services\Storefront\StorefrontPermissionService;
 use App\Services\Theme\ThemePermissionService;
 
@@ -31,6 +32,7 @@ final class EmployeeRoleModules
             + DeveloperPortalPermissionService::all()
             + GeographyPermissionService::all()
             + LogisticsRight::all()
+            + PaymentPanelPermissionService::all()
         );
     }
 }

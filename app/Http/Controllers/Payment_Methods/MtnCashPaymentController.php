@@ -5,11 +5,15 @@ namespace App\Http\Controllers\Payment_Methods;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Models\MtnCashTerminal;
+use App\Services\Payments\AddressOfAProvider;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Traits\Processor;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -34,6 +38,11 @@ class MtnCashPaymentController extends Controller implements SaysWhatBecameOfAPa
     /** The one status of an invoice that says its money was taken. */
     private const PAID = 9;
 
+    /** What a transaction says while its invoice may not be there at MTN. */
+    private const NOT_KNOWN_TO_BE_MADE = ['created', 'creating', 'create_unknown', 'invoice_create_failed'];
+
+    private const NOT_AN_ADDRESS = 'The MTN API URL must be a public address that begins with https.';
+
     private array $configValues = [];
 
 public function __construct()
@@ -42,9 +51,11 @@ public function __construct()
 
     if (!is_null($config)) {
 
-        $values = $config->mode === 'test'
-            ? $config->test_values
-            : $config->live_values;
+        $values = match ($config->mode) {
+            'test' => $config->test_values,
+            'live' => $config->live_values,
+            default => null,
+        };
 
         if (is_array($values)) {
             $this->configValues = $values;
@@ -179,6 +190,9 @@ public function initiate(Request $request)
     try {
         $transaction = DB::transaction(function () use ($payment, $phone) {
 
+            // The row of the payment is what two presses wait for: before the first invoice there is no other row to hold.
+            PaymentRequest::whereKey($payment->id)->lockForUpdate()->first();
+
             $existing = MtnCashTransaction::where('payment_id', $payment->id)
                 ->lockForUpdate()
                 ->first();
@@ -209,9 +223,14 @@ public function initiate(Request $request)
     }
 
     /*
-     * أول مرة فقط: إنشاء Invoice عند MTN.
+     * The invoice is made at MTN until it is known to be there.
      */
-    if ($transaction->status === 'created') {
+    if (in_array($transaction->status, self::NOT_KNOWN_TO_BE_MADE, true)) {
+
+        $refusal = $this->whyItCannotBeAskedForExactly(payment: $payment);
+        if ($refusal !== null) {
+            return response()->json(['status' => false, 'message' => $refusal], 422);
+        }
 
         $amountInMinimumUnits = $this->figureInMinimumUnits(payment: $payment);
 
@@ -222,7 +241,22 @@ public function initiate(Request $request)
             ], 422);
         }
 
-        $createInvoiceResponse = $this->sendSignedRequest(
+        $wasAskedBefore = $transaction->status !== 'created';
+        if (!$this->isTheOneThatMakesTheInvoiceOf(transaction: $transaction)) {
+            return $this->invoiceNotKnownYet();
+        }
+
+        // It may have been made by the press whose answer was lost. MTN is asked about its number before it is asked to make it.
+        if ($wasAskedBefore) {
+            $earlier = $this->getInvoiceFromMtn((int) $transaction->invoice);
+            if (!$earlier['success'] && !$earlier['answered']) {
+                $transaction->update(['status' => 'create_unknown']);
+
+                return $this->invoiceNotKnownYet();
+            }
+        }
+
+        $createInvoiceResponse = ($earlier['success'] ?? false) ? ['transport_ok' => true, 'data' => $earlier['data']] : $this->sendSignedRequest(
             'pos_web/invoice/create',
             [
                 'Amount' => $amountInMinimumUnits,
@@ -244,13 +278,10 @@ public function initiate(Request $request)
             if (!$recovery['success']) {
                 $transaction->update([
                     'status' => 'create_unknown',
-                    'mtn_response' => $createInvoiceResponse,
+                    'mtn_response' => $this->whatIsKeptOf($createInvoiceResponse),
                 ]);
 
-                return response()->json([
-                    'status' => false,
-                    'message' => 'تعذر التأكد من إنشاء فاتورة MTN. حاول مرة أخرى بعد قليل.',
-                ], 503);
+                return $this->invoiceNotKnownYet();
             }
 
         } else {
@@ -270,7 +301,7 @@ public function initiate(Request $request)
                 if (!$recovery['success']) {
                     $transaction->update([
                         'status' => 'invoice_create_failed',
-                        'mtn_response' => $createData,
+                        'mtn_response' => $this->whatIsKeptOf($createData),
                     ]);
 
                     return response()->json([
@@ -283,7 +314,7 @@ public function initiate(Request $request)
 
         $transaction->update([
             'status' => 'invoice_created',
-            'mtn_response' => $createInvoiceResponse['data'] ?? [],
+            'mtn_response' => $this->whatIsKeptOf($createInvoiceResponse['data'] ?? []),
         ]);
     }
 
@@ -354,7 +385,7 @@ public function initiate(Request $request)
 
         $transaction->update([
             'status' => 'initiate_failed',
-            'mtn_response' => $initData,
+            'mtn_response' => $this->whatIsKeptOf($initData),
         ]);
 
         return response()->json([
@@ -368,7 +399,7 @@ public function initiate(Request $request)
     if (!$operationNumber) {
         $transaction->update([
             'status' => 'initiate_invalid_response',
-            'mtn_response' => $initData,
+            'mtn_response' => $this->whatIsKeptOf($initData),
         ]);
 
         return response()->json([
@@ -381,7 +412,7 @@ public function initiate(Request $request)
         'phone' => $phone,
         'operation_number' => (string) $operationNumber,
         'status' => 'otp_sent',
-        'mtn_response' => $initData,
+        'mtn_response' => $this->whatIsKeptOf($initData),
     ]);
 
     return response()->json([
@@ -524,7 +555,7 @@ public function confirm(Request $request)
 
     $transaction->update([
         'status' => 'confirm_failed',
-        'mtn_response' => $confirmData,
+        'mtn_response' => $this->whatIsKeptOf($confirmData),
     ]);
 
     return response()->json([
@@ -545,7 +576,7 @@ public function confirm(Request $request)
     if (!$invoiceCheck['success']) {
         $transaction->update([
             'status' => 'verification_pending',
-            'mtn_response' => $confirmData,
+            'mtn_response' => $this->whatIsKeptOf($confirmData),
         ]);
 
         return $this->notVerifiedYet();
@@ -569,7 +600,7 @@ public function confirm(Request $request)
             'status' => $invoiceStatus === 5
                 ? 'processing'
                 : 'active',
-            'mtn_response' => $invoiceData,
+            'mtn_response' => $this->whatIsKeptOf($invoiceData),
         ]);
 
         return response()->json([
@@ -584,7 +615,7 @@ public function confirm(Request $request)
             'status' => $invoiceStatus === 8
                 ? 'failed'
                 : 'canceled',
-            'mtn_response' => $invoiceData,
+            'mtn_response' => $this->whatIsKeptOf($invoiceData),
         ]);
 
         return response()->json([
@@ -675,6 +706,11 @@ private function generateInvoiceNumber(): int
     return $invoice;
 }
 
+/** @return array<string, mixed>|null */
+private function connectionTo(string $apiUrl): ?array
+{
+    return app(AddressOfAProvider::class)->connection(gateway: self::GATEWAY, address: $apiUrl);
+}
 
 private function sendSignedRequest(
     string $requestName,
@@ -704,6 +740,18 @@ private function sendSignedRequest(
             'http_status' => 0,
             'data' => [
                 'Error' => 'MTN API URL is missing.',
+            ],
+        ];
+    }
+
+    $connection = $this->connectionTo($apiUrl);
+
+    if ($connection === null) {
+        return [
+            'transport_ok' => false,
+            'http_status' => 0,
+            'data' => [
+                'Error' => self::NOT_AN_ADDRESS,
             ],
         ];
     }
@@ -775,7 +823,7 @@ private function sendSignedRequest(
 
     try {
 
-        $response = Http::withHeaders([
+        $response = Http::withOptions($connection)->withHeaders([
             'Subject' => $terminal->terminal_id,
             'Request-Name' => $requestName,
             'X-Signature' => base64_encode($signature),
@@ -815,6 +863,42 @@ private function sendSignedRequest(
 }
 
 
+/** One press makes the invoice. One that was cut off in the middle leaves it to a press after two minutes, which is longer than MTN is waited for. */
+private function isTheOneThatMakesTheInvoiceOf(MtnCashTransaction $transaction): bool
+{
+    $isTheOne = MtnCashTransaction::whereKey($transaction->id)
+        ->where(static fn (Builder $query): Builder => $query
+            ->whereIn('status', array_diff(self::NOT_KNOWN_TO_BE_MADE, ['creating']))
+            ->orWhere(static fn (Builder $cutOff): Builder => $cutOff->where('status', 'creating')->where('updated_at', '<', now()->subMinutes(2))))
+        ->update(['status' => 'creating']) === 1;
+    $transaction->refresh();
+
+    return $isTheOne;
+}
+
+/**
+ * What is kept of an answer: the few fields somebody needs who looks into a payment later. Who paid, from which telephone, and whatever else MTN writes is
+ * not kept.
+ *
+ * @param array<string, mixed> $answer
+ * @return array<string, bool|float|int|string|null>
+ */
+private function whatIsKeptOf(array $answer): array
+{
+    $told = array_merge($answer, is_array($answer['data'] ?? null) ? $answer['data'] : []);
+
+    return array_filter(array_intersect_key($told, array_flip(['transport_ok', 'http_status', 'Errno', 'Status', 'Invoice', 'Amount', 'Transaction'])), is_scalar(...));
+}
+
+private function invoiceNotKnownYet(): JsonResponse
+{
+    return response()->json([
+        'status' => false,
+        'message' => translate('the_provider_did_not_answer_try_again_in_a_moment'),
+    ], 503);
+}
+
+/** @return array{success: bool, answered: bool, data: array<string, mixed>} `answered` says that MTN answered at all */
 private function getInvoiceFromMtn(int $invoice): array
 {
     $response = $this->sendSignedRequest(
@@ -827,6 +911,7 @@ private function getInvoiceFromMtn(int $invoice): array
     if (!$response['transport_ok']) {
         return [
             'success' => false,
+            'answered' => false,
             'data' => $response['data'] ?? [],
         ];
     }
@@ -836,6 +921,7 @@ private function getInvoiceFromMtn(int $invoice): array
     if ((int) ($data['Errno'] ?? 0) !== 0) {
         return [
             'success' => false,
+            'answered' => (int) ($data['Errno'] ?? 0) !== 0,
             'data' => $data,
         ];
     }
@@ -848,6 +934,7 @@ private function getInvoiceFromMtn(int $invoice): array
     if (!is_array($invoiceData)) {
         return [
             'success' => false,
+            'answered' => (int) ($data['Errno'] ?? 0) !== 0,
             'data' => $data,
         ];
     }
@@ -855,14 +942,15 @@ private function getInvoiceFromMtn(int $invoice): array
     if (!array_key_exists('Status', $invoiceData)) {
         return [
             'success' => false,
+            'answered' => (int) ($data['Errno'] ?? 0) !== 0,
             'data' => $data,
         ];
     }
 
     return [
         'success' => true,
+        'answered' => true,
         'data' => $invoiceData,
-        'raw' => $data,
     ];
 }
 
@@ -890,7 +978,7 @@ private function finishSuccessfulPayment(
     $transaction->update([
         'transaction_number' => $state->reference,
         'status' => $state->isPaid() ? 'paid' : 'verification_pending',
-        'mtn_response' => $invoiceData,
+        'mtn_response' => $this->whatIsKeptOf($invoiceData),
     ]);
 
     if (app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state) !== ConcludesAGatewayReturn::SUCCESS) {
@@ -947,12 +1035,34 @@ private function isTheFigureOf(PaymentRequest $payment, mixed $stated): bool
     return $stated === null || (is_numeric($stated) && (int) round((float) $stated) === $this->figureInMinimumUnits(payment: $payment));
 }
 
-/** The payment's figure in the unit this terminal counts in, which is what MTN is asked for and what its answer is compared with. */
+/** The unit MTN named when the terminal was activated, or null where no answer of its own is kept. */
+private function unitOfTheTerminal(): ?int
+{
+    $fractional = (int) data_get($this->getReadyTerminal()?->terminal_settings, 'Currency.Fractional');
+
+    return $fractional > 0 ? $fractional : null;
+}
+
+/** Why no invoice is made at the figure of this payment, in words for the customer, or null when one can be: nobody guesses the unit or rounds the price. */
+private function whyItCannotBeAskedForExactly(PaymentRequest $payment): ?string
+{
+    $unit = $this->unitOfTheTerminal();
+    $price = BigDecimal::of((string) $payment->payment_amount)->toScale(CurrencyMinorUnit::places(self::CURRENCY), RoundingMode::HALF_UP);
+
+    return match (true) {
+        $unit === null => translate('mtn_cash_cannot_be_used_right_now'),
+        $price->multipliedBy($unit)->stripTrailingZeros()->getScale() > 0 => translate('this_way_takes_whole_amounts_only_choose_another_way'),
+        default => null,
+    };
+}
+
+/**
+ * The payment's figure in the unit this terminal counts in, which is what MTN is asked for and what its answer is compared with. An invoice made while the
+ * unit was still guessed was asked for in hundredths, and is read in them.
+ */
 private function figureInMinimumUnits(PaymentRequest $payment): int
 {
-    $fractional = (int) data_get($this->getReadyTerminal()?->terminal_settings, 'Currency.Fractional', 100);
-
-    return (int) round(((float) $payment->payment_amount) * ($fractional > 0 ? $fractional : 100));
+    return (int) round(((float) $payment->payment_amount) * ($this->unitOfTheTerminal() ?? 100));
 }
 
 private function notVerifiedYet(): JsonResponse
@@ -1055,6 +1165,12 @@ public function activate()
         ], 422);
     }
 
+    $connection = $this->connectionTo($apiUrl);
+
+    if ($connection === null) {
+        return response()->json(['status' => false, 'message' => self::NOT_AN_ADDRESS], 422);
+    }
+
     $terminal = MtnCashTerminal::where('terminal_id', $terminalId)->first();
 
     if (!$terminal) {
@@ -1121,7 +1237,7 @@ public function activate()
     }
 
     try {
-        $response = Http::withHeaders([
+        $response = Http::withOptions($connection)->withHeaders([
             'Subject' => $terminalId,
             'Request-Name' => 'pos_web/pos/activate',
             'X-Signature' => base64_encode($signature),
@@ -1197,6 +1313,12 @@ public function authTest()
         ], 422);
     }
 
+    $connection = $this->connectionTo($apiUrl);
+
+    if ($connection === null) {
+        return response()->json(['status' => false, 'message' => self::NOT_AN_ADDRESS], 422);
+    }
+
     try {
         $privateKey = Crypt::decryptString($terminal->private_key);
     } catch (\Throwable $e) {
@@ -1236,7 +1358,7 @@ public function authTest()
     }
 
     try {
-        $response = Http::withHeaders([
+        $response = Http::withOptions($connection)->withHeaders([
             'Subject' => $terminalId,
             'Request-Name' => 'pos_web/invoice/get',
             'X-Signature' => base64_encode($signature),

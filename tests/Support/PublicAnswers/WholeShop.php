@@ -61,10 +61,27 @@ final class WholeShop
 
     /** Columns that take one of a few words, which the code turns into an enum. */
     private const WORDS_WITH_A_MEANING = [
+        'payment_account_assignments.account_id' => 1, 'payment_account_assignments.company_id' => 1, 'payment_seller_appointments.company_id' => 1,
+        'payment_account_ways.account_id' => 1, 'payment_account_ways.company_id' => 1,
+        'payment_collection_mandates.account_id' => 1, 'payment_collection_mandates.selling_company_id' => 1, 'payment_attempts.state' => 'failed',
+        'payment_attempts.raised' => 'not_carried_out', 'payment_attempt_events.attempt_id' => 'an-attempt',
+        'payment_attempt_refunds.attempt_id' => 'an-attempt', 'payment_attempt_refunds.state' => 'refused', 'payment_settings_versions.state' => 'discarded',
         'order_fulfillments.status' => 'delivered', 'provider_fulfillments.status' => 'delivered', 'provider_fulfillments.provider' => 'delivery_syria',
-        'sellers.app_language' => 'en', 'payment_follow_ups.payment_id' => 'a-payment-that-waits-for-a-person',
         'carrier_place_scopes.country' => 'SA', 'carrier_place_scopes.origin_country' => '',
         'oto_accounts.country' => 'SA', 'oto_places.country' => 'SA', 'oto_parcels.origin_country' => 'SA', 'oto_parcels.destination_country' => 'SA', 'oto_goods_kinds.category_id' => 1,
+        'sellers.app_language' => 'en', 'payment_follow_ups.payment_id' => 'a-payment-that-waits-for-a-person', 'payment_notices.payment_gateway_account_id' => 1,
+        // The settlement of a gateway: each row belongs to the first of the rows it needs.
+        'payment_settlement_profiles.merchant_account_id' => 1, 'payment_settlement_profiles.state' => 'draft', 'payment_settlement_profiles.time_zone' => 'Asia/Dubai',
+        'payment_settlement_profiles.books' => null, 'payment_settlement_profiles.tolerances' => null, 'payment_settlement_profiles.settled_currency' => 'AED',
+        'payment_settlement_profiles.cut_off' => '00:00', 'payment_settlement_profiles.cycle' => 'daily',
+        'payment_settlement_tariffs.profile_id' => 1, 'payment_settlement_tariffs.charged_for' => 'collection', 'payment_settlement_tariffs.method' => 'percent',
+        'payment_settlement_tariffs.currency' => 'AED', 'payment_settlement_tariffs.steps' => null,
+        'payment_settlement_items.kind' => 'collected', 'payment_settlement_items.environment' => 'live', 'payment_settlement_items.market' => 'AE',
+        'payment_settlement_items.paid_currency' => 'AED', 'payment_settlement_items.worked_out_by' => null,
+        'payment_settlement_ties.item_id' => 1, 'payment_settlement_ties.kind' => 'receipt', 'payment_settlement_ties.currency' => 'AED',
+        'payment_settlement_shares.item_id' => 1, 'payment_settlement_shares.currency' => 'AED',
+        'payment_settlement_differences.kind' => 'fee', 'payment_settlement_differences.state' => 'open', 'payment_settlement_differences.reason' => 'other',
+        'payment_settlement_differences.currency' => 'AED',
     ];
 
     private const MOMENTS_TO_COME = '/(end|expire|expires|until|valid_to|release|due)/';
@@ -248,6 +265,7 @@ final class WholeShop
         return self::WORDS_WITH_A_MEANING["$table.$column"] ?? match (true) {
             str_ends_with($column, 'storage_type') => 'public',
             str_ends_with($column, 'country') || str_ends_with($column, 'locale') || str_ends_with($column, '_language') => null,
+            "$table.$column" === 'payment_attempts.payment_request_id' => $this->marks->word(column: "$table.$column", owner: $owner),
             str_ends_with($column, '_id') || $column === 'referred_by' => $this->neighbour(column: $column, owner: $owner),
             $kind === 'flag' => (int) in_array($column, ['is_active', 'status', 'published', 'active_status', 'approved', 'is_checked'], true),
             $kind === 'integer' && in_array($column, ['status', 'is_active', 'priority', 'quantity', 'qty'], true) => 1,

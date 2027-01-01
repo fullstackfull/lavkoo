@@ -12,6 +12,7 @@ use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\PaymentAttemptReference;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Services\Payments\WhatAGatewayTook;
+use App\Services\Payments\Gateways\TakesTheAccountOfAPayment;
 use App\Traits\Processor;
 use Closure;
 use Illuminate\Foundation\Application;
@@ -22,44 +23,37 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Routing\Redirector;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 class PaystackController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
+    use TakesTheAccountOfAPayment;
 
     /** The key this shop stores Paystack's settings and its payments under. */
     private const GATEWAY = 'paystack';
 
     private const HOST = 'https://api.paystack.co';
 
+    private string $secretKey = '';
     private PaymentRequest $payment;
     private $user;
 
     public function __construct(PaymentRequest $payment, User $user)
     {
-        $config = $this->payment_config(self::GATEWAY, 'payment_config');
-        $values = false;
-        if (!is_null($config) && $config->mode == 'live') {
-            $values = json_decode($config->live_values);
-        } elseif (!is_null($config) && $config->mode == 'test') {
-            $values = json_decode($config->test_values);
-        }
+        $this->useTheSettingsOfTheShop();
 
-        if ($values) {
-            $config = array(
-                'publicKey' => env('PAYSTACK_PUBLIC_KEY', $values->public_key),
-                'secretKey' => env('PAYSTACK_SECRET_KEY', $values->secret_key),
-                'paymentUrl' => env('PAYSTACK_PAYMENT_URL', 'https://api.paystack.co'),
-                'merchantEmail' => env('MERCHANT_EMAIL', $values->merchant_email),
-            );
-            Config::set('paystack', $config);
-        }
 
         $this->payment = $payment;
         $this->user = $user;
+    }
+
+    /** The key in the environment of the server is the shop's own, and stands for no company's account. */
+    private function useSettings(?object $values, string $mode): void
+    {
+        $own = (string) ($values->secret_key ?? '');
+        $this->secretKey = $values !== null && $this->accountInUse === self::THE_SHOPS ? (string) env('PAYSTACK_SECRET_KEY', $own) : $own;
     }
 
     public function index(Request $request): JsonResponse|Redirector|RedirectResponse
@@ -76,6 +70,10 @@ class PaystackController extends Controller implements SaysWhatBecameOfAPayment
         // A payment that names no currency is not asked for at all: any currency put in its place would be a guess about somebody's money.
         if (blank($data?->currency_code)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
+        }
+
+        if (!$this->takesTheAccountOf(payment: $data)) {
+            return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
         }
 
         $payer = json_decode($data['payer_information'], true);
@@ -104,6 +102,10 @@ class PaystackController extends Controller implements SaysWhatBecameOfAPayment
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return $this->payment_response($payment, $payment->is_paid ? ConcludesAGatewayReturn::SUCCESS : ConcludesAGatewayReturn::FAIL);
+        }
+
         $reference = $this->referenceNamedIn(request: $request);
         $state = $this->stateOf(transaction: $this->transaction(reference: $reference), asked: $reference);
 
@@ -112,6 +114,10 @@ class PaystackController extends Controller implements SaysWhatBecameOfAPayment
 
     public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
     {
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return GatewayTransactionState::unknown();
+        }
+
         return GatewayReferencesOfAPayment::theOneThatWasPaid(
             payment: $payment,
             ask: fn (string $reference): GatewayTransactionState => $this->stateOf(transaction: $this->transaction(reference: $reference), asked: $reference),
@@ -181,7 +187,7 @@ class PaystackController extends Controller implements SaysWhatBecameOfAPayment
     private function ask(Closure $call): GatewayAnswer
     {
         return GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $call(
-            $http->withToken((string) Config::get('paystack.secretKey'))->withHeaders(['Cache-Control' => 'no-cache']),
+            $http->withToken($this->secretKey)->withHeaders(['Cache-Control' => 'no-cache']),
         ));
     }
 }

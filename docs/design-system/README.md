@@ -282,6 +282,7 @@ In `resources/views/components/lk`, dressed by `resources/assets/lavkoo/_lk.scss
 | `<x-lk.tabs :label>` | links or buttons with one lit pill that travels |
 | `<x-lk.pager :pages>` | the pages of a paginator; a phone shows the ones beside this one and the last |
 | `<x-lk.window id kind :title>` | `dialog`, `drawer`, `near`; from below on a phone; `data-lk-open="id"`, `data-lk-shut` |
+| `web-views.partials.pay-plans._under` (`place`, `ask`), drawn as `<lk-later>` | what may be paid later under a price: a pill per company, one sentence, a bead per payment; banks stand behind a line after the lenders, and a lender with several plans has small pills for their lengths; the comparison is a window, from below on a phone. It closes without an answer |
 | `<x-lk.price :now :before :saving>`, `<x-lk.receipt :lines :sum>` | amounts as the writer of money wrote them, and what they come to |
 | `<x-lk.ticket>`, `<x-lk.road :stations>`, `<x-lk.stars :value :count>` | something given (a button in its `stub` takes the ink of the paper), the way of an order, a rating |
 | `<x-lk.arch :src :href>`, `<x-lk.scene name>`, `<x-lk.icon name>`, `<x-lk.plate>` | a photograph in the niche, one of the shop's own pictures, a drawing, an ivory plate for marks drawn for paper |

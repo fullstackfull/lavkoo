@@ -1,8 +1,13 @@
 {{-- Give the money back. Expects $refund, $walletStatus and $walletAddRefund. An order paid later is refunded through its provider, and the desk takes no other word for it (D2-09). --}}
 @php
     use App\Services\Payments\Bnpl\BnplOrderDesk;
+    use App\Services\Payments\Doors\RefundsAtTheDesk;
+    use App\Services\Refund\GivenBack;
 
     $isPaidLater = app(BnplOrderDesk::class)->isRefundedThroughTheProvider($refund);
+    $desk = app(RefundsAtTheDesk::class);
+    $isSentFromHere = !$isPaidLater && $desk->wasPaidHere(order: $refund->order);
+    $isOnItsWay = $isSentFromHere && $desk->isOnItsWay(what: GivenBack::byTheDesk(refundRequestId: $refund['id']), order: $refund->order)();
     $method = 'k-refund-by-' . $refund['id'];
 @endphp
 <x-k.dialog id="refundModal-{{ $refund['id'] }}" scene="receipt" :title="translate('give_this_money_back')" :lead="translate('nothing_about_it_can_be_changed_afterwards')">
@@ -15,19 +20,20 @@
             <div class="k-field">
                 <span class="k-field__label" id="{{ $method }}-name">{{ translate('payment_method') }}<span class="k-field__required" aria-hidden="true">*</span></span>
                 <x-k.choose :for="$method" look="words" :label="translate('payment_method')">
-                    @if (!$isPaidLater)<x-k.choice value="cash">{{ translate('cash') }}</x-k.choice>@endif
+                    @if (!$isPaidLater && !$isOnItsWay)<x-k.choice value="cash">{{ translate('cash') }}</x-k.choice>@endif
                     <x-k.choice value="digitally_paid">{{ translate('digitally_paid') }}</x-k.choice>
-                    @if (!$isPaidLater && $walletStatus == 1 && $walletAddRefund == 1)<x-k.choice value="customer_wallet">{{ translate('customer_wallet') }}</x-k.choice>@endif
+                    @if (!$isPaidLater && $walletStatus == 1 && $walletAddRefund == 1)@if (!$isOnItsWay)<x-k.choice value="customer_wallet">{{ translate('customer_wallet') }}</x-k.choice>@endif @endif
                 </x-k.choose>
                 <select name="payment_method" id="{{ $method }}" aria-labelledby="{{ $method }}-name">
-                    @if (!$isPaidLater)
+                    @if (!$isPaidLater && !$isOnItsWay)
                         <option value="cash">{{ translate('cash') }}</option>
                     @endif
                     <option value="digitally_paid">{{ translate('digitally_paid') }}</option>
                     @if (!$isPaidLater && $walletStatus == 1 && $walletAddRefund == 1)
-                        <option value="customer_wallet">{{ translate('customer_wallet') }}</option>
+                        @if (!$isOnItsWay)<option value="customer_wallet">{{ translate('customer_wallet') }}</option>@endif
                     @endif
                 </select>
+                @if ($isSentFromHere)<p class="k-field__hint">{{ translate('digitally_paid_sends_the_money_through_the_gateway_that_took_it_when_you_press_the_button') }}</p>@endif
             </div>
             <x-k.field :label="translate('payment_info')" :for="'k-refund-info-' . $refund['id']" :hint="translate('the_number_of_the_transfer_or_who_handed_it_over')" required>
                 <input type="text" class="form-control" id="k-refund-info-{{ $refund['id'] }}" name="payment_info" dir="auto" required>
