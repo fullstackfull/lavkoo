@@ -1545,6 +1545,30 @@ Capability `customer_answers`. `{"id", "market", "subject", "status", "last_id",
 said, and pictures are counted and not shown. The body is `text`, as long as `longest`, and `seen`, the `last_id` that was read: something written meanwhile is `409 support_issue_changed`. An answer opens the issue again, and
 the customer reads it where they read those of the panel.
 
+## 5e. The running costs of a shop (level 2)
+
+Four capabilities, `expenses`, `expense_entry`, `expense_approval` and `expense_payments`, **given to nobody as shipped**. Everything here is `404` until the switch of the phone is opened in the settings of the expenses.
+Each request names ONE `market`, which is the company. The roles of the settings of the expenses are asked besides the capability, so a key opens nothing its holder may not do at the panel. An expense of another company, or of a
+colleague for an employee who reads their own alone, is `404 expense_not_found`. A refusal of the rules is `409 not_possible` with the sentence of the panel as its reason and its name as `rule`. What the app needs for it is in `docs/odoo/expenses.md`.
+
+### `GET /expenses-desk`, `GET /expenses`, `GET /expenses/{id}`, `GET /expenses/{id}/papers/{paper}`
+
+Capability `expenses`. The desk answers what the month cost (null for an employee who reads their own alone), the counts of each view, what this employee may do and what the form offers. The list takes `view` (`all`, `waiting`, `due`, `overdue`, `paid`,
+`recurring`, `without_paper`, `over_budget`, `alike`, `unmatched`, `refused`), `q`, `category`, `nature`, `from` and `to`. One expense answers its division, papers, payments, history and `seal`. A paper is the file itself and is not to be stored.
+
+### `POST /expenses`, `POST /expenses/{id}/papers`, `POST /expenses/{id}/submit`
+
+Capability `expense_entry`. The body of the first holds the fields of the form of the panel, `papers[]`, and `request_key`, a UUID made once for each form: sent again it answers with the expense that stands. With `submit` it is handed in at once;
+where that is refused the draft stays and `held_because` says why.
+
+### `POST /expenses/{id}/decision`
+
+Capability `expense_approval`, of the weighty kind. `decision` is `approve`, `send_back` or `refuse`, with `seal` for the first and `reason` for the others. Nobody decides on what they wrote, changed, handed in or are repaid by.
+
+### `POST /expenses/{id}/payments`
+
+Capability `expense_payments`, of the weighty kind. `amount`, `paid_on` and `reference`: a transfer that was made is written down, once for each reference. No money moves from here.
+
 ## 6. How a figure is put in a market, and what the schema cannot say
 
 An order carries **no country and no currency** of its own (`docs/gcc/STOREFRONT_FLAG_RUNBOOK.md`: "Orders carry no country. It follows from their lines"). Each product row belongs to

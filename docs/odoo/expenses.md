@@ -38,7 +38,7 @@ A lost answer is looked for and never sent again. Incoming: posted documents of 
 
 ## The management app
 
-Under `/api/platform-admin/v1`, by every rule of that interface (`docs/gcc/GCC-20-PLATFORM-ADMIN-API.md`, sections 5a to 5d): level 2, one `market` named in each request, a trail of every act. `404` while the switch is off.
+Under `/api/platform-admin/v1`, by every rule of that interface (`docs/gcc/GCC-20-PLATFORM-ADMIN-API.md`, section 5e): level 2, one `market` named in each request, a trail of every act. `404` while the switch is off.
 
 | | key | second factor |
 |---|---|---|
@@ -69,10 +69,9 @@ What the app needs:
 
 Red on purpose, not touched.
 
-- `tests/Feature/PlatformAdmin/GrantModelTest.php`, both lists, after `'customer_answers'`: `'expenses', 'expense_entry', 'expense_approval', 'expense_payments'`. The same four end the list in `docs/gcc/platform-admin-fixtures/me.json`, and the copy of it that the app keeps.
+- `tests/Feature/PlatformAdmin/GrantModelTest.php`, the one list of daily management, after `'customer_answers'`: `'expenses', 'expense_entry', 'expense_approval', 'expense_payments'`, and 67 becomes 71. The same four end the list in `docs/gcc/platform-admin-fixtures/me.json`, and the copy of it that the app keeps.
 - `tests/Support/DailyManagementRoutes.php`. READS: `platform_admin.expenses.desk`, `.view`, `.one`, `.paper` => `'expenses'`. ACTS: `.write`, `.papers`, `.submit` => `'expense_entry'`, `.decide` => `'expense_approval'`, `.pay` => `'expense_payments'`. WEIGHTY: `.decide`, `.pay`. OF_ONE_MARKET: the four reads. TABLES: `'shop_expenses', 'shop_expense_papers', 'shop_expense_payments', 'shop_expense_decisions', 'shop_expense_moments'`.
 - With them the world of those tests (`BuildsDailyManagementWorld`, `DoesDailyManagement`, `DailyManagementIsScopedAndAuditedTest`, `DailyManagementContractFixturesTest`) needs the switch `phone` on, one expense with a paper, and a request for each of the five acts. `tests/Feature/PlatformAdmin/ExpensesFromThePhoneTest.php` holds all of these requests.
-- `RoutesTest` expects the order gate, sign-in, level, key, language: `ExpensesAreSwitchedOn:phone` stands after the key.
 - `tests/Feature/Storefront/SaudiRouteSurfaceTest.php`: the nine addresses above and those of `routes/admin/odoo/expenses.php`.
 - `docs/gcc/table-ownership.json`: the ten `shop_expense*` tables, of a company (`country`; the lines, shares, papers, payments, decisions and moments by their expense).
 - `App\Services\Privacy` / `PersonalColumns`: `shop_expenses.party_name`, `shop_expense_contracts.party_name` and `shop_expenses.document_number` name whom the company paid, which may be a person: to be emptied in a copy, with `shop_expenses.note` and `shop_expense_decisions.reason`. `branch`, `sending_reason` and `likeness_reason` hold a place or a code of ours.

@@ -12,6 +12,7 @@ use App\Services\Odoo\Expenses\ExpenseApprovals;
 use App\Services\Odoo\Expenses\ExpenseFilters;
 use App\Services\Odoo\Expenses\ExpensePapers;
 use App\Services\Odoo\Expenses\ExpensePayments;
+use App\Services\Odoo\Expenses\ExpenseSettings;
 use App\Services\Odoo\Expenses\ExpensesOnThePhone;
 use App\Services\PlatformAdmin\Management\PlatformFormCheck;
 use App\Services\PlatformAdmin\Management\PlatformPanelHand;
@@ -32,8 +33,17 @@ class ExpenseController extends ManagementController
         private readonly PlatformPanelHand $hand,
         PlatformAdminActs $acts,
         private readonly ExpensesOnThePhone $expenses,
+        private readonly ExpenseSettings $settings,
     ) {
         parent::__construct(selector: $selector, hand: $hand, acts: $acts);
+    }
+
+    /** Nothing of it is there while the switch of the phone is off, whoever asks. */
+    public function callAction($method, $parameters)
+    {
+        abort_unless($this->settings->isOn(switch: ExpenseSettings::PHONE), 404);
+
+        return parent::callAction($method, $parameters);
     }
 
     #[ApiDoc(
