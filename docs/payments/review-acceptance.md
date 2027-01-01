@@ -1,14 +1,14 @@
 # The acceptance rows of the three orders, each with the test that proves it
 
 Kept by the session that reviews (`review.md`). PROVED is said of the code in this repository against simulators: nothing was tried at a provider, and the orders
-themselves do not count a simulator as a success there. PARTLY says what is missing. The six other shops and the two apps are other repositories and were not
-looked at. Tests marked MariaDB were run on 10.11; on SQLite they are skipped.
+themselves do not count a simulator as a success there. PARTLY says what is missing. The other shops and the apps are other repositories and were not looked at,
+but for the report of Iraq: there the code of Iraq Cosmetic was run and the code of the two customer apps was read. Tests marked MariaDB were run on 10.11; on SQLite they are skipped.
 
 | Order | Rows | Proved | Partly | Not proved | Not built |
 |---|---|---|---|---|---|
 | Payments and markets | 57 | 41 | 14 | 2 | 0 |
 | Egypt | 101 | 63 | 27 | 11 | 0 |
-| Iraq | 63 | 46 | 14 | 3 | 0 |
+| Iraq | 63 | 51 | 11 | 1 | 0 |
 
 ## Payments and markets
 
@@ -182,10 +182,10 @@ looked at. Tests marked MariaDB were run on 10.11; on SQLite they are skipped.
 
 | # | Row | | Test, or what is missing |
 |---|---|---|---|
-| 5.1 | Table of 12 rows, six gateways by two shops | NOT PROVED | Not found in `docs/payments`. Each gateway is described in `iraq-qi-zain.md`, `iraq-fastpay-fib.md`, `iraq-asia-wayl.md`, without the two shops, Android and iOS as rows |
-| 5.2a | Two shops with the same order number are kept apart | PARTLY | Two merchants in one database: `AnAttemptIsSettledOnceTest::test_one_number_of_two_merchants_settles_two_payments_and_of_one_gateway_only_one`, `SeveralContractsOfOneGatewayTest::test_one_number_at_two_contracts_is_two_payments`. Two shops: no test |
+| 5.1 | Table of 12 rows, six gateways by two shops | PROVED | `iraq-report-ar.md`. Android and iOS are told from the code of the two apps; no phone was used |
+| 5.2a | Two shops with the same order number are kept apart | PROVED | `TwoShopsKeepTheSameOrderNumberApartTest::test_money_notices_and_refunds_of_one_shop_never_reach_the_other`, for each of the six: two databases, two encryption keys, two merchants. Run on the code of Lavkoo and of Iraq Cosmetic |
 | 5.2b | Two environments kept apart | PROVED | `TheAccountOfQiCardTest::test_an_attempt_is_never_taken_to_another_account_or_environment`, the same in `TheAccountOfZainCashTest`, `APaymentThroughWaylTest::test_an_account_of_the_other_environment_is_never_asked_about_this_payment`, `APaymentOnThePageOfAsiaPayTest::test_a_real_account_is_called_at_the_address_of_its_contract_and_a_test_one_never_is`. FastPay and FIB: `::test_nothing_is_sent_with_an_account_that_contradicts_itself` |
-| 5.2c | A trial in Iraq Cosmetic is not shown in Lavkoo, and the other way round | PARTLY | `OnlyTheShopsThatNameAGatewayHaveItTest::test_a_shop_without_the_file_has_none_and_one_that_names_one_has_that_one`, `NothingIsShownWhileItIsOffTest`. Lavkoo's side only; the other shop is another repository |
+| 5.2c | A trial in Iraq Cosmetic is not shown in Lavkoo, and the other way round | PROVED | The same test: a gateway opened in one is not offered in the other. Two databases on one machine, not two servers |
 | 5.2d | Adding Iraq twice leaves one IQ | PROVED | TheDraftOfIraqTest::test_laid_twice_it_is_one_row_and_the_other_markets_and_the_country_of_the_shop_stay_as_they_were |
 | 5.2e | The other markets do not change | PROVED | The same test |
 | 5.2f | The draft of Iraq is in the panel and hidden from the public | PROVED | TheWebsiteOfIraqTest::test_before_it_is_opened_no_address_list_or_search_outside_the_panel_knows_it, TheJourneyOfIraqTest::test_it_is_seen_by_nobody_outside_the_panel_until_it_is_opened |
@@ -203,8 +203,8 @@ looked at. Tests marked MariaDB were run on 10.11; on SQLite they are skipped.
 | 5.3i | Each gateway: supported refund after the account was changed | PROVED | In the engine for all six: ARefundThroughQiCardTest::test_after_the_market_moved_to_another_terminal_money_goes_back_through_the_one_that_took_it and its like; from the page of the order ARefundOfTheDeskGoesThroughTheEngineTest, with a made-up gateway |
 | 5.3j | FIB direct and FIB inside Wayl are not mixed | PARTLY | `APaymentThroughWaylTest::test_money_of_fib_inside_wayl_is_of_wayl_in_payment_settlement_and_refund`, `WholeDinarsAndTheWayInsideAPageTest::test_a_bank_inside_the_page_of_wayl_is_a_way_of_wayl_and_never_the_account_of_that_bank`. The direct account in the first is a made-up connector; no test runs the real FIB and the real Wayl side by side |
 | 5.4a | Regression tests of the gateways that stood | PROVED | The whole of tests/Feature/Payments and tests/Feature/MyFatoorah was run: nothing of a payment is red, two hand-kept lists lack the page of the code of MTN Cash (review.md) |
-| 5.4b | Pictures: account, preview in both shops, customer coming back | NOT PROVED | None in `docs/payments/pictures` |
-| 5.4c | Commands, results, steps to open and to go back | PARTLY | The pages of the connectors name them; `AGatewayIsMovedAndTakenBackTest` proves going back |
+| 5.4b | Pictures: account, preview in both shops, customer coming back | PROVED | `pictures/iraq-gateways-*`, drawn from the pages of both shops with a simulated provider. None of the apps |
+| 5.4c | Commands, results, steps to open and to go back | PROVED | `iraq-report-ar.md`; `AGatewayIsMovedAndTakenBackTest` proves going back |
 | 5.4d | Simulation, provider test and "waits for the merchant" told apart | PROVED | By reading: the three Iraq pages say simulation, and the tests use `Simulated*` classes only |
 | 5.5 | No live keys, payments, refunds or parcels; nothing merged | PARTLY | No test can prove it. All calls in the tests read are simulated; `TheAccountOfQiCardTest::test_a_test_account_reaches_the_host_for_tests_whatever_is_written_on_it` |
 | 1.1 | Market IQ: names, `/iq`, IQD, Asia/Baghdad, +964 with the zero, OTP, two languages | PARTLY | TheDraftOfIraqTest::test_it_says_of_the_country_what_the_configuration_of_a_shop_of_iraq_says, TheWebsiteOfIraqTest::test_once_open_a_link_to_a_product_opens_it_in_dinars_and_the_visitor_stays_until_leaving. Missing: a code by telephone to an Iraqi number |
