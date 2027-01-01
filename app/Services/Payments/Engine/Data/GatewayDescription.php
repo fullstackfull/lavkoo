@@ -18,7 +18,8 @@ final readonly class GatewayDescription
      * @param list<PaymentMethodKind> $methods
      * @param list<CredentialField> $fields
      * @param array<string, string> $regions region => host the server calls; empty where the provider has one
-     * @param array<string, array{places: int, step: int}>|null $currencies
+     * @param array<string, array{places: int, step: int, least?: string, greatest?: string}>|null $currencies `least` and `greatest` are amounts as text
+     *     that the provider itself refuses to go under or over, whoever the merchant is
      * @param string $referenceScope 'gateway' where a reference is unique at the provider, 'merchant' where only inside one merchant
      * @param bool $fixesTheAmount the provider guarantees in writing that a payment read by the reference it gave is of the amount it was asked for, so an
      *     answer that names no amount still settles. False: such an answer waits for a person

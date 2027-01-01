@@ -32,7 +32,7 @@ final class CollectedMoney
         AttemptRaised::AFTER_THE_HOLD_ENDED->value => PaymentFollowUps::NO_LONGER_HELD,
     ];
 
-    public function __construct(private readonly EngineTables $tables, private readonly PaymentFollowUps $followUps)
+    public function __construct(private readonly EngineTables $tables, private readonly PaymentFollowUps $followUps, private readonly TellsOfMoney $tells)
     {
     }
 
@@ -82,6 +82,7 @@ final class CollectedMoney
             'carrying_out' => $raised === null && $carriesOut ? self::WAITS : null,
             'carried_out_at' => $raised === null && !$carriesOut ? now() : null,
         ])->save();
+        $this->tells->collected(attempt: $attempt);
         if ($raised === null) {
             return true;
         }

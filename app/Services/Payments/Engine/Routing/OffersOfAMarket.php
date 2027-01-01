@@ -27,19 +27,22 @@ final readonly class OffersOfAMarket
         );
     }
 
+    /** For a gateway that is governed, which is off in a market until a row says it is on. */
     public function whyOff(): ?ExclusionReason
     {
-        $off = $this->rows->first(static fn (PaymentGatewayOffer $row): bool => !$row->is_on);
-        if ($off !== null) {
-            return match (true) {
-                $off->channel !== '' => ExclusionReason::CHANNEL_OFF,
-                $off->currency !== '' => ExclusionReason::CURRENCY,
-                $off->market !== '' => ExclusionReason::MARKET_OFF,
-                default => ExclusionReason::GATEWAY_OFF,
-            };
-        }
+        return $this->whySwitchedOff() ?? ($this->rowOfTheMarket() === null ? ExclusionReason::MARKET_OFF : null);
+    }
 
-        return $this->rowOfTheMarket() === null ? ExclusionReason::MARKET_OFF : null;
+    /** For every other way to pay, which is as it always was until a row says otherwise. */
+    public function whySwitchedOff(): ?ExclusionReason
+    {
+        $off = $this->rows->first(static fn (PaymentGatewayOffer $row): bool => !$row->is_on);
+        return $off === null ? null : match (true) {
+            $off->channel !== '' => ExclusionReason::CHANNEL_OFF,
+            $off->currency !== '' => ExclusionReason::CURRENCY,
+            $off->market !== '' => ExclusionReason::MARKET_OFF,
+            default => ExclusionReason::GATEWAY_OFF,
+        };
     }
 
     /** Test unless the row of the market says live, so that a gateway nobody finished setting up never reaches real money. */

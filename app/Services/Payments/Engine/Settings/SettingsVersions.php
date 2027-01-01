@@ -161,11 +161,11 @@ final class SettingsVersions
 
         throw new StalePaymentSettingsException(
             number: $number,
-            since: SettingsDifference::between(before: $seen ?? ['assignments' => [], 'offers' => []], after: $this->documents->inForce()),
+            since: SettingsDifference::between(before: $seen ?? [], after: $this->documents->inForce()),
         );
     }
 
-    /** @param array<string, mixed> $document @return array{assignments: list<array<string, mixed>>, offers: list<array<string, mixed>>} */
+    /** @param array<string, mixed> $document @return array{accounts: list<array<string, mixed>>, assignments: list<array<string, mixed>>, offers: list<array<string, mixed>>} */
     private function sound(array $document): array
     {
         $written = $this->documents->written(document: $document);

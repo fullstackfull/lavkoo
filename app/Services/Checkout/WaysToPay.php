@@ -53,6 +53,12 @@ class WaysToPay
         }
     }
 
+    /** Whether the shop has it switched on at all, before anything is known of a basket. */
+    public function isOpen(string $method): bool
+    {
+        return $this->whyItIsClosed($method) === null;
+    }
+
     private function whyItIsClosed(string $method): ?string
     {
         if ($method === self::WALLET) {
