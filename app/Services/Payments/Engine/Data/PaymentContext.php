@@ -13,6 +13,9 @@ use App\Enums\Payments\PaymentChannel;
  */
 final readonly class PaymentContext
 {
+    /** The company of a shop that registers no companies: the shop itself. Null is something else, that nobody knows who sells. */
+    public const THE_SHOP_ITSELF = 0;
+
     public function __construct(
         public string $market,
         public ?int $company,

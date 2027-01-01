@@ -85,7 +85,7 @@ final class GatewayAccountRegistry
             ->where('environment', $environment)
             ->where('status', true)
             ->get()
-            ->first(static fn (PaymentGatewayAccount $candidate): bool => !$candidate->isReplaced());
+            ->first(static fn (PaymentGatewayAccount $candidate): bool => $candidate->isTheOneOfItsCountry());
 
         $this->accounts[$key] = ['account' => $account, 'at' => time()];
 
@@ -95,11 +95,13 @@ final class GatewayAccountRegistry
     /**
      * The account of this id, whatever its status is now: a payment is verified, settled and refunded through the account it was started against, and an
      * account disabled after the customer went to the gateway must not turn a paid payment into an unsettleable one. Null while the registry is off or
-     * not migrated, and for an id the table does not hold.
+     * not migrated, and for an id the table does not hold. The switch is not asked of an account that assignments govern: it is of the way before them.
      */
     public function byId(int|string $id): ?PaymentGatewayAccount
     {
-        return $this->isEnabled() ? $this->ofRecord(id: $id) : null;
+        $account = $this->ofRecord(id: $id);
+
+        return $this->isEnabled() || $account?->isGovernedByAssignments() ? $account : null;
     }
 
     /**
@@ -143,7 +145,7 @@ final class GatewayAccountRegistry
 
     /**
      * The account a webhook address names, by the unguessable token in its path. Null for an unknown or disabled one. An account whose merchant was
-     * replaced is off for new payments alone: that merchant still says here what became of the payments it took.
+     * replaced is off for new payments alone: that merchant still says here what became of the payments it took. So is one that assignments govern.
      *
      * The token is the only thing about an account that a stranger supplies, and this is the only reader that takes one from a URL, so the match is byte
      * for byte twice over: the column is ascii_bin (its migration), and the row the engine matched is checked against the bytes that were asked for
@@ -152,7 +154,7 @@ final class GatewayAccountRegistry
      */
     public function byWebhookToken(string $token): ?PaymentGatewayAccount
     {
-        if (!$this->isEnabled() || !$this->tableReady() || trim($token) === '') {
+        if (trim($token) === '' || !$this->tableReady()) {
             return null;
         }
 
@@ -164,7 +166,9 @@ final class GatewayAccountRegistry
         }
 
         $matched = PaymentGatewayAccount::query()->where('webhook_path_token', $token)->first();
-        $answers = $matched !== null && (string) $matched->webhook_path_token === $token && ($matched->status || $matched->isReplaced());
+        $answers = $matched !== null && (string) $matched->webhook_path_token === $token
+            && ($this->isEnabled() || $matched->isGovernedByAssignments())
+            && ($matched->status || !$matched->isTheOneOfItsCountry());
         $account = $answers ? $matched : null;
         $this->accounts[$key] = ['account' => $account, 'at' => time()];
 

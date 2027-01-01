@@ -805,6 +805,10 @@ if (!function_exists('payment_gateways')) {
          * their behaviour is left exactly as it was.
          */
         return $paymentGatewaysList->reject(function ($gateway): bool {
+            if (in_array($gateway->key_name ?? null, \App\Services\Payments\PaymentGatewayCatalog::ONLY_THROUGH_THE_ENGINE, true)) {
+                return true;
+            }
+
             if (($gateway->key_name ?? null) !== \App\Services\MyFatoorah\GatewayConfigRepository::KEY) {
                 return false;
             }

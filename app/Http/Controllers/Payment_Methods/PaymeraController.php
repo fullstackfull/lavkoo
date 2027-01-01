@@ -14,6 +14,8 @@ use App\Services\Payments\PaymentGatewayCatalog;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Services\Payments\SettlesAConfirmedPayment;
 use App\Traits\Processor;
+use Brian2694\Toastr\Facades\Toastr;
+use Brick\Math\BigDecimal;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -41,6 +43,9 @@ class PaymeraController extends Controller implements SaysWhatBecameOfAPayment
     use Processor;
 
     private const GATEWAY = 'paymera';
+
+    /** The setting that lets this gateway take whole amounts alone. */
+    public const WHOLE_AMOUNTS_ONLY = 'whole_amounts_only';
 
     private const TEST_BASE_URL = 'https://egate-t.paymera.cc';
     private const LIVE_BASE_URL = 'https://egate.paymera.cc';
@@ -138,6 +143,10 @@ class PaymeraController extends Controller implements SaysWhatBecameOfAPayment
 
         if (!$this->takesTheCurrencyOf(payment: $data)) {
             return $this->paymentFailed(data: $data, reason: 'the_terminal_does_not_take_this_currency', fireHook: false);
+        }
+
+        if ($this->hasNoFigureFor(payment: $data)) {
+            return $this->anotherWayFor(payment: $data);
         }
 
         $callbackUrl = route(
@@ -411,6 +420,28 @@ class PaymeraController extends Controller implements SaysWhatBecameOfAPayment
     private function figureOf(PaymentRequest $payment): int
     {
         return (int) round((float) $payment->payment_amount);
+    }
+
+    /**
+     * Whether this payment is not a whole figure and the shop has said it sends whole ones alone. A payment that was started before it said so was asked for
+     * at the rounded figure, and is read at that one: this is asked when a payment starts and at no other time.
+     */
+    private function hasNoFigureFor(PaymentRequest $payment): bool
+    {
+        return (string) ($this->values->{self::WHOLE_AMOUNTS_ONLY} ?? '') === '1'
+            && BigDecimal::of((string) $payment->payment_amount)->stripTrailingZeros()->getScale() > 0;
+    }
+
+    /** Nothing was asked of Paymera and nothing has become of the payment. A customer who pays for a basket on the website chooses again. */
+    private function anotherWayFor(PaymentRequest $payment): Redirector|RedirectResponse|Application
+    {
+        if ($payment->payment_platform !== 'web' || $payment->success_hook !== HookOfASettledPayment::WRITES_THE_ORDERS) {
+            return $this->paymentFailed(data: $payment, reason: 'the_terminal_takes_whole_amounts_only', fireHook: false);
+        }
+
+        Toastr::error(translate('this_way_takes_whole_amounts_only_choose_another_way'));
+
+        return redirect()->route('checkout-payment');
     }
 
     /** Whether this terminal takes the currency of the payment: one the platform offers Paymera for, and the recorded one where one is. */

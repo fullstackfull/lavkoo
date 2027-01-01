@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Payments\Engine\Attempts\FollowsAttempts;
 use App\Services\Payments\FollowsUpPayments;
 use Illuminate\Console\Command;
 
@@ -18,7 +19,7 @@ class FollowUpPayments extends Command
 
     protected $description = 'Ask the gateways about payments nobody came back from, and write the orders of paid payments that have none';
 
-    public function handle(FollowsUpPayments $payments): int
+    public function handle(FollowsUpPayments $payments, FollowsAttempts $attempts): int
     {
         if (!$payments->isOn()) {
             $this->warn('Following up payments is switched off in the panel. Nothing was asked and nothing was written.');
@@ -27,6 +28,9 @@ class FollowUpPayments extends Command
         }
 
         $isDry = (bool) $this->option('dry-run');
+        if (!$isDry) {
+            $attempts->follow();
+        }
         $found = $payments->run(isDry: $isDry, limit: $this->option('limit') === null ? null : max(1, (int) $this->option('limit')));
         if ($found === null) {
             $this->warn('Another run is at work, or the migration of the register has not run yet. Nothing was done.');
