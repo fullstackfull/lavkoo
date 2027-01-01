@@ -15,6 +15,9 @@ use App\Services\Fulfillment\Decision\Data\ParcelAsked;
  */
 final class ConditionsOfARule
 {
+    /** Goods that lie in a place of the shop itself and with no company. */
+    public const OF_THE_SHOP = 'shop';
+
     /** @return array{0: bool|null, 1: list<RuleFact>} the answer, and what was missing where it is null */
     public static function speaksOf(OwnersRule $rule, ParcelAsked $parcel): array
     {
@@ -113,8 +116,7 @@ final class ConditionsOfARule
             RuleFact::Customer => $parcel->seller->customerId,
             RuleFact::CustomerGroup => $parcel->seller->customerGroups,
             RuleFact::Warehouse => $parcel->warehouseId,
-            // A place of the shop itself is held by nobody else, and that is known.
-            RuleFact::HeldBy => $parcel->heldBy === null ? '' : [$parcel->heldBy->key(), $parcel->heldBy->provider],
+            RuleFact::HeldBy => $parcel->heldBy === null ? self::OF_THE_SHOP : [$parcel->heldBy->key(), $parcel->heldBy->provider],
             RuleFact::FromCountry => $parcel->from,
             RuleFact::ToCountry => $parcel->to->country,
             RuleFact::Governorate => $parcel->to->governorateId,

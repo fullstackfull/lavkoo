@@ -11,6 +11,7 @@ use App\Services\Catalogue\ProductFacts;
 use App\Services\Catalogue\ProductFilterChoices;
 use App\Services\Catalogue\ProductQuestions;
 use App\Services\Documents\LongSheets;
+use App\Services\Fulfillment\Decision\Rules\OwnersRules;
 use App\Services\Geography\Matching\CarrierPlacesSwitch;
 use App\Services\Geography\GeographySwitch;
 use App\Services\Commerce\CampaignCoupons;
@@ -292,6 +293,9 @@ final class FeatureRegistry
                 Need::database('integration_settings'),
                 Need::given(static fn (): bool => self::hasACarrier(), 'needs_a_key_of_the_shipping_company'),
             ], page: ['admin.fulfillment-providers.index']),
+            new Feature(key: 'who_ships_for_whom', group: 'connections', reach: [Feature::WEB, Feature::APP, Feature::PANEL], switch: FeatureSwitch::setting(OwnersRules::SWITCH), needs: [
+                Need::database('who_ships_versions', 'who_ships_decisions'),
+            ], after: 'shipping_companies', here: true, first: 'write_your_rules_and_try_some_orders_first'),
             new Feature(key: 'carrier_places', group: 'connections', reach: [Feature::PANEL], switch: FeatureSwitch::setting(CarrierPlacesSwitch::SETTING), needs: [
                 Need::database('carrier_place_scopes'),
             ], page: ['admin.fulfillment-providers.places.index'], here: true),
