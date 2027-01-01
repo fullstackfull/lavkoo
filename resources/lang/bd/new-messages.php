@@ -17233,4 +17233,5 @@ return [
 	'report_service_supply' => 'সরবরাহকারীর পাঠানো পণ্য',
 	'take_these_batches_first' => 'আগে এই ব্যাচগুলো নিন',
 	'without_a_batch' => 'ব্যাচ ছাড়া',
+	'statement' => 'বিবরণী',
 ];

@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** The files a shipping company settles by. What they say goes to the money and the cash that are kept already (`carrier_money_lines`, `carrier_cash_movements`). */
+/** The files a shipping company settles by. What they say goes to the money and the cash that are kept already (`carrier_money_lines`, `carrier_cash_movements`). Those hold what counts; a file that only waits to be looked at, a line set aside and a transfer shared by parcels have no place in them. */
 return new class extends Migration {
     private const OF_THE_DESK = ['fees_in_package', 'paid_through'];
 

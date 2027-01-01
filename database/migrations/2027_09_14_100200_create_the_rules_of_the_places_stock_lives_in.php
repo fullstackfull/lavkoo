@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** What a shop says of a place its goods stand in. It holds no figure of stock: those stay where they are counted. */
+/** What a shop says of a place its goods stand in. It holds no figure of stock: those stay where they are counted. `inventory_locations` is written by every connector that reads a count, and a rule of the shop must not be changed by one. */
 return new class extends Migration {
     public function up(): void
     {

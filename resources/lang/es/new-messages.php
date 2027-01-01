@@ -24411,4 +24411,5 @@ return [
 	'report_service_supply' => 'Mercancía que envía un proveedor',
 	'take_these_batches_first' => 'Tome primero estos lotes',
 	'without_a_batch' => 'Sin lote',
+	'statement' => 'Extracto',
 ];

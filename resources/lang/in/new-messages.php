@@ -17084,4 +17084,5 @@ return [
 	'report_service_supply' => 'सप्लायर का भेजा सामान',
 	'take_these_batches_first' => 'पहले ये बैच लें',
 	'without_a_batch' => 'बिना बैच',
+	'statement' => 'विवरण',
 ];

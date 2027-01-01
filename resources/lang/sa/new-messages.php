@@ -25348,4 +25348,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'report_service_supply' => 'بضاعة يرسلها المورد',
 	'take_these_batches_first' => 'خذ هذه الدفعات أولًا',
 	'without_a_batch' => 'بلا دفعة',
+	'statement' => 'كشف حساب',
 ];
