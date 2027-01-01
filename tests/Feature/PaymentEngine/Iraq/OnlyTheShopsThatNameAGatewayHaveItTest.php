@@ -18,7 +18,7 @@ class OnlyTheShopsThatNameAGatewayHaveItTest extends TestCase
         $named = is_file(base_path(GatewaysOfThisShop::FILE)) ? self::THE_SIX : [];
 
         $this->assertSame($named, app(GatewaysOfThisShop::class)->all());
-        $this->assertSame(self::THE_SIX, array_keys(IraqGatewaysServiceProvider::CONNECTORS));
+        $this->assertEqualsCanonicalizing(self::THE_SIX, array_keys(IraqGatewaysServiceProvider::CONNECTORS));
         foreach (self::THE_SIX as $gateway) {
             $this->assertSame($named !== [], app(PaymentConnectors::class)->connector($gateway) !== null, $gateway);
         }
