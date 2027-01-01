@@ -87,6 +87,13 @@ class RulesController extends WhoShipsController
         return $this->saving(fn () => $this->draft->putIntoForce($this->by(), $note))->setTargetUrl(route('admin.fulfillment-providers.who-ships.rules'));
     }
 
+    public function turn(Request $request): RedirectResponse
+    {
+        $isOn = (bool) $request->validate(['is_on' => ['required', 'boolean']])['is_on'];
+
+        return $this->saving(fn () => $this->draft->turn($isOn));
+    }
+
     public function goBack(Request $request, OwnersRules $rules, int $version): RedirectResponse
     {
         $basedOn = $request->validate(['based_on' => ['required', 'integer', 'min:1']])['based_on'];

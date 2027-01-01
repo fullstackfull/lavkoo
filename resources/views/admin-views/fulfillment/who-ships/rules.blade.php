@@ -40,6 +40,10 @@
                     @endif
                     <x-k.button variant="secondary" :href="$to('')">{{ translate('what_is_in_force_now') }}</x-k.button>
                 </div>
+            @elseif ($mayPut && $current !== null)
+                <div class="k-decree__do">
+                    <x-k.button :variant="$isOn ? 'secondary' : 'primary'" data-bs-toggle="modal" data-bs-target="#k-rules-turn">{{ translate($isOn ? 'switch_the_rules_off' : 'switch_the_rules_on') }}</x-k.button>
+                </div>
             @endif
         </section>
 
@@ -107,12 +111,22 @@
     </div>
 
     @if ($draft && $mayPut)
-        <x-k.dialog id="k-force" :title="translate('put_it_into_force')" :lead="translate('from_now_on_new_parcels_follow_it')" size="narrow">
+        <x-k.dialog id="k-force" :title="translate('put_it_into_force')" :lead="translate($isOn ? 'from_now_on_new_parcels_follow_it' : 'it_counts_once_the_rules_are_switched_on')" size="narrow">
             <form method="POST" action="{{ $to('.force') }}">
                 @csrf
                 <x-k.field :label="translate('why_is_it_changed')" for="k-note"><input class="form-control" id="k-note" name="note" maxlength="250"></x-k.field>
                 <x-k.step-up id="k-force-step" action="integration_switch" />
                 <div class="k-dialog__foot"><x-k.button variant="primary" type="submit">{{ translate('put_it_into_force') }}</x-k.button></div>
+            </form>
+        </x-k.dialog>
+    @endif
+    @if ($mayPut && $shown === null && $current !== null)
+        <x-k.dialog id="k-rules-turn" :title="translate($isOn ? 'switch_the_rules_off' : 'switch_the_rules_on')" :lead="translate($isOn ? 'what_happens_when_the_rules_go_off' : 'what_happens_when_the_rules_go_on')" size="narrow">
+            <form method="POST" action="{{ $to('.turn') }}">
+                @csrf
+                <input type="hidden" name="is_on" value="{{ $isOn ? 0 : 1 }}">
+                <x-k.step-up id="k-rules-turn-step" action="integration_switch" />
+                <div class="k-dialog__foot"><x-k.button :variant="$isOn ? 'danger' : 'primary'" type="submit">{{ translate($isOn ? 'switch_the_rules_off' : 'switch_the_rules_on') }}</x-k.button></div>
             </form>
         </x-k.dialog>
     @endif

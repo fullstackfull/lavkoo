@@ -239,6 +239,7 @@ final class StaffIntegrationRoutes
             'throwAway' => ['unavailable'],
             'effect' => ['unavailable'],
             'putIntoForce' => ['unavailable'],
+            'turn' => ['unavailable'],
             'goBack' => ['unavailable'],
             'choices' => ['unavailable'],
         ],

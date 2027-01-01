@@ -105,6 +105,7 @@ Route::group([
         Route::get('rules/effect', [RulesController::class, 'effect'])->name('rules.effect');
         Route::get('rules/choices', [RulesController::class, 'choices'])->name('rules.choices');
         Route::post('rules/force', [RulesController::class, 'putIntoForce'])->middleware($puts)->name('rules.force');
+        Route::post('rules/turn', [RulesController::class, 'turn'])->middleware($puts)->name('rules.turn');
         Route::post('rules/back/{version}', [RulesController::class, 'goBack'])->whereNumber('version')->middleware($puts)->name('rules.back');
         Route::post('rules/throw-away', [RulesController::class, 'throwAway'])->middleware($writes)->name('rules.throw-away');
         Route::get('rules/{rule}', [RulesController::class, 'edit'])->where('rule', '-?[0-9]+')->name('rules.edit');

@@ -28158,4 +28158,9 @@ return [
 	'a_road_was_closed' => 'A road was closed',
 	'cash_was_opened_on_a_road' => 'Cash at the door was opened on a road',
 	'cash_was_closed_on_a_road' => 'Cash at the door was closed on a road',
+	'switch_the_rules_on' => 'Switch the rules on',
+	'switch_the_rules_off' => 'Switch the rules off',
+	'what_happens_when_the_rules_go_on' => 'From now on your rules choose the company of every new parcel. What was booked before stays with its company.',
+	'what_happens_when_the_rules_go_off' => 'Every new parcel goes as it went before the rules. The rules stay kept, and what was booked stays with its company.',
+	'it_counts_once_the_rules_are_switched_on' => 'The rules are switched off now. This version is kept and changes nothing until you switch them on.',
 ];

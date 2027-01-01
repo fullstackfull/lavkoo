@@ -24694,4 +24694,9 @@ return [
 	'a_road_was_closed' => 'Se cerró una ruta',
 	'cash_was_opened_on_a_road' => 'Se abrió el efectivo en la puerta en una ruta',
 	'cash_was_closed_on_a_road' => 'Se cerró el efectivo en la puerta en una ruta',
+	'switch_the_rules_on' => 'Activar las reglas',
+	'switch_the_rules_off' => 'Desactivar las reglas',
+	'what_happens_when_the_rules_go_on' => 'Desde ahora tus reglas eligen la empresa de cada paquete nuevo. Lo ya reservado sigue con su empresa.',
+	'what_happens_when_the_rules_go_off' => 'Cada paquete nuevo va como antes de las reglas. Las reglas se guardan y lo reservado sigue con su empresa.',
+	'it_counts_once_the_rules_are_switched_on' => 'Las reglas están desactivadas. Esta versión se guarda y no cambia nada hasta que las actives.',
 ];

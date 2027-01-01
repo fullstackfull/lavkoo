@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Centre;
 
+use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Models\WhoShipsDraft;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\Decision\Data\NotAllowed;
@@ -21,7 +22,7 @@ final readonly class DraftOfTheRules
 {
     public const MIGRATIONS = ['2027_09_10_110000_keep_who_ships_for_whom', '2027_09_15_100000_keep_the_draft_of_who_ships_for_whom'];
 
-    public function __construct(private OwnersRules $rules, private TablesOfTheShop $tables, private AuditLogger $audit)
+    public function __construct(private OwnersRules $rules, private TablesOfTheShop $tables, private AuditLogger $audit, private BusinessSettingRepositoryInterface $settings)
     {
     }
 
@@ -91,6 +92,14 @@ final readonly class DraftOfTheRules
 
             return $version;
         });
+    }
+
+    /** Whether the rules choose at all. Off, every parcel that is still to be booked goes as it always went. */
+    public function turn(bool $isOn): void
+    {
+        $was = OwnersRules::areOn();
+        $this->settings->updateOrInsert(type: OwnersRules::SWITCH, value: (int) $isOn);
+        $this->audit->record(action: 'shipping.rules_turned', subject: ['type' => 'business_setting', 'id' => OwnersRules::SWITCH], before: ['is_on' => $was], after: ['is_on' => $isOn]);
     }
 
     /** @return array{new: list<string>, changed: list<string>, gone: list<string>} the titles, by what the draft does to them */

@@ -35029,4 +35029,9 @@ return [
 	'a_road_was_closed' => 'أُغلق طريق',
 	'cash_was_opened_on_a_road' => 'فُتح الدفع عند الباب على طريق',
 	'cash_was_closed_on_a_road' => 'أُغلق الدفع عند الباب على طريق',
+	'switch_the_rules_on' => 'شغّل القواعد',
+	'switch_the_rules_off' => 'أطفئ القواعد',
+	'what_happens_when_the_rules_go_on' => 'من الآن تختار قواعدك شركة كل طرد جديد. ما حُجز من قبل يبقى مع شركته.',
+	'what_happens_when_the_rules_go_off' => 'كل طرد جديد يمضي كما كان يمضي قبل القواعد. القواعد تبقى محفوظة، وما حُجز من قبل يبقى مع شركته.',
+	'it_counts_once_the_rules_are_switched_on' => 'القواعد مطفأة الآن. تُحفظ هذه النسخة ولا تغيّر شيئاً حتى تشغّلها.',
 ];

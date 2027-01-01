@@ -114,6 +114,22 @@ class TheRulesOfShippingTest extends WhoShipsTestCase
         $this->assertNotNull(WhoShipsDraft::query()->first());
     }
 
+    public function test_rules_in_force_choose_nobody_until_they_are_switched_on_and_stop_when_they_are_switched_off(): void
+    {
+        $this->keep($this->typed());
+        $this->post($this->rules('.force'));
+        $this->get($this->rules(''))->assertSee(translate('the_rules_are_switched_off'));
+        $this->assertFalse(OwnersRules::areOn());
+
+        $this->post($this->rules('.turn'), ['is_on' => 1]);
+        $this->assertTrue(OwnersRules::areOn());
+        $this->get($this->rules(''))->assertSee(translate('the_rules_choose_the_company'));
+
+        $this->post($this->rules('.turn'), ['is_on' => 0]);
+        $this->assertFalse(OwnersRules::areOn());
+        $this->assertSame(1, app(OwnersRules::class)->current()->number);
+    }
+
     public function test_writing_and_putting_into_force_are_two_rights(): void
     {
         BusinessSetting::query()->updateOrInsert(['type' => LogisticsRights::SETTING], ['value' => 1]);
