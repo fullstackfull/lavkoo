@@ -1850,7 +1850,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 1830 | طلب موافقة | a request for approval | a shared part of the platform | `approval_request` (sa, ae, ks) | | |
 | 1831 | قاعدة عمولة | a commission rule | a shared part of the platform | `commission_rule` (sa, ae, ks) | | |
 | 1832 | قاعدة لبوابات الدفع | a payment rule | the panel of the platform | `payment_routing_rule` (sa, ae, ks) | | |
-| 1833 | تسوية بائع | a settlement | a name put together in code | `vendor_settlement` (sa, ae, ks) | | |
+| 1833 | تسوية بائع | a settlement | a shared part of the platform | `vendor_settlement` (sa, ae, ks) | | |
 | 1834 | دفعة لبائع | a payout | a name put together in code | `vendor_payout` (sa, ae, ks) | | |
 | 1835 | الخصومات | Discounts | the panel of the platform, the panel of a shop | `discounts` (sa, ae, ks) | | |
 | 1836 | هل تقبل طلب الاسترداد؟ | Accept this refund request? | a name put together in code | `accept_this_return` (sa, ae, ks) | | |
