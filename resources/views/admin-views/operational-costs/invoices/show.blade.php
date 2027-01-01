@@ -1,6 +1,5 @@
 @extends('layouts.admin.app')
 
-@use('App\Enums\OperationalCosts\CostComponent')
 @use('App\Models\OperationalCostInvoice')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostFormat')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostLabels')
@@ -78,7 +77,7 @@
                                 <li @class(['is-open' => $isOpen, 'is-' . ($row->status ?? 'alone')])>
                                     <div class="k-beside__theirs">
                                         <span class="k-beside__no">{{ $item->line_no }}</span>
-                                        <div><b>{{ CostComponent::tryFrom($item->cost_component) ? translate(CostComponent::from($item->cost_component)->labelKey()) : $item->cost_component }}</b>
+                                        <div><b>{{ CostLabels::component($item->cost_component) }}</b>
                                             @if ($item->description)<span><bdi>{{ $item->description }}</bdi></span>@endif
                                             <small>
                                                 @if ($item->quantity !== null)<span>{{ translate('quantity') }}: <span class="k-num">{{ CostFormat::figure($item->quantity) }}</span></span>@endif
@@ -160,7 +159,7 @@
                         @if ($unbilled->isNotEmpty())
                             <ul>
                                 @foreach ($unbilled as $estimate)
-                                    <li><a href="{{ route('admin.operational-costs.entries.show', $estimate->id) }}">{{ $estimate->component() ? translate($estimate->component()->labelKey()) : $estimate->cost_component }}</a>
+                                    <li><a href="{{ route('admin.operational-costs.entries.show', $estimate->id) }}">{{ CostLabels::component($estimate->cost_component) }}</a>
                                         <span>{{ CostLabels::of('entry_subject', $estimate->subject_type) }} #{{ $estimate->subject_id }} @if ($estimate->external_reference)<bdi>{{ $estimate->external_reference }}</bdi>@endif</span>
                                         <time datetime="{{ $estimate->period_date->toDateString() }}">{{ dateForItsReaders($estimate->period_date, 'j M Y') }}</time>
                                         <b class="k-num">{{ CostFormat::amount($estimate->amount, $estimate->currency) }}</b></li>

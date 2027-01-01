@@ -5,11 +5,15 @@ namespace Tests\Feature\Odoo\Taxes;
 use App\Enums\Odoo\TaxTreatment;
 use App\Models\ExternalOrderLine;
 use App\Models\ExternalOrderMapping;
+use App\Models\OdooTaxAnswer;
 use App\Models\OdooTaxDecision;
 use App\Models\OdooTaxGoodsClass;
+use App\Models\OdooTaxPartyRegistration;
+use App\Models\OdooTaxSellingCompany;
 use App\Models\Order;
 use App\Services\Odoo\Taxes\Sources\OrderTaxes;
 use App\Services\Odoo\Taxes\TaxPolicies;
+use App\Services\Odoo\Taxes\Who\TaxAnswers;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -61,6 +65,7 @@ class TheSalesOfTheShopAskForTheirTaxTest extends ApiAddressTestCase
         $this->registeredFor(['country' => 'AE', 'begins_on' => '2020-01-01']);
         $this->taxRule(['country' => 'AE', 'begins_on' => '2020-01-01']);
         $this->taxRule(['country' => 'AE', 'begins_on' => '2020-01-01', 'conditions' => ['to' => ['abroad']], 'treatment' => 'zero_rated', 'method' => 'none', 'rate' => null]);
+        $this->ownerSaysOurCompanySellsAndPays('AE');
         $this->order();
     }
 
@@ -201,12 +206,169 @@ class TheSalesOfTheShopAskForTheirTaxTest extends ApiAddressTestCase
         $this->assertSame(['channel_order'], OdooTaxDecision::query()->distinct()->pluck('ref_type')->all());
         $this->assertSame(['collector_unknown'], OdooTaxDecision::query()->distinct()->pluck('missing')->all());
 
-        app(TaxPolicies::class)->save(legalEntityId: self::COMPANY, answers: ['collector:market' => 'platform']);
+        $this->ownerSays(about: TaxAnswers::COLLECTOR, answer: TaxAnswers::BY_THE_CHANNEL, country: 'AE', of: ['channel' => 'market']);
         $this->artisan('odoo:taxes:decide');
         $rows = OdooTaxDecision::query()->orderBy('id')->get();
         $this->assertSame([TaxTreatment::CollectedByPlatform, TaxTreatment::CollectedByPlatform], $rows->pluck('treatment')->all());
         $this->assertMoney('100', $rows[0]->net);
         $this->assertMoney('10', $rows[1]->net);
+    }
+
+    public function test_an_order_waits_until_the_selling_company_is_chosen_and_stands_in_the_books(): void
+    {
+        $this->companyIsOn();
+        OdooTaxAnswer::query()->where('about', TaxAnswers::SELLING_COMPANY)->delete();
+        $this->assertOpen('selling_company_unknown');
+
+        $another = OdooTaxSellingCompany::query()->create(['storefront' => 'AE', 'country' => 'AE', 'legal_name' => 'Another that was made up', 'written_by' => 1]);
+        $this->ownerSays(about: TaxAnswers::SELLING_COMPANY, answer: (string) $another->id, country: 'AE', of: ['storefront' => 'AE']);
+        $this->assertOpen('selling_company_not_in_the_books');
+
+        $another->update(['legal_entity_id' => self::COMPANY]);
+        $this->assertDecided(TaxTreatment::Ordinary);
+    }
+
+    public function test_the_website_and_the_app_have_to_agree_because_an_order_does_not_say_which(): void
+    {
+        $this->companyIsOn();
+        $this->ownerSays(about: TaxAnswers::COLLECTOR, answer: TaxAnswers::BY_THE_SELLER, country: 'AE', of: ['channel' => TaxAnswers::APP]);
+        $this->assertOpen('website_or_app_unknown');
+
+        $this->ownerSays(about: TaxAnswers::COLLECTOR, answer: TaxAnswers::NOT_DECIDED, country: 'AE', of: ['channel' => TaxAnswers::APP]);
+        $this->assertOpen('collector_unknown');
+    }
+
+    public function test_every_answer_about_the_goods_of_sellers(): void
+    {
+        $this->companyIsOn();
+        $this->sellerSells();
+        $this->assertOpen('collector_unknown');
+
+        $this->ownerSays(about: TaxAnswers::SELLER_GOODS, answer: TaxAnswers::BY_REGISTRATION, country: 'AE');
+        $this->assertOpen('seller_registration_unknown');
+
+        $this->ownerSays(about: TaxAnswers::SELLER_GOODS, answer: TaxAnswers::BY_THE_SELLER, country: 'AE');
+        $this->assertDecided(TaxTreatment::OwedBySeller);
+        $goods = OdooTaxDecision::query()->standing()->where('ref_line', '11')->sole();
+        $this->assertMoney('180', $goods->net, 'the price without the tax that stands inside it');
+        $this->assertMoney('0', $goods->tax, 'our company owes none of it');
+    }
+
+    public function test_our_company_owes_for_the_sellers_when_that_was_answered(): void
+    {
+        $this->companyIsOn();
+        $this->sellerSells();
+        $this->ownerSays(about: TaxAnswers::SELLER_GOODS, answer: TaxAnswers::BY_OUR_COMPANY, country: 'AE');
+        $this->assertDecided(TaxTreatment::Ordinary);
+    }
+
+    public function test_by_registration_the_registered_seller_owes_and_our_company_for_one_that_is_not(): void
+    {
+        $this->companyIsOn();
+        $this->ownerSays(about: TaxAnswers::SELLER_GOODS, answer: TaxAnswers::BY_REGISTRATION, country: 'AE');
+        $this->order(id: 802);
+        DB::table('orders')->where('id', self::ORDER)->update(['seller_is' => 'seller', 'seller_id' => 4]);
+        DB::table('orders')->where('id', 802)->update(['seller_is' => 'seller', 'seller_id' => 5]);
+        foreach ([4 => 'registered', 5 => 'not_registered'] as $seller => $state) {
+            OdooTaxPartyRegistration::query()->create(['party' => OdooTaxPartyRegistration::SELLER, 'party_id' => $seller, 'country' => 'AE', 'state' => $state, 'begins_on' => '2026-01-01', 'confirmed_by' => 1]);
+        }
+        $this->artisan('odoo:taxes:decide');
+
+        $this->assertSame([TaxTreatment::OwedBySeller], $this->treatmentsOf(self::ORDER));
+        $this->assertSame([TaxTreatment::Ordinary], $this->treatmentsOf(802));
+    }
+
+    public function test_one_seller_can_have_another_answer_than_the_rest(): void
+    {
+        $this->companyIsOn();
+        $this->sellerSells();
+        $this->ownerSays(about: TaxAnswers::SELLER_GOODS, answer: TaxAnswers::BY_OUR_COMPANY, country: 'AE');
+        $this->ownerSays(about: TaxAnswers::SELLER_GOODS, answer: TaxAnswers::BY_THE_SELLER, country: 'AE', of: ['seller_id' => 4]);
+        $this->assertDecided(TaxTreatment::OwedBySeller);
+    }
+
+    public function test_a_change_counts_from_its_day_and_leaves_what_was_decided(): void
+    {
+        $this->companyIsOn();
+        $this->sellerSells();
+        $this->ownerSays(about: TaxAnswers::SELLER_GOODS, answer: TaxAnswers::BY_OUR_COMPANY, country: 'AE');
+        $this->artisan('odoo:taxes:decide');
+        $before = OdooTaxDecision::query()->orderBy('id')->get()->toJson();
+
+        $this->ownerSays(about: TaxAnswers::SELLER_GOODS, answer: TaxAnswers::BY_THE_SELLER, country: 'AE', from: now()->addDays(5)->toDateString());
+        $this->order(id: 802, as: ['seller_is' => 'seller', 'seller_id' => 4]);
+        $this->artisan('odoo:taxes:decide');
+        $this->assertSame([TaxTreatment::Ordinary], $this->treatmentsOf(802), 'the change begins later');
+
+        $this->ownerSays(about: TaxAnswers::SELLER_GOODS, answer: TaxAnswers::BY_THE_SELLER, country: 'AE', from: now()->subDay()->toDateString());
+        $this->order(id: 803, as: ['seller_is' => 'seller', 'seller_id' => 4]);
+        $this->artisan('odoo:taxes:decide');
+        $this->assertSame([TaxTreatment::OwedBySeller], $this->treatmentsOf(803));
+        $this->assertSame($before, OdooTaxDecision::query()->where('ref_id', (string) self::ORDER)->orderBy('id')->get()->toJson());
+    }
+
+    public function test_a_marketplace_split_by_the_kind_of_sale(): void
+    {
+        $this->companyIsOn();
+        $this->saleOfTheMarket(to: 'AE');
+        foreach (['' => TaxAnswers::SPLIT, TaxAnswers::OWN_GOODS => TaxAnswers::BY_OUR_COMPANY, TaxAnswers::SHIPPING => TaxAnswers::BY_THE_CHANNEL] as $kind => $answer) {
+            $this->ownerSays(about: TaxAnswers::COLLECTOR, answer: $answer, country: 'AE', of: ['channel' => 'market', 'sale_kind' => $kind]);
+        }
+        $this->artisan('odoo:taxes:decide');
+
+        $rows = OdooTaxDecision::query()->where('ref_type', 'channel_order')->orderBy('id')->get();
+        $this->assertSame([TaxTreatment::Ordinary, TaxTreatment::CollectedByPlatform], $rows->pluck('treatment')->all());
+    }
+
+    public function test_a_marketplace_sale_to_another_country_follows_its_own_part_and_waits_when_the_place_is_not_known(): void
+    {
+        $this->companyIsOn();
+        foreach (['' => TaxAnswers::SPLIT, TaxAnswers::OWN_GOODS => TaxAnswers::BY_OUR_COMPANY, TaxAnswers::SHIPPING => TaxAnswers::BY_OUR_COMPANY, TaxAnswers::CROSS_BORDER => TaxAnswers::BY_THE_CHANNEL] as $kind => $answer) {
+            $this->ownerSays(about: TaxAnswers::COLLECTOR, answer: $answer, country: 'AE', of: ['channel' => 'market', 'sale_kind' => $kind]);
+        }
+        $sale = $this->saleOfTheMarket(to: null);
+        $this->artisan('odoo:taxes:decide');
+        $this->assertSame(['buyer_place_unknown'], OdooTaxDecision::query()->where('ref_type', 'channel_order')->distinct()->pluck('missing')->all());
+
+        $sale->update(['snapshot' => ['destination' => ['country' => 'KW']]]);
+        $this->artisan('odoo:taxes:decide');
+        $this->assertSame([TaxTreatment::CollectedByPlatform], OdooTaxDecision::query()->standing()->where('ref_type', 'channel_order')->get()->pluck('treatment')->unique()->values()->all());
+    }
+
+    private function saleOfTheMarket(?string $to): ExternalOrderMapping
+    {
+        $account = DB::table('sales_channel_accounts')->insertGetId(['channel' => 'market', 'name' => 'A market', 'legal_entity_id' => self::COMPANY, 'created_at' => now(), 'updated_at' => now()]);
+        $sale = ExternalOrderMapping::query()->create([
+            'account_id' => $account, 'sales_channel' => 'market', 'external_order_id' => 'M-1', 'currency' => 'AED', 'shipping_total' => '11', 'tax_total' => '11',
+            'prices_include_tax' => true, 'purchased_at' => now(), 'order_id' => self::ORDER, 'snapshot' => $to === null ? null : ['destination' => ['country' => $to]],
+        ]);
+        ExternalOrderLine::query()->create(['mapping_id' => $sale->id, 'external_line_id' => '1', 'quantity' => 1, 'line_total' => '120', 'discount_total' => '10', 'tax_total' => '10', 'currency' => 'AED']);
+        DB::table('orders')->update(['payment_method' => 'marketplace_prepaid']);
+
+        return $sale;
+    }
+
+    private function sellerSells(): void
+    {
+        DB::table('orders')->update(['seller_is' => 'seller', 'seller_id' => 4]);
+    }
+
+    private function assertOpen(string $missing): void
+    {
+        $this->artisan('odoo:taxes:decide');
+        $this->assertSame([$missing], OdooTaxDecision::query()->standing()->distinct()->pluck('missing')->all());
+    }
+
+    private function assertDecided(TaxTreatment $treatment): void
+    {
+        $this->artisan('odoo:taxes:decide');
+        $this->assertSame([$treatment], $this->treatmentsOf(self::ORDER));
+    }
+
+    /** @return list<TaxTreatment> */
+    private function treatmentsOf(int $order): array
+    {
+        return OdooTaxDecision::query()->standing()->where('ref_id', (string) $order)->get()->pluck('treatment')->unique()->values()->all();
     }
 
     private function companyIsOn(): void

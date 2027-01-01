@@ -32,6 +32,7 @@ class OdooTaxSourcesController extends Controller
         return view('admin-views.accounting.odoo.taxes.sources', [
             'companies' => $this->companies->all(),
             'entity' => $entity,
+            'mayBringIn' => $this->companies->worksWithAll(),
             'proposals' => OdooTaxRule::query()->withoutGlobalScope(StaffCountryCompanyRowScope::class)
                 ->where('legal_entity_id', OdooTaxRule::REGISTER)->where('country', $entity->country)->orderBy('id')->get(),
             'taken' => OdooTaxRule::query()->where('legal_entity_id', $entity->id)->pluck('code')->flip(),

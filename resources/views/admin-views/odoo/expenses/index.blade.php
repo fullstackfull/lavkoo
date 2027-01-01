@@ -1,6 +1,5 @@
 @extends('layouts.admin.app')
 
-@use('App\Enums\Expenses\ExpenseCategory')
 @use('App\Enums\Expenses\ExpenseNature')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostFormat')
 @use('App\Services\Odoo\Expenses\ExpenseFilters')
@@ -94,7 +93,7 @@
                         @foreach (array_diff_key($kept, array_flip(['category', 'nature', 'from', 'to', 'country'])) as $name => $value)<input type="hidden" name="{{ $name }}" value="{{ $value }}">@endforeach
                         <select class="k-pick" name="category" aria-label="{{ translate('expense_category') }}">
                             <option value="">{{ translate('expense_category') }}: {{ translate('all') }}</option>
-                            @foreach (ExpenseCategory::cases() as $category)<option value="{{ $category->value }}" @selected($filters->category === $category)>{{ $category->label() }}</option>@endforeach
+                            @foreach ($categories as $category)<option value="{{ $category->value }}" @selected($filters->category === $category)>{{ $category->label() }}</option>@endforeach
                         </select>
                         <select class="k-pick" name="nature" aria-label="{{ translate('what_it_is_to_the_books') }}">
                             <option value="">{{ translate('what_it_is_to_the_books') }}: {{ translate('all') }}</option>

@@ -1,6 +1,6 @@
 # Taxes: the decision of every line, and its evidence
 
-Part of [the shops and Odoo](PROGRAM.md). Panel: `admin.accounting.odoo.taxes.index` (five pages: the file, a rule, the sources, the report, and one for a shop without a company).
+Part of [the shops and Odoo](PROGRAM.md). Panel: `admin.accounting.odoo.taxes.index` (six pages: the file, who sells and who pays, a rule, the sources, the report, and one for a shop without a company).
 
 What a customer is charged does not change. `order_taxes` stays what it is; this part says beside it what the rules of the company come to, and names the difference.
 
@@ -9,13 +9,14 @@ What a customer is charged does not change. `order_taxes` stays what it is; this
 | Piece | State |
 |---|---|
 | Registrations, rules, classes of goods, per company and country, by a person, with the trail | built |
+| Who sells, who pays on each channel, goods of sellers, the side that works it out | built: answered in the panel, **nothing answered yet** |
 | Decision of a line, its frozen copy, corrections by the original | built |
 | Sales of the shop, orders of marketplaces, refunds | built: `php artisan odoo:taxes:decide` |
 | Ties to taxes and fiscal positions of Odoo, and hearing that one changed | built; reading **verified on a test Odoo** (see below) |
 | Comparing the tax of both sides, document by document | built; the same |
 | Report by registration, period and currency | built |
 | Settings for sending invoices to an authority | built as a rehearsal: it builds no official format and sends nothing |
-| Register of sources | built: 193 leads and 38 proposed rules for 9 countries and the European Union, **none read at its source** |
+| Register of sources | built: 210 leads and 38 proposed rules, each rule with what a search returned of its page; **no page was opened** |
 | Supplier bills, fees, imports, customs, withholding, excise | decided by the same rules when asked; nobody asks yet (see "How another part uses it") |
 | Periodic and profit taxes | figures for the accountant only, in the report |
 
@@ -36,9 +37,9 @@ Reading Odoo needs the switches of the engine as well: `taxes` from Odoo, its fi
 
 ## How a line is decided
 
-`TaxQuestion` holds everything known of a line; what is not known is `null`. `TaxDecider` answers with one of eight states:
+`TaxQuestion` holds everything known of a line; what is not known is `null`. `TaxDecider` answers with one of nine states:
 
-`ordinary`, `zero_rated`, `exempt`, `outside_scope`, `not_registered`, `collected_by_platform`, `reverse_charge`, `not_decided`.
+`ordinary`, `zero_rated`, `exempt`, `outside_scope`, `not_registered`, `collected_by_platform`, `owed_by_seller`, `reverse_charge`, `not_decided`.
 
 - **Not decided is never zero.** It has no amount, carries the code of what is missing (`App\Enums\Odoo\TaxGap`), and holds back its own document and no other.
 - Only a rule a person wrote as documented decides. To be that, it needs its source, the day it was looked at, who looked, its first day, and examples worked out by hand on both edges that the engine reaches. A proposed rule is shown and decides nothing (`rule_only_proposed`).
@@ -47,6 +48,24 @@ Reading Odoo needs the switches of the engine as well: `taxes` from Odoo, its fi
 - Rule, rate, base, amount, rounding, facts and evidence are copied into `odoo_tax_decisions`. A later rate changes no row. A new decision of the same line stands beside the old one, which stays.
 - What goes back is taxed by the original: its rule, its rate, its share; never more than is left of it. Half of 110 with 10% within is 50 and 5, also after the rate went up.
 - Amounts are decimal text, never floats, in the decimals of the currency. Rounding by line or by document is a field of the rule; the tax of a document is shared over its lines by their part of it, so the lines add up to it.
+
+## Who sells and who pays
+
+`admin.accounting.odoo.taxes.who`, one tab for each country. Every answer is a row of `odoo_tax_answers` with the day it begins: a change adds a row, counts from its day, and touches no document that was decided. No answer is written by the program, and a missing one holds the document.
+
+| Answer | Options | While it is missing |
+|---|---|---|
+| The company that sells in a shop | any written down in `odoo_tax_selling_companies`, with the country of its registration and its tax registrations | `selling_company_unknown`; `selling_company_not_in_the_books` for one that is not tied to the company whose books take the order |
+| Who pays on a channel: website, app, Amazon, Noon, Trendyol, any other | the channel, our company, the seller, split by kind of sale | `collector_unknown` |
+| Goods of a seller in our shop | our company, the seller, by the seller's registration; for a country, a shop or one seller, the narrowest wins | `collector_unknown`, or `seller_registration_unknown` with the list of those sellers on the page |
+| The side that works the tax out | the shop, Odoo | the shop, as the owner decided |
+
+- Split asks for our own goods, goods of a seller, sales to another country, delivery and the fees of the channel. Abroad goes before the kind of goods; when the country of the buyer is not known and it would matter, the sale waits (`buyer_place_unknown`).
+- An order does not say whether it came by the website or the app. While their answers differ it waits (`website_or_app_unknown`).
+- `owed_by_seller` has no tax of ours and puts none into a document in Odoo. Where the shop kept no amount, the rule of the country says what of the price is not tax.
+- The answer about the fees of a channel is kept and nothing reads it yet: they are a bill of the channel, and the part of purchases has to ask.
+- What was found in the pages of the channels is in `resources/data/odoo/tax-who-pays.json`, shown beside the options with its address and day, and never applied. For Trendyol outside AE, and for every channel in KW, QA, BH, OM, IQ and SY, nothing was found.
+- A choice of Odoo as the side is carried in `TaxesOfADocument::of()['side']`; who sends the document has to follow it.
 
 ## How another part uses it
 
@@ -83,6 +102,12 @@ So the same basket has another tax after an upgrade to 19.0 if nobody looks at t
 
 Nothing asks for a release by its number: whether a model is there is asked of the server.
 
+## A supplier's country, and a kind without a tax line
+
+**Where a supplier or a seller is** decides whether a tax is withheld from what they are paid. A person writes it: in the form of the supplier (Suppliers), or on the settings page of the shop of a seller. It is kept in `odoo_tax_party_seats`; `PartySeats::countryOf()` gives it to whoever asks, as the fact `from`. While it is missing, a service or a fee that is bought waits with the gap `party_country_missing`. Withholding is asked only when the country is known and is another one than that of the tax. Nobody asks with the country of a seller yet.
+
+**No tax line in Odoo for a kind.** Exempt, zero-rated and out of scope have no rate, and some books in Odoo have no 0% tax for them. On the page of such a rule a person says so once: it counts for that set of books, for sales or for purchases, and for every rule of the kind (`odoo_tax_kinds_without_a_line`, `KindsWithoutALine`). Until it is said the document waits with `tax_not_tied`. A rule that was tied goes by its tie, and a kind with a rate always needs its tax. Whether a tax return needs the 0% line is a question for the accountant.
+
 ## Countries the seven shops name
 
 Read in the configuration of each repository (`config/home.php`, `config/gcc.php`). What their servers set over it is not known here.
@@ -101,7 +126,16 @@ All seven list SA, AE, KW, QA, BH and OM as markets, each switched off unless it
 
 ## Sources
 
-`resources/data/odoo/tax-proposals.json`: each lead has its country, topic, address, the day and **how it was read**. The sites of the tax authorities (SA, AE, KW, QA, BH, OM, IQ, SY, IT) and of the European Union refuse connections from this container, so nothing was read there: 185 leads were seen in the results of a search, 5 are names of a law without a text (IQ 3, SY 2), 3 were refused when opened (SA, BH, IT). A rate in that file is a proposal being checked. Nothing in the code reads it to work out a tax; taking one over from the page makes a proposed rule, which decides nothing until a person documents it.
+`resources/data/odoo/tax-proposals.json`: each lead has its country, topic, address, the day and **how it was read**. The sites of the authorities refuse connections from this container, so no page was opened. On 2027-01-01 the official page of each of the 38 rules was looked up by a search limited to the site of its authority: 35 rules have a page, its day and what the search returned of it (8 as an excerpt, 27 in the words of the search, and the row says which); none was contradicted. Everything stays a proposal until a person opens the page. Nothing in the code reads the file to work out a tax.
+
+To look at first:
+
+- **KW**: no official page was found that says whether there is a VAT (3 rules).
+- **IT**: D.Lgs. 10/2026 takes the place of DPR 633/1972 from 2027-01-01. The rates were not seen to change, the numbers of the articles do.
+- **IQ**: food and medicines had no customs duty from 2026-10-07 to 2026-12-31; whether that goes on was not found.
+- **OM**: the search ties exports to article 52, the rule says 51 and 53.
+- **BH**: the rate before 2022 was 5%.
+- **SA**: from 2026-01-01 a marketplace owes the tax for a resident seller who is not registered, unless every one of several conditions is met.
 
 ## From Premier Dash
 
@@ -128,22 +162,17 @@ For the qualified accountant of each company, before anything is switched on:
 5. Payments abroad: what is withheld, on which account, with which certificate?
 6. Imports: who is the importer, and which paper gives the base of the customs?
 
-For the owner:
-
-1. Which company sells in each shop, and where is it registered?
-2. Each marketplace: does it collect the tax itself, or does the company? (`collector:<channel>`)
-3. Goods of a seller: who owes the tax, the seller or the company?
-4. Which side works the tax out, the shop or Odoo? (`side`; not answered: no document carries a tax into Odoo)
+For the owner, all in the panel and none of them blocking the building: the selling company of each shop, who pays on each channel, and the goods of sellers.
 
 ## Lines proposed to others
 
-- `docs/gcc/table-ownership.json`: `odoo_tax_decisions`, `odoo_tax_goods_classes`, `odoo_tax_registrations`, `odoo_tax_rules`, `odoo_tax_sending_settings`, `odoo_tax_ties`: scope `legal_entity`, by `legal_entity_id`.
-- `ACompanyIsWrittenFromItsCountryTest`: the classes of `app/Services/Odoo/Taxes` and the three controllers of the file, its rules and the report; each takes the company from the question, the order or the chosen file, never from a default.
-- `HarnessMoneyColumnsMatchProductionTest::NOT_AN_AMOUNT`: `odoo_tax_rules.deductible_percent`, a percentage.
-- `PersonalColumns`: `odoo_tax_rules.reason`, why a rule is as it is; no data of a person.
-- `storefront-key-stored-readings.php`: `OdooTaxReportController::period` and `Sources/TaxDays::inTheTimeOf`, one reading each, for the time zone of a country.
-- `StaffIntegrationRoutes`: rules for `admin.accounting.odoo.taxes.*`. Until then an employee limited to a country is refused, which is the safe side.
-- `ScheduleDefinition`: `odoo:taxes:decide`, daily.
+- `docs/gcc/table-ownership.json`: `odoo_tax_answers`, `odoo_tax_party_registrations`, `odoo_tax_selling_companies`: scope `country`, by `country`. `odoo_tax_party_seats`: scope `platform`, a supplier or a seller is of no one shop. `odoo_tax_decisions`, `odoo_tax_goods_classes`, `odoo_tax_registrations`, `odoo_tax_rules`, `odoo_tax_sending_settings`, `odoo_tax_ties`, `odoo_tax_kinds_without_a_line`: scope `legal_entity`, by `legal_entity_id`.
+- `ACompanyIsWrittenFromItsCountryTest`: the classes of `app/Services/Odoo/Taxes` and the four controllers of the file, who pays, its rules and the report; each takes the company from the question, the order or the chosen file, never from a default.
+- `PersonalColumns`: `odoo_tax_rules.reason` and `odoo_tax_answers.reason`, why a rule or an answer is as it is, and `odoo_tax_selling_companies.note`, a note about a company; no data of a person. `odoo_tax_party_registrations.number` is encrypted.
+- `storefront-key-stored-readings.php`: `OdooTaxReportController::period` and `Sources/TaxDays::inTheTimeOf`, one reading each, for the time zone of a country; `Sources/OrderTaxes::questionsOf`, STORED, the shop of the order; `Who/TaxShops`, STOREFRONT in `shopsOf` and COUNTRY in `countries`; `TaxWords::country`, STOREFRONT, whether a country has a name of its own.
+- `ScheduleDefinition`, after `odoo:hear`: `$schedule->command('odoo:taxes:decide')->dailyAt('04:10')->withoutOverlapping(60)->runInBackground()->when((bool) config('odoo.enabled'));`, with its row in `ScheduleInWords` and in the two lists of `tests/Feature/Queue`. Not put in from the provider: those lists read only the schedule of `ScheduleDefinition`, and the line would stand outside them.
 - `tests/Support/StaffExportInventory.php`: `OdooTaxReportController`, `admin/accounting/odoo/taxes/report/file`: the decisions of one company for a period, no data of a customer; settled by the company the employee was given.
 - `.github/workflows/ci.yml` (`paths` of a group and the strict-mode job) and `scripts/ci/gate-chunks.txt`: `tests/Feature/Odoo`, for all parts at once.
-- The menu of accounting: a link to `admin.accounting.odoo.taxes.index`.
+- EXPENSES, `ExpenseTaxes::question()`: `facts: ['from' => $this->seats->countryOf(party: OdooTaxPartySeat::SUPPLIER, partyId: $expense->supplier_id)],` with `PartySeats $seats` in the constructor. Until then every service waits with "the country of the supplier is not written", also where it is written.
+- PURCHASES, `TaxesOfABill::questionsOf()`: the same fact beside `to`, with the supplier of the bill.
+- The menu, a fixed list in `resources/views/layouts/admin/partials/v2/_side-bar.blade.php`, after `costs-odoo`: `['costs-odoo-taxes', 'tax_file', 'admin.accounting.odoo.taxes.index', 'admin/accounting/odoo/taxes*'],`

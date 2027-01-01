@@ -42,7 +42,24 @@ final readonly class SaleOfTheShop
     /** What the sale is of. The same as long as its lines and its customer are. */
     public function sign(): string
     {
-        return substr(hash('sha256', json_encode([$this->customerId, array_map(static fn (SaleLine $line): array => $line->sign(), $this->lines)], JSON_THROW_ON_ERROR)), 0, 10);
+        return $this->signOf(static fn (SaleLine $line): array => [$line->key, ...$line->sign()]);
+    }
+
+    /** Whether the lines that carry this sign are ours as they stand. Those sent before a line had a name of its own are signed without it. */
+    public function isSignedBy(string $sign): bool
+    {
+        return in_array($sign, [$this->sign(), $this->signOf(static fn (SaleLine $line): array => $line->sign())], true);
+    }
+
+    public function refOfLine(SaleLine $line): LocalRef
+    {
+        return new LocalRef(type: $this->ref->type, id: $this->ref->id, line: $line->key);
+    }
+
+    /** @param callable(SaleLine): list<mixed> $ofLine */
+    private function signOf(callable $ofLine): string
+    {
+        return substr(hash('sha256', json_encode([$this->customerId, array_map($ofLine, $this->lines)], JSON_THROW_ON_ERROR)), 0, 10);
     }
 
     /** Another one at every move, also when the sale comes back to what it was before. */

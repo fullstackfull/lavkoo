@@ -48,6 +48,7 @@ class OdooTaxRule extends Model
         'begins_on' => 'date:Y-m-d',
         'ends_on' => 'date:Y-m-d',
         'last_checked_on' => 'date:Y-m-d',
+        'source_seen_on' => 'date:Y-m-d',
         'examples' => 'array',
         'approved_by' => 'integer',
         'approved_at' => 'datetime',

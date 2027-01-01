@@ -20,6 +20,7 @@ use App\Services\Odoo\Engine\Policies;
 use App\Services\Odoo\StockAndOrders\Orders\SalesOfTheShop;
 use App\Services\Odoo\StockAndOrders\Stock\StockPlaces;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
+use App\Services\Odoo\StockAndOrders\Support\RemoteValue;
 use App\Services\Odoo\StockAndOrders\Support\SetAside;
 use App\Services\Odoo\StockAndOrders\Support\StepInOdoo;
 use App\Services\Odoo\StockAndOrders\Support\StepsDeclared;
@@ -101,7 +102,8 @@ class TellsReturns implements TellsOdoo
         $variant = (string) DB::table('order_details')->where('id', $return->order_details_id)->value('variant');
         $product = $this->links->remoteOf($scope, Refs::product(id: $return->product_id, variant: $variant), Refs::PRODUCT) ?? throw new OdooStoppedHere('product_not_tied');
         $origin = $this->references->referenceOf($scope, Refs::return(id: $return->id));
-        $taken = $this->moveThatTookThem(scope: $scope, sale: $sale, product: $product, units: (int) $return->qty);
+        $line = $this->links->remoteOf($scope, Refs::order(id: $return->order_id, line: (string) $return->order_details_id), Refs::SALE_LINE);
+        $taken = $this->moveThatTookThem(scope: $scope, sale: $sale, product: $product, units: (int) $return->qty, line: $line);
         $move = [
             'product_id' => $product->id, 'product_uom_qty' => (int) $return->qty, 'location_id' => $from, 'location_dest_id' => $to,
             // Without the line of the sale Odoo would go on counting these as delivered, and invoice them.
@@ -117,7 +119,7 @@ class TellsReturns implements TellsOdoo
     }
 
     /** The movement that brought so many of these to the customer, with enough of them not back yet. */
-    private function moveThatTookThem(OdooScope $scope, RemoteRef $sale, RemoteRef $product, int $units): RemoteRecord
+    private function moveThatTookThem(OdooScope $scope, RemoteRef $sale, RemoteRef $product, int $units, ?RemoteRef $line): RemoteRecord
     {
         $moves = $left = [];
         foreach ($this->odoo->all($scope, Refs::MOVE, [
@@ -131,6 +133,9 @@ class TellsReturns implements TellsOdoo
                 $left[$back->values['origin_returned_move_id'][0]] = $left[$back->values['origin_returned_move_id'][0]]->minus($back->values['product_qty']);
             }
         }
+        // The same article may stand on two lines at two prices: what came back is of the one the customer names.
+        $isOfTheLine = static fn (int $moveId): bool => $line !== null && RemoteValue::id($moves[$moveId]->values['sale_line_id']) === $line->id;
+        uksort($left, static fn (int $one, int $other): int => [$isOfTheLine($other), $one] <=> [$isOfTheLine($one), $other]);
         foreach ($left as $moveId => $leftOfIt) {
             if ($leftOfIt->compareTo($units) >= 0) {
                 return $moves[$moveId];

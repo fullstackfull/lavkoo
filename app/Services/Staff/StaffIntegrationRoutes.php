@@ -11,6 +11,11 @@ use App\Http\Controllers\Admin\Accounting\OdooConnectionController;
 use App\Http\Controllers\Admin\Accounting\OdooMappingController;
 use App\Http\Controllers\Admin\Accounting\OdooOutboxController;
 use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
+use App\Http\Controllers\Admin\Accounting\OdooTaxFileController;
+use App\Http\Controllers\Admin\Accounting\OdooTaxReportController;
+use App\Http\Controllers\Admin\Accounting\OdooTaxRuleController;
+use App\Http\Controllers\Admin\Accounting\OdooTaxSourcesController;
+use App\Http\Controllers\Admin\Accounting\OdooTaxWhoController;
 use App\Http\Controllers\Admin\Odoo\Documents\DocumentChoiceController;
 use App\Http\Controllers\Admin\Odoo\Documents\OdooDocumentController;
 use App\Http\Controllers\Admin\Odoo\StockAndOrders\SaleSettingsController;
@@ -340,6 +345,46 @@ final class StaffIntegrationRoutes
             'save' => ['odoo_scope.input:scope'],
             'names' => ['odoo_scope.route:scope'],
         ],
+        // A tax file belongs to a company and a rule to the company of its row; a proposal of the register belongs to none and is taken over for a company that is named.
+        // Who sells and who pays is answered for a country. Bringing the register in writes the proposals of every country, and a seller is of no one country.
+        OdooTaxFileController::class => [
+            'index' => ['list', 'company.input:entity?'],
+            'turn' => ['company.input:entity'],
+            'answers' => ['company.input:entity'],
+            'register' => ['company.input:entity'],
+            'classGoods' => ['company.input:entity'],
+            'sending' => ['company.input:entity'],
+            'rehearse' => ['company.input:entity'],
+        ],
+        OdooTaxWhoController::class => [
+            'index' => ['list', 'country.input:country?'],
+            'company' => ['country.input:country'],
+            'choose' => ['country.input:country'],
+            'register' => ['country.input:country'],
+            'channel' => ['country.input:country'],
+            'sellers' => ['country.input:country'],
+            'side' => ['country.input:country'],
+            'seat' => ['unavailable'],
+        ],
+        OdooTaxReportController::class => [
+            'index' => ['list', 'company.input:entity?'],
+            'download' => ['company.input:entity'],
+        ],
+        OdooTaxSourcesController::class => [
+            'index' => ['list', 'company.input:entity?'],
+            'bringIn' => ['unavailable'],
+        ],
+        OdooTaxRuleController::class => [
+            'adopt' => ['company.input:entity'],
+            'show' => ['odoo_tax_rule.route:rule'],
+            'save' => ['odoo_tax_rule.route:rule'],
+            'approve' => ['odoo_tax_rule.route:rule'],
+            'turn' => ['odoo_tax_rule.route:rule'],
+            'end' => ['odoo_tax_rule.route:rule'],
+            'revise' => ['odoo_tax_rule.route:rule'],
+            'tie' => ['odoo_tax_rule.route:rule'],
+            'noLine' => ['odoo_tax_rule.route:rule'],
+        ],
         // The centre of the shops and Odoo decides for the whole installation: a connection carries every market, a stop holds all of them, and a row of the trail names
         // none, so whoever is restricted to some countries does not reach it.
         OdooCentreController::class => ['index' => ['unavailable'], 'turn' => ['unavailable'], 'settle' => ['unavailable'], 'stop' => ['unavailable'], 'lift' => ['unavailable'], 'trail' => ['unavailable']],
@@ -421,6 +466,10 @@ final class StaffIntegrationRoutes
             return $subject === 'company' ? self::booksOfTheirOwn() : [];
         }
 
+        if ($subject === 'country') {
+            return is_string($value) && $value !== '' ? ['countries' => [$value]] : null;
+        }
+
         $id = StaffRouteIds::one(value: $value);
 
         if ($id === null) {
@@ -444,6 +493,7 @@ final class StaffIntegrationRoutes
             'odoo_posting' => self::companyOfARow(table: 'odoo_posting_queue', rowId: $id[0]),
             'odoo_document' => self::companyOfARow(table: 'odoo_documents', rowId: $id[0]),
             'odoo_scope' => self::companyOfARow(table: 'odoo_scopes', rowId: $id[0]),
+            'odoo_tax_rule' => self::companyOfARow(table: 'odoo_tax_rules', rowId: $id[0]),
             'odoo_question' => self::companyOfARow(table: 'odoo_scopes', rowId: (int) TradeQuestion::whereKey($id[0])->value('scope_id')),
             default => null,
         };

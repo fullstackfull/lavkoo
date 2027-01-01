@@ -4,14 +4,16 @@ namespace App\Services\Odoo\Engine;
 
 use App\Enums\Odoo\OdooDomain;
 use App\Models\Odoo\OdooEvent;
+use App\Services\Odoo\Contracts\AsksAgain;
 use App\Services\Odoo\Contracts\ShopOutbox;
 use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\ShopEvent;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Database\Eloquent\Builder;
 
 /** One row for each domain that wants the event, in the transaction of the change itself. A stop does not keep an event out: it waits until the stop is lifted. */
-class Outbox implements ShopOutbox
+class Outbox implements AsksAgain, ShopOutbox
 {
     public const TELLERS = 'odoo.tells';
 
@@ -31,6 +33,12 @@ class Outbox implements ShopOutbox
         foreach ($this->domainsThatHear($event->name) as $domain) {
             $this->keep($event, $domain);
         }
+    }
+
+    public function choiceWasMade(string $choice, ?OdooScope $scope = null): int
+    {
+        return OdooEvent::query()->where('waits_for', $choice)->where('state', OdooEvent::HELD)
+            ->when($scope !== null, static fn (Builder $query): Builder => $query->where('scope_id', $scope->id))->update(['due_at' => now()]);
     }
 
     private function keep(ShopEvent $event, OdooDomain $domain): void

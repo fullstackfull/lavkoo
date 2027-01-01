@@ -21,6 +21,8 @@ use App\Services\Odoo\Documents\Invoicing\TaxFromTheDesk;
 use App\Services\Odoo\Documents\Invoicing\TellsInvoices;
 use App\Services\Odoo\Documents\Matching\OrdersToMatch;
 use App\Services\Odoo\Documents\Matching\TillDaysToMatch;
+use App\Services\Odoo\Contracts\RunsByTheClock;
+use App\Services\Odoo\Documents\OnTheClock;
 use App\Services\Odoo\Documents\Payments\TellsPayments;
 use App\Services\Odoo\Documents\Payments\TellsRefunds;
 use App\Services\Odoo\Documents\Payments\TellsTopUps;
@@ -30,7 +32,6 @@ use App\Services\Odoo\Documents\Register\EventsOfTheOtherParts;
 use App\Services\Odoo\Documents\Register\FinancialEventRegister;
 use App\Services\Odoo\Documents\Tills\TellsTillDays;
 use App\Services\Odoo\Documents\Tills\TellsTillPayments;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +42,7 @@ class DocumentsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->tag([OnTheClock::class], RunsByTheClock::TAG);
         $this->app->tag([DocumentEvents::class], 'odoo.financial_events');
         $this->app->tag([TellsInvoices::class, TellsTillDays::class, TellsTillPayments::class, TellsCreditNotes::class, TellsPayments::class, TellsRefunds::class, TellsTopUps::class, TellsDues::class, TellsPayouts::class, TellsEntries::class], 'odoo.tells');
         $this->app->tag([DocumentWrites::class], 'odoo.writes');
@@ -58,10 +60,6 @@ class DocumentsServiceProvider extends ServiceProvider
         Route::middleware('web')->group(base_path('routes/admin/odoo/documents.php'));
 
         $this->noteTheMoney();
-
-        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
-            $schedule->command('odoo:note-money')->hourlyAt(41)->withoutOverlapping(50);
-        });
     }
 
     /** The models whose writing moves the money of an order. What is written past them is found by the hourly look. Each answers at once while Odoo is off. */

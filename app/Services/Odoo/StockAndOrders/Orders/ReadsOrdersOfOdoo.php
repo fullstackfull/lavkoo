@@ -79,7 +79,7 @@ class ReadsOrdersOfOdoo
         );
     }
 
-    /** @return array{product: int, variant: string, units: int, price: Money, tax: Money} */
+    /** @return array{there: int, product: int, variant: string, units: int, price: Money, tax: Money} */
     private function goods(OdooScope $scope, RemoteRecord $line, int $remote, Money $net): array
     {
         $product = $this->links->localOf($scope, new RemoteRef(model: Refs::PRODUCT, id: $remote), 'product');
@@ -96,7 +96,7 @@ class ReadsOrdersOfOdoo
             throw new SaleInDoubt($reason);
         }
 
-        return ['product' => (int) $product->id, 'variant' => $product->line, 'units' => (int) $units->toFloat(), 'price' => $net->dividedBy($units), 'tax' => Money::of($line->values['price_tax'])];
+        return ['there' => $line->ref->id, 'product' => (int) $product->id, 'variant' => $product->line, 'units' => (int) $units->toFloat(), 'price' => $net->dividedBy($units), 'tax' => Money::of($line->values['price_tax'])];
     }
 
     private function unitField(OdooScope $scope): string

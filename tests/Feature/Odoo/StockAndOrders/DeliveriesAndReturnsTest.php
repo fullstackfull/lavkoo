@@ -9,6 +9,7 @@ use App\Events\OrderChangedStatus;
 use App\Models\OdooDelivery;
 use App\Models\ReturnShipment;
 use App\Services\Marketplace\ReturnLogisticsService;
+use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Engine\HearingRun;
 use App\Services\Odoo\StockAndOrders\Orders\SalePolicy;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
@@ -156,6 +157,28 @@ class DeliveriesAndReturnsTest extends TestCase
             $this->assertSame(9, $this->inTheStore());
         }
         $this->assertCount(2, $this->odoo->records['stock.picking']);
+    }
+
+    public function test_of_two_lines_alike_the_one_the_customer_sends_back_is_the_one_that_comes_back_there(): void
+    {
+        $this->openPlace(['receiving_owner' => KeptBy::Shop]);
+        $this->salesPolicy([SalePolicy::CONFIRM_WHEN => SalePolicy::PLACED]);
+        $this->place(100, ['order_amount' => '4.750', 'discount_amount' => 0, 'shipping_cost' => 0, 'total_tax_amount' => 0], ['discount' => 0, 'tax' => 0]);
+        DB::table('order_taxes')->delete();
+        $second = DB::table('order_details')->insertGetId(['order_id' => 100, 'product_id' => self::PRODUCT, 'variant' => '', 'qty' => 1, 'price' => '2.250', 'discount' => 0, 'tax' => 0, 'is_stock_decreased' => 1]);
+        $this->change(100);
+        $this->tell();
+        $this->assertNull($this->reasonAside());
+        $this->odoo->validate($this->odoo->pickingOf($this->saleOf(Refs::order(100))['id']));
+        $this->hearAll();
+
+        $return = $this->openReturn(units: 1);
+        $return->update(['order_details_id' => $second]);
+        $this->assertTrue(app(ReturnLogisticsService::class)->receive(rma: $return, isFitForSale: true)['ok']);
+        $this->tell();
+        $line = app(LinkBook::class)->remoteOf($this->scope, Refs::order(100, line: (string) $second), Refs::SALE_LINE)->id;
+        $back = array_values($this->odoo->movesOf(array_key_last($this->odoo->records['stock.picking'])))[0];
+        $this->assertSame([$line, 2.25], [$back['sale_line_id'], (float) $this->odoo->records['sale.order.line'][$line]['price_unit']]);
     }
 
     public function test_damaged_goods_go_to_their_own_shelf_and_are_not_for_sale(): void

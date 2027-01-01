@@ -24,6 +24,12 @@ class TaxCompanies
         return LegalEntity::query()->when($ids !== null, static fn ($query) => $query->whereKey($ids))->orderBy('id')->get();
     }
 
+    /** Whether nothing narrows the employee. What is written for every country at once is theirs alone. */
+    public function worksWithAll(): bool
+    {
+        return $this->scope->companyIds() === null;
+    }
+
     /** A page that names none opens on the first. A company that is not theirs is not found, which says nothing about whether it exists. */
     public function toShow(mixed $asked): ?LegalEntity
     {

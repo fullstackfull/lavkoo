@@ -184,6 +184,12 @@ def invoices():
     tell(topic, 'A line of a bank statement (`account.bank.statement.line`) by the billing user', lambda: _bank_line(shop))
     tell(topic, '… by the user with the books: what it makes', lambda: _bank_line(chief))
     tell(topic, '… set against a payment that is waiting, with `reconcile`', _bank_line_meets_payment)
+    dinars = {row['name']: row['id'] for row in look(shop, 'res.currency', [['name', 'in', ['SAR', 'KWD']]], ['name'])}
+    for words, more in (
+        ('with no foreign currency', {}), ('of 58.125 KWD', {'foreign_currency_id': dinars['KWD'], 'amount_currency': 58.125}),
+        ('with the currency of the bank itself as the foreign one', {'foreign_currency_id': dinars['SAR'], 'amount_currency': 720}), ('with a foreign amount and no currency', {'amount_currency': 5}),
+    ):
+        tell(topic, f'A bank line of 720 SAR {words}, made by the user with the books and read by the billing user', lambda: _bank_line_in(more))
     empty = {**invoice_values(kind='in_invoice', partner=SUPPLIER, reference='LAB-BILL-2', tax='north.purchase.excluded')}
     empty.pop('invoice_date')
     nodate = create(shop, 'account.move', empty, in_north)
@@ -210,6 +216,13 @@ def _bank_line(way, amount=720, words='LAB-BANK-1'):
     line = create(way, 'account.bank.statement.line', {'journal_id': journal, 'date': '2026-12-30', 'amount': amount, 'payment_ref': words}, in_north)
     row = one(way, 'account.bank.statement.line', line, ['move_id', 'is_reconciled', 'amount_residual'])
     return {'line': line, 'is_reconciled': row['is_reconciled'], 'amount_residual': row['amount_residual'], 'entry': one(way, 'account.move', row['move_id'][0], ['name', 'state', 'amount_total']), 'its lines': _lines_of(row['move_id'][0])}
+
+
+def _bank_line_in(more):
+    journal = look(shop, 'account.journal', [['type', '=', 'bank'], ['company_id', '=', NORTH]], ['name'], in_north, limit=1)[0]['id']
+    line = create(chief, 'account.bank.statement.line', {'journal_id': journal, 'date': '2026-12-30', 'amount': 720, 'payment_ref': 'LAB-BANK-3', **more}, in_north)
+    row = one(shop, 'account.bank.statement.line', line, ['amount', 'currency_id', 'foreign_currency_id', 'amount_currency', 'amount_residual', 'state'])
+    return {name: value for name, value in row.items() if name != 'id'}
 
 
 def _bank_line_meets_payment():

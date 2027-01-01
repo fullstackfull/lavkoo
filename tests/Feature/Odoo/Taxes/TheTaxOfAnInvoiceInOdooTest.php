@@ -16,7 +16,6 @@ use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Engine\HearingRun;
 use App\Services\Odoo\Taxes\Matching\TaxesToMatch;
 use App\Services\Odoo\Taxes\TaxDesk;
-use App\Services\Odoo\Taxes\TaxPolicies;
 use App\Services\Odoo\Taxes\TaxSwitches;
 use App\Services\Odoo\Taxes\Ties\OdooTaxBook;
 use App\Services\Odoo\Taxes\Ties\TaxesOfADocument;
@@ -45,7 +44,6 @@ class TheTaxOfAnInvoiceInOdooTest extends TestCase
         $this->taxesAreOn(self::COMPANY, TaxSwitches::DECIDE, TaxSwitches::COMPARE);
         $this->registeredFor();
         $this->rule = $this->taxRule(['rounding' => app(OdooTaxBook::class)->habits($this->scope)['rounding']]);
-        app(TaxPolicies::class)->save(legalEntityId: self::COMPANY, answers: ['side' => TaxPolicies::SHOP]);
     }
 
     private function tie(string $tax): OdooTaxTie

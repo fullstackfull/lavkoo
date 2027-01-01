@@ -32,7 +32,7 @@ class Health
     {
         $policies = OdooPolicy::query()->where('scope_id', $scope->id)->get()->keyBy('domain');
         $cursors = OdooCursor::query()->where('scope_id', $scope->id)->where('model', 'not like', '%:%')->get()->groupBy('domain');
-        $events = OdooEvent::query()->where('scope_id', $scope->id)->selectRaw('domain, state, count(*) as total, min(created_at) as oldest, max(told_at) as last_told')->groupBy('domain', 'state')->toBase()->get()->groupBy('domain');
+        $events = OdooEvent::query()->where('scope_id', $scope->id)->selectRaw('domain, state, count(*) as total, min(case when waits_for is null then created_at end) as oldest, max(told_at) as last_told')->groupBy('domain', 'state')->toBase()->get()->groupBy('domain');
 
         $health = [];
         foreach (OdooDomain::cases() as $domain) {
@@ -40,7 +40,7 @@ class Health
             $ofDomain = $events->get($domain->value, collect());
             $open = $ofDomain->whereIn('state', [OdooEvent::WAITING, OdooEvent::HELD]);
             $read = $cursors->get($domain->value, collect());
-            [$state, $reason] = $this->stateOf($scope, $domain, $policy, $read->min('finished_at'), $read->pluck('reason')->filter()->first(), $open->min('oldest'));
+            [$state, $reason] = $this->stateOf($scope, $domain, $policy, $read->min('finished_at'), $read->pluck('reason')->filter()->reject(HearingRun::NOT_THERE)->first(), $open->min('oldest'));
             $health[$domain->value] = [
                 'state' => $state, 'reason' => $reason, 'direction' => (string) ($policy?->direction ?? 'off'),
                 'read_at' => $read->min('finished_at'), 'told_at' => $ofDomain->max('last_told'),

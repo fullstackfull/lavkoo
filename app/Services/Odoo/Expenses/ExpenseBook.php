@@ -6,12 +6,15 @@ use App\Enums\Expenses\ExpenseAbility;
 use App\Enums\Expenses\ExpenseCategory;
 use App\Enums\Expenses\ExpenseDocument;
 use App\Enums\Expenses\ExpenseNature;
+use App\Enums\Expenses\ExpenseQuestion;
 use App\Enums\Expenses\ExpenseSource;
 use App\Enums\Expenses\ExpenseState;
 use App\Enums\Expenses\Likeness;
 use App\Exceptions\ExpenseRefusedException;
 use App\Models\Admin;
 use App\Models\ShopExpense;
+use App\Models\ShopExpenseCompanyPaper;
+use App\Models\ShopExpenseGoodsPart;
 use App\Models\Supplier;
 use App\Services\OperationalCosts\Support\Money;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +34,7 @@ final readonly class ExpenseBook
         private ExpenseDivision $division,
         private ExpenseLikeness $likeness,
         private ExpenseHistory $history,
+        private ExpenseChoices $choices,
     ) {
     }
 
@@ -46,6 +50,7 @@ final readonly class ExpenseBook
         }
         $columns = $this->columns(typed: $typed, country: $country);
         $this->mayBeRepaidTo(employeeId: $columns['employee_id'], admin: $admin);
+        $this->mayBePayroll(columns: $columns, admin: $admin);
 
         return DB::transaction(function () use ($typed, $columns, $admin, $source, $sourceKey, $also): ShopExpense {
             $expense = ShopExpense::query()->create($columns + $also + [
@@ -73,6 +78,7 @@ final readonly class ExpenseBook
 
             $columns = $this->columns(typed: $typed, country: $country);
             $this->mayBeRepaidTo(employeeId: $columns['employee_id'], admin: $admin);
+            $this->mayBePayroll(columns: $columns, admin: $admin);
             $paid = $locked->paid();
             if ($paid->compareTo($columns['total']) > 0 || ($paid->isPositive() && $columns['currency'] !== $locked->currency)) {
                 throw new ExpenseRefusedException(reason: 'expense_more_was_paid_than_that');
@@ -82,6 +88,9 @@ final readonly class ExpenseBook
             $locked->version++;
             $locked->save();
             $locked->shares()->delete();
+            // What was prepared rested on the amount and the division that stood before.
+            ShopExpenseCompanyPaper::query()->where('expense_id', $locked->id)->delete();
+            ShopExpenseGoodsPart::query()->where('expense_id', $locked->id)->delete();
             $locked->lines()->delete();
             $this->writeParts(expense: $locked, typed: $typed);
             $this->likeness->look(expense: $locked->refresh());
@@ -116,6 +125,24 @@ final readonly class ExpenseBook
     {
         if ($employeeId !== null && $admin !== null && $employeeId !== $admin->id && !$this->access->seesAll(admin: $admin)) {
             throw new ExpenseRefusedException(reason: 'expense_name_who_paid');
+        }
+    }
+
+    /** @param array<string, mixed> $columns */
+    private function mayBePayroll(array $columns, ?Admin $admin): void
+    {
+        if ($columns['category'] !== ExpenseCategory::Payroll->value) {
+            return;
+        }
+        if ($admin !== null) {
+            $this->access->mustBeAllowed(admin: $admin, ability: ExpenseAbility::Payroll, country: $columns['country']);
+        }
+        if ($this->choices->open(country: $columns['country'], question: ExpenseQuestion::Payroll, day: $columns['issued_on']) === null) {
+            throw new ExpenseRefusedException(reason: 'expense_nobody_has_chosen_this');
+        }
+        // One sum of a company: no supplier, and nobody who is to be repaid.
+        if ($columns['supplier_id'] !== null || $columns['employee_id'] !== null) {
+            throw new ExpenseRefusedException(reason: 'expense_payroll_is_one_sum');
         }
     }
 

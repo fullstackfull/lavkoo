@@ -4,6 +4,7 @@ namespace App\Console;
 
 use App\Services\Backup\BackupPlan;
 use App\Services\Documents\LongSheets;
+use App\Services\Odoo\Contracts\RunsByTheClock;
 use App\Services\OperationalCosts\Support\OperationalCostsSwitch;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\ChecksOfTheMoney;
@@ -335,6 +336,12 @@ class ScheduleDefinition
         // so a server that was asleep then, or a copy that failed, is caught up with.
         if (app(BackupPlan::class)->isOn()) {
             $schedule->command('shop:backup --due')->hourlyAt(20)->withoutOverlapping(360)->runInBackground();
+        }
+
+        // What the parts of Odoo put on the clock from their own providers.
+        foreach (app()->tagged(RunsByTheClock::TAG) as $part) {
+            /** @var RunsByTheClock $part */
+            $part->putOn($schedule);
         }
     }
 }
