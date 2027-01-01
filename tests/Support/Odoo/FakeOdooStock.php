@@ -77,7 +77,12 @@ final class FakeOdooStock extends FakeOdooApp
         return match ($model) {
             'product.product' => $this->ofProduct($env, $id, $field),
             'stock.picking' => $this->ofPicking($id, $field),
-            'stock.move' => $field === 'display_name' ? $this->nameOfMove($id) : self::NOT_MINE,
+            'stock.move' => match ($field) {
+                'display_name' => $this->nameOfMove($id),
+                // Everything moves in the unit of its product here.
+                'product_qty' => $this->db->value($model, $id, 'product_uom_qty'),
+                default => self::NOT_MINE,
+            },
             'stock.quant' => $field === 'available_quantity' ? $this->db->value($model, $id, 'quantity') - $this->db->value($model, $id, 'reserved_quantity') : self::NOT_MINE,
             'stock.location' => match ($field) {
                 'complete_name', 'display_name' => $this->nameOfLocation($id),

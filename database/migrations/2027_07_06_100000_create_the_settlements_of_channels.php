@@ -114,6 +114,10 @@ return new class extends Migration {
                 // Signed as the shop sees it: what it gets is above nought, what is taken from it below.
                 $table->decimal('amount', 20, 6);
                 $table->decimal('tax_inside', 20, 6)->nullable();
+                // What the customer paid in another currency and the rate of the payer, where the paper says so. Nothing is worked out from them.
+                $table->string('original_currency', 8)->nullable();
+                $table->decimal('original_amount', 20, 6)->nullable();
+                $table->decimal('provider_rate', 20, 10)->nullable();
                 $table->date('happened_on')->nullable();
                 $table->string('in_force', 64)->nullable()->unique('channel_lines_in_force');
                 // The line without the number of its statement, which is how a period that overlaps another is seen.

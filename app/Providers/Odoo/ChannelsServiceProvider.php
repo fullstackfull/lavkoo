@@ -17,8 +17,10 @@ class ChannelsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $rows = array_map(static fn (SourceKind $payer): string => 'odoo.matching.' . $payer->value . '_settlements', SourceKind::cases());
-        foreach (SourceKind::cases() as $index => $payer) {
+        // The rows of a gateway are given by the payments part, payment by payment.
+        $payers = [SourceKind::Marketplace, SourceKind::Carrier];
+        $rows = array_map(static fn (SourceKind $payer): string => 'odoo.matching.' . $payer->value . '_settlements', $payers);
+        foreach ($payers as $index => $payer) {
             $this->app->bind($rows[$index], static fn (Application $app): SettlementRowsToMatch => new SettlementRowsToMatch(payer: $payer, figures: $app->make(FiguresOfStatements::class)));
         }
 

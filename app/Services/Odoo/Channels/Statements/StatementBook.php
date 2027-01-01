@@ -14,6 +14,7 @@ use App\Services\Odoo\Channels\ChannelMoney;
 use App\Services\Odoo\Channels\FiguresOfStatements;
 use App\Services\Odoo\Channels\MovementKind;
 use App\Services\Odoo\Channels\NotTaken;
+use App\Services\Odoo\Channels\Contracts\HearsOfStatements;
 use App\Services\Odoo\Contracts\ShopOutbox;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\ShopEvent;
@@ -31,6 +32,9 @@ use Illuminate\Support\Facades\DB;
 final class StatementBook
 {
     public const APPROVED = 'channel_statement.approved';
+
+    /** The tag of whoever keeps something beside a statement: {@see HearsOfStatements}. */
+    public const HEARERS = 'channels.statements.hears';
 
     private const AT_A_TIME = 500;
 
@@ -82,6 +86,7 @@ final class StatementBook
             }
             $kept->update(['lines_taken' => $lines, 'lines_known' => $known]);
             $this->announceWhatThePapersSay(source: $source, read: $file->statements, taken: $taken, by: $by);
+            array_map(fn (ChannelStatement $statement) => $this->tell('taken', $statement), $taken);
 
             return $taken;
         });
@@ -114,6 +119,7 @@ final class StatementBook
             'statement_id' => $statement->id, 'source_id' => $source->id, 'line' => $movement->line, 'kind' => $movement->kind?->value, 'tax_of' => $movement->taxOf?->value, 'label' => $movement->label,
             'order_reference' => $movement->order, 'package_reference' => $movement->package, 'item_reference' => $movement->item, 'sku' => $movement->sku,
             'fulfilled_by' => $movement->fulfilledBy, 'funded_by' => $movement->fundedBy, 'currency' => $movement->currency, 'amount' => $movement->amount, 'tax_inside' => $movement->taxInside,
+            'original_currency' => $movement->originalCurrency, 'original_amount' => $movement->originalAmount, 'provider_rate' => $movement->providerRate,
             'happened_on' => $movement->day, 'alike_key' => $movement->alikeKey, 'may_repeat' => isset($known[$movement->alikeKey]),
             'in_force' => self::keyOfALine(source: $source->id, number: $read->isNumberedThere ? $read->number : '', alike: $movement->alikeKey), 'created_at' => now(), 'updated_at' => now(),
         ], array_values($fresh));
@@ -195,13 +201,17 @@ final class StatementBook
      */
     public function decideKind(ChannelStatementSource $source, string $label, MovementKind $kind, ?int $by): int
     {
-        return DB::transaction(static function () use ($source, $label, $kind, $by): int {
+        return DB::transaction(function () use ($source, $label, $kind, $by): int {
             $locked = ChannelStatementSource::query()->whereKey($source->id)->lockForUpdate()->firstOrFail();
             $locked->update(['decided_kinds' => [KindsOfMovements::nameOf($label) => $kind->value] + ($locked->decided_kinds ?? [])]);
 
-            return ChannelStatementLine::query()->inForce()->where('source_id', $source->id)->whereNull('kind')->where('label', $label)
-                ->whereHas('statement', static fn ($statement) => $statement->whereNull('approved_at'))
-                ->update(['kind' => $kind->value, 'decided_by' => $by, 'decided_at' => now(), 'updated_at' => now()]);
+            $lines = ChannelStatementLine::query()->inForce()->where('source_id', $source->id)->whereNull('kind')->where('label', $label)
+                ->whereHas('statement', static fn ($statement) => $statement->whereNull('approved_at'));
+            $statements = ChannelStatement::query()->whereIn('id', (clone $lines)->distinct()->pluck('statement_id'))->get();
+            $named = $lines->update(['kind' => $kind->value, 'decided_by' => $by, 'decided_at' => now(), 'updated_at' => now()]);
+            $statements->each(fn (ChannelStatement $statement) => $this->tell('changed', $statement));
+
+            return $named;
         });
     }
 
@@ -211,7 +221,10 @@ final class StatementBook
         if ($line->statement->approved_at !== null) {
             throw new NotTaken(translate('this_statement_is_approved_and_stays_as_it_is'));
         }
-        $line->update(['may_repeat' => false, 'decided_by' => $by, 'decided_at' => now()] + ($isTheSame ? ['in_force' => null] : []));
+        DB::transaction(function () use ($line, $isTheSame, $by): void {
+            $line->update(['may_repeat' => false, 'decided_by' => $by, 'decided_at' => now()] + ($isTheSame ? ['in_force' => null] : []));
+            $this->tell('changed', $line->statement);
+        });
     }
 
     /** @throws NotTaken while a line is set aside, may be a repeat, or the sum differs from the paper */
@@ -227,6 +240,7 @@ final class StatementBook
             }
             $locked->update(['approved_at' => now(), 'approved_by' => $by]);
             $this->costs->post($locked);
+            $this->tell('approved', $locked);
             if ($this->container->bound(ShopOutbox::class)) {
                 $this->container->make(ShopOutbox::class)->record(new ShopEvent(
                     domain: OdooDomain::Settlements, name: self::APPROVED, of: new LocalRef(type: 'channel_settlement', id: (string) $locked->id),
@@ -240,7 +254,7 @@ final class StatementBook
     /** What was taken by mistake counts no more and stays to be read. @throws NotTaken once something rests on it */
     public function takeBack(ChannelStatement $statement): void
     {
-        DB::transaction(static function () use ($statement): void {
+        DB::transaction(function () use ($statement): void {
             ChannelStatementSource::query()->whereKey($statement->source_id)->lockForUpdate()->value('id');
             $locked = ChannelStatement::query()->inForce()->whereKey($statement->id)->lockForUpdate()->first();
             if ($locked === null) {
@@ -262,7 +276,15 @@ final class StatementBook
             ChannelStatementFile::query()->whereKey($locked->file_id)
                 ->whereNotExists(static fn ($standing) => $standing->selectRaw('1')->from('channel_statements')->whereColumn('channel_statements.file_id', 'channel_statement_files.id')->whereNotNull('channel_statements.in_force'))
                 ->update(['in_force' => null, 'taken_back_at' => now()]);
+            $this->tell('takenBack', $locked);
         });
         $statement->refresh();
+    }
+
+    private function tell(string $what, ChannelStatement $statement): void
+    {
+        foreach ($this->container->tagged(self::HEARERS) as $hearer) {
+            $hearer->{$what}($statement);
+        }
     }
 }
