@@ -107,6 +107,7 @@ class TellingRun
     private function tell(OdooEvent $event, string $run): string
     {
         $this->work->eventId = $event->id;
+        $this->work->storefrontCountry = (string) $event->storefront_country;
         $waitsFor = null;
         try {
             [$state, $reason, $waitsFor] = [...$this->outcome($event, $run), null];
@@ -119,6 +120,7 @@ class TellingRun
             [$state, $reason] = [OdooEvent::WAITING, 'part_failed'];
         } finally {
             $this->work->eventId = null;
+            $this->work->storefrontCountry = '';
         }
 
         return $this->finish($event, $run, $state, $reason, $waitsFor);
@@ -132,7 +134,7 @@ class TellingRun
         if ($scope === null) {
             return [OdooEvent::NEEDS_PERSON, 'scope_unknown'];
         }
-        $held = $this->gate->holds($scope, Gate::WRITING, $domain) ?? ($this->policies->decided($scope, $domain)->writes() ? null : 'policy_does_not_write');
+        $held = $this->gate->holds($scope, Gate::WRITING, $domain, (string) $event->storefront_country) ?? ($this->policies->decided($scope, $domain)->writes() ? null : 'policy_does_not_write');
         if ($held !== null) {
             return [OdooEvent::HELD, $held];
         }

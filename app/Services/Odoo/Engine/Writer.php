@@ -114,7 +114,7 @@ class Writer implements WritesToOdoo
     private function allowedValues(OdooScope $scope, OdooWrite $write): array
     {
         $operation = $this->register->of($write) ?? throw new OdooStoppedHere('operation_not_declared');
-        $held = $this->gate->holds($scope, Gate::WRITING, $write->domain());
+        $held = $this->gate->holds($scope, Gate::WRITING, $write->domain(), $this->work->storefrontCountry);
         if ($held !== null) {
             throw new OdooStoppedHere($held);
         }

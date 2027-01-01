@@ -124,7 +124,7 @@
                     'account' => $connections->mapWithKeys(fn (array $one): array => [$one['account']->id => $one['account']->name])->all(),
                     'company' => collect($streams)->mapWithKeys(fn (array $one): array => [$one['row']->database?->identity . ':' . $one['row']->company_id => $one['row']->company_name])->all(),
                     'scope' => collect($streams)->mapWithKeys(fn (array $one): array => [$one['row']->id => sideBySide([$one['name'], $one['row']->company_name])])->all(),
-                    'country' => collect($streams)->pluck('row.storefront_country')->filter()->unique()->mapWithKeys(fn (string $country): array => [$country => \App\Services\Storefront\StorefrontChoice::nameOf(country: $country)])->all(),
+                    'country' => collect($streams)->pluck('row.storefront_country')->flatMap(fn (string $country): array => $country === '' ? $markets : [$country])->unique()->mapWithKeys(fn (string $country): array => [$country => \App\Services\Storefront\StorefrontChoice::nameOf(country: $country)])->all(),
                     'domain' => collect($domains)->mapWithKeys(fn ($domain): array => [$domain->value => \App\Services\Odoo\Engine\Words::domain($domain)])->all(),
                 ];
                 $names = ['direction' => translate('odoo_a_direction'), 'account' => translate('odoo_a_connection'), 'company' => translate('odoo_a_company'), 'scope' => translate('odoo_a_stream'), 'country' => translate('odoo_a_market'), 'domain' => translate('odoo_a_domain')];

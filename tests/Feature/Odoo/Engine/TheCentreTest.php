@@ -227,6 +227,7 @@ class TheCentreTest extends AdminPagesTestCase
     public function test_a_stop_is_one_press_and_names_its_reason(): void
     {
         $scope = $this->openOdooScope($this->odooEngineConnection());
+        $this->get($this->to('index'))->assertOk()->assertSee(translate('odoo_a_market'));
         $this->from($this->to('index'))->post($this->to('stop'), ['level' => 'everything'])->assertSessionHasErrors('reason');
         $this->press('stop', says: ['level' => 'everything', 'reason' => 'Prices look wrong']);
         $this->get($this->to('index'))->assertOk()->assertSee('Prices look wrong')->assertSee(translate('odoo_a_person_stopped_everything'));

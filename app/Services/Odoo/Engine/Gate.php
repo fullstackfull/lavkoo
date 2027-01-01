@@ -34,18 +34,22 @@ class Gate
     {
     }
 
-    /** Why nothing of this scope may be read or written now, or null. */
-    public function holds(OdooScope $scope, string $direction, ?OdooDomain $domain = null): ?string
+    /**
+     * Why nothing of this scope may be read or written now, or null.
+     *
+     * @param string $country of what is told, for a scope of every market names none
+     */
+    public function holds(OdooScope $scope, string $direction, ?OdooDomain $domain = null, string $country = ''): ?string
     {
         return match (true) {
             !$this->installation->isOn() => 'engine_off',
             $direction === self::WRITING && $this->installation->hasMoved() => 'shop_address_changed',
             !OdooScopeRow::query()->whereKey($scope->id)->where('is_open', true)->exists() => 'scope_closed',
-            default => $this->stopOver($scope, $direction, $domain) ?? $this->connectionHolds($scope),
+            default => $this->stopOver($scope, $direction, $domain, $country) ?? $this->connectionHolds($scope),
         };
     }
 
-    private function stopOver(OdooScope $scope, string $direction, ?OdooDomain $domain): ?string
+    private function stopOver(OdooScope $scope, string $direction, ?OdooDomain $domain, string $country): ?string
     {
         $stops = OdooStop::query()->get(['level', 'of']);
 
@@ -55,6 +59,7 @@ class Gate
             [self::COMPANY, self::companyKey($scope)],
             [self::SCOPE, (string) $scope->id],
             [self::COUNTRY, $scope->storefrontCountry],
+            [self::COUNTRY, $country],
             [self::DOMAIN, $domain?->value ?? ''],
             [self::DIRECTION, $direction],
         ] as [$level, $of]) {

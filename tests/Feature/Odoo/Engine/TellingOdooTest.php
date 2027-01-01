@@ -133,6 +133,27 @@ class TellingOdooTest extends OdooEngineTestCase
         $this->assertSame(0, OdooEvent::query()->sole()->attempts);
     }
 
+    public function test_a_stop_on_a_country_holds_what_a_stream_of_every_market_tells_of_it(): void
+    {
+        $this->open();
+        $stop = OdooStop::query()->create(['level' => 'country', 'of' => 'SA']);
+        $this->record($this->event('1'), $this->event('2', country: 'AE'));
+        $this->assertSame([OdooEvent::HELD => 1, OdooEvent::TOLD => 1], app(TellingRun::class)->run());
+        $this->assertSame('stopped_country', OdooEvent::query()->where('local_id', '1')->value('reason'));
+        $this->assertSame(['Customer 2'], array_column($this->odoo->records['res.partner'], 'name'));
+
+        // Stopped between two steps of one event, the second is not sent.
+        $stop->delete();
+        $this->travel(11)->minutes();
+        $this->tellBy(function (): iterable {
+            yield $this->partnerWrite('3');
+            OdooStop::query()->create(['level' => 'country', 'of' => 'SA']);
+            yield $this->partnerWrite('4');
+        });
+        $this->assertSame([OdooEvent::HELD => 1], app(TellingRun::class)->run());
+        $this->assertSame(['Customer 2', 'Customer 3'], array_values(array_column($this->odoo->records['res.partner'], 'name')));
+    }
+
     public function test_later_events_of_one_order_wait_for_the_earlier_and_others_do_not(): void
     {
         $this->open();

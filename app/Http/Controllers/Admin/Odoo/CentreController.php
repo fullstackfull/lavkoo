@@ -30,6 +30,7 @@ class CentreController extends Controller
             'hostWrites' => (bool) config('odoo.external_writes_enabled'),
             'hasMoved' => $this->installation->hasMoved(),
             'streams' => $this->centre->streams(),
+            'markets' => $this->centre->markets(),
             'connections' => $this->centre->connections(),
             'stops' => $this->stops->all(),
             'waiting' => $this->waiting->counts(),
