@@ -13,6 +13,7 @@ use App\Services\Payments\GatewayReturnLog;
 use App\Services\Payments\GatewayReturnVerification;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
+use App\Services\Payments\Gateways\TakesTheAccountOfAPayment;
 use App\Traits\Processor;
 use Closure;
 use Illuminate\Contracts\Foundation\Application;
@@ -23,7 +24,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Routing\Redirector;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Razorpay\Api\Api;
@@ -35,6 +35,7 @@ use Throwable;
 class RazorPayController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
+    use TakesTheAccountOfAPayment;
 
     /** The key this shop stores RazorPay's settings and its payments under. */
     private const GATEWAY = 'razor_pay';
@@ -42,29 +43,23 @@ class RazorPayController extends Controller implements SaysWhatBecameOfAPayment
     /** The shape of the name RazorPay gives a payment of its own. It becomes a part of the address RazorPay is asked at. */
     private const TRANSACTION_ID = '/^pay_[A-Za-z0-9]{1,32}$/';
 
+    private ?string $apiKey = null;
+    private ?string $apiSecret = null;
     private PaymentRequest $payment;
     private $user;
 
     public function __construct(PaymentRequest $payment, User $user)
     {
-        $config = $this->payment_config(self::GATEWAY, 'payment_config');
-        $razor = false;
-        if (!is_null($config) && $config->mode == 'live') {
-            $razor = json_decode($config->live_values);
-        } elseif (!is_null($config) && $config->mode == 'test') {
-            $razor = json_decode($config->test_values);
-        }
-
-        if ($razor) {
-            $config = array(
-                'api_key' => $razor->api_key,
-                'api_secret' => $razor->api_secret
-            );
-            Config::set('razor_config', $config);
-        }
+        $this->useTheSettingsOfTheShop();
 
         $this->payment = $payment;
         $this->user = $user;
+    }
+
+    private function useSettings(?object $values, string $mode): void
+    {
+        $this->apiKey = $values->api_key ?? null;
+        $this->apiSecret = $values->api_secret ?? null;
     }
 
     public function index(Request $request): View|Factory|JsonResponse|Application
@@ -81,6 +76,10 @@ class RazorPayController extends Controller implements SaysWhatBecameOfAPayment
         if (!isset($data)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
+        if (!$this->takesTheAccountOf(payment: $data)) {
+            return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
+        }
+
         $payer = json_decode($data['payer_information']);
 
         if ($data['additional_data'] != null) {
@@ -92,7 +91,7 @@ class RazorPayController extends Controller implements SaysWhatBecameOfAPayment
             $business_logo = url('/');
         }
 
-        return view('payment.razor-pay', compact('data', 'payer', 'business_logo', 'business_name'));
+        return view('payment.razor-pay', compact('data', 'payer', 'business_logo', 'business_name') + ['apiKey' => $this->apiKey]);
     }
 
     public function payment(Request $request): JsonResponse|Redirector|RedirectResponse|Application
@@ -142,6 +141,10 @@ class RazorPayController extends Controller implements SaysWhatBecameOfAPayment
             return response()->json(['status' => false, 'message' => translate('payment_request_not_found')], 404);
         }
 
+        if (!$this->takesTheAccountOf(payment: $paymentRecord)) {
+            return response()->json(['status' => false, 'message' => translate('something_went_wrong')]);
+        }
+
         try {
             $razorpayOrder = $this->razorPay()->order->create([
                 'receipt' => 'order_' . uniqid(),
@@ -189,6 +192,10 @@ class RazorPayController extends Controller implements SaysWhatBecameOfAPayment
             return $this->payment_response($payment, ConcludesAGatewayReturn::SUCCESS);
         }
 
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return $this->payment_response($payment, $payment->is_paid ? ConcludesAGatewayReturn::SUCCESS : ConcludesAGatewayReturn::FAIL);
+        }
+
         $state = $this->stateOf(payment: $payment, sent: $sent);
 
         return $this->payment_response($payment, app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state));
@@ -229,6 +236,10 @@ class RazorPayController extends Controller implements SaysWhatBecameOfAPayment
     /** Money RazorPay holds and has not taken is left with it: it captures an order of the shop's by itself. */
     public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
     {
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return GatewayTransactionState::unknown();
+        }
+
         return GatewayReferencesOfAPayment::theOneThatWasPaid(payment: $payment, ask: function (string $orderId): GatewayTransactionState {
             $payments = $this->ask(static fn (Api $razorPay): Entity => $razorPay->order->fetch($orderId)->payments());
             foreach ($payments->entries('items') as $transaction) {
@@ -281,7 +292,7 @@ class RazorPayController extends Controller implements SaysWhatBecameOfAPayment
             algorithm: 'sha256',
             signedString: $sent->text('razorpay_order_id') . '|' . $sent->text('razorpay_payment_id'),
             provided: $signature,
-            secret: config('razor_config.api_secret'),
+            secret: $this->apiSecret,
         );
     }
 
@@ -363,6 +374,6 @@ class RazorPayController extends Controller implements SaysWhatBecameOfAPayment
     /** RazorPay's own client, which does its own talking to RazorPay. It is asked of the container so that a test can answer in RazorPay's place. */
     private function razorPay(): Api
     {
-        return app(Api::class, ['key' => config('razor_config.api_key'), 'secret' => config('razor_config.api_secret')]);
+        return app(Api::class, ['key' => $this->apiKey, 'secret' => $this->apiSecret]);
     }
 }

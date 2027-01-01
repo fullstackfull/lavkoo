@@ -12,10 +12,12 @@ use App\Models\PaymentAttemptEvent;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentRequest;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
+use App\Services\Payments\Engine\Contracts\FindsAttempts;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Contracts\RoutesPayments;
 use App\Services\Payments\Engine\Contracts\SettlementProfiles;
+use App\Services\Payments\Engine\CountsTheUnits;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\PaymentContext;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
@@ -29,6 +31,7 @@ use Brick\Math\BigDecimal;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 
 /**
@@ -37,7 +40,7 @@ use InvalidArgumentException;
  * What a provider says is compared with the route the attempt was frozen with, and with nothing the settings say today. What agrees settles once; what
  * does not waits for a person, and the money it speaks of is on the list of payments to look at.
  */
-final class AttemptRegister implements PaymentAttempts
+final class AttemptRegister implements FindsAttempts, PaymentAttempts
 {
     private const DEADLOCKS_TRIED_AGAIN = 5;
 
@@ -58,6 +61,8 @@ final class AttemptRegister implements PaymentAttempts
         private readonly PaymentFollowUps $followUps,
         private readonly EngineTables $tables,
         private readonly GatewayStops $stops,
+        private readonly CountsTheUnits $units,
+        private readonly TellsOfMoney $tells,
     ) {
     }
 
@@ -92,6 +97,28 @@ final class AttemptRegister implements PaymentAttempts
         return $this->tables->has('payment_attempts')
             ? PaymentAttempt::query()->where('payment_request_id', $paymentRequestId)->first()?->toAttempt()
             : null;
+    }
+
+    public function ofId(string $id): ?Attempt
+    {
+        return $this->tables->has('payment_attempts') ? PaymentAttempt::query()->find($id)?->toAttempt() : null;
+    }
+
+    public function ofReference(string $gateway, string $environment, ?string $externalMerchant, string $reference): ?Attempt
+    {
+        if (!$this->tables->has('payment_attempts') || $reference === '') {
+            return null;
+        }
+
+        $found = PaymentAttempt::query()
+            ->where(['gateway' => $gateway, 'environment' => $environment, 'provider_reference' => $reference])
+            ->when($externalMerchant !== null, static fn ($attempts) => $attempts->where('external_merchant', $externalMerchant))
+            ->limit(2)->get();
+        if ($found->count() > 1) {
+            Log::warning('payments.a_reference_names_two_payments', ['gateway' => $gateway, 'environment' => $environment, 'attempts' => $found->pluck('id')->all()]);
+        }
+
+        return $found->count() === 1 ? $found->first()->toAttempt() : null;
     }
 
     public function ofOrder(int $orderId): array
@@ -198,7 +225,12 @@ final class AttemptRegister implements PaymentAttempts
 
                 return;
             }
-            $attempt->state = $this->after(now: $attempt->state, said: $answer->state);
+            if ($answer->state === PaymentState::IN_REVIEW) {
+                $this->showAPerson(attempt: $attempt);
+
+                return;
+            }
+            $attempt->state = $this->after(attempt: $attempt, said: $answer->state);
             $attempt->save();
         }, self::DEADLOCKS_TRIED_AGAIN);
     }
@@ -222,6 +254,7 @@ final class AttemptRegister implements PaymentAttempts
         if ($stored->is_paid && $stored->transaction_id === $attempt->provider_reference) {
             // Another door settled it with this very reference, and carried out what it paid for.
             $attempt->forceFill(['state' => PaymentState::COLLECTED, 'collected_at' => now(), 'carried_out_at' => now()])->save();
+            $this->tells->collected(attempt: $attempt);
 
             return;
         }
@@ -266,14 +299,35 @@ final class AttemptRegister implements PaymentAttempts
     /** Only an answer that speaks of money stops an attempt: a refusal that does not agree is written down and changes nothing. */
     private function setAside(PaymentAttempt $attempt, ProviderAnswer $answer, AttemptRaised $why): void
     {
-        if (in_array($answer->state, [PaymentState::COLLECTED, PaymentState::AUTHORISED, PaymentState::IN_REVIEW], true)) {
+        $isNews = $attempt->raised !== $why;
+        $speaksOfMoney = in_array($answer->state, [PaymentState::COLLECTED, PaymentState::AUTHORISED, PaymentState::IN_REVIEW], true);
+        if ($speaksOfMoney) {
             $attempt->raised = $why;
             $attempt->state = PaymentState::IN_REVIEW;
         }
         $attempt->save();
         if ($answer->state->isMoneyTaken()) {
             $this->followUps->orderWasNotBuilt(payment: PaymentRequest::query()->findOrFail($attempt->payment_request_id), why: PaymentFollowUps::TAKEN_AND_NOT_CONFIRMED);
+        } elseif ($speaksOfMoney && $isNews) {
+            $this->list(attempt: $attempt);
         }
+    }
+
+    /** The connector has an answer it could not compare, and says why. It may be money, so an attempt that ended is shown as well and stays ended. */
+    private function showAPerson(PaymentAttempt $attempt): void
+    {
+        $isNews = $attempt->raised === null;
+        $attempt->raised ??= AttemptRaised::IN_REVIEW_AT_THE_GATEWAY;
+        $attempt->state = in_array($attempt->state, self::OPEN, true) ? PaymentState::IN_REVIEW : $attempt->state;
+        $attempt->save();
+        if ($isNews) {
+            $this->list(attempt: $attempt);
+        }
+    }
+
+    private function list(PaymentAttempt $attempt): void
+    {
+        $this->followUps->orderWasNotBuilt(payment: PaymentRequest::query()->findOrFail($attempt->payment_request_id), why: PaymentFollowUps::ANSWER_TO_BE_READ);
     }
 
     /** Money came for it already. The same news again is no news; another reference is a second payment under one attempt. */
@@ -292,8 +346,17 @@ final class AttemptRegister implements PaymentAttempts
     }
 
     /** News arrives late and in any order: what is known is never made less known by it, and only money moves an attempt that ended. */
-    private function after(PaymentState $now, PaymentState $said): PaymentState
+    private function after(PaymentAttempt $attempt, PaymentState $said): PaymentState
     {
+        $now = $attempt->state;
+        $isDoubted = $now === PaymentState::IN_REVIEW && $attempt->raised === AttemptRaised::IN_REVIEW_AT_THE_GATEWAY;
+        if ($isDoubted && in_array($said, [PaymentState::FAILED, PaymentState::CANCELLED, PaymentState::EXPIRED], true)) {
+            $attempt->raised = null;
+            $this->followUps->closeWhatIsCarriedOut(payment: PaymentRequest::query()->findOrFail($attempt->payment_request_id));
+
+            return $said;
+        }
+
         return match (true) {
             !in_array($now, self::OPEN, true) => $now,
             in_array($said, [PaymentState::CREATED, PaymentState::SENT], true) => $now,
@@ -378,7 +441,7 @@ final class AttemptRegister implements PaymentAttempts
             'settings_version' => $version,
             'amount' => $context->amount,
             'currency' => strtoupper($context->currency),
-            'units' => $this->connectors->connector($offer->gateway)?->amount(amount: $context->amount, currency: $context->currency)->units,
+            'units' => $this->units->of(gateway: $offer->gateway, amount: $context->amount, currency: $context->currency, account: $account)?->units,
             'channel' => $context->channel->value,
             'state' => PaymentState::CREATED,
             'reference_scope' => $this->accounts->referenceScope(account: $account),

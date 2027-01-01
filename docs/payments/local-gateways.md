@@ -4,13 +4,11 @@ Branch `claude/pay-local-gateways`, from `claude/payments-base`. Nothing here is
 
 ## Where it stands
 
-**Done**: the three connectors run through the payment engine from the choice of the account to the answer, with their simulators, the page of the MTN code, the words in seven languages, and the switch "whole amounts only" of the Paymera that stood before. Paymob settles by itself. Paymera and MTN Cash are started and read, and **the money they collect waits for a person**, for the reason under "Next", point 1.
+**Done**: the three connectors run through the payment engine from the choice of the account to the answer, with their simulators, the page of the MTN code, the words in seven languages, and the switch "whole amounts only" of the Paymera that stood before. Paymob settles by itself, is told the notification address of each account, and gives back a part or the whole through the refunds of the engine. A terminal of MTN is offered only for what its own coins can make. Paymera and MTN Cash are started and read, and **the money they collect waits for a person**, for the reason under "Next", point 1.
 
 **Next**
 1. The engine settles only what the provider told with amount **and currency**, and a connector may not fill in a currency from our side. Neither Paymera nor MTN Cash is known to name one. Either their answers turn out to carry a currency (a test account shows it), or the engine learns to take the currency recorded for the terminal as proof. Until one of the two, every payment accepted there is "amount not told" on the list of payments to look at.
-2. The door for notifications, `payments.notify`, comes from the part "Gateways". Until then no `notification_url` is sent to Paymob, and a payment is found by the customer who comes back and by `payments:follow-up`.
-3. Refunds against an attempt are not in the engine yet. `refund()` and `readRefund()` of Paymob wait for it.
-4. One test payment with each provider, in the order of [What waits for a test account](#what-waits-for-a-test-account).
+2. One test payment with each provider, in the order of [What waits for a test account](#what-waits-for-a-test-account).
 
 **First step for whoever goes on**: `php vendor/bin/phpunit tests/Feature/PaymentEngine/LocalGateways`, then point 1. `TheJourneysOfEgyptAndSyriaTest` shows all three from start to end, and `tests/Feature/Concurrency/LocalGatewaysConcurrencyTest` several at once, which needs MariaDB or MySQL.
 
@@ -108,7 +106,7 @@ All under `https://developers.paymob.com/paymob-docs`; in brackets the day each 
 | `terminal_id`, `serial` | MTN gives them with the contract | the serial is optional |
 | `api_url` | the address of the service, one for testing and one for real | required, `https` |
 | `private_key` | the key the terminal was activated with | required |
-| `currency_fractional` | `Currency.Fractional` as MTN answers the activation | required; nothing is assumed |
+| `currency_fractional` | `Currency.Fractional` as MTN answers the activation | required; nothing is assumed. The units of an attempt are counted in these coins |
 
 **Addresses**: MTN sends no notification and nobody back. The customer writes the number of the wallet and the code on `/payment/mtn-cash-code/{payment}` of the shop and is then led to the return address of the engine.
 

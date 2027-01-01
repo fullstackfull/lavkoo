@@ -2,6 +2,8 @@
     use App\Utils\Helpers;
     use App\Enums\EmailTemplateKey;
     use App\Services\Address\AddressSchema;
+    use App\Services\Payments\Panel\PaymentPanelPermissionService;
+    use App\Services\Payments\Panel\PaymentPanelSwitch;
     use App\Services\Storefront\StorefrontResolver;
     $v2Auction = function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction');
     $v2Tax = function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'TaxModule');
@@ -18,6 +20,7 @@
     $v2ReadsShopProduct = Request::is('admin/products/view/vendor/*') ? (int) data_get($product ?? null, 'request_status', 1) : null;
     // A shop of one country is shown no page about what goes from one country to another.
     $v2SeveralCountries = StorefrontResolver::fromConfig()->isEnabled();
+    $v2Gateways = PaymentPanelSwitch::isOn() && PaymentPanelPermissionService::canOpenThePages();
 @endphp
 
 <aside class="v2-ctxpanel" id="v2-ctxpanel">
@@ -678,7 +681,7 @@
     @endif
 
     {{-- ================= SALES CHANNELS & OPERATIONAL COSTS ================= --}}
-    @if (Helpers::module_permission_check('sales_channels') || Helpers::module_permission_check('operational_costs') || \App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens())
+    @if (Helpers::module_permission_check('sales_channels') || Helpers::module_permission_check('operational_costs') || \App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens() || app(\App\Services\Payments\Settlements\Panel\SettlementsInSight::class)->isOpen())
         @php
             $v2ChannelGroups = [];
             if (Helpers::module_permission_check('sales_channels')) {
@@ -702,6 +705,13 @@
                     ['costs-profit', 'Profitability', 'admin.operational-costs.profit.index', 'admin/operational-costs/profit*'],
                     ['costs-reports', 'Cost_Reports', 'admin.operational-costs.reports.index', 'admin/operational-costs/reports*'],
                     ['costs-odoo', 'Odoo_Accounting', 'admin.accounting.odoo.index', 'admin/accounting/odoo*'],
+                ]];
+            }
+            if (app(\App\Services\Payments\Settlements\Panel\SettlementsInSight::class)->isOpen()) {
+                $v2ChannelGroups[] = ['name' => 'settlements_of_the_gateways', 'items' => [
+                    ['gateway-settlements', 'payments_of_the_gateways', 'admin.payment-settlements.index', ['admin/payment-settlements', 'admin/payment-settlements/payments*']],
+                    ['gateway-settlement-differences', 'what_does_not_agree', 'admin.payment-settlements.differences.index', 'admin/payment-settlements/differences*'],
+                    ['gateway-settlement-accounts', 'accounts_and_their_rules', 'admin.payment-settlements.accounts.index', ['admin/payment-settlements/accounts*', 'admin/payment-settlements/rules*']],
                 ]];
             }
             if (\App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens()) {
@@ -1042,7 +1052,7 @@
     @endif
 
     {{-- ================= SETTINGS ================= --}}
-    @if (Helpers::module_permission_check('business_settings') || Helpers::module_permission_check('system_settings') || Helpers::module_permission_check('3rd_party_setup') || Helpers::module_permission_check('themes_and_addons') || Helpers::module_permission_check('shop_features'))
+    @if (Helpers::module_permission_check('business_settings') || Helpers::module_permission_check('system_settings') || Helpers::module_permission_check('3rd_party_setup') || Helpers::module_permission_check('themes_and_addons') || Helpers::module_permission_check('shop_features') || $v2Gateways)
         <div class="v2-ctx-section" data-section="settings">
             <div class="v2-ctx-head"><div class="v2-ctx-title">{{ translate('settings') }}</div></div>
             <div class="v2-ctx-group v2-is-pinned" style="display:none;">
@@ -1178,6 +1188,16 @@
                     <a class="v2-nav-item {{ Request::is('admin/system-setup/file-manager*') ? 'v2-is-active' : '' }}" data-item="file-gallery" href="{{ route('admin.system-setup.file-manager.index') }}">
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('file_manager') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="file-gallery" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                </div>
+            @endif
+
+            @if ($v2Gateways)
+                <div class="v2-ctx-group">
+                    <div class="v2-ctx-group-head"><span>{{ translate('payments') }}</span></div>
+                    <a class="v2-nav-item {{ Request::is('admin/payments/gateways*') ? 'v2-is-active' : '' }}" data-item="payment-gateways" href="{{ route('admin.payments.gateways.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('payment_gateways') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="payment-gateways" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                 </div>
             @endif

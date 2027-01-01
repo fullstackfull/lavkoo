@@ -4,6 +4,9 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\AddFundBonusCategoriesRepositoryInterface;
 use App\Models\AddFundBonusCategories;
+use App\Services\Markets\DayOfTheMarket;
+use App\Services\Storefront\StorefrontMarketRows;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -53,7 +56,16 @@ class AddFundBonusCategoriesRepository implements AddFundBonusCategoriesReposito
 
     public function updatePastDateStatus(): void
     {
-        $this->addFundBonusCategories->where('end_date_time', '<', now())->where('is_active', 1)->update(['is_active' => 0]);
+        $days = app(StorefrontMarketRows::class)->applies($this->addFundBonusCategories->getTable()) ? DayOfTheMarket::inEachAddedMarket() : [];
+
+        $this->addFundBonusCategories->where('end_date_time', '<', now())->where('is_active', 1)
+            ->when($days !== [], static fn (Builder $bonuses): Builder => $bonuses->where(static fn (Builder $others): Builder => $others
+                ->whereNull(StorefrontMarketRows::COLUMN)->orWhereNotIn(StorefrontMarketRows::COLUMN, array_keys($days))))
+            ->update(['is_active' => 0]);
+
+        foreach ($days as $market => $today) {
+            $this->addFundBonusCategories->where(StorefrontMarketRows::COLUMN, $market)->where('is_active', 1)->whereDate('end_date_time', '<', $today)->update(['is_active' => 0]);
+        }
     }
     public function update(string $id, array $data): bool
     {

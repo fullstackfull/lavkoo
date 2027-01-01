@@ -62,10 +62,12 @@ class APaymentThroughMtnCashTest extends TestCase
         $this->assertSame($coins, $this->mtn->invoices[$number]['Amount']);
         $this->mtn->invoices[$number]['Status'] = 9;
         $answer = $this->connector()->read($account, $attempt);
-        $this->assertSame([PaymentState::COLLECTED, ExactAmount::of($amount, 'SYP', 2)->units], [$answer->state, $answer->units], 'read back in the hundredths of the description');
+        $this->assertSame([PaymentState::COLLECTED, $coins], [$answer->state, $answer->units]);
+        $this->assertSame($coins, $this->connector()->amountFor($account, $amount, 'SYP')->units, 'what the engine keeps of the attempt is counted as the invoice is');
 
         // A terminal set up anew counts otherwise, and the old invoice is read as it was made.
-        $this->assertSame(PaymentState::COLLECTED, $this->connector()->read($this->account(['currency_fractional' => $fractional === '1' ? '100' : '1']), $attempt)->state);
+        $anew = $this->connector()->read($this->account(['currency_fractional' => $fractional === '1' ? '100' : '1']), $attempt);
+        $this->assertSame([PaymentState::COLLECTED, $coins], [$anew->state, $anew->units]);
     }
 
     /** @return array<string, array{array<string, string>, string, string}> */

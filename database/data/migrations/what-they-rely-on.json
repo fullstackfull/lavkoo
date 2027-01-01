@@ -3014,5 +3014,64 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_08_01_100600_say_who_ended_an_attempt_nobody_answered": {
+        "creates": [],
+        "adds": [
+            "ended_by",
+            "ended_at",
+            "ended_because"
+        ],
+        "relies_on": {
+            "payment_attempts": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_08_02_100000_create_the_drafts_of_the_payment_settings": {
+        "creates": [
+            "payment_settings_drafts",
+            "payment_account_checks",
+            "payment_account_switches"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_08_03_100000_create_payment_notices_table": {
+        "creates": [
+            "payment_notices"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_08_07_100000_create_the_settlements_of_payment_accounts": {
+        "creates": [
+            "payment_settlement_profiles",
+            "payment_settlement_tariffs",
+            "payment_settlement_items",
+            "payment_settlement_ties",
+            "payment_settlement_shares",
+            "payment_settlement_differences"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_08_08_100000_find_the_payments_of_whoever_paid": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "payment_requests": [
+                "created_at",
+                "payer_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

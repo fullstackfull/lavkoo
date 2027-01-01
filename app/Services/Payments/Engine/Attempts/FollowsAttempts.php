@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments\Engine\Attempts;
 
+use App\Enums\Payments\AttemptRaised;
 use App\Enums\Payments\PaymentCapability;
 use App\Enums\Payments\PaymentState;
 use App\Enums\Payments\RefundState;
@@ -46,7 +47,9 @@ final class FollowsAttempts
             return ['asked' => 0, 'carried_out' => 0, 'refunds' => 0];
         }
         $due = PaymentAttempt::query()
-            ->whereIn('state', [PaymentState::SENT, PaymentState::WAITING, PaymentState::UNKNOWN, PaymentState::AUTHORISED])
+            ->where(static fn ($open) => $open
+                ->whereIn('state', [PaymentState::SENT, PaymentState::WAITING, PaymentState::UNKNOWN, PaymentState::AUTHORISED])
+                ->orWhere(static fn ($doubted) => $doubted->where(['state' => PaymentState::IN_REVIEW, 'raised' => AttemptRaised::IN_REVIEW_AT_THE_GATEWAY])))
             ->where('created_at', '>=', now()->subDays(self::DAYS))
             ->where('created_at', '<=', now()->subMinutes(self::FIRST_MINUTES))
             ->orderByRaw('heard_at is not null')->orderBy('heard_at')

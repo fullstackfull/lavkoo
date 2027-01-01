@@ -162,7 +162,7 @@ class MyFatoorahClient
         }
 
         if ($config->isACompanyAccount()) {
-            return AccountHosts::lists(url: $url, country: $config->country, environment: $config->mode);
+            return AccountHosts::lists(url: $url, country: $config->homeOfTheAccount ?? $config->country, environment: $config->mode);
         }
 
         $host = parse_url($url, PHP_URL_HOST);

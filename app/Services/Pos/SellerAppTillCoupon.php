@@ -6,6 +6,7 @@ use App\Models\Coupon;
 use App\Services\Commerce\CampaignCoupons;
 use App\Services\Coupon\CouponDiscount;
 use App\Services\Coupon\CouponsOfAGroup;
+use App\Services\Markets\DayOfTheMarket;
 use App\Services\Storefront\CouponCountry;
 use App\Utils\OrderManager;
 use Carbon\Carbon;
@@ -124,10 +125,11 @@ final readonly class SellerAppTillCoupon
     /** The coupon of this code that is switched on, within its dates and, for a customer who is known, not used up. */
     private static function validToday(mixed $code, mixed $customerId, ?string $soldIn): ?Coupon
     {
+        $today = Carbon::parse(DayOfTheMarket::todayIn($soldIn));
         $coupons = self::theSellersCoupon(code: $code)
             ->where('status', '=', 1)
-            ->where('expire_date', '>=', Carbon::today())
-            ->where('start_date', '<=', Carbon::today());
+            ->where('expire_date', '>=', $today)
+            ->where('start_date', '<=', $today);
 
         $coupon = $coupons->first();
         if ($coupon === null || !CampaignCoupons::mayRedeem(couponId: $coupon->id, soldIn: $soldIn)) {

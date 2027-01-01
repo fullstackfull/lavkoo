@@ -3,6 +3,8 @@
 namespace App\Services\Coupon;
 
 use App\Models\Coupon;
+use App\Services\Markets\DayOfTheMarket;
+use App\Services\Storefront\CouponCountry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -22,14 +24,19 @@ final class CouponsByTheirDays
 
     public static function narrow(Builder $coupons, string $days): Builder
     {
-        $today = now()->toDateString();
         $coupons->where($coupons->qualifyColumn('status'), 1);
 
         return match ($days) {
-            self::RUNNING => $coupons->whereDate($coupons->qualifyColumn('start_date'), '<=', $today)->whereDate($coupons->qualifyColumn('expire_date'), '>=', $today),
-            self::COMING => $coupons->whereDate($coupons->qualifyColumn('start_date'), '>', $today),
-            self::OVER => $coupons->whereDate($coupons->qualifyColumn('expire_date'), '<', $today)->whereDate($coupons->qualifyColumn('start_date'), '<=', $today),
+            self::RUNNING => self::notOver(self::compare($coupons, column: 'start_date', operator: '<=')),
+            self::COMING => self::compare($coupons, column: 'start_date', operator: '>'),
+            self::OVER => self::compare(self::compare($coupons, column: 'expire_date', operator: '<'), column: 'start_date', operator: '<='),
         };
+    }
+
+    /** Those whose last day has not passed in their own market. */
+    public static function notOver(Builder $coupons): Builder
+    {
+        return self::compare($coupons, column: 'expire_date', operator: '>=');
     }
 
     /**
@@ -39,13 +46,13 @@ final class CouponsByTheirDays
      */
     public static function count(Builder $coupons): array
     {
-        $today = now()->toDateString();
+        ['sql' => $day, 'bindings' => $today] = self::today($coupons);
         $row = $coupons->clone()->toBase()->selectRaw(
-            'SUM(CASE WHEN status = 1 AND DATE(start_date) <= ? AND DATE(expire_date) >= ? THEN 1 ELSE 0 END) AS running_now, '
-            . 'SUM(CASE WHEN status = 1 AND DATE(start_date) > ? THEN 1 ELSE 0 END) AS not_begun, '
-            . 'SUM(CASE WHEN status = 1 AND DATE(start_date) <= ? AND DATE(expire_date) < ? THEN 1 ELSE 0 END) AS gone_by, '
+            "SUM(CASE WHEN status = 1 AND DATE(start_date) <= {$day} AND DATE(expire_date) >= {$day} THEN 1 ELSE 0 END) AS running_now, "
+            . "SUM(CASE WHEN status = 1 AND DATE(start_date) > {$day} THEN 1 ELSE 0 END) AS not_begun, "
+            . "SUM(CASE WHEN status = 1 AND DATE(start_date) <= {$day} AND DATE(expire_date) < {$day} THEN 1 ELSE 0 END) AS gone_by, "
             . 'SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) AS switched_on, COUNT(*) AS everything',
-            [$today, $today, $today, $today, $today],
+            array_merge(...array_fill(0, 5, $today)),
         )->first();
 
         return [
@@ -65,5 +72,20 @@ final class CouponsByTheirDays
             ->orderByDesc($coupons->qualifyColumn('id'))
             ->limit($howMany)
             ->get();
+    }
+
+    private static function compare(Builder $coupons, string $column, string $operator): Builder
+    {
+        ['sql' => $day, 'bindings' => $today] = self::today($coupons);
+
+        return $coupons->whereRaw("DATE({$coupons->qualifyColumn($column)}) {$operator} {$day}", $today);
+    }
+
+    /** @return array{sql: string, bindings: list<string>} the day each coupon is judged by: its own market's where that was added, else the platform's */
+    private static function today(Builder $coupons): array
+    {
+        return CouponCountry::isTracked()
+            ? DayOfTheMarket::ofTheRow(column: $coupons->qualifyColumn('storefront_country'))
+            : ['sql' => '?', 'bindings' => [DayOfTheMarket::todayIn(null)]];
     }
 }

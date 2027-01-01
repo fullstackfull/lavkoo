@@ -124,6 +124,7 @@ body.lk .lk-choice.is-missing .lk-choice__mark { border-color: var(--lk-error); 
 body.lk .lk-buys-end { display: grid; justify-items: center; padding-block: clamp(28px, 6vw, 72px); }
 body.lk .lk-placed { display: grid; justify-items: center; gap: 14px; width: 100%; max-width: 520px; text-align: center;
   &__title { margin: 4px 0 0; font-size: calc(clamp(24px, 4vw, 32px) * var(--lk-scale, 1)); line-height: 1.4; } &__text { max-width: 44ch; margin: 0; color: var(--lk-second-ink); line-height: 1.8; }
+  &__sums { display: grid; gap: 8px; width: 100%; margin: 6px 0 0; padding: 14px 18px; border-radius: 20px; background: var(--lk-pane-over); div { display: flex; justify-content: space-between; gap: 16px; } dt { font-weight: 400; color: var(--lk-second-ink); } dd { margin: 0; font-weight: 600; } }
   &__orders { display: grid; gap: 10px; width: 100%; margin: 8px 0 0; padding: 0; list-style: none; text-align: start; }
   &__orders .lk-ticket { filter: drop-shadow(0 10px 14px var(--lk-shade)); }
   // Several orders of one purchase are the lines of one paper.

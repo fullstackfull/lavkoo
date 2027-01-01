@@ -6,7 +6,12 @@ use App\Enums\PagedList;
 use App\Services\Catalogue\BrandLetters;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Checkout\TriesAtCheckout;
+use App\Enums\Payments\PaymentChannel;
 use App\Services\Checkout\WaysToPay;
+use App\Services\Payments\Doors\ContextOfADoor;
+use App\Services\Payments\Doors\StartAtTheDoor;
+use App\Services\Payments\Doors\WaysToPayHere;
+use App\Services\Payments\Engine\Data\PaymentContext;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Marketplace\OutsideSellers;
 use App\Services\Marketplace\ReviewsOfShops;
@@ -551,7 +556,15 @@ class WebController extends Controller
         // Payment orchestration (Phase 3, Stage E): apply routing rules to the storefront gateway list
         // for this order's context (total + destination country). Backward-compatible — with no active
         // rule the resolver returns the gateways unchanged, so checkout behaves exactly as before.
-        $paymentGatewaysList = $this->resolvePaymentGateways((float) $amount);
+        $door = app(StartAtTheDoor::class);
+        $contextHere = app(ContextOfADoor::class);
+        $waysHere = app(WaysToPayHere::class)->of(market: $contextHere->market(), context: static fn (): PaymentContext => $contextHere->here(
+            channel: PaymentChannel::WEB, amount: (float) $amount, shoppingIn: $door->currencyNamedIn($request), addressId: session('address_id'),
+        ));
+        $openPayment = $door->newestOpenPaymentOf(request: $request);
+        $paymentGatewaysList = $waysHere?->rows() ?? $this->resolvePaymentGateways((float) $amount);
+        $isOwnWayAllowed = static fn (string $way): bool => $waysHere?->allowsOwnWay($way) ?? true;
+        $cashOnDeliveryBtnShow = $cashOnDeliveryBtnShow && $isOwnWayAllowed(StorefrontPaymentMethods::CASH_ON_DELIVERY);
 
         $inr = Currency::where(['symbol' => '₹'])->first();
         $usd = Currency::where(['code' => 'USD'])->first();
@@ -559,7 +572,8 @@ class WebController extends Controller
 
         $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
         $paymentGatewayPublishedStatus = config('get_payment_publish_status') ?? 0;
-        $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
+        $offlinePaymentStatus = $isOwnWayAllowed(StorefrontPaymentMethods::OFFLINE_PAYMENT) ? getWebConfig(name: 'offline_payment') : null;
+        $walletStatus = $isOwnWayAllowed(WaysToPay::WALLET) ? getWebConfig(name: 'wallet_status') : 0;
 
         $availablePaymentMethod = [];
 
@@ -575,7 +589,7 @@ class WebController extends Controller
         if ($offlinePaymentStatus && $offlinePaymentStatus['status'] == 1 && count($offlinePaymentMethods) > 0) {
             $availablePaymentMethod = ['offline_payment'];
         }
-        if (auth('customer')->check() && getWebConfig(name: 'wallet_status')) {
+        if (auth('customer')->check() && $walletStatus) {
             $availablePaymentMethod = ['wallet_status'];
         }
 
@@ -585,7 +599,10 @@ class WebController extends Controller
                 'cashOnDeliveryBtnShow' => $cashOnDeliveryBtnShow,
                 'cash_on_delivery' => $cashOnDeliveryStatus,
                 'digital_payment' => getWebConfig(name: 'digital_payment'),
-                'wallet_status' => getWebConfig(name: 'wallet_status'),
+                'wallet_status' => $walletStatus,
+                'waysHere' => $waysHere,
+                'openPayment' => $openPayment,
+                'isBasketBeingPaid' => $openPayment !== null && $door->openPaymentOf(request: $request) !== null,
                 'offline_payment' => $offlinePaymentStatus,
                 'coupon_discount' => $couponDiscount,
                 'amount' => $amount,
@@ -650,6 +667,7 @@ class WebController extends Controller
             isAGuest: !auth('customer')->check(),
             cartGroupIds: CartManager::get_cart_group_ids(request: $request, type: 'checked'),
         );
+        app(StartAtTheDoor::class)->assertMayPayWithoutAGateway(request: $request, method: $method, couponCode: session('coupon_code'), addressId: session('address_id'));
     }
 
     public function getCashOnDeliveryCheckoutComplete(Request $request): View|RedirectResponse|JsonResponse

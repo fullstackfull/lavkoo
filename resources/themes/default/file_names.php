@@ -47,6 +47,7 @@ return [
     'order_shipping' => 'web-views.checkout.shipping',
     'payment_details' => 'web-views.checkout.payment',
     'payment_failed' => 'web-views.checkout.payment-failed',
+    'payment_waiting' => 'web-views.checkout.payment-waiting',
     'order_complete' => 'web-views.checkout.complete',
     'products_mobile_nav_partials' => 'layouts.front-end.partials._cart',
     'products_view_page' => 'web-views.products.view',

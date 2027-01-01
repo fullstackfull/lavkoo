@@ -6,6 +6,7 @@ use App\Models\Coupon;
 use App\Models\ExperienceCampaign;
 use App\Services\AuditLogger;
 use App\Services\Coupon\CouponSwitches;
+use App\Services\Coupon\CouponsByTheirDays;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffModuleAccess;
 use App\Services\Storefront\CouponCountry;
@@ -102,7 +103,7 @@ final class CampaignCoupons
         $runsIn = $this->marketsOf(campaign: $campaign);
 
         return Coupon::query()->where('added_by', 'admin')
-            ->where(static fn (Builder $kept): Builder => $kept->whereDate('expire_date', '>=', today())->orWhereIn('id', $linked))
+            ->where(static fn (Builder $kept): Builder => CouponsByTheirDays::notOver($kept)->orWhereIn('id', $linked))
             ->orderByDesc('id')->get()
             ->filter(static fn (Coupon $coupon): bool => in_array(self::marketOf(coupon: $coupon), $markets, true)
                 && (in_array($coupon->id, $linked, true) || !CouponCountry::isTracked() || in_array(self::marketOf(coupon: $coupon), $runsIn, true)))
