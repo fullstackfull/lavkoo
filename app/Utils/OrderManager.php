@@ -108,6 +108,7 @@ use App\Services\Tax\IncludedTax;
 use App\Events\ProductStockMoved;
 use App\Services\Analytics\WayToTheBasket;
 use App\Services\Checkout\UnitsHeldWhilePaying;
+use App\Services\Odoo\StockAndOrders\Orders\RecordsSales;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
@@ -1842,6 +1843,9 @@ class OrderManager
         if (PointsRecordedOnTheLines::areInForce()) {
             app(PointsRecordedOnTheLines::class)->record(orderId: $orderId, surface: 'order_placed');
         }
+
+        // Told to Odoo later; nothing at all while it is off.
+        app(RecordsSales::class)->orderMoved(orderId: $orderId);
     }
 
     /**

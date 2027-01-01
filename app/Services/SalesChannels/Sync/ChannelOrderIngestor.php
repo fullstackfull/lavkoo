@@ -9,6 +9,7 @@ use App\Models\ExternalOrderMapping;
 use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelProductMapping;
 use App\Services\Fulfillment\Support\PiiRedactor;
+use App\Services\Odoo\StockAndOrders\Orders\RecordsSales;
 use App\Services\SalesChannels\Data\RemoteOrder;
 use App\Services\SalesChannels\Data\RemoteOrderLine;
 use App\Services\SalesChannels\Inventory\ChannelOrderReservations;
@@ -36,17 +37,10 @@ class ChannelOrderIngestor
     public function ingest(SalesChannelAccount $account, RemoteOrder $remote): IngestResult
     {
         $result = DB::transaction(function () use ($account, $remote): IngestResult {
-            // The first look takes no lock: a locking read of a row that does not exist yet locks the gap where it will be, and two orders that are both new then deadlock on it when
-            // they insert. The row is made when it is missing, and locked once it is there (made by this process or by the one that was first).
-            if (!$this->mappingOf($account, $remote)->exists()) {
-                try {
-                    return DB::transaction(fn (): IngestResult => $this->create($account, $remote));
-                } catch (UniqueConstraintViolationException) {
-                    // Another process made the order first: it is updated below.
-                }
-            }
+            $result = $this->keep($account, $remote);
+            app(RecordsSales::class)->channelOrderMoved(mappingId: $result->mapping->id);
 
-            return $this->update($this->mappingOf($account, $remote)->lockForUpdate()->firstOrFail(), $remote);
+            return $result;
         }, attempts: 3);
         // What the order now promises of our stock is recorded beside it, so what is offered to the channels is never more than is left. The reason is passed on so that a person
         // reading the outbox later can tell an order we had never seen from one that moved on.
@@ -58,6 +52,21 @@ class ChannelOrderIngestor
         });
 
         return $result;
+    }
+
+    private function keep(SalesChannelAccount $account, RemoteOrder $remote): IngestResult
+    {
+        // The first look takes no lock: a locking read of a row that does not exist yet locks the gap where it will be, and two orders that are both new then deadlock on it when
+        // they insert. The row is made when it is missing, and locked once it is there (made by this process or by the one that was first).
+        if (!$this->mappingOf($account, $remote)->exists()) {
+            try {
+                return DB::transaction(fn (): IngestResult => $this->create($account, $remote));
+            } catch (UniqueConstraintViolationException) {
+                // Another process made the order first: it is updated below.
+            }
+        }
+
+        return $this->update($this->mappingOf($account, $remote)->lockForUpdate()->firstOrFail(), $remote);
     }
 
     /** Re-links the lines of an order to products after a person linked a listing. Returns how many lines it linked. */

@@ -2687,6 +2687,50 @@
         "type": "page"
     },
     {
+        "page_title": "odoo_the_shops_and_odoo",
+        "page_title_value": "odoo_the_shops_and_odoo",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3Nob3Bz",
+        "uri": "admin/accounting/odoo/shops",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/odoo/engine/centre",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "odoo_who_changed_what",
+        "page_title_value": "odoo_who_changed_what",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3Nob3BzL3RyYWls",
+        "uri": "admin/accounting/odoo/shops/trail",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views/odoo/engine/trail",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "odoo_what_is_which",
+        "page_title_value": "odoo_what_is_which",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3Nob3BzL3RpZXM=",
+        "uri": "admin/accounting/odoo/shops/ties",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views/odoo/engine/ties",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "waits_for_a_person",
+        "page_title_value": "waits_for_a_person",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3Nob3BzL3dhaXRpbmc=",
+        "uri": "admin/accounting/odoo/shops/waiting",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views/odoo/engine/waiting",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "odoo_trade_title",
         "page_title_value": "odoo_trade_title",
         "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RyYWRl",
@@ -2705,6 +2749,83 @@
         "uri_count": 5,
         "method": "GET",
         "view": "admin-views/accounting/odoo/trade/not-open",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "stock_and_orders_with_odoo",
+        "page_title_value": "stock_and_orders_with_odoo",
+        "key": "YWRtaW4vb2Rvby9zdG9jay1hbmQtb3JkZXJz",
+        "uri": "admin/odoo/stock-and-orders",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/odoo/stock-and-orders/not-ready",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "stock_and_orders_with_odoo",
+        "page_title_value": "stock_and_orders_with_odoo",
+        "key": "YWRtaW4vb2Rvby9zdG9jay1hbmQtb3JkZXJzL3NhbGVz",
+        "uri": "admin/odoo/stock-and-orders/sales",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/odoo/stock-and-orders/not-ready",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "stock_and_orders_with_odoo",
+        "page_title_value": "stock_and_orders_with_odoo",
+        "key": "YWRtaW4vb2Rvby9zdG9jay1hbmQtb3JkZXJzL2RlbGl2ZXJpZXM=",
+        "uri": "admin/odoo/stock-and-orders/deliveries",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/odoo/stock-and-orders/not-ready",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "stock_and_orders_with_odoo",
+        "page_title_value": "stock_and_orders_with_odoo",
+        "key": "YWRtaW4vb2Rvby9zdG9jay1hbmQtb3JkZXJzL3NldC1hc2lkZQ==",
+        "uri": "admin/odoo/stock-and-orders/set-aside",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/odoo/stock-and-orders/not-ready",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "odoo_documents",
+        "page_title_value": "odoo_documents",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL2RvY3VtZW50cw==",
+        "uri": "admin/accounting/odoo/documents",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/odoo/documents/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "what_the_channels_owe",
+        "page_title_value": "what_the_channels_owe",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3NldHRsZW1lbnRz",
+        "uri": "admin/accounting/odoo/settlements",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/odoo/channels/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "lines_of_the_bank",
+        "page_title_value": "lines_of_the_bank",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3NldHRsZW1lbnRzL2Jhbms=",
+        "uri": "admin/accounting/odoo/settlements/bank",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views/odoo/channels/bank",
         "priority": 2,
         "type": "page"
     },
