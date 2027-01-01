@@ -326,6 +326,22 @@ class SalesToldToOdooTest extends TestCase
         $this->assertSame([null, 'tax_not_recorded'], [$this->saleOf(Refs::order(101)), $this->reasonAside('order:101')]);
     }
 
+    public function test_an_order_that_is_changed_and_changed_back_is_changed_back_in_odoo(): void
+    {
+        $this->place();
+        $this->tell();
+        $this->change(100, ['order_amount' => '4.607', 'discount_amount' => '0.115', 'total_tax_amount' => '0.172'], ['qty' => 3]);
+        $this->tell();
+        $this->assertSame(4.607, $this->saleOf(Refs::order(100))['amount_total']);
+
+        $this->change(100, ['order_amount' => '3.294', 'discount_amount' => '0.115', 'total_tax_amount' => '0.109'], ['qty' => 2]);
+        $this->tell();
+        $this->assertSame([3.294, null], [$this->saleOf(Refs::order(100))['amount_total'], $this->reasonAside()]);
+        $this->change(100, ['order_amount' => '4.607', 'discount_amount' => '0.115', 'total_tax_amount' => '0.172'], ['qty' => 3]);
+        $this->tell();
+        $this->assertSame([4.607, null], [$this->saleOf(Refs::order(100))['amount_total'], $this->reasonAside()]);
+    }
+
     public function test_an_unrecorded_tax_is_not_guessed(): void
     {
         $this->salesPolicy([SalePolicy::UNRECORDED_TAX => SalePolicy::HOLD]);
