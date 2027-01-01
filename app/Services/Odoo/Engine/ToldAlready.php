@@ -62,10 +62,21 @@ class ToldAlready
         }
 
         return collect($ofTheRecord)->flatMap(static fn (Closure $narrowed): Collection => $narrowed(OdooEvent::query()->whereIn('domain', $papers)->whereNotNull('scope_id'))
+            // The day of a till is named by its day and currency alone, so that of another market or company is another record.
+            ->tap(static fn (Builder $query) => self::ofTheSame($query, 'storefront_country', $event->storefrontCountry))
+            ->tap(static fn (Builder $query) => self::ofTheSame($query, 'legal_entity_id', $event->legalEntityId))
             ->where(static fn (Builder $query) => $query->whereNotIn('state', [OdooEvent::TOLD, OdooEvent::LEFT_OUT])->orWhereExists(
                 static fn (QueryBuilder $write) => $write->selectRaw('1')->from('odoo_writes')->whereColumn('odoo_writes.event_id', 'odoo_events.id')
                     ->whereIn('odoo_writes.state', [OdooWriteRow::DONE, OdooWriteRow::FOUND, ...OdooWriteRow::MAY_BE_THERE]),
             ))->distinct()->orderBy('scope_id')->get(['scope_id', 'domain']));
+    }
+
+    /** What one of the two does not say does not part them. */
+    private static function ofTheSame(Builder $query, string $column, int|string|null $value): void
+    {
+        if ($value !== null) {
+            $query->where(static fn (Builder $one) => $one->whereNull($column)->orWhere($column, $value));
+        }
     }
 
     /** @param Collection<int, OdooEvent> $streams @param list<OdooScope> $open */

@@ -5,6 +5,7 @@ namespace Tests\Feature\Odoo\Documents;
 use App\Enums\Odoo\DocumentKind;
 use App\Enums\Odoo\OdooDomain;
 use App\Models\OdooDocument;
+use App\Models\Odoo\OdooEvent;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\MatchingPeriod;
 use App\Services\Odoo\Data\MatchingRow;
@@ -12,6 +13,7 @@ use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Matching\TillDaysToMatch;
 use App\Services\Odoo\Documents\Orders\OrdersOfAScope;
+use App\Services\Odoo\Documents\Tills\RecordsTillDays;
 use App\Services\Odoo\Documents\Tills\TicketsOfADay;
 use App\Services\Odoo\Engine\TellingRun;
 use Illuminate\Support\Facades\DB;
@@ -63,6 +65,21 @@ class ADayOfTheTillsIsToldOnceTest extends TestCase
         $this->assertSame([[25, 143.0], [26, 55.0]], collect($this->odoo->records['account.payment'])->map(static fn (array $one): array => [$one['journal_id'], (float) $one['amount']])->sort()->values()->all());
         $this->assertSame([101, 102, 103], OdooDocument::query()->where('kind', DocumentKind::TillTicket)->orderBy('order_id')->pluck('order_id')->all());
         $this->assertSame(0, OdooDocument::query()->whereNotNull('reason')->count());
+    }
+
+    public function test_the_same_day_and_currency_in_another_market_is_another_day(): void
+    {
+        $emirates = $this->openOdooScope(account: $this->account, companyId: 2, country: 'AE', legalEntityId: 2);
+        $this->open(...self::TILLS);
+        $this->setUpBooksOf($emirates);
+        $this->travelTo('2026-06-16 08:00:00');
+        $this->look();
+        $this->ticket(id: 104, net: 10, with: 'cash', at: '2026-06-15 12:00:00');
+        DB::table('orders')->where('id', 104)->update(['storefront_country' => 'AE', 'legal_entity_id' => 2]);
+        $this->look();
+
+        $days = OdooEvent::query()->where('name', RecordsTillDays::CLOSED)->orderBy('id')->get(['scope_id', 'state', 'reason']);
+        $this->assertSame([[$this->scope->id, null], [$emirates->id, null]], $days->map(static fn (OdooEvent $day): array => [$day->scope_id, $day->reason])->all());
     }
 
     public function test_a_ticket_that_arrives_after_its_day_was_told_goes_into_a_next_part(): void
