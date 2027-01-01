@@ -91,6 +91,15 @@ trait OpensTheRefundDeskOnTheEngine
         return $attempt->refresh();
     }
 
+    /** The setting of the shop under which a refund is a share of the money that was paid and is recorded payment by payment. */
+    protected function aRefundIsAShareOfTheOriginalPayment(): void
+    {
+        foreach (['2027_03_02_143000_create_order_payment_shares_table.php', '2027_03_02_143100_create_order_payment_returns_table.php'] as $migration) {
+            (require database_path('migrations/' . $migration))->up();
+        }
+        config(['gcc.storefronts.payment_accounts.enabled' => true, 'gcc.storefronts.legal_entities.enabled' => true, 'gcc.storefronts.refunds.from_original_payment' => true]);
+    }
+
     /** The provider says of itself what it can do. @param array<string, mixed> $described */
     protected function theProviderIs(array $described): void
     {

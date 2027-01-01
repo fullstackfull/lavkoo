@@ -49,6 +49,14 @@ class TheMoneyOfACancelledOrderGoesThroughTheEngineTest extends TestCase
         self::assertSame([1, 100.0], [$this->fake->provider->timesCalled('refund'), CancellationReturn::query()->sole()->amount]);
     }
 
+    public function test_where_a_refund_is_a_share_of_the_original_payment_the_order_leaves_the_list_as_well(): void
+    {
+        $this->aRefundIsAShareOfTheOriginalPayment();
+        $this->giveBack(MoneyOwedAfterACancellation::THE_WAY_IT_WAS_PAID);
+
+        self::assertSame([1, 100.0], [$this->fake->provider->timesCalled('refund'), CancellationReturn::query()->sole()->amount]);
+    }
+
     public function test_while_nobody_knows_the_order_stays_on_the_list_and_no_other_way_is_open(): void
     {
         $this->fake->provider->losesTheNextAnswer = true;

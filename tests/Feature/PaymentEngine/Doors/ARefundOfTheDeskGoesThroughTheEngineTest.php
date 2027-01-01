@@ -67,6 +67,19 @@ class ARefundOfTheDeskGoesThroughTheEngineTest extends TestCase
         self::assertSame(100.0, $sent, 'The order cost 100, so what is left of it is what goes back.');
     }
 
+    public function test_where_a_refund_is_a_share_of_the_original_payment_it_is_sent_and_recorded_as_that_share(): void
+    {
+        $this->aRefundIsAShareOfTheOriginalPayment();
+        DB::table('refund_requests')->update(['amount' => 30.5]);
+
+        $this->theDeskSays()->assertJsonMissingPath('error');
+        $this->anotherRequestOfTheOrder(amount: 69.5);
+        $this->theDeskSays(refund: 31)->assertJsonMissingPath('error');
+
+        self::assertSame(['refunded', 'refunded', 2], [$this->statusOf(), $this->statusOf(refund: 31), $this->fake->provider->timesCalled('refund')]);
+        self::assertSame(['30.5', '69.5'], PaymentAttemptRefund::query()->orderBy('asked_as')->pluck('amount')->map(static fn (string $amount): string => (string) (float) $amount)->all());
+    }
+
     public function test_what_somebody_gave_back_on_the_payments_page_is_not_left_for_the_desk(): void
     {
         app(GivesMoneyBack::class)->ask(new RefundAsked(attempt: $this->paid, amount: '60', askedAs: 'by-the-payments-page'));
