@@ -32,41 +32,6 @@ Route::group([
 ], function () {
     Route::get('/', [IntegrationCenterController::class, 'index'])->name('index');
 
-    Route::get('fulfillments', [ProviderFulfillmentController::class, 'index'])->name('fulfillments.index');
-    Route::get('fulfillments/{id}', [ProviderFulfillmentController::class, 'show'])->whereNumber('id')->name('fulfillments.show');
-    Route::post('fulfillments/{id}/{action}', [ProviderFulfillmentController::class, 'action'])->whereNumber('id')->whereIn('action', ProviderFulfillmentController::ACTIONS)
-        // Three of the steps send goods out of a warehouse, and those three ask who is asking and, by the shop's policy, a second person.
-        ->middleware([
-            'throttle:30,1',
-            'admin_step_up:' . implode(',', ProviderFulfillmentController::SENDS_GOODS),
-            'second_approver:stock_release,' . implode(',', ProviderFulfillmentController::SENDS_GOODS),
-        ])->name('fulfillments.action');
-    // A POST: it calls the provider with our credentials, which a link on another site must not be able to trigger.
-    Route::post('fulfillments/{id}/label', [ProviderFulfillmentController::class, 'label'])->whereNumber('id')->middleware('throttle:10,1')->name('fulfillments.label');
-    Route::get('logs', [ProviderFulfillmentController::class, 'logs'])->name('logs');
-
-    Route::get('m5azn/products', [M5aznProductsController::class, 'index'])->name('m5azn.products');
-    Route::post('m5azn/products/import-all', [M5aznProductsController::class, 'importAll'])->middleware('throttle:6,1')->name('m5azn.import-all');
-    Route::post('m5azn/products/{item}/import', [M5aznProductsController::class, 'import'])->whereNumber('item')->name('m5azn.import');
-
-    Route::get('torod-point/matching', [TorodMatchingController::class, 'index'])->name('torod.matching');
-    Route::post('torod-point/matching/approve', [TorodMatchingController::class, 'approve'])->name('torod.approve');
-    Route::post('torod-point/matching/{mapping}/retire', [TorodMatchingController::class, 'retire'])->whereNumber('mapping')->name('torod.retire');
-    Route::post('torod-point/matching/stock', [TorodMatchingController::class, 'stock'])->name('torod.stock');
-    Route::post('torod-point/matching/push', [TorodMatchingController::class, 'push'])->middleware('throttle:6,1')->name('torod.push');
-    Route::post('torod-point/cities/alias', [TorodMatchingController::class, 'alias'])->name('torod.alias');
-    Route::get('torod-point/cities/search', [TorodMatchingController::class, 'citySearch'])->name('torod.cities.search');
-    Route::get('torod-point/cities/internal-search', [TorodMatchingController::class, 'internalCitySearch'])->name('torod.cities.internal-search');
-    Route::post('torod-point/cities/mappings/approve', [TorodMatchingController::class, 'approveCity'])->middleware('throttle:30,1,torod-city-approve')->name('torod.cities.approve');
-    Route::post('torod-point/cities/mappings/reject', [TorodMatchingController::class, 'rejectCity'])->middleware('throttle:30,1,torod-city-reject')->name('torod.cities.reject');
-    Route::post('torod-point/cities/mappings/{mapping}/retire', [TorodMatchingController::class, 'retireCity'])->whereNumber('mapping')->middleware('throttle:30,1,torod-city-retire')->name('torod.cities.retire');
-    // Asks Torod Point which of its cities are named like one of ours: a read with our credentials, so a few a minute is plenty.
-    Route::post('torod-point/cities/discover', [TorodMatchingController::class, 'discoverCity'])->middleware('throttle:6,1,torod-city-discover')->name('torod.cities.discover');
-    Route::get('torod-point/products/search', [TorodMatchingController::class, 'productSearch'])->name('torod.products.search');
-    // Recording (or withdrawing) the proof that the invoice number we send comes back in the order list; it calls no provider.
-    Route::post('torod-point/invoice-round-trip', [IntegrationCenterController::class, 'confirmInvoiceRoundTrip'])->name('torod.invoice-round-trip.confirm');
-    Route::post('torod-point/invoice-round-trip/withdraw', [IntegrationCenterController::class, 'withdrawInvoiceRoundTrip'])->name('torod.invoice-round-trip.withdraw');
-
     // The goods, the stock and the money of an account of a carrier that can hold or tell them (config/carrier_desks.php). What asks the carrier is limited.
     Route::prefix('desk/{carrier}')->as('desk.')->where(['carrier' => '[a-z0-9-]+'])->group(function () {
         Route::get('places', [CarrierPlacesController::class, 'index'])->name('places');
@@ -104,6 +69,41 @@ Route::group([
         Route::post('money/{movement}/bank', [CarrierMoneyController::class, 'bank'])->whereNumber('movement')->name('money.bank');
         Route::post('money/{movement}/close', [CarrierMoneyController::class, 'close'])->whereNumber('movement')->name('money.close');
     });
+
+    Route::get('fulfillments', [ProviderFulfillmentController::class, 'index'])->name('fulfillments.index');
+    Route::get('fulfillments/{id}', [ProviderFulfillmentController::class, 'show'])->whereNumber('id')->name('fulfillments.show');
+    Route::post('fulfillments/{id}/{action}', [ProviderFulfillmentController::class, 'action'])->whereNumber('id')->whereIn('action', ProviderFulfillmentController::ACTIONS)
+        // Three of the steps send goods out of a warehouse, and those three ask who is asking and, by the shop's policy, a second person.
+        ->middleware([
+            'throttle:30,1',
+            'admin_step_up:' . implode(',', ProviderFulfillmentController::SENDS_GOODS),
+            'second_approver:stock_release,' . implode(',', ProviderFulfillmentController::SENDS_GOODS),
+        ])->name('fulfillments.action');
+    // A POST: it calls the provider with our credentials, which a link on another site must not be able to trigger.
+    Route::post('fulfillments/{id}/label', [ProviderFulfillmentController::class, 'label'])->whereNumber('id')->middleware('throttle:10,1')->name('fulfillments.label');
+    Route::get('logs', [ProviderFulfillmentController::class, 'logs'])->name('logs');
+
+    Route::get('m5azn/products', [M5aznProductsController::class, 'index'])->name('m5azn.products');
+    Route::post('m5azn/products/import-all', [M5aznProductsController::class, 'importAll'])->middleware('throttle:6,1')->name('m5azn.import-all');
+    Route::post('m5azn/products/{item}/import', [M5aznProductsController::class, 'import'])->whereNumber('item')->name('m5azn.import');
+
+    Route::get('torod-point/matching', [TorodMatchingController::class, 'index'])->name('torod.matching');
+    Route::post('torod-point/matching/approve', [TorodMatchingController::class, 'approve'])->name('torod.approve');
+    Route::post('torod-point/matching/{mapping}/retire', [TorodMatchingController::class, 'retire'])->whereNumber('mapping')->name('torod.retire');
+    Route::post('torod-point/matching/stock', [TorodMatchingController::class, 'stock'])->name('torod.stock');
+    Route::post('torod-point/matching/push', [TorodMatchingController::class, 'push'])->middleware('throttle:6,1')->name('torod.push');
+    Route::post('torod-point/cities/alias', [TorodMatchingController::class, 'alias'])->name('torod.alias');
+    Route::get('torod-point/cities/search', [TorodMatchingController::class, 'citySearch'])->name('torod.cities.search');
+    Route::get('torod-point/cities/internal-search', [TorodMatchingController::class, 'internalCitySearch'])->name('torod.cities.internal-search');
+    Route::post('torod-point/cities/mappings/approve', [TorodMatchingController::class, 'approveCity'])->middleware('throttle:30,1,torod-city-approve')->name('torod.cities.approve');
+    Route::post('torod-point/cities/mappings/reject', [TorodMatchingController::class, 'rejectCity'])->middleware('throttle:30,1,torod-city-reject')->name('torod.cities.reject');
+    Route::post('torod-point/cities/mappings/{mapping}/retire', [TorodMatchingController::class, 'retireCity'])->whereNumber('mapping')->middleware('throttle:30,1,torod-city-retire')->name('torod.cities.retire');
+    // Asks Torod Point which of its cities are named like one of ours: a read with our credentials, so a few a minute is plenty.
+    Route::post('torod-point/cities/discover', [TorodMatchingController::class, 'discoverCity'])->middleware('throttle:6,1,torod-city-discover')->name('torod.cities.discover');
+    Route::get('torod-point/products/search', [TorodMatchingController::class, 'productSearch'])->name('torod.products.search');
+    // Recording (or withdrawing) the proof that the invoice number we send comes back in the order list; it calls no provider.
+    Route::post('torod-point/invoice-round-trip', [IntegrationCenterController::class, 'confirmInvoiceRoundTrip'])->name('torod.invoice-round-trip.confirm');
+    Route::post('torod-point/invoice-round-trip/withdraw', [IntegrationCenterController::class, 'withdrawInvoiceRoundTrip'])->name('torod.invoice-round-trip.withdraw');
 
     Route::get('{provider}', [IntegrationCenterController::class, 'show'])->whereIn('provider', ['m5azn', 'torod-point'])->name('show');
     // A provider's credentials, and the secret its webhooks are signed with: each write asks again like every credential write of the panel (G-14).

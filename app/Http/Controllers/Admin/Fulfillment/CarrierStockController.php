@@ -191,7 +191,11 @@ class CarrierStockController extends CarrierDeskController
         $held = $this->placeOf(DeskOfThePage::in($request), $place);
         $said = $request->validate(['order' => ['required', 'string', 'max:120'], 'step' => ['required', Rule::in(['picked', 'packed'])]]);
 
-        return $this->done(fn (): string => translate($this->packing->say($held, $said['order'], isPickedOnly: $said['step'] === 'picked', by: auth('admin')->id())->state->labelKey()));
+        return $this->done(function () use ($held, $said): string {
+            $state = $this->packing->say($held, $said['order'], isPickedOnly: $said['step'] === 'picked', by: auth('admin')->id())->state;
+
+            return translate($state->labelKey());
+        });
     }
 
     public function branches(Request $request): RedirectResponse
