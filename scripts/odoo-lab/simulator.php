@@ -26,8 +26,10 @@ if (is_file("{$home}/state")) {
     $started = microtime(true);
     file_put_contents("{$home}/keys.json", json_encode($where, JSON_THROW_ON_ERROR));
 }
+// The day the page was recorded: numbers of documents and the month of a late bill go by it.
+$today = (string) (getenv('ODOO_LAB_TODAY') ?: '2026-12-31');
 $elapsed = (int) ((microtime(true) - $started) * 1_000_000);
-$server->clock(static fn (): DateTimeImmutable => (new DateTimeImmutable('2026-12-31 10:00:00.300000', new DateTimeZone('UTC')))->modify("+{$elapsed} microseconds"));
+$server->clock(static fn (): DateTimeImmutable => (new DateTimeImmutable($today . ' 10:00:00.300000', new DateTimeZone('UTC')))->modify("+{$elapsed} microseconds"));
 try {
     $answer = $server->answer($_SERVER['REQUEST_METHOD'], (string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), getallheaders(), (string) file_get_contents('php://input'));
     http_response_code($answer->status);

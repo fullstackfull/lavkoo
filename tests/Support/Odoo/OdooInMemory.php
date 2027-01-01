@@ -119,6 +119,11 @@ class OdooInMemory
         return $isJson ? Http::response(json_encode($value, JSON_THROW_ON_ERROR), 200, ['Content-Type' => 'application/json']) : Http::response($this->xml($value), 200, ['Content-Type' => 'text/xml']);
     }
 
+    protected function nameOf(string $model, int $id): string
+    {
+        return 'Named ' . $id;
+    }
+
     private function lost(): PromiseInterface
     {
         return Create::rejectionFor(new ConnectionException('cURL error 28: Operation timed out after 30000 milliseconds with 0 bytes received'));
@@ -153,7 +158,7 @@ class OdooInMemory
                 $value = $id && $field === 'id' ? $id : ($this->records[$model][$id][$field] ?? false);
                 $type = $this->shapes[$model][$field]['type'];
                 $record[$field] = match (true) {
-                    $type === 'many2one' && is_int($value) => [$value, 'Named ' . $value],
+                    $type === 'many2one' && is_int($value) => [$value, $this->nameOf($this->shapes[$model][$field]['relation'] ?? '', $value)],
                     $type === 'datetime' && is_string($value) => substr($value, 0, 19),
                     default => $value,
                 };
@@ -164,7 +169,7 @@ class OdooInMemory
     }
 
     /** @param array<string, mixed> $given */
-    private function doWrite(string $model, string $method, array $given): mixed
+    protected function doWrite(string $model, string $method, array $given): mixed
     {
         return match ($method) {
             'create' => array_map(fn (array $values): int => $this->put($model, $values), $given['vals_list']),
@@ -174,7 +179,7 @@ class OdooInMemory
     }
 
     /** @param list<mixed> $domain */
-    private function matches(array $record, array $domain): bool
+    protected function matches(array $record, array $domain): bool
     {
         $stack = [];
         foreach (array_reverse($domain) as $term) {
@@ -188,7 +193,7 @@ class OdooInMemory
         return !in_array(false, array_map('boolval', $stack), true);
     }
 
-    private function holds(array $record, string $field, string $operator, mixed $value): bool
+    protected function holds(array $record, string $field, string $operator, mixed $value): bool
     {
         $own = $record[$field] ?? false;
         if ($field === 'write_date' && $operator === '>') {

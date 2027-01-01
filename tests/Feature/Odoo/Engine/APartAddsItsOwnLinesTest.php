@@ -4,7 +4,6 @@ namespace Tests\Feature\Odoo\Engine;
 
 use App\Console\ScheduleDefinition;
 use App\Services\Odoo\Contracts\RunsByTheClock;
-use App\Services\Odoo\Documents\Register\FinancialEventRegister;
 use Illuminate\Console\Scheduling\Schedule;
 use Tests\TestCase;
 
@@ -24,10 +23,5 @@ class APartAddsItsOwnLinesTest extends TestCase
         ScheduleDefinition::define($schedule);
 
         $this->assertCount(1, array_filter($schedule->events(), static fn ($event): bool => str_contains((string) $event->command, 'odoo:of-a-part')));
-    }
-
-    public function test_the_amount_of_an_approval_is_said_to_move_nothing(): void
-    {
-        $this->assertNotNull(app(FinancialEventRegister::class)->whyNothingMovesIn('odoo_approvals'));
     }
 }

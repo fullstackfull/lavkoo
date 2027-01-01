@@ -1,4 +1,94 @@
 {
+    "resources/views/admin-views/odoo/channels/bank-account.blade.php": {
+        "name": "Bank account",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.settlements.bank.fee",
+            "admin.accounting.odoo.settlements.bank.payout",
+            "admin.accounting.odoo.settlements.bank.repeat",
+            "admin.accounting.odoo.settlements.bank.reverse",
+            "admin.accounting.odoo.settlements.bank.take",
+            "admin.accounting.odoo.settlements.bank.take-back"
+        ],
+        "tables": 1,
+        "fields": 12,
+        "uploads": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/channels/bank.blade.php": {
+        "name": "Bank",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.settlements.bank.open"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/channels/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.settlements.open"
+        ],
+        "fields": 8,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/channels/look.blade.php": {
+        "name": "Look",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.settlements.again",
+            "admin.accounting.odoo.settlements.take"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/channels/source.blade.php": {
+        "name": "Source",
+        "kind": "page",
+        "windows": [
+            "k-source-settings"
+        ],
+        "forms": [
+            "admin.accounting.odoo.settlements.change",
+            "admin.accounting.odoo.settlements.from-interface",
+            "admin.accounting.odoo.settlements.preview"
+        ],
+        "fields": 10,
+        "uploads": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/channels/statement.blade.php": {
+        "name": "Statement",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.settlements.announce",
+            "admin.accounting.odoo.settlements.approve",
+            "admin.accounting.odoo.settlements.end-payout",
+            "admin.accounting.odoo.settlements.kind",
+            "admin.accounting.odoo.settlements.repeat",
+            "admin.accounting.odoo.settlements.take-back"
+        ],
+        "tables": 2,
+        "fields": 5,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/documents/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.documents.ask-again",
+            "admin.accounting.odoo.documents.copy"
+        ],
+        "old look": 0,
+        "state": "waits"
+    },
     "resources/views/admin-views/odoo/engine/centre.blade.php": {
         "name": "Centre",
         "kind": "page",
@@ -17,8 +107,7 @@
         ],
         "fields": 5,
         "old look": 0,
-        "state": "composed",
-        "composed": "Two shores with a thread for each stream between a part of the shop and its company in Odoo: whole while it runs, dashed while it waits, and the one press that stops it all"
+        "state": "waits"
     },
     "resources/views/admin-views/odoo/engine/connection.blade.php": {
         "name": "Connection",
@@ -42,8 +131,7 @@
         ],
         "fields": 11,
         "old look": 0,
-        "state": "composed",
-        "composed": "Four steps from an address to an open stream; what is typed at the start, and what the server turned out to be beside it on a turned leaf"
+        "state": "waits"
     },
     "resources/views/admin-views/odoo/engine/stream.blade.php": {
         "name": "Stream",
@@ -62,8 +150,7 @@
         ],
         "fields": 11,
         "old look": 0,
-        "state": "composed",
-        "composed": "Fifteen gates, one for each kind of data, with two small threads that show which way it goes; an open gate holds its rules and, beside them, what a first reading would do"
+        "state": "waits"
     },
     "resources/views/admin-views/odoo/engine/ties.blade.php": {
         "name": "Ties",
@@ -75,8 +162,7 @@
         ],
         "fields": 6,
         "old look": 0,
-        "state": "composed",
-        "composed": "The shop's record at one end and Odoo's at the other, with the reason of the proposal on the thread between: whole when it is certain"
+        "state": "waits"
     },
     "resources/views/admin-views/odoo/engine/trail.blade.php": {
         "name": "Trail",
@@ -86,8 +172,7 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "composed",
-        "composed": "A diary by days: who did what, in the person's own words, with what it was and what it is folded below"
+        "state": "waits"
     },
     "resources/views/admin-views/odoo/engine/waiting.blade.php": {
         "name": "Waiting",
@@ -105,8 +190,7 @@
         ],
         "fields": 6,
         "old look": 0,
-        "state": "composed",
-        "composed": "Five trays on the stage, the chosen one lit, and its leaves below with the two answers each of them may be given"
+        "state": "waits"
     },
     "resources/views/admin-views/odoo/expenses/contracts.blade.php": {
         "name": "Contracts",
@@ -213,5 +297,72 @@
         "old look": 0,
         "state": "composed",
         "composed": "Three columns: the paper itself, the receipt with who bears it, and the states with the payments and what happened. Two papers that look alike stand side by side to be compared."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/deliveries.blade.php": {
+        "name": "Deliveries",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What Odoo reported of goods that go out and come back, one line for each delivery with its units, its parcel number and its state, found by any of its numbers."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/not-ready.blade.php": {
+        "name": "Not ready",
+        "kind": "page",
+        "old look": 0,
+        "state": "apart",
+        "why": "It is seen only before the tables of this part are there, and holds one sentence that says so."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/sales.blade.php": {
+        "name": "Sales",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.stock-and-orders.names",
+            "admin.odoo.stock-and-orders.sales.save",
+            "to its own address"
+        ],
+        "fields": 12,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The life of a sale in Odoo as one sheet: when it is confirmed, changed and cancelled, which sales are told, where they are written and which sales of Odoo are ours, with what is still undecided said on top."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/set-aside.blade.php": {
+        "name": "Set aside",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.stock-and-orders.aside.leave",
+            "admin.odoo.stock-and-orders.aside.order"
+        ],
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the store and Odoo do not agree on, each with its reason and both amounts side by side, and the two answers a person may give beside it."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/shelf.blade.php": {
+        "name": "Shelf",
+        "kind": "page",
+        "windows": [
+            "close-the-shelf",
+            "open-the-shelf"
+        ],
+        "forms": [
+            "admin.odoo.stock-and-orders.names",
+            "admin.odoo.stock-and-orders.shelf.close",
+            "admin.odoo.stock-and-orders.shelf.open",
+            "admin.odoo.stock-and-orders.shelf.save",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "While Odoo counts the shelf, a night stage says who does each step of a sale and since when, above what lies on the shelf with its batches; before that, one sheet of three parts decides it, and opening and closing each ask once."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/shelves.blade.php": {
+        "name": "Shelves",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every shelf of the store is a plate whose two rings are linked while Odoo counts it and apart while the store does, with its products, the units kept for paying customers and the figures that grew too old."
     }
 }
