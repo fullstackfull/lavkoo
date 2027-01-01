@@ -214,7 +214,7 @@ return [
 	"help_center" => "সাহায্য কেন্দ্র",
 	"all_brands" => "সব ব্র্যান্ড",
 	"shop_the_brand" => "এই ব্র্যান্ড কিনুন",
-	"your_email_address" => "আপনার ইমেল ঠিকানা",
+	"your_email_address" => "আপনার ইমেইল ঠিকানা",
 	"choose_options" => "বিকল্প বেছে নিন",
 	"frequently_bought_together" => "প্রায়ই একসঙ্গে কেনা হয়",
 	"recommended_products" => "প্রস্তাবিত পণ্য",
