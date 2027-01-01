@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Database\FinishedTable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,7 @@ return new class extends Migration {
 
     public function up(): void
     {
-        if (!Schema::hasTable('payment_gateway_offers')) {
+        if (!FinishedTable::stands('payment_gateway_offers', lastKey: 'pgo_market_gateway_currency_channel')) {
             Schema::create('payment_gateway_offers', function (Blueprint $table): void {
                 $table->id();
                 $this->code($table->string('gateway', 64));
@@ -40,7 +41,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('payment_settings_versions')) {
+        if (!FinishedTable::stands('payment_settings_versions', lastKey: 'psv_number')) {
             Schema::create('payment_settings_versions', function (Blueprint $table): void {
                 $table->id();
                 // Given when it is published. A draft has none.
@@ -60,7 +61,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('payment_gateway_moves')) {
+        if (!FinishedTable::stands('payment_gateway_moves', lastKey: 'pgm_gateway_market')) {
             Schema::create('payment_gateway_moves', function (Blueprint $table): void {
                 $table->id();
                 $this->code($table->string('gateway', 64));
@@ -77,7 +78,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('payment_gateway_stops')) {
+        if (!FinishedTable::stands('payment_gateway_stops', lastKey: 'pgs_gateway_lifted')) {
             Schema::create('payment_gateway_stops', function (Blueprint $table): void {
                 $table->id();
                 $this->code($table->string('gateway', 64));

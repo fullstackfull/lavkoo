@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Database\FinishedTable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -14,7 +15,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('payment_settings_drafts')) {
+        if (!FinishedTable::stands('payment_settings_drafts', lastKey: 'payment_settings_drafts_admin_unique')) {
             Schema::create('payment_settings_drafts', static function (Blueprint $table): void {
                 $table->id();
                 $table->unsignedBigInteger('admin_id')->unique('payment_settings_drafts_admin_unique');
@@ -24,7 +25,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('payment_account_checks')) {
+        if (!FinishedTable::stands('payment_account_checks', lastKey: 'payment_account_checks_account_unique')) {
             Schema::create('payment_account_checks', static function (Blueprint $table): void {
                 $table->id();
                 $table->unsignedBigInteger('merchant_account')->unique('payment_account_checks_account_unique');
