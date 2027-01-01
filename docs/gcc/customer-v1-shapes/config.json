@@ -64,7 +64,8 @@
                 "product_facts": "bool",
                 "product_questions": "bool",
                 "wallet": "bool",
-                "wallet_topup": "bool"
+                "wallet_topup": "bool",
+                "wholesale_prices": "bool"
             },
             "sellers": {
                 "auctions": "bool",
@@ -81,6 +82,7 @@
                 "seller_changes_orders": "bool",
                 "seller_registration": "bool",
                 "seller_till": "bool",
+                "sellers_have_wholesale_prices": "bool",
                 "writing_helper": "bool"
             },
             "version": "int"
@@ -169,7 +171,8 @@
             "product_facts": "bool",
             "product_questions": "bool",
             "wallet": "bool",
-            "wallet_topup": "bool"
+            "wallet_topup": "bool",
+            "wholesale_prices": "bool"
         },
         "forgot_password_verification": "null",
         "free_delivery_over_amount": "null",
