@@ -3,6 +3,7 @@
 namespace Tests\Support\Odoo;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Throwable;
 
 /** The records of one Odoo database and what its ORM does with them: fields, links, searches, companies, rights, and one transaction for one call. */
@@ -35,7 +36,7 @@ final class FakeOdooRecords
     {
         $this->shape = FakeOdooShape::of($release);
         $this->rights = $this->shape->rights;
-        $this->now = new DateTimeImmutable('now');
+        $this->now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $this->apps = [new FakeOdooCatalogue($this), new FakeOdooStock($this), new FakeOdooSales($this), new FakeOdooPurchases($this), new FakeOdooBooks($this), new FakeOdooExpenses($this)];
     }
 
@@ -224,6 +225,9 @@ final class FakeOdooRecords
                 return $standing;
             }
             $values += $this->inWholeSeconds($model, $app->defaults($env, $model, $values));
+        }
+        if ($this->shape->has($model, 'active') && !$this->shape->field($model, 'active')->isWorkedOut && $this->shape->field($model, 'active')->related === null) {
+            $values += ['active' => true];
         }
         // What the simulator notes for itself, and defaults of a field that another release has, are kept as they are.
         $notes = array_diff_key($values, $this->shape->fields($model));

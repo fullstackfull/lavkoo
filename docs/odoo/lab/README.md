@@ -85,6 +85,9 @@ The answers in full: [19.0](19.0.md) · [18.0](18.0.md) · [17.0](17.0.md).
 40. 17.0 and 18.0 have a report (`hr.expense.sheet`) between expense and entry; 19.0 has none and posts through the window `hr.expense.post.wizard`, `action_post_entry`. The document is an `in_invoice` before and an `in_receipt` from 19.0. Posting needs the user of the books and a manager of expenses.
 41. On 19.0 the window makes **one receipt for each employee**, whatever number of expenses is posted together, and dates it by its own `accounting_date`, which is today when it is left out. The day of the expense is not on it: a December expense posted in January is a January bill. Fill `accounting_date`.
 
+**Invoice and sale**
+42. An invoice that names the order only in `invoice_origin` is not an invoice of the order. Posted or not, the order stays `to invoice` with no invoice, and "Create invoice" makes a second one over the full amount, on all three releases. Each line of the invoice names its line of the sale in `sale_line_ids`, and a line that is not tied holds the invoice back.
+
 From 18.0 on a new company has no warehouse until somebody makes one.
 
 ## Where it stands
@@ -93,4 +96,5 @@ From 18.0 on a new company has no warehouse until somebody makes one.
 - Not proved here: Enterprise, Odoo.sh and Odoo Online (no public source); several workers and a proxy in front; webhooks; electronic invoicing.
 - [The simulator](simulator.md): built, compared question by question with the three recorded pages, and reached by the shop's own client and engine in `tests/Feature/Odoo/Lab`.
 - [The table of acceptance](acceptance.md): the cases of the engine, of goods and of money run on the simulator and on the three test Odoos by the same tests.
-- Next, first step: the journey there and back through an order of the shop, as soon as trade, stock and orders, and documents are on `claude/odoo-base`.
+- [The journeys](acceptance.md#the-journeys-tried-before-their-parts-are-together): passed on the simulator and on the three test Odoos in a tree where the parts are joined, with two steps that stand in for a part.
+- Next, first step: move the journeys from `scripts/odoo-lab/waiting` to the acceptance tests, as soon as trade, stock and orders, and documents are on `claude/odoo-base`.

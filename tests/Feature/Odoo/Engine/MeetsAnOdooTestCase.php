@@ -24,10 +24,13 @@ use App\Services\Odoo\Engine\Discovery;
 use App\Services\Odoo\Engine\HearingRun;
 use Closure;
 use Illuminate\Support\Str;
+use Tests\Support\Odoo\HearsAlone;
 
 /** What the engine must do with any Odoo. The same lines are asked of the real one and of the simulator, so that neither is believed alone. */
 abstract class MeetsAnOdooTestCase extends OdooEngineTestCase
 {
+    use HearsAlone;
+
     /** @var array<string, mixed> */
     protected array $lab;
 
@@ -260,7 +263,7 @@ abstract class MeetsAnOdooTestCase extends OdooEngineTestCase
                 return InboundResult::Created;
             }
         });
-        $this->onlyTagged(HearingRun::HEARERS, 'lab.hearer');
+        $this->onlyHears('lab.hearer');
 
         $this->assertSame(['created' => 8], app(HearingRun::class)->run(evenIfNotDue: true));
         $this->assertEqualsCanonicalizing(array_map(static fn (int $one): string => $mark . $one, range(1, 8)), $taken);

@@ -74,7 +74,7 @@ final class HearsTemplates extends HearsByPlan
     private function known(OdooScope $scope, RemoteRecord $record, Product $product, LocalRef $local): Plan
     {
         $label = (string) $product->getRawOriginal('name');
-        $there = array_filter($this->facts->ofOdoo($record), fn (string $field): bool => $this->door->hears(scope: $scope, domain: $this->domain(), field: "product.{$field}"), ARRAY_FILTER_USE_KEY);
+        $there = array_filter($this->facts->ofOdoo(scope: $scope, template: $record), fn (string $field): bool => $this->door->hears(scope: $scope, domain: $this->domain(), field: "product.{$field}"), ARRAY_FILTER_USE_KEY);
         $agreed = $this->door->links->lastAgreed(scope: $scope, local: $local, model: OdooTemplates::TEMPLATE);
         $merged = FieldMerge::into(
             here: $this->facts->ofTheShop(scope: $scope, product: $product),
@@ -141,7 +141,7 @@ final class HearsTemplates extends HearsByPlan
             ? $this->refuse(scope: $scope, record: $record, reason: $draft, label: $label)
             : new Plan(result: InboundResult::Created, do: function () use ($scope, $record, $variants, $draft): void {
                 $product = $this->bringsIn->create(scope: $scope, template: $record, draft: $draft);
-                $this->ties->tie(scope: $scope, productId: $product->id, template: $record->ref, variants: $variants, lines: $draft['lines'], agreed: array_intersect_assoc($this->facts->ofTheShop(scope: $scope, product: $product), $this->facts->ofOdoo($record)) + ['archive' => TellsCatalogue::IN_USE, 'stocked' => $this->templates->isStocked($record) ? '1' : '0']);
+                $this->ties->tie(scope: $scope, productId: $product->id, template: $record->ref, variants: $variants, lines: $draft['lines'], agreed: array_intersect_assoc($this->facts->ofTheShop(scope: $scope, product: $product), $this->facts->ofOdoo(scope: $scope, template: $record)) + ['archive' => TellsCatalogue::IN_USE, 'stocked' => $this->templates->isStocked($record) ? '1' : '0']);
                 $this->door->questions->close(scope: $scope, remote: $record->ref);
                 $this->pictures->hear(scope: $scope, product: $product, template: $record->ref);
             });

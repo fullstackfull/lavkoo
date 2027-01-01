@@ -25,6 +25,9 @@ final readonly class ReadMovement
         public ?string $fundedBy = null,
         public ?string $taxInside = null,
         public ?string $payout = null,
+        public ?string $originalCurrency = null,
+        public ?string $originalAmount = null,
+        public ?string $providerRate = null,
     ) {
     }
 }

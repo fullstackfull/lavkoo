@@ -8,6 +8,7 @@ use App\Models\ChannelStatementLine;
 use App\Models\SalesChannelEvent;
 use App\Services\Odoo\Channels\ChannelMoney;
 use App\Services\Odoo\Channels\MovementKind;
+use App\Services\Odoo\Channels\SourceKind;
 use App\Services\Odoo\Channels\Statements\FeesForTheCosts;
 use App\Services\Odoo\Channels\Statements\StatementBook;
 use App\Services\Odoo\Contracts\DeclaresOdooWrites;
@@ -95,8 +96,12 @@ final class SettlementsToOdoo implements DeclaresOdooWrites, TellsOdoo
         }
     }
 
+    /** The fees of a gateway go there always: the payments part settles them against their estimate. */
     private function goesByTheCosts(ChannelStatement $statement): bool
     {
+        if ($statement->source->kind === SourceKind::Gateway->value) {
+            return true;
+        }
         $account = $statement->source->account;
 
         return $account !== null && ($this->costs->comeByInterface($account) || $this->switches->tellsTheCosts()

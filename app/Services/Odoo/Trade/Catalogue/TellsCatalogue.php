@@ -179,6 +179,8 @@ final class TellsCatalogue implements TellsOdoo
         if (!$this->door->odoo->has(scope: $scope, model: OdooTemplates::TEMPLATE, fields: ['hs_code'])) {
             unset($facts['customs_code']);
         }
+        // The unit Odoo weighs in is read with the variant, which is where the weight is then written.
+        unset($facts['weight']);
         $reference = '[' . $this->door->names->referenceOf(scope: $scope, local: $of) . ']';
         $hasPurchaseUnit = $unit !== null && $this->door->odoo->has(scope: $scope, model: OdooTemplates::TEMPLATE, fields: ['uom_po_id']);
         $template = yield from $this->step(scope: $scope, step: Step::create(
@@ -221,7 +223,10 @@ final class TellsCatalogue implements TellsOdoo
             return null;
         }
         $of = self::ref($product->id);
-        $there = $this->facts->ofOdoo($record);
+        $there = $this->facts->ofOdoo(scope: $scope, template: $record);
+        if (self::isWeighedByTheVariant($lines)) {
+            unset($there['weight']);
+        }
         $here = array_intersect_key($this->facts->ofTheShop(scope: $scope, product: $product), $there);
         $told = array_filter($here, fn (string $field): bool => $this->door->tells(scope: $scope, domain: self::DOMAIN, field: "product.{$field}"), ARRAY_FILTER_USE_KEY);
         $merged = FieldMerge::into(
@@ -285,6 +290,23 @@ final class TellsCatalogue implements TellsOdoo
                 $this->door->agree(scope: $scope, local: $tied, remote: $variant->ref, agreed: ['archive' => self::ARCHIVED_HERE]);
             }
         }
+        $this->agreeOnTheWeight(scope: $scope, product: $product, template: $template, lines: $lines);
+    }
+
+    /** Odoo keeps the weight of an article with attributes on each of its variants, and the shop has one for all of them. @param list<Line> $lines */
+    private static function isWeighedByTheVariant(array $lines): bool
+    {
+        return ($lines[0]->values ?? []) !== [];
+    }
+
+    /** Once every variant has the weight of the shop, the article has it, which is where a change in Odoo is compared. @param list<Line> $lines */
+    private function agreeOnTheWeight(OdooScope $scope, Product $product, RemoteRef $template, array $lines): void
+    {
+        $weight = $this->facts->ofTheShop(scope: $scope, product: $product)['weight'] ?? null;
+        $others = array_filter($lines, fn (Line $line): bool => ($this->door->links->lastAgreed(scope: $scope, local: self::ref(productId: $product->id, line: $line->key), model: OdooTemplates::VARIANT)['weight'] ?? null) !== $weight);
+        if ($weight !== null && $others === []) {
+            $this->door->agree(scope: $scope, local: self::ref($product->id), remote: $template, agreed: ['weight' => $weight]);
+        }
     }
 
     /** @return Generator<int, OdooWrite> */
@@ -293,9 +315,12 @@ final class TellsCatalogue implements TellsOdoo
         $of = self::ref(productId: $product->id, line: $line->key);
         $codeField = $line->key === '' ? 'code' : 'variant_sku';
         $here = [$codeField => $line->sku] + ($isAlone ? ['barcode' => trim((string) $product->barcode) ?: null] : []);
+        if (($isNew || $line->values !== []) && RemoteValue::text(record: $variant, field: 'weight_uom_name') === ProductFacts::UNIT_OF_WEIGHT) {
+            $here += array_intersect_key($this->facts->ofTheShop(scope: $scope, product: $product), ['weight' => true]);
+        }
         $told = array_filter($here, fn (string $field): bool => $this->door->tells(scope: $scope, domain: self::DOMAIN, field: "product.{$field}"), ARRAY_FILTER_USE_KEY);
         $merged = FieldMerge::into(
-            here: [$codeField => RemoteValue::text(record: $variant, field: 'default_code'), 'barcode' => RemoteValue::text(record: $variant, field: 'barcode')],
+            here: [$codeField => RemoteValue::text(record: $variant, field: 'default_code'), 'barcode' => RemoteValue::text(record: $variant, field: 'barcode'), 'weight' => ProductFacts::weight(RemoteValue::amount(record: $variant, field: 'weight'))],
             there: $told,
             agreed: $this->door->links->lastAgreed(scope: $scope, local: $of, model: OdooTemplates::VARIANT),
             decides: $this->door->decides(scope: $scope, domain: self::DOMAIN, group: 'product', offers: 'shop', remote: $variant->ref),
@@ -305,7 +330,7 @@ final class TellsCatalogue implements TellsOdoo
         }
         $write = [];
         foreach ($merged->take as $field => $value) {
-            $write[$field === 'barcode' ? 'barcode' : 'default_code'] = $value;
+            $write[in_array($field, ['barcode', 'weight'], true) ? $field : 'default_code'] = $value;
         }
         if (!$isNew && !RemoteValue::yes(record: $variant, field: 'active') && $this->wasArchivedHere(scope: $scope, of: $of, model: OdooTemplates::VARIANT)) {
             $write['active'] = true;

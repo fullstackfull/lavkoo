@@ -24,6 +24,7 @@ use App\Services\Odoo\Engine\PreviewRun;
 use App\Services\Odoo\Engine\TellingRun;
 use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Odoo\HearsAlone;
 use Tests\Support\Odoo\OdooHand;
 use Tests\Support\Odoo\PlainOdooWrite;
 use Tests\Support\Odoo\StandsOnAnOdoo;
@@ -32,6 +33,7 @@ use Tests\TestCase;
 /** The general cases of the acceptance table that are the engine's own, on the simulator and on a real test Odoo. */
 class EngineOnAnOdooTest extends TestCase
 {
+    use HearsAlone;
     use StandsOnAnOdoo;
 
     private OdooHand $shop;
@@ -152,7 +154,7 @@ class EngineOnAnOdooTest extends TestCase
                 return ($this->take)($record);
             }
         });
-        $this->onlyTagged(HearingRun::HEARERS, 'lab.hearer');
+        $this->onlyHears('lab.hearer');
     }
 
     private function tellOrders(): void

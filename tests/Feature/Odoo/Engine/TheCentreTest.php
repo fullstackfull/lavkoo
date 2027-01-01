@@ -27,7 +27,6 @@ use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Data\TieProposal;
-use App\Services\Odoo\Engine\HearingRun;
 use App\Services\Odoo\Engine\Installation;
 use App\Services\Odoo\Engine\Ties;
 use App\Services\Odoo\Engine\WaitingRoom;
@@ -37,12 +36,14 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Tests\Feature\SalesChannels\AdminPagesTestCase;
 use Tests\Support\BuildsOdooWorld;
+use Tests\Support\Odoo\HearsAlone;
 use Tests\Support\Odoo\OdooInMemory;
 use Tests\Support\Odoo\OpensOdooScopes;
 
 /** The pages of the shops and Odoo. Opening one calls nobody and writes nothing; every press does what it says and is written in the trail. */
 class TheCentreTest extends AdminPagesTestCase
 {
+    use HearsAlone;
     use BuildsOdooWorld;
     use OpensOdooScopes;
 
@@ -108,7 +109,7 @@ class TheCentreTest extends AdminPagesTestCase
                 return InboundResult::NeedsTying;
             }
         });
-        $this->onlyTagged(HearingRun::HEARERS, 'test.hearer');
+        $this->onlyHears('test.hearer');
         $this->app->instance('test.ties', new class implements ProposesTies {
             public function domain(): OdooDomain
             {
@@ -138,7 +139,7 @@ class TheCentreTest extends AdminPagesTestCase
                 return true;
             }
         });
-        $this->onlyTagged(Ties::TAG, 'test.ties');
+        $this->app->tag(['test.ties'], Ties::TAG);
     }
 
     public function test_every_page_opens_before_anything_is_set_up_and_calls_nobody(): void

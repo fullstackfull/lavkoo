@@ -8,11 +8,11 @@ use App\Models\DigitalProductVariation;
 use App\Models\Product;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
-use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Trade\FieldMerge;
+use App\Services\Odoo\Trade\HeardAgain;
 use App\Services\Odoo\Trade\HearsByPlan;
 use App\Services\Odoo\Trade\Plan;
 use App\Services\Odoo\Trade\RemoteValue;
@@ -28,6 +28,7 @@ final class HearsVariants extends HearsByPlan
         private readonly Packs $packs,
         private readonly ProductCodeScope $codes,
         private readonly ProductVariantSku $skus,
+        private readonly HeardAgain $again,
     ) {
         parent::__construct(door: $door);
     }
@@ -44,7 +45,7 @@ final class HearsVariants extends HearsByPlan
 
     public function fields(OdooScope $scope): array
     {
-        return ['default_code', 'barcode', 'active', 'product_tmpl_id', 'display_name', 'company_id'];
+        return ['default_code', 'barcode', 'weight', 'active', 'product_tmpl_id', 'display_name', 'company_id'];
     }
 
     public function where(OdooScope $scope): array
@@ -91,8 +92,14 @@ final class HearsVariants extends HearsByPlan
         }
         $plan = $this->settle(scope: $scope, record: $record, local: $of, merged: $merged, label: $label, write: fn (array $take) => $this->write(product: $product, line: $line, take: $take));
 
-        return new Plan(result: $plan->result, do: function () use ($plan, $scope, $record, $product, $line, $isAlone): void {
+        $isWeighedAnew = $line->values !== [] && ProductFacts::weight(RemoteValue::amount(record: $record, field: 'weight')) !== ($this->door->links->lastAgreed(scope: $scope, local: $of, model: OdooTemplates::VARIANT)['weight'] ?? null);
+
+        return new Plan(result: $plan->result, do: function () use ($plan, $scope, $record, $product, $line, $isAlone, $isWeighedAnew): void {
             ($plan->do)();
+            if ($isWeighedAnew) {
+                // The weight is the article's here, and nothing of the article itself changed there.
+                $this->again->records(scope: $scope, domain: $this->domain(), model: OdooTemplates::TEMPLATE, remoteIds: [RemoteValue::id(record: $record, field: 'product_tmpl_id')]);
+            }
             if (!$isAlone) {
                 $this->packs->keep(
                     scope: $scope, remote: $record->ref, productId: $product->id, line: $line->key, name: '', barcode: RemoteValue::text(record: $record, field: 'barcode'), quantity: '1',

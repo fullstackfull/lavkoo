@@ -25,14 +25,6 @@ use App\Services\SalesChannels\Support\ChannelOperations;
  */
 trait OpensOdooScopes
 {
-    /** Leaves out the parts that are there by now, so that a test counts its own and nobody else's. */
-    protected function onlyTagged(string $tag, string ...$these): void
-    {
-        (function () use ($tag, $these): void {
-            $this->tags[$tag] = $these;
-        })->call($this->app);
-    }
-
     protected function buildOdooEngine(bool $isOn = true): void
     {
         (require database_path('migrations/2027_07_01_100000_create_the_odoo_engine.php'))->up();
