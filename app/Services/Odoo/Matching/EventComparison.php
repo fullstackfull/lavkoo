@@ -270,7 +270,7 @@ class EventComparison
         $isRounding = $limit !== null && array_filter($differing, static fn (string $by): bool => Money::of($by)->abs()->compareTo($limit['amount']) > 0) === [];
         [$state, $reason] = match (true) {
             $this->namesAnother($here, $there) => [MatchState::Differs, 'another_tax_class'],
-            $differing !== [] && !$isRounding => [MatchState::Differs, 'tax_differs'],
+            $differing !== [] && !$isRounding, $this->isBeyond($theirs->minus($ours), $limit) => [MatchState::Differs, 'tax_differs'],
             $this->oneIsSilent($here, $there) => [MatchState::NoEvidence, 'only_one_side_names_a_part'],
             $differing !== [] => [MatchState::MatchedWithinRounding, 'within_the_approved_rounding'],
             default => [MatchState::Matched, 'agrees'],
@@ -416,6 +416,12 @@ class EventComparison
         }
 
         return $differing;
+    }
+
+    /** A whole that differs is a difference, also where one side does not say what its parts are of. @param array{id: int, amount: string}|null $limit */
+    private function isBeyond(Money $by, ?array $limit): bool
+    {
+        return !$by->isZero() && ($limit === null || $by->abs()->compareTo($limit['amount']) > 0);
     }
 
     /** Both name what their figures are of, and it is not the same. @param array<string, array<string, string>> $here @param array<string, array<string, string>> $there */

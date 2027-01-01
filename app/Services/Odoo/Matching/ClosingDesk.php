@@ -98,7 +98,7 @@ class ClosingDesk
         $isAnswered = static fn ($query) => $query->whereNull('case_state')->orWhereNotIn('case_state', [CaseState::Explained->value]);
         $counts = [
             'sides_not_read' => $run->reads()->where('is_needed', true)->whereNotIn('state', ['whole', 'until_a_day'])->count(),
-            'nothing_was_compared' => $run->totals === [] ? 1 : 0,
+            'nothing_was_compared' => MatchingRuns::wasAnythingCompared($run->totals) ? 0 : 1,
             'differences_without_an_answer' => (clone $items)->whereIn('state', [MatchState::Duplicate, MatchState::Differs, MatchState::MissingHere, MatchState::MissingInOdoo, MatchState::Partial])->where($isAnswered)->count(),
             'money_that_is_overdue' => (clone $items)->where(['state' => MatchState::AwaitingTransfer, 'reason' => 'overdue'])->where($isAnswered)->count(),
             'events_without_evidence' => (clone $items)->where('state', MatchState::NoEvidence)->count(),

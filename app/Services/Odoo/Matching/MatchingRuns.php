@@ -14,6 +14,7 @@ use App\Services\Odoo\Data\MatchingPeriod;
 use App\Services\Odoo\Data\MatchingRow;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Engine\OdooStoppedHere;
+use App\Services\Odoo\Matching\Contracts\MayBeSwitchedOff;
 use App\Services\Odoo\Matching\Contracts\SaysHowFarItRead;
 use App\Services\Odoo\Matching\Data\SideRead;
 use App\Services\Odoo\Matching\Data\Verdict;
@@ -61,10 +62,14 @@ class MatchingRuns
             $totals = [];
             $isWhole = true;
             foreach ($this->scopes->sources() as $source) {
+                if ($source instanceof MayBeSwitchedOff && !$source->isOnFor($scope)) {
+                    $totals[$source->kind()] = ['is_whole' => false, 'is_off' => true];
+                    continue;
+                }
                 $totals[$source->kind()] = $this->compareKind($scope, $run, $source, $period, $turn);
                 $isWhole = $totals[$source->kind()]['is_whole'] && $isWhole;
             }
-            $run->fill(['state' => $isWhole && $totals !== [] ? MatchingRun::WHOLE : MatchingRun::WITH_GAPS, 'finished_at' => now(), 'totals' => $totals])->save();
+            $run->fill(['state' => $isWhole && self::wasAnythingCompared($totals) ? MatchingRun::WHOLE : MatchingRun::WITH_GAPS, 'finished_at' => now(), 'totals' => $totals])->save();
             $then === null || $then($run);
 
             return $run;
@@ -301,6 +306,12 @@ class MatchingRuns
         $agree = ($states[MatchState::Matched->value] ?? 0) + ($states[MatchState::MatchedWithinRounding->value] ?? 0);
 
         return $all === 0 ? null : number_format(intdiv($agree * 1000, $all) / 10, $agree === $all ? 0 : 1, '.', '');
+    }
+
+    /** @param array<string, array<string, mixed>> $totals */
+    public static function wasAnythingCompared(array $totals): bool
+    {
+        return array_filter($totals, static fn (array $counts): bool => !($counts['is_off'] ?? false)) !== [];
     }
 
     /** One comparison at a time for each scope. A turn nobody gave back is taken after a while. */

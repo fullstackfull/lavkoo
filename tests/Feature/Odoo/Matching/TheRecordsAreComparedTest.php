@@ -77,6 +77,22 @@ class TheRecordsAreComparedTest extends MatchingTestCase
         $this->assertSame('missing_in_odoo', $this->said('payout:1')[0]);
     }
 
+    public function testAPartThatIsSwitchedOffIsNamedAndNeitherAgreesNorHoldsUpTheRest(): void
+    {
+        $taxes = new FakeMatchingRows(kind: 'taxes', needs: ['shop', 'odoo']);
+        $taxes->isOn = false;
+        $this->app->instance('test.taxes', $taxes);
+        $this->app->tag(['test.taxes'], 'odoo.matching');
+        $this->source->rows[1] = [$this->row('shop', 'payout:1', '100'), $this->row('odoo', 'payout:1', '100')];
+        $run = $this->compare();
+
+        $this->assertSame([MatchingRun::WHOLE, true, null, 0], [$run->state, $run->totals['taxes']['is_off'], MatchingRuns::percentage($run->totals['taxes']), $taxes->asked]);
+        $this->assertSame('100', MatchingRuns::percentage($run->totals['channel_settlements']));
+        $this->source->isOn = false;
+        $this->assertSame(MatchingRun::WITH_GAPS, $this->compare()->state, 'where everything is off nothing was compared');
+        $this->get(route('admin.accounting.odoo.matching.index'))->assertOk()->assertSee(translate('odoo_matching_switched_off'));
+    }
+
     public function testARunThatDiedInTheMiddleIsGoneOverAgain(): void
     {
         $this->source->rows[1] = [$this->row('shop', 'payout:1', '100'), $this->row('odoo', 'payout:1', '100')];

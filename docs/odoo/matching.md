@@ -15,7 +15,7 @@ The centre compares what each side says of one event, keeps the answer with its 
 | Locks and profit of the books | passed on the simulator of 17, 18 and 19; not run on a real Odoo |
 | "Documents and matching" on the page of an order, a purchase and a vendor settlement | built |
 | The same on the pages of expenses, supplier bills and channel settlements | waits for the parts that own those pages: one line, below |
-| Real rows | waits for the parts: no source is tagged yet, so a run without one is never "whole" |
+| Real rows | `taxes` is the first source that gives them; the others are on their way. See "Open with other parts" |
 
 Every switch is off for every company. Nothing is switched on in production.
 
@@ -27,11 +27,18 @@ First step for whoever goes on: `vendor/bin/phpunit tests/Unit/Odoo/Matching tes
 |---|---|
 | Records to compare | implements `GivesRowsToMatch`, tag `odoo.matching`, by the rules in [SHARED_NAMES.md](SHARED_NAMES.md) |
 | A side that can be read to its end and be empty | also implements `SaysHowFarItRead`. Without it an empty needed side is "not read" |
+| A switch of its own | also implements `MayBeSwitchedOff`. Without it a source that is off is "not read" and keeps every month from being approved |
 | Documents it can correct | implements `TakesCorrections`, tag `odoo.corrections`; the number of a correction is taken once |
 | A reason why two profits differ | implements `ExplainsTheProfit`, tag `odoo.profit_bridge`; its words are a code with the translation `odoo_matching_line_<code>` |
 | A new kind | adds `odoo_matching_kind_<kind>` in every language |
 | A page of a record | adds `@include('admin-views.odoo.matching._papers', ['type' => 'expense', 'record' => $id])` |
 | A day it wants to write on | asks `ClosedMonths::firstOpenDay()` first |
+
+## Open with other parts
+
+- `TaxesToMatch` gives no row while its switch is off, and does not say so. Until it implements `MayBeSwitchedOff` (`isOnFor()` answers with its switch for the comparison), no month can be approved where that switch is off.
+- `TaxesToMatch` names `tax_class` for the shop and not for Odoo. Equal taxes are therefore "no evidence", because nobody has shown that the class is the same. The ties of its rules to the taxes of Odoo can name the class on that side.
+- The menu of the books (`accounting/odoo/_books-menu.blade.php`) has no entry for this centre yet. The pages are reached from each other, from the records and by address.
 
 ## What was found
 

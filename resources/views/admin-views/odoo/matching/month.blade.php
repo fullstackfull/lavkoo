@@ -41,7 +41,7 @@
                     <ul class="k-match-kinds">
                         @foreach ($closing->totals as $kind => $counted)
                             @php($share = \App\Services\Odoo\Matching\MatchingRuns::percentage($counted))
-                            <li><span>{{ \App\Services\Odoo\Matching\MatchingWords::of(group: 'kind', code: $kind) }}</span><b @class(['k-num' => $share !== null])>{{ $share === null ? translate('no_percentage') : $share . '%' }}</b></li>
+                            <li><span>{{ \App\Services\Odoo\Matching\MatchingWords::of(group: 'kind', code: $kind) }}</span><b @class(['k-num' => $share !== null])>{{ $share !== null ? $share . '%' : (($counted['is_off'] ?? false) ? translate('odoo_matching_switched_off') : translate('no_percentage')) }}</b></li>
                         @endforeach
                     </ul>
                 </section>

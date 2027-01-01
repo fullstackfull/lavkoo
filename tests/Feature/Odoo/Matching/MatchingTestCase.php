@@ -47,8 +47,7 @@ abstract class MatchingTestCase extends AdminPagesTestCase
         $this->kuwait = new OdooScope(id: 2, installation: 'test', accountId: 11, database: 'books', companyId: 2, legalEntityId: 2, storefrontCountry: 'KW');
         $this->app->instance(Scopes::class, new FakeMatchingScopes([$this->riyadh, $this->kuwait]));
         $this->source = new FakeMatchingRows(kind: 'channel_settlements', needs: ['shop', 'odoo']);
-        $this->app->instance(FakeMatchingRows::class, $this->source);
-        $this->app->tag([FakeMatchingRows::class], 'odoo.matching');
+        FakeMatchingRows::alone($this->app, $this->source);
         $this->turnOn($this->riyadh);
     }
 

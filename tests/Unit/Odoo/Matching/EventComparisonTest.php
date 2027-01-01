@@ -164,6 +164,16 @@ class EventComparisonTest extends TestCase
         $this->assertSame([MatchState::NoEvidence, 'only_one_side_names_a_part'], [$verdict->state === $another->state ? $another->state : null, $another->reason]);
     }
 
+    public function testATaxWhoseClassOnlyOneSideNamesIsNeverCalledAgreedAndItsDifferenceIsSeen(): void
+    {
+        $tax = fn (string $amount, array $figures = []): array => ['tax' => $amount] + $figures;
+        $alike = $this->compare([$this->row('shop', '15', $tax('15', ['tax_class' => 'S15'])), $this->row('odoo', '15', $tax('15'))]);
+        $apart = $this->compare([$this->row('shop', '15', $tax('15', ['tax_class' => 'S15'])), $this->row('odoo', '15', $tax('14.5'))]);
+
+        $this->assertSame([MatchState::NoEvidence, 'only_one_side_names_a_part'], [$this->aspect($alike, Aspect::Tax)->state, $this->aspect($alike, Aspect::Tax)->reason]);
+        $this->assertSame([MatchState::Differs, 'tax_differs', '-0.500000'], [$this->aspect($apart, Aspect::Tax)->state, $this->aspect($apart, Aspect::Tax)->reason, $this->aspect($apart, Aspect::Tax)->difference]);
+    }
+
     public function testASumDividedInAnotherWayIsADifferenceOfNothing(): void
     {
         $verdict = $this->compare([$this->row('shop', '100', ['net' => '90', 'fee' => '10']), $this->row('odoo', '100', ['net' => '95', 'fee' => '5'])]);

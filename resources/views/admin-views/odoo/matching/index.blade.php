@@ -55,7 +55,7 @@
                         @php($share = \App\Services\Odoo\Matching\MatchingRuns::percentage($counted))
                         <article>
                             <h3>{{ \App\Services\Odoo\Matching\MatchingWords::of(group: 'kind', code: $kind) }}</h3>
-                            <p>@if ($share === null)<b class="is-unsaid">{{ translate('no_percentage') }}</b><small>{{ translate('because_not_everything_was_read_or_there_is_nothing') }}</small>@else<b class="k-num" dir="ltr">{{ $share }}%</b><small>{{ translate('odoo_matching_of_the_events_agree') }}</small>@endif</p>
+                            <p>@if ($counted['is_off'] ?? false)<small>{{ translate('odoo_matching_switched_off') }}</small>@elseif ($share === null)<b class="is-unsaid">{{ translate('no_percentage') }}</b><small>{{ translate('because_not_everything_was_read_or_there_is_nothing') }}</small>@else<b class="k-num" dir="ltr">{{ $share }}%</b><small>{{ translate('odoo_matching_of_the_events_agree') }}</small>@endif</p>
                             <ul>
                                 @foreach ($run->reads->where('kind', $kind) as $read)
                                     <li class="is-{{ $read->state->value }}" @if ($read->read_until) data-k-tip="{{ dateForItsReaders($read->read_until, 'j M Y') }}" @endif><i aria-hidden="true"></i>{{ \App\Services\Odoo\Matching\MatchingWords::of(group: 'side', code: $read->side) }}: {{ \App\Services\Odoo\Matching\MatchingWords::of(group: 'read', code: $read->state->value) }} <span class="k-num">({{ number_format($read->rows_read) }})</span></li>

@@ -60,8 +60,8 @@ final class OdooMatchingOperations
         foreach (range(1, self::EVENTS) as $number) {
             array_push($source->rows[1], $row('shop', $number, '100'), $row('odoo', $number, $number === 1 ? '95' : '100'));
         }
-        app()->instance(FakeMatchingRows::class, $source);
-        app()->tag([FakeMatchingRows::class], ['odoo.matching', TakesCorrections::TAG]);
+        FakeMatchingRows::alone(app(), $source);
+        app()->tag([FakeMatchingRows::class], TakesCorrections::TAG);
 
         return $scope;
     }
