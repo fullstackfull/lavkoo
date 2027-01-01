@@ -16,6 +16,7 @@ use App\Services\Geography\Contracts\ResolvesPlacesForCarriers;
 use App\Services\Geography\Data\CarrierPlace;
 use App\Services\Geography\Data\PlaceAsked;
 use App\Services\ShippingAddressService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use ReflectionMethod;
@@ -73,6 +74,25 @@ class APlaceOfTheDirectoryIsWrittenInAnAddressTest extends PlacesTestCase
 
         $twins = $this->getJson(self::API . 'places?country=EG&q=' . urlencode('الميناء'))->assertOk()->json('places');
         $this->assertSame([['North Trial', 'Upper Centre'], ['South Trial']], array_map(static fn (array $place): array => array_column($place['path'], 'name'), $twins));
+    }
+
+    public function test_a_page_of_many_places_asks_the_database_no_more_often_than_a_page_of_one(): void
+    {
+        $this->switchOn(AddressAbility::PlacesForm);
+        $this->manyTowns('EG', 'centre', 30);
+        $asked = function (int $limit): int {
+            Cache::flush();
+            $this->app->forgetScopedInstances();
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->getJson("api/v1/address/places?country=EG&q=Town&limit={$limit}")->assertOk()->assertJsonCount($limit, 'places');
+
+            return count(DB::getQueryLog());
+        };
+
+        $asked(1);
+
+        $this->assertSame($asked(1), $asked(30));
     }
 
     public function test_an_arabic_page_is_told_the_levels_and_the_parents_in_arabic(): void
