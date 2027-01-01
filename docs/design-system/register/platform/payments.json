@@ -1,5 +1,5 @@
 {
-    "resources/views/admin-views/payments/ziina/_notification-address.blade.php": {
+    "resources/views/admin-views/payments/ziina/partials/_notification-address.blade.php": {
         "name": "Notification address",
         "kind": "answer",
         "old look": 0,

@@ -12,7 +12,7 @@ One connector for the seven shops, key `ziina`, off in every one of them. **Noth
 | Refund, whole and in part, with a state of its own | passed on the simulator |
 | Notification: signature over the raw body, the account's own secret, Ziina's addresses | passed on the simulator |
 | Name, currencies and start page in every list of gateways | built, tested |
-| Notice with the address to copy, `admin-views.payments.ziina._notification-address` | built, tested; the part Panel has to show it on the page of an account |
+| Notice with the address to copy, `admin-views.payments.ziina.partials._notification-address` | built, tested; the part Panel has to show it on the page of an account |
 | Words in the seven folders of `resources/lang` | built, tested; nobody who speaks them has read them |
 | Settlement | stopped because Ziina documents no statement and no call for one. What a payment's own answer says (`settled`, `fee_amount`) is kept with the attempt |
 | Anything with an account of Ziina | not verified |

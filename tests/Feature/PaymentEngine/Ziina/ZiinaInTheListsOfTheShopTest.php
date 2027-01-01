@@ -111,7 +111,7 @@ class ZiinaInTheListsOfTheShopTest extends TestCase
 
     public function test_the_panel_shows_the_address_and_sends_it_nowhere(): void
     {
-        $shown = view('admin-views.payments.ziina._notification-address', ['address' => 'https://shop.example/notify?a=1&b=2'])->render();
+        $shown = view('admin-views.payments.ziina.partials._notification-address', ['address' => 'https://shop.example/notify?a=1&b=2'])->render();
 
         $this->assertStringContainsString('data-k-copy="https://shop.example/notify?a=1&amp;b=2"', $shown);
         $this->assertStringNotContainsString('<form', $shown);
@@ -123,7 +123,7 @@ class ZiinaInTheListsOfTheShopTest extends TestCase
     {
         $description = app(ZiinaConnector::class)->describe();
         $sources = file_get_contents(app_path('Services/Payments/Ziina/ZiinaConnector.php'))
-            . file_get_contents(resource_path('views/admin-views/payments/ziina/_notification-address.blade.php'))
+            . file_get_contents(resource_path('views/admin-views/payments/ziina/partials/_notification-address.blade.php'))
             . file_get_contents(app_path('Http/Requests/Admin/PaymentMethodUpdateRequest.php'));
         preg_match_all("/(?:words|help): '([a-z_]+)'|translate\('((?:ziina|a_new_address|nothing_here|register_it|address_to|this_gateway_is|copy|copied)[a-z_]*)'\)/", $sources, $found);
         $keys = array_unique(array_filter([...$found[1], ...$found[2], $description->limit]));
