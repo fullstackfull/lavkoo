@@ -20,6 +20,8 @@ use Illuminate\Http\Request;
 /** Tabby to the engine. The region is the merchant account's, and every call about a payment is made in it ({@see TabbyRegion}). */
 final class TabbyConnector extends PromiseConnector
 {
+    public const KEY = 'tabby';
+
     private const PLACES = 2;
 
     public function __construct(BnplMode $mode, BnplPurchaseReader $purchases, private readonly TabbyProvider $tabby)
@@ -30,11 +32,10 @@ final class TabbyConnector extends PromiseConnector
     public function describe(): GatewayDescription
     {
         return new GatewayDescription(
-            key: TabbyProvider::GATEWAY,
+            key: self::KEY,
             words: 'tabby',
             standing: GatewayStanding::CONNECTED,
             capabilities: [
-                ...($this->isOpen() ? [PaymentCapability::START] : []),
                 PaymentCapability::READ_STATE,
                 PaymentCapability::FIND_BY_OUR_REFERENCE,
                 PaymentCapability::NOTIFICATION,
@@ -42,6 +43,7 @@ final class TabbyConnector extends PromiseConnector
                 PaymentCapability::CANCEL,
                 PaymentCapability::CHECK_WITHOUT_WRITING,
                 PaymentCapability::SEVERAL_ACCOUNTS,
+                ...($this->isOpen() ? [PaymentCapability::START] : []),
             ],
             methods: [PaymentMethodKind::PAY_LATER],
             fields: [

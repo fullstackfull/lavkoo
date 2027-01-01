@@ -245,7 +245,7 @@ class EveryContractIsKeptToItsOwnTest extends ApiAddressTestCase
         config(['gcc.payments.bnpl.mode' => BnplMode::OFF]);
         $this->theConnectorsAreRegistered();
 
-        $this->asksToPayLater('tabby', 'SA')->assertUnprocessable();
+        $this->asksToPayLater('tabby', 'SA')->assertForbidden();
 
         $this->assertSame([0, 0, []], [PaymentAttempt::query()->count(), BnplPaymentAttempt::query()->count(), $this->tabby->asked]);
     }

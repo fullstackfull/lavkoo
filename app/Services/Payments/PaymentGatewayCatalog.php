@@ -50,7 +50,7 @@ class PaymentGatewayCatalog
      *
      * They stand in every list, so their names, currencies and pages are known; a row of the older page neither offers them nor can be saved for them.
      */
-    public const ONLY_THROUGH_THE_ENGINE = ['ziina'];
+    public const ONLY_THROUGH_THE_ENGINE = ['ziina', 'deema', 'madfu', 'taly'];
 
     /**
      * Where paying later starts, whichever provider it is with (D2-09): one page for all of them, because what differs from one to the next is

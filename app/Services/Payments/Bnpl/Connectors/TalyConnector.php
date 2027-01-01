@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Payments\Bnpl\Connectors\Taly;
+namespace App\Services\Payments\Bnpl\Connectors;
 
 use App\Enums\Payments\GatewayStanding;
 use App\Enums\Payments\PaymentCapability;
@@ -10,9 +10,6 @@ use App\Enums\Payments\RefundState;
 use App\Services\Fulfillment\Support\MarketPhone;
 use App\Services\Payments\Bnpl\BnplPurchase;
 use App\Services\Payments\Bnpl\BnplPurchaseLine;
-use App\Services\Payments\Bnpl\Connectors\InstalmentConnector;
-use App\Services\Payments\Bnpl\Connectors\ProviderCall;
-use App\Services\Payments\Bnpl\Connectors\ProviderReply;
 use App\Services\Payments\Bnpl\Plans\TalyPlans;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
@@ -39,7 +36,7 @@ use Illuminate\Support\Str;
  */
 final class TalyConnector extends InstalmentConnector
 {
-    public const KEY = TalyPlans::GATEWAY;
+    public const KEY = 'taly';
 
     private const CLIENT = 'client_id';
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Payments\Bnpl\Connectors\Deema;
+namespace App\Services\Payments\Bnpl\Connectors;
 
 use App\Enums\Payments\GatewayStanding;
 use App\Enums\Payments\PaymentCapability;
@@ -8,10 +8,6 @@ use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Enums\Payments\RefundState;
 use App\Services\Payments\Bnpl\BnplPurchase;
-use App\Services\Payments\Bnpl\Connectors\InstalmentConnector;
-use App\Services\Payments\Bnpl\Connectors\ProviderCall;
-use App\Services\Payments\Bnpl\Connectors\ProviderReply;
-use App\Services\Payments\Bnpl\Plans\DeemaPlans;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\CredentialField;
@@ -33,7 +29,7 @@ use Illuminate\Http\Request;
  */
 final class DeemaConnector extends InstalmentConnector
 {
-    public const KEY = DeemaPlans::GATEWAY;
+    public const KEY = 'deema';
 
     private const API_KEY = 'api_key';
 

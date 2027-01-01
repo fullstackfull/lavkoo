@@ -21,6 +21,8 @@ use Illuminate\Http\Request;
 final class TamaraConnector extends PromiseConnector
 {
     /** An order nobody made is answered 404, and only to somebody whose token is known. */
+    public const KEY = 'tamara';
+
     protected const ANSWERS_TO_ITS_OWN = [200, 404];
 
     public function __construct(BnplMode $mode, BnplPurchaseReader $purchases, private readonly TamaraProvider $tamara)
@@ -36,11 +38,10 @@ final class TamaraConnector extends PromiseConnector
         }
 
         return new GatewayDescription(
-            key: TamaraProvider::GATEWAY,
+            key: self::KEY,
             words: 'tamara',
             standing: GatewayStanding::CONNECTED,
             capabilities: [
-                ...($this->isOpen() ? [PaymentCapability::START] : []),
                 PaymentCapability::READ_STATE,
                 PaymentCapability::FIND_BY_OUR_REFERENCE,
                 PaymentCapability::NOTIFICATION,
@@ -48,6 +49,7 @@ final class TamaraConnector extends PromiseConnector
                 PaymentCapability::CANCEL,
                 PaymentCapability::CHECK_WITHOUT_WRITING,
                 PaymentCapability::SEVERAL_ACCOUNTS,
+                ...($this->isOpen() ? [PaymentCapability::START] : []),
             ],
             methods: [PaymentMethodKind::PAY_LATER],
             fields: [
