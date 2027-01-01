@@ -54,13 +54,20 @@ final readonly class PlainOdooWrite implements OdooWrite
     public function mayFill(): array
     {
         // The engine reads back the fields named here and no others, so what proves the step is named as well.
-        $names = array_keys($this->proof);
-        $values = $this->values;
-        array_walk_recursive($values, static function (mixed $value, int|string $name) use (&$names): void {
-            $names[] = (string) $name;
-        });
+        $names = [...array_keys($this->proof), ...self::namesIn($this->values)];
         foreach ($this->values as $field => $value) {
             array_push($names, $field, ...array_map(static fn (string $name): string => "{$field}.{$name}", $names));
+        }
+
+        return $names;
+    }
+
+    /** @param array<int|string, mixed> $values @return list<string> */
+    private static function namesIn(array $values): array
+    {
+        $names = [];
+        foreach ($values as $name => $value) {
+            array_push($names, ...(is_string($name) ? [$name] : []), ...(is_array($value) ? self::namesIn($value) : []));
         }
 
         return $names;

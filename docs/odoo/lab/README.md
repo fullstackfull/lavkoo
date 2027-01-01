@@ -13,6 +13,7 @@ scripts/odoo-lab/lab.sh reset   19.0    # as it was when made, in seconds
 scripts/odoo-lab/lab.sh stop    19.0
 scripts/odoo-lab/lab.sh record  19.0    # asks every question again and rewrites docs/odoo/lab/19.0.md
 scripts/odoo-lab/lab.sh compare 19.0    # asks the simulator the same; needs no Odoo
+scripts/odoo-lab/lab.sh accept 19.0     # the table of acceptance on the running one
 ```
 
 Run as root on Ubuntu 24.04. The hosts it needs: `github.com`, `archive.ubuntu.com`, `pypi.org`, `files.pythonhosted.org`; all were open. Keys are made in the container, kept outside the repository, and worth nothing elsewhere. It listens on the machine itself only.
@@ -65,7 +66,7 @@ The answers in full: [19.0](19.0.md) · [18.0](18.0.md) · [17.0](17.0.md).
 27. A bank line set against a payment, without the screen of Enterprise: draft, the suspense line to the account the payment waits on, post, `reconcile`. It worked on all three with the user of the books; the billing user may not make a bank line.
 28. A bill dated inside a closed period is posted **in a later month without a word**: `invoice_date` 15 June kept, `date` 31 July. Read `date` back.
 29. Three decimals: 3 × 1.235 KWD + 10% = 3.705 + 0.371 = 4.076 on 18.0 and 19.0. **On 17.0 a price is rounded to two decimals first**: 1.24, 3.720 + 0.372 = 4.092. There the setting `Product Price` must be raised before a shop with three decimals is connected; compare the total before posting.
-30. `analytic_distribution` `{"<account>": 75, "<account>": 25}` shares one bill of 120 into 90 and 30.
+30. `analytic_distribution` `{"<account>": 75, "<account>": 25}` shares one bill of 120 into 90 and 30. The line names its account in the field of the account's plan (`x_plan2_id`), and **`account_id` is empty** for every plan but the first: read the field of the plan.
 31. The general chart of accounts (`generic_coa`) sets the currency of the company to the dollar when it is loaded: check it at the connection.
 
 **Goods sent by the supplier, and value**
@@ -82,6 +83,7 @@ The answers in full: [19.0](19.0.md) · [18.0](18.0.md) · [17.0](17.0.md).
 
 **Expenses**
 40. 17.0 and 18.0 have a report (`hr.expense.sheet`) between expense and entry; 19.0 has none and posts through the window `hr.expense.post.wizard`, `action_post_entry`. The document is an `in_invoice` before and an `in_receipt` from 19.0. Posting needs the user of the books and a manager of expenses.
+41. On 19.0 the window makes **one receipt for each employee**, whatever number of expenses is posted together, and dates it by its own `accounting_date`, which is today when it is left out. The day of the expense is not on it: a December expense posted in January is a January bill. Fill `accounting_date`.
 
 From 18.0 on a new company has no warehouse until somebody makes one.
 
@@ -90,4 +92,5 @@ From 18.0 on a new company has no warehouse until somebody makes one.
 - Test Odoo of 19.0, 18.0, 17.0: built, and all of the above **verified on a test Odoo** of each release.
 - Not proved here: Enterprise, Odoo.sh and Odoo Online (no public source); several workers and a proxy in front; webhooks; electronic invoicing.
 - [The simulator](simulator.md): built, compared question by question with the three recorded pages, and reached by the shop's own client and engine in `tests/Feature/Odoo/Lab`.
-- Next: the journeys and the table of acceptance, on the simulator and on the test Odoo.
+- [The table of acceptance](acceptance.md): the cases of the engine, of goods and of money run on the simulator and on the three test Odoos by the same tests.
+- Next, first step: the journey there and back through an order of the shop, as soon as trade, stock and orders, and documents are on `claude/odoo-base`.

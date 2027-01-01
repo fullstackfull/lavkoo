@@ -11,6 +11,7 @@
 #   lab.sh record  <release>   resets, asks, and writes the answers under the hand-written part of that page
 #   lab.sh shape   <release>   writes the fields and rights the simulator of the tests goes by
 #   lab.sh compare <release>   asks the simulator the same questions and lays its answers beside that page; needs PHP and no Odoo
+#   lab.sh accept  <release>   resets, then runs the acceptance cases of tests/Feature/Odoo/Lab/Acceptance against the running lab
 #
 # Everything lives in ODOO_LAB_HOME (default /opt/odoo-lab), outside the repository, keys included. It listens on 127.0.0.1 only.
 set -euo pipefail
@@ -161,9 +162,10 @@ shape() {
 }
 
 compare() {
-    local home port_of_it=$((port - 200)) running
+    local home port_of_it=$((port - 200)) running today
     home="$(mktemp -d)"
-    ODOO_LAB_SIMULATOR="$home" ODOO_LAB_RELEASE="$release" php -S "127.0.0.1:$port_of_it" "$HERE/simulator.php" >"$home/log" 2>&1 &
+    today="$(grep -oP '"write_date": "\K[0-9-]{10}' "$HERE/../../docs/odoo/lab/$release.md" | tail -1)"
+    ODOO_LAB_TODAY="$today" ODOO_LAB_SIMULATOR="$home" ODOO_LAB_RELEASE="$release" php -S "127.0.0.1:$port_of_it" "$HERE/simulator.php" >"$home/log" 2>&1 &
     running=$!
     # shellcheck disable=SC2064
     trap "kill $running; rm -rf '$home'" EXIT
@@ -171,6 +173,12 @@ compare() {
     export PYTHONDONTWRITEBYTECODE=1
     python3 "$HERE/prove.py" "$home/keys.json" "http://127.0.0.1:$port_of_it" "$database" "$release" >"$home/answers.md"
     python3 "$HERE/compare.py" "$HERE/../../docs/odoo/lab/$release.md" "$home/answers.md"
+}
+
+# The cases CI runs against the simulator, against the real one. More arguments go to phpunit.
+accept() {
+    reset_database >/dev/null
+    (cd "$HERE/../.." && APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" ODOO_LAB_WHERE="$(where_is_it)" php -d memory_limit=1G vendor/bin/phpunit tests/Feature/Odoo/Lab/Acceptance "$@")
 }
 
 case "$command" in
@@ -186,5 +194,6 @@ case "$command" in
     record) record ;;
     shape) shape ;;
     compare) compare ;;
-    *) sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
+    accept) shift; shift || true; accept "$@" ;;
+    *) sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

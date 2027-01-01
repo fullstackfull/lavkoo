@@ -12,11 +12,11 @@ use App\Services\Odoo\Expenses\ExpenseBook;
 use App\Services\Odoo\Expenses\ExpenseSeal;
 use App\Services\Odoo\Expenses\ExpenseSettings;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Tests\Feature\SalesChannels\AdminPagesTestCase;
 use Tests\Support\BuildsAuditLogTable;
 use Tests\Support\BuildsPlatformProcurementSchema;
 use Tests\Support\BuildsPlatformStaffWorld;
+use Tests\Support\KeepsExpensePapersApart;
 
 /** Two companies, a supplier of each kind of bill, a maker, two approvers of one role and one of another. */
 abstract class ExpensesTestCase extends AdminPagesTestCase
@@ -24,6 +24,7 @@ abstract class ExpensesTestCase extends AdminPagesTestCase
     use BuildsAuditLogTable;
     use BuildsPlatformProcurementSchema;
     use BuildsPlatformStaffWorld;
+    use KeepsExpensePapersApart;
 
     protected const MASTER = 1;
     protected const MAKER = 20;
@@ -49,7 +50,7 @@ abstract class ExpensesTestCase extends AdminPagesTestCase
         foreach (['2026_11_25_100000_add_storefront_country_to_products', '2027_07_07_100000_create_the_expenses_of_the_shop', '2027_07_07_100100_create_the_rules_of_the_expenses'] as $migration) {
             (require database_path("migrations/{$migration}.php"))->up();
         }
-        Storage::fake('local');
+        $this->keepPapersInAFolderOfThisTest();
 
         DB::table('currencies')->insertOrIgnore([
             ['name' => 'Riyal', 'code' => 'SAR', 'symbol' => 'SAR', 'exchange_rate' => 1, 'status' => 1],

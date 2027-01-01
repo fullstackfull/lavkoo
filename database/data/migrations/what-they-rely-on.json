@@ -2995,6 +2995,28 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_07_03_100000_create_the_stock_and_the_orders_shared_with_odoo": {
+        "creates": [
+            "odoo_stock_places",
+            "odoo_counted_units",
+            "odoo_deliveries",
+            "odoo_set_aside",
+            "odoo_stock_holds"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_04_100000_create_the_odoo_documents": {
+        "creates": [
+            "odoo_documents"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_07_06_100000_create_the_settlements_of_channels": {
         "creates": [
             "channel_statement_sources",
