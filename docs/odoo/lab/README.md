@@ -90,6 +90,7 @@ The answers in full: [19.0](19.0.md) · [18.0](18.0.md) · [17.0](17.0.md).
 
 **The bank**
 43. The narrow user reads the lines of a bank statement and may not enter any. `amount` is in the currency of the bank and `amount_currency` in `foreign_currency_id`; without a foreign currency it is 0 and not the amount. `amount_residual` is in the foreign currency where there is one. The currency of the bank given as the foreign one is dropped together with its amount. A bank or cash journal made without accounts gets a cash account of its own, of the next free number and its own name, and the suspense account of the company. The same on all three releases.
+44. A price (`product.pricelist.item`) of an article that belongs to a company: in a list of no company 17.0 and 18.0 refuse it ("Incompatible companies"), 19.0 takes it and gives the price the company of the article. In a list of that company all three take it.
 
 From 18.0 on a new company has no warehouse until somebody makes one.
 
