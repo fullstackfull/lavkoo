@@ -194,7 +194,7 @@ class ProviderHttp
                 'url' => SecretRedactor::truncate(SecretRedactor::redactString($url), 500),
                 'request_summary' => $request === [] ? null : $request,
                 'response_status' => $result->status,
-                'response_summary' => SecretRedactor::truncate(
+                'response_summary' => $result->ok() && ExternalOperations::answersADocument($operation) ? '[document]' : SecretRedactor::truncate(
                     json_encode(PiiRedactor::redact(SecretRedactor::redact($result->json ?? PiiRedactor::redactText($result->body)), $strict), JSON_INVALID_UTF8_SUBSTITUTE) ?: '',
                     $maxBytes,
                 ),

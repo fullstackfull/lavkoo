@@ -31,12 +31,11 @@ class OtoMoney implements CarriesOwnGoods
 
     public function moneyOf(Order $order, ProviderFulfillment $shipment, ProviderConfig $account): MoneyAssessment
     {
-        $parcel = OtoParcel::where('provider_fulfillment_id', $shipment->id)->first();
         $lines = $this->units->linesOf($order);
         $whole = $this->whole($order, $lines, $account);
         $worth = round((float) $this->units->of($shipment)->sum('line_total'), $whole->decimals);
 
-        if ($parcel?->replaces_fulfillment_id !== null) {
+        if ($this->isSentAgain($shipment)) {
             return $this->withoutCash($this->assessment($whole, $whole->blockedReason, 0.0, $worth, $worth));
         }
 
@@ -44,6 +43,11 @@ class OtoMoney implements CarriesOwnGoods
         $total = $this->share($order, $shipment, $lines, $whole->totalAmount, 'total_amount', $whole->decimals);
 
         return $this->assessment($whole, $whole->blockedReason, $cash, $worth, $total);
+    }
+
+    protected function isSentAgain(ProviderFulfillment $shipment): bool
+    {
+        return OtoParcel::where('provider_fulfillment_id', $shipment->id)->first()?->replaces_fulfillment_id !== null;
     }
 
     /** What a parcel that is not made yet would be worth, with these units in it. */

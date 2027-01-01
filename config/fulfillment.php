@@ -360,5 +360,52 @@ return [
                 'list_of_returns_response_schema' => false,
             ],
         ],
+
+        // docs.bosta.co/api version 2.0.0 and docs-fulfillment.bosta.co, read 2027-01-01. Shipping and fulfilment are two services with accounts of their own.
+        'bosta' => [
+            'label' => 'Bosta',
+            'label_ar' => 'بوسطة',
+            'reference_code' => 'BO',
+            'role' => 'carrier',
+            'supplies_goods' => false,
+            'adapter' => \App\Services\Fulfillment\Providers\Bosta\BostaAdapter::class,
+            'account_book' => \App\Services\Fulfillment\Providers\Bosta\BostaAccounts::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\Providers\Direct\DirectMoney::class,
+            'places' => \App\Services\Fulfillment\Providers\Bosta\BostaPlaces::class,
+            'documents' => \App\Services\Fulfillment\Providers\Bosta\BostaDocuments::class,
+            'desks' => [
+                'shipping' => \App\Services\Fulfillment\Providers\Bosta\BostaDelivery::class,
+                'fulfilment' => \App\Services\Fulfillment\Providers\Bosta\BostaWarehouse::class,
+            ],
+            // No test environment is documented for either, so there is none to choose.
+            'environments' => [
+                'shipping' => ['live' => 'https://app.bosta.co/api/v2'],
+                'fulfilment' => ['live' => 'https://api-fulfillment.bosta.co/api/v1'],
+            ],
+            // Bosta's own number of a country, which its list of districts is asked by.
+            'country_ids' => ['EG' => '60e4482c7cb7d4bc4849c4d5'],
+            // The most cash one delivery may collect, in the currency of the country.
+            'most_cash' => 30000,
+            'routes' => ['EG:EG'],
+            'cash_on_delivery_routes' => ['EG:EG'],
+        ],
+
+        // help.flextock.com/external-integration, read 2027-01-01.
+        'flextock' => [
+            'label' => 'Flextock',
+            'label_ar' => 'فليكستوك',
+            'reference_code' => 'FX',
+            'role' => 'warehouse',
+            'supplies_goods' => false,
+            'adapter' => \App\Services\Fulfillment\Providers\Flextock\FlextockAdapter::class,
+            'account_book' => \App\Services\Fulfillment\Providers\Flextock\FlextockAccounts::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\Providers\Direct\DirectMoney::class,
+            'places' => \App\Services\Fulfillment\Providers\Flextock\FlextockPlaces::class,
+            'documents' => \App\Services\Fulfillment\Providers\Flextock\FlextockDocuments::class,
+            'desks' => ['fulfilment' => \App\Services\Fulfillment\Providers\Flextock\FlextockWarehouse::class],
+            'environments' => ['fulfilment' => ['live' => 'https://api.flextock.com']],
+            'routes' => ['EG:EG'],
+            'cash_on_delivery_routes' => ['EG:EG'],
+        ],
     ],
 ];

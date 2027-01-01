@@ -1,0 +1,219 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/** What is remembered of a parcel a company takes directly, and what that company listed for it. Only new tables; no row of an order is touched. */
+return new class extends Migration
+{
+    /** The last one made is the last in this list: `DirectSchema` asks for it. */
+    private const TABLES = [
+        'direct_parcels' => 'parcels', 'direct_parcel_units' => 'parcelUnits', 'direct_errands' => 'errands', 'direct_errand_units' => 'errandUnits', 'direct_goods' => 'goods',
+        'direct_stock' => 'stock', 'direct_places' => 'places', 'direct_notices' => 'notices', 'direct_pickups' => 'pickups', 'direct_money_lines' => 'moneyLines',
+    ];
+
+    public function up(): void
+    {
+        foreach (self::TABLES as $name => $columns) {
+            if (!Schema::hasTable($name)) {
+                Schema::create($name, fn (Blueprint $table) => $this->{$columns}($table));
+            }
+        }
+    }
+
+    public function down(): void
+    {
+        array_map(Schema::dropIfExists(...), array_reverse(array_keys(self::TABLES)));
+    }
+
+    private function parcels(Blueprint $table): void
+    {
+        $table->id();
+        $table->unsignedBigInteger('provider_fulfillment_id')->unique();
+        $table->unsignedBigInteger('order_id')->index();
+        $table->unsignedBigInteger('direct_account_id');
+        $table->string('service', 16);
+        $table->string('our_number', 120);
+        $table->string('state', 12)->default('none');
+        $table->string('remote_id', 120)->nullable();
+        $table->string('remote_code', 80)->nullable();
+        $table->string('leaves_from', 120)->nullable();
+        $table->string('place_identity', 120)->nullable();
+        $table->json('place_fields');
+        $table->string('size_word', 24)->nullable();
+        $table->decimal('weight_kg', 10, 3)->nullable();
+        $table->decimal('length_cm', 10, 2)->nullable();
+        $table->decimal('width_cm', 10, 2)->nullable();
+        $table->decimal('height_cm', 10, 2)->nullable();
+        $table->decimal('chargeable_kg', 10, 3)->nullable();
+        $table->boolean('may_be_opened')->nullable();
+        $table->string('courier_note', 255)->nullable();
+        $table->string('own_courier_code', 60)->nullable();
+        $table->string('own_waybill', 120)->nullable();
+        $table->string('carrier_name', 120)->nullable();
+        $table->string('status_word', 160)->nullable();
+        $table->timestamp('status_read_at')->nullable();
+        $table->decimal('carrier_fee', 14, 3)->nullable();
+        $table->timestamp('label_read_at')->nullable();
+        $table->unsignedBigInteger('made_by')->nullable();
+        $table->timestamps();
+        $table->unique(['direct_account_id', 'our_number'], 'direct_parcels_number_once');
+        $table->index(['direct_account_id', 'remote_id'], 'direct_parcels_remote');
+    }
+
+    private function parcelUnits(Blueprint $table): void
+    {
+        $table->id();
+        $table->unsignedBigInteger('provider_fulfillment_id');
+        $table->unsignedBigInteger('order_id')->index();
+        $table->unsignedBigInteger('order_detail_id')->index();
+        $table->unsignedBigInteger('product_id')->nullable();
+        $table->unsignedInteger('quantity');
+        $table->string('sku', 191);
+        $table->string('company_sku', 191)->nullable();
+        $table->string('title', 255);
+        $table->decimal('line_total', 14, 3)->default(0);
+        $table->timestamps();
+        $table->unique(['provider_fulfillment_id', 'order_detail_id'], 'direct_parcel_units_once');
+    }
+
+    private function errands(Blueprint $table): void
+    {
+        $table->id();
+        $table->unsignedBigInteger('direct_account_id');
+        $table->unsignedBigInteger('order_id')->index();
+        $table->unsignedBigInteger('provider_fulfillment_id')->index();
+        $table->string('kind', 16);
+        $table->string('our_number', 120);
+        $table->string('state', 12)->default('asked');
+        $table->string('reason', 40)->nullable();
+        $table->decimal('cash', 14, 3)->default(0);
+        $table->char('currency', 3);
+        $table->string('remote_id', 120)->nullable();
+        $table->string('tracking_number', 120)->nullable();
+        $table->string('status_word', 160)->nullable();
+        $table->string('status', 24)->nullable();
+        $table->timestamp('status_read_at')->nullable();
+        $table->string('last_error', 255)->nullable();
+        $table->unsignedBigInteger('made_by')->nullable();
+        $table->timestamps();
+        $table->unique(['direct_account_id', 'our_number'], 'direct_errands_number_once');
+        $table->index(['state', 'updated_at'], 'direct_errands_open');
+    }
+
+    private function errandUnits(Blueprint $table): void
+    {
+        $table->id();
+        $table->unsignedBigInteger('direct_errand_id');
+        $table->unsignedBigInteger('order_detail_id')->nullable();
+        $table->boolean('goes_back');
+        $table->string('sku', 191);
+        $table->unsignedInteger('quantity');
+        $table->timestamps();
+        $table->index(['direct_errand_id', 'order_detail_id'], 'direct_errand_units_of');
+    }
+
+    private function goods(Blueprint $table): void
+    {
+        $table->id();
+        $table->unsignedBigInteger('direct_account_id');
+        $table->unsignedBigInteger('product_id');
+        $table->string('variant_key', 150)->default('');
+        $table->string('company_sku', 191);
+        $table->string('company_title', 255)->nullable();
+        $table->string('state', 12)->default('proposed');
+        $table->unsignedBigInteger('decided_by')->nullable();
+        $table->timestamp('decided_at')->nullable();
+        $table->timestamps();
+        $table->unique(['direct_account_id', 'product_id', 'variant_key'], 'direct_goods_ours_once');
+        $table->unique(['direct_account_id', 'company_sku'], 'direct_goods_theirs_once');
+    }
+
+    /** A kind of stock the company does not tell of is empty, which is not the same as none. */
+    private function stock(Blueprint $table): void
+    {
+        $table->id();
+        $table->unsignedBigInteger('direct_account_id');
+        $table->string('company_sku', 191);
+        $table->string('warehouse_code', 80)->default('');
+        $table->integer('on_hand')->nullable();
+        $table->integer('available')->nullable();
+        $table->integer('reserved')->nullable();
+        $table->integer('damaged')->nullable();
+        $table->integer('held')->nullable();
+        $table->integer('under_inspection')->nullable();
+        $table->timestamp('read_at');
+        $table->timestamps();
+        $table->unique(['direct_account_id', 'company_sku', 'warehouse_code'], 'direct_stock_once');
+    }
+
+    private function places(Blueprint $table): void
+    {
+        $table->id();
+        $table->unsignedBigInteger('direct_account_id');
+        $table->char('country', 2);
+        $table->string('identity', 120);
+        $table->string('parent_identity', 120);
+        $table->string('place_en', 160)->default('');
+        $table->string('place_ar', 160)->default('');
+        $table->string('parent_en', 160)->default('');
+        $table->string('parent_ar', 160)->default('');
+        $table->json('fields');
+        $table->boolean('takes_delivery')->nullable();
+        $table->boolean('takes_pickup')->nullable();
+        $table->timestamp('seen_at')->nullable();
+        $table->timestamp('missing_since')->nullable();
+        $table->timestamps();
+        $table->unique(['direct_account_id', 'identity'], 'direct_places_once');
+    }
+
+    private function notices(Blueprint $table): void
+    {
+        $table->id();
+        $table->unsignedBigInteger('direct_account_id');
+        $table->char('dedupe_key', 64);
+        $table->string('remote_reference', 120);
+        $table->string('status_word', 160)->nullable();
+        $table->timestamp('happened_at')->nullable();
+        $table->string('outcome', 40)->nullable();
+        $table->unsignedTinyInteger('tries')->default(0);
+        $table->timestamp('handled_at')->nullable()->index();
+        $table->timestamps();
+        $table->unique(['direct_account_id', 'dedupe_key'], 'direct_notices_once');
+    }
+
+    private function pickups(Blueprint $table): void
+    {
+        $table->id();
+        $table->unsignedBigInteger('direct_account_id');
+        $table->string('leaves_from', 120);
+        $table->date('wanted_on');
+        $table->unsignedInteger('parcels')->default(1);
+        $table->string('state', 12)->default('asked');
+        $table->string('remote_id', 120)->nullable();
+        $table->string('status_word', 160)->nullable();
+        $table->string('last_error', 255)->nullable();
+        $table->unsignedBigInteger('made_by')->nullable();
+        $table->timestamps();
+        $table->index(['direct_account_id', 'leaves_from', 'wanted_on'], 'direct_pickups_of_a_day');
+    }
+
+    private function moneyLines(Blueprint $table): void
+    {
+        $table->id();
+        $table->unsignedBigInteger('direct_account_id');
+        $table->char('line_key', 64);
+        $table->string('statement_number', 80);
+        $table->string('kind', 16);
+        $table->string('parcel_reference', 120)->nullable();
+        $table->unsignedBigInteger('provider_fulfillment_id')->nullable()->index();
+        $table->decimal('amount', 14, 3);
+        $table->decimal('told', 14, 3)->nullable();
+        $table->char('currency', 3);
+        $table->date('happened_on');
+        $table->unsignedBigInteger('made_by')->nullable();
+        $table->timestamps();
+        $table->unique(['direct_account_id', 'line_key'], 'direct_money_lines_once');
+    }
+};

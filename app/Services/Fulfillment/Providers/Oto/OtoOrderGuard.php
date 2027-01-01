@@ -5,6 +5,9 @@ namespace App\Services\Fulfillment\Providers\Oto;
 use App\Models\DeliverySyriaParcel;
 use App\Models\Order;
 use App\Services\Fulfillment\OrderEligibility;
+use App\Services\Fulfillment\Providers\Direct\DirectAccounts;
+use App\Services\Fulfillment\Providers\Direct\DirectSchema;
+use App\Services\Fulfillment\Providers\Direct\DirectUnits;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -19,9 +22,16 @@ class OtoOrderGuard
             in_array($order->order_status, OrderEligibility::FINISHED_STATUSES, true) => 'oto_refuses_a_finished_order',
             $this->cameFromASalesChannel($order) => 'oto_refuses_an_order_of_a_sales_channel',
             $this->isWithTheCourierOfSyria($order) => 'oto_refuses_an_order_another_courier_holds',
+            $this->isWithAnotherConnector($order) => 'oto_refuses_an_order_another_courier_holds',
             !empty($order->delivery_man_id), !empty($order->third_party_delivery_tracking_id) => 'oto_refuses_an_order_another_courier_holds',
             default => null,
         };
+    }
+
+    /** A parcel of this order, not cancelled, lies with a company the shop speaks to directly. */
+    protected function isWithAnotherConnector(Order $order): bool
+    {
+        return DirectAccounts::wereEverOpened() && DirectSchema::ready() && app(DirectUnits::class)->inParcels((int) $order->id)->isNotEmpty();
     }
 
     private function cameFromASalesChannel(Order $order): bool

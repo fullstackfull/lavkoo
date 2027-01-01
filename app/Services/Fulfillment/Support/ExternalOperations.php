@@ -92,13 +92,53 @@ final class ExternalOperations
         'oto_pickup_branches' => [self::READ, ['POST']],
         'oto_expected_prices' => [self::READ, ['POST']],
         'oto_create_return' => [self::WRITE, ['POST']],
+        // Bosta shipping: docs.bosta.co/api, version 2.0.0, read 2027-01-01.
+        'bosta_create_delivery' => [self::WRITE, ['POST']],
+        'bosta_find_deliveries' => [self::READ, ['POST']],
+        'bosta_view_delivery' => [self::READ, ['GET']],
+        'bosta_terminate_delivery' => [self::WRITE, ['DELETE']],
+        'bosta_labels' => [self::READ, ['POST']],
+        'bosta_locations' => [self::READ, ['GET']],
+        'bosta_districts' => [self::READ, ['GET']],
+        'bosta_ask_pickup' => [self::WRITE, ['POST']],
+        'bosta_find_pickups' => [self::READ, ['GET']],
+        'bosta_delete_pickup' => [self::WRITE, ['DELETE']],
+        // Bosta fulfilment: docs-fulfillment.bosta.co, read 2027-01-01.
+        'bosta_create_order' => [self::WRITE, ['POST']],
+        'bosta_find_orders' => [self::READ, ['GET']],
+        'bosta_view_order' => [self::READ, ['GET']],
+        'bosta_cancel_order' => [self::WRITE, ['PUT']],
+        'bosta_create_return' => [self::WRITE, ['POST']],
+        'bosta_create_exchange' => [self::WRITE, ['POST']],
+        'bosta_zones' => [self::READ, ['GET']],
+        'bosta_products' => [self::READ, ['GET']],
+        'bosta_product' => [self::READ, ['GET']],
+        'bosta_create_product' => [self::WRITE, ['POST']],
+        // Flextock: help.flextock.com/external-integration, read 2027-01-01. Most of its questions are POST requests.
+        'flextock_sign_in' => [self::AUTH, ['POST']],
+        'flextock_renew_token' => [self::AUTH, ['POST']],
+        'flextock_products' => [self::READ, ['POST']],
+        'flextock_create_products' => [self::WRITE, ['POST']],
+        // Asked by SKU only. Without SKUs Flextock marks what it answered as received, and that would be a change there.
+        'flextock_stock' => [self::READ, ['POST']],
+        'flextock_create_order' => [self::WRITE, ['POST']],
+        'flextock_order_status' => [self::READ, ['POST']],
+        'flextock_order_details' => [self::READ, ['GET']],
+        'flextock_cancel_order' => [self::WRITE, ['POST']],
+        'flextock_create_return' => [self::WRITE, ['POST']],
+        // Flextock marks the orders as printed when it answers their labels, so it waits with the writes.
+        'flextock_labels' => [self::WRITE, ['POST']],
     ];
+
+    /** Operations that answer a document. It names the receiver where no redaction can reach, so of its content nothing is kept in the log. */
+    private const ANSWERS_A_DOCUMENT = ['bosta_labels', 'flextock_labels'];
 
     /** Operations whose answers are catalogues or reference data (products, categories, cities): no person is in them. */
     private const ABOUT_THINGS = [
         'catalog_list', 'my_products', 'product_details', 'qty_changed', 'categories',
         'fulfillment_product_list', 'fulfillment_product_categories', 'fulfillment_villages', 'fulfillment_product_upsert', 'lastmile_cities',
         'oto_health', 'oto_carriers', 'oto_cities', 'oto_available_cities', 'oto_available_cities_for_pickup', 'oto_delivery_options',
+        'bosta_districts', 'bosta_zones', 'bosta_products', 'bosta_product', 'bosta_create_product', 'flextock_products', 'flextock_create_products', 'flextock_stock',
     ];
 
     /**
@@ -108,6 +148,11 @@ final class ExternalOperations
     public static function describesPeople(string $operation): bool
     {
         return !in_array($operation, self::ABOUT_THINGS, true);
+    }
+
+    public static function answersADocument(string $operation): bool
+    {
+        return in_array($operation, self::ANSWERS_A_DOCUMENT, true);
     }
 
     /** One of self::READ, self::AUTH or self::WRITE. Unknown operations and unexpected methods are WRITE. */
