@@ -19,6 +19,8 @@ use App\Models\OtoQuote;
 use App\Models\OtoReturn;
 use App\Models\ProviderApiLog;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\AccountOfThePage;
+use App\Services\Fulfillment\Depots\CarrierDesks;
 use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Fulfillment\ShipmentAccounts;
 use App\Services\Fulfillment\Support\DestinationCountry;
@@ -36,16 +38,38 @@ class OtoPanel
     public const LABELS = 'labels';
     public const EVENTS = 'events';
 
-    /** "OTO stock and money" adds its two beside these. */
-    public const TABS = [self::CONNECTION, self::PLACES, self::CARRIERS, self::CITIES, self::LABELS, self::EVENTS];
+    public const STOCK = 'stock';
+    public const MONEY = 'money';
+
+    /** The two of the desk of goods, stock and money are pages of their own ({@see self::deskOf()}). */
+    public const TABS = [self::CONNECTION, self::PLACES, self::CARRIERS, self::CITIES, self::LABELS, self::STOCK, self::MONEY, self::EVENTS];
 
     /** OTO makes the shipment after it has answered. One that is still not there by now may have been refused in a message that never came. */
     private const A_SHIPMENT_IS_MADE_WITHIN_HOURS = 3;
+    private const MONEY_IS_READ_WITHIN_HOURS = 1;
 
     public function __construct(
         private readonly OtoAccounts $accounts,
         private readonly OtoAbilities $abilities,
     ) {
+    }
+
+    /** @return list<array{label: string, href: string, active: bool}> */
+    public static function tabsOf(int $account, string $open): array
+    {
+        $shown = CarrierDesks::isReady() ? self::TABS : array_diff(self::TABS, [self::STOCK, self::MONEY]);
+
+        return array_values(array_map(static fn (string $tab): array => [
+            'label' => translate('oto_tab_' . $tab), 'href' => self::deskOf($account, $tab) ?? route('admin.fulfillment-providers.oto.show', [$account, $tab]), 'active' => $tab === $open,
+        ], $shown));
+    }
+
+    /** The page of the desk a tab stands for, or null where the tab is a page of this panel. */
+    public static function deskOf(int $account, string $tab): ?string
+    {
+        return in_array($tab, [self::STOCK, self::MONEY], true)
+            ? route('admin.fulfillment-providers.desk.' . $tab, ['carrier' => OtoAccounts::identity()->slug(), AccountOfThePage::FIELD => $account])
+            : null;
     }
 
     /** @return list<array{count: int, text: string, href: string, tone: string}> the most pressing first */
@@ -55,6 +79,7 @@ class OtoPanel
         $list = static fn (string $status): string => route('admin.fulfillment-providers.fulfillments.index', ['provider' => OtoAccounts::CODE, 'status' => $status]);
         $account = OtoAccount::orderByDesc('enabled')->orderBy('id')->value('id');
         $tab = static fn (string $tab): string => $account === null ? '#' : route('admin.fulfillment-providers.oto.show', [$account, $tab]);
+        $moneyWaits = OtoMoneyNotices::waiting()->where('created_at', '<', now()->subHours(self::MONEY_IS_READ_WITHIN_HOURS));
 
         return [
             ['count' => $open([FulfillmentStatus::ReconcilePending->value]), 'text' => translate('oto_waits_unknown_answer'), 'href' => $list('reconcile_pending'), 'tone' => 'danger'],
@@ -64,6 +89,7 @@ class OtoPanel
             ['count' => $open([FulfillmentStatus::Held->value]), 'text' => translate('oto_waits_to_be_sent'), 'href' => $list('held'), 'tone' => 'warning'],
             ['count' => OtoReturn::where('state', OtoReturn::ASKED)->count(), 'text' => translate('oto_waits_return_without_answer'), 'href' => $tab(self::LABELS), 'tone' => 'warning'],
             ['count' => OtoNotification::whereNull('handled_at')->where('tries', '>=', OtoNotifications::MOST_TRIES)->count(), 'text' => translate('oto_waits_message_not_worked_on'), 'href' => $tab(self::EVENTS), 'tone' => 'warning'],
+            ['count' => (clone $moneyWaits)->count(), 'text' => translate('oto_waits_money_to_be_read'), 'href' => self::deskOf((int) $moneyWaits->value('oto_account_id'), self::MONEY), 'tone' => 'warning'],
             ['count' => OtoAccount::where('enabled', true)->whereNotNull('last_error_message')->count(), 'text' => translate('oto_waits_account_in_trouble'), 'href' => $tab(self::CONNECTION), 'tone' => 'danger'],
         ];
     }

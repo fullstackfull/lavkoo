@@ -4,7 +4,7 @@ The part `claude/oto-stock-money` of [PROGRAM.md](PROGRAM.md): sections 9.4 and 
 
 ## How far
 
-No account of OTO was used. "Passed on the simulator" means this part's own stand-in for OTO, `tests/Support/Fulfillment/SimulatedOto.php`.
+No account of OTO was used. "Passed on the simulator" means the two stand-ins for OTO in `tests/Support/Fulfillment`: `SimulatedOto` for goods, stock and money, `OtoSimulator` for orders and parcels, and both as one account in the test of the whole way.
 
 | What | How far |
 |---|---|
@@ -20,19 +20,19 @@ No account of OTO was used. "Passed on the simulator" means this part's own stan
 | The wallet as the cost of a parcel; the list of shipments and the price list beside it; a later bill takes its place | passed on the simulator |
 | Cash paid over against what was collected and against the bank, with a difference that stays open until somebody proves it | passed on the simulator |
 | Places, products, stock and money in the panel | built |
-| The same through OTO shipping's client, accounts and switches | passed on the simulator of `claude/oto-shipping`, both branches together; waits for the join below |
+| The same through OTO shipping's client, accounts and switches | passed on the simulator, one account for the whole way |
 | Any call to an account of OTO | waits for a contract or an approval |
 | All of it in a live shop | not switched on in production |
 
-## The join with `claude/oto-shipping`
+## One OTO with `claude/oto-shipping`
 
-`docs/commerce/oto-stock-money-join.patch` was applied to both branches merged (with `af9bb4c4` of theirs), and its test passes there. It applies as it stands to `claude/commerce-base` with the five parts joined. It adds eleven cases to `OtoOperation`, their lines in `ExternalOperations`, `AsksThroughTheClient`, which answers our questions through `OtoClient`, and the binding in `FulfillmentServiceProvider`, and takes `OtoIsNotConnected` away. All but the first and the last touch files of that part, so it is theirs to apply:
+- **One client.** `AsksThroughTheClient` asks through `OtoClient`: the same accounts, tokens, switches, plans and register of calls. The stand-in `OtoIsNotConnected` is gone. What the desk may do takes two switches, the desk's own and the one of OTO's account (Storage, Stock writing, Collecting, Matching).
+- **One record of a parcel.** `OtoParcelsAtTheDesk` tells the desk which units are in a parcel, which place it leaves from and under which number it comes back. A line that leaves in two parcels is promised once for each.
+- **Tabs.** `OtoPanel::TABS` holds Stock and Money. Both open the desk of that account, and its way back leads to the account.
+- **Messages about money.** OTO's signature does not cover the amount, so a message only leads to a reading of the lists: one for all that wait, at most every 15 minutes, by `OtoSweep` within `fulfillment:poll`. While the desk does not read money, or OTO is silent, they wait and are counted among what needs attention.
+- **The whole way**, goods to the line of the bank, in one test: `tests/Feature/Fulfillment/Oto/TheWholeWayOfAParcelAndItsMoneyTest.php`.
 
-```
-git apply docs/commerce/oto-stock-money-join.patch
-```
-
-One more thing is asked of that part: a link to `admin.fulfillment-providers.desk.places` with `['carrier' => 'oto', 'account' => $account->id]` on the page of an account.
+`OtoSimulator` of that part writes a charge with a minus. OTO's example writes it without a sign, and a negative charge is kept here as unclear and not booked. The test of the whole way uses OTO's form.
 
 ## Lists kept by hand
 
@@ -51,7 +51,6 @@ Five guards are red on this branch because lists that only a person changes do n
 9. Without a currency, and for a charge that was revoked without a refund, nothing is booked.
 10. Cash on delivery is not offered where the account says that it does not collect.
 11. What the company still holds is not stated while it has reported nothing collected.
-
 12. The base has a second page of places, the matching of cities. Ours is `CarrierStockPlacesController`, and a place keeps its code as `place_code`.
 
 ## Questions for the owner
@@ -62,6 +61,6 @@ Five guards are red on this branch because lists that only a person changes do n
 
 ## Next
 
-The join above. Then, with a sandbox account: the sign of `adjust`, the time zone and the currency of the money lists, and what `revoked` means.
+With a sandbox account: the sign of `adjust`, the time zone, the sign and the currency of the money lists, and what `revoked` means.
 
 **First step for whoever goes on:** `vendor/bin/phpunit tests/Feature/Fulfillment/Oto`.

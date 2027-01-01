@@ -20,7 +20,8 @@
                     @csrf
                     <div class="k-fields">
                         <x-k.field :label="translate('code_the_carrier_knows_it_by')" for="k-place-code" :error="$errors->first('place_code')" required>
-                            <input class="form-control" id="k-place-code" name="place_code" maxlength="100" dir="ltr" value="{{ old('place_code') }}" required>
+                            <input class="form-control" id="k-place-code" name="place_code" maxlength="100" dir="ltr" value="{{ old('place_code') }}" required @if ($knownPlaces !== []) list="k-known-places" @endif>
+                            @if ($knownPlaces !== [])<datalist id="k-known-places">@foreach ($knownPlaces as $code => $name)<option value="{{ $code }}">{{ $name }}</option>@endforeach</datalist>@endif
                         </x-k.field>
                         <x-k.field :label="translate('name')" for="k-place-name" :error="$errors->first('name')" required>
                             <input class="form-control" id="k-place-name" name="name" maxlength="160" value="{{ old('name') }}" required>

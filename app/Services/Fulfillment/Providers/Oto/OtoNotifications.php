@@ -117,7 +117,7 @@ class OtoNotifications
     {
         // The money of an account is read from OTO by whoever settles it; the amount in the message is not covered by its signature.
         if ($row->kind === 'walletTransaction') {
-            return 'for_the_money';
+            return OtoMoneyNotices::WAITS;
         }
         $return = OtoReturn::where('oto_account_id', $account->accountId)->where('return_reference', $row->order_reference)->first();
         if ($return !== null) {

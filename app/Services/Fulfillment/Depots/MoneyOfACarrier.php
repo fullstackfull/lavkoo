@@ -59,7 +59,7 @@ class MoneyOfACarrier
     {
         $accountKey = CarrierDesks::accountKeyOf($parcel);
         $desk = $this->desks->mustBeOn($parcel->provider, $accountKey, 'reads_money');
-        $told = $this->desks->money($parcel->provider)->expected($this->desks->account($parcel->provider, $accountKey), $parcel->reference);
+        $told = $this->desks->money($parcel->provider)->expected($this->desks->account($parcel->provider, $accountKey), $parcel->provider_reference ?? $parcel->reference);
         foreach ($told as $line) {
             $this->keepLine($parcel->provider, $accountKey, CarrierMoneyLine::EXPECTED, $this->inMoney($line, $desk));
         }
@@ -166,6 +166,9 @@ class MoneyOfACarrier
         $found = CarrierDesks::parcelsOf($provider, $accountKey)
             ->where(static fn ($any) => $any->whereIn('reference', $names)->orWhereIn('provider_reference', $names)->orWhereIn('tracking_number', $names))
             ->limit(2)->get();
+        if ($found->isEmpty()) {
+            $found = CarrierDesks::parcelsOf($provider, $accountKey)->whereIn('id', $this->desks->parcels($provider)?->parcelsComingBackAs($accountKey, $names) ?? [])->limit(2)->get();
+        }
 
         return $found->count() === 1 ? $found->first() : null;
     }

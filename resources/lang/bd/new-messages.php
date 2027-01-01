@@ -16920,4 +16920,8 @@ return [
 	'all_other_countries' => 'অন্য সব দেশ',
 	'formulas_in_the_file_are_never_run' => 'ফাইলের সূত্র কখনো চালানো হয় না',
 	'table_of_places_for_the_directory' => 'ডিরেক্টরির জন্য জায়গার তালিকা',
+	'oto_tab_stock' => 'মজুদ',
+	'oto_tab_money' => 'অর্থ',
+	'oto_outcome_money_read' => 'অর্থের তালিকা পড়া হয়েছে',
+	'oto_waits_money_to_be_read' => 'অর্থের বার্তা তালিকা পড়ার অপেক্ষায়',
 ];

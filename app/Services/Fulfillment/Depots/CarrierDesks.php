@@ -7,6 +7,7 @@ use App\Models\CarrierDesk;
 use App\Models\ProviderFulfillment;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\Contracts\KeepsGoodsForTheShop;
+use App\Services\Fulfillment\Contracts\KnowsItsParcels;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Contracts\TellsItsMoney;
 use App\Services\Fulfillment\FulfillmentSchema;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Schema;
  * What each account of a shipping company is used for beyond sending parcels. An account nobody opened a desk for has every switch off, and then nothing
  * here asks, writes or shows anything.
  *
- * `config/carrier_desks.php` names the class that speaks with a carrier about goods, and the one that speaks about money.
+ * `config/carrier_desks.php` names the class that speaks with a carrier about goods, the one that speaks about money, and the one that knows its parcels.
  */
 class CarrierDesks
 {
@@ -122,6 +123,14 @@ class CarrierDesks
         $desk = $this->deskOf($provider, 'money');
 
         return $desk instanceof TellsItsMoney ? $desk : throw new NotDone(translate('this_carrier_does_not_tell_its_money'));
+    }
+
+    /** Null for a carrier whose parcels are known by the items of their shipments. */
+    public function parcels(string $provider): ?KnowsItsParcels
+    {
+        $desk = $this->deskOf($provider, 'parcels');
+
+        return $desk instanceof KnowsItsParcels ? $desk : null;
     }
 
     /** The company itself answered whether the account has the system of a warehouse. */

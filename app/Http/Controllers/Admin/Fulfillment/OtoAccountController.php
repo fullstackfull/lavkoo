@@ -65,11 +65,15 @@ class OtoAccountController extends Controller
         return redirect()->route('admin.fulfillment-providers.oto.show', $account->id);
     }
 
-    public function show(Request $request, int $account, string $tab = OtoPanel::CONNECTION): View
+    public function show(Request $request, int $account, string $tab = OtoPanel::CONNECTION): View|RedirectResponse
     {
         $found = OtoAccount::with('bindings')->findOrFail($account);
+        $desk = OtoPanel::deskOf($found->id, $tab);
+        if ($desk !== null) {
+            return redirect()->to($desk);
+        }
 
-        return view('admin-views.fulfillment.oto.account', ['account' => $found, 'tab' => $tab, 'tabs' => OtoPanel::TABS] + $this->panel->tab(account: $found, tab: $tab, asked: $request->only(['q'])));
+        return view('admin-views.fulfillment.oto.account', ['account' => $found, 'tab' => $tab, 'tabs' => OtoPanel::tabsOf(account: $found->id, open: $tab)] + $this->panel->tab(account: $found, tab: $tab, asked: $request->only(['q'])));
     }
 
     public function update(Request $request, int $account): RedirectResponse

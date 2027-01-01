@@ -25037,4 +25037,8 @@ ____________________________________________________on_search_engines_and_see_th
 	'all_other_countries' => 'كل الدول الأخرى',
 	'formulas_in_the_file_are_never_run' => 'لا تُنفّذ المعادلات الموجودة في الملف',
 	'table_of_places_for_the_directory' => 'جدول أماكن لدليل العالم',
+	'oto_tab_stock' => 'المخزون',
+	'oto_tab_money' => 'الأموال',
+	'oto_outcome_money_read' => 'قُرئت قوائم الأموال',
+	'oto_waits_money_to_be_read' => 'رسائل عن الأموال بانتظار قراءة قوائمها',
 ];

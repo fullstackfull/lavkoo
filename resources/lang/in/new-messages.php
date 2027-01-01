@@ -16771,4 +16771,8 @@ return [
 	'all_other_countries' => 'बाकी सभी देश',
 	'formulas_in_the_file_are_never_run' => 'फ़ाइल के फ़ॉर्मूले कभी नहीं चलते',
 	'table_of_places_for_the_directory' => 'डायरेक्टरी के लिए जगहों की तालिका',
+	'oto_tab_stock' => 'स्टॉक',
+	'oto_tab_money' => 'पैसा',
+	'oto_outcome_money_read' => 'पैसे की सूचियाँ पढ़ ली गईं',
+	'oto_waits_money_to_be_read' => 'पैसे के संदेश सूचियाँ पढ़े जाने के इंतज़ार में',
 ];

@@ -33,6 +33,7 @@ class CarrierStockPlacesController extends CarrierDeskController
             'here' => $here,
             'desk' => $here->desk,
             'places' => CarrierPlace::query()->ofAccount($here->provider(), $here->accountKey())->with('warehouse')->orderByDesc('is_active')->orderBy('name')->get(),
+            'knownPlaces' => $this->desks->parcels($here->provider())?->placesOf($here->accountKey()) ?? [],
             'warehouses' => Schema::hasTable('warehouses') ? Warehouse::query()->orderBy('name')->get(['id', 'name']) : collect(),
         ]);
     }

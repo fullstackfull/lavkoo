@@ -21,6 +21,7 @@ class OtoSweep
         private readonly OtoReturns $returns,
         private readonly OtoBooking $booking,
         private readonly OtoRates $rates,
+        private readonly OtoMoneyNotices $moneyNotices,
     ) {
     }
 
@@ -33,7 +34,8 @@ class OtoSweep
         $looked = $this->notifications->workOnWaiting(self::AT_ONCE)
             + $this->recovery->pollCarrier(OtoAccounts::identity(), self::AT_ONCE)
             + $this->closeWhatNobodyWaitsFor()
-            + $this->followReturns();
+            + $this->followReturns()
+            + $this->moneyNotices->work();
         $this->rates->forgetOld();
 
         return $looked;

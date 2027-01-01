@@ -24098,4 +24098,8 @@ return [
 	'all_other_countries' => 'Todos los demás países',
 	'formulas_in_the_file_are_never_run' => 'Las fórmulas del archivo nunca se ejecutan',
 	'table_of_places_for_the_directory' => 'Una tabla de lugares para el directorio',
+	'oto_tab_stock' => 'Existencias',
+	'oto_tab_money' => 'Dinero',
+	'oto_outcome_money_read' => 'Se leyeron las listas de dinero',
+	'oto_waits_money_to_be_read' => 'mensajes de dinero esperan a que se lean sus listas',
 ];

@@ -27566,4 +27566,8 @@ return [
 	'all_other_countries' => 'All other countries',
 	'formulas_in_the_file_are_never_run' => 'Formulas in the file are never run',
 	'table_of_places_for_the_directory' => 'A table of places for the directory',
+	'oto_tab_stock' => 'Stock',
+	'oto_tab_money' => 'Money',
+	'oto_outcome_money_read' => 'The money lists were read',
+	'oto_waits_money_to_be_read' => 'messages about money wait until its lists are read',
 ];
