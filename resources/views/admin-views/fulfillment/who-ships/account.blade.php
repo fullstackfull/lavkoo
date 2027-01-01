@@ -21,9 +21,9 @@
     <div class="content container-fluid k-card-of-account">
         @include('admin-views.fulfillment.who-ships._head', ['open' => 'account'])
 
-        <section class="k-pane k-night k-stage k-standing">
+        <section class="k-pane k-night k-stage k-berth">
             @include('admin-views.fulfillment.partials._rings', ['joined' => $stands->isWorking()])
-            <div class="k-standing__said">
+            <div class="k-berth__said">
                 <h2>{{ translate($stands->labelKey()) }}</h2>
                 @if ($row->isStopped())
                     <p>{{ $row->stopped_because }} <time>{{ $day($row->stopped_at) }}</time></p>
@@ -32,13 +32,13 @@
                 @endif
                 <p>{{ translate('last_look_at_the_account') }}: {{ $row->checked_at ? $row->check_said . ' (' . $row->checked_at->diffForHumans() . ')' : translate('never') }}</p>
             </div>
-            <ol class="k-standing__steps">
+            <ol class="k-berth__steps">
                 @foreach ($steps as $step)
                     <li @class(['is-done' => $step['isDone']])><x-k.icon :name="$step['isDone'] ? 'check-circle' : 'clock'" :size="18" /><span>{{ translate('step_' . $step['key']) }}</span><small>{{ translate($step['isDone'] ? 'step_is_done' : 'step_is_left') }}</small></li>
                 @endforeach
             </ol>
             @if ($mayChange)
-                <div class="k-standing__do">
+                <div class="k-berth__do">
                     <form method="POST" action="{{ $to('check') }}">@csrf<x-k.button variant="primary" type="submit" icon="pulse">{{ translate('look_at_the_account_now') }}</x-k.button><small>{{ translate('it_reads_and_makes_nothing_there') }}</small></form>
                     @if ($row->isStopped())
                         <form method="POST" action="{{ $to('go-on') }}">@csrf<x-k.step-up id="k-go-on" action="integration_switch" /><x-k.button variant="secondary" type="submit">{{ translate('let_bookings_go_on') }}</x-k.button></form>

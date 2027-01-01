@@ -10,6 +10,7 @@ use App\Services\Fulfillment\Centre\LogisticsRights;
 use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 use App\Services\Fulfillment\Decision\Rules\OwnersRules;
+use App\Services\Settings\TablesOfTheShop;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
@@ -142,6 +143,14 @@ class TheRulesOfShippingTest extends WhoShipsTestCase
 
         $this->assertSame(0, Schema::hasTable('who_ships_decisions') ? DB::table('who_ships_decisions')->count() : 0);
         $this->assertSame([], $this->bosta->asked ?? []);
+    }
+
+    public function test_before_the_tables_are_there_the_pages_say_so(): void
+    {
+        Schema::drop('who_ships_drafts');
+        app(TablesOfTheShop::class)->forget();
+
+        $this->get($this->rules(''))->assertStatus(503)->assertSee('2027_09_15_100000_keep_the_draft_of_who_ships_for_whom');
     }
 
     public function test_the_choices_of_a_fact_come_by_their_names(): void

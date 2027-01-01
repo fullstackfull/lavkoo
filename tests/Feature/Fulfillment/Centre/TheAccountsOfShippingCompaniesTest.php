@@ -11,15 +11,25 @@ use App\Models\CarrierAccount;
 use App\Services\Fulfillment\Centre\CompaniesOfTheShop;
 use App\Services\Fulfillment\Centre\LogisticsRight;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
+use App\Services\Settings\TablesOfTheShop;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Fulfillment\SimulatedConnector;
 
 /** An account is opened closed, given its work by name, and stopped with one press. Opening a page or saving one asks no company anything. */
 class TheAccountsOfShippingCompaniesTest extends WhoShipsTestCase
 {
+    public function test_before_the_tables_are_there_the_page_says_what_to_run(): void
+    {
+        Schema::drop('carrier_account_roads');
+        app(TablesOfTheShop::class)->forget();
+
+        $this->get(route('admin.fulfillment-providers.who-ships.index'))->assertStatus(503)->assertSee('2027_09_10_100000_create_the_accounts_of_the_carriers');
+    }
+
     public function test_the_companies_stand_by_name_and_a_new_one_is_not_assigned(): void
     {
         $this->carrierAccount('bosta', 'Cairo account');

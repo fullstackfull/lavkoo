@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\ReportController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RulesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
@@ -110,6 +111,7 @@ Route::group([
         Route::post('rules/{rule}/read', [RulesController::class, 'read'])->where('rule', '-?[0-9]+')->middleware($writes)->name('rules.read');
         Route::post('rules/{rule}', [RulesController::class, 'put'])->where('rule', '-?[0-9]+')->middleware($writes)->name('rules.put');
         Route::post('rules/{rule}/take-out', [RulesController::class, 'takeOut'])->where('rule', '-?[0-9]+')->middleware($writes)->name('rules.take-out');
+        Route::get('report', [ReportController::class, 'show'])->name('report');
         Route::get('try', [TryAnOrderController::class, 'show'])->name('try');
         Route::group(['prefix' => '{carrier}/{account}', 'where' => ['carrier' => '[a-z0-9_]+', 'account' => '[0-9]+']], function () use ($accounts, $switches) {
             Route::get('/', [AccountController::class, 'show'])->name('account');

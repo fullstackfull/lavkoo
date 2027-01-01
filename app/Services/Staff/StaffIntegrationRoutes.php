@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\ReportController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RulesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
@@ -240,6 +241,10 @@ final class StaffIntegrationRoutes
             'putIntoForce' => ['unavailable'],
             'goBack' => ['unavailable'],
             'choices' => ['unavailable'],
+        ],
+        // One market at a time, and only one that is the employee's.
+        ReportController::class => [
+            'show' => ['list'],
         ],
         TryAnOrderController::class => [
             'show' => ['unavailable'],

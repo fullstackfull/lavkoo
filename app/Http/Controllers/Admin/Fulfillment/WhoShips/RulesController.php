@@ -23,7 +23,7 @@ class RulesController extends WhoShipsController
     public function __construct(StandingOfAccounts $standing, private readonly PageOfTheRules $page, private readonly DraftOfTheRules $draft)
     {
         parent::__construct($standing);
-        $this->middleware(static fn (Request $request, Closure $next): mixed => $draft->isReady() ? $next($request) : response()->view('admin-views.fulfillment.not-migrated'));
+        $this->middleware(static fn (Request $request, Closure $next): mixed => $draft->isReady() ? $next($request) : self::waitsFor(...DraftOfTheRules::MIGRATIONS));
     }
 
     public function index(Request $request): View

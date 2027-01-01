@@ -13,6 +13,7 @@ use App\Services\Fulfillment\Support\SafeToast;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /** What the pages of "who ships for whom" share: the account of the address, and how a refusal is said. */
 abstract class WhoShipsController extends Controller
@@ -20,7 +21,12 @@ abstract class WhoShipsController extends Controller
     public function __construct(protected readonly StandingOfAccounts $standing)
     {
         $this->middleware(ScopeIntegrationsToStaffCountries::class);
-        $this->middleware(static fn (Request $request, Closure $next): mixed => app(DecisionRecords::class)->areReady() ? $next($request) : response()->view('admin-views.fulfillment.not-migrated'));
+        $this->middleware(static fn (Request $request, Closure $next): mixed => app(DecisionRecords::class)->areReady() ? $next($request) : self::waitsFor('2027_09_10_100000_create_the_accounts_of_the_carriers'));
+    }
+
+    protected static function waitsFor(string ...$migrations): Response
+    {
+        return response()->view('admin-views.fulfillment.not-migrated', ['migrations' => $migrations], 503);
     }
 
     protected function standingOf(string $carrier, int $account): StandingOfAnAccount

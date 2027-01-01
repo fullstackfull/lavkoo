@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class DraftOfTheRules
 {
+    public const MIGRATIONS = ['2027_09_10_110000_keep_who_ships_for_whom', '2027_09_15_100000_keep_the_draft_of_who_ships_for_whom'];
+
     public function __construct(private OwnersRules $rules, private TablesOfTheShop $tables, private AuditLogger $audit)
     {
     }

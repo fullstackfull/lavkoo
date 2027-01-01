@@ -18,6 +18,8 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('who_ships_for_whom')" :subtitle="translate('who_ships_for_whom_subtitle')" :back="route('admin.fulfillment-providers.index')" :back-label="translate('Fulfillment_Providers')">
             <x-slot:actions>
+                <x-k.button variant="secondary" :href="route('admin.fulfillment-providers.who-ships.report')">{{ translate('report_by_company') }}</x-k.button>
+                @if ($mayReadRules)<x-k.button variant="secondary" :href="route('admin.fulfillment-providers.who-ships.rules')">{{ translate('rules_of_shipping') }}</x-k.button>@endif
                 @if ($mayOpen && $toOpen !== [])<x-k.button variant="primary" icon="plus" data-bs-toggle="modal" data-bs-target="#k-open-account">{{ translate('open_an_account') }}</x-k.button>@endif
             </x-slot:actions>
         </x-k.page-header>

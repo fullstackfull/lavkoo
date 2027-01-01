@@ -429,7 +429,8 @@
         "name": "Effect",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Made-up parcels with who ships them now and who would after the draft; what is different stands first."
     },
     "resources/views/admin-views/fulfillment/who-ships/index.blade.php": {
         "name": "Who ships for whom",
@@ -453,7 +454,19 @@
             "admin.fulfillment-providers.who-ships.rules.put"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The rule in sentences on the night stage with its two ways on, over made-up parcels with who ships them now and who would."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/report.blade.php": {
+        "name": "Report",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 4,
+        "old look": 1,
+        "state": "composed",
+        "composed": "The number of parcels with market, service and days on the night stage; every company then answers the same six questions under one strip of what became of its parcels."
     },
     "resources/views/admin-views/fulfillment/who-ships/roads.blade.php": {
         "name": "Roads of an account",
@@ -479,7 +492,8 @@
         ],
         "fields": 17,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One sheet of parts: the rule, five groups of conditions that stand only once asked for, each a choice and an exception found by name, and the companies in their place."
     },
     "resources/views/admin-views/fulfillment/who-ships/rules.blade.php": {
         "name": "Rules",
@@ -494,7 +508,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The version in force as a round number on the night stage; a waiting draft as a dashed sheet apart; what is forbidden before who ships, each rule in sentences; all versions as a line of numbers that open."
     },
     "resources/views/admin-views/fulfillment/who-ships/try.blade.php": {
         "name": "Try",
@@ -504,7 +519,8 @@
         ],
         "fields": 14,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The parcel is filled in on one side; the answer stands on the night stage beside it with its three amounts, over who may and who was left out with each reason."
     },
     "resources/views/admin-views/fulfillment/who-ships/work.blade.php": {
         "name": "Work of an account",

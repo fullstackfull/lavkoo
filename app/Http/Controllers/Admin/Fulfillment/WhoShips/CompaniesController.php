@@ -8,6 +8,7 @@ use App\Services\Fulfillment\Centre\LogisticsRight;
 use App\Services\Fulfillment\Centre\LogisticsRights;
 use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\ProviderRegistry;
+use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\ProductCountry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,9 +19,11 @@ use Illuminate\View\View;
 /** The companies of the shop with their accounts. A new account has no work, no road and no open operation. */
 class CompaniesController extends WhoShipsController
 {
-    public function index(CompaniesOfTheShop $companies, LogisticsRights $rights): View
+    public function index(CompaniesOfTheShop $companies, LogisticsRights $rights, StaffCountryScope $scope): View
     {
-        return view('admin-views.fulfillment.who-ships.index', ['companies' => $companies->all(), 'mayOpen' => $rights->may(right: LogisticsRight::Accounts)]);
+        return view('admin-views.fulfillment.who-ships.index', [
+            'companies' => $companies->all(), 'mayOpen' => $rights->may(right: LogisticsRight::Accounts), 'mayReadRules' => !$scope->restricts(),
+        ]);
     }
 
     public function store(Request $request, ProviderRegistry $registry): RedirectResponse
