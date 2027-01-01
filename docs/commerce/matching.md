@@ -40,7 +40,7 @@ All of `app/Services/Geography/Matching` is tested in `tests/Feature/Geography/M
 - The tabs "directory" and "import and coverage" appear when the routes `admin.geography.directory.index` and `admin.geography.import.index` exist.
 - A list that shrank to less than half is not believed.
 - A decision sends nothing: a held parcel goes on by `fulfillment:recover`, which stands already, with its own checks.
-- An employee who is restricted to some countries is refused here until the owner of `StaffIntegrationRoutes` writes a rule.
+- An employee who is restricted to some countries sees and decides for the scopes of those countries; another country's is answered 404 (`StaffIntegrationRoutes`, `PlacesCentre`). This holds on a platform-wide account as well, because a scope names one country and a decision cannot leave it.
 
 ## A list that comes as a file
 
@@ -74,7 +74,7 @@ These guards are red on this branch until their owner adds the lines:
 | `PersonalColumns::STAYS` | `carrier_place_questions.reason`, `provider_city_mappings.held_reason`: codes of ours, no person's words |
 | `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest::COUNTRY` | `CarrierScopes.php`, `PlacesCentre.php`: a list is a country's, whichever shop of it sells |
 | `EveryColumnAddedToOurOwnTablesRollsBackTest::REACHES_OUR_OWN_TABLES` | `2027_09_02_100000_keep_what_a_carrier_lists.php` |
-| `StaffIntegrationRoutes` or `NOT_JUDGED_BY_A_RULE`; `StaffOrderInventory`; `GCC-14C-STAFF-COUNTRY-SCOPES.md` | `CarrierPlacesController`: counts the parcels waiting for a place; refused to a restricted employee |
+| `StaffOrderInventory`; its row in `GCC-14C-STAFF-COUNTRY-SCOPES.md`; the count of controllers in `StaffSliceSixScreensTest` | `CarrierPlacesController`: lists the parcels waiting for a place, narrowed to the employee's orders; two controllers more in `StaffIntegrationRoutes` |
 | `StaffJobInventory` | `ReadThePlacesOfACarrier`: one record, one scope; `geography:carrier-places` in the schedule, 68 entries |
 | `EveryScheduledCommandDeclaresItsMarketTest`, `EveryScheduledTaskDeclaresItsMarketTest` (64 and 70 entries), `TheClockRunsEachTaskAtItsHourTest` (`*/5 * * * *`) | `geography:carrier-places`: every market, each scope by its own account and country |
 | `EveryQueuedClassDeclaresItsMarketTest` | `ReadThePlacesOfACarrier`: the country of its scope |
