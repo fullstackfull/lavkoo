@@ -15,6 +15,7 @@ use App\Services\Payments\Engine\CountsTheUnits;
 use App\Services\Payments\Engine\Data\ExactAmount;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\Data\RefundAnswer;
+use App\Services\Payments\Engine\Settings\SettingsInForce;
 use App\Services\Refund\WhatAnOrderGaveBack;
 use App\Services\Storefront\RefundPayout;
 use Brick\Math\BigDecimal;
@@ -41,6 +42,7 @@ final class GivesMoneyBack
         private readonly RefundPayout $payout,
         private readonly CountsTheUnits $units,
         private readonly TellsOfMoney $tells,
+        private readonly SettingsInForce $ways,
     ) {
     }
 
@@ -76,6 +78,7 @@ final class GivesMoneyBack
         if ($connector === null || $gateway === null || !$gateway->can(PaymentCapability::REFUND) || $asked->attempt->provider_reference === null) {
             throw new DomainException('this_gateway_gives_money_back_on_its_own_site_only');
         }
+        $this->refuseByItsWay(attempt: $asked->attempt, gateway: $gateway);
         if ($this->accounts->ofAttempt(attempt: $asked->attempt->toAttempt()) === null) {
             throw new DomainException('a_payment_needs_keys_this_account_does_not_hold');
         }
@@ -101,6 +104,41 @@ final class GivesMoneyBack
         self::refuseNoEvidence(evidence: $evidence);
 
         return $this->reserve(asked: $asked, state: RefundState::BY_HAND, more: ['evidence' => $evidence, 'confirmed_by' => $asked->by, 'heard_at' => now()]);
+    }
+
+    /**
+     * Writes down what the gateway cannot do for a person to see to: part of a payment whose way goes back whole only, or money of a way that does not go
+     * back at all. Nothing is sent, nothing counts as given back, and the whole payment is never given back in its place. {@see settleClaim()} closes it.
+     *
+     * @throws DomainException
+     */
+    public function claim(RefundAsked $asked): PaymentAttemptRefund
+    {
+        return $this->reserve(asked: $asked, state: RefundState::CLAIMED, more: []);
+    }
+
+    /** @throws DomainException where it is closed already, names nothing that shows it, or is more than what is left by now */
+    public function settleClaim(PaymentAttemptRefund $refund, bool $wasGivenBack, string $evidence, int $by): PaymentAttemptRefund
+    {
+        self::refuseNoEvidence(evidence: $evidence);
+
+        return DB::transaction(function () use ($refund, $wasGivenBack, $evidence, $by): PaymentAttemptRefund {
+            $attempt = PaymentAttempt::query()->findOrFail($refund->attempt_id);
+            PaymentRequest::query()->whereKey($attempt->payment_request_id)->lockForUpdate()->first();
+            $stored = PaymentAttemptRefund::query()->lockForUpdate()->findOrFail($refund->id);
+            $why = match (true) {
+                $stored->state !== RefundState::CLAIMED => 'what_became_of_this_refund_is_known',
+                $wasGivenBack && BigDecimal::of($stored->amount)->isGreaterThan($this->left(attempt: $attempt)) => 'this_is_more_than_what_is_left_to_give_back',
+                default => null,
+            };
+            if ($why !== null) {
+                throw new DomainException($why);
+            }
+            $stored->update(['state' => $wasGivenBack ? RefundState::BY_HAND : RefundState::REFUSED, 'evidence' => $evidence, 'confirmed_by' => $by, 'heard_at' => now()]);
+            $this->tellWhereItWent(refund: $stored);
+
+            return $stored;
+        });
     }
 
     /** Reads at the provider what became of one that waits or that nobody knows. */
@@ -138,6 +176,23 @@ final class GivesMoneyBack
         });
     }
 
+    /** @throws DomainException where the way it was paid with does not go back through the gateway, or the shop switched that off */
+    private function refuseByItsWay(PaymentAttempt $attempt, GatewayDescription $gateway): void
+    {
+        $way = $attempt->chosenWay();
+        if ($gateway->isAmong(way: $way, ways: $gateway->givesNothingBack)) {
+            throw new DomainException('money_paid_this_way_does_not_go_back_through_the_gateway');
+        }
+        if ($way !== null && !$this->ways->ofAttempt(attempt: $attempt)->givesBack(way: $way)) {
+            throw new DomainException('giving_back_is_switched_off_for_this_way_to_pay');
+        }
+    }
+
+    private function goesBackInParts(PaymentAttempt $attempt, GatewayDescription $gateway): bool
+    {
+        return $gateway->can(PaymentCapability::PARTIAL_REFUND) && !$gateway->isAmong(way: $attempt->chosenWay(), ways: $gateway->givesBackWhole);
+    }
+
     /** @param array<string, mixed> $more */
     private function reserve(RefundAsked $asked, RefundState $state, array $more, ?GatewayDescription $gateway = null): PaymentAttemptRefund
     {
@@ -155,7 +210,7 @@ final class GivesMoneyBack
                 !$attempt->state->isMoneyTaken() => 'only_money_that_was_collected_is_given_back',
                 !$amount->isPositive() => 'write_an_amount_above_zero',
                 $amount->isGreaterThan($left) => 'this_is_more_than_what_is_left_to_give_back',
-                $gateway !== null && !$gateway->can(PaymentCapability::PARTIAL_REFUND) && !$amount->isEqualTo($attempt->amount) => 'this_gateway_gives_back_the_whole_payment_only',
+                $gateway !== null && !$this->goesBackInParts(attempt: $attempt, gateway: $gateway) && !$amount->isEqualTo($attempt->amount) => 'this_gateway_gives_back_the_whole_payment_only',
                 default => null,
             };
             if ($why !== null) {

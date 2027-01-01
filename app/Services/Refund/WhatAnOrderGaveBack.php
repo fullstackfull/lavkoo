@@ -162,7 +162,7 @@ final class WhatAnOrderGaveBack
         return DB::table('payment_attempt_refunds')
             ->join('payment_attempts', 'payment_attempts.id', '=', 'payment_attempt_refunds.attempt_id')
             ->whereIn('payment_attempts.payment_request_id', $paymentIds)
-            ->where('payment_attempt_refunds.state', '!=', RefundState::REFUSED->value)
+            ->whereNotIn('payment_attempt_refunds.state', [RefundState::REFUSED->value, RefundState::CLAIMED->value])
             ->get([
                 'payment_attempts.payment_request_id as payment_id',
                 'payment_attempt_refunds.amount',

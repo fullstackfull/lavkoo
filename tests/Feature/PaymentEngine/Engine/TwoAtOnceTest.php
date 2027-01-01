@@ -45,6 +45,17 @@ final class TwoAtOnceTest extends PaymentEngineTestCase
         self::assertGreaterThanOrEqual(1, $sent->count());
     }
 
+    public function test_two_ways_for_one_order_opened_together_show_one_thing_to_pay_with(): void
+    {
+        $order = $this->anOrderOf('AE', null);
+        $attempts = [$this->anAttempt(order: $order), $this->anAttempt(order: $order)];
+
+        $this->atOnce('start_shown', array_map(static fn (Attempt $attempt): array => ['attempt' => $attempt->id], $attempts));
+
+        self::assertSame(1, PaymentAttempt::query()->whereNotNull('shown')->count());
+        self::assertSame(1, PaymentAttempt::query()->whereNotNull('sent_at')->count());
+    }
+
     public function test_news_of_one_payment_heard_four_times_at_once_is_carried_out_once(): void
     {
         $attempt = $this->aSentOne();
