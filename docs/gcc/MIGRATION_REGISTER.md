@@ -18,7 +18,7 @@ Boundary: the file date **`2026-11-07`**. The deployment baseline `698aa1e` cont
 | **data only** | 12 | writes or removes rows and changes no shape. A registration, or a purge of something that must not survive the deploy. |
 | **index on an existing table** | 12 | adds or drops an index or a unique key on a table that already holds rows. No column is added and no row is written. |
 
-**208 tables are new, and 8 of them are named by NO file under `tests/`**: `geo_numbers`, `geo_country_levels`, `oto_pickup_places`, `oto_quotes`, `oto_choice_rules`, `oto_goods_limits`, `oto_returns`, `oto_return_units`. A table nothing names is a table nothing verifies.
+**208 tables are new, and 6 of them are named by NO file under `tests/`**: `oto_pickup_places`, `oto_quotes`, `oto_choice_rules`, `oto_goods_limits`, `oto_returns`, `oto_return_units`. A table nothing names is a table nothing verifies.
 
 ## New table — and why no existing table suffices
 
@@ -264,7 +264,7 @@ Boundary: the file date **`2026-11-07`**. The deployment baseline `698aa1e` cont
 | `2027_06_01_100100_say_how_a_cart_reminder_went_and_in_which_money.php` | `abandoned_cart_reminders` | `channel`, `currency` | 2 columns added; 1 nullable; 1 with a default; re-run is a no-op | drops the columns it added | 884 test files, e.g. `tests/Unit/Deploy/LeakGuardTest.php` |
 | `2027_06_01_100200_let_a_customer_name_the_address_offered_first.php` | `shipping_addresses` | `is_default` | 1 column added; 1 with a default; re-run is a no-op | drops the columns it added | 44 test files, e.g. `tests/Feature/SellerV3/AnswerShapesTest.php` |
 | `2027_06_01_100500_keep_the_part_a_product_was_taken_from.php` | `carts`, `order_details` | `came_from` | 1 column added; 2 nullable; re-run is a no-op | drops the columns it added — came_from | 2 test files, e.g. `tests/Feature/Analytics/AProductIsFollowedFromItsPartTest.php` |
-| `2027_09_01_100300_say_as_what_a_town_is_offered.php` | `geo_places` | `offered_as_id` | 1 column added; 1 nullable; re-run is a no-op | drops the columns it added — offered_as_id | 0 test files, e.g. `` |
+| `2027_09_01_100300_say_as_what_a_town_is_offered.php` | `geo_places` | `offered_as_id` | 1 column added; 1 nullable; re-run is a no-op | drops the columns it added — offered_as_id | 1 test files, e.g. `tests/Feature/Geography/Directory/WorkOnTheDirectoryTest.php` |
 | `2027_09_03_100100_add_the_place_of_a_warehouse.php` | `warehouses` | `country_code`, `region_id`, `city_id` | 3 columns added; 2 nullable; re-run is a no-op | drops the columns it added | 180 test files, e.g. `tests/Feature/Address/TorodPiiTest.php` |
 | `2027_09_03_100200_keep_the_place_of_the_directory_in_an_address.php` | `shipping_addresses`, `warehouses` | `geo_place_id` | 1 column added; 2 nullable; re-run is a no-op | drops the columns it added — geo_place_id | 1 test files, e.g. `tests/Feature/Geography/Address/APlaceOfTheDirectoryIsWrittenInAnAddressTest.php` |
 | `2027_09_05_100200_keep_what_the_owner_decides_for_a_desk.php` | `carrier_desks` | `goods_belong_to`, `tax_in_charges`, `storage_bills_by` | 3 columns added; 1 nullable; re-run is a no-op | drops the columns it added | 2 test files, e.g. `tests/Feature/Fulfillment/Oto/TheDeskOfACarrierHasItsPagesTest.php` |
