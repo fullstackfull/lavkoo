@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeShippingToStaffCountries;
 use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\Shipping\CrossBorderRouteRateBook;
+use App\Services\Shipping\DestinationsOutsideMarkets;
 use App\Services\Shipping\RouteRateNotRecorded;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontResolver;
@@ -51,7 +52,7 @@ class CrossBorderRouteRateController extends Controller
             'ready' => $this->book->available(),
             'charging' => $this->book->chargesAnything(),
             'sources' => $sources,
-            'destinations' => $resolver->countriesServed(),
+            'destinations' => DestinationsOutsideMarkets::named(),
             // What the figures of a route are typed in, by the market it arrives in, so the form can say it rather than ask for it. Every market has one here, those an
             // employee may not price from as well: they may still price a route INTO them.
             'money' => collect($resolver->countriesServed())
@@ -60,6 +61,7 @@ class CrossBorderRouteRateController extends Controller
                     'decimals' => $this->book->decimalsOf($destination),
                 ]])
                 ->all(),
+            'namesOtherCountries' => DestinationsOutsideMarkets::isOn(),
             'rates' => $this->book->recorded(),
             'figures' => CrossBorderRouteRateBook::FIGURES,
             'openEnded' => CrossBorderRouteRateBook::OPEN_ENDED,

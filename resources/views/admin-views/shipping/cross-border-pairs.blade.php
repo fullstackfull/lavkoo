@@ -103,6 +103,13 @@
                             @foreach ($destinations as $destination)
                                 <option value="{{ $destination }}" @selected($destination === collect($destinations)->first(fn (string $other): bool => $other !== ($sources[0] ?? null)))>{{ $nameOf($destination) }}</option>
                             @endforeach
+                            @if ($countriesToOpen !== [])
+                                <optgroup label="{{ translate('countries_without_a_shop_of_ours') }}">
+                                    @foreach ($countriesToOpen as $country => $name)
+                                        <option value="{{ $country }}">{{ $name }}</option>
+                                    @endforeach
+                                </optgroup>
+                            @endif
                         </select>
                     </x-k.field>
                 </div>

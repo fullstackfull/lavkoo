@@ -68,7 +68,7 @@
             "admin.orders.update-deliver-info"
         ],
         "tables": 2,
-        "fields": 39,
+        "fields": 44,
         "uploads": 1,
         "old look": 0,
         "state": "composed",

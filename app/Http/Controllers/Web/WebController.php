@@ -114,7 +114,7 @@ class WebController extends Controller
     {
         $addressId = session('address_id');
 
-        return $addressId === null ? null : ShippingAddress::query()->whereKey($addressId)->first(['country', 'city_id']);
+        return $addressId === null ? null : ShippingAddress::query()->whereKey($addressId)->first(['country', 'city_id', 'city', 'state']);
     }
 
     /**
@@ -125,19 +125,16 @@ class WebController extends Controller
      */
     private function crossBorderRefusal(Request $request): ?string
     {
-        if (!ShippingEligibility::isOn()) {
+        if (!ShippingEligibility::isAsked()) {
             return null;
         }
 
-        $address = $this->destinationOfThisCheckout();
-
-        $decision = app(ShippingEligibility::class)->decide(
-            CartManager::get_cart_group_ids(request: $request, type: 'checked'),
-            $address?->country,
-            $address?->city_id,
+        $refusal = app(ShippingEligibility::class)->refusalBeforePayment(
+            cartGroupIds: CartManager::get_cart_group_ids(request: $request, type: 'checked'),
+            address: $this->destinationOfThisCheckout(),
         );
 
-        return $decision->allowed ? null : translate($decision->reasons[0]);
+        return $refusal === null ? null : translate($refusal);
     }
 
     /**
