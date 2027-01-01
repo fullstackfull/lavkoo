@@ -9,18 +9,18 @@ use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Documents\Data\PaidOrder;
 use App\Services\Odoo\Documents\DocumentWaits;
+use App\Services\Odoo\Documents\Choices\DocumentChoices;
 use App\Services\Odoo\Documents\Invoicing\PaidOrderReader;
 
 /** The orders whose documents are made from here. A sale of a marketplace belongs to the channels, and a ticket to the session of its till. */
 class OrdersOfAScope
 {
-    public const SOLD_BY_THE_COMPANY = 'principal';
-
     public const BY_THE_SESSION = 'session';
 
     public function __construct(
         private readonly PaidOrderReader $orders,
         private readonly PolicyBook $policies,
+        private readonly DocumentChoices $choices,
     ) {
     }
 
@@ -54,10 +54,7 @@ class OrdersOfAScope
         if ($scope->legalEntityId !== null && $order->legalEntityId !== $scope->legalEntityId) {
             throw new DocumentWaits(reason: DocumentWaits::COMPANY_IS_ANOTHER);
         }
-        if ($order->isOfASeller && $this->policies->setting($scope, OdooDomain::Invoicing, 'seller_sales') !== self::SOLD_BY_THE_COMPANY) {
-            throw new DocumentWaits(reason: DocumentWaits::SELLER_POLICY_NOT_SET);
-        }
 
-        return $order;
+        return $order->isOfASeller && $this->choices->ofSeller(scope: $scope, sellerId: $order->sellerId) === DocumentChoices::AGENT ? $order->soldForTheSeller() : $order;
     }
 }

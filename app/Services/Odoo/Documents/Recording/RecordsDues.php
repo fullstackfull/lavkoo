@@ -43,6 +43,7 @@ class RecordsDues
             return;
         }
         $this->commissions(since: $moment);
+        $this->earnings(since: $moment);
         $this->statements(since: $moment);
         $this->payouts(since: $moment);
         $this->topUps(since: $moment);
@@ -55,6 +56,18 @@ class RecordsDues
         }
         DB::table(CommissionInvoice::TABLE)->where('allocated_at', '>=', $since)->select(['id', 'settlement_id', 'legal_entity_id'])->lazyById(self::AT_ONCE)->each(
             fn (object $paper) => $this->note(name: self::SETTLED, of: new LocalRef(type: DuesOfTheShop::COMMISSION_INVOICE, id: (string) $paper->settlement_id), legalEntityId: $paper->legal_entity_id),
+        );
+    }
+
+    private function earnings(CarbonInterface $since): void
+    {
+        if (!Schema::hasTable('vendor_settlements')) {
+            return;
+        }
+        DB::table('vendor_settlements')->where('updated_at', '>=', $since)->whereNotNull('approved_at')->where('seller_is', 'seller')->select(['id', 'status', 'legal_entity_id'])->lazyById(self::AT_ONCE)->each(
+            fn (object $settlement) => $this->note(
+                name: self::SETTLED, of: new LocalRef(type: DuesOfTheShop::SELLER_EARNING, id: (string) $settlement->id, version: $settlement->status), legalEntityId: $settlement->legal_entity_id,
+            ),
         );
     }
 

@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\Accounting\OdooTaxReportController;
 use App\Http\Controllers\Admin\Accounting\OdooTaxRuleController;
 use App\Http\Controllers\Admin\Accounting\OdooTaxSourcesController;
 use App\Http\Controllers\Admin\Accounting\OdooTaxWhoController;
+use App\Http\Controllers\Admin\Odoo\Documents\DocumentChoiceController;
 use App\Http\Controllers\Admin\Odoo\Documents\OdooDocumentController;
 use App\Http\Controllers\Admin\Odoo\StockAndOrders\SaleSettingsController;
 use App\Http\Controllers\Admin\Odoo\StockAndOrders\SetAsideController;
@@ -378,6 +379,11 @@ final class StaffIntegrationRoutes
             'revise' => ['odoo_tax_rule.route:rule'],
             'tie' => ['odoo_tax_rule.route:rule'],
             'noLine' => ['odoo_tax_rule.route:rule'],
+        ],
+        DocumentChoiceController::class => [
+            'index' => ['list', 'odoo_scope.input:scope?'],
+            'save' => ['odoo_scope.input:scope'],
+            'names' => ['odoo_scope.route:scope'],
         ],
         // The centre of the shops and Odoo decides for the whole installation: a connection carries every market, a stop holds all of them, and a row of the trail names
         // none, so whoever is restricted to some countries does not reach it.
