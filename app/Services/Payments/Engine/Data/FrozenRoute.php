@@ -35,6 +35,7 @@ final readonly class FrozenRoute
         public ?string $orderCountry = null,
         public array $products = [],
         public ?string $ability = null,
+        public ?ChosenWay $way = null,
     ) {
     }
 }

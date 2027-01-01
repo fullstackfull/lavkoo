@@ -1016,9 +1016,17 @@ return [
             //                  (App\Services\Payments\Bnpl\BnplAdapters). Both write to one address of the platform, which takes a delivery only when the
             //                  payment it names is stamped with an account whose own secret vouches for it.
             //
+            //   the twelve after them  start a payment, check the signature of its return and ask what became of it with the credentials of the account it is
+            //                  stamped with, or with none (App\Services\Payments\Gateways\TakesTheAccountOfAPayment). None of them gives money back
+            //                  from here, so there is no such call to make. Held gateway by gateway by
+            //                  tests/Feature/PaymentEngine/Gateways/EveryGatewayIsCalledAsTheAccountOfItsPaymentTest.php.
+            //
             // Taking a gateway off this list sends the NEW payments of every market through its platform row again. A payment already stamped keeps being
             // verified and refunded through its own account; it is only the account's own notification address that stops answering.
-            'gateways' => ['paymob_accept', 'fatoorah', 'tabby', 'tamara'],
+            'gateways' => [
+                'paymob_accept', 'fatoorah', 'tabby', 'tamara',
+                'stripe', 'paypal', 'paystack', 'flutterwave', 'razor_pay', 'paytabs', 'ssl_commerz', 'bkash', 'paytm', 'liqpay', 'mercadopago', 'senang_pay',
+            ],
             // A customer's return from a gateway proves nothing by itself. Off by default: the return is read exactly as it is today. When it is on, a
             // return settles only after the server has confirmed the payment with the gateway itself, and a return it cannot confirm settles nothing.
             'confirm_returns' => filter_var(env('GCC_PAYMENT_CONFIRM_RETURNS', false), FILTER_VALIDATE_BOOLEAN),

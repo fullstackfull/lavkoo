@@ -24,6 +24,7 @@
       "phone": { "country_code": "20", "national_length": 10, "trunk_zero": true, "pattern": "/^(?:10\\d{8}|11\\d{8}|12\\d{8}|15\\d{8})$/" },
       "postal_code_pattern": "/^\\d{7}$/",
       "address_places": "from_the_list",
+      "customer_email": "always",
       "places": { "regions": "places/eg-regions.json", "cities": "places/eg-cities.json" },
       "notes": [
         { "en": "The clock moves in summer. Offers end by the clock of Cairo.", "sa": "تتغير الساعة في الصيف، وتنتهي العروض بتوقيت القاهرة." },
@@ -35,6 +36,7 @@
       "country": "SY",
       "path": "sy",
       "currency": "SYP",
+      "currency_has_two_units": true,
       "decimals": 2,
       "name": "Syria",
       "names": { "en": "Syria", "sa": "سوريا" },
@@ -46,7 +48,7 @@
       "address_places": "from_the_list",
       "places": { "regions": "places/sy-regions.json", "cities": "places/sy-cities.json" },
       "notes": [
-        { "en": "Since January 2026 a new pound is worth 100 old ones, and its code is still SYP. Write every price, shipping cost and limit in new pounds, and ask each courier and payment provider which of the two it counts in.", "sa": "منذ يناير 2026 تساوي الليرة الجديدة 100 ليرة قديمة، ورمزها ما زال SYP. اكتب كل سعر وتكلفة شحن وحد بالليرة الجديدة، واسأل كل شركة شحن ودفع بأي الليرتين تحسب." },
+        { "en": "Since January 2026 a new pound is worth 100 old ones, and its code is still SYP. The step of the money asks which of the two the prices are in and which one each courier and payment provider counts in. Nothing is sold until all say the same, and nothing is converted.", "sa": "منذ يناير 2026 تساوي الليرة الجديدة 100 ليرة قديمة، ورمزها ما زال SYP. تسأل خطوة العملة بأي الليرتين تُكتب الأسعار وبأيهما تحسب كل شركة شحن ودفع. لا يبدأ البيع حتى يتفق الجميع، ولا يُحوَّل أي مبلغ تلقائيًا." },
         { "en": "Syria has no postal code in use, so an address is not asked for one.", "sa": "لا يوجد رمز بريدي مستعمل في سوريا، فلا يُطلب في العنوان." }
       ]
     }

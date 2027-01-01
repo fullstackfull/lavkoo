@@ -45,7 +45,7 @@ final class WhatACustomerIsToldWhenAPaymentDoesNotStartTest extends PaymentEngin
         PaymentAccountAssignment::query()->update(['channels' => json_encode(['ios'])]);
         $answer = $this->dueOf($order);
         self::assertSame(
-            [false, null, PaymentWayNotOfferedException::CODE],
+            [false, null, 'payment-method'],
             [$answer['status'], $answer['redirect_link'], $answer['refusal']],
             'Without a name the app is answered 401, and signs its customer out.',
         );
@@ -64,7 +64,7 @@ final class WhatACustomerIsToldWhenAPaymentDoesNotStartTest extends PaymentEngin
 
         $answer = $this->dueOf($order);
 
-        self::assertSame([false, PaymentIsStillDecidedException::CODE], [$answer['status'], $answer['refusal']]);
+        self::assertSame([false, 'payment-open'], [$answer['status'], $answer['refusal']]);
         self::assertSame(1, DB::table('payment_requests')->count());
     }
 
@@ -76,7 +76,7 @@ final class WhatACustomerIsToldWhenAPaymentDoesNotStartTest extends PaymentEngin
         self::assertSame($account->id, PaymentAttempt::query()->sole()->account_id);
 
         PaymentAccountAssignment::query()->update(['channels' => json_encode(['ios'])]);
-        $this->topUp(['payment_request_from' => 'web'])->assertRedirect()->assertSessionHas('error');
+        $this->topUp(['payment_request_from' => 'web'])->assertRedirect()->assertSessionHas('toastr::messages');
         self::assertSame(1, PaymentAttempt::query()->count());
     }
 

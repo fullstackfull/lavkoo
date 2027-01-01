@@ -35,6 +35,7 @@ final readonly class PaymentContext
         public ?int $order = null,
         public ?string $site = null,
         public ?string $displayCurrency = null,
+        public ?ChosenWay $way = null,
     ) {
     }
 
