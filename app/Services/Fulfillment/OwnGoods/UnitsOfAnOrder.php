@@ -10,7 +10,6 @@ use App\Models\OtoParcelUnit;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
 use App\Services\Fulfillment\Contracts\TellsTheUnitsOfAParcel;
-use App\Services\Fulfillment\Providers\Entrusted\EntrustedHolds;
 use App\Services\Fulfillment\Providers\Oto\OtoAccounts;
 use App\Services\Fulfillment\Providers\Oto\OtoSchema;
 use App\Services\Fulfillment\Support\ProviderCurrency;
@@ -38,7 +37,7 @@ class UnitsOfAnOrder implements TellsTheUnitsOfAParcel
     public function linesOf(Order $order): Collection
     {
         $elsewhere = ProviderFulfillmentItem::where('order_id', $order->id)->where('provider', '!=', ProviderFulfillmentItem::SOURCE_IN_HOUSE)->pluck('order_detail_id')->all();
-        $taken = $this->everywhere((int) $order->id)->groupBy('order_detail_id')->map(static fn (Collection $units): int => (int) $units->sum('quantity'));
+        $taken = $this->inParcels((int) $order->id)->groupBy('order_detail_id')->map(static fn (Collection $units): int => (int) $units->sum('quantity'));
         $currency = $this->currency->forOrder($order);
 
         return DB::table('order_details')->where('order_id', $order->id)->whereNotIn('id', $elsewhere)->orderBy('id')->get()
@@ -74,18 +73,6 @@ class UnitsOfAnOrder implements TellsTheUnitsOfAParcel
     public function inParcels(int $orderId): Collection
     {
         return $this->throughOto($orderId)->toBase()->concat($this->throughOthers($orderId));
-    }
-
-    /** What is in a parcel of a book that is not read by {@see inParcels}: a unit has one parcel, whichever way it travels. */
-    public function heldElsewhere(int $orderId): Collection
-    {
-        return EntrustedHolds::of($orderId)->toBase();
-    }
-
-    /** Every unit that is in a parcel, here or there. */
-    public function everywhere(int $orderId): Collection
-    {
-        return $this->inParcels($orderId)->toBase()->concat($this->heldElsewhere($orderId));
     }
 
     /** @return Collection<int, OtoParcelUnit|CarrierParcelUnit> */

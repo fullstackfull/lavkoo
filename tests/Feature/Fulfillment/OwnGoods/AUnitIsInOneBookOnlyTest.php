@@ -34,7 +34,7 @@ class AUnitIsInOneBookOnlyTest extends OwnGoodsTestCase
     {
         $order = $this->orderOf([1 => [1, 600.0], 2 => [1, 400.0]], overrides: $this->partPaid());
         $held = $this->heldByAramex($order, product: 1, worth: 600, cash: 420);
-        $swift = $this->carrierAccount();
+        $swift = $this->runningAccount();
 
         $this->assertNotDone(fn () => $this->direct($order, $swift, [1 => 1]));
         $this->assertNotDone(fn () => $this->direct($order, $swift, [2 => 1]));
@@ -51,7 +51,7 @@ class AUnitIsInOneBookOnlyTest extends OwnGoodsTestCase
     public function test_what_another_company_holds_is_not_free_for_aramex(): void
     {
         $order = $this->orderOf([1 => [2, 100.0]]);
-        $this->direct($order, $this->carrierAccount(), [1 => 1]);
+        $this->direct($order, $this->runningAccount(), [1 => 1]);
 
         $this->assertSame(1, app(config('fulfillment.providers.aramex.units_of_own_goods'))->linesOf($order)->first()->left);
     }

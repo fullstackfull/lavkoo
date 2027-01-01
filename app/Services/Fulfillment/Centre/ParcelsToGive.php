@@ -7,6 +7,7 @@ use App\Models\OrderDetail;
 use App\Models\WhoShipsDecision;
 use App\Services\Fulfillment\Decision\Data\WhoShips;
 use App\Services\Fulfillment\Decision\KeptDecisions;
+use App\Services\Fulfillment\Decision\Parcels\PlaceOfGoods;
 use App\Services\Fulfillment\Decision\Parcels\WhoShipsAnOrder;
 use Illuminate\Support\Collection;
 
@@ -33,6 +34,7 @@ final readonly class ParcelsToGive
             'parcel' => $row->parcel,
             'answer' => WhoShips::fromArray($row->decision),
             'goods' => array_map(static fn (array $line): array => ['name' => $names[$line['line']] ?? '', 'units' => $line['units']], $row->goods['lines'] ?? []),
+            'whyThisWarehouse' => PlaceOfGoods::fromArray($row->goods['place'] ?? [])->why,
             'by' => $row->choice === null ? null : ($people[$row->chosen_by] ?? translate('nobody_by_name')),
             'chosen' => $row->choice === null ? '' : $row->choice['account'] . '|' . $row->choice['service'],
             'isBooked' => KeptDecisions::isBooked($row),

@@ -10,6 +10,7 @@ use App\Services\Fulfillment\Centre\LogisticsRights;
 use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 use App\Services\Fulfillment\Decision\Rules\OwnersRules;
+use App\Services\Fulfillment\Decision\Rules\RuleInWords;
 use App\Services\Settings\TablesOfTheShop;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -161,6 +162,17 @@ class TheRulesOfShippingTest extends WhoShipsTestCase
         $this->assertSame([], $this->bosta->asked ?? []);
     }
 
+    public function test_a_return_that_no_rule_names_goes_back_with_the_company_that_delivered_it(): void
+    {
+        app(WhatAnAccountMayDo::class)->giveRole($this->cairo, CarrierRole::DeliveryInside, true);
+        $this->keep($this->typed());
+        $this->post($this->rules('.force'));
+        $asked = ['job' => 'bring_back', 'market' => 'EG', 'from' => 'EG', 'to' => 'EG'];
+
+        $this->try($asked)->assertOk()->assertSee(translate('it_is_not_known_who_brought_this_parcel'));
+        $this->try(['brought_by' => $this->cairo->key() . '|'] + $asked)->assertOk()->assertDontSee(translate('it_is_not_known_who_brought_this_parcel'));
+    }
+
     public function test_before_the_tables_are_there_the_pages_say_so(): void
     {
         Schema::drop('who_ships_drafts');
@@ -177,6 +189,16 @@ class TheRulesOfShippingTest extends WhoShipsTestCase
         $this->assertContains(['id' => $this->cairo->key(), 'name' => 'Bosta Cairo'], $find('held_by', 'cairo'));
         $this->assertSame([], $find('customer', 'a name'));
         $this->getJson(route('admin.fulfillment-providers.who-ships.rules.choices', ['fact' => 'nothing']))->assertNotFound();
+    }
+
+    public function test_what_the_shop_does_not_record_is_shown_and_cannot_be_asked_for(): void
+    {
+        $page = $this->get(route('admin.fulfillment-providers.who-ships.rules.edit', 0))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/data-k-adds="branch"[^>]*disabled/', $page);
+        $this->assertDoesNotMatchRegularExpression('/data-k-adds="longest_side"[^>]*disabled/', $page);
+        $this->assertStringContainsString(translate('the_shop_does_not_record_this_yet'), $page);
+        $this->get(route('admin.fulfillment-providers.who-ships.rules'))->assertOk()->assertSee(RuleInWords::ofReturnsWithoutARule());
     }
 
     /** @param array<string, mixed> $typed */

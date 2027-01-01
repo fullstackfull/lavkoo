@@ -47,7 +47,7 @@ abstract class OwnGoodsTestCase extends OtoTestCase
     }
 
     /** @param array<string, mixed> $settings */
-    protected function carrierAccount(string $carrier = self::SWIFT, array $settings = [], ?string $country = null, array $switches = ['makes_parcels']): ProviderConfig
+    protected function runningAccount(string $carrier = self::SWIFT, array $settings = [], ?string $country = null, array $switches = ['makes_parcels']): ProviderConfig
     {
         $identity = ConfiguredProvider::fromConfig($carrier);
         $connections = app(ProviderConnectionManager::class);

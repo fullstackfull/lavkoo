@@ -4,6 +4,7 @@ namespace App\Services\Fulfillment\Providers\Entrusted;
 
 use App\Enums\Fulfillment\CarrierOperation;
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Enums\Fulfillment\StateOfAnAsk;
 use App\Models\EntrustedErrand;
 use App\Models\EntrustedParcel;
 use App\Models\ProviderFulfillment;
@@ -96,7 +97,7 @@ class EntrustedSweep
 
     private function followErrands(): int
     {
-        return EntrustedErrand::whereIn('state', [EntrustedErrand::ASKED, EntrustedErrand::MADE])->where('updated_at', '<', now()->subMinutes(self::MINUTES_BETWEEN))
+        return EntrustedErrand::with('step')->whereHas('step', static fn ($step) => $step->where('state', '!=', StateOfAnAsk::Refused->value))->where('updated_at', '<', now()->subMinutes(self::MINUTES_BETWEEN))
             ->where(static fn ($open) => $open->whereNull('status')->orWhereNotIn('status', [FulfillmentStatus::Delivered->value, FulfillmentStatus::Returned->value, FulfillmentStatus::Cancelled->value]))
             ->orderBy('updated_at')->limit(self::AT_ONCE)->get()->each(function (EntrustedErrand $errand): void {
                 try {

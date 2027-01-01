@@ -6,6 +6,7 @@ use App\Enums\Fulfillment\HoldReason;
 use App\Enums\Fulfillment\PaymentMode;
 use App\Models\Order;
 use App\Models\CarrierParcel;
+use App\Models\CarrierParcelStep;
 use App\Models\OtoParcel;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
@@ -50,7 +51,7 @@ class MoneyOfOwnGoods implements CarriesOwnGoods
     public function ofPlan(Order $order, Collection $lines, array $units, ProviderConfig $account): MoneyAssessment
     {
         $whole = $this->whole($order, $lines, $account);
-        $taken = $this->units->everywhere((int) $order->id)->groupBy('order_detail_id');
+        $taken = $this->units->inParcels((int) $order->id)->groupBy('order_detail_id');
         $worth = 0.0;
         $after = collect();
         foreach ($lines as $line) {
@@ -131,15 +132,14 @@ class MoneyOfOwnGoods implements CarriesOwnGoods
         $parcels = ProviderFulfillment::whereIn('id', $inParcels->keys())->orderBy('id')->get(['id', 'status', $column]);
         [$waiting, $left] = $parcels->partition(static fn (ProviderFulfillment $one): bool => $one->id === $shipment?->id || $one->status->isCancellableLocally());
 
-        // What travels another way keeps its figure too, whether it has left or not: two carriers never collect the same cash.
-        $elsewhere = $this->units->heldElsewhere((int) $order->id);
-        $takenElsewhere = $elsewhere->isEmpty() ? 0.0 : (float) ProviderFulfillment::whereIn('id', $elsewhere->pluck('provider_fulfillment_id')->unique())->sum($column);
-        $pool = max(0.0, round($whole - (float) $left->sum($column) - $takenElsewhere, $decimals));
+        // Cash a company was asked to go for without goods is asked for already: no later parcel collects it again.
+        $wentFor = $column === 'cod_amount' ? CarrierParcelStep::cashAskedFor((int) $order->id) : 0.0;
+        $pool = max(0.0, round($whole - (float) $left->sum($column) - $wentFor, $decimals));
         $worth = $waiting->mapWithKeys(static fn (ProviderFulfillment $one): array => [$one->id => (float) $inParcels[$one->id]->sum('line_total')]);
         if ($shipment === null) {
             $worth[0] = $planned;
         }
-        $everything = (float) $lines->sum('total') - (float) $elsewhere->sum('line_total') - (float) $left->sum(static fn (ProviderFulfillment $one): float => (float) $inParcels[$one->id]->sum('line_total'));
+        $everything = (float) $lines->sum('total') - (float) $left->sum(static fn (ProviderFulfillment $one): float => (float) $inParcels[$one->id]->sum('line_total'));
         $isComplete = $lines->every(static fn (object $line): bool => $line->left <= 0);
 
         $given = 0.0;

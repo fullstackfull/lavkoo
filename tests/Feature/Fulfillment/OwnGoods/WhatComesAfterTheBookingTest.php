@@ -2,13 +2,19 @@
 
 namespace Tests\Feature\Fulfillment\OwnGoods;
 
+use App\Enums\Fulfillment\CarrierOperation;
+use App\Enums\Fulfillment\CarrierRole;
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Enums\Fulfillment\OperationMode;
 use App\Enums\Fulfillment\StateOfAnAsk;
 use App\Enums\Fulfillment\StepOfAParcel;
 use App\Models\CarrierParcelStep;
 use App\Models\CarrierReturnedUnit;
 use App\Models\ProviderFulfillment;
 use App\Models\ReturnShipment;
+use App\Models\WhoShipsReturn;
+use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
+use App\Services\Fulfillment\Depots\NotDone;
 use App\Services\Fulfillment\OwnGoods\GoodsComingBack;
 use App\Services\Fulfillment\OwnGoods\StepsOfAParcel;
 use App\Services\Fulfillment\ShipmentTracker;
@@ -16,11 +22,16 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsReturnDumpTables;
+use Tests\Support\Fulfillment\AsksWhoShips;
+use Tests\Support\Fulfillment\OpensCarrierAccounts;
+use Tests\Support\Fulfillment\SimulatedConnector;
 
 /** Each thing asked of a company after the booking is asked once, and goods that came back wait until somebody has looked at them. */
 class WhatComesAfterTheBookingTest extends OwnGoodsTestCase
 {
+    use AsksWhoShips;
     use BuildsReturnDumpTables;
+    use OpensCarrierAccounts;
 
     protected function setUp(): void
     {
@@ -122,6 +133,48 @@ class WhatComesAfterTheBookingTest extends OwnGoodsTestCase
         $this->assertSame([FulfillmentStatus::Returned, 'WORD_OF_returned'], [$parcel->refresh()->status, $parcel->provider_status]);
     }
 
+    public function test_the_owners_rules_are_asked_who_goes_for_goods_that_come_back(): void
+    {
+        (require database_path('migrations/2026_12_29_100000_create_audit_logs_and_name_the_market_each_line_concerns.php'))->up();
+        $this->carrierAccountTables();
+        foreach (['700007_create_warehouses_table', '700008_create_warehouse_stock_table'] as $table) {
+            Schema::hasTable(substr($table, 14, -6)) || (require database_path("installation-tables/2026_08_09_{$table}.php"))->up();
+        }
+        Schema::hasColumn('warehouses', 'country_code') || (require database_path('migrations/2027_09_03_100100_add_the_place_of_a_warehouse.php'))->up();
+        DB::table('warehouses')->insert(['id' => 1, 'name' => 'Riyadh', 'country_code' => 'SA', 'is_default' => true]);
+        $parcel = $this->delivered(units: 3);
+        $line = $this->lineOf($parcel);
+        $this->steps()->ask($parcel, StepOfAParcel::BringBack, 'form-0', units: [$line => 1]);
+        $this->assertSame(0, WhoShipsReturn::count(), 'while the rules are off nothing is asked or kept');
+
+        config(['address_coverage.carriers.bosta.needs' => 'country']);
+        SimulatedConnector::as('bosta', country: 'SA');
+        $other = $this->carrierAccount('bosta', 'Another', branch: 'SA');
+        $this->opensRoad($other, 'SA', 'SA');
+        app(WhatAnAccountMayDo::class)->giveRole($other, CarrierRole::Returning, isGiven: true);
+        app(WhatAnAccountMayDo::class)->setMode($other, CarrierOperation::BookReturn, OperationMode::ByItself);
+        $this->rulesAreOn();
+        $asked = count($this->swift->stepsAsked);
+
+        $this->rules([$this->bans('Not back', [self::SWIFT], more: ['jobs' => ['bring_back']])]);
+        $this->assertNotDone(fn () => $this->steps()->ask($parcel, StepOfAParcel::BringBack, 'form-1', units: [$line => 1], by: 1));
+        $this->rules([$this->gives('Returns', [$other], more: ['jobs' => ['bring_back']])]);
+        try {
+            $this->steps()->ask($parcel, StepOfAParcel::BringBack, 'form-1', units: [$line => 1], by: 1);
+            $this->fail('a company that never had the parcel was asked to bring it back');
+        } catch (NotDone $waits) {
+            $this->assertStringContainsString('Another', $waits->getMessage());
+        }
+        $this->assertSame([$asked, null], [count($this->swift->stepsAsked), WhoShipsReturn::sole()->asked_at]);
+
+        $this->rules([]);
+        $this->assertSame(StateOfAnAsk::Done, $this->steps()->ask($parcel, StepOfAParcel::BringBack, 'form-1', units: [$line => 1], by: 1)->state);
+        $this->assertNotNull(WhoShipsReturn::sole()->asked_at);
+        $this->steps()->ask($parcel, StepOfAParcel::BringBack, 'form-1', units: [$line => 1], by: 1);
+        $this->steps()->ask($parcel, StepOfAParcel::BringBack, 'form-2', by: 1);
+        $this->assertSame(2, WhoShipsReturn::count(), 'the next ask is another decision');
+    }
+
     private function steps(): StepsOfAParcel
     {
         return app(StepsOfAParcel::class);
@@ -129,7 +182,7 @@ class WhatComesAfterTheBookingTest extends OwnGoodsTestCase
 
     private function booked(int $units = 2, array $switches = ['makes_parcels', 'asks_steps']): ProviderFulfillment
     {
-        return $this->release($this->direct($this->orderOf([1 => [$units, 80.0]]), $this->carrierAccount(switches: $switches)));
+        return $this->release($this->direct($this->orderOf([1 => [$units, 80.0]]), $this->runningAccount(switches: $switches)));
     }
 
     private function delivered(int $units): ProviderFulfillment

@@ -86,7 +86,7 @@ class TheReportByCompanyTest extends OwnGoodsTestCase
     {
         $order = $this->order();
         DB::table('orders')->where('id', $order->id)->update($this->partPaid());
-        $parcel = $this->release($this->direct($order->refresh(), $this->carrierAccount()));
+        $parcel = $this->release($this->direct($order->refresh(), $this->runningAccount()));
         $this->assertSame([], $this->report()->sole()->waiting);
 
         $parcel->forceFill(['delivered_at' => now(), 'status' => FulfillmentStatus::Delivered])->save();
@@ -138,7 +138,7 @@ class TheReportByCompanyTest extends OwnGoodsTestCase
     private function sent(string $carrier, array $with = [], ?CarbonInterface $promisedOn = null): ProviderFulfillment
     {
         $decision = new FrozenDecision(role: 'delivery_inside', price: '21.5', priceCurrency: 'SAR', promisedOn: $promisedOn);
-        $parcel = $this->release($this->direct($this->order(), $this->carrierAccount($carrier), decision: $decision));
+        $parcel = $this->release($this->direct($this->order(), $this->runningAccount($carrier), decision: $decision));
         $parcel->forceFill($with)->save();
 
         return $parcel;

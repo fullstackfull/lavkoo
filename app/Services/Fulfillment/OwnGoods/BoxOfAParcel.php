@@ -8,6 +8,7 @@ final readonly class BoxOfAParcel
     /**
      * @param float|null $customsValue in the money of the order
      * @param float|null $seenPrice the price the person looked at: a dearer one is not taken without them
+     * @param array<string, mixed> $wishes what only the company of the account asks of a parcel, by the names its planner gives
      */
     public function __construct(
         public ?float $weightKg = null,
@@ -17,6 +18,7 @@ final readonly class BoxOfAParcel
         public int $boxes = 1,
         public ?float $customsValue = null,
         public ?float $seenPrice = null,
+        public array $wishes = [],
     ) {
     }
 }

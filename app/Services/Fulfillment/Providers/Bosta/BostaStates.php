@@ -3,7 +3,7 @@
 namespace App\Services\Fulfillment\Providers\Bosta;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
-use App\Models\EntrustedErrand;
+use App\Enums\Fulfillment\StepOfAParcel;
 use App\Services\Fulfillment\Providers\Entrusted\CompanyAnswer;
 
 /**
@@ -55,15 +55,15 @@ final class BostaStates
     }
 
     /** An errand ends at the shop, and only its cash ends with the customer. */
-    public static function ofAnErrand(string $kind, string $word): ?FulfillmentStatus
+    public static function ofAnErrand(StepOfAParcel $kind, string $word): ?FulfillmentStatus
     {
         [$code] = self::read($word);
 
         return match (true) {
             in_array($code, [48, 49], true) => FulfillmentStatus::Cancelled,
             in_array($code, self::NEEDS_SOMEBODY, true) => FulfillmentStatus::NeedsAttention,
-            in_array($code, self::CAME_BACK, true) => $kind === EntrustedErrand::TAKE_BACK ? FulfillmentStatus::Returned : FulfillmentStatus::Delivered,
-            $code === 45 => $kind === EntrustedErrand::COLLECT_CASH ? FulfillmentStatus::Delivered : FulfillmentStatus::InTransit,
+            in_array($code, self::CAME_BACK, true) => $kind === StepOfAParcel::BringBack ? FulfillmentStatus::Returned : FulfillmentStatus::Delivered,
+            $code === 45 => $kind === StepOfAParcel::CollectCash ? FulfillmentStatus::Delivered : FulfillmentStatus::InTransit,
             $code === 47 => FulfillmentStatus::DeliveryFailed,
             in_array($code, [10, 11, 20, 40], true) => FulfillmentStatus::Processing,
             in_array($code, [21, 22, 23, 24, 25, 30, 41], true) => FulfillmentStatus::InTransit,

@@ -45,7 +45,7 @@ class ParcelsOfTheBook implements KnowsItsParcels
 
     public function parcelsComingBackAs(string $accountKey, array $names): array
     {
-        return !CarrierParcelSchema::ready() ? [] : CarrierParcelStep::whereIn('external_key', $names)->whereIn('kind', [StepOfAParcel::BringBack->value, StepOfAParcel::Exchange->value])
+        return !CarrierParcelSchema::ready() ? [] : CarrierParcelStep::whereIn('external_key', $names)->whereIn('kind', [StepOfAParcel::BringBack->value, StepOfAParcel::Exchange->value, StepOfAParcel::CollectCash->value])
             ->whereIn('provider_fulfillment_id', CarrierParcel::where('provider', $this->provider)->where('account_key', $accountKey)->select('provider_fulfillment_id'))
             ->pluck('provider_fulfillment_id')->map(intval(...))->unique()->values()->all();
     }

@@ -8,7 +8,7 @@ use App\Models\EntrustedParcel;
 use App\Models\EntrustedParcelUnit;
 use App\Models\EntrustedStock;
 use App\Services\Fulfillment\Support\ProviderConfig;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Query\JoinClause;
 
 /** What a company said stands in its warehouse. It is a reading with an hour on it: an old one promises nothing, and none of it is the stock the shop sells from. */
 class EntrustedStockBook
@@ -65,6 +65,8 @@ class EntrustedStockBook
     private function promisedSince(int $accountId, string $sku, mixed $readAt, ?int $except): int
     {
         return (int) EntrustedParcelUnit::query()
+            ->join('carrier_parcel_units', static fn (JoinClause $same) => $same
+                ->on('carrier_parcel_units.provider_fulfillment_id', '=', 'entrusted_parcel_units.provider_fulfillment_id')->on('carrier_parcel_units.order_detail_id', '=', 'entrusted_parcel_units.order_detail_id'))
             ->join('entrusted_parcels', 'entrusted_parcels.provider_fulfillment_id', '=', 'entrusted_parcel_units.provider_fulfillment_id')
             ->join('provider_fulfillments', 'provider_fulfillments.id', '=', 'entrusted_parcels.provider_fulfillment_id')
             ->where('entrusted_parcels.carrier_account_id', $accountId)->where('entrusted_parcel_units.company_sku', $sku)
@@ -74,6 +76,6 @@ class EntrustedStockBook
                 // Of two that both wait the one made first goes first: counted against each other, neither would ever go.
                 ->orWhere(static fn ($waiting) => $waiting->where('entrusted_parcels.state', EntrustedParcel::NONE)->when($except !== null, static fn ($earlier) => $earlier->where('entrusted_parcels.provider_fulfillment_id', '<', $except)))
                 ->orWhere(static fn ($made) => $made->where('entrusted_parcels.state', EntrustedParcel::MADE)->where('provider_fulfillments.submitted_at', '>=', $readAt)))
-            ->sum(DB::raw('entrusted_parcel_units.quantity'));
+            ->sum('carrier_parcel_units.quantity');
     }
 }
