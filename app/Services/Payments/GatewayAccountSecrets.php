@@ -6,6 +6,7 @@ use App\Models\PaymentGatewayAccount;
 use App\Services\MyFatoorah\GatewayConfigRepository;
 use App\Services\Payments\Bnpl\Providers\TabbyProvider;
 use App\Services\Payments\Bnpl\Providers\TamaraProvider;
+use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 
@@ -78,7 +79,7 @@ final class GatewayAccountSecrets
      */
     public function read(PaymentGatewayAccount $account, string $name): ?string
     {
-        if (!in_array($name, self::NAMES, true)) {
+        if (!in_array($name, $this->namesOf(account: $account), true)) {
             return null;
         }
 
@@ -110,7 +111,7 @@ final class GatewayAccountSecrets
     {
         $held = [];
 
-        foreach (self::NAMES as $name) {
+        foreach ($this->namesOf(account: $account) as $name) {
             if ($this->has(account: $account, name: $name)) {
                 $held[] = $name;
             }
@@ -163,9 +164,10 @@ final class GatewayAccountSecrets
     public function put(PaymentGatewayAccount $account, array $secrets, array $clear = []): void
     {
         $blob = $this->blob(account: $account);
+        $names = $this->namesOf(account: $account);
 
         foreach ($secrets as $name => $value) {
-            if (in_array($name, self::NAMES, true) && is_string($value) && trim($value) !== '') {
+            if (in_array($name, $names, true) && is_string($value) && trim($value) !== '') {
                 $blob[$name] = Crypt::encryptString(trim($value));
             }
         }
@@ -189,6 +191,22 @@ final class GatewayAccountSecrets
         }
 
         $account->save();
+    }
+
+    /**
+     * The names an account may hold: those above, and for one that assignments govern also the fields its gateway describes
+     * (App\Services\Payments\Engine\Data\GatewayDescription).
+     *
+     * @return list<string>
+     */
+    public function namesOf(PaymentGatewayAccount $account): array
+    {
+        if (!$account->isGovernedByAssignments()) {
+            return self::NAMES;
+        }
+        $described = array_column(app(PaymentConnectors::class)->describe((string) $account->gateway)?->fields ?? [], 'name');
+
+        return array_values(array_diff(array_unique([...self::NAMES, ...$described]), [self::WEBHOOK_SECRET]));
     }
 
     /** @return array<string, string> ciphertext by name, the webhook secret's included */

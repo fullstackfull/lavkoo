@@ -5,6 +5,8 @@ namespace Tests\Feature\PaymentEngine\Doors;
 use App\Enums\Payments\GatewayStanding;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
+use App\Models\PaymentGatewayMove;
+use App\Models\PaymentGatewayOffer;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
@@ -26,9 +28,6 @@ final class MadeUpEngine implements PaymentAttempts, PaymentConnectors, RoutesPa
     /** @var array<string, list<RoutingOffer>> what is offered, by market */
     public array $offers = [];
 
-    /** @var array<string, list<string>> the gateways that are chosen the new way, by market */
-    public array $governed = [];
-
     /** @var list<PaymentContext> */
     public array $asked = [];
 
@@ -47,7 +46,7 @@ final class MadeUpEngine implements PaymentAttempts, PaymentConnectors, RoutesPa
         return $this;
     }
 
-    public function offers(string $market, string $gateway, bool $isDefault = false, bool $governed = true): self
+    public function offers(string $market, string $gateway, bool $isDefault = false): self
     {
         $this->offers[$market][] = new RoutingOffer(
             gateway: $gateway,
@@ -59,9 +58,15 @@ final class MadeUpEngine implements PaymentAttempts, PaymentConnectors, RoutesPa
             because: 'a rule nobody outside may read',
             settlementCurrency: 'XTS',
         );
-        if ($governed) {
-            $this->governed[$market][] = $gateway;
-        }
+
+        return $this->decidesOf($market, $gateway);
+    }
+
+    /** The gateway is chosen the new way in this market, offered or not. */
+    public function decidesOf(string $market, string $gateway): self
+    {
+        PaymentGatewayMove::query()->firstOrCreate(['gateway' => $gateway, 'market' => $market], ['is_governed' => true, 'moved_at' => now()]);
+        PaymentGatewayOffer::query()->firstOrCreate(['gateway' => $gateway, 'market' => $market], ['is_on' => true]);
 
         return $this;
     }
@@ -74,9 +79,9 @@ final class MadeUpEngine implements PaymentAttempts, PaymentConnectors, RoutesPa
         return $this;
     }
 
-    public function holds(string $paymentId, PaymentState $state, ?int $orderId = null): self
+    public function holds(string $paymentId, PaymentState $state, int|string|null $orderId = null): self
     {
-        $this->attempts[$paymentId] = new Attempt(id: 'a-' . $paymentId, paymentRequestId: $paymentId, orderGroupId: $orderId, route: new FrozenRoute(
+        $this->attempts[$paymentId] = new Attempt(id: 'a-' . $paymentId, paymentRequestId: $paymentId, orderGroupId: $orderId === null ? null : (string) $orderId, route: new FrozenRoute(
             market: 'SA', company: 1, gateway: 'made_up', accountId: self::THE_OWNERS_ACCOUNT, assignmentId: 1, externalMerchant: 'm-1', region: null, environment: 'test',
             credentialsVersion: 1, settlementProfileId: null, settingsVersion: 1, amount: '1.00', currency: 'SAR', units: 100, channel: 'web',
         ), state: $state);
@@ -93,7 +98,7 @@ final class MadeUpEngine implements PaymentAttempts, PaymentConnectors, RoutesPa
 
     public function governs(string $gateway, string $market): bool
     {
-        return in_array($gateway, $this->governed[$market] ?? [], true);
+        return PaymentGatewayMove::query()->where(['gateway' => $gateway, 'market' => $market])->exists();
     }
 
     public function all(): array
@@ -123,7 +128,7 @@ final class MadeUpEngine implements PaymentAttempts, PaymentConnectors, RoutesPa
 
     public function ofOrder(int $orderId): array
     {
-        return array_values(array_filter($this->attempts, static fn (Attempt $attempt): bool => $attempt->orderGroupId === $orderId));
+        return array_values(array_filter($this->attempts, static fn (Attempt $attempt): bool => $attempt->orderGroupId === (string) $orderId));
     }
 
     public function hear(Attempt $attempt, ProviderAnswer $answer): Attempt

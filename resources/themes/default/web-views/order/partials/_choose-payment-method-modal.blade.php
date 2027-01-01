@@ -13,7 +13,7 @@
 @php($waysHere = $door->waysOfTheOrder(request: request(), order: $order))
 @php($paymentGatewayList = $waysHere?->rows() ?? $paymentGatewayList)
 @php($isOwnWayAllowed = static fn (string $way): bool => $waysHere?->allowsOwnWay($way) ?? true)
-@if ($openPayment)
+@if ($openPayment?->holdsBack())
     @include('web-views.partials._payment-waits', ['openPayment' => $openPayment, 'level' => 3])
 @else
 <form action="{{ route('customer.customer-order-edit-pay-amount') }}" method="POST" class="needs-validation lk-paying" id="cash_on_delivery_form{{ $mark }}">
@@ -31,6 +31,9 @@
         <x-lk.price size="large" :now="webCurrencyConverter(amount: $order?->edit_due_amount ?? 0 )" />
     </div>
 
+    @if ($openPayment)
+        @include('web-views.partials._payment-still-open', ['openPayment' => $openPayment])
+    @endif
     <div class="lk-paying__ways">
         @if($isOwnWayAllowed('cash_on_delivery'))
         @if($isPhysicalProduct && $cashOnDeliveryStatus && !app(StorefrontPaymentMethods::class)->isSwitchedOff(method: StorefrontPaymentMethods::CASH_ON_DELIVERY))

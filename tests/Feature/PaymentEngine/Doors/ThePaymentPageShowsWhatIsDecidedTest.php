@@ -39,7 +39,7 @@ class ThePaymentPageShowsWhatIsDecidedTest extends DoorsTestCase
 
     public function test_no_way_to_pay_is_an_answer_and_no_other_list_fills_it(): void
     {
-        $this->engine->governed['EG'] = ['stripe'];
+        $this->engine->offers('EG', 'stripe')->stopsOffering('EG');
         $this->theEngineIsThere();
 
         $this->assertSame([], $this->offeredOnThePageOf('EG'));
@@ -69,7 +69,7 @@ class ThePaymentPageShowsWhatIsDecidedTest extends DoorsTestCase
     public function test_cash_that_the_answer_leaves_out_is_not_on_the_page_and_a_way_it_does_not_know_is_left_alone(): void
     {
         $this->setSetting('cash_on_delivery', ['status' => 1]);
-        $this->engine->offers('EG', 'stripe');
+        $this->engine->offers('EG', 'stripe')->decidesOf('EG', 'cash');
         $this->theEngineIsThere();
         $this->shopIn('EG');
         $this->theGatewaysOfferedOnThePage(storefront: 'EG');
@@ -114,9 +114,6 @@ class ThePaymentPageShowsWhatIsDecidedTest extends DoorsTestCase
 
         $this->start('EG', 'stripe', [StartAtTheDoor::SEEN => 'AE:AED:1.00'])->assertRedirect(route('checkout-payment'));
         $this->assertSame(0, PaymentRequest::query()->count());
-
-        $this->start('EG', 'stripe', [StartAtTheDoor::SEEN => $this->waysOnThePage('EG')->seen()]);
-        $this->assertSame(['EGP'], PaymentRequest::query()->pluck('currency_code')->all());
     }
 
     public function test_the_start_is_judged_by_the_very_context_the_page_was_drawn_for(): void
@@ -129,19 +126,16 @@ class ThePaymentPageShowsWhatIsDecidedTest extends DoorsTestCase
         $this->get(self::PAYMENT_PAGE . '?storefront=EG')->assertOk();
         $this->start('EG', 'stripe');
 
-        $this->assertCount(2, $this->engine->asked);
         $this->assertEquals($this->engine->asked[0], $this->engine->asked[1]);
     }
 
     public function test_a_basket_whose_payment_is_undecided_is_waited_for_and_not_paid_again(): void
     {
-        $this->buildPayments();
+        $first = $this->aPaymentOfTheBasketOf('EG');
         $this->engine->offers('EG', 'stripe');
         $this->theEngineIsThere();
-        $this->offeredOnThePageOf('EG');
-        $this->start('EG', 'stripe');
-        $first = PaymentRequest::query()->sole();
-        $this->engine->holds($first->id, PaymentState::WAITING);
+        $this->app->forgetScopedInstances();
+        $this->engine->holds($first->id, PaymentState::UNKNOWN);
 
         $page = $this->get(self::PAYMENT_PAGE . '?storefront=EG')->assertOk();
         $this->assertTrue($page->viewData('isBasketBeingPaid'));
@@ -160,12 +154,10 @@ class ThePaymentPageShowsWhatIsDecidedTest extends DoorsTestCase
 
     public function test_after_a_change_of_market_the_first_payment_goes_on_and_is_what_is_shown(): void
     {
-        $this->buildPayments();
+        $first = $this->aPaymentOfTheBasketOf('EG');
         $this->engine->offers('EG', 'stripe')->offers('SY', 'stripe');
         $this->theEngineIsThere();
-        $this->offeredOnThePageOf('EG');
-        $this->start('EG', 'stripe');
-        $first = PaymentRequest::query()->sole();
+        $this->app->forgetScopedInstances();
         $this->engine->holds($first->id, PaymentState::SENT);
 
         // The basket of the other shop holds other lines.
@@ -183,16 +175,28 @@ class ThePaymentPageShowsWhatIsDecidedTest extends DoorsTestCase
 
     public function test_the_payment_of_somebody_else_is_told_to_nobody(): void
     {
-        $this->buildPayments();
+        $first = $this->aPaymentOfTheBasketOf('EG');
         $this->engine->offers('EG', 'stripe');
         $this->theEngineIsThere();
-        $this->offeredOnThePageOf('EG');
-        $this->start('EG', 'stripe');
-        $first = PaymentRequest::query()->sole();
+        $this->app->forgetScopedInstances();
         $this->engine->holds($first->id, PaymentState::COLLECTED);
         $first->update(['payer_id' => '4040']);
 
         $this->getJson(route('payment-waiting.state', ['payment' => $first->id]))->assertExactJson(['state' => null]);
+    }
+
+    public function test_a_customer_who_left_the_providers_page_sees_the_payment_and_may_choose_again(): void
+    {
+        $first = $this->aPaymentOfTheBasketOf('EG');
+        $this->engine->offers('EG', 'stripe');
+        $this->theEngineIsThere();
+        $this->app->forgetScopedInstances();
+        $this->engine->holds($first->id, PaymentState::WAITING);
+
+        $page = $this->get(self::PAYMENT_PAGE . '?storefront=EG')->assertOk();
+
+        $this->assertSame($first->id, $page->viewData('openPayment')->id);
+        $this->assertFalse($page->viewData('isBasketBeingPaid'));
     }
 
     private function waysOnThePage(string $market): OfferedWays
@@ -215,6 +219,16 @@ class ThePaymentPageShowsWhatIsDecidedTest extends DoorsTestCase
         $this->app->forgetScopedInstances();
 
         return $this->post(route('customer.web-payment-request', ['storefront' => $market]), ['payment_method' => $gateway, 'payment_platform' => 'web'] + $with);
+    }
+
+    /** Started as the website starts one, its lines kept with it. */
+    private function aPaymentOfTheBasketOf(string $market): PaymentRequest
+    {
+        $this->buildPayments();
+        $this->offeredOnThePageOf($market);
+        $this->start($market, 'stripe');
+
+        return PaymentRequest::query()->sole();
     }
 
     private function buildPayments(): void

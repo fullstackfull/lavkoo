@@ -96,7 +96,7 @@ class PaymentOptionsController extends Controller
         return $this->answer(
             offered: $this->door->waysOfTheOrder(request: $request, order: $order),
             open: $open,
-            isShut: $open !== null,
+            isShut: $open?->holdsBack() === true,
         );
     }
 

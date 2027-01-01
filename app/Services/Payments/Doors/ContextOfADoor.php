@@ -7,11 +7,8 @@ use App\Models\Order;
 use App\Models\ShippingAddress;
 use App\Services\Payments\CheckoutCurrency;
 use App\Services\Payments\Engine\Data\PaymentContext;
+use App\Services\Payments\Engine\Sellers\WhoSells;
 use App\Services\Shipping\DestinationCountryCode;
-use App\Services\Storefront\LegalEntityRegistry;
-use App\Services\Storefront\OrderLegalEntitySnapshot;
-use App\Services\Storefront\StorefrontCatalog;
-use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontCurrency;
 
 /**
@@ -21,8 +18,7 @@ use App\Services\Storefront\StorefrontCurrency;
 final readonly class ContextOfADoor
 {
     public function __construct(
-        private LegalEntityRegistry $companies,
-        private OrderLegalEntitySnapshot $companyOfAnOrder,
+        private WhoSells $sellers,
         private StorefrontCurrency $currencies,
     ) {
     }
@@ -30,14 +26,12 @@ final readonly class ContextOfADoor
     /** The market being shopped in, whether or not something bound one for this request. */
     public function market(): string
     {
-        return strtoupper((string) (StorefrontCatalog::storefront() ?? StorefrontContext::current()->storefront));
+        return $this->sellers->marketServed();
     }
 
     public function marketOfTheOrder(Order $order): string
     {
-        $recorded = strtoupper(trim((string) $order->getAttribute('storefront_country')));
-
-        return $recorded !== '' ? $recorded : $this->market();
+        return $this->sellers->marketOf(order: $order);
     }
 
     /** @param float|null $amount as the shop keeps money, before it is turned into the customer's currency; null while there is nothing to pay yet */
@@ -48,7 +42,7 @@ final readonly class ContextOfADoor
 
         return new PaymentContext(
             market: $market,
-            company: $this->companies->forCountry($market)?->id,
+            company: $this->sellers->in(market: $market),
             currency: $currency,
             amount: $this->written(amount: $amount, currency: $currency),
             channel: $channel,
@@ -65,7 +59,7 @@ final readonly class ContextOfADoor
 
         return new PaymentContext(
             market: $market,
-            company: $this->companyOfAnOrder->companyOf($order->id) ?? $this->companies->forCountry($market)?->id,
+            company: $this->sellers->of(order: $order),
             currency: $currency,
             amount: $this->written(amount: (float) $order->edit_due_amount, currency: $currency),
             channel: $channel,

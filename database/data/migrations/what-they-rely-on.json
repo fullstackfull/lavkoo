@@ -2945,6 +2945,76 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_08_01_100000_let_one_payment_account_serve_many_markets": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "payment_gateway_accounts": []
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_08_01_100100_create_the_assignments_of_payment_accounts": {
+        "creates": [
+            "payment_account_assignments",
+            "payment_seller_appointments",
+            "payment_collection_mandates"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_08_01_100200_create_the_settings_of_payment_gateways": {
+        "creates": [
+            "payment_gateway_offers",
+            "payment_settings_versions",
+            "payment_gateway_moves",
+            "payment_gateway_stops"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_08_01_100300_create_the_attempts_to_take_a_payment": {
+        "creates": [
+            "payment_attempts",
+            "payment_attempt_events",
+            "payment_attempt_refunds"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_08_01_100400_judge_a_routing_rule_by_currency_and_channel": {
+        "creates": [],
+        "adds": [
+            "for_currency",
+            "channel"
+        ],
+        "relies_on": {
+            "payment_routing_rules": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_08_01_100500_hold_a_reference_within_its_merchant": {
+        "creates": [],
+        "adds": [
+            "environment",
+            "merchant"
+        ],
+        "relies_on": {
+            "gateway_confirmations": [
+                "gateway",
+                "reference"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_08_08_100000_find_the_payments_of_whoever_paid": {
         "creates": [],
         "adds": [],

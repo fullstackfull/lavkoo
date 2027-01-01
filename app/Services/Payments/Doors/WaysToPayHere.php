@@ -3,17 +3,25 @@
 namespace App\Services\Payments\Doors;
 
 use App\Enums\Payments\PaymentChannel;
+use App\Models\PaymentGatewayOffer;
 use App\Models\Setting;
+use App\Services\Localization\LanguageOfAFolder;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Contracts\RoutesPayments;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\Data\PaymentContext;
 use App\Services\Payments\Engine\Data\RoutingDecision;
 use App\Services\Payments\Engine\Data\RoutingOffer;
-use App\Services\Storefront\StorefrontResolver;
+use App\Services\Payments\Engine\EngineTables;
+use App\Services\Payments\Engine\Routing\GovernedMarkets;
+use App\Services\Payments\Engine\Settings\SettingsInForce;
+use App\Services\Payments\PaymentGatewayCatalog;
+use App\Utils\RequestArea;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * The one reader of {@see RoutesPayments::decide()} for everything a customer sees: the payment page, the rest of an edited order, the wallet, the lists of
@@ -24,29 +32,31 @@ use Illuminate\Http\Request;
 #[Scoped]
 final class WaysToPayHere
 {
-    /** @var array<string, bool> */
-    private array $areAsked = [];
+    /** @var array<string, list<string>> market => the gateways that are chosen the new way, asked once a request */
+    private array $governed = [];
 
-    public function __construct(private readonly Container $container)
-    {
+    private ?bool $wereEver = null;
+
+    public function __construct(
+        private readonly Container $container,
+        private readonly GovernedMarkets $markets,
+        private readonly SettingsInForce $settings,
+        private readonly EngineTables $tables,
+    ) {
     }
 
     public function areAskedIn(string $market): bool
     {
-        if (!$this->container->bound(RoutesPayments::class) || !$this->container->bound(PaymentConnectors::class)) {
-            return false;
-        }
-
-        return $this->areAsked[$market] ??= $this->isAnyGatewayGovernedIn($market);
+        return $this->governedIn($market) !== [];
     }
 
-    /** Whether a payment chosen the new way may be under way in any market of this shop: the customer may have started it in another one than this. */
-    public function areAskedAnywhere(): bool
+    /**
+     * Whether a payment may ever have been chosen the new way, in any market of this shop: a customer may have started it in another one than this, and a
+     * market that went back to its old settings still has payments under way.
+     */
+    public function wereEverAsked(): bool
     {
-        $resolver = StorefrontResolver::fromConfig();
-
-        return collect([$resolver->defaultCountry(), ...array_keys(StorefrontResolver::configuredStorefronts())])
-            ->contains(fn (string $market): bool => $this->areAskedIn(strtoupper($market)));
+        return $this->wereEver ??= $this->tables->has('payment_gateway_offers') && PaymentGatewayOffer::query()->exists();
     }
 
     public function governs(string $gateway, string $market): bool
@@ -96,7 +106,7 @@ final class WaysToPayHere
             context: $offered->context,
             version: $offered->version,
             ways: array_values(array_filter($offered->ways, static fn (WayToPay $way): bool => $onTheOther->has($way->key))),
-            judged: $this->ownWaysThatAreJudged(),
+            judged: $this->ownWaysThatAreJudged(market: $market),
         );
     }
 
@@ -109,12 +119,31 @@ final class WaysToPayHere
         };
     }
 
-    private function isAnyGatewayGovernedIn(string $market): bool
+    /**
+     * A gateway that never ran any other way is governed in every market from the day its connector exists. It says something of a market only once it was
+     * set up there, so that a new connector alone changes no page of any shop.
+     *
+     * @return list<string>
+     */
+    private function governedIn(string $market): array
     {
-        $routes = $this->container->make(RoutesPayments::class);
+        return $this->governed[$market] ??= $this->thatWereSetUp(gateways: $this->markets->in(market: $market), market: $market);
+    }
 
-        return collect($this->container->make(PaymentConnectors::class)->all())->keys()
-            ->contains(static fn (string $gateway): bool => $routes->governs(gateway: $gateway, market: $market));
+    /**
+     * @param list<string> $gateways
+     * @return list<string>
+     */
+    private function thatWereSetUp(array $gateways, string $market): array
+    {
+        $ranBefore = array_intersect($gateways, array_keys(PaymentGatewayCatalog::startRoutes()));
+        if (count($ranBefore) === count($gateways)) {
+            return $gateways;
+        }
+        $ofTheMarket = $this->settings->offers(market: $market)
+            ->filter(static fn (Collection $rows): bool => $rows->contains(static fn (PaymentGatewayOffer $row): bool => $row->market === $market));
+
+        return array_values(array_filter($gateways, static fn (string $gateway): bool => in_array($gateway, $ranBefore, true) || $ofTheMarket->has($gateway)));
     }
 
     private function offered(PaymentContext $context, RoutingDecision $decision): OfferedWays
@@ -135,7 +164,7 @@ final class WaysToPayHere
                 description: $connectors->describe($same->first()->gateway),
                 written: json_decode((string) $written->get($key)?->additional_data, true) ?: [],
             ))->values()->all(),
-            judged: $this->ownWaysThatAreJudged(),
+            judged: $this->ownWaysThatAreJudged(market: $context->market),
         );
     }
 
@@ -147,7 +176,7 @@ final class WaysToPayHere
     {
         return new WayToPay(
             key: $key,
-            title: ($written['gateway_title'] ?? null) ?: translateIfKnown($description?->words ?? str_replace('_', ' ', $key)),
+            title: $this->nameFor(names: $offers[0]->names) ?: (($written['gateway_title'] ?? null) ?: translateIfKnown($description?->words ?? Str::headline($key))),
             image: ($written['gateway_image'] ?? null) ?: null,
             logo: $description?->logo === null ? null : dynamicAsset(path: $description->logo),
             kinds: array_values(array_unique(array_merge(...array_map(static fn (RoutingOffer $offer): array => $offer->methods, $offers)), SORT_REGULAR)),
@@ -155,11 +184,21 @@ final class WaysToPayHere
         );
     }
 
-    /** @return list<string> */
-    private function ownWaysThatAreJudged(): array
+    /** @param array<string, string> $names as the owner wrote them for this market, by language */
+    private function nameFor(array $names): ?string
     {
-        return collect($this->container->make(PaymentConnectors::class)->all())
-            ->map(static fn (GatewayDescription $gateway): ?string => WayToPay::ownWayOf($gateway->methods))
+        $mine = LanguageOfAFolder::of(RequestArea::languageOfTheReader());
+
+        return collect($names)->first(static fn (?string $name, string $language): bool => filled($name) && LanguageOfAFolder::of($language) === $mine);
+    }
+
+    /** @return list<string> the shop's own ways that the answer decides of; cash that was not moved to the new way keeps to the rules it always had */
+    private function ownWaysThatAreJudged(string $market): array
+    {
+        $connectors = $this->container->make(PaymentConnectors::class);
+
+        return collect($this->governedIn($market))
+            ->map(static fn (string $gateway): ?string => WayToPay::ownWayOf($connectors->describe($gateway)?->methods ?? []))
             ->filter()->unique()->values()->all();
     }
 }

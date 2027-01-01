@@ -6,6 +6,7 @@ use App\Enums\Payments\PaymentState;
 use App\Models\PaymentRequest;
 use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
+use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Storefront\MarketOfAPayment;
 use Closure;
 use Illuminate\Contracts\Container\Container;
@@ -32,7 +33,7 @@ final readonly class OpenPayments
         $open = $this->of(payerId: $payerId, isGuest: $isGuest);
         $inTheBasket = $open === [] ? [] : $lines();
 
-        return collect($open)->first(static fn (OpenPayment $payment): bool => $payment->isForSomeOf($inTheBasket));
+        return collect($open)->first(static fn (OpenPayment $payment): bool => $payment->holdsBack() && $payment->isForSomeOf($inTheBasket));
     }
 
     public function forTheOrder(int $orderId): ?OpenPayment
@@ -41,7 +42,9 @@ final readonly class OpenPayments
             return null;
         }
 
-        $attempt = collect($this->container->make(PaymentAttempts::class)->ofOrder($orderId))->first(static fn ($attempt): bool => $attempt->state->isUndecided());
+        $attempt = collect($this->container->make(PaymentAttempts::class)->ofOrder($orderId))
+            ->filter(static fn (Attempt $attempt): bool => $attempt->state->isUndecided())
+            ->sortBy(static fn (Attempt $attempt): bool => $attempt->state === PaymentState::WAITING)->first();
         $payment = $attempt === null ? null : PaymentRequest::query()->find($attempt->paymentRequestId);
 
         return $payment === null ? null : $this->described(payment: $payment, state: $attempt->state);
@@ -81,7 +84,7 @@ final readonly class OpenPayments
 
     private function areKept(): bool
     {
-        return $this->container->bound(PaymentAttempts::class) && $this->ways->areAskedAnywhere();
+        return $this->ways->wereEverAsked();
     }
 
     private function ifUndecided(PaymentRequest $payment): ?OpenPayment

@@ -66,6 +66,9 @@ abstract class DoorsTestCase extends PaymentCurrencyTestCase
             RecordHttpTelemetry::class, MonitorRequest::class, RecordAnalytics::class, VerifyCsrfToken::class,
         ]);
 
+        foreach (glob(database_path('migrations/2027_08_01_1002*.php')) as $migration) {
+            (require $migration)->up();
+        }
         $this->engine = (new MadeUpEngine())
             ->knows('stripe', 'Stripe', PaymentMethodKind::CARD)
             ->knows('paytabs', 'PayTabs', PaymentMethodKind::HOSTED_PAGE)

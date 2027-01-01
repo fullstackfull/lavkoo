@@ -27,6 +27,15 @@ final readonly class OpenPayment
         return collect($lines)->map(static fn (int|string $line): int => (int) $line)->intersect($this->lines)->isNotEmpty();
     }
 
+    /**
+     * Whether nobody may pay for the same thing meanwhile: the provider may have taken the money. A customer who only closed the provider's page is not held
+     * back; the first payment is asked about again before a second one starts, and stays in sight until then.
+     */
+    public function holdsBack(): bool
+    {
+        return $this->state->isUndecided() && $this->state !== PaymentState::WAITING;
+    }
+
     /** The sum in the money it was started in, whatever the customer shops in now. */
     public function sum(): string
     {

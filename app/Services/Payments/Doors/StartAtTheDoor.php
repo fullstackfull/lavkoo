@@ -114,7 +114,7 @@ final readonly class StartAtTheDoor
     /** The payment of this very basket that is still undecided. */
     public function openPaymentOf(Request $request): ?OpenPayment
     {
-        if (!$this->ways->areAskedAnywhere()) {
+        if (!$this->ways->wereEverAsked()) {
             return null;
         }
 
@@ -126,7 +126,7 @@ final readonly class StartAtTheDoor
     /** The last payment of this customer that is still undecided, whatever it is for and in whatever market it was started. */
     public function newestOpenPaymentOf(Request $request): ?OpenPayment
     {
-        if (!$this->ways->areAskedAnywhere()) {
+        if (!$this->ways->wereEverAsked()) {
             return null;
         }
 
@@ -175,7 +175,7 @@ final readonly class StartAtTheDoor
 
     private function refusalWhileOpen(?OpenPayment $open): ?PaymentStartRefused
     {
-        return $open === null ? null : new PaymentStartRefused(
+        return $open === null || !$open->holdsBack() ? null : new PaymentStartRefused(
             code: 'payment-open',
             message: translate('your_first_payment_is_still_being_confirmed_do_not_pay_again'),
             route: 'checkout-payment',

@@ -17,7 +17,7 @@ class PaymentRoutingRule extends Model
     public const STATUS_ACTIVE = 'active';
 
     protected $fillable = [
-        'name', 'gateway_code', 'action', 'min_amount', 'max_amount', 'currency_code', 'country', 'storefront', 'priority', 'status', 'created_by',
+        'name', 'gateway_code', 'action', 'min_amount', 'max_amount', 'currency_code', 'country', 'storefront', 'priority', 'status', 'created_by', 'for_currency', 'channel',
     ];
 
     // Three places, which is what the column holds: the dinars and the Omani rial have three (d:614).
@@ -27,6 +27,23 @@ class PaymentRoutingRule extends Model
         'priority' => 'integer',
         'created_by' => 'integer',
     ];
+
+    public function namesACurrency(): bool
+    {
+        return trim((string) $this->for_currency) !== '';
+    }
+
+    /** A rule that names a currency acts on orders of that currency, and nowhere where nobody knows which it is. */
+    public function currencyMatches(?string $currency): bool
+    {
+        return !$this->namesACurrency() || strcasecmp(trim((string) $this->for_currency), trim((string) $currency)) === 0;
+    }
+
+    /** The same for the channel: the website, one of the apps, a pay link or the till. */
+    public function channelMatches(?string $channel): bool
+    {
+        return trim((string) $this->channel) === '' || $this->channel === $channel;
+    }
 
     /**
      * Does this rule's conditions match the given order context?
@@ -141,10 +158,12 @@ class PaymentRoutingRule extends Model
         static::addGlobalScope(new StaffCountryPaymentRoutingScope());
     }
 
-    /** A rule that names no amount band, no country and no storefront, so it applies wherever it is read. */
+    /** A rule that names no amount band, no country, no storefront, no currency and no channel, so it applies wherever it is read. */
     public function appliesEverywhere(): bool
     {
         return !$this->namesAnAmount()
+            && trim((string) $this->for_currency) === ''
+            && trim((string) $this->channel) === ''
             && ($this->country === null || trim($this->country) === '')
             && ($this->storefront === null || trim((string) $this->storefront) === '');
     }

@@ -28,7 +28,7 @@ class TheAppIsToldWhatIsDecidedTest extends DoorsTestCase
 
     public function test_an_answer_says_the_ways_in_their_order_with_the_default_and_nothing_private(): void
     {
-        $this->engine->offers(self::NOWHERE, self::ITS_GATEWAY)->offers(self::NOWHERE, 'stripe', isDefault: true);
+        $this->engine->offers(self::NOWHERE, self::ITS_GATEWAY)->offers(self::NOWHERE, 'stripe', isDefault: true)->decidesOf(self::NOWHERE, 'cash');
         $this->theEngineIsThere();
 
         $answer = $this->ask(self::NOWHERE)->assertOk();
@@ -45,7 +45,7 @@ class TheAppIsToldWhatIsDecidedTest extends DoorsTestCase
 
     public function test_an_empty_list_is_told_apart_from_a_market_that_is_not_asked(): void
     {
-        $this->engine->governed['EG'] = ['stripe'];
+        $this->engine->offers('EG', 'stripe')->stopsOffering('EG');
         $this->theEngineIsThere();
 
         $this->assertSame([], $this->ask('EG')->assertOk()->json('methods'));
