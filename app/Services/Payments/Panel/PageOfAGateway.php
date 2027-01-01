@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Services\Payments\Panel;
+
+use App\Enums\Payments\GatewayStanding;
+use App\Services\Payments\Engine\Data\GatewayDescription;
+use App\Services\Payments\Panel\Data\AccountCard;
+use App\Services\Payments\Panel\Data\DraftOnTheDesk;
+use App\Services\Payments\Panel\Data\PlaceInTheOrder;
+use App\Services\Payments\Panel\Data\SettingsContent;
+use App\Services\Payments\Panel\Data\SettingsRefusal;
+use App\Services\Payments\Panel\PaymentPanelPermissionService as May;
+
+/** What each section of a gateway's page is made of. Only the open one is worked out. */
+final class PageOfAGateway
+{
+    private const VERSIONS_LOOKED_AT = 8;
+
+    public function __construct(
+        private readonly SettingsDesk $desk,
+        private readonly AccountsInSight $accounts,
+        private readonly MarketsOfTheShop $markets,
+        private readonly GatewayOverview $overview,
+        private readonly GatewayEdits $edits,
+        private readonly OrderOfTheGateways $order,
+        private readonly SettingsHistory $history,
+    ) {
+    }
+
+    /** @return list<string> the sections this reader has, a way by hand has no account and none of what an account brings */
+    public function sections(GatewayDescription $gateway): array
+    {
+        $hasAccounts = !in_array($gateway->standing, [GatewayStanding::MANUAL, GatewayStanding::INTERNAL], true) && May::seesAccounts();
+
+        return ['running', ...($hasAccounts ? ['accounts', 'markets', 'currencies', 'channels'] : []), 'order', ...($hasAccounts ? ['accounting'] : []), 'review'];
+    }
+
+    /** @return array<string, mixed> */
+    public function of(string $section, GatewayDescription $gateway, DraftOnTheDesk $draft): array
+    {
+        $content = $draft->content;
+
+        return match ($section) {
+            'running' => ['mayWriteAll' => May::canIn(permission: May::ORDER_AND_SWITCH, markets: null)],
+            'accounts' => $this->accountsSection(gateway: $gateway, content: $content),
+            'markets' => ['accounts' => $this->accountsOf(gateway: $gateway, content: $content), 'chosen' => $this->chosenMarkets(gateway: $gateway, content: $content)],
+            'currencies', 'channels', 'accounting' => [
+                'accounts' => $this->accountsOf(gateway: $gateway, content: $content),
+                'assignments' => $this->edits->assignmentsInSight(content: $content, gateway: $gateway),
+                'refusals' => $this->refusalsOf(gateway: $gateway, content: $content),
+            ],
+            'order' => ['orders' => $this->ordersOf(gateway: $gateway, content: $content)],
+            'review' => [
+                'accounts' => $this->accountsOf(gateway: $gateway, content: $content),
+                'assignments' => $this->edits->assignmentsInSight(content: $content, gateway: $gateway),
+                'refusals' => $this->refusalsOf(gateway: $gateway, content: $content),
+                'changes' => $this->history->changesOf(gateway: $gateway->key, versions: self::VERSIONS_LOOKED_AT),
+            ],
+        };
+    }
+
+    /** @return array<string, mixed> */
+    private function accountsSection(GatewayDescription $gateway, SettingsContent $content): array
+    {
+        $accounts = $this->accountsOf(gateway: $gateway, content: $content);
+
+        return [
+            'accounts' => $accounts,
+            'served' => array_map(static fn (AccountCard $account): array => $content->marketsOf(account: $account->id), $accounts),
+            'feltIn' => array_map(fn (AccountCard $account): array => $this->accounts->feltIn(account: $account, content: $content), $accounts),
+            'mayWriteKeys' => array_map(fn (AccountCard $account): bool => $this->accounts->mayWriteTheKeysOf(account: $account, content: $content), $accounts),
+            'mayOpen' => May::can(permission: May::CHANGE_KEYS) && $gateway->fields !== [],
+        ];
+    }
+
+    /**
+     * For each account every market of the reader: whether it is chosen, and what would stand in its way.
+     *
+     * @return array<int, array<string, array{isChosen: bool, isOn: bool, refusal: ?SettingsRefusal}>>
+     */
+    private function chosenMarkets(GatewayDescription $gateway, SettingsContent $content): array
+    {
+        $chosen = [];
+        foreach ($this->accountsOf(gateway: $gateway, content: $content) as $id => $account) {
+            foreach ($this->markets->seen() as $key => $market) {
+                $isChosen = in_array($key, $content->marketsOf(account: $id, alsoStopped: true), true);
+                $tied = $isChosen ? $content : $this->edits->tied(content: $content, gateway: $gateway, account: $account, market: $key, currency: $market->currency);
+                $rows = array_filter($tied->assignmentsOf(account: $id), static fn (array $row): bool => $row['market'] === $key);
+                $chosen[$id][$key] = [
+                    'isChosen' => $isChosen,
+                    'isOn' => array_filter(array_column($rows, 'on')) !== [],
+                    'refusal' => array_values(array_filter($this->desk->refusalsOf(content: $tied), static fn (SettingsRefusal $refusal): bool => isset($rows[$refusal->key])))[0] ?? null,
+                ];
+            }
+        }
+
+        return $chosen;
+    }
+
+    /** @return array<string, list<PlaceInTheOrder>> the whole order of each market this gateway is in, so its place is seen among the others */
+    private function ordersOf(GatewayDescription $gateway, SettingsContent $content): array
+    {
+        $orders = [];
+        foreach ($this->markets->seen() as $key => $market) {
+            $gateways = $this->overview->inMarket(content: $content, market: $key);
+            if (in_array($gateway->key, $gateways, true)) {
+                $orders[$key] = $this->order->read(content: $content, gateways: $gateways, market: $key);
+            }
+        }
+
+        return $orders;
+    }
+
+    /** @return array<string, SettingsRefusal> by the key of the assignment */
+    private function refusalsOf(GatewayDescription $gateway, SettingsContent $content): array
+    {
+        $own = $this->edits->assignmentsInSight(content: $content, gateway: $gateway);
+
+        return collect($this->desk->refusalsOf(content: $content))->filter(static fn (SettingsRefusal $refusal): bool => isset($own[$refusal->key]))->keyBy('key')->all();
+    }
+
+    /** @return array<int, AccountCard> */
+    private function accountsOf(GatewayDescription $gateway, SettingsContent $content): array
+    {
+        return array_filter($this->accounts->all(content: $content), static fn (AccountCard $account): bool => $account->gateway === $gateway->key);
+    }
+}

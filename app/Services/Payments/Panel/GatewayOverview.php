@@ -10,6 +10,7 @@ use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\NameOfAGateway;
 use App\Services\Payments\Panel\Data\AccountCard;
 use App\Services\Payments\Panel\Data\GatewayRow;
+use App\Services\Payments\Panel\Data\MarketCard;
 use App\Services\Payments\Panel\Data\PlaceInTheOrder;
 use App\Services\Payments\Panel\Data\SettingsContent;
 
@@ -70,7 +71,7 @@ final class GatewayOverview
             }
         }
         $named = array_column(array_filter($content->offers, static fn (array $row): bool => $row['market'] === $market), 'gateway');
-        $byHand = array_keys(array_filter($this->described(), static fn (GatewayDescription $gateway): bool => in_array($gateway->standing, [GatewayStanding::MANUAL, GatewayStanding::INTERNAL], true)));
+        $byHand = array_keys(array_filter($this->described(), $this->isByHand(...)));
 
         return array_values(array_unique([...$tied, ...$named, ...$byHand]));
     }
@@ -101,13 +102,20 @@ final class GatewayOverview
             $isShown = $isShown || ($place->isOn && in_array($market, array_column($running, 'market'), true));
         }
 
+        foreach ($this->isByHand(gateway: $gateway) ? $seen : [] as $market => $card) {
+            $place = $this->placeIn(content: $content, gateway: $gateway->key, market: $market);
+            if ($place->isOn) {
+                $places[$market] = $place->position;
+            }
+        }
+
         return new GatewayRow(
             gateway: $gateway,
             name: self::nameOf(gateway: $gateway),
             state: $this->stateOf(gateway: $gateway, isTied: $ties !== [], isShown: $isShown),
             accounts: $own,
             places: $places,
-            currencies: array_values(array_unique(array_column($ties, 'currency'))),
+            currencies: array_values(array_unique($this->isByHand(gateway: $gateway) ? array_map(static fn (MarketCard $market): string => $market->currency, array_intersect_key($seen, $places)) : array_column($ties, 'currency'))),
             checks: array_intersect_key($checks, $own),
             news: $this->news->of(gateway: $gateway->key, markets: PaymentPanelPermissionService::marketsHeld()),
         );
@@ -123,10 +131,15 @@ final class GatewayOverview
         return match (true) {
             $isShown => GatewayRow::RUNNING,
             $isTied, $this->isGoverned(gateway: $gateway) => GatewayRow::STOPPED,
-            in_array($gateway->standing, [GatewayStanding::MANUAL, GatewayStanding::INTERNAL], true) => GatewayRow::BY_HAND,
+            $this->isByHand(gateway: $gateway) => GatewayRow::BY_HAND,
             $gateway->standing->mayStartAPayment() => GatewayRow::OLD_SETTINGS,
             default => GatewayRow::NOT_CONNECTED,
         };
+    }
+
+    private function isByHand(GatewayDescription $gateway): bool
+    {
+        return in_array($gateway->standing, [GatewayStanding::MANUAL, GatewayStanding::INTERNAL], true);
     }
 
     private function isGoverned(GatewayDescription $gateway): bool

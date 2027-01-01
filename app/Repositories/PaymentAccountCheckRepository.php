@@ -14,7 +14,7 @@ class PaymentAccountCheckRepository implements PaymentAccountCheckRepositoryInte
 
     public function keep(int $accountId, ConnectionCheck $check, ?int $adminId): PaymentAccountCheck
     {
-        $kept = $this->check->newQuery()->firstOrNew(['account_id' => $accountId]);
+        $kept = $this->check->newQuery()->firstOrNew(['merchant_account' => $accountId]);
         $kept->fill(['asked' => $check->asked, 'passed' => $check->passed, 'words' => mb_substr($check->words, 0, 191), 'admin_id' => $adminId]);
         // Looked at again with the same answer is still looked at now.
         $kept->updated_at = now();
@@ -25,6 +25,6 @@ class PaymentAccountCheckRepository implements PaymentAccountCheckRepositoryInte
 
     public function lastOf(array $accountIds): array
     {
-        return $this->check->newQuery()->whereIn('account_id', $accountIds)->get()->keyBy('account_id')->all();
+        return $this->check->newQuery()->whereIn('merchant_account', $accountIds)->get()->keyBy('merchant_account')->all();
     }
 }

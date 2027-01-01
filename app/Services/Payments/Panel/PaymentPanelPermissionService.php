@@ -57,6 +57,17 @@ final class PaymentPanelPermissionService
         return collect(array_keys(self::all()))->contains(static fn (string $permission): bool => self::can(permission: $permission));
     }
 
+    /** Whose account takes the money is told to whoever works with accounts, and to nobody who only puts the ways in order. */
+    public static function seesAccounts(): bool
+    {
+        return self::can(permission: self::SEE_ACCOUNTS) || self::can(permission: self::CHANGE_KEYS) || self::can(permission: self::APPROVE_LINKS);
+    }
+
+    public static function canWriteADraft(): bool
+    {
+        return self::can(permission: self::ORDER_AND_SWITCH) || self::can(permission: self::APPROVE_LINKS);
+    }
+
     /**
      * In every one of these markets, and with null in every market of the shop, which nobody can who is kept to some of them.
      *

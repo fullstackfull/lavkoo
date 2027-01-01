@@ -22,7 +22,7 @@ return new class extends Migration
         if (!Schema::hasTable('payment_account_checks')) {
             Schema::create('payment_account_checks', static function (Blueprint $table): void {
                 $table->id();
-                $table->unsignedBigInteger('account_id')->unique('payment_account_checks_account_unique');
+                $table->unsignedBigInteger('merchant_account')->unique('payment_account_checks_account_unique');
                 // False where only the shape of the fields was looked at and no provider was called.
                 $table->boolean('asked');
                 $table->boolean('passed');

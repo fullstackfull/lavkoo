@@ -15,6 +15,8 @@ use App\Services\Payments\Panel\Data\SettingsContent;
 use App\Services\Payments\Panel\Data\SettingsRefusal;
 use App\Services\Payments\Panel\OrderOfTheGateways;
 use App\Services\Payments\Panel\SettingsMovedOn;
+use Illuminate\Database\Events\TransactionRolledBack;
+use Illuminate\Support\Facades\Event;
 
 /** Stands in for the engine until it is on the shared branch: small rules of its own, enough for the pages to have something to show and to be refused. */
 final class PaymentSettingsInMemory implements PaymentSettings
@@ -24,6 +26,9 @@ final class PaymentSettingsInMemory implements PaymentSettings
 
     /** @var list<PaymentContext> */
     public array $askedAbout = [];
+
+    /** @var array<string, PaymentMethodKind> the ways by hand this shop offers, none until a test says so */
+    public array $byHand = [];
 
     public function __construct(private readonly MerchantAccountsInMemory $accounts)
     {
@@ -82,6 +87,14 @@ final class PaymentSettingsInMemory implements PaymentSettings
                 );
             }
         }
+        foreach ($this->byHand as $gateway => $method) {
+            $place = (new OrderOfTheGateways())->read(content: $content, gateways: [$gateway], market: $context->market, currency: $context->currency, channel: $context->channel->value)[0];
+            if ($place->isOn) {
+                $offers[] = new RoutingOffer(gateway: $gateway, accountId: null, assignmentId: null, position: $place->position ?? 99, isDefault: $place->isDefault, methods: [$method], because: 'by_hand_and_without_an_account');
+            } else {
+                $excluded[] = new RoutingExclusion(gateway: $gateway, reason: ExclusionReason::HIDDEN_BY_RULE);
+            }
+        }
         usort($offers, static fn (RoutingOffer $one, RoutingOffer $other): int => $one->position <=> $other->position);
 
         return new RoutingDecision(offers: $offers, excluded: $excluded, version: $this->inForce()->version);
@@ -92,6 +105,11 @@ final class PaymentSettingsInMemory implements PaymentSettings
         if ($basedOn !== $this->inForce()->version) {
             throw new SettingsMovedOn(basedOn: $basedOn, inForce: $this->inForce()->version);
         }
+
+        // As a row in a table would, a version goes again when what it was written with is taken back.
+        Event::listen(TransactionRolledBack::class, function () use ($basedOn): void {
+            unset($this->versions[$basedOn + 1]);
+        });
 
         return $this->versions[$basedOn + 1] = new PublishedSettings(version: $basedOn + 1, content: $content, publishedAt: now(), adminId: $adminId, adminName: 'ليلى', words: $words);
     }

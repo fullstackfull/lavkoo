@@ -33,6 +33,14 @@ final class PaymentPanelSwitch
         return self::isOn() && self::isInstalled();
     }
 
+    /** The old pages lead to the new ones once these are on. Before that only somebody who may switch them on is told of them, and only where there is something to switch on. */
+    public static function isShownInTheMenu(): bool
+    {
+        return self::isOn()
+            ? PaymentPanelPermissionService::canOpenThePages()
+            : self::isInstalled() && PaymentPanelPermissionService::can(permission: PaymentPanelPermissionService::ORDER_AND_SWITCH);
+    }
+
     public function turn(bool $on): void
     {
         $was = self::isOn();
