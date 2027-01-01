@@ -3,7 +3,6 @@
 namespace App\Services\Odoo\Taxes\Sources;
 
 use App\Models\OdooTaxGoodsClass;
-use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 
 /** Which class of goods a product is in for the tax of a country: what was said of the product, else what was said of its category, else nothing. */
@@ -27,7 +26,7 @@ class GoodsClasses
         if ($said->isEmpty() || $productIds === []) {
             return [];
         }
-        $categoryOf = DB::table((new Product())->getTable())->whereIn('id', $productIds)->pluck('category_id', 'id');
+        $categoryOf = DB::table('products')->whereIn('id', $productIds)->pluck('category_id', 'id');
         $classes = [];
         foreach ($productIds as $productId) {
             $class = $said->get(self::PRODUCT)?->get($productId) ?? $said->get(self::CATEGORY)?->get((int) ($categoryOf[$productId] ?? 0));

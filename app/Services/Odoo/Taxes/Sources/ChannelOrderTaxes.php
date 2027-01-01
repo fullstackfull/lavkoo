@@ -8,7 +8,6 @@ use App\Models\ExternalOrderLine;
 use App\Models\ExternalOrderMapping;
 use App\Models\LegalEntity;
 use App\Models\OdooTaxDecision;
-use App\Models\Product;
 use App\Models\SalesChannelAccount;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Taxes\Data\TaxQuestion;
@@ -132,6 +131,6 @@ class ChannelOrderTaxes
     {
         $ids = $lines->pluck('product_id')->filter()->unique();
 
-        return $ids->isEmpty() ? [] : DB::table((new Product())->getTable())->whereIn('id', $ids)->where('added_by', 'seller')->pluck('id', 'id')->all();
+        return $ids->isEmpty() ? [] : DB::table('products')->whereIn('id', $ids)->where('added_by', 'seller')->pluck('id', 'id')->all();
     }
 }
