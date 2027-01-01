@@ -3073,6 +3073,17 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_07_03_100100_name_the_payment_odoo_keeps_units_for": {
+        "creates": [],
+        "adds": [
+            "attempt_id"
+        ],
+        "relies_on": {
+            "odoo_stock_holds": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_07_04_100000_create_the_odoo_documents": {
         "creates": [
             "odoo_documents"

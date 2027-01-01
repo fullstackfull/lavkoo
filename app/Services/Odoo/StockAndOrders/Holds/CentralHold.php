@@ -24,7 +24,10 @@ use App\Services\Odoo\StockAndOrders\Support\BesideTheSale;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
 use App\Services\Odoo\StockAndOrders\Support\StepInOdoo;
 use App\Services\Odoo\StockAndOrders\Support\StepsDeclared;
+use App\Services\Payments\Engine\Attempts\WhatIsPaidFor;
+use App\Services\Payments\Engine\EngineTables;
 use Closure;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +38,8 @@ use Throwable;
  * answered when Odoo is silent was decided for the shelf.
  *
  * The units are kept by a transfer of their own, reserved and never done, and it counts only when Odoo says that it reserved all of them.
+ *
+ * Units the store keeps for one payment are kept here for that payment too: as long, and no longer.
  */
 class CentralHold
 {
@@ -52,16 +57,19 @@ class CentralHold
         private readonly ReadsOdoo $odoo,
         private readonly WritesToOdoo $writer,
         private readonly BesideTheSale $beside,
+        private readonly EngineTables $tables,
+        private readonly WhatIsPaidFor $paidFor,
     ) {
     }
 
     /**
      * @param Collection<int, covariant object> $lines the basket of one customer, whose units the store keeps already
      * @param array{customer_id: int, is_guest: bool} $shopper
+     * @param list<string> $ofThisBasket the payments the store keeps units of this same basket for
      *
      * @return bool false when the customer may not pay
      */
-    public function ask(Collection $lines, array $shopper, int $minutes): bool
+    public function ask(Collection $lines, array $shopper, int $minutes, array $ofThisBasket = []): bool
     {
         if (!$this->places->areInUse()) {
             return true;
@@ -75,6 +83,8 @@ class CentralHold
                 $asked[$place->id]['units'][$same] = ['product' => (int) $line['product_id'], 'variant' => (string) $line['variant'], 'units' => (int) $line['quantity'] + ($asked[$place->id]['units'][$same]['units'] ?? 0)];
             }
         }
+        // The customer chooses another way to pay for what a code of theirs still keeps. It comes over to them when that code is ended.
+        $asked = array_filter($asked, fn (array $one): bool => !$this->isKeptByThese(attempts: $ofThisBasket, place: $one['place'], units: $one['units']));
         $before = $this->waiting($shopper)->get();
         if ($asked === [] && $before->isEmpty()) {
             return true;
@@ -82,7 +92,7 @@ class CentralHold
 
         return $this->inAHurry(function () use ($asked, $before, $shopper, $minutes): bool {
             // Starting again takes the place of what this customer held before, here as in the store.
-            $before->each(fn (OdooStockHold $hold): bool => $this->drop($hold));
+            $this->lettingGoNow($shopper)->concat($before)->each(fn (OdooStockHold $hold): bool => $this->drop($hold));
             foreach ($asked as ['place' => $place, 'units' => $units]) {
                 if (!$this->hold(place: $place, units: array_values($units), shopper: $shopper, minutes: $minutes)) {
                     $this->letGo($shopper);
@@ -105,6 +115,28 @@ class CentralHold
         });
     }
 
+    /** @param array{customer_id: int, is_guest: bool} $shopper */
+    public function keepFor(string $attemptId, array $shopper, DateTimeInterface $until): void
+    {
+        $this->forAPayment(fn (): int => $this->waiting($shopper)->where('expires_at', '>', now())->update(['attempt_id' => $attemptId, 'expires_at' => $until]));
+    }
+
+    public function keepOnlyUntil(string $attemptId, DateTimeInterface $until): void
+    {
+        $this->forAPayment(fn (): int => $this->keptFor($attemptId)->where('expires_at', '>', $until)->update(['expires_at' => $until]));
+    }
+
+    /** That payment is over. Where the customer is paying for the same units another way by now, they stay theirs for as long as the store keeps them. */
+    public function letGoOfAttempt(string $attemptId): void
+    {
+        $this->forAPayment(fn () => $this->keptFor($attemptId)->get()->each(function (OdooStockHold $hold): void {
+            $shopper = ['customer_id' => $hold->customer_id, 'is_guest' => $hold->is_guest];
+            $until = DB::table('checkout_holds')->where($shopper)->whereNull('attempt_id')->where('expires_at', '>', now())->whereIn('product_id', array_column($hold->lines, 'product'))->max('expires_at');
+            $isTheirs = $until !== null && $this->waiting($shopper)->where('place_id', $hold->place_id)->doesntExist();
+            $hold->update($isTheirs ? ['attempt_id' => null, 'expires_at' => $until] : ['state' => OdooStockHold::LETTING_GO]);
+        }));
+    }
+
     /** The units that were kept are those of this order now: they are counted once, as the order's. */
     public function becameTheOrder(SaleOfTheShop $sale): void
     {
@@ -112,7 +144,7 @@ class CentralHold
             return;
         }
         $order = DB::table('orders')->where('id', $sale->orderId)->first(['customer_id', 'is_guest', 'created_at']);
-        $holds = OdooStockHold::query()->where(['customer_id' => (int) $order->customer_id, 'is_guest' => (bool) $order->is_guest, 'state' => OdooStockHold::HELD])
+        $holds = $this->ofThePaymentOf(orderId: $sale->orderId)->where(['customer_id' => (int) $order->customer_id, 'is_guest' => (bool) $order->is_guest, 'state' => OdooStockHold::HELD])
             ->where('created_at', '<=', $order->created_at)->where('expires_at', '>=', $order->created_at)->lockForUpdate()->get();
         foreach ($holds as $hold) {
             $isOfIt = array_intersect(array_column($hold->lines, 'product'), $sale->productIds()) !== [];
@@ -272,6 +304,60 @@ class CentralHold
     /** @param array{customer_id: int, is_guest: bool} $shopper */
     private function waiting(array $shopper): Builder
     {
-        return OdooStockHold::query()->where($shopper)->where('state', OdooStockHold::HELD)->whereNull('orders');
+        return $this->ofNoPayment(OdooStockHold::query()->where($shopper)->where('state', OdooStockHold::HELD)->whereNull('orders'));
+    }
+
+    /** What this customer had and gave up a moment ago is free before it is asked for again. @param array{customer_id: int, is_guest: bool} $shopper @return Collection<int, OdooStockHold> */
+    private function lettingGoNow(array $shopper): Collection
+    {
+        return OdooStockHold::query()->where($shopper)->where('state', OdooStockHold::LETTING_GO)->whereNotNull('remote_id')->whereNull('orders')->get();
+    }
+
+    private function keptFor(string $attemptId): Builder
+    {
+        return OdooStockHold::query()->where(['attempt_id' => $attemptId, 'state' => OdooStockHold::HELD])->whereNull('orders');
+    }
+
+    private function ofNoPayment(Builder $holds): Builder
+    {
+        return $this->namesPayments() ? $holds->whereNull('attempt_id') : $holds;
+    }
+
+    /** What was kept for the payment of an order is its own; where nothing was, it is what its customer held. */
+    private function ofThePaymentOf(int $orderId): Builder
+    {
+        $attempts = $this->namesPayments() ? $this->paidFor->attemptsThatWrote(orderId: $orderId) : [];
+        $isKept = $attempts !== [] && OdooStockHold::query()->whereIn('attempt_id', $attempts)->exists();
+
+        return $isKept ? OdooStockHold::query()->whereIn('attempt_id', $attempts) : $this->ofNoPayment(OdooStockHold::query());
+    }
+
+    /**
+     * @param list<string> $attempts
+     * @param array<string, array{product: int, variant: string, units: int}> $units
+     */
+    private function isKeptByThese(array $attempts, OdooStockPlace $place, array $units): bool
+    {
+        if ($attempts === [] || !$this->namesPayments()) {
+            return false;
+        }
+
+        return OdooStockHold::query()->where(['place_id' => $place->id, 'state' => OdooStockHold::HELD])->whereIn('attempt_id', $attempts)->whereNull('orders')->where('expires_at', '>', now())->get()
+            ->contains(static fn (OdooStockHold $hold): bool => collect($units)->every(static fn (array $asked): bool => collect($hold->lines)
+                ->contains(static fn (array $kept): bool => $kept['product'] === $asked['product'] && $kept['variant'] === $asked['variant'] && $kept['units'] >= $asked['units'])));
+    }
+
+    private function forAPayment(Closure $work): void
+    {
+        $this->beside->try(function () use ($work): void {
+            if ($this->places->areInUse() && $this->namesPayments()) {
+                $work();
+            }
+        });
+    }
+
+    private function namesPayments(): bool
+    {
+        return $this->tables->hasColumn('odoo_stock_holds', 'attempt_id');
     }
 }
