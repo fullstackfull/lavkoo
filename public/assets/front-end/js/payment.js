@@ -62,7 +62,7 @@ if (waysToPay) {
 
 /* What the customer chose stands when the page is drawn anew, as long as it is still offered in this shop and this money. A page that names neither keeps nothing. */
 function keepTheChoice() {
-    const here = waysToPay.dataset.lkPaysIn;
+    const here = waysToPay.dataset?.lkPaysIn;
     if (!here) return;
     const place = "lk-way-to-pay:" + here;
     try {
