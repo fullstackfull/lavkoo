@@ -2,6 +2,7 @@
 
 namespace App\Services\Geography\Address;
 
+use App\Enums\PagedList;
 use App\Models\AddressPlaceProposal;
 use App\Services\Address\AddressText;
 use App\Services\AuditLogger;
@@ -44,7 +45,7 @@ class ProposedPlaces
 
     public function listed(string $status): LengthAwarePaginator
     {
-        return AddressPlaceProposal::query()->where('status', $status)->orderByDesc('times')->orderBy('id')->paginate(getWebConfig(name: 'pagination_limit') ?: 25);
+        return AddressPlaceProposal::query()->where('status', $status)->orderByDesc('times')->orderBy('id')->paginate(PagedList::sizeOrTheShopsDefault());
     }
 
     public function decide(AddressPlaceProposal $proposal, string $status, int $adminId): void

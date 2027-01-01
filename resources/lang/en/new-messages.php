@@ -26528,4 +26528,9 @@ return [
 	'address_missing_place_noted' => 'Thank you. We noted the name and will look at it.',
 	'address_missing_place_only_a_name' => 'Write only the name of the place, without numbers or a street.',
 	'address_place_of_another_country' => 'This place is not in the chosen country. Choose it again.',
+	'shipping_this_place_waits_to_be_linked' => 'We cannot confirm delivery to this area yet. You have not been charged. Choose another address or contact us.',
+	'shipping_delivery_to_this_place_is_not_confirmed' => 'We do not know whether the carrier delivers to this address. You have not been charged. Check the city, choose another address or contact us.',
+	'shipping_this_parcel_is_over_the_weight_of_its_carrier' => 'This order is heavier than the carrier can take in one parcel. You have not been charged. Order fewer pieces or contact us.',
+	'countries_without_a_shop_of_ours' => 'Countries without a shop of ours',
+	'a_country_without_a_shop_is_priced_in_the_money_of_the_shop_that_sends' => 'A country without a shop is priced in the money of the shop that sends',
 ];

@@ -7,6 +7,7 @@
 --}}
 @use('App\Services\Address\AddressCatalog')
 @use('App\Services\Address\NationalAddress')
+@use('App\Services\Geography\Address\PlaceOfAnAddress')
 @use('App\Services\Localization\LanguageOfAFolder')
 @php
     $address = $address ?? null;
@@ -40,7 +41,7 @@
      data-form-url="{{ route('address.form') }}" data-places-url="{{ route('address.places') }}" data-missing-url="{{ route('address.missing-places') }}"
      data-token="{{ csrf_token() }}" data-draft="{{ $address === null ? 'address-draft:' . $idPrefix : '' }}"
      data-words="{{ json_encode($words, JSON_UNESCAPED_UNICODE) }}"
-     data-region-ar="{{ $savedRegion?->name_ar }}" data-region-en="{{ $savedRegion?->name_en }}" data-city-ar="{{ $savedCity?->name_ar }}" data-city-en="{{ $savedCity?->name_en }}">
+     data-place="{{ app(PlaceOfAnAddress::class)->ofASavedAddress($address)['place_id'] ?? '' }}" data-region-ar="{{ $savedRegion?->name_ar }}" data-region-en="{{ $savedRegion?->name_en }}" data-city-ar="{{ $savedCity?->name_ar }}" data-city-en="{{ $savedCity?->name_en }}">
     @if (!empty($notice))
         <div class="alert alert-warning ua-notice py-2 px-3 fs-12" role="alert">{{ $notice }}</div>
     @endif

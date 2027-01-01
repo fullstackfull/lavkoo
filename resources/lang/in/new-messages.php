@@ -15720,4 +15720,9 @@ return [
 	'address_missing_place_noted' => 'धन्यवाद। हमने नाम लिख लिया है और उसे देखेंगे।',
 	'address_missing_place_only_a_name' => 'केवल जगह का नाम लिखें, नंबर या सड़क के बिना।',
 	'address_place_of_another_country' => 'यह जगह चुने गए देश में नहीं है। इसे फिर से चुनें।',
+	'shipping_this_place_waits_to_be_linked' => 'हम अभी इस इलाके में डिलीवरी की पुष्टि नहीं कर सकते। आपसे कोई पैसा नहीं लिया गया है। दूसरा पता चुनें या हमसे संपर्क करें।',
+	'shipping_delivery_to_this_place_is_not_confirmed' => 'हमें नहीं पता कि कैरियर इस पते पर डिलीवरी करता है या नहीं। आपसे कोई पैसा नहीं लिया गया है। शहर जाँचें, दूसरा पता चुनें या हमसे संपर्क करें।',
+	'shipping_this_parcel_is_over_the_weight_of_its_carrier' => 'यह ऑर्डर कैरियर के एक पार्सल की सीमा से भारी है। आपसे कोई पैसा नहीं लिया गया है। कम नग मँगाएँ या हमसे संपर्क करें।',
+	'countries_without_a_shop_of_ours' => 'वे देश जहाँ हमारी दुकान नहीं है',
+	'a_country_without_a_shop_is_priced_in_the_money_of_the_shop_that_sends' => 'जिस देश में दुकान नहीं है उसका दाम भेजने वाली दुकान की मुद्रा में रखा जाता है',
 ];

@@ -54,6 +54,7 @@ use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Services\Checkout\OrderRefused;
 use App\Services\Identity\WhatAGuestReadsBack;
+use App\Services\Geography\Data\PlaceAsked;
 use App\Services\Shipping\ShippingEligibility;
 use App\Utils\OrderManager;
 use App\Utils\PlainFileName;
@@ -110,7 +111,7 @@ class OrderController extends Controller
             return response()->json(['message' => translate('select_shipping_method')], 403);
         }
 
-        if (!ShippingEligibility::isOn()) {
+        if (!ShippingEligibility::isAsked()) {
             return null;
         }
 
@@ -120,7 +121,12 @@ class OrderController extends Controller
             ->whereKey($request['address_id'])
             ->first();
 
-        $decision = app(ShippingEligibility::class)->decide($cartGroupIds, $address?->country, $address?->city_id);
+        $decision = app(ShippingEligibility::class)->decide(
+            cartGroupIds: $cartGroupIds,
+            destination: $address?->country,
+            cityId: $address?->city_id,
+            place: PlaceAsked::of($address),
+        );
 
         if ($decision->allowed) {
             return null;
@@ -130,6 +136,7 @@ class OrderController extends Controller
             'message' => translate($decision->reasons[0]),
             // Every reason, so an app can show them all rather than one at a time.
             'reasons' => array_map(static fn (string $reason): string => translate($reason), $decision->reasons),
+            ...($decision->otherCarriers === [] ? [] : ['other_carriers' => $decision->otherCarriers]),
         ], 403);
     }
 

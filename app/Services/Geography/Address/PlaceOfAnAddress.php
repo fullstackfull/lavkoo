@@ -37,6 +37,14 @@ class PlaceOfAnAddress
         };
     }
 
+    /** @return array{place_id?: int|null} what a saved address tells a form beside its own columns, and nothing while the form is off */
+    public function ofASavedAddress(mixed $address): array
+    {
+        return AddressAbilities::isOn(AddressAbility::PlacesForm)
+            ? ['place_id' => $this->idOf(regionId: data_get($address, 'region_id'), cityId: data_get($address, 'city_id'))]
+            : [];
+    }
+
     /**
      * What a client sent, with the region and city of the place it named by one number. A place of another country is refused and never dropped in silence.
      *

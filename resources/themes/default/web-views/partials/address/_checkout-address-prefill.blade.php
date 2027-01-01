@@ -20,7 +20,19 @@
             try { return JSON.parse(json) || {}; } catch (error) { return {}; }
         }
 
+        function setLevels(block, saved) {
+            block.querySelector('[data-ua-region]').value = saved.region_id ? String(saved.region_id) : '';
+            block.querySelector('[data-ua-city-id]').value = saved.city_id ? String(saved.city_id) : '';
+            block.setAttribute('data-place', saved.place_id || '');
+            ['region', 'city'].forEach(function (level) {
+                ['ar', 'en'].forEach(function (language) { block.setAttribute('data-' + level + '-' + language, saved[level + '_name_' + language] || ''); });
+            });
+            block.querySelector('[name$="district"]').value = saved.district || '';
+            block.querySelector('[data-ua-national]').value = saved.national_address || '';
+        }
+
         function setValues(block, saved) {
+            if (block.hasAttribute('data-ua-levels')) { setLevels(block, saved); return; }
             var cityInput = block.querySelector('[data-ua-input]');
             block.querySelector('[data-ua-region]').value = saved.region_id ? String(saved.region_id) : '';
             block.querySelector('[data-ua-city-id]').value = saved.city_id ? String(saved.city_id) : '';
@@ -34,7 +46,7 @@
         function refill(form, pristine, saved) {
             var current = form.querySelector('[data-unified-address]');
             var fresh = pristine.cloneNode(true);
-            if (saved.city_id) { setValues(fresh, saved); }
+            if (saved.city_id || (saved.region_id && fresh.hasAttribute('data-ua-levels'))) { setValues(fresh, saved); }
             current.parentNode.replaceChild(fresh, current);
             window.unifiedAddress.init(form);
         }

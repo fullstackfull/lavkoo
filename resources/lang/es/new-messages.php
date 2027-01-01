@@ -23047,4 +23047,9 @@ return [
 	'address_missing_place_noted' => 'Gracias. Hemos anotado el nombre y lo revisaremos.',
 	'address_missing_place_only_a_name' => 'Escribe solo el nombre del lugar, sin números ni calle.',
 	'address_place_of_another_country' => 'Este lugar no está en el país elegido. Elígelo de nuevo.',
+	'shipping_this_place_waits_to_be_linked' => 'Todavía no podemos confirmar la entrega en esta zona. No se te ha cobrado nada. Elige otra dirección o contáctanos.',
+	'shipping_delivery_to_this_place_is_not_confirmed' => 'No sabemos si el transportista entrega en esta dirección. No se te ha cobrado nada. Revisa la ciudad, elige otra dirección o contáctanos.',
+	'shipping_this_parcel_is_over_the_weight_of_its_carrier' => 'Este pedido pesa más de lo que el transportista admite en un paquete. No se te ha cobrado nada. Pide menos unidades o contáctanos.',
+	'countries_without_a_shop_of_ours' => 'Países sin una tienda nuestra',
+	'a_country_without_a_shop_is_priced_in_the_money_of_the_shop_that_sends' => 'Un país sin tienda se cobra en la moneda de la tienda que envía',
 ];

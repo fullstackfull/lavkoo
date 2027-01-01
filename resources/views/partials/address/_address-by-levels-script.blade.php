@@ -254,8 +254,12 @@
                     return levels.reduce(function (place, level) { return level.chooser.chosen() || place; }, null);
                 }
 
+                /** A city written by hand belongs to the country and the place it was written for. */
+                function forgetTheWrittenCity() { if (cityRow) { cityRow.querySelector('[name$="city"]').value = ''; } }
+
                 function settle() {
                     columns(deepest());
+                    if (city.value !== '') { forgetTheWrittenCity(); }
                     levels.forEach(function (level, position) {
                         var above = position === 0 || levels[position - 1].chooser.chosen();
                         var box = level.chooser.input;
@@ -276,15 +280,20 @@
                         var below = level.chooser.chosen();
                         if (below && !(below.path || []).some(function (above) { return above.id === place.id; })) { level.chooser.empty(); }
                     });
-                    (place.path || []).forEach(function (above, index) {
-                        var held = levels[index] && levels[index].chooser.chosen();
-                        if (levels[index] && (!held || held.id !== above.id)) { levels[index].chooser.put({id: above.id, name: above.name, level: above.level, region_id: place.region_id, path: place.path.slice(0, index)}); }
-                    });
+                    putAbove(place);
                     levels[position].chooser.put(place);
                     if (position === levels.length - 1) { setMissing(false); }
                     settle();
                     forgetTheDistrictOf(before);
                     if (position < levels.length - 1 && place.has_children === false) { setMissing(true); settle(); }
+                }
+
+                function putAbove(place) {
+                    (place.path || []).forEach(function (above, index) {
+                        var held = levels[index] && levels[index].chooser.chosen();
+                        if (held && held.id === null) { held.id = above.id; }
+                        if (levels[index] && (!held || held.id !== above.id)) { levels[index].chooser.put({id: above.id, name: above.name, level: above.level, region_id: place.region_id, path: place.path.slice(0, index)}); }
+                    });
                 }
 
                 function forgetTheDistrictOf(before) { if (before !== '' && before !== city.value) { district.value = ''; } }
@@ -339,12 +348,16 @@
                     var last = levels.length - 1;
                     if (!form.has_places || !saved || !saved.region) { return; }
                     levels[0].chooser.put(saved.region);
-                    if (saved.city && last > 0) {
-                        levels[last].chooser.put(saved.city);
-                        ask(root.getAttribute('data-places-url') + '/' + saved.city.id, {country: country ? country.value : 'SA'}).then(function (answer) {
-                            if (levels[last] && levels[last].chooser.chosen() === saved.city && !answer.place.selectable) { levels[last].chooser.input.setCustomValidity(words.put_away); told(words.put_away); }
-                        }).catch(function () { /* The place is shown as it was saved; the shop checks it again when the address is kept. */ });
-                    }
+                    if (saved.city && last > 0) { levels[last].chooser.put(saved.city); }
+                    if (!saved.place) { return; }
+                    ask(root.getAttribute('data-places-url') + '/' + saved.place, {country: country ? country.value : 'SA'}).then(function (answer) {
+                        var at = saved.city ? last : 0;
+                        if (!levels[at] || levels[at].chooser.chosen() !== (saved.city || saved.region)) { return; }
+                        putAbove(answer.place);
+                        levels[at].chooser.put(answer.place);
+                        settle();
+                        if (!answer.place.selectable) { levels[at].chooser.input.setCustomValidity(words.put_away); told(words.put_away); }
+                    }).catch(function () { /* The place is shown as it was saved; the shop checks it again when the address is kept. */ });
                 }
 
                 function told(text, again) {
@@ -383,12 +396,10 @@
                 }
 
                 function saved() {
-                    var of = function (kind, value, above) {
-                        return value === '' ? null : {id: Number(value), name: root.getAttribute('data-' + kind + '-' + locale), name_ar: root.getAttribute('data-' + kind + '-ar'), name_en: root.getAttribute('data-' + kind + '-en'), region_id: region.value, city_id: kind === 'city' ? value : null, path: above ? [{id: above.id, name: above.name, level: 'region'}] : []};
+                    var of = function (kind, value) {
+                        return value === '' ? null : {id: null, name: root.getAttribute('data-' + kind + '-' + locale), name_ar: root.getAttribute('data-' + kind + '-ar'), name_en: root.getAttribute('data-' + kind + '-en'), region_id: region.value, city_id: kind === 'city' ? value : null, path: []};
                     };
-                    var place = of('region', region.value, null);
-                    if (place) { place.id += {{ \App\Services\Geography\Address\PlacesOfTheStandingLists::REGIONS_FROM }}; }
-                    return {region: place, city: of('city', city.value, place)};
+                    return {region: of('region', region.value), city: of('city', city.value), place: root.getAttribute('data-place') || null};
                 }
 
                 var quick = Chooser({
@@ -409,7 +420,7 @@
                     if (!body.get('name')) { part('missing-name').focus(); return; }
                     answer.textContent = words.loading;
                     fetch(root.getAttribute('data-missing-url'), {method: 'POST', body: body, credentials: 'same-origin', headers: {'Accept': 'application/json', 'X-CSRF-TOKEN': root.getAttribute('data-token')}})
-                        .then(function (response) { return response.json().then(function (told) { if (!told.message) { throw new Error(); } answer.textContent = told.message; }); })
+                        .then(function (response) { if (!response.ok && response.status !== 422 && response.status !== 429) { throw new Error('status ' + response.status); } return response.json().then(function (told) { answer.textContent = told.message || words.failed; }); })
                         .catch(function () { answer.textContent = words.failed; });
                 });
                 national.addEventListener('input', function () {
@@ -434,7 +445,7 @@
                 }
                 scope.addEventListener('submit', function () { try { sessionStorage.removeItem(draftKey); } catch (error) { /* As above. */ } });
 
-                function countryChanged() { columns(null); district.value = ''; load(null); }
+                function countryChanged() { columns(null); forgetTheWrittenCity(); district.value = ''; load(null); }
                 var asked = country ? country.value : null;
                 var changed = function () { if (country.value !== asked) { asked = country.value; countryChanged(); } };
                 if (country) {

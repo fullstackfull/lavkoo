@@ -16,12 +16,14 @@
     The block needs resources/views/partials/address/_unified-address-script.blade.php on the same page; the legacy city and ZIP rows of
     the form are marked data-ua-other so they show only for other countries.
 --}}
-@if (\App\Services\Geography\Address\AddressAbilities::isOn(\App\Enums\Address\AddressAbility::PlacesForm))
-    @include('partials.address._address-by-levels')
-@else
 @use('App\Services\Address\AddressCatalog')
 @use('App\Services\Address\AddressCountry')
 @use('App\Services\Address\NationalAddress')
+@use('App\Enums\Address\AddressAbility')
+@use('App\Services\Geography\Address\AddressAbilities')
+@if (AddressAbilities::isOn(AddressAbility::PlacesForm))
+    @include('partials.address._address-by-levels')
+@else
 @php
     $address = $address ?? null;
     $ui = $ui ?? 'bs4';

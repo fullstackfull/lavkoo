@@ -7,6 +7,7 @@ use App\Models\BusinessSetting;
 use App\Services\Address\AddressSchema;
 use App\Services\AuditLogger;
 use App\Services\Shipping\CrossBorderPolicy;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Schema;
 
 /** Which of the abilities of the address are switched on in this shop, and the one place that switches them. */
@@ -18,10 +19,14 @@ class AddressAbilities
     {
     }
 
-    /** What a person chose in the panel, whether or not it can be in force. */
+    /** What a person chose in the panel, whether or not it can be in force. A shop whose settings cannot be read yet has chosen nothing. */
     public static function chosen(AddressAbility $ability): bool
     {
-        return (int) getWebConfig(name: $ability->value) === 1;
+        try {
+            return (int) getWebConfig(name: $ability->value) === 1;
+        } catch (QueryException) {
+            return false;
+        }
     }
 
     /** The form rests on the lists of the structured address, so it is in force only while that is: `unified_address_mode` keeps its meaning. */

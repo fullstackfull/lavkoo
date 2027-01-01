@@ -68,8 +68,10 @@ use App\Services\SellerIntelligence\SellerInsightEngine;
 use App\Services\SellerIntelligence\Severity\SellerBaselineProvider;
 use App\Services\SellerIntelligence\Severity\SeverityEngine;
 use App\Services\Catalog\NamesOfTheColours;
+use App\Services\Geography\Address\CarrierPlacesOfTheStandingLinks;
 use App\Services\Geography\Address\PlacesOfTheStandingLists;
 use App\Services\Geography\Contracts\FindsPlaces;
+use App\Services\Geography\Contracts\ResolvesPlacesForCarriers;
 use App\Services\Settings\SettingsInHand;
 use App\Services\Settings\TablesOfTheShop;
 use App\Services\Storefront\MarketsAnOperatorHasOpened;
@@ -136,6 +138,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(Writer::class, SheetWriter::class);
         // The lists of regions and cities that stand answer for the directory of places until that is bound by its own part.
         $this->app->bindIf(FindsPlaces::class, PlacesOfTheStandingLists::class);
+        $this->app->bindIf(ResolvesPlacesForCarriers::class, CarrierPlacesOfTheStandingLinks::class);
 
         // One read of the markets an operator has opened, for one request or one queued job and no longer: a worker that kept its first
         // answer would go on serving the markets of the hour it was started in. `StorefrontResolver::fromConfig()` is built on 169

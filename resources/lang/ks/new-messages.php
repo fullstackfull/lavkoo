@@ -22961,4 +22961,9 @@ return [
 	'address_missing_place_noted' => 'شكرًا لك. سجّلنا الاسم وسنراجعه.',
 	'address_missing_place_only_a_name' => 'اكتب اسم المكان فقط، بلا أرقام ولا شارع.',
 	'address_place_of_another_country' => 'هذا المكان ليس في البلد المختار. اختره من جديد.',
+	'shipping_this_place_waits_to_be_linked' => 'لا نستطيع تأكيد التوصيل إلى هذه المنطقة بعد. لم يُخصم منك أي مبلغ. اختر عنوانًا آخر أو تواصل معنا.',
+	'shipping_delivery_to_this_place_is_not_confirmed' => 'لا نعرف هل يوصّل الناقل إلى هذا العنوان. لم يُخصم منك أي مبلغ. راجع المدينة أو اختر عنوانًا آخر أو تواصل معنا.',
+	'shipping_this_parcel_is_over_the_weight_of_its_carrier' => 'هذا الطلب أثقل مما يقبله الناقل في شحنة واحدة. لم يُخصم منك أي مبلغ. اطلب عددًا أقل أو تواصل معنا.',
+	'countries_without_a_shop_of_ours' => 'بلدان ليس لنا فيها متجر',
+	'a_country_without_a_shop_is_priced_in_the_money_of_the_shop_that_sends' => 'البلد الذي لا متجر لنا فيه يُسعَّر بعملة المتجر المرسِل',
 ];
