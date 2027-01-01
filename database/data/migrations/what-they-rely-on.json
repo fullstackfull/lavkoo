@@ -2944,5 +2944,17 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_08_08_100000_find_the_payments_of_whoever_paid": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "payment_requests": [
+                "created_at",
+                "payer_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

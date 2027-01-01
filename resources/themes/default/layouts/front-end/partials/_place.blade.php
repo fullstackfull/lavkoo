@@ -14,11 +14,12 @@
                     @csrf
                     <input type="hidden" name="storefront" value="{{ $storefront['country'] }}">
                     <button type="submit" class="lk-place__shop" @if ($storefront['chosen']) aria-current="true" @endif>
-                        <img src="{{ theme_asset(path: 'public/assets/front-end/img/flags/' . strtolower(\App\Services\Storefront\StorefrontCountry::of($storefront['country'])) . '.png') }}" alt="" width="26" height="18" loading="lazy">{{ $storefront['name'] }}
+                        <img src="{{ \App\Services\Storefront\StorefrontChoice::flagOf(\App\Services\Storefront\StorefrontCountry::of($storefront['country'])) }}" alt="" width="26" height="26" loading="lazy"><span>{{ $storefront['name'] }}@if (($itsMoney = \App\Services\Storefront\StorefrontChoice::currencyOf($storefront['country'])) !== '')<small><bdi>{{ $itsMoney }}</bdi></small>@endif</span>
                     </button>
                 </form>
             @endforeach
         </div>
+        <p class="lk-place__kept">{{ translate('each_shop_has_its_own_prices_and_its_own_basket_what_you_put_in_this_one_stays_here') }}</p>
     @endif
     @if($currency_model=='multi_currency')
         <div class="lk-place__part">

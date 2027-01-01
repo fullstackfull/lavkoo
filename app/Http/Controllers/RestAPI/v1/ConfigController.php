@@ -14,6 +14,14 @@ use App\Services\Features\FeatureStates;
 use App\Services\Loyalty\WhatAPointIsWorth;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOffer;
+use App\Enums\Payments\PaymentChannel;
+use App\Services\Payments\Doors\ContextOfADoor;
+use App\Services\Payments\Doors\OfferedWays;
+use App\Services\Payments\Doors\WaysToPayHere;
+use App\Services\Payments\Doors\WayToPay;
+use App\Services\Payments\Engine\Data\PaymentContext;
+use Illuminate\Http\Request as HttpRequest;
+use Illuminate\Support\Collection;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use App\Services\Profiles\ProfilesInTheApp;
@@ -81,7 +89,8 @@ class ConfigController extends Controller
             ];
         }
 
-        $paymentMethods = $this->offeredPaymentMethods();
+        $waysHere = $this->waysChosenHere(request());
+        $paymentMethods = $waysHere === null ? $this->offeredPaymentMethods() : $this->asTheAppReadsThem($waysHere);
 
         $shippingType = $this->cacheInHouseShippingType();
         $companyLogo = getWebConfig(name: 'company_web_logo');
@@ -243,7 +252,7 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
             'payment_methods' => $paymentMethods,
             // The methods THIS storefront may offer (J-09.4), beside the global list and never in place of it: a client that reads only
             // `payment_methods` is answered exactly what it was answered before this existed.
-            'storefront_payment_methods' => $this->paymentMethodsOfTheStorefront(paymentMethods: $paymentMethods),
+            'storefront_payment_methods' => $waysHere === null ? $this->paymentMethodsOfTheStorefront(paymentMethods: $paymentMethods) : $paymentMethods,
             'offline_payment' => $offlinePayment,
             'payment_method_image_path' => dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image'),
             'ref_earning_status' => getWebConfig(name: 'ref_earning_status') ?? 0,
@@ -329,7 +338,8 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
             + app(ConsentRules::class)->toldToTheApps()
             // And how an order of this storefront may be paid later (D2-09). A list of its own, because the two above are also what a wallet is
             // topped up with, and nothing but an order is ever paid later. Absent while paying later is off, which is how it ships.
-            + $this->waysToPayLater()
+            + $this->waysToPayLater($waysHere)
+            + $this->whereTheWaysAreAskedFor($waysHere)
             // The kinds of people and shops with a page of their own. Absent while the app shows none, and then the app asks for none.
             + app(ProfilesInTheApp::class)->toldToTheApps()
             // And which features work here at this moment, as the page of the features in the panel has it, so that an app shows or hides them by one list.
@@ -338,11 +348,46 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
     }
 
     /** @return array{storefront_pay_later_methods?: \Illuminate\Support\Collection} */
-    private function waysToPayLater(): array
+    private function waysToPayLater(?OfferedWays $waysHere): array
     {
-        return app(BnplMode::class)->isOn()
-            ? ['storefront_pay_later_methods' => $this->paymentMethodsOfTheStorefront(paymentMethods: app(BnplOffer::class)->forTheApp())]
-            : [];
+        if (!app(BnplMode::class)->isOn()) {
+            return [];
+        }
+
+        $later = app(BnplOffer::class)->forTheApp();
+
+        return ['storefront_pay_later_methods' => $waysHere === null
+            ? $this->paymentMethodsOfTheStorefront(paymentMethods: $later)
+            : $later->filter(static fn (object $method): bool => $waysHere->has($method->key_name))->values()];
+    }
+
+    /** What this market is offered the new way, or null while it runs on its old settings and this answer is what it always was. */
+    private function waysChosenHere(HttpRequest $request): ?OfferedWays
+    {
+        return app(WaysToPayHere::class)->ofAnApp(
+            request: $request,
+            contextOn: static fn (PaymentChannel $channel): PaymentContext => app(ContextOfADoor::class)->here(channel: $channel, amount: null, shoppingIn: null),
+        );
+    }
+
+    /**
+     * The installed apps read two lists, one for every market and one for theirs, and both say the same here. What is paid later stands in its own list,
+     * with the smallest and the largest order, so that no way is shown twice.
+     */
+    private function asTheAppReadsThem(OfferedWays $waysHere): Collection
+    {
+        $payLater = app(BnplMode::class);
+
+        return collect($waysHere->online())
+            ->reject(static fn (WayToPay $way): bool => $payLater->isOn() && $payLater->concerns($way->key))
+            ->map(static fn (WayToPay $way): array => $way->toTheApp())
+            ->values();
+    }
+
+    /** Where an app asks what one basket or one order may be paid with. Absent while nothing is chosen the new way here, and then the lists above are the answer. */
+    private function whereTheWaysAreAskedFor(?OfferedWays $waysHere): array
+    {
+        return $waysHere === null ? [] : ['payment_options' => ['url' => route('api.v1.payment-options'), 'version' => $waysHere->version]];
     }
 
     /**

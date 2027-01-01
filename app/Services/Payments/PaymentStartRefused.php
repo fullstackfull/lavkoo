@@ -26,6 +26,15 @@ final class PaymentStartRefused
         public readonly string $message,
         /** The named route a browser is sent back to. */
         public readonly string $route,
+        /** The ways there are now, for an app that has to show them again; null where nobody was asked for them. An empty list is an answer. */
+        public readonly ?array $availableNow = null,
     ) {
+    }
+
+    /** @return array<string, mixed> what an app is told */
+    public function toTheApp(): array
+    {
+        return ['message' => $this->message, 'errors' => [['code' => $this->code, 'message' => $this->message]]]
+            + ($this->availableNow === null ? [] : ['methods_available_now' => $this->availableNow]);
     }
 }

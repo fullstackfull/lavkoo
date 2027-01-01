@@ -6,8 +6,13 @@ use App\Enums\Wallet\MarketBalanceKind;
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use App\Enums\Payments\PaymentChannel;
+use App\Services\Payments\Doors\ContextOfADoor;
+use App\Services\Payments\Doors\WaysToPayHere;
 use Illuminate\Http\Request;
+use App\Models\Setting;
 use App\Models\WalletTransaction;
+use Illuminate\Support\Collection;
 use App\Utils\Helpers;
 use App\Models\AddFundBonusCategories;
 use App\Services\Wallet\DaysOfALedger;
@@ -17,6 +22,14 @@ use function App\Utils\payment_gateways;
 
 class UserWalletController extends Controller
 {
+
+    /** @return Collection<int, Setting>|null null while the market runs on its old settings */
+    private function waysToAddMoneyHere(): ?Collection
+    {
+        return app(WaysToPayHere::class)->of(
+            app(ContextOfADoor::class)->here(channel: PaymentChannel::WEB, amount: null, shoppingIn: session('currency_code')),
+        )?->withoutPayingLater()->rows();
+    }
 
     public function index(Request $request): View|RedirectResponse
     {
@@ -28,7 +41,7 @@ class UserWalletController extends Controller
             $totalWalletBalance = app(MarketBalanceReader::class)->wallet(auth('customer')->user());
 
             $walletTransactionList = $this->getWalletTransactionList(request: $request, types: $transactionTypes);
-            $paymentGatewayList = payment_gateways();
+            $paymentGatewayList = $this->waysToAddMoneyHere() ?? payment_gateways();
             $addFundBonusList = $this->getAddFundBonusList();
 
             $filterCount = count((array) $request['types']) + (int)!empty($request['transaction_range']) + (int)!empty($request['filter_by']);

@@ -7,8 +7,18 @@
 @php($own ??= false)
 @php($mark = $own ? '-' . $order['id'] : '')
 @php($walletInsufficient = ($customer_balance ?? 0) < ($order['edit_due_amount'] ?? 0))
+{{-- Asked for this very order: its market and what it still owes, wherever its reader shops now. --}}
+@php($door = app(\App\Services\Payments\Doors\StartAtTheDoor::class))
+@php($openPayment = $door->openPaymentOfTheOrder($order))
+@php($waysHere = $door->waysOfTheOrder(request: request(), order: $order))
+@php($paymentGatewayList = $waysHere?->rows() ?? $paymentGatewayList)
+@php($isOwnWayAllowed = static fn (string $way): bool => $waysHere?->allowsOwnWay($way) ?? true)
+@if ($openPayment)
+    @include('web-views.partials._payment-waits', ['openPayment' => $openPayment, 'level' => 3])
+@else
 <form action="{{ route('customer.customer-order-edit-pay-amount') }}" method="POST" class="needs-validation lk-paying" id="cash_on_delivery_form{{ $mark }}">
     @csrf
+    @include('web-views.partials._what-was-seen')
     <input type="hidden" name="external_redirect_link" value="{{ route('web-payment-success') }}">
     <input type="hidden" name="payment_platform" value="web">
     <input type="hidden" name="order_id" value="{{ $order['id'] }}">
@@ -22,6 +32,7 @@
     </div>
 
     <div class="lk-paying__ways">
+        @if($isOwnWayAllowed('cash_on_delivery'))
         @if($isPhysicalProduct && $cashOnDeliveryStatus && !app(StorefrontPaymentMethods::class)->isSwitchedOff(method: StorefrontPaymentMethods::CASH_ON_DELIVERY))
             <input type="hidden" name="payment_method" value="cash_on_delivery" checked>
             <x-lk.choice :id="'cod-for-cart' . $mark" class="payment-method-active cod-for-cart" :title="translate('Cash_on_Delivery')">
@@ -37,11 +48,14 @@
                 <a id="bring_change_amount_btn{{ $mark }}" class="lk-btn is-text is-small" data-toggle="collapse" href="#bring_change_amount{{ $mark }}" role="button" aria-expanded="true" aria-controls="bring_change_amount{{ $mark }}">{{ translate('See_Less') }}</a>
             </div>
         @endif
+        @endif
+        @if($isOwnWayAllowed('wallet'))
         @if(getWebConfig(name: 'wallet_status') == 1 && $order['is_guest'] != 1  && auth('customer')->check() && $order['customer_id'] == auth('customer')->id())
             <x-lk.choice :class="'pay-via-wallet' . ($walletInsufficient ? ' wallet-disabled' : '')" :title="translate('Pay_via_Wallet')" :text="$walletInsufficient ? translate('Insufficient wallet balance') : null">
                 <x-slot:input><input type="radio" name="way_of_paying" @disabled($walletInsufficient)></x-slot:input>
                 <x-slot:end><x-lk.icon name="wallet" /></x-slot:end>
             </x-lk.choice>
+        @endif
         @endif
         @if ($walletStatus == 1)
             <p id="wallet-info-section{{ $mark }}" class="d-none wallet-info-section lk-paying__left">
@@ -56,6 +70,8 @@
                 $gatewayImgPath = dynamicAsset(path: 'public/assets/back-end/img/modal/payment-methods/' . $payment_gateway->key_name . '.png');
                 if ($additionalData != null && $additionalData?->gateway_image && file_exists(base_path('storage/app/public/payment_modules/gateway_image/' . $additionalData->gateway_image))) {
                     $gatewayImgPath = $additionalData->gateway_image ? dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image/' . $additionalData->gateway_image) : $gatewayImgPath;
+                } elseif (!empty($additionalData->logo_url)) {
+                    $gatewayImgPath = $additionalData->logo_url;
                 }
                 ?>
                 <x-lk.choice :title="$payment_gateway->additional_data && json_decode($payment_gateway->additional_data)->gateway_title != null ? json_decode($payment_gateway->additional_data)->gateway_title : translateIfKnown(str_replace('_', ' ', $payment_gateway->key_name))" :text="translate('Pay_via_online')">
@@ -64,6 +80,7 @@
                 </x-lk.choice>
             @endforeach
         @endif
+        @if ($isOwnWayAllowed('offline_payment'))
         @if (isset($offlinePaymentMethods) && $offlinePaymentStatus['status'])
             <x-lk.choice :title="translate('Pay_offline')">
                 <x-slot:input><input type="radio" id="pay_offline{{ $mark }}" name="online_payment" class="pay_offline" value="pay_offline"></x-slot:input>
@@ -75,6 +92,8 @@
                 @endforeach
             </div>
         @endif
+        @endif
     </div>
     <x-lk.button kind="main" type="submit" wide class="payment-proceed-btn">{{ translate('Proceed') }}</x-lk.button>
 </form>
+@endif
