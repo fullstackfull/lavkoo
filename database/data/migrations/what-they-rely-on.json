@@ -2944,5 +2944,15 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_04_100000_create_the_accounts_of_oto": {
+        "creates": [
+            "oto_accounts",
+            "oto_account_bindings"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

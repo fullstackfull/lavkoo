@@ -8,6 +8,7 @@ use App\Enums\Fulfillment\ProviderCode;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
 use App\Models\ProviderSyncState;
+use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Support\PiiRedactor;
 use App\Services\Fulfillment\Support\ProviderConfig;
@@ -216,19 +217,28 @@ class FulfillmentRecovery
         $polled = 0;
 
         foreach ($this->connections->isGloballyEnabled() ? ProviderCode::cases() : [] as $code) {
-            foreach ($this->connections->accounts($code) as $account) {
-                $polled += $account->enabled ? $this->pollAccount($code, $account, $perAccount) : 0;
-            }
+            $polled += $this->pollCarrier($code, $perAccount);
         }
 
         return $polled;
     }
 
-    private function pollAccount(ProviderCode $code, ProviderConfig $account, int $limit): int
+    /** The same for one carrier, for those that have a schedule of their own. */
+    public function pollCarrier(ProviderIdentity $carrier, int $perAccount = 50): int
+    {
+        $polled = 0;
+        foreach ($this->connections->isGloballyEnabled() ? $this->connections->accounts($carrier) : [] as $account) {
+            $polled += $account->enabled ? $this->pollAccount($carrier, $account, $perAccount) : 0;
+        }
+
+        return $polled;
+    }
+
+    private function pollAccount(ProviderIdentity $code, ProviderConfig $account, int $limit): int
     {
         $polled = 0;
         $adapter = $this->registry->adapter($code, $account->account());
-        $open = ShipmentAccounts::narrow(ProviderFulfillment::where('provider', $code->value), $account->account())
+        $open = ShipmentAccounts::narrow(ProviderFulfillment::where('provider', $code->code()), $account->account())
             ->whereIn('status', [
                 FulfillmentStatus::Submitted->value, FulfillmentStatus::Processing->value, FulfillmentStatus::InTransit->value,
                 FulfillmentStatus::OutForDelivery->value, FulfillmentStatus::DeliveryPostponed->value, FulfillmentStatus::DeliveryFailed->value,

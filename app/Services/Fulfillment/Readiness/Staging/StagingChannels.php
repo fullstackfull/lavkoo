@@ -241,7 +241,7 @@ final class StagingChannels
     {
         return new OutboundChannel(
             key: 'fulfillment_providers',
-            label: 'Fulfillment providers (M5AZN, Torod Point): credentials and switches',
+            label: 'Fulfillment providers (M5AZN, Torod Point, OTO): credentials and switches',
             risk: OutboundChannel::HIGH,
             why: 'A second layer behind the environment switches: no stored credential, nothing enabled, dispatch off and dry run on. The credentials are encrypted with the production APP_KEY, so a new key already makes them unreadable.',
             targets: [
@@ -281,6 +281,12 @@ final class StagingChannels
                         '$.stock_field_confirmed_path' => 'NULL',
                     ]),
                     scope: self::ofProviders('m5azn', 'torod_point'),
+                ),
+                new SinkTarget(
+                    table: 'oto_accounts',
+                    columns: ['enabled', 'credentials'],
+                    armed: static fn (SqlDialect $sql): string => 'enabled = 1 OR ' . $sql->nonBlank('credentials'),
+                    set: static fn (): string => 'enabled = 0, credentials = NULL',
                 ),
             ],
         );
