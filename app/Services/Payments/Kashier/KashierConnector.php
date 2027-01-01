@@ -84,6 +84,7 @@ final class KashierConnector implements PaymentConnector, EndsWhatWaits
             pageOpens: [PaymentMethodKind::CARD->value, PaymentMethodKind::APPLE_PAY->value],
             givesBackWhole: [PaymentMethodKind::INSTAPAY->value],
             givesNothingBack: GivesBackThroughKashier::WAITS_FOR_THE_CONTRACT,
+            nobodyEnds: [PaymentMethodKind::PAY_CODE->value],
         );
     }
 
