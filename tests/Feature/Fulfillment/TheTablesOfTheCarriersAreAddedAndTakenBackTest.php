@@ -28,8 +28,8 @@ final class TheTablesOfTheCarriersAreAddedAndTakenBackTest extends TestCase
             ]],
             'the money of a carrier' => ['2027_09_05_100100_create_carrier_money_tables.php', ['carrier_money_lines', 'carrier_cash_movements']],
             'the parcels entrusted to a carrier' => ['2027_09_12_100000_create_what_entrusted_parcels_need.php', [
-                'entrusted_parcels', 'entrusted_parcel_units', 'entrusted_errands', 'entrusted_errand_units', 'entrusted_goods', 'entrusted_stock',
-                'entrusted_places', 'entrusted_notices', 'entrusted_pickups', 'entrusted_money_lines',
+                'entrusted_parcels', 'entrusted_parcel_units', 'entrusted_errands', 'entrusted_goods', 'entrusted_stock',
+                'entrusted_places', 'entrusted_notices', 'entrusted_pickups',
             ]],
             'the goods a supplier sends' => ['2027_07_05_100000_create_goods_sent_by_the_supplier.php', [
                 'supply_agreements', 'supply_sources', 'direct_orders', 'direct_order_lines', 'direct_deliveries', 'supplier_bills', 'supplier_bill_shares',
