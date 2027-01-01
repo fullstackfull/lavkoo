@@ -1019,6 +1019,10 @@ another company's, the platform-wide connection and a row that names no company 
 employee's own books, and what changes something has to name the company. The three lists are narrowed by one model scope
 (`StaffCountryCompanyRowScope`). An unrestricted employee reaches every Odoo screen as before.
 
+The documents told to Odoo (`GET admin/accounting/odoo/documents`) are listed by the same scope, and asking again about one or opening its copy is judged by the
+company the document was written for (`odoo_document.route:document`). The page of choices for the books (`GET` and `POST admin/accounting/odoo/documents/choices`, and the reading of
+names beside it) is judged by the company of the scope it names (`odoo_scope.input:scope`, `odoo_scope.route:scope`).
+
 **What waits for a person, the channel logs and Delivery Syria.** The rows and the counts of the attention page, and each action on a row, are
 judged by the channel account or the company the row names; a row that names neither is shown to unrestricted employees only. The calls and
 events of the channels are narrowed by their account. The Delivery Syria settings are one account for the installation and are REFUSED.

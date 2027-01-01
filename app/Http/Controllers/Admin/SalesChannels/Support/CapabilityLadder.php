@@ -6,6 +6,7 @@ use App\Enums\SalesChannels\IntegrationCapability;
 use App\Models\Admin;
 use App\Models\SalesChannelAccount;
 use App\Services\SalesChannels\ChannelAccountService;
+use App\Services\SalesChannels\Support\ChannelOperations;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -64,7 +65,8 @@ final class CapabilityLadder
     }
 
     /**
-     * The approvals recorded for the extra scopes (product writes, webhook management, notification management), with who gave them.
+     * The approvals recorded for the extra scopes (product writes, webhook management, notification management), with who gave them. The one for the business of the shops in
+     * Odoo is not among them: no sales channel can use it, and it is given on the page of the Odoo connection.
      *
      * @return array<string, array{by: string|null, at: CarbonInterface|null, reason: string|null}|null> scope => approval, null when none is on record
      */
@@ -73,7 +75,7 @@ final class CapabilityLadder
         $approvals = (array) ($account->capability_approvals ?? []);
         $names = $this->adminNames($approvals);
 
-        return collect(ChannelAccountService::EXTRA_SCOPES)->mapWithKeys(fn (string $scope): array => [$scope => $this->recorded($approvals[$scope] ?? null, $names)])->all();
+        return collect(ChannelAccountService::EXTRA_SCOPES)->reject(ChannelOperations::SCOPE_ODOO_BUSINESS)->mapWithKeys(fn (string $scope): array => [$scope => $this->recorded($approvals[$scope] ?? null, $names)])->all();
     }
 
     /**

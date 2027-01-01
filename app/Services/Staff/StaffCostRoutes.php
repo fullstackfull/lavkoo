@@ -2,6 +2,12 @@
 
 namespace App\Services\Staff;
 
+use App\Http\Controllers\Admin\Odoo\Purchases\AgreementController;
+use App\Http\Controllers\Admin\Odoo\Purchases\BillController;
+use App\Http\Controllers\Admin\Odoo\Purchases\DirectOrderController;
+use App\Http\Controllers\Admin\Odoo\Purchases\SaleController;
+use App\Http\Controllers\Admin\Odoo\Purchases\SupplierAccountController;
+use App\Http\Controllers\Admin\Odoo\Purchases\SwitchController;
 use App\Http\Controllers\Admin\OperationalCosts\OverviewController;
 use App\Http\Controllers\Admin\OperationalCosts\ProductCostController;
 use App\Http\Controllers\Admin\OperationalCosts\ProfitabilityController;
@@ -65,6 +71,54 @@ final class StaffCostRoutes
         ReportController::class => [
             'index' => ['unavailable'],
             'export' => ['unavailable'],
+        ],
+        // The goods that suppliers send: a supplier's bill is one paper for the sales of several markets, and what we owe them is one figure. Neither can be narrowed.
+        AgreementController::class => [
+            'index' => ['unavailable'],
+            'store' => ['unavailable'],
+            'approve' => ['unavailable'],
+            'withdraw' => ['unavailable'],
+        ],
+        BillController::class => [
+            'index' => ['unavailable'],
+            'create' => ['unavailable'],
+            'store' => ['unavailable'],
+            'show' => ['unavailable'],
+            'paper' => ['unavailable'],
+            'divide' => ['unavailable'],
+            'divideByCost' => ['unavailable'],
+            'tax' => ['unavailable'],
+            'approve' => ['unavailable'],
+            'void' => ['unavailable'],
+        ],
+        DirectOrderController::class => [
+            'index' => ['unavailable'],
+            'show' => ['unavailable'],
+            'sent' => ['unavailable'],
+            'accepted' => ['unavailable'],
+            'callOff' => ['unavailable'],
+            'cost' => ['unavailable'],
+            'delivery' => ['unavailable'],
+            'claim' => ['unavailable'],
+            'collection' => ['unavailable'],
+        ],
+        SaleController::class => [
+            'find' => ['unavailable'],
+            'show' => ['unavailable'],
+            'say' => ['unavailable'],
+            'prepare' => ['unavailable'],
+        ],
+        SupplierAccountController::class => [
+            'index' => ['unavailable'],
+            'show' => ['unavailable'],
+            'money' => ['unavailable'],
+            'use' => ['unavailable'],
+            'giveUp' => ['unavailable'],
+        ],
+        SwitchController::class => [
+            'index' => ['unavailable'],
+            'save' => ['unavailable'],
+            'close' => ['unavailable'],
         ],
     ];
 

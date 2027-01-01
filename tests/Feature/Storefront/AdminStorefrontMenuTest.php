@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Services\Odoo\Contracts\StandsInTheSidebar;
+use App\Services\Odoo\Data\SidebarLine;
 use App\Services\Payments\Bnpl\BnplMode;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -84,5 +86,25 @@ class AdminStorefrontMenuTest extends AdminStorefrontScreenTestCase
 
             $this->assertSame($isShown, str_contains($sideBar, 'href="' . route('admin.orders.pay-later-promises.index') . '"'), $mode);
         }
+    }
+
+    /** A part of Odoo adds its page from its own provider. What is not a route of the panel is left out, as with every other line. */
+    public function test_the_lines_of_the_parts_of_odoo_are_in_the_side_bar(): void
+    {
+        $this->signInAs(self::MASTER);
+        $this->app->instance('test.sidebar', new class implements StandsInTheSidebar {
+            public function lines(): array
+            {
+                return [
+                    new SidebarLine(slug: 'a-part-of-odoo', label: 'Odoo_Accounting', route: 'admin.accounting.odoo.index', pattern: 'admin/a-part*'),
+                    new SidebarLine(slug: 'a-page-not-there', label: 'Odoo_Accounting', route: 'admin.no-such-page', pattern: 'admin/none*'),
+                ];
+            }
+        });
+        $this->app->tag(['test.sidebar'], StandsInTheSidebar::TAG);
+        $sideBar = view('layouts.admin.partials.v2._side-bar')->render();
+
+        $this->assertStringContainsString('data-item="a-part-of-odoo"', $sideBar);
+        $this->assertStringNotContainsString('a-page-not-there', $sideBar);
     }
 }

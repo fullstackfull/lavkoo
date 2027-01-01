@@ -23,15 +23,18 @@ use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\Notification\SellerPhones;
 use App\Services\OrderEditService;
 use App\Services\OrderService;
+use App\Services\Odoo\Taxes\Who\PartySeats;
 use App\Services\Panel\MarketsOfTheReader;
 use App\Services\Panel\OrderOfAList;
 use App\Traits\OrderEditManager;
+use App\Utils\Helpers;
 use Exception;
 use App\Traits\CommonTrait;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Http\Request;
 use App\Services\ShopService;
 use App\Services\Staff\SensitiveAdminAction;
+use App\Services\Staff\StaffCompanyScope;
 use App\Traits\PaginatorTrait;
 use App\Services\Storefront\MarketOfASettingsRow;
 use App\Services\Reports\ReportWindow;
@@ -54,6 +57,7 @@ use App\Http\Controllers\BaseController;
 use App\Models\Admin;
 use App\Events\WithdrawStatusUpdateEvent;
 use App\Models\Seller;
+use App\Models\OdooTaxPartySeat;
 use App\Models\SellerWallet;
 use App\Models\WithdrawRequest;
 use Illuminate\Support\Facades\DB;
@@ -651,7 +655,13 @@ class VendorController extends BaseController
 
     public function getSettingListTabView(Request $request, $seller, $id): View
     {
-        return view('admin-views.vendor.view.setting', compact('seller'));
+        $maySayWhere = PartySeats::isReady() && Helpers::module_permission_check('operational_costs') && app(StaffCompanyScope::class)->companyIds() === null;
+
+        return view('admin-views.vendor.view.setting', [
+            'seller' => $seller,
+            'maySayWhere' => $maySayWhere,
+            'seat' => $maySayWhere ? app(PartySeats::class)->countryOf(party: OdooTaxPartySeat::SELLER, partyId: (int) $seller['id']) : null,
+        ]);
     }
 
     public function updateSetting(Request $request, $id): RedirectResponse

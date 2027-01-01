@@ -8,6 +8,8 @@ use App\Models\InventoryLocation;
 use App\Models\InventoryLocationBalance;
 use App\Models\ProviderProductMapping;
 use App\Services\Fulfillment\FulfillmentSchema;
+use App\Services\Odoo\StockAndOrders\Stock\StockPlaces;
+use App\Services\Odoo\StockAndOrders\Stock\UnitsOdooHasNotCounted;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +25,8 @@ use Illuminate\Support\Facades\DB;
  *    a variant is its own quantity, and what the store does not count in units (a digital product, unlimited stock, a product a provider holds, a variant that is not there, the
  *    whole of a product sold per variant, a product of another market) is unknown. The figure is confirmed as of the moment it was read.
  *
+ *  - A location Odoo counts is read from the same balances, as old as its place allows, less the channel orders its figure does not name yet.
+ *
  * Nothing here ever writes anything: not the provider's figures, not the storefront's stock, and reading a channel's quantity never changes ours.
  */
 class LocationStockReader
@@ -33,6 +37,8 @@ class LocationStockReader
     public function __construct(
         private readonly ReservationService $reservations,
         private readonly InventoryLocationMarket $market,
+        private readonly StockPlaces $odooPlaces,
+        private readonly UnitsOdooHasNotCounted $notCountedByOdoo,
     ) {
     }
 
@@ -101,6 +107,17 @@ class LocationStockReader
     {
         if ($found->available === null) {
             return $found;
+        }
+
+        $place = $location->isCountedByOdoo() ? $this->odooPlaces->ofLocation(locationId: (int) $location->id) : null;
+        if ($place !== null) {
+            return new StockAvailability(
+                available: $found->available,
+                quality: $this->withFreshness($found->quality, $found->syncedAt, minutes: $place->longest_age_minutes),
+                syncedAt: $found->syncedAt,
+                source: $found->source,
+                inFlight: $this->notCountedByOdoo->ofTheChannels(place: $place, productId: $productId, variantKey: $variantKey, exceptReservation: $exceptReservation),
+            );
         }
 
         return new StockAvailability(
@@ -249,12 +266,12 @@ class LocationStockReader
     }
 
     /** A confirmed figure that has not been refreshed for too long is stale: the source may have changed and we have not heard. */
-    private function withFreshness(string $quality, ?CarbonInterface $syncedAt): string
+    private function withFreshness(string $quality, ?CarbonInterface $syncedAt, ?int $minutes = null): string
     {
         if ($quality !== StockAvailability::CONFIRMED) {
             return $quality;
         }
-        $limit = (int) config('sales_channels.stock.stale_after_minutes', 180);
+        $limit = $minutes ?? (int) config('sales_channels.stock.stale_after_minutes', 180);
 
         return $syncedAt === null || $syncedAt->lt(now()->subMinutes($limit)) ? StockAvailability::STALE : StockAvailability::CONFIRMED;
     }

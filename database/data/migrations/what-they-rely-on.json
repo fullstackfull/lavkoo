@@ -2944,5 +2944,238 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_07_01_100000_create_the_odoo_engine": {
+        "creates": [
+            "odoo_installations",
+            "odoo_databases",
+            "odoo_connections",
+            "odoo_shapes",
+            "odoo_scopes",
+            "odoo_policies",
+            "odoo_stops",
+            "odoo_links",
+            "odoo_events",
+            "odoo_writes",
+            "odoo_heard",
+            "odoo_cursors",
+            "odoo_conflicts",
+            "odoo_approvals",
+            "odoo_trail"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_01_100100_hear_a_hint_of_odoo_and_keep_what_a_preview_found": {
+        "creates": [],
+        "adds": [
+            "notice_key",
+            "hinted_at",
+            "preview"
+        ],
+        "relies_on": {
+            "odoo_connections": [],
+            "odoo_cursors": [],
+            "odoo_policies": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_01_100200_say_which_choice_an_event_for_odoo_waits_for": {
+        "creates": [],
+        "adds": [
+            "waits_for"
+        ],
+        "relies_on": {
+            "odoo_events": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_02_100000_create_the_trade_with_odoo": {
+        "creates": [
+            "odoo_trade_questions",
+            "odoo_trade_units",
+            "odoo_trade_packs",
+            "odoo_trade_price_rules"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_03_100000_create_the_stock_and_the_orders_shared_with_odoo": {
+        "creates": [
+            "odoo_stock_places",
+            "odoo_counted_units",
+            "odoo_deliveries",
+            "odoo_set_aside",
+            "odoo_stock_holds"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_04_100000_create_the_odoo_documents": {
+        "creates": [
+            "odoo_documents"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_05_100000_create_goods_sent_by_the_supplier": {
+        "creates": [
+            "supply_agreements",
+            "supply_sources",
+            "direct_orders",
+            "direct_order_lines",
+            "direct_deliveries",
+            "supplier_bills",
+            "supplier_bill_shares",
+            "supplier_money",
+            "supplier_money_uses",
+            "supplier_claims",
+            "direct_collections",
+            "direct_supply_closed_books"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_06_100000_create_the_settlements_of_channels": {
+        "creates": [
+            "channel_statement_sources",
+            "channel_statement_files",
+            "channel_statements",
+            "channel_statement_lines",
+            "channel_payouts",
+            "channel_payout_parts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_06_100100_create_the_bank_lines_of_companies": {
+        "creates": [
+            "channel_bank_accounts",
+            "channel_bank_lines",
+            "channel_bank_uses"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_07_100000_create_the_expenses_of_the_shop": {
+        "creates": [
+            "shop_expenses",
+            "shop_expense_lines",
+            "shop_expense_shares",
+            "shop_expense_papers",
+            "shop_expense_payments",
+            "shop_expense_decisions",
+            "shop_expense_moments"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_07_100100_create_the_rules_of_the_expenses": {
+        "creates": [
+            "shop_expense_contracts",
+            "shop_expense_rules",
+            "shop_expense_budgets"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_07_100200_create_the_choices_of_the_expenses": {
+        "creates": [
+            "shop_expense_choices",
+            "shop_expense_goods_parts",
+            "shop_expense_company_papers"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_08_100000_create_the_tax_rules_of_every_company": {
+        "creates": [
+            "odoo_tax_registrations",
+            "odoo_tax_rules",
+            "odoo_tax_goods_classes",
+            "odoo_tax_ties",
+            "odoo_tax_sending_settings"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_08_100100_create_the_tax_decisions_of_every_line": {
+        "creates": [
+            "odoo_tax_decisions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_08_100200_say_who_sells_and_who_owes_the_tax": {
+        "creates": [
+            "odoo_tax_answers",
+            "odoo_tax_selling_companies",
+            "odoo_tax_party_registrations"
+        ],
+        "adds": [
+            "source_words",
+            "source_seen_on"
+        ],
+        "relies_on": {
+            "odoo_tax_rules": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_08_100300_say_where_a_supplier_is_and_what_needs_no_tax_line": {
+        "creates": [
+            "odoo_tax_party_seats",
+            "odoo_tax_kinds_without_a_line"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_09_100000_create_the_odoo_matching_centre": {
+        "creates": [
+            "odoo_matching_settings",
+            "odoo_matching_runs",
+            "odoo_matching_reads",
+            "odoo_matching_items",
+            "odoo_matching_refs",
+            "odoo_matching_shares",
+            "odoo_matching_cases",
+            "odoo_matching_proposals",
+            "odoo_matching_limits",
+            "odoo_matching_closings",
+            "odoo_matching_closing_items",
+            "odoo_matching_steps"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

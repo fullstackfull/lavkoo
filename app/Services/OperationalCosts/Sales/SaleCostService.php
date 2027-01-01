@@ -8,6 +8,7 @@ use App\Models\InventoryCostConsumption;
 use App\Models\OperationalCostEntry;
 use App\Models\OperationalCostReturnDecision;
 use App\Models\ProviderFulfillmentItem;
+use App\Services\DirectSupply\CostOfADirectLine;
 use App\Services\OperationalCosts\CostLedger;
 use App\Services\OperationalCosts\Data\CostDraft;
 use App\Services\OperationalCosts\Data\LayerReceipt;
@@ -56,13 +57,18 @@ class SaleCostService
         if (!OperationalCostsSwitch::enabled()) {
             return [];
         }
+        // A line a supplier sends has a cost of its own: neither our layers nor a cancellation of the customer say what the supplier is owed.
+        $sentBySuppliers = app(CostOfADirectLine::class)->refresh(sale: $document);
         if ($document->isCancelled()) {
-            return $this->cancelAllLines($document);
+            return $this->cancelAllLines($document, $sentBySuppliers);
         }
 
         $recognition = (string) config('operational_costs.cogs_recognition.' . $document->salesChannel, 'delivered');
-        $outcomes = [];
+        $outcomes = array_values(array_filter($sentBySuppliers));
         foreach ($document->lines as $line) {
+            if (array_key_exists($line->targetType . ':' . $line->targetId, $sentBySuppliers)) {
+                continue;
+            }
             if ($line->quantity < 1) {
                 $cancelled = $this->cancelLine($document, $line);
                 if ($cancelled !== null) {
@@ -119,12 +125,16 @@ class SaleCostService
     /**
      * A cancelled sale: every line gives its units back and stops counting.
      *
+     * @param array<string, RecordOutcome|null> $sentBySuppliers
      * @return list<RecordOutcome>
      */
-    private function cancelAllLines(SaleDocument $document): array
+    private function cancelAllLines(SaleDocument $document, array $sentBySuppliers): array
     {
-        $outcomes = [];
+        $outcomes = array_values(array_filter($sentBySuppliers));
         foreach ($document->lines as $line) {
+            if (array_key_exists($line->targetType . ':' . $line->targetId, $sentBySuppliers)) {
+                continue;
+            }
             $cancelled = $this->cancelLine($document, $line);
             if ($cancelled !== null) {
                 $outcomes[] = $cancelled;

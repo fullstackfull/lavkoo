@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin\Marketplace;
 
 use App\Http\Controllers\BaseController;
+use App\Models\OdooTaxPartySeat;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Services\AuditLogger;
 use App\Services\Marketplace\GoodsByNumber;
 use App\Services\Marketplace\GoodsOnTheirWay;
+use App\Services\Odoo\Taxes\Who\PartySeats;
 use App\Services\Staff\StaffCountryScope;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -21,7 +23,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class SupplierController extends BaseController
 {
-    public function __construct(private readonly AuditLogger $audit, private readonly GoodsOnTheirWay $onTheirWay, private readonly StaffCountryScope $staffScope)
+    public function __construct(private readonly AuditLogger $audit, private readonly GoodsOnTheirWay $onTheirWay, private readonly StaffCountryScope $staffScope, private readonly PartySeats $seats)
     {
     }
 
@@ -48,6 +50,7 @@ class SupplierController extends BaseController
             'paginator' => $paginator,
             'search' => $request?->input('search'),
             'coming' => $coming,
+            'seats' => PartySeats::isReady() ? $this->seats->countriesOf(party: OdooTaxPartySeat::SUPPLIER, partyIds: $suppliers->pluck('id')->all()) : null,
             'goods' => GoodsByNumber::of(productIds: collect($coming)->pluck('products')->flatten()),
         ]);
     }
@@ -59,6 +62,7 @@ class SupplierController extends BaseController
         $data['created_by'] = auth('admin')->id();
 
         $supplier = Supplier::create($data);
+        $this->writeWhereItIs(request: $request, supplier: $supplier);
         $this->audit->record(action: 'procurement.supplier_created', subject: ['type' => 'supplier', 'id' => $supplier->id], after: ['name' => $supplier->name]);
         ToastMagic::success(translate('supplier_created'));
 
@@ -69,6 +73,7 @@ class SupplierController extends BaseController
     {
         $supplier = Supplier::ownedBy(null)->findOrFail($id);
         $supplier->update($this->validated($request));
+        $this->writeWhereItIs(request: $request, supplier: $supplier);
         ToastMagic::success(translate('supplier_updated'));
 
         return back();
@@ -87,13 +92,24 @@ class SupplierController extends BaseController
         }
 
         $supplier->delete();
+        $this->seats->write(party: OdooTaxPartySeat::SUPPLIER, partyId: $id, country: null, by: auth('admin')->user());
         ToastMagic::success(translate('supplier_deleted'));
 
         return back();
     }
 
+    /** The country decides whether a tax is withheld from what the supplier is paid. A form that does not ask for it changes nothing. */
+    private function writeWhereItIs(Request $request, Supplier $supplier): void
+    {
+        if ($request->has(PartySeats::FIELD)) {
+            $this->seats->write(party: OdooTaxPartySeat::SUPPLIER, partyId: $supplier->id, country: $request->input(PartySeats::FIELD), by: $request->user('admin'));
+        }
+    }
+
     private function validated(Request $request): array
     {
+        $request->validate([PartySeats::FIELD => PartySeats::CHECK]);
+
         return $request->validate([
             'name' => 'required|string|max:191',
             'contact_name' => 'nullable|string|max:191',

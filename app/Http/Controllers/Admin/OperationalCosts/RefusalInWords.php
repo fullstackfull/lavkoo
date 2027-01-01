@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\OperationalCosts;
 
+use App\Services\DirectSupply\Support\SupplyRefusal;
 use Throwable;
 
 /**
@@ -78,6 +79,9 @@ class RefusalInWords
 
     public static function of(Throwable $refusal): string
     {
+        if ($refusal instanceof SupplyRefusal) {
+            return $refusal->said();
+        }
         foreach (self::SENTENCES as $pattern => $key) {
             if (preg_match($pattern, $refusal->getMessage(), $parts) === 1) {
                 return self::said($key, $parts);
