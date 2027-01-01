@@ -16887,4 +16887,13 @@ return [
 	'capability_cancel_shipment' => 'शिपमेंट रद्द करना',
 	'capability_notices' => 'स्वचालित सूचनाएँ',
 	'capability_statements' => 'वसूली के विवरण',
+	'doc_gap_cancel_shipment' => 'शिपमेंट रद्द करने का अनुरोध नहीं है',
+	'doc_gap_search_by_own_reference' => 'हमारे नंबर से खोज नहीं होती',
+	'doc_gap_notices' => 'स्वचालित सूचनाएँ नहीं हैं',
+	'doc_gap_statement_of_collection' => 'वसूली का विवरण पढ़ने का अनुरोध नहीं है',
+	'doc_gap_price_validity' => 'दाम कितने समय तक मान्य है, यह नहीं बताया गया',
+	'doc_gap_list_of_tracking_codes' => 'ट्रैकिंग कोड के अर्थ नहीं दिए गए',
+	'doc_gap_test_address' => 'परीक्षण सिस्टम का पता नहीं दिया गया',
+	'doc_gap_public_interface' => 'व्यापारियों के लिए कोई प्रकाशित इंटरफ़ेस नहीं है',
+	'provider_role_courier' => 'कूरियर — आपके खाते पर आपका सामान पहुँचाता है।',
 ];

@@ -24113,4 +24113,13 @@ return [
 	'capability_cancel_shipment' => 'إلغاء الشحنة',
 	'capability_notices' => 'الإشعارات التلقائية',
 	'capability_statements' => 'كشف التحصيل',
+	'doc_gap_cancel_shipment' => 'لا يوجد طلب لإلغاء الشحنة',
+	'doc_gap_search_by_own_reference' => 'لا يمكن البحث عن الشحنة برقمنا',
+	'doc_gap_notices' => 'لا توجد إشعارات تلقائية',
+	'doc_gap_statement_of_collection' => 'لا يوجد طلب لقراءة كشف التحصيل',
+	'doc_gap_price_validity' => 'مدة صلاحية السعر غير مذكورة',
+	'doc_gap_list_of_tracking_codes' => 'معاني رموز المتابعة غير مذكورة',
+	'doc_gap_test_address' => 'عنوان البيئة التجريبية غير مذكور',
+	'doc_gap_public_interface' => 'لا توجد طريقة ربط منشورة للتجار',
+	'provider_role_courier' => 'شركة شحن توصل بضاعتك على حسابك معها.',
 ];

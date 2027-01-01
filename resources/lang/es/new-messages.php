@@ -24214,4 +24214,13 @@ return [
 	'capability_cancel_shipment' => 'Cancelación de envíos',
 	'capability_notices' => 'Avisos automáticos',
 	'capability_statements' => 'Extractos de cobros',
+	'doc_gap_cancel_shipment' => 'No hay solicitud para cancelar el envío',
+	'doc_gap_search_by_own_reference' => 'No se puede buscar por nuestra referencia',
+	'doc_gap_notices' => 'No hay avisos automáticos',
+	'doc_gap_statement_of_collection' => 'No hay solicitud para leer el extracto de cobros',
+	'doc_gap_price_validity' => 'No se indica cuánto vale un precio',
+	'doc_gap_list_of_tracking_codes' => 'No se indica el significado de los códigos de seguimiento',
+	'doc_gap_test_address' => 'No se indica la dirección del sistema de pruebas',
+	'doc_gap_public_interface' => 'No hay una interfaz publicada para comercios',
+	'provider_role_courier' => 'Transportista: entrega tus productos con tu cuenta.',
 ];

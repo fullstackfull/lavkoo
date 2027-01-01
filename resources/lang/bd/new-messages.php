@@ -17036,4 +17036,13 @@ return [
 	'capability_cancel_shipment' => 'চালান বাতিল',
 	'capability_notices' => 'স্বয়ংক্রিয় বার্তা',
 	'capability_statements' => 'আদায়ের বিবরণী',
+	'doc_gap_cancel_shipment' => 'চালান বাতিলের অনুরোধ নেই',
+	'doc_gap_search_by_own_reference' => 'আমাদের নম্বরে খোঁজা যায় না',
+	'doc_gap_notices' => 'স্বয়ংক্রিয় বার্তা নেই',
+	'doc_gap_statement_of_collection' => 'আদায়ের বিবরণী পড়ার অনুরোধ নেই',
+	'doc_gap_price_validity' => 'দাম কতদিন থাকে তা বলা নেই',
+	'doc_gap_list_of_tracking_codes' => 'ট্র্যাকিং কোডের অর্থ দেওয়া নেই',
+	'doc_gap_test_address' => 'পরীক্ষার ব্যবস্থার ঠিকানা দেওয়া নেই',
+	'doc_gap_public_interface' => 'ব্যবসায়ীদের জন্য প্রকাশিত সংযোগ নেই',
+	'provider_role_courier' => 'কুরিয়ার — আপনার অ্যাকাউন্টে আপনার পণ্য পৌঁছে দেয়।',
 ];

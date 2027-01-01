@@ -5,10 +5,11 @@ namespace App\Services\Fulfillment\Providers\Aramex;
 use App\Models\DirectParcel;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\FulfillmentRecovery;
+use App\Services\Fulfillment\Providers\Direct\DirectParcels;
 use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
 use App\Services\Fulfillment\Providers\Direct\DirectSchema;
 
-/** Aramex sends no notices, so where its parcels are is asked. Until a parcel of it is booked nothing is asked and nothing is read but this table. */
+/** Aramex sends no notices, so where its parcels are is asked. Until a parcel is made for a direct carrier the database is not asked once. */
 class AramexSweep
 {
     private const AT_ONCE = 50;
@@ -20,7 +21,7 @@ class AramexSweep
     /** @return int how many parcels were asked about */
     public function run(): int
     {
-        if (!config('fulfillment.enabled') || !DirectSchema::ready() || !DirectParcel::where('provider', AramexAccount::CODE)->where('booking_state', DirectParcel::MADE)->exists()) {
+        if (!config('fulfillment.enabled') || !DirectParcels::wereEverMade() || !DirectSchema::ready()) {
             return 0;
         }
 

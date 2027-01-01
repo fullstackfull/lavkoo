@@ -10,8 +10,12 @@ use App\Services\Fulfillment\Providers\Aramex\AramexAccount;
 use App\Services\Fulfillment\Providers\Aramex\AramexPickups;
 use App\Services\Fulfillment\Providers\Aramex\AramexPlaces;
 use App\Services\Fulfillment\Providers\Aramex\AramexReturns;
+use App\Services\Fulfillment\Providers\Aramex\AramexStatements;
+use App\Services\Fulfillment\Providers\Aramex\AramexSweep;
 use App\Services\Fulfillment\Providers\Aramex\AramexSwitch;
+use App\Services\Fulfillment\Providers\Direct\DirectFileDesk;
 use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
+use App\Services\Fulfillment\Providers\Direct\SheetsOfACarrier;
 use Illuminate\Support\Collection;
 
 /** Steps, visits of the courier, goods that come back, cities, and two accounts side by side. */
@@ -97,6 +101,45 @@ class WhatFollowsAShipmentOfAramexTest extends AramexTestCase
 
         $this->assertThrows(fn () => $this->parcelOf($order, [1 => 3], returns: $sent->provider_fulfillment_id), DirectRefusal::class);
         $this->assertSame(2, $this->parcelOf($order, [1 => 2], returns: $sent->provider_fulfillment_id)->units->sum('quantity'));
+    }
+
+    public function test_the_sweep_asks_about_deliveries_and_returns_once_there_is_a_parcel(): void
+    {
+        $this->accountThatSends();
+        $this->assertSame(0, app(AramexSweep::class)->run());
+        $order = $this->orderOf([1 => [1, 400.0]]);
+        $sent = $this->parcelOf($order);
+        $this->release($sent);
+        ProviderFulfillment::whereKey($sent->provider_fulfillment_id)->update(['status' => FulfillmentStatus::Delivered->value]);
+        $back = $this->parcelOf($order, returns: $sent->provider_fulfillment_id);
+        app(AramexReturns::class)->book($back);
+        $this->travel(1)->hours();
+        $this->aramex->step('20001', $back->refresh()->waybill_number, 'SIM-GOES', now()->subMinutes(5)->format('Y-m-d\TH:i:s'));
+
+        $this->assertSame(1, app(AramexSweep::class)->run());
+        $this->assertSame('SIM-GOES', $back->refresh()->status_word);
+        $this->assertSame(FulfillmentStatus::Delivered, $this->shipmentOf($sent)->status);
+    }
+
+    /** The contract of Aramex has no operation that reads what it collected, so a statement comes in a file and pays no order. */
+    public function test_a_statement_comes_in_a_file_and_is_kept_beside_what_was_to_be_collected(): void
+    {
+        $account = $this->accountThatSends();
+        $parcel = $this->parcelOf($this->orderOf([1 => [1, 400.0]]));
+        $this->release($parcel);
+        $path = tempnam(sys_get_temp_dir(), 'statement') . '.csv';
+        SheetsOfACarrier::write($path, DirectFileDesk::COLUMNS[DirectFileDesk::STATEMENT], [['ST-9', $parcel->waybill_number, '390', '20', '370', 'EGP', '2027-01-01']]);
+        $calls = count($this->aramex->calls);
+
+        $file = app(AramexStatements::class)->look($account, $path, 'statement.csv');
+        $this->assertSame([DirectFileDesk::DIFFERS], $file->rows()->pluck('verdict')->all());
+        $this->assertSame(1, app(AramexStatements::class)->take($account, $file));
+        $this->assertSame('unpaid', $parcel->fulfillment->order->payment_status);
+        $this->assertCount($calls, $this->aramex->calls);
+
+        $shut = $this->accountOf(open: [AramexSwitch::Tracking]);
+        $this->assertThrows(fn () => app(AramexStatements::class)->look($shut, $path, 'statement.csv'), DirectRefusal::class);
+        unlink($path);
     }
 
     public function test_two_cities_of_one_name_are_told_apart_by_their_state(): void

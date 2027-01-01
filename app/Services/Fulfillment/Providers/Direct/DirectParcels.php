@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Providers\Direct;
 
+use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Models\DirectParcel;
 use App\Models\DirectParcelUnit;
@@ -22,13 +23,22 @@ use Illuminate\Support\Facades\DB;
  */
 class DirectParcels
 {
+    /** Written with the first parcel, so that a shop without one is never asked about any. */
+    private const USED = 'direct_carriers_were_used';
+
     public function __construct(
         private readonly OtoOrderGuard $guard,
         private readonly DirectUnits $units,
         private readonly DirectMoney $money,
         private readonly OrderEligibility $eligibility,
         private readonly FulfillmentRouter $router,
+        private readonly BusinessSettingRepositoryInterface $settings,
     ) {
+    }
+
+    public static function wereEverMade(): bool
+    {
+        return (int) getWebConfig(name: self::USED) === 1;
     }
 
     /**
@@ -182,6 +192,10 @@ class DirectParcels
                 'product_id' => $line->product_id, 'quantity' => $quantity, 'sku' => $line->sku, 'title' => $line->title,
                 'line_total' => OtoMoney::worthOfUnits($line, $quantity, $already, $plan->money->decimals),
             ]);
+        }
+
+        if (!self::wereEverMade()) {
+            $this->settings->updateOrInsert(type: self::USED, value: 1);
         }
 
         return $parcel->refresh();

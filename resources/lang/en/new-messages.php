@@ -27681,4 +27681,13 @@ return [
 	'capability_cancel_shipment' => 'Cancelling a shipment',
 	'capability_notices' => 'Automatic notices',
 	'capability_statements' => 'Collection statements',
+	'doc_gap_cancel_shipment' => 'No cancel-shipment call',
+	'doc_gap_search_by_own_reference' => 'No search by our own reference',
+	'doc_gap_notices' => 'No automatic notices',
+	'doc_gap_statement_of_collection' => 'No call to read the collection statement',
+	'doc_gap_price_validity' => 'How long a price stands is not stated',
+	'doc_gap_list_of_tracking_codes' => 'The meanings of the tracking codes are not listed',
+	'doc_gap_test_address' => 'The address of the test system is not stated',
+	'doc_gap_public_interface' => 'No published interface for merchants',
+	'provider_role_courier' => 'Courier — delivers your own goods on your account with it.',
 ];
