@@ -80,5 +80,6 @@
         </ol>
         <p class="k-lading__sum"><span>{{ translate('total') }}</span><b>{{ amountWithCode(amount: $order->total, currencyCode: $order->currency) }}</b>@if (blank($order->currency))<small>{{ translate('currency') }}: {{ translate('not_said') }}</small>@endif</p>
         @if ($order->notes)<p class="k-lading__note"><b>{{ translate('notes') }}</b><bdi>{{ $order->notes }}</bdi></p>@endif
+        @include('admin-views.odoo.matching._papers', ['type' => 'purchase_order', 'record' => $order->id])
     </div>
 @endsection
