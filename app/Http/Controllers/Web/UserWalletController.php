@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use App\Enums\Payments\PaymentChannel;
 use App\Services\Payments\Doors\ContextOfADoor;
 use App\Services\Payments\Doors\WaysToPayHere;
+use App\Services\Payments\Engine\Data\PaymentContext;
 use Illuminate\Http\Request;
 use App\Models\Setting;
 use App\Models\WalletTransaction;
@@ -26,8 +27,11 @@ class UserWalletController extends Controller
     /** @return Collection<int, Setting>|null null while the market runs on its old settings */
     private function waysToAddMoneyHere(): ?Collection
     {
+        $contextHere = app(ContextOfADoor::class);
+
         return app(WaysToPayHere::class)->of(
-            app(ContextOfADoor::class)->here(channel: PaymentChannel::WEB, amount: null, shoppingIn: session('currency_code')),
+            market: $contextHere->market(),
+            context: static fn (): PaymentContext => $contextHere->here(channel: PaymentChannel::WEB, amount: null, shoppingIn: session('currency_code')),
         )?->withoutPayingLater()->rows();
     }
 

@@ -366,6 +366,7 @@ $mayAdvertise = app(PrivacyGate::class)->allows(request());
     {
         return app(WaysToPayHere::class)->ofAnApp(
             request: $request,
+            market: app(ContextOfADoor::class)->market(),
             contextOn: static fn (PaymentChannel $channel): PaymentContext => app(ContextOfADoor::class)->here(channel: $channel, amount: null, shoppingIn: null),
         );
     }

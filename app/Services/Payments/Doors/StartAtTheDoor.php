@@ -97,9 +97,13 @@ final readonly class StartAtTheDoor
     /** What a page shows for the rest of an order of its reader, or null while its market runs on its old settings. */
     public function waysOfTheOrder(Request $request, Order|array $order): ?OfferedWays
     {
-        return $this->offeredFor($request, fn (PaymentChannel $channel): PaymentContext => $this->context->ofTheOrder(
-            order: $order instanceof Order ? $order : (new Order())->newFromBuilder($order), channel: $channel, shoppingIn: $this->currencyNamedIn($request),
-        ));
+        $order = $order instanceof Order ? $order : (new Order())->newFromBuilder($order);
+
+        return $this->offeredFor(
+            request: $request,
+            contextOn: fn (PaymentChannel $channel): PaymentContext => $this->context->ofTheOrder(order: $order, channel: $channel, shoppingIn: $this->currencyNamedIn($request)),
+            market: $this->context->marketOfTheOrder($order),
+        );
     }
 
     public function openPaymentOfTheOrder(Order|array $order): ?OpenPayment
@@ -153,11 +157,13 @@ final readonly class StartAtTheDoor
     }
 
     /** @param callable(PaymentChannel): PaymentContext $contextOn */
-    public function offeredFor(Request $request, callable $contextOn): ?OfferedWays
+    public function offeredFor(Request $request, callable $contextOn, ?string $market = null): ?OfferedWays
     {
+        $market ??= $this->context->market();
+
         return $request->is('api/*') || $request['payment_request_from'] === 'app'
-            ? $this->ways->ofAnApp(request: $request, contextOn: $contextOn)
-            : $this->ways->of($contextOn(PaymentChannel::WEB));
+            ? $this->ways->ofAnApp(request: $request, market: $market, contextOn: $contextOn)
+            : $this->ways->of(market: $market, context: static fn (): PaymentContext => $contextOn(PaymentChannel::WEB));
     }
 
     public function currencyNamedIn(Request $request): ?string

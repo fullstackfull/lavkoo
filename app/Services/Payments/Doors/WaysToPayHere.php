@@ -54,23 +54,37 @@ final class WaysToPayHere
         return $this->areAskedIn($market) && $this->container->make(RoutesPayments::class)->governs(gateway: $gateway, market: $market);
     }
 
-    /** Null where the market still runs on its old settings; an empty list where there is no way to pay. */
-    public function of(PaymentContext $context): ?OfferedWays
+    /**
+     * Null where the market still runs on its old settings, and then nothing is even worked out; an empty list where there is no way to pay.
+     *
+     * @param callable(): PaymentContext $context
+     */
+    public function of(string $market, callable $context): ?OfferedWays
     {
-        return $this->areAskedIn($context->market) ? $this->offered(context: $context, decision: $this->container->make(RoutesPayments::class)->decide($context)) : null;
+        if (!$this->areAskedIn($market)) {
+            return null;
+        }
+
+        $asked = $context();
+
+        return $this->offered(context: $asked, decision: $this->container->make(RoutesPayments::class)->decide($asked));
     }
 
-    /** The same for an app, which says in a header what it runs on. One that says nothing is shown only what every phone may be. */
-    public function ofAnApp(Request $request, callable $contextOn): ?OfferedWays
+    /**
+     * The same for an app, which says in a header what it runs on. One that says nothing is shown only what every phone may be.
+     *
+     * @param callable(PaymentChannel): PaymentContext $contextOn
+     */
+    public function ofAnApp(Request $request, string $market, callable $contextOn): ?OfferedWays
     {
         $channel = $this->channelOf($request);
-        $offered = $this->of($contextOn($channel ?? PaymentChannel::ANDROID));
+        $offered = $this->of(market: $market, context: static fn (): PaymentContext => $contextOn($channel ?? PaymentChannel::ANDROID));
 
         if ($channel !== null || $offered === null) {
             return $offered;
         }
 
-        $onTheOther = $this->of($contextOn(PaymentChannel::IOS));
+        $onTheOther = $this->of(market: $market, context: static fn (): PaymentContext => $contextOn(PaymentChannel::IOS));
 
         return new OfferedWays(
             context: $offered->context,

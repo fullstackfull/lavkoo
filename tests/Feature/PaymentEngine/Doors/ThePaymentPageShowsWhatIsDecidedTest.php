@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\PaymentEngine\Doors;
 
+use App\Services\Payments\Engine\Data\PaymentContext;
+use App\Services\Payments\Doors\WaysToPayHere;
 use App\Enums\Payments\PaymentChannel;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
@@ -218,5 +220,16 @@ class ThePaymentPageShowsWhatIsDecidedTest extends DoorsTestCase
     private function buildPayments(): void
     {
         $this->createPaymentRequestsTable();
+    }
+
+    public function test_nothing_is_worked_out_for_a_market_that_is_not_asked(): void
+    {
+        $nobodyAsks = fn (): PaymentContext => $this->fail('a market on its old settings is not asked, so nothing is read for it');
+        $this->assertNull(app(WaysToPayHere::class)->of(market: 'EG', context: $nobodyAsks));
+
+        $this->theEngineIsThere();
+        $this->app->forgetScopedInstances();
+        $this->assertNull(app(WaysToPayHere::class)->of(market: 'EG', context: $nobodyAsks));
+        $this->assertNull(app(WaysToPayHere::class)->ofAnApp(request: request(), market: 'EG', contextOn: $nobodyAsks));
     }
 }

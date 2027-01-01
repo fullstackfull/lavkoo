@@ -11,6 +11,7 @@ use App\Services\Checkout\WaysToPay;
 use App\Services\Payments\Doors\ContextOfADoor;
 use App\Services\Payments\Doors\StartAtTheDoor;
 use App\Services\Payments\Doors\WaysToPayHere;
+use App\Services\Payments\Engine\Data\PaymentContext;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Marketplace\OutsideSellers;
 use App\Services\Marketplace\ReviewsOfShops;
@@ -556,7 +557,8 @@ class WebController extends Controller
         // for this order's context (total + destination country). Backward-compatible — with no active
         // rule the resolver returns the gateways unchanged, so checkout behaves exactly as before.
         $door = app(StartAtTheDoor::class);
-        $waysHere = app(WaysToPayHere::class)->of(app(ContextOfADoor::class)->here(
+        $contextHere = app(ContextOfADoor::class);
+        $waysHere = app(WaysToPayHere::class)->of(market: $contextHere->market(), context: static fn (): PaymentContext => $contextHere->here(
             channel: PaymentChannel::WEB, amount: (float) $amount, shoppingIn: $door->currencyNamedIn($request), addressId: session('address_id'),
         ));
         $openPayment = $door->newestOpenPaymentOf(request: $request);
