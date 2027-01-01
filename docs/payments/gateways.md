@@ -82,6 +82,7 @@ Shops are written together where their rows are the same. The first group is the
 | `worldpay` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
 | `xendit` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
 | `cinetpay` | name_only |  |  |  |  |  |  |  |  |  |  |  | currencies written down |
+| `fawrypay, connector` | connected | yes | yes | yes | yes |  |  | yes | yes |  | yes | yes | the engine |
 | `mtn_cash, connector` | connected | yes | yes | yes |  |  |  |  |  |  | yes | yes | the engine |
 | `paymera, connector` | connected | yes | yes |  |  |  |  |  |  |  |  | yes | the engine |
 | `paymob_accept, connector` | connected | yes | yes | yes | yes |  |  | yes | yes | yes | yes | yes | the engine |
