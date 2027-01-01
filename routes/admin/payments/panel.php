@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\Payments\GatewayPlacesController;
 use App\Http\Controllers\Admin\Payments\MerchantAccountController;
 use App\Http\Controllers\Admin\Payments\PaymentPreviewController;
 use App\Http\Controllers\Admin\Payments\ProvedCountryController;
+use App\Http\Controllers\Admin\Payments\RefundForAPersonController;
 use App\Http\Controllers\Admin\Payments\SettingsDraftController;
 use App\Http\Controllers\Admin\Payments\SettingsHistoryController;
 use App\Http\Controllers\Admin\Payments\UnansweredPaymentController;
@@ -80,6 +81,11 @@ Route::prefix('admin/payments/gateways')->name('admin.payments.gateways.')
             Route::controller(UnansweredPaymentController::class)->middleware('module:' . May::END_ATTEMPTS)->group(function () {
                 Route::get('unanswered', 'index')->name('unanswered');
                 Route::post('unanswered/{attempt}/end', 'end')->whereUuid('attempt')->middleware('admin_step_up')->name('unanswered.end');
+            });
+
+            Route::controller(RefundForAPersonController::class)->middleware('module:' . May::REFUND)->group(function () {
+                Route::get('refunds', 'index')->name('refunds');
+                Route::post('refunds/{refund}/close', 'close')->whereUuid('refund')->middleware('admin_step_up')->name('refunds.close');
             });
 
             Route::prefix('{gateway}/move')->where(['gateway' => '[a-z0-9_-]+'])->controller(GatewayMoveController::class)->group(function () {

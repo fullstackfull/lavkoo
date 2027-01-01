@@ -216,7 +216,7 @@ final class MerchantAccounts
         $fields = $this->connectors->describe((string) $account->gateway)?->fields ?? [];
         $needed = $fields === []
             ? GatewayAccountSecrets::neededToTakePayments(gateway: (string) $account->gateway)
-            : array_column(array_filter($fields, static fn (CredentialField $field): bool => $field->isRequired), 'name');
+            : array_column(array_filter($fields, static fn (CredentialField $field): bool => $field->isRequired && $field->isOf(region: $account->region)), 'name');
 
         return array_values(array_diff($needed, $this->secrets->namesStored(account: $account)));
     }

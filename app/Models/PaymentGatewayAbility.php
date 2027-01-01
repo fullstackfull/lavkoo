@@ -21,6 +21,7 @@ class PaymentGatewayAbility extends Model
         'products' => 'array',
         'is_withdrawn' => 'boolean',
         'written_by' => 'integer',
+        'approved_by' => 'integer',
     ];
 
     protected static function booted(): void

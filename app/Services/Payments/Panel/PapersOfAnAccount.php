@@ -14,7 +14,8 @@ use DomainException;
 
 /**
  * The papers that let an account of one company take the payments of another. One person writes a paper down and another one approves it; until then, and
- * from the moment it is taken back, the account takes nothing in that market.
+ * from the moment it is taken back, the account takes nothing in that market. Where nobody else may approve it, as in a shop with one administrator, the one
+ * who wrote it does (the owner, 1 January 2027), and the audit says so.
  */
 final class PapersOfAnAccount
 {
@@ -64,16 +65,26 @@ final class PapersOfAnAccount
     }
 
     /** @throws DomainException */
-    public function approve(PaymentCollectionMandate $paper, int $adminId): void
+    public function approve(PaymentCollectionMandate $paper, AccountCard $account, SettingsContent $content, int $adminId): void
     {
-        if ($paper->written_by === $adminId) {
+        if (!$this->mayApprove(paper: $paper, account: $account, content: $content, adminId: $adminId)) {
             throw new DomainException('another_person_approves_what_you_wrote');
         }
         if ($paper->approved_at !== null || $paper->revoked_at !== null) {
             throw new DomainException('this_paper_was_decided_already');
         }
         $this->mandates->approve(mandate: $paper, by: $adminId);
-        $this->record(action: 'payments.collection_paper_approved', paper: $paper);
+        $this->record(action: 'payments.collection_paper_approved', paper: $paper, more: $paper->written_by === $adminId ? ['approved_alone' => true] : []);
+    }
+
+    /** Another person than the one who wrote it, or that one where there is no other. */
+    public function mayApprove(PaymentCollectionMandate $paper, AccountCard $account, SettingsContent $content, int $adminId): bool
+    {
+        return $paper->written_by !== $adminId || !PaymentPanelPermissionService::somebodyElseCanIn(
+            adminId: $adminId,
+            permission: PaymentPanelPermissionService::APPROVE_LINKS,
+            markets: $this->marketsToAnswerFor(account: $account, market: $paper->market, content: $content),
+        );
     }
 
     public function revoke(PaymentCollectionMandate $paper, int $adminId): void
@@ -89,8 +100,14 @@ final class PapersOfAnAccount
     {
         return PaymentPanelPermissionService::canIn(
             permission: PaymentPanelPermissionService::APPROVE_LINKS,
-            markets: array_values(array_unique([...$this->sight->feltIn(account: $account, content: $content), $market])),
+            markets: $this->marketsToAnswerFor(account: $account, market: $market, content: $content),
         );
+    }
+
+    /** @return list<string> */
+    private function marketsToAnswerFor(AccountCard $account, string $market, SettingsContent $content): array
+    {
+        return array_values(array_unique([...$this->sight->feltIn(account: $account, content: $content), $market]));
     }
 
     /** @return list<PaymentCollectionMandate> the newest first, those that were taken back left out */
@@ -101,12 +118,13 @@ final class PapersOfAnAccount
             ->whereNull('revoked_at')->orderByDesc('id')->get()->all();
     }
 
-    private function record(string $action, PaymentCollectionMandate $paper): void
+    /** @param array<string, mixed> $more */
+    private function record(string $action, PaymentCollectionMandate $paper, array $more = []): void
     {
         $this->audit->record(
             action: $action,
             subject: ['type' => 'payment_collection_mandate', 'id' => $paper->id],
-            after: ['account' => $paper->account_id, 'company' => $paper->selling_company_id, 'document' => $paper->document_reference, 'from' => $paper->starts_at?->toDateString(), 'until' => $paper->ends_at?->toDateString()],
+            after: ['account' => $paper->account_id, 'company' => $paper->selling_company_id, 'document' => $paper->document_reference, 'from' => $paper->starts_at?->toDateString(), 'until' => $paper->ends_at?->toDateString(), ...$more],
             country: $paper->market,
         );
     }

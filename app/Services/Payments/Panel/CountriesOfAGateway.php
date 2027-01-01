@@ -48,7 +48,7 @@ final class CountriesOfAGateway
         if (!$this->isInstalled()) {
             throw new DomainException('the_tables_of_payments_are_not_installed_yet');
         }
-        $clean = $this->asItWouldBeWritten(ability: $ability, adminId: $adminId);
+        $clean = $this->asItWouldBeWritten(ability: $ability);
         $proposal = PaymentCountryProposal::query()->create([
             'gateway' => $clean->gateway,
             'country_code' => $clean->country,
@@ -71,7 +71,7 @@ final class CountriesOfAGateway
                 throw new DomainException('somebody_changed_this_country_just_now_so_look_at_it_again');
             }
 
-            return $this->abilities->write(ability: $proposal->toAbility(), by: $proposal->written_by);
+            return $this->abilities->write(ability: $proposal->toAbility(), by: $proposal->written_by, approvedBy: $adminId);
         });
         $this->record(action: 'payments.country_approved', ability: $written, id: $id);
     }
@@ -108,18 +108,13 @@ final class CountriesOfAGateway
         });
     }
 
-    /** The engine reads and checks it, and what it wrote is taken back before anybody could see it. */
-    private function asItWouldBeWritten(GatewayAbility $ability, int $adminId): GatewayAbility
+    /** As the engine would write it. @throws DomainException */
+    private function asItWouldBeWritten(GatewayAbility $ability): GatewayAbility
     {
         if ($ability->provedOn === null) {
             throw new DomainException('the_day_it_was_proved_is_not_right');
         }
-        DB::beginTransaction();
-        try {
-            $clean = $this->abilities->write(ability: $ability, by: $adminId);
-        } finally {
-            DB::rollBack();
-        }
+        $clean = $this->abilities->checked(ability: $ability);
 
         return $this->abilities->isSpoken(ability: $clean) ? $clean : throw new DomainException('the_connector_needs_an_update');
     }
