@@ -337,8 +337,9 @@ class SalesToldToOdooTest extends TestCase
         $this->assertSame([], $this->odoo->deeds());
     }
 
-    public function test_sellers_and_tills_are_not_told_unless_it_was_decided_and_a_guest_goes_under_the_partner_of_guests(): void
+    public function test_sellers_and_tills_are_not_told_where_the_shop_said_no_and_a_guest_goes_under_the_partner_of_guests(): void
     {
+        $this->salesPolicy([SalePolicy::TELLS => ['seller' => false, 'till' => false]]);
         $this->place(100, ['seller_is' => 'seller']);
         $this->place(101, ['order_type' => 'POS']);
         $this->place(102, ['is_guest' => 1, 'customer_id' => 77]);
@@ -347,7 +348,7 @@ class SalesToldToOdooTest extends TestCase
         $this->assertNull($this->saleOf(Refs::order(101)));
         $this->assertSame(32, $this->saleOf(Refs::order(102))['partner_id']);
 
-        $this->salesPolicy([SalePolicy::TELLS => ['seller' => true]]);
+        $this->salesPolicy();
         $this->setOdooPolicy($this->scope, OdooDomain::Invoicing, SyncDirection::ToOdoo, ['settings' => [DocumentChoices::SELLER_SALES => DocumentChoices::PRINCIPAL]]);
         $this->change(100);
         $this->tell();
@@ -356,7 +357,6 @@ class SalesToldToOdooTest extends TestCase
 
     public function test_a_sellers_sale_waits_until_it_is_said_whose_it_is_and_one_sold_for_the_seller_is_no_sale_of_ours(): void
     {
-        $this->salesPolicy([SalePolicy::TELLS => ['seller' => true, 'till' => true]]);
         $this->place(100, ['seller_is' => 'seller', 'seller_id' => 3]);
         $this->place(101, ['seller_is' => 'seller', 'seller_id' => 4]);
         $this->place(102, ['seller_is' => 'seller', 'seller_id' => 3, 'order_type' => 'POS']);
@@ -384,7 +384,7 @@ class SalesToldToOdooTest extends TestCase
 
     public function test_the_order_made_to_ship_a_marketplaces_order_is_that_order_and_not_a_second_sale(): void
     {
-        $this->salesPolicy([SalePolicy::TELLS => ['marketplace' => true], SalePolicy::CONFIRM_WHEN => SalePolicy::PLACED]);
+        $this->salesPolicy([]);
         $mapping = app(ChannelOrderIngestor::class)->ingest($this->trendyolAccount(), $this->remoteOrder())->mapping;
         $mapping->lines()->update(['product_id' => self::PRODUCT, 'variant_key' => '', 'quantity' => 2, 'unit_price' => '5.000', 'discount_total' => 0]);
         $mapping->update(['order_total' => '10.000', 'shipping_total' => 0, 'currency' => 'KWD']);

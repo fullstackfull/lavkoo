@@ -16,10 +16,12 @@ use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Documents\DocumentWrites;
+use App\Services\Odoo\Documents\Orders\OrdersOfAScope;
 use App\Services\Odoo\Engine\HearingRun;
 use App\Services\Odoo\Engine\TellingRun;
 use App\Services\Odoo\StockAndOrders\Orders\SalePolicy;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
+use App\Services\Odoo\StockAndOrders\Support\StepsDeclared;
 use App\Services\Refund\WhenACancellationRefundsTheWallet;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -119,6 +121,31 @@ class AnOrderIsSoldSentInvoicedAndPaidTest extends TestCase
         $this->assertMoney('110', $note->amount_total);
         $this->assertSame(DocumentState::Posted, OdooDocument::query()->where('kind', DocumentKind::Invoice)->sole()->state);
         $this->assertSame([], OdooSetAside::query()->where('state', OdooSetAside::OPEN)->pluck('reason')->all());
+    }
+
+    #[DataProvider('releases')]
+    public function test_a_ticket_of_a_till_is_a_sale_and_the_one_invoice_of_its_day_names_it(string $release): void
+    {
+        $this->stand($release);
+        $this->open(DocumentWrites::CREATE_TILL_INVOICE, DocumentWrites::POST_TILL_INVOICE);
+        $this->setOdooPolicy($this->scope, OdooDomain::Fulfilment, SyncDirection::Both, ['operations' => [StepsDeclared::SEND_DELIVERY]]);
+        $this->setting(OdooDomain::Invoicing, 'tills', OrdersOfAScope::BY_THE_SESSION);
+        $this->setting(OdooDomain::Invoicing, 'guest_partner', $this->lab['partners']['customer']);
+        $this->travelTo('2026-07-10 20:00:00');
+        $this->sold(lines: [['product_id' => 9, 'price' => 50, 'qty' => 2, 'tax' => 10, 'created_at' => '2026-07-10 09:00:00']], as: [
+            'order_amount' => 110, 'total_tax_amount' => 10, 'customer_id' => 6, 'order_type' => 'POS', 'payment_method' => 'cash', 'created_at' => '2026-07-10 09:00:00', 'updated_at' => '2026-07-10 09:00:00',
+        ]);
+        DB::table('order_taxes')->insert(['order_id' => 100, 'tax_id' => self::TAX, 'tax_on' => 'basic', 'tax_rate' => 10]);
+        $this->moves(['order_note' => 'at the till']);
+        $this->assertSame('sale', $this->sale()['state']);
+
+        $this->travelTo('2026-07-11 08:00:00');
+        $this->artisan('odoo:note-money')->assertSuccessful();
+        $this->moves(['order_note' => 'the day is over']);
+
+        $day = OdooDocument::query()->where('kind', DocumentKind::TillSession)->sole();
+        $this->assertSame([DocumentState::Posted, null, 0], [$day->state, $day->reason, OdooDocument::query()->where('kind', DocumentKind::Invoice)->count()]);
+        $this->assertSame([[(int) $day->odoo_id], 'invoiced'], [$this->sale()['invoice_ids'], $this->sale()['invoice_status']]);
     }
 
     private function stand(string $release): void

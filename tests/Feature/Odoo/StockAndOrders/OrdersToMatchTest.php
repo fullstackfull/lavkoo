@@ -49,7 +49,6 @@ class OrdersToMatchTest extends TestCase
 
     public function test_a_sale_sold_for_a_seller_is_not_looked_for_there_and_one_nobody_decided_on_is_missing(): void
     {
-        $this->salesPolicy([SalePolicy::TELLS => ['seller' => true]]);
         $this->place(100, ['seller_is' => 'seller', 'seller_id' => 3]);
         $this->assertSame(['shop'], array_column([...app(OrdersToMatch::class)->rowsOf($this->scope, Refs::order(100))], 'side'));
 

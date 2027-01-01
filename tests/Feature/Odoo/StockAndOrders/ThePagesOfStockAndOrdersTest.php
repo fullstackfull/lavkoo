@@ -133,6 +133,8 @@ class ThePagesOfStockAndOrdersTest extends AdminPagesTestCase
         $form = ['scope' => $this->scope->id, 'version' => $policy->version, 'confirm_when' => SalePolicy::PAID, 'unrecorded_tax' => 'number', 'unrecorded_tax_id' => 41, 'discount_product_id' => self::DISCOUNT,
             'shipping_product_id' => self::SHIPPING, 'guest_partner_id' => self::PARTNER, 'tells_till' => '1', 'mark_field' => 'x_channel', 'mark_value' => 'KW-SHOP'];
         $this->get($this->to('sales'))->assertOk()->assertDontSee(translate('still_to_be_decided'))->assertSee('<option value="placed" selected', false)->assertSee('<option value="again" selected', false)->assertSee('<option value="cancel" selected', false);
+        $this->get($this->to('sales'))->assertSeeInOrder(['id="tells_seller" name="tells_seller" value="1" checked', 'id="tells_till" name="tells_till" value="1" checked', 'id="tells_marketplace" name="tells_marketplace" value="1" checked'], false)
+            ->assertSee(route('admin.accounting.odoo.documents.choices.index', ['scope' => $this->scope->id]), false);
         $policy->update(['settings' => [SalePolicy::SHIPPING_PRODUCT => self::SHIPPING]]);
         $this->get($this->to('sales'))->assertOk()->assertSee(translate('still_to_be_decided'));
 
@@ -145,6 +147,7 @@ class ThePagesOfStockAndOrdersTest extends AdminPagesTestCase
         $this->assertSame([SalePolicy::PAID, 41, true, 'KW-SHOP', $policy->version + 1], [
             data_get($kept->settings, SalePolicy::CONFIRM_WHEN), data_get($kept->settings, SalePolicy::UNRECORDED_TAX), data_get($kept->settings, SalePolicy::TELLS . '.till'), data_get($kept->settings, 'from_odoo.mark_value'), $kept->version,
         ]);
+        $this->assertSame([false, false], [data_get($kept->settings, SalePolicy::TELLS . '.seller'), data_get($kept->settings, SalePolicy::TELLS . '.marketplace')], 'a switch turned off stays off');
         $this->assertNull($kept->previewed_at, 'other sales would be taken in than those somebody looked at');
         $this->assertEquals($stood, $kept->only(array_keys($stood)));
         $this->assertSame(1, DB::table('audit_logs')->where('action', 'odoo.sale_settings_saved')->count());

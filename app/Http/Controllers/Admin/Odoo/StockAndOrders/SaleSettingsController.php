@@ -110,7 +110,8 @@ class SaleSettingsController extends Controller
             $decided[$name] = isset($given[$field]) ? (int) $given[$field] : null;
         }
         foreach (self::SWITCHES as $field => $name) {
-            $decided[$name] = $request->boolean($field) ?: null;
+            // Where the rule for all shops is yes, a no has to be kept.
+            $decided[$name] = $request->boolean($field) ?: (isset(SalePolicy::UNLESS_SAID[$name]) ? false : null);
         }
         $changed = array_diff_assoc(array_map(strval(...), array_filter($decided, static fn (mixed $choice): bool => $choice !== null)), array_map(strval(...), $this->settings->of($scope)));
 
