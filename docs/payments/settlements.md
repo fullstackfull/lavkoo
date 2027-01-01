@@ -58,7 +58,7 @@ Part of [PROGRAM.md](PROGRAM.md). Branch `claude/pay-settlements`. Nothing here 
 
 - A statement that was taken back leaves the last real fee in the running costs until a new one comes: that ledger does not go back from a real cost to an estimate.
 - Payments that were not taken by the new engine have no record here.
-- Money that was given back by hand is in no statement of a provider, so it gets no record either.
+- Money given back by hand gets no record: the engine does not say whether that was on the provider's own site or in another way. If it was there, the line in the statement belongs to no known refund and is shown as a difference for a person.
 - Ziina tells `settled` and `fee_amount` with a payment, but not in which currency the fee is counted, nor whether `settled` is before or after it. They are not used as figures.
 - There is no file to download.
 
@@ -94,3 +94,5 @@ None was edited here. These guards stay red until somebody who keeps the list ag
 | `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest` and `tests/Fixtures/storefront-key-stored-readings.php` | `DifferencesFound` STORED, `ofProfile` 1; `Panel/ChoicesOfSettlements` STORED, `accounts` 2; `Panel/SettlementsInSight` STOREFRONT | the shop of an account, and the shops an employee may see |
 | `StaffJobInventoryTest`, `EveryScheduledCommandDeclaresItsMarketTest`, `EveryScheduledTaskDeclaresItsMarketTest`, `TheClockRunsEachTaskAtItsHourTest` | `payments:settlements`, EVERY_MARKET_AT_ONCE, `47 * * * *` | reads the payments of all markets in one pass, each by the rules of its own account |
 | `CiEveryTestDirectoryRunsOnARealEngineTest`, `CiStrictModeCoverageIsDeclaredTest`, `gate-chunks.txt` | `tests/Feature/PaymentEngine` | one line for all parts of payments |
+| `PolicyRegistryLegalSeparationTest` | the two switches, group `finance` | off by default |
+| `NoWordIsAskedForInASpellingNoTranslatorWroteTest`, `CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME` | the count this part adds, which the test prints | the key is made of the value of a closed list (`Settlements/Enums`), and every value has its text in all seven languages |
