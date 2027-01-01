@@ -1,4 +1,57 @@
 {
+    "resources/views/admin-views/fulfillment/desk/goods.blade.php": {
+        "name": "Goods",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 11,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/fulfillment/desk/money.blade.php": {
+        "name": "Money",
+        "kind": "page",
+        "windows": [
+            "k-bank-{{ $movement->id }}",
+            "k-close-{{ $movement->id }}"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 2,
+        "fields": 6,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/fulfillment/desk/places.blade.php": {
+        "name": "Places",
+        "kind": "page",
+        "windows": [
+            "k-desk-switches",
+            "k-owner-{{ $place->id }}",
+            "k-prove-{{ $place->id }}"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 14,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/fulfillment/desk/stock.blade.php": {
+        "name": "Stock",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 14,
+        "old look": 0,
+        "state": "waits"
+    },
     "resources/views/admin-views/fulfillment/fulfillment-show.blade.php": {
         "name": "Fulfillment: fulfillment show",
         "kind": "page",
@@ -190,6 +243,72 @@
         "old look": 0,
         "state": "composed",
         "composed": "The parcel as a sheet, and beside it what will be sent and the offers to choose from"
+    },
+    "resources/views/admin-views/fulfillment/places/_carriers.blade.php": {
+        "name": "Carriers",
+        "kind": "answer",
+        "forms": [
+            "admin.fulfillment-providers.places.close",
+            "admin.fulfillment-providers.places.open",
+            "admin.fulfillment-providers.places.read"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each list as a pane: whether it is whole, how it was read, and the figures of its account alone."
+    },
+    "resources/views/admin-views/fulfillment/places/_log.blade.php": {
+        "name": "Log",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The decisions as a story: who, what stood before, what stands now and by which rule."
+    },
+    "resources/views/admin-views/fulfillment/places/_matching.blade.php": {
+        "name": "Matching",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One place of ours and what the carrier may mean by it, with reasons and the scope of the decision; under it both trees, each searched on its own."
+    },
+    "resources/views/admin-views/fulfillment/places/_orders.blade.php": {
+        "name": "Orders",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The orders that wait, gathered under the place they wait for, with the way to the decision."
+    },
+    "resources/views/admin-views/fulfillment/places/_questions.blade.php": {
+        "name": "Questions",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The few places only a person can settle, the ones that hold up the most orders first, each tied by a thread to what the carrier may mean."
+    },
+    "resources/views/admin-views/fulfillment/places/_simulation.blade.php": {
+        "name": "Simulation",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "An address is tried: our place at one side, and by a thread what each carrier would be sent, word for word."
+    },
+    "resources/views/admin-views/fulfillment/places/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The centre of the places: what needs a decision opens first; the shelf of tabs, the scope a page speaks of said above everything."
     },
     "resources/views/admin-views/fulfillment/provider.blade.php": {
         "name": "Fulfillment: provider",

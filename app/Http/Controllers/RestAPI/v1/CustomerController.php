@@ -69,9 +69,9 @@ class CustomerController extends Controller
 
     // `zip` is here so the per-market postal-code rule (H1-05) is asked on this path too; the address service reads it and returns
     // nothing named `zip`, so what is stored is still only what the customer typed.
-    private const STRUCTURED_ADDRESS_FIELDS = ['country', 'city', 'region_id', 'city_id', 'district', 'national_address', 'phone', 'zip'];
+    private const STRUCTURED_ADDRESS_FIELDS = ['country', 'city', 'region_id', 'city_id', 'place_id', 'district', 'national_address', 'phone', 'zip'];
 
-    private const LOCATION_FIELDS = ['city', 'country', 'region_id', 'city_id', 'district', 'national_address'];
+    private const LOCATION_FIELDS = ['city', 'country', 'region_id', 'city_id', 'place_id', 'district', 'national_address'];
 
     public function __construct(
         private readonly ShippingAddressService $shippingAddressService,

@@ -48,6 +48,7 @@ use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Traits\Payment;
 use App\Library\Receiver;
+use App\Services\Shipping\ShippingEligibility;
 use App\Utils\CartManager;
 use App\Utils\OrderManager;
 use App\Models\CartShipping;
@@ -116,7 +117,22 @@ class PaymentController extends Controller
             return $exception->validator->errors()->first();
         }
 
-        return null;
+        return $this->whyTheGoodsMayNotGoThere(request: $request, addressId: $fromApp ? $request['address_id'] : session('address_id'));
+    }
+
+    /** The question the other ways of paying ask before they take money, asked before a gateway takes it. */
+    private function whyTheGoodsMayNotGoThere(Request $request, int|string|null $addressId): ?string
+    {
+        if (!ShippingEligibility::isAsked()) {
+            return null;
+        }
+
+        $refusal = app(ShippingEligibility::class)->refusalBeforePayment(
+            cartGroupIds: CartManager::get_cart_group_ids(request: $request, type: 'checked'),
+            address: empty($addressId) ? null : ShippingAddress::query()->find($addressId),
+        );
+
+        return $refusal === null ? null : translate($refusal);
     }
 
     public function payment(Request $request): JsonResponse|Redirector|RedirectResponse

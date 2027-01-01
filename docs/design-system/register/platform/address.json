@@ -1,4 +1,19 @@
 {
+    "resources/views/admin-views/address/abilities.blade.php": {
+        "name": "Address: what it can do",
+        "kind": "page",
+        "address": "/admin/address-system/abilities",
+        "seen by": "the head office",
+        "forms": [
+            "admin.address-system.abilities.update",
+            "admin.address-system.missing-places.decide"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Four switches, each with what it changes in one sentence, and under them the names customers missed, the most named first, settled in the row"
+    },
     "resources/views/admin-views/address/cities.blade.php": {
         "name": "Address cities",
         "kind": "page",

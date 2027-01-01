@@ -2,6 +2,14 @@
 
 namespace App\Services\Staff;
 
+use App\Http\Controllers\Admin\Accounting\OdooConnectionController;
+use App\Http\Controllers\Admin\Accounting\OdooMappingController;
+use App\Http\Controllers\Admin\Accounting\OdooOutboxController;
+use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierGoodsController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierMoneyController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierStockController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierStockPlacesController;
 use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
 use App\Http\Controllers\Admin\Fulfillment\LiveVerificationController;
 use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
@@ -9,10 +17,6 @@ use App\Http\Controllers\Admin\Fulfillment\OtoAccountController;
 use App\Http\Controllers\Admin\Fulfillment\OtoParcelController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
-use App\Http\Controllers\Admin\Accounting\OdooConnectionController;
-use App\Http\Controllers\Admin\Accounting\OdooMappingController;
-use App\Http\Controllers\Admin\Accounting\OdooOutboxController;
-use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountOperationsController;
@@ -28,6 +32,7 @@ use App\Http\Controllers\Admin\SalesChannels\ChannelTaxonomyController;
 use App\Http\Controllers\Admin\ThirdParty\DeliverySyriaController;
 use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\AccountOfThePage;
+use App\Services\Fulfillment\Depots\DeskOfThePage;
 use App\Services\SalesChannels\Attention\AttentionRegistry;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Storefront\LegalEntityRegistry;
@@ -264,6 +269,44 @@ final class StaffIntegrationRoutes
             'retireCity' => ['carrier_account'],
             'discoverCity' => ['carrier_account'],
         ],
+        // The places, the goods, the stock and the money of a carrier's account: one account's, like its settings.
+        CarrierStockPlacesController::class => [
+            'index' => ['carrier_desk'],
+            'switches' => ['carrier_desk'],
+            'save' => ['carrier_desk'],
+            'prove' => ['carrier_desk'],
+            'owner' => ['carrier_desk'],
+        ],
+        CarrierGoodsController::class => [
+            'index' => ['carrier_desk'],
+            'read' => ['carrier_desk'],
+            'approve' => ['carrier_desk'],
+            'refuse' => ['carrier_desk'],
+            'make' => ['carrier_desk'],
+            'box' => ['carrier_desk'],
+            'unit' => ['carrier_desk'],
+        ],
+        CarrierStockController::class => [
+            'index' => ['carrier_desk'],
+            'read' => ['carrier_desk'],
+            'compare' => ['carrier_desk'],
+            'tell' => ['carrier_desk'],
+            'settle' => ['carrier_desk'],
+            'send' => ['carrier_desk'],
+            'arrived' => ['carrier_desk'],
+            'unfitLeft' => ['carrier_desk'],
+            'waiting' => ['carrier_desk'],
+            'packed' => ['carrier_desk'],
+            'branches' => ['carrier_desk'],
+            'promise' => ['carrier_desk'],
+        ],
+        CarrierMoneyController::class => [
+            'index' => ['carrier_desk'],
+            'read' => ['carrier_desk'],
+            'expected' => ['carrier_desk'],
+            'bank' => ['carrier_desk'],
+            'close' => ['carrier_desk'],
+        ],
         // The payment-gateway monitor: an attempt names a payment request and not an order, and the actions refund money.
         MyFatoorahSettingsController::class => [
             'index' => ['unavailable'],
@@ -358,6 +401,13 @@ final class StaffIntegrationRoutes
 
         if ($part === 'carrier_account') {
             return self::marketOfACarrierAccount(request: $request);
+        }
+
+        if ($part === 'carrier_desk') {
+            // The account of no country in particular is no restricted employee's, as with the settings of a carrier.
+            $country = (string) DeskOfThePage::countryNamedBy($request);
+
+            return $country === '' ? null : ['countries' => [$country]];
         }
 
         [$subject, $where] = array_pad(explode('.', $part, 2), 2, '');

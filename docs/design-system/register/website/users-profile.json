@@ -7,7 +7,7 @@
         "forms": [
             "address-update"
         ],
-        "fields": 19,
+        "fields": 24,
         "old look": 0,
         "state": "composed",
         "composed": "The one form of the address book: what place it is, who receives it, where it is, what it is for"
@@ -21,7 +21,7 @@
             "address-default",
             "address-store"
         ],
-        "fields": 19,
+        "fields": 24,
         "old look": 0,
         "state": "composed",
         "composed": "Each address is the label of a parcel with a stamp that tells home from work, and a new one is written on the same form in a window"

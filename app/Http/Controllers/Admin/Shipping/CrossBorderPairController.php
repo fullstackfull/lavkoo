@@ -7,6 +7,7 @@ use App\Http\Middleware\ScopeShippingToStaffCountries;
 use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\Shipping\CrossBorderPairs;
 use App\Services\Shipping\CrossBorderPolicy;
+use App\Services\Shipping\DestinationsOutsideMarkets;
 use App\Services\Shipping\PairNotRecorded;
 use App\Services\Shipping\ShippingEligibility;
 use App\Services\Staff\StaffCountryScope;
@@ -47,7 +48,8 @@ class CrossBorderPairController extends Controller
             'killSwitch' => CrossBorderPolicy::isClosed(),
             // The countries this employee may change, which for an unrestricted one is every country the platform serves: a pair is between countries.
             'sources' => $this->staff->narrow($resolver->countriesServed()),
-            'destinations' => $resolver->countriesServed(),
+            'destinations' => DestinationsOutsideMarkets::named(),
+            'countriesToOpen' => DestinationsOutsideMarkets::offeredToOpen(),
             'recorded' => $this->pairs->recorded(),
             'declared' => (array) config('gcc.shipping.cross_border.pairs', []),
         ]);
