@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Customer;
 
 use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\PricesAPaymentStartedWith;
+use App\Services\Checkout\EmailOfTheCustomer;
 use App\Services\Checkout\TriesAtCheckout;
 use App\Services\Checkout\UnitsHeldWhilePaying;
 use App\Services\Checkout\WaysToPay;
@@ -566,7 +567,7 @@ class PaymentController extends Controller
             if ($address) {
                 $payer = new Payer(
                     $address->contact_person_name,
-                    $address->email,
+                    EmailOfTheCustomer::orWhatWasFound(request: $request, email: $address->email),
                     $address->phone,
                     ''
                 );
@@ -581,7 +582,7 @@ class PaymentController extends Controller
         } else {
             $payer = new Payer(
                 $customer['f_name'] . ' ' . $customer['l_name'],
-                $customer['email'],
+                EmailOfTheCustomer::orWhatWasFound(request: $request, email: $customer['email']),
                 $customer['phone'],
                 ''
             );
@@ -780,7 +781,7 @@ class PaymentController extends Controller
 
         $payer = new Payer(
             $customer->f_name . ' ' . $customer->l_name,
-            $customer['email'],
+            EmailOfTheCustomer::orWhatWasFound(request: $request, email: $customer['email']),
             $customer->phone,
             ''
         );

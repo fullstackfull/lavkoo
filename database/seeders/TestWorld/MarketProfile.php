@@ -15,7 +15,8 @@ final readonly class MarketProfile
 {
     /**
      * `price` is how many units of the market's money a thing of one unit costs, `coin` the step its prices are rounded to, in the smallest unit. `mobile` is
-     * the beginnings a mobile number may have and how many digits it has without the country's code. The tax is a test figure and no statement of any law.
+     * the beginnings a mobile number may have and how many digits it has without the country's code. `postal` is how many digits a postal code has, five where it is not
+     * said and none at 0. The tax is a test figure and no statement of any law.
      */
     private const MARKETS = [
         'SA' => ['name' => 'Saudi Arabia', 'arabic' => 'السعودية', 'currency' => 'SAR', 'decimals' => 2, 'price' => 1.0, 'coin' => 25, 'dial' => '966', 'mobile' => ['50', '53', '55'], 'digits' => 9, 'tax' => 15, 'timezone' => 'Asia/Riyadh',
@@ -30,9 +31,9 @@ final readonly class MarketProfile
             'towns' => ['Manama' => 'المنامة', 'Muharraq' => 'المحرق', 'Riffa' => 'الرفاع', 'Isa Town' => 'مدينة عيسى', 'Sitra' => 'سترة']],
         'OM' => ['name' => 'Oman', 'arabic' => 'عُمان', 'currency' => 'OMR', 'decimals' => 3, 'price' => 0.103, 'coin' => 5, 'dial' => '968', 'mobile' => ['92', '95', '99'], 'digits' => 8, 'tax' => 5, 'timezone' => 'Asia/Muscat',
             'towns' => ['Muscat' => 'مسقط', 'Salalah' => 'صلالة', 'Sohar' => 'صحار', 'Nizwa' => 'نزوى', 'Sur' => 'صور']],
-        'EG' => ['name' => 'Egypt', 'arabic' => 'مصر', 'currency' => 'EGP', 'decimals' => 2, 'price' => 13.0, 'coin' => 500, 'dial' => '20', 'mobile' => ['10', '11', '12', '15'], 'digits' => 10, 'tax' => 14, 'timezone' => 'Africa/Cairo',
+        'EG' => ['name' => 'Egypt', 'arabic' => 'مصر', 'currency' => 'EGP', 'decimals' => 2, 'price' => 13.0, 'coin' => 500, 'dial' => '20', 'mobile' => ['10', '11', '12', '15'], 'digits' => 10, 'postal' => 7, 'tax' => 14, 'timezone' => 'Africa/Cairo',
             'towns' => ['Cairo' => 'القاهرة', 'Alexandria' => 'الإسكندرية', 'Giza' => 'الجيزة', 'Mansoura' => 'المنصورة', 'Aswan' => 'أسوان']],
-        'SY' => ['name' => 'Syria', 'arabic' => 'سوريا', 'currency' => 'SYP', 'decimals' => 2, 'price' => 3000.0, 'coin' => 50000, 'dial' => '963', 'mobile' => ['93', '94', '99'], 'digits' => 9, 'tax' => 0, 'timezone' => 'Asia/Damascus',
+        'SY' => ['name' => 'Syria', 'arabic' => 'سوريا', 'currency' => 'SYP', 'decimals' => 2, 'price' => 3000.0, 'coin' => 50000, 'dial' => '963', 'mobile' => ['93', '94', '99'], 'digits' => 9, 'postal' => 0, 'tax' => 0, 'timezone' => 'Asia/Damascus',
             'towns' => ['Damascus' => 'دمشق', 'Aleppo' => 'حلب', 'Homs' => 'حمص', 'Latakia' => 'اللاذقية', 'Hama' => 'حماة']],
         'IQ' => ['name' => 'Iraq', 'arabic' => 'العراق', 'currency' => 'IQD', 'decimals' => 2, 'price' => 350.0, 'coin' => 25000, 'dial' => '964', 'mobile' => ['75', '77', '78'], 'digits' => 10, 'tax' => 0, 'timezone' => 'Asia/Baghdad',
             'towns' => ['Baghdad' => 'بغداد', 'Basra' => 'البصرة', 'Mosul' => 'الموصل', 'Erbil' => 'أربيل', 'Najaf' => 'النجف']],
@@ -55,6 +56,7 @@ final readonly class MarketProfile
         public string $diallingCode,
         public array $mobileBeginnings,
         public int $mobileDigits,
+        public int $postalDigits,
         public int $taxPercent,
         public string $timezone,
         public array $towns,
@@ -73,7 +75,7 @@ final readonly class MarketProfile
 
         return new self(
             code: $code, name: $market['name'], arabicName: $market['arabic'], currency: $market['currency'], decimals: $market['decimals'], priceOfOne: $market['price'], coin: $market['coin'],
-            diallingCode: $market['dial'], mobileBeginnings: $market['mobile'], mobileDigits: $market['digits'], taxPercent: $market['tax'], timezone: $market['timezone'], towns: $market['towns'],
+            diallingCode: $market['dial'], mobileBeginnings: $market['mobile'], mobileDigits: $market['digits'], postalDigits: $market['postal'] ?? 5, taxPercent: $market['tax'], timezone: $market['timezone'], towns: $market['towns'],
         );
     }
 
@@ -103,12 +105,18 @@ final readonly class MarketProfile
         return "+{$this->diallingCode}{$beginning}" . str_pad((string) $line, $this->mobileDigits - strlen($beginning), '0', STR_PAD_LEFT);
     }
 
-    /** @return array{city: string, city_in_arabic: string, address: string, zip: string} */
+    /** @return array{city: string, city_in_arabic: string, address: string, zip: ?string} */
     public function address(int $number): array
     {
         $town = array_keys($this->towns)[$number % count($this->towns)];
 
-        return ['city' => $town, 'city_in_arabic' => $this->towns[$town], 'address' => "Invented building {$number}, Example Street, {$town}", 'zip' => str_pad((string) (10000 + $number % 89999), 5, '0', STR_PAD_LEFT)];
+        return ['city' => $town, 'city_in_arabic' => $this->towns[$town], 'address' => "Invented building {$number}, Example Street, {$town}", 'zip' => $this->postalCode($number)];
+    }
+
+    /** An invented postal code with as many digits as the market's have, or none where there is none in use. */
+    private function postalCode(int $number): ?string
+    {
+        return $this->postalDigits === 0 ? null : (string) (10 ** ($this->postalDigits - 1) + $number % 89999);
     }
 
     /** The country as an address names it: the word the platform's own lists of countries use, which for Syria is not the one people say. */

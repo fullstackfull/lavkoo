@@ -16,5 +16,7 @@ Route::group([
     Route::middleware('throttle:30,1,storefront-market')->group(function () {
         Route::post('markets/drafts', [MarketDraftController::class, 'lay'])->name('drafts.lay');
         Route::post('{country}/market/amounts', [MarketDraftController::class, 'giveAmounts'])->where('country', '[A-Za-z]{2}')->name('amounts');
+        Route::post('{country}/market/customer-email', [MarketDraftController::class, 'decideTheCustomersEmail'])->where('country', '[A-Za-z]{2}')->name('customer-email');
+        Route::post('{country}/market/units-of-the-currency', [MarketDraftController::class, 'decideTheUnits'])->where('country', '[A-Za-z]{2}')->name('units');
     });
 });
