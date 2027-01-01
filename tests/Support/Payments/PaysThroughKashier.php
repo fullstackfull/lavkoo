@@ -131,11 +131,12 @@ trait PaysThroughKashier
     /** The earlier one may still take the money, so this one is not begun. */
     protected function assertIsStillDecided(PaymentRequest $payment): void
     {
+        $stored = [PaymentRequest::query()->count(), PaymentAttempt::query()->count()];
         try {
             $this->begins($payment);
             $this->fail('A second one was begun.');
         } catch (PaymentIsStillDecidedException) {
-            $this->assertFalse($payment->exists);
+            $this->assertSame($stored, [PaymentRequest::query()->count(), PaymentAttempt::query()->count()]);
         }
     }
 
