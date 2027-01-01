@@ -16,6 +16,7 @@ use App\Services\SalesChannels\Inventory\ReservationService;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as BaseCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -71,6 +72,7 @@ class StockInPlaces
                 }
             }
             foreach ($goods as $good) {
+                $this->followTheParcels($place, $good->product_id, $good->variant_key);
                 $of = $told->get($good->sku);
                 // Two different counts of one thing in one place are no count.
                 if ($of === null || $of->unique('on_hand')->count() !== 1) {
@@ -124,15 +126,16 @@ class StockInPlaces
     {
         $balance = InventoryLocationBalance::query()->where('location_id', $place->inventory_location_id)->where('product_id', $productId)->where('variant_key', $variantKey)
             ->when($forWriting, static fn ($query) => $query->lockForUpdate())->first();
-        $this->followTheParcels($place, $productId, $variantKey);
         $readAt = $balance?->source_synced_at;
+        $notHeldAnyMore = $this->promisesOfParcelsThatMoved($place, $productId, $variantKey)
+            ->filter(static fn (array $promise): bool => $promise['left'] === null || ($readAt !== null && $promise['left']->lte($readAt)))->sum('units');
 
         return new StandingOfAThing(
             onHand: $balance?->quality === InventoryLocationBalance::CONFIRMED ? $balance->available : null,
             forecasted: $balance?->meta['forecasted'] ?? null,
             comingIn: $this->comingIn($place, $productId, $variantKey),
             reserved: $place->inventory_location_id === null ? 0
-                : $this->promises->heldOn((int) $place->inventory_location_id, $productId, $readAt, untilApplied: false, forWriting: $forWriting)[$variantKey] ?? 0,
+                : ($this->promises->heldOn((int) $place->inventory_location_id, $productId, $readAt, untilApplied: false, forWriting: $forWriting)[$variantKey] ?? 0) - $notHeldAnyMore,
             waitingForALook: $this->cameBack($place, $productId, $variantKey, [ReturnShipment::STATUS_AUTHORIZED, ReturnShipment::STATUS_IN_TRANSIT]),
             unfit: $this->cameBack($place, $productId, $variantKey, [ReturnShipment::STATUS_RECEIVED], since: $balance?->meta['unfit_taken_out_at'] ?? null)
                 + $this->arrivedUnfit($place, $productId, $variantKey, since: $balance?->meta['unfit_taken_out_at'] ?? null),
@@ -154,27 +157,37 @@ class StockInPlaces
         return CarrierGood::query()->ofAccount($place->provider, $place->account_key)->where('state', CarrierGood::MATCHED)->orderBy('id')->get();
     }
 
-    /**
-     * A promise follows its parcel: the units left the place when the parcel did, and are free again when it is cancelled before that.
-     */
-    private function followTheParcels(CarrierPlace $place, int $productId, string $variantKey): void
+    /** A promise follows its parcel: the units left the place when the parcel did, and are free again when it is cancelled before that. */
+    public function followTheParcels(CarrierPlace $place, int $productId, string $variantKey): void
     {
-        $promised = InventoryReservation::query()->where('location_id', $place->inventory_location_id)->where('product_id', $productId)->where('variant_key', $variantKey)
-            ->where('state', InventoryReservation::RESERVED)->where('reservation_key', 'like', 'carrier-place:%')->pluck('reservation_key');
-        foreach ($promised as $key) {
-            $parcel = DB::table('provider_fulfillment_items as lines')->leftJoin('provider_fulfillments as parcels', 'parcels.id', '=', 'lines.provider_fulfillment_id')
-                ->join('orders', 'orders.id', '=', 'lines.order_id')
-                ->where('lines.order_detail_id', (int) substr((string) strrchr($key, ':'), 1))->first(['lines.status as line', 'parcels.shipped_at', 'parcels.status as parcel', 'parcels.delivered_at', 'orders.order_status']);
-            if ($parcel === null) {
-                continue;
-            }
-            $left = $parcel->shipped_at ?? $parcel->delivered_at;
-            if ($left !== null) {
-                $this->promises->commit($key, at: Carbon::parse($left));
-            } elseif ($parcel->line === 'cancelled' || $parcel->parcel === 'cancelled' || in_array($parcel->order_status, ['canceled', 'failed'], true)) {
-                $this->promises->release($key, reason: 'the_parcel_was_cancelled');
-            }
+        foreach ($this->promisesOfParcelsThatMoved($place, $productId, $variantKey) as $promise) {
+            $promise['left'] !== null
+                ? $this->promises->commit($promise['key'], at: $promise['left'])
+                : $this->promises->release($promise['key'], reason: 'the_parcel_was_cancelled');
         }
+    }
+
+    /** @return BaseCollection<int, array{key: string, units: int, left: ?Carbon}> promises still standing whose parcel has gone out, with its hour, or was cancelled */
+    private function promisesOfParcelsThatMoved(CarrierPlace $place, int $productId, string $variantKey): BaseCollection
+    {
+        $standing = InventoryReservation::query()->where('location_id', $place->inventory_location_id)->where('product_id', $productId)->where('variant_key', $variantKey)
+            ->where('state', InventoryReservation::RESERVED)->where('reservation_key', 'like', 'carrier-place:%')->pluck('quantity', 'reservation_key');
+        $parcels = $standing->isEmpty() ? collect() : DB::table('provider_fulfillment_items as lines')->leftJoin('provider_fulfillments as parcels', 'parcels.id', '=', 'lines.provider_fulfillment_id')
+            ->join('orders', 'orders.id', '=', 'lines.order_id')->whereIn('lines.order_detail_id', $standing->keys()->map(self::lineOf(...)))
+            ->get(['lines.order_detail_id', 'lines.status as line', 'parcels.shipped_at', 'parcels.status as parcel', 'parcels.delivered_at', 'orders.order_status'])->keyBy('order_detail_id');
+
+        return $standing->map(static function (int $units, string $key) use ($parcels): ?array {
+            $parcel = $parcels->get(self::lineOf($key));
+            $left = $parcel?->shipped_at ?? $parcel?->delivered_at;
+            $isCancelled = $parcel !== null && ($parcel->line === 'cancelled' || $parcel->parcel === 'cancelled' || in_array($parcel->order_status, ['canceled', 'failed'], true));
+
+            return $left === null && !$isCancelled ? null : ['key' => $key, 'units' => $units, 'left' => $left === null ? null : Carbon::parse($left)];
+        })->filter()->values();
+    }
+
+    private static function lineOf(string $key): int
+    {
+        return (int) substr((string) strrchr($key, ':'), 1);
     }
 
     private function comingIn(CarrierPlace $place, int $productId, string $variantKey): int

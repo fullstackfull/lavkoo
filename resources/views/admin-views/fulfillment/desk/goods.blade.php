@@ -74,21 +74,21 @@
                 <form method="POST" action="{{ $here->url('goods.make') }}" class="k-sheet">@csrf
                     <div class="k-fields">
                         <x-k.field :label="translate('sku_in_our_shop')" for="k-make-thing" required><input class="form-control" id="k-make-thing" name="thing" dir="ltr" maxlength="190" required></x-k.field>
-                        <x-k.field :label="translate('price_the_carrier_is_told')" for="k-make-price" :error="$errors->first('price')" required><input class="form-control" id="k-make-price" name="price" type="number" step="0.001" min="0" dir="ltr" required></x-k.field>
-                        <x-k.field :label="translate('tax_the_carrier_is_told')" for="k-make-tax" :error="$errors->first('tax')" required><input class="form-control" id="k-make-tax" name="tax" type="number" step="0.001" min="0" dir="ltr" required></x-k.field>
+                        <x-k.field :label="translate('price_the_carrier_is_told')" for="k-make-price" :error="$errors->first('price')" required><input class="form-control" id="k-make-price" name="price" type="number" step="any" min="0" dir="ltr" required></x-k.field>
+                        <x-k.field :label="translate('tax_the_carrier_is_told')" for="k-make-tax" :error="$errors->first('tax')" required><input class="form-control" id="k-make-tax" name="tax" type="number" step="any" min="0" dir="ltr" required></x-k.field>
                     </div>
                     <button class="k-btn k-btn--primary" type="submit">{{ translate('make_it_there') }}</button>
                 </form>
             </x-k.pane>
             <x-k.pane :title="translate('boxes_parcels_leave_in')">
                 @if ($boxes->isNotEmpty())
-                    <x-k.facts lines :items="$boxes->map(static fn ($box): array => [$box->name . ' · ' . translate($box->state->labelKey()), number_format($box->length_cm, 1) . ' × ' . number_format($box->width_cm, 1) . ' × ' . number_format($box->height_cm, 1)])->all()" />
+                    <x-k.facts lines :items="$boxes->map(static fn ($box): array => [$box->name . ' · ' . translate($box->state->labelKey()), (float) $box->length_cm . ' × ' . (float) $box->width_cm . ' × ' . (float) $box->height_cm])->all()" />
                 @endif
                 <form method="POST" action="{{ $here->url('goods.box') }}" class="k-sheet">@csrf
                     <div class="k-fields">
                         <x-k.field :label="translate('name')" for="k-box-name" required><input class="form-control" id="k-box-name" name="name" maxlength="100" required></x-k.field>
                         @foreach (['length' => 'length_cm', 'width' => 'width_cm', 'height' => 'height_cm'] as $side => $word)
-                            <x-k.field :label="translate($word)" for="k-box-{{ $side }}" :error="$errors->first($side)" required><input class="form-control" id="k-box-{{ $side }}" name="{{ $side }}" type="number" step="0.01" min="0.01" dir="ltr" required></x-k.field>
+                            <x-k.field :label="translate($word)" for="k-box-{{ $side }}" :error="$errors->first($side)" required><input class="form-control" id="k-box-{{ $side }}" name="{{ $side }}" type="number" step="any" min="0.1" dir="ltr" required></x-k.field>
                         @endforeach
                     </div>
                     <button class="k-btn k-btn--secondary" type="submit">{{ translate('make_this_box_there') }}</button>
@@ -108,7 +108,7 @@
                         <x-k.field :label="translate('pieces_in_it')" for="k-unit-units" :error="$errors->first('units')" required><input class="form-control" id="k-unit-units" name="units" type="number" min="2" dir="ltr" required></x-k.field>
                         <x-k.field :label="translate('barcode')" for="k-unit-barcode" :error="$errors->first('barcode')"><input class="form-control" id="k-unit-barcode" name="barcode" maxlength="100" dir="ltr"></x-k.field>
                         @foreach (['weight_kg', 'length_cm', 'width_cm', 'height_cm'] as $side)
-                            <x-k.field :label="translate($side)" for="k-unit-{{ $side }}" :error="$errors->first($side)"><input class="form-control" id="k-unit-{{ $side }}" name="{{ $side }}" type="number" step="0.001" min="0.001" dir="ltr"></x-k.field>
+                            <x-k.field :label="translate($side)" for="k-unit-{{ $side }}" :error="$errors->first($side)"><input class="form-control" id="k-unit-{{ $side }}" name="{{ $side }}" type="number" step="any" min="0" dir="ltr"></x-k.field>
                         @endforeach
                     </div>
                     <button class="k-btn k-btn--secondary" type="submit">{{ translate('save') }}</button>

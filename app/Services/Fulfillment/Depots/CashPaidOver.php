@@ -38,7 +38,7 @@ class CashPaidOver
     {
         $due = $this->due($movement);
         $came = match (true) {
-            $movement->kind === CarrierCashMovement::TRANSFER => $movement->bank_amount,
+            $movement->kind === CarrierCashMovement::TRANSFER => $movement->received_amount,
             default => $movement->amount,
         };
 
@@ -71,12 +71,12 @@ class CashPaidOver
         if ($movement->kind !== CarrierCashMovement::TRANSFER) {
             throw new NotDone(translate('only_a_transfer_to_the_bank_has_a_line_there'));
         }
-        $isOfAnother = CarrierCashMovement::query()->whereKeyNot($movement->id)->where('bank_reference', $reference)->exists();
+        $isOfAnother = CarrierCashMovement::query()->whereKeyNot($movement->id)->where('received_reference', $reference)->exists();
         if ($isOfAnother) {
             throw new NotDone(translate('this_line_of_the_bank_is_matched_to_another_transfer'));
         }
-        $before = $movement->only(['bank_reference', 'bank_amount', 'bank_day']);
-        $movement->fill(['bank_reference' => $reference, 'bank_amount' => $amount, 'bank_day' => $day, 'difference_proof' => null, 'difference_closed_at' => null, 'difference_closed_by' => null])->save();
+        $before = $movement->only(['received_reference', 'received_amount', 'received_day']);
+        $movement->fill(['received_reference' => $reference, 'received_amount' => $amount, 'received_day' => $day, 'difference_proof' => null, 'difference_closed_at' => null, 'difference_closed_by' => null])->save();
         $this->audit->record(action: 'carrier_cash.bank_line', subject: $movement, before: $before, after: $movement->only(array_keys($before)) + ['by' => $by]);
     }
 

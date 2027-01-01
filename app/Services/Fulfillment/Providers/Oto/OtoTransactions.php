@@ -87,7 +87,8 @@ class OtoTransactions implements TellsItsMoney
             'external_id' => mb_substr(implode('|', [$number ?? 'o' . ($row['orderId'] ?? ''), $row['shipmentType'] ?? '']), 0, 150), 'kind' => CarrierMoneyLine::CHARGE,
             'component' => CostComponent::Shipping->value, 'amount' => $this->amount($row['dcCharge'] ?? null), 'currency' => $this->currency($row['currency'] ?? null),
             'order_reference' => $this->word($row['orderId'] ?? null), 'shipment_reference' => $number, 'carrier_name' => $this->word($row['deliveryCompanyName'] ?? null),
-            'bill_number' => $this->word($row['dcInvoiceNumber'] ?? null), 'happened_at' => $this->time($row['shipmentCreationDate'] ?? null), 'told' => $row,
+            // A number longer than this machine counts has lost its last digits where it was read as one: then the bill is not named at all.
+            'bill_number' => is_float($row['dcInvoiceNumber'] ?? null) ? null : $this->word($row['dcInvoiceNumber'] ?? null), 'happened_at' => $this->time($row['shipmentCreationDate'] ?? null), 'told' => $row,
         ];
     }
 

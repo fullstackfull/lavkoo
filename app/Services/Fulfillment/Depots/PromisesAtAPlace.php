@@ -55,6 +55,7 @@ class PromisesAtAPlace
             if ($standing->isNotEmpty()) {
                 return $standing->has($key);
             }
+            $this->stock->followTheParcels($place, $line->product_id, $line->variant_key);
             $free = $this->stock->of($place, $line->product_id, $line->variant_key, forWriting: true)->free;
             if ($free === null || $free < $line->quantity) {
                 return false;

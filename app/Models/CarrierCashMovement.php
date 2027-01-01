@@ -16,7 +16,7 @@ class CarrierCashMovement extends Model
         'happened_at' => 'datetime',
         'period_from' => 'datetime',
         'period_until' => 'datetime',
-        'bank_day' => 'date',
+        'received_day' => 'date',
         'difference_closed_at' => 'datetime',
         'difference_closed_by' => 'integer',
         'told' => 'array',

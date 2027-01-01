@@ -56,9 +56,9 @@ return new class extends Migration
                 $table->timestamp('period_from')->nullable();
                 $table->timestamp('period_until')->nullable();
                 // What the bank of the shop says: a person writes it, from the statement of the bank.
-                $table->string('bank_reference', 120)->nullable();
-                $table->decimal('bank_amount', 18, 4)->nullable();
-                $table->date('bank_day')->nullable();
+                $table->string('received_reference', 120)->nullable();
+                $table->decimal('received_amount', 18, 4)->nullable();
+                $table->date('received_day')->nullable();
                 // A difference stays open until somebody says what proves it.
                 $table->string('difference_proof', 500)->nullable();
                 $table->timestamp('difference_closed_at')->nullable();

@@ -37,11 +37,11 @@
                                 @php $movement = $row['is']; @endphp
                                 <tr>
                                     <td class="k-cell--grows"><b>{{ translate('cash_movement_' . $movement->kind) }}</b> <bdi class="k-note k-num" dir="ltr">{{ $movement->external_id }}</bdi>
-                                        <p class="k-note">@if ($movement->happened_at){{ dateForItsReaders($movement->happened_at, 'j M Y') }}@endif @if ($movement->period_from && $movement->period_until)· {{ dateForItsReaders($movement->period_from, 'j M') }} – {{ dateForItsReaders($movement->period_until, 'j M Y') }}@endif @if ($movement->bank_reference)· <bdi dir="ltr">{{ $movement->bank_reference }}</bdi>@endif</p>
+                                        <p class="k-note">@if ($movement->happened_at){{ dateForItsReaders($movement->happened_at, 'j M Y') }}@endif @if ($movement->period_from && $movement->period_until)· {{ dateForItsReaders($movement->period_from, 'j M') }} – {{ dateForItsReaders($movement->period_until, 'j M Y') }}@endif @if ($movement->received_reference)· <bdi dir="ltr">{{ $movement->received_reference }}</bdi>@endif</p>
                                     </td>
                                     <td class="k-table__num"><span class="k-num" dir="ltr">{{ $sum($row['due'], $movement->currency) }}</span></td>
                                     <td class="k-table__num"><span class="k-num" dir="ltr">{{ $sum(Money::of($movement->amount), $movement->currency) }}</span></td>
-                                    <td class="k-table__num"><span class="k-num" dir="ltr">{{ $sum(Money::ofNullable($movement->bank_amount), $movement->currency) }}</span></td>
+                                    <td class="k-table__num"><span class="k-num" dir="ltr">{{ $sum(Money::ofNullable($movement->received_amount), $movement->currency) }}</span></td>
                                     <td class="k-table__num">
                                         <b class="k-num" dir="ltr">{{ $sum($row['difference'], $movement->currency) }}</b>
                                         @if ($movement->difference_closed_at)<p class="k-note"><bdi>{{ $movement->difference_proof }}</bdi></p>@elseif ($row['isOpen'] && $movement->kind !== CarrierCashMovement::OTHER)<x-k.badge tone="warning">{{ translate('open') }}</x-k.badge>@endif
@@ -97,9 +97,9 @@
                 <x-k.dialog id="k-bank-{{ $movement->id }}" size="narrow" :title="translate('line_of_the_bank')" :of="$movement->external_id">
                     <form method="POST" action="{{ $here->url('money.bank', ['movement' => $movement->id]) }}">@csrf
                         <div class="modal-body k-fields">
-                            <x-k.field class="is-whole" :label="translate('reference_at_the_bank')" for="k-bank-ref-{{ $movement->id }}" required><input class="form-control" id="k-bank-ref-{{ $movement->id }}" name="reference" maxlength="120" dir="ltr" value="{{ $movement->bank_reference }}" required></x-k.field>
-                            <x-k.field :label="translate('what_reached_the_bank')" for="k-bank-sum-{{ $movement->id }}" required><input class="form-control" id="k-bank-sum-{{ $movement->id }}" name="amount" type="number" step="0.001" min="0" dir="ltr" required></x-k.field>
-                            <x-k.field :label="translate('the_day_it_was_paid')" for="k-bank-day-{{ $movement->id }}" required><input class="form-control" id="k-bank-day-{{ $movement->id }}" name="day" type="date" value="{{ $movement->bank_day?->format('Y-m-d') }}" required></x-k.field>
+                            <x-k.field class="is-whole" :label="translate('reference_at_the_bank')" for="k-bank-ref-{{ $movement->id }}" required><input class="form-control" id="k-bank-ref-{{ $movement->id }}" name="reference" maxlength="120" dir="ltr" value="{{ $movement->received_reference }}" required></x-k.field>
+                            <x-k.field :label="translate('what_reached_the_bank')" for="k-bank-sum-{{ $movement->id }}" required><input class="form-control" id="k-bank-sum-{{ $movement->id }}" name="amount" type="number" step="any" min="0" dir="ltr" required></x-k.field>
+                            <x-k.field :label="translate('the_day_it_was_paid')" for="k-bank-day-{{ $movement->id }}" required><input class="form-control" id="k-bank-day-{{ $movement->id }}" name="day" type="date" value="{{ $movement->received_day?->format('Y-m-d') }}" required></x-k.field>
                         </div>
                         <div class="modal-footer"><button class="k-btn k-btn--primary" type="submit">{{ translate('save') }}</button></div>
                     </form>

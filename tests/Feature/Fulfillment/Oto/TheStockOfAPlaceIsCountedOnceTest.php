@@ -209,6 +209,22 @@ class TheStockOfAPlaceIsCountedOnceTest extends CarrierDeskTestCase
         $this->assertNull($this->stock()->of($place, 1)->free);
     }
 
+    /** Looking at a page writes nothing: the parcel that left is counted so, and its promise is closed by the next act. */
+    public function test_looking_at_the_stock_changes_nothing(): void
+    {
+        $this->switchOn(['writes_stock']);
+        $place = $this->place('N');
+        $this->matchedProduct(1);
+        $this->counts()->tell($place, 1, '', 10, by: 1);
+        $parcel = $this->parcel('OT-1', [1 => 3]);
+        app(PromisesAtAPlace::class)->promiseParcel($place, $parcel);
+        $parcel->forceFill(['status' => 'cancelled'])->save();
+        $this->assertSame([10, 0, 10], $this->standing($place));
+        $this->assertSame([InventoryReservation::RESERVED], InventoryReservation::query()->pluck('state')->all());
+        app(PromisesAtAPlace::class)->promiseParcel($place, $this->parcel('OT-2', [1 => 10], orderId: 102));
+        $this->assertSame([InventoryReservation::RELEASED, InventoryReservation::RESERVED], InventoryReservation::query()->orderBy('id')->pluck('state')->all());
+    }
+
     public function test_the_same_change_told_ten_times_is_one_change(): void
     {
         $this->switchOn(['writes_stock']);
