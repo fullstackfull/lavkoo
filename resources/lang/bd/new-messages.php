@@ -17370,4 +17370,7 @@ return [
 	'a_code_or_request_a_customer_can_still_pay_is_shown_here' => 'গ্রাহক এখনও পরিশোধ করতে পারেন এমন কোড বা অনুরোধ এখানে দেখা যায়',
 	'contract' => 'চুক্তি',
 	'api_password' => 'API পাসওয়ার্ড',
+	'the_address_of_the_contract_with_the_provider_is_missing' => 'প্রদানকারীর সঙ্গে চুক্তির ঠিকানা নেই',
+	'mtn_check_address_of_the_contract_missing' => 'চুক্তি অনুযায়ী MTN-এর ঠিকানা নেই। অ্যাকাউন্ট যাচাইয়ের আগে এটি দোকানের তালিকায় যোগ করতে হবে।',
+	'mtn_check_address_is_not_theirs' => 'এটি দোকানের জানা MTN-এর ঠিকানা নয়',
 ];

@@ -108,6 +108,7 @@ final class WordsOfPaying
     {
         return match ($value) {
             'account_not_verified' => translate('why_left_out_account_not_verified'),
+            'address_of_the_contract' => translate('the_address_of_the_contract_with_the_provider_is_missing'),
             'account_off' => translate('why_left_out_account_off'),
             'amount_above' => translate('why_left_out_amount_above'),
             'amount_below' => translate('why_left_out_amount_below'),

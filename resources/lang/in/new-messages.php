@@ -17221,4 +17221,7 @@ return [
 	'a_code_or_request_a_customer_can_still_pay_is_shown_here' => 'ग्राहक जिस कोड या अनुरोध का भुगतान अब भी कर सकता है, वह यहाँ दिखता है',
 	'contract' => 'अनुबंध',
 	'api_password' => 'API पासवर्ड',
+	'the_address_of_the_contract_with_the_provider_is_missing' => 'प्रदाता के साथ अनुबंध का पता नहीं है',
+	'mtn_check_address_of_the_contract_missing' => 'अनुबंध में दिया MTN का पता नहीं है। खाते की जाँच से पहले इसे दुकान की सूची में जोड़ा जाता है।',
+	'mtn_check_address_is_not_theirs' => 'यह MTN का ऐसा पता नहीं है जिसे दुकान जानती हो',
 ];

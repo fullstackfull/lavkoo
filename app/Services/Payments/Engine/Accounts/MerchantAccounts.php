@@ -2,9 +2,12 @@
 
 namespace App\Services\Payments\Engine\Accounts;
 
+use App\Enums\Payments\AccountStanding;
+use App\Enums\Payments\ExclusionReason;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
+use App\Services\Payments\Engine\Contracts\StandsAtHostsOfItsProvider;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\ConnectionCheck;
 use App\Services\Payments\Engine\Data\CredentialField;
@@ -174,9 +177,7 @@ final class MerchantAccounts
     public function verify(PaymentGatewayAccount $account, ?int $by, ?ConnectionCheck $check = null): PaymentGatewayAccount
     {
         $this->refuseWhatIsNotGoverned(account: $account);
-        if ($this->missing(account: $account) !== []) {
-            throw new DomainException('a_payment_needs_keys_this_account_does_not_hold');
-        }
+        $this->refuseWhatCannotBeSent(account: $account);
         if ($check !== null && (!$check->passed || !$this->isOfThisMerchant(account: $account, merchant: $check->externalMerchant))) {
             throw new DomainException('the_provider_does_not_confirm_this_merchant');
         }
@@ -194,8 +195,8 @@ final class MerchantAccounts
     public function switch(PaymentGatewayAccount $account, bool $on): PaymentGatewayAccount
     {
         $this->refuseWhatIsNotGoverned(account: $account);
-        if ($on && $this->missing(account: $account) !== []) {
-            throw new DomainException('a_payment_needs_keys_this_account_does_not_hold');
+        if ($on) {
+            $this->refuseWhatCannotBeSent(account: $account);
         }
         $account->forceFill(['status' => $on])->save();
         $this->registry->flush();
@@ -234,6 +235,32 @@ final class MerchantAccounts
             : array_column(array_filter($fields, static fn (CredentialField $field): bool => $field->isRequired && $field->isOf(region: $account->region)), 'name');
 
         return array_values(array_diff($needed, $this->secrets->namesStored(account: $account)));
+    }
+
+    /** Why nothing can be sent as this account, or null. */
+    public function whyNothingIsSent(PaymentGatewayAccount $account): ?ExclusionReason
+    {
+        $connector = $this->connectors->connector((string) $account->gateway);
+
+        return match (true) {
+            $this->missing(account: $account) !== [] => ExclusionReason::MISSING_CREDENTIALS,
+            $connector instanceof StandsAtHostsOfItsProvider && !$connector->isAtItsProvider(account: $this->open(account: $account)) => ExclusionReason::ADDRESS_OF_THE_CONTRACT,
+            default => null,
+        };
+    }
+
+    private function refuseWhatCannotBeSent(PaymentGatewayAccount $account): void
+    {
+        $why = $this->whyNothingIsSent(account: $account);
+        if ($why !== null) {
+            throw new DomainException(self::inWords(why: $why));
+        }
+    }
+
+    /** The same for whoever reads a refusal, as a key to translate. */
+    public static function inWords(ExclusionReason $why): string
+    {
+        return $why === ExclusionReason::ADDRESS_OF_THE_CONTRACT ? AccountStanding::ADDRESS_IS_MISSING->value : 'a_payment_needs_keys_this_account_does_not_hold';
     }
 
     /** What its references are held under: nothing where the provider numbers every payment of every merchant, else the merchant itself. */

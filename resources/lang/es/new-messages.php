@@ -24547,4 +24547,7 @@ return [
 	'a_code_or_request_a_customer_can_still_pay_is_shown_here' => 'Aquí aparece cada código o solicitud que un cliente aún puede pagar',
 	'contract' => 'Contrato',
 	'api_password' => 'Contraseña de la API',
+	'the_address_of_the_contract_with_the_provider_is_missing' => 'Falta la dirección del contrato con el proveedor',
+	'mtn_check_address_of_the_contract_missing' => 'Falta la dirección de MTN según el contrato. Se añade a la lista de la tienda antes de comprobar la cuenta.',
+	'mtn_check_address_is_not_theirs' => 'Esta no es una dirección de MTN que la tienda conozca',
 ];

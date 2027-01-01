@@ -5,6 +5,7 @@ namespace Tests\Support\Payments;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as Sent;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\NamesOfProvidersAreMadeUp;
 
 /** One terminal of MTN Cash as the integration that stood before expects it to answer. No description by MTN was found, so this proves nothing about MTN. */
 final class SimulatedMtnCash
@@ -38,6 +39,9 @@ final class SimulatedMtnCash
     public static function open(string $privateKey, string $terminal): self
     {
         $mtn = new self(openssl_pkey_get_details(openssl_pkey_get_private($privateKey))['key'], $terminal);
+        // The one place where this host is MTN's: a shop has the names of the contract, and as it ships none.
+        config(['mtn_cash.hosts' => ['mtn.example']]);
+        NamesOfProvidersAreMadeUp::inThisApplication();
         Http::preventStrayRequests();
         Http::fake([self::ADDRESS => static fn (Sent $sent) => $mtn->answer(sent: $sent)]);
 

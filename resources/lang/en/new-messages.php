@@ -28020,4 +28020,7 @@ return [
 	'no_customer_holds_an_unpaid_number' => 'No customer holds an unpaid number',
 	'a_code_or_request_a_customer_can_still_pay_is_shown_here' => 'A code or request a customer can still pay is shown here',
 	'api_password' => 'API password',
+	'the_address_of_the_contract_with_the_provider_is_missing' => 'The address of the contract with the provider is missing',
+	'mtn_check_address_of_the_contract_missing' => 'The address of MTN from the contract is missing. It is added to the list of the shop before the account can be checked.',
+	'mtn_check_address_is_not_theirs' => 'This is not an address of MTN that the shop knows',
 ];

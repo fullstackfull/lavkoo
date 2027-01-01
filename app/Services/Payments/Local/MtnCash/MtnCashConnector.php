@@ -7,9 +7,11 @@ use App\Enums\Payments\PaymentCapability;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Enums\Payments\RefundState;
+use App\Services\Payments\AddressOfAProvider;
 use App\Services\Payments\Engine\AmountNotExact;
 use App\Services\Payments\Engine\Contracts\CountsAsItsAccount;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
+use App\Services\Payments\Engine\Contracts\StandsAtHostsOfItsProvider;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ConnectionCheck;
@@ -33,7 +35,7 @@ use Illuminate\Http\Request;
  * and never supposed. A figure is counted in the coins of its terminal, in what the engine keeps of an attempt as in what the invoice answers, and a
  * terminal without a coin for an amount is not offered for it.
  */
-final class MtnCashConnector implements PaymentConnector, CountsAsItsAccount
+final class MtnCashConnector implements PaymentConnector, CountsAsItsAccount, StandsAtHostsOfItsProvider
 {
     public const KEY = 'mtn_cash';
 
@@ -235,6 +237,11 @@ final class MtnCashConnector implements PaymentConnector, CountsAsItsAccount
         );
     }
 
+    public function isAtItsProvider(AccountInUse $account): bool
+    {
+        return AddressOfAProvider::isOneOf(address: (string) $account->secret('api_url'), hosts: config('mtn_cash.hosts'));
+    }
+
     private function gapIn(AccountInUse $account): ?string
     {
         return $this->whyItCannotBeAsked(account: $account)
@@ -245,7 +252,7 @@ final class MtnCashConnector implements PaymentConnector, CountsAsItsAccount
     {
         return match (true) {
             ($account->secret('terminal_id') ?? '') === '', openssl_pkey_get_private((string) $account->secret('private_key')) === false => 'keys_missing',
-            !str_starts_with((string) $account->secret('api_url'), 'https://') => 'address_missing',
+            !$this->isAtItsProvider(account: $account) => config('mtn_cash.hosts') === [] ? 'address_of_the_contract_missing' : 'address_is_not_theirs',
             default => null,
         };
     }

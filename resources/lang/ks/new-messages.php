@@ -24451,4 +24451,7 @@ return [
 	'no_customer_holds_an_unpaid_number' => 'لا يوجد رقم دفع لم يُدفع بعد',
 	'a_code_or_request_a_customer_can_still_pay_is_shown_here' => 'يظهر هنا كل رمز أو طلب دفع ما زال العميل يستطيع دفعه',
 	'api_password' => 'كلمة مرور الواجهة البرمجية',
+	'the_address_of_the_contract_with_the_provider_is_missing' => 'عنوان عقد المزوّد ناقص',
+	'mtn_check_address_of_the_contract_missing' => 'عنوان MTN من العقد ناقص. يُضاف إلى قائمة المتجر قبل فحص الحساب.',
+	'mtn_check_address_is_not_theirs' => 'هذا ليس عنوانًا لـ MTN يعرفه المتجر',
 ];
