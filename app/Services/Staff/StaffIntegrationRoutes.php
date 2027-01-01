@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\Accounting\OdooOutboxController;
 use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierGoodsController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierMoneyController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierPlacesController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierPlacesFileController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierStockController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierStockPlacesController;
 use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
@@ -307,6 +309,22 @@ final class StaffIntegrationRoutes
             'bank' => ['carrier_desk'],
             'close' => ['carrier_desk'],
         ],
+        // The places a carrier lists and what of ours they mean. Each scope of them names ONE country of delivery, and a decision in it reaches the places
+        // of that country alone, so it is judged by that country and not by the account, which may serve several. The centre shows the scopes, the orders
+        // and the log of the employee's countries (`PlacesCentre`).
+        CarrierPlacesController::class => [
+            'index' => ['list:' . StaffCountryScope::SUBJECT_PROVIDER_FULFILLMENTS, 'place_scope.input:scope?'],
+            'search' => ['place_country.posted'],
+            'open' => ['place_country.posted'],
+            'close' => ['place_scope.route:scope'],
+            'read' => ['place_scope.route:scope'],
+            'decide' => ['place_scope.route:scope'],
+        ],
+        CarrierPlacesFileController::class => [
+            'upload' => ['place_scope.route:scope'],
+            'columns' => ['place_scope.route:scope'],
+            'take' => ['place_scope.route:scope'],
+        ],
         // The payment-gateway monitor: an attempt names a payment request and not an order, and the actions refund money.
         MyFatoorahSettingsController::class => [
             'index' => ['unavailable'],
@@ -417,6 +435,7 @@ final class StaffIntegrationRoutes
                 'routing_rule' => self::marketOfARoutingRule(productId: $request->input('product_id'), country: $request->input('country')),
                 'taxonomy_mapping' => self::marketOfATaxonomyMapping(market: $request->input('market')),
                 'account' => self::marketOfADescribedAccount(request: $request),
+                'place_country' => self::countryNamed(country: $request->input('country')),
                 default => null,
             };
         }
@@ -453,6 +472,7 @@ final class StaffIntegrationRoutes
             'routing_rule' => self::marketOfARoutingRuleRow(ruleId: $id[0]),
             'taxonomy_mapping' => self::marketOfATaxonomyMappingRow(mappingId: $id[0]),
             'attention_row' => self::ownerOfAnAttentionRow(sourceKey: (string) $request->route('source'), rowId: $id[0]),
+            'place_scope' => self::countryNamed(country: DB::table('carrier_place_scopes')->where('id', $id[0])->value('country')),
             'company' => self::marketOfACompany(companyId: $id[0]),
             'odoo_mapping' => self::companyOfARow(table: 'odoo_account_mappings', rowId: $id[0]),
             'odoo_posting' => self::companyOfARow(table: 'odoo_posting_queue', rowId: $id[0]),
@@ -510,6 +530,14 @@ final class StaffIntegrationRoutes
         $account = AccountOfThePage::in($request);
 
         return $account === null || $account->isPlatformWide() ? null : ['countries' => [$account->country]];
+    }
+
+    /** @return array{countries: list<string>}|null null where no country is named, which is nobody's who is restricted */
+    private static function countryNamed(mixed $country): ?array
+    {
+        $code = is_string($country) ? strtoupper(trim($country)) : '';
+
+        return $code === '' ? null : ['countries' => [$code]];
     }
 
     /** @return array{accounts: list<int>}|null null when the row is gone, so a restricted employee is answered as for something that does not exist */

@@ -65,6 +65,17 @@ final readonly class OtoOffer
         return $this->price + ($cash > 0 ? $this->cashFee : 0.0);
     }
 
+    /** At a counter of the carrier or in a locker, and not at the customer's door (`deliveryType`: pickupByCustomer, locker). */
+    public function isCollectedByTheCustomer(): bool
+    {
+        return in_array(mb_strtolower($this->delivery), ['pickupbycustomer', 'locker'], true);
+    }
+
+    public function takesCash(): bool
+    {
+        return ($this->mostCash ?? 0.0) > 0;
+    }
+
     /** @return array<string, mixed> what a parcel keeps of it */
     public function asColumns(): array
     {

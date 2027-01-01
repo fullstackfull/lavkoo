@@ -20,6 +20,7 @@
             <div class="lk-pays">
                 @include('web-views.partials._customs-duty-notice')
                 @include('web-views.partials._order-tax-notice')
+                @includeWhen($choosesTheWayOfDelivery ?? false, 'web-views.partials._way-of-delivery-place')
 
                 @if (!$isAnyOffered)
                     <x-lk.empty scene="card" :title="translate('payment_methods_are_not_available_at_this_time.')" :text="translate('your_basket_stays_as_it_is_write_to_us_and_we_will_help')">

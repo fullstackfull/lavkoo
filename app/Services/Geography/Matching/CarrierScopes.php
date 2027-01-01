@@ -2,6 +2,7 @@
 
 namespace App\Services\Geography\Matching;
 
+use App\Enums\Address\CarrierPlaceNeed;
 use App\Models\CarrierPlaceScope;
 use App\Services\AuditLogger;
 use App\Services\Geography\Contracts\ReadsAStandingList;
@@ -34,7 +35,8 @@ final readonly class CarrierScopes
     }
 
     /**
-     * What a connected account could be worked with and is not yet: every open country of delivery, for each account of a carrier that gives out a list.
+     * What a connected account could be worked with and is not yet: every open country of delivery, for each account of a carrier that gives out a list, or
+     * that needs a linked place and cannot be asked for one: its list comes as a file.
      *
      * @return Collection<int, CarrierScope>
      */
@@ -43,7 +45,7 @@ final readonly class CarrierScopes
         $known = CarrierPlaceScope::query()->get(['carrier', 'account_id', 'environment', 'country'])
             ->map(static fn (CarrierPlaceScope $scope): string => implode('|', [$scope->carrier, $scope->account_id, $scope->environment, $scope->country]))->flip();
 
-        return collect(array_keys($this->carriers->all()))
+        return collect([...array_keys($this->carriers->all()), ...$this->withoutAList()])
             ->flatMap(fn (string $carrier): array => $this->accounts->of($carrier)->where('isEnabled', true)->values()->all())
             ->flatMap(fn (AccountOfACarrier $account): array => array_map(
                 static fn (string $country): CarrierScope => new CarrierScope(carrier: $account->carrier, accountId: $account->id, environment: $account->environment, country: $country),
@@ -67,8 +69,8 @@ final readonly class CarrierScopes
         $scope->forceFill([
             'is_on' => true,
             'standing_list' => $adapter instanceof ReadsAStandingList ? $adapter->standingList($asked) : null,
-            'levels' => $adapter?->levels($asked),
-            'next_read_at' => $scope->next_read_at ?? now(),
+            'levels' => $adapter === null ? $scope->levels : $adapter->levels($asked),
+            'next_read_at' => $adapter === null ? $scope->next_read_at : $scope->next_read_at ?? now(),
         ]);
         $scope->account_mark ??= $this->markOf($scope);
         $scope->save();
@@ -88,6 +90,15 @@ final readonly class CarrierScopes
     public function markOf(CarrierPlaceScope $scope): ?string
     {
         return $this->accounts->find(carrier: $scope->carrier, id: $scope->account_id)?->mark();
+    }
+
+    /** @return list<string> */
+    private function withoutAList(): array
+    {
+        return array_values(array_filter(
+            array_diff(array_keys((array) config('fulfillment.providers')), array_keys($this->carriers->all())),
+            static fn (string $carrier): bool => CarrierPlaceNeed::of($carrier) === CarrierPlaceNeed::LinkedPlace,
+        ));
     }
 
     /** @return list<string> */

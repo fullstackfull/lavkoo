@@ -12,6 +12,8 @@ return [
     // A reading nobody went on with for this long is given up.
     'hours_of_a_reading' => 24,
     'days_between_readings' => 7,
+    // Between two readings new orders are looked at this often. No carrier is asked for it.
+    'minutes_between_looks' => 60,
     // After a reading that failed or stopped, one after the other.
     'hours_after_a_failure' => [1, 6, 24],
     // A list shorter than this part of the last whole one is not believed, whatever the carrier says of it.
