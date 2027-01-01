@@ -5674,13 +5674,13 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 5654 | أخبر الشركة عن هذا الطرد | Tell the company about this parcel | the panel of the platform | `tell_the_company_about_this_parcel` (sa, ae, ks) | | |
 | 5655 | يذهب مع الحجز. لا تُسأل أي شركة الآن. | It goes with the booking. No company is asked now. | the panel of the platform | `it_goes_with_the_booking_and_no_company_is_asked_now` (sa, ae, ks) | | |
 | 5656 | اصنع شحنته وأخبر الشركة عنها | Make its shipment and tell the company about it | the panel of the platform | `make_its_shipment_and_tell_the_company_about_it` (sa, ae, ks) | | |
-| 5657 | يظهر مبلغاً واحداً، والسبب | It is shown as one sum, because | the panel of the platform | `it_is_shown_as_one_sum_because` (sa, ae, ks) | | |
-| 5658 | تابع طرداً حجزته في لوحة الشركة | Follow a parcel booked on the company's page | a name put together in code | `follow_a_parcel_booked_there` (sa, ae, ks) | | |
-| 5659 | نسأل الشركة عن الرقم أولاً، ولا نحجز طرداً ثانياً. | The company is asked about the number first. No second parcel is booked. | a name put together in code | `its_number_is_asked_for_there_first_and_no_second_parcel_is_booked` (sa, ae, ks) | | |
+| 5657 | يظهر مبلغًا واحدًا، والسبب | It is shown as one sum, because | the panel of the platform | `it_is_shown_as_one_sum_because` (sa, ae, ks) | | |
+| 5658 | تابع طردًا حجزته في لوحة الشركة | Follow a parcel booked on the company's page | a name put together in code | `follow_a_parcel_booked_there` (sa, ae, ks) | | |
+| 5659 | نسأل الشركة عن الرقم أولًا، ولا نحجز طردًا ثانيًا. | The company is asked about the number first. No second parcel is booked. | a name put together in code | `its_number_is_asked_for_there_first_and_no_second_parcel_is_booked` (sa, ae, ks) | | |
 | 5660 | طلبات ينقصها رمز الشركة | Orders without the company's code | the panel of the platform | `orders_whose_code_is_missing` (sa, ae, ks) | | |
 | 5661 | رمزه عند الشركة | Code at the company | a name put together in code | `its_code_there` (sa, ae, ks) | | |
 | 5662 | الشركة تعرف هذا الرمز، وقد حُفظ. | The company knows this code. It is saved. | the panel of the platform | `the_company_knows_this_code_and_it_is_kept` (sa, ae, ks) | | |
-| 5663 | اختيارك يسبق القواعد. لا نطلب شيئاً من أي شركة الآن. | Your choice comes before the rules. No company is asked now. | the panel of the platform | `your_choice_comes_before_the_rules_and_nobody_is_asked_now` (sa, ae, ks) | | |
+| 5663 | اختيارك يسبق القواعد. لا نطلب شيئًا من أي شركة الآن. | Your choice comes before the rules. No company is asked now. | the panel of the platform | `your_choice_comes_before_the_rules_and_nobody_is_asked_now` (sa, ae, ks) | | |
 | 5664 | مطلوب عندما تختار شركة | Needed when you name a company | a name put together in code | `needed_when_you_name_a_company` (sa, ae, ks) | | |
 | 5665 | نقطة النهاية | Endpoint | the panel of the platform | `endpoint` (ae) | | |
 | 5666 | طلبات سُلّمت ولم يُدفع ثمنها | Delivered but never paid for | a shared part of the platform | `insight_order_state_delivered_unpaid` (ae, ks) | | |
