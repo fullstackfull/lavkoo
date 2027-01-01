@@ -51,6 +51,7 @@ class WorkOnTheDirectoryTest extends DirectoryTestCase
             $area = $finds->search('KW', $called)->places;
             $this->assertSame([['الفحاحيل', 'admin2']], array_map(static fn (Place $place): array => [$place->names['ar'] ?? null, $place->level], $area), "{$called}: the area and its town are offered once, by the names of both.");
         }
+        $this->assertSame(['locality'], DB::table('geo_places')->where('offered_as_id', $area[0]->id)->pluck('level')->all());
         app(PlaceEditor::class)->putAway($area[0]->id, PlaceStatus::Held, by: 1, reason: 'not an area', seen: app(PlaceEditor::class)->effect($area[0]->id)->mark());
         $this->assertSame('locality', $finds->search('KW', 'الفحيحيل')->places[0]->level, 'Without the area the town is offered again.');
         $this->assertSame(0, DB::table('geo_places')->whereIn('name', ['Khalīj as Sāyir'])->count());
@@ -70,6 +71,9 @@ class WorkOnTheDirectoryTest extends DirectoryTestCase
 
         $this->artisan('geography:status', ['--report' => $file])->assertSuccessful();
 
+        $counted = DB::table('geo_country_levels')->where('country_code', 'KW')->pluck('active', 'level')->map(static fn (mixed $many): int => (int) $many)->all();
+        $there = DB::table('geo_places')->where('country_code', 'KW')->where('status', 'active')->groupBy('level')->selectRaw('level, count(*) as many')->pluck('many', 'level')->map(static fn (mixed $many): int => (int) $many)->all();
+        $this->assertEqualsCanonicalizing($there, array_filter($counted));
         $page = (string) file_get_contents($file);
         $this->assertStringContainsString('| KW | admin1 | 6 | 6 | [ISO 3166-2](', $page);
         $this->assertStringContainsString('licensed under CC BY 4.0', $page);
