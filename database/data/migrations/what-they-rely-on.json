@@ -3028,6 +3028,15 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_08_01_100700_say_what_a_contract_with_a_gateway_allows": {
+        "creates": [
+            "payment_gateway_abilities"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_08_02_100000_create_the_drafts_of_the_payment_settings": {
         "creates": [
             "payment_settings_drafts",

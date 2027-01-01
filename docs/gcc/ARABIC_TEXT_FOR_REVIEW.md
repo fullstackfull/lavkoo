@@ -66127,14 +66127,14 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4667 lines in 8 pull requests.
+4610 lines in 6 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
 | 291 | 60 | Search engines and easier reading: found pages, true addresses, a nightly map |
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
-| 316 | 159 | Payments: the gateways that stood before, under one engine |
+| 316 | 156 | Payments: the gateways that stood before, under one engine |
 | 317 | 66 | Payments: Ziina, one connector, off in every shop |
 | 325 | 168 | Payments: Egypt and Syria as drafts, and what each needs before it opens |
 
@@ -70426,7 +70426,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `terminal_currency` | عملة نقطة البيع |
 | `resources/lang/ae/new-messages.php` | `gateway_limit_refund_at_the_provider` | يُعاد المال من موقع مزود الدفع، وليس من هنا. |
 | `resources/lang/ae/new-messages.php` | `gateway_limit_cannot_be_asked` | لا يستطيع المتجر أن يسأله عن مصير الدفعة، ولا يُعرف ذلك إلا من رده الموقَّع. ويُعاد المال من موقع مزود الدفع. |
-| `resources/lang/ae/new-messages.php` | `gateway_limit_one_set_of_keys` | مجموعة واحدة من المفاتيح تخدم المتجر كله، ولا يمكن بعد أن يكون لكل شركة حسابها. |
 | `resources/lang/ae/new-messages.php` | `gateway_limit_addon` | لا يعمل إلا بإضافة غير مثبتة في هذا المتجر. |
 | `resources/lang/ae/new-messages.php` | `gateway_limit_name_only` | لا يوجد منه هنا إلا الاسم، ولا توجد صفحة تبدأ الدفع به. |
 | `resources/lang/ae/new-messages.php` | `gateway_limit_refund_confirmed_by_hand` | يؤكد شخص تنفيذ الاسترداد من موقع مزود الدفع. |
@@ -70479,7 +70478,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `terminal_currency` | عملة نقطة البيع |
 | `resources/lang/ks/new-messages.php` | `gateway_limit_refund_at_the_provider` | يُعاد المال من موقع مزود الدفع، وليس من هنا. |
 | `resources/lang/ks/new-messages.php` | `gateway_limit_cannot_be_asked` | لا يستطيع المتجر أن يسأله عن مصير الدفعة، ولا يُعرف ذلك إلا من رده الموقَّع. ويُعاد المال من موقع مزود الدفع. |
-| `resources/lang/ks/new-messages.php` | `gateway_limit_one_set_of_keys` | مجموعة واحدة من المفاتيح تخدم المتجر كله، ولا يمكن بعد أن يكون لكل شركة حسابها. |
 | `resources/lang/ks/new-messages.php` | `gateway_limit_addon` | لا يعمل إلا بإضافة غير مثبتة في هذا المتجر. |
 | `resources/lang/ks/new-messages.php` | `gateway_limit_name_only` | لا يوجد منه هنا إلا الاسم، ولا توجد صفحة تبدأ الدفع به. |
 | `resources/lang/ks/new-messages.php` | `gateway_limit_refund_confirmed_by_hand` | يؤكد شخص تنفيذ الاسترداد من موقع مزود الدفع. |
@@ -70532,7 +70530,6 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `terminal_currency` | عملة نقطة البيع |
 | `resources/lang/sa/new-messages.php` | `gateway_limit_refund_at_the_provider` | يُعاد المال من موقع مزود الدفع، وليس من هنا. |
 | `resources/lang/sa/new-messages.php` | `gateway_limit_cannot_be_asked` | لا يستطيع المتجر أن يسأله عن مصير الدفعة، ولا يُعرف ذلك إلا من رده الموقَّع. ويُعاد المال من موقع مزود الدفع. |
-| `resources/lang/sa/new-messages.php` | `gateway_limit_one_set_of_keys` | مجموعة واحدة من المفاتيح تخدم المتجر كله، ولا يمكن بعد أن يكون لكل شركة حسابها. |
 | `resources/lang/sa/new-messages.php` | `gateway_limit_addon` | لا يعمل إلا بإضافة غير مثبتة في هذا المتجر. |
 | `resources/lang/sa/new-messages.php` | `gateway_limit_name_only` | لا يوجد منه هنا إلا الاسم، ولا توجد صفحة تبدأ الدفع به. |
 | `resources/lang/sa/new-messages.php` | `gateway_limit_refund_confirmed_by_hand` | يؤكد شخص تنفيذ الاسترداد من موقع مزود الدفع. |
@@ -70795,70 +70792,31 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand` | لا يمكن إنهاء دفعة يدويًا إلا إذا لم ترد البوابة عليها ردًا واضحًا. |
 | `resources/lang/sa/new-messages.php` | `wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying` | انتظر نصف ساعة من بدء الدفعة، فقد يكون العميل ما زال يدفع. |
 | `resources/lang/sa/new-messages.php` | `write_what_you_saw_at_the_gateway` | اكتب ما رأيته في موقع بوابة الدفع. |
-
-## PR 345
-
-| File | Key | Text |
-|---|---|---|
-| `resources/lang/ae/new-messages.php` | `paymob_is_asked_about_a_payment_with_this_key_the_saved_one_is_never_shown_and_an_empty_field_leaves_it_as_it_is` | يُسأل Paymob عن الدفعة بهذا المفتاح. لا يُعرض المفتاح المحفوظ أبدًا، وترك الحقل فارغًا يبقيه كما هو |
-| `resources/lang/ks/new-messages.php` | `paymob_is_asked_about_a_payment_with_this_key_the_saved_one_is_never_shown_and_an_empty_field_leaves_it_as_it_is` | يُسأل Paymob عن الدفعة بهذا المفتاح. لا يُعرض المفتاح المحفوظ أبدًا، وترك الحقل فارغًا يبقيه كما هو |
-| `resources/lang/sa/new-messages.php` | `paymob_is_asked_about_a_payment_with_this_key_the_saved_one_is_never_shown_and_an_empty_field_leaves_it_as_it_is` | يُسأل Paymob عن الدفعة بهذا المفتاح. لا يُعرض المفتاح المحفوظ أبدًا، وترك الحقل فارغًا يبقيه كما هو |
-
-## PR 355
-
-| File | Key | Text |
-|---|---|---|
-| `resources/lang/ae/new-messages.php` | `paymob_kiosk_integration_number` | رقم التكامل للدفع نقدًا في المنافذ (Kiosk) |
-| `resources/lang/ae/new-messages.php` | `paymob_bank_instalments_integration_number` | رقم التكامل لتقسيط بطاقات البنوك |
-| `resources/lang/ae/new-messages.php` | `paymob_valu_integration_number` | رقم التكامل لتقسيط valU |
-| `resources/lang/ae/new-messages.php` | `paymob_souhoola_integration_number` | رقم التكامل لتقسيط Souhoola |
-| `resources/lang/ae/new-messages.php` | `paymob_forsa_integration_number` | رقم التكامل لتقسيط Forsa |
-| `resources/lang/ae/new-messages.php` | `paymob_aman_integration_number` | رقم التكامل لتقسيط Aman |
-| `resources/lang/ae/new-messages.php` | `paymob_contact_integration_number` | رقم التكامل لتقسيط Contact |
-| `resources/lang/ae/new-messages.php` | `paymob_mogo_integration_number` | رقم التكامل لتقسيط MOGO (MID Takseet) |
-| `resources/lang/ae/new-messages.php` | `paymob_tru_integration_number` | رقم التكامل لتقسيط TRU |
-| `resources/lang/ae/new-messages.php` | `paymob_sympl_integration_number` | رقم التكامل لتقسيط Sympl |
-| `resources/lang/ae/new-messages.php` | `paymob_seven_integration_number` | رقم التكامل لتقسيط Seven |
-| `resources/lang/ae/new-messages.php` | `paymob_klivvr_integration_number` | رقم التكامل لتقسيط KLIVVR |
-| `resources/lang/ae/new-messages.php` | `paymob_halan_integration_number` | رقم التكامل لتقسيط Halan |
-| `resources/lang/ae/new-messages.php` | `paymob_premium_integration_number` | رقم التكامل لتقسيط Premium |
-| `resources/lang/ae/new-messages.php` | `paymob_mylo_integration_number` | رقم التكامل لتقسيط Mylo |
-| `resources/lang/ae/new-messages.php` | `paymob_number_of_a_way_of_egypt_is_in_settings_payment_integrations` | لحساب في مصر فقط. في لوحة Paymob: Settings ثم Payment Integrations. اترك ما لا تعرضه فارغًا. إذا اختلف الرقم بين عملة وأخرى فاكتب: EGP 123, USD 456 |
-| `resources/lang/ae/new-messages.php` | `paymob_check_integration_not_readable` | أحد أرقام التكامل غير مفهوم. اكتب الرقم وحده، أو: EGP 123, USD 456 |
-| `resources/lang/ks/new-messages.php` | `paymob_kiosk_integration_number` | رقم التكامل للدفع نقدًا في المنافذ (Kiosk) |
-| `resources/lang/ks/new-messages.php` | `paymob_bank_instalments_integration_number` | رقم التكامل لتقسيط بطاقات البنوك |
-| `resources/lang/ks/new-messages.php` | `paymob_valu_integration_number` | رقم التكامل لتقسيط valU |
-| `resources/lang/ks/new-messages.php` | `paymob_souhoola_integration_number` | رقم التكامل لتقسيط Souhoola |
-| `resources/lang/ks/new-messages.php` | `paymob_forsa_integration_number` | رقم التكامل لتقسيط Forsa |
-| `resources/lang/ks/new-messages.php` | `paymob_aman_integration_number` | رقم التكامل لتقسيط Aman |
-| `resources/lang/ks/new-messages.php` | `paymob_contact_integration_number` | رقم التكامل لتقسيط Contact |
-| `resources/lang/ks/new-messages.php` | `paymob_mogo_integration_number` | رقم التكامل لتقسيط MOGO (MID Takseet) |
-| `resources/lang/ks/new-messages.php` | `paymob_tru_integration_number` | رقم التكامل لتقسيط TRU |
-| `resources/lang/ks/new-messages.php` | `paymob_sympl_integration_number` | رقم التكامل لتقسيط Sympl |
-| `resources/lang/ks/new-messages.php` | `paymob_seven_integration_number` | رقم التكامل لتقسيط Seven |
-| `resources/lang/ks/new-messages.php` | `paymob_klivvr_integration_number` | رقم التكامل لتقسيط KLIVVR |
-| `resources/lang/ks/new-messages.php` | `paymob_halan_integration_number` | رقم التكامل لتقسيط Halan |
-| `resources/lang/ks/new-messages.php` | `paymob_premium_integration_number` | رقم التكامل لتقسيط Premium |
-| `resources/lang/ks/new-messages.php` | `paymob_mylo_integration_number` | رقم التكامل لتقسيط Mylo |
-| `resources/lang/ks/new-messages.php` | `paymob_number_of_a_way_of_egypt_is_in_settings_payment_integrations` | لحساب في مصر فقط. في لوحة Paymob: Settings ثم Payment Integrations. اترك ما لا تعرضه فارغًا. إذا اختلف الرقم بين عملة وأخرى فاكتب: EGP 123, USD 456 |
-| `resources/lang/ks/new-messages.php` | `paymob_check_integration_not_readable` | أحد أرقام التكامل غير مفهوم. اكتب الرقم وحده، أو: EGP 123, USD 456 |
-| `resources/lang/sa/new-messages.php` | `paymob_kiosk_integration_number` | رقم التكامل للدفع نقدًا في المنافذ (Kiosk) |
-| `resources/lang/sa/new-messages.php` | `paymob_bank_instalments_integration_number` | رقم التكامل لتقسيط بطاقات البنوك |
-| `resources/lang/sa/new-messages.php` | `paymob_valu_integration_number` | رقم التكامل لتقسيط valU |
-| `resources/lang/sa/new-messages.php` | `paymob_souhoola_integration_number` | رقم التكامل لتقسيط Souhoola |
-| `resources/lang/sa/new-messages.php` | `paymob_forsa_integration_number` | رقم التكامل لتقسيط Forsa |
-| `resources/lang/sa/new-messages.php` | `paymob_aman_integration_number` | رقم التكامل لتقسيط Aman |
-| `resources/lang/sa/new-messages.php` | `paymob_contact_integration_number` | رقم التكامل لتقسيط Contact |
-| `resources/lang/sa/new-messages.php` | `paymob_mogo_integration_number` | رقم التكامل لتقسيط MOGO (MID Takseet) |
-| `resources/lang/sa/new-messages.php` | `paymob_tru_integration_number` | رقم التكامل لتقسيط TRU |
-| `resources/lang/sa/new-messages.php` | `paymob_sympl_integration_number` | رقم التكامل لتقسيط Sympl |
-| `resources/lang/sa/new-messages.php` | `paymob_seven_integration_number` | رقم التكامل لتقسيط Seven |
-| `resources/lang/sa/new-messages.php` | `paymob_klivvr_integration_number` | رقم التكامل لتقسيط KLIVVR |
-| `resources/lang/sa/new-messages.php` | `paymob_halan_integration_number` | رقم التكامل لتقسيط Halan |
-| `resources/lang/sa/new-messages.php` | `paymob_premium_integration_number` | رقم التكامل لتقسيط Premium |
-| `resources/lang/sa/new-messages.php` | `paymob_mylo_integration_number` | رقم التكامل لتقسيط Mylo |
-| `resources/lang/sa/new-messages.php` | `paymob_number_of_a_way_of_egypt_is_in_settings_payment_integrations` | لحساب في مصر فقط. في لوحة Paymob: Settings ثم Payment Integrations. اترك ما لا تعرضه فارغًا. إذا اختلف الرقم بين عملة وأخرى فاكتب: EGP 123, USD 456 |
-| `resources/lang/sa/new-messages.php` | `paymob_check_integration_not_readable` | أحد أرقام التكامل غير مفهوم. اكتب الرقم وحده، أو: EGP 123, USD 456 |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `ready_to_take_payments` | جاهز لاستقبال المدفوعات |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `ready_for_testing` | جاهز للاختبار |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `waits_for_the_approval_of_the_company` | بانتظار اعتماد الشركة |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_currency_is_not_in_the_contract` | عملة غير مشمولة بالعقد |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_market_is_not_allowed_by_the_contract` | السوق غير مصرح به في العقد |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_region_at_the_provider_is_not_set` | منطقة المزوّد غير محددة |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `two_accounts_clash` | تعارض حسابين |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_connector_needs_an_update` | يتطلب تحديث الموصل |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `keys_of_this_account_are_missing` | مفاتيح هذا الحساب ناقصة |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_contract_is_not_in_force_today` | العقد غير سارٍ اليوم |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_provider_did_not_confirm_this_country` | لا يوجد إثبات أن المزوّد يخدم هذا البلد |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_contract_and_the_assignment_open_nothing_together` | لا يوجد ما يسمح به العقد وإعدادات هذا المتجر معًا |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `this_account_serves_no_shop_yet` | هذا الحساب غير مرتبط بأي متجر بعد |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `name_the_countries_by_their_two_letters` | اكتب رمز كل بلد بحرفين، مثل AE |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `a_region_is_a_short_name_and_not_an_address` | المنطقة اسم قصير وليست عنوان موقع |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `name_the_currencies_and_their_limits_rightly` | راجع العملات وأقل مبلغ وأعلى مبلغ لكل منها |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `say_which_version_of_its_interface_this_is_true_of` | اكتب إصدار واجهة المزوّد الذي ينطبق عليه هذا |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `say_where_the_provider_says_so` | اكتب المصدر الذي ذكر فيه المزوّد ذلك |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_day_it_was_proved_is_not_right` | تاريخ الإثبات غير صحيح |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `somebody_changed_this_country_just_now_so_look_at_it_again` | غيّر شخص آخر بيانات هذا البلد الآن. راجعها ثم احفظ. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `say_who_confirmed_this_currency_and_on_which_day` | اكتب من أكد هذه العملة وفي أي يوم |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `another_merchant_took_its_place_and_it_only_finishes_its_payments` | حل محله حساب تاجر آخر، ويكمل فقط المدفوعات التي استقبلها. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `this_account_is_switched_off` | هذا الحساب متوقف |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `no_payment_goes_through_this_account_today` | لا تمر أي دفعة عبر هذا الحساب اليوم |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `another_choice_would_be_made_than_today` | سيختلف الاختيار عما هو عليه اليوم، لذلك لم يتغير شيء |
 
 ## The Flutter apps
 

@@ -9,7 +9,7 @@
     <header>
         <b>{{ $row->kind->inWords() }}</b>
         <x-k.badge :tone="$row->state->tone()">{{ $row->state->inWords() }}</x-k.badge>
-        <span class="k-note">{{ translate('since') }} <time datetime="{{ $row->since->toDateString() }}">{{ dateForItsReaders($row->since, 'j M Y') }}</time>@if ($isOpen) · {{ translate('days') }}: <b class="k-num">{{ (int) $row->since->diffInDays(today()) }}</b>@endif</span>
+        <span class="k-note">{{ translate('since') }} <time datetime="{{ $row->since->toDateString() }}">{{ dateForItsReaders($row->since, 'j M Y') }}</time></span>@if ($isOpen)<span class="k-note">{{ translate('days') }}: <b class="k-num">{{ (int) $row->since->diffInDays(today()) }}</b></span>@endif
     </header>
     <dl class="k-settle__figures">
         <div><dt>{{ translate('expected') }}</dt><dd class="k-num" dir="ltr">{{ $written($row->expected) }}</dd></div>
@@ -19,12 +19,12 @@
     <p class="k-settle__why">
         @if (($hasItem ?? true) && $row->item)<a href="{{ route('admin.payment-settlements.show', $row->item_id) }}">{{ $row->item->order_id ? translate('order') . ' ' . $row->item->order_id : translate('the_payment') }}</a>@endif
         @if ($row->account)<span><bdi>{{ $row->account->label }}</bdi></span>@endif
-        @if ($row->statement_key)<span>{{ translate('statement') }}: <a href="{{ route('admin.payment-settlements.index', ['search' => $row->statement_key]) }}"><bdi class="k-num" dir="ltr">{{ $row->statement_key }}</bdi></a></span>@endif
+        @if ($row->statement_key)<span>{{ translate('statement_of_the_gateway') }}: <a href="{{ route('admin.payment-settlements.index', ['search' => $row->statement_key]) }}"><bdi class="k-num" dir="ltr">{{ $row->statement_key }}</bdi></a></span>@endif
         @if ($row->responsible)<span>{{ translate('looked_after_by') }}: <bdi>{{ $row->responsible->name }}</bdi></span>@endif
     </p>
     @if ($row->reason)
         <p class="k-settle__said"><b>{{ $row->reason->inWords() }}</b> <bdi>{{ $row->note }}</bdi>
-            <small>@if ($row->proposer){{ translate('explained_by') }} <bdi>{{ $row->proposer->name }}</bdi>@endif @if ($row->approver) · {{ translate('agreed_to_by') }} <bdi>{{ $row->approver->name }}</bdi>@endif</small>
+            @if ($row->proposer)<small>{{ translate('explained_by') }} <bdi>{{ $row->proposer->name }}</bdi></small>@endif @if ($row->approver)<small>{{ translate('agreed_to_by') }} <bdi>{{ $row->approver->name }}</bdi></small>@endif
         </p>
     @endif
     @if ($isOpen && $mayDecide)

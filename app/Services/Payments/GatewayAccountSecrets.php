@@ -35,7 +35,7 @@ final class GatewayAccountSecrets
     public const NAMES = [
         ...self::NEEDED_WHERE_NOBODY_SAID,
         'api_secret', 'published_key', 'client_secret', 'access_token', 'private_key', 'server_key', 'hash', 'store_password', 'merchant_key', 'app_key',
-        'app_secret',
+        'app_secret', 'token',
     ];
 
     /** What a gateway is asked for until somebody writes down what it does need. */
@@ -45,7 +45,14 @@ final class GatewayAccountSecrets
      * What an account is called with beside its credentials: the name or the number the provider knows it by, its country, its host. It is stored encrypted as they
      * are, and is not a word the trail of changes hides wherever it stands. `password` is here because that trail leaves it out whole.
      */
-    public const DETAILS = ['password', 'client_id', 'store_id', 'username', 'profile_id', 'base_url', 'supported_country', 'merchant_website_link', 'merchant_email'];
+    public const DETAILS = [
+        'password', 'client_id', 'store_id', 'username', 'profile_id', 'base_url', 'supported_country', 'merchant_website_link', 'merchant_email',
+        'terminal_id', 'terminal_currency', 'terminal_unit', 'unit_proof', 'platform', 'serial', 'api_url', 'currency_fractional', 'account_id',
+        'integration_id_wallet', 'integration_id_apple_pay', 'integration_id_google_pay',
+        'integration_id_kiosk', 'integration_id_bank_instalments', 'integration_id_valu', 'integration_id_souhoola', 'integration_id_forsa',
+        'integration_id_aman', 'integration_id_contact', 'integration_id_mogo', 'integration_id_tru', 'integration_id_sympl',
+        'integration_id_seven', 'integration_id_klivvr', 'integration_id_halan', 'integration_id_premium', 'integration_id_mylo',
+    ];
 
     /**
      * What a payment is started and proved with, per gateway. A payment stamped with an account is taken with the account's own credentials and with no

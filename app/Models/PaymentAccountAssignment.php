@@ -20,6 +20,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $currency
  * @property list<string>|null $channels
  * @property list<string>|null $methods
+ * @property list<string>|null $order_countries where the goods may go, empty for wherever the contract says
+ * @property list<string>|null $products of the provider, empty for all the contract has
+ * @property list<int>|null $closed_categories goods the contract does not cover
+ * @property string|null $branch_code instead of the one of the account
  * @property string|null $min_amount
  * @property string|null $max_amount
  * @property int $priority the smaller first
@@ -36,6 +40,9 @@ class PaymentAccountAssignment extends Model
         'company_id' => 'integer',
         'channels' => 'array',
         'methods' => 'array',
+        'order_countries' => 'array',
+        'products' => 'array',
+        'closed_categories' => 'array',
         'min_amount' => 'decimal:3',
         'max_amount' => 'decimal:3',
         'priority' => 'integer',
@@ -56,7 +63,42 @@ class PaymentAccountAssignment extends Model
 
     public function serves(PaymentChannel $channel): bool
     {
-        return in_array($channel->value, $this->channels ?? [], true);
+        return in_array($channel->value, $this->channelsOpen(), true);
+    }
+
+    /** @return list<string> what it opens and its contract does not close */
+    public function channelsOpen(): array
+    {
+        return self::both(one: $this->channels ?? [], other: $this->account?->contract()->channels ?? []);
+    }
+
+    /** @return list<string>|null null where neither it nor its contract names a country */
+    public function orderCountriesOpen(): ?array
+    {
+        $own = $this->order_countries ?: null;
+        $ofTheContract = $this->account?->contract()->orderCountries ?: null;
+
+        return $own === null ? $ofTheContract : self::both(one: $own, other: $ofTheContract ?? []);
+    }
+
+    /** From when to when a payment may go through it, by its own days and those of the contract. @return array{?DateTimeInterface, ?DateTimeInterface} */
+    public function daysOpen(): array
+    {
+        $starts = array_filter([$this->starts_at, $this->account?->contract_starts_at]);
+        $ends = array_filter([$this->ends_at, $this->account?->contract_ends_at]);
+
+        return [$starts === [] ? null : max($starts), $ends === [] ? null : min($ends)];
+    }
+
+    public function branch(): ?string
+    {
+        return $this->branch_code ?? $this->account?->branch_code;
+    }
+
+    /** @param list<string> $one @param list<string> $other empty where nothing is said @return list<string> */
+    private static function both(array $one, array $other): array
+    {
+        return $other === [] ? $one : array_values(array_intersect($one, $other));
     }
 
     public function isBelowItsLimit(string $amount): bool

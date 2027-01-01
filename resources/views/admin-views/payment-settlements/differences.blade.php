@@ -9,7 +9,7 @@
         @include('admin-views.payment-settlements.partials._ways', ['at' => 'differences'])
         @include('admin-views.payment-settlements.partials._filters', ['action' => route('admin.payment-settlements.differences.index'), 'show' => $isOver ? 'over' : null, 'searchHint' => translate('the_number_of_a_payment_a_statement_or_a_transfer')])
         <nav class="k-settle__either" aria-label="{{ translate('state_of_the_money') }}">
-            <a class="k-chip" href="{{ route('admin.payment-settlements.differences.index') }}" @if (!$isOver) aria-current="true" @endif>{{ translate('needs_a_person') }}</a>
+            <a class="k-chip" href="{{ route('admin.payment-settlements.differences.index') }}" @if (!$isOver) aria-current="true" @endif>{{ translate('waits_for_somebody_to_look') }}</a>
             <a class="k-chip" href="{{ route('admin.payment-settlements.differences.index', ['show' => 'over']) }}" @if ($isOver) aria-current="true" @endif>{{ translate('agreed_or_over') }}</a>
         </nav>
         @if ($errors->any())<p class="k-field__error" role="alert">{{ $errors->first() }}</p>@endif
