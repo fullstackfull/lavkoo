@@ -34,6 +34,8 @@ class InventoryLocation extends Model
     public const TRUTH_MANUAL = 'manual';
     /** The storefront's own stock (`products.current_stock`) is the reference: the quantity is read through, never copied. */
     public const TRUTH_PLATFORM = 'platform';
+    /** Odoo counts this shelf: its free figure is kept in the balances, with what it had counted by then (`odoo_stock_places`). */
+    public const TRUTH_ODOO = 'odoo';
 
     protected $table = 'inventory_locations';
 
@@ -68,6 +70,11 @@ class InventoryLocation extends Model
     public function isStorefrontOwned(): bool
     {
         return $this->source_of_truth === self::TRUTH_PLATFORM;
+    }
+
+    public function isCountedByOdoo(): bool
+    {
+        return $this->source_of_truth === self::TRUTH_ODOO;
     }
 
     public function mayPublishTo(string $channelKey): bool

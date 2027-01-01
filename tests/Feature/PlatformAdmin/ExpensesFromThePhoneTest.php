@@ -9,13 +9,13 @@ use App\Services\PlatformAdmin\PhoneKeys;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsAuditLogTable;
 use Tests\Support\BuildsPlatformProcurementSchema;
 use Tests\Support\BuildsPlatformStaffWorld;
+use Tests\Support\KeepsExpensePapersApart;
 
 /** The expenses from the management app: not there while switched off, each act behind its own key, one company at a time, and the same rules as the pages. */
 class ExpensesFromThePhoneTest extends PlatformAdminTestCase
@@ -23,6 +23,7 @@ class ExpensesFromThePhoneTest extends PlatformAdminTestCase
     use BuildsAuditLogTable;
     use BuildsPlatformProcurementSchema;
     use BuildsPlatformStaffWorld;
+    use KeepsExpensePapersApart;
 
     private const MAKERS = 50;
     private const MANAGERS = 51;
@@ -38,7 +39,7 @@ class ExpensesFromThePhoneTest extends PlatformAdminTestCase
         foreach (['2027_07_07_100000_create_the_expenses_of_the_shop', '2027_07_07_100100_create_the_rules_of_the_expenses'] as $migration) {
             (require database_path("migrations/{$migration}.php"))->up();
         }
-        Storage::fake('local');
+        $this->keepPapersInAFolderOfThisTest();
         DB::table('currencies')->insertOrIgnore([
             ['name' => 'Riyal', 'code' => 'SAR', 'symbol' => 'SAR', 'exchange_rate' => 1, 'status' => 1], ['name' => 'Kuwaiti dinar', 'code' => 'KWD', 'symbol' => 'KWD', 'exchange_rate' => 0.08, 'status' => 1],
         ]);

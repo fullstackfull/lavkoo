@@ -8,6 +8,7 @@ use App\Models\ProviderProductMapping;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodPointAdapter;
 use App\Services\Fulfillment\Support\ProductsOfAnAccount;
 use App\Services\Fulfillment\Support\RowsOfAnAccount;
+use App\Services\Odoo\StockAndOrders\Stock\StockPlaces;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Support\Facades\DB;
 
@@ -36,7 +37,19 @@ class ProviderStockOwnership
     public function __construct(
         private readonly ProviderRegistry $registry,
         private readonly ProviderConnectionManager $connections,
+        private readonly StockPlaces $odooPlaces,
     ) {
+    }
+
+    /** Is the store's number of this product somebody else's to set: a provider's warehouse, or Odoo? */
+    public function isSetElsewhere(int|string $productId): bool
+    {
+        return $this->controllingProvider($productId) !== null || $this->isKeptByOdoo($productId);
+    }
+
+    public function isKeptByOdoo(int|string $productId): bool
+    {
+        return $this->odooPlaces->feeding(productId: (int) $productId) !== null;
     }
 
     /** The warehouse whose verified, switched-on sync sets this product's stock, or null when its stock is the store's own. */
@@ -87,12 +100,13 @@ class ProviderStockOwnership
     public function keepProviderStock(array $update, object|array $product): array
     {
         $productId = ((object) $product)->id;
-        if (($update['product_type'] ?? 'physical') !== 'physical' || ($provider = $this->controllingProvider($productId)) === null) {
+        if (($update['product_type'] ?? 'physical') !== 'physical' || !$this->isSetElsewhere($productId)) {
             return $update;
         }
 
-        $controlled = $this->controlledVariantKeys($provider, $productId);
+        $provider = $this->controllingProvider($productId);
         $submitted = $this->variations($update['variation'] ?? null);
+        $controlled = $provider === null ? ['', ...array_map(strval(...), array_column($submitted, 'type'))] : $this->controlledVariantKeys($provider, $productId);
         if ($submitted === []) {
             return in_array('', $controlled, true) ? array_diff_key($update, ['current_stock' => true]) : $update;
         }

@@ -4,6 +4,7 @@ namespace App\Services\Fulfillment;
 
 use App\Enums\Fulfillment\ProviderCode;
 use App\Services\Fulfillment\Contracts\WritesStorefrontStock;
+use App\Services\Odoo\StockAndOrders\Stock\OfferOfOdooStock;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -31,7 +32,7 @@ use Illuminate\Support\Facades\DB;
  */
 class StorefrontStockRefresher implements WritesStorefrontStock
 {
-    public function __construct(private readonly InventorySyncService $sync)
+    public function __construct(private readonly InventorySyncService $sync, private readonly OfferOfOdooStock $odoo)
     {
     }
 
@@ -64,7 +65,7 @@ class StorefrontStockRefresher implements WritesStorefrontStock
     {
         $provider = $this->providerOf($productId);
         if ($provider === null) {
-            return ['applied' => 0, 'refused' => 0];
+            return $this->odoo->rewrite(productId: $productId);
         }
 
         // ONE writer, one arithmetic. `rewriteStoreStockFromStoredFigures` is InventorySyncService's own: it re-applies each mapping's stored figure with the age that figure
