@@ -5,6 +5,7 @@ namespace App\Services\Payments\Bnpl\Providers;
 use App\Enums\Bnpl\AttemptStatus;
 use App\Enums\Bnpl\Operation;
 use App\Models\BnplPaymentAttempt;
+use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Markets\MarketRegister;
 use App\Services\Payments\Bnpl\BnplNotice;
@@ -12,6 +13,8 @@ use App\Services\Payments\Bnpl\BnplPaymentIntent;
 use App\Services\Payments\Bnpl\BnplProvider;
 use App\Services\Payments\Bnpl\BnplProviderOutcome;
 use App\Services\Payments\Bnpl\BnplPurchaseLine;
+use App\Services\Payments\Engine\Data\AccountInUse;
+use App\Services\Payments\Engine\EngineTables;
 use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Payments\GatewayAnswer;
@@ -46,11 +49,6 @@ final readonly class TabbyProvider implements BnplProvider
     /** The header the shop's address is registered at Tabby with; its value is the account's own webhook secret. */
     public const NOTIFICATION_HEADER = 'X-Webhook-Secret';
 
-    /** Saudi merchants live on servers of their own, and the others' answer them 403. */
-    private const HOSTS = ['SA' => 'https://api.tabby.sa/'];
-
-    private const HOST_OF_THE_OTHERS = 'https://api.tabby.ai/';
-
     private const TEST_KEY = 'sk_test';
 
     /** How its list of payments is read: at most this many to a page, and no further than this many pages. */
@@ -75,31 +73,74 @@ final readonly class TabbyProvider implements BnplProvider
         return self::GATEWAY;
     }
 
-    /** Test and live are one address told apart by the key alone, so an account that holds the other one's key would take real money in a trial. */
     public function through(PaymentGatewayAccount $account): self
     {
-        $key = $this->secrets->read($account, 'secret_key');
-        $merchantCode = $this->secrets->read($account, 'merchant_id');
-        $isForTests = $account->environment === GatewayAccountRegistry::ENVIRONMENT_TEST;
+        return $this->speaking(
+            region: self::regionOf($account),
+            isForTests: $account->environment === GatewayAccountRegistry::ENVIRONMENT_TEST,
+            key: $this->secrets->read($account, 'secret_key'),
+            merchantCode: $this->secrets->read($account, 'merchant_id'),
+            notificationSecret: $this->secrets->webhookSecret($account),
+        );
+    }
 
+    /** For an account the engine opened: in the region written on it and in no other. */
+    public function speakingFor(AccountInUse $account): self
+    {
+        return $this->speaking(
+            region: TabbyRegion::tryFrom((string) $account->region),
+            isForTests: $account->isTest(),
+            key: $account->secret('secret_key'),
+            merchantCode: $account->secret('merchant_id'),
+            notificationSecret: $account->secret(GatewayAccountSecrets::WEBHOOK_SECRET),
+        );
+    }
+
+    /**
+     * The region written on the account. One from before it was written is where the country it was filed under always put it, and a country that was
+     * added from the panel never said: which platform holds that merchant is not guessed, because a guess would hand the company's key to the wrong one.
+     */
+    private static function regionOf(PaymentGatewayAccount $account): ?TabbyRegion
+    {
         $country = StorefrontCountry::of((string) $account->storefront_country);
 
-        // Which of its servers answers for a country that was added from the panel is not known, and a guess would hand the company's key to the wrong one.
-        if ($key === null || $merchantCode === null || str_starts_with($key, self::TEST_KEY) !== $isForTests || MarketRegister::added($country)) {
+        return match (true) {
+            $account->region !== null => TabbyRegion::tryFrom((string) $account->region),
+            MarketRegister::added($country) => null,
+            default => TabbyRegion::tryFrom($country) ?? TabbyRegion::EMIRATES,
+        };
+    }
+
+    /** Test and live are one address told apart by the key alone, so an account that holds the other one's key would take real money in a trial. */
+    public static function isOfThisEnvironment(#[SensitiveParameter] string $key, bool $isForTests): bool
+    {
+        return str_starts_with($key, self::TEST_KEY) === $isForTests;
+    }
+
+    private function speaking(
+        ?TabbyRegion $region,
+        bool $isForTests,
+        #[SensitiveParameter] ?string $key,
+        ?string $merchantCode,
+        #[SensitiveParameter] ?string $notificationSecret,
+    ): self {
+        if ($region === null || $key === null || $merchantCode === null || !self::isOfThisEnvironment($key, $isForTests)) {
             throw ProviderUnavailable::accountCannotBeUsed(self::GATEWAY);
         }
 
         return new self(
             secrets: $this->secrets,
             pages: $this->pages,
-            connection: new ProviderConnection(
-                provider: self::GATEWAY,
-                host: self::HOSTS[$country] ?? self::HOST_OF_THE_OTHERS,
-                credential: $key,
-            ),
+            connection: new ProviderConnection(provider: self::GATEWAY, host: $region->api(), credential: $key),
             merchantCode: $merchantCode,
-            notificationSecret: $this->secrets->webhookSecret($account),
+            notificationSecret: $notificationSecret,
         );
+    }
+
+    /** What its server answers to these keys, asked for a list that changes nothing. Null where it did not answer. */
+    public function statusForTheseKeys(): ?int
+    {
+        return $this->line()->statusOf('api/v2/payments', ['limit' => 1]);
     }
 
     public function start(BnplPaymentIntent $intent, string $externalIdentifier): BnplProviderOutcome
@@ -151,7 +192,7 @@ final readonly class TabbyProvider implements BnplProvider
      */
     public function find(string $externalIdentifier): BnplProviderOutcome
     {
-        $startedAt = Carbon::parse(BnplPaymentAttempt::query()->where('external_identifier', $externalIdentifier)->value('created_at'));
+        $startedAt = $this->startOf($externalIdentifier);
         $around = [
             'created_at__gte' => $startedAt->copy()->subMinutes(self::MINUTES_AROUND_A_START)->toIso8601ZuluString(),
             'created_at__lte' => $startedAt->copy()->addMinutes(self::MINUTES_AROUND_A_START)->toIso8601ZuluString(),
@@ -171,6 +212,18 @@ final readonly class TabbyProvider implements BnplProvider
         }
 
         return new BnplProviderOutcome(status: AttemptStatus::Pending);
+    }
+
+    /** An attempt of the engine has no row among the promises until there is a promise. */
+    private function startOf(string $externalIdentifier): Carbon
+    {
+        $ofAPromise = BnplPaymentAttempt::query()->where('external_identifier', $externalIdentifier)->value('created_at');
+
+        $ofAnAttempt = $ofAPromise === null && app(EngineTables::class)->has('payment_attempts')
+            ? PaymentAttempt::query()->whereKey($externalIdentifier)->value('sent_at')
+            : null;
+
+        return Carbon::parse($ofAPromise ?? $ofAnAttempt);
     }
 
     public function capture(string $providerReference, string $amount, string $currency, string $idempotencyKey): BnplProviderOutcome
