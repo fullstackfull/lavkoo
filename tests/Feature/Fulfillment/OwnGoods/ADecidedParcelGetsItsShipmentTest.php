@@ -9,7 +9,9 @@ use App\Models\CarrierParcelUnit;
 use App\Models\CarrierPlace;
 use App\Models\ProviderFulfillment;
 use App\Models\WhoShipsDecision;
+use App\Models\WhoShipsPrice;
 use App\Services\Fulfillment\Decision\Accounts\StandingOfAccounts;
+use App\Services\Fulfillment\Decision\Data\KeptPrice;
 use App\Services\Fulfillment\Decision\Parcels\WhoShipsAnOrder;
 use App\Services\Fulfillment\Depots\CarrierDesks;
 use App\Services\Fulfillment\FulfillmentHooks;
@@ -65,6 +67,20 @@ class ADecidedParcelGetsItsShipmentTest extends OwnGoodsTestCase
         $this->assertSame([FulfillmentStatus::Submitted, FulfillmentStatus::Submitted], $this->shipments()->pluck('status')->all());
         $this->assertSame([1, 1], [count($this->swift->asked), count($this->hill->asked)]);
         $this->assertSame(2, WhoShipsDecision::whereNotNull('booked_at')->count());
+    }
+
+    public function test_the_price_of_the_contract_goes_with_the_parcel_as_an_estimate(): void
+    {
+        $this->rules([$this->gives('All', [StandingOfAccounts::named($this->runningAccount(self::SWIFT))])]);
+        $order = $this->orderOf([1 => [1, 50.0]]);
+        app(WhoShipsAnOrder::class)->ask($order->id);
+        $priced = new KeptPrice(amount: '18.250', currency: 'SAR', days: 2);
+        WhoShipsPrice::query()->updateOrCreate(['decision_id' => WhoShipsDecision::sole()->id], ['order_id' => $order->id, 'tariff' => $priced->toArray()]);
+
+        app(ShipmentsOfTheDecisions::class)->makeFor($order->id);
+
+        $parcel = $this->decisionOf($this->shipments()->sole());
+        $this->assertSame([18.25, 'SAR', true, now()->addDays(2)->toDateString()], [(float) $parcel->price, $parcel->price_currency, (bool) $parcel->price_is_estimate, $parcel->promised_on->toDateString()]);
     }
 
     public function test_an_order_that_is_not_ready_waits_and_the_sweep_makes_it_later(): void

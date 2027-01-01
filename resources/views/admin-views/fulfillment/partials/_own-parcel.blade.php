@@ -6,6 +6,7 @@
     use App\Enums\Fulfillment\StepOfAParcel;
     use App\Models\CarrierParcel;
     use App\Models\CarrierParcelStep;
+    use App\Services\Fulfillment\Centre\LogisticsRights;
     use App\Services\Fulfillment\Depots\CarrierDesks;
     use App\Services\Fulfillment\OwnGoods\StepsOfAParcel;
 
@@ -13,6 +14,7 @@
 @endphp
 @if ($decided)
     @php
+        $mayReadCosts = app(LogisticsRights::class)->mayReadCosts(country: $fulfillment->order?->storefront_country);
         $asksSteps = app(CarrierDesks::class)->of($fulfillment->provider, CarrierDesks::accountKeyOf($fulfillment))->asks_steps;
         $steps = CarrierParcelStep::with('returnedUnits')->where('provider_fulfillment_id', $fulfillment->id)->latest('id')->get();
         $withCustomer = in_array($fulfillment->status, [FulfillmentStatus::Delivered, FulfillmentStatus::PartiallyDelivered], true) ? app(StepsOfAParcel::class)->stillOut($fulfillment) : collect();
@@ -40,7 +42,7 @@
             [translate('service'), $decided->service !== '' ? $decided->service : null],
             [translate('company_that_drives'), $decided->carrier_name !== '' ? $decided->carrier_name : null],
             [translate('decided_by'), $decided->reason],
-            [translate($decided->price_is_estimate ? 'price_expected' : 'price'), $decided->price === null ? null : amountWithCode((float) $decided->price, (string) $decided->price_currency)],
+            [translate($decided->price_is_estimate ? 'price_expected' : 'price'), $decided->price === null || !$mayReadCosts ? null : amountWithCode((float) $decided->price, (string) $decided->price_currency)],
             [translate('promised_for'), $decided->promised_on ? dateForItsReaders($decided->promised_on, 'j M Y') : null],
             [translate('number_it_is_booked_under'), $decided->booking_reference],
         ]" />

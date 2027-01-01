@@ -9,6 +9,7 @@ The part RUNNING of [PROGRAM.md](PROGRAM.md): what happens to goods and money af
 | A parcel of our own goods with any company: one reference, locks, sent from the queue, a lost answer waits for a person | simulated, two at once on MariaDB |
 | The decision kept with the parcel: account, role, service, price, rule, address, units | simulated |
 | The kept decisions of an order become its shipments, once; the sweep makes what was not ready | simulated |
+| The price of the contract goes with a decided parcel as an estimate, unless the company itself told one; only who may read the costs sees it on the page of the parcel | built, tested |
 | The basket divided by owner, place and who brings it; goods of two further accounts of M5AZN, or of two of its services, leave apart | built, tested |
 | A road and its cash are asked of the account that carries the goods: in the basket, at the methods of payment and before booking | built, tested |
 | Goods from abroad: a parcel of their own, never cash | built, tested |

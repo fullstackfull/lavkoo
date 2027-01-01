@@ -38,10 +38,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
+use Tests\Support\BuildsAdminEmployees;
 
 /** The pages of what comes after the booking, as somebody works through them. */
 class ThePagesOfRunningTest extends OwnGoodsTestCase
 {
+    use BuildsAdminEmployees;
+
     private const DESK = 'admin.fulfillment-providers.desk.';
 
     private string $words;
@@ -84,6 +87,17 @@ class ThePagesOfRunningTest extends OwnGoodsTestCase
         $say(['storage_shared_by' => 'by_weight'])->assertSessionHasErrors('storage_shared_by');
         $say(['storage_shared_by' => ''])->assertSessionHasNoErrors();
         $this->assertNull(CarrierDesk::query()->sole()->storage_shared_by);
+    }
+
+    public function test_what_a_parcel_costs_is_read_only_by_who_may_read_the_costs(): void
+    {
+        $parcel = $this->booked();
+        DB::table('carrier_parcels')->update(['price' => '48.37', 'price_currency' => 'SAR']);
+        $page = route('admin.fulfillment-providers.fulfillments.show', $parcel->id);
+        $this->get($page)->assertOk()->assertSee('48.37');
+
+        $this->actingAs($this->employeeHolding(['3rd_party_setup']), 'admin');
+        $this->get($page)->assertOk()->assertSee(translate('what_was_decided_for_it'))->assertDontSee('48.37');
     }
 
     public function test_a_statement_goes_from_the_file_to_the_explained_difference(): void
