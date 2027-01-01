@@ -152,7 +152,7 @@ return new class extends Migration
         $table->integer('damaged')->nullable();
         $table->integer('held')->nullable();
         $table->integer('under_inspection')->nullable();
-        $table->timestamp('read_at');
+        $table->dateTime('read_at');
         $table->timestamps();
         $table->unique(['carrier_account_id', 'company_sku', 'warehouse_code'], 'direct_stock_once');
     }
