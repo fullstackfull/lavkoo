@@ -39,6 +39,7 @@ abstract class OdooEngineTestCase extends TestCase
         $this->buildOdooEngine();
         cache()->flush();
         $this->odoo = (new OdooInMemory(self::ODOO_HOST))->listen();
+        $this->app->tag(['test.writes'], WriteRegister::TAG);
         $this->declareWrites(
             new OdooOperation(name: 'partners.create', domain: OdooDomain::Partners, model: 'res.partner', method: 'create'),
             new OdooOperation(name: 'partners.change', domain: OdooDomain::Partners, model: 'res.partner', method: 'write'),
@@ -63,7 +64,6 @@ abstract class OdooEngineTestCase extends TestCase
                 return array_values($this->operations);
             }
         });
-        $this->app->tag(['test.writes'], WriteRegister::TAG);
     }
 
     /** @param array<string, mixed> $values */
