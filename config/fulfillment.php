@@ -341,8 +341,8 @@ return [
             'adapter' => \App\Services\Fulfillment\Providers\Oto\OtoAdapter::class,
             // A shop may hold several accounts of OTO in one country, so they are not kept one to a country like the two carriers above.
             'account_book' => \App\Services\Fulfillment\Providers\Oto\OtoAccounts::class,
-            'money_of_own_goods' => \App\Services\Fulfillment\Providers\Oto\OtoMoney::class,
-            'units_of_own_goods' => \App\Services\Fulfillment\Providers\Oto\OtoUnits::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods::class,
+            'units_of_own_goods' => \App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder::class,
             // docs.tryoto.com/api-reference/introduction/sandbox, read 2027-01-01.
             'environments' => [
                 'live' => 'https://api.tryoto.com',

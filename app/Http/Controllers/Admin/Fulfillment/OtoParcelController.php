@@ -10,6 +10,7 @@ use App\Models\OtoParcel;
 use App\Models\OtoReturn;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
+use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
 use App\Services\Fulfillment\Providers\Oto\OtoAccounts;
 use App\Services\Fulfillment\Providers\Oto\OtoBooking;
 use App\Services\Fulfillment\Providers\Oto\OtoOrderBody;
@@ -20,7 +21,6 @@ use App\Services\Fulfillment\Providers\Oto\OtoPickupPlaces;
 use App\Services\Fulfillment\Providers\Oto\OtoPlaces;
 use App\Services\Fulfillment\Providers\Oto\OtoRefusal;
 use App\Services\Fulfillment\Providers\Oto\OtoReturns;
-use App\Services\Fulfillment\Providers\Oto\OtoUnits;
 use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Fulfillment\Support\SafeToast;
 use Illuminate\Http\RedirectResponse;
@@ -138,7 +138,7 @@ class OtoParcelController extends Controller
         return view('admin-views.fulfillment.oto.prepare', [
             'order' => $order, 'plan' => $plan, 'said' => $said, 'replaces' => $replaces,
             'places' => $accounts->mapWithKeys(static fn (OtoAccount $account): array => [$account->id => ['account' => $account, 'places' => app(OtoPickupPlaces::class)->usable($account->id)]]),
-            'lines' => app(OtoUnits::class)->linesOf($order),
+            'lines' => app(UnitsOfAnOrder::class)->linesOf($order),
             'address' => $address,
             'cityWord' => $cityWord,
             'cities' => app(OtoPlaces::class)->like(accountIds: $accounts->modelKeys(), country: DestinationCountry::deliveryOf($order->id), word: $cityWord),

@@ -1,0 +1,224 @@
+<?php
+
+namespace App\Services\Fulfillment\OwnGoods;
+
+use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Enums\Fulfillment\StateOfAnAsk;
+use App\Enums\Fulfillment\StepOfAParcel;
+use App\Models\CarrierParcelStep;
+use App\Models\ProviderFulfillment;
+use App\Services\AuditLogger;
+use App\Services\Fulfillment\Contracts\TakesStepsOfAParcel;
+use App\Services\Fulfillment\Depots\CarrierDesks;
+use App\Services\Fulfillment\Depots\DeskAnswer;
+use App\Services\Fulfillment\Depots\NotDone;
+use App\Services\Fulfillment\ShipmentAccounts;
+use Carbon\CarbonInterface;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Throwable;
+
+/**
+ * Asks a company for what comes after the booking, one thing at a time and each of them once.
+ *
+ * The ask is written down before the company hears of it. An answer that never came leaves it "not known", and nobody asks for the same again until a person
+ * has looked at the company's own page. None of these steps moves the status of the parcel: only what the company tells of the parcel does.
+ */
+class StepsOfAParcel
+{
+    public const SWITCH = 'asks_steps';
+
+    private const ON_THE_WAY_OUT = [FulfillmentStatus::Submitted, FulfillmentStatus::Processing, FulfillmentStatus::NeedsAttention];
+
+    private const WITH_THE_CUSTOMER = [FulfillmentStatus::Delivered, FulfillmentStatus::PartiallyDelivered];
+
+    public function __construct(
+        private readonly CarrierDesks $desks,
+        private readonly ShipmentAccounts $accounts,
+        private readonly UnitsOfAnOrder $units,
+        private readonly GoodsComingBack $back,
+        private readonly AuditLogger $audit,
+    ) {
+    }
+
+    /**
+     * @param string $form the one form this was sent with: sent twice, it is one ask
+     * @param array<int, int> $units by order line, for what comes back; empty for all that is still out
+     *
+     * @throws NotDone
+     */
+    public function ask(ProviderFulfillment $parcel, StepOfAParcel $kind, string $form, array $units = [], ?CarbonInterface $wantedOn = null, ?string $note = null, ?int $by = null): CarrierParcelStep
+    {
+        $adapter = $this->accounts->adapterFor($parcel);
+        if (!$adapter instanceof TakesStepsOfAParcel || !in_array($kind, $adapter->stepsItTakes(), true)) {
+            throw new NotDone(translate('this_company_takes_this_step_on_its_own_page'));
+        }
+        [$step, $isNew] = $this->write($parcel, $kind, $form, $units, StateOfAnAsk::Unknown, ['wanted_on' => $wantedOn, 'note' => $note, 'asked_by' => $by]);
+        if (!$isNew) {
+            return $step;
+        }
+
+        try {
+            $answer = $adapter->take($parcel, $step);
+        } catch (Throwable $silence) {
+            report($silence);
+            $answer = DeskAnswer::unknown(null);
+        }
+        $this->finish($step, $answer->state, $answer->reference, $answer->message, $by);
+
+        return $step->refresh();
+    }
+
+    /** Somebody arranged the step on the company's own page and writes down the number it has there. */
+    public function writeDown(ProviderFulfillment $parcel, StepOfAParcel $kind, string $form, string $numberThere, array $units = [], ?CarbonInterface $wantedOn = null, ?string $note = null, ?int $by = null): CarrierParcelStep
+    {
+        [$step, $isNew] = $this->write($parcel, $kind, $form, $units, StateOfAnAsk::Unknown, ['wanted_on' => $wantedOn, 'note' => $note, 'asked_by' => $by, 'by_hand' => true]);
+        $isNew && $this->finish($step, StateOfAnAsk::Done, $numberThere, null, $by);
+
+        return $step->refresh();
+    }
+
+    /** What became of an ask whose answer was lost, as a person saw it at the company. */
+    public function settle(CarrierParcelStep $step, bool $wasDone, ?string $numberThere, string $whatWasChecked, ?int $by): void
+    {
+        $this->finish($step, $wasDone ? StateOfAnAsk::Done : StateOfAnAsk::Refused, $numberThere, $whatWasChecked, $by)
+            || throw new NotDone(translate('this_is_settled_already'));
+    }
+
+    /**
+     * What the company says happened: a try that failed, the proof of a delivery, or goods it is bringing back. Told twice, it is written once.
+     *
+     * @param array<int, int> $units by order line, for goods that come back
+     */
+    public function told(ProviderFulfillment $parcel, StepOfAParcel $kind, string $numberThere, ?CarbonInterface $happenedAt, ?string $note = null, array $units = []): CarrierParcelStep
+    {
+        $reference = self::referenceOf($parcel, $kind, 'told:' . $numberThere);
+        $known = CarrierParcelStep::where('reference', $reference)->first();
+        if ($known !== null) {
+            return $known;
+        }
+
+        return DB::transaction(function () use ($parcel, $kind, $numberThere, $happenedAt, $note, $units, $reference): CarrierParcelStep {
+            $parcel = ProviderFulfillment::whereKey($parcel->id)->lockForUpdate()->firstOrFail();
+            $known = CarrierParcelStep::where('reference', $reference)->first();
+            if ($known !== null) {
+                return $known;
+            }
+            $step = CarrierParcelStep::create([
+                'provider_fulfillment_id' => $parcel->id, 'order_id' => $parcel->order_id, 'kind' => $kind, 'reference' => $reference, 'state' => StateOfAnAsk::Done, 'external_key' => $numberThere,
+                'units' => $kind->bringsGoodsBack() ? $this->unitsOf($parcel, $units) : null, 'note' => $note === null ? null : mb_substr($note, 0, 500), 'happened_at' => $happenedAt ?? now(), 'settled_at' => now(),
+            ]);
+            $kind->bringsGoodsBack() && $this->back->expect($step);
+
+            return $step;
+        });
+    }
+
+    /** @return Collection<int, object{left: int, title: string}> what of the parcel is still with the customer, by order line */
+    public function stillOut(ProviderFulfillment $parcel): Collection
+    {
+        $back = CarrierParcelStep::where('provider_fulfillment_id', $parcel->id)->whereIn('kind', [StepOfAParcel::BringBack->value, StepOfAParcel::Exchange->value])
+            ->where('state', '!=', StateOfAnAsk::Refused->value)->get()->pluck('units');
+
+        return $this->units->of($parcel)->mapWithKeys(static fn (object $unit): array => [(int) $unit->order_detail_id => (object) [
+            'left' => $unit->quantity - $back->sum(static fn (?array $units): int => (int) ($units[$unit->order_detail_id] ?? 0)), 'title' => $unit->title,
+        ]])->filter(static fn (object $line): bool => $line->left > 0);
+    }
+
+    /**
+     * @param array<string, mixed> $more
+     * @return array{CarrierParcelStep, bool} the step, and whether it was written now
+     */
+    private function write(ProviderFulfillment $parcel, StepOfAParcel $kind, string $form, array $units, StateOfAnAsk $state, array $more): array
+    {
+        if ($kind->isTold()) {
+            throw new NotDone(translate('the_company_tells_this_and_nobody_asks_for_it'));
+        }
+        $this->desks->mustBeOn($parcel->provider, CarrierDesks::accountKeyOf($parcel), self::SWITCH);
+        $reference = self::referenceOf($parcel, $kind, $form);
+
+        try {
+            return DB::transaction(function () use ($parcel, $kind, $units, $state, $more, $reference): array {
+                $parcel = ProviderFulfillment::whereKey($parcel->id)->lockForUpdate()->firstOrFail();
+                $known = CarrierParcelStep::where('reference', $reference)->first();
+                if ($known !== null) {
+                    return [$known, false];
+                }
+                $this->mustBePossible($parcel, $kind);
+                $step = CarrierParcelStep::create($more + [
+                    'provider_fulfillment_id' => $parcel->id, 'order_id' => $parcel->order_id, 'kind' => $kind, 'reference' => $reference, 'open_key' => self::openKeyOf($parcel, $kind),
+                    'state' => $state, 'units' => $kind->bringsGoodsBack() ? $this->unitsOf($parcel, $units) : null,
+                ]);
+
+                return [$step, true];
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw new NotDone(translate('the_same_was_asked_and_its_answer_is_not_known_yet'));
+        }
+    }
+
+    private function mustBePossible(ProviderFulfillment $parcel, StepOfAParcel $kind): void
+    {
+        $may = $kind->bringsGoodsBack() ? self::WITH_THE_CUSTOMER : self::ON_THE_WAY_OUT;
+        if (!in_array($parcel->status, $may, true)) {
+            throw new NotDone(translate($kind->bringsGoodsBack() ? 'only_what_was_delivered_comes_back' : 'a_pickup_is_for_a_booked_parcel_that_has_not_left'));
+        }
+        if (CarrierParcelStep::where('open_key', self::openKeyOf($parcel, $kind))->exists()) {
+            throw new NotDone(translate('the_same_was_asked_and_its_answer_is_not_known_yet'));
+        }
+        $hasPickup = CarrierParcelStep::where('provider_fulfillment_id', $parcel->id)->where('kind', StepOfAParcel::Pickup->value)->where('state', StateOfAnAsk::Done->value)->exists();
+        if ($kind === StepOfAParcel::Pickup && $hasPickup) {
+            throw new NotDone(translate('a_pickup_stands_already_and_can_only_be_changed'));
+        }
+        if ($kind === StepOfAParcel::PickupChange && !$hasPickup) {
+            throw new NotDone(translate('there_is_no_pickup_to_change'));
+        }
+    }
+
+    /** @return array<int, int> */
+    private function unitsOf(ProviderFulfillment $parcel, array $units): array
+    {
+        $out = $this->stillOut($parcel);
+        $units = array_filter($units === [] ? $out->map(static fn (object $line): int => $line->left)->all() : array_map(intval(...), $units), static fn (int $quantity): bool => $quantity !== 0);
+        foreach ($units as $lineId => $quantity) {
+            if ($quantity < 0 || $quantity > ($out[$lineId]->left ?? 0)) {
+                throw new NotDone(translate('these_units_are_not_with_the_customer') . ': ' . ($out[$lineId]->title ?? '#' . $lineId));
+            }
+        }
+
+        return $units === [] ? throw new NotDone(translate('nothing_of_this_parcel_is_left_to_bring_back')) : $units;
+    }
+
+    /** @return bool false where somebody settled it before */
+    private function finish(CarrierParcelStep $step, StateOfAnAsk $state, ?string $numberThere, ?string $said, ?int $by): bool
+    {
+        return DB::transaction(function () use ($step, $state, $numberThere, $said, $by): bool {
+            $held = CarrierParcelStep::whereKey($step->id)->lockForUpdate()->firstOrFail();
+            if ($held->settled_at !== null) {
+                return false;
+            }
+            $isKnown = $state !== StateOfAnAsk::Unknown;
+            $held->fill([
+                'state' => $state, 'external_key' => $numberThere ?? $held->external_key, 'answer' => $said === null ? $held->answer : mb_substr($said, 0, 500),
+            ] + ($isKnown ? ['open_key' => null, 'settled_at' => now(), 'settled_by' => $by, 'happened_at' => now()] : []))->save();
+            if ($state === StateOfAnAsk::Done && $held->kind->bringsGoodsBack()) {
+                $this->back->expect($held);
+            }
+            $this->audit->record(action: 'carrier_parcel.step', subject: $held, after: $held->only(['provider_fulfillment_id', 'kind', 'state', 'external_key', 'units', 'by_hand']));
+
+            return true;
+        });
+    }
+
+    private static function referenceOf(ProviderFulfillment $parcel, StepOfAParcel $kind, string $form): string
+    {
+        return 'S' . $parcel->id . '-' . substr(hash('sha256', $kind->value . '|' . $form), 0, 24);
+    }
+
+    /** A pickup and its change wait for each other, and so do two ways of bringing goods back. */
+    private static function openKeyOf(ProviderFulfillment $parcel, StepOfAParcel $kind): string
+    {
+        return $parcel->id . ':' . ($kind->bringsGoodsBack() ? 'back' : 'pickup');
+    }
+}

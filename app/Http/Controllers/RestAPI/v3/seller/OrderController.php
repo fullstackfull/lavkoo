@@ -11,6 +11,7 @@ use App\Services\DigitalFileAddressService;
 use App\Services\DigitalProductFileService;
 use App\Services\OrderAddressUpdateService;
 use App\Services\Fulfillment\SellerHeldShipments;
+use App\Services\Fulfillment\SellerParcels;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Referral\ReferralRewardService;
@@ -229,6 +230,33 @@ class OrderController extends Controller
         }
 
         return response()->json(['holds' => $holds->ofOrder($id)], 200);
+    }
+
+    #[ApiDoc(
+        summary: 'The parcels of this order',
+        description: 'The parcels the platform sends for one of the seller\'s own orders, oldest first: how each stands, '
+            . 'the reason of a held one, its tracking and which of the seller\'s own lines it carries. Never the '
+            . 'company\'s account, a cost, a warehouse or another seller\'s goods. The list is empty for an order '
+            . 'without such a parcel and while the platform has not turned this on. An order that is not this '
+            . 'seller\'s answers 404.',
+        audience: ApiDoc::VENDOR_APP,
+        stability: ApiDoc::STABLE,
+        since: 'v3',
+        idempotent: true,
+        group: 'vendors',
+    )]
+    public function parcels(Request $request, $id, SellerParcels $parcels): JsonResponse
+    {
+        $isTheirs = $this->sellerMarkets->mayReadOrder($id)
+            && OrderDetail::ofSeller(sellerId: $request->seller->id)->where('order_id', $id)->exists();
+
+        if (!$isTheirs) {
+            return response()->json(['errors' => [
+                ['code' => 'order', 'message' => translate('order_not_found')],
+            ]], 404);
+        }
+
+        return response()->json(['parcels' => $parcels->ofOrder(orderId: (int) $id, sellerId: (int) $request->seller->id)], 200);
     }
 
     #[ApiDoc(

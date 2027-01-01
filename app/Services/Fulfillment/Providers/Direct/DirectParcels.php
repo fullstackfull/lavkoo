@@ -11,7 +11,7 @@ use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\FulfillmentRouter;
 use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Fulfillment\OrderEligibility;
-use App\Services\Fulfillment\Providers\Oto\OtoMoney;
+use App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods;
 use App\Services\Fulfillment\Providers\Oto\OtoOrderGuard;
 use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Fulfillment\Support\ProviderConfig;
@@ -202,7 +202,7 @@ class DirectParcels
             DirectParcelUnit::create([
                 'direct_parcel_id' => $parcel->id, 'provider_fulfillment_id' => $shipmentId, 'order_id' => $request->order->id, 'order_detail_id' => $lineId,
                 'product_id' => $line->product_id, 'quantity' => $quantity, 'sku' => $line->sku, 'title' => $line->title,
-                'line_total' => OtoMoney::worthOfUnits($line, $quantity, $already, $plan->money->decimals),
+                'line_total' => MoneyOfOwnGoods::worthOfUnits($line, $quantity, $already, $plan->money->decimals),
             ]);
         }
 

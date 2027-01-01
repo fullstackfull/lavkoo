@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Fulfillment;
 
+use App\Services\Fulfillment\Decision\Accounts\DecisionRecords;
 use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Contracts\Repositories\CategoryRepositoryInterface;
@@ -84,6 +85,7 @@ class IntegrationCenterController extends Controller
                 $this->listedAccounts(code: $code, pages: $pages, unopenedToo: $restricted),
             )),
             'integrationMode' => $this->connections->mode(),
+            'whoShipsIsReady' => app(DecisionRecords::class)->areReady(),
             // An account of OTO may serve several countries, so it is shown where the platform-wide accounts are.
             'oto' => $restricted ? null : OtoPanel::standing(),
             // What the checks count and the log lists is of every account at once, so it is shown to whoever runs the platform and to nobody else.

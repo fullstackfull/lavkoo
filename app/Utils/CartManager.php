@@ -2,6 +2,7 @@
 
 namespace App\Utils;
 
+use App\Services\Fulfillment\Stock\StopsTheSale;
 use App\Services\Checkout\WholeCoins;
 use App\Services\Advertising\AdEvents;
 use App\Services\Analytics\Analytics;
@@ -1185,6 +1186,9 @@ class CartManager
                     $status = false;
                 }
                 if ($status && app(UnitsHeldWhilePaying::class)->areHeldFromThis(line: $cart, product: $product)) {
+                    $status = false;
+                }
+                if ($status && app(StopsTheSale::class)->of(product: $product, variantKey: (string) $cart['variant'], units: (int) $cart->quantity)) {
                     $status = false;
                 }
             } else {

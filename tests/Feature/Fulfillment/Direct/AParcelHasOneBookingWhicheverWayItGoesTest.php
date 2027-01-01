@@ -40,13 +40,19 @@ class AParcelHasOneBookingWhicheverWayItGoesTest extends OtoTestCase
         $this->aramex = AramexSimulator::start();
         $this->aramex->account('20001', ['currency' => 'SAR']);
         $places = [['code' => 'MAIN', 'is_used' => true, 'contact' => 'Store', 'phone' => '0550000000', 'line1' => 'Zone 1', 'city' => 'Riyadh', 'country' => 'SA']];
-        $this->direct = $this->aramexAccount(open: self::everythingOfAramex(), settings: ['pickup_places' => $places], roads: ['SA:SA']);
+        $this->direct = $this->aramexAccount(open: self::everythingOfAramex(), settings: ['pickup_places' => $places, 'cod_verified' => true], roads: ['SA:SA']);
         $this->app->instance(ResolvesPlacesForCarriers::class, new class implements ResolvesPlacesForCarriers {
             public function resolve(CarrierScope $scope, int $placeId): CarrierPlace
             {
                 return $scope->carrier === AramexAccount::CODE ? new CarrierPlace(service: PlaceService::Unknown, fields: ['City' => 'Riyadh']) : new CarrierPlace(service: PlaceService::NeedsLink);
             }
         });
+    }
+
+    protected function tearDown(): void
+    {
+        DirectSchema::flush();
+        parent::tearDown();
     }
 
     /** @return array<string, array{0: bool}> */
@@ -68,11 +74,14 @@ class AParcelHasOneBookingWhicheverWayItGoesTest extends OtoTestCase
         $this->assertSame($otoIsFirst ? [1, 0] : [0, 1], [$this->oto->callsTo('createShipment'), $this->aramex->callsTo('CreateShipments')]);
     }
 
-    public function test_a_thousand_with_three_hundred_paid_collects_seven_hundred_over_both_ways(): void
+    public function test_a_thousand_with_three_hundred_paid_collects_seven_hundred_over_both_ways_only_where_the_shop_allows_two_collectors(): void
     {
         $account = $this->accountThatSends();
         $order = $this->cashOrder([1 => [1, 600.0], 2 => [1, 400.0]], ['paid_amount' => 300]);
         $one = $this->parcelOf($order, $account, [1 => 1]);
+        $this->assertThrows(fn () => $this->direct($order, [2 => 1]), DirectRefusal::class);
+
+        config(['fulfillment.cod.allow_mixed' => true]);
         $other = $this->direct($order, [2 => 1])->fulfillment;
 
         $this->assertSame(700.0, (float) $one->cod_amount + (float) $other->cod_amount);

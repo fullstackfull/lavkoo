@@ -13,7 +13,7 @@ use App\Services\Fulfillment\FulfillmentRouter;
 use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Fulfillment\OrderEligibility;
 use App\Services\Fulfillment\Providers\Flextock\FlextockWarehouse;
-use App\Services\Fulfillment\Providers\Oto\OtoMoney;
+use App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods;
 use App\Services\Fulfillment\Providers\Oto\OtoOrderBody;
 use App\Services\Fulfillment\Providers\Oto\OtoOrderGuard;
 use App\Services\Fulfillment\ShipmentTracker;
@@ -201,7 +201,7 @@ class EntrustedParcels
             EntrustedParcelUnit::create([
                 'provider_fulfillment_id' => $shipment->id, 'order_id' => $order->id, 'order_detail_id' => $lineId, 'product_id' => $line->product_id, 'quantity' => $quantity,
                 'sku' => $line->sku, 'company_sku' => $plan['skus'][$lineId] ?? null, 'title' => $line->title,
-                'line_total' => OtoMoney::worthOfUnits($line, $quantity, (float) ($taken[$lineId] ?? collect())->sum('line_total'), $money->decimals),
+                'line_total' => MoneyOfOwnGoods::worthOfUnits($line, $quantity, (float) ($taken[$lineId] ?? collect())->sum('line_total'), $money->decimals),
             ]);
         }
 

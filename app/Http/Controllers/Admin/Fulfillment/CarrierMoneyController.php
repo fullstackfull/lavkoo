@@ -46,7 +46,7 @@ class CarrierMoneyController extends CarrierDeskController
             'movements' => $movements->map(fn (CarrierCashMovement $movement): array => [
                 'is' => $movement, 'due' => $this->cash->due($movement), 'difference' => $this->cash->difference($movement), 'isOpen' => $this->cash->isOpen($movement),
             ]),
-            'stillHeld' => $this->cash->stillHeld($here->provider(), $here->accountKey()),
+            'stillHeld' => $this->cash->stillHeld($here->provider(), $here->accountKey(), $here->desk->money_currency),
         ]);
     }
 

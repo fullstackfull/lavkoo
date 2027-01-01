@@ -8,9 +8,9 @@ use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Providers\Direct\DirectMoney;
 use App\Services\Fulfillment\Providers\Direct\DirectSchema;
 use App\Services\Fulfillment\Providers\Direct\DirectUnits;
-use App\Services\Fulfillment\Providers\Oto\OtoMoney;
+use App\Services\Fulfillment\OwnGoods\MoneyOfOwnGoods;
 use App\Services\Fulfillment\Providers\Oto\OtoSchema;
-use App\Services\Fulfillment\Providers\Oto\OtoUnits;
+use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -37,7 +37,7 @@ class AUnitHasOneSenderAmongAllCarriersTest extends EntrustedTestCase
 
     public static function others(): array
     {
-        return ['OTO' => ['oto', OtoUnits::class, OtoMoney::class], 'a carrier reached directly' => ['direct', DirectUnits::class, DirectMoney::class]];
+        return ['OTO' => ['oto', UnitsOfAnOrder::class, MoneyOfOwnGoods::class], 'a carrier reached directly' => ['direct', DirectUnits::class, DirectMoney::class]];
     }
 
     #[DataProvider('others')]

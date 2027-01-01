@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Books what the wallet of a shipping company really took for a parcel, each service by itself, as one net figure: what was charged without what was given
- * back. A service a bill was approved for is the bill's, and is not told a second time; the bill takes the place of what was booked here the same way.
+ * back. What the company tells only in a statement is booked the same way, and the wallet comes
+ * before it. A service a bill was approved for is the bill's, and is not told a second time; the bill takes the place of what was booked here the same way.
  */
 class CostsOfACarrier
 {
@@ -40,9 +41,10 @@ class CostsOfACarrier
                 return 0;
             }
             // Without its currency a figure is no amount of money, and with an unknown service it is no cost of anything.
-            $services = CarrierMoneyLine::query()->where('provider_fulfillment_id', $parcelId)->where('told_by', CarrierMoneyLine::WALLET)
+            $services = CarrierMoneyLine::query()->where('provider_fulfillment_id', $parcelId)->whereIn('told_by', [CarrierMoneyLine::WALLET, CarrierMoneyLine::STATEMENT])
                 ->whereIn('kind', [CarrierMoneyLine::CHARGE, CarrierMoneyLine::REFUND, CarrierMoneyLine::REVOKED])->whereNotNull('currency')->whereNotNull('component')->orderBy('id')->get()
-                ->groupBy(static fn (CarrierMoneyLine $line): string => $line->component . '|' . $line->currency);
+                ->groupBy(static fn (CarrierMoneyLine $line): string => $line->component . '|' . $line->currency)
+                ->map(static fn (Collection $told): Collection => $told->contains('told_by', CarrierMoneyLine::WALLET) ? $told->where('told_by', CarrierMoneyLine::WALLET) : $told);
 
             return $services->sum(fn (Collection $lines): int => $this->bookService($parcel, $lines));
         });
@@ -55,6 +57,26 @@ class CostsOfACarrier
             ->where('source', self::SOURCE)->where('is_effective', true)->get();
         foreach ($booked as $entry) {
             $this->ledger->reverse($entry, $by, 'the_bill_names_this_service');
+        }
+    }
+
+    /** A statement was taken back: what no line tells of any more is worth nothing in the books, in the same place, so that the statement can be taken again. */
+    public function giveBackWhatNoLineTells(int $parcelId): void
+    {
+        if (!OperationalCostsSwitch::enabled()) {
+            return;
+        }
+        $told = CarrierMoneyLine::query()->where('provider_fulfillment_id', $parcelId)->whereIn('told_by', [CarrierMoneyLine::WALLET, CarrierMoneyLine::STATEMENT])
+            ->whereIn('kind', [CarrierMoneyLine::CHARGE, CarrierMoneyLine::REFUND, CarrierMoneyLine::REVOKED])->whereNotNull('component')->get()
+            ->map(static fn (CarrierMoneyLine $line): string => $line->component . '|' . $line->currency);
+        $booked = OperationalCostEntry::query()->where('subject_type', 'shipment')->where('subject_id', $parcelId)->where('source', self::SOURCE)->where('is_effective', true)->get()
+            ->reject(static fn (OperationalCostEntry $entry): bool => $told->contains($entry->component()?->value . '|' . $entry->currency) || Money::ofNullable($entry->amount)?->isZero() !== false);
+        foreach ($booked as $entry) {
+            $this->ledger->record(new CostDraft(
+                subjectType: 'shipment', subjectId: $parcelId, component: $entry->component(), state: CostState::Actual, amount: Money::zero(), currency: $entry->currency, periodDate: now(),
+                source: self::SOURCE, identity: 'taken-back:' . $entry->id, serviceRef: 'wallet:' . $entry->currency, orderId: $entry->order_id, providerFulfillmentId: $parcelId, provider: $entry->provider,
+                baseAmount: Money::zero(), baseCurrency: $this->rates->baseCurrency(),
+            ));
         }
     }
 
