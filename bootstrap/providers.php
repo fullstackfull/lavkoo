@@ -19,6 +19,7 @@ return [
     App\Providers\MigrationServiceProvider::class,
     App\Providers\AnalyticsServiceProvider::class,
     App\Providers\FulfillmentServiceProvider::class,
+    App\Providers\CarrierPlacesServiceProvider::class,
     App\Providers\SalesChannelsServiceProvider::class,
     App\Providers\PlatformAdminServiceProvider::class,
 
