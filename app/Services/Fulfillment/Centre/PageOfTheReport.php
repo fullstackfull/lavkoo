@@ -49,6 +49,7 @@ final readonly class PageOfTheReport
                 'written' => self::money($one['amount'], $currency), 'isEstimate' => $one['is_estimate'], 'orders' => $one['orders'],
             ])->values(),
             'total' => self::amounts($row->cost), 'waiting' => self::amounts($row->waiting), 'differences' => self::amounts($row->differences), 'fees' => self::amounts($row->withoutAParcel),
+            'storage' => self::amounts($row->storage),
         ];
     }
 

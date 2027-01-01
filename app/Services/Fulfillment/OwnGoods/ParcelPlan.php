@@ -23,4 +23,9 @@ final readonly class ParcelPlan
         public BoxOfAParcel $box = new BoxOfAParcel(),
     ) {
     }
+
+    public function with(FrozenDecision $decision): self
+    {
+        return new self(...['decision' => $decision] + get_object_vars($this));
+    }
 }

@@ -6,6 +6,7 @@ use App\Enums\Fulfillment\OwnerOfTheCount;
 use App\Enums\Fulfillment\PatternOfAPlace;
 use App\Enums\Fulfillment\StateOfAnAsk;
 use App\Models\CarrierPlace;
+use App\Models\CarrierStockDay;
 use App\Models\CarrierStockReading;
 use App\Models\CarrierStockWrite;
 use App\Models\InventoryLocationBalance;
@@ -110,6 +111,22 @@ class TheStockOfAPlaceIsCountedOnceTest extends CarrierDeskTestCase
         $this->assertSame(['sku' => 'SKU1', 'in_places' => 11, 'everywhere' => 13, 'difference' => 2], $compared[0]);
         $this->assertSame([7, 4], InventoryLocationBalance::query()->orderBy('location_id')->pluck('available')->all());
         $this->assertSame(50, (int) DB::table('products')->where('id', 1)->value('current_stock'));
+    }
+
+    public function test_the_last_count_of_each_day_is_kept_for_the_storage_and_no_count_is_no_day(): void
+    {
+        (require database_path('migrations/2027_09_14_100400_share_out_what_a_shelf_costs.php'))->up();
+        $this->switchOn(['reads_stock']);
+        $place = $this->place('N');
+        $this->matchedProduct(1);
+        $this->travelTo(now()->startOfDay()->addHours(8));
+        foreach ([[0, 7], [60, 5], [24 * 60, 4], [24 * 60, null]] as [$minutes, $units]) {
+            $this->travel($minutes)->minutes();
+            $this->oto->stock['']['N']['SKU1'] = $units;
+            $this->stock()->read($place);
+        }
+
+        $this->assertSame([5, 4], CarrierStockDay::query()->orderBy('day')->pluck('units')->all());
     }
 
     public function test_the_shops_own_count_is_not_changed_by_what_the_company_says(): void

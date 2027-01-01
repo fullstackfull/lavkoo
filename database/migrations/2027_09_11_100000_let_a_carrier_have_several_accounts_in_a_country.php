@@ -19,8 +19,10 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     private const ACCOUNT_ID = 'account_id';
 
-    /** Each list's own key: [its name today, its name once it carries the account, its columns today]. */
-    private const LISTS = [
+    private const TABLES = ['provider_catalog_items', 'provider_product_mappings', 'provider_sync_states'];
+
+    /** Each table's own key: [its name today, its name once it carries the account, its columns today]. */
+    private const KEYS = [
         'provider_catalog_items' => ['pci_provider_country_external_unique', 'pci_provider_account_external_unique', ['provider', 'country', 'external_id']],
         'provider_product_mappings' => ['ppm_provider_country_external_unique', 'ppm_provider_account_external_unique', ['provider', 'country', 'external_id', 'external_variant_id']],
         'provider_sync_states' => ['provider_sync_states_country_unique', 'provider_sync_states_account_unique', ['provider', 'country', 'capability']],
@@ -28,34 +30,36 @@ return new class extends Migration {
 
     public function up(): void
     {
-        foreach (self::LISTS as $list => [$before, $after, $columns]) {
-            if (!Schema::hasColumn($list, 'country')) {
+        foreach (self::TABLES as $table) {
+            if (!Schema::hasColumn($table, 'country')) {
                 continue;
             }
-            if (!Schema::hasColumn($list, self::ACCOUNT_ID)) {
-                Schema::table($list, function (Blueprint $table): void {
-                    $table->unsignedBigInteger(self::ACCOUNT_ID)->default(0);
+            if (!Schema::hasColumn($table, self::ACCOUNT_ID)) {
+                Schema::table($table, function (Blueprint $blueprint): void {
+                    $blueprint->unsignedBigInteger(self::ACCOUNT_ID)->default(0);
                 });
             }
-            $this->replaceUnique($list, [$before, $columns], [$after, [...$columns, self::ACCOUNT_ID]]);
+            [$before, $after, $columns] = self::KEYS[$table];
+            $this->replaceUnique(table: $table, old: $before, new: $after, columns: [...$columns, self::ACCOUNT_ID]);
         }
     }
 
     public function down(): void
     {
-        foreach (array_keys(self::LISTS) as $list) {
-            if (Schema::hasColumn($list, self::ACCOUNT_ID) && DB::table($list)->where(self::ACCOUNT_ID, '<>', 0)->exists()) {
-                throw new RuntimeException("Rows of {$list} are a further account's. Rolling this migration back would forget whose.");
+        foreach (self::TABLES as $table) {
+            if (Schema::hasColumn($table, self::ACCOUNT_ID) && DB::table($table)->where(self::ACCOUNT_ID, '<>', 0)->exists()) {
+                throw new RuntimeException("Rows of {$table} are a further account's. Rolling this migration back would forget whose.");
             }
         }
 
-        foreach (self::LISTS as $list => [$before, $after, $columns]) {
-            if (!Schema::hasColumn($list, self::ACCOUNT_ID)) {
+        foreach (self::TABLES as $table) {
+            if (!Schema::hasColumn($table, self::ACCOUNT_ID)) {
                 continue;
             }
-            $this->replaceUnique($list, [$after, []], [$before, $columns]);
-            Schema::table($list, function (Blueprint $table): void {
-                $table->dropColumn(self::ACCOUNT_ID);
+            [$before, $after, $columns] = self::KEYS[$table];
+            $this->replaceUnique(table: $table, old: $after, new: $before, columns: $columns);
+            Schema::table($table, function (Blueprint $blueprint): void {
+                $blueprint->dropColumn(self::ACCOUNT_ID);
             });
         }
     }
@@ -63,20 +67,19 @@ return new class extends Migration {
     /**
      * The old key goes only once the new one is there, so there is no window in which a row could be stored twice.
      *
-     * @param array{string, list<string>} $old
-     * @param array{string, list<string>} $new
+     * @param list<string> $columns
      */
-    private function replaceUnique(string $table, array $old, array $new): void
+    private function replaceUnique(string $table, string $old, string $new, array $columns): void
     {
-        if (!$this->hasIndex($table, $new[0])) {
-            Schema::table($table, static function (Blueprint $blueprint) use ($new): void {
-                $blueprint->unique($new[1], $new[0]);
+        if (!$this->hasIndex($table, $new)) {
+            Schema::table($table, static function (Blueprint $blueprint) use ($columns, $new): void {
+                $blueprint->unique($columns, $new);
             });
         }
 
-        if ($this->hasIndex($table, $old[0])) {
+        if ($this->hasIndex($table, $old)) {
             Schema::table($table, static function (Blueprint $blueprint) use ($old): void {
-                $blueprint->dropUnique($old[0]);
+                $blueprint->dropUnique($old);
             });
         }
     }
