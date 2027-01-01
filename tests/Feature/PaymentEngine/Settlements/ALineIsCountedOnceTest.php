@@ -37,6 +37,17 @@ class ALineIsCountedOnceTest extends SettlementTestCase
         $this->assertSame(4, $payment->ties()->counted()->count());
     }
 
+    public function test_a_refund_nobody_here_knows_of_is_tied_to_nothing_and_shown(): void
+    {
+        $account = $this->account();
+        $payment = $this->taken($this->attempt($account, 'A', '100', profile: $this->profile($account)));
+        $this->statements->state(self::SOURCE, 'S1', [[LineKind::Receipt, '100', 'ref-A'], [LineKind::Fee, '-3', 'ref-A'], [LineKind::Refund, '-40', 'ref-A']]);
+        $this->look();
+
+        $this->assertSame(2, $payment->ties()->counted()->count());
+        $this->assertMoney('-40', PaymentSettlementDifference::query()->whereNotNull('in_force')->sole()->difference);
+    }
+
     public function test_two_alike_in_one_statement_are_two(): void
     {
         $account = $this->account();

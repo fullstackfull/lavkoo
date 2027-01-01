@@ -139,6 +139,18 @@ final class TheLocalGatewaysRunThroughTheEngineTest extends PaymentEngineTestCas
         $this->assertCount(1, array_filter($paymera->asked, static fn (array $one): bool => str_ends_with($one['url'], 'create-payment')));
     }
 
+    public function test_a_terminal_of_mtn_is_offered_only_for_what_its_own_coins_can_make(): void
+    {
+        $this->anMtnTerminal(coins: '1');
+        $company = (int) PaymentGatewayAccount::query()->where('external_merchant', 'TERM-1')->value('legal_entity_id');
+        $of = fn (string $amount): object => $this->decide($this->aContext(market: 'SY', company: $company, currency: 'SYP', amount: $amount));
+
+        $this->assertSame([], $this->offered($of('12.75')));
+        $this->assertSame([ExclusionReason::AMOUNT_NOT_EXACT->value], array_values($this->reasons($of('12.75'))));
+        $this->assertSame([MtnCashConnector::KEY], $this->offered($of('1500.00')));
+        $this->assertSame(1500, $this->anAttempt(market: 'SY', currency: 'SYP', amount: 1500, gateway: MtnCashConnector::KEY)->route->units);
+    }
+
     public function test_an_amount_paymera_has_no_figure_for_is_not_offered_and_says_why(): void
     {
         $paymera = $this->aPaymeraTerminal();

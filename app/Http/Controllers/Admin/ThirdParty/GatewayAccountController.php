@@ -192,6 +192,7 @@ class GatewayAccountController extends Controller
             'app_key' => translate('app_key'),
             'app_secret' => translate('app_secret'),
             'password' => translate('password'),
+            'token' => translate('paymera_token'),
             GatewayAccountSecrets::WEBHOOK_SECRET => translate('webhook_secret'),
             'client_id' => translate('client_id'),
             'store_id' => translate('store_id'),

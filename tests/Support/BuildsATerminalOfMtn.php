@@ -43,6 +43,6 @@ trait BuildsATerminalOfMtn
         if (self::$keyOfTheTerminal === null) {
             openssl_pkey_export(openssl_pkey_new(['private_key_bits' => 2048]), self::$keyOfTheTerminal);
         }
-        DB::table('mtn_cash_terminals')->insert(['terminal_id' => 'TERM-1', 'private_key' => Crypt::encryptString(self::$keyOfTheTerminal), 'is_activated' => 1]);
+        DB::table('mtn_cash_terminals')->insert(['terminal_id' => 'TERM-1', 'private_key' => Crypt::encryptString(self::$keyOfTheTerminal), 'is_activated' => 1, 'terminal_settings' => json_encode(['Currency' => ['Fractional' => 100]])]);
     }
 }
