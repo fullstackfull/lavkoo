@@ -8,8 +8,10 @@ What the website's payment page, the API and the two apps show of `RoutesPayment
 | --- | --- |
 | The context of a question: market, currency, sum, address, device | `app/Services/Payments/Doors/ContextOfADoor.php` |
 | The answer as a page shows it | `WaysToPayHere`, `OfferedWays`, `WayToPay` in the same folder |
-| The second question, at the start, and its refusals | `StartAtTheDoor` (`payment_way_not_offered` and `payment_is_still_decided` as the engine names them, and `payment-changed`) |
+| The second question, at the start, and its refusals | `StartAtTheDoor` (`payment_way_not_offered`, `payment_is_still_decided` and `payment-changed`; a way of the shop's own keeps `payment-method`) |
 | A payment that is still undecided | `OpenPayments`, `OpenPayment`, page `payment-waiting` |
+| A payment made outside the shop: a QR, a number, a request, a link | `app/Services/Payments/Doors/Shown`, page `pay/attempt/{attempt}` drawn by `payment/shown.blade.php` |
+| The e-mail address a market asks for | `EmailAtTheDoor`, `EmailAsked`, partial `_email-of-the-customer`; the rule and the check are of Markets |
 | The app's question | `GET /api/v1/payment-options`, `GET /api/v1/payment-options/payment/{paymentId}` |
 | Tests, with an engine, a country and a gateway that are made up | `tests/Feature/PaymentEngine/Doors` |
 
@@ -21,8 +23,15 @@ What the website's payment page, the API and the two apps show of `RoutesPayment
 - **One market and one company.** The context takes both from the engine's `WhoSells`, as the start does, so the page and the start cannot differ.
 - **Undecided is waiting.** The same basket or order is not paid a second time while the provider may have taken the money. Who only left the provider's page (`WAITING`) sees the payment named and may choose again; the engine asks about the first before a second starts. Another basket is never held up.
 - **Cash, the wallet and paying by hand** keep the rules they had until their gateway is governed in the market.
+- **Each way once.** Of one company one entry stands, two gateways that take nothing but the same cards are one, and from the second wallet on they stand under one name with their marks (`OfferedWays::eachOnce()`, `wallets()`; `kinds` and `text` in the answer to the app).
+- **The e-mail address** is asked for where the market says so: `customer_email` in the answer to the app is null, or says for which ways it is needed and which address is on record. What is typed is sent as `customer_email` and never written into the account. An app that sends none reads the server's refusal.
+- **One payment, one page.** Opening it again shows the same number or code. It asks the server how it stands, and nobody writes a PIN, a code of a bank or a picture of a screen there. Another form of the same payment ends the first before it opens (`giveInstead`).
 - **Nothing private.** No account, assignment, reason or settlement is in any answer.
 - The config names `payment_options` only where the market is asked, so a new app on an old server stays with the lists of the config, and an installed app finds the same ways in both lists it reads.
+
+## What a connector gives the page
+
+`ShowsWhatToPayWith` says what is shown for an attempt. As shipped it is `WhatTheAttemptKeeps`, which reads four keys from `kept`; a connector, or the engine for all of them, writes them with `->keeping(WhatTheAttemptKeeps::toKeep($answer->shown))`. The `text` of a QR is what the QR says and not a picture, `endsAt` carries its offset, and the end is shown in the time of the market. Offering a request beside a QR needs an implementation of its own for `otherFormsOf` and `giveInstead`; until it is bound no second form is offered.
 
 ## What was measured
 
@@ -34,7 +43,13 @@ The payment page drawn by the theme in a whole shop, the middle of 15 loads on t
 - `tests/Feature/Storefront/ResolveStorefrontMiddlewareTest.php`, `test_the_alias_resolves_the_storefront_only_on_storefront_facing_routes`: `str_starts_with($uri, 'api/v1/payment-options')` — the ways to pay are those of the market being shopped in.
 - `CiEveryTestDirectoryRunsOnARealEngineTest`, `CiStrictModeCoverageIsDeclaredTest` and `TheChunkedGateCoversEveryTestDirectoryTest`: `tests/Feature/PaymentEngine` in the paths of `.github/workflows/ci.yml` and in the chunk `payments-and-marketplace` of `scripts/ci/gate-chunks.txt`.
 
+- `tests/Feature/PaymentEngine/Gateways/WhatIsShownIsWhatIsTakenTest.php`: `SHOW_EVERYTHING = []` — the wallet and the order pages ask the market now.
+
 ## Open
+
+- An attempt that waits with an open number does not stop a second payment: whoever pays both has paid twice. The engine has to end the first at its provider before it opens the second, or count `WAITING` with a page among what nobody pays again.
+- A plan chosen under a price reaches the payment page as a hint only ("you looked at this one"). Carrying the plan itself and asking for a new yes when it changed needs a plan in the context and in the offer of the engine.
+- In the window of the app the page opens in the language the shop speaks by itself: the language is not kept with the payment.
 
 - An attempt handed over to a gateway with a controller of its own, and given up by the customer, stays `WAITING` and is named on the payment page until the engine closes it: asked of Engine.
 - The page a customer returns to (`payments.attempt.return`) draws `payment.myfatoorah-pending` for an undecided payment. `payment-waiting` says the same in the shop's own look and asks again by itself: proposed to Engine.

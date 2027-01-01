@@ -7,12 +7,19 @@ use App\Enums\Payments\PaymentState;
 use App\Enums\Payments\RefundState;
 use App\Exceptions\PaymentIsStillDecidedException;
 use App\Models\PaymentAttempt;
+use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentGatewayOffer;
+use App\Models\PaymentNotice;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\Attempts\AsksTheProvider;
+use App\Services\Payments\Engine\Attempts\EndsAnAttempt;
 use App\Services\Payments\Engine\Attempts\FollowsAttempts;
+use App\Services\Payments\Engine\Attempts\GivesMoneyBack;
+use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\GatewayConfirmations;
 use App\Services\Payments\Ziina\ZiinaConnector;
+use DomainException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Payments\CountsWhatWasPaidFor;
@@ -51,13 +58,14 @@ final class AZiinaPaymentFromThePageToTheRefundTest extends TestCase
         $page === null ? $answer->assertOk() : $answer->assertRedirectContains($page);
         self::assertSame($state, $this->rowOf($attempt)->state);
 
-        $refund = $this->givesBack(attempt: $attempt, amount: '99.95', askedAs: 'all');
         if ($state === PaymentState::COLLECTED) {
+            $refund = $this->givesBack(attempt: $attempt, amount: '99.95', askedAs: 'all');
             $this->assertPaidOnce($attempt);
             self::assertSame([RefundState::WAITING, 9995, 'AED'], [$refund->state, $refund->units, $refund->currency]);
         } else {
             $this->assertNotPaid($attempt);
-            self::assertSame([RefundState::REFUSED, []], [$refund->state, $this->ziina->refunds()]);
+            $this->assertNotGivenBack('only_money_that_was_collected_is_given_back', $attempt, '99.95');
+            self::assertSame([], $this->ziina->refunds());
         }
     }
 
@@ -83,7 +91,8 @@ final class AZiinaPaymentFromThePageToTheRefundTest extends TestCase
         $second = $this->onZiinasPage(market: 'KW', currency: 'KWD', order: $this->anOrderOf(market: 'KW', company: $company));
         $this->ziina->becomes($first->providerReference, 'completed');
 
-        self::assertNull($this->isNotified(account: $theirs, delivery: $this->ziina->notification($first->providerReference, 'secret-of-another')), 'It is no payment of this account.');
+        $this->isNotified(account: $theirs, delivery: $this->ziina->notification($first->providerReference, 'secret-of-another'))->assertOk();
+        self::assertSame('no_attempt_yet', PaymentNotice::query()->sole()->waits_for, 'It is no payment of this account.');
         app(AsksTheProvider::class)->read(attemptId: $second->id);
         $this->assertNotPaid($first);
         $this->assertNotPaid($second);
@@ -116,14 +125,44 @@ final class AZiinaPaymentFromThePageToTheRefundTest extends TestCase
         for ($time = 1; $time <= 10; $time++) {
             self::assertSame(3000, $this->givesBack(attempt: $attempt, amount: '30.00', askedAs: 'first')->units);
         }
-        self::assertSame(RefundState::REFUSED, $this->givesBack(attempt: $attempt, amount: '70.01', askedAs: 'too much')->state);
+        $this->assertNotGivenBack('this_is_more_than_what_is_left_to_give_back', $attempt, '70.01');
         $rest = $this->givesBack(attempt: $attempt, amount: '70.00', askedAs: 'second');
         self::assertSame(RefundState::WAITING, $rest->state, 'Asked for and not yet given back.');
         self::assertSame([3000, 7000], array_column($this->ziina->refunds(), 'amount'));
 
-        $this->ziina->refundBecomes($rest->reference, 'completed');
-        $read = app(ZiinaConnector::class)->readRefund(account: $accounts->open(account: $account->refresh()), attempt: $this->asItStands($attempt), refundReference: $rest->reference);
-        self::assertSame(RefundState::GIVEN_BACK, $read->state);
+        $told = fn () => $this->isNotified(account: $account, delivery: $this->ziina->notification($rest->provider_reference, 'made-up-secret'))->assertOk();
+        $told();
+        self::assertSame(RefundState::WAITING, $rest->refresh()->state);
+        $this->ziina->refundBecomes($rest->provider_reference, 'completed');
+        $told();
+        $told();
+        self::assertSame(RefundState::GIVEN_BACK, $rest->refresh()->state);
+        self::assertSame([3, PaymentNotice::HEARD], PaymentNotice::query()->where('refund_reference', $rest->provider_reference)->get()->map(static fn (PaymentNotice $one): array => [$one->deliveries, $one->state])->sole());
+        self::assertSame('0', app(GivesMoneyBack::class)->left(attempt: $this->rowOf($attempt)));
+    }
+
+    public function test_a_refund_ziina_refused_is_free_to_be_given_again_and_one_whose_answer_was_lost_is_read_and_not_sent_again(): void
+    {
+        $account = $this->aShopWithZiina();
+        $attempt = $this->onZiinasPage();
+        $this->ziina->becomes($attempt->providerReference, 'completed');
+        $this->comesBack(attempt: $attempt);
+
+        $refused = $this->givesBack(attempt: $attempt, amount: '100.00', askedAs: 'first');
+        $this->ziina->refundBecomes($refused->provider_reference, 'failed');
+        $this->isNotified(account: $account, delivery: $this->ziina->notification($refused->provider_reference, 'made-up-secret'))->assertOk();
+        self::assertSame([RefundState::REFUSED, '100'], [$refused->refresh()->state, app(GivesMoneyBack::class)->left(attempt: $this->rowOf($attempt))]);
+
+        $this->ziina->losesTheNextAnswer();
+        $lost = $this->givesBack(attempt: $attempt, amount: '60.00', askedAs: 'second');
+        self::assertSame([RefundState::UNKNOWN, '40'], [$lost->state, app(GivesMoneyBack::class)->left(attempt: $this->rowOf($attempt))], 'It may have arrived, so it is not free.');
+        $this->givesBack(attempt: $attempt, amount: '60.00', askedAs: 'second');
+        self::assertCount(2, $this->ziina->askedTo('POST', '/refund'));
+
+        $this->ziina->refundBecomes($lost->provider_reference, 'completed');
+        $this->isNotified(account: $account, delivery: $this->ziina->notification($lost->provider_reference, 'made-up-secret'))->assertOk();
+        self::assertSame(RefundState::GIVEN_BACK, $lost->refresh()->state);
+        $this->assertPaidOnce($attempt);
     }
 
     public function test_the_tables_made_again_double_nothing_and_what_was_begun_ends_after_ziina_was_closed(): void
@@ -156,9 +195,10 @@ final class AZiinaPaymentFromThePageToTheRefundTest extends TestCase
             $this->ziina->notification($attempt->providerReference, 'made-up-secret', from: '198.51.100.7'),
             SimulatedZiina::delivery(body: '{"event":"payment_intent.status.updated"}', secret: null),
         ] as $forged) {
-            self::assertNull($this->isNotified(account: $account, delivery: $forged));
+            $this->isNotified(account: $account, delivery: $forged)->assertUnauthorized();
         }
         self::assertCount($asked, $this->ziina->asked);
+        self::assertSame(0, PaymentNotice::query()->count());
         $this->assertNotPaid($attempt);
 
         $this->comesBack(attempt: $attempt);
@@ -255,11 +295,75 @@ final class AZiinaPaymentFromThePageToTheRefundTest extends TestCase
 
         $id = $this->ziina->intentIds()[0];
         $this->ziina->becomes($id, 'completed');
-        self::assertNull($this->isNotified(account: $account, delivery: $this->ziina->notification($id, 'made-up-secret')), 'One that does not name our attempt finds nothing.');
-        $named = SimulatedZiina::delivery(body: (string) json_encode(['event' => 'payment_intent.status.updated', 'data' => $this->ziina->intent($id)]), secret: 'made-up-secret');
-        $this->isNotified(account: $account, delivery: $named);
+        $this->isNotified(account: $account, delivery: $this->ziina->notification($id, 'made-up-secret'))->assertOk();
+        self::assertSame('no_attempt_yet', PaymentNotice::query()->sole()->waits_for, 'One that does not name our attempt finds nothing.');
+        $this->isNotified(account: $account, delivery: $this->namesOurAttempt(intent: $id));
         $this->assertPaidOnce($attempt);
         self::assertSame(1, PaymentAttempt::query()->count());
+
+        $this->travel(16)->minutes();
+        $this->artisan('payments:follow-up')->assertSuccessful();
+        self::assertSame([PaymentNotice::HEARD], PaymentNotice::query()->distinct()->pluck('state')->all(), 'The one that came too early is heard again once the payment is known.');
+        $this->assertPaidOnce($attempt);
+    }
+
+    /** @return array<string, array{bool, AttemptRaised}> */
+    public static function afterAPersonEndedIt(): array
+    {
+        return ['nobody paid again' => [false, AttemptRaised::AFTER_A_PERSON_ENDED_IT], 'the basket was paid again' => [true, AttemptRaised::COLLECTED_TWICE]];
+    }
+
+    #[DataProvider('afterAPersonEndedIt')]
+    public function test_a_person_ends_a_payment_ziina_never_answered_and_money_that_comes_after_all_writes_no_order(bool $isPaidAgain, AttemptRaised $raised): void
+    {
+        $account = $this->aShopWithZiina();
+        $attempt = $this->aZiinaPayment(lines: [5]);
+        $this->ziina->losesTheNextAnswer();
+        $this->opensThePage(attempt: $attempt)->assertOk();
+        $ends = fn () => app(EndsAnAttempt::class)->end(attemptId: $attempt->id, because: 'Not in the app of Ziina', by: 12);
+
+        try {
+            $ends();
+            self::fail('It was ended while the customer may still be paying.');
+        } catch (DomainException $refusal) {
+            self::assertSame('wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying', $refusal->getMessage());
+        }
+        $this->travel(31)->minutes();
+        self::assertSame(PaymentState::CANCELLED, $ends()->state);
+
+        $orders = [];
+        if ($isPaidAgain) {
+            $again = $this->onZiinasPage(lines: [5]);
+            $this->ziina->becomes($again->providerReference, 'completed');
+            $this->comesBack(attempt: $again)->assertRedirectContains('payment-success');
+            $this->assertPaidOnce($again);
+            $orders = [$again->paymentRequestId => 1];
+        }
+
+        $late = $this->ziina->intentIds()[0];
+        $this->ziina->becomes($late, 'completed');
+        for ($time = 1; $time <= 3; $time++) {
+            $this->isNotified(account: $account, delivery: $this->namesOurAttempt(intent: $late))->assertOk();
+        }
+        $row = $this->rowOf($attempt);
+        self::assertSame([PaymentState::COLLECTED, $raised, $late, 1], [$row->state, $row->raised, $row->provider_reference, $this->timesShownToAPerson($attempt)]);
+        self::assertSame($orders, CountsWhatWasPaidFor::$times, 'The late money writes no order.');
+
+        $this->givesBack(attempt: $attempt, amount: '100.00', askedAs: 'came too late');
+        self::assertSame([$late], array_column($this->ziina->refunds(), 'payment_intent_id'), 'What came too late goes back to the payment it came from.');
+    }
+
+    public function test_an_answer_only_a_person_can_judge_is_on_their_list(): void
+    {
+        $account = $this->aShopWithZiina();
+        PaymentGatewayAccount::query()->update(['external_merchant' => null]);
+        $attempt = $this->onZiinasPage();
+        $this->ziina->becomes($attempt->providerReference, 'completed', ['account_id' => 'another']);
+
+        $this->isNotified(account: $account->refresh(), delivery: $this->ziina->notification($attempt->providerReference, 'made-up-secret'))->assertOk();
+
+        $this->assertNotPaid($attempt);
+        self::assertSame([PaymentState::IN_REVIEW, AttemptRaised::IN_REVIEW_AT_THE_GATEWAY, 1], [$this->rowOf($attempt)->state, $this->rowOf($attempt)->raised, $this->timesShownToAPerson($attempt)]);
     }
 
     public function test_the_figures_of_the_order_the_payment_the_settlement_and_the_refund_are_kept_apart_and_agree(): void
@@ -282,5 +386,21 @@ final class AZiinaPaymentFromThePageToTheRefundTest extends TestCase
         self::assertSame([2550, 'SAR'], [$refund->units, $refund->currency]);
         $this->assertPaidOnce($attempt);
         self::assertSame([$attempt->paymentRequestId => 1], CountsWhatWasPaidFor::$times);
+    }
+
+    /** With the address of ours the documentation says an answer carries, and so perhaps a notification ("With a key", 8). */
+    private function namesOurAttempt(string $intent): Request
+    {
+        return SimulatedZiina::delivery(body: (string) json_encode(['event' => 'payment_intent.status.updated', 'data' => $this->ziina->intent($intent)]), secret: 'made-up-secret');
+    }
+
+    private function assertNotGivenBack(string $because, Attempt $attempt, string $amount): void
+    {
+        try {
+            $this->givesBack(attempt: $attempt, amount: $amount, askedAs: 'refused');
+            self::fail('It was given back.');
+        } catch (DomainException $refusal) {
+            self::assertSame($because, $refusal->getMessage());
+        }
     }
 }

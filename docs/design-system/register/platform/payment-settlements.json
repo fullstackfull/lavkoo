@@ -24,9 +24,10 @@
             "admin.payment-settlements.differences.agree",
             "admin.payment-settlements.differences.doubt",
             "admin.payment-settlements.differences.explain",
+            "admin.payment-settlements.differences.follow",
             "to its own address"
         ],
-        "fields": 12,
+        "fields": 14,
         "old look": 0,
         "state": "composed",
         "composed": "Each difference with its figures, age and person, the reason unfolding in its place and the second person's agreement beside it"
@@ -37,7 +38,7 @@
         "forms": [
             "to its own address"
         ],
-        "fields": 10,
+        "fields": 12,
         "old look": 0,
         "state": "composed",
         "composed": "What is expected, stated and received in large figures for each currency, then each payment as one line of four separate facts on a road: paid, transferred, in the bank, in Odoo"
@@ -58,20 +59,33 @@
             "admin.payment-settlements.profiles.send-back",
             "admin.payment-settlements.profiles.update"
         ],
-        "fields": 29,
+        "fields": 30,
         "old look": 0,
         "state": "composed",
         "composed": "The rules in the order a person agrees them: what they hold for, when the money comes, what the provider keeps with steps that are added in place, and where it is booked"
+    },
+    "resources/views/admin-views/payment-settlements/report.blade.php": {
+        "name": "Report",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 12,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What came of the payments, parted by shop, company, account, gateway, way, lender or month: attempts apart from orders, one line of figures for each currency, and a way down to the payments"
     },
     "resources/views/admin-views/payment-settlements/show.blade.php": {
         "name": "Show",
         "kind": "page",
         "forms": [
+            "admin.payment-settlements.claim",
             "admin.payment-settlements.differences.agree",
             "admin.payment-settlements.differences.doubt",
-            "admin.payment-settlements.differences.explain"
+            "admin.payment-settlements.differences.explain",
+            "admin.payment-settlements.differences.follow"
         ],
-        "fields": 2,
+        "fields": 4,
         "old look": 0,
         "state": "composed",
         "composed": "One payment read along its road, from the order through the attempt, the rules, the statement and the transfer to the bank and Odoo, in columns that are links both ways"

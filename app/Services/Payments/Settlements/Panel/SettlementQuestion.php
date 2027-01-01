@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments\Settlements\Panel;
 
+use App\Enums\Payments\PaymentMethodKind;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Throwable;
@@ -22,6 +23,8 @@ final readonly class SettlementQuestion
         public ?string $state = null,
         public ?string $search = null,
         public bool $isOfATest = false,
+        public ?string $way = null,
+        public ?string $programme = null,
     ) {
     }
 
@@ -33,7 +36,7 @@ final readonly class SettlementQuestion
 
         return new self(
             market: $word('market', 10), company: $number('company'), gateway: $word('gateway'), account: $number('account'), currency: $word('currency', 3), from: self::day($word('from')), until: self::day($word('until')),
-            state: in_array($state, self::STATES, true) ? $state : null, search: $word('search', 191), isOfATest: $word('of') === 'test',
+            state: in_array($state, self::STATES, true) ? $state : null, search: $word('search', 191), isOfATest: $word('of') === 'test', way: PaymentMethodKind::tryFrom((string) $word('way'))?->value, programme: $word('programme', 40),
         );
     }
 

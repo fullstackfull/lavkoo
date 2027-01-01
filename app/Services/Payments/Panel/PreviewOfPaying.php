@@ -20,10 +20,10 @@ final class PreviewOfPaying
 
     public function of(SettingsContent $content, PaymentContext $context): PreviewedPayment
     {
-        $decision = $this->settings->decideEach(content: $content, contexts: [$context])[0];
+        $decision = $this->settings->listEach(content: $content, contexts: [$context])[0];
         $costs = [];
         foreach ($decision->offers as $offer) {
-            $costs[$offer->gateway] = $this->costOf(offer: $offer, context: $context);
+            $costs[$offer->name()] = $this->costOf(offer: $offer, context: $context);
         }
 
         return new PreviewedPayment(context: $context, decision: $decision, costs: $costs);

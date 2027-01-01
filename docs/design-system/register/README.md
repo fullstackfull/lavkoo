@@ -10,10 +10,10 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 952 | 884 | 68 | 0 | 480 | 1124 | 207 | 3992 | 193 |
-| [The platform panel](#the-platform-panel) | 557 | 532 | 25 | 0 | 322 | 839 | 131 | 2844 | 127 |
+| **All** | 967 | 898 | 68 | 1 | 485 | 1149 | 213 | 4117 | 194 |
+| [The platform panel](#the-platform-panel) | 568 | 543 | 25 | 0 | 327 | 863 | 132 | 2965 | 128 |
 | [The vendor panel](#the-vendor-panel) | 120 | 114 | 6 | 0 | 73 | 145 | 22 | 525 | 24 |
-| [The website](#the-website) | 220 | 183 | 37 | 0 | 85 | 140 | 13 | 623 | 42 |
+| [The website](#the-website) | 224 | 186 | 37 | 1 | 85 | 141 | 18 | 627 | 42 |
 | [Letters and sheets](#letters-and-sheets) | 55 | 55 | 0 | 0 | 0 | 0 | 41 | 0 | 0 |
 
 ## The platform panel
@@ -63,8 +63,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [order](platform/order.json) | 7 | 7 | 0 | 0 | 22 | 21 | 9 | 63 | 1 |
 | [pages-and-media](platform/pages-and-media.json) | 8 | 7 | 1 | 0 | 7 | 18 | 0 | 26 | 4 |
 | [partials](platform/partials.json) | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 2 | 0 |
-| [payment-settlements](platform/payment-settlements.json) | 6 | 6 | 0 | 0 | 2 | 16 | 0 | 55 | 0 |
-| [payments](platform/payments.json) | 19 | 18 | 1 | 0 | 6 | 28 | 0 | 55 | 0 |
+| [payment-settlements](platform/payment-settlements.json) | 7 | 7 | 0 | 0 | 2 | 20 | 0 | 74 | 0 |
+| [payments](platform/payments.json) | 29 | 28 | 1 | 0 | 11 | 48 | 1 | 157 | 1 |
 | [pos](platform/pos.json) | 5 | 5 | 0 | 0 | 14 | 9 | 1 | 61 | 1 |
 | [product](platform/product.json) | 19 | 19 | 0 | 0 | 14 | 26 | 9 | 199 | 14 |
 | [product-facts](platform/product-facts.json) | 2 | 2 | 0 | 0 | 0 | 2 | 0 | 7 | 0 |
@@ -125,23 +125,23 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | [blogs](website/blogs.json) | 4 | 4 | 0 | 0 | 0 | 2 | 0 | 2 | 0 |
-| [cart](website/cart.json) | 2 | 2 | 0 | 0 | 0 | 2 | 0 | 7 | 0 |
-| [checkout](website/checkout.json) | 5 | 5 | 0 | 0 | 0 | 8 | 0 | 40 | 0 |
+| [cart](website/cart.json) | 2 | 2 | 0 | 0 | 0 | 2 | 1 | 7 | 0 |
+| [checkout](website/checkout.json) | 5 | 5 | 0 | 0 | 0 | 8 | 2 | 41 | 0 |
 | [customer-views](website/customer-views.json) | 9 | 8 | 1 | 0 | 0 | 8 | 0 | 20 | 0 |
 | [errors](website/errors.json) | 12 | 12 | 0 | 0 | 0 | 2 | 0 | 2 | 0 |
 | [order](website/order.json) | 5 | 5 | 0 | 0 | 2 | 9 | 0 | 21 | 3 |
 | [pages](website/pages.json) | 5 | 5 | 0 | 0 | 1 | 2 | 0 | 6 | 0 |
-| [partials](website/partials.json) | 8 | 4 | 4 | 0 | 0 | 1 | 0 | 6 | 0 |
-| [payment](website/payment.json) | 8 | 8 | 0 | 0 | 0 | 3 | 1 | 0 | 0 |
+| [partials](website/partials.json) | 11 | 7 | 4 | 0 | 0 | 1 | 1 | 6 | 0 |
+| [payment](website/payment.json) | 9 | 8 | 0 | 1 | 0 | 4 | 1 | 2 | 0 |
 | [payment-methods](website/payment-methods.json) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
 | [pieces](website/pieces.json) | 37 | 6 | 31 | 0 | 43 | 33 | 2 | 213 | 12 |
-| [products](website/products.json) | 5 | 5 | 0 | 0 | 4 | 8 | 0 | 41 | 0 |
+| [products](website/products.json) | 5 | 5 | 0 | 0 | 4 | 8 | 1 | 41 | 0 |
 | [profiles](website/profiles.json) | 3 | 3 | 0 | 0 | 0 | 4 | 0 | 9 | 0 |
 | [seller-view](website/seller-view.json) | 3 | 3 | 0 | 0 | 0 | 4 | 0 | 29 | 2 |
 | [system-partials](website/system-partials.json) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [taxmodule](website/taxmodule.json) | 12 | 12 | 0 | 0 | 6 | 9 | 9 | 24 | 0 |
 | [theme-sections](website/theme-sections.json) | 66 | 66 | 0 | 0 | 0 | 4 | 1 | 5 | 0 |
-| [users-profile](website/users-profile.json) | 24 | 24 | 0 | 0 | 29 | 33 | 0 | 167 | 23 |
+| [users-profile](website/users-profile.json) | 24 | 24 | 0 | 0 | 29 | 33 | 0 | 168 | 23 |
 | [web-views](website/web-views.json) | 10 | 10 | 0 | 0 | 0 | 8 | 0 | 29 | 2 |
 
 ## Letters and sheets

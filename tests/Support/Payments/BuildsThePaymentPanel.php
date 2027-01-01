@@ -49,7 +49,7 @@ trait BuildsThePaymentPanel
         ]);
         $this->buildStaffReportTables();
         Schema::dropIfExists('legal_entities');
-        foreach (['2026_11_27_100000_create_legal_entities_table', '2027_08_02_100000_create_the_drafts_of_the_payment_settings'] as $migration) {
+        foreach (['2026_11_27_100000_create_legal_entities_table', '2027_08_02_100000_create_the_drafts_of_the_payment_settings', '2027_08_02_100100_create_the_countries_that_wait_for_a_second_person'] as $migration) {
             (require database_path("migrations/$migration.php"))->up();
         }
         foreach (['AE' => 'نوى للتجارة', 'SA' => 'نوى العربية', 'KW' => 'نوى الكويت'] as $country => $name) {

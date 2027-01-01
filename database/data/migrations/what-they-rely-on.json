@@ -3092,8 +3092,16 @@
     "2027_08_02_100000_create_the_drafts_of_the_payment_settings": {
         "creates": [
             "payment_settings_drafts",
-            "payment_account_checks",
-            "payment_account_switches"
+            "payment_account_checks"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_08_02_100100_create_the_countries_that_wait_for_a_second_person": {
+        "creates": [
+            "payment_country_proposals"
         ],
         "adds": [],
         "relies_on": {},
@@ -3123,6 +3131,19 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_08_07_100100_tell_the_lender_and_its_share_in_a_settlement": {
+        "creates": [],
+        "adds": [
+            "programme",
+            "expected_share"
+        ],
+        "relies_on": {
+            "payment_settlement_items": [],
+            "payment_settlement_tariffs": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_08_08_100000_find_the_payments_of_whoever_paid": {
         "creates": [],
         "adds": [],
@@ -3132,6 +3153,18 @@
                 "payer_id"
             ]
         },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_08_10_100000_create_pay_plan_tables": {
+        "creates": [
+            "pay_plan_versions",
+            "pay_plan_drafts",
+            "pay_plan_papers",
+            "pay_plan_marks"
+        ],
+        "adds": [],
+        "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
     }

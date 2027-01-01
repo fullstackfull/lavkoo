@@ -102,6 +102,7 @@
                             </x-lk.choice>
                         @endforeach
                     </fieldset>
+                    @include('web-views.partials._email-of-the-customer')
                 </form>
                 <x-slot:foot><x-lk.button kind="main" type="submit" wide form="add-fund-form" id="add_fund_to_wallet_form_btn">{{ translate('continue_to_the_payment') }}</x-lk.button></x-slot:foot>
             @else

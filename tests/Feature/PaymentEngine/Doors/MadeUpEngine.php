@@ -79,12 +79,12 @@ final class MadeUpEngine implements PaymentAttempts, PaymentConnectors, RoutesPa
         return $this;
     }
 
-    public function holds(string $paymentId, PaymentState $state, int|string|null $orderId = null): self
+    public function holds(string $paymentId, PaymentState $state, int|string|null $orderId = null, array $kept = []): self
     {
         $this->attempts[$paymentId] = new Attempt(id: 'a-' . $paymentId, paymentRequestId: $paymentId, orderGroupId: $orderId === null ? null : (string) $orderId, route: new FrozenRoute(
             market: 'SA', company: 1, gateway: 'made_up', accountId: self::THE_OWNERS_ACCOUNT, assignmentId: 1, externalMerchant: 'm-1', region: null, environment: 'test',
             credentialsVersion: 1, settlementProfileId: null, settingsVersion: 1, amount: '1.00', currency: 'SAR', units: 100, channel: 'web',
-        ), state: $state);
+        ), state: $state, kept: $kept);
 
         return $this;
     }

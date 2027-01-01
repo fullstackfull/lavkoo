@@ -14,6 +14,7 @@
     @php($comesBack = translate('you_pay_on_the_secure_page_of_the_provider_and_come_back_here'))
     @php($inOrder = $waysHere?->inOrder() ?? ['cash_on_delivery', 'wallet', 'online', 'offline_payment'])
     @php($everyGateway = collect($payment_gateways_list))
+    @php($wallets = $waysHere?->wallets() ?? [])
     @php($chosenAtFirst = $waysHere ? $waysHere->chosenAtFirst() : 'cash_on_delivery')
     <div class="container lk-buys {{ $isAnyOffered && !$isBasketBeingPaid ? '' : 'has-no-way' }}">
         <x-lk.page-head :title="translate('how_would_you_like_to_pay')">
@@ -35,7 +36,8 @@
                         <x-lk.button :href="route('contacts')" icon="mail">{{ translate('contact_us') }}</x-lk.button>
                     </x-lk.empty>
                 @else
-                    <div class="lk-ways-to-pay" data-lk-ways-to-pay @if ($waysHere) data-lk-pays-in="{{ $waysHere->context->market }}-{{ $waysHere->context->currency }}" @endif role="group" aria-label="{{ translate('choose_Payment_Method') }}">
+                    @include('web-views.partials._email-of-the-customer')
+                    <div class="lk-ways-to-pay" data-lk-ways-to-pay data-lk-seen-before="{{ translate('you_looked_at_this_one_beside_the_price') }}" @if ($waysHere) data-lk-pays-in="{{ $waysHere->context->market }}-{{ $waysHere->context->currency }}" @endif role="group" aria-label="{{ translate('choose_Payment_Method') }}">
                         @foreach ($inOrder as $place)
                         @if ($place === 'cash_on_delivery')
                         @if ($cashOnDeliveryBtnShow && $cash_on_delivery['status'])
@@ -91,7 +93,13 @@
                         @endif
 
                         @if ($digital_payment['status'] == 1)
-                            @php($payment_gateways_list = $place === 'online' ? $everyGateway : $everyGateway->where('key_name', $place))
+                            @php($payment_gateways_list = match (true) { $place === 'online' => $everyGateway, $place === ($wallets[0] ?? null) => $everyGateway->whereIn('key_name', $wallets), in_array($place, $wallets, true) => collect(), default => $everyGateway->where('key_name', $place) })
+                            @if ($place === ($wallets[0] ?? null))
+                                <details class="lk-wallets" @if (in_array($chosenAtFirst, $wallets, true)) open @endif>
+                                    <summary><span class="lk-way__sign" aria-hidden="true"><x-lk.icon name="wallet" /></span><span class="lk-way__said"><b>{{ translate('all_wallets') }}</b><span>{{ translate('choose_your_wallet') }}</span></span>
+                                        <span class="lk-wallets__signs" aria-hidden="true">@foreach ($payment_gateways_list->take(3) as $wallet)@if ($logo = json_decode((string) $wallet->additional_data)?->logo_url ?? null)<img src="{{ $logo }}" alt="" width="28" height="28" loading="lazy">@endif @endforeach</span><x-lk.icon name="chevron-down" /></summary>
+                                    <div class="lk-wallets__all">
+                            @endif
                             @foreach ($payment_gateways_list as $payment_gateway)
                                 @php($additionalData = $payment_gateway['additional_data'] != null ? json_decode($payment_gateway['additional_data']) : null)
                                 @php($ownImage = ($additionalData?->gateway_image ?? null) && file_exists(base_path('storage/app/public/payment_modules/gateway_image/' . $additionalData->gateway_image)) ? dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image/' . $additionalData->gateway_image) : null)
@@ -114,7 +122,7 @@
                                         @endif
                                         <input type="hidden" name="external_redirect_link" value="{{ route('web-payment-success') }}">
                                         @include('web-views.partials._way-to-pay', [
-                                            'id' => $payment_gateway->key_name, 'isOnline' => true, 'icon' => 'card', 'says' => $pays, 'text' => $comesBack,
+                                            'id' => $payment_gateway->key_name, 'isOnline' => true, 'icon' => 'card', 'says' => $pays, 'text' => $waysHere?->meaningOf($payment_gateway->key_name) ?? $comesBack,
                                             'title' => ($additionalData?->gateway_title ?? null) ?: translateIfKnown(str_replace('_', ' ', $payment_gateway->key_name)),
                                             'image' => $ownImage ?? (is_file(base_path($shippedImage)) ? dynamicAsset(path: $shippedImage) : ($additionalData?->logo_url ?? null)),
                                             'chosen' => ($chosenAtFirst ?? null) === $payment_gateway->key_name,
@@ -122,6 +130,7 @@
                                     </form>
                                 </div>
                             @endforeach
+                            @if ($place === ($wallets[0] ?? null))</div></details>@endif
                         @endif
 
                         @if ($place === 'offline_payment')

@@ -27,6 +27,7 @@
                             </li>
                         @endforeach
                     </ul>
+                    @if (collect($chosen[$id])->every(static fn (array $state): bool => $state['refusal'] !== null))<p class="k-pay-row__wrong">{{ translate('no_shop_fits_this_account_and_nothing_was_made') }}</p>@endif
                 @else
                     <p class="k-pay-quiet">{{ translate('this_account_runs_the_old_way_and_is_changed_on_its_old_page') }}</p>
                 @endif

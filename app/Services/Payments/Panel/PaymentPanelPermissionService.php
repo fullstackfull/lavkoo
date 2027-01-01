@@ -28,6 +28,9 @@ final class PaymentPanelPermissionService
 
     public const REFUND = 'payments_refund';
 
+    /** Ends a payment the gateway gave no clear answer to, so that the same basket can be paid again. */
+    public const END_ATTEMPTS = 'payments_end_attempts';
+
     public const APPROVE_SETTLEMENTS = 'payments_approve_settlements';
 
     public const EXPORT = 'payments_export';
@@ -41,6 +44,7 @@ final class PaymentPanelPermissionService
             self::APPROVE_LINKS => 'may_tie_an_account_to_a_market_a_company_or_a_bank',
             self::ORDER_AND_SWITCH => 'may_order_the_gateways_and_switch_them_on_and_off',
             self::REFUND => 'may_give_money_back',
+            self::END_ATTEMPTS => 'may_end_a_payment_the_gateway_gave_no_clear_answer_to',
             self::APPROVE_SETTLEMENTS => 'may_approve_settlements_of_the_gateways',
             self::EXPORT => 'may_download_payments_and_settlements',
         ];

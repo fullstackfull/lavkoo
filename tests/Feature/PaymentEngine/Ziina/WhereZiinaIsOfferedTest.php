@@ -173,6 +173,21 @@ final class WhereZiinaIsOfferedTest extends TestCase
         self::assertCount(1, $this->ziina->askedTo('POST', '/payment_intent'));
     }
 
+    public function test_under_two_dirhams_it_is_not_offered_and_the_rule_is_ziinas_alone(): void
+    {
+        $company = (int) $this->aShopWithZiina()->legal_entity_id;
+        $this->opensZiinaBeside(new FakeConnector());
+        $this->anAssignment($this->aMerchant(company: $company), 'AE', $company, 'AED');
+        $this->isOffered('AE');
+
+        foreach (['1.99' => [FakeConnector::KEY], '2.00' => [FakeConnector::KEY, ZiinaConnector::KEY]] as $amount => $expected) {
+            self::assertEqualsCanonicalizing($expected, $this->offered($this->decide($this->aContext('AE', $company, 'AED', amount: (string) $amount))), (string) $amount);
+        }
+        $this->assertRefused(ExclusionReason::AMOUNT_BELOW, fn () => $this->aZiinaPayment(amount: 1.99));
+        self::assertSame([], $this->ziina->asked);
+        self::assertSame(200, $this->sentFor($this->onZiinasPage(amount: 2))['amount']);
+    }
+
     public function test_where_nothing_is_offered_nothing_is_put_in_its_place_and_an_old_app_that_names_it_is_refused(): void
     {
         $account = $this->aShopWithZiina();

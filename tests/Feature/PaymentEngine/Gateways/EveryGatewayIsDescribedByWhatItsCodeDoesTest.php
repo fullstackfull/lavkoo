@@ -28,8 +28,8 @@ use Tests\TestCase;
  */
 class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
 {
-    /** These keep the tests of their isolation elsewhere: tests/Feature/Payments, tests/Feature/Payments/Bnpl and the tests of MyFatoorah. */
-    private const ISOLATED_BY_TESTS_OF_THEIR_OWN = ['fatoorah', 'tabby', 'tamara'];
+    /** It keeps the tests of its isolation elsewhere: the tests of MyFatoorah. Tabby and Tamara are described by their connectors, and EveryContractIsKeptToItsOwnTest holds theirs. */
+    private const ISOLATED_BY_TESTS_OF_THEIR_OWN = ['fatoorah'];
 
     /** What a call to a provider, or a credential for one, looks like in the controllers that stood before. */
     private const TALKS_TO_A_PROVIDER = '~GatewayAnswer::to\(|Session::create|Session::retrieve|new LiqPay\(|->cnb_form|\$this->(?:config_values|settings|config|store_id|store_password|access_token|apiKey|secret)\b~';
@@ -276,6 +276,8 @@ class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
             ...array_keys(GatewaysThatCanBeAsked::ALL),
             ...array_keys(GatewayAccountSecrets::NEEDED_FOR_A_PAYMENT),
             ...(array) config('gcc.storefronts.payment_accounts.gateways'),
+            // One that only ever ran through its connector stands in none of the lists above.
+            ...array_map(static fn (PaymentConnector $one): string => $one->describe()->key, iterator_to_array(app()->tagged('payments.connectors'), false)),
         ];
 
         return array_values(array_unique(array_map(PaymentGatewayCatalog::canonicalKey(...), $names)));
