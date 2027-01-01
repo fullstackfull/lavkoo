@@ -37,7 +37,7 @@ class TaxFinancialEvents implements DeclaresFinancialEvents, NamesMoneyPlaces, S
         $byTheSale = 'a correction of its own, by the rule and the rate of the original';
 
         return [
-            'tax.output' => $own('the day the company chose: of the order, the payment or the delivery', $byTheSale),
+            'tax.output' => $own('the day the company chose: of the order or of its delivery', $byTheSale),
             'tax.output_given_back' => $own('the day it was given back', 'nothing: what is given back is not taken again'),
             'tax.charged_on_an_order' => new EventFacts(part: 'taxes', company: 'the company of the order', currency: 'as the order; `order_taxes.currency_rate`', dates: 'the day of the order', takenBackBy: '`tax.output_given_back`'),
             'tax.input' => $own('the tax day of the bill', $byTheSale),

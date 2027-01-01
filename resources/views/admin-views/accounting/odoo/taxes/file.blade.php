@@ -25,7 +25,7 @@
                     <ol class="k-tax-years" aria-label="{{ translate('tax_rules_through_the_years') }}" style="--k-at:{{ OdooTaxFigures::placeOf(now(), $firstYear) }}">
                         <li class="k-tax-years__scale" aria-hidden="true">@foreach ([$firstYear, $firstYear + 1, $firstYear + 2] as $year)<i>{{ $year }}</i>@endforeach</li>
                         @foreach ($drawn as $rule)
-                            <li class="is-{{ OdooTaxFigures::standing($rule) }}" style="{{ OdooTaxFigures::lane($rule, $firstYear) }}"><a href="{{ route('admin.accounting.odoo.taxes.rule', $rule->id) }}"><bdi>{{ $rule->title }}</bdi></a><i aria-hidden="true"></i></li>
+                            <li class="is-{{ OdooTaxFigures::standing($rule) }}" style="--k-from:{{ $lanes[$rule->id]['from'] }};--k-long:{{ $lanes[$rule->id]['long'] }}"><a href="{{ route('admin.accounting.odoo.taxes.rule', $rule->id) }}"><bdi>{{ $rule->title }}</bdi></a><i aria-hidden="true"></i></li>
                         @endforeach
                         <li class="k-tax-years__today" aria-hidden="true"></li>
                     </ol>

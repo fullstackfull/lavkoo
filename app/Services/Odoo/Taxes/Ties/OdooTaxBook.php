@@ -26,6 +26,9 @@ class OdooTaxBook
     /** The model that stood between a position and its taxes until release 18; from 19 on a position names its taxes directly. */
     private const POSITION_LINE = 'account.fiscal.position.tax';
 
+    private const COMPANY = 'res.company';
+    private const COMPANY_ROUNDING = 'tax_calculation_rounding_method';
+
     public const TAX_FIELDS = ['name', 'type_tax_use', 'amount_type', 'amount', 'price_include', 'include_base_amount', 'active', 'company_id', 'country_id'];
 
     public function __construct(private readonly ReadsOdoo $odoo)
@@ -64,7 +67,7 @@ class OdooTaxBook
             'odoo_fiscal_position_id' => $positionId,
             'odoo_fiscal_position_name' => $position === null ? null : (string) $position->values['name'],
             'last_read' => $tax->values,
-            'differences' => $this->differences(rule: $rule, scope: $scope, tax: $tax->values),
+            'differences' => $this->standingDifferences(rule: $rule, scope: $scope, tax: $tax->values),
             'read_at' => now(),
             'confirmed_by' => $by,
             'confirmed_at' => now(),
@@ -89,9 +92,22 @@ class OdooTaxBook
         $rule = OdooTaxRule::query()->find($tie->rule_id);
         $tie->fill([
             'last_read' => $tax ?? $tie->last_read,
-            'differences' => $tax === null || $rule === null ? ['gone'] : $this->differences(rule: $rule, scope: $scope, tax: $tax),
+            'differences' => $tax === null || $rule === null ? ['gone'] : $this->standingDifferences(rule: $rule, scope: $scope, tax: $tax),
             'read_at' => now(),
         ])->save();
+    }
+
+    /**
+     * The tax itself and the way its company rounds: ten lines of 0.005 and one of 3.705 with 10% are 0.381 by line and 0.376 by document.
+     *
+     * @param array<string, mixed> $tax
+     * @return list<string>
+     */
+    public function standingDifferences(OdooTaxRule $rule, OdooScope $scope, array $tax): array
+    {
+        $rounding = $rule->treatment->hasARate() ? $this->roundingOf($scope) : null;
+
+        return [...$this->differences(rule: $rule, scope: $scope, tax: $tax), ...($rounding === null || $rounding === $rule->rounding ? [] : ['rounding'])];
     }
 
     /**
@@ -123,15 +139,20 @@ class OdooTaxBook
     /** What a server of this scope can tell of the ways it rounds and the taxes of its positions, by what it has and not by its release. @return array{positions_name_taxes: bool, rounding: string|null} */
     public function habits(OdooScope $scope): array
     {
-        $company = $this->odoo->one($scope, new RemoteRef(model: 'res.company', id: $scope->companyId), ['tax_calculation_rounding_method']);
+        return ['positions_name_taxes' => !$this->odoo->has($scope, self::POSITION_LINE), 'rounding' => $this->roundingOf($scope)?->value];
+    }
 
-        return [
-            'positions_name_taxes' => !$this->odoo->has($scope, self::POSITION_LINE),
-            'rounding' => match ($company?->values['tax_calculation_rounding_method'] ?? null) {
-                'round_per_line' => TaxRounding::Line->value,
-                'round_globally' => TaxRounding::Document->value,
-                default => null,
-            },
-        ];
+    private function roundingOf(OdooScope $scope): ?TaxRounding
+    {
+        if (!$this->odoo->has($scope, self::COMPANY, [self::COMPANY_ROUNDING])) {
+            return null;
+        }
+        $company = $this->odoo->one($scope, new RemoteRef(model: self::COMPANY, id: $scope->companyId), [self::COMPANY_ROUNDING]);
+
+        return match ($company?->values[self::COMPANY_ROUNDING] ?? null) {
+            'round_per_line' => TaxRounding::Line,
+            'round_globally' => TaxRounding::Document,
+            default => null,
+        };
     }
 }

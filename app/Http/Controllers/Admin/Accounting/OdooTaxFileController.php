@@ -61,6 +61,7 @@ class OdooTaxFileController extends Controller
             'registrations' => OdooTaxRegistration::query()->where('legal_entity_id', $entity->id)->orderByDesc('begins_on')->get(),
             'rules' => $rules,
             'drawn' => $rules->sortBy(static fn (OdooTaxRule $rule): int => $rule->decides() ? 0 : 1)->take(self::DRAWN),
+            'lanes' => $rules->keyBy('id')->map(static fn (OdooTaxRule $rule): array => OdooTaxFigures::lane(rule: $rule, firstYear: now()->year - 1)),
             'firstYear' => now()->year - 1,
             'classes' => OdooTaxGoodsClass::query()->where('legal_entity_id', $entity->id)->orderByDesc('id')->limit(self::SHOWN)->get(),
             'watch' => $watch->of($entity->id),

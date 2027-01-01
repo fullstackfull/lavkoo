@@ -26691,6 +26691,7 @@ return [
 	'tax_differs_method' => 'Way of working out',
 	'tax_differs_rate' => 'Rate',
 	'tax_differs_next_base' => 'Whether the next tax goes on top',
+	'tax_differs_rounding' => 'Whether each line is rounded or the whole document',
 	'tax_differs_gone' => 'No longer in Odoo',
 	'tax_sources_help' => 'All of this was found by searching. Nobody has read the official pages yet, so nothing here decides a tax. Your accountant checks each rule before you approve it.',
 	'tax_bring_in_proposals' => 'Bring in the proposals',

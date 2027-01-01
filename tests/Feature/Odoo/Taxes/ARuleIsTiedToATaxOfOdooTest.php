@@ -13,6 +13,7 @@ use App\Services\Odoo\Data\MatchingRow;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
+use App\Services\Odoo\Taxes\Data\TaxQuestion;
 use App\Services\Odoo\Taxes\Matching\TaxesToMatch;
 use App\Services\Odoo\Taxes\TaxDesk;
 use App\Services\Odoo\Taxes\TaxPolicies;
@@ -122,6 +123,31 @@ class ARuleIsTiedToATaxOfOdooTest extends TestCase
         $this->odoo->records['res.company'][3] = ['tax_calculation_rounding_method' => 'round_globally'];
 
         $this->assertSame(['positions_name_taxes' => false, 'rounding' => 'document'], app(OdooTaxBook::class)->habits($this->scope));
+    }
+
+    public function test_a_company_there_that_rounds_another_way_stops_the_tie(): void
+    {
+        $this->taxRule();
+        $this->odoo->records['res.company'][3] = ['tax_calculation_rounding_method' => 'round_per_line'];
+        $this->assertSame([], $this->tie()->differences);
+
+        $this->odoo->records['res.company'][3] = ['tax_calculation_rounding_method' => 'round_globally'];
+        app(OdooTaxBook::class)->readAgain($this->scope);
+        $this->assertSame(['rounding'], OdooTaxTie::query()->sole()->differences);
+    }
+
+    /** What a real Odoo made of these lines: 18.0 rounds by line as it is installed, 19.0 by document (docs/odoo/taxes.md). */
+    public function test_three_decimals_come_to_what_a_real_odoo_answered(): void
+    {
+        $this->taxesAreOn(self::COMPANY);
+        $this->registeredFor();
+        $rule = $this->taxRule();
+        foreach (['line' => '0.381', 'document' => '0.376'] as $rounding => $tax) {
+            $rule->update(['rounding' => $rounding]);
+            $lines = array_map(fn (int $number): TaxQuestion => $this->line(['id' => $rounding, 'number' => (string) $number, 'amount' => $number === 11 ? '3.705' : '0.005', 'priceIncludesTax' => false, 'decimals' => 3]), range(1, 11));
+
+            $this->assertMoney($tax, (string) app(TaxDesk::class)->ask($lines)->sum('tax'));
+        }
     }
 
     public function test_the_same_document_gives_the_same_tax_from_both_sides(): void

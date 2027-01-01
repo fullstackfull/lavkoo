@@ -43,13 +43,13 @@ class OdooTaxFigures
         return round(max(0, min(100, $first->diffInDays($day, absolute: false) / $first->diffInDays($first->copy()->addYears(self::YEARS_SHOWN)) * 100)), 2);
     }
 
-    /** Where the line of a rule begins on those years and how long it is. A rule without a first day has none to draw, so its line covers them all. */
-    public static function lane(OdooTaxRule $rule, int $firstYear): string
+    /** Where the line of a rule begins on those years and how long it is. A rule without a first day has none to draw, so its line covers them all. @return array{from: float, long: float} */
+    public static function lane(OdooTaxRule $rule, int $firstYear): array
     {
         $from = $rule->begins_on === null ? 0.0 : self::placeOf(day: $rule->begins_on, firstYear: $firstYear);
         $until = $rule->ends_on === null ? 100.0 : self::placeOf(day: $rule->ends_on, firstYear: $firstYear);
 
-        return "--k-from:{$from};--k-long:" . round(max(0, $until - $from), 2);
+        return ['from' => $from, 'long' => round(max(0, $until - $from), 2)];
     }
 
     public static function standing(OdooTaxRule $rule): string

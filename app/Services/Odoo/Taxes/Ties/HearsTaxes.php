@@ -52,11 +52,11 @@ class HearsTaxes implements HearsOdoo
         }
         $rules = OdooTaxRule::query()->whereKey($ties->pluck('rule_id'))->get()->keyBy('id');
         $differs = $ties->contains(fn (OdooTaxTie $tie): bool => $rules->get($tie->rule_id) === null
-            || $this->book->differences(rule: $rules->get($tie->rule_id), scope: $scope, tax: $record->values) !== []);
+            || $this->book->standingDifferences(rule: $rules->get($tie->rule_id), scope: $scope, tax: $record->values) !== []);
 
         return match (true) {
             $differs => InboundResult::Conflict,
-            $ties->every(static fn (OdooTaxTie $tie): bool => $tie->last_read == $record->values) => InboundResult::Unchanged,
+            $ties->every(static fn (OdooTaxTie $tie): bool => self::told($tie->last_read ?? []) == self::told($record->values)) => InboundResult::Unchanged,
             default => InboundResult::Updated,
         };
     }
@@ -69,6 +69,12 @@ class HearsTaxes implements HearsOdoo
         }
 
         return $result;
+    }
+
+    /** Without the time it was written: a tax that was saved again as it stood has not changed. @param array<string, mixed> $values */
+    private static function told(array $values): array
+    {
+        return array_intersect_key($values, array_flip(OdooTaxBook::TAX_FIELDS));
     }
 
     /** @return Collection<int, OdooTaxTie> */

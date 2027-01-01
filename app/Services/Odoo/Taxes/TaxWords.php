@@ -103,6 +103,7 @@ class TaxWords
             'tax_differs_method' => translate('tax_differs_method'),
             'tax_differs_rate' => translate('tax_differs_rate'),
             'tax_differs_next_base' => translate('tax_differs_next_base'),
+            'tax_differs_rounding' => translate('tax_differs_rounding'),
             'tax_differs_gone' => translate('tax_differs_gone'),
             'tax_reading_read' => translate('tax_reading_read'),
             'tax_reading_seen_in_a_search' => translate('tax_reading_seen_in_a_search'),

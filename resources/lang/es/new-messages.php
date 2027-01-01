@@ -23209,6 +23209,7 @@ return [
 	'tax_differs_method' => 'Forma de cálculo',
 	'tax_differs_rate' => 'Tipo',
 	'tax_differs_next_base' => 'Si el impuesto siguiente va encima',
+	'tax_differs_rounding' => 'Si se redondea cada línea o todo el documento',
 	'tax_differs_gone' => 'Ya no está en Odoo',
 	'tax_sources_help' => 'Todo esto se encontró buscando. Nadie ha leído aún las páginas oficiales, así que nada de aquí decide un impuesto. Su contable revisa cada regla antes de aprobarla.',
 	'tax_bring_in_proposals' => 'Traer las propuestas',
