@@ -25062,4 +25062,13 @@ return [
 	'tax_gap_seller_registration_unknown' => 'No se sabe si el vendedor está registrado',
 	'tax_gap_website_or_app_unknown' => 'La web y la app tienen respuestas distintas y el pedido no dice de cuál vino',
 	'tax_gap_buyer_place_unknown' => 'No se sabe en qué país está el comprador',
+	'tax_gap_party_country_missing' => 'Falta el país del proveedor. Escríbalo en la página del proveedor o del vendedor',
+	'tax_country_of_the_supplier' => 'País del proveedor',
+	'tax_country_of_the_seller' => 'País del vendedor',
+	'tax_country_of_the_supplier_help' => 'Dos letras, como SA o AE. Decide si se retiene impuesto de lo que se le paga.',
+	'tax_kind_needs_its_tax' => 'Este tipo tiene una tasa, así que necesita su impuesto en Odoo',
+	'tax_kind_has_no_line' => 'Sin línea de impuesto en Odoo',
+	'tax_kind_without_a_line_help' => 'Si estos libros de Odoo no tienen un impuesto del 0 % para este tipo, dígalo una vez. Vale para todas las reglas de este tipo, y los documentos van sin línea de impuesto. Pregunte al contable si la declaración la necesita.',
+	'tax_say_it_has_no_line' => 'No tiene línea de impuesto',
+	'tax_kind_has_a_line_after_all' => 'Volver a pedir su impuesto',
 ];

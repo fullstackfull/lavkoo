@@ -24967,4 +24967,13 @@ return [
 	'tax_gap_seller_registration_unknown' => 'لا يُعرف هل البائع مسجل',
 	'tax_gap_website_or_app_unknown' => 'للموقع والتطبيق إجابتان مختلفتان، والطلب لا يذكر من أيهما جاء',
 	'tax_gap_buyer_place_unknown' => 'لا يُعرف في أي بلد المشتري',
+	'tax_gap_party_country_missing' => 'بلد المورّد غير مكتوب. اكتبه في صفحة المورّد أو البائع',
+	'tax_country_of_the_supplier' => 'بلد المورّد',
+	'tax_country_of_the_seller' => 'بلد البائع',
+	'tax_country_of_the_supplier_help' => 'حرفان، مثل SA أو AE. به يُعرف هل يُستقطع من المدفوع له ضريبة.',
+	'tax_kind_needs_its_tax' => 'لهذا النوع نسبة، فلا بد له من ضريبة في أودو',
+	'tax_kind_has_no_line' => 'بلا بند ضريبة في أودو',
+	'tax_kind_without_a_line_help' => 'إذا لم تكن في هذه الدفاتر في أودو ضريبة 0% لهذا النوع فقل ذلك مرة واحدة. يسري على كل قواعد هذا النوع، فتُرسل المستندات بلا بند ضريبة. اسأل المحاسب إن كان الإقرار الضريبي يحتاج إليه.',
+	'tax_say_it_has_no_line' => 'لا بند ضريبة له',
+	'tax_kind_has_a_line_after_all' => 'اطلب ضريبته من جديد',
 ];

@@ -28535,4 +28535,13 @@ return [
 	'tax_gap_seller_registration_unknown' => 'Not known whether the seller is registered',
 	'tax_gap_website_or_app_unknown' => 'The website and the app have different answers, and the order does not say which it came by',
 	'tax_gap_buyer_place_unknown' => 'Not known which country the buyer is in',
+	'tax_gap_party_country_missing' => 'The country of the supplier is not written. Write it on the page of the supplier, or of the seller',
+	'tax_country_of_the_supplier' => 'Country of the supplier',
+	'tax_country_of_the_seller' => 'Country of the seller',
+	'tax_country_of_the_supplier_help' => 'Two letters, such as SA or AE. It decides whether tax is kept back from what you pay them.',
+	'tax_kind_needs_its_tax' => 'This kind has a rate, so it needs its tax in Odoo',
+	'tax_kind_has_no_line' => 'No tax line in Odoo',
+	'tax_kind_without_a_line_help' => 'If these books in Odoo have no 0% tax for this kind, say so once. It counts for every rule of this kind, and documents then go without a tax line. Ask the accountant if the tax return needs one.',
+	'tax_say_it_has_no_line' => 'There is no tax line for it',
+	'tax_kind_has_a_line_after_all' => 'Ask for its tax again',
 ];

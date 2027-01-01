@@ -31,10 +31,10 @@ trait BuildsTaxFiles
     protected function buildTaxTables(): void
     {
         $this->buildAuditLogTable();
-        foreach (['odoo_tax_answers', 'odoo_tax_selling_companies', 'odoo_tax_party_registrations', 'odoo_tax_decisions', 'odoo_tax_sending_settings', 'odoo_tax_ties', 'odoo_tax_goods_classes', 'odoo_tax_rules', 'odoo_tax_registrations'] as $table) {
+        foreach (['odoo_tax_party_seats', 'odoo_tax_kinds_without_a_line', 'odoo_tax_answers', 'odoo_tax_selling_companies', 'odoo_tax_party_registrations', 'odoo_tax_decisions', 'odoo_tax_sending_settings', 'odoo_tax_ties', 'odoo_tax_goods_classes', 'odoo_tax_rules', 'odoo_tax_registrations'] as $table) {
             Schema::dropIfExists($table);
         }
-        foreach (['2027_07_08_100000_create_the_tax_rules_of_every_company.php', '2027_07_08_100100_create_the_tax_decisions_of_every_line.php', '2027_07_08_100200_say_who_sells_and_who_owes_the_tax.php'] as $file) {
+        foreach (['2027_07_08_100000_create_the_tax_rules_of_every_company.php', '2027_07_08_100100_create_the_tax_decisions_of_every_line.php', '2027_07_08_100200_say_who_sells_and_who_owes_the_tax.php', '2027_07_08_100300_say_where_a_supplier_is_and_what_needs_no_tax_line.php'] as $file) {
             (require database_path('migrations/' . $file))->up();
         }
     }

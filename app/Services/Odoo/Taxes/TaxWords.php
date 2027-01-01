@@ -183,6 +183,8 @@ class TaxWords
             'tax_gap_no_rule' => translate('tax_gap_no_rule'),
             'tax_gap_rule_only_proposed' => translate('tax_gap_rule_only_proposed'),
             'tax_gap_rules_conflict' => translate('tax_gap_rules_conflict'),
+            'tax_kind_needs_its_tax' => translate('tax_kind_needs_its_tax'),
+            'tax_gap_party_country_missing' => translate('tax_gap_party_country_missing'),
             'tax_gap_fact_missing' => translate('tax_gap_fact_missing'),
             'tax_gap_price_side_unknown' => translate('tax_gap_price_side_unknown'),
             'tax_gap_deduction_unknown' => translate('tax_gap_deduction_unknown'),

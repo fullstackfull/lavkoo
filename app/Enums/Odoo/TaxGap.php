@@ -20,6 +20,7 @@ enum TaxGap: string
     case NoRule = 'no_rule';
     case RuleOnlyProposed = 'rule_only_proposed';
     case RulesConflict = 'rules_conflict';
+    case PartyCountryMissing = 'party_country_missing';
     case FactMissing = 'fact_missing';
     case PriceSideUnknown = 'price_side_unknown';
     case DeductionUnknown = 'deduction_unknown';

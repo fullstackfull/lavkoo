@@ -43,6 +43,10 @@ class TaxRuleBook
      */
     public function choose(Collection $rules, TaxKind $kind, TaxQuestion $question): RuleChoice
     {
+        $isFromNobodyKnowsWhere = $this->isAServiceBought($question) && ($question->facts['from'] ?? null) === null;
+        if ($kind === TaxKind::Withholding && $isFromNobodyKnowsWhere) {
+            return RuleChoice::none(gap: TaxGap::PartyCountryMissing);
+        }
         $ofTheKind = $rules->filter(static fn (OdooTaxRule $rule): bool => $rule->tax_kind === $kind && $rule->direction === $question->direction);
         $best = [];
         $narrowest = -1;
@@ -68,7 +72,9 @@ class TaxRuleBook
 
         foreach ($unsure as $width => $fact) {
             if ($width >= $narrowest) {
-                return RuleChoice::none(gap: TaxGap::FactMissing, gapOf: $fact);
+                return $fact === 'from' && $isFromNobodyKnowsWhere
+                    ? RuleChoice::none(gap: TaxGap::PartyCountryMissing)
+                    : RuleChoice::none(gap: TaxGap::FactMissing, gapOf: $fact);
             }
         }
         if (count($best) > 1) {
@@ -131,8 +137,7 @@ class TaxRuleBook
     public function kindsAskedOf(Collection $rules, TaxQuestion $question): array
     {
         $kinds = $question->direction === TaxDirection::Import ? [TaxKind::Customs, TaxKind::Consumption] : [TaxKind::Consumption];
-        $isAService = in_array($question->subject, [TaxQuestion::FEE, TaxQuestion::SERVICE], true);
-        if ($question->direction === TaxDirection::Purchase && $isAService && ($question->facts['from'] ?? null) !== $question->country) {
+        if ($this->isAServiceBought($question) && ($question->facts['from'] ?? null) !== $question->country) {
             $kinds[] = TaxKind::Withholding;
         }
         if ($this->couldMeet(rules: $rules, kind: TaxKind::Excise, question: $question)) {
@@ -140,5 +145,11 @@ class TaxRuleBook
         }
 
         return $kinds;
+    }
+
+    /** What is paid for it may bear a tax that is kept back, by where the supplier is. */
+    private function isAServiceBought(TaxQuestion $question): bool
+    {
+        return $question->direction === TaxDirection::Purchase && in_array($question->subject, [TaxQuestion::FEE, TaxQuestion::SERVICE], true);
     }
 }

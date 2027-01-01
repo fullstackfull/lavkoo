@@ -105,6 +105,18 @@
                     <x-k.button variant="primary" type="submit">{{translate('save')}}</x-k.button>
                 </div>
             </form>
+            @if ($maySayWhere)
+                <form action="{{ route('admin.accounting.odoo.taxes.who.seat', $seller['id']) }}" method="post" class="k-rule">
+                    @csrf
+                    <i class="k-rule__till" aria-hidden="true"><x-k.icon name="pin" :size="34" /></i>
+                    <div class="k-rule__said">
+                        <h2><label for="seat-country">{{ translate('tax_country_of_the_seller') }}</label></h2>
+                        <p class="k-rule__line"><input type="text" name="seat_country" id="seat-country" dir="ltr" maxlength="2" pattern="[A-Z]{2}" value="{{ old('seat_country', $seat) }}"></p>
+                        <small>{{ translate('tax_country_of_the_supplier_help') }}</small>
+                    </div>
+                    <div class="k-rule__do"><x-k.button variant="primary" type="submit">{{ translate('save') }}</x-k.button></div>
+                </form>
+            @endif
         </div>
     </div>
 @endsection

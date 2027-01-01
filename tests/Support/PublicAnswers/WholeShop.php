@@ -66,6 +66,8 @@ final class WholeShop
         'odoo_tax_decisions.legal_entity_id' => 1, 'odoo_tax_decisions.ref_id' => 1, 'odoo_tax_decisions.country' => 'SA',
         'odoo_tax_answers.country' => 'SA', 'odoo_tax_selling_companies.country' => 'SA',
         'odoo_tax_party_registrations.party_id' => 1, 'odoo_tax_party_registrations.country' => 'SA',
+        'odoo_tax_party_seats.party_id' => 1, 'odoo_tax_party_seats.country' => 'SA',
+        'odoo_tax_kinds_without_a_line.scope_id' => 1, 'odoo_tax_kinds_without_a_line.legal_entity_id' => 1,
         'odoo_tax_goods_classes.legal_entity_id' => 1, 'odoo_tax_goods_classes.country' => 'SA', 'odoo_tax_goods_classes.subject_id' => 1,
         'odoo_tax_registrations.legal_entity_id' => 1, 'odoo_tax_registrations.country' => 'SA',
         'odoo_tax_rules.legal_entity_id' => 1, 'odoo_tax_rules.country' => 'SA',

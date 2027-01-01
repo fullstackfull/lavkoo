@@ -74,7 +74,7 @@ class AnEmployeeOfOneCountrySeesNoOtherCompanysTaxesTest extends AdminPagesTestC
             if (!str_starts_with((string) $route->getName(), self::PAGES)) {
                 continue;
             }
-            $names = array_intersect_key(['rule' => $rule->id, 'proposal' => $rule->id], array_flip($route->parameterNames()));
+            $names = array_intersect_key(['rule' => $rule->id, 'proposal' => $rule->id, 'seller' => 1], array_flip($route->parameterNames()));
             $this->call($route->methods()[0], route($route->getName(), $names + ['entity' => $this->theirs, 'country' => 'AE']))->assertNotFound();
             $asked++;
         }

@@ -3106,6 +3106,16 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_07_08_100300_say_where_a_supplier_is_and_what_needs_no_tax_line": {
+        "creates": [
+            "odoo_tax_party_seats",
+            "odoo_tax_kinds_without_a_line"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_07_09_100000_create_the_odoo_matching_centre": {
         "creates": [
             "odoo_matching_settings",

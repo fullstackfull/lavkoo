@@ -102,6 +102,12 @@ So the same basket has another tax after an upgrade to 19.0 if nobody looks at t
 
 Nothing asks for a release by its number: whether a model is there is asked of the server.
 
+## A supplier's country, and a kind without a tax line
+
+**Where a supplier or a seller is** decides whether a tax is withheld from what they are paid. A person writes it: in the form of the supplier (Suppliers), or on the settings page of the shop of a seller. It is kept in `odoo_tax_party_seats`; `PartySeats::countryOf()` gives it to whoever asks, as the fact `from`. While it is missing, a service or a fee that is bought waits with the gap `party_country_missing`. Withholding is asked only when the country is known and is another one than that of the tax. Nobody asks with the country of a seller yet.
+
+**No tax line in Odoo for a kind.** Exempt, zero-rated and out of scope have no rate, and some books in Odoo have no 0% tax for them. On the page of such a rule a person says so once: it counts for that set of books, for sales or for purchases, and for every rule of the kind (`odoo_tax_kinds_without_a_line`, `KindsWithoutALine`). Until it is said the document waits with `tax_not_tied`. A rule that was tied goes by its tie, and a kind with a rate always needs its tax. Whether a tax return needs the 0% line is a question for the accountant.
+
 ## Countries the seven shops name
 
 Read in the configuration of each repository (`config/home.php`, `config/gcc.php`). What their servers set over it is not known here.
@@ -160,12 +166,13 @@ For the owner, all in the panel and none of them blocking the building: the sell
 
 ## Lines proposed to others
 
-- `docs/gcc/table-ownership.json`: `odoo_tax_answers`, `odoo_tax_party_registrations`, `odoo_tax_selling_companies`: scope `country`, by `country`. `odoo_tax_decisions`, `odoo_tax_goods_classes`, `odoo_tax_registrations`, `odoo_tax_rules`, `odoo_tax_sending_settings`, `odoo_tax_ties`: scope `legal_entity`, by `legal_entity_id`.
+- `docs/gcc/table-ownership.json`: `odoo_tax_answers`, `odoo_tax_party_registrations`, `odoo_tax_selling_companies`: scope `country`, by `country`. `odoo_tax_party_seats`: scope `platform`, a supplier or a seller is of no one shop. `odoo_tax_decisions`, `odoo_tax_goods_classes`, `odoo_tax_registrations`, `odoo_tax_rules`, `odoo_tax_sending_settings`, `odoo_tax_ties`, `odoo_tax_kinds_without_a_line`: scope `legal_entity`, by `legal_entity_id`.
 - `ACompanyIsWrittenFromItsCountryTest`: the classes of `app/Services/Odoo/Taxes` and the four controllers of the file, who pays, its rules and the report; each takes the company from the question, the order or the chosen file, never from a default.
-- `HarnessMoneyColumnsMatchProductionTest::NOT_AN_AMOUNT`: `odoo_tax_rules.deductible_percent`, a percentage.
 - `PersonalColumns`: `odoo_tax_rules.reason` and `odoo_tax_answers.reason`, why a rule or an answer is as it is, and `odoo_tax_selling_companies.note`, a note about a company; no data of a person. `odoo_tax_party_registrations.number` is encrypted.
 - `storefront-key-stored-readings.php`: `OdooTaxReportController::period` and `Sources/TaxDays::inTheTimeOf`, one reading each, for the time zone of a country; `Sources/OrderTaxes::questionsOf`, STORED, the shop of the order; `Who/TaxShops`, STOREFRONT in `shopsOf` and COUNTRY in `countries`; `TaxWords::country`, STOREFRONT, whether a country has a name of its own.
 - `ScheduleDefinition`, after `odoo:hear`: `$schedule->command('odoo:taxes:decide')->dailyAt('04:10')->withoutOverlapping(60)->runInBackground()->when((bool) config('odoo.enabled'));`, with its row in `ScheduleInWords` and in the two lists of `tests/Feature/Queue`. Not put in from the provider: those lists read only the schedule of `ScheduleDefinition`, and the line would stand outside them.
 - `tests/Support/StaffExportInventory.php`: `OdooTaxReportController`, `admin/accounting/odoo/taxes/report/file`: the decisions of one company for a period, no data of a customer; settled by the company the employee was given.
 - `.github/workflows/ci.yml` (`paths` of a group and the strict-mode job) and `scripts/ci/gate-chunks.txt`: `tests/Feature/Odoo`, for all parts at once.
+- EXPENSES, `ExpenseTaxes::question()`: `facts: ['from' => $this->seats->countryOf(party: OdooTaxPartySeat::SUPPLIER, partyId: $expense->supplier_id)],` with `PartySeats $seats` in the constructor. Until then every service waits with "the country of the supplier is not written", also where it is written.
+- PURCHASES, `TaxesOfABill::questionsOf()`: the same fact beside `to`, with the supplier of the bill.
 - The menu, a fixed list in `resources/views/layouts/admin/partials/v2/_side-bar.blade.php`, after `costs-odoo`: `['costs-odoo-taxes', 'tax_file', 'admin.accounting.odoo.taxes.index', 'admin/accounting/odoo/taxes*'],`

@@ -24,7 +24,7 @@
 .k-tax__acts { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; > form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; } .k-field { margin: 0; } }
 .k-tax__versions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: var(--p-text-2); > a { display: grid; place-items: center; min-width: 40px; min-height: 40px; border-radius: 20px; background: var(--p-fill); color: var(--p-text); text-decoration: none; &[aria-current] { background: var(--p-fill-2); font-weight: 800; } } }
 .k-tax-form { fieldset { min-width: 0; margin: 0; padding: 0; border: 0; } .k-tax-form__tick { display: flex; align-items: center; gap: 10px; min-height: 40px; margin: 6px 0 0; font-size: 14px; color: var(--p-text); .form-check-input { flex: none; margin: 0; } } .k-table .form-control { min-width: 76px; } }
-.k-tax-theirs { display: grid; gap: 12px; padding: 22px; h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--p-text); } p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--p-text-2); } form { display: grid; gap: 12px; } }
+.k-tax-theirs { display: grid; gap: 12px; padding: 22px; h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--p-text); } p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--p-text-2); } h3 { margin-block: 20px 6px; font-size: 15px; font-weight: 700; } form { display: grid; gap: 12px; } }
 
 // ---- how surely the sources were read
 .k-tax-sure { display: flex; gap: 4px; height: 26px; margin-top: 16px; > i { flex: var(--k-many) 1 0; min-width: 10px; border-radius: 6px; } }

@@ -7,8 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\OdooTaxAnswerRequest;
 use App\Models\LegalEntity;
 use App\Models\OdooTaxPartyRegistration;
+use App\Models\OdooTaxPartySeat;
 use App\Models\OdooTaxSellingCompany;
+use App\Models\Seller;
 use App\Services\Fulfillment\Support\SafeToast;
+use App\Services\Odoo\Taxes\Who\PartySeats;
 use App\Services\Odoo\Taxes\Who\TaxAnswers;
 use App\Services\Odoo\Taxes\Who\TaxShops;
 use App\Services\Odoo\Taxes\Who\WhoSellsAndOwes;
@@ -138,6 +141,15 @@ class OdooTaxWhoController extends Controller
             of: ['storefront' => $said['storefront'] ?? '', 'seller_id' => (int) ($said['seller_id'] ?? 0)],
             reason: $said['because'] ?? null,
         ));
+    }
+
+    /** Where a seller is, from the page of the shop. A supplier has the same field in its own form. */
+    public function seat(Request $request, int $seller, PartySeats $seats): RedirectResponse
+    {
+        $said = $request->validate([PartySeats::FIELD => PartySeats::CHECK]);
+        $seats->write(party: OdooTaxPartySeat::SELLER, partyId: Seller::query()->findOrFail($seller)->id, country: $said[PartySeats::FIELD] ?? null, by: $request->user('admin'));
+
+        return $this->saved();
     }
 
     public function side(Request $request): RedirectResponse

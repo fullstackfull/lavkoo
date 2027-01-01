@@ -17886,4 +17886,13 @@ return [
 	'tax_gap_seller_registration_unknown' => 'বিক্রেতা নিবন্ধিত কি না জানা নেই',
 	'tax_gap_website_or_app_unknown' => 'ওয়েবসাইট ও অ্যাপের উত্তর আলাদা, আর অর্ডার বলে না কোনটি থেকে এসেছে',
 	'tax_gap_buyer_place_unknown' => 'ক্রেতা কোন দেশে জানা নেই',
+	'tax_gap_party_country_missing' => 'সরবরাহকারীর দেশ লেখা নেই। সরবরাহকারী বা বিক্রেতার পাতায় লিখুন',
+	'tax_country_of_the_supplier' => 'সরবরাহকারীর দেশ',
+	'tax_country_of_the_seller' => 'বিক্রেতার দেশ',
+	'tax_country_of_the_supplier_help' => 'দুটি অক্ষর, যেমন SA বা AE। এতে ঠিক হয় তাদের দেওয়া টাকা থেকে কর কেটে রাখা হবে কি না।',
+	'tax_kind_needs_its_tax' => 'এই ধরনের একটি হার আছে, তাই Odoo-তে এর কর লাগবে',
+	'tax_kind_has_no_line' => 'Odoo-তে করের লাইন নেই',
+	'tax_kind_without_a_line_help' => 'Odoo-র এই হিসাবে এই ধরনের জন্য ০% কর না থাকলে একবার বলুন। এই ধরনের সব নিয়মে তা খাটবে, আর নথি করের লাইন ছাড়া যাবে। কর রিটার্নে লাগবে কি না হিসাবরক্ষককে জিজ্ঞাসা করুন।',
+	'tax_say_it_has_no_line' => 'এর কোনো করের লাইন নেই',
+	'tax_kind_has_a_line_after_all' => 'আবার এর কর চান',
 ];

@@ -122,6 +122,7 @@
         "forms": [
             "admin.accounting.odoo.taxes.rule.approve",
             "admin.accounting.odoo.taxes.rule.end",
+            "admin.accounting.odoo.taxes.rule.no-line",
             "admin.accounting.odoo.taxes.rule.revise",
             "admin.accounting.odoo.taxes.rule.save",
             "admin.accounting.odoo.taxes.rule.switch",

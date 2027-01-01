@@ -34,6 +34,7 @@ Route::group([
         Route::post('who/channel', 'channel')->name('who.channel');
         Route::post('who/sellers', 'sellers')->name('who.sellers');
         Route::post('who/side', 'side')->name('who.side');
+        Route::post('who/seller/{seller}', 'seat')->whereNumber('seller')->name('who.seat');
     });
 
     Route::get('report', [OdooTaxReportController::class, 'index'])->name('report');
@@ -51,5 +52,6 @@ Route::group([
         Route::post('rules/{rule}/end', 'end')->whereNumber('rule')->name('rule.end');
         Route::post('rules/{rule}/revise', 'revise')->whereNumber('rule')->name('rule.revise');
         Route::post('rules/{rule}/tie', 'tie')->whereNumber('rule')->middleware('throttle:10,1')->name('rule.tie');
+        Route::post('rules/{rule}/no-line', 'noLine')->whereNumber('rule')->name('rule.no-line');
     });
 });

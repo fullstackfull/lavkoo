@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
  */
 class TaxesOfADocument
 {
-    public function __construct(private readonly TaxDecisionBook $book, private readonly TaxAnswers $answers)
+    public function __construct(private readonly TaxDecisionBook $book, private readonly TaxAnswers $answers, private readonly KindsWithoutALine $withoutALine)
     {
     }
 
@@ -44,6 +44,7 @@ class TaxesOfADocument
         $side = $this->answers->sideOn(country: $decided->country, day: $decided->tax_date->format('Y-m-d'), knownAt: $decided->decided_at);
 
         $ties = OdooTaxTie::query()->where('scope_id', $scope->id)->whereIn('rule_id', $rows->pluck('rule_id')->filter()->unique())->get()->keyBy('rule_id');
+        $withoutALine = $this->withoutALine->of(scopeId: $scope->id);
         $lines = [];
         $positions = [];
         foreach ($rows as $row) {
@@ -52,6 +53,9 @@ class TaxesOfADocument
                 continue;
             }
             $tie = $ties->get($row->rule_id);
+            if ($tie === null && !$row->treatment->hasARate() && $withoutALine->contains(KindsWithoutALine::kind(direction: $row->direction, treatment: $row->treatment))) {
+                continue;
+            }
             if ($tie === null || $tie->confirmed_at === null) {
                 return $this->held('tax_not_tied:' . $row->rule_code);
             }

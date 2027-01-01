@@ -22,6 +22,11 @@
 <x-k.field :label="translate('email')" :for="$drawer . '-email'" :error="$wrong('email')">
     <input type="email" name="email" id="{{ $drawer }}-email" class="form-control" maxlength="191" value="{{ $said('email') }}" dir="ltr">
 </x-k.field>
+@if ($seats !== null)
+    <x-k.field :label="translate('tax_country_of_the_supplier')" :for="$drawer . '-seat'" :error="$wrong('seat_country')" :hint="translate('tax_country_of_the_supplier_help')">
+        <input type="text" name="seat_country" id="{{ $drawer }}-seat" class="form-control" maxlength="2" pattern="[A-Z]{2}" value="{{ $isBack ? old('seat_country') : ($seats[$s?->id] ?? '') }}" dir="ltr">
+    </x-k.field>
+@endif
 <x-k.field :label="translate('address')" :for="$drawer . '-address'" :error="$wrong('address')">
     <input type="text" name="address" id="{{ $drawer }}-address" class="form-control" maxlength="512" value="{{ $said('address') }}">
 </x-k.field>
