@@ -18,6 +18,7 @@ final class ScheduleInWords
             'analytics:rollup' => translate('task_counts_the_visits'),
             'analytics:rollup --days=2 --prune' => translate('task_tidies_the_visits'),
             'api:snapshot' => translate('task_photographs_the_addresses_for_the_apps'),
+            'buying:count-paces' => translate('task_counts_how_fast_the_goods_sell'),
             'cache:forget-expired' => translate('task_throws_away_what_was_remembered_too_long'),
             'cart:remind-abandoned' => translate('task_reminds_of_a_forgotten_basket'),
             'cart:remind-abandoned --stage=2' => translate('task_reminds_of_a_forgotten_basket_again'),

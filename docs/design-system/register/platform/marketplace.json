@@ -497,6 +497,23 @@
         "state": "composed",
         "composed": "The clock of an order drawn with its green, amber and red hours, and beside it how many orders are in time, running out and late; the shops over a limit show how far past the mark they are."
     },
+    "resources/views/admin-views/marketplace/suggested-orders.blade.php": {
+        "name": "Suggested orders",
+        "kind": "page",
+        "windows": [
+            "buying-terms"
+        ],
+        "forms": [
+            "admin.marketplace.purchase-orders.suggested.count",
+            "admin.marketplace.purchase-orders.suggested.draft",
+            "admin.marketplace.purchase-orders.suggested.terms",
+            "to its own address"
+        ],
+        "fields": 14,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What runs out: four bottles that hold less and less say how many and when, and under them each kind of goods with its days on the road of a delivery, the number to order and why; the ticked ones become one draft for each supplier."
+    },
     "resources/views/admin-views/marketplace/suppliers.blade.php": {
         "name": "Suppliers",
         "kind": "page",
@@ -512,7 +529,7 @@
             "admin.marketplace.suppliers.update",
             "to its own address"
         ],
-        "fields": 8,
+        "fields": 10,
         "old look": 0,
         "state": "composed",
         "composed": "Ivory plates at the end of a road: who sends the goods, and beside each the van with its products, how many pieces are still to come and on which day."

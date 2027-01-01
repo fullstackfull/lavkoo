@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin\Marketplace;
 
 use App\Http\Controllers\BaseController;
+use App\Models\Currency;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Services\AuditLogger;
+use App\Services\Marketplace\Buying\BuyingRule;
 use App\Services\Marketplace\GoodsByNumber;
 use App\Services\Marketplace\GoodsOnTheirWay;
 use App\Services\Staff\StaffCountryScope;
@@ -48,6 +50,7 @@ class SupplierController extends BaseController
             'paginator' => $paginator,
             'search' => $request?->input('search'),
             'coming' => $coming,
+            'currencies' => app(BuyingRule::class)->isOn() ? Currency::where('status', 1)->orderBy('code')->pluck('code') : collect(),
             'goods' => GoodsByNumber::of(productIds: collect($coming)->pluck('products')->flatten()),
         ]);
     }
@@ -103,6 +106,7 @@ class SupplierController extends BaseController
             'address' => 'nullable|string|max:512',
             'status' => 'nullable|in:active,inactive',
             'notes' => 'nullable|string|max:1000',
+            ...(app(BuyingRule::class)->isOn() ? ['delivery_days' => 'nullable|integer|min:0|max:365', 'currency' => 'nullable|string|max:10'] : []),
         ]);
     }
 }
