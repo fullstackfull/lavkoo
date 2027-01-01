@@ -96,13 +96,19 @@ trait BuildsAPayLaterShop
         }
         app()->bind('bnpl.provider.tabby', TabbyProvider::class);
         app()->bind('bnpl.provider.tamara', TamaraProvider::class);
-        $this->connectors(...array_map(app(...), [TabbyConnector::class, TamaraConnector::class, DeemaConnector::class, MadfuConnector::class, TalyConnector::class]));
+        $this->theConnectorsAreRegistered();
 
         $this->tabby = new SimulatedTabby();
         $this->tamara = new SimulatedTamara();
         $this->instalments = new SimulatedInstalments();
         Http::preventStrayRequests();
         Http::fake(fn (Sent $request) => $this->tabby->answers($request) ?? $this->tamara->answers($request) ?? $this->instalments->answers($request));
+    }
+
+    /** As at the start of a process: each gateway is described once in it. */
+    protected function theConnectorsAreRegistered(): void
+    {
+        $this->connectors(...array_map(app(...), [TabbyConnector::class, TamaraConnector::class, DeemaConnector::class, MadfuConnector::class, TalyConnector::class]));
     }
 
     /** A merchant of Tabby on the platform of its region, and a key that says for which environment it is. */
@@ -116,12 +122,12 @@ trait BuildsAPayLaterShop
         ], facts: ['region' => $region]);
     }
 
-    protected function aTamaraMerchant(LegalEntity $company, string $country, string $environment = 'test', ?string $key = null): PaymentGatewayAccount
+    protected function aTamaraMerchant(LegalEntity $company, string $country, string $environment = 'test', ?string $key = null, ?string $code = null): PaymentGatewayAccount
     {
         $key ??= "token-of-{$country}-{$environment}";
         $this->tamara->merchant(environment: $environment, key: $key);
 
-        return $this->aMerchant(company: $company, country: $country, gateway: 'tamara', merchant: "tamara-{$country}", environment: $environment, secrets: [
+        return $this->aMerchant(company: $company, country: $country, gateway: 'tamara', merchant: $code ?? "tamara-{$country}", environment: $environment, secrets: [
             'api_key' => $key, GatewayAccountSecrets::WEBHOOK_SECRET => self::SAID_BETWEEN_US . $country,
         ]);
     }
