@@ -2944,5 +2944,19 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_08_07_100000_create_the_settlements_of_payment_accounts": {
+        "creates": [
+            "payment_settlement_profiles",
+            "payment_settlement_tariffs",
+            "payment_settlement_items",
+            "payment_settlement_ties",
+            "payment_settlement_shares",
+            "payment_settlement_differences"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
