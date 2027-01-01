@@ -11,7 +11,7 @@
     <x-k.area name="odoo-taxes" />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('tax_sources')" :subtitle="$entity->legal_name . ' (' . $entity->country . ')'">
-            <x-slot:actions><form method="POST" action="{{ route('admin.accounting.odoo.taxes.sources.bring-in', $of) }}">@csrf <button class="k-btn k-btn--secondary" type="submit"><x-k.icon name="refresh" :size="16" />{{ translate('tax_bring_in_proposals') }}</button></form></x-slot:actions>
+            <x-slot:actions>@if ($mayBringIn) <form method="POST" action="{{ route('admin.accounting.odoo.taxes.sources.bring-in', $of) }}">@csrf <button class="k-btn k-btn--secondary" type="submit"><x-k.icon name="refresh" :size="16" />{{ translate('tax_bring_in_proposals') }}</button></form> @endif</x-slot:actions>
         </x-k.page-header>
         @include('admin-views.accounting.odoo.taxes._menu')
 
@@ -41,6 +41,7 @@
                                     <span>{{ TaxWords::say('tax_direction_' . $proposal->direction->value) }}</span><span>{{ TaxWords::say('tax_treatment_' . $proposal->treatment->value) }}</span><span dir="ltr">{{ OdooTaxFigures::days($proposal) }}</span>
                                     @if ($proposal->source_url)<a href="{{ $proposal->source_url }}" target="_blank" rel="noopener noreferrer"><bdi>{{ $proposal->source_article ?: $proposal->source_title }}</bdi></a>@endif
                                 </p>
+                                @if ($proposal->source_words)<details class="k-tax-words"><summary>{{ translate('tax_words_of_the_search') }} <span dir="ltr">{{ $proposal->source_seen_on?->format('Y-m-d') }}</span></summary><p><bdi>{{ $proposal->source_words }}</bdi></p></details>@endif
                             </div>
                             @if ($taken->has($proposal->code))
                                 <x-k.badge tone="info">{{ translate('tax_already_taken') }}</x-k.badge>

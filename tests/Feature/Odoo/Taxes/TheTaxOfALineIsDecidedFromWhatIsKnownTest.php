@@ -268,6 +268,21 @@ class TheTaxOfALineIsDecidedFromWhatIsKnownTest extends TestCase
         $this->assertMoney('30', $this->answers($this->line($line))[1]->tax);
     }
 
+    public function test_a_service_waits_for_the_country_of_its_supplier_and_is_asked_for_withholding_only_from_abroad(): void
+    {
+        $this->registeredFor();
+        $this->taxRule(['direction' => 'purchase', 'deductible_percent' => '100']);
+        $this->taxRule(['tax_kind' => 'withholding', 'direction' => 'purchase', 'rate' => '15']);
+        $line = fn (?string $from): TaxQuestion => $this->line(['direction' => TaxDirection::Purchase, 'subject' => TaxQuestion::SERVICE, 'amount' => '200', 'priceIncludesTax' => false, 'facts' => ['from' => $from]]);
+
+        $this->assertUndecided(TaxGap::PartyCountryMissing, $this->answers($line(null))[1]);
+        $this->assertCount(1, $this->answers($line('XX')));
+        $this->assertMoney('30', $this->answers($line('YY'))[1]->tax);
+
+        $this->taxRule(['direction' => 'purchase', 'conditions' => ['from' => ['abroad']], 'treatment' => 'reverse_charge', 'deductible_percent' => '100']);
+        $this->assertUndecided(TaxGap::PartyCountryMissing, $this->answers($line(null))[0]);
+    }
+
     public function test_an_excise_the_company_has_a_rule_for_is_asked_of_every_line_that_could_meet_it(): void
     {
         $this->registeredFor();

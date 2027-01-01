@@ -77,6 +77,7 @@ class TaxDecider
     {
         return match (true) {
             $question->legalEntityId === null => TaxGap::NoCompany,
+            $question->gap !== null => $question->gap,
             $question->country === null || $question->country === '' => TaxGap::NoCountry,
             $question->taxDate === null || $question->taxDate === '' => TaxGap::NoTaxDate,
             $question->currency === null || $question->currency === '' || $question->decimals === null => TaxGap::NoCurrency,
@@ -96,9 +97,9 @@ class TaxDecider
 
         foreach ($this->book->kindsAskedOf(rules: $rules, question: $question) as $kind) {
             $choice = $this->book->choose(rules: $rules, kind: $kind, question: $question);
-            $platform = $kind === TaxKind::Consumption && $question->direction === TaxDirection::Sale ? $this->ofThePlatform(question: $question, rule: $choice->rule) : null;
-            if ($platform !== null) {
-                $settled[$kind->value] = $platform;
+            $others = $kind === TaxKind::Consumption && $question->direction === TaxDirection::Sale ? $this->ofWhoeverElseOwesIt(question: $question, rule: $choice->rule, gap: $choice->gap) : null;
+            if ($others !== null) {
+                $settled[$kind->value] = $others;
                 continue;
             }
             $registration = $this->book->registrationOn(legalEntityId: $question->legalEntityId, country: $question->country, kind: $kind, day: $question->taxDate);
@@ -133,30 +134,58 @@ class TaxDecider
         ];
     }
 
-    /** Whoever sold on a marketplace may owe no tax at all, or all of it; only an answer with the amount settles which. */
-    private function ofThePlatform(TaxQuestion $question, ?OdooTaxRule $rule): ?TaxAnswer
+    /** The tax of a sale may be a marketplace's or a seller's to pay; only an answer with the amount settles which. */
+    private function ofWhoeverElseOwesIt(TaxQuestion $question, ?OdooTaxRule $rule, ?TaxGap $gap): ?TaxAnswer
     {
         $isOwnShop = $question->channel === '';
         $ruleSettlesIt = $question->collectedBy === TaxQuestion::UNSETTLED && isset($rule?->conditions['role']);
         if ($ruleSettlesIt || $question->collectedBy === TaxQuestion::BY_THE_COMPANY || ($isOwnShop && $question->collectedBy === null)) {
             return null;
         }
-        if ($question->collectedBy !== TaxQuestion::BY_THE_PLATFORM) {
+        $treatment = match ($question->collectedBy) {
+            TaxQuestion::BY_THE_PLATFORM => TaxTreatment::CollectedByPlatform,
+            TaxQuestion::BY_THE_SELLER => TaxTreatment::OwedBySeller,
+            default => null,
+        };
+        if ($treatment === null) {
             return $this->undecided(kind: TaxKind::Consumption, gap: TaxGap::CollectorUnknown);
         }
-        if ($question->collectedTax === null) {
+        $taken = $question->collectedTax ?? ($treatment === TaxTreatment::OwedBySeller ? $question->chargedTax : null);
+        if ($taken === null && $treatment === TaxTreatment::OwedBySeller) {
+            return $this->ofASellerByTheRule(question: $question, rule: $rule, gap: $gap);
+        }
+        if ($taken === null) {
             return $this->undecided(kind: TaxKind::Consumption, gap: TaxGap::CollectedTaxUnknown);
         }
-        $collected = Money::of($question->collectedTax);
+        $collected = Money::of($taken);
         if ($question->priceIncludesTax === null && !$collected->isZero()) {
             return $this->undecided(kind: TaxKind::Consumption, gap: TaxGap::PriceSideUnknown);
         }
 
         return new TaxAnswer(
             kind: TaxKind::Consumption,
-            treatment: TaxTreatment::CollectedByPlatform,
+            treatment: $treatment,
             net: ($question->priceIncludesTax ? Money::of($question->amount)->minus($collected) : Money::of($question->amount))->toStorage(),
             tax: Money::zero()->toStorage(),
+        );
+    }
+
+    /** Our shop keeps no amount for a tax inside the price of a seller's goods, so the rule of the country says what of the price is not tax. The line is not tied to the rule: no tax of ours goes into a document for it. */
+    private function ofASellerByTheRule(TaxQuestion $question, ?OdooTaxRule $rule, ?TaxGap $gap): TaxAnswer
+    {
+        $open = $rule === null ? $this->undecided(kind: TaxKind::Consumption, gap: $gap ?? TaxGap::NoRule) : $this->gapOfTheRule(rule: $rule, question: $question, registration: null);
+        if ($open !== null) {
+            return $open;
+        }
+        $exact = $this->calculator->exact(amount: $question->amount, priceIncludesTax: (bool) $question->priceIncludesTax, rules: [TaxKind::Consumption->value => $rule], quantity: $question->quantity);
+        $tax = Money::of((string) $exact['taxes'][TaxKind::Consumption->value])->toScale($question->decimals);
+
+        return new TaxAnswer(
+            kind: TaxKind::Consumption,
+            treatment: TaxTreatment::OwedBySeller,
+            net: ($question->priceIncludesTax ? Money::of($question->amount)->minus($tax) : Money::of($question->amount))->toStorage(),
+            tax: Money::zero()->toStorage(),
+            rule: $rule->frozen(),
         );
     }
 

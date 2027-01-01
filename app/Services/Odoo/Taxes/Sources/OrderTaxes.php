@@ -3,6 +3,7 @@
 namespace App\Services\Odoo\Taxes\Sources;
 
 use App\Enums\Odoo\TaxDirection;
+use App\Enums\Odoo\TaxGap;
 use App\Models\LegalEntity;
 use App\Models\OdooTaxDecision;
 use App\Models\Order;
@@ -10,6 +11,8 @@ use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Taxes\Data\TaxQuestion;
 use App\Services\Odoo\Taxes\TaxDecisionBook;
 use App\Services\Odoo\Taxes\TaxDesk;
+use App\Services\Odoo\Taxes\Who\TaxAnswers;
+use App\Services\Odoo\Taxes\Who\WhoOwesTheTax;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Shipping\DestinationCountryCode;
 use App\Services\Storefront\StorefrontCurrency;
@@ -32,6 +35,7 @@ class OrderTaxes
         private readonly TaxDays $days,
         private readonly GoodsClasses $classes,
         private readonly StorefrontCurrency $currencies,
+        private readonly WhoOwesTheTax $who,
     ) {
     }
 
@@ -68,16 +72,20 @@ class OrderTaxes
         // An order taxed as a whole keeps no tax on its lines; a zero there is "not kept", and is not compared as if it were charged.
         $linesKeepTheirTax = !$taxOfTheLines->isZero() || Money::of((float) $order->total_tax_amount)->isZero();
         $classes = $this->classes->of(legalEntityId: $entityId, country: $country, productIds: $order->details->pluck('product_id')->filter()->map(static fn ($id): int => (int) $id)->unique()->values()->all());
+        $taxDate = $this->days->of(legalEntityId: $entityId, country: $country, placedAt: $order->created_at, deliveredAt: $this->deliveredAt($order));
+        $to = $this->destinationOf(order: $order, home: $country);
         $about = [
             'direction' => TaxDirection::Sale,
             'legalEntityId' => $entityId,
             'country' => $country,
-            'taxDate' => $this->days->of(legalEntityId: $entityId, country: $country, placedAt: $order->created_at, deliveredAt: $this->deliveredAt($order)),
+            'taxDate' => $taxDate,
             'currency' => $currency,
             'decimals' => $this->currencies->decimalsOf($currency),
-            'collectedBy' => $order->seller_is === 'admin' ? TaxQuestion::BY_THE_COMPANY : TaxQuestion::UNSETTLED,
         ];
-        $facts = ['to' => $this->destinationOf(order: $order, home: $country), 'role' => $order->seller_is === 'admin' ? 'own_goods' : 'goods_of_a_seller'];
+        $storefront = (string) ($order->storefront_country ?: $country);
+        $ofGoods = $this->whoOwes(order: $order, country: $country, storefront: $storefront, saleKind: TaxAnswers::OWN_GOODS, to: $to, taxDate: $taxDate);
+        $ofShipping = $this->whoOwes(order: $order, country: $country, storefront: $storefront, saleKind: TaxAnswers::SHIPPING, to: $to, taxDate: $taxDate);
+        $facts = ['to' => $to, 'role' => $order->seller_is === 'admin' ? 'own_goods' : 'goods_of_a_seller'];
 
         $questions = [];
         foreach ($order->details as $line) {
@@ -90,7 +98,7 @@ class OrderTaxes
                 model: $line->tax_model,
                 charged: $linesKeepTheirTax ? $this->chargedOn(order: $order, line: $line) : null,
                 quantity: (string) $line->qty,
-                about: $about,
+                about: $about + $ofGoods,
                 facts: $facts + ['goods_class' => $classes[(int) $line->product_id] ?? null],
             );
         }
@@ -105,12 +113,23 @@ class OrderTaxes
                 model: $order->tax_model,
                 charged: null,
                 quantity: '1',
-                about: $about,
+                about: $about + $ofShipping,
                 facts: $facts,
             );
         }
 
         return $questions;
+    }
+
+    /** @return array{collectedBy: string|null, gap: TaxGap|null} */
+    private function whoOwes(Order $order, string $country, string $storefront, string $saleKind, ?string $to, ?string $taxDate): array
+    {
+        $gapOfTheCompany = $this->who->gapOfTheCompany(storefront: $storefront, country: $country, legalEntityId: (int) $order->legal_entity_id, day: $taxDate);
+        [$collectedBy, $gap] = $order->seller_is === 'admin'
+            ? $this->who->onOurOwn(country: $country, saleKind: $saleKind, goesAbroad: $to === null ? null : $to !== $country, day: $taxDate)
+            : $this->who->ofASellersGoods(country: $country, storefront: $storefront, sellerId: (int) $order->seller_id, day: $taxDate);
+
+        return ['collectedBy' => $collectedBy, 'gap' => $gapOfTheCompany ?? $gap];
     }
 
     /**
