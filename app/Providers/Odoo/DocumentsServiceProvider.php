@@ -14,6 +14,7 @@ use App\Services\Odoo\Documents\Corrections\TellsCreditNotes;
 use App\Services\Odoo\Documents\DocumentWrites;
 use App\Services\Odoo\Documents\Dues\TellsDues;
 use App\Services\Odoo\Documents\Dues\TellsPayouts;
+use App\Services\Odoo\Documents\Entries\TellsEntries;
 use App\Services\Odoo\Documents\Hearing\HearsInvoices;
 use App\Services\Odoo\Documents\Hearing\HearsPayments;
 use App\Services\Odoo\Documents\Invoicing\TaxFromTheDesk;
@@ -41,7 +42,7 @@ class DocumentsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->tag([DocumentEvents::class], 'odoo.financial_events');
-        $this->app->tag([TellsInvoices::class, TellsTillDays::class, TellsTillPayments::class, TellsCreditNotes::class, TellsPayments::class, TellsRefunds::class, TellsTopUps::class, TellsDues::class, TellsPayouts::class], 'odoo.tells');
+        $this->app->tag([TellsInvoices::class, TellsTillDays::class, TellsTillPayments::class, TellsCreditNotes::class, TellsPayments::class, TellsRefunds::class, TellsTopUps::class, TellsDues::class, TellsPayouts::class, TellsEntries::class], 'odoo.tells');
         $this->app->tag([DocumentWrites::class], 'odoo.writes');
         $this->app->tag([HearsInvoices::class, HearsPayments::class], 'odoo.hears');
         $this->app->tag([OrdersToMatch::class, TillDaysToMatch::class], 'odoo.matching');

@@ -36,8 +36,24 @@ class MoneyOfAnOrder
 
         return substr(hash('sha256', json_encode([
             $order->payment_status, $order->order_status, $order->payment_method, $order->order_amount, $order->edit_due_amount ?? null, $order->edit_return_amount ?? null,
-            $rows, $this->captured(payments: array_column($rows['order_payment_shares'], 'payment_id')),
+            $rows, $this->captured(payments: $payments = array_column($rows['order_payment_shares'], 'payment_id')), ...$this->sentBack(payments: $payments),
         ], JSON_THROW_ON_ERROR)), 0, 32);
+    }
+
+    /**
+     * What a gateway sent back of these payments without naming an order. Nothing at all where there is none, so that the version of every other order stays as it was.
+     *
+     * @param list<string> $payments
+     * @return list<list<object>>
+     */
+    private function sentBack(array $payments): array
+    {
+        $sent = $payments !== [] && Schema::hasTable('myfatoorah_refunds') && Schema::hasTable('myfatoorah_payment_attempts')
+            ? DB::table('myfatoorah_refunds')->whereNull('order_id')->whereIn('payment_attempt_id', DB::table('myfatoorah_payment_attempts')->whereIn('payment_request_id', $payments)->select('id'))
+                ->orderBy('id')->get(['id', 'status'])->all()
+            : [];
+
+        return $sent === [] ? [] : [$sent];
     }
 
     /**

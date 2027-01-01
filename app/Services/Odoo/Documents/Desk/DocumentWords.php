@@ -21,6 +21,8 @@ class DocumentWords
             'seller_settlement' => translate('odoo_document_seller_settlement'),
             'creator_statement' => translate('odoo_document_creator_statement'),
             'payout' => translate('odoo_document_payout'),
+            'seller_earning' => translate('odoo_document_seller_earning'),
+            'entry' => translate('odoo_document_entry'),
         };
     }
 
@@ -71,6 +73,11 @@ class DocumentWords
             'creator_not_tied' => translate('odoo_waits_creator_not_tied'),
             'service_product_not_set' => translate('odoo_waits_service_product_not_set'),
             'taken_back_here' => translate('odoo_waits_taken_back_here'),
+            'choice_not_made' => translate('odoo_waits_choice_not_made'),
+            'account_not_set' => translate('odoo_waits_account_not_set'),
+            'market_not_known' => translate('odoo_waits_market_not_known'),
+            'ticket_of_a_seller' => translate('odoo_waits_ticket_of_a_seller'),
+            'refund_not_named' => translate('odoo_waits_refund_not_named'),
             default => $reason,
         };
     }

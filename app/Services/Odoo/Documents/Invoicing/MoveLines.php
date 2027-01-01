@@ -35,12 +35,14 @@ class MoveLines
     ) {
     }
 
-    /** @return array<string, LineTax> by the line of the order */
+    /** @return array<string, LineTax> by the line of the order. Money that is only passed on is no sale of the company and carries no tax of it. */
     public function taxesOf(OdooScope $scope, PaidOrder $order): array
     {
         $found = [];
         foreach ($order->lines as $line) {
-            $found[$line->line] = $this->taxOf(scope: $scope, order: $order, line: $line);
+            $found[$line->line] = $order->isPassedOn(line: $line)
+                ? new LineTax(net: (string) $line->paid, tax: '0', odooTaxIds: [], isInThePriceThere: false)
+                : $this->taxOf(scope: $scope, order: $order, line: $line);
         }
 
         return $found;
@@ -53,12 +55,12 @@ class MoveLines
     public function of(OdooScope $scope, PaidOrder $order, array $amounts, bool $areTiedToTheSale): array
     {
         $commands = [];
-        $hasASaleThere = $areTiedToTheSale && $this->saleOf(scope: $scope, order: $order) !== null;
+        $hasASaleThere = $areTiedToTheSale && !$order->isSoldForTheSeller && $this->saleOf(scope: $scope, order: $order) !== null;
         foreach ($amounts as $amount) {
             $line = $amount['line'];
             $told = $amount['of']->isInThePriceThere ? $amount['net']->plus($amount['tax']) : $amount['net'];
             $shared = [
-                'product_id' => $this->productOf(scope: $scope, line: $line),
+                'product_id' => $order->isPassedOn(line: $line) ? $this->productOfWhatIsPassedOn(scope: $scope) : $this->productOf(scope: $scope, line: $line),
                 'tax_ids' => [[6, 0, $amount['of']->odooTaxIds]],
             ] + ($line->name === '' ? [] : ['name' => $line->name]);
             if ($hasASaleThere) {
@@ -83,7 +85,7 @@ class MoveLines
      */
     public function discountsOfTheSale(OdooScope $scope, PaidOrder $order): array
     {
-        $sale = $this->saleOf(scope: $scope, order: $order);
+        $sale = $order->isSoldForTheSeller ? null : $this->saleOf(scope: $scope, order: $order);
         $commands = [];
         foreach ($sale === null ? [] : $this->odoo->all($scope, 'sale.order.line', [['order_id', '=', $sale->id], ['price_unit', '<', 0], ['product_uom_qty', '>', 0]], ['name']) as $discount) {
             $commands[] = [0, 0, ['name' => strtok((string) $discount->values['name'], "\n"), 'quantity' => 1, 'price_unit' => '0', 'tax_ids' => [[6, 0, []]], 'sale_line_ids' => [[6, 0, [$discount->ref->id]]]]];
@@ -150,6 +152,13 @@ class MoveLines
         }
 
         return $tax;
+    }
+
+    private function productOfWhatIsPassedOn(OdooScope $scope): int
+    {
+        $product = (int) $this->policies->setting($scope, OdooDomain::Invoicing, 'agent_product');
+
+        return $product > 0 ? $product : throw new DocumentWaits(reason: DocumentWaits::SERVICE_PRODUCT_NOT_SET, about: 'agent_product');
     }
 
     private function productOf(OdooScope $scope, PaidLine $line): int

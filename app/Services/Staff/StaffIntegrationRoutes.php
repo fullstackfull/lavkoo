@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\Accounting\OdooConnectionController;
 use App\Http\Controllers\Admin\Accounting\OdooMappingController;
 use App\Http\Controllers\Admin\Accounting\OdooOutboxController;
 use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
+use App\Http\Controllers\Admin\Odoo\Documents\DocumentChoiceController;
 use App\Http\Controllers\Admin\Odoo\Documents\OdooDocumentController;
 use App\Http\Controllers\Admin\Odoo\StockAndOrders\SaleSettingsController;
 use App\Http\Controllers\Admin\Odoo\StockAndOrders\SetAsideController;
@@ -333,6 +334,11 @@ final class StaffIntegrationRoutes
             'index' => ['list'],
             'askAgain' => ['odoo_document.route:document'],
             'copy' => ['odoo_document.route:document'],
+        ],
+        DocumentChoiceController::class => [
+            'index' => ['list', 'odoo_scope.input:scope?'],
+            'save' => ['odoo_scope.input:scope'],
+            'names' => ['odoo_scope.route:scope'],
         ],
         // The centre of the shops and Odoo decides for the whole installation: a connection carries every market, a stop holds all of them, and a row of the trail names
         // none, so whoever is restricted to some countries does not reach it.

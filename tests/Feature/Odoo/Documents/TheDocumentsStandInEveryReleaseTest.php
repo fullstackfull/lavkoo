@@ -12,12 +12,17 @@ use App\Services\Accounting\Odoo\OdooClient;
 use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\RemoteRecord;
+use App\Services\Odoo\Documents\Choices\DocumentChoices;
+use App\Services\Odoo\Documents\Choices\NamesOfTheBooks;
 use App\Services\Odoo\Documents\DocumentWrites;
+use App\Services\Odoo\Documents\Entries\Accounts;
+use App\Services\Odoo\Documents\OdooAnswer;
 use App\Services\Odoo\Documents\Orders\OrdersOfAScope;
 use App\Services\Odoo\Engine\HearingRun;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\StandsDocumentsOnTheLab;
 use Tests\Support\WritesDuesOfAShop;
+use Tests\Support\WritesEntriesOfAShop;
 use Tests\TestCase;
 
 /** The same story in 17, 18 and 19. By itself it runs on the simulator; `StandsDocumentsOnTheLab` says how to run it on a real test Odoo. */
@@ -25,6 +30,7 @@ class TheDocumentsStandInEveryReleaseTest extends TestCase
 {
     use StandsDocumentsOnTheLab;
     use WritesDuesOfAShop;
+    use WritesEntriesOfAShop;
 
     private const EVERY_WRITE_OF_AN_ORDER = [
         DocumentWrites::CREATE_INVOICE, DocumentWrites::POST_INVOICE, DocumentWrites::CREATE_CREDIT_NOTE, DocumentWrites::POST_CREDIT_NOTE,
@@ -199,6 +205,84 @@ class TheDocumentsStandInEveryReleaseTest extends TestCase
         $this->assertMoney('0', $this->inOdoo($note)['amount_residual']);
         // Odoo takes what was credited off what was invoiced, so goods billed when ordered stand as one piece to invoice again.
         $this->assertSame(['to invoice', [$invoice->odoo_id, $note->odoo_id]], $this->saleSays($sale));
+    }
+
+    #[DataProvider('releases')]
+    public function test_what_was_chosen_is_written_by_the_names_odoo_gives(string $release): void
+    {
+        $this->standOnTheLab($release);
+        $books = app(NamesOfTheBooks::class);
+        $books->read(scope: $this->scope);
+        $names = $books->of(scope: $this->scope);
+        $this->assertSame([], array_keys(array_filter($names, static fn (array $list): bool => $list === [])), 'every list has something to choose from');
+        $this->assertArrayHasKey($this->lab['products']['shipping'], $names[NamesOfTheBooks::SERVICES]);
+        $this->assertArrayHasKey($this->lab['taxes']['north.purchase.excluded'], $names[NamesOfTheBooks::TAXES]);
+
+        [$cashBox, $rider] = array_slice(array_keys($this->accountsThatHoldNoPartner()), 0, 2);
+        $this->setting(OdooDomain::Payments, DocumentChoices::ENTRY_JOURNAL, array_key_first($names[NamesOfTheBooks::ENTRY_JOURNALS]));
+        $this->setting(OdooDomain::Payments, DocumentChoices::ACCOUNT, [Accounts::CASH_BOX => $cashBox, Accounts::RIDER_CASH => $rider]);
+        $this->setting(OdooDomain::Payments, DocumentChoices::RIDERS, DocumentChoices::SERVICE);
+        $this->open(DocumentWrites::CREATE_RIDER_CASH, DocumentWrites::POST_RIDER_CASH);
+        $this->marketsSellIn(['SA' => 'SAR']);
+        $this->byARider(id: 1, type: 'cash_in_hand', amount: '75.25');
+
+        $this->look(times: 3);
+
+        $entry = $this->documentOf(DocumentKind::Entry);
+        $this->assertSame([DocumentState::Posted, null], [$entry->state, $entry->reason]);
+        $lines = collect($this->there('account.move.line', [['move_id', '=', $entry->odoo_id]], ['account_id', 'debit', 'credit']))
+            ->mapWithKeys(static fn (RemoteRecord $line): array => [OdooAnswer::id(record: $line, field: 'account_id') => [(float) $line->values['debit'], (float) $line->values['credit']]])->all();
+        ksort($lines);
+        $expected = [$cashBox => [75.25, 0.0], $rider => [0.0, 75.25]];
+        ksort($expected);
+        $this->assertSame($expected, $lines);
+    }
+
+    #[DataProvider('releases')]
+    public function test_a_sale_for_a_seller_its_return_and_what_is_passed_on(string $release): void
+    {
+        $this->standOnTheLab($release);
+        $this->buildTheBooksOfDues();
+        $purchases = collect($this->there('account.journal', [['company_id', '=', $this->scope->companyId], ['type', '=', 'purchase']], ['type']))->first()->ref->id;
+        $this->setting(OdooDomain::Invoicing, DocumentChoices::SELLER_SALES, DocumentChoices::AGENT);
+        $this->setting(OdooDomain::Invoicing, 'agent_product', $this->lab['products']['shipping']);
+        $this->setting(OdooDomain::Commissions, 'seller_share_product', $this->lab['products']['shipping']);
+        $this->setting(OdooDomain::Commissions, 'seller_share_journal', $purchases);
+        $this->open(...self::EVERY_WRITE_OF_AN_ORDER);
+        $this->open(DocumentWrites::CREATE_SELLER_BILL, DocumentWrites::POST_SELLER_BILL);
+        $this->sold(lines: [['product_id' => 9, 'price' => 50, 'qty' => 2, 'tax' => 10]], as: self::ofJuly([
+            'seller_is' => 'seller', 'seller_id' => 8, 'shipping_responsibility' => 'inhouse_shipping', 'order_amount' => 121, 'total_tax_amount' => 11, 'shipping_cost' => 10,
+        ]));
+        $this->tellUntilItIsQuiet();
+
+        $receipt = $this->documentOf(DocumentKind::Invoice);
+        $this->assertSame([DocumentState::Posted, null], [$receipt->state, $receipt->reason]);
+        $this->assertSame('out_receipt', $this->there('account.move', [['id', '=', $receipt->odoo_id]], ['move_type'])[0]->values['move_type']);
+        $this->assertMoney('121', $receipt->amount_total);
+        $this->assertMoney('1', $receipt->amount_tax);
+        $this->assertSame([DocumentState::Posted, null], [$this->documentOf(DocumentKind::Payment)->state, $this->documentOf(DocumentKind::Payment)->reason]);
+        $this->assertMoney('0', $this->inOdoo($receipt)['amount_residual']);
+
+        $this->givenBack(id: 7, order: 100, line: 1000, amount: '55', quantity: 1, on: '2026-07-12 09:00:00');
+        $this->tellUntilItIsQuiet();
+        $note = $this->documentOf(DocumentKind::CreditNote);
+        $this->assertSame([DocumentState::Posted, null], [$note->state, $note->reason]);
+        $this->assertMoney('0', $note->amount_tax);
+        $this->assertMoney('0', $this->inOdoo($note)['amount_residual']);
+
+        $this->settlementOfASeller(rows: [['order_earning', '110', '0'], ['refund', '0', '55'], ['commission_charge', '0', '11']]);
+        $this->look(times: 3);
+        $bill = $this->documentOf(DocumentKind::SellerEarning);
+        $this->assertSame([DocumentState::Posted, null], [$bill->state, $bill->reason]);
+        $this->assertMoney('55', $bill->amount_total);
+    }
+
+    /** @return array<int, true> accounts an entry may use without naming anybody */
+    private function accountsThatHoldNoPartner(): array
+    {
+        $ofTheCompany = app(ReadsOdoo::class)->has($this->scope, 'account.account', ['company_ids']) ? ['company_ids', 'in', [$this->scope->companyId]] : ['company_id', '=', $this->scope->companyId];
+
+        return collect($this->there('account.account', [$ofTheCompany, ['account_type', '=', 'asset_current']], ['code']))->mapWithKeys(static fn (RemoteRecord $account): array => [$account->ref->id => true])->all();
     }
 
     /** @return array{0: int, 1: int} a confirmed sale and the line of its goods, as the part of the orders leaves them: a discount is a line of its own */

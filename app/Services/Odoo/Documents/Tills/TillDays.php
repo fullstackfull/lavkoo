@@ -105,6 +105,9 @@ class TillDays
         $of = new LocalRef(type: self::ORDER, id: (string) $orderId);
         try {
             $order = $this->orders->ticket(scope: $scope, orderId: $orderId);
+            if ($order?->isASale === true && $order->isSoldForTheSeller) {
+                throw new DocumentWaits(reason: DocumentWaits::TICKET_OF_A_SELLER);
+            }
         } catch (DocumentWaits $because) {
             $this->book->waits(scope: $scope, kind: DocumentKind::Invoice, of: $of, because: $because, orderId: $orderId);
 

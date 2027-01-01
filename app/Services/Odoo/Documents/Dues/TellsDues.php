@@ -2,6 +2,7 @@
 
 namespace App\Services\Odoo\Documents\Dues;
 
+use App\Enums\Odoo\DocumentKind;
 use App\Enums\Odoo\DocumentState;
 use App\Enums\Odoo\OdooDomain;
 use App\Services\Odoo\Contracts\LinkBook;
@@ -16,6 +17,7 @@ use App\Services\Odoo\Documents\Data\Due;
 use App\Services\Odoo\Documents\DocumentStep;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\DocumentWrites;
+use App\Services\Odoo\Documents\Choices\DocumentChoices;
 use App\Services\Odoo\Documents\Invoicing\InvoiceSteps;
 use App\Services\Odoo\Documents\Recording\RecordsDues;
 use App\Services\Odoo\Documents\Recording\RecordsMoney;
@@ -29,6 +31,8 @@ class TellsDues implements TellsOdoo
     /** The word by which a scope says that nothing but the amount itself belongs on the bill of a creator. */
     private const NO_TAX = 'none';
 
+    private const PASSED_ON = 'seller_share';
+
     public function __construct(
         private readonly DuesOfTheShop $dues,
         private readonly PartnerOfADue $partners,
@@ -38,6 +42,7 @@ class TellsDues implements TellsOdoo
         private readonly LinkBook $links,
         private readonly PolicyBook $policies,
         private readonly ShopOutbox $outbox,
+        private readonly DocumentChoices $choices,
     ) {
     }
 
@@ -65,7 +70,7 @@ class TellsDues implements TellsOdoo
                 if (!$due->stands) {
                     return;
                 }
-                yield $this->draftOf(scope: $scope, due: $due);
+                yield $this->draftOf(scope: $scope, due: $this->asTheSellerSells(scope: $scope, due: $due));
                 $there = $this->standing(scope: $scope, of: $due->of);
             }
             if ($there === null) {
@@ -92,6 +97,17 @@ class TellsDues implements TellsOdoo
                 domain: OdooDomain::Payments, name: self::POSTED, of: $due->of, storefrontCountry: $event->storefrontCountry, legalEntityId: $event->legalEntityId, channel: $event->channel,
             ));
         }
+    }
+
+    /** The goods of a seller are a cost of the company that sells them, or money it took for the seller. Each has a journal, a product and a tax of its own. */
+    private function asTheSellerSells(OdooScope $scope, Due $due): Due
+    {
+        if ($due->kind !== DocumentKind::SellerEarning) {
+            return $due;
+        }
+        $isAnAgent = $this->choices->ofSeller(scope: $scope, sellerId: (int) $due->partner->id) === DocumentChoices::AGENT;
+
+        return $isAnAgent ? $due->under(setting: self::PASSED_ON) : $due;
     }
 
     private function standing(OdooScope $scope, LocalRef $of): ?RemoteRecord
@@ -136,6 +152,10 @@ class TellsDues implements TellsOdoo
      */
     private function taxesOf(OdooScope $scope, Due $due): array
     {
+        // What is only passed on to a seller is no purchase of the company.
+        if ($due->setting === self::PASSED_ON) {
+            return [];
+        }
         $set = $this->policies->setting($scope, OdooDomain::Commissions, "{$due->setting}_taxes");
         if ($set === self::NO_TAX && $due->tax->isZero()) {
             return [];

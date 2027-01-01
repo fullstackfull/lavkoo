@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class PaidOrderReader
 {
+    private const SENT_BY_THE_SELLER = 'sellerwise_shipping';
+
     private const A_MARKETPLACE = 'marketplace_prepaid';
 
     public function read(int $orderId): ?PaidOrder
@@ -61,6 +63,7 @@ final class PaidOrderReader
             total: $total,
             hasTheTaxInItsPrices: $isIncluded,
             isOfASeller: $isOfASeller,
+            sellerId: $isOfASeller ? (int) $order->seller_id : null,
             isATillSale: ($order->order_type ?? '') === 'POS',
             isFromAMarketplace: ($order->payment_method ?? '') === (string) config('sales_channels.dispatch.payment_method', self::A_MARKETPLACE),
             isASale: InvoiceNumberAllocator::isDue($order),
@@ -79,6 +82,7 @@ final class PaidOrderReader
                 discount: $part['discount']->times($rate)->round($decimals),
                 chargedTax: $part['tax']?->times($rate)->round($decimals),
             ))->values()->all(),
+            isSentByTheSeller: $isOfASeller && ($order->shipping_responsibility ?? '') === self::SENT_BY_THE_SELLER,
         );
     }
 
