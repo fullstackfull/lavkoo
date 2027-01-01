@@ -22,6 +22,7 @@ final class FakeOdooCatalogue extends FakeOdooApp
             'product.pricelist.item' => ['applied_on' => '3_global', 'compute_price' => 'fixed'],
             'product.supplierinfo' => ['currency_id' => $this->db->value('res.company', $env->company(), 'currency_id'), 'delay' => 1, 'min_qty' => 0.0],
             'ir.attachment' => ['type' => 'binary'],
+            'uom.uom' => $this->major() < 19 ? ['uom_type' => 'reference'] : ['relative_factor' => 1.0],
             default => [],
         };
     }
@@ -148,11 +149,28 @@ final class FakeOdooCatalogue extends FakeOdooApp
                 default => self::NOT_MINE,
             },
             'product.category' => $this->ofCategory($env, $id, $field),
+            'uom.uom' => $this->ofUnit($env, $id, $field),
             'product.template.attribute.value' => $field === 'display_name' ? $this->attributeWithValue($id) : self::NOT_MINE,
             'product.attribute.value' => $field === 'display_name' ? $this->db->value('product.attribute', $this->db->value($model, $id, 'attribute_id'), 'name') . ': ' . $this->db->value($model, $id, 'name') : self::NOT_MINE,
             'product.pricelist' => $field === 'display_name' ? $this->db->value($model, $id, 'name') . ' (' . $this->db->value('res.currency', $this->db->value($model, $id, 'currency_id'), 'name') . ')' : self::NOT_MINE,
             'ir.attachment' => $this->ofAttachment($id, $field),
             'res.company' => $field === 'country_id' ? $this->db->value($model, $id, $field) : self::NOT_MINE,
+            default => self::NOT_MINE,
+        };
+    }
+
+    /** From 19.0 on a unit is so many of another unit, and its factor is worked out down to the last of them. */
+    private function ofUnit(FakeOdooEnv $env, int $id, string $field): mixed
+    {
+        if ($field === 'factor' && $this->major() < 19) {
+            return self::NOT_MINE;
+        }
+        $of = $field === 'factor' ? $this->db->raw('uom.uom', $id, 'relative_uom_id') : false;
+
+        return match ($field) {
+            'factor' => $this->db->raw('uom.uom', $id, 'relative_factor') * ($of ? $this->db->get($env, 'uom.uom', $of, 'factor') : 1.0),
+            'factor_inv' => 1 / $this->db->raw('uom.uom', $id, 'factor'),
+            'rounding' => 0.01,
             default => self::NOT_MINE,
         };
     }
@@ -185,6 +203,7 @@ final class FakeOdooCatalogue extends FakeOdooApp
             'product_variant_count' => count($variants()),
             'type' => $this->major() < 18 ? $this->db->value('product.template', $id, 'detailed_type') : self::NOT_MINE,
             'currency_id' => $this->db->value('res.company', $env->company(), 'currency_id'),
+            'weight_uom_name' => 'kg',
             'purchase_method' => $this->purchasePolicy($id),
             'qty_available', 'virtual_available' => array_sum(array_map(fn (int $variant): float => $this->db->get($env, 'product.product', $variant, $field), $variants())),
             default => self::NOT_MINE,

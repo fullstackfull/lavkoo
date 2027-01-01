@@ -19,7 +19,7 @@ use Carbon\CarbonImmutable;
  * Hands the fees of an approved statement to the ledger of the running costs, which is the only place a cost is worked out.
  *
  * Only for an account whose channel has no interface that brings its fees: where it has one the interface is the one source, and the statement is laid beside it
- * and adds nothing. The tax of a fee is not handed over, because whether it can be claimed back is a decision of tax and not of this code.
+ * and adds nothing. The real fees of a payment gateway are settled against their estimate by the payments part, so none is handed over from here. The tax of a fee is not handed over, because whether it can be claimed back is a decision of tax and not of this code.
  */
 final class FeesForTheCosts
 {
@@ -37,7 +37,7 @@ final class FeesForTheCosts
     {
         $source = $statement->source;
         $account = $source->account;
-        if (!$this->switches->tellsTheCosts() || $account === null || $this->comeByInterface($account)) {
+        if (!$this->switches->tellsTheCosts() || $source->kind === SourceKind::Gateway->value || $account === null || $this->comeByInterface($account)) {
             return 0;
         }
 

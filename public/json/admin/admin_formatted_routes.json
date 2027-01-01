@@ -2929,6 +2929,50 @@
         "type": "page"
     },
     {
+        "page_title": "documents_and_matching",
+        "page_title_value": "documents_and_matching",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL21hdGNoaW5n",
+        "uri": "admin/accounting/odoo/matching",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/odoo/matching/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "odoo_matching_find_a_record",
+        "page_title_value": "odoo_matching_find_a_record",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL21hdGNoaW5nL3JlY29yZA==",
+        "uri": "admin/accounting/odoo/matching/record",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views/odoo/matching/record",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "odoo_matching_rules",
+        "page_title_value": "odoo_matching_rules",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL21hdGNoaW5nL3J1bGVz",
+        "uri": "admin/accounting/odoo/matching/rules",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views/odoo/matching/rules",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "odoo_matching_months",
+        "page_title_value": "odoo_matching_months",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL21hdGNoaW5nL21vbnRocw==",
+        "uri": "admin/accounting/odoo/matching/months",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views/odoo/matching/months",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "AI_Configuration",
         "page_title_value": "AI_Configuration",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvYWktc2V0dGluZw==",
