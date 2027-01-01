@@ -30,6 +30,10 @@ enum ExclusionReason: string
     case AMOUNT_ABOVE = 'amount_above';
     case AMOUNT_NOT_EXACT = 'amount_not_exact';
     case METHOD = 'method';
+    case WAY_OFF = 'way_off';
+    case PROGRAMME_OFF = 'programme_off';
+    case PLAN_NOT_OFFERED = 'plan_not_offered';
+    case PAYER_NOT_NAMED = 'payer_not_named';
     case CHANNEL = 'channel';
     case REGION_UNKNOWN = 'region_unknown';
     case TWO_ACCOUNTS_ALIKE = 'two_accounts_alike';

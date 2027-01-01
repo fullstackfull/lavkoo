@@ -123,7 +123,7 @@ final class SettingsVersions
         }
 
         return DB::transaction(function () use ($version, $by): PaymentSettingsVersion {
-            $draft = $this->draft(by: $by, document: $version->document);
+            $draft = $this->draft(by: $by, document: ['ways' => [], 'places' => [], ...$version->document]);
             $draft->update(['back_to' => $version->number]);
 
             return $this->publish(draft: $draft, by: $by);

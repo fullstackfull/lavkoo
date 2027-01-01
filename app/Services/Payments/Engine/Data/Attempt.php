@@ -19,6 +19,8 @@ final readonly class Attempt
         public ?string $idempotencyKey = null,
         public array $kept = [],
         public ?string $raised = null,
+        public ?ShownToPay $shown = null,
+        public ?PaysFrom $paysFrom = null,
     ) {
     }
 }

@@ -11,4 +11,6 @@ enum RefundState: string
     case REFUSED = 'refused';
     case UNKNOWN = 'unknown';
     case BY_HAND = 'by_hand';
+    /** It cannot go back through the gateway, so nothing was sent and a person has to see to it. */
+    case CLAIMED = 'claimed';
 }
