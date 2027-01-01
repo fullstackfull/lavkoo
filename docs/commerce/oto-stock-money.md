@@ -26,7 +26,7 @@ No account of OTO was used. "Passed on the simulator" means this part's own stan
 
 ## The join with `claude/oto-shipping`
 
-`docs/commerce/oto-stock-money-join.patch` was applied to both branches merged (with `f21e72b7` of theirs), and its test passes there. It applies as it stands to `claude/commerce-base` with the five parts joined. It adds eleven cases to `OtoOperation`, their lines in `ExternalOperations`, `AsksThroughTheClient`, which answers our questions through `OtoClient`, and the binding in `FulfillmentServiceProvider`, and takes `OtoIsNotConnected` away. All but the first and the last touch files of that part, so it is theirs to apply:
+`docs/commerce/oto-stock-money-join.patch` was applied to both branches merged (with `af9bb4c4` of theirs), and its test passes there. It applies as it stands to `claude/commerce-base` with the five parts joined. It adds eleven cases to `OtoOperation`, their lines in `ExternalOperations`, `AsksThroughTheClient`, which answers our questions through `OtoClient`, and the binding in `FulfillmentServiceProvider`, and takes `OtoIsNotConnected` away. All but the first and the last touch files of that part, so it is theirs to apply:
 
 ```
 git apply docs/commerce/oto-stock-money-join.patch
@@ -36,7 +36,7 @@ One more thing is asked of that part: a link to `admin.fulfillment-providers.des
 
 ## Lists kept by hand
 
-Five guards are red on this branch because lists that only a person changes do not name the new tables and screens: the owners of the thirteen tables, the two staff inventories, the count of the integration registry (22 to 26) and the controllers that another registry narrows. The exact lines are in `docs/commerce/oto-stock-money-lists.patch`; with it applied those guards pass.
+Five guards are red on this branch because lists that only a person changes do not name the new tables and screens: the owners of the thirteen tables, the two staff inventories, the count of the integration registry (22 to 28, two of them of the other parts) and the controllers that another registry narrows. The exact lines are in `docs/commerce/oto-stock-money-lists.patch`; with it applied those guards pass.
 
 ## Decided here, and easy to change
 

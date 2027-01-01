@@ -1,25 +1,3 @@
-diff --git a/app/Providers/FulfillmentServiceProvider.php b/app/Providers/FulfillmentServiceProvider.php
-index 5e743944..93c8a236 100644
---- a/app/Providers/FulfillmentServiceProvider.php
-+++ b/app/Providers/FulfillmentServiceProvider.php
-@@ -9,7 +9,7 @@ use App\Services\Fulfillment\Contracts\WritesStorefrontStock;
- use App\Services\Fulfillment\ProviderConnectionManager;
- use App\Services\Fulfillment\ProviderRegistry;
- use App\Services\Fulfillment\Providers\Oto\AsksOto;
--use App\Services\Fulfillment\Providers\Oto\OtoIsNotConnected;
-+use App\Services\Fulfillment\Providers\Oto\AsksThroughTheClient;
- use App\Services\Fulfillment\Readiness\Compatibility\MigrationsSection;
- use App\Services\Fulfillment\Support\CurrencyRateSource;
- use App\Services\Fulfillment\Support\NoChannelHolds;
-@@ -40,7 +40,7 @@ class FulfillmentServiceProvider extends ServiceProvider
-         // The storefront's own number stays Fulfillment's to write, however asks for it.
-         $this->app->bind(WritesStorefrontStock::class, StorefrontStockRefresher::class);
-         // The connection to OTO binds itself over this one; until it does, nothing is ever sent there.
--        $this->app->bindIf(AsksOto::class, OtoIsNotConnected::class);
-+        $this->app->bindIf(AsksOto::class, AsksThroughTheClient::class);
-         $this->app->singleton(ProviderRegistry::class);
-         $this->app->singleton(ProviderConnectionManager::class);
- 
 diff --git a/app/Services/Fulfillment/Providers/Oto/AsksThroughTheClient.php b/app/Services/Fulfillment/Providers/Oto/AsksThroughTheClient.php
 new file mode 100644
 index 00000000..11076291
@@ -71,140 +49,28 @@ index 00000000..11076291
 +        return new HttpResult(kind: $kind, status: $status, json: $json, body: (string) json_encode($json), error: $error, durationMs: 0, correlationId: (string) Str::uuid());
 +    }
 +}
-diff --git a/app/Services/Fulfillment/Providers/Oto/OtoIsNotConnected.php b/app/Services/Fulfillment/Providers/Oto/OtoIsNotConnected.php
-deleted file mode 100644
-index 7cd2f39b..00000000
---- a/app/Services/Fulfillment/Providers/Oto/OtoIsNotConnected.php
-+++ /dev/null
-@@ -1,16 +0,0 @@
--<?php
--
--namespace App\Services\Fulfillment\Providers\Oto;
--
--use App\Services\Fulfillment\Support\HttpResult;
--use App\Services\Fulfillment\Support\ProviderConfig;
--use Illuminate\Support\Str;
--
--/** Stands where the connection to OTO will: nothing leaves this host, and every question is answered with that. */
--class OtoIsNotConnected implements AsksOto
--{
--    public function ask(ProviderConfig $account, string $operation, string $method, string $path, array $with = []): HttpResult
--    {
--        return new HttpResult(kind: HttpResult::NOT_SENT, status: null, json: null, body: '', error: 'OTO is not connected.', durationMs: 0, correlationId: (string) Str::uuid());
--    }
--}
-diff --git a/app/Services/Fulfillment/Providers/Oto/OtoOperation.php b/app/Services/Fulfillment/Providers/Oto/OtoOperation.php
-index 977ac960..5763a99a 100644
---- a/app/Services/Fulfillment/Providers/Oto/OtoOperation.php
-+++ b/app/Services/Fulfillment/Providers/Oto/OtoOperation.php
-@@ -43,12 +43,23 @@ enum OtoOperation: string
-     case CreditTransactions = 'oto_credit_transactions';
-     case ShipmentTransactions = 'oto_shipment_transactions';
-     case CodTransactions = 'oto_cod_transactions';
-+    case ProductList = 'oto_product_list';
-+    case ProductCreate = 'oto_product_create';
-+    case BoxCreate = 'oto_box_create';
-+    case StockOfAPlace = 'oto_stock_of_a_place';
-+    case StockOfTheAccount = 'oto_stock_of_the_account';
-+    case StockSet = 'oto_stock_set';
-+    case InventoryOrderCreate = 'oto_inventory_order_create';
-+    case PackingOrders = 'oto_packing_orders';
-+    case PackingStatus = 'oto_packing_status';
-+    case PickupBranches = 'oto_pickup_branches';
-+    case ExpectedPrices = 'oto_expected_prices';
- 
-     public function method(): string
-     {
-         return match ($this) {
-             self::Health, self::AccountInfo, self::Orders, self::OrderDetails, self::PickupLocations, self::Brands, self::DeliveryOptions,
--            self::Label, self::CreditTransactions, self::ShipmentTransactions, self::CodTransactions => 'GET',
-+            self::Label, self::CreditTransactions, self::ShipmentTransactions, self::CodTransactions, self::StockOfAPlace, self::StockOfTheAccount => 'GET',
-             default => 'POST',
-         };
-     }
-@@ -87,6 +98,17 @@ enum OtoOperation: string
-             self::CreditTransactions => 'creditTransactions',
-             self::ShipmentTransactions => 'shipmentTransactions',
-             self::CodTransactions => 'codTransactions',
-+            self::ProductList => 'productList',
-+            self::ProductCreate => 'createProduct',
-+            self::BoxCreate => 'addBox',
-+            self::StockOfAPlace => 'checkInventoryStock',
-+            self::StockOfTheAccount => 'checkGlobalStock',
-+            self::StockSet => 'updateStockQuantity',
-+            self::InventoryOrderCreate => 'createInventoryOrder',
-+            self::PackingOrders => 'getPackingOrders',
-+            self::PackingStatus => 'updatePackingStatus',
-+            self::PickupBranches => 'availableStoresForPickup',
-+            self::ExpectedPrices => 'getShippingPriceTransactionsList',
-         };
-     }
- 
-@@ -106,6 +128,10 @@ enum OtoOperation: string
-             self::OrderStatus, self::OrderHistory => OtoSwitch::Tracking,
-             self::CreateReturn, self::ReturnDetails => OtoSwitch::Returning,
-             self::CreditTransactions, self::ShipmentTransactions, self::CodTransactions => OtoSwitch::Collecting,
-+            self::ProductList => OtoSwitch::Reading,
-+            self::ProductCreate, self::BoxCreate, self::StockSet, self::InventoryOrderCreate, self::PackingStatus => OtoSwitch::StockWriting,
-+            self::StockOfAPlace, self::StockOfTheAccount, self::PackingOrders, self::PickupBranches => OtoSwitch::Storage,
-+            self::ExpectedPrices => OtoSwitch::Collecting,
-             self::Orders, self::PickupLocations, self::Brands, self::Carriers, self::CarrierBranches => OtoSwitch::Reading,
-         };
-     }
-@@ -113,7 +139,8 @@ enum OtoOperation: string
-     public function plan(): OtoPlan
-     {
-         return match ($this) {
--            self::FeesOfOwnContracts, self::DeliveryOptions, self::Coverage, self::Timeslots, self::Brands => OtoPlan::Starter,
-+            self::FeesOfOwnContracts, self::DeliveryOptions, self::Coverage, self::Timeslots, self::Brands,
-+            self::StockOfAPlace, self::StockOfTheAccount, self::StockSet, self::InventoryOrderCreate, self::PackingOrders, self::PackingStatus, self::PickupBranches, self::ExpectedPrices => OtoPlan::Starter,
-             default => OtoPlan::Free,
-         };
-     }
-@@ -121,6 +148,6 @@ enum OtoOperation: string
-     /** Whether what OTO answers here is a list, so that "nothing came" is not "it does not exist". */
-     public function isAQuestion(): bool
-     {
--        return !in_array($this, [self::CreateOrder, self::UpdateOrder, self::CancelOrder, self::CreateShipment, self::CancelShipment, self::CreateReturn], true);
-+        return !in_array($this, [self::CreateOrder, self::UpdateOrder, self::CancelOrder, self::CreateShipment, self::CancelShipment, self::CreateReturn, self::ProductCreate, self::BoxCreate, self::StockSet, self::InventoryOrderCreate, self::PackingStatus], true);
-     }
- }
-diff --git a/app/Services/Fulfillment/Support/ExternalOperations.php b/app/Services/Fulfillment/Support/ExternalOperations.php
-index 993636e7..e1d4aa15 100644
---- a/app/Services/Fulfillment/Support/ExternalOperations.php
-+++ b/app/Services/Fulfillment/Support/ExternalOperations.php
-@@ -80,6 +80,17 @@ final class ExternalOperations
-         'oto_cancel_order' => [self::WRITE, ['POST']],
-         'oto_create_shipment' => [self::WRITE, ['POST']],
-         'oto_cancel_shipment' => [self::WRITE, ['POST']],
-+        'oto_product_list' => [self::READ, ['POST']],
-+        'oto_product_create' => [self::WRITE, ['POST']],
-+        'oto_box_create' => [self::WRITE, ['POST']],
-+        'oto_stock_of_a_place' => [self::READ, ['GET']],
-+        'oto_stock_of_the_account' => [self::READ, ['GET']],
-+        'oto_stock_set' => [self::WRITE, ['POST']],
-+        'oto_inventory_order_create' => [self::WRITE, ['POST']],
-+        'oto_packing_orders' => [self::READ, ['POST']],
-+        'oto_packing_status' => [self::WRITE, ['POST']],
-+        'oto_pickup_branches' => [self::READ, ['POST']],
-+        'oto_expected_prices' => [self::READ, ['POST']],
-         'oto_create_return' => [self::WRITE, ['POST']],
-     ];
- 
 diff --git a/tests/Feature/Fulfillment/Oto/OtoAccountsAndTokensTest.php b/tests/Feature/Fulfillment/Oto/OtoAccountsAndTokensTest.php
-index 5a69c7dd..2c728eae 100644
+index 52a3fbd2..6b86e1e2 100644
 --- a/tests/Feature/Fulfillment/Oto/OtoAccountsAndTokensTest.php
 +++ b/tests/Feature/Fulfillment/Oto/OtoAccountsAndTokensTest.php
-@@ -70,7 +70,8 @@ class OtoAccountsAndTokensTest extends OtoTestCase
+@@ -120,7 +120,7 @@ class OtoAccountsAndTokensTest extends OtoTestCase
+         config(['fulfillment.external_writes_enabled' => false]);
+         $account = $this->handle($this->otoAccount(open: OtoSwitch::cases()));
+         $writes = array_filter(OtoOperation::cases(), static fn (OtoOperation $operation): bool => ExternalOperations::isWrite(operation: $operation->value, method: $operation->method()));
+-        $this->assertCount(6, $writes);
++        $this->assertCount(11, $writes);
  
-     public function test_each_operation_is_named_for_what_it_does_and_a_post_that_reads_is_a_read(): void
-     {
--        $writes = [OtoOperation::CreateOrder, OtoOperation::UpdateOrder, OtoOperation::CancelOrder, OtoOperation::CreateShipment, OtoOperation::CancelShipment, OtoOperation::CreateReturn];
-+        $writes = [OtoOperation::CreateOrder, OtoOperation::UpdateOrder, OtoOperation::CancelOrder, OtoOperation::CreateShipment, OtoOperation::CancelShipment, OtoOperation::CreateReturn,
-+            OtoOperation::ProductCreate, OtoOperation::BoxCreate, OtoOperation::StockSet, OtoOperation::InventoryOrderCreate, OtoOperation::PackingStatus];
-         foreach (OtoOperation::cases() as $operation) {
-             $this->assertSame(
-                 in_array($operation, $writes, true),
+         $refused = 0;
+         foreach ($writes as $operation) {
+@@ -131,7 +131,7 @@ class OtoAccountsAndTokensTest extends OtoTestCase
+             }
+         }
+ 
+-        $this->assertSame(6, $refused);
++        $this->assertSame(11, $refused);
+         $this->assertSame([], array_filter($this->oto->calls, static fn (array $call): bool => !str_contains(json_encode($call), 'refreshToken')));
+     }
+ 
 diff --git a/tests/Feature/Fulfillment/Oto/TheDeskSpeaksThroughTheClientTest.php b/tests/Feature/Fulfillment/Oto/TheDeskSpeaksThroughTheClientTest.php
 new file mode 100644
 index 00000000..2ca4fb4f

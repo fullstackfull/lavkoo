@@ -140,7 +140,7 @@ index 468552e4..1b72e085 100644
      public function test_the_two_registries_name_every_controller_of_the_slice(): void
      {
 -        $this->assertCount(22, StaffIntegrationRoutes::controllers());
-+        $this->assertCount(26, StaffIntegrationRoutes::controllers());
++        $this->assertCount(28, StaffIntegrationRoutes::controllers());
          $this->assertCount(5, StaffCostRoutes::controllers());
      }
  }
