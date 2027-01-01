@@ -82,7 +82,7 @@ class MtnCashCodeController extends Controller
 
         return response()->json(array_filter([
             'status' => $isGood,
-            'message' => translate($step->isDone && !$isGood ? 'we_are_checking_your_payment_do_not_pay_again' : $step->words),
+            'message' => $step->isDone && !$isGood ? translate('we_are_checking_your_payment_do_not_pay_again') : $step->sentence(),
             'redirect_url' => $isPaid ? ($attempt->kept[MtnCashConnector::KEPT_RETURN] ?? null) : null,
         ], static fn (mixed $value): bool => $value !== null), $isGood ? 200 : 422);
     }

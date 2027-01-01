@@ -12,7 +12,7 @@ Route::group([
     'prefix' => 'payment/mtn-cash-code/{payment}',
     'as' => 'mtn-cash.code',
     'controller' => MtnCashCodeController::class,
-    'middleware' => ['throttle:public-payment-endpoints', EnsureGatewayTakesThisPayment::class],
+    'middleware' => ['storefront', 'storefront.session', 'throttle:public-payment-endpoints', EnsureGatewayTakesThisPayment::class],
 ], function () {
     Route::get('/', 'show')->whereUuid('payment');
     Route::post('send', 'send')->name('.send')->whereUuid('payment')->middleware('throttle:5,1');

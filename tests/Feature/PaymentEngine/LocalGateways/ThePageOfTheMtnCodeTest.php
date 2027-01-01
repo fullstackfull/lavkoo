@@ -74,7 +74,7 @@ class ThePageOfTheMtnCodeTest extends TestCase
         $this->get($this->address())->assertOk()->assertSee('mtn-cash-code\/' . $this->payment . '\/send', false);
         $this->postJson($this->address('/send'), ['phone' => '123'])->assertStatus(422)->assertJson(['status' => false]);
         $this->postJson($this->address('/send'), ['phone' => '0944123456'])->assertOk()->assertJson(['status' => true])->assertJsonMissingPath('redirect_url');
-        $this->postJson($this->address('/confirm'), ['otp' => '000000'])->assertStatus(422)->assertJson(['status' => false]);
+        $this->postJson($this->address('/confirm'), ['otp' => '000000'])->assertStatus(422)->assertJson(['status' => false, 'message' => 'The code is not right. Try again.']);
         $this->postJson($this->address('/confirm'), ['otp' => SimulatedMtnCash::CODE])->assertOk()->assertJson(['status' => true, 'redirect_url' => 'https://shop.example/back']);
 
         $this->assertSame(PaymentState::COLLECTED, $engine->attempt->state);
