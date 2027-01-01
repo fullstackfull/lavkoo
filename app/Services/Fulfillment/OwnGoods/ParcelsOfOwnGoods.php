@@ -75,7 +75,7 @@ class ParcelsOfOwnGoods
 
         $lines = $plan->replaces === null ? $this->units->linesOf($plan->order) : $this->linesOfWhatIsReplaced($plan->order, $plan->replaces);
         $units = self::unitsOf($plan, $lines);
-        $money = $this->money->ofPlan($plan->order, $lines, $units, $plan->account);
+        $money = $this->money->ofPlan($plan->order, $lines, $units, $plan->account, $plan->decision->service);
         $money = $plan->replaces === null ? $money : $this->money->withoutCash($money);
         if ($money->blockedReason !== null) {
             throw new NotDone(translate($money->blockedReason));
@@ -141,14 +141,33 @@ class ParcelsOfOwnGoods
         });
     }
 
+    /**
+     * Somebody said what the company should know of a parcel that waits: the decision, the units and the money stay as they are.
+     *
+     * @param array<string, mixed> $wishes by the names the planner of the company gives
+     *
+     * @throws NotDone where the company does not take it so, or may have the parcel already
+     */
+    public function wish(CarrierParcel $parcel, array $wishes): void
+    {
+        $facts = $this->factsAnew($parcel, new FrozenDecision(role: $parcel->role, service: $parcel->service, price: $parcel->price, priceCurrency: $parcel->price_currency), $wishes);
+        DB::transaction(static function () use ($parcel, $facts): void {
+            $shipment = ProviderFulfillment::whereKey($parcel->provider_fulfillment_id)->lockForUpdate()->firstOrFail();
+            if ($facts === null || !$parcel->refresh()->mayStillChange()) {
+                throw new NotDone(translate('a_booked_parcel_keeps_its_decision'));
+            }
+            self::factsFrom($parcel->provider)->keep($shipment, $facts);
+        });
+    }
+
     /** A company that brings the shop's own goods, and whose parcels are kept in the book all such companies share. */
     public static function isFor(string $provider): bool
     {
         return config("fulfillment.providers.{$provider}.money_of_own_goods") === MoneyOfOwnGoods::class && config("carrier_desks.{$provider}.parcels") === null;
     }
 
-    /** The company is asked once more, for the address of now: its word for the city is another one. */
-    private function factsAnew(CarrierParcel $parcel, FrozenDecision $decision): ?FactsOfAParcel
+    /** The company is asked once more, for the address of now: its word for the city is another one. @param array<string, mixed> $wishes */
+    private function factsAnew(CarrierParcel $parcel, FrozenDecision $decision, array $wishes = []): ?FactsOfAParcel
     {
         $keeper = self::factsFrom($parcel->provider);
         if ($keeper === null || !$parcel->mayStillChange()) {
@@ -158,7 +177,7 @@ class ParcelsOfOwnGoods
         $account = $this->desks->account($parcel->provider, $parcel->account_key);
         $plan = new ParcelPlan(
             order: $order, account: $account, decision: $decision, units: $parcel->units->pluck('quantity', 'order_detail_id')->all(),
-            leavesFrom: $parcel->leaves_from, replaces: $parcel->replaces_fulfillment_id, madeBy: $parcel->made_by, box: $keeper->boxOf($parcel->fulfillment),
+            leavesFrom: $parcel->leaves_from, replaces: $parcel->replaces_fulfillment_id, madeBy: $parcel->made_by, box: $keeper->boxOf($parcel->fulfillment)->wishing($wishes),
         );
 
         return $keeper->factsOf($plan, $this->units->linesOf($order), $plan->units, $this->money->moneyOf($order, $parcel->fulfillment, $account));

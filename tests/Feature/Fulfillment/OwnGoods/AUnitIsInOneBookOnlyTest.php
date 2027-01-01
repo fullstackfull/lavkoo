@@ -58,7 +58,7 @@ class AUnitIsInOneBookOnlyTest extends OwnGoodsTestCase
 
     private function heldByAramex(Order $order, int $product, float $worth, float $cash): ProviderFulfillment
     {
-        $account = $this->aramexAccount(open: self::everythingOfAramex(), settings: ['cod_verified' => true], roads: ['SA:SA'])->config;
+        $account = $this->aramexAccount(open: self::everythingOfAramex(), roads: ['SA:SA'])->config;
         $shipment = app(FulfillmentRouter::class)->parcelOfOwnGoods($order, $account->provider, $account, 'made up', null);
         $shipment->forceFill(['status' => FulfillmentStatus::Submitted, 'cod_amount' => $cash, 'total_amount' => $worth])->save();
         DB::table('carrier_parcels')->insert([

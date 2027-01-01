@@ -25,10 +25,13 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\Fulfillment\ProvesCash;
 
 /** One order with goods of several accounts of a supplier, and of several of its services: who goes with whom, for what cash, and over which road. */
 class GoodsOfSeveralAccountsTest extends M5aznAccountsTestCase
 {
+    use ProvesCash;
+
     private const ORDER = 700;
 
     private int $products = 0;
@@ -68,10 +71,10 @@ class GoodsOfSeveralAccountsTest extends M5aznAccountsTestCase
         $this->assertSame([HoldReason::MIXED_COD_BLOCKED, HoldReason::MIXED_COD_BLOCKED], $this->parcels()->pluck('hold_reason')->all());
 
         config(['fulfillment.cod.allow_mixed' => true]);
-        CarrierAccountBook::of('m5azn')->save(id: $first->id, settings: ['cod_verified' => true]);
+        $this->provesCash('m5azn', $first->id);
         $this->assertFalse(app(FulfillmentRouter::class)->reevaluateHold($this->parcels()[0]->id), 'one of the two is not enough');
 
-        CarrierAccountBook::of('m5azn')->save(id: $second->id, settings: ['cod_verified' => true]);
+        $this->provesCash('m5azn', $second->id);
         foreach ($this->parcels() as $parcel) {
             $this->assertTrue(app(FulfillmentRouter::class)->reevaluateHold($parcel->id));
         }
@@ -84,6 +87,7 @@ class GoodsOfSeveralAccountsTest extends M5aznAccountsTestCase
         $account = $this->account('first');
         $this->mayDo()->writeRoad($this->named($account), 'SA', 'SA', ['cash_terms_say' => true, 'cash_is_proved' => true, 'cash_proof' => 'made-up contract']);
         $this->mayDo()->chooseCash($this->named($account), 'SA', 'SA', isOpen: true);
+        $this->provesCash('m5azn', $account->id);
         $this->order(cash: true);
         $this->line($account, 'local', 50);
         $ask = static fn (): ?string => app(PaymentMethodsOnTheRoute::class)->refusalForOrder(self::ORDER, 'cash_on_delivery');

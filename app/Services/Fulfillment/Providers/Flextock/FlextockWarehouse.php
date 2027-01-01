@@ -12,6 +12,7 @@ use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Providers\Entrusted\CompanyAnswer;
 use App\Services\Fulfillment\Providers\Entrusted\CompanyDesk;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedAddress;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedPlanner;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedRefusal;
 use App\Services\Fulfillment\Providers\Entrusted\KeepsGoods;
 use App\Services\Fulfillment\Providers\Entrusted\ParcelFacts;
@@ -59,6 +60,11 @@ class FlextockWarehouse implements CompanyDesk, KeepsGoods, PrintsLabels, ReadsM
             $by === self::BY_THE_SHOP && ($parcel->own_courier_code === null || preg_match('/^[A-Za-z0-9]+$/', (string) $parcel->own_waybill) !== 1) => 'flextock_needs_the_waybill_of_the_shop',
             default => null,
         };
+    }
+
+    public function wishesOf(ProviderConfig $account): array
+    {
+        return [...($account->string('delivery_by') === self::BY_THE_SHOP ? [EntrustedPlanner::OWN_COURIER, EntrustedPlanner::OWN_WAYBILL] : []), EntrustedPlanner::MAY_BE_OPENED, EntrustedPlanner::NOTE];
     }
 
     public function bodyOf(ProviderFulfillment $shipment, EntrustedParcel $parcel, Order $order, ProviderConfig $account): array

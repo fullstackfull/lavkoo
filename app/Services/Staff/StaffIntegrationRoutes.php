@@ -33,6 +33,7 @@ use App\Http\Controllers\Admin\Fulfillment\WhoShips\SuppliedGoodsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WarehousesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
+use App\Http\Controllers\Admin\Fulfillment\WishesOfAParcelController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountOperationsController;
@@ -298,6 +299,10 @@ final class StaffIntegrationRoutes
             'turn' => ['unavailable'],
             'goBack' => ['unavailable'],
             'choices' => ['unavailable'],
+        ],
+        WishesOfAParcelController::class => [
+            'write' => ['fulfillment.route:id'],
+            'make' => ['order.route:order'],
         ],
         ParcelsOfAnOrderController::class => [
             'show' => ['order.route:order'],

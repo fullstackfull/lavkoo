@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\ProviderFulfillmentItem;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Data\CollectionPlan;
+use App\Services\Fulfillment\Decision\Accounts\VerifiedForCash;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use App\Services\Storefront\StorefrontCatalog;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  *
  *   One collector  → that collector collects everything the customer still owes.
  *   Several        → HELD, unless mixed COD is enabled in the environment AND every provider involved is
- *                    marked `cod_verified` AND no in-house delivery shares the order. Then the amount is
+ *                    verified for cash AND no in-house delivery shares the order. Then the amount is
  *                    split pro rata by shipped value, summing exactly to what is owed.
  *
  * The in-house flow books the WHOLE `order_amount` as the delivery man's cash in hand, so an order that
@@ -35,6 +36,7 @@ class CodPolicy
         private readonly ProviderConnectionManager $connections,
         private readonly ShipmentAccounts $accounts,
         private readonly ProviderRegistry $registry,
+        private readonly VerifiedForCash $verified,
     ) {
     }
 
@@ -148,7 +150,7 @@ class CodPolicy
             return false;
         }
 
-        return $account->bool('cod_verified');
+        return $this->verified->isVerified($account);
     }
 
     /** Two accounts of one company are two parties that collect, each paid out by itself. @param Collection<int, ProviderFulfillmentItem> $lines */

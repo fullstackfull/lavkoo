@@ -33,6 +33,7 @@ use App\Http\Controllers\Admin\Fulfillment\WhoShips\SuppliedGoodsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WarehousesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
+use App\Http\Controllers\Admin\Fulfillment\WishesOfAParcelController;
 use App\Http\Middleware\EnsureFulfillmentMigrated;
 use App\Http\Middleware\EnsureLogisticsRight;
 use App\Http\Middleware\OnlyWhileThePlacesAreWorkedWith;
@@ -70,6 +71,8 @@ Route::group([
     Route::post('fulfillments/{id}/steps', [ParcelStepsController::class, 'ask'])->whereNumber('id')->middleware(['throttle:20,1,parcel-steps', 'admin_step_up', 'second_approver:stock_release'])->name('steps.ask');
     Route::post('fulfillments/{id}/steps/{step}/settle', [ParcelStepsController::class, 'settle'])->whereNumber(['id', 'step'])->middleware('admin_step_up')->name('steps.settle');
     Route::post('fulfillments/{id}/steps/{step}/look', [ParcelStepsController::class, 'look'])->whereNumber(['id', 'step'])->name('steps.look');
+    // What the company should know of a parcel that waits. Nobody is asked by it.
+    Route::post('fulfillments/{id}/wishes', [WishesOfAParcelController::class, 'write'])->whereNumber('id')->middleware(EnsureLogisticsRight::for(LogisticsRight::Book))->name('fulfillments.wishes');
     // Where the units of a product are, and how far each count is trusted. Nothing here calls anybody.
     Route::get('where-goods-stand', [WhereGoodsStandController::class, 'index'])->name('where-goods-stand');
     Route::post('where-goods-stand/{location}', [WhereGoodsStandController::class, 'save'])->whereNumber('location')->name('where-goods-stand.save');
@@ -128,6 +131,7 @@ Route::group([
         Route::get('orders/{order}', [ParcelsOfAnOrderController::class, 'show'])->whereNumber('order')->name('orders');
         Route::post('orders/{order}', [ParcelsOfAnOrderController::class, 'choose'])->whereNumber('order')->middleware(EnsureLogisticsRight::for(LogisticsRight::Book))->name('orders.choose');
         Route::post('orders/{order}/ask', [ParcelsOfAnOrderController::class, 'ask'])->whereNumber('order')->middleware(EnsureLogisticsRight::for(LogisticsRight::Book))->name('orders.ask');
+        Route::post('orders/{order}/make', [WishesOfAParcelController::class, 'make'])->whereNumber('order')->middleware(EnsureLogisticsRight::for(LogisticsRight::Book))->name('orders.make');
         Route::group(['prefix' => '{carrier}/{account}', 'where' => ['carrier' => '[a-z0-9_]+', 'account' => '[0-9]+']], function () use ($accounts, $switches) {
             $books = EnsureLogisticsRight::for(LogisticsRight::Book);
             Route::get('/', [AccountController::class, 'show'])->name('account');

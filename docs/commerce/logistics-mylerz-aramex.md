@@ -89,7 +89,7 @@ Where somebody else packs (`packed_by_another`), a waybill of ours is made only 
 
 Kept in the book of accounts (`CarrierAccountBook::of('aramex')`). Country of the account, trial or real, contract, roles, operations and roads are columns there. In `settings`, and never guessed:
 
-`account_number`, `account_entity`, `test_address`, `product_group`, `product_type`, `return_product_type`, `payment_type`, `payment_options`, `cash_service_code`, `weight_unit`, `length_unit`, `volume_unit`, `volumetric_divisor`, `contact_type`, `label_report_id`, `label_report_type`, `pickup_package_type`, `service_mode`, `status_map`, `number_way`, `price_minutes`, `reference_prefix`, `pickup_places`, `cod_supported`, `cod_verified`.
+`account_number`, `account_entity`, `test_address`, `product_group`, `product_type`, `return_product_type`, `payment_type`, `payment_options`, `cash_service_code`, `weight_unit`, `length_unit`, `volume_unit`, `volumetric_divisor`, `contact_type`, `label_report_id`, `label_report_type`, `pickup_package_type`, `service_mode`, `status_map`, `number_way`, `price_minutes`, `reference_prefix`, `pickup_places`, `cod_supported`. Whether its cash is verified is the proved role "cash at the door", and no setting.
 
 Two shops on one account at Aramex each need their own `reference_prefix`.
 

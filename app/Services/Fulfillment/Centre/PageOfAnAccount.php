@@ -20,17 +20,20 @@ use App\Services\Fulfillment\Decision\Accounts\DecisionRecords;
 use App\Services\Fulfillment\Decision\Accounts\StandingOfAnAccount;
 use App\Services\Fulfillment\Decision\Data\DocumentedRoad;
 use App\Services\Fulfillment\Decision\Data\DocumentedRole;
+use App\Services\Fulfillment\Report\StorageOfAMonth;
+use App\Services\Fulfillment\Report\StorageOfAnAccount;
 use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use App\Services\OperationalCosts\Calculation\ServiceCostCalculator;
 use App\Services\OperationalCosts\Data\ServiceContext;
 use App\Services\Settings\TablesOfTheShop;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
 /** What the three pages of one account show. It reads what is kept here and asks no company. */
 final readonly class PageOfAnAccount
 {
-    public function __construct(private CompaniesOfTheShop $companies, private LogisticsRights $rights, private ServiceCostCalculator $prices, private TablesOfTheShop $tables)
+    public function __construct(private CompaniesOfTheShop $companies, private LogisticsRights $rights, private ServiceCostCalculator $prices, private TablesOfTheShop $tables, private StorageOfAnAccount $storage)
     {
     }
 
@@ -70,7 +73,19 @@ final readonly class PageOfAnAccount
                 : collect(),
             'readings' => $this->readingsOf($standing),
             'history' => HistoryOfAnAccount::of($standing->account),
-        ] + $this->pricesOf($standing);
+        ] + $this->pricesOf($standing) + ['storage' => $this->storageOf($standing)];
+    }
+
+    /** @return Collection<int, array{month: CarbonInterface, storage: StorageOfAMonth}>|null the storage billed in this month and the one before; null for who may not read costs */
+    private function storageOf(StandingOfAnAccount $standing): ?Collection
+    {
+        if (!$this->rights->mayReadCosts(country: $standing->row->storefront_country) || !$this->tables->has('carrier_money_lines')) {
+            return null;
+        }
+
+        return collect([now()->startOfMonth(), now()->startOfMonth()->subMonth()])
+            ->map(fn (CarbonInterface $month): array => ['month' => $month, 'storage' => $this->storage->in($standing->account->provider, (string) $standing->account->id, $month)])
+            ->filter(static fn (array $one): bool => $one['storage']->billed !== [])->values();
     }
 
     /** @return array{mayReadCosts: bool, prices: OperationalCostContract|null, codeOfThePrices: string} the contract its parcels are priced by today: its own, or the one of its company */

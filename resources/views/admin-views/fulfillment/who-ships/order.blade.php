@@ -47,6 +47,16 @@
                         </x-k.field>
                         <x-k.button variant="primary" type="submit">{{ translate('save') }}</x-k.button>
                     </form>
+                    @if ($one['takes'] !== [])
+                        <details @if ($errors->hasAny($one['takes'])) open @endif><summary>{{ translate('make_its_shipment_and_tell_the_company_about_it') }}</summary>
+                            <form method="POST" action="{{ route('admin.fulfillment-providers.who-ships.orders.make', $order) }}">
+                                @csrf
+                                <input type="hidden" name="parcel" value="{{ $one['parcel'] }}">
+                                <p class="k-note">{{ translate('it_waits_until_it_is_released') }}</p>
+                                <div class="k-fields">@include('admin-views.fulfillment.partials._wishes', ['said' => array_fill_keys($one['takes'], null), 'id' => 'k-wish-' . $loop->iteration])</div>
+                                <x-k.button variant="secondary" type="submit">{{ translate('make_the_shipment') }}</x-k.button>
+                            </form></details>
+                    @endif
                 @endif
                 @if ($money = $prices->get($one['parcel']))@include('admin-views.fulfillment.who-ships._three-prices', ['money' => $money])@endif
                 @if ($answer->leftOut !== [])

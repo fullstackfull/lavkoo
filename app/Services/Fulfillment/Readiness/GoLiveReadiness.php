@@ -10,6 +10,7 @@ use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentEvent;
 use App\Models\ProviderProductMapping;
 use App\Models\ProviderSyncState;
+use App\Services\Fulfillment\Decision\Accounts\VerifiedForCash;
 use App\Services\Fulfillment\Data\CapabilityState;
 use App\Services\Fulfillment\FieldMapDefinitions;
 use App\Services\Fulfillment\FieldMapStore;
@@ -256,7 +257,7 @@ class GoLiveReadiness
 
     private function cashOnDelivery(ProviderConfig $config): GoLiveItem
     {
-        $settled = !$config->bool('cod_supported', true) || $config->bool('cod_verified');
+        $settled = !$config->bool('cod_supported', true) || app(VerifiedForCash::class)->isVerified($config);
 
         return $this->item('cod_settlement', $settled, $settled ? '' : translate('the_cash_on_delivery_settlement_is_not_verified'), advisory: true);
     }

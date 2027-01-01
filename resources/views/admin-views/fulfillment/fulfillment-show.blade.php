@@ -11,6 +11,9 @@
         $action = static fn (string $name): string => route('admin.fulfillment-providers.fulfillments.action', ['id' => $fulfillment->id, 'action' => $name]);
         $country = $fulfillment->accountCountry();
         $carrier = config('fulfillment.providers.' . $fulfillment->provider . '.label', $fulfillment->provider);
+        // An account that stood before shows its charge to everybody who opens this page, as it always did.
+        $mayReadTheCharge = $fulfillment->accountId() < \App\Models\CarrierAccount::FIRST_NUMBER
+            || app(\App\Services\Fulfillment\Centre\LogisticsRights::class)->mayReadCosts(country: $fulfillment->order?->storefront_country);
         $signs = ['created_at' => 'plus', 'submitted_at' => 'send', 'shipped_at' => 'truck', 'delivered_at' => 'check', 'cancelled_at' => 'close', 'returned_at' => 'undo', 'failed_at' => 'alert'];
     @endphp
     <x-k.area name="supply" script />
@@ -136,7 +139,7 @@
                         @if ($fulfillment->warehouse_status)<div><dt>{{ translate('warehouse_status') }}</dt><dd>{{ $fulfillment->warehouse_status }} <small>({{ translate('warehouse_status_display_only') }})</small></dd></div>@endif
                         <div><dt>{{ translate('payment') }}</dt><dd>{{ translate('payment_mode_' . $fulfillment->payment_mode->value) }}
                             @if ($fulfillment->payment_mode === \App\Enums\Fulfillment\PaymentMode::CashOnDelivery)<br>{{ translate('cash_to_collect') }}: <strong class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->cod_amount, decimals: $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</strong>@endif</dd></div>
-                        @if ($fulfillment->provider_cost !== null)<div><dt>{{ translate('provider_charge') }}</dt><dd class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->provider_cost, decimals: $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</dd></div>@endif
+                        @if ($fulfillment->provider_cost !== null && $mayReadTheCharge)<div><dt>{{ translate('provider_charge') }}</dt><dd class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->provider_cost, decimals: $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</dd></div>@endif
                         <div><dt>{{ translate('attempts') }}</dt><dd class="k-num">{{ $fulfillment->attempts }}@if ($fulfillment->reconcile_attempts)<br>{{ translate('reconcile_attempts') }}: {{ $fulfillment->reconcile_attempts }}@endif</dd></div>
                     </dl>
                 </section>

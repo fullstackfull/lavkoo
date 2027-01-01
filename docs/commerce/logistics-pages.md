@@ -90,17 +90,24 @@ What stood before keeps its own rule (`3rd_party_setup`) until the owner turns o
 | A condition the shop does not record (`RuleFact::isRecorded()`) is shown, says so and cannot be picked; areas, groups of customers and kinds of goods are chosen from a list | built |
 | A price of a company on the page of an account | not built: no part keeps one yet |
 | Aramex and Mylerz: the places their parcels leave from with their hours, and the codes of Aramex's contract; the page of a parcel names the hours that are missing | built |
-| Cash at the door on a new account: `cod_verified` is a setting of the account that no page writes. Whether the proof of the role should answer for it is RUNNING's to say | waits |
+| Cash at the door has one answer (`VerifiedForCash`): for Aramex, Mylerz, Bosta, Flextock, the branches of M5AZN and OTO it is the role "cash at the door", proved and given; a proof taken back closes it. Torod and the first account of M5AZN keep `cod_verified`. OTO's page shows the answer and no longer ticks it. For OTO it decides only where several collect one order's cash, as its tick did | built |
+| What a person tells Bosta or Flextock of a parcel before its booking: size, opening, a word for the courier, the shop's own courier and waybill. On the page of the parcel; on the page of its order where the company takes no parcel without it | built |
+| A parcel booked in the company's own panel, to be followed here (`EntrustedParcels::follow`), and the code Flextock gave an order (`learnCode`) | **no page yet** |
 | Aramex: its courier is asked for, looked for and called off; a price that went up waits there for a person | built |
 | «جرّب طلباً» for a return or an exchange, with the company that delivered it | built, over DECISION |
 | English and Arabic with long names, wide and phone: nothing is cut on the fifteen pages | looked at |
 | Order from several places, for each market: which warehouse sends, and how one delivery price is shared among the parcels; the reason of the warehouse is read on the page of the order | built, over DECISION |
 | Prices: the contract of an account, how a price is made in «جرّب طلباً», the three prices of each parcel of an order | built, over DECISION. Costs are read with `operational_costs` only, here and in the report |
 | The return of one parcel given to a company by hand (`WhoBringsItBack::choose()`) | **waits**: no part asks that service yet when goods come back, so a choice would be kept and never used |
-| Storage fees without a parcel, a choice for each account | **next**: waits for RUNNING |
+| Storage billed for no parcel: the choice is on the page of places (RUNNING); the page of an account shows this month and the last, and who bears it or why it stays one sum | built; an account that stood before has no such page, its storage is in the report |
 | A trial against a real company | not run: it needs an account of the owner |
 
 **First step for whoever goes on:** `app/Services/Fulfillment/Centre` for what the pages show, `app/Http/Controllers/Admin/Fulfillment/WhoShips` for what they take.
+
+## Questions for the owner
+
+- The page of a parcel shows what the carrier charged. For an account of a new company only who may read costs sees it. For Torod, the first account of M5AZN and OTO everybody who opens the page sees it, as before. Should the same right be asked there too?
+- An OTO account that had *settlement verified* ticked is closed for cash shared between several collectors until its role "cash at the door" is proved and given. The old tick is kept in its settings and read by nothing. Is the contract at hand to prove it?
 
 ## The way back
 
@@ -207,3 +214,5 @@ For the pages of Bosta and Flextock, Mylerz and the further accounts of M5AZN:
 - `StaffOrderInventory`: `FilesByHandController` and `CourierController`, `SCOPED`, slice 6: the same rule; each reads the parcels of that account only.
 - The document of the staff scopes lists `who-ships/{carrier}/{account}/kept`, `/kept/goods`, `/kept/goods/pair`, `/kept/goods/make`, `/goods` and `/goods/take/{item}` under the products.
 - `StaffSliceSixScreensTest` counts six controllers of `WhoShips` more, `NeedsController` the last; `WarehousesController` reads names of warehouses only and is `unavailable` to anybody who is restricted.
+- `StaffOrderInventory`: `WishesOfAParcelController`, `SCOPED`, slice 6: one parcel by its order. The document of the staff scopes lists `fulfillments/{id}/wishes` and `who-ships/orders/{order}/make` under the orders, and `StaffSliceSixScreensTest` counts one controller more.
+- `storefront-key-stored-readings.php`: `fulfillment-show.blade.php`, the market of the order, to ask who may read its costs; one reading more in `PageOfAnAccount` and in `_own-parcel.blade.php`.

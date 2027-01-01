@@ -221,7 +221,7 @@ abstract class EntrustedTestCase extends FulfillmentTestCase
     {
         $book = CarrierAccountBook::of($provider);
         $id = $book->open(name: 'Simulated account', branch: 'EG', environment: CarrierEnvironment::Live, facts: ['parcel_currency' => 'EGP', 'cash_currency' => 'EGP', 'settlement_currency' => 'EGP'])->id;
-        $book->save(id: $id, enabled: true, settings: $settings + ['cod_verified' => true, 'reads_files' => true], secrets: $secrets);
+        $book->save(id: $id, enabled: true, settings: $settings + ['reads_files' => true], secrets: $secrets);
         $this->serviceOpened($account = new OpenedAccount(provider: $provider, id: $id, service: $service), $open);
         app(CarrierDesks::class)->save($provider, (string) $id, array_fill_keys(CarrierDesk::SWITCHES_OF_RUNNING, true) + ['money_currency' => 'EGP'], by: 1);
 

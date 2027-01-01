@@ -65,7 +65,7 @@ class AramexAdapter implements ProvidesShippingLabel, ProviderAdapter, Reconcile
     public static function defaultSettings(): array
     {
         return [
-            'environment' => AramexAccount::TEST, 'dispatch_enabled' => false, 'auto_dispatch' => false, 'dry_run' => true, 'cod_supported' => false, 'cod_verified' => false,
+            'environment' => AramexAccount::TEST, 'dispatch_enabled' => false, 'auto_dispatch' => false, 'dry_run' => true, 'cod_supported' => false,
             'pickup_places' => [], 'status_map' => [], 'number_way' => AramexAccount::NUMBER_FIRST,
         ];
     }

@@ -77,7 +77,7 @@ abstract class OtoTestCase extends FulfillmentTestCase
         $account = $this->otoAccount(refreshToken: $refreshToken, open: OtoSwitch::cases(), facts: $facts + [
             'pickup_locations' => [['code' => 'RUH-1', 'name' => 'Main warehouse', 'city' => 'Riyadh', 'country' => 'SA', 'type' => 'warehouse']],
         ]);
-        $account = $this->accounts()->save(id: $account->id, settings: $settings + ['dry_run' => false, 'cod_verified' => true]);
+        $account = $this->accounts()->save(id: $account->id, settings: $settings + ['dry_run' => false]);
         $config = $this->accounts()->configOf($account);
         app(OtoPlaces::class)->read($config, 'SA');
         app(OtoPickupPlaces::class)->read($config);

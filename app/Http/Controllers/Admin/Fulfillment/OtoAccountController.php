@@ -90,7 +90,6 @@ class OtoAccountController extends Controller
             'dry_run' => ['nullable', 'boolean'],
             'auto_dispatch' => ['nullable', 'boolean'],
             'cod_supported' => ['nullable', 'boolean'],
-            'cod_verified' => ['nullable', 'boolean'],
             'dispatch_order_statuses' => ['nullable', 'array'],
             'dispatch_order_statuses.*' => ['in:pending,confirmed,processing'],
             'booking_way' => ['required', Rule::in([OtoParcel::TWO_STEPS, OtoParcel::WITH_THE_ORDER])],
@@ -109,7 +108,7 @@ class OtoAccountController extends Controller
             enabled: $ticked('enabled'),
             settings: [
                 'switches' => array_map(static fn (string $switch): bool => (bool) ($asked['switches'][$switch] ?? false), array_combine(OtoSwitch::values(), OtoSwitch::values())),
-                'dry_run' => $ticked('dry_run'), 'auto_dispatch' => $ticked('auto_dispatch'), 'cod_supported' => $ticked('cod_supported'), 'cod_verified' => $ticked('cod_verified'),
+                'dry_run' => $ticked('dry_run'), 'auto_dispatch' => $ticked('auto_dispatch'), 'cod_supported' => $ticked('cod_supported'),
                 'dispatch_order_statuses' => array_values($asked['dispatch_order_statuses'] ?? []), 'booking_way' => $asked['booking_way'], 'order_prefix' => (string) ($asked['order_prefix'] ?? ''),
                 'price_minutes' => (int) $asked['price_minutes'], 'volume_divisor' => (int) $asked['volume_divisor'], 'contracts' => array_values($asked['contracts']),
             ],

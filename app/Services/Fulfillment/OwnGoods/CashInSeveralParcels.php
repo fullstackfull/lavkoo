@@ -3,9 +3,11 @@
 namespace App\Services\Fulfillment\OwnGoods;
 
 use App\Enums\Fulfillment\HoldReason;
+use App\Models\CarrierParcel;
 use App\Models\CarrierParcelStep;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Decision\Accounts\VerifiedForCash;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Providers\Oto\OtoAccounts;
 use App\Services\Fulfillment\ShipmentAccounts;
@@ -18,12 +20,12 @@ use Illuminate\Support\Collection;
  */
 class CashInSeveralParcels
 {
-    public function __construct(private readonly UnitsOfAnOrder $units, private readonly ShipmentAccounts $accounts)
+    public function __construct(private readonly UnitsOfAnOrder $units, private readonly ShipmentAccounts $accounts, private readonly VerifiedForCash $verified)
     {
     }
 
-    /** @return string|null a reason of {@see HoldReason}, null where the cash may be collected so */
-    public function refusal(Order $order, ProviderConfig $account, float $cash, ?ProviderFulfillment $shipment = null, bool $leavesGoodsBehind = false): ?string
+    /** @param string|null $service of the parcel that is not made yet @return string|null a reason of {@see HoldReason}, null where the cash may be collected so */
+    public function refusal(Order $order, ProviderConfig $account, float $cash, ?ProviderFulfillment $shipment = null, bool $leavesGoodsBehind = false, ?string $service = null): ?string
     {
         if ($cash <= 0) {
             return null;
@@ -33,7 +35,7 @@ class CashInSeveralParcels
         if (($others->isEmpty() && !$leavesGoodsBehind) || $companies->all() === [OtoAccounts::CODE]) {
             return null;
         }
-        $isAllowed = $account->bool('cod_verified')
+        $isAllowed = $this->verified->isVerified($account, $shipment === null ? $service : self::serviceOf($shipment))
             && ($companies->count() === 1 || config('fulfillment.cod.allow_mixed', false))
             && $others->every($this->isVerified(...));
 
@@ -53,9 +55,14 @@ class CashInSeveralParcels
     {
         $carrier = $parcel->providerIdentity();
         try {
-            return $carrier !== null && $this->accounts->toSend(shipment: $parcel, provider: $carrier)->bool('cod_verified');
+            return $carrier !== null && $this->verified->isVerified($this->accounts->toSend(shipment: $parcel, provider: $carrier), self::serviceOf($parcel));
         } catch (ProviderUnavailableException) {
             return false;
         }
+    }
+
+    private static function serviceOf(ProviderFulfillment $parcel): ?string
+    {
+        return CarrierParcelSchema::ready() ? CarrierParcel::where('provider_fulfillment_id', $parcel->id)->value('service') : null;
     }
 }

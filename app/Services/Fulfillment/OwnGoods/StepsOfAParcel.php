@@ -277,7 +277,7 @@ class StepsOfAParcel
         }
         $order = Order::findOrFail($parcel->order_id);
         $lines = $this->units->linesOf($order);
-        $left = $this->money->ofPlan($order, $lines, $lines->pluck('left', 'id')->all(), $this->desks->account($parcel->provider, CarrierDesks::accountKeyOf($parcel)));
+        $left = $this->money->ofPlan($order, $lines, $lines->pluck('left', 'id')->all(), $this->desks->account($parcel->provider, CarrierDesks::accountKeyOf($parcel)), CarrierParcel::where('provider_fulfillment_id', $parcel->id)->value('service'));
         if ($left->blockedReason !== null) {
             throw new NotDone(translate($left->blockedReason));
         }

@@ -14,6 +14,9 @@ interface CompanyDesk
     /** What this service could not take of this parcel, as the key of a reason; null where nothing stands against it. Judged from what is kept here: nothing is sent. */
     public function refusal(ProviderFulfillment $shipment, EntrustedParcel $parcel, Order $order, ProviderConfig $account): ?string;
 
+    /** @return list<string> what a person may say of a parcel to this service, by the names of {@see EntrustedPlanner} */
+    public function wishesOf(ProviderConfig $account): array;
+
     /** @return array<string, mixed> */
     public function bodyOf(ProviderFulfillment $shipment, EntrustedParcel $parcel, Order $order, ProviderConfig $account): array;
 
