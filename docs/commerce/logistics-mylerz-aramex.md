@@ -23,6 +23,7 @@ Branch `claude/log-mylerz-aramex`, off `claude/commerce-base`. Migrations dated 
 
 **Done:** everything above that says built.
 **Next:** the answers of the two companies (below). The pages belong to "PAGES" and the rules of who ships to "DECISION"; neither calls these services yet, so they are reached by the release of a parcel, by the sweep and by tests.
+**Half done:** nothing is left open in the code. In the checks of draft #385 these stay red until a person decides: the lines at the end of this page, and the class of the five new tables. `docs/gcc/FEATURE_CLASSES.md` has to hold a row for them on the base branch, older than their code, and none was there when the work began.
 **First step for whoever goes on:** `tests/Support/Fulfillment/OpensDirectAccounts.php` opens an account the way the owner does; `AramexClient::ask()` is the one door to Aramex.
 
 ## What Aramex documents

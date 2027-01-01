@@ -66127,13 +66127,14 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4220 lines in 3 pull requests.
+4544 lines in 4 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
 | 291 | 60 | Search engines and easier reading: found pages, true addresses, a nightly map |
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
+| 385 | 324 | Aramex and Mylerz for Egypt: two carriers without a platform between, shut until opened |
 
 ## PR 220
 
@@ -70369,6 +70370,335 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `only_visitors_who_may_be_measured_are_counted` | لا يُحسب إلا الزوار الذين يجوز قياس زياراتهم. |
 | `resources/lang/sa/new-messages.php` | `each_visitor_is_counted_once_and_an_order_that_was_cancelled_or_came_back_is_left_out` | يُحسب كل زائر مرة واحدة، ولا يُحسب طلب أُلغي أو أُرجع. |
 | `resources/lang/sa/new-messages.php` | `a_product_belongs_to_the_part_it_was_taken_from_last_within_a_day` | يُنسب المنتج إلى آخر جزء أُخذ منه خلال يوم. |
+
+## PR 385
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `aramex_cancels_no_shipment_by_request` | أرامكس لا تتيح إلغاء الشحنة بطلب من هنا. تواصل معهم لإلغائها |
+| `resources/lang/ae/new-messages.php` | `aramex_cannot_be_asked_without_a_number` | لا يمكن سؤال أرامكس عن الشحنة بدون رقمها، فابحث عنها عندهم |
+| `resources/lang/ae/new-messages.php` | `aramex_gives_no_number` | أرامكس لم تعطِ رقمًا للشحنة |
+| `resources/lang/ae/new-messages.php` | `direct_account_answers` | الحساب يعمل ويرد |
+| `resources/lang/ae/new-messages.php` | `direct_account_changed_meanwhile` | تغيرت بيانات الحساب بعد تجهيز الشحنة، فجهّزها من جديد |
+| `resources/lang/ae/new-messages.php` | `direct_account_is_not_complete` | بيانات الحساب ناقصة |
+| `resources/lang/ae/new-messages.php` | `direct_carrier_does_not_answer` | شركة الشحن لا ترد الآن |
+| `resources/lang/ae/new-messages.php` | `direct_carrier_does_not_come_there` | شركة الشحن لا تصل إلى هذا العنوان |
+| `resources/lang/ae/new-messages.php` | `direct_carrier_gives_no_price` | شركة الشحن لم تعطِ سعرًا لهذه الشحنة |
+| `resources/lang/ae/new-messages.php` | `direct_carrier_refused` | رفضت شركة الشحن الطلب |
+| `resources/lang/ae/new-messages.php` | `direct_cash_is_closed` | الدفع عند الاستلام مغلق في هذا الحساب |
+| `resources/lang/ae/new-messages.php` | `direct_city_is_not_linked` | مدينة العنوان غير مربوطة بمدينة عند شركة الشحن |
+| `resources/lang/ae/new-messages.php` | `direct_customs_facts_are_missing` | اكتب قيمة البضاعة للجمارك |
+| `resources/lang/ae/new-messages.php` | `direct_file_cannot_be_read` | تعذرت قراءة الملف |
+| `resources/lang/ae/new-messages.php` | `direct_file_is_too_large` | الملف غير موجود أو كبير جدًا |
+| `resources/lang/ae/new-messages.php` | `direct_file_lacks_columns` | أعمدة ناقصة في الملف |
+| `resources/lang/ae/new-messages.php` | `direct_file_was_taken_already` | تم اعتماد هذا الملف من قبل |
+| `resources/lang/ae/new-messages.php` | `direct_no_cash_across_a_border` | لا يوجد دفع عند الاستلام في الشحن الدولي |
+| `resources/lang/ae/new-messages.php` | `direct_nothing_left_to_send` | لا توجد قطع متبقية للإرسال |
+| `resources/lang/ae/new-messages.php` | `direct_only_delivered_goods_come_back` | الإرجاع يكون للقطع التي تم تسليمها فقط |
+| `resources/lang/ae/new-messages.php` | `direct_order_changed_meanwhile` | تغير الطلب أثناء التجهيز، فأعد المحاولة |
+| `resources/lang/ae/new-messages.php` | `direct_order_is_not_ready_to_be_sent` | الطلب غير جاهز للإرسال |
+| `resources/lang/ae/new-messages.php` | `direct_price_changed` | ارتفع سعر الشحن، فوافق عليه قبل الإرسال |
+| `resources/lang/ae/new-messages.php` | `direct_refuses_a_finished_order` | هذا الطلب منتهٍ ولا يُرسل |
+| `resources/lang/ae/new-messages.php` | `direct_refuses_a_sale_at_the_till` | هذا بيع من الكاشير ولا يُشحن |
+| `resources/lang/ae/new-messages.php` | `direct_refuses_an_order_another_courier_holds` | الطلب مع مندوب أو شركة أخرى |
+| `resources/lang/ae/new-messages.php` | `direct_refuses_an_order_of_a_sales_channel` | هذا الطلب من منصة بيع وهي التي تشحنه |
+| `resources/lang/ae/new-messages.php` | `direct_these_hours_do_not_fit` | أوقات الاستلام غير صحيحة |
+| `resources/lang/ae/new-messages.php` | `direct_these_parcels_cannot_be_collected` | هذه الشحنات لا يمكن طلب مندوب لها معًا |
+| `resources/lang/ae/new-messages.php` | `direct_these_units_are_not_free` | هذه القطع موجودة في شحنة أخرى |
+| `resources/lang/ae/new-messages.php` | `direct_this_ability_is_closed` | هذه الخدمة مغلقة في الحساب |
+| `resources/lang/ae/new-messages.php` | `direct_this_number_belongs_to_another` | هذا الرقم لشحنة أخرى |
+| `resources/lang/ae/new-messages.php` | `direct_this_parcel_was_not_planned` | لم يتم تجهيز هذه الشحنة لشركة الشحن |
+| `resources/lang/ae/new-messages.php` | `direct_this_place_is_not_used` | مكان الاستلام هذا غير مستخدم |
+| `resources/lang/ae/new-messages.php` | `direct_this_place_makes_its_own_waybill` | هذا المكان يصدر بوليصته بنفسه ولا يقبل بوليصتنا |
+| `resources/lang/ae/new-messages.php` | `direct_this_road_is_closed` | الشحن بين هذين البلدين مغلق في الحساب |
+| `resources/lang/ae/new-messages.php` | `direct_this_visit_cannot_be_called_off` | لا يمكن إلغاء زيارة المندوب هذه |
+| `resources/lang/ae/new-messages.php` | `direct_this_was_asked_already` | تم إرسال هذا الطلب من قبل وننتظر الرد |
+| `resources/lang/ae/new-messages.php` | `direct_waits_for_the_booking_to_be_confirmed` | بانتظار التأكد من حجز الشحنة، ولن تُرسل مرة أخرى |
+| `resources/lang/ae/new-messages.php` | `direct_weight_is_not_known` | وزن المنتج غير معروف |
+| `resources/lang/ae/new-messages.php` | `mylerz_is_not_connected` | مايلرز غير مربوطة، والعمل معها يدوي بالملفات |
+| `resources/lang/ae/new-messages.php` | `mylerz_returns_wait_for_the_contract` | الإرجاع مع مايلرز ينتظر الاتفاق معهم |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_contract` | عقد للتاجر في مصر والخدمات المتفق عليها |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_test_address` | عنوان بيئة تجريبية وحساب تجريبي |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_way_of_calling` | مستند الربط وعنوان كل طلب |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_sign_in` | طريقة الدخول ومدة صلاحيتها |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_fields_of_a_parcel` | بيانات الشحنة المطلوبة وحدودها |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_own_reference` | البحث عن الشحنة برقمنا ومنع التكرار |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_errors` | قائمة الأخطاء ومعنى كل خطأ |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_events` | قائمة حالات الشحنة ومعنى كل حالة |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_proof_of_events` | كيف تصل إشعاراتهم وكيف نتأكد أنها منهم |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_cities` | قائمة المحافظات والمدن والمناطق بأرقامها |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_services` | أنواع الخدمة ورمز كل خدمة |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_labels` | شكل البوليصة وطريقة طباعتها |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_pickup` | طلب المندوب ومواعيده وإلغاؤه |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_cancelling` | إلغاء الشحنة وحتى أي مرحلة |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_returns` | الإرجاع والاستبدال والتسليم الجزئي |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_prices` | الأسعار والضريبة والوزن الحجمي |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_limits` | عدد الطلبات المسموح في الدقيقة |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_statement_of_collection` | كشف التحصيل: أعمدته ومواعيده ورسومه |
+| `resources/lang/ae/new-messages.php` | `mylerz_ask_file_template` | نموذج الملف المعتمد عندهم لرفع الشحنات |
+| `resources/lang/ae/new-messages.php` | `direct_file_waybills` | أرقام البوالص |
+| `resources/lang/ae/new-messages.php` | `direct_file_steps` | حالات الشحنات |
+| `resources/lang/ae/new-messages.php` | `direct_file_statement` | كشف التحصيل |
+| `resources/lang/ae/new-messages.php` | `direct_row_new` | جديد |
+| `resources/lang/ae/new-messages.php` | `direct_row_repeated` | مكرر |
+| `resources/lang/ae/new-messages.php` | `direct_row_unknown_parcel` | شحنة غير معروفة |
+| `resources/lang/ae/new-messages.php` | `direct_row_conflict` | يتعارض مع بيانات الشحنة |
+| `resources/lang/ae/new-messages.php` | `direct_row_unreadable` | بيانات غير واضحة |
+| `resources/lang/ae/new-messages.php` | `direct_row_differs` | المبلغ مختلف عن المطلوب تحصيله |
+| `resources/lang/ae/new-messages.php` | `capability_places` | قراءة المدن |
+| `resources/lang/ae/new-messages.php` | `capability_pricing` | أسعار الشحن |
+| `resources/lang/ae/new-messages.php` | `capability_booking` | إصدار البوالص |
+| `resources/lang/ae/new-messages.php` | `capability_printing` | طباعة البوالص |
+| `resources/lang/ae/new-messages.php` | `capability_pickup` | طلب المندوب للاستلام |
+| `resources/lang/ae/new-messages.php` | `capability_tracking` | متابعة الشحنات |
+| `resources/lang/ae/new-messages.php` | `capability_returning` | إرجاع الشحنات |
+| `resources/lang/ae/new-messages.php` | `capability_cancel_shipment` | إلغاء الشحنة |
+| `resources/lang/ae/new-messages.php` | `capability_notices` | الإشعارات التلقائية |
+| `resources/lang/ae/new-messages.php` | `capability_statements` | كشف التحصيل |
+| `resources/lang/ae/new-messages.php` | `doc_gap_cancel_shipment` | لا يوجد طلب لإلغاء الشحنة |
+| `resources/lang/ae/new-messages.php` | `doc_gap_search_by_own_reference` | لا يمكن البحث عن الشحنة برقمنا |
+| `resources/lang/ae/new-messages.php` | `doc_gap_notices` | لا توجد إشعارات تلقائية |
+| `resources/lang/ae/new-messages.php` | `doc_gap_statement_of_collection` | لا يوجد طلب لقراءة كشف التحصيل |
+| `resources/lang/ae/new-messages.php` | `doc_gap_list_of_tracking_codes` | معاني رموز المتابعة غير مذكورة |
+| `resources/lang/ae/new-messages.php` | `doc_gap_test_address` | عنوان البيئة التجريبية غير مذكور |
+| `resources/lang/ae/new-messages.php` | `doc_gap_public_interface` | لا توجد طريقة ربط منشورة للتجار |
+| `resources/lang/ae/new-messages.php` | `direct_this_account_serves_another_shop` | هذا الحساب لمتجر آخر |
+| `resources/lang/ae/new-messages.php` | `carrier_branch_of_egypt` | مصر |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_contract` | عقد شحن لمصر، فيه رقم الحساب ورمز الكيان |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_test_address` | عنوان نظام التجربة وحساب للتجربة |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_codes_of_services` | الخدمات المتاحة في حسابنا ورمز كل منها، وطريقة كتابة الدفع |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_roads` | الدول التي يشحن منها وإليها حسابنا |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_limits` | عدد الطلبات المسموح بها في الدقيقة وحدود كل خانة |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_customs` | ما تطلبه الجمارك للشحنة الدولية |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_kinds_of_packages` | رموز أنواع الطرود والوحدات في طلب الاستلام |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_codes_of_tracking` | قائمة رموز التتبع ومعنى كل رمز |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_number_of_the_label` | رقم نموذج بوليصتنا |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_code_of_cash` | رمز الدفع عند الاستلام وحدوده ورسومه |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_code_of_returns` | رمز شحنة الإرجاع ومن يدفع ثمنها |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_statement_of_collection` | كشف التحصيل: كيف يصل وأعمدته ومواعيده |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_exchange` | هل يمكن الاستبدال في زيارة واحدة، وكيف يُطلب |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_contract_of_a_warehouse` | عقد منفصل للتخزين والتجهيز مع وثيقته |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_kinds_of_service_at_a_place` | الأرقام المستخدمة عند السؤال هل العنوان مخدوم |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_how_long_a_price_stands` | مدة صلاحية السعر |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_weight_by_size` | كيف يُحسب الوزن من حجم الطرد |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_cancelling` | كيف تُلغى الشحنة أو تُعدّل، وحتى أي مرحلة |
+| `resources/lang/ae/new-messages.php` | `aramex_ask_notices` | هل يرسلون إشعارات، وكيف نتأكد أنها منهم |
+| `resources/lang/ks/new-messages.php` | `aramex_cancels_no_shipment_by_request` | أرامكس لا تتيح إلغاء الشحنة بطلب من هنا. تواصل معهم لإلغائها |
+| `resources/lang/ks/new-messages.php` | `aramex_cannot_be_asked_without_a_number` | لا يمكن سؤال أرامكس عن الشحنة بدون رقمها، فابحث عنها عندهم |
+| `resources/lang/ks/new-messages.php` | `aramex_gives_no_number` | أرامكس لم تعطِ رقمًا للشحنة |
+| `resources/lang/ks/new-messages.php` | `direct_account_answers` | الحساب يعمل ويرد |
+| `resources/lang/ks/new-messages.php` | `direct_account_changed_meanwhile` | تغيرت بيانات الحساب بعد تجهيز الشحنة، فجهّزها من جديد |
+| `resources/lang/ks/new-messages.php` | `direct_account_is_not_complete` | بيانات الحساب ناقصة |
+| `resources/lang/ks/new-messages.php` | `direct_carrier_does_not_answer` | شركة الشحن لا ترد الآن |
+| `resources/lang/ks/new-messages.php` | `direct_carrier_does_not_come_there` | شركة الشحن لا تصل إلى هذا العنوان |
+| `resources/lang/ks/new-messages.php` | `direct_carrier_gives_no_price` | شركة الشحن لم تعطِ سعرًا لهذه الشحنة |
+| `resources/lang/ks/new-messages.php` | `direct_carrier_refused` | رفضت شركة الشحن الطلب |
+| `resources/lang/ks/new-messages.php` | `direct_cash_is_closed` | الدفع عند الاستلام مغلق في هذا الحساب |
+| `resources/lang/ks/new-messages.php` | `direct_city_is_not_linked` | مدينة العنوان غير مربوطة بمدينة عند شركة الشحن |
+| `resources/lang/ks/new-messages.php` | `direct_customs_facts_are_missing` | اكتب قيمة البضاعة للجمارك |
+| `resources/lang/ks/new-messages.php` | `direct_file_cannot_be_read` | تعذرت قراءة الملف |
+| `resources/lang/ks/new-messages.php` | `direct_file_is_too_large` | الملف غير موجود أو كبير جدًا |
+| `resources/lang/ks/new-messages.php` | `direct_file_lacks_columns` | أعمدة ناقصة في الملف |
+| `resources/lang/ks/new-messages.php` | `direct_file_was_taken_already` | تم اعتماد هذا الملف من قبل |
+| `resources/lang/ks/new-messages.php` | `direct_no_cash_across_a_border` | لا يوجد دفع عند الاستلام في الشحن الدولي |
+| `resources/lang/ks/new-messages.php` | `direct_nothing_left_to_send` | لا توجد قطع متبقية للإرسال |
+| `resources/lang/ks/new-messages.php` | `direct_only_delivered_goods_come_back` | الإرجاع يكون للقطع التي تم تسليمها فقط |
+| `resources/lang/ks/new-messages.php` | `direct_order_changed_meanwhile` | تغير الطلب أثناء التجهيز، فأعد المحاولة |
+| `resources/lang/ks/new-messages.php` | `direct_order_is_not_ready_to_be_sent` | الطلب غير جاهز للإرسال |
+| `resources/lang/ks/new-messages.php` | `direct_price_changed` | ارتفع سعر الشحن، فوافق عليه قبل الإرسال |
+| `resources/lang/ks/new-messages.php` | `direct_refuses_a_finished_order` | هذا الطلب منتهٍ ولا يُرسل |
+| `resources/lang/ks/new-messages.php` | `direct_refuses_a_sale_at_the_till` | هذا بيع من الكاشير ولا يُشحن |
+| `resources/lang/ks/new-messages.php` | `direct_refuses_an_order_another_courier_holds` | الطلب مع مندوب أو شركة أخرى |
+| `resources/lang/ks/new-messages.php` | `direct_refuses_an_order_of_a_sales_channel` | هذا الطلب من منصة بيع وهي التي تشحنه |
+| `resources/lang/ks/new-messages.php` | `direct_these_hours_do_not_fit` | أوقات الاستلام غير صحيحة |
+| `resources/lang/ks/new-messages.php` | `direct_these_parcels_cannot_be_collected` | هذه الشحنات لا يمكن طلب مندوب لها معًا |
+| `resources/lang/ks/new-messages.php` | `direct_these_units_are_not_free` | هذه القطع موجودة في شحنة أخرى |
+| `resources/lang/ks/new-messages.php` | `direct_this_ability_is_closed` | هذه الخدمة مغلقة في الحساب |
+| `resources/lang/ks/new-messages.php` | `direct_this_number_belongs_to_another` | هذا الرقم لشحنة أخرى |
+| `resources/lang/ks/new-messages.php` | `direct_this_parcel_was_not_planned` | لم يتم تجهيز هذه الشحنة لشركة الشحن |
+| `resources/lang/ks/new-messages.php` | `direct_this_place_is_not_used` | مكان الاستلام هذا غير مستخدم |
+| `resources/lang/ks/new-messages.php` | `direct_this_place_makes_its_own_waybill` | هذا المكان يصدر بوليصته بنفسه ولا يقبل بوليصتنا |
+| `resources/lang/ks/new-messages.php` | `direct_this_road_is_closed` | الشحن بين هذين البلدين مغلق في الحساب |
+| `resources/lang/ks/new-messages.php` | `direct_this_visit_cannot_be_called_off` | لا يمكن إلغاء زيارة المندوب هذه |
+| `resources/lang/ks/new-messages.php` | `direct_this_was_asked_already` | تم إرسال هذا الطلب من قبل وننتظر الرد |
+| `resources/lang/ks/new-messages.php` | `direct_waits_for_the_booking_to_be_confirmed` | بانتظار التأكد من حجز الشحنة، ولن تُرسل مرة أخرى |
+| `resources/lang/ks/new-messages.php` | `direct_weight_is_not_known` | وزن المنتج غير معروف |
+| `resources/lang/ks/new-messages.php` | `mylerz_is_not_connected` | مايلرز غير مربوطة، والعمل معها يدوي بالملفات |
+| `resources/lang/ks/new-messages.php` | `mylerz_returns_wait_for_the_contract` | الإرجاع مع مايلرز ينتظر الاتفاق معهم |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_contract` | عقد للتاجر في مصر والخدمات المتفق عليها |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_test_address` | عنوان بيئة تجريبية وحساب تجريبي |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_way_of_calling` | مستند الربط وعنوان كل طلب |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_sign_in` | طريقة الدخول ومدة صلاحيتها |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_fields_of_a_parcel` | بيانات الشحنة المطلوبة وحدودها |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_own_reference` | البحث عن الشحنة برقمنا ومنع التكرار |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_errors` | قائمة الأخطاء ومعنى كل خطأ |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_events` | قائمة حالات الشحنة ومعنى كل حالة |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_proof_of_events` | كيف تصل إشعاراتهم وكيف نتأكد أنها منهم |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_cities` | قائمة المحافظات والمدن والمناطق بأرقامها |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_services` | أنواع الخدمة ورمز كل خدمة |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_labels` | شكل البوليصة وطريقة طباعتها |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_pickup` | طلب المندوب ومواعيده وإلغاؤه |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_cancelling` | إلغاء الشحنة وحتى أي مرحلة |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_returns` | الإرجاع والاستبدال والتسليم الجزئي |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_prices` | الأسعار والضريبة والوزن الحجمي |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_limits` | عدد الطلبات المسموح في الدقيقة |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_statement_of_collection` | كشف التحصيل: أعمدته ومواعيده ورسومه |
+| `resources/lang/ks/new-messages.php` | `mylerz_ask_file_template` | نموذج الملف المعتمد عندهم لرفع الشحنات |
+| `resources/lang/ks/new-messages.php` | `direct_file_waybills` | أرقام البوالص |
+| `resources/lang/ks/new-messages.php` | `direct_file_steps` | حالات الشحنات |
+| `resources/lang/ks/new-messages.php` | `direct_file_statement` | كشف التحصيل |
+| `resources/lang/ks/new-messages.php` | `direct_row_new` | جديد |
+| `resources/lang/ks/new-messages.php` | `direct_row_repeated` | مكرر |
+| `resources/lang/ks/new-messages.php` | `direct_row_unknown_parcel` | شحنة غير معروفة |
+| `resources/lang/ks/new-messages.php` | `direct_row_conflict` | يتعارض مع بيانات الشحنة |
+| `resources/lang/ks/new-messages.php` | `direct_row_unreadable` | بيانات غير واضحة |
+| `resources/lang/ks/new-messages.php` | `direct_row_differs` | المبلغ مختلف عن المطلوب تحصيله |
+| `resources/lang/ks/new-messages.php` | `capability_places` | قراءة المدن |
+| `resources/lang/ks/new-messages.php` | `capability_pricing` | أسعار الشحن |
+| `resources/lang/ks/new-messages.php` | `capability_booking` | إصدار البوالص |
+| `resources/lang/ks/new-messages.php` | `capability_printing` | طباعة البوالص |
+| `resources/lang/ks/new-messages.php` | `capability_pickup` | طلب المندوب للاستلام |
+| `resources/lang/ks/new-messages.php` | `capability_tracking` | متابعة الشحنات |
+| `resources/lang/ks/new-messages.php` | `capability_returning` | إرجاع الشحنات |
+| `resources/lang/ks/new-messages.php` | `capability_cancel_shipment` | إلغاء الشحنة |
+| `resources/lang/ks/new-messages.php` | `capability_notices` | الإشعارات التلقائية |
+| `resources/lang/ks/new-messages.php` | `capability_statements` | كشف التحصيل |
+| `resources/lang/ks/new-messages.php` | `doc_gap_cancel_shipment` | لا يوجد طلب لإلغاء الشحنة |
+| `resources/lang/ks/new-messages.php` | `doc_gap_search_by_own_reference` | لا يمكن البحث عن الشحنة برقمنا |
+| `resources/lang/ks/new-messages.php` | `doc_gap_notices` | لا توجد إشعارات تلقائية |
+| `resources/lang/ks/new-messages.php` | `doc_gap_statement_of_collection` | لا يوجد طلب لقراءة كشف التحصيل |
+| `resources/lang/ks/new-messages.php` | `doc_gap_list_of_tracking_codes` | معاني رموز المتابعة غير مذكورة |
+| `resources/lang/ks/new-messages.php` | `doc_gap_test_address` | عنوان البيئة التجريبية غير مذكور |
+| `resources/lang/ks/new-messages.php` | `doc_gap_public_interface` | لا توجد طريقة ربط منشورة للتجار |
+| `resources/lang/ks/new-messages.php` | `direct_this_account_serves_another_shop` | هذا الحساب لمتجر آخر |
+| `resources/lang/ks/new-messages.php` | `carrier_branch_of_egypt` | مصر |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_contract` | عقد شحن لمصر، فيه رقم الحساب ورمز الكيان |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_test_address` | عنوان نظام التجربة وحساب للتجربة |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_codes_of_services` | الخدمات المتاحة في حسابنا ورمز كل منها، وطريقة كتابة الدفع |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_roads` | الدول التي يشحن منها وإليها حسابنا |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_limits` | عدد الطلبات المسموح بها في الدقيقة وحدود كل خانة |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_customs` | ما تطلبه الجمارك للشحنة الدولية |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_kinds_of_packages` | رموز أنواع الطرود والوحدات في طلب الاستلام |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_codes_of_tracking` | قائمة رموز التتبع ومعنى كل رمز |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_number_of_the_label` | رقم نموذج بوليصتنا |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_code_of_cash` | رمز الدفع عند الاستلام وحدوده ورسومه |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_code_of_returns` | رمز شحنة الإرجاع ومن يدفع ثمنها |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_statement_of_collection` | كشف التحصيل: كيف يصل وأعمدته ومواعيده |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_exchange` | هل يمكن الاستبدال في زيارة واحدة، وكيف يُطلب |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_contract_of_a_warehouse` | عقد منفصل للتخزين والتجهيز مع وثيقته |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_kinds_of_service_at_a_place` | الأرقام المستخدمة عند السؤال هل العنوان مخدوم |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_how_long_a_price_stands` | مدة صلاحية السعر |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_weight_by_size` | كيف يُحسب الوزن من حجم الطرد |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_cancelling` | كيف تُلغى الشحنة أو تُعدّل، وحتى أي مرحلة |
+| `resources/lang/ks/new-messages.php` | `aramex_ask_notices` | هل يرسلون إشعارات، وكيف نتأكد أنها منهم |
+| `resources/lang/sa/new-messages.php` | `aramex_cancels_no_shipment_by_request` | أرامكس لا تتيح إلغاء الشحنة بطلب من هنا. تواصل معهم لإلغائها |
+| `resources/lang/sa/new-messages.php` | `aramex_cannot_be_asked_without_a_number` | لا يمكن سؤال أرامكس عن الشحنة بدون رقمها، فابحث عنها عندهم |
+| `resources/lang/sa/new-messages.php` | `aramex_gives_no_number` | أرامكس لم تعطِ رقمًا للشحنة |
+| `resources/lang/sa/new-messages.php` | `direct_account_answers` | الحساب يعمل ويرد |
+| `resources/lang/sa/new-messages.php` | `direct_account_changed_meanwhile` | تغيرت بيانات الحساب بعد تجهيز الشحنة، فجهّزها من جديد |
+| `resources/lang/sa/new-messages.php` | `direct_account_is_not_complete` | بيانات الحساب ناقصة |
+| `resources/lang/sa/new-messages.php` | `direct_carrier_does_not_answer` | شركة الشحن لا ترد الآن |
+| `resources/lang/sa/new-messages.php` | `direct_carrier_does_not_come_there` | شركة الشحن لا تصل إلى هذا العنوان |
+| `resources/lang/sa/new-messages.php` | `direct_carrier_gives_no_price` | شركة الشحن لم تعطِ سعرًا لهذه الشحنة |
+| `resources/lang/sa/new-messages.php` | `direct_carrier_refused` | رفضت شركة الشحن الطلب |
+| `resources/lang/sa/new-messages.php` | `direct_cash_is_closed` | الدفع عند الاستلام مغلق في هذا الحساب |
+| `resources/lang/sa/new-messages.php` | `direct_city_is_not_linked` | مدينة العنوان غير مربوطة بمدينة عند شركة الشحن |
+| `resources/lang/sa/new-messages.php` | `direct_customs_facts_are_missing` | اكتب قيمة البضاعة للجمارك |
+| `resources/lang/sa/new-messages.php` | `direct_file_cannot_be_read` | تعذرت قراءة الملف |
+| `resources/lang/sa/new-messages.php` | `direct_file_is_too_large` | الملف غير موجود أو كبير جدًا |
+| `resources/lang/sa/new-messages.php` | `direct_file_lacks_columns` | أعمدة ناقصة في الملف |
+| `resources/lang/sa/new-messages.php` | `direct_file_was_taken_already` | تم اعتماد هذا الملف من قبل |
+| `resources/lang/sa/new-messages.php` | `direct_no_cash_across_a_border` | لا يوجد دفع عند الاستلام في الشحن الدولي |
+| `resources/lang/sa/new-messages.php` | `direct_nothing_left_to_send` | لا توجد قطع متبقية للإرسال |
+| `resources/lang/sa/new-messages.php` | `direct_only_delivered_goods_come_back` | الإرجاع يكون للقطع التي تم تسليمها فقط |
+| `resources/lang/sa/new-messages.php` | `direct_order_changed_meanwhile` | تغير الطلب أثناء التجهيز، فأعد المحاولة |
+| `resources/lang/sa/new-messages.php` | `direct_order_is_not_ready_to_be_sent` | الطلب غير جاهز للإرسال |
+| `resources/lang/sa/new-messages.php` | `direct_price_changed` | ارتفع سعر الشحن، فوافق عليه قبل الإرسال |
+| `resources/lang/sa/new-messages.php` | `direct_refuses_a_finished_order` | هذا الطلب منتهٍ ولا يُرسل |
+| `resources/lang/sa/new-messages.php` | `direct_refuses_a_sale_at_the_till` | هذا بيع من الكاشير ولا يُشحن |
+| `resources/lang/sa/new-messages.php` | `direct_refuses_an_order_another_courier_holds` | الطلب مع مندوب أو شركة أخرى |
+| `resources/lang/sa/new-messages.php` | `direct_refuses_an_order_of_a_sales_channel` | هذا الطلب من منصة بيع وهي التي تشحنه |
+| `resources/lang/sa/new-messages.php` | `direct_these_hours_do_not_fit` | أوقات الاستلام غير صحيحة |
+| `resources/lang/sa/new-messages.php` | `direct_these_parcels_cannot_be_collected` | هذه الشحنات لا يمكن طلب مندوب لها معًا |
+| `resources/lang/sa/new-messages.php` | `direct_these_units_are_not_free` | هذه القطع موجودة في شحنة أخرى |
+| `resources/lang/sa/new-messages.php` | `direct_this_ability_is_closed` | هذه الخدمة مغلقة في الحساب |
+| `resources/lang/sa/new-messages.php` | `direct_this_number_belongs_to_another` | هذا الرقم لشحنة أخرى |
+| `resources/lang/sa/new-messages.php` | `direct_this_parcel_was_not_planned` | لم يتم تجهيز هذه الشحنة لشركة الشحن |
+| `resources/lang/sa/new-messages.php` | `direct_this_place_is_not_used` | مكان الاستلام هذا غير مستخدم |
+| `resources/lang/sa/new-messages.php` | `direct_this_place_makes_its_own_waybill` | هذا المكان يصدر بوليصته بنفسه ولا يقبل بوليصتنا |
+| `resources/lang/sa/new-messages.php` | `direct_this_road_is_closed` | الشحن بين هذين البلدين مغلق في الحساب |
+| `resources/lang/sa/new-messages.php` | `direct_this_visit_cannot_be_called_off` | لا يمكن إلغاء زيارة المندوب هذه |
+| `resources/lang/sa/new-messages.php` | `direct_this_was_asked_already` | تم إرسال هذا الطلب من قبل وننتظر الرد |
+| `resources/lang/sa/new-messages.php` | `direct_waits_for_the_booking_to_be_confirmed` | بانتظار التأكد من حجز الشحنة، ولن تُرسل مرة أخرى |
+| `resources/lang/sa/new-messages.php` | `direct_weight_is_not_known` | وزن المنتج غير معروف |
+| `resources/lang/sa/new-messages.php` | `mylerz_is_not_connected` | مايلرز غير مربوطة، والعمل معها يدوي بالملفات |
+| `resources/lang/sa/new-messages.php` | `mylerz_returns_wait_for_the_contract` | الإرجاع مع مايلرز ينتظر الاتفاق معهم |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_contract` | عقد للتاجر في مصر والخدمات المتفق عليها |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_test_address` | عنوان بيئة تجريبية وحساب تجريبي |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_way_of_calling` | مستند الربط وعنوان كل طلب |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_sign_in` | طريقة الدخول ومدة صلاحيتها |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_fields_of_a_parcel` | بيانات الشحنة المطلوبة وحدودها |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_own_reference` | البحث عن الشحنة برقمنا ومنع التكرار |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_errors` | قائمة الأخطاء ومعنى كل خطأ |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_events` | قائمة حالات الشحنة ومعنى كل حالة |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_proof_of_events` | كيف تصل إشعاراتهم وكيف نتأكد أنها منهم |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_cities` | قائمة المحافظات والمدن والمناطق بأرقامها |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_services` | أنواع الخدمة ورمز كل خدمة |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_labels` | شكل البوليصة وطريقة طباعتها |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_pickup` | طلب المندوب ومواعيده وإلغاؤه |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_cancelling` | إلغاء الشحنة وحتى أي مرحلة |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_returns` | الإرجاع والاستبدال والتسليم الجزئي |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_prices` | الأسعار والضريبة والوزن الحجمي |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_limits` | عدد الطلبات المسموح في الدقيقة |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_statement_of_collection` | كشف التحصيل: أعمدته ومواعيده ورسومه |
+| `resources/lang/sa/new-messages.php` | `mylerz_ask_file_template` | نموذج الملف المعتمد عندهم لرفع الشحنات |
+| `resources/lang/sa/new-messages.php` | `direct_file_waybills` | أرقام البوالص |
+| `resources/lang/sa/new-messages.php` | `direct_file_steps` | حالات الشحنات |
+| `resources/lang/sa/new-messages.php` | `direct_file_statement` | كشف التحصيل |
+| `resources/lang/sa/new-messages.php` | `direct_row_new` | جديد |
+| `resources/lang/sa/new-messages.php` | `direct_row_repeated` | مكرر |
+| `resources/lang/sa/new-messages.php` | `direct_row_unknown_parcel` | شحنة غير معروفة |
+| `resources/lang/sa/new-messages.php` | `direct_row_conflict` | يتعارض مع بيانات الشحنة |
+| `resources/lang/sa/new-messages.php` | `direct_row_unreadable` | بيانات غير واضحة |
+| `resources/lang/sa/new-messages.php` | `direct_row_differs` | المبلغ مختلف عن المطلوب تحصيله |
+| `resources/lang/sa/new-messages.php` | `capability_places` | قراءة المدن |
+| `resources/lang/sa/new-messages.php` | `capability_pricing` | أسعار الشحن |
+| `resources/lang/sa/new-messages.php` | `capability_booking` | إصدار البوالص |
+| `resources/lang/sa/new-messages.php` | `capability_printing` | طباعة البوالص |
+| `resources/lang/sa/new-messages.php` | `capability_pickup` | طلب المندوب للاستلام |
+| `resources/lang/sa/new-messages.php` | `capability_tracking` | متابعة الشحنات |
+| `resources/lang/sa/new-messages.php` | `capability_returning` | إرجاع الشحنات |
+| `resources/lang/sa/new-messages.php` | `capability_cancel_shipment` | إلغاء الشحنة |
+| `resources/lang/sa/new-messages.php` | `capability_notices` | الإشعارات التلقائية |
+| `resources/lang/sa/new-messages.php` | `capability_statements` | كشف التحصيل |
+| `resources/lang/sa/new-messages.php` | `doc_gap_cancel_shipment` | لا يوجد طلب لإلغاء الشحنة |
+| `resources/lang/sa/new-messages.php` | `doc_gap_search_by_own_reference` | لا يمكن البحث عن الشحنة برقمنا |
+| `resources/lang/sa/new-messages.php` | `doc_gap_notices` | لا توجد إشعارات تلقائية |
+| `resources/lang/sa/new-messages.php` | `doc_gap_statement_of_collection` | لا يوجد طلب لقراءة كشف التحصيل |
+| `resources/lang/sa/new-messages.php` | `doc_gap_list_of_tracking_codes` | معاني رموز المتابعة غير مذكورة |
+| `resources/lang/sa/new-messages.php` | `doc_gap_test_address` | عنوان البيئة التجريبية غير مذكور |
+| `resources/lang/sa/new-messages.php` | `doc_gap_public_interface` | لا توجد طريقة ربط منشورة للتجار |
+| `resources/lang/sa/new-messages.php` | `direct_this_account_serves_another_shop` | هذا الحساب لمتجر آخر |
+| `resources/lang/sa/new-messages.php` | `carrier_branch_of_egypt` | مصر |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_contract` | عقد شحن لمصر، فيه رقم الحساب ورمز الكيان |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_test_address` | عنوان نظام التجربة وحساب للتجربة |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_codes_of_services` | الخدمات المتاحة في حسابنا ورمز كل منها، وطريقة كتابة الدفع |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_roads` | الدول التي يشحن منها وإليها حسابنا |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_limits` | عدد الطلبات المسموح بها في الدقيقة وحدود كل خانة |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_customs` | ما تطلبه الجمارك للشحنة الدولية |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_kinds_of_packages` | رموز أنواع الطرود والوحدات في طلب الاستلام |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_codes_of_tracking` | قائمة رموز التتبع ومعنى كل رمز |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_number_of_the_label` | رقم نموذج بوليصتنا |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_code_of_cash` | رمز الدفع عند الاستلام وحدوده ورسومه |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_code_of_returns` | رمز شحنة الإرجاع ومن يدفع ثمنها |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_statement_of_collection` | كشف التحصيل: كيف يصل وأعمدته ومواعيده |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_exchange` | هل يمكن الاستبدال في زيارة واحدة، وكيف يُطلب |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_contract_of_a_warehouse` | عقد منفصل للتخزين والتجهيز مع وثيقته |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_kinds_of_service_at_a_place` | الأرقام المستخدمة عند السؤال هل العنوان مخدوم |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_how_long_a_price_stands` | مدة صلاحية السعر |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_weight_by_size` | كيف يُحسب الوزن من حجم الطرد |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_cancelling` | كيف تُلغى الشحنة أو تُعدّل، وحتى أي مرحلة |
+| `resources/lang/sa/new-messages.php` | `aramex_ask_notices` | هل يرسلون إشعارات، وكيف نتأكد أنها منهم |
 
 ## The Flutter apps
 
