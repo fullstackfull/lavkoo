@@ -6,6 +6,7 @@ use App\Enums\Payments\AttemptRaised;
 use App\Enums\Payments\PaymentState;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentAttemptDecision;
+use App\Services\Approvals\AnotherPerson;
 use App\Services\AuditLogger;
 use App\Services\Payments\Engine\Attempts\DecidesMoneyPutAside;
 use App\Services\Payments\Engine\EngineTables;
@@ -69,9 +70,9 @@ final class MoneyPutAside
 
     public function mayAgree(PaymentAttemptDecision $decision, PaymentAttempt $attempt, int $adminId): bool
     {
-        return $decision->written_by !== $adminId || !PaymentPanelPermissionService::somebodyElseCanIn(
+        return AnotherPerson::mayApprove(writtenBy: $decision->written_by, approvedBy: $adminId, isTheOnlyOne: !PaymentPanelPermissionService::somebodyElseCanIn(
             adminId: $adminId, permission: PaymentPanelPermissionService::END_ATTEMPTS, markets: [$attempt->market],
-        );
+        ));
     }
 
     /** As a key to translate. */
@@ -99,11 +100,11 @@ final class MoneyPutAside
     {
         $before = $decision->attempt;
         if (!$this->mayAgree(decision: $decision, attempt: $before, adminId: $adminId)) {
-            throw new DomainException('another_person_approves_what_you_wrote');
+            throw new DomainException(AnotherPerson::REFUSED);
         }
         $after = $this->decides->agree(decisionId: $decision->id, by: $adminId);
         $this->record(action: 'payments.money_put_aside_decided', attempt: $before, decision: $decision, more: [
-            'state' => $after->state->value, 'raised' => $after->raised?->value, ...($decision->written_by === $adminId ? ['approved_alone' => true] : []),
+            'state' => $after->state->value, 'raised' => $after->raised?->value, ...AnotherPerson::inTheAudit(writtenBy: $decision->written_by, approvedBy: $adminId),
         ]);
 
         return $after;
