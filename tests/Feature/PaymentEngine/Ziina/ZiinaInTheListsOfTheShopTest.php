@@ -33,6 +33,16 @@ class ZiinaInTheListsOfTheShopTest extends TestCase
         Http::preventStrayRequests();
         Http::fake();
         session(['local' => 'en']);
+
+        Schema::dropIfExists('payment_requests');
+        Schema::create('payment_requests', static function ($table): void {
+            $table->uuid('id')->primary();
+            $table->string('payment_method');
+            $table->string('currency_code')->nullable();
+            $table->integer('is_paid')->default(0);
+            $table->text('additional_data')->nullable();
+            $table->timestamps();
+        });
     }
 
     public function test_every_list_knows_it_once_and_the_connector_takes_its_currencies_from_the_catalogue(): void
@@ -92,6 +102,17 @@ class ZiinaInTheListsOfTheShopTest extends TestCase
 
         $this->get('payment/ziina/pay?payment_id=' . Str::uuid())->assertRedirect(self::PAGE);
         Http::assertNothingSent();
+    }
+
+    public function test_a_payment_of_another_gateway_is_refused_before_the_engine_is_asked(): void
+    {
+        $this->thePaymentStands(state: PaymentState::WAITING, page: self::PAGE);
+
+        foreach (['ziina' => 302, 'stripe' => 404] as $gateway => $status) {
+            $payment = (string) Str::uuid();
+            DB::table('payment_requests')->insert(['id' => $payment, 'payment_method' => $gateway, 'currency_code' => 'AED']);
+            $this->get('payment/ziina/pay?payment_id=' . $payment)->assertStatus($status);
+        }
     }
 
     public function test_a_payment_that_is_over_or_has_a_page_elsewhere_is_not_opened(): void
