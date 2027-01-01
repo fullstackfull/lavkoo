@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Geography\Directory;
 
-use App\Services\Geography\Contracts\FindsPlaces;
+use App\Services\Geography\Directory\PlaceFinder;
 use App\Services\Geography\Package\Package;
 use App\Services\Geography\Releases\DirectoryReleases;
 use App\Services\Geography\Releases\PackageShelf;
@@ -64,7 +64,7 @@ class AFileOfPlacesTest extends DirectoryTestCase
         $this->assertSame(['XA' => 'published'], app(DirectoryReleases::class)->install($releaseId));
         $this->assertSame(7, DB::table('geo_places')->count());
         $this->assertSame($this->numberOf('20'), $this->find('المدار'), 'A place the directory has gets the name and no second number.');
-        $this->assertSame($this->numberOf('21'), app(FindsPlaces::class)->find('XA', $this->find('حي النهر'))->parentId);
+        $this->assertSame($this->numberOf('21'), app(PlaceFinder::class)->find('XA', $this->find('حي النهر'))->parentId);
         $this->assertSame(['0077', '1001', '1002'], DB::table('geo_postcodes')->orderBy('code')->pluck('code')->all());
         $this->assertEquals(10.5, DB::table('geo_places')->where('name', 'New Town')->value('latitude'));
         $this->assertSame(['5', '6'], DB::table('geo_release_problems')->orderBy('ref')->pluck('ref')->all(), 'The line of the file is told.');
@@ -104,7 +104,7 @@ class AFileOfPlacesTest extends DirectoryTestCase
         $releaseId = $this->entered($this->file('csv', $table));
         app(DirectoryReleases::class)->install($releaseId);
 
-        $this->assertSame(['Xanadia', 'South', 'Big Town', 'Part of it'], array_column(app(FindsPlaces::class)->find('XA', $this->find('Quarter'))->path, 'name'));
+        $this->assertSame(['Xanadia', 'South', 'Big Town', 'Part of it'], array_column(app(PlaceFinder::class)->find('XA', $this->find('Quarter'))->path, 'name'));
         $this->assertNull($this->find('Ring One'));
         $this->assertSame(2, DB::table('geo_release_problems')->where('problem', 'parent_missing')->count());
     }
@@ -239,6 +239,6 @@ class AFileOfPlacesTest extends DirectoryTestCase
 
     private function find(string $words): ?int
     {
-        return (app(FindsPlaces::class)->search(country: 'XA', text: $words)->places[0] ?? null)?->id;
+        return (app(PlaceFinder::class)->search(country: 'XA', text: $words)->places[0] ?? null)?->id;
     }
 }

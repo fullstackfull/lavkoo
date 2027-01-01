@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  *
  * An order's total is its lines plus everything that is not a line: shipping, a coupon, rounding. A provider
  * ships only some of the lines, so its shipment is worth its own lines plus a proportional share of that
- * remainder - pro rata by line value, never the whole order. With no in-house lines the providers' shares
+ * remainder - pro rata by line value, never the whole order. With no in-house lines the parcels' shares
  * add up to the order total to the cent (the same largest-remainder split cash on delivery uses); with
  * in-house lines the leftover belongs to the in-house part and is simply not allocated here.
  */
@@ -42,14 +42,14 @@ class ProviderOrderShare
         $decimals = $currency->decimals();
 
         if (!$inHouseExists) {
-            $byProvider = $allItems->groupBy('provider')->map(static fn (Collection $lines): float => (float) $lines->sum('line_total'))->all();
+            $byParcel = $allItems->groupBy(CashOfTheParcels::keyOf(...))->map(static fn (Collection $lines): float => (float) $lines->sum('line_total'))->all();
             $shares = $this->allocator->allocate(
                 amountOwed: $orderTotal,
-                valueByCollector: $byProvider,
+                valueByCollector: $byParcel,
                 decimals: $decimals,
             );
 
-            return $shares[(string) $items->first()->provider] ?? round($itemsValue, $decimals);
+            return $shares[CashOfTheParcels::keyOf($items->first())] ?? round($itemsValue, $decimals);
         }
 
         $allLines = $this->allLinesValue(orderId: (int) $order->id, currency: $currency);

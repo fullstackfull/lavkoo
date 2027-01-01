@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\Address\AddressAbilityController;
 use App\Http\Controllers\Admin\Address\AddressCityController;
 use App\Http\Controllers\Admin\Address\AddressImportController;
 use App\Http\Controllers\Admin\Address\AddressOverviewController;
@@ -26,6 +27,10 @@ Route::group([
 ], function () {
     Route::get('/', [AddressOverviewController::class, 'index'])->name('index');
     Route::post('mode', [AddressOverviewController::class, 'updateMode'])->middleware('throttle:20,1,address-mode')->name('mode.update');
+
+    Route::get('abilities', [AddressAbilityController::class, 'index'])->name('abilities.index');
+    Route::post('abilities', [AddressAbilityController::class, 'update'])->middleware('throttle:20,1,address-abilities')->name('abilities.update');
+    Route::post('missing-places/{proposal}', [AddressAbilityController::class, 'decide'])->whereNumber('proposal')->middleware('throttle:60,1,address-missing-place')->name('missing-places.decide');
 
     Route::get('regions', [AddressRegionController::class, 'index'])->name('regions.index');
     Route::post('regions/{region}', [AddressRegionController::class, 'update'])->whereNumber('region')->middleware('throttle:60,1,address-region')->name('regions.update');

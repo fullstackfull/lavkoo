@@ -31,7 +31,8 @@ class ProviderRegistry
     }
 
     /**
-     * Every carrier this installation knows, the two with an enum case first and in their declared order after that.
+     * Every carrier a product can be given to, the two with an enum case first and in their declared order after that. A carrier that only takes the
+     * shop's own goods to the customer says so in its configuration (`supplies_goods`) and is known by its code without being offered as a source.
      *
      * @return list<ProviderIdentity>
      */
@@ -46,7 +47,7 @@ class ProviderRegistry
 
             $declared = ConfiguredProvider::fromConfig($code);
 
-            if ($declared !== null && $this->adapterClassOf($code) !== null) {
+            if ($declared !== null && $this->adapterClassOf($code) !== null && $this->suppliesGoods($code)) {
                 $identities[] = $declared;
             }
         }
@@ -136,6 +137,11 @@ class ProviderRegistry
         $class = $this->meta($provider)['adapter'] ?? null;
 
         return is_string($class) && method_exists($class, 'defaultSettings') ? $class::defaultSettings() : [];
+    }
+
+    private function suppliesGoods(string $code): bool
+    {
+        return config('fulfillment.providers.' . $code . '.supplies_goods', true) !== false;
     }
 
     private function adapterClassOf(string $code): ?string

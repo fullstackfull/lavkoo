@@ -19,6 +19,11 @@
 @use('App\Services\Address\AddressCatalog')
 @use('App\Services\Address\AddressCountry')
 @use('App\Services\Address\NationalAddress')
+@use('App\Enums\Address\AddressAbility')
+@use('App\Services\Geography\Address\AddressAbilities')
+@if (AddressAbilities::isOn(AddressAbility::PlacesForm))
+    @include('partials.address._address-by-levels')
+@else
 @php
     $address = $address ?? null;
     $ui = $ui ?? 'bs4';
@@ -97,3 +102,4 @@
         <small class="form-text" id="{{ $idPrefix }}-national-address-help">{{ translate('address_national_address_help') }}</small>
     </div>
 </div>
+@endif

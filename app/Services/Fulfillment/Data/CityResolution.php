@@ -28,6 +28,8 @@ final readonly class CityResolution
 
     public const PROVIDER_CITY_MISSING = 'provider_city_missing';
 
+    public const NOT_SERVED = 'not_served';
+
     private const MAX_NAME_LENGTH = 80;
 
     private const MAX_LISTED_CANDIDATES = 10;
@@ -55,6 +57,12 @@ final readonly class CityResolution
     public static function providerCityMissing(string $cityName, ?int $addressCityId = null): self
     {
         return self::held(status: CityResolutionStatus::Unmapped, code: self::PROVIDER_CITY_MISSING, cityName: $cityName, addressCityId: $addressCityId);
+    }
+
+    /** A person decided, or the provider says, that it does not go there: another carrier has to, and no candidate is offered. */
+    public static function notServed(string $cityName, int $addressCityId): self
+    {
+        return self::held(status: CityResolutionStatus::Unmapped, code: self::NOT_SERVED, cityName: $cityName, addressCityId: $addressCityId);
     }
 
     public static function pendingReview(string $cityName, int $addressCityId, string $candidateId): self
@@ -92,7 +100,7 @@ final readonly class CityResolution
      */
     public static function parseDetail(?string $detail): ?array
     {
-        if ($detail === null || preg_match('/^(no_mapping|pending_review|provider_city_missing|ambiguous:([^|,]+(?:,[^|,]+)*))\|(.*)$/su', $detail, $match) !== 1) {
+        if ($detail === null || preg_match('/^(no_mapping|pending_review|provider_city_missing|not_served|ambiguous:([^|,]+(?:,[^|,]+)*))\|(.*)$/su', $detail, $match) !== 1) {
             return null;
         }
 

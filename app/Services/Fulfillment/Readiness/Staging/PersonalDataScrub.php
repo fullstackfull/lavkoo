@@ -134,6 +134,7 @@ final class PersonalDataScrub
             new ScrubTable('sales_channel_events', ['payload' => $emptied]),
             new ScrubTable('provider_fulfillment_events', ['payload' => $emptied]),
             new ScrubTable('provider_api_logs', ['response_summary' => $text(''), 'error_message' => $text('')]),
+            new ScrubTable('oto_accounts', ['credentials' => $nothing, 'last_error_message' => $nothing]),
             new ScrubTable('sales_channel_api_logs', ['response_summary' => $text(''), 'error_message' => $text('')]),
             new ScrubTable('product_moderation_events', ['moderator_name' => $text('Employee')]),
             new ScrubTable('product_price_changes', ['actor_name' => $text('Employee')]),

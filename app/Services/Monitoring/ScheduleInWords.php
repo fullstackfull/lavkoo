@@ -42,6 +42,7 @@ final class ScheduleInWords
             'fulfillment:prune' => translate('task_tidies_the_shipping'),
             'geography:go-on' => translate('task_goes_on_with_the_directory_of_places'),
             'geography:refresh' => translate('task_looks_for_newer_places'),
+            'geography:carrier-places' => translate('task_reads_the_places_of_the_carriers'),
             'fulfillment:recover' => translate('task_picks_up_shipping_that_stopped'),
             'fulfillment:sync --only=cities' => translate('task_compares_the_cities_of_the_carriers'),
             'fulfillment:sync --only=products,inventory --due' => translate('task_compares_goods_with_the_warehouses'),

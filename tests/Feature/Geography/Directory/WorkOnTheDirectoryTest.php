@@ -4,7 +4,7 @@ namespace Tests\Feature\Geography\Directory;
 
 use App\Enums\Geography\DirectoryWorkKind;
 use App\Enums\Geography\PlaceLevel;
-use App\Services\Geography\Contracts\FindsPlaces;
+use App\Services\Geography\Directory\PlaceFinder;
 use App\Services\Geography\Coverage\Coverage;
 use App\Services\Geography\Editing\PlaceEditor;
 use App\Services\Geography\Sources\GeoNamesCountry;
@@ -41,7 +41,7 @@ class WorkOnTheDirectoryTest extends DirectoryTestCase
         $this->assertSame(1, $this->works()->goOn());
         $this->assertSame('finished', $this->work($workId)->state, (string) $this->work($workId)->problem);
 
-        $finds = app(FindsPlaces::class);
+        $finds = app(PlaceFinder::class);
         $this->assertSame('KW', $finds->search('KW', 'حولي')->places[0]->country);
         $this->assertNotEmpty($finds->search('KW', 'hawalli')->places);
         $this->assertNotEmpty($finds->search('BH', 'المنامة')->places);
@@ -109,7 +109,7 @@ class WorkOnTheDirectoryTest extends DirectoryTestCase
 
         $this->assertSame('failed', $this->work($workId)->state);
         $this->assertSame(0, DB::table('geo_places')->count());
-        $this->assertFalse($this->works()->hasOpen());
+        $this->assertFalse($this->works()->hasSomethingToDo());
 
         $this->assertTrue($this->works()->resume($workId));
         Http::swap(new Factory());

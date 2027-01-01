@@ -170,6 +170,14 @@ class StatusAndCheckoutGuardsTest extends FulfillmentTestCase
         $this->assertNotNull($this->codGuard()->blockedReason($this->cart([2 => [1, 3]])), 'but never together with the shop\'s own delivery');
     }
 
+    public function test_cash_on_delivery_is_not_offered_where_the_account_takes_no_cash(): void
+    {
+        $this->enableProvider(ProviderCode::TorodPoint, ['cod_supported' => false]);
+        $this->assertSame(translate('cash_on_delivery_is_not_taken_for_these_products'), $this->codGuard()->blockedReason($this->cart([1 => [1]])));
+        $this->enableProvider(ProviderCode::TorodPoint, ['cod_supported' => true]);
+        $this->assertNull($this->codGuard()->blockedReason($this->cart([2 => [1]])));
+    }
+
     public function test_an_empty_basket_or_an_unmigrated_store_is_never_blocked(): void
     {
         $this->assertNull($this->codGuard()->blockedReason([]));

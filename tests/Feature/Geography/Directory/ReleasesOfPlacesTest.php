@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Geography\Directory;
 
-use App\Services\Geography\Contracts\FindsPlaces;
+use App\Services\Geography\Directory\PlaceFinder;
 use App\Services\Geography\Contracts\TellsWhereAPlaceIsUsed;
 use App\Services\Geography\Directory\PlaceUses;
 use App\Services\Geography\Releases\AnotherRunException;
@@ -40,7 +40,7 @@ class ReleasesOfPlacesTest extends DirectoryTestCase
         $this->assertSame(8, DB::table('geo_places')->count());
         $this->assertSame($this->numberOf('20'), $this->find('XA', 'المدار'));
         $this->assertSame($this->numberOf('20'), $this->find('XA', 'madar town'));
-        $village = app(FindsPlaces::class)->find('XA', $this->numberOf('22'));
+        $village = app(PlaceFinder::class)->find('XA', $this->numberOf('22'));
         $this->assertSame([$this->numberOf('1'), $this->numberOf('10')], array_column($village->path, 'id'));
         $this->assertSame('ar,en', DB::table('geo_countries')->where('code', 'XA')->value('languages'));
         $this->assertSame($this->numberOf('1'), (int) DB::table('geo_countries')->where('code', 'XA')->value('place_id'));
@@ -79,10 +79,10 @@ class ReleasesOfPlacesTest extends DirectoryTestCase
         $this->install($this->package('two', ['XA' => array_values($newer)]));
 
         $this->assertSame($numbers, array_intersect_key($this->numbers(), $numbers));
-        $moved = app(FindsPlaces::class)->find('XA', $numbers['20']);
+        $moved = app(PlaceFinder::class)->find('XA', $numbers['20']);
         $this->assertSame('Al Madar the Great', $moved->names['']);
         $this->assertSame($numbers['11'], $moved->parentId);
-        $this->assertSame([$numbers['1'], $numbers['11'], $numbers['20']], array_column(app(FindsPlaces::class)->find('XA', $numbers['23'])->path, 'id'), 'What hangs under a place goes with it.');
+        $this->assertSame([$numbers['1'], $numbers['11'], $numbers['20']], array_column(app(PlaceFinder::class)->find('XA', $numbers['23'])->path, 'id'), 'What hangs under a place goes with it.');
         $this->assertSame('held', DB::table('geo_places')->where('id', $numbers['22'])->value('status'));
         $this->assertNull($this->find('XA', 'Umm Ramla'));
         $this->assertSame('not_in_release', DB::table('geo_place_changes')->where('place_id', $numbers['22'])->value('action'));
@@ -90,7 +90,7 @@ class ReleasesOfPlacesTest extends DirectoryTestCase
 
         $this->assertSame('published', app(DirectoryReleases::class)->restore('XA', 'invented'));
         $this->assertSame($numbers, array_intersect_key($this->numbers(), $numbers));
-        $this->assertSame($numbers['10'], app(FindsPlaces::class)->find('XA', $numbers['20'])->parentId);
+        $this->assertSame($numbers['10'], app(PlaceFinder::class)->find('XA', $numbers['20'])->parentId);
         $this->assertSame($numbers['22'], $this->find('XA', 'Umm Ramla'));
         $this->assertSame('held', DB::table('geo_places')->where('id', $this->numberOf('30'))->value('status'));
         $this->assertSame('one', DB::table('geo_releases')->where('id', DB::table('geo_countries')->where('code', 'XA')->value('release_id'))->value('version'));
@@ -242,7 +242,7 @@ class ReleasesOfPlacesTest extends DirectoryTestCase
 
         $this->assertSame(9, DB::table('geo_places')->count());
         $this->assertSame($madar, $this->find('XA', 'Madar of the File'));
-        $this->assertSame($madar, app(FindsPlaces::class)->find('XA', $this->numberOf('m-2', 'file-towns'))->parentId);
+        $this->assertSame($madar, app(PlaceFinder::class)->find('XA', $this->numberOf('m-2', 'file-towns'))->parentId);
         $this->assertSame('Al Madar', DB::table('geo_places')->where('id', $madar)->value('name'));
         $this->assertSame('one', DB::table('geo_releases')->where('id', DB::table('geo_countries')->where('code', 'XA')->value('release_id'))->value('version'));
 
@@ -308,7 +308,7 @@ class ReleasesOfPlacesTest extends DirectoryTestCase
 
     private function find(string $country, string $words): ?int
     {
-        return (app(FindsPlaces::class)->search(country: $country, text: $words)->places[0] ?? null)?->id;
+        return (app(PlaceFinder::class)->search(country: $country, text: $words)->places[0] ?? null)?->id;
     }
 
     /** @return array<string, int> */

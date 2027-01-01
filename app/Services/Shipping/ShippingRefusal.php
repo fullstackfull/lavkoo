@@ -53,6 +53,15 @@ final class ShippingRefusal
     /** H1-05: the carrier of this line has no approved mapping for the destination city, so it cannot deliver there. */
     public const NO_CARRIER_SERVES_THIS_CITY = 'shipping_no_carrier_serves_this_city';
 
+    /** The carrier may go there, and nobody has said yet which place of its own list this is. */
+    public const PLACE_IS_NOT_LINKED = 'shipping_this_place_waits_to_be_linked';
+
+    /** Nobody can say whether the carrier goes there: no list, no city, or words that could mean several places. */
+    public const DELIVERY_IS_NOT_CONFIRMED = 'shipping_delivery_to_this_place_is_not_confirmed';
+
+    /** The parcel is heavier than the contract with its carrier allows, or its weight is not known while the contract has a limit. */
+    public const PARCEL_IS_TOO_HEAVY = 'shipping_this_parcel_is_over_the_weight_of_its_carrier';
+
     /**
      * The whole vocabulary, read from the constants above so the list cannot fall behind them.
      *

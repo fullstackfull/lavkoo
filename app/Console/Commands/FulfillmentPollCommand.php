@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\SkipsUntilMigrated;
 use App\Services\Fulfillment\FulfillmentRecovery;
+use App\Services\Fulfillment\Providers\Oto\OtoSweep;
 use Illuminate\Console\Command;
 
 class FulfillmentPollCommand extends Command
@@ -14,7 +15,7 @@ class FulfillmentPollCommand extends Command
 
     protected $description = 'Ask each provider where its open fulfillments stand (the net under a missed webhook)';
 
-    public function handle(FulfillmentRecovery $recovery): int
+    public function handle(FulfillmentRecovery $recovery, OtoSweep $oto): int
     {
         if (!config('fulfillment.enabled')) {
             $this->line('Fulfillment integrations are disabled; nothing to do.');
@@ -25,7 +26,7 @@ class FulfillmentPollCommand extends Command
             return self::SUCCESS;
         }
 
-        $this->info('Polled ' . $recovery->pollOpenStatuses() . ' fulfillment(s).');
+        $this->info('Polled ' . ($recovery->pollOpenStatuses() + $oto->run()) . ' fulfillment(s).');
 
         return self::SUCCESS;
     }
