@@ -3,8 +3,11 @@
 namespace App\Services\Fulfillment;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Models\CarrierParcelUnit;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
+use App\Services\Fulfillment\OwnGoods\ParcelsOfOwnGoods;
+use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
 use App\Services\Fulfillment\Support\SecretRedactor;
 
 /**
@@ -18,7 +21,7 @@ class CustomerFulfillmentPresenter
 {
     private const MIXED_NOTICE_KEY = 'mixed_provider_order_notice';
 
-    public function __construct(private readonly FulfillmentAggregator $aggregator)
+    public function __construct(private readonly FulfillmentAggregator $aggregator, private readonly UnitsOfAnOrder $units)
     {
     }
 
@@ -65,11 +68,18 @@ class CustomerFulfillmentPresenter
             'tracking_url' => $status->isAcceptedByProvider() ? $fulfillment->tracking_url : null,
             'shipped_at' => $fulfillment->shipped_at?->toIso8601String(),
             'delivered_at' => $fulfillment->delivered_at?->toIso8601String(),
-            'items' => $fulfillment->items->map(static fn (ProviderFulfillmentItem $item): array => [
-                'name' => SecretRedactor::truncate($item->name, 191),
-                'quantity' => $item->quantity,
-            ])->values()->all(),
+            'items' => $this->goodsIn($fulfillment),
         ];
+    }
+
+    /** @return list<array{name: string, quantity: int}> */
+    private function goodsIn(ProviderFulfillment $fulfillment): array
+    {
+        $goods = $fulfillment->items->isEmpty() && ParcelsOfOwnGoods::isFor($fulfillment->provider)
+            ? $this->units->of($fulfillment)->map(static fn (CarrierParcelUnit $unit): array => ['name' => SecretRedactor::truncate($unit->title, 191), 'quantity' => $unit->quantity])
+            : $fulfillment->items->map(static fn (ProviderFulfillmentItem $item): array => ['name' => SecretRedactor::truncate($item->name, 191), 'quantity' => $item->quantity]);
+
+        return $goods->values()->all();
     }
 
     /** Provider-side detail collapsed to the few states a customer understands. */

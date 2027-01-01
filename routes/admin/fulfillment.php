@@ -6,6 +6,9 @@ use App\Http\Controllers\Admin\Fulfillment\CarrierPlacesController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierPlacesFileController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierStockController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierStockPlacesController;
+use App\Http\Controllers\Admin\Fulfillment\WhereGoodsStandController;
+use App\Http\Controllers\Admin\Fulfillment\ParcelStepsController;
+use App\Http\Controllers\Admin\Fulfillment\CarrierStatementsController;
 use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
 use App\Http\Controllers\Admin\Shipping\CrossBorderPairController;
 use App\Http\Controllers\Admin\Shipping\CrossBorderRouteRateController;
@@ -55,6 +58,13 @@ Route::group([
             'admin_step_up:' . implode(',', ProviderFulfillmentController::SENDS_GOODS),
             'second_approver:stock_release,' . implode(',', ProviderFulfillmentController::SENDS_GOODS),
         ])->name('fulfillments.action');
+    // What comes after a booking: a pickup, a return, an exchange, and what somebody saw of the goods that came back.
+    Route::post('fulfillments/{id}/steps', [ParcelStepsController::class, 'ask'])->whereNumber('id')->middleware(['throttle:20,1,parcel-steps', 'admin_step_up', 'second_approver:stock_release'])->name('steps.ask');
+    Route::post('fulfillments/{id}/steps/{step}/settle', [ParcelStepsController::class, 'settle'])->whereNumber(['id', 'step'])->middleware('admin_step_up')->name('steps.settle');
+    Route::post('fulfillments/{id}/steps/{step}/look', [ParcelStepsController::class, 'look'])->whereNumber(['id', 'step'])->name('steps.look');
+    // Where the units of a product are, and how far each count is trusted. Nothing here calls anybody.
+    Route::get('where-goods-stand', [WhereGoodsStandController::class, 'index'])->name('where-goods-stand');
+    Route::post('where-goods-stand/{location}', [WhereGoodsStandController::class, 'save'])->whereNumber('location')->name('where-goods-stand.save');
     // A POST: it calls the provider with our credentials, which a link on another site must not be able to trigger.
     Route::post('fulfillments/{id}/label', [ProviderFulfillmentController::class, 'label'])->whereNumber('id')->middleware('throttle:10,1')->name('fulfillments.label');
     Route::get('logs', [ProviderFulfillmentController::class, 'logs'])->name('logs');
@@ -189,6 +199,14 @@ Route::group([
             Route::post('packed', [CarrierStockController::class, 'packed'])->middleware('throttle:60,1,desk-stock-packed')->name('stock.packed');
             Route::post('promise', [CarrierStockController::class, 'promise'])->name('stock.promise');
         });
+
+        Route::get('statements', [CarrierStatementsController::class, 'index'])->name('statements');
+        Route::post('statements', [CarrierStatementsController::class, 'bring'])->middleware('throttle:20,1,desk-statements')->name('statements.bring');
+        Route::get('statements/{statement}', [CarrierStatementsController::class, 'show'])->whereNumber('statement')->name('statements.show');
+        Route::post('statements/{statement}/take', [CarrierStatementsController::class, 'take'])->whereNumber('statement')->name('statements.take');
+        Route::post('statements/{statement}/take-back', [CarrierStatementsController::class, 'takeBack'])->whereNumber('statement')->middleware('admin_step_up')->name('statements.take-back');
+        Route::post('statements/{statement}/throw-away', [CarrierStatementsController::class, 'throwAway'])->whereNumber('statement')->name('statements.throw-away');
+        Route::post('statements/parcels/{parcel}/close', [CarrierStatementsController::class, 'close'])->whereNumber('parcel')->name('statements.close');
 
         Route::get('money', [CarrierMoneyController::class, 'index'])->name('money');
         Route::post('money/read', [CarrierMoneyController::class, 'read'])->middleware('throttle:6,1,desk-money-read')->name('money.read');

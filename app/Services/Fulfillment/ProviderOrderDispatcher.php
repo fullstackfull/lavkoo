@@ -16,6 +16,7 @@ use App\Services\Fulfillment\Support\PiiRedactor;
 use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
+use App\Services\Fulfillment\OwnGoods\WhatHoldsAParcel;
 use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Fulfillment\Support\ProviderRouteSupport;
 use App\Services\Shipping\ShippingEligibility;
@@ -59,6 +60,9 @@ class ProviderOrderDispatcher
         HoldReason::ROUTE_UNSUPPORTED,
         HoldReason::ADDRESS_INCOMPLETE,
         HoldReason::PHONE_INVALID,
+        HoldReason::GOODS_NOT_CLEARED,
+        HoldReason::DECISION_IS_OF_ANOTHER_ADDRESS,
+        HoldReason::STOCK_TOO_OLD,
     ];
 
     /** Holds that only a person's send answers: they are not released by a sweep, and are released by the click that approves them. */
@@ -83,6 +87,7 @@ class ProviderOrderDispatcher
         private readonly FulfillmentCancellation $cancellation,
         private readonly FulfillmentMoney $money,
         private readonly ShipmentAccounts $accounts,
+        private readonly WhatHoldsAParcel $ownGoods,
     ) {
     }
 
@@ -172,7 +177,8 @@ class ProviderOrderDispatcher
                 return null;
             }
 
-            $hold = $this->providerHold($fulfillment, $order, $config, $adapter, $manual) ?? $this->reassessMoney($fulfillment, $order, $provider, $config);
+            $hold = $this->providerHold($fulfillment, $order, $config, $adapter, $manual) ?? $this->ownGoods->before($fulfillment, $order, $config)
+                ?? $this->reassessMoney($fulfillment, $order, $provider, $config);
             if ($hold === null) {
                 $preflight = $adapter->preflight($fulfillment->loadMissing('items'));
                 $hold = $preflight->ok ? null : [$preflight->holdReason, $preflight->detail];

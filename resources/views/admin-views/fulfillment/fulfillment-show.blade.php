@@ -67,8 +67,8 @@
             <div>
                 <section class="k-parcel__goods">
                     <h2 class="k-title">{{ translate('items') }}</h2>
-                    @if ($fulfillment->items->isEmpty() && $fulfillment->provider === \App\Services\Fulfillment\Providers\Oto\OtoAccounts::CODE)
-                    <ul>@foreach (\App\Models\OtoParcelUnit::where('provider_fulfillment_id', $fulfillment->id)->get() as $unit)<li><span></span><bdi>{{ $unit->title }}</bdi> <span class="k-num" dir="ltr">×{{ $unit->quantity }}</span></li>@endforeach</ul>
+                    @if ($ownUnits->isNotEmpty())
+                    <ul>@foreach ($ownUnits as $unit)<li><span></span><bdi>{{ $unit->title }}</bdi> <span class="k-num" dir="ltr">×{{ $unit->quantity }}</span></li>@endforeach</ul>
                     @elseif ($fulfillment->items->isEmpty())<p class="k-rounds__quiet">{{ translate('no_goods_are_written_on_this_parcel') }}</p>@else
                     <ul>
                         @foreach ($fulfillment->items as $item)
@@ -88,6 +88,7 @@
                 </section>
 
                 @includeWhen($fulfillment->provider === \App\Services\Fulfillment\Providers\Oto\OtoAccounts::CODE, 'admin-views.fulfillment.partials._oto-parcel')
+                @includeWhen(\App\Services\Fulfillment\OwnGoods\ParcelsOfOwnGoods::isFor($fulfillment->provider), 'admin-views.fulfillment.partials._own-parcel')
 
                 @if ($status === FulfillmentStatus::DryRun && !empty($fulfillment->meta['payload_preview']))
                     <section class="k-parcel__preview">

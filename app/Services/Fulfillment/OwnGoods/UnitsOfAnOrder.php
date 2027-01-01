@@ -1,13 +1,16 @@
 <?php
 
-namespace App\Services\Fulfillment\Providers\Oto;
+namespace App\Services\Fulfillment\OwnGoods;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Models\CarrierParcelUnit;
 use App\Models\Order;
 use App\Models\OtoParcel;
 use App\Models\OtoParcelUnit;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
+use App\Services\Fulfillment\Providers\Oto\OtoAccounts;
+use App\Services\Fulfillment\Providers\Oto\OtoSchema;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -19,14 +22,17 @@ use Illuminate\Support\Facades\DB;
  * A line another carrier's record names is that carrier's and is not seen here at all. Only a cancelled parcel gives its units back, and only once its
  * order is closed at OTO too: an order left open there could still be sent from its panel. One that was lost or came back to the sender still holds
  * them, and what goes out again for it is a replacement that names it.
+ *
+ * OTO keeps the units of its parcels in a book of its own, and every other carrier of the shop's goods shares one. Both are read here as one, so a unit that
+ * goes out through the platform cannot also go out directly, nor the other way round.
  */
-class OtoUnits
+class UnitsOfAnOrder
 {
     public function __construct(private readonly ProviderCurrency $currency)
     {
     }
 
-    /** @return Collection<int, object{id: int, product_id: int|null, quantity: int, left: int, sku: string, title: string, total: float|null, currency: string, weight_grams: int|null, hs_code: string|null, origin_country: string|null, category_ids: list<int>}> by order line */
+    /** @return Collection<int, object{id: int, product_id: int|null, variant_key: string, quantity: int, left: int, sku: string, title: string, total: float|null, currency: string, weight_grams: int|null, hs_code: string|null, origin_country: string|null, category_ids: list<int>}> by order line */
     public function linesOf(Order $order): Collection
     {
         $elsewhere = ProviderFulfillmentItem::where('order_id', $order->id)->where('provider', '!=', ProviderFulfillmentItem::SOURCE_IN_HOUSE)->pluck('order_detail_id')->all();
@@ -46,6 +52,7 @@ class OtoUnits
                 return (object) [
                     'id' => (int) $line->id,
                     'product_id' => $line->product_id === null ? null : (int) $line->product_id,
+                    'variant_key' => (string) $line->variant,
                     'quantity' => (int) $line->qty,
                     'left' => (int) $line->qty - ($taken[$line->id] ?? 0),
                     'sku' => mb_substr((string) ($variation['sku'] ?? $product['code'] ?? '') ?: 'L' . $line->id, 0, 170),
@@ -61,10 +68,26 @@ class OtoUnits
             ->filter()->keyBy('id');
     }
 
-    /** @return Collection<int, OtoParcelUnit> of every parcel of the order that was not cancelled; replacements apart, which hold no unit of the sale */
+    /** @return Collection<int, OtoParcelUnit|CarrierParcelUnit> of every parcel of the order that was not cancelled; replacements apart, which hold no unit of the sale */
     public function inParcels(int $orderId): Collection
     {
-        return OtoParcelUnit::query()
+        return $this->throughOto($orderId)->toBase()->concat($this->throughOthers($orderId));
+    }
+
+    /** @return Collection<int, OtoParcelUnit|CarrierParcelUnit> */
+    public function of(ProviderFulfillment $shipment): Collection
+    {
+        return match (true) {
+            $shipment->provider === OtoAccounts::CODE => OtoParcelUnit::where('provider_fulfillment_id', $shipment->id)->orderBy('id')->get(),
+            CarrierParcelSchema::ready() => CarrierParcelUnit::where('provider_fulfillment_id', $shipment->id)->orderBy('id')->get(),
+            default => collect(),
+        };
+    }
+
+    /** @return Collection<int, OtoParcelUnit> */
+    private function throughOto(int $orderId): Collection
+    {
+        return !OtoSchema::ready() ? collect() : OtoParcelUnit::query()
             ->join('provider_fulfillments', 'provider_fulfillments.id', '=', 'oto_parcel_units.provider_fulfillment_id')
             ->join('oto_parcels', 'oto_parcels.provider_fulfillment_id', '=', 'oto_parcel_units.provider_fulfillment_id')
             ->where('oto_parcel_units.order_id', $orderId)
@@ -74,10 +97,16 @@ class OtoUnits
             ->get(['oto_parcel_units.*']);
     }
 
-    /** @return Collection<int, OtoParcelUnit> */
-    public function of(ProviderFulfillment $shipment): Collection
+    /** @return Collection<int, CarrierParcelUnit> */
+    private function throughOthers(int $orderId): Collection
     {
-        return OtoParcelUnit::where('provider_fulfillment_id', $shipment->id)->orderBy('id')->get();
+        return !CarrierParcelSchema::ready() ? collect() : CarrierParcelUnit::query()
+            ->join('provider_fulfillments', 'provider_fulfillments.id', '=', 'carrier_parcel_units.provider_fulfillment_id')
+            ->join('carrier_parcels', 'carrier_parcels.provider_fulfillment_id', '=', 'carrier_parcel_units.provider_fulfillment_id')
+            ->where('carrier_parcel_units.order_id', $orderId)
+            ->whereNull('carrier_parcels.replaces_fulfillment_id')
+            ->where('provider_fulfillments.status', '!=', FulfillmentStatus::Cancelled->value)
+            ->get(['carrier_parcel_units.*']);
     }
 
     /** @param array<string, mixed> $product @return list<int> */

@@ -336,6 +336,14 @@ final class ShippingEligibility
         return $address === null ? null : self::country($address['country'] ?? null);
     }
 
+    /** The same, for whoever has read the copies of many orders already. */
+    public static function countryInCopy(?string $stored): ?string
+    {
+        $address = json_decode((string) $stored, associative: true);
+
+        return is_array($address) ? self::country($address['country'] ?? null) : null;
+    }
+
     /** The city of that same copy, where it has one. A free-text address has none, and then the carrier's coverage cannot be judged. */
     private static function cityOfOrder(int|string $orderId): ?int
     {

@@ -11,6 +11,8 @@ use App\Services\Fulfillment\Contracts\KnowsItsParcels;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Contracts\TellsItsMoney;
 use App\Services\Fulfillment\FulfillmentSchema;
+use App\Services\Fulfillment\OwnGoods\ParcelsOfOwnGoods;
+use App\Services\Fulfillment\OwnGoods\ParcelsOfTheBook;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderRegistry;
 use App\Services\Fulfillment\ShipmentAccounts;
@@ -41,7 +43,7 @@ class CarrierDesks
     /** The carrier by its code, where it has a desk at all. */
     public function carrier(string $code): ?ProviderIdentity
     {
-        return self::isReady() && is_array(config('carrier_desks.' . $code)) ? $this->carriers->identity($code) : null;
+        return self::isReady() && (is_array(config('carrier_desks.' . $code)) || ParcelsOfOwnGoods::isFor($code)) ? $this->carriers->identity($code) : null;
     }
 
     public function of(string $provider, string $accountKey): CarrierDesk
@@ -53,6 +55,14 @@ class CarrierDesks
     public function isOn(string $provider, string $accountKey, string $switch): bool
     {
         return (bool) $this->of($provider, $accountKey)->getAttribute($switch);
+    }
+
+    /** @return list<string> what an account of this company can be used for here: a company without a store has no switch for one */
+    public function switchesOf(string $provider): array
+    {
+        $ofAStore = is_array(config('carrier_desks.' . $provider)) ? CarrierDesk::SWITCHES : ['books_costs'];
+
+        return [...$ofAStore, ...(ParcelsOfOwnGoods::isFor($provider) ? CarrierDesk::SWITCHES_OF_RUNNING : ['takes_statements'])];
     }
 
     /** @throws NotDone */
@@ -67,7 +77,7 @@ class CarrierDesks
     public function save(string $provider, string $accountKey, array $said, ?int $by): CarrierDesk
     {
         $desk = $this->of($provider, $accountKey);
-        $before = $desk->only([...CarrierDesk::SWITCHES, ...array_keys(CarrierDesk::DECISIONS), 'owner', 'money_currency']);
+        $before = $desk->only([...CarrierDesk::SWITCHES, ...CarrierDesk::SWITCHES_OF_RUNNING, ...CarrierDesk::WHERE_FEES_ARE_PAID, ...array_keys(CarrierDesk::DECISIONS), 'owner', 'money_currency']);
         $desk->fill(array_intersect_key($said, $before) + ['updated_by' => $by])->save();
         $this->audit->record(action: 'carrier_desk.saved', subject: $desk, before: $before, after: $desk->only(array_keys($before)));
 
@@ -84,7 +94,7 @@ class CarrierDesks
     {
         $named = [];
         foreach ($this->connections->accounts($carrier) as $account) {
-            $named[self::keepsABook($carrier->code()) ? (string) $account->accountId : $account->country] = $account;
+            $named[self::keyOf($account)] = $account;
         }
 
         return $named;
@@ -96,6 +106,12 @@ class CarrierDesks
         $carrier = $this->carriers->identity($provider) ?? throw new NotDone(translate('this_carrier_is_not_known_here'));
 
         return $this->accountsOf($carrier)[$accountKey] ?? throw new NotDone(translate('this_account_is_not_known_here'));
+    }
+
+    /** What names an account here. */
+    public static function keyOf(ProviderConfig $account): string
+    {
+        return self::keepsABook($account->provider->code()) ? (string) $account->accountId : $account->country;
     }
 
     /** What names the account a parcel was sent under. */
@@ -128,7 +144,7 @@ class CarrierDesks
     /** Null for a carrier whose parcels are known by the items of their shipments. */
     public function parcels(string $provider): ?KnowsItsParcels
     {
-        $desk = $this->deskOf($provider, 'parcels');
+        $desk = ParcelsOfOwnGoods::isFor($provider) ? app(ParcelsOfTheBook::class) : $this->deskOf($provider, 'parcels');
 
         return $desk instanceof KnowsItsParcels ? $desk : null;
     }
