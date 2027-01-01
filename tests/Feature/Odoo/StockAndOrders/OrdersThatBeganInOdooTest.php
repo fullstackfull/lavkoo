@@ -7,6 +7,7 @@ use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Engine\HearingRun;
 use App\Services\Odoo\StockAndOrders\Orders\SalePolicy;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -23,7 +24,7 @@ class OrdersThatBeganInOdooTest extends TestCase
     {
         parent::setUp();
         $this->shareOrdersWithOdoo(self::MARKED);
-        DB::table('odoo_scopes')->update(['storefront_country' => 'KW']);
+        DB::table('odoo_scopes')->update(['storefront_country' => StorefrontResolver::fromConfig()->defaultCountry()]);
         DB::table('currencies')->insertOrIgnore([['code' => 'KWD', 'name' => 'Dinar', 'symbol' => 'KD', 'exchange_rate' => 1, 'status' => 1]]);
         DB::table('business_settings')->updateOrInsert(['type' => 'system_default_currency'], ['value' => DB::table('currencies')->where('code', 'KWD')->value('id')]);
         cache()->flush();
@@ -99,8 +100,19 @@ class OrdersThatBeganInOdooTest extends TestCase
         $this->assertSame(0, DB::table('orders')->count());
     }
 
+    public function test_an_order_of_a_country_that_orders_do_not_name_is_not_written_as_one_of_the_default_country(): void
+    {
+        DB::table('odoo_scopes')->update(['storefront_country' => 'KW']);
+        $this->openPlace();
+        $sale = $this->saleThere();
+        $this->hearAll();
+
+        $this->assertSame(['market_not_recorded', 0], [$this->reasonAside('sale.order:' . $sale), DB::table('orders')->count()]);
+    }
+
     public function test_what_a_person_did_to_our_sale_there_is_shown_and_not_followed(): void
     {
+        DB::table('odoo_scopes')->update(['storefront_country' => 'KW']);
         $this->openPlace();
         $this->salesPolicy(self::MARKED + [SalePolicy::CONFIRM_WHEN => SalePolicy::PLACED]);
         $this->place();

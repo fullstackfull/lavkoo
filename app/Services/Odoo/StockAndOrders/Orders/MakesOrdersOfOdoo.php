@@ -2,20 +2,20 @@
 
 namespace App\Services\Odoo\StockAndOrders\Orders;
 
-use App\Services\SalesChannels\Dispatch\ChannelOrderMarket;
+use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Utils\OrderManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
  * Writes an order that began in Odoo. Past the checkout on purpose: no units are taken, no customer is written to, no points or commission are earned and no payment is asked for. Its units
- * are marked as sold, and since Odoo counted the sale they are not taken off a second time.
+ * are marked as sold. Odoo counted the sale already, so from the next figure on that shows it they are not taken off a second time.
  */
 class MakesOrdersOfOdoo
 {
     public const PAID_WITH = 'odoo';
 
-    public function __construct(private readonly ChannelOrderMarket $market)
+    public function __construct(private readonly OrderStorefrontSnapshot $storefronts)
     {
     }
 
@@ -30,7 +30,7 @@ class MakesOrdersOfOdoo
                 'payment_status' => 'unpaid', 'payment_method' => self::PAID_WITH, 'order_status' => 'confirmed', 'transaction_ref' => $sale->number, 'order_group_id' => OrderManager::generateUniqueOrderID(),
                 'paid_amount' => 0, 'admin_commission' => 0, 'tax_model' => 'exclude', 'order_type' => 'default_type', 'order_note' => 'Odoo ' . $sale->number,
                 'shipping_address' => $sale->addressId ?? 0, 'billing_address' => $sale->addressId ?? 0, 'shipping_address_data' => $address, 'billing_address_data' => $address, 'created_at' => now(), 'updated_at' => now(),
-            ] + $this->market->columnsOf($sale->country)));
+            ]));
 
             $products = DB::table('products')->whereIn('id', array_column($sale->lines, 'product'))->get()->keyBy('id');
             foreach ($sale->lines as $line) {
@@ -41,7 +41,12 @@ class MakesOrdersOfOdoo
                     'variant' => $line['variant'], 'variation' => '[]', 'delivery_status' => 'pending', 'payment_status' => 'unpaid', 'is_stock_decreased' => 1, 'created_at' => now(), 'updated_at' => now(),
                 ]));
             }
-            $this->market->recordOn(orderId: $orderId, market: $sale->country);
+            $this->storefronts->record($orderId);
+            $this->storefronts->stampTheRowsOfASale($orderId);
+            $recorded = $this->storefronts->currencyOfRecord($orderId);
+            if ($recorded !== null && $recorded !== $sale->currency) {
+                throw new SaleInDoubt('currency_differs');
+            }
 
             return $orderId;
         });

@@ -124,6 +124,14 @@ class SalesFromOdoo implements HearsOdoo
         return InboundResult::Created;
     }
 
+    /** Confirmed, and with the mark that was decided: for a sale a person looks at, which no search narrowed. */
+    public function isOfThisShop(OdooScope $scope, RemoteRecord $record): bool
+    {
+        $field = $this->markField($scope);
+
+        return $field !== null && $record->values['state'] === 'sale' && (RemoteValue::text($record->values[$field]) ?? RemoteValue::id($record->values[$field])) == $this->policy->setting($scope, self::MARK_VALUE);
+    }
+
     /** @throws SaleInDoubt */
     public function makeOrder(OdooScope $scope, RemoteRecord $record): int
     {

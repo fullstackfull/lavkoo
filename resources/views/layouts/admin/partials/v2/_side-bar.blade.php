@@ -702,6 +702,7 @@
                     ['costs-profit', 'Profitability', 'admin.operational-costs.profit.index', 'admin/operational-costs/profit*'],
                     ['costs-reports', 'Cost_Reports', 'admin.operational-costs.reports.index', 'admin/operational-costs/reports*'],
                     ['costs-odoo', 'Odoo_Accounting', 'admin.accounting.odoo.index', 'admin/accounting/odoo*'],
+                    ['costs-odoo-stock', 'stock_and_orders_with_odoo', 'admin.odoo.stock-and-orders.shelves', 'admin/odoo/stock-and-orders*'],
                 ]];
             }
             if (\App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens()) {

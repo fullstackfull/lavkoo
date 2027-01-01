@@ -12,7 +12,8 @@ use App\Services\Odoo\StockAndOrders\Stock\StockPlaces;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
 use App\Services\Odoo\StockAndOrders\Support\RemoteValue;
 use App\Services\OperationalCosts\Support\Money;
-use App\Services\SalesChannels\Dispatch\ChannelOrderMarket;
+use App\Services\Storefront\OrderStorefrontSnapshot;
+use App\Services\Storefront\StorefrontResolver;
 
 /** Reads a sale that began in Odoo, line by line, and refuses by name whatever this shop would have to guess. */
 class ReadsOrdersOfOdoo
@@ -22,7 +23,7 @@ class ReadsOrdersOfOdoo
         private readonly LinkBook $links,
         private readonly SalePolicy $policy,
         private readonly StockPlaces $places,
-        private readonly ChannelOrderMarket $market,
+        private readonly OrderStorefrontSnapshot $orders,
     ) {
     }
 
@@ -37,7 +38,12 @@ class ReadsOrdersOfOdoo
         if ($scope->storefrontCountry === '') {
             throw new SaleInDoubt('no_market_named');
         }
-        $ours = $this->market->columnsOf($scope->storefrontCountry)['currency_code'] ?? Currency::find(getWebConfig(name: 'system_default_currency'))?->code;
+        $ofTheMarket = $this->orders->currencyToBeRecorded(country: $scope->storefrontCountry);
+        // Where an order records no market it is read as one of the default storefront.
+        if ($ofTheMarket === null && $scope->storefrontCountry !== StorefrontResolver::fromConfig()->defaultCountry()) {
+            throw new SaleInDoubt('market_not_recorded');
+        }
+        $ours = $ofTheMarket ?? Currency::find(getWebConfig(name: 'system_default_currency'))?->code;
         if ($ours === null || RemoteValue::name($sale->values['currency_id']) !== $ours) {
             throw new SaleInDoubt('currency_differs');
         }

@@ -55,7 +55,9 @@ trait SharesStockWithOdoo
 
     protected function shareStockWithOdoo(): void
     {
-        $this->buildSalesChannelSchema();
+        if (!Schema::hasTable('sales_channel_accounts')) {
+            $this->buildSalesChannelSchema();
+        }
         Schema::table('order_details', static function (Blueprint $table): void {
             $table->boolean('is_stock_decreased')->default(true);
         });
