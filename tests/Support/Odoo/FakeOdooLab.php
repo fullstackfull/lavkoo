@@ -61,6 +61,7 @@ final class FakeOdooLab
             'catalogue' => $this->person('catalogue', 'Lab integration that may keep goods', ['north', 'gulf']),
             'reader' => $this->person('reader', 'Lab reader of one company', ['north']),
         ];
+        $this->make('account.analytic.plan', ['name' => 'Project']);
         $plan = $this->make('account.analytic.plan', ['name' => 'Lab shops']);
         $shops = array_map(fn (string $name): int => $this->in('north', 'account.analytic.account', ['name' => $name, 'plan_id' => $plan]), ['Lab shop one', 'Lab shop two']);
         $this->db->set('res.company', $this->companies['north'], ['fiscalyear_lock_date' => self::CLOSED_UNTIL]);

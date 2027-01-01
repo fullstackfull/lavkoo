@@ -455,7 +455,7 @@ final class FakeOdooBooks extends FakeOdooApp
                 $field === 'price_include' && $this->major() >= 18 => $this->isIncluded($id),
                 default => self::NOT_MINE,
             },
-            'account.analytic.account' => $field === 'balance' ? array_sum(array_map(fn (int $line): float => $this->db->value('account.analytic.line', $line, 'amount'), $this->db->ids('account.analytic.line', ['account_id' => $id]))) + 0.0 : self::NOT_MINE,
+            'account.analytic.account' => $field === 'balance' ? array_sum(array_map(fn (int $line): float => $this->db->value('account.analytic.line', $line, 'amount'), $this->db->ids('account.analytic.line', [$this->fieldOfPlan($id) => $id]))) + 0.0 : self::NOT_MINE,
             default => self::NOT_MINE,
         };
     }
@@ -724,11 +724,19 @@ final class FakeOdooBooks extends FakeOdooApp
                     throw new FakeOdooDoesNotKnow('A share over several analytic plans is not simulated.');
                 }
                 $this->db->add('account.analytic.line', [
-                    'name' => $row['name'] ?: $this->db->value('account.move', $move, 'name'), 'account_id' => (int) $account, 'amount' => self::round(-$row['balance'] * $share / 100), 'move_line_id' => $line, 'unit_amount' => $row['quantity'],
+                    'name' => $row['name'] ?: $this->db->value('account.move', $move, 'name'), $this->fieldOfPlan((int) $account) => (int) $account, 'amount' => self::round(-$row['balance'] * $share / 100), 'move_line_id' => $line, 'unit_amount' => $row['quantity'],
                     'date' => $this->db->value('account.move', $move, 'date'), 'company_id' => $this->db->value('account.move', $move, 'company_id'), 'general_account_id' => $row['account_id'], 'product_id' => $row['product_id'] ?? false, 'partner_id' => $row['partner_id'] ?? false,
                 ]);
             }
         }
+    }
+
+    /** Each plan but the first has a field of its own on an analytic line, and then `account_id` is empty. */
+    private function fieldOfPlan(int $account): string
+    {
+        $plan = $this->db->value('account.analytic.account', $account, 'plan_id');
+
+        return $plan === 1 ? 'account_id' : "x_plan{$plan}_id";
     }
 
     /** @return array<string, mixed> */
