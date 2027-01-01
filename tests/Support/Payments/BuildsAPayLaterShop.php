@@ -11,8 +11,11 @@ use App\Models\PaymentGatewayMove;
 use App\Models\PaymentGatewayOffer;
 use App\Models\PaymentRequest;
 use App\Models\User;
+use App\Services\Payments\Bnpl\Connectors\Deema\DeemaConnector;
+use App\Services\Payments\Bnpl\Connectors\Madfu\MadfuConnector;
 use App\Services\Payments\Bnpl\Connectors\TabbyConnector;
 use App\Services\Payments\Bnpl\Connectors\TamaraConnector;
+use App\Services\Payments\Bnpl\Connectors\Taly\TalyConnector;
 use App\Services\Payments\Bnpl\Providers\TabbyProvider;
 use App\Services\Payments\Bnpl\Providers\TamaraProvider;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
@@ -48,9 +51,18 @@ trait BuildsAPayLaterShop
 
     private const COUNTRIES = ['SA' => 'Saudi Arabia', 'AE' => 'United Arab Emirates', 'KW' => 'Kuwait', 'BH' => 'Bahrain', 'OM' => 'Oman'];
 
+    private const PHONES = ['SA' => '0551234567', 'AE' => '+971501234567', 'KW' => '+96550001234', 'BH' => '+97336001234', 'OM' => '+96892001234'];
+
+    private const PAGES = [
+        'tabby' => 'https://checkout.tabby.', 'tamara' => 'https://checkout.tamara.co/', 'deema' => 'https://sandbox-pay.deema.me/',
+        'madfu' => 'https://checkout-staging.madfu.com.sa/', 'taly' => 'https://www.dev-taly.io/checkout/',
+    ];
+
     protected SimulatedTabby $tabby;
 
     protected SimulatedTamara $tamara;
+
+    protected SimulatedInstalments $instalments;
 
     protected function openThePayLaterShop(): void
     {
@@ -84,12 +96,13 @@ trait BuildsAPayLaterShop
         }
         app()->bind('bnpl.provider.tabby', TabbyProvider::class);
         app()->bind('bnpl.provider.tamara', TamaraProvider::class);
-        $this->connectors(app(TabbyConnector::class), app(TamaraConnector::class));
+        $this->connectors(...array_map(app(...), [TabbyConnector::class, TamaraConnector::class, DeemaConnector::class, MadfuConnector::class, TalyConnector::class]));
 
         $this->tabby = new SimulatedTabby();
         $this->tamara = new SimulatedTamara();
+        $this->instalments = new SimulatedInstalments();
         Http::preventStrayRequests();
-        Http::fake(fn (Sent $request) => $this->tabby->answers($request) ?? $this->tamara->answers($request));
+        Http::fake(fn (Sent $request) => $this->tabby->answers($request) ?? $this->tamara->answers($request) ?? $this->instalments->answers($request));
     }
 
     /** A merchant of Tabby on the platform of its region, and a key that says for which environment it is. */
@@ -121,7 +134,7 @@ trait BuildsAPayLaterShop
             ['gateway' => $account->gateway, 'market' => $market],
             ['is_on' => true, 'environment' => $account->environment],
         );
-        if (!PaymentGatewayMove::query()->where(['gateway' => $account->gateway, 'market' => $market])->exists()) {
+        if (in_array($account->gateway, ['tabby', 'tamara'], true) && !PaymentGatewayMove::query()->where(['gateway' => $account->gateway, 'market' => $market])->exists()) {
             $this->isGoverned(gateway: $account->gateway, market: $market);
         }
     }
@@ -130,8 +143,9 @@ trait BuildsAPayLaterShop
     protected function asksToPayLater(string $gateway, string $market, ?User $customer = null, ?string $deliverTo = null): TestResponse
     {
         $customer ??= $this->makeCustomer();
+        $customer->forceFill(['phone' => self::PHONES[$market]])->save();
         $this->fillTheCartFrom(customer: $customer, country: $market, productId: self::PRODUCTS[$market]);
-        $address = $this->makeLegacyAddress($customer->id, overrides: ['country' => self::COUNTRIES[$deliverTo ?? $market]]);
+        $address = $this->makeLegacyAddress($customer->id, overrides: ['country' => self::COUNTRIES[$deliverTo ?? $market], 'phone' => self::PHONES[$deliverTo ?? $market]]);
 
         return $this->startInTheApp($customer, $market, ['payment_method' => $gateway, 'address_id' => $address->id]);
     }
@@ -142,7 +156,7 @@ trait BuildsAPayLaterShop
         $this->asksToPayLater(gateway: $gateway, market: $market)->assertOk();
         $row = PaymentAttempt::query()->latest('created_at')->latest('id')->firstOrFail();
         $page = $this->get(route(StartsAPayment::START, ['attempt' => $row->id]));
-        $this->assertStringStartsWith($gateway === 'tabby' ? 'https://checkout.tabby.' : 'https://checkout.tamara.co/', (string) $page->headers->get('location'), json_encode(DB::table('payment_attempt_events')->where('attempt_id', $row->id)->get()));
+        $this->assertStringStartsWith(self::PAGES[$gateway], (string) $page->headers->get('location'), json_encode(DB::table('payment_attempt_events')->where('attempt_id', $row->id)->get()));
 
         return $row->refresh()->toAttempt();
     }

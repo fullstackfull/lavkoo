@@ -6,9 +6,12 @@ use App\Enums\Bnpl\AttemptStatus;
 use App\Models\BnplPaymentAttempt;
 use App\Models\PaymentAttempt;
 use App\Services\Payments\Bnpl\ChosenByTheEngine;
+use App\Services\Payments\Bnpl\Connectors\Deema\DeemaConnector;
+use App\Services\Payments\Bnpl\Connectors\Madfu\MadfuConnector;
 use App\Services\Payments\Bnpl\Connectors\PromisesOfTheEngine;
 use App\Services\Payments\Bnpl\Connectors\TabbyConnector;
 use App\Services\Payments\Bnpl\Connectors\TamaraConnector;
+use App\Services\Payments\Bnpl\Connectors\Taly\TalyConnector;
 use App\Services\Payments\Bnpl\Plans\DeemaPlans;
 use App\Services\Payments\Bnpl\Plans\TabbyPlans;
 use App\Services\Payments\Bnpl\Plans\TalyPlans;
@@ -22,7 +25,7 @@ class PayLaterServiceProvider extends ServiceProvider
     /** What may be shown under a price, by provider ({@see \App\Services\Payments\Bnpl\Plans\GivesPlans}). */
     private const PLANS = [TabbyPlans::class, TamaraPlans::class, DeemaPlans::class, TalyPlans::class];
 
-    private const CONNECTORS = [TabbyConnector::class, TamaraConnector::class];
+    private const CONNECTORS = [TabbyConnector::class, TamaraConnector::class, DeemaConnector::class, MadfuConnector::class, TalyConnector::class];
 
     public function register(): void
     {
