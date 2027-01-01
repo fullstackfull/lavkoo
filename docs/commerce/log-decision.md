@@ -54,22 +54,64 @@ A name begins with the code of its company and an underscore; anything else is n
 - `Tests\Support\Fulfillment\SimulatedConnector::as('bosta', ...)`: a company that does what the test says.
 - `Tests\Support\Fulfillment\OpensCarrierAccounts`: `carrierAccountTables()`, `carrierAccount()`, `opensRoad()`.
 
+## Who ships for whom
+
+Feature switch `who_ships_status`, off. While it is off nobody is asked, nothing is kept and no page changes.
+
+### For pages
+
+| What | Where |
+|---|---|
+| The rules of now, one version, all versions | `OwnersRules::current()`, `version(number)`, `history()` |
+| Save; go back to an older one (both make a new version) | `save(rules, basedOn, by, note)`, `goBack(to, basedOn, by)`. `NotAllowed` with reasons where somebody saved in between or a rule cannot be read |
+| A rule in words | `RuleInWords::of(rule)` |
+| Try an order, with no call outside | `DraftOfAnOrder::parcel(array)`, then `TryingTheRules::tryOrder(parcel, ?version)` |
+| What a draft of rules would change | `TryingTheRules::effectOf(rules, ?samples)`; `isAnother()` marks what changes |
+| The parcels of an order and who ships them | `KeptDecisions::ofOrder(orderId)`; `WhoShipsAnOrder::ask(orderId)` decides again what is not booked |
+| Give one parcel by hand; leave it to the rules again | `WhoShipsAnOrder::choose(orderId, parcel, account, service, by, role)`, `leaveToTheRules(orderId, parcel)` |
+
+Facts nobody can tell yet, so that a rule that asks for one leaves the parcel undecided: branch, shop of an influencer, speed, policy of delivery, service area, size, special kind of goods. Groups of customers do not exist on the platform and count as none. Show this beside the condition.
+
+### How it is decided
+
+1. Bans come first. A condition nobody can answer counts for a ban and not for a gift.
+2. Of the rules that speak of a parcel the highest place wins. Within it the companies that may: account on, role given, road open, place covered, cash taken, documents there.
+3. By place, or by price or speed only where the rule says so and every price is known in one currency. Equal ones are left undecided, with what can be repaired.
+4. No rule speaks: a company that stood before goes on as before; a new one is given nothing.
+
+### Where it is asked
+
+| Moment | By |
+|---|---|
+| Before a payment, website and app | `ShippingEligibility::refusalBeforePayment` → `WhoShipsABasket::ask`. Refusal `shipping_nobody_may_carry_this_parcel`; nothing is charged |
+| Ways of delivery in the basket | `WhoShipsABasket::mayOffer(account, groups, address, ?service)`. Every connector that shows a service asks it; OTO does |
+| The order is placed | `WhoShipsAnOrder::askWhenPlaced`, in the transaction that writes the order |
+| Before a booking | `WhoShipsAnOrder::beforeBooking`, in the transaction that claims it. Otherwise the shipment waits with `hold_who_ships` |
+
+Basket and order are split by one hand (`ParcelsOfGoods`): one parcel for each place. A place is a company's store or a warehouse; where several warehouses could send the goods, none is named, and the market of a product never stands for its country. The order keeps lines and place (`who_ships_decisions.goods`), so stock that moves later does not move a parcel. `booked_at` closes the row; it opens again only where the booking never came about or its cancelling is confirmed.
+
+A company that keeps goods in several accounts says so with `TellsWhereItsGoodsLie::accountsOfProducts(productIds)`; the order line is then written down under that account.
+
+Making and splitting shipments is not done here. Goods whose parcel was given to another company than the one that made the shipment wait, and say so.
+
 ## Done
 
-- The contracts and everything above.
+- Accounts, roles, roads, modes and contracts; rules with versions; trying; manual choice; basket, checkout, app, order and queue.
 
 ## Next
 
-- The rules of the owner with versions, the decision itself, "try an order"; then the basket, checkout, panel, app and queue ask it. Until then `decide` answers `as_before`.
+- RUNNING makes the shipments out of the kept decisions. PAGES draws the pages.
 
-**First step for whoever goes on:** `Decision/WhoShipsByTheOwnersRules.php`.
+**First step for whoever goes on:** `Decision/Parcels/WhoShipsAnOrder.php`.
 
 ## Lines proposed for lists kept by hand
 
 Left red on purpose; whoever keeps the lists decides.
 
-- `docs/gcc/table-ownership.json`: `carrier_accounts`, `carrier_account_roles`, `carrier_account_operations`, `carrier_account_roads` → Fulfillment.
+- `docs/gcc/table-ownership.json`: `carrier_accounts`, `carrier_account_roles`, `carrier_account_operations`, `carrier_account_roads`, `who_ships_versions`, `who_ships_decisions` → Fulfillment.
 - `ACompanyIsWrittenFromItsCountryTest`, `READS_ONLY`: `app/Models/CarrierAccount.php` and `app/Services/Fulfillment/Decision/Data/SellerAsked.php`. The legal entity an account was signed by is typed by a person from the contract; no document is issued from it.
 - `EveryPersonalColumnOfACopyIsAnsweredForTest`: `carrier_accounts.credentials` is emptied in a copy; `carrier_accounts.branch` is a branch of a company and nobody's.
 - `tests/Fixtures/storefront-key-stored-readings.php`, under the shop: `app/Models/CarrierAccount.php` `-` 1; `CarrierAccountBook.php` `configOf` 2 and `write` 1. Which shop an account serves.
 - `docs/gcc/INTEGRATION_MAP.md`: one row each for bosta, flextock, mylerz and aramex, written by who builds the connector.
+- `ShippingRefusalTextTest::HOW_MANY_REASONS`: one more, `shipping_nobody_may_carry_this_parcel`; it reads in all seven languages. The number there was behind before this change.
+- `ACompanyIsWrittenFromItsCountryTest`, where a company is written: `SamplesOfParcels.php` and `DraftOfAnOrder.php`. Both only make up a parcel to try and write nothing.
