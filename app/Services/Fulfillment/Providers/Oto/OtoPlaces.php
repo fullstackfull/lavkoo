@@ -11,6 +11,7 @@ use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Geography\Contracts\ListsPlacesOfACarrier;
 use App\Services\Geography\Contracts\ResolvesPlacesForCarriers;
 use App\Services\Geography\Data\CarrierScope;
+use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -107,6 +108,16 @@ class OtoPlaces implements ListsPlacesOfACarrier
         }
 
         return $this->linked($account, $address, $country) ?? $this->destination($this->sameWords($account, $address, $country));
+    }
+
+    /** Cities a person may mean by a word, for them to choose from. None is chosen for them. @param list<int> $accountIds @return Collection<int, OtoPlace> */
+    public function like(array $accountIds, ?string $country, string $word): Collection
+    {
+        $begins = mb_substr(self::key($word), 0, 3);
+
+        return $begins === '' ? collect() : OtoPlace::whereIn('oto_account_id', $accountIds)->whereNull('missing_since')
+            ->when($country !== null, static fn (Builder $rows) => $rows->where('country', $country))
+            ->where('city_key', 'like', '%' . addcslashes($begins, '%_\\') . '%')->orderBy('city_word')->limit(60)->get();
     }
 
     /** What OTO answers about the customer's own door. Without its coordinates it is not asked: the middle of a city is not the door. */

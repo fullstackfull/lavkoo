@@ -1,6 +1,6 @@
 {
  "_meta": {
-  "note": "Names and order of the levels of a country and the fields of its addresses, written for this project. '*' is every country without a template of its own. The panel keeps what a shop changes. A level named here that the directory holds no place of is written by hand. `chosen` marks the levels a customer may stop at; where no level has it, these are the city, the district and the block."
+  "note": "Names and order of the levels of a country and the fields of its addresses, written for this project. '*' is every country without a template of its own. The panel keeps what a shop changes. A level named here that the directory holds no place of is written by hand. `chosen` marks the levels a customer may stop at; where no level has it, these are the city, the district and the block. `known_count` is how many of a level there are by `known_from`: a source, its address and the day it was read. Where nobody said so it is left out, and no share is shown."
  },
  "countries": {
   "*": {
@@ -137,7 +137,13 @@
       "ar": "المنطقة",
       "en": "Region"
      },
-     "use": "required"
+     "use": "required",
+     "known_count": 13,
+     "known_from": {
+      "name": "ISO 3166-2",
+      "url": "https://www.iso.org/obp/ui/#iso:code:3166",
+      "read_on": "2026-11-06"
+     }
     },
     {
      "code": "admin2",
@@ -247,7 +253,13 @@
       "ar": "الإمارة",
       "en": "Emirate"
      },
-     "use": "required"
+     "use": "required",
+     "known_count": 7,
+     "known_from": {
+      "name": "ISO 3166-2",
+      "url": "https://www.iso.org/obp/ui/#iso:code:3166",
+      "read_on": "2026-12-01"
+     }
     },
     {
      "code": "admin3",
@@ -352,7 +364,13 @@
       "ar": "المحافظة",
       "en": "Governorate"
      },
-     "use": "optional"
+     "use": "optional",
+     "known_count": 6,
+     "known_from": {
+      "name": "ISO 3166-2",
+      "url": "https://www.iso.org/obp/ui/#iso:code:3166",
+      "read_on": "2026-12-01"
+     }
     },
     {
      "code": "admin2",
@@ -472,7 +490,13 @@
       "ar": "البلدية",
       "en": "Municipality"
      },
-     "use": "optional"
+     "use": "optional",
+     "known_count": 8,
+     "known_from": {
+      "name": "ISO 3166-2",
+      "url": "https://www.iso.org/obp/ui/#iso:code:3166",
+      "read_on": "2026-12-01"
+     }
     },
     {
      "code": "locality",
@@ -574,7 +598,13 @@
       "ar": "المحافظة",
       "en": "Governorate"
      },
-     "use": "optional"
+     "use": "optional",
+     "known_count": 4,
+     "known_from": {
+      "name": "ISO 3166-2",
+      "url": "https://www.iso.org/obp/ui/#iso:code:3166",
+      "read_on": "2026-12-01"
+     }
     },
     {
      "code": "locality",
@@ -676,7 +706,13 @@
       "ar": "المحافظة",
       "en": "Governorate"
      },
-     "use": "required"
+     "use": "required",
+     "known_count": 11,
+     "known_from": {
+      "name": "ISO 3166-2",
+      "url": "https://www.iso.org/obp/ui/#iso:code:3166",
+      "read_on": "2026-12-01"
+     }
     },
     {
      "code": "admin2",
@@ -778,7 +814,13 @@
       "ar": "المحافظة",
       "en": "Governorate"
      },
-     "use": "required"
+     "use": "required",
+     "known_count": 27,
+     "known_from": {
+      "name": "PCGN, Egypt – Administrative Divisions",
+      "url": "https://assets.publishing.service.gov.uk/media/5a7e3c77ed915d74e33f0f0e/PCGN_Egypt_Admin_Structure.pdf",
+      "read_on": "2027-01-01"
+     }
     },
     {
      "code": "admin2",
@@ -880,7 +922,13 @@
       "ar": "المحافظة",
       "en": "Governorate"
      },
-     "use": "required"
+     "use": "required",
+     "known_count": 14,
+     "known_from": {
+      "name": "OCHA Syria, COD-AB v01",
+      "url": "https://data.humdata.org/dataset/356a63e9-90aa-4b9c-a938-58ef24469c00",
+      "read_on": "2026-12-18"
+     }
     },
     {
      "code": "admin2",
@@ -888,7 +936,13 @@
       "ar": "المنطقة",
       "en": "District"
      },
-     "use": "optional"
+     "use": "optional",
+     "known_count": 62,
+     "known_from": {
+      "name": "OCHA Syria, COD-AB v01",
+      "url": "https://data.humdata.org/dataset/356a63e9-90aa-4b9c-a938-58ef24469c00",
+      "read_on": "2026-12-18"
+     }
     },
     {
      "code": "admin3",
@@ -896,7 +950,13 @@
       "ar": "الناحية",
       "en": "Subdistrict"
      },
-     "use": "optional"
+     "use": "optional",
+     "known_count": 272,
+     "known_from": {
+      "name": "OCHA Syria, COD-AB v01",
+      "url": "https://data.humdata.org/dataset/356a63e9-90aa-4b9c-a938-58ef24469c00",
+      "read_on": "2026-12-18"
+     }
     },
     {
      "code": "locality",

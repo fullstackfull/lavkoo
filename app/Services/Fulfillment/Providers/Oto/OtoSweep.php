@@ -9,7 +9,7 @@ use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\FulfillmentRecovery;
 use Illuminate\Database\Eloquent\Builder;
 
-/** The net under everything OTO should have told and did not. A shop without an account of OTO is answered by one look at one table. */
+/** The net under everything OTO should have told and did not. A shop without an account of OTO is known by its settings, and its database is asked nothing. */
 class OtoSweep
 {
     private const AT_ONCE = 50;
@@ -27,7 +27,7 @@ class OtoSweep
     /** @return int how many things were looked at */
     public function run(): int
     {
-        if (!config('fulfillment.enabled') || $this->accounts->accounts() === []) {
+        if (!config('fulfillment.enabled') || !OtoAccounts::wereEverOpened() || $this->accounts->accounts() === []) {
             return 0;
         }
         $looked = $this->notifications->workOnWaiting(self::AT_ONCE)

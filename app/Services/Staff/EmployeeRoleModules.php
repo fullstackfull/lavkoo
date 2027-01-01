@@ -5,6 +5,7 @@ namespace App\Services\Staff;
 use App\Enums\GlobalConstant;
 use App\Services\Analytics\AnalyticsPermissionService;
 use App\Services\DeveloperPortal\DeveloperPortalPermissionService;
+use App\Services\Geography\GeographyPermissionService;
 use App\Services\Monitoring\MonitoringPermissionService;
 use App\Services\Storefront\StorefrontPermissionService;
 use App\Services\Theme\ThemePermissionService;
@@ -27,6 +28,7 @@ final class EmployeeRoleModules
             + ThemePermissionService::all()
             + AnalyticsPermissionService::all()
             + DeveloperPortalPermissionService::all()
+            + GeographyPermissionService::all()
         );
     }
 }

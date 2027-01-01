@@ -78,8 +78,13 @@ class CarrierPlacesController extends Controller
 
     public function close(CarrierPlaceScope $scope, CarrierScopes $scopes): RedirectResponse
     {
-        $scope->is_on ? $scopes->close($scope) : $scopes->open($scope->asked());
-        ToastMagic::success(translate($scope->refresh()->is_on ? 'places_scope_opened' : 'places_scope_closed'));
+        if ($scope->is_on) {
+            $scopes->close($scope);
+            ToastMagic::success(translate('places_scope_closed'));
+        } else {
+            $scopes->open($scope->asked());
+            ToastMagic::success(translate('places_scope_opened'));
+        }
 
         return back();
     }

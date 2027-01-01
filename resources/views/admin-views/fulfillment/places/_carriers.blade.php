@@ -7,7 +7,7 @@
         <header class="k-roads__book k-trees__book">
             <div>
                 <h2>{{ $nameOfScope($one) }}</h2>
-                <p><x-k.badge :tone="$one->environment === 'live' ? 'neutral' : 'info'">{{ translate('places_environment_' . ($one->environment === 'live' ? 'live' : 'test')) }}</x-k.badge>
+                <p><x-k.badge :tone="$one->environment === 'live' ? 'neutral' : 'info'">{{ $nameOfEnvironment($one->environment) }}</x-k.badge>
                     @unless ($one->is_on)<x-k.badge>{{ translate('places_not_worked_with') }}</x-k.badge>@endunless
                     @if ($one->levelsListed() === [])<span>{{ translate('places_takes_names') }}</span>
                     @elseif ($run === null)<span>{{ translate('city_sync_never_run') }}</span>
@@ -42,7 +42,7 @@
         <p>{{ translate('places_could_be_worked_with_help') }}</p>
         <ul class="k-trees__list">
             @foreach ($offered as $one)
-                <li><div><b>{{ $carrierName($one->carrier) }}</b> <small>@if (! in_array($accounts[$one->accountId]?->name, [null, $one->carrier, $carrierName($one->carrier)], true)){{ $accounts[$one->accountId]->name }} · @endif{{ $one->country }} · {{ translate('places_environment_' . ($one->environment === 'live' ? 'live' : 'test')) }}</small></div>
+                <li><div><b>{{ $carrierName($one->carrier) }}</b> <small>{{ sideBySide([in_array($accounts[$one->accountId]?->name, [$one->carrier, $carrierName($one->carrier)], true) ? null : $accounts[$one->accountId]?->name, $one->country, $nameOfEnvironment($one->environment)]) }}</small></div>
                     <form method="POST" action="{{ route('admin.fulfillment-providers.places.open') }}">@csrf
                         <input type="hidden" name="carrier" value="{{ $one->carrier }}"><input type="hidden" name="account_id" value="{{ $one->accountId }}"><input type="hidden" name="environment" value="{{ $one->environment }}"><input type="hidden" name="country" value="{{ $one->country }}">
                         <button class="k-btn k-btn--secondary" type="submit">{{ translate('places_work_with_it') }}</button></form></li>

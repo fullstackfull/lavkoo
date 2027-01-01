@@ -18950,8 +18950,8 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 18925 | محاكاة | Try an address | a name put together in code | `places_tab_simulation` (sa, ae, ks) | | |
 | 18926 | سجل القرارات | Decision log | a name put together in code | `places_tab_log` (sa, ae, ks) | | |
 | 18927 | ينطبق هذا على | This counts for | the panel of the platform | `places_this_counts_for` (sa, ae, ks) | | |
-| 18928 | حساب حقيقي | Live account | a name put together in code | `places_environment_live` (sa, ae, ks) | | |
-| 18929 | حساب تجريبي | Test account | a name put together in code | `places_environment_test` (sa, ae, ks) | | |
+| 18928 | حساب حقيقي | Live account | the panel of the platform | `places_environment_live` (sa, ae, ks) | | |
+| 18929 | حساب تجريبي | Test account | the panel of the platform | `places_environment_test` (sa, ae, ks) | | |
 | 18930 | أماكن تحتاج قرارًا | places need a decision | the panel of the platform | `places_waiting_for_a_decision` (sa, ae, ks) | | |
 | 18931 | طلبات متوقفة بسببها | orders wait for it | the panel of the platform | `places_orders_that_wait` (sa, ae, ks) | | |
 | 18932 | لا يوجد طلب ولا عنوان محفوظ يحتاج مكانًا هنا بعد، فلا يوجد ما يُقاس. | No order and no saved address needs a place here yet, so there is nothing to measure. | the panel of the platform | `places_nobody_needs_one_yet` (sa, ae, ks) | | |

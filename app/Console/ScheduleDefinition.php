@@ -5,6 +5,8 @@ namespace App\Console;
 use App\Services\Backup\BackupPlan;
 use App\Services\Documents\LongSheets;
 use App\Services\Geography\Matching\CarrierPlacesSwitch;
+use App\Services\Geography\GeographySwitch;
+use App\Services\Geography\Works\DirectoryWorks;
 use App\Services\OperationalCosts\Support\OperationalCostsSwitch;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\ChecksOfTheMoney;
@@ -129,6 +131,9 @@ class ScheduleDefinition
         $schedule->command('fulfillment:prune')->dailyAt('03:50');
         // Reads for under a minute at a time and goes on where it stopped; while the places of the carriers are switched off, nothing is started.
         $schedule->command('geography:carrier-places')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->when(static fn (): bool => app(CarrierPlacesSwitch::class)->isOn());
+        // One at a time by a lock of its own that a killed run gives back, so what was cut goes on with the next minute.
+        $schedule->command('geography:go-on')->everyMinute()->runInBackground()->when(static fn (): bool => app(GeographySwitch::class)->isOn() && app(DirectoryWorks::class)->hasOpen());
+        $schedule->command('geography:refresh')->monthlyOn(5, '02:40')->when(static fn (): bool => app(GeographySwitch::class)->looksForNewReleases());
 
         /*
         | Sales channels (Amazon, Trendyol) and operational costs.

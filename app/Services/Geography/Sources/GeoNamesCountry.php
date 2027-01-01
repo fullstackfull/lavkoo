@@ -50,6 +50,8 @@ final class GeoNamesCountry
     /** @var array<string, int> */
     private array $counts = [];
 
+    private const NOT_IN_LATIN = ['ar', 'arz', 'fa', 'ur', 'ps', 'ckb', 'ug', 'sd', 'he', 'yi', 'ru', 'uk', 'be', 'bg', 'mk', 'mn', 'el', 'hy', 'ka', 'am', 'ti', 'hi', 'mr', 'ne', 'bn', 'as', 'pa', 'gu', 'or', 'ta', 'te', 'kn', 'ml', 'si', 'th', 'lo', 'my', 'km', 'ja', 'ko', 'zh'];
+
     /** @var list<string> */
     private array $languages = [];
 
@@ -338,6 +340,8 @@ final class GeoNamesCountry
             if ($key === '' || mb_strlen($called) > PlaceRow::MAX_NAME || strlen($language) > 12) {
                 continue;
             }
+            // The source keeps spellings in Latin letters under languages that are written otherwise: found by, and not shown as the name in that language.
+            $language = $this->isSpelledInLatin($language, $called) ? '' : $language;
             $kind = match (true) {
                 $isOld === '1' => PlaceNameKind::Old,
                 $isColloquial === '1' => PlaceNameKind::Common,
@@ -364,5 +368,10 @@ final class GeoNamesCountry
         }
 
         return [$names, $numbers, array_values(array_filter($postcodes, static fn (string $code): bool => mb_strlen($code) <= 20)), $keys];
+    }
+
+    private function isSpelledInLatin(string $language, string $called): bool
+    {
+        return in_array(strtolower(strtok($language, '-') ?: ''), self::NOT_IN_LATIN, true) && preg_match('/^[\p{Latin}\P{L}\p{Lm}]*$/u', $called) === 1;
     }
 }

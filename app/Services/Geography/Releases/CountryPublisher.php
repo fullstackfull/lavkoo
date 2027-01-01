@@ -136,6 +136,7 @@ final class CountryPublisher
     {
         $now = now()->toDateTimeString();
         $places = $names = $keys = $refs = [];
+        $above = $this->askedFor($rows);
         foreach ($rows as $row) {
             $facts = $row->facts;
             $joined = isset($facts['m']) ? (int) $facts['m'] : null;
@@ -151,7 +152,7 @@ final class CountryPublisher
             $id = (int) $row->place_id;
             $places[] = ['id' => $id, 'country_code' => $country, 'parent_id' => $way[0], 'path' => $way[1]] + $this->columns($facts, $country, $sourceId)
                 + ['has_children' => !empty($facts['c']), 'source_id' => $sourceId, 'release_id' => $releaseId, 'created_at' => $now, 'updated_at' => $now];
-            if (!empty($facts['c'])) {
+            if (!empty($facts['c']) || isset($above[$row->ref])) {
                 $this->parents[$row->ref] = [$id, "{$way[1]}{$id}/"];
             }
             array_push($names, ...$this->names($id, $facts, $sourceId));
@@ -189,6 +190,7 @@ final class CountryPublisher
         })->pluck('place_id')->map(static fn (mixed $number): int => (int) $number)->values()->all());
 
         $names = $refs = $changes = [];
+        $above = $this->askedFor($rows);
         foreach ($rows as $row) {
             $id = (int) $row->place_id;
             $place = $standing[$id];
@@ -227,7 +229,7 @@ final class CountryPublisher
                 $this->findParents($country, $rows);
                 $standing = DB::table('geo_places')->whereIn('id', $ids)->get()->keyBy('id');
             }
-            if (!empty($facts['c'])) {
+            if (!empty($facts['c']) || isset($above[$row->ref])) {
                 $this->parents[$row->ref] = [$id, ($changed['path'] ?? $place->path) . "{$id}/"];
             }
             array_push($names, ...array_values(array_filter($this->names($id, $facts, $sourceId), static fn (array $name): bool => !in_array($name['name'], $refused[$id] ?? [], true))));
@@ -314,6 +316,17 @@ final class CountryPublisher
         foreach ($found as $row) {
             $this->parents[$row->ref] = [(int) $row->id, "{$row->path}{$row->id}/"];
         }
+    }
+
+    /**
+     * The mark `c` speaks of places in use alone; a place of old may lie under one that has no other.
+     *
+     * @param Collection<int, object> $rows
+     * @return array<string, int>
+     */
+    private function askedFor(Collection $rows): array
+    {
+        return array_flip($rows->pluck('parent_ref')->filter()->all());
     }
 
     /** @return array{0: int|null, 1: string}|null null where the parent is not in the directory */

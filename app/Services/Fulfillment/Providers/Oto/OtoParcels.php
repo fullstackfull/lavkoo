@@ -96,6 +96,9 @@ class OtoParcels
         if ($offer === null) {
             throw OtoRefusal::because('oto_no_allowed_carrier_for_this_parcel');
         }
+        if ($request->seenPrice !== null && $offer->costs($plan['money']->codAmount) > $request->seenPrice) {
+            throw OtoRefusal::because('oto_price_changed_look_again');
+        }
 
         return DB::transaction(function () use ($request, $plan, $offer): ProviderFulfillment {
             $order = Order::whereKey($request->order->id)->lockForUpdate()->firstOrFail();
@@ -130,6 +133,32 @@ class OtoParcels
         if ($changed !== 1) {
             throw OtoRefusal::because('oto_no_price_to_review');
         }
+    }
+
+    /** What the same parcel could go with now that its carrier refused it. @return list<OtoOffer> */
+    public function offersFor(OtoParcel $parcel): array
+    {
+        $account = $this->accounts->account($parcel->oto_account_id) ?? throw OtoRefusal::because('provider_account_missing');
+        $shipment = ProviderFulfillment::findOrFail($parcel->provider_fulfillment_id);
+        $order = Order::findOrFail($parcel->order_id);
+        $quote = $this->rates->quote(account: $account, parcel: [
+            'origin_city' => OtoPickupPlace::where('oto_account_id', $parcel->oto_account_id)->where('code', $parcel->pickup_location_code)->value('city_word'), 'origin_country' => $parcel->origin_country,
+            'pickup_code' => $parcel->pickup_location_code, 'destination_city' => $parcel->destination_city_word, 'destination_country' => $parcel->destination_country, 'weight_kg' => (float) $parcel->weight_kg,
+            'length_cm' => self::figure($parcel->length_cm), 'width_cm' => self::figure($parcel->width_cm), 'height_cm' => self::figure($parcel->height_cm), 'boxes' => (int) $parcel->boxes,
+            'cash' => (float) $shipment->cod_amount, 'currency' => $shipment->currency,
+        ], orderId: (int) $order->id) ?? throw OtoRefusal::because('oto_gives_no_price');
+
+        return $this->choice->among(OtoRates::offersOf($quote), [
+            'account_id' => (int) $parcel->oto_account_id, 'shop_id' => $order->seller_is === 'seller' ? (int) $order->seller_id : null, 'market' => DestinationCountry::ofOrder($order->id) ?? ($account->country ?: null),
+            'pickup_code' => $parcel->pickup_location_code, 'destination_country' => $parcel->destination_country,
+            'category_ids' => $this->units->linesOf($order)->only($parcel->units->pluck('order_detail_id')->all())->pluck('category_ids')->flatten()->unique()->values()->all(),
+            'cash' => (float) $shipment->cod_amount, 'value' => (float) $shipment->items_total, 'currency' => $shipment->currency,
+        ])['allowed'];
+    }
+
+    private static function figure(mixed $written): ?float
+    {
+        return $written === null ? null : (float) $written;
     }
 
     private function moneyOf(OtoParcelRequest $request, Collection $lines, array $units, ProviderConfig $account): MoneyAssessment

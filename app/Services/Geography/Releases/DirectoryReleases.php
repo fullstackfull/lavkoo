@@ -23,6 +23,7 @@ final class DirectoryReleases
         private readonly CountryPublisher $publisher,
         private readonly OneAtATime $lock,
         private readonly PlaceReader $reader,
+        private readonly CountryFigures $figures,
     ) {
     }
 
@@ -125,6 +126,7 @@ final class DirectoryReleases
             if ($publish && ($reason === null || ($isApproved && $reason !== 'empty'))) {
                 $this->publisher->publish($package, $country, $releaseId, $sourceId, $isWhole, $package->manifest['countries'][$country], $counts, $problems);
                 $this->takeOver($releaseId, $country, $standing, $counts + ['set_apart' => $problems->counts()], $approvedBy, $began, $isWhole, $isReturn ? null : $standing?->release_id);
+                $this->figures->count($country);
             }
             $problems->save();
             $this->stage->clear($country);
@@ -158,6 +160,7 @@ final class DirectoryReleases
         $this->stage->clear($country);
         $this->publisher->withdraw($country, (int) $standing->release_id, $this->sources->number($standing->source_code));
         $this->mark((int) $standing->release_id, $country, ['state' => CountryState::Replaced->value, 'approved_by' => $by]);
+        $this->figures->count($country);
         $this->reader->forget();
     }
 
