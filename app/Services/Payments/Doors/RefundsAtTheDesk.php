@@ -181,7 +181,7 @@ final class RefundsAtTheDesk
             return 0.0;
         }
         $sent = PaymentAttemptRefund::query()->whereIn('attempt_id', $attempts->pluck('id'))->where('state', '!=', RefundState::REFUSED)
-            ->where('asked_as', 'not like', $this->nameOf(what: $what) . '%')
+            ->where('asked_as', 'not like', $what->prefix() . '%')
             ->where(static fn ($refunds) => $refunds->whereNull('order_id')->orWhere('order_id', $order->id))
             ->when(DB::transactionLevel() > 0, static fn ($refunds) => $refunds->lockForUpdate())->get();
         $written = RefundRequest::query()->withoutGlobalScopes()->whereIn('id', $sent->pluck('refund_request_id')->filter())->where('status', 'refunded')->pluck('id');
