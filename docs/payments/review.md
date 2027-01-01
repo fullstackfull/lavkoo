@@ -75,7 +75,7 @@ builders' own measurement (`doors.md`).
 
 ## The acceptance rows
 
-`review-acceptance.md`: 221 rows, 145 proved, 57 partly, 19 not proved. What is not proved is mostly the two apps, the six other shops, a real test account, and the import
+`review-acceptance.md`: 221 rows, 150 proved, 55 partly, 16 not proved. What is not proved is mostly the two apps, the six other shops, a real test account, and the import
 of statements, whose code is on another branch.
 
 ## Next step

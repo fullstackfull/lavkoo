@@ -3,6 +3,7 @@
 namespace Tests\Feature\PaymentEngine\LocalGateways;
 
 use App\Enums\Payments\AccountStanding;
+use App\Enums\Payments\AttemptRaised;
 use App\Enums\Payments\ExclusionReason;
 use App\Enums\Payments\PaymentState;
 use App\Exceptions\PaymentWayNotOfferedException;
@@ -19,11 +20,14 @@ use App\Services\Payments\Engine\Accounts\WritesAContract;
 use App\Services\Payments\GatewayAccountSecrets;
 use DomainException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\PaymentEngine\Engine\PaymentEngineTestCase;
 use Tests\Support\Payments\CountsWhatWasPaidFor;
 use Tests\Support\Payments\OpensLocalAccounts;
+use Tests\Support\Payments\SimulatedMtnCash;
 use Tests\Support\Payments\SimulatedPaymob;
 use Tests\Support\Payments\WalksALocalPayment;
 
@@ -143,6 +147,74 @@ final class TheLocalGatewaysRunThroughTheEngineTest extends PaymentEngineTestCas
         $this->comesBack($attempt)->assertOk();
         $this->assertLeftToAPerson($attempt);
         $this->assertCount(1, array_filter($paymera->asked, static fn (array $one): bool => str_ends_with($one['url'], 'create-payment')));
+    }
+
+    public function test_a_paid_invoice_of_mtn_settles_once_where_the_one_currency_of_the_contract_is_meant(): void
+    {
+        $mtn = $this->anMtnTerminal();
+        PaymentGatewayAccount::query()->sole()->forceFill(app(WritesAContract::class)->written(given: [
+            'agreed_currencies' => ['SYP' => ['confirmed_by' => 'Mail of MTN', 'confirmed_on' => now()->toDateString()]], 'contract_terms' => ['silent_currencies' => ['SYP']],
+        ]))->save();
+        $attempt = $this->anAttempt(market: 'SY', currency: 'SYP', amount: 1500, gateway: MtnCashConnector::KEY);
+        $this->started($attempt);
+        $page = '/payment/mtn-cash-code/' . $attempt->paymentRequestId;
+        $this->postJson("$page/send", ['phone' => '0944123456'])->assertOk();
+        $this->postJson("$page/confirm", ['otp' => SimulatedMtnCash::CODE])->assertOk();
+        $this->assertCount(1, $mtn->invoices);
+
+        $this->comesBack($attempt);
+        $this->comesBack($attempt);
+
+        $this->assertSettledOnce($attempt, (string) $this->rowOf($attempt)->provider_reference);
+    }
+
+    public function test_an_egyptian_price_is_the_same_to_the_piastre_where_it_is_asked_settled_and_kept(): void
+    {
+        $paymob = $this->paymobInEgyptAndSaudiArabia();
+        $attempt = $this->started($this->aPaymobAttempt('EG', 'EGP', 1250.50));
+        $this->assertSame([125050, 'EGP'], [$paymob->asked[0]['body']['amount'], $paymob->asked[0]['body']['currency']]);
+
+        $paid = $paymob->pay($attempt->id);
+        $this->comesBack($attempt);
+
+        $this->assertSettledOnce($attempt, (string) $paid);
+        $row = $this->rowOf($attempt);
+        $this->assertSame([125050, 'EGP', '1250.50'], [(int) $row->units, $row->currency, number_format((float) $row->amount, 2, '.', '')]);
+    }
+
+    public function test_money_of_egypt_that_comes_after_the_order_was_cancelled_ships_nothing(): void
+    {
+        $paymob = $this->paymobInEgyptAndSaudiArabia();
+        $company = (int) PaymentGatewayAccount::query()->where('external_merchant', '501')->value('legal_entity_id');
+        $order = $this->anOrderOf('EG', $company, 125.50);
+        $attempt = $this->started($this->aPaymobAttempt('EG', 'EGP', 125.50, $order));
+        DB::table('orders')->where('id', $order)->update(['order_status' => 'canceled']);
+
+        $this->isHeard($paymob->notification($paymob->pay($attempt->id)), $attempt->route->accountId);
+
+        $this->assertSame([PaymentState::COLLECTED, AttemptRaised::AFTER_THE_ORDER_WAS_CANCELLED], [$this->rowOf($attempt)->state, $this->rowOf($attempt)->raised]);
+        $this->assertSame([], CountsWhatWasPaidFor::$times);
+    }
+
+    public function test_no_key_and_no_customer_is_written_into_the_log_by_a_payment_of_paymob(): void
+    {
+        $logged = '';
+        Event::listen(MessageLogged::class, static function (MessageLogged $line) use (&$logged): void {
+            $logged .= $line->message . json_encode($line->context);
+        });
+        $paymob = $this->paymobInEgyptAndSaudiArabia();
+        $lost = $this->aPaymobAttempt('EG', 'EGP', 125.50);
+        $paymob->loseTheNextAnswer();
+        $this->started($lost);
+        $attempt = $this->started($this->aPaymobAttempt('EG', 'EGP', 125.50));
+        $paid = $paymob->pay($attempt->id);
+        $this->isHeard($paymob->notification($paid, signedWith: 'another key'), $attempt->route->accountId);
+        $this->isHeard($paymob->notification($paid), $attempt->route->accountId);
+        $this->assertSettledOnce($attempt, (string) $paid);
+
+        foreach (['egy_sk_test', 'egy_pk_test', 'api-egy', 'hmac-egy', 'Mona', 'mona@', '1001234567'] as $secret) {
+            $this->assertStringNotContainsString($secret, $logged);
+        }
     }
 
     public function test_a_terminal_of_mtn_is_offered_only_for_what_its_own_coins_can_make(): void
