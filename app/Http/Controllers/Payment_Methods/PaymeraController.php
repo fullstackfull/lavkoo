@@ -435,7 +435,7 @@ class PaymeraController extends Controller implements SaysWhatBecameOfAPayment
     /** Nothing was asked of Paymera and nothing has become of the payment. A customer who pays for a basket on the website chooses again. */
     private function anotherWayFor(PaymentRequest $payment): Redirector|RedirectResponse|Application
     {
-        if ($payment->payment_platform !== 'web' || $payment->success_hook !== HookOfASettledPayment::WRITES_THE_ORDERS) {
+        if ($payment->payment_platform !== 'web' || !HookOfASettledPayment::writesTheOrdersOf(payment: $payment)) {
             return $this->paymentFailed(data: $payment, reason: 'the_terminal_takes_whole_amounts_only', fireHook: false);
         }
 

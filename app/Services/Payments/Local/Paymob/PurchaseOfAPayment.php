@@ -65,7 +65,7 @@ final class PurchaseOfAPayment implements TellsWhatIsPaidFor
     private function linesOf(PaymentRequest $payment, ExactAmount $amount): array|string
     {
         // A wallet that is filled or an edited order that still owes has no basket: it is one line, which is the payment itself.
-        if ($payment->success_hook !== HookOfASettledPayment::WRITES_THE_ORDERS) {
+        if (!HookOfASettledPayment::writesTheOrdersOf(payment: $payment)) {
             return PaymobLines::ofOnePayment(name: translate('payment'), amount: $amount);
         }
 
