@@ -15,6 +15,7 @@ use App\Services\Payments\Engine\Compare\ComparesTheChoices;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Contracts\RoutesPayments;
 use App\Services\Payments\Engine\Move\CarriesOldAccountsOver;
+use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\Move\MoveAsked;
 use App\Services\Payments\Engine\Move\MovePlan;
 use App\Services\Payments\Engine\Move\MovesAGateway;
@@ -122,6 +123,16 @@ final class AGatewayIsMovedAndTakenBackTest extends PaymentEngineTestCase
         }
         self::assertSame([0, 0, 0], [PaymentGatewayAccount::query()->count(), PaymentSettingsVersion::query()->count(), PaymentGatewayMove::query()->count()]);
         self::assertSame([self::PAYMOB], $this->offered($this->decide($this->aContext('AE', $this->company, 'AED'))));
+    }
+
+    /** Its controller reads the account it is handed, but it has no page a payment could be started at, so the choice would hide it once it was moved. */
+    public function test_a_gateway_the_choice_could_not_start_is_not_moved(): void
+    {
+        $this->connectors(new GatewayDescription(...[...get_object_vars($this->paymobAsItStands()), 'key' => 'later_without_a_page']));
+
+        $plan = $this->moves()->plan(new MoveAsked(gateway: 'later_without_a_page', market: 'AE', owner: $this->company->id));
+
+        self::assertSame(['this_gateway_cannot_serve_several_shops_yet'], $plan->problems);
     }
 
     public function test_an_account_of_another_company_is_not_moved_before_somebody_approved_it(): void

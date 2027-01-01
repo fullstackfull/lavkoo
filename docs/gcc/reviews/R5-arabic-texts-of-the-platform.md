@@ -3753,33 +3753,33 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 3733 | لا يمكن بدء الدفع بهذه الصورة. | A payment could not be started like this. | the panel of the platform | `a_payment_could_not_be_started_like_this` (sa, ae, ks) | | |
 | 3734 | لكل حساب قواعده للرسوم والتسوية. | Each account has its own rules for fees and settlement. | the panel of the platform | `each_account_has_its_own_settlement_rules` (sa, ae, ks) | | |
 | 3735 | عرض تسوياته | See its settlements | the panel of the platform | `see_its_settlements` (sa, ae, ks) | | |
-| 3736 | كشف مزود الدفع | Statement of the provider | the panel of the platform | `statement_of_the_gateway` (sa, ae, ks) | | |
-| 3737 | رقم التكامل للدفع نقدًا في المنافذ (Kiosk) | Integration number for paying in cash at an outlet (Kiosk) | a name put together in code | `paymob_kiosk_integration_number` (sa, ae, ks) | | |
-| 3738 | رقم التكامل لتقسيط بطاقات البنوك | Integration number for instalments on bank cards | a name put together in code | `paymob_bank_instalments_integration_number` (sa, ae, ks) | | |
-| 3739 | رقم التكامل لتقسيط valU | Integration number for instalments with valU | a name put together in code | `paymob_valu_integration_number` (sa, ae, ks) | | |
-| 3740 | رقم التكامل لتقسيط Souhoola | Integration number for instalments with Souhoola | a name put together in code | `paymob_souhoola_integration_number` (sa, ae, ks) | | |
-| 3741 | رقم التكامل لتقسيط Forsa | Integration number for instalments with Forsa | a name put together in code | `paymob_forsa_integration_number` (sa, ae, ks) | | |
-| 3742 | رقم التكامل لتقسيط Aman | Integration number for instalments with Aman | a name put together in code | `paymob_aman_integration_number` (sa, ae, ks) | | |
-| 3743 | رقم التكامل لتقسيط Contact | Integration number for instalments with Contact | a name put together in code | `paymob_contact_integration_number` (sa, ae, ks) | | |
-| 3744 | رقم التكامل لتقسيط MOGO (MID Takseet) | Integration number for instalments with MOGO (MID Takseet) | a name put together in code | `paymob_mogo_integration_number` (sa, ae, ks) | | |
-| 3745 | رقم التكامل لتقسيط TRU | Integration number for instalments with TRU | a name put together in code | `paymob_tru_integration_number` (sa, ae, ks) | | |
-| 3746 | رقم التكامل لتقسيط Sympl | Integration number for instalments with Sympl | a name put together in code | `paymob_sympl_integration_number` (sa, ae, ks) | | |
-| 3747 | رقم التكامل لتقسيط Seven | Integration number for instalments with Seven | a name put together in code | `paymob_seven_integration_number` (sa, ae, ks) | | |
-| 3748 | رقم التكامل لتقسيط KLIVVR | Integration number for instalments with KLIVVR | a name put together in code | `paymob_klivvr_integration_number` (sa, ae, ks) | | |
-| 3749 | رقم التكامل لتقسيط Halan | Integration number for instalments with Halan | a name put together in code | `paymob_halan_integration_number` (sa, ae, ks) | | |
-| 3750 | رقم التكامل لتقسيط Premium | Integration number for instalments with Premium | a name put together in code | `paymob_premium_integration_number` (sa, ae, ks) | | |
-| 3751 | رقم التكامل لتقسيط Mylo | Integration number for instalments with Mylo | a name put together in code | `paymob_mylo_integration_number` (sa, ae, ks) | | |
-| 3752 | لحساب في مصر فقط. في لوحة Paymob: Settings ثم Payment Integrations. اترك ما لا تعرضه فارغًا. إذا اختلف الرقم بين عملة وأخرى فاكتب: EGP 123, USD 456 | For an account in Egypt only. In the Paymob dashboard: Settings, Payment Integrations. Leave what you do not offer empty. Where the number differs by currency write: EGP 123, USD 456 | a shared part of the platform | `paymob_number_of_a_way_of_egypt_is_in_settings_payment_integrations` (sa, ae, ks) | | |
-| 3753 | أحد أرقام التكامل غير مفهوم. اكتب الرقم وحده، أو: EGP 123, USD 456 | One of the integration numbers cannot be read. Write the number alone, or: EGP 123, USD 456 | a name put together in code | `paymob_check_integration_not_readable` (sa, ae, ks) | | |
-| 3754 | اختر طريقة الدفع، واكتب اسم البرنامج بحروف إنجليزية صغيرة وبدون مسافات | Choose a way to pay, and write the programme in small letters without spaces | a shared part of the platform | `choose_a_way_to_pay_and_write_its_programme_rightly` (sa, ae, ks) | | |
-| 3755 | طريقة الدفع هذه لا تتبع أي حساب في هذا المتجر | This way to pay belongs to no account of this shop | a shared part of the platform | `this_way_belongs_to_no_account_of_this_shop` (sa, ae, ks) | | |
-| 3756 | افتح طريقة الدفع هذه للحساب أولًا | Open this way to pay for the account first | a shared part of the platform | `open_this_way_for_the_account_first` (sa, ae, ks) | | |
-| 3757 | صفحة بوابة الدفع هذه تعرض أيضًا طريقة دفع أغلقها هذا المتجر. اطلب من مزود الخدمة رقم ربط لا يتضمنها | The page of this gateway also opens a way to pay that this shop closed. Ask the provider for an integration number without it | a shared part of the platform | `the_page_of_this_gateway_opens_a_way_this_shop_closed` (sa, ae, ks) | | |
-| 3758 | المبلغ المدفوع بهذه الطريقة لا يرجع عن طريق بوابة الدفع. افتح مطالبة ليتابعها موظف | Money paid this way does not go back through the gateway. Open a claim for a person | a shared part of the platform | `money_paid_this_way_does_not_go_back_through_the_gateway` (sa, ae, ks) | | |
-| 3759 | إرجاع المبالغ متوقف لطريقة الدفع هذه | Giving money back is switched off for this way to pay | a shared part of the platform | `giving_back_is_switched_off_for_this_way_to_pay` (sa, ae, ks) | | |
-| 3760 | طريقة الدفع هذه متوقفة لهذا الحساب | This way to pay is switched off for the account | a name put together in code | `why_left_out_way_off` (sa, ae, ks) | | |
-| 3761 | خطة التقسيط هذه غير متاحة من هذا الحساب لهذا المبلغ | This plan is not offered by the account for this amount | a name put together in code | `why_left_out_plan_not_offered` (sa, ae, ks) | | |
-| 3762 | عنوان طلب الدفع أو موافقة العميل غير موجودة | The address to ask for the payment, or the customer's consent, is missing | a name put together in code | `why_left_out_payer_not_named` (sa, ae, ks) | | |
+| 3736 | اختر طريقة الدفع، واكتب اسم البرنامج بحروف إنجليزية صغيرة وبدون مسافات | Choose a way to pay, and write the programme in small letters without spaces | a shared part of the platform | `choose_a_way_to_pay_and_write_its_programme_rightly` (sa, ae, ks) | | |
+| 3737 | طريقة الدفع هذه لا تتبع أي حساب في هذا المتجر | This way to pay belongs to no account of this shop | a shared part of the platform | `this_way_belongs_to_no_account_of_this_shop` (sa, ae, ks) | | |
+| 3738 | افتح طريقة الدفع هذه للحساب أولًا | Open this way to pay for the account first | a shared part of the platform | `open_this_way_for_the_account_first` (sa, ae, ks) | | |
+| 3739 | صفحة بوابة الدفع هذه تعرض أيضًا طريقة دفع أغلقها هذا المتجر. اطلب من مزود الخدمة رقم ربط لا يتضمنها | The page of this gateway also opens a way to pay that this shop closed. Ask the provider for an integration number without it | a shared part of the platform | `the_page_of_this_gateway_opens_a_way_this_shop_closed` (sa, ae, ks) | | |
+| 3740 | المبلغ المدفوع بهذه الطريقة لا يرجع عن طريق بوابة الدفع. افتح مطالبة ليتابعها موظف | Money paid this way does not go back through the gateway. Open a claim for a person | a shared part of the platform | `money_paid_this_way_does_not_go_back_through_the_gateway` (sa, ae, ks) | | |
+| 3741 | إرجاع المبالغ متوقف لطريقة الدفع هذه | Giving money back is switched off for this way to pay | a shared part of the platform | `giving_back_is_switched_off_for_this_way_to_pay` (sa, ae, ks) | | |
+| 3742 | طريقة الدفع هذه متوقفة لهذا الحساب | This way to pay is switched off for the account | a name put together in code | `why_left_out_way_off` (sa, ae, ks) | | |
+| 3743 | خطة التقسيط هذه غير متاحة من هذا الحساب لهذا المبلغ | This plan is not offered by the account for this amount | a name put together in code | `why_left_out_plan_not_offered` (sa, ae, ks) | | |
+| 3744 | عنوان طلب الدفع أو موافقة العميل غير موجودة | The address to ask for the payment, or the customer's consent, is missing | a name put together in code | `why_left_out_payer_not_named` (sa, ae, ks) | | |
+| 3745 | كشف مزود الدفع | Statement of the provider | the panel of the platform | `statement_of_the_gateway` (sa, ae, ks) | | |
+| 3746 | رقم التكامل للدفع نقدًا في المنافذ (Kiosk) | Integration number for paying in cash at an outlet (Kiosk) | a name put together in code | `paymob_kiosk_integration_number` (sa, ae, ks) | | |
+| 3747 | رقم التكامل لتقسيط بطاقات البنوك | Integration number for instalments on bank cards | a name put together in code | `paymob_bank_instalments_integration_number` (sa, ae, ks) | | |
+| 3748 | رقم التكامل لتقسيط valU | Integration number for instalments with valU | a name put together in code | `paymob_valu_integration_number` (sa, ae, ks) | | |
+| 3749 | رقم التكامل لتقسيط Souhoola | Integration number for instalments with Souhoola | a name put together in code | `paymob_souhoola_integration_number` (sa, ae, ks) | | |
+| 3750 | رقم التكامل لتقسيط Forsa | Integration number for instalments with Forsa | a name put together in code | `paymob_forsa_integration_number` (sa, ae, ks) | | |
+| 3751 | رقم التكامل لتقسيط Aman | Integration number for instalments with Aman | a name put together in code | `paymob_aman_integration_number` (sa, ae, ks) | | |
+| 3752 | رقم التكامل لتقسيط Contact | Integration number for instalments with Contact | a name put together in code | `paymob_contact_integration_number` (sa, ae, ks) | | |
+| 3753 | رقم التكامل لتقسيط MOGO (MID Takseet) | Integration number for instalments with MOGO (MID Takseet) | a name put together in code | `paymob_mogo_integration_number` (sa, ae, ks) | | |
+| 3754 | رقم التكامل لتقسيط TRU | Integration number for instalments with TRU | a name put together in code | `paymob_tru_integration_number` (sa, ae, ks) | | |
+| 3755 | رقم التكامل لتقسيط Sympl | Integration number for instalments with Sympl | a name put together in code | `paymob_sympl_integration_number` (sa, ae, ks) | | |
+| 3756 | رقم التكامل لتقسيط Seven | Integration number for instalments with Seven | a name put together in code | `paymob_seven_integration_number` (sa, ae, ks) | | |
+| 3757 | رقم التكامل لتقسيط KLIVVR | Integration number for instalments with KLIVVR | a name put together in code | `paymob_klivvr_integration_number` (sa, ae, ks) | | |
+| 3758 | رقم التكامل لتقسيط Halan | Integration number for instalments with Halan | a name put together in code | `paymob_halan_integration_number` (sa, ae, ks) | | |
+| 3759 | رقم التكامل لتقسيط Premium | Integration number for instalments with Premium | a name put together in code | `paymob_premium_integration_number` (sa, ae, ks) | | |
+| 3760 | رقم التكامل لتقسيط Mylo | Integration number for instalments with Mylo | a name put together in code | `paymob_mylo_integration_number` (sa, ae, ks) | | |
+| 3761 | لحساب في مصر فقط. في لوحة Paymob: Settings ثم Payment Integrations. اترك ما لا تعرضه فارغًا. إذا اختلف الرقم بين عملة وأخرى فاكتب: EGP 123, USD 456 | For an account in Egypt only. In the Paymob dashboard: Settings, Payment Integrations. Leave what you do not offer empty. Where the number differs by currency write: EGP 123, USD 456 | a shared part of the platform | `paymob_number_of_a_way_of_egypt_is_in_settings_payment_integrations` (sa, ae, ks) | | |
+| 3762 | أحد أرقام التكامل غير مفهوم. اكتب الرقم وحده، أو: EGP 123, USD 456 | One of the integration numbers cannot be read. Write the number alone, or: EGP 123, USD 456 | a name put together in code | `paymob_check_integration_not_readable` (sa, ae, ks) | | |
 | 3763 | عمولة | Commission | the panel of the platform, the panel of a shop, the apps | `commission` (ae) | | |
 | 3764 | نقطة النهاية | Endpoint | the panel of the platform | `endpoint` (ae) | | |
 | 3765 | طلبات سُلّمت ولم يُدفع ثمنها | Delivered but never paid for | a shared part of the platform | `insight_order_state_delivered_unpaid` (ae, ks) | | |
@@ -19825,9 +19825,9 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 19800 | اختير لبلد هذا الطلب تحديدًا | It was chosen for the country of this order | a shared part of the platform | `why_this_account_narrower_country` (sa, ae, ks) | | |
 | 19801 | لا يوجد سوق مناسب لهذا الحساب. لم يُنشأ شيء. | No shop fits this account. Nothing was made. | the panel of the platform | `no_shop_fits_this_account_and_nothing_was_made` (sa, ae, ks) | | |
 | 19802 | قد تعرض صفحة المزوّد طريقة أخفيتها هنا. أغلقها عنده أيضًا. | The page of the provider may still show a way you leave out here. Close it there too. | the panel of the platform | `the_page_of_the_provider_may_still_show_a_way_you_leave_out_here` (sa, ae, ks) | | |
-| 19803 | ينتظر من يراجعه | Waits for somebody to look | the panel of the platform | `waits_for_somebody_to_look` (sa, ae, ks) | | |
-| 19804 | في Odoo | In Odoo | the panel of the platform | `what_odoo_has_of_it` (sa, ae, ks) | | |
-| 19805 | هذا البرنامج متوقف لهذا الحساب | This programme is switched off for the account | a name put together in code | `why_left_out_programme_off` (sa, ae, ks) | | |
+| 19803 | هذا البرنامج متوقف لهذا الحساب | This programme is switched off for the account | a name put together in code | `why_left_out_programme_off` (sa, ae, ks) | | |
+| 19804 | ينتظر من يراجعه | Waits for somebody to look | the panel of the platform | `waits_for_somebody_to_look` (sa, ae, ks) | | |
+| 19805 | في Odoo | In Odoo | the panel of the platform | `what_odoo_has_of_it` (sa, ae, ks) | | |
 | 19806 | البحث في القائمة | Search menu | a name put together in code | `search_menu` (ae) | | |
 | 19807 | على | On | the panel of the platform, the website | `on` (ae) | | |
 | 19808 | قيمة | Value | the panel of the platform, the panel of a shop, the website, the apps | `value` (ae) | | |
