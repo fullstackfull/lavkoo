@@ -16218,4 +16218,5 @@ return [
 	'its_old_settings_decide_its_place_here' => 'यहाँ इसकी जगह पुरानी सेटिंग तय करती है।',
 	'take_this_paper_back' => 'यह कागज़ वापस लें',
 	'no_gateway_is_offered_here_cash_transfer_and_wallet_follow_their_own_settings' => 'यहाँ कोई गेटवे नहीं दिखता। नकद, बैंक ट्रांसफ़र और वॉलेट अपनी-अपनी सेटिंग से चलते हैं।',
+	'this_account_has_no_address_for_notifications_yet' => 'इस खाते का अभी कोई सूचना पता नहीं है।',
 ];

@@ -24495,4 +24495,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'its_old_settings_decide_its_place_here' => 'إعداداتها القديمة تحدد مكانها هنا.',
 	'take_this_paper_back' => 'اسحب هذه الورقة',
 	'no_gateway_is_offered_here_cash_transfer_and_wallet_follow_their_own_settings' => 'لا تظهر هنا أي بوابة دفع. الدفع عند الاستلام والتحويل البنكي والمحفظة تتبع إعداداتها الخاصة.',
+	'this_account_has_no_address_for_notifications_yet' => 'لا يوجد عنوان إشعارات لهذا الحساب بعد.',
 ];

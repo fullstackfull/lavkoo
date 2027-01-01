@@ -66127,7 +66127,7 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-5420 lines in 6 pull requests.
+5423 lines in 6 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
@@ -66136,7 +66136,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
 | 317 | 66 | Payments: Ziina, one connector, off in every shop |
 | 325 | 168 | Payments: Egypt and Syria as drafts, and what each needs before it opens |
-| 338 | 966 | Payments: the pages where an employee chooses accounts, markets and order for every gateway |
+| 338 | 969 | Payments: the pages where an employee chooses accounts, markets and order for every gateway |
 
 ## PR 220
 
@@ -71630,3 +71630,6 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `resources/lang/sa/new-messages.php` | `its_old_settings_decide_its_place_here` | إعداداتها القديمة تحدد مكانها هنا. |
 | `resources/lang/sa/new-messages.php` | `take_this_paper_back` | اسحب هذه الورقة |
 | `resources/lang/sa/new-messages.php` | `no_gateway_is_offered_here_cash_transfer_and_wallet_follow_their_own_settings` | لا تظهر هنا أي بوابة دفع. الدفع عند الاستلام والتحويل البنكي والمحفظة تتبع إعداداتها الخاصة. |
+| `resources/lang/ae/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |
+| `resources/lang/ks/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |
+| `resources/lang/sa/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |
