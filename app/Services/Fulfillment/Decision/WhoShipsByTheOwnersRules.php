@@ -11,6 +11,7 @@ use App\Enums\Fulfillment\WhoShipsOutcome;
 use App\Services\Fulfillment\Decision\Accounts\StandingOfAccounts;
 use App\Services\Fulfillment\Decision\Accounts\StandingOfAnAccount;
 use App\Services\Fulfillment\Decision\Contracts\DecidesWhoShips;
+use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 use App\Services\Fulfillment\Decision\Data\Candidate;
 use App\Services\Fulfillment\Decision\Data\ParcelAsked;
 use App\Services\Fulfillment\Decision\Data\Reason;
@@ -50,6 +51,33 @@ final readonly class WhoShipsByTheOwnersRules implements DecidesWhoShips
             );
         }
 
+        [$speaking, $unsure, $bans] = self::whatSpeaksOf($version, $parcel);
+
+        return match (true) {
+            $parcel->suppliedByHolder => $this->ofTheSupplier($parcel, $bans, $version?->number),
+            $parcel->choice !== null => $this->ofThePerson($parcel, $bans, $version?->number),
+            default => $this->ofTheRules($parcel, $speaking, $unsure, $bans, $version?->number),
+        };
+    }
+
+    /**
+     * Whether the owner forbids one company this parcel, for a parcel that goes the way it always went and is about to go with that company.
+     *
+     * @return list<Reason>
+     */
+    public function whyForbidden(AccountOfACompany $account, ParcelAsked $parcel): array
+    {
+        $bans = OwnersRules::areOn() ? self::whatSpeaksOf($this->rules->current(), $parcel)[2] : [];
+
+        return array_values(array_map(
+            static fn (BanOnAParcel $ban): Reason => $ban->reason(),
+            array_filter($bans, static fn (BanOnAParcel $ban): bool => $ban->isOn($account) && !$ban->isPassedBy($parcel->choice)),
+        ));
+    }
+
+    /** @return array{0: list<OwnersRule>, 1: list<array{0: OwnersRule, 1: list<RuleFact>}>, 2: list<BanOnAParcel>} the rules that speak of it, those nobody can tell of, and the bans */
+    private static function whatSpeaksOf(?VersionOfTheRules $version, ParcelAsked $parcel): array
+    {
         $bans = [];
         $speaking = [];
         $unsure = [];
@@ -67,11 +95,7 @@ final readonly class WhoShipsByTheOwnersRules implements DecidesWhoShips
             }
         }
 
-        return match (true) {
-            $parcel->suppliedByHolder => $this->ofTheSupplier($parcel, $bans, $version?->number),
-            $parcel->choice !== null => $this->ofThePerson($parcel, $bans, $version?->number),
-            default => $this->ofTheRules($parcel, $speaking, $unsure, $bans, $version?->number),
-        };
+        return [$speaking, $unsure, $bans];
     }
 
     /** @param list<BanOnAParcel> $bans */
@@ -115,10 +139,11 @@ final readonly class WhoShipsByTheOwnersRules implements DecidesWhoShips
     private function ofTheRules(ParcelAsked $parcel, array $speaking, array $unsure, array $bans, ?int $version): WhoShips
     {
         if ($speaking === [] && $unsure === []) {
-            $onEverybody = array_values(array_filter($bans, static fn (BanOnAParcel $ban): bool => $ban->isOnEverybody()));
+            // Goods in a company's store would go with that company, so a ban on it alone stops them as well.
+            $stopping = array_values(array_filter($bans, static fn (BanOnAParcel $ban): bool => $ban->isOnEverybody() || ($parcel->heldBy !== null && $ban->isOn($parcel->heldBy))));
 
             return match (true) {
-                $onEverybody !== [] => self::nobody(array_map(static fn (BanOnAParcel $ban): Reason => $ban->reason(), $onEverybody), [], $version),
+                $stopping !== [] => self::nobody(array_map(static fn (BanOnAParcel $ban): Reason => $ban->reason(), $stopping), [], $version),
                 // Nobody ever sent goods out of the store of a new account, so there is no "as before" for them.
                 $parcel->heldBy !== null && !$this->standing->of($parcel->heldBy)->stoodBefore => self::nobody([new Reason(key: 'no_rule_gives_this_parcel_to_a_company', repairKey: 'write_a_rule_or_choose_by_hand')], [], $version),
                 default => WhoShips::asBefore($version),

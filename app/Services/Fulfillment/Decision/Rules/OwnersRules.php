@@ -11,8 +11,10 @@ use App\Services\Fulfillment\Decision\Data\NotAllowed;
 use App\Services\Fulfillment\Decision\Data\Reason;
 use App\Services\Settings\TablesOfTheShop;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /** The rules in all their versions. Saving, and going back to an older one, always makes a new version, with who did it and when. */
 class OwnersRules
@@ -26,7 +28,12 @@ class OwnersRules
     /** Off until the owner turns it on, and then every parcel goes the way it always went. */
     public static function areOn(): bool
     {
-        return (int) getWebConfig(name: self::SWITCH) === 1;
+        try {
+            return (int) getWebConfig(name: self::SWITCH) === 1;
+        } catch (QueryException $failure) {
+            // A shop that is not installed yet chose nothing. Any other failure is no answer, and never an "off".
+            return Schema::hasTable('business_settings') ? throw $failure : false;
+        }
     }
 
     public function current(): ?VersionOfTheRules

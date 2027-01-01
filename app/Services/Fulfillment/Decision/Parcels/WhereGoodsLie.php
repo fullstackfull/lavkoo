@@ -11,9 +11,9 @@ use App\Services\Fulfillment\Decision\Contracts\TellsWhereItsGoodsLie;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderRegistry;
-use App\Services\Fulfillment\Support\ProviderStorefrontCountry;
+use App\Services\Fulfillment\ProviderStorefrontCountry;
 use App\Services\Settings\TablesOfTheShop;
-use App\Services\Storefront\DestinationCountryCode;
+use App\Services\Shipping\DestinationCountryCode;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 

@@ -55,6 +55,7 @@ use App\Models\DigitalProductVariation;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Services\Wallet\WalletPaymentRefused;
 use App\Services\DiscountShares\OrderDiscountShares;
+use App\Services\Fulfillment\Decision\Parcels\WhoShipsAnOrder;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
 use App\Services\Fulfillment\Providers\Oto\OtoCheckout;
@@ -1767,6 +1768,9 @@ class OrderManager
         // ledger row of a running system named no company however the registry was set up. Stamping mid-loop would be worse than either: the first
         // line's country would be frozen and the lines after it ignored, because an order is stamped once and never restamped.
         app(OrderStorefrontSnapshot::class)->record(orderId: $orderId);
+
+        // Who ships each parcel of it, by the rules of the owner. An order that was taken is never lost over this answer: it is asked again before any booking.
+        app(WhoShipsAnOrder::class)->askWhenPlaced(orderId: $orderId);
 
         // What the shipping engine decided about this order, kept on the order (H1-06), from the order's own lines and the address copy it
         // keeps -- the same question the checkout asked before payment, asked of what the order actually holds. A decision that is

@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Services\Fulfillment\Decision\Parcels;
+
+use App\Enums\Fulfillment\ParcelJob;
+use App\Enums\Geography\PlaceLevel;
+use App\Services\Fulfillment\Decision\Data\DestinationAsked;
+use App\Services\Fulfillment\Decision\Data\ParcelAsked;
+use App\Services\Fulfillment\Decision\Data\PaymentAsked;
+use App\Services\Fulfillment\Decision\Data\SellerAsked;
+use App\Services\Fulfillment\Support\ProviderCurrency;
+use App\Services\Geography\Data\PlaceAsked;
+use App\Services\Geography\Directory\DirectorySchema;
+use App\Services\Shipping\DestinationCountryCode;
+use App\Services\Storefront\StorefrontCountry;
+use App\Services\Storefront\StorefrontResolver;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Splits the goods of a basket or an order into the parcels they leave in: one for each place they lie in. The basket and the order it becomes are split by the
+ * same hand, so what was promised before the payment is what is decided after it.
+ *
+ * Nobody here knows yet the branch, the influencer's shop, the speed, the policy of delivery, the service area, the size and the special kind of goods. They
+ * stay unknown: a rule that asks for one of them leaves the parcel undecided and says so.
+ */
+final class ParcelsOfGoods
+{
+    public function __construct(private readonly WhereGoodsLie $where, private readonly ProviderCurrency $currency)
+    {
+    }
+
+    /**
+     * @param Collection<int, GoodsLine> $lines
+     * @param array<string, FactsOfASale> $sales by the group of the lines
+     * @param array<int, PlaceOfGoods> $places of lines whose place was settled before
+     * @return list<ParcelOfGoods>
+     */
+    public function split(Collection $lines, DestinationAsked $to, array $sales, array $places = []): array
+    {
+        $open = $lines->filter(static fn (GoodsLine $line): bool => !isset($places[$line->id]));
+        $places += $open->isEmpty() ? [] : $this->where->of($open);
+
+        $rates = $this->currency->forOneReading();
+        $parcels = [];
+        foreach ($lines->groupBy('group') as $group => $ofTheGroup) {
+            $byPlace = $ofTheGroup->groupBy(static fn (GoodsLine $line): string => $places[$line->id]->key());
+            foreach ($byPlace as $key => $ofOnePlace) {
+                $parcels[] = $this->parcel((string) $key, $ofOnePlace->values(), $places, $to, $sales[$group], $rates, (float) $ofTheGroup->sum('stored'), isMixed: $byPlace->count() > 1);
+            }
+        }
+
+        return $parcels;
+    }
+
+    /** @param Collection<int, GoodsLine> $lines @param array<int, PlaceOfGoods> $places */
+    private function parcel(string $key, Collection $lines, array $places, DestinationAsked $to, FactsOfASale $sale, ProviderCurrency $rates, float $whole, bool $isMixed): ParcelOfGoods
+    {
+        $first = $lines->first();
+        $place = $places[$first->id];
+        $markets = $lines->map->market()->unique();
+        $shop = $markets->count() === 1 ? ($markets->first() ?? StorefrontResolver::fromConfig()->defaultCountry()) : null;
+        $companies = $lines->map->legalEntityId()->unique();
+        $currency = $sale->currency ?? $rates->forMarket($shop);
+        // What is owed is shared out by what the goods cost, so the parcels together never ask for more than the whole.
+        $cash = !$isMixed || $whole <= 0.0 ? $sale->owed : $sale->owed * (float) $lines->sum('stored') / $whole;
+        $asked = $currency->fromStored($cash);
+        $delivery = $isMixed || $sale->delivery === null ? null : $currency->fromStored($sale->delivery);
+
+        return new ParcelOfGoods(key: $key, lines: $lines->all(), place: $place, asked: new ParcelAsked(
+            job: ParcelJob::Deliver,
+            seller: new SellerAsked(
+                market: $shop === null ? null : StorefrontCountry::of($shop), legalEntityId: $companies->count() === 1 ? $companies->first() : null, channel: $sale->channel,
+                sellerId: $first->sellerId, supplier: $place->isSuppliedByHolder ? $place->heldBy->provider : '', customerId: $sale->customerId, customerGroups: [],
+            ),
+            from: $place->from,
+            to: $to,
+            lines: $lines->map(static fn (GoodsLine $line) => $line->asked($place, $currency))->all(),
+            payment: new PaymentAsked(how: $sale->how, cash: $asked === null ? (string) $cash : (string) $asked, cashCurrency: $cash > 0 && $asked !== null ? $currency->code() : null),
+            warehouseId: $place->warehouseId, heldBy: $place->heldBy, suppliedByHolder: $place->isSuppliedByHolder, currency: $currency->code(), isMixed: $isMixed, at: now(),
+            clock: $shop === null ? null : (StorefrontResolver::configuredStorefronts()[$shop]['timezone'] ?? null), customerPays: $delivery === null ? null : (string) $delivery,
+        ));
+    }
+
+    /** @param object|array<string, mixed>|null $address a saved address, or the copy an order keeps */
+    public static function destination(object|array|null $address, ?string $country = null, ?PlaceAsked $place = null): DestinationAsked
+    {
+        $place ??= PlaceAsked::of($address);
+        $number = static fn (string $key): ?int => is_numeric($value = data_get($address, $key)) && (int) $value > 0 ? (int) $value : null;
+        $levels = $place->directoryId === null ? [] : self::levelsAbove($place->directoryId);
+
+        return new DestinationAsked(
+            country: DestinationCountryCode::of(data_get($address, 'country') ?? $country), governorateId: $number('region_id'), cityId: $place->cityId,
+            centreId: $levels[PlaceLevel::Second->value] ?? null, districtId: $levels[PlaceLevel::District->value] ?? null, villageId: $levels[PlaceLevel::Locality->value] ?? null,
+            postcode: trim((string) data_get($address, 'zip')) ?: null,
+        );
+    }
+
+    /** @return array<string, int> the places an address lies in, by their level in the directory */
+    private static function levelsAbove(int $placeId): array
+    {
+        $path = DirectorySchema::isThere() ? DB::table('geo_places')->where('id', $placeId)->value('path') : null;
+
+        return $path === null ? [] : DB::table('geo_places')->whereIn('id', [...array_filter(explode('/', (string) $path)), $placeId])->pluck('id', 'level')->map(intval(...))->all();
+    }
+}

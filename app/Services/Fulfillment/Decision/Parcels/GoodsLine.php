@@ -30,6 +30,12 @@ final readonly class GoodsLine
     ) {
     }
 
+    /** These many of its units. */
+    public function only(int $units): self
+    {
+        return new self(...['quantity' => $units, 'stored' => $this->stored * $units / max(1, $this->quantity)] + get_object_vars($this));
+    }
+
     public function productId(): int
     {
         return (int) $this->product->id;

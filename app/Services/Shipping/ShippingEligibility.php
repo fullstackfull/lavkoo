@@ -5,6 +5,9 @@ namespace App\Services\Shipping;
 use App\Enums\Geography\PlaceService;
 use App\Models\ShippingAddress;
 use App\Services\Fulfillment\ProviderCityMappingService;
+use App\Services\Fulfillment\Decision\KeptDecisions;
+use App\Services\Fulfillment\Decision\Parcels\WhoShipsABasket;
+use App\Services\Fulfillment\Decision\Rules\OwnersRules;
 use App\Services\Fulfillment\Support\ProviderRouteSupport;
 use App\Services\Geography\Address\DeliveryCoverage;
 use App\Services\Geography\Data\PlaceAsked;
@@ -42,28 +45,34 @@ use Illuminate\Support\Facades\Schema;
  */
 final class ShippingEligibility
 {
-    public function __construct(private readonly CrossBorderTax $tax, private readonly DeliveryCoverage $coverage)
+    public function __construct(
+        private readonly CrossBorderTax $tax,
+        private readonly DeliveryCoverage $coverage,
+        private readonly WhoShipsABasket $whoShips,
+        private readonly KeptDecisions $keptDecisions,
+    )
     {
     }
 
-    /** Whether anything is asked of an address before money is taken: the border, the carrier's coverage, or both. */
+    /** Whether anything is asked of an address before money is taken: the border, the carrier's coverage, or who ships for whom. */
     public static function isAsked(): bool
     {
-        return self::isOn() || DeliveryCoverage::isOn();
+        return self::isOn() || DeliveryCoverage::isOn() || OwnersRules::areOn();
     }
 
     /**
      * Why these goods may not go to this address, as a translation key, or null when they may: the one question of every door that takes money.
      *
      * @param list<int|string> $cartGroupIds
+     * @param string|null $method how it is to be paid, which says what would be collected at the door
      */
-    public function refusalBeforePayment(array $cartGroupIds, ?ShippingAddress $address): ?string
+    public function refusalBeforePayment(array $cartGroupIds, ?ShippingAddress $address, ?string $method = null): ?string
     {
         if (!self::isAsked()) {
             return null;
         }
 
-        return $this->decide(cartGroupIds: $cartGroupIds, destination: $address?->country, cityId: $address?->city_id, place: PlaceAsked::of($address))->reasons[0] ?? null;
+        return $this->decide(cartGroupIds: $cartGroupIds, destination: $address?->country, cityId: $address?->city_id, place: PlaceAsked::of($address), address: $address, method: $method)->reasons[0] ?? null;
     }
 
     public static function isOn(): bool
@@ -76,14 +85,21 @@ final class ShippingEligibility
      *
      * @param list<int|string> $cartGroupIds the cart groups that will become orders
      */
-    public function decide(array $cartGroupIds, ?string $destination, ?int $cityId = null, ?PlaceAsked $place = null): EligibilityDecision
+    public function decide(array $cartGroupIds, ?string $destination, ?int $cityId = null, ?PlaceAsked $place = null, ?ShippingAddress $address = null, ?string $method = null): EligibilityDecision
     {
         if (!self::isAsked()) {
             return EligibilityDecision::local();
         }
 
-        $lines = $this->linesOf($cartGroupIds);
         $place ??= new PlaceAsked(cityId: $cityId);
+        $given = [];
+        foreach ($this->whoShips->ask(cartGroupIds: $cartGroupIds, address: $address, method: $method, country: $destination, place: $place) as ['parcel' => $parcel, 'answer' => $answer]) {
+            if (!$answer->outcome->canBePromised()) {
+                return EligibilityDecision::refused(kind: EligibilityDecision::LOCAL, reasons: [ShippingRefusal::NOBODY_MAY_CARRY_IT]);
+            }
+            $given = [...$given, ...($answer->isChosen() ? $parcel->productIds() : [])];
+        }
+        $lines = self::withWhoIsGiven(lines: $this->linesOf($cartGroupIds), productIds: $given);
         $uncovered = $this->notCovered(lines: $lines, destination: $destination, place: $place);
 
         if (!self::isOn() || $uncovered !== null) {
@@ -170,15 +186,15 @@ final class ShippingEligibility
             }
 
             // m:688: goods that somebody has to carry across a border need a carrier to be judged; the shop's own delivery stays inside its country.
-            if ($line->provider === null && $line->product_type !== 'digital') {
+            if ($line->provider === null && !$line->isGiven && $line->product_type !== 'digital') {
                 $reasons[] = ShippingRefusal::NO_CARRIER_CHOSEN;
             }
 
-            if ($line->provider !== null && !ProviderRouteSupport::serves((string) $line->provider, $source, $to)) {
+            if ($line->provider !== null && !$line->isGiven && !ProviderRouteSupport::serves((string) $line->provider, $source, $to)) {
                 $reasons[] = ShippingRefusal::NO_CARRIER_SERVES_THIS_ROUTE;
             }
 
-            if (!DeliveryCoverage::isOn() && !$this->cityIsServed(provider: $line->provider, cityId: $cityId)) {
+            if (!DeliveryCoverage::isOn() && !$line->isGiven && !$this->cityIsServed(provider: $line->provider, cityId: $cityId)) {
                 $reasons[] = ShippingRefusal::NO_CARRIER_SERVES_THIS_CITY;
             }
 
@@ -226,7 +242,7 @@ final class ShippingEligibility
     private function notCovered(array $lines, ?string $destination, PlaceAsked $place, bool $beforeSending = false): ?EligibilityDecision
     {
         $to = self::country($destination);
-        $carried = collect($lines)->filter(static fn (object $line): bool => $line->provider !== null && $line->product_type !== 'digital');
+        $carried = collect($lines)->filter(static fn (object $line): bool => $line->provider !== null && !$line->isGiven && $line->product_type !== 'digital');
         if (!DeliveryCoverage::isOn() || $carried->isEmpty()) {
             return null;
         }
@@ -276,7 +292,7 @@ final class ShippingEligibility
             return EligibilityDecision::local();
         }
 
-        $lines = $this->orderLinesOf($orderId);
+        $lines = self::withWhoIsGiven(lines: $this->orderLinesOf($orderId), productIds: OwnersRules::areOn() ? $this->keptDecisions->productsGiven((int) $orderId) : []);
         $destination = self::destinationOfOrder($orderId);
         $uncovered = $this->notCovered(lines: $lines, destination: $destination, place: PlaceAsked::of(self::addressOfOrder($orderId)), beforeSending: true);
 
@@ -383,6 +399,23 @@ final class ShippingEligibility
         $columns = [...$columns, ...self::weightColumns(quantity: 'carts.quantity')];
 
         return StorefrontCatalog::restrictJoinedProducts(query: $query)->get($columns)->all();
+    }
+
+    /**
+     * Marks the lines a company was chosen for by the owner's rules. Its road, its place and its cash were looked at there, so the carrier that is written on
+     * the product is not asked about them again. What the border, the product and the law say is asked as ever.
+     *
+     * @param list<object> $lines
+     * @param list<int> $productIds
+     * @return list<object>
+     */
+    private static function withWhoIsGiven(array $lines, array $productIds): array
+    {
+        foreach ($lines as $line) {
+            $line->isGiven = in_array((int) $line->product_id, $productIds, true);
+        }
+
+        return $lines;
     }
 
     /** What each line weighs is read only while it is judged, so a shop that asks nothing reads what it always read. @return list<mixed> */
