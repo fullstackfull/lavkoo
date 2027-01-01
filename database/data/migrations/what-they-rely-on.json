@@ -2982,5 +2982,27 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_07_08_100000_create_the_tax_rules_of_every_company": {
+        "creates": [
+            "odoo_tax_registrations",
+            "odoo_tax_rules",
+            "odoo_tax_goods_classes",
+            "odoo_tax_ties",
+            "odoo_tax_sending_settings"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_07_08_100100_create_the_tax_decisions_of_every_line": {
+        "creates": [
+            "odoo_tax_decisions"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
