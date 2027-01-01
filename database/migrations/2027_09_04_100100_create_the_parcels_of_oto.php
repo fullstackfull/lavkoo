@@ -4,7 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** What a parcel sent through OTO needs to be remembered with, and what OTO listed for it. Only new tables; no row of an order is touched. */
+/**
+ * What a parcel sent through OTO needs to be remembered with, and what OTO listed for it. The parcel itself stays a row of `provider_fulfillments`; what stands here
+ * has no column there: the carrier chosen behind OTO, its price, its rules, and which units of a line lie in which parcel. Only new tables; no row of an order is touched.
+ */
 return new class extends Migration
 {
     private const TABLES = [

@@ -4,7 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** The way of delivery a customer took at the checkout, first beside the basket and then beside its order. It holds no word about the customer. */
+/**
+ * The way of delivery a customer took at the checkout, first beside the basket and then beside its order. It is a wish and has no price, so it is not a row of
+ * `cart_shippings`, which says what the customer pays; and it is there before any parcel, so it is not one of `oto_parcels`. It holds no word about the customer.
+ */
 return new class extends Migration
 {
     private const TABLE = 'oto_checkout_choices';

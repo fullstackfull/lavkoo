@@ -126,7 +126,8 @@ class ACustomerChoosesHowTheBasketIsBroughtTest extends ApiAddressTestCase
         $this->assertSame('', $this->onTheWebsite()->post(route('customer.way-of-delivery.index'))->assertOk()->getContent());
         $this->onTheWebsite()->post(route('customer.way-of-delivery.choose'), ['part' => $this->basket, 'way' => 2828])->assertStatus(409);
         $this->placeTheOrder();
-        $this->assertSame([1, 0], [DB::table('orders')->count(), OtoCheckoutChoice::count()]);
+        $this->assertSame(1, DB::table('orders')->count());
+        $this->assertDatabaseCount('oto_checkout_choices', 0);
     }
 
     public function test_the_page_shows_the_ways_without_what_they_cost_the_shop_and_the_choice_goes_with_the_order(): void
