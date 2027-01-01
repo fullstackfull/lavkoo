@@ -3214,6 +3214,15 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_09_10_130000_keep_who_brings_goods_back": {
+        "creates": [
+            "who_ships_returns"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_09_11_100000_let_a_carrier_have_several_accounts_in_a_country": {
         "creates": [],
         "adds": [

@@ -31,8 +31,9 @@ class M5aznProductsController extends Controller
     public function index(Request $request): View
     {
         $page = $this->pageOf($request);
+        $supplied = $this->supplied->of(account: $page->configOf(ProviderCode::M5azn), status: $request->string('status')->toString(), asked: $request->string('q')->trim()->toString());
 
-        return view('admin-views.fulfillment.m5azn-products', $this->supplied->of(account: $page->configOf(ProviderCode::M5azn), status: (string) $request->query('status', ''), asked: (string) $request->query('q', '')) + [
+        return view('admin-views.fulfillment.m5azn-products', $supplied + [
             'page' => $page,
             'accountChoices' => AccountOfThePage::choices(withThePlatformWideOne: !$this->staffScope->restricts()),
         ]);

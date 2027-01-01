@@ -70,7 +70,33 @@ Feature switch `who_ships_status`, off. While it is off nobody is asked, nothing
 | The parcels of an order and who ships them | `KeptDecisions::ofOrder(orderId)`; `WhoShipsAnOrder::ask(orderId)` decides again what is not booked |
 | Give one parcel by hand; leave it to the rules again | `WhoShipsAnOrder::choose(orderId, parcel, account, service, by, role)`, `leaveToTheRules(orderId, parcel)` |
 
-Facts nobody can tell yet, so that a rule that asks for one leaves the parcel undecided: branch, shop of an influencer, speed, policy of delivery, service area, size, special kind of goods. Groups of customers do not exist on the platform and count as none. Show this beside the condition.
+
+### Returns and exchanges
+
+Rules carry a job: `deliver`, `bring_back` or `exchange`. A rule for returns says nothing of deliveries. Where none speaks, goods go back with the account that brought them; where it may not take them, the return waits and says why. The sentence for the page: `RuleInWords::ofReturnsWithoutARule()`.
+
+| What | Where |
+|---|---|
+| Who brings it back; kept once for each `reference` | `WhoBringsItBack::ask(shipment, job, reference, units, ?broughtByService, isByAPerson)` → `WayBack`, or null while the rules are off |
+| Give one return by hand | `WhoBringsItBack::choose(shipment, job, reference, ManualChoice, units)`; `NotAllowed` with reasons |
+| The company is about to be asked: nothing changes from here on | `WhoBringsItBack::noteAsked(way)`, in the transaction that writes the ask down |
+
+`WayBack::mayBeAsked()` says whether to go on and `waitsFor` why not. `isByWhoBroughtIt` false means another company: it never heard of the parcel, so a step of the old parcel is not the way to ask it. Kept in `who_ships_returns`, apart from the parcels that go out, because every row among those becomes a shipment.
+
+### Where the facts of a rule come from
+
+`Decision/Parcels/FactsTheShopHolds` reads what other parts wrote down. What nobody wrote is "not known", never "none".
+
+| Fact | Read from |
+|---|---|
+| Longest side | `packing_units` of the product that hold one piece; the sides of a carton are not those of a piece |
+| Kind of goods | `oto_goods_kinds`, by category; not known while that list is empty |
+| Area | the active `shipping_zones` the address lies in, by number |
+| Influencer | the public profile whose link or coupon brought the order (`profile_order_credits`), or brings the basket; the last one where two share it |
+| Group of customers | the keys of the customer segments (`SegmentResolver`) |
+| Branch, speed, policy of delivery | recorded nowhere: `RuleFact::isRecorded()` is false, the page says `the_shop_does_not_record_this_yet`, and saving a rule with one is refused |
+
+A company of the shared book of parcels is left out for goods that wait for a clearance (`TransportClearance`), so they are not promised first and held later. The order is asked when it is placed after its credit was written.
 
 ### How it is decided
 
@@ -120,3 +146,4 @@ Left red on purpose; whoever keeps the lists decides.
 - `tests/Fixtures/storefront-key-stored-readings.php`, under the shop: `Parcels/GoodsLine.php` `market` 1. Readers of the country: `Parcels/ParcelsOfGoods.php`.
 - `EveryPersonalColumnOfACopyIsAnsweredForTest`: `who_ships_versions.note` is what the owner says about a version and nobody's data.
 - `EveryColumnAddedToOurOwnTablesRollsBackTest`: `2027_09_10_110000_keep_who_ships_for_whom.php` and `2027_09_10_120000_keep_the_decision_with_the_parcel.php`. Both go back by dropping the table they made.
+- `docs/gcc/table-ownership.json`: `who_ships_returns` → Fulfillment. `EveryColumnAddedToOurOwnTablesRollsBackTest`: `2027_09_10_130000_keep_who_brings_goods_back.php`, which goes back by dropping its table.

@@ -46,7 +46,7 @@ class MylerzsFilesAreCarriedByHandTest extends AramexTestCase
         $this->assertStringContainsString('no-store', (string) $file->headers->get('Cache-Control'));
         $this->assertSame($before, glob(sys_get_temp_dir() . '/*.{csv,xlsx}', GLOB_BRACE));
         $this->assertStringStartsWith('PK', $this->post($this->at('.waiting'), ['as' => 'xlsx'])->assertOk()->getContent());
-        $this->assertStringStartsWith('PK', $this->get($this->at('.empty', ['steps']))->assertOk()->getContent());
+        $this->assertStringStartsWith('PK', $this->post($this->at('.empty', ['steps']))->assertOk()->getContent());
     }
 
     public function test_a_file_is_looked_at_first_and_taken_once(): void

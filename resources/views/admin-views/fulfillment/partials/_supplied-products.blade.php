@@ -1,4 +1,4 @@
-{{-- What M5AZN supplies to one account. Expects what SuppliedProducts::of() gives, $listAt(array $with) and $takeAt(int $item): the addresses of this page and of the button that takes one; $mayTake, where a right decides it. --}}
+{{-- What M5AZN supplies to one account. Expects what SuppliedProducts::of() gives, $listAt(array $with) the address of this page, and $takeAt(int $item), that of the button that takes one, where the account is not one of $page; $mayTake, where a right decides it. --}}
 @php
     $asked = (string) request('q', '');
     $least = (float) $config->get('min_margin_percent');
@@ -50,7 +50,8 @@
                     @endif
                 </div>
                 <div class="k-crates__do">
-                    @if ($mayTake ?? true)<form method="POST" action="{{ $takeAt($item->id) }}">@csrf
+                    @if ($mayTake ?? true)
+                    @isset($takeAt)<form method="POST" action="{{ $takeAt($item->id) }}">@else<form method="POST" action="{{ $page->url('admin.fulfillment-providers.m5azn.import', [$item->id]) }}">@endisset @csrf
                         @if ($item->status === 'needs_review')
                             <label class="k-dock__forget"><input class="form-check-input" type="checkbox" name="force" value="1">{{ translate('import_as_new_anyway') }}</label>
                         @endif

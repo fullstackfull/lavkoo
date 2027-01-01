@@ -10,6 +10,7 @@ use App\Services\Fulfillment\Centre\LogisticsRights;
 use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 use App\Services\Fulfillment\Decision\Rules\OwnersRules;
+use App\Services\Fulfillment\Decision\Rules\RuleInWords;
 use App\Services\Settings\TablesOfTheShop;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -179,12 +180,14 @@ class TheRulesOfShippingTest extends WhoShipsTestCase
         $this->getJson(route('admin.fulfillment-providers.who-ships.rules.choices', ['fact' => 'nothing']))->assertNotFound();
     }
 
-    public function test_a_condition_a_parcel_cannot_answer_yet_says_so(): void
+    public function test_what_the_shop_does_not_record_is_shown_and_cannot_be_asked_for(): void
     {
         $page = $this->get(route('admin.fulfillment-providers.who-ships.rules.edit', 0))->assertOk()->getContent();
 
-        $this->assertSame(7, substr_count($page, translate('a_parcel_does_not_say_this_yet')));
-        $this->assertStringContainsString(translate('customers_have_no_groups_yet'), $page);
+        $this->assertMatchesRegularExpression('/data-k-adds="branch"[^>]*disabled/', $page);
+        $this->assertDoesNotMatchRegularExpression('/data-k-adds="longest_side"[^>]*disabled/', $page);
+        $this->assertStringContainsString(translate('the_shop_does_not_record_this_yet'), $page);
+        $this->get(route('admin.fulfillment-providers.who-ships.rules'))->assertOk()->assertSee(RuleInWords::ofReturnsWithoutARule());
     }
 
     /** @param array<string, mixed> $typed */

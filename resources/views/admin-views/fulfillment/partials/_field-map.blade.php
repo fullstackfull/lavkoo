@@ -7,7 +7,7 @@
         <x-k.icon name="chevron-down" :size="18" />
     </summary>
 
-    <form method="POST" action="{{ $saveAt ?? $page->url('admin.fulfillment-providers.field-map.save', [$card['slug'], $capability]) }}">
+    @isset($saveAt)<form method="POST" action="{{ $saveAt }}">@else<form method="POST" action="{{ $page->url('admin.fulfillment-providers.field-map.save', [$card['slug'], $capability]) }}">@endisset
         @csrf
         <x-k.field :label="translate('items_path')" :for="'items-path-' . $capability"><input class="form-control" type="text" dir="ltr" id="items-path-{{ $capability }}" name="items_path" value="{{ $stored->itemsPath }}" placeholder="data"></x-k.field>
         <ul class="k-dock__map">

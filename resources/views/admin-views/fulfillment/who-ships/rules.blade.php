@@ -5,6 +5,7 @@
 @php
     use App\Services\Fulfillment\Centre\LogisticsRight;
     use App\Services\Fulfillment\Centre\LogisticsRights;
+    use App\Services\Fulfillment\Decision\Rules\RuleInWords;
 
     $rights = app(LogisticsRights::class);
     $mayWrite = $shown === null && $rights->may(right: LogisticsRight::WritePolicy);
@@ -93,6 +94,8 @@
                 </section>
             @endif
         @endforeach
+
+        <p class="k-laws__back"><x-k.icon name="refresh" :size="18" /><span>{{ RuleInWords::ofReturnsWithoutARule() }}</span></p>
 
         @if ($history->isNotEmpty())
             <section class="k-past" aria-labelledby="k-past-name">

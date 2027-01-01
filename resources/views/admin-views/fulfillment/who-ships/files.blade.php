@@ -42,8 +42,8 @@
                             <form method="POST" action="{{ $to('look', [$kind]) }}" enctype="multipart/form-data">@csrf
                                 <x-k.field :label="translate('file_of_the_company')" for="k-{{ $kind }}" :error="$errors->first($kind)"><input class="form-control" type="file" id="k-{{ $kind }}" name="{{ $kind }}" data-picture="parcels_by_hand" accept=".csv,.xlsx" required><x-media-guide for="parcels_by_hand" /></x-k.field>
                                 <x-k.button type="submit">{{ translate('look_at_the_file') }}</x-k.button>
-                                <a class="k-link" href="{{ $to('empty', [$kind]) }}">{{ translate('an_empty_file_to_fill') }}</a>
                             </form>
+                            <form method="POST" action="{{ $to('empty', [$kind]) }}">@csrf<x-k.button variant="ghost" size="sm" icon="download" type="submit">{{ translate('an_empty_file_to_fill') }}</x-k.button></form>
                         @endif
                         @if ($kind === DirectFileDesk::STEPS)
                             <details><summary>{{ translate('words_for_the_state') }} <x-k.icon name="chevron-down" :size="16" /></summary><p><bdi dir="ltr">{{ implode(', ', DirectFileDesk::STATES) }}</bdi></p></details>

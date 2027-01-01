@@ -30,6 +30,7 @@ final class ParcelsOfAnOrder
         private readonly ProviderCurrency $currency,
         private readonly BnplMode $payLater,
         private readonly TablesOfTheShop $tables,
+        private readonly FactsTheShopHolds $facts,
     ) {
     }
 
@@ -134,6 +135,7 @@ final class ParcelsOfAnOrder
             customerId: $order->is_guest ? 0 : (int) $order->customer_id,
             channel: $kept->first()?->channel ?? ($kept->isEmpty() ? FactsOfASale::channelOfTheRequest() : null),
             currency: $this->currency->forOneReading()->forOrder($order),
+            influencerShopId: $this->facts->whoBroughtTheOrder((int) $order->id),
         );
     }
 

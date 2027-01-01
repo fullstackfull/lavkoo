@@ -28,6 +28,7 @@ final class WhoShipsABasket
         private readonly ParcelsOfGoods $parcels,
         private readonly BnplMode $payLater,
         private readonly TablesOfTheShop $tables,
+        private readonly FactsTheShopHolds $facts,
     ) {
     }
 
@@ -94,6 +95,7 @@ final class WhoShipsABasket
             delivery: $delivery,
             customerId: $first->is_guest ? 0 : (int) $first->customer_id,
             channel: FactsOfASale::channelOfTheRequest(),
+            influencerShopId: $this->facts->whoBringsTheBasket(),
         );
     }
 }

@@ -163,7 +163,7 @@ Route::group([
             // The files a person carries to Mylerz and back. The one that goes out holds addresses, so it is asked for with the right to book.
             Route::get('files', [FilesByHandController::class, 'show'])->name('files');
             Route::post('files/waiting', [FilesByHandController::class, 'waiting'])->middleware([$books, 'throttle:20,1,files-waiting'])->name('files.waiting');
-            Route::get('files/empty/{kind}', [FilesByHandController::class, 'empty'])->whereIn('kind', FilesByHandController::KINDS)->name('files.empty');
+            Route::post('files/empty/{kind}', [FilesByHandController::class, 'empty'])->whereIn('kind', FilesByHandController::KINDS)->middleware('throttle:20,1,files-empty')->name('files.empty');
             Route::post('files/look/{kind}', [FilesByHandController::class, 'look'])->whereIn('kind', FilesByHandController::KINDS)->middleware([$books, 'throttle:20,1,files-look'])->name('files.look');
             Route::get('files/{file}', [FilesByHandController::class, 'file'])->whereNumber('file')->name('files.file');
             Route::post('files/{file}/take', [FilesByHandController::class, 'take'])->whereNumber('file')->middleware($books)->name('files.take');

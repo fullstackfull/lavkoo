@@ -23,7 +23,6 @@
 
         @include('admin-views.fulfillment.partials._supplied-products', [
             'listAt' => static fn (array $with): string => $page->url('admin.fulfillment-providers.m5azn.products', $with),
-            'takeAt' => static fn (int $item): string => $page->url('admin.fulfillment-providers.m5azn.import', [$item]),
         ])
     </div>
 @endsection
