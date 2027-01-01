@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\Fulfillment\Providers\Aramex\AramexPlaces;
 use App\Services\Fulfillment\Providers\Oto\OtoPlaces;
 use App\Services\Fulfillment\Contracts\NotesStockChanged;
 use App\Services\Fulfillment\Contracts\ReportsChannelHolds;
@@ -32,7 +33,7 @@ class FulfillmentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->tag([OtoPlaces::class], 'geography.carriers');
+        $this->app->tag([OtoPlaces::class, AramexPlaces::class], 'geography.carriers');
         $this->app->bind(CurrencyRateSource::class, StoreCurrencyRateSource::class);
         // On its own the fulfilment module knows of no other seller of a provider's stock; the sales-channel module replaces this with its own holds.
         $this->app->bind(ReportsChannelHolds::class, NoChannelHolds::class);

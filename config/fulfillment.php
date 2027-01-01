@@ -360,5 +360,58 @@ return [
                 'list_of_returns_response_schema' => false,
             ],
         ],
+        'aramex' => [
+            'label' => 'Aramex',
+            'label_ar' => 'أرامكس',
+            'reference_code' => 'AX',
+            // A courier on an account of the shop's own. That Aramex also keeps and packs goods is another contract, and no page of theirs is a proof of one.
+            'role' => 'courier',
+            'supplies_goods' => false,
+            'adapter' => \App\Services\Fulfillment\Providers\Aramex\AramexAdapter::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\Providers\Direct\DirectMoney::class,
+            'secret_keys' => \App\Services\Fulfillment\Providers\Aramex\AramexAccount::SECRETS,
+            // The address is the one written in the contracts of Aramex, ws.aramex.net/ShippingAPI.V2/<service>/Service_1_0.svc?singleWsdl, read 2027-01-01.
+            // They name none for tests: it is given by Aramex and written in the account.
+            'environments' => [
+                'live' => 'https://ws.aramex.net/ShippingAPI.V2',
+                'test' => null,
+            ],
+            // Which roads are open is written in each account by name, none to begin with, and is asked before a parcel is planned and before it is sent.
+            'routes' => ['*:*'],
+            'cash_on_delivery_routes' => ['*:*'],
+            // The same contracts. `false` = "no operation does it, or it is not said", never "not wanted".
+            'documented' => [
+                'create_shipment' => true,
+                'reserve_shipment_number' => true,
+                'print_label' => true,
+                'create_pickup' => true,
+                'cancel_pickup' => true,
+                'track_shipment' => true,
+                'calculate_rate' => true,
+                'list_of_cities' => true,
+                'cancel_shipment' => false,
+                'search_by_own_reference' => false,
+                'notices' => false,
+                'statement_of_collection' => false,
+                'price_validity' => false,
+                'list_of_tracking_codes' => false,
+                'test_address' => false,
+            ],
+        ],
+        'mylerz' => [
+            'label' => 'Mylerz',
+            'label_ar' => 'مايلرز',
+            'reference_code' => 'MY',
+            'role' => 'courier',
+            'supplies_goods' => false,
+            // Not connected: no public interface for merchants of Egypt was found on mylerz.com (read 2027-01-01). Its adapter makes no call at all.
+            'adapter' => \App\Services\Fulfillment\Providers\Mylerz\MylerzAdapter::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\Providers\Direct\DirectMoney::class,
+            'secret_keys' => [],
+            'routes' => [],
+            'documented' => [
+                'public_interface' => false,
+            ],
+        ],
     ],
 ];

@@ -92,6 +92,21 @@ final class ExternalOperations
         'oto_pickup_branches' => [self::READ, ['POST']],
         'oto_expected_prices' => [self::READ, ['POST']],
         'oto_create_return' => [self::WRITE, ['POST']],
+
+        // Aramex: SOAP, so every question of it is a POST too (the contracts under ws.aramex.net/ShippingAPI.V2, read 2027-01-01). Printing waits with the
+        // writes like `lastmile_awb` above: that it makes nothing is what its name says and nobody has seen.
+        'aramex_states' => [self::READ, ['POST']],
+        'aramex_cities' => [self::READ, ['POST']],
+        'aramex_is_served' => [self::READ, ['POST']],
+        'aramex_rate' => [self::READ, ['POST']],
+        'aramex_track' => [self::READ, ['POST']],
+        'aramex_is_delivered' => [self::READ, ['POST']],
+        'aramex_track_pickup' => [self::READ, ['POST']],
+        'aramex_reserve_number' => [self::WRITE, ['POST']],
+        'aramex_create_shipment' => [self::WRITE, ['POST']],
+        'aramex_print_label' => [self::WRITE, ['POST']],
+        'aramex_create_pickup' => [self::WRITE, ['POST']],
+        'aramex_cancel_pickup' => [self::WRITE, ['POST']],
     ];
 
     /** Operations whose answers are catalogues or reference data (products, categories, cities): no person is in them. */
@@ -99,6 +114,7 @@ final class ExternalOperations
         'catalog_list', 'my_products', 'product_details', 'qty_changed', 'categories',
         'fulfillment_product_list', 'fulfillment_product_categories', 'fulfillment_villages', 'fulfillment_product_upsert', 'lastmile_cities',
         'oto_health', 'oto_carriers', 'oto_cities', 'oto_available_cities', 'oto_available_cities_for_pickup', 'oto_delivery_options',
+        'aramex_states', 'aramex_cities',
     ];
 
     /**
