@@ -59,7 +59,7 @@ final readonly class ShipmentsOfTheDecisions
 
         foreach ($this->kept->ofOrder($orderId)->keys() as $name) {
             try {
-                $shipment = DB::transaction(fn (): ?ProviderFulfillment => $this->makeOne($orderId, (string) $name));
+                $shipment = $this->makeOne($orderId, (string) $name);
             } catch (NotDone $why) {
                 $told['waiting'][$name] = $why->getMessage();
                 continue;
@@ -100,25 +100,35 @@ final readonly class ShipmentsOfTheDecisions
     /** @throws NotDone */
     private function makeOne(int $orderId, string $name): ?ProviderFulfillment
     {
-        // The order first and then its decisions: whoever books or decides takes them in the same turn.
-        $order = Order::query()->whereKey($orderId)->lockForUpdate()->firstOrFail();
-        $row = $this->waitingIn([$orderId])->where('parcel', $name)->lockForUpdate()->first();
+        $row = $this->waitingIn([$orderId])->where('parcel', $name)->first();
         $answer = $row === null ? null : WhoShips::fromArray($row->decision);
         if ($answer?->chosen === null || !self::isOfOneCompany($answer->chosen) || $answer->chosen->booking === HowItIsBooked::Rehearsed) {
             return null;
         }
 
         $account = $this->accountOf($answer->chosen->account);
-        $shipment = $this->parcels->make(new ParcelPlan(
-            order: $order,
+        $plan = new ParcelPlan(
+            order: Order::findOrFail($orderId),
             account: $account,
             decision: FrozenDecision::of($answer),
             units: array_column($row->goods['lines'] ?? [], 'units', 'line') ?: throw new NotDone(translate('nothing_of_this_order_is_left_to_send')),
             leavesFrom: self::placeOf($row, $account),
-        ));
-        $row->forceFill(['provider_fulfillment_id' => $shipment->id])->save();
+        );
+        // The company may be asked for a place or a price here, so nothing is locked yet.
+        $seen = $this->parcels->look($plan);
 
-        return $shipment;
+        return DB::transaction(function () use ($orderId, $name, $row, $plan, $seen): ?ProviderFulfillment {
+            // The order first and then its decisions: whoever books or decides takes them in the same turn.
+            Order::query()->whereKey($orderId)->lockForUpdate()->firstOrFail();
+            $now = $this->waitingIn([$orderId])->where('parcel', $name)->lockForUpdate()->first();
+            if ($now === null || $now->decision !== $row->decision || $now->goods !== $row->goods) {
+                return null;
+            }
+            $shipment = $this->parcels->make($plan, $seen);
+            $now->forceFill(['provider_fulfillment_id' => $shipment->id])->save();
+
+            return $shipment;
+        });
     }
 
     private static function isOfOneCompany(Candidate $chosen): bool

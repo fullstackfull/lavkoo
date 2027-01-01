@@ -5,7 +5,6 @@ namespace App\Services\Fulfillment\Providers\Entrusted;
 use App\Models\EntrustedParcelUnit;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
-use App\Services\Fulfillment\Providers\Direct\DirectHolds;
 use Illuminate\Support\Collection;
 
 /**
@@ -22,7 +21,7 @@ class EntrustedUnits extends UnitsOfAnOrder
 
     public function heldElsewhere(int $orderId): Collection
     {
-        return parent::inParcels($orderId)->concat(DirectHolds::of($orderId));
+        return parent::inParcels($orderId);
     }
 
     /** @return Collection<int, EntrustedParcelUnit> */

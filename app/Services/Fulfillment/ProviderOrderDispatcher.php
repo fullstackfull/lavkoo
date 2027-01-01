@@ -2,10 +2,8 @@
 
 namespace App\Services\Fulfillment;
 
-use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Decision\Accounts\RoadsOfAccounts;
 use App\Services\Fulfillment\Decision\Parcels\WhoShipsAnOrder;
-use App\Enums\Fulfillment\EventOutcome;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\HoldReason;
 use App\Models\Order;
@@ -87,7 +85,7 @@ class ProviderOrderDispatcher
         private readonly FulfillmentQueue $queue,
         private readonly ProviderSyncRecorder $sync,
         private readonly FulfillmentCancellation $cancellation,
-        private readonly FulfillmentMoney $money,
+        private readonly MoneyBeforeBooking $money,
         private readonly ShipmentAccounts $accounts,
         private readonly WhatHoldsAParcel $ownGoods,
         private readonly WhoShipsAnOrder $whoShips,
@@ -184,7 +182,7 @@ class ProviderOrderDispatcher
             $leave = $this->whoShips->beforeBooking(shipment: $fulfillment, order: $order, provider: $provider, config: $config, isByAPerson: $manual);
             $hold = $this->providerHold($fulfillment, $order, $config, $adapter, $manual, isRoadAnswered: $leave?->isGiven ?? false)
                 ?? $this->ownGoods->before($fulfillment, $order, $config)
-                ?? $this->reassessMoney($fulfillment, $order, $provider, $config)
+                ?? $this->money->reassess($fulfillment, $order, $provider, $config)
                 ?? $leave?->hold;
             if ($hold === null) {
                 $preflight = $adapter->preflight($fulfillment->loadMissing('items'));
@@ -299,28 +297,6 @@ class ProviderOrderDispatcher
         if (!$manual && !$config->bool('dry_run', true) && $goLive && $order?->created_at !== null
             && $order->created_at->lt(Carbon::parse($goLive))) {
             return [HoldReason::BEFORE_GO_LIVE, null];
-        }
-
-        return null;
-    }
-
-    /**
-     * The order may have been paid, part-paid, or had its cash-collection rules changed since the shipment was routed.
-     * What is sent must be what is true now: a provider told to collect cash the customer has already paid collects it twice.
-     *
-     * @return array{0:string,1:?string}|null [reason, detail] when the money can no longer be assigned safely
-     */
-    private function reassessMoney(ProviderFulfillment $fulfillment, Order $order, ProviderIdentity $provider, ProviderConfig $account): ?array
-    {
-        $money = $this->money->ofShipment($order, $provider, $fulfillment, $account);
-        if ($money->blockedReason !== null) {
-            return [$money->blockedReason, null];
-        }
-
-        if ($money->differsFrom($fulfillment)) {
-            $changes = $money->changesTo($fulfillment);
-            $fulfillment->forceFill($money->columns())->save();
-            $this->tracker->record($fulfillment->provider, 'system', 'money', $fulfillment->id, null, null, null, null, EventOutcome::APPLIED, 'money_reassessed_before_send', $changes);
         }
 
         return null;

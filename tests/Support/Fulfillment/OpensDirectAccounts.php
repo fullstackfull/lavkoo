@@ -2,6 +2,16 @@
 
 namespace Tests\Support\Fulfillment;
 
+use App\Models\CarrierDesk;
+use App\Models\DirectParcel;
+use App\Models\Order;
+use App\Services\Fulfillment\Depots\CarrierDesks;
+use App\Services\Fulfillment\OwnGoods\BoxOfAParcel;
+use App\Services\Fulfillment\OwnGoods\CarrierParcelSchema;
+use App\Services\Fulfillment\OwnGoods\FrozenDecision;
+use App\Services\Fulfillment\OwnGoods\ParcelPlan;
+use App\Services\Fulfillment\OwnGoods\ParcelsOfOwnGoods;
+use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Enums\Fulfillment\CarrierEnvironment;
 use App\Enums\Fulfillment\CarrierOperation;
 use App\Enums\Fulfillment\CarrierRole;
@@ -20,11 +30,12 @@ trait OpensDirectAccounts
 
     protected function directTables(): void
     {
-        foreach (['2026_12_23_100000', '2027_09_10', '2027_09_13'] as $day) {
+        foreach (['2026_12_14_100000', '2026_12_23_100000', '2027_02_22_100100', '2027_09_05', '2027_09_10', '2027_09_13', '2027_09_14'] as $day) {
             foreach (glob(database_path("migrations/{$day}_*.php")) as $migration) {
                 (require $migration)->up();
             }
         }
+        CarrierParcelSchema::flush();
     }
 
     /**
@@ -54,6 +65,16 @@ trait OpensDirectAccounts
         return MylerzAccount::numbered($account->id);
     }
 
+    /** @param array<int, int> $units by order line */
+    protected function directParcel(Order $order, ProviderConfig $account, array $units = [], string $placeCode = 'MAIN', mixed ...$box): DirectParcel
+    {
+        $shipment = app(ParcelsOfOwnGoods::class)->make(new ParcelPlan(
+            order: $order, account: $account, decision: new FrozenDecision(role: CarrierRole::DeliveryInside->value, ruleReference: 'by_hand'), units: $units, leavesFrom: $placeCode, box: new BoxOfAParcel(...$box),
+        ));
+
+        return DirectParcel::where('provider_fulfillment_id', $shipment->id)->firstOrFail();
+    }
+
     /** @return list<CarrierOperation|CarrierRole> */
     protected static function everythingOfAramex(): array
     {
@@ -68,6 +89,9 @@ trait OpensDirectAccounts
         $book = CarrierAccountBook::of($provider);
         $this->directAccounts[$provider . $name] ??= $book->open(name: $name, branch: 'EG', environment: CarrierEnvironment::Test)->id;
         $book->save(id: $this->directAccounts[$provider . $name], enabled: true, facts: $facts, settings: $settings, secrets: $secrets);
+
+        // What every company's account has to have on for the shared book of parcels.
+        app(CarrierDesks::class)->save($provider, (string) $this->directAccounts[$provider . $name], array_fill_keys(CarrierDesk::SWITCHES_OF_RUNNING, true) + ['money_currency' => 'EGP'], by: 1);
 
         return new AccountOfACompany(provider: $provider, id: $this->directAccounts[$provider . $name]);
     }

@@ -10,7 +10,6 @@ use App\Models\OtoParcelUnit;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
 use App\Services\Fulfillment\Contracts\TellsTheUnitsOfAParcel;
-use App\Services\Fulfillment\Providers\Direct\DirectHolds;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedHolds;
 use App\Services\Fulfillment\Providers\Oto\OtoAccounts;
 use App\Services\Fulfillment\Providers\Oto\OtoSchema;
@@ -26,7 +25,7 @@ use Illuminate\Support\Facades\DB;
  * order is closed at OTO too: an order left open there could still be sent from its panel. One that was lost or came back to the sender still holds
  * them, and what goes out again for it is a replacement that names it.
  *
- * OTO keeps the units of its parcels in a book of its own, Aramex and Mylerz in another, and every other carrier of the shop's goods shares one. What is
+ * OTO keeps the units of its parcels in a book of its own, and every other carrier of the shop's goods shares one. What is
  * free is judged over all of them, so a unit that goes out one way cannot also go out another.
  */
 class UnitsOfAnOrder implements TellsTheUnitsOfAParcel
@@ -80,7 +79,7 @@ class UnitsOfAnOrder implements TellsTheUnitsOfAParcel
     /** What is in a parcel of a book that is not read by {@see inParcels}: a unit has one parcel, whichever way it travels. */
     public function heldElsewhere(int $orderId): Collection
     {
-        return DirectHolds::of($orderId)->toBase()->concat(EntrustedHolds::of($orderId));
+        return EntrustedHolds::of($orderId)->toBase();
     }
 
     /** Every unit that is in a parcel, here or there. */
@@ -120,7 +119,8 @@ class UnitsOfAnOrder implements TellsTheUnitsOfAParcel
             ->join('carrier_parcels', 'carrier_parcels.provider_fulfillment_id', '=', 'carrier_parcel_units.provider_fulfillment_id')
             ->where('carrier_parcel_units.order_id', $orderId)
             ->whereNull('carrier_parcels.replaces_fulfillment_id')
-            ->where('provider_fulfillments.status', '!=', FulfillmentStatus::Cancelled->value)
+            // Cancelled here while nobody knows whether it was booked there: it can still be carried, so its units stay with it.
+            ->where(static fn (Builder $holds): Builder => $holds->where('provider_fulfillments.status', '!=', FulfillmentStatus::Cancelled->value)->orWhere('carrier_parcels.may_be_there', true))
             ->get(['carrier_parcel_units.*']);
     }
 

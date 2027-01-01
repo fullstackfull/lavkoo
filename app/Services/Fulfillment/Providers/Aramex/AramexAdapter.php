@@ -7,6 +7,8 @@ use App\Enums\Fulfillment\CarrierRole;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\HoldReason;
 use App\Enums\Fulfillment\OperationMode;
+use App\Enums\Fulfillment\StepOfAParcel;
+use App\Models\CarrierParcelStep;
 use App\Models\DirectParcel;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
@@ -16,6 +18,8 @@ use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Contracts\ProvidesShippingLabel;
 use App\Services\Fulfillment\Contracts\ReconcilesSubmissions;
 use App\Services\Fulfillment\Contracts\ServesOneAccount;
+use App\Services\Fulfillment\Contracts\TakesStepsOfAParcel;
+use App\Services\Fulfillment\Depots\DeskAnswer;
 use App\Services\Fulfillment\Data\CancellationResult;
 use App\Services\Fulfillment\Data\CapabilityState;
 use App\Services\Fulfillment\Data\ConnectionTestResult;
@@ -35,7 +39,7 @@ use App\Services\Fulfillment\Support\RequestFingerprint;
 use App\Services\Fulfillment\Support\SoapBody;
 
 /** Aramex as one of the carriers of this shop, on an account of its own and with no platform between. It speaks for one account at a time. */
-class AramexAdapter implements ProvidesShippingLabel, ProviderAdapter, ReconcilesSubmissions, ServesOneAccount
+class AramexAdapter implements ProvidesShippingLabel, ProviderAdapter, ReconcilesSubmissions, ServesOneAccount, TakesStepsOfAParcel
 {
     /** What the engine asks a carrier about, and the operation of the account that answers it. */
     private const ABILITIES = [
@@ -52,6 +56,8 @@ class AramexAdapter implements ProvidesShippingLabel, ProviderAdapter, Reconcile
         private readonly AramexShipment $shipment,
         private readonly AramexTracking $tracking,
         private readonly OtoOrderGuard $guard,
+        private readonly AramexReturns $returns,
+        private readonly AramexPickups $pickups,
     ) {
     }
 
@@ -184,6 +190,27 @@ class AramexAdapter implements ProvidesShippingLabel, ProviderAdapter, Reconcile
         return $parcel === null
             ? SubmissionResult::ambiguous('aramex_parcel_missing', translate('direct_this_parcel_was_not_planned'))
             : $this->booking->lookForIt($parcel, $this->account());
+    }
+
+    /** What is shut on the account is arranged at Aramex and written down by hand. A visit is asked for here where the place says its hours. */
+    public function stepsItTakes(): array
+    {
+        $account = $this->account();
+        $hasHours = collect((array) $account->config->get('pickup_places'))->contains(static fn (mixed $place): bool => is_array($place) && AramexPickups::hoursOf($account->place((string) ($place['code'] ?? ''))) !== null);
+
+        return [
+            ...($hasHours && $account->lets(CarrierOperation::AskPickup) ? [StepOfAParcel::Pickup] : []),
+            ...($account->lets(CarrierOperation::BookReturn) ? [StepOfAParcel::BringBack] : []),
+        ];
+    }
+
+    public function take(ProviderFulfillment $parcel, CarrierParcelStep $step): DeskAnswer
+    {
+        return match ($step->kind) {
+            StepOfAParcel::Pickup => $this->pickups->take($this->account(), $parcel, $step),
+            StepOfAParcel::BringBack => $this->returns->take($this->account(), $parcel, $step),
+            default => DeskAnswer::refused(translate('this_company_takes_this_step_on_its_own_page')),
+        };
     }
 
     /** The contract has no operation that cancels a shipment. Calling off the visit of the courier is another thing ({@see AramexPickups::callOff()}). */
