@@ -8,7 +8,7 @@
     $wrong = static fn (string $word): ?string => $isMine ? ($errors->first($word) ?: null) : null;
     $words = ['name' => [120, true]] + ($isAramex ? ['contact' => [100, true], 'company' => [100, false], 'phone' => [30, true], 'email' => [120, false], 'line1' => [200, true], 'line2' => [200, false], 'city' => [100, true], 'state' => [100, false], 'post_code' => [20, false]] : []);
 @endphp
-<form method="POST" action="{{ $to('place', $mark === 'new' ? [] : [$mark]) }}">@csrf
+<form method="POST" action="{{ route('admin.fulfillment-providers.who-ships.needs.place', [...$at, ...($mark === 'new' ? [] : [$mark])]) }}">@csrf
     <input type="hidden" name="code_of_the_form" value="{{ $mark }}">
     <div class="k-fields">
         @foreach ($words as $word => [$most, $isRequired])
