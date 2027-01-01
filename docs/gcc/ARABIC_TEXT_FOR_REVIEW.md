@@ -66127,7 +66127,7 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4613 lines in 6 pull requests.
+4616 lines in 7 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
@@ -66137,6 +66137,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | 316 | 159 | Payments: the gateways that stood before, under one engine |
 | 317 | 66 | Payments: Ziina, one connector, off in every shop |
 | 325 | 168 | Payments: Egypt and Syria as drafts, and what each needs before it opens |
+| 338 | 3 | Payments: the pages where an employee chooses accounts, markets and order for every gateway |
 
 ## PR 220
 
@@ -70838,3 +70839,11 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `origin/gcc/development` | `assets/language/ar.json` | `platform_admin_stock_pools_short` | مجموعات لم تستطع منح كل قناة نصيبها |
 | `origin/gcc/development` | `assets/language/ar.json` | `platform_admin_stock_pools_short_units` | وحدات ناقصة في تلك المجموعات |
 | `origin/gcc/development` | `assets/language/ar.json` | `platform_admin_stock_inventory_not_recorded` | حجوزات المخزون والمجموعات المشتركة غير مسجّلة بالكامل على هذه المنصة. |
+
+## PR 338
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |
+| `resources/lang/ks/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |
+| `resources/lang/sa/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |

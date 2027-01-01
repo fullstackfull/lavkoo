@@ -22,13 +22,13 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 | Seven permissions, asked again when saving and when publishing | built, tested |
 | Every change in the audit, with its market and without a key | built, tested |
 | Connection check that says whether the provider was asked | passed on the simulator |
-| Notification address with a copy button | built, tested; the address appears once the part Gateways registers the route `payments.notify`, and until then the page says there is none |
-| Last notification, last trial payment, open attempts, oldest settlement | place built; shown as "not known" until a part tags a `TellsAboutAGateway` with `payments.panel.news` |
-| Fields of accounting | place built: `admin-views.payments.settlements._gateway-accounting` is included once it exists, with `gateway`, `accounts`, `content`, `markets` |
-| Cash, bank transfer and wallet in the list and the order | built; they appear once the part Gateways describes them |
+| Notification address with a copy button | built, tested; where no address answers, the page says so |
+| Last notification, last trial payment, open attempts, oldest settlement | place built; shown as "not known", because no part tags a `TellsAboutAGateway` with `payments.panel.news` yet |
+| Fields of accounting | place built: `admin-views.payments.settlements._gateway-accounting` is included once it exists, with `gateway`, `accounts`, `content`, `markets`. The part Settlements has pages of its own under `admin-views.payment-settlements` and not this piece, so the section says the part is not installed |
+| Cash, bank transfer and wallet in the list and the order | built; the part Gateways describes them, and their own settings decide what a customer sees |
 | Switch in a live shop | not switched on in production |
 
-**First step for whoever goes on:** run `tests/Feature/PaymentEngine/Panel`, then join `claude/pay-gateways` (its description of the older gateways and the route `payments.notify`) and look at the order page and the accounts page again.
+**First step for whoever goes on:** run `tests/Feature/PaymentEngine/Panel`, then join the settlements to these pages: the piece `admin-views.payments.settlements._gateway-accounting` and a class that answers `TellsAboutAGateway`, tagged `payments.panel.news`.
 
 ## How it is put together
 
