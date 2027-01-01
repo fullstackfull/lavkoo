@@ -66127,7 +66127,7 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4622 lines in 7 pull requests.
+4712 lines in 8 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
@@ -66137,6 +66137,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | 316 | 156 | Payments: the gateways that stood before, under one engine |
 | 317 | 66 | Payments: Ziina, one connector, off in every shop |
 | 325 | 168 | Payments: Egypt and Syria as drafts, and what each needs before it opens |
+| 373 | 90 | Payments, Iraq: Qi Card and ZainCash on their own pages, off everywhere |
 
 ## PR 220
 
@@ -70857,6 +70858,101 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `paymob_number_of_this_way_is_not_the_one_on_the_account` | الرقم المكتوب هنا لطريقة الدفع هذه يختلف عن الرقم الموجود في حساب Paymob. |
 | `resources/lang/sa/new-messages.php` | `paymob_does_not_have_this_way_at_this_account` | لا تقدّم Paymob طريقة الدفع هذه في منطقة هذا الحساب. |
 | `resources/lang/sa/new-messages.php` | `paymob_page_would_show_a_way_this_shop_closed` | ستعرض صفحة Paymob طريقة دفع أغلقها هذا المتجر. افتح طرق الدفع واحدة واحدة بدلًا من الصفحة. |
+
+## PR 373
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `qi_card` | كي كارد |
+| `resources/lang/ae/new-messages.php` | `qi_card_user_name` | اسم المستخدم |
+| `resources/lang/ae/new-messages.php` | `qi_card_password` | كلمة المرور |
+| `resources/lang/ae/new-messages.php` | `qi_card_terminal_number` | رقم الجهاز (Terminal ID) |
+| `resources/lang/ae/new-messages.php` | `qi_card_public_key` | المفتاح العام من كي كارد |
+| `resources/lang/ae/new-messages.php` | `qi_card_live_address` | عنوان الدفع الحقيقي |
+| `resources/lang/ae/new-messages.php` | `qi_card_gives_it_with_the_contract` | تعطيك إياه كي كارد مع العقد. للتجربة واحد وللدفع الحقيقي آخر |
+| `resources/lang/ae/new-messages.php` | `qi_card_public_key_without_it_no_notification_is_believed` | اطلبه من كي كارد. يثبت أن الإشعار منها فعلًا. ومن دونه يسأل المتجر كي كارد بنفسه كل بضع دقائق |
+| `resources/lang/ae/new-messages.php` | `qi_card_live_address_is_written_for_a_live_account_only` | تجده في عقدك مع كي كارد، وينتهي بـ qi.iq. اتركه فارغًا لحساب التجربة |
+| `resources/lang/ae/new-messages.php` | `qi_card_limits_in_words` | بالدينار العراقي فقط ومن دون كسور. كي كارد هي من تحدد الطرق الظاهرة في صفحتها، فاطلب منها إبقاء التقسيط (أقساطي) مغلقًا |
+| `resources/lang/ae/new-messages.php` | `qi_card_check_keys_missing` | اكتب اسم المستخدم وكلمة المرور ورقم الجهاز |
+| `resources/lang/ae/new-messages.php` | `qi_card_check_live_address_missing` | الحساب الحقيقي يحتاج إلى العنوان المذكور في عقدك. ينتهي بـ qi.iq وليس عنوان التجربة |
+| `resources/lang/ae/new-messages.php` | `qi_card_check_answered` | كي كارد تعرف هذا الجهاز. لم تُجرَ أي عملية دفع |
+| `resources/lang/ae/new-messages.php` | `qi_card_check_refused` | رفضت كي كارد اسم المستخدم أو كلمة المرور أو رقم الجهاز |
+| `resources/lang/ae/new-messages.php` | `qi_card_check_no_clear_answer` | لم يصل رد واضح من كي كارد. حاول مجددًا بعد دقائق |
+| `resources/lang/ae/new-messages.php` | `zaincash` | زين كاش |
+| `resources/lang/ae/new-messages.php` | `zaincash_client_number` | رقم العميل (Client ID) |
+| `resources/lang/ae/new-messages.php` | `zaincash_client_secret` | الرمز السري (Client Secret) |
+| `resources/lang/ae/new-messages.php` | `zaincash_api_key` | مفتاح API |
+| `resources/lang/ae/new-messages.php` | `zaincash_live_address` | عنوان الدفع الحقيقي |
+| `resources/lang/ae/new-messages.php` | `zaincash_gives_it_with_the_contract` | تعطيك إياه زين كاش مع العقد. للتجربة واحد وللدفع الحقيقي آخر |
+| `resources/lang/ae/new-messages.php` | `zaincash_api_key_without_it_no_notification_is_believed` | يثبت أن الإشعار من زين كاش فعلًا، وهي ترسل الإشعارات للدفع الحقيقي فقط. أعطِ زين كاش عنوان الإشعارات لهذا الحساب كي تسجّله |
+| `resources/lang/ae/new-messages.php` | `zaincash_live_address_is_written_for_a_live_account_only` | تعطيك إياه زين كاش عند فتح الحساب الحقيقي، وينتهي بـ zaincash.iq. اتركه فارغًا لحساب التجربة |
+| `resources/lang/ae/new-messages.php` | `zaincash_limits_in_words` | بالدينار العراقي فقط ومن دون كسور. صفحة الدفع التي لم تُدفع تُغلق وحدها ولا يمكن إلغاؤها من هنا |
+| `resources/lang/ae/new-messages.php` | `zaincash_check_keys_missing` | اكتب رقم العميل والرمز السري |
+| `resources/lang/ae/new-messages.php` | `zaincash_check_live_address_missing` | الحساب الحقيقي يحتاج إلى العنوان الذي أعطتك إياه زين كاش. ينتهي بـ zaincash.iq وليس عنوان التجربة |
+| `resources/lang/ae/new-messages.php` | `zaincash_check_rights_missing` | تعرف زين كاش هذه المفاتيح لكنها لا تسمح لها باستلام المدفوعات وقراءتها وردّها معًا. اطلب من زين كاش السماح بالثلاثة |
+| `resources/lang/ae/new-messages.php` | `zaincash_check_answered` | قبلت زين كاش هذه المفاتيح. لم تُجرَ أي عملية دفع |
+| `resources/lang/ae/new-messages.php` | `zaincash_check_refused` | رفضت زين كاش رقم العميل أو الرمز السري |
+| `resources/lang/ae/new-messages.php` | `zaincash_check_no_clear_answer` | لم يصل رد واضح من زين كاش. حاول مجددًا بعد دقائق |
+| `resources/lang/ks/new-messages.php` | `qi_card` | كي كارد |
+| `resources/lang/ks/new-messages.php` | `qi_card_user_name` | اسم المستخدم |
+| `resources/lang/ks/new-messages.php` | `qi_card_password` | كلمة المرور |
+| `resources/lang/ks/new-messages.php` | `qi_card_terminal_number` | رقم الجهاز (Terminal ID) |
+| `resources/lang/ks/new-messages.php` | `qi_card_public_key` | المفتاح العام من كي كارد |
+| `resources/lang/ks/new-messages.php` | `qi_card_live_address` | عنوان الدفع الحقيقي |
+| `resources/lang/ks/new-messages.php` | `qi_card_gives_it_with_the_contract` | تعطيك إياه كي كارد مع العقد. للتجربة واحد وللدفع الحقيقي آخر |
+| `resources/lang/ks/new-messages.php` | `qi_card_public_key_without_it_no_notification_is_believed` | اطلبه من كي كارد. يثبت أن الإشعار منها فعلًا. ومن دونه يسأل المتجر كي كارد بنفسه كل بضع دقائق |
+| `resources/lang/ks/new-messages.php` | `qi_card_live_address_is_written_for_a_live_account_only` | تجده في عقدك مع كي كارد، وينتهي بـ qi.iq. اتركه فارغًا لحساب التجربة |
+| `resources/lang/ks/new-messages.php` | `qi_card_limits_in_words` | بالدينار العراقي فقط ومن دون كسور. كي كارد هي من تحدد الطرق الظاهرة في صفحتها، فاطلب منها إبقاء التقسيط (أقساطي) مغلقًا |
+| `resources/lang/ks/new-messages.php` | `qi_card_check_keys_missing` | اكتب اسم المستخدم وكلمة المرور ورقم الجهاز |
+| `resources/lang/ks/new-messages.php` | `qi_card_check_live_address_missing` | الحساب الحقيقي يحتاج إلى العنوان المذكور في عقدك. ينتهي بـ qi.iq وليس عنوان التجربة |
+| `resources/lang/ks/new-messages.php` | `qi_card_check_answered` | كي كارد تعرف هذا الجهاز. لم تُجرَ أي عملية دفع |
+| `resources/lang/ks/new-messages.php` | `qi_card_check_refused` | رفضت كي كارد اسم المستخدم أو كلمة المرور أو رقم الجهاز |
+| `resources/lang/ks/new-messages.php` | `qi_card_check_no_clear_answer` | لم يصل رد واضح من كي كارد. حاول مجددًا بعد دقائق |
+| `resources/lang/ks/new-messages.php` | `zaincash` | زين كاش |
+| `resources/lang/ks/new-messages.php` | `zaincash_client_number` | رقم العميل (Client ID) |
+| `resources/lang/ks/new-messages.php` | `zaincash_client_secret` | الرمز السري (Client Secret) |
+| `resources/lang/ks/new-messages.php` | `zaincash_api_key` | مفتاح API |
+| `resources/lang/ks/new-messages.php` | `zaincash_live_address` | عنوان الدفع الحقيقي |
+| `resources/lang/ks/new-messages.php` | `zaincash_gives_it_with_the_contract` | تعطيك إياه زين كاش مع العقد. للتجربة واحد وللدفع الحقيقي آخر |
+| `resources/lang/ks/new-messages.php` | `zaincash_api_key_without_it_no_notification_is_believed` | يثبت أن الإشعار من زين كاش فعلًا، وهي ترسل الإشعارات للدفع الحقيقي فقط. أعطِ زين كاش عنوان الإشعارات لهذا الحساب كي تسجّله |
+| `resources/lang/ks/new-messages.php` | `zaincash_live_address_is_written_for_a_live_account_only` | تعطيك إياه زين كاش عند فتح الحساب الحقيقي، وينتهي بـ zaincash.iq. اتركه فارغًا لحساب التجربة |
+| `resources/lang/ks/new-messages.php` | `zaincash_limits_in_words` | بالدينار العراقي فقط ومن دون كسور. صفحة الدفع التي لم تُدفع تُغلق وحدها ولا يمكن إلغاؤها من هنا |
+| `resources/lang/ks/new-messages.php` | `zaincash_check_keys_missing` | اكتب رقم العميل والرمز السري |
+| `resources/lang/ks/new-messages.php` | `zaincash_check_live_address_missing` | الحساب الحقيقي يحتاج إلى العنوان الذي أعطتك إياه زين كاش. ينتهي بـ zaincash.iq وليس عنوان التجربة |
+| `resources/lang/ks/new-messages.php` | `zaincash_check_rights_missing` | تعرف زين كاش هذه المفاتيح لكنها لا تسمح لها باستلام المدفوعات وقراءتها وردّها معًا. اطلب من زين كاش السماح بالثلاثة |
+| `resources/lang/ks/new-messages.php` | `zaincash_check_answered` | قبلت زين كاش هذه المفاتيح. لم تُجرَ أي عملية دفع |
+| `resources/lang/ks/new-messages.php` | `zaincash_check_refused` | رفضت زين كاش رقم العميل أو الرمز السري |
+| `resources/lang/ks/new-messages.php` | `zaincash_check_no_clear_answer` | لم يصل رد واضح من زين كاش. حاول مجددًا بعد دقائق |
+| `resources/lang/sa/new-messages.php` | `qi_card` | كي كارد |
+| `resources/lang/sa/new-messages.php` | `qi_card_user_name` | اسم المستخدم |
+| `resources/lang/sa/new-messages.php` | `qi_card_password` | كلمة المرور |
+| `resources/lang/sa/new-messages.php` | `qi_card_terminal_number` | رقم الجهاز (Terminal ID) |
+| `resources/lang/sa/new-messages.php` | `qi_card_public_key` | المفتاح العام من كي كارد |
+| `resources/lang/sa/new-messages.php` | `qi_card_live_address` | عنوان الدفع الحقيقي |
+| `resources/lang/sa/new-messages.php` | `qi_card_gives_it_with_the_contract` | تعطيك إياه كي كارد مع العقد. للتجربة واحد وللدفع الحقيقي آخر |
+| `resources/lang/sa/new-messages.php` | `qi_card_public_key_without_it_no_notification_is_believed` | اطلبه من كي كارد. يثبت أن الإشعار منها فعلًا. ومن دونه يسأل المتجر كي كارد بنفسه كل بضع دقائق |
+| `resources/lang/sa/new-messages.php` | `qi_card_live_address_is_written_for_a_live_account_only` | تجده في عقدك مع كي كارد، وينتهي بـ qi.iq. اتركه فارغًا لحساب التجربة |
+| `resources/lang/sa/new-messages.php` | `qi_card_limits_in_words` | بالدينار العراقي فقط ومن دون كسور. كي كارد هي من تحدد الطرق الظاهرة في صفحتها، فاطلب منها إبقاء التقسيط (أقساطي) مغلقًا |
+| `resources/lang/sa/new-messages.php` | `qi_card_check_keys_missing` | اكتب اسم المستخدم وكلمة المرور ورقم الجهاز |
+| `resources/lang/sa/new-messages.php` | `qi_card_check_live_address_missing` | الحساب الحقيقي يحتاج إلى العنوان المذكور في عقدك. ينتهي بـ qi.iq وليس عنوان التجربة |
+| `resources/lang/sa/new-messages.php` | `qi_card_check_answered` | كي كارد تعرف هذا الجهاز. لم تُجرَ أي عملية دفع |
+| `resources/lang/sa/new-messages.php` | `qi_card_check_refused` | رفضت كي كارد اسم المستخدم أو كلمة المرور أو رقم الجهاز |
+| `resources/lang/sa/new-messages.php` | `qi_card_check_no_clear_answer` | لم يصل رد واضح من كي كارد. حاول مجددًا بعد دقائق |
+| `resources/lang/sa/new-messages.php` | `zaincash` | زين كاش |
+| `resources/lang/sa/new-messages.php` | `zaincash_client_number` | رقم العميل (Client ID) |
+| `resources/lang/sa/new-messages.php` | `zaincash_client_secret` | الرمز السري (Client Secret) |
+| `resources/lang/sa/new-messages.php` | `zaincash_api_key` | مفتاح API |
+| `resources/lang/sa/new-messages.php` | `zaincash_live_address` | عنوان الدفع الحقيقي |
+| `resources/lang/sa/new-messages.php` | `zaincash_gives_it_with_the_contract` | تعطيك إياه زين كاش مع العقد. للتجربة واحد وللدفع الحقيقي آخر |
+| `resources/lang/sa/new-messages.php` | `zaincash_api_key_without_it_no_notification_is_believed` | يثبت أن الإشعار من زين كاش فعلًا، وهي ترسل الإشعارات للدفع الحقيقي فقط. أعطِ زين كاش عنوان الإشعارات لهذا الحساب كي تسجّله |
+| `resources/lang/sa/new-messages.php` | `zaincash_live_address_is_written_for_a_live_account_only` | تعطيك إياه زين كاش عند فتح الحساب الحقيقي، وينتهي بـ zaincash.iq. اتركه فارغًا لحساب التجربة |
+| `resources/lang/sa/new-messages.php` | `zaincash_limits_in_words` | بالدينار العراقي فقط ومن دون كسور. صفحة الدفع التي لم تُدفع تُغلق وحدها ولا يمكن إلغاؤها من هنا |
+| `resources/lang/sa/new-messages.php` | `zaincash_check_keys_missing` | اكتب رقم العميل والرمز السري |
+| `resources/lang/sa/new-messages.php` | `zaincash_check_live_address_missing` | الحساب الحقيقي يحتاج إلى العنوان الذي أعطتك إياه زين كاش. ينتهي بـ zaincash.iq وليس عنوان التجربة |
+| `resources/lang/sa/new-messages.php` | `zaincash_check_rights_missing` | تعرف زين كاش هذه المفاتيح لكنها لا تسمح لها باستلام المدفوعات وقراءتها وردّها معًا. اطلب من زين كاش السماح بالثلاثة |
+| `resources/lang/sa/new-messages.php` | `zaincash_check_answered` | قبلت زين كاش هذه المفاتيح. لم تُجرَ أي عملية دفع |
+| `resources/lang/sa/new-messages.php` | `zaincash_check_refused` | رفضت زين كاش رقم العميل أو الرمز السري |
+| `resources/lang/sa/new-messages.php` | `zaincash_check_no_clear_answer` | لم يصل رد واضح من زين كاش. حاول مجددًا بعد دقائق |
 
 ## The Flutter apps
 
