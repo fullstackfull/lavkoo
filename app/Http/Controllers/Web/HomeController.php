@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DealOfTheDay;
 use App\Models\Product;
 use App\Services\BannerPlacementService;
+use App\Services\ProductCards\OffersInLists;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Utils\ProductManager;
 use Illuminate\Contracts\View\View;
@@ -64,12 +65,15 @@ class HomeController extends Controller
         $bestSellProduct = $bestSellProduct->count() == 0 ? $latestProductsList : $bestSellProduct;
         $topRatedProducts = $topRatedProducts->count() == 0 ? $bestSellProduct : $topRatedProducts;
 
-        $featuredProductsList = ProductManager::getPriorityWiseFeaturedProductsQuery(query: $this->product->active()->with(['clearanceSale' => function ($query) {
+        $cards = app(OffersInLists::class);
+        $featuredProductsList = ProductManager::getPriorityWiseFeaturedProductsQuery(query: $cards->once(products: $this->product->active())->with(['clearanceSale' => function ($query) {
             return $query->active();
         }]), dataLimit: 12);
-        $newArrivalProducts = ProductManager::getPriorityWiseNewArrivalProductsQuery(query: $this->product->active()->with(['clearanceSale' => function ($query) {
+        $newArrivalProducts = ProductManager::getPriorityWiseNewArrivalProductsQuery(query: $cards->once(products: $this->product->active())->with(['clearanceSale' => function ($query) {
             return $query->active();
         }]), dataLimit: 8);
+        [$topRatedProducts, $latestProductsList, $bestSellProduct] = array_map($cards->eachCardOnce(...), [$topRatedProducts, $latestProductsList, $bestSellProduct]);
+        $homeCategories->each(static fn ($category) => $category['products'] = $cards->eachCardOnce(products: collect($category['products'])));
 
         // Each of them is shown on a card with its brand: read for all the shelves at once.
         EloquentCollection::make(collect([

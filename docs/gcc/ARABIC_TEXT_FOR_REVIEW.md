@@ -66127,13 +66127,14 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4220 lines in 3 pull requests.
+4575 lines in 4 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
 | 291 | 60 | Search engines and easier reading: found pages, true addresses, a nightly map |
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
+| 306 | 355 | One product with offers of several sellers |
 
 ## PR 220
 
@@ -70369,6 +70370,366 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `only_visitors_who_may_be_measured_are_counted` | لا يُحسب إلا الزوار الذين يجوز قياس زياراتهم. |
 | `resources/lang/sa/new-messages.php` | `each_visitor_is_counted_once_and_an_order_that_was_cancelled_or_came_back_is_left_out` | يُحسب كل زائر مرة واحدة، ولا يُحسب طلب أُلغي أو أُرجع. |
 | `resources/lang/sa/new-messages.php` | `a_product_belongs_to_the_part_it_was_taken_from_last_within_a_day` | يُنسب المنتج إلى آخر جزء أُخذ منه خلال يوم. |
+
+## PR 306
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `separated` | مفصولان |
+| `resources/lang/ae/new-messages.php` | `not_on_sale` | غير معروض للبيع |
+| `resources/lang/ae/new-messages.php` | `feature_product_cards` | منتج واحد لعدة بائعين |
+| `resources/lang/ae/new-messages.php` | `feature_what_product_cards` | حين يبيع عدة بائعين المنتج نفسه يراه العميل مرة واحدة ويختار البائع. ويبقى لكل بائع منتجه وسعره ومخزونه. |
+| `resources/lang/ae/new-messages.php` | `one_product_of_several_sellers` | منتج واحد لعدة بائعين |
+| `resources/lang/ae/new-messages.php` | `sold_by_:sellers` | يبيعه :sellers |
+| `resources/lang/ae/new-messages.php` | `who_sells_it` | من يبيع هذا المنتج |
+| `resources/lang/ae/new-messages.php` | `the_average_of_the_reviews_at_all_these_sellers` | متوسط تقييمات المنتج عند كل هؤلاء البائعين |
+| `resources/lang/ae/new-messages.php` | `price_with_delivery` | السعر مع التوصيل |
+| `resources/lang/ae/new-messages.php` | `from_:amount` | من :amount |
+| `resources/lang/ae/new-messages.php` | `you_are_looking_at_this_offer` | هذا العرض أمامك الآن |
+| `resources/lang/ae/new-messages.php` | `choose_this_seller` | اختر هذا البائع |
+| `resources/lang/ae/new-messages.php` | `first_stands_what_can_be_bought_now` | يظهر أولًا ما يمكن شراؤه الآن. |
+| `resources/lang/ae/new-messages.php` | `after_that_counts` | ثم يُحسب |
+| `resources/lang/ae/new-messages.php` | `card_order_price` | أقل سعر مع التوصيل |
+| `resources/lang/ae/new-messages.php` | `card_order_rating` | أعلى تقييم للبائع |
+| `resources/lang/ae/new-messages.php` | `card_order_age` | العرض الأقدم |
+| `resources/lang/ae/new-messages.php` | `card_order_says_price` | السعر بعد الخصم، ومعه أقل تكلفة توصيل |
+| `resources/lang/ae/new-messages.php` | `card_order_says_rating` | متوسط ما كتبه العملاء عن منتجات البائع |
+| `resources/lang/ae/new-messages.php` | `card_order_says_age` | المنتج الذي أُضيف إلى المتجر أولًا |
+| `resources/lang/ae/new-messages.php` | `no_seller_can_pay_for_a_place` | لا يستطيع أي بائع أن يدفع مقابل ترتيبه. |
+| `resources/lang/ae/new-messages.php` | `which_offer_stands_first` | أي عرض يظهر أولًا؟ |
+| `resources/lang/ae/new-messages.php` | `it_can_be_bought_now` | يمكن شراؤه الآن |
+| `resources/lang/ae/new-messages.php` | `in_stock_the_shop_is_open_and_it_is_sold_in_the_country_of_the_customer` | متوفر، ومتجر البائع مفتوح، ويباع في بلد العميل |
+| `resources/lang/ae/new-messages.php` | `let_it_count_earlier` | قدّمه خطوة |
+| `resources/lang/ae/new-messages.php` | `customers_see_the_article_once_and_choose_the_seller` | يرى العملاء المنتج مرة واحدة ويختارون البائع |
+| `resources/lang/ae/new-messages.php` | `look_for_equal_barcodes_now` | ابحث عن الباركود المتطابق الآن |
+| `resources/lang/ae/new-messages.php` | `join_two_products` | ادمج منتجين |
+| `resources/lang/ae/new-messages.php` | `customers_see_every_offer_as_a_product_of_its_own` | الميزة مطفأة: يرى العملاء كل عرض منتجًا مستقلًا |
+| `resources/lang/ae/new-messages.php` | `you_can_join_products_now_and_switch_it_on_later` | يمكنك دمج المنتجات الآن وتشغيل الميزة لاحقًا. |
+| `resources/lang/ae/new-messages.php` | `name_or_barcode` | الاسم أو الباركود |
+| `resources/lang/ae/new-messages.php` | `wait_for_your_decision` | بانتظار قرارك |
+| `resources/lang/ae/new-messages.php` | `kept_apart` | غير مدموجة |
+| `resources/lang/ae/new-messages.php` | `nothing_waits_for_your_decision` | لا شيء ينتظر قرارك |
+| `resources/lang/ae/new-messages.php` | `no_products_are_joined_yet` | لا منتجات مدموجة بعد |
+| `resources/lang/ae/new-messages.php` | `nothing_was_kept_apart` | لم يُرفض أي دمج |
+| `resources/lang/ae/new-messages.php` | `products_of_one_barcode_and_one_brand_come_here_by_themselves` | تصل إلى هنا تلقائيًا المنتجات التي لها الباركود نفسه والعلامة نفسها. ولا يُدمج شيء دون موافقتك. |
+| `resources/lang/ae/new-messages.php` | `you_see_them_side_by_side_before_they_are_joined` | تراهما جنبًا إلى جنب قبل الدمج |
+| `resources/lang/ae/new-messages.php` | `the_first_product` | المنتج الأول |
+| `resources/lang/ae/new-messages.php` | `the_same_at_another_seller` | المنتج نفسه عند بائع آخر |
+| `resources/lang/ae/new-messages.php` | `look_at_them` | قارن بينهما |
+| `resources/lang/ae/new-messages.php` | `look_at_them_again` | راجعهما من جديد |
+| `resources/lang/ae/new-messages.php` | `choose_two_different_products` | اختر منتجين مختلفين |
+| `resources/lang/ae/new-messages.php` | `the_two_products_wait_for_a_decision_now` | المنتجان الآن بانتظار القرار |
+| `resources/lang/ae/new-messages.php` | `nothing_new_was_found` | لم نجد شيئًا جديدًا |
+| `resources/lang/ae/new-messages.php` | `found_:pairs_to_look_at` | منتجات جديدة للمراجعة: :pairs |
+| `resources/lang/ae/new-messages.php` | `the_two_products_stand_on_one_card_now` | دُمج المنتجان، ويراهما العميل منتجًا واحدًا |
+| `resources/lang/ae/new-messages.php` | `the_two_products_stay_apart` | يبقى المنتجان منفصلين |
+| `resources/lang/ae/new-messages.php` | `the_product_stands_alone_again` | عاد المنتج مستقلًا كما كان |
+| `resources/lang/ae/new-messages.php` | `the_offers_stand_in_the_new_order_now` | رُتّبت العروض بالترتيب الجديد |
+| `resources/lang/ae/new-messages.php` | `the_barcodes_are_not_the_same` | الباركود مختلف |
+| `resources/lang/ae/new-messages.php` | `the_brands_are_not_the_same` | العلامة التجارية مختلفة |
+| `resources/lang/ae/new-messages.php` | `the_categories_are_not_the_same` | القسم مختلف |
+| `resources/lang/ae/new-messages.php` | `a_seller_asks` | بطلب من بائع |
+| `resources/lang/ae/new-messages.php` | `found_or_named_here` | من البحث أو من الإدارة |
+| `resources/lang/ae/new-messages.php` | `which_variant_is_which` | مطابقة الخيارات |
+| `resources/lang/ae/new-messages.php` | `only_one_of_the_two_has_variants_look_whether_they_are_the_same` | لأحد المنتجين خيارات وليس للآخر أي خيار. تأكد من أنهما المنتج نفسه. |
+| `resources/lang/ae/new-messages.php` | `this_seller_does_not_have_it` | غير موجود عند هذا البائع |
+| `resources/lang/ae/new-messages.php` | `it_is_the_same_article_join` | المنتج نفسه، ادمجهما |
+| `resources/lang/ae/new-messages.php` | `keep_them_apart` | لا تدمجهما |
+| `resources/lang/ae/new-messages.php` | `the_seller_reads_this_reason` | سيقرأ البائع هذا السبب |
+| `resources/lang/ae/new-messages.php` | `the_reason_stays_in_the_audit_trail` | يُحفظ السبب في سجل العمليات |
+| `resources/lang/ae/new-messages.php` | `another_barcode` | باركود مختلف |
+| `resources/lang/ae/new-messages.php` | `take_it_off` | افصله |
+| `resources/lang/ae/new-messages.php` | `take_it_off_the_card` | فصل المنتج |
+| `resources/lang/ae/new-messages.php` | `the_product_its_orders_and_its_reviews_stay_as_they_are` | يبقى المنتج وطلباته وتقييماته كما هي |
+| `resources/lang/ae/new-messages.php` | `products_others_sell_too` | منتجات يبيعها غيرك أيضًا |
+| `resources/lang/ae/new-messages.php` | `where_several_sellers_have_an_article_customers_see_it_once_and_choose_the_seller` | حين يتوفر المنتج عند عدة بائعين يراه العميل مرة واحدة ويختار البائع |
+| `resources/lang/ae/new-messages.php` | `i_sell_this_too` | أبيع هذا المنتج أيضًا |
+| `resources/lang/ae/new-messages.php` | `your_offers_beside_those_of_others` | عروضك بجانب عروض غيرك |
+| `resources/lang/ae/new-messages.php` | `place_:place_of_:sellers` | الترتيب :place من :sellers |
+| `resources/lang/ae/new-messages.php` | `card_why_first` | عرضك يظهر أولًا |
+| `resources/lang/ae/new-messages.php` | `card_why_not_on_sale` | منتجك غير معروض للبيع الآن |
+| `resources/lang/ae/new-messages.php` | `card_why_sold_out` | نفدت كميتك، وعند غيرك كمية |
+| `resources/lang/ae/new-messages.php` | `card_why_shop_closed` | متجرك مغلق الآن |
+| `resources/lang/ae/new-messages.php` | `card_why_price` | عند غيرك سعر أقل مع التوصيل |
+| `resources/lang/ae/new-messages.php` | `card_why_rating` | بائع آخر تقييمه أعلى |
+| `resources/lang/ae/new-messages.php` | `card_why_age` | كل شيء متساوٍ، والعرض الآخر أقدم |
+| `resources/lang/ae/new-messages.php` | `leave_the_card` | افصل منتجي |
+| `resources/lang/ae/new-messages.php` | `customers_see_your_product_as_a_product_of_its_own_again_nothing_is_lost` | يرى العملاء منتجك مستقلًا من جديد، ولا يضيع منه شيء |
+| `resources/lang/ae/new-messages.php` | `none_of_your_products_stands_beside_another_yet` | لا منتج لك مدموج مع غيره بعد |
+| `resources/lang/ae/new-messages.php` | `say_which_of_your_products_others_sell_too` | أخبرنا أي منتجاتك يبيعها غيرك أيضًا |
+| `resources/lang/ae/new-messages.php` | `what_you_asked_for` | طلباتك |
+| `resources/lang/ae/new-messages.php` | `card_request_waiting` | بانتظار القرار |
+| `resources/lang/ae/new-messages.php` | `card_request_joined` | دُمج |
+| `resources/lang/ae/new-messages.php` | `card_request_refused` | رُفض |
+| `resources/lang/ae/new-messages.php` | `card_request_withdrawn` | سحبتَ الطلب |
+| `resources/lang/ae/new-messages.php` | `card_request_separated` | فُصل |
+| `resources/lang/ae/new-messages.php` | `the_same_as` | مثل |
+| `resources/lang/ae/new-messages.php` | `you_took_your_request_back` | سحبت طلبك |
+| `resources/lang/ae/new-messages.php` | `which_of_these_is_the_same_article` | أي هذه المنتجات هو نفسه؟ |
+| `resources/lang/ae/new-messages.php` | `choose_your_product_first` | اختر منتجك أولًا |
+| `resources/lang/ae/new-messages.php` | `your_product` | منتجك |
+| `resources/lang/ae/new-messages.php` | `it_has_no_barcode_search_by_name` | لا باركود له، فابحث بالاسم |
+| `resources/lang/ae/new-messages.php` | `no_barcode` | بلا باركود |
+| `resources/lang/ae/new-messages.php` | `it_is_the_same` | هو نفسه |
+| `resources/lang/ae/new-messages.php` | `nobody_else_sells_an_article_of_this_barcode` | لا أحد غيرك يبيع منتجًا بهذا الباركود |
+| `resources/lang/ae/new-messages.php` | `search_by_another_word_of_the_name` | ابحث بكلمة أخرى من الاسم |
+| `resources/lang/ae/new-messages.php` | `we_look_at_it_and_tell_you_here` | سنراجع طلبك، وتجد الرد هنا |
+| `resources/lang/ae/new-messages.php` | `this_product_is_not_on_the_card_any_more` | فُصل هذا المنتج من قبل |
+| `resources/lang/ae/new-messages.php` | `somebody_decided_about_this_already` | سبق أن اتُّخذ قرار في هذا الطلب |
+| `resources/lang/ae/new-messages.php` | `one_of_the_two_products_is_not_there_any_more` | أحد المنتجين لم يعد موجودًا |
+| `resources/lang/ae/new-messages.php` | `the_two_products_stand_on_one_card_already` | المنتجان مدموجان من قبل |
+| `resources/lang/ae/new-messages.php` | `each_of_the_two_stands_on_a_card_of_its_own_separate_one_first` | كل منهما مدموج مع منتجات أخرى. افصل أحدهما أولًا. |
+| `resources/lang/ae/new-messages.php` | `the_two_products_are_sold_in_two_countries` | المنتجان يباعان في بلدين مختلفين |
+| `resources/lang/ae/new-messages.php` | `both_products_are_of_one_seller` | المنتجان لبائع واحد |
+| `resources/lang/ae/new-messages.php` | `this_seller_has_an_offer_on_the_card_already` | لهذا البائع عرض آخر للمنتج نفسه |
+| `resources/lang/ae/new-messages.php` | `your_product_stands_on_a_card_already_leave_it_first` | منتجك مدموج مع غيره. افصله أولًا. |
+| `resources/lang/ae/new-messages.php` | `these_two_products_wait_for_a_decision_already` | هذان المنتجان بانتظار القرار من قبل |
+| `resources/lang/ae/new-messages.php` | `joined_products` | مدموجة |
+| `resources/lang/ae/new-messages.php` | `delivery_of_the_offer` | التوصيل |
+| `resources/lang/ae/new-messages.php` | `this_offer_is_in_stock` | متوفر |
+| `resources/lang/ae/new-messages.php` | `this_offer_is_delivered_free` | مجاني |
+| `resources/lang/ks/new-messages.php` | `Product_has_been_deleted` | تم حذف المنتج |
+| `resources/lang/ks/new-messages.php` | `closed_Now` | مغلق الآن |
+| `resources/lang/ks/new-messages.php` | `barcode` | الباركود |
+| `resources/lang/ks/new-messages.php` | `choose` | اختر |
+| `resources/lang/ks/new-messages.php` | `free` | مجاني |
+| `resources/lang/ks/new-messages.php` | `rating` | التقييم |
+| `resources/lang/ks/new-messages.php` | `seller` | البائع |
+| `resources/lang/ks/new-messages.php` | `showing` | عرض |
+| `resources/lang/ks/new-messages.php` | `separated` | مفصولان |
+| `resources/lang/ks/new-messages.php` | `not_on_sale` | غير معروض للبيع |
+| `resources/lang/ks/new-messages.php` | `feature_product_cards` | منتج واحد لعدة بائعين |
+| `resources/lang/ks/new-messages.php` | `feature_what_product_cards` | حين يبيع عدة بائعين المنتج نفسه يراه العميل مرة واحدة ويختار البائع. ويبقى لكل بائع منتجه وسعره ومخزونه. |
+| `resources/lang/ks/new-messages.php` | `one_product_of_several_sellers` | منتج واحد لعدة بائعين |
+| `resources/lang/ks/new-messages.php` | `sold_by_:sellers` | يبيعه :sellers |
+| `resources/lang/ks/new-messages.php` | `who_sells_it` | من يبيع هذا المنتج |
+| `resources/lang/ks/new-messages.php` | `the_average_of_the_reviews_at_all_these_sellers` | متوسط تقييمات المنتج عند كل هؤلاء البائعين |
+| `resources/lang/ks/new-messages.php` | `price_with_delivery` | السعر مع التوصيل |
+| `resources/lang/ks/new-messages.php` | `from_:amount` | من :amount |
+| `resources/lang/ks/new-messages.php` | `you_are_looking_at_this_offer` | هذا العرض أمامك الآن |
+| `resources/lang/ks/new-messages.php` | `choose_this_seller` | اختر هذا البائع |
+| `resources/lang/ks/new-messages.php` | `first_stands_what_can_be_bought_now` | يظهر أولًا ما يمكن شراؤه الآن. |
+| `resources/lang/ks/new-messages.php` | `after_that_counts` | ثم يُحسب |
+| `resources/lang/ks/new-messages.php` | `card_order_price` | أقل سعر مع التوصيل |
+| `resources/lang/ks/new-messages.php` | `card_order_rating` | أعلى تقييم للبائع |
+| `resources/lang/ks/new-messages.php` | `card_order_age` | العرض الأقدم |
+| `resources/lang/ks/new-messages.php` | `card_order_says_price` | السعر بعد الخصم، ومعه أقل تكلفة توصيل |
+| `resources/lang/ks/new-messages.php` | `card_order_says_rating` | متوسط ما كتبه العملاء عن منتجات البائع |
+| `resources/lang/ks/new-messages.php` | `card_order_says_age` | المنتج الذي أُضيف إلى المتجر أولًا |
+| `resources/lang/ks/new-messages.php` | `no_seller_can_pay_for_a_place` | لا يستطيع أي بائع أن يدفع مقابل ترتيبه. |
+| `resources/lang/ks/new-messages.php` | `which_offer_stands_first` | أي عرض يظهر أولًا؟ |
+| `resources/lang/ks/new-messages.php` | `it_can_be_bought_now` | يمكن شراؤه الآن |
+| `resources/lang/ks/new-messages.php` | `in_stock_the_shop_is_open_and_it_is_sold_in_the_country_of_the_customer` | متوفر، ومتجر البائع مفتوح، ويباع في بلد العميل |
+| `resources/lang/ks/new-messages.php` | `let_it_count_earlier` | قدّمه خطوة |
+| `resources/lang/ks/new-messages.php` | `customers_see_the_article_once_and_choose_the_seller` | يرى العملاء المنتج مرة واحدة ويختارون البائع |
+| `resources/lang/ks/new-messages.php` | `look_for_equal_barcodes_now` | ابحث عن الباركود المتطابق الآن |
+| `resources/lang/ks/new-messages.php` | `join_two_products` | ادمج منتجين |
+| `resources/lang/ks/new-messages.php` | `customers_see_every_offer_as_a_product_of_its_own` | الميزة مطفأة: يرى العملاء كل عرض منتجًا مستقلًا |
+| `resources/lang/ks/new-messages.php` | `you_can_join_products_now_and_switch_it_on_later` | يمكنك دمج المنتجات الآن وتشغيل الميزة لاحقًا. |
+| `resources/lang/ks/new-messages.php` | `name_or_barcode` | الاسم أو الباركود |
+| `resources/lang/ks/new-messages.php` | `wait_for_your_decision` | بانتظار قرارك |
+| `resources/lang/ks/new-messages.php` | `kept_apart` | غير مدموجة |
+| `resources/lang/ks/new-messages.php` | `nothing_waits_for_your_decision` | لا شيء ينتظر قرارك |
+| `resources/lang/ks/new-messages.php` | `no_products_are_joined_yet` | لا منتجات مدموجة بعد |
+| `resources/lang/ks/new-messages.php` | `nothing_was_kept_apart` | لم يُرفض أي دمج |
+| `resources/lang/ks/new-messages.php` | `products_of_one_barcode_and_one_brand_come_here_by_themselves` | تصل إلى هنا تلقائيًا المنتجات التي لها الباركود نفسه والعلامة نفسها. ولا يُدمج شيء دون موافقتك. |
+| `resources/lang/ks/new-messages.php` | `you_see_them_side_by_side_before_they_are_joined` | تراهما جنبًا إلى جنب قبل الدمج |
+| `resources/lang/ks/new-messages.php` | `the_first_product` | المنتج الأول |
+| `resources/lang/ks/new-messages.php` | `the_same_at_another_seller` | المنتج نفسه عند بائع آخر |
+| `resources/lang/ks/new-messages.php` | `look_at_them` | قارن بينهما |
+| `resources/lang/ks/new-messages.php` | `look_at_them_again` | راجعهما من جديد |
+| `resources/lang/ks/new-messages.php` | `choose_two_different_products` | اختر منتجين مختلفين |
+| `resources/lang/ks/new-messages.php` | `the_two_products_wait_for_a_decision_now` | المنتجان الآن بانتظار القرار |
+| `resources/lang/ks/new-messages.php` | `nothing_new_was_found` | لم نجد شيئًا جديدًا |
+| `resources/lang/ks/new-messages.php` | `found_:pairs_to_look_at` | منتجات جديدة للمراجعة: :pairs |
+| `resources/lang/ks/new-messages.php` | `the_two_products_stand_on_one_card_now` | دُمج المنتجان، ويراهما العميل منتجًا واحدًا |
+| `resources/lang/ks/new-messages.php` | `the_two_products_stay_apart` | يبقى المنتجان منفصلين |
+| `resources/lang/ks/new-messages.php` | `the_product_stands_alone_again` | عاد المنتج مستقلًا كما كان |
+| `resources/lang/ks/new-messages.php` | `the_offers_stand_in_the_new_order_now` | رُتّبت العروض بالترتيب الجديد |
+| `resources/lang/ks/new-messages.php` | `the_barcodes_are_not_the_same` | الباركود مختلف |
+| `resources/lang/ks/new-messages.php` | `the_brands_are_not_the_same` | العلامة التجارية مختلفة |
+| `resources/lang/ks/new-messages.php` | `the_categories_are_not_the_same` | القسم مختلف |
+| `resources/lang/ks/new-messages.php` | `a_seller_asks` | بطلب من بائع |
+| `resources/lang/ks/new-messages.php` | `found_or_named_here` | من البحث أو من الإدارة |
+| `resources/lang/ks/new-messages.php` | `which_variant_is_which` | مطابقة الخيارات |
+| `resources/lang/ks/new-messages.php` | `only_one_of_the_two_has_variants_look_whether_they_are_the_same` | لأحد المنتجين خيارات وليس للآخر أي خيار. تأكد من أنهما المنتج نفسه. |
+| `resources/lang/ks/new-messages.php` | `this_seller_does_not_have_it` | غير موجود عند هذا البائع |
+| `resources/lang/ks/new-messages.php` | `it_is_the_same_article_join` | المنتج نفسه، ادمجهما |
+| `resources/lang/ks/new-messages.php` | `keep_them_apart` | لا تدمجهما |
+| `resources/lang/ks/new-messages.php` | `the_seller_reads_this_reason` | سيقرأ البائع هذا السبب |
+| `resources/lang/ks/new-messages.php` | `the_reason_stays_in_the_audit_trail` | يُحفظ السبب في سجل العمليات |
+| `resources/lang/ks/new-messages.php` | `another_barcode` | باركود مختلف |
+| `resources/lang/ks/new-messages.php` | `take_it_off` | افصله |
+| `resources/lang/ks/new-messages.php` | `take_it_off_the_card` | فصل المنتج |
+| `resources/lang/ks/new-messages.php` | `the_product_its_orders_and_its_reviews_stay_as_they_are` | يبقى المنتج وطلباته وتقييماته كما هي |
+| `resources/lang/ks/new-messages.php` | `products_others_sell_too` | منتجات يبيعها غيرك أيضًا |
+| `resources/lang/ks/new-messages.php` | `where_several_sellers_have_an_article_customers_see_it_once_and_choose_the_seller` | حين يتوفر المنتج عند عدة بائعين يراه العميل مرة واحدة ويختار البائع |
+| `resources/lang/ks/new-messages.php` | `i_sell_this_too` | أبيع هذا المنتج أيضًا |
+| `resources/lang/ks/new-messages.php` | `your_offers_beside_those_of_others` | عروضك بجانب عروض غيرك |
+| `resources/lang/ks/new-messages.php` | `place_:place_of_:sellers` | الترتيب :place من :sellers |
+| `resources/lang/ks/new-messages.php` | `card_why_first` | عرضك يظهر أولًا |
+| `resources/lang/ks/new-messages.php` | `card_why_not_on_sale` | منتجك غير معروض للبيع الآن |
+| `resources/lang/ks/new-messages.php` | `card_why_sold_out` | نفدت كميتك، وعند غيرك كمية |
+| `resources/lang/ks/new-messages.php` | `card_why_shop_closed` | متجرك مغلق الآن |
+| `resources/lang/ks/new-messages.php` | `card_why_price` | عند غيرك سعر أقل مع التوصيل |
+| `resources/lang/ks/new-messages.php` | `card_why_rating` | بائع آخر تقييمه أعلى |
+| `resources/lang/ks/new-messages.php` | `card_why_age` | كل شيء متساوٍ، والعرض الآخر أقدم |
+| `resources/lang/ks/new-messages.php` | `leave_the_card` | افصل منتجي |
+| `resources/lang/ks/new-messages.php` | `customers_see_your_product_as_a_product_of_its_own_again_nothing_is_lost` | يرى العملاء منتجك مستقلًا من جديد، ولا يضيع منه شيء |
+| `resources/lang/ks/new-messages.php` | `none_of_your_products_stands_beside_another_yet` | لا منتج لك مدموج مع غيره بعد |
+| `resources/lang/ks/new-messages.php` | `say_which_of_your_products_others_sell_too` | أخبرنا أي منتجاتك يبيعها غيرك أيضًا |
+| `resources/lang/ks/new-messages.php` | `what_you_asked_for` | طلباتك |
+| `resources/lang/ks/new-messages.php` | `card_request_waiting` | بانتظار القرار |
+| `resources/lang/ks/new-messages.php` | `card_request_joined` | دُمج |
+| `resources/lang/ks/new-messages.php` | `card_request_refused` | رُفض |
+| `resources/lang/ks/new-messages.php` | `card_request_withdrawn` | سحبتَ الطلب |
+| `resources/lang/ks/new-messages.php` | `card_request_separated` | فُصل |
+| `resources/lang/ks/new-messages.php` | `the_same_as` | مثل |
+| `resources/lang/ks/new-messages.php` | `you_took_your_request_back` | سحبت طلبك |
+| `resources/lang/ks/new-messages.php` | `which_of_these_is_the_same_article` | أي هذه المنتجات هو نفسه؟ |
+| `resources/lang/ks/new-messages.php` | `choose_your_product_first` | اختر منتجك أولًا |
+| `resources/lang/ks/new-messages.php` | `your_product` | منتجك |
+| `resources/lang/ks/new-messages.php` | `it_has_no_barcode_search_by_name` | لا باركود له، فابحث بالاسم |
+| `resources/lang/ks/new-messages.php` | `no_barcode` | بلا باركود |
+| `resources/lang/ks/new-messages.php` | `it_is_the_same` | هو نفسه |
+| `resources/lang/ks/new-messages.php` | `nobody_else_sells_an_article_of_this_barcode` | لا أحد غيرك يبيع منتجًا بهذا الباركود |
+| `resources/lang/ks/new-messages.php` | `search_by_another_word_of_the_name` | ابحث بكلمة أخرى من الاسم |
+| `resources/lang/ks/new-messages.php` | `we_look_at_it_and_tell_you_here` | سنراجع طلبك، وتجد الرد هنا |
+| `resources/lang/ks/new-messages.php` | `this_product_is_not_on_the_card_any_more` | فُصل هذا المنتج من قبل |
+| `resources/lang/ks/new-messages.php` | `somebody_decided_about_this_already` | سبق أن اتُّخذ قرار في هذا الطلب |
+| `resources/lang/ks/new-messages.php` | `one_of_the_two_products_is_not_there_any_more` | أحد المنتجين لم يعد موجودًا |
+| `resources/lang/ks/new-messages.php` | `the_two_products_stand_on_one_card_already` | المنتجان مدموجان من قبل |
+| `resources/lang/ks/new-messages.php` | `each_of_the_two_stands_on_a_card_of_its_own_separate_one_first` | كل منهما مدموج مع منتجات أخرى. افصل أحدهما أولًا. |
+| `resources/lang/ks/new-messages.php` | `the_two_products_are_sold_in_two_countries` | المنتجان يباعان في بلدين مختلفين |
+| `resources/lang/ks/new-messages.php` | `both_products_are_of_one_seller` | المنتجان لبائع واحد |
+| `resources/lang/ks/new-messages.php` | `this_seller_has_an_offer_on_the_card_already` | لهذا البائع عرض آخر للمنتج نفسه |
+| `resources/lang/ks/new-messages.php` | `your_product_stands_on_a_card_already_leave_it_first` | منتجك مدموج مع غيره. افصله أولًا. |
+| `resources/lang/ks/new-messages.php` | `these_two_products_wait_for_a_decision_already` | هذان المنتجان بانتظار القرار من قبل |
+| `resources/lang/ks/new-messages.php` | `joined_products` | مدموجة |
+| `resources/lang/ks/new-messages.php` | `delivery_of_the_offer` | التوصيل |
+| `resources/lang/ks/new-messages.php` | `this_offer_is_in_stock` | متوفر |
+| `resources/lang/ks/new-messages.php` | `this_offer_is_delivered_free` | مجاني |
+| `resources/lang/sa/new-messages.php` | `Product_has_been_deleted` | تم حذف المنتج |
+| `resources/lang/sa/new-messages.php` | `closed_Now` | مغلق الآن |
+| `resources/lang/sa/new-messages.php` | `barcode` | الباركود |
+| `resources/lang/sa/new-messages.php` | `choose` | اختر |
+| `resources/lang/sa/new-messages.php` | `in_stock` | متوفر |
+| `resources/lang/sa/new-messages.php` | `rating` | التقييم |
+| `resources/lang/sa/new-messages.php` | `seller` | البائع |
+| `resources/lang/sa/new-messages.php` | `showing` | عرض |
+| `resources/lang/sa/new-messages.php` | `separated` | مفصولان |
+| `resources/lang/sa/new-messages.php` | `not_on_sale` | غير معروض للبيع |
+| `resources/lang/sa/new-messages.php` | `feature_product_cards` | منتج واحد لعدة بائعين |
+| `resources/lang/sa/new-messages.php` | `feature_what_product_cards` | حين يبيع عدة بائعين المنتج نفسه يراه العميل مرة واحدة ويختار البائع. ويبقى لكل بائع منتجه وسعره ومخزونه. |
+| `resources/lang/sa/new-messages.php` | `one_product_of_several_sellers` | منتج واحد لعدة بائعين |
+| `resources/lang/sa/new-messages.php` | `sold_by_:sellers` | يبيعه :sellers |
+| `resources/lang/sa/new-messages.php` | `who_sells_it` | من يبيع هذا المنتج |
+| `resources/lang/sa/new-messages.php` | `the_average_of_the_reviews_at_all_these_sellers` | متوسط تقييمات المنتج عند كل هؤلاء البائعين |
+| `resources/lang/sa/new-messages.php` | `price_with_delivery` | السعر مع التوصيل |
+| `resources/lang/sa/new-messages.php` | `from_:amount` | من :amount |
+| `resources/lang/sa/new-messages.php` | `you_are_looking_at_this_offer` | هذا العرض أمامك الآن |
+| `resources/lang/sa/new-messages.php` | `choose_this_seller` | اختر هذا البائع |
+| `resources/lang/sa/new-messages.php` | `first_stands_what_can_be_bought_now` | يظهر أولًا ما يمكن شراؤه الآن. |
+| `resources/lang/sa/new-messages.php` | `after_that_counts` | ثم يُحسب |
+| `resources/lang/sa/new-messages.php` | `card_order_price` | أقل سعر مع التوصيل |
+| `resources/lang/sa/new-messages.php` | `card_order_rating` | أعلى تقييم للبائع |
+| `resources/lang/sa/new-messages.php` | `card_order_age` | العرض الأقدم |
+| `resources/lang/sa/new-messages.php` | `card_order_says_price` | السعر بعد الخصم، ومعه أقل تكلفة توصيل |
+| `resources/lang/sa/new-messages.php` | `card_order_says_rating` | متوسط ما كتبه العملاء عن منتجات البائع |
+| `resources/lang/sa/new-messages.php` | `card_order_says_age` | المنتج الذي أُضيف إلى المتجر أولًا |
+| `resources/lang/sa/new-messages.php` | `no_seller_can_pay_for_a_place` | لا يستطيع أي بائع أن يدفع مقابل ترتيبه. |
+| `resources/lang/sa/new-messages.php` | `which_offer_stands_first` | أي عرض يظهر أولًا؟ |
+| `resources/lang/sa/new-messages.php` | `it_can_be_bought_now` | يمكن شراؤه الآن |
+| `resources/lang/sa/new-messages.php` | `in_stock_the_shop_is_open_and_it_is_sold_in_the_country_of_the_customer` | متوفر، ومتجر البائع مفتوح، ويباع في بلد العميل |
+| `resources/lang/sa/new-messages.php` | `let_it_count_earlier` | قدّمه خطوة |
+| `resources/lang/sa/new-messages.php` | `customers_see_the_article_once_and_choose_the_seller` | يرى العملاء المنتج مرة واحدة ويختارون البائع |
+| `resources/lang/sa/new-messages.php` | `look_for_equal_barcodes_now` | ابحث عن الباركود المتطابق الآن |
+| `resources/lang/sa/new-messages.php` | `join_two_products` | ادمج منتجين |
+| `resources/lang/sa/new-messages.php` | `customers_see_every_offer_as_a_product_of_its_own` | الميزة مطفأة: يرى العملاء كل عرض منتجًا مستقلًا |
+| `resources/lang/sa/new-messages.php` | `you_can_join_products_now_and_switch_it_on_later` | يمكنك دمج المنتجات الآن وتشغيل الميزة لاحقًا. |
+| `resources/lang/sa/new-messages.php` | `name_or_barcode` | الاسم أو الباركود |
+| `resources/lang/sa/new-messages.php` | `wait_for_your_decision` | بانتظار قرارك |
+| `resources/lang/sa/new-messages.php` | `kept_apart` | غير مدموجة |
+| `resources/lang/sa/new-messages.php` | `nothing_waits_for_your_decision` | لا شيء ينتظر قرارك |
+| `resources/lang/sa/new-messages.php` | `no_products_are_joined_yet` | لا منتجات مدموجة بعد |
+| `resources/lang/sa/new-messages.php` | `nothing_was_kept_apart` | لم يُرفض أي دمج |
+| `resources/lang/sa/new-messages.php` | `products_of_one_barcode_and_one_brand_come_here_by_themselves` | تصل إلى هنا تلقائيًا المنتجات التي لها الباركود نفسه والعلامة نفسها. ولا يُدمج شيء دون موافقتك. |
+| `resources/lang/sa/new-messages.php` | `you_see_them_side_by_side_before_they_are_joined` | تراهما جنبًا إلى جنب قبل الدمج |
+| `resources/lang/sa/new-messages.php` | `the_first_product` | المنتج الأول |
+| `resources/lang/sa/new-messages.php` | `the_same_at_another_seller` | المنتج نفسه عند بائع آخر |
+| `resources/lang/sa/new-messages.php` | `look_at_them` | قارن بينهما |
+| `resources/lang/sa/new-messages.php` | `look_at_them_again` | راجعهما من جديد |
+| `resources/lang/sa/new-messages.php` | `choose_two_different_products` | اختر منتجين مختلفين |
+| `resources/lang/sa/new-messages.php` | `the_two_products_wait_for_a_decision_now` | المنتجان الآن بانتظار القرار |
+| `resources/lang/sa/new-messages.php` | `nothing_new_was_found` | لم نجد شيئًا جديدًا |
+| `resources/lang/sa/new-messages.php` | `found_:pairs_to_look_at` | منتجات جديدة للمراجعة: :pairs |
+| `resources/lang/sa/new-messages.php` | `the_two_products_stand_on_one_card_now` | دُمج المنتجان، ويراهما العميل منتجًا واحدًا |
+| `resources/lang/sa/new-messages.php` | `the_two_products_stay_apart` | يبقى المنتجان منفصلين |
+| `resources/lang/sa/new-messages.php` | `the_product_stands_alone_again` | عاد المنتج مستقلًا كما كان |
+| `resources/lang/sa/new-messages.php` | `the_offers_stand_in_the_new_order_now` | رُتّبت العروض بالترتيب الجديد |
+| `resources/lang/sa/new-messages.php` | `the_barcodes_are_not_the_same` | الباركود مختلف |
+| `resources/lang/sa/new-messages.php` | `the_brands_are_not_the_same` | العلامة التجارية مختلفة |
+| `resources/lang/sa/new-messages.php` | `the_categories_are_not_the_same` | القسم مختلف |
+| `resources/lang/sa/new-messages.php` | `a_seller_asks` | بطلب من بائع |
+| `resources/lang/sa/new-messages.php` | `found_or_named_here` | من البحث أو من الإدارة |
+| `resources/lang/sa/new-messages.php` | `which_variant_is_which` | مطابقة الخيارات |
+| `resources/lang/sa/new-messages.php` | `only_one_of_the_two_has_variants_look_whether_they_are_the_same` | لأحد المنتجين خيارات وليس للآخر أي خيار. تأكد من أنهما المنتج نفسه. |
+| `resources/lang/sa/new-messages.php` | `this_seller_does_not_have_it` | غير موجود عند هذا البائع |
+| `resources/lang/sa/new-messages.php` | `it_is_the_same_article_join` | المنتج نفسه، ادمجهما |
+| `resources/lang/sa/new-messages.php` | `keep_them_apart` | لا تدمجهما |
+| `resources/lang/sa/new-messages.php` | `the_seller_reads_this_reason` | سيقرأ البائع هذا السبب |
+| `resources/lang/sa/new-messages.php` | `the_reason_stays_in_the_audit_trail` | يُحفظ السبب في سجل العمليات |
+| `resources/lang/sa/new-messages.php` | `another_barcode` | باركود مختلف |
+| `resources/lang/sa/new-messages.php` | `take_it_off` | افصله |
+| `resources/lang/sa/new-messages.php` | `take_it_off_the_card` | فصل المنتج |
+| `resources/lang/sa/new-messages.php` | `the_product_its_orders_and_its_reviews_stay_as_they_are` | يبقى المنتج وطلباته وتقييماته كما هي |
+| `resources/lang/sa/new-messages.php` | `products_others_sell_too` | منتجات يبيعها غيرك أيضًا |
+| `resources/lang/sa/new-messages.php` | `where_several_sellers_have_an_article_customers_see_it_once_and_choose_the_seller` | حين يتوفر المنتج عند عدة بائعين يراه العميل مرة واحدة ويختار البائع |
+| `resources/lang/sa/new-messages.php` | `i_sell_this_too` | أبيع هذا المنتج أيضًا |
+| `resources/lang/sa/new-messages.php` | `your_offers_beside_those_of_others` | عروضك بجانب عروض غيرك |
+| `resources/lang/sa/new-messages.php` | `place_:place_of_:sellers` | الترتيب :place من :sellers |
+| `resources/lang/sa/new-messages.php` | `card_why_first` | عرضك يظهر أولًا |
+| `resources/lang/sa/new-messages.php` | `card_why_not_on_sale` | منتجك غير معروض للبيع الآن |
+| `resources/lang/sa/new-messages.php` | `card_why_sold_out` | نفدت كميتك، وعند غيرك كمية |
+| `resources/lang/sa/new-messages.php` | `card_why_shop_closed` | متجرك مغلق الآن |
+| `resources/lang/sa/new-messages.php` | `card_why_price` | عند غيرك سعر أقل مع التوصيل |
+| `resources/lang/sa/new-messages.php` | `card_why_rating` | بائع آخر تقييمه أعلى |
+| `resources/lang/sa/new-messages.php` | `card_why_age` | كل شيء متساوٍ، والعرض الآخر أقدم |
+| `resources/lang/sa/new-messages.php` | `leave_the_card` | افصل منتجي |
+| `resources/lang/sa/new-messages.php` | `customers_see_your_product_as_a_product_of_its_own_again_nothing_is_lost` | يرى العملاء منتجك مستقلًا من جديد، ولا يضيع منه شيء |
+| `resources/lang/sa/new-messages.php` | `none_of_your_products_stands_beside_another_yet` | لا منتج لك مدموج مع غيره بعد |
+| `resources/lang/sa/new-messages.php` | `say_which_of_your_products_others_sell_too` | أخبرنا أي منتجاتك يبيعها غيرك أيضًا |
+| `resources/lang/sa/new-messages.php` | `what_you_asked_for` | طلباتك |
+| `resources/lang/sa/new-messages.php` | `card_request_waiting` | بانتظار القرار |
+| `resources/lang/sa/new-messages.php` | `card_request_joined` | دُمج |
+| `resources/lang/sa/new-messages.php` | `card_request_refused` | رُفض |
+| `resources/lang/sa/new-messages.php` | `card_request_withdrawn` | سحبتَ الطلب |
+| `resources/lang/sa/new-messages.php` | `card_request_separated` | فُصل |
+| `resources/lang/sa/new-messages.php` | `the_same_as` | مثل |
+| `resources/lang/sa/new-messages.php` | `you_took_your_request_back` | سحبت طلبك |
+| `resources/lang/sa/new-messages.php` | `which_of_these_is_the_same_article` | أي هذه المنتجات هو نفسه؟ |
+| `resources/lang/sa/new-messages.php` | `choose_your_product_first` | اختر منتجك أولًا |
+| `resources/lang/sa/new-messages.php` | `your_product` | منتجك |
+| `resources/lang/sa/new-messages.php` | `it_has_no_barcode_search_by_name` | لا باركود له، فابحث بالاسم |
+| `resources/lang/sa/new-messages.php` | `no_barcode` | بلا باركود |
+| `resources/lang/sa/new-messages.php` | `it_is_the_same` | هو نفسه |
+| `resources/lang/sa/new-messages.php` | `nobody_else_sells_an_article_of_this_barcode` | لا أحد غيرك يبيع منتجًا بهذا الباركود |
+| `resources/lang/sa/new-messages.php` | `search_by_another_word_of_the_name` | ابحث بكلمة أخرى من الاسم |
+| `resources/lang/sa/new-messages.php` | `we_look_at_it_and_tell_you_here` | سنراجع طلبك، وتجد الرد هنا |
+| `resources/lang/sa/new-messages.php` | `this_product_is_not_on_the_card_any_more` | فُصل هذا المنتج من قبل |
+| `resources/lang/sa/new-messages.php` | `somebody_decided_about_this_already` | سبق أن اتُّخذ قرار في هذا الطلب |
+| `resources/lang/sa/new-messages.php` | `one_of_the_two_products_is_not_there_any_more` | أحد المنتجين لم يعد موجودًا |
+| `resources/lang/sa/new-messages.php` | `the_two_products_stand_on_one_card_already` | المنتجان مدموجان من قبل |
+| `resources/lang/sa/new-messages.php` | `each_of_the_two_stands_on_a_card_of_its_own_separate_one_first` | كل منهما مدموج مع منتجات أخرى. افصل أحدهما أولًا. |
+| `resources/lang/sa/new-messages.php` | `the_two_products_are_sold_in_two_countries` | المنتجان يباعان في بلدين مختلفين |
+| `resources/lang/sa/new-messages.php` | `both_products_are_of_one_seller` | المنتجان لبائع واحد |
+| `resources/lang/sa/new-messages.php` | `this_seller_has_an_offer_on_the_card_already` | لهذا البائع عرض آخر للمنتج نفسه |
+| `resources/lang/sa/new-messages.php` | `your_product_stands_on_a_card_already_leave_it_first` | منتجك مدموج مع غيره. افصله أولًا. |
+| `resources/lang/sa/new-messages.php` | `these_two_products_wait_for_a_decision_already` | هذان المنتجان بانتظار القرار من قبل |
+| `resources/lang/sa/new-messages.php` | `joined_products` | مدموجة |
+| `resources/lang/sa/new-messages.php` | `delivery_of_the_offer` | التوصيل |
+| `resources/lang/sa/new-messages.php` | `this_offer_is_in_stock` | متوفر |
+| `resources/lang/sa/new-messages.php` | `this_offer_is_delivered_free` | مجاني |
 
 ## The Flutter apps
 

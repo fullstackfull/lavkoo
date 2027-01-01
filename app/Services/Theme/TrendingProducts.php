@@ -3,6 +3,7 @@
 namespace App\Services\Theme;
 
 use App\Models\Product;
+use App\Services\ProductCards\OffersInLists;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -44,7 +45,7 @@ final class TrendingProducts
         $visited = Cache::remember('theme_trending_products', self::KEPT_FOR, fn (): array => rescue(fn (): array => $this->mostVisited(), [], report: false));
         $onSale = Product::active()->whereIn('id', $visited)->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all();
 
-        return array_values(array_intersect($visited, $onSale));
+        return app(OffersInLists::class)->firstOffersOf(productIds: array_values(array_intersect($visited, $onSale)));
     }
 
     /** @return list<int> */

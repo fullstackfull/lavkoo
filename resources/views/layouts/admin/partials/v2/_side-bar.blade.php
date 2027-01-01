@@ -177,6 +177,12 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-facts" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                 @endif
+                @if (app(\App\Services\ProductCards\ProductCards::class)->areOn())
+                    <a class="v2-nav-item {{ Request::is('admin/product-cards*') ? 'v2-is-active' : '' }}" data-item="product-cards" href="{{ route('admin.product-cards.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('one_product_of_several_sellers') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-cards" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
                 <a class="v2-nav-item {{ Request::is('admin/products/product-gallery') ? 'v2-is-active' : '' }}" data-item="product-gallery" href="{{ route('admin.products.product-gallery') }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Product_Gallery') }}</span></span>
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-gallery" aria-label="{{ translate('pin') }}"></button></div>
