@@ -14,6 +14,7 @@ use App\Services\Payments\PaymentAttemptReference;
 use App\Services\Payments\PaymentGatewayCatalog;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Services\Payments\WhatAGatewayTook;
+use App\Services\Payments\Gateways\TakesTheAccountOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\PendingRequest;
@@ -29,6 +30,7 @@ use Illuminate\Support\Facades\Validator;
 class FlutterwaveV3Controller extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
+    use TakesTheAccountOfAPayment;
 
     /** The key this shop stores Flutterwave's settings and its payments under. */
     private const GATEWAY = 'flutterwave';
@@ -45,14 +47,14 @@ class FlutterwaveV3Controller extends Controller implements SaysWhatBecameOfAPay
 
     public function __construct(PaymentRequest $payment, User $user)
     {
-        $config = $this->payment_config(self::GATEWAY, 'payment_config');
-        if (!is_null($config) && $config->mode == 'live') {
-            $this->config_values = json_decode($config->live_values);
-        } elseif (!is_null($config) && $config->mode == 'test') {
-            $this->config_values = json_decode($config->test_values);
-        }
+        $this->useTheSettingsOfTheShop();
         $this->payment = $payment;
         $this->user = $user;
+    }
+
+    private function useSettings(?object $values, string $mode): void
+    {
+        $this->config_values = $values;
     }
 
     public function initialize(Request $request)
@@ -82,6 +84,10 @@ class FlutterwaveV3Controller extends Controller implements SaysWhatBecameOfAPay
         } else {
             $business_name = "my_business";
         }
+        if (!$this->takesTheAccountOf(payment: $data)) {
+            return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
+        }
+
         $payer = json_decode($data['payer_information']);
         $currencyCode = strtoupper(trim((string) $data->currency_code));
         $amount = CurrencyMinorUnit::inWholeUnits(amount: $data->payment_amount, currencyCode: $currencyCode);
@@ -126,6 +132,10 @@ class FlutterwaveV3Controller extends Controller implements SaysWhatBecameOfAPay
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return $this->payment_response($payment, $payment->is_paid ? ConcludesAGatewayReturn::SUCCESS : ConcludesAGatewayReturn::FAIL);
+        }
+
         $id = $this->transactionNamedIn(request: $request);
         $state = $this->stateOf(transaction: $this->transaction(id: $id), id: $id);
 
@@ -134,6 +144,10 @@ class FlutterwaveV3Controller extends Controller implements SaysWhatBecameOfAPay
 
     public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
     {
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return GatewayTransactionState::unknown();
+        }
+
         return GatewayReferencesOfAPayment::theOneThatWasPaid(
             payment: $payment,
             ask: fn (string $reference): GatewayTransactionState => $this->stateOf(transaction: $this->transactionStartedAs(reference: $reference), id: $reference),

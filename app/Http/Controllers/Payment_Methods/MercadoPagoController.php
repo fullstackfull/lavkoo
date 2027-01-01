@@ -11,6 +11,7 @@ use App\Services\Payments\GatewayReturnLog;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\PaymentGatewayCatalog;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
+use App\Services\Payments\Gateways\TakesTheAccountOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\PendingRequest;
@@ -27,6 +28,7 @@ use Throwable;
 class MercadoPagoController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
+    use TakesTheAccountOfAPayment;
 
     /** The key this shop stores MercadoPago's settings and its payments under. */
     private const GATEWAY = 'mercadopago';
@@ -47,14 +49,14 @@ class MercadoPagoController extends Controller implements SaysWhatBecameOfAPayme
 
     public function __construct(PaymentRequest $paymentRequest, User $user)
     {
-        $config = $this->payment_config(self::GATEWAY, 'payment_config');
-        if (!is_null($config) && $config->mode == 'live') {
-            $this->config = json_decode($config->live_values);
-        } elseif (!is_null($config) && $config->mode == 'test') {
-            $this->config = json_decode($config->test_values);
-        }
+        $this->useTheSettingsOfTheShop();
         $this->paymentRequest = $paymentRequest;
         $this->user = $user;
+    }
+
+    private function useSettings(?object $values, string $mode): void
+    {
+        $this->config = $values;
     }
 
 
@@ -72,6 +74,10 @@ class MercadoPagoController extends Controller implements SaysWhatBecameOfAPayme
         if (!isset($data)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
+        if (!$this->takesTheAccountOf(payment: $data)) {
+            return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
+        }
+
         if (!$this->takesTheCurrencyOf(payment: $data)) {
             return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
         }
@@ -91,6 +97,10 @@ class MercadoPagoController extends Controller implements SaysWhatBecameOfAPayme
         if ($payment->is_paid) {
             // A form can be sent twice, and a settled payment is not charged again.
             return response()->json(['status' => ConcludesAGatewayReturn::SUCCESS]);
+        }
+
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return response()->json(['status' => ConcludesAGatewayReturn::FAIL]);
         }
 
         if (!$this->takesTheCurrencyOf(payment: $payment)) {
@@ -124,6 +134,10 @@ class MercadoPagoController extends Controller implements SaysWhatBecameOfAPayme
     /** MercadoPago is asked for the charges that name this payment, so nothing else is kept to ask it with. */
     public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
     {
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return GatewayTransactionState::unknown();
+        }
+
         $charges = GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
             ->withToken((string) ($this->config->access_token ?? ''))
             ->get(self::PAYMENTS_URL . '/search', ['external_reference' => $payment->id, 'sort' => 'date_created', 'criteria' => 'desc']));

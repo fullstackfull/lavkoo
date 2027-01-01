@@ -247,7 +247,7 @@ final class GatewayAccountWriter
             return;
         }
 
-        $everyName = [...GatewayAccountSecrets::NAMES, GatewayAccountSecrets::WEBHOOK_SECRET];
+        $everyName = [...GatewayAccountSecrets::everyName(), GatewayAccountSecrets::WEBHOOK_SECRET];
 
         $this->secrets->put(account: $account, secrets: $given, clear: $ofAnotherMerchant ? array_diff($everyName, array_keys($given)) : []);
     }

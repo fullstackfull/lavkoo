@@ -139,7 +139,7 @@ class PaymentGatewayAccountUpsertCommand extends Command
     private function askedSecrets(): array
     {
         $given = (string) ($this->option('secrets') ?? '');
-        $allowed = array_merge(GatewayAccountSecrets::NAMES, [GatewayAccountSecrets::WEBHOOK_SECRET]);
+        $allowed = array_merge(GatewayAccountSecrets::everyName(), [GatewayAccountSecrets::WEBHOOK_SECRET]);
 
         return array_values(array_intersect(array_map('trim', explode(',', $given)), $allowed));
     }

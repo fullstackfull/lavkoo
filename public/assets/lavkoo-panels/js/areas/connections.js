@@ -51,6 +51,22 @@
     });
 })();
 
+// The form of a new account asks for the keys of the gateway that is chosen, and forgets what was typed for another.
+(() => {
+    'use strict';
+
+    window.lavkooPanels.onStart('[data-k-asks-for-keys]', (gateway) => {
+        const keys = [...gateway.form.querySelectorAll('[data-k-key-of]')];
+        const show = () => keys.forEach((key) => {
+            const isAsked = key.dataset.kKeyOf.split(' ').includes(gateway.value);
+            key.classList.toggle('d-none', !isAsked);
+            if (!isAsked) key.querySelector('input').value = '';
+        });
+        gateway.addEventListener('change', show);
+        show();
+    });
+})();
+
 // An address that has to be written somewhere else is taken along with one press.
 (() => {
     'use strict';
