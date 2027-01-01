@@ -30,7 +30,7 @@ What is covered, shop by shop: [coverage.md](coverage.md). Accounts and journals
 | What a rider earned and was paid, bonus, referral reward, points: one entry each, by what was chosen | passed on the simulator; the same kind of entry as above |
 | A refund the gateway sent that names no request of the desk | passed on the simulator |
 | Goods of a seller, as our sale or as money taken for the seller, and the bill of a settlement | the second with its return and its bill verified on a test Odoo 17.0, 18.0 and 19.0; the first on the simulator |
-| Page "Your choices for the books" (`admin.accounting.odoo.documents.choices.index`): the questions below, the accounts and journals they need, by name once read from Odoo | built; reading the names verified on a test Odoo 17.0, 18.0 and 19.0 |
+| Page "Your choices for the books" (`admin.accounting.odoo.documents.choices.index`): who issues, the journals, services and accounts of every document, the questions below, by name once read from Odoo; and what is still missing for each kind of document | built; verified on a test Odoo 17.0, 18.0 and 19.0, the contact for guests too |
 | Half of a creator's order coming back: note, refund, the next statement and its bill | passed on the simulator, through the commission of the shop itself |
 
 **Verified on a test Odoo 17.0, 18.0 and 19.0** (Community, in the container, invented data, 2027-01-01): an order invoiced, paid, half given back and the money returned, with nothing left open and nothing made twice; three decimals in dinars; a price with its tax in it; a payment made in Odoo coming back; a top-up, a commission invoice and the paid bill of a creator; a day of the tills with a ticket corrected. Not verified on Enterprise, and not on an Odoo of the shops. Not switched on in production.
@@ -125,7 +125,7 @@ Three things Odoo itself needs:
 
 ## Questions for the owner
 
-Every answer is built and stands on the page "Your choices for the books", for each scope. The page proposes "our company sells them" for sellers and nothing else; nothing is in force until somebody saves it, and the writing each one touches waits until then.
+Every answer is built and stands on the page "Your choices for the books", for each scope. Each stands at "Not decided" until somebody chooses, so saving one answer decides no other. The writing each one touches waits until then; only the cost of goods goes on as it does today.
 
 1. A seller of the marketplace: does the company sell the goods itself, or as an agent for a commission?
 2. Points: is part of the sale put off until they are used, and at what worth?
@@ -144,12 +144,16 @@ Each teller goes through `Choices/OpenChoices`. What can be told of an event is 
 
 | Settled by | Names |
 |---|---|
-| the page of the choices, which tells the engine itself | `seller_policy_not_set`, `choice_not_made`, `account_not_set`, `no_journal`, `service_product_not_set`, `tax_not_decided` |
-| elsewhere | `no_issuer`, `shipping_product_not_set`, `customer_not_tied`, `product_not_tied`, `seller_not_tied`, `creator_not_tied` |
+| the page of the choices, which tells the engine itself | `seller_policy_not_set`, `choice_not_made`, `account_not_set`, `no_issuer`, `shipping_product_not_set`, `no_journal`, `service_product_not_set`, `tax_not_decided`, `customer_not_tied` (the contact for guests; any other customer waits again) |
+| elsewhere | `customer_not_tied` of a customer with an account, `product_not_tied`, `seller_not_tied`, `creator_not_tied` |
 
 Whoever settles one elsewhere calls `AsksAgain::choiceWasMade('documents.<reason>', $scope)`: the taxes when a rule is approved, the matching and the trade when a customer or product is tied. Until they do, it is found within a day. Any other reason holds no event: it is over when something happens, such as an invoice being posted.
 
-No page sets `issuer`, `sale_journal`, `shipping_product`, `guest_partner`, the journals of the ways of paying and those of commissions yet. That is the next piece of this part.
+The page sets every setting of the table above but two: `method_line.<way>`, which Odoo picks itself where it is left out, and `post_without_asking`, which would take the person out of the posting and is left closed on purpose.
+
+`Choices/WhatIsMissing` says for each kind of document which fields are still empty, by what was chosen so far. It is shown on that page and holds back nothing itself; the document waits by its own rule. It does not know whether customers, products and taxes are tied. The page of the engine where the switches are does not show it yet: it could ask `WhatIsMissing::of()` there.
+
+The ways of paying are cash on delivery, the two of the till, the wallet, each gateway that is on, and any way a payment waits for. A gateway is listed under the name its payments carry. The contact for guests is looked for by name, at most fifty at a time, and no other contact is read.
 
 ## Lines proposed for the lists of the guards
 

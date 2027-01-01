@@ -16,13 +16,14 @@ class OpenChoices
     /** What the page of the choices settles. */
     public const SETTLED_ON_THE_PAGE = [
         DocumentWaits::SELLER_POLICY_NOT_SET, DocumentWaits::CHOICE_NOT_MADE, DocumentWaits::ACCOUNT_NOT_SET,
-        DocumentWaits::NO_JOURNAL, DocumentWaits::SERVICE_PRODUCT_NOT_SET, DocumentWaits::TAX_NOT_DECIDED,
+        DocumentWaits::NO_ISSUER, DocumentWaits::SHIPPING_PRODUCT_NOT_SET, DocumentWaits::NO_JOURNAL, DocumentWaits::SERVICE_PRODUCT_NOT_SET, DocumentWaits::TAX_NOT_DECIDED,
+        // The contact guests are written to is chosen there. Any other customer is tied elsewhere and waits again.
+        DocumentWaits::CUSTOMER_NOT_TIED,
     ];
 
     /** What else somebody has to decide or to tie. Every other reason is over when something happens: an invoice is posted, money is captured. */
     private const SETTLED_ELSEWHERE = [
-        DocumentWaits::NO_ISSUER, DocumentWaits::SHIPPING_PRODUCT_NOT_SET,
-        DocumentWaits::CUSTOMER_NOT_TIED, DocumentWaits::PRODUCT_NOT_TIED, DocumentWaits::SELLER_NOT_TIED, DocumentWaits::CREATOR_NOT_TIED,
+        DocumentWaits::PRODUCT_NOT_TIED, DocumentWaits::SELLER_NOT_TIED, DocumentWaits::CREATOR_NOT_TIED,
     ];
 
     private ?DocumentWaits $open = null;

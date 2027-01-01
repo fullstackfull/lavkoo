@@ -10,6 +10,9 @@ use App\Models\Odoo\OdooPolicy;
 use App\Services\Odoo\Documents\Choices\ChoicesOfAScope;
 use App\Services\Odoo\Documents\Choices\DocumentChoices;
 use App\Services\Odoo\Documents\DocumentWaits;
+use DOMAttr;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -73,6 +76,23 @@ class TheChoicesOfTheBooksTest extends AdminPagesTestCase
         }
     }
 
+    public function test_one_answer_can_be_saved_while_every_other_question_stays_open(): void
+    {
+        $page = $this->get(route('admin.accounting.odoo.documents.choices.index'))->assertOk()->getContent();
+        $shown = new DOMXPath(tap(new DOMDocument(), static fn (DOMDocument $document) => @$document->loadHTML($page)));
+        foreach (DocumentChoices::ANSWERS as $question => $answers) {
+            $offered = array_map(static fn (DOMAttr $value): string => $value->value, [...$shown->query("//select[@name='{$question}']/option/@value")]);
+            $this->assertSame(['', ...$answers], $offered, $question);
+            $this->assertCount(0, $shown->query("//select[@name='{$question}']/option[@selected]"), $question);
+        }
+
+        $this->save(['seller_sales' => '', 'points' => '', 'riders' => '', 'cost_of_goods' => '', 'gifts' => 'marketing']);
+
+        $this->assertSame('marketing', $this->choices()->of($this->scope, DocumentChoices::GIFTS));
+        $this->assertWaitsFor(DocumentWaits::SELLER_POLICY_NOT_SET, fn (): string => $this->choices()->ofSeller($this->scope, 8));
+        $this->assertWaitsFor(DocumentWaits::CHOICE_NOT_MADE, fn (): string => $this->choices()->of($this->scope, DocumentChoices::RIDERS));
+    }
+
     public function test_what_is_saved_is_in_force_and_leaves_every_other_setting_as_it_was(): void
     {
         $this->save([
@@ -86,7 +106,7 @@ class TheChoicesOfTheBooksTest extends AdminPagesTestCase
         $this->assertGreaterThan(0, AuditLog::query()->where('action', 'odoo.document_choices_saved')->count());
         $this->get(route('admin.accounting.odoo.documents.choices.index'))->assertOk()->assertDontSee(translate('odoo_choice_nothing_saved_yet'))->assertSee('value="501"', escape: false);
 
-        $this->save(['seller_sales' => 'principal'])->assertSessionHasNoErrors();
+        $this->save(['seller_sales' => 'principal', 'riders' => ''])->assertSessionHasNoErrors();
         $this->assertWaitsFor(DocumentWaits::CHOICE_NOT_MADE, fn (): string => $this->choices()->of($this->scope, 'riders'));
     }
 
