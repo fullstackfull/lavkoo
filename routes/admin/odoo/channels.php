@@ -16,6 +16,8 @@ Route::group([
         Route::get('/', 'index')->name('index');
         Route::post('sources', 'open')->name('open');
         Route::get('sources/{source}', 'source')->whereNumber('source')->name('source');
+        Route::get('sources/{source}/needs', 'needs')->whereNumber('source')->name('needs');
+        Route::get('sources/{source}/example', 'example')->whereNumber('source')->name('example');
         Route::post('sources/{source}', 'change')->whereNumber('source')->name('change');
         Route::post('sources/{source}/file', 'preview')->whereNumber('source')->middleware('throttle:20,1')->name('preview');
         Route::get('sources/{source}/file/{token}', 'look')->whereNumber('source')->whereAlphaNumeric('token')->name('look');

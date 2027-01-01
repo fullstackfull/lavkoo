@@ -96,7 +96,7 @@ class SettlementPagesTest extends SettlementTestCase
             $this->assertSame(404, $answer->getStatusCode(), $route->getName());
             $asked++;
         }
-        $this->assertSame(26, $asked);
+        $this->assertSame(28, $asked);
         foreach (['channel_statement_sources', 'channel_statement_files', 'channel_bank_accounts'] as $table) {
             $this->assertSame(0, DB::table($table)->count());
         }

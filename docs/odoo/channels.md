@@ -7,12 +7,16 @@ Part CHANNELS of [the work with Odoo](PROGRAM.md). Code in `app/Services/Odoo/Ch
 | | |
 |---|---|
 | Stood before | Fees of Amazon and Trendyol read into the cost ledger; `ManualStatementImporter`, `ChargeOverlapMatcher`; statements of sellers and of gateways compared with orders |
-| Built | The four stages below, six templates, five pages and the preview, the bank book, a draft bill of fees, the reader of Odoo's bank lines, rows for the matching centre |
-| Passed on the simulator | The tests of this part with invented files; the draft bill and the bank lines through the real engine and `OdooInMemory`, over JSON-2 and XML-RPC; the draft bill also in the simulated Odoo 17, 18 and 19, with an answer that is lost. Reading the bank there waits for `amount_currency` of a bank line in the simulator |
-| Verified on a test Odoo | Nothing yet |
+| Built | The four stages below, six templates, six pages and the preview, the bank book, a draft bill of fees, the reader of Odoo's bank lines, rows for the matching centre |
+| Passed on the simulator | The tests of this part with invented files; the draft bill and the bank lines through the real engine and `OdooInMemory`, over JSON-2 and XML-RPC; the draft bill and the tie of a bill written by hand in the simulated 17, 18 and 19. Reading the bank there waits for `amount_currency` of a bank line in the simulator |
+| Verified on a test Odoo | Community 17.0, 18.0 and 19.0 of the laboratory, on 2027-01-01 (`TheBillOfFeesInOdooTest`): the draft bill written once although its answer was lost; a bill written by hand proposed, tied, and no second one written; a bank line read once |
 | Not switched on in production | All of it |
 
-**Next:** the same two ways against the test Odoo of the laboratory. **First step for whoever continues:** run `vendor/bin/phpunit tests/Feature/Odoo/Channels`, give the laboratory a purchase journal, a partner and a product for each fee, and run `SettlementsThroughTheEngineTest` against it. Then compare each template with a real file of its channel and write the day into `StatementTemplates` (`checkedOn`).
+**Next:** compare each template with a real file of its channel and write the day into `StatementTemplates` (`checkedOn`). **First step for whoever continues:** `ODOO_LAB_WHERE="$(scripts/odoo-lab/lab.sh where 19.0)" vendor/bin/phpunit tests/Feature/Odoo/Channels/TheBillOfFeesInOdooTest.php`.
+
+## What a file needs
+
+Every source has a page with the columns without which its file is refused, the columns that help, and an invented example to download (`WhatAFileNeeds`; the needs and the example stand in `StatementTemplates`). A person hands it to the support of the channel. The reader goes by the same needs: a file of another shape is refused with the name of the missing column, also where the person named the column otherwise. The example of every template is read by the reader in a test.
 
 ## The four stages
 
@@ -58,7 +62,7 @@ What holds always:
 
 ## Towards Odoo
 
-Settings of the domain `settlements`, chosen for a scope: `document` (`draft_bill`), `partners`, `journal`, `products` by kind of fee, `tax_of_fees`, `bank_accounts` (journal => account here). While one is missing the work is held with the reason (`settlement_journal_not_chosen` and the like) and goes on by itself once it is chosen. The bill is a draft, asks for approval, holds fees only and carries our reference in `invoice_origin`, so a bill somebody wrote by hand for the same statement stops it for a person. The scope must name the company of the source. Fees that go by the cost ledger are not billed a second time.
+Settings of the domain `settlements`, chosen for a scope: `document` (`draft_bill`), `partners`, `journal`, `products` by kind of fee, `tax_of_fees`, `bank_accounts` (journal => account here). While one is missing the work is held with the reason (`settlement_journal_not_chosen` and the like) and goes on by itself once it is chosen. The bill is a draft, asks for approval, holds fees only and carries our reference in `invoice_origin`, so a bill somebody wrote by hand for the same statement stops it for a person. A bill somebody wrote by hand is proposed on the page of ties (`StatementTies`) by the number of the statement, and is certain with the chosen partner and the same currency; once tied, no bill is written for that statement. The scope must name the company of the source. Fees that go by the cost ledger are not billed a second time.
 
 Odoo 17, 18 and 19 post the entry of a bank statement line when the line is made (read in their source), so writing bank lines stays closed: they are only read.
 
@@ -66,7 +70,7 @@ Odoo 17, 18 and 19 post the entry of a bank statement line when the line is made
 
 ## Decisions
 
-- Carriers are a matching kind of their own (`carrier_settlements`).
+- Gateways and carriers are matching kinds of their own (`gateway_settlements`, `carrier_settlements`), one row for each statement.
 - The tax of fees is shown and not handed to the cost ledger.
 - A bill is refused while a product or a tax is not chosen, rather than sent in part.
 - A line that came from a file and from Odoo waits for a person.
@@ -78,7 +82,7 @@ Odoo 17, 18 and 19 post the entry of a bank statement line when the line is made
 One import, one store of lines and one bank stand here; what is particular to a gateway stands in the part Settlements of the payments.
 
 - Here: sources, files, statements, lines, payouts, the bank, and their pages.
-- There: tariffs, the expected net, the tie from a line to a payment, the rows `gateway_settlements`, the events `gateway_settlement.*`, and the real fee against its estimate in the costs. So a gateway's fees are neither handed to the costs nor billed from here.
+- There: tariffs, the expected net, the tie from a line to a payment, the rows `gateway_payments` (one for each payment), the events `gateway_settlement.*`, and the real fee against its estimate in the costs. So a gateway's fees are neither handed to the costs nor billed from here.
 - `HearsOfStatements`, tag `StatementBook::HEARERS`: told inside the transaction when a statement is taken, changed by a person, approved or taken back.
 - In a gateway's file `item_reference` is the reference of the gateway and `order_reference` ours.
 - `original_currency`, `original_amount` and `provider_rate` stand on the one line of a row that the customer paid or got back, and not on its fees. A column `transaction_amount` is the original only where a settled amount stands beside it.
@@ -126,5 +130,7 @@ These guards stay red until somebody who keeps the list agrees. `docs/gcc/table-
 | `PolicyRegistryLegalSeparationTest` | the three switches, group `finance` | off by default |
 | `SaudiRouteSurfaceTest`, `EveryIntegrationSettingsRouteSaysWhoseItIsTest` | the routes `admin.accounting.odoo.settlements.*` | the rows are narrowed by `ScopeStatementsToStaffCountries` |
 | `CiEveryTestDirectoryRunsOnARealEngineTest`, `CiStrictModeCoverageIsDeclaredTest`, `gate-chunks.txt` | `tests/Feature/Odoo` | one line for all parts |
+
+`TheCentreTest::test_what_is_ticked_is_tied_and_a_tie_is_undone_with_a_reason` (the engine's) opens the page of ties without naming a part and takes the first for its own. With `StatementTies` the settlements stand first. Proposed for lines 255 and 262: `$this->to('ties.index', ['part' => 'customer,res.partner'])`.
 
 `SettlementEvents` takes the place of what the documents part had proposed for `channel.payout_received`, because the line of the bank is its one source now. `EveryMoneyMovementHasADecisionTest` stays red for `odoo_approvals.amount`, a table of the engine.

@@ -7,6 +7,7 @@ use App\Services\Odoo\Channels\Odoo\BankLinesFromOdoo;
 use App\Services\Odoo\Channels\Odoo\SettlementEvents;
 use App\Services\Odoo\Channels\Odoo\SettlementRowsToMatch;
 use App\Services\Odoo\Channels\Odoo\SettlementsToOdoo;
+use App\Services\Odoo\Channels\Odoo\StatementTies;
 use App\Services\Odoo\Channels\SourceKind;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -17,10 +18,9 @@ class ChannelsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // The rows of a gateway are given by the payments part, payment by payment.
-        $payers = [SourceKind::Marketplace, SourceKind::Carrier];
-        $rows = array_map(static fn (SourceKind $payer): string => 'odoo.matching.' . $payer->value . '_settlements', $payers);
-        foreach ($payers as $index => $payer) {
+        // One row for each statement. The payments part gives a gateway's single payments, as a kind of its own.
+        $rows = array_map(static fn (SourceKind $payer): string => 'odoo.matching.' . $payer->value . '_settlements', SourceKind::cases());
+        foreach (SourceKind::cases() as $index => $payer) {
             $this->app->bind($rows[$index], static fn (Application $app): SettlementRowsToMatch => new SettlementRowsToMatch(payer: $payer, figures: $app->make(FiguresOfStatements::class)));
         }
 
@@ -29,6 +29,7 @@ class ChannelsServiceProvider extends ServiceProvider
         $this->app->tag([SettlementsToOdoo::class], 'odoo.tells');
         $this->app->tag([SettlementsToOdoo::class], 'odoo.writes');
         $this->app->tag([BankLinesFromOdoo::class], 'odoo.hears');
+        $this->app->tag([StatementTies::class], 'odoo.ties');
     }
 
     public function boot(): void

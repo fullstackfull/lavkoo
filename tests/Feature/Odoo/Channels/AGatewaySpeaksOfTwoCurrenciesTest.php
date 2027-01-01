@@ -14,6 +14,8 @@ use App\Services\Odoo\Channels\MovementKind;
 use App\Services\Odoo\Channels\NotTaken;
 use App\Services\Odoo\Channels\SourceKind;
 use App\Services\Odoo\Channels\Statements\StatementBook;
+use App\Services\Odoo\Data\MatchingPeriod;
+use App\Services\Odoo\Data\OdooScope;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -92,6 +94,15 @@ class AGatewaySpeaksOfTwoCurrenciesTest extends SettlementTestCase
         $this->switch(ChannelMoney::STATEMENTS, ChannelMoney::BANK, ChannelMoney::COSTS);
         app(StatementBook::class)->approve($this->take($this->gateway(), self::TWO), 1);
         $this->assertSame(0, OperationalCostEntry::query()->count());
+    }
+
+    public function test_the_matching_centre_gets_one_row_for_the_statement_of_a_gateway(): void
+    {
+        $source = $this->gateway();
+        $statement = $this->take($source, self::TWO);
+        $scope = new OdooScope(id: 1, installation: 'test', accountId: 1, database: 'invented', companyId: 5, legalEntityId: $source->legal_entity_id);
+        $rows = [...app('odoo.matching.gateway_settlements')->rows($scope, new MatchingPeriod(from: '2027-01-01', until: '2027-01-31', timezone: 'Asia/Riyadh'))];
+        $this->assertSame([['gateway', 'channel_settlement:' . $statement->id, '209.000000', 'AED']], array_map(static fn ($row): array => [$row->side, $row->event, $row->amount, $row->currency], $rows));
     }
 
     private function listen(?string $failsOn = null): void

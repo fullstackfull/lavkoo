@@ -14,7 +14,8 @@
         "fields": 12,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The lines of the bank beside the one that was chosen and the payouts it may have paid"
     },
     "resources/views/admin-views/odoo/channels/bank.blade.php": {
         "name": "Bank",
@@ -24,7 +25,8 @@
         ],
         "fields": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The accounts of the companies and how far each was read"
     },
     "resources/views/admin-views/odoo/channels/index.blade.php": {
         "name": "Index",
@@ -34,7 +36,8 @@
         ],
         "fields": 8,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Who owes, by marketplace, gateway and carrier: what is open, what is held and how its papers come"
     },
     "resources/views/admin-views/odoo/channels/look.blade.php": {
         "name": "Look",
@@ -45,7 +48,15 @@
         ],
         "fields": 7,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What a file holds before it is taken: its sums, the labels nobody knows, and the column each thing was read from"
+    },
+    "resources/views/admin-views/odoo/channels/needs.blade.php": {
+        "name": "Needs",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A sheet to hand over: each needed column large, with the names it is looked for beside it and \"or\" between those of which one is enough; the helpful ones light below, and how to write the file at the side."
     },
     "resources/views/admin-views/odoo/channels/source.blade.php": {
         "name": "Source",
@@ -61,7 +72,8 @@
         "fields": 10,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The statements of one payer beside the payouts it announced, and the sheet that brings a file"
     },
     "resources/views/admin-views/odoo/channels/statement.blade.php": {
         "name": "Statement",
@@ -77,7 +89,8 @@
         "tables": 2,
         "fields": 5,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The falls from what was sold down to what the bank shows, then the lines that wait for a name, each fee by who tells of it, and the lines"
     },
     "resources/views/admin-views/odoo/documents/index.blade.php": {
         "name": "Index",
@@ -87,7 +100,8 @@
             "admin.accounting.odoo.documents.copy"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Five stops on one road from the shop to the books, each a press away; under it the reasons that hold documents back, the most frequent first; then the documents as leaflets with the sum here beside the sum there"
     },
     "resources/views/admin-views/odoo/engine/centre.blade.php": {
         "name": "Centre",
@@ -107,7 +121,8 @@
         ],
         "fields": 5,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Two shores with a thread for each stream between a part of the shop and its company in Odoo: whole while it runs, dashed while it waits, and the one press that stops it all"
     },
     "resources/views/admin-views/odoo/engine/connection.blade.php": {
         "name": "Connection",
@@ -131,7 +146,8 @@
         ],
         "fields": 11,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Four steps from an address to an open stream; what is typed at the start, and what the server turned out to be beside it on a turned leaf"
     },
     "resources/views/admin-views/odoo/engine/stream.blade.php": {
         "name": "Stream",
@@ -150,7 +166,8 @@
         ],
         "fields": 11,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Fifteen gates, one for each kind of data, with two small threads that show which way it goes; an open gate holds its rules and, beside them, what a first reading would do"
     },
     "resources/views/admin-views/odoo/engine/ties.blade.php": {
         "name": "Ties",
@@ -162,7 +179,8 @@
         ],
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The shop's record at one end and Odoo's at the other, with the reason of the proposal on the thread between: whole when it is certain"
     },
     "resources/views/admin-views/odoo/engine/trail.blade.php": {
         "name": "Trail",
@@ -172,7 +190,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A diary by days: who did what, in the person's own words, with what it was and what it is folded below"
     },
     "resources/views/admin-views/odoo/engine/waiting.blade.php": {
         "name": "Waiting",
@@ -190,7 +209,8 @@
         ],
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Five trays on the stage, the chosen one lit, and its leaves below with the two answers each of them may be given"
     },
     "resources/views/admin-views/odoo/expenses/contracts.blade.php": {
         "name": "Contracts",
@@ -310,7 +330,8 @@
         ],
         "fields": 11,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Our amount and the other side's facing each other with the signed difference between them, five states side by side, the records, the trail, and the answer with its second person"
     },
     "resources/views/admin-views/odoo/matching/index.blade.php": {
         "name": "Index",
@@ -326,7 +347,8 @@
         ],
         "fields": 7,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Two rings that close as more agrees, the differences still waiting in one large figure with their sum both ways, how far each side was read, and the list by weight, amount or age"
     },
     "resources/views/admin-views/odoo/matching/month.blade.php": {
         "name": "Month",
@@ -338,7 +360,8 @@
         ],
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The shop's report and the books of Odoo as two separate locks, what was compared, the bridge from one profit to the other with its unexplained rest, and what stops the approval"
     },
     "resources/views/admin-views/odoo/matching/months.blade.php": {
         "name": "Months",
@@ -348,7 +371,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One month to compare and freeze, and every frozen result with its version and what stops it"
     },
     "resources/views/admin-views/odoo/matching/record.blade.php": {
         "name": "Record",
@@ -358,7 +382,8 @@
         ],
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A record of the shop or a document of Odoo looked up from either end, with what hangs on it"
     },
     "resources/views/admin-views/odoo/matching/rules.blade.php": {
         "name": "Rules",
@@ -370,7 +395,8 @@
         ],
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What is switched on for this company, the limits of rounding with their reasons, and what waits for a second person"
     },
     "resources/views/admin-views/odoo/purchases/account.blade.php": {
         "name": "Account",
