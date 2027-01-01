@@ -81,6 +81,22 @@ final class TradeWorld implements LinkBook, NamesReferences, PolicyBook, ReadsOd
     public function edit(RemoteRef $ref, array $values): void
     {
         $this->records[$ref->model][$ref->id] = $values + $this->records[$ref->model][$ref->id];
+        if (isset($values['weight'])) {
+            $this->weigh($ref, $values['weight']);
+        }
+    }
+
+    /** An article of one variant weighs what the variant weighs; of several, the template says nought as soon as one of them has a weight. */
+    private function weigh(RemoteRef $ref, string $weight): void
+    {
+        $template = $ref->model === 'product.product' ? $this->records[$ref->model][$ref->id]['product_tmpl_id'] : $ref->id;
+        $template = is_array($template) ? $template[0] : $template;
+        $variants = array_keys(array_filter($this->records['product.product'] ?? [], static fn (array $variant): bool => ((array) $variant['product_tmpl_id'])[0] === $template));
+        if ($ref->model === 'product.product' && isset($this->records['product.template'][$template])) {
+            $this->records['product.template'][$template]['weight'] = count($variants) === 1 ? $weight : '0';
+        } elseif ($ref->model === 'product.template' && count($variants) === 1) {
+            $this->records['product.product'][$variants[0]]['weight'] = $weight;
+        }
     }
 
     public function record(ShopEvent $event): void
@@ -251,6 +267,7 @@ final class TradeWorld implements LinkBook, NamesReferences, PolicyBook, ReadsOd
         foreach ($commands as $command) {
             if ($command[0] === 0) {
                 $this->put(model: 'product.template.attribute.line', values: ['product_tmpl_id' => $template, 'attribute_id' => $command[2]['attribute_id'], 'value_ids' => $command[2]['value_ids'][0][2]]);
+                $this->records['product.template'][$template]['attribute_line_ids'][] = array_key_last($this->records['product.template.attribute.line']);
             } else {
                 $this->records['product.template.attribute.line'][$command[1]]['value_ids'] = [...$this->records['product.template.attribute.line'][$command[1]]['value_ids'], ...array_column($command[2]['value_ids'], 1)];
             }
@@ -271,7 +288,7 @@ final class TradeWorld implements LinkBook, NamesReferences, PolicyBook, ReadsOd
         $there = array_column(array_filter($this->records['product.product'] ?? [], static fn (array $variant): bool => $variant['product_tmpl_id'] === $template), 'product_template_attribute_value_ids');
         foreach ($combinations as $combination) {
             if (!in_array($combination, $there, true)) {
-                $this->put(model: 'product.product', values: ['product_tmpl_id' => $template, 'default_code' => false, 'barcode' => false, 'product_template_attribute_value_ids' => $combination, 'display_name' => "variant of {$template}"]);
+                $this->put(model: 'product.product', values: ['product_tmpl_id' => $template, 'default_code' => false, 'barcode' => false, 'product_template_attribute_value_ids' => $combination, 'weight' => '0', 'weight_uom_name' => 'kg', 'display_name' => "variant of {$template}"]);
             }
         }
     }

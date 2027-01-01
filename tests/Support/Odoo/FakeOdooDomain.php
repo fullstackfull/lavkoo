@@ -69,11 +69,36 @@ final class FakeOdooDomain
     private function leaf(string $path, string $operator, mixed $value): Closure
     {
         $field = $this->fieldAt($path, $operator, $value);
+        if ($operator === 'child_of') {
+            return $this->below($path, $field, array_map(intval(...), (array) $value));
+        }
 
         return function (int $id) use ($path, $operator, $value, $field): bool {
             foreach ($this->valuesAt($this->model, $id, explode('.', $path)) as $held) {
                 if ($this->compares($held, $operator, $value, $field)) {
                     return !in_array($operator, ['!=', 'not in', 'not like', 'not ilike'], true) || $this->noneIs($id, $path, $operator, $value, $field);
+                }
+            }
+
+            return false;
+        };
+    }
+
+    /** It is one of these, or stands anywhere below one of them. @param list<int> $tops @return Closure(int): bool */
+    private function below(string $path, FakeOdooField $field, array $tops): Closure
+    {
+        $model = $field->of ?? ($path === 'id' ? $this->model : throw new FakeOdooDoesNotKnow("child_of on {$path} is not simulated."));
+        $parent = $model === 'stock.location' ? 'location_id' : 'parent_id';
+        if (!$this->db->shape->has($model, $parent)) {
+            throw new FakeOdooDoesNotKnow("child_of over {$model} is not simulated.");
+        }
+
+        return function (int $id) use ($path, $model, $parent, $tops): bool {
+            foreach ($this->valuesAt($this->model, $id, explode('.', $path)) as $held) {
+                for (; is_int($held); $held = $this->db->value($model, $held, $parent)) {
+                    if (in_array($held, $tops, true)) {
+                        return true;
+                    }
                 }
             }
 
@@ -152,7 +177,7 @@ final class FakeOdooDomain
             'not ilike' => !is_string($held) || !$this->isLike($held, "%{$value}%", true),
             '=like' => is_string($held) && $this->isLike($held, (string) $value, false),
             '=ilike' => is_string($held) && $this->isLike($held, (string) $value, true),
-            'child_of', 'parent_of', 'any', 'not any', '=?' => throw new FakeOdooDoesNotKnow("The operator {$operator} is not simulated."),
+            'parent_of', 'any', 'not any', '=?' => throw new FakeOdooDoesNotKnow("The operator {$operator} is not simulated."),
             default => throw FakeOdooRefusal::broken("Invalid operator {$operator}"),
         };
     }

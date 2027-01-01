@@ -41,10 +41,13 @@ use App\Services\Odoo\Engine\Stops;
 use App\Services\Odoo\Engine\Ties;
 use App\Services\Odoo\Engine\WaitingRoom;
 use InvalidArgumentException;
+use Tests\Support\Odoo\HearsAlone;
 
 /** What a person sets, stops, ties and decides, and what the engine makes of it. */
 class TheWordOfAPersonTest extends OdooEngineTestCase
 {
+    use HearsAlone;
+
     private const DECIDED = ['direction' => 'from_odoo', 'starts_on' => '2027-07-01', 'batch_size' => 50, 'every_minutes' => 10, 'decides' => 'ask', 'fields' => [], 'operations' => []];
 
     protected function setUp(): void
@@ -87,7 +90,7 @@ class TheWordOfAPersonTest extends OdooEngineTestCase
                 return app(LinkBook::class)->localOf($scope, $record->ref, 'customer') === null ? InboundResult::NeedsTying : InboundResult::Updated;
             }
         });
-        $this->app->tag(['test.hearer'], HearingRun::HEARERS);
+        $this->onlyHears('test.hearer');
         $this->app->instance('test.ties', new class implements ProposesTies {
             public function domain(): OdooDomain
             {

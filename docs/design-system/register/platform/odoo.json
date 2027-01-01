@@ -298,6 +298,80 @@
         "state": "composed",
         "composed": "Three columns: the paper itself, the receipt with who bears it, and the states with the payments and what happened. Two papers that look alike stand side by side to be compared."
     },
+    "resources/views/admin-views/odoo/matching/event.blade.php": {
+        "name": "Event",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.again",
+            "admin.accounting.odoo.matching.answer",
+            "admin.accounting.odoo.matching.ask",
+            "admin.accounting.odoo.matching.describe",
+            "admin.accounting.odoo.matching.tie"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/matching/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "windows": [
+            "matching-compare",
+            "matching-file"
+        ],
+        "forms": [
+            "admin.accounting.odoo.matching.compare",
+            "admin.accounting.odoo.matching.file",
+            "admin.accounting.odoo.matching.index"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/matching/month.blade.php": {
+        "name": "Month",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.answer",
+            "admin.accounting.odoo.matching.months.ask",
+            "admin.accounting.odoo.matching.months.file"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/matching/months.blade.php": {
+        "name": "Months",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.months.freeze"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/matching/record.blade.php": {
+        "name": "Record",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.record"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/matching/rules.blade.php": {
+        "name": "Rules",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.answer",
+            "admin.accounting.odoo.matching.limit",
+            "admin.accounting.odoo.matching.switches"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "waits"
+    },
     "resources/views/admin-views/odoo/purchases/account.blade.php": {
         "name": "Account",
         "kind": "page",

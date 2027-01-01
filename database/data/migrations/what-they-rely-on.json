@@ -3109,5 +3109,25 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_07_09_100000_create_the_odoo_matching_centre": {
+        "creates": [
+            "odoo_matching_settings",
+            "odoo_matching_runs",
+            "odoo_matching_reads",
+            "odoo_matching_items",
+            "odoo_matching_refs",
+            "odoo_matching_shares",
+            "odoo_matching_cases",
+            "odoo_matching_proposals",
+            "odoo_matching_limits",
+            "odoo_matching_closings",
+            "odoo_matching_closing_items",
+            "odoo_matching_steps"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

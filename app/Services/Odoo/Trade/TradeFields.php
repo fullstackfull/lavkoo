@@ -71,7 +71,7 @@ final class TradeFields
         'catalogue.name_product' => ['product.template', 'update_field_translations', ['field_name', 'translations']],
         'catalogue.picture_product' => ['product.template', 'write', ['image_1920']],
         'catalogue.archive_product' => ['product.template', 'write', ['active']],
-        'catalogue.change_variant' => ['product.product', 'write', ['default_code', 'barcode', 'active']],
+        'catalogue.change_variant' => ['product.product', 'write', ['default_code', 'barcode', 'weight', 'active']],
         'prices.create_rule' => ['product.pricelist.item', 'create', self::RULE],
         'prices.change_rule' => ['product.pricelist.item', 'write', ['fixed_price', 'date_start', 'date_end']],
         'prices.change_sales_price' => ['product.template', 'write', ['list_price']],
