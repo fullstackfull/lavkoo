@@ -54,6 +54,7 @@
                             @foreach ($companies as $company)<option value="{{ $company->id }}">{{ $company->legal_name }} ({{ $company->country }})</option>@endforeach
                         </select>
                     </x-k.field>
+                    <x-k.step-up id="odoo-company" />
                     <button class="k-btn k-btn--primary" type="submit">{{ translate('save') }}</button>
                 </form>
             </section>

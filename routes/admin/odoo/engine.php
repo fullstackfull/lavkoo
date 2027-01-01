@@ -34,7 +34,7 @@ Route::group([
     Route::post('connections/{account}/another', [ConnectionController::class, 'acceptAnother'])->whereNumber('account')->middleware(['throttle:10,1', 'admin_step_up'])->name('connections.another');
     Route::post('connections/{account}/writes', [ConnectionController::class, 'letWrite'])->whereNumber('account')->middleware(['admin_step_up', 'second_approver:integration_switch'])->name('connections.writes');
     Route::post('connections/{account}/notices', [ConnectionController::class, 'openNotices'])->whereNumber('account')->middleware('admin_step_up')->name('connections.notices');
-    Route::delete('connections/{account}/notices', [ConnectionController::class, 'closeNotices'])->whereNumber('account')->name('connections.notices.close');
+    Route::delete('connections/{account}/notices/close', [ConnectionController::class, 'closeNotices'])->whereNumber('account')->name('connections.notices.close');
     Route::post('connections/{account}/streams', [ConnectionController::class, 'addStream'])->whereNumber('account')->name('connections.streams');
 
     Route::get('streams/{stream}', [StreamController::class, 'show'])->whereNumber('stream')->name('streams.show');

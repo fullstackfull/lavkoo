@@ -1920,7 +1920,7 @@ Reason: all of them are new. None that existed is gone or changed but for the gu
 
 ```text
 DELETE admin/accounting/odoo/shops/connections/{account} | admin.accounting.odoo.shops.connections.destroy
-DELETE admin/accounting/odoo/shops/connections/{account}/notices | admin.accounting.odoo.shops.connections.notices.close
+DELETE admin/accounting/odoo/shops/connections/{account}/notices/close | admin.accounting.odoo.shops.connections.notices.close
 DELETE admin/accounting/odoo/shops/ties/{tie} | admin.accounting.odoo.shops.ties.destroy
 DELETE admin/odoo/expenses/settings/rules/{id} | admin.odoo.expenses.settings.rules.drop
 DELETE admin/odoo/expenses/{id}/goods | admin.odoo.expenses.goods.take_back

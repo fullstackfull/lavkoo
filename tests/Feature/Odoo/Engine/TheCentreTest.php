@@ -275,6 +275,9 @@ class TheCentreTest extends AdminPagesTestCase
         $this->assertSame([[OdooEvent::HELD, 'stream_names_no_company'], [OdooEvent::HELD, 'stream_names_no_company']], $reasons());
 
         $this->get($this->to('streams.show', $scope->id))->assertOk()->assertSee(translate('why_odoo_the_stream_names_no_company'));
+        config(['gcc.staff.step_up.enabled' => true]);
+        $this->get($this->to('streams.show', $scope->id))->assertOk()->assertSee('odoo-company-password', false);
+        config(['gcc.staff.step_up.enabled' => false]);
         $this->press('streams.company', $scope->id, ['legal_entity_id' => $ours->id]);
         $this->post($this->to('streams.company', $scope->id), ['legal_entity_id' => $theirs->id]);
         $this->assertSame($ours->id, OdooScopeRow::query()->sole()->legal_entity_id, 'it is said once');
