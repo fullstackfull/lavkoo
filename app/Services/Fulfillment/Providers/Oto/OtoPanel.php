@@ -21,6 +21,7 @@ use App\Models\ProviderApiLog;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Fulfillment\ShipmentAccounts;
+use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Staff\StaffModuleAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
@@ -167,7 +168,7 @@ class OtoPanel
         $order = Order::find($orderId);
 
         return $order !== null && app(OtoOrderGuard::class)->refusal($order) === null
-            && app(StaffModuleAccess::class)->inCountry(auth('admin')->user(), $order->storefront_country ?? null, ['3rd_party_setup']);
+            && app(StaffModuleAccess::class)->inCountry(auth('admin')->user(), DestinationCountry::ofOrder($orderId), ['3rd_party_setup']);
     }
 
     /** Whether a parcel can be prepared here at all. A shop without an account is not shown the way to it. */
