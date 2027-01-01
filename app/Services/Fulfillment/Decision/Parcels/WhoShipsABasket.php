@@ -63,11 +63,11 @@ final class WhoShipsABasket
         );
     }
 
-    /** May this service of this account be shown for the basket? Always where nothing the owner set up speaks of it, and otherwise only where it was chosen for all of it. */
+    /** May this service of this account be shown for the basket? Always where nothing the owner set up speaks of it, and otherwise only where it was chosen for all of it. Who cannot name the service it shows passes none, and shows nothing where the owner chose one. */
     public function mayOffer(AccountOfACompany $account, array $cartGroupIds, ShippingAddress $address, ?string $service = null): bool
     {
         foreach ($this->ask($cartGroupIds, $address) as ['parcel' => $parcel, 'answer' => $answer]) {
-            $isChosen = $answer->isChosen() && $answer->chosen->account->is($account) && ($service === null || $answer->chosen->service === null || $answer->chosen->service === $service);
+            $isChosen = $answer->isChosen() && $answer->chosen->account->is($account) && ($answer->chosen->service === null || $answer->chosen->service === $service);
             $mayAsBefore = $answer->outcome === WhoShipsOutcome::AsBefore && $this->rules->whyForbidden($account, $parcel->asked) === [];
             if (!$isChosen && !$mayAsBefore) {
                 return false;
