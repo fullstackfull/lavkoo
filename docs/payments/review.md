@@ -25,6 +25,10 @@ payments of two merchants are both kept under the number `1`, which is the fault
 - A refund whose answer was lost stays unknown in every connector, and is not sent again.
 - What the settlements write is asked about in the market it is written for, and a second person has to agree.
 - The migrations switch nothing on.
+- The keys of an account are hidden in every array and answer of it, the log lines of the payment code carry numbers and states only, and the phone a
+  payment is asked from is hidden in its attempt. Read, not run.
+- Forty accounts cost as many questions to the database as one (`WhatIsOfferedAndInWhichOrderTest`), and the payment page with the engine there and off
+  costs none more (`ThePaymentPageShowsWhatIsDecidedTest`). How long a page takes was not measured.
 - A payment opened before a gateway was moved is settled after the move, and after it was taken back, with the account it was opened with
   (`AGatewayIsMovedAndTakenBackTest::test_a_payment_that_was_open_before_the_move_is_settled_after_it_with_the_account_it_was_opened_with`).
 
@@ -33,9 +37,8 @@ Run on MariaDB 10.11 in a throwaway database: `TwoAtOnceTest` 7, `AnAttemptIsSet
 
 ## Not reached yet
 
-What pages and answers show; page load and the number of questions to the database; the table of the
-acceptance rows. No refund of an order goes through the engine yet (`panel.md`), so that way is not proved.
+How long a page takes; the table of the acceptance rows. No refund of an order goes through the engine yet (`panel.md`), so that way is not proved.
 
 ## Next step
 
-The table of the acceptance rows, then page load.
+The table of the acceptance rows, then how long a page takes.
