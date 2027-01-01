@@ -24449,6 +24449,7 @@ return [
 	'odoo_waits_currency_not_frozen' => 'الطلب لا يذكر عملته',
 	'odoo_waits_customer_not_tied' => 'العميل غير مرتبط بـ Odoo',
 	'odoo_waits_product_not_tied' => 'أحد المنتجات غير مرتبط بـ Odoo',
+	'odoo_waits_sale_line_not_tied' => 'أحد أسطر أمر البيع غير مرتبط بـ Odoo',
 	'odoo_waits_shipping_product_not_set' => 'لم يُحدَّد منتج الشحن في Odoo',
 	'odoo_waits_tax_not_decided' => 'لم تُحسم ضريبته',
 	'odoo_waits_tax_is_not_what_was_charged' => 'الضريبة ليست ما دفعه العميل',
