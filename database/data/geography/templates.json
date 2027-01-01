@@ -1,6 +1,6 @@
 {
  "_meta": {
-  "note": "Names and order of the levels of a country and the fields of its addresses, written for this project. '*' is every country without a template of its own. The panel keeps what a shop changes. A level named here that the directory holds no place of is written by hand."
+  "note": "Names and order of the levels of a country and the fields of its addresses, written for this project. '*' is every country without a template of its own. The panel keeps what a shop changes. A level named here that the directory holds no place of is written by hand. `chosen` marks the levels a customer may stop at; where no level has it, these are the city, the district and the block."
  },
  "countries": {
   "*": {
@@ -250,12 +250,22 @@
      "use": "required"
     },
     {
+     "code": "admin3",
+     "names": {
+      "ar": "المجتمع السكني",
+      "en": "Community"
+     },
+     "use": "optional",
+     "chosen": true
+    },
+    {
      "code": "locality",
      "names": {
       "ar": "المدينة",
       "en": "City"
      },
-     "use": "required"
+     "use": "required",
+     "chosen": true
     },
     {
      "code": "district",
@@ -263,7 +273,8 @@
       "ar": "المنطقة",
       "en": "Area"
      },
-     "use": "optional"
+     "use": "optional",
+     "chosen": true
     }
    ],
    "fields": [
@@ -344,12 +355,22 @@
      "use": "optional"
     },
     {
-     "code": "locality",
+     "code": "admin2",
      "names": {
       "ar": "المنطقة",
       "en": "Area"
      },
-     "use": "required"
+     "use": "required",
+     "chosen": true
+    },
+    {
+     "code": "locality",
+     "names": {
+      "ar": "المدينة أو الموقع",
+      "en": "Town or other place"
+     },
+     "use": "optional",
+     "chosen": true
     },
     {
      "code": "district",
@@ -357,7 +378,7 @@
       "ar": "المنطقة",
       "en": "Area"
      },
-     "use": "optional"
+     "use": "hidden"
     },
     {
      "code": "block",

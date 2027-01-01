@@ -15,170 +15,194 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $this->create('geo_sources', static function (Blueprint $table): void {
-            $table->smallIncrements('id');
-            $table->string('code', 40)->unique('geo_sources_code_unique');
-            $table->string('name', 160);
-            $table->string('url', 255)->nullable();
-            $table->string('licence', 80)->nullable();
-            $table->string('licence_url', 255)->nullable();
-            $table->string('attribution', 500)->nullable();
-            $table->string('terms_note', 1000)->nullable();
-            $table->boolean('may_be_passed_on')->default(false);
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('geo_sources')) {
+            Schema::create('geo_sources', static function (Blueprint $table): void {
+                $table->smallIncrements('id');
+                $table->string('code', 40)->unique('geo_sources_code_unique');
+                $table->string('name', 160);
+                $table->string('url', 255)->nullable();
+                $table->string('licence', 80)->nullable();
+                $table->string('licence_url', 255)->nullable();
+                $table->string('attribution', 500)->nullable();
+                $table->string('terms_note', 1000)->nullable();
+                $table->boolean('may_be_passed_on')->default(false);
+                $table->timestamps();
+            });
+        }
 
-        $this->create('geo_numbers', static function (Blueprint $table): void {
-            $table->string('name', 24)->primary();
-            $table->unsignedBigInteger('next_number')->default(1);
-        });
+        if (!Schema::hasTable('geo_numbers')) {
+            Schema::create('geo_numbers', static function (Blueprint $table): void {
+                $table->string('name', 24)->primary();
+                $table->unsignedBigInteger('next_number')->default(1);
+            });
+        }
 
-        $this->create('geo_countries', static function (Blueprint $table): void {
-            $table->char('code', 2)->primary();
-            $table->unsignedBigInteger('place_id')->nullable();
-            $table->char('iso3', 3)->nullable();
-            $table->string('iso_numeric', 3)->nullable();
-            $table->string('languages', 191)->nullable();
-            $table->string('calling_code', 32)->nullable();
-            $table->string('postal_format', 120)->nullable();
-            $table->string('postal_pattern', 500)->nullable();
-            $table->unsignedBigInteger('release_id')->nullable();
-            $table->timestamp('released_at')->nullable();
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('geo_countries')) {
+            Schema::create('geo_countries', static function (Blueprint $table): void {
+                $table->char('code', 2)->primary();
+                $table->unsignedBigInteger('place_id')->nullable();
+                $table->char('iso3', 3)->nullable();
+                $table->string('iso_numeric', 3)->nullable();
+                $table->string('languages', 191)->nullable();
+                $table->string('calling_code', 32)->nullable();
+                $table->string('postal_format', 120)->nullable();
+                $table->string('postal_pattern', 500)->nullable();
+                $table->unsignedBigInteger('release_id')->nullable();
+                $table->timestamp('released_at')->nullable();
+                $table->timestamps();
+            });
+        }
 
-        $this->create('geo_country_templates', static function (Blueprint $table): void {
-            $table->id();
-            $table->char('country_code', 2)->unique('geo_country_templates_country_unique');
-            $table->json('levels');
-            $table->json('fields');
-            $table->unsignedBigInteger('updated_by')->nullable();
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('geo_country_templates')) {
+            Schema::create('geo_country_templates', static function (Blueprint $table): void {
+                $table->id();
+                $table->char('country_code', 2)->unique('geo_country_templates_country_unique');
+                $table->json('levels');
+                $table->json('fields');
+                $table->unsignedBigInteger('updated_by')->nullable();
+                $table->timestamps();
+            });
+        }
 
-        $this->create('geo_places', static function (Blueprint $table): void {
-            $table->unsignedBigInteger('id')->primary();
-            $table->char('country_code', 2);
-            $table->unsignedBigInteger('parent_id')->nullable();
-            $table->string('path', 160)->default('/');
-            $table->string('level', 16);
-            $table->string('kind', 12)->nullable();
-            $table->string('name', 200);
-            $table->decimal('latitude', 9, 6)->nullable();
-            $table->decimal('longitude', 9, 6)->nullable();
-            $table->unsignedSmallInteger('coordinates_source_id')->nullable();
-            $table->unsignedBigInteger('population')->nullable();
-            $table->unsignedTinyInteger('weight')->default(0);
-            $table->string('status', 12)->default('active');
-            $table->string('status_reason', 40)->nullable();
-            $table->boolean('is_selectable')->default(true);
-            $table->boolean('has_children')->default(false);
-            $table->unsignedBigInteger('merged_into_id')->nullable();
-            $table->date('merged_from')->nullable();
-            $table->unsignedSmallInteger('source_id')->nullable();
-            $table->string('kept', 120)->nullable();
-            $table->unsignedTinyInteger('checked')->default(0);
-            $table->unsignedBigInteger('release_id')->nullable();
-            $table->timestamps();
+        if (!Schema::hasTable('geo_places')) {
+            Schema::create('geo_places', static function (Blueprint $table): void {
+                $table->unsignedBigInteger('id')->primary();
+                $table->char('country_code', 2);
+                $table->unsignedBigInteger('parent_id')->nullable();
+                $table->string('path', 160)->default('/');
+                $table->string('level', 16);
+                $table->string('kind', 12)->nullable();
+                $table->string('name', 200);
+                $table->double('latitude')->nullable();
+                $table->double('longitude')->nullable();
+                $table->unsignedSmallInteger('coordinates_source_id')->nullable();
+                $table->unsignedBigInteger('population')->nullable();
+                $table->unsignedTinyInteger('weight')->default(0);
+                $table->string('status', 12)->default('active');
+                $table->string('status_reason', 40)->nullable();
+                $table->boolean('is_selectable')->default(true);
+                $table->boolean('has_children')->default(false);
+                $table->unsignedBigInteger('merged_into_id')->nullable();
+                $table->date('merged_from')->nullable();
+                $table->unsignedSmallInteger('source_id')->nullable();
+                $table->string('kept', 120)->nullable();
+                $table->unsignedTinyInteger('checked')->default(0);
+                $table->unsignedBigInteger('release_id')->nullable();
+                $table->timestamps();
 
-            $table->index(['parent_id', 'status', 'weight', 'id'], 'geo_places_children_idx');
-            $table->index(['country_code', 'level', 'status'], 'geo_places_level_idx');
-            $table->index(['country_code', 'status', 'is_selectable', 'weight', 'id'], 'geo_places_largest_idx');
-            $table->index('merged_into_id', 'geo_places_merged_idx');
-        });
+                $table->index(['parent_id', 'status', 'weight', 'id'], 'geo_places_children_idx');
+                $table->index(['country_code', 'level', 'status'], 'geo_places_level_idx');
+                $table->index(['country_code', 'status', 'is_selectable', 'weight', 'id'], 'geo_places_largest_idx');
+                $table->index('merged_into_id', 'geo_places_merged_idx');
+            });
+        }
 
-        $this->create('geo_place_names', static function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('place_id');
-            $table->string('language', 12)->default('');
-            $table->string('name', 200);
-            $table->string('kind', 16);
-            $table->boolean('is_preferred')->default(false);
-            $table->boolean('is_refused')->default(false);
-            $table->string('used_from', 20)->nullable();
-            $table->string('used_to', 20)->nullable();
-            $table->unsignedSmallInteger('source_id')->nullable();
-            $table->unsignedBigInteger('written_by')->nullable();
+        if (!Schema::hasTable('geo_place_names')) {
+            Schema::create('geo_place_names', static function (Blueprint $table): void {
+                $table->id();
+                $table->unsignedBigInteger('place_id');
+                $table->string('language', 12)->default('');
+                $table->string('name', 200);
+                $table->string('kind', 16);
+                $table->boolean('is_preferred')->default(false);
+                $table->boolean('is_refused')->default(false);
+                $table->string('used_from', 20)->nullable();
+                $table->string('used_to', 20)->nullable();
+                $table->unsignedSmallInteger('source_id')->nullable();
+                $table->unsignedBigInteger('written_by')->nullable();
 
-            $table->index('place_id', 'geo_place_names_place_idx');
-        });
+                $table->index('place_id', 'geo_place_names_place_idx');
+            });
+        }
 
-        $this->create('geo_place_keys', function (Blueprint $table): void {
-            $table->char('country_code', 2);
-            $this->asWritten($table->string('search_key', 80));
-            $table->unsignedBigInteger('place_id');
-            $table->boolean('is_whole')->default(true);
-            $table->unsignedTinyInteger('offered')->default(0);
-            $table->unsignedTinyInteger('weight')->default(0);
+        if (!Schema::hasTable('geo_place_keys')) {
+            Schema::create('geo_place_keys', function (Blueprint $table): void {
+                $table->char('country_code', 2);
+                $this->asWritten($table->string('search_key', 80));
+                $table->unsignedBigInteger('place_id');
+                $table->boolean('is_whole')->default(true);
+                $table->unsignedTinyInteger('offered')->default(0);
+                $table->unsignedTinyInteger('weight')->default(0);
 
-            $table->primary(['country_code', 'search_key', 'place_id'], 'geo_place_keys_primary');
-            $table->index('place_id', 'geo_place_keys_place_idx');
-        });
+                $table->primary(['country_code', 'search_key', 'place_id'], 'geo_place_keys_primary');
+                $table->index('place_id', 'geo_place_keys_place_idx');
+            });
+        }
 
-        $this->create('geo_place_refs', function (Blueprint $table): void {
-            $table->unsignedSmallInteger('source_id');
-            $table->char('country_code', 2);
-            $this->asWritten($table->string('ref', 64));
-            $table->unsignedBigInteger('place_id');
-            $table->string('record_type', 16)->default('place');
-            $table->char('fingerprint', 16)->nullable();
-            $table->string('evidence', 60)->nullable();
-            $table->unsignedBigInteger('missing_since')->nullable();
+        if (!Schema::hasTable('geo_place_refs')) {
+            Schema::create('geo_place_refs', function (Blueprint $table): void {
+                $table->unsignedSmallInteger('source_id');
+                $table->char('country_code', 2);
+                $this->asWritten($table->string('ref', 64));
+                $table->unsignedBigInteger('place_id');
+                $table->string('record_type', 16)->default('place');
+                $table->char('fingerprint', 16)->nullable();
+                $table->string('evidence', 60)->nullable();
+                $table->unsignedBigInteger('missing_since')->nullable();
 
-            $table->primary(['source_id', 'country_code', 'ref', 'place_id'], 'geo_place_refs_primary');
-            $table->index('place_id', 'geo_place_refs_place_idx');
-        });
+                $table->primary(['source_id', 'ref', 'country_code', 'place_id'], 'geo_place_refs_primary');
+                $table->index('place_id', 'geo_place_refs_place_idx');
+            });
+        }
 
-        $this->create('geo_postcodes', function (Blueprint $table): void {
-            $table->unsignedBigInteger('id')->primary();
-            $table->char('country_code', 2);
-            $table->string('code', 20);
-            $this->asWritten($table->string('code_key', 20));
-            $table->boolean('is_prefix')->default(false);
-            $table->string('label', 180)->nullable();
-            $table->unsignedSmallInteger('source_id')->nullable();
-            $table->unsignedBigInteger('release_id')->nullable();
+        if (!Schema::hasTable('geo_postcodes')) {
+            Schema::create('geo_postcodes', function (Blueprint $table): void {
+                $table->unsignedBigInteger('id')->primary();
+                $table->char('country_code', 2);
+                $table->string('code', 20);
+                $this->asWritten($table->string('code_key', 20));
+                $table->boolean('is_prefix')->default(false);
+                $table->string('label', 180)->nullable();
+                $table->unsignedSmallInteger('source_id')->nullable();
+                $table->unsignedBigInteger('release_id')->nullable();
 
-            $table->unique(['country_code', 'code_key', 'is_prefix'], 'geo_postcodes_code_unique');
-        });
+                $table->unique(['country_code', 'code_key', 'is_prefix'], 'geo_postcodes_code_unique');
+            });
+        }
 
-        $this->create('geo_place_postcodes', static function (Blueprint $table): void {
-            $table->unsignedBigInteger('place_id');
-            $table->unsignedBigInteger('postcode_id');
-            $table->string('found_by', 12)->default('source');
-            $table->unsignedSmallInteger('source_id')->nullable();
+        if (!Schema::hasTable('geo_place_postcodes')) {
+            Schema::create('geo_place_postcodes', static function (Blueprint $table): void {
+                $table->unsignedBigInteger('place_id');
+                $table->unsignedBigInteger('postcode_id');
+                $table->string('found_by', 12)->default('source');
+                $table->unsignedSmallInteger('source_id')->nullable();
 
-            $table->primary(['place_id', 'postcode_id'], 'geo_place_postcodes_primary');
-            $table->index('postcode_id', 'geo_place_postcodes_code_idx');
-        });
+                $table->primary(['place_id', 'postcode_id'], 'geo_place_postcodes_primary');
+                $table->index('postcode_id', 'geo_place_postcodes_code_idx');
+            });
+        }
 
-        $this->create('geo_legacy_places', static function (Blueprint $table): void {
-            $table->string('kind', 8);
-            $table->unsignedBigInteger('legacy_id');
-            $table->unsignedBigInteger('place_id');
-            $table->string('found_by', 24);
-            $table->unsignedBigInteger('decided_by')->nullable();
-            $table->timestamps();
+        if (!Schema::hasTable('geo_legacy_places')) {
+            Schema::create('geo_legacy_places', static function (Blueprint $table): void {
+                $table->string('kind', 8);
+                $table->unsignedBigInteger('legacy_id');
+                $table->unsignedBigInteger('place_id');
+                $table->string('found_by', 24);
+                $table->unsignedBigInteger('decided_by')->nullable();
+                $table->timestamps();
 
-            $table->primary(['kind', 'legacy_id'], 'geo_legacy_places_primary');
-            $table->index('place_id', 'geo_legacy_places_place_idx');
-        });
+                $table->primary(['kind', 'legacy_id'], 'geo_legacy_places_primary');
+                $table->index('place_id', 'geo_legacy_places_place_idx');
+            });
+        }
 
-        $this->create('geo_place_changes', static function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('place_id');
-            $table->char('country_code', 2);
-            $table->string('action', 24);
-            $table->json('before')->nullable();
-            $table->json('after')->nullable();
-            $table->string('reason', 500)->nullable();
-            $table->unsignedBigInteger('admin_id')->nullable();
-            $table->unsignedBigInteger('release_id')->nullable();
-            $table->timestamp('created_at')->nullable();
+        if (!Schema::hasTable('geo_place_changes')) {
+            Schema::create('geo_place_changes', static function (Blueprint $table): void {
+                $table->id();
+                $table->unsignedBigInteger('place_id');
+                $table->char('country_code', 2);
+                $table->string('action', 24);
+                $table->json('before')->nullable();
+                $table->json('after')->nullable();
+                $table->string('reason', 500)->nullable();
+                $table->unsignedBigInteger('admin_id')->nullable();
+                $table->unsignedBigInteger('release_id')->nullable();
+                $table->timestamp('created_at')->nullable();
 
-            $table->index(['place_id', 'id'], 'geo_place_changes_place_idx');
-            $table->index(['country_code', 'id'], 'geo_place_changes_country_idx');
-        });
+                $table->index(['place_id', 'id'], 'geo_place_changes_place_idx');
+                $table->index(['country_code', 'id'], 'geo_place_changes_country_idx');
+            });
+        }
     }
 
     public function down(): void
@@ -188,13 +212,6 @@ return new class extends Migration
             'geo_places', 'geo_country_templates', 'geo_countries', 'geo_numbers', 'geo_sources',
         ] as $table) {
             Schema::dropIfExists($table);
-        }
-    }
-
-    private function create(string $name, Closure $columns): void
-    {
-        if (!Schema::hasTable($name)) {
-            Schema::create($name, $columns);
         }
     }
 
