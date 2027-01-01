@@ -3,6 +3,7 @@
 namespace App\Utils;
 
 use App\Services\Marketplace\Batches\StockCause;
+use App\Services\Markets\DayOfTheMarket;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Checkout\WholeCoins;
 use App\Services\Checkout\WhatTheCustomerPays;
@@ -461,8 +462,8 @@ class OrderManager
             ->forStorefront()
             ->offeredTo(customerId: $user['id'] ?? null)
             ->where('status', 1)
-            ->whereDate('start_date', '<=', date('Y-m-d'))
-            ->whereDate('expire_date', '>=', date('Y-m-d'))->first();
+            ->whereDate('start_date', '<=', DayOfTheMarket::today())
+            ->whereDate('expire_date', '>=', DayOfTheMarket::today())->first();
 
         if (!$firstCoupon) {
             return [
@@ -730,8 +731,8 @@ class OrderManager
             ->forStorefront()
             ->offeredTo(customerId: $user['id'] ?? null)
             ->where('status', 1)
-            ->whereDate('start_date', '<=', date('Y-m-d'))
-            ->whereDate('expire_date', '>=', date('Y-m-d'))->first();
+            ->whereDate('start_date', '<=', DayOfTheMarket::today())
+            ->whereDate('expire_date', '>=', DayOfTheMarket::today())->first();
 
         $coupon = $firstCoupon && $firstCoupon['coupon_type'] == 'first_order' ? $firstCoupon : ($firstCoupon['limit'] > $couponLimit ? $firstCoupon : null);
 

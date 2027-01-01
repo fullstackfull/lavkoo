@@ -1,6 +1,7 @@
 @extends('layouts.admin.app')
 
 @use('App\Services\Markets\MarketSetup')
+@use('App\Services\Markets\WhatAMarketNeeds')
 @use('App\Services\Storefront\StorefrontPreflight')
 
 @php
@@ -59,6 +60,10 @@
             <p class="k-toward__note" role="note"><x-k.icon name="info" :size="17" />{{ translate('the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there') }}</p>
         @endif
 
+        @foreach ($notes as $note)
+            <p class="k-toward__note" role="note" data-note><x-k.icon name="info" :size="17" />{{ $note }}</p>
+        @endforeach
+
         <div @class(['k-stop', 'is-last' => $step === MarketSetup::REVIEW])>
             <div class="k-stop__work">
                 @include('admin-views.storefronts.markets.steps._' . str_replace('_', '-', $step))
@@ -71,7 +76,7 @@
                             @php $isUnmet = in_array($prerequisite, $current['unmet'], true); @endphp
                             <li data-prerequisite="{{ $prerequisite }}" data-met="{{ $isUnmet ? 'no' : 'yes' }}">
                                 <x-k.icon :name="$isUnmet ? 'close-circle' : 'check-circle'" :size="19" />
-                                <span>{{ StorefrontPreflight::label($prerequisite) }}<span class="visually-hidden">: {{ $isUnmet ? translate('is_missing') : translate('is_complete') }}</span></span>
+                                <span>{{ StorefrontPreflight::label($prerequisite) }}<span class="visually-hidden">: {{ $isUnmet ? translate('is_missing') : translate('is_complete') }}</span>@if ($isUnmet && !$setup['is_shipped'])<small>{{ translate('the_say_is_with') }}: {{ WhatAMarketNeeds::approverOf($prerequisite) }}</small>@endif</span>
                                 @if ($isUnmet && $step === MarketSetup::REVIEW)
                                     @foreach (MarketSetup::STEPS as $key => $meets)
                                         @if (in_array($prerequisite, $meets, true))

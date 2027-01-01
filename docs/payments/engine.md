@@ -15,22 +15,35 @@ What stands in the code of this part, what is next, and where whoever goes on st
 | The page that sends the customer on and the one they come back to | `payments.attempt.start`, `payments.attempt.return` |
 | Attempts nobody came back from | `Engine/Attempts/FollowsAttempts`, run by `payments:follow-up`, which the clock runs already |
 | A stop for a gateway, in one market or all | `Engine/Routing/GatewayStops` |
+| The settings in versions: draft, difference, publish, back, refusal of a stale save and of everything that would come out alike | `Engine/Settings/SettingsVersions`, `ChecksSettings` |
+| Moving a gateway over in one shop and taking it back | `Engine/Move/MovesAGateway` |
+| The same made-up orders asked of the old choice and of the new one | `Engine/Compare/ComparesTheChoices` |
+| Giving money back out of what is left, waiting refunds counted | `Engine/Attempts/GivesMoneyBack` |
 | Connectors | tag a `PaymentConnector` with `payments.connectors`; tag a list of descriptions (`DescribesGateways`) with `payments.gateways` |
 
 Everything ships empty. Without a row in `payment_gateway_moves` and without a connector nothing is governed the new way, and no row is written.
 
+## What was measured
+
+`tests/Feature/PaymentEngine/Engine/WhatIsOfferedAndInWhichOrderTest.php`, one old and one new gateway in one shop:
+
+- The choice asks the database 12 times once the settings are in the cache and 19 times when they are not. Forty accounts ask as often as one. It took about 8 ms on SQLite in memory with forty accounts; on a server it was not measured.
+- No provider is called by it.
+
+`TwoAtOnceTest` runs separate processes on MariaDB 10.11: one page opened four times, two payments of one order opened together, one payment heard of four times, two payments of one order paid at one moment, four refunds at once, three people who publish at once. On SQLite it is skipped. MySQL 8 was not run here.
+
 ## Next
 
-1. Versions of the settings: draft, difference, publish, back, refusal of a stale save, refusal of two assignments that come out alike, refusal of a shared account whose payments cannot be told apart.
-2. Moving over from the old settings, and back.
-3. Giving money back against an attempt.
-4. The comparison of the new choice with the old one, and the measurement of the choice.
+1. The screens, which are the part Panel, on the services below.
+2. Every gateway that is to be governed on a controller of its own declares `SEVERAL_ACCOUNTS`, which is the part Gateways. Until then `MovesAGateway::plan()` refuses it with the reason.
+3. The fees of two choices beside each other, once the part Settlements has profiles. The comparison shows eligibility, account, amount and order.
 
-First step for whoever goes on: `Engine/Settings`, beside `SettingsInForce`.
+First step for whoever goes on: run `tests/Feature/PaymentEngine/Engine` on both databases, then read `Engine/Routing/PaymentRouter::decide()`.
 
 ## For the other parts
 
 - **Tests**: `use Tests\Support\Payments\BuildsPaymentEngineWorld`. `aShopThatCollects()` gives one company, account and assignment that take money; `anAttempt()` begins a payment the way a door does; `$this->fake->provider` is the invented provider, where a test says what became of a payment. `connectors(...)` puts other connectors or descriptions in its place.
+- **Panel**: `SettingsVersions` is the only writer of assignments and offers. `draft()`, `save()` with the revision that was shown, `problems()`, `difference()`, `publish()`, `backTo()`. `StalePaymentSettingsException` says which version came in between, `PaymentSettingsRefusedException` carries the problems line by line. Publishing governs no gateway that ran before: that is `MovesAGateway::move()`, after `plan()` was shown, and `takeBack()` undoes it. `ComparesTheChoices::asIfMoved()` shows what a move would change and writes nothing. `GivesMoneyBack::left()`, `ask()`, and `byHand()` for a gateway that gives back on its own site only. Ask the permission of the person in the controller, every time; the services do not know who is signed in.
 - **Gateways**: register the door of notifications under the name `payments.notify` with the parameters `gateway` and `account` (`webhook_path_token`); `Engine/NotificationAddress` uses it as soon as it exists. Find the account with `GatewayAccountRegistry::byWebhookToken()`, ask the connector `vouchesFor()` and `noticeOf()`, and hand the notice to `AsksTheProvider::hearANotice()`. Settle nothing yourself. A gateway on a controller of its own is governed only if its description is `ADDON` and declares `START` and `SEVERAL_ACCOUNTS`, which says that its controller reads the account the payment is stamped with.
 - **Connectors**: throw where there was no answer, and the engine writes "unknown". Answer `FAILED` from `find()` only where the provider says for certain that it has no such payment. `fixesTheAmount` and `tellsOurReference` in the description are promises, each with its official source.
 - **Doors**: show `RoutingDecision::$offers` in its order. `PaymentWayNotOfferedException` and `PaymentIsStillDecidedException` are `InvalidArgumentException`, so a door that caught a refusal before catches these.
@@ -45,6 +58,12 @@ First step for whoever goes on: `Engine/Settings`, beside `SettingsInForce`.
 - **A second payment for the same basket or order is refused** while the first is sent and unanswered, unknown, authorised or taken. One that only waits for the customer on the provider's page does not hold them back; if both are paid, both are recorded and shown.
 - **Money after a cancelled order or an ended hold** is recorded as taken, put on the list of payments to look at, and carries out nothing.
 - **A basket whose order could not be written** stays raised and goes on holding back a second payment for it until the order is there.
+
+- **Two pages opened for one order** wait for each other when the customer is sent on. The second is not sent while the first may take the money, and shows what became of the first. A page that was open when its gateway was stopped, or when its goods were let go of, sends nobody on.
+- **A refused due of an order is named** (`payment_way_not_offered`, `payment_is_still_decided`), so the app is answered 403. An answer without a name is 401, and signs the customer out.
+- **What a draft removes is switched off and never deleted**, so an attempt always finds the assignment it was started by.
+- **A gateway is moved shop by shop**, keeps the account of its country with its number, and is taken back to exactly what was there. Where it is not clear whose the merchant account is, it stays on the old way until a person says so.
+- **A refund that was sent and not answered counts as given back** until the provider says otherwise.
 
 ## Lines the guards kept by hand need
 
@@ -67,10 +86,11 @@ These guards stay red until a person adds the line; none was edited here.
 
 Others:
 
-- `tests/Unit/Architecture/ACompanyIsWrittenFromItsCountryTest.php`, `SOURCES`: `app/Services/Payments/Engine/Accounts/MerchantAccounts.php`, `$companyId ?: null` — the owner of a merchant account is said by a person, and is not the company of a country: one account serves several. `READS_ONLY`: `Engine/Sellers/WhoSells.php`, `Engine/Routing/FitsAnAccount.php`.
+- `tests/Unit/Architecture/ACompanyIsWrittenFromItsCountryTest.php`, `SOURCES`: `app/Services/Payments/Engine/Accounts/MerchantAccounts.php`, `$companyId ?: null` — the owner of a merchant account is said by a person, and is not the company of a country: one account serves several. `app/Services/Payments/Engine/Move/MovesAGateway.php`, `$plan->owner ?: null` — the company that owns the merchant account, or the one a person named in the move. `COPIED_WITH_THE_COUNTRY`: `MovesAGateway.php`, which keeps what the account held before the move, to put it back. `READS_ONLY`: `Engine/Sellers/WhoSells.php`, `Engine/Routing/FitsAnAccount.php`.
 - `app/Services/Security/AddressesThatWriteOnAGet`: `pay/attempt/{attempt}` — the customer is sent there by their browser; it marks the attempt as sent once, and a second visit sends nothing.
 - `PersonalColumns`, "the number of another row, a flag, a date or a kind": `payment_attempts.credentials_version`, `payment_gateway_accounts.credentials_version` — a count, and no key.
 - `tests/Unit/Ci/GccMigrationsContractTest.php`, `NOT_EXPAND_ONLY`: `2027_08_01_100500_hold_a_reference_within_its_merchant.php` — rule 8 of PROGRAM.md; the wide key is laid before the narrow one goes, and code from before writes two empty columns, for which the wide key is exactly as narrow as the old one.
-- `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest` and `tests/Fixtures/storefront-key-stored-readings.php`: `MerchantAccounts` STORED, `add` 1, taken for the country of the merchant; `OldWay` STOREFRONT; `PaymentRouter` COUNTRY, where nobody knows yet where the parcel goes; `WhoSells` STOREFRONT and STORED, `marketOf` 1, taken for the shop.
+- `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest` and `tests/Fixtures/storefront-key-stored-readings.php`: `MerchantAccounts` STORED, `add` 1, taken for the country of the merchant; `MovesAGateway` STORED, `giveItsCountryBack` 2, taken for the country of the merchant; `OldWay` STOREFRONT; `PaymentRouter` and `ComparesTheChoices` COUNTRY, where nobody knows yet where the parcel goes; `WhoSells` STOREFRONT and STORED, `marketOf` 1, taken for the shop.
+- `tests/Unit/Ci/CiStrictModeSplitRunsEveryDirectoryTest.php`, `ADDED_SINCE_THE_SPLIT`: `'tests/Feature/PaymentEngine'` — the directory of all parts of this program.
 
 `EveryServiceClassIsReachedBySomethingTest` and two lines of `ACompanyIsWrittenFromItsCountryTest` name files of `app/Services/Odoo` and were red before this part.

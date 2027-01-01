@@ -1,0 +1,13 @@
+// ---- the drafts: plots of land beside the street, each staked out with a rope where a market is still to come and paved where one stands
+.k-plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 34px 26px; margin: 26px 0 34px; }
+.k-plot { --k-rope: var(--p-line-strong); position: relative; padding: 0 26px 26px; border-radius: 26px; background: linear-gradient(var(--p-lit), var(--p-canvas) 40%); outline: 2px dashed var(--k-rope); outline-offset: -2px;
+  &::before, &::after { content: ""; position: absolute; bottom: -9px; width: 9px; height: 34px; border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, #dcb888, #a8702f); box-shadow: 0 9px 8px -5px rgb(80 50 10 / .5); }
+  &::before { inset-inline-start: 24px; } &::after { inset-inline-end: 24px; }
+  &[data-what="added"] { --k-rope: var(--p-em); } &[data-what="completed"] { --k-rope: var(--p-sand); }
+  &[data-what="stays"] { outline: 0; background: var(--p-well); &::before, &::after { display: none; } }
+  .k-lines, dl { margin: 0; }
+}
+.k-plot__sign { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; padding: 20px 0 16px; border-bottom: 1px solid var(--p-line); h2 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.3; color: var(--p-text); } > :last-child { margin-inline-start: auto; } }
+.k-plot .k-toward__note { margin: 14px 0 0; }
+@media (max-width: 767px) { .k-plot { padding-inline: 18px; } .k-plot__sign { flex-wrap: wrap; > :last-child { margin-inline-start: 0; } } }
+.k-needs small { display: block; font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--p-muted); }

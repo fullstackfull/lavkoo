@@ -10,6 +10,7 @@ use App\Models\Coupon;
 use App\Models\Shop;
 use App\Services\Coupon\CouponAllowance;
 use App\Services\Coupon\CouponEligibleItems;
+use App\Services\Markets\DayOfTheMarket;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
@@ -33,8 +34,8 @@ class CouponController extends Controller
             // deliberate change with its shape pinned, not a line restored. Where the count IS read is applicable_list() below.
             ->where(['status' => 1])
             ->whereIn('customer_id', [$customer_id, '0'])
-            ->whereDate('start_date', '<=', now())
-            ->whereDate('expire_date', '>=', now())
+            ->whereDate('start_date', '<=', DayOfTheMarket::today())
+            ->whereDate('expire_date', '>=', DayOfTheMarket::today())
             ->select('coupons.*', DB::raw('DATE(expire_date) as plain_expire_date'))
             ->inRandomOrder()
             ->paginate($request['limit'], ['*'], 'page', $request['offset']);
@@ -61,8 +62,8 @@ class CouponController extends Controller
             ->with('seller.shop')
             ->select('coupons.*', DB::raw('DATE(expire_date) as plain_expire_date'))
             ->whereIn('customer_id', [$customerId, '0'])
-            ->whereDate('start_date', '<=', now())
-            ->whereDate('expire_date', '>=', now())
+            ->whereDate('start_date', '<=', DayOfTheMarket::today())
+            ->whereDate('expire_date', '>=', DayOfTheMarket::today())
             ->get()
             ->filter(fn (Coupon $coupon): bool => $this->isForSomethingIn(basket: $basket, coupon: $coupon));
 
@@ -127,8 +128,8 @@ class CouponController extends Controller
             ->forStorefront()
             ->offeredTo(customerId: $request->user()?->id)
             ->where(['status' => 1])
-            ->whereDate('start_date', '<=', date('Y-m-d'))
-            ->whereDate('expire_date', '>=', date('Y-m-d'))
+            ->whereDate('start_date', '<=', DayOfTheMarket::today())
+            ->whereDate('expire_date', '>=', DayOfTheMarket::today())
             ->when($shop && $shop['author_type'] == 'admin', function ($query) use ($sellerIds) {
                 return $query->whereNull('seller_id');
             })
