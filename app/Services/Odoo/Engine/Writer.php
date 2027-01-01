@@ -189,7 +189,7 @@ class Writer implements WritesToOdoo
     private function send(OdooScope $scope, OdooWrite $write, OdooWriteRow $row, array $values, string $said): WriteAnswer
     {
         $run = (string) Str::uuid();
-        $isOurs = OdooWriteRow::query()->whereKey($row->id)->whereIn('state', [OdooWriteRow::WAITING, OdooWriteRow::NOT_DONE, OdooWriteRow::HELD])->update([
+        $isOurs = OdooWriteRow::query()->whereKey($row->id)->whereIn('state', OdooWriteRow::NOT_SENT)->update([
             'state' => OdooWriteRow::SENDING, 'sent_by' => $run, 'sent_at' => now(), 'digest' => $said, 'reason' => null, 'attempts' => $row->attempts + 1,
         ]) === 1;
         if (!$isOurs) {
@@ -211,6 +211,8 @@ class Writer implements WritesToOdoo
         }
 
         if ($answer->isRehearsal()) {
+            $this->notDone($row, 'rehearsal');
+
             return $this->heldBack($row, 'rehearsal');
         }
         if ($answer->ok() && str_starts_with((string) (is_array($answer->value) ? $answer->value['type'] ?? '' : ''), 'ir.actions.')) {
@@ -309,16 +311,18 @@ class Writer implements WritesToOdoo
         ]);
     }
 
+    /** Only what nobody sends. Another run may have begun to send it since this one looked, and its mark is all that keeps the write from being sent twice. */
     private function heldBack(OdooWriteRow $row, string $reason): WriteAnswer
     {
-        OdooWriteRow::query()->whereKey($row->id)->whereNotIn('state', [OdooWriteRow::DONE, OdooWriteRow::FOUND, OdooWriteRow::UNKNOWN])->update(['state' => OdooWriteRow::HELD, 'reason' => $reason]);
+        OdooWriteRow::query()->whereKey($row->id)->whereIn('state', OdooWriteRow::NOT_SENT)->update(['state' => OdooWriteRow::HELD, 'reason' => $reason]);
 
         return new WriteAnswer(WriteResult::HeldBack, reason: $reason);
     }
 
+    /** Said by the run that sent it, of its own sending alone. */
     private function notDone(OdooWriteRow $row, string $reason): WriteAnswer
     {
-        OdooWriteRow::query()->whereKey($row->id)->where('state', OdooWriteRow::SENDING)->update(['state' => OdooWriteRow::NOT_DONE, 'reason' => $reason, 'answered_at' => now()]);
+        OdooWriteRow::query()->whereKey($row->id)->where('state', OdooWriteRow::SENDING)->where('sent_by', $row->sent_by)->update(['state' => OdooWriteRow::NOT_DONE, 'reason' => $reason, 'answered_at' => now()]);
 
         return new WriteAnswer(WriteResult::NotDone, reason: $reason);
     }

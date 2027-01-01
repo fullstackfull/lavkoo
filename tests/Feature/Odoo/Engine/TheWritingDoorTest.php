@@ -20,6 +20,7 @@ use App\Services\Odoo\Engine\Approvals;
 use App\Services\Odoo\Engine\Installation;
 use App\Services\Odoo\Engine\UnknownWrites;
 use App\Services\Odoo\Engine\Writer;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -66,6 +67,24 @@ class TheWritingDoorTest extends OdooEngineTestCase
         $this->assertSame(WriteResult::FoundThere, $answer->result, (string) $answer->reason);
         $this->assertCount(1, $this->odoo->records['res.partner']);
         $this->assertSame(1, $this->odoo->countCalls('create'));
+    }
+
+    public function test_a_run_that_is_held_back_does_not_take_away_the_mark_of_the_run_that_is_sending(): void
+    {
+        $scope = $this->open();
+        // While this run still looks, another begins to send the same write, and then this one is cut off.
+        $this->odoo->beforeAnswer = function (string $model): void {
+            if ($model === 'res.partner') {
+                OdooWriteRow::query()->where('state', OdooWriteRow::WAITING)->update(['state' => OdooWriteRow::SENDING, 'sent_by' => 'the other run', 'sent_at' => now()]);
+                throw new ConnectionException('cURL error 28: Operation timed out');
+            }
+        };
+        $this->assertSame(WriteResult::HeldBack, app(WritesToOdoo::class)->perform($scope, $this->partnerWrite())->result);
+        $this->assertSame([OdooWriteRow::SENDING, 'the other run'], array_values(OdooWriteRow::query()->sole()->only(['state', 'sent_by'])));
+
+        $this->odoo->beforeAnswer = null;
+        $this->assertSame('another_run_sends_it', app(WritesToOdoo::class)->perform($scope, $this->partnerWrite())->reason);
+        $this->assertSame(0, $this->odoo->countCalls('create'));
     }
 
     public function test_what_was_lost_and_is_not_found_waits_for_a_person_whatever_is_tried(): void

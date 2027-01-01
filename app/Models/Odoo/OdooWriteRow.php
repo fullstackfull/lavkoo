@@ -24,6 +24,9 @@ class OdooWriteRow extends Model
     /** After these it is only looked for, and never sent. */
     public const MAY_BE_THERE = [self::SENDING, self::UNKNOWN];
 
+    /** From these alone a run may take it up and send it. */
+    public const NOT_SENT = [self::WAITING, self::NOT_DONE, self::HELD];
+
     protected $table = 'odoo_writes';
 
     protected $guarded = [];
