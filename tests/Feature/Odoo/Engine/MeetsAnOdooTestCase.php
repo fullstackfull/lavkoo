@@ -260,7 +260,7 @@ abstract class MeetsAnOdooTestCase extends OdooEngineTestCase
                 return InboundResult::Created;
             }
         });
-        $this->app->tag(['lab.hearer'], HearingRun::HEARERS);
+        $this->onlyTagged(HearingRun::HEARERS, 'lab.hearer');
 
         $this->assertSame(['created' => 8], app(HearingRun::class)->run(evenIfNotDue: true));
         $this->assertEqualsCanonicalizing(array_map(static fn (int $one): string => $mark . $one, range(1, 8)), $taken);

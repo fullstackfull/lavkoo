@@ -62,6 +62,20 @@ class Reader implements ReadsOdoo
     }
 
     /**
+     * The fields that are kept in the database and not worked out when they are asked for.
+     *
+     * @param list<string> $leavingOut kinds of field
+     * @return list<string>
+     */
+    public function keptFieldsOf(OdooScope $scope, string $model, array $leavingOut): array
+    {
+        $this->assertOpen($scope);
+        $shape = $this->shapes->of($scope->accountId, $model) ?? [];
+
+        return array_keys(array_filter($shape, static fn (array $field): bool => ($field['store'] ?? false) === true && !in_array($field['type'] ?? '', $leavingOut, true)));
+    }
+
+    /**
      * One page, in the order asked for, of the company of the scope and of what belongs to no company.
      *
      * @param list<array{0: string, 1: string, 2: mixed}|string> $where

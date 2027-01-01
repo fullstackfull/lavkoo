@@ -31,6 +31,9 @@ class HearingRun
 
     private const LONGEST_RUN = 600;
 
+    /** Why the cursor of a model stands still that this release of Odoo has not. It is asked for again when its turn comes, for a module may be put in. */
+    public const NOT_THERE = 'odoo_has_no_such_model';
+
     public function __construct(
         private readonly Container $container,
         private readonly Installation $installation,
@@ -85,6 +88,12 @@ class HearingRun
         $reason = null;
         try {
             $this->identity->confirm($scope->accountId);
+            if (!$this->reader->has($scope, $hearer->model())) {
+                $cursor->update(['walk' => null, 'finished_at' => now()]);
+                $this->walk->letGo($cursor, self::NOT_THERE);
+
+                return;
+            }
             $this->tryAgain($scope, $hearer, $ended);
             $began = $cursor->walk['began'] ?? now()->utc()->format('Y-m-d H:i:s');
             $isWhole = $this->walk->go(
@@ -115,6 +124,9 @@ class HearingRun
     private function hearChild(OdooScope $scope, HearsOdoo $hearer, string $child, int $limit, Carbon $until, string $notBefore, array &$ended): void
     {
         [$model, $field] = explode(':', $child, 2);
+        if (!$this->reader->has($scope, $model)) {
+            return;
+        }
         $cursor = $this->cursorOf($scope, $hearer, $child);
         $this->walk->go(
             $scope, $cursor, $model, [], [$field], $limit, $until,

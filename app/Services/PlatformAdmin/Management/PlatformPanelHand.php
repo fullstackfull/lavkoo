@@ -33,6 +33,8 @@ final class PlatformPanelHand
 
     public const THEMES = 'themes_and_addons';
 
+    public const COSTS = 'operational_costs';
+
     public function __construct(
         private readonly AuthFactory $guards,
         private readonly StaffModuleAccess $access,

@@ -19,6 +19,7 @@ use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Engine\Approvals;
 use App\Services\Odoo\Engine\Installation;
 use App\Services\Odoo\Engine\UnknownWrites;
+use App\Services\Odoo\Engine\Writer;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -199,6 +200,56 @@ class TheWritingDoorTest extends OdooEngineTestCase
         $this->assertTrue(app(WritesToOdoo::class)->perform($scope, $this->partnerWrite(values: ['name' => 'New'], version: '2', method: 'write', on: $ours))->isDone());
         $this->assertSame(['New', 'Old'], [$this->odoo->records['res.partner'][$ours]['name'], $this->odoo->records['res.partner'][$theirs]['name']]);
         $this->assertSame('New', app(LinkBook::class)->lastAgreed($scope, new LocalRef('customer', '7'), 'res.partner')['name']);
+    }
+
+    public function test_a_change_with_other_values_under_the_same_version_is_refused_and_not_called_done(): void
+    {
+        $scope = $this->open();
+        $ours = $this->odoo->put('res.partner', ['name' => 'Old', 'company_id' => 1]);
+        $change = fn (string $name, string $version = '') => app(WritesToOdoo::class)->perform($scope, $this->partnerWrite(values: ['name' => $name], version: $version, method: 'write', on: $ours));
+
+        $this->assertSame(WriteResult::Done, $change('New')->result);
+        $this->assertSame(WriteResult::Done, $change('New')->result);
+        $this->assertSame(1, $this->odoo->countCalls('write'));
+        $this->assertSame([WriteResult::HeldBack, 'same_version_other_values'], [($refused = $change('Newer'))->result, $refused->reason]);
+        $this->assertContains($refused->reason, Writer::FOR_A_PERSON);
+        $this->assertSame('New', $this->odoo->records['res.partner'][$ours]['name']);
+        $this->assertSame(WriteResult::Done, $change('Newer', version: '2')->result);
+        $this->assertSame('Newer', $this->odoo->records['res.partner'][$ours]['name']);
+    }
+
+    public function test_what_was_found_as_it_should_be_is_held_to_its_values_too(): void
+    {
+        $scope = $this->open();
+        $ours = $this->odoo->put('res.partner', ['name' => 'New', 'company_id' => 1]);
+        $change = fn (string $name) => app(WritesToOdoo::class)->perform($scope, $this->partnerWrite(values: ['name' => $name], method: 'write', on: $ours));
+
+        $this->assertSame([WriteResult::FoundThere, WriteResult::FoundThere], [$change('New')->result, $change('New')->result]);
+        $this->assertSame('same_version_other_values', $change('Newer')->reason);
+    }
+
+    public function test_a_record_is_made_once_whatever_it_would_be_made_of_later(): void
+    {
+        $scope = $this->open();
+        $first = app(WritesToOdoo::class)->perform($scope, $this->partnerWrite());
+        $again = app(WritesToOdoo::class)->perform($scope, $this->partnerWrite(values: ['email' => 'later@example.test']));
+
+        $this->assertSame([WriteResult::Done, $first->ref->id, 1], [$again->result, $again->ref->id, $this->odoo->countCalls('create')]);
+    }
+
+    public function test_a_step_that_looks_at_a_field_it_did_not_name_is_told_so(): void
+    {
+        $scope = $this->open();
+        $this->odoo->shapes['res.partner']['lang'] = ['type' => 'char', 'store' => true];
+        $this->odoo->put('res.partner', ['name' => 'Customer 7', 'ref' => 'REF-7', 'company_id' => 1, 'lang' => 'ar_001']);
+        $this->odoo->put('res.partner', ['name' => 'Customer 8', 'ref' => 'REF-8', 'company_id' => 1, 'lang' => 'en_US']);
+        $reasonOf = fn (string $id): ?string => app(WritesToOdoo::class)->perform($scope, $this->partnerWrite($id, proof: ['lang' => 'ar_001']))->reason;
+
+        $this->assertSame(['proof_not_named', 'found_something_else'], [$reasonOf('7'), $reasonOf('8')]);
+        $this->odoo->nextWrites = ['lost_after'];
+        $ours = $this->odoo->put('res.partner', ['name' => 'Old', 'company_id' => 1, 'lang' => 'ar_001']);
+        $lost = app(WritesToOdoo::class)->perform($scope, $this->partnerWrite(values: ['name' => 'New'], method: 'write', on: $ours, proof: ['lang' => 'ar_001']));
+        $this->assertSame([WriteResult::Unknown, 'proof_not_named'], [$lost->result, $lost->reason]);
     }
 
     public function test_an_approval_holds_for_what_was_shown_and_for_nothing_else(): void

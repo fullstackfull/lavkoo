@@ -204,7 +204,22 @@ class OdooInMemory
             '>=' => $own >= $value,
             '<' => $own < $value,
             '<=' => $own <= $value,
+            '=like' => is_string($own) && preg_match(self::patternOf($value), $own) === 1,
         };
+    }
+
+    /** `%` is anything, `_` one character, and a backslash before either means the character itself. */
+    private static function patternOf(string $like): string
+    {
+        preg_match_all('/\\\\(.)|(.)/su', $like, $signs, PREG_SET_ORDER);
+        $pattern = array_map(static fn (array $sign): string => match (true) {
+            $sign[1] !== '' => preg_quote($sign[1], '/'),
+            $sign[2] === '%' => '.*',
+            $sign[2] === '_' => '.',
+            default => preg_quote($sign[2], '/'),
+        }, $signs);
+
+        return '/^' . implode('', $pattern) . '$/su';
     }
 
     /** @return array{0: string, 1: string, 2: array<string, mixed>} */

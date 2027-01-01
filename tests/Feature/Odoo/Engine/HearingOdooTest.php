@@ -14,6 +14,7 @@ use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Engine\HearingRun;
+use App\Services\Odoo\Engine\Health;
 use App\Services\Odoo\Engine\PreviewRun;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -79,7 +80,7 @@ class HearingOdooTest extends OdooEngineTestCase
                 return ($this->take)($record);
             }
         });
-        $this->app->tag(['test.hearer'], HearingRun::HEARERS);
+        $this->onlyTagged(HearingRun::HEARERS, 'test.hearer');
         $this->travelTo('2027-07-10 08:00:00 UTC');
     }
 
@@ -96,6 +97,15 @@ class HearingOdooTest extends OdooEngineTestCase
         $this->odoo->now = $at;
 
         return $this->odoo->put('res.partner', ['name' => $name, 'company_id' => $company], $id);
+    }
+
+    private function hearerOf(string $model): HearsOdoo
+    {
+        $hearer = $this->createStub(HearsOdoo::class);
+        $hearer->method('domain')->willReturn(OdooDomain::Partners);
+        $hearer->method('model')->willReturn($model);
+
+        return $hearer;
     }
 
     private function hear(): array
@@ -243,6 +253,22 @@ class HearingOdooTest extends OdooEngineTestCase
         $this->assertSame([true, 5, ['needs_tying' => 3, 'created' => 2]], [$found['is_whole'], $found['read'], $found['results']]);
         $this->assertSame(['res.partner,2', 'res.partner,4'], $found['examples']['created']);
         $this->assertSame([0, 0, []], [DB::table('odoo_trail')->count(), OdooHeard::query()->count(), $this->taken]);
+    }
+
+    public function test_a_model_this_release_has_not_is_left_out_and_named_and_the_others_are_read(): void
+    {
+        $scope = $this->open();
+        $this->app->instance('test.absent', $this->hearerOf('res.partner.category'));
+        $this->onlyTagged(HearingRun::HEARERS, 'test.absent', 'test.hearer');
+        $this->partner('P1', '2027-07-10 07:00:00.1');
+
+        $found = app(PreviewRun::class)->run($scope, OdooDomain::Partners);
+        $this->assertSame([true, 1, ['res.partner.category']], [$found['is_whole'], $found['read'], $found['not_there']]);
+
+        $this->assertSame(['updated' => 1], $this->hear());
+        $absent = OdooCursor::query()->where('model', 'res.partner.category')->sole();
+        $this->assertSame([HearingRun::NOT_THERE, null], [$absent->reason, $absent->claimed_at]);
+        $this->assertSame(Health::WELL, app(Health::class)->of($scope)['partners']['state']);
     }
 
     public function test_an_incomplete_read_throws_and_never_ends_as_a_short_list(): void

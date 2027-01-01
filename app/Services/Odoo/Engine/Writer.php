@@ -29,10 +29,20 @@ class Writer implements WritesToOdoo
     public const FOR_A_PERSON = [
         'operation_not_declared', 'field_not_allowed', 'another_company', 'policy_leaves_nothing', 'target_not_in_company', 'found_more_than_one', 'found_something_else',
         'approval_refused', 'approval_overtaken', 'odoo_has_no_such_field', 'odoo_has_no_such_model', self::ASKS_BACK,
+        self::SAID_OTHERWISE, self::PROOF_NOT_NAMED,
     ];
 
     /** Odoo answered a method with a window to be filled in, which is not the thing done. */
     private const ASKS_BACK = 'odoo_asks_back';
+
+    /** The same step of the same version of a record, with other values than the ones that were written. */
+    private const SAID_OTHERWISE = 'same_version_other_values';
+
+    /** `is()` looked at a field that `mayFill()` does not name, which is never read, so the step could not know its own work again. */
+    private const PROOF_NOT_NAMED = 'proof_not_named';
+
+    /** Too heavy to be read only to find out what was not named. */
+    private const NOT_READ_FOR_PROOF = ['binary', 'html', 'one2many'];
 
     /** A request that has been under way for less is left to the process that sent it. */
     private const MINUTES_UNDER_WAY = 5;
@@ -54,7 +64,12 @@ class Writer implements WritesToOdoo
     public function perform(OdooScope $scope, OdooWrite $write): WriteAnswer
     {
         $row = $this->rowOf($scope, $write);
+        $said = self::digestOf($scope, $write, $write->values());
         if (in_array($row->state, [OdooWriteRow::DONE, OdooWriteRow::FOUND], true)) {
+            // A record is made once for good, whatever it is made of by now. A change that was written and is asked for with other values is another change, and has to say so.
+            if ($write->method() !== 'create' && $row->digest !== '' && $row->digest !== $said) {
+                return new WriteAnswer(WriteResult::HeldBack, reason: self::SAID_OTHERWISE);
+            }
             $ref = new RemoteRef($row->model, (int) $row->remote_id);
             // The process may have died between the write and the tie.
             if ($write->method() === 'create' && $this->links->remoteOf($scope, $write->of(), $ref->model) === null) {
@@ -70,7 +85,7 @@ class Writer implements WritesToOdoo
 
         try {
             $values = $this->allowedValues($scope, $write);
-            $found = $this->lookFor($scope, $write);
+            $found = $this->lookFor($scope, $write, shouldBeThere: $mayBeThere);
         } catch (OdooStoppedHere $stopped) {
             return $mayBeThere ? $this->stays($row, $stopped->reason) : $this->heldBack($row, $stopped->reason);
         }
@@ -81,13 +96,12 @@ class Writer implements WritesToOdoo
             return $this->stays($row, $row->reason ?? 'odoo_answer_was_lost');
         }
 
-        $digest = self::digestOf($scope, $write, $values);
-        $held = $this->approvals->stands($scope, $write, $digest);
+        $held = $this->approvals->stands($scope, $write, self::digestOf($scope, $write, $values));
         if ($held !== null) {
             return $this->heldBack($row, $held);
         }
 
-        return $this->send($scope, $write, $row, $values, $digest);
+        return $this->send($scope, $write, $row, $values, $said);
     }
 
     /**
@@ -133,7 +147,7 @@ class Writer implements WritesToOdoo
     }
 
     /** @throws OdooStoppedHere when it could not be looked for, or when what carries its mark is something else */
-    private function lookFor(OdooScope $scope, OdooWrite $write): ?RemoteRecord
+    private function lookFor(OdooScope $scope, OdooWrite $write, bool $shouldBeThere): ?RemoteRecord
     {
         $by = $write->wouldBeFoundBy();
         if ($by === []) {
@@ -147,6 +161,9 @@ class Writer implements WritesToOdoo
         if ($found === [] || $write->is($found[0])) {
             return $found[0] ?? null;
         }
+        if (($shouldBeThere || $write->method() === 'create') && $this->isItByMoreThanItNamed($scope, $write, $found[0]->ref)) {
+            throw new OdooStoppedHere(self::PROOF_NOT_NAMED);
+        }
         if ($write->method() === 'create') {
             throw new OdooStoppedHere('found_something_else');
         }
@@ -155,12 +172,24 @@ class Writer implements WritesToOdoo
         return null;
     }
 
+    private function isItByMoreThanItNamed(OdooScope $scope, OdooWrite $write, RemoteRef $ref): bool
+    {
+        try {
+            $kept = $this->reader->keptFieldsOf($scope, $write->model(), self::NOT_READ_FOR_PROOF);
+            $whole = $this->reader->one($scope, $ref, array_values(array_unique([...$this->fieldsToCompare($scope, $write), ...$kept])));
+        } catch (OdooStoppedHere) {
+            return false;
+        }
+
+        return $whole !== null && $write->is($whole);
+    }
+
     /** @param array<string, mixed> $values */
-    private function send(OdooScope $scope, OdooWrite $write, OdooWriteRow $row, array $values, string $digest): WriteAnswer
+    private function send(OdooScope $scope, OdooWrite $write, OdooWriteRow $row, array $values, string $said): WriteAnswer
     {
         $run = (string) Str::uuid();
         $isOurs = OdooWriteRow::query()->whereKey($row->id)->whereIn('state', [OdooWriteRow::WAITING, OdooWriteRow::NOT_DONE, OdooWriteRow::HELD])->update([
-            'state' => OdooWriteRow::SENDING, 'sent_by' => $run, 'sent_at' => now(), 'digest' => $digest, 'reason' => null, 'attempts' => $row->attempts + 1,
+            'state' => OdooWriteRow::SENDING, 'sent_by' => $run, 'sent_at' => now(), 'digest' => $said, 'reason' => null, 'attempts' => $row->attempts + 1,
         ]) === 1;
         if (!$isOurs) {
             return new WriteAnswer(WriteResult::HeldBack, reason: 'another_run_sends_it');
@@ -213,9 +242,10 @@ class Writer implements WritesToOdoo
     private function findAfter(OdooScope $scope, OdooWrite $write, OdooWriteRow $row, string $reason): WriteAnswer
     {
         try {
-            $found = $this->lookFor($scope, $write);
-        } catch (OdooStoppedHere) {
+            $found = $this->lookFor($scope, $write, shouldBeThere: true);
+        } catch (OdooStoppedHere $stopped) {
             $found = null;
+            $reason = $stopped->reason === self::PROOF_NOT_NAMED ? $stopped->reason : $reason;
         }
 
         return $found !== null ? $this->isThere($scope, $write, $row, $found, OdooWriteRow::FOUND) : $this->stays($row, $reason);
@@ -225,7 +255,7 @@ class Writer implements WritesToOdoo
     private function afterAnAction(OdooScope $scope, OdooWrite $write, OdooWriteRow $row): WriteAnswer
     {
         try {
-            $found = $this->lookFor($scope, $write);
+            $found = $this->lookFor($scope, $write, shouldBeThere: true);
         } catch (OdooStoppedHere $stopped) {
             return $this->stays($row, $stopped->reason);
         }
@@ -236,7 +266,10 @@ class Writer implements WritesToOdoo
     private function isThere(OdooScope $scope, OdooWrite $write, OdooWriteRow $row, RemoteRecord $found, string $state): WriteAnswer
     {
         // First of all that it is there. Whatever goes wrong afterwards, it is not sent again.
-        OdooWriteRow::query()->whereKey($row->id)->whereNotIn('state', [OdooWriteRow::DONE, OdooWriteRow::FOUND])->update(['state' => $state, 'remote_id' => $found->ref->id, 'reason' => null, 'answered_at' => now()]);
+        OdooWriteRow::query()->whereKey($row->id)->whereNotIn('state', [OdooWriteRow::DONE, OdooWriteRow::FOUND])->update([
+            'state' => $state, 'remote_id' => $found->ref->id, 'reason' => null, 'answered_at' => now(),
+            'digest' => self::digestOf($scope, $write, $write->values()),
+        ]);
         $this->agree($scope, $write, $found->ref);
 
         return new WriteAnswer($state === OdooWriteRow::DONE ? WriteResult::Done : WriteResult::FoundThere, $found->ref);

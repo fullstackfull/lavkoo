@@ -87,7 +87,7 @@ class TheWordOfAPersonTest extends OdooEngineTestCase
                 return app(LinkBook::class)->localOf($scope, $record->ref, 'customer') === null ? InboundResult::NeedsTying : InboundResult::Updated;
             }
         });
-        $this->app->tag(['test.hearer'], HearingRun::HEARERS);
+        $this->onlyTagged(HearingRun::HEARERS, 'test.hearer');
         $this->app->instance('test.ties', new class implements ProposesTies {
             public function domain(): OdooDomain
             {
@@ -114,7 +114,7 @@ class TheWordOfAPersonTest extends OdooEngineTestCase
                 return $localId !== '99';
             }
         });
-        $this->app->tag(['test.ties'], Ties::TAG);
+        $this->onlyTagged(Ties::TAG, 'test.ties');
     }
 
     /** @return array<string, array{0: CapabilityState, 1: string|null}> */

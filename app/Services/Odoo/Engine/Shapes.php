@@ -9,7 +9,7 @@ use App\Services\Accounting\Odoo\OdooClient;
 /** Which models and fields a server has, as it says itself. Kept for a day: a module that was put in or taken out is seen by then, or at once when a person looks again. */
 class Shapes
 {
-    private const ATTRIBUTES = ['type', 'relation', 'required', 'readonly', 'string'];
+    private const ATTRIBUTES = ['type', 'relation', 'required', 'readonly', 'string', 'store'];
 
     private const HOURS_KEPT = 24;
 

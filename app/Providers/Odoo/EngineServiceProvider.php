@@ -11,6 +11,7 @@ use App\Services\Odoo\Contracts\ShopOutbox;
 use App\Services\Odoo\Contracts\WeighsChanges;
 use App\Services\Odoo\Contracts\WritesToOdoo;
 use App\Services\Odoo\Engine\ChangesOfBoth;
+use App\Services\Odoo\Engine\EngineMoney;
 use App\Services\Odoo\Engine\Links;
 use App\Services\Odoo\Engine\Outbox;
 use App\Services\Odoo\Engine\Policies;
@@ -39,6 +40,11 @@ class EngineServiceProvider extends ServiceProvider
 
     /** @var list<class-string> */
     public array $singletons = [WorkAtHand::class];
+
+    public function register(): void
+    {
+        $this->app->tag([EngineMoney::class], 'odoo.financial_events');
+    }
 
     public function boot(): void
     {

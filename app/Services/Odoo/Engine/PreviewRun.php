@@ -19,16 +19,21 @@ class PreviewRun
     }
 
     /**
-     * @return array{is_whole: bool, read: int, results: array<string, int>, examples: array<string, list<string>>} examples as `model,id`
+     * @return array{is_whole: bool, read: int, results: array<string, int>, examples: array<string, list<string>>, not_there: list<string>} examples as `model,id`; the models
+     *     that this release of Odoo has not, of which therefore nothing was looked at
      * @throws OdooStoppedHere
      */
     public function run(OdooScope $scope, OdooDomain $domain, int $seconds = 50): array
     {
         $until = now()->addSeconds($seconds);
-        $found = ['is_whole' => true, 'read' => 0, 'results' => [], 'examples' => []];
+        $found = ['is_whole' => true, 'read' => 0, 'results' => [], 'examples' => [], 'not_there' => []];
         foreach ($this->container->tagged(HearingRun::HEARERS) as $hearer) {
             /** @var HearsOdoo $hearer */
             if ($hearer->domain() !== $domain) {
+                continue;
+            }
+            if (!$this->reader->has($scope, $hearer->model())) {
+                $found['not_there'] = array_values(array_unique([...$found['not_there'], $hearer->model()]));
                 continue;
             }
             foreach ($this->reader->all($scope, $hearer->model(), $hearer->where($scope), $hearer->fields($scope)) as $record) {

@@ -66,15 +66,15 @@ abstract class OdooEngineTestCase extends TestCase
         });
     }
 
-    /** @param array<string, mixed> $values */
-    protected function partnerWrite(string $id = '7', array $values = [], string $version = '', string $method = 'create', ?int $on = null, ?string $approval = null, ?string $name = null): OdooWrite
+    /** @param array<string, mixed> $values @param array<string, mixed> $proof what else `is()` looks at */
+    protected function partnerWrite(string $id = '7', array $values = [], string $version = '', string $method = 'create', ?int $on = null, ?string $approval = null, ?string $name = null, array $proof = []): OdooWrite
     {
         $values += $method === 'create' ? ['name' => 'Customer ' . $id, 'ref' => 'REF-' . $id, 'company_id' => 1] : [];
 
-        return new class ($id, $values, $version, $method, $on, $approval, $name) implements OdooWrite {
+        return new class ($id, $values, $version, $method, $on, $approval, $name, $proof) implements OdooWrite {
             public function __construct(
                 private readonly string $id, private readonly array $values, private readonly string $version, private readonly string $method,
-                private readonly ?int $on, private readonly ?string $approval, private readonly ?string $name,
+                private readonly ?int $on, private readonly ?string $approval, private readonly ?string $name, private readonly array $proof,
             ) {
             }
 
@@ -125,7 +125,7 @@ abstract class OdooEngineTestCase extends TestCase
 
             public function is(RemoteRecord $found): bool
             {
-                foreach ($this->method === 'create' ? ['name' => $this->values['name']] : ($this->method === 'write' ? $this->values : ['email' => 'confirmed']) as $field => $value) {
+                foreach ($this->proof + ($this->method === 'create' ? ['name' => $this->values['name']] : ($this->method === 'write' ? $this->values : ['email' => 'confirmed'])) as $field => $value) {
                     if (($found->values[$field] ?? null) !== $value) {
                         return false;
                     }

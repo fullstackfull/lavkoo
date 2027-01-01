@@ -108,7 +108,7 @@ class TheCentreTest extends AdminPagesTestCase
                 return InboundResult::NeedsTying;
             }
         });
-        $this->app->tag(['test.hearer'], HearingRun::HEARERS);
+        $this->onlyTagged(HearingRun::HEARERS, 'test.hearer');
         $this->app->instance('test.ties', new class implements ProposesTies {
             public function domain(): OdooDomain
             {
@@ -138,7 +138,7 @@ class TheCentreTest extends AdminPagesTestCase
                 return true;
             }
         });
-        $this->app->tag(['test.ties'], Ties::TAG);
+        $this->onlyTagged(Ties::TAG, 'test.ties');
     }
 
     public function test_every_page_opens_before_anything_is_set_up_and_calls_nobody(): void
@@ -189,6 +189,9 @@ class TheCentreTest extends AdminPagesTestCase
         $this->get($this->to('streams.show', $row->id))->assertOk()
             ->assertSeeInOrder([translate('odoo_what_a_first_reading_would_do'), translate('odoo_would_be_made'), '1', translate('odoo_i_saw_it_begin')])->assertSee(translate('odoo_would_be_refused'));
         $this->assertSame(0, OdooHeard::query()->count(), 'a preview takes nothing in');
+        $policy = OdooPolicy::query()->sole();
+        $policy->update(['preview' => ['not_there' => ['product.packaging']] + $policy->preview]);
+        $this->get($this->to('streams.show', $row->id))->assertOk()->assertSeeInOrder([translate('odoo_this_release_has_not'), 'product.packaging']);
         $this->press('streams.accept', [$row->id, 'partners']);
         $this->assertNotNull(OdooPolicy::query()->sole()->previewed_at);
 

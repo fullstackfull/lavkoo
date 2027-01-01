@@ -107,5 +107,111 @@
         "old look": 0,
         "state": "composed",
         "composed": "Five trays on the stage, the chosen one lit, and its leaves below with the two answers each of them may be given"
+    },
+    "resources/views/admin-views/odoo/expenses/contracts.blade.php": {
+        "name": "Contracts",
+        "kind": "page",
+        "windows": [
+            "k-exp-contract"
+        ],
+        "forms": [
+            "admin.odoo.expenses.contracts.store",
+            "admin.odoo.expenses.contracts.turn"
+        ],
+        "fields": 13,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each contract is a line led by the day its next draft is written, large; the amount with its rhythm stands opposite, and a paused one fades. The form opens beside the list."
+    },
+    "resources/views/admin-views/odoo/expenses/form.blade.php": {
+        "name": "Form",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.expenses.update"
+        ],
+        "fields": 34,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The paper stands beside the fields while they are typed; the total and the division add up in view, and what is rarely needed waits folded."
+    },
+    "resources/views/admin-views/odoo/expenses/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "windows": [
+            "k-exp-file"
+        ],
+        "forms": [
+            "admin.odoo.expenses.import",
+            "admin.odoo.expenses.index"
+        ],
+        "tables": 1,
+        "fields": 5,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The month is told first as one sum with what is still open, waiting and borne by nobody; then what waits for a hand; then the list as a table on a computer and as papers on a phone."
+    },
+    "resources/views/admin-views/odoo/expenses/quick.blade.php": {
+        "name": "Quick",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.expenses.store"
+        ],
+        "fields": 8,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One picture of the paper and five fields, made for a thumb, with the button always in reach."
+    },
+    "resources/views/admin-views/odoo/expenses/report.blade.php": {
+        "name": "Report",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the month cost by kind and by bearer as one strip, each plan against what was spent, and how the cost that nobody bears moves the margin."
+    },
+    "resources/views/admin-views/odoo/expenses/settings.blade.php": {
+        "name": "Settings",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.expenses.settings.budgets.save",
+            "admin.odoo.expenses.settings.rules.add",
+            "admin.odoo.expenses.settings.rules.drop",
+            "admin.odoo.expenses.settings.save"
+        ],
+        "fields": 12,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One switch for each ability with the sentence of what it opens, then the roles, the rules of approval and the budgets."
+    },
+    "resources/views/admin-views/odoo/expenses/show.blade.php": {
+        "name": "Show",
+        "kind": "page",
+        "windows": [
+            "k-exp-between-{{ $share->id }}",
+            "k-exp-tie"
+        ],
+        "forms": [
+            "admin.odoo.expenses.cancel",
+            "admin.odoo.expenses.decide",
+            "admin.odoo.expenses.likeness",
+            "admin.odoo.expenses.papers.add",
+            "admin.odoo.expenses.pay",
+            "admin.odoo.expenses.post",
+            "admin.odoo.expenses.send",
+            "admin.odoo.expenses.shares.paper",
+            "admin.odoo.expenses.submit",
+            "admin.odoo.expenses.tie"
+        ],
+        "fields": 9,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three columns: the paper itself, the receipt with who bears it, and the states with the payments and what happened. Two papers that look alike stand side by side to be compared."
     }
 }
