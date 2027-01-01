@@ -2484,6 +2484,9 @@ POST vendor/wholesale/{group}/sheet | vendor.wholesale.import
 - `scripts/ci/leak-guard-allow.json`: the sixteen false alarms, with their lines, in `docs/commerce/directory-proposed-lines.md`.
 - The menu of the accounting: the line of the tax file in `docs/odoo/taxes.md`, and the link to the documents in `docs/odoo/documents.md`.
 - The two apps (`storefront_cache_inventory_test.dart`, `customer_v1_answer_shapes_test.dart`, `seller_v3_answer_shapes_test.dart`): in `docs/commerce/address.md`.
+- The last two pages of shipping (a parcel booked at the company, and who brings a return back): at the end of `docs/commerce/logistics-pages.md`.
+- JuvLab's app: `assets/language/fr.json` and `it.json`, line `present_password`, `credential-literal`. It is the name of a field in French and Italian. The same line stood on its
+  `main` before; the file was put into the order of the English one, so the scan reads it as new.
 
 ## C. Not a line but a choice
 
