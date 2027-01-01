@@ -4,6 +4,7 @@ namespace App\Services\Fulfillment\Decision\Accounts;
 
 use App\Models\CarrierParcel;
 use App\Models\DirectParcel;
+use App\Models\EntrustedParcel;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\AccountThatSupplies;
 use App\Services\Fulfillment\Contracts\NamesTheServiceOfItsGoods;
@@ -15,6 +16,7 @@ use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderRegistry;
 use App\Services\Fulfillment\ProviderStorefrontCountry;
 use App\Services\Fulfillment\Providers\Direct\DirectSchema;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedSchema;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderRouteSupport;
 
@@ -146,6 +148,11 @@ final readonly class RoadsOfAccounts
         $direct = DirectSchema::ready() ? DirectParcel::where('provider_fulfillment_id', $shipment->id)->first(['origin_country', 'service']) : null;
         if ($direct !== null) {
             return [$direct->origin_country, $direct->service];
+        }
+
+        $entrusted = EntrustedSchema::ready() ? EntrustedParcel::ofShipment((int) $shipment->id) : null;
+        if ($entrusted !== null) {
+            return [null, $entrusted->service->value];
         }
 
         return [null, CarrierParcelSchema::ready() ? (CarrierParcel::where('provider_fulfillment_id', $shipment->id)->value('service') ?: null) : null];
