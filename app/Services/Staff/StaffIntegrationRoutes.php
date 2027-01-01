@@ -278,6 +278,7 @@ final class StaffIntegrationRoutes
         WarehousesController::class => [
             'show' => ['unavailable'],
             'choose' => ['unavailable'],
+            'share' => ['unavailable'],
         ],
         RulesController::class => [
             'index' => ['unavailable'],

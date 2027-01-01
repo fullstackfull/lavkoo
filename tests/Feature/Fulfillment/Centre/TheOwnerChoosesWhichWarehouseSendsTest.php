@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Fulfillment\Centre;
 
+use App\Enums\Fulfillment\DeliveryShare;
 use App\Enums\Fulfillment\WarehouseChoice;
 use App\Models\Warehouse;
 use App\Services\Fulfillment\Centre\LogisticsRight;
+use App\Services\Fulfillment\Decision\Prices\DeliveryOfSeveralParcels;
 use App\Services\Fulfillment\Decision\Warehouses\ChoiceOfAWarehouse;
 use App\Services\Settings\TablesOfTheShop;
 use Illuminate\Support\Facades\Schema;
@@ -47,6 +49,15 @@ class TheOwnerChoosesWhichWarehouseSendsTest extends WhoShipsTestCase
 
         $this->assertSame(WarehouseChoice::NotDecided, app(ChoiceOfAWarehouse::class)->of('SA')['choice']);
         $this->get(str_replace('market=SA', 'market=XX', $this->page()))->assertNotFound();
+    }
+
+    public function test_how_one_delivery_price_is_shared_is_chosen_for_this_market_alone(): void
+    {
+        $this->post(route('admin.fulfillment-providers.who-ships.warehouses.share', 'SA'), ['share' => 'by_weight'])->assertRedirect();
+        $this->assertMatchesRegularExpression('/value="by_weight"\s+checked/', $this->get($this->page())->assertOk()->getContent());
+        $this->post(route('admin.fulfillment-providers.who-ships.warehouses.share', 'SA'), ['share' => 'anything'])->assertSessionHasErrors('share');
+
+        $this->assertSame([DeliveryShare::ByWeight, DeliveryShare::NotDecided], [app(DeliveryOfSeveralParcels::class)->of('SA'), app(DeliveryOfSeveralParcels::class)->of('EG')]);
     }
 
     public function test_who_may_not_put_rules_into_force_only_reads_it(): void

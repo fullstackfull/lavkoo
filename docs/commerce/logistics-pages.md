@@ -26,7 +26,7 @@ All under `/admin/fulfillment-providers/who-ships`, in the area sheet `dispatch`
 | The rules | Who ships for whom, in which order, and since when? |
 | One rule | The editor: several choices and exceptions, the summary in words before it is saved, the effect on a safe sample, the versions and the way back. |
 | Try an order | Who would ship this, who would not, and why? No call outside. |
-| Which warehouse sends | Where several warehouses hold the same goods, which one sends them in this market? |
+| Order from several places | Which warehouse sends in this market, and how is the one delivery price shared? |
 | The report by company | What did each company cost, deliver, lose and still owe, within one market, period and service? |
 | What it keeps (Bosta, Flextock) | What did the company tell us: places, matches, stock, and the visits of its courier? |
 | Its files (Mylerz) | Which file goes out, which came back, and what would it do? |
@@ -91,7 +91,7 @@ What stood before keeps its own rule (`3rd_party_setup`) until the owner turns o
 | Aramex: its courier is asked for, looked for and called off; a price that went up waits there for a person | built |
 | «جرّب طلباً» for a return or an exchange, with the company that delivered it | built, over DECISION |
 | English and Arabic with long names, wide and phone: nothing is cut on the fifteen pages | looked at |
-| Which warehouse sends, for each market; the reason is read on the page of the order | built, over DECISION |
+| Order from several places, for each market: which warehouse sends, and how one delivery price is shared among the parcels; the reason of the warehouse is read on the page of the order | built, over DECISION |
 | Prices: the contract of an account, how a price is made in «جرّب طلباً», the three prices of each parcel of an order | built, over DECISION. Costs are read with `operational_costs` only, here and in the report |
 | The return of one parcel given to a company by hand (`WhoBringsItBack::choose()`) | **waits**: no part asks that service yet when goods come back, so a choice would be kept and never used |
 | Storage fees without a parcel, a choice for each account | **next**: waits for RUNNING |

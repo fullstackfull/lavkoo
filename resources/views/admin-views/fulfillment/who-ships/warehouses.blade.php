@@ -1,8 +1,9 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('which_warehouse_sends'))
+@section('title', translate('order_from_several_places'))
 
 @php
+    use App\Enums\Fulfillment\DeliveryShare;
     use App\Enums\Fulfillment\WarehouseChoice;
     use App\Services\Fulfillment\Centre\LogisticsRight;
     use App\Services\Fulfillment\Centre\LogisticsRights;
@@ -17,7 +18,7 @@
 @section('content')
     <x-k.area name="dispatch" />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('which_warehouse_sends')" :subtitle="translate('when_several_warehouses_hold_the_same_goods')" :back="route('admin.fulfillment-providers.who-ships.rules')" :back-label="translate('rules_of_shipping')" />
+        <x-k.page-header :title="translate('order_from_several_places')" :subtitle="translate('order_from_several_places_subtitle')" :back="route('admin.fulfillment-providers.who-ships.rules')" :back-label="translate('rules_of_shipping')" />
 
         <section class="k-pane k-night k-stage k-depots">
             <h2>{{ ProductCountry::label(country: $market) }}</h2>
@@ -45,6 +46,17 @@
                 </div>
                 <p class="k-note">{{ translate('orders_keep_the_warehouse_they_were_given') }}</p>
                 @if ($mayChoose)<x-k.step-up id="k-depots-sure" action="integration_switch" /><x-k.button variant="primary" type="submit">{{ translate('save') }}</x-k.button>@endif
+            </fieldset>
+        </form>
+
+        <form method="POST" action="{{ route('admin.fulfillment-providers.who-ships.warehouses.share', $market) }}" class="k-pane k-depots__choice">@csrf
+            <fieldset @disabled(!$mayChoose)>
+                <legend>{{ translate('how_one_delivery_price_is_shared') }}</legend>
+                <p class="k-note">{{ translate('how_one_delivery_price_is_shared_help') }}</p>
+                @foreach (DeliveryShare::cases() as $way)
+                    <label class="k-depots__one"><input class="form-check-input" type="radio" name="share" value="{{ $way->value }}" @checked(old('share', $share->value) === $way->value)><span><b>{{ translate($way->labelKey()) }}</b><small>{{ translate($way->labelKey() . '_help') }}</small></span></label>
+                @endforeach
+                @if ($mayChoose)<x-k.step-up id="k-share-sure" action="integration_switch" /><x-k.button variant="primary" type="submit">{{ translate('save') }}</x-k.button>@endif
             </fieldset>
         </form>
     </div>

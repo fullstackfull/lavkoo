@@ -2357,8 +2357,8 @@
         "type": "page"
     },
     {
-        "page_title": "which_warehouse_sends",
-        "page_title_value": "which_warehouse_sends",
+        "page_title": "order_from_several_places",
+        "page_title_value": "order_from_several_places",
         "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL3doby1zaGlwcy93YXJlaG91c2Vz",
         "uri": "admin/fulfillment-providers/who-ships/warehouses",
         "uri_count": 4,
