@@ -156,12 +156,12 @@ Pages below `help.flextock.com/external-integration/`, without a version.
 
 ## Files of others that were changed
 
-`OtoOrderGuard` (an order a company here holds is refused, as the other way round), `OtoMoney` (a hook, so that its rule about replacements does not read our parcels), `ExternalOperations` (the word `document`), `ProviderHttp` (the content of a label is not logged), `SecretRedactor` (`access`, `refresh`), `ProviderConfig::seenWith`, `FulfillmentQueue`, `FulfillmentPollCommand`, `FulfillmentServiceProvider`, the routes of the messages.
+`PersonalDataScrub` (the note to the courier is emptied in a copy), `OtoOrderGuard` (an order a company here holds is refused, as the other way round), `OtoMoney` (a hook, so that its rule about replacements does not read our parcels), `ExternalOperations` (the word `document`), `ProviderHttp` (the content of a label is not logged), `SecretRedactor` (`access`, `refresh`), `ProviderConfig::seenWith`, `FulfillmentQueue`, `FulfillmentPollCommand`, `FulfillmentServiceProvider`, the routes of the messages.
 
 ## Lines proposed for lists kept by hand
 
 Left red on purpose; whoever keeps the lists decides.
 
 - `docs/gcc/table-ownership.json`: `direct_parcels`, `direct_parcel_units`, `direct_errands`, `direct_errand_units`, `direct_goods`, `direct_stock`, `direct_places`, `direct_notices`, `direct_pickups`, `direct_money_lines` → Fulfillment.
-- `EveryPersonalColumnOfACopyIsAnsweredForTest`: `direct_parcels.place_fields` stays in a copy. It holds the company's numbers and names of a city and a district, and neither street, name nor telephone.
+- `PersonalColumns`, the reasons of `EveryPersonalColumnOfACopyIsAnsweredForTest`: `direct_parcels.place_identity`, `direct_parcels.place_fields`, `direct_places.identity`, `direct_places.parent_identity` and `direct_errands.reason` stay in a copy. They are the company's own numbers and names of a city or district, and its word for why goods come back; none holds a street, name or telephone. `direct_parcels.courier_note` is emptied in `PersonalDataScrub`.
 - `NoTestReachesALiveProviderTest::PROVIDER_ENDPOINTS`: `app.bosta.co`, `api-fulfillment.bosta.co`, `api.flextock.com`. The application dials them, and the tests fake them.
