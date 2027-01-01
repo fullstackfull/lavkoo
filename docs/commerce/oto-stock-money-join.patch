@@ -206,7 +206,7 @@ index 00000000..d72d8c04
 +        app(GoodsOfACarrier::class)->match('oto', $key, by: 1);
 +        $desk = app(CarrierDesks::class)->of('oto', $key);
 +        app(CarrierDesks::class)->learnWarehouseSystem($desk, hasOne: true);
-+        $place = app(StockPlaces::class)->save('oto', $key, ['code' => 'RUH', 'name' => 'Riyadh', 'pattern' => PatternOfAPlace::WarehouseSystem->value], by: 1);
++        $place = app(StockPlaces::class)->save('oto', $key, ['place_code' => 'RUH', 'name' => 'Riyadh', 'pattern' => PatternOfAPlace::WarehouseSystem->value], by: 1);
 +        $this->assertSame(1, app(StockInPlaces::class)->read($place)['read']);
 +
 +        // Their switch for writing stock is shut: nothing left, and the change may be told again.

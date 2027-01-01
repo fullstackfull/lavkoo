@@ -39,7 +39,7 @@ return new class extends Migration
                 $table->id();
                 $table->string('provider', 32);
                 $table->string('account_key', 20)->default('');
-                $table->string('code', 100);
+                $table->string('place_code', 100);
                 $table->string('name', 160);
                 $table->string('pattern', 32);
                 $table->string('owner', 16)->nullable();
@@ -55,7 +55,7 @@ return new class extends Migration
                 $table->boolean('is_active')->default(true);
                 $table->unsignedBigInteger('updated_by')->nullable();
                 $table->timestamps();
-                $table->unique(['provider', 'account_key', 'code'], 'carrier_places_code_unique');
+                $table->unique(['provider', 'account_key', 'place_code'], 'carrier_places_code_unique');
             });
         }
 

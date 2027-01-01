@@ -68,7 +68,7 @@
                                     @php
                                         ['is' => $is, 'owner' => $owner] = $standing[$good->id];
                                         $told = $readings[$good->sku] ?? collect();
-                                        $there = $told->firstWhere('place_code', $place->code);
+                                        $there = $told->firstWhere('place_code', $place->place_code);
                                         $nowhere = $told->firstWhere('place_code', '');
                                     @endphp
                                     <tr>

@@ -19,8 +19,8 @@
                 <form method="POST" action="{{ $here->url('places.save') }}" class="k-sheet">
                     @csrf
                     <div class="k-fields">
-                        <x-k.field :label="translate('code_the_carrier_knows_it_by')" for="k-place-code" :error="$errors->first('code')" required>
-                            <input class="form-control" id="k-place-code" name="code" maxlength="100" dir="ltr" value="{{ old('code') }}" required>
+                        <x-k.field :label="translate('code_the_carrier_knows_it_by')" for="k-place-code" :error="$errors->first('place_code')" required>
+                            <input class="form-control" id="k-place-code" name="place_code" maxlength="100" dir="ltr" value="{{ old('place_code') }}" required>
                         </x-k.field>
                         <x-k.field :label="translate('name')" for="k-place-name" :error="$errors->first('name')" required>
                             <input class="form-control" id="k-place-name" name="name" maxlength="160" value="{{ old('name') }}" required>
@@ -77,7 +77,7 @@
                         <tbody>
                             @foreach ($places as $place)
                                 <tr>
-                                    <td class="k-cell--grows"><b><bdi>{{ $place->name }}</bdi></b> <bdi class="k-note k-num" dir="ltr">{{ $place->code }}</bdi>@if (!$place->is_active) <x-k.badge>{{ translate('not_in_use') }}</x-k.badge>@endif</td>
+                                    <td class="k-cell--grows"><b><bdi>{{ $place->name }}</bdi></b> <bdi class="k-note k-num" dir="ltr">{{ $place->place_code }}</bdi>@if (!$place->is_active) <x-k.badge>{{ translate('not_in_use') }}</x-k.badge>@endif</td>
                                     <td>{{ translate($place->pattern->labelKey()) }}</td>
                                     <td>{{ translate($place->pattern->mayHoldTheGoods() ? ($place->owner ?? $desk->owner)->labelKey() : 'the_carrier_holds_nothing_here') }}</td>
                                     <td>

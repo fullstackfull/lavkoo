@@ -56,7 +56,7 @@ class CarrierPlacesController extends CarrierDeskController
     {
         $here = DeskOfThePage::in($request);
         $said = $request->validate([
-            'code' => ['required', 'string', 'max:100'], 'name' => ['required', 'string', 'max:160'], 'pattern' => ['required', Rule::enum(PatternOfAPlace::class)],
+            'place_code' => ['required', 'string', 'max:100'], 'name' => ['required', 'string', 'max:160'], 'pattern' => ['required', Rule::enum(PatternOfAPlace::class)],
             'owner' => ['nullable', Rule::enum(OwnerOfTheCount::class)], 'warehouse_id' => ['nullable', 'integer', 'min:1'], 'is_active' => ['boolean'],
             'contract_with' => ['nullable', 'string', 'max:160'], 'contract_number' => ['nullable', 'string', 'max:100'],
             'contract_from' => ['nullable', 'date_format:Y-m-d'], 'contract_until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:contract_from'],

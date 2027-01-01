@@ -58,13 +58,13 @@ class StockInPlaces
         foreach ($this->matched($place)->chunk(self::AT_A_TIME) as $goods) {
             $askedAt = now();
             try {
-                $rows = $this->desks->goods($place->provider)->stockIn($account, $place->code, $goods->pluck('sku')->values()->all());
+                $rows = $this->desks->goods($place->provider)->stockIn($account, $place->place_code, $goods->pluck('sku')->values()->all());
             } catch (DeskDidNotAnswer $silence) {
                 $silence->hasNoRight && $this->desks->learnWarehouseSystem($desk, hasOne: false);
                 throw $silence;
             }
             $desk->has_a_warehouse_system === true || $this->desks->learnWarehouseSystem($desk, hasOne: true);
-            $told = collect($rows)->filter(static fn (array $row): bool => $row['place'] === $place->code)->groupBy('sku');
+            $told = collect($rows)->filter(static fn (array $row): bool => $row['place'] === $place->place_code)->groupBy('sku');
             foreach ($rows as $row) {
                 if ($row['place'] === null) {
                     $this->keep($place, placeCode: '', scope: CarrierStockReading::PLACE, row: $row, askedAt: $askedAt);
@@ -79,7 +79,7 @@ class StockInPlaces
                     $counts['not_named']++;
                     continue;
                 }
-                if ($this->keep($place, placeCode: $place->code, scope: CarrierStockReading::PLACE, row: $of->first(), askedAt: $askedAt)) {
+                if ($this->keep($place, placeCode: $place->place_code, scope: CarrierStockReading::PLACE, row: $of->first(), askedAt: $askedAt)) {
                     $this->settleWhatWasTold($place, $good, $of->first()['on_hand'], $askedAt);
                     // Where the shop's own count is the true one, what the company holds is only compared with it.
                     if ($this->places->ownerOf($place, $good->product_id, $good->variant_key) === OwnerOfTheCount::Carrier) {

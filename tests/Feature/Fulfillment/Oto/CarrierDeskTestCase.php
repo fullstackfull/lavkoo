@@ -82,7 +82,7 @@ abstract class CarrierDeskTestCase extends AdminPagesTestCase
     {
         $pattern === PatternOfAPlace::WarehouseSystem && $this->itHasAWarehouse($accountKey);
 
-        return app(StockPlaces::class)->save(self::OTO, $accountKey, $with + ['code' => $code, 'name' => 'Place ' . $code, 'pattern' => $pattern->value], by: 1);
+        return app(StockPlaces::class)->save(self::OTO, $accountKey, $with + ['place_code' => $code, 'name' => 'Place ' . $code, 'pattern' => $pattern->value], by: 1);
     }
 
     protected function product(int $id, array $with = []): int

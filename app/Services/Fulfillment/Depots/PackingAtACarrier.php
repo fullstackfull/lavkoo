@@ -19,7 +19,7 @@ class PackingAtACarrier
     {
         $this->desks->mustBeOn($place->provider, $place->account_key, 'packs');
 
-        return $this->desks->goods($place->provider)->ordersToPack($this->desks->account($place->provider, $place->account_key), $place->code);
+        return $this->desks->goods($place->provider)->ordersToPack($this->desks->account($place->provider, $place->account_key), $place->place_code);
     }
 
     /** Only an order the company has just named in this very place. */
@@ -45,6 +45,6 @@ class PackingAtACarrier
         $this->desks->mustBeOn($provider, $accountKey, 'offers_pickup');
         $told = array_column($this->desks->goods($provider)->branchesWith($this->desks->account($provider, $accountKey), $city, $lines), 'code');
 
-        return CarrierPlace::query()->ofAccount($provider, $accountKey)->where('pattern', PatternOfAPlace::PickUpInABranch)->where('is_active', true)->whereIn('code', $told)->orderBy('name')->get();
+        return CarrierPlace::query()->ofAccount($provider, $accountKey)->where('pattern', PatternOfAPlace::PickUpInABranch)->where('is_active', true)->whereIn('place_code', $told)->orderBy('name')->get();
     }
 }

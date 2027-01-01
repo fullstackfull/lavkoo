@@ -60,7 +60,7 @@ class CarrierStockController extends CarrierDeskController
                 'owner' => $this->places->ownerOf($place, $good->product_id, $good->variant_key),
             ]])->all(),
             'readings' => $place === null ? collect() : CarrierStockReading::query()->ofAccount($here->provider(), $here->accountKey())->where('scope', CarrierStockReading::PLACE)
-                ->whereIn('place_code', [$place->code, ''])->whereIn('sku', $goods->pluck('sku'))->get()->groupBy('sku'),
+                ->whereIn('place_code', [$place->place_code, ''])->whereIn('sku', $goods->pluck('sku'))->get()->groupBy('sku'),
             'names' => DB::table('products')->whereIn('id', $goods->pluck('product_id')->unique())->pluck('name', 'id'),
             'unknown' => $place === null ? collect() : CarrierStockWrite::query()->where('carrier_place_id', $place->id)->where('state', StateOfAnAsk::Unknown)->latest('id')->get(),
             'sendings' => $place === null ? collect() : CarrierGoodsSent::query()->where('carrier_place_id', $place->id)->whereNull('closed_at')->with('lines')->latest('id')->limit(self::A_PAGE)->get(),

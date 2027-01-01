@@ -54,7 +54,7 @@ class TheStockOfAPlaceIsCountedOnceTest extends CarrierDeskTestCase
 
     public function test_a_warehouse_of_the_companys_system_needs_the_companys_own_word(): void
     {
-        $this->assertRefused(fn () => app(StockPlaces::class)->save(self::OTO, '', ['code' => 'W', 'name' => 'W', 'pattern' => 'warehouse_system'], by: 1));
+        $this->assertRefused(fn () => app(StockPlaces::class)->save(self::OTO, '', ['place_code' => 'W', 'name' => 'W', 'pattern' => 'warehouse_system'], by: 1));
     }
 
     public function test_a_contracted_warehouse_is_told_nothing_until_its_contract_is_proved(): void
