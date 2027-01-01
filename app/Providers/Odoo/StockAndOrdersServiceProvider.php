@@ -6,8 +6,14 @@ use App\Events\OrderChangedStatus;
 use App\Models\Order;
 use App\Models\OrderEditHistory;
 use App\Models\OrderStatusHistory;
+use App\Models\ReturnShipment;
+use App\Services\Odoo\StockAndOrders\Fulfilment\DeliveriesFromOdoo;
+use App\Services\Odoo\StockAndOrders\Fulfilment\TellsDeliveries;
 use App\Services\Odoo\StockAndOrders\Orders\RecordsSales;
 use App\Services\Odoo\StockAndOrders\Orders\TellsSales;
+use App\Services\Odoo\StockAndOrders\Returns\RecordsReturns;
+use App\Services\Odoo\StockAndOrders\Returns\ReturnsFromOdoo;
+use App\Services\Odoo\StockAndOrders\Returns\TellsReturns;
 use App\Services\Odoo\StockAndOrders\Stock\MovesFromOdoo;
 use App\Services\Odoo\StockAndOrders\Stock\QuantsFromOdoo;
 use App\Services\Odoo\StockAndOrders\Stock\StockPlaces;
@@ -23,8 +29,8 @@ class StockAndOrdersServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(StockPlaces::class);
-        $this->app->tag([QuantsFromOdoo::class, MovesFromOdoo::class], 'odoo.hears');
-        $this->app->tag([TellsSales::class], 'odoo.tells');
+        $this->app->tag([QuantsFromOdoo::class, MovesFromOdoo::class, DeliveriesFromOdoo::class, ReturnsFromOdoo::class], 'odoo.hears');
+        $this->app->tag([TellsSales::class, TellsDeliveries::class, TellsReturns::class], 'odoo.tells');
         $this->app->tag([StepsDeclared::class], 'odoo.writes');
     }
 
@@ -48,5 +54,10 @@ class StockAndOrdersServiceProvider extends ServiceProvider
         Order::updated(static fn (Order $order) => $note($order->id));
         OrderStatusHistory::created(static fn (OrderStatusHistory $history) => $note($history->order_id));
         OrderEditHistory::created(static fn (OrderEditHistory $edit) => $note($edit->order_id));
+        ReturnShipment::updated(static function (ReturnShipment $return): void {
+            if ($return->wasChanged('status') && in_array($return->status, [ReturnShipment::STATUS_RECEIVED, ReturnShipment::STATUS_RESTOCKED], true)) {
+                app(RecordsReturns::class)->received(return: $return);
+            }
+        });
     }
 }

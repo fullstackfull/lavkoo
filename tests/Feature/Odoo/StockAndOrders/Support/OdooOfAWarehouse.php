@@ -389,6 +389,9 @@ class OdooOfAWarehouse extends OdooInMemory
     protected function holds(array $record, string $field, string $operator, mixed $value): bool
     {
         $steps = explode('.', $field);
+        if ($steps[0] === 'move_ids' && isset($steps[1])) {
+            return array_filter($this->movesOf($record['id']), fn (array $move): bool => $this->holds($move, $steps[1], $operator, $value)) !== [];
+        }
         while (count($steps) > 1) {
             $link = array_shift($steps);
             $id = $record[$link] ?? false;

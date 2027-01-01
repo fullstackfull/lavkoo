@@ -57,4 +57,9 @@ final class StepsDeclared implements DeclaresOdooWrites
             new OdooOperation(name: self::LET_HOLD_GO, domain: OdooDomain::Stock, model: Refs::PICKING, method: 'action_cancel'),
         ];
     }
+
+    public static function named(string $name): OdooOperation
+    {
+        return collect((new self())->operations())->firstOrFail(static fn (OdooOperation $operation): bool => $operation->name === $name);
+    }
 }

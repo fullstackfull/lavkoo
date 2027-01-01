@@ -19,9 +19,9 @@ class SetAside
         $standing->fill(['reason' => $reason, 'facts' => $facts, 'state' => OdooSetAside::OPEN, 'decided_by' => null, 'decided_at' => null])->save();
     }
 
-    /** The reason is gone. */
-    public function clear(OdooScope $scope, string $subject): void
+    /** The reason is gone: this one, or whichever it was. */
+    public function clear(OdooScope $scope, string $subject, ?string $reason = null): void
     {
-        OdooSetAside::query()->where(['scope_id' => $scope->id, 'subject' => $subject, 'state' => OdooSetAside::OPEN])->delete();
+        OdooSetAside::query()->where(['scope_id' => $scope->id, 'subject' => $subject, 'state' => OdooSetAside::OPEN] + ($reason === null ? [] : ['reason' => $reason]))->delete();
     }
 }
