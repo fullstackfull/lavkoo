@@ -103,11 +103,11 @@ class ThePanelLeadsAShopToNoPageOfAnotherCountryTest extends TestCase
     {
         $this->becomeAShopOf($home);
         $itsPages = array_filter($this->pagesOfTheIndex(), static fn (string $page): bool => str_starts_with($page, self::ADDRESS_SYSTEM));
-        $this->assertCount(5, $itsPages);
+        $this->assertCount(6, $itsPages);
 
         $this->assertSame($isOffered, AddressSchema::isOfferedToThisShop());
         $this->assertSame($isOffered ? $itsPages : [], array_intersect($itsPages, [
-            ...$this->pagesFoundFor('address system'), ...$this->pagesFoundFor('regions'), ...$this->pagesFoundFor('cities'), ...$this->pagesFoundFor('legacy'), ...$this->pagesFoundFor('import'),
+            ...$this->pagesFoundFor('address system'), ...$this->pagesFoundFor('abilities'), ...$this->pagesFoundFor('regions'), ...$this->pagesFoundFor('cities'), ...$this->pagesFoundFor('legacy'), ...$this->pagesFoundFor('import'),
         ]));
     }
 
@@ -143,7 +143,7 @@ class ThePanelLeadsAShopToNoPageOfAnotherCountryTest extends TestCase
     public static function shopsAndTheNameOfTheGateway(): array
     {
         return [
-            'Saudi Arabia' => ['SA', 'MyFatoorah — Saudi Arabia', true], 'Iraq' => ['IQ', 'MyFatoorah', false],
+            'Saudi Arabia' => ['SA', 'MyFatoorah: Saudi Arabia', true], 'Iraq' => ['IQ', 'MyFatoorah', false],
             'Kuwait' => ['KW', 'MyFatoorah', false], 'Syria' => ['SY', 'MyFatoorah', false],
         ];
     }
