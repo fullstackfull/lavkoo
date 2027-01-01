@@ -363,6 +363,23 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_THEME_PUBLICATION,
         self::CAPABILITY_THEME_RESTORATION,
         ...self::CAPABILITIES_THAT_SETTLE,
+        ...self::CAPABILITIES_OF_THE_EXPENSES,
+    ];
+
+    /** The running costs of the shop: read them and their papers, write one down, decide on one, and write a payment down. Each waits besides for the switches of the expenses. */
+    public const CAPABILITY_EXPENSES = 'expenses';
+
+    public const CAPABILITY_EXPENSE_ENTRY = 'expense_entry';
+
+    public const CAPABILITY_EXPENSE_APPROVAL = 'expense_approval';
+
+    public const CAPABILITY_EXPENSE_PAYMENTS = 'expense_payments';
+
+    public const CAPABILITIES_OF_THE_EXPENSES = [
+        self::CAPABILITY_EXPENSES,
+        self::CAPABILITY_EXPENSE_ENTRY,
+        self::CAPABILITY_EXPENSE_APPROVAL,
+        self::CAPABILITY_EXPENSE_PAYMENTS,
     ];
 
     /**
