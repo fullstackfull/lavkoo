@@ -3162,5 +3162,17 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_10_100000_create_the_accounts_of_the_carriers": {
+        "creates": [
+            "carrier_accounts",
+            "carrier_account_roles",
+            "carrier_account_operations",
+            "carrier_account_roads"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Geography\Matching;
 
+use App\Models\CarrierAccount;
 use App\Models\IntegrationSetting;
 use App\Services\Fulfillment\Contracts\KeepsItsOwnAccounts;
 use App\Services\Fulfillment\Support\ProviderConfig;
@@ -19,6 +20,7 @@ final readonly class CarrierAccounts
         $book = $this->bookOf($carrier);
         $accounts = $book === null
             ? IntegrationSetting::query()->where('provider', $carrier)->orderBy('id')->get()->map(self::ofARow(...))
+                ->concat(array_map(static fn (ProviderConfig $account): AccountOfACarrier => self::outOfABook($carrier, $account), $this->moreOf($carrier)?->accounts() ?? []))
             : collect($book->accounts())->map(static fn (ProviderConfig $account): AccountOfACarrier => self::outOfABook($carrier, $account));
 
         return $accounts->keyBy('id');
@@ -26,7 +28,7 @@ final readonly class CarrierAccounts
 
     public function find(string $carrier, int $id): ?AccountOfACarrier
     {
-        $book = $this->bookOf($carrier);
+        $book = $id >= CarrierAccount::FIRST_NUMBER ? $this->moreOf($carrier) ?? $this->bookOf($carrier) : $this->bookOf($carrier);
         if ($book !== null) {
             $account = $book->account($id);
 
@@ -43,6 +45,14 @@ final readonly class CarrierAccounts
         $class = config("fulfillment.providers.{$carrier}.account_book");
 
         return is_string($class) ? app($class) : null;
+    }
+
+    /** What a carrier has beside its rows of `integration_settings`. */
+    private function moreOf(string $carrier): ?KeepsItsOwnAccounts
+    {
+        $named = config("fulfillment.providers.{$carrier}.more_accounts");
+
+        return is_string($named) ? app($named) : null;
     }
 
     private static function ofARow(IntegrationSetting $row): AccountOfACarrier
