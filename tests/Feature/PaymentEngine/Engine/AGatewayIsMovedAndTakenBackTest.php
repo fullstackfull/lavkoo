@@ -1,0 +1,199 @@
+<?php
+
+namespace Tests\Feature\PaymentEngine\Engine;
+
+use App\Enums\Payments\PaymentChannel;
+use App\Enums\Payments\PaymentState;
+use App\Models\LegalEntity;
+use App\Models\PaymentAccountAssignment;
+use App\Models\PaymentAttempt;
+use App\Models\PaymentGatewayAccount;
+use App\Models\PaymentGatewayMove;
+use App\Models\PaymentGatewayOffer;
+use App\Models\PaymentSettingsVersion;
+use App\Services\Payments\Engine\Compare\ComparesTheChoices;
+use App\Services\Payments\Engine\Contracts\PaymentAttempts;
+use App\Services\Payments\Engine\Contracts\RoutesPayments;
+use App\Services\Payments\Engine\Move\MoveAsked;
+use App\Services\Payments\Engine\Move\MovePlan;
+use App\Services\Payments\Engine\Move\MovesAGateway;
+use App\Services\Payments\GatewayAccountSecrets;
+use App\Services\Payments\SettlesAConfirmedPayment;
+use DomainException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+
+/** docs/payments/PROGRAM.md, rule 11: preview, move, move again, take back, and leave what is not plain. */
+final class AGatewayIsMovedAndTakenBackTest extends PaymentEngineTestCase
+{
+    private const KEYS = ['hmac' => 'made-up-hmac', 'secret_key' => 'made-up-key', 'public_key' => 'made-up-public', 'integration_id' => '33'];
+
+    private LegalEntity $company;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['gcc.storefronts.currency.enabled' => true]);
+        Http::preventStrayRequests();
+        $this->connectors($this->paymobAsItStands());
+        $this->thePlatformPaymobRow();
+        $this->company = $this->aCompanyIn('AE');
+    }
+
+    public function test_the_account_of_a_country_keeps_its_number_and_moving_twice_is_moving_once(): void
+    {
+        $account = $this->anAccountFor(country: 'AE', secrets: self::KEYS);
+        $asked = $this->asked();
+
+        $plan = $this->moves()->plan($asked);
+        self::assertSame([MovePlan::FROM_AN_ACCOUNT, $account->id, 'AED', []], [$plan->from, $plan->accountId, $plan->currency, $plan->problems]);
+        self::assertSame(0, PaymentGatewayMove::query()->count() + PaymentAccountAssignment::query()->count());
+
+        $this->moves()->move(asked: $asked, by: 7);
+        $once = $this->allThatIsStored();
+        $this->moves()->move(asked: $asked, by: 7);
+
+        self::assertSame($once, $this->allThatIsStored());
+        self::assertTrue($this->moves()->plan($asked)->isMoved);
+        self::assertSame($account->id, $this->decide($this->aContext('AE', $this->company, 'AED'))->offerOf(self::PAYMOB)->accountId);
+        self::assertFalse(app(RoutesPayments::class)->governs(self::PAYMOB, 'SA'), 'Another shop is as it was.');
+    }
+
+    public function test_it_is_taken_back_without_losing_what_its_payments_point_at(): void
+    {
+        $account = $this->anAccountFor(country: 'AE', secrets: self::KEYS);
+        $before = $this->withoutDates($account);
+        $this->moves()->move(asked: $this->asked(), by: 7);
+        $payment = $this->aPaymentStartedIn(country: 'AE', currency: 'AED', amount: 100.0);
+        $assignment = PaymentAccountAssignment::query()->sole()->id;
+
+        $this->moves()->takeBack(gateway: self::PAYMOB, market: 'AE', by: 7);
+
+        self::assertSame($before, $this->withoutDates($account->refresh()));
+        self::assertFalse(app(RoutesPayments::class)->governs(self::PAYMOB, 'AE'));
+        $later = $this->aPaymentStartedIn(country: 'AE', currency: 'AED', amount: 100.0);
+        self::assertSame($account->id, $this->theRecordOf($later)->accountId);
+        self::assertNull(app(PaymentAttempts::class)->ofPayment($later->id));
+
+        self::assertNotNull(app(SettlesAConfirmedPayment::class)->settle(gateway: self::PAYMOB, paymentId: $payment->id, reference: '555', minorUnits: 10000, currency: 'AED'));
+        $attempt = PaymentAttempt::query()->sole();
+        self::assertSame([PaymentState::COLLECTED, $account->id, $assignment], [$attempt->state, $attempt->account_id, $attempt->assignment_id]);
+
+        $this->moves()->move(asked: $this->asked(), by: 7);
+        self::assertSame([$assignment, true], [PaymentAccountAssignment::query()->sole()->id, PaymentAccountAssignment::query()->sole()->is_on]);
+    }
+
+    public function test_the_keys_all_shops_share_become_one_account_for_all_of_them(): void
+    {
+        $first = new MoveAsked(gateway: self::PAYMOB, market: 'AE');
+        self::assertSame(['say_whose_merchant_account_this_is'], $this->moves()->plan($first)->problems);
+        $plan = $this->moves()->plan(new MoveAsked(gateway: self::PAYMOB, market: 'AE', owner: $this->company->id));
+        self::assertSame([MovePlan::FROM_THE_SHARED_SETTINGS, ['hmac', 'secret_key', 'public_key', 'integration_id']], [$plan->from, $plan->namesOfTheKeys()]);
+        self::assertStringNotContainsString('platform-secret-key', print_r($plan, true) . serialize($plan) . json_encode($plan));
+
+        $row = DB::table('addon_settings')->where('key_name', self::PAYMOB)->first();
+        $this->moves()->move(asked: new MoveAsked(gateway: self::PAYMOB, market: 'AE', owner: $this->company->id), by: 7);
+
+        $account = PaymentGatewayAccount::query()->sole();
+        self::assertSame('platform-secret-key', app(GatewayAccountSecrets::class)->read(account: $account, name: 'secret_key'));
+        self::assertEquals($row, DB::table('addon_settings')->where('key_name', self::PAYMOB)->first(), 'The shared settings stay for the other shops.');
+
+        $this->aCompanyIn('SA');
+        $second = $this->moves()->plan(new MoveAsked(gateway: self::PAYMOB, market: 'SA'));
+        self::assertSame($account->id, $second->accountId);
+        $this->moves()->takeBack(gateway: self::PAYMOB, market: 'AE', by: 7);
+        $this->moves()->move(asked: $first, by: 7);
+        self::assertSame(1, PaymentGatewayAccount::query()->count(), 'It is not copied a second time.');
+    }
+
+    public function test_what_is_not_plain_is_left_as_it_was(): void
+    {
+        DB::table('addon_settings')->where('key_name', self::PAYMOB)->update(['test_values' => json_encode(['hmac' => 'x', 'secret_key' => ''])]);
+        $asked = new MoveAsked(gateway: self::PAYMOB, market: 'AE', owner: $this->company->id);
+        self::assertSame(['a_payment_needs_keys_the_shared_settings_do_not_hold'], $this->moves()->plan($asked)->problems);
+
+        try {
+            $this->moves()->move(asked: $asked, by: 7);
+            self::fail('It was moved.');
+        } catch (DomainException $refusal) {
+            self::assertSame('a_payment_needs_keys_the_shared_settings_do_not_hold', $refusal->getMessage());
+        }
+        self::assertSame([0, 0, 0], [PaymentGatewayAccount::query()->count(), PaymentSettingsVersion::query()->count(), PaymentGatewayMove::query()->count()]);
+        self::assertSame([self::PAYMOB], $this->offered($this->decide($this->aContext('AE', $this->company, 'AED'))));
+    }
+
+    public function test_an_account_of_another_company_is_not_moved_before_somebody_approved_it(): void
+    {
+        $other = $this->aCompanyIn('KW');
+        $account = $this->anAccountFor(country: 'AE', secrets: self::KEYS);
+        $account->forceFill(['legal_entity_id' => $other->id])->save();
+
+        self::assertSame(
+            ['another_company_owns_this_account_and_nobody_approved_that_it_collects'],
+            $this->moves()->plan($this->asked())->problems,
+        );
+    }
+
+    public function test_an_account_that_serves_other_shops_since_is_not_given_back_to_one_country(): void
+    {
+        $account = $this->anAccountFor(country: 'AE', secrets: self::KEYS);
+        $this->moves()->move(asked: $this->asked(), by: 7);
+        $this->anAssignment($account->refresh(), 'KW', $this->company, 'KWD');
+
+        $this->expectExceptionMessage('this_account_serves_other_shops_now_so_take_those_back_first');
+        $this->moves()->takeBack(gateway: self::PAYMOB, market: 'AE', by: 7);
+    }
+
+    public function test_both_ways_answer_the_same_for_payments_nobody_makes(): void
+    {
+        $account = $this->anAccountFor(country: 'AE', secrets: self::KEYS);
+        $compares = app(ComparesTheChoices::class);
+        $contexts = $compares->invented(market: 'AE', company: $this->company->id, currency: 'AED', limits: ['250']);
+        self::assertCount(7 * count(PaymentChannel::cases()), $contexts);
+        $stored = $this->allThatIsStored();
+
+        foreach ($compares->asIfMoved(asked: $this->asked(), contexts: $contexts) as $comparison) {
+            self::assertSame([], $comparison->differences());
+            self::assertSame([$account->id, 'test', 'AED'], [$comparison->after[self::PAYMOB]->accountId, $comparison->after[self::PAYMOB]->environment, $comparison->after[self::PAYMOB]->currency]);
+        }
+        self::assertSame($stored, $this->allThatIsStored(), 'It was only looked at.');
+        self::assertFalse(app(RoutesPayments::class)->governs(self::PAYMOB, 'AE'));
+
+        $this->moves()->move(asked: $this->asked(), by: 7);
+        self::assertTrue($compares->compare($contexts[0])->isTheSame());
+        PaymentGatewayOffer::query()->update(['is_on' => false]);
+        self::assertSame([self::PAYMOB => ['offered']], $compares->compare($contexts[0])->differences());
+        self::assertSame(0, PaymentAttempt::query()->count());
+    }
+
+    public function test_an_old_account_that_names_no_company_waits_for_a_person_to_say_whose_it_is(): void
+    {
+        $this->anAccountFor(country: 'AE', secrets: self::KEYS);
+
+        self::assertSame(['say_whose_merchant_account_this_is'], $this->moves()->plan(new MoveAsked(gateway: self::PAYMOB, market: 'AE'))->problems);
+    }
+
+    private function asked(): MoveAsked
+    {
+        return new MoveAsked(gateway: self::PAYMOB, market: 'AE', owner: $this->company->id);
+    }
+
+    private function moves(): MovesAGateway
+    {
+        return app(MovesAGateway::class);
+    }
+
+    /** @return array<string, string> */
+    private function allThatIsStored(): array
+    {
+        $tables = ['payment_gateway_accounts', 'payment_account_assignments', 'payment_gateway_offers', 'payment_gateway_moves', 'payment_settings_versions', 'payment_attempts'];
+
+        return array_combine($tables, array_map(static fn (string $table): string => DB::table($table)->orderBy('id')->get()->toJson(), $tables));
+    }
+
+    /** @return array<string, mixed> */
+    private function withoutDates(PaymentGatewayAccount $account): array
+    {
+        return array_diff_key($account->refresh()->getAttributes(), array_flip(['updated_at', 'verified_at', 'verified_by']));
+    }
+}

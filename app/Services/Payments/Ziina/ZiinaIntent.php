@@ -19,6 +19,8 @@ final readonly class ZiinaIntent
         'canceled' => PaymentState::CANCELLED,
     ];
 
+    public const MORE_WAS_TAKEN = 'more_was_taken';
+
     /** States in which the customer still has something to do on the page. */
     private const ON_THE_PAGE = ['requires_payment_instrument', 'requires_user_action'];
 
@@ -72,6 +74,18 @@ final readonly class ZiinaIntent
             said: $because ?? $this->text('status'),
             keep: $this->worthKeeping(),
         );
+    }
+
+    /** Money that is not as it was asked for, in Ziina's own figures. Where only a tip came on top it is counted in, so that the figure says so. */
+    public function moneyThatDisagrees(string $because): ProviderAnswer
+    {
+        $answer = $this->answer(because: $because);
+        $tip = self::whole($this->body['tip_amount'] ?? 0);
+
+        return $because !== self::MORE_WAS_TAKEN ? $answer : new ProviderAnswer(...[
+            ...get_object_vars($answer),
+            'units' => $answer->units === null || $tip === null ? null : $answer->units + $tip,
+        ]);
     }
 
     public function page(): ?string

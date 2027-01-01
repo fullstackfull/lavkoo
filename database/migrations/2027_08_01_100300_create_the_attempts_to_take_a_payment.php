@@ -96,6 +96,8 @@ return new class extends Migration {
                 $table->unsignedBigInteger('units')->nullable();
                 $this->code($table->string('state', 16));
                 $table->string('provider_reference', 191)->nullable();
+                $table->unsignedBigInteger('order_id')->nullable();
+                $table->unsignedBigInteger('refund_request_id')->nullable();
                 $table->string('reason', 500)->nullable();
                 $table->string('evidence', 191)->nullable();
                 $table->string('said', 191)->nullable();

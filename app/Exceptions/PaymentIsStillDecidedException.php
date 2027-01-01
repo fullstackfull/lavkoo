@@ -10,6 +10,8 @@ use InvalidArgumentException;
 /** Another payment for the same thing was taken, or nobody knows yet whether it was. The customer waits, and is not asked to pay a second time. */
 final class PaymentIsStillDecidedException extends InvalidArgumentException
 {
+    use AnswersAPaymentThatDidNotStart;
+
     public const CODE = 'payment_is_still_decided';
 
     public function __construct(public readonly string $attemptId, public readonly bool $isTaken)
@@ -21,8 +23,6 @@ final class PaymentIsStillDecidedException extends InvalidArgumentException
 
     public function render(Request $request): JsonResponse|RedirectResponse
     {
-        return $request->expectsJson() || $request['payment_request_from'] === 'app'
-            ? response()->json(['code' => self::CODE, 'message' => $this->getMessage()], 409)
-            : back()->with('error', $this->getMessage());
+        return $this->answer(request: $request, code: self::CODE, status: 409);
     }
 }
