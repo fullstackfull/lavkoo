@@ -170,10 +170,14 @@ TryAnOrderController::class => [
 
 `docs/gcc/table-ownership.json`: `who_ships_drafts` → Fulfillment.
 
-`ACompanyIsWrittenFromItsCountryTest`, `READS_ONLY`: `app/Http/Controllers/Admin/Fulfillment/WhoShips/AccountController.php`. Which company of ours signed the contract is typed from the contract; no document is issued from it.
+`ACompanyIsWrittenFromItsCountryTest`, `READS_ONLY`: `app/Http/Controllers/Admin/Fulfillment/WhoShips/AccountController.php` and `app/Services/Fulfillment/Centre/HistoryOfAnAccount.php`. Which company of ours signed the contract is typed from the contract; no document is issued from it.
 
-`tests/Fixtures/storefront-key-stored-readings.php`, which shop an account serves: see the names and counts the test prints for `WhoShips/AccountController`, `WhoShips/CompaniesController`, `Centre/MarketOfAnAccount` and the pages `who-ships/account` and `who-ships/index`.
+`tests/Fixtures/storefront-key-stored-readings.php`, which shop an account serves: see the names and counts the test prints for `WhoShips/AccountController`, `WhoShips/CompaniesController`, `Centre/MarketOfAnAccount`, `Centre/HistoryOfAnAccount` and the pages `who-ships/account` and `who-ships/index`.
 
 `EveryAmountIsWrittenByTheSharedMoneyWriterTest`, the reviewed figures: `resources/views/admin-views/fulfillment/who-ships/report.blade.php`, the mean time to the door: hours or days, not an amount.
 
 The register of words one side bounds alone: `app/Services/Fulfillment/Centre/OrderToTry.php choice`. It is the account and the service of a made-up parcel, read and never kept.
+
+`EveryCredentialWriteOfThePanelAsksAgainTest`, `OF_THE_PLATFORM`: the three writes of a company's account, which ask for the password and a second person already: `POST admin/fulfillment-providers/who-ships`, `POST admin/fulfillment-providers/who-ships/{carrier}/{account}` and `POST admin/fulfillment-providers/who-ships/{carrier}/{account}/keys`.
+
+`TheRedesignLosesNoFunctionTest`: the routes that stood under `/admin/fulfillment-providers` have one middleware more, `EnsureLogisticsRight`. It asks nothing until "separate permissions for shipping" is switched on. No route is gone.
