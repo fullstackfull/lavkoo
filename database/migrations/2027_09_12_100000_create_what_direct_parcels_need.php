@@ -4,7 +4,13 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** What is remembered of a parcel a company takes directly, and what that company listed for it. Only new tables; no row of an order is touched. */
+/**
+ * What is remembered of a parcel a company takes directly, and what that company listed for it. Only new tables; no row of an order is touched.
+ *
+ * No table that stands can hold it. `provider_fulfillments` is one parcel of any provider: it has no place for the units of a part of an order, for a return or an
+ * exchange that follows, nor for the number the company is asked by after a lost answer. The `oto_*` tables belong to the accounts of OTO, which are not those of
+ * `carrier_accounts`. Places, products and stock are what one account of one company told on one day, and a statement is that company's own claim beside our figures.
+ */
 return new class extends Migration
 {
     /** The last one made is the last in this list: `DirectSchema` asks for it. */

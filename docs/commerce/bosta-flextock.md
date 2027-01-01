@@ -164,3 +164,4 @@ Left red on purpose; whoever keeps the lists decides.
 
 - `docs/gcc/table-ownership.json`: `direct_parcels`, `direct_parcel_units`, `direct_errands`, `direct_errand_units`, `direct_goods`, `direct_stock`, `direct_places`, `direct_notices`, `direct_pickups`, `direct_money_lines` → Fulfillment.
 - `EveryPersonalColumnOfACopyIsAnsweredForTest`: `direct_parcels.place_fields` stays in a copy. It holds the company's numbers and names of a city and a district, and neither street, name nor telephone.
+- `NoTestReachesALiveProviderTest::PROVIDER_ENDPOINTS`: `app.bosta.co`, `api-fulfillment.bosta.co`, `api.flextock.com`. The application dials them, and the tests fake them.
