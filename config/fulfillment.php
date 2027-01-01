@@ -224,6 +224,8 @@ return [
             'routes' => ['SA:SA'],
             'cash_on_delivery_routes' => ['SA:SA'],
             'adapter' => \App\Services\Fulfillment\Providers\M5azn\M5aznAdapter::class,
+            // Accounts of its branches in the Emirates and Oman, and further ones in Saudi Arabia. The account that stood before stays where it is.
+            'more_accounts' => 'carrier_accounts.m5azn',
             // M5AZN's official docs (m5azn-api.stoplight.io, retrieved 2026-11-05) document nine
             // operations. These flags state what that documentation actually establishes — they are
             // not aspirations. `false` means "not documented", not "not wanted".
@@ -359,6 +361,70 @@ return [
                 'shipment_error_signature' => false,
                 'list_of_returns_response_schema' => false,
             ],
+        ],
+
+        // Bosta: an account can be written down. Without an `adapter` no router, page or checkout knows the company; its part adds that, `connector`,
+        // `secret_keys` and `operations` here, and changes nothing outside this entry.
+        'bosta' => [
+            'label' => 'Bosta',
+            'label_ar' => 'بوسطة',
+            'reference_code' => 'BO',
+            'role' => 'shipping_and_fulfilment',
+            'supplies_goods' => false,
+            'account_book' => 'carrier_accounts.bosta',
+            'secret_keys' => [],
+            'routes' => [],
+            'cash_on_delivery_routes' => [],
+            'operations' => [],
+            'documented' => [],
+        ],
+
+        // Flextock: an account can be written down. Without an `adapter` no router, page or checkout knows the company; its part adds that, `connector`,
+        // `secret_keys` and `operations` here, and changes nothing outside this entry.
+        'flextock' => [
+            'label' => 'Flextock',
+            'label_ar' => 'فلكستوك',
+            'reference_code' => 'FX',
+            'role' => 'fulfilment_center',
+            'supplies_goods' => false,
+            'account_book' => 'carrier_accounts.flextock',
+            'secret_keys' => [],
+            'routes' => [],
+            'cash_on_delivery_routes' => [],
+            'operations' => [],
+            'documented' => [],
+        ],
+
+        // Mylerz: an account can be written down. Without an `adapter` no router, page or checkout knows the company; its part adds that, `connector`,
+        // `secret_keys` and `operations` here, and changes nothing outside this entry.
+        'mylerz' => [
+            'label' => 'Mylerz',
+            'label_ar' => 'مايلرز',
+            'reference_code' => 'ML',
+            'role' => 'shipping_and_fulfilment',
+            'supplies_goods' => false,
+            'account_book' => 'carrier_accounts.mylerz',
+            'secret_keys' => [],
+            'routes' => [],
+            'cash_on_delivery_routes' => [],
+            'operations' => [],
+            'documented' => [],
+        ],
+
+        // Aramex: an account can be written down. Without an `adapter` no router, page or checkout knows the company; its part adds that, `connector`,
+        // `secret_keys` and `operations` here, and changes nothing outside this entry.
+        'aramex' => [
+            'label' => 'Aramex',
+            'label_ar' => 'أرامكس',
+            'reference_code' => 'AX',
+            'role' => 'shipping_company',
+            'supplies_goods' => false,
+            'account_book' => 'carrier_accounts.aramex',
+            'secret_keys' => [],
+            'routes' => [],
+            'cash_on_delivery_routes' => [],
+            'operations' => [],
+            'documented' => [],
         ],
     ],
 ];

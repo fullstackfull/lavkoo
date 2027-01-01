@@ -3163,6 +3163,18 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_09_10_100000_create_the_accounts_of_the_carriers": {
+        "creates": [
+            "carrier_accounts",
+            "carrier_account_roles",
+            "carrier_account_operations",
+            "carrier_account_roads"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_09_14_100000_create_the_parcels_of_any_carrier": {
         "creates": [
             "carrier_parcels",
@@ -3196,6 +3208,22 @@
         ],
         "adds": [],
         "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_14_100300_create_the_statements_of_carriers": {
+        "creates": [
+            "carrier_statements",
+            "carrier_statement_lines",
+            "carrier_transfer_parts"
+        ],
+        "adds": [
+            "fees_in_package",
+            "paid_through"
+        ],
+        "relies_on": {
+            "carrier_desks": []
+        },
         "changes_structure": true,
         "may_add_nothing": null
     }
