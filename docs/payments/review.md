@@ -58,6 +58,7 @@ builders' own measurement (`doors.md`).
 - `EveryCredentialWriteOfThePanelAsksAgainTest`: the writing of an account and of its contract, and the count.
 - `AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest` and `GatewayAddressesTakeOnlyTheirOwnPaymentsTest`: the page of the code of MTN Cash, which looks for the
   attempt of its own payment.
+- `TableOwnershipTest` and `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest`: the tables and the readers the joined parts brought.
 - `PaymentGatewayCatalogTest`: Ziina, offered and with a start of its own.
 - `EveryColumnAddedToTheInstallationsTablesRollsBackTest`: `2027_08_01_100000_let_one_payment_account_serve_many_markets`.
 
