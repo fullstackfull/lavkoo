@@ -24,7 +24,7 @@ final readonly class OdooTemplates
     public function fields(OdooScope $scope): array
     {
         return [
-            'name', 'active', 'sale_ok', 'type', 'categ_id', 'uom_id', 'weight', 'weight_uom_name', 'company_id', 'currency_id', 'description',
+            'name', 'active', 'sale_ok', 'type', 'categ_id', 'uom_id', 'weight', 'weight_uom_name', 'company_id', 'currency_id', 'description', 'attribute_line_ids',
             ...array_filter(['detailed_type', 'is_storable', 'hs_code'], fn (string $field): bool => $this->odoo->has(scope: $scope, model: self::TEMPLATE, fields: [$field])),
         ];
     }
@@ -52,8 +52,24 @@ final readonly class OdooTemplates
     public function variants(OdooScope $scope, int $template): array
     {
         return iterator_to_array($this->odoo->all(scope: $scope, model: self::VARIANT, where: [['product_tmpl_id', '=', $template], self::EVEN_ARCHIVED], fields: [
-            'display_name', 'default_code', 'barcode', 'active', 'product_template_attribute_value_ids', 'product_tmpl_id',
+            'display_name', 'default_code', 'barcode', 'active', 'weight', 'weight_uom_name', 'product_template_attribute_value_ids', 'product_tmpl_id',
         ]), false);
+    }
+
+    /**
+     * The weight in the unit of Odoo, or null where it has none or its variants differ. An article with attributes is weighed by the variant, and its template then says nought
+     * as soon as one of them has a weight.
+     */
+    public function weightOf(OdooScope $scope, RemoteRecord $template): ?string
+    {
+        if (RemoteValue::ids(record: $template, field: 'attribute_line_ids') === []) {
+            return RemoteValue::amount(record: $template, field: 'weight');
+        }
+        $variants = $this->variants(scope: $scope, template: $template->ref->id);
+        $inUse = array_filter($variants, static fn (RemoteRecord $variant): bool => RemoteValue::yes(record: $variant, field: 'active')) ?: $variants;
+        $weights = array_unique(array_map(static fn (RemoteRecord $variant): ?string => RemoteValue::amount(record: $variant, field: 'weight'), $inUse));
+
+        return count($weights) === 1 ? reset($weights) : null;
     }
 
     /** The values of attributes each variant stands for. @param list<RemoteRecord> $variants @return array<int, array<int, int>> variant => attribute => value */

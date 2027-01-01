@@ -8,19 +8,22 @@ Status words are those of PROGRAM.md. Nothing is switched on in production.
 
 | Piece | Shop → Odoo | Odoo → shop |
 |---|---|---|
-| Articles, variants, attributes, code, barcode, weight, archive | verified on a test Odoo 19.0 | verified on a test Odoo 19.0 |
-| Categories | verified on a test Odoo 19.0 | tied by a person, never made here |
+| Articles, variants, attributes, code, barcode, weight, archive | verified on a test Odoo 17.0, 18.0, 19.0 | verified on a test Odoo 17.0, 18.0, 19.0; that an article put away there is hidden here: built, tested in memory |
+| Categories | verified on a test Odoo 17.0, 18.0, 19.0 | tied by a person, never made here |
 | Units and packs | the unit is tied by a person | built, tested in memory |
 | Chief picture | built, not tried on a server | built, not tried on a server |
 | Name in other languages | built, not tried on a server | never |
-| Prices: one list for a market, or the sales price | the list verified on a test Odoo 19.0 | the list verified on a test Odoo 19.0 |
+| Prices: one list for a market, or the sales price | the list verified on a test Odoo 17.0, 18.0, 19.0 | the list verified on a test Odoo 17.0, 18.0, 19.0 |
 | Offers with days | built, tested in memory | built, tested in memory |
 | Prices from a quantity on | place kept for the wholesale | kept, used by nobody yet |
-| Customers and their addresses | the customer verified on a test Odoo 19.0 | built, tested in memory |
-| Suppliers | verified on a test Odoo 19.0 | verified on a test Odoo 19.0 |
-| Pages: questions, preview, tying in bulk, state on the product | next | next |
+| Customers and their addresses | the customer verified on a test Odoo 17.0, 18.0, 19.0 | built, tested in memory |
+| Suppliers | verified on a test Odoo 17.0, 18.0, 19.0 | verified on a test Odoo 17.0, 18.0, 19.0 |
+| A person's answers: tie by hand, tie variants in pairs, tie all sure ones, make one, leave apart, choose a side, try again | built | tying by hand and choosing a side verified on a test Odoo 17.0, 18.0, 19.0 |
+| Pages `admin/accounting/odoo/trade` and `/units`, and the state on the page of a product | built | built |
+| Preview of the whole catalogue | | stopped because the engine ends at a model the release does not have (below) |
+| An answer lost on the way, two workers at once, the same thing ten times | passed on the simulator | passed on the simulator |
 
-**Next, first step for whoever goes on:** a service that carries out what a person decides on a `TradeQuestion` (tie to this product, make one, leave apart, which side holds), then its page. After a decision about a record of Odoo call `HeardAgain`; after one about a record of the shop record its event with `RecordsTradeEvents`.
+**Next, first step for whoever goes on:** run `OnATestOdooTest::test_the_preview_of_the_catalogue_reads_it_all_and_changes_nothing` once the engine passes over absent models. Then pictures, other languages, packs and addresses against the laboratory, each as a journey in `tests/Feature/Odoo/Trade/JourneysOfTheTrade.php`, which runs on the simulator and on the servers alike.
 
 ## The matrix of fields
 
@@ -33,7 +36,7 @@ Status words are those of PROGRAM.md. Nothing is switched on in production.
 | `product.barcode` | both ways | `products.barcode` | `product.product.barcode` |
 | `product.variant_sku` | both ways | `products.variation`, `digital_product_variations.sku` | `product.product.default_code` |
 | `product.category` | both ways | `products.category_id`, `products.sub_category_id`, `products.sub_sub_category_id`, `products.category_ids` | `product.template.categ_id` |
-| `product.weight` | both ways | `products.weight_grams` | `product.template.weight` |
+| `product.weight` | both ways | `products.weight_grams` | `product.template.weight`; of an article with attributes `product.product.weight` |
 | `product.customs_code` | both ways | `products.hs_code` | `product.template.hs_code` |
 | `product.unit` | shop → Odoo | `products.unit` | `product.template.uom_id` |
 | `product.kind` | shop → Odoo | `products.product_type` | `product.template.type` |
@@ -109,6 +112,11 @@ Fields narrower than their domain are named in the policy as in the matrix (`pro
 9. A size the shop no longer has stays in Odoo as a value; its variant is put away.
 10. A variant's own barcode has no column here. It is kept as a pack of one piece, and `Packs::standsFor()` answers what was scanned and how many.
 11. The reference of an article stands in its internal notes, in brackets, because the code belongs to the shop.
+12. Odoo weighs an article with attributes by the variant, and its template says nought once one has a weight. The shop's one weight goes to every variant, and comes back when all of them have the same. Variants of different weights change nothing here. An Odoo that weighs in pounds is told and heard no weight.
+13. An employee of some countries works with the scopes of their companies, by the rule each action has in `StaffIntegrationRoutes`, and ties only products of their countries.
+14. The questions are answered with the permission of the books (`operational_costs`), as the other pages of Odoo are. The state on the page of a product asks for it too.
+15. An answer holds for what was on the page: a question that changed meanwhile is shown again and not answered.
+16. `odoo:trade-sweep` runs at 03:40 and `odoo:trade-prices` every ten minutes, and neither is on the schedule while `ODOO_ENABLED` is off.
 
 ## Prices of the wholesale
 
@@ -124,6 +132,10 @@ Fields narrower than their domain are named in the policy as in the matrix (`pro
 
 - `PreviewRun` and `HearingRun` pass over a hearer whose model the server does not have. On 19.0 `product.packaging` is gone and today the preview of the whole catalogue ends there.
 - `tests/Support/Odoo/OdooInMemory.php` answers `=like`, and the tests of the preview name their own hearers.
+
+## Asked of the laboratory
+
+The simulator does not work out `uom.uom.factor`, `factor_inv` and `sequence`, `product.template.weight_uom_name`, `res.partner.complete_name` and, on 19.0, `product.pricelist.item.company_id`, and a line of attributes is made without `active`. `OnTheSimulatorTest::sayWhatTheSimulatorDoesNotWorkOut()` says them until it does. The last of the worked-out ones cannot be said from outside, so the journey of the prices is left out on the simulator of 19.0 and held by the real one.
 
 ## Taken from Premier Dash (`96e71f59f49a82249df093f9176c9ff4bc8a3763`, read only)
 
