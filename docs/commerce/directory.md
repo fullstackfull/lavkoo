@@ -57,10 +57,12 @@ On a machine with 4 cores and MariaDB 10.11, memory limit of PHP 1 GB. Times are
 | First import, killed during Indonesia and gone on with | 817 s | 296 MB | 5,779,481 places |
 | The same package again | 739 s | 268 MB | nothing changed; 28 rows set apart the first time came in |
 | A newer package | 960 s | 268 MB | 151,456 changed, 5,628,053 the same, none missing |
+| Every country back to the release before | 1,154 s | 270 MB | 252 of 252; in eleven countries compared row by row nothing differs from that release |
 | The newer package into an empty database, with the code as it is now | 1,405 s, beside two rounds of the tests | 304 MB | 5,779,509 places, nothing set apart |
 
-- **Numbers stay.** 2,086,373 places were written down after the cut and the resume, by the number of the source and by ours. After the two later releases each of them still has its number; none is gone and none is doubled.
+- **Numbers stay.** 2,086,373 places were written down after the cut and the resume, by the number of the source and by ours. After the two later releases, and after going back from the last one, each of them still has its number; none is gone and none is doubled.
 - **Size:** about 5.0 GB in the database, of it places 1.7 GB, keys 1.6 GB, outside numbers 0.8 GB, names 0.6 GB.
+- **Counting the coverage** of all countries anew takes 134 s; an import counts each country as it is published.
 - **Search with the network cut** (17 countries from Bahrain to China, 255 places taken by chance, limit 25): half of the answers within 7 ms, 95 of 100 within 30 ms, the slowest 75 ms. Each of the places taken is found by its own name; where a hundred others share the name, on a later page; and where its area is offered in its place, as that area.
 
 
