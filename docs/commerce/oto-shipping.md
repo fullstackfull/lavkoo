@@ -99,7 +99,7 @@ Believed: the order number, the status and the time of `orderStatus` and `wallet
 
 ## Lines proposed for lists kept by hand
 
-These guards are red until the owner of each list agrees.
+These guards are red until the owner of each list agrees. The lines are a proposal: none was put in, and none was tried.
 
 `docs/gcc/table-ownership.json`, under `tables`:
 
@@ -119,13 +119,19 @@ These guards are red until the owner of each list agrees.
 "oto_return_units": {"scope": "derived", "by": "oto_return_id -> oto_returns"}
 ```
 
-`ExternalWriteGuardTest`: six writes (`oto_create_order`, `oto_create_shipment`, `oto_update_order`, `oto_cancel_order`, `oto_cancel_shipment`, `oto_create_return`), the sign-in `oto_refresh_token`, the reads of `oto_*` that OTO documents as POST, and the client scanned through `OtoOperation`.
+`ExternalWriteGuardTest`, which today says that a read may only use GET: six writes (`oto_create_order`, `oto_create_shipment`, `oto_update_order`, `oto_cancel_order`, `oto_cancel_shipment`, `oto_create_return`), the sign-in `oto_refresh_token`, the reads of `oto_*` that OTO documents as POST, and the client scanned through `OtoOperation`.
 
 `ASaudiShipmentTravelsAsItDidTest`, the recorded `both are asked about`: 23 -> 24. The round that asks for statuses looks once whether the shop has an account of OTO. No request differs.
 
 `app/Services/Fulfillment/Readiness/Staging/PersonalColumns.php`, among the columns that stay as "the number of another row, a flag, a date or a kind": `'oto_parcels.destination_identity', 'oto_places.identity'`. Both name a city of OTO's list and no person.
 
 `tests/Feature/StaffScope/StaffSliceSixScreensTest.php`, `test_the_two_registries_name_every_controller_of_the_slice`: 22 -> 24, for `OtoAccountController` and `OtoParcelController`. Both have a rule for every action.
+
+`tests/Support/StaffJobInventory.php`: `WorkOnOtoNotification`, `NOT_STAFF_STARTED`, started by "the address OTO sends its messages to, and fulfillment:poll". Reason: one message of OTO about one parcel, carrying the storefront of that parcel's order.
+
+`tests/Support/StaffOrderInventory.php`: `OtoParcelController`, `SCOPED`, `slice 6`, by "the integration screens". Reason: a parcel of OTO is a shipment of one order; preparing and making one is judged by the order in its path, every later step by the order the shipment is of.
+
+`docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md`: a row for `Admin\Fulfillment\OtoParcelController` (8 admin routes, 6 that read or name an order) in the survey and one with its six routes in the list of slices 5 and 6; actions of the integration screens 116 -> 136; controllers of the order survey 55 -> 56, of them slice 6 5 -> 6; routes 165 -> 171, of them slice 6 15 -> 21. The six: `GET` and `POST oto/orders/{order}/parcel`, `POST .../parcel/preview`, `POST oto/parcels/{id}/offers`, `/book-again`, `/returns`.
 
 ## Decisions
 
