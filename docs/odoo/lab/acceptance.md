@@ -55,7 +55,7 @@ Written against the branches of the parts joined in a tree of their own, and **p
 - **A price Odoo rounds.** Two at 12.345 KWD are 24.69 on 18.0 and 19.0 and are confirmed. 17.0 as it is installed makes 24.70 of them (finding 29): the sale is left a draft, holds nothing and waits for a person.
 - **One basket, three owners of goods.** A piece of ours, one the supplier sends and one of another seller: one sale of 200 with the first two, nothing of the third; one piece held on our shelf; one request of 60 to the supplier, made by the rule of Odoo and tied, not asked a second time.
 
-Before an invoice goes out, a company has to say which day counts for the tax, the order or the delivery, and whose tax amount goes into the document. Until then every invoice waits, by name.
+Before an invoice goes out, a company has to say which day counts for the tax, the order or the delivery, and whose tax amount goes into the document. Until then every invoice waits, by name. **The owner decided on 2027-01-01: the day of the order, and the tax amount of the shop.** The journeys run with exactly these two answers. They are kept for each company on the page of the taxes and are not set by this change.
 
 ## Waiting, and for what
 
