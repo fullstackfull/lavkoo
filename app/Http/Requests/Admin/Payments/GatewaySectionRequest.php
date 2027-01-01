@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Http\Requests\Admin\Payments;
+
+use App\Enums\Payments\PaymentChannel;
+use App\Enums\Payments\PaymentMethodKind;
+use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\Panel\GatewayOverview;
+use App\Services\Payments\Panel\MarketsOfTheShop;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
+
+/** One section of a gateway's page. A limit that is not a figure of its currency is refused here and never dropped on the way. */
+class GatewaySectionRequest extends FormRequest
+{
+    public const SECTIONS = ['running', 'accounts', 'markets', 'currencies', 'another-currency', 'channels', 'order'];
+
+    /** @return array<string, mixed> */
+    public function rules(): array
+    {
+        return ['rows' => ['required', 'array']] + match ($this->route('section')) {
+            'running' => [
+                'rows.*' => ['array:on,name_ar,name_en,environment'],
+                'rows.*.on' => ['nullable', 'in:0,1'],
+                'rows.*.name_ar' => ['nullable', 'string', 'max:60'],
+                'rows.*.name_en' => ['nullable', 'string', 'max:60'],
+                'rows.*.environment' => ['nullable', 'in:live,test'],
+            ],
+            'accounts' => ['rows.*' => ['required', 'in:0,1']],
+            'markets' => ['rows.*' => ['array'], 'rows.*.*' => ['nullable', 'string', 'max:16']],
+            'currencies' => [
+                'rows.*' => ['array:on,min,max,from,until,priority'],
+                'rows.*.on' => ['required', 'in:0,1'],
+                'rows.*.min' => ['nullable', 'regex:/^\d{1,15}(\.\d{1,6})?$/'],
+                'rows.*.max' => ['nullable', 'regex:/^\d{1,15}(\.\d{1,6})?$/'],
+                'rows.*.from' => ['nullable', 'date_format:Y-m-d'],
+                'rows.*.until' => ['nullable', 'date_format:Y-m-d'],
+                'rows.*.priority' => ['required', 'integer', 'between:1,999'],
+            ],
+            'another-currency' => ['rows.account' => ['required', 'integer'], 'rows.market' => ['required', 'string', 'max:16'], 'rows.currency' => ['required', Rule::in($this->currenciesOfTheGateway())]],
+            'channels' => [
+                'rows.*' => ['array:channels,methods'],
+                'rows.*.channels' => ['array'],
+                'rows.*.channels.*' => ['nullable', Rule::in(['', ...array_column(PaymentChannel::cases(), 'value')])],
+                'rows.*.methods' => ['array'],
+                'rows.*.methods.*' => ['nullable', Rule::in(['', ...$this->methodsOfTheGateway()])],
+            ],
+            'order' => ['rows.*' => ['nullable', 'integer', 'between:1,99']],
+        };
+    }
+
+    public function after(): array
+    {
+        return $this->route('section') !== 'currencies' ? [] : [function (Validator $validator): void {
+            foreach ((array) $this->input('rows') as $key => $row) {
+                $places = CurrencyMinorUnit::places(currencyCode: substr((string) strrchr((string) $key, '|'), 1));
+                foreach (['min', 'max'] as $limit) {
+                    if (strlen(rtrim((string) substr((string) strrchr((string) ($row[$limit] ?? ''), '.'), 1), '0')) > $places) {
+                        $validator->errors()->add("rows.$key.$limit", translate('this_currency_has_no_coin_that_small'));
+                    }
+                }
+                if (filled($row['min'] ?? null) && filled($row['max'] ?? null) && is_numeric($row['min']) && is_numeric($row['max']) && bccomp($row['min'], $row['max'], 6) > 0) {
+                    $validator->errors()->add("rows.$key.max", translate('the_most_is_less_than_the_least'));
+                }
+                if (filled($row['from'] ?? null) && filled($row['until'] ?? null) && $row['from'] > $row['until']) {
+                    $validator->errors()->add("rows.$key.until", translate('it_ends_before_it_begins'));
+                }
+            }
+        }];
+    }
+
+    /** @return array<string|int, mixed> */
+    public function rows(): array
+    {
+        $rows = $this->validated('rows');
+
+        return $this->route('section') === 'order' ? array_map(static fn (?string $position): ?int => blank($position) ? null : (int) $position, $rows) : $rows;
+    }
+
+    /** @return list<string> */
+    private function methodsOfTheGateway(): array
+    {
+        return array_map(static fn (PaymentMethodKind $method): string => $method->value, app(GatewayOverview::class)->describe(key: (string) $this->route('gateway'))?->methods ?? []);
+    }
+
+    /** @return list<string> */
+    private function currenciesOfTheGateway(): array
+    {
+        $taken = app(GatewayOverview::class)->describe(key: (string) $this->route('gateway'))?->currencies;
+
+        return $taken === null ? app(MarketsOfTheShop::class)->currencies() : array_keys($taken);
+    }
+}

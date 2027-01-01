@@ -9,8 +9,8 @@ use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Payments\GatewayAnswer;
 use App\Services\Payments\GatewayReturnLog;
 use App\Services\Payments\GatewayTransactionState;
-use App\Services\Payments\PaymentGatewayMode;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
+use App\Services\Payments\Gateways\TakesTheAccountOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\PendingRequest;
@@ -279,12 +279,25 @@ class LiqPay
 class LiqPayController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
+    use TakesTheAccountOfAPayment;
+
+    private const GATEWAY = LiqPay::GATEWAY;
+
+    /** LiqPay under the keys in use, or null while there are none: without them nothing is started, signed or asked. */
+    private ?LiqPay $liqPay = null;
+    private bool $isInTestMode = false;
 
     private PaymentRequest $payment;
 
     public function __construct(PaymentRequest $payment)
     {
         $this->payment = $payment;
+    }
+
+    private function useSettings(?object $values, string $mode): void
+    {
+        $this->isInTestMode = $mode === GatewayAccountRegistry::ENVIRONMENT_TEST;
+        $this->liqPay = empty($values->public_key) || empty($values->private_key) ? null : new LiqPay($values->public_key, $values->private_key);
     }
 
     public function payment(Request $request): JsonResponse|string|RedirectResponse
@@ -296,7 +309,8 @@ class LiqPayController extends Controller implements SaysWhatBecameOfAPayment
                 return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
             }
 
-            $liqpay = $this->liqPay();
+            $this->takesTheAccountOf(payment: $data);
+            $liqpay = $this->liqPay;
             if ($liqpay === null) {
                 return back();
             }
@@ -350,7 +364,8 @@ class LiqPayController extends Controller implements SaysWhatBecameOfAPayment
     /** What the request carries under LiqPay's signature, or, where it carries nothing of LiqPay's, its answer to a question of the shop's own. */
     private function outcomeFor(PaymentRequest $payment, GatewayAnswer $sent): GatewayTransactionState
     {
-        $liqpay = $this->liqPay();
+        $this->takesTheAccountOf(payment: $payment);
+        $liqpay = $this->liqPay;
         $isSent = $sent->text('data') !== '';
         $answer = match (true) {
             $liqpay === null => GatewayAnswer::of(decoded: null),
@@ -391,31 +406,12 @@ class LiqPayController extends Controller implements SaysWhatBecameOfAPayment
         $status = $answer->text('status');
         $orderId = $answer->text('order_id');
 
-        if ($status === 'success' || ($status === 'sandbox' && $this->isInTestMode())) {
+        if ($status === 'success' || ($status === 'sandbox' && $this->isInTestMode)) {
             return $answer->paidInWholeUnits(reference: 'payment_id', amount: 'amount', currency: 'currency', merchantReference: $orderId);
         }
 
         return in_array($status, ['failure', 'error'], true) && Str::isUuid($orderId)
             ? GatewayTransactionState::refused(reference: $answer->text('payment_id'), merchantReference: $orderId)
             : GatewayTransactionState::unknown();
-    }
-
-    private function isInTestMode(): bool
-    {
-        return app(PaymentGatewayMode::class)->of(gateway: LiqPay::GATEWAY) === GatewayAccountRegistry::ENVIRONMENT_TEST;
-    }
-
-    /** LiqPay under this shop's keys, or null while its settings hold none: without them nothing is started, signed or asked. */
-    private function liqPay(): ?LiqPay
-    {
-        $config = $this->payment_config(LiqPay::GATEWAY, 'payment_config');
-        $values = null;
-        if (!is_null($config) && $config->mode == 'live') {
-            $values = json_decode($config->live_values);
-        } elseif (!is_null($config) && $config->mode == 'test') {
-            $values = json_decode($config->test_values);
-        }
-
-        return empty($values->public_key) || empty($values->private_key) ? null : new LiqPay($values->public_key, $values->private_key);
     }
 }

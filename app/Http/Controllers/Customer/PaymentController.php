@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Customer;
 
 use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\PricesAPaymentStartedWith;
+use App\Services\Checkout\EmailOfTheCustomer;
 use App\Services\Checkout\TriesAtCheckout;
 use App\Services\Checkout\UnitsHeldWhilePaying;
 use App\Services\Checkout\WaysToPay;
@@ -14,6 +15,7 @@ use App\Services\Profiles\Credit\OrderCredit;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\CheckoutCurrency;
+use App\Services\Payments\Doors\StartAtTheDoor;
 use App\Services\Marketplace\PaymentRoutingService;
 use Illuminate\Support\Facades\Schema;
 use function App\Utils\payment_gateways;
@@ -298,10 +300,7 @@ class PaymentController extends Controller
         if ($redirectLink instanceof PaymentStartRefused) {
             $held->letGo(shopperId: $carts->first()?->customer_id, isGuest: (bool) $carts->first()?->is_guest);
             if (in_array($request['payment_request_from'], ['app'])) {
-                return response()->json([
-                    'message' => $redirectLink->message,
-                    'errors' => [['code' => $redirectLink->code, 'message' => $redirectLink->message]],
-                ], 403);
+                return response()->json($redirectLink->toTheApp(), 403);
             }
 
             Toastr::error($redirectLink->message);
@@ -363,6 +362,10 @@ class PaymentController extends Controller
     /** What the customer is told when the chosen gateway takes neither their currency nor the market's own, or null when the payment can be charged. */
     private function unusableCurrencyMessage(Request $request): ?string
     {
+        if (app(StartAtTheDoor::class)->governs(request: $request)) {
+            return null;
+        }
+
         $decision = app(GatewayCurrencySupport::class)->decideForRequest($request);
 
         return $decision->refused() ? $decision->message() : null;
@@ -442,7 +445,7 @@ class PaymentController extends Controller
         return response()->json(['message' => 'Payment succeeded'], 200);
     }
 
-    public function fail(Request $request): JsonResponse|\Illuminate\Contracts\View\View
+    public function fail(Request $request): JsonResponse|RedirectResponse|\Illuminate\Contracts\View\View
     {
         // The apps expect JSON here; but gateways also redirect the shopper's
         // BROWSER to this route, which used to dead-end on raw {"message":
@@ -451,6 +454,11 @@ class PaymentController extends Controller
         if ($request->expectsJson() || (session()->has('payment_mode') && session('payment_mode') == 'app')) {
             return response()->json(['message' => 'Payment failed'], 403);
         }
+        // A page of the browser says that somebody is back and never how a payment ended: what is still undecided is waiting, not failed.
+        if ($open = app(StartAtTheDoor::class)->newestOpenPaymentOf(request: $request)) {
+            return redirect()->route('payment-waiting', ['payment' => $open->id]);
+        }
+
         return view(VIEW_FILE_NAMES['payment_failed'] ?? 'web-views.checkout.payment-failed');
     }
 
@@ -464,6 +472,9 @@ class PaymentController extends Controller
                 if ($transactionReference) {
                     $orderIds = Order::where(['transaction_ref' => $transactionReference])->get()->pluck('id')->toArray();
                     session(['order_success_ids' => $orderIds]);
+                }
+                if (empty($orderIds) && $open = app(StartAtTheDoor::class)->newestOpenPaymentOf(request: $request)) {
+                    return redirect()->route('payment-waiting', ['payment' => $open->id]);
                 }
 
                 Toastr::success(translate('Payment_success'));
@@ -566,7 +577,7 @@ class PaymentController extends Controller
             if ($address) {
                 $payer = new Payer(
                     $address->contact_person_name,
-                    $address->email,
+                    EmailOfTheCustomer::orWhatWasFound(request: $request, email: $address->email),
                     $address->phone,
                     ''
                 );
@@ -581,7 +592,7 @@ class PaymentController extends Controller
         } else {
             $payer = new Payer(
                 $customer['f_name'] . ' ' . $customer['l_name'],
-                $customer['email'],
+                EmailOfTheCustomer::orWhatWasFound(request: $request, email: $customer['email']),
                 $customer['phone'],
                 ''
             );
@@ -591,7 +602,15 @@ class PaymentController extends Controller
             }
         }
 
-        $currency_code = app(GatewayCurrencySupport::class)->decideForRequest($request)->chargedIn();
+        $door = app(StartAtTheDoor::class);
+        $isChosenAtTheDoor = $door->governs(request: $request);
+        if ($refusal = $door->refusalOfTheBasket(request: $request, amount: (float) $paymentAmount, addressId: $additionalData['address_id'] ?? null)) {
+            return $refusal;
+        }
+
+        $currency_code = $isChosenAtTheDoor
+            ? app(GatewayCurrencySupport::class)->customersCurrencyCode($request)
+            : app(GatewayCurrencySupport::class)->decideForRequest($request)->chargedIn();
         if (getWebConfig(name: 'currency_model') == 'multi_currency') {
             $paymentAmount = usdToAnotherCurrencyConverter(currencyCode: $currency_code, amount: $paymentAmount);
         }
@@ -613,7 +632,7 @@ class PaymentController extends Controller
          * Only a gateway the platform offers at all is judged: whether an unknown gateway may start a
          * payment is a different question with its own answer, and this must not take it over.
          */
-        if ($this->routingHidesTheChosenMethod(method: (string) $request['payment_method'], amount: (float) $totalInTheShopsCurrency, addressId: $additionalData['address_id'] ?? null)) {
+        if (!$isChosenAtTheDoor && $this->routingHidesTheChosenMethod(method: (string) $request['payment_method'], amount: (float) $totalInTheShopsCurrency, addressId: $additionalData['address_id'] ?? null)) {
             return new PaymentStartRefused(
                 code: 'payment-method',
                 message: translate('this_payment_method_is_not_available_for_this_order'),
@@ -639,7 +658,7 @@ class PaymentController extends Controller
 
         // And a method that is paid later only while it is offered for this very order: its market, its currency, its amount (D2-09). The page that
         // listed it may be an hour old, and the app lists methods without knowing an amount at all.
-        if (app(BnplOffer::class)->refusesToTake(
+        if (!$isChosenAtTheDoor && app(BnplOffer::class)->refusesToTake(
             gateway: (string) $request['payment_method'],
             chargedIn: (string) $currency_code,
             amount: $paymentAmount,
@@ -731,9 +750,19 @@ class PaymentController extends Controller
             return back();
         }
 
+        $door = app(StartAtTheDoor::class);
+        if ($refusal = $door->refusalOfATopUp(request: $request)) {
+            if (in_array($request['payment_request_from'], ['app'])) {
+                return response()->json($refusal->toTheApp(), 403);
+            }
+            Toastr::error($refusal->message);
+
+            return back();
+        }
+
         $currencySupport = app(GatewayCurrencySupport::class);
         $currentCurrency = $currencySupport->customersCurrencyCode($request);
-        $currency_code = $currencySupport->decideForRequest($request)->chargedIn();
+        $currency_code = $door->governs(request: $request) ? $currentCurrency : $currencySupport->decideForRequest($request)->chargedIn();
         $paymentAmount = $request['amount'];
         if (getWebConfig(name: 'currency_model') == 'multi_currency') {
             // The figure comes through the guard: it is what the gateway will be asked for and what the credit will be written at, and
@@ -780,7 +809,7 @@ class PaymentController extends Controller
 
         $payer = new Payer(
             $customer->f_name . ' ' . $customer->l_name,
-            $customer['email'],
+            EmailOfTheCustomer::orWhatWasFound(request: $request, email: $customer['email']),
             $customer->phone,
             ''
         );

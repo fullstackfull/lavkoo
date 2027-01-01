@@ -7414,7 +7414,7 @@ return [
 	"store_secondary_banner" => "بانر المتجر الثانوي",
 	"stores" => "مخازن",
 	"street_1,_street_2,_street_3,_street_4" => "شارع 1، شارع 2، شارع 3، شارع 4",
-	"stripe" => "شريط",
+	"stripe" => "Stripe",
 	"sub" => "الفرعية",
 	"sub-title" => "العنوان الفرعي",
 	"sub_Categories" => 'الأقسام الفرعية',

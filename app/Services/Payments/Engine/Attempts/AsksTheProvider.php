@@ -6,7 +6,7 @@ use App\Enums\Payments\PaymentCapability;
 use App\Enums\Payments\PaymentState;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
-use App\Services\Payments\Engine\Accounts\MerchantAccounts;
+use App\Services\Payments\Engine\Contracts\OpensAccounts;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Data\AccountInUse;
@@ -30,7 +30,7 @@ final class AsksTheProvider
 
     public function __construct(
         private readonly PaymentConnectors $connectors,
-        private readonly MerchantAccounts $accounts,
+        private readonly OpensAccounts $accounts,
         private readonly AttemptRegister $attempts,
     ) {
     }
@@ -38,6 +38,12 @@ final class AsksTheProvider
     /** Sends an attempt once. Called again it answers with what stands, which may be another attempt for the same thing, and sends nothing. */
     public function start(string $attemptId, string $returnTo, string $notifyAt): Attempt
     {
+        $attempt = PaymentAttempt::query()->findOrFail($attemptId)->toAttempt();
+        if ($attempt->state === PaymentState::CREATED && $this->accounts->ofAttempt(attempt: $attempt) === null) {
+            Log::critical('payments.the_account_of_an_attempt_cannot_be_opened', ['attempt' => $attemptId, 'gateway' => $attempt->route->gateway]);
+
+            return $attempt;
+        }
         if (!$this->attempts->claimToSend(attemptId: $attemptId)) {
             return $this->attempts->whatStandsFor(attemptId: $attemptId);
         }
@@ -104,12 +110,12 @@ final class AsksTheProvider
         $row = PaymentAttempt::query()->findOrFail($attemptId);
         $attempt = $row->toAttempt();
         $connector = $this->connectors->connector($row->gateway);
-        $account = PaymentGatewayAccount::query()->find($row->account_id);
+        $account = $this->accounts->ofAttempt(attempt: $attempt);
         if ($connector === null || $account === null) {
             return $attempt;
         }
         try {
-            $answer = $question($connector, $this->accounts->open(account: $account), $attempt);
+            $answer = $question($connector, $account, $attempt);
         } catch (Throwable $failure) {
             // Its words are not kept: they may quote the request, and the request carries a key.
             Log::warning('payments.provider_did_not_answer', ['attempt' => $attemptId, 'gateway' => $row->gateway, 'asked' => $kind, 'failure' => $failure::class]);

@@ -36,6 +36,7 @@ use App\Http\Controllers\RestAPI\v1\NewsletterController;
 use App\Http\Controllers\RestAPI\v1\NotificationController;
 use App\Http\Controllers\RestAPI\v1\OrderController;
 use App\Http\Controllers\RestAPI\v1\OrderEditController;
+use App\Http\Controllers\RestAPI\v1\PaymentOptionsController;
 use App\Http\Controllers\RestAPI\v1\ProductController;
 use App\Http\Controllers\RestAPI\v1\ProductQuestionController;
 use App\Http\Controllers\RestAPI\v1\ReviewController;
@@ -349,10 +350,10 @@ Route::get('/cash', function () {
             Route::group(['prefix' => 'order'], function () {
                 Route::controller(OrderController::class)->group(function () {
                     // An order is written, so it is a POST; the GET beside it is what the installed apps send.
-                    Route::get('place', 'place_order')->middleware(['storefront', 'storefront.sellable', 'storefront.method:cash_on_delivery']);
-                    Route::post('place', 'place_order')->middleware(['storefront', 'storefront.sellable', 'storefront.method:cash_on_delivery']);
+                    Route::get('place', 'place_order')->middleware(['storefront', 'storefront.sellable', 'storefront.method:cash_on_delivery', 'storefront.email']);
+                    Route::post('place', 'place_order')->middleware(['storefront', 'storefront.sellable', 'storefront.method:cash_on_delivery', 'storefront.email']);
                     Route::get('offline-payment-method-list', 'offline_payment_method_list');
-                    Route::post('place-by-offline-payment', 'placeOrderByOfflinePayment')->middleware(['storefront', 'storefront.sellable', 'storefront.method:offline_payment']);
+                    Route::post('place-by-offline-payment', 'placeOrderByOfflinePayment')->middleware(['storefront', 'storefront.sellable', 'storefront.method:offline_payment', 'storefront.email']);
                 });
                 Route::controller(CustomerController::class)->group(function () {
                     Route::get('details', 'get_order_details');
@@ -428,8 +429,8 @@ Route::get('/cash', function () {
 
         Route::group(['prefix' => 'order'], function () {
             Route::controller(OrderController::class)->group(function () {
-                Route::get('place-by-wallet', 'placeOrderByWallet')->middleware(['storefront', 'storefront.sellable', 'storefront.wallet']);
-                Route::post('place-by-wallet', 'placeOrderByWallet')->middleware(['apiGuestCheck', 'storefront', 'storefront.sellable', 'storefront.wallet']);
+                Route::get('place-by-wallet', 'placeOrderByWallet')->middleware(['storefront', 'storefront.sellable', 'storefront.wallet', 'storefront.email']);
+                Route::post('place-by-wallet', 'placeOrderByWallet')->middleware(['apiGuestCheck', 'storefront', 'storefront.sellable', 'storefront.wallet', 'storefront.email']);
                 Route::get('refund', 'refund_request');
                 Route::post('refund-store', 'store_refund');
                 Route::get('refund-details', 'refund_details');
@@ -486,11 +487,18 @@ Route::get('/cash', function () {
         });
     });
 
-    Route::group(['prefix' => 'digital-payment', 'middleware' => ['apiGuestCheck', 'storefront', 'storefront.sellable', 'storefront.method:digital_payment']], function () {
+    Route::group(['prefix' => 'payment-options', 'middleware' => ['apiGuestCheck', 'storefront', 'throttle:60,1,payment-options']], function () {
+        Route::controller(PaymentOptionsController::class)->group(function () {
+            Route::get('/', 'options')->name('api.v1.payment-options');
+            Route::get('payment/{paymentId}', 'payment')->whereUuid('paymentId');
+        });
+    });
+
+    Route::group(['prefix' => 'digital-payment', 'middleware' => ['apiGuestCheck', 'storefront', 'storefront.sellable', 'storefront.method:digital_payment', 'storefront.email']], function () {
         Route::post('/', [PaymentController::class, 'payment']);
     });
 
-    Route::group(['prefix' => 'add-to-fund', 'middleware' => ['auth:api', 'storefront', 'storefront.sellable', 'storefront.method:digital_payment']], function () {
+    Route::group(['prefix' => 'add-to-fund', 'middleware' => ['auth:api', 'storefront', 'storefront.sellable', 'storefront.method:digital_payment', 'storefront.email']], function () {
         Route::post('/', [PaymentController::class, 'customer_add_to_fund_request']);
     });
 

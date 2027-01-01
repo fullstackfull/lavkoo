@@ -244,6 +244,9 @@ class ScheduleDefinition
         */
         $schedule->command(FollowsUpPayments::COMMAND)->everyTenMinutes()->withoutOverlapping(30);
 
+        // Lays the statements of the gateways beside their payments. It reads and writes nothing while the shop does not keep them.
+        $schedule->command('payments:settlements')->hourlyAt(47)->withoutOverlapping(60);
+
         /*
         | Whether orders, payments, settlements and refunds still agree, every night. Both only read and end with a failure
         | where they find a difference the night before did not have, which is what warns the operators; the page of the books names all that are open.

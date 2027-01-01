@@ -8,9 +8,10 @@ use App\Models\PaymentAccountAssignment;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\AmountNotExact;
-use App\Services\Payments\Engine\Contracts\PaymentConnectors;
+use App\Services\Payments\Engine\CountsTheUnits;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\Data\PaymentContext;
+use Brick\Math\BigDecimal;
 use DateTimeInterface;
 use Illuminate\Container\Attributes\Singleton;
 
@@ -18,7 +19,7 @@ use Illuminate\Container\Attributes\Singleton;
 #[Singleton]
 final class FitsAnAccount
 {
-    public function __construct(private readonly MerchantAccounts $accounts, private readonly PaymentConnectors $connectors)
+    public function __construct(private readonly MerchantAccounts $accounts, private readonly CountsTheUnits $units)
     {
     }
 
@@ -44,7 +45,7 @@ final class FitsAnAccount
             $this->methods(assignment: $assignment, gateway: $gateway) === [] => ExclusionReason::METHOD,
             $gateway->regions !== [] && !isset($gateway->regions[$account->region]) => ExclusionReason::REGION_UNKNOWN,
             $this->accounts->missing(account: $account) !== [] => ExclusionReason::MISSING_CREDENTIALS,
-            default => $context->amount === null ? null : $this->whyNotOfThisAmount(assignment: $assignment, context: $context),
+            default => $context->amount === null ? null : $this->whyNotOfThisAmount(assignment: $assignment, gateway: $gateway, context: $context),
         };
     }
 
@@ -54,16 +55,18 @@ final class FitsAnAccount
         return array_values(array_filter($assignment->ways(), static fn (PaymentMethodKind $way): bool => in_array($way, $gateway->methods, true)));
     }
 
-    private function whyNotOfThisAmount(PaymentAccountAssignment $assignment, PaymentContext $context): ?ExclusionReason
+    private function whyNotOfThisAmount(PaymentAccountAssignment $assignment, GatewayDescription $gateway, PaymentContext $context): ?ExclusionReason
     {
-        if ($assignment->isBelowItsLimit($context->amount)) {
+        $amount = BigDecimal::of($context->amount);
+        $takes = $gateway->currencies[$context->currency] ?? [];
+        if ($assignment->isBelowItsLimit($context->amount) || (isset($takes['least']) && $amount->isLessThan($takes['least']))) {
             return ExclusionReason::AMOUNT_BELOW;
         }
-        if ($assignment->isAboveItsLimit($context->amount)) {
+        if ($assignment->isAboveItsLimit($context->amount) || (isset($takes['greatest']) && $amount->isGreaterThan($takes['greatest']))) {
             return ExclusionReason::AMOUNT_ABOVE;
         }
         try {
-            $this->connectors->connector($assignment->gateway)?->amount(amount: $context->amount, currency: $context->currency);
+            $this->units->of(gateway: $gateway->key, amount: $context->amount, currency: $context->currency, account: $assignment->account);
         } catch (AmountNotExact) {
             return ExclusionReason::AMOUNT_NOT_EXACT;
         }
