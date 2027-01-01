@@ -50,7 +50,7 @@
                                     @endforelse
                                 </div>
                                 @if (!$isVoid && !$left[$item->id]->isZero() && $lines->isNotEmpty())
-                                    <form method="POST" action="{{ route('admin.odoo.purchases.bills.divide', [$invoice->id, $item->id]) }}" class="k-beside__decide">
+                                    <form method="POST" action="{{ route('admin.odoo.purchases.bills.divide', [$invoice->id, $item->id]) }}" class="k-beside__decide is-line">
                                         @csrf
                                         <select class="k-select" name="line_id" required aria-label="{{ translate('line_of_a_request') }}">
                                             <option value="">{{ translate('line_of_a_request') }}</option>

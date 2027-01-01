@@ -215,7 +215,8 @@ class DirectOrders
                 'updated_at' => now(),
             ]) === 1;
             $order = DirectOrder::query()->where('once_key', $onceKey)->lockForUpdate()->firstOrFail();
-            $known = $order->lines()->get()->keyBy(static fn (DirectOrderLine $line): string => $line->line_type . ':' . $line->line_id);
+            // Read under the lock: a plain read here still sees the moment before the other person made them.
+            $known = $order->lines()->lockForUpdate()->get()->keyBy(static fn (DirectOrderLine $line): string => $line->line_type . ':' . $line->line_id);
             $missing = $sources->diffKeys($known);
             if ($missing->isEmpty()) {
                 return;

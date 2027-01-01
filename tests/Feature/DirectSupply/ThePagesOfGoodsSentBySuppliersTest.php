@@ -3,6 +3,7 @@
 namespace Tests\Feature\DirectSupply;
 
 use App\Enums\DirectSupply\GoodsSource;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\DirectOrder;
 use App\Models\OperationalCostInvoice;
 use App\Models\SupplierBill;
@@ -12,6 +13,7 @@ use App\Models\SupplyAgreement;
 use App\Models\SupplySource;
 use App\Services\DirectSupply\SupplierAccounts;
 use App\Services\DirectSupply\Support\SupplySwitches;
+use App\Services\Staff\StaffCostRoutes;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -144,12 +146,26 @@ class ThePagesOfGoodsSentBySuppliersTest extends AdminPagesTestCase
         $this->assertSame(['3.375000'], OperationalCostInvoice::query()->pluck('total')->all(), 'The same bill twice is one bill.');
     }
 
-    public function test_every_address_asks_for_the_permission_of_the_costs(): void
+    public function test_the_page_of_all_invoices_says_why_such_a_bill_is_not_approved_there(): void
+    {
+        $this->post(route('admin.odoo.purchases.switches.save'), array_fill_keys(SupplySwitches::ALL, '1'));
+        $this->post(route('admin.odoo.purchases.bills.store'), ['kind' => 'bill', 'supplier_id' => $this->supplier()->id, 'invoice_number' => 'B-5', 'invoice_date' => '2026-11-20', 'currency' => 'SAR', 'tax_state' => 'undecided', 'items' => [['kind' => 'goods', 'amount' => '60']]]);
+        $this->post(route('admin.odoo.purchases.switches.save'), []);
+        $invoice = OperationalCostInvoice::query()->sole();
+        $this->post(route('admin.operational-costs.invoices.approve', $invoice->id))->assertRedirect();
+        $this->assertToastContains(translate('supply_refused_bills_are_off'));
+        $this->assertNotSame(OperationalCostInvoice::STATUS_APPROVED, $invoice->fresh()->status);
+        $this->get(route('admin.odoo.purchases.bills.show', $invoice->id))->assertOk();
+    }
+
+    public function test_every_address_asks_for_the_permission_of_the_costs_and_is_closed_to_staff_of_one_country(): void
     {
         $addresses = collect(Route::getRoutes()->getRoutes())->filter(static fn ($route): bool => str_starts_with((string) $route->getName(), 'admin.odoo.purchases.'));
         $this->assertCount(35, $addresses);
         foreach ($addresses as $address) {
             $this->assertContains('module:operational_costs', $address->gatherMiddleware(), $address->getName());
+            $this->assertContains(ScopeIntegrationsToStaffCountries::class, $address->gatherMiddleware(), $address->getName());
+            $this->assertSame(['unavailable'], StaffCostRoutes::ruleOf(controller: $address->getControllerClass(), method: $address->getActionMethod()), $address->getName());
         }
     }
 }

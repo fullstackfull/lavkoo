@@ -49,7 +49,7 @@
                             @endif
                         </div>
                         @unless (in_array($key, $asked, true))
-                            <form method="POST" action="{{ route('admin.odoo.purchases.sales.source', $address) }}" class="k-beside__decide">
+                            <form method="POST" action="{{ route('admin.odoo.purchases.sales.source', $address) }}" class="k-beside__decide is-line">
                                 @csrf
                                 <input type="hidden" name="line" value="{{ $key }}">
                                 <select class="k-select" name="source" required aria-label="{{ translate('where_the_goods_come_from') }}">
@@ -88,7 +88,7 @@
 
         @if ($orders->isNotEmpty())
             <x-k.pane class="k-sheeted" :title="translate('requests_to_suppliers')">
-                <x-k.facts lines>
+                <x-k.facts lines class="is-requests">
                     @foreach ($orders as $order)
                         <div><dt><a href="{{ route('admin.odoo.purchases.orders.show', $order->id) }}"><bdi>{{ $order->reference }}</bdi></a> <bdi>{{ $order->supplier?->name }}</bdi></dt><dd><x-k.badge :tone="DirectOrderState::from($order->state)->tone()">{{ DirectOrderState::from($order->state)->label() }}</x-k.badge></dd></div>
                     @endforeach

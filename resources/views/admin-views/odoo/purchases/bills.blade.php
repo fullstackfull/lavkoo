@@ -13,7 +13,7 @@
         </x-k.page-header>
         @include('admin-views.odoo.purchases._ways')
 
-        <form method="GET" class="k-pane k-cost-ask">
+        <form method="GET" class="k-pane k-cost-ask is-line">
             <select class="k-select" name="supplier_id" aria-label="{{ translate('supplier') }}"><option value="">{{ translate('every_supplier') }}</option>@foreach ($suppliers as $supplier)<option value="{{ $supplier->id }}" @selected($supplierId === $supplier->id)>{{ $supplier->name }}</option>@endforeach</select>
             <select class="k-select" name="status" aria-label="{{ translate('state') }}"><option value="">{{ translate('every_state') }}</option>@foreach ($statuses as $one)<option value="{{ $one }}" @selected($status === $one)>{{ CostLabels::of('invoice_status', $one) }}</option>@endforeach</select>
             <button class="k-btn" type="submit">{{ translate('Filter') }}</button>

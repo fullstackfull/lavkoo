@@ -72,7 +72,7 @@
                         [translate('still_open'), $leftOfClaim[$claim->id] === null ? translate('amount_not_known') : CostFormat::amount($leftOfClaim[$claim->id], $claim->currency)],
                         [translate('since'), dateForItsReaders($claim->opened_on, 'j M Y')],
                     ]" />
-                    <form method="POST" action="{{ route('admin.odoo.purchases.accounts.give-up', [$supplier->id, $claim->id]) }}" class="k-cost-ask">
+                    <form method="POST" action="{{ route('admin.odoo.purchases.accounts.give-up', [$supplier->id, $claim->id]) }}" class="k-cost-ask is-line">
                         @csrf
                         <input class="k-input" name="why" required maxlength="500" aria-label="{{ translate('why') }}" placeholder="{{ translate('why') }}">
                         <button class="k-btn k-btn--ghost" type="submit">{{ translate('give_it_up') }}</button>

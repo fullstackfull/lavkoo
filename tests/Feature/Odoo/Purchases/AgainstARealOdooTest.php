@@ -40,12 +40,12 @@ class AgainstARealOdooTest extends PurchasesInOdooTestCase
 
     protected function setUp(): void
     {
+        parent::setUp();
         $file = getenv('ODOO_LAB_WHERE');
         if ($file === false || !is_file($file)) {
             $this->markTestSkipped('No laboratory: see docs/odoo/lab/README.md.');
         }
         $this->lab = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-        parent::setUp();
         OdooScopeRow::query()->delete();
         Http::swap(new Factory());
         $this->company = $this->lab['companies']['north'];

@@ -39,7 +39,7 @@
                 </x-k.field>
 
                 <h2>{{ translate('invoice_lines') }}</h2>
-                <table data-repeat="items" class="k-ruled">
+                <table data-repeat="items" class="k-ruled k-ruled--bill">
                     <thead><tr><th>{{ translate('what_it_is') }}</th>@foreach ($names as $name)<th>{{ $name }}</th>@endforeach</tr></thead>
                     <tbody>
                     @for ($index = 0; $index < max(count($typed), $blankLines); $index++)

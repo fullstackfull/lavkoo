@@ -11,7 +11,7 @@
         <x-k.page-header :title="translate('requests_to_suppliers')" :subtitle="translate('requests_to_suppliers_help')" />
         @include('admin-views.odoo.purchases._ways')
 
-        <form method="GET" action="{{ route('admin.odoo.purchases.sales.find') }}" class="k-pane k-cost-ask">
+        <form method="GET" action="{{ route('admin.odoo.purchases.sales.find') }}" class="k-pane k-cost-ask is-line">
             <label class="k-cost-ask__whose" for="sale-number">{{ translate('open_a_sale') }}</label>
             <select class="k-select" name="sale_type" aria-label="{{ translate('kind_of_sale') }}">
                 <option value="order">{{ translate('order_of_the_shop') }}</option>

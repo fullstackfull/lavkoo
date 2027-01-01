@@ -47,8 +47,9 @@
         @endif
 
         <x-k.dialog id="new-agreement" size="wide" :title="translate('new_agreement')" :lead="translate('new_agreement_help')">
-            <form method="POST" action="{{ route('admin.odoo.purchases.agreements.store') }}" class="k-fields">
+            <form method="POST" action="{{ route('admin.odoo.purchases.agreements.store') }}">
                 @csrf
+                <div class="modal-body k-fields">
                 @include('admin-views.odoo.purchases._supplier', ['isNeeded' => true])
                 <x-k.field :label="translate('what_the_shop_is_in_it')" for="role" required :error="$errors->first('role')">
                     <select class="k-select" id="role" name="role" required>@foreach ($roles as $role)<option value="{{ $role->value }}" @selected(old('role') === $role->value)>{{ $role->label() }}</option>@endforeach</select>
@@ -69,7 +70,11 @@
                 </x-k.field>
                 <x-k.field :label="translate('contract_reference')" for="contract_ref" :error="$errors->first('contract_ref')"><input class="k-input" id="contract_ref" name="contract_ref" maxlength="120" value="{{ old('contract_ref') }}"></x-k.field>
                 <x-k.field :label="translate('note')" for="note" :error="$errors->first('note')"><input class="k-input" id="note" name="note" maxlength="500" value="{{ old('note') }}"></x-k.field>
-                <div class="k-row"><button class="k-btn k-btn--primary" type="submit">{{ translate('save_as_a_draft') }}</button></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="k-btn k-btn--ghost" data-bs-dismiss="modal">{{ translate('cancel') }}</button>
+                    <button class="k-btn k-btn--primary" type="submit">{{ translate('save_as_a_draft') }}</button>
+                </div>
             </form>
         </x-k.dialog>
     </div>

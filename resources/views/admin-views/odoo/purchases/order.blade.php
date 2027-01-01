@@ -47,7 +47,7 @@
                                     @endforeach
                                 </div>
                                 @if ($wasAsked)
-                                    <form method="POST" action="{{ route('admin.odoo.purchases.orders.delivery', [$order->id, $line->id]) }}" class="k-beside__decide">
+                                    <form method="POST" action="{{ route('admin.odoo.purchases.orders.delivery', [$order->id, $line->id]) }}" class="k-beside__decide is-line">
                                         @csrf
                                         <select class="k-select" name="kind" aria-label="{{ translate('what_happened') }}">@foreach ([DirectDeliveries::SHIPPED, DirectDeliveries::DELIVERED, DirectDeliveries::RETURNED] as $kind)<option value="{{ $kind }}">{{ translate('delivery_' . $kind) }}</option>@endforeach</select>
                                         <input class="k-input" type="number" min="0" step="any" name="quantity" required aria-label="{{ translate('quantity') }}" placeholder="{{ translate('quantity') }}">
@@ -56,7 +56,7 @@
                                         <button class="k-btn" type="submit">{{ translate('save') }}</button>
                                     </form>
                                     @if ($isOurs)
-                                        <form method="POST" action="{{ route('admin.odoo.purchases.orders.claim', [$order->id, $line->id]) }}" class="k-beside__decide">
+                                        <form method="POST" action="{{ route('admin.odoo.purchases.orders.claim', [$order->id, $line->id]) }}" class="k-beside__decide is-line">
                                             @csrf
                                             <select class="k-select" name="reason" aria-label="{{ translate('why_the_supplier_owes_it') }}">@foreach ($claimReasons as $reason)<option value="{{ $reason }}">{{ translate('claim_reason_' . $reason) }}</option>@endforeach</select>
                                             <input class="k-input" type="number" min="0" step="any" name="quantity" required aria-label="{{ translate('quantity') }}" placeholder="{{ translate('quantity') }}">
@@ -67,7 +67,7 @@
                                     @endif
                                 @endif
                                 @if ($isOpen && $isOurs)
-                                    <form method="POST" action="{{ route('admin.odoo.purchases.orders.cost', [$order->id, $line->id]) }}" class="k-beside__decide">
+                                    <form method="POST" action="{{ route('admin.odoo.purchases.orders.cost', [$order->id, $line->id]) }}" class="k-beside__decide is-line">
                                         @csrf
                                         <input class="k-input" type="number" min="0" step="any" name="unit_cost" required value="{{ CostFormat::figure($line->unit_cost) === CostFormat::DASH ? '' : CostFormat::figure($line->unit_cost) }}" aria-label="{{ translate('cost_of_one') }}" placeholder="{{ translate('cost_of_one') }}">
                                         <button class="k-btn" type="submit">{{ translate('the_supplier_said_this_cost') }}</button>

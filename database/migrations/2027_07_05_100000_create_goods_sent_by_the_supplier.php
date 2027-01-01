@@ -33,7 +33,7 @@ return new class extends Migration {
                 $table->unsignedBigInteger('legal_entity_id')->default(0);
                 $table->string('contract_ref', 120)->nullable();
                 $table->string('role', 24);
-                $table->decimal('commission_percent', 9, 4)->nullable();
+                $table->decimal('commission_percent', 11, 4)->nullable();
                 $table->string('request_sent_by', 8)->default('shop');
                 $table->date('starts_on');
                 $table->date('ends_on')->nullable();
@@ -66,7 +66,7 @@ return new class extends Migration {
                 $table->unsignedBigInteger('supplier_id')->nullable()->index();
                 $table->unsignedBigInteger('agreement_id')->nullable()->index();
                 $table->string('role', 24)->nullable();
-                $table->decimal('commission_percent', 9, 4)->nullable();
+                $table->decimal('commission_percent', 11, 4)->nullable();
                 $table->string('decided_from', 24);
                 $table->unsignedBigInteger('decided_by')->nullable();
                 $table->string('note', 500)->nullable();

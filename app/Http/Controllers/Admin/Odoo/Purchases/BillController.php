@@ -32,7 +32,7 @@ class BillController extends Controller
 
     private const PAGE_SIZE = 25;
 
-    private const BLANK_LINES = 5;
+    private const BLANK_LINES = 3;
 
     private const LINES_TO_CHOOSE_FROM = 200;
 
