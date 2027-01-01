@@ -2,9 +2,11 @@
 
 namespace App\Services\Markets\Drafts;
 
+use App\Enums\Markets\CustomerEmail;
 use App\Models\Market;
 use App\Services\Address\AddressImporter;
 use App\Services\Address\AddressSchema;
+use App\Services\Markets\CustomerEmailRule;
 use App\Services\Markets\MarketRegister;
 use App\Services\Markets\MarketRegisterWriter;
 use App\Services\Markets\ShippedMarkets;
@@ -38,13 +40,14 @@ final class MarketDrafts
         private readonly ShippedMarkets $shipped,
         private readonly StorefrontLifecycle $lifecycle,
         private readonly AddressImporter $places,
+        private readonly CustomerEmailRule $customerEmail,
     ) {
     }
 
     /**
      * What laying the drafts would do, market by market. It writes nothing.
      *
-     * @return list<array{code: string, name: string, what: string, why: ?string, state: ?string, draft: array<string, mixed>, given: array<string, mixed>, differences: array<string, array{here: mixed, draft: mixed}>, places: array{regions: int, cities: int}, notes: list<string>}>
+     * @return list<array{code: string, name: string, what: string, why: ?string, state: ?string, draft: array<string, mixed>, given: array<string, mixed>, differences: array<string, array{here: mixed, draft: mixed}>, places: array{regions: int, cities: int}, customer_email: ?CustomerEmail, notes: list<string>}>
      */
     public function plan(): array
     {
@@ -66,6 +69,10 @@ final class MarketDrafts
                     self::COMPLETED => $market['given'] === [] ? null : $this->writer->change(code: $market['code'], changes: $market['given'], by: $by),
                     default => null,
                 };
+
+                if ($market['customer_email'] !== null) {
+                    $this->customerEmail->decide(storefront: $market['code'], rule: $market['customer_email'], by: $by);
+                }
 
                 if (array_sum($market['places']) > 0) {
                     $files = $this->file->placesOf($market['code']);
@@ -109,13 +116,15 @@ final class MarketDrafts
         $given = $row === null || $why !== null ? [] : $this->whatIsEmptyIn(row: $row, draft: $draft);
         $places = $why === null ? $this->placesToAdd($code) : ['regions' => 0, 'cities' => 0];
 
+        $customerEmail = $why === null && $this->customerEmail->of($code) === null ? $this->file->customerEmailOf($code) : null;
+
         return [
             'code' => $code,
             'name' => $this->file->nameOf($code),
             'what' => match (true) {
                 $why !== null => self::STAYS,
                 $row === null => self::ADDED,
-                $given !== [] || array_sum($places) > 0 => self::COMPLETED,
+                $given !== [] || array_sum($places) > 0 || $customerEmail !== null => self::COMPLETED,
                 default => self::STAYS,
             },
             'why' => $why,
@@ -124,6 +133,7 @@ final class MarketDrafts
             'given' => $given,
             'differences' => $row === null ? [] : $this->differencesOf(row: $row, draft: array_diff_key($draft, $given)),
             'places' => $places,
+            'customer_email' => $customerEmail,
             'notes' => $this->file->notesOf($code),
         ];
     }

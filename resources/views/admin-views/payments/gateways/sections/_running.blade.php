@@ -22,7 +22,7 @@
                     </x-k.field>
                     <x-k.field :label="translate('mode')" for="running-mode-{{ $loop->index }}">
                         <select class="form-select" id="running-mode-{{ $loop->index }}" name="rows[{{ $key }}][environment]">
-                            <option value="">{{ translate($market ? 'as_in_every_market' : 'nobody_said') }}</option>
+                            <option value="">{{ translate($market ? 'as_in_every_market' : 'not_set') }}</option>
                             <option value="test" @selected(($says['environment'] ?? null) === 'test')>{{ translate('test') }}</option>
                             <option value="live" @selected(($says['environment'] ?? null) === 'live')>{{ translate('live') }}</option>
                         </select>

@@ -10,6 +10,7 @@ use App\Services\Payments\GatewayConfirmations;
 use App\Services\Payments\GatewayReferencesOfAPayment;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
+use App\Services\Payments\Gateways\TakesTheAccountOfAPayment;
 use App\Traits\Processor;
 use Closure;
 use Illuminate\Foundation\Application;
@@ -28,6 +29,7 @@ use Ramsey\Uuid\Uuid;
 class PaypalPaymentController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
+    use TakesTheAccountOfAPayment;
 
     /** The key this shop stores PayPal's settings and its payments under. */
     private const GATEWAY = 'paypal';
@@ -57,23 +59,17 @@ class PaypalPaymentController extends Controller implements SaysWhatBecameOfAPay
 
     public function __construct(PaymentRequest $payment)
     {
-        $config = $this->payment_config(self::GATEWAY, 'payment_config');
-        if (!is_null($config) && $config->mode == 'live') {
-            $this->config_values = json_decode($config->live_values);
-        } elseif (!is_null($config) && $config->mode == 'test') {
-            $this->config_values = json_decode($config->test_values);
-        }
+        $this->useTheSettingsOfTheShop();
 
-        // A configuration row whose mode is neither "live" nor "test" leaves the credential blob
-        // unread, and reading a property off it then throws — in the CONSTRUCTOR, which Laravel runs
-        // whenever it gathers this route's middleware. So one malformed settings row took down
-        // `route:list`, every page that enumerates routes, and this gateway's own endpoints. Guarded
-        // rather than assumed: an unusable configuration is a gateway that cannot take a payment,
-        // which is what the readiness check reports, not a fatal error.
-        if ($config && $this->config_values) {
-            $this->base_url = ($config->mode == 'test') ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com';
-        }
         $this->payment = $payment;
+    }
+
+    private function useSettings(?object $values, string $mode): void
+    {
+        $this->config_values = $values;
+        $this->base_url = $mode === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
+        // What PayPal lets one merchant in with opens nothing of another's.
+        $this->access_token = null;
     }
 
     /** Opens an order at PayPal and sends the customer there to agree to it. */
@@ -91,6 +87,10 @@ class PaypalPaymentController extends Controller implements SaysWhatBecameOfAPay
         // A payment that names no currency is not asked for at all: any currency put in its place would be a guess about somebody's money.
         if (blank($data?->currency_code)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
+        }
+
+        if (!$this->takesTheAccountOf(payment: $data)) {
+            return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
         }
 
         $amount = CurrencyMinorUnit::inWholeUnits(amount: $data->payment_amount, currencyCode: $data->currency_code);
@@ -152,6 +152,10 @@ class PaypalPaymentController extends Controller implements SaysWhatBecameOfAPay
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return $this->payment_response($payment, $payment->is_paid ? ConcludesAGatewayReturn::SUCCESS : ConcludesAGatewayReturn::FAIL);
+        }
+
         $id = $this->orderNamedIn(request: $request);
         $order = $this->order(id: $id);
         if ($this->mayBeCaptured(order: $order, payment: $payment)) {
@@ -167,6 +171,10 @@ class PaypalPaymentController extends Controller implements SaysWhatBecameOfAPay
     /** An order the customer agreed to and never came back from is not captured here: its money is taken only while the customer looks on. */
     public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
     {
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return GatewayTransactionState::unknown();
+        }
+
         return GatewayReferencesOfAPayment::theOneThatWasPaid(
             payment: $payment,
             ask: fn (string $id): GatewayTransactionState => $this->stateOf(order: $this->order(id: $id), id: $id),

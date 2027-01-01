@@ -2709,6 +2709,39 @@
         "type": "page"
     },
     {
+        "page_title": "settlements_of_the_gateways",
+        "page_title_value": "settlements_of_the_gateways",
+        "key": "YWRtaW4vcGF5bWVudC1zZXR0bGVtZW50cw==",
+        "uri": "admin/payment-settlements",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/payment-settlements/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "what_does_not_agree",
+        "page_title_value": "what_does_not_agree",
+        "key": "YWRtaW4vcGF5bWVudC1zZXR0bGVtZW50cy9kaWZmZXJlbmNlcw==",
+        "uri": "admin/payment-settlements/differences",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/payment-settlements/differences",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "accounts_and_their_rules",
+        "page_title_value": "accounts_and_their_rules",
+        "key": "YWRtaW4vcGF5bWVudC1zZXR0bGVtZW50cy9hY2NvdW50cw==",
+        "uri": "admin/payment-settlements/accounts",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/payment-settlements/accounts",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "AI_Configuration",
         "page_title_value": "AI_Configuration",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvYWktc2V0dGluZw==",

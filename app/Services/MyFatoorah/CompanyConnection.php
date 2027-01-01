@@ -43,7 +43,9 @@ final class CompanyConnection
             return new AccountRefused(reason: AccountRefusal::NoApiKey, accountId: (int) $account->id);
         }
 
-        $baseUrl = AccountHosts::baseUrlFor(country: $country, environment: $environment);
+        // An account that assignments govern may take the money of several shops, and its merchant is still known at the host of its own country alone.
+        $home = $account->isGovernedByAssignments() ? StorefrontCountry::of((string) $account->storefront_country) : $country;
+        $baseUrl = AccountHosts::baseUrlFor(country: $home, environment: $environment);
 
         if ($baseUrl === null) {
             return new AccountRefused(reason: AccountRefusal::HostNotListed, accountId: (int) $account->id);
@@ -70,6 +72,7 @@ final class CompanyConnection
             invoiceLookupProof: $learned['lookup_proof'],
             accountId: (int) $account->id,
             country: $country,
+            homeOfTheAccount: $home,
         );
     }
 

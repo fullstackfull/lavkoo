@@ -35,6 +35,7 @@ final class NewMarketReadiness
         private readonly StorefrontCatalogueReadiness $catalogue,
         private readonly StorefrontThemeResolver $themes,
         private readonly MarketConfirmations $confirmations,
+        private readonly UnitsOfTheCurrency $units,
     ) {
     }
 
@@ -42,7 +43,7 @@ final class NewMarketReadiness
     public function checks(string $storefront, string $currencyCode): array
     {
         return [
-            StorefrontPreflight::CURRENCY => fn (): bool => $this->tradesInItsOwnCurrency(storefront: $storefront, currencyCode: $currencyCode),
+            StorefrontPreflight::CURRENCY => fn (): bool => $this->tradesInItsOwnCurrency(storefront: $storefront, currencyCode: $currencyCode) && $this->units->agreeIn($storefront),
             StorefrontPreflight::LEGAL_ENTITY => fn (): bool => $this->standsWhereThePlatformStarted($storefront) || $this->companies->forCountry(StorefrontCountry::of($storefront)) !== null,
             StorefrontPreflight::PAYMENT_ACCOUNT => fn (): bool => $this->aWayToPayIsConfirmed(storefront: $storefront, currencyCode: $currencyCode),
             StorefrontPreflight::CATALOGUE => fn (): bool => (int) $this->catalogue->sellableProductCountOf(country: $storefront) > 0,

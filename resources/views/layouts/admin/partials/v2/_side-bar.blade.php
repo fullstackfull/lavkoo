@@ -681,7 +681,7 @@
     @endif
 
     {{-- ================= SALES CHANNELS & OPERATIONAL COSTS ================= --}}
-    @if (Helpers::module_permission_check('sales_channels') || Helpers::module_permission_check('operational_costs') || \App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens())
+    @if (Helpers::module_permission_check('sales_channels') || Helpers::module_permission_check('operational_costs') || \App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens() || app(\App\Services\Payments\Settlements\Panel\SettlementsInSight::class)->isOpen())
         @php
             $v2ChannelGroups = [];
             if (Helpers::module_permission_check('sales_channels')) {
@@ -705,6 +705,13 @@
                     ['costs-profit', 'Profitability', 'admin.operational-costs.profit.index', 'admin/operational-costs/profit*'],
                     ['costs-reports', 'Cost_Reports', 'admin.operational-costs.reports.index', 'admin/operational-costs/reports*'],
                     ['costs-odoo', 'Odoo_Accounting', 'admin.accounting.odoo.index', 'admin/accounting/odoo*'],
+                ]];
+            }
+            if (app(\App\Services\Payments\Settlements\Panel\SettlementsInSight::class)->isOpen()) {
+                $v2ChannelGroups[] = ['name' => 'settlements_of_the_gateways', 'items' => [
+                    ['gateway-settlements', 'payments_of_the_gateways', 'admin.payment-settlements.index', ['admin/payment-settlements', 'admin/payment-settlements/payments*']],
+                    ['gateway-settlement-differences', 'what_does_not_agree', 'admin.payment-settlements.differences.index', 'admin/payment-settlements/differences*'],
+                    ['gateway-settlement-accounts', 'accounts_and_their_rules', 'admin.payment-settlements.accounts.index', ['admin/payment-settlements/accounts*', 'admin/payment-settlements/rules*']],
                 ]];
             }
             if (\App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens()) {

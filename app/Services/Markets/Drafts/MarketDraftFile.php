@@ -2,6 +2,7 @@
 
 namespace App\Services\Markets\Drafts;
 
+use App\Enums\Markets\CustomerEmail;
 use App\Services\Localization\LanguageOfAFolder;
 use Illuminate\Container\Attributes\Singleton;
 use RuntimeException;
@@ -72,6 +73,18 @@ final class MarketDraftFile
         $places = $this->all()[$code]['places'] ?? null;
 
         return is_array($places) ? ['regions' => $this->folder . '/' . $places['regions'], 'cities' => $this->folder . '/' . $places['cities']] : null;
+    }
+
+    /** Whether a draft says of its currency that it was given a new unit and kept its code. */
+    public function hasTwoUnits(string $currency): bool
+    {
+        return collect($this->all())->contains(static fn (array $draft): bool => $draft['currency'] === strtoupper($currency) && ($draft['currency_has_two_units'] ?? false) === true);
+    }
+
+    /** What the draft says of the customer's e-mail address, or null where it says nothing. */
+    public function customerEmailOf(string $code): ?CustomerEmail
+    {
+        return CustomerEmail::tryFrom((string) ($this->all()[$code]['customer_email'] ?? ''));
     }
 
     public function nameOf(string $code): string

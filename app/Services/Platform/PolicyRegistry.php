@@ -17,6 +17,7 @@ use App\Services\Identity\SignInOfAnApp;
 use App\Services\Marketplace\SellerAgreement;
 use App\Services\Marketplace\WhatATierBrings;
 use App\Services\Money\MoneyRules;
+use App\Services\Payments\Settlements\SettlementSwitches;
 use App\Services\Privacy\ClosedAccounts;
 use App\Services\Privacy\ConsentRules;
 use App\Services\Privacy\FormerlyClosedAccounts;
@@ -695,6 +696,16 @@ class PolicyRegistry
                     'type' => 'toggle', 'default' => false,
                     'label' => 'approved_settlements_can_be_taken_out_as_a_bank_file',
                     'help' => 'the_file_names_the_account_and_the_amount_of_each_shop_and_changes_nothing_here',
+                ],
+                SettlementSwitches::KEPT => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'what_each_gateway_owes_is_kept_payment_by_payment',
+                    'help' => 'each_payment_is_laid_beside_the_statement_the_transfer_and_the_bank_no_money_moves_and_no_customer_waits_for_it',
+                ],
+                SettlementSwitches::COSTS => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'the_fee_of_a_payment_comes_from_its_settlement',
+                    'help' => 'the_running_costs_then_take_the_fee_the_gateway_really_charged_in_place_of_the_estimate',
                 ],
                 CommissionInvoices::RULE => [
                     'type' => 'toggle', 'default' => false,

@@ -14,6 +14,7 @@ use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\PaymentAttemptReference;
 use App\Services\Payments\PaymentGatewayCatalog;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
+use App\Services\Payments\Gateways\TakesTheAccountOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -25,12 +26,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Routing\Redirector;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Validator;
 
 class PaytmController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
+    use TakesTheAccountOfAPayment;
 
     /** The key this shop stores Paytm's settings and its payments under. */
     private const GATEWAY = 'paytm';
@@ -43,43 +44,30 @@ class PaytmController extends Controller implements SaysWhatBecameOfAPayment
 
     private PaymentRequest $payment;
     private $user;
-    private mixed $config_values = null;
+    /** @var array<string, string> what Paytm is called with, under the names it has always had here */
+    private array $settings = [];
 
     public function __construct(PaymentRequest $payment, User $user)
     {
-        $config = $this->payment_config(self::GATEWAY, 'payment_config');
-        if (!is_null($config) && $config->mode == 'live') {
-            $this->config_values = json_decode($config->live_values);
-        } elseif (!is_null($config) && $config->mode == 'test') {
-            $this->config_values = json_decode($config->test_values);
-        }
-        if (isset($config)) {
-
-            $PAYTM_STATUS_QUERY_NEW_URL = 'https://securestage.paytmpayments.com/merchant-status/getTxnStatus';
-            $PAYTM_TXN_URL = 'https://securestage.paytmpayments.com/theia/processTransaction';
-            $PAYTM_ORDER_STATUS_URL = 'https://securestage.paytmpayments.com/v3/order/status';
-            if ($config->mode == 'live') {
-                $PAYTM_STATUS_QUERY_NEW_URL = 'https://secure.paytmpayments.com/merchant-status/getTxnStatus';
-                $PAYTM_TXN_URL = 'https://secure.paytmpayments.com/theia/processTransaction';
-                $PAYTM_ORDER_STATUS_URL = 'https://secure.paytmpayments.com/v3/order/status';
-            }
-            $config = array(
-                'PAYTM_ENVIRONMENT' => ($config->mode == 'test') ? 'TEST' : 'PROD',
-                'PAYTM_MERCHANT_KEY' => env('PAYTM_MERCHANT_KEY', $this->config_values->merchant_key),
-                'PAYTM_MERCHANT_MID' => env('PAYTM_MERCHANT_MID', $this->config_values->merchant_id),
-                'PAYTM_MERCHANT_WEBSITE' => env('PAYTM_MERCHANT_WEBSITE', $this->config_values->merchant_website_link),
-                'PAYTM_REFUND_URL' => env('PAYTM_REFUND_URL', $this->config_values->refund_url ?? ''),
-                'PAYTM_STATUS_QUERY_URL' => env('PAYTM_STATUS_QUERY_URL', $PAYTM_STATUS_QUERY_NEW_URL),
-                'PAYTM_STATUS_QUERY_NEW_URL' => env('PAYTM_STATUS_QUERY_NEW_URL', $PAYTM_STATUS_QUERY_NEW_URL),
-                'PAYTM_TXN_URL' => env('PAYTM_TXN_URL', $PAYTM_TXN_URL),
-                'PAYTM_ORDER_STATUS_URL' => $PAYTM_ORDER_STATUS_URL,
-            );
-
-            //config_paytm
-            Config::set('paytm_config', $config);
-        }
+        $this->useTheSettingsOfTheShop();
         $this->payment = $payment;
         $this->user = $user;
+    }
+
+    /** What stands in the environment of the server is the shop's own, and stands for no company's account. */
+    private function useSettings(?object $values, string $mode): void
+    {
+        $host = $mode === 'live' ? 'https://secure.paytmpayments.com' : 'https://securestage.paytmpayments.com';
+        $isTheShops = $this->accountInUse === self::THE_SHOPS;
+        $own = static fn (string $name, string $stored): string => $isTheShops ? (string) env($name, $stored) : $stored;
+
+        $this->settings = $values === null ? [] : [
+            'PAYTM_MERCHANT_KEY' => $own('PAYTM_MERCHANT_KEY', (string) ($values->merchant_key ?? '')),
+            'PAYTM_MERCHANT_MID' => $own('PAYTM_MERCHANT_MID', (string) ($values->merchant_id ?? '')),
+            'PAYTM_MERCHANT_WEBSITE' => $own('PAYTM_MERCHANT_WEBSITE', (string) ($values->merchant_website_link ?? '')),
+            'PAYTM_TXN_URL' => $own('PAYTM_TXN_URL', $host . '/theia/processTransaction'),
+            'PAYTM_ORDER_STATUS_URL' => $host . '/v3/order/status',
+        ];
     }
 
     function encrypt_e($input, $ky): bool|string
@@ -372,6 +360,10 @@ class PaytmController extends Controller implements SaysWhatBecameOfAPayment
             // Paytm is told a figure and no currency, and takes it in rupees. Money taken for a payment in any other currency could not be settled.
             return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
         }
+        if (!$this->takesTheAccountOf(payment: $data) || $this->settings === []) {
+            return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
+        }
+
         $payer = json_decode($data['payer_information']);
 
         $paramList = array();
@@ -383,13 +375,13 @@ class PaytmController extends Controller implements SaysWhatBecameOfAPayment
         $TXN_AMOUNT = CurrencyMinorUnit::inWholeUnits(amount: $data->payment_amount, currencyCode: $data->currency_code);
 
         // Create an array having all required parameters for creating checksum.
-        $paramList["MID"] = Config::get('paytm_config.PAYTM_MERCHANT_MID');
+        $paramList["MID"] = $this->settings['PAYTM_MERCHANT_MID'];
         $paramList["ORDER_ID"] = $ORDER_ID;
         $paramList["CUST_ID"] = $data['payer_id'];
         $paramList["INDUSTRY_TYPE_ID"] = $INDUSTRY_TYPE_ID;
         $paramList["CHANNEL_ID"] = $CHANNEL_ID;
         $paramList["TXN_AMOUNT"] = $TXN_AMOUNT;
-        $paramList["WEBSITE"] = Config::get('paytm_config.PAYTM_MERCHANT_WEBSITE');
+        $paramList["WEBSITE"] = $this->settings['PAYTM_MERCHANT_WEBSITE'];
 
         $paramList["CALLBACK_URL"] = route('paytm.response', ['payment_id' => $data->id]);
         $paramList["MSISDN"] = $payer->phone; //Mobile number of customer
@@ -398,9 +390,9 @@ class PaytmController extends Controller implements SaysWhatBecameOfAPayment
         $paramList["IS_USER_VERIFIED"] = "YES"; //
 
         //Here checksum string will return by getChecksumFromArray() function.
-        $checkSum = $this->getChecksumFromArray($paramList, Config::get('paytm_config.PAYTM_MERCHANT_KEY'));
+        $checkSum = $this->getChecksumFromArray($paramList, $this->settings['PAYTM_MERCHANT_KEY']);
 
-        return view('payment.paytm', compact('checkSum', 'paramList', 'data'));
+        return view('payment.paytm', compact('checkSum', 'paramList', 'data') + ['address' => $this->settings['PAYTM_TXN_URL']]);
     }
 
     /**
@@ -414,6 +406,10 @@ class PaytmController extends Controller implements SaysWhatBecameOfAPayment
         $payment = $this->payment::where(['id' => $request['payment_id']])->first();
         if ($payment === null) {
             return redirect()->route('payment-fail');
+        }
+
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return $this->payment_response($payment, $payment->is_paid ? ConcludesAGatewayReturn::SUCCESS : ConcludesAGatewayReturn::FAIL);
         }
 
         $signed = $this->signedFieldsOf(payment: $payment, posted: GatewayAnswer::sentIn(request: $request));
@@ -430,6 +426,10 @@ class PaytmController extends Controller implements SaysWhatBecameOfAPayment
 
     public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
     {
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return GatewayTransactionState::unknown();
+        }
+
         return GatewayReferencesOfAPayment::theOneThatWasPaid(
             payment: $payment,
             ask: fn (string $orderId): GatewayTransactionState => $this->stateOfOrder(payment: $payment, orderId: $orderId),
@@ -483,22 +483,22 @@ class PaytmController extends Controller implements SaysWhatBecameOfAPayment
     /** Asks Paytm about an order. The signature is over the body byte for byte, so the body is put together once and sent as it was signed. */
     private function answerAbout(string $orderId): GatewayAnswer
     {
-        if (preg_match(self::ORDER_ID, $orderId) !== 1) {
+        if ($this->settings === [] || preg_match(self::ORDER_ID, $orderId) !== 1) {
             return GatewayAnswer::of(decoded: null);
         }
 
-        $body = json_encode(['mid' => Config::get('paytm_config.PAYTM_MERCHANT_MID'), 'orderId' => $orderId], JSON_UNESCAPED_SLASHES);
-        $signature = json_encode($this->getChecksumFromString($body, Config::get('paytm_config.PAYTM_MERCHANT_KEY')), JSON_UNESCAPED_SLASHES);
+        $body = json_encode(['mid' => $this->settings['PAYTM_MERCHANT_MID'], 'orderId' => $orderId], JSON_UNESCAPED_SLASHES);
+        $signature = json_encode($this->getChecksumFromString($body, $this->settings['PAYTM_MERCHANT_KEY']), JSON_UNESCAPED_SLASHES);
 
-        return GatewayAnswer::to(gateway: self::GATEWAY, call: static fn (PendingRequest $http): Response => $http
+        return GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
             ->withBody('{"body":' . $body . ',"head":{"signature":' . $signature . '}}')
-            ->post(Config::get('paytm_config.PAYTM_ORDER_STATUS_URL')));
+            ->post($this->settings['PAYTM_ORDER_STATUS_URL']));
     }
 
     /** The fields of a post under Paytm's checksum, and none of them where it does not hold or this shop has no key to check it with. */
     private function signedFieldsOf(PaymentRequest $payment, GatewayAnswer $posted): GatewayAnswer
     {
-        $merchantKey = (string) Config::get('paytm_config.PAYTM_MERCHANT_KEY');
+        $merchantKey = $this->settings['PAYTM_MERCHANT_KEY'] ?? '';
         $checksum = $posted->text('CHECKSUMHASH');
         if ($merchantKey !== '' && $this->verifychecksum_e($posted->signedValues(), $merchantKey, $checksum) === 'TRUE') {
             return GatewayAnswer::of(decoded: $posted->signedValues());

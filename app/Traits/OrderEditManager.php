@@ -45,6 +45,7 @@ use App\Services\Profiles\Commission\CommissionLines;
 use App\Services\Marketplace\WhatAnOrderIsCharged;
 use App\Services\OrderEditService;
 use App\Services\Orders\BundleDiscountOfALine;
+use App\Services\Payments\Doors\StartAtTheDoor;
 use App\Services\Payments\DueOfAnEditedOrder;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
@@ -1037,8 +1038,9 @@ trait OrderEditManager
          * already read. `redirect_link` is spelled out rather than left out because both of them go on to
          * read that key.
          */
+        $door = app(StartAtTheDoor::class);
         $currencyDecision = app(GatewayCurrencySupport::class)->decideForRequest($request);
-        if ($currencyDecision->refused()) {
+        if (!$door->governs(request: $request) && $currencyDecision->refused()) {
             return [
                 'status' => false,
                 'message' => $currencyDecision->message(),
@@ -1077,6 +1079,10 @@ trait OrderEditManager
                 // 401 that would sign the customer out mid-payment.
                 'refusal' => 'payment-method',
             ];
+        }
+
+        if ($refusal = $door->refusalOfTheOrder(request: $request, order: $order)) {
+            return ['status' => false, 'message' => $refusal->message, 'redirect_link' => null, 'refusal' => $refusal->code];
         }
 
         [$paymentAmount, $currency_code] = self::resolvePaymentAmount($order['edit_due_amount'], $request['payment_method'], $request);
@@ -1160,7 +1166,10 @@ trait OrderEditManager
 
     private function resolvePaymentAmount($amount, $paymentMethod, $request): array
     {
-        $currencyCode = app(GatewayCurrencySupport::class)->decideForRequest($request)->chargedIn();
+        $support = app(GatewayCurrencySupport::class);
+        $currencyCode = app(StartAtTheDoor::class)->governs(request: $request)
+            ? $support->customersCurrencyCode($request)
+            : $support->decideForRequest($request)->chargedIn();
 
         return getWebConfig('currency_model') === 'multi_currency'
             ? [usdToAnotherCurrencyConverter(currencyCode: $currencyCode, amount: $amount), $currencyCode]

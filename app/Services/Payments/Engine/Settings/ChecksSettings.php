@@ -6,6 +6,7 @@ use App\Enums\Payments\PaymentChannel;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Models\PaymentAccountAssignment;
 use App\Models\PaymentGatewayAccount;
+use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\Routing\AssignmentRank;
@@ -25,12 +26,12 @@ final class ChecksSettings
     /** As many as the table keeps, and the smallest unit of any currency here. */
     private const DECIMALS = 3;
 
-    public function __construct(private readonly PaymentConnectors $connectors, private readonly SettingsDocument $documents)
+    public function __construct(private readonly PaymentConnectors $connectors, private readonly SettingsDocument $documents, private readonly MerchantAccounts $accounts)
     {
     }
 
     /**
-     * @param array{assignments: list<array<string, mixed>>, offers: list<array<string, mixed>>} $document
+     * @param array{accounts: list<array<string, mixed>>, assignments: list<array<string, mixed>>, offers: list<array<string, mixed>>} $document
      * @return list<SettingsProblem>
      */
     public function problems(array $document): array
@@ -40,6 +41,8 @@ final class ChecksSettings
         $problems = [
             ...$this->doubled(rows: $document['assignments'], key: SettingsDocument::ASSIGNMENT_KEY, part: 'assignments'),
             ...$this->doubled(rows: $document['offers'], key: SettingsDocument::OFFER_KEY, part: 'offers'),
+            ...$this->doubled(rows: $document['accounts'], key: SettingsDocument::ACCOUNT_KEY, part: 'accounts'),
+            ...$this->ofTheAccounts(rows: $document['accounts']),
         ];
         $sound = $assignments->filter(function (PaymentAccountAssignment $assignment, int $at) use ($accounts, &$problems): bool {
             $words = $this->whyNot(assignment: $assignment, account: $accounts->get($assignment->account_id));
@@ -57,6 +60,26 @@ final class ChecksSettings
         }
 
         return [...$problems, ...$this->alike(assignments: $sound->filter(static fn (PaymentAccountAssignment $one): bool => $one->is_on), accounts: $accounts)];
+    }
+
+    /** @param list<array{account_id: int, is_on: bool}> $rows @return list<SettingsProblem> */
+    private function ofTheAccounts(array $rows): array
+    {
+        $accounts = PaymentGatewayAccount::query()->findMany(array_column($rows, 'account_id'))->keyBy('id');
+        $problems = [];
+        foreach ($rows as $at => $row) {
+            $account = $accounts->get($row['account_id']);
+            $words = match (true) {
+                $account === null || !$account->isGovernedByAssignments() => 'choose_an_account_that_can_serve_several_shops',
+                $row['is_on'] && $this->accounts->missing(account: $account) !== [] => 'a_payment_needs_keys_this_account_does_not_hold',
+                default => null,
+            };
+            if ($words !== null) {
+                $problems[] = new SettingsProblem(words: $words, rows: ["accounts.$at"], gateway: $account?->gateway, market: null);
+            }
+        }
+
+        return $problems;
     }
 
     private function whyNot(PaymentAccountAssignment $assignment, ?PaymentGatewayAccount $account): ?string

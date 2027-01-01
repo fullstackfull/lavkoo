@@ -46,6 +46,7 @@ trait Payment
         app(WaysToPay::class)->assertIsOpen(method: $isGoverned ? StorefrontPaymentMethods::DIGITAL_PAYMENT : (string) $payment_info->getPaymentMethod());
 
         if (!$isGoverned) {
+            $door->assertNotHidden(gateway: (string) $payment_info->getPaymentMethod(), currency: $currencyCode, additionalData: $payment_info->getAdditionalData());
             app(GatewayCurrencyPolicy::class)->assertAcceptable(gateway: (string) $payment_info->getPaymentMethod(), currencyCode: $currencyCode);
             app(ConfirmedGatewayPolicy::class)->assertConfirmed(gateway: (string) $payment_info->getPaymentMethod(), currencyCode: $currencyCode);
         }

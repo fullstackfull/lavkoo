@@ -66127,16 +66127,17 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-5420 lines in 6 pull requests.
+4616 lines in 7 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
 | 291 | 60 | Search engines and easier reading: found pages, true addresses, a nightly map |
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
+| 316 | 159 | Payments: the gateways that stood before, under one engine |
 | 317 | 66 | Payments: Ziina, one connector, off in every shop |
 | 325 | 168 | Payments: Egypt and Syria as drafts, and what each needs before it opens |
-| 338 | 966 | Payments: the pages where an employee chooses accounts, markets and order for every gateway |
+| 338 | 3 | Payments: the pages where an employee chooses accounts, markets and order for every gateway |
 
 ## PR 220
 
@@ -70373,6 +70374,170 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `each_visitor_is_counted_once_and_an_order_that_was_cancelled_or_came_back_is_left_out` | يُحسب كل زائر مرة واحدة، ولا يُحسب طلب أُلغي أو أُرجع. |
 | `resources/lang/sa/new-messages.php` | `a_product_belongs_to_the_part_it_was_taken_from_last_within_a_day` | يُنسب المنتج إلى آخر جزء أُخذ منه خلال يوم. |
 
+## PR 316
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `api_url` | عنوان الواجهة البرمجية |
+| `resources/lang/ae/new-messages.php` | `serial` | الرقم التسلسلي |
+| `resources/lang/ae/new-messages.php` | `xendit` | زنديت |
+| `resources/lang/ae/new-messages.php` | `amazon_pay` | أمازون باي |
+| `resources/lang/ae/new-messages.php` | `iyzi_pay` | إيزيكو |
+| `resources/lang/ae/new-messages.php` | `hyper_pay` | هايبر باي |
+| `resources/lang/ae/new-messages.php` | `foloosi` | فلوسي |
+| `resources/lang/ae/new-messages.php` | `ccavenue` | سي سي أفينيو |
+| `resources/lang/ae/new-messages.php` | `pvit` | بي فيت |
+| `resources/lang/ae/new-messages.php` | `moncash` | مون كاش |
+| `resources/lang/ae/new-messages.php` | `thawani` | ثواني |
+| `resources/lang/ae/new-messages.php` | `tap` | تاب للمدفوعات |
+| `resources/lang/ae/new-messages.php` | `viva_wallet` | فيفا واليت |
+| `resources/lang/ae/new-messages.php` | `hubtel` | هابتل |
+| `resources/lang/ae/new-messages.php` | `maxicash` | ماكسي كاش |
+| `resources/lang/ae/new-messages.php` | `esewa` | إي سيوا |
+| `resources/lang/ae/new-messages.php` | `swish` | سويش |
+| `resources/lang/ae/new-messages.php` | `momo` | إم تي إن مومو |
+| `resources/lang/ae/new-messages.php` | `payfast` | باي فاست |
+| `resources/lang/ae/new-messages.php` | `worldpay` | وورلد باي |
+| `resources/lang/ae/new-messages.php` | `sixcash` | سيكس كاش |
+| `resources/lang/ae/new-messages.php` | `phonepe` | فون بي |
+| `resources/lang/ae/new-messages.php` | `cashfree` | كاش فري |
+| `resources/lang/ae/new-messages.php` | `instamojo` | إنستاموجو |
+| `resources/lang/ae/new-messages.php` | `mercadopago_pix` | ميركادو باغو بيكس |
+| `resources/lang/ae/new-messages.php` | `cinetpay` | سينت باي |
+| `resources/lang/ae/new-messages.php` | `tamara` | تمارا |
+| `resources/lang/ae/new-messages.php` | `api_user` | مستخدم الواجهة البرمجية |
+| `resources/lang/ae/new-messages.php` | `subscription_key` | مفتاح الاشتراك |
+| `resources/lang/ae/new-messages.php` | `access_code` | رمز الوصول |
+| `resources/lang/ae/new-messages.php` | `pass_phrase` | عبارة المرور |
+| `resources/lang/ae/new-messages.php` | `merchant_identifier` | معرّف التاجر |
+| `resources/lang/ae/new-messages.php` | `merchant_number` | رقم التاجر |
+| `resources/lang/ae/new-messages.php` | `org_unit_id` | معرّف الوحدة التنظيمية |
+| `resources/lang/ae/new-messages.php` | `jwt_issuer` | جهة إصدار JWT |
+| `resources/lang/ae/new-messages.php` | `mac` | مفتاح MAC |
+| `resources/lang/ae/new-messages.php` | `merchant_code` | رمز التاجر |
+| `resources/lang/ae/new-messages.php` | `xml_password` | كلمة مرور XML |
+| `resources/lang/ae/new-messages.php` | `secured_key` | المفتاح المؤمَّن |
+| `resources/lang/ae/new-messages.php` | `merchant_password` | كلمة مرور التاجر |
+| `resources/lang/ae/new-messages.php` | `api_id` | معرّف الواجهة البرمجية |
+| `resources/lang/ae/new-messages.php` | `source_code` | رمز مصدر صفحة الدفع |
+| `resources/lang/ae/new-messages.php` | `mc_tel_merchant` | رقم هاتف التاجر للدفع بالجوال |
+| `resources/lang/ae/new-messages.php` | `mc_merchant_code` | رمز التاجر للدفع بالجوال |
+| `resources/lang/ae/new-messages.php` | `working_key` | مفتاح التشغيل |
+| `resources/lang/ae/new-messages.php` | `activation_code` | رمز التفعيل |
+| `resources/lang/ae/new-messages.php` | `terminal_currency` | عملة نقطة البيع |
+| `resources/lang/ae/new-messages.php` | `gateway_limit_refund_at_the_provider` | يُعاد المال من موقع مزود الدفع، وليس من هنا. |
+| `resources/lang/ae/new-messages.php` | `gateway_limit_cannot_be_asked` | لا يستطيع المتجر أن يسأله عن مصير الدفعة، ولا يُعرف ذلك إلا من رده الموقَّع. ويُعاد المال من موقع مزود الدفع. |
+| `resources/lang/ae/new-messages.php` | `gateway_limit_one_set_of_keys` | مجموعة واحدة من المفاتيح تخدم المتجر كله، ولا يمكن بعد أن يكون لكل شركة حسابها. |
+| `resources/lang/ae/new-messages.php` | `gateway_limit_addon` | لا يعمل إلا بإضافة غير مثبتة في هذا المتجر. |
+| `resources/lang/ae/new-messages.php` | `gateway_limit_name_only` | لا يوجد منه هنا إلا الاسم، ولا توجد صفحة تبدأ الدفع به. |
+| `resources/lang/ae/new-messages.php` | `gateway_limit_refund_confirmed_by_hand` | يؤكد شخص تنفيذ الاسترداد من موقع مزود الدفع. |
+| `resources/lang/ks/new-messages.php` | `api_url` | عنوان الواجهة البرمجية |
+| `resources/lang/ks/new-messages.php` | `serial` | الرقم التسلسلي |
+| `resources/lang/ks/new-messages.php` | `xendit` | زنديت |
+| `resources/lang/ks/new-messages.php` | `amazon_pay` | أمازون باي |
+| `resources/lang/ks/new-messages.php` | `iyzi_pay` | إيزيكو |
+| `resources/lang/ks/new-messages.php` | `hyper_pay` | هايبر باي |
+| `resources/lang/ks/new-messages.php` | `foloosi` | فلوسي |
+| `resources/lang/ks/new-messages.php` | `ccavenue` | سي سي أفينيو |
+| `resources/lang/ks/new-messages.php` | `pvit` | بي فيت |
+| `resources/lang/ks/new-messages.php` | `moncash` | مون كاش |
+| `resources/lang/ks/new-messages.php` | `thawani` | ثواني |
+| `resources/lang/ks/new-messages.php` | `tap` | تاب للمدفوعات |
+| `resources/lang/ks/new-messages.php` | `viva_wallet` | فيفا واليت |
+| `resources/lang/ks/new-messages.php` | `hubtel` | هابتل |
+| `resources/lang/ks/new-messages.php` | `maxicash` | ماكسي كاش |
+| `resources/lang/ks/new-messages.php` | `esewa` | إي سيوا |
+| `resources/lang/ks/new-messages.php` | `swish` | سويش |
+| `resources/lang/ks/new-messages.php` | `momo` | إم تي إن مومو |
+| `resources/lang/ks/new-messages.php` | `payfast` | باي فاست |
+| `resources/lang/ks/new-messages.php` | `worldpay` | وورلد باي |
+| `resources/lang/ks/new-messages.php` | `sixcash` | سيكس كاش |
+| `resources/lang/ks/new-messages.php` | `phonepe` | فون بي |
+| `resources/lang/ks/new-messages.php` | `cashfree` | كاش فري |
+| `resources/lang/ks/new-messages.php` | `instamojo` | إنستاموجو |
+| `resources/lang/ks/new-messages.php` | `mercadopago_pix` | ميركادو باغو بيكس |
+| `resources/lang/ks/new-messages.php` | `cinetpay` | سينت باي |
+| `resources/lang/ks/new-messages.php` | `tamara` | تمارا |
+| `resources/lang/ks/new-messages.php` | `api_user` | مستخدم الواجهة البرمجية |
+| `resources/lang/ks/new-messages.php` | `subscription_key` | مفتاح الاشتراك |
+| `resources/lang/ks/new-messages.php` | `access_code` | رمز الوصول |
+| `resources/lang/ks/new-messages.php` | `pass_phrase` | عبارة المرور |
+| `resources/lang/ks/new-messages.php` | `merchant_identifier` | معرّف التاجر |
+| `resources/lang/ks/new-messages.php` | `merchant_number` | رقم التاجر |
+| `resources/lang/ks/new-messages.php` | `org_unit_id` | معرّف الوحدة التنظيمية |
+| `resources/lang/ks/new-messages.php` | `jwt_issuer` | جهة إصدار JWT |
+| `resources/lang/ks/new-messages.php` | `mac` | مفتاح MAC |
+| `resources/lang/ks/new-messages.php` | `merchant_code` | رمز التاجر |
+| `resources/lang/ks/new-messages.php` | `xml_password` | كلمة مرور XML |
+| `resources/lang/ks/new-messages.php` | `secured_key` | المفتاح المؤمَّن |
+| `resources/lang/ks/new-messages.php` | `merchant_password` | كلمة مرور التاجر |
+| `resources/lang/ks/new-messages.php` | `api_id` | معرّف الواجهة البرمجية |
+| `resources/lang/ks/new-messages.php` | `source_code` | رمز مصدر صفحة الدفع |
+| `resources/lang/ks/new-messages.php` | `mc_tel_merchant` | رقم هاتف التاجر للدفع بالجوال |
+| `resources/lang/ks/new-messages.php` | `mc_merchant_code` | رمز التاجر للدفع بالجوال |
+| `resources/lang/ks/new-messages.php` | `working_key` | مفتاح التشغيل |
+| `resources/lang/ks/new-messages.php` | `activation_code` | رمز التفعيل |
+| `resources/lang/ks/new-messages.php` | `terminal_currency` | عملة نقطة البيع |
+| `resources/lang/ks/new-messages.php` | `gateway_limit_refund_at_the_provider` | يُعاد المال من موقع مزود الدفع، وليس من هنا. |
+| `resources/lang/ks/new-messages.php` | `gateway_limit_cannot_be_asked` | لا يستطيع المتجر أن يسأله عن مصير الدفعة، ولا يُعرف ذلك إلا من رده الموقَّع. ويُعاد المال من موقع مزود الدفع. |
+| `resources/lang/ks/new-messages.php` | `gateway_limit_one_set_of_keys` | مجموعة واحدة من المفاتيح تخدم المتجر كله، ولا يمكن بعد أن يكون لكل شركة حسابها. |
+| `resources/lang/ks/new-messages.php` | `gateway_limit_addon` | لا يعمل إلا بإضافة غير مثبتة في هذا المتجر. |
+| `resources/lang/ks/new-messages.php` | `gateway_limit_name_only` | لا يوجد منه هنا إلا الاسم، ولا توجد صفحة تبدأ الدفع به. |
+| `resources/lang/ks/new-messages.php` | `gateway_limit_refund_confirmed_by_hand` | يؤكد شخص تنفيذ الاسترداد من موقع مزود الدفع. |
+| `resources/lang/sa/new-messages.php` | `xendit` | زنديت |
+| `resources/lang/sa/new-messages.php` | `amazon_pay` | أمازون باي |
+| `resources/lang/sa/new-messages.php` | `iyzi_pay` | إيزيكو |
+| `resources/lang/sa/new-messages.php` | `hyper_pay` | هايبر باي |
+| `resources/lang/sa/new-messages.php` | `foloosi` | فلوسي |
+| `resources/lang/sa/new-messages.php` | `ccavenue` | سي سي أفينيو |
+| `resources/lang/sa/new-messages.php` | `pvit` | بي فيت |
+| `resources/lang/sa/new-messages.php` | `moncash` | مون كاش |
+| `resources/lang/sa/new-messages.php` | `thawani` | ثواني |
+| `resources/lang/sa/new-messages.php` | `tap` | تاب للمدفوعات |
+| `resources/lang/sa/new-messages.php` | `viva_wallet` | فيفا واليت |
+| `resources/lang/sa/new-messages.php` | `hubtel` | هابتل |
+| `resources/lang/sa/new-messages.php` | `maxicash` | ماكسي كاش |
+| `resources/lang/sa/new-messages.php` | `esewa` | إي سيوا |
+| `resources/lang/sa/new-messages.php` | `swish` | سويش |
+| `resources/lang/sa/new-messages.php` | `momo` | إم تي إن مومو |
+| `resources/lang/sa/new-messages.php` | `payfast` | باي فاست |
+| `resources/lang/sa/new-messages.php` | `worldpay` | وورلد باي |
+| `resources/lang/sa/new-messages.php` | `sixcash` | سيكس كاش |
+| `resources/lang/sa/new-messages.php` | `phonepe` | فون بي |
+| `resources/lang/sa/new-messages.php` | `cashfree` | كاش فري |
+| `resources/lang/sa/new-messages.php` | `instamojo` | إنستاموجو |
+| `resources/lang/sa/new-messages.php` | `mercadopago_pix` | ميركادو باغو بيكس |
+| `resources/lang/sa/new-messages.php` | `cinetpay` | سينت باي |
+| `resources/lang/sa/new-messages.php` | `tamara` | تمارا |
+| `resources/lang/sa/new-messages.php` | `api_user` | مستخدم الواجهة البرمجية |
+| `resources/lang/sa/new-messages.php` | `subscription_key` | مفتاح الاشتراك |
+| `resources/lang/sa/new-messages.php` | `access_code` | رمز الوصول |
+| `resources/lang/sa/new-messages.php` | `pass_phrase` | عبارة المرور |
+| `resources/lang/sa/new-messages.php` | `merchant_identifier` | معرّف التاجر |
+| `resources/lang/sa/new-messages.php` | `merchant_number` | رقم التاجر |
+| `resources/lang/sa/new-messages.php` | `org_unit_id` | معرّف الوحدة التنظيمية |
+| `resources/lang/sa/new-messages.php` | `jwt_issuer` | جهة إصدار JWT |
+| `resources/lang/sa/new-messages.php` | `mac` | مفتاح MAC |
+| `resources/lang/sa/new-messages.php` | `merchant_code` | رمز التاجر |
+| `resources/lang/sa/new-messages.php` | `xml_password` | كلمة مرور XML |
+| `resources/lang/sa/new-messages.php` | `secured_key` | المفتاح المؤمَّن |
+| `resources/lang/sa/new-messages.php` | `merchant_password` | كلمة مرور التاجر |
+| `resources/lang/sa/new-messages.php` | `api_id` | معرّف الواجهة البرمجية |
+| `resources/lang/sa/new-messages.php` | `source_code` | رمز مصدر صفحة الدفع |
+| `resources/lang/sa/new-messages.php` | `mc_tel_merchant` | رقم هاتف التاجر للدفع بالجوال |
+| `resources/lang/sa/new-messages.php` | `mc_merchant_code` | رمز التاجر للدفع بالجوال |
+| `resources/lang/sa/new-messages.php` | `working_key` | مفتاح التشغيل |
+| `resources/lang/sa/new-messages.php` | `serial` | الرقم التسلسلي |
+| `resources/lang/sa/new-messages.php` | `api_url` | عنوان الواجهة البرمجية |
+| `resources/lang/sa/new-messages.php` | `activation_code` | رمز التفعيل |
+| `resources/lang/sa/new-messages.php` | `terminal_currency` | عملة نقطة البيع |
+| `resources/lang/sa/new-messages.php` | `gateway_limit_refund_at_the_provider` | يُعاد المال من موقع مزود الدفع، وليس من هنا. |
+| `resources/lang/sa/new-messages.php` | `gateway_limit_cannot_be_asked` | لا يستطيع المتجر أن يسأله عن مصير الدفعة، ولا يُعرف ذلك إلا من رده الموقَّع. ويُعاد المال من موقع مزود الدفع. |
+| `resources/lang/sa/new-messages.php` | `gateway_limit_one_set_of_keys` | مجموعة واحدة من المفاتيح تخدم المتجر كله، ولا يمكن بعد أن يكون لكل شركة حسابها. |
+| `resources/lang/sa/new-messages.php` | `gateway_limit_addon` | لا يعمل إلا بإضافة غير مثبتة في هذا المتجر. |
+| `resources/lang/sa/new-messages.php` | `gateway_limit_name_only` | لا يوجد منه هنا إلا الاسم، ولا توجد صفحة تبدأ الدفع به. |
+| `resources/lang/sa/new-messages.php` | `gateway_limit_refund_confirmed_by_hand` | يؤكد شخص تنفيذ الاسترداد من موقع مزود الدفع. |
+
 ## PR 317
 
 | File | Key | Text |
@@ -70616,6 +70781,21 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `decided_besides_the_opening` | قرارات أخرى مطلوبة |
 | `resources/lang/sa/new-messages.php` | `the_market_can_open_without_these_but_somebody_has_to_decide_them` | يمكن فتح السوق بدونها، لكن يلزم من يقررها. |
 | `resources/lang/sa/new-messages.php` | `will_be_filled` | سيُملأ |
+| `resources/lang/ae/new-messages.php` | `the_gateway_gave_an_answer_a_person_has_to_read` | رد بوابة الدفع لا يطابق هذه الدفعة، ولا يُعرف هل أُخذ المبلغ. راجع الدفعة في موقع البوابة نفسها. |
+| `resources/lang/ae/new-messages.php` | `the_money_came_after_this_payment_was_ended_by_hand` | وصل المبلغ بعد أن أنهى أحد الموظفين هذه الدفعة يدويًا. تأكد هل دفع العميل بطريقة أخرى، ثم أعد المبلغ أو أنشئ الطلب. |
+| `resources/lang/ae/new-messages.php` | `only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand` | لا يمكن إنهاء دفعة يدويًا إلا إذا لم ترد البوابة عليها ردًا واضحًا. |
+| `resources/lang/ae/new-messages.php` | `wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying` | انتظر نصف ساعة من بدء الدفعة، فقد يكون العميل ما زال يدفع. |
+| `resources/lang/ae/new-messages.php` | `write_what_you_saw_at_the_gateway` | اكتب ما رأيته في موقع بوابة الدفع. |
+| `resources/lang/ks/new-messages.php` | `the_gateway_gave_an_answer_a_person_has_to_read` | رد بوابة الدفع لا يطابق هذه الدفعة، ولا يُعرف هل أُخذ المبلغ. راجع الدفعة في موقع البوابة نفسها. |
+| `resources/lang/ks/new-messages.php` | `the_money_came_after_this_payment_was_ended_by_hand` | وصل المبلغ بعد أن أنهى أحد الموظفين هذه الدفعة يدويًا. تأكد هل دفع العميل بطريقة أخرى، ثم أعد المبلغ أو أنشئ الطلب. |
+| `resources/lang/ks/new-messages.php` | `only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand` | لا يمكن إنهاء دفعة يدويًا إلا إذا لم ترد البوابة عليها ردًا واضحًا. |
+| `resources/lang/ks/new-messages.php` | `wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying` | انتظر نصف ساعة من بدء الدفعة، فقد يكون العميل ما زال يدفع. |
+| `resources/lang/ks/new-messages.php` | `write_what_you_saw_at_the_gateway` | اكتب ما رأيته في موقع بوابة الدفع. |
+| `resources/lang/sa/new-messages.php` | `the_gateway_gave_an_answer_a_person_has_to_read` | رد بوابة الدفع لا يطابق هذه الدفعة، ولا يُعرف هل أُخذ المبلغ. راجع الدفعة في موقع البوابة نفسها. |
+| `resources/lang/sa/new-messages.php` | `the_money_came_after_this_payment_was_ended_by_hand` | وصل المبلغ بعد أن أنهى أحد الموظفين هذه الدفعة يدويًا. تأكد هل دفع العميل بطريقة أخرى، ثم أعد المبلغ أو أنشئ الطلب. |
+| `resources/lang/sa/new-messages.php` | `only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand` | لا يمكن إنهاء دفعة يدويًا إلا إذا لم ترد البوابة عليها ردًا واضحًا. |
+| `resources/lang/sa/new-messages.php` | `wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying` | انتظر نصف ساعة من بدء الدفعة، فقد يكون العميل ما زال يدفع. |
+| `resources/lang/sa/new-messages.php` | `write_what_you_saw_at_the_gateway` | اكتب ما رأيته في موقع بوابة الدفع. |
 
 ## The Flutter apps
 
@@ -70664,969 +70844,6 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 
 | File | Key | Text |
 |---|---|---|
-| `resources/lang/ae/new-messages.php` | `a_gateway_or_an_account` | بوابة أو حساب |
-| `resources/lang/ae/new-messages.php` | `a_market_that_says_nothing_follows_every_market` | السوق الذي لا تختار له شيئًا يتبع سطر «كل الأسواق». |
-| `resources/lang/ae/new-messages.php` | `a_new_account_is_off_and_serves_no_market` | الحساب الجديد يبدأ متوقفًا ولا يخدم أي سوق. |
-| `resources/lang/ae/new-messages.php` | `a_payment_runs_without_it_and_its_settlement_waits` | الدفع يعمل من دونه، وتنتظر التسويات حتى يُركَّب. |
-| `resources/lang/ae/new-messages.php` | `add_to_the_draft` | أضف إلى المسودة |
-| `resources/lang/ae/new-messages.php` | `address_for_notifications` | عنوان الإشعارات |
-| `resources/lang/ae/new-messages.php` | `address_of_delivery` | عنوان التوصيل |
-| `resources/lang/ae/new-messages.php` | `address_of_return` | عنوان العودة بعد الدفع |
-| `resources/lang/ae/new-messages.php` | `an_account_comes_before_its_markets` | افتح حسابًا أولًا، ثم اختر أسواقه. |
-| `resources/lang/ae/new-messages.php` | `an_account_with_its_keys` | حساب محفوظ بمفاتيحه |
-| `resources/lang/ae/new-messages.php` | `an_empty_limit_is_no_limit` | الحد الذي تتركه فارغًا لا يُطبَّق. |
-| `resources/lang/ae/new-messages.php` | `as_in_every_market` | كما في كل الأسواق |
-| `resources/lang/ae/new-messages.php` | `as_it_is` | كما هو الآن |
-| `resources/lang/ae/new-messages.php` | `as_it_would_be` | كما سيصبح |
-| `resources/lang/ae/new-messages.php` | `begun_on_version` | بدأت من النسخة |
-| `resources/lang/ae/new-messages.php` | `both_of_you_changed_this_and_theirs_stayed` | غيّرتما هذا معًا، وبقيت القيمة المنشورة. |
-| `resources/lang/ae/new-messages.php` | `bring_my_changes_over` | انقل تغييراتي |
-| `resources/lang/ae/new-messages.php` | `bring_your_changes_over_and_look_at_them_again` | انقل تغييراتك إلى النسخة الجديدة وراجعها من جديد. |
-| `resources/lang/ae/new-messages.php` | `by_which_settings` | حسب أي إعدادات |
-| `resources/lang/ae/new-messages.php` | `change_the_name_or_the_keys` | غيّر الاسم أو المفاتيح |
-| `resources/lang/ae/new-messages.php` | `changes_in_your_draft_are_not_in_force` | تغييرات في مسودتك لم تُطبَّق بعد |
-| `resources/lang/ae/new-messages.php` | `check_the_connection` | افحص الاتصال |
-| `resources/lang/ae/new-messages.php` | `choose_its_markets_first` | اختر أسواق الحساب أولًا. |
-| `resources/lang/ae/new-messages.php` | `chosen_beforehand` | مختارة مسبقًا |
-| `resources/lang/ae/new-messages.php` | `company_it_belongs_to` | الشركة صاحبة الحساب |
-| `resources/lang/ae/new-messages.php` | `company_that_sells` | الشركة البائعة |
-| `resources/lang/ae/new-messages.php` | `copy_to_another_market` | انسخ إلى سوق آخر |
-| `resources/lang/ae/new-messages.php` | `could_serve_it` | يمكن أن يخدمه |
-| `resources/lang/ae/new-messages.php` | `drag_a_way_or_write_its_number_the_smaller_comes_first` | اسحب الطريقة إلى مكانها أو اكتب رقمها. الرقم الأصغر يظهر أولًا. |
-| `resources/lang/ae/new-messages.php` | `every_channel` | كل القنوات |
-| `resources/lang/ae/new-messages.php` | `every_currency` | كل العملات |
-| `resources/lang/ae/new-messages.php` | `fee_estimated` | الرسوم (تقدير) |
-| `resources/lang/ae/new-messages.php` | `for_which_channel` | لأي قناة |
-| `resources/lang/ae/new-messages.php` | `for_which_currency` | لأي عملة |
-| `resources/lang/ae/new-messages.php` | `from_market` | من سوق |
-| `resources/lang/ae/new-messages.php` | `gateway_can_cancel` | إلغاء دفعة |
-| `resources/lang/ae/new-messages.php` | `gateway_can_capture` | تحصيل مبلغ محجوز |
-| `resources/lang/ae/new-messages.php` | `gateway_can_check_without_writing` | فحص الحساب دون تغيير شيء |
-| `resources/lang/ae/new-messages.php` | `gateway_can_dispute` | الإبلاغ عن الاعتراضات |
-| `resources/lang/ae/new-messages.php` | `gateway_can_find_by_our_reference` | إيجاد الدفعة برقمنا |
-| `resources/lang/ae/new-messages.php` | `gateway_can_notification` | إرسال الإشعارات |
-| `resources/lang/ae/new-messages.php` | `gateway_can_partial_refund` | إعادة جزء من المبلغ |
-| `resources/lang/ae/new-messages.php` | `gateway_can_read_refund` | معرفة حالة الاسترداد |
-| `resources/lang/ae/new-messages.php` | `gateway_can_read_state` | معرفة حالة الدفعة |
-| `resources/lang/ae/new-messages.php` | `gateway_can_refund` | إعادة المال |
-| `resources/lang/ae/new-messages.php` | `gateway_can_settles_in_another_currency` | التسوية بعملة أخرى |
-| `resources/lang/ae/new-messages.php` | `gateway_can_several_accounts` | العمل بعدة حسابات |
-| `resources/lang/ae/new-messages.php` | `gateway_can_start` | استلام دفعة |
-| `resources/lang/ae/new-messages.php` | `gateway_can_statement` | تقديم كشف حساب |
-| `resources/lang/ae/new-messages.php` | `gateway_section_accounting` | المحاسبة |
-| `resources/lang/ae/new-messages.php` | `gateway_section_accounts` | الحسابات |
-| `resources/lang/ae/new-messages.php` | `gateway_section_channels` | الطرق والقنوات |
-| `resources/lang/ae/new-messages.php` | `gateway_section_currencies` | العملات والحدود |
-| `resources/lang/ae/new-messages.php` | `gateway_section_markets` | الأسواق |
-| `resources/lang/ae/new-messages.php` | `gateway_section_order` | الترتيب |
-| `resources/lang/ae/new-messages.php` | `gateway_section_review` | المراجعة |
-| `resources/lang/ae/new-messages.php` | `gateway_section_running` | التشغيل والأسماء |
-| `resources/lang/ae/new-messages.php` | `gateway_state_by_hand` | يدوية |
-| `resources/lang/ae/new-messages.php` | `gateway_state_not_connected` | غير مربوطة |
-| `resources/lang/ae/new-messages.php` | `gateway_state_old_settings` | على إعداداتها القديمة |
-| `resources/lang/ae/new-messages.php` | `gateway_state_running` | تعمل |
-| `resources/lang/ae/new-messages.php` | `gateway_state_stopped` | متوقفة |
-| `resources/lang/ae/new-messages.php` | `go_back_to_this_version` | ارجع إلى هذه النسخة |
-| `resources/lang/ae/new-messages.php` | `hidden_by` | أخفاها |
-| `resources/lang/ae/new-messages.php` | `i_know_nobody_can_pay_there_until_this_is_changed` | أعرف أن لا بوابة تستقبل الدفع هناك حتى يتغير هذا. |
-| `resources/lang/ae/new-messages.php` | `in_the_same_market` | داخل السوق نفسه |
-| `resources/lang/ae/new-messages.php` | `it_ends_before_it_begins` | ينتهي قبل أن يبدأ. |
-| `resources/lang/ae/new-messages.php` | `it_goes_into_your_draft_and_counts_when_you_publish_it` | يُحفظ في مسودتك ويُطبَّق عند النشر. |
-| `resources/lang/ae/new-messages.php` | `it_is_saved_leave_it_empty_to_keep_it` | محفوظ. اتركه فارغًا ليبقى كما هو. |
-| `resources/lang/ae/new-messages.php` | `it_is_stopped` | تم الإيقاف. |
-| `resources/lang/ae/new-messages.php` | `it_replaces_your_draft_and_counts_when_you_publish_it` | تحل محل مسودتك وتُطبَّق عند النشر. |
-| `resources/lang/ae/new-messages.php` | `it_serves_a_market` | تخدم سوقًا |
-| `resources/lang/ae/new-messages.php` | `it_stops_at_once_for_new_payments` | يتوقف فورًا عن استقبال دفعات جديدة. |
-| `resources/lang/ae/new-messages.php` | `its_keys_and_its_switch_are_felt_in_all_of_them` | تغيير مفاتيحه أو إيقافه يؤثر فيها كلها. |
-| `resources/lang/ae/new-messages.php` | `its_keys_are_changed_by_who_answers_for_every_market_it_serves` | لا يغيّر مفاتيحه إلا من يكون مسؤولًا عن كل الأسواق التي يخدمها. |
-| `resources/lang/ae/new-messages.php` | `its_old_settings` | إعداداتها القديمة |
-| `resources/lang/ae/new-messages.php` | `its_place_comes_from` | مكانها مأخوذ من |
-| `resources/lang/ae/new-messages.php` | `its_place_here` | مكانها هنا |
-| `resources/lang/ae/new-messages.php` | `its_place_in_each_market` | مكانها في كل سوق |
-| `resources/lang/ae/new-messages.php` | `keep_in_the_draft` | احفظ في المسودة |
-| `resources/lang/ae/new-messages.php` | `kept_in_your_draft_nothing_is_in_force_yet` | حُفظ في مسودتك، ولم يُطبَّق شيء بعد. |
-| `resources/lang/ae/new-messages.php` | `keys_it_holds` | المفاتيح المحفوظة |
-| `resources/lang/ae/new-messages.php` | `last_changes` | آخر التغييرات |
-| `resources/lang/ae/new-messages.php` | `last_check` | آخر فحص |
-| `resources/lang/ae/new-messages.php` | `last_notification` | آخر إشعار |
-| `resources/lang/ae/new-messages.php` | `last_trial_payment` | آخر دفعة تجريبية |
-| `resources/lang/ae/new-messages.php` | `least` | الحد الأدنى |
-| `resources/lang/ae/new-messages.php` | `left_out_and_why` | ما لم يظهر، ولماذا |
-| `resources/lang/ae/new-messages.php` | `look_at_this_again_before_you_stop_it` | تغيّر شيء هنا. راجع الصفحة قبل الإيقاف. |
-| `resources/lang/ae/new-messages.php` | `markets_that_share_this_account` | الأسواق التي تشترك في هذا الحساب |
-| `resources/lang/ae/new-messages.php` | `may_approve_settlements_of_the_gateways` | اعتماد تسويات البوابات |
-| `resources/lang/ae/new-messages.php` | `may_change_the_keys_of_a_merchant_account` | فتح حسابات التاجر وتغيير مفاتيحها |
-| `resources/lang/ae/new-messages.php` | `may_download_payments_and_settlements` | تنزيل الدفعات والتسويات |
-| `resources/lang/ae/new-messages.php` | `may_give_money_back` | إعادة المال عبر البوابة |
-| `resources/lang/ae/new-messages.php` | `may_order_the_gateways_and_switch_them_on_and_off` | ترتيب البوابات وتشغيلها وإيقافها |
-| `resources/lang/ae/new-messages.php` | `may_see_the_merchant_accounts` | رؤية حسابات التاجر |
-| `resources/lang/ae/new-messages.php` | `may_tie_an_account_to_a_market_a_company_or_a_bank` | ربط الحساب بسوق أو شركة أو بنك |
-| `resources/lang/ae/new-messages.php` | `merchant_account` | حساب التاجر |
-| `resources/lang/ae/new-messages.php` | `most` | الحد الأعلى |
-| `resources/lang/ae/new-messages.php` | `name_in_arabic` | الاسم بالعربية |
-| `resources/lang/ae/new-messages.php` | `name_in_english` | الاسم بالإنجليزية |
-| `resources/lang/ae/new-messages.php` | `name_of_the_account` | اسم الحساب |
-| `resources/lang/ae/new-messages.php` | `net_estimated` | الصافي للمتجر (تقدير) |
-| `resources/lang/ae/new-messages.php` | `never_checked` | لم يُفحص بعد |
-| `resources/lang/ae/new-messages.php` | `no_account` | بلا حساب |
-| `resources/lang/ae/new-messages.php` | `no_account_serves_a_market_yet` | لا يخدم أي حساب سوقًا بعد |
-| `resources/lang/ae/new-messages.php` | `no_account_there_so_it_is_not_shown_yet` | لا حساب لها هناك، فلن تظهر بعد |
-| `resources/lang/ae/new-messages.php` | `no_company` | بلا شركة |
-| `resources/lang/ae/new-messages.php` | `no_company_sells_in_this_market_yet` | لا توجد شركة تبيع في هذا السوق بعد. |
-| `resources/lang/ae/new-messages.php` | `no_gateway_fits_this` | لا توجد بوابة مطابقة |
-| `resources/lang/ae/new-messages.php` | `no_merchant_account_yet` | لا يوجد حساب تاجر بعد |
-| `resources/lang/ae/new-messages.php` | `no_provider_is_asked_and_nothing_is_paid` | لا يُتصل بأي مزود ولا يُدفع شيء. |
-| `resources/lang/ae/new-messages.php` | `no_rule_here` | لا قاعدة هنا |
-| `resources/lang/ae/new-messages.php` | `no_way_to_pay_in_this_market_yet` | لا توجد طريقة دفع في هذا السوق بعد |
-| `resources/lang/ae/new-messages.php` | `nobody_said` | لم يُحدَّد |
-| `resources/lang/ae/new-messages.php` | `nothing_in_your_markets` | لم يتغير شيء في أسواقك. |
-| `resources/lang/ae/new-messages.php` | `nothing_is_chosen_beforehand` | لا شيء مختار مسبقًا |
-| `resources/lang/ae/new-messages.php` | `nothing_is_different_from_what_is_in_force` | لا فرق عمّا هو مطبَّق الآن. |
-| `resources/lang/ae/new-messages.php` | `nothing_is_left_out` | لم يُستبعد شيء. |
-| `resources/lang/ae/new-messages.php` | `nothing_stands_in_its_way` | لا شيء يمنعها |
-| `resources/lang/ae/new-messages.php` | `nothing_was_published_about_it_yet` | لم يُنشر شيء عنها بعد. |
-| `resources/lang/ae/new-messages.php` | `nothing_was_published_yet` | لم يُنشر شيء بعد |
-| `resources/lang/ae/new-messages.php` | `of_another_market` | حساب سوق آخر |
-| `resources/lang/ae/new-messages.php` | `oldest_settlement_that_does_not_agree` | أقدم تسوية غير مطابقة |
-| `resources/lang/ae/new-messages.php` | `one_more_currency_in_a_market` | عملة إضافية في سوق |
-| `resources/lang/ae/new-messages.php` | `only_the_fields` | فُحصت الحقول فقط |
-| `resources/lang/ae/new-messages.php` | `only_the_shape_of_the_fields_was_looked_at` | فُحص شكل المفاتيح فقط |
-| `resources/lang/ae/new-messages.php` | `only_the_ways_this_gateway_really_carries_out_are_here` | تظهر هنا فقط الطرق التي تنفذها هذه البوابة فعلًا. |
-| `resources/lang/ae/new-messages.php` | `open_an_account` | افتح حسابًا |
-| `resources/lang/ae/new-messages.php` | `open_one_with_what_the_provider_gave_you` | افتح حسابًا بالمفاتيح التي أعطاك إياها المزود. |
-| `resources/lang/ae/new-messages.php` | `open_payment_attempts` | دفعات لم تُحسم بعد |
-| `resources/lang/ae/new-messages.php` | `order_of_the_ways_to_pay` | ترتيب طرق الدفع |
-| `resources/lang/ae/new-messages.php` | `payment_channel_android` | تطبيق أندرويد |
-| `resources/lang/ae/new-messages.php` | `payment_channel_ios` | تطبيق آيفون |
-| `resources/lang/ae/new-messages.php` | `payment_channel_pay_link` | رابط الدفع |
-| `resources/lang/ae/new-messages.php` | `payment_channel_till` | نقطة البيع |
-| `resources/lang/ae/new-messages.php` | `payment_channel_web` | الموقع |
-| `resources/lang/ae/new-messages.php` | `payment_way_apple_pay` | آبل باي |
-| `resources/lang/ae/new-messages.php` | `payment_way_bank_transfer` | تحويل بنكي |
-| `resources/lang/ae/new-messages.php` | `payment_way_card` | بطاقة |
-| `resources/lang/ae/new-messages.php` | `payment_way_cash_on_delivery` | نقدًا عند الاستلام |
-| `resources/lang/ae/new-messages.php` | `payment_way_google_pay` | جوجل باي |
-| `resources/lang/ae/new-messages.php` | `payment_way_hosted_page` | صفحة المزود |
-| `resources/lang/ae/new-messages.php` | `payment_way_manual_transfer` | تحويل يدوي |
-| `resources/lang/ae/new-messages.php` | `payment_way_mobile_wallet` | محفظة الهاتف |
-| `resources/lang/ae/new-messages.php` | `payment_way_pay_later` | ادفع لاحقًا |
-| `resources/lang/ae/new-messages.php` | `payment_way_shop_wallet` | محفظة المتجر |
-| `resources/lang/ae/new-messages.php` | `payments_that_were_begun_are_still_finished_and_refunds_still_go` | الدفعات التي بدأت تكتمل، والاسترداد يستمر. |
-| `resources/lang/ae/new-messages.php` | `preview_of_paying` | معاينة الدفع |
-| `resources/lang/ae/new-messages.php` | `publish_these_changes` | انشر هذه التغييرات |
-| `resources/lang/ae/new-messages.php` | `region_at_the_provider` | المنطقة عند المزود |
-| `resources/lang/ae/new-messages.php` | `save_the_keys_now` | احفظ الآن |
-| `resources/lang/ae/new-messages.php` | `says_nothing` | غير محدد |
-| `resources/lang/ae/new-messages.php` | `see_the_difference_and_publish` | راجع الفرق وانشر |
-| `resources/lang/ae/new-messages.php` | `serves_it` | يخدمه |
-| `resources/lang/ae/new-messages.php` | `settings_field_channels` | القنوات |
-| `resources/lang/ae/new-messages.php` | `settings_field_company` | الشركة |
-| `resources/lang/ae/new-messages.php` | `settings_field_currency` | العملة |
-| `resources/lang/ae/new-messages.php` | `settings_field_environment` | الوضع |
-| `resources/lang/ae/new-messages.php` | `settings_field_from` | من يوم |
-| `resources/lang/ae/new-messages.php` | `settings_field_is_default` | مختارة مسبقًا |
-| `resources/lang/ae/new-messages.php` | `settings_field_max` | الحد الأعلى |
-| `resources/lang/ae/new-messages.php` | `settings_field_methods` | الطرق |
-| `resources/lang/ae/new-messages.php` | `settings_field_min` | الحد الأدنى |
-| `resources/lang/ae/new-messages.php` | `settings_field_name_ar` | الاسم بالعربية |
-| `resources/lang/ae/new-messages.php` | `settings_field_name_en` | الاسم بالإنجليزية |
-| `resources/lang/ae/new-messages.php` | `settings_field_on` | التشغيل |
-| `resources/lang/ae/new-messages.php` | `settings_field_position` | المكان |
-| `resources/lang/ae/new-messages.php` | `settings_field_priority` | الأولوية |
-| `resources/lang/ae/new-messages.php` | `settings_field_until` | حتى يوم |
-| `resources/lang/ae/new-messages.php` | `settings_row_added` | أُضيف |
-| `resources/lang/ae/new-messages.php` | `settings_row_removed` | أُزيل |
-| `resources/lang/ae/new-messages.php` | `settles_in` | عملة التسوية |
-| `resources/lang/ae/new-messages.php` | `show_what_it_would_be` | أظهر كيف سيصبح |
-| `resources/lang/ae/new-messages.php` | `smallest_step` | أصغر خطوة |
-| `resources/lang/ae/new-messages.php` | `some_rows_cannot_be_put_in_force` | بعض الأسطر لا يمكن نشرها كما هي |
-| `resources/lang/ae/new-messages.php` | `somebody_else_published_since_you_began` | نشر شخص آخر بعد أن بدأت |
-| `resources/lang/ae/new-messages.php` | `stop_an_account` | إيقاف حساب |
-| `resources/lang/ae/new-messages.php` | `stop_in_this_market` | أوقفه في هذا السوق |
-| `resources/lang/ae/new-messages.php` | `stop_it_now` | أوقفه الآن |
-| `resources/lang/ae/new-messages.php` | `stop_this_account_in_every_market` | أوقف هذا الحساب في كل الأسواق |
-| `resources/lang/ae/new-messages.php` | `stopped_here` | متوقف هنا |
-| `resources/lang/ae/new-messages.php` | `switch_it_on_in_the_draft` | شغّله في المسودة |
-| `resources/lang/ae/new-messages.php` | `switch_these_pages_off` | أوقف هذه الصفحات |
-| `resources/lang/ae/new-messages.php` | `switch_these_pages_on` | شغّل هذه الصفحات |
-| `resources/lang/ae/new-messages.php` | `take_one_of_the_questions_away` | غيّر البحث أو أزل أحد الشروط. |
-| `resources/lang/ae/new-messages.php` | `taking_a_market_away_takes_its_limits_away_too` | إذا أزلت سوقًا تزول معه حدوده وقنواته وطرقه. |
-| `resources/lang/ae/new-messages.php` | `the_account_is_there_switched_off_and_serves_no_market_yet` | حُفظ الحساب وهو متوقف. اختر أسواقه الآن. |
-| `resources/lang/ae/new-messages.php` | `the_connector_is_there` | الربط جاهز في النظام |
-| `resources/lang/ae/new-messages.php` | `the_customer_has_no_way_to_pay` | لا توجد طريقة يدفع بها العميل. |
-| `resources/lang/ae/new-messages.php` | `the_draft_changed_since_you_looked_at_it` | تغيّرت المسودة بعد أن راجعتها. راجعها من جديد. |
-| `resources/lang/ae/new-messages.php` | `the_most_is_less_than_the_least` | الحد الأعلى أقل من الحد الأدنى. |
-| `resources/lang/ae/new-messages.php` | `the_new_pages_of_the_gateways_are_off` | صفحات البوابات الجديدة متوقفة |
-| `resources/lang/ae/new-messages.php` | `the_new_pages_of_the_gateways_are_on` | صفحات البوابات الجديدة تعمل |
-| `resources/lang/ae/new-messages.php` | `the_old_version_is_in_your_draft_look_at_it_and_publish_it` | النسخة القديمة في مسودتك. راجعها وانشرها. |
-| `resources/lang/ae/new-messages.php` | `the_one_of_the_market` | الخاصة بالسوق |
-| `resources/lang/ae/new-messages.php` | `the_only_account_that_fits` | الحساب الوحيد المناسب |
-| `resources/lang/ae/new-messages.php` | `the_order_names_and_what_is_hidden_go_over_and_no_account_company_or_key` | يُنسخ الترتيب والأسماء وما هو مخفي، ولا يُنسخ أي حساب أو شركة أو مفتاح. |
-| `resources/lang/ae/new-messages.php` | `the_order_of_every_way` | الترتيب كاملًا |
-| `resources/lang/ae/new-messages.php` | `the_other_markets_of_this_account_go_on` | أسواق أخرى لهذا الحساب تستمر |
-| `resources/lang/ae/new-messages.php` | `the_part_that_books_the_money_is_not_installed_yet` | جزء تسجيل الأموال غير مركّب بعد |
-| `resources/lang/ae/new-messages.php` | `the_part_that_chooses_the_account_is_not_installed_yet` | الجزء الذي يختار الحساب غير مركّب بعد، فلا يوجد ما تعمل عليه هذه الصفحات. |
-| `resources/lang/ae/new-messages.php` | `the_provider_knows_this_account` | المزود يعرف هذا الحساب |
-| `resources/lang/ae/new-messages.php` | `the_provider_names_no_list_of_currencies` | المزود لا يذكر قائمة عملات |
-| `resources/lang/ae/new-messages.php` | `the_provider_was_asked` | سُئل المزود |
-| `resources/lang/ae/new-messages.php` | `the_provider_was_asked_and_knows_it` | سُئل المزود ويعرف الحساب |
-| `resources/lang/ae/new-messages.php` | `the_provider_was_not_asked` | لم يُسأل المزود |
-| `resources/lang/ae/new-messages.php` | `there_is_no_draft` | لا توجد مسودة |
-| `resources/lang/ae/new-messages.php` | `these_pages_can_be_switched_off_and_what_was_published_stays` | يمكنك إيقاف هذه الصفحات، ويبقى ما نُشر. |
-| `resources/lang/ae/new-messages.php` | `this_account_runs_the_old_way_and_is_changed_on_its_old_page` | هذا الحساب يعمل بالطريقة القديمة ويُعدَّل من صفحته القديمة. |
-| `resources/lang/ae/new-messages.php` | `this_currency_has_no_coin_that_small` | لا توجد في هذه العملة قطعة بهذا الصغر. |
-| `resources/lang/ae/new-messages.php` | `this_gateway_takes_no_account` | لا يمكن فتح حساب لهذه البوابة هنا. |
-| `resources/lang/ae/new-messages.php` | `this_market_is_not_one_of_yours` | هذا السوق ليس من أسواقك. |
-| `resources/lang/ae/new-messages.php` | `this_rule_says_more_and_wins` | هذه القاعدة أدق، وهي التي تُطبَّق |
-| `resources/lang/ae/new-messages.php` | `this_takes_the_last_way_to_pay_away` | هذا يزيل آخر بوابة دفع |
-| `resources/lang/ae/new-messages.php` | `tie_an_account_to_it_first` | اختر هذا السوق لأحد الحسابات أولًا. |
-| `resources/lang/ae/new-messages.php` | `to_market` | إلى سوق |
-| `resources/lang/ae/new-messages.php` | `version_in_force` | النسخة المطبَّقة |
-| `resources/lang/ae/new-messages.php` | `ways_it_takes` | الطرق التي تقبلها |
-| `resources/lang/ae/new-messages.php` | `what_happens_behind_it` | ما يحدث في الخلفية |
-| `resources/lang/ae/new-messages.php` | `what_is_in_force` | المطبَّق الآن |
-| `resources/lang/ae/new-messages.php` | `what_is_in_force_stays_as_it_is` | المطبَّق الآن يبقى كما هو. |
-| `resources/lang/ae/new-messages.php` | `what_is_ready` | ما أصبح جاهزًا |
-| `resources/lang/ae/new-messages.php` | `what_the_customer_sees` | ما يراه العميل |
-| `resources/lang/ae/new-messages.php` | `what_this_gateway_can_do` | ما تستطيع هذه البوابة فعله |
-| `resources/lang/ae/new-messages.php` | `what_this_version_changed` | ما غيّرته هذه النسخة |
-| `resources/lang/ae/new-messages.php` | `what_will_change` | ما الذي سيتغير |
-| `resources/lang/ae/new-messages.php` | `what_you_change_waits_here_until_you_publish_it` | ما تغيّره ينتظر هنا حتى تنشره. |
-| `resources/lang/ae/new-messages.php` | `where_an_account_serves` | حيث يخدم أحد الحسابات |
-| `resources/lang/ae/new-messages.php` | `where_it_is_shown` | أين تظهر |
-| `resources/lang/ae/new-messages.php` | `where_two_accounts_fit_the_smaller_number_is_taken` | إذا ناسب حسابان، يُستخدم صاحب الرقم الأصغر. |
-| `resources/lang/ae/new-messages.php` | `while_they_are_off_paying_runs_on_the_settings_it_has_and_nothing_changes` | ما دامت متوقفة يعمل الدفع بإعداداته الحالية ولا يتغير شيء. |
-| `resources/lang/ae/new-messages.php` | `whose_account_takes_the_money_in_which_market_and_in_which_order` | أي حساب يستلم المال، وفي أي سوق، وبأي ترتيب. |
-| `resources/lang/ae/new-messages.php` | `why_in_a_few_words` | السبب في كلمات قليلة |
-| `resources/lang/ae/new-messages.php` | `why_left_out_account_not_verified` | الحساب لم يُتحقق منه بعد |
-| `resources/lang/ae/new-messages.php` | `why_left_out_account_off` | الحساب متوقف |
-| `resources/lang/ae/new-messages.php` | `why_left_out_amount_above` | المبلغ أعلى من حدها |
-| `resources/lang/ae/new-messages.php` | `why_left_out_amount_below` | المبلغ أقل من حدها |
-| `resources/lang/ae/new-messages.php` | `why_left_out_amount_not_exact` | لا تستطيع استلام هذا المبلغ بدقته |
-| `resources/lang/ae/new-messages.php` | `why_left_out_another_company` | الحساب لشركة أخرى |
-| `resources/lang/ae/new-messages.php` | `why_left_out_channel` | الحساب لا يخدم هذه القناة |
-| `resources/lang/ae/new-messages.php` | `why_left_out_channel_off` | الدفع متوقف في هذه القناة |
-| `resources/lang/ae/new-messages.php` | `why_left_out_currency` | الحساب لا يقبل هذه العملة |
-| `resources/lang/ae/new-messages.php` | `why_left_out_environment` | وضع الاختبار والوضع المباشر غير متطابقين |
-| `resources/lang/ae/new-messages.php` | `why_left_out_gateway_off` | البوابة متوقفة |
-| `resources/lang/ae/new-messages.php` | `why_left_out_hidden_by_rule` | هناك قاعدة تخفيها |
-| `resources/lang/ae/new-messages.php` | `why_left_out_market_off` | الدفع متوقف في هذا السوق |
-| `resources/lang/ae/new-messages.php` | `why_left_out_method` | لا تقبل طريقة الدفع هذه |
-| `resources/lang/ae/new-messages.php` | `why_left_out_missing_credentials` | هناك مفاتيح ناقصة |
-| `resources/lang/ae/new-messages.php` | `why_left_out_no_assignment` | لا حساب يخدم هذا السوق بهذه العملة |
-| `resources/lang/ae/new-messages.php` | `why_left_out_no_connector` | الربط غير جاهز بعد |
-| `resources/lang/ae/new-messages.php` | `why_left_out_no_selling_company` | الشركة البائعة غير معروفة |
-| `resources/lang/ae/new-messages.php` | `why_left_out_not_in_force` | متوقفة هنا أو خارج أيامها |
-| `resources/lang/ae/new-messages.php` | `why_left_out_outranked` | حساب آخر للبوابة نفسها له الأولوية |
-| `resources/lang/ae/new-messages.php` | `why_left_out_region_unknown` | منطقة الحساب غير معروفة |
-| `resources/lang/ae/new-messages.php` | `why_left_out_stopped_by_safety` | أُوقفت للحماية |
-| `resources/lang/ae/new-messages.php` | `why_left_out_two_accounts_alike` | حسابان مناسبان بالدرجة نفسها |
-| `resources/lang/ae/new-messages.php` | `why_this_account` | لماذا هذا الحساب |
-| `resources/lang/ae/new-messages.php` | `write_an_amount_to_see_limits_and_fees` | اكتب مبلغًا لترى أثر الحدود والرسوم. |
-| `resources/lang/ae/new-messages.php` | `you_may_not_change_this_in_every_market_it_is_felt_in` | لا يحق لك تغيير هذا في كل سوق يتأثر به |
-| `resources/lang/ae/new-messages.php` | `your_draft` | مسودتك |
-| `resources/lang/ae/new-messages.php` | `ziina_keeps_only_one_address_for_notifications` | زينة تحتفظ بعنوان واحد فقط للإشعارات، والعنوان الجديد يحل محل القديم. |
-| `resources/lang/ae/new-messages.php` | `by_hand_and_without_an_account` | يدوية وبلا حساب |
-| `resources/lang/ae/new-messages.php` | `you_may_look_here_and_change_nothing` | يمكنك الاطلاع هنا دون تغيير شيء. |
-| `resources/lang/ae/new-messages.php` | `a_customer_is_offered_the_same_as_today` | سيجد العميل نفس ما يجده اليوم. |
-| `resources/lang/ae/new-messages.php` | `another_person_approves_what_you_wrote` | يوافق شخص آخر على ما كتبته. |
-| `resources/lang/ae/new-messages.php` | `approve_this_paper` | الموافقة على هذه الورقة |
-| `resources/lang/ae/new-messages.php` | `choose_a_market` | اختر سوقًا. |
-| `resources/lang/ae/new-messages.php` | `company_of_the_account` | شركة الحساب |
-| `resources/lang/ae/new-messages.php` | `confirm_it_yourself` | أكّده بنفسك |
-| `resources/lang/ae/new-messages.php` | `do_this_only_after_you_saw_this_merchant_in_the_page_of_the_provider` | افعل هذا فقط بعد أن ترى هذا التاجر في صفحة مزود الدفع. |
-| `resources/lang/ae/new-messages.php` | `for_a_customer_this_changes` | يتغير على العميل |
-| `resources/lang/ae/new-messages.php` | `in_this_market_another_company_sells_so_a_paper_must_allow_this_account_to_collect_for_it` | تبيع في هذا السوق شركة أخرى. لا يحصّل هذا الحساب لها إلا بورقة تسمح بذلك. |
-| `resources/lang/ae/new-messages.php` | `it_runs_on_its_old_settings_again` | عاد يعمل بإعداداته القديمة. |
-| `resources/lang/ae/new-messages.php` | `it_runs_on_its_old_settings_in_this_market` | يعمل بإعداداته القديمة في هذا السوق |
-| `resources/lang/ae/new-messages.php` | `it_runs_on_the_new_settings` | يعمل بالإعدادات الجديدة |
-| `resources/lang/ae/new-messages.php` | `it_runs_on_the_new_settings_in_this_market_now` | أصبح يعمل بالإعدادات الجديدة في هذا السوق. |
-| `resources/lang/ae/new-messages.php` | `it_takes_no_payment_until_its_provider_or_a_person_says_that_these_keys_are_of_this_merchant` | لا يستقبل أي دفعة حتى يؤكد المزود أو شخص أن هذه المفاتيح تخص هذا التاجر. |
-| `resources/lang/ae/new-messages.php` | `its_accounts_and_its_order_are_chosen_in_these_pages` | حساباته وترتيبه تُختار من هذه الصفحات |
-| `resources/lang/ae/new-messages.php` | `its_place_in_the_order` | مكانه في الترتيب |
-| `resources/lang/ae/new-messages.php` | `keys_it_takes_along` | المفاتيح التي يأخذها معه |
-| `resources/lang/ae/new-messages.php` | `leave_it_empty_where_the_provider_tells_it_by_itself` | اتركه فارغًا إذا كان المزود يخبرنا به بنفسه. |
-| `resources/lang/ae/new-messages.php` | `look_at_moving_it` | اطّلع على نقله |
-| `resources/lang/ae/new-messages.php` | `may_collect` | مسموح له بالتحصيل |
-| `resources/lang/ae/new-messages.php` | `move_it_in_this_market` | انقله في هذا السوق |
-| `resources/lang/ae/new-messages.php` | `move_to_the_new_settings` | النقل إلى الإعدادات الجديدة |
-| `resources/lang/ae/new-messages.php` | `new_settings` | الإعدادات الجديدة |
-| `resources/lang/ae/new-messages.php` | `no_paper_yet` | لا توجد ورقة بعد |
-| `resources/lang/ae/new-messages.php` | `number_of_the_merchant_at_the_provider` | رقم التاجر عند المزود |
-| `resources/lang/ae/new-messages.php` | `number_or_name_of_the_document` | رقم المستند أو اسمه |
-| `resources/lang/ae/new-messages.php` | `old_settings_and_new_ones` | الإعدادات القديمة والجديدة |
-| `resources/lang/ae/new-messages.php` | `one_is_made_of_the_keys_it_uses_now` | يُنشأ حساب من المفاتيح التي يستخدمها الآن |
-| `resources/lang/ae/new-messages.php` | `such_as_the_number_of_its_message_that_allows_it` | مثل رقم رسالته التي تسمح بذلك. |
-| `resources/lang/ae/new-messages.php` | `take_it_back_to_its_old_settings` | أعده إلى إعداداته القديمة |
-| `resources/lang/ae/new-messages.php` | `taken_back_it_runs_as_it_did_before_and_every_payment_it_took_keeps_its_account` | إذا أعدته عمل كما كان من قبل، وتبقى كل دفعة استقبلها على حسابها. |
-| `resources/lang/ae/new-messages.php` | `the_account_that_takes_the_money` | الحساب الذي يستقبل المال |
-| `resources/lang/ae/new-messages.php` | `the_paper_is_approved` | تمت الموافقة على الورقة. |
-| `resources/lang/ae/new-messages.php` | `the_paper_is_taken_back` | سُحبت الورقة. لم يعد الحساب يحصّل لتلك الشركة. |
-| `resources/lang/ae/new-messages.php` | `the_paper_is_written_and_waits_for_another_person` | كُتبت الورقة، وتنتظر موافقة شخص آخر. |
-| `resources/lang/ae/new-messages.php` | `these_keys_are_of_this_merchant` | هذه المفاتيح تخص هذا التاجر |
-| `resources/lang/ae/new-messages.php` | `this_account_also_takes_payments_for_another_shop_or_program` | يستقبل هذا الحساب أيضًا دفعات متجر أو برنامج آخر |
-| `resources/lang/ae/new-messages.php` | `this_account_may_take_payments_where_it_is_on` | يمكن لهذا الحساب استقبال الدفعات حيث هو مفعّل. |
-| `resources/lang/ae/new-messages.php` | `this_gateway_cannot_be_asked_from_here` | لا يمكن سؤال هذه البوابة من هنا. |
-| `resources/lang/ae/new-messages.php` | `this_paper_was_decided_already` | سبق البتّ في هذه الورقة. |
-| `resources/lang/ae/new-messages.php` | `those_the_account_holds` | ما يحمله الحساب |
-| `resources/lang/ae/new-messages.php` | `waits_for_a_check` | ينتظر الفحص |
-| `resources/lang/ae/new-messages.php` | `waits_for_another_person` | تنتظر شخصًا آخر |
-| `resources/lang/ae/new-messages.php` | `what_the_provider_said` | ما قاله المزود |
-| `resources/lang/ae/new-messages.php` | `what_you_write_here_counts_for_it_only_after_it_is_moved` | لا يسري عليه ما تكتبه في هذه الصفحات إلا بعد نقله. |
-| `resources/lang/ae/new-messages.php` | `whether_it_is_offered` | ظهوره للعميل |
-| `resources/lang/ae/new-messages.php` | `why_this_account_only_one` | الحساب الوحيد المناسب |
-| `resources/lang/ae/new-messages.php` | `why_this_account_narrower_channel` | اختير لهذه القناة تحديدًا |
-| `resources/lang/ae/new-messages.php` | `why_this_account_narrower_method` | اختير لطريقة الدفع هذه تحديدًا |
-| `resources/lang/ae/new-messages.php` | `why_this_account_narrower_amount` | حدوده أقرب إلى هذا المبلغ |
-| `resources/lang/ae/new-messages.php` | `why_this_account_smaller_priority` | يأتي أولًا بين ما يساويه |
-| `resources/lang/ae/new-messages.php` | `why_this_account_old_settings` | يعمل بإعداداته القديمة |
-| `resources/lang/ae/new-messages.php` | `write_a_paper_down` | اكتب بيانات الورقة |
-| `resources/lang/ae/new-messages.php` | `no_customer_is_offered_it_there_today_so_there_is_no_account_to_take_along` | لا يُعرض على العملاء هناك اليوم، فلا يوجد حساب يُنقل معه. |
-| `resources/lang/ae/new-messages.php` | `these_still_run_on_their_old_settings_so_nothing_of_this_counts_until_they_are_moved` | هذه ما زالت تعمل بإعداداتها القديمة. لن يرى العملاء شيئًا من هذا حتى تُنقل. |
-| `resources/lang/ae/new-messages.php` | `its_old_settings_decide_its_place_here` | إعداداتها القديمة تحدد مكانها هنا. |
-| `resources/lang/ae/new-messages.php` | `take_this_paper_back` | اسحب هذه الورقة |
-| `resources/lang/ae/new-messages.php` | `no_gateway_is_offered_here_cash_transfer_and_wallet_follow_their_own_settings` | لا تظهر هنا أي بوابة دفع. الدفع عند الاستلام والتحويل البنكي والمحفظة تتبع إعداداتها الخاصة. |
-| `resources/lang/ks/new-messages.php` | `a_gateway_or_an_account` | بوابة أو حساب |
-| `resources/lang/ks/new-messages.php` | `a_market_that_says_nothing_follows_every_market` | السوق الذي لا تختار له شيئًا يتبع سطر «كل الأسواق». |
-| `resources/lang/ks/new-messages.php` | `a_new_account_is_off_and_serves_no_market` | الحساب الجديد يبدأ متوقفًا ولا يخدم أي سوق. |
-| `resources/lang/ks/new-messages.php` | `a_payment_runs_without_it_and_its_settlement_waits` | الدفع يعمل من دونه، وتنتظر التسويات حتى يُركَّب. |
-| `resources/lang/ks/new-messages.php` | `add_to_the_draft` | أضف إلى المسودة |
-| `resources/lang/ks/new-messages.php` | `address_for_notifications` | عنوان الإشعارات |
-| `resources/lang/ks/new-messages.php` | `address_of_delivery` | عنوان التوصيل |
-| `resources/lang/ks/new-messages.php` | `address_of_return` | عنوان العودة بعد الدفع |
-| `resources/lang/ks/new-messages.php` | `an_account_comes_before_its_markets` | افتح حسابًا أولًا، ثم اختر أسواقه. |
-| `resources/lang/ks/new-messages.php` | `an_account_with_its_keys` | حساب محفوظ بمفاتيحه |
-| `resources/lang/ks/new-messages.php` | `an_empty_limit_is_no_limit` | الحد الذي تتركه فارغًا لا يُطبَّق. |
-| `resources/lang/ks/new-messages.php` | `as_in_every_market` | كما في كل الأسواق |
-| `resources/lang/ks/new-messages.php` | `as_it_is` | كما هو الآن |
-| `resources/lang/ks/new-messages.php` | `as_it_would_be` | كما سيصبح |
-| `resources/lang/ks/new-messages.php` | `begun_on_version` | بدأت من النسخة |
-| `resources/lang/ks/new-messages.php` | `both_of_you_changed_this_and_theirs_stayed` | غيّرتما هذا معًا، وبقيت القيمة المنشورة. |
-| `resources/lang/ks/new-messages.php` | `bring_my_changes_over` | انقل تغييراتي |
-| `resources/lang/ks/new-messages.php` | `bring_your_changes_over_and_look_at_them_again` | انقل تغييراتك إلى النسخة الجديدة وراجعها من جديد. |
-| `resources/lang/ks/new-messages.php` | `by_which_settings` | حسب أي إعدادات |
-| `resources/lang/ks/new-messages.php` | `change_the_name_or_the_keys` | غيّر الاسم أو المفاتيح |
-| `resources/lang/ks/new-messages.php` | `changes_in_your_draft_are_not_in_force` | تغييرات في مسودتك لم تُطبَّق بعد |
-| `resources/lang/ks/new-messages.php` | `check_the_connection` | افحص الاتصال |
-| `resources/lang/ks/new-messages.php` | `choose_its_markets_first` | اختر أسواق الحساب أولًا. |
-| `resources/lang/ks/new-messages.php` | `chosen_beforehand` | مختارة مسبقًا |
-| `resources/lang/ks/new-messages.php` | `company_it_belongs_to` | الشركة صاحبة الحساب |
-| `resources/lang/ks/new-messages.php` | `company_that_sells` | الشركة البائعة |
-| `resources/lang/ks/new-messages.php` | `copy_to_another_market` | انسخ إلى سوق آخر |
-| `resources/lang/ks/new-messages.php` | `could_serve_it` | يمكن أن يخدمه |
-| `resources/lang/ks/new-messages.php` | `drag_a_way_or_write_its_number_the_smaller_comes_first` | اسحب الطريقة إلى مكانها أو اكتب رقمها. الرقم الأصغر يظهر أولًا. |
-| `resources/lang/ks/new-messages.php` | `every_channel` | كل القنوات |
-| `resources/lang/ks/new-messages.php` | `every_currency` | كل العملات |
-| `resources/lang/ks/new-messages.php` | `fee_estimated` | الرسوم (تقدير) |
-| `resources/lang/ks/new-messages.php` | `for_which_channel` | لأي قناة |
-| `resources/lang/ks/new-messages.php` | `for_which_currency` | لأي عملة |
-| `resources/lang/ks/new-messages.php` | `from_market` | من سوق |
-| `resources/lang/ks/new-messages.php` | `gateway_can_cancel` | إلغاء دفعة |
-| `resources/lang/ks/new-messages.php` | `gateway_can_capture` | تحصيل مبلغ محجوز |
-| `resources/lang/ks/new-messages.php` | `gateway_can_check_without_writing` | فحص الحساب دون تغيير شيء |
-| `resources/lang/ks/new-messages.php` | `gateway_can_dispute` | الإبلاغ عن الاعتراضات |
-| `resources/lang/ks/new-messages.php` | `gateway_can_find_by_our_reference` | إيجاد الدفعة برقمنا |
-| `resources/lang/ks/new-messages.php` | `gateway_can_notification` | إرسال الإشعارات |
-| `resources/lang/ks/new-messages.php` | `gateway_can_partial_refund` | إعادة جزء من المبلغ |
-| `resources/lang/ks/new-messages.php` | `gateway_can_read_refund` | معرفة حالة الاسترداد |
-| `resources/lang/ks/new-messages.php` | `gateway_can_read_state` | معرفة حالة الدفعة |
-| `resources/lang/ks/new-messages.php` | `gateway_can_refund` | إعادة المال |
-| `resources/lang/ks/new-messages.php` | `gateway_can_settles_in_another_currency` | التسوية بعملة أخرى |
-| `resources/lang/ks/new-messages.php` | `gateway_can_several_accounts` | العمل بعدة حسابات |
-| `resources/lang/ks/new-messages.php` | `gateway_can_start` | استلام دفعة |
-| `resources/lang/ks/new-messages.php` | `gateway_can_statement` | تقديم كشف حساب |
-| `resources/lang/ks/new-messages.php` | `gateway_section_accounting` | المحاسبة |
-| `resources/lang/ks/new-messages.php` | `gateway_section_accounts` | الحسابات |
-| `resources/lang/ks/new-messages.php` | `gateway_section_channels` | الطرق والقنوات |
-| `resources/lang/ks/new-messages.php` | `gateway_section_currencies` | العملات والحدود |
-| `resources/lang/ks/new-messages.php` | `gateway_section_markets` | الأسواق |
-| `resources/lang/ks/new-messages.php` | `gateway_section_order` | الترتيب |
-| `resources/lang/ks/new-messages.php` | `gateway_section_review` | المراجعة |
-| `resources/lang/ks/new-messages.php` | `gateway_section_running` | التشغيل والأسماء |
-| `resources/lang/ks/new-messages.php` | `gateway_state_by_hand` | يدوية |
-| `resources/lang/ks/new-messages.php` | `gateway_state_not_connected` | غير مربوطة |
-| `resources/lang/ks/new-messages.php` | `gateway_state_old_settings` | على إعداداتها القديمة |
-| `resources/lang/ks/new-messages.php` | `gateway_state_running` | تعمل |
-| `resources/lang/ks/new-messages.php` | `gateway_state_stopped` | متوقفة |
-| `resources/lang/ks/new-messages.php` | `go_back_to_this_version` | ارجع إلى هذه النسخة |
-| `resources/lang/ks/new-messages.php` | `hidden_by` | أخفاها |
-| `resources/lang/ks/new-messages.php` | `i_know_nobody_can_pay_there_until_this_is_changed` | أعرف أن لا بوابة تستقبل الدفع هناك حتى يتغير هذا. |
-| `resources/lang/ks/new-messages.php` | `in_the_same_market` | داخل السوق نفسه |
-| `resources/lang/ks/new-messages.php` | `it_ends_before_it_begins` | ينتهي قبل أن يبدأ. |
-| `resources/lang/ks/new-messages.php` | `it_goes_into_your_draft_and_counts_when_you_publish_it` | يُحفظ في مسودتك ويُطبَّق عند النشر. |
-| `resources/lang/ks/new-messages.php` | `it_is_saved_leave_it_empty_to_keep_it` | محفوظ. اتركه فارغًا ليبقى كما هو. |
-| `resources/lang/ks/new-messages.php` | `it_is_stopped` | تم الإيقاف. |
-| `resources/lang/ks/new-messages.php` | `it_replaces_your_draft_and_counts_when_you_publish_it` | تحل محل مسودتك وتُطبَّق عند النشر. |
-| `resources/lang/ks/new-messages.php` | `it_serves_a_market` | تخدم سوقًا |
-| `resources/lang/ks/new-messages.php` | `it_stops_at_once_for_new_payments` | يتوقف فورًا عن استقبال دفعات جديدة. |
-| `resources/lang/ks/new-messages.php` | `its_keys_and_its_switch_are_felt_in_all_of_them` | تغيير مفاتيحه أو إيقافه يؤثر فيها كلها. |
-| `resources/lang/ks/new-messages.php` | `its_keys_are_changed_by_who_answers_for_every_market_it_serves` | لا يغيّر مفاتيحه إلا من يكون مسؤولًا عن كل الأسواق التي يخدمها. |
-| `resources/lang/ks/new-messages.php` | `its_old_settings` | إعداداتها القديمة |
-| `resources/lang/ks/new-messages.php` | `its_place_comes_from` | مكانها مأخوذ من |
-| `resources/lang/ks/new-messages.php` | `its_place_here` | مكانها هنا |
-| `resources/lang/ks/new-messages.php` | `its_place_in_each_market` | مكانها في كل سوق |
-| `resources/lang/ks/new-messages.php` | `keep_in_the_draft` | احفظ في المسودة |
-| `resources/lang/ks/new-messages.php` | `kept_in_your_draft_nothing_is_in_force_yet` | حُفظ في مسودتك، ولم يُطبَّق شيء بعد. |
-| `resources/lang/ks/new-messages.php` | `keys_it_holds` | المفاتيح المحفوظة |
-| `resources/lang/ks/new-messages.php` | `last_changes` | آخر التغييرات |
-| `resources/lang/ks/new-messages.php` | `last_check` | آخر فحص |
-| `resources/lang/ks/new-messages.php` | `last_notification` | آخر إشعار |
-| `resources/lang/ks/new-messages.php` | `last_trial_payment` | آخر دفعة تجريبية |
-| `resources/lang/ks/new-messages.php` | `least` | الحد الأدنى |
-| `resources/lang/ks/new-messages.php` | `left_out_and_why` | ما لم يظهر، ولماذا |
-| `resources/lang/ks/new-messages.php` | `look_at_this_again_before_you_stop_it` | تغيّر شيء هنا. راجع الصفحة قبل الإيقاف. |
-| `resources/lang/ks/new-messages.php` | `markets_that_share_this_account` | الأسواق التي تشترك في هذا الحساب |
-| `resources/lang/ks/new-messages.php` | `may_approve_settlements_of_the_gateways` | اعتماد تسويات البوابات |
-| `resources/lang/ks/new-messages.php` | `may_change_the_keys_of_a_merchant_account` | فتح حسابات التاجر وتغيير مفاتيحها |
-| `resources/lang/ks/new-messages.php` | `may_download_payments_and_settlements` | تنزيل الدفعات والتسويات |
-| `resources/lang/ks/new-messages.php` | `may_give_money_back` | إعادة المال عبر البوابة |
-| `resources/lang/ks/new-messages.php` | `may_order_the_gateways_and_switch_them_on_and_off` | ترتيب البوابات وتشغيلها وإيقافها |
-| `resources/lang/ks/new-messages.php` | `may_see_the_merchant_accounts` | رؤية حسابات التاجر |
-| `resources/lang/ks/new-messages.php` | `may_tie_an_account_to_a_market_a_company_or_a_bank` | ربط الحساب بسوق أو شركة أو بنك |
-| `resources/lang/ks/new-messages.php` | `merchant_account` | حساب التاجر |
-| `resources/lang/ks/new-messages.php` | `most` | الحد الأعلى |
-| `resources/lang/ks/new-messages.php` | `name_in_arabic` | الاسم بالعربية |
-| `resources/lang/ks/new-messages.php` | `name_in_english` | الاسم بالإنجليزية |
-| `resources/lang/ks/new-messages.php` | `name_of_the_account` | اسم الحساب |
-| `resources/lang/ks/new-messages.php` | `net_estimated` | الصافي للمتجر (تقدير) |
-| `resources/lang/ks/new-messages.php` | `never_checked` | لم يُفحص بعد |
-| `resources/lang/ks/new-messages.php` | `no_account` | بلا حساب |
-| `resources/lang/ks/new-messages.php` | `no_account_serves_a_market_yet` | لا يخدم أي حساب سوقًا بعد |
-| `resources/lang/ks/new-messages.php` | `no_account_there_so_it_is_not_shown_yet` | لا حساب لها هناك، فلن تظهر بعد |
-| `resources/lang/ks/new-messages.php` | `no_company` | بلا شركة |
-| `resources/lang/ks/new-messages.php` | `no_company_sells_in_this_market_yet` | لا توجد شركة تبيع في هذا السوق بعد. |
-| `resources/lang/ks/new-messages.php` | `no_gateway_fits_this` | لا توجد بوابة مطابقة |
-| `resources/lang/ks/new-messages.php` | `no_merchant_account_yet` | لا يوجد حساب تاجر بعد |
-| `resources/lang/ks/new-messages.php` | `no_provider_is_asked_and_nothing_is_paid` | لا يُتصل بأي مزود ولا يُدفع شيء. |
-| `resources/lang/ks/new-messages.php` | `no_rule_here` | لا قاعدة هنا |
-| `resources/lang/ks/new-messages.php` | `no_way_to_pay_in_this_market_yet` | لا توجد طريقة دفع في هذا السوق بعد |
-| `resources/lang/ks/new-messages.php` | `nobody_said` | لم يُحدَّد |
-| `resources/lang/ks/new-messages.php` | `nothing_in_your_markets` | لم يتغير شيء في أسواقك. |
-| `resources/lang/ks/new-messages.php` | `nothing_is_chosen_beforehand` | لا شيء مختار مسبقًا |
-| `resources/lang/ks/new-messages.php` | `nothing_is_different_from_what_is_in_force` | لا فرق عمّا هو مطبَّق الآن. |
-| `resources/lang/ks/new-messages.php` | `nothing_is_left_out` | لم يُستبعد شيء. |
-| `resources/lang/ks/new-messages.php` | `nothing_stands_in_its_way` | لا شيء يمنعها |
-| `resources/lang/ks/new-messages.php` | `nothing_was_published_about_it_yet` | لم يُنشر شيء عنها بعد. |
-| `resources/lang/ks/new-messages.php` | `nothing_was_published_yet` | لم يُنشر شيء بعد |
-| `resources/lang/ks/new-messages.php` | `of_another_market` | حساب سوق آخر |
-| `resources/lang/ks/new-messages.php` | `oldest_settlement_that_does_not_agree` | أقدم تسوية غير مطابقة |
-| `resources/lang/ks/new-messages.php` | `one_more_currency_in_a_market` | عملة إضافية في سوق |
-| `resources/lang/ks/new-messages.php` | `only_the_fields` | فُحصت الحقول فقط |
-| `resources/lang/ks/new-messages.php` | `only_the_shape_of_the_fields_was_looked_at` | فُحص شكل المفاتيح فقط |
-| `resources/lang/ks/new-messages.php` | `only_the_ways_this_gateway_really_carries_out_are_here` | تظهر هنا فقط الطرق التي تنفذها هذه البوابة فعلًا. |
-| `resources/lang/ks/new-messages.php` | `open_an_account` | افتح حسابًا |
-| `resources/lang/ks/new-messages.php` | `open_one_with_what_the_provider_gave_you` | افتح حسابًا بالمفاتيح التي أعطاك إياها المزود. |
-| `resources/lang/ks/new-messages.php` | `open_payment_attempts` | دفعات لم تُحسم بعد |
-| `resources/lang/ks/new-messages.php` | `order_of_the_ways_to_pay` | ترتيب طرق الدفع |
-| `resources/lang/ks/new-messages.php` | `payment_channel_android` | تطبيق أندرويد |
-| `resources/lang/ks/new-messages.php` | `payment_channel_ios` | تطبيق آيفون |
-| `resources/lang/ks/new-messages.php` | `payment_channel_pay_link` | رابط الدفع |
-| `resources/lang/ks/new-messages.php` | `payment_channel_till` | نقطة البيع |
-| `resources/lang/ks/new-messages.php` | `payment_channel_web` | الموقع |
-| `resources/lang/ks/new-messages.php` | `payment_way_apple_pay` | آبل باي |
-| `resources/lang/ks/new-messages.php` | `payment_way_bank_transfer` | تحويل بنكي |
-| `resources/lang/ks/new-messages.php` | `payment_way_card` | بطاقة |
-| `resources/lang/ks/new-messages.php` | `payment_way_cash_on_delivery` | نقدًا عند الاستلام |
-| `resources/lang/ks/new-messages.php` | `payment_way_google_pay` | جوجل باي |
-| `resources/lang/ks/new-messages.php` | `payment_way_hosted_page` | صفحة المزود |
-| `resources/lang/ks/new-messages.php` | `payment_way_manual_transfer` | تحويل يدوي |
-| `resources/lang/ks/new-messages.php` | `payment_way_mobile_wallet` | محفظة الهاتف |
-| `resources/lang/ks/new-messages.php` | `payment_way_pay_later` | ادفع لاحقًا |
-| `resources/lang/ks/new-messages.php` | `payment_way_shop_wallet` | محفظة المتجر |
-| `resources/lang/ks/new-messages.php` | `payments_that_were_begun_are_still_finished_and_refunds_still_go` | الدفعات التي بدأت تكتمل، والاسترداد يستمر. |
-| `resources/lang/ks/new-messages.php` | `preview_of_paying` | معاينة الدفع |
-| `resources/lang/ks/new-messages.php` | `publish_these_changes` | انشر هذه التغييرات |
-| `resources/lang/ks/new-messages.php` | `region_at_the_provider` | المنطقة عند المزود |
-| `resources/lang/ks/new-messages.php` | `save_the_keys_now` | احفظ الآن |
-| `resources/lang/ks/new-messages.php` | `says_nothing` | غير محدد |
-| `resources/lang/ks/new-messages.php` | `see_the_difference_and_publish` | راجع الفرق وانشر |
-| `resources/lang/ks/new-messages.php` | `serves_it` | يخدمه |
-| `resources/lang/ks/new-messages.php` | `settings_field_channels` | القنوات |
-| `resources/lang/ks/new-messages.php` | `settings_field_company` | الشركة |
-| `resources/lang/ks/new-messages.php` | `settings_field_currency` | العملة |
-| `resources/lang/ks/new-messages.php` | `settings_field_environment` | الوضع |
-| `resources/lang/ks/new-messages.php` | `settings_field_from` | من يوم |
-| `resources/lang/ks/new-messages.php` | `settings_field_is_default` | مختارة مسبقًا |
-| `resources/lang/ks/new-messages.php` | `settings_field_max` | الحد الأعلى |
-| `resources/lang/ks/new-messages.php` | `settings_field_methods` | الطرق |
-| `resources/lang/ks/new-messages.php` | `settings_field_min` | الحد الأدنى |
-| `resources/lang/ks/new-messages.php` | `settings_field_name_ar` | الاسم بالعربية |
-| `resources/lang/ks/new-messages.php` | `settings_field_name_en` | الاسم بالإنجليزية |
-| `resources/lang/ks/new-messages.php` | `settings_field_on` | التشغيل |
-| `resources/lang/ks/new-messages.php` | `settings_field_position` | المكان |
-| `resources/lang/ks/new-messages.php` | `settings_field_priority` | الأولوية |
-| `resources/lang/ks/new-messages.php` | `settings_field_until` | حتى يوم |
-| `resources/lang/ks/new-messages.php` | `settings_row_added` | أُضيف |
-| `resources/lang/ks/new-messages.php` | `settings_row_removed` | أُزيل |
-| `resources/lang/ks/new-messages.php` | `settles_in` | عملة التسوية |
-| `resources/lang/ks/new-messages.php` | `show_what_it_would_be` | أظهر كيف سيصبح |
-| `resources/lang/ks/new-messages.php` | `smallest_step` | أصغر خطوة |
-| `resources/lang/ks/new-messages.php` | `some_rows_cannot_be_put_in_force` | بعض الأسطر لا يمكن نشرها كما هي |
-| `resources/lang/ks/new-messages.php` | `somebody_else_published_since_you_began` | نشر شخص آخر بعد أن بدأت |
-| `resources/lang/ks/new-messages.php` | `stop_an_account` | إيقاف حساب |
-| `resources/lang/ks/new-messages.php` | `stop_in_this_market` | أوقفه في هذا السوق |
-| `resources/lang/ks/new-messages.php` | `stop_it_now` | أوقفه الآن |
-| `resources/lang/ks/new-messages.php` | `stop_this_account_in_every_market` | أوقف هذا الحساب في كل الأسواق |
-| `resources/lang/ks/new-messages.php` | `stopped_here` | متوقف هنا |
-| `resources/lang/ks/new-messages.php` | `switch_it_on_in_the_draft` | شغّله في المسودة |
-| `resources/lang/ks/new-messages.php` | `switch_these_pages_off` | أوقف هذه الصفحات |
-| `resources/lang/ks/new-messages.php` | `switch_these_pages_on` | شغّل هذه الصفحات |
-| `resources/lang/ks/new-messages.php` | `take_one_of_the_questions_away` | غيّر البحث أو أزل أحد الشروط. |
-| `resources/lang/ks/new-messages.php` | `taking_a_market_away_takes_its_limits_away_too` | إذا أزلت سوقًا تزول معه حدوده وقنواته وطرقه. |
-| `resources/lang/ks/new-messages.php` | `the_account_is_there_switched_off_and_serves_no_market_yet` | حُفظ الحساب وهو متوقف. اختر أسواقه الآن. |
-| `resources/lang/ks/new-messages.php` | `the_connector_is_there` | الربط جاهز في النظام |
-| `resources/lang/ks/new-messages.php` | `the_customer_has_no_way_to_pay` | لا توجد طريقة يدفع بها العميل. |
-| `resources/lang/ks/new-messages.php` | `the_draft_changed_since_you_looked_at_it` | تغيّرت المسودة بعد أن راجعتها. راجعها من جديد. |
-| `resources/lang/ks/new-messages.php` | `the_most_is_less_than_the_least` | الحد الأعلى أقل من الحد الأدنى. |
-| `resources/lang/ks/new-messages.php` | `the_new_pages_of_the_gateways_are_off` | صفحات البوابات الجديدة متوقفة |
-| `resources/lang/ks/new-messages.php` | `the_new_pages_of_the_gateways_are_on` | صفحات البوابات الجديدة تعمل |
-| `resources/lang/ks/new-messages.php` | `the_old_version_is_in_your_draft_look_at_it_and_publish_it` | النسخة القديمة في مسودتك. راجعها وانشرها. |
-| `resources/lang/ks/new-messages.php` | `the_one_of_the_market` | الخاصة بالسوق |
-| `resources/lang/ks/new-messages.php` | `the_only_account_that_fits` | الحساب الوحيد المناسب |
-| `resources/lang/ks/new-messages.php` | `the_order_names_and_what_is_hidden_go_over_and_no_account_company_or_key` | يُنسخ الترتيب والأسماء وما هو مخفي، ولا يُنسخ أي حساب أو شركة أو مفتاح. |
-| `resources/lang/ks/new-messages.php` | `the_order_of_every_way` | الترتيب كاملًا |
-| `resources/lang/ks/new-messages.php` | `the_other_markets_of_this_account_go_on` | أسواق أخرى لهذا الحساب تستمر |
-| `resources/lang/ks/new-messages.php` | `the_part_that_books_the_money_is_not_installed_yet` | جزء تسجيل الأموال غير مركّب بعد |
-| `resources/lang/ks/new-messages.php` | `the_part_that_chooses_the_account_is_not_installed_yet` | الجزء الذي يختار الحساب غير مركّب بعد، فلا يوجد ما تعمل عليه هذه الصفحات. |
-| `resources/lang/ks/new-messages.php` | `the_provider_knows_this_account` | المزود يعرف هذا الحساب |
-| `resources/lang/ks/new-messages.php` | `the_provider_names_no_list_of_currencies` | المزود لا يذكر قائمة عملات |
-| `resources/lang/ks/new-messages.php` | `the_provider_was_asked` | سُئل المزود |
-| `resources/lang/ks/new-messages.php` | `the_provider_was_asked_and_knows_it` | سُئل المزود ويعرف الحساب |
-| `resources/lang/ks/new-messages.php` | `the_provider_was_not_asked` | لم يُسأل المزود |
-| `resources/lang/ks/new-messages.php` | `there_is_no_draft` | لا توجد مسودة |
-| `resources/lang/ks/new-messages.php` | `these_pages_can_be_switched_off_and_what_was_published_stays` | يمكنك إيقاف هذه الصفحات، ويبقى ما نُشر. |
-| `resources/lang/ks/new-messages.php` | `this_account_runs_the_old_way_and_is_changed_on_its_old_page` | هذا الحساب يعمل بالطريقة القديمة ويُعدَّل من صفحته القديمة. |
-| `resources/lang/ks/new-messages.php` | `this_currency_has_no_coin_that_small` | لا توجد في هذه العملة قطعة بهذا الصغر. |
-| `resources/lang/ks/new-messages.php` | `this_gateway_takes_no_account` | لا يمكن فتح حساب لهذه البوابة هنا. |
-| `resources/lang/ks/new-messages.php` | `this_market_is_not_one_of_yours` | هذا السوق ليس من أسواقك. |
-| `resources/lang/ks/new-messages.php` | `this_rule_says_more_and_wins` | هذه القاعدة أدق، وهي التي تُطبَّق |
-| `resources/lang/ks/new-messages.php` | `this_takes_the_last_way_to_pay_away` | هذا يزيل آخر بوابة دفع |
-| `resources/lang/ks/new-messages.php` | `tie_an_account_to_it_first` | اختر هذا السوق لأحد الحسابات أولًا. |
-| `resources/lang/ks/new-messages.php` | `to_market` | إلى سوق |
-| `resources/lang/ks/new-messages.php` | `version_in_force` | النسخة المطبَّقة |
-| `resources/lang/ks/new-messages.php` | `ways_it_takes` | الطرق التي تقبلها |
-| `resources/lang/ks/new-messages.php` | `what_happens_behind_it` | ما يحدث في الخلفية |
-| `resources/lang/ks/new-messages.php` | `what_is_in_force` | المطبَّق الآن |
-| `resources/lang/ks/new-messages.php` | `what_is_in_force_stays_as_it_is` | المطبَّق الآن يبقى كما هو. |
-| `resources/lang/ks/new-messages.php` | `what_is_ready` | ما أصبح جاهزًا |
-| `resources/lang/ks/new-messages.php` | `what_the_customer_sees` | ما يراه العميل |
-| `resources/lang/ks/new-messages.php` | `what_this_gateway_can_do` | ما تستطيع هذه البوابة فعله |
-| `resources/lang/ks/new-messages.php` | `what_this_version_changed` | ما غيّرته هذه النسخة |
-| `resources/lang/ks/new-messages.php` | `what_will_change` | ما الذي سيتغير |
-| `resources/lang/ks/new-messages.php` | `what_you_change_waits_here_until_you_publish_it` | ما تغيّره ينتظر هنا حتى تنشره. |
-| `resources/lang/ks/new-messages.php` | `where_an_account_serves` | حيث يخدم أحد الحسابات |
-| `resources/lang/ks/new-messages.php` | `where_it_is_shown` | أين تظهر |
-| `resources/lang/ks/new-messages.php` | `where_two_accounts_fit_the_smaller_number_is_taken` | إذا ناسب حسابان، يُستخدم صاحب الرقم الأصغر. |
-| `resources/lang/ks/new-messages.php` | `while_they_are_off_paying_runs_on_the_settings_it_has_and_nothing_changes` | ما دامت متوقفة يعمل الدفع بإعداداته الحالية ولا يتغير شيء. |
-| `resources/lang/ks/new-messages.php` | `whose_account_takes_the_money_in_which_market_and_in_which_order` | أي حساب يستلم المال، وفي أي سوق، وبأي ترتيب. |
-| `resources/lang/ks/new-messages.php` | `why_in_a_few_words` | السبب في كلمات قليلة |
-| `resources/lang/ks/new-messages.php` | `why_left_out_account_not_verified` | الحساب لم يُتحقق منه بعد |
-| `resources/lang/ks/new-messages.php` | `why_left_out_account_off` | الحساب متوقف |
-| `resources/lang/ks/new-messages.php` | `why_left_out_amount_above` | المبلغ أعلى من حدها |
-| `resources/lang/ks/new-messages.php` | `why_left_out_amount_below` | المبلغ أقل من حدها |
-| `resources/lang/ks/new-messages.php` | `why_left_out_amount_not_exact` | لا تستطيع استلام هذا المبلغ بدقته |
-| `resources/lang/ks/new-messages.php` | `why_left_out_another_company` | الحساب لشركة أخرى |
-| `resources/lang/ks/new-messages.php` | `why_left_out_channel` | الحساب لا يخدم هذه القناة |
-| `resources/lang/ks/new-messages.php` | `why_left_out_channel_off` | الدفع متوقف في هذه القناة |
-| `resources/lang/ks/new-messages.php` | `why_left_out_currency` | الحساب لا يقبل هذه العملة |
-| `resources/lang/ks/new-messages.php` | `why_left_out_environment` | وضع الاختبار والوضع المباشر غير متطابقين |
-| `resources/lang/ks/new-messages.php` | `why_left_out_gateway_off` | البوابة متوقفة |
-| `resources/lang/ks/new-messages.php` | `why_left_out_hidden_by_rule` | هناك قاعدة تخفيها |
-| `resources/lang/ks/new-messages.php` | `why_left_out_market_off` | الدفع متوقف في هذا السوق |
-| `resources/lang/ks/new-messages.php` | `why_left_out_method` | لا تقبل طريقة الدفع هذه |
-| `resources/lang/ks/new-messages.php` | `why_left_out_missing_credentials` | هناك مفاتيح ناقصة |
-| `resources/lang/ks/new-messages.php` | `why_left_out_no_assignment` | لا حساب يخدم هذا السوق بهذه العملة |
-| `resources/lang/ks/new-messages.php` | `why_left_out_no_connector` | الربط غير جاهز بعد |
-| `resources/lang/ks/new-messages.php` | `why_left_out_no_selling_company` | الشركة البائعة غير معروفة |
-| `resources/lang/ks/new-messages.php` | `why_left_out_not_in_force` | متوقفة هنا أو خارج أيامها |
-| `resources/lang/ks/new-messages.php` | `why_left_out_outranked` | حساب آخر للبوابة نفسها له الأولوية |
-| `resources/lang/ks/new-messages.php` | `why_left_out_region_unknown` | منطقة الحساب غير معروفة |
-| `resources/lang/ks/new-messages.php` | `why_left_out_stopped_by_safety` | أُوقفت للحماية |
-| `resources/lang/ks/new-messages.php` | `why_left_out_two_accounts_alike` | حسابان مناسبان بالدرجة نفسها |
-| `resources/lang/ks/new-messages.php` | `why_this_account` | لماذا هذا الحساب |
-| `resources/lang/ks/new-messages.php` | `write_an_amount_to_see_limits_and_fees` | اكتب مبلغًا لترى أثر الحدود والرسوم. |
-| `resources/lang/ks/new-messages.php` | `you_may_not_change_this_in_every_market_it_is_felt_in` | لا يحق لك تغيير هذا في كل سوق يتأثر به |
-| `resources/lang/ks/new-messages.php` | `your_draft` | مسودتك |
-| `resources/lang/ks/new-messages.php` | `ziina_keeps_only_one_address_for_notifications` | زينة تحتفظ بعنوان واحد فقط للإشعارات، والعنوان الجديد يحل محل القديم. |
-| `resources/lang/ks/new-messages.php` | `by_hand_and_without_an_account` | يدوية وبلا حساب |
-| `resources/lang/ks/new-messages.php` | `you_may_look_here_and_change_nothing` | يمكنك الاطلاع هنا دون تغيير شيء. |
-| `resources/lang/ks/new-messages.php` | `a_customer_is_offered_the_same_as_today` | سيجد العميل نفس ما يجده اليوم. |
-| `resources/lang/ks/new-messages.php` | `another_person_approves_what_you_wrote` | يوافق شخص آخر على ما كتبته. |
-| `resources/lang/ks/new-messages.php` | `approve_this_paper` | الموافقة على هذه الورقة |
-| `resources/lang/ks/new-messages.php` | `choose_a_market` | اختر سوقًا. |
-| `resources/lang/ks/new-messages.php` | `company_of_the_account` | شركة الحساب |
-| `resources/lang/ks/new-messages.php` | `confirm_it_yourself` | أكّده بنفسك |
-| `resources/lang/ks/new-messages.php` | `do_this_only_after_you_saw_this_merchant_in_the_page_of_the_provider` | افعل هذا فقط بعد أن ترى هذا التاجر في صفحة مزود الدفع. |
-| `resources/lang/ks/new-messages.php` | `for_a_customer_this_changes` | يتغير على العميل |
-| `resources/lang/ks/new-messages.php` | `in_this_market_another_company_sells_so_a_paper_must_allow_this_account_to_collect_for_it` | تبيع في هذا السوق شركة أخرى. لا يحصّل هذا الحساب لها إلا بورقة تسمح بذلك. |
-| `resources/lang/ks/new-messages.php` | `it_runs_on_its_old_settings_again` | عاد يعمل بإعداداته القديمة. |
-| `resources/lang/ks/new-messages.php` | `it_runs_on_its_old_settings_in_this_market` | يعمل بإعداداته القديمة في هذا السوق |
-| `resources/lang/ks/new-messages.php` | `it_runs_on_the_new_settings` | يعمل بالإعدادات الجديدة |
-| `resources/lang/ks/new-messages.php` | `it_runs_on_the_new_settings_in_this_market_now` | أصبح يعمل بالإعدادات الجديدة في هذا السوق. |
-| `resources/lang/ks/new-messages.php` | `it_takes_no_payment_until_its_provider_or_a_person_says_that_these_keys_are_of_this_merchant` | لا يستقبل أي دفعة حتى يؤكد المزود أو شخص أن هذه المفاتيح تخص هذا التاجر. |
-| `resources/lang/ks/new-messages.php` | `its_accounts_and_its_order_are_chosen_in_these_pages` | حساباته وترتيبه تُختار من هذه الصفحات |
-| `resources/lang/ks/new-messages.php` | `its_place_in_the_order` | مكانه في الترتيب |
-| `resources/lang/ks/new-messages.php` | `keys_it_takes_along` | المفاتيح التي يأخذها معه |
-| `resources/lang/ks/new-messages.php` | `leave_it_empty_where_the_provider_tells_it_by_itself` | اتركه فارغًا إذا كان المزود يخبرنا به بنفسه. |
-| `resources/lang/ks/new-messages.php` | `look_at_moving_it` | اطّلع على نقله |
-| `resources/lang/ks/new-messages.php` | `may_collect` | مسموح له بالتحصيل |
-| `resources/lang/ks/new-messages.php` | `move_it_in_this_market` | انقله في هذا السوق |
-| `resources/lang/ks/new-messages.php` | `move_to_the_new_settings` | النقل إلى الإعدادات الجديدة |
-| `resources/lang/ks/new-messages.php` | `new_settings` | الإعدادات الجديدة |
-| `resources/lang/ks/new-messages.php` | `no_paper_yet` | لا توجد ورقة بعد |
-| `resources/lang/ks/new-messages.php` | `number_of_the_merchant_at_the_provider` | رقم التاجر عند المزود |
-| `resources/lang/ks/new-messages.php` | `number_or_name_of_the_document` | رقم المستند أو اسمه |
-| `resources/lang/ks/new-messages.php` | `old_settings_and_new_ones` | الإعدادات القديمة والجديدة |
-| `resources/lang/ks/new-messages.php` | `one_is_made_of_the_keys_it_uses_now` | يُنشأ حساب من المفاتيح التي يستخدمها الآن |
-| `resources/lang/ks/new-messages.php` | `such_as_the_number_of_its_message_that_allows_it` | مثل رقم رسالته التي تسمح بذلك. |
-| `resources/lang/ks/new-messages.php` | `take_it_back_to_its_old_settings` | أعده إلى إعداداته القديمة |
-| `resources/lang/ks/new-messages.php` | `taken_back_it_runs_as_it_did_before_and_every_payment_it_took_keeps_its_account` | إذا أعدته عمل كما كان من قبل، وتبقى كل دفعة استقبلها على حسابها. |
-| `resources/lang/ks/new-messages.php` | `the_account_that_takes_the_money` | الحساب الذي يستقبل المال |
-| `resources/lang/ks/new-messages.php` | `the_paper_is_approved` | تمت الموافقة على الورقة. |
-| `resources/lang/ks/new-messages.php` | `the_paper_is_taken_back` | سُحبت الورقة. لم يعد الحساب يحصّل لتلك الشركة. |
-| `resources/lang/ks/new-messages.php` | `the_paper_is_written_and_waits_for_another_person` | كُتبت الورقة، وتنتظر موافقة شخص آخر. |
-| `resources/lang/ks/new-messages.php` | `these_keys_are_of_this_merchant` | هذه المفاتيح تخص هذا التاجر |
-| `resources/lang/ks/new-messages.php` | `this_account_also_takes_payments_for_another_shop_or_program` | يستقبل هذا الحساب أيضًا دفعات متجر أو برنامج آخر |
-| `resources/lang/ks/new-messages.php` | `this_account_may_take_payments_where_it_is_on` | يمكن لهذا الحساب استقبال الدفعات حيث هو مفعّل. |
-| `resources/lang/ks/new-messages.php` | `this_gateway_cannot_be_asked_from_here` | لا يمكن سؤال هذه البوابة من هنا. |
-| `resources/lang/ks/new-messages.php` | `this_paper_was_decided_already` | سبق البتّ في هذه الورقة. |
-| `resources/lang/ks/new-messages.php` | `those_the_account_holds` | ما يحمله الحساب |
-| `resources/lang/ks/new-messages.php` | `waits_for_a_check` | ينتظر الفحص |
-| `resources/lang/ks/new-messages.php` | `waits_for_another_person` | تنتظر شخصًا آخر |
-| `resources/lang/ks/new-messages.php` | `what_the_provider_said` | ما قاله المزود |
-| `resources/lang/ks/new-messages.php` | `what_you_write_here_counts_for_it_only_after_it_is_moved` | لا يسري عليه ما تكتبه في هذه الصفحات إلا بعد نقله. |
-| `resources/lang/ks/new-messages.php` | `whether_it_is_offered` | ظهوره للعميل |
-| `resources/lang/ks/new-messages.php` | `why_this_account_only_one` | الحساب الوحيد المناسب |
-| `resources/lang/ks/new-messages.php` | `why_this_account_narrower_channel` | اختير لهذه القناة تحديدًا |
-| `resources/lang/ks/new-messages.php` | `why_this_account_narrower_method` | اختير لطريقة الدفع هذه تحديدًا |
-| `resources/lang/ks/new-messages.php` | `why_this_account_narrower_amount` | حدوده أقرب إلى هذا المبلغ |
-| `resources/lang/ks/new-messages.php` | `why_this_account_smaller_priority` | يأتي أولًا بين ما يساويه |
-| `resources/lang/ks/new-messages.php` | `why_this_account_old_settings` | يعمل بإعداداته القديمة |
-| `resources/lang/ks/new-messages.php` | `write_a_paper_down` | اكتب بيانات الورقة |
-| `resources/lang/ks/new-messages.php` | `no_customer_is_offered_it_there_today_so_there_is_no_account_to_take_along` | لا يُعرض على العملاء هناك اليوم، فلا يوجد حساب يُنقل معه. |
-| `resources/lang/ks/new-messages.php` | `these_still_run_on_their_old_settings_so_nothing_of_this_counts_until_they_are_moved` | هذه ما زالت تعمل بإعداداتها القديمة. لن يرى العملاء شيئًا من هذا حتى تُنقل. |
-| `resources/lang/ks/new-messages.php` | `its_old_settings_decide_its_place_here` | إعداداتها القديمة تحدد مكانها هنا. |
-| `resources/lang/ks/new-messages.php` | `take_this_paper_back` | اسحب هذه الورقة |
-| `resources/lang/ks/new-messages.php` | `no_gateway_is_offered_here_cash_transfer_and_wallet_follow_their_own_settings` | لا تظهر هنا أي بوابة دفع. الدفع عند الاستلام والتحويل البنكي والمحفظة تتبع إعداداتها الخاصة. |
-| `resources/lang/sa/new-messages.php` | `a_gateway_or_an_account` | بوابة أو حساب |
-| `resources/lang/sa/new-messages.php` | `a_market_that_says_nothing_follows_every_market` | السوق الذي لا تختار له شيئًا يتبع سطر «كل الأسواق». |
-| `resources/lang/sa/new-messages.php` | `a_new_account_is_off_and_serves_no_market` | الحساب الجديد يبدأ متوقفًا ولا يخدم أي سوق. |
-| `resources/lang/sa/new-messages.php` | `a_payment_runs_without_it_and_its_settlement_waits` | الدفع يعمل من دونه، وتنتظر التسويات حتى يُركَّب. |
-| `resources/lang/sa/new-messages.php` | `add_to_the_draft` | أضف إلى المسودة |
-| `resources/lang/sa/new-messages.php` | `address_for_notifications` | عنوان الإشعارات |
-| `resources/lang/sa/new-messages.php` | `address_of_delivery` | عنوان التوصيل |
-| `resources/lang/sa/new-messages.php` | `address_of_return` | عنوان العودة بعد الدفع |
-| `resources/lang/sa/new-messages.php` | `an_account_comes_before_its_markets` | افتح حسابًا أولًا، ثم اختر أسواقه. |
-| `resources/lang/sa/new-messages.php` | `an_account_with_its_keys` | حساب محفوظ بمفاتيحه |
-| `resources/lang/sa/new-messages.php` | `an_empty_limit_is_no_limit` | الحد الذي تتركه فارغًا لا يُطبَّق. |
-| `resources/lang/sa/new-messages.php` | `as_in_every_market` | كما في كل الأسواق |
-| `resources/lang/sa/new-messages.php` | `as_it_is` | كما هو الآن |
-| `resources/lang/sa/new-messages.php` | `as_it_would_be` | كما سيصبح |
-| `resources/lang/sa/new-messages.php` | `begun_on_version` | بدأت من النسخة |
-| `resources/lang/sa/new-messages.php` | `both_of_you_changed_this_and_theirs_stayed` | غيّرتما هذا معًا، وبقيت القيمة المنشورة. |
-| `resources/lang/sa/new-messages.php` | `bring_my_changes_over` | انقل تغييراتي |
-| `resources/lang/sa/new-messages.php` | `bring_your_changes_over_and_look_at_them_again` | انقل تغييراتك إلى النسخة الجديدة وراجعها من جديد. |
-| `resources/lang/sa/new-messages.php` | `by_which_settings` | حسب أي إعدادات |
-| `resources/lang/sa/new-messages.php` | `change_the_name_or_the_keys` | غيّر الاسم أو المفاتيح |
-| `resources/lang/sa/new-messages.php` | `changes_in_your_draft_are_not_in_force` | تغييرات في مسودتك لم تُطبَّق بعد |
-| `resources/lang/sa/new-messages.php` | `check_the_connection` | افحص الاتصال |
-| `resources/lang/sa/new-messages.php` | `choose_its_markets_first` | اختر أسواق الحساب أولًا. |
-| `resources/lang/sa/new-messages.php` | `chosen_beforehand` | مختارة مسبقًا |
-| `resources/lang/sa/new-messages.php` | `company_it_belongs_to` | الشركة صاحبة الحساب |
-| `resources/lang/sa/new-messages.php` | `company_that_sells` | الشركة البائعة |
-| `resources/lang/sa/new-messages.php` | `copy_to_another_market` | انسخ إلى سوق آخر |
-| `resources/lang/sa/new-messages.php` | `could_serve_it` | يمكن أن يخدمه |
-| `resources/lang/sa/new-messages.php` | `drag_a_way_or_write_its_number_the_smaller_comes_first` | اسحب الطريقة إلى مكانها أو اكتب رقمها. الرقم الأصغر يظهر أولًا. |
-| `resources/lang/sa/new-messages.php` | `every_channel` | كل القنوات |
-| `resources/lang/sa/new-messages.php` | `every_currency` | كل العملات |
-| `resources/lang/sa/new-messages.php` | `fee_estimated` | الرسوم (تقدير) |
-| `resources/lang/sa/new-messages.php` | `for_which_channel` | لأي قناة |
-| `resources/lang/sa/new-messages.php` | `for_which_currency` | لأي عملة |
-| `resources/lang/sa/new-messages.php` | `from_market` | من سوق |
-| `resources/lang/sa/new-messages.php` | `gateway_can_cancel` | إلغاء دفعة |
-| `resources/lang/sa/new-messages.php` | `gateway_can_capture` | تحصيل مبلغ محجوز |
-| `resources/lang/sa/new-messages.php` | `gateway_can_check_without_writing` | فحص الحساب دون تغيير شيء |
-| `resources/lang/sa/new-messages.php` | `gateway_can_dispute` | الإبلاغ عن الاعتراضات |
-| `resources/lang/sa/new-messages.php` | `gateway_can_find_by_our_reference` | إيجاد الدفعة برقمنا |
-| `resources/lang/sa/new-messages.php` | `gateway_can_notification` | إرسال الإشعارات |
-| `resources/lang/sa/new-messages.php` | `gateway_can_partial_refund` | إعادة جزء من المبلغ |
-| `resources/lang/sa/new-messages.php` | `gateway_can_read_refund` | معرفة حالة الاسترداد |
-| `resources/lang/sa/new-messages.php` | `gateway_can_read_state` | معرفة حالة الدفعة |
-| `resources/lang/sa/new-messages.php` | `gateway_can_refund` | إعادة المال |
-| `resources/lang/sa/new-messages.php` | `gateway_can_settles_in_another_currency` | التسوية بعملة أخرى |
-| `resources/lang/sa/new-messages.php` | `gateway_can_several_accounts` | العمل بعدة حسابات |
-| `resources/lang/sa/new-messages.php` | `gateway_can_start` | استلام دفعة |
-| `resources/lang/sa/new-messages.php` | `gateway_can_statement` | تقديم كشف حساب |
-| `resources/lang/sa/new-messages.php` | `gateway_section_accounting` | المحاسبة |
-| `resources/lang/sa/new-messages.php` | `gateway_section_accounts` | الحسابات |
-| `resources/lang/sa/new-messages.php` | `gateway_section_channels` | الطرق والقنوات |
-| `resources/lang/sa/new-messages.php` | `gateway_section_currencies` | العملات والحدود |
-| `resources/lang/sa/new-messages.php` | `gateway_section_markets` | الأسواق |
-| `resources/lang/sa/new-messages.php` | `gateway_section_order` | الترتيب |
-| `resources/lang/sa/new-messages.php` | `gateway_section_review` | المراجعة |
-| `resources/lang/sa/new-messages.php` | `gateway_section_running` | التشغيل والأسماء |
-| `resources/lang/sa/new-messages.php` | `gateway_state_by_hand` | يدوية |
-| `resources/lang/sa/new-messages.php` | `gateway_state_not_connected` | غير مربوطة |
-| `resources/lang/sa/new-messages.php` | `gateway_state_old_settings` | على إعداداتها القديمة |
-| `resources/lang/sa/new-messages.php` | `gateway_state_running` | تعمل |
-| `resources/lang/sa/new-messages.php` | `gateway_state_stopped` | متوقفة |
-| `resources/lang/sa/new-messages.php` | `go_back_to_this_version` | ارجع إلى هذه النسخة |
-| `resources/lang/sa/new-messages.php` | `hidden_by` | أخفاها |
-| `resources/lang/sa/new-messages.php` | `i_know_nobody_can_pay_there_until_this_is_changed` | أعرف أن لا بوابة تستقبل الدفع هناك حتى يتغير هذا. |
-| `resources/lang/sa/new-messages.php` | `in_the_same_market` | داخل السوق نفسه |
-| `resources/lang/sa/new-messages.php` | `it_ends_before_it_begins` | ينتهي قبل أن يبدأ. |
-| `resources/lang/sa/new-messages.php` | `it_goes_into_your_draft_and_counts_when_you_publish_it` | يُحفظ في مسودتك ويُطبَّق عند النشر. |
-| `resources/lang/sa/new-messages.php` | `it_is_saved_leave_it_empty_to_keep_it` | محفوظ. اتركه فارغًا ليبقى كما هو. |
-| `resources/lang/sa/new-messages.php` | `it_is_stopped` | تم الإيقاف. |
-| `resources/lang/sa/new-messages.php` | `it_replaces_your_draft_and_counts_when_you_publish_it` | تحل محل مسودتك وتُطبَّق عند النشر. |
-| `resources/lang/sa/new-messages.php` | `it_serves_a_market` | تخدم سوقًا |
-| `resources/lang/sa/new-messages.php` | `it_stops_at_once_for_new_payments` | يتوقف فورًا عن استقبال دفعات جديدة. |
-| `resources/lang/sa/new-messages.php` | `its_keys_and_its_switch_are_felt_in_all_of_them` | تغيير مفاتيحه أو إيقافه يؤثر فيها كلها. |
-| `resources/lang/sa/new-messages.php` | `its_keys_are_changed_by_who_answers_for_every_market_it_serves` | لا يغيّر مفاتيحه إلا من يكون مسؤولًا عن كل الأسواق التي يخدمها. |
-| `resources/lang/sa/new-messages.php` | `its_old_settings` | إعداداتها القديمة |
-| `resources/lang/sa/new-messages.php` | `its_place_comes_from` | مكانها مأخوذ من |
-| `resources/lang/sa/new-messages.php` | `its_place_here` | مكانها هنا |
-| `resources/lang/sa/new-messages.php` | `its_place_in_each_market` | مكانها في كل سوق |
-| `resources/lang/sa/new-messages.php` | `keep_in_the_draft` | احفظ في المسودة |
-| `resources/lang/sa/new-messages.php` | `kept_in_your_draft_nothing_is_in_force_yet` | حُفظ في مسودتك، ولم يُطبَّق شيء بعد. |
-| `resources/lang/sa/new-messages.php` | `keys_it_holds` | المفاتيح المحفوظة |
-| `resources/lang/sa/new-messages.php` | `last_changes` | آخر التغييرات |
-| `resources/lang/sa/new-messages.php` | `last_check` | آخر فحص |
-| `resources/lang/sa/new-messages.php` | `last_notification` | آخر إشعار |
-| `resources/lang/sa/new-messages.php` | `last_trial_payment` | آخر دفعة تجريبية |
-| `resources/lang/sa/new-messages.php` | `least` | الحد الأدنى |
-| `resources/lang/sa/new-messages.php` | `left_out_and_why` | ما لم يظهر، ولماذا |
-| `resources/lang/sa/new-messages.php` | `look_at_this_again_before_you_stop_it` | تغيّر شيء هنا. راجع الصفحة قبل الإيقاف. |
-| `resources/lang/sa/new-messages.php` | `markets_that_share_this_account` | الأسواق التي تشترك في هذا الحساب |
-| `resources/lang/sa/new-messages.php` | `may_approve_settlements_of_the_gateways` | اعتماد تسويات البوابات |
-| `resources/lang/sa/new-messages.php` | `may_change_the_keys_of_a_merchant_account` | فتح حسابات التاجر وتغيير مفاتيحها |
-| `resources/lang/sa/new-messages.php` | `may_download_payments_and_settlements` | تنزيل الدفعات والتسويات |
-| `resources/lang/sa/new-messages.php` | `may_give_money_back` | إعادة المال عبر البوابة |
-| `resources/lang/sa/new-messages.php` | `may_order_the_gateways_and_switch_them_on_and_off` | ترتيب البوابات وتشغيلها وإيقافها |
-| `resources/lang/sa/new-messages.php` | `may_see_the_merchant_accounts` | رؤية حسابات التاجر |
-| `resources/lang/sa/new-messages.php` | `may_tie_an_account_to_a_market_a_company_or_a_bank` | ربط الحساب بسوق أو شركة أو بنك |
-| `resources/lang/sa/new-messages.php` | `merchant_account` | حساب التاجر |
-| `resources/lang/sa/new-messages.php` | `most` | الحد الأعلى |
-| `resources/lang/sa/new-messages.php` | `name_in_arabic` | الاسم بالعربية |
-| `resources/lang/sa/new-messages.php` | `name_in_english` | الاسم بالإنجليزية |
-| `resources/lang/sa/new-messages.php` | `name_of_the_account` | اسم الحساب |
-| `resources/lang/sa/new-messages.php` | `net_estimated` | الصافي للمتجر (تقدير) |
-| `resources/lang/sa/new-messages.php` | `never_checked` | لم يُفحص بعد |
-| `resources/lang/sa/new-messages.php` | `no_account` | بلا حساب |
-| `resources/lang/sa/new-messages.php` | `no_account_serves_a_market_yet` | لا يخدم أي حساب سوقًا بعد |
-| `resources/lang/sa/new-messages.php` | `no_account_there_so_it_is_not_shown_yet` | لا حساب لها هناك، فلن تظهر بعد |
-| `resources/lang/sa/new-messages.php` | `no_company` | بلا شركة |
-| `resources/lang/sa/new-messages.php` | `no_company_sells_in_this_market_yet` | لا توجد شركة تبيع في هذا السوق بعد. |
-| `resources/lang/sa/new-messages.php` | `no_gateway_fits_this` | لا توجد بوابة مطابقة |
-| `resources/lang/sa/new-messages.php` | `no_merchant_account_yet` | لا يوجد حساب تاجر بعد |
-| `resources/lang/sa/new-messages.php` | `no_provider_is_asked_and_nothing_is_paid` | لا يُتصل بأي مزود ولا يُدفع شيء. |
-| `resources/lang/sa/new-messages.php` | `no_rule_here` | لا قاعدة هنا |
-| `resources/lang/sa/new-messages.php` | `no_way_to_pay_in_this_market_yet` | لا توجد طريقة دفع في هذا السوق بعد |
-| `resources/lang/sa/new-messages.php` | `nobody_said` | لم يُحدَّد |
-| `resources/lang/sa/new-messages.php` | `nothing_in_your_markets` | لم يتغير شيء في أسواقك. |
-| `resources/lang/sa/new-messages.php` | `nothing_is_chosen_beforehand` | لا شيء مختار مسبقًا |
-| `resources/lang/sa/new-messages.php` | `nothing_is_different_from_what_is_in_force` | لا فرق عمّا هو مطبَّق الآن. |
-| `resources/lang/sa/new-messages.php` | `nothing_is_left_out` | لم يُستبعد شيء. |
-| `resources/lang/sa/new-messages.php` | `nothing_stands_in_its_way` | لا شيء يمنعها |
-| `resources/lang/sa/new-messages.php` | `nothing_was_published_about_it_yet` | لم يُنشر شيء عنها بعد. |
-| `resources/lang/sa/new-messages.php` | `nothing_was_published_yet` | لم يُنشر شيء بعد |
-| `resources/lang/sa/new-messages.php` | `of_another_market` | حساب سوق آخر |
-| `resources/lang/sa/new-messages.php` | `oldest_settlement_that_does_not_agree` | أقدم تسوية غير مطابقة |
-| `resources/lang/sa/new-messages.php` | `one_more_currency_in_a_market` | عملة إضافية في سوق |
-| `resources/lang/sa/new-messages.php` | `only_the_fields` | فُحصت الحقول فقط |
-| `resources/lang/sa/new-messages.php` | `only_the_shape_of_the_fields_was_looked_at` | فُحص شكل المفاتيح فقط |
-| `resources/lang/sa/new-messages.php` | `only_the_ways_this_gateway_really_carries_out_are_here` | تظهر هنا فقط الطرق التي تنفذها هذه البوابة فعلًا. |
-| `resources/lang/sa/new-messages.php` | `open_an_account` | افتح حسابًا |
-| `resources/lang/sa/new-messages.php` | `open_one_with_what_the_provider_gave_you` | افتح حسابًا بالمفاتيح التي أعطاك إياها المزود. |
-| `resources/lang/sa/new-messages.php` | `open_payment_attempts` | دفعات لم تُحسم بعد |
-| `resources/lang/sa/new-messages.php` | `order_of_the_ways_to_pay` | ترتيب طرق الدفع |
-| `resources/lang/sa/new-messages.php` | `payment_channel_android` | تطبيق أندرويد |
-| `resources/lang/sa/new-messages.php` | `payment_channel_ios` | تطبيق آيفون |
-| `resources/lang/sa/new-messages.php` | `payment_channel_pay_link` | رابط الدفع |
-| `resources/lang/sa/new-messages.php` | `payment_channel_till` | نقطة البيع |
-| `resources/lang/sa/new-messages.php` | `payment_channel_web` | الموقع |
-| `resources/lang/sa/new-messages.php` | `payment_way_apple_pay` | آبل باي |
-| `resources/lang/sa/new-messages.php` | `payment_way_bank_transfer` | تحويل بنكي |
-| `resources/lang/sa/new-messages.php` | `payment_way_card` | بطاقة |
-| `resources/lang/sa/new-messages.php` | `payment_way_cash_on_delivery` | نقدًا عند الاستلام |
-| `resources/lang/sa/new-messages.php` | `payment_way_google_pay` | جوجل باي |
-| `resources/lang/sa/new-messages.php` | `payment_way_hosted_page` | صفحة المزود |
-| `resources/lang/sa/new-messages.php` | `payment_way_manual_transfer` | تحويل يدوي |
-| `resources/lang/sa/new-messages.php` | `payment_way_mobile_wallet` | محفظة الهاتف |
-| `resources/lang/sa/new-messages.php` | `payment_way_pay_later` | ادفع لاحقًا |
-| `resources/lang/sa/new-messages.php` | `payment_way_shop_wallet` | محفظة المتجر |
-| `resources/lang/sa/new-messages.php` | `payments_that_were_begun_are_still_finished_and_refunds_still_go` | الدفعات التي بدأت تكتمل، والاسترداد يستمر. |
-| `resources/lang/sa/new-messages.php` | `preview_of_paying` | معاينة الدفع |
-| `resources/lang/sa/new-messages.php` | `publish_these_changes` | انشر هذه التغييرات |
-| `resources/lang/sa/new-messages.php` | `region_at_the_provider` | المنطقة عند المزود |
-| `resources/lang/sa/new-messages.php` | `save_the_keys_now` | احفظ الآن |
-| `resources/lang/sa/new-messages.php` | `says_nothing` | غير محدد |
-| `resources/lang/sa/new-messages.php` | `see_the_difference_and_publish` | راجع الفرق وانشر |
-| `resources/lang/sa/new-messages.php` | `serves_it` | يخدمه |
-| `resources/lang/sa/new-messages.php` | `settings_field_channels` | القنوات |
-| `resources/lang/sa/new-messages.php` | `settings_field_company` | الشركة |
-| `resources/lang/sa/new-messages.php` | `settings_field_currency` | العملة |
-| `resources/lang/sa/new-messages.php` | `settings_field_environment` | الوضع |
-| `resources/lang/sa/new-messages.php` | `settings_field_from` | من يوم |
-| `resources/lang/sa/new-messages.php` | `settings_field_is_default` | مختارة مسبقًا |
-| `resources/lang/sa/new-messages.php` | `settings_field_max` | الحد الأعلى |
-| `resources/lang/sa/new-messages.php` | `settings_field_methods` | الطرق |
-| `resources/lang/sa/new-messages.php` | `settings_field_min` | الحد الأدنى |
-| `resources/lang/sa/new-messages.php` | `settings_field_name_ar` | الاسم بالعربية |
-| `resources/lang/sa/new-messages.php` | `settings_field_name_en` | الاسم بالإنجليزية |
-| `resources/lang/sa/new-messages.php` | `settings_field_on` | التشغيل |
-| `resources/lang/sa/new-messages.php` | `settings_field_position` | المكان |
-| `resources/lang/sa/new-messages.php` | `settings_field_priority` | الأولوية |
-| `resources/lang/sa/new-messages.php` | `settings_field_until` | حتى يوم |
-| `resources/lang/sa/new-messages.php` | `settings_row_added` | أُضيف |
-| `resources/lang/sa/new-messages.php` | `settings_row_removed` | أُزيل |
-| `resources/lang/sa/new-messages.php` | `settles_in` | عملة التسوية |
-| `resources/lang/sa/new-messages.php` | `show_what_it_would_be` | أظهر كيف سيصبح |
-| `resources/lang/sa/new-messages.php` | `smallest_step` | أصغر خطوة |
-| `resources/lang/sa/new-messages.php` | `some_rows_cannot_be_put_in_force` | بعض الأسطر لا يمكن نشرها كما هي |
-| `resources/lang/sa/new-messages.php` | `somebody_else_published_since_you_began` | نشر شخص آخر بعد أن بدأت |
-| `resources/lang/sa/new-messages.php` | `stop_an_account` | إيقاف حساب |
-| `resources/lang/sa/new-messages.php` | `stop_in_this_market` | أوقفه في هذا السوق |
-| `resources/lang/sa/new-messages.php` | `stop_it_now` | أوقفه الآن |
-| `resources/lang/sa/new-messages.php` | `stop_this_account_in_every_market` | أوقف هذا الحساب في كل الأسواق |
-| `resources/lang/sa/new-messages.php` | `stopped_here` | متوقف هنا |
-| `resources/lang/sa/new-messages.php` | `switch_it_on_in_the_draft` | شغّله في المسودة |
-| `resources/lang/sa/new-messages.php` | `switch_these_pages_off` | أوقف هذه الصفحات |
-| `resources/lang/sa/new-messages.php` | `switch_these_pages_on` | شغّل هذه الصفحات |
-| `resources/lang/sa/new-messages.php` | `take_one_of_the_questions_away` | غيّر البحث أو أزل أحد الشروط. |
-| `resources/lang/sa/new-messages.php` | `taking_a_market_away_takes_its_limits_away_too` | إذا أزلت سوقًا تزول معه حدوده وقنواته وطرقه. |
-| `resources/lang/sa/new-messages.php` | `the_account_is_there_switched_off_and_serves_no_market_yet` | حُفظ الحساب وهو متوقف. اختر أسواقه الآن. |
-| `resources/lang/sa/new-messages.php` | `the_connector_is_there` | الربط جاهز في النظام |
-| `resources/lang/sa/new-messages.php` | `the_customer_has_no_way_to_pay` | لا توجد طريقة يدفع بها العميل. |
-| `resources/lang/sa/new-messages.php` | `the_draft_changed_since_you_looked_at_it` | تغيّرت المسودة بعد أن راجعتها. راجعها من جديد. |
-| `resources/lang/sa/new-messages.php` | `the_most_is_less_than_the_least` | الحد الأعلى أقل من الحد الأدنى. |
-| `resources/lang/sa/new-messages.php` | `the_new_pages_of_the_gateways_are_off` | صفحات البوابات الجديدة متوقفة |
-| `resources/lang/sa/new-messages.php` | `the_new_pages_of_the_gateways_are_on` | صفحات البوابات الجديدة تعمل |
-| `resources/lang/sa/new-messages.php` | `the_old_version_is_in_your_draft_look_at_it_and_publish_it` | النسخة القديمة في مسودتك. راجعها وانشرها. |
-| `resources/lang/sa/new-messages.php` | `the_one_of_the_market` | الخاصة بالسوق |
-| `resources/lang/sa/new-messages.php` | `the_only_account_that_fits` | الحساب الوحيد المناسب |
-| `resources/lang/sa/new-messages.php` | `the_order_names_and_what_is_hidden_go_over_and_no_account_company_or_key` | يُنسخ الترتيب والأسماء وما هو مخفي، ولا يُنسخ أي حساب أو شركة أو مفتاح. |
-| `resources/lang/sa/new-messages.php` | `the_order_of_every_way` | الترتيب كاملًا |
-| `resources/lang/sa/new-messages.php` | `the_other_markets_of_this_account_go_on` | أسواق أخرى لهذا الحساب تستمر |
-| `resources/lang/sa/new-messages.php` | `the_part_that_books_the_money_is_not_installed_yet` | جزء تسجيل الأموال غير مركّب بعد |
-| `resources/lang/sa/new-messages.php` | `the_part_that_chooses_the_account_is_not_installed_yet` | الجزء الذي يختار الحساب غير مركّب بعد، فلا يوجد ما تعمل عليه هذه الصفحات. |
-| `resources/lang/sa/new-messages.php` | `the_provider_knows_this_account` | المزود يعرف هذا الحساب |
-| `resources/lang/sa/new-messages.php` | `the_provider_names_no_list_of_currencies` | المزود لا يذكر قائمة عملات |
-| `resources/lang/sa/new-messages.php` | `the_provider_was_asked` | سُئل المزود |
-| `resources/lang/sa/new-messages.php` | `the_provider_was_asked_and_knows_it` | سُئل المزود ويعرف الحساب |
-| `resources/lang/sa/new-messages.php` | `the_provider_was_not_asked` | لم يُسأل المزود |
-| `resources/lang/sa/new-messages.php` | `there_is_no_draft` | لا توجد مسودة |
-| `resources/lang/sa/new-messages.php` | `these_pages_can_be_switched_off_and_what_was_published_stays` | يمكنك إيقاف هذه الصفحات، ويبقى ما نُشر. |
-| `resources/lang/sa/new-messages.php` | `this_account_runs_the_old_way_and_is_changed_on_its_old_page` | هذا الحساب يعمل بالطريقة القديمة ويُعدَّل من صفحته القديمة. |
-| `resources/lang/sa/new-messages.php` | `this_currency_has_no_coin_that_small` | لا توجد في هذه العملة قطعة بهذا الصغر. |
-| `resources/lang/sa/new-messages.php` | `this_gateway_takes_no_account` | لا يمكن فتح حساب لهذه البوابة هنا. |
-| `resources/lang/sa/new-messages.php` | `this_market_is_not_one_of_yours` | هذا السوق ليس من أسواقك. |
-| `resources/lang/sa/new-messages.php` | `this_rule_says_more_and_wins` | هذه القاعدة أدق، وهي التي تُطبَّق |
-| `resources/lang/sa/new-messages.php` | `this_takes_the_last_way_to_pay_away` | هذا يزيل آخر بوابة دفع |
-| `resources/lang/sa/new-messages.php` | `tie_an_account_to_it_first` | اختر هذا السوق لأحد الحسابات أولًا. |
-| `resources/lang/sa/new-messages.php` | `to_market` | إلى سوق |
-| `resources/lang/sa/new-messages.php` | `version_in_force` | النسخة المطبَّقة |
-| `resources/lang/sa/new-messages.php` | `ways_it_takes` | الطرق التي تقبلها |
-| `resources/lang/sa/new-messages.php` | `what_happens_behind_it` | ما يحدث في الخلفية |
-| `resources/lang/sa/new-messages.php` | `what_is_in_force` | المطبَّق الآن |
-| `resources/lang/sa/new-messages.php` | `what_is_in_force_stays_as_it_is` | المطبَّق الآن يبقى كما هو. |
-| `resources/lang/sa/new-messages.php` | `what_is_ready` | ما أصبح جاهزًا |
-| `resources/lang/sa/new-messages.php` | `what_the_customer_sees` | ما يراه العميل |
-| `resources/lang/sa/new-messages.php` | `what_this_gateway_can_do` | ما تستطيع هذه البوابة فعله |
-| `resources/lang/sa/new-messages.php` | `what_this_version_changed` | ما غيّرته هذه النسخة |
-| `resources/lang/sa/new-messages.php` | `what_will_change` | ما الذي سيتغير |
-| `resources/lang/sa/new-messages.php` | `what_you_change_waits_here_until_you_publish_it` | ما تغيّره ينتظر هنا حتى تنشره. |
-| `resources/lang/sa/new-messages.php` | `where_an_account_serves` | حيث يخدم أحد الحسابات |
-| `resources/lang/sa/new-messages.php` | `where_it_is_shown` | أين تظهر |
-| `resources/lang/sa/new-messages.php` | `where_two_accounts_fit_the_smaller_number_is_taken` | إذا ناسب حسابان، يُستخدم صاحب الرقم الأصغر. |
-| `resources/lang/sa/new-messages.php` | `while_they_are_off_paying_runs_on_the_settings_it_has_and_nothing_changes` | ما دامت متوقفة يعمل الدفع بإعداداته الحالية ولا يتغير شيء. |
-| `resources/lang/sa/new-messages.php` | `whose_account_takes_the_money_in_which_market_and_in_which_order` | أي حساب يستلم المال، وفي أي سوق، وبأي ترتيب. |
-| `resources/lang/sa/new-messages.php` | `why_in_a_few_words` | السبب في كلمات قليلة |
-| `resources/lang/sa/new-messages.php` | `why_left_out_account_not_verified` | الحساب لم يُتحقق منه بعد |
-| `resources/lang/sa/new-messages.php` | `why_left_out_account_off` | الحساب متوقف |
-| `resources/lang/sa/new-messages.php` | `why_left_out_amount_above` | المبلغ أعلى من حدها |
-| `resources/lang/sa/new-messages.php` | `why_left_out_amount_below` | المبلغ أقل من حدها |
-| `resources/lang/sa/new-messages.php` | `why_left_out_amount_not_exact` | لا تستطيع استلام هذا المبلغ بدقته |
-| `resources/lang/sa/new-messages.php` | `why_left_out_another_company` | الحساب لشركة أخرى |
-| `resources/lang/sa/new-messages.php` | `why_left_out_channel` | الحساب لا يخدم هذه القناة |
-| `resources/lang/sa/new-messages.php` | `why_left_out_channel_off` | الدفع متوقف في هذه القناة |
-| `resources/lang/sa/new-messages.php` | `why_left_out_currency` | الحساب لا يقبل هذه العملة |
-| `resources/lang/sa/new-messages.php` | `why_left_out_environment` | وضع الاختبار والوضع المباشر غير متطابقين |
-| `resources/lang/sa/new-messages.php` | `why_left_out_gateway_off` | البوابة متوقفة |
-| `resources/lang/sa/new-messages.php` | `why_left_out_hidden_by_rule` | هناك قاعدة تخفيها |
-| `resources/lang/sa/new-messages.php` | `why_left_out_market_off` | الدفع متوقف في هذا السوق |
-| `resources/lang/sa/new-messages.php` | `why_left_out_method` | لا تقبل طريقة الدفع هذه |
-| `resources/lang/sa/new-messages.php` | `why_left_out_missing_credentials` | هناك مفاتيح ناقصة |
-| `resources/lang/sa/new-messages.php` | `why_left_out_no_assignment` | لا حساب يخدم هذا السوق بهذه العملة |
-| `resources/lang/sa/new-messages.php` | `why_left_out_no_connector` | الربط غير جاهز بعد |
-| `resources/lang/sa/new-messages.php` | `why_left_out_no_selling_company` | الشركة البائعة غير معروفة |
-| `resources/lang/sa/new-messages.php` | `why_left_out_not_in_force` | متوقفة هنا أو خارج أيامها |
-| `resources/lang/sa/new-messages.php` | `why_left_out_outranked` | حساب آخر للبوابة نفسها له الأولوية |
-| `resources/lang/sa/new-messages.php` | `why_left_out_region_unknown` | منطقة الحساب غير معروفة |
-| `resources/lang/sa/new-messages.php` | `why_left_out_stopped_by_safety` | أُوقفت للحماية |
-| `resources/lang/sa/new-messages.php` | `why_left_out_two_accounts_alike` | حسابان مناسبان بالدرجة نفسها |
-| `resources/lang/sa/new-messages.php` | `why_this_account` | لماذا هذا الحساب |
-| `resources/lang/sa/new-messages.php` | `write_an_amount_to_see_limits_and_fees` | اكتب مبلغًا لترى أثر الحدود والرسوم. |
-| `resources/lang/sa/new-messages.php` | `you_may_not_change_this_in_every_market_it_is_felt_in` | لا يحق لك تغيير هذا في كل سوق يتأثر به |
-| `resources/lang/sa/new-messages.php` | `your_draft` | مسودتك |
-| `resources/lang/sa/new-messages.php` | `ziina_keeps_only_one_address_for_notifications` | زينة تحتفظ بعنوان واحد فقط للإشعارات، والعنوان الجديد يحل محل القديم. |
-| `resources/lang/sa/new-messages.php` | `by_hand_and_without_an_account` | يدوية وبلا حساب |
-| `resources/lang/sa/new-messages.php` | `you_may_look_here_and_change_nothing` | يمكنك الاطلاع هنا دون تغيير شيء. |
-| `resources/lang/sa/new-messages.php` | `a_customer_is_offered_the_same_as_today` | سيجد العميل نفس ما يجده اليوم. |
-| `resources/lang/sa/new-messages.php` | `another_person_approves_what_you_wrote` | يوافق شخص آخر على ما كتبته. |
-| `resources/lang/sa/new-messages.php` | `approve_this_paper` | الموافقة على هذه الورقة |
-| `resources/lang/sa/new-messages.php` | `choose_a_market` | اختر سوقًا. |
-| `resources/lang/sa/new-messages.php` | `company_of_the_account` | شركة الحساب |
-| `resources/lang/sa/new-messages.php` | `confirm_it_yourself` | أكّده بنفسك |
-| `resources/lang/sa/new-messages.php` | `do_this_only_after_you_saw_this_merchant_in_the_page_of_the_provider` | افعل هذا فقط بعد أن ترى هذا التاجر في صفحة مزود الدفع. |
-| `resources/lang/sa/new-messages.php` | `for_a_customer_this_changes` | يتغير على العميل |
-| `resources/lang/sa/new-messages.php` | `in_this_market_another_company_sells_so_a_paper_must_allow_this_account_to_collect_for_it` | تبيع في هذا السوق شركة أخرى. لا يحصّل هذا الحساب لها إلا بورقة تسمح بذلك. |
-| `resources/lang/sa/new-messages.php` | `it_runs_on_its_old_settings_again` | عاد يعمل بإعداداته القديمة. |
-| `resources/lang/sa/new-messages.php` | `it_runs_on_its_old_settings_in_this_market` | يعمل بإعداداته القديمة في هذا السوق |
-| `resources/lang/sa/new-messages.php` | `it_runs_on_the_new_settings` | يعمل بالإعدادات الجديدة |
-| `resources/lang/sa/new-messages.php` | `it_runs_on_the_new_settings_in_this_market_now` | أصبح يعمل بالإعدادات الجديدة في هذا السوق. |
-| `resources/lang/sa/new-messages.php` | `it_takes_no_payment_until_its_provider_or_a_person_says_that_these_keys_are_of_this_merchant` | لا يستقبل أي دفعة حتى يؤكد المزود أو شخص أن هذه المفاتيح تخص هذا التاجر. |
-| `resources/lang/sa/new-messages.php` | `its_accounts_and_its_order_are_chosen_in_these_pages` | حساباته وترتيبه تُختار من هذه الصفحات |
-| `resources/lang/sa/new-messages.php` | `its_place_in_the_order` | مكانه في الترتيب |
-| `resources/lang/sa/new-messages.php` | `keys_it_takes_along` | المفاتيح التي يأخذها معه |
-| `resources/lang/sa/new-messages.php` | `leave_it_empty_where_the_provider_tells_it_by_itself` | اتركه فارغًا إذا كان المزود يخبرنا به بنفسه. |
-| `resources/lang/sa/new-messages.php` | `look_at_moving_it` | اطّلع على نقله |
-| `resources/lang/sa/new-messages.php` | `may_collect` | مسموح له بالتحصيل |
-| `resources/lang/sa/new-messages.php` | `move_it_in_this_market` | انقله في هذا السوق |
-| `resources/lang/sa/new-messages.php` | `move_to_the_new_settings` | النقل إلى الإعدادات الجديدة |
-| `resources/lang/sa/new-messages.php` | `new_settings` | الإعدادات الجديدة |
-| `resources/lang/sa/new-messages.php` | `no_paper_yet` | لا توجد ورقة بعد |
-| `resources/lang/sa/new-messages.php` | `number_of_the_merchant_at_the_provider` | رقم التاجر عند المزود |
-| `resources/lang/sa/new-messages.php` | `number_or_name_of_the_document` | رقم المستند أو اسمه |
-| `resources/lang/sa/new-messages.php` | `old_settings_and_new_ones` | الإعدادات القديمة والجديدة |
-| `resources/lang/sa/new-messages.php` | `one_is_made_of_the_keys_it_uses_now` | يُنشأ حساب من المفاتيح التي يستخدمها الآن |
-| `resources/lang/sa/new-messages.php` | `such_as_the_number_of_its_message_that_allows_it` | مثل رقم رسالته التي تسمح بذلك. |
-| `resources/lang/sa/new-messages.php` | `take_it_back_to_its_old_settings` | أعده إلى إعداداته القديمة |
-| `resources/lang/sa/new-messages.php` | `taken_back_it_runs_as_it_did_before_and_every_payment_it_took_keeps_its_account` | إذا أعدته عمل كما كان من قبل، وتبقى كل دفعة استقبلها على حسابها. |
-| `resources/lang/sa/new-messages.php` | `the_account_that_takes_the_money` | الحساب الذي يستقبل المال |
-| `resources/lang/sa/new-messages.php` | `the_paper_is_approved` | تمت الموافقة على الورقة. |
-| `resources/lang/sa/new-messages.php` | `the_paper_is_taken_back` | سُحبت الورقة. لم يعد الحساب يحصّل لتلك الشركة. |
-| `resources/lang/sa/new-messages.php` | `the_paper_is_written_and_waits_for_another_person` | كُتبت الورقة، وتنتظر موافقة شخص آخر. |
-| `resources/lang/sa/new-messages.php` | `these_keys_are_of_this_merchant` | هذه المفاتيح تخص هذا التاجر |
-| `resources/lang/sa/new-messages.php` | `this_account_also_takes_payments_for_another_shop_or_program` | يستقبل هذا الحساب أيضًا دفعات متجر أو برنامج آخر |
-| `resources/lang/sa/new-messages.php` | `this_account_may_take_payments_where_it_is_on` | يمكن لهذا الحساب استقبال الدفعات حيث هو مفعّل. |
-| `resources/lang/sa/new-messages.php` | `this_gateway_cannot_be_asked_from_here` | لا يمكن سؤال هذه البوابة من هنا. |
-| `resources/lang/sa/new-messages.php` | `this_paper_was_decided_already` | سبق البتّ في هذه الورقة. |
-| `resources/lang/sa/new-messages.php` | `those_the_account_holds` | ما يحمله الحساب |
-| `resources/lang/sa/new-messages.php` | `waits_for_a_check` | ينتظر الفحص |
-| `resources/lang/sa/new-messages.php` | `waits_for_another_person` | تنتظر شخصًا آخر |
-| `resources/lang/sa/new-messages.php` | `what_the_provider_said` | ما قاله المزود |
-| `resources/lang/sa/new-messages.php` | `what_you_write_here_counts_for_it_only_after_it_is_moved` | لا يسري عليه ما تكتبه في هذه الصفحات إلا بعد نقله. |
-| `resources/lang/sa/new-messages.php` | `whether_it_is_offered` | ظهوره للعميل |
-| `resources/lang/sa/new-messages.php` | `why_this_account_only_one` | الحساب الوحيد المناسب |
-| `resources/lang/sa/new-messages.php` | `why_this_account_narrower_channel` | اختير لهذه القناة تحديدًا |
-| `resources/lang/sa/new-messages.php` | `why_this_account_narrower_method` | اختير لطريقة الدفع هذه تحديدًا |
-| `resources/lang/sa/new-messages.php` | `why_this_account_narrower_amount` | حدوده أقرب إلى هذا المبلغ |
-| `resources/lang/sa/new-messages.php` | `why_this_account_smaller_priority` | يأتي أولًا بين ما يساويه |
-| `resources/lang/sa/new-messages.php` | `why_this_account_old_settings` | يعمل بإعداداته القديمة |
-| `resources/lang/sa/new-messages.php` | `write_a_paper_down` | اكتب بيانات الورقة |
-| `resources/lang/sa/new-messages.php` | `no_customer_is_offered_it_there_today_so_there_is_no_account_to_take_along` | لا يُعرض على العملاء هناك اليوم، فلا يوجد حساب يُنقل معه. |
-| `resources/lang/sa/new-messages.php` | `these_still_run_on_their_old_settings_so_nothing_of_this_counts_until_they_are_moved` | هذه ما زالت تعمل بإعداداتها القديمة. لن يرى العملاء شيئًا من هذا حتى تُنقل. |
-| `resources/lang/sa/new-messages.php` | `its_old_settings_decide_its_place_here` | إعداداتها القديمة تحدد مكانها هنا. |
-| `resources/lang/sa/new-messages.php` | `take_this_paper_back` | اسحب هذه الورقة |
-| `resources/lang/sa/new-messages.php` | `no_gateway_is_offered_here_cash_transfer_and_wallet_follow_their_own_settings` | لا تظهر هنا أي بوابة دفع. الدفع عند الاستلام والتحويل البنكي والمحفظة تتبع إعداداتها الخاصة. |
+| `resources/lang/ae/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |
+| `resources/lang/ks/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |
+| `resources/lang/sa/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |

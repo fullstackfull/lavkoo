@@ -33,10 +33,10 @@ final class CostLabels
         'missing_reason_service_level_unknown', 'missing_reason_weight_unknown', 'missing_reason_value_unknown', 'missing_reason_volume_unknown',
         'missing_reason_destination_unknown', 'missing_reason_stock_unknown', 'missing_reason_awaiting_channel_statement', 'missing_reason_product_cost_unknown',
         'missing_reason_inventory_location_unknown', 'missing_reason_cost_layers_short', 'missing_reason_supplier_cost_unknown', 'missing_reason_fx_unavailable',
-        'missing_reason_product_not_linked', 'missing_reason_vendor_owned_goods',
+        'missing_reason_product_not_linked', 'missing_reason_vendor_owned_goods', 'missing_reason_settlement_tariff_missing',
 
         // Where a cost entry came from, what it is about, and whether it has been split.
-        'entry_source_rule', 'entry_source_invoice', 'entry_source_layer', 'entry_source_provider_field', 'entry_source_manual', 'entry_source_channel_api',
+        'entry_source_rule', 'entry_source_invoice', 'entry_source_layer', 'entry_source_provider_field', 'entry_source_manual', 'entry_source_channel_api', 'entry_source_payment_settlement',
         'entry_subject_shipment', 'entry_subject_external_shipment', 'entry_subject_channel_order', 'entry_subject_invoice_item', 'entry_subject_order',
         'entry_subject_order_line', 'entry_subject_channel_order_line', 'entry_subject_location_period', 'entry_subject_channel_account',
         'allocation_status_not_applicable', 'allocation_status_pending', 'allocation_status_allocated', 'allocation_status_unallocated',

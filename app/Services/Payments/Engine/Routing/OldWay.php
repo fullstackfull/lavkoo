@@ -2,8 +2,11 @@
 
 namespace App\Services\Payments\Engine\Routing;
 
+use App\Enums\Payments\PaymentMethodKind;
+use App\Services\Checkout\WaysToPay;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOffer;
+use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Data\PaymentContext;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use App\Services\Storefront\StorefrontResolver;
@@ -17,8 +20,28 @@ use function App\Utils\payment_gateways;
 #[Singleton]
 final class OldWay
 {
-    public function __construct(private readonly MethodsThisMarketCanCollectWith $collectable, private readonly BnplOffer $payLater, private readonly BnplMode $payLaterMode)
+    public function __construct(
+        private readonly MethodsThisMarketCanCollectWith $collectable,
+        private readonly BnplOffer $payLater,
+        private readonly BnplMode $payLaterMode,
+        private readonly PaymentConnectors $connectors,
+        private readonly WaysToPay $ways,
+    ) {
+    }
+
+    /**
+     * Every way to pay and not the gateways alone, as the checkout stands today: cash and the wallet, the gateways, and a transfer by hand. What depends on
+     * the basket or the customer, a courier who takes cash or a balance, is asked at the door as it always was.
+     *
+     * @return list<string>
+     */
+    public function ways(PaymentContext $context): array
     {
+        $own = $this->inTheMarket(market: $context->market, ask: $this->ownWays(...));
+        $last = $own[PaymentMethodKind::MANUAL_TRANSFER->value] ?? null;
+        unset($own[PaymentMethodKind::MANUAL_TRANSFER->value]);
+
+        return [...array_values($own), ...$this->gateways(context: $context), ...($last === null ? [] : [$last])];
     }
 
     /** @return list<string> keys in the order they are shown, before the routing rules */
@@ -47,6 +70,21 @@ final class OldWay
                 shoppingIn: $context->currency,
             ))
             ->map(static fn (string $gateway): object => (object) ['key_name' => $gateway]);
+    }
+
+    /** @return array<string, string> the key of each that is switched on, by what the customer pays with */
+    private function ownWays(): array
+    {
+        $described = [];
+        foreach ($this->connectors->all() as $key => $way) {
+            $kind = TheShopsOwnWays::kindOf($way)?->value;
+            if ($kind !== null) {
+                $described[$kind] ??= $key;
+            }
+        }
+        $open = array_filter(TheShopsOwnWays::KEYS, fn (string $setting, string $kind): bool => isset($described[$kind]) && $this->ways->isOpen(method: $setting), ARRAY_FILTER_USE_BOTH);
+
+        return array_replace($open, array_intersect_key($described, $open));
     }
 
     public function inTheMarket(string $market, Closure $ask): mixed
