@@ -8,12 +8,16 @@ use App\Exceptions\PaymentIsStillDecidedException;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\Attempts\FollowsAttempts;
+use App\Services\Payments\Engine\Attempts\GivesMoneyBack;
+use App\Services\Payments\Engine\Attempts\RefundAsked;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Data\Attempt;
+use App\Services\Payments\Engine\NotificationAddress;
 use App\Services\Payments\Engine\StartsAPayment;
 use App\Services\Payments\Local\MtnCash\MtnCashConnector;
 use App\Services\Payments\Local\Paymera\PaymeraConnector;
 use App\Services\Payments\Local\Paymob\PaymobConnector;
+use DomainException;
 use Illuminate\Support\Facades\Http;
 use Tests\Feature\PaymentEngine\Engine\PaymentEngineTestCase;
 use Tests\Support\Payments\OpensLocalAccounts;
@@ -56,6 +60,34 @@ final class TheJourneysOfEgyptAndSyriaTest extends PaymentEngineTestCase
         // What Paymob tells of the money given back leaves the payment as it is.
         $this->assertTrue($this->isHeard($paymob->notification($paid), $attempt->route->accountId));
         $this->assertSettledOnce($attempt, (string) $paid);
+    }
+
+    public function test_egypt_through_the_door_of_the_shop_and_back_out_of_what_is_left(): void
+    {
+        (require database_path('migrations/2027_08_03_100000_create_payment_notices_table.php'))->up();
+        $paymob = $this->paymobInEgyptAndSaudiArabia();
+        $attempt = $this->started($this->aPaymobAttempt('EG', 'EGP', 125.50));
+        $address = app(NotificationAddress::class)->of(account: PaymentGatewayAccount::query()->findOrFail($attempt->route->accountId));
+        $this->assertSame($address, $paymob->asked[0]['body']['notification_url'], 'Paymob is told the address of this very account.');
+
+        $paid = $paymob->pay($attempt->id);
+        $told = $paymob->notification($paid);
+        $this->postJson($address . '?hmac=made-up', json_decode($told->getContent(), true))->assertUnauthorized();
+        $this->assertSame(PaymentState::WAITING, $this->rowOf($attempt)->state);
+        foreach (range(1, 3) as $ignored) {
+            $this->postJson($address . '?hmac=' . $told->query('hmac'), json_decode($told->getContent(), true))->assertOk();
+        }
+        $this->assertSettledOnce($attempt, (string) $paid);
+
+        $refunds = app(GivesMoneyBack::class);
+        $part = $refunds->ask(new RefundAsked(attempt: $this->rowOf($attempt), amount: '25.50', askedAs: 'desk-1', by: 9));
+        $this->assertSame([RefundState::GIVEN_BACK, 2550], [$part->state, $part->units]);
+        $again = $refunds->ask(new RefundAsked(attempt: $this->rowOf($attempt), amount: '25.50', askedAs: 'desk-1', by: 9));
+        $this->assertSame($part->id, $again->id, 'Two presses are one refund.');
+        $this->assertSame(0, bccomp('100', $refunds->left($this->rowOf($attempt)), 2));
+
+        $this->expectException(DomainException::class);
+        $refunds->ask(new RefundAsked(attempt: $this->rowOf($attempt), amount: '100.01', askedAs: 'desk-2', by: 9));
     }
 
     public function test_an_account_that_is_closed_and_given_new_keys_still_settles_what_it_started(): void

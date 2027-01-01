@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\DB;
 #[Singleton]
 final class WhatIsPaidFor
 {
+    private const A_WALLET = 'add_funds_to_wallet';
+
     public function __construct(private readonly EngineTables $tables)
     {
     }
@@ -36,6 +38,20 @@ final class WhatIsPaidFor
         sort($lines);
 
         return $lines === [] ? null : 'basket:' . sha1(implode(',', $lines));
+    }
+
+    /** @return list<int>|null the products, none where money is put in a wallet, null where a basket does not say what is in it, and for an order, which has lines of its own */
+    public function goodsOf(PaymentRequest $payment): ?array
+    {
+        if ($this->orderOf(payment: $payment) !== null) {
+            return null;
+        }
+        if ($payment->attribute === self::A_WALLET) {
+            return [];
+        }
+        $products = array_column(array_column($this->linesOf(payment: $payment), 'row'), 'product_id');
+
+        return $products === [] ? null : array_values(array_unique(array_map(intval(...), $products)));
     }
 
     /** Until when the goods of this basket are kept for who is paying. Null where nothing is held, which is never read as a hold that ended. */

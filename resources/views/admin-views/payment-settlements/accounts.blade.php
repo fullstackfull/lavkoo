@@ -16,7 +16,7 @@
                     <li>
                         <a href="{{ route('admin.payment-settlements.accounts.show', $account->id) }}">
                             <b><bdi>{{ $account->label }}</bdi></b>
-                            <span>{{ Str::headline($account->gateway) }}@if ($account->environment !== 'live') · {{ translate('account_of_a_test') }}@endif</span>
+                            <span>{{ sideBySide([Str::headline($account->gateway), $account->environment === 'live' ? null : translate('account_of_a_test')]) }}</span>
                             @if ($rules->get('approved'))<x-k.badge tone="success">{{ translate('rules_hold') }}</x-k.badge>@else<x-k.badge tone="warning">{{ translate('no_rules_hold_yet') }}</x-k.badge>@endif
                             @if ($rules->get('proposed'))<x-k.badge tone="info">{{ translate('rules_wait_for_a_second_person') }}</x-k.badge>@endif
                         </a>

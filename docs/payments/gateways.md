@@ -198,6 +198,7 @@ And the pharmacy shop has a migration of its own, `2026_08_10_800030`, that writ
 - The door has no switch of its own. A connector that declares notifications and an account with a token and a secret are needed, and a shop has no such account as shipped.
 - A refund is read by the same door, among the refunds of the account alone. One made on the provider's own site is none of ours: it waits, is given up and is left for a person.
 - A MyFatoorah account that serves several shops is called at the host of its own country, whichever shop the payment is of; the currency is that of the payment's shop.
+- A gateway with a connector is described by it alone. The names an account may hold a field under are in `GatewayAccountSecrets`, secrets in `NAMES` and the rest in `DETAILS`, and a test compares both with the fields of every connector. The region of an account is a column and no field.
 - Notices are heard again by the run that follows payments, and not by a clock entry of their own, so its switch in the panel holds for both.
 - The same notice delivered again asks the provider again. It costs one question and can never miss a state.
 - A notification that waits is answered 200: the shop has kept it and needs no second delivery. So is an authentic one about a payment this account does not have.

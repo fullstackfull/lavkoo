@@ -41,6 +41,7 @@ final class PaymentRouter implements RoutesPayments, TriesSettings
         private readonly SettingsDocument $documents,
         private readonly AccountsOfAMarket $accounts,
         private readonly FitsAnAccount $fits,
+        private readonly FitsAContract $contracts,
         private readonly OldWay $oldWay,
         private readonly PaymentRoutingService $rules,
         private readonly PaymentGatewayMode $modes,
@@ -82,9 +83,9 @@ final class PaymentRouter implements RoutesPayments, TriesSettings
     {
         $governed = $this->governed->in(market: $context->market);
         // A gateway that was moved keeps the place it always had; one that never ran before comes after them.
-        $known = array_values(array_unique([...$this->oldWay->ways(context: $context), ...$governed]));
+        $ways = array_values(array_unique([...$this->oldWay->ways(context: $context), ...$governed]));
         $asked = $context->gateway === null ? null : $this->governed->keyOf(gateway: $context->gateway);
-        $concerned = array_values(array_filter($known, static fn (string $gateway): bool => $asked === null || $gateway === $asked));
+        $concerned = array_values(array_filter($ways, static fn (string $gateway): bool => $asked === null || $gateway === $asked));
         $stopped = $this->stops->standingIn(market: $context->market);
         $judged = $this->oldWay->inTheMarket(market: $context->market, ask: fn (): array => $this->rules->judge(
             gateways: array_values(array_filter($concerned, fn (string $way): bool => !$this->isTheShopsOwn(way: $way))),
@@ -98,7 +99,7 @@ final class PaymentRouter implements RoutesPayments, TriesSettings
         $rows = $offers;
         $offers = $excluded = [];
         $assignments = array_intersect($concerned, $governed) === [] ? collect() : $assignments();
-        $mandated = $assignments->isEmpty() ? [] : $this->accounts->mandated(context: $context, at: now());
+        $known = $assignments->isEmpty() ? null : $this->accounts->known(context: $context, gateways: array_values(array_intersect($concerned, $governed)), at: now());
         foreach ($concerned as $gateway) {
             $isHidden = isset($judged['hidden'][$gateway]);
             $ofTheMarket = OffersOfAMarket::of(rows: $rows->get($gateway, collect()), context: $context);
@@ -115,7 +116,7 @@ final class PaymentRouter implements RoutesPayments, TriesSettings
                     $excluded[] = new RoutingExclusion(gateway: $gateway, reason: $why);
                     continue;
                 }
-                [$offer, $not] = $this->choose($this->connectors->describe($gateway), $ofTheMarket, $assignments->get($gateway, collect()), $mandated, $context);
+                [$offer, $not] = $this->choose($this->connectors->describe($gateway), $ofTheMarket, $assignments->get($gateway, collect()), $known, $context);
                 $offers = $offer === null ? $offers : [...$offers, $offer];
                 $excluded = [...$excluded, ...$not];
             }
@@ -167,17 +168,16 @@ final class PaymentRouter implements RoutesPayments, TriesSettings
      * person to say.
      *
      * @param Collection<int, PaymentAccountAssignment> $assignments
-     * @param list<int> $mandated
      * @return array{?RoutingOffer, list<RoutingExclusion>}
      */
-    private function choose(GatewayDescription $gateway, OffersOfAMarket $offers, Collection $assignments, array $mandated, PaymentContext $context): array
+    private function choose(GatewayDescription $gateway, OffersOfAMarket $offers, Collection $assignments, ?WhatIsKnown $known, PaymentContext $context): array
     {
         if ($assignments->isEmpty()) {
             return [null, [new RoutingExclusion(gateway: $gateway->key, reason: ExclusionReason::NO_ASSIGNMENT)]];
         }
         $excluded = $fitting = [];
         foreach ($assignments as $assignment) {
-            $why = $this->fits->whyNot($assignment, $context, $gateway, $offers->environment(), $mandated, now());
+            $why = $this->fits->whyNot($assignment, $context, $gateway, $offers->environment(), $known);
             if ($why === null) {
                 $fitting[] = $assignment;
             } else {
@@ -198,11 +198,13 @@ final class PaymentRouter implements RoutesPayments, TriesSettings
             $excluded[] = $this->excluded(assignment: $assignment, reason: $isAlike ? ExclusionReason::TWO_ACCOUNTS_ALIKE : ExclusionReason::OUTRANKED);
         }
 
-        return [$isAlone ? $this->offer(gateway: $gateway, offers: $offers, winner: $winner, next: $fitting[1] ?? null) : null, $excluded];
+        return [$isAlone ? $this->offer(gateway: $gateway, offers: $offers, winner: $winner, next: $fitting[1] ?? null, known: $known) : null, $excluded];
     }
 
-    private function offer(GatewayDescription $gateway, OffersOfAMarket $offers, PaymentAccountAssignment $winner, ?PaymentAccountAssignment $next): RoutingOffer
+    private function offer(GatewayDescription $gateway, OffersOfAMarket $offers, PaymentAccountAssignment $winner, ?PaymentAccountAssignment $next, WhatIsKnown $known): RoutingOffer
     {
+        $ability = $this->contracts->abilityOf(account: $winner->account, gateway: $gateway, known: $known);
+
         return new RoutingOffer(
             gateway: $gateway->key,
             accountId: $winner->account_id,
@@ -214,6 +216,8 @@ final class PaymentRouter implements RoutesPayments, TriesSettings
             settlementCurrency: $winner->settlement_currency,
             names: $offers->names(),
             environment: $offers->environment(),
+            products: $this->contracts->products(assignment: $winner, ability: $ability) ?? [],
+            ability: $ability?->name(),
         );
     }
 

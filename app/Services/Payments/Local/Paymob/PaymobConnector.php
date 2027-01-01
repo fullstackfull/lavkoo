@@ -11,6 +11,7 @@ use App\Services\Payments\Engine\AmountNotExact;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
+use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\Data\ConnectionCheck;
 use App\Services\Payments\Engine\Data\CredentialField;
 use App\Services\Payments\Engine\Data\ExactAmount;
@@ -18,8 +19,10 @@ use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\Data\Notice;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
 use App\Services\Payments\Engine\Data\RefundAnswer;
+use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Local\ProviderReply;
 use App\Services\Payments\Local\TheSameAccount;
+use DateTimeInterface;
 use Illuminate\Http\Request;
 
 /**
@@ -39,17 +42,23 @@ final class PaymobConnector implements PaymentConnector
 
     public const KEPT_TRANSACTION = 'paymob_transaction';
 
-    private const KEPT_ORDER = 'paymob_order';
+    public const KEPT_ORDER = 'paymob_order';
 
     private const KEPT_INTENTION = 'paymob_intention';
 
+    /** The numbers this attempt was sent with, and the one its money was taken through. */
+    private const KEPT_NUMBERS = 'paymob_numbers';
+
+    public const KEPT_NUMBER_USED = 'paymob_number_used';
+
     private const CURRENCIES = ['EGP', 'SAR', 'AED', 'USD', 'EUR', 'GBP'];
 
-    /** One number for each way to pay. The way without one is not shown. */
-    private const INTEGRATIONS = ['integration_id', 'integration_id_wallet', 'integration_id_apple_pay', 'integration_id_google_pay'];
-
-    public function __construct(private readonly PaymobClient $paymob, private readonly TellsWhatIsPaidFor $purchases)
-    {
+    public function __construct(
+        private readonly PaymobClient $paymob,
+        private readonly TellsWhatIsPaidFor $purchases,
+        private readonly PaymobBankPlans $plans,
+        private readonly PaymobLinks $links,
+    ) {
     }
 
     public function describe(): GatewayDescription
@@ -70,16 +79,22 @@ final class PaymobConnector implements PaymentConnector
                 PaymentCapability::CHECK_WITHOUT_WRITING,
                 PaymentCapability::SEVERAL_ACCOUNTS,
             ],
-            methods: [PaymentMethodKind::HOSTED_PAGE, PaymentMethodKind::CARD, PaymentMethodKind::MOBILE_WALLET, PaymentMethodKind::APPLE_PAY, PaymentMethodKind::GOOGLE_PAY],
+            methods: [
+                PaymentMethodKind::HOSTED_PAGE,
+                ...array_values(array_unique(array_map(static fn (PaymobWay $way): PaymentMethodKind => $way->kind(), PaymobWay::cases()), SORT_REGULAR)),
+            ],
             fields: [
                 new CredentialField(name: 'public_key', words: 'public_key', isSecret: false, help: 'paymob_keys_are_in_settings_developers_api_keys'),
                 new CredentialField(name: 'secret_key', words: 'secret_key', help: 'paymob_keys_are_in_settings_developers_api_keys'),
                 new CredentialField(name: 'api_key', words: 'api_key', help: 'paymob_asks_for_the_api_key_when_we_ask_about_a_payment'),
                 new CredentialField(name: 'hmac', words: 'paymob_hmac_secret', help: 'paymob_hmac_proves_that_a_notification_is_from_paymob'),
-                new CredentialField(name: 'integration_id', words: 'paymob_card_integration_number', isSecret: false, help: 'paymob_integration_numbers_are_in_settings_payment_integrations'),
-                new CredentialField(name: 'integration_id_wallet', words: 'paymob_mobile_wallet_integration_number', isSecret: false, isRequired: false, help: 'paymob_integration_numbers_are_in_settings_payment_integrations'),
-                new CredentialField(name: 'integration_id_apple_pay', words: 'paymob_apple_pay_integration_number', isSecret: false, isRequired: false, help: 'paymob_integration_numbers_are_in_settings_payment_integrations'),
-                new CredentialField(name: 'integration_id_google_pay', words: 'paymob_google_pay_integration_number', isSecret: false, isRequired: false, help: 'paymob_integration_numbers_are_in_settings_payment_integrations'),
+                ...array_map(static fn (PaymobWay $way): CredentialField => new CredentialField(
+                    name: $way->value,
+                    words: $way->words(),
+                    isSecret: false,
+                    isRequired: $way === PaymobWay::CARD,
+                    help: $way->help(),
+                ), PaymobWay::cases()),
             ],
             regions: PaymobRegion::hosts(),
             currencies: array_fill_keys(self::CURRENCIES, ['places' => self::PLACES, 'step' => 1]),
@@ -121,17 +136,30 @@ final class PaymobConnector implements PaymentConnector
             return self::notSent('amount');
         }
 
+        $numbers = $this->numbersFor(account: $account, attempt: $attempt, region: $region);
+
+        if (is_string($numbers)) {
+            return self::notSent($numbers);
+        }
+
         $purchase = $this->purchases->of(attempt: $attempt, amount: $amount);
 
         if (is_string($purchase) || $purchase->units() !== $amount->units) {
             return self::notSent(is_string($purchase) ? $purchase : 'lines_do_not_add_up');
         }
 
-        $integrations = $this->integrationsOf(account: $account);
+        $plan = $attempt->route->way?->plan;
+        $refusal = $plan === null ? null : $this->plans->whyNot(account: $account, amount: $amount, plan: $plan, bank: $attempt->route->way->programme);
+
+        if ($refusal !== null) {
+            return self::notSent($refusal);
+        }
+
         $reply = $this->paymob->createIntention(region: $region, secretKey: (string) $account->secret('secret_key'), intention: [
             'amount' => $amount->units,
             'currency' => $amount->currency,
-            'payment_methods' => $integrations,
+            'payment_methods' => $numbers,
+            ...($plan === null ? [] : ['pre_selected_plan' => (int) $plan]),
             'items' => $purchase->lines,
             'billing_data' => [
                 'first_name' => $purchase->firstName,
@@ -145,7 +173,75 @@ final class PaymobConnector implements PaymentConnector
             ...($notifyAt === '' ? [] : ['notification_url' => $notifyAt]),
         ]);
 
-        return $this->startedBy(reply: $reply, account: $account, attempt: $attempt, region: $region, integrations: $integrations);
+        return $this->startedBy(reply: $reply, account: $account, attempt: $attempt, region: $region, integrations: $numbers);
+    }
+
+    /**
+     * The ways this account can offer in a currency, each with its number. The number a payment goes through is filled in from here and never by a browser.
+     *
+     * @return list<ChosenWay>
+     */
+    public function ways(AccountInUse $account, string $currency): array
+    {
+        return PaymobNumbers::waysOf(account: $account, currency: $currency);
+    }
+
+    /** A link to be paid by until it ends, in the way the attempt names or by card. One attempt has a page or a link, never both. */
+    public function link(AccountInUse $account, Attempt $attempt, DateTimeInterface $endsAt, string $notifyAt): ProviderAnswer
+    {
+        if ($attempt->state !== PaymentState::CREATED || $attempt->providerReference !== null) {
+            return $this->read(account: $account, attempt: $attempt);
+        }
+
+        $region = PaymobRegion::tryFrom((string) $account->region);
+        $refusal = match (true) {
+            $region !== PaymobRegion::EGYPT => 'links_are_made_in_egypt_only',
+            $endsAt <= now() => 'the_link_has_ended',
+            $attempt->route->way?->plan !== null => 'a_link_carries_no_plan',
+            default => $this->whyItCannotStart(account: $account, attempt: $attempt, region: $region),
+        };
+
+        if ($refusal !== null) {
+            return self::notSent($refusal);
+        }
+
+        try {
+            $amount = $this->amount(amount: $attempt->route->amount, currency: $attempt->route->currency);
+        } catch (AmountNotExact) {
+            return self::notSent('amount_not_exact');
+        }
+
+        $numbers = $this->numbersFor(account: $account, attempt: $attempt, region: $region);
+
+        if (is_string($numbers) || $amount->units < 1) {
+            return self::notSent(is_string($numbers) ? $numbers : 'amount');
+        }
+
+        $token = $this->tokenOf(account: $account, region: $region);
+
+        return $token === null
+            ? self::notSent('paymob_gave_no_token')
+            : $this->links->make(account: $account, attempt: $attempt, amount: $amount, number: $numbers[0], token: $token, endsAt: $endsAt, notifyAt: $notifyAt)
+                ->keeping([self::KEPT_NUMBERS => (string) $numbers[0]]);
+    }
+
+    /** Ends a link nobody paid by. Money that came before the end is told and not cancelled. */
+    public function endLink(AccountInUse $account, Attempt $attempt): ProviderAnswer
+    {
+        $link = (string) ($attempt->kept[PaymobLinks::KEPT_LINK] ?? '');
+        $difference = TheSameAccount::differenceBetween(account: $account, attempt: $attempt);
+        $token = $link === '' || $difference !== null ? null : $this->tokenOf(account: $account, region: PaymobRegion::EGYPT);
+
+        if ($token === null) {
+            return self::notKnown($difference ?? ($link === '' ? 'no_link' : 'paymob_gave_no_token'));
+        }
+
+        $isEnded = $this->links->end(token: $token, link: $link);
+        $found = $this->read(account: $account, attempt: $attempt);
+        // Paymob has no transaction to tell of where nobody tried to pay.
+        $nobodyPaid = $found->state === PaymentState::FAILED || $found->said === 'inquiry_http_404';
+
+        return $isEnded && $nobodyPaid ? new ProviderAnswer(state: PaymentState::CANCELLED, ourReference: $attempt->id) : $found;
     }
 
     public function read(AccountInUse $account, Attempt $attempt): ProviderAnswer
@@ -164,9 +260,13 @@ final class PaymobConnector implements PaymentConnector
         }
 
         $transaction = $this->transactionOf(attempt: $attempt);
-        $reply = $transaction === null
-            ? $this->paymob->transactionOfOurs(region: $region, token: $token, ourReference: $attempt->id)
-            : $this->paymob->transaction(region: $region, token: $token, transaction: $transaction);
+        $order = (string) ($attempt->kept[self::KEPT_ORDER] ?? '');
+        $reply = match (true) {
+            $transaction !== null => $this->paymob->transaction(region: $region, token: $token, transaction: $transaction),
+            // Whether the reference of a link becomes the reference of its order is not documented; its order is told when it is made.
+            isset($attempt->kept[PaymobLinks::KEPT_LINK]) && $order !== '' => $this->paymob->transactionOfOrder(region: $region, token: $token, order: $order),
+            default => $this->paymob->transactionOfOurs(region: $region, token: $token, ourReference: $attempt->id),
+        };
 
         // Asked by our reference, Paymob answers with the last transaction, which may be money given back: the payment itself is its parent.
         $parent = $reply->text('parent_transaction.id') ?: $reply->text('parent_transaction');
@@ -193,12 +293,16 @@ final class PaymobConnector implements PaymentConnector
     {
         $region = PaymobRegion::tryFrom((string) $account->region);
         $transaction = $this->transactionOf(attempt: $attempt);
+        $way = $this->wayOf(account: $account, attempt: $attempt);
         $refusal = match (true) {
             $region === null => 'region_unknown',
+            $way?->givesBack() === false => 'this_way_gives_nothing_back',
             TheSameAccount::differenceBetween(account: $account, attempt: $attempt) !== null => TheSameAccount::differenceBetween(account: $account, attempt: $attempt),
             $transaction === null => 'no_transaction',
             $amount->currency !== strtoupper($attempt->route->currency) => 'another_currency',
             $amount->units < 1 || $amount->units > $this->amount(amount: $attempt->route->amount, currency: $attempt->route->currency)->units => 'amount',
+            // Never the whole in place of a part: what was asked for is not sent, and a person settles it with the customer.
+            $way?->givesBackAPart() === false && $amount->units !== $this->amount(amount: $attempt->route->amount, currency: $attempt->route->currency)->units => 'this_way_gives_back_the_whole_only',
             default => null,
         };
 
@@ -314,15 +418,39 @@ final class PaymobConnector implements PaymentConnector
             }
         }
 
-        return $this->integrationsOf(account: $account) === [] ? 'integration_missing' : null;
+        return match (true) {
+            !PaymobNumbers::areReadable(account: $account) => 'integration_not_readable',
+            PaymobNumbers::all(account: $account) === [] => 'integration_missing',
+            default => null,
+        };
     }
 
-    /** @return list<int> each once, however many fields it was written in */
-    private function integrationsOf(AccountInUse $account): array
+    /** @return list<int>|string what Paymob is told to show for this attempt and nothing beside it, or in one word why there is nothing to show */
+    private function numbersFor(AccountInUse $account, Attempt $attempt, PaymobRegion $region): array|string
     {
-        $numbers = array_map(static fn (string $name): string => trim((string) $account->secret($name)), self::INTEGRATIONS);
+        $chosen = $attempt->route->way;
+        $way = $chosen === null || $chosen->kind === PaymentMethodKind::HOSTED_PAGE ? null : PaymobWay::of(way: $chosen);
+        $isNamed = $chosen !== null && $chosen->kind !== PaymentMethodKind::HOSTED_PAGE;
+        $numbers = $isNamed && $way === null ? [] : PaymobNumbers::shownFor(account: $account, region: $region, way: $way, currency: $attempt->route->currency);
 
-        return array_values(array_unique(array_map(intval(...), array_filter($numbers, static fn (string $number): bool => ctype_digit($number) && (int) $number > 0))));
+        return match (true) {
+            $isNamed && $way?->isOfferedIn(region: $region) !== true => 'way_not_known_here',
+            $numbers === [] => 'integration_missing',
+            $isNamed && $chosen->integration !== null && $chosen->integration !== (string) $numbers[0] => 'integration_not_of_this_way',
+            $chosen?->plan !== null && $way !== PaymobWay::BANK_INSTALMENTS => 'plan_not_of_this_way',
+            // Its page opens with every bank the number has, so a bank is promised only together with its plan.
+            $way === PaymobWay::BANK_INSTALMENTS && $chosen->programme !== null && $chosen->plan === null => 'bank_without_a_plan',
+            default => $numbers,
+        };
+    }
+
+    /** The way the money was taken by; while that is not told, the way that was chosen. */
+    private function wayOf(AccountInUse $account, Attempt $attempt): ?PaymobWay
+    {
+        $used = (int) ($attempt->kept[self::KEPT_NUMBER_USED] ?? 0);
+
+        return ($attempt->route->way === null ? null : PaymobWay::of(way: $attempt->route->way))
+            ?? ($used > 0 ? PaymobNumbers::wayOf(account: $account, number: $used) : null);
     }
 
     /**
@@ -350,6 +478,8 @@ final class PaymobConnector implements PaymentConnector
         }
 
         $unfit = $this->whatDoesNotFitIn(shown: $reply->field('payment_methods'), integrations: $integrations, account: $account, currency: $attempt->route->currency);
+        $page = $region->checkout(publicKey: (string) $account->secret('public_key'), clientSecret: $clientSecret);
+        $way = $attempt->route->way === null ? null : PaymobWay::of(way: $attempt->route->way);
 
         return $unfit !== null
             ? new ProviderAnswer(state: PaymentState::FAILED, said: $unfit)
@@ -357,8 +487,14 @@ final class PaymobConnector implements PaymentConnector
                 // No reference yet: one intention may see several tries, and the payment is the one that took the money.
                 state: PaymentState::WAITING,
                 ourReference: $attempt->id,
-                redirectTo: $region->checkout(publicKey: (string) $account->secret('public_key'), clientSecret: $clientSecret),
-                keep: array_filter([self::KEPT_INTENTION => $reply->text('id'), self::KEPT_ORDER => $reply->text('intention_order_id')]),
+                redirectTo: $page,
+                keep: array_filter([
+                    self::KEPT_INTENTION => $reply->text('id'),
+                    self::KEPT_ORDER => $reply->text('intention_order_id'),
+                    self::KEPT_NUMBERS => implode(',', $integrations),
+                ]),
+                // The number to pay at a kiosk stands on this page and comes in no answer that is documented, so the same page is shown again.
+                shown: $way === PaymobWay::KIOSK ? new ShownToPay(as: ShownToPay::LINK, text: $page, programme: $way->programme()) : null,
             );
     }
 
@@ -421,6 +557,8 @@ final class PaymobConnector implements PaymentConnector
             said: $doubt,
             keep: array_filter([
                 self::KEPT_TRANSACTION => $isTaken ? $said->text('id') : '',
+                self::KEPT_NUMBER_USED => $isTaken ? $said->text('integration_id') : '',
+                'paymob_paid_with' => $isTaken ? trim($said->text('source_data.type') . ' ' . $said->text('source_data.sub_type')) : '',
                 'paymob_given_back' => $isTaken ? $said->text('refunded_amount_cents') : '',
             ]),
         );
@@ -438,10 +576,15 @@ final class PaymobConnector implements PaymentConnector
     private function whatIsInDoubt(ProviderReply $said, AccountInUse $account, Attempt $attempt): ?string
     {
         $integration = $said->whole('integration_id');
+        $onTheAccount = PaymobNumbers::all(account: $account);
+        // An attempt is held to the numbers it was sent with. One from before these were kept is held to those of its account.
+        $sentWith = array_map(intval(...), array_filter(explode(',', (string) ($attempt->kept[self::KEPT_NUMBERS] ?? ''))));
 
         return match (true) {
             $said->flag('is_live') === $account->isTest() => 'taken_in_another_environment',
-            $integration !== null && !in_array($integration, $this->integrationsOf(account: $account), true) => 'taken_through_a_number_not_on_the_account',
+            $integration !== null && !in_array($integration, $sentWith ?: $onTheAccount, true) => in_array($integration, $onTheAccount, true)
+                ? 'taken_through_a_number_not_asked_for'
+                : 'taken_through_a_number_not_on_the_account',
             $said->whole('amount_cents') === null || $said->text('currency') === '' => 'amount_not_stated',
             $said->flag('is_refunded') === true && $attempt->state !== PaymentState::COLLECTED => 'given_back_before_it_was_counted',
             default => null,

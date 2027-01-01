@@ -10,11 +10,9 @@ use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ExactAmount;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
-use App\Services\Payments\Local\Paymob\PaymobClient;
 use App\Services\Payments\Local\Paymob\PaymobConnector;
 use App\Services\Payments\Local\Paymob\PaymobLines;
 use App\Services\Payments\Local\Paymob\PaymobPurchase;
-use App\Services\Payments\Local\Paymob\TellsWhatIsPaidFor;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Payments\PaysLocally;
@@ -302,15 +300,6 @@ class APaymentThroughPaymobTest extends TestCase
 
     private function connector(): PaymobConnector
     {
-        return new PaymobConnector(new PaymobClient(), new class($this->purchase) implements TellsWhatIsPaidFor {
-            public function __construct(private readonly PaymobPurchase|string|null $purchase)
-            {
-            }
-
-            public function of(Attempt $attempt, ExactAmount $amount): PaymobPurchase|string
-            {
-                return $this->purchase ?? new PaymobPurchase(lines: PaymobLines::ofOnePayment('Payment', $amount), firstName: 'Mona', lastName: 'Said', email: 'mona@example.test', phone: '+201001234567');
-            }
-        });
+        return $this->aPaymobConnector($this->purchase);
     }
 }

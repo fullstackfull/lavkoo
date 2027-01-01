@@ -8,6 +8,7 @@ use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Enums\Payments\RefundState;
 use App\Services\Payments\Engine\AmountNotExact;
+use App\Services\Payments\Engine\Contracts\CountsAsItsAccount;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
@@ -29,9 +30,10 @@ use Illuminate\Http\Request;
  * invoice says whether it was paid.
  *
  * How many of its smallest coins make a pound is what MTN answered when the terminal was activated (`Currency.Fractional`). It is written on the account
- * and never supposed. Figures leave and enter this class in the hundredths the description promises, whatever the terminal counts in.
+ * and never supposed. A figure is counted in the coins of its terminal, in what the engine keeps of an attempt as in what the invoice answers, and a
+ * terminal without a coin for an amount is not offered for it.
  */
-final class MtnCashConnector implements PaymentConnector
+final class MtnCashConnector implements PaymentConnector, CountsAsItsAccount
 {
     public const KEY = 'mtn_cash';
 
@@ -97,6 +99,14 @@ final class MtnCashConnector implements PaymentConnector
         return strtoupper($currency) === self::CURRENCY
             ? ExactAmount::of(amount: $amount, currency: $currency, places: self::PLACES)
             : throw new AmountNotExact(amount: $amount, currency: $currency);
+    }
+
+    public function amountFor(AccountInUse $account, string $amount, string $currency): ExactAmount
+    {
+        $this->amount(amount: $amount, currency: $currency);
+        $decimals = self::DECIMALS[(string) $account->secret('currency_fractional')] ?? throw new AmountNotExact(amount: $amount, currency: $currency);
+
+        return ExactAmount::of(amount: $amount, currency: $currency, places: $decimals);
     }
 
     /** The invoice is looked for before it is made, also the first time: two presses of one button come here with the same attempt. */
@@ -245,13 +255,9 @@ final class MtnCashConnector implements PaymentConnector
     {
         $kept = $attempt->kept[self::KEPT_COINS] ?? null;
 
-        if ($kept !== null) {
-            return (int) $kept;
-        }
-
-        $this->amount(amount: $attempt->route->amount, currency: $attempt->route->currency);
-
-        return ExactAmount::of(amount: $attempt->route->amount, currency: $attempt->route->currency, places: self::DECIMALS[(string) $account->secret('currency_fractional')])->units;
+        return $kept !== null
+            ? (int) $kept
+            : $this->amountFor(account: $account, amount: $attempt->route->amount, currency: $attempt->route->currency)->units;
     }
 
     /** Null, which equals no figure, where neither the attempt nor the account says how the terminal counted. */
@@ -283,7 +289,7 @@ final class MtnCashConnector implements PaymentConnector
         return new ProviderAnswer(
             state: $doubt === null ? $state : PaymentState::IN_REVIEW,
             reference: $number,
-            units: $isStated && $doubt === null ? $this->amount(amount: $attempt->route->amount, currency: $attempt->route->currency)->units : null,
+            units: $doubt === null ? $said->whole('Amount') : null,
             // No currency is known to be in its answer, so none is given: the engine then leaves the money to a person (docs/payments/local-gateways.md).
             ourReference: $attempt->id,
             said: $doubt,
