@@ -4,7 +4,7 @@
 
 @php
     $choices = static fn (string $field): mixed => old($field, $values[$field]);
-    $missingWords = ['confirm_when' => 'when_a_sale_is_confirmed_in_odoo', 'unrecorded_tax' => 'a_sale_without_a_recorded_tax', 'discount_product_id' => 'service_for_discounts', 'shipping_product_id' => 'service_for_delivery'];
+    $missingWords = ['discount_product_id' => 'service_for_discounts', 'shipping_product_id' => 'service_for_delivery'];
 @endphp
 
 @section('content')
@@ -28,13 +28,13 @@
 
                 <x-k.part :title="translate('the_life_of_a_sale')" :lead="translate('the_life_of_a_sale_help')">
                     <x-k.line :label="translate('when_a_sale_is_confirmed_in_odoo')" for="confirm_when" :hint="translate('when_a_sale_is_confirmed_in_odoo_help')">
-                        <select class="k-select" id="confirm_when" name="confirm_when"><option value="">{{ translate('not_decided') }}</option>@foreach (['never' => 'a_person_confirms_it_there', 'placed' => 'as_soon_as_it_is_placed', 'paid' => 'once_it_is_paid'] as $choice => $word)<option value="{{ $choice }}" @selected($choices('confirm_when') === $choice)>{{ translate($word) }}</option>@endforeach</select>
+                        <select class="k-select" id="confirm_when" name="confirm_when">@foreach (['never' => 'a_person_confirms_it_there', 'placed' => 'as_soon_as_it_is_placed', 'paid' => 'once_it_is_paid'] as $choice => $word)<option value="{{ $choice }}" @selected($choices('confirm_when') === $choice)>{{ translate($word) }}</option>@endforeach</select>
                     </x-k.line>
                     <x-k.line :label="translate('a_confirmed_sale_is_changed_here')" for="change_confirmed">
-                        <select class="k-select" id="change_confirmed" name="change_confirmed"><option value="">{{ translate('not_decided') }}</option>@foreach (['aside' => 'a_person_decides', 'again' => 'cancel_it_there_and_write_it_again'] as $choice => $word)<option value="{{ $choice }}" @selected($choices('change_confirmed') === $choice)>{{ translate($word) }}</option>@endforeach</select>
+                        <select class="k-select" id="change_confirmed" name="change_confirmed">@foreach (['aside' => 'a_person_decides', 'again' => 'cancel_it_there_and_write_it_again'] as $choice => $word)<option value="{{ $choice }}" @selected($choices('change_confirmed') === $choice)>{{ translate($word) }}</option>@endforeach</select>
                     </x-k.line>
                     <x-k.line :label="translate('a_confirmed_sale_is_cancelled_here')" for="cancel_confirmed">
-                        <select class="k-select" id="cancel_confirmed" name="cancel_confirmed"><option value="">{{ translate('not_decided') }}</option>@foreach (['aside' => 'a_person_decides', 'cancel' => 'cancel_it_there_too'] as $choice => $word)<option value="{{ $choice }}" @selected($choices('cancel_confirmed') === $choice)>{{ translate($word) }}</option>@endforeach</select>
+                        <select class="k-select" id="cancel_confirmed" name="cancel_confirmed">@foreach (['aside' => 'a_person_decides', 'cancel' => 'cancel_it_there_too'] as $choice => $word)<option value="{{ $choice }}" @selected($choices('cancel_confirmed') === $choice)>{{ translate($word) }}</option>@endforeach</select>
                     </x-k.line>
                 </x-k.part>
 
@@ -48,7 +48,7 @@
                     <x-k.line :label="translate('service_for_discounts')" for="discount_product_id" :hint="translate('service_for_discounts_help')">@include('admin-views.odoo.stock-and-orders._named', ['name' => 'discount_product_id', 'options' => $names['services'], 'value' => $values['discount_product_id']])</x-k.line>
                     <x-k.line :label="translate('service_for_delivery')" for="shipping_product_id">@include('admin-views.odoo.stock-and-orders._named', ['name' => 'shipping_product_id', 'options' => $names['services'], 'value' => $values['shipping_product_id']])</x-k.line>
                     <x-k.line :label="translate('a_sale_without_a_recorded_tax')" for="unrecorded_tax" :hint="translate('a_sale_without_a_recorded_tax_help')">
-                        <select class="k-select" id="unrecorded_tax" name="unrecorded_tax"><option value="">{{ translate('not_decided') }}</option>@foreach (['hold' => 'a_person_decides', 'none' => 'tell_it_without_a_tax', 'number' => 'tell_it_with_this_tax'] as $choice => $word)<option value="{{ $choice }}" @selected($choices('unrecorded_tax') === $choice)>{{ translate($word) }}</option>@endforeach</select>
+                        <select class="k-select" id="unrecorded_tax" name="unrecorded_tax">@foreach (['hold' => 'a_person_decides', 'none' => 'tell_it_without_a_tax', 'number' => 'tell_it_with_this_tax'] as $choice => $word)<option value="{{ $choice }}" @selected($choices('unrecorded_tax') === $choice)>{{ translate($word) }}</option>@endforeach</select>
                     </x-k.line>
                     <div data-k-when="unrecorded_tax=number">
                         <x-k.line :label="translate('number_of_the_tax_in_odoo')" for="unrecorded_tax_id">@include('admin-views.odoo.stock-and-orders._named', ['name' => 'unrecorded_tax_id', 'options' => [], 'value' => $values['unrecorded_tax_id']])</x-k.line>

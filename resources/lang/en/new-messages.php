@@ -26861,6 +26861,7 @@ return [
 	'odoo_reason_cancelled_here_confirmed_there' => 'Cancelled here and still confirmed in Odoo',
 	'odoo_reason_cancelled_in_odoo' => 'Cancelled in Odoo and still open here',
 	'odoo_reason_changed_after_it_left' => 'Changed here after the goods left',
+	'odoo_reason_changed_after_it_was_invoiced' => 'Changed here after it was invoiced',
 	'odoo_reason_changed_here_confirmed_there' => 'Changed here after it was confirmed in Odoo',
 	'odoo_reason_currency_differs' => 'The currency is not the same',
 	'odoo_reason_customer_not_tied' => 'The customer is not linked to Odoo',

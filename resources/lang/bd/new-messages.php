@@ -16214,6 +16214,7 @@ return [
 	'odoo_reason_cancelled_here_confirmed_there' => 'এখানে বাতিল, Odoo-তে এখনও নিশ্চিত',
 	'odoo_reason_cancelled_in_odoo' => 'Odoo-তে বাতিল, এখানে এখনও খোলা',
 	'odoo_reason_changed_after_it_left' => 'পণ্য যাওয়ার পর এখানে বদলেছে',
+	'odoo_reason_changed_after_it_was_invoiced' => 'চালান হওয়ার পর এখানে বদলেছে',
 	'odoo_reason_changed_here_confirmed_there' => 'Odoo-তে নিশ্চিত হওয়ার পর এখানে বদলেছে',
 	'odoo_reason_currency_differs' => 'মুদ্রা এক নয়',
 	'odoo_reason_customer_not_tied' => 'গ্রাহক Odoo-র সঙ্গে যুক্ত নন',

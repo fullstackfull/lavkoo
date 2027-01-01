@@ -6,7 +6,10 @@ use App\Enums\Odoo\OdooDomain;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Data\OdooScope;
 
-/** What was decided about the sales of one scope, in the settings of its policy. Whatever nobody decided stays the cautious way: nothing is confirmed, changed or cancelled by itself. */
+/**
+ * What was decided about the sales of one scope, in the settings of its policy. What a scope does not say follows the owner's rule for all shops: a sale is confirmed in Odoo as soon as it is
+ * placed, and changed or cancelled there when it is here. Whether sales are told at all is a switch of its own.
+ */
 class SalePolicy
 {
     /** When a sale told to Odoo is confirmed there, which reserves the goods. */
@@ -57,6 +60,13 @@ class SalePolicy
     /** How far the total of Odoo may be from what the customer pays, for its rounding of taxes; nothing while it is not said. */
     public const DIFFERENCE = 'total_may_differ';
 
+    public const UNLESS_SAID = [
+        self::CONFIRM_WHEN => self::PLACED,
+        self::CHANGE_CONFIRMED => self::AGAIN,
+        self::CANCEL_CONFIRMED => self::CANCEL,
+        self::UNRECORDED_TAX => self::HOLD,
+    ];
+
     public function __construct(private readonly PolicyBook $policies)
     {
     }
@@ -97,6 +107,6 @@ class SalePolicy
 
     public function setting(OdooScope $scope, string $name): mixed
     {
-        return $this->policies->setting($scope, OdooDomain::Sales, $name);
+        return $this->policies->setting($scope, OdooDomain::Sales, $name) ?? self::UNLESS_SAID[$name] ?? null;
     }
 }

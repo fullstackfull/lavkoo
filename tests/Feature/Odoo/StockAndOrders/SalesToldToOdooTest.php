@@ -26,8 +26,9 @@ class SalesToldToOdooTest extends TestCase
         $this->shareOrdersWithOdoo();
     }
 
-    public function test_a_sale_is_told_once_with_the_total_the_customer_pays_to_three_decimals_and_is_not_confirmed(): void
+    public function test_a_sale_is_told_once_with_the_total_the_customer_pays_to_three_decimals_and_waits_where_a_person_confirms(): void
     {
+        $this->salesPolicy([SalePolicy::CONFIRM_WHEN => SalePolicy::NEVER]);
         $this->place();
         for ($time = 1; $time <= 10; $time++) {
             $this->moved(100);
@@ -104,7 +105,7 @@ class SalesToldToOdooTest extends TestCase
 
     public function test_when_two_sales_want_the_last_piece_the_one_odoo_could_not_reserve_for_is_set_aside(): void
     {
-        $this->salesPolicy([SalePolicy::CONFIRM_WHEN => SalePolicy::PLACED]);
+        $this->openPlace();
         $this->odoo->quant(product: self::REMOTE_PRODUCT, location: self::STOCK, units: -7);
         $this->place(100);
         $this->place(101);
@@ -131,9 +132,49 @@ class SalesToldToOdooTest extends TestCase
         $this->assertSame(3, count(array_keys($this->odoo->deeds(), 'sale.order.write', true)));
     }
 
-    public function test_an_edit_after_it_is_confirmed_waits_for_a_person_unless_it_was_decided_to_write_it_again(): void
+    public function test_where_nothing_else_was_said_a_sale_is_confirmed_at_once_and_follows_a_change_and_a_cancellation(): void
     {
-        $this->salesPolicy([SalePolicy::CONFIRM_WHEN => SalePolicy::PLACED]);
+        $this->salesPolicy();
+        $this->odoo->records['stock.quant'] = [];
+        $this->place();
+        $this->tell();
+        $this->assertSame([null, 'sale'], [$this->reasonAside(), $this->saleOf(Refs::order(100))['state']], 'what is short in Odoo holds no sale of goods that the shop counts');
+
+        $this->change(100, ['order_amount' => '4.607', 'discount_amount' => '0.115', 'total_tax_amount' => '0.172'], ['qty' => 3]);
+        $this->tell();
+        $this->assertSame([null, 'sale', 4.607], [$this->reasonAside(), $this->saleOf(Refs::order(100))['state'], $this->saleOf(Refs::order(100))['amount_total']]);
+
+        $this->change(100, ['order_status' => 'canceled']);
+        $this->tell();
+        $this->assertSame([null, 'cancel'], [$this->reasonAside(), $this->saleOf(Refs::order(100))['state']]);
+        $this->assertCount(1, $this->odoo->records['sale.order']);
+    }
+
+    public function test_a_sale_whose_tax_nobody_recorded_waits_where_nothing_else_was_said(): void
+    {
+        $this->setOdooPolicy($this->scope, OdooDomain::Sales, SyncDirection::Both, ['settings' => [SalePolicy::DISCOUNT_PRODUCT => self::DISCOUNT, SalePolicy::SHIPPING_PRODUCT => self::SHIPPING]]);
+        $this->place();
+        DB::table('order_taxes')->delete();
+        $this->tell();
+
+        $this->assertSame('tax_not_recorded', $this->reasonAside());
+        $this->assertSame([], $this->odoo->deeds());
+    }
+
+    public function test_an_edit_after_it_was_invoiced_waits_for_a_person(): void
+    {
+        $this->place();
+        $this->tell();
+        $this->odoo->put('sale.order.line', ['qty_invoiced' => 2], array_key_first($this->odoo->linesOf($this->saleOf(Refs::order(100))['id'])));
+        $this->change(100, line: ['qty' => 1]);
+        $this->tell();
+
+        $this->assertSame(['changed_after_it_was_invoiced', 'sale'], [$this->reasonAside(), $this->saleOf(Refs::order(100))['state']]);
+    }
+
+    public function test_an_edit_after_it_is_confirmed_waits_for_a_person_where_the_shop_said_so(): void
+    {
+        $this->salesPolicy([SalePolicy::CHANGE_CONFIRMED => SalePolicy::ASIDE]);
         $this->place();
         $this->tell();
         $this->change(100, ['order_amount' => '4.607', 'discount_amount' => '0.115', 'total_tax_amount' => '0.172'], ['qty' => 3]);
@@ -165,15 +206,16 @@ class SalesToldToOdooTest extends TestCase
         $this->assertSame(['cancelled_after_it_left', 'sale'], [$this->reasonAside(), $this->saleOf(Refs::order(100))['state']]);
     }
 
-    public function test_a_cancelled_order_cancels_a_draft_there_and_a_confirmed_sale_only_where_it_was_decided(): void
+    public function test_a_cancelled_order_cancels_a_draft_there_and_a_confirmed_sale_waits_where_the_shop_said_so(): void
     {
+        $this->salesPolicy([SalePolicy::CONFIRM_WHEN => SalePolicy::NEVER]);
         $this->place(100);
         $this->tell();
         $this->change(100, ['order_status' => 'canceled']);
         $this->tell();
         $this->assertSame('cancel', $this->saleOf(Refs::order(100))['state']);
 
-        $this->salesPolicy([SalePolicy::CONFIRM_WHEN => SalePolicy::PLACED]);
+        $this->salesPolicy([SalePolicy::CANCEL_CONFIRMED => SalePolicy::ASIDE]);
         $this->place(101);
         $this->tell();
         $this->change(101, ['order_status' => 'canceled']);

@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Where the shop takes returns in: a transfer back from the customer, bound to the movement that took the goods there, onto the shelf when they are fit for sale and onto the shelf of the
- * others when they are not.
+ * others when they are not. Goods of no shelf of Odoo go back the way they left, as Odoo itself sends a delivery back.
  */
 class TellsReturns implements TellsOdoo
 {
@@ -59,10 +59,11 @@ class TellsReturns implements TellsOdoo
     public function steps(OdooScope $scope, ShopEvent $event): iterable
     {
         $return = ReturnShipment::query()->withoutGlobalScopes()->find((int) $event->of->id);
-        $place = $return?->product_id === null ? null : $this->places->feeding($return->product_id);
+        $product = $return?->product_id;
+        $place = $product === null ? null : $this->places->feeding($product);
         $sale = $return === null ? null : $this->links->remoteOf($scope, $this->sales->refOfOrder((int) $return->order_id), Refs::SALE);
         $cameFromOdoo = $return !== null && OdooDelivery::query()->where(['return_shipment_id' => $return->id, 'scope_id' => $scope->id])->exists() && $this->transferOf($scope, $return) === null;
-        if ($place === null || $sale === null || $cameFromOdoo || $place->scope_id !== $scope->id || $place->receiving_owner !== KeptBy::Shop) {
+        if ($product === null || $sale === null || $cameFromOdoo || ($place !== null && ($place->scope_id !== $scope->id || $place->receiving_owner !== KeptBy::Shop))) {
             return;
         }
 
@@ -93,17 +94,17 @@ class TellsReturns implements TellsOdoo
         return $this->links->remoteOf($scope, Refs::return(id: $return->id), Refs::PICKING);
     }
 
-    private function making(OdooScope $scope, ReturnShipment $return, OdooStockPlace $place, RemoteRef $sale): StepInOdoo
+    private function making(OdooScope $scope, ReturnShipment $return, ?OdooStockPlace $place, RemoteRef $sale): StepInOdoo
     {
         $isFit = $return->status === ReturnShipment::STATUS_RESTOCKED;
-        $to = ($isFit ? $place->remote_location_id : $place->remote_unfit_location_id) ?? throw new OdooStoppedHere('no_place_for_unfit_goods');
-        $from = $place->remote_customer_location_id ?? throw new OdooStoppedHere('no_location_of_customers');
-        $type = $place->remote_receipt_type_id ?? throw new OdooStoppedHere('no_kind_of_receipt');
         $variant = (string) DB::table('order_details')->where('id', $return->order_details_id)->value('variant');
         $product = $this->links->remoteOf($scope, Refs::product(id: $return->product_id, variant: $variant), Refs::PRODUCT) ?? throw new OdooStoppedHere('product_not_tied');
         $origin = $this->references->referenceOf($scope, Refs::return(id: $return->id));
         $line = $this->links->remoteOf($scope, Refs::order(id: $return->order_id, line: (string) $return->order_details_id), Refs::SALE_LINE);
         $taken = $this->moveThatTookThem(scope: $scope, sale: $sale, product: $product, units: (int) $return->qty, line: $line);
+        $to = ($isFit ? ($place === null ? RemoteValue::id($taken->values['location_id']) : $place->remote_location_id) : $place?->remote_unfit_location_id) ?? throw new OdooStoppedHere('no_place_for_unfit_goods');
+        $from = ($place === null ? RemoteValue::id($taken->values['location_dest_id']) : $place->remote_customer_location_id) ?? throw new OdooStoppedHere('no_location_of_customers');
+        $type = ($place === null ? $this->kindOfReceipt($scope, $taken) : $place->remote_receipt_type_id) ?? throw new OdooStoppedHere('no_kind_of_receipt');
         $move = [
             'product_id' => $product->id, 'product_uom_qty' => (int) $return->qty, 'location_id' => $from, 'location_dest_id' => $to,
             // Without the line of the sale Odoo would go on counting these as delivered, and invoice them.
@@ -118,13 +119,21 @@ class TellsReturns implements TellsOdoo
         );
     }
 
+    private function kindOfReceipt(OdooScope $scope, RemoteRecord $taken): ?int
+    {
+        $sentAs = RemoteValue::id($taken->values['picking_type_id']);
+        $kind = $sentAs === null ? null : $this->odoo->one($scope, new RemoteRef(model: Refs::PICKING_TYPE, id: $sentAs), ['return_picking_type_id']);
+
+        return RemoteValue::id($kind?->values['return_picking_type_id'] ?? null);
+    }
+
     /** The movement that brought so many of these to the customer, with enough of them not back yet. */
     private function moveThatTookThem(OdooScope $scope, RemoteRef $sale, RemoteRef $product, int $units, ?RemoteRef $line): RemoteRecord
     {
         $moves = $left = [];
         foreach ($this->odoo->all($scope, Refs::MOVE, [
             ['picking_id.sale_id', '=', $sale->id], ['picking_id.picking_type_code', '=', 'outgoing'], ['product_id', '=', $product->id], ['state', '=', 'done'],
-        ], ['product_qty', 'sale_line_id']) as $move) {
+        ], ['product_qty', 'sale_line_id', 'location_id', 'location_dest_id', 'picking_type_id']) as $move) {
             $moves[$move->ref->id] = $move;
             $left[$move->ref->id] = Money::of($move->values['product_qty']);
         }

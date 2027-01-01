@@ -23392,6 +23392,7 @@ return [
 	'odoo_reason_cancelled_here_confirmed_there' => 'Cancelado aquí y aún confirmado en Odoo',
 	'odoo_reason_cancelled_in_odoo' => 'Cancelado en Odoo y aún abierto aquí',
 	'odoo_reason_changed_after_it_left' => 'Cambiado aquí después de salir la mercancía',
+	'odoo_reason_changed_after_it_was_invoiced' => 'Cambiado aquí después de facturarse',
 	'odoo_reason_changed_here_confirmed_there' => 'Cambiado aquí después de confirmarse en Odoo',
 	'odoo_reason_currency_differs' => 'La moneda no es la misma',
 	'odoo_reason_customer_not_tied' => 'El cliente no está vinculado a Odoo',

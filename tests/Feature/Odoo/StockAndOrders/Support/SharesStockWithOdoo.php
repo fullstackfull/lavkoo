@@ -78,6 +78,8 @@ trait SharesStockWithOdoo
         $this->odoo->put('stock.location', ['usage' => 'internal', 'location_id' => 7], self::STOCK);
         $this->odoo->put('stock.location', ['usage' => 'customer'], self::CUSTOMERS);
         $this->odoo->put('stock.location', ['usage' => 'internal', 'location_id' => self::STOCK], self::DAMAGED);
+        $this->odoo->put('stock.picking.type', ['name' => 'Receipts', 'return_picking_type_id' => 2], 1);
+        $this->odoo->put('stock.picking.type', ['name' => 'Delivery Orders', 'return_picking_type_id' => 1], 2);
         $this->scope = $this->openOdooScope(account: $this->odooEngineConnection(transport: OdooTransport::Json2));
         $this->setOdooPolicy($this->scope, OdooDomain::Stock, SyncDirection::Both);
 

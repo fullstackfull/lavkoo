@@ -39,9 +39,10 @@ class OdooOfAWarehouse extends OdooInMemory
                 'owner_id' => $of('res.partner'), 'expiration_date' => $moment],
             'stock.move' => $always + ['picking_id' => $of('stock.picking'), 'product_id' => $of('product.product'), 'product_qty' => $number, 'product_uom_qty' => $number, 'quantity' => $number, 'state' => $text,
                 'location_id' => $of('stock.location'), 'location_dest_id' => $of('stock.location'), 'move_orig_ids' => ['type' => 'many2many', 'relation' => 'stock.move'], 'sale_line_id' => $of('sale.order.line'),
-                'origin_returned_move_id' => $of('stock.move'), 'to_refund' => $flag, 'picked' => $flag, 'name' => $text, 'product_uom' => $of('uom.uom')],
+                'picking_type_id' => $of('stock.picking.type'), 'origin_returned_move_id' => $of('stock.move'), 'to_refund' => $flag, 'picked' => $flag, 'name' => $text, 'product_uom' => $of('uom.uom')],
             'stock.move.line' => $always + ['move_id' => $of('stock.move'), 'picking_id' => $of('stock.picking'), 'product_id' => $of('product.product'), 'quantity_product_uom' => $number, 'lot_id' => $of('stock.lot'),
                 'location_id' => $of('stock.location'), 'location_dest_id' => $of('stock.location'), 'state' => $text],
+            'stock.picking.type' => $always + ['name' => $text, 'return_picking_type_id' => $of('stock.picking.type')],
             'stock.picking' => $always + ['name' => $text, 'sale_id' => $of('sale.order'), 'state' => $text, 'picking_type_code' => $text, 'picking_type_id' => $of('stock.picking.type'), 'partner_id' => $of('res.partner'),
                 'location_id' => $of('stock.location'), 'location_dest_id' => $of('stock.location'), 'backorder_id' => $of('stock.picking'), 'return_id' => $of('stock.picking'), 'carrier_tracking_ref' => $text,
                 'carrier_id' => $of('delivery.carrier'), 'date_done' => $moment, 'origin' => $text, 'company_id' => $of('res.company'), 'move_ids' => ['type' => 'one2many', 'relation' => 'stock.move'], 'note' => $text],
@@ -49,7 +50,7 @@ class OdooOfAWarehouse extends OdooInMemory
                 'warehouse_id' => $of('stock.warehouse'), 'team_id' => $of('crm.team'), 'date_order' => $moment, 'currency_id' => $of('res.currency'), 'amount_total' => $number, 'amount_untaxed' => $number, 'amount_tax' => $number,
                 'company_id' => $of('res.company'), 'order_line' => ['type' => 'one2many', 'relation' => 'sale.order.line']],
             'sale.order.line' => $always + ['order_id' => $of('sale.order'), 'product_id' => $of('product.product'), 'name' => $text, 'product_uom_qty' => $number, 'price_unit' => $number, 'discount' => $number,
-                'qty_delivered' => $number, 'price_total' => $number, 'price_subtotal' => $number, 'price_tax' => $number, 'product_uom_id' => $of('uom.uom'), 'tax_ids' => ['type' => 'many2many', 'relation' => 'account.tax'], 'display_type' => $text],
+                'qty_delivered' => $number, 'qty_invoiced' => $number, 'price_total' => $number, 'price_subtotal' => $number, 'price_tax' => $number, 'product_uom_id' => $of('uom.uom'), 'tax_ids' => ['type' => 'many2many', 'relation' => 'account.tax'], 'display_type' => $text],
             'product.product' => $always + ['name' => $text, 'uom_id' => $of('uom.uom')],
             'res.currency' => $always + ['name' => $text],
             'account.tax' => $always + ['amount' => $number, 'price_include' => $flag],
@@ -108,7 +109,7 @@ class OdooOfAWarehouse extends OdooInMemory
         }
         // Confirming moves the date of the sale to that moment, as Odoo does.
         $this->put('sale.order', ['state' => 'sale', 'date_order' => now('UTC')->format('Y-m-d H:i:s')], $saleId);
-        $picking = $this->newPicking(['sale_id' => $saleId, 'location_id' => 8, 'location_dest_id' => 9, 'origin' => $this->records['sale.order'][$saleId]['name']]);
+        $picking = $this->newPicking(['sale_id' => $saleId, 'picking_type_id' => 2, 'location_id' => 8, 'location_dest_id' => 9, 'origin' => $this->records['sale.order'][$saleId]['name']]);
         foreach ($this->linesOf($saleId) as $lineId => $line) {
             if (isset($line['product_id']) && $line['product_id'] < 900) {    // from 900 on they are services
                 $this->move(picking: $picking, product: $line['product_id'], units: $line['product_uom_qty'], from: 8, to: 9, saleLine: $lineId);
@@ -127,7 +128,7 @@ class OdooOfAWarehouse extends OdooInMemory
     public function move(int $picking, int $product, float $units, int $from, int $to, int|false $saleLine = false, int|false $returned = false): int
     {
         $move = $this->put('stock.move', ['picking_id' => $picking, 'product_id' => $product, 'product_qty' => $units, 'product_uom_qty' => $units, 'quantity' => 0, 'state' => 'confirmed', 'location_id' => $from,
-            'location_dest_id' => $to, 'sale_line_id' => $saleLine, 'origin_returned_move_id' => $returned]);
+            'location_dest_id' => $to, 'picking_type_id' => $this->records['stock.picking'][$picking]['picking_type_id'] ?? false, 'sale_line_id' => $saleLine, 'origin_returned_move_id' => $returned]);
         $this->reserve($move);
 
         return $move;

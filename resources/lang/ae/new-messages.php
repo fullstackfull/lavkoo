@@ -33733,6 +33733,7 @@ return [
 	'odoo_reason_cancelled_here_confirmed_there' => 'ملغى هنا وما زال مؤكدًا في أودو',
 	'odoo_reason_cancelled_in_odoo' => 'ملغى في أودو وما زال مفتوحًا هنا',
 	'odoo_reason_changed_after_it_left' => 'تغيّر هنا بعد خروج البضاعة',
+	'odoo_reason_changed_after_it_was_invoiced' => 'تغيّر هنا بعد إصدار الفاتورة',
 	'odoo_reason_changed_here_confirmed_there' => 'تغيّر هنا بعد تأكيده في أودو',
 	'odoo_reason_currency_differs' => 'العملة مختلفة',
 	'odoo_reason_customer_not_tied' => 'العميل غير مربوط بأودو',

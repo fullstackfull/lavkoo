@@ -166,6 +166,34 @@ class DeliveriesAndReturnsTest extends TestCase
         $this->assertCount(2, $this->odoo->records['stock.picking']);
     }
 
+    public function test_where_the_shop_counts_its_deliveries_and_returns_are_told_and_the_status_of_the_order_stays_its_own(): void
+    {
+        [$sale, $picking] = $this->confirmed();
+        $this->assertNull($this->reasonAside());
+        $this->change(100, ['order_status' => 'out_for_delivery']);
+        $this->tell();
+        $this->hearAll();
+        $this->assertSame(['done', 'out_for_delivery', 8], [$this->odoo->records['stock.picking'][$picking]['state'], $this->parcelOfTheOrder()[1], $this->inTheStore()]);
+
+        $return = $this->openReturn(units: 1);
+        app(ReturnLogisticsService::class)->receive(rma: $return, isFitForSale: true);
+        $this->tell();
+        $this->hearAll();
+        $this->tell();
+        $back = array_key_last($this->odoo->records['stock.picking']);
+        $move = array_values($this->odoo->movesOf($back))[0];
+        $this->assertSame(['done', 1, self::CUSTOMERS, self::STOCK, array_key_first($this->odoo->movesOf($picking))], [
+            $this->odoo->records['stock.picking'][$back]['state'], $this->odoo->records['stock.picking'][$back]['picking_type_id'], $move['location_id'], $move['location_dest_id'], $move['origin_returned_move_id'],
+        ]);
+        $this->assertCount(2, $this->odoo->records['stock.picking']);
+        $this->assertSame(9, $this->inTheStore(), 'the shop put it back on its own shelf, and the figure of Odoo moves nothing here');
+
+        $damaged = $this->openReturn(units: 1);
+        app(ReturnLogisticsService::class)->receive(rma: $damaged, isFitForSale: false);
+        $this->tell();
+        $this->assertSame('no_place_for_unfit_goods', $this->reasonAside('return:' . $damaged->id));
+    }
+
     public function test_goods_are_received_when_the_note_for_odoo_fails_and_the_hourly_look_notes_them_once(): void
     {
         $this->confirmed();

@@ -14,6 +14,7 @@ use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Data\ShopEvent;
 use App\Services\Odoo\Engine\OdooStoppedHere;
 use App\Services\Odoo\StockAndOrders\Holds\CentralHold;
+use App\Services\Odoo\StockAndOrders\Stock\StockPlaces;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
 use App\Services\Odoo\StockAndOrders\Support\RemoteValue;
 use App\Services\Odoo\StockAndOrders\Support\SetAside;
@@ -42,6 +43,7 @@ class TellsSales implements TellsOdoo
         private readonly ReadsOdoo $odoo,
         private readonly SetAside $aside,
         private readonly CentralHold $holds,
+        private readonly StockPlaces $places,
     ) {
     }
 
@@ -139,8 +141,8 @@ class TellsSales implements TellsOdoo
             yield $this->method(StepsDeclared::CONFIRM_SALE, $remote, 'action_confirm', $sale, $version, ['sale', 'done']);
             $remote = $this->read($scope, $sale);
         }
-        // Odoo gives the same last piece to two sales confirmed at one moment, so what it reserved is asked and not believed.
-        $short = $remote->isConfirmed() && !$sale->hasLeft ? $this->unreserved($scope, $remote) : [];
+        // Odoo gives the same last piece to two sales confirmed at one moment, so where it counts the goods, what it reserved is asked and not believed.
+        $short = $remote->isConfirmed() && !$sale->hasLeft && $this->isCountedThere($sale) ? $this->unreserved($scope, $remote) : [];
         $short === []
             ? $this->aside->clear($scope, $sale->subject())
             : $this->aside->put(scope: $scope, subject: $sale->subject(), reason: 'not_all_reserved', facts: ['number' => $sale->number, 'products' => $short]);
@@ -176,6 +178,7 @@ class TellsSales implements TellsOdoo
     {
         return match (true) {
             $this->hasLeftThere($scope, $remote) => 'changed_after_it_left',
+            $this->isInvoicedThere($scope, $remote) => 'changed_after_it_was_invoiced',
             !$this->policy->is($scope, SalePolicy::CHANGE_CONFIRMED, SalePolicy::AGAIN) => 'changed_here_confirmed_there',
             default => null,
         };
@@ -235,6 +238,16 @@ class TellsSales implements TellsOdoo
     private function hasLeftThere(OdooScope $scope, SaleInOdoo $remote): bool
     {
         return $remote->isConfirmed() && $this->odoo->count($scope, Refs::SALE_LINE, [['order_id', '=', $remote->record->ref->id], ['qty_delivered', '>', 0]]) > 0;
+    }
+
+    private function isInvoicedThere(OdooScope $scope, SaleInOdoo $remote): bool
+    {
+        return $this->odoo->count($scope, Refs::SALE_LINE, [['order_id', '=', $remote->record->ref->id], ['qty_invoiced', '>', 0]]) > 0;
+    }
+
+    private function isCountedThere(SaleOfTheShop $sale): bool
+    {
+        return collect($sale->productIds())->contains(fn (int $productId): bool => $this->places->feeding($productId) !== null);
     }
 
     /** @return array<int, string> units without a reservation by the product in Odoo */
