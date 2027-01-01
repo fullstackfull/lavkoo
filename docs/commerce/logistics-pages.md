@@ -71,6 +71,7 @@ What stood before keeps its own rule (`3rd_party_setup`) until the owner turns o
 | Piece | State |
 |---|---|
 | The plan | built |
+| The keys of a role, the switch "separate permissions for shipping", and what each standing page asks for | built |
 | Everything else | not built |
 
 **First step for whoever goes on:** read the table above, then `app/Services/Fulfillment/Decision` as it stands on the base.

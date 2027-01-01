@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\Fulfillment\OtoParcelController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Middleware\EnsureFulfillmentMigrated;
+use App\Http\Middleware\EnsureLogisticsRight;
 use App\Http\Middleware\OnlyWhileThePlacesAreWorkedWith;
 use App\Http\Middleware\OnlyWhileTheRouteRateScreenIsOpen;
 use App\Services\Fulfillment\Providers\Oto\OtoPanel;
@@ -33,7 +34,7 @@ use Illuminate\Support\Facades\Route;
 Route::group([
     'prefix' => 'admin/fulfillment-providers',
     'as' => 'admin.fulfillment-providers.',
-    'middleware' => ['admin', 'actch:admin_panel', 'module:3rd_party_setup', EnsureFulfillmentMigrated::class],
+    'middleware' => ['admin', 'actch:admin_panel', 'module:3rd_party_setup', EnsureFulfillmentMigrated::class, EnsureLogisticsRight::class],
 ], function () {
     Route::get('/', [IntegrationCenterController::class, 'index'])->name('index');
 

@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Services\AdminService;
 use App\Services\Analytics\AnalyticsPermissionService;
 use App\Services\DeveloperPortal\DeveloperPortalPermissionService;
+use App\Services\Fulfillment\Centre\LogisticsRight;
 use App\Services\Geography\GeographyPermissionService;
 use App\Services\Monitoring\MonitoringPermissionService;
 use App\Services\Storefront\StorefrontPermissionService;
@@ -98,6 +99,10 @@ final class DoorsOfTheRoles
                     GeographyPermissionService::EDIT => translate('may_change_places'),
                     GeographyPermissionService::IMPORT => translate('may_bring_in_and_restore_countries'),
                 ],
+            ],
+            'shipping_companies' => [
+                'name' => translate('Fulfillment_Providers'), 'icon' => 'truck', 'door' => '3rd_party_setup', 'look' => null, 'given' => [],
+                'rights' => array_map(static fn (string $label): string => translate($label), LogisticsRight::all()),
             ],
             'interface' => [
                 'name' => translate('for_developers'), 'icon' => 'code', 'door' => 'system_settings', 'look' => DeveloperPortalPermissionService::VIEW, 'given' => [DeveloperPortalPermissionService::VIEW],
