@@ -1,3 +1,25 @@
+diff --git a/app/Providers/FulfillmentServiceProvider.php b/app/Providers/FulfillmentServiceProvider.php
+index 5e743944..93c8a236 100644
+--- a/app/Providers/FulfillmentServiceProvider.php
++++ b/app/Providers/FulfillmentServiceProvider.php
+@@ -9,7 +9,7 @@ use App\Services\Fulfillment\Contracts\WritesStorefrontStock;
+ use App\Services\Fulfillment\ProviderConnectionManager;
+ use App\Services\Fulfillment\ProviderRegistry;
+ use App\Services\Fulfillment\Providers\Oto\AsksOto;
+-use App\Services\Fulfillment\Providers\Oto\OtoIsNotConnected;
++use App\Services\Fulfillment\Providers\Oto\AsksThroughTheClient;
+ use App\Services\Fulfillment\Readiness\Compatibility\MigrationsSection;
+ use App\Services\Fulfillment\Support\CurrencyRateSource;
+ use App\Services\Fulfillment\Support\NoChannelHolds;
+@@ -40,7 +40,7 @@ class FulfillmentServiceProvider extends ServiceProvider
+         // The storefront's own number stays Fulfillment's to write, however asks for it.
+         $this->app->bind(WritesStorefrontStock::class, StorefrontStockRefresher::class);
+         // The connection to OTO binds itself over this one; until it does, nothing is ever sent there.
+-        $this->app->bindIf(AsksOto::class, OtoIsNotConnected::class);
++        $this->app->bindIf(AsksOto::class, AsksThroughTheClient::class);
+         $this->app->singleton(ProviderRegistry::class);
+         $this->app->singleton(ProviderConnectionManager::class);
+ 
 diff --git a/app/Services/Fulfillment/Providers/Oto/AsksThroughTheClient.php b/app/Services/Fulfillment/Providers/Oto/AsksThroughTheClient.php
 new file mode 100644
 index 00000000..11076291
@@ -49,6 +71,28 @@ index 00000000..11076291
 +        return new HttpResult(kind: $kind, status: $status, json: $json, body: (string) json_encode($json), error: $error, durationMs: 0, correlationId: (string) Str::uuid());
 +    }
 +}
+diff --git a/app/Services/Fulfillment/Providers/Oto/OtoIsNotConnected.php b/app/Services/Fulfillment/Providers/Oto/OtoIsNotConnected.php
+deleted file mode 100644
+index 7cd2f39b..00000000
+--- a/app/Services/Fulfillment/Providers/Oto/OtoIsNotConnected.php
++++ /dev/null
+@@ -1,16 +0,0 @@
+-<?php
+-
+-namespace App\Services\Fulfillment\Providers\Oto;
+-
+-use App\Services\Fulfillment\Support\HttpResult;
+-use App\Services\Fulfillment\Support\ProviderConfig;
+-use Illuminate\Support\Str;
+-
+-/** Stands where the connection to OTO will: nothing leaves this host, and every question is answered with that. */
+-class OtoIsNotConnected implements AsksOto
+-{
+-    public function ask(ProviderConfig $account, string $operation, string $method, string $path, array $with = []): HttpResult
+-    {
+-        return new HttpResult(kind: HttpResult::NOT_SENT, status: null, json: null, body: '', error: 'OTO is not connected.', durationMs: 0, correlationId: (string) Str::uuid());
+-    }
+-}
 diff --git a/app/Services/Fulfillment/Providers/Oto/OtoOperation.php b/app/Services/Fulfillment/Providers/Oto/OtoOperation.php
 index 977ac960..5763a99a 100644
 --- a/app/Services/Fulfillment/Providers/Oto/OtoOperation.php
@@ -163,7 +207,7 @@ index 5a69c7dd..2c728eae 100644
                  in_array($operation, $writes, true),
 diff --git a/tests/Feature/Fulfillment/Oto/TheDeskSpeaksThroughTheClientTest.php b/tests/Feature/Fulfillment/Oto/TheDeskSpeaksThroughTheClientTest.php
 new file mode 100644
-index 00000000..d72d8c04
+index 00000000..2ca4fb4f
 --- /dev/null
 +++ b/tests/Feature/Fulfillment/Oto/TheDeskSpeaksThroughTheClientTest.php
 @@ -0,0 +1,63 @@
@@ -230,23 +274,3 @@ index 00000000..d72d8c04
 +        app(GoodsOfACarrier::class)->readTheList('oto', (string) $other->id);
 +    }
 +}
---- a/app/Providers/FulfillmentServiceProvider.php
-+++ b/app/Providers/FulfillmentServiceProvider.php
-@@ -9,7 +9,7 @@
- use App\Services\Fulfillment\ProviderConnectionManager;
- use App\Services\Fulfillment\ProviderRegistry;
- use App\Services\Fulfillment\Providers\Oto\AsksOto;
--use App\Services\Fulfillment\Providers\Oto\OtoIsNotConnected;
-+use App\Services\Fulfillment\Providers\Oto\AsksThroughTheClient;
- use App\Services\Fulfillment\Readiness\Compatibility\MigrationsSection;
- use App\Services\Fulfillment\Support\CurrencyRateSource;
- use App\Services\Fulfillment\Support\NoChannelHolds;
-@@ -40,7 +40,7 @@
-         // The storefront's own number stays Fulfillment's to write, however asks for it.
-         $this->app->bind(WritesStorefrontStock::class, StorefrontStockRefresher::class);
-         // The connection to OTO binds itself over this one; until it does, nothing is ever sent there.
--        $this->app->bindIf(AsksOto::class, OtoIsNotConnected::class);
-+        $this->app->bindIf(AsksOto::class, AsksThroughTheClient::class);
-         $this->app->singleton(ProviderRegistry::class);
-         $this->app->singleton(ProviderConnectionManager::class);
- 

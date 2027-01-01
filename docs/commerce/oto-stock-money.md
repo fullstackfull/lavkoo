@@ -26,7 +26,7 @@ No account of OTO was used. "Passed on the simulator" means this part's own stan
 
 ## The join with `claude/oto-shipping`
 
-`docs/commerce/oto-stock-money-join.patch` was applied to both branches merged (with `f21e72b7` of theirs), and its test passes there. It adds eleven cases to `OtoOperation`, their lines in `ExternalOperations`, `AsksThroughTheClient`, which answers our questions through `OtoClient`, and the binding in `FulfillmentServiceProvider`. All but the first and the last touch files of that part, so it is theirs to apply:
+`docs/commerce/oto-stock-money-join.patch` was applied to both branches merged (with `f21e72b7` of theirs), and its test passes there. It applies as it stands to `claude/commerce-base` with the five parts joined. It adds eleven cases to `OtoOperation`, their lines in `ExternalOperations`, `AsksThroughTheClient`, which answers our questions through `OtoClient`, and the binding in `FulfillmentServiceProvider`, and takes `OtoIsNotConnected` away. All but the first and the last touch files of that part, so it is theirs to apply:
 
 ```
 git apply docs/commerce/oto-stock-money-join.patch
@@ -51,6 +51,8 @@ Five guards are red on this branch because lists that only a person changes do n
 9. Without a currency, and for a charge that was revoked without a refund, nothing is booked.
 10. Cash on delivery is not offered where the account says that it does not collect.
 11. What the company still holds is not stated while it has reported nothing collected.
+
+12. The base has a second page of places, the matching of cities. Ours is `CarrierStockPlacesController`, and a place keeps its code as `place_code`.
 
 ## Questions for the owner
 
