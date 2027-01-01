@@ -3930,6 +3930,17 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_09_15_100100_keep_why_a_return_was_given_by_hand": {
+        "creates": [],
+        "adds": [
+            "choice_why"
+        ],
+        "relies_on": {
+            "who_ships_returns": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_09_16_100000_let_a_bank_line_pay_the_transfer_of_a_carrier": {
         "creates": [],
         "adds": [
