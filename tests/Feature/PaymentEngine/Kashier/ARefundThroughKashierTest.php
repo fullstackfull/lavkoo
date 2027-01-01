@@ -14,6 +14,7 @@ use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Kashier\KashierConnector;
 use App\Services\Payments\Kashier\KashierMoney;
 use DomainException;
+use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /** Money given back through Kashier by the door of the engine. Against a simulator alone. */
@@ -25,6 +26,7 @@ final class ARefundThroughKashierTest extends KashierTestCase
         $part = $this->giveBack($paid, '25.50', 'one');
         $this->assertSame([RefundState::GIVEN_BACK, 2550], [$part->state, (int) $part->units]);
         $asked = end($this->provider->asked);
+        Http::assertSentCount(count($this->provider->asked));
         $this->assertSame(['PUT', 'test-fep.kashier.io', '/v3/orders/' . $paid->providerReference], [$asked['method'], $asked['host'], $asked['path']]);
         $this->assertSame(['apiOperation' => 'REFUND', 'transaction' => ['amount' => 25.5]], $asked['body']);
 

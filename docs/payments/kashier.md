@@ -87,13 +87,8 @@ A card page also takes Apple Pay and the other way round, and the description sa
 7. Whether an order keeps `CAPTURED` after a part was given back. Its refund answer names `PARTIALLY_REFUNDED`; its list of order states does not.
 8. Whether a page can be ended before its time.
 
-## Lines the shared lists need
+## A line a guard waits for
 
-Not written here, because these lists are shared. They were tried in a copy: with them the tests of `tests/Feature/PaymentEngine/Gateways` pass and nothing else turns red.
+`tests/Unit/Ci/NoTestReachesALiveProviderTest.php` has to be told what the hosts of `config/kashier.php` are. Its list is kept by hand and is the owner's to change. Proposed for `PROVIDER_ENDPOINTS`:
 
-- `GatewayAccountSecrets::NAMES`: `'payment_api_key'`
-- `GatewayAccountSecrets::DETAILS`: `'instapay_validity', 'instapay_qr_at', 'lender_names'`
-- `PaymentGatewayCatalog::ONLY_THROUGH_THE_ENGINE`: `'kashier'`
-- `GATEWAYS_PAYMENT_METHODS` in `app/Library/Constant.php`: `['key' => 'kashier', 'value' => 'Kashier']`
-
-Until the first two are there, no account of Kashier is to be opened in the panel.
+`'test-api.kashier.io', 'test-fep.kashier.io', 'api.kashier.io', 'fep.kashier.io'`

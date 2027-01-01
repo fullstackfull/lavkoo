@@ -10,6 +10,7 @@ use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Kashier\KashierConnector;
+use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Payments\CountsWhatWasPaidFor;
 use Tests\Support\Payments\FakeConnector;
@@ -24,6 +25,7 @@ final class InstapayFromTheQrToTheMoneyTest extends KashierTestCase
         $attempt = $this->started($this->aKashierAttempt(PaymentMethodKind::INSTAPAY));
 
         $this->assertSame(['GENERATE_QR'], $this->provider->operations());
+        Http::assertSentCount(count($this->provider->asked));
         $this->assertSame('test-fep.kashier.io/v3/orders', $this->provider->asked[0]['host'] . $this->provider->asked[0]['path']);
         $this->assertSame([
             'apiOperation' => 'GENERATE_QR',
