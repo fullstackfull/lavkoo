@@ -130,7 +130,7 @@ Fields narrower than their domain are named in the policy as in the matrix (`pro
 
 ## Asked of the engine
 
-- Answered on `claude/odoo-engine` at `7778202a` (#328), to be joined: the preview and the reading leave out a model the release does not have. With it joined to this part the preview of the whole catalogue passes on 17.0, 18.0 and 19.0. Before that no catalogue can be let in.
+- Answered on `claude/odoo-engine` at `7778202a`, after #328 was merged, and to be joined: the preview and the reading leave out a model the release does not have. With it joined to this part the preview of the whole catalogue passes on 17.0, 18.0 and 19.0. Before that no catalogue can be let in.
 - `ProposesTies` ties one record to one record, and an article is tied with its variants in one step. So goods are tied on the page of this part, and nothing is offered to the page of the engine yet; categories and suppliers could be.
 
 ## Asked of the laboratory
