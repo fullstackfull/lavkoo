@@ -10,6 +10,7 @@ use App\Models\PaymentAccountAssignment;
 use App\Models\PaymentCountryProposal;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentGatewayAbility;
+use App\Services\Approvals\GuardedAction;
 use App\Services\Approvals\SecondApprover;
 use App\Services\Payments\Panel\CountriesOfAGateway;
 use App\Services\Payments\Panel\PaymentPanelPermissionService;
@@ -97,6 +98,25 @@ class AContractIsWrittenAndTestedTest extends TestCase
         $this->post(self::GATEWAYS . $contract, $form)->assertRedirect();
         $this->assertSame('C-77', $account->refresh()->contract_reference);
         $this->assertStringNotContainsString('approved_alone', json_encode(DB::table('audit_logs')->where('action', 'payments.contract_written')->get()));
+
+        $this->dropTheApprovalTables();
+    }
+
+    public function test_a_new_account_and_new_keys_wait_for_a_second_person_and_what_was_typed_is_not_written_down(): void
+    {
+        $account = $this->aGulfAccount();
+        $kept = DB::table($account->getTable())->where('id', $account->id)->value('credentials');
+        $this->buildTheApprovalTables();
+        $this->theShopSets('second_approver_for_credentials', 1);
+        $keys = ['label' => 'Another name', 'keys' => [FakeConnector::SECRET => 'a-key-nobody-reads'], SecondApprover::REASON_FIELD => 'The bank sent new keys'];
+
+        $this->withoutMiddleware([EnsureAdminStepUp::class])->post(self::GATEWAYS . '/accounts', $keys + ['gateway' => FakeConnector::KEY, 'market' => 'AE', 'environment' => 'test', 'region' => 'uae'])->assertSessionHasNoErrors();
+        $this->assertSame(1, PaymentGatewayAccount::query()->count(), 'one person alone opens no account');
+        $this->post(self::GATEWAYS . "/accounts/$account->id", $keys)->assertSessionHasNoErrors();
+        $this->assertSame([$account->label, $kept], [$account->refresh()->label, DB::table($account->getTable())->where('id', $account->id)->value('credentials')]);
+
+        $this->assertSame([GuardedAction::CredentialChange->workflow(), GuardedAction::CredentialChange->workflow()], ApprovalRequest::query()->pluck('workflow')->all());
+        $this->assertStringNotContainsString('a-key-nobody-reads', DB::table('approval_requests')->get()->toJson());
 
         $this->dropTheApprovalTables();
     }
