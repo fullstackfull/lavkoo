@@ -6,6 +6,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\ColumnDefinition;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\RefusesNonTestDatabases;
@@ -260,6 +261,9 @@ final class WholeShop
         return self::WORDS_WITH_A_MEANING["$table.$column"] ?? match (true) {
             str_ends_with($column, 'storage_type') => 'public',
             str_ends_with($column, 'country') || str_ends_with($column, 'locale') || str_ends_with($column, '_language') => null,
+            "$table.$column" === 'payment_attempts.pays_from' => Crypt::encryptString(json_encode([
+                'address' => $this->marks->word(column: "$table.$column", owner: $owner), 'agreedAt' => now()->toIso8601String(),
+            ])),
             "$table.$column" === 'payment_attempts.payment_request_id' => $this->marks->word(column: "$table.$column", owner: $owner),
             str_ends_with($column, '_id') || $column === 'referred_by' => $this->neighbour(column: $column, owner: $owner),
             $kind === 'flag' => (int) in_array($column, ['is_active', 'status', 'published', 'active_status', 'approved', 'is_checked'], true),
