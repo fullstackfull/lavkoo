@@ -8,10 +8,11 @@
     <meta name="robots" content="noindex">
     <title>{{ translate('pay_plan_preview') }}</title>
     @include('partials.experience.head', ['experience' => $experience])
-    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo/css/areas/pay-plans.css') }}">
+    @stack('look')
 </head>
 <body class="lk lk-later-alone">
     @if ($hasAPrice) @include('web-views.partials.pay-plans._space') @else<p>{{ translate('pay_plan_this_choice_has_no_price') }}</p>@endif
-    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/areas/pay-plans.js') }}"></script>
+    <x-lk.area name="pay-plans" script />
+    @stack('script')
 </body>
 </html>
