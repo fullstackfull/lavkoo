@@ -239,6 +239,38 @@ class AnMtnCashInvoiceSettlesThePaymentItWasMadeForTest extends TestCase
         $this->assertSame([$payment], self::$settled);
     }
 
+    /** @return array<string, array{?array<string, mixed>, float}> */
+    public static function figuresNobodyCanAskForExactly(): array
+    {
+        return [
+            'the terminal never said its unit' => [null, 20],
+            'a unit that is none' => [['Currency' => ['Fractional' => 0]], 20],
+            'a fraction at a terminal of whole pounds' => [['Currency' => ['Fractional' => 1]], 12.75],
+        ];
+    }
+
+    #[DataProvider('figuresNobodyCanAskForExactly')]
+    public function test_no_invoice_is_made_at_a_guessed_or_rounded_figure(?array $settings, float $amount): void
+    {
+        DB::table('mtn_cash_terminals')->update(['terminal_settings' => $settings === null ? null : json_encode($settings)]);
+
+        $this->press($this->aPayment(amount: $amount))->assertStatus(422)->assertJsonPath('status', false);
+
+        $this->assertSame([], $this->asked);
+    }
+
+    /** One that was made before the unit was asked for goes on being read as it was made. */
+    public function test_an_older_invoice_of_a_terminal_that_never_said_its_unit_still_settles(): void
+    {
+        DB::table('mtn_cash_terminals')->update(['terminal_settings' => null]);
+        $payment = $this->aPaymentWithAnInvoice(invoice: 26010110000019, amount: 49.95);
+        $this->receipts[26010110000019] = ['Status' => self::PAID, 'Transaction' => 'T-9', 'Amount' => 4995];
+
+        $this->confirm($payment)->assertOk();
+
+        $this->assertSame([$payment], self::$settled);
+    }
+
     /** An invoice holds a customer's payment and is read by the server, for the payment it settles, and for nobody who asks by its number. */
     public function test_no_address_of_the_website_reads_an_invoice(): void
     {

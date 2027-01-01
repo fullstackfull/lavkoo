@@ -10,6 +10,8 @@ use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Traits\Processor;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -219,6 +221,11 @@ public function initiate(Request $request)
      * إنشاء Invoice عند MTN، إلى أن تكون موجودة عندها.
      */
     if (in_array($transaction->status, self::NOT_KNOWN_TO_BE_MADE, true)) {
+
+        $refusal = $this->whyItCannotBeAskedForExactly(payment: $payment);
+        if ($refusal !== null) {
+            return response()->json(['status' => false, 'message' => $refusal], 422);
+        }
 
         $amountInMinimumUnits = $this->figureInMinimumUnits(payment: $payment);
 
@@ -992,12 +999,34 @@ private function isTheFigureOf(PaymentRequest $payment, mixed $stated): bool
     return $stated === null || (is_numeric($stated) && (int) round((float) $stated) === $this->figureInMinimumUnits(payment: $payment));
 }
 
-/** The payment's figure in the unit this terminal counts in, which is what MTN is asked for and what its answer is compared with. */
+/** The unit MTN named when the terminal was activated, or null where no answer of its own is kept. */
+private function unitOfTheTerminal(): ?int
+{
+    $fractional = (int) data_get($this->getReadyTerminal()?->terminal_settings, 'Currency.Fractional');
+
+    return $fractional > 0 ? $fractional : null;
+}
+
+/** Why no invoice is made at the figure of this payment, in words for the customer, or null when one can be: nobody guesses the unit or rounds the price. */
+private function whyItCannotBeAskedForExactly(PaymentRequest $payment): ?string
+{
+    $unit = $this->unitOfTheTerminal();
+    $price = BigDecimal::of((string) $payment->payment_amount)->toScale(CurrencyMinorUnit::places(self::CURRENCY), RoundingMode::HALF_UP);
+
+    return match (true) {
+        $unit === null => translate('mtn_cash_cannot_be_used_right_now'),
+        $price->multipliedBy($unit)->stripTrailingZeros()->getScale() > 0 => translate('this_way_takes_whole_amounts_only_choose_another_way'),
+        default => null,
+    };
+}
+
+/**
+ * The payment's figure in the unit this terminal counts in, which is what MTN is asked for and what its answer is compared with. An invoice made while the
+ * unit was still guessed was asked for in hundredths, and is read in them.
+ */
 private function figureInMinimumUnits(PaymentRequest $payment): int
 {
-    $fractional = (int) data_get($this->getReadyTerminal()?->terminal_settings, 'Currency.Fractional', 100);
-
-    return (int) round(((float) $payment->payment_amount) * ($fractional > 0 ? $fractional : 100));
+    return (int) round(((float) $payment->payment_amount) * ($this->unitOfTheTerminal() ?? 100));
 }
 
 private function notVerifiedYet(): JsonResponse
