@@ -46,7 +46,7 @@ class OdooOfAWarehouse extends OdooInMemory
                 'location_id' => $of('stock.location'), 'location_dest_id' => $of('stock.location'), 'backorder_id' => $of('stock.picking'), 'return_id' => $of('stock.picking'), 'carrier_tracking_ref' => $text,
                 'carrier_id' => $of('delivery.carrier'), 'date_done' => $moment, 'origin' => $text, 'company_id' => $of('res.company'), 'move_ids' => ['type' => 'one2many', 'relation' => 'stock.move'], 'note' => $text],
             'sale.order' => $always + ['name' => $text, 'state' => $text, 'locked' => $flag, 'client_order_ref' => $text, 'origin' => $text, 'partner_id' => $of('res.partner'), 'partner_shipping_id' => $of('res.partner'), 'x_channel' => $text, 'pricelist_id' => $of('product.pricelist'),
-                'warehouse_id' => $of('stock.warehouse'), 'team_id' => $of('crm.team'), 'date_order' => $moment, 'currency_id' => $of('res.currency'), 'amount_total' => $number, 'amount_untaxed' => $number,
+                'warehouse_id' => $of('stock.warehouse'), 'team_id' => $of('crm.team'), 'date_order' => $moment, 'currency_id' => $of('res.currency'), 'amount_total' => $number, 'amount_untaxed' => $number, 'amount_tax' => $number,
                 'company_id' => $of('res.company'), 'order_line' => ['type' => 'one2many', 'relation' => 'sale.order.line']],
             'sale.order.line' => $always + ['order_id' => $of('sale.order'), 'product_id' => $of('product.product'), 'name' => $text, 'product_uom_qty' => $number, 'price_unit' => $number, 'discount' => $number,
                 'qty_delivered' => $number, 'price_total' => $number, 'price_subtotal' => $number, 'price_tax' => $number, 'product_uom_id' => $of('uom.uom'), 'tax_ids' => ['type' => 'many2many', 'relation' => 'account.tax'], 'display_type' => $text],
@@ -106,7 +106,8 @@ class OdooOfAWarehouse extends OdooInMemory
         if ($this->records['sale.order'][$saleId]['state'] !== 'draft') {
             throw new LogicException('Odoo refuses to confirm a sale twice.');
         }
-        $this->put('sale.order', ['state' => 'sale'], $saleId);
+        // Confirming moves the date of the sale to that moment, as Odoo does.
+        $this->put('sale.order', ['state' => 'sale', 'date_order' => now('UTC')->format('Y-m-d H:i:s')], $saleId);
         $picking = $this->newPicking(['sale_id' => $saleId, 'location_id' => 8, 'location_dest_id' => 9, 'origin' => $this->records['sale.order'][$saleId]['name']]);
         foreach ($this->linesOf($saleId) as $lineId => $line) {
             if (isset($line['product_id']) && $line['product_id'] < 900) {    // from 900 on they are services
@@ -238,7 +239,7 @@ class OdooOfAWarehouse extends OdooInMemory
             $taxed += $amount + $onTop;
             $this->put('sale.order.line', ['price_subtotal' => round($amount, 3), 'price_tax' => round($onTop, 3)], $id);
         }
-        $this->put('sale.order', ['amount_total' => round($taxed, 3), 'amount_untaxed' => round($net, 3)], $sale);
+        $this->put('sale.order', ['amount_total' => round($taxed, 3), 'amount_untaxed' => round($net, 3), 'amount_tax' => round($taxed - $net, 3)], $sale);
     }
 
     /** @return array<int, array<string, mixed>> */

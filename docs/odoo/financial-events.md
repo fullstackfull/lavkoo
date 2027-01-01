@@ -111,9 +111,9 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 
 | Event | One source here | Decision | In Odoo | Why, and what keeps it from being counted twice | Company | Currency | Days | Taken back by |
 |---|---|---|---|---|---|---|---|---|
-| `sale.order_placed` | `orders` | matched only | `sale.order` | An order is a promise and books nothing. The sales order is made from the same row as the invoice, and the invoice is made from the sales order where one exists. | the company of the order | `orders.currency_code` | the day it was placed | cancellation |
+| `sale.order_placed` | `orders` | matched only | `sale.order` | An order is a promise and books nothing. Its sale in Odoo is written once under the reference of the order, and the invoice is made from it where one exists. | the company of the order | `orders.currency_code` | the day it was placed | cancellation |
 | `stock.cost_of_goods_sold` | `inventory_cost_consumptions` | held | `account.move` | The cost of what left. Odoo books it by itself when the stock is valued automatically, and the present draft entries of costs book it too: one of the two, chosen in the scope and never both. Until it is chosen, the present way stays. | the company of the scope | `inventory_cost_consumptions.currency` | `consumed_at` | `reversed_at`, when goods come back sound |
-| `stock.value_lost_or_found` | `stock_movements` | held | `stock.move` | Counting differences, damage and expiry. The shop records pieces and no value. Odoo values an adjustment itself, so an entry from here would be the second. | the company of the scope | not recorded | the day of the movement | the opposite movement |
+| `stock.value_lost_or_found` | `stock_movements` | held | `stock.move` | Counting differences, damage and expiry. The shop records pieces and no value, and Odoo values an adjustment itself, so an entry from here would be the second. | the company of the scope | not recorded | the day of the movement | the opposite movement |
 
 ### taxes
 
@@ -147,7 +147,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 - `seller.free_delivery_share`: `free_shipping_over_order_amount`: who bore the delivery the customer did not pay. It moves the wallets and has no entry in the ledger, so the ledger does not hold all that is owed. It waits for the owner to say which of the two books decides.
 - `seller.refund`: `refund`: the seller gives the earning of returned goods back. It is in the settlement with the earnings and follows their decision.
 - `stock.cost_of_goods_sold`: The cost of what left. Odoo books it by itself when the stock is valued automatically, and the present draft entries of costs book it too: one of the two, chosen in the scope and never both. Until it is chosen, the present way stays.
-- `stock.value_lost_or_found`: Counting differences, damage and expiry. The shop records pieces and no value. Odoo values an adjustment itself, so an entry from here would be the second.
+- `stock.value_lost_or_found`: Counting differences, damage and expiry. The shop records pieces and no value, and Odoo values an adjustment itself, so an entry from here would be the second.
 - `till.difference_at_closing`: Counted cash less what the tickets say. The tills of the shop count no drawer and nothing records the figure today; it is there only once somebody closes a day here and types it. It is shown and never balanced by itself.
 - `till.unsent_sale_written_off`: A sale a phone took money for and never sent. The server never had it, so what it says is not proof. It waits for a person who has the cash or knows where it went.
 - `wallet.credit_by_hand`: `add_fund_by_admin`: a gift, an amends, cash received or a correction, and the entry does not say which. A person names it. A referral reward has the same word and is told apart by `referral_reward_grants`.

@@ -9,6 +9,8 @@ use App\Models\OrderStatusHistory;
 use App\Models\ReturnShipment;
 use App\Services\Odoo\StockAndOrders\Fulfilment\DeliveriesFromOdoo;
 use App\Services\Odoo\StockAndOrders\Fulfilment\TellsDeliveries;
+use App\Services\Odoo\StockAndOrders\Matching\EventsOfStockAndOrders;
+use App\Services\Odoo\StockAndOrders\Matching\OrdersToMatch;
 use App\Services\Odoo\StockAndOrders\Orders\RecordsSales;
 use App\Services\Odoo\StockAndOrders\Orders\SalesFromOdoo;
 use App\Services\Odoo\StockAndOrders\Orders\TellsSales;
@@ -33,6 +35,8 @@ class StockAndOrdersServiceProvider extends ServiceProvider
         $this->app->tag([QuantsFromOdoo::class, MovesFromOdoo::class, SalesFromOdoo::class, DeliveriesFromOdoo::class, ReturnsFromOdoo::class], 'odoo.hears');
         $this->app->tag([TellsSales::class, TellsDeliveries::class, TellsReturns::class], 'odoo.tells');
         $this->app->tag([StepsDeclared::class], 'odoo.writes');
+        $this->app->tag([EventsOfStockAndOrders::class], 'odoo.financial_events');
+        $this->app->tag([OrdersToMatch::class], 'odoo.matching');
     }
 
     public function boot(): void
