@@ -76,9 +76,9 @@ class TheEmailOfACustomerIsAskedForWhereTheMarketSaysSoTest extends ApiAddressTe
             ->post(route($route), $sent);
     }
 
-    private function assertAsked(TestResponse $answer, string $word = 'write_your_email_address_to_complete_the_order'): void
+    private function assertAsked(TestResponse $answer, ?string $words = null): void
     {
-        $answer->assertStatus(403)->assertJsonPath('message', translate($word))->assertJsonPath('errors.0.code', 'customer_email');
+        $answer->assertStatus(403)->assertJsonPath('message', $words ?? translate('write_your_email_address_to_complete_the_order'))->assertJsonPath('errors.0.code', 'customer_email');
         $this->assertSame(0, DB::table('orders')->count());
     }
 
@@ -117,7 +117,7 @@ class TheEmailOfACustomerIsAskedForWhereTheMarketSaysSoTest extends ApiAddressTe
         $this->theMarketSays(CustomerEmail::ALWAYS);
 
         $this->assertAsked($this->askTheApp($customer, $addressId, $sent, $door));
-        $this->assertAsked($this->askTheApp($customer, $addressId, $sent + ['customer_email' => 'not an address'], $door), 'this_email_address_is_not_written_correctly');
+        $this->assertAsked($this->askTheApp($customer, $addressId, $sent + ['customer_email' => 'not an address'], $door), translate('this_email_address_is_not_written_correctly'));
     }
 
     #[DataProvider('doorsOfTheWebsite')]

@@ -31,7 +31,7 @@ class CouponsAndBonusesKeepTheDayOfAnAddedMarketTest extends TestCase
         }
         Schema::create('coupons', static function (Blueprint $table): void {
             $table->id();
-            $table->string('code');
+            $table->string('code')->nullable();
             $table->string('storefront_country', 2)->nullable();
             $table->dateTime('start_date')->nullable();
             $table->dateTime('expire_date')->nullable();
@@ -42,10 +42,10 @@ class CouponsAndBonusesKeepTheDayOfAnAddedMarketTest extends TestCase
             $table->id();
             $table->string('title')->nullable();
             $table->string('storefront_country', 2)->nullable();
-            $table->string('bonus_type')->default('fixed');
+            $table->string('bonus_type', 50)->default('fixed');
             $table->decimal('bonus_amount', 14, 2)->default(0);
             $table->decimal('min_add_money_amount', 14, 2)->default(0);
-            $table->decimal('max_bonus_amount', 14, 2)->default(0);
+            $table->decimal('max_bonus_amount', 40, 20)->nullable();
             $table->dateTime('start_date_time')->nullable();
             $table->dateTime('end_date_time')->nullable();
             $table->boolean('is_active')->default(1);

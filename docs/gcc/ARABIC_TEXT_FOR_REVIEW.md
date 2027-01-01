@@ -66127,7 +66127,7 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4505 lines in 6 pull requests.
+4508 lines in 6 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
@@ -66136,7 +66136,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
 | 317 | 66 | Payments: Ziina, one connector, off in every shop |
 | 325 | 168 | Payments: Egypt and Syria as drafts, and what each needs before it opens |
-| 332 | 51 | Payments: the customer's e-mail, the Syrian pound and the market's own day |
+| 332 | 54 | Payments: the customer's e-mail, the Syrian pound and the market's own day |
 
 ## PR 220
 
@@ -70621,6 +70621,9 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 
 | File | Key | Text |
 |---|---|---|
+| `database/data/only-in-this-shop/markets.json` | `(not a key and text pair)` | { "en": "Since January 2026 a new pound is worth 100 old ones, and its code is still SYP. The step of the money asks which of the two the prices are in and which one each courier and payment provider counts in. Nothing is sold until all say the same, and nothing is converted.", "sa": "منذ يناير 2026 تساوي الليرة الجديدة 100 ليرة قديمة، ورمزها ما زال SYP. تسأل خطوة العملة بأي الليرتين تُكتب الأسعار وبأيهما تحسب كل شركة شحن ودفع. لا يبدأ البيع حتى يتفق الجميع، ولا يُحوَّل أي مبلغ تلقائيًا." }, |
+| `database/seeders/TestWorld/MarketProfile.php` | `EG' => ['name` | Egypt', 'arabic' => 'مصر', 'currency' => 'EGP', 'decimals' => 2, 'price' => 13.0, 'coin' => 500, 'dial' => '20', 'mobile' => ['10', '11', '12', '15'], 'digits' => 10, 'postal' => 7, 'tax' => 14, 'timezone' => 'Africa/Cairo |
+| `database/seeders/TestWorld/MarketProfile.php` | `SY' => ['name` | Syria', 'arabic' => 'سوريا', 'currency' => 'SYP', 'decimals' => 2, 'price' => 3000.0, 'coin' => 50000, 'dial' => '963', 'mobile' => ['93', '94', '99'], 'digits' => 9, 'postal' => 0, 'tax' => 0, 'timezone' => 'Asia/Damascus |
 | `resources/lang/ae/new-messages.php` | `the_new_unit_of_the_currency` | الجديدة |
 | `resources/lang/ae/new-messages.php` | `the_old_unit_of_the_currency` | القديمة |
 | `resources/lang/ae/new-messages.php` | `new_or_old_unit_of_the_currency` | العملة الجديدة أم القديمة |
