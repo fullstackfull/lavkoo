@@ -50,9 +50,10 @@ final class PaymentRouter implements RoutesPayments
     {
         $version = $this->settings->number();
         $governed = $this->governed->in(market: $context->market);
-        $old = array_values(array_diff($this->oldWay->gateways(context: $context), $governed));
+        // A gateway that was moved keeps the place it always had; one that never ran before comes after them.
+        $known = array_values(array_unique([...$this->oldWay->gateways(context: $context), ...$governed]));
         $asked = $context->gateway === null ? null : $this->governed->keyOf(gateway: $context->gateway);
-        $concerned = array_values(array_filter([...$old, ...$governed], static fn (string $gateway): bool => $asked === null || $gateway === $asked));
+        $concerned = array_values(array_filter($known, static fn (string $gateway): bool => $asked === null || $gateway === $asked));
         $stopped = $this->stops->standingIn(market: $context->market);
         $judged = $this->oldWay->inTheMarket(market: $context->market, ask: fn (): array => $this->rules->judge(
             gateways: $concerned,

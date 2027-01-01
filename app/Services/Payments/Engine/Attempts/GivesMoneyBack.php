@@ -1,0 +1,228 @@
+<?php
+
+namespace App\Services\Payments\Engine\Attempts;
+
+use App\Enums\Payments\PaymentCapability;
+use App\Enums\Payments\RefundState;
+use App\Models\PaymentAttempt;
+use App\Models\PaymentAttemptRefund;
+use App\Models\PaymentGatewayAccount;
+use App\Models\PaymentRequest;
+use App\Services\Payments\Engine\Accounts\MerchantAccounts;
+use App\Services\Payments\Engine\AmountNotExact;
+use App\Services\Payments\Engine\Contracts\PaymentConnectors;
+use App\Services\Payments\Engine\Data\ExactAmount;
+use App\Services\Payments\Engine\Data\GatewayDescription;
+use App\Services\Payments\Engine\Data\RefundAnswer;
+use App\Services\Refund\WhatAnOrderGaveBack;
+use App\Services\Storefront\RefundPayout;
+use Brick\Math\BigDecimal;
+use Closure;
+use DomainException;
+use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+/**
+ * Gives money of an attempt back through the account that took it, whatever became of that account since.
+ *
+ * It is stored before it is asked for, and from then on counted against what is left until the provider refuses it: what waits and what nobody knows is not
+ * free to be given again. A refund is sent to the provider once. One whose answer was lost is read where it can be, and otherwise a person who looked at the
+ * provider says what became of it; it is never sent a second time.
+ */
+#[Singleton]
+final class GivesMoneyBack
+{
+    public function __construct(
+        private readonly PaymentConnectors $connectors,
+        private readonly MerchantAccounts $accounts,
+        private readonly RefundPayout $payout,
+    ) {
+    }
+
+    /** What may still be given back of it, in its own currency. Nothing of an attempt whose money nobody has proved. */
+    public function left(PaymentAttempt $attempt): string
+    {
+        if (!$attempt->state->isMoneyTaken()) {
+            return '0';
+        }
+        $paymentId = (string) $attempt->payment_request_id;
+        $left = WhatAnOrderGaveBack::sentThroughAGateway([$paymentId])->reduce(
+            static fn (BigDecimal $left, object $refund): BigDecimal => $left->minus(BigDecimal::of((string) $refund->amount)),
+            BigDecimal::of($attempt->amount),
+        );
+        // What the desk gave back of this payment in another way is not left either, where the shop keeps that account.
+        $known = $this->payout->leftToSendOf(paymentId: $paymentId, currency: $attempt->currency);
+        $left = $known === null ? $left : BigDecimal::min($left, BigDecimal::of((string) $known));
+
+        return (string) BigDecimal::max($left, 0)->strippedOfTrailingZeros();
+    }
+
+    /**
+     * @throws DomainException where it cannot be given back this way or is more than what is left
+     * @throws AmountNotExact where the provider has no unit for it
+     */
+    public function ask(RefundAsked $asked): PaymentAttemptRefund
+    {
+        if (!$asked->attempt->state->isMoneyTaken()) {
+            throw new DomainException('only_money_that_was_collected_is_given_back');
+        }
+        $gateway = $this->connectors->describe($asked->attempt->gateway);
+        $connector = $this->connectors->connector($asked->attempt->gateway);
+        if ($connector === null || $gateway === null || !$gateway->can(PaymentCapability::REFUND) || $asked->attempt->provider_reference === null) {
+            throw new DomainException('this_gateway_gives_money_back_on_its_own_site_only');
+        }
+        $units = $connector->amount(amount: $asked->amount, currency: $asked->attempt->currency);
+        $refund = $this->reserve(asked: $asked, state: RefundState::ASKED, more: ['units' => $units->units], gateway: $gateway);
+
+        return $this->claimToSend(refund: $refund) ? $this->send(refund: $refund, amount: $units) : $refund->refresh();
+    }
+
+    /**
+     * A person gave it back on the provider's own site, or in another way, and names the paper that shows it.
+     *
+     * @throws DomainException
+     */
+    public function byHand(RefundAsked $asked, string $evidence): PaymentAttemptRefund
+    {
+        self::refuseNoEvidence(evidence: $evidence);
+
+        return $this->reserve(asked: $asked, state: RefundState::BY_HAND, more: ['evidence' => $evidence, 'confirmed_by' => $asked->by, 'heard_at' => now()]);
+    }
+
+    /** Reads at the provider what became of one that waits or that nobody knows. */
+    public function read(PaymentAttemptRefund $refund): PaymentAttemptRefund
+    {
+        $can = $this->connectors->describe($refund->attempt->gateway)?->can(PaymentCapability::READ_REFUND) === true;
+        if (!$can || $refund->provider_reference === null || !$this->isOpen(refund: $refund)) {
+            return $refund;
+        }
+
+        return $this->heard(refund: $refund, answer: $this->answerOf(
+            refund: $refund,
+            question: static fn ($connector, $account, $attempt): RefundAnswer => $connector->readRefund(account: $account, attempt: $attempt, refundReference: $refund->provider_reference),
+        ));
+    }
+
+    /**
+     * A person looked at the provider and says what became of one whose answer was lost.
+     *
+     * @throws DomainException where it is known already, or nothing is named that shows it
+     */
+    public function say(PaymentAttemptRefund $refund, bool $wasGivenBack, string $evidence, int $by): PaymentAttemptRefund
+    {
+        self::refuseNoEvidence(evidence: $evidence);
+
+        return DB::transaction(function () use ($refund, $wasGivenBack, $evidence, $by): PaymentAttemptRefund {
+            $stored = PaymentAttemptRefund::query()->lockForUpdate()->findOrFail($refund->id);
+            if ($stored->state !== RefundState::UNKNOWN) {
+                throw new DomainException('what_became_of_this_refund_is_known');
+            }
+            $stored->update(['state' => $wasGivenBack ? RefundState::GIVEN_BACK : RefundState::REFUSED, 'evidence' => $evidence, 'confirmed_by' => $by, 'heard_at' => now()]);
+
+            return $stored;
+        });
+    }
+
+    /** @param array<string, mixed> $more */
+    private function reserve(RefundAsked $asked, RefundState $state, array $more, ?GatewayDescription $gateway = null): PaymentAttemptRefund
+    {
+        return DB::transaction(function () use ($asked, $state, $more, $gateway): PaymentAttemptRefund {
+            // The payment is the lock of everything that gives its money back, whichever door it goes through.
+            PaymentRequest::query()->whereKey($asked->attempt->payment_request_id)->lockForUpdate()->first();
+            $attempt = PaymentAttempt::query()->lockForUpdate()->findOrFail($asked->attempt->id);
+            $same = PaymentAttemptRefund::query()->where(['attempt_id' => $attempt->id, 'asked_as' => $asked->askedAs])->lockForUpdate()->first();
+            $amount = BigDecimal::of($asked->amount);
+            if ($same !== null) {
+                return $amount->isEqualTo($same->amount) ? $same : throw new DomainException('this_refund_was_asked_for_with_another_amount');
+            }
+            $left = BigDecimal::of($this->left(attempt: $attempt));
+            $why = match (true) {
+                !$attempt->state->isMoneyTaken() => 'only_money_that_was_collected_is_given_back',
+                !$amount->isPositive() => 'write_an_amount_above_zero',
+                $amount->isGreaterThan($left) => 'this_is_more_than_what_is_left_to_give_back',
+                $gateway !== null && !$gateway->can(PaymentCapability::PARTIAL_REFUND) && !$amount->isEqualTo($attempt->amount) => 'this_gateway_gives_back_the_whole_payment_only',
+                default => null,
+            };
+            if ($why !== null) {
+                throw new DomainException($why);
+            }
+
+            return PaymentAttemptRefund::query()->create([
+                'attempt_id' => $attempt->id, 'asked_as' => $asked->askedAs, 'amount' => (string) $amount->strippedOfTrailingZeros(), 'currency' => $attempt->currency,
+                'state' => $state, 'order_id' => $asked->orderId ?? $attempt->order_id, 'refund_request_id' => $asked->refundRequestId,
+                'reason' => $asked->reason, 'asked_by' => $asked->by, ...$more,
+            ]);
+        });
+    }
+
+    /** One of two who ask at one moment sends it. From here on it may have arrived, so until an answer is written it counts as not known. */
+    private function claimToSend(PaymentAttemptRefund $refund): bool
+    {
+        return PaymentAttemptRefund::query()->whereKey($refund->id)->where('state', RefundState::ASKED)->update(['state' => RefundState::UNKNOWN]) === 1;
+    }
+
+    private function send(PaymentAttemptRefund $refund, ExactAmount $amount): PaymentAttemptRefund
+    {
+        return $this->heard(refund: $refund, answer: $this->answerOf(
+            refund: $refund,
+            question: static fn ($connector, $account, $attempt): RefundAnswer => $connector->refund(
+                account: $account,
+                attempt: $attempt,
+                amount: $amount,
+                idempotencyKey: (string) $refund->id,
+                reason: $refund->reason,
+            ),
+        ));
+    }
+
+    private function answerOf(PaymentAttemptRefund $refund, Closure $question): RefundAnswer
+    {
+        $attempt = PaymentAttempt::query()->findOrFail($refund->attempt_id);
+        try {
+            return $question(
+                $this->connectors->connector($attempt->gateway),
+                $this->accounts->open(account: PaymentGatewayAccount::query()->findOrFail($attempt->account_id)),
+                $attempt->toAttempt(),
+            );
+        } catch (Throwable $failure) {
+            Log::warning('payments.provider_did_not_answer', ['attempt' => $attempt->id, 'gateway' => $attempt->gateway, 'asked' => 'refund', 'failure' => $failure::class]);
+
+            return new RefundAnswer(state: RefundState::UNKNOWN, said: class_basename($failure));
+        }
+    }
+
+    /** What is known is not unlearnt by a later answer that says less, and an answer of another amount or currency is no answer to this one. */
+    private function heard(PaymentAttemptRefund $refund, RefundAnswer $answer): PaymentAttemptRefund
+    {
+        return DB::transaction(function () use ($refund, $answer): PaymentAttemptRefund {
+            $stored = PaymentAttemptRefund::query()->lockForUpdate()->findOrFail($refund->id);
+            if (!$this->isOpen(refund: $stored)) {
+                return $stored;
+            }
+            $isOfThisOne = ($answer->units === null || $answer->units === $stored->units) && ($answer->currency === null || strtoupper($answer->currency) === $stored->currency);
+            $isNews = $isOfThisOne && !($stored->state === RefundState::WAITING && $answer->state === RefundState::UNKNOWN);
+            $stored->update([
+                'state' => $isNews ? $answer->state : ($isOfThisOne ? $stored->state : RefundState::UNKNOWN),
+                'provider_reference' => $stored->provider_reference ?? $answer->reference,
+                'said' => $isOfThisOne ? ($answer->said ?? $stored->said) : 'another_amount_or_currency',
+                'heard_at' => now(),
+            ]);
+
+            return $stored;
+        });
+    }
+
+    private function isOpen(PaymentAttemptRefund $refund): bool
+    {
+        return in_array($refund->state, [RefundState::ASKED, RefundState::WAITING, RefundState::UNKNOWN], true);
+    }
+
+    private static function refuseNoEvidence(string $evidence): void
+    {
+        if (trim($evidence) === '') {
+            throw new DomainException('name_what_shows_that_the_money_went_back');
+        }
+    }
+}
