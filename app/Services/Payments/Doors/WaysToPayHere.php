@@ -70,6 +70,12 @@ final class WaysToPayHere
         return $this->offered(context: $asked, decision: $this->container->make(RoutesPayments::class)->decide($asked));
     }
 
+    /** What the shop says at the foot of every page, where no basket and no address is known. */
+    public function atLarge(ContextOfADoor $context): ?OfferedWays
+    {
+        return $this->of(market: $context->market(), context: static fn (): PaymentContext => $context->here(channel: PaymentChannel::WEB, amount: null, shoppingIn: null));
+    }
+
     /**
      * The same for an app, which says in a header what it runs on. One that says nothing is shown only what every phone may be.
      *

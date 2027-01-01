@@ -30,7 +30,7 @@ final readonly class OpenPayment
     /** The sum in the money it was started in, whatever the customer shops in now. */
     public function sum(): string
     {
-        return setCurrencySymbol(amount: (float) $this->amount, currencyCode: $this->currency);
+        return withinTheCurrencyOf(currencyCode: $this->currency, callback: fn (): string => setCurrencySymbol(amount: (float) $this->amount, currencyCode: $this->currency));
     }
 
     public function shop(): string

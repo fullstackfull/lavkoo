@@ -66,6 +66,14 @@ final class MadeUpEngine implements PaymentAttempts, PaymentConnectors, RoutesPa
         return $this;
     }
 
+    /** The market is still asked, and nothing may be paid with in it. */
+    public function stopsOffering(string $market): self
+    {
+        $this->offers[$market] = [];
+
+        return $this;
+    }
+
     public function holds(string $paymentId, PaymentState $state, ?int $orderId = null): self
     {
         $this->attempts[$paymentId] = new Attempt(id: 'a-' . $paymentId, paymentRequestId: $paymentId, orderGroupId: $orderId, route: new FrozenRoute(
