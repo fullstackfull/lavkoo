@@ -21,7 +21,7 @@
             @endif
         @endforeach
 
-        @include('admin-views.payment-settlements.partials._filters', ['action' => route('admin.payment-settlements.index'), 'hasStates' => true, 'searchHint' => translate('the_number_of_an_order_a_payment_a_statement_or_a_transfer')])
+        @include('admin-views.payment-settlements.partials._filters', ['action' => route('admin.payment-settlements.index'), 'hasStates' => true, 'hasWays' => true, 'searchHint' => translate('the_number_of_an_order_a_payment_a_statement_or_a_transfer')])
 
         @if ($payments->isEmpty())
             <x-k.empty scene="rings" :title="translate('no_payment_is_here')" :text="translate('a_payment_comes_here_when_a_customer_has_paid_through_a_gateway')" />

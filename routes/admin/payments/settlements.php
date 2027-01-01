@@ -3,16 +3,20 @@
 use App\Http\Controllers\Admin\Payments\Settlements\SettlementAccountController;
 use App\Http\Controllers\Admin\Payments\Settlements\SettlementController;
 use App\Http\Controllers\Admin\Payments\Settlements\SettlementDifferenceController;
+use App\Http\Controllers\Admin\Payments\Settlements\SettlementReportController;
 use Illuminate\Support\Facades\Route;
 
 // Payments, the part "settlements". Loaded by its provider in app/Providers/Payments. Every address is a 404 while the shop does not keep settlements.
 Route::prefix('admin/payment-settlements')->as('admin.payment-settlements.')
     ->middleware(['admin', 'actch:admin_panel', 'module:payments_approve_settlements,payments_see_accounts,payments_export'])->group(function (): void {
         Route::get('/', [SettlementController::class, 'index'])->name('index');
+        Route::get('report', SettlementReportController::class)->name('report');
         Route::get('payments/{payment}', [SettlementController::class, 'show'])->whereNumber('payment')->name('show');
+        Route::post('payments/{payment}/claim', [SettlementDifferenceController::class, 'claim'])->whereNumber('payment')->name('claim');
 
         Route::get('differences', [SettlementDifferenceController::class, 'index'])->name('differences.index');
         Route::post('differences/{difference}/explain', [SettlementDifferenceController::class, 'explain'])->whereNumber('difference')->name('differences.explain');
+        Route::post('differences/{difference}/follow', [SettlementDifferenceController::class, 'follow'])->whereNumber('difference')->name('differences.follow');
         Route::post('differences/{difference}/agree', [SettlementDifferenceController::class, 'agree'])->whereNumber('difference')->name('differences.agree');
         Route::post('differences/{difference}/doubt', [SettlementDifferenceController::class, 'doubt'])->whereNumber('difference')->name('differences.doubt');
 

@@ -8,6 +8,8 @@ enum LineKind: string
     case Receipt = 'receipt';
     case Refund = 'refund';
     case Fee = 'fee';
+    /** What the shop carries of a customer's instalments. */
+    case InstalmentShare = 'instalment_share';
     case FeeTax = 'fee_tax';
     case RefundFee = 'refund_fee';
     case DisputeFee = 'dispute_fee';
@@ -29,7 +31,7 @@ enum LineKind: string
 
     public function isFee(): bool
     {
-        return in_array($this, [self::Fee, self::RefundFee, self::DisputeFee, self::TransferFee, self::ConversionFee], true);
+        return in_array($this, [self::Fee, self::InstalmentShare, self::RefundFee, self::DisputeFee, self::TransferFee, self::ConversionFee], true);
     }
 
     /** The payment itself, before anything was taken off. */

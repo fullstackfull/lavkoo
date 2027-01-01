@@ -709,7 +709,7 @@
             }
             if (app(\App\Services\Payments\Settlements\Panel\SettlementsInSight::class)->isOpen()) {
                 $v2ChannelGroups[] = ['name' => 'settlements_of_the_gateways', 'items' => [
-                    ['gateway-settlements', 'payments_of_the_gateways', 'admin.payment-settlements.index', ['admin/payment-settlements', 'admin/payment-settlements/payments*']],
+                    ['gateway-settlements', 'payments_of_the_gateways', 'admin.payment-settlements.index', ['admin/payment-settlements', 'admin/payment-settlements/payments*', 'admin/payment-settlements/report*']],
                     ['gateway-settlement-differences', 'what_does_not_agree', 'admin.payment-settlements.differences.index', 'admin/payment-settlements/differences*'],
                     ['gateway-settlement-accounts', 'accounts_and_their_rules', 'admin.payment-settlements.accounts.index', ['admin/payment-settlements/accounts*', 'admin/payment-settlements/rules*']],
                 ]];

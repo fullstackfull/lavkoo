@@ -60,6 +60,20 @@ class TheStatementsOfTheImportAreReadTest extends SettlementTestCase
         $this->assertSame(4, PaymentSettlementTie::query()->counted()->count());
     }
 
+    public function test_both_references_and_what_the_customer_was_shown_are_read_and_an_instalment_fee_is_a_share(): void
+    {
+        $source = $this->theImportWithTwoPayments();
+        $this->approved($source, "Statement Number,Date,Order Id,Transaction Id,Gross,Fee,Instalment Fee,Currency,Original Currency,Original Amount\n"
+            . "S-1,2026-12-05,A,ref-A,97,-3,-5,AED,SAR,100\nS-1,2026-12-05,B,not-told-before,119,-4,0,AED,KWD,10\n");
+        $this->lookAt($source);
+
+        $of = static fn (string $attempt) => PaymentSettlementItem::query()->where('attempt_key', $attempt)->sole()->ties()->counted();
+        $this->assertSame([['receipt', 'provider_reference'], ['fee', 'provider_reference'], ['instalment_share', 'provider_reference']], $of('A')->orderBy('id')->get()->map(static fn (PaymentSettlementTie $tie): array => [$tie->kind->value, $tie->tied_by])->all());
+        $this->assertSame('our_reference', $of('B')->first()->tied_by, 'A number of the provider nobody told us before is found by ours.');
+        $this->assertSame(['SAR', 100.0, 'KWD', 10.0], [$of('A')->where('kind', 'receipt')->value('original_currency'), (float) $of('A')->where('kind', 'receipt')->value('original_amount'),
+            $of('B')->where('kind', 'receipt')->value('original_currency'), (float) $of('B')->where('kind', 'receipt')->value('original_amount')]);
+    }
+
     public function test_a_payment_that_stands_in_two_statements_is_counted_once(): void
     {
         $source = $this->theImportWithTwoPayments();
