@@ -18,6 +18,7 @@ use App\Services\Fulfillment\Decision\Data\NotAllowed;
 use App\Services\Fulfillment\Decision\Data\Reason;
 use App\Services\Fulfillment\Decision\Data\WhoShips;
 use App\Services\Fulfillment\Decision\KeptDecisions;
+use App\Services\Fulfillment\Decision\Prices\KeptPrices;
 use App\Services\Fulfillment\Decision\Rules\OwnersRules;
 use App\Services\Fulfillment\Decision\WhoShipsByTheOwnersRules;
 use App\Services\Fulfillment\FulfillmentMoney;
@@ -38,6 +39,7 @@ final class WhoShipsAnOrder
         private readonly DecidesWhoShips $decides,
         private readonly WhoShipsByTheOwnersRules $rules,
         private readonly ParcelsOfAnOrder $parcels,
+        private readonly KeptPrices $prices,
         private readonly KeptDecisions $kept,
         private readonly StandingOfAccounts $standing,
         private readonly FulfillmentMoney $money,
@@ -72,10 +74,11 @@ final class WhoShipsAnOrder
             foreach ($parcels as $name => $parcel) {
                 $row = $before->get($name);
                 if ($row === null || !KeptDecisions::isBooked($row)) {
-                    $this->kept->keep((int) $order->id, $parcel, $this->decides->decide($parcel->asked));
+                    $this->keep((int) $order->id, $parcel, $this->decides->decide($parcel->asked));
                 }
             }
             $this->kept->forgetOthers((int) $order->id, array_keys($parcels));
+            $this->prices->forgetThoseWithoutADecision((int) $order->id);
 
             return $this->kept->ofOrder((int) $order->id);
         });
@@ -136,7 +139,7 @@ final class WhoShipsAnOrder
                 before: ['parcel' => $name, 'company' => $row?->decision['chosen']['account'] ?? null, 'by_hand' => $row?->choice !== null], after: ['parcel' => $name, 'company' => $choice?->account->key()],
             );
 
-            return $this->kept->keep($orderId, $parcel, $answer);
+            return $this->keep($orderId, $parcel, $answer);
         });
     }
 
@@ -151,7 +154,7 @@ final class WhoShipsAnOrder
         if (!$this->isAsked()) {
             return null;
         }
-        $units = $this->unitsOf($shipment, $provider);
+        $units = UnitsOfAShipment::of($shipment);
         $rows = $this->kept->ofOrder((int) $order->id, isLocked: true);
         $whole = null;
         foreach ($this->parcels->of($order, $rows) as $parcel) {
@@ -170,7 +173,7 @@ final class WhoShipsAnOrder
             choice: $this->parcels->choiceOf($rows->get($name)) ?? $whole->asked->choice,
         );
         $answer = $this->decides->decide($parcel->asked);
-        $row = $this->kept->keep((int) $order->id, $parcel, $answer, (int) $shipment->id);
+        $row = $this->keep((int) $order->id, $parcel, $answer, (int) $shipment->id);
         $account = StandingOfAccounts::named($config);
 
         return new LeaveToBook(decision: $row, hold: $this->holdOf($answer, $parcel, $account, $config, $isByAPerson), isGiven: $answer->isChosen());
@@ -181,13 +184,12 @@ final class WhoShipsAnOrder
         $this->kept->noteBooked($leave->decision);
     }
 
-    /** @return array<int, int> units by order line */
-    private function unitsOf(ProviderFulfillment $shipment, ProviderIdentity $provider): array
+    private function keep(int $orderId, ParcelOfGoods $parcel, WhoShips $answer, ?int $fulfillmentId = null): WhoShipsDecision
     {
-        $ownGoods = config("fulfillment.providers.{$provider->code()}.units_of_own_goods");
-        $units = $ownGoods === null ? $shipment->loadMissing('items')->items : app($ownGoods)->of($shipment);
+        $row = $this->kept->keep($orderId, $parcel, $answer, $fulfillmentId);
+        $this->prices->keep(decision: $row, parcel: $parcel->asked, chosen: $answer->chosen);
 
-        return $units->groupBy('order_detail_id')->map(static fn (Collection $ofOneLine): int => (int) $ofOneLine->sum('quantity'))->all();
+        return $row;
     }
 
     /** A shipment of the whole parcel is the parcel; one that took a part of it, or stands beside another one, is a parcel of its own. */

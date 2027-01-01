@@ -14,6 +14,7 @@ The part RUNNING of [PROGRAM.md](PROGRAM.md): what happens to goods and money af
 | Goods from abroad: a parcel of their own, never cash | built, tested |
 | Goods nobody cleared for a road wait; a clearance is written on the Places page with what proves it | built, tested, page built |
 | Pickup and its change, return, exchange: each asked once, or written down with the number the company gave | simulated, page built |
+| Who goes for a return or an exchange is asked of the owner's rules before the company is, for the shared book and for OTO | built, tested |
 | What came back is looked at by a person; only sealed units go on sale again | built, page built |
 | Each unit counted once, a second image of a shelf never added, an old count stops the sale by a rule | built, page built |
 | The stock a warehouse sets, and the item of a channel's order, are read from the list of the account that supplies the product | built, tested |
@@ -27,15 +28,15 @@ The part RUNNING of [PROGRAM.md](PROGRAM.md): what happens to goods and money af
 ## Half done
 
 - **Decided parcels of OTO, Bosta and Flextock.** The decision is kept and the booking asks it, but the parcel itself is made by a person at the page of that company. Each wants facts that no order holds (a place of theirs, a box, a service), and none is guessed. Companies on the shared book, Aramex and Mylerz among them, get their shipment by themselves; Aramex without a size where its agreement does not ask for one.
+- **A return given to another company** than the one that brought the parcel waits and says so. That company never heard of the parcel, and no connector here takes goods it did not bring.
 - **Which batch to take first** is shown to who packs, where batches are written down. Nothing reserves a batch.
 - **A closed road in the basket.** `ShippingEligibility` says it while border trade, coverage or the owner's rules are on. With all three off the basket lets the order through, and it is held before booking.
 
 ## Next
 
 1. Bosta and then Flextock to the shared book of parcels. See below.
-2. The rules of returns and exchanges (`WhoBringsItBack`) before a step is asked.
-3. Storage without a parcel: a choice for each account on its page, beginning with "not decided".
-4. Calls to real companies: they wait for an account and an approval. None was made.
+2. Storage without a parcel: a choice for each account on its page, beginning with "not decided".
+3. Calls to real companies: they wait for an account and an approval. None was made.
 
 ## Switches
 

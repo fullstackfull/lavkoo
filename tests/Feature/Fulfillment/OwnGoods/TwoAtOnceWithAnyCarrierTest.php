@@ -20,7 +20,7 @@ class TwoAtOnceWithAnyCarrierTest extends OwnGoodsTestCase
         $this->needsARealServer();
         $order = $this->orderOf([1 => [2, 80.0]]);
         $through = $this->planOf($order, $this->accountThatSends());
-        $direct = $this->directPlan($order, $this->carrierAccount());
+        $direct = $this->directPlan($order, $this->runningAccount());
 
         $made = $this->atOnce(static fn (): bool => (getmypid() % 2 === 0 ? app(OtoParcels::class)->make($through) : app(ParcelsOfOwnGoods::class)->make($direct))->exists);
 
@@ -31,7 +31,7 @@ class TwoAtOnceWithAnyCarrierTest extends OwnGoodsTestCase
     public function test_a_parcel_released_by_several_queues_is_booked_once(): void
     {
         $this->needsARealServer();
-        $shipment = $this->direct($this->orderOf([1 => [1, 40.0]]), $this->carrierAccount());
+        $shipment = $this->direct($this->orderOf([1 => [1, 40.0]]), $this->runningAccount());
 
         $sent = $this->atOnce(function () use ($shipment): bool {
             app(ProviderOrderDispatcher::class)->dispatch(fulfillmentId: $shipment->id, manual: true);

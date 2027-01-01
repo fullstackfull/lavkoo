@@ -50,7 +50,7 @@ final class DraftOfAnOrder
             warehouseId: $number($said, 'warehouse_id'), heldBy: AccountOfACompany::ofKey((string) $word($said, 'held_by')), suppliedByHolder: (bool) ($said['supplied_by_holder'] ?? false),
             currency: $country($said, 'currency'), speed: $word($said, 'speed'), deliveryPolicy: $word($said, 'delivery_policy'), isMixed: isset($said['is_mixed']) ? (bool) $said['is_mixed'] : null,
             at: $at === null ? null : Carbon::parse($at, $clock), clock: $clock, choice: $choice === null ? null : new ManualChoice($choice, $word($said, 'choice_service')),
-            customerPays: $word($said, 'customer_pays'),
+            customerPays: $word($said, 'customer_pays'), broughtBy: AccountOfACompany::ofKey((string) $word($said, 'brought_by')), broughtByService: $word($said, 'brought_by_service'),
         );
     }
 }

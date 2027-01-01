@@ -15,10 +15,12 @@ use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 use App\Services\Fulfillment\Decision\Data\CarrierService;
+use App\Services\Fulfillment\Decision\Data\KeptPrice;
 use App\Services\Fulfillment\Decision\Data\NotAllowed;
 use App\Services\Fulfillment\Decision\KeptDecisions;
 use App\Services\Fulfillment\Decision\Parcels\WhoShipsABasket;
 use App\Services\Fulfillment\Decision\Parcels\WhoShipsAnOrder;
+use App\Services\Fulfillment\Decision\Prices\KeptPrices;
 use App\Services\Fulfillment\FulfillmentRouter;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
 use App\Services\Fulfillment\Support\RowsOfAnAccount;
@@ -38,6 +40,8 @@ class TheSameAnswerFromBasketToQueueTest extends FulfillmentTestCase
     use AsksWhoShips;
     use OpensCarrierAccounts;
 
+    private SimulatedConnector $bosta;
+
     private AccountOfACompany $one;
 
     private AccountOfACompany $two;
@@ -51,7 +55,7 @@ class TheSameAnswerFromBasketToQueueTest extends FulfillmentTestCase
         (require database_path('migrations/2026_12_29_100000_create_audit_logs_and_name_the_market_each_line_concerns.php'))->up();
         $this->warehouseTables();
         config(['address_coverage.carriers.bosta.needs' => 'country', 'address_coverage.carriers.mylerz.needs' => 'country']);
-        SimulatedConnector::as('bosta', country: 'SA');
+        $this->bosta = SimulatedConnector::as('bosta', country: 'SA');
         SimulatedConnector::as('mylerz', country: 'SA');
         $this->one = $this->carrierAccount('bosta', 'First', branch: 'SA');
         $this->two = $this->carrierAccount('mylerz', 'Second', branch: 'SA');
@@ -90,6 +94,23 @@ class TheSameAnswerFromBasketToQueueTest extends FulfillmentTestCase
 
         $this->assertSame(SubmissionResult::ACCEPTED, app(ProviderOrderDispatcher::class)->dispatch($shipment->id));
         $this->assertSame(WhoShipsOutcome::AsBefore, app(KeptDecisions::class)->ofShipment($shipment->id)->outcome);
+    }
+
+    public function test_what_the_customer_pays_and_what_it_costs_are_kept_with_the_order_and_not_in_its_decision(): void
+    {
+        (require database_path('migrations/2027_09_10_140000_keep_what_a_decided_parcel_costs.php'))->up();
+        $this->warehouse(1, holds: [1 => 9]);
+        $this->makeProduct(1);
+        $this->makeOrder(100);
+        $this->addLine(100, 1, 1, 35);
+        DB::table('orders')->where('id', 100)->update(['shipping_cost' => 20]);
+        $this->bosta->prices[$this->one->key()] = new KeptPrice(amount: '12.50', currency: 'SAR');
+        $this->rules([$this->gives('All', [$this->one])]);
+
+        $kept = app(WhoShipsAnOrder::class)->ask(100);
+        $money = app(KeptPrices::class)->ofOrder(100)->first();
+        $this->assertEquals([20, '12.50', []], [$money->customerPays, $money->tariff->amount, $money->real]);
+        $this->assertStringNotContainsString('12.50', $kept->toJson());
     }
 
     public function test_a_basket_is_split_by_the_place_the_goods_lie_in_and_its_order_is_split_the_same(): void

@@ -70,7 +70,62 @@ Feature switch `who_ships_status`, off. While it is off nobody is asked, nothing
 | The parcels of an order and who ships them | `KeptDecisions::ofOrder(orderId)`; `WhoShipsAnOrder::ask(orderId)` decides again what is not booked |
 | Give one parcel by hand; leave it to the rules again | `WhoShipsAnOrder::choose(orderId, parcel, account, service, by, role)`, `leaveToTheRules(orderId, parcel)` |
 
-Facts nobody can tell yet, so that a rule that asks for one leaves the parcel undecided: branch, shop of an influencer, speed, policy of delivery, service area, size, special kind of goods. Groups of customers do not exist on the platform and count as none. Show this beside the condition.
+
+### Returns and exchanges
+
+Rules carry a job: `deliver`, `bring_back` or `exchange`. A rule for returns says nothing of deliveries. Where none speaks, goods go back with the account that brought them; where it may not take them, the return waits and says why. The sentence for the page: `RuleInWords::ofReturnsWithoutARule()`.
+
+| What | Where |
+|---|---|
+| Who brings it back; kept once for each `reference` | `WhoBringsItBack::ask(shipment, job, reference, units, ?broughtByService, isByAPerson)` → `WayBack`, or null while the rules are off |
+| Give one return by hand | `WhoBringsItBack::choose(shipment, job, reference, ManualChoice, units)`; `NotAllowed` with reasons |
+| The company is about to be asked: nothing changes from here on | `WhoBringsItBack::noteAsked(way)`, in the transaction that writes the ask down |
+
+`WayBack::mayBeAsked()` says whether to go on and `waitsFor` why not. `isByWhoBroughtIt` false means another company: it never heard of the parcel, so a step of the old parcel is not the way to ask it. Kept in `who_ships_returns`, apart from the parcels that go out, because every row among those becomes a shipment.
+
+### Where the facts of a rule come from
+
+`Decision/Parcels/FactsTheShopHolds` reads what other parts wrote down. What nobody wrote is "not known", never "none".
+
+| Fact | Read from |
+|---|---|
+| Longest side | `packing_units` of the product that hold one piece; the sides of a carton are not those of a piece |
+| Kind of goods | `oto_goods_kinds`, by category; not known while that list is empty |
+| Area | the active `shipping_zones` the address lies in, by number |
+| Influencer | the public profile whose link or coupon brought the order (`profile_order_credits`), or brings the basket; the last one where two share it |
+| Group of customers | the keys of the customer segments (`SegmentResolver`) |
+| Branch, speed, policy of delivery | recorded nowhere: `RuleFact::isRecorded()` is false, the page says `the_shop_does_not_record_this_yet`, and saving a rule with one is refused |
+
+A company of the shared book of parcels is left out for goods that wait for a clearance (`TransportClearance`), so they are not promised first and held later. The order is asked when it is placed after its credit was written.
+
+### The warehouse of a basket
+
+Where several warehouses could send the same goods, `Decision/Warehouses/ChoiceOfAWarehouse` holds the owner's choice for each market: `of(market)`, `write(market, WarehouseChoice, order)`. A market nobody chose for stays "not decided", and the warehouse unknown.
+
+| Choice | Takes | Takes none where |
+|---|---|---|
+| nearest | the shortest distance between the town of the warehouse and the smallest place of the address that has a point | a place is not known, or two are as near to the kilometre |
+| holds all | the only one that holds all a seller's goods of that market in the basket | none does, or several do |
+| in order | the first of the owner's list that holds enough | the list names none that does |
+
+Only warehouses with all that is ordered of a product are asked. Why one was taken, or none, is `PlaceOfGoods::$why` (a `Reason`), on `ParcelOfGoods::$place` for a basket and in `goods.place.why` of a kept decision. An order keeps the warehouse it was given.
+
+### Three prices, never one
+
+| | Where it comes from | Where it is read |
+|---|---|---|
+| What the customer pays | The shop's ways of delivery, zones and route rates, as before. Nothing here changes it | `ParcelAsked::$customerPays`; null for one of several parcels of an order, for the delivery was sold once |
+| What the contract says | The contract of the company in the costs of the shop (`operational_cost_contracts`), or an offer a connector keeps (`TellsPricesKeptHere`), which goes first | `WhoMayCarry::lookUpPrice()` → `PriceLookedUp` (a price, or why there is none) |
+| What was billed | The settled entries of the same ledger. An estimate does not count | `KeptPrices::ofOrder(orderId)` → `MoneyOfAParcel::$real` by currency |
+
+One calculator works out both the estimate of a shipment and the price before a booking (`ServiceCostCalculator`). A contract now also says, each empty until written: `volume_divisor` (the greater of weight and size is charged), `weight_step_kg`, `money_step`, `tax_percent`, `delivery_days`. Remote areas are rules by town, additions, packing, cash and return are parts of a contract as they were. A contract for one account has the code `company.number` (`bosta.1003`) and goes before the one of the company.
+
+- `KeptPrice`: amount without tax, tax beside it (null = the contract does not say), parts, rounding, charged grams, days, last day, version of the contract, and `preparing` where another company prepares the goods. Goods one company prepares and carries are priced once.
+- A weight, size, town or figure that is missing leaves the whole price unknown, with the reason. Cheapest then leaves the parcel undecided.
+- The size of a parcel is that of its pieces beside each other; a box is larger, and nobody measures it.
+- With a `volume_divisor` the estimate of a shipment that is already booked reads "weight unknown": shipments do not carry sizes yet.
+- `who_ships_prices` keeps customer's price and contract beside the decision until it is booked, then for good. Show it to staff who may see costs, never to a seller or a customer.
+- A basket that leaves in several parcels still has one price for its delivery; how it is shared among them is the owner's to say.
 
 ### How it is decided
 
@@ -99,9 +154,11 @@ Making and splitting shipments is not done here. Goods whose parcel was given to
 ## Done
 
 - Accounts, roles, roads, modes and contracts; rules with versions; trying; manual choice; basket, checkout, app, order and queue.
+- Returns and exchanges; the facts of a rule from the shop's own data; the warehouse of a basket; the three prices.
 
 ## Next
 
+- Returns: RUNNING asks `WhoBringsItBack` before it books one; the price of a return is not kept yet.
 - RUNNING makes the shipments out of the kept decisions (`ShipmentsOfTheDecisions` on `claude/log-running`, not merged yet). Where a company moves to the shared book of parcels, its entry names `UnitsOfAnOrder` as `units_of_own_goods`. PAGES draws the pages.
 
 **First step for whoever goes on:** `Decision/Parcels/WhoShipsAnOrder.php`.
@@ -120,3 +177,5 @@ Left red on purpose; whoever keeps the lists decides.
 - `tests/Fixtures/storefront-key-stored-readings.php`, under the shop: `Parcels/GoodsLine.php` `market` 1. Readers of the country: `Parcels/ParcelsOfGoods.php`.
 - `EveryPersonalColumnOfACopyIsAnsweredForTest`: `who_ships_versions.note` is what the owner says about a version and nobody's data.
 - `EveryColumnAddedToOurOwnTablesRollsBackTest`: `2027_09_10_110000_keep_who_ships_for_whom.php` and `2027_09_10_120000_keep_the_decision_with_the_parcel.php`. Both go back by dropping the table they made.
+- `docs/gcc/table-ownership.json`: `who_ships_returns` → Fulfillment. `EveryColumnAddedToOurOwnTablesRollsBackTest`: `2027_09_10_130000_keep_who_brings_goods_back.php`, which goes back by dropping its table.
+- `docs/gcc/table-ownership.json`: `who_ships_prices` → Fulfillment. `EveryColumnAddedToOurOwnTablesRollsBackTest`: `2027_09_10_140000_keep_what_a_decided_parcel_costs.php`, which goes back by dropping its table.

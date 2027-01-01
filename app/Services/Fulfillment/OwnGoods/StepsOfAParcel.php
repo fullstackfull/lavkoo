@@ -3,12 +3,15 @@
 namespace App\Services\Fulfillment\OwnGoods;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Enums\Fulfillment\ParcelJob;
 use App\Enums\Fulfillment\StateOfAnAsk;
 use App\Enums\Fulfillment\StepOfAParcel;
+use App\Models\CarrierParcel;
 use App\Models\CarrierParcelStep;
 use App\Models\ProviderFulfillment;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\Contracts\TakesStepsOfAParcel;
+use App\Services\Fulfillment\Decision\Returns\WayBack;
 use App\Services\Fulfillment\Depots\CarrierDesks;
 use App\Services\Fulfillment\Depots\DeskAnswer;
 use App\Services\Fulfillment\Depots\NotDone;
@@ -38,6 +41,7 @@ class StepsOfAParcel
         private readonly ShipmentAccounts $accounts,
         private readonly UnitsOfAnOrder $units,
         private readonly GoodsComingBack $back,
+        private readonly WhoGoesForIt $whoGoes,
         private readonly AuditLogger $audit,
     ) {
     }
@@ -54,7 +58,8 @@ class StepsOfAParcel
         if (!$adapter instanceof TakesStepsOfAParcel || !in_array($kind, $adapter->stepsItTakes(), true)) {
             throw new NotDone(translate('this_company_takes_this_step_on_its_own_page'));
         }
-        [$step, $isNew] = $this->write($parcel, $kind, $form, $units, StateOfAnAsk::Unknown, ['wanted_on' => $wantedOn, 'note' => $note, 'asked_by' => $by]);
+        $way = $this->wayBack($parcel, $kind, $form, $units, $by);
+        [$step, $isNew] = $this->write($parcel, $kind, $form, $units, StateOfAnAsk::Unknown, ['wanted_on' => $wantedOn, 'note' => $note, 'asked_by' => $by], $way);
         if (!$isNew) {
             return $step;
         }
@@ -160,7 +165,7 @@ class StepsOfAParcel
      * @param array<string, mixed> $more
      * @return array{CarrierParcelStep, bool} the step, and whether it was written now
      */
-    private function write(ProviderFulfillment $parcel, StepOfAParcel $kind, string $form, array $units, StateOfAnAsk $state, array $more): array
+    private function write(ProviderFulfillment $parcel, StepOfAParcel $kind, string $form, array $units, StateOfAnAsk $state, array $more, ?WayBack $way = null): array
     {
         if ($kind->isTold()) {
             throw new NotDone(translate('the_company_tells_this_and_nobody_asks_for_it'));
@@ -169,7 +174,7 @@ class StepsOfAParcel
         $reference = self::referenceOf($parcel, $kind, $form);
 
         try {
-            return DB::transaction(function () use ($parcel, $kind, $units, $state, $more, $reference): array {
+            return DB::transaction(function () use ($parcel, $kind, $units, $state, $more, $reference, $way): array {
                 $parcel = ProviderFulfillment::whereKey($parcel->id)->lockForUpdate()->firstOrFail();
                 $known = CarrierParcelStep::where('reference', $reference)->first();
                 if ($known !== null) {
@@ -181,11 +186,28 @@ class StepsOfAParcel
                     'state' => $state, 'units' => $kind->bringsGoodsBack() ? $this->unitsOf($parcel, $units) : null,
                 ]);
 
+                $this->whoGoes->noteAsked($way);
+
                 return [$step, true];
             });
         } catch (UniqueConstraintViolationException) {
             throw new NotDone(translate('the_same_was_asked_and_its_answer_is_not_known_yet'));
         }
+    }
+
+    /** @throws NotDone where the owner's rules give these goods to another company, or to nobody yet */
+    private function wayBack(ProviderFulfillment $parcel, StepOfAParcel $kind, string $form, array $units, ?int $by): ?WayBack
+    {
+        if (!$kind->bringsGoodsBack() || CarrierParcelStep::where('reference', self::referenceOf($parcel, $kind, $form))->exists()) {
+            return null;
+        }
+        $this->mustBePossible($parcel, $kind);
+        $before = CarrierParcelStep::where('provider_fulfillment_id', $parcel->id)->whereIn('kind', [StepOfAParcel::BringBack->value, StepOfAParcel::Exchange->value])->count();
+
+        return $this->whoGoes->mustBeWhoBroughtIt(
+            shipment: $parcel, job: ParcelJob::from($kind->value), nth: $before + 1, units: $this->unitsOf($parcel, $units),
+            service: CarrierParcel::where('provider_fulfillment_id', $parcel->id)->value('service'), isByAPerson: $by !== null,
+        );
     }
 
     private function mustBePossible(ProviderFulfillment $parcel, StepOfAParcel $kind): void

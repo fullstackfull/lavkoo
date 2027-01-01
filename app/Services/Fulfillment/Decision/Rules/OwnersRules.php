@@ -66,6 +66,7 @@ class OwnersRules
     public function save(array $rules, int $basedOn, ?int $by, ?string $note = null): VersionOfTheRules
     {
         $read = array_map(OwnersRule::fromArray(...), array_values($rules));
+        $this->mustAskForWhatIsRecorded($read);
         $this->mustNameWhatIsThere($read);
 
         return $this->write(rules: $read, basedOn: $basedOn, by: $by, note: $note);
@@ -110,6 +111,22 @@ class OwnersRules
             });
         } catch (UniqueConstraintViolationException) {
             throw self::savedMeanwhile();
+        }
+    }
+
+    /** @param list<OwnersRule> $rules */
+    private function mustAskForWhatIsRecorded(array $rules): void
+    {
+        $wrong = [];
+        foreach ($rules as $rule) {
+            foreach ($rule->conditions as $condition) {
+                if (!$condition->fact->isRecorded()) {
+                    $wrong[] = new Reason(key: 'a_rule_asks_for_what_the_shop_does_not_record', with: ['rule' => $rule->title, 'fact' => translate($condition->fact->labelKey())], repairKey: 'correct_the_rule');
+                }
+            }
+        }
+        if ($wrong !== []) {
+            throw new NotAllowed($wrong);
         }
     }
 

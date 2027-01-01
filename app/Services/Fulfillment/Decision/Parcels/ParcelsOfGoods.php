@@ -21,12 +21,11 @@ use Illuminate\Support\Facades\DB;
  * Splits the goods of a basket or an order into the parcels they leave in: one for each place they lie in. The basket and the order it becomes are split by the
  * same hand, so what was promised before the payment is what is decided after it.
  *
- * Nobody here knows yet the branch, the influencer's shop, the speed, the policy of delivery, the service area, the size and the special kind of goods. They
- * stay unknown: a rule that asks for one of them leaves the parcel undecided and says so.
+ * The branch, the speed and the policy of delivery are written down nowhere in the shop, so no rule may ask for them (`RuleFact::isRecorded()`).
  */
 final class ParcelsOfGoods
 {
-    public function __construct(private readonly WhereGoodsLie $where, private readonly ProviderCurrency $currency)
+    public function __construct(private readonly WhereGoodsLie $where, private readonly ProviderCurrency $currency, private readonly FactsTheShopHolds $facts)
     {
     }
 
@@ -38,8 +37,9 @@ final class ParcelsOfGoods
      */
     public function split(Collection $lines, DestinationAsked $to, array $sales, array $places = []): array
     {
+        $lines = $this->facts->toldOf($lines);
         $open = $lines->filter(static fn (GoodsLine $line): bool => !isset($places[$line->id]));
-        $places += $open->isEmpty() ? [] : $this->where->of($open);
+        $places += $open->isEmpty() ? [] : $this->where->of($open, $to);
 
         $rates = $this->currency->forOneReading();
         $parcels = [];
@@ -71,7 +71,8 @@ final class ParcelsOfGoods
             job: ParcelJob::Deliver,
             seller: new SellerAsked(
                 market: $shop === null ? null : StorefrontCountry::of($shop), legalEntityId: $companies->count() === 1 ? $companies->first() : null, channel: $sale->channel,
-                sellerId: $first->sellerId, supplier: $place->isSuppliedByHolder ? $place->heldBy->provider : '', customerId: $sale->customerId, customerGroups: [],
+                sellerId: $first->sellerId, supplier: $place->isSuppliedByHolder ? $place->heldBy->provider : '', customerId: $sale->customerId, customerGroups: $this->facts->groupsOf($sale->customerId),
+                influencerShopId: $sale->influencerShopId,
             ),
             from: $place->from,
             to: $to,
@@ -93,6 +94,7 @@ final class ParcelsOfGoods
             country: DestinationCountryCode::of(data_get($address, 'country') ?? $country), governorateId: $number('region_id'), cityId: $place->cityId,
             centreId: $levels[PlaceLevel::Second->value] ?? null, districtId: $levels[PlaceLevel::District->value] ?? null, villageId: $levels[PlaceLevel::Locality->value] ?? null,
             postcode: trim((string) data_get($address, 'zip')) ?: null,
+            areas: app(FactsTheShopHolds::class)->areasOf(data_get($address, 'country') ?? $country, data_get($address, 'state')),
         );
     }
 

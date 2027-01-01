@@ -35,19 +35,25 @@ final readonly class RuleInWords
     /** @return list<string> one sentence for each thing the rule says */
     public function of(OwnersRule $rule): array
     {
-        $jobs = implode(', ', array_map(static fn ($job): string => translate($job->labelKey()), $rule->jobs));
+        $jobs = self::listed(array_map(static fn ($job): string => translate($job->labelKey()), $rule->jobs));
         $conditions = $rule->conditions === []
             ? self::say('the_rule_speaks_of_every_parcel', ['jobs' => $jobs])
-            : self::say('the_rule_speaks_of_parcels_where', ['jobs' => $jobs, 'conditions' => implode(' · ', array_map($this->condition(...), $rule->conditions))]);
+            : self::say('the_rule_speaks_of_parcels_where', ['jobs' => $jobs, 'conditions' => self::listed(array_map($this->condition(...), $rule->conditions))]);
 
         return [$conditions, ...($rule->kind === RuleKind::Ban ? $this->ban($rule) : $this->companies($rule))];
+    }
+
+    /** What holds for returns and exchanges no rule speaks of, to be shown beside the rules. */
+    public static function ofReturnsWithoutARule(): string
+    {
+        return translate('without_a_rule_goods_go_back_with_whoever_brought_them');
     }
 
     /** @return list<string> */
     private function ban(OwnersRule $rule): array
     {
         return array_values(array_filter([
-            $rule->banned === [] ? translate('no_company_may_carry_them') : self::say('these_companies_may_not_carry_them', ['companies' => implode(', ', array_map($this->nameOf(...), $rule->banned))]),
+            $rule->banned === [] ? translate('no_company_may_carry_them') : self::say('these_companies_may_not_carry_them', ['companies' => self::listed(array_map($this->nameOf(...), $rule->banned))]),
             $rule->exceptedBy === [] ? translate('nobody_may_pass_this_ban') : translate('roles_you_named_may_pass_this_ban_for_one_parcel'),
         ]));
     }
@@ -81,8 +87,8 @@ final readonly class RuleInWords
                 default => self::say('the_fact_lies_between', ['fact' => $fact, 'min' => $figure($condition->min), 'max' => $figure($condition->max)]),
             };
         }
-        $in = implode(', ', $this->names($condition->fact, $condition->in));
-        $notIn = implode(', ', $this->names($condition->fact, $condition->notIn));
+        $in = self::listed($this->names($condition->fact, $condition->in));
+        $notIn = self::listed($this->names($condition->fact, $condition->notIn));
 
         return match (true) {
             $notIn === '' => self::say('the_fact_is_one_of', ['fact' => $fact, 'choices' => $in]),
@@ -109,7 +115,7 @@ final readonly class RuleInWords
             RuleFact::IsAbroad, RuleFact::IsMixed => translate($value === '1' ? 'yes' : 'no'),
             RuleFact::Payment => translate(HowItIsPaid::tryFrom($value)?->labelKey() ?? $value),
             RuleFact::Weekday => dateForItsReaders(date: now()->isoWeekday((int) $value), format: 'l'),
-            RuleFact::FromCountry, RuleFact::ToCountry => AddressCountry::readable(array_column(GlobalConstant::COUNTRIES, 'name', 'code')[$value] ?? $value),
+            RuleFact::Market, RuleFact::FromCountry, RuleFact::ToCountry, RuleFact::SuppliedFrom => AddressCountry::readable(array_column(GlobalConstant::COUNTRIES, 'name', 'code')[$value] ?? $value),
             default => $value,
         }), $values);
     }
@@ -123,7 +129,7 @@ final readonly class RuleInWords
         $standing = $this->standing->of($account);
         $label = $standing->describes?->service($service)?->labelKey;
 
-        return $standing->name() . ($standing->row?->environment === CarrierEnvironment::Test ? ' — ' . translate('trial_account') : '') . ($label === null ? '' : ' — ' . translate($label));
+        return $standing->name() . ($standing->row?->environment === CarrierEnvironment::Test ? translate('list_comma') . translate('trial_account') : '') . ($label === null ? '' : translate('list_comma') . translate($label));
     }
 
     private static function figure(Condition $condition, float $value): string
@@ -134,6 +140,12 @@ final readonly class RuleInWords
             RuleFact::LongestSide => self::say('so_many_millimetres', ['number' => (int) $value]),
             default => trim(round($value, 3) . ' ' . $condition->currency),
         };
+    }
+
+    /** @param list<string> $words */
+    private static function listed(array $words): string
+    {
+        return implode(translate('list_comma'), $words);
     }
 
     /** @param array<string, string|int|float> $with */

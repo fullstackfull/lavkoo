@@ -9,6 +9,8 @@ use App\Services\Fulfillment\AccountThatSupplies;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Decision\Accounts\StandingOfAccounts;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
+use App\Services\Fulfillment\Decision\Data\DestinationAsked;
+use App\Services\Fulfillment\Decision\Warehouses\WarehouseThatSends;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderRegistry;
 use App\Services\Fulfillment\ProviderStorefrontCountry;
@@ -21,7 +23,8 @@ use Illuminate\Support\Facades\DB;
  * The places the goods of some lines leave from, in a fixed number of questions whatever their number.
  *
  * A product a company holds lies with that company. Any other lies in a warehouse of its seller: the only one that has enough of it, or the only one there is.
- * Where several could send it the warehouse is not known, and only their country is, if it is the same: nobody is taken for being the first or the default.
+ * Where several could send it the owner's choice for the market takes one (`WarehouseThatSends`). Without a choice the warehouse is not known, and only their
+ * country is, if it is the same: nobody is taken for being the first or the default.
  * The country a product is sold in never answers for the place it lies in.
  */
 final class WhereGoodsLie
@@ -34,6 +37,7 @@ final class WhereGoodsLie
         private readonly StandingOfAccounts $standing,
         private readonly AccountThatSupplies $supplier,
         private readonly TablesOfTheShop $tables,
+        private readonly WarehouseThatSends $sends,
     ) {
     }
 
@@ -41,11 +45,11 @@ final class WhereGoodsLie
      * @param Collection<int, GoodsLine> $lines
      * @return array<int, PlaceOfGoods> by the number of the line
      */
-    public function of(Collection $lines): array
+    public function of(Collection $lines, DestinationAsked $to): array
     {
         [$held, $own] = $lines->partition(fn (GoodsLine $line): bool => $this->holderOf($line) !== null);
 
-        return $this->withACompany($held) + $this->inAWarehouse($own);
+        return $this->withACompany($held) + $this->inAWarehouse($own, $to);
     }
 
     private function holderOf(GoodsLine $line): ?ProviderIdentity
@@ -84,7 +88,7 @@ final class WhereGoodsLie
     }
 
     /** @param Collection<int, GoodsLine> $lines @return array<int, PlaceOfGoods> */
-    private function inAWarehouse(Collection $lines): array
+    private function inAWarehouse(Collection $lines, DestinationAsked $to): array
     {
         if ($lines->isEmpty()) {
             return [];
@@ -97,18 +101,26 @@ final class WhereGoodsLie
             ->whereIn('warehouse_id', $warehouses->pluck('id'))->whereIn('product_id', $lines->map->productId()->unique())->where('quantity', '>', 0)->get(['warehouse_id', 'product_id', 'quantity']);
         $stores = $this->storesOfCompanies($warehouses);
 
-        $places = [];
+        $could = [];
+        $counted = [];
         foreach ($lines as $line) {
             $ofTheSeller = $warehouses->filter(static fn (object $one): bool => (int) $one->seller_id === $line->sellerId);
             $holding = $stock->where('product_id', $line->productId());
             $enough = $holding->filter(static fn (object $one): bool => (int) $one->quantity >= $line->quantity);
-            $could = $holding->isEmpty() ? $ofTheSeller : $ofTheSeller->whereIn('id', ($enough->isEmpty() ? $holding : $enough)->pluck('warehouse_id'));
-            $countries = $could->map(static fn (object $one): ?string => DestinationCountryCode::of($one->country_code ?? null))->unique();
-            $warehouseId = $could->count() === 1 ? (int) $could->first()->id : null;
+            $could[$line->id] = $holding->isEmpty() ? $ofTheSeller : $ofTheSeller->whereIn('id', ($enough->isEmpty() ? $holding : $enough)->pluck('warehouse_id'));
+            $counted[$line->id] = $holding->pluck('quantity', 'warehouse_id')->map(intval(...))->all();
+        }
+        $taken = $this->sends->of($lines, $could, $counted, $to);
+
+        $places = [];
+        foreach ($lines as $line) {
+            $one = $could[$line->id]->count() === 1 ? $could[$line->id]->first() : ($taken[$line->id]['warehouse'] ?? null);
+            $countries = ($one === null ? $could[$line->id] : collect([$one]))->map(static fn (object $of): ?string => DestinationCountryCode::of($of->country_code ?? null))->unique();
             $places[$line->id] = new PlaceOfGoods(
                 from: $countries->count() === 1 ? $countries->first() : null,
-                warehouseId: $warehouseId,
-                heldBy: $warehouseId === null ? null : ($stores[$warehouseId] ?? null),
+                warehouseId: $one === null ? null : (int) $one->id,
+                heldBy: $one === null ? null : ($stores[(int) $one->id] ?? null),
+                why: $taken[$line->id]['why'] ?? null,
             );
         }
 
