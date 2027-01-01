@@ -20,6 +20,8 @@ use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\RulesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
@@ -223,6 +225,22 @@ final class StaffIntegrationRoutes
             'show' => ['shipping_account'],
             'write' => ['shipping_account'],
             'choose' => ['shipping_account'],
+        ],
+        // One set of rules for every market of the shop, so they are nobody's who is restricted to some.
+        RulesController::class => [
+            'index' => ['unavailable'],
+            'edit' => ['unavailable'],
+            'read' => ['unavailable'],
+            'put' => ['unavailable'],
+            'takeOut' => ['unavailable'],
+            'throwAway' => ['unavailable'],
+            'effect' => ['unavailable'],
+            'putIntoForce' => ['unavailable'],
+            'goBack' => ['unavailable'],
+            'choices' => ['unavailable'],
+        ],
+        TryAnOrderController::class => [
+            'show' => ['unavailable'],
         ],
         // OTO. An account of it can serve several countries and companies at once, so its settings are nobody's who is restricted to some; a parcel is of
         // one order, like every other shipment.

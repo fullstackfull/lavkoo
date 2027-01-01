@@ -19,6 +19,8 @@ use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\RulesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\WorkController;
 use App\Http\Middleware\EnsureFulfillmentMigrated;
 use App\Http\Middleware\EnsureLogisticsRight;
@@ -85,6 +87,20 @@ Route::group([
         $switches = [$accounts, 'admin_step_up', 'second_approver:integration_switch'];
         Route::get('/', [CompaniesController::class, 'index'])->name('index');
         Route::post('/', [CompaniesController::class, 'store'])->middleware([$accounts, 'admin_step_up', 'second_approver:credential_change'])->name('store');
+        // The rules are written into a draft. Only putting it into force, or going back to an older version, changes who ships anything.
+        $writes = EnsureLogisticsRight::for(LogisticsRight::WritePolicy);
+        $puts = [EnsureLogisticsRight::for(LogisticsRight::ApprovePolicy), 'admin_step_up', 'second_approver:integration_switch'];
+        Route::get('rules', [RulesController::class, 'index'])->name('rules');
+        Route::get('rules/effect', [RulesController::class, 'effect'])->name('rules.effect');
+        Route::get('rules/choices', [RulesController::class, 'choices'])->name('rules.choices');
+        Route::post('rules/force', [RulesController::class, 'putIntoForce'])->middleware($puts)->name('rules.force');
+        Route::post('rules/back/{version}', [RulesController::class, 'goBack'])->whereNumber('version')->middleware($puts)->name('rules.back');
+        Route::post('rules/throw-away', [RulesController::class, 'throwAway'])->middleware($writes)->name('rules.throw-away');
+        Route::get('rules/{rule}', [RulesController::class, 'edit'])->where('rule', '-?[0-9]+')->name('rules.edit');
+        Route::post('rules/{rule}/read', [RulesController::class, 'read'])->where('rule', '-?[0-9]+')->middleware($writes)->name('rules.read');
+        Route::post('rules/{rule}', [RulesController::class, 'put'])->where('rule', '-?[0-9]+')->middleware($writes)->name('rules.put');
+        Route::post('rules/{rule}/take-out', [RulesController::class, 'takeOut'])->where('rule', '-?[0-9]+')->middleware($writes)->name('rules.take-out');
+        Route::get('try', [TryAnOrderController::class, 'show'])->name('try');
         Route::group(['prefix' => '{carrier}/{account}', 'where' => ['carrier' => '[a-z0-9_]+', 'account' => '[0-9]+']], function () use ($accounts, $switches) {
             Route::get('/', [AccountController::class, 'show'])->name('account');
             Route::post('/', [AccountController::class, 'update'])->middleware([$accounts, 'admin_step_up', 'second_approver:credential_change'])->name('update');

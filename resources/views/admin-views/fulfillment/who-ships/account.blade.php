@@ -1,5 +1,5 @@
 @php
-    use App\Services\Address\AddressCountry;
+    use App\Services\Fulfillment\Centre\NameOfACountry;
     use App\Services\Fulfillment\Centre\LogisticsRight;
     use App\Services\Fulfillment\Centre\LogisticsRights;
     use App\Services\Storefront\ProductCountry;
@@ -118,7 +118,7 @@
                 <x-k.pane class="k-side-of-account" :title="translate('at_the_company')">
                     <x-k.facts lines :items="[
                         [translate('branch'), $branch ? translateIfKnown($branch->labelKey) : $row->branch],
-                        [translate('country'), AddressCountry::readable($row->country)],
+                        [translate('country'), NameOfACountry::of($row->country)],
                         [translate('environment'), translate($row->environment->labelKey())],
                         [translate('document_read'), $branch?->evidence?->source],
                         [translate('seen_on'), $day($branch?->evidence?->readOn)],

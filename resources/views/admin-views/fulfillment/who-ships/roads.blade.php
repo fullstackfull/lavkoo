@@ -1,5 +1,5 @@
 @php
-    use App\Services\Address\AddressCountry;
+    use App\Services\Fulfillment\Centre\NameOfACountry;
     use App\Services\Fulfillment\Centre\LogisticsRight;
     use App\Services\Fulfillment\Centre\LogisticsRights;
     use App\Services\Fulfillment\Centre\MarketOfAnAccount;
@@ -41,7 +41,7 @@
                             @endphp
                             <li @class(['is-open' => $isOpen])>
                                 <div class="k-ways__road">
-                                    <b>{{ AddressCountry::readable($answer->from) }}</b><i aria-hidden="true"></i><b><span class="visually-hidden">{{ translate('to') }}</span> {{ AddressCountry::readable($answer->to) }}</b>
+                                    <b>{{ NameOfACountry::of($answer->from) }}</b><i aria-hidden="true"></i><b><span class="visually-hidden">{{ translate('to') }}</span> {{ NameOfACountry::of($answer->to) }}</b>
                                     @if ($mayChange && !$isCash)<button class="k-link" type="button" data-bs-toggle="modal" data-bs-target="#k-road-{{ $loop->index }}">{{ translate('write_what_is_known') }}</button>@endif
                                 </div>
                                 <div data-name="{{ translate('what_the_terms_say') }}">@include('admin-views.fulfillment.who-ships._fact', ['said' => $isCash ? ($row?->cash_terms_say ?? $road['documented']?->cash) : $answer->termsSay, 'note' => $isCash ? null : ($day($row?->terms_read_on ?? $road['documented']?->evidence->readOn))])</div>
@@ -65,7 +65,7 @@
             <form method="POST" action="{{ $to('write') }}">@csrf @include('admin-views.fulfillment.who-ships._road-facts', ['id' => 'k-new', 'road' => null])</form>
         </x-k.dialog>
         @foreach ($roads as $road)
-            <x-k.dialog :id="'k-road-' . $loop->index" :title="translate('write_what_is_known')" :of="AddressCountry::readable($road['answer']->from) . ' / ' . AddressCountry::readable($road['answer']->to)" :lead="translate('writing_opens_nothing')" size="wide">
+            <x-k.dialog :id="'k-road-' . $loop->index" :title="translate('write_what_is_known')" :of="NameOfACountry::of($road['answer']->from) . ' / ' . NameOfACountry::of($road['answer']->to)" :lead="translate('writing_opens_nothing')" size="wide">
                 <form method="POST" action="{{ $to('write') }}">@csrf @include('admin-views.fulfillment.who-ships._road-facts', ['id' => 'k-road-' . $loop->index, 'road' => $road])</form>
             </x-k.dialog>
         @endforeach

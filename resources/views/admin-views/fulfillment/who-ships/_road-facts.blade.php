@@ -1,6 +1,6 @@
 {{-- What is known of a road, for the window that writes it down. Expects $id, $road (null for a new one) and, for a new one, $countries. --}}
 @php
-    use App\Services\Address\AddressCountry;
+    use App\Services\Fulfillment\Centre\NameOfACountry;
 
     $row = $road['row'] ?? null;
     $said = static fn (?bool $fact): string => match ($fact) { true => 'yes', false => 'no', null => 'unknown' };
@@ -10,7 +10,7 @@
 @else
     <div class="k-fields">
         @foreach (['from' => 'the_goods_leave_from', 'to' => 'the_parcel_goes_to'] as $end => $word)
-            <x-k.field :label="translate($word)" :for="$id . '-' . $end" required><select class="form-select" id="{{ $id }}-{{ $end }}" name="{{ $end }}" required><option value="">{{ translate('choose_one') }}</option>@foreach ($countries as $code)<option value="{{ $code }}">{{ AddressCountry::readable($code) }}</option>@endforeach</select></x-k.field>
+            <x-k.field :label="translate($word)" :for="$id . '-' . $end" required><select class="form-select" id="{{ $id }}-{{ $end }}" name="{{ $end }}" required><option value="">{{ translate('choose_one') }}</option>@foreach ($countries as $code)<option value="{{ $code }}">{{ NameOfACountry::of($code) }}</option>@endforeach</select></x-k.field>
         @endforeach
     </div>
 @endif
