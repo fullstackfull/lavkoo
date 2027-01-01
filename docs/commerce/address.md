@@ -94,6 +94,8 @@ They are not written by this part. Until whoever owns them has read them, these 
 | `CustomerTablesAreNotRewrittenTest`, `NAMES_A_CUSTOMER_TABLE` | `'database/migrations/2027_09_03_100200_keep_the_place_of_the_directory_in_an_address.php (shipping_addresses)'`: one nullable number, `geo_place_id` |
 | `SaudiRouteSurfaceTest` | the thirteen routes of `address/*`, `api/v1/address/*` and `admin/address-system/*` that the switches stand before |
 | `lavkooapp`, `test/storefront_cache_inventory_test.dart` | `controllers`: `lib/features/address/controllers/address_places_controller.dart`; `keys`: the same file with `::AppConstants.addressDraft` |
+| `lavkooapp`, `test/customer_v1_answer_shapes_test.dart`, "the address book" | `noRowOfThatKind`: `place_id`, answered only while `PlacesForm` is on |
+| `lavkooappseller`, `test/seller_v3_answer_shapes_test.dart`, "the address an order was delivered to" | `noRowOfThatKind`: `city_id`, `district`, `national_address`, `region_id`, kept in an order only where the address system is on |
 
 ## Next
 
