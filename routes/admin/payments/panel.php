@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\Payments\MerchantAccountController;
 use App\Http\Controllers\Admin\Payments\PaymentPreviewController;
 use App\Http\Controllers\Admin\Payments\SettingsDraftController;
 use App\Http\Controllers\Admin\Payments\SettingsHistoryController;
+use App\Http\Controllers\Admin\Payments\UnansweredPaymentController;
 use App\Http\Middleware\ThePaymentPanelIsReady;
 use App\Http\Requests\Admin\Payments\GatewaySectionRequest;
 use App\Services\Payments\Panel\PaymentPanelPermissionService as May;
@@ -56,6 +57,11 @@ Route::prefix('admin/payments/gateways')->name('admin.payments.gateways.')
             Route::prefix('papers')->name('papers.')->controller(CollectionPaperController::class)->middleware('module:' . May::APPROVE_LINKS)->group(function () {
                 Route::post('{paper}/approve', 'approve')->whereNumber('paper')->middleware('admin_step_up')->name('approve');
                 Route::post('{paper}/revoke', 'revoke')->whereNumber('paper')->name('revoke');
+            });
+
+            Route::controller(UnansweredPaymentController::class)->middleware('module:' . May::END_ATTEMPTS)->group(function () {
+                Route::get('unanswered', 'index')->name('unanswered');
+                Route::post('unanswered/{attempt}/end', 'end')->whereUuid('attempt')->middleware('admin_step_up')->name('unanswered.end');
             });
 
             Route::prefix('{gateway}/move')->where(['gateway' => '[a-z0-9_-]+'])->controller(GatewayMoveController::class)->group(function () {

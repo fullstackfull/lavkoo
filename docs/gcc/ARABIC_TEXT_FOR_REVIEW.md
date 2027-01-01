@@ -70844,6 +70844,48 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 
 | File | Key | Text |
 |---|---|---|
+| `resources/lang/ae/new-messages.php` | `a_payment_a_gateway_does_not_answer_is_shown_here` | تظهر هنا كل دفعة لا ترد عليها البوابة |
+| `resources/lang/ae/new-messages.php` | `an_answer_a_person_has_to_read` | رد يحتاج أن يقرأه شخص |
+| `resources/lang/ae/new-messages.php` | `end_this_payment` | أنهِ هذه الدفعة |
+| `resources/lang/ae/new-messages.php` | `every_payment_has_an_answer` | كل دفعة لها رد |
+| `resources/lang/ae/new-messages.php` | `look_for_this_payment_in_the_page_of_the_gateway_first_if_its_money_comes_later_it_is_recorded_and_no_order_is_written` | ابحث عن هذه الدفعة في صفحة البوابة أولًا. إذا وصل مالها لاحقًا نسجله ولا ننشئ طلبًا. |
+| `resources/lang/ae/new-messages.php` | `may_end_a_payment_the_gateway_gave_no_clear_answer_to` | يستطيع إنهاء دفعة لم ترد البوابة عليها بوضوح |
+| `resources/lang/ae/new-messages.php` | `no_order_was_written_yet` | لم يُكتب طلب بعد |
+| `resources/lang/ae/new-messages.php` | `number_at_the_gateway` | الرقم لدى البوابة |
+| `resources/lang/ae/new-messages.php` | `number_of_this_payment` | رقم هذه الدفعة |
+| `resources/lang/ae/new-messages.php` | `payments_without_an_answer` | دفعات بلا رد |
+| `resources/lang/ae/new-messages.php` | `the_gateway_answered_now_and_nothing_had_to_be_ended` | ردّت البوابة الآن ولم نحتج إلى إنهاء شيء |
+| `resources/lang/ae/new-messages.php` | `the_same_basket_cannot_be_paid_again_until_the_gateway_answers_or_you_end_the_payment` | لا يمكن دفع السلة نفسها مرة أخرى حتى ترد البوابة أو تنهي أنت الدفعة |
 | `resources/lang/ae/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |
+| `resources/lang/ae/new-messages.php` | `this_payment_is_ended_and_the_customer_can_pay_again` | انتهت هذه الدفعة ويستطيع العميل الدفع من جديد |
+| `resources/lang/ae/new-messages.php` | `what_the_gateway_said` | ماذا قالت البوابة |
+| `resources/lang/ks/new-messages.php` | `a_payment_a_gateway_does_not_answer_is_shown_here` | تظهر هنا كل دفعة لا ترد عليها البوابة |
+| `resources/lang/ks/new-messages.php` | `an_answer_a_person_has_to_read` | رد يحتاج أن يقرأه شخص |
+| `resources/lang/ks/new-messages.php` | `end_this_payment` | أنهِ هذه الدفعة |
+| `resources/lang/ks/new-messages.php` | `every_payment_has_an_answer` | كل دفعة لها رد |
+| `resources/lang/ks/new-messages.php` | `look_for_this_payment_in_the_page_of_the_gateway_first_if_its_money_comes_later_it_is_recorded_and_no_order_is_written` | ابحث عن هذه الدفعة في صفحة البوابة أولًا. إذا وصل مالها لاحقًا نسجله ولا ننشئ طلبًا. |
+| `resources/lang/ks/new-messages.php` | `may_end_a_payment_the_gateway_gave_no_clear_answer_to` | يستطيع إنهاء دفعة لم ترد البوابة عليها بوضوح |
+| `resources/lang/ks/new-messages.php` | `no_order_was_written_yet` | لم يُكتب طلب بعد |
+| `resources/lang/ks/new-messages.php` | `number_at_the_gateway` | الرقم لدى البوابة |
+| `resources/lang/ks/new-messages.php` | `number_of_this_payment` | رقم هذه الدفعة |
+| `resources/lang/ks/new-messages.php` | `payments_without_an_answer` | دفعات بلا رد |
+| `resources/lang/ks/new-messages.php` | `the_gateway_answered_now_and_nothing_had_to_be_ended` | ردّت البوابة الآن ولم نحتج إلى إنهاء شيء |
+| `resources/lang/ks/new-messages.php` | `the_same_basket_cannot_be_paid_again_until_the_gateway_answers_or_you_end_the_payment` | لا يمكن دفع السلة نفسها مرة أخرى حتى ترد البوابة أو تنهي أنت الدفعة |
 | `resources/lang/ks/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |
+| `resources/lang/ks/new-messages.php` | `this_payment_is_ended_and_the_customer_can_pay_again` | انتهت هذه الدفعة ويستطيع العميل الدفع من جديد |
+| `resources/lang/ks/new-messages.php` | `what_the_gateway_said` | ماذا قالت البوابة |
+| `resources/lang/sa/new-messages.php` | `a_payment_a_gateway_does_not_answer_is_shown_here` | تظهر هنا كل دفعة لا ترد عليها البوابة |
+| `resources/lang/sa/new-messages.php` | `an_answer_a_person_has_to_read` | رد يحتاج أن يقرأه شخص |
+| `resources/lang/sa/new-messages.php` | `end_this_payment` | أنهِ هذه الدفعة |
+| `resources/lang/sa/new-messages.php` | `every_payment_has_an_answer` | كل دفعة لها رد |
+| `resources/lang/sa/new-messages.php` | `look_for_this_payment_in_the_page_of_the_gateway_first_if_its_money_comes_later_it_is_recorded_and_no_order_is_written` | ابحث عن هذه الدفعة في صفحة البوابة أولًا. إذا وصل مالها لاحقًا نسجله ولا ننشئ طلبًا. |
+| `resources/lang/sa/new-messages.php` | `may_end_a_payment_the_gateway_gave_no_clear_answer_to` | يستطيع إنهاء دفعة لم ترد البوابة عليها بوضوح |
+| `resources/lang/sa/new-messages.php` | `no_order_was_written_yet` | لم يُكتب طلب بعد |
+| `resources/lang/sa/new-messages.php` | `number_at_the_gateway` | الرقم لدى البوابة |
+| `resources/lang/sa/new-messages.php` | `number_of_this_payment` | رقم هذه الدفعة |
+| `resources/lang/sa/new-messages.php` | `payments_without_an_answer` | دفعات بلا رد |
+| `resources/lang/sa/new-messages.php` | `the_gateway_answered_now_and_nothing_had_to_be_ended` | ردّت البوابة الآن ولم نحتج إلى إنهاء شيء |
+| `resources/lang/sa/new-messages.php` | `the_same_basket_cannot_be_paid_again_until_the_gateway_answers_or_you_end_the_payment` | لا يمكن دفع السلة نفسها مرة أخرى حتى ترد البوابة أو تنهي أنت الدفعة |
 | `resources/lang/sa/new-messages.php` | `this_account_has_no_address_for_notifications_yet` | لا يوجد عنوان إشعارات لهذا الحساب بعد. |
+| `resources/lang/sa/new-messages.php` | `this_payment_is_ended_and_the_customer_can_pay_again` | انتهت هذه الدفعة ويستطيع العميل الدفع من جديد |
+| `resources/lang/sa/new-messages.php` | `what_the_gateway_said` | ماذا قالت البوابة |

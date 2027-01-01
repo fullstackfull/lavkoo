@@ -210,6 +210,20 @@
         "state": "composed",
         "composed": "The markets a stop is felt in as flags, and what goes on all the same"
     },
+    "resources/views/admin-views/payments/gateways/unanswered.blade.php": {
+        "name": "Unanswered",
+        "kind": "page",
+        "windows": [
+            "end-{{ $attempt->id }}"
+        ],
+        "forms": [
+            "admin.payments.gateways.unanswered.end"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each payment a gateway left open as a card of its own: market, sum, what the gateway said, and the one act a person may do after looking"
+    },
     "resources/views/admin-views/payments/ziina/partials/_notification-address.blade.php": {
         "name": "Notification address",
         "kind": "answer",

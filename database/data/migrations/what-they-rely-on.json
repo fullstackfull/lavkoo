@@ -3031,8 +3031,7 @@
     "2027_08_02_100000_create_the_drafts_of_the_payment_settings": {
         "creates": [
             "payment_settings_drafts",
-            "payment_account_checks",
-            "payment_account_switches"
+            "payment_account_checks"
         ],
         "adds": [],
         "relies_on": {},
