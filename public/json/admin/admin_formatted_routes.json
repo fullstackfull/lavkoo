@@ -377,6 +377,17 @@
         "type": "page"
     },
     {
+        "page_title": "one_product_of_several_sellers",
+        "page_title_value": "one_product_of_several_sellers",
+        "key": "YWRtaW4vcHJvZHVjdC1jYXJkcw==",
+        "uri": "admin/product-cards",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/product-cards/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "brand_setup",
         "page_title_value": "brand_setup",
         "key": "YWRtaW4vYnJhbmQvbGlzdA==",

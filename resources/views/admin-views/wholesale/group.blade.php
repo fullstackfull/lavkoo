@@ -7,7 +7,7 @@
     <x-k.area name="supply" script />
     <x-k.area name="wholesale" script />
     <div class="content container-fluid k-trade">
-        <x-k.page-header :title="$group->name" :subtitle="collect([$group->storefront_country ? StorefrontChoice::nameOf(country: $group->storefront_country) : null, $group->is_active ? translate('group_is_on') : translate('group_is_off')])->filter()->implode(' · ')"
+        <x-k.page-header :title="$group->name" :subtitle="collect([$group->storefront_country ? StorefrontChoice::nameOf(country: $group->storefront_country) : null, $group->is_active ? translate('group_is_on') : translate('group_is_off')])->filter()->implode(' – ')"
                          :back="route('admin.wholesale.index')" :backLabel="translate('wholesale_groups')" />
         @include('admin-views.wholesale._head', ['at' => 'groups'])
 

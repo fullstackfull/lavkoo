@@ -42,7 +42,7 @@
                                 @if ($groups->isEmpty())
                                     <p class="k-note">{{ translate('make_a_group_first_then_let_them_in') }} <a href="{{ route('admin.wholesale.index') }}#new">{{ translate('a_new_group') }}</a></p>
                                 @else
-                                    <div class="k-field"><label for="group-{{ $asked->id }}">{{ translate('into_which_group') }}</label><select class="form-select" id="group-{{ $asked->id }}" name="group_id">@foreach ($groups as $group)<option value="{{ $group->id }}" @selected($group->storefront_country === $asked->storefront_country)>{{ $group->name }}@if ($group->storefront_country) · {{ StorefrontChoice::nameOf(country: $group->storefront_country) }}@endif</option>@endforeach</select></div>
+                                    <div class="k-field"><label for="group-{{ $asked->id }}">{{ translate('into_which_group') }}</label><select class="form-select" id="group-{{ $asked->id }}" name="group_id">@foreach ($groups as $group)<option value="{{ $group->id }}" @selected($group->storefront_country === $asked->storefront_country)>{{ $group->name }}@if ($group->storefront_country) ({{ StorefrontChoice::nameOf(country: $group->storefront_country) }})@endif</option>@endforeach</select></div>
                                 @endif
                                 <div class="k-field"><label for="answer-{{ $asked->id }}">{{ translate('a_word_to_the_customer') }}</label><input class="form-control" id="answer-{{ $asked->id }}" name="answer" maxlength="{{ WholesaleDoor::LONGEST_NOTE }}" placeholder="{{ translate('they_read_it_in_their_account') }}"></div>
                                 <div class="k-trade__do">

@@ -4,7 +4,7 @@
     <div @class(['k-word', 'k-word--good' => $done['refused'] === [], 'k-word--warning' => $done['refused'] !== []]) role="status">
         <x-k.icon :name="$done['refused'] === [] ? 'check' : 'alert'" :size="17" />
         <div>
-            <p>{{ translate('prices_written') }}: <b class="k-num">{{ $done['written'] }}</b> · {{ translate('prices_taken_away') }}: <b class="k-num">{{ $done['taken'] }}</b> · {{ translate('lines_that_were_not_taken') }}: <b class="k-num">{{ count($done['refused']) }}</b></p>
+            <x-k.facts :items="[[translate('prices_written'), $done['written']], [translate('prices_taken_away'), $done['taken']], [translate('lines_that_were_not_taken'), count($done['refused'])]]" />
             @if ($done['refused'] !== [])<ul>@foreach (array_slice($done['refused'], 0, 20) as $line)<li>{{ translate('line') }} {{ $line['line'] }}@if ($line['code'] !== '') <bdi>{{ $line['code'] }}</bdi>@endif: {{ $line['why'] }}</li>@endforeach</ul>@endif
         </div>
     </div>
