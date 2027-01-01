@@ -63,9 +63,14 @@ final readonly class OfferedWays
         return count($wallets) > 1 ? $wallets : [];
     }
 
+    public function named(string $key): ?WayToPay
+    {
+        return collect($this->ways)->firstWhere('key', $key);
+    }
+
     public function meaningOf(string $key): ?string
     {
-        return collect($this->ways)->firstWhere('key', $key)?->meaning();
+        return $this->named($key)?->meaning();
     }
 
     public function has(string $key): bool

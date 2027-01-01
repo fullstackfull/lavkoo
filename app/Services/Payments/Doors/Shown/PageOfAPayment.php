@@ -2,9 +2,11 @@
 
 namespace App\Services\Payments\Doors\Shown;
 
+use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Models\PaymentRequest;
 use App\Services\Analytics\Support\QrCode;
+use App\Services\Payments\Doors\WordsOfAPayment;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Engine\StartsAPayment;
@@ -36,19 +38,19 @@ final readonly class PageOfAPayment
     /** Where a code to scan is this long it is drawn by the library, which knows the larger ones. */
     private const LONGEST_OF_OUR_OWN = 213;
 
-    public function __construct(private ShowsWhatToPayWith $shown, private PaymentReturnsToItsStorefront $storefront, private QrCode $codes)
+    public function __construct(private FormsOfAPayment $forms, private PaymentReturnsToItsStorefront $storefront, private QrCode $codes)
     {
     }
 
     public function isFor(Attempt $attempt): bool
     {
-        return $attempt->state !== PaymentState::CREATED && !$attempt->state->isMoneyTaken() && $this->shown->shownOf($attempt) !== null;
+        return $attempt->state !== PaymentState::CREATED && !$attempt->state->isMoneyTaken() && $attempt->shown !== null;
     }
 
     /** @return array<string, mixed> what the page draws */
     public function of(Attempt $attempt, PaymentRequest $payment): array
     {
-        $shown = $this->shown->shownOf($attempt);
+        $shown = $attempt->shown;
         $endsAt = self::endOf(shown: $shown, market: $attempt->route->market);
         $stands = $this->standingOf(state: $attempt->state, endsAt: $endsAt);
         $isWaiting = $stands === self::WAITING;
@@ -57,12 +59,21 @@ final readonly class PageOfAPayment
             'attempt' => $attempt,
             'stands' => $stands,
             'shown' => $shown,
-            'programme' => $shown->programme === null ? null : self::nameOfTheProgramme($shown->programme),
-            'qr' => $isWaiting && $shown->as === ShownToPay::QR && $shown->text !== null ? $this->drawn($shown->text) : null,
+            'programme' => $this->nameOf(attempt: $attempt),
+            'qr' => $isWaiting && $shown->as === ShownToPay::QR && $shown->text !== null && !self::isAPicture($shown->text) ? $this->drawn($shown->text) : null,
+            'picture' => $isWaiting && $shown->as === ShownToPay::QR && self::isAPicture((string) $shown->text) ? $shown->text : null,
+            'sentTo' => $isWaiting && $shown->as === ShownToPay::REQUEST_SENT && str_contains((string) $shown->text, '*') ? $shown->text : null,
+            'isToANumber' => $attempt->route->way?->kind === PaymentMethodKind::MOBILE_WALLET,
             'link' => $isWaiting && $shown->as === ShownToPay::LINK && self::isAnAddressOfThePublicWeb($shown->text) ? $shown->text : null,
+            'code' => match (true) {
+                !$isWaiting => null,
+                $shown->as === ShownToPay::CODE => $shown->text,
+                default => $shown->code,
+            },
+            'apps' => $isWaiting ? self::appsOf($shown) : [],
             'endsAt' => $endsAt,
             'market' => StorefrontChoice::isTold($attempt->route->market) ? StorefrontChoice::nameOf($attempt->route->market) : null,
-            'otherForms' => $isWaiting ? $this->shown->otherFormsOf($attempt) : [],
+            'otherForms' => $isWaiting ? $this->forms->othersOf($attempt) : [],
             'wayOn' => $this->wayOn(attempt: $attempt, payment: $payment),
             'isInTheApp' => $payment->payment_platform === 'app',
         ];
@@ -73,13 +84,29 @@ final readonly class PageOfAPayment
         return route(StartsAPayment::RETURN, ['attempt' => $attempt->id]);
     }
 
-    /** A company or a network by its own name in the language of the page; one nobody has named yet is read as it is written. */
-    public static function nameOfTheProgramme(string $programme): string
+    /** @return array<string, string> the address in each app => the words of its button */
+    private static function appsOf(ShownToPay $shown): array
     {
-        $key = 'programme_' . $programme;
-        $named = translateIfKnown($key);
+        return collect($shown->links)
+            ->filter(static fn (array $link): bool => self::isAnAddressOfThePublicWeb($link['url'] ?? null))
+            ->mapWithKeys(static fn (array $link): array => [$link['url'] => translateIfKnown($link['to'])])
+            ->all();
+    }
 
-        return $named === $key ? ucwords(str_replace('_', ' ', $programme)) : $named;
+    private function nameOf(Attempt $attempt): ?string
+    {
+        return match (true) {
+            $attempt->shown->programme !== null => WordsOfAPayment::nameOfTheProgramme($attempt->shown->programme),
+            $attempt->route->way !== null && $attempt->route->way->kind !== PaymentMethodKind::HOSTED_PAGE => WordsOfAPayment::nameOfTheWay($attempt->route->way),
+            default => null,
+        };
+    }
+
+    /** A provider gives the code as what stands in it, or drawn already: in the answer itself, or as a file of its own. */
+    private static function isAPicture(string $text): bool
+    {
+        return preg_match('#^data:image/(?:png|jpe?g|gif|webp);base64,[a-z0-9+/=]+$#i', $text) === 1
+            || (self::isAnAddressOfThePublicWeb($text) && preg_match('#\.(?:png|jpe?g|gif|webp|svg)$#i', (string) parse_url($text, PHP_URL_PATH)) === 1);
     }
 
     private function standingOf(PaymentState $state, ?Carbon $endsAt): string

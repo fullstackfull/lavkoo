@@ -36,7 +36,7 @@ Shops are written together where their rows are the same. The first group is the
 
 <!-- table: php scripts/payments/gateway_table.php -->
 
-**this checkout**
+**lavkoo**
 
 | Gateway | Standing | starts | asked | found by our reference | writes to us | captures | cancels | gives back | a part of it | refund asked | connection tested | accounts of companies | Named in |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -83,11 +83,11 @@ Shops are written together where their rows are the same. The first group is the
 | `xendit` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
 | `cinetpay` | name_only |  |  |  |  |  |  |  |  |  |  |  | currencies written down |
 | `deema, connector` | connected | yes | yes | yes | yes |  |  | yes | yes |  | yes | yes | the engine |
-| `fastpay, connector` | connected | yes | yes | yes | yes |  |  | yes | yes | yes | yes | yes | the engine |
 | `fawrypay, connector` | connected | yes | yes | yes | yes |  |  | yes | yes |  | yes | yes | the engine |
+| `fastpay, connector` | connected | yes | yes | yes | yes |  |  | yes | yes | yes | yes | yes | the engine |
 | `fib, connector` | connected | yes | yes |  | yes |  |  | yes |  | yes | yes | yes | the engine |
-| `kashier, connector` | connected | yes | yes | yes | yes |  |  | yes | yes | yes | yes | yes | the engine |
 | `madfu, connector` | connected | yes | yes | yes |  |  |  |  |  |  | yes | yes | the engine |
+| `kashier, connector` | connected | yes | yes | yes | yes |  |  | yes | yes | yes | yes | yes | the engine |
 | `mtn_cash, connector` | connected | yes | yes | yes |  |  |  |  |  |  | yes | yes | the engine |
 | `paymera, connector` | connected | yes | yes |  |  |  |  |  |  |  |  | yes | the engine |
 | `paymob_accept, connector` | connected | yes | yes | yes | yes |  |  | yes | yes | yes | yes | yes | the engine |
@@ -95,6 +95,56 @@ Shops are written together where their rows are the same. The first group is the
 | `taly, connector` | connected | yes |  |  | yes |  |  | yes | yes |  | yes | yes | the engine |
 | `tamara, connector` | connected | yes | yes | yes | yes | yes | yes |  |  |  | yes | yes | the engine |
 | `ziina, connector` | connected | yes | yes |  | yes |  |  | yes | yes | yes | yes | yes | the engine |
+| `cash_on_delivery` | manual |  |  |  |  |  |  |  |  |  |  |  |  |
+| `offline_payment` | manual |  |  |  |  |  |  |  |  |  |  |  |  |
+| `wallet` | internal |  |  |  |  |  |  |  |  |  |  |  |  |
+
+**iraq, syria, cartsyria, daralarous, kwit, juvilab**
+
+| Gateway | Standing | starts | asked | found by our reference | writes to us | captures | cancels | gives back | a part of it | refund asked | connection tested | accounts of companies | Named in |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `bkash` | addon | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `fatoorah` | addon | yes | yes |  | yes |  |  | yes | yes |  | yes | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `flutterwave` | addon | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `liqpay` | addon | yes | yes | yes | yes |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `mercadopago` | addon | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `mtn_cash` | addon | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `paymera` | addon | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `paymob_accept` | addon | yes | yes | yes |  |  |  |  |  |  |  | yes | start address, offered by default, form in the panel, currencies written down, accounts |
+| `paypal` | addon | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `paystack` | addon | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `paytabs` | addon | yes | yes |  | yes |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `paytm` | addon | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `razor_pay` | addon | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `senang_pay` | addon | yes |  |  | yes |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `ssl_commerz` | addon | yes | yes | yes |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `stripe` | addon | yes | yes |  |  |  |  |  |  |  |  |  | start address, offered by default, form in the panel, currencies written down |
+| `tabby` | name_only | yes | yes | yes | yes | yes | yes | yes | yes | yes |  | yes | accounts |
+| `tamara` | name_only | yes | yes | yes | yes | yes | yes | yes | yes | yes |  | yes | accounts |
+| `amazon_pay` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `cashfree` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `ccavenue` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `esewa` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `foloosi` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `hubtel` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `hyper_pay` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `instamojo` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `iyzi_pay` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `maxicash` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `mercadopago_pix` | addon |  |  |  |  |  |  |  |  |  |  |  | start address |
+| `momo` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `moncash` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `payfast` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `phonepe` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `pvit` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `sixcash` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `swish` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `tap` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `thawani` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `viva_wallet` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `worldpay` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `xendit` | addon |  |  |  |  |  |  |  |  |  |  |  | start address, form in the panel, currencies written down |
+| `cinetpay` | name_only |  |  |  |  |  |  |  |  |  |  |  | currencies written down |
 | `cash_on_delivery` | manual |  |  |  |  |  |  |  |  |  |  |  |  |
 | `offline_payment` | manual |  |  |  |  |  |  |  |  |  |  |  |  |
 | `wallet` | internal |  |  |  |  |  |  |  |  |  |  |  |  |
