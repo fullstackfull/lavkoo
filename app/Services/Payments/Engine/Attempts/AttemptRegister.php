@@ -1,0 +1,359 @@
+<?php
+
+namespace App\Services\Payments\Engine\Attempts;
+
+use App\Enums\Payments\AttemptRaised;
+use App\Enums\Payments\ExclusionReason;
+use App\Enums\Payments\PaymentState;
+use App\Exceptions\PaymentIsStillDecidedException;
+use App\Exceptions\PaymentWayNotOfferedException;
+use App\Models\PaymentAttempt;
+use App\Models\PaymentAttemptEvent;
+use App\Models\PaymentGatewayAccount;
+use App\Models\PaymentRequest;
+use App\Services\Payments\Engine\Accounts\MerchantAccounts;
+use App\Services\Payments\Engine\Contracts\PaymentAttempts;
+use App\Services\Payments\Engine\Contracts\PaymentConnectors;
+use App\Services\Payments\Engine\Contracts\RoutesPayments;
+use App\Services\Payments\Engine\Contracts\SettlementProfiles;
+use App\Services\Payments\Engine\Data\Attempt;
+use App\Services\Payments\Engine\Data\PaymentContext;
+use App\Services\Payments\Engine\Data\ProviderAnswer;
+use App\Services\Payments\Engine\Data\RoutingDecision;
+use App\Services\Payments\Engine\Data\RoutingOffer;
+use App\Services\Payments\Engine\EngineTables;
+use App\Services\Payments\PaymentFollowUps;
+use App\Services\Payments\SettlesAConfirmedPayment;
+use Brick\Math\BigDecimal;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+
+/**
+ * Stores every attempt before its provider is called and is the only place its state changes (docs/payments/PROGRAM.md, rules 5 to 8).
+ *
+ * What a provider says is compared with the route the attempt was frozen with, and with nothing the settings say today. What agrees settles once; what
+ * does not waits for a person, and the money it speaks of is on the list of payments to look at.
+ */
+final class AttemptRegister implements PaymentAttempts
+{
+    private const DEADLOCKS_TRIED_AGAIN = 5;
+
+    /** States an answer may still move away from without anybody looking. */
+    private const OPEN = [PaymentState::CREATED, PaymentState::SENT, PaymentState::WAITING, PaymentState::UNKNOWN, PaymentState::AUTHORISED];
+
+    /** Until the provider says more, nobody pays a second time: the first may have taken the money. */
+    private const NOBODY_PAYS_AGAIN = [PaymentState::SENT, PaymentState::UNKNOWN, PaymentState::AUTHORISED, PaymentState::IN_REVIEW, PaymentState::COLLECTED];
+
+    public function __construct(
+        private readonly RoutesPayments $routes,
+        private readonly PaymentConnectors $connectors,
+        private readonly MerchantAccounts $accounts,
+        private readonly WhatIsPaidFor $paidFor,
+        private readonly SettlesAConfirmedPayment $settlement,
+        private readonly CollectedMoney $collected,
+        private readonly CarriesOutAPayment $carriesOut,
+        private readonly PaymentFollowUps $followUps,
+        private readonly EngineTables $tables,
+    ) {
+    }
+
+    /**
+     * @throws PaymentWayNotOfferedException where it is not offered now, whatever a page showed a minute ago
+     * @throws PaymentIsStillDecidedException where another payment for the same thing was taken or may have been
+     */
+    public function open(PaymentContext $context, string $gateway, string $paymentRequestId): Attempt
+    {
+        if (!$context->isEnoughToStart()) {
+            throw new PaymentWayNotOfferedException(gateway: $gateway, reason: $context->company === null ? ExclusionReason::NO_SELLING_COMPANY : null);
+        }
+
+        return DB::transaction(function () use ($context, $gateway, $paymentRequestId): Attempt {
+            // The payment is held, so that a start sent twice opens one attempt.
+            $payment = PaymentRequest::query()->whereKey($paymentRequestId)->lockForUpdate()->firstOrFail();
+            $known = PaymentAttempt::query()->where('payment_request_id', $payment->id)->first();
+            if ($known !== null) {
+                return $known->toAttempt();
+            }
+            $this->refuseAnotherFigure(payment: $payment, context: $context);
+            $subject = $this->paidFor->subjectOf(payment: $payment);
+            $this->refuseASecondPayment(subject: $subject);
+            $offer = $this->offerNow(context: $context, gateway: $gateway, decision: $decision = $this->routes->decide($this->forOneGateway($context, $gateway)));
+
+            return $this->store(payment: $payment, context: $context, offer: $offer, version: $decision->version, subject: $subject)->toAttempt();
+        }, self::DEADLOCKS_TRIED_AGAIN);
+    }
+
+    public function ofPayment(string $paymentRequestId): ?Attempt
+    {
+        return $this->tables->has('payment_attempts')
+            ? PaymentAttempt::query()->where('payment_request_id', $paymentRequestId)->first()?->toAttempt()
+            : null;
+    }
+
+    public function ofOrder(int $orderId): array
+    {
+        if (!$this->tables->has('payment_attempts')) {
+            return [];
+        }
+        $group = DB::table('orders')->where('id', $orderId)->value('order_group_id');
+        $direct = PaymentAttempt::query()->where('order_id', $orderId)
+            ->when($group !== null && $group !== '', static fn ($attempts) => $attempts->orWhere('order_group_id', $group))
+            ->get();
+        $subjects = $direct->pluck('subject')->filter()->unique()->values()->all();
+
+        return PaymentAttempt::query()->whereIn('id', $direct->pluck('id'))->when($subjects !== [], static fn ($attempts) => $attempts->orWhereIn('subject', $subjects))
+            ->orderBy('created_at')->orderBy('id')->get()
+            ->map(static fn (PaymentAttempt $attempt): Attempt => $attempt->toAttempt())->all();
+    }
+
+    public function hear(Attempt $attempt, ProviderAnswer $answer): Attempt
+    {
+        return $this->heard(attemptId: $attempt->id, answer: $answer, kind: 'answer');
+    }
+
+    /** @param string $kind where the news came from: the start, a reading, a notification, the customer who came back */
+    public function heard(string $attemptId, ProviderAnswer $answer, string $kind): Attempt
+    {
+        try {
+            $this->write(attemptId: $attemptId, answer: $answer, kind: $kind);
+        } catch (UniqueConstraintViolationException) {
+            // Another attempt was given this reference at the same moment. Read again, it is seen and this one waits for a person.
+            $this->write(attemptId: $attemptId, answer: $answer, kind: $kind);
+        }
+        $this->carriesOut->whatWaits(attemptId: $attemptId);
+
+        return PaymentAttempt::query()->findOrFail($attemptId)->toAttempt();
+    }
+
+    /** Marks it sent, once: whoever gets a yes calls the provider, and nobody else does. */
+    public function claimToSend(string $attemptId): bool
+    {
+        return PaymentAttempt::query()->whereKey($attemptId)->where('state', PaymentState::CREATED)
+            ->update(['state' => PaymentState::SENT, 'sent_at' => now()]) === 1;
+    }
+
+    /** The customer was sent to a gateway that runs on a controller of its own, and which says what became of the payment by its own door. */
+    public function handOver(string $attemptId): void
+    {
+        PaymentAttempt::query()->whereKey($attemptId)->where('state', PaymentState::CREATED)->update(['state' => PaymentState::WAITING, 'sent_at' => now()]);
+    }
+
+    private function write(string $attemptId, ProviderAnswer $answer, string $kind): void
+    {
+        DB::transaction(function () use ($attemptId, $answer, $kind): void {
+            $others = $this->collected->hold(attempt: PaymentAttempt::query()->findOrFail($attemptId, ['id', 'subject']));
+            $attempt = $others->firstWhere('id', $attemptId);
+            $this->note(attempt: $attempt, answer: $answer, kind: $kind);
+            $attempt->heard_at = now();
+            $attempt->kept = [...($attempt->kept ?? []), ...$answer->keep];
+            if ($attempt->state->isMoneyTaken()) {
+                $this->lookAtMoneyAfterMoney(attempt: $attempt, answer: $answer);
+                $attempt->save();
+
+                return;
+            }
+            $against = $this->whatDoesNotAgree(attempt: $attempt, answer: $answer);
+            if ($against !== null) {
+                $this->setAside(attempt: $attempt, answer: $answer, why: $against);
+
+                return;
+            }
+            $attempt->provider_reference ??= $answer->reference;
+            if ($answer->state->isMoneyTaken()) {
+                $this->settle(attempt: $attempt, others: $others);
+
+                return;
+            }
+            $attempt->state = $this->after(now: $attempt->state, said: $answer->state);
+            $attempt->save();
+        }, self::DEADLOCKS_TRIED_AGAIN);
+    }
+
+    /** @param Collection<int, PaymentAttempt> $others */
+    private function settle(PaymentAttempt $attempt, Collection $others): void
+    {
+        $payment = $this->settlement->settleWhatWasProved(
+            gateway: $attempt->gateway,
+            paymentId: $attempt->payment_request_id,
+            reference: $attempt->provider_reference,
+            environment: $attempt->environment,
+            merchant: $attempt->reference_scope,
+        );
+        if ($payment !== null) {
+            $this->collected->record(attempt: $attempt, others: $others, reference: $attempt->provider_reference, payment: $payment, carriesOut: true);
+
+            return;
+        }
+        $stored = PaymentRequest::query()->findOrFail($attempt->payment_request_id);
+        if ($stored->is_paid && $stored->transaction_id === $attempt->provider_reference) {
+            // Another door settled it with this very reference, and carried out what it paid for.
+            $attempt->forceFill(['state' => PaymentState::COLLECTED, 'collected_at' => now(), 'carried_out_at' => now()])->save();
+
+            return;
+        }
+        $attempt->forceFill(['state' => PaymentState::IN_REVIEW, 'raised' => AttemptRaised::REFERENCE_SETTLED_ANOTHER])->save();
+        $this->followUps->orderWasNotBuilt(payment: $stored, why: PaymentFollowUps::TAKEN_AND_NOT_CONFIRMED);
+    }
+
+    /** The first thing that is not as the attempt was started. A figure the provider did not give is no agreement, only the lack of a contradiction. */
+    private function whatDoesNotAgree(PaymentAttempt $attempt, ProviderAnswer $answer): ?AttemptRaised
+    {
+        return match (true) {
+            $answer->ourReference !== null && strcasecmp($answer->ourReference, (string) $attempt->id) !== 0 => AttemptRaised::ANOTHER_REFERENCE,
+            $answer->reference !== null && $attempt->provider_reference !== null && $answer->reference !== $attempt->provider_reference => AttemptRaised::ANOTHER_REFERENCE,
+            $answer->externalMerchant !== null && $attempt->external_merchant !== null && $answer->externalMerchant !== $attempt->external_merchant => AttemptRaised::ANOTHER_MERCHANT,
+            $answer->environment !== null && $answer->environment !== $attempt->environment => AttemptRaised::ANOTHER_ENVIRONMENT,
+            $answer->currency !== null && strcasecmp($answer->currency, $attempt->currency) !== 0 => AttemptRaised::ANOTHER_CURRENCY,
+            $answer->units !== null && $attempt->units !== null && $answer->units !== $attempt->units => AttemptRaised::ANOTHER_AMOUNT,
+            $answer->reference !== null && $this->isOfAnotherAttempt(attempt: $attempt, reference: $answer->reference) => AttemptRaised::REFERENCE_SETTLED_ANOTHER,
+            $answer->state->isMoneyTaken() && $this->isNotToldInFull(attempt: $attempt, answer: $answer) => AttemptRaised::AMOUNT_NOT_TOLD,
+            default => null,
+        };
+    }
+
+    /** Money needs a name, an amount and a currency; only a provider that promised it in writing may leave the last two out. */
+    private function isNotToldInFull(PaymentAttempt $attempt, ProviderAnswer $answer): bool
+    {
+        if ($answer->reference === null && $attempt->provider_reference === null) {
+            return true;
+        }
+        $isPromised = $this->connectors->describe($attempt->gateway)?->fixesTheAmount === true;
+
+        return !$isPromised && ($answer->units === null || $attempt->units === null || $answer->currency === null);
+    }
+
+    private function isOfAnotherAttempt(PaymentAttempt $attempt, string $reference): bool
+    {
+        return PaymentAttempt::query()
+            ->where(['gateway' => $attempt->gateway, 'environment' => $attempt->environment, 'reference_scope' => $attempt->reference_scope, 'provider_reference' => $reference])
+            ->whereKeyNot($attempt->id)->exists();
+    }
+
+    /** Only an answer that speaks of money stops an attempt: a refusal that does not agree is written down and changes nothing. */
+    private function setAside(PaymentAttempt $attempt, ProviderAnswer $answer, AttemptRaised $why): void
+    {
+        if (in_array($answer->state, [PaymentState::COLLECTED, PaymentState::AUTHORISED, PaymentState::IN_REVIEW], true)) {
+            $attempt->raised = $why;
+            $attempt->state = PaymentState::IN_REVIEW;
+        }
+        $attempt->save();
+        if ($answer->state->isMoneyTaken()) {
+            $this->followUps->orderWasNotBuilt(payment: PaymentRequest::query()->findOrFail($attempt->payment_request_id), why: PaymentFollowUps::TAKEN_AND_NOT_CONFIRMED);
+        }
+    }
+
+    /** Money came for it already. The same news again is no news; another reference is a second payment under one attempt. */
+    private function lookAtMoneyAfterMoney(PaymentAttempt $attempt, ProviderAnswer $answer): void
+    {
+        if (!$answer->state->isMoneyTaken() || $answer->reference === null || $answer->reference === $attempt->provider_reference) {
+            return;
+        }
+        $attempt->raised = AttemptRaised::COLLECTED_TWICE;
+        $this->followUps->wasPaidTwice(
+            payment: PaymentRequest::query()->findOrFail($attempt->payment_request_id),
+            reference: $answer->reference,
+            amount: null,
+            currency: $answer->currency,
+        );
+    }
+
+    /** News arrives late and in any order: what is known is never made less known by it, and only money moves an attempt that ended. */
+    private function after(PaymentState $now, PaymentState $said): PaymentState
+    {
+        return match (true) {
+            !in_array($now, self::OPEN, true) => $now,
+            in_array($said, [PaymentState::CREATED, PaymentState::SENT], true) => $now,
+            $said === PaymentState::UNKNOWN => in_array($now, [PaymentState::CREATED, PaymentState::SENT], true) ? $said : $now,
+            $now === PaymentState::AUTHORISED && $said === PaymentState::WAITING => $now,
+            default => $said,
+        };
+    }
+
+    private function note(PaymentAttempt $attempt, ProviderAnswer $answer, string $kind): void
+    {
+        $facts = ['state' => $answer->state->value, 'reference' => $answer->reference, 'units' => $answer->units, 'currency' => $answer->currency];
+        PaymentAttemptEvent::query()->insertOrIgnore([
+            ...$facts,
+            'attempt_id' => $attempt->id,
+            'kind' => $kind,
+            'said' => $answer->said === null ? null : mb_substr($answer->said, 0, 191),
+            'fingerprint' => hash('sha256', json_encode([$facts, $answer->externalMerchant, $answer->ourReference, $answer->environment])),
+            'created_at' => now(),
+        ]);
+    }
+
+    private function refuseAnotherFigure(PaymentRequest $payment, PaymentContext $context): void
+    {
+        $isTheSame = BigDecimal::of((string) $payment->payment_amount)->isEqualTo($context->amount) && strcasecmp((string) $payment->currency_code, $context->currency) === 0;
+        if (!$isTheSame) {
+            throw new InvalidArgumentException('An attempt is for the amount and the currency of its payment.');
+        }
+    }
+
+    private function refuseASecondPayment(?string $subject): void
+    {
+        $other = $subject === null ? null : PaymentAttempt::query()->where('subject', $subject)->whereIn('state', self::NOBODY_PAYS_AGAIN)
+            ->whereNull('carried_out_at')->orderByDesc('created_at')->first();
+        if ($other !== null) {
+            throw new PaymentIsStillDecidedException(attemptId: (string) $other->id, isTaken: $other->state->isMoneyTaken());
+        }
+    }
+
+    private function forOneGateway(PaymentContext $context, string $gateway): PaymentContext
+    {
+        return new PaymentContext(
+            market: $context->market,
+            company: $context->company,
+            currency: $context->currency,
+            amount: $context->amount,
+            channel: $context->channel,
+            deliverTo: $context->deliverTo,
+            gateway: $gateway,
+        );
+    }
+
+    private function offerNow(PaymentContext $context, string $gateway, RoutingDecision $decision): RoutingOffer
+    {
+        $offer = $decision->offers[0] ?? null;
+        if ($offer === null || $offer->accountId === null) {
+            throw new PaymentWayNotOfferedException(gateway: $gateway, reason: $decision->excluded[0]->reason ?? ExclusionReason::NO_ASSIGNMENT);
+        }
+
+        return $offer;
+    }
+
+    private function store(PaymentRequest $payment, PaymentContext $context, RoutingOffer $offer, int $version, ?string $subject): PaymentAttempt
+    {
+        $account = PaymentGatewayAccount::query()->findOrFail($offer->accountId);
+        $attempt = new PaymentAttempt();
+        $attempt->id = $attempt->newUniqueId();
+        $attempt->forceFill([
+            'payment_request_id' => $payment->id,
+            'subject' => $subject,
+            'order_id' => $this->paidFor->orderOf(payment: $payment),
+            'market' => $context->market,
+            'company_id' => $context->company,
+            'gateway' => $offer->gateway,
+            'account_id' => $account->id,
+            'assignment_id' => $offer->assignmentId,
+            'external_merchant' => $account->external_merchant,
+            'region' => $account->region,
+            'environment' => $account->environment,
+            'credentials_version' => $account->credentials_version,
+            'settlement_profile_id' => app()->bound(SettlementProfiles::class) ? app(SettlementProfiles::class)->inForce($offer->assignmentId, $context) : null,
+            'settings_version' => $version,
+            'amount' => $context->amount,
+            'currency' => strtoupper($context->currency),
+            'units' => $this->connectors->connector($offer->gateway)?->amount(amount: $context->amount, currency: $context->currency)->units,
+            'channel' => $context->channel->value,
+            'state' => PaymentState::CREATED,
+            'reference_scope' => $this->accounts->referenceScope(account: $account),
+            'idempotency_key' => $attempt->id,
+            'held_until' => $this->paidFor->heldUntil(payment: $payment),
+        ])->save();
+
+        return $attempt;
+    }
+}

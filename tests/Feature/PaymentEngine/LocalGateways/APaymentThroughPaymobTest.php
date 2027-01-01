@@ -221,7 +221,7 @@ class APaymentThroughPaymobTest extends TestCase
 
         $this->assertTrue($this->connector()->vouchesFor($this->account(), $told));
         $notice = $this->connector()->noticeOf($told);
-        $this->assertSame([(string) $transaction, $attempt->id, null], [$notice->providerReference, $notice->ourReference, $notice->says]);
+        $this->assertSame([null, $attempt->id, null], [$notice->providerReference, $notice->ourReference, $notice->says]);
         $this->assertSame(PaymentState::COLLECTED, $this->connector()->read($this->account(), $attempt)->state);
 
         $this->assertSame($notice->eventId, $this->connector()->noticeOf($this->paymob->notification($transaction))->eventId, 'the same told twice is one event');
@@ -253,7 +253,9 @@ class APaymentThroughPaymobTest extends TestCase
         $notice = $this->connector()->noticeOf($told);
 
         $this->assertTrue($this->connector()->vouchesFor($this->account(), $told));
-        $this->assertSame('answer_about_another_payment', $this->connector()->read($this->account(), $this->knowing($unpaid, (int) $notice->providerReference))->said);
+        $this->assertSame([$unpaid->id, null], [$notice->ourReference, $notice->providerReference], 'the number of the other payment is not written beside this one');
+        $this->assertSame(PaymentState::UNKNOWN, $this->connector()->read($this->account(), $unpaid)->state);
+        $this->assertSame('answer_about_another_payment', $this->connector()->read($this->account(), $this->knowing($unpaid, $transaction))->said);
     }
 
     public function test_the_address_a_browser_comes_back_on_and_a_saved_card_have_signatures_of_their_own(): void

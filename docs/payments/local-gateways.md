@@ -4,14 +4,17 @@ Branch `claude/pay-local-gateways`, from `claude/payments-base`. Nothing here is
 
 ## Where it stands
 
-**Done**: the three connectors, their simulators, the page of the MTN code, the words in seven languages, and the switch "whole amounts only" of the Paymera that stood before.
+**Done**: the three connectors run through the payment engine from the choice of the account to the answer, with their simulators, the page of the MTN code, the words in seven languages, and the switch "whole amounts only" of the Paymera that stood before. Paymob settles by itself. Paymera and MTN Cash are started and read, and **the money they collect waits for a person**, for the reason under "Next", point 1.
 
 **Next**
-1. The engine binds `App\Services\Payments\Local\OpensTheAccountOfAnAttempt` and `PaymentAttempts`. Until then the page of the MTN code answers 404.
-2. The store of accounts takes the fields below, `region` among them.
-3. One test payment with each provider, in the order of [What waits for a test account](#what-waits-for-a-test-account).
+1. The engine settles only what the provider told with amount **and currency**, and a connector may not fill in a currency from our side. Neither Paymera nor MTN Cash is known to name one. Either their answers turn out to carry a currency (a test account shows it), or the engine learns to take the currency recorded for the terminal as proof. Until one of the two, every payment accepted there is "amount not told" on the list of payments to look at.
+2. The door for notifications, `payments.notify`, comes from the part "Gateways". Until then no `notification_url` is sent to Paymob, and a payment is found by the customer who comes back and by `payments:follow-up`.
+3. Refunds against an attempt are not in the engine yet. `refund()` and `readRefund()` of Paymob wait for it.
+4. One test payment with each provider, in the order of [What waits for a test account](#what-waits-for-a-test-account).
 
-**First step for whoever goes on**: `php vendor/bin/phpunit tests/Feature/PaymentEngine/LocalGateways`, then point 1.
+**First step for whoever goes on**: `php vendor/bin/phpunit tests/Feature/PaymentEngine/LocalGateways`, then point 1. `TheLocalGatewaysRunThroughTheEngineTest` is the one that shows all three from start to end.
+
+**To open one in a market**, which is for the owner alone: an account of the company with the fields below (`region` for Paymob), checked; an assignment to the market in its currency; the gateway moved to the new way in that market and offered there. While a market was not moved, Paymob, Paymera and MTN Cash run there exactly as before.
 
 | Part | Where |
 |---|---|
@@ -45,7 +48,7 @@ One account has one **region**, and the region is the only thing that says which
 
 ### Addresses
 
-Both are sent with each payment: `notification_url` is the notification address of the engine for this account and `redirection_url` its return address. They need not be written into the dashboard, as far as the documentation says; whether one written there goes before is to be seen on a test account.
+Both are sent with each payment, the first as soon as the engine has one: `notification_url` is the notification address of the engine for this account and `redirection_url` its return address. They need not be written into the dashboard, as far as the documentation says; whether one written there goes before is to be seen on a test account.
 
 ### What is refused before a payment starts
 
@@ -55,6 +58,7 @@ An unknown region, keys of another region or of the other environment, a missing
 
 - `success` with `is_auth` and nothing captured is an **authorisation**, not a collection.
 - A notification is believed only with the signature of its account, and even then it says only where to look: Paymob does not sign our reference, so the state is read from Paymob.
+- The number of a transaction is kept with the attempt only when it took the money. A declined try, or the hold before a capture, has a number of its own, and the payment may still be made after it.
 - A lost answer is looked for under our reference and nothing is created again.
 - 125.50 EGP is 12550. Each line is sent as one piece at the price of all its pieces, then the tax, then delivery and other charges. A discount is taken off the goods by their share, to the last piastre.
 - A refund has no key at Paymob that makes a repeat harmless. One whose answer was lost is unknown and **must not be sent again** before a person has looked.
@@ -154,3 +158,4 @@ Read only: `fullstackfull/web_pharmacy_98`, `main` at `89cd1ec6db840c8cea4fa89ba
 3. Where there is both delivery and a discount, Paymob is shown them as one line, because the reader of the basket gives no separate figures.
 4. An inquiry that Paymob answers with 404 is "unknown" and not "never paid".
 5. Saudi Arabia keeps the page it is sent to today.
+6. Paymera and MTN Cash are given no currency in what they answer, although their accounts take one alone. Money that waits for a person is the safer of the two mistakes.

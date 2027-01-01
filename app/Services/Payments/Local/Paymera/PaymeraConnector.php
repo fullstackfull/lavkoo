@@ -80,7 +80,7 @@ final class PaymeraConnector implements PaymentConnector
     /** Paymera cannot be asked under our own reference, so an answer that is lost here stays unknown and a person looks for it by the attempt in its notes. */
     public function start(AccountInUse $account, Attempt $attempt, string $returnTo, string $notifyAt): ProviderAnswer
     {
-        if ($attempt->state !== PaymentState::CREATED || $attempt->providerReference !== null) {
+        if (!in_array($attempt->state, [PaymentState::CREATED, PaymentState::SENT], true) || $attempt->providerReference !== null) {
             return $this->read(account: $account, attempt: $attempt);
         }
 
@@ -156,6 +156,7 @@ final class PaymeraConnector implements PaymentConnector
             // The number it was asked by, always: the bank's own may come later than the acceptance, and one payment must not get two names.
             reference: $reference,
             units: $reply->whole('Data.amount'),
+            // No currency is known to be in its answer, so none is given: the engine then leaves the money to a person (docs/payments/local-gateways.md).
             externalMerchant: $reply->text('Data.terminalId') ?: null,
             ourReference: $attempt->id,
             said: $doubt,

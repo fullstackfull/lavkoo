@@ -46,6 +46,13 @@ class PaymentGatewayCatalog
     ];
 
     /**
+     * Gateways that take money through the payment engine and an account of a company, and never through the platform-wide row of the older page.
+     *
+     * They stand in every list, so their names, currencies and pages are known; a row of the older page neither offers them nor can be saved for them.
+     */
+    public const ONLY_THROUGH_THE_ENGINE = ['ziina'];
+
+    /**
      * Where paying later starts, whichever provider it is with (D2-09): one page for all of them, because what differs from one to the next is
      * an adapter and not a page, and the payment's own row says which one it is for.
      */
@@ -105,6 +112,7 @@ class PaymentGatewayCatalog
             'cashfree' => 'payment/cashfree/pay',
             'instamojo' => 'payment/instamojo/pay',
             'mercadopago_pix' => 'payment/mercadopago_pix/pay',
+            'ziina' => 'payment/ziina/pay',
         ] + self::payLaterStartRoutes();
     }
 

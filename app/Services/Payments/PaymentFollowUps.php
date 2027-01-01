@@ -39,6 +39,15 @@ final class PaymentFollowUps
     /** What was paid for is no order -- money for a wallet, what an edited order still owes -- and carrying it out broke off. */
     public const NOT_CARRIED_OUT = 'what_was_paid_for_was_not_carried_out';
 
+    /** Another payment for the same basket or order had already been taken. */
+    public const PAID_FOR_ALREADY = 'the_same_thing_had_already_been_paid_for';
+
+    /** The money came after the order was cancelled. */
+    public const ORDER_WAS_CANCELLED = 'the_order_had_been_cancelled_before_the_money_came';
+
+    /** The money came after the goods were let go of. Nothing is sent before a person looked. */
+    public const NO_LONGER_HELD = 'the_goods_were_no_longer_held_when_the_money_came';
+
     /** Reasons that another attempt does not change, or must not be left to a machine. A person decides. */
     private const FINAL = [
         PaidBasketCannotBeOrderedException::PRODUCT_GONE,
@@ -47,6 +56,9 @@ final class PaymentFollowUps
         self::BASKET_NOT_KEPT,
         self::TAKEN_AND_NOT_CONFIRMED,
         self::NOT_CARRIED_OUT,
+        self::PAID_FOR_ALREADY,
+        self::ORDER_WAS_CANCELLED,
+        self::NO_LONGER_HELD,
     ];
 
     /** Nobody is written to about a payment the shop has long settled with them by hand. */

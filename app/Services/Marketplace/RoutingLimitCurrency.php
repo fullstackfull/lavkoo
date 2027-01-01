@@ -43,14 +43,14 @@ final class RoutingLimitCurrency
     /**
      * The order's total as its customer pays it, in the currency of the rule's limits, or null when it is counted in another.
      *
-     * @param float $amount in the currency the shop serving the request prices in
+     * @param float|string $amount in the currency the shop serving the request prices in, or in the one named; text is taken digit by digit
      */
-    public function orderTotalFor(PaymentRoutingRule $rule, float $amount): ?BigDecimal
+    public function orderTotalFor(PaymentRoutingRule $rule, float|string $amount, ?string $currency = null): ?BigDecimal
     {
-        $currency = (string) ($this->currencies->currencyCodeInForce() ?? $this->currencies->platformCurrencyCode());
+        $currency ??= (string) ($this->currencies->currencyCodeInForce() ?? $this->currencies->platformCurrencyCode());
 
         return strcasecmp($currency, $this->of(rule: $rule)) === 0
-            ? BigDecimal::of(number_format($amount, self::DIGITS_OF_A_FLOAT, '.', ''))->toScale($this->currencies->decimalsOf($currency), RoundingMode::HALF_UP)
+            ? BigDecimal::of(is_string($amount) ? $amount : number_format($amount, self::DIGITS_OF_A_FLOAT, '.', ''))->toScale($this->currencies->decimalsOf($currency), RoundingMode::HALF_UP)
             : null;
     }
 }
