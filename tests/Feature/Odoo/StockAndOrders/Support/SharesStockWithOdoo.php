@@ -53,7 +53,7 @@ trait SharesStockWithOdoo
 
     protected OdooScope $scope;
 
-    protected function shareStockWithOdoo(): void
+    protected function prepareTheShop(): void
     {
         if (!Schema::hasTable('sales_channel_accounts')) {
             $this->buildSalesChannelSchema();
@@ -65,10 +65,14 @@ trait SharesStockWithOdoo
         config(['sales_channels.enabled' => true, 'sales_channels.external_writes_enabled' => true]);
         Cache::flush();
         ChannelOperations::flush();
-        $this->travelTo(CarbonImmutable::parse('2026-11-10 12:00:00 UTC'));
-
         $this->buildOdooSchema();
         $this->buildOdooEngine();
+    }
+
+    protected function shareStockWithOdoo(): void
+    {
+        $this->prepareTheShop();
+        $this->travelTo(CarbonImmutable::parse('2026-11-10 12:00:00 UTC'));
         $this->odoo = (new OdooOfAWarehouse(self::ODOO_HOST))->listen();
         $this->odoo->put('stock.location', ['usage' => 'view'], 7);
         $this->odoo->put('stock.location', ['usage' => 'internal', 'location_id' => 7], self::STOCK);

@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\DB;
  */
 class TellsReturns implements TellsOdoo
 {
-    private const MOVE = ['name', 'product_id', 'product_uom_qty', 'location_id', 'location_dest_id', 'origin_returned_move_id', 'to_refund'];
+    private const MOVE = ['name', 'product_id', 'product_uom_qty', 'location_id', 'location_dest_id', 'origin_returned_move_id', 'to_refund', 'sale_line_id'];
 
     public function __construct(
         private readonly SalesOfTheShop $sales,
@@ -101,9 +101,11 @@ class TellsReturns implements TellsOdoo
         $variant = (string) DB::table('order_details')->where('id', $return->order_details_id)->value('variant');
         $product = $this->links->remoteOf($scope, Refs::product(id: $return->product_id, variant: $variant), Refs::PRODUCT) ?? throw new OdooStoppedHere('product_not_tied');
         $origin = $this->references->referenceOf($scope, Refs::return(id: $return->id));
+        $taken = $this->moveThatTookThem(scope: $scope, sale: $sale, product: $product, units: (int) $return->qty);
         $move = [
             'product_id' => $product->id, 'product_uom_qty' => (int) $return->qty, 'location_id' => $from, 'location_dest_id' => $to,
-            'origin_returned_move_id' => $this->moveThatTookThem(scope: $scope, sale: $sale, product: $product, units: (int) $return->qty), 'to_refund' => true,
+            // Without the line of the sale Odoo would go on counting these as delivered, and invoice them.
+            'origin_returned_move_id' => $taken->ref->id, 'to_refund' => true, 'sale_line_id' => is_array($taken->values['sale_line_id']) ? $taken->values['sale_line_id'][0] : false,
         ] + ($this->odoo->has($scope, Refs::MOVE, ['name']) ? ['name' => $origin] : []);
 
         return new StepInOdoo(
@@ -115,12 +117,13 @@ class TellsReturns implements TellsOdoo
     }
 
     /** The movement that brought so many of these to the customer, with enough of them not back yet. */
-    private function moveThatTookThem(OdooScope $scope, RemoteRef $sale, RemoteRef $product, int $units): int
+    private function moveThatTookThem(OdooScope $scope, RemoteRef $sale, RemoteRef $product, int $units): RemoteRecord
     {
-        $left = [];
+        $moves = $left = [];
         foreach ($this->odoo->all($scope, Refs::MOVE, [
             ['picking_id.sale_id', '=', $sale->id], ['picking_id.picking_type_code', '=', 'outgoing'], ['product_id', '=', $product->id], ['state', '=', 'done'],
-        ], ['product_qty']) as $move) {
+        ], ['product_qty', 'sale_line_id']) as $move) {
+            $moves[$move->ref->id] = $move;
             $left[$move->ref->id] = Money::of($move->values['product_qty']);
         }
         if ($left !== []) {
@@ -130,7 +133,7 @@ class TellsReturns implements TellsOdoo
         }
         foreach ($left as $moveId => $leftOfIt) {
             if ($leftOfIt->compareTo($units) >= 0) {
-                return $moveId;
+                return $moves[$moveId];
             }
         }
 

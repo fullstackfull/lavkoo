@@ -147,6 +147,7 @@ class DeliveriesAndReturnsTest extends TestCase
         $back = array_key_last($this->odoo->records['stock.picking']);
         $move = array_values($this->odoo->movesOf($back))[0];
         $this->assertSame(['done', self::STOCK, array_key_first($this->odoo->movesOf($picking))], [$this->odoo->records['stock.picking'][$back]['state'], $move['location_dest_id'], $move['origin_returned_move_id']]);
+        $this->assertEquals([1], array_values(array_filter(array_column($this->odoo->records['sale.order.line'], 'qty_delivered'))), 'one of the two is no longer counted as delivered');
 
         for ($time = 1; $time <= 10; $time++) {
             $this->hearAll();

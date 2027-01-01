@@ -36,9 +36,8 @@ trait TellsOfOrders
 
     protected const REMOTE_TAX = 41;
 
-    protected function shareOrdersWithOdoo(array $settings = []): void
+    protected function giveOrdersTheirAmounts(): void
     {
-        $this->shareStockWithOdoo();
         Schema::table('orders', static function (Blueprint $table): void {
             foreach (['discount_amount', 'extra_discount', 'refer_and_earn_discount', 'total_tax_amount', 'edit_due_amount', 'edit_return_amount'] as $amount) {
                 $table->decimal($amount, 40, 20)->default(0);
@@ -59,6 +58,12 @@ trait TellsOfOrders
             $table->double('tax_amount')->default(0);
             $table->double('before_tax_amount')->default(0);
         });
+    }
+
+    protected function shareOrdersWithOdoo(array $settings = []): void
+    {
+        $this->shareStockWithOdoo();
+        $this->giveOrdersTheirAmounts();
         $this->odoo->put('res.currency', ['name' => 'KWD'], 3);
         $this->odoo->put('res.partner', ['name' => 'A customer'], self::PARTNER);
         $this->odoo->put('account.tax', ['amount' => 5.0, 'price_include' => false], self::REMOTE_TAX);
