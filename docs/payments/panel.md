@@ -36,6 +36,7 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 | Tabs of a gateway by the names of the Egyptian supplement: accounts, ways to pay, banks and instalment companies, order, settlements, test and log; the offers on the product page come with the part Plans | built, tested |
 | An account no shop fits says so, and nothing is made | built, tested |
 | A short guide in Arabic: [panel-guide-ar.md](panel-guide-ar.md) | written |
+| The owner's reports in Arabic: [the whole of payments](report-ar.md), [Egypt](egypt-report-ar.md) | written |
 | Banks, lending companies and plans inside a gateway, each with a line of its own: new payments, shown on the product and in the basket, refunds; limits and the number of the way at the provider | built, tested on the engine |
 | Two orders in a market: where the customer finds a way, and which account carries it first. One company is there once with its accounts beneath it | built, tested on the engine |
 | Ways and companies in the preview, each left out with its reason; in the difference, the versions and the audit | built, tested on the engine |
