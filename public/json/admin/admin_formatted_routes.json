@@ -377,6 +377,17 @@
         "type": "page"
     },
     {
+        "page_title": "one_product_of_several_sellers",
+        "page_title_value": "one_product_of_several_sellers",
+        "key": "YWRtaW4vcHJvZHVjdC1jYXJkcw==",
+        "uri": "admin/product-cards",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/product-cards/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "brand_setup",
         "page_title_value": "brand_setup",
         "key": "YWRtaW4vYnJhbmQvbGlzdA==",
@@ -758,6 +769,17 @@
         "uri_count": 3,
         "method": "GET",
         "view": "admin-views/marketplace/suppliers",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "what_to_order",
+        "page_title_value": "what_to_order",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvcHVyY2hhc2Utb3JkZXJzL3N1Z2dlc3RlZA==",
+        "uri": "admin/marketplace/purchase-orders/suggested",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/marketplace/suggested-orders",
         "priority": 2,
         "type": "page"
     },

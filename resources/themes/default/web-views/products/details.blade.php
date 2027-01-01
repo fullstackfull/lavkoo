@@ -59,6 +59,7 @@
                     @endif
                     @includeWhen(empty($smallShop) && app(\App\Services\Profiles\ProfileSystem::class)->isShownOn('web'), 'web-views.profiles._chosen-by')
                     @include('web-views.products.partials._shop')
+                    @includeWhen(isset($otherSellers) && empty($smallShop), 'web-views.products.partials._other-sellers', ['card' => $otherSellers ?? null])
                     @include('web-views.products.partials._words')
                 </div>
             </div>

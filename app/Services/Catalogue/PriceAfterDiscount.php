@@ -9,13 +9,13 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * The price a customer reads on a product is the one after its discount, so that is the one a list "from the cheapest" goes by, and the one
  * a price is asked for by. The rule is getProductPriceByType()'s: the discount of a running clearance sale stands in the place of the
- * product's own.
+ * product's own. It is always the price everybody pays: a list is in one order for everybody, and nothing that leaves the shop names the price of a group.
  */
 final class PriceAfterDiscount
 {
     public static function of(Product $product): float
     {
-        return (float) getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'value');
+        return (float) getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'value', isPublic: true);
     }
 
     public static function sort(Builder $products, string $direction): Builder

@@ -5,6 +5,7 @@ namespace App\View\Composers;
 use App\Models\Product;
 use App\Services\Catalogue\ProductQuestions;
 use App\Services\Checkout\WholeCoins;
+use App\Services\ProductCards\OffersOfAnArticle;
 use App\Services\Seo\SeoMetaResolver;
 use App\Services\Seo\SeoTagRenderer;
 use App\Services\Seo\StorefrontSeo;
@@ -36,6 +37,7 @@ class ProductSeoSupplementComposer
         private readonly StructuredDataBuilder $schema,
         private readonly StorefrontSeo         $storefront,
         private readonly ProductQuestions      $questions,
+        private readonly OffersOfAnArticle     $offers,
     )
     {
     }
@@ -68,11 +70,13 @@ class ProductSeoSupplementComposer
 
             // The page belongs to the storefront that served it, so that is the address it claims and the address its alternates
             // are grouped around. On the default storefront, and while storefronts are off, this is the URL above unchanged.
+            // Of the offers of one card one address is told, by every one of them.
+            $told = empty($typed) ? $this->offers->addressForSearch(product: $product) : $product;
             $canonical = empty($typed)
-                ? $this->storefront->canonicalInItsLanguage(url: route('product', [$product->slug]), request: request())
+                ? $this->storefront->canonicalInItsLanguage(url: route('product', [$told->slug]), request: request())
                 : $this->storefront->canonical($typed);
 
-            return $this->tags->renderCanonicalAndAlternates($canonical, $this->alternates($product));
+            return $this->tags->renderCanonicalAndAlternates($canonical, $this->alternates($told));
         } catch (\Throwable) {
             return '';
         }
@@ -132,7 +136,7 @@ class ProductSeoSupplementComposer
     /** What the basket asks for one unit, so a crawler reads the price a shopper pays and not the one crossed out beside it. */
     private function priceCharged(Product $product): float|string
     {
-        $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price);
+        $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price, isPublic: true);
 
         return $discount > 0 ? $product->unit_price - WholeCoins::of(amount: $discount) : $product->unit_price;
     }

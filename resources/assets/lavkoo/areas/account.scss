@@ -136,3 +136,8 @@ body.lk .lk-beside { overflow-x: auto; padding-block-end: 8px; --one: minmax(148
   dl { margin: 18px 0 0; > div { display: grid; grid-template-columns: repeat(var(--many), var(--one)); gap: 4px 18px; padding: 16px 0; border-block-start: 1px solid var(--lk-border); } }
   dt { grid-column: 1 / -1; color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 600; } dd { margin: 0; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; } }
 @media (max-width: 767.98px) { body.lk .lk-beside { --one: minmax(136px, 1fr); &__goods, dl > div { column-gap: 12px; } } }
+
+// ---- prices for a business -----------------------------------------------------------------------------------------------------------------------------------------
+body.lk .lk-business { form { display: grid; gap: 18px; max-width: 560px; > .lk-btn { justify-self: start; } }
+  &__facts { display: grid; gap: 14px; margin: 0; > div { display: grid; gap: 2px; } dt { color: var(--lk-second-ink); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 500; } dd { margin: 0; color: var(--lk-text); font-size: calc(17px * var(--lk-scale, 1)); font-weight: 700; overflow-wrap: anywhere; } } }
+@media (max-width: 575.98px) { body.lk .lk-business form > .lk-btn { justify-self: stretch; } }

@@ -1,0 +1,6 @@
+// Only whoever buys in a wholesale group is sent this one.
+@import "../mixins";
+
+// what a member of a group pays, and from how many pieces on
+body.lk .lk-by-many { display: grid; gap: 8px; padding-block: 14px; border-block: 1px solid var(--lk-hair); > b { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; } > small { color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); }
+  ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; } li { display: grid; gap: 2px; min-width: 104px; padding: 8px 14px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--lk-hair-strong); > span:first-child { color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); } } }

@@ -272,6 +272,18 @@ trait  AdminMenuWithRoutesTrait
                 "page_title_value" => 'product_Attribute_Setup',
             ],
             [
+                "page_title" => 'one_product_of_several_sellers',
+                "uri" => 'admin/product-cards',
+                "key" => 'ZGJzZWFyY2hhZG1pbi9wcm9kdWN0LWNhcmRz',
+                "uri_count" => '2',
+                "method" => 'GET',
+                "keywords" => 'shared card, same product, other sellers, offers, barcode',
+                "type" => 'menu',
+                "module" => 'catalog',
+                "priority" => '1',
+                "page_title_value" => 'one_product_of_several_sellers',
+            ],
+            [
                 "page_title" => 'what_products_tell',
                 "uri" => 'admin/product-facts',
                 "key" => 'ZGJzZWFyY2hhZG1pbi9wcm9kdWN0LWZhY3Rz',

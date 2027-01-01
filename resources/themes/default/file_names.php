@@ -6,6 +6,7 @@ return [
     'account_address_add' => '',
     'account_address_edit' => 'web-views.users-profile.account-address-edit',
     'account_orders' => 'web-views.users-profile.account-orders',
+    'account_wholesale' => 'web-views.users-profile.account-wholesale',
     'account_hall' => 'web-views.users-profile.account-hall',
     'user_account' => 'web-views.users-profile.user-account',
     'order_invoice' => 'web-views.order.invoice',

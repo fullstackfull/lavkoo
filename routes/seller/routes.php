@@ -81,6 +81,8 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
 
         Route::controller(InventoryController::class)->middleware('seller_can:products.view,products.manage')->group(function () {
             Route::get('inventory', 'index')->name('inventory.index');
+            Route::get('inventory/to-order', 'toOrder')->name('inventory.to-order');
+            Route::get('inventory/to-order/export', 'exportToOrder')->name('inventory.to-order.export');
             Route::get('inventory/movements', 'movements')->name('inventory.movements');
             Route::get('inventory/movements/export', 'exportMovements')->name('inventory.movements.export');
         });

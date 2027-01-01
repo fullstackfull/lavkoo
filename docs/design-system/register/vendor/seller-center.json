@@ -190,6 +190,14 @@
         "state": "composed",
         "composed": "The movements as a journal: what went in or out, why, by whom and what was left after it."
     },
+    "resources/views/seller-views/inventory/to-order.blade.php": {
+        "name": "To order",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A seller's own goods that run out, each with a bottle as full as its days, the figures beside it, the number to order and why."
+    },
     "resources/views/seller-views/issues/index.blade.php": {
         "name": "Nav issue center",
         "kind": "page",

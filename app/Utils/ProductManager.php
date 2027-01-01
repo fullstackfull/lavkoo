@@ -45,6 +45,8 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use App\Services\ProductCards\CardsAtAGlance;
+use App\Services\ProductCards\OffersInLists;
 use App\Services\Search\ProductSearchService;
 
 class ProductManager
@@ -63,7 +65,7 @@ class ProductManager
     public static function get_latest_products($request, $limit = 10, $offset = 1): array
     {
         $user = Helpers::getCustomerInformation($request);
-        $paginator = Product::active()
+        $paginator = app(OffersInLists::class)->once(products: Product::active())
             ->with(['rating', 'tags', 'seller.shop', 'flashDealProducts.flashDeal', 'clearanceSale' => function ($query) {
                 return $query->active();
             }])
@@ -115,7 +117,7 @@ class ProductManager
                 $query->where('customer_id', $user != 'offline' ? $user['id'] : '0');
             }]);
 
-        $products = ProductManager::getPriorityWiseNewArrivalProductsQuery(query: $products, dataLimit: $limit, offset: $offset);
+        $products = ProductManager::getPriorityWiseNewArrivalProductsQuery(query: app(OffersInLists::class)->once(products: $products), dataLimit: $limit, offset: $offset);
 
         $currentDate = date('Y-m-d H:i:s');
         $products?->map(function ($product) use ($currentDate) {
@@ -157,7 +159,7 @@ class ProductManager
             ->where('featured', 1)
             ->withCount(['orderDetails', 'reviews']);
 
-        $products = self::getPriorityWiseFeaturedProductsQuery(query: $products, dataLimit: $limit, offset: $request->get('page', $offset), appends: $request->all());
+        $products = self::getPriorityWiseFeaturedProductsQuery(query: app(OffersInLists::class)->once(products: $products), dataLimit: $limit, offset: $request->get('page', $offset), appends: $request->all());
 
         $products?->map(function ($product) use ($currentDate) {
             $flashDealStatus = 0;
@@ -217,7 +219,7 @@ class ProductManager
                 $query->where('customer_id', $user != 'offline' ? $user->id : '0');
             }]);
 
-        $productListData = ProductManager::getPriorityWiseTopRatedProductsQuery(query: $productListData->whereIn('id', $getReviewProductIds), dataLimit: $limit, offset: $offset);
+        $productListData = ProductManager::getPriorityWiseTopRatedProductsQuery(query: app(OffersInLists::class)->once(products: $productListData->whereIn('id', $getReviewProductIds)), dataLimit: $limit, offset: $offset);
 
         $productListData?->map(function ($product) use ($currentDate) {
             $flashDealStatus = 0;
@@ -277,7 +279,7 @@ class ProductManager
                 $query->where('customer_id', $user != 'offline' ? $user->id : '0');
             }]);
 
-        $productListData = ProductManager::getPriorityWiseBestSellingProductsQuery(query: $productListData->whereIn('id', $getOrderedProductIds), dataLimit: $limit, offset: $offset);
+        $productListData = ProductManager::getPriorityWiseBestSellingProductsQuery(query: app(OffersInLists::class)->once(products: $productListData->whereIn('id', $getOrderedProductIds)), dataLimit: $limit, offset: $offset);
 
         $productListData?->map(function ($product) use ($currentDate) {
             $flashDealStatus = 0;
@@ -387,7 +389,7 @@ class ProductManager
      */
     public static function normalizedSearchProductIds(?string $searchKey): array
     {
-        return $searchKey === null || trim($searchKey) === '' ? [] : app(ProductSearchService::class)->found($searchKey);
+        return $searchKey === null || trim($searchKey) === '' ? [] : app(OffersInLists::class)->withTheirCards(productIds: app(ProductSearchService::class)->found($searchKey));
     }
 
     /** @return array{total_size:int, limit:int, offset:int, products:array} */
@@ -432,7 +434,7 @@ class ProductManager
             ->whereIntegerInRaw('id', $found)
             ->withCount(['wishList' => fn ($query) => $query->where('customer_id', $user != 'offline' ? $user->id : '0')])
             ->when(isset($category) && $category != 'all', fn ($query) => self::whereInCategory(query: $query, category: $category));
-        $products = self::getPriorityWiseSearchedProductQuery(query: $products, found: $found, dataLimit: $limit, offset: $offset);
+        $products = self::getPriorityWiseSearchedProductQuery(query: app(OffersInLists::class)->once(products: $products), found: $found, dataLimit: $limit, offset: $offset);
 
         return [
             'total_size' => $products->total(),
@@ -724,7 +726,7 @@ class ProductManager
         $stockClearanceProductIds = StockClearanceProduct::active()->pluck('product_id')->toArray();
 
         //change review to ratting
-        $paginator = Product::with(['rating', 'reviews', 'tags', 'clearanceSale' => function ($query) {
+        $products = Product::with(['rating', 'reviews', 'tags', 'clearanceSale' => function ($query) {
             return $query->active();
         }])->active()
             ->withCount(['reviews', 'wishList' => function ($query) use ($user) {
@@ -736,9 +738,8 @@ class ProductManager
                 })->orWhere(function ($query) use ($stockClearanceProductIds) {
                     return $query->whereIn('id', $stockClearanceProductIds);
                 });
-            })
-            ->orderBy('id', 'desc')
-            ->paginate($limit, ['*'], 'page', $offset);
+            });
+        $paginator = app(OffersInLists::class)->once(products: $products)->orderBy('id', 'desc')->paginate($limit, ['*'], 'page', $offset);
 
         return [
             'total_size' => $paginator->total(),
@@ -1238,7 +1239,7 @@ class ProductManager
      */
     public static function firstOfEachCategory(iterable $categoryIds, int $many): array
     {
-        $all = self::inTheOrderOfACategory(query: Product::active()->whereIn('category_id', $categoryIds))->orderBy('products.id');
+        $all = self::inTheOrderOfACategory(query: app(OffersInLists::class)->once(products: Product::active()->whereIn('category_id', $categoryIds)))->orderBy('products.id');
 
         return self::ofFewColumns(query: $all, columns: ['id', 'category_id'])->toBase()->get()->groupBy('category_id')
             ->map(static fn ($products): array => $products->take($many)->pluck('id')->all())->all();
@@ -1945,7 +1946,7 @@ class ProductManager
     public static function getProductListData($request, $productUserID = null, $productAddedBy = null, $type = null): mixed
     {
         $found = self::foundForTheList(request: $request);
-        $products = self::productsOfTheList(request: $request, productUserID: $productUserID, productAddedBy: $productAddedBy, type: $type, found: $found);
+        $products = self::eachCardOnce(products: self::productsOfTheList(request: $request, productUserID: $productUserID, productAddedBy: $productAddedBy, type: $type, found: $found), request: $request, isOfOneShop: $productAddedBy !== null, type: $type);
 
         return self::inTheOrderAskedFor(products: self::asItsCardReadsThem(products: $products), request: $request, productUserID: $productUserID, productAddedBy: $productAddedBy, found: $found);
     }
@@ -1954,7 +1955,7 @@ class ProductManager
     public static function getProductListPage($request, int|string|null $perPage = null, $productUserID = null, $productAddedBy = null, $type = null): LengthAwarePaginator
     {
         $found = self::foundForTheList(request: $request);
-        $products = self::productsOfTheList(request: $request, productUserID: $productUserID, productAddedBy: $productAddedBy, type: $type, found: $found);
+        $products = self::eachCardOnce(products: self::productsOfTheList(request: $request, productUserID: $productUserID, productAddedBy: $productAddedBy, type: $type, found: $found), request: $request, isOfOneShop: $productAddedBy !== null, type: $type);
         $goesByPrice = in_array($request->get('sort_by'), ['low-high', 'high-low'], true) || $request['offer_type'] == 'clearance_sale';
         $goesByStars = in_array($request->get('sort_by'), ['rating-low-high', 'rating-high-low'], true) || $request['rating'] != null;
 
@@ -1967,10 +1968,19 @@ class ProductManager
         $page = LengthAwarePaginator::resolveCurrentPage();
         $perPage = PagedList::sizeOrTheShopsDefault(asked: $perPage);
         $places = array_flip($all->forPage($page, $perPage)->pluck('id')->all());
+        app(CardsAtAGlance::class)->expect(productIds: array_keys($places));
         $shown = self::asItsCardReadsThem(products: Product::active()->whereIn('products.id', array_keys($places)))
             ->withCount(['orderDetails', 'wishList'])->get()->sortBy(fn ($product): int => $places[$product->id])->values();
 
         return new LengthAwarePaginator(items: $shown, total: $all->count(), perPage: $perPage, currentPage: $page, options: ['path' => LengthAwarePaginator::resolveCurrentPath()]);
+    }
+
+    /** The shelf of one shop shows all that shop sells, and what somebody put into a deal by hand stays in it. */
+    private static function eachCardOnce(Builder $products, $request, bool $isOfOneShop, ?string $type): Builder
+    {
+        $isPickedByHand = $type !== null || FacadesRequest::is('flash-deals/*') || in_array($request['offer_type'], ['clearance_sale', 'featured_deal', 'flash-deals'], true);
+
+        return $isOfOneShop || $isPickedByHand ? $products : app(OffersInLists::class)->once(products: $products);
     }
 
     /** The products a list is about before a customer narrowed it, which is what its filters are offered from. */
@@ -2434,7 +2444,7 @@ class ProductManager
             ])->first();
 
             if ($digitalVariation) {
-                $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $digitalVariation['price']);
+                $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $digitalVariation['price'], variant: $digitalVariation['variant_key']);
                 $price = $digitalVariation['price'] - $discount;
                 $discountedUnitPrice = $digitalVariation['price'] - $discount;
                 $unit_price = $digitalVariation['price'];
@@ -2477,7 +2487,7 @@ class ProductManager
             $checkVariant = collect($variations)->where('type', $firstVariant)->first();
 
             if ($checkVariant) {
-                $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $checkVariant['price']);
+                $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $checkVariant['price'], variant: $firstVariant);
                 $price = $checkVariant['price'] - $discount;
                 $firstVariantInCart = true;
             }
@@ -2500,7 +2510,7 @@ class ProductManager
                     ->count() > 0);
         }
 
-        $discountType = getProductPriceByType(product: $product, type: 'discount_type', result: 'string');
+        $discountType = getProductPriceByType(product: $product, type: 'discount_type', result: 'string', price: $price + $discount, variant: $firstVariant);
         return [
             'first_variant_in_cart' => $firstVariantInCart,
             'quantity' => $initialProductQuantity,

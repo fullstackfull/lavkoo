@@ -6,6 +6,9 @@ use App\Exports\SellerCenterSheet;
 use App\Models\Shop;
 use App\Models\StockMovement;
 use App\Services\Documents\SheetFacts;
+use App\Services\Marketplace\Buying\BuyingDesk;
+use App\Services\Marketplace\Buying\BuyingRule;
+use App\Services\Marketplace\Buying\SheetOfWhatToOrder;
 use App\Services\SellerCenter\Lists\InventoryList;
 use App\Services\SellerCenter\TableFilters;
 use Generator;
@@ -26,7 +29,7 @@ class InventoryController extends SellerCenterController
 {
     private const MOVEMENTS_READ_AT_ONCE = 500;
 
-    public function __construct(private readonly InventoryList $inventory)
+    public function __construct(private readonly InventoryList $inventory, private readonly BuyingRule $buyingRule, private readonly BuyingDesk $buying)
     {
     }
 
@@ -48,6 +51,32 @@ class InventoryController extends SellerCenterController
             'currentView' => $this->inventory->view($request),
             'state' => $this->listState($products->total(), $filters->isFiltered() || $request->query('view')),
         ]);
+    }
+
+    /** What runs out of the seller's own goods and how much of it to order, where the administration lets sellers see it. */
+    public function toOrder(Request $request): View
+    {
+        abort_unless($this->buyingRule->isOnForSellers(), 404);
+
+        return view('seller-views.inventory.to-order', $this->buying->page(
+            asked: $this->buying->askedByASeller(),
+            page: max(1, $request->integer('page')),
+            address: route('seller.inventory.to-order'),
+            sellerId: $this->sellerId($request),
+        ));
+    }
+
+    public function exportToOrder(Request $request, SheetOfWhatToOrder $sheet): BinaryFileResponse
+    {
+        abort_unless($this->buyingRule->isOnForSellers(), 404);
+        $sellerId = $this->sellerId($request);
+
+        return Excel::download($sheet->of(
+            title: translate('what_to_order'),
+            facts: [translate('store') => Shop::query()->where('seller_id', $sellerId)->value('name'), translate('days_to_cover') => (string) $this->buyingRule->coverDays()],
+            lines: $this->buying->lines(asked: $this->buying->askedByASeller(), sellerId: $sellerId),
+            withSuppliers: false,
+        ), 'what-to-order.xlsx');
     }
 
     public function movements(Request $request): View

@@ -31,6 +31,7 @@ use App\Http\Controllers\Web\GuestOrderController;
 use App\Http\Controllers\Web\SecondLookController;
 use App\Http\Controllers\Web\OpenCustomerMessageController;
 use App\Http\Controllers\Web\CustomerDataCopyController;
+use App\Http\Controllers\Web\WholesaleController;
 use App\Http\Controllers\Web\CartController;
 use App\Http\Controllers\Web\ChattingController;
 use App\Http\Controllers\Web\CouponController;
@@ -396,6 +397,8 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::get('account-data-copy', [CustomerDataCopyController::class, 'download'])->name('account-data-copy.download')->middleware(['customer', 'throttle:10,1,data-copy']);
         Route::get('refer-earn', 'refer_earn')->name('refer-earn')->middleware('customer');
         Route::get('user-coupons', 'user_coupons')->name('user-coupons')->middleware('customer');
+        Route::get('user-wholesale', [WholesaleController::class, 'show'])->name('user-wholesale')->middleware('customer');
+        Route::post('user-wholesale', [WholesaleController::class, 'ask'])->name('user-wholesale.ask')->middleware(['customer', 'throttle:10,60,wholesale']);
         Route::get('user-restock-requests', 'restockRequestsView')->name('user-restock-requests')->middleware('customer');
         Route::post('user-restock-request-delete', 'deleteRestockRequest')->name('user-restock-request-delete')->middleware('customer');
     });

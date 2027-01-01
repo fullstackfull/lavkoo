@@ -4074,7 +4074,7 @@ environment and for an independent review board. Their words on the six are kept
 | 6 | Dynamic market management is completed, and tried with SA, AE, KW, QA, BH, OM, EG and SY, the last two added from the panel | No country is opened in production |
 
 **Refused, and why.** Reading decision 4 as an opening of level 3: it says itself that it is not. Marking an order delivered or cancelled, answering a customer, and sending notifications from the phone: they are not among the
-functions named, so they stay on the web. Taking a share of a discount from a shop on the platform's word alone: the decision asks for the shop's consent.
+functions named, so they stay on the web *(2026-12-31: a later decision of the owner opened four acts, each with a permission of its own that is off until it is given; it stands under its own heading in this file)*. Taking a share of a discount from a shop on the platform's word alone: the decision asks for the shop's consent.
 
 **What changes.** Code on branches only, under F-045 to F-049. Every new permission is off until somebody gives it.
 

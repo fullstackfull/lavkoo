@@ -205,6 +205,17 @@
         "state": "composed",
         "composed": "Each matter is a slip that says who speaks next (it waits, we answered, solved); a new one is a small sheet with kinds and urgency to tap and pictures that can be taken out again, and a refusal keeps every word; taking one away asks in a window"
     },
+    "resources/themes/default/web-views/users-profile/account-wholesale.blade.php": {
+        "name": "Account wholesale",
+        "kind": "page",
+        "forms": [
+            "user-wholesale.ask"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Where the business stands is said first (in, waits, turned down and why); who may ask gets three fields, and who waits or is in reads the name and number they gave"
+    },
     "resources/themes/default/web-views/users-profile/account-wishlist.blade.php": {
         "name": "My Wishlists",
         "kind": "page",

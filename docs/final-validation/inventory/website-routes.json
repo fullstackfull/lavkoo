@@ -157,6 +157,7 @@
 {"id":"RT-84a1c41ac5","kind":"route","surface":"website","name":"user-account","key":"GET user-account","source":"Web\\UserProfileController@user_account","market":"each","role":"customer"},
 {"id":"RT-0aebf18e2b","kind":"route","surface":"website","name":"user-coupons","key":"GET user-coupons","source":"Web\\UserProfileController@user_coupons","market":"each","role":"customer"},
 {"id":"RT-fcef6d648f","kind":"route","surface":"website","name":"user-restock-requests","key":"GET user-restock-requests","source":"Web\\UserProfileController@restockRequestsView","market":"each","role":"customer"},
+{"id":"RT-3c81d35faa","kind":"route","surface":"website","name":"user-wholesale","key":"GET user-wholesale","source":"Web\\WholesaleController@show","market":"each","role":"customer"},
 {"id":"RT-52ccb36a26","kind":"route","surface":"website","name":"vendor-shop","key":"GET vendor-shop/{slug}","source":"Web\\ShopViewController@seller_shop","market":"each","role":"customer or guest","needs":"a record for {slug}"},
 {"id":"RT-ac1d216dab","kind":"route","surface":"website","name":"vendors","key":"GET vendors","source":"Web\\WebController@getAllVendorsView","market":"each","role":"customer or guest"},
 {"id":"RT-b7ecb32a29","kind":"route","surface":"website","name":"wallet","key":"GET wallet","source":"Web\\UserWalletController@index","market":"each","role":"customer"},
@@ -290,5 +291,6 @@
 {"id":"RT-9abc62a3f3","kind":"route","surface":"website","name":"ticket-submit","key":"POST ticket-submit","source":"Web\\UserProfileController@submitSupportTicket","market":"each","role":"customer or guest"},
 {"id":"RT-cf52183e4d","kind":"route","surface":"website","name":"user-update","key":"POST user-account-update","source":"Web\\UserProfileController@getUserProfileUpdate","market":"each","role":"customer"},
 {"id":"RT-f8facf2c62","kind":"route","surface":"website","name":"user-restock-request-delete","key":"POST user-restock-request-delete","source":"Web\\UserProfileController@deleteRestockRequest","market":"each","role":"customer"},
+{"id":"RT-e0ea320096","kind":"route","surface":"website","name":"user-wholesale.ask","key":"POST user-wholesale","source":"Web\\WholesaleController@ask","market":"each","role":"customer"},
 {"id":"RT-1c8639d3f7","kind":"route","surface":"website","name":"vendor-shop/{id}","key":"POST vendor-shop/{id}","source":"Web\\WebController@seller_shop_product","market":"each","role":"customer or guest","needs":"a record for {id}"}
 ]}

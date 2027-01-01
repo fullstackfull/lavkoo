@@ -25,6 +25,7 @@ use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Platform\Policy;
 use App\Services\PlatformAdmin\PlatformAdminSchema;
+use App\Services\ProductCards\ProductCards;
 use App\Services\Profiles\Commission\CommissionStage;
 use App\Services\Profiles\ProfileSettings;
 use App\Services\Refund\CreditNotes;
@@ -34,6 +35,7 @@ use App\Services\Storefront\MultiCountryMode;
 use Illuminate\Support\Facades\DB;
 use Modules\AI\app\Models\AISetting;
 use function App\Utils\payment_gateways;
+use App\Services\Wholesale\WholesaleSettings;
 
 /**
  * Every feature of the shop that can be on or off, by the part of the shop it belongs to.
@@ -114,6 +116,9 @@ final class FeatureRegistry
                 Need::given(static fn (): bool => app(OfferedOfflinePaymentMethod::class)->listForCustomers()->exists(), 'needs_an_account_to_transfer_to'),
             ], page: ['admin.third-party.offline-payment-method.index'], told: true),
             new Feature(key: 'minimum_order', group: 'selling', reach: $everybody, switch: FeatureSwitch::setting('minimum_order_amount_status'), page: self::ORDER_SETTINGS, told: true),
+            new Feature(key: 'wholesale_prices', group: 'selling', reach: [Feature::WEB, Feature::APP, Feature::PANEL], switch: FeatureSwitch::setting(WholesaleSettings::STATUS), needs: [
+                Need::database(...WholesaleSettings::TABLES),
+            ], page: ['admin.wholesale.index'], here: true, beware: 'the_members_of_the_groups_pay_what_everybody_pays_until_it_is_on_again', told: true),
             new Feature(key: 'free_delivery', group: 'selling', reach: $everybody, switch: FeatureSwitch::setting('free_delivery_status'), page: self::ORDER_SETTINGS, told: true),
             new Feature(key: 'delivery_code', group: 'selling', reach: $everybody, switch: FeatureSwitch::setting('order_verification'), page: self::ORDER_SETTINGS, told: true),
             new Feature(key: 'chosen_countries', group: 'selling', reach: $everybody, switch: FeatureSwitch::setting('delivery_country_restriction'), page: self::DELIVERY_ZONES),
@@ -185,6 +190,7 @@ final class FeatureRegistry
                 Need::database(CampaignCoupons::TABLE, 'experience_campaigns'),
             ], page: self::RULES_OF_THE_COUPONS, here: true, beware: 'the_coupons_of_campaigns_will_work_at_any_time_so_stop_those_coupons_first', told: true),
             new Feature(key: 'percentage_coupons_on_small_baskets', group: 'coupons', reach: $everywhere, switch: FeatureSwitch::policy(MoneyRules::COUPONS_ARE_JUDGED_BY_THEIR_DISCOUNT, 'STORE_MONEY_RULES'), page: ['admin.settings.policies.group', ['group' => 'money']]),
+            new Feature(key: 'coupons_on_wholesale_goods', group: 'coupons', reach: [Feature::WEB, Feature::APP], switch: FeatureSwitch::setting(WholesaleSettings::COUPONS), after: 'wholesale_prices', here: true),
             new Feature(key: 'shared_discounts', group: 'coupons', reach: [Feature::PANEL], switch: FeatureSwitch::server('gcc.discounts.shares.enabled', 'GCC_DISCOUNT_SHARES'), needs: [
                 Need::database('order_discount_shares', 'discount_agreements'),
             ]),
@@ -202,6 +208,10 @@ final class FeatureRegistry
             new Feature(key: 'seller_answers_reviews', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::setting('vendor_review_reply_status'), page: self::SELLER_SETTINGS, after: 'outside_sellers', toldToSellers: true),
             new Feature(key: 'seller_changes_orders', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::setting('vendor_can_edit_order'), page: self::SELLER_SETTINGS, after: 'outside_sellers', toldToSellers: true),
             new Feature(key: 'sellers_have_their_own_coupons', group: 'sellers', reach: [Feature::WEB, Feature::SELLERS], switch: FeatureSwitch::server('gcc.seller.sees_only_its_own_coupons', 'GCC_SELLER_OWN_COUPONS_ONLY'), after: 'outside_sellers', first: 'the_new_release_of_the_sellers_app_has_to_be_in_the_stores_first_an_older_one_shows_no_coupon_of_the_shop'),
+            new Feature(key: 'sellers_have_wholesale_prices', group: 'sellers', reach: [Feature::SELLERS], switch: FeatureSwitch::setting(WholesaleSettings::BY_SELLERS), after: 'wholesale_prices', here: true, toldToSellers: true),
+            new Feature(key: 'product_cards', group: 'sellers', reach: [Feature::WEB, Feature::APP, Feature::SELLERS, Feature::PANEL], switch: FeatureSwitch::setting(ProductCards::SETTING), needs: [
+                Need::database('product_cards', 'product_card_offers', 'product_card_requests'),
+            ], page: ['admin.product-cards.index'], after: 'outside_sellers', here: true, told: true),
             new Feature(key: 'commission_comes_back', group: 'sellers', reach: [Feature::PANEL], switch: FeatureSwitch::server('gcc.refunds.the_shop_gets_the_commission_back', 'GCC_REFUND_GIVES_THE_COMMISSION_BACK'), needs: [
                 Need::database('refund_transactions.commission_given_back'),
             ], after: 'outside_sellers'),

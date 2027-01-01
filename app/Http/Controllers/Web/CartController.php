@@ -18,6 +18,7 @@ use App\Services\Checkout\WholeCoins;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\RestockProductService;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Wholesale\WholesalePrices;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
@@ -107,20 +108,20 @@ class CartController extends Controller
             // times per matching iteration.
             foreach (json_decode($product->variation) ?? [] as $productVariation) {
                 if ($productVariation->type == $string) {
-                    $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $productVariation->price);
+                    $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $productVariation->price, variant: $string, quantity: (int) $requestQuantity);
                     $unit_price = $productVariation->price;
                     $quantity = $productVariation->qty;
                 }
             }
         } else {
-            $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price);
+            $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price, quantity: (int) $requestQuantity);
             $unit_price = $product->unit_price;
             $quantity = $product->current_stock;
         }
 
         $digitalVariation = DigitalProductVariation::where(['product_id' => $product['id'], 'variant_key' => $request['variant_key']])->first();
         if ($product['product_type'] == 'digital' && $digitalVariation) {
-            $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $digitalVariation['price']);
+            $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $digitalVariation['price'], variant: $request['variant_key'], quantity: (int) $requestQuantity);
             $unit_price = $digitalVariation['price'];
             $quantity = $digitalVariation['price'];
 
@@ -147,7 +148,7 @@ class CartController extends Controller
                 ])->count() > 0);
         }
 
-        $discountType = getProductPriceByType(product: $product, type: 'discount_type', result: 'string');
+        $discountType = getProductPriceByType(product: $product, type: 'discount_type', result: 'string', price: $unit_price, variant: $string, quantity: (int) $requestQuantity);
 
         return [
             'price' => webCurrencyConverter($unit_price * $requestQuantity - WholeCoins::of(amount: $discount * $requestQuantity)),
@@ -465,13 +466,13 @@ class CartController extends Controller
             $count = count(json_decode($product->variation));
             for ($i = 0; $i < $count; $i++) {
                 if (json_decode($product->variation)[$i]->type == $str) {
-                    $discount = Helpers::getProductDiscount($product, json_decode($product->variation)[$i]->price);
+                    $discount = $this->discountOf(product: $product, price: json_decode($product->variation)[$i]->price, variant: $str, quantity: (int) $request['quantity']);
                     $price = json_decode($product->variation)[$i]->price - $discount;
                     $quantity = json_decode($product->variation)[$i]->qty;
                 }
             }
         } else {
-            $discount = Helpers::getProductDiscount($product, $product->unit_price);
+            $discount = $this->discountOf(product: $product, price: $product->unit_price, variant: null, quantity: (int) $request['quantity']);
             $price = $product->unit_price - $discount;
             $quantity = $product->current_stock;
         }
@@ -538,6 +539,11 @@ class CartController extends Controller
         }
     }
 
+    private function discountOf(object $product, float|int|string $price, ?string $variant, int $quantity): float
+    {
+        return app(WholesalePrices::class)->of(product: $product, listPrice: (float) $price, variant: $variant, quantity: $quantity)?->discount() ?? Helpers::getProductDiscount($product, $price);
+    }
+
     function addToCartDigitalProduct($request, $product): array
     {
         $price = $product->unit_price;
@@ -556,7 +562,7 @@ class CartController extends Controller
             $isGuest = 0;
         }
 
-        $getProductDiscount = Helpers::getProductDiscount($product, $price);
+        $getProductDiscount = $this->discountOf(product: $product, price: $price, variant: $request['variant_key'], quantity: (int) $request['quantity']);
         $cartArray = [
             'customer_id' => $customerId,
             'product_id' => $product['id'],

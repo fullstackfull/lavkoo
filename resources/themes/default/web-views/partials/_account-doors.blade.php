@@ -32,6 +32,9 @@
         <h2><span>{{ translate('about_me') }}</span>@if ($roomy)<x-lk.scene name="pin" :height="76" />@endif</h2>
         <a href="{{ route('user-account') }}" @if (Request::is('user-account*')) aria-current="page" @endif><x-lk.icon name="user" /><span>{{ translate('my_Profile') }}</span></a>
         <a href="{{ route('account-address') }}" @if (Request::is('account-address*')) aria-current="page" @endif><x-lk.icon name="pin" /><span>{{ translate('addresses') }}</span></a>
+        @if (app(\App\Services\Wholesale\WholesaleSettings::class)->areOn())
+            <a href="{{ route('user-wholesale') }}" @if (Request::is('user-wholesale')) aria-current="page" @endif><x-lk.icon name="store" /><span>{{ translate('prices_for_businesses') }}</span></a>
+        @endif
     </div>
     <div @class(['lk-rooms__group', 'lk-pane' => $roomy])>
         <h2><span>{{ translate('help_and_support') }}</span>@if ($roomy)<x-lk.scene name="chat" :height="76" />@endif</h2>

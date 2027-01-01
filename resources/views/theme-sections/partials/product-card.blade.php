@@ -7,6 +7,7 @@
      $product, $addToCart, $wishlisted; a list adds $inList (its own words for the page and its class), $quickView, $aboveTheFold and $nameThePicture. --}}
 @use('App\Services\Theme\Studio\PictureSizes')
 @inject('__card', 'App\Services\Theme\ProductCard')
+@inject('__glance', 'App\Services\ProductCards\CardsAtAGlance')
 @php
     $__inList = $inList ?? false;
     $__first = $aboveTheFold ?? false;
@@ -22,7 +23,9 @@
     $__off = $__unitPrice > 0 && $__saved > 0 ? (int) round($__saved / $__unitPrice * 100) : 0;
     $__shownPrice = getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string');
 
-    $__rating = getOverallRating($product->reviews);
+    // Of a card with offers of several sellers the stars are those of all its offers.
+    $__sellers = $__glance->of(productId: (int) $product->id);
+    $__rating = $__sellers ? [$__sellers['rating'], $__sellers['reviews']] : getOverallRating($product->reviews);
     // A list that did not ask for the brands of its products does not ask for them one by one.
     $__brand = !$__inList || $product->relationLoaded('brand') ? $product->brand?->name : null;
     $__soldOut = $__card::isSoldOut(product: $product);
@@ -68,7 +71,7 @@
         <div class="ml-card__line">
             @if ($__brand)<span class="ml-brandline">{{ $__brand }}</span>@endif
             @if ($__rating[0] > 0)
-                <span class="ml-stars"><span class="visually-hidden sr-only">{{ translate('rating') }}:</span><x-lk.icon name="star" size="14" /> {{ $__rating[0] }} <small>({{ count($product->reviews ?? []) }})</small></span>
+                <span class="ml-stars"><span class="visually-hidden sr-only">{{ translate('rating') }}:</span><x-lk.icon name="star" size="14" /> {{ $__rating[0] }} <small>({{ $__sellers ? $__sellers['reviews'] : count($product->reviews ?? []) }})</small></span>
             @endif
         </div>
 
@@ -77,6 +80,10 @@
         @include('theme-sections.partials.shade-picker', ['product' => $product])
 
         <x-lk.price :now="$__shownPrice" :before="$__saved > 0 ? webCurrencyConverter(amount: $__unitPrice) : null" :class="mb_strlen($__shownPrice) > 12 ? 'ml-price is-long' : 'ml-price'" />
+
+        @if ($__sellers)
+            <a class="ml-sellers" href="{{ $__address }}#other-sellers" data-lk-sellers="{{ $__sellers['sellers'] }}">{{ strtr(translate('sold_by_:sellers'), [':sellers' => countOf(of: 'seller', count: $__sellers['sellers'])]) }}</a>
+        @endif
 
         @if ($addToCart ?? false)
             @include('theme-sections.partials.cart-button', ['product' => $product])
