@@ -409,6 +409,7 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         $this->buildThemeWorld(withCountryColumn: false);
         $this->createTheThemeAssetsTable();
         $this->createTheTableOfProductFigures();
+        (require database_path('installation-tables/2026_08_09_700007_create_warehouses_table.php'))->up();
         (require database_path('installation-tables/2026_08_10_800020_create_delivery_syria_parcels_table.php'))->up();
 
         Schema::withoutForeignKeyConstraints(function (): void {
