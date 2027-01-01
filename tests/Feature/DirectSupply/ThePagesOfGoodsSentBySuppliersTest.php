@@ -68,6 +68,7 @@ class ThePagesOfGoodsSentBySuppliersTest extends AdminPagesTestCase
 
         $this->get(route('admin.odoo.purchases.agreements.index'))->assertOk();
         $this->post(route('admin.odoo.purchases.agreements.store'), ['supplier_id' => $supplier->id, 'role' => 'mediates', 'request_sent_by' => 'shop', 'starts_on' => '2026-01-01'])->assertSessionHasErrors('commission_percent');
+        $this->post(route('admin.odoo.purchases.agreements.store'), ['supplier_id' => $supplier->id, 'role' => 'mediates', 'commission_percent' => '100.5', 'request_sent_by' => 'shop', 'starts_on' => '2026-01-01'])->assertSessionHasErrors('commission_percent');
         $this->post(route('admin.odoo.purchases.agreements.store'), ['supplier_id' => $supplier->id, 'role' => 'buys_and_sells', 'request_sent_by' => 'shop', 'starts_on' => '2026-01-01'])->assertSessionHasNoErrors();
         $agreement = SupplyAgreement::query()->sole();
         DB::table('supply_agreements')->update(['created_by' => 99]);

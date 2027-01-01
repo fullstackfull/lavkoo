@@ -23,7 +23,7 @@ class AgreementRequest extends FormRequest
         return [
             'supplier_id' => ['required', 'integer'],
             'role' => ['required', Rule::enum(SupplyRole::class)],
-            'commission_percent' => ['nullable', ...DecimalRules::percent(required: $this->input('role') === SupplyRole::Mediates->value)],
+            'commission_percent' => ['nullable', ...DecimalRules::percent(required: $this->input('role') === SupplyRole::Mediates->value), 'numeric', 'max:100'],
             'request_sent_by' => ['required', Rule::in(SupplyAgreements::SENT_BY)],
             'provider_code' => ['nullable', 'string', 'max:64', Rule::in(array_keys((array) config('fulfillment.providers', [])))],
             'sales_channel' => ['nullable', Rule::enum(SalesChannel::class)],

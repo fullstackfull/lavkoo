@@ -82,6 +82,7 @@ The guards are red and were not touched. Lines of the engine are in [engine.md](
 - `StaffProductInventory`: `SaleController`, for the same reason. `StaffGovernanceInventory`: `AgreementController`, which reads only the name of who wrote and who approved an agreement.
 - `StaffScopeDocTest`, the document: "the rule of each of their 47 cost actions", with the routes of this part, each answering `unavailable`. `StaffSliceSixScreensTest`: 11 controllers of costs in place of 5, the six of this part added.
 - `SaudiRouteSurfaceTest`, DECLARED_ADDITIONS: every `GET` and `POST` of `admin/odoo/purchases`, as `routes/admin/odoo/purchases.php` names them. Until a switch of this part was on, all but the switches lead back to the switches.
+- `.github/workflows/ci.yml`: `tests/Feature/DirectSupply` in a real-engine group and in the strict-mode job. It passes there: 561 tests with the costs and the purchases on MariaDB 10.11 with `ONLY_FULL_GROUP_BY`.
 - `PersonalColumns`: `supplier_claims.reason`, a code of ours. The notes of this part are emptied in a copy.
 
 ## Taken from Premier Dash (`96e71f59f49a82249df093f9176c9ff4bc8a3763`, read only)
