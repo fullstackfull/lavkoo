@@ -15,6 +15,8 @@ The part "Paying later" of [PROGRAM.md](PROGRAM.md). Everything ships off in eve
 | What may be shown under a price | `Bnpl/Plans`, tag `payments.plans` | built |
 | The companies that lend in Egypt, at Paymob, FawryPay and Kashier | `Bnpl/Plans/ProgrammesOfEgypt.php`, asked through `ProgrammeRegister` | built, asked by no page yet |
 | What may be said of one bank or one company under a price | `Bnpl/Plans/PlansOfAWay.php`, tag `payments.way_plans` | built, passed on the simulator, asked by no page yet |
+| Cancelling a purchase nobody made, at deema, Madfu and Taly | `InstalmentConnector::end()` | built, passed on the simulator |
+| The plan under a basket in the app and the payment of that basket have one account | `ThePriceAndThePaymentAgreeTest` | passed on the simulator for Saudi Arabia, the Emirates and Kuwait |
 
 ## How a contract is added
 
@@ -116,7 +118,6 @@ One row for a company at a gateway; the keys are those of [egypt.md](egypt.md). 
 - `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest`: `Bnpl/Connectors/PromiseConnector.php` COUNTRY, `Bnpl/Connectors/PromisesOfTheEngine.php` COUNTRY and STORED. They turn the market of a stored attempt into its country.
 - `tests/Fixtures/storefront-key-stored-readings.php`: `TabbyProvider.php` `regionOf` 1 in place of `through` 1, and `PromisesOfTheEngine.php` `begin` 1. The reading moved into a method of its own.
 - `SaudiLiteralsAllowListTest`: `TabbyRegion.php` SAR and the region, `TamaraCountry.php` SA and SAR, `AbilitiesOfPayingLater.php` SA, `MadfuConnector.php` SAR; `TabbyProvider.php` SA leaves the list. They are facts of a provider with their source, and choose nothing for a shop.
-- `EveryGatewayIsDescribedByWhatItsCodeDoesTest::ISOLATED_BY_TESTS_OF_THEIR_OWN`: `['fatoorah']`. Tabby and Tamara are described by their connectors now, which the same test asks for, and their isolation is tested in `tests/Feature/Payments/Bnpl` and `tests/Feature/PaymentEngine/PayLater`.
 
 ## Next
 
