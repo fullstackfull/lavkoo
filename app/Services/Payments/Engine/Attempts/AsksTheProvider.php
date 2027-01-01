@@ -2,10 +2,13 @@
 
 namespace App\Services\Payments\Engine\Attempts;
 
+use App\Enums\Payments\ExclusionReason;
 use App\Enums\Payments\PaymentCapability;
 use App\Enums\Payments\PaymentState;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
+use App\Services\Payments\Engine\Contracts\AsksAboutPlans;
+use App\Services\Payments\Engine\Contracts\EndsWhatWaits;
 use App\Services\Payments\Engine\Contracts\OpensAccounts;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
@@ -43,6 +46,9 @@ final class AsksTheProvider
             Log::critical('payments.the_account_of_an_attempt_cannot_be_opened', ['attempt' => $attemptId, 'gateway' => $attempt->route->gateway]);
 
             return $attempt;
+        }
+        if (!$this->attempts->stillHoldsThePayer(attemptId: $attemptId) || !$this->stillHasItsPlan(attempt: $attempt)) {
+            return $this->attempts->ofId($attemptId);
         }
         if (!$this->attempts->claimToSend(attemptId: $attemptId)) {
             return $this->attempts->whatStandsFor(attemptId: $attemptId);
@@ -97,11 +103,42 @@ final class AsksTheProvider
         };
     }
 
+    /** Ends a payment nobody made yet, where the provider can. What it answers is what is known from then on. */
+    public function end(string $attemptId): Attempt
+    {
+        return $this->ask(attemptId: $attemptId, kind: 'another_way', question: static fn (PaymentConnector $connector, AccountInUse $account, Attempt $attempt): ?ProviderAnswer
+            => $connector instanceof EndsWhatWaits ? $connector->end(account: $account, attempt: $attempt) : null);
+    }
+
     public function pageOf(Attempt $attempt): ?string
     {
         $page = $attempt->kept[self::PAGE] ?? null;
 
         return is_string($page) && in_array($attempt->state, [PaymentState::SENT, PaymentState::WAITING, PaymentState::UNKNOWN], true) ? $page : null;
+    }
+
+    /**
+     * The plan is asked for once more before anything is sent. One that is gone ends the attempt, and the customer chooses again; where nobody answered,
+     * nothing is sent and the attempt may be tried again.
+     */
+    private function stillHasItsPlan(Attempt $attempt): bool
+    {
+        if ($attempt->state !== PaymentState::CREATED || $attempt->route->way?->plan === null) {
+            return true;
+        }
+        $connector = $this->connectors->connector($attempt->route->gateway);
+        try {
+            $stands = $connector instanceof AsksAboutPlans && $connector->stillOffers(account: $this->accounts->ofAttempt(attempt: $attempt), attempt: $attempt);
+        } catch (Throwable $failure) {
+            Log::warning('payments.provider_did_not_answer', ['attempt' => $attempt->id, 'gateway' => $attempt->route->gateway, 'asked' => 'plan', 'failure' => $failure::class]);
+
+            return false;
+        }
+        if (!$stands) {
+            $this->attempts->heard(attemptId: $attempt->id, answer: new ProviderAnswer(state: PaymentState::FAILED, said: ExclusionReason::PLAN_NOT_OFFERED->value), kind: 'plan');
+        }
+
+        return $stands;
     }
 
     /** @param Closure(PaymentConnector, AccountInUse, Attempt): ?ProviderAnswer $question */

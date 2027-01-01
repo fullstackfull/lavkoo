@@ -25,6 +25,10 @@ final class CopyOfAMarket
             );
         }
 
+        foreach (array_filter($content->places, static fn (array $row): bool => $row['market'] === $from) as $row) {
+            $content = $content->with(section: SettingsContent::PLACES, key: SettingsContent::placeKey(kind: $row['kind'], programme: $row['programme'], market: $to), row: ['position' => $row['position']]);
+        }
+
         return $content;
     }
 

@@ -2206,6 +2206,7 @@ function getVariantPrice(formSelector = ".add-to-cart-details-form") {
                 if (response.quantity_changed_since) {
                     getVariantPrice(formSelector);
                 }
+                formsAnsweredBy(formSelector).each((_, form) => form.dispatchEvent(new CustomEvent("lk:price")));
 
             },
             complete: function (request, reason) {

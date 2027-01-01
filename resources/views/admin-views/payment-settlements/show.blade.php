@@ -1,4 +1,6 @@
 @php
+    use App\Services\Payments\Settlements\Enums\ItemKind;
+
     $settled = $item->settled_currency ?? $item->paid_currency;
     $written = static fn (mixed $amount, ?string $currency): ?string => $amount === null ? null : amountWithCode(is_object($amount) ? $amount->toFloat() : $amount, $currency);
     $ties = $item->ties->sortBy('id');
@@ -31,6 +33,7 @@
                 <dl class="k-facts k-facts--lines">
                     <div><dt>{{ translate('the_customer_paid') }}</dt><dd class="k-num" dir="ltr">{{ $written($item->paid_amount, $item->paid_currency) }}</dd></div>
                     <div><dt>{{ translate('merchant_account') }}</dt><dd><a href="{{ route('admin.payment-settlements.accounts.show', $item->merchant_account_id) }}"><bdi>{{ $item->account?->label }}</bdi></a></dd></div>
+                    @if ($item->way)<div><dt>{{ translate('way_of_paying') }}</dt><dd>{{ sideBySide([translate('way_of_paying_' . $item->way), $item->programme ? Str::headline($item->programme) : null]) }}</dd></div>@endif
                     <div><dt>{{ translate('number_of_the_provider') }}</dt><dd><bdi class="k-num" dir="ltr">{{ $item->provider_reference ?? '—' }}</bdi></dd></div>
                     <div><dt>{{ translate('number_of_the_attempt') }}</dt><dd><bdi class="k-num" dir="ltr">{{ $item->attempt_key }}</bdi></dd></div>
                     @if ($item->parent)<div><dt>{{ translate('the_payment_it_belongs_to') }}</dt><dd><a href="{{ route('admin.payment-settlements.show', $item->parent_id) }}" dir="ltr">{{ $written($item->parent->paid_amount, $item->parent->paid_currency) }}</a></dd></div>@endif
@@ -43,6 +46,7 @@
                     <dl class="k-facts k-facts--lines">
                         <div><dt>{{ translate('before_the_fees') }}</dt><dd class="k-num" dir="ltr">{{ $written($item->settled_amount, $settled) ?? '—' }}</dd></div>
                         <div><dt>{{ translate('fee_of_the_provider') }}</dt><dd class="k-num" dir="ltr">{{ $written($item->expected_fee, $settled) ?? translate('nobody_said') }}</dd></div>
+                        @if ($item->expected_share !== null)<div><dt>{{ translate('of_it_for_the_instalments') }}</dt><dd class="k-num" dir="ltr">{{ $written($item->expected_share, $settled) }}</dd></div>@endif
                         <div><dt>{{ translate('tax_on_the_fee') }}</dt><dd class="k-num" dir="ltr">{{ $written($item->expected_fee_tax, $settled) ?? translate('nobody_said') }}</dd></div>
                         <div class="is-sum"><dt>{{ translate('should_reach_the_bank') }}</dt><dd class="k-num" dir="ltr">{{ $written($item->expected_net, $settled) ?? '—' }}</dd></div>
                         @if ($item->expected_on)<div><dt>{{ translate('due_on') }}</dt><dd>{{ dateForItsReaders($item->expected_on, 'j M Y') }}</dd></div>@endif
@@ -96,6 +100,19 @@
                 @foreach ($about as $row)@include('admin-views.payment-settlements.partials._difference', ['hasItem' => false, 'mayDecide' => false])@endforeach
                 @foreach ($differences as $row)@include('admin-views.payment-settlements.partials._difference', ['hasItem' => false])@endforeach
             </ul>
+        @endif
+
+        @if ($mayDecide && $item->kind === ItemKind::Collected)
+            <details class="k-settle__explain">
+                <summary>{{ translate('the_gateway_cannot_give_this_money_back') }} <x-k.icon name="chevron-down" :size="16" /></summary>
+                <p class="k-note">{{ translate('write_down_what_the_customer_is_owed_it_stays_open_until_two_people_agree_and_no_money_moves_from_here') }}</p>
+                <form class="k-fields" method="POST" action="{{ route('admin.payment-settlements.claim', $item->id) }}">
+                    @csrf
+                    <x-k.field :label="translate('amount') . ' (' . $item->paid_currency . ')'" for="k-claim-amount" :error="$errors->first('amount')" required><input class="form-control" type="number" step="any" min="0" dir="ltr" id="k-claim-amount" name="amount" value="{{ old('amount') }}" required></x-k.field>
+                    <x-k.field :label="translate('note')" for="k-claim-note" :error="$errors->first('note')" required><input class="form-control" type="text" id="k-claim-note" name="note" maxlength="500" value="{{ old('note') }}" required></x-k.field>
+                    <button class="k-btn k-btn--primary" type="submit">{{ translate('write_the_claim_down') }}</button>
+                </form>
+            </details>
         @endif
     </div>
 @endsection

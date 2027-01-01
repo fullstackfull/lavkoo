@@ -8,7 +8,7 @@ Branch `claude/pay-local-gateways`, from `claude/payments-base`. Nothing here is
 
 **Next**
 1. The engine settles only what the provider told with amount **and currency**, and a connector may not fill in a currency from our side. Neither Paymera nor MTN Cash is known to name one. Either their answers turn out to carry a currency (a test account shows it), or the engine learns to take the currency recorded for the terminal as proof. Until one of the two, every payment accepted there is "amount not told" on the list of payments to look at.
-2. The engine hands a chosen way on. Until it does, `FrozenRoute::$way` is null and a payment of Paymob shows card, wallet and Apple Pay as before. What the other parts need is under [What the other parts call](#what-the-other-parts-call).
+2. The engine asks `PaymobConnector::whyNotOpen()` before settings are published. Until it does, a way without a number can be published; it is then refused when a customer chooses it, and Paymob is told nothing.
 3. One test payment with each provider, in the order of [What waits for a test account](#what-waits-for-a-test-account).
 
 **First step for whoever goes on**: `php vendor/bin/phpunit tests/Feature/PaymentEngine/LocalGateways`, then point 1. `TheJourneysOfEgyptAndSyriaTest` shows all three from start to end, and `tests/Feature/Concurrency/LocalGatewaysConcurrencyTest` several at once, which needs MariaDB or MySQL.
@@ -48,7 +48,7 @@ Looked at on 2027-01-01 at `101c82692`, before anything was added. `paymob_accep
 | Pay links | missing | built: one way, amount, end and our reference; found by its order; ended; money that came first is told | the three tests of a link |
 | valU, Souhoola, Forsa, Aman, Contact, MOGO, TRU, Sympl, KLIVVR, Halan, Mylo | missing | built; part or whole given back | `test_a_part_is_given_back_only_where_the_way_allows_it` |
 | Seven, Premium | missing | built; the whole only. A part is refused before Paymob is asked, and never becomes the whole | the same |
-| A claim on the order for a part that cannot be given back | missing | the refusal has its reason; **the claim is the engine's and the desk's** | |
+| A claim on the order for a part that cannot be given back | missing | built with the engine: refused, nothing sent, written down for a person | `TheWayThatIsOpenedIsTheNumberPaymobIsToldTest` |
 | Bank instalments | missing | built; **waits for the provider**: its number exists only live | `test_a_plan_of_a_bank_is_asked_for_again_and_sent_with_the_payment` |
 | The affordability widget | missing | what a page gives it is built, always with our number, for seeing or choosing; **the page itself is of "Plans under the price"** | `test_the_widget_names_its_number_and_an_amount_in_piastres_and_no_secret` |
 | A plan checked by the server, then `pre_selected_plan` | missing | built | `test_a_plan_nobody_can_confirm_now_is_not_sent` |
@@ -62,12 +62,20 @@ Looked at on 2027-01-01 at `101c82692`, before anything was added. `paymob_accep
 
 | Part | What | Why |
 |---|---|---|
-| Engine | `PaymobConnector::ways($account, $currency)` gives each way with its number | fills `ChosenWay::$integration`; the connector refuses a number of another way |
-| Engine | `PaymobConnector::link()` and `endLink()` | nobody calls them yet: a contract for links is missing |
-| Engine, desk | `PaymobWay::givesBack()` and `givesBackAPart()` | so that a refund that cannot be is a claim before it is asked |
+| Engine, before publishing | `PaymobConnector::whyNotOpen($account, $currency, $open, $closed)` gives each way that cannot be opened and the key of its reason | no number in this currency, another number than the one on the account, a way Paymob does not have there, or a page that would show a way the shop closed |
+| Engine | `PaymobConnector::link()` and `endLink()` | nobody makes a link yet: a contract for links is missing |
+| Panel | `PaymobConnector::ways($account, $currency)` gives each way with its number | to offer for ticking only what has a number |
 | Paying later, plans | `PaymobBankPlans::widget()` and `of()` | amount and number have to reach the widget as numbers, its script is a module, and it is pinned to one version with its fingerprint |
 
-An assignment that ticks kiosk, lenders or bank instalments before the engine hands the way on would open the ordinary page. Do not tick them until then.
+### From the way a shop opens to the number Paymob is told
+
+`TheWayThatIsOpenedIsTheNumberPaymobIsToldTest` walks this through the engine for all 18 ways of Egypt, each beside a payment of Saudi Arabia.
+
+- The number stands on the account. One written beside a way in the settings of a shop may repeat it, and where the two differ nothing is sent.
+- A plan is asked for again before the start. Gone: the payment ends and the customer chooses again. No answer: nothing is sent and it may be tried again.
+- **A kiosk holds the next way back.** No page read says that its number ends or how to end it, so a customer who took one cannot choose another way for the same order until a person ends it. Ask Paymob how long a number lives before the kiosk is opened.
+- Money of a kiosk, and a part through Seven or Premium, is refused before Paymob is asked and can be written down as a claim for a person.
+
 
 ## Paymob
 

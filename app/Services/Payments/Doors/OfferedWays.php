@@ -35,6 +35,39 @@ final readonly class OfferedWays
         );
     }
 
+    /** A card is a card whoever takes it: a second gateway that takes nothing but what the first one does is not offered beside it. The first in the order stands. */
+    public function eachOnce(): self
+    {
+        $kept = $taken = [];
+        foreach ($this->ways as $way) {
+            $isOfCards = $way->takesCardsAlone();
+            if ($isOfCards && $taken !== [] && array_udiff($way->kinds, $taken, static fn (PaymentMethodKind $one, PaymentMethodKind $other): int => strcmp($one->value, $other->value)) === []) {
+                $kept = $way->isDefault ? array_map(static fn (WayToPay $one): WayToPay => $one->key === $firstOfCards ? $one->asTheDefault() : $one, $kept) : $kept;
+                continue;
+            }
+            if ($isOfCards) {
+                $firstOfCards ??= $way->key;
+                $taken = [...$taken, ...$way->kinds];
+            }
+            $kept[] = $way;
+        }
+
+        return new self(context: $this->context, version: $this->version, ways: $kept, judged: $this->judged);
+    }
+
+    /** @return list<string> the wallets that stand together under one heading; none where there is only one */
+    public function wallets(): array
+    {
+        $wallets = array_column(array_filter($this->ways, static fn (WayToPay $way): bool => $way->isAWallet()), 'key');
+
+        return count($wallets) > 1 ? $wallets : [];
+    }
+
+    public function meaningOf(string $key): ?string
+    {
+        return collect($this->ways)->firstWhere('key', $key)?->meaning();
+    }
+
     public function has(string $key): bool
     {
         return in_array($key, array_column($this->ways, 'key'), true);

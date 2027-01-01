@@ -6,17 +6,19 @@ Part of [PROGRAM.md](PROGRAM.md). Branch `claude/pay-settlements`. Nothing here 
 
 | | |
 |---|---|
-| Built | accounts with dated rules and tariffs, one record for each payment, refund and dispute, lines tied to payments, shares of transfers, differences for two people, the running costs, six pages, facts for Odoo |
+| Built | accounts with dated rules and tariffs, one record for each payment, refund and dispute, lines tied to payments, shares of transfers, differences for two people, the running costs, seven pages, facts for Odoo. For Egypt: charges by way and lender, the shop's share of instalments, claims on payments, the report |
 | Bound | to the engine, whose payments and refunds are read every hour, and to the general import, whose tables are read and never written to |
-| Proved | with invented data on SQLite, MariaDB 10.11 and MySQL 8.0: on the real engine with a provider that does not exist, on a fake of the import (`StatementsInMemory`), and on the real import in a throwaway merge with `claude/odoo-channels` at `46c059bc9`. No provider, bank or Odoo was asked |
+| Proved | with invented data on SQLite, MariaDB 10.11 and MySQL 8.0: on the real engine with a provider that does not exist, on a fake of the import (`StatementsInMemory`), and on the real import in a throwaway merge with `claude/odoo-channels` at `818f35b6d`. No provider, bank or Odoo was asked |
 | Off | both switches, for every shop |
-| Waits | for `claude/odoo-channels` to join this base. Until then there are no statements, every payment waits for its evidence, and four tests of `TheStatementsOfTheImportAreReadTest` are skipped |
+| Waits | for `claude/odoo-channels` to join this base. Until then there are no statements, every payment waits for its evidence, and five tests of `TheStatementsOfTheImportAreReadTest` are skipped |
 
 ## First step for whoever goes on
 
-1. When `claude/odoo-channels` is on the base, run `TheStatementsOfTheImportAreReadTest`. Its four skipped tests run by themselves then.
+1. When `claude/odoo-channels` is on the base, run `TheStatementsOfTheImportAreReadTest`. Its five skipped tests run by themselves then.
 2. Replace the number field "source of its statements" on the page of the rules with a choice of the sources of the import, and link a statement to its page there.
-3. Disputes: the engine keeps none yet. `MoneyOfPayments::takenAway()` takes one as soon as it does; `MoneyOfTheEngine` is where to read it.
+3. The engine has to store `way` and `programme` on `payment_attempts` and hand them on in `FrozenRoute::$way`. `MoneyOfPayments` reads them there already, and the report counts attempts by them as soon as the columns are there.
+4. Get one real export from Kashier, Fawry and Paymob (see below) and compare its columns with the template `gateway_statement` of the import.
+5. Disputes: the engine keeps none yet. `MoneyOfPayments::takenAway()` takes one as soon as it does; `MoneyOfTheEngine` is where to read it.
 
 ## The two switches (`PolicyRegistry`)
 
@@ -40,6 +42,54 @@ Part of [PROGRAM.md](PROGRAM.md). Branch `claude/pay-settlements`. Nothing here 
 - **A difference** is explained by one person and agreed to by another. Nothing is booked to close it. Two that cancel out are both shown. If its figures change after that, a new one opens.
 - **The fee in the costs** has one place for each order: the estimate, and then the real fee in its stead. The tax on a fee is left out of it. Closed days are left alone.
 
+## Ways, lenders and instalments
+
+Written for [egypt.md](egypt.md), and good for every market. No rate is written by us: a charge nobody entered gives no expected amount.
+
+- **A charge may hold for one way of paying, one bank, lender or network of outlets, and one origin of card.** The lender goes before the way, the way before the origin. If a payment does not say its lender and a charge for one exists, the page says that it is unsure.
+- **The shop's share of an instalment plan** is a charge of its own (`instalments`) beside the fee, each with its tax. Where no share is written, a fee written for that way or lender is the whole price. The general fee alone is not taken for it: then the cost is not known.
+- **What the credit costs the customer** is between the customer and the lender. It is no charge here, and no figure of it is kept.
+- **The customer's instalments at the lender are no payments to the shop.** A payment is written from the engine only. A line of a statement that names no payment of ours is a difference, and a transfer is no income.
+- **A refund** has its own charge by way and lender. Whether the first fee and the share come back is said for each of them.
+
+## Claims: money for a person
+
+`ClaimsOnPayments` opens a difference with somebody who follows it. It is closed by evidence or by two people, and nothing is given back from here.
+
+| Claim | Where it comes from | When it ends |
+|---|---|---|
+| paid twice | the engine marked both attempts; the later one is the claim | when it went back |
+| paid after the order was cancelled, or after its goods were let go | the engine | when it went back, or the engine takes its mark away |
+| the gateway refused the refund | a refused refund; the same one tried again is one claim | when a later refund covers it |
+| owed to the customer | a person writes it on the page of the payment, for example where a gateway gives back the whole payment only | when two people agree, or the whole payment went back |
+
+## The report
+
+By shop, company, merchant account, gateway, way, lender or month, each currency by itself: attempts, payments and orders apart, what waits for an answer, collected, refunded, fees with their tax, received by the bank, still to arrive, held, and how many do not agree. Each line leads to its payments and each payment to its order, attempt, statement, transfer and entry. It shows nothing of a customer.
+A fee is the provider's own figure where a statement gives it, and the expected one elsewhere. Attempts by way or lender are not shown until the engine stores them.
+
+## Statements of Kashier, Fawry and Paymob
+
+Read on 2027-01-01 in their public documents. Nothing was asked of a provider. **None of the three publishes the columns of its file**, so none was invented, and no reader of its own was written. A file goes through the template `gateway_statement` of the import, where a person matches the columns and sees a preview.
+
+| Provider | Documented | Not documented |
+|---|---|---|
+| Kashier | [settlement](https://developers.kashier.io/docs/accept-payments/settlement): an Excel file at `GET /v3/payment/settlement/windows/batches/export`; windows and batches as JSON, with `totalOriginalAmount`, `totalFees`, `totalVat`, `totalSettlementAmount`; an order says `isSettled`, `settlementWindowId`, `settlementBatchId`. Windows are in live mode only | the columns of the file; whether a fee comes back with a refund; the shop's share of instalments |
+| FawryPay | [status V2](https://developers.fawrystaging.com/fawrypay/checkingPaymentStatus/getPaymentStatusV2): `paymentAmount`, `orderAmount`, `fawryFees`, `installmentInterestAmount` (paid by the customer) | any settlement file or interface. `fawryFees` is not said to be the merchant's commission, so it is not used as one |
+| Paymob | [reports](https://developers.paymob.com/paymob-docs/payments-and-features/core-features/transaction-inquiry-and-reports): a CSV of transactions or transfers; the inquiry names `accept_fees_cents_int`, `vat_cents_int`, `settlement_amount_cents_int`, `is_settled` | the columns of the file, and what those fields mean: the samples are nought or empty |
+
+A batch of Kashier holds totals and not payments, so it cannot be tied to a payment without the file. Reading it belongs to the connector of Kashier (`claude/pay-kashier`). There `merchantOrderId` is the number of our attempt and the provider's number is `orderId`, so a line that names a `TX-` number nobody told us before is still tied by ours.
+
+## One bank line, once
+
+Proposed to the channels of Odoo on 2027-01-01, to stand in the same words in `docs/odoo/channels.md`. What it says of them is how their code works at `818f35b6d`:
+
+1. The bank lines and their uses are theirs alone: `channel_bank_lines` and `channel_bank_uses`. This part reads the uses and never writes, claims or releases one.
+2. A line of the bank is used for a transfer in one place, `BankBook::payout()`. What of it is used there is free for nothing else, here or there.
+3. A transfer of a gateway is a row of `channel_payouts`, as any other. `payment_settlement_shares` parts it among its payments and is no second use of the line.
+4. The arrival at the bank is declared once, by them, as `channel.payout_received`. No event of this part books it.
+5. They give `gateway_settlements` to the matching centre, one for each statement; this part gives `gateway_payments`, one for each payment.
+
 ## Who sees what
 
 `payments_approve_settlements` decides; it, `payments_see_accounts` or `payments_export` opens the pages. An employee kept to some markets sees the payments and differences of those only. What a whole account comes to, and rules for every market, are for those who are kept to none. Approving rules and closing days ask for the password again.
@@ -55,6 +105,8 @@ The real fee reaches Odoo by way of the running costs, once. When Odoo is away t
 
 - 100 SAR shown as 97 AED with fee 3, and 10 KWD shown as 119 AED with fee 4: 94 and 115, so 209. One transfer of 209 is used once; 207 leaves 2 open.
 - 1,000 collected, 100 given back, 30 fees, 50 held: 820. 810 leaves 10 open, and the 50 stand apart.
+- 1,000 by a bank's instalments, fee 2% and 1, share 6%, tax a tenth (all invented): fee 81, of it 60 for the share, tax 8.10, so 910.90.
+- One settlement with InstaPay, a code and a lender, and a card missing from it: 391.20 arrived and 293.30 stated. Read again nothing is added; with the missing payment everything agrees.
 
 ## What it does not do
 
@@ -66,13 +118,15 @@ The real fee reaches Odoo by way of the running costs, once. When Odoo is away t
 
 ## Pictures (invented data)
 
-[The list](pictures/settlements-index.webp) · [one payment](pictures/settlements-show.webp) · [differences](pictures/settlements-differences.webp) · [an account](pictures/settlements-account.webp) · [its rules](pictures/settlements-profile.webp)
+[The list](pictures/settlements-index.webp) · [one payment](pictures/settlements-show.webp) · [differences](pictures/settlements-differences.webp) · [an account](pictures/settlements-account.webp) · [its rules](pictures/settlements-profile.webp) · [the report by way of paying](pictures/settlements-report.webp) · [a payment by instalments](pictures/settlements-instalments.webp) · [rules with a lender](pictures/settlements-rules-of-a-lender.webp)
 
 ## For the owner, not guessed
 
 1. Is the tax on a fee recovered, or a cost? It is left out of the costs until somebody says.
 2. On which day is a fee booked: of the payment, of the statement or of the transfer?
 3. To which account does the difference of exchange go?
+4. Is the shop's share of instalments booked with the fees of the gateway or to an account of its own? Until somebody says, it is part of the fee.
+5. One real settlement export each from Kashier, Fawry and Paymob.
 
 ## Lines proposed for the lists kept by hand
 
@@ -97,4 +151,5 @@ None was edited here. These guards stay red until somebody who keeps the list ag
 | `StaffJobInventoryTest`, `EveryScheduledCommandDeclaresItsMarketTest`, `EveryScheduledTaskDeclaresItsMarketTest`, `TheClockRunsEachTaskAtItsHourTest` | `payments:settlements`, EVERY_MARKET_AT_ONCE, `47 * * * *` | reads the payments of all markets in one pass, each by the rules of its own account |
 | `CiEveryTestDirectoryRunsOnARealEngineTest`, `CiStrictModeCoverageIsDeclaredTest`, `gate-chunks.txt` | `tests/Feature/PaymentEngine` | one line for all parts of payments |
 | `PolicyRegistryLegalSeparationTest` | the two switches, group `finance` | off by default |
+| `EveryColumnAddedToOurOwnTablesRollsBackTest`, REACHES_OUR_OWN_TABLES | `2027_08_07_100100_tell_the_lender_and_its_share_in_a_settlement` | adds `programme` and `expected_share` to two tables of this part; its way back is tested in `TheTablesAreAddedAndTakenBackTest` |
 | `NoWordIsAskedForInASpellingNoTranslatorWroteTest`, `CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME` | the count this part adds, which the test prints | the key is made of the value of a closed list (`Settlements/Enums`), and every value has its text in all seven languages |

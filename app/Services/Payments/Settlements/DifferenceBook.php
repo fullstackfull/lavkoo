@@ -62,6 +62,12 @@ final class DifferenceBook
         ]);
     }
 
+    /** @throws NotSettled */
+    public function follow(PaymentSettlementDifference $difference, int $by): void
+    {
+        $this->move(difference: $difference, from: [DifferenceState::Waiting, DifferenceState::Open, DifferenceState::Explained], action: 'payment_settlement.difference_followed', says: static fn (): array => ['responsible_id' => $by]);
+    }
+
     /** @throws NotSettled where the same person explained it */
     public function agree(PaymentSettlementDifference $difference, int $by): void
     {

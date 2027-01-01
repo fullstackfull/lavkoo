@@ -4,6 +4,7 @@ namespace App\Services\Payments\Engine\Data;
 
 use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\WhyThisAccount;
+use App\Services\Payments\Engine\Routing\WaysOfAnAssignment;
 
 /** One gateway the customer is offered, with the one account that would take the money. Only `gateway`, names, logo, methods and `isDefault` leave the server. */
 final readonly class RoutingOffer
@@ -15,6 +16,10 @@ final readonly class RoutingOffer
      * @param array<string, string> $names by language; empty where the owner gave none
      * @param list<string> $products of the provider that the contract opens, empty where nothing narrows them
      * @param string|null $ability which version of {@see GatewayAbility} proved it
+     * @param ChosenWay|null $way the one it is offered for, with the number this account has for it; its plan is the provider's own
+     * @param bool $asksForAWay the account carries several ways, and a payment is not started until one of them is named
+     * @param bool $isShown whether the product and the basket may speak of it
+     * @param int $carriesAt which account carries this way first, the smaller before
      */
     public function __construct(
         public string $gateway,
@@ -29,25 +34,28 @@ final readonly class RoutingOffer
         public ?string $environment = null,
         public array $products = [],
         public ?string $ability = null,
+        public ?ChosenWay $way = null,
+        public bool $asksForAWay = false,
+        public bool $isShown = true,
+        public int $carriesAt = WaysOfAnAssignment::PRIORITY,
     ) {
     }
 
     /** The same offer at the place it is shown in. */
     public function at(int $position, bool $isDefault): self
     {
-        return new self(
-            gateway: $this->gateway,
-            accountId: $this->accountId,
-            assignmentId: $this->assignmentId,
-            position: $position,
-            isDefault: $isDefault,
-            methods: $this->methods,
-            because: $this->because,
-            settlementCurrency: $this->settlementCurrency,
-            names: $this->names,
-            environment: $this->environment,
-            products: $this->products,
-            ability: $this->ability,
-        );
+        return new self(...[...get_object_vars($this), 'position' => $position, 'isDefault' => $isDefault]);
+    }
+
+    /** In the place the customer finds its way at. Where other gateways carry that way too, it stands there by the order of who carries it. */
+    public function inAList(?int $position, bool $isBeforeOthers): self
+    {
+        return new self(...[...get_object_vars($this), 'position' => $position, 'because' => $isBeforeOthers ? WhyThisAccount::SMALLER_PRIORITY->value : $this->because]);
+    }
+
+    /** How a list and the client call it: the way where it stands for one, and the gateway otherwise. */
+    public function name(): string
+    {
+        return $this->way === null || $this->way->kind === PaymentMethodKind::HOSTED_PAGE ? $this->gateway : $this->way->name();
     }
 }

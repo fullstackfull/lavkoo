@@ -3,9 +3,13 @@
 namespace App\Models;
 
 use App\Enums\Payments\AttemptRaised;
+use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Services\Payments\Engine\Data\Attempt;
+use App\Services\Payments\Engine\Data\ChosenWay;
 use App\Services\Payments\Engine\Data\FrozenRoute;
+use App\Services\Payments\Engine\Data\PaysFrom;
+use App\Services\Payments\Engine\Data\ShownToPay;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,21 +32,30 @@ class PaymentAttempt extends Model
     /** What the contract said when the payment began. */
     public const UNDER_WHICH_CONTRACT = ['contract_country', 'merchant_country', 'contract_reference', 'branch_code', 'order_country', 'products', 'ability'];
 
+    /** What the customer chose, and the number of the account for it. */
+    public const BY_WHICH_WAY = ['way', 'programme', 'plan', 'integration', 'payer_mark'];
+
     public const FROZEN = [
         'payment_request_id', 'market', 'company_id', 'gateway', 'account_id', 'assignment_id', 'external_merchant', 'region', 'environment',
         'credentials_version', 'settlement_profile_id', 'settings_version', 'amount', 'currency', 'units', 'channel', 'reference_scope',
         ...self::UNDER_WHICH_CONTRACT,
+        ...self::BY_WHICH_WAY,
     ];
 
     protected $table = 'payment_attempts';
 
     protected $guarded = [];
 
+    protected $hidden = ['pays_from'];
+
     protected $casts = [
         'state' => PaymentState::class,
         'raised' => AttemptRaised::class,
         'kept' => 'array',
         'products' => 'array',
+        'shown' => 'array',
+        'shown_until' => 'datetime',
+        'pays_from' => 'encrypted:array',
         'company_id' => 'integer',
         'account_id' => 'integer',
         'assignment_id' => 'integer',
@@ -90,6 +103,20 @@ class PaymentAttempt extends Model
         return $this->carried_out_at !== null && $this->carried_out_at < $attempt->created_at;
     }
 
+    public function chosenWay(): ?ChosenWay
+    {
+        $kind = PaymentMethodKind::tryFrom((string) $this->way);
+
+        return $kind === null ? null : new ChosenWay(kind: $kind, programme: $this->programme, plan: $this->plan, integration: $this->integration);
+    }
+
+    /** The customer holds a number, a picture or a request that takes money anywhere, without coming back here. */
+    public function mayBePaidElsewhere(): bool
+    {
+        return $this->shown !== null && in_array($this->state, [PaymentState::SENT, PaymentState::WAITING, PaymentState::UNKNOWN], true)
+            && ($this->shown_until === null || $this->shown_until->isFuture());
+    }
+
     public function toAttempt(): Attempt
     {
         return new Attempt(
@@ -119,12 +146,15 @@ class PaymentAttempt extends Model
                 orderCountry: $this->order_country,
                 products: $this->products ?? [],
                 ability: $this->ability,
+                way: $this->chosenWay(),
             ),
             state: $this->state,
             providerReference: $this->provider_reference,
             idempotencyKey: $this->idempotency_key,
             kept: $this->kept ?? [],
             raised: $this->raised?->value,
+            shown: $this->shown === null ? null : new ShownToPay(...$this->shown),
+            paysFrom: $this->pays_from === null ? null : new PaysFrom(...$this->pays_from),
         );
     }
 }

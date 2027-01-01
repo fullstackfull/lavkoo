@@ -38,13 +38,41 @@ final readonly class WayToPay
         return array_key_exists($key, self::OWN);
     }
 
+    public function isAWallet(): bool
+    {
+        return $this->kinds === [PaymentMethodKind::MOBILE_WALLET];
+    }
+
+    /** What choosing it means, in one sentence; null where the customer goes to the page of a provider and comes back. */
+    public function meaning(): ?string
+    {
+        return match (count($this->kinds) === 1 ? $this->kinds[0] : null) {
+            PaymentMethodKind::PAY_CODE => translate('you_get_a_number_and_pay_with_it_at_an_outlet_or_in_an_app'),
+            PaymentMethodKind::INSTAPAY => translate('you_scan_a_code_or_agree_to_a_request_in_your_app'),
+            PaymentMethodKind::MOBILE_WALLET => translate('you_agree_to_the_payment_in_your_wallet'),
+            PaymentMethodKind::PAY_LATER, PaymentMethodKind::BANK_INSTALMENTS => translate('you_pay_in_parts_once_the_company_has_agreed'),
+            default => null,
+        };
+    }
+
+    public function takesCardsAlone(): bool
+    {
+        return in_array(PaymentMethodKind::CARD, $this->kinds, true)
+            && array_filter($this->kinds, static fn (PaymentMethodKind $kind): bool => !in_array($kind, [PaymentMethodKind::CARD, PaymentMethodKind::APPLE_PAY, PaymentMethodKind::GOOGLE_PAY], true)) === [];
+    }
+
+    public function asTheDefault(): self
+    {
+        return new self(...[...get_object_vars($this), 'isDefault' => true]);
+    }
+
     /** @return list<string> */
     public static function ownWays(): array
     {
         return array_keys(self::OWN);
     }
 
-    /** @return array{key_name: string, additional_datas: array{gateway_title: string, gateway_image: string}, logo_url: ?string, kinds: list<string>, is_default: bool} */
+    /** @return array{key_name: string, additional_datas: array{gateway_title: string, gateway_image: string}, logo_url: ?string, kinds: list<string>, text: ?string, is_default: bool} */
     public function toTheApp(): array
     {
         return [
@@ -52,6 +80,7 @@ final readonly class WayToPay
             'additional_datas' => ['gateway_title' => $this->title, 'gateway_image' => (string) $this->image],
             'logo_url' => $this->logo,
             'kinds' => array_map(static fn (PaymentMethodKind $kind): string => $kind->value, $this->kinds),
+            'text' => $this->meaning(),
             'is_default' => $this->isDefault,
         ];
     }

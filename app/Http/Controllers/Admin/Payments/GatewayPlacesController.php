@@ -11,6 +11,7 @@ use App\Services\Payments\Panel\Data\SettingsContent;
 use App\Services\Payments\Panel\GatewayOverview;
 use App\Services\Payments\Panel\MarketsOfTheShop;
 use App\Services\Payments\Panel\OrderOfTheGateways;
+use App\Services\Payments\Panel\OrderOfTheWays;
 use App\Services\Payments\Panel\SettingsDesk;
 use App\Services\Payments\Panel\WordsOfAChange;
 use Illuminate\Contracts\View\View;
@@ -27,6 +28,7 @@ class GatewayPlacesController extends PaymentPanelController
         WordsOfAChange $words,
         private readonly GatewayOverview $overview,
         private readonly OrderOfTheGateways $order,
+        private readonly OrderOfTheWays $ways,
         private readonly CopyOfAMarket $copy,
         private readonly PaymentSettings $settings,
     ) {
@@ -52,6 +54,7 @@ class GatewayPlacesController extends PaymentPanelController
                 channel: $asked['channel'] ?? null,
             ),
             'counts' => collect($gateways)->mapWithKeys(fn (string $gateway): array => [$gateway => $this->settings->governs(gateway: $gateway, market: $market->key)])->all(),
+            'ways' => isset($asked['currency']) || isset($asked['channel']) ? [] : $this->ways->read(content: $draft->content, market: $market->key),
             'overview' => $this->overview,
             'words' => $this->words,
         ]);
@@ -60,6 +63,15 @@ class GatewayPlacesController extends PaymentPanelController
     public function save(PlacesRequest $request): RedirectResponse
     {
         $market = $this->markets->find(market: $request->validated('market')) ?? abort(404);
+
+        if ($request->has('ways')) {
+            return $this->kept(edit: fn (SettingsContent $content): SettingsContent => $this->ways->write(
+                content: $content,
+                market: $market->key,
+                positions: $request->positions(),
+                priorities: $request->priorities(),
+            ));
+        }
 
         return $this->kept(edit: fn (SettingsContent $content): SettingsContent => $this->order->write(
             content: $content,

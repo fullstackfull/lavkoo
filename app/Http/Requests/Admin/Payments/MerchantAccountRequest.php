@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin\Payments;
 use App\Services\Payments\Engine\Data\CredentialField;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Panel\Contracts\MerchantAccounts;
+use App\Services\Payments\Panel\Data\ContractFacts;
 use App\Services\Payments\Panel\Data\MarketCard;
 use App\Services\Payments\Panel\Data\NewMerchantAccount;
 use App\Services\Payments\Panel\GatewayOverview;
@@ -31,7 +32,7 @@ class MerchantAccountRequest extends FormRequest
             'environment' => ['required', 'in:test,live'],
             'region' => [Rule::requiredIf(($gateway?->regions ?? []) !== []), 'nullable', Rule::in(array_keys($gateway?->regions ?? []))],
             'external_merchant' => ['nullable', 'string', 'max:120'],
-        ] : []) + [
+        ] + RulesOfAContract::rules() : []) + [
             'is_shared_outside' => ['nullable', 'boolean'],
             'label' => ['required', 'string', 'max:120'],
             'keys' => ['array:' . implode(',', array_column($gateway?->fields ?? [], 'name'))],
@@ -60,6 +61,7 @@ class MerchantAccountRequest extends FormRequest
             externalMerchant: $this->validated('external_merchant'),
             isSharedOutside: $this->boolean('is_shared_outside'),
             secrets: $this->keysTyped(),
+            contract: ContractFacts::fromForm(form: $this->validated('contract') ?? []),
         );
     }
 

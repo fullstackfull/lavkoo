@@ -17,6 +17,11 @@
         </ol>
         @foreach ($refusals as $key => $refusal)<p class="k-pay-row__wrong">{{ $words->row(section: 'assignments', key: $key) }}: {{ \App\Services\Payments\Panel\WordsOfPaying::named($refusal->words) }}</p>@endforeach
     @endif
+    @if (\App\Services\Payments\Panel\PaymentPanelPermissionService::seesAccounts() && $accounts !== [])
+        <div class="k-account__do">
+            @foreach ($accounts as $id => $account)<x-k.button size="sm" :href="route('admin.payments.gateways.accounts.contract', ['account' => $id]) . '#test'">{{ translate('test_if_it_fits') }}: {{ $account->label }}</x-k.button>@endforeach
+        </div>
+    @endif
     <x-k.facts class="k-pay-heard" :items="[
         [translate('last_trial_payment'), $row->news->lastTrialAt === null ? translate('not_known') : sideBySide([translate($row->news->lastTrialPassed ? 'passed' : 'failed'), $never($row->news->lastTrialAt)])],
         [translate('open_payment_attempts'), $row->news->openAttempts ?? translate('not_known')],

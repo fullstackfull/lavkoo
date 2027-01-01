@@ -1,14 +1,17 @@
 <?php
 
 use App\Http\Controllers\Admin\Payments\CollectionPaperController;
+use App\Http\Controllers\Admin\Payments\ContractController;
 use App\Http\Controllers\Admin\Payments\GatewayController;
 use App\Http\Controllers\Admin\Payments\GatewayListController;
 use App\Http\Controllers\Admin\Payments\GatewayMoveController;
 use App\Http\Controllers\Admin\Payments\GatewayPlacesController;
 use App\Http\Controllers\Admin\Payments\MerchantAccountController;
 use App\Http\Controllers\Admin\Payments\PaymentPreviewController;
+use App\Http\Controllers\Admin\Payments\ProvedCountryController;
 use App\Http\Controllers\Admin\Payments\SettingsDraftController;
 use App\Http\Controllers\Admin\Payments\SettingsHistoryController;
+use App\Http\Controllers\Admin\Payments\UnansweredPaymentController;
 use App\Http\Middleware\ThePaymentPanelIsReady;
 use App\Http\Requests\Admin\Payments\GatewaySectionRequest;
 use App\Services\Payments\Panel\PaymentPanelPermissionService as May;
@@ -53,9 +56,30 @@ Route::prefix('admin/payments/gateways')->name('admin.payments.gateways.')
                 Route::post('{account}/stop', 'stop')->whereNumber('account')->middleware('module:' . May::ORDER_AND_SWITCH)->name('stop');
             });
 
+            Route::controller(ContractController::class)->group(function () {
+                Route::get('{gateway}/contract', 'create')->where('gateway', '[a-z0-9_-]+')->middleware('module:' . May::CHANGE_KEYS)->name('contract.new');
+                Route::get('accounts/{account}/contract', 'show')->whereNumber('account')->name('accounts.contract');
+                Route::post('accounts/{account}/contract', 'update')->whereNumber('account')->middleware(['module:' . May::CHANGE_KEYS, 'admin_step_up'])->name('accounts.contract.write');
+            });
+
+            Route::controller(ProvedCountryController::class)->group(function () {
+                Route::get('{gateway}/countries', 'index')->where('gateway', '[a-z0-9_-]+')->name('countries');
+                Route::middleware('module:' . May::APPROVE_LINKS)->group(function () {
+                    Route::post('{gateway}/countries', 'propose')->where('gateway', '[a-z0-9_-]+')->name('countries.propose');
+                    Route::post('{gateway}/countries/close', 'takeBack')->where('gateway', '[a-z0-9_-]+')->name('countries.close');
+                    Route::post('countries/{proposal}/approve', 'approve')->whereNumber('proposal')->middleware('admin_step_up')->name('countries.approve');
+                    Route::post('countries/{proposal}/drop', 'drop')->whereNumber('proposal')->name('countries.drop');
+                });
+            });
+
             Route::prefix('papers')->name('papers.')->controller(CollectionPaperController::class)->middleware('module:' . May::APPROVE_LINKS)->group(function () {
                 Route::post('{paper}/approve', 'approve')->whereNumber('paper')->middleware('admin_step_up')->name('approve');
                 Route::post('{paper}/revoke', 'revoke')->whereNumber('paper')->name('revoke');
+            });
+
+            Route::controller(UnansweredPaymentController::class)->middleware('module:' . May::END_ATTEMPTS)->group(function () {
+                Route::get('unanswered', 'index')->name('unanswered');
+                Route::post('unanswered/{attempt}/end', 'end')->whereUuid('attempt')->middleware('admin_step_up')->name('unanswered.end');
             });
 
             Route::prefix('{gateway}/move')->where(['gateway' => '[a-z0-9_-]+'])->controller(GatewayMoveController::class)->group(function () {

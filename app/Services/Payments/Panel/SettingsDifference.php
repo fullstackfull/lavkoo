@@ -13,7 +13,10 @@ use App\Services\Payments\Panel\Data\SettingsContent;
 final class SettingsDifference
 {
     /** What ties an account, and with it a company and a bank, to a market. Changing any of the rest is a matter of order and of on and off. */
-    private const TIES = ['currency', 'company', 'channels', 'methods', 'min', 'max', 'from', 'until'];
+    private const TIES = [
+        SettingsContent::ASSIGNMENTS => ['currency', 'company', 'channels', 'methods', 'countries', 'products', 'closed', 'min', 'max', 'from', 'until'],
+        SettingsContent::WAYS => ['min', 'max', 'integration'],
+    ];
 
     public function __construct(private readonly MerchantAccounts $accounts)
     {
@@ -92,7 +95,7 @@ final class SettingsDifference
             to: $new,
             gateway: $this->gatewayOf(section: $section, row: $old ?? $new, key: $key),
             markets: $this->marketsOf(section: $section, key: $key, row: $old ?? $new, before: $before, after: $after),
-            permission: $section === SettingsContent::ASSIGNMENTS ? PaymentPanelPermissionService::APPROVE_LINKS : PaymentPanelPermissionService::ORDER_AND_SWITCH,
+            permission: isset(self::TIES[$section]) ? PaymentPanelPermissionService::APPROVE_LINKS : PaymentPanelPermissionService::ORDER_AND_SWITCH,
         )];
     }
 
@@ -111,7 +114,7 @@ final class SettingsDifference
                     to: $value,
                     gateway: $this->gatewayOf(section: $section, row: $new, key: $key),
                     markets: $this->marketsOf(section: $section, key: $key, row: $new, before: $before, after: $after),
-                    permission: $section === SettingsContent::ASSIGNMENTS && in_array($field, self::TIES, true)
+                    permission: in_array($field, self::TIES[$section] ?? [], true)
                         ? PaymentPanelPermissionService::APPROVE_LINKS
                         : PaymentPanelPermissionService::ORDER_AND_SWITCH,
                 );
@@ -125,7 +128,8 @@ final class SettingsDifference
     {
         return match ($section) {
             SettingsContent::OFFERS => $row['gateway'],
-            SettingsContent::ASSIGNMENTS => $this->accounts->find(id: $row['account'])?->gateway,
+            SettingsContent::ASSIGNMENTS, SettingsContent::WAYS => $this->accounts->find(id: $row['account'])?->gateway,
+            SettingsContent::PLACES => null,
             default => $this->accounts->find(id: (int) $key)?->gateway,
         };
     }

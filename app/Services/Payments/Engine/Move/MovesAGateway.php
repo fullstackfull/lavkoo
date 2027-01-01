@@ -14,6 +14,7 @@ use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\Data\PaymentContext;
 use App\Services\Payments\Engine\Routing\GovernedMarkets;
 use App\Services\Payments\Engine\Routing\OldWay;
+use App\Services\Payments\Engine\Routing\WhatCanStart;
 use App\Services\Payments\Engine\Sellers\CollectionMandates;
 use App\Services\Payments\Engine\Sellers\WhoSells;
 use App\Services\Payments\Engine\Settings\SettingsDocument;
@@ -52,6 +53,7 @@ final class MovesAGateway
         private readonly SettingsVersions $versions,
         private readonly SettingsDocument $documents,
         private readonly StorefrontCurrency $currencies,
+        private readonly WhatCanStart $starts,
     ) {
     }
 
@@ -66,7 +68,7 @@ final class MovesAGateway
             return $plan(MovePlan::FROM_NOTHING, isMoved: true);
         }
         $description = $this->connectors->describe($gateway);
-        if ($description === null || !$description->can(PaymentCapability::START) || !$description->can(PaymentCapability::SEVERAL_ACCOUNTS)) {
+        if ($description === null || !$this->starts->canStart(gateway: $gateway) || !$description->can(PaymentCapability::SEVERAL_ACCOUNTS)) {
             return $plan(MovePlan::FROM_NOTHING, problems: ['this_gateway_cannot_serve_several_shops_yet']);
         }
         $currency = $this->currencies->currencyOfSales(country: $market)?->code;

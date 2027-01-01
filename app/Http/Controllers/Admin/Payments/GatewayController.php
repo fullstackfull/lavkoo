@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Payments;
 
+use App\Enums\Payments\PaymentMethodKind;
 use App\Http\Requests\Admin\Payments\GatewaySectionRequest;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Panel\Data\SettingsContent;
@@ -56,6 +57,8 @@ class GatewayController extends PaymentPanelController
             'markets' => $this->edits->markets(content: $content, gateway: $description, chosen: $rows),
             'currencies', 'channels' => $this->edits->conditions(content: $content, gateway: $description, rows: $rows),
             'another-currency' => $this->edits->anotherCurrency(content: $content, gateway: $description, account: (int) $rows['account'], market: $rows['market'], currency: $rows['currency']),
+            'ways' => $this->edits->ways(content: $content, gateway: $description, rows: $rows),
+            'another-way' => $this->edits->anotherWay(content: $content, gateway: $description, of: $rows['of'], kind: PaymentMethodKind::from($rows['kind']), programme: (string) $rows['programme'], plan: (string) $rows['plan']),
             'order' => $this->edits->placeInEachMarket(content: $content, gateway: $description, positions: $rows),
         });
     }

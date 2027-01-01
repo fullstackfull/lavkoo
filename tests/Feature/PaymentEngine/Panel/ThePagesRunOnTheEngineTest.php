@@ -5,8 +5,10 @@ namespace Tests\Feature\PaymentEngine\Panel;
 use App\Enums\Payments\GatewayStanding;
 use App\Enums\Payments\PaymentCapability;
 use App\Enums\Payments\PaymentMethodKind;
+use App\Enums\Payments\PaymentState;
 use App\Http\Middleware\EnsureAdminStepUp;
 use App\Http\Middleware\EnsureSecondApprover;
+use App\Models\PaymentAttempt;
 use App\Models\PaymentCollectionMandate;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentSettingsVersion;
@@ -22,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Route;
+use Tests\Support\BuildsPaymentRequestsTable;
 use Tests\Support\Payments\FakeConnector;
 use Tests\Support\Payments\OpensThePaymentPagesOnTheEngine;
 use Tests\TestCase;
@@ -29,6 +32,7 @@ use Tests\TestCase;
 /** From a new account to a customer's list, by the forms of the pages and nothing else. */
 class ThePagesRunOnTheEngineTest extends TestCase
 {
+    use BuildsPaymentRequestsTable;
     use OpensThePaymentPagesOnTheEngine;
 
     private const GATEWAYS = '/admin/payments/gateways';
@@ -154,6 +158,47 @@ class ThePagesRunOnTheEngineTest extends TestCase
         $this->assertStringNotContainsString(translate('this_account_has_no_address_for_notifications_yet'), $shown);
     }
 
+    public function test_a_payment_without_an_answer_is_ended_by_who_may_and_in_their_own_market_only(): void
+    {
+        $this->createPaymentRequestsTable(fresh: true);
+        $account = $this->aMerchant(company: $this->companyOf('AE'));
+        $attempts = [];
+        foreach (['AE' => ['AED', 40], 'KW' => ['KWD', 40], 'SA' => ['SAR', 5]] as $market => [$currency, $minutes]) {
+            $attempts[$market] = $this->anUnansweredAttempt(account: $account, market: $market, currency: $currency, minutesAgo: $minutes);
+        }
+        $end = static fn (string $market): string => '/unanswered/' . $attempts[$market]->id . '/end';
+        $button = static fn (string $market): string => 'action="' . route('admin.payments.gateways.unanswered.end', ['attempt' => $attempts[$market]->id]) . '"';
+
+        $shown = $this->get(self::GATEWAYS . '/unanswered')->assertOk()->getContent();
+        $this->assertStringContainsString($button('AE'), $shown);
+        $this->assertStringNotContainsString($button('SA'), $shown, 'the customer may still be paying');
+        $this->assertStringContainsString(translate('wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying'), $shown);
+
+        $this->withoutMiddleware(EnsureAdminStepUp::class)->post(self::GATEWAYS . $end('AE'), ['because' => ''])->assertSessionHasErrors('because');
+        $this->send($end('SA'), ['because' => 'Too early']);
+        $this->assertSame([PaymentState::UNKNOWN, PaymentState::UNKNOWN], [$attempts['AE']->refresh()->state, $attempts['SA']->refresh()->state]);
+
+        $this->send($end('AE'), ['because' => 'Nothing of it on their page']);
+        $this->assertSame([PaymentState::CANCELLED, self::LAYLA, 'Nothing of it on their page'], [$attempts['AE']->refresh()->state, $attempts['AE']->ended_by, $attempts['AE']->ended_because]);
+        $this->assertSame('AE', DB::table('audit_logs')->where('action', 'payments.attempt_ended_by_hand')->sole()->storefront_country);
+
+        $answered = $this->anUnansweredAttempt(account: $account, market: 'AE', currency: 'AED', minutesAgo: 40, basket: 'another', number: null);
+        $this->send("/unanswered/$answered->id/end", ['because' => 'I looked']);
+        $this->assertSame([PaymentState::FAILED, null], [$answered->refresh()->state, $answered->ended_by], 'what the gateway says now is what counts');
+        $this->assertSame(1, DB::table('audit_logs')->where('action', 'payments.attempt_ended_by_hand')->count());
+
+        $this->insertStaffEmployee(id: 33, modules: [PaymentPanelPermissionService::END_ATTEMPTS]);
+        $this->giveCountries(adminId: 33, countries: ['SA']);
+        $this->signInAsStaff(adminId: 33);
+        $this->assertStringNotContainsString($attempts['KW']->payment_request_id, $this->get(self::GATEWAYS . '/unanswered')->assertOk()->getContent());
+        $this->post(self::GATEWAYS . $end('KW'), ['because' => 'Mine?'])->assertNotFound();
+
+        $this->insertStaffEmployee(id: 34, modules: [PaymentPanelPermissionService::REFUND]);
+        $this->signInAsStaff(adminId: 34);
+        $this->post(self::GATEWAYS . $end('KW'), ['because' => 'May I?'])->assertRedirect(route('admin.dashboard.index'));
+        $this->assertSame(PaymentState::UNKNOWN, $attempts['KW']->refresh()->state);
+    }
+
     public function test_every_section_opens_on_the_engine(): void
     {
         $account = $this->aMerchant(company: $this->companyOf('AE'));
@@ -161,7 +206,7 @@ class ThePagesRunOnTheEngineTest extends TestCase
             $this->anAssignment(account: $account, market: $market, company: $this->companyOf($market), currency: $currency);
             $this->isOffered(market: $market);
         }
-        foreach (['', '/places', '/preview?market=AE', '/copy', '/history', '/draft', ...array_map(static fn (string $one): string => '/' . FakeConnector::KEY . "?section=$one", ['running', 'accounts', 'markets', 'currencies', 'channels', 'order', 'accounting', 'review'])] as $address) {
+        foreach (['', '/places', '/preview?market=AE', '/copy', '/history', '/draft', '/unanswered', ...array_map(static fn (string $one): string => '/' . FakeConnector::KEY . "?section=$one", ['running', 'accounts', 'markets', 'currencies', 'channels', 'order', 'accounting', 'review'])] as $address) {
             $this->assertStringNotContainsString('a-made-up-key', $this->get(self::GATEWAYS . $address)->assertOk()->getContent(), $address);
         }
     }
@@ -170,6 +215,19 @@ class ThePagesRunOnTheEngineTest extends TestCase
     private function send(string $address, array $form = []): void
     {
         $this->withoutMiddleware([EnsureAdminStepUp::class, EnsureSecondApprover::class])->post(self::GATEWAYS . $address, $form)->assertSessionHasNoErrors()->assertRedirect();
+    }
+
+    /** @param string|null $number the fake gateway says nothing of a number it does not know, and of none at all that nothing was paid */
+    private function anUnansweredAttempt(PaymentGatewayAccount $account, string $market, string $currency, int $minutesAgo, string $basket = 'basket', ?string $number = 'no-answer'): PaymentAttempt
+    {
+        $payment = $this->aPaymentFor(currency: $currency, amount: 100);
+        $payment->save();
+
+        return PaymentAttempt::query()->create([
+            'payment_request_id' => $payment->id, 'subject' => "$basket-$market", 'market' => $market, 'company_id' => $this->companyOf($market)->id, 'gateway' => FakeConnector::KEY,
+            'account_id' => $account->id, 'environment' => 'test', 'credentials_version' => 1, 'settings_version' => 1, 'amount' => '100', 'currency' => $currency, 'units' => 10000,
+            'channel' => 'web', 'reference_scope' => "account-$account->id", 'idempotency_key' => "$basket-$market", 'state' => PaymentState::UNKNOWN, 'provider_reference' => $number === null ? null : "$number-$market", 'sent_at' => now()->subMinutes($minutesAgo),
+        ]);
     }
 
     /** @return list<string> */

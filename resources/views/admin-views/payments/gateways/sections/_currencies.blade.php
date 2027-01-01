@@ -19,6 +19,17 @@
                         <x-k.field :label="translate('state')" for="on-{{ $n }}">
                             <select class="form-select" id="on-{{ $n }}" name="rows[{{ $key }}][on]"><option value="1">{{ translate('it_is_on') }}</option><option value="0" @selected(!$tie['on'])>{{ translate('it_is_off') }}</option></select>
                         </x-k.field>
+                        <details class="k-account__keys k-pay-row__more" @if ($tie['countries'] !== [] || $tie['products'] !== [] || $tie['closed'] !== []) open @endif>
+                            <summary>{{ translate('which_orders_it_takes') }}</summary>
+                            <div class="k-pay-fields">
+                                <x-k.field :label="translate('countries_an_order_may_go_to')" for="to-{{ $n }}" :hint="translate('two_letters_each_such_as_AE_SA')"><input class="form-control" id="to-{{ $n }}" name="rows[{{ $key }}][countries]" maxlength="400" dir="ltr" value="{{ old("rows.$key.countries", implode(' ', $tie['countries'])) }}"></x-k.field>
+                                <x-k.field :label="translate('financing_products_in_the_contract')" for="plans-{{ $n }}" :hint="translate('by_the_names_the_provider_gives_them')"><input class="form-control" id="plans-{{ $n }}" name="rows[{{ $key }}][products]" maxlength="1000" dir="ltr" value="{{ old("rows.$key.products", implode(' ', $tie['products'])) }}"></x-k.field>
+                                <x-k.field :label="translate('categories_it_does_not_take')" for="closed-{{ $n }}">
+                                    <input type="hidden" name="rows[{{ $key }}][closed][]" value="">
+                                    <select class="form-select" id="closed-{{ $n }}" name="rows[{{ $key }}][closed][]" multiple size="4">@foreach ($categories as $id => $name)<option value="{{ $id }}" @selected(in_array($id, $tie['closed'], true))>{{ $name }}</option>@endforeach</select>
+                                </x-k.field>
+                            </div>
+                        </details>
                         <p class="k-pay-row__fact">{{ translate('decimals') }}: <b class="k-num">{{ $places }}</b>@if (($known['step'] ?? 1) > 1)<span> {{ translate('smallest_step') }}: <bdi class="k-num">{{ number_format($known['step'] / 10 ** $places, $places, '.', '') }} {{ $tie['currency'] }}</bdi></span>@endif @if ($gateway->currencies === null)<span>{{ translate('the_provider_names_no_list_of_currencies') }}</span>@endif</p>
                     </fieldset>
                 @endforeach

@@ -27,7 +27,11 @@ class PaymentWaitingController extends Controller
         $named = $request->query('payment');
         $shown = collect($open)->first(static fn (OpenPayment $payment): bool => $named === null || $payment->id === $named);
 
-        return $shown === null ? $this->whereItEnded($request) : view(VIEW_FILE_NAMES['payment_waiting'], ['openPayment' => $shown]);
+        return match (true) {
+            $shown === null => $this->whereItEnded($request),
+            $shown->page !== null => redirect()->to($shown->page),
+            default => view(VIEW_FILE_NAMES['payment_waiting'], ['openPayment' => $shown]),
+        };
     }
 
     public function state(Request $request): JsonResponse

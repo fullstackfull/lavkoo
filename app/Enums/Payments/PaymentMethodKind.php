@@ -24,4 +24,16 @@ enum PaymentMethodKind: string
     case CASH_ON_DELIVERY = 'cash_on_delivery';
     case MANUAL_TRANSFER = 'manual_transfer';
     case SHOP_WALLET = 'shop_wallet';
+
+    /** A request to pay may be sent to the customer's own address or number. */
+    public function mayAskThePayer(): bool
+    {
+        return in_array($this, [self::INSTAPAY, self::MOBILE_WALLET, self::PROVIDER_APP], true);
+    }
+
+    /** A company that lends is never meant by the way alone: each has terms of its own, and is switched on by its name. */
+    public function asksForAProgramme(): bool
+    {
+        return $this === self::PAY_LATER;
+    }
 }

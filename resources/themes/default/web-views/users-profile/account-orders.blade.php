@@ -45,6 +45,10 @@
                     @endif
                 </x-lk.page-head>
 
+                @if ($openPayment)
+                    @include('web-views.partials._payment-still-open', ['openPayment' => $openPayment])
+                @endif
+
                 @if ($isNarrowed || $orders->total() > 1)
                     <form action="{{ route('account-oder') }}" method="get" class="lk-orders__find" role="search">
                         @foreach (array_filter(['order_by' => $currentOrder, 'storefront' => $pickedMarket, 'state' => $pickedState]) as $name => $value)

@@ -63,6 +63,20 @@ final readonly class ProviderConnection
             : throw $this->noAnswer($response->status());
     }
 
+    /**
+     * The bare status of a question whose answer does not matter: whether the provider knows who is asking. Null where it did not answer.
+     *
+     * @param array<string, string|int> $query
+     */
+    public function statusOf(string $path, array $query = []): ?int
+    {
+        try {
+            return $this->send(static fn (PendingRequest $request): Response => $request->get($path, $query))->status();
+        } catch (ProviderUnavailable) {
+            return null;
+        }
+    }
+
     /** @param Closure(PendingRequest): Response $call */
     private function send(Closure $call): Response
     {

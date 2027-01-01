@@ -66127,7 +66127,7 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4610 lines in 6 pull requests.
+4622 lines in 7 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
@@ -70789,6 +70789,19 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `write_what_you_saw_at_the_gateway` | اكتب ما رأيته في موقع بوابة الدفع. |
 | `resources/lang/sa/new-messages.php` | `the_gateway_gave_an_answer_a_person_has_to_read` | رد بوابة الدفع لا يطابق هذه الدفعة، ولا يُعرف هل أُخذ المبلغ. راجع الدفعة في موقع البوابة نفسها. |
 | `resources/lang/sa/new-messages.php` | `the_money_came_after_this_payment_was_ended_by_hand` | وصل المبلغ بعد أن أنهى أحد الموظفين هذه الدفعة يدويًا. تأكد هل دفع العميل بطريقة أخرى، ثم أعد المبلغ أو أنشئ الطلب. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawrypay` | فوري باي |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_merchant_code` | كود التاجر |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_secure_key` | المفتاح السري للتوقيع |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_minutes_a_number_can_be_paid` | مدة صلاحية رقم الدفع بالدقائق |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_gives_it_when_the_account_is_set_up` | تعطيه فوري عند إعداد الحساب |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_secure_key_signs_every_request_and_notification` | يوقّع كل طلب وكل إشعار بين المتجر وفوري |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_a_number_never_lives_longer_than_the_goods_are_kept` | لا يبقى الرقم صالحًا بعد انتهاء حجز البضاعة. إذا تُرك فارغًا ولا حجز للبضاعة، فالمدة هي التي حددتها فوري للتاجر. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_page_of_cards_cannot_be_narrowed_to_one_bank_or_network` | صفحة البطاقات عند فوري لا يمكن حصرها ببنك واحد أو شبكة بطاقات واحدة |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_check_keys_missing` | كود التاجر أو المفتاح السري غير مكتوب |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_check_another_merchant` | كود التاجر يخص حسابًا آخر غير هذا الحساب |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_check_passed_ways_are_proven_by_the_first_payment` | قبلت فوري كود التاجر والمفتاح. طرق الدفع تثبت بأول دفعة لكل منها. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_check_keys_refused` | لم تقبل فوري كود التاجر أو المفتاح السري |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `fawry_check_no_answer` | لم تصل من فوري إجابة يمكن قراءتها |
 | `resources/lang/sa/new-messages.php` | `only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand` | لا يمكن إنهاء دفعة يدويًا إلا إذا لم ترد البوابة عليها ردًا واضحًا. |
 | `resources/lang/sa/new-messages.php` | `wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying` | انتظر نصف ساعة من بدء الدفعة، فقد يكون العميل ما زال يدفع. |
 | `resources/lang/sa/new-messages.php` | `write_what_you_saw_at_the_gateway` | اكتب ما رأيته في موقع بوابة الدفع. |
@@ -70817,6 +70830,33 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `this_account_is_switched_off` | هذا الحساب متوقف |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `no_payment_goes_through_this_account_today` | لا تمر أي دفعة عبر هذا الحساب اليوم |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `another_choice_would_be_made_than_today` | سيختلف الاختيار عما هو عليه اليوم، لذلك لم يتغير شيء |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `choose_a_way_to_pay_and_write_its_programme_rightly` | اختر طريقة الدفع، واكتب اسم البرنامج بحروف إنجليزية صغيرة وبدون مسافات |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `this_way_belongs_to_no_account_of_this_shop` | طريقة الدفع هذه لا تتبع أي حساب في هذا المتجر |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `open_this_way_for_the_account_first` | افتح طريقة الدفع هذه للحساب أولًا |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_page_of_this_gateway_opens_a_way_this_shop_closed` | صفحة بوابة الدفع هذه تعرض أيضًا طريقة دفع أغلقها هذا المتجر. اطلب من مزود الخدمة رقم ربط لا يتضمنها |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `money_paid_this_way_does_not_go_back_through_the_gateway` | المبلغ المدفوع بهذه الطريقة لا يرجع عن طريق بوابة الدفع. افتح مطالبة ليتابعها موظف |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `giving_back_is_switched_off_for_this_way_to_pay` | إرجاع المبالغ متوقف لطريقة الدفع هذه |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_way_off` | طريقة الدفع هذه متوقفة لهذا الحساب |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_programme_off` | هذا البرنامج متوقف لهذا الحساب |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_plan_not_offered` | خطة التقسيط هذه غير متاحة من هذا الحساب لهذا المبلغ |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_payer_not_named` | عنوان طلب الدفع أو موافقة العميل غير موجودة |
+
+## PR 363
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `paymob_has_no_number_for_this_way_in_this_currency` | لا يوجد في حساب Paymob رقم تكامل لطريقة الدفع هذه بهذه العملة. اكتبه في الحساب أولًا. |
+| `resources/lang/ae/new-messages.php` | `paymob_number_of_this_way_is_not_the_one_on_the_account` | الرقم المكتوب هنا لطريقة الدفع هذه يختلف عن الرقم الموجود في حساب Paymob. |
+| `resources/lang/ae/new-messages.php` | `paymob_does_not_have_this_way_at_this_account` | لا تقدّم Paymob طريقة الدفع هذه في منطقة هذا الحساب. |
+| `resources/lang/ae/new-messages.php` | `paymob_page_would_show_a_way_this_shop_closed` | ستعرض صفحة Paymob طريقة دفع أغلقها هذا المتجر. افتح طرق الدفع واحدة واحدة بدلًا من الصفحة. |
+| `resources/lang/ks/new-messages.php` | `paymob_has_no_number_for_this_way_in_this_currency` | لا يوجد في حساب Paymob رقم تكامل لطريقة الدفع هذه بهذه العملة. اكتبه في الحساب أولًا. |
+| `resources/lang/ks/new-messages.php` | `paymob_number_of_this_way_is_not_the_one_on_the_account` | الرقم المكتوب هنا لطريقة الدفع هذه يختلف عن الرقم الموجود في حساب Paymob. |
+| `resources/lang/ks/new-messages.php` | `paymob_does_not_have_this_way_at_this_account` | لا تقدّم Paymob طريقة الدفع هذه في منطقة هذا الحساب. |
+| `resources/lang/ks/new-messages.php` | `paymob_page_would_show_a_way_this_shop_closed` | ستعرض صفحة Paymob طريقة دفع أغلقها هذا المتجر. افتح طرق الدفع واحدة واحدة بدلًا من الصفحة. |
+| `resources/lang/sa/new-messages.php` | `paymob_has_no_number_for_this_way_in_this_currency` | لا يوجد في حساب Paymob رقم تكامل لطريقة الدفع هذه بهذه العملة. اكتبه في الحساب أولًا. |
+| `resources/lang/sa/new-messages.php` | `paymob_number_of_this_way_is_not_the_one_on_the_account` | الرقم المكتوب هنا لطريقة الدفع هذه يختلف عن الرقم الموجود في حساب Paymob. |
+| `resources/lang/sa/new-messages.php` | `paymob_does_not_have_this_way_at_this_account` | لا تقدّم Paymob طريقة الدفع هذه في منطقة هذا الحساب. |
+| `resources/lang/sa/new-messages.php` | `paymob_page_would_show_a_way_this_shop_closed` | ستعرض صفحة Paymob طريقة دفع أغلقها هذا المتجر. افتح طرق الدفع واحدة واحدة بدلًا من الصفحة. |
 
 ## The Flutter apps
 

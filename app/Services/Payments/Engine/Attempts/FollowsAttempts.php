@@ -30,6 +30,8 @@ final class FollowsAttempts
 
     private const MINUTES_BETWEEN_REFUNDS = 60;
 
+    private const DAYS_A_PAYER_IS_KEPT = 1;
+
     public function __construct(
         private readonly EngineTables $tables,
         private readonly PaymentConnectors $connectors,
@@ -37,6 +39,7 @@ final class FollowsAttempts
         private readonly CollectedMoney $collected,
         private readonly CarriesOutAPayment $carriesOut,
         private readonly GivesMoneyBack $refunds,
+        private readonly AttemptRegister $attempts,
     ) {
     }
 
@@ -46,6 +49,7 @@ final class FollowsAttempts
         if (!$this->tables->has('payment_attempts')) {
             return ['asked' => 0, 'carried_out' => 0, 'refunds' => 0];
         }
+        $this->attempts->forgetPayersOfBefore(moment: now()->subDays(self::DAYS_A_PAYER_IS_KEPT));
         $due = PaymentAttempt::query()
             ->where(static fn ($open) => $open
                 ->whereIn('state', [PaymentState::SENT, PaymentState::WAITING, PaymentState::UNKNOWN, PaymentState::AUTHORISED])
