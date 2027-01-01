@@ -8,6 +8,7 @@ use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Enums\Payments\RefundState;
 use App\Services\Payments\Engine\AmountNotExact;
+use App\Services\Payments\Engine\Contracts\EndsWhatWaits;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
@@ -21,6 +22,7 @@ use App\Services\Payments\Engine\Data\RefundAnswer;
 use App\Services\Payments\Local\ProviderReply;
 use App\Services\Payments\Local\TheSameAccount;
 use Illuminate\Http\Request;
+use RuntimeException;
 
 /**
  * FawryPay in Egypt (docs/payments/fawrypay.md): a number paid at an outlet, a wallet by its picture, the app myFawry, and cards and lenders on a page of
@@ -29,7 +31,7 @@ use Illuminate\Http\Request;
  * Nothing Fawry answers when something is made settles anything, whatever state it writes there. The state is asked for under our own reference, and a
  * notification says only when to ask.
  */
-final class FawryConnector implements PaymentConnector
+final class FawryConnector implements EndsWhatWaits, PaymentConnector
 {
     public const KEY = 'fawrypay';
 
@@ -88,6 +90,11 @@ final class FawryConnector implements PaymentConnector
             tellsOurReference: true,
             documentation: 'https://developers.fawrystaging.com',
             limit: 'fawry_page_of_cards_cannot_be_narrowed_to_one_bank_or_network',
+            // No page of Fawry says that money of a lender goes back through it.
+            givesNothingBack: [PaymentMethodKind::PAY_LATER->value],
+            // "The transaction currency: EGP" ("E-Wallet Payments", read 1 January 2027); every example of the other ways writes EGP as well. To be confirmed
+            // with the contract, as docs/payments/fawrypay.md says.
+            onlyCurrency: self::CURRENCY,
         );
     }
 
@@ -127,7 +134,7 @@ final class FawryConnector implements PaymentConnector
         }
 
         // Kept also where the answer is lost: what is found later is shown as what was asked for.
-        $asked = array_filter([FawryShown::WAY => $way->value, FawryShown::END => $end?->getTimestampMs()]);
+        $asked = array_filter([FawryShown::END => $end?->getTimestampMs()]);
 
         if ($way->isPaidOnItsPage()) {
             [$reply, $page] = $this->fawry->page(account: $account, charge: $this->charges->paidOnItsPage($account, $attempt, $way, $purchase, $end, returnTo: $returnTo, notifyAt: $notifyAt));
@@ -139,9 +146,20 @@ final class FawryConnector implements PaymentConnector
                 keep: $asked,
             );
         }
+        if ($attempt->paysFrom !== null && ($way !== FawryWay::WALLET || FawryCharge::mobileOf(phone: $attempt->paysFrom->address) === null)) {
+            return self::notSent($way === FawryWay::WALLET ? 'wallet_number_not_egyptian' : 'no_request_by_this_way');
+        }
         $reply = $this->fawry->charge(account: $account, way: $way, charge: $this->charges->askedByTheServer($account, $attempt, $way, $purchase, $end, notifyAt: $notifyAt));
+        $answer = self::madeBy(reply: $reply, attempt: $attempt)->keeping($asked);
 
-        return $this->madeBy(reply: $reply, attempt: $attempt, keep: [...$asked, ...FawryShown::keptOf(said: $reply)]);
+        if ($answer->reference === null) {
+            return $answer;
+        }
+        // What is shown is kept once, so an end only Fawry knows is asked for before.
+        $shown = ($way === FawryWay::NUMBER && $end === null ? $this->read(account: $account, attempt: $attempt)->shown : null)
+            ?? FawryShown::of(said: $reply, way: $way, attempt: $attempt, endsAtMs: $end?->getTimestampMs());
+
+        return new ProviderAnswer(...[...get_object_vars($answer), 'shown' => $shown]);
     }
 
     public function read(AccountInUse $account, Attempt $attempt): ProviderAnswer
@@ -153,13 +171,40 @@ final class FawryConnector implements PaymentConnector
         $reply = $this->fawry->status(account: $account, reference: FawryReference::of(attemptId: $attempt->id));
 
         return $reply->text('orderStatus') === ''
-            ? FawryShown::beside(attempt: $attempt, answer: self::notKnown(self::saidBy(reply: $reply, call: 'status')))
-            : $this->judged(said: $reply, attempt: $attempt);
+            ? self::notKnown(self::saidBy(reply: $reply, call: 'status'))
+            : self::judged(said: $reply, attempt: $attempt);
     }
 
     public function find(AccountInUse $account, Attempt $attempt): ProviderAnswer
     {
         return $this->read(account: $account, attempt: $attempt);
+    }
+
+    /**
+     * A number nobody paid is cancelled and money a bank only holds is let go of: two calls of Fawry, and giving money back is a third that is never made
+     * here. Whatever it answers, the state is asked for afterwards and is the answer, because a number may be paid in the moment it is cancelled.
+     */
+    public function end(AccountInUse $account, Attempt $attempt): ProviderAnswer
+    {
+        $before = $this->stateOrThrow(account: $account, attempt: $attempt);
+        $number = $before->reference ?? $attempt->providerReference;
+
+        if ($before->state === PaymentState::AUTHORISED) {
+            $this->fawry->voidAuthorisation(account: $account, reference: FawryReference::of(attemptId: $attempt->id));
+        } elseif ($before->state === PaymentState::WAITING && $number !== null) {
+            $this->fawry->cancelUnpaid(account: $account, number: $number, language: FawryCharge::language());
+        } else {
+            return $before;
+        }
+
+        return $this->stateOrThrow(account: $account, attempt: $attempt);
+    }
+
+    private function stateOrThrow(AccountInUse $account, Attempt $attempt): ProviderAnswer
+    {
+        $answer = $this->read(account: $account, attempt: $attempt);
+
+        return $answer->state === PaymentState::UNKNOWN ? throw new RuntimeException('fawry: ' . $answer->said) : $answer;
     }
 
     /**
@@ -172,7 +217,7 @@ final class FawryConnector implements PaymentConnector
             TheSameAccount::differenceBetween(account: $account, attempt: $attempt) !== null => TheSameAccount::differenceBetween(account: $account, attempt: $attempt),
             self::gapIn(account: $account) !== null => self::gapIn(account: $account),
             FawryReference::numberIn(said: (string) $attempt->providerReference) === null => 'no_number',
-            FawryShown::wayOf(attempt: $attempt)?->isALoan() !== false => 'refund_of_a_loan_needs_the_contract',
+            FawryWay::of(way: $attempt->route->way)?->isALoan() !== false => 'refund_of_a_loan_needs_the_contract',
             $amount->currency !== self::CURRENCY => 'another_currency',
             $amount->units < 1 || $amount->units > $this->amount(amount: $attempt->route->amount, currency: $attempt->route->currency)->units => 'amount',
             default => null,
@@ -242,23 +287,20 @@ final class FawryConnector implements PaymentConnector
         );
     }
 
-    /** @param array<string, string|int> $keep */
-    private function madeBy(ProviderReply $reply, Attempt $attempt, array $keep): ProviderAnswer
+    private static function madeBy(ProviderReply $reply, Attempt $attempt): ProviderAnswer
     {
         $number = FawryReference::numberIn(said: $reply->text('referenceNumber'));
         if (self::codeIn(reply: $reply) !== self::DONE || $number === null) {
-            return self::notMade(reply: $reply)->keeping($keep);
+            return self::notMade(reply: $reply);
         }
         $ours = FawryReference::attemptIn(reference: $reply->text('merchantRefNumber'));
-        if ($ours !== $attempt->id) {
-            return self::notKnown('answer_about_another_payment');
-        }
-        $answer = new ProviderAnswer(state: PaymentState::WAITING, reference: $number, units: self::unitsIn(said: $reply), ourReference: $ours, keep: $keep);
 
-        return FawryShown::beside(attempt: $attempt, answer: $answer);
+        return $ours === $attempt->id
+            ? new ProviderAnswer(state: PaymentState::WAITING, reference: $number, units: self::unitsIn(said: $reply), ourReference: $ours)
+            : self::notKnown('answer_about_another_payment');
     }
 
-    private function judged(ProviderReply $said, Attempt $attempt): ProviderAnswer
+    private static function judged(ProviderReply $said, Attempt $attempt): ProviderAnswer
     {
         $reference = $said->text('merchantRefNumber');
         // The short answer on the page of myFawry names no reference. What it says of money then waits for a person, because it names no amount either.
@@ -273,26 +315,33 @@ final class FawryConnector implements PaymentConnector
             $state === PaymentState::COLLECTED && strtoupper($said->text('paymentMethod')) === 'CASHONDELIVERY' => 'paid_to_a_courier_of_fawry',
             default => null,
         };
-        $isShownByUs = FawryShown::wayOf(attempt: $attempt)?->isPaidOnItsPage() === false;
+        $way = FawryWay::of(way: $attempt->route->way);
+        $isShownByUs = $way?->isPaidOnItsPage() === false;
         $number = FawryReference::numberIn(said: $said->text('fawryRefNumber'));
-        $ends = $said->whole('orderExpiryDate');
+        $isTaken = $state === PaymentState::COLLECTED;
 
-        return FawryShown::beside(attempt: $attempt, answer: new ProviderAnswer(
+        return new ProviderAnswer(
             state: $doubt === null ? $state : PaymentState::IN_REVIEW,
             // On its page the customer may try twice, and only the number that took the money is the payment's.
-            reference: $isShownByUs || $state === PaymentState::COLLECTED ? $number : null,
+            reference: $isShownByUs || $isTaken ? $number : null,
             units: self::unitsIn(said: $said),
             // Fawry names no currency here, so none is given and nothing is supposed (docs/payments/fawrypay.md).
             currency: $said->text('currencyCode') ?: null,
             ourReference: $attempt->id,
             said: $doubt,
-            keep: array_filter([
-                FawryShown::NUMBER => $isShownByUs ? $number : null,
-                // The table says hours and the example writes a moment; only a moment is taken.
-                FawryShown::END => $isShownByUs && $ends !== null && $ends > 1_000_000_000_000 ? $ends : null,
-                ...($state === PaymentState::COLLECTED ? self::whatItCost(said: $said) : []),
-            ], static fn (mixed $one): bool => $one !== null && $one !== ''),
-        ));
+            keep: $isTaken ? array_filter(self::whatItCost(said: $said), static fn (string $one): bool => $one !== '') : [],
+            // A number whose own answer was lost is found here and shown; a picture or a link is told once only.
+            shown: $way === FawryWay::NUMBER ? FawryShown::number(number: $number, endsAtMs: self::endIn(said: $said, attempt: $attempt)) : null,
+        );
+    }
+
+    /** The table says hours and the example writes a moment; only a moment is taken, and else the end that was asked for. */
+    private static function endIn(ProviderReply $said, Attempt $attempt): ?int
+    {
+        $ends = $said->whole('orderExpiryDate');
+        $asked = $attempt->kept[FawryShown::END] ?? null;
+
+        return $ends !== null && $ends > 1_000_000_000_000 ? $ends : ($asked === null ? null : (int) $asked);
     }
 
     /** @return array<string, string> the fees and interest beside the amount of the order, for the statement and for whoever gives money back */

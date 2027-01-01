@@ -57,6 +57,8 @@ final class FawryCharge
         $amount = self::text(units: $purchase->units());
         // The example of the wallet writes figures, the two others write text.
         $written = static fn (string $figure): string|float => $way === FawryWay::WALLET ? (float) $figure : $figure;
+        // With a number the wallet is asked to pay, without one Fawry answers with a picture. It goes into this one call and is kept nowhere.
+        $wallet = $attempt->paysFrom === null ? [] : ['debitMobileWalletNo' => (string) self::mobileOf(phone: $attempt->paysFrom->address)];
 
         return [
             'merchantCode' => $merchant,
@@ -69,7 +71,8 @@ final class FawryCharge
             'description' => translate('payment'),
             'language' => self::language(),
             'chargeItems' => array_map(static fn (array $line): array => [...$line, 'price' => $written($line['price'])], self::linesOf(purchase: $purchase)),
-            'signature' => FawrySignature::of((string) $account->secret('secure_key'), $merchant, $reference, $way->value, $amount),
+            'signature' => FawrySignature::of((string) $account->secret('secure_key'), $merchant, $reference, $way->value, $amount, ...array_values($wallet)),
+            ...$wallet,
             ...self::endAndNotice(end: $end, notifyAt: $notifyAt),
         ];
     }
@@ -127,7 +130,7 @@ final class FawryCharge
         return array_filter(['paymentExpiry' => $end === null ? '' : (string) $end->getTimestampMs(), 'orderWebHookUrl' => $notifyAt], static fn (string $one): bool => $one !== '');
     }
 
-    private static function mobileOf(string $phone): ?string
+    public static function mobileOf(string $phone): ?string
     {
         return preg_match(self::EGYPTIAN_MOBILE, (string) preg_replace('/\D+/', '', $phone), $found) === 1 ? '0' . $found[1] : null;
     }

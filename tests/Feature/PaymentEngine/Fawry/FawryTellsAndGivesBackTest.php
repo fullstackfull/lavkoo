@@ -16,12 +16,10 @@ use Illuminate\Support\Facades\Schema;
 use Tests\Feature\PaymentEngine\Engine\PaymentEngineTestCase;
 use Tests\Support\Payments\OpensLocalAccounts;
 use Tests\Support\Payments\PaysThroughFawry;
-use Tests\Support\Payments\SimulatedFawry;
 use Tests\Support\Payments\WalksALocalPayment;
 
 /**
- * Notification V2 through the one door, and money given back, on the simulator. It names a currency in its answers, which is made up: see
- * {@see SimulatedFawry::$namesTheCurrency}.
+ * Notification V2 through the one door, and money given back, on the simulator.
  */
 final class FawryTellsAndGivesBackTest extends PaymentEngineTestCase
 {
@@ -37,7 +35,6 @@ final class FawryTellsAndGivesBackTest extends PaymentEngineTestCase
 
         $this->openTheDoorOfNotifications();
         $this->account = $this->aShopWithFawry();
-        $this->fawry->namesTheCurrency = true;
     }
 
     protected function tearDown(): void

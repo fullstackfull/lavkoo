@@ -14,9 +14,7 @@ use App\Services\Payments\Engine\Attempts\FollowsAttempts;
 use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ShownToPay;
-use App\Services\Payments\Fawry\EndsWhatIsOpenAtFawry;
 use App\Services\Payments\Fawry\FawryConnector;
-use App\Services\Payments\Fawry\FawryShown;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\PaymentEngine\Engine\PaymentEngineTestCase;
@@ -29,8 +27,7 @@ use Tests\Support\Payments\WalksALocalPayment;
 /**
  * A Fawry number from the button to the money, and what goes wrong on the way, on the simulator.
  *
- * Fawry's documents name no currency in an answer about a payment. What follows settled money is therefore tried with a simulator that names one, which is
- * made up, and each test that does so says so by {@see self::fawryNamesTheCurrency()}.
+ * Fawry's documents name no currency in an answer about a payment; the description promises that it deals in EGP alone, and the engine settles by that.
  */
 final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
 {
@@ -55,7 +52,7 @@ final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
         $this->assertSame([PaymentState::WAITING, '783507916'], [$attempt->state, $attempt->providerReference]);
         $this->assertEquals(
             new ShownToPay(as: ShownToPay::CODE, text: '783507916', endsAt: '2027-01-11T22:00:00+02:00', programme: 'fawry'),
-            FawryShown::of(attempt: $attempt),
+            $attempt->shown,
             'The end is told in the time of Egypt.',
         );
         $this->assertNotSettled($attempt);
@@ -73,7 +70,7 @@ final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
         $shown = [];
 
         foreach (range(1, 10) as $ignored) {
-            $shown[] = FawryShown::of(attempt: $this->started($attempt))->text;
+            $shown[] = $this->started($attempt)->shown->text;
             $this->comesBack($attempt)->assertOk();
         }
 
@@ -96,19 +93,19 @@ final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
         $this->assertSame('783507916', $again->reference);
     }
 
-    public function test_as_fawry_documents_it_the_money_waits_for_a_person_because_no_currency_is_named(): void
+    public function test_money_in_another_currency_is_not_settled(): void
     {
         $attempt = $this->started($this->aFawryAttempt());
-        $this->fawry->pays($attempt->id);
+        $this->fawry->pays($attempt->id, ['currencyCode' => 'USD']);
 
-        $this->comesBack($attempt)->assertOk();
+        $this->comesBack($attempt);
 
-        $this->assertLeftToAPerson($attempt);
+        $this->assertSame(PaymentState::IN_REVIEW, $this->rowOf($attempt)->state);
+        $this->assertNotSettled($attempt);
     }
 
     public function test_money_paid_at_an_outlet_settles_once_and_the_fee_is_not_taken_for_the_amount(): void
     {
-        $this->fawryNamesTheCurrency();
         $attempt = $this->started($this->aFawryAttempt());
         $number = $this->fawry->pays($attempt->id);
 
@@ -123,7 +120,6 @@ final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
 
     public function test_an_order_at_another_amount_is_not_settled(): void
     {
-        $this->fawryNamesTheCurrency();
         $attempt = $this->started($this->aFawryAttempt());
         $this->fawry->pays($attempt->id, ['orderAmount' => 125.49]);
 
@@ -141,7 +137,7 @@ final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
         $attempt = $this->started($this->aFawryAttempt(lines: [1]));
 
         $this->assertSame((string) now()->addMinutes(15)->getTimestampMs(), $this->fawry->asked[0]['body']['paymentExpiry']);
-        $this->assertSame('2027-01-10T22:15:00+02:00', FawryShown::of(attempt: $attempt)->endsAt);
+        $this->assertSame('2027-01-10T22:15:00+02:00', $attempt->shown->endsAt);
     }
 
     public function test_without_minutes_or_a_hold_no_end_is_sent_and_the_one_fawry_names_is_shown(): void
@@ -151,10 +147,7 @@ final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
         $attempt = $this->started($this->aFawryAttempt());
 
         $this->assertArrayNotHasKey('paymentExpiry', $this->fawry->asked[0]['body']);
-        $this->assertNull(FawryShown::of(attempt: $attempt)->endsAt);
-
-        $this->comesBack($attempt);
-        $this->assertNotNull(FawryShown::of(attempt: $this->rowOf($attempt)->toAttempt())->endsAt);
+        $this->assertNotNull($attempt->shown->endsAt);
     }
 
     public function test_a_number_that_ended_is_ended_here_and_another_may_be_asked_for(): void
@@ -175,11 +168,11 @@ final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
     {
         $attempt = $this->started($this->aFawryAttempt());
 
-        $answer = app(EndsWhatIsOpenAtFawry::class)->cancelUnpaid(account: $this->opened(), attempt: $attempt);
+        $answer = app(FawryConnector::class)->end(account: $this->opened(), attempt: $attempt);
 
         $this->assertSame(PaymentState::CANCELLED, $answer->state);
         $this->assertSame(0, $this->fawry->countOf('/payments/refund') + $this->fawry->countOf('/payment/cancel'), 'Neither of the two others is asked for.');
-        $this->assertSame(PaymentState::CANCELLED, app(EndsWhatIsOpenAtFawry::class)->cancelUnpaid(account: $this->opened(), attempt: $attempt)->state, 'Cancelled twice is cancelled.');
+        $this->assertSame(PaymentState::CANCELLED, app(FawryConnector::class)->end(account: $this->opened(), attempt: $attempt)->state, 'Cancelled twice is cancelled.');
     }
 
     public function test_a_number_paid_in_the_moment_it_is_cancelled_is_paid(): void
@@ -187,12 +180,11 @@ final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
         $attempt = $this->started($this->aFawryAttempt());
         $this->fawry->pays($attempt->id);
 
-        $this->assertSame(PaymentState::COLLECTED, app(EndsWhatIsOpenAtFawry::class)->cancelUnpaid(account: $this->opened(), attempt: $attempt)->state);
+        $this->assertSame(PaymentState::COLLECTED, app(FawryConnector::class)->end(account: $this->opened(), attempt: $attempt)->state);
     }
 
     public function test_money_after_the_goods_were_let_go_of_is_recorded_for_a_person_and_sends_no_parcel(): void
     {
-        $this->fawryNamesTheCurrency();
         $this->theGoodsAreHeldFor(minutes: 15);
         $attempt = $this->started($this->aFawryAttempt(lines: [1]));
         $this->fawry->pays($attempt->id);
@@ -205,7 +197,6 @@ final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
 
     public function test_money_after_the_number_was_said_to_have_ended_is_recorded_all_the_same(): void
     {
-        $this->fawryNamesTheCurrency();
         $this->theGoodsAreHeldFor(minutes: 15);
         $attempt = $this->started($this->aFawryAttempt(lines: [1]));
         $this->fawry->becomes($attempt->id, 'EXPIRED');
@@ -221,7 +212,6 @@ final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
 
     public function test_money_after_the_order_was_cancelled_is_recorded_for_a_person_and_sends_no_parcel(): void
     {
-        $this->fawryNamesTheCurrency();
         $order = $this->anOrderOf('EG', $this->account->legal_entity_id, 125.50);
         $attempt = $this->started($this->aFawryAttempt(order: $order));
         DB::table('orders')->where('id', $order)->update(['order_status' => 'canceled']);
@@ -239,14 +229,14 @@ final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
         $this->fawry->loseTheNextAnswer();
         $attempt = $this->started($attempt);
         $this->assertSame([PaymentState::UNKNOWN, null], [$attempt->state, $attempt->providerReference]);
-        $this->assertNull(FawryShown::of(attempt: $attempt));
+        $this->assertNull($attempt->shown);
 
         $this->travel(10)->minutes();
         app(FollowsAttempts::class)->follow();
 
         $found = $this->rowOf($attempt)->toAttempt();
         $this->assertSame([PaymentState::WAITING, '783507916'], [$found->state, $found->providerReference]);
-        $this->assertSame('783507916', FawryShown::of(attempt: $found)->text);
+        $this->assertSame('783507916', $found->shown->text);
         $this->assertSame(1, $this->fawry->countOf('/payments/charge'));
     }
 
@@ -280,11 +270,6 @@ final class ANumberIsPaidAtAnOutletTest extends PaymentEngineTestCase
         $this->assertSame(PaymentState::FAILED, $attempt->state);
         $this->assertSame([], $this->fawry->asked);
         $this->assertSame('not_sent_customer_phone_not_egyptian', $this->rowOf($attempt)->events()->value('said'));
-    }
-
-    private function fawryNamesTheCurrency(): void
-    {
-        $this->fawry->namesTheCurrency = true;
     }
 
     private function opened(): AccountInUse

@@ -4,72 +4,51 @@ namespace App\Services\Payments\Fawry;
 
 use App\Enums\Payments\PaymentChannel;
 use App\Services\Payments\Engine\Data\Attempt;
-use App\Services\Payments\Engine\Data\ProviderAnswer;
 use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Local\ProviderReply;
 use Carbon\CarbonImmutable;
 
-/**
- * What the customer pays with outside the shop, kept with the attempt so that a page opened again shows the same and asks Fawry for nothing new.
- */
+/** What the customer pays with outside the shop. The engine keeps the first one, so a page opened again shows the same and asks Fawry for nothing new. */
 final class FawryShown
 {
-    public const WAY = 'fawry_way';
-    public const NUMBER = 'fawry_number';
+    /** The end that was asked for, kept so that a number found after a lost answer is shown with it. */
     public const END = 'fawry_ends_at_ms';
-    public const QR = 'fawry_qr';
-    public const LINK = 'fawry_link';
 
     private const TIME_OF_EGYPT = 'Africa/Cairo';
 
-    /** @return array<string, string|int> what is kept of the answer to the start, beside the way and the end that were asked for */
-    public static function keptOf(ProviderReply $said): array
+    /** Null where the answer holds nothing the customer could pay with. */
+    public static function of(ProviderReply $said, FawryWay $way, Attempt $attempt, ?int $endsAtMs): ?ShownToPay
     {
         // The table of myFawry names its two fields otherwise than its example, so either is read.
-        $qr = $said->text('walletQr') ?: $said->text('paymentQr') ?: $said->text('qrCode');
         $link = $said->text('paymentDeepLink') ?: $said->text('deepLink');
-
-        return array_filter([
-            self::NUMBER => FawryReference::numberIn(said: $said->text('referenceNumber')),
-            self::END => $said->whole('expirationTime'),
-            self::QR => self::isAPicture(text: $qr) ? $qr : null,
-            self::LINK => self::opensMyFawry(link: $link) ? $link : null,
-        ], static fn (mixed $one): bool => $one !== null);
-    }
-
-    public static function wayOf(Attempt $attempt): ?FawryWay
-    {
-        return FawryWay::tryFrom((string) ($attempt->kept[self::WAY] ?? '')) ?? FawryWay::of(way: $attempt->route->way);
-    }
-
-    /** Null for a way that is paid on a page of Fawry, and where there is nothing to show yet. */
-    public static function of(Attempt $attempt): ?ShownToPay
-    {
-        $kept = static fn (string $name): ?string => isset($attempt->kept[$name]) ? (string) $attempt->kept[$name] : null;
+        $opens = self::opensMyFawry(link: $link);
         $isInAnApp = in_array($attempt->route->channel, [PaymentChannel::ANDROID->value, PaymentChannel::IOS->value], true);
+        $picture = array_values(array_filter([$said->text('walletQr'), $said->text('paymentQr'), $said->text('qrCode')], self::isAPicture(...)))[0] ?? null;
+        $ends = self::timeOf(ms: $said->whole('expirationTime') ?? $endsAtMs);
 
-        [$as, $text] = match (self::wayOf(attempt: $attempt)) {
-            FawryWay::NUMBER => [ShownToPay::CODE, $kept(self::NUMBER)],
-            FawryWay::WALLET => [ShownToPay::QR, $kept(self::QR)],
+        return match (true) {
+            $way === FawryWay::NUMBER => self::number(number: FawryReference::numberIn(said: $said->text('referenceNumber')), endsAtMs: $endsAtMs),
+            $way === FawryWay::WALLET && $attempt->paysFrom !== null => new ShownToPay(
+                as: ShownToPay::REQUEST_SENT,
+                text: $attempt->paysFrom->masked(),
+                endsAt: $ends,
+                programme: $attempt->route->way?->programme,
+            ),
             // On the phone the link opens myFawry; elsewhere the phone reads the picture.
-            FawryWay::APP => $kept(self::LINK) !== null && ($isInAnApp || $kept(self::QR) === null) ? [ShownToPay::LINK, $kept(self::LINK)] : [ShownToPay::QR, $kept(self::QR)],
-            default => [null, null],
+            $way === FawryWay::APP && $opens && ($isInAnApp || $picture === null) => new ShownToPay(as: ShownToPay::LINK, text: $link, endsAt: $ends),
+            $picture !== null && !$way->isPaidOnItsPage() => new ShownToPay(as: ShownToPay::QR, text: $picture, endsAt: $ends, programme: $attempt->route->way?->programme),
+            default => null,
         };
-
-        return $text === null ? null : new ShownToPay(
-            as: $as,
-            text: $text,
-            endsAt: $kept(self::END) === null ? null : CarbonImmutable::createFromTimestampMs((int) $kept(self::END), self::TIME_OF_EGYPT)->toIso8601String(),
-            programme: $as === ShownToPay::CODE ? 'fawry' : null,
-        );
     }
 
-    /** The answer with what the attempt will show once the answer is kept. */
-    public static function beside(Attempt $attempt, ProviderAnswer $answer): ProviderAnswer
+    public static function number(?string $number, ?int $endsAtMs): ?ShownToPay
     {
-        $after = new Attempt(...[...get_object_vars($attempt), 'kept' => [...$attempt->kept, ...$answer->keep]]);
+        return $number === null ? null : new ShownToPay(as: ShownToPay::CODE, text: $number, endsAt: self::timeOf(ms: $endsAtMs), programme: 'fawry');
+    }
 
-        return new ProviderAnswer(...[...get_object_vars($answer), 'shown' => self::of(attempt: $after)]);
+    private static function timeOf(?int $ms): ?string
+    {
+        return $ms === null ? null : CarbonImmutable::createFromTimestampMs($ms, self::TIME_OF_EGYPT)->toIso8601String();
     }
 
     private static function isAPicture(string $text): bool

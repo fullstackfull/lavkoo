@@ -34,11 +34,8 @@ final class SimulatedFawry
     /** @var array<array-key, mixed> what it answers when asked for the plans of the banks */
     public array $plans = [];
 
-    /**
-     * MADE UP. No page of Fawry names a currency in an answer about a payment, and the engine then leaves the money to a person. Switched on, the answer
-     * names one, so that what follows settled money can be tried before it is decided how such a provider settles.
-     */
-    public bool $namesTheCurrency = false;
+    /** Nothing reaches it and nothing is carried out. */
+    public bool $isOutOfReach = false;
 
     private bool $losesTheNextAnswer = false;
 
@@ -123,15 +120,18 @@ final class SimulatedFawry
             'paymentMethod' => strtoupper($order['paymentMethod']),
             'orderExpiryDate' => $order['ends'],
             'paymentRefrenceNumber' => null,
-            ...array_intersect_key($order, array_flip(['paymentRefrenceNumber', 'paymentTime', 'fawryRefNumber', 'installmentInterestAmount', 'installmentMonths'])),
+            ...array_intersect_key($order, array_flip(['paymentRefrenceNumber', 'paymentTime', 'fawryRefNumber', 'installmentInterestAmount', 'installmentMonths', 'currencyCode'])),
         ];
 
-        return $fields + ($this->namesTheCurrency ? ['currencyCode' => 'EGP'] : []) + ['messageSignature' => hash('sha256', $fields['fawryRefNumber'] . $fields['merchantRefNumber'] . sprintf('%.2F', $fields['paymentAmount'])
+        return $fields + ['messageSignature' => hash('sha256', $fields['fawryRefNumber'] . $fields['merchantRefNumber'] . sprintf('%.2F', $fields['paymentAmount'])
             . sprintf('%.2F', $fields['orderAmount']) . $fields['orderStatus'] . $fields['paymentMethod'] . ($fields['paymentRefrenceNumber'] ?? '') . $key)];
     }
 
     private function answer(Sent $sent): mixed
     {
+        if ($this->isOutOfReach) {
+            throw new ConnectionException('out of reach');
+        }
         $address = parse_url($sent->url());
         parse_str($address['query'] ?? '', $query);
         $body = $sent->method() === 'GET' ? $query : $sent->data();
@@ -179,7 +179,7 @@ final class SimulatedFawry
     private function charge(array $body, array $mayBe): mixed
     {
         $amount = sprintf('%.2F', $body['amount']);
-        $doubt = $this->doubts($body, $body['merchantCode'], $body['merchantCode'] . $body['merchantRefNum'] . ($body['customerProfileId'] ?? '') . $body['paymentMethod'] . $amount);
+        $doubt = $this->doubts($body, $body['merchantCode'], $body['merchantCode'] . $body['merchantRefNum'] . ($body['customerProfileId'] ?? '') . $body['paymentMethod'] . $amount . ($body['debitMobileWalletNo'] ?? ''));
         $missing = array_diff(['customerMobile', 'customerEmail', 'description', 'language', 'chargeItems'], array_keys(array_filter($body)));
         if ($doubt !== null) {
             return $doubt;
@@ -191,6 +191,10 @@ final class SimulatedFawry
             return $this->refuses(9999, 'made up: this reference was used');
         }
         $order = $this->keep(body: $body, amount: (float) $amount);
+
+        if (isset($body['debitMobileWalletNo'])) {
+            return Http::response(['type' => 'ChargeResponse', 'referenceNumber' => $order['number'], 'merchantRefNumber' => $body['merchantRefNum'], 'statusCode' => 200, 'statusDescription' => 'Operation done successfully']);
+        }
 
         return Http::response(array_replace([
             'type' => 'ChargeResponse',

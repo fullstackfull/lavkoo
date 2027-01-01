@@ -10,15 +10,16 @@ One connector, key `fawrypay`, for every shop that has a contract with Fawry in 
 | The Fawry number: made, shown, waiting, ended, paid, late, lost answer, pressed twice | passed on the simulator |
 | Notification V2 through `payments.notify`, state V2 | passed on the simulator |
 | Refund, whole and in part, of a number, a wallet, myFawry or a card | passed on the simulator |
-| Wallet by QR, myFawry, hosted card, valU, Souhoola, Forsa, Taqseet | the connector alone passed on the simulator. **Through the engine every payment is a number today**, because the engine does not yet keep the way a customer chose |
-| Money settled without a person | stopped because no page of Fawry names a currency in an answer about a payment. See "Currency" |
-| Cancelling an unpaid number, letting go of an authorisation | built, passed on the simulator, and called by nobody: the engine has no such call yet |
-| The number on the customer's page | stopped because the waiting page does not show it yet. The part Doors reads it with `FawryShown::of()` |
+| The way a customer chose: number, wallet by QR or by a request, valU | passed on the simulator, through the engine |
+| myFawry, hosted card, Souhoola, Forsa, Taqseet | the connector alone passed on the simulator |
+| Money settled without a person | passed on the simulator. Rests on "Currency" below, which the contract has to confirm |
+| Going to another way: the unpaid number is cancelled first | passed on the simulator. An order that is cancelled does not cancel its number yet: the engine does not ask for it |
+| The number on the customer's page | stopped because the waiting page does not show it yet. The part Doors reads `Attempt::$shown` |
 | Plans of the banks: read, with bank, months, limits and days | passed on the simulator, and shown nowhere yet |
-| Paying by a bank's plan, request to a wallet | not built |
+| Paying by a bank's plan | not built |
 | In a live shop | not switched on in production |
 
-**Next**: the answers of the engine on the seven points under "Asked of the engine"; then the request to a wallet.
+**Next**: the number on the customer's page (Doors), the number ended with a cancelled order (engine), the owner's word on a longer hold of stock.
 **First step for whoever goes on**: run `php vendor/bin/phpunit tests/Feature/PaymentEngine/Fawry`, then read "Decisions".
 
 ## Every way
@@ -29,7 +30,7 @@ States: «اختبار محلي» passed on the simulator · «Sandbox فعلي�
 |---|---|---|---|---|---|---|---|---|
 | PayAtFawry, a number for outlets | web, apps | the amount of the order. Fawry may add a fee (`fawryFees`) which is not told when the number is made | yes | `cancel-unpaid-order` | yes | yes | paymentRequestUsingReferenceNumber, cancelUnpaidOrder, refundApi | «اختبار محلي» |
 | Wallets, by QR (Vodafone Cash, Orange Cash, e& money, WE Pay, banks) | web; on a telephone the picture is of little use | as above | yes | documented for an "unpaid order", no way named | documented without naming a way | same | eWalletPayments | «اختبار محلي» |
-| Wallets, by request to a number | none yet | as above | not built | | | | eWalletPayments, R2P | «يتطلب اعتماد التاجر» |
+| Wallets, by a request to a number | web, apps | as above | yes | as for QR | as for QR | same | eWalletPayments, "R2P" | «اختبار محلي» |
 | myFawry, QR or link | QR on the web, link in the apps | as above | yes | as for wallets | as for wallets | same | myFawryPayment | «اختبار محلي» |
 | Card, 3-D Secure at Fawry | Fawry's page | as above | yes | the page is left | yes | yes | checkoutLinkIntegration, refundApi | «اختبار محلي» |
 | Card held and then taken | none | | not offered | `payment/cancel` lets go of it | | | authorizeAndCapturePayments | «يتطلب اعتماد التاجر» |
@@ -50,7 +51,9 @@ States: «اختبار محلي» passed on the simulator · «Sandbox فعلي�
 - **A notification is a hint.** Its signature is proved with the key of the account the address belongs to, then Fawry is asked. An answer about a payment is believed because we asked Fawry over TLS; its `messageSignature` is not checked again.
 - **Amounts**: `orderAmount` is compared. `paymentAmount` may hold Fawry's fee and is only kept.
 - **End and stock**: the number ends with the hold of the goods, or after `number_valid_minutes`, whichever is first. The shop holds goods for `minutes_held_while_paying`: 15 minutes unless set, 120 at most, 0 for never. An outlet may need longer than two hours. Money that comes after the hold is recorded, listed for a person, sends no parcel and is not given back by itself.
-- **Three different things**: `cancelUnpaid` ends a number nobody paid; `voidAuthorisation` lets go of money a bank only holds; a refund gives back money that was taken. After the first two Fawry is asked, and its answer counts: a number paid in the same moment is paid.
+- **Three different things**: `end()` cancels a number nobody paid, and lets go of money a bank only holds; a refund gives back money that was taken and is never made by `end()`. Afterwards Fawry is asked, and its answer counts: a number paid in the same moment is paid. Where Fawry does not answer, no other way is opened.
+- **The number of a wallet** goes into the one call and is kept nowhere. The page shows its last two figures.
+- **A lender's money** is not given back through Fawry (`givesNothingBack`); the claim goes to a person.
 - **Refund**: goes through the account that took the money, also when that account is closed or has new keys. Fawry names no number for a refund and takes no key against repeating, so a refund whose answer was lost is never sent again; a person looks.
 - **Not sent to Fawry**: the customer's name and any number of a customer. An Egyptian mobile number and an e-mail address are, because the page demands them.
 - **Plans of the banks** (`FawryBankPlans`) are asked for by the merchant code alone. A plan is told only where it is active, online, within its days and limits and for any goods. A plan for certain goods is left out. Whether a card belongs to a plan is never asked here.
@@ -83,17 +86,15 @@ The environment of the account chooses the address: test `atfawry.fawrystaging.c
 
 ## Currency
 
-State V2 and notification V2 name no currency, and the engine settles nothing whose currency is not told. So the money is **recorded as "for a person", not as paid**, and no order goes out. This connector does not write EGP in by itself. The tests of what follows settled money use a simulator that names a currency (`$namesTheCurrency`), which is made up.
+State V2 and notification V2 name no currency. The description therefore promises that Fawry deals in Egyptian pounds alone (`onlyCurrency`), and the engine settles an answer without a currency as EGP if the attempt is in EGP. An answer that names another currency goes to a person.
 
-## Asked of the engine
+What the promise rests on, read on 2027-01-01: the page "E-Wallet Payments" says of `currencyCode` "The transaction currency: EGP". **No page says it in words for the other ways**; their examples all write EGP. So get it in writing with the contract before the account is opened. If Fawry says otherwise, take `onlyCurrency` out, and money waits for a person again.
 
-1. A gateway that takes one currency only says so in its description, and the engine settles by that.
-2. The way a customer chose is kept with the attempt.
-3. What is shown to pay is kept too; until then it stands under `fawry_number`, `fawry_ends_at_ms`, `fawry_qr`, `fawry_link`, `fawry_way`.
-4. A call for cancelling what is unpaid and for letting go of an authorisation.
-5. The hold of goods: longer than 120 minutes, and let go of when a number is cancelled or ends.
-6. Abilities by way, so that a loan is not promised a refund.
-7. A place for the number of a wallet, for one call and never stored.
+## Left with others
+
+- **Engine**: ending the number when its order is cancelled or a person ends the attempt.
+- **Owner**: whether goods may be held longer than 120 minutes for an outlet.
+- **Panel**: `pageOpens` is empty on purpose. No page says whether Fawry's card page offers instalments of banks by itself, and naming them would close cards altogether. The sentence in `limit` says what cannot be closed.
 
 ## Proposed to whoever keeps the guards
 
@@ -101,7 +102,7 @@ State V2 and notification V2 name no currency, and the engine settles nothing wh
 
 ## What only the contract answers
 
-1. Which currency answers are in, in writing, and whether they can name it.
+1. In writing: that every answer is in Egyptian pounds.
 2. Whether `merchantRefNum` may be 32 hexadecimal characters, and what the second request with the same one answers.
 3. Which ways are open, who pays the fee, and how much it is.
 4. Shortest and longest life of a number, and whether the time at an outlet is exact.
@@ -117,5 +118,5 @@ State V2 and notification V2 name no currency, and the engine settles nothing wh
 3. ابدأ بحساب تجريبي، ثم اضغط «تحقق». هذا لا ينشئ أي دفعة.
 4. رقم فوري يبقى صالحًا ما دامت البضاعة محجوزة. الحجز اليوم 15 دقيقة، وأطول مدة ساعتان. إذا أردت وقتًا أطول للزبون فأخبرنا.
 5. إذا دفع الزبون بعد انتهاء الوقت أو بعد إلغاء الطلب، يسجَّل المال وتظهر حالة عاجلة لموظف. لا يخرج طرد، ولا يعود المال وحده.
-6. الآن لا تؤكَّد أي دفعة من فوري وحدها، لأن إجاباتها لا تذكر العملة. يراجعها موظف إلى أن نحل ذلك.
+6. إجابات فوري لا تذكر العملة، ونعتبرها بالجنيه المصري. اطلب من فوري تأكيد ذلك مكتوبًا قبل فتح الحساب.
 7. اطلب من فوري إجابات الأسئلة الثمانية أعلاه مكتوبة.

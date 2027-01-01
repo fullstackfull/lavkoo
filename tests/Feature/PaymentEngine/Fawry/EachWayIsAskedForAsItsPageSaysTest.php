@@ -12,7 +12,6 @@ use App\Services\Payments\Engine\Data\ExactAmount;
 use App\Services\Payments\Engine\Data\FrozenRoute;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
 use App\Services\Payments\Engine\Data\ShownToPay;
-use App\Services\Payments\Fawry\EndsWhatIsOpenAtFawry;
 use App\Services\Payments\Fawry\FawryConnector;
 use App\Services\Payments\Fawry\KnowsTheHold;
 use App\Services\Payments\Local\Paymob\PaymobPurchase;
@@ -23,7 +22,7 @@ use Tests\Feature\PaymentEngine\Engine\PaymentEngineTestCase;
 use Tests\Support\Payments\PaysLocally;
 use Tests\Support\Payments\SimulatedFawry;
 
-/** The connector alone, for each way: the engine does not hand it the way a customer chose yet, so through the engine every payment is a number. */
+/** The connector alone, for each way. {@see AWayIsChosenAndChangedTest} goes through the engine. */
 final class EachWayIsAskedForAsItsPageSaysTest extends PaymentEngineTestCase
 {
     use PaysLocally;
@@ -111,9 +110,6 @@ final class EachWayIsAskedForAsItsPageSaysTest extends PaymentEngineTestCase
         $this->assertSame('/ECommerceWeb/api/payments/charge', $this->fawry->asked[0]['path']);
         $this->assertSame([PaymentState::WAITING, ShownToPay::QR], [$answer->state, $answer->shown->as]);
         $this->assertStringStartsWith('data:image/PNG;base64,', $answer->shown->text);
-
-        // Asked about later, the same picture is shown.
-        $this->assertEquals($answer->shown, $this->connector()->read(account: $this->account, attempt: $this->after($attempt, $answer))->shown);
     }
 
     public function test_my_fawry_opens_by_its_link_in_our_app_and_by_a_picture_elsewhere(): void
@@ -185,7 +181,7 @@ final class EachWayIsAskedForAsItsPageSaysTest extends PaymentEngineTestCase
         $this->fawry->becomes($attempt->id, 'AUTHORIZED');
         $this->assertSame(PaymentState::AUTHORISED, $this->connector()->read(account: $this->account, attempt: $held)->state);
 
-        $this->assertSame(PaymentState::CANCELLED, app(EndsWhatIsOpenAtFawry::class)->voidAuthorisation(account: $this->account, attempt: $held)->state);
+        $this->assertSame(PaymentState::CANCELLED, $this->connector()->end(account: $this->account, attempt: $held)->state);
 
         $this->assertSame([1, 0, 0], [$this->fawry->countOf('/payment/cancel'), $this->fawry->countOf('/cancel-unpaid-order'), $this->fawry->countOf('/payments/refund')]);
     }
