@@ -17373,4 +17373,9 @@ return [
 	'the_address_of_the_contract_with_the_provider_is_missing' => 'প্রদানকারীর সঙ্গে চুক্তির ঠিকানা নেই',
 	'mtn_check_address_of_the_contract_missing' => 'চুক্তি অনুযায়ী MTN-এর ঠিকানা নেই। অ্যাকাউন্ট যাচাইয়ের আগে এটি দোকানের তালিকায় যোগ করতে হবে।',
 	'mtn_check_address_is_not_theirs' => 'এটি দোকানের জানা MTN-এর ঠিকানা নয়',
+	'choose_the_plan_you_pay_by' => 'আপনার পরিশোধের পরিকল্পনা বেছে নিন',
+	'we_ask_the_company_for_its_plans' => 'আমরা কোম্পানির কাছে তার পরিকল্পনাগুলো জানতে চাইছি',
+	'the_plan_you_chose_is_no_longer_offered_look_at_the_plans_again' => 'আপনার বেছে নেওয়া পরিকল্পনাটি আর পাওয়া যাচ্ছে না। পরিকল্পনাগুলো দেখে আবার বেছে নিন।',
+	'you_looked_at_this_plan_beside_the_price' => 'আপনি দামের পাশে এই পরিকল্পনাটি দেখেছিলেন',
+	'the_plan_you_looked_at_is_not_offered_for_this_sum_choose_one_of_these' => 'দামের পাশে আপনি যে পরিকল্পনাটি দেখেছিলেন তা এই অঙ্কের জন্য পাওয়া যায় না। এগুলোর একটি বেছে নিন।',
 ];

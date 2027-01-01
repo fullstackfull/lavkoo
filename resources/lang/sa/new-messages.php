@@ -25494,4 +25494,9 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_address_of_the_contract_with_the_provider_is_missing' => 'عنوان عقد المزوّد ناقص',
 	'mtn_check_address_of_the_contract_missing' => 'عنوان MTN من العقد ناقص. يُضاف إلى قائمة المتجر قبل فحص الحساب.',
 	'mtn_check_address_is_not_theirs' => 'هذا ليس عنوانًا لـ MTN يعرفه المتجر',
+	'choose_the_plan_you_pay_by' => 'اختر خطة السداد',
+	'we_ask_the_company_for_its_plans' => 'نسأل الشركة عن خططها',
+	'the_plan_you_chose_is_no_longer_offered_look_at_the_plans_again' => 'الخطة التي اخترتها لم تعد متاحة. راجع الخطط واختر من جديد.',
+	'you_looked_at_this_plan_beside_the_price' => 'اطّلعت على هذه الخطة بجانب السعر',
+	'the_plan_you_looked_at_is_not_offered_for_this_sum_choose_one_of_these' => 'الخطة التي اطّلعت عليها بجانب السعر غير متاحة لهذا المبلغ. اختر واحدة من هذه الخطط.',
 ];

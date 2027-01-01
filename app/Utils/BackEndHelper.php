@@ -91,7 +91,7 @@ class BackEndHelper
     public static function set_symbol($amount = 0): string
     {
         return app(AmountInWords::class)->besideItsSign(
-            figure: amountInFigures(amount: $amount, decimals: moneyDecimals()),
+            figure: amountInFigures(amount: $amount, decimals: moneyDecimals(), currencyCode: getCurrencyCode()),
             sign: (string) currency_symbol(),
             isSignFirst: (getWebConfig(name: 'currency_symbol_position') ?? 'left') == 'left',
             gap: '',

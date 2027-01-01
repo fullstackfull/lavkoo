@@ -52,20 +52,19 @@ class TheMarketsThisShopPreparesTest extends AddressTestCase
         return (new StorefrontContext(country: $market, currency: StorefrontResolver::fromConfig()->currencyOf($market), storefrontsEnabled: true, storefront: $market))->serve($callback(...));
     }
 
-    public function test_both_are_laid_once_with_their_places_and_stay_closed(): void
+    public function test_each_is_laid_once_with_its_places_and_stays_closed(): void
     {
         if (!$this->areLaid()) {
             return;
         }
 
         $this->drafts()->lay(by: self::PERSON);
-        $this->assertSame([['EG', 'eg', 'EGP', 2, 'Africa/Cairo', 'مصر'], ['SY', 'sy', 'SYP', 2, 'Asia/Damascus', 'سوريا']], Market::query()->orderBy('code')->get()
+        $this->assertSame([['EG', 'eg', 'EGP', 2, 'Africa/Cairo', 'مصر'], ['IQ', 'iq', 'IQD', 3, 'Asia/Baghdad', 'العراق'], ['SY', 'sy', 'SYP', 2, 'Asia/Damascus', 'سوريا']], Market::query()->orderBy('code')->get()
             ->map(static fn (Market $market): array => [$market->code, $market->path, $market->currency, $market->decimals, $market->timezone, $market->names['sa']])->all());
-        $this->assertSame(['EG' => MarketDrafts::STAYS, 'SY' => MarketDrafts::STAYS], $this->whatWouldHappen());
-        $this->assertSame([27, 14], [AddressRegion::query()->where('country_code', 'EG')->count(), AddressRegion::query()->where('country_code', 'SY')->count()]);
-        $this->assertSame(314 + 272, AddressCity::query()->count());
-        $this->assertSame(0, AddressRegion::query()->whereNotIn('country_code', ['EG', 'SY'])->count());
-        $this->assertSame([false, false], array_map(StorefrontResolver::fromConfig()->servesStorefront(...), ['EG', 'SY']));
+        $this->assertSame(['EG' => MarketDrafts::STAYS, 'SY' => MarketDrafts::STAYS, 'IQ' => MarketDrafts::STAYS], $this->whatWouldHappen());
+        $this->assertSame(['EG' => 27, 'IQ' => 18, 'SY' => 14], AddressRegion::query()->selectRaw('country_code, count(*) as how_many')->groupBy('country_code')->orderBy('country_code')->pluck('how_many', 'country_code')->all());
+        $this->assertSame(314 + 272 + 315, AddressCity::query()->count());
+        $this->assertSame([false, false, false], array_map(StorefrontResolver::fromConfig()->servesStorefront(...), ['EG', 'SY', 'IQ']));
     }
 
     public function test_every_spelling_of_a_number_is_one_number_and_a_number_of_another_country_is_none(): void
@@ -77,6 +76,7 @@ class TheMarketsThisShopPreparesTest extends AddressTestCase
         config(['gcc.identity.canonical_phone.checked' => true]);
         $spellings = [
             'EG' => ['+201012345678', ['01012345678', '1012345678', '+20 101 234 5678', '00201012345678', '٠١٠١٢٣٤٥٦٧٨']],
+            'IQ' => ['+9647701234567', ['07701234567', '7701234567', '+964 770 123 4567', '009647701234567', '+964 0770 123 4567', '٠٧٧٠١٢٣٤٥٦٧']],
             'SY' => ['+963933123456', ['0933123456', '933123456', '+963 933 123 456', '00963933123456', '٠٩٣٣١٢٣٤٥٦']],
         ];
 
@@ -87,9 +87,11 @@ class TheMarketsThisShopPreparesTest extends AddressTestCase
         }
 
         $this->assertNull($this->servedIn('EG', static fn (): ?string => CustomerPhone::canonical('01312345678')), 'no Egyptian mobile begins with 13');
+        $this->assertNull($this->servedIn('IQ', static fn (): ?string => CustomerPhone::canonical('017901234')), 'a telephone of a house in Baghdad is no mobile');
+        $this->assertNull($this->servedIn('IQ', static fn (): ?string => CustomerPhone::canonical('007701234567')), 'the leading nought is taken once');
         $this->assertNull($this->servedIn('EG', static fn (): ?string => CustomerPhone::canonical('0933123456')), 'a Syrian number typed in Egypt is no Egyptian one');
         $this->assertSame('+966512345678', $this->servedIn('SY', static fn (): ?string => CustomerPhone::canonical('+966512345678')), 'a Saudi number keeps its own country in Syria');
-        $this->assertSame(['00201012345678', '00963933123456'], [MarketPhone::internationalForm('EG', '01012345678'), MarketPhone::internationalForm('SY', '0933123456')], 'the leading nought is only of the local form');
+        $this->assertSame(['00201012345678', '00963933123456', '009647701234567'], [MarketPhone::internationalForm('EG', '01012345678'), MarketPhone::internationalForm('SY', '0933123456'), MarketPhone::internationalForm('IQ', '07701234567')], 'the leading nought is only of the local form');
     }
 
     public function test_the_postal_code_is_the_one_of_the_country_and_none_where_it_has_none(): void
@@ -99,6 +101,7 @@ class TheMarketsThisShopPreparesTest extends AddressTestCase
         }
 
         config(['gcc.storefronts.postal_code.enforced' => true]);
+        $this->assertSame([true, false, true], [MarketPostalCode::answersItsMarket('IQ', '10001'), MarketPostalCode::answersItsMarket('IQ', '1000'), MarketPostalCode::answersItsMarket('IQ', '')]);
         $this->assertSame([true, false, true, true], [
             MarketPostalCode::answersItsMarket('EG', '1234567'), MarketPostalCode::answersItsMarket('EG', '123'), MarketPostalCode::answersItsMarket('EG', ''), MarketPostalCode::answersItsMarket('SY', 'anything'),
         ]);

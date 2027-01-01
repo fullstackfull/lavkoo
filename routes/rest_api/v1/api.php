@@ -497,6 +497,8 @@ Route::get('/cash', function () {
     Route::group(['prefix' => 'payment-options', 'middleware' => ['apiGuestCheck', 'storefront', 'throttle:60,1,payment-options']], function () {
         Route::controller(PaymentOptionsController::class)->group(function () {
             Route::get('/', 'options')->name('api.v1.payment-options');
+            // Looking a basket up writes its tax, so it is no GET.
+            Route::post('plans', 'plans')->name('api.v1.payment-options.plans');
             Route::get('payment/{paymentId}', 'payment')->whereUuid('paymentId');
         });
     });

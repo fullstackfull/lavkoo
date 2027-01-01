@@ -607,7 +607,7 @@ class Helpers
     public static function set_symbol($amount): string
     {
         return app(AmountInWords::class)->besideItsSign(
-            figure: amountInFigures(amount: $amount, decimals: moneyDecimals(type: 'web')),
+            figure: amountInFigures(amount: $amount, decimals: moneyDecimals(type: 'web'), currencyCode: getCurrencyCode(type: 'web')),
             sign: (string) currency_symbol(),
             isSignFirst: getWebConfig(name: 'currency_symbol_position') == 'left',
             gap: '',

@@ -24550,4 +24550,9 @@ return [
 	'the_address_of_the_contract_with_the_provider_is_missing' => 'Falta la dirección del contrato con el proveedor',
 	'mtn_check_address_of_the_contract_missing' => 'Falta la dirección de MTN según el contrato. Se añade a la lista de la tienda antes de comprobar la cuenta.',
 	'mtn_check_address_is_not_theirs' => 'Esta no es una dirección de MTN que la tienda conozca',
+	'choose_the_plan_you_pay_by' => 'Elige tu plan de pago',
+	'we_ask_the_company_for_its_plans' => 'Preguntamos a la empresa por sus planes',
+	'the_plan_you_chose_is_no_longer_offered_look_at_the_plans_again' => 'El plan que elegiste ya no está disponible. Mira los planes y elige de nuevo.',
+	'you_looked_at_this_plan_beside_the_price' => 'Viste este plan junto al precio',
+	'the_plan_you_looked_at_is_not_offered_for_this_sum_choose_one_of_these' => 'El plan que viste junto al precio no está disponible para este importe. Elige uno de estos.',
 ];

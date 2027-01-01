@@ -17224,4 +17224,9 @@ return [
 	'the_address_of_the_contract_with_the_provider_is_missing' => 'प्रदाता के साथ अनुबंध का पता नहीं है',
 	'mtn_check_address_of_the_contract_missing' => 'अनुबंध में दिया MTN का पता नहीं है। खाते की जाँच से पहले इसे दुकान की सूची में जोड़ा जाता है।',
 	'mtn_check_address_is_not_theirs' => 'यह MTN का ऐसा पता नहीं है जिसे दुकान जानती हो',
+	'choose_the_plan_you_pay_by' => 'अपनी भुगतान योजना चुनें',
+	'we_ask_the_company_for_its_plans' => 'हम कंपनी से उसकी योजनाएँ पूछ रहे हैं',
+	'the_plan_you_chose_is_no_longer_offered_look_at_the_plans_again' => 'आपकी चुनी हुई योजना अब उपलब्ध नहीं है। योजनाएँ देखें और फिर से चुनें।',
+	'you_looked_at_this_plan_beside_the_price' => 'आपने कीमत के पास यह योजना देखी थी',
+	'the_plan_you_looked_at_is_not_offered_for_this_sum_choose_one_of_these' => 'कीमत के पास आपने जो योजना देखी थी, वह इस राशि के लिए उपलब्ध नहीं है। इनमें से एक चुनें।',
 ];

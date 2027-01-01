@@ -1,12 +1,12 @@
 {
   "_meta": {
     "description": "The markets this shop may lay as drafts. No price, tax, exchange rate, company or account stands here: a person gives them in the setup of the market.",
-    "read_on": "2026-12-31",
+    "read_on": "2026-12-31; Iraq: 2027-01-01",
     "sources": {
       "currency": "ISO 4217, as moneyphp/money carries it; Syria: https://treasury.un.org/operationalrates/default.php",
       "timezone": "IANA time zone database",
-      "phone": "https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-OB.1344-2026-OAS-PDF-E.pdf (Syria, 17 June 2026); https://github.com/google/libphonenumber (Egypt)",
-      "postal_code": "https://www.upu.int/UPU/media/upu/PostalEntitiesFiles/addressingUnit/egyEn.pdf and https://www.upu.int/UPU/media/upu/PostalEntitiesFiles/addressingUnit/syrEn.pdf"
+      "phone": "https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-OB.1344-2026-OAS-PDF-E.pdf (Syria, 17 June 2026); https://github.com/google/libphonenumber (Egypt, Iraq)",
+      "postal_code": "https://www.upu.int/UPU/media/upu/PostalEntitiesFiles/addressingUnit/egyEn.pdf and https://www.upu.int/UPU/media/upu/PostalEntitiesFiles/addressingUnit/syrEn.pdf; Iraq: https://www.upu.int/UPU/media/upu/PostalEntitiesFiles/addressingUnit/irqEn.pdf"
     }
   },
   "markets": [
@@ -50,6 +50,27 @@
       "notes": [
         { "en": "Since January 2026 a new pound is worth 100 old ones, and its code is still SYP. The step of the money asks which of the two the prices are in and which one each courier and payment provider counts in. Nothing is sold until all say the same, and nothing is converted.", "sa": "منذ يناير 2026 تساوي الليرة الجديدة 100 ليرة قديمة، ورمزها ما زال SYP. تسأل خطوة العملة بأي الليرتين تُكتب الأسعار وبأيهما تحسب كل شركة شحن ودفع. لا يبدأ البيع حتى يتفق الجميع، ولا يُحوَّل أي مبلغ تلقائيًا." },
         { "en": "Syria has no postal code in use, so an address is not asked for one.", "sa": "لا يوجد رمز بريدي مستعمل في سوريا، فلا يُطلب في العنوان." }
+      ]
+    },
+    {
+      "code": "IQ",
+      "country": "IQ",
+      "path": "iq",
+      "currency": "IQD",
+      "decimals": 3,
+      "name": "Iraq",
+      "names": { "en": "Iraq", "sa": "العراق" },
+      "timezone": "Asia/Baghdad",
+      "default_language": "sa",
+      "languages": ["sa", "en"],
+      "phone": { "country_code": "964", "national_length": 10, "trunk_zero": true, "pattern": "/^7\\d{9}$/" },
+      "postal_code_pattern": "/^\\d{5}$/",
+      "address_places": "from_the_list",
+      "places": { "regions": "places/iq-regions.json", "cities": "places/iq-cities.json" },
+      "notes": [
+        { "en": "The books keep three decimals of a dinar. Prices are typed in dinars: 25,000 is typed 25000 and is not multiplied by anything.", "sa": "تحفظ الحسابات ثلاث منازل للدينار. تُكتب الأسعار بالدينار كما هي: 25 ألف دينار تُكتب 25000 ولا تُضرب في أي رقم." },
+        { "en": "The postal code has five digits and few people know theirs, so it may be left empty.", "sa": "الرمز البريدي خمسة أرقام ولا يعرفه كثيرون، لذلك يمكن تركه فارغًا." },
+        { "en": "Halabja has been a governorate since 2025. The official list this shop reads still has it under Sulaymaniyah, and so does this one.", "sa": "أصبحت حلبجة محافظة منذ 2025، وما زالت القائمة الرسمية التي أُخذت منها الأماكن تضعها ضمن السليمانية، وهكذا هي هنا." }
       ]
     }
   ]

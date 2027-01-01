@@ -28,6 +28,13 @@
         "state": "composed",
         "composed": "The account to pay into reads like a paper with a button to copy each line and the sum at its foot; under it only what shows that the money was sent."
     },
+    "resources/themes/default/web-views/partials/_plans-to-choose.blade.php": {
+        "name": "Plans to choose",
+        "kind": "answer",
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
     "resources/themes/default/web-views/partials/_productSEOMetaContentData.blade.php": {
         "name": "ProductSEOMetaContentData",
         "kind": "answer",

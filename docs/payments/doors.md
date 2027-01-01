@@ -33,6 +33,11 @@ What the website's payment page, the API and the two apps show of `ListsWaysToPa
 
 - A way is shown and sent back by the name of the list (`instapay`, `pay_later:valu`). `StartAtTheDoor` finds it among what is offered now, puts the gateway behind it into the request and keeps `way` with the payment. A client never names an account, and a `way` it sends itself is not read.
 - `payment_plan` beside it is the plan as the list of plans gave it out. The engine reads its mark and asks the lender again before anything is sent; a plan that is gone or was for another sum starts nothing.
+- The plans stand under their way on the payment page (`PlansToChoose`), asked by POST once the way is chosen: `checkout-payment/plans` for the website, `api/v1/payment-options/plans` for the app. An app asks only where a way says `has_plans`. None is chosen for the customer, and with plans in front of them they must choose one.
+- Only a plan the engine would start with is shown: the lender numbered it, its connector is an `AsksAboutPlans`, and the shop left it on. Where there is none, or nobody answers within ten seconds, nothing is said and the lender's own page asks. A start without `payment_plan` is taken as before, so an installed app goes on working.
+- The plan goes to the account that gave it out, also where another gateway carries the way first. One that no account knows is refused with `payment-plan-changed`, and nothing is written.
+- The plan looked at under a price is marked by its `promise`. Where none asks the same money any more, the page says so.
+- No provider gives numbered plans through `payments.way_plans` today: Paymob has a widget alone. So no shop shows the chooser until a source gives `ProviderPlan`s with a number.
 - The page draws `Attempt::$shown`. The `text` of a QR is what the code says, or a picture: `data:image/png|jpeg|gif|webp`, or an https address whose path ends as a picture does. Any other address is drawn as a code. `endsAt` carries its offset and is shown in the time of the market.
 - Beside a QR stand `code`, for whoever types it, and `links`, the apps that open the payment: `to` is the key of the words on the button, `url` an https address. The apps are shown on a phone alone, before the QR. Nothing of them is left once the payment is over.
 - The names of the gateways of Iraq are `gateway_qi_card`, `gateway_zaincash`, `gateway_fastpay`, `gateway_fib`, `gateway_asiapay` and `pay_through_wayl`. A gateway without a picture stands by its name alone, on the website and in the app.
@@ -54,7 +59,8 @@ The payment page drawn by the theme in a whole shop, the middle of 15 loads on t
 
 ## Open
 
-- A plan chosen under a price reaches the payment page as a hint only. The start takes `payment_plan`; the list of plans to choose from on the payment page is of Plans.
+- The plans are chosen for a basket alone. What an edited order still owes is paid without them, and the lender's page asks.
+- Where the lender withdraws a plan between the choice and the start, nothing is sent and the customer reads that the payment failed, without the reason: the page is of Engine.
 - In the window of the app the page opens in the language the shop speaks by itself: the language is not kept with the payment.
 
 - An attempt handed over to a gateway with a controller of its own, and given up by the customer, stays `WAITING` and is named on the payment page until the engine closes it: asked of Engine.
