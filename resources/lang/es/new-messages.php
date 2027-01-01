@@ -23119,6 +23119,7 @@ return [
 	'odoo_reason_left_here_short_there' => 'La mercancía salió de aquí y Odoo tiene menos',
 	'odoo_reason_left_there_cancelled_here' => 'La mercancía salió en Odoo y el pedido está cancelado aquí',
 	'odoo_reason_line_without_a_product' => 'Una línea no tiene producto',
+	'odoo_reason_lines_not_matched' => 'No está claro qué línea de Odoo es cada línea de aquí. Escriba allí la referencia de la línea en su descripción',
 	'odoo_reason_no_discount_product_decided' => 'No se eligió el servicio de descuentos',
 	'odoo_reason_no_goods' => 'La venta no tiene mercancía',
 	'odoo_reason_no_kind_of_receipt' => 'No se eligió el tipo de recepción de este estante',

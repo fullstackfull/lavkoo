@@ -34,7 +34,7 @@ class TaxesInOdoo
                 ['held' => $held, 'lines' => $decided] = $this->decided->of($scope, $sale->ref->type, $sale->ref->id);
             }
             $taxes[] = match ($line->kind) {
-                SaleLine::GOODS => $decided[$line->of]['tax_ids'] ?? null,
+                SaleLine::GOODS => $decided[$line->key]['tax_ids'] ?? null,
                 SaleLine::SHIPPING => $decided[OrderTaxes::SHIPPING_LINE]['tax_ids'] ?? null,
                 default => self::ofTheGoodsUnder($line, $sale, $decided),
             } ?? $this->otherwise($scope, $line, $held);
@@ -63,7 +63,7 @@ class TaxesInOdoo
     private static function ofTheGoodsUnder(SaleLine $discount, SaleOfTheShop $sale, array $decided): ?array
     {
         $goods = array_filter($sale->lines, static fn (SaleLine $line): bool => $line->kind === SaleLine::GOODS && $line->taxes === $discount->taxes);
-        $taxes = array_unique(array_map(static fn (SaleLine $line): ?array => $decided[$line->of]['tax_ids'] ?? null, $goods), SORT_REGULAR);
+        $taxes = array_unique(array_map(static fn (SaleLine $line): ?array => $decided[$line->key]['tax_ids'] ?? null, $goods), SORT_REGULAR);
 
         return count($taxes) === 1 ? reset($taxes) : null;
     }

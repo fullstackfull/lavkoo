@@ -31,8 +31,14 @@ class RecordsSales
         $this->note(static fn (): LocalRef => Refs::channelOrder(id: $mappingId));
     }
 
+    /** A sale that is there and whose lines are not all tied. The same `$look` is noted once, however often the sale is found. */
+    public function linesWait(LocalRef $sale, string $look = 'lines'): void
+    {
+        $this->note(static fn (): LocalRef => $sale, versionEndsWith: '.' . $look);
+    }
+
     /** @param callable(): LocalRef $nameOf */
-    private function note(callable $nameOf): void
+    private function note(callable $nameOf, string $versionEndsWith = ''): void
     {
         if (!$this->installation->isOn()) {
             return;
@@ -43,7 +49,7 @@ class RecordsSales
             if ($sale !== null && $sale->lines !== []) {
                 $this->holds->becameTheOrder($sale);
                 $this->outbox->record(new ShopEvent(
-                    domain: OdooDomain::Sales, name: self::MOVED, of: new LocalRef(type: $sale->ref->type, id: $sale->ref->id, version: $sale->version()),
+                    domain: OdooDomain::Sales, name: self::MOVED, of: new LocalRef(type: $sale->ref->type, id: $sale->ref->id, version: $sale->version() . $versionEndsWith),
                     orderedBy: $sale->subject(), storefrontCountry: $sale->country, legalEntityId: $sale->legalEntityId, channel: $sale->channel,
                 ));
             }

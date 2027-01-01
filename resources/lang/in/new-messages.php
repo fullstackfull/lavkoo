@@ -15792,6 +15792,7 @@ return [
 	'odoo_reason_left_here_short_there' => 'माल यहाँ से गया, Odoo में कम है',
 	'odoo_reason_left_there_cancelled_here' => 'Odoo में माल गया, यहाँ ऑर्डर रद्द है',
 	'odoo_reason_line_without_a_product' => 'एक पंक्ति में उत्पाद नहीं',
+	'odoo_reason_lines_not_matched' => 'साफ़ नहीं कि Odoo की कौन सी पंक्ति यहाँ की कौन सी है। वहाँ पंक्ति के विवरण में उसका संदर्भ लिखें',
 	'odoo_reason_no_discount_product_decided' => 'छूट की सेवा नहीं चुनी गई',
 	'odoo_reason_no_goods' => 'बिक्री में कोई माल नहीं',
 	'odoo_reason_no_kind_of_receipt' => 'इस शेल्फ़ का प्राप्ति प्रकार नहीं चुना गया',

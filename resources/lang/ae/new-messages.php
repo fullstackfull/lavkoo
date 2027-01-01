@@ -33472,6 +33472,7 @@ return [
 	'odoo_reason_left_here_short_there' => 'خرجت البضاعة هنا، وفي أودو كمية أقل',
 	'odoo_reason_left_there_cancelled_here' => 'خرجت البضاعة في أودو، والطلب ملغى هنا',
 	'odoo_reason_line_without_a_product' => 'سطر بلا منتج',
+	'odoo_reason_lines_not_matched' => 'سطور البيع في أودو لا تُعرف أيها لأي سطر هنا. اكتب مرجع السطر في وصفه هناك',
 	'odoo_reason_no_discount_product_decided' => 'لم تُختر خدمة الخصومات',
 	'odoo_reason_no_goods' => 'البيع بلا بضاعة',
 	'odoo_reason_no_kind_of_receipt' => 'لم يُختر نوع الاستلام لهذا الرف',

@@ -26600,6 +26600,7 @@ return [
 	'odoo_reason_left_here_short_there' => 'The goods left here, and Odoo has fewer on its shelf',
 	'odoo_reason_left_there_cancelled_here' => 'The goods left in Odoo, and the order is cancelled here',
 	'odoo_reason_line_without_a_product' => 'A line has no product',
+	'odoo_reason_lines_not_matched' => 'It is not clear which line in Odoo is which line here. Write the reference of the line in its description there',
 	'odoo_reason_no_discount_product_decided' => 'The service for discounts is not chosen',
 	'odoo_reason_no_goods' => 'The sale has no goods',
 	'odoo_reason_no_kind_of_receipt' => 'The kind of receipt is not chosen for this shelf',

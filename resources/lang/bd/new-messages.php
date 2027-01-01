@@ -15941,6 +15941,7 @@ return [
 	'odoo_reason_left_here_short_there' => 'পণ্য এখান থেকে গেছে, Odoo-তে কম আছে',
 	'odoo_reason_left_there_cancelled_here' => 'Odoo-তে পণ্য গেছে, এখানে অর্ডার বাতিল',
 	'odoo_reason_line_without_a_product' => 'একটি সারিতে পণ্য নেই',
+	'odoo_reason_lines_not_matched' => 'Odoo-র কোন সারি এখানকার কোন সারি, তা স্পষ্ট নয়। সেখানে সারির বিবরণে সারির রেফারেন্স লিখুন',
 	'odoo_reason_no_discount_product_decided' => 'ছাড়ের সেবা বাছা হয়নি',
 	'odoo_reason_no_goods' => 'বিক্রিতে কোনো পণ্য নেই',
 	'odoo_reason_no_kind_of_receipt' => 'এই তাকের গ্রহণের ধরন বাছা হয়নি',

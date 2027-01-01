@@ -5,6 +5,7 @@ namespace Tests\Feature\Odoo\StockAndOrders;
 use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
 use App\Models\Odoo\OdooEvent;
+use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Engine\Installation;
 use App\Services\Odoo\StockAndOrders\Orders\SalePolicy;
@@ -325,6 +326,8 @@ class SalesToldToOdooTest extends TestCase
         $this->assertNull($this->reasonAside('channel_order:' . $mapping->id));
         $sale = $this->saleOf(Refs::channelOrder($mapping->id));
         $this->assertSame([33, 'sale'], [$sale['partner_id'], $sale['state']]);
+        $line = app(LinkBook::class)->remoteOf($this->scope, Refs::channelOrder($mapping->id, line: (string) $mapping->lines()->value('id')), Refs::SALE_LINE);
+        $this->assertSame([array_key_first($this->odoo->linesOf($sale['id']))], [$line?->id]);
 
         DB::table('orders')->insert(['id' => 300, 'customer_id' => 0, 'order_status' => 'pending', 'payment_method' => 'marketplace_prepaid', 'order_amount' => 10, 'created_at' => now(), 'updated_at' => now()]);
         DB::table('order_details')->insert(['order_id' => 300, 'product_id' => self::PRODUCT, 'qty' => 2, 'price' => 5, 'is_stock_decreased' => 0, 'variant' => '']);
