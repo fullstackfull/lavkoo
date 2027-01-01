@@ -51,6 +51,7 @@ class StreamController extends Controller
         return view('admin-views.odoo.engine.stream', [
             'row' => $row,
             'name' => $this->centre->nameOf($row),
+            'companies' => $row->legal_entity_id === null ? $this->centre->companies() : [],
             'health' => $scope === null ? [] : $this->health->of($scope),
             'policies' => OdooPolicy::query()->where('scope_id', $row->id)->get()->keyBy('domain'),
             'capabilities' => collect($found)->groupBy(static fn ($capability): string => $capability->domain->value),
@@ -67,6 +68,15 @@ class StreamController extends Controller
         $asked = $request->validate(['is_open' => ['required', 'boolean'], 'reason' => ['required', 'string', 'max:190']]);
         $this->settings->setOpen(row: OdooScopeRow::query()->findOrFail($stream), isOpen: (bool) $asked['is_open'], adminId: $this->admin(), reason: $asked['reason']);
         SafeToast::success(translate('saved'));
+
+        return back();
+    }
+
+    public function nameCompany(Request $request, int $stream): RedirectResponse
+    {
+        $asked = $request->validate(['legal_entity_id' => ['required', 'integer', Rule::in(array_column($this->centre->companies(), 'id'))]]);
+        $isNamed = $this->settings->nameCompany(row: OdooScopeRow::query()->findOrFail($stream), legalEntityId: (int) $asked['legal_entity_id'], adminId: $this->admin());
+        $isNamed ? SafeToast::success(translate('saved')) : SafeToast::warning(translate('odoo_somebody_changed_it_meanwhile'));
 
         return back();
     }

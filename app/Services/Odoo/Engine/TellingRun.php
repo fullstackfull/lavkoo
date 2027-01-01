@@ -13,6 +13,7 @@ use App\Services\Odoo\Data\ShopEvent;
 use App\Services\Odoo\Data\WaitsForAChoice;
 use App\Services\Odoo\Data\WriteAnswer;
 use App\Services\Staff\StaffModuleAccess;
+use App\Services\Storefront\LegalEntityRegistry;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -46,6 +47,7 @@ class TellingRun
         private readonly WritesToOdoo $writer,
         private readonly WorkAtHand $work,
         private readonly StaffModuleAccess $access,
+        private readonly LegalEntityRegistry $companies,
     ) {
     }
 
@@ -137,6 +139,13 @@ class TellingRun
         $held = $this->gate->holds($scope, Gate::WRITING, $domain, (string) $event->storefront_country) ?? ($this->policies->decided($scope, $domain)->writes() ? null : 'policy_does_not_write');
         if ($held !== null) {
             return [OdooEvent::HELD, $held];
+        }
+        if ($event->legal_entity_id !== null && $scope->legalEntityId !== null && (int) $event->legal_entity_id !== $scope->legalEntityId) {
+            return [OdooEvent::NEEDS_PERSON, 'another_company'];
+        }
+        // It was opened before the shop had companies, and would take the papers of all of them into the books of one.
+        if ($event->legal_entity_id !== null && $scope->legalEntityId === null && count($this->companies->inUse()) > 1) {
+            return [OdooEvent::HELD, 'stream_names_no_company'];
         }
         if (!$this->employeeStillMay($event)) {
             return [OdooEvent::NEEDS_PERSON, 'employee_lost_the_right'];

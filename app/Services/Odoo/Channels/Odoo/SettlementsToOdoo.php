@@ -20,9 +20,11 @@ use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooOperation;
 use App\Services\Odoo\Data\OdooScope;
+use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Data\ShopEvent;
 use App\Services\Odoo\Engine\OdooStoppedHere;
 use App\Services\OperationalCosts\Support\Money;
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -80,6 +82,7 @@ final class SettlementsToOdoo implements DeclaresOdooWrites, TellsOdoo
         if ($lines === []) {
             return;
         }
+        $this->holdUnless($this->comesToWhatWasCharged(scope: $scope, lines: $lines, currency: $statement->currency), 'settlement_tax_is_not_what_was_charged');
         $currency = null;
         foreach ($this->container->make(ReadsOdoo::class)->all(scope: $scope, model: 'res.currency', where: [['name', '=', $statement->currency]], fields: ['name']) as $found) {
             $currency = $found->ref->id;
@@ -115,14 +118,14 @@ final class SettlementsToOdoo implements DeclaresOdooWrites, TellsOdoo
 
     /**
      * @param array<string, int> $products of Odoo, by the kind of the fee
-     * @return list<array{name: string, amount: Money, product: int, tax: ?int}>
+     * @return list<array{name: string, amount: Money, product: int, tax: ?int, charged: Money, charged_times: int}>
      * @throws OdooStoppedHere while a kind has no product, or a tax was charged and none was chosen for it
      */
     private function linesOf(ChannelStatement $statement, array $products, ?int $tax): array
     {
         $kinds = [...array_column(MovementKind::fees(), 'value'), MovementKind::FeeTax->value];
         $sums = ChannelStatementLine::query()->inForce()->where('statement_id', $statement->id)->whereIn('kind', $kinds)->toBase()
-            ->selectRaw("kind, COALESCE(tax_of, '') AS tax_of_kind, SUM(amount) AS came_to, COUNT(tax_inside) AS with_tax_inside")->groupBy('kind')->groupByRaw("COALESCE(tax_of, '')")
+            ->selectRaw("kind, COALESCE(tax_of, '') AS tax_of_kind, SUM(amount) AS came_to, COUNT(tax_inside) AS with_tax_inside, COUNT(*) AS times")->groupBy('kind')->groupByRaw("COALESCE(tax_of, '')")
             // An approval holds for the values in their order, so the lines always stand in the same one.
             ->orderBy('kind')->orderByRaw("COALESCE(tax_of, '')")->get();
         $taxed = $sums->where('kind', MovementKind::FeeTax->value);
@@ -132,12 +135,40 @@ final class SettlementsToOdoo implements DeclaresOdooWrites, TellsOdoo
         $lines = [];
         foreach ($sums->where('kind', '!=', MovementKind::FeeTax->value) as $sum) {
             $this->holdUnless(isset($products[$sum->kind]), 'settlement_product_not_chosen');
+            $ofThisFee = $taxed->where('tax_of_kind', $sum->kind);
             $lines[] = [
                 'name' => MovementKind::from($sum->kind)->inWords(), 'amount' => Money::of((string) $sum->came_to)->negated(), 'product' => (int) $products[$sum->kind],
-                'tax' => $taxed->contains('tax_of_kind', $sum->kind) ? $tax : null,
+                'tax' => $ofThisFee->isEmpty() ? null : $tax, 'charged' => Money::sum($ofThisFee->pluck('came_to')->map(strval(...)))->negated(), 'charged_times' => (int) $ofThisFee->sum('times'),
             ];
         }
 
         return $lines;
+    }
+
+    /**
+     * Odoo works the tax out from the sum of a fee. Where that is not what the channel charged, by more than the half of a smallest coin each of its lines may have
+     * been rounded by, the chosen tax is not the one of this fee, or only some of its lines were taxed: a person looks, and no tax is made up.
+     *
+     * @param list<array{amount: Money, tax: ?int, charged: Money, charged_times: int}> $lines
+     */
+    private function comesToWhatWasCharged(OdooScope $scope, array $lines, string $currency): bool
+    {
+        $taxed = array_filter($lines, static fn (array $line): bool => $line['tax'] !== null);
+        if ($taxed === []) {
+            return true;
+        }
+        $there = $this->container->make(ReadsOdoo::class)->one($scope, new RemoteRef(model: 'account.tax', id: reset($taxed)['tax']), ['amount_type', 'amount', 'price_include'])?->values;
+        if ($there === null || $there['amount_type'] !== 'percent' || ($there['price_include'] ?? false) !== false) {
+            return false;
+        }
+        $halfACoin = Money::of(1)->dividedBy((string) (2 * 10 ** $this->container->make(StorefrontCurrency::class)->decimalsOf($currency)));
+        foreach ($taxed as $line) {
+            $difference = $line['amount']->times((string) $there['amount'])->dividedBy('100')->minus($line['charged']);
+            if ($difference->abs()->compareTo($halfACoin->times($line['charged_times'])) > 0) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

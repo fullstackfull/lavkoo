@@ -43,6 +43,17 @@ class ScopeSettings
         }
     }
 
+    /** Said once: what was told since stands in the books of that company, and another one gets a stream of its own. */
+    public function nameCompany(OdooScopeRow $row, int $legalEntityId, int $adminId): bool
+    {
+        if (OdooScopeRow::query()->whereKey($row->id)->whereNull('legal_entity_id')->update(['legal_entity_id' => $legalEntityId]) !== 1) {
+            return false;
+        }
+        $this->trail->write('scope_company_named', (string) $row->company_name, after: ['legal_entity_id' => $legalEntityId], adminId: $adminId, scopeId: $row->id);
+
+        return true;
+    }
+
     public function setOpen(OdooScopeRow $row, bool $isOpen, int $adminId, string $reason): void
     {
         if (OdooScopeRow::query()->whereKey($row->id)->where('is_open', !$isOpen)->update(['is_open' => $isOpen]) === 1) {

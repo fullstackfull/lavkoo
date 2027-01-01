@@ -52,8 +52,8 @@ class SettlementsAndOdooTest extends SettlementTestCase
         Installation::forget();
     }
 
-    /** @param array<string, mixed> $settings */
-    private function odooHolds(array $settings): void
+    /** @param array<string, mixed> $settings @param array<string, mixed>|null $tax as Odoo keeps the one that was chosen */
+    private function odooHolds(array $settings, ?array $tax = null): void
     {
         $this->app->instance(PolicyBook::class, new class($settings) implements PolicyBook {
             public function __construct(private readonly array $settings)
@@ -80,7 +80,11 @@ class SettlementsAndOdooTest extends SettlementTestCase
                 return $this->settings[$name] ?? null;
             }
         });
-        $this->app->instance(ReadsOdoo::class, new class implements ReadsOdoo {
+        $this->app->instance(ReadsOdoo::class, new class($tax) implements ReadsOdoo {
+            public function __construct(private readonly ?array $tax)
+            {
+            }
+
             public function all(OdooScope $scope, string $model, array $where, array $fields): iterable
             {
                 return $model === 'res.currency' ? [new RemoteRecord(ref: new RemoteRef(model: $model, id: 77), values: ['name' => $where[0][2]])] : [];
@@ -88,7 +92,7 @@ class SettlementsAndOdooTest extends SettlementTestCase
 
             public function one(OdooScope $scope, RemoteRef $ref, array $fields): ?RemoteRecord
             {
-                return null;
+                return $ref->model === 'account.tax' && $this->tax !== null ? new RemoteRecord(ref: $ref, values: $this->tax) : null;
             }
 
             public function count(OdooScope $scope, string $model, array $where): int
@@ -176,6 +180,28 @@ class SettlementsAndOdooTest extends SettlementTestCase
         $statement = $this->approved(self::FEES . "S-9,2027-01-04,VAT on commission,1,-13.5,SAR\n");
         $this->odooHolds($this->settings($statement));
         $this->assertHeld($statement, 'no tax was chosen');
+    }
+
+    public function test_a_tax_that_comes_to_another_sum_than_the_channel_charged_is_not_sent(): void
+    {
+        $statement = $this->approved(self::FEES . "S-9,2027-01-04,VAT on commission,1,-13.5,SAR\n");
+        $settings = $this->settings($statement) + ['tax_of_fees' => 8];
+        $tax = ['amount_type' => 'percent', 'amount' => 15.0, 'price_include' => false];
+
+        foreach (['another rate' => ['amount' => 5.0] + $tax, 'inside the price' => ['price_include' => true] + $tax, 'no share of a price' => ['amount_type' => 'fixed'] + $tax, 'gone' => null] as $why => $there) {
+            $this->odooHolds($settings, $there);
+            $this->assertHeld($statement, $why);
+        }
+        $this->odooHolds($settings, $tax);
+        $lines = array_column(array_column($this->told($statement)[0]->values()['invoice_line_ids'], 2), 'tax_ids', 'product_id');
+        $this->assertSame([41 => [[6, 0, [8]]], 42 => [[6, 0, []]]], $lines);
+    }
+
+    public function test_a_tax_on_only_some_of_the_fees_of_a_kind_is_not_laid_on_all_of_them(): void
+    {
+        $statement = $this->approved(self::FEES . "S-9,2027-01-05,Commission,2,-50,SAR\nS-9,2027-01-04,VAT on commission,1,-13.5,SAR\n");
+        $this->odooHolds($this->settings($statement) + ['tax_of_fees' => 8], ['amount_type' => 'percent', 'amount' => 15.0, 'price_include' => false]);
+        $this->assertHeld($statement, 'fifteen per cent of 140 are not 13.5');
     }
 
     private function record(int $id, string $amount, array $with = []): RemoteRecord

@@ -6,6 +6,7 @@ use App\Enums\Odoo\InboundResult;
 use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
 use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
+use App\Models\LegalEntity;
 use App\Models\Odoo\OdooApproval;
 use App\Models\Odoo\OdooConflict;
 use App\Models\Odoo\OdooConnection;
@@ -22,12 +23,17 @@ use App\Models\SalesChannelAccount;
 use App\Services\Accounting\Odoo\OdooConnections;
 use App\Services\Odoo\Contracts\HearsOdoo;
 use App\Services\Odoo\Contracts\ProposesTies;
+use App\Services\Odoo\Contracts\ShopOutbox;
+use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
+use App\Services\Odoo\Data\ShopEvent;
 use App\Services\Odoo\Data\TieProposal;
 use App\Services\Odoo\Engine\Installation;
+use App\Services\Odoo\Engine\Outbox;
+use App\Services\Odoo\Engine\TellingRun;
 use App\Services\Odoo\Engine\Ties;
 use App\Services\Odoo\Engine\WaitingRoom;
 use App\Services\Staff\StaffIntegrationRoutes;
@@ -233,6 +239,49 @@ class TheCentreTest extends AdminPagesTestCase
         $this->assertSame($company->id, OdooScopeRow::query()->sole()->legal_entity_id);
     }
 
+    public function test_a_stream_from_before_the_companies_holds_their_papers_until_it_names_one(): void
+    {
+        $this->runTheMigrationsOfInvoiceNumbers();
+        $scope = $this->openOdooScope(account: $this->odooEngineConnection());
+        $this->setOdooPolicy($scope, OdooDomain::Partners, SyncDirection::ToOdoo);
+        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.legal_entities.enabled' => true]);
+        $this->app->instance('test.teller', new class implements TellsOdoo {
+            public function domain(): OdooDomain
+            {
+                return OdooDomain::Partners;
+            }
+
+            public function hears(): array
+            {
+                return ['somebody.bought'];
+            }
+
+            public function steps(OdooScope $scope, ShopEvent $event): iterable
+            {
+                return [];
+            }
+        });
+        $this->app->tag(['test.teller'], Outbox::TELLERS);
+        [$ours, $theirs] = [$this->aCompanyThatNumbersItsInvoices(country: 'SA', series: 'A'), $this->aCompanyThatNumbersItsInvoices(country: 'AE', series: 'B')];
+        array_map(static fn (LegalEntity $company) => app(ShopOutbox::class)->record(new ShopEvent(
+            domain: OdooDomain::Partners, name: 'somebody.bought', of: new LocalRef(type: 'customer', id: (string) $company->id), storefrontCountry: $company->country, legalEntityId: $company->id,
+        )), [$ours, $theirs]);
+        $reasons = static fn (): array => OdooEvent::query()->orderBy('id')->get()->map(static fn (OdooEvent $event): array => [$event->state, $event->reason])->all();
+
+        app(TellingRun::class)->run();
+        $this->assertSame([[OdooEvent::HELD, 'stream_names_no_company'], [OdooEvent::HELD, 'stream_names_no_company']], $reasons());
+
+        $this->get($this->to('streams.show', $scope->id))->assertOk()->assertSee(translate('why_odoo_the_stream_names_no_company'));
+        $this->press('streams.company', $scope->id, ['legal_entity_id' => $ours->id]);
+        $this->post($this->to('streams.company', $scope->id), ['legal_entity_id' => $theirs->id]);
+        $this->assertSame($ours->id, OdooScopeRow::query()->sole()->legal_entity_id, 'it is said once');
+
+        $this->travel(11)->minutes();
+        app(TellingRun::class)->run();
+        $this->assertSame([[OdooEvent::TOLD, null], [OdooEvent::NEEDS_PERSON, 'another_company']], $reasons());
+        $this->get($this->to('streams.show', $scope->id))->assertOk()->assertDontSee(translate('why_odoo_the_stream_names_no_company'));
+    }
+
     public function test_the_connection_of_the_books_is_not_changed_from_here_and_no_other_kind_is_found(): void
     {
         $books = $this->odooEngineConnection();
@@ -348,7 +397,7 @@ class TheCentreTest extends AdminPagesTestCase
         sort($asks);
         $this->assertSame([
             'connections.another', 'connections.destroy', 'connections.notices', 'connections.store', 'connections.update', 'connections.writes', 'lift', 'settle',
-            'streams.accept', 'streams.decide', 'streams.open', 'turn', 'waiting.approval',
+            'streams.accept', 'streams.company', 'streams.decide', 'streams.open', 'turn', 'waiting.approval',
         ], $asks, 'a stop asks for nothing');
     }
 

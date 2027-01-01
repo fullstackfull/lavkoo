@@ -39,6 +39,7 @@ Route::group([
 
     Route::get('streams/{stream}', [StreamController::class, 'show'])->whereNumber('stream')->name('streams.show');
     Route::post('streams/{stream}/open', [StreamController::class, 'open'])->whereNumber('stream')->middleware(['admin_step_up', 'second_approver:integration_switch'])->name('streams.open');
+    Route::post('streams/{stream}/company', [StreamController::class, 'nameCompany'])->whereNumber('stream')->middleware('admin_step_up')->name('streams.company');
     Route::post('streams/{stream}/{domain}', [StreamController::class, 'decide'])->whereNumber('stream')->middleware('admin_step_up')->name('streams.decide');
     Route::post('streams/{stream}/{domain}/preview', [StreamController::class, 'preview'])->whereNumber('stream')->middleware('throttle:6,1')->name('streams.preview');
     Route::post('streams/{stream}/{domain}/accept', [StreamController::class, 'accept'])->whereNumber('stream')->middleware('admin_step_up')->name('streams.accept');

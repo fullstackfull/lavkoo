@@ -42,6 +42,23 @@
             @endif
         </section>
 
+        @if ($companies !== [])
+            <section class="k-pane" aria-labelledby="k-company-name">
+                <h2 id="k-company-name">{{ translate('odoo_choose_the_selling_company') }}</h2>
+                <p>{{ translate('why_odoo_the_stream_names_no_company') }}</p>
+                <form method="POST" action="{{ route('admin.accounting.odoo.shops.streams.company', $row->id) }}">
+                    @csrf
+                    <x-k.field :label="translate('odoo_choose_the_selling_company')" for="legal_entity_id" :error="$errors->first('legal_entity_id')">
+                        <select class="form-select" id="legal_entity_id" name="legal_entity_id" required>
+                            <option value="">{{ translate('odoo_choose_the_selling_company') }}</option>
+                            @foreach ($companies as $company)<option value="{{ $company->id }}">{{ $company->legal_name }} ({{ $company->country }})</option>@endforeach
+                        </select>
+                    </x-k.field>
+                    <button class="k-btn k-btn--primary" type="submit">{{ translate('save') }}</button>
+                </form>
+            </section>
+        @endif
+
         <div class="k-gates">
             @foreach ($domains as $domain)
                 @php

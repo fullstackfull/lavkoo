@@ -392,7 +392,7 @@ final class StaffIntegrationRoutes
             'create' => ['unavailable'], 'show' => ['unavailable'], 'store' => ['unavailable'], 'update' => ['unavailable'], 'look' => ['unavailable'], 'acceptAnother' => ['unavailable'],
             'letWrite' => ['unavailable'], 'openNotices' => ['unavailable'], 'closeNotices' => ['unavailable'], 'destroy' => ['unavailable'], 'addStream' => ['unavailable'],
         ],
-        OdooStreamController::class => ['show' => ['unavailable'], 'open' => ['unavailable'], 'decide' => ['unavailable'], 'preview' => ['unavailable'], 'accept' => ['unavailable']],
+        OdooStreamController::class => ['show' => ['unavailable'], 'nameCompany' => ['unavailable'], 'open' => ['unavailable'], 'decide' => ['unavailable'], 'preview' => ['unavailable'], 'accept' => ['unavailable']],
         OdooTieController::class => ['index' => ['unavailable'], 'store' => ['unavailable'], 'destroy' => ['unavailable']],
         OdooWaitingController::class => ['index' => ['unavailable'], 'approval' => ['unavailable'], 'conflict' => ['unavailable'], 'unknown' => ['unavailable'], 'event' => ['unavailable'], 'heard' => ['unavailable']],
     ];

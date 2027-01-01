@@ -78,7 +78,7 @@ class Centre
     /** @return list<LegalEntity> */
     public function companies(): array
     {
-        return $this->entities->isEnabled() && $this->entities->isMigrated() ? LegalEntity::query()->where('status', true)->orderBy('country')->get()->all() : [];
+        return $this->entities->inUse();
     }
 
     public function trail(?int $scopeId, string $what): LengthAwarePaginator
