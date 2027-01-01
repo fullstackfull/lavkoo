@@ -45,6 +45,11 @@ final class StatementTemplates
         $templates = [
             new StatementTemplate(
                 key: 'amazon_settlement_v2', kind: SourceKind::Marketplace, provider: 'amazon',
+                needs: [['label_more'], ['label_last'], ['total']],
+                example: [
+                    ['label' => 'Order', 'label_more' => 'ItemPrice', 'label_last' => 'Principal', 'total' => '100.00'],
+                    ['label' => 'Order', 'label_more' => 'ItemFees', 'label_last' => 'Commission', 'total' => '-15.00'],
+                ],
                 columns: ['label_more' => ['amount_type'], 'label_last' => ['amount_description'], 'total' => ['amount']] + self::COMMON,
                 labels: [
                     '/previous reserve amount balance/i' => MovementKind::Release,
@@ -62,6 +67,8 @@ final class StatementTemplates
             ),
             new StatementTemplate(
                 key: 'trendyol_account', kind: SourceKind::Marketplace, provider: 'trendyol',
+                needs: [['label'], ['total', 'debit', 'credit', 'commission']],
+                example: [['label' => 'Sale', 'sale' => '100.00', 'commission' => '15.00', 'total' => '85.00']],
                 columns: ['label' => ['transaction_type', 'islem_tipi', 'işlem_tipi'], 'label_more' => ['description', 'aciklama', 'açıklama'], 'payout' => ['payment_order_id', 'odeme_no', 'ödeme_no'], 'total' => ['seller_revenue', 'satici_hakedis', 'satıcı_hakediş']] + self::COMMON + [
                     'commission' => ['commission_amount', 'ty_commission', 'komisyon_tutari', 'komisyon_tutarı'],
                     'sale' => ['sale_amount', 'gross_amount', 'satis_tutari', 'satış_tutarı'],
@@ -72,6 +79,8 @@ final class StatementTemplates
             ),
             new StatementTemplate(
                 key: 'noon_statement_detail', kind: SourceKind::Marketplace, provider: 'noon',
+                needs: [['label', 'sale'], ['total']],
+                example: [['label' => 'Order', 'sale' => '100.00', 'commission' => '-15.00', 'total' => '85.00']],
                 columns: ['label' => ['fee_name', 'transaction_type'], 'date' => ['statement_date', 'transaction_date', 'date'], 'total' => ['total_payment', 'total']] + self::COMMON + [
                     'sale' => ['net_proceeds', 'offer_price', 'gross_sales'],
                     'channel_discount' => ['noon_promo'],
@@ -83,6 +92,8 @@ final class StatementTemplates
             ),
             new StatementTemplate(
                 key: 'gateway_statement', kind: SourceKind::Gateway, provider: null,
+                needs: [['total', 'debit', 'credit', 'commission']],
+                example: [['label' => 'Payment', 'item' => 'PAYMENT-1', 'sale' => '100.00', 'commission' => '-3.00', 'total' => '97.00']],
                 columns: [
                     // `order` is our reference and `item` the payer's own reference of the payment or the refund.
                     'order' => ['merchant_reference', 'merchant_order_id', 'order_id', 'order_reference', 'customer_reference', 'reference', 'invoice_reference'],
@@ -113,6 +124,8 @@ final class StatementTemplates
             ),
             new StatementTemplate(
                 key: 'carrier_statement', kind: SourceKind::Carrier, provider: null,
+                needs: [['total', 'debit', 'credit', 'shipping', 'collection']],
+                example: [['label' => 'Delivery', 'package' => 'PARCEL-1', 'collected' => '100.00', 'shipping' => '-15.00', 'total' => '85.00']],
                 columns: ['total' => ['net', 'net_amount', 'net_payable', 'amount_due']] + self::COMMON + [
                     'collected' => ['cod_amount', 'cod', 'cash_collected', 'collected_amount'],
                     'shipping' => ['delivery_fee', 'shipping_fee', 'delivery_charge', 'shipping_charge'],
@@ -122,7 +135,12 @@ final class StatementTemplates
                 ],
                 amounts: ['collected' => [MovementKind::CashCollected], 'shipping' => [MovementKind::Shipping], 'collection' => [MovementKind::Collection], 'return_handling' => [MovementKind::ReturnHandling], 'fee_tax' => [MovementKind::FeeTax]],
             ),
-            new StatementTemplate(key: 'any_marketplace', kind: SourceKind::Marketplace, provider: null, columns: self::COMMON),
+            new StatementTemplate(
+                key: 'any_marketplace', kind: SourceKind::Marketplace, provider: null,
+                columns: self::COMMON,
+                needs: [['label'], ['total', 'debit', 'credit']],
+                example: [['label' => 'Sale', 'total' => '100.00'], ['label' => 'Commission', 'total' => '-15.00']],
+            ),
         ];
 
         return array_column($templates, null, 'key');

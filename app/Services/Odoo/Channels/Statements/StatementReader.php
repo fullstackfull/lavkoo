@@ -31,7 +31,7 @@ final class StatementReader
     /** The groups whose written figure may stand for something that is taken from the shop. */
     private const TAKEN = [MovementGroup::Fee, MovementGroup::Tax, MovementGroup::Discount, MovementGroup::Refund, MovementGroup::Held];
 
-    public function __construct(private readonly StatementTemplates $templates, private readonly KindsOfMovements $kinds)
+    public function __construct(private readonly StatementTemplates $templates, private readonly KindsOfMovements $kinds, private readonly WhatAFileNeeds $needs)
     {
     }
 
@@ -39,12 +39,16 @@ final class StatementReader
     public function read(ChannelStatementSource $source, string $file, array $told = []): ReadFile
     {
         $template = $this->templates->of($source->template);
-        $columns = $this->columnsOf(template: $template, source: $source, told: $told);
+        $columns = $this->needs->columnsOf(template: $template, named: array_filter($told['names'] ?? []) + ($source->names_of_columns ?? []));
         $firstRows = StatementSheet::firstRows($file);
         $header = $this->headerIn(rows: $firstRows, columns: $columns, template: $template);
         $sha = (string) hash_file('sha256', $file);
         if ($header === null) {
-            return new ReadFile([], [], $this->namesIn($firstRows), [translate('no_line_of_the_sheet_names_these_columns_write_what_the_source_calls_them')], [], $sha, $sha);
+            $names = $this->namesIn($firstRows);
+            $found = array_keys(array_filter($columns, static fn (array $known): bool => array_intersect($known, $names) !== []));
+            $lacking = $this->needs->lacking(template: $template, columns: $columns, found: $found);
+
+            return new ReadFile([], [], $names, [translate('no_line_of_the_sheet_names_these_columns_write_what_the_source_calls_them') . ($lacking === [] ? '' : ': ' . implode(', ', $lacking))], [], $sha, $sha);
         }
 
         // Where no settled amount stands beside it, this name is the settled one.
@@ -58,6 +62,10 @@ final class StatementReader
         $rows = $sheet['lines'] ?? [];
         $names = array_filter($sheet['names'] ?? []);
         $unused = array_values(array_diff($header['names'], $names));
+        $lacking = $this->needs->lacking(template: $template, columns: $columns, found: array_keys($names));
+        if ($lacking !== []) {
+            return new ReadFile([], $names, $unused, [translate('the_file_is_of_another_shape_it_lacks') . ': ' . implode(', ', $lacking)], [], $sha, $sha);
+        }
         if ($rows === []) {
             return new ReadFile([], $names, $unused, [translate('the_sheet_has_no_lines')], [], $sha, $sha);
         }
@@ -66,17 +74,6 @@ final class StatementReader
         }
 
         return $this->inOrder(source: $source, template: $template, rows: $rows, told: $told, names: $names, unused: $unused, sha: $sha);
-    }
-
-    /** @param array<string, mixed> $told @return array<string, list<string>> */
-    private function columnsOf(StatementTemplate $template, ChannelStatementSource $source, array $told): array
-    {
-        $columns = $template->columns;
-        foreach (array_filter(($told['names'] ?? []) + ($source->names_of_columns ?? []), static fn (?string $name): bool => trim((string) $name) !== '') as $field => $name) {
-            $columns[$field] = [StatementSheet::nameOf($name)];
-        }
-
-        return array_filter($columns);
     }
 
     /**

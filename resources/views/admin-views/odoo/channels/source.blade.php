@@ -11,6 +11,7 @@
     <div class="content container-fluid k-settle">
         <x-k.page-header :title="$source->name" :subtitle="$template->inWords()" :back="route('admin.accounting.odoo.settlements.index')" :back-label="translate('what_the_channels_owe')">
             <x-slot:actions>
+                <x-k.button icon="file" :href="route('admin.accounting.odoo.settlements.needs', $source->id)">{{ translate('what_the_file_needs') }}</x-k.button>
                 <x-k.button icon="sliders" data-bs-toggle="modal" data-bs-target="#k-source-settings">{{ translate('settings') }}</x-k.button>
                 <x-k.button variant="primary" icon="upload" data-k-make>{{ translate('bring_a_statement') }}</x-k.button>
             </x-slot:actions>

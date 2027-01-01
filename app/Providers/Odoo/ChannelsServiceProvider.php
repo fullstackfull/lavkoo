@@ -7,6 +7,7 @@ use App\Services\Odoo\Channels\Odoo\BankLinesFromOdoo;
 use App\Services\Odoo\Channels\Odoo\SettlementEvents;
 use App\Services\Odoo\Channels\Odoo\SettlementRowsToMatch;
 use App\Services\Odoo\Channels\Odoo\SettlementsToOdoo;
+use App\Services\Odoo\Channels\Odoo\StatementTies;
 use App\Services\Odoo\Channels\SourceKind;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,7 @@ class ChannelsServiceProvider extends ServiceProvider
         $this->app->tag([SettlementsToOdoo::class], 'odoo.tells');
         $this->app->tag([SettlementsToOdoo::class], 'odoo.writes');
         $this->app->tag([BankLinesFromOdoo::class], 'odoo.hears');
+        $this->app->tag([StatementTies::class], 'odoo.ties');
     }
 
     public function boot(): void
