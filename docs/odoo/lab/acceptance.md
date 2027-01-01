@@ -43,11 +43,12 @@ It reaches both in one way only: over HTTP, with the client and the engine of th
 | Ten per cent, on top of 100 or inside 110; half goes back | 100/10/110 and 50/5/55 | yes | yes | steps |
 | Two expenses of one employee, 30 and 12 | one document of 42; on 19.0 dated by the window | yes | yes | steps |
 | Three decimals | 4.076, and 4.092 on 17.0 | yes | yes | steps |
+| The statement of a market: 1,000 − 100 − 90 − 30 − 50 | 730 expected; 720 come by the bank of Odoo, 10 stay open; 50 held are no fee; one draft bill of 120; no sale on either side | yes | yes | the parts, `StatementOfAMarketTest` |
 | A line of the bank read by the narrow user | 720 SAR of 58.125 KWD; the currency of the bank is no foreign one | yes | yes | steps |
 
-## The journeys, tried before their parts are together
+## The journeys
 
-Written against the branches of the parts joined in a tree of their own, and **passed there on the simulator and on the test Odoo of 17.0, 18.0 and 19.0**, with nothing standing in for a part. On this branch the parts are not all there, so the test lies in [`scripts/odoo-lab/waiting`](../../../scripts/odoo-lab/waiting/JourneyOfAnOrderTest.php), where nobody runs it. With purchases and the tied lines of a sale (`0d190a77f` of stock and orders) on `claude/odoo-base` it goes to `tests/Feature/Odoo/Lab/Acceptance`.
+`JourneyOfAnOrderTest`, in the normal run on the simulator and by `lab.sh accept` on the test Odoo of 17.0, 18.0 and 19.0. Nothing stands in for a part.
 
 - **There and back.** An article with two variants comes from Odoo → an order of the shop is a confirmed sale there and holds two pieces → the warehouse sends them and the shop knows → one posted invoice of 220, of which the taxes of the shop decided 20 → one piece comes back to the shelf and closes the case of the shop → one credit note of 110 → both sides say the same of the sale, its pieces, the invoice and the note. Everything asked again: nothing is there twice. Payments are not switched on, and the matching shows payment and refund as what Odoo lacks.
 - **The other way.** A sale of a named channel that began in Odoo is an order here, one of another channel is not; the shop sends the parcel, and told ten times it is one delivery.
@@ -55,15 +56,14 @@ Written against the branches of the parts joined in a tree of their own, and **p
 - **A price Odoo rounds.** Two at 12.345 KWD are 24.69 on 18.0 and 19.0 and are confirmed. 17.0 as it is installed makes 24.70 of them (finding 29): the sale is left a draft, holds nothing and waits for a person.
 - **One basket, three owners of goods.** A piece of ours, one the supplier sends and one of another seller: one sale of 200 with the first two, nothing of the third; one piece held on our shelf; one request of 60 to the supplier, made by the rule of Odoo and tied, not asked a second time.
 
-Before an invoice goes out, a company has to say which day counts for the tax, the order or the delivery, and whose tax amount goes into the document. Until then every invoice waits, by name. **The owner decided on 2027-01-01: the day of the order, and the tax amount of the shop.** The journeys run with exactly these two answers. They are kept for each company on the page of the taxes and are not set by this change.
+Before an invoice goes out, a company has to say which day counts for the tax, the order or the delivery, and whose tax amount goes into the document. Until then every invoice waits, by name. **The owner decided on 2027-01-01: the day of the order, and the tax amount of the shop.** The journeys run with exactly these two answers. The day is kept for each company on the page of the taxes and is not set by this change; the amount of the shop is what the code takes until somebody chooses Odoo for a country. A third answer is asked there too: which company sells in the shop of a country, and who pays the tax of its website and app. The journey with an invoice gives it, for without it the invoice waits (`selling_company_unknown`).
 
 ## Waiting, and for what
 
 | Case | For |
 |---|---|
-| The five journeys above, in the suite | purchases and the tied lines of a sale on `claude/odoo-base` |
 | The same journeys once more for each shop, and started from its panel | the pages of the parts |
-| Statement 1,000 − 100 − 90 − 30 − 50 = 730 against 720; one fee from four papers; transfers, currencies | channels is on the base: next |
+| One fee from four papers; one settlement in two transfers, one transfer for two, two currencies | pass in the tests of channels (`OneFeeToldBySeveralCountsOnceTest`, `WhatIsOwedAndWhatArrivedTest`), without an Odoo; here next |
 | Differences shown side by side; +5 and −5; a payout without a bank statement | matching |
 | Duplicate paper, a changed amount after approval, renewals | expenses, in its own tests, and then here |
 | Registration in the middle of a period, exempt, zero, a country without rules | taxes, in its own tests, and then here |
