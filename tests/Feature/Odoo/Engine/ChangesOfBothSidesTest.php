@@ -5,6 +5,7 @@ namespace Tests\Feature\Odoo\Engine;
 use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
 use App\Models\Odoo\OdooConflict;
+use App\Models\SalesChannelAccount;
 use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Contracts\WeighsChanges;
@@ -87,7 +88,7 @@ class ChangesOfBothSidesTest extends OdooEngineTestCase
     {
         $names = app(NamesReferences::class);
         $order = new LocalRef('order', '100', version: 'a');
-        $second = $this->openOdooScope(\App\Models\SalesChannelAccount::query()->withoutGlobalScopes()->findOrFail($this->scope->accountId), country: 'AE');
+        $second = $this->openOdooScope(SalesChannelAccount::query()->withoutGlobalScopes()->findOrFail($this->scope->accountId), country: 'AE');
 
         $this->assertMatchesRegularExpression('/^[A-Z2-9]{5}-1-ORDER-100$/', $names->referenceOf($this->scope, $order));
         $this->assertNotSame($names->referenceOf($this->scope, $order), $names->referenceOf($second, $order));

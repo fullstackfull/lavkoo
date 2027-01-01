@@ -250,7 +250,7 @@ final class PlatformProductFigures
     {
         return match (true) {
             $product->product_type === 'digital' => self::NOT_COUNTED,
-            $this->ownership->controllingProvider(productId: $product->id) !== null => self::SET_BY_A_WAREHOUSE,
+            $this->ownership->isSetElsewhere(productId: $product->id) => self::SET_BY_A_WAREHOUSE,
             default => null,
         };
     }

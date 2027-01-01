@@ -37,7 +37,7 @@ final class ShelfCountedByHand
     {
         return DB::transaction(function () use ($productId, $units, $variation, $opened): ?string {
             $product = Product::where('id', $productId)->lockForUpdate()->firstOrFail();
-            if ($this->ownership->controllingProvider(productId: $productId) !== null) {
+            if ($this->ownership->isSetElsewhere(productId: $productId)) {
                 return self::SET_BY_A_WAREHOUSE;
             }
 
@@ -62,7 +62,7 @@ final class ShelfCountedByHand
     /** Why the counts of a posted product form cannot stand. The form names a variant's count `qty_` and the variant, a dot written as an underscore. */
     public function refusalOfTheForm(Product $product, object $form): ?string
     {
-        if ($product->product_type !== 'physical' || $form['product_type'] !== 'physical' || $this->ownership->controllingProvider(productId: $product->id) !== null) {
+        if ($product->product_type !== 'physical' || $form['product_type'] !== 'physical' || $this->ownership->isSetElsewhere(productId: $product->id)) {
             return null;
         }
 

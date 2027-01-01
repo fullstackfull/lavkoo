@@ -357,7 +357,7 @@ class ChannelAccountOperationsController extends Controller
     /** The accounting connection is a row of this table and no channel: no connector speaks to it, and its own screen tests it. */
     private function refuseTheAccountingConnection(SalesChannelAccount $account): void
     {
-        abort_if($account->channel === OdooConnections::CHANNEL, 404);
+        abort_if(in_array($account->channel, OdooConnections::CHANNELS, true), 404);
     }
 
     private function toAccount(SalesChannelAccount $account): RedirectResponse

@@ -6,7 +6,6 @@ use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\MappingStatus;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Enums\Fulfillment\StockSource;
-use App\Events\ProductStockMoved;
 use App\Models\ProviderFulfillmentItem;
 use App\Models\ProviderProductMapping;
 use App\Models\StockMovement;
@@ -56,13 +55,14 @@ class InventorySyncService
     ];
 
     /** What one write to the store's stock came to. */
-    private const UPDATED = 'updated';
-    private const UNCHANGED = 'unchanged';
-    private const UNSUPPORTED = 'unsupported';
+    private const UPDATED = StoreFigureWriter::UPDATED;
+    private const UNCHANGED = StoreFigureWriter::UNCHANGED;
+    private const UNSUPPORTED = StoreFigureWriter::UNSUPPORTED;
     private const NOT_ASSIGNED = 'not_assigned';
 
     public function __construct(
         private readonly InventoryService $inventory,
+        private readonly StoreFigureWriter $storeFigures,
         private readonly ReportsChannelHolds $channelHolds,
         private readonly NotesStockChanged $stockNotes,
         private readonly ProviderConnectionManager $connections,
@@ -322,55 +322,14 @@ class InventorySyncService
         $promised = $this->reservedNotYetWithProvider($provider, (int) $product->id, $mapping->variant_key, $acceptedSince)
             + $this->channelHolds->unitsHeld(provider: $provider, productId: (int) $product->id, variantKey: (string) $mapping->variant_key, figureReadAt: $acceptedSince);
         $available = max(0, $providerQuantity - $promised);
-        $before = (int) $product->current_stock;
-        $values = [];
-        $variantChanged = false;
-
-        if ($mapping->variant_key !== '') {
-            $found = false;
-            foreach ($variations as &$variation) {
-                if (($variation['type'] ?? null) === $mapping->variant_key) {
-                    // A variant without a price is not for sale; the provider having stock of it must not make it free.
-                    $quantity = (float) ($variation['price'] ?? 0) > 0 ? $available : 0;
-                    $variantChanged = $variantChanged || ($variation['qty'] ?? null) !== $quantity;
-                    $variation['qty'] = $quantity;
-                    $found = true;
-                }
-            }
-            unset($variation);
-            if (!$found) {
-                return self::UNSUPPORTED;
-            }
-            $values['variation'] = json_encode($variations);
-            $after = (int) array_sum(array_map(static fn (array $variation): int => (int) ($variation['qty'] ?? 0), $variations));
-        } else {
-            $after = $available;
-        }
-
-        // The legacy write (M5AZN) keeps rewriting a variation it did not change: its behaviour is not part of this change.
-        $nothingToRewrite = !isset($values['variation']) || ($assignedOnly && !$variantChanged);
-        if ($after === $before && $nothingToRewrite) {
-            return self::UNCHANGED;
-        }
-
-        $values['current_stock'] = $after;
-        $values['updated_at'] = now();
-        DB::table('products')->where('id', $product->id)->update($values);
-
-        ProductStockMoved::tell(productId: (int) $product->id, before: $before, after: $after);
-
-        if ($after !== $before) {
-            $this->inventory->record(
-                productId: $product->id,
-                type: StockMovement::TYPE_ADJUSTMENT,
-                qtyChange: $after - $before,
-                balanceAfter: $after,
-                reason: 'provider_sync',
-                referenceType: 'provider_sync',
-                note: $provider->value . ':' . $mapping->external_id,
-            );
-        }
-
-        return $after !== $before ? self::UPDATED : self::UNCHANGED;
+        return $this->storeFigures->write(
+            product: $product,
+            variantKey: (string) $mapping->variant_key,
+            available: $available,
+            reason: 'provider_sync',
+            note: $provider->value . ':' . $mapping->external_id,
+            // The legacy write (M5AZN) keeps rewriting a variation it did not change: its behaviour is not part of this change.
+            rewritesWhatStands: !$assignedOnly,
+        );
     }
 }
