@@ -15,6 +15,7 @@ use App\Services\Payments\Local\Paymob\PaymobConnector;
 use App\Services\Payments\Local\Paymob\PaymobLines;
 use App\Services\Payments\Local\Paymob\PaymobPurchase;
 use App\Services\Payments\Local\Paymob\TellsWhatIsPaidFor;
+use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Payments\PaysLocally;
 use Tests\Support\Payments\SimulatedPaymob;
@@ -32,6 +33,7 @@ class APaymentThroughPaymobTest extends TestCase
     {
         parent::setUp();
 
+        Http::preventStrayRequests();
         $this->paymob = SimulatedPaymob::open();
         $this->paymob->merchant('501', 'https://accept.paymob.com', 'egy_sk_test_1', 'api-eg', 'hmac-eg', [
             11 => ['currency' => 'EGP', 'live' => false],

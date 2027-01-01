@@ -7,10 +7,13 @@ use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Local\MtnCash\MtnCashConnector;
 use App\Services\Payments\Local\Paymera\PaymeraConnector;
 use App\Services\Payments\Local\Paymob\PaymobConnector;
+use Illuminate\Support\Facades\Http;
 
 /** Shops of the engine's world that collect through Paymob, Paymera and MTN Cash, beside {@see BuildsPaymentEngineWorld}. Every name and key is made up. */
 trait OpensLocalAccounts
 {
+    protected string $mtnKey = '';
+
     /** @param array<string, string> $secrets @param array<string, mixed> $facts */
     protected function aLocalShop(string $market, string $currency, string $gateway, string $merchant, array $secrets, array $facts = [], array $methods = [PaymentMethodKind::CARD]): PaymentGatewayAccount
     {
@@ -29,6 +32,7 @@ trait OpensLocalAccounts
     {
         $this->connectors(app(MtnCashConnector::class));
         openssl_pkey_export(openssl_pkey_new(['private_key_bits' => 2048]), $key);
+        $this->mtnKey = $key;
         $mtn = SimulatedMtnCash::open($key, 'TERM-1');
         $this->aLocalShop(
             market: 'SY',
@@ -59,18 +63,26 @@ trait OpensLocalAccounts
     protected function paymobInEgyptAndSaudiArabia(): SimulatedPaymob
     {
         $this->connectors(app(PaymobConnector::class));
+        Http::preventStrayRequests();
         $paymob = SimulatedPaymob::open();
-        $shops = [
-            ['EG', 'EGP', 'egypt', '501', 'https://accept.paymob.com', 'egy', 11],
-            ['SA', 'SAR', 'saudi_arabia', '601', 'https://ksa.paymob.com', 'sau', 31],
-        ];
-        foreach ($shops as [$market, $currency, $region, $merchant, $host, $prefix, $integration]) {
-            $paymob->merchant($merchant, $host, $prefix . '_sk_test_1', 'api-' . $prefix, 'hmac-' . $prefix, [$integration => ['currency' => $currency, 'live' => false]]);
-            $this->aLocalShop(market: $market, currency: $currency, gateway: PaymobConnector::KEY, merchant: $merchant, secrets: [
-                'public_key' => $prefix . '_pk_test_1', 'secret_key' => $prefix . '_sk_test_1', 'api_key' => 'api-' . $prefix, 'hmac' => 'hmac-' . $prefix, 'integration_id' => (string) $integration,
+        foreach ($this->paymobShops() as $place => $shop) {
+            $paymob->merchant(...$shop);
+            [$market, $region] = explode(' ', $place);
+            $number = array_key_first($shop['integrations']);
+            $this->aLocalShop(market: $market, currency: $shop['integrations'][$number]['currency'], gateway: PaymobConnector::KEY, merchant: $shop['id'], secrets: [
+                'public_key' => str_replace('_sk_', '_pk_', $shop['secret']), 'secret_key' => $shop['secret'], 'api_key' => $shop['api'], 'hmac' => $shop['hmac'], 'integration_id' => (string) $number,
             ], facts: ['region' => $region]);
         }
 
         return $paymob;
+    }
+
+    /** @return array<string, array{id: string, host: string, secret: string, api: string, hmac: string, integrations: array<int, array{currency: string, live: bool}>}> by market and region */
+    protected function paymobShops(): array
+    {
+        return [
+            'EG egypt' => ['id' => '501', 'host' => 'https://accept.paymob.com', 'secret' => 'egy_sk_test_1', 'api' => 'api-egy', 'hmac' => 'hmac-egy', 'integrations' => [11 => ['currency' => 'EGP', 'live' => false]]],
+            'SA saudi_arabia' => ['id' => '601', 'host' => 'https://ksa.paymob.com', 'secret' => 'sau_sk_test_1', 'api' => 'api-sau', 'hmac' => 'hmac-sau', 'integrations' => [31 => ['currency' => 'SAR', 'live' => false]]],
+        ];
     }
 }

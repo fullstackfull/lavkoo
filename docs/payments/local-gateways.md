@@ -12,7 +12,7 @@ Branch `claude/pay-local-gateways`, from `claude/payments-base`. Nothing here is
 3. Refunds against an attempt are not in the engine yet. `refund()` and `readRefund()` of Paymob wait for it.
 4. One test payment with each provider, in the order of [What waits for a test account](#what-waits-for-a-test-account).
 
-**First step for whoever goes on**: `php vendor/bin/phpunit tests/Feature/PaymentEngine/LocalGateways`, then point 1. `TheLocalGatewaysRunThroughTheEngineTest` is the one that shows all three from start to end.
+**First step for whoever goes on**: `php vendor/bin/phpunit tests/Feature/PaymentEngine/LocalGateways`, then point 1. `TheJourneysOfEgyptAndSyriaTest` shows all three from start to end, and `tests/Feature/Concurrency/LocalGatewaysConcurrencyTest` several at once, which needs MariaDB or MySQL.
 
 **To open one in a market**, which is for the owner alone: an account of the company with the fields below (`region` for Paymob), checked; an assignment to the market in its currency; the gateway moved to the new way in that market and offered there. While a market was not moved, Paymob, Paymera and MTN Cash run there exactly as before.
 
@@ -121,11 +121,49 @@ All under `https://developers.paymob.com/paymob-docs`; in brackets the day each 
 
 ## What waits for a test account
 
-| Provider | What has to be seen | Until then |
+There are no test accounts yet, so this is for the day they come. Use a copy of the shop that no customer sees, with the keys for testing alone. Go down the list and **stop at the first answer that is not as written**: write down what came, without keys, telephone numbers or codes, and change nothing by hand. What a step proves is written into this file with its day.
+
+### Paymob in Egypt
+
+| | Do | The answer must look like this |
 |---|---|---|
-| Paymob Egypt | a payment of 125.50 EGP from start to notification; an inquiry by our reference before anybody paid; a part given back; a wallet number | an inquiry that finds nothing counts as unknown |
-| Paymera | 1500 pounds shown as 1500 pounds; which fields the state carries | nothing starts, because `unit_proof` is empty |
-| MTN Cash | the activation and its `Currency.Fractional`; the time a code lives; an invoice that was not paid | nothing starts, because `currency_fractional` is empty |
+| 1 | Write the keys and the region into the account, and press "check". Nothing is made by this | It passes and names the merchant number of the Egyptian account. Another number: these are the keys of somebody else |
+| 2 | Start a payment of 125.50 EGP and close the page without paying | The page of `eg.checkout.paymob.com` opens, shows 125.50 and only the ways whose numbers were written. The attempt is "waiting" |
+| 3 | Ask about that payment (`payments:follow-up`) | Still "waiting" or "unknown", never "paid". Write down what Paymob answers where nobody paid: its documentation does not say |
+| 4 | Pay it with the test card of Paymob's own page for testing, and come back | "Paid", 12550 in the events of the attempt, EGP, environment `test` |
+| 5 | Start another, pay, and close the browser before it comes back | "Paid" by the notification alone. If nothing comes, see whether the address in the dashboard of Paymob goes before the one sent with the payment |
+| 6 | Pay a third with a card that is declined, then with a good one on the same page | "Failed", then "paid" with the number of the second try |
+| 7 | Give 25.50 of a paid one back, in the dashboard until the engine gives money back | The payment stays "paid". The inquiry names 2550 as given back |
+| 8 | The same as 4 with the number for wallets | As in 4 |
+
+### Paymera in Syria
+
+| | Do | The answer must look like this |
+|---|---|---|
+| 1 | Press "check" | It says that the fields are complete and that Paymera was **not** asked. Nothing more can be known without a payment |
+| 2 | Ask Paymera in writing: which currency this terminal takes, whether 1500 means 1500 pounds, and whether its answer about a payment names amount and currency | An answer in writing. Without it, do not go on |
+| 3 | Only then write the currency and the unit into the account, and as proof the letter. Start a payment of 1500 and do not pay | The page of `egate-t.paymera.cc` shows **1500**, not 15 and not 150000. Any other figure: clear the unit, and stop |
+| 4 | Ask about it (`payments:follow-up`) | `P`, which is "waiting" |
+| 5 | Pay it on the test page and come back | `A`. It is "for a person to look at", with "amount not told", until point 1 of "Next" is settled. Write down the **names** of all fields in `Data`, not what stands in them |
+| 6 | Write the number of that payment as `unit_proof` in place of the letter | |
+| 7 | Start one of 12.75 | It is not offered, and Paymera is asked nothing |
+| 8 | Start one and cancel it on Paymera's page | `C` or `F`, and another way can be chosen |
+
+### MTN Cash in Syria
+
+| | Do | The answer must look like this |
+|---|---|---|
+| 1 | Write the fields and press "check". It asks about an invoice nobody has and makes nothing | MTN answers with an `Errno` of its own. No answer: the address, the terminal or the key is wrong |
+| 2 | Compare `currency_fractional` with `Currency.Fractional` in MTN's answer to the activation | The same figure. Nobody guesses it |
+| 3 | Start a payment of the smallest amount MTN takes, and write no number | One invoice at MTN, at that amount in pounds. Press "pay" twice: still one |
+| 4 | Ask for a code and write a wrong one | "The code is not right", and the invoice still waits |
+| 5 | Wait until the code is too old, write it, then ask for a new one | "The code is too old", then a new code. Write down how long one lives |
+| 6 | Write the right code | The invoice is paid once, at the same amount. In the shop it is "for a person to look at" until point 1 of "Next" is settled |
+| 7 | Let one invoice run out | After fifteen minutes the payment is over and another can be started |
+
+### When all three are through
+
+Only then one real payment of the smallest amount each, by somebody of the shop, looked up at the provider and given back there. That, and opening a market, is for the owner alone.
 
 ## What the other shop has
 
@@ -154,7 +192,7 @@ Read only: `fullstackfull/web_pharmacy_98`, `main` at `89cd1ec6db840c8cea4fa89ba
 ## Decisions, each of which can be taken back
 
 1. Connectors stand beside the controllers that stood before, which keep serving what they serve today.
-2. Paymob is not started for a customer without an e-mail address. None is made up.
+2. Paymob is not started for a customer without an e-mail address. None is made up. The owner confirmed on 2027-01-01 that the address is required in Egypt; the checkout asks for it in the parts "Markets" and "Doors".
 3. Where there is both delivery and a discount, Paymob is shown them as one line, because the reader of the basket gives no separate figures.
 4. An inquiry that Paymob answers with 404 is "unknown" and not "never paid".
 5. Saudi Arabia keeps the page it is sent to today.
