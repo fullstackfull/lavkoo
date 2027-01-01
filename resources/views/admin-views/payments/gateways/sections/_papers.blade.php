@@ -7,7 +7,7 @@
             <x-k.flag :market="$market->key" :size="30" />
             <h2><bdi>{{ $account->label }}</bdi></h2>
             @if ($standing)<x-k.badge tone="success">{{ translate('may_collect') }}</x-k.badge>
-            @elseif ($written !== [])<x-k.badge tone="warning">{{ translate('waits_for_another_person') }}</x-k.badge>
+            @elseif ($written !== [])<x-k.badge tone="warning">{{ translate(collect($written)->contains(static fn ($paper): bool => $mayApprove[$paper->id]) ? 'waits_for_approval' : 'waits_for_another_person') }}</x-k.badge>
             @else<x-k.badge tone="danger">{{ translate('no_paper_yet') }}</x-k.badge>@endif
         </header>
         <p>{{ translate('in_this_market_another_company_sells_so_a_paper_must_allow_this_account_to_collect_for_it') }}</p>
@@ -17,7 +17,7 @@
                 <p><b><bdi>{{ $paper->document_reference }}</bdi></b><small>{{ sideBySide([translate('from_day') . ' ' . dateForItsReaders($paper->starts_at, 'j M Y'), $paper->ends_at === null ? translate('without_an_end') : translate('until_day') . ' ' . dateForItsReaders($paper->ends_at, 'j M Y')]) }}</small><small>{{ translate('what_the_provider_said') }}: <bdi>{{ $paper->provider_confirmation }}</bdi></small></p>
                 @if ($mayDecide[$account->id . $market->key])
                     @if ($paper->approved_at === null)
-                        @if ($paper->written_by === auth('admin')->id())<small>{{ translate('another_person_approves_what_you_wrote') }}</small>
+                        @if (!$mayApprove[$paper->id])<small>{{ translate('another_person_approves_what_you_wrote') }}</small>
                         @else
                             <form action="{{ route('admin.payments.gateways.papers.approve', ['paper' => $paper->id]) }}" method="post" autocomplete="off">@csrf<x-k.step-up id="approve-{{ $paper->id }}" class="k-pay-sure" /><x-k.button type="submit" size="sm" variant="primary">{{ translate('approve_this_paper') }}</x-k.button></form>
                         @endif

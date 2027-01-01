@@ -31,7 +31,7 @@ Route::middleware(['admin', 'actch:admin_panel', 'module:' . implode(',', array_
         });
     });
 
-    Route::prefix('admin/payments/gateways/{gateway}/plans')->where(['gateway' => '[a-z0-9_-]+'])->name('admin.payments.gateways.plans.')
+    Route::prefix('admin/payments/gateways/{gateway}/plans')->where(['gateway' => '[a-z0-9_:-]+'])->name('admin.payments.gateways.plans.')
         ->controller(PayPlanGatewayController::class)->group(function () {
             Route::get('/', 'show')->name('show');
             Route::middleware('module:' . May::ORDER_AND_SWITCH)->group(function () {

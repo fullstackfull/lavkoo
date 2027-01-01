@@ -11,6 +11,7 @@ use App\Models\PaymentRequest;
 use App\Services\Payments\BasketAPaymentStartedWith;
 use App\Services\Payments\Doors\OfferedWays;
 use App\Services\Payments\Doors\StartAtTheDoor;
+use App\Services\Payments\Engine\Data\ChosenWay;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -113,6 +114,48 @@ class ThePaymentPageShowsWhatIsDecidedTest extends DoorsTestCase
         $this->offeredOnThePageOf('EG');
 
         $this->start('EG', 'stripe', [StartAtTheDoor::SEEN => 'AE:AED:1.00'])->assertRedirect(route('checkout-payment'));
+        $this->assertSame(0, PaymentRequest::query()->count());
+    }
+
+    public function test_a_way_stands_by_its_own_name_and_says_nothing_of_the_gateway_behind_it(): void
+    {
+        $lender = new ChosenWay(kind: PaymentMethodKind::PAY_LATER, programme: 'valu', integration: '5002');
+        $this->engine->offers('EG', self::ITS_GATEWAY, way: new ChosenWay(kind: PaymentMethodKind::INSTAPAY, integration: '5001'))->offers('EG', 'stripe', way: $lender);
+        $this->theEngineIsThere();
+
+        $this->assertSame(['instapay', 'pay_later:valu'], $this->offeredOnThePageOf('EG'));
+        $ways = $this->waysOnThePage('EG');
+        $this->assertSame(['InstaPay', 'Valu'], array_column($ways->ways, 'title'));
+        foreach (['5001', '5002', self::ITS_GATEWAY, 'stripe', 'The gateway behind it'] as $behind) {
+            $this->assertStringNotContainsString($behind, json_encode([array_map(static fn ($way): array => $way->toTheApp(), $ways->ways), $ways->rows()]));
+        }
+    }
+
+    public function test_a_number_nobody_can_cancel_says_so_before_it_is_chosen(): void
+    {
+        $this->engine->offers('EG', self::ITS_GATEWAY, way: new ChosenWay(kind: PaymentMethodKind::PAY_CODE), staysOpen: true)
+            ->offers('EG', 'stripe', way: new ChosenWay(kind: PaymentMethodKind::INSTAPAY));
+        $this->theEngineIsThere();
+
+        $this->offeredOnThePageOf('EG');
+        $ways = $this->waysOnThePage('EG');
+        $says = translate('this_number_cannot_be_cancelled_so_you_cannot_pay_another_way_until_it_ends');
+
+        $this->assertStringContainsString($says, $ways->meaningOf('pay_code'));
+        $this->assertSame($ways->meaningOf('pay_code'), $ways->named('pay_code')->toTheApp()['text']);
+        $this->assertStringNotContainsString($says, $ways->meaningOf('instapay'));
+    }
+
+    public function test_a_way_that_is_not_offered_starts_nothing(): void
+    {
+        $this->buildPayments();
+        $this->engine->offers('EG', 'stripe', way: new ChosenWay(kind: PaymentMethodKind::INSTAPAY));
+        $this->theEngineIsThere();
+        $this->offeredOnThePageOf('EG');
+
+        foreach (['stripe', 'pay_code', 'pay_later:valu', 'pay_later'] as $none) {
+            $this->start('EG', $none)->assertRedirect(route('checkout-payment'));
+        }
         $this->assertSame(0, PaymentRequest::query()->count());
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Payments;
 
 use App\Services\Payments\Bnpl\Plans\PriceShown;
+use App\Services\Payments\Panel\MarketsOfTheShop;
 use App\Services\Payments\PayPlans\Data\PlanSettings;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -14,15 +15,15 @@ class PayPlanPreviewRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'market' => ['nullable', 'string', 'max:16'],
+            'market' => ['nullable', 'string', Rule::in(array_keys(app(MarketsOfTheShop::class)->all()))],
             'product' => ['nullable', 'integer', 'min:1'],
             'variant' => ['nullable', 'string', 'max:191'],
             'quantity' => ['nullable', 'integer', 'between:1,100000'],
-            'sale_price' => ['nullable', 'string', 'regex:/^\d{1,12}(\.\d{1,3})?$/', 'not_regex:/^0+(\.0+)?$/'],
+            'sale_price' => ['nullable', 'string', 'regex:/^\d{1,12}(\.\d{1,3})?$/', 'not_regex:/^0+(\.0+)?$/', 'numeric', 'max:999999999999'],
             'place' => ['nullable', Rule::in(PlanSettings::PLACES)],
             'language' => ['nullable', 'string', 'max:16'],
             'of' => ['nullable', 'in:draft,in_force'],
-            'provider' => ['nullable', 'string', 'regex:/^[a-z0-9_-]{1,64}$/'],
+            'provider' => ['nullable', 'string', 'regex:/^[a-z0-9_:-]{1,64}$/'],
         ];
     }
 

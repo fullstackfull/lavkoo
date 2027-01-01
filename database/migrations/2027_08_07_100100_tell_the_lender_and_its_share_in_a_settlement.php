@@ -15,12 +15,12 @@ return new class extends Migration {
     {
         if (Schema::hasTable('payment_settlement_tariffs') && !Schema::hasColumn('payment_settlement_tariffs', 'programme')) {
             Schema::table('payment_settlement_tariffs', static function (Blueprint $table): void {
-                $table->string('programme', 40)->nullable();
+                $table->string('programme', 64)->nullable();
             });
         }
         if (Schema::hasTable('payment_settlement_items') && !Schema::hasColumn('payment_settlement_items', 'programme')) {
             Schema::table('payment_settlement_items', static function (Blueprint $table): void {
-                $table->string('programme', 40)->nullable();
+                $table->string('programme', 64)->nullable();
             });
         }
         if (Schema::hasTable('payment_settlement_items') && !Schema::hasColumn('payment_settlement_items', 'expected_share')) {

@@ -24,11 +24,11 @@ class PayPlanSettingsRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'market' => ['required', 'string', 'max:16'],
+            'market' => ['required', 'string', Rule::in(array_keys(app(MarketsOfTheShop::class)->all()))],
             'product' => ['required', 'boolean'],
             'cart' => ['required', 'boolean'],
-            'min' => ['nullable', 'string', self::AMOUNT],
-            'max' => ['nullable', 'string', self::AMOUNT],
+            'min' => ['nullable', 'string', self::AMOUNT, 'numeric', 'max:999999999999999'],
+            'max' => ['nullable', 'string', self::AMOUNT, 'numeric', 'max:999999999999999'],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
             'offers' => ['required', Rule::in(PlanSettings::OFFERS)],

@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $max_amount
  * @property int $priority which account carries it first, the smaller before
  * @property string|null $integration the provider's number of the account for this way
+ * @property int|null $hold_hours how long the goods are kept for a code the customer pays later, null for the minutes of the whole shop
  */
 class PaymentAccountWay extends Model
 {
@@ -38,5 +39,6 @@ class PaymentAccountWay extends Model
         'min_amount' => 'decimal:3',
         'max_amount' => 'decimal:3',
         'priority' => 'integer',
+        'hold_hours' => 'integer',
     ];
 }

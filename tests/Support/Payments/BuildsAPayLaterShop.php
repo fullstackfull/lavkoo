@@ -149,7 +149,7 @@ trait BuildsAPayLaterShop
             protocol: $protocol,
             source: 'A letter of the provider',
             provedOn: $provedOn,
-        ), by: 1);
+        ), by: 1, approvedBy: 2);
     }
 
     /** What the panel does: the account takes this currency in this market, and the gateway is on there. @param array<string, mixed> $instead */

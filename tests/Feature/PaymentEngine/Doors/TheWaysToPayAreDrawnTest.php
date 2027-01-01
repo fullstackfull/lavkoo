@@ -6,7 +6,7 @@ use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Models\PaymentRequest;
 use App\Services\Payments\Doors\Shown\PageOfAPayment;
-use App\Services\Payments\Doors\Shown\WhatTheAttemptKeeps;
+use App\Services\Payments\Engine\Contracts\ListsWaysToPay;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\Engine\Contracts\RoutesPayments;
@@ -29,7 +29,7 @@ class TheWaysToPayAreDrawnTest extends DrawnPaymentPageTestCase
             ->knows('cash', 'Cash', PaymentMethodKind::CASH_ON_DELIVERY)
             ->knows('stripe', 'Stripe', PaymentMethodKind::CARD)
             ->knows(self::GATEWAY, 'Zigzag', PaymentMethodKind::HOSTED_PAGE);
-        foreach ([RoutesPayments::class, PaymentConnectors::class, PaymentAttempts::class] as $contract) {
+        foreach ([ListsWaysToPay::class, RoutesPayments::class, PaymentConnectors::class, PaymentAttempts::class] as $contract) {
             $this->app->instance($contract, $this->engine);
         }
     }
@@ -75,7 +75,7 @@ class TheWaysToPayAreDrawnTest extends DrawnPaymentPageTestCase
             'payer_id' => WholeShop::CUSTOMER_ID, 'payment_amount' => 250, 'currency_code' => 'EGP', 'payment_method' => 'stripe', 'is_paid' => 0,
             'attribute' => 'order', 'additional_data' => json_encode(['is_guest' => 0]),
         ]);
-        $this->engine->holds($payment->id, PaymentState::WAITING, kept: WhatTheAttemptKeeps::toKeep(new ShownToPay(as: ShownToPay::CODE, text: '9204117736')));
+        $this->engine->holds($payment->id, PaymentState::WAITING, shown: new ShownToPay(as: ShownToPay::CODE, text: '9204117736'));
         $itsPage = PageOfAPayment::addressOf($this->engine->ofPayment($payment->id));
 
         foreach ([$this->payingIn('EG', 'sa'), $this->get(route('account-oder'))->assertOk()->getContent()] as $page) {

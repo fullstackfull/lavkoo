@@ -17,7 +17,7 @@ class PayPlanRequest extends FormRequest
             'color' => ['nullable', 'string', 'max:32'],
             'variant' => ['nullable', 'string', 'max:' . self::LONGEST_CHOICE],
             'variant_key' => ['nullable', 'string', 'max:' . self::LONGEST_CHOICE],
-            'provider' => ['nullable', 'string', 'regex:/^[a-z0-9_-]{1,64}$/'],
+            'provider' => ['nullable', 'string', 'regex:/^[a-z0-9_:-]{1,64}$/'],
             'coupon_code' => ['nullable', 'string', 'max:' . self::LONGEST_CHOICE],
         ];
     }

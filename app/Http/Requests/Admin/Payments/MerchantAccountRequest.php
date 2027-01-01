@@ -25,6 +25,7 @@ class MerchantAccountRequest extends FormRequest
     {
         $isNew = $this->route('account') === null;
         $gateway = $this->gateway();
+        $region = $this->region();
 
         return ($isNew ? [
             'gateway' => ['required', 'string', static fn (string $name, mixed $value, callable $fail) => $gateway !== null && $gateway->fields !== [] ?: $fail(translate('this_gateway_takes_no_account'))],
@@ -37,7 +38,7 @@ class MerchantAccountRequest extends FormRequest
             'label' => ['required', 'string', 'max:120'],
             'keys' => ['array:' . implode(',', array_column($gateway?->fields ?? [], 'name'))],
         ] + collect($gateway?->fields ?? [])->mapWithKeys(static fn (CredentialField $field): array => [
-            "keys.$field->name" => [$isNew && $field->isRequired ? 'required' : 'nullable', 'string', 'max:2000'],
+            "keys.$field->name" => $field->isOf(region: $region) ? [$isNew && $field->isRequired ? 'required' : 'nullable', 'string', 'max:2000'] : ['prohibited'],
         ])->all();
     }
 
@@ -79,6 +80,15 @@ class MerchantAccountRequest extends FormRequest
     public function keysTyped(): array
     {
         return (array) $this->validated('keys', []);
+    }
+
+    private function region(): ?string
+    {
+        $region = $this->route('account') === null
+            ? $this->input('region')
+            : app(MerchantAccounts::class)->find(id: (int) $this->route('account'))?->region;
+
+        return is_string($region) ? $region : null;
     }
 
     private function gateway(): ?GatewayDescription

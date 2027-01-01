@@ -41,6 +41,8 @@ Test and live are two hosts with keys of their own. A key marked for the other o
 - **By the server** (`POST /v3/orders`): InstaPay, a request to a wallet, a Basata code. No tip and no fee is sent. No PIN and no code sent by SMS is asked for.
 - **What is shown** (`ShownToPay`) is kept with the attempt by the engine, so the same QR or code is shown when a page is opened again, and whoever asks for the same way again is sent to the first.
 - **From the QR to the request and back**, or to another gateway: the engine asks `KashierConnector::end()` before anything else opens. It sends `CANCEL` for InstaPay and reads the order again. While the collection is still open nothing new is begun; if it was paid in the meantime, it settles and nothing new is begun. A request to a wallet, a Basata code and a link have no published way to be ended, so they hold every other way back until their own end or a person ends them.
+- **Ending may be asked several times** for one payment. The order is read first, and `CANCEL` is sent only while it is open.
+- **Goods kept for a payment.** A Basata code tells when it ends. An InstaPay collection does not: the unit of `validity` is not published, so the connector neither fits it to the time a shop keeps the goods nor tells when it ends. Whoever sets that time for InstaPay makes it no shorter than the validity of the contract; money that comes later goes to a person.
 - **A page of Kashier** cannot be ended either, and the engine does not hold another way back for it, because it is paid only by whoever stands on it. It closes by itself after half an hour. Two payments of one order would be raised by the engine for a person.
 - **Where a request is sent** comes from `Attempt::$paysFrom`, with the moment the customer agreed, and is forgotten after the start. Without it an InstaPay payment is a QR and a wallet is paid on the page. The phone for a Basata code is the one of whoever pays.
 - **An answer that was lost** is asked for and nothing is sent again. A page whose address was lost reached nobody, so the customer may begin again at once; a request to a phone may have arrived, so it stays unknown until an order is found, and then counts as a request the customer holds.
@@ -87,13 +89,8 @@ A card page also takes Apple Pay and the other way round, and the description sa
 7. Whether an order keeps `CAPTURED` after a part was given back. Its refund answer names `PARTIALLY_REFUNDED`; its list of order states does not.
 8. Whether a page can be ended before its time.
 
-## Lines the shared lists need
+## A line a guard waits for
 
-Not written here, because these lists are shared. They were tried in a copy: with them the tests of `tests/Feature/PaymentEngine/Gateways` pass and nothing else turns red.
+`tests/Unit/Ci/NoTestReachesALiveProviderTest.php` has to be told what the hosts of `config/kashier.php` are. Its list is kept by hand and is the owner's to change. Proposed for `PROVIDER_ENDPOINTS`:
 
-- `GatewayAccountSecrets::NAMES`: `'payment_api_key'`
-- `GatewayAccountSecrets::DETAILS`: `'instapay_validity', 'instapay_qr_at', 'lender_names'`
-- `PaymentGatewayCatalog::ONLY_THROUGH_THE_ENGINE`: `'kashier'`
-- `GATEWAYS_PAYMENT_METHODS` in `app/Library/Constant.php`: `['key' => 'kashier', 'value' => 'Kashier']`
-
-Until the first two are there, no account of Kashier is to be opened in the panel.
+`'test-api.kashier.io', 'test-fep.kashier.io', 'api.kashier.io', 'fep.kashier.io'`

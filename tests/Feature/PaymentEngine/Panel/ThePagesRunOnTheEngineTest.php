@@ -6,9 +6,11 @@ use App\Enums\Payments\GatewayStanding;
 use App\Enums\Payments\PaymentCapability;
 use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
+use App\Enums\Payments\RefundState;
 use App\Http\Middleware\EnsureAdminStepUp;
 use App\Http\Middleware\EnsureSecondApprover;
 use App\Models\PaymentAttempt;
+use App\Models\PaymentAttemptRefund;
 use App\Models\PaymentCollectionMandate;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentSettingsVersion;
@@ -64,13 +66,13 @@ class ThePagesRunOnTheEngineTest extends TestCase
 
         $this->send("/accounts/$account->id/paper", ['market' => 'KW', 'document' => 'AG-7', 'provider_said' => 'mail 12', 'from' => now()->toDateString()]);
         $paper = PaymentCollectionMandate::query()->sole();
+        $this->insertStaffEmployee(id: 32, modules: array_keys(PaymentPanelPermissionService::all()));
         $this->send("/papers/$paper->id/approve");
-        $this->assertNull($paper->refresh()->approved_at, 'nobody approves their own paper');
+        $this->assertNull($paper->refresh()->approved_at, 'nobody approves their own paper while somebody else may');
 
         $this->signInAsStaff(adminId: self::NOUR);
         $this->post(self::GATEWAYS . "/papers/$paper->id/approve")->assertForbidden();
 
-        $this->insertStaffEmployee(id: 32, modules: array_keys(PaymentPanelPermissionService::all()));
         $this->signInAsStaff(adminId: 32);
         $this->send("/papers/$paper->id/approve");
         $this->assertSame([FakeConnector::KEY], $this->offeredIn(market: 'KW', currency: 'KWD'));
@@ -81,6 +83,25 @@ class ThePagesRunOnTheEngineTest extends TestCase
             ['payments.collection_paper_written', 'payments.collection_paper_approved', 'payments.collection_paper_taken_back'],
             DB::table('audit_logs')->where('action', 'like', 'payments.collection%')->orderBy('id')->pluck('action')->all(),
         );
+    }
+
+    public function test_the_only_one_who_may_approve_a_paper_approves_their_own_and_the_audit_says_so(): void
+    {
+        $account = $this->aMerchant(company: $this->companyOf('AE'));
+        $this->anAssignment(account: $account, market: 'KW', company: $this->companyOf('KW'), currency: 'KWD');
+        $this->insertStaffEmployee(id: 32, modules: array_keys(PaymentPanelPermissionService::all()));
+        $this->send("/accounts/$account->id/paper", ['market' => 'KW', 'document' => 'AG-7', 'provider_said' => 'mail 12', 'from' => now()->toDateString()]);
+        $paper = PaymentCollectionMandate::query()->sole();
+        $button = 'action="' . route('admin.payments.gateways.papers.approve', ['paper' => $paper->id]) . '"';
+        $page = fn (): string => $this->get(self::GATEWAYS . '/' . FakeConnector::KEY . '?section=markets')->assertOk()->getContent();
+        $this->assertStringContainsString(translate('another_person_approves_what_you_wrote'), $page());
+
+        DB::table('admins')->whereIn('id', [1, self::NOUR, 32])->update(['status' => 0]);
+        $this->assertStringContainsString($button, $page());
+        $this->send("/papers/$paper->id/approve");
+
+        $this->assertSame(self::LAYLA, (int) $paper->refresh()->approved_by);
+        $this->assertStringContainsString('approved_alone', (string) json_encode(DB::table('audit_logs')->where('action', 'payments.collection_paper_approved')->sole()));
     }
 
     public function test_a_gateway_is_moved_in_one_market_after_it_was_shown_and_taken_back(): void
@@ -199,6 +220,45 @@ class ThePagesRunOnTheEngineTest extends TestCase
         $this->assertSame(PaymentState::UNKNOWN, $attempts['KW']->refresh()->state);
     }
 
+    public function test_a_refund_no_gateway_finishes_is_closed_by_who_may_give_back_and_in_their_own_market_only(): void
+    {
+        $this->createPaymentRequestsTable(fresh: true);
+        $account = $this->aMerchant(company: $this->companyOf('AE'));
+        $refunds = [];
+        foreach (['AE' => ['AED', RefundState::CLAIMED], 'SA' => ['SAR', RefundState::UNKNOWN], 'KW' => ['KWD', RefundState::CLAIMED]] as $market => [$currency, $state]) {
+            $attempt = $this->anUnansweredAttempt(account: $account, market: $market, currency: $currency, minutesAgo: 40);
+            $attempt->update(['state' => PaymentState::COLLECTED]);
+            $refunds[$market] = PaymentAttemptRefund::query()->create(['attempt_id' => $attempt->id, 'asked_as' => "part-$market", 'amount' => '30', 'currency' => $currency, 'state' => $state]);
+        }
+        $close = static fn (string $market): string => '/refunds/' . $refunds[$market]->id . '/close';
+        $done = ['was_given_back' => '1', 'evidence' => 'Transfer 7781'];
+
+        $shown = $this->get(self::GATEWAYS . '/refunds')->assertOk()->getContent();
+        $this->assertStringContainsString(translate('the_gateway_cannot_give_this_back'), $shown);
+        $this->assertStringContainsString(translate('the_gateway_never_said_whether_it_gave_this_back'), $shown);
+        $this->withoutMiddleware(EnsureAdminStepUp::class)->post(self::GATEWAYS . $close('AE'), [])->assertSessionHasErrors(['was_given_back', 'evidence']);
+        $this->assertSame(RefundState::CLAIMED, $refunds['AE']->refresh()->state);
+
+        $this->send($close('AE'), $done);
+        $this->assertSame([RefundState::BY_HAND, self::LAYLA, 'Transfer 7781'], [$refunds['AE']->refresh()->state, (int) $refunds['AE']->confirmed_by, $refunds['AE']->evidence]);
+        $this->send($close('SA'), ['was_given_back' => '0', 'evidence' => 'Not on their page']);
+        $this->assertSame(RefundState::REFUSED, $refunds['SA']->refresh()->state);
+        $this->send($close('AE'), ['was_given_back' => '0', 'evidence' => 'Once more']);
+        $this->assertSame(RefundState::BY_HAND, $refunds['AE']->refresh()->state, 'what is closed stays closed');
+        $this->assertSame(['AE', 'SA'], DB::table('audit_logs')->where('action', 'payments.refund_closed_by_hand')->orderBy('storefront_country')->pluck('storefront_country')->all());
+
+        $this->insertStaffEmployee(id: 33, modules: [PaymentPanelPermissionService::REFUND]);
+        $this->giveCountries(adminId: 33, countries: ['SA']);
+        $this->signInAsStaff(adminId: 33);
+        $this->assertStringNotContainsString($refunds['KW']->id, $this->get(self::GATEWAYS . '/refunds')->assertOk()->getContent());
+        $this->post(self::GATEWAYS . $close('KW'), $done)->assertNotFound();
+
+        $this->insertStaffEmployee(id: 34, modules: [PaymentPanelPermissionService::END_ATTEMPTS]);
+        $this->signInAsStaff(adminId: 34);
+        $this->post(self::GATEWAYS . $close('KW'), $done)->assertRedirect(route('admin.dashboard.index'));
+        $this->assertSame(RefundState::CLAIMED, $refunds['KW']->refresh()->state);
+    }
+
     public function test_every_section_opens_on_the_engine(): void
     {
         $account = $this->aMerchant(company: $this->companyOf('AE'));
@@ -206,7 +266,7 @@ class ThePagesRunOnTheEngineTest extends TestCase
             $this->anAssignment(account: $account, market: $market, company: $this->companyOf($market), currency: $currency);
             $this->isOffered(market: $market);
         }
-        foreach (['', '/places', '/preview?market=AE', '/copy', '/history', '/draft', '/unanswered', ...array_map(static fn (string $one): string => '/' . FakeConnector::KEY . "?section=$one", ['running', 'accounts', 'markets', 'currencies', 'channels', 'order', 'accounting', 'review'])] as $address) {
+        foreach (['', '/places', '/preview?market=AE', '/copy', '/history', '/draft', '/unanswered', '/refunds', ...array_map(static fn (string $one): string => '/' . FakeConnector::KEY . "?section=$one", ['running', 'accounts', 'markets', 'currencies', 'channels', 'order', 'accounting', 'review'])] as $address) {
             $this->assertStringNotContainsString('a-made-up-key', $this->get(self::GATEWAYS . $address)->assertOk()->getContent(), $address);
         }
     }

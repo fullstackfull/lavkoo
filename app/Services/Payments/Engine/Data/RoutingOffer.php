@@ -20,6 +20,7 @@ final readonly class RoutingOffer
      * @param bool $asksForAWay the account carries several ways, and a payment is not started until one of them is named
      * @param bool $isShown whether the product and the basket may speak of it
      * @param int $carriesAt which account carries this way first, the smaller before
+     * @param bool $staysOpen what the customer is given cannot be taken back, so they cannot go over to another way before it ends. Said before they choose
      */
     public function __construct(
         public string $gateway,
@@ -38,6 +39,7 @@ final readonly class RoutingOffer
         public bool $asksForAWay = false,
         public bool $isShown = true,
         public int $carriesAt = WaysOfAnAssignment::PRIORITY,
+        public bool $staysOpen = false,
     ) {
     }
 

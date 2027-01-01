@@ -19,13 +19,14 @@
                             <span>{{ translate('ways_it_takes') }}</span>
                             <input type="hidden" name="rows[{{ $key }}][methods][]" value="">
                             @foreach ($gateway->methods as $method)
-                                <label class="k-chipchoice"><input class="visually-hidden" type="checkbox" name="rows[{{ $key }}][methods][]" value="{{ $method->value }}" @checked(in_array($method->value, $tie['methods'], true))><span>{{ \App\Services\Payments\Panel\WordsOfPaying::way($method->value) }}</span></label>
+                                <label class="k-chipchoice"><input class="visually-hidden" type="checkbox" name="rows[{{ $key }}][methods][]" value="{{ $method->value }}" @checked(in_array($method->value, $tie['methods'], true)) @disabled(isset($whyNotOpen[$key][$method->value]) && !in_array($method->value, $tie['methods'], true))><span>{{ \App\Services\Payments\Panel\WordsOfPaying::way($method->value) }}</span></label>
                             @endforeach
                         </div>
+                        @foreach ($whyNotOpen[$key] as $method => $why)<p class="k-pay-quiet"><b>{{ \App\Services\Payments\Panel\WordsOfPaying::way($method) }}</b>: {{ $why }}</p>@endforeach
                     </fieldset>
                 @endforeach
             </div>
-            @if (in_array(\App\Enums\Payments\PaymentMethodKind::HOSTED_PAGE, $gateway->methods, true) && count($gateway->methods) > 1)<p class="k-pay-quiet">{{ translate('the_page_of_the_provider_may_still_show_a_way_you_leave_out_here') }}</p>@endif
+            @if (in_array(\App\Enums\Payments\PaymentMethodKind::HOSTED_PAGE, $gateway->methods, true))<p class="k-pay-quiet">{{ count($gateway->methods) > 1 ? translate('the_page_of_the_provider_may_still_show_a_way_you_leave_out_here') : translate('the_provider_chooses_the_ways_to_pay_inside_its_own_page') }}</p>@endif
         </x-k.part>
         @include('admin-views.payments.gateways._keep')
     </form>

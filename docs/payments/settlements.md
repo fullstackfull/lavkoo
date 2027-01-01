@@ -16,7 +16,7 @@ Part of [PROGRAM.md](PROGRAM.md). Branch `claude/pay-settlements`. Nothing here 
 
 1. When `claude/odoo-channels` is on the base, run `TheStatementsOfTheImportAreReadTest`. Its five skipped tests run by themselves then.
 2. Replace the number field "source of its statements" on the page of the rules with a choice of the sources of the import, and link a statement to its page there.
-3. The engine has to store `way` and `programme` on `payment_attempts` and hand them on in `FrozenRoute::$way`. `MoneyOfPayments` reads them there already, and the report counts attempts by them as soon as the columns are there.
+3. The engine stores `way` and `programme` of an attempt now, and the payments and the report read them. Each connector with a page of many ways has to keep `paid_way` and `paid_programme` (see Iraq below).
 4. Get one real export from Kashier, Fawry and Paymob (see below) and compare its columns with the template `gateway_statement` of the import.
 5. Disputes: the engine keeps none yet. `MoneyOfPayments::takenAway()` takes one as soon as it does; `MoneyOfTheEngine` is where to read it.
 
@@ -51,6 +51,17 @@ Written for [egypt.md](egypt.md), and good for every market. No rate is written 
 - **What the credit costs the customer** is between the customer and the lender. It is no charge here, and no figure of it is kept.
 - **The customer's instalments at the lender are no payments to the shop.** A payment is written from the engine only. A line of a statement that names no payment of ours is a difference, and a transfer is no income.
 - **A refund** has its own charge by way and lender. Whether the first fee and the share come back is said for each of them.
+
+## Iraq
+
+The same tables carry the six gateways of [iraq.md](iraq.md); nothing was added for them.
+
+- **Dinars.** The books keep three places. A provider states whole dinars, so an expected fee of 378.750 stands beside a stated 379 and the 0.250 is shown. It is an open difference until the rules of the account name an amount up to which a difference is rounding, in the currency of the settlement. Nothing is rounded to fit.
+- **A bank inside the page of another provider.** The money of Wayl stays Wayl's: account, gateway, rules and statement are those of the attempt. Which way the customer took there is `way` and `programme` of the payment. A statement is read beside the payments of its own accounts only, so a line of Wayl that says FIB never reaches a payment at FIB, even under the same number.
+- **How a connector says it.** When the customer chose on the provider's page, it keeps `paid_way` (a value of `PaymentMethodKind`) and `paid_programme` (our name, such as `fib`) beside the attempt, in `ProviderAnswer::$keep`, no later than the answer that proves the payment. They go before the way the attempt was begun with. A word that is no name of ours is left out. Until they are there, the page says that a charge for one way may have held.
+- **Two real payments of one order**, at one gateway or at two, both stay in the books. The later one is a claim for a person.
+
+Not solved here: the reader of files (`FiguresOfAStatement`) refuses `25,000` in dinars when nothing in the file shows what the comma means, and takes `25.000` for 25 dinars and three places. A provider that writes whole dinars with a point between the thousands would be read a thousand times too small, and every payment would show as a difference.
 
 ## Claims: money for a person
 

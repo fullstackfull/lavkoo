@@ -6,18 +6,26 @@ use App\Enums\Payments\PaymentMethodKind;
 use App\Enums\Payments\PaymentState;
 use App\Enums\Payments\RefundState;
 use App\Exceptions\PaymentIsStillDecidedException;
+use App\Exceptions\PaymentSettingsRefusedException;
 use App\Exceptions\PaymentWayNotOfferedException;
 use App\Models\PaymentAccountWay;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
+use App\Services\Payments\Engine\Attempts\AsksTheProvider;
 use App\Services\Payments\Engine\Attempts\GivesMoneyBack;
 use App\Services\Payments\Engine\Attempts\RefundAsked;
 use App\Services\Payments\Engine\Contracts\ListsWaysToPay;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ChosenWay;
+use App\Services\Payments\Engine\Data\CredentialField;
 use App\Services\Payments\Engine\Data\RoutingOffer;
+use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Engine\Routing\PlanMark;
+use App\Services\Payments\Engine\Routing\WhatNobodyCanEnd;
+use App\Services\Payments\Engine\Settings\SettingsDocument;
+use App\Services\Payments\Engine\Settings\SettingsProblem;
+use App\Services\Payments\Engine\Settings\SettingsVersions;
 use App\Services\Payments\Engine\StartsAPayment;
 use App\Services\Payments\Local\Paymob\PaymobConnector;
 use App\Services\Payments\Local\Paymob\PaymobWay;
@@ -126,6 +134,78 @@ final class TheWayThatIsOpenedIsTheNumberPaymobIsToldTest extends PaymentEngineT
         $this->assertSame([], $this->paymob->asked, 'Nobody is called for it.');
     }
 
+    /** @return array<string, array{array<string, mixed>, ?string}> */
+    public static function rowsOfASetting(): array
+    {
+        return [
+            'a lender with a number' => [['kind' => 'pay_later', 'programme' => 'forsa'], null],
+            'a lender without one' => [['kind' => 'pay_later', 'programme' => 'valu'], 'paymob_has_no_number_for_this_way_in_this_currency'],
+            'the number of another lender' => [['kind' => 'pay_later', 'programme' => 'forsa', 'integration' => '100'], 'paymob_number_of_this_way_is_not_the_one_on_the_account'],
+            'Google Pay' => [['kind' => 'google_pay'], 'paymob_does_not_have_this_way_at_this_account'],
+            'a code of Fawry' => [['kind' => 'pay_code', 'programme' => 'fawry'], 'paymob_does_not_have_this_way_at_this_account'],
+        ];
+    }
+
+    /** @param array<string, mixed> $row */
+    #[DataProvider('rowsOfASetting')]
+    public function test_a_way_without_its_number_is_refused_at_publishing_with_the_reason(array $row, ?string $why): void
+    {
+        app(MerchantAccounts::class)->renewKeys(account: $this->egypt, secrets: ['integration_id_valu' => 'USD 901']);
+        $document = app(SettingsDocument::class)->inForce();
+        $document['ways'] = [['account_id' => $this->egypt->id, 'market' => 'EG', 'company_id' => $this->egypt->legal_entity_id, 'currency' => 'EGP', 'programme' => '', 'plan' => '', 'pays' => true, 'shows' => true, ...$row]];
+        $refused = [];
+
+        try {
+            app(SettingsVersions::class)->draft(by: 1, document: $document);
+        } catch (PaymentSettingsRefusedException $exception) {
+            $refused = array_map(static fn (SettingsProblem $one): array => [$one->words, $one->rows], $exception->problems);
+        }
+
+        // The assignment of Saudi Arabia stands in the same document and is refused nothing.
+        $this->assertSame($why === null ? [] : [[$why, ['ways.0']]], $refused);
+        $this->assertSame([], $this->paymob->asked);
+    }
+
+    public function test_the_number_is_filled_in_from_the_account_and_one_it_lost_starts_nothing(): void
+    {
+        $this->opens(PaymobWay::VALU);
+        $this->assertSame((string) self::numberOf(PaymobWay::VALU), $this->begun(PaymobWay::VALU)->route->way->integration);
+
+        app(MerchantAccounts::class)->renewKeys(account: $this->egypt->refresh(), secrets: ['integration_id_valu' => 'USD 901']);
+        $this->order = $this->anOrderOf('EG', (int) $this->egypt->legal_entity_id, 1250.50);
+        $this->expectException(PaymentWayNotOfferedException::class);
+        $this->begun(PaymobWay::VALU);
+    }
+
+    public function test_a_link_is_made_once_through_the_engine_and_ended_before_another_way_opens(): void
+    {
+        $this->opens(PaymobWay::VALU);
+        $this->opens(PaymobWay::CARD);
+        $link = $this->begun(PaymobWay::VALU);
+        $endsAt = now()->addHour()->startOfSecond();
+
+        foreach (range(1, 2) as $ignored) {
+            app(AsksTheProvider::class)->startAsALink(attemptId: $link->id, endsAt: $endsAt, notifyAt: '');
+        }
+        $this->assertSame([1, [self::numberOf(PaymobWay::VALU)], 125050], [count($this->paymob->links), $this->paymob->links[$link->id]['payment_methods'], $this->paymob->links[$link->id]['amount']]);
+        $this->assertSame([PaymentState::WAITING, ShownToPay::LINK], [$this->rowOf($link)->state, $this->rowOf($link)->toAttempt()->shown->as]);
+
+        $card = $this->started($this->begun(PaymobWay::CARD));
+        $this->assertSame([PaymentState::CANCELLED, true, PaymentState::WAITING], [$this->rowOf($link)->state, $this->paymob->links[$link->id]['ended'], $card->state]);
+    }
+
+    public function test_an_account_is_asked_only_for_the_numbers_of_its_region(): void
+    {
+        $asked = static fn (string $region): array => array_values(array_intersect(
+            array_column(PaymobWay::cases(), 'value'),
+            array_column(array_filter(app(PaymobConnector::class)->describe()->fields, static fn (CredentialField $field): bool => $field->isOf(region: $region)), 'name'),
+        ));
+
+        $this->assertSame(['integration_id', 'integration_id_wallet', 'integration_id_apple_pay'], $asked('saudi_arabia'));
+        $this->assertSame(['integration_id', 'integration_id_apple_pay', 'integration_id_google_pay'], $asked('uae'));
+        $this->assertSame(array_values(array_diff(array_column(PaymobWay::cases(), 'value'), ['integration_id_google_pay'])), $asked('egypt'));
+    }
+
     public function test_the_plan_of_a_bank_is_asked_for_again_and_goes_with_the_payment(): void
     {
         $this->opens(PaymobWay::BANK_INSTALMENTS);
@@ -162,6 +242,17 @@ final class TheWayThatIsOpenedIsTheNumberPaymobIsToldTest extends PaymentEngineT
             $this->assertSame($kiosk->id, $refusal->attemptId);
         }
         $this->assertCount(1, $this->paymob->intentions);
+    }
+
+    public function test_only_a_kiosk_is_said_to_stay_open_before_it_is_chosen(): void
+    {
+        $nobodyEnds = app(WhatNobodyCanEnd::class);
+        $staysOpen = array_filter(
+            PaymobWay::cases(),
+            static fn (PaymobWay $way): bool => $nobodyEnds->is(gateway: PaymobConnector::KEY, way: new ChosenWay(kind: $way->kind(), programme: $way->programme())),
+        );
+
+        $this->assertSame([PaymobWay::KIOSK], array_values($staysOpen));
     }
 
     public function test_a_customer_who_left_the_card_page_may_choose_another_way_until_the_card_paid(): void

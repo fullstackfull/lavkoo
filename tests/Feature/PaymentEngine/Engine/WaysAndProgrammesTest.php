@@ -232,6 +232,28 @@ final class WaysAndProgrammesTest extends PaymentEngineTestCase
         self::assertNotSame([], $this->problems([...app(SettingsDocument::class)->inForce(), 'ways' => [$way, $way]]));
     }
 
+    public function test_a_number_nobody_can_end_is_said_before_it_is_chosen(): void
+    {
+        $this->connect(['nobodyEnds' => ['pay_code:corner_shop']]);
+        foreach ([['pay_code', 'corner_shop'], ['pay_code', 'kiosk'], ['instapay', '']] as [$kind, $programme]) {
+            $this->carries('first_pay', $kind, $programme);
+        }
+        $stays = fn (): array => array_reduce(
+            $this->lists()->list($this->context(gateway: 'first_pay'))->offers,
+            static fn (array $all, RoutingOffer $one): array => [...$all, $one->name() => $one->staysOpen],
+            [],
+        );
+        $said = $stays();
+        ksort($said);
+        self::assertSame(['instapay' => false, 'pay_code:corner_shop' => true, 'pay_code:kiosk' => false], $said);
+        self::assertFalse($this->decide($this->context(gateway: 'second_pay'))->offers[0]->staysOpen, 'An account with several ways says it of each of them.');
+
+        $this->connectors(...array_map(static fn (string $gateway): FakeConnector => new FakeConnector(['key' => $gateway, 'methods' => array_map(PaymentMethodKind::from(...), self::WAYS)]), self::GATEWAYS));
+        $said = $stays();
+        ksort($said);
+        self::assertSame(['instapay' => false, 'pay_code:corner_shop' => true, 'pay_code:kiosk' => true], $said, 'This one ends nothing, so every number of it stays.');
+    }
+
     public function test_a_page_that_opens_a_closed_way_is_refused_until_the_provider_set_one_up(): void
     {
         $this->connect(['pageOpens' => ['card', 'pay_later:valu']]);

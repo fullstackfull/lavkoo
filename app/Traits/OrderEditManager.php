@@ -1052,6 +1052,10 @@ trait OrderEditManager
             ];
         }
 
+        if ($refusal = $door->refusalOfTheOrder(request: $request, order: $order)) {
+            return ['status' => false, 'message' => $refusal->message, 'redirect_link' => null, 'refusal' => $refusal->code];
+        }
+
         /*
          * And the ROUTE (D2-18, D2-V2), which is the question `PaymentMethodsOnTheRoute::refusalForOrder()` was written for and
          * which NOTHING asked. A route is the pair -- the market the goods leave and the country they arrive in -- and a rule an
@@ -1081,10 +1085,6 @@ trait OrderEditManager
             ];
         }
 
-        if ($refusal = $door->refusalOfTheOrder(request: $request, order: $order)) {
-            return ['status' => false, 'message' => $refusal->message, 'redirect_link' => null, 'refusal' => $refusal->code];
-        }
-
         [$paymentAmount, $currency_code] = self::resolvePaymentAmount($order['edit_due_amount'], $request['payment_method'], $request);
 
         $additional_data = [
@@ -1100,6 +1100,7 @@ trait OrderEditManager
             'is_guest' => $isGuest,
             'order_amount' => $order['order_amount'] + $order['edit_due_amount'],
             DueOfAnEditedOrder::KEPT_WITH_A_PAYMENT_AS => (string) $order['edit_due_amount'],
+            ...$door->toKeep($request),
         ];
         if ($request->payment_request_from === 'app') {
             $additional_data['payment_request_from'] = 'app';

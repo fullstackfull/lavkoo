@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments\Panel;
 
+use App\Models\Admin;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffModuleAccess;
 use App\Utils\Helpers;
@@ -79,8 +80,24 @@ final class PaymentPanelPermissionService
      */
     public static function canIn(string $permission, ?array $markets): bool
     {
-        $admin = auth('admin')->user();
-        $held = self::marketsHeld();
+        return self::adminCanIn(admin: auth('admin')->user(), permission: $permission, markets: $markets);
+    }
+
+    /**
+     * Whether anybody but this one could do it, among those who can sign in.
+     *
+     * @param list<string>|null $markets
+     */
+    public static function somebodyElseCanIn(int $adminId, string $permission, ?array $markets): bool
+    {
+        return Admin::query()->whereKeyNot($adminId)->where('status', true)->get()
+            ->contains(static fn (Admin $admin): bool => self::adminCanIn(admin: $admin, permission: $permission, markets: $markets));
+    }
+
+    /** @param list<string>|null $markets */
+    private static function adminCanIn(mixed $admin, string $permission, ?array $markets): bool
+    {
+        $held = app(StaffCountryScope::class)->countriesHeldBy(admin: $admin);
         $access = app(StaffModuleAccess::class);
 
         return match (true) {

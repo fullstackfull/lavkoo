@@ -5,6 +5,7 @@ namespace App\Services\Payments\Panel;
 use App\Enums\Payments\GatewayStanding;
 use App\Enums\Payments\PaymentCapability;
 use App\Models\Category;
+use App\Models\PaymentCollectionMandate;
 use App\Services\Payments\Engine\Data\AccountInAShop;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Panel\Contracts\MerchantAccounts;
@@ -61,6 +62,7 @@ final class PageOfAGateway
                 'assignments' => $this->edits->assignmentsInSight(content: $content, gateway: $gateway),
                 'refusals' => $this->refusalsOf(gateway: $gateway, content: $content),
                 'seesSettlements' => $section === 'accounting' && $this->settlements->isOpen(),
+                'whyNotOpen' => $section === 'channels' ? $this->whyNotOpen(gateway: $gateway, content: $content) : [],
                 'categories' => $section === 'currencies' ? $this->mainCategories() : [],
             ],
             'ways' => [
@@ -99,6 +101,10 @@ final class PageOfAGateway
             'accounts' => $accounts,
             'chosen' => $this->chosenMarkets(gateway: $gateway, content: $content),
             'papers' => $papers,
+            'mayApprove' => collect($papers)->flatMap(static fn (array $one): array => array_map(static fn (PaymentCollectionMandate $paper): array => [...$one, 'paper' => $paper], $one['papers']))
+                ->mapWithKeys(fn (array $one): array => [
+                    $one['paper']->id => $this->papers->mayApprove(paper: $one['paper'], account: $one['account'], content: $content, adminId: auth('admin')->id()),
+                ])->all(),
             'mayDecide' => collect($papers)->mapWithKeys(fn (array $one): array => [
                 $one['account']->id . $one['market']->key => $this->papers->mayDecide(account: $one['account'], market: $one['market']->key, content: $content),
             ])->all(),
@@ -171,6 +177,15 @@ final class PageOfAGateway
         }
 
         return $orders;
+    }
+
+    /** @return array<string, array<string, string>> by the key of the assignment: the ways its account cannot open, and why */
+    private function whyNotOpen(GatewayDescription $gateway, SettingsContent $content): array
+    {
+        return array_map(
+            fn (array $tie): array => $this->merchants->whyNotOpen(id: $tie['account'], currency: $tie['currency'], methods: array_column($gateway->methods, 'value')),
+            $this->edits->assignmentsInSight(content: $content, gateway: $gateway),
+        );
     }
 
     /** @return array<string, SettingsRefusal> by the key of the assignment or of the way */
