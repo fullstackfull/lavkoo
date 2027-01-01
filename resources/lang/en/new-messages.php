@@ -27595,4 +27595,13 @@ return [
 	'whose_money_was_it' => 'Whose money was it?',
 	'write_the_paper_down' => 'Write the paper down',
 	'zero_takes_the_budget_away' => 'Zero takes the budget away',
+	'money_kind_refund_fee' => 'Refund fee',
+	'money_kind_dispute_fee' => 'Dispute fee',
+	'money_kind_transfer_fee' => 'Transfer fee',
+	'money_kind_conversion_fee' => 'Currency conversion fee',
+	'money_kind_adjustment' => 'Adjustment',
+	'the_company_of_this_source_is_that_of_its_account_or_country' => 'The company comes from the account or the country of this source',
+	'money_column_original_currency' => 'Currency the customer paid in',
+	'money_column_original_amount' => 'Amount the customer paid',
+	'money_column_provider_rate' => 'Exchange rate of the provider',
 ];

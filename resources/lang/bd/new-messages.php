@@ -16942,4 +16942,13 @@ return [
 	'whose_money_was_it' => 'টাকা কার ছিল?',
 	'write_the_paper_down' => 'কাগজ লিখে রাখুন',
 	'zero_takes_the_budget_away' => 'শূন্য দিলে বাজেট সরে যায়',
+	'money_kind_refund_fee' => 'রিফান্ড ফি',
+	'money_kind_dispute_fee' => 'বিরোধ ফি',
+	'money_kind_transfer_fee' => 'স্থানান্তর ফি',
+	'money_kind_conversion_fee' => 'মুদ্রা রূপান্তর ফি',
+	'money_kind_adjustment' => 'সমন্বয়',
+	'the_company_of_this_source_is_that_of_its_account_or_country' => 'কোম্পানি এই উৎসের অ্যাকাউন্ট বা দেশ থেকে আসে',
+	'money_column_original_currency' => 'গ্রাহক যে মুদ্রায় পরিশোধ করেছেন',
+	'money_column_original_amount' => 'গ্রাহকের পরিশোধিত পরিমাণ',
+	'money_column_provider_rate' => 'প্রদানকারীর বিনিময় হার',
 ];

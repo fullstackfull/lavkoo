@@ -24028,4 +24028,13 @@ return [
 	'whose_money_was_it' => 'من مال من دُفع؟',
 	'write_the_paper_down' => 'تسجيل الورقة',
 	'zero_takes_the_budget_away' => 'الصفر يلغي الميزانية',
+	'money_kind_refund_fee' => 'رسوم ردّ المبلغ',
+	'money_kind_dispute_fee' => 'رسوم النزاع',
+	'money_kind_transfer_fee' => 'رسوم التحويل',
+	'money_kind_conversion_fee' => 'رسوم تحويل العملة',
+	'money_kind_adjustment' => 'تعديل',
+	'the_company_of_this_source_is_that_of_its_account_or_country' => 'شركة هذا المصدر هي شركة حسابه أو دولته',
+	'money_column_original_currency' => 'العملة التي دفع بها العميل',
+	'money_column_original_amount' => 'المبلغ الذي دفعه العميل',
+	'money_column_provider_rate' => 'سعر الصرف لدى مزود الدفع',
 ];

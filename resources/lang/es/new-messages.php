@@ -24118,4 +24118,13 @@ return [
 	'whose_money_was_it' => '¿De quién era el dinero?',
 	'write_the_paper_down' => 'Registrar el documento',
 	'zero_takes_the_budget_away' => 'Cero elimina el presupuesto',
+	'money_kind_refund_fee' => 'Comisión por reembolso',
+	'money_kind_dispute_fee' => 'Comisión por disputa',
+	'money_kind_transfer_fee' => 'Comisión por transferencia',
+	'money_kind_conversion_fee' => 'Comisión por cambio de divisa',
+	'money_kind_adjustment' => 'Ajuste',
+	'the_company_of_this_source_is_that_of_its_account_or_country' => 'La empresa viene de la cuenta o del país de esta fuente',
+	'money_column_original_currency' => 'Moneda en la que pagó el cliente',
+	'money_column_original_amount' => 'Importe que pagó el cliente',
+	'money_column_provider_rate' => 'Tipo de cambio del proveedor',
 ];

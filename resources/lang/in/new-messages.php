@@ -16793,4 +16793,13 @@ return [
 	'whose_money_was_it' => 'पैसा किसका था?',
 	'write_the_paper_down' => 'कागज़ दर्ज करें',
 	'zero_takes_the_budget_away' => 'शून्य से बजट हट जाता है',
+	'money_kind_refund_fee' => 'रिफ़ंड शुल्क',
+	'money_kind_dispute_fee' => 'विवाद शुल्क',
+	'money_kind_transfer_fee' => 'ट्रांसफ़र शुल्क',
+	'money_kind_conversion_fee' => 'मुद्रा परिवर्तन शुल्क',
+	'money_kind_adjustment' => 'समायोजन',
+	'the_company_of_this_source_is_that_of_its_account_or_country' => 'कंपनी इस स्रोत के खाते या देश से आती है',
+	'money_column_original_currency' => 'ग्राहक ने जिस मुद्रा में भुगतान किया',
+	'money_column_original_amount' => 'ग्राहक द्वारा चुकाई राशि',
+	'money_column_provider_rate' => 'प्रदाता की विनिमय दर',
 ];
