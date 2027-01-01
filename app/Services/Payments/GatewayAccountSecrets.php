@@ -86,6 +86,8 @@ final class GatewayAccountSecrets
 
     /** What a gateway has a field for and does without. */
     public const OPTIONAL = [
+        // Only the questions about a payment that is already made are asked with it, by PaymobTransactionInquiry.
+        'paymob_accept' => ['api_key'],
         'paystack' => ['public_key', 'merchant_email'],
         'flutterwave' => ['public_key', 'hash'],
     ];
