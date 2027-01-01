@@ -3,13 +3,17 @@
 namespace App\Services\Payments\Engine\Settings;
 
 use App\Models\PaymentAccountAssignment;
+use App\Models\PaymentAccountWay;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentGatewayOffer;
+use App\Models\PaymentWayPlace;
 use App\Services\Payments\Engine\EngineTables;
+use App\Services\Payments\Engine\Routing\WaysOfAnAssignment;
 use App\Services\Payments\GatewayAccountRegistry;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +32,19 @@ final class SettingsDocument
     public const ASSIGNMENT_KEY = ['account_id', 'market', 'company_id', 'currency'];
 
     public const OFFER_KEY = ['gateway', 'market', 'currency', 'channel'];
+
+    /** A way belongs to an assignment, and is named by it. */
+    public const WAY_KEY = [...self::ASSIGNMENT_KEY, 'kind', 'programme', 'plan'];
+
+    public const PLACE_KEY = ['market', 'kind', 'programme'];
+
+    /** A document written before there were ways, or by a page that knows nothing of them, leaves them as they stand. */
+    private const LEFT_AS_THEY_STAND = ['ways' => [PaymentAccountWay::class, 'payment_account_ways'], 'places' => [PaymentWayPlace::class, 'payment_way_places']];
+
+    private const WAY = [
+        'account_id' => 0, 'market' => '', 'company_id' => 0, 'currency' => '', 'kind' => '', 'programme' => '', 'plan' => '', 'pays' => false, 'shows' => false, 'refunds' => true,
+        'min_amount' => null, 'max_amount' => null, 'priority' => WaysOfAnAssignment::PRIORITY, 'integration' => null,
+    ];
 
     private const ASSIGNMENT = [
         'account_id' => 0, 'gateway' => '', 'market' => '', 'company_id' => 0, 'currency' => '', 'channels' => [], 'methods' => [], 'min_amount' => null, 'max_amount' => null,
@@ -48,12 +65,10 @@ final class SettingsDocument
     /** @return array{accounts: list<array<string, mixed>>, assignments: list<array<string, mixed>>, offers: list<array<string, mixed>>} */
     public function inForce(): array
     {
-        $rows = fn (string $model, string $table): array => $this->tables->has($table) ? $model::query()->orderBy('id')->get()->map->attributesToArray()->all() : [];
-
         return $this->written([
             'accounts' => $this->accounts(),
-            'assignments' => $rows(PaymentAccountAssignment::class, 'payment_account_assignments'),
-            'offers' => $rows(PaymentGatewayOffer::class, 'payment_gateway_offers'),
+            'assignments' => $this->rows(PaymentAccountAssignment::class, 'payment_account_assignments'),
+            'offers' => $this->rows(PaymentGatewayOffer::class, 'payment_gateway_offers'),
         ]);
     }
 
@@ -63,10 +78,16 @@ final class SettingsDocument
      */
     public function written(array $document): array
     {
+        foreach (self::LEFT_AS_THEY_STAND as $part => $stored) {
+            $document[$part] ??= $this->rows(...$stored);
+        }
+
         return [
             'accounts' => self::inOneOrder(rows: array_map($this->account(...), array_values($document['accounts'] ?? [])), key: self::ACCOUNT_KEY),
             'assignments' => self::inOneOrder(rows: array_map($this->assignment(...), array_values($document['assignments'] ?? [])), key: self::ASSIGNMENT_KEY),
             'offers' => self::inOneOrder(rows: array_map($this->offer(...), array_values($document['offers'] ?? [])), key: self::OFFER_KEY),
+            'ways' => self::inOneOrder(rows: array_map($this->way(...), array_values($document['ways'])), key: self::WAY_KEY),
+            'places' => self::inOneOrder(rows: array_map($this->place(...), array_values($document['places'])), key: self::PLACE_KEY),
         ];
     }
 
@@ -92,6 +113,17 @@ final class SettingsDocument
             return (int) PaymentGatewayOffer::query()->updateOrCreate(array_intersect_key($row, array_flip(self::OFFER_KEY)), $row)->id;
         }, $document['offers']);
         DB::table('payment_gateway_offers')->whereNotIn('id', $keep)->delete();
+        // Nothing points at these rows: what an attempt was begun with stands on the attempt.
+        if ($this->tables->has('payment_account_ways', 'payment_way_places')) {
+            PaymentAccountWay::query()->whereNotIn('id', self::stored(model: PaymentAccountWay::class, rows: $document['ways'], key: self::WAY_KEY))->delete();
+            PaymentWayPlace::query()->whereNotIn('id', self::stored(model: PaymentWayPlace::class, rows: $document['places'], key: self::PLACE_KEY))->delete();
+        }
+    }
+
+    /** @param class-string<Model> $model @param list<array<string, mixed>> $rows @param list<string> $key @return list<int> their numbers */
+    private static function stored(string $model, array $rows, array $key): array
+    {
+        return array_map(static fn (array $row): int => (int) $model::query()->updateOrCreate(array_intersect_key($row, array_flip($key)), $row)->id, $rows);
     }
 
     /**
@@ -114,10 +146,35 @@ final class SettingsDocument
         return collect($document['offers'])->whereIn('market', ['', $market])->map(static fn (array $row): PaymentGatewayOffer => new PaymentGatewayOffer($row))->groupBy('gateway');
     }
 
+    /**
+     * @param array{ways: list<array<string, mixed>>} $document
+     * @return Collection<int, PaymentAccountWay>
+     */
+    public function waysOf(array $document, ?string $market = null): Collection
+    {
+        return collect($document['ways'])->when($market !== null, static fn (Collection $rows) => $rows->where('market', $market))
+            ->map(static fn (array $row): PaymentAccountWay => new PaymentAccountWay($row))->values();
+    }
+
+    /**
+     * @param array{places: list<array<string, mixed>>} $document
+     * @return Collection<int, PaymentWayPlace> of this market and of all of them, those of the market last
+     */
+    public function placesOf(array $document, string $market): Collection
+    {
+        return collect($document['places'])->whereIn('market', ['', $market])->map(static fn (array $row): PaymentWayPlace => new PaymentWayPlace($row))->sortBy('market')->values();
+    }
+
     /** @param array<string, mixed> $row @param list<string> $key */
     public static function nameOf(array $row, array $key): string
     {
         return implode('|', array_map(static fn (string $column): string => (string) $row[$column], $key));
+    }
+
+    /** @param class-string<Model> $model @return list<array<string, mixed>> */
+    private function rows(string $model, string $table): array
+    {
+        return $this->tables->has($table) ? $model::query()->orderBy('id')->get()->map->attributesToArray()->all() : [];
     }
 
     /** @return list<array<string, mixed>> */
@@ -155,6 +212,41 @@ final class SettingsDocument
         }
 
         return [...$row, 'account_id' => (int) $row['account_id'], 'company_id' => (int) $row['company_id'], 'priority' => (int) $row['priority']];
+    }
+
+    /** @param array<string, mixed> $given @return array<string, mixed> */
+    private function way(array $given): array
+    {
+        $row = [...self::WAY, ...array_intersect_key($given, self::WAY)];
+
+        return [
+            ...$row,
+            'account_id' => (int) $row['account_id'],
+            'company_id' => (int) $row['company_id'],
+            'market' => strtoupper(trim((string) $row['market'])),
+            'currency' => strtoupper(trim((string) $row['currency'])),
+            ...self::named(row: $row),
+            'plan' => trim((string) $row['plan']),
+            'pays' => (bool) $row['pays'],
+            'shows' => (bool) $row['shows'],
+            'refunds' => (bool) $row['refunds'],
+            'min_amount' => self::amount($row['min_amount']),
+            'max_amount' => self::amount($row['max_amount']),
+            'priority' => (int) $row['priority'],
+            'integration' => trim((string) $row['integration']) ?: null,
+        ];
+    }
+
+    /** @param array<string, mixed> $given @return array<string, mixed> */
+    private function place(array $given): array
+    {
+        return ['market' => strtoupper(trim((string) ($given['market'] ?? ''))), ...self::named(row: $given), 'position' => (int) ($given['position'] ?? 0)];
+    }
+
+    /** @param array<string, mixed> $row @return array{kind: string, programme: string} */
+    private static function named(array $row): array
+    {
+        return ['kind' => trim((string) ($row['kind'] ?? '')), 'programme' => strtolower(trim((string) ($row['programme'] ?? '')))];
     }
 
     /** @param array<string, mixed> $given @return array<string, mixed> */

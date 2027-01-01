@@ -70817,6 +70817,16 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `this_account_is_switched_off` | هذا الحساب متوقف |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `no_payment_goes_through_this_account_today` | لا تمر أي دفعة عبر هذا الحساب اليوم |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `another_choice_would_be_made_than_today` | سيختلف الاختيار عما هو عليه اليوم، لذلك لم يتغير شيء |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `choose_a_way_to_pay_and_write_its_programme_rightly` | اختر طريقة الدفع، واكتب اسم البرنامج بحروف إنجليزية صغيرة وبدون مسافات |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `this_way_belongs_to_no_account_of_this_shop` | طريقة الدفع هذه لا تتبع أي حساب في هذا المتجر |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `open_this_way_for_the_account_first` | افتح طريقة الدفع هذه للحساب أولًا |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_page_of_this_gateway_opens_a_way_this_shop_closed` | صفحة بوابة الدفع هذه تعرض أيضًا طريقة دفع أغلقها هذا المتجر. اطلب من مزود الخدمة رقم ربط لا يتضمنها |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `money_paid_this_way_does_not_go_back_through_the_gateway` | المبلغ المدفوع بهذه الطريقة لا يرجع عن طريق بوابة الدفع. افتح مطالبة ليتابعها موظف |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `giving_back_is_switched_off_for_this_way_to_pay` | إرجاع المبالغ متوقف لطريقة الدفع هذه |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_way_off` | طريقة الدفع هذه متوقفة لهذا الحساب |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_programme_off` | هذا البرنامج متوقف لهذا الحساب |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_plan_not_offered` | خطة التقسيط هذه غير متاحة من هذا الحساب لهذا المبلغ |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `why_left_out_payer_not_named` | عنوان طلب الدفع أو موافقة العميل غير موجودة |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_merchant_id` | رقم التاجر (MID) |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_merchant_id_stands_under_the_user_name_in_its_dashboard` | تجده تحت اسم المستخدم في لوحة Kashier ويبدأ بـ MID |
 | `resources/lang/{ae,ks,sa}/new-messages.php` | `kashier_secret_key_needs_sessions_write_and_transactions_read_and_write` | أنشئه من Developers ثم Integrations ثم Secret Keys، مع هذه الصلاحيات: كتابة Payment sessions، وقراءة وكتابة Transactions |

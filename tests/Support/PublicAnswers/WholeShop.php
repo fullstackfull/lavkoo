@@ -62,6 +62,7 @@ final class WholeShop
     /** Columns that take one of a few words, which the code turns into an enum. */
     private const WORDS_WITH_A_MEANING = [
         'payment_account_assignments.account_id' => 1, 'payment_account_assignments.company_id' => 1, 'payment_seller_appointments.company_id' => 1,
+        'payment_account_ways.account_id' => 1, 'payment_account_ways.company_id' => 1,
         'payment_collection_mandates.account_id' => 1, 'payment_collection_mandates.selling_company_id' => 1, 'payment_attempts.state' => 'failed',
         'payment_attempts.raised' => 'not_carried_out', 'payment_attempt_events.attempt_id' => 'an-attempt',
         'payment_attempt_refunds.attempt_id' => 'an-attempt', 'payment_attempt_refunds.state' => 'refused', 'payment_settings_versions.state' => 'discarded',

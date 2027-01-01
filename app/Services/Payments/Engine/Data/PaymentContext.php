@@ -36,12 +36,24 @@ final readonly class PaymentContext
         public ?string $site = null,
         public ?string $displayCurrency = null,
         public ?ChosenWay $way = null,
+        public ?PaysFrom $paysFrom = null,
     ) {
     }
 
     public function forGateway(string $gateway): self
     {
         return new self(...[...get_object_vars($this), 'gateway' => $gateway]);
+    }
+
+    public function from(?PaysFrom $payer): self
+    {
+        return new self(...[...get_object_vars($this), 'paysFrom' => $payer]);
+    }
+
+    /** The same payment with this way chosen, or with none. */
+    public function by(?ChosenWay $way): self
+    {
+        return new self(...[...get_object_vars($this), 'way' => $way]);
     }
 
     /** Where the goods go, by two letters. Without an address it is the country of the shop; an address nobody can read is no country at all. */

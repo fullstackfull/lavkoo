@@ -18,7 +18,7 @@ use Illuminate\Container\Attributes\Singleton;
 #[Singleton]
 final class FitsAnAccount
 {
-    public function __construct(private readonly MerchantAccounts $accounts, private readonly CountsTheUnits $units, private readonly FitsAContract $contracts)
+    public function __construct(private readonly MerchantAccounts $accounts, private readonly CountsTheUnits $units, private readonly FitsAContract $contracts, private readonly FitsAWay $ways)
     {
     }
 
@@ -52,6 +52,7 @@ final class FitsAnAccount
             $this->methods(assignment: $assignment, gateway: $gateway) === [] => ExclusionReason::METHOD,
             $gateway->regions !== [] && !isset($gateway->regions[$account->region]) => ExclusionReason::REGION_UNKNOWN,
             default => $this->contracts->whyNot(assignment: $assignment, context: $context, gateway: $gateway, known: $known)
+                ?? $this->ways->whyNot(assignment: $assignment, context: $context, open: $this->methods(assignment: $assignment, gateway: $gateway), known: $known)
                 ?? ($this->holdsWhatAPaymentNeeds(assignment: $assignment, account: $account, gateway: $gateway) ? null : ExclusionReason::MISSING_CREDENTIALS)
                 ?? ($context->amount === null ? null : $this->whyNotOfThisAmount(assignment: $assignment, gateway: $gateway, context: $context, known: $known)),
         };
