@@ -32,6 +32,7 @@ final class SettingsDocument
     private const ASSIGNMENT = [
         'account_id' => 0, 'gateway' => '', 'market' => '', 'company_id' => 0, 'currency' => '', 'channels' => [], 'methods' => [], 'min_amount' => null, 'max_amount' => null,
         'priority' => 100, 'is_on' => false, 'starts_at' => null, 'ends_at' => null, 'settlement_currency' => null, 'contract_reference' => null,
+        'order_countries' => [], 'products' => [], 'closed_categories' => [], 'branch_code' => null,
     ];
 
     private const OFFER = [
@@ -138,10 +139,14 @@ final class SettingsDocument
     private function assignment(array $given): array
     {
         $row = $this->clean(given: $given, columns: self::ASSIGNMENT);
-        foreach (['channels', 'methods'] as $list) {
+        foreach (['channels', 'methods', 'order_countries', 'products'] as $list) {
             $row[$list] = array_values(array_unique(array_map(strval(...), (array) $row[$list])));
             sort($row[$list]);
         }
+        $row['order_countries'] = array_map(strtoupper(...), $row['order_countries']);
+        $row['closed_categories'] = array_values(array_unique(array_map(intval(...), (array) $row['closed_categories'])));
+        sort($row['closed_categories']);
+        $row['branch_code'] = trim((string) $row['branch_code']) ?: null;
         foreach (['min_amount', 'max_amount'] as $amount) {
             $row[$amount] = self::amount($row[$amount]);
         }

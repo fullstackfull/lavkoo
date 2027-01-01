@@ -25,9 +25,13 @@ class PaymentAttempt extends Model
 {
     use HasUuids;
 
+    /** What the contract said when the payment began. */
+    public const UNDER_WHICH_CONTRACT = ['contract_country', 'merchant_country', 'contract_reference', 'branch_code', 'order_country', 'products', 'ability'];
+
     public const FROZEN = [
         'payment_request_id', 'market', 'company_id', 'gateway', 'account_id', 'assignment_id', 'external_merchant', 'region', 'environment',
         'credentials_version', 'settlement_profile_id', 'settings_version', 'amount', 'currency', 'units', 'channel', 'reference_scope',
+        ...self::UNDER_WHICH_CONTRACT,
     ];
 
     protected $table = 'payment_attempts';
@@ -38,6 +42,7 @@ class PaymentAttempt extends Model
         'state' => PaymentState::class,
         'raised' => AttemptRaised::class,
         'kept' => 'array',
+        'products' => 'array',
         'company_id' => 'integer',
         'account_id' => 'integer',
         'assignment_id' => 'integer',
@@ -107,6 +112,13 @@ class PaymentAttempt extends Model
                 currency: $this->currency,
                 units: $this->units,
                 channel: $this->channel,
+                contractCountry: $this->contract_country,
+                merchantCountry: $this->merchant_country,
+                contractReference: $this->contract_reference,
+                branchCode: $this->branch_code,
+                orderCountry: $this->order_country,
+                products: $this->products ?? [],
+                ability: $this->ability,
             ),
             state: $this->state,
             providerReference: $this->provider_reference,

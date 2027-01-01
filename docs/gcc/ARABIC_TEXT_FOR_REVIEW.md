@@ -70795,6 +70795,31 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand` | لا يمكن إنهاء دفعة يدويًا إلا إذا لم ترد البوابة عليها ردًا واضحًا. |
 | `resources/lang/sa/new-messages.php` | `wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying` | انتظر نصف ساعة من بدء الدفعة، فقد يكون العميل ما زال يدفع. |
 | `resources/lang/sa/new-messages.php` | `write_what_you_saw_at_the_gateway` | اكتب ما رأيته في موقع بوابة الدفع. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `ready_to_take_payments` | جاهز لاستقبال المدفوعات |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `ready_for_testing` | جاهز للاختبار |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `waits_for_the_approval_of_the_company` | بانتظار اعتماد الشركة |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_currency_is_not_in_the_contract` | عملة غير مشمولة بالعقد |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_market_is_not_allowed_by_the_contract` | السوق غير مصرح به في العقد |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_region_at_the_provider_is_not_set` | منطقة المزوّد غير محددة |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `two_accounts_clash` | تعارض حسابين |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_connector_needs_an_update` | يتطلب تحديث الموصل |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `keys_of_this_account_are_missing` | مفاتيح هذا الحساب ناقصة |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_contract_is_not_in_force_today` | العقد غير سارٍ اليوم |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_provider_did_not_confirm_this_country` | لا يوجد إثبات أن المزوّد يخدم هذا البلد |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_contract_and_the_assignment_open_nothing_together` | لا يوجد ما يسمح به العقد وإعدادات هذا المتجر معًا |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `this_account_serves_no_shop_yet` | هذا الحساب غير مرتبط بأي متجر بعد |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `name_the_countries_by_their_two_letters` | اكتب رمز كل بلد بحرفين، مثل AE |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `a_region_is_a_short_name_and_not_an_address` | المنطقة اسم قصير وليست عنوان موقع |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `name_the_currencies_and_their_limits_rightly` | راجع العملات وأقل مبلغ وأعلى مبلغ لكل منها |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `say_which_version_of_its_interface_this_is_true_of` | اكتب إصدار واجهة المزوّد الذي ينطبق عليه هذا |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `say_where_the_provider_says_so` | اكتب المصدر الذي ذكر فيه المزوّد ذلك |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `the_day_it_was_proved_is_not_right` | تاريخ الإثبات غير صحيح |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `somebody_changed_this_country_just_now_so_look_at_it_again` | غيّر شخص آخر بيانات هذا البلد الآن. راجعها ثم احفظ. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `say_who_confirmed_this_currency_and_on_which_day` | اكتب من أكد هذه العملة وفي أي يوم |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `another_merchant_took_its_place_and_it_only_finishes_its_payments` | حل محله حساب تاجر آخر، ويكمل فقط المدفوعات التي استقبلها. |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `this_account_is_switched_off` | هذا الحساب متوقف |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `no_payment_goes_through_this_account_today` | لا تمر أي دفعة عبر هذا الحساب اليوم |
+| `resources/lang/{ae,ks,sa}/new-messages.php` | `another_choice_would_be_made_than_today` | سيختلف الاختيار عما هو عليه اليوم، لذلك لم يتغير شيء |
 
 ## The Flutter apps
 
