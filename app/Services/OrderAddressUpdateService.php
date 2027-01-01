@@ -61,7 +61,7 @@ class OrderAddressUpdateService
         'longitude' => 32,
     ];
 
-    private const STRUCTURED_FIELDS = ['region_id', 'city_id', 'district', 'national_address'];
+    private const STRUCTURED_FIELDS = ['region_id', 'city_id', 'place_id', 'district', 'national_address'];
 
     /** What a courier cannot do without: an edit may change it, and may not take it away. */
     private const NEEDED_TO_DELIVER = ['contact_person_name', 'phone', 'address'];

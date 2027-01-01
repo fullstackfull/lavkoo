@@ -4,7 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** The accounts a shop holds at OTO, and what each of them is kept for. Two new tables and nothing else: a shop without an account is as it was. */
+/**
+ * The accounts a shop holds at OTO, and what each of them is kept for. The standing `integration_settings` holds one account of a carrier for a country, and OTO
+ * needs several beside each other, each with its own test or live world, secrets and switches. Two new tables and nothing else: a shop without an account is as it was.
+ */
 return new class extends Migration
 {
     public function up(): void
