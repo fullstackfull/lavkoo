@@ -37,6 +37,15 @@ final class ARefundThroughKashierTest extends KashierTestCase
         $this->giveBack($paid, '1', 'three');
     }
 
+    public function test_what_a_person_wrote_of_a_refund_is_kept_here_and_not_sent_to_the_gateway(): void
+    {
+        $paid = $this->paidBy(PaymentMethodKind::CARD);
+        $refund = app(GivesMoneyBack::class)->ask(new RefundAsked(attempt: $this->rowOf($paid), amount: '10', askedAs: 'one', reason: 'Sara Example called from 0100 000 0000'));
+
+        $this->assertSame('Sara Example called from 0100 000 0000', $refund->refresh()->reason);
+        $this->assertSame(['apiOperation' => 'REFUND', 'transaction' => ['amount' => 10]], end($this->provider->asked)['body']);
+    }
+
     public function test_the_same_refund_pressed_ten_times_is_sent_once(): void
     {
         $paid = $this->paidBy(PaymentMethodKind::CARD);
