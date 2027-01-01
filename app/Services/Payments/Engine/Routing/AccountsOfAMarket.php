@@ -4,6 +4,7 @@ namespace App\Services\Payments\Engine\Routing;
 
 use App\Models\PaymentAccountAssignment;
 use App\Models\PaymentGatewayAccount;
+use App\Services\Payments\Engine\Abilities\GatewayAbilities;
 use App\Services\Payments\Engine\Data\PaymentContext;
 use App\Services\Payments\Engine\EngineTables;
 use App\Services\Payments\Engine\Sellers\CollectionMandates;
@@ -12,11 +13,11 @@ use DateTimeInterface;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Collection;
 
-/** Reads everything that says who may collect in a market, in three queries however many gateways, accounts and rows there are. */
+/** Reads everything that says who may collect in a market, in three queries, and a fourth where a contract is written down, however many gateways, accounts and rows there are. */
 #[Singleton]
 final class AccountsOfAMarket
 {
-    public function __construct(private readonly EngineTables $tables, private readonly CollectionMandates $mandates)
+    public function __construct(private readonly EngineTables $tables, private readonly CollectionMandates $mandates, private readonly GatewayAbilities $abilities)
     {
     }
 
@@ -58,8 +59,14 @@ final class AccountsOfAMarket
         })->groupBy('gateway');
     }
 
+    /** @param list<string> $gateways */
+    public function known(PaymentContext $context, array $gateways, DateTimeInterface $at): WhatIsKnown
+    {
+        return new WhatIsKnown(mandated: $this->mandated(context: $context, at: $at), ask: fn (): array => $this->abilities->inForce(gateways: $gateways), at: $at);
+    }
+
     /** @return list<int> accounts of another company that may collect for the one that sells */
-    public function mandated(PaymentContext $context, DateTimeInterface $at): array
+    private function mandated(PaymentContext $context, DateTimeInterface $at): array
     {
         return $context->company === null || $context->company === PaymentContext::THE_SHOP_ITSELF
             ? []

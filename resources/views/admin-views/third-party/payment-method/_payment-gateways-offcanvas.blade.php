@@ -6,7 +6,7 @@
     $credentials = app(MaskedCredentials::class);
     $mode = $gateway->mode ?: ($gateway->live_values['mode'] ?? 'test');
     $keys = $credentials->fields(set: $gateway->live_values);
-    $skip = ['gateway', 'mode', 'status', 'supported_country', $key === 'paystack' ? 'callback_url' : 'terminal_currency', ...($key === 'paymera' ? ['secret_key', 'whole_amounts_only'] : [])];
+    $skip = ['gateway', 'mode', 'status', 'supported_country', $key === 'paystack' ? 'callback_url' : 'terminal_currency', ...match ($key) { 'paymera' => ['secret_key', 'whole_amounts_only'], 'paymob_accept' => ['api_key'], default => [] }];
     $asksForKeys = array_diff(array_keys($keys), $skip) !== [];
 @endphp
 <form action="{{ route('admin.third-party.payment-method.addon-payment-set') }}" method="POST"
@@ -102,6 +102,16 @@
                     </x-k.line>
                 @endif
 
+                @if($gateway->key_name === 'paymob_accept')
+                    <x-k.line :label="translate('paymob_api_key')" for="gateway-key-paymob_accept-api_key" kind="whole"
+                              :hint="translate('paymob_is_asked_about_a_payment_with_this_key_the_saved_one_is_never_shown_and_an_empty_field_leaves_it_as_it_is') . '.'">
+                        <input type="password" class="form-control" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="2048" name="api_key" id="gateway-key-paymob_accept-api_key"
+                               placeholder="{{ !empty($gateway->live_values['api_key']) ? translate('unchanged') : '' }}">
+                        @if(!empty($gateway->live_values['api_key']))
+                            <label for="gateway-key-paymob_accept-forget"><input type="checkbox" name="forget_api_key" id="gateway-key-paymob_accept-forget" value="1"> {{ translate('take_the_saved_key_away') }}</label>
+                        @endif
+                    </x-k.line>
+                @endif
                 @if($gateway->key_name === 'paymera')
                     <x-k.line :label="translate('secret_key')" for="gateway-key-paymera-secret_key" kind="whole"
                               :hint="translate('only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is') . '.'">

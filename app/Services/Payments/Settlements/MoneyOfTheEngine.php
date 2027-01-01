@@ -50,7 +50,7 @@ final class MoneyOfTheEngine
         return $written;
     }
 
-    /** Only what the provider says it gave back: money somebody gave back by hand is in no statement of it. */
+    /** Only what went through the provider. Of money given back by hand nobody knows whether it was on the provider's own site; if it was, the line of the statement says so and waits for a person. */
     private function givenBack(): int
     {
         $written = 0;

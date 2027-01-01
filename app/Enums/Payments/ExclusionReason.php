@@ -17,6 +17,15 @@ enum ExclusionReason: string
     case NO_SELLING_COMPANY = 'no_selling_company';
     case ENVIRONMENT = 'environment';
     case CURRENCY = 'currency';
+    case CONTRACT_NOT_IN_FORCE = 'contract_not_in_force';
+    case MARKET_NOT_IN_CONTRACT = 'market_not_in_contract';
+    case CURRENCY_NOT_IN_CONTRACT = 'currency_not_in_contract';
+    case ORDER_COUNTRY = 'order_country';
+    case PRODUCT = 'product';
+    case GOODS = 'goods';
+    case SITE = 'site';
+    case NOT_PROVED = 'not_proved';
+    case CONNECTOR_TOO_OLD = 'connector_too_old';
     case AMOUNT_BELOW = 'amount_below';
     case AMOUNT_ABOVE = 'amount_above';
     case AMOUNT_NOT_EXACT = 'amount_not_exact';
