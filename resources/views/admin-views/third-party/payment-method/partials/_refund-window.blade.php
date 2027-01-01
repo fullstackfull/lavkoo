@@ -39,6 +39,7 @@
             <x-k.field :label="translate('reason_shown_on_the_refund')" :for="'refund-comment-' . $attempt->id">
                 <input type="text" name="comment" id="refund-comment-{{ $attempt->id }}" class="form-control" dir="auto" maxlength="200">
             </x-k.field>
+            @include('admin-views.order._not-handed-over', ['paymentId' => $attempt->payment_request_id, 'currency' => $currency, 'id' => 'refund-' . $attempt->id])
             <x-k.step-up :id="'refund-' . $attempt->id" class="k-giveback__sure" />
             <x-k.second-approver :id="'refund-' . $attempt->id" :asks="$asksASecondPerson[$attempt->id]" />
             <div class="k-taken__answer">

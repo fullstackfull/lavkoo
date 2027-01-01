@@ -8,6 +8,7 @@ use App\Models\PaymentRequest;
 use App\Services\MyFatoorah\PaymentInitiationService;
 use App\Services\MyFatoorah\PaymentSettlementService;
 use App\Services\MyFatoorah\PaymentVerificationService;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -19,6 +20,21 @@ use Illuminate\Support\Facades\Http;
  */
 final class MyFatoorahOperations
 {
+    /**
+     * An employee presses a button of the panel, through its route, and MyFatoorah takes every refund it is asked for.
+     *
+     * @param array{config: array<string, mixed>, admin: int, uri: string, data: array<string, mixed>} $args
+     * @return array{status: int}
+     */
+    public static function press(array $args, int $index): array
+    {
+        config($args['config']);
+        Event::fake();
+        Http::fake(['*/v3/refunds' => Http::response(['IsSuccess' => true, 'Data' => ['Refund' => ['Id' => 'RF-' . $index, 'Status' => 'Pending']]], 201)]);
+
+        return ['status' => ApprovalOperations::sendAForm(args: $args, index: $index)['status']];
+    }
+
     /**
      * Verify and settle one attempt, as a webhook delivery or a returning customer would.
      *

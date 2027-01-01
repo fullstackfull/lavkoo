@@ -14,6 +14,10 @@ use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Payments\Doors\RefundsAtTheDesk;
 use App\Services\Refund\CancellationRefund;
 use App\Services\Refund\GivenBack;
+use App\Services\Refund\MaySendBack;
+use App\Services\Refund\MoneyGivenAnotherWay;
+use App\Services\Refund\NotHandedOver;
+use App\Services\Refund\RecordedAnotherWay;
 use App\Services\Staff\AdminStepUp;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCountry;
@@ -186,7 +190,8 @@ final class RefundApproval
         return $this->approver->mayAskFor(action: GuardedAction::Refund, currency: $this->currencyOf(attempt: $attempt));
     }
 
-    public function whyAGatewayRefundWaits(Request $request, MyFatoorahPaymentAttempt $attempt, float $amount, ?int $orderId): ?string
+    /** Where records of money given another way are corrected with it, a second person is needed whatever the amount is ({@see MoneyGivenAnotherWay}). */
+    public function whyAGatewayRefundWaits(Request $request, MyFatoorahPaymentAttempt $attempt, float $amount, ?int $orderId, ?MaySendBack $judged = null): ?string
     {
         $currency = $this->currencyOf(attempt: $attempt);
 
@@ -197,15 +202,17 @@ final class RefundApproval
         $earlier = (float) MyFatoorahRefund::query()->where('payment_attempt_id', $attempt->getKey())
             ->whereIn('status', MyFatoorahRefund::COUNTS_AGAINST_PAID)->sum('amount');
 
-        if (!$this->needsASecondPerson(amount: $amount, earlier: $earlier, currency: $currency)) {
+        $corrects = self::whatItCorrects($judged);
+
+        if ($corrects === [] && !$this->needsASecondPerson(amount: $amount, earlier: $earlier, currency: $currency)) {
             return null;
         }
 
         return $this->ask(
             door: self::GATEWAY_REFUND,
             money: ['amount' => $amount, 'currency' => $currency],
-            content: ['comment' => $request['comment']],
-            reason: $this->reasonIn(request: $request) ?: SecondApprover::reasonIn($request['comment']),
+            content: ['comment' => $request['comment']] + $corrects,
+            reason: $this->reasonIn(request: $request) ?: SecondApprover::reasonIn($request['comment']) ?: SecondApprover::reasonIn($judged?->said?->reason),
             subject: ['type' => MyFatoorahPaymentAttempt::class, 'id' => (int) $attempt->getKey()],
             country: $orderId === null ? null : $this->marketOf(order: Order::query()->withoutGlobalScopes()->find($orderId)),
         );
@@ -221,7 +228,7 @@ final class RefundApproval
      * The amount as the person typed it. Asked only about one the provider would be sent ({@see BnplOrderDesk::wouldAskForTheRefund()}): a figure nobody
      * can send is refused by its own door, and one that was sent already is told so.
      */
-    public function whyAPayLaterRefundWaits(Request $request, BnplPaymentAttempt $promise, string $amount, ?Order $order = null): ?string
+    public function whyAPayLaterRefundWaits(Request $request, BnplPaymentAttempt $promise, string $amount, ?Order $order = null, ?MaySendBack $judged = null): ?string
     {
         $currency = self::currencyOfThePromise($promise);
 
@@ -231,19 +238,33 @@ final class RefundApproval
 
         $earlier = (float) $promise->refunded_amount + (float) $promise->heldTotalOf(Operation::Refund);
 
-        if (!$this->needsASecondPerson(amount: (float) $amount, earlier: $earlier, currency: $currency)) {
+        $corrects = self::whatItCorrects($judged);
+
+        if ($corrects === [] && !$this->needsASecondPerson(amount: (float) $amount, earlier: $earlier, currency: $currency)) {
             return null;
         }
 
         return $this->ask(
             door: self::PAY_LATER_REFUND,
             money: ['amount' => (float) $amount, 'currency' => $currency],
-            content: ['reason' => $request['reason']],
-            reason: $this->reasonIn(request: $request) ?: SecondApprover::reasonIn($request['reason']),
+            content: ['reason' => $request['reason']] + $corrects,
+            reason: $this->reasonIn(request: $request) ?: SecondApprover::reasonIn($request['reason']) ?: SecondApprover::reasonIn($judged?->said?->reason),
             subject: ['type' => BnplPaymentAttempt::class, 'id' => (int) $promise->getKey()],
             country: $order === null ? StorefrontCountry::of((string) $promise->storefront_country) : $this->marketOf(order: $order),
             order: $order,
         );
+    }
+
+    /** @return array<string, string> what the second person reads and agrees to, or nothing where no record is corrected */
+    private static function whatItCorrects(?MaySendBack $judged): array
+    {
+        return $judged === null || $judged->corrected === [] ? [] : [
+            NotHandedOver::RECORDS_FIELD => implode(', ', array_map(
+                static fn (RecordedAnotherWay $record): string => $record->name . ': ' . $record->way . ' ' . $record->stored->toFloat(),
+                $judged->corrected,
+            )),
+            NotHandedOver::REASON_FIELD => $judged->said->reason,
+        ];
     }
 
     private static function currencyOfThePromise(BnplPaymentAttempt $promise): string

@@ -23,7 +23,7 @@ final class HistoryOfAnAccount
     private const FACTS = [
         'name' => 'name_of_the_account', 'storefront_country' => 'shop_of_the_account', 'legal_entity_id' => 'company_of_ours_in_the_contract', 'merchant_number' => 'number_of_ours_at_the_company',
         'contract_number' => 'contract_number', 'contract_version' => 'version_of_the_contract', 'contract_from' => 'from_day', 'contract_until' => 'until_day', 'plan' => 'plan_of_the_account',
-        'catalogue_currency' => 'catalogue_currency', 'parcel_currency' => 'parcel_currency', 'cash_currency' => 'cash_currency', 'settlement_currency' => 'settlement_currency', 'enabled' => 'whether_the_account_is_on',
+        'catalogue_currency' => 'catalogue_currency', 'parcel_currency' => 'parcel_currency', 'cash_currency' => 'cash_currency', 'settlement_currency' => 'settlement_currency', 'enabled' => 'whether_the_account_is_on', 'settings' => 'what_it_needs_from_us',
     ];
 
     /** @return list<array{what: string, more: string, who: string, when: string}> the newest first */

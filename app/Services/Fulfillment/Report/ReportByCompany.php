@@ -18,6 +18,7 @@ use App\Services\Shipping\ShippingEligibility;
 use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCountry;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -32,23 +33,25 @@ class ReportByCompany
 {
     private const AT_ONCE = 400;
 
-    public function __construct(private readonly CashOfParcels $cash, private readonly OrderStorefrontSnapshot $markets)
+    public function __construct(private readonly CashOfParcels $cash, private readonly OrderStorefrontSnapshot $markets, private readonly StorageOfAnAccount $storage)
     {
     }
 
     /** @return Collection<int, RowOfACompany> by company and account; a company that had no parcel has no row */
     public function of(string $market, KindOfService $kind, CarbonInterface $from, CarbonInterface $until, ?string $provider = null, ?string $accountKey = null): Collection
     {
-        $rows = [];
+        $rows = $storage = [];
         ProviderFulfillment::query()->whereBetween('submitted_at', [$from, $until])->whereIn('order_id', $this->ordersOf($market))
             ->when($provider !== null, static fn ($query) => $query->where('provider', $provider))
-            ->chunkById(self::AT_ONCE, function (Collection $parcels) use (&$rows, $market, $kind, $accountKey): void {
+            ->chunkById(self::AT_ONCE, function (Collection $parcels) use (&$rows, &$storage, $market, $kind, $accountKey): void {
                 $own = $this->has('carrier_parcels') ? CarrierParcel::query()->whereIn('provider_fulfillment_id', $parcels->pluck('id'))->get()->keyBy('provider_fulfillment_id') : collect();
                 $parcels = $parcels->filter(static fn (ProviderFulfillment $parcel): bool => $accountKey === null || CarrierDesks::accountKeyOf($parcel) === $accountKey);
-                $this->count($rows, $this->ofKind($parcels, $kind, $market), $own);
+                $ofKind = $this->ofKind($parcels, $kind, $market);
+                $this->count($rows, $ofKind, $own);
+                $this->shareTheStorage($rows, $storage, $ofKind);
             });
         foreach ($rows as $row) {
-            $this->addFeesWithoutAParcel($row, $from, $until);
+            $this->addFeesWithoutAParcel($row, $storage, $from, $until);
         }
         ksort($rows);
 
@@ -111,15 +114,48 @@ class ReportByCompany
         }
     }
 
-    private function addFeesWithoutAParcel(RowOfACompany $row, CarbonInterface $from, CarbonInterface $until): void
+    /**
+     * Each parcel bears its part of the storage of the month it went out in, where the owner decided that parcels do.
+     *
+     * @param array<string, RowOfACompany> $rows
+     * @param array<string, StorageOfAMonth> $storage by account and month
+     */
+    private function shareTheStorage(array $rows, array &$storage, Collection $parcels): void
+    {
+        foreach ($parcels as $parcel) {
+            $account = CarrierDesks::accountKeyOf($parcel);
+            $month = $this->storageOf($storage, $parcel->provider, $account, $parcel->submitted_at);
+            foreach ($month->ofParcels as $currency => $shares) {
+                isset($shares[$parcel->id]) && $rows[$parcel->provider . '|' . $account]->bears((int) $parcel->order_id, $shares[$parcel->id], $currency, isEstimate: !$month->isOver);
+            }
+        }
+    }
+
+    /** @param array<string, StorageOfAMonth> $storage */
+    private function storageOf(array &$storage, string $provider, string $account, CarbonInterface $day): StorageOfAMonth
+    {
+        return $storage[implode('|', [$provider, $account, $day->format('Y-m')])] ??= $this->storage->in($provider, $account, $day);
+    }
+
+    /** @param array<string, StorageOfAMonth> $storage */
+    private function addFeesWithoutAParcel(RowOfACompany $row, array $storage, CarbonInterface $from, CarbonInterface $until): void
     {
         if (!$this->has('carrier_money_lines')) {
             return;
         }
         $fees = CarrierMoneyLine::query()->ofAccount($row->provider, $row->accountKey)->whereNull('provider_fulfillment_id')->where('kind', CarrierMoneyLine::CHARGE)
+            ->where(static fn ($any) => $any->whereNull('component')->orWhereNotIn('component', StorageOfAnAccount::components()))
             ->whereIn('told_by', [CarrierMoneyLine::WALLET, CarrierMoneyLine::STATEMENT])->whereNotNull('currency')->whereBetween('happened_at', [$from, $until])->get();
         foreach ($fees as $fee) {
             RowOfACompany::add($row->withoutAParcel, $fee->currency, Money::of($fee->amount));
+        }
+        for ($month = CarbonImmutable::instance($from)->startOfMonth(); $month->lte($until); $month = $month->addMonth()) {
+            if ($this->storageOf($storage, $row->provider, $row->accountKey, $month)->ofParcels !== []) {
+                continue;
+            }
+            foreach ($this->storage->billed($row->provider, $row->accountKey, $month->max($from), $month->endOfMonth()->min($until)) as $currency => $sum) {
+                RowOfACompany::add($row->withoutAParcel, $currency, $sum);
+            }
         }
     }
 

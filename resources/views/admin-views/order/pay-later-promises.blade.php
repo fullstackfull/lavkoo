@@ -87,6 +87,7 @@
                                                     <label for="k-why-{{ $promise->id }}">{{ translate('Refund_reason') }}</label>
                                                     <input class="form-control" id="k-why-{{ $promise->id }}" name="reason" maxlength="255">
                                                 </div>
+                                                @include('admin-views.order._not-handed-over', ['paymentId' => $promise->payment_request_id, 'currency' => $promiseCurrency, 'id' => 'promise-refund-' . $promise->id])
                                                 <x-k.step-up :id="'promise-refund-' . $promise->id" :asks="app(\App\Services\Approvals\RefundApproval::class)->aPayLaterRefundMayWait($promise)" />
                                                 <button class="k-btn k-btn--secondary" type="submit">{{ translate('refund') }}</button>
                                             </form>

@@ -35,6 +35,9 @@ final class MoneyOwedAfterACancellation
     /** It turned out that the customer is owed nothing: the payment never came, or it went back before this list was kept. */
     public const NOTHING_IS_OWED = 'nothing_is_owed';
 
+    /** A person wrote that it went back by hand and nobody had handed it over ({@see MoneyGivenAnotherWay}): the order waits again with what is left. */
+    public const NOT_HANDED_OVER = 'not_handed_over';
+
     public const WAYS = [self::INTO_THE_WALLET, self::THE_WAY_IT_WAS_PAID, self::BY_BANK_TRANSFER, self::IN_CASH, self::NOTHING_IS_OWED];
 
     public const GIVEN_BY_HAND = [self::THE_WAY_IT_WAS_PAID, self::BY_BANK_TRANSFER, self::IN_CASH];
@@ -69,10 +72,12 @@ final class MoneyOwedAfterACancellation
         return Schema::hasTable(self::TABLE) ? $this->orders()->count() : 0;
     }
 
-    /** What the customer of a cancelled order has still not got back. */
+    /** What the customer of a cancelled order has still not got back, whatever door it went back through. */
     public function owedOn(Order $order): float
     {
-        return max(0.0, round(WhatAnOrderStillHolds::of($order)->inAll - (float) (new WhatACancellationGaveBack())->forOrder($order), 6));
+        $left = WhatAnOrderStillHolds::of($order)->inAll - (float) (new WhatACancellationGaveBack())->forOrder($order);
+
+        return max(0.0, round($left - $this->throughTheEngine->sentBeside(what: GivenBack::onCancellation($order->id), order: $order), 6));
     }
 
     /**
@@ -91,14 +96,26 @@ final class MoneyOwedAfterACancellation
                 return false;
             }
 
-            $amount = $way === self::NOTHING_IS_OWED ? 0.0 : $this->owedOn($held);
-            if ($this->throughTheEngine->isMoreThanIsLeft(what: GivenBack::onCancellation($held->id), order: $held, stored: $amount, isWrittenDown: false)) {
+            $owed = $this->owedOn($held);
+            // What a gateway was told to send from its own page was still held until now.
+            $sent = $this->throughTheEngine->sentBeside(what: GivenBack::onCancellation($held->id), order: $held);
+            $amount = match (true) {
+                $way === self::NOTHING_IS_OWED => 0.0,
+                // Of a gateway that is not asked from here the record says all that went back through it.
+                $way === self::THE_WAY_IT_WAS_PAID && !$this->throughTheEngine->wasPaidHere(order: $held) => $owed + $sent,
+                default => $owed,
+            };
+            if ($way !== self::NOTHING_IS_OWED && $amount <= 0.0) {
                 return false;
             }
-            CancellationReturn::query()->create(['order_id' => $held->id, 'way' => $way, 'amount' => $amount, 'note' => $note, 'admin_id' => $by]);
+            if ($this->throughTheEngine->isMoreThanIsLeft(what: GivenBack::onCancellation($held->id), order: $held, stored: $way === self::NOTHING_IS_OWED ? 0.0 : $owed, isWrittenDown: false)) {
+                return false;
+            }
+            CancellationReturn::query()->updateOrCreate(['order_id' => $held->id], ['way' => $way, 'amount' => $amount, 'note' => $note, 'admin_id' => $by]);
 
-            if ($amount > 0) {
-                $this->moneyHeld->take(order: $held, amount: $amount);
+            $gone = $way === self::NOTHING_IS_OWED ? $sent : $owed + $sent;
+            if ($gone > 0) {
+                $this->moneyHeld->take(order: $held, amount: $gone);
                 $this->creditNotes->afterMoneyWasGivenBack($held->id);
             }
 
@@ -120,7 +137,10 @@ final class MoneyOwedAfterACancellation
             return;
         }
 
-        CancellationReturn::query()->firstOrCreate(['order_id' => $order->id], ['way' => self::INTO_THE_WALLET, 'amount' => $stored]);
+        $return = CancellationReturn::query()->firstOrNew(['order_id' => $order->id]);
+        if (!$return->exists || $return->way === self::NOT_HANDED_OVER) {
+            $return->fill(['way' => self::INTO_THE_WALLET, 'amount' => $stored])->save();
+        }
     }
 
     /** @return Builder<Order> */
@@ -132,6 +152,6 @@ final class MoneyOwedAfterACancellation
             ->where(['order_status' => 'canceled', 'payment_status' => 'paid'])
             ->whereNot(static fn (Builder $till): Builder => $till->where('order_type', 'POS')->whereIn('payment_method', ['wallet', 'pay_by_wallet']))
             ->where('order_amount', '>', $refundedByTheDesk)
-            ->whereNotIn('orders.id', CancellationReturn::query()->select('order_id'));
+            ->whereNotIn('orders.id', CancellationReturn::query()->where('way', '!=', self::NOT_HANDED_OVER)->select('order_id'));
     }
 }

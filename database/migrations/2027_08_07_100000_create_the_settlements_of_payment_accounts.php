@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Database\FinishedTable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,7 @@ return new class extends Migration {
 
     public function up(): void
     {
-        if (!Schema::hasTable('payment_settlement_profiles')) {
+        if (!FinishedTable::stands('payment_settlement_profiles', lastKey: 'psp_source')) {
             Schema::create('payment_settlement_profiles', static function (Blueprint $table): void {
                 $table->id();
                 $table->unsignedBigInteger('merchant_account_id');
@@ -67,7 +68,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('payment_settlement_tariffs')) {
+        if (!FinishedTable::stands('payment_settlement_tariffs', lastKey: 'pst_profile')) {
             Schema::create('payment_settlement_tariffs', static function (Blueprint $table): void {
                 $table->id();
                 $table->unsignedBigInteger('profile_id')->index('pst_profile');
@@ -87,7 +88,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('payment_settlement_items')) {
+        if (!FinishedTable::stands('payment_settlement_items', lastKey: 'psi_profile')) {
             Schema::create('payment_settlement_items', static function (Blueprint $table): void {
                 $table->id();
                 $table->string('kind', 16);
@@ -133,7 +134,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('payment_settlement_ties')) {
+        if (!FinishedTable::stands('payment_settlement_ties', lastKey: 'pstie_statement')) {
             Schema::create('payment_settlement_ties', static function (Blueprint $table): void {
                 $table->id();
                 $table->unsignedBigInteger('item_id')->index('pstie_item');
@@ -156,7 +157,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('payment_settlement_shares')) {
+        if (!FinishedTable::stands('payment_settlement_shares', lastKey: 'pss_transfer')) {
             Schema::create('payment_settlement_shares', static function (Blueprint $table): void {
                 $table->id();
                 $table->unsignedBigInteger('item_id');
@@ -176,7 +177,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('payment_settlement_differences')) {
+        if (!FinishedTable::stands('payment_settlement_differences', lastKey: 'psd_in_force')) {
             Schema::create('payment_settlement_differences', static function (Blueprint $table): void {
                 $table->id();
                 $table->string('about', 16);

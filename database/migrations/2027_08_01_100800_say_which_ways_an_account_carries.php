@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Database\FinishedTable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +24,7 @@ return new class extends Migration {
 
     public function up(): void
     {
-        if (!Schema::hasTable(self::WAYS)) {
+        if (!FinishedTable::stands(self::WAYS, lastKey: 'paw_market')) {
             Schema::create(self::WAYS, function (Blueprint $table): void {
                 $table->id();
                 $table->unsignedBigInteger('account_id');
@@ -47,7 +48,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable(self::PLACES)) {
+        if (!FinishedTable::stands(self::PLACES, lastKey: 'pwp_market_way')) {
             Schema::create(self::PLACES, function (Blueprint $table): void {
                 $table->id();
                 // Empty for every shop.

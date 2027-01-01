@@ -128,9 +128,18 @@ final class WhatAnOrderGaveBack
      */
     public static function sentThroughAGateway(array $paymentIds): Collection
     {
-        return $paymentIds === [] ? collect() : self::sentThroughMyFatoorah($paymentIds)
-            ->concat(self::sentForAPromiseToPayLater($paymentIds))
-            ->concat(self::sentOutOfAnAttempt($paymentIds));
+        return $paymentIds === [] ? collect() : self::sentByAGatewayOfItsOwn($paymentIds)->concat(self::sentOutOfAnAttempt($paymentIds));
+    }
+
+    /**
+     * The part of {@see sentThroughAGateway()} that did not go through the payments engine: a person sends it on the gateway's own page of the panel.
+     *
+     * @param list<string> $paymentIds
+     * @param bool $withPromises whether the promises to pay later are read as well
+     */
+    public static function sentByAGatewayOfItsOwn(array $paymentIds, bool $withPromises = true): Collection
+    {
+        return $paymentIds === [] ? collect() : self::sentThroughMyFatoorah($paymentIds)->concat($withPromises ? self::sentForAPromiseToPayLater($paymentIds) : []);
     }
 
     /** @param list<string> $paymentIds */

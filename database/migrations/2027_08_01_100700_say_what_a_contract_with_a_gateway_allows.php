@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Database\FinishedTable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ return new class extends Migration {
             Schema::table('payment_attempts', self::adding($added));
         }
 
-        if (!Schema::hasTable(self::ABILITIES)) {
+        if (!FinishedTable::stands(self::ABILITIES, lastKey: 'pga_gateway_country_region_version')) {
             Schema::create(self::ABILITIES, function (Blueprint $table): void {
                 $table->id();
                 $this->code($table->string('gateway', 64));

@@ -24,6 +24,7 @@ use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CourierController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\FilesByHandController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\NeedsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
 use App\Http\Controllers\Admin\Fulfillment\CarrierStatementsController;
 use App\Http\Controllers\Admin\Fulfillment\ParcelStepsController;
@@ -267,6 +268,11 @@ final class StaffIntegrationRoutes
             'courier' => ['shipping_account'],
             'lookForTheCourier' => ['shipping_account'],
             'callOff' => ['shipping_account'],
+        ],
+        NeedsController::class => [
+            'show' => ['shipping_account'],
+            'terms' => ['shipping_account'],
+            'place' => ['shipping_account'],
         ],
         CourierController::class => [
             'show' => ['shipping_account'],

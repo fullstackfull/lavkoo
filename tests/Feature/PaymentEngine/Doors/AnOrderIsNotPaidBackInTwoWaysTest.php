@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\PaymentEngine\Doors;
 
+use App\Enums\Payments\RefundState;
 use App\Models\CancellationReturn;
 use App\Models\Order;
 use App\Models\PaymentAttemptRefund;
@@ -80,7 +81,41 @@ class AnOrderIsNotPaidBackInTwoWaysTest extends TestCase
             ->assertJsonPath('error', translate('this_is_more_than_what_is_left_to_give_back'));
         $this->theCancelledOrderIsPaidBack($way);
 
-        self::assertSame(['approved', 0, 0], [$this->statusOf(), CancellationReturn::query()->count(), DB::table('wallet_transactions')->count()]);
+        // By hand the list gives the 40 that are left. The wallet takes a whole order or nothing.
+        $byHand = $way === MoneyOwedAfterACancellation::INTO_THE_WALLET ? [] : [40.0];
+        self::assertSame(['approved', $byHand, 0], [$this->statusOf(), CancellationReturn::query()->pluck('amount')->all(), DB::table('wallet_transactions')->count()]);
+    }
+
+    public function test_the_list_shows_what_is_left_and_an_order_that_is_closed_leaves_it(): void
+    {
+        $this->thePageOfThePaymentGivesBack('60');
+        DB::table('orders')->where('id', RefundFlows::ORDER_ID)->update(['order_status' => 'canceled', 'payment_status' => 'paid']);
+        $list = app(MoneyOwedAfterACancellation::class);
+        self::assertSame([40.0], $list->waiting(perPage: 10)->pluck('still_owed')->all());
+
+        $this->theCancelledOrderIsPaidBack(MoneyOwedAfterACancellation::THE_WAY_IT_WAS_PAID);
+
+        self::assertSame([0, 40.0], [$list->count(), CancellationReturn::query()->sole()->amount]);
+        self::assertSame(100.0, (float) PaymentAttemptRefund::query()->where('state', RefundState::GIVEN_BACK)->sum('amount'));
+    }
+
+    public function test_an_order_closed_as_nothing_owed_leaves_the_list(): void
+    {
+        $this->thePageOfThePaymentGivesBack('100');
+        $this->theCancelledOrderIsPaidBack(MoneyOwedAfterACancellation::NOTHING_IS_OWED);
+
+        self::assertSame([0, 0.0], [app(MoneyOwedAfterACancellation::class)->count(), CancellationReturn::query()->sole()->amount]);
+    }
+
+    public function test_money_held_until_delivery_is_let_go_with_what_the_gateway_sent(): void
+    {
+        DB::table('order_transactions')->insert(['order_id' => RefundFlows::ORDER_ID, 'status' => 'hold', 'created_at' => now(), 'updated_at' => now()]);
+        $held = (float) DB::table('admin_wallets')->where('admin_id', 1)->value('pending_amount');
+        $this->thePageOfThePaymentGivesBack('60');
+
+        $this->theCancelledOrderIsPaidBack(MoneyOwedAfterACancellation::IN_CASH);
+
+        self::assertSame($held - 100, (float) DB::table('admin_wallets')->where('admin_id', 1)->value('pending_amount'));
     }
 
     public function test_the_rest_may_go_into_the_wallet(): void

@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Database\FinishedTable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -13,7 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('payment_country_proposals')) {
+        if (!FinishedTable::stands('payment_country_proposals', lastKey: 'payment_country_proposals_waiting_index')) {
             Schema::create('payment_country_proposals', static function (Blueprint $table): void {
                 $table->id();
                 $table->string('gateway', 60);

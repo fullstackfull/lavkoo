@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Fulfillment\OwnerOfTheCount;
+use App\Enums\Fulfillment\WayToShareStorage;
 use Illuminate\Database\Eloquent\Model;
 
 /** What one account of a shipping company is used for beyond sending parcels. Every switch is off until a person puts it on. */
@@ -29,6 +30,7 @@ class CarrierDesk extends Model
         'has_a_warehouse_system' => 'boolean',
         'warehouse_system_asked_at' => 'datetime',
         'goods_listed_at' => 'datetime',
+        'storage_shared_by' => WayToShareStorage::class,
         'owner' => OwnerOfTheCount::class,
         'updated_by' => 'integer',
     ];

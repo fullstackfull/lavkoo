@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\OwnGoods;
 
+use App\Services\Fulfillment\Decision\Data\KeptPrice;
 use App\Services\Fulfillment\Decision\Data\WhoShips;
 use Carbon\CarbonInterface;
 use InvalidArgumentException;
@@ -38,6 +39,15 @@ final readonly class FrozenDecision
             ruleReference: $chosen->ruleId === null ? 'by_hand' : 'rule:' . $chosen->ruleId . ($answer->version === null ? '' : ':v' . $answer->version),
             reason: $chosen->ruleTitle, price: $chosen->price?->amount, priceCurrency: $chosen->price?->currency, promisedOn: $promisedOn ?? ($chosen->price?->days === null ? null : now()->addDays($chosen->price->days)),
         );
+    }
+
+    /** With what the contract of the company says it costs, which stays an estimate until the company tells its own price. */
+    public function pricedBy(KeptPrice $contract): self
+    {
+        return new self(...[
+            'price' => $contract->amount, 'priceCurrency' => $contract->currency, 'priceIsEstimate' => true,
+            'promisedOn' => $this->promisedOn ?? ($contract->days === null ? null : now()->addDays($contract->days)),
+        ] + get_object_vars($this));
     }
 
     /** @return array<string, mixed> the columns of `carrier_parcels` */

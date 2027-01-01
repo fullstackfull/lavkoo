@@ -15,16 +15,18 @@ return new class extends Migration
 
     private const HOLDS = 'checkout_holds';
 
+    private const INDEX = 'checkout_holds_attempt_idx';
+
     public function up(): void
     {
         if (Schema::hasTable(self::WAYS) && !Schema::hasColumn(self::WAYS, 'hold_hours')) {
             Schema::table(self::WAYS, static fn (Blueprint $table) => $table->unsignedSmallInteger('hold_hours')->nullable());
         }
         if (Schema::hasTable(self::HOLDS) && !Schema::hasColumn(self::HOLDS, 'attempt_id')) {
-            Schema::table(self::HOLDS, static function (Blueprint $table): void {
-                $table->string('attempt_id', 64)->nullable();
-                $table->index('attempt_id', 'checkout_holds_attempt_idx');
-            });
+            Schema::table(self::HOLDS, static fn (Blueprint $table) => $table->string('attempt_id', 64)->nullable());
+        }
+        if (Schema::hasTable(self::HOLDS) && !Schema::hasIndex(self::HOLDS, self::INDEX)) {
+            Schema::table(self::HOLDS, static fn (Blueprint $table) => $table->index('attempt_id', self::INDEX));
         }
     }
 
@@ -38,7 +40,7 @@ return new class extends Migration
         }
         if (Schema::hasTable(self::HOLDS) && Schema::hasColumn(self::HOLDS, 'attempt_id')) {
             Schema::table(self::HOLDS, static function (Blueprint $table): void {
-                $table->dropIndex('checkout_holds_attempt_idx');
+                $table->dropIndex(self::INDEX);
                 $table->dropColumn('attempt_id');
             });
         }

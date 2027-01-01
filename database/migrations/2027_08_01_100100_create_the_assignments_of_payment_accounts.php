@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Database\FinishedTable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        if (!Schema::hasTable('payment_account_assignments')) {
+        if (!FinishedTable::stands('payment_account_assignments', lastKey: 'paa_market_currency_gateway')) {
             Schema::create('payment_account_assignments', function (Blueprint $table): void {
                 $table->id();
                 $table->unsignedBigInteger('account_id');
@@ -45,7 +46,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('payment_seller_appointments')) {
+        if (!FinishedTable::stands('payment_seller_appointments', lastKey: 'psa_market_starts')) {
             Schema::create('payment_seller_appointments', function (Blueprint $table): void {
                 $table->id();
                 $table->unsignedBigInteger('company_id');
@@ -59,7 +60,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('payment_collection_mandates')) {
+        if (!FinishedTable::stands('payment_collection_mandates', lastKey: 'pcm_account_company_market')) {
             Schema::create('payment_collection_mandates', function (Blueprint $table): void {
                 $table->id();
                 $table->unsignedBigInteger('account_id');

@@ -2,6 +2,7 @@
 @php
     use App\Enums\Fulfillment\ProviderCode;
     use App\Services\Fulfillment\AccountOfThePage;
+    use App\Services\Fulfillment\Centre\NeedsOfAnAccount;
     use App\Services\Fulfillment\Centre\PageOfAnAccount;
     use App\Services\Fulfillment\Providers\Aramex\AramexAccount;
     use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
@@ -12,7 +13,7 @@
         'account' => ['the_account', PageOfAnAccount::address($standing)],
         'work' => ['what_it_does', route('admin.fulfillment-providers.who-ships.work', $at)],
         'roads' => ['where_it_ships', route('admin.fulfillment-providers.who-ships.roads', $at)],
-    ] + match (true) {
+    ] + (NeedsOfAnAccount::isAskedOf($standing->account->provider) ? ['needs' => ['what_it_needs_from_us', route('admin.fulfillment-providers.who-ships.needs', $at)]] : []) + match (true) {
         in_array($standing->account->provider, EntrustedCompanies::codes(), true) => ['kept' => ['what_it_keeps_for_us', route('admin.fulfillment-providers.who-ships.kept', $at)]],
         $standing->account->provider === MylerzAccount::CODE => ['files' => ['its_files', route('admin.fulfillment-providers.who-ships.files', $at)]],
         $standing->account->provider === AramexAccount::CODE => ['courier' => ['its_courier', route('admin.fulfillment-providers.who-ships.courier', $at)]],

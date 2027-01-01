@@ -417,7 +417,7 @@
             "select * from \"products\" where \"brand_id\" is null and \"status\" = ? and (\"status\" = ?) and (\"request_status\" = ?) and (exists (select * from \"sellers\" where \"products\".\"user_id\" = \"sellers\".\"id\" and (\"status\" = ?) and \"sellers\".\"deleted_at\" is null) or ((\"added_by\" = ? and \"status\" = ?))) and \"product_type\" in (?) and \"products\".\"storefront_country\" = ? and \"id\" = ? limit 1 [1,1,1,\"approved\",\"admin\",1,\"physical\",\"SA\",71]",
             "select * from \"translations\" where \"translations\".\"translationable_id\" in (71) and \"translations\".\"translationable_type\" = ? and \"locale\" = ? [\"App\\\\Models\\\\Product\",\"en\"]",
             "select * from \"reviews\" where \"reviews\".\"product_id\" in (71) and \"delivery_man_id\" is null and \"status\" = ? and \"status\" = ? [1,1]",
-            "select * from \"storages\" where \"storages\".\"data_type\" = ? and \"storages\".\"data_id\" = ? and \"storages\".\"data_id\" is not null and \"key\" = ? limit 1 [\"App\\\\Models\\\\User\",2,\"image\"]",
+            "select * from \"storages\" where \"storages\".\"data_type\" = ? and \"storages\".\"data_id\" = ? and \"storages\".\"data_id\" is not null [\"App\\\\User\",2]",
             "select * from \"restock_products\" where (\"product_id\" = ? and \"variant\" = ?) limit 1 [71,\"\"]",
             "insert into \"restock_products\" (\"product_id\", \"variant\", \"updated_at\", \"created_at\") values (?, ?, ?, ?) [71,\"\",\"2026-12-23 09:00:00\",\"2026-12-23 09:00:00\"]",
             "select * from \"restock_product_customers\" where (\"restock_product_id\" = ? and \"customer_id\" = ? and \"variant\" = ?) limit 1 [1,2,\"\"]",

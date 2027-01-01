@@ -12,4 +12,5 @@ use Tests\Support\Concurrency\Operations;
 require_once __DIR__ . '/../../myfatoorah_test_hooks.php';
 
 Operations::register('myfatoorah.start_payment', [MyFatoorahOperations::class, 'startPayment']);
+Operations::register('myfatoorah.press', [MyFatoorahOperations::class, 'press']);
 Operations::register('myfatoorah.settle_attempt', [MyFatoorahOperations::class, 'settleAttempt']);
