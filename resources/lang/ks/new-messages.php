@@ -29652,4 +29652,10 @@ return [
 	'write_the_hours_of_the_place_to_ask_for_the_courier' => 'لا يمكن طلب المندوب من هنا قبل كتابة ساعات المكان.',
 	'what_is_not_written_there' => 'الناقص',
 	'edit_this_place' => 'عدّل',
+	'this_money_is_in_the_wallet_of_the_customer_already_so_it_is_not_sent_again' => 'هذا المبلغ موجود في محفظة العميل، لذلك لا يُرسل مرة أخرى. اسحبه من المحفظة أولًا إن كان يجب أن يعود بطريقة أخرى.',
+	'this_money_is_written_down_as_given_back_another_way_so_say_first_what_was_not_handed_over' => 'لم يُرسل شيء. سيتجاوز المجموع ما دُفع، لأن جزءًا منه مسجل أنه أُعيد بطريقة أخرى. افتح النموذج مرة أخرى وعلّم على ما لم يُسلَّم.',
+	'tick_the_money_that_nobody_handed_over' => 'علّم على المبلغ الذي لم يُسلَّم',
+	'written_down_as_given_by_hand' => 'مسجل أنه سُلِّم يدويًا',
+	'how_you_know_that_nobody_handed_it_over' => 'كيف عرفت أنه لم يُسلَّم',
+	'your_name_and_these_words_are_kept_and_the_record_is_marked_as_not_given' => 'يُحفظ اسمك وهذا النص، ويُعلَّم السجل بأنه لم يُسلَّم',
 ];

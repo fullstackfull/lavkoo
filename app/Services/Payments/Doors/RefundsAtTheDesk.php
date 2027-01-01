@@ -5,17 +5,21 @@ namespace App\Services\Payments\Doors;
 use App\Enums\Payments\PaymentState;
 use App\Enums\Payments\RefundState;
 use App\Models\CancellationReturn;
+use App\Models\MoneyNotHandedOver;
 use App\Models\Order;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentAttemptRefund;
 use App\Models\PaymentRequest;
 use App\Models\RefundRequest;
+use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Engine\AmountNotExact;
 use App\Services\Payments\Engine\Attempts\GivesMoneyBack;
 use App\Services\Payments\Engine\Attempts\RefundAsked;
 use App\Services\Payments\Engine\EngineTables;
 use App\Services\Payments\Panel\WordsOfPaying;
 use App\Services\Refund\GivenBack;
+use App\Services\Refund\MoneyGivenAnotherWay;
+use App\Services\Refund\MoneyOwedAfterACancellation;
 use App\Services\Refund\ThePaymentsCannotGiveThisBack;
 use App\Services\Refund\WhatACancellationGaveBack;
 use App\Services\Refund\WhatAnOrderGaveBack;
@@ -54,6 +58,7 @@ final class RefundsAtTheDesk
         private readonly GivesMoneyBack $money,
         private readonly RefundPayout $payout,
         private readonly EngineTables $tables,
+        private readonly BnplMode $payLater,
         private readonly WhatACancellationGaveBack $onCancellation,
     ) {
     }
@@ -156,6 +161,9 @@ final class RefundsAtTheDesk
     public function isMoreThanIsLeft(GivenBack $what, ?Order $order, float $stored, bool $isWrittenDown): bool
     {
         $sent = $stored > 0.0 ? $this->sentAndNotWrittenDown(what: $what, order: $order) : 0.0;
+        if ($sent <= 0.0 && $stored > 0.0 && $order !== null) {
+            return $this->isMoreThanAGatewayOfItsOwnLeft(order: $order, stored: $isWrittenDown ? 0.0 : $stored);
+        }
         if ($sent <= 0.0) {
             return false;
         }
@@ -167,10 +175,66 @@ final class RefundsAtTheDesk
         if ((float) ($worth['amount'] ?? 0) <= 0.0) {
             return true;
         }
-        $returnedByHand = WhatAnOrderGaveBack::returnsGivenBack(edits: WhatAnOrderGaveBack::editsOf([$order->id]), by: [WhatAnOrderGaveBack::BY_HAND])->toFloat();
-        $holds = WhatAnOrderStillHolds::of($order)->inAll + $returnedByHand - ($isWrittenDown ? 0.0 : $stored);
+        $holds = WhatAnOrderStillHolds::of($order)->inAll + $this->decidedAndNotNamed(order: $order) - ($isWrittenDown ? 0.0 : $stored);
 
         return $sent - $holds * ((float) $worth['amount'] / $stored) > self::ROUNDING;
+    }
+
+    /**
+     * What the gateways sent, or may have sent, of this order besides this decision and no decision says yet, in the amounts the order is stored in.
+     */
+    public function sentBeside(GivenBack $what, Order $order): float
+    {
+        $sent = $this->sentAndNotWrittenDown(what: $what, order: $order) + $this->sentByAGatewayOfItsOwn(order: $order);
+
+        return $sent <= 0.0 ? 0.0 : max(0.0, $sent * $this->storedForOneOfThePayment(order: $order) - $this->decidedAndNotNamed(order: $order));
+    }
+
+    /** The gateways with a page of their own ({@see WhatAnOrderGaveBack::sentByAGatewayOfItsOwn()}). While refunds are recorded payment by payment that record judges it. */
+    private function isMoreThanAGatewayOfItsOwnLeft(Order $order, float $stored): bool
+    {
+        $sent = $this->payout->isEnabled() ? 0.0 : $this->sentByAGatewayOfItsOwn(order: $order);
+
+        return $sent > 0.0 && $sent * $this->storedForOneOfThePayment(order: $order) + $stored - WhatAnOrderStillHolds::of($order)->inAll - $this->decidedAndNotNamed(order: $order) > self::ROUNDING;
+    }
+
+    private function sentByAGatewayOfItsOwn(Order $order): float
+    {
+        if (blank($order->transaction_ref) || !($this->tables->has('myfatoorah_refunds') || ($this->payLater->isOn() && $this->tables->has('bnpl_attempt_operations')))) {
+            return 0.0;
+        }
+        $paidWith = PaymentRequest::query()->where(['transaction_id' => $order->transaction_ref, 'is_paid' => 1])->pluck('id')->all();
+        // Switched off, paying later does not exist and none of its tables is read.
+        $sent = WhatAnOrderGaveBack::sentByAGatewayOfItsOwn($paidWith, withPromises: $this->payLater->isOn())->filter(static fn (object $refund): bool => $refund->order_id === null || (int) $refund->order_id === (int) $order->id);
+        $written = $sent->isEmpty() ? collect() : RefundRequest::query()->withoutGlobalScopes()->whereIn('id', $sent->pluck('refund_request_id')->filter())->where('status', 'refunded')->pluck('id');
+
+        return (float) $sent->whereNotIn('refund_request_id', $written->all())->sum('amount');
+    }
+
+    /** Nothing where it cannot be told. */
+    private function storedForOneOfThePayment(Order $order): float
+    {
+        $paid = (float) PaymentRequest::query()->where(['transaction_id' => $order->transaction_ref, 'is_paid' => 1])->value('payment_amount');
+        $charged = DB::table('orders')->where('transaction_ref', $order->transaction_ref)->get()->sum(static fn (object $one): float => WhatAnOrderStillHolds::chargedFor((array) $one)->toFloat());
+
+        return blank($order->transaction_ref) || $paid <= 0.0 ? 0.0 : $charged / $paid;
+    }
+
+    /**
+     * What is out of the order already and may be the very money a gateway sent without naming it: what an edit gave back by hand, whose screens have no other
+     * word for the gateway, and what the desk gave back in cash until a person said that nobody had handed it over ({@see MoneyGivenAnotherWay}).
+     */
+    private function decidedAndNotNamed(Order $order): float
+    {
+        $byHand = WhatAnOrderGaveBack::returnsGivenBack(edits: WhatAnOrderGaveBack::editsOf([$order->id]), by: [WhatAnOrderGaveBack::BY_HAND])->toFloat();
+        if (!$this->tables->has('money_not_handed_over')) {
+            return $byHand;
+        }
+        $corrected = MoneyNotHandedOver::query()->where(['order_id' => $order->id, 'source_type' => GivenBack::BY_THE_DESK])->get(['source_id', 'amount']);
+        $paidWith = $corrected->isEmpty() ? [] : PaymentRequest::query()->where(['transaction_id' => $order->transaction_ref, 'is_paid' => 1])->pluck('id')->all();
+        $named = WhatAnOrderGaveBack::sentThroughAGateway($paidWith)->pluck('refund_request_id')->filter()->all();
+
+        return $byHand + (float) $corrected->whereNotIn('source_id', $named)->sum('amount');
     }
 
     /** In the currency of the payment. What waits for a person to send it counts as sent. */
@@ -233,7 +297,7 @@ final class RefundsAtTheDesk
         $isDue = $what->type === GivenBack::BY_THE_DESK
             ? RefundRequest::query()->withoutGlobalScopes()->whereKey($what->id)->lockForUpdate()->first(['id', 'status'])?->status !== 'refunded'
                 && $this->onCancellation->forTheOrderHeld(orderId: $order->id) === null
-            : DB::table('orders')->where('id', $what->id)->lockForUpdate()->value('id') !== null && CancellationReturn::query()->where('order_id', $what->id)->doesntExist();
+            : DB::table('orders')->where('id', $what->id)->lockForUpdate()->value('id') !== null && CancellationReturn::query()->where('order_id', $what->id)->where('way', '!=', MoneyOwedAfterACancellation::NOT_HANDED_OVER)->doesntExist();
         if (!$isDue) {
             throw new DomainException('this_money_was_given_back_already');
         }

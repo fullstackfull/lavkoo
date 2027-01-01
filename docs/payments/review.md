@@ -25,9 +25,24 @@ never written here: it goes to the coordinating session by message. Nothing here
 | Money that did not fit its payment stood aside for good: it could be neither confirmed nor let go, and it kept its order from being paid. Paymera and MTN Cash name no currency, so every payment of theirs came to that | `DecidesMoneyPutAside`, a page of its own, two people, and a choice on the contract whether its one currency is meant | `TwoPeopleDecideAboutMoneyPutAsideTest`, `MoneyPutAsideIsDecidedOnItsPageTest`, `TwoAtOnceTest::test_money_put_aside_that_several_people_agree_to_at_one_moment_is_carried_out_once` (MariaDB) |
 | A Paymera terminal whose currency or unit is not recorded was offered, and refused only when the customer had chosen it | `MerchantAccounts::whyNothingIsSent` | `TheLocalGatewaysRunThroughTheEngineTest::test_a_paymera_terminal_of_another_currency_is_never_asked` |
 | A declined or expired payment of FastPay stayed unknown and kept its order waiting | `FastPayConnector` | `APaymentOnThePageOfFastPayTest` |
+| Money an order has on record as given back in cash, by hand or in the wallet could be sent through the gateway as well, from the page of MyFatoorah and the two pages of orders paid later | `MoneyGivenAnotherWay`, see below | `MoneyThatWasWrittenDownAndNotHandedOverTest`, `AnOperatorMovesTheMoneyOfAnOrderPaidLaterTest::test_money_that_is_written_down_as_given_by_hand_is_not_sent_as_well`, `TwoPeopleCorrectARecordAtOnceTest` (MariaDB) |
+| The list of cancelled orders did not count what a gateway had sent from its own page: 60 of 100 sent, and the order could be closed neither with the 40 nor at all | `MoneyOwedAfterACancellation`, `RefundsAtTheDesk::sentBeside` | `AnOrderIsNotPaidBackInTwoWaysTest` |
+| Twelve migrations of the payments passed over a table they had left without its keys when they stopped half way, and one over an index. Without those keys a payment could be stored twice | `FinishedTable`: an empty unfinished table is made again, one that holds rows is said and left | `AMigrationThatStoppedHalfWayRunsAgainTest`, which stops each of them after every statement (SQLite and MariaDB) |
 
 Each of these tests was seen failing on the code as it stood. One older assertion was changed with the first repair: `AnAttemptIsSettledOnceTest` held that two
 payments of two merchants are both kept under the number `1`, which is the fault itself. It now holds that each is settled once and that they are kept apart.
+
+## Money on record as given back another way
+
+- Asked only where what is on record and the new sum come to more than was paid. Everywhere else the three pages are as they were.
+- The person ticks each record whose money nobody handed over and writes why. Nothing is sent before. What stands in the ledger of the wallet cannot be ticked.
+- The correction is made in the transaction that reserves the refund, with the orders locked first: a mark in `money_not_handed_over`, the record itself, and the
+  line `order.money_was_not_handed_over` in the audit. Without that line none of it stands.
+- It needs the permission to give money back. Where a second approver is switched on for refunds of the currency, a correction asks for one whatever its amount.
+- While paying later is switched off none of its tables is read by the refund desk or the list, as before.
+- If the gateway then refuses, nothing stands as given and the order waits with the whole sum again.
+- A cancelled order of which everything was sent stays in the list at 0 until a person closes it. The wallet takes a whole order or nothing, so what is left of a part
+  is given by another way.
 
 ## Read and found as it should be
 
@@ -72,6 +87,16 @@ builders' own measurement (`doors.md`).
 - `StorefrontStopContinuityTest` and `StorefrontSalesRoutesTest`: `api/v1/pay-plans`, which shows the plans of a product.
 - `PaymentGatewayCatalogTest`: Ziina, offered and with a start of its own.
 - `EveryColumnAddedToTheInstallationsTablesRollsBackTest`: `2027_08_01_100000_let_one_payment_account_serve_many_markets`.
+  The guard calls it a migration that cannot run there and changes the accounts all the same. It did run: it is only missing in the guard's list
+  `REACHES_OUR_OWN_TABLES`. It adds the columns that are missing, so it can be run again after any stop.
+
+Lines this branch asks for, each in its own list and none written by it:
+
+- `table-ownership.json`: `payment_attempt_decisions` (derived, `attempt_id -> payment_attempts.market`) and `money_not_handed_over` (derived, `order_id -> orders`).
+- `REACHES_OUR_OWN_TABLES`: `2027_08_01_100960_let_two_people_decide_about_money_put_aside` and
+  `2027_08_01_100970_remember_money_that_was_written_down_and_not_handed_over`.
+- The routes of `admin/payments/gateways/put-aside` in `AdminRouteTableTest` and `SaudiRouteSurfaceTest`; `put-aside/decisions/{decision}/agree` in
+  `EveryCredentialWriteOfThePanelAsksAgainTest`, which asks for the password.
 
 ## The acceptance rows
 

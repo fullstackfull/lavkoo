@@ -22,6 +22,9 @@
                         $hasAWallet = WhenACancellationRefundsTheWallet::hasAWalletToPay($order);
                         $mayUseTheWallet = CancellationRefund::mayGoIntoTheWalletIfAgreed($order) && $order->still_owed >= (float) $order->order_amount - 0.01;
                         $ways = $mayUseTheWallet ? MoneyOwedAfterACancellation::WAYS : array_values(array_diff(MoneyOwedAfterACancellation::WAYS, [MoneyOwedAfterACancellation::INTO_THE_WALLET]));
+                        if ($order->still_owed <= 0) {
+                            $ways = $throughTheEngine->wasPaidHere(order: $order) ? [MoneyOwedAfterACancellation::NOTHING_IS_OWED] : [MoneyOwedAfterACancellation::THE_WAY_IT_WAS_PAID, MoneyOwedAfterACancellation::NOTHING_IS_OWED];
+                        }
                         $wentBack = $throughTheEngine->toldOf(what: GivenBack::onCancellation(orderId: $order->id), order: $order);
                         $isSentFromHere = $throughTheEngine->wasPaidHere(order: $order);
                         $address = is_string($order->shipping_address_data) ? json_decode($order->shipping_address_data) : $order->shipping_address_data;

@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Database\FinishedTable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ return new class extends Migration {
 
     public function up(): void
     {
-        if (!Schema::hasTable('payment_attempts')) {
+        if (!FinishedTable::stands('payment_attempts', lastKey: 'pat_account_created')) {
             Schema::create('payment_attempts', function (Blueprint $table): void {
                 $this->code($table->string('id', 36))->primary();
                 $this->code($table->string('payment_request_id', 36));
@@ -69,7 +70,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('payment_attempt_events')) {
+        if (!FinishedTable::stands('payment_attempt_events', lastKey: 'pae_attempt_fingerprint')) {
             Schema::create('payment_attempt_events', function (Blueprint $table): void {
                 $table->id();
                 $this->code($table->string('attempt_id', 36));
@@ -86,7 +87,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('payment_attempt_refunds')) {
+        if (!FinishedTable::stands('payment_attempt_refunds', lastKey: 'par_state_heard')) {
             Schema::create('payment_attempt_refunds', function (Blueprint $table): void {
                 $this->code($table->string('id', 36))->primary();
                 $this->code($table->string('attempt_id', 36));

@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Database\FinishedTable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('payment_attempt_decisions')) {
+        if (!FinishedTable::stands('payment_attempt_decisions', lastKey: 'payment_attempt_decisions_waiting_index')) {
             Schema::create('payment_attempt_decisions', static function (Blueprint $table): void {
                 $table->id();
                 $table->uuid('attempt_id');

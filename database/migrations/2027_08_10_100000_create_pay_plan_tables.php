@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Database\FinishedTable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        if (!Schema::hasTable('pay_plan_versions')) {
+        if (!FinishedTable::stands('pay_plan_versions', lastKey: 'pay_plan_versions_market_number_unique')) {
             Schema::create('pay_plan_versions', static function (Blueprint $table): void {
                 $table->id();
                 $table->string('market', 16);
@@ -28,7 +29,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('pay_plan_drafts')) {
+        if (!FinishedTable::stands('pay_plan_drafts', lastKey: 'pay_plan_drafts_admin_market_unique')) {
             Schema::create('pay_plan_drafts', static function (Blueprint $table): void {
                 $table->id();
                 $table->unsignedBigInteger('admin_id');
@@ -40,7 +41,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('pay_plan_papers')) {
+        if (!FinishedTable::stands('pay_plan_papers', lastKey: 'pay_plan_papers_gateway_market_index')) {
             Schema::create('pay_plan_papers', static function (Blueprint $table): void {
                 $table->id();
                 $table->string('gateway', 64);
@@ -71,7 +72,7 @@ return new class extends Migration {
             });
         }
 
-        if (!Schema::hasTable('pay_plan_marks')) {
+        if (!FinishedTable::stands('pay_plan_marks', lastKey: 'pay_plan_marks_gateway_unique')) {
             Schema::create('pay_plan_marks', static function (Blueprint $table): void {
                 $table->id();
                 $table->string('gateway', 64)->unique('pay_plan_marks_gateway_unique');

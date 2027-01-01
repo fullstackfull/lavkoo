@@ -22468,4 +22468,10 @@ return [
 	'write_the_hours_of_the_place_to_ask_for_the_courier' => 'जगह के घंटे लिखे बिना यहाँ से कूरियर नहीं बुलाया जा सकता।',
 	'what_is_not_written_there' => 'बाकी',
 	'edit_this_place' => 'बदलें',
+	'this_money_is_in_the_wallet_of_the_customer_already_so_it_is_not_sent_again' => 'यह पैसा ग्राहक के वॉलेट में पहले से है, इसलिए दोबारा नहीं भेजा जाता। दूसरे तरीके से लौटाना हो तो पहले इसे वॉलेट से निकालें।',
+	'this_money_is_written_down_as_given_back_another_way_so_say_first_what_was_not_handed_over' => 'कुछ नहीं भेजा गया। यह चुकाई गई रकम से ज़्यादा हो जाता, क्योंकि इसका कुछ हिस्सा दूसरे तरीके से लौटाया हुआ लिखा है। फ़ॉर्म फिर खोलें और जो किसी ने नहीं दिया उस पर निशान लगाएँ।',
+	'tick_the_money_that_nobody_handed_over' => 'जो पैसा किसी ने नहीं दिया उस पर निशान लगाएँ',
+	'written_down_as_given_by_hand' => 'हाथ से दिया हुआ लिखा है',
+	'how_you_know_that_nobody_handed_it_over' => 'आपको कैसे पता कि किसी ने नहीं दिया',
+	'your_name_and_these_words_are_kept_and_the_record_is_marked_as_not_given' => 'आपका नाम और ये शब्द रखे जाते हैं, और रिकॉर्ड पर न दिया हुआ लिख दिया जाता है',
 ];

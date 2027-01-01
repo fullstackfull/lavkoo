@@ -29781,4 +29781,10 @@ return [
 	'write_the_hours_of_the_place_to_ask_for_the_courier' => 'No se puede pedir el mensajero desde aquí hasta escribir el horario del lugar.',
 	'what_is_not_written_there' => 'Falta',
 	'edit_this_place' => 'Editar',
+	'this_money_is_in_the_wallet_of_the_customer_already_so_it_is_not_sent_again' => 'Este dinero ya está en el monedero del cliente, así que no se envía otra vez. Retíralo antes del monedero si debe volver de otra forma.',
+	'this_money_is_written_down_as_given_back_another_way_so_say_first_what_was_not_handed_over' => 'No se envió nada. Sería más de lo que se pagó, porque una parte consta como devuelta de otra forma. Abre de nuevo el formulario y marca lo que nadie entregó.',
+	'tick_the_money_that_nobody_handed_over' => 'Marca el dinero que nadie entregó',
+	'written_down_as_given_by_hand' => 'Consta como entregado a mano',
+	'how_you_know_that_nobody_handed_it_over' => 'Cómo sabes que nadie lo entregó',
+	'your_name_and_these_words_are_kept_and_the_record_is_marked_as_not_given' => 'Se guardan tu nombre y este texto, y el registro queda marcado como no entregado',
 ];

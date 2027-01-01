@@ -33222,4 +33222,10 @@ return [
 	'what_is_not_written_there' => 'Missing',
 	'edit_this_place' => 'Edit',
 	'Bosta' => 'Bosta',
+	'this_money_is_in_the_wallet_of_the_customer_already_so_it_is_not_sent_again' => 'This money is in the customer’s wallet already, so it is not sent again. Take it out of the wallet first if it has to go back another way.',
+	'this_money_is_written_down_as_given_back_another_way_so_say_first_what_was_not_handed_over' => 'Nothing was sent. This would be more than was paid, because some of it is written down as given back another way. Open the form again and tick what nobody handed over.',
+	'tick_the_money_that_nobody_handed_over' => 'Tick the money that nobody handed over',
+	'written_down_as_given_by_hand' => 'Written down as given by hand',
+	'how_you_know_that_nobody_handed_it_over' => 'How you know that nobody handed it over',
+	'your_name_and_these_words_are_kept_and_the_record_is_marked_as_not_given' => 'Your name and these words are kept, and the record is marked as not given',
 ];
