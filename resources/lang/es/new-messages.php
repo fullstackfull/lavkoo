@@ -24602,4 +24602,10 @@ return [
 	'take_the_currency_of_this_contract_as_the_one_the_gateway_means' => 'Tomar la moneda de este contrato como la que indica la pasarela',
 	'the_currency_is_taken_as_told_only_where_the_contract_has_this_one_alone' => 'Solo se puede elegir si el contrato acepta una única moneda, y para esa moneda',
 	'i_looked_at_the_gateway_and_agree' => 'He mirado la pasarela y estoy de acuerdo',
+	'this_money_is_in_the_wallet_of_the_customer_already_so_it_is_not_sent_again' => 'Este dinero ya está en el monedero del cliente, así que no se envía otra vez. Retíralo antes del monedero si debe volver de otra forma.',
+	'this_money_is_written_down_as_given_back_another_way_so_say_first_what_was_not_handed_over' => 'No se envió nada. Sería más de lo que se pagó, porque una parte consta como devuelta de otra forma. Abre de nuevo el formulario y marca lo que nadie entregó.',
+	'tick_the_money_that_nobody_handed_over' => 'Marca el dinero que nadie entregó',
+	'written_down_as_given_by_hand' => 'Consta como entregado a mano',
+	'how_you_know_that_nobody_handed_it_over' => 'Cómo sabes que nadie lo entregó',
+	'your_name_and_these_words_are_kept_and_the_record_is_marked_as_not_given' => 'Se guardan tu nombre y este texto, y el registro queda marcado como no entregado',
 ];

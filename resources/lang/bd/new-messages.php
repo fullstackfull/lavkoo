@@ -17425,4 +17425,10 @@ return [
 	'take_the_currency_of_this_contract_as_the_one_the_gateway_means' => 'এই চুক্তির মুদ্রাকেই গেটওয়ের মুদ্রা ধরুন',
 	'the_currency_is_taken_as_told_only_where_the_contract_has_this_one_alone' => 'চুক্তিতে একটিমাত্র মুদ্রা থাকলে তবেই, এবং সেটির জন্যই এটি বেছে নেওয়া যায়',
 	'i_looked_at_the_gateway_and_agree' => 'আমি গেটওয়ে দেখেছি এবং একমত',
+	'this_money_is_in_the_wallet_of_the_customer_already_so_it_is_not_sent_again' => 'এই টাকা গ্রাহকের ওয়ালেটে আছে, তাই আবার পাঠানো হয় না। অন্যভাবে ফেরত দিতে হলে আগে ওয়ালেট থেকে তুলে নিন।',
+	'this_money_is_written_down_as_given_back_another_way_so_say_first_what_was_not_handed_over' => 'কিছুই পাঠানো হয়নি। এতে পরিশোধের চেয়ে বেশি হয়ে যেত, কারণ এর কিছু অংশ অন্যভাবে ফেরত দেওয়া হয়েছে বলে লেখা আছে। ফর্মটি আবার খুলে যা কেউ হাতে দেয়নি তাতে টিক দিন।',
+	'tick_the_money_that_nobody_handed_over' => 'যে টাকা কেউ হাতে দেয়নি তাতে টিক দিন',
+	'written_down_as_given_by_hand' => 'হাতে দেওয়া হয়েছে বলে লেখা',
+	'how_you_know_that_nobody_handed_it_over' => 'কেউ দেয়নি তা কীভাবে জানলেন',
+	'your_name_and_these_words_are_kept_and_the_record_is_marked_as_not_given' => 'আপনার নাম ও এই কথাগুলো রাখা হয়, আর রেকর্ডটি দেওয়া হয়নি বলে চিহ্নিত হয়',
 ];

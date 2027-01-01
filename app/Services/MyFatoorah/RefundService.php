@@ -6,6 +6,9 @@ use App\Enums\MyFatoorah\AttemptStatus;
 use App\Models\MyFatoorahPaymentAttempt;
 use App\Models\MyFatoorahRefund;
 use App\Services\Refund\CreditNotes;
+use App\Services\Refund\MaySendBack;
+use App\Services\Refund\MoneyGivenAnotherWay;
+use App\Services\Refund\NotHandedOver;
 use App\Services\Storefront\RefundPayout;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -54,7 +57,24 @@ class RefundService
         private readonly MyFatoorahClient $client,
         private readonly AccountThatTookThePayment $accountThatTookIt,
         private readonly RefundPayout $payout,
+        private readonly MoneyGivenAnotherWay $recorded,
     ) {
+    }
+
+    /** Whether {@see request()} would find this money given another way already, and what it would correct. Read without a lock: {@see reserve()} asks again. */
+    public function judge(MyFatoorahPaymentAttempt $attempt, float|int|string $amount, string $idempotencyKey, ?NotHandedOver $said): MaySendBack
+    {
+        $paymentId = (string) $attempt->payment_request_id;
+
+        return MyFatoorahRefund::query()->where('external_identifier', $this->refundReference($attempt, $idempotencyKey))->exists()
+            ? new MaySendBack(paymentId: $paymentId)
+            : $this->recorded->judge(
+                paymentId: $paymentId,
+                orderIds: $this->recorded->ordersOf(paymentId: $paymentId),
+                paid: $attempt->getRawOriginal('captured_amount') ?? $attempt->getRawOriginal('expected_amount'),
+                amount: RefundMoney::asked(amount: $amount, currencyCode: $this->currencyOf($attempt))->toStorage(),
+                said: $said,
+            );
     }
 
     /**
@@ -74,6 +94,7 @@ class RefundService
         ?int $orderId = null,
         ?string $orderGroupId = null,
         ?string $idempotencyKey = null,
+        ?NotHandedOver $said = null,
     ): array {
         if ($attempt->statusEnum() !== AttemptStatus::Paid) {
             return ['ok' => false, 'code' => 'not_paid', 'error' => 'Only a payment confirmed as paid can be refunded.'];
@@ -115,7 +136,7 @@ class RefundService
 
         // Reserve the refund and check the headroom in one transaction, under a lock on the attempt, so
         // the sum cannot change between the check and the insert.
-        $reservation = $this->reserve($attempt, $money, $currency, $reference, $comment, $requestedBy, $refundRequestId, $orderId, $orderGroupId);
+        $reservation = $this->reserve($attempt, $money, $currency, $reference, $comment, $requestedBy, $refundRequestId, $orderId, $orderGroupId, $said);
 
         if (!$reservation['ok']) {
             return $reservation;
@@ -204,8 +225,11 @@ class RefundService
         ?int $refundRequestId,
         ?int $orderId,
         ?string $orderGroupId,
+        ?NotHandedOver $said,
     ): array {
-        return DB::transaction(function () use ($attempt, $amount, $currency, $reference, $comment, $requestedBy, $refundRequestId, $orderId, $orderGroupId): array {
+        $paidFor = $this->recorded->ordersOf(paymentId: (string) $attempt->payment_request_id);
+
+        return DB::transaction(function () use ($paidFor, $said, $attempt, $amount, $currency, $reference, $comment, $requestedBy, $refundRequestId, $orderId, $orderGroupId): array {
             /** @var MyFatoorahPaymentAttempt|null $locked */
             $locked = MyFatoorahPaymentAttempt::query()->whereKey($attempt->getKey())->lockForUpdate()->first();
 
@@ -213,12 +237,24 @@ class RefundService
                 return ['ok' => false, 'code' => 'gone', 'error' => 'The payment attempt no longer exists.'];
             }
 
+            // Before anything is read: it holds the orders, as whoever gives their money back another way does.
+            $judged = $this->recorded->judge(
+                paymentId: (string) $locked->payment_request_id,
+                orderIds: $paidFor,
+                paid: $locked->getRawOriginal('captured_amount') ?? $locked->getRawOriginal('expected_amount'),
+                amount: $amount->toStorage(),
+                said: $said,
+            );
             $leftOfThePayment = $this->payout->leftToSendOf(paymentId: (string) $locked->payment_request_id, currency: $currency);
 
             $existing = MyFatoorahRefund::query()->where('external_identifier', $reference)->first();
 
             if ($existing !== null) {
                 return ['ok' => true, 'refund' => $existing, 'existing' => true];
+            }
+
+            if ($judged->refusal !== null) {
+                return ['ok' => false, 'code' => 'given_another_way', 'error' => MoneyGivenAnotherWay::inWords(refusal: $judged->refusal)];
             }
 
             /*
@@ -240,7 +276,7 @@ class RefundService
             $headroom = RefundMoney::headroom(paid: $paid, alreadyAsked: $alreadyAsked, currencyCode: $currency);
 
             if ($leftOfThePayment !== null) {
-                $headroom = $headroom->orLess(RefundMoney::headroom(paid: $leftOfThePayment->toScale(20), alreadyAsked: null, currencyCode: $currency));
+                $headroom = $headroom->orLess(RefundMoney::headroom(paid: $leftOfThePayment->plus($judged->setFree())->toScale(20), alreadyAsked: null, currencyCode: $currency));
             }
 
             if ($amount->exceeds($headroom)) {
@@ -272,6 +308,7 @@ class RefundService
 
             try {
                 $refund = MyFatoorahRefund::create($row);
+                $this->recorded->correct(judged: $judged);
             } catch (QueryException $e) {
                 if (!$this->isDuplicate($e)) {
                     throw $e;

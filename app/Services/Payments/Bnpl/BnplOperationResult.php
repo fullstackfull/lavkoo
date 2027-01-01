@@ -3,6 +3,7 @@
 namespace App\Services\Payments\Bnpl;
 
 use App\Models\BnplAttemptOperation;
+use App\Services\Refund\MoneyGivenAnotherWay;
 
 /**
  * What asking a provider for a capture, a cancel or a refund came to (D2-09).
@@ -134,6 +135,7 @@ final readonly class BnplOperationResult
         return match ($this->refusal) {
             self::UNREADABLE_AMOUNT, self::NEGATIVE_AMOUNT, self::NOTHING_TO_MOVE, self::FINER_THAN_THE_CURRENCY => translate('please_enter_a_valid_amount'),
             self::MORE_THAN_AUTHORISED, self::MORE_THAN_CAPTURED => translate('this_is_more_than_is_left'),
+            MoneyGivenAnotherWay::IN_THE_WALLET, MoneyGivenAnotherWay::ON_RECORD => MoneyGivenAnotherWay::inWords(refusal: $this->refusal),
             self::CAPTURE_UNANSWERED, self::CANCEL_UNANSWERED => translate('an_earlier_request_to_the_provider_has_no_answer_yet'),
             self::NOTHING_CAPTURED_TO_REFUND => translate('nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back'),
             BnplEligibility::NO_ADAPTER => translate('this_provider_cannot_be_asked_right_now'),

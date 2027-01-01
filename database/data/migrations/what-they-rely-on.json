@@ -3116,6 +3116,15 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_08_01_100970_remember_money_that_was_written_down_and_not_handed_over": {
+        "creates": [
+            "money_not_handed_over"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_08_02_100000_create_the_drafts_of_the_payment_settings": {
         "creates": [
             "payment_settings_drafts",

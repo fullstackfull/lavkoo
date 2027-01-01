@@ -34946,4 +34946,10 @@ return [
 	'take_the_currency_of_this_contract_as_the_one_the_gateway_means' => 'اعتبار عملة هذا العقد هي المقصودة لدى البوابة',
 	'the_currency_is_taken_as_told_only_where_the_contract_has_this_one_alone' => 'يمكن اختيار ذلك فقط عندما يقبل العقد عملة واحدة، ولهذه العملة',
 	'i_looked_at_the_gateway_and_agree' => 'راجعت البوابة وأوافق',
+	'this_money_is_in_the_wallet_of_the_customer_already_so_it_is_not_sent_again' => 'هذا المبلغ موجود في محفظة العميل، لذلك لا يُرسل مرة أخرى. اسحبه من المحفظة أولًا إن كان يجب أن يعود بطريقة أخرى.',
+	'this_money_is_written_down_as_given_back_another_way_so_say_first_what_was_not_handed_over' => 'لم يُرسل شيء. سيتجاوز المجموع ما دُفع، لأن جزءًا منه مسجل أنه أُعيد بطريقة أخرى. افتح النموذج مرة أخرى وعلّم على ما لم يُسلَّم.',
+	'tick_the_money_that_nobody_handed_over' => 'علّم على المبلغ الذي لم يُسلَّم',
+	'written_down_as_given_by_hand' => 'مسجل أنه سُلِّم يدويًا',
+	'how_you_know_that_nobody_handed_it_over' => 'كيف عرفت أنه لم يُسلَّم',
+	'your_name_and_these_words_are_kept_and_the_record_is_marked_as_not_given' => 'يُحفظ اسمك وهذا النص، ويُعلَّم السجل بأنه لم يُسلَّم',
 ];

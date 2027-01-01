@@ -9,6 +9,9 @@ use App\Services\Approvals\RefundApproval;
 use App\Services\Payments\Bnpl\BnplOperationResult;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Payments\Bnpl\BnplPaidOrder;
+use App\Services\Payments\Bnpl\BnplSettlement;
+use App\Services\Refund\MoneyGivenAnotherWay;
+use App\Services\Refund\NotHandedOver;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,11 +27,13 @@ use Illuminate\Http\Request;
  */
 class PayLaterOrderController extends Controller
 {
+    use AsksWhatWasNotHandedOver;
+
     private const MADE_WITH_THE_FORM = ['request_key' => 'required|uuid'];
 
     private const AN_AMOUNT = ['amount' => 'required|string|max:32'];
 
-    public function __construct(private readonly BnplOrderDesk $desk, private readonly RefundApproval $approval)
+    public function __construct(private readonly BnplOrderDesk $desk, private readonly RefundApproval $approval, private readonly BnplSettlement $settlement)
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
     }
@@ -52,13 +57,21 @@ class PayLaterOrderController extends Controller
     public function refund(Request $request, string $id): RedirectResponse
     {
         $paid = $this->orderPaidLater($id);
-        $asked = $request->validate(self::MADE_WITH_THE_FORM + self::AN_AMOUNT + ['reason' => 'nullable|string|max:255']);
+        $asked = $request->validate(self::MADE_WITH_THE_FORM + self::AN_AMOUNT + ['reason' => 'nullable|string|max:255'] + NotHandedOver::RULES);
 
-        if ($this->desk->wouldAskForTheRefund(paid: $paid, amount: $asked['amount'], requestKey: $asked['request_key'])
-            && $waits = $this->approval->whyAPayLaterRefundWaits(request: $request, promise: $paid->promise, amount: $asked['amount'], order: $paid->order)) {
-            ToastMagic::warning($waits);
+        $said = NotHandedOver::said(records: $asked[NotHandedOver::RECORDS_FIELD] ?? null, reason: $asked[NotHandedOver::REASON_FIELD] ?? null, by: auth('admin')->id());
 
-            return back();
+        if ($this->desk->wouldAskForTheRefund(paid: $paid, amount: $asked['amount'], requestKey: $asked['request_key'])) {
+            $judged = $this->settlement->judgeTheRefund(attempt: $paid->promise, amount: $asked['amount'], said: $said);
+            $waits = $judged->refusal === null
+                ? $this->approval->whyAPayLaterRefundWaits(request: $request, promise: $paid->promise, amount: $asked['amount'], order: $paid->order, judged: $judged)
+                : MoneyGivenAnotherWay::inWords(refusal: $judged->refusal);
+
+            if ($waits !== null) {
+                ToastMagic::warning($waits);
+
+                return $this->asksAgain($judged);
+            }
         }
 
         return $this->say($this->desk->refund(
@@ -67,6 +80,7 @@ class PayLaterOrderController extends Controller
             reason: $asked['reason'] ?? null,
             requestKey: $asked['request_key'],
             by: auth('admin')->id(),
+            said: $said,
         ));
     }
 

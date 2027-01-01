@@ -117,6 +117,8 @@ final class PersonalDataScrub
             new ScrubTable('payment_follow_ups', ['note' => $text('')]),
             new ScrubTable('payment_attempts', ['ended_because' => $text('')]),
             new ScrubTable('payment_attempt_refunds', ['reason' => $text('')]),
+            new ScrubTable('payment_attempt_decisions', ['evidence' => $text('')]),
+            new ScrubTable('money_not_handed_over', ['reason' => $text('')]),
             new ScrubTable('payment_seller_appointments', ['note' => $text('')]),
             new ScrubTable('payment_collection_mandates', ['note' => $text('')]),
             new ScrubTable('payment_gateway_stops', ['reason' => $text('')]),

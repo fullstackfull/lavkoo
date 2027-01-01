@@ -119,6 +119,7 @@
                         <span class="k-unit__of">{{ $promiseCurrency }}</span>
                     </div>
                     <input class="form-control" name="reason" maxlength="255" placeholder="{{ translate('Refund_reason') }}">
+                    @include('admin-views.order._not-handed-over', ['paymentId' => $promise->payment_request_id, 'currency' => $promiseCurrency, 'id' => 'pay-later-refund'])
                     <x-k.step-up id="pay-later-refund" :asks="app(\App\Services\Approvals\RefundApproval::class)->aPayLaterRefundMayWait($promise)" />
                     <button class="k-btn k-btn--danger k-btn--block" type="submit">{{ translate('refund') }}</button>
                 </form>

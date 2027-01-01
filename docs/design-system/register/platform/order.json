@@ -68,7 +68,7 @@
             "admin.orders.update-deliver-info"
         ],
         "tables": 2,
-        "fields": 39,
+        "fields": 41,
         "uploads": 1,
         "old look": 0,
         "state": "composed",
@@ -112,7 +112,7 @@
             "admin.orders.pay-later-promises.cancel",
             "admin.orders.pay-later-promises.refund"
         ],
-        "fields": 2,
+        "fields": 4,
         "old look": 0,
         "state": "composed",
         "composed": "An open list without a stage: what was asked for stands large, the reason in words beside it, a rail shows how much of it arrived; asking the provider is the one button, giving back and cancelling wait behind a fold"
