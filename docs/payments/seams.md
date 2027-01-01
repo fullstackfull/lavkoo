@@ -31,3 +31,21 @@ Tests: `tests/Feature/Odoo/StockAndOrders/CentralHoldTest.php`.
 ## 3. Words with two meanings
 
 The parts had given one key two meanings, and joined, the later one stood on both pages: a merchant account that was not carried over said ":account is switched off.", and the page of a purchase request said "Current and recent work" above its lines. Each meaning has its own key now.
+
+## 4. One owner for each kind of statement
+
+| Statement of | Kept in | Its fees become costs by | Its payout meets the bank by |
+|---|---|---|---|
+| a payment gateway | the import of `channel_statements`, settled in `payment_settlement_*` | the settlement, under `SettlementSwitches::COSTS` | `channel_bank_uses.payout_id` |
+| a marketplace | `channel_statements` | its interface, or `ChannelMoney::COSTS`, or a draft bill, one of the three | `channel_bank_uses.payout_id` |
+| a shipping company | `carrier_statements` on the page of its account | the statement itself (`CostsOfACarrier`), for an account that books costs | `channel_bank_uses.carrier_cash_movement_id` |
+| a courier without a connection | `courier_cash_statements` | nothing | the amount written on its sheet |
+
+- **The bank stands once**, in `channel_bank_lines`. While `bank_lines_are_laid_beside_payouts` is on, which line a transfer of a shipping company was is said on the page of the bank, and the book of the company reads it from there. Typing it by hand on the company's page is refused then. Where no bank is read it is typed by hand, as before.
+- A line is used once, whatever it paid. Taking a use back, or the bank undoing its line, opens the transfer again.
+- A source of a shipping company is no longer offered among the statements of channels. One that stands makes no bill and is offered for no tie, whatever switches are on.
+- The matching kind `carrier_settlements` reads the transfers of the companies' own statements and the lines of the bank.
+- The older book of couriers leaves out the parcels of an account whose statements are taken on its own page, and refuses a sheet that names one. What it had counted before stays.
+- `CarrierStatementChanged` has no listener and needs none: costs are booked in the same step, and the matching and the bank read the statement where it stands.
+
+Tests: `ATransferOfACarrierIsOneLineOfTheBankTest`, `ThePagesOfRunningTest`, `SettlementsAndOdooTest`, `SettlementPagesTest`.

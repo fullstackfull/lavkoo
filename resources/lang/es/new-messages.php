@@ -29463,4 +29463,8 @@ return [
 	'the_account_of_the_customer' => 'La cuenta del cliente',
 	'this_merchant_account_is_switched_off' => 'Esta cuenta está apagada',
 	'what_the_order_asked_for' => 'Lo solicitado',
+	'the_bank_shows_this_transfer_in_another_currency' => 'El banco muestra esta transferencia en otra moneda.',
+	'say_on_the_page_of_the_bank_which_line_was_this_transfer' => 'Los movimientos del banco se guardan en la página del banco. Indica allí cuál fue esta transferencia.',
+	'cash_a_shipping_company_paid_over' => 'Efectivo entregado por',
+	'the_statements_of_this_company_are_taken_on_the_page_of_its_account' => 'Los extractos de esta empresa se cargan en la página de su cuenta. Su efectivo se sigue allí.',
 ];

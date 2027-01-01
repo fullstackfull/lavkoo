@@ -18,6 +18,7 @@ use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderRegistry;
 use App\Services\Fulfillment\ShipmentAccounts;
 use App\Services\Fulfillment\Support\ProviderConfig;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
 
@@ -111,6 +112,18 @@ class CarrierDesks
         $carrier = $this->carriers->identity($provider) ?? throw new NotDone(translate('this_carrier_is_not_known_here'));
 
         return $this->accountsOf($carrier)[$accountKey] ?? throw new NotDone(translate('this_account_is_not_known_here'));
+    }
+
+    /** The shop whose money an account collects: the one a further account was opened for, its country, or the home of the shop. Null for an account that is gone. */
+    public function marketOf(string $provider, string $accountKey): ?string
+    {
+        try {
+            $account = $this->account($provider, $accountKey);
+        } catch (NotDone) {
+            return null;
+        }
+
+        return $account->isFurther() ? $account->shopItSellsIn() : ($account->country ?: StorefrontResolver::fromConfig()->defaultCountry());
     }
 
     /** What names an account here. */

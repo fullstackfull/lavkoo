@@ -103,10 +103,10 @@ final class StatementTies implements ProposesTies
         );
     }
 
-    /** @return Builder<ChannelStatement> the payments part keeps the documents of a gateway */
+    /** @return Builder<ChannelStatement> a gateway and a shipping company are settled elsewhere */
     private function of(OdooScope $scope): Builder
     {
-        return ChannelStatement::query()->inForce()->whereNotNull('approved_at')->whereHas('source', static fn (Builder $source) => $source->where('kind', '!=', SourceKind::Gateway->value)->where('legal_entity_id', $scope->legalEntityId)
+        return ChannelStatement::query()->inForce()->whereNotNull('approved_at')->whereHas('source', static fn (Builder $source) => $source->where('kind', SourceKind::Marketplace->value)->where('legal_entity_id', $scope->legalEntityId)
             ->when($scope->storefrontCountry !== '', static fn (Builder $query) => $query->where('storefront_country', $scope->storefrontCountry))
             ->when($scope->channel !== '', static fn (Builder $query) => $query->where('provider', $scope->channel)));
     }

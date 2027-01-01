@@ -22153,4 +22153,8 @@ return [
 	'the_account_of_the_customer' => 'ग्राहक का खाता',
 	'this_merchant_account_is_switched_off' => 'यह खाता बंद है',
 	'what_the_order_asked_for' => 'जो माँगा गया',
+	'the_bank_shows_this_transfer_in_another_currency' => 'बैंक यह ट्रांसफ़र दूसरी मुद्रा में दिखाता है।',
+	'say_on_the_page_of_the_bank_which_line_was_this_transfer' => 'बैंक की पंक्तियाँ बैंक के पेज पर रखी जाती हैं। वहाँ बताएँ कि कौन सी पंक्ति यह ट्रांसफ़र थी।',
+	'cash_a_shipping_company_paid_over' => 'नकद सौंपा गया:',
+	'the_statements_of_this_company_are_taken_on_the_page_of_its_account' => 'इस कंपनी के स्टेटमेंट उसके खाते के पेज पर लिए जाते हैं। उसका नकद वहीं देखा जाता है।',
 ];

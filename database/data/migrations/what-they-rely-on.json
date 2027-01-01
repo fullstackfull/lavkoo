@@ -3867,5 +3867,16 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_16_100000_let_a_bank_line_pay_the_transfer_of_a_carrier": {
+        "creates": [],
+        "adds": [
+            "carrier_cash_movement_id"
+        ],
+        "relies_on": {
+            "channel_bank_uses": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

@@ -17,6 +17,7 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\Admin;
+use App\Models\CarrierCashMovement;
 use App\Models\CarrierDesk;
 use App\Models\CarrierGoodsClearance;
 use App\Models\CarrierParcelStep;
@@ -25,18 +26,23 @@ use App\Models\CarrierPlace;
 use App\Models\CarrierReturnedUnit;
 use App\Models\CarrierStatement;
 use App\Models\CarrierStatementLine;
+use App\Models\ChannelBankLine;
 use App\Models\InventoryLocation;
 use App\Models\InventoryLocationBalance;
 use App\Models\OtoGoodsKind;
 use App\Models\ProviderFulfillment;
 use App\Models\StockPlaceRule;
 use App\Services\Fulfillment\Depots\CarrierDesks;
+use App\Services\Odoo\Channels\Bank\BankBook;
+use App\Services\Odoo\Channels\ChannelMoney;
+use App\Services\Platform\Policy;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
+use Tests\Support\Wallet\WalletTables;
 
 /** The pages of what comes after the booking, as somebody works through them. */
 class ThePagesOfRunningTest extends OwnGoodsTestCase
@@ -184,6 +190,47 @@ class ThePagesOfRunningTest extends OwnGoodsTestCase
 
         InventoryLocationBalance::query()->update(['source_synced_at' => now()]);
         $this->assertSame(FulfillmentStatus::Submitted, $this->release($parcel)->status);
+    }
+
+    public function test_a_shop_that_reads_no_bank_types_the_line_of_a_transfer_by_hand(): void
+    {
+        $transfer = $this->transfer();
+
+        $this->get($this->to('money'))->assertOk()->assertSee('k-bank-' . $transfer->id);
+    }
+
+    public function test_a_shop_that_reads_its_bank_finds_the_transfer_on_the_page_of_the_bank(): void
+    {
+        $transfer = $this->transfer();
+        foreach ([ChannelMoney::STATEMENTS, ChannelMoney::BANK] as $switch) {
+            WalletTables::setSetting($switch, '1');
+        }
+        $this->app->forgetInstance(Policy::class);
+        $bank = route('admin.accounting.odoo.settlements.bank.index');
+        $this->get($this->to('money'))->assertOk()->assertDontSee('k-bank-' . $transfer->id)->assertSee($bank);
+
+        $account = app(BankBook::class)->open(told: ['name' => 'The bank', 'currency' => 'SAR', 'storefront_country' => 'SA'], by: 1);
+        $file = UploadedFile::fake()->createWithContent('bank.csv', "Date,Description,Amount\n2027-01-12,T-1,700\n");
+        app(BankBook::class)->take(account: $account, file: $file->getRealPath(), name: 'bank.csv', told: [], by: 1);
+        $line = ChannelBankLine::sole();
+        $page = route('admin.accounting.odoo.settlements.bank.account', $account->id);
+        $this->get($page . '?line=' . $line->id)->assertOk()->assertSee('value="transfer-' . $transfer->id . '"', false)->assertSee(translate('the_line_names_it'));
+        $this->post(route('admin.accounting.odoo.settlements.bank.payout', $line->id), ['payout' => 'transfer-' . $transfer->id])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame(700.0, (float) $transfer->refresh()->received_amount);
+        $this->get($page)->assertOk()->assertSee('T-1');
+    }
+
+    private function transfer(): CarrierCashMovement
+    {
+        foreach (['2027_07_06_100000_create_the_settlements_of_channels.php', '2027_07_06_100100_create_the_bank_lines_of_companies.php', '2027_09_16_100000_let_a_bank_line_pay_the_transfer_of_a_carrier.php'] as $file) {
+            (require database_path('migrations/' . $file))->up();
+        }
+        $this->booked();
+
+        return CarrierCashMovement::create([
+            'provider' => self::SWIFT, 'account_key' => '', 'external_key' => 'transfer:T-1:SAR', 'report_id' => 'T-1', 'kind' => CarrierCashMovement::TRANSFER,
+            'amount' => 700, 'currency' => 'SAR', 'status' => CarrierCashMovement::COMPLETED, 'happened_at' => now(),
+        ]);
     }
 
     private function booked(): ProviderFulfillment

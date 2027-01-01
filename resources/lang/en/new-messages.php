@@ -32908,4 +32908,8 @@ return [
 	'the_account_of_the_customer' => 'The customer’s account',
 	'this_merchant_account_is_switched_off' => 'This account is switched off',
 	'what_the_order_asked_for' => 'What was asked for',
+	'the_bank_shows_this_transfer_in_another_currency' => 'The bank shows this transfer in another currency.',
+	'say_on_the_page_of_the_bank_which_line_was_this_transfer' => 'Bank lines are kept on the page of the bank. Say there which line was this transfer.',
+	'cash_a_shipping_company_paid_over' => 'Cash paid over by',
+	'the_statements_of_this_company_are_taken_on_the_page_of_its_account' => 'The statements of this company are taken on the page of its account. Its cash is followed there.',
 ];

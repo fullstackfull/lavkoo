@@ -19,6 +19,9 @@
                 <x-k.button variant="primary" icon="upload" data-k-make>{{ translate('lay_a_sheet_beside_it') }}</x-k.button>
             </x-slot:actions>
         </x-k.page-header>
+        @if ($isKeptAtTheDesk)
+            <p class="k-note">{{ translate('the_statements_of_this_company_are_taken_on_the_page_of_its_account') }}</p>
+        @endif
 
         <x-k.maker :open="$errors->any()">
             <form class="k-pane k-sheet k-courier-cash__new" method="POST" action="{{ route('admin.orders.courier-cash.take') }}" enctype="multipart/form-data">

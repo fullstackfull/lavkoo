@@ -48,7 +48,7 @@
                                         @if ($movement->difference_closed_at)<p class="k-note"><bdi>{{ $movement->difference_proof }}</bdi></p>@elseif ($row['isOpen'] && $movement->kind !== CarrierCashMovement::OTHER)<x-k.badge tone="warning">{{ translate('still_open') }}</x-k.badge>@endif
                                     </td>
                                     <td class="k-table__num">
-                                        @if ($movement->kind === CarrierCashMovement::TRANSFER)<button class="k-btn k-btn--secondary k-btn--sm" type="button" data-bs-toggle="modal" data-bs-target="#k-bank-{{ $movement->id }}">{{ translate('line_of_the_bank') }}</button>@endif
+                                        @if ($movement->kind === CarrierCashMovement::TRANSFER && $readsTheBank)<a class="k-btn k-btn--secondary k-btn--sm" href="{{ route('admin.accounting.odoo.settlements.bank.index') }}">{{ translate('line_of_the_bank') }}</a>@elseif ($movement->kind === CarrierCashMovement::TRANSFER)<button class="k-btn k-btn--secondary k-btn--sm" type="button" data-bs-toggle="modal" data-bs-target="#k-bank-{{ $movement->id }}">{{ translate('line_of_the_bank') }}</button>@endif
                                         @if ($row['isOpen'] && $row['difference'] !== null)<button class="k-btn k-btn--ghost k-btn--sm" type="button" data-bs-toggle="modal" data-bs-target="#k-close-{{ $movement->id }}">{{ translate('what_proves_the_difference') }}</button>@endif
                                     </td>
                                 </tr>
@@ -95,7 +95,7 @@
 
         @foreach ($movements as $row)
             @php $movement = $row['is']; @endphp
-            @if ($movement->kind === CarrierCashMovement::TRANSFER)
+            @if ($movement->kind === CarrierCashMovement::TRANSFER && !$readsTheBank)
                 <x-k.dialog id="k-bank-{{ $movement->id }}" size="narrow" :title="translate('line_of_the_bank')" :of="$movement->external_key">
                     <form method="POST" action="{{ $here->url('money.bank', ['movement' => $movement->id]) }}">@csrf
                         <div class="modal-body k-fields">

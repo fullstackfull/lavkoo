@@ -4,6 +4,7 @@ namespace App\Services\Fulfillment\Depots;
 
 use App\Models\CarrierCashMovement;
 use App\Services\AuditLogger;
+use App\Services\Odoo\Channels\ChannelMoney;
 use App\Services\OperationalCosts\Support\Money;
 
 /**
@@ -14,7 +15,7 @@ use App\Services\OperationalCosts\Support\Money;
  */
 class CashPaidOver
 {
-    public function __construct(private readonly AuditLogger $audit)
+    public function __construct(private readonly AuditLogger $audit, private readonly ChannelMoney $bank)
     {
     }
 
@@ -72,12 +73,37 @@ class CashPaidOver
         if ($movement->kind !== CarrierCashMovement::TRANSFER) {
             throw new NotDone(translate('only_a_transfer_to_the_bank_has_a_line_there'));
         }
+        if ($this->bank->readsTheBank()) {
+            throw new NotDone(translate('say_on_the_page_of_the_bank_which_line_was_this_transfer'));
+        }
         $isOfAnother = CarrierCashMovement::query()->whereKeyNot($movement->id)->where('received_reference', $reference)->exists();
         if ($isOfAnother) {
             throw new NotDone(translate('this_line_of_the_bank_is_matched_to_another_transfer'));
         }
-        $before = $movement->only(['received_reference', 'received_amount', 'received_day']);
-        $movement->fill(['received_reference' => $reference, 'received_amount' => $amount, 'received_day' => $day, 'difference_proof' => null, 'difference_closed_at' => null, 'difference_closed_by' => null])->save();
+        $this->received($movement, ['received_reference' => $reference, 'received_amount' => $amount, 'received_day' => $day], $by);
+    }
+
+    /** What the lines of the bank show of a transfer now. A transfer no line stands for any more has not arrived. */
+    public function readFromTheBank(int $transfer): void
+    {
+        $movement = CarrierCashMovement::query()->find($transfer);
+        if ($movement === null) {
+            return;
+        }
+        $uses = $movement->bankUses()->standing()->with('bankLine')->orderBy('id')->get();
+        $last = $uses->pluck('bankLine')->sortBy('booked_on')->last();
+        $this->received($movement, [
+            'received_reference' => $last === null ? null : mb_substr(($last->reference ?? '') !== '' ? $last->reference : '#' . $last->id, 0, 120),
+            'received_amount' => $uses->isEmpty() ? null : Money::sum($uses->pluck('settled')->all())->toStorage(),
+            'received_day' => $last?->booked_on,
+        ], $uses->last()?->admin_id);
+    }
+
+    /** @param array{received_reference: ?string, received_amount: ?string, received_day: mixed} $shown */
+    private function received(CarrierCashMovement $movement, array $shown, ?int $by): void
+    {
+        $before = $movement->only(array_keys($shown));
+        $movement->fill($shown + ['difference_proof' => null, 'difference_closed_at' => null, 'difference_closed_by' => null])->save();
         $this->audit->record(action: 'carrier_cash.bank_line', subject: $movement, before: $before, after: $movement->only(array_keys($before)) + ['by' => $by]);
     }
 

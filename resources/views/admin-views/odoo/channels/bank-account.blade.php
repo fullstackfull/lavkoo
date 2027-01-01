@@ -61,7 +61,7 @@
                                             @foreach ($line->uses as $use)
                                                 <form class="k-settle__use" method="POST" action="{{ route('admin.accounting.odoo.settlements.bank.take-back', $use->id) }}">
                                                     @csrf
-                                                    <bdi>{{ $use->payout?->reference ?? $use->fee_kind?->inWords() }}</bdi> <span class="k-num" dir="ltr">{{ amountWithCode($use->settled, $use->settled_currency) }}</span>
+                                                    <bdi>{{ $use->payout?->reference ?? $use->carrierTransfer?->nameOfIt() ?? $use->fee_kind?->inWords() }}</bdi> <span class="k-num" dir="ltr">{{ amountWithCode($use->settled, $use->settled_currency) }}</span>
                                                     @if ((float) $use->bank_fee != 0.0)<small>{{ translate('fee_of_the_bank') }} <span class="k-num" dir="ltr">{{ amountWithCode($use->bank_fee, $line->currency) }}</span></small>@endif
                                                     @if ($use->exchange_difference !== null)<small>{{ translate('difference_of_the_exchange') }} <span class="k-num" dir="ltr">{{ amountWithCode($use->exchange_difference, $line->currency) }}</span></small>@endif
                                                     <button class="k-round" type="submit" aria-label="{{ translate('take_back_what_was_written') }}" data-k-tip="{{ translate('take_back_what_was_written') }}"><x-k.icon name="undo" :size="15" /></button>
@@ -89,7 +89,7 @@
                             <button class="k-btn k-btn--secondary k-btn--sm" type="submit" name="is_the_same" value="0">{{ translate('one_more') }}</button>
                         </form>
                     @elseif ($chosenLeft->isPositive())
-                        @if ($mayHavePaid->isEmpty())
+                        @if ($mayHavePaid->isEmpty() && $mayBe->isEmpty())
                             <p class="k-muted">{{ translate('no_open_payout_goes_by_its_words_or_its_amount') }}</p>
                         @else
                             <form class="k-settle__new" method="POST" action="{{ route('admin.accounting.odoo.settlements.bank.payout', $chosen->id) }}">
@@ -99,6 +99,12 @@
                                     <label class="k-settle__may">
                                         <input type="radio" name="payout" value="{{ $announced->id }}" required @checked($loop->count === 1 && $may['is_named'])>
                                         <span><b><bdi>{{ $announced->reference }}</bdi></b> <span class="k-num" dir="ltr">{{ amountWithCode($may['open']->toStorage(), $announced->currency) }}</span><small><bdi>{{ $announced->source->name }}</bdi></small><small>{{ $may['is_named'] ? translate('the_line_names_it') : translate('only_the_amount_is_the_same_look_at_it_first') }}</small></span>
+                                    </label>
+                                @endforeach
+                                @foreach ($mayBe as $may)
+                                    <label class="k-settle__may">
+                                        <input type="radio" name="payout" value="transfer-{{ $may['transfer']->id }}" required @checked($mayHavePaid->isEmpty() && $loop->count === 1 && $may['is_named'])>
+                                        <span><b><bdi>{{ $may['transfer']->nameOfIt() }}</bdi></b> <span class="k-num" dir="ltr">{{ amountWithCode($may['open']->toStorage(), $may['transfer']->currency ?? $chosen->currency) }}</span><small>{{ translate('cash_a_shipping_company_paid_over') }} <bdi>{{ $may['transfer']->provider }}</bdi></small><small>{{ $may['is_named'] ? translate('the_line_names_it') : translate('only_the_amount_is_the_same_look_at_it_first') }}</small></span>
                                     </label>
                                 @endforeach
                                 <x-k.field :label="translate('amount')" for="k-use-amount" :error="$errors->first('amount')"><input class="form-control" type="number" step="0.001" min="0.001" id="k-use-amount" name="amount" value="{{ old('amount', amountForAFile($chosenLeft->toStorage(), $chosen->currency)) }}" dir="ltr"></x-k.field>
