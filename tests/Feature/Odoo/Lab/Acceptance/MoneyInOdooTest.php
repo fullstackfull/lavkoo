@@ -294,4 +294,25 @@ class MoneyInOdooTest extends TestCase
             $this->assertSame(['in_receipt', '2026-12-20'], [$document['move_type'], $document['invoice_date']]);
         }
     }
+
+    #[DataProvider('releasesAtHand')]
+    public function test_a_line_of_the_bank_is_read_with_its_own_and_its_foreign_amount(string $release): void
+    {
+        $this->stand($release);
+        $bank = $this->shop->find('account.journal', [['type', '=', 'bank'], ['company_id', '=', $this->here['companies']['north']]], ['name'])[0]['id'];
+        $currencies = array_column($this->shop->find('res.currency', [['name', 'in', ['SAR', 'KWD']]], ['name']), 'id', 'name');
+        $asked = ['journal_id', 'company_id', 'date', 'amount', 'currency_id', 'foreign_currency_id', 'amount_currency', 'payment_ref', 'state', 'amount_residual'];
+        $read = function (array $more) use ($bank, $asked): array {
+            $line = $this->books->create('account.bank.statement.line', $more + ['journal_id' => $bank, 'date' => '2026-12-01', 'amount' => 720, 'payment_ref' => 'LAB']);
+
+            return $this->shop->one('account.bank.statement.line', $line, $asked);
+        };
+        $figures = static fn (array $row): array => [$row['amount'], $row['currency_id'][1], $row['foreign_currency_id'][1] ?? false, $row['amount_currency'], $row['amount_residual'], $row['state']];
+
+        $this->assertEquals([720, 'SAR', false, 0, -720, 'posted'], $figures($read([])));
+        $this->assertEquals([720, 'SAR', 'KWD', 58.125, -58.125, 'posted'], $figures($read(['foreign_currency_id' => $currencies['KWD'], 'amount_currency' => 58.125])));
+        $this->assertEquals([720, 'SAR', false, 0, -720, 'posted'], $figures($read(['foreign_currency_id' => $currencies['SAR'], 'amount_currency' => 720])));
+        $this->expectExceptionMessage('without specifying a foreign currency');
+        $read(['amount_currency' => 5]);
+    }
 }

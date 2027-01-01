@@ -1082,13 +1082,36 @@ final class FakeOdooBooks extends FakeOdooApp
     {
         $row = $this->db->row('account.bank.statement.line', $id);
         $journal = $this->db->row('account.journal', $row['journal_id']);
-        $line = static fn (int $account, float $amount): array => [0, 0, ['account_id' => $account, 'name' => $row['payment_ref'] ?? false, 'debit' => max(0.0, $amount), 'credit' => max(0.0, -$amount)]];
+        $own = $this->db->value('res.company', $journal['company_id'], 'currency_id');
+        [$foreign, $inForeign] = $this->foreignSideOf($row, $own);
+        $line = static fn (int $account, float $amount, array $more = []): array => [0, 0, ['account_id' => $account, 'name' => $row['payment_ref'] ?? false, 'debit' => max(0.0, $amount), 'credit' => max(0.0, -$amount)] + $more];
         $entry = $this->db->create($env->asRoot()->in($journal['company_id']), 'account.move', [
-            'move_type' => 'entry', 'journal_id' => $journal['id'], 'date' => $row['date'], 'partner_id' => $row['partner_id'] ?? false, 'line_ids' => [$line($journal['default_account_id'], $row['amount']), $line($journal['suspense_account_id'], -$row['amount'])],
+            'move_type' => 'entry', 'journal_id' => $journal['id'], 'date' => $row['date'], 'partner_id' => $row['partner_id'] ?? false, 'line_ids' => [
+                $line($journal['default_account_id'], $row['amount']),
+                $line($journal['suspense_account_id'], -$row['amount'], $foreign === false ? [] : ['currency_id' => $foreign, 'amount_currency' => -$inForeign]),
+            ],
         ]);
         $this->db->set('account.move', $entry, ['statement_line_id' => $id, 'name' => false]);
         $this->post($env->asRoot(), [$entry]);
-        $this->db->set('account.bank.statement.line', $id, ['move_id' => $entry, 'currency_id' => $this->db->value('res.company', $journal['company_id'], 'currency_id')]);
+        $this->db->set('account.bank.statement.line', $id, ['move_id' => $entry, 'currency_id' => $own, 'foreign_currency_id' => $foreign, 'amount_currency' => $inForeign]);
+    }
+
+    /** The currency of the bank itself is no foreign one and is dropped with its amount. @param array<string, mixed> $row @return array{0: int|false, 1: float} */
+    private function foreignSideOf(array $row, int $own): array
+    {
+        $foreign = $row['foreign_currency_id'] ?? false;
+        $amount = (float) ($row['amount_currency'] ?? 0.0);
+        if ($foreign === false && $amount !== 0.0) {
+            throw FakeOdooRefusal::invalid("You can't provide an amount in foreign currency without specifying a foreign currency.");
+        }
+        if ($foreign === false || $foreign === $own) {
+            return [false, 0.0];
+        }
+        if ($amount === 0.0 && $this->db->first('res.currency.rate', ['currency_id' => $foreign]) !== null) {
+            throw new FakeOdooDoesNotKnow('A bank line with a foreign currency and no amount in it is not simulated where that currency has a rate.');
+        }
+
+        return [$foreign, $amount === 0.0 ? (float) $row['amount'] : $amount];
     }
 
     private function ofBankLine(int $id, string $field): mixed
@@ -1106,7 +1129,7 @@ final class FakeOdooBooks extends FakeOdooApp
             $account = $this->db->value('account.move.line', $line, 'account_id');
             $open += match (true) {
                 $account === $journal['default_account_id'] => 0.0,
-                $account === $journal['suspense_account_id'] => $this->db->value('account.move.line', $line, 'balance'),
+                $account === $journal['suspense_account_id'] => $this->db->value('account.move.line', $line, 'amount_currency'),
                 default => $this->open($line)[0],
             };
         }
