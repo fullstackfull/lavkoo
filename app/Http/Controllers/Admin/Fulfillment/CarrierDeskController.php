@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin\Fulfillment;
 
 use App\Http\Controllers\Controller;
-use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Services\Fulfillment\Depots\CarrierDesks;
 use App\Services\Fulfillment\Depots\DeskDidNotAnswer;
 use App\Services\Fulfillment\Depots\DeskOfThePage;
@@ -14,14 +13,9 @@ use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
 
-/** What the pages of a carrier's desk share: whose countries they are, and how a refusal is told. */
+/** What the pages of a carrier's desk share: which thing of the shop a form names, and how a refusal is told. */
 abstract class CarrierDeskController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware(ScopeIntegrationsToStaffCountries::class);
-    }
-
     /**
      * The thing of the shop a form named, among those this account may speak of.
      *

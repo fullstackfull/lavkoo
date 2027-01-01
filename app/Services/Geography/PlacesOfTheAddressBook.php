@@ -11,7 +11,10 @@ use App\Services\Geography\Data\PlacePage;
 use App\Services\Geography\Matching\PlacesToLink;
 use Illuminate\Database\Eloquent\Builder;
 
-/** Answers `FindsPlaces` out of the regions and cities the shop has, until the directory of the world answers it. It is bound only where nothing else is. */
+/**
+ * Our side of a link: the regions and cities the shop has, by the very numbers the links, the saved addresses and the orders carry. The directory of the world
+ * numbers its places apart (`geo_places`), so the centre of the links asks here and never whatever answers `FindsPlaces`.
+ */
 final readonly class PlacesOfTheAddressBook implements FindsPlaces
 {
     public function __construct(private PlacesToLink $places)

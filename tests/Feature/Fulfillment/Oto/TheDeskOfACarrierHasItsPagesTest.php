@@ -54,7 +54,7 @@ class TheDeskOfACarrierHasItsPagesTest extends CarrierDeskTestCase
         $this->product(1);
         $this->oto->products['']['SKU1'] = ['sku' => 'SKU1', 'name' => 'Product 1', 'barcode' => 'BC1'];
         $this->act('switches', ['matches_goods' => 1, 'reads_stock' => 1, 'writes_stock' => 1, 'sends_goods_in' => 1, 'packs' => 1, 'offers_pickup' => 1, 'owner' => 'shop', 'money_currency' => 'SAR']);
-        $this->act('places.save', ['code' => 'RUH', 'name' => 'Riyadh', 'pattern' => 'warehouse_system', 'is_active' => 1]);
+        $this->act('places.save', ['place_code' => 'RUH', 'name' => 'Riyadh', 'pattern' => 'warehouse_system', 'is_active' => 1]);
         $place = CarrierPlace::query()->sole();
         $this->act('goods.read');
         $this->assertSame(CarrierGood::MATCHED, CarrierGood::query()->sole()->state);
@@ -114,11 +114,45 @@ class TheDeskOfACarrierHasItsPagesTest extends CarrierDeskTestCase
         $this->assertNotNull($transfer->refresh()->difference_closed_at);
     }
 
+    public function test_what_the_owner_decides_waits_for_an_answer_and_can_be_changed(): void
+    {
+        $places = route(self::DESK . 'places', ['carrier' => 'oto']);
+        $this->get($places)->assertOk()->assertSee(translate('goods_belong_to'))->assertSee(translate('not_decided_yet'));
+        $this->act('switches', ['owner' => 'shop', 'reads_money' => 1]);
+        $this->assertSame([null, null, null], array_values(CarrierDesk::query()->sole()->only(array_keys(CarrierDesk::DECISIONS))));
+
+        $said = ['goods_belong_to' => 'seller', 'tax_in_charges' => 'included', 'storage_bills_by' => 'accountant'];
+        $this->act('switches', ['owner' => 'shop', 'reads_money' => 1] + $said);
+        $this->assertSame($said, CarrierDesk::query()->sole()->only(array_keys($said)));
+        $this->get(route(self::DESK . 'money', ['carrier' => 'oto']))->assertOk()->assertSee(translate('tax_in_charges_included'))->assertSee(translate('storage_bills_by_accountant'));
+
+        $this->act('switches', ['owner' => 'shop']);
+        $this->assertSame($said, CarrierDesk::query()->sole()->only(array_keys($said)), 'a form that does not ask takes no answer away');
+        $this->act('switches', ['owner' => 'shop', 'goods_belong_to' => '']);
+        $this->assertNull(CarrierDesk::query()->sole()->goods_belong_to);
+        $this->from($places)->post(route(self::DESK . 'switches', ['carrier' => 'oto']), ['owner' => 'shop', 'tax_in_charges' => 'perhaps'])->assertSessionHasErrors('tax_in_charges');
+    }
+
+    public function test_the_answer_about_tax_stands_beside_a_cost_and_leaves_its_amount(): void
+    {
+        $this->switchOn(['reads_money', 'books_costs'], with: ['money_currency' => 'KWD', 'tax_in_charges' => 'not_included']);
+        $parcel = $this->parcel('OT-1', [], with: ['currency' => 'KWD']);
+        $this->oto->lists['']['credit'] = [['ID' => 1, 'orderID' => 'OT-1', 'transactionType' => 'dcFee', 'chargingType' => 'charge', 'status' => 'booked', 'amount' => 20.125, 'transactionDate' => now()->subDay()->format('Y-m-d H:i:s')]];
+        $this->act('money.read');
+        $cost = OperationalCostEntry::query()->where('subject_id', $parcel->id)->sole();
+        $this->assertSame('not_included', $cost->calc_inputs['tax_in_charges']);
+        $this->assertSame('20.125000', (string) $cost->amount);
+
+        $this->switchOn([], with: ['tax_in_charges' => 'included']);
+        $this->act('money.read');
+        $this->assertSame('not_included', OperationalCostEntry::query()->where('subject_id', $parcel->id)->sole()->calc_inputs['tax_in_charges'], 'what is booked is not written again');
+    }
+
     public function test_what_belongs_to_another_account_is_not_found(): void
     {
         $this->switchOn(['writes_stock', 'reads_money'], accountKey: 'KW', with: ['money_currency' => 'KWD', 'owner' => OwnerOfTheCount::Shop]);
         $theirs = $this->place('N', accountKey: 'KW');
-        $movement = CarrierCashMovement::query()->create(['provider' => 'oto', 'account_key' => 'KW', 'external_id' => '1', 'kind' => 'transfer', 'amount' => 5, 'asked' => 5]);
+        $movement = CarrierCashMovement::query()->create(['provider' => 'oto', 'account_key' => 'KW', 'external_key' => '1', 'kind' => 'transfer', 'amount' => 5, 'asked' => 5]);
         foreach ([
             ['stock.read', ['place' => $theirs->id]], ['stock.tell', ['place' => $theirs->id]], ['places.prove', ['place' => $theirs->id]], ['places.owner', ['place' => $theirs->id]],
             ['money.bank', ['movement' => $movement->id]], ['money.close', ['movement' => $movement->id]],

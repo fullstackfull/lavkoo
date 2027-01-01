@@ -2313,6 +2313,17 @@
         "type": "page"
     },
     {
+        "page_title": "oto_accounts",
+        "page_title_value": "oto_accounts",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL290bw==",
+        "uri": "admin/fulfillment-providers/oto",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/fulfillment/oto/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "shipping_permissions",
         "page_title_value": "shipping_permissions",
         "key": "YWRtaW4vc2hpcHBpbmcvZGVzdGluYXRpb24tcGVybWlzc2lvbnM=",
@@ -2408,6 +2419,28 @@
         "uri_count": 3,
         "method": "GET",
         "view": "admin-views/address/import",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "directory_of_places",
+        "page_title_value": "directory_of_places",
+        "key": "YWRtaW4vZ2VvZ3JhcGh5",
+        "uri": "admin/geography",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/geography/directory",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "import_and_coverage",
+        "page_title_value": "import_and_coverage",
+        "key": "YWRtaW4vZ2VvZ3JhcGh5L2ltcG9ydA==",
+        "uri": "admin/geography/import",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/geography/import",
         "priority": 2,
         "type": "page"
     },

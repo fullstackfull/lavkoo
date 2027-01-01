@@ -56,7 +56,7 @@ class OtoTransactions implements TellsItsMoney
         $rows = $this->rows($this->oto->question($account, 'oto_expected_prices', 'POST', 'getShippingPriceTransactionsList', ['orderId' => $order]), 'shippingTransactions');
 
         return array_map(fn (array $row): array => [
-            'external_id' => (string) $row['ID'], 'kind' => CarrierMoneyLine::CHARGE, 'component' => CostComponent::Shipping->value, 'amount' => $this->amount($row['amount'] ?? null),
+            'external_key' => (string) $row['ID'], 'kind' => CarrierMoneyLine::CHARGE, 'component' => CostComponent::Shipping->value, 'amount' => $this->amount($row['amount'] ?? null),
             'order_reference' => $this->word($row['orderID'] ?? null), 'shipment_reference' => $this->word($row['shipmentID'] ?? null),
             'carrier_name' => $this->word($row['deliveryName'] ?? null), 'happened_at' => $this->time($row['transactionDate'] ?? null), 'told' => $row,
         ], $rows);
@@ -69,7 +69,7 @@ class OtoTransactions implements TellsItsMoney
     private function walletLine(array $row): array
     {
         return [
-            'external_id' => (string) $row['ID'], 'kind' => $this->kindOf($row), 'component' => $this->componentOf($row)?->value, 'amount' => $this->amount($row['amount'] ?? null),
+            'external_key' => (string) $row['ID'], 'kind' => $this->kindOf($row), 'component' => $this->componentOf($row)?->value, 'amount' => $this->amount($row['amount'] ?? null),
             'order_reference' => $this->word($row['orderID'] ?? null), 'shipment_reference' => $this->word($row['shipmentID'] ?? null),
             'carrier_name' => $this->word($row['deliveryCompanyName'] ?? null), 'happened_at' => $this->time($row['transactionDate'] ?? null), 'told' => $row,
         ];
@@ -84,7 +84,7 @@ class OtoTransactions implements TellsItsMoney
         $number = $this->word($row['shipmentNumber'] ?? $row['shipmentNumnber'] ?? null);
 
         return [
-            'external_id' => mb_substr(implode('|', [$number ?? 'o' . ($row['orderId'] ?? ''), $row['shipmentType'] ?? '']), 0, 150), 'kind' => CarrierMoneyLine::CHARGE,
+            'external_key' => mb_substr(implode('|', [$number ?? 'o' . ($row['orderId'] ?? ''), $row['shipmentType'] ?? '']), 0, 150), 'kind' => CarrierMoneyLine::CHARGE,
             'component' => CostComponent::Shipping->value, 'amount' => $this->amount($row['dcCharge'] ?? null), 'currency' => $this->currency($row['currency'] ?? null),
             'order_reference' => $this->word($row['orderId'] ?? null), 'shipment_reference' => $number, 'carrier_name' => $this->word($row['deliveryCompanyName'] ?? null),
             // A number longer than this machine counts has lost its last digits where it was read as one: then the bill is not named at all.
@@ -99,7 +99,7 @@ class OtoTransactions implements TellsItsMoney
     private function movement(array $row): array
     {
         return [
-            'external_id' => (string) $row['id'],
+            'external_key' => (string) $row['id'],
             'kind' => match ($this->bare($row['transactionType'] ?? null)) {
                 'approved' => CarrierCashMovement::REPORT,
                 'banktransferrequest' => CarrierCashMovement::TRANSFER,

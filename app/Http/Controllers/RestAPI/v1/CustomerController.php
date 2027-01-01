@@ -374,7 +374,7 @@ class CustomerController extends Controller
         $places = app(PlaceOfAnAddress::class);
 
         return response()->json(
-            $addresses->map(static fn (ShippingAddress $address): array => AddressSnapshot::build($address) + $places->ofASavedAddress($address) + $flagOf($address))->values(),
+            $addresses->map(static fn (ShippingAddress $address): array => [...AddressSnapshot::build($address), ...$places->ofASavedAddress($address)] + $flagOf($address))->values(),
             200,
         );
     }

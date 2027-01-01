@@ -5,6 +5,7 @@ namespace Tests\Feature\Geography\Directory;
 use App\Enums\Geography\PlaceLevel;
 use App\Models\AddressCity;
 use App\Models\AddressRegion;
+use App\Services\Geography\Address\PlacesOfAnAddressForm;
 use App\Services\Geography\Address\PlacesOfTheStandingLists;
 use App\Services\Geography\Contracts\FindsPlaces;
 use App\Services\Geography\Directory\StandingLists;
@@ -80,7 +81,8 @@ class TheStandingListsLeadToPlacesTest extends DirectoryTestCase
     public function test_no_number_of_the_directory_is_a_number_of_the_standing_lists_and_those_still_answer_the_address_form(): void
     {
         $this->assertGreaterThan(PlacesOfTheStandingLists::REGIONS_FROM * 2, min($this->places));
-        $this->assertInstanceOf(PlacesOfTheStandingLists::class, app(FindsPlaces::class));
+        $this->assertFalse($this->app->bound(FindsPlaces::class), 'whoever asks for places says which: two kinds of number are never mixed by chance');
+        $this->assertInstanceOf(FindsPlaces::class, app(PlacesOfAnAddressForm::class));
     }
 
     private function lists(): StandingLists

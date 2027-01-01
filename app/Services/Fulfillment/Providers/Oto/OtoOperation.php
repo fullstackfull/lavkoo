@@ -43,12 +43,23 @@ enum OtoOperation: string
     case CreditTransactions = 'oto_credit_transactions';
     case ShipmentTransactions = 'oto_shipment_transactions';
     case CodTransactions = 'oto_cod_transactions';
+    case ProductList = 'oto_product_list';
+    case ProductCreate = 'oto_product_create';
+    case BoxCreate = 'oto_box_create';
+    case StockOfAPlace = 'oto_stock_of_a_place';
+    case StockOfTheAccount = 'oto_stock_of_the_account';
+    case StockSet = 'oto_stock_set';
+    case InventoryOrderCreate = 'oto_inventory_order_create';
+    case PackingOrders = 'oto_packing_orders';
+    case PackingStatus = 'oto_packing_status';
+    case PickupBranches = 'oto_pickup_branches';
+    case ExpectedPrices = 'oto_expected_prices';
 
     public function method(): string
     {
         return match ($this) {
             self::Health, self::AccountInfo, self::Orders, self::OrderDetails, self::PickupLocations, self::Brands, self::DeliveryOptions,
-            self::Label, self::CreditTransactions, self::ShipmentTransactions, self::CodTransactions => 'GET',
+            self::Label, self::CreditTransactions, self::ShipmentTransactions, self::CodTransactions, self::StockOfAPlace, self::StockOfTheAccount => 'GET',
             default => 'POST',
         };
     }
@@ -87,6 +98,17 @@ enum OtoOperation: string
             self::CreditTransactions => 'creditTransactions',
             self::ShipmentTransactions => 'shipmentTransactions',
             self::CodTransactions => 'codTransactions',
+            self::ProductList => 'productList',
+            self::ProductCreate => 'createProduct',
+            self::BoxCreate => 'addBox',
+            self::StockOfAPlace => 'checkInventoryStock',
+            self::StockOfTheAccount => 'checkGlobalStock',
+            self::StockSet => 'updateStockQuantity',
+            self::InventoryOrderCreate => 'createInventoryOrder',
+            self::PackingOrders => 'getPackingOrders',
+            self::PackingStatus => 'updatePackingStatus',
+            self::PickupBranches => 'availableStoresForPickup',
+            self::ExpectedPrices => 'getShippingPriceTransactionsList',
         };
     }
 
@@ -106,6 +128,10 @@ enum OtoOperation: string
             self::OrderStatus, self::OrderHistory => OtoSwitch::Tracking,
             self::CreateReturn, self::ReturnDetails => OtoSwitch::Returning,
             self::CreditTransactions, self::ShipmentTransactions, self::CodTransactions => OtoSwitch::Collecting,
+            self::ProductList => OtoSwitch::Reading,
+            self::ProductCreate, self::BoxCreate, self::StockSet, self::InventoryOrderCreate, self::PackingStatus => OtoSwitch::StockWriting,
+            self::StockOfAPlace, self::StockOfTheAccount, self::PackingOrders, self::PickupBranches => OtoSwitch::Storage,
+            self::ExpectedPrices => OtoSwitch::Collecting,
             self::Orders, self::PickupLocations, self::Brands, self::Carriers, self::CarrierBranches => OtoSwitch::Reading,
         };
     }
@@ -113,7 +139,8 @@ enum OtoOperation: string
     public function plan(): OtoPlan
     {
         return match ($this) {
-            self::FeesOfOwnContracts, self::DeliveryOptions, self::Coverage, self::Timeslots, self::Brands => OtoPlan::Starter,
+            self::FeesOfOwnContracts, self::DeliveryOptions, self::Coverage, self::Timeslots, self::Brands,
+            self::StockOfAPlace, self::StockOfTheAccount, self::StockSet, self::InventoryOrderCreate, self::PackingOrders, self::PackingStatus, self::PickupBranches, self::ExpectedPrices => OtoPlan::Starter,
             default => OtoPlan::Free,
         };
     }
@@ -121,6 +148,6 @@ enum OtoOperation: string
     /** Whether what OTO answers here is a list, so that "nothing came" is not "it does not exist". */
     public function isAQuestion(): bool
     {
-        return !in_array($this, [self::CreateOrder, self::UpdateOrder, self::CancelOrder, self::CreateShipment, self::CancelShipment, self::CreateReturn], true);
+        return !in_array($this, [self::CreateOrder, self::UpdateOrder, self::CancelOrder, self::CreateShipment, self::CancelShipment, self::CreateReturn, self::ProductCreate, self::BoxCreate, self::StockSet, self::InventoryOrderCreate, self::PackingStatus], true);
     }
 }

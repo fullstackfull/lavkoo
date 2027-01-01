@@ -5,7 +5,8 @@
 
 @section('content')
     <x-k.area name="supply" script />
-    <div class="content container-fluid">
+    <x-k.area name="depot" />
+    <div class="content container-fluid k-depot">
         @include('admin-views.fulfillment.desk._head', ['open' => 'goods'])
 
         <x-k.pane :title="translate('our_products_beside_its_list')" :note="$desk->goods_listed_at ? dateForItsReaders($desk->goods_listed_at, 'j M Y H:i') : translate('its_list_was_not_read_yet')">

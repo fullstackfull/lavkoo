@@ -42,7 +42,7 @@
         <p>{{ translate('places_could_be_worked_with_help') }}</p>
         <ul class="k-trees__list">
             @foreach ($offered as $one)
-                <li><div><b>{{ $carrierName($one->carrier) }}</b> <small>{{ sideBySide([in_array($accounts[$one->accountId]?->name, [$one->carrier, $carrierName($one->carrier)], true) ? null : $accounts[$one->accountId]?->name, $one->country, $nameOfEnvironment($one->environment)]) }}</small></div>
+                <li><div><b>{{ $carrierName($one->carrier) }}</b> <small>{{ sideBySide([in_array($accounts[$one->carrier][$one->accountId]?->name, [$one->carrier, $carrierName($one->carrier)], true) ? null : $accounts[$one->carrier][$one->accountId]?->name, $one->country, $nameOfEnvironment($one->environment)]) }}</small></div>
                     <form method="POST" action="{{ route('admin.fulfillment-providers.places.open') }}">@csrf
                         <input type="hidden" name="carrier" value="{{ $one->carrier }}"><input type="hidden" name="account_id" value="{{ $one->accountId }}"><input type="hidden" name="environment" value="{{ $one->environment }}"><input type="hidden" name="country" value="{{ $one->country }}">
                         <button class="k-btn k-btn--secondary" type="submit">{{ translate('places_work_with_it') }}</button></form></li>

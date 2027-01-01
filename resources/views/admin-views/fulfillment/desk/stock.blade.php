@@ -9,7 +9,8 @@
 
 @section('content')
     <x-k.area name="supply" script />
-    <div class="content container-fluid">
+    <x-k.area name="depot" />
+    <div class="content container-fluid k-depot">
         @include('admin-views.fulfillment.desk._head', ['open' => 'stock'])
         @if ($errors->any())<p class="k-field__error" role="alert">{{ $errors->first() }}</p>@endif
 
@@ -44,6 +45,7 @@
                         <form method="POST" action="{{ $here->url('stock.compare') }}">@csrf<button class="k-btn k-btn--ghost k-btn--sm" type="submit">{{ translate('compare_with_the_whole_account') }}</button></form>
                     @endif
                 </x-slot:beside>
+                @if ($place->pattern->needsAContract())<x-k.facts :items="[[translate('goods_belong_to'), $desk->decided('goods_belong_to')]]" />@endif
                 @if ($goods->isEmpty())
                     <x-k.empty scene="rings_link" :title="translate('no_product_is_matched_yet')"><x-slot:action><x-k.button :href="$here->url('goods')">{{ translate('its_products') }}</x-k.button></x-slot:action></x-k.empty>
                 @else
@@ -67,7 +69,7 @@
                                     @php
                                         ['is' => $is, 'owner' => $owner] = $standing[$good->id];
                                         $told = $readings[$good->sku] ?? collect();
-                                        $there = $told->firstWhere('place_code', $place->code);
+                                        $there = $told->firstWhere('place_code', $place->place_code);
                                         $nowhere = $told->firstWhere('place_code', '');
                                     @endphp
                                     <tr>

@@ -11,12 +11,12 @@ Part "Directory" of [PROGRAM.md](PROGRAM.md), branch `claude/geo-directory`.
 | Package of GeoNames, its import, resume, compare and restore, for one country and for the world | built, and run with the whole world on a local MariaDB |
 | Panel: directory of the world, import and coverage, a file of one's own | built, off in every shop (`geography_directory_status`) |
 | Look for a newer release once a month | built, off (`geography_monthly_refresh`) |
-| Old regions and cities lead to places | built, by command; the address form and the carriers still read the old lists |
+| Old regions and cities lead to places | built, by command; for the countries the old lists hold, the address form and the carriers still read those |
 | Faults of `AddressImporter`, `AddressCatalog`, `CityAliasNamespace` | repaired |
 | Overture Divisions | not brought in: its licence waits for the owner (below) |
 | On a live shop | not switched on in production; no migration has run there |
 
-**First step for whoever goes on:** the address form and the carriers read places through `FindsPlaces`, and the container gives them the standing lists of regions and cities, because both write `region_id` and `city_id` today. To move them, ask `StandingLists::numbersOf()` for those two columns in `PlaceOfAnAddress`, keep `place_id` in a column of its own, and only then bind `FindsPlaces` to `PlaceFinder` in `GeographyServiceProvider` for everybody.
+**First step for whoever goes on:** nobody gets `FindsPlaces` from the container by itself: each asker says which list it means. The address form (`PlacesOfAnAddressForm`) asks the standing lists for the countries those hold and this directory for the others; the centre of the carriers asks the lists its links rest on. To move a country that the standing lists hold, run `geography:link-old` for it, let a person decide what waits, and give the two old columns from `StandingLists::numbersOf()`.
 
 Lines this part proposes for lists kept by hand: [directory-proposed-lines.md](directory-proposed-lines.md).
 

@@ -3080,6 +3080,18 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_09_03_100200_keep_the_place_of_the_directory_in_an_address": {
+        "creates": [],
+        "adds": [
+            "geo_place_id"
+        ],
+        "relies_on": {
+            "shipping_addresses": [],
+            "warehouses": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_09_04_100000_create_the_accounts_of_oto": {
         "creates": [
             "oto_accounts",
@@ -3109,32 +3121,45 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
-    "2027_09_05_100000_keep_the_places_and_goods_of_a_carrier": {
+    "2027_09_05_100000_create_carrier_places_and_goods_tables": {
         "creates": [
-            "carrier_goods_sent_lines",
-            "carrier_goods_sent",
-            "carrier_stock_writes",
-            "carrier_stock_readings",
-            "carrier_boxes",
-            "packing_units",
-            "carrier_goods",
-            "carrier_listed_goods",
-            "carrier_place_owners",
+            "carrier_desks",
             "carrier_places",
-            "carrier_desks"
+            "carrier_place_owners",
+            "carrier_listed_goods",
+            "carrier_goods",
+            "packing_units",
+            "carrier_boxes",
+            "carrier_stock_readings",
+            "carrier_stock_writes",
+            "carrier_goods_sent",
+            "carrier_goods_sent_lines"
         ],
         "adds": [],
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
     },
-    "2027_09_05_100100_keep_the_money_of_a_carrier": {
+    "2027_09_05_100100_create_carrier_money_tables": {
         "creates": [
             "carrier_money_lines",
             "carrier_cash_movements"
         ],
         "adds": [],
         "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_05_100200_keep_what_the_owner_decides_for_a_desk": {
+        "creates": [],
+        "adds": [
+            "goods_belong_to",
+            "tax_in_charges",
+            "storage_bills_by"
+        ],
+        "relies_on": {
+            "carrier_desks": []
+        },
         "changes_structure": true,
         "may_add_nothing": null
     }
