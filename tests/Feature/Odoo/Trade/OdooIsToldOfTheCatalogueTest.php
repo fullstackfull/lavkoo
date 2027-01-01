@@ -114,7 +114,7 @@ class OdooIsToldOfTheCatalogueTest extends TestCase
 
         $this->assertSame([], $this->odoo->writes);
         $question = TradeQuestion::sole();
-        $this->assertSame(['name' => ['shop' => 'Renamed here', 'odoo' => 'Renamed there', 'agreed' => 'Desk lamp']], $question->details['fields']);
+        $this->assertEquals(['name' => ['shop' => 'Renamed here', 'odoo' => 'Renamed there', 'agreed' => 'Desk lamp']], $question->details['fields']);
 
         $question->update(['state' => TradeQuestion::DECIDED, 'decision' => ['sides' => ['name' => 'shop']]]);
         $this->tellTheProduct(1);

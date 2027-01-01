@@ -20,7 +20,7 @@
 
         <div class="k-match-locks">
             <section class="k-pane k-night k-stage" aria-labelledby="k-shop-report">
-                <x-k.icon :name="$closing->state === 'approved' ? 'lock' : 'unlock'" :size="26" />
+                <x-k.icon :name="$closing->state === \App\Models\Odoo\Matching\MatchingClosing::APPROVED ? 'lock' : 'unlock'" :size="26" />
                 <h2 id="k-shop-report">{{ translate('odoo_matching_the_report_of_the_shop') }}</h2>
                 <strong>{{ \App\Services\Odoo\Matching\MatchingWords::of(group: 'month', code: $closing->state) }}</strong>
                 <p>{{ translate('odoo_matching_frozen_with_all_that_was_known_until') }} {{ dateForItsReaders($closing->cut_at, 'j M Y, g:i A') }}</p>

@@ -1887,14 +1887,14 @@ app/Services/Odoo/StockAndOrders/Orders/MakesOrdersOfOdoo.php: RECORDS_ITS_MARKE
 
 ### 54. Pages while a shop is closed
 
-List: `StorefrontSalesRoutesTest` and `ResolveStorefrontMiddlewareTest`
+List: `StorefrontSalesRoutesTest`, `StorefrontStopContinuityTest` and `ResolveStorefrontMiddlewareTest`
 
 Reason: who waits for a payment and who looks at their own wholesale place must reach the page. The plans beside a product belong to the catalogue, so they close with it.
 
 ```php
 // PAGES_THAT_STAY_OPEN
 'payment-waiting', 'payment-waiting/state', 'user-wholesale',
-// BROWSE_PREFIXES
+// BROWSE_PREFIXES, in both
 'api/v1/pay-plans',
 // ResolveStorefrontMiddlewareTest, the addresses that show this market
 'api/v1/pay-plans', 'api/v1/payment-options'
@@ -2477,6 +2477,55 @@ POST vendor/products/cards/offers/{id}/leave | vendor.products.cards.leave
 POST vendor/products/cards/requests/{id}/withdraw | vendor.products.cards.withdraw
 POST vendor/wholesale/{group}/prices | vendor.wholesale.store
 POST vendor/wholesale/{group}/sheet | vendor.wholesale.import
+```
+
+### 57. The brakes of four pages of a market
+
+List: `AdminStorefrontSafetyTest`, `BUCKET_OF_EACH_STEP`
+
+Reason: the four addresses stand in one group with `throttle:30,1,storefront-market`, the same as the rest of the setup of a market.
+
+```php
+'admin.storefronts.markets.drafts.lay' => 'storefront-market',
+'admin.storefronts.markets.amounts' => 'storefront-market',
+'admin.storefronts.markets.customer-email' => 'storefront-market',
+'admin.storefronts.markets.units' => 'storefront-market',
+```
+
+### 58. Who reads the rate of an order
+
+List: `OrderStorefrontSnapshotTest`
+
+Reason: all five read it, as half of the key an amount of an order is taken by. None writes it.
+
+```php
+'app/Repositories/WholesaleRepository.php',                                  // groups what wholesale sold by currency and rate
+'app/Services/Odoo/Documents/Invoicing/PaidOrderReader.php',                 // works the amounts of the document out in the order's own money
+'app/Services/Odoo/Documents/Register/DocumentEvents.php',                   // names the column in the register of documents; reads nothing
+'app/Services/Odoo/Documents/Register/EventsOfTheOtherParts.php',            // the same, for the rate of a tax row
+'app/Services/Wholesale/WholesaleReport.php',                                // gives the rate on beside each sum, for who prints it
+```
+
+### 59. Who names a price and a market in one file
+
+List: `StorefrontCatalogTest`
+
+Reason: none of them lists goods to a visitor. The sale of a channel is read from the order, the trail of Odoo writes down what changed, and wholesale asks the market of the group against the market of the product.
+
+```php
+'app/Services/Odoo/StockAndOrders/Orders/SalesOfTheShop.php',
+'app/Services/Odoo/Trade/RecordsTradeEvents.php',
+'app/Services/Wholesale/WholesalePrices.php',
+```
+
+### 60. The group of the website
+
+List: `ThePreviewMarkIsWhereTheWebGroupPutsItTest`
+
+Reason: it is added last, so the mark of a preview is still put on every answer outside it.
+
+```php
+\App\Http\Middleware\SellAtTheCustomersPrices::class,     // after RecordWhatIsDownloaded and the gate of the auctions
 ```
 
 ### Kept where they are

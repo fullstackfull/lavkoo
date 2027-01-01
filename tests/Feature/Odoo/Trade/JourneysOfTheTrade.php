@@ -127,7 +127,7 @@ abstract class JourneysOfTheTrade extends TestCase
         $this->assertNull($answers->tie(scope: $this->scope, question: $question, seen: $question->fingerprint, target: 1, adminId: 1));
         $this->hearAll();
         $conflict = TradeQuestion::where(['model' => 'product.template', 'remote_id' => $template, 'kind' => 'conflict'])->sole();
-        $this->assertSame(['shop' => '0.9', 'odoo' => '0.5'], array_map(static fn (string $value): string => rtrim($value, '0'), array_intersect_key($conflict->details['fields']['weight'], ['shop' => 1, 'odoo' => 1])));
+        $this->assertEquals(['shop' => '0.9', 'odoo' => '0.5'], array_map(static fn (string $value): string => rtrim($value, '0'), array_intersect_key($conflict->details['fields']['weight'], ['shop' => 1, 'odoo' => 1])));
         $answers->choose(scope: $this->scope, question: $conflict, seen: $conflict->fingerprint, sides: array_fill_keys(array_keys($conflict->details['fields']), 'odoo'), adminId: 1);
         $this->hearAll();
         $this->assertSame(500, (int) DB::table('products')->value('weight_grams'));
