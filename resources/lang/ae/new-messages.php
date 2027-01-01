@@ -34286,4 +34286,8 @@ return [
 	'paymob_mylo_integration_number' => 'رقم التكامل لتقسيط Mylo',
 	'paymob_number_of_a_way_of_egypt_is_in_settings_payment_integrations' => 'لحساب في مصر فقط. في لوحة Paymob: Settings ثم Payment Integrations. اترك ما لا تعرضه فارغًا. إذا اختلف الرقم بين عملة وأخرى فاكتب: EGP 123, USD 456',
 	'paymob_check_integration_not_readable' => 'أحد أرقام التكامل غير مفهوم. اكتب الرقم وحده، أو: EGP 123, USD 456',
+	'paymob_has_no_number_for_this_way_in_this_currency' => 'لا يوجد في حساب Paymob رقم تكامل لطريقة الدفع هذه بهذه العملة. اكتبه في الحساب أولًا.',
+	'paymob_number_of_this_way_is_not_the_one_on_the_account' => 'الرقم المكتوب هنا لطريقة الدفع هذه يختلف عن الرقم الموجود في حساب Paymob.',
+	'paymob_does_not_have_this_way_at_this_account' => 'لا تقدّم Paymob طريقة الدفع هذه في منطقة هذا الحساب.',
+	'paymob_page_would_show_a_way_this_shop_closed' => 'ستعرض صفحة Paymob طريقة دفع أغلقها هذا المتجر. افتح طرق الدفع واحدة واحدة بدلًا من الصفحة.',
 ];

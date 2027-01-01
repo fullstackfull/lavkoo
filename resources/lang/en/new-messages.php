@@ -27414,4 +27414,8 @@ return [
 	'paymob_mylo_integration_number' => 'Integration number for instalments with Mylo',
 	'paymob_number_of_a_way_of_egypt_is_in_settings_payment_integrations' => 'For an account in Egypt only. In the Paymob dashboard: Settings, Payment Integrations. Leave what you do not offer empty. Where the number differs by currency write: EGP 123, USD 456',
 	'paymob_check_integration_not_readable' => 'One of the integration numbers cannot be read. Write the number alone, or: EGP 123, USD 456',
+	'paymob_has_no_number_for_this_way_in_this_currency' => 'The Paymob account has no integration number for this way to pay in this currency. Write it on the account first.',
+	'paymob_number_of_this_way_is_not_the_one_on_the_account' => 'The number written here for this way to pay is not the one on the Paymob account.',
+	'paymob_does_not_have_this_way_at_this_account' => 'Paymob does not offer this way to pay in the region of this account.',
+	'paymob_page_would_show_a_way_this_shop_closed' => 'The Paymob page would show a way to pay that this shop has closed. Open the ways one by one instead of the page.',
 ];

@@ -16762,4 +16762,8 @@ return [
 	'paymob_mylo_integration_number' => 'Mylo-এর কিস্তির ইন্টিগ্রেশন নম্বর',
 	'paymob_number_of_a_way_of_egypt_is_in_settings_payment_integrations' => 'শুধু মিশরের অ্যাকাউন্টের জন্য। Paymob ড্যাশবোর্ডে: Settings, Payment Integrations। যা দিচ্ছেন না তা খালি রাখুন। মুদ্রা অনুযায়ী নম্বর আলাদা হলে লিখুন: EGP 123, USD 456',
 	'paymob_check_integration_not_readable' => 'একটি ইন্টিগ্রেশন নম্বর পড়া যাচ্ছে না। শুধু নম্বরটি লিখুন, অথবা: EGP 123, USD 456',
+	'paymob_has_no_number_for_this_way_in_this_currency' => 'এই মুদ্রায় এই পেমেন্ট পদ্ধতির জন্য Paymob অ্যাকাউন্টে কোনো ইন্টিগ্রেশন নম্বর নেই। আগে অ্যাকাউন্টে নম্বরটি লিখুন।',
+	'paymob_number_of_this_way_is_not_the_one_on_the_account' => 'এই পেমেন্ট পদ্ধতির জন্য এখানে লেখা নম্বরটি Paymob অ্যাকাউন্টের নম্বরের সঙ্গে মেলে না।',
+	'paymob_does_not_have_this_way_at_this_account' => 'এই অ্যাকাউন্টের অঞ্চলে Paymob এই পেমেন্ট পদ্ধতি দেয় না।',
+	'paymob_page_would_show_a_way_this_shop_closed' => 'Paymob-এর পেজে এমন একটি পেমেন্ট পদ্ধতি দেখাবে যা এই দোকান বন্ধ রেখেছে। পেজের বদলে পদ্ধতিগুলো একটি একটি করে চালু করুন।',
 ];

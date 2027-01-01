@@ -23940,4 +23940,8 @@ return [
 	'paymob_mylo_integration_number' => 'Número de integración para cuotas con Mylo',
 	'paymob_number_of_a_way_of_egypt_is_in_settings_payment_integrations' => 'Solo para una cuenta de Egipto. En el panel de Paymob: Settings, Payment Integrations. Deja vacío lo que no ofreces. Si el número cambia según la moneda, escribe: EGP 123, USD 456',
 	'paymob_check_integration_not_readable' => 'No se entiende uno de los números de integración. Escribe solo el número, o bien: EGP 123, USD 456',
+	'paymob_has_no_number_for_this_way_in_this_currency' => 'La cuenta de Paymob no tiene número de integración para esta forma de pago en esta moneda. Escríbalo primero en la cuenta.',
+	'paymob_number_of_this_way_is_not_the_one_on_the_account' => 'El número escrito aquí para esta forma de pago no es el de la cuenta de Paymob.',
+	'paymob_does_not_have_this_way_at_this_account' => 'Paymob no ofrece esta forma de pago en la región de esta cuenta.',
+	'paymob_page_would_show_a_way_this_shop_closed' => 'La página de Paymob mostraría una forma de pago que esta tienda ha cerrado. Abra las formas de pago una por una en lugar de la página.',
 ];
