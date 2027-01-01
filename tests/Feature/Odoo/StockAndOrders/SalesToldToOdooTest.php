@@ -5,9 +5,11 @@ namespace Tests\Feature\Odoo\StockAndOrders;
 use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
 use App\Models\Odoo\OdooEvent;
+use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Engine\Installation;
 use App\Services\Odoo\StockAndOrders\Orders\SalePolicy;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
+use App\Services\Odoo\Taxes\Ties\TaxesOfADocument;
 use App\Services\SalesChannels\Sync\ChannelOrderIngestor;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Odoo\StockAndOrders\Support\TellsOfOrders;
@@ -231,6 +233,28 @@ class SalesToldToOdooTest extends TestCase
         $this->tell();
         $this->assertNull($this->reasonAside());
         $this->assertNotNull($this->saleOf(Refs::order(100)));
+    }
+
+    public function test_a_tax_that_was_not_tied_by_itself_comes_from_what_the_tax_part_decided_of_the_same_sale(): void
+    {
+        DB::table('odoo_links')->where(['local_type' => 'tax'])->delete();
+        $this->salesPolicy([SalePolicy::CONFIRM_WHEN => SalePolicy::PLACED]);
+        $this->place();
+        $decided = ['held' => 'tax_never_asked', 'side' => null, 'position' => null, 'lines' => []];
+        $this->mock(TaxesOfADocument::class)->shouldReceive('of')->andReturnUsing(static function (OdooScope $scope, string $type, string $id) use (&$decided): array {
+            return [$type, $id] === ['order', '100'] ? $decided : ['held' => 'asked_of_another'] + $decided;
+        });
+        $this->tell();
+        $this->assertSame('tax_not_tied', $this->reasonAside());
+        $this->assertSame([], $this->odoo->deeds());
+
+        $line = (string) DB::table('order_details')->value('id');
+        $decided = ['held' => null, 'side' => 'shop', 'position' => null, 'lines' => [$line => ['tax_ids' => [self::REMOTE_TAX]], 'shipping' => ['tax_ids' => []]]];
+        $this->travel(11)->minutes();
+        $this->tell();
+        $sale = $this->saleOf(Refs::order(100));
+        $this->assertSame(['sale', 3.294], [$sale['state'], $sale['amount_total']]);
+        $this->assertNull($this->reasonAside());
     }
 
     public function test_an_unrecorded_tax_is_not_guessed(): void

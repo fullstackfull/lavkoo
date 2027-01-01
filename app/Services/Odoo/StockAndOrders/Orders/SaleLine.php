@@ -13,7 +13,10 @@ final readonly class SaleLine
 
     public const SHIPPING = 'shipping';
 
-    /** @param list<int>|null $taxes `taxes.id`; empty where the shop charged none, null where it recorded nothing */
+    /**
+     * @param list<int>|null $taxes `taxes.id`; empty where the shop charged none, null where it recorded nothing
+     * @param string|null $of the line of ours these goods are, as the tax part names it
+     */
     public function __construct(
         public string $kind,
         public int $quantity,
@@ -21,6 +24,7 @@ final readonly class SaleLine
         public ?array $taxes,
         public ?int $productId = null,
         public string $variant = '',
+        public ?string $of = null,
     ) {
     }
 

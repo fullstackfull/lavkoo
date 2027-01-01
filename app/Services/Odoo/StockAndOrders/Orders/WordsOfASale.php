@@ -19,6 +19,7 @@ class WordsOfASale
         private readonly NamesReferences $references,
         private readonly ReadsOdoo $odoo,
         private readonly SalePolicy $policy,
+        private readonly TaxesInOdoo $taxes,
     ) {
     }
 
@@ -49,15 +50,16 @@ class WordsOfASale
     public function lines(OdooScope $scope, SaleOfTheShop $sale): array
     {
         $taxField = $this->odoo->has($scope, Refs::SALE_LINE, ['tax_ids']) ? 'tax_ids' : 'tax_id';
+        $taxes = $this->taxes->of($scope, $sale);
 
-        return array_map(fn (SaleLine $line): array => [0, 0, [
+        return array_map(fn (SaleLine $line, array $taxesOfIt): array => [0, 0, [
             'product_id' => $this->productOf($scope, $line),
             'product_uom_qty' => $line->quantity,
             'price_unit' => (string) $line->unitPrice,
             // A price list of Odoo would take its own discount off our price.
             'discount' => 0,
-            $taxField => [[6, 0, $this->taxesOf($scope, $line)]],
-        ]], $sale->lines);
+            $taxField => [[6, 0, $taxesOfIt]],
+        ]], $sale->lines, $taxes);
     }
 
     private function partnerOf(OdooScope $scope, SaleOfTheShop $sale): int
@@ -78,19 +80,6 @@ class WordsOfASale
                 ? throw new OdooStoppedHere('line_without_a_product')
                 : $this->tied($scope, Refs::product(id: $line->productId, variant: $line->variant), Refs::PRODUCT, 'product_not_tied'),
         };
-    }
-
-    /** @return list<int> */
-    private function taxesOf(OdooScope $scope, SaleLine $line): array
-    {
-        if ($line->taxes !== null) {
-            return array_map(fn (int $taxId): int => $this->tied($scope, Refs::tax(id: $taxId), Refs::TAX, 'tax_not_tied'), $line->taxes);
-        }
-        if ($this->policy->is($scope, SalePolicy::UNRECORDED_TAX, SalePolicy::NO_TAX)) {
-            return [];
-        }
-
-        return [$this->policy->number($scope, SalePolicy::UNRECORDED_TAX) ?? throw new OdooStoppedHere('tax_not_recorded')];
     }
 
     private function tied(OdooScope $scope, LocalRef $local, string $model, string $otherwise): int

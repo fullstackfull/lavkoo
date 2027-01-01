@@ -98,7 +98,7 @@ class SalesOfTheShop
         // A tax of a marketplace is an amount and never one of our own classes, so it is not known which it is.
         $lines = $mapping->lines->filter(static fn (ExternalOrderLine $line): bool => $line->activeQuantity() > 0)->sortBy('id')->flatMap(static function (ExternalOrderLine $line): array {
             $share = static fn (?string $amount): Money => Money::of($amount ?? '0')->times($line->activeQuantity())->dividedBy(max(1, $line->quantity));
-            $goods = new SaleLine(kind: SaleLine::GOODS, quantity: $line->activeQuantity(), unitPrice: Money::of((string) ($line->unit_price ?? '0')), taxes: null, productId: $line->product_id, variant: (string) $line->variant_key);
+            $goods = new SaleLine(kind: SaleLine::GOODS, quantity: $line->activeQuantity(), unitPrice: Money::of((string) ($line->unit_price ?? '0')), taxes: null, productId: $line->product_id, variant: (string) $line->variant_key, of: (string) $line->id);
             $discount = $share($line->discount_total);
 
             return $discount->isZero() ? [$goods] : [$goods, new SaleLine(kind: SaleLine::DISCOUNT, quantity: 1, unitPrice: $discount->negated(), taxes: null)];
@@ -143,7 +143,7 @@ class SalesOfTheShop
             $group = json_encode($taxesOfIt);
             $price = Money::of((string) $detail->price);
             $discount = Money::of((string) ($detail->discount ?? 0));
-            $lines[] = new SaleLine(kind: SaleLine::GOODS, quantity: (int) $detail->qty, unitPrice: $price, taxes: $taxesOfIt, productId: (int) $detail->product_id, variant: (string) $detail->variant);
+            $lines[] = new SaleLine(kind: SaleLine::GOODS, quantity: (int) $detail->qty, unitPrice: $price, taxes: $taxesOfIt, productId: (int) $detail->product_id, variant: (string) $detail->variant, of: (string) $detail->id);
             $net[$group] = ($net[$group] ?? Money::zero())->plus($price->times((int) $detail->qty)->minus($discount));
             $off[$group] = ($off[$group] ?? Money::zero())->plus($discount);
         }
