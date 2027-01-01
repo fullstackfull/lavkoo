@@ -27,7 +27,7 @@ return new class extends Migration {
             $table->string('refund_reference', 191)->nullable();
             $table->json('says')->nullable();
             $table->string('state', 32);
-            $table->string('reason', 64)->nullable();
+            $table->string('waits_for', 64)->nullable();
             $table->unsignedInteger('deliveries')->default(1);
             $table->unsignedInteger('tries')->default(0);
             $table->timestamps();

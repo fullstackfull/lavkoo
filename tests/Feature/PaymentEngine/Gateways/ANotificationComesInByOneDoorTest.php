@@ -133,7 +133,7 @@ class ANotificationComesInByOneDoorTest extends TestCase
     public function test_one_that_comes_before_its_payment_is_known_waits_and_is_heard_again(): void
     {
         $this->delivers(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1'])->assertOk();
-        $this->assertSame([PaymentNotice::WAITING, 'no_attempt_yet'], [$this->theNotice()->state, $this->theNotice()->reason]);
+        $this->assertSame([PaymentNotice::WAITING, 'no_attempt_yet'], [$this->theNotice()->state, $this->theNotice()->waits_for]);
         $this->assertSame([], $this->provider->asked);
 
         $attempt = $this->anAttempt(reference: 'pay_1');
@@ -164,11 +164,11 @@ class ANotificationComesInByOneDoorTest extends TestCase
         $attempt = $this->anAttempt(reference: 'pay_1');
         $this->provider->answers = static fn (): ProviderAnswer => new ProviderAnswer(state: PaymentState::UNKNOWN);
         $this->delivers(['event' => 'paid', 'id' => 'evt_1', 'payment' => 'pay_1'])->assertOk();
-        $this->assertSame('not_known_yet', $this->theNotice()->reason);
+        $this->assertSame('not_known_yet', $this->theNotice()->waits_for);
 
         $this->provider->answers = static fn () => throw new RuntimeException('the line was cut, and here is the-secret-of-kuwait');
         app(NotificationsDoor::class)->hearAgain(limit: 10, minutesSinceTheLastTry: 0);
-        $this->assertSame([PaymentNotice::WAITING, 'failed', 2], [$this->theNotice()->state, $this->theNotice()->reason, $this->theNotice()->tries]);
+        $this->assertSame([PaymentNotice::WAITING, 'failed', 2], [$this->theNotice()->state, $this->theNotice()->waits_for, $this->theNotice()->tries]);
 
         $this->provider->answers = null;
         $this->assertSame(['heard' => 1, 'kept' => 0], app(NotificationsDoor::class)->hearAgain(limit: 10, minutesSinceTheLastTry: 0));
@@ -182,7 +182,7 @@ class ANotificationComesInByOneDoorTest extends TestCase
 
         app(NotificationsDoor::class)->hearAgain(limit: 10, minutesSinceTheLastTry: 0);
 
-        $this->assertSame([PaymentNotice::GIVEN_UP, 'no_attempt_yet'], [$this->theNotice()->state, $this->theNotice()->reason]);
+        $this->assertSame([PaymentNotice::GIVEN_UP, 'no_attempt_yet'], [$this->theNotice()->state, $this->theNotice()->waits_for]);
         $this->assertSame(['heard' => 0, 'kept' => 0], app(NotificationsDoor::class)->hearAgain(limit: 10, minutesSinceTheLastTry: 0));
     }
 
@@ -244,7 +244,7 @@ class ANotificationComesInByOneDoorTest extends TestCase
 
         $this->delivers(['event' => 'looked_at', 'id' => 'evt_2', 'payment' => 'pay_1'])->assertOk();
         $this->assertCount(1, $this->attempts->heard);
-        $this->assertSame('nothing_was_said', PaymentNotice::query()->where('event_id', 'evt_2')->value('reason'));
+        $this->assertSame('nothing_was_said', PaymentNotice::query()->where('event_id', 'evt_2')->value('waits_for'));
     }
 
     public function test_a_notice_of_a_refund_is_kept_and_not_read_as_a_payment(): void

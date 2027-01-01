@@ -34,7 +34,7 @@ The thirteen pull requests below merged into `main` without the reading R5 asks 
 merge changed is only that no generated list can find them any more. Nothing in this part is regenerated -- it is the tool's output of 2026-11-29, kept verbatim -- and the
 `R5` row of [REVIEW_GATES.md](REVIEW_GATES.md) points at this section rather than at the pull request numbers it used to name.
 
-247 lines in 13 pull requests.
+406 lines in 14 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
@@ -51,6 +51,7 @@ merge changed is only that no generated list can find them any more. Nothing in 
 | 107 | 10 | docs(gcc): F-01, one active theme per storefront (what is done, the readers and the ones that cache, what is n |
 | 111 | 1 | feat(gcc): a storefront is a draft, ready, active or paused (browse only, maintenance or redirect), kept in th |
 | 115 | 156 | feat(gcc): the lifecycle and the legal texts of a storefront are run from the admin panel, behind three permis |
+| 316 | 159 | Payments: the gateways that stood before, under one engine |
 
 ## PR 42
 
@@ -70412,3 +70413,167 @@ rows below are the tool's output of 2026-11-29, frozen for the reason part 1 giv
 | `origin/gcc/development` | `assets/language/ar.json` | `platform_admin_stock_pools_short` | مجموعات لم تستطع منح كل قناة نصيبها |
 | `origin/gcc/development` | `assets/language/ar.json` | `platform_admin_stock_pools_short_units` | وحدات ناقصة في تلك المجموعات |
 | `origin/gcc/development` | `assets/language/ar.json` | `platform_admin_stock_inventory_not_recorded` | حجوزات المخزون والمجموعات المشتركة غير مسجّلة بالكامل على هذه المنصة. |
+
+## PR 316
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `api_url` | عنوان الواجهة البرمجية |
+| `resources/lang/ae/new-messages.php` | `serial` | الرقم التسلسلي |
+| `resources/lang/ae/new-messages.php` | `xendit` | زنديت |
+| `resources/lang/ae/new-messages.php` | `amazon_pay` | أمازون باي |
+| `resources/lang/ae/new-messages.php` | `iyzi_pay` | إيزيكو |
+| `resources/lang/ae/new-messages.php` | `hyper_pay` | هايبر باي |
+| `resources/lang/ae/new-messages.php` | `foloosi` | فلوسي |
+| `resources/lang/ae/new-messages.php` | `ccavenue` | سي سي أفينيو |
+| `resources/lang/ae/new-messages.php` | `pvit` | بي فيت |
+| `resources/lang/ae/new-messages.php` | `moncash` | مون كاش |
+| `resources/lang/ae/new-messages.php` | `thawani` | ثواني |
+| `resources/lang/ae/new-messages.php` | `tap` | تاب للمدفوعات |
+| `resources/lang/ae/new-messages.php` | `viva_wallet` | فيفا واليت |
+| `resources/lang/ae/new-messages.php` | `hubtel` | هابتل |
+| `resources/lang/ae/new-messages.php` | `maxicash` | ماكسي كاش |
+| `resources/lang/ae/new-messages.php` | `esewa` | إي سيوا |
+| `resources/lang/ae/new-messages.php` | `swish` | سويش |
+| `resources/lang/ae/new-messages.php` | `momo` | إم تي إن مومو |
+| `resources/lang/ae/new-messages.php` | `payfast` | باي فاست |
+| `resources/lang/ae/new-messages.php` | `worldpay` | وورلد باي |
+| `resources/lang/ae/new-messages.php` | `sixcash` | سيكس كاش |
+| `resources/lang/ae/new-messages.php` | `phonepe` | فون بي |
+| `resources/lang/ae/new-messages.php` | `cashfree` | كاش فري |
+| `resources/lang/ae/new-messages.php` | `instamojo` | إنستاموجو |
+| `resources/lang/ae/new-messages.php` | `mercadopago_pix` | ميركادو باغو بيكس |
+| `resources/lang/ae/new-messages.php` | `cinetpay` | سينت باي |
+| `resources/lang/ae/new-messages.php` | `tamara` | تمارا |
+| `resources/lang/ae/new-messages.php` | `api_user` | مستخدم الواجهة البرمجية |
+| `resources/lang/ae/new-messages.php` | `subscription_key` | مفتاح الاشتراك |
+| `resources/lang/ae/new-messages.php` | `access_code` | رمز الوصول |
+| `resources/lang/ae/new-messages.php` | `pass_phrase` | عبارة المرور |
+| `resources/lang/ae/new-messages.php` | `merchant_identifier` | معرّف التاجر |
+| `resources/lang/ae/new-messages.php` | `merchant_number` | رقم التاجر |
+| `resources/lang/ae/new-messages.php` | `org_unit_id` | معرّف الوحدة التنظيمية |
+| `resources/lang/ae/new-messages.php` | `jwt_issuer` | جهة إصدار JWT |
+| `resources/lang/ae/new-messages.php` | `mac` | مفتاح MAC |
+| `resources/lang/ae/new-messages.php` | `merchant_code` | رمز التاجر |
+| `resources/lang/ae/new-messages.php` | `xml_password` | كلمة مرور XML |
+| `resources/lang/ae/new-messages.php` | `secured_key` | المفتاح المؤمَّن |
+| `resources/lang/ae/new-messages.php` | `merchant_password` | كلمة مرور التاجر |
+| `resources/lang/ae/new-messages.php` | `api_id` | معرّف الواجهة البرمجية |
+| `resources/lang/ae/new-messages.php` | `source_code` | رمز مصدر صفحة الدفع |
+| `resources/lang/ae/new-messages.php` | `mc_tel_merchant` | رقم هاتف التاجر للدفع بالجوال |
+| `resources/lang/ae/new-messages.php` | `mc_merchant_code` | رمز التاجر للدفع بالجوال |
+| `resources/lang/ae/new-messages.php` | `working_key` | مفتاح التشغيل |
+| `resources/lang/ae/new-messages.php` | `activation_code` | رمز التفعيل |
+| `resources/lang/ae/new-messages.php` | `terminal_currency` | عملة نقطة البيع |
+| `resources/lang/ae/new-messages.php` | `gateway_limit_refund_at_the_provider` | يُعاد المال من موقع مزود الدفع، وليس من هنا. |
+| `resources/lang/ae/new-messages.php` | `gateway_limit_cannot_be_asked` | لا يستطيع المتجر أن يسأله عن مصير الدفعة، ولا يُعرف ذلك إلا من رده الموقَّع. ويُعاد المال من موقع مزود الدفع. |
+| `resources/lang/ae/new-messages.php` | `gateway_limit_one_set_of_keys` | مجموعة واحدة من المفاتيح تخدم المتجر كله، ولا يمكن بعد أن يكون لكل شركة حسابها. |
+| `resources/lang/ae/new-messages.php` | `gateway_limit_addon` | لا يعمل إلا بإضافة غير مثبتة في هذا المتجر. |
+| `resources/lang/ae/new-messages.php` | `gateway_limit_name_only` | لا يوجد منه هنا إلا الاسم، ولا توجد صفحة تبدأ الدفع به. |
+| `resources/lang/ae/new-messages.php` | `gateway_limit_refund_confirmed_by_hand` | يؤكد شخص تنفيذ الاسترداد من موقع مزود الدفع. |
+| `resources/lang/ks/new-messages.php` | `api_url` | عنوان الواجهة البرمجية |
+| `resources/lang/ks/new-messages.php` | `serial` | الرقم التسلسلي |
+| `resources/lang/ks/new-messages.php` | `xendit` | زنديت |
+| `resources/lang/ks/new-messages.php` | `amazon_pay` | أمازون باي |
+| `resources/lang/ks/new-messages.php` | `iyzi_pay` | إيزيكو |
+| `resources/lang/ks/new-messages.php` | `hyper_pay` | هايبر باي |
+| `resources/lang/ks/new-messages.php` | `foloosi` | فلوسي |
+| `resources/lang/ks/new-messages.php` | `ccavenue` | سي سي أفينيو |
+| `resources/lang/ks/new-messages.php` | `pvit` | بي فيت |
+| `resources/lang/ks/new-messages.php` | `moncash` | مون كاش |
+| `resources/lang/ks/new-messages.php` | `thawani` | ثواني |
+| `resources/lang/ks/new-messages.php` | `tap` | تاب للمدفوعات |
+| `resources/lang/ks/new-messages.php` | `viva_wallet` | فيفا واليت |
+| `resources/lang/ks/new-messages.php` | `hubtel` | هابتل |
+| `resources/lang/ks/new-messages.php` | `maxicash` | ماكسي كاش |
+| `resources/lang/ks/new-messages.php` | `esewa` | إي سيوا |
+| `resources/lang/ks/new-messages.php` | `swish` | سويش |
+| `resources/lang/ks/new-messages.php` | `momo` | إم تي إن مومو |
+| `resources/lang/ks/new-messages.php` | `payfast` | باي فاست |
+| `resources/lang/ks/new-messages.php` | `worldpay` | وورلد باي |
+| `resources/lang/ks/new-messages.php` | `sixcash` | سيكس كاش |
+| `resources/lang/ks/new-messages.php` | `phonepe` | فون بي |
+| `resources/lang/ks/new-messages.php` | `cashfree` | كاش فري |
+| `resources/lang/ks/new-messages.php` | `instamojo` | إنستاموجو |
+| `resources/lang/ks/new-messages.php` | `mercadopago_pix` | ميركادو باغو بيكس |
+| `resources/lang/ks/new-messages.php` | `cinetpay` | سينت باي |
+| `resources/lang/ks/new-messages.php` | `tamara` | تمارا |
+| `resources/lang/ks/new-messages.php` | `api_user` | مستخدم الواجهة البرمجية |
+| `resources/lang/ks/new-messages.php` | `subscription_key` | مفتاح الاشتراك |
+| `resources/lang/ks/new-messages.php` | `access_code` | رمز الوصول |
+| `resources/lang/ks/new-messages.php` | `pass_phrase` | عبارة المرور |
+| `resources/lang/ks/new-messages.php` | `merchant_identifier` | معرّف التاجر |
+| `resources/lang/ks/new-messages.php` | `merchant_number` | رقم التاجر |
+| `resources/lang/ks/new-messages.php` | `org_unit_id` | معرّف الوحدة التنظيمية |
+| `resources/lang/ks/new-messages.php` | `jwt_issuer` | جهة إصدار JWT |
+| `resources/lang/ks/new-messages.php` | `mac` | مفتاح MAC |
+| `resources/lang/ks/new-messages.php` | `merchant_code` | رمز التاجر |
+| `resources/lang/ks/new-messages.php` | `xml_password` | كلمة مرور XML |
+| `resources/lang/ks/new-messages.php` | `secured_key` | المفتاح المؤمَّن |
+| `resources/lang/ks/new-messages.php` | `merchant_password` | كلمة مرور التاجر |
+| `resources/lang/ks/new-messages.php` | `api_id` | معرّف الواجهة البرمجية |
+| `resources/lang/ks/new-messages.php` | `source_code` | رمز مصدر صفحة الدفع |
+| `resources/lang/ks/new-messages.php` | `mc_tel_merchant` | رقم هاتف التاجر للدفع بالجوال |
+| `resources/lang/ks/new-messages.php` | `mc_merchant_code` | رمز التاجر للدفع بالجوال |
+| `resources/lang/ks/new-messages.php` | `working_key` | مفتاح التشغيل |
+| `resources/lang/ks/new-messages.php` | `activation_code` | رمز التفعيل |
+| `resources/lang/ks/new-messages.php` | `terminal_currency` | عملة نقطة البيع |
+| `resources/lang/ks/new-messages.php` | `gateway_limit_refund_at_the_provider` | يُعاد المال من موقع مزود الدفع، وليس من هنا. |
+| `resources/lang/ks/new-messages.php` | `gateway_limit_cannot_be_asked` | لا يستطيع المتجر أن يسأله عن مصير الدفعة، ولا يُعرف ذلك إلا من رده الموقَّع. ويُعاد المال من موقع مزود الدفع. |
+| `resources/lang/ks/new-messages.php` | `gateway_limit_one_set_of_keys` | مجموعة واحدة من المفاتيح تخدم المتجر كله، ولا يمكن بعد أن يكون لكل شركة حسابها. |
+| `resources/lang/ks/new-messages.php` | `gateway_limit_addon` | لا يعمل إلا بإضافة غير مثبتة في هذا المتجر. |
+| `resources/lang/ks/new-messages.php` | `gateway_limit_name_only` | لا يوجد منه هنا إلا الاسم، ولا توجد صفحة تبدأ الدفع به. |
+| `resources/lang/ks/new-messages.php` | `gateway_limit_refund_confirmed_by_hand` | يؤكد شخص تنفيذ الاسترداد من موقع مزود الدفع. |
+| `resources/lang/sa/new-messages.php` | `xendit` | زنديت |
+| `resources/lang/sa/new-messages.php` | `amazon_pay` | أمازون باي |
+| `resources/lang/sa/new-messages.php` | `iyzi_pay` | إيزيكو |
+| `resources/lang/sa/new-messages.php` | `hyper_pay` | هايبر باي |
+| `resources/lang/sa/new-messages.php` | `foloosi` | فلوسي |
+| `resources/lang/sa/new-messages.php` | `ccavenue` | سي سي أفينيو |
+| `resources/lang/sa/new-messages.php` | `pvit` | بي فيت |
+| `resources/lang/sa/new-messages.php` | `moncash` | مون كاش |
+| `resources/lang/sa/new-messages.php` | `thawani` | ثواني |
+| `resources/lang/sa/new-messages.php` | `tap` | تاب للمدفوعات |
+| `resources/lang/sa/new-messages.php` | `viva_wallet` | فيفا واليت |
+| `resources/lang/sa/new-messages.php` | `hubtel` | هابتل |
+| `resources/lang/sa/new-messages.php` | `maxicash` | ماكسي كاش |
+| `resources/lang/sa/new-messages.php` | `esewa` | إي سيوا |
+| `resources/lang/sa/new-messages.php` | `swish` | سويش |
+| `resources/lang/sa/new-messages.php` | `momo` | إم تي إن مومو |
+| `resources/lang/sa/new-messages.php` | `payfast` | باي فاست |
+| `resources/lang/sa/new-messages.php` | `worldpay` | وورلد باي |
+| `resources/lang/sa/new-messages.php` | `sixcash` | سيكس كاش |
+| `resources/lang/sa/new-messages.php` | `phonepe` | فون بي |
+| `resources/lang/sa/new-messages.php` | `cashfree` | كاش فري |
+| `resources/lang/sa/new-messages.php` | `instamojo` | إنستاموجو |
+| `resources/lang/sa/new-messages.php` | `mercadopago_pix` | ميركادو باغو بيكس |
+| `resources/lang/sa/new-messages.php` | `cinetpay` | سينت باي |
+| `resources/lang/sa/new-messages.php` | `tamara` | تمارا |
+| `resources/lang/sa/new-messages.php` | `api_user` | مستخدم الواجهة البرمجية |
+| `resources/lang/sa/new-messages.php` | `subscription_key` | مفتاح الاشتراك |
+| `resources/lang/sa/new-messages.php` | `access_code` | رمز الوصول |
+| `resources/lang/sa/new-messages.php` | `pass_phrase` | عبارة المرور |
+| `resources/lang/sa/new-messages.php` | `merchant_identifier` | معرّف التاجر |
+| `resources/lang/sa/new-messages.php` | `merchant_number` | رقم التاجر |
+| `resources/lang/sa/new-messages.php` | `org_unit_id` | معرّف الوحدة التنظيمية |
+| `resources/lang/sa/new-messages.php` | `jwt_issuer` | جهة إصدار JWT |
+| `resources/lang/sa/new-messages.php` | `mac` | مفتاح MAC |
+| `resources/lang/sa/new-messages.php` | `merchant_code` | رمز التاجر |
+| `resources/lang/sa/new-messages.php` | `xml_password` | كلمة مرور XML |
+| `resources/lang/sa/new-messages.php` | `secured_key` | المفتاح المؤمَّن |
+| `resources/lang/sa/new-messages.php` | `merchant_password` | كلمة مرور التاجر |
+| `resources/lang/sa/new-messages.php` | `api_id` | معرّف الواجهة البرمجية |
+| `resources/lang/sa/new-messages.php` | `source_code` | رمز مصدر صفحة الدفع |
+| `resources/lang/sa/new-messages.php` | `mc_tel_merchant` | رقم هاتف التاجر للدفع بالجوال |
+| `resources/lang/sa/new-messages.php` | `mc_merchant_code` | رمز التاجر للدفع بالجوال |
+| `resources/lang/sa/new-messages.php` | `working_key` | مفتاح التشغيل |
+| `resources/lang/sa/new-messages.php` | `serial` | الرقم التسلسلي |
+| `resources/lang/sa/new-messages.php` | `api_url` | عنوان الواجهة البرمجية |
+| `resources/lang/sa/new-messages.php` | `activation_code` | رمز التفعيل |
+| `resources/lang/sa/new-messages.php` | `terminal_currency` | عملة نقطة البيع |
+| `resources/lang/sa/new-messages.php` | `gateway_limit_refund_at_the_provider` | يُعاد المال من موقع مزود الدفع، وليس من هنا. |
+| `resources/lang/sa/new-messages.php` | `gateway_limit_cannot_be_asked` | لا يستطيع المتجر أن يسأله عن مصير الدفعة، ولا يُعرف ذلك إلا من رده الموقَّع. ويُعاد المال من موقع مزود الدفع. |
+| `resources/lang/sa/new-messages.php` | `gateway_limit_one_set_of_keys` | مجموعة واحدة من المفاتيح تخدم المتجر كله، ولا يمكن بعد أن يكون لكل شركة حسابها. |
+| `resources/lang/sa/new-messages.php` | `gateway_limit_addon` | لا يعمل إلا بإضافة غير مثبتة في هذا المتجر. |
+| `resources/lang/sa/new-messages.php` | `gateway_limit_name_only` | لا يوجد منه هنا إلا الاسم، ولا توجد صفحة تبدأ الدفع به. |
+| `resources/lang/sa/new-messages.php` | `gateway_limit_refund_confirmed_by_hand` | يؤكد شخص تنفيذ الاسترداد من موقع مزود الدفع. |

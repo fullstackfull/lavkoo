@@ -105,7 +105,7 @@ final class PaymentNotices
         PaymentNotice::query()
             ->whereKey($kept->id)
             ->when($state !== PaymentNotice::HEARD, static fn ($query) => $query->where('state', '!=', PaymentNotice::HEARD))
-            ->update(['state' => $state, 'reason' => $reason, 'tries' => $kept->tries + 1]);
+            ->update(['state' => $state, 'waits_for' => $reason, 'tries' => $kept->tries + 1]);
     }
 
     /** @return array<string, mixed> without the provider's own words, which may name a customer, and without an address to send anybody to */

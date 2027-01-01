@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $refund_reference
  * @property array<string, mixed>|null $says
  * @property string $state
- * @property string|null $reason
+ * @property string|null $waits_for
  * @property int $deliveries
  * @property int $tries
  */
@@ -38,7 +38,7 @@ class PaymentNotice extends Model
 
     protected $fillable = [
         'payment_gateway_account_id', 'gateway', 'fingerprint', 'event', 'event_id', 'provider_reference', 'our_reference', 'refund_reference', 'says',
-        'state', 'reason', 'deliveries', 'tries',
+        'state', 'waits_for', 'deliveries', 'tries',
     ];
 
     protected $casts = ['payment_gateway_account_id' => 'integer', 'says' => 'array', 'deliveries' => 'integer', 'tries' => 'integer'];
