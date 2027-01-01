@@ -15,7 +15,7 @@
                                 {{ translate($finding['label']) }}
                                 @if ($finding['page'] !== $page)<span class="tb-compat__where">({{ translateIfKnown($finding['page']) }})</span>@endif
                             @endif
-                            — {{ translate($finding['reason_key']) }}. {{ translate($finding['fix_key']) }}.
+                            <span>{{ translate($finding['reason_key']) }}. {{ translate($finding['fix_key']) }}.</span>
                         </li>
                     @endforeach
                 </ul>
@@ -60,8 +60,8 @@
                 <ul>
                     @foreach ($compatibility['withheld'] as $gap)
                         <li>
-                            {{ translate($gap['label']) }}@if($gap['count'] > 1) ×{{ $gap['count'] }}@endif
-                            — {{ translate($gap['reason']) }}
+                            {{ translate($gap['label']) }}@if($gap['count'] > 1) ×{{ $gap['count'] }}@endif:
+                            {{ translate($gap['reason']) }}
                         </li>
                     @endforeach
                 </ul>

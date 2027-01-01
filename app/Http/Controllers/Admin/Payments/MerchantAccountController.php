@@ -99,7 +99,7 @@ class MerchantAccountController extends PaymentPanelController
         $checks->keep(accountId: $card->id, check: $check, adminId: auth('admin')->id());
         $this->audit->record(action: 'payments.account_checked', subject: ['type' => 'merchant_account', 'id' => $card->id], after: ['asked' => $check->asked, 'passed' => $check->passed], country: $card->country);
 
-        $said = WordsOfPaying::named($check->words) . ' — ' . translate($check->asked ? 'the_provider_was_asked' : 'the_provider_was_not_asked');
+        $said = WordsOfPaying::named($check->words) . '. ' . translate($check->asked ? 'the_provider_was_asked' : 'the_provider_was_not_asked');
         $check->passed ? ToastMagic::success($said) : ToastMagic::error($said);
 
         return back();

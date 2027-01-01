@@ -14,7 +14,7 @@
 
         @foreach ($conflicts as $conflict)
             @php($said = $words->of(change: $conflict))
-            <p class="k-pay-note is-bad"><x-k.icon name="alert" :size="17" /><span><bdi>{{ $said['what'] }}</bdi>@if ($said['field']): {{ $said['field'] }}@endif — {{ translate('both_of_you_changed_this_and_theirs_stayed') }}</span></p>
+            <p class="k-pay-note is-bad"><x-k.icon name="alert" :size="17" /><span><bdi>{{ $said['what'] }}</bdi>@if ($said['field']): {{ $said['field'] }}@endif. {{ translate('both_of_you_changed_this_and_theirs_stayed') }}</span></p>
         @endforeach
         @if ($draft->isBegun) @include('admin-views.payments.plans._draft') @endif
 

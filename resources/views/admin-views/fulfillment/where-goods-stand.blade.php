@@ -29,7 +29,7 @@
                                 @foreach ($places as $goods)
                                     <tr>
                                         <td class="k-cell--grows"><b><bdi>{{ $goods->place->name }}</bdi></b> @if ($goods->isAnImage())<x-k.badge>{{ translate('image_of_another_place') }}</x-k.badge>@endif @if ($goods->isOld)<x-k.badge tone="warning">{{ translate('its_count_is_old') }}</x-k.badge>@endif
-                                            <p class="k-note"><bdi>{{ $whose($goods->goodsOf()) }}</bdi>@if ($goods->readAt) · {{ dateForItsReaders($goods->readAt, 'j M, h:i A') }}@endif</p></td>
+                                            <p class="k-note"><bdi>{{ $whose($goods->goodsOf()) }}</bdi></p>@if ($goods->readAt)<p class="k-note">{{ dateForItsReaders($goods->readAt, 'j M, h:i A') }}</p>@endif</td>
                                         @foreach ($states as $state)<td class="k-table__num"><span class="k-num">{{ $goods->$state === null ? '—' : number_format($goods->$state) }}</span></td>@endforeach
                                     </tr>
                                 @endforeach

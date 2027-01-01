@@ -58,7 +58,7 @@ class CarrierMoneyController extends CarrierDeskController
         return $this->done(function () use ($here, $from, $until): string {
             $counts = $this->money->read($here->provider(), $here->accountKey(), $from, $until);
 
-            return translate('the_money_lines_were_read') . ': ' . number_format($counts['told']) . ' · ' . translate('without_a_parcel') . ': ' . number_format($counts['without_a_parcel']);
+            return sideBySide([translate('the_money_lines_were_read') . ': ' . number_format($counts['told']), translate('without_a_parcel') . ': ' . number_format($counts['without_a_parcel'])]);
         });
     }
 

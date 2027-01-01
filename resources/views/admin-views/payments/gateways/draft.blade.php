@@ -9,7 +9,7 @@
         @include('admin-views.payments.gateways._head', ['current' => 'draft'])
 
         @foreach ($conflicts as $conflict)
-            <p class="k-pay-note is-bad"><x-k.icon name="alert" :size="17" /><span>{{ $words->row(section: $conflict['section'], key: $conflict['key']) }}@if ($conflict['field']): {{ \App\Services\Payments\Panel\WordsOfPaying::field($conflict['field']) }}@endif — {{ translate('both_of_you_changed_this_and_theirs_stayed') }}</span></p>
+            <p class="k-pay-note is-bad"><x-k.icon name="alert" :size="17" /><span>{{ $words->row(section: $conflict['section'], key: $conflict['key']) }}@if ($conflict['field']): {{ \App\Services\Payments\Panel\WordsOfPaying::field($conflict['field']) }}@endif. {{ translate('both_of_you_changed_this_and_theirs_stayed') }}</span></p>
         @endforeach
 
         @if (!$draft->isBegun)

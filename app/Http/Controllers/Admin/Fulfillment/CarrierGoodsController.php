@@ -54,7 +54,7 @@ class CarrierGoodsController extends CarrierDeskController
             $read = $this->goods->readTheList($here->provider(), $here->accountKey());
             $matched = $this->goods->match($here->provider(), $here->accountKey(), by: auth('admin')->id());
 
-            return translate('the_list_was_read') . ': ' . number_format($read) . ' · ' . translate('matched') . ': ' . number_format($matched['matched']);
+            return sideBySide([translate('the_list_was_read') . ': ' . number_format($read), translate('matched') . ': ' . number_format($matched['matched'])]);
         });
     }
 

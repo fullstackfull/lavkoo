@@ -53,7 +53,7 @@
                             <x-k.field :label="translate('region_at_the_provider')" for="new-region" required :hint="translate('the_address_behind_a_region_is_known_to_the_connector_and_is_never_typed')">
                                 <select class="form-select" id="new-region" name="region" required data-k-region>
                                     <option value="">{{ translate('choose') }}</option>
-                                    @foreach ($gateway->regions as $region => $host)<option value="{{ $region }}" @selected(old('region') === $region)>{{ \App\Services\Payments\Panel\WordsOfPaying::region($region) }} — {{ parse_url($host, PHP_URL_HOST) ?: $host }}</option>@endforeach
+                                    @foreach ($gateway->regions as $region => $host)<option value="{{ $region }}" @selected(old('region') === $region)>{{ sideBySide([\App\Services\Payments\Panel\WordsOfPaying::region($region), parse_url($host, PHP_URL_HOST) ?: $host]) }}</option>@endforeach
                                 </select>
                             </x-k.field>
                         @endif

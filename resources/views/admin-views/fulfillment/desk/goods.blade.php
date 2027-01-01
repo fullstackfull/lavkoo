@@ -1,7 +1,7 @@
 @php use App\Models\CarrierGood; @endphp
 @extends('layouts.admin.app')
 
-@section('title', $here->carrier->label() . ' · ' . translate('its_products'))
+@section('title', sideBySide([$here->carrier->label(), translate('its_products')]))
 
 @section('content')
     <x-k.area name="supply" script />
@@ -83,7 +83,7 @@
             </x-k.pane>
             <x-k.pane :title="translate('boxes_parcels_leave_in')">
                 @if ($boxes->isNotEmpty())
-                    <x-k.facts lines :items="$boxes->map(static fn ($box): array => [$box->name . ' · ' . translate($box->state->labelKey()), (float) $box->length_cm . ' × ' . (float) $box->width_cm . ' × ' . (float) $box->height_cm])->all()" />
+                    <x-k.facts lines :items="$boxes->map(static fn ($box): array => [sideBySide([$box->name, translate($box->state->labelKey())]), (float) $box->length_cm . ' × ' . (float) $box->width_cm . ' × ' . (float) $box->height_cm])->all()" />
                 @endif
                 <form method="POST" action="{{ $here->url('goods.box') }}" class="k-sheet">@csrf
                     <div class="k-fields">
@@ -100,7 +100,7 @@
         @if ($desk->matches_goods)
             <x-k.pane :title="translate('cartons_and_packs')" :note="translate('kept_here_and_not_told_to_the_carrier')">
                 @if ($units->isNotEmpty())
-                    <x-k.facts lines :items="$units->map(static fn ($unit): array => [$unit->name . ($unit->barcode ? ' · ' . $unit->barcode : ''), translate('pieces_in_it') . ': ' . number_format($unit->units)])->all()" />
+                    <x-k.facts lines :items="$units->map(static fn ($unit): array => [sideBySide([$unit->name, $unit->barcode]), translate('pieces_in_it') . ': ' . number_format($unit->units)])->all()" />
                 @endif
                 <form method="POST" action="{{ $here->url('goods.unit') }}" class="k-sheet">@csrf
                     <div class="k-fields">

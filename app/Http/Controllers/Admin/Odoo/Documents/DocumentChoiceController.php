@@ -250,7 +250,7 @@ class DocumentChoiceController extends Controller
     private function scopesOfThisEmployee(): Collection
     {
         return OdooScopeRow::query()->orderBy('id')->get()->filter(fn (OdooScopeRow $row): bool => $this->staff->allows($row->legal_entity_id))->mapWithKeys(static fn (OdooScopeRow $row): array => [
-            $row->id => implode(' · ', array_filter([$row->company_name ?: '#' . $row->company_id, $row->storefront_country, $row->channel])),
+            $row->id => sideBySide([$row->company_name ?: '#' . $row->company_id, $row->storefront_country, $row->channel]),
         ]);
     }
 }

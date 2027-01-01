@@ -3,11 +3,11 @@
     use App\Models\CarrierStatementLine;
     use App\Services\OperationalCosts\Support\Money;
     $sum = static fn (?Money $amount, string $currency): string => $amount === null ? '—' : amountWithCode($amount->toFloat(), $currency);
-    $word = static fn (string $kind, ?string $component): string => translate($component === null ? 'statement_line_' . $kind : 'statement_fee_' . $component) . ($kind === 'refund' ? ' · ' . translate('given_back') : '');
+    $word = static fn (string $kind, ?string $component): string => sideBySide([translate($component === null ? 'statement_line_' . $kind : 'statement_fee_' . $component), $kind === 'refund' ? translate('given_back') : null]);
 @endphp
 @extends('layouts.admin.app')
 
-@section('title', $here->carrier->label() . ' · ' . translate('statement') . ' #' . $statement->id)
+@section('title', sideBySide([$here->carrier->label(), translate('statement') . ' #' . $statement->id]))
 
 @section('content')
     <x-k.area name="supply" script />
@@ -73,7 +73,7 @@
                         @foreach ($lines as $line)
                             <tr>
                                 <td class="k-cell--grows">@if ($line->parcel)<a href="{{ route('admin.fulfillment-providers.fulfillments.show', $line->parcel->id) }}"><b class="k-num" dir="ltr">{{ $line->parcel->reference }}</b></a>@else<bdi class="k-num" dir="ltr">{{ $line->order_reference ?? $line->shipment_reference ?? '—' }}</bdi>@endif
-                                    <p class="k-note">{{ translate('row') }} <span class="k-num">{{ $line->row_number }}</span>@if ($line->day) · {{ dateForItsReaders($line->day, 'j M Y') }}@endif</p></td>
+                                    <p class="k-note">{{ translate('row') }} <span class="k-num">{{ $line->row_number }}</span></p>@if ($line->day)<p class="k-note">{{ dateForItsReaders($line->day, 'j M Y') }}</p>@endif</td>
                                 <td>{{ $word($line->kind, $line->component) }}</td>
                                 <td class="k-table__num"><span class="k-num" dir="ltr">{{ $sum(Money::of($line->amount), $line->currency) }}</span></td>
                                 <td><bdi class="k-num" dir="ltr">{{ $line->transfer_reference ?? '—' }}</bdi></td>
