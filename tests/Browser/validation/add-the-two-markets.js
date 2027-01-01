@@ -11,7 +11,7 @@ const MARKETS = {
     },
     SY: {
         name: 'Syria', arabic: 'سوريا', path: 'sy', currency: { name: 'Syrian Pound', symbol: 'SYP', code: 'SYP' }, timezone: 'Asia/Damascus', dialling: 963, digits: 9, beginnings: '9', postal: '', tax: null,
-        company: 'Invented Beauty Trading Syria', series: 'TSY', sending: [['Standard delivery', '60000'], ['Express delivery', '120000']],
+        company: 'Invented Beauty Trading Syria', series: 'TSY', sending: [['Standard delivery', '60000'], ['Express delivery', '120000']], unit: 'old',
     },
     // Only when it is asked for: a market made from nothing and taken away again (e3-new-market.js).
     JO: {
@@ -97,6 +97,18 @@ const theWaysToSendAndPay = async (owner, manager, code, market) => {
     await shot(manager, `add-${code}-05-payment-and-shipping`);
 };
 
+// The prices of this world are invented and in old pounds, so everybody in it is said to count in the old one. Nothing is known of a real provider by it.
+const theUnitOfTheCurrency = async (manager, code, market) => {
+    if (!market.unit) return;
+    await go(manager, `/admin/storefronts/${code}/market/money`);
+    const form = 'form[data-move="units"]';
+    const names = await manager.locator(`${form} select`).evaluateAll((selects) => selects.map((select) => select.name));
+    step(code, 'unit of the currency', await send(manager, form, Object.fromEntries(names.map((name) => [name, market.unit]))));
+    await go(manager, `/admin/storefronts/${code}/market/money`);
+    if (!await manager.locator('[data-units-agree="yes"]').count()) throw new Error('The units of the currency were not kept.');
+    await shot(manager, `add-${code}-06-unit-of-the-currency`);
+};
+
 const theShelfAndTheWallets = async (manager, code) => {
     const address = `/admin/storefronts/${code}/market/stock_prices_and_products`;
     await go(manager, address);
@@ -104,9 +116,9 @@ const theShelfAndTheWallets = async (manager, code) => {
     await go(manager, address);
     step(code, 'wallets and points', await send(manager, 'form[action$="/balances"]'));
     await go(manager, address);
-    await shot(manager, `add-${code}-06-stock-and-wallets`);
+    await shot(manager, `add-${code}-07-stock-and-wallets`);
     await go(manager, `/admin/storefronts/${code}/market/review`);
-    await shot(manager, `add-${code}-07-review`);
+    await shot(manager, `add-${code}-08-review`);
     step(code, 'the review says', (await manager.locator('main, #content, body').first().innerText()).replace(/\s+/g, ' ').slice(0, 900));
 };
 
@@ -126,6 +138,7 @@ const theShelfAndTheWallets = async (manager, code) => {
             () => theCompanyAndTheTax(people.legal, people.approver, code, market),
             () => theTexts(people.legal, people.approver, code, market),
             () => theWaysToSendAndPay(people.owner, people.markets, code, market),
+            () => theUnitOfTheCurrency(people.markets, code, market),
             () => theShelfAndTheWallets(people.markets, code),
         ];
         for (const [number, take] of steps.entries()) if (number >= from) await take();
