@@ -10,9 +10,10 @@ Route::group([
     'prefix' => 'admin/accounting/odoo/documents',
     'as' => 'admin.accounting.odoo.documents.',
     'middleware' => ['admin', 'actch:admin_panel', 'module:operational_costs', EnsureSalesChannelsMigrated::class, ScopeIntegrationsToStaffCountries::class],
-    'controller' => OdooDocumentController::class,
 ], function () {
-    Route::get('/', 'index')->name('index');
-    Route::post('{document}/ask-again', 'askAgain')->whereNumber('document')->middleware('throttle:30,1,odoo-documents-ask')->name('ask-again');
-    Route::post('{document}/copy', 'copy')->whereNumber('document')->middleware('throttle:30,1,odoo-documents-copy')->name('copy');
+    Route::controller(OdooDocumentController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('{document}/ask-again', 'askAgain')->whereNumber('document')->middleware('throttle:30,1,odoo-documents-ask')->name('ask-again');
+        Route::post('{document}/copy', 'copy')->whereNumber('document')->middleware('throttle:30,1,odoo-documents-copy')->name('copy');
+    });
 });

@@ -27,7 +27,7 @@ Tests: **lab** is verified on a test Odoo 17.0, 18.0 and 19.0 (Community, invent
 | The amount a person sees | Event | Service (`app/Services/Odoo/Documents`) | Document | Operation of Odoo | Direction | Test |
 |---|---|---|---|---|---|---|
 | Total of an order, with discounts, delivery and tax | `invoice.order_sale` | `Invoicing/TellsInvoices` | customer invoice | `account.move` `create`, `action_post` | both | lab |
-| The tax of each line | the decision of the tax part | `Invoicing/TaxFromTheDesk` | line of the invoice | `tax_ids`, `fiscal_position_id` | out | sim; 19.0 lab |
+| The tax of each line | the decision of the tax part | `Invoicing/TaxFromTheDesk` | line of the invoice | `tax_ids`, `fiscal_position_id` | out | lab |
 | Paid by card or gateway | `payment.captured` | `Payments/TellsPayments` | customer payment | `account.payment` `create`, `action_post`, then `js_assign_outstanding_line` on the invoice | both | lab |
 | Paid at the door | `payment.cash_on_delivery` | the same | the same | the same | both | lab |
 | Pay later, once captured | `payment.pay_later_captured` | the same | the same | the same | both | sim |

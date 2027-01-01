@@ -21,7 +21,7 @@ What is covered, shop by shop: [coverage.md](coverage.md). Accounts and journals
 | Rows to match: invoice, notes, payments and refunds of each order, both sides | passed on the simulator |
 | A day of the tills: its tickets in one invoice, one payment for each way, a note for a ticket that came back | passed on the simulator |
 | What waits is asked again once a day, and at once when a person asks | built |
-| The tax of every line, asked of the tax part | passed on the simulator for the three releases, and on a test Odoo 19.0 |
+| The tax of every line, asked of the tax part | verified on a test Odoo 17.0, 18.0 and 19.0 |
 | Page "Documents in Odoo" (`admin.accounting.odoo.documents.index`): how many stand where, what holds them back, asking again | built |
 | Copy of an invoice: the paper Odoo printed, for who may see the page, each asking in the trail, off unless `copies` is true | passed on the simulator; the field was read by hand on a test Odoo 17.0, 18.0 and 19.0 |
 | Coverage table, guide to accounts and journals | built |
@@ -117,10 +117,10 @@ This part does not edit those lists. Until they have these lines, the guards nam
 |---|---|
 | `EveryServiceClassIsReachedBySomethingTest` and the lists of the engine | see [engine.md](engine.md) |
 | `ACompanyIsWrittenFromItsCountryTest::SOURCES` | `State/DocumentBook.php`: the company of the scope the document is written for |
-| the same, `READS_ONLY` | `app/Models/OdooDocument.php`, `Invoicing/PaidOrderReader.php`, `Invoicing/TellsInvoices.php`, `Data/PaidOrder.php`, `Data/Due.php`, `Dues/DuesOfTheShop.php`, `Dues/TellsDues.php`, `Dues/TellsPayouts.php`, `Payments/TellsTopUps.php`, `Recording/*`: they read the company of the record |
+| the same, `READS_ONLY` | `app/Models/OdooDocument.php`, `Invoicing/PaidOrderReader.php`, `Invoicing/TellsInvoices.php`, `Data/PaidOrder.php`, `Data/Due.php`, `Dues/DuesOfTheShop.php`, `Dues/TellsDues.php`, `Dues/TellsPayouts.php`, `Dues/PartnerOfADue.php`, `Orders/OrdersOfAScope.php`, `Corrections/TellsCreditNotes.php`, `Payments/TellsTopUps.php`, `Tills/*`, `Recording/*`: they read the company of the record |
 | `docs/gcc/table-ownership.json` | `odoo_documents`: scope `legal_entity`, by `legal_entity_id`, the company of the scope; also owned by `scope_id` |
 | `PersonalColumns` | `odoo_documents.reason`, `odoo_documents.reason_about`: a fixed word and the number of a record, never words of a person |
-| the list of readers of the storefront key and `storefront-key-stored-readings.php` | `DayOfAMarket.php` (of 1: the clock of the shop), `Invoicing/PaidOrderReader.php` (read 1: the shop of the order), `State/DocumentBook.php` (row 1: the shop of the scope), `Matching/OrdersToMatch.php`, `Recording/RecordsMoney.php`, `Recording/RecordsDues.php` (read: the shop of the record). The guard prints the counts |
+| the list of readers of the storefront key and `storefront-key-stored-readings.php` | `DayOfAMarket.php` (of 1: the clock of the shop), `Invoicing/PaidOrderReader.php` (read 1: the shop of the order), `State/DocumentBook.php` (row 1: the shop of the scope), `Matching/OrdersToMatch.php`, `Recording/RecordsMoney.php`, `Recording/RecordsDues.php`, `Recording/AsksAgain.php`, `Payments/TellsTopUps.php`, `Tills/TicketsOfADay.php`, `Desk/CopyOfAnInvoice.php` (the shop of the record). The guard prints the counts |
 | `HarnessMoneyColumnsMatchProductionTest::UNREADABLE` | `tests/Support/BuildsOdooDocuments.php`, 1: the tables come from `whole-shop-structure.json`; an amount is decimal(30,12) |
 | `StaffIntegrationRoutes` | rules for `admin.accounting.odoo.documents.*`. Until then an employee limited to a country is refused, which is the safe side |
 | the menu of accounting | a link to `admin.accounting.odoo.documents.index` |
