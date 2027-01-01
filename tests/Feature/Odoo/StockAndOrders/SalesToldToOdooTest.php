@@ -5,8 +5,12 @@ namespace Tests\Feature\Odoo\StockAndOrders;
 use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
 use App\Models\Odoo\OdooEvent;
+use App\Services\Odoo\Contracts\AsksAgain;
 use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Data\OdooScope;
+use App\Services\Odoo\Documents\Choices\DocumentChoices;
+use App\Services\Odoo\Documents\Choices\OpenChoices;
+use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Engine\Installation;
 use App\Services\Odoo\StockAndOrders\Orders\SalePolicy;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
@@ -344,9 +348,29 @@ class SalesToldToOdooTest extends TestCase
         $this->assertSame(32, $this->saleOf(Refs::order(102))['partner_id']);
 
         $this->salesPolicy([SalePolicy::TELLS => ['seller' => true]]);
+        $this->setOdooPolicy($this->scope, OdooDomain::Invoicing, SyncDirection::ToOdoo, ['settings' => [DocumentChoices::SELLER_SALES => DocumentChoices::PRINCIPAL]]);
         $this->change(100);
         $this->tell();
         $this->assertNotNull($this->saleOf(Refs::order(100)));
+    }
+
+    public function test_a_sellers_sale_waits_until_it_is_said_whose_it_is_and_one_sold_for_the_seller_is_no_sale_of_ours(): void
+    {
+        $this->salesPolicy([SalePolicy::TELLS => ['seller' => true, 'till' => true]]);
+        $this->place(100, ['seller_is' => 'seller', 'seller_id' => 3]);
+        $this->place(101, ['seller_is' => 'seller', 'seller_id' => 4]);
+        $this->place(102, ['seller_is' => 'seller', 'seller_id' => 3, 'order_type' => 'POS']);
+        $this->place(103);
+        $this->tell();
+        $this->assertNotNull($this->saleOf(Refs::order(103)), 'the shop\'s own sale asks nobody');
+        $this->assertCount(1, $this->odoo->records['sale.order']);
+        $this->assertSame([OdooEvent::HELD => 3, OdooEvent::TOLD => 1], OdooEvent::query()->where('domain', OdooDomain::Sales)->get()->countBy('state')->sortKeys()->all());
+
+        $this->setOdooPolicy($this->scope, OdooDomain::Invoicing, SyncDirection::ToOdoo, ['settings' => [DocumentChoices::SELLER_SALES => DocumentChoices::AGENT, DocumentChoices::SELLER_SALES_OF => [4 => DocumentChoices::PRINCIPAL]]]);
+        app(AsksAgain::class)->choiceWasMade(choice: OpenChoices::nameOf(reason: DocumentWaits::SELLER_POLICY_NOT_SET), scope: $this->scope);
+        $this->tell();
+        $this->assertSame([null, true, null], [$this->saleOf(Refs::order(100)), $this->saleOf(Refs::order(101)) !== null, $this->saleOf(Refs::order(102))]);
+        $this->assertSame([OdooEvent::TOLD => 4], OdooEvent::query()->where('domain', OdooDomain::Sales)->get()->countBy('state')->all());
     }
 
     public function test_an_order_from_before_the_first_day_is_not_told_when_it_moves_later(): void

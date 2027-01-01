@@ -66,7 +66,7 @@ class TellsSales implements TellsOdoo
             return;
         }
         $there = $this->links->remoteOf($scope, $sale->ref, Refs::SALE);
-        if ($there === null && ($sale->isCancelled || !$this->policy->began($scope, $sale))) {
+        if ($there === null && ($sale->isCancelled || !$this->policy->began($scope, $sale) || $this->policy->isSoldForASeller($scope, $sale))) {
             $this->aside->clear($scope, $sale->subject());
 
             return;

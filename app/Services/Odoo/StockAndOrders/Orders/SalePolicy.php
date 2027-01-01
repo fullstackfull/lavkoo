@@ -5,6 +5,10 @@ namespace App\Services\Odoo\StockAndOrders\Orders;
 use App\Enums\Odoo\OdooDomain;
 use App\Services\Odoo\Contracts\PolicyBook;
 use App\Services\Odoo\Data\OdooScope;
+use App\Services\Odoo\Data\WaitsForAChoice;
+use App\Services\Odoo\Documents\Choices\DocumentChoices;
+use App\Services\Odoo\Documents\Choices\OpenChoices;
+use App\Services\Odoo\Documents\DocumentWaits;
 
 /**
  * What was decided about the sales of one scope, in the settings of its policy. What a scope does not say follows the owner's rule for all shops: a sale is confirmed in Odoo as soon as it is
@@ -67,8 +71,22 @@ class SalePolicy
         self::UNRECORDED_TAX => self::HOLD,
     ];
 
-    public function __construct(private readonly PolicyBook $policies)
+    public function __construct(private readonly PolicyBook $policies, private readonly DocumentChoices $choices)
     {
+    }
+
+    /**
+     * Whether a seller sells this through us. Then it is the seller's sale and no sales order of our company; the documents write its receipt.
+     *
+     * @throws WaitsForAChoice while nobody has said whose sale a seller's is
+     */
+    public function isSoldForASeller(OdooScope $scope, SaleOfTheShop $sale): bool
+    {
+        try {
+            return $sale->sellerId !== null && $this->choices->ofSeller(scope: $scope, sellerId: $sale->sellerId) === DocumentChoices::AGENT;
+        } catch (DocumentWaits $because) {
+            throw new WaitsForAChoice(choice: OpenChoices::nameOf(reason: $because->reason), reason: $because->reason);
+        }
     }
 
     public function tells(OdooScope $scope, SaleOfTheShop $sale): bool

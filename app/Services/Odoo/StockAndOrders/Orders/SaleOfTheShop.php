@@ -36,6 +36,7 @@ final readonly class SaleOfTheShop
         public ?string $tracking = null,
         public ?string $movedAt = null,
         public ?int $addressId = null,
+        public ?int $sellerId = null,
     ) {
     }
 

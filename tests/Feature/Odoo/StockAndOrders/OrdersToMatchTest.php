@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Odoo\StockAndOrders;
 
+use App\Enums\Odoo\OdooDomain;
+use App\Enums\Odoo\SyncDirection;
 use App\Models\OdooDelivery;
 use App\Models\ReturnShipment;
 use App\Services\Odoo\Data\MatchingPeriod;
 use App\Services\Odoo\Data\MatchingRow;
+use App\Services\Odoo\Documents\Choices\DocumentChoices;
 use App\Services\Odoo\StockAndOrders\Matching\OrdersToMatch;
 use App\Services\Odoo\StockAndOrders\Orders\SalePolicy;
 use App\Services\Odoo\StockAndOrders\Support\Refs;
@@ -42,6 +45,16 @@ class OrdersToMatchTest extends TestCase
         $this->assertSame([[2.0, 0.0, 1.0], [1.0, 0.0]], [[(float) $rows[0]->figures['quantity'], (float) $rows[0]->figures['delivered'], (float) $rows[0]->figures['returned']], [(float) $rows[1]->figures['delivered'], (float) $rows[1]->figures['returned']]]);
         $this->assertTrue($rows[1]->isFinal);
         $this->assertEquals($rows, [...app(OrdersToMatch::class)->rowsOf($this->scope, Refs::order(100))]);
+    }
+
+    public function test_a_sale_sold_for_a_seller_is_not_looked_for_there_and_one_nobody_decided_on_is_missing(): void
+    {
+        $this->salesPolicy([SalePolicy::TELLS => ['seller' => true]]);
+        $this->place(100, ['seller_is' => 'seller', 'seller_id' => 3]);
+        $this->assertSame(['shop'], array_column([...app(OrdersToMatch::class)->rowsOf($this->scope, Refs::order(100))], 'side'));
+
+        $this->setOdooPolicy($this->scope, OdooDomain::Invoicing, SyncDirection::ToOdoo, ['settings' => [DocumentChoices::SELLER_SALES => DocumentChoices::AGENT]]);
+        $this->assertSame([], [...app(OrdersToMatch::class)->rowsOf($this->scope, Refs::order(100))]);
     }
 
     public function test_a_sale_only_one_side_has_stands_alone_and_one_that_was_cancelled_on_both_is_none(): void
