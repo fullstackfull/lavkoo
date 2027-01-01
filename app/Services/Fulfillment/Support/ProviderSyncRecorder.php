@@ -29,13 +29,13 @@ final class ProviderSyncRecorder
     public const SYSTEM = 'system';
     public const SWEEP = 'sweep';
 
-    private string $country = RowsOfAnAccount::PLATFORM_WIDE;
+    private string $account = RowsOfAnAccount::PLATFORM_WIDE;
 
-    /** The recorder of the account of this country, '' being the platform-wide one. */
-    public function ofAccount(string $country): self
+    /** The recorder of the account this list key names, '' being the platform-wide one. */
+    public function ofAccount(string $listKey): self
     {
         $recorder = clone $this;
-        $recorder->country = $country;
+        $recorder->account = $listKey;
 
         return $recorder;
     }
@@ -79,7 +79,7 @@ final class ProviderSyncRecorder
     private function touch(string $provider, string $capability, array $values): void
     {
         try {
-            ProviderSyncState::updateOrCreate(['provider' => $provider, 'capability' => $capability] + RowsOfAnAccount::stamp($this->country), $values);
+            ProviderSyncState::updateOrCreate(['provider' => $provider, 'capability' => $capability] + RowsOfAnAccount::stamp($this->account, 'provider_sync_states'), $values);
         } catch (Throwable $exception) {
             Log::warning('Provider sync state not recorded', [
                 'provider' => $provider,

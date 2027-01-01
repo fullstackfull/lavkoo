@@ -48,7 +48,7 @@ class LiveVerification
             m5azn: $this->m5azn->forAccount($account),
             torod: $this->torod->forAccount($account),
             evidence: $this->evidence,
-            sync: $this->sync->ofAccount($account->country),
+            sync: $this->sync->ofAccount($account->listKey()),
             account: $account,
         );
     }

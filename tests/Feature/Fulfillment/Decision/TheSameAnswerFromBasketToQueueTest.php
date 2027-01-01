@@ -4,9 +4,11 @@ namespace Tests\Feature\Fulfillment\Decision;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\HoldReason;
+use App\Enums\Fulfillment\MappingStatus;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Enums\Fulfillment\WhoShipsOutcome;
 use App\Models\ProviderFulfillment;
+use App\Models\ProviderProductMapping;
 use App\Models\ShippingAddress;
 use App\Models\WhoShipsDecision;
 use App\Models\WhoShipsVersion;
@@ -19,6 +21,7 @@ use App\Services\Fulfillment\Decision\Parcels\WhoShipsABasket;
 use App\Services\Fulfillment\Decision\Parcels\WhoShipsAnOrder;
 use App\Services\Fulfillment\FulfillmentRouter;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use App\Services\Shipping\ShippingEligibility;
 use App\Services\Shipping\ShippingRefusal;
 use Illuminate\Database\Schema\Blueprint;
@@ -313,6 +316,25 @@ class TheSameAnswerFromBasketToQueueTest extends FulfillmentTestCase
         }
 
         $this->assertSame($counted[0], $counted[1]);
+    }
+
+    public function test_goods_of_a_further_account_lie_with_that_account_in_basket_and_order(): void
+    {
+        foreach (['2027_02_22_100100_keep_each_accounts_lists_apart', '2027_09_11_100000_let_a_carrier_have_several_accounts_in_a_country'] as $migration) {
+            (require database_path("migrations/{$migration}.php"))->up();
+        }
+        $further = $this->carrierAccount('m5azn', 'Oman', branch: 'OM');
+        $this->makeProduct(1, ProviderCode::M5azn);
+        $this->inBasket(1);
+        $mapping = ProviderProductMapping::create(['provider' => 'm5azn', 'product_id' => 1, 'variant_key' => '', 'external_id' => '77', 'external_sku' => 'X', 'status' => MappingStatus::Approved]);
+        DB::table('provider_product_mappings')->where('id', $mapping->id)->update([RowsOfAnAccount::ACCOUNT => $further->id]);
+
+        [['parcel' => $parcel, 'answer' => $answer]] = app(WhoShipsABasket::class)->ask(['g1'], $this->address());
+
+        $this->assertSame($further->key(), $parcel->key);
+        $this->assertTrue($parcel->asked->suppliedByHolder);
+        // A new account is given nothing until a rule says so.
+        $this->assertSame(WhoShipsOutcome::NobodyMay, $answer->outcome);
     }
 
     public function test_a_sale_at_the_till_has_no_parcel(): void

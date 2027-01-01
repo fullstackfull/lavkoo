@@ -90,7 +90,7 @@ Facts nobody can tell yet, so that a rule that asks for one leaves the parcel un
 
 Basket and order are split by one hand (`ParcelsOfGoods`): one parcel for each place. A place is a company's store or a warehouse; where several warehouses could send the goods, none is named, and the market of a product never stands for its country. The order keeps lines and place (`who_ships_decisions.goods`), so stock that moves later does not move a parcel. `booked_at` closes the row; it opens again only where the booking never came about or its cancelling is confirmed.
 
-A company that keeps goods in several accounts says so with `TellsWhereItsGoodsLie::accountsOfProducts(productIds)`; the order line is then written down under that account.
+Which account of a company holds a product is read from the product's match (`AccountThatSupplies`), for basket and order alike.
 
 Making and splitting shipments is not done here. Goods whose parcel was given to another company than the one that made the shipment wait, and say so.
 

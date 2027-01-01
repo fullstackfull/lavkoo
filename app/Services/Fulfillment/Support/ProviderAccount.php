@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Support;
 
+use App\Models\CarrierAccount;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 
 /**
@@ -35,6 +36,18 @@ final class ProviderAccount
     public static function recorded(ProviderIdentity $provider, int $id, string $country): self
     {
         return new self(provider: $provider, id: $id, country: $country);
+    }
+
+    /** Is it one of `carrier_accounts`, opened beside the account a country always had? Such a one is only ever named by its number. */
+    public function isFurther(): bool
+    {
+        return $this->id !== null && $this->id >= CarrierAccount::FIRST_NUMBER;
+    }
+
+    /** What its rows in the carrier's lists are kept under. */
+    public function listKey(): string
+    {
+        return RowsOfAnAccount::keyOf(country: $this->country, furtherAccount: $this->isFurther() ? $this->id : null);
     }
 
     /** Is this the account that belongs to no country in particular, the one a carrier without bound accounts can still speak for? */

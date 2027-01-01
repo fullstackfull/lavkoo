@@ -287,7 +287,7 @@ final class CarrierListReader
             $this->givenUp($open);
         }
 
-        return ProviderCitySyncRun::create(RowsOfAnAccount::stamp($scope->listCountry()) + [
+        return ProviderCitySyncRun::create(RowsOfAnAccount::stamp($scope->listCountry(), 'provider_city_sync_runs') + [
             'provider' => $scope->listKey(),
             'scope_id' => $scope->listScopeId(),
             'verdict' => ListReading::Reading->value,

@@ -119,11 +119,11 @@ class ThirdProviderTest extends FulfillmentTestCase
     {
         $registry = app(ProviderRegistry::class);
 
-        $this->assertFalse($registry->isKnown('aramex'));
-        $this->assertNull($registry->identity('aramex'));
+        $this->assertFalse($registry->isKnown('nobody_declared_this'));
+        $this->assertNull($registry->identity('nobody_declared_this'));
 
         $this->expectException(InvalidArgumentException::class);
-        $registry->adapter('aramex');
+        $registry->adapter('nobody_declared_this');
     }
 
     /** H1-11, criterion 3's groundwork: a configured carrier has credentials of its own, under the key names IT declares. */
@@ -206,7 +206,7 @@ class ThirdProviderTest extends FulfillmentTestCase
 
         $wrongSecret = $this->postJson('api/fulfillment-webhooks/fake-gulf/not-the-secret/fulfillment', ['any' => 'payload']);
         $rightSecret = $this->postJson('api/fulfillment-webhooks/fake-gulf/the-secret/fulfillment', ['any' => 'payload']);
-        $noSuchCarrier = $this->postJson('api/fulfillment-webhooks/aramex/the-secret/fulfillment', ['any' => 'payload']);
+        $noSuchCarrier = $this->postJson('api/fulfillment-webhooks/nobody-declared-this/the-secret/fulfillment', ['any' => 'payload']);
 
         $wrongSecret->assertStatus(401);
         $rightSecret->assertStatus(404);

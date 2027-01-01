@@ -5,9 +5,7 @@ namespace App\Services\Fulfillment;
 use App\Models\ProviderFulfillmentItem;
 use App\Models\ProviderProductMapping;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
-use App\Services\Fulfillment\Decision\Contracts\TellsWhereItsGoodsLie;
 use App\Services\Fulfillment\Exceptions\UnknownFulfillmentSourceException;
-use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use App\Services\Fulfillment\Support\RowsOfAnAccount;
@@ -96,8 +94,8 @@ class OrderItemOwnershipSnapshotter
         }
 
         $market = $this->marketOf($product);
-        $account = $provider === null ? null : $this->accountOf($provider, $market, (int) $product['id']);
         $variantKey = (string) ($variant ?? '');
+        $account = $provider === null ? null : $this->accountOf($provider, $market, (int) $product['id'], $variantKey);
         $mapping = $provider === null ? null : $this->mappingFor($provider, $account, (int) $product['id'], $variantKey);
         $variation = $this->variationEntry($product, $variantKey);
         $lineTotalStored = $netAmount + ($taxModel === 'exclude' ? $lineTax : 0.0);
@@ -302,27 +300,20 @@ class OrderItemOwnershipSnapshotter
     }
 
     /**
-     * The account this market's shipments run against, or null where the table has no column to name one: such a line will be read as the
-     * platform-wide account's, so that account's list is also the one its codes come from. A company that keeps goods in several accounts says itself in which
-     * of them this product lies.
+     * The account this market's shipments run against, or the further one whose goods the product is, or null where the table has no column to
+     * name one: such a line will be read as the platform-wide account's, so that account's list is also the one its codes come from.
      */
-    private function accountOf(ProviderIdentity $provider, ?string $market, int $productId): ?ProviderConfig
+    private function accountOf(ProviderIdentity $provider, ?string $market, int $productId, string $variantKey): ?ProviderConfig
     {
-        if (!Schema::hasColumn('provider_fulfillment_items', OwnershipHistory::ACCOUNT)) {
-            return null;
-        }
-        $connector = $this->registry->connector($provider->code());
-        $number = $connector instanceof TellsWhereItsGoodsLie ? ($connector->accountsOfProducts([$productId])[$productId] ?? null) : null;
-
-        return $number === null
-            ? $this->connections->config($provider, $market)
-            : $this->connections->forAccount(ProviderAccount::recorded(provider: $provider, id: $number, country: ProviderConnectionManager::PLATFORM_WIDE))->config($provider);
+        return Schema::hasColumn('provider_fulfillment_items', OwnershipHistory::ACCOUNT)
+            ? (new AccountThatSupplies($this->connections))->of(provider: $provider, productId: $productId, market: $market, variantKey: $variantKey)
+            : null;
     }
 
     /** The variant's own mapping first, then the whole-product mapping, never another provider's and never from another account's list. */
     private function mappingFor(ProviderIdentity $provider, ?ProviderConfig $account, int $productId, string $variantKey): ?ProviderProductMapping
     {
-        $candidates = RowsOfAnAccount::narrow(ProviderProductMapping::query(), $account?->country ?? RowsOfAnAccount::PLATFORM_WIDE)
+        $candidates = RowsOfAnAccount::narrow(ProviderProductMapping::query(), $account?->listKey() ?? RowsOfAnAccount::PLATFORM_WIDE)
             ->where('provider', $provider->code())
             ->where('product_id', $productId)
             ->whereIn('variant_key', array_unique([$variantKey, '']))

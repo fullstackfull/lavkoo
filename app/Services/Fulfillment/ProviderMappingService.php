@@ -75,7 +75,7 @@ class ProviderMappingService
             }
 
             $externalVariantId ??= '';
-            $takenBy = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', $provider->value), $account->country)
+            $takenBy = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', $provider->value), $account->listKey())
                 ->where('external_id', $externalId)
                 ->where('external_variant_id', $externalVariantId)
                 ->where(static fn ($query) => $query->where('product_id', '!=', $productId)->orWhere('variant_key', '!=', $variantKey))
@@ -91,11 +91,11 @@ class ProviderMappingService
                 'variant_key' => $variantKey,
             ]);
             $before = $mapping->exists ? $mapping->only(['external_id', 'external_variant_id', 'status']) : null;
-            if ($mapping->exists && !RowsOfAnAccount::holds($mapping, $account->country)) {
+            if ($mapping->exists && !RowsOfAnAccount::holds($mapping, $account->listKey())) {
                 $this->forgetTheOtherAccountsFigures($mapping);
             }
 
-            $mapping->fill(RowsOfAnAccount::stamp($account->country) + [
+            $mapping->fill(RowsOfAnAccount::stamp($account->listKey(), 'provider_product_mappings') + [
                 'external_id' => $externalId,
                 'external_variant_id' => $externalVariantId,
                 'external_sku' => $externalSku,

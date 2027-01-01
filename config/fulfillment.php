@@ -226,6 +226,9 @@ return [
             'adapter' => \App\Services\Fulfillment\Providers\M5azn\M5aznAdapter::class,
             // Accounts of its branches in the Emirates and Oman, and further ones in Saudi Arabia. The account that stood before stays where it is.
             'more_accounts' => 'carrier_accounts.m5azn',
+            'connector' => \App\Services\Fulfillment\Providers\M5azn\M5aznConnector::class,
+            // What a person types. The token is issued for these and is thrown away with them.
+            'secret_keys' => ['email', 'password', 'webhook_secret'],
             // M5AZN's official docs (m5azn-api.stoplight.io, retrieved 2026-11-05) document nine
             // operations. These flags state what that documentation actually establishes — they are
             // not aspirations. `false` means "not documented", not "not wanted".
@@ -395,8 +398,8 @@ return [
             'documented' => [],
         ],
 
-        // Mylerz: an account can be written down. Without an `adapter` no router, page or checkout knows the company; its part adds that, `connector`,
-        // `secret_keys` and `operations` here, and changes nothing outside this entry.
+        // Mylerz is not connected: no public interface for merchants of Egypt was found on mylerz.com (read 2027-01-01), so it has no operation here and
+        // its adapter makes no call at all. Parcels are written in a file for a person, and what that person brings back is read from files.
         'mylerz' => [
             'label' => 'Mylerz',
             'label_ar' => 'مايلرز',
@@ -404,15 +407,19 @@ return [
             'role' => 'shipping_and_fulfilment',
             'supplies_goods' => false,
             'account_book' => 'carrier_accounts.mylerz',
+            'connector' => \App\Services\Fulfillment\Providers\Mylerz\MylerzConnector::class,
+            'adapter' => \App\Services\Fulfillment\Providers\Mylerz\MylerzAdapter::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\Providers\Direct\DirectMoney::class,
             'secret_keys' => [],
             'routes' => [],
             'cash_on_delivery_routes' => [],
             'operations' => [],
-            'documented' => [],
+            'documented' => [
+                'public_interface' => false,
+            ],
         ],
 
-        // Aramex: an account can be written down. Without an `adapter` no router, page or checkout knows the company; its part adds that, `connector`,
-        // `secret_keys` and `operations` here, and changes nothing outside this entry.
+        // Aramex on an account of the shop's own. That it also keeps and packs goods is another contract, and no page of theirs is a proof of one.
         'aramex' => [
             'label' => 'Aramex',
             'label_ar' => 'أرامكس',
@@ -420,11 +427,46 @@ return [
             'role' => 'shipping_company',
             'supplies_goods' => false,
             'account_book' => 'carrier_accounts.aramex',
-            'secret_keys' => [],
-            'routes' => [],
-            'cash_on_delivery_routes' => [],
-            'operations' => [],
-            'documented' => [],
+            'connector' => \App\Services\Fulfillment\Providers\Aramex\AramexConnector::class,
+            'adapter' => \App\Services\Fulfillment\Providers\Aramex\AramexAdapter::class,
+            'money_of_own_goods' => \App\Services\Fulfillment\Providers\Direct\DirectMoney::class,
+            'secret_keys' => \App\Services\Fulfillment\Providers\Aramex\AramexAccount::SECRETS,
+            // The dispatcher is let through here because each account has its own roads, and those are asked before a parcel is planned and before it is sent.
+            'routes' => ['*:*'],
+            'cash_on_delivery_routes' => ['*:*'],
+            // SOAP, so every question is a POST too. Printing asks for the paper of a shipment that stands, by its number.
+            'operations' => [
+                'aramex_states' => ['read', ['POST'], 'things'],
+                'aramex_cities' => ['read', ['POST'], 'things'],
+                'aramex_is_served' => ['read', ['POST']],
+                'aramex_rate' => ['read', ['POST']],
+                'aramex_track' => ['read', ['POST']],
+                'aramex_is_delivered' => ['read', ['POST']],
+                'aramex_track_pickup' => ['read', ['POST']],
+                'aramex_print_label' => ['read', ['POST']],
+                'aramex_reserve_number' => ['write', ['POST']],
+                'aramex_create_shipment' => ['write', ['POST']],
+                'aramex_create_pickup' => ['write', ['POST']],
+                'aramex_cancel_pickup' => ['write', ['POST']],
+            ],
+            // The contracts under ws.aramex.net/ShippingAPI.V2 (`?singleWsdl`), read 2027-01-01. `false`: no operation does it, or it is not said.
+            'documented' => [
+                'create_shipment' => true,
+                'reserve_shipment_number' => true,
+                'print_label' => true,
+                'create_pickup' => true,
+                'cancel_pickup' => true,
+                'track_shipment' => true,
+                'calculate_rate' => true,
+                'list_of_cities' => true,
+                'cancel_shipment' => false,
+                'search_by_own_reference' => false,
+                'notices' => false,
+                'statement_of_collection' => false,
+                'price_validity' => false,
+                'list_of_tracking_codes' => false,
+                'test_address' => false,
+            ],
         ],
     ],
 ];

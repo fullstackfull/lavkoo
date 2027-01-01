@@ -5,9 +5,9 @@ namespace App\Services\Fulfillment\Decision\Parcels;
 use App\Enums\Fulfillment\PatternOfAPlace;
 use App\Models\ProviderFulfillmentItem;
 use App\Models\Warehouse;
+use App\Services\Fulfillment\AccountThatSupplies;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Decision\Accounts\StandingOfAccounts;
-use App\Services\Fulfillment\Decision\Contracts\TellsWhereItsGoodsLie;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderRegistry;
@@ -32,6 +32,7 @@ final class WhereGoodsLie
         private readonly ProviderRegistry $registry,
         private readonly ProviderConnectionManager $connections,
         private readonly StandingOfAccounts $standing,
+        private readonly AccountThatSupplies $supplier,
         private readonly TablesOfTheShop $tables,
     ) {
     }
@@ -58,13 +59,12 @@ final class WhereGoodsLie
         $accounts = [];
         foreach ($lines->groupBy(fn (GoodsLine $line): string => $line->holder . '|' . $line->market()) as $ofOneMarket) {
             $provider = $this->holderOf($ofOneMarket->first());
-            $connector = $this->registry->connector($provider->code());
             $open = $ofOneMarket->filter(static fn (GoodsLine $line): bool => $line->accountId === null);
-            $named = $open->isNotEmpty() && $connector instanceof TellsWhereItsGoodsLie ? $connector->accountsOfProducts($open->map->productId()->unique()->values()->all()) : [];
+            $named = $this->supplier->furtherOnesOf($provider, $open->mapWithKeys(static fn (GoodsLine $line): array => [$line->id => ['product' => $line->productId(), 'variant' => $line->variant]])->all());
             $stoodBefore = null;
             foreach ($ofOneMarket as $line) {
                 // An order line that records no account was placed under the platform-wide one; a basket asks which it would be.
-                $number = $line->accountId ?? $named[$line->productId()] ?? ($line->isPlaced ? 0 : null);
+                $number = $line->accountId ?? $named[$line->id] ?? ($line->isPlaced ? 0 : null);
                 $accounts[$line->id] = $number !== null
                     ? new AccountOfACompany($provider->code(), $number)
                     : $stoodBefore ??= StandingOfAccounts::named($this->connections->config($provider, $line->market()));

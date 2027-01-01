@@ -126,7 +126,7 @@ final class ProviderCityFileLoader
         ], source: $city, readAt: $now), $cities);
 
         $this->store->write(provider: $provider, list: $list, rows: $rows, isTheWholeList: $isTheWholeList, readAt: $now);
-        ProviderCitySyncRun::create(RowsOfAnAccount::stamp($list) + [
+        ProviderCitySyncRun::create(RowsOfAnAccount::stamp($list, 'provider_city_sync_runs') + [
             'provider' => $provider,
             'verdict' => ($isTheWholeList ? CitySyncVerdict::Full : CitySyncVerdict::Partial)->value,
             'pages' => 0,
