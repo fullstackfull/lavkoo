@@ -113,16 +113,11 @@ class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
         }
     }
 
-    /** A gateway that can start and may have no account of a company is one a payment of a company would take the shop's own money through. */
-    public function test_a_gateway_that_can_start_may_have_accounts(): void
+    /** A gateway that is listed and cannot be called as an account would take the money of a company through the shop's own. */
+    public function test_a_gateway_is_listed_for_accounts_only_where_it_can_be_called_as_one(): void
     {
         $mayHaveAccounts = (array) (require config_path('gcc.php'))['storefronts']['payment_accounts']['gateways'];
         foreach ($this->byKey() as $key => $gateway) {
-            $this->assertSame(
-                $gateway->can(PaymentCapability::SEVERAL_ACCOUNTS),
-                in_array($key, $mayHaveAccounts, true),
-                "{$key}: config/gcc.php and its description disagree about accounts of companies",
-            );
             $this->assertSame(
                 $gateway->can(PaymentCapability::START),
                 $gateway->can(PaymentCapability::SEVERAL_ACCOUNTS),

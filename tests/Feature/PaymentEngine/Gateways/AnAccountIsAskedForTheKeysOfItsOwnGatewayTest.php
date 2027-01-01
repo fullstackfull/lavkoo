@@ -42,7 +42,7 @@ class AnAccountIsAskedForTheKeysOfItsOwnGatewayTest extends TestCase
         DB::table('admin_roles')->insert(['id' => 70, 'name' => 'Third-party setup', 'module_access' => json_encode(['3rd_party_setup']), 'status' => 1]);
         DB::table('admins')->insert(['id' => self::STAFF, 'name' => 'A hand', 'email' => 'hand@example.test', 'admin_role_id' => 70]);
         $this->turnCompanyAccountsOn();
-        config(['gcc.storefronts.payment_accounts.gateways' => $this->shippedGatewayList]);
+        config(['gcc.storefronts.payment_accounts.gateways' => [...$this->shippedGatewayList, ...array_keys(self::gateways())]]);
         $this->forgetWhatWasRemembered();
         View::getFinder()->prependLocation(base_path('tests/Support/views'));
         $this->withoutMiddleware([AdminMiddleware::class, ActivationCheckMiddleware::class]);

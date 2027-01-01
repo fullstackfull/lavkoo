@@ -12,6 +12,7 @@ use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentRequest;
+use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Payments\GatewayConfirmations;
 use App\Services\Payments\GatewayReferencesOfAPayment;
@@ -58,7 +59,7 @@ class EveryGatewayIsCalledAsTheAccountOfItsPaymentTest extends TestCase
         $this->installTheConfirmationRegister();
         $this->installTheCompanyAndAccountTables();
         $this->turnCompanyAccountsOn();
-        config(['gcc.storefronts.payment_accounts.gateways' => $this->shippedGatewayList]);
+        config(['gcc.storefronts.payment_accounts.gateways' => [...$this->shippedGatewayList, ...array_keys(self::gateways())]]);
         $this->forgetWhatWasRemembered();
         $this->withoutMiddleware([
             Localization::class, DetectMobile::class, ApplySeoRedirects::class, NoIndexThemePreview::class,
@@ -95,9 +96,11 @@ class EveryGatewayIsCalledAsTheAccountOfItsPaymentTest extends TestCase
     }
 
     #[DataProvider('gateways')]
-    public function test_the_gateway_may_have_accounts_of_the_companies(string $gateway): void
+    public function test_the_gateway_has_accounts_of_the_companies_only_where_the_owner_lists_it(string $gateway): void
     {
-        $this->assertContains($gateway, $this->shippedGatewayList);
+        $this->assertTrue(app(GatewayAccountRegistry::class)->covers(gateway: $gateway));
+
+        $this->assertNotContains($gateway, $this->shippedGatewayList);
     }
 
     #[DataProvider('gateways')]
