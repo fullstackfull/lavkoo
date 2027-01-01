@@ -8,8 +8,10 @@ use App\Enums\Fulfillment\StateOfAnAsk;
 use App\Enums\Fulfillment\StepOfAParcel;
 use App\Models\CarrierParcel;
 use App\Models\CarrierParcelStep;
+use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Services\AuditLogger;
+use App\Services\Fulfillment\Contracts\SaysWhatAStepNeeds;
 use App\Services\Fulfillment\Contracts\TakesStepsOfAParcel;
 use App\Services\Fulfillment\Decision\Returns\WayBack;
 use App\Services\Fulfillment\Depots\CarrierDesks;
@@ -41,6 +43,7 @@ class StepsOfAParcel
         private readonly ShipmentAccounts $accounts,
         private readonly UnitsOfAnOrder $units,
         private readonly GoodsComingBack $back,
+        private readonly MoneyOfOwnGoods $money,
         private readonly WhoGoesForIt $whoGoes,
         private readonly AuditLogger $audit,
     ) {
@@ -49,17 +52,23 @@ class StepsOfAParcel
     /**
      * @param string $form the one form this was sent with: sent twice, it is one ask
      * @param array<int, int> $units by order line, for what comes back; empty for all that is still out
+     * @param string|null $reason one of {@see SaysWhatAStepNeeds::reasonsFor()}, where the company wants one
+     * @param float $cash what the customer pays at the door, for a step that collects it and for no other
      *
      * @throws NotDone
      */
-    public function ask(ProviderFulfillment $parcel, StepOfAParcel $kind, string $form, array $units = [], ?CarbonInterface $wantedOn = null, ?string $note = null, ?int $by = null): CarrierParcelStep
+    public function ask(ProviderFulfillment $parcel, StepOfAParcel $kind, string $form, array $units = [], ?CarbonInterface $wantedOn = null, ?string $note = null, ?int $by = null, ?string $reason = null, float $cash = 0.0): CarrierParcelStep
     {
-        $adapter = $this->accounts->adapterFor($parcel);
-        if (!$adapter instanceof TakesStepsOfAParcel || !in_array($kind, $adapter->stepsItTakes(), true)) {
-            throw new NotDone(translate('this_company_takes_this_step_on_its_own_page'));
+        $adapter = $this->whoTakes($parcel, $kind) ?? throw new NotDone(translate('this_company_takes_this_step_on_its_own_page'));
+        if ($adapter instanceof SaysWhatAStepNeeds) {
+            $adapter->mustBeAbleToTake($parcel, $kind);
+        }
+        $reasons = $this->reasonsFor($parcel, $kind);
+        if ($reasons !== [] && !in_array($reason, $reasons, true)) {
+            throw new NotDone(translate('entrusted_reason_is_missing'));
         }
         $way = $this->wayBack($parcel, $kind, $form, $units, $by);
-        [$step, $isNew] = $this->write($parcel, $kind, $form, $units, StateOfAnAsk::Unknown, ['wanted_on' => $wantedOn, 'note' => $note, 'asked_by' => $by], $way);
+        [$step, $isNew] = $this->write($parcel, $kind, $form, $units, StateOfAnAsk::Unknown, ['wanted_on' => $wantedOn, 'note' => $note, 'asked_by' => $by, 'reason' => $reason, 'cash' => $cash], $way);
         if (!$isNew) {
             return $step;
         }
@@ -75,10 +84,31 @@ class StepsOfAParcel
         return $step->refresh();
     }
 
-    /** Somebody arranged the step on the company's own page and writes down the number it has there. */
-    public function writeDown(ProviderFulfillment $parcel, StepOfAParcel $kind, string $form, string $numberThere, array $units = [], ?CarbonInterface $wantedOn = null, ?string $note = null, ?int $by = null): CarrierParcelStep
+    /** Whether the company can be asked for it from here. Where not, it is arranged on its own page and written down. */
+    public function isTakenHere(ProviderFulfillment $parcel, StepOfAParcel $kind): bool
     {
-        [$step, $isNew] = $this->write($parcel, $kind, $form, $units, StateOfAnAsk::Unknown, ['wanted_on' => $wantedOn, 'note' => $note, 'asked_by' => $by, 'by_hand' => true]);
+        return $this->whoTakes($parcel, $kind) !== null;
+    }
+
+    /** @return list<string> the company's own words, of which one has to be named; empty where it asks for none */
+    public function reasonsFor(ProviderFulfillment $parcel, StepOfAParcel $kind): array
+    {
+        $adapter = $this->whoTakes($parcel, $kind);
+
+        return $adapter instanceof SaysWhatAStepNeeds ? $adapter->reasonsFor($parcel, $kind) : [];
+    }
+
+    private function whoTakes(ProviderFulfillment $parcel, StepOfAParcel $kind): ?TakesStepsOfAParcel
+    {
+        $adapter = $this->accounts->adapterFor($parcel);
+
+        return $adapter instanceof TakesStepsOfAParcel && in_array($kind, $adapter->stepsItTakes(), true) ? $adapter : null;
+    }
+
+    /** Somebody arranged the step on the company's own page and writes down the number it has there. */
+    public function writeDown(ProviderFulfillment $parcel, StepOfAParcel $kind, string $form, string $numberThere, array $units = [], ?CarbonInterface $wantedOn = null, ?string $note = null, ?int $by = null, float $cash = 0.0): CarrierParcelStep
+    {
+        [$step, $isNew] = $this->write($parcel, $kind, $form, $units, StateOfAnAsk::Unknown, ['wanted_on' => $wantedOn, 'note' => $note, 'asked_by' => $by, 'by_hand' => true, 'cash' => $cash]);
         $isNew && $this->finish($step, StateOfAnAsk::Done, $numberThere, null, $by);
 
         return $step->refresh();
@@ -107,11 +137,16 @@ class StepsOfAParcel
         return CarrierParcelStep::where('provider_fulfillment_id', $shipmentId)->where('kind', StepOfAParcel::Pickup->value)->where('state', '!=', StateOfAnAsk::Refused->value)->latest('id')->first();
     }
 
-    /** The company took back a pickup that was arranged. Another one may be asked for. */
-    public function calledOff(CarrierParcelStep $pickup, string $because): void
+    /** The company took back what was arranged: a visit, or the way for goods nobody has collected yet. Another one may be asked for. */
+    public function calledOff(CarrierParcelStep $step, string $because): void
     {
-        $pickup->fill(['state' => StateOfAnAsk::Refused, 'open_key' => null, 'answer' => mb_substr($because, 0, 500)])->save();
-        $this->audit->record(action: 'carrier_parcel.step', subject: $pickup, after: $pickup->only(['provider_fulfillment_id', 'kind', 'state', 'answer']));
+        DB::transaction(function () use ($step, $because): void {
+            if ($step->kind->bringsGoodsBack() && !$this->back->noLonger($step, $because)) {
+                return;
+            }
+            $step->fill(['state' => StateOfAnAsk::Refused, 'open_key' => null, 'answer' => mb_substr($because, 0, 500)])->save();
+            $this->audit->record(action: 'carrier_parcel.step', subject: $step, after: $step->only(['provider_fulfillment_id', 'kind', 'state', 'answer']));
+        });
     }
 
     /** What became of an ask whose answer was lost, as a person saw it at the company. */
@@ -175,12 +210,15 @@ class StepsOfAParcel
 
         try {
             return DB::transaction(function () use ($parcel, $kind, $units, $state, $more, $reference, $way): array {
+                // The order first and then its parcel, as whoever makes another parcel of it takes them.
+                $kind === StepOfAParcel::CollectCash && Order::whereKey($parcel->order_id)->lockForUpdate()->value('id');
                 $parcel = ProviderFulfillment::whereKey($parcel->id)->lockForUpdate()->firstOrFail();
                 $known = CarrierParcelStep::where('reference', $reference)->first();
                 if ($known !== null) {
                     return [$known, false];
                 }
                 $this->mustBePossible($parcel, $kind);
+                $this->mustBeOwed($parcel, $kind, $more['cash'] ?? 0.0);
                 $step = CarrierParcelStep::create($more + [
                     'provider_fulfillment_id' => $parcel->id, 'order_id' => $parcel->order_id, 'kind' => $kind, 'reference' => $reference, 'open_key' => self::openKeyOf($parcel, $kind),
                     'state' => $state, 'units' => $kind->bringsGoodsBack() ? $this->unitsOf($parcel, $units) : null,
@@ -212,9 +250,9 @@ class StepsOfAParcel
 
     private function mustBePossible(ProviderFulfillment $parcel, StepOfAParcel $kind): void
     {
-        $may = $kind->bringsGoodsBack() ? self::WITH_THE_CUSTOMER : self::ON_THE_WAY_OUT;
+        $may = $kind->goesToTheCustomer() ? self::WITH_THE_CUSTOMER : self::ON_THE_WAY_OUT;
         if (!in_array($parcel->status, $may, true)) {
-            throw new NotDone(translate($kind->bringsGoodsBack() ? 'only_what_was_delivered_comes_back' : 'a_pickup_is_for_a_booked_parcel_that_has_not_left'));
+            throw new NotDone(translate($kind->goesToTheCustomer() ? 'only_what_was_delivered_comes_back' : 'a_pickup_is_for_a_booked_parcel_that_has_not_left'));
         }
         if (CarrierParcelStep::where('open_key', self::openKeyOf($parcel, $kind))->exists()) {
             throw new NotDone(translate('the_same_was_asked_and_its_answer_is_not_known_yet'));
@@ -225,6 +263,26 @@ class StepsOfAParcel
         }
         if ($kind === StepOfAParcel::PickupChange && !$hasPickup) {
             throw new NotDone(translate('there_is_no_pickup_to_change'));
+        }
+    }
+
+    /** Under the lock of the order: what is asked for here no parcel of the order collects any more. @throws NotDone */
+    private function mustBeOwed(ProviderFulfillment $parcel, StepOfAParcel $kind, float $cash): void
+    {
+        if ($kind !== StepOfAParcel::CollectCash) {
+            // What a customer gets back or pays on top of an exchange is settled by the shop's own refunds, and never at the door by this.
+            $cash === 0.0 || throw new NotDone(translate('entrusted_errand_moves_no_money'));
+
+            return;
+        }
+        $order = Order::findOrFail($parcel->order_id);
+        $lines = $this->units->linesOf($order);
+        $left = $this->money->ofPlan($order, $lines, $lines->pluck('left', 'id')->all(), $this->desks->account($parcel->provider, CarrierDesks::accountKeyOf($parcel)));
+        if ($left->blockedReason !== null) {
+            throw new NotDone(translate($left->blockedReason));
+        }
+        if ($cash <= 0 || $cash > $left->codAmount || $left->currency !== $parcel->currency) {
+            throw new NotDone(translate('entrusted_cash_is_not_owed'));
         }
     }
 
@@ -271,6 +329,10 @@ class StepsOfAParcel
     /** A pickup and its change wait for each other, and so do two ways of bringing goods back. */
     private static function openKeyOf(ProviderFulfillment $parcel, StepOfAParcel $kind): string
     {
-        return $parcel->id . ':' . ($kind->bringsGoodsBack() ? 'back' : 'pickup');
+        return $parcel->id . ':' . match (true) {
+            $kind->bringsGoodsBack() => 'back',
+            $kind === StepOfAParcel::CollectCash => 'cash',
+            default => 'pickup',
+        };
     }
 }

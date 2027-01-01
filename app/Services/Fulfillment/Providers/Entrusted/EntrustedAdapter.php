@@ -5,13 +5,17 @@ namespace App\Services\Fulfillment\Providers\Entrusted;
 use App\Enums\Fulfillment\CarrierOperation;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\HoldReason;
+use App\Enums\Fulfillment\StepOfAParcel;
+use App\Models\CarrierParcelStep;
 use App\Models\EntrustedParcel;
 use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Contracts\ProviderAdapter;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Contracts\ReconcilesSubmissions;
+use App\Services\Fulfillment\Contracts\SaysWhatAStepNeeds;
 use App\Services\Fulfillment\Contracts\ServesOneAccount;
+use App\Services\Fulfillment\Contracts\TakesStepsOfAParcel;
 use App\Services\Fulfillment\Data\CancellationResult;
 use App\Services\Fulfillment\Data\CapabilityState;
 use App\Services\Fulfillment\Data\ConnectionTestResult;
@@ -20,6 +24,7 @@ use App\Services\Fulfillment\Data\ReadinessReport;
 use App\Services\Fulfillment\Data\StatusSnapshot;
 use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
+use App\Services\Fulfillment\Depots\DeskAnswer;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Providers\Oto\OtoOrderGuard;
 use App\Services\Fulfillment\Support\DestinationCountry;
@@ -30,7 +35,7 @@ use App\Services\Fulfillment\Support\RequestFingerprint;
 use App\Services\Fulfillment\Support\SecretRedactor;
 
 /** How the shipping engine speaks to a company directly. What differs between services is the desk; what is the same for every one of them is here. */
-abstract class EntrustedAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneAccount
+abstract class EntrustedAdapter implements ProviderAdapter, ReconcilesSubmissions, SaysWhatAStepNeeds, ServesOneAccount, TakesStepsOfAParcel
 {
     private ?ProviderAccount $account = null;
 
@@ -39,6 +44,7 @@ abstract class EntrustedAdapter implements ProviderAdapter, ReconcilesSubmission
         private readonly EntrustedBooking $booking,
         private readonly OtoOrderGuard $guard,
         private readonly EntrustedStockBook $stock,
+        private readonly EntrustedErrands $errands,
     ) {
     }
 
@@ -196,6 +202,32 @@ abstract class EntrustedAdapter implements ProviderAdapter, ReconcilesSubmission
         }
 
         return null;
+    }
+
+    public function stepsItTakes(): array
+    {
+        $kinds = [];
+        foreach (EntrustedCompanies::servicesOf(static::company()) as $service) {
+            $desk = app(config('fulfillment.providers.' . static::company() . '.desks.' . $service->value));
+            $kinds = [...$kinds, ...($desk instanceof RunsErrands ? $desk->errands() : [])];
+        }
+
+        return array_values(array_unique($kinds, SORT_REGULAR));
+    }
+
+    public function reasonsFor(ProviderFulfillment $parcel, StepOfAParcel $kind): array
+    {
+        return $this->errands->reasonsFor($parcel, $kind);
+    }
+
+    public function mustBeAbleToTake(ProviderFulfillment $parcel, StepOfAParcel $kind): void
+    {
+        $this->errands->mustBeAbleToTake($parcel, $kind);
+    }
+
+    public function take(ProviderFulfillment $parcel, CarrierParcelStep $step): DeskAnswer
+    {
+        return $this->errands->take($parcel, $step);
     }
 
     private function check(ProviderConfig $account): ConnectionTestResult

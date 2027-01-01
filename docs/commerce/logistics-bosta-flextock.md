@@ -12,8 +12,9 @@ The connectors `bosta` and `flextock`, for Egypt. A shop hands a parcel to Bosta
 | Return whole or in part, exchange like for like, collect cash still owed | built · passed on the simulators · shut |
 | Places, products, stock | built · passed on the simulators · shut |
 | Messages of Bosta, and asking where none comes | built · passed on the simulators · shut |
-| Statements from a CSV file | built · shut until `reads_files` is set for the account |
+| Statements from a CSV or Excel file | the shared statements of every carrier (`StatementsOfACarrier`); open once the contract of the account proves it gives them |
 | Two at once, on MariaDB 10.11 | passed on the simulators |
+| The shared book of parcels: units, decision, clearance, cash, steps, visits | on it since `claude/log-running`; no second book is left |
 | Prices, statements by interface, a test environment | not built: the companies do not document them |
 | Bosta's purchase orders (goods on the way to its warehouse) | documented, not built |
 | A page in the panel | not here: "Pages" builds it. Until then `php artisan fulfillment:company` |
@@ -29,7 +30,11 @@ The shared part is called `Entrusted`, and `Providers/Direct` is another one: th
 
 - `Providers/Entrusted` is what the two share; `Providers/Bosta` and `Providers/Flextock` hold what each company says: a client, a desk for each service, its places, its states, and `*Connector`, which tells "Decision" what is documented and what is missing.
 - `EntrustedCompanies` is the one door to an account. One account may hold the keys of both Bosta services, and whoever asks names the service: `shipping` or `fulfilment`. Each has its address, key, road, modes and places.
-- A parcel is a row of `provider_fulfillments` as always, and the standing dispatcher releases, retries and looks for it. `entrusted_parcels` keeps what that row has no column for.
+- A parcel is a row of `provider_fulfillments` as always, and the standing dispatcher releases, retries and looks for it. Its goods, money and decision are in the shared book ([logistics-running.md](logistics-running.md)): `ParcelsOfOwnGoods::make()` makes it, and asks `EntrustedPlanner` whether the company takes it. What only the company asks (`place_identity`, `size_word`, `may_be_opened`, `courier_note`, `own_courier_code`, `own_waybill`) goes in `BoxOfAParcel::$wishes`.
+- `entrusted_parcels` keeps the numbers and the place in the words of the company, `entrusted_parcel_units` its SKU for a line, and `entrusted_errands` its numbers and state of a way back. What was asked, and with which units, is the step of the shared book.
+- Goods back, an exchange and cash later are asked through `StepsOfAParcel::ask()`. Bosta's warehouse wants one of its reasons. Cash asked for later is counted, so that no later parcel collects it again.
+- A visit of Bosta's courier is asked for a place and a day by `BostaPickups`. Each of its parcels has a step for it. A parcel nobody came for goes into the visit of a later day.
+- `php artisan fulfillment:company pickup-places <account>` keeps Bosta's places with the account. Once a person says on the Places page which warehouse one of them is, a decided parcel gets its shipment by itself.
 - The operations are declared in the entries of `config/fulfillment.php`. They are refused while writing outward is off, and while the operation of the account is closed, before even signing in.
 
 | Act | Operation of the account |
@@ -42,7 +47,7 @@ The shared part is called `Entrusted`, and `Providers/Direct` is another one: th
 | Messages, following | `receive_events`, `track` |
 | Products, stock, making a product, places | `read_catalogue`, `read_stock`, `write_goods`, `read_places` |
 
-Settings of an account: `cod_verified`, `stock_minutes` (30), `reads_files` (off), `volume_divisor` and `weight_step_kg` from the contract, `delivery_by` for Flextock: `company` or `shop`.
+Settings of an account: `cod_verified`, `stock_minutes` (30), `reads_files` (off; the places of Flextock), `volume_divisor` and `weight_step_kg` from the contract, `delivery_by` for Flextock: `company` or `shop`.
 
 ## Rules that hold
 
@@ -101,7 +106,7 @@ Read on 2027-01-01. "Page unclear" means: built the careful way, and to be prove
 | warehouses | missing | `docs-fulfillment.bosta.co/api-reference/Api/` | No list of its warehouses, only a code in a notice. |
 | all states | missing | `docs-fulfillment.bosta.co/api-reference/Api/` | The names shown in the panel are listed; those the API answers are not listed whole. |
 | rates | missing | `docs-fulfillment.bosta.co/api-reference/Api/` | Not described. |
-| statements | missing | `docs-fulfillment.bosta.co/api-reference/Api/` | Not described: lines are read in from a file. |
+| statements | missing | `docs-fulfillment.bosta.co/api-reference/Api/` | Not described: the shared statements read a file. |
 | test environment | missing | `docs-fulfillment.bosta.co/api-reference/Api/` | None is named. |
 | limits | missing | `docs-fulfillment.bosta.co/api-reference/Api/` | 429 is named without a number. |
 
@@ -130,7 +135,7 @@ Pages below `help.flextock.com/external-integration/`, without a version.
 | courier codes | missing | `orders.md` | The codes of couriers for an order the shop sends itself come from the account manager. |
 | rates | missing | `getting-started.md` | Not described. |
 | volumetric weight | missing | `getting-started.md` | Not described: from the contract. |
-| statements | missing | `getting-started.md` | Not described: lines are read in from a file. |
+| statements | missing | `getting-started.md` | Not described: the shared statements read a file. |
 | test environment | missing | `getting-started.md` | None is named. |
 
 ## What is missing from each company
@@ -158,12 +163,12 @@ Pages below `help.flextock.com/external-integration/`, without a version.
 
 ## Files of others that were changed
 
-`PersonalDataScrub` (the note to the courier is emptied in a copy), `OtoUnits` and `DirectUnits` (one line each: they also count the units entrusted here), `OtoMoney` (a hook, so that its rule about replacements does not read our parcels), `ExternalOperations` (the word `document`), `ProviderHttp` (the content of a label is not logged), `SecretRedactor` (`access`, `refresh`), `ProviderConfig::seenWith`, `FulfillmentQueue`, `FulfillmentPollCommand`, `FulfillmentServiceProvider`, the routes of the messages.
+`PersonalDataScrub` (the note to the courier is emptied in a copy), `ExternalOperations` (the word `document`), `ProviderHttp` (the content of a label is not logged), `SecretRedactor` (`access`, `refresh`), `ProviderConfig::seenWith`, `FulfillmentQueue`, `FulfillmentPollCommand`, `FulfillmentServiceProvider`, the routes of the messages.
 
 ## Lines proposed for lists kept by hand
 
 Left red on purpose; whoever keeps the lists decides.
 
-- `docs/gcc/table-ownership.json`: `entrusted_parcels`, `entrusted_parcel_units`, `entrusted_errands`, `entrusted_errand_units`, `entrusted_goods`, `entrusted_stock`, `entrusted_places`, `entrusted_notices`, `entrusted_pickups`, `entrusted_money_lines` → Fulfillment.
-- `PersonalColumns`, the reasons of `EveryPersonalColumnOfACopyIsAnsweredForTest`: `entrusted_parcels.place_identity`, `entrusted_parcels.place_fields`, `entrusted_places.identity`, `entrusted_places.parent_identity` and `entrusted_errands.reason` stay in a copy. They are the company's own numbers and names of a city or district, and its word for why goods come back; none holds a street, name or telephone. `entrusted_parcels.courier_note` is emptied in `PersonalDataScrub`.
+- `docs/gcc/table-ownership.json`: `entrusted_parcels`, `entrusted_parcel_units`, `entrusted_errands`, `entrusted_goods`, `entrusted_stock`, `entrusted_places`, `entrusted_notices` and `entrusted_pickups` → Fulfillment.
+- `PersonalColumns`, the reasons of `EveryPersonalColumnOfACopyIsAnsweredForTest`: `entrusted_parcels.place_identity`, `entrusted_parcels.place_fields`, `entrusted_places.identity`, `entrusted_places.parent_identity` and `carrier_parcel_steps.reason` stay in a copy. They are the company's own numbers and names of a city or district, and its word for why goods come back; none holds a street, name or telephone. `entrusted_parcels.courier_note` is emptied in `PersonalDataScrub`.
 - `NoTestReachesALiveProviderTest::PROVIDER_ENDPOINTS`: `app.bosta.co`, `api-fulfillment.bosta.co`, `api.flextock.com`. The application dials them, and the tests fake them.

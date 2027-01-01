@@ -28,14 +28,15 @@ class ParcelStepsController extends CarrierDeskController
         $said = $request->validate([
             'kind' => ['required', Rule::enum(StepOfAParcel::class)], 'form' => ['required', 'uuid'], 'number_there' => ['nullable', 'string', 'max:120'], 'wanted_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
             'note' => ['nullable', 'string', 'max:500'], 'units' => ['nullable', 'array'], 'units.*' => ['nullable', 'integer', 'min:0'],
+            'cash' => ['nullable', 'numeric', 'min:0'], 'reason' => ['nullable', 'string', 'max:40'],
         ]);
 
         return $this->done(function () use ($parcel, $said): string {
             $asked = [
                 'parcel' => $parcel, 'kind' => StepOfAParcel::from($said['kind']), 'form' => $said['form'], 'units' => array_map(intval(...), $said['units'] ?? []),
-                'wantedOn' => isset($said['wanted_on']) ? Carbon::parse($said['wanted_on']) : null, 'note' => $said['note'] ?? null, 'by' => auth('admin')->id(),
+                'wantedOn' => isset($said['wanted_on']) ? Carbon::parse($said['wanted_on']) : null, 'note' => $said['note'] ?? null, 'by' => auth('admin')->id(), 'cash' => (float) ($said['cash'] ?? 0),
             ];
-            $step = filled($said['number_there'] ?? null) ? $this->steps->writeDown(...$asked, numberThere: $said['number_there']) : $this->steps->ask(...$asked);
+            $step = filled($said['number_there'] ?? null) ? $this->steps->writeDown(...$asked, numberThere: $said['number_there']) : $this->steps->ask(...$asked, reason: $said['reason'] ?? null);
 
             return translate($step->kind->labelKey()) . ': ' . translate($step->state->labelKey());
         });

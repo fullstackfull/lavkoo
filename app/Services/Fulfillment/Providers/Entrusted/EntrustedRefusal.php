@@ -3,10 +3,10 @@
 namespace App\Services\Fulfillment\Providers\Entrusted;
 
 use App\Services\Fulfillment\Decision\Data\Reason;
-use RuntimeException;
+use App\Services\Fulfillment\Depots\NotDone;
 
 /** Something asked for was not done, and nothing was sent. The message is already in the language of whoever asked; the key says which reason it is. */
-class EntrustedRefusal extends RuntimeException
+class EntrustedRefusal extends NotDone
 {
     public function __construct(string $message, public readonly string $key)
     {
