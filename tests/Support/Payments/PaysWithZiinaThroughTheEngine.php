@@ -6,7 +6,6 @@ use App\Models\LegalEntity;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentFollowUp;
 use App\Models\PaymentGatewayAccount;
-use App\Models\PaymentGatewayMove;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\Attempts\AsksTheProvider;
 use App\Services\Payments\Engine\Contracts\PaymentConnector;
@@ -72,16 +71,6 @@ trait PaysWithZiinaThroughTheEngine
     {
         $this->anAssignment(account: $account, market: $market, company: $company, currency: $currency);
         $this->isOffered(market: $market, gateway: ZiinaConnector::KEY, instead: ['position' => $position]);
-        $this->isHandedToTheEngine(market: $market);
-    }
-
-    /**
-     * The engine takes a gateway for an older one when PaymentGatewayCatalog::startRoutes() knows a page of it, and then governs it only where it was moved.
-     * Ziina never ran another way (ONLY_THROUGH_THE_ENGINE), so this row is to go once the engine asks that list too (docs/payments/ziina.md).
-     */
-    protected function isHandedToTheEngine(string $market): void
-    {
-        PaymentGatewayMove::query()->firstOrCreate(['gateway' => ZiinaConnector::KEY, 'market' => $market], ['is_governed' => true, 'moved_at' => now()]);
     }
 
     protected function aShopWithZiina(): PaymentGatewayAccount

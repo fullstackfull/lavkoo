@@ -31,7 +31,6 @@ final class WhereZiinaIsOfferedTest extends TestCase
 
         self::assertSame(self::PAYMOB, $payment->payment_method);
         self::assertSame([self::PAYMOB], $this->offered($this->decide($this->aContext('SA', $company, 'SAR'))));
-        $this->isHandedToTheEngine(market: 'SA');
         self::assertSame([ZiinaConnector::KEY => 'market_off'], $this->reasons($this->decide($this->aContext('SA', $company, 'SAR', gateway: ZiinaConnector::KEY))));
         $this->assertRefused(ExclusionReason::MARKET_OFF, fn () => $this->aZiinaPayment(market: 'SA', currency: 'SAR'));
         self::assertSame([0, 1, []], [PaymentAttempt::query()->count(), DB::table('payment_requests')->count(), $this->ziina->asked]);

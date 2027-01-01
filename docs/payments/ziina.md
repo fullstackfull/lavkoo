@@ -20,7 +20,7 @@ One connector for the seven shops, key `ziina`, off in every one of them. **Noth
 | Anything with an account of Ziina | not verified |
 | Switch in a live shop | not switched on in production |
 
-Next: the one line in the engine named first under "What the other parts have to do for it". Without it Ziina is offered only where a row of `payment_gateway_moves` hands it to the engine, as if it had once run another way.
+The engine governs Ziina by itself in every market where it is on: `GovernedMarkets` asks `PaymentGatewayCatalog::ONLY_THROUGH_THE_ENGINE` too, so no row of `payment_gateway_moves` is needed.
 
 **First step for whoever goes on:** run `tests/Feature/PaymentEngine/Ziina`, then do "With a key" below on a test account and correct `tests/Support/Payments/SimulatedZiina.php` wherever Ziina answers something else.
 
@@ -96,7 +96,6 @@ Not read: `ziina.com/brand` answered 404. Anything inside a signed-in account of
 
 ## What the other parts have to do for it
 
-- **Engine, first of all**: `GovernedMarkets::thatNeverRanAnyOtherWay()` takes every gateway with a page in `PaymentGatewayCatalog::startRoutes()` for an older one. Ziina has such a page, so it is offered nowhere until somebody moves it. The line has to ask `ONLY_THROUGH_THE_ENGINE` too: `in_array($gateway, PaymentGatewayCatalog::ONLY_THROUGH_THE_ENGINE, true) || !isset(PaymentGatewayCatalog::startRoutes()[$gateway])`. Tried in a copy: every test of the engine passes. Until then the tests write a row in `payment_gateway_moves` (`isHandedToTheEngine()` in `PaysWithZiinaThroughTheEngine`), which goes when the line is there.
 - **Engine** lists for a person a payment whose connector answers "in review". Today it is kept and nobody is told: that is a payment of another account where the account has no number of its own yet.
 - **Engine** gives a person a way to end an attempt whose start got no answer. Ziina cannot be searched, so it stays unknown, and the same basket cannot be paid again until a notification names it.
 - **Engine** has the service that gives money back against an attempt, and **Gateways** the door that receives notifications.
