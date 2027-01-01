@@ -2,6 +2,8 @@
 
 namespace App\Services\Odoo\Documents\Corrections;
 
+use App\Enums\Bnpl\Operation;
+use App\Models\BnplAttemptOperation;
 use App\Models\MyFatoorahRefund;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Documents\Data\GivenMoney;
@@ -9,10 +11,12 @@ use App\Services\Odoo\Documents\Data\PaidOrder;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\Payments\TakenMoneyReader;
 use App\Services\OperationalCosts\Support\Money;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Refund\GivenBack;
 use App\Services\Refund\MoneyOwedAfterACancellation;
 use App\Services\Refund\WhatAnOrderGaveBack;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -22,6 +26,12 @@ class GivenMoneyReader
     private const CASH = 'cash';
 
     private const BANK_TRANSFER = 'bank_transfer';
+
+    private const CARRIED_OUT = 'carried_out';
+
+    private const NOT_ANSWERED = 'not_answered';
+
+    private const REFUSED = 'refused';
 
     public function __construct(private readonly WhatAPaymentCovered $covered, private readonly RefundsNobodyNamed $unnamed)
     {
@@ -100,7 +110,7 @@ class GivenMoneyReader
                 WhatAnOrderGaveBack::DIGITALLY_PAID => $this->theWayItWasPaid(order: $order),
                 default => $by,
             },
-            isCarriedOut: !$this->isStillAskedFor(refundId: $id),
+            isCarriedOut: $this->wasCarriedOut(order: $order, refundId: $id, by: $by),
             givenAt: (string) (DB::table('refund_transactions')->where('refund_id', $id)->min('created_at') ?? $request->updated_at),
         );
     }
@@ -156,10 +166,38 @@ class GivenMoneyReader
         return $ways->count() === 1 ? (string) $ways->first() : null;
     }
 
-    /** The desk writes a refund down when it is decided. Where the gateway was asked for it and has not answered, no money has gone back. */
-    private function isStillAskedFor(int $refundId): bool
+    /**
+     * The desk writes a refund down when it is decided. Where a gateway was asked for it, the money went back once the gateway carried it out: one that has not answered
+     * sent nothing, and one that refused sent nothing either, whatever the desk wrote. Cash or the wallet paid instead counts as it was written.
+     */
+    private function wasCarriedOut(PaidOrder $order, int $refundId, ?string $by): bool
     {
-        return Schema::hasTable('myfatoorah_refunds')
-            && DB::table('myfatoorah_refunds')->where('refund_request_id', $refundId)->whereIn('status', [MyFatoorahRefund::STATUS_REQUESTED, MyFatoorahRefund::STATUS_PENDING])->exists();
+        $asked = $this->answersOfTheGateways(order: $order, refundId: $refundId);
+
+        return $asked->isEmpty() || $asked->contains(self::CARRIED_OUT) || ($by !== WhatAnOrderGaveBack::DIGITALLY_PAID && !$asked->contains(self::NOT_ANSWERED));
+    }
+
+    /** @return Collection<int, string> what came of each time a gateway was asked for this refund */
+    private function answersOfTheGateways(PaidOrder $order, int $refundId): Collection
+    {
+        $answers = Schema::hasTable('myfatoorah_refunds') ? DB::table('myfatoorah_refunds')->where('refund_request_id', $refundId)->pluck('status')->map(static fn (string $status): string => match ($status) {
+            MyFatoorahRefund::STATUS_EXECUTED => self::CARRIED_OUT,
+            MyFatoorahRefund::STATUS_REQUESTED, MyFatoorahRefund::STATUS_PENDING => self::NOT_ANSWERED,
+            default => self::REFUSED,
+        }) : collect();
+        if (!Schema::hasTable('bnpl_attempt_operations') || !Schema::hasTable('bnpl_payment_attempts')) {
+            return $answers;
+        }
+        $payments = $this->covered->of($order->id)->where('payment_type', WhatAPaymentCovered::GATEWAY)->pluck('payment_id')->all();
+
+        return $answers->concat(DB::table('bnpl_attempt_operations')->join('bnpl_payment_attempts', 'bnpl_payment_attempts.id', '=', 'bnpl_attempt_operations.attempt_id')
+            ->whereIn('bnpl_payment_attempts.payment_request_id', $payments)->where('bnpl_attempt_operations.operation', Operation::Refund->value)
+            ->get(['bnpl_attempt_operations.state', 'bnpl_attempt_operations.idempotency_key'])
+            ->filter(static fn (object $sent): bool => BnplOrderDesk::refundRequestNamedBy((string) $sent->idempotency_key) === $refundId)
+            ->map(static fn (object $sent): string => match ($sent->state) {
+                BnplAttemptOperation::SUCCEEDED => self::CARRIED_OUT,
+                BnplAttemptOperation::REQUESTED => self::NOT_ANSWERED,
+                default => self::REFUSED,
+            }))->values();
     }
 }

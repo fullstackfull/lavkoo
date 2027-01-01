@@ -61,6 +61,40 @@ class ARefundSentAtTheGatewayIsToldOnceTest extends TestCase
         $this->assertSame([DocumentWaits::REFUND_NOT_CARRIED_OUT], OdooDocument::query()->where('kind', DocumentKind::Refund)->pluck('reason')->all());
     }
 
+    public function test_a_refund_of_the_desk_that_the_gateway_refused_is_no_money_given_back_until_it_is_sent_again(): void
+    {
+        $this->givenBack(id: 7, order: 100, line: 1000, amount: '55', quantity: 1, by: 'digitally_paid');
+        $this->sentBack(id: 3, amount: '55', as: ['refund_request_id' => 7, 'status' => 'rejected', 'executed_at' => null]);
+        $this->tell();
+        $this->assertSame([], $this->odoo->records['account.payment'] ?? []);
+        $this->assertSame([DocumentWaits::REFUND_NOT_CARRIED_OUT], OdooDocument::query()->where('kind', DocumentKind::Refund)->pluck('reason')->all());
+
+        $this->sentBack(id: 4, amount: '55', as: ['refund_request_id' => 7]);
+        $this->tell();
+        $this->assertMoney('55', $this->theOnly('account.payment')['amount']);
+    }
+
+    public function test_a_refund_of_the_desk_waits_for_the_provider_of_instalments_too(): void
+    {
+        $this->paidThrough(payment: 'pay-3', covered: [100 => '110'], way: 'tabby');
+        DB::table('bnpl_payment_attempts')->insert(['id' => 5, 'provider' => 'tabby', 'payment_request_id' => 'pay-3']);
+        $this->givenBack(id: 7, order: 100, line: 1000, amount: '55', quantity: 1, by: 'digitally_paid');
+        DB::table('myfatoorah_payment_attempts')->delete();
+        DB::table('order_payment_shares')->where('payment_id', 'pay-1')->delete();
+        $asked = ['attempt_id' => 5, 'operation' => 'refund', 'idempotency_key' => 'refund_request_7-1', 'amount' => '55', 'currency' => 'SAR', 'updated_at' => '2026-07-04 09:00:00'];
+        DB::table('bnpl_attempt_operations')->insert($asked + ['id' => 6, 'state' => 'requested', 'settled_at' => null]);
+        $this->tell();
+        $this->assertSame([], $this->odoo->records['account.payment'] ?? []);
+
+        DB::table('bnpl_attempt_operations')->update(['state' => 'failed']);
+        $this->tell();
+        $this->assertSame([], $this->odoo->records['account.payment'] ?? []);
+
+        DB::table('bnpl_attempt_operations')->update(['state' => 'succeeded', 'settled_at' => '2026-07-04 09:00:00']);
+        $this->tell();
+        $this->assertMoney('55', $this->theOnly('account.payment')['amount']);
+    }
+
     public function test_the_money_of_a_refund_by_hand_of_the_same_amount_is_told_once(): void
     {
         $this->givenBack(id: 7, order: 100, line: 1000, amount: '55', quantity: 1, by: 'digitally_paid');
