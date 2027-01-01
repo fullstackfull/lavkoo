@@ -14,6 +14,7 @@ use App\Models\WhoShipsDecision;
 use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
+use App\Services\Fulfillment\Decision\Data\CarrierService;
 use App\Services\Fulfillment\Decision\Data\NotAllowed;
 use App\Services\Fulfillment\Decision\KeptDecisions;
 use App\Services\Fulfillment\Decision\Parcels\WhoShipsABasket;
@@ -188,6 +189,23 @@ class TheSameAnswerFromBasketToQueueTest extends FulfillmentTestCase
         $this->rules([$this->gives('All', [$this->one])]);
         $this->assertTrue($basket->mayOffer($this->one, ['g1'], $this->address()));
         $this->assertFalse($basket->mayOffer($this->two, ['g1'], $this->address()));
+    }
+
+    public function test_where_the_owner_chose_one_service_no_other_of_the_company_is_shown(): void
+    {
+        $this->warehouse(1, holds: [1 => 9]);
+        $this->makeProduct(1);
+        $this->inBasket(1);
+        config(['address_coverage.carriers.flextock.needs' => 'country']);
+        SimulatedConnector::as('flextock', country: 'SA', services: [new CarrierService('express', 'express'), new CarrierService('slow', 'slow')]);
+        $three = $this->carrierAccount('flextock', 'Third', branch: 'SA');
+        $this->opensRoad($three, 'SA', 'SA', service: 'express');
+        $this->rules([$this->gives('Express', [['account' => $three->key(), 'service' => 'express']])]);
+        $basket = app(WhoShipsABasket::class);
+
+        $this->assertTrue($basket->mayOffer($three, ['g1'], $this->address(), service: 'express'));
+        $this->assertFalse($basket->mayOffer($three, ['g1'], $this->address(), service: 'slow'));
+        $this->assertFalse($basket->mayOffer($three, ['g1'], $this->address()));
     }
 
     public function test_leave_taken_back_after_the_order_makes_the_parcel_wait_and_given_back_lets_it_go(): void
