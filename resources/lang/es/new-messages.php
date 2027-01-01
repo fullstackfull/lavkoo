@@ -24625,4 +24625,11 @@ return [
 	'aramex_ask_notices' => 'Si envían avisos y cómo se comprueba que son suyos',
 	'nobody_says_which_goods_are_in_this_shipment' => 'Nada indica qué artículos hay en este envío.',
 	'cancel_it_and_make_it_again' => 'Cancélelo y créelo de nuevo.',
+	'it_is_not_known_who_brought_this_parcel' => 'No se sabe qué empresa entregó este paquete.',
+	'without_a_rule_goods_go_back_with_whoever_brought_them' => 'Sin una regla, los artículos vuelven con la empresa que los entregó. Si esa cuenta no puede recogerlos, la devolución espera a una persona e indica el motivo.',
+	'this_company_is_asked_after_a_person_approved' => 'A :account solo se le pide tras la aprobación de una persona.',
+	'approve_the_return' => 'Apruebe la devolución.',
+	'choose_the_goods_that_come_back' => 'Elija los artículos que vuelven.',
+	'this_return_was_asked_for_and_stays_with_its_company' => 'Esta devolución ya se solicitó y sigue con su empresa.',
+	'cancel_the_return_first' => 'Cancele primero la devolución.',
 ];

@@ -151,7 +151,7 @@ final class WhoShipsAnOrder
         if (!$this->isAsked()) {
             return null;
         }
-        $units = $this->unitsOf($shipment, $provider);
+        $units = UnitsOfAShipment::of($shipment);
         $rows = $this->kept->ofOrder((int) $order->id, isLocked: true);
         $whole = null;
         foreach ($this->parcels->of($order, $rows) as $parcel) {
@@ -179,15 +179,6 @@ final class WhoShipsAnOrder
     public function noteBooked(LeaveToBook $leave): void
     {
         $this->kept->noteBooked($leave->decision);
-    }
-
-    /** @return array<int, int> units by order line */
-    private function unitsOf(ProviderFulfillment $shipment, ProviderIdentity $provider): array
-    {
-        $ownGoods = config("fulfillment.providers.{$provider->code()}.units_of_own_goods");
-        $units = $ownGoods === null ? $shipment->loadMissing('items')->items : app($ownGoods)->of($shipment);
-
-        return $units->groupBy('order_detail_id')->map(static fn (Collection $ofOneLine): int => (int) $ofOneLine->sum('quantity'))->all();
     }
 
     /** A shipment of the whole parcel is the parcel; one that took a part of it, or stands beside another one, is a parcel of its own. */

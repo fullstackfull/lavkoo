@@ -72,6 +72,18 @@ Feature switch `who_ships_status`, off. While it is off nobody is asked, nothing
 
 Facts nobody can tell yet, so that a rule that asks for one leaves the parcel undecided: branch, shop of an influencer, speed, policy of delivery, service area, size, special kind of goods. Groups of customers do not exist on the platform and count as none. Show this beside the condition.
 
+### Returns and exchanges
+
+Rules carry a job: `deliver`, `bring_back` or `exchange`. A rule for returns says nothing of deliveries. Where none speaks, goods go back with the account that brought them; where it may not take them, the return waits and says why. The sentence for the page: `RuleInWords::ofReturnsWithoutARule()`.
+
+| What | Where |
+|---|---|
+| Who brings it back; kept once for each `reference` | `WhoBringsItBack::ask(shipment, job, reference, units, ?broughtByService, isByAPerson)` → `WayBack`, or null while the rules are off |
+| Give one return by hand | `WhoBringsItBack::choose(shipment, job, reference, ManualChoice, units)`; `NotAllowed` with reasons |
+| The company is about to be asked: nothing changes from here on | `WhoBringsItBack::noteAsked(way)`, in the transaction that writes the ask down |
+
+`WayBack::mayBeAsked()` says whether to go on and `waitsFor` why not. `isByWhoBroughtIt` false means another company: it never heard of the parcel, so a step of the old parcel is not the way to ask it. Kept in `who_ships_returns`, apart from the parcels that go out, because every row among those becomes a shipment.
+
 ### How it is decided
 
 1. Bans come first. A condition nobody can answer counts for a ban and not for a gift.
@@ -120,3 +132,4 @@ Left red on purpose; whoever keeps the lists decides.
 - `tests/Fixtures/storefront-key-stored-readings.php`, under the shop: `Parcels/GoodsLine.php` `market` 1. Readers of the country: `Parcels/ParcelsOfGoods.php`.
 - `EveryPersonalColumnOfACopyIsAnsweredForTest`: `who_ships_versions.note` is what the owner says about a version and nobody's data.
 - `EveryColumnAddedToOurOwnTablesRollsBackTest`: `2027_09_10_110000_keep_who_ships_for_whom.php` and `2027_09_10_120000_keep_the_decision_with_the_parcel.php`. Both go back by dropping the table they made.
+- `docs/gcc/table-ownership.json`: `who_ships_returns` → Fulfillment. `EveryColumnAddedToOurOwnTablesRollsBackTest`: `2027_09_10_130000_keep_who_brings_goods_back.php`, which goes back by dropping its table.

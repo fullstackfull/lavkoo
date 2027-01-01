@@ -34963,4 +34963,11 @@ return [
 	'aramex_ask_notices' => 'هل يرسلون إشعارات، وكيف نتأكد أنها منهم',
 	'nobody_says_which_goods_are_in_this_shipment' => 'لا يوجد ما يبين البضاعة التي في هذه الشحنة.',
 	'cancel_it_and_make_it_again' => 'ألغها وأنشئها من جديد.',
+	'it_is_not_known_who_brought_this_parcel' => 'لا يُعرف أي شركة أوصلت هذا الطرد.',
+	'without_a_rule_goods_go_back_with_whoever_brought_them' => 'بدون قاعدة ترجع البضاعة مع الشركة التي أوصلتها. وإن كان حسابها لا يسمح بذلك ينتظر المرتجع موظفًا ويظهر السبب.',
+	'this_company_is_asked_after_a_person_approved' => 'لا يُطلب من :account إلا بعد موافقة موظف.',
+	'approve_the_return' => 'وافق على المرتجع.',
+	'choose_the_goods_that_come_back' => 'اختر البضاعة التي سترجع.',
+	'this_return_was_asked_for_and_stays_with_its_company' => 'طُلب هذا المرتجع من قبل ويبقى مع شركته.',
+	'cancel_the_return_first' => 'ألغِ المرتجع أولًا.',
 ];

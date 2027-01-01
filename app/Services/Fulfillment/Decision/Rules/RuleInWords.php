@@ -43,6 +43,12 @@ final readonly class RuleInWords
         return [$conditions, ...($rule->kind === RuleKind::Ban ? $this->ban($rule) : $this->companies($rule))];
     }
 
+    /** What holds for returns and exchanges no rule speaks of, to be shown beside the rules. */
+    public static function ofReturnsWithoutARule(): string
+    {
+        return translate('without_a_rule_goods_go_back_with_whoever_brought_them');
+    }
+
     /** @return list<string> */
     private function ban(OwnersRule $rule): array
     {

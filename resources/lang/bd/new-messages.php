@@ -17447,4 +17447,11 @@ return [
 	'aramex_ask_notices' => 'তারা নোটিশ পাঠায় কি না এবং কীভাবে প্রমাণ হয় যে তা তাদের',
 	'nobody_says_which_goods_are_in_this_shipment' => 'এই চালানে কোন পণ্য আছে তা কোথাও বলা নেই।',
 	'cancel_it_and_make_it_again' => 'এটি বাতিল করে আবার তৈরি করুন।',
+	'it_is_not_known_who_brought_this_parcel' => 'কোন কোম্পানি এই পার্সেলটি এনেছিল তা জানা নেই।',
+	'without_a_rule_goods_go_back_with_whoever_brought_them' => 'কোনো নিয়ম না থাকলে যে কোম্পানি পণ্য এনেছিল তার সঙ্গেই ফেরত যায়। সেই অ্যাকাউন্ট নিতে না পারলে ফেরতটি একজন কর্মীর জন্য অপেক্ষা করে এবং কারণ দেখায়।',
+	'this_company_is_asked_after_a_person_approved' => 'একজন কর্মী অনুমোদন করার পরেই :account-কে বলা হয়।',
+	'approve_the_return' => 'ফেরতটি অনুমোদন করুন।',
+	'choose_the_goods_that_come_back' => 'কোন পণ্য ফেরত আসবে তা বেছে নিন।',
+	'this_return_was_asked_for_and_stays_with_its_company' => 'এই ফেরতের অনুরোধ আগেই করা হয়েছে এবং এটি সেই কোম্পানির কাছেই থাকবে।',
+	'cancel_the_return_first' => 'আগে ফেরতটি বাতিল করুন।',
 ];

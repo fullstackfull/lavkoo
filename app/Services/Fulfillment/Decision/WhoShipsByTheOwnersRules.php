@@ -4,6 +4,7 @@ namespace App\Services\Fulfillment\Decision;
 
 use App\Enums\Fulfillment\HowItIsBooked;
 use App\Enums\Fulfillment\HowTheOwnerRanks;
+use App\Enums\Fulfillment\ParcelJob;
 use App\Enums\Fulfillment\RuleFact;
 use App\Enums\Fulfillment\RuleKind;
 use App\Enums\Fulfillment\WhereABookingStands;
@@ -54,7 +55,7 @@ final readonly class WhoShipsByTheOwnersRules implements DecidesWhoShips
         [$speaking, $unsure, $bans] = self::whatSpeaksOf($version, $parcel);
 
         return match (true) {
-            $parcel->suppliedByHolder => $this->ofTheSupplier($parcel, $bans, $version?->number),
+            $parcel->suppliedByHolder && $parcel->job === ParcelJob::Deliver => $this->ofTheSupplier($parcel, $bans, $version?->number),
             $parcel->choice !== null => $this->ofThePerson($parcel, $bans, $version?->number),
             default => $this->ofTheRules($parcel, $speaking, $unsure, $bans, $version?->number),
         };
@@ -123,7 +124,7 @@ final readonly class WhoShipsByTheOwnersRules implements DecidesWhoShips
     {
         $choice = $parcel->choice;
         // Goods in a company's store that go out with somebody else are prepared there, if its documents and the account allow it.
-        $preparedBy = $parcel->heldBy !== null && !$choice->account->is($parcel->heldBy) ? $parcel->heldBy : null;
+        $preparedBy = $parcel->job === ParcelJob::Deliver && $parcel->heldBy !== null && !$choice->account->is($parcel->heldBy) ? $parcel->heldBy : null;
         $standing = $this->standing->ofMany(array_values(array_filter([$choice->account, $preparedBy])));
         $preparing = $preparedBy === null ? null : self::serviceThatHandsOver($standing[$preparedBy->key()]);
         $one = new CompanyOfARule(account: $choice->account, service: $choice->service, booking: HowItIsBooked::ByItself, preparedBy: $preparedBy, preparedByService: $preparing);
@@ -138,6 +139,9 @@ final readonly class WhoShipsByTheOwnersRules implements DecidesWhoShips
      */
     private function ofTheRules(ParcelAsked $parcel, array $speaking, array $unsure, array $bans, ?int $version): WhoShips
     {
+        if ($speaking === [] && $unsure === [] && $parcel->job !== ParcelJob::Deliver) {
+            return $this->ofWhoBroughtIt($parcel, $bans, $version);
+        }
         if ($speaking === [] && $unsure === []) {
             // Goods in a company's store would go with that company, so a ban on it alone stops them as well.
             $stopping = array_values(array_filter($bans, static fn (BanOnAParcel $ban): bool => $ban->isOnEverybody() || ($parcel->heldBy !== null && $ban->isOn($parcel->heldBy))));
@@ -198,6 +202,22 @@ final readonly class WhoShipsByTheOwnersRules implements DecidesWhoShips
             $decided !== null => new WhoShips(outcome: WhoShipsOutcome::Undecided, reasons: $decided, candidates: $may, leftOut: $leftOut, version: $version),
             default => self::nobody([new Reason(key: 'nobody_you_named_may_carry_this_parcel', repairKey: 'repair_one_of_the_reasons_or_name_another_company')], $leftOut, $version),
         };
+    }
+
+    /** Without a rule goods go back with whoever brought them, and wait for a person where that account may not take them. @param list<BanOnAParcel> $bans */
+    private function ofWhoBroughtIt(ParcelAsked $parcel, array $bans, ?int $version): WhoShips
+    {
+        if ($parcel->broughtBy === null) {
+            return self::nobody([new Reason(key: 'it_is_not_known_who_brought_this_parcel', repairKey: 'write_a_rule_or_choose_by_hand')], [], $version);
+        }
+        $one = new CompanyOfARule(account: $parcel->broughtBy, service: $parcel->broughtByService, booking: HowItIsBooked::ByItself);
+        $standing = $this->standing->ofMany([$parcel->broughtBy]);
+        $candidate = $this->who->look($one, $parcel, $standing, $bans, rule: null);
+        $account = $standing[$parcel->broughtBy->key()];
+        $isAsBefore = $account->stoodBefore && $account->whyNotInRole($candidate->role, $one->service) === [] && $account->road($parcel->to->country, $parcel->from, $one->service)->isAsBefore
+            && array_filter($bans, static fn (BanOnAParcel $ban): bool => $ban->isOn($parcel->broughtBy)) === [];
+
+        return $isAsBefore ? WhoShips::asBefore($version) : self::theOne($candidate, $version);
     }
 
     /**

@@ -28092,4 +28092,11 @@ return [
 	'aramex_ask_notices' => 'Whether they send notices, and how they are proved theirs',
 	'nobody_says_which_goods_are_in_this_shipment' => 'Nothing says which goods are in this shipment.',
 	'cancel_it_and_make_it_again' => 'Cancel it and make it again.',
+	'it_is_not_known_who_brought_this_parcel' => 'Nobody knows which company brought this parcel.',
+	'without_a_rule_goods_go_back_with_whoever_brought_them' => 'Without a rule, goods go back with the company that brought them. If that account may not take them, the return waits for a person and says why.',
+	'this_company_is_asked_after_a_person_approved' => ':account is asked only after a person approved.',
+	'approve_the_return' => 'Approve the return.',
+	'choose_the_goods_that_come_back' => 'Choose the goods that come back.',
+	'this_return_was_asked_for_and_stays_with_its_company' => 'This return was asked for already and stays with its company.',
+	'cancel_the_return_first' => 'Cancel the return first.',
 ];

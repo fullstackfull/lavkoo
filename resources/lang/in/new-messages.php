@@ -17298,4 +17298,11 @@ return [
 	'aramex_ask_notices' => 'क्या वे सूचनाएँ भेजते हैं और कैसे साबित होता है कि वे उन्हीं की हैं',
 	'nobody_says_which_goods_are_in_this_shipment' => 'इस शिपमेंट में कौन सा सामान है, यह कहीं नहीं बताया गया।',
 	'cancel_it_and_make_it_again' => 'इसे रद्द करके फिर से बनाएँ।',
+	'it_is_not_known_who_brought_this_parcel' => 'यह पार्सल कौन सी कंपनी लाई थी, यह पता नहीं है।',
+	'without_a_rule_goods_go_back_with_whoever_brought_them' => 'नियम न होने पर सामान उसी कंपनी के साथ लौटता है जो उसे लाई थी। यदि वह खाता इसे नहीं ले सकता, तो वापसी किसी व्यक्ति की प्रतीक्षा करती है और कारण बताती है।',
+	'this_company_is_asked_after_a_person_approved' => 'किसी व्यक्ति की मंज़ूरी के बाद ही :account से कहा जाता है।',
+	'approve_the_return' => 'वापसी को मंज़ूरी दें।',
+	'choose_the_goods_that_come_back' => 'लौटने वाला सामान चुनें।',
+	'this_return_was_asked_for_and_stays_with_its_company' => 'यह वापसी पहले ही माँगी जा चुकी है और अपनी कंपनी के पास ही रहेगी।',
+	'cancel_the_return_first' => 'पहले वापसी रद्द करें।',
 ];
