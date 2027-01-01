@@ -46,7 +46,7 @@
                                 </div>
                                 <div data-name="{{ translate('what_the_terms_say') }}">@include('admin-views.fulfillment.who-ships._fact', ['said' => $isCash ? ($row?->cash_terms_say ?? $road['documented']?->cash) : $answer->termsSay, 'note' => $isCash ? null : ($day($row?->terms_read_on ?? $road['documented']?->evidence->readOn))])</div>
                                 <div data-name="{{ translate('what_was_proved_on_the_account') }}">@include('admin-views.fulfillment.who-ships._fact', ['said' => $isCash ? $row?->cash_is_proved : $answer->proved, 'note' => $isCash ? $row?->cash_proof : $row?->proof])</div>
-                                <div data-name="{{ translate('what_you_chose') }}">@include('admin-views.fulfillment.who-ships._choice', ['said' => $isCash ? $row?->cash_is_chosen : $answer->chosen, 'action' => $to('choose')])</div>
+                                <div data-name="{{ translate('what_you_chose') }}">@include('admin-views.fulfillment.who-ships._choice', ['said' => $isCash ? $row?->cash_is_chosen : $answer->chosen])</div>
                                 <div data-name="{{ translate('so_it_is') }}" class="k-ways__so">
                                     <x-k.badge :tone="$isOpen ? 'success' : 'neutral'">{{ translate($isOpen ? 'it_is_open' : 'it_is_closed') }}</x-k.badge>
                                     @if ($isOpen && $isCash && $answer->mostCash)<small>{{ translate('most_cash_for_a_parcel') }}: <span class="k-num">{{ amountWithCode($answer->mostCash, (string) $answer->cashCurrency) }}</span></small>@endif
