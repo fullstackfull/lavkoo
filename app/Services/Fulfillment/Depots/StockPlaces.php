@@ -8,9 +8,8 @@ use App\Models\CarrierPlace;
 use App\Models\CarrierPlaceOwner;
 use App\Models\InventoryLocation;
 use App\Services\AuditLogger;
-use App\Services\SalesChannels\Inventory\InventoryLocationMarket;
+use App\Services\SalesChannels\Inventory\InventoryLocationService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * The places of an account, what each of them is to the shop, and whose count is the true one there.
@@ -20,7 +19,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class StockPlaces
 {
-    public function __construct(private readonly CarrierDesks $desks, private readonly AuditLogger $audit)
+    public function __construct(private readonly CarrierDesks $desks, private readonly InventoryLocationService $locations, private readonly AuditLogger $audit)
     {
     }
 
@@ -116,11 +115,7 @@ class StockPlaces
     private function locationOf(CarrierPlace $place): InventoryLocation
     {
         $code = 'carrier-' . substr(hash('sha256', implode('|', [$place->provider, $place->account_key, $place->code])), 0, 24);
-        $market = $this->desks->account($place->provider, $place->account_key)->country;
 
-        return InventoryLocation::query()->firstOrCreate(['code' => $code], [
-            'name' => $place->name, 'type' => InventoryLocation::TYPE_OTHER, 'source_of_truth' => InventoryLocation::TRUTH_PROVIDER,
-            'storefront_sellable' => false, 'publishable_channels' => [], 'is_active' => true,
-        ] + ($market !== '' && Schema::hasColumn('inventory_locations', InventoryLocationMarket::COLUMN) ? [InventoryLocationMarket::COLUMN => $market] : []));
+        return $this->locations->forCarrierPlace($code, $place->name, country: $this->desks->account($place->provider, $place->account_key)->country);
     }
 }

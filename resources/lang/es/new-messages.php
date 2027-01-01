@@ -23225,4 +23225,5 @@ return [
 	'write_with_whom_the_contract_of_this_warehouse_is_and_its_number' => 'Escribe con quién es el contrato de este almacén y su número.',
 	'this_account_is_not_known_here' => 'La tienda no tiene esa cuenta.',
 	'cash_on_delivery_is_not_taken_for_these_products' => 'El pago contra entrega no está disponible para estos productos. Elija otra forma de pago.',
+	'lines_that_say_no_clear_thing' => 'Líneas que no explica',
 ];

@@ -9,7 +9,8 @@
 
 @section('content')
     <x-k.area name="supply" script />
-    <div class="content container-fluid">
+    <x-k.area name="depot" />
+    <div class="content container-fluid k-depot">
         @include('admin-views.fulfillment.desk._head', ['open' => 'places'])
 
         <x-k.pane :title="translate('places_goods_leave_from')" :note="translate('what_each_place_is_and_whose_count_is_the_true_one')">
@@ -108,10 +109,12 @@
             <form method="POST" action="{{ $here->url('switches') }}" class="k-sheet">
                 @csrf
                 <x-k.facts :items="[[translate('warehouse_system_of_this_account'), translate(match ($desk->has_a_warehouse_system) { true => 'the_carrier_says_it_has_one', false => 'the_carrier_says_it_has_none', null => 'not_asked_yet_read_a_stock' })]]" />
-                <div class="k-fields">
+                <div class="k-depot__switches">
                     @foreach (CarrierDesk::SWITCHES as $switch)
                         <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="{{ $switch }}" value="1" @checked($desk->$switch)> {{ translate('desk_' . $switch) }}</label>
                     @endforeach
+                </div>
+                <div class="k-fields">
                     <x-k.field :label="translate('whose_count_is_the_true_one')" for="k-desk-owner">
                         <select class="form-select" id="k-desk-owner" name="owner">
                             @foreach (OwnerOfTheCount::cases() as $owner)

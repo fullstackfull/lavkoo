@@ -98,6 +98,8 @@ class MoneyOfACarrier
                     'billed' => $billedSum,
                     'expected' => $expected->isEmpty() ? null : Money::sum($expected->pluck('amount')->all()),
                     'difference' => $billedSum === null || $wallet->isEmpty() ? null : $net->minus($billedSum),
+                    // Lines whose meaning its own words do not settle: shown, and counted in no other figure of the row.
+                    'unclear' => $same->whereIn('kind', [CarrierMoneyLine::UNCLEAR, CarrierMoneyLine::REVOKED])->count(),
                     'bill' => $billed->pluck('bill_number')->filter()->first(),
                     'carrier' => $same->pluck('carrier_name')->filter()->first(),
                 ];

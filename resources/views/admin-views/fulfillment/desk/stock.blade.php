@@ -9,7 +9,8 @@
 
 @section('content')
     <x-k.area name="supply" script />
-    <div class="content container-fluid">
+    <x-k.area name="depot" />
+    <div class="content container-fluid k-depot">
         @include('admin-views.fulfillment.desk._head', ['open' => 'stock'])
         @if ($errors->any())<p class="k-field__error" role="alert">{{ $errors->first() }}</p>@endif
 
