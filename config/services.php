@@ -50,6 +50,8 @@ return [
 
     'paymera' => [
         'secret_key' => env('PAYMERA_SECRET_KEY'),
+        // The name Paymera knows a shop by that it gave a secret key. Unset, the one every such shop has sent until now.
+        'platform' => env('PAYMERA_PLATFORM', 'deliverysyria'),
     ],
 
     // Behind Cloudflare it is CF-IPCountry. Read only while the operator lets visits keep the country.

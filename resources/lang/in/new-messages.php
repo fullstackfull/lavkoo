@@ -13105,6 +13105,8 @@ return [
 	'myfatoorah_gives_every_country_an_address_of_its_own_it_stands_in_your_agreement_or_ask_their_support' => 'माईफ़ातूराह हर देश को अपना अलग पता देता है। यह आपके अनुबंध में लिखा है, या उनकी सहायता टीम से पूछें',
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'पता वैसा ही लिखें जैसा माईफ़ातूराह ने दिया है। यह myfatoorah.com पर ख़त्म होता है',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'केवल तब जब Paymera ने दी हो। सहेजी गई कुंजी कभी नहीं दिखाई जाती, और खाली छोड़ने पर वह वैसी ही रहती है',
+	'paymob_is_asked_about_a_payment_with_this_key_the_saved_one_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'इस कुंजी से Paymob से भुगतान के बारे में पूछा जाता है। सहेजी गई कुंजी कभी नहीं दिखाई जाती, और खाली छोड़ने पर वह वैसी ही रहती है',
+	'paymob_api_key' => 'API कुंजी',
 	'take_the_saved_key_away' => 'सहेजी गई कुंजी हटाएँ',
 	'the_plan_of_the_copies_was_saved' => 'प्रतियों की योजना सहेजी गई',
 	'the_shop_takes_no_copies_of_its_own_any_more' => 'दुकान अब अपनी प्रति नहीं लेती',

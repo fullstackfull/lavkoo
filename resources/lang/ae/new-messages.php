@@ -30839,6 +30839,8 @@ return [
 	'myfatoorah_gives_every_country_an_address_of_its_own_it_stands_in_your_agreement_or_ask_their_support' => 'لكل بلد عنوان خاص عند ماي فاتورة. تجده في عقدك، أو اسأل الدعم لديهم',
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'اكتب العنوان كما أعطتك إياه ماي فاتورة. ينتهي بـ myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'فقط إن أعطتك Paymera واحدًا. لا يُعرض المفتاح المحفوظ أبدًا، وترك الحقل فارغًا يبقيه كما هو',
+	'paymob_is_asked_about_a_payment_with_this_key_the_saved_one_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'يُسأل Paymob عن الدفعة بهذا المفتاح. لا يُعرض المفتاح المحفوظ أبدًا، وترك الحقل فارغًا يبقيه كما هو',
+	'paymob_api_key' => 'مفتاح API',
 	'take_the_saved_key_away' => 'احذف المفتاح المحفوظ',
 	'the_plan_of_the_copies_was_saved' => 'حُفظت خطة النسخ الاحتياطية',
 	'the_shop_takes_no_copies_of_its_own_any_more' => 'لم يعد المتجر ينسخ نفسه',

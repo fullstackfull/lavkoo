@@ -20431,6 +20431,8 @@ return [
 	'myfatoorah_gives_every_country_an_address_of_its_own_it_stands_in_your_agreement_or_ask_their_support' => 'MyFatoorah da a cada país su propia dirección. Está en su contrato, o puede preguntarla a su soporte',
 	'write_the_address_as_myfatoorah_gave_it_it_ends_in_myfatoorah_com' => 'Escriba la dirección tal como se la dio MyFatoorah. Termina en myfatoorah.com',
 	'only_where_paymera_gave_the_shop_one_the_saved_key_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'Solo si Paymera le dio una. La clave guardada nunca se muestra, y un campo vacío la deja como está',
+	'paymob_is_asked_about_a_payment_with_this_key_the_saved_one_is_never_shown_and_an_empty_field_leaves_it_as_it_is' => 'Con esta clave se pregunta a Paymob por un pago. La clave guardada nunca se muestra, y un campo vacío la deja como está',
+	'paymob_api_key' => 'Clave API',
 	'take_the_saved_key_away' => 'Quitar la clave guardada',
 	'the_plan_of_the_copies_was_saved' => 'El plan de las copias se ha guardado',
 	'the_shop_takes_no_copies_of_its_own_any_more' => 'La tienda ya no se copia a sí misma',

@@ -209,9 +209,9 @@ trait BuildsCompanyGatewayAccounts
     }
 
     /** The return address as Paymob builds it: the signature is over the values of the fields it names, in the order of their names. */
-    protected function aSignedReturn(string $transaction, float $amount, string $secret, string $currency = 'SAR', string $success = 'true'): string
+    protected function aSignedReturn(string $transaction, float $amount, string $secret, string $currency = 'SAR', string $success = 'true', array $more = []): string
     {
-        $result = ['amount_cents' => (string) (int) round($amount * 100), 'currency' => $currency, 'id' => $transaction, 'order' => '998877', 'pending' => 'false', 'success' => $success];
+        $result = ['amount_cents' => (string) (int) round($amount * 100), 'currency' => $currency, 'id' => $transaction, 'order' => '998877', 'pending' => 'false', 'success' => $success] + $more;
         ksort($result);
 
         return '/payment/paymob/callback?' . http_build_query($result + ['hmac' => hash_hmac('sha512', implode('', $result), $secret)]);
