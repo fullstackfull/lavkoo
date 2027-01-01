@@ -8,6 +8,7 @@ use App\Services\OperationalCosts\Support\OperationalCostsSwitch;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\ChecksOfTheMoney;
 use App\Services\Payments\FollowsUpPayments;
+use App\Services\Payments\GatewayAccountRegistry;
 use Illuminate\Console\Scheduling\Schedule;
 
 /**
@@ -39,6 +40,11 @@ class ScheduleDefinition
         // The sales told to the houses the shop advertises with, by the server beside the browser. Nothing while the owner has it off.
         $schedule->command('ads:tell-sales')->everyMinute()->withoutOverlapping(30);
         $schedule->command('product-feed:write')->hourlyAt(41)->withoutOverlapping(120);
+
+        // What a payment provider wrote before its payment was known, or while the provider could not be asked, is heard again. Nothing runs while no company
+        // has accounts of its own.
+        $schedule->command('payments:hear-notices-again')->everyFiveMinutes()->withoutOverlapping(30)
+            ->when(static fn (): bool => app(GatewayAccountRegistry::class)->isEnabled());
 
         // Mature vendor earnings out of the return window and roll up settlements. Order earnings are
         // recorded pending with an available_at; `--release` matures a delivered order's earning to

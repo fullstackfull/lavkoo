@@ -2944,5 +2944,14 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_08_03_100000_create_payment_notices_table": {
+        "creates": [
+            "payment_notices"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

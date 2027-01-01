@@ -111,6 +111,12 @@ final class GatewayAccountSecrets
         return $isToldWithASignature ? [...$needed, self::WEBHOOK_SECRET] : $needed;
     }
 
+    /** @return list<string> the gateways somebody wrote down the fields of */
+    public static function gatewaysWithFieldsOfTheirOwn(): array
+    {
+        return array_keys(self::NEEDED_FOR_A_PAYMENT);
+    }
+
     /** @return list<string> what every call about a payment of this gateway is made with */
     public static function neededForAPayment(string $gateway): array
     {
