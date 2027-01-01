@@ -61,6 +61,22 @@ class WorkOnTheDirectoryTest extends DirectoryTestCase
         $this->assertSame(10, DB::table('geo_places')->where('country_code', 'BH')->where('status', 'historic')->where('level', 'admin1')->count(), 'The divisions of old are kept and not offered.');
     }
 
+    public function test_the_report_of_coverage_says_how_many_there_are_and_a_whole_only_where_it_is_known(): void
+    {
+        $this->serveTheFilesOfGeoNames();
+        $this->works()->ask(DirectoryWorkKind::World);
+        $this->works()->goOn();
+        $file = config('geography.directory') . '/coverage.md';
+
+        $this->artisan('geography:status', ['--report' => $file])->assertSuccessful();
+
+        $page = (string) file_get_contents($file);
+        $this->assertStringContainsString('| KW | admin1 | 6 | 6 | [ISO 3166-2](', $page);
+        $this->assertStringContainsString('licensed under CC BY 4.0', $page);
+        $this->assertMatchesRegularExpression('/^\| KW [^|]+\| 6 \|.*\| block \|$/m', $page, 'The country, its governorates and the level that is not here.');
+        $this->assertDoesNotMatchRegularExpression('/%/', $page);
+    }
+
     public function test_the_same_files_again_keep_every_number_and_what_changed_goes_in(): void
     {
         $this->serveTheFilesOfGeoNames();

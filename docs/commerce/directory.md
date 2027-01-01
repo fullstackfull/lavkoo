@@ -28,7 +28,7 @@ Lines this part proposes for lists kept by hand: [directory-proposed-lines.md](d
 | `geography:install {package}` | brings it in, country by country; the same call goes on after a cut; `--check` only says what would change, `--only=EG`, `--approve` for a country that waits because too much of it is missing |
 | `geography:compare {older} {newer}` | what differs between two packages |
 | `geography:restore {country}` | the release before |
-| `geography:status` | coverage by country and level; `--count` counts anew |
+| `geography:status` | coverage by country and level; `--count` counts anew, `--report=` writes it as a page |
 | `geography:link-old` | leads old regions and cities to places; says what it would do, writes with `--apply`; `--city=` or `--region=` with `--place=` is a person's decision |
 | `geography:go-on`, `geography:refresh` | the schedule's: work asked for in the panel, and the monthly look |
 
@@ -66,6 +66,8 @@ On a machine with 4 cores and MariaDB 10.11, memory limit of PHP 1 GB. Times are
 
 
 ## What the source gives, country by country
+
+All 252 countries and territories by level, written from the clean install: [directory-coverage.md](directory-coverage.md).
 
 Counted in the directory after the third release. "Known" is a count of somebody who decides it or records it, with its address in the panel; where there is none, the panel says so and shows no percentage.
 
