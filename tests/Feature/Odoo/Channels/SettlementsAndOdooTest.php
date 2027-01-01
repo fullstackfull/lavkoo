@@ -3,6 +3,7 @@
 namespace Tests\Feature\Odoo\Channels;
 
 use App\Enums\Odoo\InboundResult;
+use App\Enums\Odoo\MatchState;
 use App\Enums\Odoo\OdooDomain;
 use App\Enums\Odoo\SyncDirection;
 use App\Models\ChannelBankLine;
@@ -29,6 +30,9 @@ use App\Services\Odoo\Data\RemoteRef;
 use App\Services\Odoo\Data\ShopEvent;
 use App\Services\Odoo\Engine\Installation;
 use App\Services\Odoo\Engine\OdooStoppedHere;
+use App\Enums\Odoo\Matching\ReadState;
+use App\Services\Odoo\Matching\Data\SideRead;
+use App\Services\Odoo\Matching\EventComparison;
 use Illuminate\Support\Facades\Http;
 
 /** What Odoo is told of a settlement, what is taken from its bank, and the rows for the matching centre. Odoo is invented here. */
@@ -238,6 +242,39 @@ class SettlementsAndOdooTest extends SettlementTestCase
         $this->assertSame([], $this->rows('marketplace', $this->scope(country: 'KW')));
         $this->assertSame([], $this->rows('marketplace', $this->scope(entity: 999)));
         Http::assertNothingSent();
+    }
+
+    public function test_a_settlement_that_arrived_whole_agrees_though_nobody_names_the_tax_of_its_fees_a_second_time(): void
+    {
+        $statement = $this->take($this->source(), self::A_WEEK);
+        $payout = app(PayoutBook::class)->announce(source: $statement->source, reference: 'PAY-1', amount: '730', on: '2027-01-10', parts: [$statement->id => '730'], by: 1);
+        [$line] = $this->bankLines($this->bank(), "2027-01-12,PAY-1,730\n");
+        app(BankBook::class)->payout(line: $line, payout: $payout, told: [], by: 1);
+
+        $verdict = app(EventComparison::class)->of(rows: $this->rows('marketplace'), needs: ['channel', 'bank'], reads: $this->bothSidesRead(), today: '2027-01-31', companyCurrency: 'SAR');
+        $this->assertSame([MatchState::Matched, 'agrees'], [$verdict->state, $verdict->reason]);
+    }
+
+    public function test_a_transfer_in_another_currency_that_came_short_does_not_agree_in_silence(): void
+    {
+        $bank = $this->bank(['currency' => 'KWD']);
+        $statement = $this->take($this->source(['bank_account_id' => $bank->id]), self::HEADER . "S-1,2027-01-04,Sale,1001,1000,SAR\n");
+        $payout = app(PayoutBook::class)->announce(source: $statement->source, reference: 'PAY-1', amount: '1000', on: '2027-01-10', parts: [$statement->id => '1000'], by: 1);
+        [$line] = $this->bankLines($bank, "2027-01-11,PAY-1,60.000\n");
+        $use = app(BankBook::class)->payout(line: $line, payout: $payout, told: ['rate' => '0.0820', 'rate_day' => '2027-01-10'], by: 1);
+        $this->assertSame('-22.000000', $use->exchange_difference);
+
+        // The same whether the company keeps its books in the money of the payout, of the bank or of neither.
+        foreach (['SAR', 'KWD', 'AED'] as $companyCurrency) {
+            $verdict = app(EventComparison::class)->of(rows: $this->rows('marketplace'), needs: ['channel', 'bank'], reads: $this->bothSidesRead(), today: '2027-01-31', companyCurrency: $companyCurrency);
+            $this->assertSame([MatchState::Differs, 'exchange_difference', '-268.292683'], [$verdict->state, $verdict->reason, $verdict->headline->parts['exchange_difference'] ?? null], $companyCurrency);
+        }
+    }
+
+    /** @return array<string, SideRead> */
+    private function bothSidesRead(): array
+    {
+        return ['channel' => new SideRead(side: 'channel', state: ReadState::Whole), 'bank' => new SideRead(side: 'bank', state: ReadState::Whole)];
     }
 
     public function test_the_parts_of_a_shared_payout_add_up_to_it(): void

@@ -193,8 +193,10 @@ class RecordShares
     private function partOf(array $figures, Money $part, string $whole): array
     {
         $kept = array_intersect_key($figures, array_flip(['company', 'party', 'due_on', 'whole']));
-        if (isset($figures['company_amount']) && !Money::of($whole)->isZero()) {
-            $kept['company_amount'] = Money::of((string) $figures['company_amount'])->times($part)->dividedBy($whole)->toStorage();
+        foreach (['company_amount', 'exchange'] as $name) {
+            if (isset($figures[$name]) && !Money::of($whole)->isZero()) {
+                $kept[$name] = Money::of((string) $figures[$name])->times($part)->dividedBy($whole)->toStorage();
+            }
         }
 
         return $kept;

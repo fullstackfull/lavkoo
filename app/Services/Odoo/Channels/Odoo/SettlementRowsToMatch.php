@@ -94,15 +94,22 @@ final class SettlementRowsToMatch implements GivesRowsToMatch
                 $isWhole = Money::of($part->amount)->equals($payout->amount);
                 $came = Money::sum($payout->uses->pluck('settled'));
                 $isShareKnown = $isWhole || $came->compareTo($payout->amount) >= 0;
+                $isExchanged = $payout->uses->contains(static fn (ChannelBankUse $use): bool => $use->exchange_difference !== null);
                 foreach ($payout->uses as $use) {
                     // A shared payout is divided as it was announced once all of it is there; before that the share is nobody's knowledge, and the row stays open.
-                    $share = $isWhole ? Money::of($use->settled) : Money::of($use->settled)->times($part->amount)->dividedBy($payout->amount);
+                    $shareOf = static fn (Money $sum): string => ($isWhole ? $sum : $sum->times($part->amount)->dividedBy($payout->amount))->toStorage();
                     yield new MatchingRow(
-                        side: 'bank', event: $event, reference: $payout->reference, currency: $payout->currency, amount: $share->toStorage(), happenedOn: $use->bankLine->booked_on->toDateString(),
-                        figures: ['whole' => Money::of($use->settled)->toStorage(), 'fee' => Money::of($use->bank_fee)->toStorage()], local: new LocalRef(type: 'payout', id: (string) $payout->id, line: (string) $use->id), isFinal: $isShareKnown,
+                        side: 'bank', event: $event, reference: $payout->reference, currency: $payout->currency, amount: $shareOf(Money::of($use->settled)), happenedOn: $use->bankLine->booked_on->toDateString(),
+                        figures: ['whole' => Money::of($use->settled)->toStorage(), 'fee' => Money::of($use->bank_fee)->toStorage()] + ($isExchanged ? ['exchange' => $shareOf($this->madeByTheExchange($use))] : []), local: new LocalRef(type: 'payout', id: (string) $payout->id, line: (string) $use->id), isFinal: $isShareKnown,
                     );
                 }
             }
         }
+    }
+
+    /** In the currency of the payout, at the rate that was kept with it. */
+    private function madeByTheExchange(ChannelBankUse $use): Money
+    {
+        return $use->exchange_difference === null || $use->rate === null ? Money::zero() : Money::of($use->exchange_difference)->dividedBy($use->rate);
     }
 }

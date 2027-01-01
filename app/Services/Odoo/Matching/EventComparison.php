@@ -31,6 +31,9 @@ class EventComparison
     public const QUANTITIES = ['quantity', 'delivered', 'returned'];
     public const TAXES = ['tax', 'fee_tax'];
 
+    /** What a record says the exchange made of it on its way, in the money of the record: it was counted as settled, and is still a difference. */
+    private const EXCHANGE = 'exchange';
+
     /** The worst first. */
     private const SEVERITY = [
         MatchState::Duplicate, MatchState::Differs, MatchState::MissingHere, MatchState::MissingInOdoo, MatchState::Partial, MatchState::AwaitingTransfer,
@@ -246,6 +249,10 @@ class EventComparison
 
     private function tax(ComparisonContext $context): AspectVerdict
     {
+        // Between a payer and the bank no document is laid beside, so there is nobody who could name the tax a second time.
+        if (!$context->isAskedOf(self::ODOO)) {
+            return AspectVerdict::notApplicable('no_document_is_expected');
+        }
         $side = $context->sideOfTheShop();
         $here = $this->byThing($context, $side, self::TAXES, ['tax_class']);
         $there = $this->byThing($context, self::ODOO, self::TAXES, ['tax_class']);
@@ -301,6 +308,10 @@ class EventComparison
         if ($partsBeyond !== []) {
             return $this->figures($context, $here, $there, MatchState::Differs, 'divided_in_another_way', ['differs' => $parts]);
         }
+        $onTheWay = $context->figure($there, self::EXCHANGE) ?? Money::zero();
+        if (!$within($onTheWay) && !$onTheWay->isZero()) {
+            return $this->figures($context, $here, $there, MatchState::Differs, 'exchange_difference', ['exchange_difference' => $onTheWay->toStorage()]);
+        }
         if ($exchange !== null && !$exchange->isZero()) {
             $ofCompany = $context->limits[$context->companyCurrency] ?? null;
             if ($ofCompany === null || $exchange->abs()->compareTo($ofCompany['amount']) > 0) {
@@ -308,7 +319,7 @@ class EventComparison
             }
             $limit = $ofCompany;
         }
-        $isExact = $difference->isZero() && $parts === [] && ($exchange === null || $exchange->isZero());
+        $isExact = $difference->isZero() && $parts === [] && $onTheWay->isZero() && ($exchange === null || $exchange->isZero());
 
         return $this->figures($context, $here, $there, $isExact ? MatchState::Matched : MatchState::MatchedWithinRounding, $isExact ? 'agrees' : 'within_the_approved_rounding', ['differs' => $parts], $isExact ? null : $limit['id']);
     }
