@@ -47,6 +47,8 @@ Part of [PROGRAM.md](PROGRAM.md). Branch `claude/pay-settlements`. Nothing here 
 ## For Odoo
 
 `SettlementOfPaymentEvents` names the movements; none of them creates a document here. `PaymentsToMatch` gives the kind `gateway_payments` with the sides `shop`, `gateway` and `bank`, one event for each payment. The import gives `gateway_settlements`, one for each statement. The two do not replace each other.
+The real fee reaches Odoo by way of the running costs, once. When Odoo is away the hourly look goes on and the fee is entered once it is back. When Odoo entered it and its answer was lost, a person looks and nothing is sent again (`TheFeeIsInTheBooksOnceThoughOdooWasDownTest`).
+
 "Odoo has it" says that an entry is linked to the payment. Whether its figures agree is said by the matching centre.
 
 ## Figures worked out by hand (tests)
