@@ -239,6 +239,26 @@ class AnMtnCashInvoiceSettlesThePaymentItWasMadeForTest extends TestCase
         $this->assertSame([$payment], self::$settled);
     }
 
+    /** What is not kept cannot be read by somebody else later. */
+    public function test_of_an_answer_only_what_the_payment_needs_is_kept(): void
+    {
+        $payment = $this->aPaymentWithAnInvoice(invoice: 26010110000020, amount: 20);
+        $private = ['Phone' => '963944123456', 'Payer' => ['Name' => 'Somebody'], 'Code' => '123456', 'Error' => 'of 963944123456'];
+        $kept = fn (): array => json_decode((string) DB::table('mtn_cash_transactions')->where('payment_id', $payment)->value('mtn_response'), true);
+
+        $this->first = [['Errno' => 0, 'Receipt' => ['Status' => self::WAITING]], ['Errno' => 0, 'OperationNumber' => 77] + $private];
+        $this->press($payment)->assertOk();
+        $this->assertSame(['Errno' => 0], $kept());
+
+        $this->first = [['Errno' => 12] + $private, ['Errno' => 404] + $private];
+        $this->confirm($payment)->assertStatus(422);
+        $this->assertSame(['Errno' => 12], $kept());
+
+        $this->receipts[26010110000020] = ['Status' => self::PAID, 'Invoice' => 26010110000020, 'Amount' => 2000, 'Transaction' => 'T-10'] + $private;
+        $this->confirm($payment)->assertOk();
+        $this->assertSame(['Status' => self::PAID, 'Invoice' => 26010110000020, 'Amount' => 2000, 'Transaction' => 'T-10'], $kept());
+    }
+
     /** @return array<string, array{?array<string, mixed>, float}> */
     public static function figuresNobodyCanAskForExactly(): array
     {

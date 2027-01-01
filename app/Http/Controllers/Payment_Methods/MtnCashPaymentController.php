@@ -273,7 +273,7 @@ public function initiate(Request $request)
             if (!$recovery['success']) {
                 $transaction->update([
                     'status' => 'create_unknown',
-                    'mtn_response' => $createInvoiceResponse,
+                    'mtn_response' => $this->whatIsKeptOf($createInvoiceResponse),
                 ]);
 
                 return $this->invoiceNotKnownYet();
@@ -296,7 +296,7 @@ public function initiate(Request $request)
                 if (!$recovery['success']) {
                     $transaction->update([
                         'status' => 'invoice_create_failed',
-                        'mtn_response' => $createData,
+                        'mtn_response' => $this->whatIsKeptOf($createData),
                     ]);
 
                     return response()->json([
@@ -309,7 +309,7 @@ public function initiate(Request $request)
 
         $transaction->update([
             'status' => 'invoice_created',
-            'mtn_response' => $createInvoiceResponse['data'] ?? [],
+            'mtn_response' => $this->whatIsKeptOf($createInvoiceResponse['data'] ?? []),
         ]);
     }
 
@@ -380,7 +380,7 @@ public function initiate(Request $request)
 
         $transaction->update([
             'status' => 'initiate_failed',
-            'mtn_response' => $initData,
+            'mtn_response' => $this->whatIsKeptOf($initData),
         ]);
 
         return response()->json([
@@ -394,7 +394,7 @@ public function initiate(Request $request)
     if (!$operationNumber) {
         $transaction->update([
             'status' => 'initiate_invalid_response',
-            'mtn_response' => $initData,
+            'mtn_response' => $this->whatIsKeptOf($initData),
         ]);
 
         return response()->json([
@@ -407,7 +407,7 @@ public function initiate(Request $request)
         'phone' => $phone,
         'operation_number' => (string) $operationNumber,
         'status' => 'otp_sent',
-        'mtn_response' => $initData,
+        'mtn_response' => $this->whatIsKeptOf($initData),
     ]);
 
     return response()->json([
@@ -550,7 +550,7 @@ public function confirm(Request $request)
 
     $transaction->update([
         'status' => 'confirm_failed',
-        'mtn_response' => $confirmData,
+        'mtn_response' => $this->whatIsKeptOf($confirmData),
     ]);
 
     return response()->json([
@@ -571,7 +571,7 @@ public function confirm(Request $request)
     if (!$invoiceCheck['success']) {
         $transaction->update([
             'status' => 'verification_pending',
-            'mtn_response' => $confirmData,
+            'mtn_response' => $this->whatIsKeptOf($confirmData),
         ]);
 
         return $this->notVerifiedYet();
@@ -595,7 +595,7 @@ public function confirm(Request $request)
             'status' => $invoiceStatus === 5
                 ? 'processing'
                 : 'active',
-            'mtn_response' => $invoiceData,
+            'mtn_response' => $this->whatIsKeptOf($invoiceData),
         ]);
 
         return response()->json([
@@ -610,7 +610,7 @@ public function confirm(Request $request)
             'status' => $invoiceStatus === 8
                 ? 'failed'
                 : 'canceled',
-            'mtn_response' => $invoiceData,
+            'mtn_response' => $this->whatIsKeptOf($invoiceData),
         ]);
 
         return response()->json([
@@ -854,6 +854,20 @@ private function isTheOneThatMakesTheInvoiceOf(MtnCashTransaction $transaction):
     return $isTheOne;
 }
 
+/**
+ * What is kept of an answer: the few fields somebody needs who looks into a payment later. Who paid, from which telephone, and whatever else MTN writes is
+ * not kept.
+ *
+ * @param array<string, mixed> $answer
+ * @return array<string, bool|float|int|string|null>
+ */
+private function whatIsKeptOf(array $answer): array
+{
+    $told = array_merge($answer, is_array($answer['data'] ?? null) ? $answer['data'] : []);
+
+    return array_filter(array_intersect_key($told, array_flip(['transport_ok', 'http_status', 'Errno', 'Status', 'Invoice', 'Amount', 'Transaction'])), is_scalar(...));
+}
+
 private function invoiceNotKnownYet(): JsonResponse
 {
     return response()->json([
@@ -942,7 +956,7 @@ private function finishSuccessfulPayment(
     $transaction->update([
         'transaction_number' => $state->reference,
         'status' => $state->isPaid() ? 'paid' : 'verification_pending',
-        'mtn_response' => $invoiceData,
+        'mtn_response' => $this->whatIsKeptOf($invoiceData),
     ]);
 
     if (app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state) !== ConcludesAGatewayReturn::SUCCESS) {
