@@ -4,6 +4,7 @@ namespace Tests\Feature\Odoo\Engine;
 
 use App\Enums\Odoo\OdooDomain;
 use App\Services\Accounting\Odoo\OdooTransport;
+use App\Services\Odoo\Contracts\ComparesMore;
 use App\Services\Odoo\Contracts\DeclaresOdooWrites;
 use App\Services\Odoo\Contracts\OdooWrite;
 use App\Services\Odoo\Contracts\TellsOdoo;
@@ -38,13 +39,18 @@ abstract class OdooEngineTestCase extends TestCase
         $this->buildOdooSchema();
         $this->buildOdooEngine();
         cache()->flush();
-        $this->odoo = (new OdooInMemory(self::ODOO_HOST))->listen();
+        $this->odoo = $this->newOdoo()->listen();
         $this->app->tag(['test.writes'], WriteRegister::TAG);
         $this->declareWrites(
             new OdooOperation(name: 'partners.create', domain: OdooDomain::Partners, model: 'res.partner', method: 'create'),
             new OdooOperation(name: 'partners.change', domain: OdooDomain::Partners, model: 'res.partner', method: 'write'),
             new OdooOperation(name: 'partners.confirm', domain: OdooDomain::Partners, model: 'res.partner', method: 'action_confirm', hasOwnSwitch: true),
         );
+    }
+
+    protected function newOdoo(): OdooInMemory
+    {
+        return new OdooInMemory(self::ODOO_HOST);
     }
 
     protected function scope(OdooTransport $transport = OdooTransport::Json2): OdooScope
@@ -67,14 +73,14 @@ abstract class OdooEngineTestCase extends TestCase
     }
 
     /** @param array<string, mixed> $values @param array<string, mixed> $proof what else `is()` looks at */
-    protected function partnerWrite(string $id = '7', array $values = [], string $version = '', string $method = 'create', ?int $on = null, ?string $approval = null, ?string $name = null, array $proof = []): OdooWrite
+    protected function partnerWrite(string $id = '7', array $values = [], string $version = '', string $method = 'create', ?int $on = null, ?string $approval = null, ?string $name = null, array $proof = [], array $alsoCompares = []): OdooWrite
     {
         $values += $method === 'create' ? ['name' => 'Customer ' . $id, 'ref' => 'REF-' . $id, 'company_id' => 1] : [];
 
-        return new class ($id, $values, $version, $method, $on, $approval, $name, $proof) implements OdooWrite {
+        return new class ($id, $values, $version, $method, $on, $approval, $name, $proof, $alsoCompares) implements ComparesMore, OdooWrite {
             public function __construct(
                 private readonly string $id, private readonly array $values, private readonly string $version, private readonly string $method,
-                private readonly ?int $on, private readonly ?string $approval, private readonly ?string $name, private readonly array $proof,
+                private readonly ?int $on, private readonly ?string $approval, private readonly ?string $name, private readonly array $proof, private readonly array $alsoCompares,
             ) {
             }
 
@@ -111,6 +117,11 @@ abstract class OdooEngineTestCase extends TestCase
             public function mayFill(): array
             {
                 return ['name', 'ref', 'email', 'company_id', 'credit_limit', 'child_ids', 'child_ids.acc_number', 'force'];
+            }
+
+            public function alsoCompares(): array
+            {
+                return $this->alsoCompares;
             }
 
             public function values(): array

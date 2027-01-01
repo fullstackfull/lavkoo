@@ -137,7 +137,7 @@ class OdooInMemory
     }
 
     /** @param array<string, mixed> $given */
-    private function doRead(string $model, string $method, array $given): mixed
+    protected function doRead(string $model, string $method, array $given): mixed
     {
         if ($method === 'has_access') {
             return !in_array($model . '.' . $given['operation'], $this->forbidden, true);

@@ -5,9 +5,7 @@ namespace App\Services\Odoo\Engine;
 use App\Models\Odoo\OdooConnection;
 use App\Models\SalesChannelAccount;
 use App\Services\Accounting\Odoo\OdooClient;
-use App\Services\Odoo\Contracts\HearsOdoo;
 use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
-use Illuminate\Contracts\Container\Container;
 
 /** Asks a server what it is, which database is behind it, which companies the user is in, and what the user may do with every model a part works with. It only reads. */
 class Discovery
@@ -22,7 +20,7 @@ class Discovery
         private readonly DatabaseIdentity $identity,
         private readonly Shapes $shapes,
         private readonly WriteRegister $writes,
-        private readonly Container $container,
+        private readonly Hearers $hearers,
     ) {
     }
 
@@ -59,8 +57,7 @@ class Discovery
     public function modelsInUse(): array
     {
         $models = array_map(static fn ($operation): string => $operation->model, array_values($this->writes->all()));
-        foreach ($this->container->tagged(HearingRun::HEARERS) as $hearer) {
-            /** @var HearsOdoo $hearer */
+        foreach ($this->hearers->all() as $hearer) {
             $models[] = $hearer->model();
         }
 

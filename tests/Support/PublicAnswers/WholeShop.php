@@ -99,6 +99,47 @@ final class WholeShop
         'odoo_tax_rules.legal_entity_id' => 1, 'odoo_tax_rules.country' => 'SA',
         'odoo_tax_sending_settings.legal_entity_id' => 1, 'odoo_tax_sending_settings.country' => 'SA',
         'odoo_tax_ties.scope_id' => 1, 'odoo_tax_ties.legal_entity_id' => 1, 'odoo_tax_ties.rule_id' => 1, 'odoo_tax_ties.odoo_company_id' => 1, 'odoo_tax_ties.odoo_tax_id' => 1,
+        'channel_bank_accounts.storefront_country' => 'SA',
+        'channel_bank_lines.bank_account_id' => 1,
+        'channel_bank_uses.bank_line_id' => 1,
+        'channel_payout_parts.payout_id' => 1, 'channel_payout_parts.statement_id' => 1,
+        'channel_payouts.source_id' => 1,
+        'channel_statement_lines.statement_id' => 1, 'channel_statement_lines.source_id' => 1,
+        'channel_statement_sources.storefront_country' => 'SA',
+        'channel_statements.source_id' => 1,
+        'odoo_counted_units.place_id' => 1, 'odoo_counted_units.sale_id' => 1,
+        'odoo_deliveries.scope_id' => 1, 'odoo_deliveries.remote_id' => 1,
+        'odoo_set_aside.scope_id' => 1,
+        'odoo_stock_holds.scope_id' => 1, 'odoo_stock_holds.place_id' => 1,
+        'odoo_stock_places.scope_id' => 1, 'odoo_stock_places.location_id' => 1, 'odoo_stock_places.remote_location_id' => 1,
+        'odoo_documents.scope_id' => 1, 'odoo_documents.storefront_country' => 'SA', 'odoo_documents.ref_id' => 1,
+        'odoo_matching_cases.odoo_scope_id' => 1, 'odoo_matching_cases.odoo_matching_item_id' => 1,
+        'odoo_matching_closing_items.odoo_matching_closing_id' => 1,
+        'odoo_matching_closings.odoo_scope_id' => 1, 'odoo_matching_closings.odoo_matching_run_id' => 1,
+        'odoo_matching_items.odoo_scope_id' => 1,
+        'odoo_matching_limits.odoo_scope_id' => 1,
+        'odoo_matching_proposals.odoo_scope_id' => 1,
+        'odoo_matching_refs.odoo_scope_id' => 1, 'odoo_matching_refs.odoo_matching_item_id' => 1,
+        'odoo_matching_runs.odoo_scope_id' => 1,
+        'odoo_matching_settings.odoo_scope_id' => 1,
+        'odoo_matching_shares.odoo_scope_id' => 1,
+        'odoo_matching_steps.odoo_scope_id' => 1, 'odoo_matching_steps.about_id' => 1,
+        'odoo_matching_reads.odoo_matching_run_id' => 1,
+        'odoo_trade_packs.scope_id' => 1, 'odoo_trade_packs.remote_id' => 1,
+        'odoo_trade_questions.scope_id' => 1, 'odoo_trade_questions.remote_id' => 1, 'odoo_trade_questions.local_id' => 1,
+        'odoo_trade_units.scope_id' => 1, 'odoo_trade_units.remote_id' => 1,
+        'shop_expense_budgets.country' => 'SA',
+        'shop_expense_contracts.country' => 'SA',
+        'shop_expenses.country' => 'SA',
+        'shop_expense_shares.country' => 'SA', 'shop_expense_shares.expense_id' => 1,
+        'shop_expense_decisions.expense_id' => 1,
+        'shop_expense_lines.expense_id' => 1,
+        'shop_expense_moments.expense_id' => 1,
+        'shop_expense_papers.expense_id' => 1,
+        'shop_expense_payments.expense_id' => 1,
+        'shop_expense_choices.country' => 'SA',
+        'shop_expense_company_papers.expense_id' => 1, 'shop_expense_company_papers.share_id' => 1, 'shop_expense_company_papers.choice_id' => 1, 'shop_expense_company_papers.from_country' => 'SA',
+        'shop_expense_company_papers.to_country' => 'SA',
         'odoo_writes.scope_id' => 1, 'odoo_writes.local_id' => 1,
     ];
 
@@ -602,6 +643,10 @@ final class WholeShop
         $this->row('odoo_conflicts', self::PLATFORM, ['scope_id' => 1, 'domain' => 'catalogue', 'model' => 'product.product', 'remote_id' => 1, 'state' => 'open', ...$ofTheProduct]);
         $this->row('odoo_approvals', self::CUSTOMER, ['scope_id' => 1, 'state' => 'asked', ...$ofTheOrder]);
         $this->row('odoo_trail', self::PLATFORM, ['scope_id' => 1, 'what' => 'scope_added', 'before' => null, 'after' => []]);
+        foreach ([1 => self::SHOP, 2 => self::OTHER_SHOP] as $remote => $owner) {
+            $this->row(table: 'odoo_trade_price_rules', owner: $owner, values: ['scope_id' => 1, 'remote_id' => $remote, 'pricelist_id' => 1, 'storefront_country' => 'SA']);
+            $this->row(table: 'shop_expense_goods_parts', owner: $owner, values: ['expense_id' => 1, 'choice_id' => 1, 'purchase_order_id' => 1, 'purchase_order_item_id' => $remote]);
+        }
     }
 
     private function putSomethingInEveryOtherTable(): void

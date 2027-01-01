@@ -250,6 +250,11 @@ class TheWritingDoorTest extends OdooEngineTestCase
         $ours = $this->odoo->put('res.partner', ['name' => 'Old', 'company_id' => 1, 'lang' => 'ar_001']);
         $lost = app(WritesToOdoo::class)->perform($scope, $this->partnerWrite(values: ['name' => 'New'], method: 'write', on: $ours, proof: ['lang' => 'ar_001']));
         $this->assertSame([WriteResult::Unknown, 'proof_not_named'], [$lost->result, $lost->reason]);
+
+        $named = app(WritesToOdoo::class)->perform($scope, $this->partnerWrite(proof: ['lang' => 'ar_001'], alsoCompares: ['lang']));
+        $this->assertSame(WriteResult::FoundThere, $named->result);
+        $this->assertSame(0, $this->odoo->countCalls('create'));
+        $this->assertSame('field_not_allowed', app(WritesToOdoo::class)->perform($scope, $this->partnerWrite('9', ['lang' => 'ar_001'], alsoCompares: ['lang']))->reason);
     }
 
     public function test_an_approval_holds_for_what_was_shown_and_for_nothing_else(): void

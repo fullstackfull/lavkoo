@@ -10,10 +10,10 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 
 | Decision | Kinds | Meaning |
 |---|---|---|
-| makes a document | 30 | One document in Odoo, tied first to what is there already. |
-| ties to a document | 17 | It belongs to a document another event makes, or that Odoo or the bank has. None is made. |
-| matched only | 18 | Shown and compared. It books nothing. |
-| held | 36 | Nothing is told until the reason is settled. It is shown as open. |
+| makes a document | 32 | One document in Odoo, tied first to what is there already. |
+| ties to a document | 18 | It belongs to a document another event makes, or that Odoo or the bank has. None is made. |
+| matched only | 19 | Shown and compared. It books nothing. |
+| held | 41 | Nothing is told until the reason is settled. It is shown as open. |
 
 ## The events
 
@@ -105,10 +105,12 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 | `expense.between_companies` | `shop_expense_shares` | held | nothing | Two companies settle by papers the accountants make. Which papers is a question of policy, so the shop keeps their numbers and makes none. | the company of `shop_expenses.country` | `shop_expenses.currency` | the day the papers were made | the accountants |
 | `expense.bill` | `shop_expenses` | makes a document | `account.move` | One bill for one approved expense, found by the mark of the shop before a second is made. | the company of `shop_expenses.country` | `shop_expenses.currency` | `issued_on` of the paper, `served_on` for the books, `due_on` | `expense.credit_note` |
 | `expense.cost_of_an_order` | `operational_cost_entries` | makes a document | `account.move` | Picking, packing, storage, delivery and the like, from `OperationalCosts`. The draft entries that stand (`PKSA-COST-…`) stay the one way they are told; this part tells none. A bill for the same service replaces the estimate and is not told beside it. | the company of the scope | `operational_cost_entries.base_currency` | `period_date` | the entry that supersedes it |
+| `expense.cost_of_goods` | `shop_expense_goods_parts` | held | nothing | What the goods of a purchase order would bear of a cost that brought them in. Whether it enters their value is a question of policy; the record is kept and nothing is made of it. The bill itself is `expense.bill`. | the company of `shop_expenses.country` | `shop_expense_goods_parts.currency` | `issued_on` of the expense | taking the record back |
 | `expense.credit_note` | `shop_expenses` | makes a document | `account.move` | A paper of its own that takes back; the first bill is not changed. | the company of `shop_expenses.country` | `shop_expenses.currency` | `issued_on` of the paper, `served_on` for the books, `due_on` | a new bill |
 | `expense.employee` | `shop_expenses` | makes a document | `hr.expense` | What an employee paid is owed to the employee; no supplier bill is made beside it. | the company of `shop_expenses.country` | `shop_expenses.currency` | `issued_on` | the refusal in Odoo before it is posted, an approved reversal after |
 | `expense.further_paper` | `shop_expenses` | matched only | nothing | A card slip, a statement and a bill of one fee are three papers of one expense. | the company of `shop_expenses.country` | `shop_expenses.currency` | `issued_on` | nothing: it moves no money of its own |
 | `expense.payment` | `shop_expense_payments` | matched only | nothing | The payment is entered from the bank statement in Odoo. Entering it from here too would pay the bill twice in the books. | the company of `shop_expenses.country` | `shop_expense_payments.currency` | `paid_on` | the bank |
+| `expense.payroll` | `shop_expenses` | held | nothing | The wages of a month as one sum, where the owner has opened it. Their entry belongs to the payroll, so the shop makes none. | the company of `shop_expenses.country` | `shop_expenses.currency` | `issued_on` | the payroll |
 | `expense.repayment` | `shop_expense_payments` | matched only | nothing | It closes what is owed to the employee and is no expense. | the company of `shop_expenses.country` | `shop_expense_payments.currency` | `paid_on` | the bank |
 | `expense.service_bill` | `operational_cost_invoices` | makes a document | `account.move` | A bill of kind `service`. One `in_invoice` per provider and number; the costs it covers become what it says. This part tells none; an expense written for the same paper names it in `cost_invoice_id`. | the company of the scope | `operational_cost_invoices.currency` | `invoice_date` | a credit note of the provider |
 | `expense.transfer` | `shop_expenses` | ties to a document | `account.move` | Money between two accounts of one company, or an advance, is no cost; its bank entry stands in Odoo. | the company of `shop_expenses.country` | `shop_expenses.currency` | the day of the bank | the bank |
@@ -125,11 +127,17 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 
 | Event | One source here | Decision | In Odoo | Why, and what keeps it from being counted twice | Company | Currency | Days | Taken back by |
 |---|---|---|---|---|---|---|---|---|
-| `dropship.supplier_cost` | `provider_fulfillments` | held | `purchase.order` | `provider_cost`: what whoever sends the goods straight to the customer says it costs. It is a claim until their bill comes and is then told as `purchase.supplier_bill`, never beside it. | the company of the order; none on the document of a supplier, so it waits until one is named | `provider_fulfillments.currency` | `shipped_at` | cancellation or return |
+| `dropship.collected_from_customer` | `direct_collections` | held | nothing | What was collected from the customer stands apart from what we owe the supplier. Whether the two may be set off is a question of the contract and the books. | the company of the scope | `direct_collections.currency` | `happened_on` | the refund of the customer |
+| `dropship.delivery` | `direct_deliveries` | matched only | `stock.move` | From the supplier to the customer. The goods never lay on a shelf of ours: no unit, no layer and no value of stock here. | the company of the scope | of the request | `happened_at` | a return to the supplier |
+| `dropship.mediated_sale` | `supply_sources` | held | nothing | The shop only mediates: which document its commission needs, and to whom, is for the tax adviser to say. No purchase is ever written. | the company of the scope | of the sale | the day of the sale | a return |
+| `dropship.request` | `direct_orders` | ties to a document | `purchase.order` | The order that the rule of Odoo made from the sale is tied. One is made from here only where the owner set that the shop makes it. | the company of the scope | `direct_orders.currency` | `sent_at` | cancellation |
+| `dropship.supplier_cost` | `provider_fulfillments` | held | `purchase.order` | `provider_cost`: what whoever sends the goods says they cost. It is an estimate until their bill comes, and is then told as `purchase.supplier_bill`, never beside it. | the company of the scope | `provider_fulfillments.currency` | `shipped_at` | cancellation or return |
+| `purchase.claim_on_supplier` | `supplier_claims` | held | nothing | What we ask back is no receivable until the supplier says so with a credit note. Whether it is accrued before is a question of the books. | the company of the scope | of the request | the day it was opened | their credit note, or giving it up |
 | `purchase.goods_received` | `inventory_cost_layers` | held | `stock.picking` | Goods in stock at a cost, before their bill. Odoo books it by itself where stock is valued automatically; no entry is made from here. | the company of the scope | `inventory_cost_layers.currency` | `received_at` | a return to the supplier |
-| `purchase.order` | `purchase_orders` | matched only | `purchase.order` | An order to a supplier books nothing until goods or a bill come. | the company of the scope | `purchase_orders.currency` | `ordered_at` | cancellation |
-| `purchase.supplier_bill` | `operational_cost_invoices` | makes a document | `account.move` | A bill of kind `purchase`: one `in_invoice` per supplier and number of theirs, tied first. The estimate of the cost before it is not a bill. | the company of the scope | `operational_cost_invoices.currency` | `invoice_date` | a credit note of the supplier |
-| `purchase.supplier_paid` | `operational_cost_invoices` | matched only | `account.payment` | The shop records no payment to a supplier. It is made in Odoo or at the bank and only read from there. | the company of the scope | of the bill | the day of the payment | in Odoo |
+| `purchase.order` | `purchase_orders` | makes a document | `purchase.order` | An order for our own shelves, written as a request nobody has confirmed. It books nothing until goods or a bill come. | the company of the scope | `purchase_orders.currency` | `ordered_at` | cancellation |
+| `purchase.supplier_bill` | `operational_cost_invoices` | makes a document | `account.move` | One `in_invoice` for each supplier and number of theirs, looked for first and written as a draft. The costs it became are never told beside it, and the estimate before it is no bill. | the company the bill was approved for; another company is refused | `operational_cost_invoices.currency` | `invoice_date` | `purchase.supplier_credit_note` |
+| `purchase.supplier_credit_note` | `operational_cost_invoices` | makes a document | `account.move` | Only a note the supplier sent: one `in_refund`, tied to the bill it corrects. | the company the bill was approved for; another company is refused | `operational_cost_invoices.currency` | `invoice_date` | the supplier |
+| `purchase.supplier_paid` | `supplier_money` | matched only | `account.payment` | What was given to a supplier: a top-up, a prepayment or a payment. It is made and written where the money moves. A top-up and what is paid out of it later are one outflow, and the use is no second one. | the company of the scope | `supplier_money.currency` | `happened_on` | what the supplier gives back |
 
 ### stock-orders
 
@@ -161,8 +169,12 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 - `auction.claim`: What the winner pays for the article. The add-on is not in this repository, so its rules cannot be read and nothing is told.
 - `auction.commission`: What the owner of the article pays the platform, once for each article. A second payment is kept as `paid_again` and is money to give back, not income. The add-on is not in this repository, so its rules cannot be read and nothing is told.
 - `auction.entry_fee`: What a bidder pays to take part. Whether it is earned or goes back to those who lose is not known here. The add-on is not in this repository, so its rules cannot be read and nothing is told.
-- `dropship.supplier_cost`: `provider_cost`: what whoever sends the goods straight to the customer says it costs. It is a claim until their bill comes and is then told as `purchase.supplier_bill`, never beside it.
+- `dropship.collected_from_customer`: What was collected from the customer stands apart from what we owe the supplier. Whether the two may be set off is a question of the contract and the books.
+- `dropship.mediated_sale`: The shop only mediates: which document its commission needs, and to whom, is for the tax adviser to say. No purchase is ever written.
+- `dropship.supplier_cost`: `provider_cost`: what whoever sends the goods says they cost. It is an estimate until their bill comes, and is then told as `purchase.supplier_bill`, never beside it.
 - `expense.between_companies`: Two companies settle by papers the accountants make. Which papers is a question of policy, so the shop keeps their numbers and makes none.
+- `expense.cost_of_goods`: What the goods of a purchase order would bear of a cost that brought them in. Whether it enters their value is a question of policy; the record is kept and nothing is made of it. The bill itself is `expense.bill`.
+- `expense.payroll`: The wages of a month as one sum, where the owner has opened it. Their entry belongs to the payroll, so the shop makes none.
 - `invoice.sale_of_a_seller`: An order whose goods belong to a seller of the marketplace (`seller_is = seller`). Whether the company sells it or only takes a commission is a matter of the contract and of accounting policy. Until the policy of the scope says principal or agent, no invoice is made of it.
 - `payment.offline_transfer`: What the customer says they sent is a claim. Even when a person marked the order paid, the bank line is the proof: the payment is tied to `account.bank.statement.line`, and is registered without one only by an approval.
 - `payment.without_an_order`: Money a gateway took and no order stands against, or a second payment of one order: two attempts that both took money, or one accepted after the order was cancelled. It is the money of the customer and no revenue. It waits until an order stands against it or a person gives it back.
@@ -170,6 +182,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 - `points.taken_back`: `refund_order`: points of goods that came back. It follows the decision on `points.earned`.
 - `points.turned_into_money`: `loyalty_point` in the wallet and `point_to_wallet` in the points are the two sides of one event: the wallet entry is the source. What it is charged to follows the decision on `points.earned`.
 - `promotion.referral_reward`: A wallet credit for bringing a customer, once for each pair. A cost of marketing or a lower price is accounting policy, as for the bonus.
+- `purchase.claim_on_supplier`: What we ask back is no receivable until the supplier says so with a credit note. Whether it is accrued before is a question of the books.
 - `purchase.goods_received`: Goods in stock at a cost, before their bill. Odoo books it by itself where stock is valued automatically; no entry is made from here.
 - `refund.disputed_by_the_bank`: A chargeback. The shop keeps no record of one beyond what a gateway tells or a statement lists. It waits for the statement (`channel.statement_line`) and for a person.
 - `rider.charge_earned`: `deliveryman_charge`: owed to a rider of the platform for a delivery. Wage, service bought or part of the salary is for the accountant to say. The costs of the order do not hold it, so it must not be guessed there either.
@@ -273,6 +286,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `delivery_syria_parcels` | `carrier.cash_handed_over`, `expense.cost_of_an_order` |
 | `deliveryman_balances` | `rider.charge_earned`, `rider.cash_in_hand`, `rider.payout` |
 | `deliveryman_wallets` | `rider.charge_earned`, `rider.cash_in_hand`, `rider.payout` |
+| `direct_order_lines` | `dropship.request` |
 | `external_order_lines` | `channel.sale` |
 | `gateway_confirmations` | `payment.captured` |
 | `inventory_cost_layers` | `purchase.goods_received`, `stock.cost_of_goods_sold` |
@@ -301,7 +315,11 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `refund_transactions` | `refund.by_the_desk`, `seller.refund` |
 | `sales_channel_events` | `channel.payout_received` |
 | `seller_wallets` | `seller.earning`, `seller.commission`, `seller.payout`, `seller.cash_kept_by_the_shop` |
+| `shop_expense_company_papers` | `expense.between_companies` |
 | `shop_expense_lines` | `expense.bill`, `expense.credit_note` |
+| `supplier_bill_shares` | `purchase.supplier_bill`, `purchase.supplier_credit_note` |
+| `supplier_bills` | `purchase.supplier_bill`, `purchase.supplier_credit_note` |
+| `supplier_money_uses` | `purchase.supplier_paid` |
 | `transactions` | `seller.discount_share`, `seller.free_delivery_share`, `promotion.referral_discount` |
 | `users` | `wallet.top_up`, `wallet.spent`, `points.earned` |
 | `vendor_payout_requests` | `seller.payout` |
@@ -375,6 +393,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `shop_expense_rules` | From which amount on whose approval is needed. |
 | `stock_clearance_products` | A price or a rate offered. What was charged stands in the order. |
 | `stock_clearance_setups` | A price or a rate offered. What was charged stands in the order. |
+| `supply_agreements` | A rule: who sells the goods and at what commission. What it came to stands in the lines of the sale. |
 | `taxes` | A rule. What it came to stands where it was applied. |
 | `telemetry_daily` | A figure for a report, counted from records that have events of their own. |
 

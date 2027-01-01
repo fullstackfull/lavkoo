@@ -13,11 +13,13 @@ use App\Services\Odoo\Contracts\HearsOdoo;
 use App\Services\Odoo\Contracts\ReadsOdoo;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
+use App\Services\Odoo\Engine\Hearers;
 use App\Services\Odoo\Engine\HearingRun;
 use App\Services\Odoo\Engine\Health;
 use App\Services\Odoo\Engine\PreviewRun;
 use Closure;
 use Illuminate\Support\Facades\DB;
+use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\Support\Odoo\HearsAlone;
@@ -282,5 +284,58 @@ class HearingOdooTest extends OdooEngineTestCase
         }
         $this->odoo->pageAtMost = 2;
         $this->assertStoppedBecause('odoo_read_was_incomplete', fn () => iterator_to_array(app(ReadsOdoo::class)->all($scope, 'res.partner', [], ['name']), false));
+    }
+
+    public function test_a_hearer_that_fails_takes_nothing_from_another_that_hears_the_same_model(): void
+    {
+        $scope = $this->open(batch: 3);
+        $this->setOdooPolicy($scope, OdooDomain::Invoicing, SyncDirection::FromOdoo);
+        $others = [];
+        $isBroken = true;
+        $other = $this->createStub(HearsOdoo::class);
+        $other->method('domain')->willReturn(OdooDomain::Invoicing);
+        $other->method('model')->willReturn('res.partner');
+        $other->method('fields')->willReturn(['name']);
+        $other->method('where')->willReturn([]);
+        $other->method('alsoChangesWith')->willReturn([]);
+        $other->method('take')->willReturnCallback(static function (OdooScope $scope, RemoteRecord $record) use (&$others, &$isBroken): InboundResult {
+            if ($isBroken) {
+                throw new RuntimeException('The table of this part is not there.');
+            }
+            $others[] = $record->ref->id;
+
+            return InboundResult::Created;
+        });
+        $this->app->instance('test.other', $other);
+        $this->onlyHears('test.other', 'test.hearer');
+        $ids = array_map(fn (int $one): int => $this->partner('P' . $one, '2027-07-10 07:00:00.5'), range(1, 8));
+
+        $this->assertSame(['failed' => 8, 'updated' => 8], $this->hear());
+        $this->assertSame($ids, $this->taken);
+        $states = static fn (OdooDomain $domain): array => OdooHeard::query()->where('domain', $domain->value)->distinct()->pluck('state')->all();
+        $this->assertSame([[OdooHeard::FAILED], [OdooHeard::TAKEN]], [$states(OdooDomain::Invoicing), $states(OdooDomain::Partners)]);
+
+        $isBroken = false;
+        $this->travel(10)->minutes();
+        $this->assertSame(['created' => 8, 'as_before' => 16], $this->hear());
+        $this->assertSame([$ids, []], [$others, $this->taken]);
+    }
+
+    public function test_two_who_hear_the_same_for_the_same_are_refused_by_name(): void
+    {
+        $this->open();
+        $this->app->instance('test.twin', $this->hearerOf('res.partner'));
+        $this->onlyHears('test.hearer', 'test.twin');
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage("Two hear 'partners res.partner'");
+        $this->hear();
+    }
+
+    public function test_the_parts_of_the_shop_do_not_hear_the_same_for_the_same(): void
+    {
+        $this->refreshApplication();
+
+        $this->assertGreaterThan(10, count(app(Hearers::class)->all()));
     }
 }

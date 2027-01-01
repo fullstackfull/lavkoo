@@ -2975,6 +2975,17 @@
     {
         "page_title": "tax_of_odoo",
         "page_title_value": "tax_of_odoo",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RheGVzL3dobw==",
+        "uri": "admin/accounting/odoo/taxes/who",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views/accounting/odoo/taxes/nothing-yet",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "tax_of_odoo",
+        "page_title_value": "tax_of_odoo",
         "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RheGVzL3JlcG9ydA==",
         "uri": "admin/accounting/odoo/taxes/report",
         "uri_count": 5,

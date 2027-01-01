@@ -4387,6 +4387,8 @@
             "contact_name": "Contact name",
             "phone": "Phone",
             "email": "Email",
+            "tax_country_of_the_supplier": "Tax country of the supplier",
+            "tax_country_of_the_supplier_help": "Tax country of the supplier help",
             "address": "Address"
         }
     },
@@ -13927,6 +13929,7 @@
             "waits_for_a_person": "Waits for a person",
             "odoo_who_changed_what": "Odoo who changed what",
             "odoo_documents": "Odoo documents",
+            "what_the_channels_owe": "What the channels owe",
             "tax_file": "Tax file",
             "odoo_the_books": "Odoo the books",
             "odoo_in_step": "Odoo in step",
@@ -13955,6 +13958,7 @@
             "odoo_what_is_which": "Odoo what is which",
             "waits_for_a_person": "Waits for a person",
             "odoo_documents": "Odoo documents",
+            "what_the_channels_owe": "What the channels owe",
             "tax_file": "Tax file",
             "odoo_the_books": "Odoo the books"
         }
@@ -13990,6 +13994,7 @@
             "waits_for_a_person": "Waits for a person",
             "odoo_who_changed_what": "Odoo who changed what",
             "odoo_documents": "Odoo documents",
+            "what_the_channels_owe": "What the channels owe",
             "tax_file": "Tax file",
             "odoo_the_books": "Odoo the books"
         }
@@ -14043,6 +14048,7 @@
             "odoo_the_whole": "Odoo the whole",
             "odoo_who_changed_what": "Odoo who changed what",
             "odoo_documents": "Odoo documents",
+            "what_the_channels_owe": "What the channels owe",
             "tax_file": "Tax file",
             "odoo_the_books": "Odoo the books"
         }
@@ -14133,6 +14139,7 @@
             "odoo_what_is_which": "Odoo what is which",
             "waits_for_a_person": "Waits for a person",
             "odoo_who_changed_what": "Odoo who changed what",
+            "what_the_channels_owe": "What the channels owe",
             "tax_file": "Tax file",
             "odoo_the_books": "Odoo the books"
         }
@@ -14360,7 +14367,15 @@
             "statements_until": "Statements until",
             "statements_that_wait_for_a_decision": "Statements that wait for a decision",
             "nobody_sends_statements_yet": "Nobody sends statements yet",
-            "add_a_marketplace_a_gateway_or_a_carrier_and_bring_its_first_file": "Add a marketplace a gateway or a carrier and bring its first file"
+            "add_a_marketplace_a_gateway_or_a_carrier_and_bring_its_first_file": "Add a marketplace a gateway or a carrier and bring its first file",
+            "odoo_the_shops_and_odoo": "Odoo the shops and odoo",
+            "odoo_the_whole": "Odoo the whole",
+            "odoo_what_is_which": "Odoo what is which",
+            "waits_for_a_person": "Waits for a person",
+            "odoo_who_changed_what": "Odoo who changed what",
+            "odoo_documents": "Odoo documents",
+            "tax_file": "Tax file",
+            "odoo_the_books": "Odoo the books"
         }
     },
     {
@@ -14418,7 +14433,18 @@
             "month_or_year": "Month or year",
             "amount": "Amount",
             "zero_takes_the_budget_away": "Zero takes the budget away",
-            "keep_the_budget": "Keep the budget"
+            "keep_the_budget": "Keep the budget",
+            "what_only_the_owner_decides": "What only the owner decides",
+            "what_only_the_owner_decides_help": "What only the owner decides help",
+            "expense_nobody_has_answered": "Expense nobody has answered",
+            "the_answer": "The answer",
+            "from_this_day": "From this day",
+            "from_this_day_help": "From this day help",
+            "margin_in_percent": "Margin in percent",
+            "only_with_a_margin": "Only with a margin",
+            "reason": "Reason",
+            "costs_that_enter_goods": "Costs that enter goods",
+            "keep_the_answer": "Keep the answer"
         }
     },
     {
@@ -14657,6 +14683,15 @@
     },
     {
         "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RheGVz",
+        "page_title": "tax_of_odoo",
+        "page_title_value": "tax_of_odoo",
+        "keywords": {
+            "tax_of_odoo": "Tax of odoo",
+            "tax_changes_no_price": "Tax changes no price"
+        }
+    },
+    {
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3RheGVzL3dobw==",
         "page_title": "tax_of_odoo",
         "page_title_value": "tax_of_odoo",
         "keywords": {

@@ -8,7 +8,6 @@ use App\Models\Odoo\OdooHeard;
 use App\Services\Odoo\Contracts\HearsOdoo;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -21,7 +20,7 @@ use Throwable;
  */
 class HearingRun
 {
-    public const HEARERS = 'odoo.hears';
+    public const HEARERS = Hearers::TAG;
 
     private const MOST_ATTEMPTS = 6;
 
@@ -35,7 +34,7 @@ class HearingRun
     public const NOT_THERE = 'odoo_has_no_such_model';
 
     public function __construct(
-        private readonly Container $container,
+        private readonly Hearers $hearers,
         private readonly Installation $installation,
         private readonly ScopeBook $scopes,
         private readonly Policies $policies,
@@ -54,8 +53,7 @@ class HearingRun
         if (!$this->installation->isOn()) {
             return $ended;
         }
-        foreach ($this->container->tagged(self::HEARERS) as $hearer) {
-            /** @var HearsOdoo $hearer */
+        foreach ($this->hearers->all() as $hearer) {
             foreach ($this->scopes->openFor($hearer->domain()) as $scope) {
                 if (now()->lt($until) && $this->mayHear($scope, $hearer)) {
                     $this->hear($scope, $hearer, $until, $evenIfNotDue, $ended);

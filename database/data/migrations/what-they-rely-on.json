@@ -2983,6 +2983,17 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_07_01_100200_say_which_choice_an_event_for_odoo_waits_for": {
+        "creates": [],
+        "adds": [
+            "waits_for"
+        ],
+        "relies_on": {
+            "odoo_events": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_07_02_100000_create_the_trade_with_odoo": {
         "creates": [
             "odoo_trade_questions",
