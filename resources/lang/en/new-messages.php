@@ -20965,6 +20965,8 @@ return [
 	'task_reports_problems_nobody_answered' => 'Reports problems nobody answered',
 	'task_says_that_the_plan_is_alive' => 'Says that the plan is alive',
 	'task_sends_messages_to_the_shops_again' => 'Sends messages to the shops again',
+	'task_takes_in_what_changed_in_odoo' => 'Takes in what changed in Odoo',
+	'task_tells_odoo_what_happened_in_the_shop' => 'Tells Odoo what happened in the shop',
 	'task_sends_the_books_to_odoo' => 'Sends the books to Odoo',
 	'task_sends_the_comparison_of_the_channels' => 'Sends the comparison of the channels',
 	'task_sends_the_work_of_the_channels' => 'Sends the work of the channels',

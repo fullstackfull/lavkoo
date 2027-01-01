@@ -10174,6 +10174,8 @@ return [
 	'task_reports_problems_nobody_answered' => 'উত্তরহীন সমস্যা জানায়',
 	'task_says_that_the_plan_is_alive' => 'পরিকল্পনা চালু আছে জানায়',
 	'task_sends_messages_to_the_shops_again' => 'দোকানে বার্তা আবার পাঠায়',
+	'task_takes_in_what_changed_in_odoo' => 'Odoo-তে যা বদলেছে তা নিয়ে আসে',
+	'task_tells_odoo_what_happened_in_the_shop' => 'দোকানে যা হয়েছে তা Odoo-কে জানায়',
 	'task_sends_the_books_to_odoo' => 'Odoo-তে হিসাব পাঠায়',
 	'task_sends_the_comparison_of_the_channels' => 'চ্যানেলের মিলানো পাঠায়',
 	'task_sends_the_work_of_the_channels' => 'চ্যানেলের কাজ পাঠায়',

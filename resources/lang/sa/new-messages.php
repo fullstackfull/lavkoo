@@ -18439,6 +18439,8 @@ ____________________________________________________on_search_engines_and_see_th
 	'task_reports_problems_nobody_answered' => 'رفع المشكلات التي لم يرد عليها أحد',
 	'task_says_that_the_plan_is_alive' => 'نبض المجدول',
 	'task_sends_messages_to_the_shops_again' => 'إعادة إرسال رسائل المتاجر',
+	'task_takes_in_what_changed_in_odoo' => 'جلب ما تغيّر في Odoo',
+	'task_tells_odoo_what_happened_in_the_shop' => 'إبلاغ Odoo بما حدث في المتجر',
 	'task_sends_the_books_to_odoo' => 'إرسال الدفاتر إلى Odoo',
 	'task_sends_the_comparison_of_the_channels' => 'إرسال مطابقة القنوات',
 	'task_sends_the_work_of_the_channels' => 'إرسال أعمال القنوات',

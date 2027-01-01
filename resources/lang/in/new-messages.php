@@ -10026,6 +10026,8 @@ return [
 	'task_reports_problems_nobody_answered' => 'बिना जवाब की समस्याएँ बताता है',
 	'task_says_that_the_plan_is_alive' => 'बताता है कि योजना चालू है',
 	'task_sends_messages_to_the_shops_again' => 'दुकानों को संदेश फिर भेजता है',
+	'task_takes_in_what_changed_in_odoo' => 'Odoo में जो बदला उसे लाता है',
+	'task_tells_odoo_what_happened_in_the_shop' => 'दुकान में जो हुआ वह Odoo को बताता है',
 	'task_sends_the_books_to_odoo' => 'Odoo को खाते भेजता है',
 	'task_sends_the_comparison_of_the_channels' => 'चैनलों का मिलान भेजता है',
 	'task_sends_the_work_of_the_channels' => 'चैनलों का काम भेजता है',
