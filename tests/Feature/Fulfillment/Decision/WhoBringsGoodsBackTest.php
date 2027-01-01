@@ -142,7 +142,7 @@ class WhoBringsGoodsBackTest extends FulfillmentTestCase
         $this->rules([$this->gives('Returns', [$this->two], more: ['jobs' => ['bring_back']])]);
 
         $this->assertTrue($this->back()->account->is($this->one));
-        $this->assertSame(1, WhoShipsReturn::query()->count());
+        $this->assertSame(1, DB::table('who_ships_returns')->count());
         $this->expectException(NotAllowed::class);
         app(WhoBringsItBack::class)->choose($this->shipment, ParcelJob::BringBack, 'form-1', new ManualChoice($this->two, by: 1));
     }
