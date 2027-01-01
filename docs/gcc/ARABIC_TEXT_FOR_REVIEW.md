@@ -66127,7 +66127,7 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4613 lines in 6 pull requests.
+4664 lines in 7 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
@@ -70795,6 +70795,62 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `only_a_payment_the_gateway_gave_no_clear_answer_to_is_ended_by_hand` | لا يمكن إنهاء دفعة يدويًا إلا إذا لم ترد البوابة عليها ردًا واضحًا. |
 | `resources/lang/sa/new-messages.php` | `wait_half_an_hour_before_you_end_this_payment_the_customer_may_be_paying` | انتظر نصف ساعة من بدء الدفعة، فقد يكون العميل ما زال يدفع. |
 | `resources/lang/sa/new-messages.php` | `write_what_you_saw_at_the_gateway` | اكتب ما رأيته في موقع بوابة الدفع. |
+
+## PR 355
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `paymob_kiosk_integration_number` | رقم التكامل للدفع نقدًا في المنافذ (Kiosk) |
+| `resources/lang/ae/new-messages.php` | `paymob_bank_instalments_integration_number` | رقم التكامل لتقسيط بطاقات البنوك |
+| `resources/lang/ae/new-messages.php` | `paymob_valu_integration_number` | رقم التكامل لتقسيط valU |
+| `resources/lang/ae/new-messages.php` | `paymob_souhoola_integration_number` | رقم التكامل لتقسيط Souhoola |
+| `resources/lang/ae/new-messages.php` | `paymob_forsa_integration_number` | رقم التكامل لتقسيط Forsa |
+| `resources/lang/ae/new-messages.php` | `paymob_aman_integration_number` | رقم التكامل لتقسيط Aman |
+| `resources/lang/ae/new-messages.php` | `paymob_contact_integration_number` | رقم التكامل لتقسيط Contact |
+| `resources/lang/ae/new-messages.php` | `paymob_mogo_integration_number` | رقم التكامل لتقسيط MOGO (MID Takseet) |
+| `resources/lang/ae/new-messages.php` | `paymob_tru_integration_number` | رقم التكامل لتقسيط TRU |
+| `resources/lang/ae/new-messages.php` | `paymob_sympl_integration_number` | رقم التكامل لتقسيط Sympl |
+| `resources/lang/ae/new-messages.php` | `paymob_seven_integration_number` | رقم التكامل لتقسيط Seven |
+| `resources/lang/ae/new-messages.php` | `paymob_klivvr_integration_number` | رقم التكامل لتقسيط KLIVVR |
+| `resources/lang/ae/new-messages.php` | `paymob_halan_integration_number` | رقم التكامل لتقسيط Halan |
+| `resources/lang/ae/new-messages.php` | `paymob_premium_integration_number` | رقم التكامل لتقسيط Premium |
+| `resources/lang/ae/new-messages.php` | `paymob_mylo_integration_number` | رقم التكامل لتقسيط Mylo |
+| `resources/lang/ae/new-messages.php` | `paymob_number_of_a_way_of_egypt_is_in_settings_payment_integrations` | لحساب في مصر فقط. في لوحة Paymob: Settings ثم Payment Integrations. اترك ما لا تعرضه فارغًا. إذا اختلف الرقم بين عملة وأخرى فاكتب: EGP 123, USD 456 |
+| `resources/lang/ae/new-messages.php` | `paymob_check_integration_not_readable` | أحد أرقام التكامل غير مفهوم. اكتب الرقم وحده، أو: EGP 123, USD 456 |
+| `resources/lang/ks/new-messages.php` | `paymob_kiosk_integration_number` | رقم التكامل للدفع نقدًا في المنافذ (Kiosk) |
+| `resources/lang/ks/new-messages.php` | `paymob_bank_instalments_integration_number` | رقم التكامل لتقسيط بطاقات البنوك |
+| `resources/lang/ks/new-messages.php` | `paymob_valu_integration_number` | رقم التكامل لتقسيط valU |
+| `resources/lang/ks/new-messages.php` | `paymob_souhoola_integration_number` | رقم التكامل لتقسيط Souhoola |
+| `resources/lang/ks/new-messages.php` | `paymob_forsa_integration_number` | رقم التكامل لتقسيط Forsa |
+| `resources/lang/ks/new-messages.php` | `paymob_aman_integration_number` | رقم التكامل لتقسيط Aman |
+| `resources/lang/ks/new-messages.php` | `paymob_contact_integration_number` | رقم التكامل لتقسيط Contact |
+| `resources/lang/ks/new-messages.php` | `paymob_mogo_integration_number` | رقم التكامل لتقسيط MOGO (MID Takseet) |
+| `resources/lang/ks/new-messages.php` | `paymob_tru_integration_number` | رقم التكامل لتقسيط TRU |
+| `resources/lang/ks/new-messages.php` | `paymob_sympl_integration_number` | رقم التكامل لتقسيط Sympl |
+| `resources/lang/ks/new-messages.php` | `paymob_seven_integration_number` | رقم التكامل لتقسيط Seven |
+| `resources/lang/ks/new-messages.php` | `paymob_klivvr_integration_number` | رقم التكامل لتقسيط KLIVVR |
+| `resources/lang/ks/new-messages.php` | `paymob_halan_integration_number` | رقم التكامل لتقسيط Halan |
+| `resources/lang/ks/new-messages.php` | `paymob_premium_integration_number` | رقم التكامل لتقسيط Premium |
+| `resources/lang/ks/new-messages.php` | `paymob_mylo_integration_number` | رقم التكامل لتقسيط Mylo |
+| `resources/lang/ks/new-messages.php` | `paymob_number_of_a_way_of_egypt_is_in_settings_payment_integrations` | لحساب في مصر فقط. في لوحة Paymob: Settings ثم Payment Integrations. اترك ما لا تعرضه فارغًا. إذا اختلف الرقم بين عملة وأخرى فاكتب: EGP 123, USD 456 |
+| `resources/lang/ks/new-messages.php` | `paymob_check_integration_not_readable` | أحد أرقام التكامل غير مفهوم. اكتب الرقم وحده، أو: EGP 123, USD 456 |
+| `resources/lang/sa/new-messages.php` | `paymob_kiosk_integration_number` | رقم التكامل للدفع نقدًا في المنافذ (Kiosk) |
+| `resources/lang/sa/new-messages.php` | `paymob_bank_instalments_integration_number` | رقم التكامل لتقسيط بطاقات البنوك |
+| `resources/lang/sa/new-messages.php` | `paymob_valu_integration_number` | رقم التكامل لتقسيط valU |
+| `resources/lang/sa/new-messages.php` | `paymob_souhoola_integration_number` | رقم التكامل لتقسيط Souhoola |
+| `resources/lang/sa/new-messages.php` | `paymob_forsa_integration_number` | رقم التكامل لتقسيط Forsa |
+| `resources/lang/sa/new-messages.php` | `paymob_aman_integration_number` | رقم التكامل لتقسيط Aman |
+| `resources/lang/sa/new-messages.php` | `paymob_contact_integration_number` | رقم التكامل لتقسيط Contact |
+| `resources/lang/sa/new-messages.php` | `paymob_mogo_integration_number` | رقم التكامل لتقسيط MOGO (MID Takseet) |
+| `resources/lang/sa/new-messages.php` | `paymob_tru_integration_number` | رقم التكامل لتقسيط TRU |
+| `resources/lang/sa/new-messages.php` | `paymob_sympl_integration_number` | رقم التكامل لتقسيط Sympl |
+| `resources/lang/sa/new-messages.php` | `paymob_seven_integration_number` | رقم التكامل لتقسيط Seven |
+| `resources/lang/sa/new-messages.php` | `paymob_klivvr_integration_number` | رقم التكامل لتقسيط KLIVVR |
+| `resources/lang/sa/new-messages.php` | `paymob_halan_integration_number` | رقم التكامل لتقسيط Halan |
+| `resources/lang/sa/new-messages.php` | `paymob_premium_integration_number` | رقم التكامل لتقسيط Premium |
+| `resources/lang/sa/new-messages.php` | `paymob_mylo_integration_number` | رقم التكامل لتقسيط Mylo |
+| `resources/lang/sa/new-messages.php` | `paymob_number_of_a_way_of_egypt_is_in_settings_payment_integrations` | لحساب في مصر فقط. في لوحة Paymob: Settings ثم Payment Integrations. اترك ما لا تعرضه فارغًا. إذا اختلف الرقم بين عملة وأخرى فاكتب: EGP 123, USD 456 |
+| `resources/lang/sa/new-messages.php` | `paymob_check_integration_not_readable` | أحد أرقام التكامل غير مفهوم. اكتب الرقم وحده، أو: EGP 123, USD 456 |
 
 ## The Flutter apps
 
