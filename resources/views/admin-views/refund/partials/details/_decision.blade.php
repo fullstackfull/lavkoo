@@ -1,5 +1,9 @@
 {{-- The sum, how it is made up, and the three answers. Expects $refund, $order, $refundDetailsSummery and $falls (App\Services\Refund\RoadOfRefunds::falls()). --}}
 @php
+    use App\Services\Payments\Doors\RefundsAtTheDesk;
+    use App\Services\Refund\GivenBack;
+
+    $wentBack = app(RefundsAtTheDesk::class)->toldOf(what: GivenBack::byTheDesk(refundRequestId: $refund['id']), order: $order);
     $head = match ($refund['status']) {
         'refunded' => $refund->exchange_order_id ? translate('another_one_was_sent_and_no_money_went_back') : translate('this_money_went_back_to_the_customer'),
         'rejected' => translate('this_money_stayed_with_the_shop'),
@@ -40,6 +44,10 @@
             </li>
         @endforeach
     </ul>
+
+    @if ($wentBack)
+        <p class="k-return__sent"><x-k.badge :tone="$wentBack->tone()">{{ $wentBack->inWords() }}</x-k.badge></p>
+    @endif
 
     @if ($note || $refund['payment_info'])
         <dl class="k-return__noted">

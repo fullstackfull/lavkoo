@@ -1,5 +1,6 @@
 @php
     use App\Services\Refund\CancellationRefund;
+    use App\Services\Refund\GivenBack;
     use App\Services\Refund\MoneyOwedAfterACancellation;
     use App\Services\Refund\WhenACancellationRefundsTheWallet;
 @endphp
@@ -21,6 +22,8 @@
                         $hasAWallet = WhenACancellationRefundsTheWallet::hasAWalletToPay($order);
                         $mayUseTheWallet = CancellationRefund::mayGoIntoTheWalletIfAgreed($order) && $order->still_owed >= (float) $order->order_amount - 0.01;
                         $ways = $mayUseTheWallet ? MoneyOwedAfterACancellation::WAYS : array_values(array_diff(MoneyOwedAfterACancellation::WAYS, [MoneyOwedAfterACancellation::INTO_THE_WALLET]));
+                        $wentBack = $throughTheEngine->toldOf(what: GivenBack::onCancellation(orderId: $order->id), order: $order);
+                        $isSentFromHere = $throughTheEngine->wasPaidHere(order: $order);
                         $address = is_string($order->shipping_address_data) ? json_decode($order->shipping_address_data) : $order->shipping_address_data;
                     @endphp
                     <li class="k-promise">
@@ -55,6 +58,8 @@
                             </dl>
                         </div>
 
+                        @if ($wentBack)<p class="k-promise__sent"><x-k.badge :tone="$wentBack->tone()">{{ $wentBack->inWords() }}</x-k.badge></p>@endif
+
                         <footer>
                             <details>
                                 <summary>{{ translate('write_down_how_the_money_went_back') }} <x-k.icon name="chevron-down" :size="16" /></summary>
@@ -68,6 +73,9 @@
                                                 @endforeach
                                             </select>
                                         </x-k.field>
+                                        @if ($isSentFromHere)
+                                            <p class="k-muted">{{ translate('the_way_it_was_paid_sends_the_money_through_the_gateway_when_you_press_the_button') }}</p>
+                                        @endif
                                         @if ($mayUseTheWallet)
                                             <p class="k-muted">{{ translate('the_wallet_is_paid_when_you_press_the_button_choose_it_when_the_customer_agreed') }}</p>
                                         @endif
