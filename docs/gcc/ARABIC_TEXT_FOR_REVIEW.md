@@ -89989,6 +89989,1052 @@ The tool reads `resources/lang` and no other file. These texts stand in code, an
 | `app/Services/Storefront/AppLanguageCode.php` | (no key: compared with what a shop calls the language, never shown; moved from `APILocalizationMiddleware`) | public const FAMILIES = ['ar' => ['arabic', 'العربية'], 'en' => ['english']]; |
 | `app/Http/Controllers/Payment_Methods/MtnCashPaymentController.php` | `message` (the answer to a customer whose payment could not be confirmed; one sentence that stood in the same file before, now asked for in two places) | تم إرسال التأكيد ولكن تعذر التحقق النهائي من MTN. لم يتم تسجيل الطلب كمدفوع بعد. |
 
+### Places, sheets and statements that came with shipping, markets and Odoo (1038)
+
+Names of regions and cities of Egypt, Iraq and Syria as they will be offered, the words a shipping company, a bank or a marketplace writes in its files (compared, not shown),
+and the few sentences that stand in code. No native reader has read them.
+
+| File | Key | Text |
+|---|---|---|
+| `app/Http/Controllers/Admin/Fulfillment/OtoAccountController.php` | (no key) | $words = is_array($written) ? $written : preg_split('/[,،\n]+/u', (string) $written); |
+| `app/Http/Controllers/Admin/Geography/PlacesImportController.php` | (no key) | $line = ['country' => $this->coverage->near()[0] ?? '', 'level' => 'district', 'name' => 'حي المثال', 'name_ar' => 'حي المثال', 'name_en' => 'Example District', 'region' => 'منطقة المثال', 'city' => 'مدينة المثال', 'latitude' => '12.34567', 'longitude' => '45.67891']; |
+| `app/Http/Controllers/Admin/Marketplace/SuggestedOrderController.php` | (no key) | ToastMagic::success(translate('drafts_written') . ': ' . $written['orders']->map(static fn (PurchaseOrder $order): string => $order->reference)->implode('، ')); |
+| `app/Http/Requests/Admin/Payments/GatewaySectionRequest.php` | (no key) | 'rows.*.countries' => ['nullable', 'string', 'max:400', 'regex:/^[A-Za-z\s,،]*$/u'], |
+| `app/Http/Requests/Admin/Payments/GatewaySectionRequest.php` | (no key) | 'rows.*.products' => ['nullable', 'string', 'max:1000', 'regex:/^[\w.:\-\s,،]*$/u'], |
+| `app/Http/Requests/Admin/Payments/GatewaySectionRequest.php` | (no key) | if (preg_match('/^([A-Za-z]{2}([\s,،]+\|$))*$/u', trim((string) ($row['countries'] ?? ''))) !== 1) { |
+| `app/Http/Requests/Admin/Payments/GatewaySectionRequest.php` | (no key) | $row[$field] = preg_split('/[\s,،]+/u', (string) $row[$field], flags: PREG_SPLIT_NO_EMPTY); |
+| `app/Http/Requests/Admin/Payments/PayPlanSettingsRequest.php` | (no key) | $rules["$side.products"] = $rules["$side.sellers"] = ['nullable', 'string', 'max:4000', 'regex:/^[\d\s,،]*$/u']; |
+| `app/Http/Requests/Admin/Payments/PayPlanSettingsRequest.php` | (no key) | $parts = is_array($written) ? $written : preg_split('/[\s,،]+/u', (string) $written, -1, PREG_SPLIT_NO_EMPTY); |
+| `app/Http/Requests/Admin/Payments/ProvedCountryRequest.php` | (no key) | private const CODES = '/[\s,،]+/u'; |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'order' => ['order_reference', 'order_number', 'order_id', 'order_no', 'order', 'reference', 'reference_number', 'customer_reference', 'رقم_الطلب', 'المرجع'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'shipment' => ['awb', 'awb_number', 'waybill', 'waybill_number', 'tracking_number', 'tracking_no', 'shipment_number', 'shipment_id', 'shipment', 'رقم_البوليصة', 'رقم_الشحنة', 'رقم_التتبع'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'day' => ['date', 'delivery_date', 'delivered_on', 'transaction_date', 'day', 'التاريخ', 'تاريخ_التسليم'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'transfer' => ['transfer_reference', 'transfer', 'remittance_reference', 'remittance', 'payment_reference', 'bank_reference', 'رقم_الحوالة', 'مرجع_التحويل'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'currency' => ['currency', 'currency_code', 'العملة'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'cash' => ['cod_amount', 'cod', 'cash_collected', 'collected_amount', 'cash', 'مبلغ_التحصيل', 'المبلغ_المحصل'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'shipping' => ['shipping_fee', 'shipping_fees', 'shipping_charge', 'delivery_fee', 'freight', 'shipping', 'رسوم_الشحن', 'رسوم_التوصيل'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'collecting' => ['cod_fee', 'cod_fees', 'cod_charge', 'collection_fee', 'رسوم_التحصيل'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'returning' => ['return_fee', 'return_fees', 'rto_fee', 'return_charge', 'رسوم_الإرجاع', 'رسوم_الارجاع'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'storing' => ['storage_fee', 'storage_fees', 'storage', 'رسوم_التخزين'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'receiving' => ['receiving_fee', 'receiving_fees', 'inbound_fee', 'رسوم_الاستلام'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'packing' => ['packing_fee', 'packing_fees', 'packaging_fee', 'رسوم_التغليف'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'other' => ['other_fee', 'other_fees', 'رسوم_أخرى'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'tax' => ['tax', 'vat', 'vat_amount', 'tax_amount', 'الضريبة', 'ضريبة_القيمة_المضافة'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'discount' => ['discount', 'discounts', 'discount_amount', 'الخصم'], |
+| `app/Services/Fulfillment/Statements/SheetOfACarrier.php` | (no key) | 'net' => ['net', 'net_amount', 'net_payable', 'net_due', 'الصافي'], |
+| `app/Services/Geography/Directory/PlaceReader.php` | (no key) | $names[(int) $row->place_id][$row->language] ??= preg_replace(self::MARKS_OF_READING, '', str_replace('ٱ', 'ا', $row->name)); |
+| `app/Services/Geography/Directory/PlaceText.php` | `أ` | ا', 'إ' => 'ا', 'آ' => 'ا', 'ٱ' => 'ا', 'ى' => 'ي', 'ئ' => 'ي', 'ؤ' => 'و', 'ة' => 'ه |
+| `app/Services/Geography/Directory/PlaceText.php` | `ی` | ي', 'ک' => 'ك', 'ھ' => 'ه', 'ہ' => 'ه', 'ە' => 'ه', 'ۀ' => 'ه', 'ۃ' => 'ه |
+| `app/Services/Geography/Directory/PlaceText.php` | (no key) | if (str_starts_with($word, 'ال') && mb_strlen($word) > 3) { |
+| `app/Services/Geography/Directory/PlaceText.php` | (no key) | return str_starts_with($key, 'ال') && mb_strlen($key) > 3 ? [$key, mb_substr($key, 2)] : [$key]; |
+| `app/Services/Geography/Matching/AutomaticLinks.php` | (no key) | * same one, it may be chosen, and nobody ever decided about it. «الـ», a transliteration or a likeness finds a candidate and never links it. Our places are |
+| `app/Services/Geography/Matching/FilesOfCarriers.php` | (no key) | ColumnsOfAFile::NUMBER => ['City Code', 'City ID', 'City Number', 'رقم المدينة', 'رمز المدينة', 'كود المدينة'], |
+| `app/Services/Geography/Matching/FilesOfCarriers.php` | (no key) | ColumnsOfAFile::ARABIC => ['اسم المدينة', 'المدينة', 'City Arabic', 'City AR', 'City Name AR', 'City Name Arabic'], |
+| `app/Services/Geography/Matching/FilesOfCarriers.php` | (no key) | ColumnsOfAFile::PARENT_NUMBER => ['Region ID', 'Region Code', 'State ID', 'State Code', 'رقم المنطقة', 'رمز المنطقة'], |
+| `app/Services/Geography/Matching/FilesOfCarriers.php` | (no key) | ColumnsOfAFile::REGION => ['Region Name', 'State Name', 'Province Name', 'اسم المنطقة'], |
+| `app/Services/Geography/Matching/PlaceNames.php` | (no key) | * `wide()` finds everything that could be meant and so finds the rivals: it lets go of «الـ», of "city of" and of the spaces. It never links by itself. `exact()` |
+| `app/Services/Geography/Matching/PlaceNames.php` | (no key) | * evens out only how a letter is written -- marks, tatweel, hamza, digits, case, dots and dashes -- and keeps every word, so that «الرحاب الجديدة» stays another |
+| `app/Services/Geography/Matching/PlaceNames.php` | (no key) | * place than «الرحاب» and «رياض» another name than «الرياض». |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::NUMBER => ['id', 'ref', 'code', 'الرقم', 'المعرف'], |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::PARENT_NUMBER => ['parentid', 'parent', 'parentref', 'parentcode', 'رقمالاب'], |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::COUNTRY => ['countrycode', 'iso2', 'الدوله'], |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::LEVEL => ['type', 'kind', 'المستوي', 'النوع'], |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::NAME => ['title', 'originalname', 'الاسم', 'district', 'quarter', 'neighbourhood', 'الحي'], |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::ARABIC => ['arabicname', 'namearabic', 'arname', 'ar', 'الاسمالعربي', 'الاسمبالعربيه'], |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::ENGLISH => ['englishname', 'nameenglish', 'enname', 'en', 'latinname', 'الاسمالانجليزي', 'الاسمبالانجليزيه'], |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::OTHERS => ['aliases', 'alternatenames', 'altnames', 'اسماءاخري'], |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::REGION => ['governorate', 'state', 'province', 'emirate', 'admin1', 'المنطقه', 'المحافظه', 'الاماره'], |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::CITY => ['town', 'locality', 'المدينه'], |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::LATITUDE => ['lat', 'y', 'خطالعرض'], |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::LONGITUDE => ['lon', 'lng', 'long', 'x', 'خطالطول'], |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::POPULATION => ['pop', 'inhabitants', 'السكان'], |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::POSTCODES => ['postcode', 'postalcode', 'zip', 'zipcode', 'الرمزالبريدي', 'الرمز', 'رمز'], |
+| `app/Services/Geography/Uploads/ColumnsOfAFile.php` | (no key) | self::STATUS => ['state', 'active', 'الحاله'], |
+| `app/Services/Geography/Uploads/PackageOfAFile.php` | (no key) | 's' => in_array(PlaceText::key($row[ColumnsOfAFile::STATUS] ?? ''), ['historic', 'abandoned', 'تاريخي', 'مهجور'], true) ? 'historic' : 'active', |
+| `app/Services/Geography/Uploads/PackageOfAFile.php` | (no key) | return array_slice(array_values(array_unique(array_filter(array_map(trim(...), preg_split('/[\|;,،]/u', $text) ?: [])))), 0, 50); |
+| `app/Services/Geography/Uploads/WordsForALevel.php` | (no key) | 'admin1' => ['region', 'governorate', 'emirate', 'province', 'state', 'منطقه', 'محافظه', 'اماره', 'ولايه'], |
+| `app/Services/Geography/Uploads/WordsForALevel.php` | (no key) | 'admin2' => ['county', 'markaz', 'department', 'wilayat', 'مركز', 'قضاء', 'منطقهاداريه'], |
+| `app/Services/Geography/Uploads/WordsForALevel.php` | (no key) | 'admin3' => ['subdistrict', 'nahiya', 'ناحيه'], |
+| `app/Services/Geography/Uploads/WordsForALevel.php` | (no key) | 'locality' => ['city', 'town', 'village', 'settlement', 'مدينه', 'قريه', 'بلده'], |
+| `app/Services/Geography/Uploads/WordsForALevel.php` | (no key) | 'district' => ['neighbourhood', 'neighborhood', 'quarter', 'suburb', 'حي', 'ضاحيه'], |
+| `app/Services/Geography/Uploads/WordsForALevel.php` | (no key) | 'block' => ['sector', 'قطعه', 'بلوك'], |
+| `app/Services/Odoo/Channels/Bank/BankReader.php` | (no key) | 'booked_on' => ['booking_date', 'transaction_date', 'posting_date', 'date', 'التاريخ'], |
+| `app/Services/Odoo/Channels/Bank/BankReader.php` | (no key) | 'reference' => ['reference', 'transaction_reference', 'reference_number', 'transaction_id', 'المرجع'], |
+| `app/Services/Odoo/Channels/Bank/BankReader.php` | (no key) | 'description' => ['description', 'details', 'narrative', 'transaction_details', 'الوصف'], |
+| `app/Services/Odoo/Channels/Bank/BankReader.php` | (no key) | 'amount' => ['amount', 'transaction_amount', 'المبلغ'], |
+| `app/Services/Odoo/Channels/Bank/BankReader.php` | (no key) | 'debit' => ['debit', 'withdrawal', 'withdrawals', 'مدين'], |
+| `app/Services/Odoo/Channels/Bank/BankReader.php` | (no key) | 'credit' => ['credit', 'deposit', 'deposits', 'دائن'], |
+| `app/Services/Odoo/Channels/Bank/BankReader.php` | (no key) | private const NOT_BOOKED_YET = '/^(pending\|hold\|authori[sz]ed\|معلق)/iu'; |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | private const TAX_OF_A_FEE = '/\b(vat\|gst\|tax\|kdv)\b\|ضريبة/iu'; |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/with-?holding ?tax\|tax withheld\|\bstopaj\b\|استقطاع/iu' => MovementKind::TaxWithheld, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/opening balance\|brought forward\|رصيد (سابق\|افتتاحي)/iu' => MovementKind::BroughtForward, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/reserve released\|release of (the )?reserve\|\breleased?\b\|إفراج/iu' => MovementKind::Release, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/\breserved?\b\|\bdeferred\b\|\bwithheld\b\|held back\|\bon hold\b\|محتجز/iu' => MovementKind::Hold, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/(refund\|void)(ed\|ing)?[ _-]?(processing[ _-]?)?(fee\|charge)\|رسوم (الاسترداد\|رد المبلغ)/iu' => MovementKind::RefundFee, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/(chargeback\|dispute)[ _-]?(fee\|charge)\|رسوم (النزاع\|الاعتراض)/iu' => MovementKind::DisputeFee, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/(payout\|transfer\|settlement\|withdrawal)[ _-]?(fee\|charge)\|رسوم (التحويل\|الحوالة)/iu' => MovementKind::TransferFee, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/(conversion\|exchange\|\bfx\b\|cross[ _-]?border\|cross[ _-]?currency)[ _-]?(fee\|charge\|markup)\|رسوم (الصرف\|تحويل العملة)/iu' => MovementKind::ConversionFee, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/reimburse?ment\|compensation\|تعويض/iu' => MovementKind::Reimbursement, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/penalt(y\|ies)\|\bfine\b\|\bceza\b\|غرامة/iu' => MovementKind::Penalty, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/advertis(ing\|ement)\|sponsored\|\bads?\b\|\breklam\b\|إعلان/iu' => MovementKind::Advertising, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/subscription\|اشتراك/iu' => MovementKind::Subscription, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/\bremoval\b\|disposal\|إتلاف\|سحب المخزون/iu' => MovementKind::Removal, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/returns? (fee\|handling\|processing\|shipping\|charge)\|refund administration\|رسوم الإرجاع/iu' => MovementKind::ReturnHandling, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/storage\|\bdepolama\b\|تخزين/iu' => MovementKind::Storage, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/packaging\|تغليف/iu' => MovementKind::Packaging, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/instal+ments?\|\btaksit\b\|تقسيط/iu' => MovementKind::Instalment, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/fulfil+ment\|outbound\|pick (and\|&) pack\|تجهيز/iu' => MovementKind::Fulfilment, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/commission\|referral\|\bkomisyon\b\|عمولة/iu' => MovementKind::Commission, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/\bcod (fee\|charge)\|collection (fee\|charge)\|payment processing\|رسوم التحصيل/iu' => MovementKind::Collection, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/(shipping\|delivery\|freight\|cargo\|kargo).*(fee\|charge\|label\|bedeli)\|رسوم الشحن/iu' => MovementKind::Shipping, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/\badjust(ment\|ed)\b\|\bcorrection\b\|تسوية يدوية\|تصحيح/iu' => MovementKind::Adjustment, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/\bpayout\b\|\btransfer(red)?\b\|disbursement\|حوالة\|تحويل/iu' => MovementKind::Transfer, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/\bdiscounts?\b\|\bcoupons?\b\|\bvouchers?\b\|\bpromo(tion)?\b\|خصم\|قسيمة/iu' => MovementKind::Discount, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/\brefund(ed)?\b\|\breturns?\b\|\biade\b\|مرتجع/iu' => MovementKind::Refund, |
+| `app/Services/Odoo/Channels/Statements/KindsOfMovements.php` | (no key) | '/^\s*(sales?\|orders?\|principal\|product (price\|charges?)\|satış\|مبيعات)\s*$/iu' => MovementKind::Sale, |
+| `app/Services/Payments/Panel/Data/ContractFacts.php` | (no key) | static fn (mixed $list): array => is_string($list) ? preg_split('/[\s,،]+/u', $list, flags: PREG_SPLIT_NO_EMPTY) : array_merge( |
+| `app/Services/Payments/Panel/Data/ContractFacts.php` | (no key) | ...array_map(static fn (?string $one): array => preg_split('/[\s,،]+/u', (string) $one, flags: PREG_SPLIT_NO_EMPTY), array_values((array) $list)), |
+| `database/data/geography/templates.json` | `ar` | التقسيم الأول |
+| `database/data/geography/templates.json` | `ar` | التقسيم الثاني |
+| `database/data/geography/templates.json` | `ar` | التقسيم الثالث |
+| `database/data/geography/templates.json` | `ar` | التقسيم الرابع |
+| `database/data/geography/templates.json` | `ar` | التقسيم الخامس |
+| `database/data/geography/templates.json` | `ar` | المدينة أو القرية |
+| `database/data/geography/templates.json` | `ar` | الطابق |
+| `database/data/geography/templates.json` | `ar` | الشقة |
+| `database/data/geography/templates.json` | `ar` | علامة مميزة |
+| `database/data/geography/templates.json` | `ar` | وصف الموقع |
+| `database/data/geography/templates.json` | `ar` | المجتمع السكني |
+| `database/data/geography/templates.json` | `ar` | المبنى أو الفيلا |
+| `database/data/geography/templates.json` | `ar` | المدينة أو الموقع |
+| `database/data/geography/templates.json` | `ar` | الجادة |
+| `database/data/geography/templates.json` | `ar` | المنزل أو المبنى |
+| `database/data/geography/templates.json` | `ar` | رقم الشارع أو اسمه |
+| `database/data/geography/templates.json` | `ar` | المبنى أو المنزل |
+| `database/data/geography/templates.json` | `ar` | المركز أو القسم |
+| `database/data/geography/templates.json` | `ar` | الحي أو المنطقة |
+| `database/data/geography/templates.json` | `ar` | الناحية |
+| `database/data/geography/templates.json` | `ar` | القضاء |
+| `database/data/geography/templates.json` | `ar` | الحي أو المحلة |
+| `database/data/geography/templates.json` | `ar` | الزقاق |
+| `database/data/geography/templates.json` | `ar` | رقم الدار أو المبنى |
+| `database/data/only-in-this-shop/markets.json` | (no key) | "names": { "en": "Egypt", "sa": "مصر" }, |
+| `database/data/only-in-this-shop/markets.json` | (no key) | { "en": "The clock moves in summer. Offers end by the clock of Cairo.", "sa": "تتغير الساعة في الصيف، وتنتهي العروض بتوقيت القاهرة." }, |
+| `database/data/only-in-this-shop/markets.json` | (no key) | { "en": "The postal code has seven digits since the post office renewed it. The old one had five.", "sa": "الرمز البريدي سبعة أرقام بعد أن جدّده البريد المصري، وكان خمسة." } |
+| `database/data/only-in-this-shop/markets.json` | (no key) | "names": { "en": "Syria", "sa": "سوريا" }, |
+| `database/data/only-in-this-shop/markets.json` | (no key) | { "en": "Since January 2026 a new pound is worth 100 old ones, and its code is still SYP. The step of the money asks which of the two the prices are in and which one each courier and payment provider counts in. Nothing is sold until all say the same, and nothing is converted.", "sa": "منذ يناير 2026 تساوي الليرة الجديدة 100 ليرة قديمة، ورمزها ما زال SYP. تسأل خطوة العملة بأي الليرتين تُكتب الأسعار وبأيهما تحسب كل شركة شحن ودفع. لا يبدأ البيع حتى يتفق الجميع، ولا يُحوَّل أي مبلغ تلقائيًا." }, |
+| `database/data/only-in-this-shop/markets.json` | (no key) | { "en": "Syria has no postal code in use, so an address is not asked for one.", "sa": "لا يوجد رمز بريدي مستعمل في سوريا، فلا يُطلب في العنوان." } |
+| `database/data/only-in-this-shop/markets.json` | (no key) | "names": { "en": "Iraq", "sa": "العراق" }, |
+| `database/data/only-in-this-shop/markets.json` | (no key) | { "en": "The books keep three decimals of a dinar. Prices are typed in dinars: 25,000 is typed 25000 and is not multiplied by anything.", "sa": "تحفظ الحسابات ثلاث منازل للدينار. تُكتب الأسعار بالدينار كما هي: 25 ألف دينار تُكتب 25000 ولا تُضرب في أي رقم." }, |
+| `database/data/only-in-this-shop/markets.json` | (no key) | { "en": "The postal code has five digits and few people know theirs, so it may be left empty.", "sa": "الرمز البريدي خمسة أرقام ولا يعرفه كثيرون، لذلك يمكن تركه فارغًا." }, |
+| `database/data/only-in-this-shop/markets.json` | (no key) | { "en": "Halabja has been a governorate since 2025. The official list this shop reads still has it under Sulaymaniyah, and so does this one.", "sa": "أصبحت حلبجة محافظة منذ 2025، وما زالت القائمة الرسمية التي أُخذت منها الأماكن تضعها ضمن السليمانية، وهكذا هي هنا." } |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | مصر الجديدة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | مدينة نصر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | القاهرة الجديدة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | المعادي |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | المقطم |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | شبرا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | روض الفرج |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الساحل |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الزاوية الحمراء |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الشرابية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | حدائق القبة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الوايلي |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | المطرية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الأميرية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | عين شمس |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الشروق |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بدر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | قصر النيل |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الزمالك |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بولاق |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الأزبكية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | باب الشعرية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الجمالية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | عابدين |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الموسكي |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الدرب الأحمر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | السيدة زينب |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الخليفة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | منشأة ناصر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | مصر القديمة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | دار السلام |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | البساتين |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | المعصرة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | حلوان |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | مدينة 15 مايو |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | التبين |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | المنتزه |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | سيدي جابر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | باب شرقي |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | العطارين |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | محرم بك |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | كرموز |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | اللبان |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | المنشية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | مينا البصل |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الدخيلة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | العامرية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | برج العرب |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | برج العرب الجديدة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الساحل الشمالي |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | المناخ |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الضواحي |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الزهور |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الجنوب |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بورفؤاد |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | شرق التفريعة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | السويس |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الأربعين |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | عتاقة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الجناين |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | دمياط |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | دمياط الجديدة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | رأس البر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | فارسكور |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الزرقا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | كفر سعد |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | كفر البطيخ |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | السرو |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | المنصورة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | طلخا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | ميت غمر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | السنبلاوين |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | شربين |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بلقاس |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | دكرنس |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | المنزلة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | منية النصر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | نبروه |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | تمي الأمديد |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بني عبيد |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | محلة دمنة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الكردي |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | ميت سلسيل |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | جمصة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الزقازيق |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | العاشر من رمضان |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بلبيس |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | منيا القمح |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أبو حماد |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | فاقوس |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أبو كبير |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | ديرب نجم |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | ههيا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الحسينية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | كفر صقر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أولاد صقر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | مشتول السوق |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الإبراهيمية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | القنايات |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | القرين |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الصالحية الجديدة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | صان الحجر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | منشأة أبو عمر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بنها |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | شبرا الخيمة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | العبور |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الخانكة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | قليوب |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | القناطر الخيرية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | شبين القناطر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | طوخ |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | كفر شكر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | كفر الشيخ |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | دسوق |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بيلا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | سيدي سالم |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | مطوبس |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الحامول |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | البرلس |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | طنطا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | المحلة الكبرى |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | كفر الزيات |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | زفتى |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | سمنود |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | السنطة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | قطور |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بسيون |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | شبين الكوم |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | منوف |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أشمون |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | قويسنا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | السادات |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الباجور |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الشهداء |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بركة السبع |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | سرس الليان |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | دمنهور |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | كفر الدوار |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | رشيد |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | إدكو |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | كوم حمادة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | إيتاي البارود |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أبو حمص |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أبو المطامير |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | حوش عيسى |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الدلنجات |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | المحمودية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الرحمانية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | شبراخيت |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | وادي النطرون |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | غرب النوبارية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الإسماعيلية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | فايد |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | التل الكبير |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أبو صوير |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | القصاصين الجديدة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | القنطرة غرب |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | القنطرة شرق |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الجيزة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | العجوزة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | 6 أكتوبر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الشيخ زايد |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الأهرام |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | العمرانية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الطالبية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بولاق الدكرور |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | إمبابة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الوراق |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أوسيم |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | كرداسة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | منشأة القناطر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أبو النمرس |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الحوامدية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | البدرشين |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | العياط |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أطفيح |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الواحات البحرية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بني سويف |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بني سويف الجديدة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الواسطى |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | إهناسيا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | سمسطا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الفشن |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الفيوم |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الفيوم الجديدة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | سنورس |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | إطسا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | طامية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | إبشواي |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | يوسف الصديق |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الشواشنة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | المنيا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | المنيا الجديدة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | ملوي |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | سمالوط |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بني مزار |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | مغاغة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أبو قرقاص |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | مطاي |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | دير مواس |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | العدوة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أسيوط |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أسيوط الجديدة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | ديروط |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | منفلوط |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | القوصية |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أبو تيج |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أبنوب |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الغنايم |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | صدفا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | ساحل سليم |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | البداري |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | سوهاج |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | سوهاج الجديدة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أخميم |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | جرجا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | طهطا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | طما |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | البلينا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | المراغة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | جهينة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | العسيرات |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | ساقلتة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الكوثر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | قنا الجديدة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | نجع حمادي |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | دشنا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | قوص |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | قفط |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أبو تشت |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | فرشوط |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | نقادة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الوقف |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أسوان |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أسوان الجديدة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | إدفو |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | كوم أمبو |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | نصر النوبة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | دراو |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أبو سمبل |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | توشكى الجديدة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الأقصر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | طيبة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | القرنة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أرمنت |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الغردقة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | سفاجا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | رأس غارب |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | مرسى علم |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الشلاتين |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | حلايب |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الفرافرة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | مرسى مطروح |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | العلمين |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | مارينا العلمين |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الحمام |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الضبعة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | النجيلة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | سيدي براني |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | السلوم |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | سيوة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | العريش |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | بئر العبد |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | رمانة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الشيخ زويد |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | رفح |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | الحسنة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | نخل |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | شرم الشيخ |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | طور سيناء |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | دهب |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | نويبع |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | طابا |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | سانت كاترين |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | رأس سدر |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أبو زنيمة |
+| `database/data/only-in-this-shop/places/eg-cities.json` | `ar` | أبو رديس |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | الإسكندرية |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | بورسعيد |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | السويس |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | دمياط |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | الدقهلية |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | القليوبية |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | كفر الشيخ |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | الغربية |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | المنوفية |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | البحيرة |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | الإسماعيلية |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | الجيزة |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | بني سويف |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | الفيوم |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | المنيا |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | أسيوط |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | سوهاج |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | أسوان |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | الأقصر |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | البحر الأحمر |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | الوادي الجديد |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | شمال سيناء |
+| `database/data/only-in-this-shop/places/eg-regions.json` | `name_ar` | جنوب سيناء |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الكرخ |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الرصافة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الأعظمية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الكاظمية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المأمون |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المنصور |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المدائن |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المحمودية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الكرادة الشرقية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بغداد الجديدة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الثورة (مدينة الصدر) |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الفحامة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الراشدية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | أبو غريب |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | ذات السلاسل |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الطارمية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | التاجي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الجسر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الرشيد |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | اللطيفية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | اليوسفية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الزيبار |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | كويسنجق |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | مخمور |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | راوندوز |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | شقلاوة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بارزان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | مزوري بالا |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | قوشتبة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | طق طق |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سورش |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | القرج |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | ديبكة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الكوير |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | ديانا |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | خليفان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | ميركسور |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | برادوست |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | حاج عمران |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | خوشناو |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | صلاح الدين |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | دهوك |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | العمادية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سميل |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | زاخو |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | برواري بالا |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | نروة ريكان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سرسنك |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الدوسكي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | زاويتة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | باتيل |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | فايدة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سندي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | باتيفا |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | دركار |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | السليمانية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | جمجمال |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | دربندخان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | دوكان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | حلبجة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | كلار |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بنجوين |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بشدر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | رانية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | شهربازار |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بازيان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | قره داغ |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سرجنار |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | أغجلر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | قادر كرم |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سنكاو |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | جنارين |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سورداش |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بيارة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | خورمال |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | شهرزور |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بيباز |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | تيلاكو |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | كرمك |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | هيرو |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | ناودشت |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | ميركة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بيتواتة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سروجك |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سويل |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | ماوت |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | عقرة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | البعاج |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الحمدانية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الحضر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الشيخان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سنجار |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | تلعفر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | تلكيف |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بردرش |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بجيل |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | كردسين |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | دينارتة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | القحطانية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | نمرود |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | برطلة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | القيارة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | حمام العليل |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بعشيقة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المحمداث |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | قسروك |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | أتروش |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | القيروان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | العياضية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | زمار |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | ربيعة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | القوش |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | وانة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | كركوك |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الحويجة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | داقوق |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | دبس |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الزاب |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | العباسية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الرشاد |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سركران |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | التون كوبري |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | تازة خورماتو |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | ليلان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الملتقى |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | يايجي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | شوان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | قرة هنجير |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | تكريت |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الشرقاط |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بيجي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سامراء |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | طوز خورماتو |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | حمرين |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | أبو دلف |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الصينية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | مكحول |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | يثرب |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الإسحاقي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الضلوعية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الدجيل |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المعتصم |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الثرثار |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | دجلة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | أم القرى |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | العلم |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | آمرلي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سليمان بيك |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بعقوبة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الخالص |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المقدادية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بلدروز |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | خانقين |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | كفري |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | العظيم |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المنصورية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | هبهب |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | قلعة انصاب |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الوجيهية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | مندلي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | قزانية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بهرز |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بني سعد |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | كنعان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | السعدية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | ميدان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | جلولاء |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | قرة تو |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | جبارة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | قرة تبة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الفلوجة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الرطبة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | عنة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | العامرية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الكرمة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الكرابلة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | العبيدي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الرمانة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الحبانية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الرحالية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | النخيب |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الوليد |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | راوة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الحقلانية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بروانة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | البغدادي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الفرات |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | كبيسة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الحلة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الهاشمية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المحاويل |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المسيب |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الشوملي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المدحتية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الكفل |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | أبو غرق |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الإمام |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | جرف الصخر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الإسكندرية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | كربلاء |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | عين التمر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الجدول الغربي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الحسينية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الكوت |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | النعمانية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الصويرة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بدرة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | البشائر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الموفقية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | شيخ سعد |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الأحرار |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الزبيدية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الشحيمية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الحفرية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | العزيزية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | جصان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الكوفة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المناذرة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الحرية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الحيرة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الحيدرية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الديوانية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | عفك |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الحمزة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الشامية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | البدير |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الفوار |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سومر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الدغارة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | السنية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الشافعية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | السدير |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الشنافية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المهناوية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | غماس |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | السماوة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الخضر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الرميثة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | السلمان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الهلال |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | النجمي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الوركاء |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | السوير |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الناصرية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الجبايش |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الرفاعي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الشطرة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سوق الشيوخ |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الفهود |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الحمار |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الفجر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | النصر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | قلعة السكر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الغراف |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الدواية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | البطحاء |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سيد دخيل |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | كرمة بني سعيد |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الطار |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الفضلية |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | عكيكة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | العمارة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | علي الغربي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الكحلاء |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الميمونة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المجر الكبير |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | قلعة صالح |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الطيب |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | علي الشرقي |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | بني هاشم |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | المشرح |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | العزير |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | العدل |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | أبو الخصيب |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الفاو |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | القرنة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الزبير |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | شط العرب |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | السيبة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الهارثة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | البحار |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الهوير |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | طلحة |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الدير |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | الثغر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | سفوان |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | أم قصر |
+| `database/data/only-in-this-shop/places/iq-cities.json` | `ar` | النشوة |
+| `database/data/only-in-this-shop/places/iq-regions.json` | `name_ar` | دهوك |
+| `database/data/only-in-this-shop/places/iq-regions.json` | `name_ar` | السليمانية |
+| `database/data/only-in-this-shop/places/iq-regions.json` | `name_ar` | نينوى |
+| `database/data/only-in-this-shop/places/iq-regions.json` | `name_ar` | كركوك |
+| `database/data/only-in-this-shop/places/iq-regions.json` | `name_ar` | صلاح الدين |
+| `database/data/only-in-this-shop/places/iq-regions.json` | `name_ar` | ديالى |
+| `database/data/only-in-this-shop/places/iq-regions.json` | `name_ar` | الأنبار |
+| `database/data/only-in-this-shop/places/iq-regions.json` | `name_ar` | بابل |
+| `database/data/only-in-this-shop/places/iq-regions.json` | `name_ar` | كربلاء |
+| `database/data/only-in-this-shop/places/iq-regions.json` | `name_ar` | القادسية |
+| `database/data/only-in-this-shop/places/iq-regions.json` | `name_ar` | المثنى |
+| `database/data/only-in-this-shop/places/iq-regions.json` | `name_ar` | ذي قار |
+| `database/data/only-in-this-shop/places/iq-regions.json` | `name_ar` | ميسان |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | أتارب |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | تل الضمان |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | حريتان |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | دارة عزة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الزربة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الحاضر |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | تادف |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | دير حافر |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الراعي |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | كويرس شرقي |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | رسم حرمل الامام |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عريمة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عفرين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | بلبل |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | جنديرس |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | راجو |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | شران |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | شيخ الحديد |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | معبطلي |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | اعزاز |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | اخترين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | تل رفعت |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | مارع |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | صوران |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | منبج |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | أبو قلقل |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الخفسة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | مسكنة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عين العرب |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | شيوخ تحتاني |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | صرين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | السفيرة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | خناصر |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الحاجب |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | جرابلس |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | غندورة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الكسوة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | ببيلا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | جرمانا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | المليحة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | كفر بطنا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عربين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | قدسيا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | دوما |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | حرستا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | السبع بيار |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الضمير |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | النشابية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الغزلانية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | حران العواميد |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | القطيفة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | جيرود |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | معلولا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الرحيبة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | صيدنايا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | رنكوس |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | يبرود |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عسال الورد |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | النبك |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | دير عطية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الزبداني |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الديماس |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عين الفيجة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | مضايا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | سرغايا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | قطنا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | بيت جن |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | سعسع |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | داريا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | صحنايا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الحجر الأسود |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | حمص |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | تلدو |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | خربة تين نور |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عين النسر |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الفرقلس |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الرقاما |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | القريتين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | مهين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | حسياء |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | صدد |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | شين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | تلكلخ |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | حديدة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الناصرة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الحواش |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الرستن |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | تلبيسة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | تدمر |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | السخنة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | المخرم |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | جب الجراح |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | حماة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | حربنفسه |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الحمراء |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | السقيلبية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | تلسلحب |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | شطحة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | قلعة المضيق |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | السلمية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | بري شرقي |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | السعن |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | صبورة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عقيربات |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | مصياف |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | جب رملة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عوج |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عين حلاقيم |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | وادي العيون |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | محردة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | كفرزيتا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | كرناز |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | اللاذقية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | البهلولية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | ربيعة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عين البيضا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | قسطل معاف |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | هنادي |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | جبلة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عين الشرقية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | القطيلبية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عين شقاق |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | دالية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | بيت ياشوط |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الحفة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | صلنفة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عين التينة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | كنسبا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | مزيرعة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | القرداحة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | حرف المسيترة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الفاخورة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | جوبة برغال |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | إدلب |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | أبو الظهور |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | سراقب |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | تفتناز |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | معرة تمصرين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | سرمين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | معرة النعمان |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | خان شيخون |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | سنجار |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | كفر نبل |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | التمانعة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | حيش |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | حارم |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | دانا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | سلقين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | كفر تخاريم |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | قورقينا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | أرمناز |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | جسر الشغور |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | بداما |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | دركوش |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الجانودية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | أريحا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | محمبل |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الحسكة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | تل تمر |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | شدادة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | مركدة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | بئر الحلو الوردية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | العريشة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الهول |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | القامشلي |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | تل حميس |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عامودا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | قحطانية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | المالكية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | جوادية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | يعربية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | رأس العين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | درباسية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | دير الزور |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | كسرة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | بصيرة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | موحسن |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | التبني |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | خشام |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | البوكمال |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | هجين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الجلاء |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | سوسة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الميادين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | ذيبان |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عشارة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | طرطوس |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | أرواد |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الحميدية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | خربة المعزة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | سودا خوابي |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | كريمة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | صفصافة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | بانياس |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الروضة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | تالين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | صافيتا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | مشتى الحلو |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | البارقية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | السيسنية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | رأس الخشوفة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | دريكيش |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | جنينة رسلان |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | حمين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | دوير رسلان |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الشيخ بدر |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | برمانة المشايخ |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | قمصية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | العنازة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | القدموس |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | حمام واصل |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الطواحين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الرقة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | السبخة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الكرامة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | معدان |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | تل أبيض |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | عين عيسى |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الثورة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | المنصورة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الجرنية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | درعا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | بصرى الشام |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | خربة غزالة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الشجرة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | داعل |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | مزيريب |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الجيزة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | المسيفرة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الصنمين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | المسمية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | غباغب |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | ازرع |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الحراك |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الشيخ مسكين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | تسيل |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | السويداء |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | المزرعة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | المشنف |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | صلخد |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | القريا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الغارية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | ذيبين |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | ملح |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | شهبا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | شقا |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | العريقة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | القنيطرة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | خان أرنبة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | الخشنية |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | مسعدة |
+| `database/data/only-in-this-shop/places/sy-cities.json` | `ar` | البطيحة |
+| `database/data/only-in-this-shop/places/sy-regions.json` | `name_ar` | ريف دمشق |
+| `database/data/only-in-this-shop/places/sy-regions.json` | `name_ar` | حمص |
+| `database/data/only-in-this-shop/places/sy-regions.json` | `name_ar` | حماة |
+| `database/data/only-in-this-shop/places/sy-regions.json` | `name_ar` | اللاذقية |
+| `database/data/only-in-this-shop/places/sy-regions.json` | `name_ar` | إدلب |
+| `database/data/only-in-this-shop/places/sy-regions.json` | `name_ar` | الحسكة |
+| `database/data/only-in-this-shop/places/sy-regions.json` | `name_ar` | دير الزور |
+| `database/data/only-in-this-shop/places/sy-regions.json` | `name_ar` | طرطوس |
+| `database/data/only-in-this-shop/places/sy-regions.json` | `name_ar` | الرقة |
+| `database/data/only-in-this-shop/places/sy-regions.json` | `name_ar` | درعا |
+| `database/data/only-in-this-shop/places/sy-regions.json` | `name_ar` | السويداء |
+| `database/data/only-in-this-shop/places/sy-regions.json` | `name_ar` | القنيطرة |
+| `database/seeders/TestWorld/MarketProfile.php` | `EG' => ['name` | Egypt', 'arabic' => 'مصر', 'currency' => 'EGP', 'decimals' => 2, 'price' => 13.0, 'coin' => 500, 'dial' => '20', 'mobile' => ['10', '11', '12', '15'], 'digits' => 10, 'postal' => 7, 'tax' => 14, 'timezone' => 'Africa/Cairo |
+| `database/seeders/TestWorld/MarketProfile.php` | `SY' => ['name` | Syria', 'arabic' => 'سوريا', 'currency' => 'SYP', 'decimals' => 2, 'price' => 3000.0, 'coin' => 50000, 'dial' => '963', 'mobile' => ['93', '94', '99'], 'digits' => 9, 'postal' => 0, 'tax' => 0, 'timezone' => 'Asia/Damascus |
+| `resources/data/odoo/tax-proposals.json` | `rule` | No VAT is in force; the indirect tax is the consumption spending fee (رسم الإنفاق الاستهلاكي) on goods and services listed in Tables 1-4 of Legislative Decree 11/2015, amended by Law 15/2024. |
+| `resources/data/odoo/tax-proposals.json` | `url` | https://www.syria.tv/ (article \"المالية السورية تصدر تعليمات محدثة لمرسوم الإنفاق الاستهلاكي\") |
+| `resources/data/odoo/tax-proposals.json` | `url` | https://tax.mof.gov.iq/ (page \"تعليمات رقم 2 لسنة 2008\") |
+| `resources/data/odoo/tax-proposals.json` | `rule` | In the words of the search, not surely of the page: وجدير بالذكر أن الأحكام المعدلة المتعلقة بتطبيق أحكام الفقرة الثالثة من المادة السابعة والأربعين من اللائحة ستدخل حيز النفاذ بدءًا من الأول من يناير 2026 |
+| `resources/data/odoo/tax-proposals.json` | `article` | اللائحة م. 47(3) |
+| `resources/data/odoo/tax-proposals.json` | `rule` | In the words of the search, not surely of the page: ووفق تلك المعايير والأحكام فلن يُعتبر السوق الإلكتروني أنه يتصرف بصفة المورد المفترض في حال استيفاء كل الشروط التالية مجتمعة |
+| `resources/data/odoo/tax-proposals.json` | `rule` | In the words of the search, not surely of the page: إذا لم يكن السوق الإلكتروني هو الذي يضع الشروط والأحكام المتعلقة بتوريد الخدمات الموردة من خلاله ولا يقوم بتحديد مقابل توريد تلك الخدمات |
+| `resources/data/odoo/tax-proposals.json` | `rule` | In the words of the search, not surely of the page: صدر المرسوم التشريعي رقم 11 لعام 2015 الذي خفض رسم الانفاق الاستهلاكي الى ٥٪ |
+| `resources/data/odoo/tax-proposals.json` | `rule` | العمل بالمرسوم سيستمر حتى نهاية العام الحالي فقط، على أن تطبق بعد ذلك ضريبة المبيعات |
+| `resources/data/odoo/tax-proposals.json` | `rule` | In the words of the search, not surely of the page: تم إلغاء رسم الإنفاق الاستهلاكي المعمول به منذ أكثر من 35 عاماً واستبداله بضريبة المبيعات |
+| `resources/data/odoo/tax-proposals.json` | `rule` | In the words of the search, not surely of the page: الخدمة المستوردة تخضع للضريبة بالسعر العام 14% |
+| `resources/data/odoo/tax-proposals.json` | `rule` | In the words of the search, not surely of the page: وافق مجلس النواب على تعديلات تُخضع الأجهزة الطبية والأجهزة المستخدمة في الأغراض الطبية لضريبة القيمة المضافة بفئة 5% بدلاً من السعر العام |
+| `resources/data/odoo/tax-proposals.json` | `rule` | قيمة البضاعة المستوردة بالعملة الاجنبية × سعر الصرف × 15 % = ضريبة المبيعات |
+| `resources/data/odoo/tax-proposals.json` | `source_title` | \"الزكاة والدخل\": ضريبة القيمة المضافة بنسبة 15% تدخل حيّز التنفيذ |
+| `resources/data/odoo/tax-proposals.json` | `source_words` | In the words of the search, not surely of the page: وذلك بعد الإعلان عن الأمر الملكي رقم أ/638 بتعديل المادة (الثانية) من نظام ضريبة القيمة المضافة، والمتضمن رفع نسبة الضريبة من 5% إلى 15% في الحادي عشر من شهر مايو الماضي |
+| `resources/data/odoo/tax-proposals.json` | `source_title` | قرار مجلس الوزراء رقم 56 لسنة 2017 في شأن الأدوية والمعدات الطبية الخاضعة للضريبة بنسبة الصفر |
+| `resources/data/odoo/tax-proposals.json` | `source_title` | الجهاز الوطني للإيرادات - الأسئلة الشائعة للقيمة المضافة |
+| `resources/data/odoo/tax-proposals.json` | `source_title` | الجهاز الوطني للإيرادات - سياسات ومعاملات القيمة المضافة |
+| `resources/data/odoo/tax-proposals.json` | `source_words` | In the words of the search, not surely of the page: تُدرج الهيئة تصدير السلع والخدمات ضمن التوريدات الخاضعة للنسبة الصفرية |
+| `resources/data/odoo/tax-proposals.json` | `source_words` | In the words of the search, not surely of the page: يُطبَّق الصفر في المئة على التوريد المحلي والاستيراد للأدوية والأجهزة والمنتجات الطبية المدرجة في القوائم التي ينشرها الجهاز |
+| `resources/data/odoo/tax-proposals.json` | `source_title` | investors-guide (دليل المستثمر، الهيئة العامة للضرائب) |
+| `resources/data/odoo/tax-proposals.json` | `source_words` | لا تُطبق ضريبة القيمة المضافة (VAT) في دولة قطر. |
+| `resources/data/odoo/tax-proposals.json` | `source_title` | الكمارك تعلن المباشرة بتطبيق قرار توحيد التعرفة الكمركية بنسبة 5% » وكالة الانباء العراقية (واع) |
+| `resources/views/admin-views/analytics/sections/_breakdown.blade.php` | (no key) | <span class="is-gone" data-k-tip="{{ translate('this_record_has_been_deleted_since') }}">#{{ $row['key'] }}{{ session('direction') === 'rtl' ? '،' : ',' }} {{ translate('deleted') }}</span> |
+| `resources/views/admin-views/analytics/sections/journeys.blade.php` | (no key) | [translate('first_touch'), collect([WordsOfTheVisits::of(dimension: 'source', key: (string) $visitor->first_source), WordsOfTheVisits::of(dimension: 'medium', key: (string) $visitor->first_medium)])->unique()->implode(session('direction') === 'rtl' ? '، ' : ', ')], |
+| `resources/views/admin-views/customer/partials/_coins.blade.php` | (no key) | <li style="--k-i: {{ $place }}" @if ($column) tabindex="0" data-k-tip="{{ $time->wholeNameOf($place) }}" data-k-tip-note="{{ translate('came_in') }} {{ $column['says']['came'] }}{{ session('direction') === 'rtl' ? '،' : ',' }} {{ translate('went_out') }} {{ $column['says']['went'] }}" @endif> |
+| `resources/views/admin-views/customer/partials/_strings.blade.php` | (no key) | <span style="--k-at: {{ $bead['at'] }}; --k-hangs: {{ $bead['hangs'] }}; --k-b: {{ $loop->index }}" data-k-tip="{{ $bead['name'] }}" data-k-tip-note="{{ translate('points_given') }} {{ $bead['says']['given'] }}{{ session('direction') === 'rtl' ? '،' : ',' }} {{ translate('points_used') }} {{ $bead['says']['used'] }}"> |
+| `resources/views/admin-views/fulfillment/partials/_own-parcel.blade.php` | (no key) | <p class="k-note">{{ translate('write_the_hours_of_the_place_to_ask_for_the_courier') }} @if ($hoursMissing){{ translate('what_is_not_written_there') }}: {{ collect($hoursMissing)->map(static fn (string $hour): string => translate('place_' . $hour))->implode('، ') }}.@endif |
+| `resources/views/admin-views/fulfillment/places/_matching.blade.php` | (no key) | @if ($about['names'] !== [])<p>{{ translate('places_other_names') }}: {{ implode('، ', $about['names']) }}</p>@endif |
+| `resources/views/admin-views/fulfillment/who-ships/needs.blade.php` | (no key) | @if ($termsLeft !== [])<li><b>{{ translate('words_of_the_agreement') }}</b> <span>{{ collect($termsLeft)->map(static fn (string $term): string => translate('aramex_term_' . $term))->implode('، ') }}</span></li>@endif |
+| `resources/views/admin-views/fulfillment/who-ships/needs.blade.php` | (no key) | @foreach ($unfinished as $place)<li><b><bdi>{{ ($place['name'] ?? '') ?: $place['code'] }}</bdi></b> <span>{{ collect($place['lacks'])->map(static fn (string $word): string => translate('place_' . $word))->implode('، ') }}</span></li>@endforeach |
+| `resources/views/admin-views/fulfillment/who-ships/needs.blade.php` | (no key) | <p><bdi>{{ collect([$place['line1'] ?? null, $place['city'] ?? null, \App\Services\Fulfillment\Centre\NameOfACountry::of($place['country'] ?? null)])->filter()->implode('، ') }}</bdi></p> |
+| `resources/views/admin-views/geography/country.blade.php` | (no key) | @if ($level['known'])<p>{{ translate('of_all_known') }} <b class="k-num">{{ number_format($level['known']) }}</b> <small><a class="k-link" href="{{ $level['known_from']['url'] }}" target="_blank" rel="noopener noreferrer" dir="ltr">{{ $level['known_from']['name'] }}</a>{{ session('direction') === 'rtl' ? '،' : ',' }} <span class="k-num">{{ $level['known_from']['read_on'] }}</span></small></p>@else<p class="k-note">{{ translate('nobody_says_how_many_there_are') }}</p>@endif |
+| `resources/views/admin-views/odoo/documents/_missing.blade.php` | (no key) | @forelse ($missing[$kind] as $field)<a href="#{{ str_replace('.', '_', $field) }}">{{ $wordOf($field) }}</a>@if (!$loop->last){{ session('direction') === 'rtl' ? '،' : ',' }} @endif @empty{{ translate('odoo_missing_nothing') }}@endforelse |
+| `resources/views/admin-views/odoo/expenses/show.blade.php` | (no key) | <p class="k-note">{{ translate('odoo_says') }}: <span class="k-num">{{ $money($expense->odoo_total) }}</span>{{ session('direction') === 'rtl' ? '،' : ',' }} {{ translate('open') }} <span class="k-num">{{ $money($expense->odoo_open_amount) }}</span></p> |
+| `resources/views/admin-views/odoo/expenses/show.blade.php` | (no key) | :when="mb_chr(0x2068) . ($names[$moment->admin_id] ?? ($moment->by_whom === 'odoo' ? 'Odoo' : translate('the_shop'))) . mb_chr(0x2069) . (session('direction') === 'rtl' ? '، ' : ', ') . dateForItsReaders($moment->created_at, 'j M Y, H:i')"> |
+| `resources/views/admin-views/odoo/stock-and-orders/sales.blade.php` | (no key) | <x-k.word tone="warning">{{ translate('still_to_be_decided') }}: {{ implode('، ', array_map(fn (string $name): string => translate($missingWords[$name]), $missing)) }}</x-k.word> |
+| `resources/views/admin-views/payments/plans/_logo.blade.php` | (no key) | @if ($mark)<p class="k-pay-quiet">{{ translate('pay_plan_where_the_file_is_from') }}: <bdi>{{ $mark->source }}</bdi>@if ($mark->terms){{ session('direction') === 'rtl' ? '،' : ',' }} {{ translate('pay_plan_terms') }}: <bdi>{{ $mark->terms }}</bdi>@endif</p>@endif |
+| `resources/views/admin-views/third-party/payment-method/partials/_connection-wire.blade.php` | (no key) | {{ translate($availability['reason_key']) }}{{ !$availability['ready'] && $availability['status'] === GatewayStatus::DisabledInAdmin ? (session('direction') === 'rtl' ? '،' : ',') : '' }} |
+
 ### Outside the translation files (264)
 
 The words of the six ready-made themes, their pages and sample sections, as they stand in the code. Each line holds the Arabic beside its English.
