@@ -9,6 +9,7 @@ use App\Models\OtoParcelUnit;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
 use App\Services\Fulfillment\Providers\Direct\DirectHolds;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedHolds;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -78,7 +79,7 @@ class OtoUnits
     /** What a carrier without this platform between holds of the order: a unit has one parcel, whichever way it travels. */
     public function heldElsewhere(int $orderId): Collection
     {
-        return DirectHolds::of($orderId);
+        return DirectHolds::of($orderId)->toBase()->concat(EntrustedHolds::of($orderId));
     }
 
     /** Every unit that is in a parcel, here or there. */

@@ -33,7 +33,7 @@ final class SecretRedactor
         'clientid', 'accesskeyid', 'keyid', 'projectcode', 'channelidentifier',
     ];
 
-    private const SECRET_EXACT = ['token', 'key', 'pass', 'pwd', 'jwt', 'username'];
+    private const SECRET_EXACT = ['token', 'key', 'pass', 'pwd', 'jwt', 'username', 'access', 'refresh'];
 
     private const PHONE_KEYS = ['phone', 'mobile', 'receiverphone', 'receiverphone2', 'senderphone', 'senderphone2', 'driverphone', 'customerphone'];
 

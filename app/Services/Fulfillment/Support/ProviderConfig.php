@@ -34,6 +34,15 @@ final class ProviderConfig
     ) {
     }
 
+    /** The same account and keys, as one of its services sees it: with that service's address, and what else is said of it. @param array<string, mixed> $settings */
+    public function seenWith(array $settings, ?string $baseUrl = null): self
+    {
+        return new self(
+            provider: $this->provider, enabled: $this->enabled, baseUrl: $baseUrl === null ? $this->baseUrl : rtrim($baseUrl, '/'), settings: array_replace($this->settings, $settings),
+            credentials: $this->credentials, accountId: $this->accountId, country: $this->country, countriesWithTheirOwnAccount: $this->countriesWithTheirOwnAccount,
+        );
+    }
+
     /** The account this configuration is of, to hand to whatever has to go on working under the same one. */
     public function account(): ProviderAccount
     {
