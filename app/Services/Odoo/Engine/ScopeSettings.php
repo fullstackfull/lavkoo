@@ -34,7 +34,9 @@ class ScopeSettings
                     'account_id' => $accountId, 'database_id' => $connection->database_id, 'company_id' => $company['id'], 'company_name' => mb_substr($company['name'], 0, 190),
                     'legal_entity_id' => $legalEntityId, 'storefront_country' => $country, 'channel' => $channel, 'is_open' => false,
                 ]);
-                $this->trail->write('scope_added', $company['name'], after: $row->only(['company_id', 'legal_entity_id', 'storefront_country', 'channel']), adminId: $adminId, scopeId: $row->id);
+                $this->trail->write('scope_added', $company['name'], after: [
+                    'company_id' => $row->company_id, 'legal_entity_id' => $legalEntityId, 'storefront_country' => $country, 'channel' => $channel,
+                ], adminId: $adminId, scopeId: $row->id);
 
                 return $row;
             });
