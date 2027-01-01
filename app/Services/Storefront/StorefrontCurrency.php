@@ -504,6 +504,18 @@ final class StorefrontCurrency
         return $this->definedDecimalsOf($currencyCode) ?? $this->decimalsTheOperatorTyped();
     }
 
+    /**
+     * How many of its decimals ONE amount shows: none for a whole amount of a currency whose coins nobody uses (`gcc.storefronts.currency.written_whole`), else
+     * every one it is written with. A shop that writes its money as it is typed keeps the number it typed.
+     */
+    public function decimalsShownOf(string|int|float|null $amount, int $decimals, ?string $currencyCode): int
+    {
+        $code = strtoupper(trim((string) $currencyCode));
+        $isWrittenWhole = in_array($code, (array) config('gcc.storefronts.currency.written_whole'), true) && !$this->isWrittenAsTyped($code);
+
+        return $isWrittenWhole && fmod(round((float) $amount, $decimals), 1.0) === 0.0 ? 0 : $decimals;
+    }
+
     private function definedDecimalsOf(?string $currencyCode): ?int
     {
         $code = strtoupper(trim((string) $currencyCode));

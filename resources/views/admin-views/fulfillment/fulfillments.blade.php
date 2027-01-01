@@ -89,7 +89,7 @@
                         <div class="k-parcels__what">
                             <p>{{ translate('items') }}: <b class="k-num">{{ $fulfillment->items->sum('quantity') }}</b></p>
                             @if ($fulfillment->payment_mode === \App\Enums\Fulfillment\PaymentMode::CashOnDelivery)
-                                <p>{{ translate('cash_to_collect') }}: <b class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->cod_amount, decimals: $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</b></p>
+                                <p>{{ translate('cash_to_collect') }}: <b class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->cod_amount, decimals: $fulfillment->money_decimals, currencyCode: $fulfillment->currency), currencyCode: $fulfillment->currency) }}</b></p>
                             @else
                                 <p>{{ translate('payment_mode_' . $fulfillment->payment_mode->value) }}</p>
                             @endif

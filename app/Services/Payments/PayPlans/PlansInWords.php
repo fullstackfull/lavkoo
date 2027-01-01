@@ -155,7 +155,7 @@ final readonly class PlansInWords
         $places = $this->currencies->decimalsOf($currency);
         $value = BigDecimal::of($amount)->strippedOfTrailingZeros();
         $value = (string) $value->toScale(max($places, $value->getScale()));
-        $figure = amountInFigures(amount: $value, decimals: $places);
+        $figure = amountInFigures(amount: $value, decimals: $places, currencyCode: $currency);
         if (!$withTheSign) {
             return ['value' => $value, 'text' => besideItsCode(written: $figure, currencyCode: $currency)];
         }
