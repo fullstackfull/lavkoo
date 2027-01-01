@@ -3,10 +3,11 @@
 namespace App\Services\Fulfillment;
 
 use App\Services\DeliverySyria\ParcelDispatch;
+use App\Services\Fulfillment\OwnGoods\ShipmentsOfTheDecisions;
+use App\Services\Fulfillment\Support\PiiRedactor;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
-use App\Services\Fulfillment\Support\PiiRedactor;
 
 /**
  * The three places existing code tells the fulfillment pipeline "something changed".
@@ -20,6 +21,7 @@ class FulfillmentHooks
     public function __construct(
         private readonly FulfillmentQueue $queue,
         private readonly ParcelDispatch $parcels,
+        private readonly ShipmentsOfTheDecisions $decisions,
     ) {
     }
 
@@ -28,7 +30,7 @@ class FulfillmentHooks
     {
         $this->safely(function () use ($orderIds): void {
             $withProviderItems = DB::table('provider_fulfillment_items')->whereIn('order_id', $orderIds)->distinct()->pluck('order_id');
-            foreach ($withProviderItems as $orderId) {
+            foreach ($withProviderItems->merge($this->decidedHere($orderIds))->unique() as $orderId) {
                 $this->queue->dispatchRoute((int) $orderId);
             }
         });
@@ -47,7 +49,7 @@ class FulfillmentHooks
         }
 
         $this->safely(function () use ($orderId, $changes): void {
-            $hasProviderWork = DB::table('provider_fulfillment_items')->where('order_id', $orderId)->exists();
+            $hasProviderWork = DB::table('provider_fulfillment_items')->where('order_id', $orderId)->exists() || $this->decidedHere([(int) $orderId]) !== [];
             if (!$hasProviderWork) {
                 return;
             }
@@ -65,6 +67,12 @@ class FulfillmentHooks
         if (($changes['payment_status'] ?? null) === 'paid') {
             $this->parcels->paymentWritten(orderId: $orderId);
         }
+    }
+
+    /** @param list<int|string> $orderIds @return list<int> those with a parcel that was decided and has no shipment yet */
+    private function decidedHere(array $orderIds): array
+    {
+        return $this->decisions->isAsked() ? $this->decisions->waitingIn(array_map(intval(...), $orderIds))->distinct()->pluck('order_id')->all() : [];
     }
 
     private function safely(callable $work): void

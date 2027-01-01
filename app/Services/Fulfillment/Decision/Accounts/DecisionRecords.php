@@ -4,6 +4,8 @@ namespace App\Services\Fulfillment\Decision\Accounts;
 
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Services\Settings\TablesOfTheShop;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Whether this shop ever wrote anything here. A shop that never did is known by its settings, which are in hand already: its database is asked nothing, its
@@ -19,7 +21,12 @@ final readonly class DecisionRecords
 
     public static function began(): bool
     {
-        return (int) getWebConfig(name: self::BEGAN) === 1;
+        try {
+            return (int) getWebConfig(name: self::BEGAN) === 1;
+        } catch (QueryException $failure) {
+            // A shop that is not installed yet wrote nothing. Any other failure is no answer, and never a "no".
+            return Schema::hasTable('business_settings') ? throw $failure : false;
+        }
     }
 
     public function areReady(): bool
