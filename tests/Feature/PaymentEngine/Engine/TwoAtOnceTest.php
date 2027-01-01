@@ -6,6 +6,7 @@ use App\Enums\Payments\AttemptRaised;
 use App\Enums\Payments\PaymentState;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentAttemptRefund;
+use App\Models\PaymentRequest;
 use App\Models\PaymentSettingsVersion;
 use App\Services\Payments\Engine\Attempts\AsksTheProvider;
 use App\Services\Payments\Engine\Data\Attempt;
@@ -80,6 +81,23 @@ final class TwoAtOnceTest extends PaymentEngineTestCase
         self::assertSame(2, PaymentAttempt::query()->where('raised', AttemptRaised::COLLECTED_TWICE)->count(), 'And both are shown.');
     }
 
+    public function test_one_number_of_two_merchants_paid_at_the_same_moment_is_kept_under_two(): void
+    {
+        $this->fake->provider->numbersPerMerchant = true;
+        $this->aShopThatCollects('KW', 'KWD', 'M-2');
+
+        foreach (range(1, 6) as $moment) {
+            $both = [$this->aSentOne(), $this->aSentOne(market: 'KW', currency: 'KWD')];
+            self::assertSame($both[0]->provider_reference, $both[1]->provider_reference);
+
+            $reports = $this->atOnce('paid', array_map(static fn (PaymentAttempt $one): array => ['attempt' => $one->id, 'numbered_per_merchant' => true], $both));
+
+            self::assertSame(2, $this->sum('carried_out', $reports));
+            $kept = PaymentRequest::query()->whereIn('id', array_column($both, 'payment_request_id'))->where('is_paid', 1)->pluck('transaction_id');
+            self::assertCount(2, $kept->unique(), "An order is found by this number, and both have {$kept->first()}.");
+        }
+    }
+
     public function test_refunds_asked_at_once_never_come_to_more_than_was_paid(): void
     {
         $paid = $this->aPaidOne();
@@ -104,9 +122,9 @@ final class TwoAtOnceTest extends PaymentEngineTestCase
         self::assertSame(1, PaymentSettingsVersion::query()->where('state', PaymentSettingsVersion::PUBLISHED)->count());
     }
 
-    private function aSentOne(?int $order = null): PaymentAttempt
+    private function aSentOne(?int $order = null, string $market = 'AE', string $currency = 'AED'): PaymentAttempt
     {
-        $attempt = $this->anAttempt(order: $order);
+        $attempt = $this->anAttempt(market: $market, currency: $currency, order: $order);
         app(AsksTheProvider::class)->start(attemptId: $attempt->id, returnTo: 'https://shop.test/back', notifyAt: '');
 
         return $this->rowOf($attempt);

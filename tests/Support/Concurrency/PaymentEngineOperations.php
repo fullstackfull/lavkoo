@@ -44,13 +44,15 @@ final class PaymentEngineOperations
         return ['started' => $connector->provider->timesCalled('start')];
     }
 
-    /** The provider says the money of this attempt came. @param array{config: array<string, mixed>, attempt: string} $args @return array{carried_out: int} */
+    /** The provider says the money of this attempt came. @param array{config: array<string, mixed>, attempt: string, numbered_per_merchant?: bool} $args @return array{carried_out: int} */
     public static function hearThatItWasPaid(array $args): array
     {
         $connector = self::connector(args: $args);
         class_exists(CountsWhatWasPaidFor::class);
         $attempt = PaymentAttempt::query()->findOrFail($args['attempt']);
-        $connector->provider->payments[$attempt->provider_reference] = [
+        $connector->provider->numbersPerMerchant = $args['numbered_per_merchant'] ?? false;
+        $number = $connector->provider->numbersPerMerchant ? $attempt->external_merchant . '|' . $attempt->provider_reference : $attempt->provider_reference;
+        $connector->provider->payments[$number] = [
             'number' => $attempt->provider_reference, 'our_reference' => $attempt->id, 'merchant' => $attempt->external_merchant, 'environment' => $attempt->environment,
             'units' => $attempt->units, 'currency' => $attempt->currency, 'state' => PaymentState::COLLECTED,
         ];

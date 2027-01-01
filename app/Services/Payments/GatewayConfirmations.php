@@ -93,6 +93,16 @@ class GatewayConfirmations
     }
 
     /**
+     * Has another merchant given this number as well? Asked under a lock and after `hold()`, so of two that are settled at the same moment the later one is told
+     * of the earlier.
+     */
+    public function isHeldByAnotherMerchantToo(string $gateway, string $reference, string $paymentId): bool
+    {
+        return Schema::hasTable(self::TABLE)
+            && DB::table(self::TABLE)->where(['gateway' => $gateway, 'reference' => $reference])->lockForUpdate()->pluck('payment_request_id')->contains(static fn (mixed $one): bool => (string) $one !== $paymentId);
+    }
+
+    /**
      * Does a row the unique key lets pass stand against it: one that names no merchant, or, for a confirmation that names none, any at all?
      *
      * @param array{gateway: string, reference: string} $key

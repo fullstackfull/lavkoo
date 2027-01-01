@@ -16,9 +16,11 @@ final class NumberOfASettledPayment
 {
     private const LONGEST = 100;
 
-    public static function for(string $reference, string $paymentId): string
+    /** @param bool $isShared whether another merchant of the gateway is known to have given the same number */
+    public static function for(string $reference, string $paymentId, bool $isShared = false): string
     {
-        $isTaken = PaymentRequest::query()->where('transaction_id', $reference)->where('is_paid', 1)->whereKeyNot($paymentId)->exists()
+        $isTaken = $isShared
+            || PaymentRequest::query()->where('transaction_id', $reference)->where('is_paid', 1)->whereKeyNot($paymentId)->exists()
             || DB::table('orders')->where('transaction_ref', $reference)->exists();
 
         return $isTaken ? self::marked(reference: $reference, paymentId: $paymentId) : $reference;
