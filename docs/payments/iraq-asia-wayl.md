@@ -74,7 +74,7 @@ The check in the panel makes nothing. AsiaPay: a token is asked for, which prove
 
 ## What the contracts must answer
 
-**AsiaPay** (b2bchannel@asiapay.iq)
+**AsiaPay** (its contacts stand on the page for integration)
 1. The address for real payments.
 2. Every word of `order_status`, `trade_status` and `refund_status`, and the error codes.
 3. How a notification is signed and with which key, what it is answered with, and how often it is repeated. What "integration credentials" are beside the private key.
