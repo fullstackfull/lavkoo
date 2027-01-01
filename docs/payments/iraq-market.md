@@ -9,8 +9,9 @@ Next: the answers of the owner at the end. First step after that: turn the switc
 Branch `claude/market-iraq`, draft request 372 against `claude/payments-base`.
 
 - **Done:** the draft with its places, the repair of the address form, the tests, the pictures, this page and the guide.
-- **Not done:** the suites `tests/Unit/{Architecture,Ci,Localization,Payments}` and `tests/Feature/Payments` have failures here (15, 13, 8, 3 and 11). None was seen to name a file of this part, but whether the base fails in the same places is not written down yet.
-- **Next step:** run those five on `claude/payments-base` and compare the names of the failing tests; then join the three branches of the gateways and run `tests/Feature/PaymentEngine/Iraq` again with the real code of the six.
+- **Tests:** `tests/Feature/PaymentEngine` (1,272), `tests/Feature/Payment`, `tests/Feature/Address` (1,459) and `tests/Unit/Address` pass. `tests/Unit/{Architecture,Localization,Payments}` fail in exactly the tests that fail on `claude/payments-base` (15, 8 and 3). `tests/Unit/Ci` had two failures more than the base, both in the migration register; its script wrote it again and they pass. `tests/Feature/Payments` has 11 failures here and 11 on the base.
+- **Not done:** `tests/Feature/Storefront` was stopped before its end, so it has no result.
+- **Next step:** join the three branches of the gateways and run `tests/Feature/PaymentEngine/Iraq` again with the real code of the six; run `tests/Feature/Storefront`.
 - **Arabic for the reader:** `arabic-review-guard` counts 306 new lines (names of places, notes of the draft, test data). They belong in `docs/gcc/ARABIC_TEXT_FOR_REVIEW.md`, which `docs/gcc/tools/list_arabic_strings.py` writes; that is done once on the joined branch.
 
 It uses what Egypt and Syria use: [markets.md](markets.md) describes the files, the command, the page and the switches. The six ways to pay are in [iraq.md](iraq.md). How to open and stop it, for the owner: [iraq-market-guide-ar.md](iraq-market-guide-ar.md).
