@@ -45,7 +45,7 @@ class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
         $this->assertSame([], array_values(array_diff($this->everyNameInAList(), $keys)), 'these gateways have no description: add one to GatewaysThatStood');
         $this->assertSame(
             [],
-            array_values(array_diff($keys, $this->everyNameInAList(), ['cash_on_delivery', 'offline_payment', 'pay_by_wallet'])),
+            array_values(array_diff($keys, $this->everyNameInAList(), ['cash_on_delivery', 'offline_payment', 'wallet'])),
             'and these are described and stand in no list',
         );
     }

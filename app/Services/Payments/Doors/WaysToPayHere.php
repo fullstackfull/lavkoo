@@ -136,7 +136,7 @@ final class WaysToPayHere
      */
     private function thatWereSetUp(array $gateways, string $market): array
     {
-        $ranBefore = array_intersect($gateways, array_keys(PaymentGatewayCatalog::startRoutes()));
+        $ranBefore = array_diff(array_intersect($gateways, array_keys(PaymentGatewayCatalog::startRoutes())), PaymentGatewayCatalog::ONLY_THROUGH_THE_ENGINE);
         if (count($ranBefore) === count($gateways)) {
             return $gateways;
         }

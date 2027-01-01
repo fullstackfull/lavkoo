@@ -88,9 +88,9 @@ Shops are written together where their rows are the same. The first group is the
 | `ziina, connector` | connected | yes | yes |  | yes |  |  | yes | yes | yes | yes | yes | the engine |
 | `cash_on_delivery` | manual |  |  |  |  |  |  |  |  |  |  |  |  |
 | `offline_payment` | manual |  |  |  |  |  |  |  |  |  |  |  |  |
-| `pay_by_wallet` | internal |  |  |  |  |  |  |  |  |  |  |  |  |
+| `wallet` | internal |  |  |  |  |  |  |  |  |  |  |  |  |
 
-**web_pharmacy_98, web_iraqcosmatic_98, cartsyria_web_98, adaralarous_web_98, juilab_web_98, kwit_web_98**
+**iraq, syria, cartsyria, daralarous, kwit, juvilab**
 
 | Gateway | Standing | starts | asked | found by our reference | writes to us | captures | cancels | gives back | a part of it | refund asked | connection tested | accounts of companies | Named in |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -138,7 +138,7 @@ Shops are written together where their rows are the same. The first group is the
 | `cinetpay` | name_only |  |  |  |  |  |  |  |  |  |  |  | currencies written down |
 | `cash_on_delivery` | manual |  |  |  |  |  |  |  |  |  |  |  |  |
 | `offline_payment` | manual |  |  |  |  |  |  |  |  |  |  |  |  |
-| `pay_by_wallet` | internal |  |  |  |  |  |  |  |  |  |  |  |  |
+| `wallet` | internal |  |  |  |  |  |  |  |  |  |  |  |  |
 
 <!-- end of the table -->
 

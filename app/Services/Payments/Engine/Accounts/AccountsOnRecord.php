@@ -8,23 +8,17 @@ use App\Services\Payments\Engine\Data\AccountInUse;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\EngineTables;
 use App\Services\Payments\GatewayAccountRegistry;
-use App\Services\Payments\Local\OpensTheAccountOfAnAttempt;
 use Illuminate\Container\Attributes\Singleton;
 
 /** Opens the accounts of `payment_gateway_accounts` one at a time. One that lacks a key its gateway needs is not opened at all. */
 #[Singleton]
-final class AccountsOnRecord implements OpensAccounts, OpensTheAccountOfAnAttempt
+final class AccountsOnRecord implements OpensAccounts
 {
     public function __construct(
         private readonly MerchantAccounts $accounts,
         private readonly GatewayAccountRegistry $registry,
         private readonly EngineTables $tables,
     ) {
-    }
-
-    public function of(Attempt $attempt): ?AccountInUse
-    {
-        return $this->ofAttempt(attempt: $attempt);
     }
 
     public function ofAttempt(Attempt $attempt): ?AccountInUse

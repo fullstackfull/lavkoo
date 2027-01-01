@@ -17,7 +17,6 @@ use App\Services\Payments\Engine\Contracts\TriesSettings;
 use App\Services\Payments\Engine\Routing\PaymentRouter;
 use App\Services\Payments\Engine\Routing\TheShopsOwnWays;
 use App\Services\Payments\Engine\StartsAPayment;
-use App\Services\Payments\Local\OpensTheAccountOfAnAttempt;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -40,7 +39,6 @@ class EngineServiceProvider extends ServiceProvider
         $this->app->alias(AttemptRegister::class, FindsAttempts::class);
         $this->app->bind(GivesBack::class, RefundsOfAnAttempt::class);
         $this->app->bind(OpensAccounts::class, AccountsOnRecord::class);
-        $this->app->bind(OpensTheAccountOfAnAttempt::class, AccountsOnRecord::class);
     }
 
     public function boot(): void

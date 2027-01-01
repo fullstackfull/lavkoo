@@ -23,6 +23,7 @@ final readonly class ProviderAnswer
         public ?string $said = null,
         public array $keep = [],
         public ?string $environment = null,
+        public ?ShownToPay $shown = null,
     ) {
     }
 
