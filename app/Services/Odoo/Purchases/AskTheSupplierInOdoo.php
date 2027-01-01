@@ -159,9 +159,9 @@ class AskTheSupplierInOdoo implements TellsOdoo
                 continue;
             }
             $cost = $line->unit_cost ?? throw new OdooStoppedHere('supplier_cost_unknown');
-            $values = ['product_id' => $this->places->product($scope, $line->product_id), 'product_qty' => (string) $units, 'price_unit' => (string) Money::of($cost)];
-            $soldAs = $this->links->remoteOf($scope, $this->saleRef($order, (string) $line->line_id), 'sale.order.line');
-            $lines[] = [0, 0, $values + ($soldAs === null ? [] : ['sale_line_id' => $soldAs->id])];
+            // Without the line of the sale the goods would go out for nobody's order, and the one that the rule of Odoo made for it could not be found.
+            $soldAs = $this->links->remoteOf($scope, $this->saleRef($order, (string) $line->line_id), 'sale.order.line') ?? throw new OdooStoppedHere('sale_line_not_there_yet');
+            $lines[] = [0, 0, ['product_id' => $this->places->product($scope, $line->product_id), 'product_qty' => (string) $units, 'price_unit' => (string) Money::of($cost), 'sale_line_id' => $soldAs->id]];
             $total = $total->plus($units->times($cost));
         }
 

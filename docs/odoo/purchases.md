@@ -54,6 +54,7 @@ Every switch is off in every shop. Not switched on in production.
 14. The day of the tax of a bill is the date the supplier wrote on it, and its country that of the company that buys. `to` and the class of the goods are said only when every part of the line says the same; the country a supplier sells from is kept nowhere, so a rule that asks for it holds the bill.
 15. A credit note is taxed as the line it takes back was. One that takes back parts of several lines waits.
 16. A tax that Odoo expects inside the price holds the bill: the price of a supplier is written without it.
+17. A request goes to Odoo only once the sale and every one of its lines are tied there. Without the line, the order that Odoo's own rule made could not be found, and a second one would be asked for.
 
 ## Questions for the owner
 
@@ -74,7 +75,6 @@ Every switch is off in every shop. Not switched on in production.
 
 The guards are red and were not touched. Lines of the engine are in [engine.md](engine.md).
 
-- `SHARED_NAMES.md`: `direct_order` (`direct_orders.id`, `purchase.order`) and `supplier_money` (`supplier_money.id`).
 - `docs/gcc/table-ownership.json`, `tables`: `supply_agreements`, `supplier_bills`, `supplier_money`, `direct_supply_closed_books`: `legal_entity` by `legal_entity_id`. `direct_orders`: `legal_entity` by `legal_entity_id`, and `storefront` by `storefront_country`. `supply_sources`, `direct_order_lines`, `direct_deliveries`, `direct_collections`, `supplier_claims`: `derived` from the request or the sale. `supplier_bill_shares`, `supplier_money_uses`: `derived` from the bill.
 - `ACompanyIsWrittenFromItsCountryTest`, SOURCES: `DirectOrders` (`$whose['company']`, the company of the sale), `SupplyAgreements`, `SupplierBills`, `SupplierAccounts`, `ClosedBooks` (chosen by a person, or that of the corrected bill or the request), `ShopNews` (`$company`, of the row). READS_ONLY: the models `DirectOrder`, `SupplierBill`, `SupplierMoney`, `SupplyAgreement`, `DirectSupplyClosedBook`; `DirectBillPosting`, `WhoseSale`, `SupplierBillsToMatch`, `BillsInOdoo`, `WriteTheBillInOdoo`, `DirectSupplyRepository`, the three controllers and two requests of the pages.
 - `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest` and its fixture: `DirectOrders::make` 1, `::tell` 1, `SupplyAgreements` 1, `::draft` 2, `::answering` 1, `WhoseSale::of` 1, `AgreementRequest::rules` 1, `agreements.blade.php` 6, all taken for the shop.

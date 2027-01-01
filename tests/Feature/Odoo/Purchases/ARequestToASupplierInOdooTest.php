@@ -89,6 +89,8 @@ class ARequestToASupplierInOdooTest extends PurchasesInOdooTestCase
         $this->odoo->records['stock.picking.type'][self::DROPSHIP]['code'] = 'incoming';
         $this->assertSame([OdooEvent::HELD, 'operation_is_not_dropship'], $this->work($first));
         $this->odoo->records['stock.picking.type'][self::DROPSHIP]['code'] = 'dropship';
+        DB::table('odoo_links')->where('model', 'sale.order.line')->update(['local_type' => 'not_tied']);
+        $this->assertSame([OdooEvent::HELD, 'sale_line_not_there_yet'], $this->work($first));
         DB::table('direct_order_lines')->update(['unit_cost' => null]);
         $this->assertSame([OdooEvent::HELD, 'supplier_cost_unknown'], $this->work($first));
         $this->assertSame(0, $this->odoo->countCalls('create'));
