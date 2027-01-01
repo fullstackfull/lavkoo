@@ -43,8 +43,8 @@ class APlaceIsServedInFourAnswersTest extends PlacesTestCase
         });
         Schema::create('carts', static function (Blueprint $table): void {
             $table->id();
-            $table->string('cart_group_id');
-            $table->unsignedBigInteger('product_id');
+            $table->string('cart_group_id')->nullable();
+            $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedInteger('quantity')->default(1);
             $table->boolean('is_checked')->default(true);
             $table->timestamps();
