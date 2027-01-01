@@ -28632,5 +28632,4 @@ return [
 	'the_shop_does_not_record_this_yet' => 'The shop does not record this yet.',
 	'nothing_says_that_this_company_takes_these_goods' => 'Nothing says that :account takes these goods: :kinds.',
 	'write_down_its_clearance' => 'Write down what the company agreed to carry.',
-	'Bosta' => 'Bosta',
 ];
