@@ -362,7 +362,7 @@ final class SimulatedKashier
         $this->refusesWith = null;
         $given = round($known['totalRefundedAmount'] + $amount, 2);
 
-        if ($code !== null || $known['status'] !== 'CAPTURED' || $given > $known['totalCapturedAmount']) {
+        if ($code !== null || !in_array($known['status'], ['CAPTURED', 'PARTIALLY_REFUNDED'], true) || $given > $known['totalCapturedAmount']) {
             return $this->refused(code: $code ?? '20301');
         }
 

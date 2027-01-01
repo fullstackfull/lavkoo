@@ -13,6 +13,7 @@ use App\Services\Payments\Engine\NotificationAddress;
 use App\Services\Payments\Engine\StartsAPayment;
 use App\Services\Payments\Kashier\KashierConnector;
 use App\Services\Payments\Kashier\PaysFrom;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 
@@ -108,5 +109,10 @@ trait PaysThroughKashier
 
         $this->assertSame([PaymentState::COLLECTED, null, $reference], [$row->state, $row->raised, $row->provider_reference]);
         $this->assertSame([true, $reference, 1], [(bool) $payment->is_paid, $payment->transaction_id, CountsWhatWasPaidFor::$times[$payment->id] ?? 0]);
+    }
+
+    protected function saidLast(Attempt $attempt): ?string
+    {
+        return DB::table('payment_attempt_events')->where('attempt_id', $attempt->id)->orderByDesc('id')->value('said');
     }
 }

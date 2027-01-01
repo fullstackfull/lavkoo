@@ -71,7 +71,7 @@ final class ReadsAKashierPayment
 
         // The search finds parts of a reference and ignores case; whose order it is, is decided here.
         $ours = array_values(array_filter($reply->field('data'), static fn (mixed $one): bool => is_array($one) && ($one['merchantOrderId'] ?? null) === $attempt->id));
-        $paid = array_values(array_filter($ours, static fn (array $one): bool => in_array($one['status'] ?? null, ['CAPTURED', 'AUTHORIZED'], true)));
+        $paid = array_values(array_filter($ours, static fn (array $one): bool => in_array($one['status'] ?? null, ['CAPTURED', 'AUTHORIZED', 'PARTIALLY_REFUNDED'], true)));
 
         return match (true) {
             $ours === [] => 'no_such_order',

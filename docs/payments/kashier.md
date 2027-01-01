@@ -44,7 +44,7 @@ Test and live are two hosts with keys of their own. A key marked for the other o
 - **The address of InstaPay** and the number of a wallet are read from `payer_information.pays_from` of the payment: `instapay_address` with `agreed_at`, `wallet_number`. They are not kept with the attempt. Without `agreed_at` no request is sent.
 - **An answer that was lost** is asked for and nothing is sent again. A page whose address was lost reached nobody, so the customer may begin again at once; a request to a phone may have arrived, so it stays unknown until an order is found.
 - **A notification** is believed only if its signature covers our reference, the transaction, state, amount and currency. Even then the order is read.
-- **A refund** is sent once; Kashier publishes no key that makes a repeated one harmless. A part is refused, and not turned into a whole refund, where no page says that this way gives back a part.
+- **A refund** is sent once; Kashier publishes no key that makes a repeated one harmless. One whose answer was lost holds its money until a person looks at the dashboard of Kashier, because the number it would be asked for by was in that answer. A part is refused, and not turned into a whole refund, where no page says that this way gives back a part.
 
 ## The ways
 

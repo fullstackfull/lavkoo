@@ -9,7 +9,6 @@ use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\Engine\Data\Attempt;
 use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Kashier\KashierShown;
-use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Payments\CountsWhatWasPaidFor;
 
@@ -282,10 +281,5 @@ final class InstapayFromTheQrToTheMoneyTest extends KashierTestCase
         $this->assertSame(0, PaymentGatewayAccount::query()->where('gateway', 'kashier')->where('storefront_country', 'SA')->count());
         $this->assertSame([], CountsWhatWasPaidFor::$times);
         $this->assertSame([], $this->offered($this->decide($this->aContext('AE', $this->aCompanyIn('AE'), 'AED', gateway: 'kashier'))));
-    }
-
-    private function saidLast(Attempt $attempt): ?string
-    {
-        return DB::table('payment_attempt_events')->where('attempt_id', $attempt->id)->orderByDesc('id')->value('said');
     }
 }

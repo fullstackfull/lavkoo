@@ -26,6 +26,9 @@ final class GivesBackThroughKashier
     /** The provider could not say, or says that it was given back before, perhaps by the very request whose answer was lost. */
     private const NOT_KNOWN = ['20302', '20904', '20999'];
 
+    /** Whether an order is called otherwise after a part of it went back is not clear from the documentation, so both words are taken. */
+    private const HOLDS_MONEY = ['CAPTURED', 'PARTIALLY_REFUNDED'];
+
     private const STATES = [
         'SUCCESS' => RefundState::GIVEN_BACK,
         'PENDING' => RefundState::WAITING,
@@ -52,7 +55,7 @@ final class GivesBackThroughKashier
             $amount->units < 1 || $amount->units > $whole->units || $number === null => 'amount',
             is_string($order) => $order,
             $order->text('orderId') === '' || $order->text('orderId') !== $attempt->providerReference => 'another_order',
-            $order->text('status') !== 'CAPTURED' => 'order_is_not_captured',
+            !in_array($order->text('status'), self::HOLDS_MONEY, true) => 'order_is_not_captured',
             in_array($order->text('method'), self::NOT_FROM_HERE, true) => 'given_back_at_the_lender',
             $isAPart && !in_array($order->text('method'), self::GIVES_BACK_A_PART, true) => 'a_part_needs_the_contract',
             default => null,
