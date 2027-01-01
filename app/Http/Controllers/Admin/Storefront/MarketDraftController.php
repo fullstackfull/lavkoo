@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers\Admin\Storefront;
 
+use App\Http\Requests\Admin\Storefront\CustomerEmailRequest;
 use App\Http\Requests\Admin\Storefront\MarketAmountsRequest;
+use App\Http\Requests\Admin\Storefront\UnitsOfTheCurrencyRequest;
+use App\Services\Markets\CustomerEmailRule;
 use App\Services\Markets\Drafts\MarketDraftFile;
 use App\Services\Markets\Drafts\MarketDrafts;
 use App\Services\Markets\MarketRegister;
 use App\Services\Markets\NewMarketAmounts;
+use App\Services\Markets\UnitsOfTheCurrency;
 use App\Services\Storefront\LifecycleActor;
 use App\Services\Storefront\StorefrontPermissionService;
 use Illuminate\Contracts\View\View;
@@ -46,6 +50,22 @@ class MarketDraftController extends StorefrontAdminController
         return $this->attempt(
             step: fn () => $amounts->give(storefront: $country, amounts: $request->amounts(), by: $request->person()),
             done: 'the_amounts_of_the_market_were_saved',
+        );
+    }
+
+    public function decideTheCustomersEmail(CustomerEmailRequest $request, CustomerEmailRule $rule, string $country): RedirectResponse
+    {
+        return $this->attempt(
+            step: fn () => $rule->decide(storefront: $country, rule: $request->rule(), by: $request->person()),
+            done: 'the_rule_of_the_customers_email_was_saved',
+        );
+    }
+
+    public function decideTheUnits(UnitsOfTheCurrencyRequest $request, UnitsOfTheCurrency $units, string $country): RedirectResponse
+    {
+        return $this->attempt(
+            step: fn () => $units->decide(storefront: $country, ofThePrices: $request->unitOfThePrices(), partners: $request->unitsOfThePartners(), by: $request->person()),
+            done: 'the_units_of_the_currency_were_saved_and_no_amount_was_changed',
         );
     }
 

@@ -30,3 +30,6 @@
         </form>
     </x-k.part>
 @endif
+@if ($units)
+    @include('admin-views.storefronts.markets.partials._units')
+@endif

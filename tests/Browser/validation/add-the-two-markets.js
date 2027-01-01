@@ -6,11 +6,11 @@ const { launch, signIn, go, isThere, send, shot } = require('./lib');
 
 const MARKETS = {
     EG: {
-        name: 'Egypt', arabic: 'مصر', path: 'eg', currency: { name: 'Egyptian Pound', symbol: 'E£', code: 'EGP' }, timezone: 'Africa/Cairo', dialling: 20, digits: 10, beginnings: '10 11 12 15', postal: 5, tax: { name: 'VAT', rate: 14 },
+        name: 'Egypt', arabic: 'مصر', path: 'eg', currency: { name: 'Egyptian Pound', symbol: 'E£', code: 'EGP' }, timezone: 'Africa/Cairo', dialling: 20, digits: 10, beginnings: '10 11 12 15', postal: 7, tax: { name: 'VAT', rate: 14 },
         company: 'Invented Beauty Trading Egypt', series: 'TEG', sending: [['Standard delivery', '250'], ['Express delivery', '480']],
     },
     SY: {
-        name: 'Syria', arabic: 'سوريا', path: 'sy', currency: { name: 'Syrian Pound', symbol: 'SYP', code: 'SYP' }, timezone: 'Asia/Damascus', dialling: 963, digits: 9, beginnings: '9', postal: 5, tax: null,
+        name: 'Syria', arabic: 'سوريا', path: 'sy', currency: { name: 'Syrian Pound', symbol: 'SYP', code: 'SYP' }, timezone: 'Asia/Damascus', dialling: 963, digits: 9, beginnings: '9', postal: '', tax: null,
         company: 'Invented Beauty Trading Syria', series: 'TSY', sending: [['Standard delivery', '60000'], ['Express delivery', '120000']],
     },
     // Only when it is asked for: a market made from nothing and taken away again (e3-new-market.js).
