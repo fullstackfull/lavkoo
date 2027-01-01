@@ -11,9 +11,9 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 | Decision | Kinds | Meaning |
 |---|---|---|
 | makes a document | 41 | One document in Odoo, tied first to what is there already. |
-| ties to a document | 20 | It belongs to a document another event makes, or that Odoo or the bank has. None is made. |
-| matched only | 19 | Shown and compared. It books nothing. |
-| held | 30 | Nothing is told until the reason is settled. It is shown as open. |
+| ties to a document | 21 | It belongs to a document another event makes, or that Odoo or the bank has. None is made. |
+| matched only | 21 | Shown and compared. It books nothing. |
+| held | 32 | Nothing is told until the reason is settled. It is shown as open. |
 
 ## The events
 
@@ -119,7 +119,7 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 
 | Event | One source here | Decision | In Odoo | Why, and what keeps it from being counted twice | Company | Currency | Days | Taken back by |
 |---|---|---|---|---|---|---|---|---|
-| `gateway_settlement.held` | `operational_cost_invoices` | matched only | nothing | Money a gateway keeps back for a time, and its release. It is still owed to the shop: no fee and no loss when it is held, and no sale when it is let go. Today only a statement says so. | the company of the account of the gateway | of the statement | the day it was held and the day it was let go | its release |
+| `gateway_settlement.held` | `payment_settlement_ties` | matched only | nothing | Held money is still owed to the shop: no fee, no loss, and no sale when it is released. | the company of the account of the gateway | of the statement | the day it was held and the day it was let go | its release |
 | `payment.without_an_order` | `payment_follow_ups` | held | `account.payment` | Money a gateway took and no order stands against, or a second payment of one order: two attempts that both took money, or one accepted after the order was cancelled. It is the money of the customer and no revenue. It waits until an order stands against it or a person gives it back. | the company of the orders it covered, and of `payment_gateway_accounts` where one is recorded; two companies wait | the money the gateway took: `order_payment_shares.payment_currency` | the day it was taken | the order, or the money given back |
 | `refund.disputed_by_the_bank` | `myfatoorah_webhook_events` | held | `account.payment` | A chargeback. The shop keeps no record of one beyond what a gateway tells or a statement lists. It waits for the statement (`channel.statement_line`) and for a person. | the company frozen on the order when it was placed | the money of the payment it goes back to: `order_payment_returns.currency` | the day of the statement | the dispute won |
 
@@ -162,6 +162,16 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 | `tax.reverse_charge` | `odoo_tax_decisions` | ties to a document | `account.move.line` | Owed and taken back on the same bill by the tax of Odoo; it adds nothing to what the supplier is paid. | the company that was asked about | of the document | the tax day of the bill | a correction of its own, by the rule and the rate of the original |
 | `tax.withheld` | `odoo_tax_decisions` | held | nothing | What is kept back from a payment abroad is owed to the authority. Its account and its certificate are for the accountant to settle first. | the company that was asked about | of the document | the day of the payment | a correction of its own, by the rule and the rate of the original |
 
+### the part has not said
+
+| Event | One source here | Decision | In Odoo | Why, and what keeps it from being counted twice | Company | Currency | Days | Taken back by |
+|---|---|---|---|---|---|---|---|---|
+| `gateway_settlement.difference` | `payment_settlement_differences` | held | nothing | A difference is shown until there is evidence or two people agreed why. No entry is made to balance it. | the part has not said | the part has not said | the part has not said | the part has not said |
+| `gateway_settlement.expected` | `payment_settlement_items` | matched only | nothing | What a payment should bring is an estimate and books nothing. The payment itself is entered once, by the event of the payment. | the part has not said | the part has not said | the part has not said | the part has not said |
+| `gateway_settlement.fee` | `payment_settlement_ties` | ties to a document | `account.move` | The real fee takes the place of the estimate in the running costs, in the same slot. Those entries, or the bill of the general settlements where it was chosen, tell it; this part does not. | the part has not said | the part has not said | the part has not said | the part has not said |
+| `gateway_settlement.fee_tax` | `payment_settlement_ties` | held | `account.move` | Whether the tax of a fee is claimed back is a decision of tax. | the part has not said | the part has not said | the part has not said | the part has not said |
+| `gateway_settlement.share_of_a_transfer` | `payment_settlement_shares` | matched only | nothing | How much of a transfer was for one payment. The transfer is booked once, from the line of the bank. | the part has not said | the part has not said | the part has not said | the part has not said |
+
 ## Not told, and why
 
 Each of these needs a decision of accounting, of tax or of the owner. None is guessed.
@@ -175,6 +185,8 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 - `expense.between_companies`: Two companies settle by papers the accountants make. Which papers is a question of policy, so the shop keeps their numbers and makes none.
 - `expense.cost_of_goods`: What the goods of a purchase order would bear of a cost that brought them in. Whether it enters their value is a question of policy; the record is kept and nothing is made of it. The bill itself is `expense.bill`.
 - `expense.payroll`: The wages of a month as one sum, where the owner has opened it. Their entry belongs to the payroll, so the shop makes none.
+- `gateway_settlement.difference`: A difference is shown until there is evidence or two people agreed why. No entry is made to balance it.
+- `gateway_settlement.fee_tax`: Whether the tax of a fee is claimed back is a decision of tax.
 - `payment.offline_transfer`: What the customer says they sent is a claim. Even when a person marked the order paid, the bank line is the proof: the payment is tied to `account.bank.statement.line`, and is registered without one only by an approval.
 - `payment.without_an_order`: Money a gateway took and no order stands against, or a second payment of one order: two attempts that both took money, or one accepted after the order was cancelled. It is the money of the customer and no revenue. It waits until an order stands against it or a person gives it back.
 - `purchase.claim_on_supplier`: What we ask back is no receivable until the supplier says so with a credit note. Whether it is accrued before is a question of the books.
