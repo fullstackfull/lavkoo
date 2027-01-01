@@ -36,6 +36,7 @@ class Words
             'approval_overtaken' => translate('why_odoo_it_changed_after_the_approval'),
             'another_company', 'target_not_in_company', 'company_not_found_there', 'not_of_this_scope' => translate('why_odoo_it_belongs_to_another_company'),
             'found_more_than_one', 'more_than_one_scope' => translate('why_odoo_more_than_one_was_found'),
+            'told_in_another_stream' => translate('why_odoo_it_is_told_in_another_stream'),
             'found_something_else' => translate('why_odoo_something_else_carries_the_reference'),
             'already_tied' => translate('why_odoo_one_of_the_two_is_tied_already'),
             'not_found_in_odoo' => translate('why_odoo_it_was_not_found_there'),

@@ -45,7 +45,15 @@ class ScopeBook implements Scopes
      */
     public function nearestTo(ShopEvent $event, ?OdooDomain $domain = null): array
     {
-        $nearest = [];
+        $fitting = $this->fitting($event, $domain);
+
+        return $fitting === [] ? [] : $fitting[max(array_keys($fitting))];
+    }
+
+    /** @return array<int, list<OdooScope>> every scope the event fits, by how much of it the scope names */
+    public function fitting(ShopEvent $event, ?OdooDomain $domain = null): array
+    {
+        $fitting = [];
         foreach ($this->openFor($domain ?? $event->domain) as $scope) {
             $fits = ($event->storefrontCountry === null || $scope->storefrontCountry === '' || $scope->storefrontCountry === $event->storefrontCountry)
                 && ($event->legalEntityId === null || $scope->legalEntityId === null || $scope->legalEntityId === $event->legalEntityId)
@@ -54,11 +62,11 @@ class ScopeBook implements Scopes
                 $named = (int) ($scope->storefrontCountry !== '' && $event->storefrontCountry !== null)
                     + (int) ($scope->legalEntityId !== null && $event->legalEntityId !== null)
                     + (int) ($scope->channel !== '');
-                $nearest[$named][] = $scope;
+                $fitting[$named][] = $scope;
             }
         }
 
-        return $nearest === [] ? [] : $nearest[max(array_keys($nearest))];
+        return $fitting;
     }
 
     public function byId(int $id): ?OdooScope

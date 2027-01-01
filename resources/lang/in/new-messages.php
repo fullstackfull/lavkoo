@@ -17192,6 +17192,7 @@ return [
 	'why_odoo_it_was_not_found_there' => 'यह Odoo में नहीं मिला।',
 	'why_odoo_look_at_the_connection_first' => 'पहले कनेक्शन देखना होगा।',
 	'why_odoo_more_than_one_was_found' => 'एक से ज़्यादा मेल खाते हैं, किसी को चुनना होगा।',
+	'why_odoo_it_is_told_in_another_stream' => 'इसके काग़ज़ पहले से दूसरी धारा में हैं, आगे क्या हो यह किसी को बताना होगा।',
 	'why_odoo_one_of_the_two_is_tied_already' => 'दोनों में से एक पहले से जुड़ा है।',
 	'why_odoo_somebody_stopped_it' => 'किसी ने इसे रोका है।',
 	'why_odoo_something_else_carries_the_reference' => 'Odoo में किसी और चीज़ पर यही संदर्भ है।',

@@ -24415,6 +24415,7 @@ return [
 	'why_odoo_it_was_not_found_there' => 'لم يوجد في Odoo.',
 	'why_odoo_look_at_the_connection_first' => 'يلزم إلقاء نظرة على الاتصال أولًا.',
 	'why_odoo_more_than_one_was_found' => 'يناسبه أكثر من واحد، ويلزم أن يختار شخص.',
+	'why_odoo_it_is_told_in_another_stream' => 'مستنداته أُرسلت عبر ربط آخر، ويلزم أن يقرر شخص ما يُفعل به.',
 	'why_odoo_one_of_the_two_is_tied_already' => 'أحدهما مربوط من قبل.',
 	'why_odoo_somebody_stopped_it' => 'أوقفه أحدهم.',
 	'why_odoo_something_else_carries_the_reference' => 'هناك شيء آخر في Odoo يحمل هذا المرجع.',

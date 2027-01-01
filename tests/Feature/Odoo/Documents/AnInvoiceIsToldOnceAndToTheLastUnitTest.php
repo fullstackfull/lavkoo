@@ -5,7 +5,9 @@ namespace Tests\Feature\Odoo\Documents;
 use App\Enums\Odoo\DocumentState;
 use App\Enums\Odoo\OdooDomain;
 use App\Models\Odoo\OdooApproval;
+use App\Models\Odoo\OdooEvent;
 use App\Models\Odoo\OdooInstallation;
+use App\Models\Odoo\OdooScopeRow;
 use App\Models\OdooDocument;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Documents\Contracts\SaysTheTaxOfALine;
@@ -156,6 +158,36 @@ class AnInvoiceIsToldOnceAndToTheLastUnitTest extends TestCase
 
         $this->assertSame(1, $this->odoo->countCalls('create'));
         $this->assertSame([], $this->odoo->records['account.move'] ?? []);
+    }
+
+    public function test_an_order_told_in_one_stream_gets_no_second_invoice_from_a_narrower_one_opened_later(): void
+    {
+        $narrow = OdooScopeRow::query()->findOrFail($this->scope->id);
+        $wide = $this->openOdooScope(account: $this->account, legalEntityId: 1);
+        $this->setUpBooksOf($wide);
+        $this->open(DocumentWrites::CREATE_INVOICE);
+        $this->openIn($wide, DocumentWrites::CREATE_INVOICE);
+        $narrow->update(['is_open' => false]);
+        $this->sold(lines: [['price' => 100, 'tax' => 10]], as: ['order_amount' => 110, 'total_tax_amount' => 10]);
+        $this->tell();
+        $this->assertCount(1, $this->odoo->records['account.move']);
+
+        $narrow->update(['is_open' => true]);
+        $this->tell();
+        $this->assertCount(1, $this->odoo->records['account.move']);
+        $this->assertSame([$wide->id], OdooEvent::query()->where('domain', 'invoicing')->distinct()->pluck('scope_id')->all());
+
+        // The stream it was told in is closed: a person says what becomes of it.
+        OdooScopeRow::query()->whereKey($wide->id)->update(['is_open' => false]);
+        $this->tell();
+        $this->assertCount(1, $this->odoo->records['account.move']);
+        $last = OdooEvent::query()->where('domain', 'invoicing')->latest('id')->first();
+        $this->assertSame([null, OdooEvent::NEEDS_PERSON, 'told_in_another_stream'], [$last->scope_id, $last->state, $last->reason]);
+
+        // An order that was told nowhere goes to the narrower one.
+        $this->sold(lines: [['price' => 100, 'tax' => 10]], as: ['order_amount' => 110, 'total_tax_amount' => 10], id: 101);
+        $this->tell(101);
+        $this->assertCount(2, $this->odoo->records['account.move']);
     }
 
     public function test_order_a_hundred_of_two_shops_in_one_odoo_are_two_invoices(): void

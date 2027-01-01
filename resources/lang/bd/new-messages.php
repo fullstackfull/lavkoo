@@ -17341,6 +17341,7 @@ return [
 	'why_odoo_it_was_not_found_there' => 'এটি Odoo-তে পাওয়া যায়নি।',
 	'why_odoo_look_at_the_connection_first' => 'আগে সংযোগটি দেখতে হবে।',
 	'why_odoo_more_than_one_was_found' => 'একাধিক মেলে, একজনকে বেছে নিতে হবে।',
+	'why_odoo_it_is_told_in_another_stream' => 'এর কাগজপত্র ইতিমধ্যে অন্য প্রবাহে আছে, কী হবে তা একজনকে বলতে হবে।',
 	'why_odoo_one_of_the_two_is_tied_already' => 'দুটির একটি আগেই মেলানো আছে।',
 	'why_odoo_somebody_stopped_it' => 'কেউ এটি থামিয়েছেন।',
 	'why_odoo_something_else_carries_the_reference' => 'Odoo-তে অন্য কিছুর এই রেফারেন্স আছে।',

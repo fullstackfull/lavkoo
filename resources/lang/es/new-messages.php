@@ -24518,6 +24518,7 @@ return [
 	'why_odoo_it_was_not_found_there' => 'No se encontró en Odoo.',
 	'why_odoo_look_at_the_connection_first' => 'Antes hay que mirar la conexión.',
 	'why_odoo_more_than_one_was_found' => 'Encaja más de uno y debe elegir una persona.',
+	'why_odoo_it_is_told_in_another_stream' => 'Sus documentos ya están en otro flujo y una persona debe decir qué se hace con ello.',
 	'why_odoo_one_of_the_two_is_tied_already' => 'Uno de los dos ya está vinculado.',
 	'why_odoo_somebody_stopped_it' => 'Alguien lo detuvo.',
 	'why_odoo_something_else_carries_the_reference' => 'Otra cosa en Odoo ya lleva esta referencia.',

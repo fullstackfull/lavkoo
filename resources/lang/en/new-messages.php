@@ -27982,6 +27982,7 @@ return [
 	'why_odoo_it_was_not_found_there' => 'It was not found in Odoo.',
 	'why_odoo_look_at_the_connection_first' => 'The connection must be looked at first.',
 	'why_odoo_more_than_one_was_found' => 'More than one fits, and a person must choose.',
+	'why_odoo_it_is_told_in_another_stream' => 'Its papers are in another stream already, and a person must say what becomes of it.',
 	'why_odoo_one_of_the_two_is_tied_already' => 'One of the two is tied already.',
 	'why_odoo_somebody_stopped_it' => 'Somebody stopped it.',
 	'why_odoo_something_else_carries_the_reference' => 'Something else in Odoo already carries this reference.',

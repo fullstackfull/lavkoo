@@ -22,6 +22,7 @@ class Outbox implements AsksAgain, ShopOutbox
         private readonly Installation $installation,
         private readonly ScopeBook $scopes,
         private readonly Policies $policies,
+        private readonly ToldAlready $told,
     ) {
     }
 
@@ -43,13 +44,23 @@ class Outbox implements AsksAgain, ShopOutbox
 
     private function keep(ShopEvent $event, OdooDomain $domain): void
     {
-        $scopes = array_values(array_filter($this->scopes->nearestTo($event, $domain), fn (OdooScope $scope): bool => $this->wants($scope, $domain)));
-        if ($scopes === []) {
+        $fitting = array_map(fn (array $scopes): array => array_values(array_filter($scopes, fn (OdooScope $scope): bool => $this->wants($scope, $domain))), $this->scopes->fitting($event, $domain));
+        if (array_filter($fitting) === []) {
             return;
         }
-        $isSettled = count($scopes) === 1;
+        $nearest = $fitting[max(array_keys($fitting))];
+        try {
+            $keeper = $this->told->keeperOf($event, $domain, array_merge(...$fitting), $this->namesThatAreTold());
+            if ($keeper === null && $nearest === []) {
+                return;
+            }
+            $scope = $keeper ?? (count($nearest) === 1 ? $nearest[0] : null);
+            $reason = $scope === null ? 'more_than_one_scope' : null;
+        } catch (OdooStoppedHere $stopped) {
+            [$scope, $reason] = [null, $stopped->reason];
+        }
         OdooEvent::query()->insertOrIgnore([
-            'scope_id' => $isSettled ? $scopes[0]->id : null,
+            'scope_id' => $scope?->id,
             'domain' => $domain->value,
             'name' => $event->name,
             'local_type' => $event->of->type,
@@ -61,8 +72,8 @@ class Outbox implements AsksAgain, ShopOutbox
             'legal_entity_id' => $event->legalEntityId,
             'channel' => $event->channel,
             'facts' => $event->facts === [] ? null : json_encode($event->facts, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
-            'state' => $isSettled ? OdooEvent::WAITING : OdooEvent::NEEDS_PERSON,
-            'reason' => $isSettled ? null : 'more_than_one_scope',
+            'state' => $scope !== null ? OdooEvent::WAITING : OdooEvent::NEEDS_PERSON,
+            'reason' => $reason,
             'due_at' => now(),
             'asked_by' => auth('admin')->id(),
             'created_at' => now(),
@@ -89,5 +100,17 @@ class Outbox implements AsksAgain, ShopOutbox
         }
 
         return $domains;
+    }
+
+    /** @return list<string> */
+    private function namesThatAreTold(): array
+    {
+        $names = [];
+        foreach ($this->container->tagged(self::TELLERS) as $teller) {
+            /** @var TellsOdoo $teller */
+            array_push($names, ...$teller->hears());
+        }
+
+        return array_values(array_unique($names));
     }
 }
