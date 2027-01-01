@@ -50,6 +50,12 @@ trait BuildsOdooDocuments
 
     protected function buildOdooDocuments(): void
     {
+        $this->buildTheTablesOfTheDocuments();
+        $this->connectTo(isSeventeen: false);
+    }
+
+    protected function buildTheTablesOfTheDocuments(): void
+    {
         $this->buildSalesChannelSchema();
         $this->buildOdooSchema();
         $this->buildOdooEngine();
@@ -63,8 +69,6 @@ trait BuildsOdooDocuments
         }
         Schema::table('refund_requests', static fn (Blueprint $blueprint) => $blueprint->unsignedInteger('quantity')->nullable());
         (require database_path('migrations/2027_07_04_100000_create_the_odoo_documents.php'))->up();
-
-        $this->connectTo(isSeventeen: false);
     }
 
     /** A server of one release, with a scope of its own. */
@@ -141,7 +145,9 @@ trait BuildsOdooDocuments
     /** @param string $rate the made-up rate every line is taxed at */
     protected function taxedAt(string $rate, bool $isInThePriceThere = false, int $taxThere = 15): void
     {
-        $this->odoo->taxes[$taxThere] = ['rate' => $rate, 'included' => $isInThePriceThere];
+        if (isset($this->odoo)) {
+            $this->odoo->taxes[$taxThere] = ['rate' => $rate, 'included' => $isInThePriceThere];
+        }
         $this->app->instance(SaysTheTaxOfALine::class, new class ($rate, $isInThePriceThere, $taxThere) implements SaysTheTaxOfALine {
             public function __construct(private readonly string $rate, private readonly bool $isIn, private readonly int $id)
             {

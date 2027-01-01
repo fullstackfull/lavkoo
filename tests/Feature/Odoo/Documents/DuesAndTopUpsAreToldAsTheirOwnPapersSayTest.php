@@ -8,19 +8,15 @@ use App\Models\OdooDocument;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\DocumentWrites;
-use App\Services\Odoo\Engine\TellingRun;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\BuildsOdooDocuments;
+use Tests\Support\WritesDuesOfAShop;
 use Tests\TestCase;
 
 class DuesAndTopUpsAreToldAsTheirOwnPapersSayTest extends TestCase
 {
     use BuildsOdooDocuments;
-
-    private const MIGRATIONS = [
-        '2027_05_07_100000_draw_settlements_on_a_calendar_and_invoice_the_commission.php',
-        '2027_05_04_100000_give_people_a_commission_and_books_of_their_own.php',
-    ];
+    use WritesDuesOfAShop;
 
     private const DUES = [
         DocumentWrites::CREATE_COMMISSION_INVOICE, DocumentWrites::POST_COMMISSION_INVOICE, DocumentWrites::CREATE_CREATOR_BILL, DocumentWrites::POST_CREATOR_BILL,
@@ -33,9 +29,7 @@ class DuesAndTopUpsAreToldAsTheirOwnPapersSayTest extends TestCase
     {
         parent::setUp();
         $this->buildOdooDocuments();
-        foreach (self::MIGRATIONS as $migration) {
-            (require database_path("migrations/{$migration}"))->up();
-        }
+        $this->buildTheBooksOfDues();
         $this->setOdooPolicy($this->scope, OdooDomain::Commissions, SyncDirection::ToOdoo, ['starts_on' => '2026-01-01', 'settings' => [
             'post_without_asking' => true, 'commission_journal' => 31, 'commission_product' => 91, 'commission_taxes' => [4], 'creator_journal' => 32, 'creator_product' => 92, 'creator_taxes' => 'none',
         ]]);
@@ -157,48 +151,5 @@ class DuesAndTopUpsAreToldAsTheirOwnPapersSayTest extends TestCase
         $this->assertSame([0.0, 0.0], array_values(array_column($this->odoo->records['account.move.line'], 'amount_residual_currency')));
         $this->assertCount(5, $this->odoo->writes());
         $this->assertSame([], array_filter($this->odoo->records['account.move'], static fn (array $move): bool => $move['move_type'] !== 'entry'));
-    }
-
-    private function look(int $times = 1): void
-    {
-        for ($time = 0; $time < $times; $time++) {
-            $this->artisan('odoo:note-money')->assertSuccessful();
-            app(TellingRun::class)->run();
-            $this->travel(11)->minutes();
-        }
-    }
-
-    private function commissionInvoice(string $net, string $tax): void
-    {
-        DB::table('legal_entity_commission_invoices')->insert([
-            'series_key' => 'S', 'number' => 1, 'settlement_id' => 3, 'settlement_reference' => 'SET-3', 'seller_id' => 8, 'seller_is' => 'seller', 'legal_entity_id' => 1, 'formatted' => 'S-C000001',
-            'currency' => 'SAR', 'charged' => 0, 'given_back' => 0, 'net_amount' => $net, 'tax_percent' => 10, 'tax_amount' => $tax, 'total_amount' => (float) $net + (float) $tax,
-            'issuer' => '{}', 'recipient' => '{}', 'allocated_at' => now(),
-        ]);
-    }
-
-    private function statement(string $toPay, string $status, int $company = 1): void
-    {
-        DB::table('profile_statements')->insert([
-            'reference' => 'CR-1', 'profile_id' => 9, 'legal_entity_id' => $company, 'currency' => 'SAR', 'after_entry_id' => 0, 'until_entry_id' => 1, 'to_pay' => $toPay, 'status' => $status,
-            'approved_at' => now(), 'paid_on' => $status === 'paid' ? now()->toDateString() : null, 'created_at' => now(), 'updated_at' => now(),
-        ]);
-    }
-
-    private function payout(int $id, string $amount, string $status = 'paid'): void
-    {
-        // The ledger believes the label of a payout where the seller has sold in that money.
-        DB::table('order_item_commissions')->insert(['seller_id' => 8, 'seller_is' => 'seller', 'currency' => 'SAR']);
-        DB::table('vendor_ledger_entries')->insert([
-            'id' => $id, 'seller_id' => 8, 'seller_is' => 'seller', 'entry_type' => 'payout', 'debit' => $amount, 'credit' => 0, 'status' => $status, 'currency' => 'SAR', 'legal_entity_id' => 1,
-            'created_at' => now(), 'updated_at' => now(),
-        ]);
-    }
-
-    private function topUp(string $amount): void
-    {
-        DB::table('payment_requests')->insert(['id' => 'top-1', 'payment_amount' => $amount, 'currency_code' => 'SAR', 'payment_method' => 'myfatoorah', 'is_paid' => 1]);
-        DB::table('wallet_transactions')->insert(['id' => 40, 'user_id' => 5, 'transaction_type' => 'add_fund', 'credit' => $amount, 'admin_bonus' => 10, 'legal_entity_id' => 1, 'storefront_country' => 'SA']);
-        DB::table('wallet_top_ups')->insert(['payment_request_id' => 'top-1', 'user_id' => 5, 'wallet_transaction_id' => 40, 'created_at' => now()]);
     }
 }
