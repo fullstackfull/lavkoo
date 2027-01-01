@@ -9,6 +9,7 @@ use App\Http\Controllers\Customer\Auth\LoginController;
 use App\Http\Controllers\Customer\Auth\RegisterController;
 use App\Http\Controllers\Customer\Auth\SocialAuthController;
 use App\Http\Controllers\Customer\PaymentController;
+use App\Http\Controllers\Customer\PaymentPlansController;
 use App\Http\Controllers\Customer\RewardPointController;
 use App\Http\Controllers\Customer\SystemController;
 use App\Http\Controllers\Payment_Methods\BkashPaymentController;
@@ -226,6 +227,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
     Route::controller(WebController::class)->group(function () {
         Route::get('checkout-details', 'checkout_details')->name('checkout-details')->middleware('storefront.available');
         Route::get('checkout-payment', 'checkout_payment')->name('checkout-payment')->middleware('storefront.available');
+        Route::post('checkout-payment/plans', [PaymentPlansController::class, 'ofTheBasket'])->name('checkout-payment.plans')->middleware(['storefront.available', 'throttle:60,1,payment-plans']);
         // POST, not GET: these two place orders. As GETs they were CSRF-exposed
         // and a link prefetch could create an order.
         Route::post('checkout-complete', 'getCashOnDeliveryCheckoutComplete')->name('checkout-complete')->middleware(['storefront.sellable', 'storefront.method:cash_on_delivery', 'storefront.email']);

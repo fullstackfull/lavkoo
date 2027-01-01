@@ -14,6 +14,7 @@ final readonly class WayToPay
     /**
      * @param list<PaymentMethodKind> $kinds
      * @param string|null $gateway whose account it is, and with it `way`, where the list names a way and not a gateway; neither leaves the server
+     * @param bool $mayHavePlans whether somebody can be asked for plans to choose between ({@see PlansToChoose})
      * @param bool $staysOpen whether the number it gives cannot be cancelled, which the customer is told before they choose it
      */
     public function __construct(
@@ -26,6 +27,7 @@ final readonly class WayToPay
         public ?string $gateway = null,
         public ?ChosenWay $way = null,
         public bool $staysOpen = false,
+        public bool $mayHavePlans = false,
     ) {
     }
 
@@ -88,7 +90,7 @@ final readonly class WayToPay
         return array_keys(self::OWN);
     }
 
-    /** @return array{key_name: string, additional_datas: array{gateway_title: string, gateway_image: string}, logo_url: ?string, kinds: list<string>, text: ?string, is_default: bool} */
+    /** @return array{key_name: string, additional_datas: array{gateway_title: string, gateway_image: string}, logo_url: ?string, kinds: list<string>, text: ?string, is_default: bool, has_plans?: true} */
     public function toTheApp(): array
     {
         return [
@@ -98,6 +100,6 @@ final readonly class WayToPay
             'kinds' => array_map(static fn (PaymentMethodKind $kind): string => $kind->value, $this->kinds),
             'text' => $this->meaning(),
             'is_default' => $this->isDefault,
-        ];
+        ] + ($this->mayHavePlans ? ['has_plans' => true] : []);
     }
 }

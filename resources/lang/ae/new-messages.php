@@ -34853,4 +34853,9 @@ return [
 	'let_the_customer_pay_another_way' => 'اسمح للعميل بالدفع بطريقة أخرى',
 	'no_customer_holds_an_unpaid_number' => 'لا يوجد رقم دفع لم يُدفع بعد',
 	'a_code_or_request_a_customer_can_still_pay_is_shown_here' => 'يظهر هنا كل رمز أو طلب دفع ما زال العميل يستطيع دفعه',
+	'choose_the_plan_you_pay_by' => 'اختر خطة السداد',
+	'we_ask_the_company_for_its_plans' => 'نسأل الشركة عن خططها',
+	'the_plan_you_chose_is_no_longer_offered_look_at_the_plans_again' => 'الخطة التي اخترتها لم تعد متاحة. راجع الخطط واختر من جديد.',
+	'you_looked_at_this_plan_beside_the_price' => 'اطّلعت على هذه الخطة بجانب السعر',
+	'the_plan_you_looked_at_is_not_offered_for_this_sum_choose_one_of_these' => 'الخطة التي اطّلعت عليها بجانب السعر غير متاحة لهذا المبلغ. اختر واحدة من هذه الخطط.',
 ];

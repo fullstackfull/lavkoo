@@ -62,6 +62,23 @@ class PaymentOptionsController extends Controller
         };
     }
 
+    /** The plans a way of the list has for this basket. An empty list is an answer: the customer finds them on the page of the provider. */
+    public function plans(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'payment_method' => 'required|string|max:191',
+            'address_id' => 'nullable|integer',
+            'coupon_code' => 'nullable|string|max:191',
+            'current_currency_code' => 'nullable|string|max:10',
+        ]);
+
+        return $validator->fails()
+            ? $this->said(['errors' => Helpers::validationErrorProcessor($validator)], status: 403)
+            : $this->said(['plans' => $this->door->plansOfTheBasket(
+                request: $request, couponCode: $request['coupon_code'], addressId: $this->addressOfTheCaller($request), withTheSign: false,
+            )]);
+    }
+
     /** What became of a payment, for an app that was closed while it was under way. */
     public function payment(Request $request, string $paymentId): JsonResponse
     {
@@ -79,9 +96,7 @@ class PaymentOptionsController extends Controller
         $isBeingPaid = $this->door->openPaymentOf($request);
 
         return $this->answer(
-            offered: $this->door->offeredFor($request, fn (PaymentChannel $channel): PaymentContext => $this->context->here(
-                channel: $channel, amount: $amount, shoppingIn: $this->door->currencyNamedIn($request), addressId: $this->addressOfTheCaller($request), goods: $this->door->goodsOfTheBasket($request),
-            )),
+            offered: $this->door->waysOfTheBasket(request: $request, amount: $amount, addressId: $this->addressOfTheCaller($request)),
             open: $isBeingPaid ?? $this->door->newestOpenPaymentOf($request),
             isShut: $isBeingPaid !== null,
         );
