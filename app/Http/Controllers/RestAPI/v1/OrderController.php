@@ -106,7 +106,7 @@ class OrderController extends Controller
      *
      * @param list<int|string> $cartGroupIds
      */
-    private function shippingRefusal(array $cartGroupIds, mixed $user, Request $request): ?JsonResponse
+    private function shippingRefusal(array $cartGroupIds, mixed $user, Request $request, string $method): ?JsonResponse
     {
         // A shop that never said who ships has nothing to choose from: it charges what each product says ({@see CartManager::updateProductShippingCost()}).
         $offersAChoice = $cartGroupIds !== [] && getWebConfig(name: 'shipping_method');
@@ -137,6 +137,8 @@ class OrderController extends Controller
             destination: $address?->country,
             cityId: $address?->city_id,
             place: PlaceAsked::of($address),
+            address: $address,
+            method: $method,
         );
 
         if ($decision->allowed) {
@@ -328,7 +330,7 @@ class OrderController extends Controller
             return $refusal;
         }
 
-        if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request)) {
+        if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request, method: PaymentMethodsOnTheRoute::CASH_ON_DELIVERY)) {
             return $refusal;
         }
 
@@ -464,7 +466,7 @@ class OrderController extends Controller
             return $refusal;
         }
 
-        if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request)) {
+        if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request, method: 'offline_payment')) {
             return $refusal;
         }
 
@@ -601,7 +603,7 @@ class OrderController extends Controller
             return $refusal;
         }
 
-        if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request)) {
+        if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request, method: 'pay_by_wallet')) {
             return $refusal;
         }
 

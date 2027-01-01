@@ -316,7 +316,7 @@ class TorodCityDirectory
 
     private function recordRun(CityListRead $read, CitySyncVerdict $verdict, ?string $reason, string $evidence, CarbonInterface $startedAt): void
     {
-        ProviderCitySyncRun::create(RowsOfAnAccount::stamp($this->list()) + [
+        ProviderCitySyncRun::create(RowsOfAnAccount::stamp($this->list(), 'provider_city_sync_runs') + [
             'provider' => self::PROVIDER,
             'verdict' => $verdict->value,
             'pages' => $read->requests,

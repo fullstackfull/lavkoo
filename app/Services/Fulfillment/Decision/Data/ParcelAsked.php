@@ -9,6 +9,8 @@ use Carbon\CarbonInterface;
 /**
  * One parcel, as far as the question "who ships it" goes: goods that leave one place together. Whoever asks splits a basket by where the goods lie and who
  * holds them first, and asks once for each.
+ *
+ * A parcel that is brought back or exchanged is described by the way it went out: from our place to the customer.
  */
 final readonly class ParcelAsked
 {
@@ -20,6 +22,8 @@ final readonly class ParcelAsked
      * @param string|null $speed normal, fast or scheduled; null where the customer was not asked
      * @param bool|null $isMixed whether the basket it comes from leaves in several parcels
      * @param CarbonInterface|null $at the moment it is asked for, now where it is not said
+     * @param string|null $customerPays what the customer pays for the delivery of this parcel, in the currency of the parcel
+     * @param string|null $reference what its decision is kept under, for a parcel of an order that is there
      * @param string|null $clock the time zone the days and the last hour of a rule are read in
      */
     public function __construct(
@@ -41,6 +45,7 @@ final readonly class ParcelAsked
         public ?ManualChoice $choice = null,
         public WhereABookingStands $booking = WhereABookingStands::NotBooked,
         public ?string $customerPays = null,
+        public ?string $reference = null,
     ) {
     }
 

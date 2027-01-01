@@ -83,4 +83,4 @@ These guards are red on this branch until their owner adds the lines:
 
 ## First step for whoever goes on
 
-Run `tests/Feature/Geography/Matching`, then read `CarrierPlacesWork::goOn()`: it is the whole way of a scope in one method. Next comes an adapter for LogesTechs, and an agreement with "Directory" and "Address" on places that stand only in `geo_places`.
+Run `tests/Feature/Geography/Matching`, then read `CarrierPlacesWork::goOn()`: it is the whole way of a scope in one method. Not begun: an adapter for LogesTechs, and an agreement with "Directory" and "Address" on places that stand only in `geo_places`.

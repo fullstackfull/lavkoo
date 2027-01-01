@@ -11,6 +11,9 @@ use App\Models\OtoPickupPlace;
 use App\Models\ProviderProductMapping;
 use App\Models\ShippingAddress;
 use App\Services\Checkout\BundleDiscount;
+use App\Services\Fulfillment\OwnGoods\UnitsOfAnOrder;
+use App\Services\Fulfillment\Decision\Accounts\StandingOfAccounts;
+use App\Services\Fulfillment\Decision\Parcels\WhoShipsABasket;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderCurrency;
@@ -46,6 +49,7 @@ class OtoCheckout
         private readonly OtoChoice $choice,
         private readonly ProviderCurrency $currency,
         private readonly BundleDiscount $bundles,
+        private readonly WhoShipsABasket $whoShips,
     ) {
     }
 
@@ -131,6 +135,10 @@ class OtoCheckout
         $account = $this->accountOf($lines, $market);
         $country = $account === null ? null : DestinationCountryCode::of($address->country) ?? $account->country;
         $pickup = $account === null ? null : $this->pickupOf($account);
+        // Where the owner's rules give the goods to another company, or to nobody, no way of this one is shown.
+        if ($account !== null && !$this->whoShips->mayOffer(account: StandingOfAccounts::named($account), cartGroupIds: [$cartGroupId], address: $address)) {
+            return null;
+        }
         // Across a border a parcel needs facts of customs that a person writes, so its way is not chosen at the checkout.
         if ($pickup === null || ($pickup->country ?? $account->country) !== $country) {
             return null;
@@ -149,7 +157,7 @@ class OtoCheckout
         $first = $lines->first();
         $among = $quote === null ? null : $this->choice->among(OtoRates::offersOf($quote), [
             'account_id' => (int) $account->accountId, 'shop_id' => $first->seller_is === 'seller' ? (int) $first->seller_id : null, 'market' => $market ?? ($account->country ?: null),
-            'pickup_code' => $pickup->code, 'destination_country' => $country, 'category_ids' => $lines->flatMap(static fn (Cart $line): array => OtoUnits::categoriesOf($line->product->getAttributes()))->unique()->values()->all(),
+            'pickup_code' => $pickup->code, 'destination_country' => $country, 'category_ids' => $lines->flatMap(static fn (Cart $line): array => UnitsOfAnOrder::categoriesOf($line->product->getAttributes()))->unique()->values()->all(),
             'cash' => 0.0, 'value' => $value, 'currency' => $worth->code(),
         ]);
         if ($among === null || $among['rule']?->rank_by !== OtoChoiceRule::CUSTOMER) {

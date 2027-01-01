@@ -62,6 +62,9 @@ final class ShippingRefusal
     /** The parcel is heavier than the contract with its carrier allows, or its weight is not known while the contract has a limit. */
     public const PARCEL_IS_TOO_HEAVY = 'shipping_this_parcel_is_over_the_weight_of_its_carrier';
 
+    /** By the owner's rules of who ships for whom nobody may carry a part of these goods, or nothing tells several apart. The reasons are the shop's and not the customer's. */
+    public const NOBODY_MAY_CARRY_IT = 'shipping_nobody_may_carry_this_parcel';
+
     /**
      * The whole vocabulary, read from the constants above so the list cannot fall behind them.
      *

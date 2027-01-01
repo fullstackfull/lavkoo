@@ -275,7 +275,7 @@ class FulfillmentRecovery
             }
         }
 
-        $this->sync->ofAccount($account->country)->reconciled($code->code());
+        $this->sync->ofAccount($account->listKey())->reconciled($code->code());
 
         return $polled;
     }

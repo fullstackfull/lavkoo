@@ -12,6 +12,7 @@ final readonly class LineAsked
      * @param list<int>|null $categoryIds every level
      * @param list<string>|null $goodsKinds liquid, perfume, spray and the like
      * @param string|null $suppliedFrom the country a supplier sends this item in from, which is not where it was made
+     * @param string|null $value of the whole line, in the currency of the parcel
      * @param list<int>|null $sizeMillimetres length, width and height of one piece
      */
     public function __construct(

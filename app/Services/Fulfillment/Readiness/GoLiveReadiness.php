@@ -140,7 +140,7 @@ class GoLiveReadiness
     private function fieldMapsVerified(ProviderCode $provider): GoLiveItem
     {
         $unverified = array_values(array_filter(
-            array_keys($this->definitions->for($provider)),
+            array_keys(array_filter($this->definitions->for($provider), static fn (array $definition): bool => !($definition['optional'] ?? false))),
             fn (string $capability): bool => !$this->fieldMaps->get($provider, $capability)->verified,
         ));
 
@@ -154,7 +154,7 @@ class GoLiveReadiness
         $mapped = 0;
         if (FulfillmentSchema::productColumnReady()) {
             $products = static fn () => ProductsOfAnAccount::narrow(DB::table('products')->where('products.fulfillment_provider', $config->provider->code()), $config);
-            $matched = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', $config->provider->code()), $config->country)
+            $matched = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', $config->provider->code()), $config->listKey())
                 ->where('status', MappingStatus::Approved->value)
                 ->select('product_id');
             $assigned = $products()->count();
@@ -251,7 +251,7 @@ class GoLiveReadiness
 
     private function country(): string
     {
-        return $this->account->country ?? RowsOfAnAccount::PLATFORM_WIDE;
+        return $this->account?->listKey() ?? RowsOfAnAccount::PLATFORM_WIDE;
     }
 
     private function cashOnDelivery(ProviderConfig $config): GoLiveItem
