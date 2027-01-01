@@ -1,6 +1,7 @@
 {{-- One condition of a rule. It is sent only while it is asked for. Expects $fact, $said (null where it is not asked) and $names. --}}
 @php
     use App\Enums\Fulfillment\RuleFact;
+    use App\Services\Fulfillment\Centre\ChoicesOfAFact;
     use App\Services\Fulfillment\Centre\RuleAsWritten;
 
     $name = 'conditions[' . $fact->value . ']';
@@ -10,6 +11,7 @@
 <fieldset class="k-clause" data-k-ask="{{ $fact->value }}" @disabled($said === null) @if ($said === null) hidden @endif>
     <legend>{{ translate($fact->labelKey()) }}</legend>
     <input type="hidden" name="{{ $name }}[asked]" value="1">
+    @if ($notYet = ChoicesOfAFact::whatIsNotKnownYet($fact))<p class="k-clause__not-yet">{{ translate($notYet) }}</p>@endif
     @if ($fact->isAFigure())
         <div class="k-clause__figures">
             @foreach (['min' => 'no_less_than', 'max' => 'no_more_than'] as $end => $word)

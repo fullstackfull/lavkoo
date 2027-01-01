@@ -436,6 +436,29 @@
         "state": "composed",
         "composed": "Made-up parcels with who ships them now and who would after the draft; what is different stands first."
     },
+    "resources/views/admin-views/fulfillment/who-ships/file.blade.php": {
+        "name": "One file that was brought",
+        "kind": "page",
+        "forms": [
+            "admin.fulfillment-providers.who-ships.files.take"
+        ],
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the file would do, counted by result on one stage with the button that takes it, over its lines."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/files.blade.php": {
+        "name": "Files carried by hand",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three numbered steps on one stage: take the waiting parcels, bring back the waybills, bring back the states; the files already brought stand below."
+    },
     "resources/views/admin-views/fulfillment/who-ships/index.blade.php": {
         "name": "Who ships for whom",
         "kind": "page",
@@ -450,6 +473,19 @@
         "old look": 0,
         "state": "composed",
         "composed": "Our companies by name, each with its accounts beside it as niches: joined rings and green where an account works, parted rings on sand where it has no work; how many work now on the night stage."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/kept.blade.php": {
+        "name": "What a company keeps for the shop",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 2,
+        "fields": 7,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What Bosta or Flextock told, each as one figure with its hour and the one button that asks again; our products beside its list and its stock; the visits of its courier."
     },
     "resources/views/admin-views/fulfillment/who-ships/order.blade.php": {
         "name": "Order",

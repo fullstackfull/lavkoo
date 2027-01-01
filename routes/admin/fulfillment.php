@@ -21,6 +21,8 @@ use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\FilesByHandController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ReportController;
@@ -119,6 +121,7 @@ Route::group([
         Route::post('orders/{order}', [ParcelsOfAnOrderController::class, 'choose'])->whereNumber('order')->middleware(EnsureLogisticsRight::for(LogisticsRight::Book))->name('orders.choose');
         Route::post('orders/{order}/ask', [ParcelsOfAnOrderController::class, 'ask'])->whereNumber('order')->middleware(EnsureLogisticsRight::for(LogisticsRight::Book))->name('orders.ask');
         Route::group(['prefix' => '{carrier}/{account}', 'where' => ['carrier' => '[a-z0-9_]+', 'account' => '[0-9]+']], function () use ($accounts, $switches) {
+            $books = EnsureLogisticsRight::for(LogisticsRight::Book);
             Route::get('/', [AccountController::class, 'show'])->name('account');
             Route::post('/', [AccountController::class, 'update'])->middleware([$accounts, 'admin_step_up', 'second_approver:credential_change'])->name('update');
             Route::post('keys', [AccountController::class, 'keys'])->middleware([EnsureLogisticsRight::for(LogisticsRight::Secrets), 'admin_step_up', 'second_approver:credential_change'])->name('keys');
@@ -135,6 +138,25 @@ Route::group([
             Route::get('roads', [RoadsController::class, 'show'])->name('roads');
             Route::post('roads', [RoadsController::class, 'write'])->middleware($accounts)->name('roads.write');
             Route::post('roads/choose', [RoadsController::class, 'choose'])->middleware($switches)->name('roads.choose');
+            // What Bosta or Flextock keeps for the account. Whatever asks the company is a POST with a limit of its own.
+            Route::get('kept', [KeptByTheCompanyController::class, 'show'])->name('kept');
+            Route::post('kept/places', [KeptByTheCompanyController::class, 'places'])->middleware([$accounts, 'throttle:6,1,kept-places'])->name('kept.places');
+            Route::post('kept/goods', [KeptByTheCompanyController::class, 'goods'])->middleware([$accounts, 'throttle:6,1,kept-goods'])->name('kept.goods');
+            Route::post('kept/goods/pair', [KeptByTheCompanyController::class, 'pair'])->middleware($accounts)->name('kept.goods.pair');
+            Route::post('kept/goods/make', [KeptByTheCompanyController::class, 'make'])->middleware([$accounts, 'throttle:30,1,kept-goods-make'])->name('kept.goods.make');
+            Route::post('kept/goods/{good}', [KeptByTheCompanyController::class, 'decide'])->whereNumber('good')->middleware($accounts)->name('kept.goods.decide');
+            Route::post('kept/stock', [KeptByTheCompanyController::class, 'stock'])->middleware([$accounts, 'throttle:6,1,kept-stock'])->name('kept.stock');
+            Route::post('kept/pickup-places', [KeptByTheCompanyController::class, 'pickupPlaces'])->middleware([$books, 'throttle:6,1,kept-pickup-places'])->name('kept.pickup-places');
+            Route::post('kept/courier', [KeptByTheCompanyController::class, 'courier'])->middleware([$books, 'throttle:10,1,kept-courier'])->name('kept.courier');
+            Route::post('kept/courier/{pickup}', [KeptByTheCompanyController::class, 'lookForTheCourier'])->whereNumber('pickup')->middleware([$books, 'throttle:20,1,kept-courier-look'])->name('kept.courier.look');
+            Route::post('kept/courier/{pickup}/call-off', [KeptByTheCompanyController::class, 'callOff'])->whereNumber('pickup')->middleware([EnsureLogisticsRight::for(LogisticsRight::Cancel), 'throttle:20,1,kept-courier-off'])->name('kept.courier.call-off');
+            // The files a person carries to Mylerz and back. The one that goes out holds addresses, so it is asked for with the right to book.
+            Route::get('files', [FilesByHandController::class, 'show'])->name('files');
+            Route::post('files/waiting', [FilesByHandController::class, 'waiting'])->middleware([$books, 'throttle:20,1,files-waiting'])->name('files.waiting');
+            Route::get('files/empty/{kind}', [FilesByHandController::class, 'empty'])->whereIn('kind', FilesByHandController::KINDS)->name('files.empty');
+            Route::post('files/look/{kind}', [FilesByHandController::class, 'look'])->whereIn('kind', FilesByHandController::KINDS)->middleware([$books, 'throttle:20,1,files-look'])->name('files.look');
+            Route::get('files/{file}', [FilesByHandController::class, 'file'])->whereNumber('file')->name('files.file');
+            Route::post('files/{file}/take', [FilesByHandController::class, 'take'])->whereNumber('file')->middleware($books)->name('files.take');
         });
     });
 

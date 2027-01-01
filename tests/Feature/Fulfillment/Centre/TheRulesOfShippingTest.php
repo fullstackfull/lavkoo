@@ -179,6 +179,14 @@ class TheRulesOfShippingTest extends WhoShipsTestCase
         $this->getJson(route('admin.fulfillment-providers.who-ships.rules.choices', ['fact' => 'nothing']))->assertNotFound();
     }
 
+    public function test_a_condition_a_parcel_cannot_answer_yet_says_so(): void
+    {
+        $page = $this->get(route('admin.fulfillment-providers.who-ships.rules.edit', 0))->assertOk()->getContent();
+
+        $this->assertSame(7, substr_count($page, translate('a_parcel_does_not_say_this_yet')));
+        $this->assertStringContainsString(translate('customers_have_no_groups_yet'), $page);
+    }
+
     /** @param array<string, mixed> $typed */
     private function keep(array $typed, int $id = 0): void
     {

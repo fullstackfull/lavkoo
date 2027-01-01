@@ -21,6 +21,8 @@ use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\AccountController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\FilesByHandController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ReportController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController;
@@ -229,6 +231,27 @@ final class StaffIntegrationRoutes
             'show' => ['shipping_account'],
             'write' => ['shipping_account'],
             'choose' => ['shipping_account'],
+        ],
+        KeptByTheCompanyController::class => [
+            'show' => ['shipping_account'],
+            'places' => ['shipping_account'],
+            'goods' => ['shipping_account'],
+            'decide' => ['shipping_account'],
+            'pair' => ['shipping_account'],
+            'make' => ['shipping_account'],
+            'stock' => ['shipping_account'],
+            'pickupPlaces' => ['shipping_account'],
+            'courier' => ['shipping_account'],
+            'lookForTheCourier' => ['shipping_account'],
+            'callOff' => ['shipping_account'],
+        ],
+        FilesByHandController::class => [
+            'show' => ['shipping_account'],
+            'waiting' => ['shipping_account'],
+            'empty' => ['shipping_account'],
+            'look' => ['shipping_account'],
+            'file' => ['shipping_account'],
+            'take' => ['shipping_account'],
         ],
         // One set of rules for every market of the shop, so they are nobody's who is restricted to some.
         RulesController::class => [

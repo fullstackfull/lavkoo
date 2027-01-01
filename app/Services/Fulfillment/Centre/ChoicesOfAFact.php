@@ -50,6 +50,16 @@ final readonly class ChoicesOfAFact
         ], true);
     }
 
+    /** What a real parcel cannot say yet ({@see \App\Services\Fulfillment\Decision\Parcels\ParcelsOfGoods}), as the word for it: a rule that asks for it gives the parcel to nobody. */
+    public static function whatIsNotKnownYet(RuleFact $fact): ?string
+    {
+        return match ($fact) {
+            RuleFact::Branch, RuleFact::InfluencerShop, RuleFact::Speed, RuleFact::DeliveryPolicy, RuleFact::Area, RuleFact::LongestSide, RuleFact::GoodsKind => 'a_parcel_does_not_say_this_yet',
+            RuleFact::CustomerGroup => 'customers_have_no_groups_yet',
+            default => null,
+        };
+    }
+
     /** @return list<array{id: string, name: string}> */
     public function find(RuleFact $fact, string $asked): array
     {
