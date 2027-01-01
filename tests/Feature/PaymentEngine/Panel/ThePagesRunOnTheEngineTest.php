@@ -19,6 +19,7 @@ use App\Services\Payments\Engine\Data\CredentialField;
 use App\Services\Payments\Engine\Data\GatewayDescription;
 use App\Services\Payments\Engine\NotificationAddress;
 use App\Services\Payments\Panel\GatewayOverview;
+use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Panel\PaymentPanelPermissionService;
 use App\Services\Payments\Panel\SettingsDesk;
 use Illuminate\Support\Facades\Cache;
@@ -220,6 +221,31 @@ class ThePagesRunOnTheEngineTest extends TestCase
         $this->assertSame(PaymentState::UNKNOWN, $attempts['KW']->refresh()->state);
     }
 
+    public function test_a_number_the_customer_still_holds_is_let_go_of_only_by_who_was_told_that_it_can_still_be_paid(): void
+    {
+        $this->createPaymentRequestsTable(fresh: true);
+        $account = $this->aMerchant(company: $this->companyOf('AE'));
+        $held = ['state' => PaymentState::WAITING, 'shown' => ['as' => ShownToPay::CODE, 'text' => '770011'], 'shown_until' => now()->addDay()];
+        $attempt = $this->anUnansweredAttempt(account: $account, market: 'AE', currency: 'AED', minutesAgo: 40, way: PaymentMethodKind::PAY_CODE);
+        $attempt->update($held);
+        $over = $this->anUnansweredAttempt(account: $account, market: 'AE', currency: 'AED', minutesAgo: 40, basket: 'over', number: 'another');
+        $over->update(['shown_until' => now()->subHour()] + $held);
+
+        $this->get(self::GATEWAYS . '/unanswered')->assertOk()->assertDontSee($attempt->payment_request_id);
+        $shown = $this->get(self::GATEWAYS . '/unanswered?held=1')->assertOk()->assertSee($attempt->payment_request_id)->assertDontSee($over->payment_request_id)->getContent();
+        $this->assertStringContainsString(translate('nobody_can_take_this_number_back_so_the_customer_may_pay_twice'), $shown);
+        $this->assertStringContainsString('name="knowing_it_is_open" value="1"', $shown);
+
+        $this->send("/unanswered/$attempt->id/end", ['because' => 'They asked for a card']);
+        $this->assertSame(PaymentState::WAITING, $attempt->refresh()->state);
+        $this->assertSame($attempt->id, session('still_open'));
+        $this->assertSame(0, DB::table('audit_logs')->where('action', 'payments.attempt_ended_by_hand')->count());
+
+        $this->send("/unanswered/$attempt->id/end", ['because' => 'They asked for a card', 'knowing_it_is_open' => '1']);
+        $this->assertSame([PaymentState::CANCELLED, self::LAYLA], [$attempt->refresh()->state, $attempt->ended_by]);
+        $this->assertStringContainsString('"knowing_it_is_open":true', (string) DB::table('audit_logs')->where('action', 'payments.attempt_ended_by_hand')->value('after'));
+    }
+
     public function test_a_refund_no_gateway_finishes_is_closed_by_who_may_give_back_and_in_their_own_market_only(): void
     {
         $this->createPaymentRequestsTable(fresh: true);
@@ -278,7 +304,7 @@ class ThePagesRunOnTheEngineTest extends TestCase
     }
 
     /** @param string|null $number the fake gateway says nothing of a number it does not know, and of none at all that nothing was paid */
-    private function anUnansweredAttempt(PaymentGatewayAccount $account, string $market, string $currency, int $minutesAgo, string $basket = 'basket', ?string $number = 'no-answer'): PaymentAttempt
+    private function anUnansweredAttempt(PaymentGatewayAccount $account, string $market, string $currency, int $minutesAgo, string $basket = 'basket', ?string $number = 'no-answer', ?PaymentMethodKind $way = null): PaymentAttempt
     {
         $payment = $this->aPaymentFor(currency: $currency, amount: 100);
         $payment->save();
@@ -286,7 +312,7 @@ class ThePagesRunOnTheEngineTest extends TestCase
         return PaymentAttempt::query()->create([
             'payment_request_id' => $payment->id, 'subject' => "$basket-$market", 'market' => $market, 'company_id' => $this->companyOf($market)->id, 'gateway' => FakeConnector::KEY,
             'account_id' => $account->id, 'environment' => 'test', 'credentials_version' => 1, 'settings_version' => 1, 'amount' => '100', 'currency' => $currency, 'units' => 10000,
-            'channel' => 'web', 'reference_scope' => "account-$account->id", 'idempotency_key' => "$basket-$market", 'state' => PaymentState::UNKNOWN, 'provider_reference' => $number === null ? null : "$number-$market", 'sent_at' => now()->subMinutes($minutesAgo),
+            'channel' => 'web', 'way' => $way?->value, 'reference_scope' => "account-$account->id", 'idempotency_key' => "$basket-$market", 'state' => PaymentState::UNKNOWN, 'provider_reference' => $number === null ? null : "$number-$market", 'sent_at' => now()->subMinutes($minutesAgo),
         ]);
     }
 

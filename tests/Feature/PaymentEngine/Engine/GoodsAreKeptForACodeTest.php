@@ -15,6 +15,7 @@ use App\Services\Payments\Engine\Attempts\EndsAnAttempt;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Data\ProviderAnswer;
 use App\Services\Payments\Engine\Data\ShownToPay;
+use App\Services\Payments\Engine\Routing\WhatNobodyCanEnd;
 use App\Services\Payments\Engine\Settings\SettingsDocument;
 use App\Services\Payments\Engine\Settings\SettingsProblem;
 use App\Services\Payments\Engine\Settings\SettingsVersions;
@@ -134,6 +135,18 @@ final class GoodsAreKeptForACodeTest extends PaymentEngineTestCase
     public static function ends(): array
     {
         return ['cancelled' => [PaymentState::CANCELLED->value], 'over' => [PaymentState::EXPIRED->value], 'refused' => [PaymentState::FAILED->value], 'by a person' => ['person']];
+    }
+
+    public function test_a_person_is_told_that_nobody_can_take_this_code_back(): void
+    {
+        $attempt = $this->sent(hours: null);
+        self::assertFalse(app(WhatNobodyCanEnd::class)->isHeld(attempt: $attempt));
+
+        $this->connectors(new FakeConnectorOfManyWays(['methods' => PaymentMethodKind::cases(), 'nobodyEnds' => ['pay_code']]));
+        self::assertTrue(app(WhatNobodyCanEnd::class)->isHeld(attempt: $attempt));
+
+        $this->travel(25)->hours();
+        self::assertFalse(app(WhatNobodyCanEnd::class)->isHeld(attempt: $attempt->refresh()), 'Its own end has passed.');
     }
 
     #[DataProvider('hoursThatAreNone')]

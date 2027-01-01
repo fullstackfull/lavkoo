@@ -16,7 +16,7 @@ use Brick\Math\BigDecimal;
  *  accounts     "12"               on
  *  assignments  "12|AE|3|AED"      account, market, company, currency; channels, methods, countries, products, closed, min, max, from, until, priority, on
  *  offers       "ziina|AE|*|*"     gateway, market, currency, channel ("*" for every one); on, position, is_default, name_ar, name_en, environment
- *  ways         "12|EG|3|EGP|pay_later|valu|"  what an account carries: kind, programme, plan; pays, shows, refunds, min, max, priority, integration
+ *  ways         "12|EG|3|EGP|pay_later|valu|"  what an account carries: kind, programme, plan; pays, shows, refunds, min, max, priority, integration, hold_hours
  *  places       "EG|pay_later|valu" where a customer finds a way, whoever carries it ("*" for every market); position
  *
  * A way belongs to an assignment and goes with it. An empty programme speaks of the whole way, an empty plan of the whole programme.
@@ -224,6 +224,7 @@ final readonly class SettingsContent
             'max' => self::amount($row['max'] ?? null),
             'priority' => max(1, (int) ($row['priority'] ?? self::CARRIES_AT)),
             'integration' => self::text($row['integration'] ?? null),
+            'hold_hours' => blank($row['hold_hours'] ?? null) ? null : (int) $row['hold_hours'],
         ];
     }
 

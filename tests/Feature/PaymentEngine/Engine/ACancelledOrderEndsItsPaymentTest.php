@@ -134,6 +134,30 @@ final class ACancelledOrderEndsItsPaymentTest extends PaymentEngineTestCase
         self::assertSame(PaymentState::CANCELLED, $this->rowOf($attempt)->state);
     }
 
+    public function test_the_promise_of_a_lender_is_left_to_the_ledger_that_keeps_it(): void
+    {
+        $attempt = $this->sent();
+        $this->rowOf($attempt)->forceFill(['state' => PaymentState::AUTHORISED, 'carried_out_at' => now()])->save();
+
+        $this->cancel();
+        $this->app->terminate();
+        $this->travel(40)->minutes();
+        app(FollowsAttempts::class)->follow();
+
+        self::assertSame([PaymentState::AUTHORISED, null, 0], [$this->rowOf($attempt)->state, $this->rowOf($attempt)->raised, $this->connector->provider->timesCalled('end')]);
+    }
+
+    public function test_money_that_is_only_held_and_cannot_be_let_go_of_is_said(): void
+    {
+        $attempt = $this->sent();
+        $this->connector->provider->become($attempt->id, PaymentState::AUTHORISED);
+
+        $this->cancel();
+        $this->app->terminate();
+
+        self::assertSame([PaymentState::AUTHORISED, AttemptRaised::OPEN_AFTER_THE_ORDER_WAS_CANCELLED], [$this->rowOf($attempt)->state, $this->rowOf($attempt)->raised]);
+    }
+
     public function test_an_order_that_moves_on_ends_nothing(): void
     {
         $attempt = $this->sent();

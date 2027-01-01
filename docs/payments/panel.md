@@ -22,6 +22,8 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 | Moving a gateway of one market to the new settings after the differences are shown, and back | built, tested on the engine |
 | Eight permissions, asked again when saving and when publishing | built, tested |
 | Payments a gateway gave no clear answer to, in the markets the employee works in; ended by hand with a reason, the password and a permission of its own, after the gateway was asked once more | built, tested on the engine |
+| Numbers and requests customers hold and have not paid, on a tab of the same page. One the gateway cannot take back says that the customer may pay twice, and lets them pay another way after a reason, the password and a clear yes | built, tested on the engine |
+| Hours the goods are kept for a payment code, on the line of each way that is paid later; kept when another thing of the line is changed. The preview says where a customer has to wait for a number to end | built, tested on the engine |
 | Refunds a gateway cannot send, or never answered, in the markets the employee works in; closed by hand with what shows it, the password and the permission to give money back. One without an answer is asked about once more first | built, tested on the engine; no refund of an order calls `GivesMoneyBack::claim()` yet, so nothing reaches the list from there |
 | A place in a gateway's page for the plans under the price | place built: `admin-views.payments.gateways.plans._way-to` is included once the part Plans brings it |
 | Every change in the audit, with its market and without a key | built, tested |
@@ -74,6 +76,7 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 17. The owner, 1 January 2027: a stop asks for no password, and in a shop with one administrator that one approves their own papers. They still type their password, and the audit says `approved_alone`. As soon as anybody else who can sign in may approve in those markets, the second person is needed again.
 18. A country of a provider still needs a second person in every shop; the owner was asked about papers only.
 19. Iraq needs no page of its own. A gateway that is only its provider's page (Wayl) says that the provider chooses the ways inside it.
+20. A payment the gateway itself did not end stays open at the first try; the page then says so beside the same button, and the second try ends it here. Changing the hours the goods are kept needs "approve links", as the limits of a line do.
 
 ## Lines for lists that are kept by hand
 

@@ -35,8 +35,8 @@ class ABankInsideAGatewayIsSwitchedAloneTest extends TestCase
         parent::setUp();
         $methods = [PaymentMethodKind::CARD, PaymentMethodKind::BANK_INSTALMENTS, PaymentMethodKind::PAY_LATER];
         $this->openTheShopOnTheEngine(known: array_map(
-            static fn (string $gateway): FakeConnector => new FakeConnector(['key' => $gateway, 'methods' => $methods]),
-            ['first_pay', 'second_pay'],
+            static fn (string $gateway): FakeConnector => new FakeConnector(['key' => $gateway, 'methods' => $gateway === 'code_pay' ? [PaymentMethodKind::CARD, PaymentMethodKind::PAY_CODE] : $methods]),
+            ['first_pay', 'second_pay', 'code_pay'],
         ));
         $this->signInAsStaff(adminId: self::LAYLA);
         foreach (['first_pay', 'second_pay'] as $gateway) {
@@ -163,6 +163,26 @@ class ABankInsideAGatewayIsSwitchedAloneTest extends TestCase
         $draft = $this->app->make(SettingsDesk::class)->draft();
 
         $this->assertNotSame([], $this->app->make(SettingsDesk::class)->takesTheLastWayFrom(before: $draft->inForce->content, after: $draft->content));
+    }
+
+    public function test_the_hours_goods_are_kept_for_a_code_outlive_another_change_and_stand_only_on_a_code(): void
+    {
+        $this->held['code_pay'] = $this->aMerchant(company: $this->companyOf('AE'), gateway: 'code_pay');
+        $this->keep('/code_pay/markets', [$this->held['code_pay']->id => ['', 'AE']]);
+        $this->publish();
+        $this->add('code_pay', 'pay_code', '');
+        $this->assertSame(1, substr_count($this->get(self::GATEWAYS . '/code_pay?section=ways')->assertOk()->getContent(), '[hold_hours]'));
+        $this->switches('code_pay', ['pay_code||' => ['pays' => '1', 'hold_hours' => '24']]);
+        $this->publish();
+        $hours = static fn (): mixed => PaymentAccountWay::query()->where('kind', 'pay_code')->sole()->hold_hours;
+        $this->assertSame(24, $hours());
+
+        $this->switches('code_pay', ['pay_code||' => ['shows' => '1']]);
+        $this->publish();
+        $this->assertSame(24, $hours());
+
+        $this->withoutMiddleware([EnsureAdminStepUp::class, EnsureSecondApprover::class])
+            ->post(self::GATEWAYS . '/code_pay/ways', ['rows' => [['of' => $this->key('code_pay') . '|pay_code||', 'hold_hours' => '721']]])->assertSessionHasErrors('rows.0.hold_hours');
     }
 
     private function add(string $gateway, string $kind, string $programme, ?string $plan = null): void

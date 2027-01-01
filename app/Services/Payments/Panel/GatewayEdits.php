@@ -112,7 +112,7 @@ final class GatewayEdits
             if ($way !== null && isset($ties[SettingsContent::assignmentOf(way: $way)])) {
                 $content = ($row['gone'] ?? null) === '1'
                     ? $content->with(section: SettingsContent::WAYS, key: $row['of'], row: null)
-                    : $content->with(section: SettingsContent::WAYS, key: $row['of'], row: self::switches(row: $row) + array_intersect_key($row, array_flip(['min', 'max', 'integration'])));
+                    : $content->with(section: SettingsContent::WAYS, key: $row['of'], row: self::switches(row: $row) + array_intersect_key($row, array_flip(['min', 'max', 'integration', 'hold_hours'])));
             }
         }
 

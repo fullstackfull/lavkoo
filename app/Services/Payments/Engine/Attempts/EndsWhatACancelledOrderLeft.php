@@ -11,7 +11,8 @@ use Illuminate\Container\Attributes\Singleton;
 /**
  * An order was cancelled while its payment was open: what the customer holds to pay with is ended at the provider, and money a bank only holds is let go of.
  *
- * Tried when the order is cancelled, and again by everybody who follows open payments, because many doors write an order and a provider may be away.
+ * Tried when the order is cancelled, and again by whoever follows open payments, because many doors write an order and a provider may be away. An order let
+ * go of on a lender's promise is not touched: the ledger that keeps the promise gives it up.
  */
 #[Singleton]
 final class EndsWhatACancelledOrderLeft
@@ -36,7 +37,7 @@ final class EndsWhatACancelledOrderLeft
         }
         $group = Order::withoutGlobalScopes()->whereKey($orderId)->value('order_group_id');
 
-        return PaymentAttempt::query()->whereIn('state', self::OPEN)
+        return PaymentAttempt::query()->whereIn('state', self::OPEN)->whereNull('carried_out_at')
             ->where(static fn ($its) => $its->where('order_id', $orderId)->when(filled($group), static fn ($or) => $or->orWhere('order_group_id', $group)))
             ->pluck('id')->map(strval(...))->all();
     }
@@ -44,7 +45,7 @@ final class EndsWhatACancelledOrderLeft
     /** Answers whether its order was cancelled, and the provider was therefore asked. */
     public function end(PaymentAttempt $attempt): bool
     {
-        if (!$this->collected->isForNothing(attempt: $attempt)) {
+        if ($attempt->carried_out_at !== null || !$this->collected->isForNothing(attempt: $attempt)) {
             return false;
         }
         $id = (string) $attempt->id;

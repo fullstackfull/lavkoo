@@ -15,7 +15,7 @@ final class SettingsDifference
     /** What ties an account, and with it a company and a bank, to a market. Changing any of the rest is a matter of order and of on and off. */
     private const TIES = [
         SettingsContent::ASSIGNMENTS => ['currency', 'company', 'channels', 'methods', 'countries', 'products', 'closed', 'min', 'max', 'from', 'until'],
-        SettingsContent::WAYS => ['min', 'max', 'integration'],
+        SettingsContent::WAYS => ['min', 'max', 'integration', 'hold_hours'],
     ];
 
     public function __construct(private readonly MerchantAccounts $accounts)
