@@ -148,7 +148,7 @@ return new class extends Migration
                 $table->unsignedBigInteger('order_id')->nullable()->index();
                 $table->char('asked_for', 64);
                 $table->json('offers');
-                $table->timestamp('valid_until')->index();
+                $table->dateTime('valid_until')->index();
                 $table->timestamps();
                 $table->unique(['oto_account_id', 'asked_for'], 'oto_quotes_once');
             });

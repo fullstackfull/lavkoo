@@ -111,7 +111,7 @@ return new class extends Migration
                 $table->string('reason', 64)->nullable();
                 $table->unsignedBigInteger('remote_id')->nullable();
                 // The orders the customer placed with the held units.
-                $table->text('orders')->nullable();
+                $table->text('placed_orders')->nullable();
                 $table->timestamp('expires_at')->nullable();
                 $table->timestamps();
 

@@ -156,7 +156,7 @@ class FiguresFromOdoo
     /** The order the customer placed with the held units, or the hold itself while they are still paying. */
     private function saleOfTheHold(OdooStockHold $hold, int $productId): LocalRef
     {
-        $orderId = $hold->orders === null ? null : DB::table('order_details')->whereIn('order_id', $hold->orders)->where('product_id', $productId)->value('order_id');
+        $orderId = $hold->placed_orders === null ? null : DB::table('order_details')->whereIn('order_id', $hold->placed_orders)->where('product_id', $productId)->value('order_id');
 
         return new LocalRef(type: $orderId === null ? self::HOLD : UnitsOdooHasNotCounted::STORE, id: (string) ($orderId ?? $hold->id));
     }

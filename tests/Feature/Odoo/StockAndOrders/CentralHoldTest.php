@@ -202,13 +202,13 @@ class CentralHoldTest extends TestCase
 
         $this->travel(1)->minutes();
         $this->place(orderId: 100, order: ['transaction_ref' => 'by-card'], line: ['qty' => 3]);
-        $this->assertSame([null, [100]], OdooStockHold::query()->orderBy('id')->pluck('orders')->all());
+        $this->assertSame([null, [100]], OdooStockHold::query()->orderBy('id')->pluck('placed_orders')->all());
 
         $held->hold($this->basket(units: 1, line: 9));
         $this->place(orderId: 101, order: ['transaction_ref' => 'by-code']);
         $this->change(orderId: 101, order: ['order_status' => 'confirmed']);
         $held->letGoOfAttempt(attemptId: 'code');
-        $this->assertSame([[101], [100], null], OdooStockHold::query()->orderBy('id')->pluck('orders')->all());
+        $this->assertSame([[101], [100], null], OdooStockHold::query()->orderBy('id')->pluck('placed_orders')->all());
         $this->assertSame([OdooStockHold::HELD], OdooStockHold::query()->distinct()->pluck('state')->all());
     }
 

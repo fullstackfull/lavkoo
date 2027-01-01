@@ -7,6 +7,7 @@ use App\Jobs\Concerns\MarketOfTheWork;
 use App\Models\OtoNotification;
 use App\Models\OtoParcel;
 use App\Services\Fulfillment\Providers\Oto\OtoNotifications;
+use App\Services\Fulfillment\Providers\Oto\OtoSchema;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -35,7 +36,7 @@ class WorkOnOtoNotification implements ShouldQueue
     /** The market of the order the parcel belongs to: OTO's call is served across every country and can say nothing about it. */
     protected function storefrontToServe(): ?string
     {
-        $row = OtoNotification::find($this->notificationId, ['oto_account_id', 'order_reference']);
+        $row = OtoSchema::ready() ? OtoNotification::find($this->notificationId, ['oto_account_id', 'order_reference']) : null;
         $shipmentId = $row === null ? null : OtoParcel::where('oto_account_id', $row->oto_account_id)->where('order_number', $row->order_reference)->value('provider_fulfillment_id');
 
         return ($shipmentId === null ? null : MarketOfTheWork::ofFulfillment(fulfillmentId: $shipmentId)) ?? $this->storefrontCountry;

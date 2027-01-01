@@ -57,7 +57,7 @@ class UnitsOdooHasNotCounted
         return (int) DB::table('odoo_counted_units as counted')
             ->join('odoo_stock_holds as holds', 'holds.id', '=', 'counted.sale_id')
             ->where(['counted.place_id' => $place->id, 'counted.product_id' => $productId, 'counted.variant_key' => $variantKey, 'counted.sale_type' => FiguresFromOdoo::HOLD])
-            ->where('holds.state', OdooStockHold::HELD)->whereNull('holds.orders')->where('holds.expires_at', '>', now())
+            ->where('holds.state', OdooStockHold::HELD)->whereNull('holds.placed_orders')->where('holds.expires_at', '>', now())
             ->sum('counted.units');
     }
 

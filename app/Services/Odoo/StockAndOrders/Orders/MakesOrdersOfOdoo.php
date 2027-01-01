@@ -15,7 +15,7 @@ class MakesOrdersOfOdoo
 {
     public const PAID_WITH = 'odoo';
 
-    public function __construct(private readonly OrderStorefrontSnapshot $storefronts)
+    public function __construct(private readonly OrderStorefrontSnapshot $storefrontSnapshot)
     {
     }
 
@@ -43,9 +43,9 @@ class MakesOrdersOfOdoo
                     'variant' => $line['variant'], 'variation' => '[]', 'delivery_status' => 'pending', 'payment_status' => 'unpaid', 'is_stock_decreased' => 1, 'created_at' => now(), 'updated_at' => now(),
                 ]))] = $line['there'];
             }
-            $this->storefronts->record($orderId);
-            $this->storefronts->stampTheRowsOfASale($orderId);
-            $recorded = $this->storefronts->currencyOfRecord($orderId);
+            $this->storefrontSnapshot->record($orderId);
+            $this->storefrontSnapshot->stampTheRowsOfASale($orderId);
+            $recorded = $this->storefrontSnapshot->currencyOfRecord($orderId);
             if ($recorded !== null && $recorded !== $sale->currency) {
                 throw new SaleInDoubt('currency_differs');
             }

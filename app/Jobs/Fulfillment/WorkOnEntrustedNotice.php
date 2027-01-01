@@ -5,6 +5,7 @@ namespace App\Jobs\Fulfillment;
 use App\Jobs\Concerns\CarriesItsStorefront;
 use App\Jobs\Concerns\MarketOfTheWork;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedNotices;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedSchema;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -33,7 +34,7 @@ class WorkOnEntrustedNotice implements ShouldQueue
     /** The market of the order the parcel belongs to: the company's call is served across every country and can say nothing about it. */
     protected function storefrontToServe(): ?string
     {
-        $shipmentId = app(EntrustedNotices::class)->shipmentOf($this->noticeId);
+        $shipmentId = EntrustedSchema::ready() ? app(EntrustedNotices::class)->shipmentOf($this->noticeId) : null;
 
         return ($shipmentId === null ? null : MarketOfTheWork::ofFulfillment(fulfillmentId: $shipmentId)) ?? $this->storefrontCountry;
     }

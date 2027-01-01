@@ -148,8 +148,8 @@ class CentralHold
             ->where('created_at', '<=', $order->created_at)->where('expires_at', '>=', $order->created_at)->lockForUpdate()->get();
         foreach ($holds as $hold) {
             $isOfIt = array_intersect(array_column($hold->lines, 'product'), $sale->productIds()) !== [];
-            if ($isOfIt && !in_array($sale->orderId, $hold->orders ?? [], true)) {
-                $hold->update(['orders' => [...($hold->orders ?? []), $sale->orderId]]);
+            if ($isOfIt && !in_array($sale->orderId, $hold->placed_orders ?? [], true)) {
+                $hold->update(['placed_orders' => [...($hold->placed_orders ?? []), $sale->orderId]]);
             }
         }
     }
@@ -304,18 +304,18 @@ class CentralHold
     /** @param array{customer_id: int, is_guest: bool} $shopper */
     private function waiting(array $shopper): Builder
     {
-        return $this->ofNoPayment(OdooStockHold::query()->where($shopper)->where('state', OdooStockHold::HELD)->whereNull('orders'));
+        return $this->ofNoPayment(OdooStockHold::query()->where($shopper)->where('state', OdooStockHold::HELD)->whereNull('placed_orders'));
     }
 
     /** What this customer had and gave up a moment ago is free before it is asked for again. @param array{customer_id: int, is_guest: bool} $shopper @return Collection<int, OdooStockHold> */
     private function lettingGoNow(array $shopper): Collection
     {
-        return OdooStockHold::query()->where($shopper)->where('state', OdooStockHold::LETTING_GO)->whereNotNull('remote_id')->whereNull('orders')->get();
+        return OdooStockHold::query()->where($shopper)->where('state', OdooStockHold::LETTING_GO)->whereNotNull('remote_id')->whereNull('placed_orders')->get();
     }
 
     private function keptFor(string $attemptId): Builder
     {
-        return OdooStockHold::query()->where(['attempt_id' => $attemptId, 'state' => OdooStockHold::HELD])->whereNull('orders');
+        return OdooStockHold::query()->where(['attempt_id' => $attemptId, 'state' => OdooStockHold::HELD])->whereNull('placed_orders');
     }
 
     private function ofNoPayment(Builder $holds): Builder
@@ -342,7 +342,7 @@ class CentralHold
             return false;
         }
 
-        return OdooStockHold::query()->where(['place_id' => $place->id, 'state' => OdooStockHold::HELD])->whereIn('attempt_id', $attempts)->whereNull('orders')->where('expires_at', '>', now())->get()
+        return OdooStockHold::query()->where(['place_id' => $place->id, 'state' => OdooStockHold::HELD])->whereIn('attempt_id', $attempts)->whereNull('placed_orders')->where('expires_at', '>', now())->get()
             ->contains(static fn (OdooStockHold $hold): bool => collect($units)->every(static fn (array $asked): bool => collect($hold->lines)
                 ->contains(static fn (array $kept): bool => $kept['product'] === $asked['product'] && $kept['variant'] === $asked['variant'] && $kept['units'] >= $asked['units'])));
     }

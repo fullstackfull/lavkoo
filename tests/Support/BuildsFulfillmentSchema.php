@@ -230,6 +230,7 @@ trait BuildsFulfillmentSchema
             $t->boolean('is_guest')->default(false);
             $t->string('cart_group_id')->nullable();
             $t->unsignedBigInteger('product_id')->nullable();
+            $t->string('product_type', 20)->default('physical');
             $t->boolean('is_checked')->default(true);
             // A guest cart read asks for it -- `select "product_id", "quantity", "price" from "carts" where ...`.
             // `integer` defaulting 1, as BuildsProductCatalog declares it.

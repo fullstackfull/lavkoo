@@ -170,8 +170,8 @@ class TellsSales implements TellsOdoo
     /** @return list<OdooStockHold> */
     private function heldFor(OdooScope $scope, SaleOfTheShop $sale): array
     {
-        return OdooStockHold::query()->where(['scope_id' => $scope->id, 'state' => OdooStockHold::HELD])->whereNotNull('orders')->whereNotNull('remote_id')->get()
-            ->filter(static fn (OdooStockHold $hold): bool => in_array($sale->orderId, $hold->orders, true))->values()->all();
+        return OdooStockHold::query()->where(['scope_id' => $scope->id, 'state' => OdooStockHold::HELD])->whereNotNull('placed_orders')->whereNotNull('remote_id')->get()
+            ->filter(static fn (OdooStockHold $hold): bool => in_array($sale->orderId, $hold->placed_orders, true))->values()->all();
     }
 
     private function whyItCannotBeWrittenAgain(OdooScope $scope, SaleInOdoo $remote): ?string

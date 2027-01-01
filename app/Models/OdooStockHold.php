@@ -27,7 +27,7 @@ class OdooStockHold extends Model
         'customer_id' => 'integer',
         'is_guest' => 'boolean',
         'lines' => 'array',
-        'orders' => 'array',
+        'placed_orders' => 'array',
         'remote_id' => 'integer',
         'expires_at' => 'datetime',
     ];
