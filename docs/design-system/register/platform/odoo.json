@@ -1,0 +1,13 @@
+{
+    "resources/views/admin-views/odoo/documents/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.documents.ask-again",
+            "admin.accounting.odoo.documents.copy"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "Five stops on one road from the shop to the books, each a press away; under it the reasons that hold documents back, the most frequent first; then the documents as leaflets with the sum here beside the sum there"
+    }
+}
