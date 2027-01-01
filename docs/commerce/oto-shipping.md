@@ -121,8 +121,6 @@ These guards are red until the owner of each list agrees. The lines are a propos
 
 `ExternalWriteGuardTest`, which today says that a read may only use GET: six writes (`oto_create_order`, `oto_create_shipment`, `oto_update_order`, `oto_cancel_order`, `oto_cancel_shipment`, `oto_create_return`), the sign-in `oto_refresh_token`, the reads of `oto_*` that OTO documents as POST, and the client scanned through `OtoOperation`.
 
-`ASaudiShipmentTravelsAsItDidTest`, the recorded `both are asked about`: 23 -> 24. The round that asks for statuses looks once whether the shop has an account of OTO. No request differs.
-
 `app/Services/Fulfillment/Readiness/Staging/PersonalColumns.php`, among the columns that stay as "the number of another row, a flag, a date or a kind": `'oto_parcels.destination_identity', 'oto_places.identity'`. Both name a city of OTO's list and no person.
 
 `tests/Feature/StaffScope/StaffSliceSixScreensTest.php`, `test_the_two_registries_name_every_controller_of_the_slice`: 22 -> 24, for `OtoAccountController` and `OtoParcelController`. Both have a rule for every action.
@@ -140,6 +138,7 @@ These guards are red until the owner of each list agrees. The lines are a propos
 - A price is used for 30 minutes unless the account says otherwise, since OTO gives no validity.
 - A carrier takes perfume, sprays, liquids or cosmetics only after somebody confirmed it for that carrier.
 - OTO carries the shop's own goods and supplies none, so `supplies_goods` is off in its configuration and no product form, list or report offers it.
+- Opening the first account writes the setting `oto_account_was_opened`. A shop without it is known by its settings, and the round that asks for statuses puts no question to its database about OTO.
 - Its accounts have a book of their own (`KeepsItsOwnAccounts`); the other two carriers keep theirs where they were.
 - An account never serves by default. An operation that names none gets one that is shut.
 - Buying credit, withdrawing collected money, activating a contract and the short national address lookup are never called.
