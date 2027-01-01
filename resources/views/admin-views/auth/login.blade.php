@@ -4,7 +4,7 @@
 
     $markets = app(StorefrontChoice::class)->offered();
 @endphp
-<x-k.entry panel="admin" :title="translate($role) . ' | ' . translate('login')" :heading="translate('sign_in')"
+<x-k.entry panel="admin" :title="sideBySide([translate($role), translate('login')])" :heading="translate('sign_in')"
            :lead="translate('sign_in_to_run_the_stores')" :line="translate('every_shop_every_order_one_place')">
     @if ($markets !== [])
         <x-slot:under>

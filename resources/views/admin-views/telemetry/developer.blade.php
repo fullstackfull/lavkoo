@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('developer_portal') . ' — ' . translate($meta['label']))
+@section('title', sideBySide([translate('developer_portal'), translate($meta['label'])]))
 
 @php
     use App\Services\DeveloperPortal\WordsOfTheManual as Words;

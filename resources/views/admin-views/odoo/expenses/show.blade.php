@@ -52,7 +52,7 @@
                 <div class="k-exp-twin__two" aria-hidden="true"><i></i><i></i></div>
                 <div>
                     <h2>{{ translate('may_be_a_second_one') }}</h2>
-                    <p>{{ translate('expense_like_' . $expense->likeness_reason) }} @if ($like)<a href="{{ route('admin.odoo.expenses.show', $like->id) }}">{{ $like->name() }} <bdi>{{ $like->party_name }}</bdi></a> – <span class="k-num">{{ CostFormat::amount($like->total, $like->currency) }}</span>@endif</p>
+                    <p>{{ translate('expense_like_' . $expense->likeness_reason) }} @if ($like)<a href="{{ route('admin.odoo.expenses.show', $like->id) }}">{{ $like->name() }} <bdi>{{ $like->party_name }}</bdi></a>: <span class="k-num">{{ CostFormat::amount($like->total, $like->currency) }}</span>@endif</p>
                     @if ($seesAll)
                         <div class="k-exp-ways">
                             @if ($like)<form method="POST" action="{{ route('admin.odoo.expenses.likeness', $expense->id) }}">@csrf<input type="hidden" name="answer" value="one"><input type="hidden" name="of" value="{{ $like->id }}"><button class="k-btn k-btn--primary" type="submit">{{ translate('the_same_expense_keep_the_paper_with_it') }}</button></form>@endif
@@ -192,7 +192,7 @@
                     </dl>
                     @if ($expense->sending_reason)<x-k.word tone="warning">{{ $heldBecause }}</x-k.word>@endif
                     @if ($expense->odoo_total !== null)
-                        <p class="k-note">{{ translate('odoo_says') }}: <span class="k-num">{{ $money($expense->odoo_total) }}</span> – {{ translate('open') }} <span class="k-num">{{ $money($expense->odoo_open_amount) }}</span></p>
+                        <p class="k-note">{{ translate('odoo_says') }}: <span class="k-num">{{ $money($expense->odoo_total) }}</span>{{ session('direction') === 'rtl' ? '،' : ',' }} {{ translate('open') }} <span class="k-num">{{ $money($expense->odoo_open_amount) }}</span></p>
                     @endif
                     @if ($isApproved && $expense->evidence_of_id === null)
                         <div class="k-exp-ways">
@@ -234,7 +234,7 @@
                     <x-k.story>
                         @foreach ($expense->moments->sortByDesc('id') as $moment)
                             <x-k.moment :name="translate('expense_moment_' . $moment->what)" :icon="$marks[$moment->what] ?? 'edit'" :state="$loop->first ? 'now' : (in_array($moment->what, ['refused', 'held_back'], true) ? 'bad' : null)"
-                                        :when="mb_chr(0x2068) . ($names[$moment->admin_id] ?? ($moment->by_whom === 'odoo' ? 'Odoo' : translate('the_shop'))) . mb_chr(0x2069) . ' – ' . dateForItsReaders($moment->created_at, 'j M Y, H:i')">
+                                        :when="mb_chr(0x2068) . ($names[$moment->admin_id] ?? ($moment->by_whom === 'odoo' ? 'Odoo' : translate('the_shop'))) . mb_chr(0x2069) . (session('direction') === 'rtl' ? '، ' : ', ') . dateForItsReaders($moment->created_at, 'j M Y, H:i')">
                                 @if (filled($moment->said()))<bdi>{{ $moment->said() }}</bdi>@endif
                             </x-k.moment>
                         @endforeach

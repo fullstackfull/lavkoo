@@ -87,7 +87,7 @@ final readonly class DeskOfThePage
         $country = $account->country === '' ? translate('all_markets_platform_default') : ProductCountry::label(country: $account->country);
         $name = $account->string('name');
 
-        return $key === $account->country ? $country : trim(($name !== '' ? $name : '#' . $key) . ' · ' . $country);
+        return $key === $account->country ? $country : sideBySide([$name !== '' ? $name : '#' . $key, $country]);
     }
 
     /** @param array<string, mixed> $with */

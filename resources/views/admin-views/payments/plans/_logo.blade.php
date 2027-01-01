@@ -2,7 +2,7 @@
 <section class="k-pane k-pay-pad">
     <h2 class="k-title">{{ translate('pay_plan_the_logo_of_the_company') }}</h2>
     <p class="k-pay-quiet">{{ translate('pay_plan_only_the_file_the_company_gives_its_merchants_until_then_its_name_stands_as_text') }}</p>
-    @if ($mark)<p class="k-pay-quiet">{{ translate('pay_plan_where_the_file_is_from') }}: <bdi>{{ $mark->source }}</bdi> @if ($mark->terms) — {{ translate('pay_plan_terms') }}: <bdi>{{ $mark->terms }}</bdi>@endif</p>@endif
+    @if ($mark)<p class="k-pay-quiet">{{ translate('pay_plan_where_the_file_is_from') }}: <bdi>{{ $mark->source }}</bdi>@if ($mark->terms){{ session('direction') === 'rtl' ? '،' : ',' }} {{ translate('pay_plan_terms') }}: <bdi>{{ $mark->terms }}</bdi>@endif</p>@endif
     @if ($mayChangeTheLogo)
         <form action="{{ route('admin.payments.gateways.plans.mark', ['gateway' => $gateway->key]) }}" method="post" enctype="multipart/form-data">
             @csrf

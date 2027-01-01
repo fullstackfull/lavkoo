@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', $question . ' — ' . translate('analytics'))
+@section('title', sideBySide([$question, translate('analytics')]))
 
 @php use App\Services\Analytics\Reporting\Window; @endphp
 

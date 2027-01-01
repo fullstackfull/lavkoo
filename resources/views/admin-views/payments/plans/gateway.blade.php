@@ -1,7 +1,7 @@
 {{-- What one gateway shows under a price in one market. Paying with it has a switch of its own on the page of the gateway and is not touched here. --}}
 @extends('layouts.admin.app')
 
-@section('title', $name . ' – ' . translate('pay_plan_plan_under_the_price'))
+@section('title', sideBySide([$name, translate('pay_plan_plan_under_the_price')]))
 
 @section('content')
     <x-k.area name="payments" script />

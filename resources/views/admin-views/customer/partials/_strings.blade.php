@@ -23,7 +23,7 @@
                 <td class="k-string" aria-hidden="true">
                     <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 22 Q50 74 100 22" /></svg>
                     @foreach ($string['beads'] as $bead)
-                        <span style="--k-at: {{ $bead['at'] }}; --k-hangs: {{ $bead['hangs'] }}; --k-b: {{ $loop->index }}" data-k-tip="{{ $bead['name'] }}" data-k-tip-note="{{ translate('points_given') }} {{ $bead['says']['given'] }} — {{ translate('points_used') }} {{ $bead['says']['used'] }}">
+                        <span style="--k-at: {{ $bead['at'] }}; --k-hangs: {{ $bead['hangs'] }}; --k-b: {{ $loop->index }}" data-k-tip="{{ $bead['name'] }}" data-k-tip-note="{{ translate('points_given') }} {{ $bead['says']['given'] }}{{ session('direction') === 'rtl' ? '،' : ',' }} {{ translate('points_used') }} {{ $bead['says']['used'] }}">
                             @if ($bead['given'])<i class="k-bead" style="--k-size: {{ $bead['given'] }}"></i>@endif
                             @if ($bead['used'])<i class="k-bead is-used" style="--k-size: {{ $bead['used'] }}"></i>@endif
                         </span>

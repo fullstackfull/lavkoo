@@ -1,6 +1,6 @@
 {{-- One product and where its units stand: a length for each warehouse, and what stands nowhere yet is only hatched. --}}
 @php
-    $places = $warehouses->map(static fn ($warehouse): array => ['name' => $warehouse->name . (isset($shops[$warehouse->seller_id]) ? ' — ' . $shops[$warehouse->seller_id] : ''), 'units' => $breakdown['by_warehouse'][$warehouse->id] ?? 0])->where('units', '>', 0)->values();
+    $places = $warehouses->map(static fn ($warehouse): array => ['name' => sideBySide([$warehouse->name, $shops[$warehouse->seller_id] ?? null]), 'units' => $breakdown['by_warehouse'][$warehouse->id] ?? 0])->where('units', '>', 0)->values();
     $elsewhere = max(0, $breakdown['allocated'] - $places->sum('units'));
     $all = max(1, $breakdown['allocated'] + $breakdown['unallocated']);
 @endphp

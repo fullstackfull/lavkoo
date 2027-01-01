@@ -20,7 +20,7 @@
                                 @endphp
                                 <a href="{{ $editable ? route('admin.banner.update', ['id' => $card['banner_id']]) : (Route::has('admin.theme.builder.index') ? route('admin.theme.builder.index', ['page' => $group['page']]) : '#') }}"
                                    @class(['k-contact', 'is-' . ($card['span'] ?? 'small'), 'is-off' => empty($card['published']) && $editable, 'is-linked' => $editable])
-                                   data-k-tip="{{ implode(' — ', array_filter([$card['title'] ?? '', !empty($card['span']) ? translate($card['span'] . '_tile') : '', $editable ? translate('edit') : translate('in_builder')])) }}"
+                                   data-k-tip="{{ sideBySide([$card['title'] ?? '', !empty($card['span']) ? translate($card['span'] . '_tile') : '', $editable ? translate('edit') : translate('in_builder')]) }}"
                                    aria-label="{{ ($editable ? translate('edit') : translate('in_builder')) . ' ' . ($card['title'] ?? '') }}">
                                     <img src="{{ $card['image'] ?: dynamicAsset(path: 'public/assets/back-end/img/400x400/img2.jpg') }}" alt="" loading="lazy">
                                     @if ($editable && empty($card['published']))<b class="k-contact__off">{{ translate('unpublished') }}</b>@endif

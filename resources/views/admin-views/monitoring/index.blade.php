@@ -4,7 +4,7 @@
     use App\Services\Monitoring\InWords;
 @endphp
 
-@section('title', $section === 'overview' ? translate('monitoring') : translate('monitoring') . ' — ' . translate($meta['label']))
+@section('title', $section === 'overview' ? translate('monitoring') : sideBySide([translate('monitoring'), translate($meta['label'])]))
 
 @section('content')
     <x-k.area name="machine-room" script />
