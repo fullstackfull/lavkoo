@@ -45,7 +45,7 @@ final class WhatACustomerIsToldWhenAPaymentDoesNotStartTest extends PaymentEngin
         PaymentAccountAssignment::query()->update(['channels' => json_encode(['ios'])]);
         $answer = $this->dueOf($order);
         self::assertSame(
-            [false, null, 'payment-method'],
+            [false, null, 'payment_way_not_offered'],
             [$answer['status'], $answer['redirect_link'], $answer['refusal']],
             'Without a name the app is answered 401, and signs its customer out.',
         );
@@ -64,7 +64,7 @@ final class WhatACustomerIsToldWhenAPaymentDoesNotStartTest extends PaymentEngin
 
         $answer = $this->dueOf($order);
 
-        self::assertSame([false, 'payment-open'], [$answer['status'], $answer['refusal']]);
+        self::assertSame([false, 'payment_is_still_decided'], [$answer['status'], $answer['refusal']]);
         self::assertSame(1, DB::table('payment_requests')->count());
     }
 

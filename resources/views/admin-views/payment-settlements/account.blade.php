@@ -20,7 +20,7 @@
             </form>
             @forelse ($figures->flatMap(static fn (array $of) => array_values($of)) as $sum)
                 <section class="k-settle__balance" aria-label="{{ $sum->currency }}">
-                    <h2 class="k-title">{{ translate('what_the_statements_come_to') }} · <span dir="ltr">{{ $sum->currency }}</span></h2>
+                    <h2 class="k-title">{{ translate('what_the_statements_come_to') }} (<span dir="ltr">{{ $sum->currency }}</span>)</h2>
                     <dl>
                         <div class="is-sum"><dt>{{ translate('opening_balance') }}</dt><dd class="k-num" dir="ltr">{{ amountWithCode($sum->opening->toFloat(), $sum->currency) }}</dd></div>
                         @foreach (LineKind::cases() as $kind)
@@ -52,7 +52,7 @@
                     <li>
                         <a href="{{ route('admin.payment-settlements.profiles.edit', $profile->id) }}">
                             <b><bdi>{{ $profile->name }}</bdi></b>
-                            <span>{{ collect([$profile->market === null ? null : \App\Services\Storefront\StorefrontChoice::nameOf(country: $profile->market), $profile->currency])->filter()->implode(' · ') ?: translate('holds_for_everything_without_rules_of_its_own') }}</span>
+                            <span>{{ sideBySide([$profile->market === null ? null : \App\Services\Storefront\StorefrontChoice::nameOf(country: $profile->market), $profile->currency]) ?: translate('holds_for_everything_without_rules_of_its_own') }}</span>
                             <span>{{ translate('from') }} {{ dateForItsReaders($profile->starts_on, 'j M Y') }}@if ($profile->ends_on) {{ translate('to') }} {{ dateForItsReaders($profile->ends_on, 'j M Y') }}@endif</span>
                             <x-k.badge :tone="['approved' => 'success', 'proposed' => 'info'][$profile->state->value] ?? 'neutral'">{{ $profile->state->inWords() }}</x-k.badge>
                         </a>

@@ -4,6 +4,7 @@ namespace Tests\Feature\PaymentEngine\Doors;
 
 use App\Enums\Payments\PaymentChannel;
 use App\Enums\Payments\PaymentState;
+use App\Exceptions\PaymentWayNotOfferedException;
 use App\Models\PaymentRequest;
 use App\Models\User;
 use App\Services\Payments\Doors\StartAtTheDoor;
@@ -97,7 +98,7 @@ class TheAppIsToldWhatIsDecidedTest extends DoorsTestCase
 
         $answer = $this->start('EG', 'stripe')->assertForbidden();
 
-        $this->assertSame('payment-method', $answer->json('errors.0.code'));
+        $this->assertSame(PaymentWayNotOfferedException::CODE, $answer->json('errors.0.code'));
         $this->assertSame([self::ITS_GATEWAY], array_column($answer->json('methods_available_now'), 'key_name'));
         $this->assertSame(0, PaymentRequest::query()->count());
 
