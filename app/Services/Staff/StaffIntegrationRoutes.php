@@ -12,6 +12,11 @@ use App\Http\Controllers\Admin\Accounting\OdooMappingController;
 use App\Http\Controllers\Admin\Accounting\OdooOutboxController;
 use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
+use App\Http\Controllers\Admin\Odoo\CentreController as OdooCentreController;
+use App\Http\Controllers\Admin\Odoo\ConnectionController as OdooShopConnectionController;
+use App\Http\Controllers\Admin\Odoo\StreamController as OdooStreamController;
+use App\Http\Controllers\Admin\Odoo\TieController as OdooTieController;
+use App\Http\Controllers\Admin\Odoo\WaitingController as OdooWaitingController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountOperationsController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAttentionController;
@@ -286,6 +291,16 @@ final class StaffIntegrationRoutes
             'index' => ['list', 'company.input:entity?'],
             'build' => ['company.input:entity'],
         ],
+        // The centre of the shops and Odoo decides for the whole installation: a connection carries every market, a stop holds all of them, and a row of the trail names
+        // none, so whoever is restricted to some countries does not reach it.
+        OdooCentreController::class => ['index' => ['unavailable'], 'turn' => ['unavailable'], 'settle' => ['unavailable'], 'stop' => ['unavailable'], 'lift' => ['unavailable'], 'trail' => ['unavailable']],
+        OdooShopConnectionController::class => [
+            'create' => ['unavailable'], 'show' => ['unavailable'], 'store' => ['unavailable'], 'update' => ['unavailable'], 'look' => ['unavailable'], 'acceptAnother' => ['unavailable'],
+            'letWrite' => ['unavailable'], 'openNotices' => ['unavailable'], 'closeNotices' => ['unavailable'], 'destroy' => ['unavailable'], 'addStream' => ['unavailable'],
+        ],
+        OdooStreamController::class => ['show' => ['unavailable'], 'open' => ['unavailable'], 'decide' => ['unavailable'], 'preview' => ['unavailable'], 'accept' => ['unavailable']],
+        OdooTieController::class => ['index' => ['unavailable'], 'store' => ['unavailable'], 'destroy' => ['unavailable']],
+        OdooWaitingController::class => ['index' => ['unavailable'], 'approval' => ['unavailable'], 'conflict' => ['unavailable'], 'unknown' => ['unavailable'], 'event' => ['unavailable'], 'heard' => ['unavailable']],
     ];
 
     /** @return list<class-string> the controllers whose actions a staff country scope covers among the integrations of slice 6 */

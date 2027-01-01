@@ -1,0 +1,111 @@
+{
+    "resources/views/admin-views/odoo/engine/centre.blade.php": {
+        "name": "Centre",
+        "kind": "page",
+        "windows": [
+            "odoo-lift-{{ $stop->id }}",
+            "odoo-settle",
+            "odoo-stop",
+            "odoo-turn",
+            "odoo-turn-proof"
+        ],
+        "forms": [
+            "admin.accounting.odoo.shops.lift",
+            "admin.accounting.odoo.shops.settle",
+            "admin.accounting.odoo.shops.stop",
+            "admin.accounting.odoo.shops.turn"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two shores with a thread for each stream between a part of the shop and its company in Odoo: whole while it runs, dashed while it waits, and the one press that stops it all"
+    },
+    "resources/views/admin-views/odoo/engine/connection.blade.php": {
+        "name": "Connection",
+        "kind": "page",
+        "windows": [
+            "odoo-another",
+            "odoo-connection",
+            "odoo-gone",
+            "odoo-notices",
+            "odoo-writes"
+        ],
+        "forms": [
+            "admin.accounting.odoo.shops.connections.another",
+            "admin.accounting.odoo.shops.connections.destroy",
+            "admin.accounting.odoo.shops.connections.look",
+            "admin.accounting.odoo.shops.connections.notices",
+            "admin.accounting.odoo.shops.connections.notices.close",
+            "admin.accounting.odoo.shops.connections.store",
+            "admin.accounting.odoo.shops.connections.streams",
+            "admin.accounting.odoo.shops.connections.writes"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Four steps from an address to an open stream; what is typed at the start, and what the server turned out to be beside it on a turned leaf"
+    },
+    "resources/views/admin-views/odoo/engine/stream.blade.php": {
+        "name": "Stream",
+        "kind": "page",
+        "windows": [
+            "odoo-accept-{{ $key }}",
+            "odoo-decide-{{ $key }}",
+            "odoo-open"
+        ],
+        "forms": [
+            "admin.accounting.odoo.shops.stop",
+            "admin.accounting.odoo.shops.streams.accept",
+            "admin.accounting.odoo.shops.streams.decide",
+            "admin.accounting.odoo.shops.streams.open",
+            "admin.accounting.odoo.shops.streams.preview"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Fifteen gates, one for each kind of data, with two small threads that show which way it goes; an open gate holds its rules and, beside them, what a first reading would do"
+    },
+    "resources/views/admin-views/odoo/engine/ties.blade.php": {
+        "name": "Ties",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.shops.ties.destroy",
+            "admin.accounting.odoo.shops.ties.index",
+            "admin.accounting.odoo.shops.ties.store"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's record at one end and Odoo's at the other, with the reason of the proposal on the thread between: whole when it is certain"
+    },
+    "resources/views/admin-views/odoo/engine/trail.blade.php": {
+        "name": "Trail",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.shops.trail"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A diary by days: who did what, in the person's own words, with what it was and what it is folded below"
+    },
+    "resources/views/admin-views/odoo/engine/waiting.blade.php": {
+        "name": "Waiting",
+        "kind": "page",
+        "windows": [
+            "odoo-no-{{ $row->id }}",
+            "odoo-yes-{{ $row->id }}"
+        ],
+        "forms": [
+            "admin.accounting.odoo.shops.waiting.approval",
+            "admin.accounting.odoo.shops.waiting.conflict",
+            "admin.accounting.odoo.shops.waiting.event",
+            "admin.accounting.odoo.shops.waiting.heard",
+            "admin.accounting.odoo.shops.waiting.unknown"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Five trays on the stage, the chosen one lit, and its leaves below with the two answers each of them may be given"
+    }
+}

@@ -4,14 +4,30 @@ Part ENGINE of [PROGRAM.md](PROGRAM.md). Code `app/Services/Odoo/Engine`, tests 
 
 ## Where it stands
 
-Done, passed on MariaDB 10.11 and SQLite against `tests/Support/Odoo/OdooInMemory.php` over JSON-2 and XML-RPC, and the two doors and a walk **verified on a test Odoo 19.0 and 18.0** (`AgainstARealOdooTest`, with `ODOO_LAB_WHERE`). Not switched on in production:
+Done, passed on MariaDB 10.11 and SQLite against `tests/Support/Odoo/OdooInMemory.php` over JSON-2 and XML-RPC, and the doors, a walk and discovery **verified on a test Odoo 17.0, 18.0 and 19.0** (`AgainstARealOdooTest`, with `ODOO_LAB_WHERE`). Not switched on in production:
 
-- who this shop is, which Odoo database an account really leads to, scopes, policies with a field and a write of their own, stops, links, references;
-- the reading door, the writing door, the outbox and its worker, the walks through what changed and their worker, the preview, conflicts, approvals, the decision of a person on a write nobody knows the end of.
+- who this shop is, which Odoo database an account really leads to, several connections each with its own key, scopes, policies with a field and a write of their own, stops, links, references;
+- the reading door, the writing door, the outbox and its worker, the walks through what changed and their worker, the preview, conflicts, approvals, the decision of a person on a write nobody knows the end of;
+- discovery (release, companies, warehouses, models, rights) and per domain what was proved: looked at, signed in, reading proved, writing tried, not available, waiting for approval;
+- a notice from Odoo at `/api/odoo-notices/{key}`, which only makes the next reading come earlier: nothing in it is believed;
+- the centre at `/admin/accounting/odoo/shops`, a tab beside the books, whose own pages and links stay as they were.
 
-Not done: discovery and capability states, webhooks, the pages at `/admin/accounting/odoo`, credentials of a second connection.
+Not tried: MySQL itself (MariaDB only), a walk over a database with many thousands of records, and any Odoo with somebody's real data.
 
-**Next, first step for whoever goes on:** `Capabilities` in the engine: per account and domain `signed in`, `reading proved`, `writing tried`, `not available`, `waiting for approval`, each with its reason, from `Shapes`, `OdooConnection` and `odoo_writes`.
+**Next, first step for whoever goes on:** put the lines below into the hand-kept lists, if the owner of the lists agrees. Then `tests/Support/Odoo/FakeOdooServer` of the lab in place of `OdooInMemory`, when it is there.
+
+## The centre
+
+| page | answers | route `admin.accounting.odoo.shops.` |
+|---|---|---|
+| overview | does it run, what is stopped, what waits; switch, stop, lift | `index`, `turn`, `stop`, `lift`, `settle` |
+| connection | address and key, a look that only reads, company and market, may it write, the address for notices | `connections.*` |
+| stream | fifteen domains: direction, first day, who decides, batch, rules for a field, switches of single acts, preview and its acceptance | `streams.*` |
+| matching records | proposals and ties, one or many | `ties.*` |
+| waits for a person | approvals, lost answers, conflicts, events, records | `waiting.*` |
+| who changed what | the trail, with before and after | `trail` |
+
+A stop asks for a reason and nothing else. Everything that opens something asks for the password again. An employee restricted to some countries does not reach these pages: a connection carries every market. Words of a code are in `Words`; an unknown code is shown as it came.
 
 ## What a part does
 
@@ -22,6 +38,7 @@ Ask for the contracts in the constructor; the provider of the engine binds them.
 | tell Odoo what happened | `TellsOdoo`, and `ShopOutbox::record()` inside the transaction of the change | `odoo.tells` |
 | write at all | `DeclaresOdooWrites`: name, domain, model, method of every write. What is not declared is refused | `odoo.writes` |
 | take in what changed | `HearsOdoo` | `odoo.hears` |
+| propose which record of ours is which of theirs | `ProposesTies`, giving `Data\TieProposal` | `odoo.ties` |
 
 Added to the contracts here: `DeclaresOdooWrites`, `NamesReferences` (the one maker of references), `WeighsChanges` (echo, change or conflict, by the values last agreed), `StatesAnAmount` (what the person who approves is shown), `Data\OdooOperation`, `Data\WeighedChanges`.
 
@@ -54,7 +71,7 @@ Off until all of these are open: `ODOO_ENABLED`, the engine, the scope, the dire
 | `Domain/Sync/SyncRunner.php` `after()`, `cursorOf()` | `Walk.php` | adapted: the later seconds are asked for as `>= S + 1s`, a walk ends at an empty page |
 | `Domain/Odoo` `ServerIdentity` | `DatabaseIdentity.php` | adapted: tied to an account, holds it when it changes |
 | `Domain/Odoo` `CircuitBreaker` | `Line.php` | replaced: kept in the row of the connection, no Redis |
-| `Domain/Odoo` `CapabilityLadder`, `CapabilityDiscovery` | next step | |
+| `Domain/Odoo` `CapabilityLadder`, `CapabilityDiscovery` | `Capabilities.php`, `Discovery.php` | adapted: what was proved by a real answer is told apart from what the rights only promise |
 
 ## Lists kept by hand that wait for a line
 
@@ -64,6 +81,10 @@ The guards are red and were not touched.
 - `tests/Feature/SalesChannels/ChannelHttpTest.php`, calls that are not a GET and only read: `'odoo.engine_read'`.
 - `tests/Feature/Queue/EveryScheduledCommandDeclaresItsMarketTest.php`: `odoo:hear` and `odoo:tell`, `THE_RECORD_IT_SWEEPS`, evidence `app/Models/Odoo/OdooScopeRow.php` / `storefront_country`; both in the list of those that consult the pause; the size 50 becomes 52.
 - `docs/gcc/table-ownership.json`: the fifteen `odoo_*` tables of the migration. `odoo_installations`, `odoo_databases`, `odoo_connections`, `odoo_shapes`, `odoo_stops` belong to the platform; the others are of a scope and carry `scope_id`.
-- `ACompanyIsWrittenFromItsCountryTest`: SOURCES `OdooScopeRow` (`$this->legal_entity_id`), `TellingRun` (`$event->legal_entity_id`), `Outbox` (`$event->legalEntityId`); READS_ONLY `OdooEvent`, `OdooScope`, `ShopEvent`, `ScopeBook`.
-- `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest` and `tests/Fixtures/storefront-key-stored-readings.php`: `OdooScopeRow::asScope`, `Outbox::keep`, `TellingRun::asShopEvent`, one reading each, taken for the shop.
+- `ACompanyIsWrittenFromItsCountryTest`: SOURCES `OdooScopeRow` (`$this->legal_entity_id`), `TellingRun` (`$event->legal_entity_id`), `Outbox` (`$event->legalEntityId`); `ScopeSettings` and `ConnectionController` (the company a person chose for the stream); READS_ONLY `OdooEvent`, `OdooScope`, `ShopEvent`, `ScopeBook`, `Centre`.
+- `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest` and `tests/Fixtures/storefront-key-stored-readings.php`: `OdooScopeRow::asScope`, `Outbox::keep`, `TellingRun::asShopEvent`, one reading each; `ConnectionController::addStream`, `Centre::nameOf`, `ScopeSettings::add`, two each; `engine/centre.blade.php` four and `engine/connection.blade.php` three. All taken for the shop.
 - `PersonalColumns`: every `odoo_*.reason` holds a code of ours or an employee's words, `odoo_databases.identity` a digest, `odoo_trail.before/after` settings without secrets.
+- `EveryMoneyMovementHasADecisionTest`: `odoo_approvals.amount` moves nothing; it is what the person who approves was shown.
+- `EveryCredentialWriteOfThePanelAsksAgainTest`, OF_THE_PLATFORM: `POST admin/accounting/odoo/shops/connections` and `POST admin/accounting/odoo/shops/connections/{account}`, both with `api_key`; the size 32 becomes 34. Both ask for the password and for a second person already.
+- `EveryServiceClassIsReachedBySomethingTest` is red for one contract of the base, the one that gives the rows to match money with. It waits for the part that matches money and needs no line. Its name is left out here on purpose: the guard takes any file that names a class for a use of it.
+- `EveryColumnAddedToOurOwnTablesRollsBackTest`, REACHES_OUR_OWN_TABLES, last line: `'2027_07_01_100100_hear_a_hint_of_odoo_and_keep_what_a_preview_found.php',`. Tried with the line in place: this test and `EveryColumnAddedToTheInstallationsTablesRollsBackTest` are both green, so the migration goes back and comes again. The line was taken out again.
