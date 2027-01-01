@@ -13,12 +13,14 @@ class OnlyTheShopsThatNameAGatewayHaveItTest extends TestCase
 {
     private const THE_SIX = ['qi_card', 'zaincash', 'fastpay', 'fib', 'asiapay', 'wayl'];
 
-    public function test_this_shop_names_the_six_and_has_every_connector_that_is_built(): void
+    public function test_this_shop_names_the_six_with_every_connector_or_none_of_them(): void
     {
-        $this->assertSame(self::THE_SIX, app(GatewaysOfThisShop::class)->all());
-        $this->assertSame([], array_diff(array_keys(IraqGatewaysServiceProvider::CONNECTORS), self::THE_SIX));
-        foreach (array_keys(IraqGatewaysServiceProvider::CONNECTORS) as $gateway) {
-            $this->assertNotNull(app(PaymentConnectors::class)->connector($gateway), $gateway);
+        $named = is_file(base_path(GatewaysOfThisShop::FILE)) ? self::THE_SIX : [];
+
+        $this->assertSame($named, app(GatewaysOfThisShop::class)->all());
+        $this->assertSame(self::THE_SIX, array_keys(IraqGatewaysServiceProvider::CONNECTORS));
+        foreach (self::THE_SIX as $gateway) {
+            $this->assertSame($named !== [], app(PaymentConnectors::class)->connector($gateway) !== null, $gateway);
         }
     }
 
