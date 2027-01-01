@@ -167,7 +167,7 @@ class POSController extends Controller
             'l_name' => 'required',
             'email' => ['required', 'email', 'unique:users', new OneAccountPerEmail()],
             'phone' => (new OneAccountPerPhone(message: OneAccountPerPhone::ALREADY_REGISTERED))->before(['unique:users']),
-            'country' => 'required',
+            'country' => 'required|string|max:191',
             'city' => 'required',
             // Not every country has postcodes, and the form that begins with the country knows which have.
             'zip_code' => $placesAreServed ? 'nullable' : 'required',

@@ -228,6 +228,7 @@ class ACustomerChoosesHowTheBasketIsBroughtTest extends ApiAddressTestCase
         );
         app(OtoPlaces::class)->read($accounts->configOf($account), 'SA');
         app(OtoPickupPlaces::class)->read($accounts->configOf($account));
+        $this->assertDatabaseHas('oto_pickup_places', ['oto_account_id' => $account->id, 'is_used' => false]);
         OtoPickupPlace::query()->update(['is_used' => true]);
         OtoChoiceRule::create(['oto_account_id' => $account->id, 'title' => 'Everywhere', 'rank_by' => OtoChoiceRule::CUSTOMER, 'carriers' => $carriers]);
     }
