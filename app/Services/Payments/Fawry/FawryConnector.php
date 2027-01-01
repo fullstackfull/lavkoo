@@ -57,6 +57,9 @@ final class FawryConnector implements EndsWhatWaits, PaymentConnector
         'FAILED' => PaymentState::FAILED,
     ];
 
+    /** The number of an order on a page of Fawry that took no money yet: good for cancelling it, and never the reference of the payment. */
+    private const OPEN_ON_ITS_PAGE = 'fawry_open_on_its_page';
+
     private const GIVEN_BACK = ['REFUNDED', 'PARTIAL_REFUNDED'];
 
     public function __construct(private readonly FawryClient $fawry, private readonly FawryCharge $charges)
@@ -187,7 +190,7 @@ final class FawryConnector implements EndsWhatWaits, PaymentConnector
     public function end(AccountInUse $account, Attempt $attempt): ProviderAnswer
     {
         $before = $this->stateOrThrow(account: $account, attempt: $attempt);
-        $number = $before->reference ?? $attempt->providerReference;
+        $number = $before->reference ?? $attempt->providerReference ?? $before->keep[self::OPEN_ON_ITS_PAGE] ?? null;
 
         if ($before->state === PaymentState::AUTHORISED) {
             $this->fawry->voidAuthorisation(account: $account, reference: FawryReference::of(attemptId: $attempt->id));
@@ -329,7 +332,10 @@ final class FawryConnector implements EndsWhatWaits, PaymentConnector
             currency: $said->text('currencyCode') ?: null,
             ourReference: $attempt->id,
             said: $doubt,
-            keep: $isTaken ? array_filter(self::whatItCost(said: $said), static fn (string $one): bool => $one !== '') : [],
+            keep: array_filter(
+                $isTaken ? self::whatItCost(said: $said) : [self::OPEN_ON_ITS_PAGE => $isShownByUs ? null : $number],
+                static fn (?string $one): bool => $one !== null && $one !== '',
+            ),
             // A number whose own answer was lost is found here and shown; a picture or a link is told once only.
             shown: $way === FawryWay::NUMBER ? FawryShown::number(number: $number, endsAtMs: self::endIn(said: $said, attempt: $attempt)) : null,
         );

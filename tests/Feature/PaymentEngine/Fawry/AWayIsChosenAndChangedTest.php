@@ -17,6 +17,7 @@ use App\Services\Payments\Engine\StartsAPayment;
 use App\Services\Payments\Fawry\FawryConnector;
 use DomainException;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\PaymentEngine\Engine\PaymentEngineTestCase;
 use Tests\Support\Payments\OpensLocalAccounts;
 use Tests\Support\Payments\PaysThroughFawry;
@@ -46,22 +47,45 @@ final class AWayIsChosenAndChangedTest extends PaymentEngineTestCase
         parent::setUp();
 
         $this->account = $this->aShopWithFawry(secrets: ['number_valid_minutes' => '60']);
-        PaymentAccountAssignment::query()->where('account_id', $this->account->id)->update(['methods' => json_encode(['pay_code', 'mobile_wallet', 'pay_later'])]);
-        foreach ([self::NUMBER, self::WALLET, self::VALU] as $way) {
-            PaymentAccountWay::query()->create([
-                'account_id' => $this->account->id, 'market' => 'EG', 'company_id' => $this->account->legal_entity_id, 'currency' => 'EGP', 'pays' => true, 'shows' => true, ...$way,
-            ]);
-        }
+        PaymentAccountAssignment::query()->where('account_id', $this->account->id)->update(['methods' => json_encode(['pay_code', 'mobile_wallet', 'provider_app', 'card', 'pay_later'])]);
+        array_map($this->carries(...), [self::NUMBER, self::WALLET, self::VALU]);
         $this->order = $this->anOrderOf('EG', (int) $this->account->legal_entity_id, 125.50);
     }
 
-    public function test_each_way_is_asked_for_as_it_was_chosen(): void
+    /** @return array<string, array{0: array<string, string>, 1: string, 2: string|null}> the way, its name at Fawry and how it is shown, null where the customer goes to its page */
+    public static function everyWay(): array
     {
-        $this->assertSame(ShownToPay::QR, $this->started($this->chosen(self::WALLET, order: null))->shown->as);
-        $valu = $this->started($this->chosen(self::VALU, order: null));
+        return [
+            'number' => [self::NUMBER, 'PayAtFawry', ShownToPay::CODE],
+            'wallet' => [self::WALLET, 'MWALLET', ShownToPay::QR],
+            'myFawry' => [['kind' => 'provider_app'], 'MYFAWRY', ShownToPay::QR],
+            'card' => [['kind' => 'card'], 'CARD', null],
+            'valU' => [self::VALU, 'VALU', null],
+            'Souhoola' => [['kind' => 'pay_later', 'programme' => 'souhoola'], 'SOUHOOLA', null],
+            'Forsa' => [['kind' => 'pay_later', 'programme' => 'forsa'], 'FORSA', null],
+            'Taqseet' => [['kind' => 'pay_later', 'programme' => 'myfawry_taqseet'], 'MYFAWRYTAQSEET', null],
+        ];
+    }
 
-        $this->assertNull($valu->shown);
-        $this->assertSame(['MWALLET', 'VALU'], array_column(array_column($this->fawry->asked, 'body'), 'paymentMethod'));
+    /** @param array<string, string> $way */
+    #[DataProvider('everyWay')]
+    public function test_each_way_goes_from_the_choice_to_the_money_and_opens_again_without_a_second_one(array $way, string $code, ?string $as): void
+    {
+        $this->carries($way);
+        $attempt = $this->started($this->chosen($way));
+        $this->assertSame([PaymentState::WAITING, $as], [$attempt->state, $attempt->shown?->as]);
+
+        $again = $this->started($this->chosen($way));
+        if ($as !== null) {
+            $this->assertSame([$attempt->id, $attempt->shown->text], [$again->id, $again->shown->text]);
+            $this->assertSame([$code], array_column($this->fawry->orders, 'paymentMethod'));
+        } else {
+            $this->assertSame([[$code, 'CANCELED'], [$code, 'NEW']], array_map(static fn (array $one): array => [$one['paymentMethod'], $one['orderStatus']], array_values($this->fawry->orders)), 'A page left open can take no money after the next one was opened.');
+        }
+
+        $number = $this->fawry->pays($again->id);
+        $this->comesBack($again);
+        $this->assertSettledOnce($again, $number);
     }
 
     public function test_a_lender_nobody_opened_is_not_sent_to_fawry(): void
@@ -140,9 +164,18 @@ final class AWayIsChosenAndChangedTest extends PaymentEngineTestCase
     }
 
     /** @param array<string, string> $way */
-    private function chosen(array $way, ?string $from = null, int|null|false $order = false): Attempt
+    private function carries(array $way): void
     {
-        $payment = $this->aPaymentFor(currency: 'EGP', amount: 125.50, order: $order === false ? $this->order : $order, gateway: FawryConnector::KEY);
+        PaymentAccountWay::query()->firstOrCreate([
+            'account_id' => $this->account->id, 'market' => 'EG', 'company_id' => $this->account->legal_entity_id, 'currency' => 'EGP',
+            'kind' => $way['kind'], 'programme' => $way['programme'] ?? '',
+        ], ['pays' => true, 'shows' => true]);
+    }
+
+    /** @param array<string, string> $way */
+    private function chosen(array $way, ?string $from = null): Attempt
+    {
+        $payment = $this->aPaymentFor(currency: 'EGP', amount: 125.50, order: $this->order, gateway: FawryConnector::KEY);
         $payment->payer_information = json_encode(['name' => 'Mona Said', 'email' => 'mona@example.test', 'phone' => '+201001234567']);
         $payment->additional_data = json_encode([
             ...(array) json_decode((string) $payment->additional_data, true),

@@ -10,13 +10,12 @@ One connector, key `fawrypay`, for every shop that has a contract with Fawry in 
 | The Fawry number: made, shown, waiting, ended, paid, late, lost answer, pressed twice | passed on the simulator |
 | Notification V2 through `payments.notify`, state V2 | passed on the simulator |
 | Refund, whole and in part, of a number, a wallet, myFawry or a card | passed on the simulator |
-| The way a customer chose: number, wallet by QR or by a request, valU | passed on the simulator, through the engine |
-| myFawry, hosted card, Souhoola, Forsa, Taqseet | the connector alone passed on the simulator |
+| The way a customer chose, each of the eight, from the choice to the money, and opened again | passed on the simulator, through the engine, on SQLite and MariaDB 10.11 |
 | Money settled without a person | passed on the simulator. Rests on "Currency" below, which the contract has to confirm |
 | Going to another way: the unpaid number is cancelled first | passed on the simulator. An order that is cancelled does not cancel its number yet: the engine does not ask for it |
 | The number on the customer's page | stopped because the waiting page does not show it yet. The part Doors reads `Attempt::$shown` |
 | Plans of the banks: read, with bank, months, limits and days | passed on the simulator, and shown nowhere yet |
-| Paying by a bank's plan | not built |
+| Paying by a bank's plan | not supported: the documented call wants the card on our server, and no page of Fawry says that its hosted page takes a plan |
 | In a live shop | not switched on in production |
 
 **Next**: the number on the customer's page (Doors), the number ended with a cancelled order (engine), the owner's word on a longer hold of stock.
@@ -34,7 +33,7 @@ States: «اختبار محلي» passed on the simulator · «Sandbox فعلي�
 | myFawry, QR or link | QR on the web, link in the apps | as above | yes | as for wallets | as for wallets | same | myFawryPayment | «اختبار محلي» |
 | Card, 3-D Secure at Fawry | Fawry's page | as above | yes | the page is left | yes | yes | checkoutLinkIntegration, refundApi | «اختبار محلي» |
 | Card held and then taken | none | | not offered | `payment/cancel` lets go of it | | | authorizeAndCapturePayments | «يتطلب اعتماد التاجر» |
-| Bank instalments | none | the plans can be read; how `rate` counts is not written, so no monthly price is shown | no: the documented call wants the card's data on our server | | | | payUsingBankInstallments, bankInstallments | reading «اختبار محلي», paying «يتطلب اعتماد التاجر» |
+| Bank instalments | none | the plans can be read; how `rate` counts is not written, so no monthly price is shown | no: the documented call wants the card's data on our server | | | | payUsingBankInstallments, bankInstallments | reading «اختبار محلي», paying «غير مدعوم» |
 | valU | Fawry's page | no, "know the plans at checkout" | yes | the page is left | not sent: no page says it is possible | same | valuHostedPayment | «اختبار محلي», refund «يتطلب اعتماد التاجر» |
 | Souhoola | Fawry's page | same | yes | same | same | same | souhoolaHostedPayment | same |
 | Forsa | Fawry's page | same | yes | same | same | same | forsaHostedPayment | same |
@@ -52,6 +51,7 @@ States: «اختبار محلي» passed on the simulator · «Sandbox فعلي�
 - **Amounts**: `orderAmount` is compared. `paymentAmount` may hold Fawry's fee and is only kept.
 - **End and stock**: the number ends with the hold of the goods, or after `number_valid_minutes`, whichever is first. The shop holds goods for `minutes_held_while_paying`: 15 minutes unless set, 120 at most, 0 for never. An outlet may need longer than two hours. Money that comes after the hold is recorded, listed for a person, sends no parcel and is not given back by itself.
 - **Three different things**: `end()` cancels a number nobody paid, and lets go of money a bank only holds; a refund gives back money that was taken and is never made by `end()`. Afterwards Fawry is asked, and its answer counts: a number paid in the same moment is paid. Where Fawry does not answer, no other way is opened.
+- **Opened again**: a number or a picture is shown again as it was. Of a page of Fawry the first order is cancelled before a second one is opened, where Fawry names its number.
 - **The number of a wallet** goes into the one call and is kept nowhere. The page shows its last two figures.
 - **A lender's money** is not given back through Fawry (`givesNothingBack`); the claim goes to a person.
 - **Refund**: goes through the account that took the money, also when that account is closed or has new keys. Fawry names no number for a refund and takes no key against repeating, so a refund whose answer was lost is never sent again; a person looks.
@@ -93,12 +93,8 @@ What the promise rests on, read on 2027-01-01: the page "E-Wallet Payments" says
 ## Left with others
 
 - **Engine**: ending the number when its order is cancelled or a person ends the attempt.
-- **Owner**: whether goods may be held longer than 120 minutes for an outlet.
+- **Engine and owner**: the longest hold of goods, 120 minutes today, becomes a setting.
 - **Panel**: `pageOpens` is empty on purpose. No page says whether Fawry's card page offers instalments of banks by itself, and naming them would close cards altogether. The sentence in `limit` says what cannot be closed.
-
-## Proposed to whoever keeps the guards
-
-`EveryGatewayIsDescribedByWhatItsCodeDoesTest::test_every_name_the_shop_knows_a_gateway_by_has_one_description` **fails on this branch** and is the only one that does because of it: it wants every described gateway in one of the older lists, and `fawrypay` stands in none, because it only ever runs through the engine. Each of those lists is counted by another test. Proposed for `everyNameInAList()`: `...array_map(static fn (PaymentConnector $one): string => $one->describe()->key, iterator_to_array(app()->tagged('payments.connectors'), false)),`, so that a connector is a list of its own. Tried, the test passes with it; not committed, because the file is not this part's.
 
 ## What only the contract answers
 

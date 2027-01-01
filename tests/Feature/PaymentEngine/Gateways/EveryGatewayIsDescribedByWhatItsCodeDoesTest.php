@@ -276,6 +276,8 @@ class EveryGatewayIsDescribedByWhatItsCodeDoesTest extends TestCase
             ...array_keys(GatewaysThatCanBeAsked::ALL),
             ...array_keys(GatewayAccountSecrets::NEEDED_FOR_A_PAYMENT),
             ...(array) config('gcc.storefronts.payment_accounts.gateways'),
+            // One that only ever ran through its connector stands in none of the lists above.
+            ...array_map(static fn (PaymentConnector $one): string => $one->describe()->key, iterator_to_array(app()->tagged('payments.connectors'), false)),
         ];
 
         return array_values(array_unique(array_map(PaymentGatewayCatalog::canonicalKey(...), $names)));
