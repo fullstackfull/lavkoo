@@ -38,7 +38,8 @@
 .k-world .k-world__trouble, .k-world__trouble { margin: 6px 0; font-size: 14px; color: var(--p-bad); overflow-wrap: anywhere; }
 .k-world__upload { display: flex; flex-wrap: wrap; align-items: start; gap: 14px 24px; .k-field { flex: 1 1 320px; margin: 0; } > div:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding-top: 28px; } a { font-size: 14px; color: var(--p-link); } }
 .k-world__levels { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 13.5px; color: var(--p-text-2); b { color: var(--p-text); } }
-#world-countries td a { display: inline-flex; align-items: center; gap: 10px; color: var(--p-text); text-decoration: none; &:hover b { color: var(--p-link); } }
+.k-world__sift { max-width: 300px; margin: 4px 0 14px; }
+.k-world__countries td a { display: inline-flex; align-items: center; gap: 10px; color: var(--p-text); text-decoration: none; &:hover b { color: var(--p-link); } }
 .k-world__sources { padding-top: 18px; border-top: 1px solid var(--p-line); p { margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: var(--p-text-2); text-align: start; } a { color: var(--p-link); } }
 
 .k-world__levelroad { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 30px 36px; margin: 0 0 44px; padding: 0; list-style: none;

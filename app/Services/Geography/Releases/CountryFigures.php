@@ -39,13 +39,14 @@ final class CountryFigures
         });
     }
 
-    /** Counts again where a person changed a place since. */
-    public function renew(string $country): void
+    /** A person changed a place of the country: its figures are counted again when the schedule next goes on, not while the page waits. */
+    public function areOld(string $country): void
     {
-        $counted = DB::table('geo_country_levels')->where('country_code', $country)->max('counted_at');
-        $changed = DB::table('geo_place_changes')->where('country_code', $country)->whereNotNull('admin_id')->orderByDesc('id')->value('created_at');
-        if ($counted === null ? DB::table('geo_places')->where('country_code', $country)->exists() : ($changed !== null && $changed >= $counted)) {
-            $this->count($country);
-        }
+        DB::table('geo_country_levels')->where('country_code', $country)->update(['counted_at' => null]);
+    }
+
+    public function renew(): void
+    {
+        DB::table('geo_country_levels')->whereNull('counted_at')->distinct()->pluck('country_code')->each(fn (string $country) => $this->count($country));
     }
 }

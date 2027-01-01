@@ -43,7 +43,7 @@ class PlaceChangeRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => translate('name'), 'name_ar' => translate('address_name_ar'), 'name_en' => translate('address_name_en'), 'to' => translate('place'), 'reason' => translate('reason'), 'level' => translate('level_of_a_place'),
+            'name' => translate('name'), 'name_ar' => translate('address_name_ar'), 'name_en' => translate('address_name_en'), 'to' => translate('which_place'), 'reason' => translate('reason'), 'level' => translate('level_of_a_place'),
             'latitude' => translate('address_latitude'), 'longitude' => translate('address_longitude'), 'language' => translate('language'), 'from' => translate('from_which_day'),
         ];
     }

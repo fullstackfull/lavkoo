@@ -2976,5 +2976,15 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_01_100200_keep_the_works_and_the_figures_of_the_directory": {
+        "creates": [
+            "geo_works",
+            "geo_country_levels"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

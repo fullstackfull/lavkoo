@@ -5,7 +5,6 @@ namespace App\Services\Geography\Coverage;
 use App\Enums\Geography\PlaceLevel;
 use App\Services\Geography\Contracts\DescribesCountries;
 use App\Services\Geography\Directory\CountryForms;
-use App\Services\Geography\Releases\CountryFigures;
 use App\Services\Geography\Releases\CountryState;
 use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Support\Collection;
@@ -20,7 +19,7 @@ final class Coverage
     /** How long a release is taken for fresh. */
     private const FRESH_MONTHS = 6;
 
-    public function __construct(private readonly CountryForms $forms, private readonly DescribesCountries $countries, private readonly CountryFigures $figures)
+    public function __construct(private readonly CountryForms $forms, private readonly DescribesCountries $countries)
     {
     }
 
@@ -46,9 +45,10 @@ final class Coverage
     /** @return list<array<string, mixed>> the levels of one country in their order, each with its figures and what is known of the number of all */
     public function country(string $country): array
     {
-        $this->figures->renew($country);
         $rows = DB::table('geo_country_levels')->where('country_code', $country)->get()->keyBy('level');
         $template = array_column($this->forms->template($country)['levels'], null, 'code');
+
+        $counts = $this->forms->knownCounts($country);
 
         $levels = [];
         foreach (PlaceLevel::codes() as $code) {
@@ -57,8 +57,8 @@ final class Coverage
             if ($code === PlaceLevel::Country->value || ($row === null && ($about === null || ($about['use'] ?? 'hidden') === 'hidden'))) {
                 continue;
             }
-            $known = isset($about['known_count'], $about['known_from']) ? (int) $about['known_count'] : null;
-            $levels[] = ['code' => $code, 'names' => $about['names'] ?? null, 'use' => $about['use'] ?? 'hidden', 'known' => $known, 'known_from' => $known === null ? null : $about['known_from']] + (array) ($row ?? []) + ['active' => 0];
+            [$known, $from] = $counts[$code] ?? [null, null];
+            $levels[] = ['code' => $code, 'names' => $about['names'] ?? null, 'use' => $about['use'] ?? 'hidden', 'known' => $known, 'known_from' => $from] + (array) ($row ?? []) + ['active' => 0];
         }
 
         return $levels;

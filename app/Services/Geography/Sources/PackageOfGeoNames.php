@@ -16,6 +16,9 @@ use RuntimeException;
  */
 final class PackageOfGeoNames
 {
+    /** Raised when the same files are sorted into other places or names than before. */
+    private const SORTED_AS = 2;
+
     public function __construct(private readonly GeoNamesFiles $files, private readonly GeoNamesPackage $package, private readonly OneAtATime $lock)
     {
     }
@@ -71,6 +74,6 @@ final class PackageOfGeoNames
     {
         $names = array_keys(config('geography.geonames.files'));
 
-        return substr(hash('sha256', implode(' ', array_map(static fn (string $name): string => is_file("{$files}/{$name}") ? hash_file('sha256', "{$files}/{$name}") : '-', $names))), 0, 6);
+        return substr(hash('sha256', self::SORTED_AS . implode(' ', array_map(static fn (string $name): string => is_file("{$files}/{$name}") ? hash_file('sha256', "{$files}/{$name}") : '-', $names))), 0, 6);
     }
 }

@@ -7,6 +7,7 @@ use App\Enums\Geography\DirectoryWorkState;
 use App\Services\Geography\Coverage\Coverage;
 use App\Services\Geography\Package\CutPackageException;
 use App\Services\Geography\Releases\AnotherRunException;
+use App\Services\Geography\Releases\CountryFigures;
 use App\Services\Geography\Releases\CountryState;
 use App\Services\Geography\Releases\DirectoryReleases;
 use App\Services\Geography\Releases\OneAtATime;
@@ -37,6 +38,7 @@ final class DirectoryWorks
         private readonly DirectoryReleases $releases,
         private readonly OneAtATime $lock,
         private readonly Coverage $coverage,
+        private readonly CountryFigures $figures,
     ) {
     }
 
@@ -102,6 +104,7 @@ final class DirectoryWorks
                     }
                     $done++;
                 }
+                $this->figures->renew();
 
                 return $done;
             }, 'works');

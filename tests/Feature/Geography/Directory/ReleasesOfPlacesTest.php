@@ -19,6 +19,20 @@ class ReleasesOfPlacesTest extends DirectoryTestCase
 {
     use WritesPackagesOfPlaces;
 
+    public function test_a_place_of_old_goes_in_at_once_under_a_place_that_has_no_other(): void
+    {
+        $rows = ['XC' => [
+            ['r' => '1', 'l' => 'country', 'n' => 'Xylo', 'c' => 1],
+            ['r' => '10', 'u' => '1', 'l' => 'admin1', 'n' => 'Empty Island'],
+            ['r' => '20', 'u' => '10', 'l' => 'locality', 'n' => 'Camp of 1940', 's' => 'historic'],
+        ]];
+        $this->install($this->package('first', $rows));
+
+        $this->assertSame(3, DB::table('geo_places')->count());
+        $this->assertSame(0, DB::table('geo_release_problems')->count());
+        $this->assertFalse((bool) DB::table('geo_places')->where('name', 'Empty Island')->value('has_children'));
+    }
+
     public function test_a_country_is_installed_and_its_places_are_found(): void
     {
         $this->assertSame(['XA' => 'published'], $this->install($this->package('one', ['XA' => $this->world()], ['XA' => $this->postcodes()])));

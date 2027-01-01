@@ -195,7 +195,7 @@ class PlacesImportController extends Controller
     /** An empty table with the heads this page knows, and one line that shows how it is filled. */
     public function template(): Response
     {
-        $line = ['country' => 'SA', 'level' => 'district', 'name' => 'حي المثال', 'name_ar' => 'حي المثال', 'name_en' => 'Example District', 'region' => 'منطقة الرياض', 'city' => 'الرياض', 'latitude' => '24.7', 'longitude' => '46.7'];
+        $line = ['country' => $this->coverage->near()[0] ?? '', 'level' => 'district', 'name' => 'حي المثال', 'name_ar' => 'حي المثال', 'name_en' => 'Example District', 'region' => 'منطقة المثال', 'city' => 'مدينة المثال', 'latitude' => '12.34567', 'longitude' => '45.67891'];
         $row = static fn (array $cells): string => implode(',', array_map(static fn (string $cell): string => '"' . str_replace('"', '""', $cell) . '"', $cells)) . "\r\n";
 
         return response("\u{FEFF}" . $row(ColumnsOfAFile::ALL) . $row(array_map(static fn (string $column): string => $line[$column] ?? '', ColumnsOfAFile::ALL)), 200, [

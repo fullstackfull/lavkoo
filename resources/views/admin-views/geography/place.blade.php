@@ -11,6 +11,8 @@
         $isActive = $place->status === 'active';
         $tones = ['active' => 'success', 'historic' => 'neutral', 'merged' => 'info', 'held' => 'warning'];
         $done = old('change');
+        $spoken = array_merge(['', 'ar', 'en'], array_map(static fn (string $one): string => strtolower(strtok($one, '-') ?: ''), $form?->languages ?? []));
+        [$first, $rest] = $names->partition(static fn ($ofTheLanguage, $language): bool => in_array((string) $language, $spoken, true));
     @endphp
     <x-k.area name="markets" script />
     <div class="content container-fluid">
@@ -30,14 +32,17 @@
                 <section class="k-world__part">
                     <h2 class="k-title">{{ translate('what_it_is_called') }}</h2>
                     <ul class="k-world__names">
-                        @foreach ($names as $language => $ofTheLanguage)
-                            <li><span>{{ $language === '' ? translate('no_language_said') : strtoupper($language) }}</span>
-                                <ul>@foreach ($ofTheLanguage as $one)
-                                    <li @class(['is-refused' => $one->is_refused])><b dir="auto">{{ $one->name }}</b> <small>{{ translate('name_kind_' . $one->kind) }}@if ($one->written_by) · {{ translate('written_by_the_shop') }}@elseif ($one->source) · {{ $one->source }}@endif @if ($one->is_refused) · {{ translate('not_used') }}@endif</small>
-                                        @if ($mayEdit && !$one->is_refused)<form method="POST" action="{{ $change }}" data-k-asks="{{ translate('this_name_is_no_longer_used_sure') }}">@csrf<input type="hidden" name="change" value="refuse_name"><input type="hidden" name="name_id" value="{{ $one->id }}"><button class="k-round" type="submit" aria-label="{{ translate('stop_using_the_name') }}: {{ $one->name }}" data-k-tip="{{ translate('stop_using_the_name') }}"><x-k.icon name="close" :size="15" /></button></form>@endif</li>
-                                @endforeach</ul></li>
+                        @foreach ($first as $language => $ofTheLanguage)
+                            @include('admin-views.geography.partials._names')
                         @endforeach
                     </ul>
+                    @if ($rest->isNotEmpty())
+                        <details class="k-world__deed"><summary>{{ translate('names_in_other_languages') }} <span class="k-num">{{ $rest->flatten(1)->count() }}</span></summary><ul class="k-world__names">
+                            @foreach ($rest as $language => $ofTheLanguage)
+                                @include('admin-views.geography.partials._names')
+                            @endforeach
+                        </ul></details>
+                    @endif
                 </section>
 
                 @if ($children->places !== [])
@@ -60,7 +65,7 @@
                 </section>
 
                 <section class="k-world__part">
-                    <h2 class="k-title">{{ translate('what_was_changed') }}</h2>
+                    <h2 class="k-title">{{ translate('history_of_the_place') }}</h2>
                     @if ($changes->isEmpty())<p class="k-note">{{ translate('nobody_changed_it_yet') }}</p>@else
                         <x-k.story>
                             @foreach ($changes as $line)
@@ -78,7 +83,7 @@
             <aside>
                 <section class="k-world__weight">
                     <h2 class="k-title">{{ translate('what_hangs_on_it') }}</h2>
-                    <x-k.facts lines :items="[[translate('places_under_it'), number_format($effect->under)], [translate('names'), number_format($effect->names)], [translate('postcodes'), number_format($effect->postcodes)]]">
+                    <x-k.facts lines :items="[[translate('places_under_it'), number_format($effect->under)], [translate('names_of_a_place'), number_format($effect->names)], [translate('postcodes'), number_format($effect->postcodes)]]">
                         @foreach ($effect->uses as $who => $many)<div><dt>{{ translate($who) }}</dt><dd class="k-num">{{ number_format($many) }}</dd></div>@endforeach
                     </x-k.facts>
                     @if ($effect->uses === [])<p class="k-note">{{ translate('no_address_and_no_link_uses_it') }}</p>@endif
@@ -140,7 +145,7 @@
 
                             <details class="k-world__deed" @if ($done === 'put_away') open @endif><summary><x-k.icon name="pause" :size="17" />{{ translate('put_it_away') }}</summary>
                                 <form method="POST" action="{{ $change }}" data-k-asks="{{ translate('put_it_away_sure') }}">@csrf<input type="hidden" name="change" value="put_away"><input type="hidden" name="seen" value="{{ $effect->mark() }}">
-                                    <x-k.field :label="translate('why_it_is_put_away')" for="away-as"><select class="form-select" id="away-as" name="as"><option value="held">{{ translate('it_is_doubtful') }}</option><option value="historic">{{ translate('nobody_lives_there_any_more') }}</option></select></x-k.field>
+                                    <x-k.field :label="translate('why_put_away')" for="away-as"><select class="form-select" id="away-as" name="as"><option value="held">{{ translate('it_is_doubtful') }}</option><option value="historic">{{ translate('nobody_lives_there_any_more') }}</option></select></x-k.field>
                                     @include('admin-views.geography.partials._reason', ['id' => 'away-reason'])
                                     <p class="k-note">{{ translate('put_it_away_help') }}</p>
                                     <x-k.button type="submit" variant="danger">{{ translate('put_it_away') }}</x-k.button></form></details>

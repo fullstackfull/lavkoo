@@ -44,6 +44,9 @@ class AddressImportCommand extends Command
         foreach (['regions', 'cities', 'aliases'] as $kind) {
             $this->line(sprintf('%s: %s', $kind, json_encode($report[$kind])));
         }
+        foreach ($report['notes'] as $note) {
+            $this->line("note: {$note}");
+        }
         foreach (array_slice($report['problems'], 0, 20) as $problem) {
             $this->warn($problem);
         }

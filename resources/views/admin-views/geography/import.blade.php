@@ -17,7 +17,7 @@
 
         <section class="k-night k-world__stage">
             <div><b class="k-num">{{ number_format(array_sum(array_column($world, 'places'))) }}</b><span>{{ translate('places_in_the_directory') }}</span></div>
-            <x-k.facts :items="[[translate('countries_brought_in'), number_format(count($in))], [translate('countries_that_lack_a_level'), number_format(count($lacking))], [translate('last_brought_in'), $last ? dateForItsReaders(date: $last, format: 'j F Y') : translate('not_yet')]]" />
+            <x-k.facts :items="[[translate('countries_brought_in'), number_format(count($in))], [translate('countries_that_lack_a_level'), number_format(count($lacking))], [translate('last_import'), $last ? dateForItsReaders(date: $last, format: 'j F Y') : translate('not_yet')]]" />
             @if ($mayImport)
                 <div class="k-world__asks">
                     <form method="POST" action="{{ route('admin.geography.import.ask') }}" data-k-asks="{{ translate('bring_the_world_in_sure') }}">@csrf<input type="hidden" name="what" value="world"><x-k.button type="submit" variant="primary" icon="download">{{ translate('bring_the_world_in') }}</x-k.button></form>
@@ -42,23 +42,16 @@
         @endif
 
         <section class="k-world__part">
-            <header class="k-world__head"><h2 class="k-title">{{ translate('what_is_here_of_each_country') }}</h2>
-                <input class="form-control" type="search" data-k-sift="#world-countries" aria-label="{{ translate('search_a_country') }}" placeholder="{{ translate('search_a_country') }}"></header>
+            <h2 class="k-title">{{ translate('what_is_here_of_each_country') }}</h2>
             <p class="k-note">{{ translate('coverage_is_what_the_source_names') }}</p>
-            <table class="k-table k-table--folds" id="world-countries">
-                <thead><tr><th>{{ translate('country') }}</th><th>{{ translate('places') }}</th><th>{{ translate('by_level') }}</th><th>{{ translate('what_is_missing') }}</th><th>{{ translate('last_brought_in') }}</th></tr></thead>
-                <tbody>
-                    @foreach ($sorted as $one)
-                        <tr data-k-words="{{ mb_strtolower($one['name'] . ' ' . $one['code']) }}">
-                            <td data-label="{{ translate('country') }}"><a href="{{ route('admin.geography.import.country', $one['code']) }}"><x-k.flag :market="$one['code']" :size="20" /> <b>{{ $one['name'] }}</b></a></td>
-                            <td data-label="{{ translate('places') }}" class="k-num">{{ number_format($one['places']) }}</td>
-                            <td data-label="{{ translate('by_level') }}"><span class="k-world__levels">@foreach ($one['levels'] as $code => $many)<span>{{ translate('level_' . $code) }} <b class="k-num">{{ number_format($many) }}</b></span>@endforeach</span></td>
-                            <td data-label="{{ translate('what_is_missing') }}">@if ($one['released_at'] === null)<x-k.badge>{{ translate('not_brought_in_yet') }}</x-k.badge>@elseif ($one['held'])<x-k.badge tone="warning">{{ translate('waits_for_you') }}</x-k.badge>@elseif ($one['lacks'] !== [])<x-k.badge tone="warning">@foreach ($one['lacks'] as $code){{ translate('level_' . $code) }}@unless ($loop->last), @endunless @endforeach</x-k.badge>@elseif ($one['is_old'])<x-k.badge>{{ translate('older_than_half_a_year') }}</x-k.badge>@endif</td>
-                            <td data-label="{{ translate('last_brought_in') }}">{{ $one['released_at'] ? dateForItsReaders(date: $one['released_at'], format: 'j F Y') : '—' }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+            @include('admin-views.geography.partials._countries', ['rows' => $sorted->filter(static fn (array $one): bool => in_array($one['code'], $near, true)), 'id' => 'world-near'])
+            @php($others = $sorted->reject(static fn (array $one): bool => in_array($one['code'], $near, true)))
+            @if ($others->isNotEmpty())
+                <details class="k-world__deed"><summary>{{ translate('all_other_countries') }} <span class="k-num">{{ $others->count() }}</span></summary>
+                    <input class="form-control k-world__sift" type="search" data-k-sift="#world-countries" aria-label="{{ translate('search_a_country') }}" placeholder="{{ translate('search_a_country') }}">
+                    @include('admin-views.geography.partials._countries', ['rows' => $others, 'id' => 'world-countries'])
+                </details>
+            @endif
         </section>
 
         @include('admin-views.geography.partials._sources')

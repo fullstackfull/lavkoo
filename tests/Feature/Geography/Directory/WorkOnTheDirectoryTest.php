@@ -3,14 +3,18 @@
 namespace Tests\Feature\Geography\Directory;
 
 use App\Enums\Geography\DirectoryWorkKind;
+use App\Enums\Geography\PlaceLevel;
 use App\Services\Geography\Contracts\FindsPlaces;
 use App\Services\Geography\Coverage\Coverage;
+use App\Services\Geography\Editing\PlaceEditor;
+use App\Services\Geography\Sources\GeoNamesCountry;
 use App\Services\Geography\Works\DirectoryWorks;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
+use ReflectionMethod;
 use Tests\Support\ServesTheFilesOfGeoNames;
 use Tests\Support\WritesPackagesOfPlaces;
 
@@ -155,6 +159,33 @@ class WorkOnTheDirectoryTest extends DirectoryTestCase
         $this->assertSame(2, (int) $levels['locality']['of_one_name']);
         $this->assertNull($levels['locality']['known'], 'Nobody said how many there are, so no share is given.');
         $this->assertSame(4, array_column(app(Coverage::class)->world(), null, 'code')['XA']['places']);
+
+        app(PlaceEditor::class)->add(country: 'XA', parentId: (int) DB::table('geo_places')->where('name', 'North')->value('id'), level: PlaceLevel::Locality, name: 'New', names: [], by: 1);
+        $this->works()->goOn();
+        $this->assertSame(5, array_column(app(Coverage::class)->world(), null, 'code')['XA']['places'], 'What a person adds is counted when the schedule goes on.');
+    }
+
+    public function test_how_many_there_are_is_said_with_its_source_and_a_shop_that_writes_its_levels_keeps_it(): void
+    {
+        $this->serveTheFilesOfGeoNames();
+        $this->works()->ask(DirectoryWorkKind::World);
+        $this->works()->goOn();
+        DB::table('geo_country_templates')->insert(['country_code' => 'BH', 'levels' => json_encode([['code' => 'admin1', 'names' => ['en' => 'Governorate'], 'use' => 'required']]), 'fields' => '[]']);
+        $levels = array_column(app(Coverage::class)->country('BH'), null, 'code');
+
+        $this->assertSame(4, $levels['admin1']['known']);
+        $this->assertStringStartsWith('https://www.iso.org/', $levels['admin1']['known_from']['url']);
+        $this->assertNull($levels['locality']['known']);
+    }
+
+    public function test_a_spelling_in_latin_letters_is_not_shown_as_the_arabic_name(): void
+    {
+        $read = new ReflectionMethod(GeoNamesCountry::class, 'sayings');
+        [$names] = $read->invoke(new GeoNamesCountry([]), 'Hail Region', 'Hail Region', [
+            "1\tar\tḨā’il\t1\t\t\t\t", "2\tar\tمنطقة حائل\t\t\t\t\t", "3\tuk\tOblast Khail\t\t\t\t\t", "4\ten\tHa'il Region\t\t\t\t\t",
+        ]);
+
+        $this->assertSame([['ar', 'منطقة حائل'], ['en', "Ha'il Region"], ['', 'Ḩā’il'], ['', 'Oblast Khail']], array_map(static fn (array $name): array => array_slice($name, 0, 2), $names));
     }
 
     public function test_with_the_switch_off_the_commands_do_nothing(): void

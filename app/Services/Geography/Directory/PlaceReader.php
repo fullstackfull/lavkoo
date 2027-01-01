@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\DB;
 #[Scoped]
 final class PlaceReader
 {
+    /** The short vowels over Arabic letters and the unseen marks of direction that a source writes and nobody writes in an address. What the source wrote stays in the table. */
+    private const MARKS_OF_READING = '/[\x{064B}-\x{0652}\x{0670}\x{0640}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u';
+
     /** @var array<string, object|null> */
     private array $countries = [];
 
@@ -101,7 +104,7 @@ final class PlaceReader
             ->orderByRaw('case when written_by is null then 1 else 0 end')->orderByDesc('is_preferred')->orderBy('id')
             ->get(['place_id', 'language', 'name']);
         foreach ($rows as $row) {
-            $names[(int) $row->place_id][$row->language] ??= $row->name;
+            $names[(int) $row->place_id][$row->language] ??= preg_replace(self::MARKS_OF_READING, '', str_replace('ٱ', 'ا', $row->name));
         }
 
         return $names;
