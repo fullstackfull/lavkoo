@@ -4,7 +4,7 @@
     document.querySelectorAll("[data-lk-brought]").forEach(function (place) {
         var said = { "X-Requested-With": "XMLHttpRequest", "X-CSRF-TOKEN": document.querySelector('meta[name="_token"]').content };
         var show = function () {
-            return fetch(place.dataset.lkBrought, { headers: said }).then(function (answer) { return answer.ok ? answer.text() : ""; }).then(function (html) {
+            return fetch(place.dataset.lkBrought, { method: "POST", headers: said }).then(function (answer) { return answer.ok ? answer.text() : ""; }).then(function (html) {
                 place.innerHTML = html;
                 place.hidden = html.trim() === "";
                 place.querySelectorAll("form").forEach(timeOf);

@@ -194,7 +194,7 @@ Route::get('/cash', function () {
         });
         // How the customer would like the basket to be brought, where the shop leaves that to them: an empty list everywhere else.
         Route::controller(WayOfDeliveryController::class)->middleware('throttle:30,1,way-of-delivery-api')->group(function () {
-            Route::get('ways-of-delivery', 'index');
+            Route::post('ways-of-delivery', 'index');
             Route::post('choose-way-of-delivery', 'choose');
         });
     });

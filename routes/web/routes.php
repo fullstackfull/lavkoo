@@ -555,10 +555,10 @@ Route::group(['namespace' => 'Customer', 'prefix' => 'customer', 'as' => 'custom
         Route::post('choose-shipping-address-other', 'getChooseShippingAddressOther')->name('choose-shipping-address-other');
     });
 
-    // How the customer would like the basket to be brought, where the shop leaves that to them. Both may ask a carrier, so both are limited.
+    // How the customer would like the basket to be brought, where the shop leaves that to them. Asking keeps the price a carrier named, so it is no GET.
     Route::controller(WayOfDeliveryController::class)->prefix('way-of-delivery')->as('way-of-delivery.')->middleware('throttle:30,1,way-of-delivery')->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::post('/', 'choose')->name('choose');
+        Route::post('offers', 'index')->name('index');
+        Route::post('choose', 'choose')->name('choose');
     });
 
     Route::group(['prefix' => 'reward-points', 'as' => 'reward-points.', 'middleware' => ['auth:customer']], function () {

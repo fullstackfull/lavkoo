@@ -91,8 +91,8 @@ class ACustomerChoosesHowTheBasketIsBroughtTest extends ApiAddressTestCase
             str_contains($query->sql, 'oto_') && $asked[] = $query->sql;
         });
         $this->assertStringNotContainsString('lk-brought', $this->paymentPage());
-        $this->assertSame('', $this->onTheWebsite()->get(route('customer.way-of-delivery.index'))->assertOk()->getContent());
-        $this->inTheApp()->getJson("/api/v1/shipping-method/ways-of-delivery?address_id={$this->address->id}")->assertOk()->assertExactJson(['parts' => []]);
+        $this->assertSame('', $this->onTheWebsite()->post(route('customer.way-of-delivery.index'))->assertOk()->getContent());
+        $this->inTheApp()->postJson("/api/v1/shipping-method/ways-of-delivery?address_id={$this->address->id}")->assertOk()->assertExactJson(['parts' => []]);
         $this->placeTheOrder();
 
         $this->assertSame([], $asked);
@@ -123,7 +123,7 @@ class ACustomerChoosesHowTheBasketIsBroughtTest extends ApiAddressTestCase
         $this->openTheChoice();
         $takeAway($this);
 
-        $this->assertSame('', $this->onTheWebsite()->get(route('customer.way-of-delivery.index'))->assertOk()->getContent());
+        $this->assertSame('', $this->onTheWebsite()->post(route('customer.way-of-delivery.index'))->assertOk()->getContent());
         $this->onTheWebsite()->post(route('customer.way-of-delivery.choose'), ['part' => $this->basket, 'way' => 2828])->assertStatus(409);
         $this->placeTheOrder();
         $this->assertSame([1, 0], [DB::table('orders')->count(), OtoCheckoutChoice::count()]);
@@ -136,7 +136,7 @@ class ACustomerChoosesHowTheBasketIsBroughtTest extends ApiAddressTestCase
         $this->assertStringContainsString('data-lk-brought', $this->paymentPage());
         $this->assertCount($calls, $this->oto->calls, 'the page itself waits for no carrier');
 
-        $page = $this->onTheWebsite()->get(route('customer.way-of-delivery.index'))->assertOk()->assertSee('SMSA Express')->assertSee('Deliver Now')->assertDontSee('Aramex PUDO')->getContent();
+        $page = $this->onTheWebsite()->post(route('customer.way-of-delivery.index'))->assertOk()->assertSee('SMSA Express')->assertSee('Deliver Now')->assertDontSee('Aramex PUDO')->getContent();
         $this->assertDoesNotMatchRegularExpression('/SAR|\b21\b|\b16\b/', strip_tags($page), 'what the carrier asks of the shop stays with the shop');
 
         $time = now()->addDay()->format('Y-m-d') . ' 5:30pm-7:30pm';
@@ -157,13 +157,13 @@ class ACustomerChoosesHowTheBasketIsBroughtTest extends ApiAddressTestCase
     {
         $this->openTheChoice();
         $address = "/api/v1/shipping-method/ways-of-delivery?address_id={$this->address->id}";
-        $part = $this->inTheApp()->getJson($address)->assertOk()->json('parts.0');
+        $part = $this->inTheApp()->postJson($address)->assertOk()->json('parts.0');
         $this->assertSame([$this->basket, [7109, 2828]], [$part['cart_group_id'], array_column($part['ways'], 'id')]);
         $this->assertSame(['id', 'name', 'time', 'promised_on', 'order_before', 'customer_collects', 'takes_cash', 'points', 'is_chosen'], array_keys($part['ways'][0]));
 
         $choose = fn (int $way, ?string $time = null) => $this->inTheApp()->postJson('/api/v1/shipping-method/choose-way-of-delivery', ['cart_group_id' => $this->basket, 'address_id' => $this->address->id, 'way_id' => $way, 'time' => $time]);
         $choose(2828)->assertOk();
-        $this->assertSame([false, true], array_column($this->inTheApp()->getJson($address)->json('parts.0.ways'), 'is_chosen'));
+        $this->assertSame([false, true], array_column($this->inTheApp()->postJson($address)->json('parts.0.ways'), 'is_chosen'));
         $choose(7231)->assertStatus(409);
         $choose(2828, '2020-01-01 9:30am-11:30am')->assertStatus(409);
         $choose(0)->assertOk();
@@ -174,7 +174,7 @@ class ACustomerChoosesHowTheBasketIsBroughtTest extends ApiAddressTestCase
     {
         $this->openTheChoice();
         $stranger = $this->makeCustomer(['phone' => '+966500000077', 'email' => 'stranger@example.test']);
-        $this->asCustomer($stranger)->withHeader('X-Storefront', 'SA')->getJson("/api/v1/shipping-method/ways-of-delivery?address_id={$this->address->id}")->assertOk()->assertExactJson(['parts' => []]);
+        $this->asCustomer($stranger)->withHeader('X-Storefront', 'SA')->postJson("/api/v1/shipping-method/ways-of-delivery?address_id={$this->address->id}")->assertOk()->assertExactJson(['parts' => []]);
         $this->asCustomer($stranger)->postJson('/api/v1/shipping-method/choose-way-of-delivery', ['cart_group_id' => $this->basket, 'address_id' => $this->address->id, 'way_id' => 2828])->assertStatus(403);
         $own = $this->makeLegacyAddress($stranger->id);
         $this->asCustomer($stranger)->postJson('/api/v1/shipping-method/choose-way-of-delivery', ['cart_group_id' => $this->basket, 'address_id' => $own->id, 'way_id' => 2828])->assertStatus(403);
@@ -188,12 +188,12 @@ class ACustomerChoosesHowTheBasketIsBroughtTest extends ApiAddressTestCase
             ['country' => 'SA', 'city' => 'Jeddah', 'dcBranchName' => 'Far branch', 'address' => 'x', 'workingHours' => '', 'branchCode' => 'B2', 'codSupported' => false],
         ]]);
 
-        $this->onTheWebsite()->get(route('customer.way-of-delivery.index'))->assertSee('Aramex PUDO')->assertSee('Example branch')->assertSee('The carrier tells you which place')->assertSee('Only when you pay now')->assertDontSee('Far branch');
-        $this->onTheWebsite()->get(route('customer.way-of-delivery.index'));
+        $this->onTheWebsite()->post(route('customer.way-of-delivery.index'))->assertSee('Aramex PUDO')->assertSee('Example branch')->assertSee('The carrier tells you which place')->assertSee('Only when you pay now')->assertDontSee('Far branch');
+        $this->onTheWebsite()->post(route('customer.way-of-delivery.index'));
         $this->assertSame(1, $this->oto->callsTo('checkDCBranchList', OtoSimulator::LIVE));
 
         app(OtoAccounts::class)->save(id: 1, settings: ['switches' => [OtoSwitch::CustomersPickup->value => false] + array_fill_keys(OtoSwitch::values(), true)]);
-        $this->assertSame('', $this->onTheWebsite()->get(route('customer.way-of-delivery.index'))->getContent());
+        $this->assertSame('', $this->onTheWebsite()->post(route('customer.way-of-delivery.index'))->getContent());
     }
 
     public function test_a_basket_nobody_ordered_is_forgotten_and_an_order_is_not(): void

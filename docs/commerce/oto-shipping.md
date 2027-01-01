@@ -110,7 +110,7 @@ Believed: the order number, the status and the time of `orderStatus` and `wallet
 - **The choice moves no money.** The customer pays the shop's own price of delivery, whichever way is taken.
 - The choice stands beside the basket (`oto_checkout_choices`) and goes to the order in the transaction that writes the order. It is never a parcel: nothing is made or booked at OTO by choosing or by ordering.
 - A parcel follows the choice. Where the service is not offered any more the system makes no parcel by itself; the page says so and a person chooses.
-- App: `GET /api/v1/shipping-method/ways-of-delivery?address_id=` answers `{"parts": []}` wherever it is off; `POST /api/v1/shipping-method/choose-way-of-delivery` takes `cart_group_id`, `address_id`, `way_id` (0 leaves it to the shop) and `time`. No standing answer changed.
+- App: `POST /api/v1/shipping-method/ways-of-delivery` with `address_id` (a POST, because the price a carrier named is kept) answers `{"parts": []}` wherever it is off; `POST /api/v1/shipping-method/choose-way-of-delivery` takes `cart_group_id`, `address_id`, `way_id` (0 leaves it to the shop) and `time`. No standing answer changed.
 
 Read on 2027-01-01 in docs.tryoto.com:
 
@@ -158,6 +158,10 @@ These guards are red until the owner of each list agrees. The lines are a propos
 `tests/Support/StaffOrderInventory.php`: `OtoParcelController`, `SCOPED`, `slice 6`, by "the integration screens". Reason: a parcel of OTO is a shipment of one order; preparing and making one is judged by the order in its path, every later step by the order the shipment is of.
 
 `docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md`: a row for `Admin\Fulfillment\OtoParcelController` (8 admin routes, 6 that read or name an order) in the survey and one with its six routes in the list of slices 5 and 6; actions of the integration screens 116 -> 136; controllers of the order survey 55 -> 56, of them slice 6 5 -> 6; routes 165 -> 171, of them slice 6 15 -> 21. The six: `GET` and `POST oto/orders/{order}/parcel`, `POST .../parcel/preview`, `POST oto/parcels/{id}/offers`, `/book-again`, `/returns`.
+
+`tests/Unit/Architecture/EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest.php`, among those that read the STOREFRONT: `'app/Services/Fulfillment/Providers/Oto/OtoCheckout.php' => 'a basket is sent on the account and by the rule of the shop it was filled in'`.
+
+`tests/Unit/Architecture/ACompanyIsWrittenFromItsCountryTest.php`, `READS_ONLY`: `app/Services/Fulfillment/Providers/Oto/OtoCheckout.php`. Reason: it reads the company of the products to choose the account of OTO, and writes none.
 
 `app/Services/Geography/Matching/CarrierAccounts.php`, `outOfABook()`: `name: $account->string('name') ?: '#' . $account->accountId`, with the assertion on `'#' . $account->id` in `OtoIsReadAndAnsweredByAccountTest` changed to the name. The account now carries its name; the file belongs to "Matching".
 
