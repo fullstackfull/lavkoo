@@ -22,6 +22,7 @@ use App\Services\Odoo\Documents\OdooAnswer;
 use App\Services\Odoo\Documents\Orders\OrdersOfAScope;
 use App\Services\Odoo\Documents\Payments\PaymentSteps;
 use App\Services\Odoo\Documents\Payments\TakenMoneyReader;
+use App\Services\Odoo\Documents\State\DocumentBook;
 use App\Services\OperationalCosts\Support\Money;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -51,12 +52,13 @@ class OrdersToMatch implements GivesRowsToMatch
         private readonly TakenMoneyReader $taken,
         private readonly GivenMoneyReader $given,
         private readonly ReadsOdoo $odoo,
+        private readonly DocumentBook $book,
     ) {
     }
 
     public function kind(): string
     {
-        return 'documents';
+        return 'order_documents';
     }
 
     public function needsSides(): array
@@ -99,9 +101,9 @@ class OrdersToMatch implements GivesRowsToMatch
             try {
                 $order = $this->orders->of(scope: $scope, orderId: $orderId);
                 if ($order !== null && $order->isASale) {
-                    yield from $this->ofTheShop(order: $order);
+                    yield from $this->ofTheShop(scope: $scope, order: $order);
                 } elseif ($order === null && ($ticket = $this->orders->ticket(scope: $scope, orderId: $orderId)) !== null) {
-                    yield from $this->givenBack(order: $ticket);
+                    yield from $this->givenBack(scope: $scope, order: $ticket);
                 }
             } catch (DocumentWaits) {
                 continue;
@@ -122,13 +124,13 @@ class OrdersToMatch implements GivesRowsToMatch
     }
 
     /** @return iterable<MatchingRow> */
-    private function ofTheShop(PaidOrder $order): iterable
+    private function ofTheShop(OdooScope $scope, PaidOrder $order): iterable
     {
         $shipping = Money::sum(array_map(static fn (PaidLine $line): Money => $line->paid, array_filter($order->lines, static fn (PaidLine $line): bool => $line->kind === PaidLine::SHIPPING)));
         $row = $this->rowOf(order: $order);
 
         yield $row(new LocalRef(type: 'order', id: (string) $order->id), DocumentKind::Invoice, $order->total, $order->placedAt, ['shipping' => $shipping->toStorage()]);
-        yield from $this->givenBack(order: $order);
+        yield from $this->givenBack(scope: $scope, order: $order);
         try {
             $taken = $this->taken->of(order: $order);
         } catch (DocumentWaits) {
@@ -142,13 +144,15 @@ class OrdersToMatch implements GivesRowsToMatch
     }
 
     /** @return iterable<MatchingRow> */
-    private function givenBack(PaidOrder $order): iterable
+    private function givenBack(OdooScope $scope, PaidOrder $order): iterable
     {
         $row = $this->rowOf(order: $order);
         foreach ($this->given->of(order: $order) as $one) {
-            yield $row($one->ref, DocumentKind::CreditNote, $one->amount, $one->givenAt);
-            if ($one->isCarriedOut) {
-                yield $row($one->ref, DocumentKind::Refund, $one->amount, $one->givenAt);
+            if ($one->correctsTheInvoice()) {
+                yield $row($one->ref, DocumentKind::CreditNote, $one->amount, $one->givenAt);
+            }
+            if ($one->isCarriedOut && $one->because === null) {
+                yield $row($this->book->nameOfTheMoney(scope: $scope, given: $one), DocumentKind::Refund, $one->amount, $one->givenAt);
             }
         }
     }

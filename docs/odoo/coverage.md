@@ -40,6 +40,14 @@ Tests: **lab** is verified on a test Odoo 17.0, 18.0 and 19.0 (Community, invent
 | Commission of a seller | `seller.commission` | `Dues/TellsDues` | customer invoice to the seller | `account.move` | both | lab |
 | Payout of a seller | `seller.payout` | `Dues/TellsPayouts` | payment out | `account.payment` | both | sim |
 | Statement of a creator and its payment | `creator.commission`, `creator.paid` | `Dues/TellsDues`, `Dues/TellsPayouts` | supplier bill, payment out | `account.move` (`in_invoice`), `account.payment` | both | lab |
+| Goods of a seller, where our company sells them | `invoice.sale_of_a_seller` | `Invoicing/TellsInvoices` | customer invoice | `account.move` | both | sim |
+| The same, where the seller sells them through us | `invoice.sale_of_a_seller` | the same | receipt (`out_receipt`), its note, its payment | the same | both | lab |
+| What a seller earned | `seller.earning`, `seller.refund`, `seller.discount_share` | `Dues/TellsDues` | supplier bill | `account.move` (`in_invoice`, `in_refund`) | both | lab |
+| Cash a rider hands over | `rider.cash_handed_over` | `Entries/TellsEntries` | entry of two lines | `account.move` (`entry`) | out | lab |
+| What a rider earned and was paid | `rider.charge_earned`, `rider.payout` | the same | the same | the same | out | sim |
+| Bonus on a top-up, referral reward | `wallet.top_up_bonus`, `promotion.referral_reward` | the same | the same | the same | out | sim |
+| Points earned, taken back, turned into money | `points.*` | the same | the same | the same | out | sim |
+| A refund of a gateway that names no request | `refund.through_the_gateway` | `Corrections/RefundsNobodyNamed`, `Payments/TellsRefunds` | payment out | `account.payment` | both | sim |
 | State, number, open amount | none: it is shown | `Hearing/HearsInvoices`, `Hearing/HearsPayments` | the same documents | read | from Odoo | lab |
 | Copy of an invoice | none: it is shown | `Desk/CopyOfAnInvoice` | the paper Odoo printed | read `invoice_pdf_report_file` | from Odoo | sim; the field read by hand on the three releases |
 | Both sides beside each other | all of the above | `Matching/OrdersToMatch`, `Matching/TillDaysToMatch` | rows to match | read | from Odoo | sim |
@@ -48,14 +56,11 @@ Settlements of marketplaces and gateways, bank, costs, purchases, stock and taxe
 
 ## Not covered, and why
 
+The rows above for sellers, riders, gifts and points wait until the owner has chosen on the page "Your choices for the books" (the questions of [documents.md](documents.md)).
+
 | Flow | Why | What opens it |
 |---|---|---|
-| Goods of a seller of the marketplace: the customer's invoice, and what the seller earned (`invoice.sale_of_a_seller`, `seller.earning`, `seller.refund`, `seller.discount_share`) | principal or agent is a matter of contract and policy. Opening `seller_sales` as `principal` makes the invoice; the earnings stay held | question 1 of [documents.md](documents.md) |
-| Points (`points.*`) | whether a part of the sale is put off, and its worth | question 2 |
-| Bonus on a top-up, referral reward | cost of marketing or discount | question 3 |
-| What riders earn, and their withdrawals | wage or service | question 4 |
-| Cash a rider hands over (`rider.cash_handed_over`) | decided as a transfer between journals, **not built** | a next piece of work |
-| A refund sent back by the gateway that names no request of the desk | **not built**: nothing here ties it to an order for certain | a next piece of work |
+| Fees, fines and corrections by hand of a seller | they are not goods, and the entry does not say what they are | a person names them |
 | Bank transfer of a customer | a claim until the bank shows it; Odoo matches the bank line | the bank part |
 | Wallet credit by hand | the entry does not say why it was given | a person names it |
 | Delivery a seller did not pay (`seller.free_delivery_share`), cash a seller keeps | two books disagree, or keep only a total | the owner says which book decides |

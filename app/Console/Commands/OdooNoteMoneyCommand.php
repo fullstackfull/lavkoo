@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Odoo\Documents\Entries\RecordsEntries;
 use App\Services\Odoo\Documents\Recording\AsksAgain;
 use App\Services\Odoo\Documents\Recording\RecordsDues;
 use App\Services\Odoo\Documents\Recording\RecordsMoney;
@@ -31,7 +32,7 @@ class OdooNoteMoneyCommand extends Command
         'myfatoorah_refunds' => ['updated_at', 'order_id'],
     ];
 
-    public function handle(Installation $installation, RecordsMoney $records, RecordsDues $dues, RecordsTillDays $tills, AsksAgain $asks): int
+    public function handle(Installation $installation, RecordsMoney $records, RecordsDues $dues, RecordsTillDays $tills, RecordsEntries $entries, AsksAgain $asks): int
     {
         if (!$installation->isOn()) {
             return self::SUCCESS;
@@ -49,8 +50,15 @@ class OdooNoteMoneyCommand extends Command
                     ->each(static fn (int|string $orderId) => $records->orderMoved(orderId: $orderId)),
             );
         }
+        if (Schema::hasTable('myfatoorah_refunds') && Schema::hasTable('myfatoorah_payment_attempts') && Schema::hasTable('order_payment_shares')) {
+            DB::table('myfatoorah_refunds')->join('myfatoorah_payment_attempts', 'myfatoorah_payment_attempts.id', '=', 'myfatoorah_refunds.payment_attempt_id')
+                ->join('order_payment_shares', 'order_payment_shares.payment_id', '=', 'myfatoorah_payment_attempts.payment_request_id')
+                ->whereNull('myfatoorah_refunds.order_id')->where('myfatoorah_refunds.updated_at', '>=', $since)->distinct()->pluck('order_payment_shares.order_id')
+                ->each(static fn (int|string $orderId) => $records->orderMoved(orderId: $orderId));
+        }
         $dues->since(moment: $since);
         $tills->since(moment: $since);
+        $entries->since(moment: $since);
         $asks->aboutWhatWaits();
 
         return self::SUCCESS;

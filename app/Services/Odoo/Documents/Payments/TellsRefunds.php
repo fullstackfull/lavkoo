@@ -58,15 +58,16 @@ class TellsRefunds implements TellsOdoo
         }
 
         foreach ($order === null ? [] : $this->given->of(order: $order) as $one) {
-            $reason = self::whyNot(one: $one);
+            $of = $this->book->nameOfTheMoney(scope: $scope, given: $one);
+            $reason = $this->book->isToldAs(scope: $scope, kind: DocumentKind::Refund, of: $of) ? null : self::whyNot(one: $one);
             if ($reason !== null) {
-                $this->book->waits(scope: $scope, kind: DocumentKind::Refund, of: $one->ref, because: new DocumentWaits(reason: $reason), orderId: $order->id);
+                $this->book->waits(scope: $scope, kind: DocumentKind::Refund, of: $of, because: new DocumentWaits(reason: $reason), orderId: $order->id);
                 continue;
             }
             yield from $this->payments->steps(
                 scope: $scope,
                 order: $order,
-                of: $one->ref,
+                of: $of,
                 type: PaymentSteps::GIVEN,
                 amount: $one->amount,
                 share: $one->amount,
@@ -82,6 +83,7 @@ class TellsRefunds implements TellsOdoo
     private static function whyNot(GivenMoney $one): ?string
     {
         return match (true) {
+            $one->because !== null => $one->because,
             !$one->isCarriedOut => DocumentWaits::REFUND_NOT_CARRIED_OUT,
             $one->way === null => DocumentWaits::WAY_NOT_KNOWN,
             default => null,

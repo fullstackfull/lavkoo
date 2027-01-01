@@ -198,6 +198,10 @@ final class WholeShop
             $name = $column['name'];
             if (!array_key_exists($name, $values) && !$column['auto_increment']) {
                 $row[$name] = $this->valueFor(table: $table, column: $name, type: $this->tables[$table]['columns'][$name] ?? $this->kindOf($column['type_name']), owner: $owner, row: $values);
+                if ($row[$name] === null && !$column['nullable']) {
+                    // A table nobody wrote a row for by hand points at the first row of whatever it belongs to, and that of another owner at the second.
+                    $row[$name] = str_ends_with($name, '_id') ? 1 + (int) in_array($owner, [self::STRANGER, self::OTHER_SHOP], true) : '';
+                }
             }
         }
         DB::table($table)->insert(array_map(static fn (mixed $value): mixed => is_array($value) ? json_encode($value) : $value, $row));

@@ -40,6 +40,14 @@ final class DocumentWaits extends RuntimeException
     public const CREATOR_NOT_TIED = 'creator_not_tied';
     public const SERVICE_PRODUCT_NOT_SET = 'service_product_not_set';
     public const TAKEN_BACK_HERE = 'taken_back_here';
+    /** The owner has not chosen yet how this is booked. */
+    public const CHOICE_NOT_MADE = 'choice_not_made';
+    public const ACCOUNT_NOT_SET = 'account_not_set';
+    /** A ticket of a seller who sells through the company cannot stand on the one invoice of the day. */
+    public const TICKET_OF_A_SELLER = 'ticket_of_a_seller';
+    public const MARKET_NOT_KNOWN = 'market_not_known';
+    /** The gateway sent money back and nothing says for which order, or for which of its refunds. */
+    public const REFUND_NOT_NAMED = 'refund_not_named';
 
     public function __construct(public readonly string $reason, public readonly string $about = '')
     {

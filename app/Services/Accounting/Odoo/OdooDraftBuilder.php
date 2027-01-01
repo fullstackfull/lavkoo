@@ -5,6 +5,7 @@ namespace App\Services\Accounting\Odoo;
 use App\Enums\OperationalCosts\CostState;
 use App\Models\OdooAccountMapping;
 use App\Models\OperationalCostEntry;
+use App\Services\Odoo\Documents\Choices\CostOfGoods;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Settings\NameOfTheShop;
 
@@ -54,6 +55,7 @@ class OdooDraftBuilder
     public function __construct(
         private readonly OdooAccountMap $map,
         private readonly OdooUndoLinks $undoLinks,
+        private readonly CostOfGoods $costOfGoods,
     ) {
     }
 
@@ -67,7 +69,7 @@ class OdooDraftBuilder
             return OdooDraftResult::refused($preflight->readinessCodes());
         }
 
-        $refusals = $this->whatIsWrongWith($entry);
+        $refusals = $this->whatIsWrongWith($entry, $legalEntityId);
         if ($refusals !== []) {
             return OdooDraftResult::refused($refusals);
         }
@@ -164,7 +166,7 @@ class OdooDraftBuilder
     }
 
     /** @return list<string> */
-    private function whatIsWrongWith(OperationalCostEntry $entry): array
+    private function whatIsWrongWith(OperationalCostEntry $entry, ?int $legalEntityId): array
     {
         $refusals = [];
         if ($entry->state === CostState::Estimated) {
@@ -181,6 +183,9 @@ class OdooDraftBuilder
         }
         if (trim((string) $entry->cost_component) === '') {
             $refusals[] = 'cost_has_no_component';
+        }
+        if ($this->costOfGoods->isBookedByTheStock(component: $entry->cost_component, legalEntityId: $legalEntityId)) {
+            $refusals[] = 'cost_of_goods_is_booked_by_the_stock_of_odoo';
         }
 
         return $refusals;

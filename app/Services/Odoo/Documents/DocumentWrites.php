@@ -33,6 +33,16 @@ class DocumentWrites implements DeclaresOdooWrites
     public const POST_COMMISSION_INVOICE = 'commissions.post_commission_invoice';
     public const CREATE_CREATOR_BILL = 'commissions.create_creator_bill';
     public const POST_CREATOR_BILL = 'commissions.post_creator_bill';
+    public const CREATE_SELLER_BILL = 'commissions.create_seller_bill';
+    public const POST_SELLER_BILL = 'commissions.post_seller_bill';
+    public const CREATE_RIDER_CASH = 'payments.create_rider_cash';
+    public const POST_RIDER_CASH = 'payments.post_rider_cash';
+    public const CREATE_RIDER_EARNING = 'payments.create_rider_earning';
+    public const POST_RIDER_EARNING = 'payments.post_rider_earning';
+    public const CREATE_GIFT = 'payments.create_gift';
+    public const POST_GIFT = 'payments.post_gift';
+    public const CREATE_POINTS = 'payments.create_points';
+    public const POST_POINTS = 'payments.post_points';
 
     private const MOVE = 'account.move';
 
@@ -67,6 +77,16 @@ class DocumentWrites implements DeclaresOdooWrites
             self::own(name: self::POST_COMMISSION_INVOICE, domain: OdooDomain::Commissions, model: self::MOVE, method: 'action_post'),
             self::own(name: self::CREATE_CREATOR_BILL, domain: OdooDomain::Commissions, model: self::MOVE, method: 'create'),
             self::own(name: self::POST_CREATOR_BILL, domain: OdooDomain::Commissions, model: self::MOVE, method: 'action_post'),
+            self::own(name: self::CREATE_SELLER_BILL, domain: OdooDomain::Commissions, model: self::MOVE, method: 'create'),
+            self::own(name: self::POST_SELLER_BILL, domain: OdooDomain::Commissions, model: self::MOVE, method: 'action_post'),
+            self::own(name: self::CREATE_RIDER_CASH, domain: OdooDomain::Payments, model: self::MOVE, method: 'create'),
+            self::own(name: self::POST_RIDER_CASH, domain: OdooDomain::Payments, model: self::MOVE, method: 'action_post'),
+            self::own(name: self::CREATE_RIDER_EARNING, domain: OdooDomain::Payments, model: self::MOVE, method: 'create'),
+            self::own(name: self::POST_RIDER_EARNING, domain: OdooDomain::Payments, model: self::MOVE, method: 'action_post'),
+            self::own(name: self::CREATE_GIFT, domain: OdooDomain::Payments, model: self::MOVE, method: 'create'),
+            self::own(name: self::POST_GIFT, domain: OdooDomain::Payments, model: self::MOVE, method: 'action_post'),
+            self::own(name: self::CREATE_POINTS, domain: OdooDomain::Payments, model: self::MOVE, method: 'create'),
+            self::own(name: self::POST_POINTS, domain: OdooDomain::Payments, model: self::MOVE, method: 'action_post'),
         ];
     }
 
