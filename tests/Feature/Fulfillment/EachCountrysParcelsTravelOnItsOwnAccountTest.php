@@ -426,7 +426,8 @@ class EachCountrysParcelsTravelOnItsOwnAccountTest extends CourierShipmentsTestC
         }
 
         app()->forgetInstance(StorefrontContext::class);
-        $exit = Artisan::call('queue:work', ['--queue' => 'fulfillment', '--stop-when-empty' => true, '--sleep' => 0, '--memory' => 4096]);
+        // No bound of its own: the worker would count what every test before this one left in the process, and go home with 12.
+        $exit = Artisan::call('queue:work', ['--queue' => 'fulfillment', '--stop-when-empty' => true, '--sleep' => 0, '--memory' => 0]);
         $this->assertSame(0, $exit, Artisan::output());
         $this->assertSame(0, DB::table('jobs')->where('available_at', '<=', now()->getTimestamp())->count(), 'the worker left nothing that was due');
     }

@@ -40,7 +40,8 @@ use Illuminate\Testing\TestResponse;
  * out, so the off state is shown to ask none and the state without the table to ask nothing but that.
  *
  * What came later and has nothing to do with the setting was read line by line and entered into the recording: the titles in the language of the shop, the
- * channel an offer goes to, the reads of a letter that leaves from the queue and of the approval of a product, and the browsers a new password signs out.
+ * channel an offer goes to, the reads of a letter that leaves from the queue and of the approval of a product, the browsers a new password signs out,
+ * and the picture of a customer, read as the model the guards sign them in as reads it.
  *
  * To record again, run this class with SELLER_PHONES_RECORD=1 on the commit to compare with, never on the one under test.
  */
