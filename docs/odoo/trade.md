@@ -20,10 +20,10 @@ Status words are those of PROGRAM.md. Nothing is switched on in production.
 | Suppliers | verified on a test Odoo 17.0, 18.0, 19.0 | verified on a test Odoo 17.0, 18.0, 19.0 |
 | A person's answers: tie by hand, tie variants in pairs, tie all sure ones, make one, leave apart, choose a side, try again | built | tying by hand and choosing a side verified on a test Odoo 17.0, 18.0, 19.0 |
 | Pages `admin/accounting/odoo/trade` and `/units`, and the state on the page of a product | built | built |
-| Preview of the whole catalogue | | stopped because the engine ends at a model the release does not have (below) |
+| Preview of the whole catalogue | | verified on a test Odoo 17.0, 18.0, 19.0 with `claude/odoo-engine` at `7778202a`; ends early without it |
 | An answer lost on the way, two workers at once, the same thing ten times | passed on the simulator | passed on the simulator |
 
-**Next, first step for whoever goes on:** run `OnATestOdooTest::test_the_preview_of_the_catalogue_reads_it_all_and_changes_nothing` once the engine passes over absent models. Then pictures, other languages, packs and addresses against the laboratory, each as a journey in `tests/Feature/Odoo/Trade/JourneysOfTheTrade.php`, which runs on the simulator and on the servers alike.
+**Next, first step for whoever goes on:** pictures, other languages, packs and addresses against the laboratory, each as a journey in `tests/Feature/Odoo/Trade/JourneysOfTheTrade.php`, which runs on the simulator and on the servers alike.
 
 ## The matrix of fields
 
@@ -130,7 +130,7 @@ Fields narrower than their domain are named in the policy as in the matrix (`pro
 
 ## Asked of the engine
 
-- `PreviewRun::run()`: pass over a hearer whose model the server does not have: `if ($hearer->domain() !== $domain || !$this->reader->has($scope, $hearer->model()))`. Tried in a copy: the preview of the whole catalogue then passes on 17.0, 18.0 and 19.0. Without it, it ends at `product.packaging` or `product.uom`, and a catalogue that was not previewed cannot be let in, so the catalogue opens on no release until then.
+- Answered on `claude/odoo-engine` at `7778202a` (#328), to be joined: the preview and the reading leave out a model the release does not have. With it joined to this part the preview of the whole catalogue passes on 17.0, 18.0 and 19.0. Before that no catalogue can be let in.
 - `ProposesTies` ties one record to one record, and an article is tied with its variants in one step. So goods are tied on the page of this part, and nothing is offered to the page of the engine yet; categories and suppliers could be.
 
 ## Asked of the laboratory
