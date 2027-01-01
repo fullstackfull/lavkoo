@@ -17,7 +17,7 @@ return new class extends Migration
     {
         if (!Schema::hasTable('geo_sources')) {
             Schema::create('geo_sources', static function (Blueprint $table): void {
-                $table->smallIncrements('id');
+                $table->unsignedSmallInteger('id', true);
                 $table->string('code', 40)->unique('geo_sources_code_unique');
                 $table->string('name', 160);
                 $table->string('url', 255)->nullable();

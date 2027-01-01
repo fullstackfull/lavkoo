@@ -304,7 +304,7 @@ class UserProfileController extends Controller
         $request->validate([
             'name' => 'required',
             'phone' => 'required|max:20',
-            'city' => $this->storefrontAddresses->takesItsCityFromTheList(country: $request['country'], cityId: $request['city_id']) ? 'nullable' : 'required',
+            'city' => $this->storefrontAddresses->takesItsCityFromTheList(country: $request['country'], cityId: $request['city_id'], placeId: $request['place_id']) ? 'nullable' : 'required',
             // Required only when deliveries are limited to an allow-list of postcodes; markets
             // without postcodes should never be blocked by an empty field.
             'zip' => getWebConfig(name: 'delivery_zip_code_area_restriction') ? 'required' : 'nullable',
@@ -353,7 +353,7 @@ class UserProfileController extends Controller
     /** @return array<string, mixed> */
     private function structuredAddressInput(Request $request): array
     {
-        return $request->only(['country', 'phone', 'zip', 'region_id', 'city_id', 'district', 'national_address']);
+        return $request->only(['country', 'phone', 'zip', 'region_id', 'city_id', 'place_id', 'district', 'national_address']);
     }
 
     public function account_payment()

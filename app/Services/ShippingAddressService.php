@@ -518,7 +518,7 @@ class ShippingAddressService
     /** @param array<string, mixed> $input */
     private function sentStructuredFields(array $input): bool
     {
-        foreach (['region_id', 'city_id', 'national_address'] as $field) {
+        foreach (['region_id', 'city_id', 'place_id', 'national_address'] as $field) {
             if (isset($input[$field]) && $input[$field] !== '') {
                 return true;
             }
@@ -536,7 +536,7 @@ class ShippingAddressService
     private function structuredInput($request): array
     {
         $input = [];
-        foreach (self::STRUCTURED_COLUMNS as $field) {
+        foreach ([...self::STRUCTURED_COLUMNS, 'place_id'] as $field) {
             if (isset($request[$field])) {
                 $input[$field] = $request[$field];
             }

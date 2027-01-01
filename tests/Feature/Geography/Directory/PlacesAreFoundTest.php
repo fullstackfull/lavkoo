@@ -4,6 +4,7 @@ namespace Tests\Feature\Geography\Directory;
 
 use App\Services\Geography\Contracts\DescribesCountries;
 use App\Services\Geography\Directory\PlaceFinder;
+use App\Services\Geography\Directory\PlaceNumbers;
 use App\Services\Geography\Data\Place;
 use App\Services\Geography\Data\PlacePage;
 use App\Services\Geography\Directory\PlaceText;
@@ -125,6 +126,16 @@ class PlacesAreFoundTest extends DirectoryTestCase
         $this->assertSame(['admin1' => 'none', 'locality' => 'listed', 'district' => 'not_here'], array_column($forms->form('XB')->levels, 'state', 'code'));
         $this->assertNull($forms->form('ZZ'));
         $this->assertSame(['XA', 'XB'], array_column($forms->countries('en'), 'code'));
+    }
+
+    public function test_a_number_is_given_out_once_also_when_its_place_is_gone(): void
+    {
+        $last = max($this->places);
+        $this->assertSame($last + 1, (int) DB::table('geo_numbers')->where('name', PlaceNumbers::PLACES)->value('next_number'));
+        DB::table('geo_places')->where('id', $last)->delete();
+
+        $this->assertSame($last + 1, app(PlaceNumbers::class)->take(PlaceNumbers::PLACES, 3));
+        $this->assertSame($last + 4, app(PlaceNumbers::class)->take(PlaceNumbers::PLACES));
     }
 
     /** @param list<string> $levels */

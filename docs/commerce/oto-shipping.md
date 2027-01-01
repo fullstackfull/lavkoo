@@ -12,11 +12,16 @@ The connector `oto`: a shop hands a parcel to OTO, and OTO hands it to the deliv
 | Notifications, the sweep behind them, returns, replacements | built · passed on the simulator |
 | The panel (`/admin/fulfillment-providers/oto`) | built · passed on the simulator |
 | Two at once, on MariaDB | passed on the simulator |
-| The customer's own choice of carrier, delivery slots, drop-off points, insurance | not built |
+| A link made in the centre of the places reaches the parcel, also through the directory | built · passed on the simulator |
+| The customer's own choice of delivery, on the website and as an answer for the app | built · passed on the simulator · off |
+| Delivery times | built as a wish · passed on the simulator · off |
+| Places of a carrier | shown, and not chosen: OTO documents no field for it · off |
+| The app's own screen for the choice | not built: the answer is there, the app belongs to another repository |
+| Insurance, OTO brands, OTO FLEX | not built, see "What is not built" |
 | OTO's trial world | not reached: waits for an account the owner opens |
 | Any real shop | not switched on in production |
 
-**Next:** the four pieces that are not built; then a trial account, starting with a check of the account, the telephone format and one order that is looked at and cancelled.
+**Next:** a trial account, starting with a check of the account, the telephone format and one order that is looked at and cancelled.
 
 **First step for whoever goes on:** `tests/Feature/Fulfillment/Oto/OtoTestCase.php` opens a shop with the simulator; `OtoClient::ask()` is the one door out.
 
@@ -97,6 +102,28 @@ Believed: the order number, the status and the time of `orderStatus` and `wallet
 
 `OtoReturns::ask()` brings some or all units of a delivered parcel back. It changes no stock, writes no credit note and gives no money back. A replacement is a new parcel that names the one it replaces and collects no cash.
 
+## The customer's choice at the checkout
+
+- It needs all of these, and where one is missing nothing is shown and the checkout is as it was: a live account that is on and sends, its switch "The customer chooses the carrier", a rule ranked by "The customer's choice", exactly one warehouse in use, the weight of every product, a city OTO knows, and a destination in the country of the warehouse.
+- The payment page opens first and asks for the ways afterwards, so a slow or silent OTO holds nobody up. An order can always be placed.
+- At most three ways are shown, out of the carriers the rule allows and after the limits on goods. What the carrier asks of the shop is not shown, neither on the page nor in the answer for the app.
+- **The choice moves no money.** The customer pays the shop's own price of delivery, whichever way is taken.
+- The choice stands beside the basket (`oto_checkout_choices`) and goes to the order in the transaction that writes the order. It is never a parcel: nothing is made or booked at OTO by choosing or by ordering.
+- A parcel follows the choice. Where the service is not offered any more the system makes no parcel by itself; the page says so and a person chooses.
+- App: `POST /api/v1/shipping-method/ways-of-delivery` with `address_id` (a POST, because the price a carrier named is kept) answers `{"parts": []}` wherever it is off; `POST /api/v1/shipping-method/choose-way-of-delivery` takes `cart_group_id`, `address_id`, `way_id` (0 leaves it to the shop) and `time`. No standing answer changed.
+
+Read on 2027-01-01 in docs.tryoto.com:
+
+- Available Time Slots (`api-reference/carrier-integrations/available-time-slots`): days and hours, with no word about the time zone. They are shown and sent as they came.
+- Create Order takes `deliverySlotDate` ("preferred delivery date"), `deliverySlotFrom` and `deliverySlotTo`. So the time is a wish, and the page says so.
+- Check DC Branch List (`api-reference/carrier-integrations/check-dc-branch-list`): names, addresses and hours of a carrier's places. Neither Create Order nor Create Shipment documents a field for the one a customer wants.
+
+## What is not built
+
+- **Insurance:** OTO's documentation names `insurancePolicy` only as something an answer may hold. No request that buys or asks for insurance was found, nor its price.
+- **OTO brands:** the list of brands can be read (`getBrandList`). Sending under one needs brands that stand in a real account, and there is none to compare with.
+- **OTO FLEX:** what it asks for and what it answers was not found in the documentation that was read, so nothing was built on a guess.
+
 ## Lines proposed for lists kept by hand
 
 These guards are red until the owner of each list agrees. The lines are a proposal: none was put in, and none was tried.
@@ -110,6 +137,7 @@ These guards are red until the owner of each list agrees. The lines are a propos
 "oto_pickup_places": {"scope": "provider_account", "by": "oto_account_id"},
 "oto_parcels": {"scope": "derived", "by": "order_id -> orders"},
 "oto_parcel_units": {"scope": "derived", "by": "order_id -> orders"},
+"oto_checkout_choices": {"scope": "derived", "by": "order_id -> orders; before the order, cart_group_id -> carts"},
 "oto_quotes": {"scope": "provider_account", "by": "oto_account_id"},
 "oto_choice_rules": {"scope": "provider_account", "by": "oto_account_id"},
 "oto_goods_kinds": {"scope": "global", "why": "what a category holds, such as perfume, is the same in every country"},
@@ -131,8 +159,19 @@ These guards are red until the owner of each list agrees. The lines are a propos
 
 `docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md`: a row for `Admin\Fulfillment\OtoParcelController` (8 admin routes, 6 that read or name an order) in the survey and one with its six routes in the list of slices 5 and 6; actions of the integration screens 116 -> 136; controllers of the order survey 55 -> 56, of them slice 6 5 -> 6; routes 165 -> 171, of them slice 6 15 -> 21. The six: `GET` and `POST oto/orders/{order}/parcel`, `POST .../parcel/preview`, `POST oto/parcels/{id}/offers`, `/book-again`, `/returns`.
 
+`tests/Unit/Architecture/EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest.php`, among those that read the STOREFRONT: `'app/Services/Fulfillment/Providers/Oto/OtoCheckout.php' => 'a basket is sent on the account and by the rule of the shop it was filled in'`.
+
+`tests/Unit/Storefront/NoSecondStockEngineTest.php`, among the named migrations: `2027_09_04_100100_create_the_parcels_of_oto.php`. Reason: it says how many units of an order's line lie in a parcel or come back, and counts no stock. This one was red since #346 and was not reported then.
+
+`tests/Unit/Architecture/ACompanyIsWrittenFromItsCountryTest.php`, `READS_ONLY`: `app/Services/Fulfillment/Providers/Oto/OtoCheckout.php`. Reason: it reads the company of the products to choose the account of OTO, and writes none.
+
+`app/Services/Geography/Matching/CarrierAccounts.php`, `outOfABook()`: `name: $account->string('name') ?: '#' . $account->accountId`, with the assertion on `'#' . $account->id` in `OtoIsReadAndAnsweredByAccountTest` changed to the name. The account now carries its name; the file belongs to "Matching".
+
 ## Decisions
 
+- A city a person marked as not served is refused, and is not reached by its name either.
+- A customer's choice changes no price. Whether a dearer way should cost the customer more is a question for the owner.
+- A parcel that replaces another does not follow the customer's choice or hours; a person decides.
 - OTO is asked about open parcels inside the standing `fulfillment:poll`, not by a command of its own.
 - The telephone is sent with its country code. OTO's sample shows a national number and states no rule, so this is the first thing to look at on a trial account.
 - A price is used for 30 minutes unless the account says otherwise, since OTO gives no validity.

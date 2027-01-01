@@ -756,7 +756,7 @@ class OrderController extends Controller
                 $this->addressUpdates->update(
                     order: $orderModel,
                     addressType: $request->address_type,
-                    input: $request->only(['contact_person_name', 'phone', 'city', 'zip', 'email', 'address', 'latitude', 'longitude', 'region_id', 'city_id', 'district', 'national_address', ...(AddressAbilities::isOn(AddressAbility::PlacesForm) ? ['country'] : [])]),
+                    input: $request->only(['contact_person_name', 'phone', 'city', 'zip', 'email', 'address', 'latitude', 'longitude', 'region_id', 'city_id', 'district', 'national_address', ...(AddressAbilities::isOn(AddressAbility::PlacesForm) ? ['country', 'place_id'] : [])]),
                     channel: AddressChannel::Api,
                 );
             } catch (ValidationException $exception) {

@@ -18,16 +18,20 @@ use Illuminate\Container\Attributes\Scoped;
  * The places a form of an address offers, out of the list that holds its country: the regions and cities that stand, whose numbers saved addresses and the links
  * of the carriers rest on, and the directory of the world for every country those do not hold.
  *
- * A number tells which of the lists it is of, so that one is never read as the other: a place of the directory is given to a form as {@see DIRECTORY_FROM} and its
- * own number. A form asks in two steps, a division and then the town, village or area in it; what lies between the two is told in the parents of a place.
+ * A number tells which of the lists it is of, so that one is never read as the other: a place of the directory is known by its own number,
+ * which lies above {@see DIRECTORY_FROM}. A form asks in two steps, a division and then the town, village or area in it; what lies between the two is told in the parents of a place.
  */
 #[Scoped]
 class PlacesOfAnAddressForm implements FindsPlaces
 {
+    /** The directory gives its places the numbers after this one; the lists that stand, regions as a form writes them included, lie below it. */
     public const DIRECTORY_FROM = 2_000_000_000;
 
     /** @var array<string, CountryForm|null> */
     private array $forms = [];
+
+    /** @var array<string, list<string>> by country: every name on a page asks for them, and the template is read out of the database */
+    private array $townLevels = [];
 
     public function __construct(
         private readonly PlacesOfTheStandingLists $standing,
@@ -39,12 +43,7 @@ class PlacesOfAnAddressForm implements FindsPlaces
     /** The number in the directory that a number of a form stands for, or null where it is of the lists that stand. */
     public static function directoryIdOf(int $placeId): ?int
     {
-        return $placeId > self::DIRECTORY_FROM ? $placeId - self::DIRECTORY_FROM : null;
-    }
-
-    public static function placeIdOfTheDirectory(int $directoryId): int
-    {
-        return self::DIRECTORY_FROM + $directoryId;
+        return $placeId > self::DIRECTORY_FROM ? $placeId : null;
     }
 
     /** What the directory says of a country whose addresses it answers for, or null where the lists that stand do, or nobody. */
@@ -151,21 +150,21 @@ class PlacesOfAnAddressForm implements FindsPlaces
         $path = array_values(array_filter($place->path, static fn (array $above): bool => $above['level'] !== PlaceLevel::Country->value));
 
         return new Place(
-            id: self::placeIdOfTheDirectory($place->id),
+            id: $place->id,
             country: $place->country,
             level: $this->stepOf(form: $form, level: $place->level),
             name: $place->name,
             names: $place->names,
-            parentId: $path === [] ? null : self::placeIdOfTheDirectory((int) end($path)['id']),
+            parentId: $path === [] ? null : (int) end($path)['id'],
             path: array_map(fn (array $above): array => [
-                'id' => self::placeIdOfTheDirectory((int) $above['id']),
+                'id' => (int) $above['id'],
                 'level' => $this->stepOf(form: $form, level: $above['level']),
                 'name' => $above['name'],
             ], $path),
             isSelectable: $place->isSelectable,
             hasChildren: $place->hasChildren,
             status: $place->status,
-            mergedIntoId: $place->mergedIntoId === null ? null : self::placeIdOfTheDirectory($place->mergedIntoId),
+            mergedIntoId: $place->mergedIntoId,
         );
     }
 
@@ -192,6 +191,12 @@ class PlacesOfAnAddressForm implements FindsPlaces
 
     /** @return list<string> the levels an address may name as its town, village or area */
     private function townLevels(CountryForm $form): array
+    {
+        return $this->townLevels[$form->country] ??= $this->readTownLevels($form);
+    }
+
+    /** @return list<string> */
+    private function readTownLevels(CountryForm $form): array
     {
         $chosen = array_column(array_filter($this->templates->template($form->country)['levels'], static fn (array $level): bool => (bool) ($level['chosen'] ?? false)), 'code');
 
