@@ -47,7 +47,7 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 | Cash, bank transfer and wallet in the list and the order | built; the part Gateways describes them, and their own settings decide what a customer sees |
 | Switch in a live shop | not switched on in production |
 
-**First step for whoever goes on:** run `tests/Feature/PaymentEngine/Panel`. Still open is a class that answers `TellsAboutAGateway`, tagged `payments.panel.news`, and a page that sends a refund through the engine: today a refund goes through the page of the order, and the switch of refunds holds for what asks the engine.
+**First step for whoever goes on:** run `tests/Feature/PaymentEngine/Panel`. Still open is a class that answers `TellsAboutAGateway`, tagged `payments.panel.news`. A refund goes through the engine from the refund request and the list of cancelled orders (docs/payments/doors.md), and the switch of refunds holds for what asks the engine.
 
 ## How it is put together
 

@@ -49,6 +49,18 @@ What the website's payment page, the API and the two apps show of `ListsWaysToPa
 
 The payment page drawn by the theme in a whole shop, the middle of 15 loads on the machine of the tests: before 598 questions to the database and 516 ms; with everything off 601 and 497 ms (one question more since a connector is governed everywhere); with a gateway chosen the new way 623 and 518 ms. The times differ less than two runs of the same page do.
 
+## Money back from the desk of the administration
+
+Built; passed in tests with a provider that does not exist. `Payments/Doors/RefundsAtTheDesk` stands between the desk and the engine's `GivesMoneyBack`.
+
+- **Where.** A refund request marked refunded as `digitally_paid`, and a cancelled order closed by `the_way_it_was_paid`, where the order's payment was collected by an attempt of the engine. Every other order, cash and the wallet go on as before.
+- **How much.** What `RefundPayout` says this refund is of the payment, in the payment's currency. The engine refuses more than what is left.
+- **Once.** The decision has one name (`refund-{request}-{n}`, `cancellation-{order}-{n}`), so two presses or two people make one refund. Only after a refusal is there a next number. The second person of `RefundApproval` is asked before anything is sent.
+- **Written down after a yes only.** One that waits or that nobody knows is said on the page and asked about at the next press and by the engine's own follow-up. An answer that was lost, with no number to ask by, waits for a person in the refunds to finish by hand.
+- **What a gateway cannot do** becomes a task in that list, and nothing is sent. Once the task is closed as paid, the same button writes the refund down.
+- **One way at a time.** While it is on its way no other way can be chosen, the request cannot be refused and no other item can be sent in its place. A shop of a seller cannot mark it refunded: the platform holds the money.
+- **Not yet.** The money an edited order gives back (`manually`) is still sent by a person.
+
 ## Guards that stay red until a person adds the line
 
 - `tests/Feature/Storefront/StorefrontSalesRoutesTest.php`, `PAGES_THAT_STAY_OPEN`, 'a payment under way': `payment-waiting` — whoever paid sees how it ended, also while the shop is in maintenance.

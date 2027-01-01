@@ -173,6 +173,41 @@ final class RefundPayout
     }
 
     /**
+     * What {@see take()} would take for it, with nothing held and nothing written: for money that has to be sent before it may be written down. While this is
+     * off it is the share of the one payment the order speaks of.
+     *
+     * @param object|array<string, mixed> $order
+     *
+     * @return array<string, mixed>|null
+     *
+     * @throws ThePaymentsCannotGiveThisBack as {@see take()} does
+     */
+    public function wouldTake(GivenBack $what, object|array $order, string|int|float $stored, string $by): ?array
+    {
+        if (!$this->isEnabled()) {
+            return $this->beforeTheRecord(order: $order, refund: [
+                'id' => $what->type === GivenBack::BY_THE_DESK ? $what->id : null,
+                'order_id' => data_get($order, 'id'),
+                'amount' => $stored,
+            ]);
+        }
+        $payments = $this->paymentsOf(what: $what, order: $order);
+        if ($payments === null) {
+            return null;
+        }
+        $payout = $this->statement(order: $order, payments: $payments, what: $what, stored: $stored, by: $by);
+        $refusal = $this->held->whyNot(payments: $payments, stored: $this->exact($stored), parts: $payout['parts'], by: $by);
+
+        return $refusal === null ? $payout : throw $refusal;
+    }
+
+    /** @return list<string> ids of the `payment_requests` that recorded that they paid for this order; none while this is off */
+    public function gatewayPaymentsOf(int|string $orderId): array
+    {
+        return $this->isEnabled() ? $this->held->gatewayPaymentsOf(orderId: $orderId) ?? [] : [];
+    }
+
+    /**
      * What cancelling an order gives its customer's wallet back: all that its payments still hold, or all that the wallet's do where the rule in force
      * gives back no more. {@see record()} writes it down once the wallet has taken it.
      *

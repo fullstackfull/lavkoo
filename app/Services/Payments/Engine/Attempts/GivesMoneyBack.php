@@ -197,6 +197,7 @@ final class GivesMoneyBack
     private function reserve(RefundAsked $asked, RefundState $state, array $more, ?GatewayDescription $gateway = null): PaymentAttemptRefund
     {
         return DB::transaction(function () use ($asked, $state, $more, $gateway): PaymentAttemptRefund {
+            $asked->isStillDue?->__invoke();
             // The payment is the lock of everything that gives its money back, whichever door it goes through.
             PaymentRequest::query()->whereKey($asked->attempt->payment_request_id)->lockForUpdate()->first();
             $attempt = PaymentAttempt::query()->lockForUpdate()->findOrFail($asked->attempt->id);
