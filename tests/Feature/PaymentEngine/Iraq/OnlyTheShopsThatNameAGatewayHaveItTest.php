@@ -3,7 +3,7 @@
 namespace Tests\Feature\PaymentEngine\Iraq;
 
 use App\Providers\Payments\IraqGatewaysServiceProvider;
-use App\Services\Payments\Engine\ConnectorRegistry;
+use App\Services\Payments\Engine\Contracts\PaymentConnectors;
 use App\Services\Payments\GatewaysOfThisShop;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
@@ -18,7 +18,7 @@ class OnlyTheShopsThatNameAGatewayHaveItTest extends TestCase
         $this->assertSame(self::THE_SIX, app(GatewaysOfThisShop::class)->all());
         $this->assertSame([], array_diff(array_keys(IraqGatewaysServiceProvider::CONNECTORS), self::THE_SIX));
         foreach (array_keys(IraqGatewaysServiceProvider::CONNECTORS) as $gateway) {
-            $this->assertNotNull(app(ConnectorRegistry::class)->connector($gateway), $gateway);
+            $this->assertNotNull(app(PaymentConnectors::class)->connector($gateway), $gateway);
         }
     }
 
