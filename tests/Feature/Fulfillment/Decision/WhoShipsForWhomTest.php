@@ -407,12 +407,14 @@ class WhoShipsForWhomTest extends FulfillmentTestCase
         app()->setLocale($language);
         session(['local' => $language]);
         Carbon::setLocale($language === 'sa' ? 'ar' : $language);
-        $version = $this->rules([$this->gives('Friday', [['account' => $this->one->key()]], ['weekday' => ['in' => ['5']], 'to_country' => ['in' => ['EG']]])]);
+        $version = $this->rules([$this->gives('Friday', [['account' => $this->one->key()]], ['weekday' => ['in' => ['5']], 'to_country' => ['in' => ['EG']], 'market' => ['in' => ['EG']]])]);
 
         $text = implode(' ', app(RuleInWords::class)->of($version->rules[0]));
 
         $this->assertStringContainsString($day, $text);
         $this->assertStringContainsString($country, $text);
+        $this->assertDoesNotMatchRegularExpression('/\bEG\b|[·—]/u', $text);
+        $this->assertStringContainsString($language === 'sa' ? '، ' : ', ', $text);
     }
 
     public function test_as_many_companies_ask_the_database_as_often_as_one(): void

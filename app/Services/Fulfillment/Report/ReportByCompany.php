@@ -15,6 +15,7 @@ use App\Services\Fulfillment\Depots\CarrierDesks;
 use App\Services\Fulfillment\Statements\CashOfParcels;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Shipping\ShippingEligibility;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCountry;
 use Carbon\CarbonInterface;
@@ -144,7 +145,7 @@ class ReportByCompany
         }
 
         return $orders->where(static fn ($any) => $any->where(OrderStorefrontSnapshot::COLUMN, $market)
-            ->when($market === strtoupper((string) config('gcc.storefronts.default_country', 'SA')), static fn ($also) => $also->orWhereNull(OrderStorefrontSnapshot::COLUMN)));
+            ->when($market === HomeCountry::code(), static fn ($also) => $also->orWhereNull(OrderStorefrontSnapshot::COLUMN)));
     }
 
     private function has(string $table): bool

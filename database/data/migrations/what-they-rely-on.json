@@ -3742,6 +3742,24 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_09_10_130000_keep_who_brings_goods_back": {
+        "creates": [
+            "who_ships_returns"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_09_10_140000_keep_what_a_decided_parcel_costs": {
+        "creates": [
+            "who_ships_prices"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_09_11_100000_let_a_carrier_have_several_accounts_in_a_country": {
         "creates": [],
         "adds": [
@@ -3805,7 +3823,6 @@
         "creates": [
             "direct_pickups",
             "direct_parcels",
-            "direct_parcel_units",
             "direct_files",
             "direct_file_rows"
         ],

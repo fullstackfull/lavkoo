@@ -6,23 +6,37 @@ use App\Enums\Fulfillment\CarrierOperation;
 use App\Enums\Fulfillment\CarrierRole;
 use App\Enums\Fulfillment\HowItIsBooked;
 use App\Enums\Fulfillment\ParcelJob;
+use App\Models\CarrierGoodsClearance;
 use App\Services\Fulfillment\Decision\Accounts\StandingOfAnAccount;
 use App\Services\Fulfillment\Decision\Contracts\RefusesAParcel;
 use App\Services\Fulfillment\Decision\Contracts\TellsPricesKeptHere;
 use App\Services\Fulfillment\Decision\Data\Candidate;
 use App\Services\Fulfillment\Decision\Data\KeptPrice;
+use App\Services\Fulfillment\Decision\Data\LineAsked;
 use App\Services\Fulfillment\Decision\Data\ParcelAsked;
 use App\Services\Fulfillment\Decision\Data\Reason;
+use App\Services\Fulfillment\Decision\Prices\ContractTariff;
+use App\Services\Fulfillment\Decision\Prices\PriceLookedUp;
 use App\Services\Fulfillment\Decision\Rules\BanOnAParcel;
 use App\Services\Fulfillment\Decision\Rules\CompanyOfARule;
 use App\Services\Fulfillment\Decision\Rules\OwnersRule;
+use App\Services\Fulfillment\Depots\CarrierDesks;
+use App\Services\Fulfillment\OwnGoods\CarrierParcelSchema;
+use App\Services\Fulfillment\OwnGoods\ParcelsOfOwnGoods;
+use App\Services\Fulfillment\OwnGoods\TransportClearance;
 use App\Services\Fulfillment\ProviderRegistry;
+use Illuminate\Support\Collection;
+use WeakMap;
 
 /** Looks at one company for one parcel and says everything that stands in its way, so that all of it can be repaired at once. It prefers nobody. */
 final readonly class WhoMayCarry
 {
-    public function __construct(private ProviderRegistry $registry, private PlaceOfAParcel $places, private KeptDecisions $kept)
+    /** @var WeakMap<ParcelAsked, array{kinds: list<string>, clearances: Collection<int, CarrierGoodsClearance>}> read once for a parcel, however many companies are looked at */
+    private WeakMap $goodsOfParcels;
+
+    public function __construct(private ProviderRegistry $registry, private PlaceOfAParcel $places, private KeptDecisions $kept, private TransportClearance $clearance, private ContractTariff $tariff)
     {
+        $this->goodsOfParcels = new WeakMap();
     }
 
     /**
@@ -49,6 +63,7 @@ final readonly class WhoMayCarry
             ...$this->whyNotOnTheRoad($account, $one->service, $parcel),
             ...($isDelivery ? $this->whyNotWithWhoHoldsTheGoods($one, $parcel, $account, $standing, $preparesItself) : []),
             ...$this->whyTheCompanyDoesNotTakeIt($account, $one->service, $parcel),
+            ...$this->whyItsGoodsMayNotTravelSo($account, $one->service, $parcel),
             ...$this->whyBanned($one, $parcel, $bans),
             ...$this->whyItIsFull($one, $parcel, $account, $rule),
         ];
@@ -60,8 +75,27 @@ final readonly class WhoMayCarry
         );
     }
 
-    /** What the company asks for it, out of what is kept here. An offer that ran out is no price. */
     public function priceOf(Candidate $one, ParcelAsked $parcel): ?KeptPrice
+    {
+        return $this->lookUpPrice($one, $parcel)->price;
+    }
+
+    /**
+     * What the company asks for it, out of what is kept here: an offer it gave for this parcel, and otherwise the contract the shop wrote down. An offer that
+     * ran out is no price. Where somebody else prepares the goods, what that costs stands beside it.
+     */
+    public function lookUpPrice(Candidate $one, ParcelAsked $parcel): PriceLookedUp
+    {
+        $preparer = $one->preparedBy !== null && !$one->preparedBy->is($one->account) ? $one->preparedBy : null;
+        $offer = $this->offerOf($one, $parcel);
+        $found = $offer === null ? $this->tariff->ofCarrying($one->account, $one->service, $parcel, isPreparedByAnother: $preparer !== null) : PriceLookedUp::found($offer);
+
+        return $preparer === null || $found->price === null || $parcel->job !== ParcelJob::Deliver
+            ? $found
+            : PriceLookedUp::found($found->price->with(preparing: $this->tariff->ofPreparing($preparer, $one->preparedByService, $parcel)->price));
+    }
+
+    private function offerOf(Candidate $one, ParcelAsked $parcel): ?KeptPrice
     {
         $connector = $this->registry->connector($one->account->provider);
         $price = $connector instanceof TellsPricesKeptHere ? $connector->priceOf($one->account, $one->service, $parcel) : null;
@@ -150,6 +184,31 @@ final readonly class WhoMayCarry
         $connector = $this->registry->connector($account->account->provider);
 
         return $connector instanceof RefusesAParcel ? $connector->refusals($account->account, $service, $parcel) : [];
+    }
+
+    /** Perfume, sprays and liquids wait for a clearance before they are booked, so a company without one is not chosen for them. @return list<Reason> */
+    private function whyItsGoodsMayNotTravelSo(StandingOfAnAccount $account, ?string $service, ParcelAsked $parcel): array
+    {
+        if ($account->config === null || !ParcelsOfOwnGoods::isFor($account->account->provider)) {
+            return [];
+        }
+        $goods = $this->goodsOfParcels[$parcel] ??= $this->goodsOf($parcel);
+        $road = $parcel->from === null || $parcel->to->country === null ? '' : $parcel->from . ':' . $parcel->to->country;
+        $missing = TransportClearance::missingAmong(clearances: $goods['clearances'], kinds: $goods['kinds'], provider: $account->account->provider, accountKey: CarrierDesks::keyOf($account->config), service: (string) $service, road: $road);
+
+        return $missing === [] ? [] : [$this->reason('nothing_says_that_this_company_takes_these_goods', 'write_down_its_clearance', $account, [
+            'kinds' => implode(', ', array_map(static fn (string $kind): string => translate('goods_kind_' . $kind), $missing)),
+        ])];
+    }
+
+    /** @return array{kinds: list<string>, clearances: Collection<int, CarrierGoodsClearance>} */
+    private function goodsOf(ParcelAsked $parcel): array
+    {
+        $categories = array_values(array_unique(array_merge([], ...array_map(static fn (LineAsked $line): array => $line->categoryIds ?? [], $parcel->lines))));
+        $kinds = TransportClearance::kindsOf($categories);
+        $kinds = $kinds === [] || !CarrierParcelSchema::ready() ? [] : $kinds;
+
+        return ['kinds' => $kinds, 'clearances' => $this->clearance->ofTheseKinds($kinds)];
     }
 
     /** @param list<BanOnAParcel> $bans @return list<Reason> */

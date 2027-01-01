@@ -8,7 +8,7 @@ use App\Services\Fulfillment\ProviderOrderDispatcher;
 use App\Services\Fulfillment\Providers\Aramex\AramexAccount;
 use App\Services\Fulfillment\Providers\Aramex\AramexAdapter;
 use App\Services\Fulfillment\Providers\Aramex\AramexBooking;
-use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
+use App\Services\Fulfillment\Depots\NotDone;
 use App\Services\Fulfillment\ReconciliationService;
 use App\Services\Fulfillment\ShipmentTracker;
 use Illuminate\Support\Facades\DB;
@@ -161,7 +161,7 @@ class AParcelIsBookedOnceAtAramexTest extends AramexTestCase
         $order = $this->orderOf([1 => [1, 400.0]]);
         $this->parcelOf($order);
 
-        $this->expectException(DirectRefusal::class);
+        $this->expectException(NotDone::class);
         $this->parcelOf($order);
     }
 

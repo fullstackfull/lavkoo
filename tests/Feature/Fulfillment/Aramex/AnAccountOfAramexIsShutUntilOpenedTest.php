@@ -6,7 +6,9 @@ use App\Enums\Fulfillment\CarrierEnvironment;
 use App\Enums\Fulfillment\CarrierOperation;
 use App\Enums\Fulfillment\CarrierRole;
 use App\Enums\Fulfillment\OperationMode;
+use App\Models\CarrierParcel;
 use App\Models\DirectParcel;
+use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Providers\Aramex\AramexAccount;
@@ -14,9 +16,8 @@ use App\Services\Fulfillment\Providers\Aramex\AramexClient;
 use App\Services\Fulfillment\Providers\Aramex\AramexOperation;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
 use App\Services\Fulfillment\Providers\Aramex\AramexPickups;
-use App\Services\Fulfillment\Providers\Aramex\AramexPlanner;
 use App\Services\Fulfillment\Providers\Aramex\AramexSweep;
-use App\Services\Fulfillment\Providers\Direct\DirectParcels;
+use App\Services\Fulfillment\Depots\NotDone;
 use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
 use App\Services\Fulfillment\Providers\Direct\DirectSchema;
 use App\Services\Fulfillment\Support\ExternalOperations;
@@ -124,7 +125,7 @@ class AnAccountOfAramexIsShutUntilOpenedTest extends AramexTestCase
         $this->accountOf(...$opened + ['open' => self::everythingOfAramex()]);
 
         $this->assertRefused($reason, fn () => $this->parcelOf($order));
-        $this->assertSame([0, []], [DirectParcel::count(), $this->aramex->calls]);
+        $this->assertSame([0, 0, 0, []], [DirectParcel::count(), CarrierParcel::count(), ProviderFulfillment::count(), $this->aramex->calls]);
     }
 
     public function test_a_parcel_that_crosses_a_border_needs_its_own_road_and_role_and_never_carries_cash(): void
@@ -234,12 +235,12 @@ class AnAccountOfAramexIsShutUntilOpenedTest extends AramexTestCase
         $order = $this->orderOf([1 => [1, 400.0]]);
         $this->accountThatSends();
         Schema::disableForeignKeyConstraints();
-        foreach (['direct_file_rows', 'direct_files', 'direct_parcel_units', 'direct_parcels', 'direct_pickups'] as $table) {
+        foreach (['direct_file_rows', 'direct_files', 'direct_parcels', 'direct_pickups'] as $table) {
             Schema::drop($table);
         }
         DirectSchema::flush();
 
-        $this->assertRefused('hold_provider_not_ready', fn () => app(DirectParcels::class)->plan($this->requestOf($order), app(AramexPlanner::class)));
+        $this->assertRefused('hold_provider_not_ready', fn () => $this->parcelOf($order));
         $this->assertSame(0, app(AramexSweep::class)->run());
         $this->assertSame([], $this->aramex->calls);
     }
@@ -249,7 +250,7 @@ class AnAccountOfAramexIsShutUntilOpenedTest extends AramexTestCase
         try {
             $ask();
             $this->fail("'{$key}' was expected");
-        } catch (DirectRefusal $refusal) {
+        } catch (NotDone $refusal) {
             $this->assertStringStartsWith(translate($key), $refusal->getMessage());
         }
     }

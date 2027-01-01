@@ -4,11 +4,18 @@ namespace App\Services\Fulfillment\Providers\Aramex;
 
 use App\Enums\Fulfillment\CarrierOperation;
 use App\Enums\Fulfillment\CarrierRole;
+use App\Enums\Fulfillment\StepOfAParcel;
+use App\Models\CarrierParcelStep;
 use App\Models\DirectParcel;
 use App\Models\DirectPickup;
+use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Depots\DeskAnswer;
+use App\Services\Fulfillment\Depots\NotDone;
+use App\Services\Fulfillment\OwnGoods\StepsOfAParcel;
 use App\Services\Fulfillment\Providers\Direct\DirectRefusal;
 use App\Services\Fulfillment\Support\AppTime;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -19,16 +26,17 @@ use Illuminate\Support\Facades\DB;
  */
 class AramexPickups
 {
-    public function __construct(private readonly AramexClient $client, private readonly AramexShipment $shipment)
+    public function __construct(private readonly AramexClient $client, private readonly AramexShipment $shipment, private readonly StepsOfAParcel $steps)
     {
     }
 
     /**
      * @param Collection<int, DirectParcel> $parcels
      * @param bool $isApproved a person said yes to this very visit
+     * @param bool $isWrittenDown the one parcel has its step already, by whoever asked there
      * @throws DirectRefusal
      */
-    public function ask(AramexAccount $account, string $placeCode, Collection $parcels, CarbonInterface $readyAt, CarbonInterface $latestAt, CarbonInterface $closesAt, ?int $madeBy = null, bool $isApproved = false): DirectPickup
+    public function ask(AramexAccount $account, string $placeCode, Collection $parcels, CarbonInterface $readyAt, CarbonInterface $latestAt, CarbonInterface $closesAt, ?int $madeBy = null, bool $isApproved = false, bool $isWrittenDown = false): DirectPickup
     {
         $account->mustLet(CarrierOperation::AskPickup, $isApproved);
         $account->mustBeInRole(CarrierRole::Pickup);
@@ -42,7 +50,7 @@ class AramexPickups
             throw DirectRefusal::because('direct_these_hours_do_not_fit');
         }
 
-        $pickup = DB::transaction(function () use ($account, $placeCode, $parcels, $readyAt, $latestAt, $closesAt, $madeBy): DirectPickup {
+        $pickup = DB::transaction(function () use ($account, $placeCode, $parcels, $readyAt, $latestAt, $closesAt, $madeBy, $isWrittenDown): DirectPickup {
             $mine = DirectParcel::whereIn('id', $parcels->pluck('id'))->lockForUpdate()->get();
             $fits = $mine->isNotEmpty() && $mine->every(static fn (DirectParcel $parcel): bool => $parcel->provider === AramexAccount::CODE && $parcel->account_id === $account->config->accountId
                 && $parcel->place_code === $placeCode && !$parcel->isReturn() && $parcel->booking_state === DirectParcel::MADE && $parcel->pickup_id === null);
@@ -55,11 +63,48 @@ class AramexPickups
                 'ready_at' => AppTime::local($readyAt), 'latest_at' => AppTime::local($latestAt), 'closes_at' => AppTime::local($closesAt), 'made_by' => $madeBy,
             ]);
             DirectParcel::whereIn('id', $mine->pluck('id'))->update(['pickup_id' => $pickup->id]);
+            $isWrittenDown || $mine->each(fn (DirectParcel $parcel) => $this->steps->open($parcel->fulfillment, StepOfAParcel::Pickup, 'visit:' . $pickup->id, $readyAt, $madeBy));
 
             return $pickup;
         });
 
         return $this->send($pickup->refresh(), $account, $place);
+    }
+
+    /** One parcel, on the day somebody asked for and in the hours that are written with its place. */
+    public function take(AramexAccount $account, ProviderFulfillment $shipment, CarrierParcelStep $step): DeskAnswer
+    {
+        $parcel = DirectParcel::where('provider_fulfillment_id', $shipment->id)->firstOrFail();
+        $day = ($step->wanted_on ?? now())->toDateString();
+        try {
+            $before = $parcel->pickup_id === null ? null : DirectPickup::find($parcel->pickup_id);
+            if ($before?->state === DirectParcel::ASKED) {
+                // The first visit got no answer, and somebody wrote since that it was not asked for. Aramex is asked for it once more before another one.
+                $before = $this->lookForIt($before, $account);
+                if ($before->state === DirectParcel::MADE) {
+                    return DeskAnswer::done($before->carrier_number ?? $before->reference);
+                }
+                $this->freeTheParcelsOf($before);
+            }
+            $hours = self::hoursOf($account->place((string) $parcel->place_code)) ?? throw DirectRefusal::because('direct_this_place_has_no_hours');
+            $pickup = $this->ask($account, $parcel->place_code, collect([$parcel]), ...[...array_map(static fn (string $hour): Carbon => Carbon::parse($day . ' ' . $hour), $hours), 'madeBy' => $step->asked_by, 'isApproved' => $step->asked_by !== null, 'isWrittenDown' => true]);
+        } catch (NotDone $refusal) {
+            return DeskAnswer::refused($refusal->getMessage());
+        }
+
+        return match ($pickup->state) {
+            DirectParcel::MADE => DeskAnswer::done($pickup->carrier_number ?? $pickup->carrier_guid),
+            DirectParcel::ASKED => DeskAnswer::unknown(translate('direct_waits_for_the_booking_to_be_confirmed')),
+            default => DeskAnswer::refused($pickup->status_text),
+        };
+    }
+
+    /** @param array<string, mixed>|null $place @return list<string>|null from when it is ready, until when somebody may come, and when it closes */
+    public static function hoursOf(?array $place): ?array
+    {
+        $hours = array_map(static fn (string $of): string => (string) ($place[$of] ?? ''), ['ready_from', 'collected_until', 'closes_at']);
+
+        return array_filter($hours, static fn (string $hour): bool => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $hour) !== 1) === [] ? $hours : null;
     }
 
     /** What became of a request whose answer was lost, by our own reference. Where Aramex does not know it, a person looks; it is not asked for again. */
@@ -68,6 +113,7 @@ class AramexPickups
         $answer = $this->client->ask($account, AramexOperation::TrackPickup, ['Reference' => $pickup->carrier_number ?? $pickup->reference], $pickup->reference);
         if ($answer->ok() && in_array($answer->text('Reference'), [$pickup->carrier_number ?? $pickup->reference, $pickup->reference], true)) {
             $pickup->step('state', DirectParcel::ASKED, DirectParcel::MADE);
+            $this->tellTheSteps($pickup, DeskAnswer::done($pickup->carrier_number ?? $pickup->reference));
             $pickup->update(['status_word' => mb_substr((string) $answer->text('LastStatus'), 0, 100) ?: null, 'status_text' => mb_substr((string) $answer->text('LastStatusDescription'), 0, 255) ?: null]);
         }
 
@@ -77,8 +123,9 @@ class AramexPickups
     /** Somebody looked at Aramex and no courier was asked for. The parcels are free for another visit. */
     public function confirmNotAsked(DirectPickup $pickup): void
     {
-        DB::transaction(static function () use ($pickup): void {
+        DB::transaction(function () use ($pickup): void {
             if ($pickup->step('state', DirectParcel::ASKED, 'refused')) {
+                $this->tellTheSteps($pickup, DeskAnswer::refused(translate('direct_this_visit_was_not_asked_for')));
                 DirectParcel::where('pickup_id', $pickup->id)->update(['pickup_id' => null]);
             }
         });
@@ -94,8 +141,9 @@ class AramexPickups
         $pickup->update(['cancel_state' => DirectParcel::ASKED]);
         $answer = $this->client->ask($account, AramexOperation::CancelPickup, ['PickupGUID' => $pickup->carrier_guid, 'Comments' => $why], $pickup->reference);
         if ($answer->ok()) {
-            DB::transaction(static function () use ($pickup): void {
+            DB::transaction(function () use ($pickup, $why): void {
                 $pickup->update(['cancel_state' => DirectParcel::MADE]);
+                $pickup->parcels->each(fn (DirectParcel $parcel) => $this->steps->calledOff(StepsOfAParcel::pickupOf($parcel->provider_fulfillment_id) ?? throw DirectRefusal::because('direct_this_visit_cannot_be_called_off'), $why));
                 DirectParcel::where('pickup_id', $pickup->id)->update(['pickup_id' => null]);
             });
         } elseif (!$answer->isUnknown()) {
@@ -103,6 +151,20 @@ class AramexPickups
         }
 
         return $pickup;
+    }
+
+    private function freeTheParcelsOf(DirectPickup $pickup): void
+    {
+        $pickup->step('state', DirectParcel::ASKED, 'refused') && DirectParcel::where('pickup_id', $pickup->id)->update(['pickup_id' => null]);
+    }
+
+    /** Every parcel of the visit has a step of its own in the shared book, and they are answered together. */
+    private function tellTheSteps(DirectPickup $pickup, DeskAnswer $answer): void
+    {
+        foreach ($pickup->parcels()->get() as $parcel) {
+            $step = StepsOfAParcel::pickupOf($parcel->provider_fulfillment_id);
+            $step === null || $this->steps->learned($step, $answer);
+        }
     }
 
     /** @param array<string, mixed> $place */
@@ -116,8 +178,10 @@ class AramexPickups
         $guid = $answer->text('ProcessedPickup.GUID');
         if ($answer->ok() && ($number !== null || $guid !== null)) {
             $pickup->update(['state' => DirectParcel::MADE, 'carrier_number' => $number, 'carrier_guid' => $guid]);
+            $this->tellTheSteps($pickup, DeskAnswer::done($number ?? $guid));
         } elseif (in_array($answer->kind, [AramexAnswer::REFUSED, AramexAnswer::NOT_DONE], true)) {
-            DB::transaction(static function () use ($pickup, $answer): void {
+            DB::transaction(function () use ($pickup, $answer): void {
+                $this->tellTheSteps($pickup, DeskAnswer::refused($answer->message));
                 $pickup->update(['state' => 'refused', 'status_text' => mb_substr((string) $answer->message, 0, 255) ?: null]);
                 DirectParcel::where('pickup_id', $pickup->id)->update(['pickup_id' => null]);
             });

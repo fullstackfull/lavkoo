@@ -7,6 +7,7 @@ use App\Models\DirectFile;
 use App\Models\DirectFileRow;
 use App\Models\DirectParcel;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\OwnGoods\BookingsByHand;
 use App\Services\Fulfillment\ShipmentTracker;
 use App\Services\Fulfillment\Support\AppTime;
 use App\Services\Fulfillment\Support\ProviderConfig;
@@ -15,22 +16,19 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * Files a person brings from a carrier: numbers of waybills, steps of parcels, and statements of collected cash. A file is looked at first, row by row, and
+ * Files a person brings from a carrier: numbers of waybills and steps of parcels. A file is looked at first, row by row, and
  * nothing changes by looking; taken, it is taken once, and a row that came in another file before is known.
  *
- * The columns are ours. They are not the company's template, which nobody here has seen. A statement is kept as the carrier wrote it, beside what the parcel
- * was to collect; it makes no entry in any book, and a parcel that was delivered is not money that arrived.
+ * The columns are ours. They are not the company's template, which nobody here has seen. What a carrier collected and charged comes
+ * in a statement, which every company's goes through ({@see \App\Services\Fulfillment\Statements\StatementsOfACarrier}).
  */
 class DirectFileDesk
 {
     public const WAYBILLS = 'waybills';
     public const STEPS = 'steps';
-    public const STATEMENT = 'statement';
-
     public const COLUMNS = [
         self::WAYBILLS => ['reference', 'waybill_number'],
         self::STEPS => ['waybill_number', 'state', 'happened_at'],
-        self::STATEMENT => ['statement_number', 'waybill_number', 'collected', 'fees', 'transferred', 'currency', 'transferred_on'],
     ];
 
     /** The states a person may write, each one of ours. */
@@ -41,10 +39,8 @@ class DirectFileDesk
     public const UNKNOWN_PARCEL = 'unknown_parcel';
     public const CONFLICT = 'conflict';
     public const UNREADABLE = 'unreadable';
-    /** Taken like a new one, and shown to somebody: the cash is not what the parcel was to collect. */
-    public const DIFFERS = 'differs';
 
-    public function __construct(private readonly ShipmentTracker $tracker)
+    public function __construct(private readonly ShipmentTracker $tracker, private readonly BookingsByHand $byHand)
     {
     }
 
@@ -72,7 +68,7 @@ class DirectFileDesk
             foreach ($rows as $at => $row) {
                 $facts = $this->factsOf($account, $kind, $row);
                 $once = self::onceOf($account, $kind, $facts);
-                if (in_array($facts['verdict'], [self::NEW, self::DIFFERS], true) && (isset($seen[$once]) || DirectFileRow::where('taken_once', $once)->exists())) {
+                if ($facts['verdict'] === self::NEW && (isset($seen[$once]) || DirectFileRow::where('taken_once', $once)->exists())) {
                     $facts['verdict'] = self::REPEATED;
                 }
                 $seen[$once] = true;
@@ -96,7 +92,7 @@ class DirectFileDesk
                 throw DirectRefusal::because('direct_file_was_taken_already');
             }
             $taken = 0;
-            foreach ($file->rows()->whereIn('verdict', [self::NEW, self::DIFFERS])->orderBy('happened_at')->orderBy('line')->get() as $row) {
+            foreach ($file->rows()->where('verdict', self::NEW)->orderBy('happened_at')->orderBy('line')->get() as $row) {
                 $once = self::onceOf($account, $file->kind, $row->getAttributes());
                 if (DirectFileRow::where('taken_once', $once)->exists() || !$this->takeRow($file->kind, $row)) {
                     $row->update(['verdict' => DirectFileRow::where('taken_once', $once)->exists() ? self::REPEATED : self::CONFLICT]);
@@ -114,14 +110,15 @@ class DirectFileDesk
     private function takeRow(string $kind, DirectFileRow $row): bool
     {
         $parcel = DirectParcel::whereKey($row->direct_parcel_id)->lockForUpdate()->first();
-        if ($parcel === null || $kind === self::STATEMENT) {
-            return $parcel !== null;
+        if ($parcel === null) {
+            return false;
         }
         if ($kind === self::WAYBILLS) {
+            $parcel->waybill_number === null && $this->byHand->noteTheNumberOf($parcel->fulfillment);
             if ($parcel->waybill_number !== null || !$this->tracker->linkProviderReference($parcel->provider_fulfillment_id, $parcel->reference, $row->waybill_number, 'by_hand')) {
                 return false;
             }
-            $parcel->update(['waybill_number' => $row->waybill_number, 'number_state' => DirectParcel::MADE, 'booking_state' => DirectParcel::MADE]);
+            $parcel->isMade(['waybill_number' => $row->waybill_number]);
 
             return true;
         }
@@ -150,7 +147,6 @@ class DirectFileDesk
         return match ($kind) {
             self::WAYBILLS => $facts + ['verdict' => $this->verdictOfAWaybill($account, $parcel, $facts['waybill_number'])],
             self::STEPS => $this->stepOf($facts, $parcel, $row),
-            self::STATEMENT => $this->lineOfAStatement($facts, $parcel, $row, $cut('statement_number', 80)),
         };
     }
 
@@ -182,24 +178,6 @@ class DirectFileDesk
         }];
     }
 
-    /** @param array<string, mixed> $facts @param array<string, string> $row @return array<string, mixed> */
-    private function lineOfAStatement(array $facts, ?DirectParcel $parcel, array $row, ?string $statement): array
-    {
-        $amounts = array_map(static fn (string $column): ?float => is_numeric($row[$column] ?? '') ? (float) $row[$column] : null, ['collected' => 'collected', 'fees' => 'fees', 'transferred' => 'transferred']);
-        $currency = strtoupper(mb_substr($row['currency'] ?? '', 0, 8));
-        $shipment = $parcel === null ? null : ProviderFulfillment::find($parcel->provider_fulfillment_id);
-        $facts += $amounts + ['statement_number' => $statement, 'currency' => $currency ?: null, 'transferred_on' => self::moment($row['transferred_on'] ?? '')?->toDateString(), 'expected' => $shipment?->cod_amount];
-
-        return $facts + ['verdict' => match (true) {
-            // An amount that is not written is not nought.
-            $statement === null, $amounts['collected'] === null, $currency === '' => self::UNREADABLE,
-            $shipment === null => self::UNKNOWN_PARCEL,
-            $currency !== $shipment->currency => self::CONFLICT,
-            abs($amounts['collected'] - (float) $shipment->cod_amount) >= 0.0005 => self::DIFFERS,
-            default => self::NEW,
-        }];
-    }
-
     /** @param array<string, mixed> $facts */
     private static function onceOf(ProviderConfig $account, string $kind, array $facts): string
     {
@@ -208,8 +186,6 @@ class DirectFileDesk
         return hash('sha256', implode('|', [$account->provider->code(), $account->accountId, $kind, ...match ($kind) {
             self::WAYBILLS => [$facts['reference'], $facts['waybill_number']],
             self::STEPS => [$facts['waybill_number'], $facts['state_word'] ?? '', $moment($facts['happened_at'] ?? null)],
-            // One parcel stands once in one statement, whatever amount a second copy of the line names.
-            self::STATEMENT => [$facts['statement_number'] ?? '', $facts['waybill_number']],
         }]));
     }
 

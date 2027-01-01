@@ -1778,9 +1778,6 @@ class OrderManager
         // line's country would be frozen and the lines after it ignored, because an order is stamped once and never restamped.
         app(OrderStorefrontSnapshot::class)->record(orderId: $orderId);
 
-        // Who ships each parcel of it, by the rules of the owner. An order that was taken is never lost over this answer: it is asked again before any booking.
-        app(WhoShipsAnOrder::class)->askWhenPlaced(orderId: $orderId);
-
         // What the shipping engine decided about this order, kept on the order (H1-06), from the order's own lines and the address copy it
         // keeps -- the same question the checkout asked before payment, asked of what the order actually holds. A decision that is
         // recomputed later is a decision that changes, so it is written once and never rewritten. Silent while the cross-border switch is
@@ -2283,6 +2280,9 @@ class OrderManager
             // Who brought this order, where the shop credits anybody. It reads nothing for a customer who opened no link and entered no coupon.
             app(OrderCredit::class)->write(orderId: $order_id, couponCode: CouponGrant::couponOfTheCart($vendorWiseCartList)['code'])
                 && app(CommissionLines::class)->write(orderId: $order_id);
+
+            // Who ships each parcel of it, by the rules of the owner, which may ask who brought it. An order that was taken is never lost over this answer: it is asked again before any booking.
+            app(WhoShipsAnOrder::class)->askWhenPlaced(orderId: $order_id);
 
             // Which legal texts the customer confirmed they were shown, recorded against THIS order while its
             // transaction is still open (GCC-11, I2-05).

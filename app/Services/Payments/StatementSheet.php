@@ -193,7 +193,10 @@ final class StatementSheet
             default => null,
         };
 
-        return $encoding === null ? $text : (string) mb_convert_encoding($text, 'UTF-8', $encoding);
+        $text = $encoding === null ? $text : (string) mb_convert_encoding($text, 'UTF-8', $encoding);
+
+        // Left there, the mark stands before the quote of the first name, which is then no quoted cell.
+        return preg_replace('/^\x{FEFF}/u', '', $text) ?? $text;
     }
 
     /** A number that must stay text is written as ="12" or with an apostrophe before it. */

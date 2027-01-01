@@ -30,7 +30,7 @@ class AramexSweep
 
     private function followReturns(): int
     {
-        return DirectParcel::where('provider', AramexAccount::CODE)->where('direction', DirectParcel::RETURN)->where('booking_state', DirectParcel::MADE)
+        return DirectParcel::where('provider', AramexAccount::CODE)->where('direction', DirectParcel::RETURN)->whereIn('booking_state', [DirectParcel::MADE, DirectParcel::ASKED])
             ->where('updated_at', '<', now()->subMinutes(30))->where('created_at', '>', now()->subDays(60))->orderBy('updated_at')->limit(self::AT_ONCE)->get()
             ->each(function (DirectParcel $return): void {
                 try {

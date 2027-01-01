@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Models\CarrierParcel;
 use App\Models\ProviderFulfillment;
 use LogicException;
 
@@ -16,7 +17,7 @@ trait StaysAsItWasBooked
     {
         $status = ProviderFulfillment::query()->whereKey($this->provider_fulfillment_id)->value('status');
 
-        return $status instanceof FulfillmentStatus && $status->isCancellableLocally();
+        return $status instanceof FulfillmentStatus && $status->isCancellableLocally() && !CarrierParcel::mayBeThere((int) $this->provider_fulfillment_id);
     }
 
     protected static function bootStaysAsItWasBooked(): void
