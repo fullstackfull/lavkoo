@@ -15,6 +15,9 @@ use App\Services\AuditLogger;
 use App\Services\Fulfillment\Data\CityCandidate;
 use App\Services\Fulfillment\Exceptions\CityMappingRefusedException;
 use App\Services\Fulfillment\Support\RowsOfAnAccount;
+use App\Services\Geography\Matching\AutomaticLinks;
+use App\Services\Geography\Matching\CarrierPlacesList;
+use App\Services\Geography\Matching\PlacesToLink;
 use App\Services\Storefront\StorefrontMarketRows;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Builder;
@@ -43,13 +46,13 @@ class ProviderCityMappingService
 
     public const METHOD_MANUAL = 'manual';
 
-    public const METHOD_AUTO_UNIQUE = 'auto_unique';
+    public const METHOD_AUTO_UNIQUE = AutomaticLinks::METHOD;
 
     private const INSERT_CHUNK = 250;
 
     private const DECISION_ATTEMPTS = 3;
 
-    public function __construct(private readonly AuditLogger $audit)
+    public function __construct(private readonly AuditLogger $audit, private readonly AutomaticLinks $links)
     {
     }
 
@@ -107,7 +110,7 @@ class ProviderCityMappingService
         $candidates = [];
         foreach ($cities->groupBy(fn (AddressCity $city): string => (string) self::countryOfCity($city)) as $country => $ofThatCountry) {
             $code = $country === '' ? null : (string) $country;
-            $names = $this->providerNameIndex(provider: $provider, country: $code);
+            $names = $this->providerNameIndex(provider: $provider, country: $code, keys: $ofThatCountry->flatMap(fn (AddressCity $city): array => $this->keysOf($city->name_ar, $city->name_en))->unique()->values()->all());
             $regions = $this->regionIdsByKey(country: $code);
 
             foreach ($ofThatCountry as $city) {
@@ -128,8 +131,17 @@ class ProviderCityMappingService
      */
     public function proposeCandidates(string $provider, ?Collection $cities = null, string $method = self::METHOD_EXACT_NAME): int
     {
-        $known = $this->mappingsByCity($provider);
-        $cities = ($cities ?? AddressCity::query()->with('region')->where('is_active', true)->get())
+        if ($cities === null) {
+            $written = 0;
+            AddressCity::query()->with('region')->where('is_active', true)->chunkById(self::INSERT_CHUNK, function (Collection $part) use ($provider, $method, &$written): void {
+                $written += $this->proposeCandidates(provider: $provider, cities: $part, method: $method);
+            });
+
+            return $written;
+        }
+
+        $known = $this->mappingsByCity(provider: $provider, cityIds: $cities->pluck('id')->all());
+        $cities = $cities
             ->reject(fn (AddressCity $city): bool => $this->hasApproved($known->get($city->id)))
             ->keyBy('id');
 
@@ -261,73 +273,24 @@ class ProviderCityMappingService
             return ['approved' => 0, 'skipped' => 'completeness_not_proven'];
         }
 
-        [$ofThisList, $ofAnotherList] = AddressCity::query()->with('region')->where('is_active', true)->get()
-            ->partition(fn (AddressCity $city): bool => $this->listReadFor(provider: $provider, city: $city) === $list);
-        $known = $this->mappingsByCity($provider)->toBase()->except($ofAnotherList->pluck('id')->all());
-        $cities = $ofThisList->reject(fn (AddressCity $city): bool => $this->hasPersonDecision($known->get($city->id)));
-        $candidates = $this->candidatesForMany(provider: $provider, cities: $cities);
-
-        $wanted = [];
-        foreach ($candidates as $set) {
-            foreach ($set as $candidate) {
-                $wanted[(string) $candidate->city->external_id] = ($wanted[(string) $candidate->city->external_id] ?? 0) + 1;
-            }
-        }
-        $alreadyMapped = $known->flatten(1)->filter(fn (ProviderCityMapping $row): bool => $row->isApproved())->pluck('external_city_id')->map(static fn ($id): string => (string) $id)->all();
-
-        $inserts = [];
+        $places = CarrierPlacesList::standing(provider: $provider, country: $list);
         $approved = 0;
-        foreach ($cities as $city) {
-            $only = $this->soleAutomaticCandidate(candidates: $candidates[$city->id], wanted: $wanted, alreadyMapped: $alreadyMapped);
-            if ($only === null) {
-                continue;
-            }
-
-            $pending = ($known->get($city->id) ?? collect())->first(static fn (ProviderCityMapping $row): bool => (string) $row->external_city_id === (string) $only->city->external_id);
-            $evidence = $this->evidence(city: $city, providerCity: $only->city, why: 'unique_exact_name', extra: ['region_check' => $only->region, 'sync_run_id' => $run->id]);
-            $fields = $this->approvedFields(method: self::METHOD_AUTO_UNIQUE, providerCity: $only->city, evidence: $evidence, adminId: null);
-            if ($pending !== null) {
-                $approved += $this->approveWhileStillPending(pending: $pending, fields: $fields);
-            } else {
-                $inserts[] = $this->insertRow(provider: $provider, city: $city, externalCityId: (string) $only->city->external_id, fields: $fields);
-            }
-        }
-
-        foreach (array_chunk($inserts, self::INSERT_CHUNK) as $chunk) {
-            $approved += ProviderCityMapping::insertOrIgnore($chunk);
-        }
-
-        if ($approved > 0) {
-            $this->audit->record(
-                action: 'provider_city_mapping.auto_approved',
-                subject: ['type' => 'provider_city_sync_run', 'id' => $run->id],
-                after: ['provider' => $provider, 'approved' => $approved],
-                context: ['method' => self::METHOD_AUTO_UNIQUE],
-            );
+        foreach ($this->countriesLookedUpIn(provider: $provider, list: $list) as $country) {
+            $approved += $this->links->link(list: $places, country: $country, level: PlacesToLink::CITY, run: $run);
         }
 
         return ['approved' => $approved, 'skipped' => null];
     }
 
-    /**
-     * Approves a proposal nobody has looked at, only while it is still waiting: a person may have rejected it, or approved another
-     * candidate of the city, since the candidates were worked out. The write is conditional on the row's state, so a decision made
-     * meanwhile is never overwritten and the unique approved slot never throws out of the synchronisation.
-     *
-     * @param array<string, mixed> $fields
-     * @return int 1 when it was approved
-     */
-    private function approveWhileStillPending(ProviderCityMapping $pending, array $fields): int
+    /** @return list<string> the countries whose cities are looked up in this list: the platform-wide one is the default storefront's, never another's */
+    private function countriesLookedUpIn(string $provider, string $list): array
     {
-        try {
-            return ProviderCityMapping::query()
-                ->whereKey($pending->id)
-                ->where('status', MappingStatus::Pending->value)
-                ->toBase()
-                ->update($this->columnsOf($fields));
-        } catch (UniqueConstraintViolationException) {
-            return 0;
-        }
+        $lists = app(ProviderCityCountry::class);
+
+        return AddressRegion::query()->distinct()->orderBy('country_code')->pluck('country_code')->map(strval(...))
+            ->filter(static fn (string $country): bool => $lists->listFor(provider: $provider, country: $country) === $list
+                && ($list !== ProviderCityCountry::PLATFORM_WIDE || !$lists->applies() || $country === self::defaultStorefrontCountry()))
+            ->values()->all();
     }
 
     /** @return list<int> our cities with more than one candidate waiting and no approved mapping */
@@ -371,23 +334,6 @@ class ProviderCityMappingService
             ->whereIn('verdict', [CitySyncVerdict::Full->value, CitySyncVerdict::Partial->value])
             ->orderByDesc('id')
             ->first();
-    }
-
-    /**
-     * @param Collection<int, CityCandidate> $candidates
-     * @param array<string, int> $wanted how many of our cities each provider city is a candidate of
-     * @param list<string> $alreadyMapped provider cities that already carry an approved mapping
-     */
-    private function soleAutomaticCandidate(Collection $candidates, array $wanted, array $alreadyMapped): ?CityCandidate
-    {
-        if ($candidates->count() !== 1) {
-            return null;
-        }
-
-        $only = $candidates->first();
-        $id = (string) $only->city->external_id;
-
-        return $only->canBeApprovedAutomatically() && ($wanted[$id] ?? 0) === 1 && !in_array($id, $alreadyMapped, true) ? $only : null;
     }
 
     private function approveWithin(string $provider, int $cityId, string $externalCityId, ?int $adminId, ?string $adminName, string $method, ?int $replacing): ProviderCityMapping
@@ -460,44 +406,6 @@ class ProviderCityMappingService
             'evidence' => $evidence,
             'approved_by' => $adminId,
             'approved_at' => now(),
-        ];
-    }
-
-    /**
-     * An approval written straight in, for a pair that has no proposal row yet. It carries the country for the same reason a proposal
-     * does: a row written without one is a mapping that says nothing about where it applies, and the auto-approval of a city with exactly
-     * one candidate is the path that used to write them.
-     *
-     * @return array<string, mixed>
-     */
-    private function insertRow(string $provider, AddressCity $city, string $externalCityId, array $fields): array
-    {
-        return [
-            'provider' => $provider,
-            'address_city_id' => $city->id,
-            'external_city_id' => $externalCityId,
-            'country_code' => $this->mappingCountry(provider: $provider, city: $city),
-            'created_at' => now(),
-        ] + $this->columnsOf($fields);
-    }
-
-    /**
-     * The approved fields as the query builder writes them: no model is involved, so nothing encodes them.
-     *
-     * @param array<string, mixed> $fields what approvedFields() returned
-     * @return array<string, mixed>
-     */
-    private function columnsOf(array $fields): array
-    {
-        return [
-            'external_region_id' => $fields['external_region_id'],
-            'status' => $fields['status']->value,
-            'method' => $fields['method'],
-            'approved_slot' => $fields['approved_slot'],
-            'evidence' => json_encode($fields['evidence'], JSON_UNESCAPED_UNICODE),
-            'approved_by' => $fields['approved_by'],
-            'approved_at' => $fields['approved_at'],
-            'updated_at' => now(),
         ];
     }
 
@@ -724,11 +632,15 @@ class ProviderCityMappingService
         ]);
     }
 
-    /** @return Collection<int, Collection<int, ProviderCityMapping>> every mapping row of the provider, by city */
-    private function mappingsByCity(string $provider): Collection
+    /**
+     * @param list<int> $cityIds
+     * @return Collection<int, Collection<int, ProviderCityMapping>> by city
+     */
+    private function mappingsByCity(string $provider, array $cityIds): Collection
     {
         return ProviderCityMapping::query()
             ->where('provider', $provider)
+            ->whereIn('address_city_id', $cityIds)
             ->get(['id', 'address_city_id', 'external_city_id', 'status'])
             ->groupBy('address_city_id');
     }
@@ -739,54 +651,21 @@ class ProviderCityMappingService
         return $rows !== null && $rows->contains(static fn (ProviderCityMapping $row): bool => $row->isApproved());
     }
 
-    /** @param Collection<int, ProviderCityMapping>|null $rows an approval, a rejection or a retirement: someone has already looked at this city */
-    private function hasPersonDecision(?Collection $rows): bool
-    {
-        return $rows !== null && $rows->contains(static fn (ProviderCityMapping $row): bool => $row->status !== MappingStatus::Pending);
-    }
-
-    /** @return array<string, array<string, ProviderCity>> provider cities by name key, then by the provider's id */
-    private function providerNameIndex(string $provider, ?string $country = null): array
-    {
-        $index = [];
-        foreach ($this->liveCities(provider: $provider, country: $country)->cursor() as $providerCity) {
-            foreach ($this->keysOf($providerCity->name_ar, $providerCity->name_en) as $key) {
-                $index[$key][(string) $providerCity->external_id] = $providerCity;
-            }
-        }
-
-        return $index;
-    }
-
     /**
-     * @return Builder<ProviderCity> the cities the provider still lists, from the one list that country reads
-     *
-     * Which list that is -- the country's own once it has imported one, the platform-wide list until then -- is `ProviderCityCountry`'s
-     * rule and stays there: a carrier numbering its cities from 1 in every country gives two countries the same external ids.
+     * @param list<string> $keys the names that are looked for: the list is asked for them by its index and never read whole
+     * @return array<string, array<string, ProviderCity>> provider cities by name key, then by the provider's id
      */
-    private function liveCities(string $provider, ?string $country = null): Builder
+    private function providerNameIndex(string $provider, ?string $country, array $keys): array
     {
         $lists = app(ProviderCityCountry::class);
-        $columns = ['id', 'provider', 'external_id', 'name_ar', 'name_en', 'region_external_id', ...($lists->applies() ? [ProviderCityCountry::COLUMN] : [])];
-
-        $cities = ProviderCity::query()->select([...$columns, ...AddressSchema::DIRECTORY_COLUMNS])->where('provider', $provider)->whereNull('missing_since');
-
-        if ($country === null) {
-            return $cities;
-        }
-
-        // The PLATFORM-WIDE list is the one list every installation imported before a carrier served a second market, so it is the
-        // DEFAULT storefront's -- the same rule `StorefrontMarketRows` states for every other table of market-owning rows. Another
-        // country that has not imported a list of its own therefore has NO candidates, which is the correct answer and not an
-        // oversight: offering it the default market's cities is the pooling this filter exists to stop, and it would propose a Saudi
-        // city for a Kuwaiti address with nothing on the row to say so.
-        if ($lists->applies()
+        $isNotListed = $country !== null
+            && $lists->applies()
             && $lists->listFor(provider: $provider, country: $country) === ProviderCityCountry::PLATFORM_WIDE
-            && strtoupper(trim($country)) !== self::defaultStorefrontCountry()) {
-            return $cities->whereRaw('1 = 0');
-        }
+            && strtoupper(trim($country)) !== self::defaultStorefrontCountry();
 
-        return $lists->narrow($cities, $provider, $country);
+        // The platform-wide list is the default storefront's, so a country without a list of its own has no candidates: offering it the default market's cities
+        // would propose a Saudi city for a Kuwaiti address with nothing on the row to say so.
+        return $isNotListed ? [] : CarrierPlacesList::standing(provider: $provider, country: $lists->listFor(provider: $provider, country: $country))->named(keys: $keys, level: PlacesToLink::CITY);
     }
 
     /** The market whose rows the unmarked ones are. Asked of `StorefrontMarketRows`, which is the one place that answers it. */

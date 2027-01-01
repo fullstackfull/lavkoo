@@ -1214,9 +1214,15 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="other-config" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                     @if (Route::has('admin.fulfillment-providers.index'))
-                        <a class="v2-nav-item {{ Request::is('admin/fulfillment-providers*') ? 'v2-is-active' : '' }}" data-item="fulfillment-providers" href="{{ route('admin.fulfillment-providers.index') }}">
+                        <a class="v2-nav-item {{ Request::is('admin/fulfillment-providers*') && !Request::is('admin/fulfillment-providers/places*') ? 'v2-is-active' : '' }}" data-item="fulfillment-providers" href="{{ route('admin.fulfillment-providers.index') }}">
                             <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Fulfillment_Providers') }}</span></span>
                             <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="fulfillment-providers" aria-label="{{ translate('pin') }}"></button></div>
+                        </a>
+                    @endif
+                    @if (Route::has('admin.fulfillment-providers.places.index') && app(\App\Services\Geography\Matching\CarrierPlacesSwitch::class)->isOn())
+                        <a class="v2-nav-item {{ Request::is('admin/fulfillment-providers/places*') ? 'v2-is-active' : '' }}" data-item="carrier-places" href="{{ route('admin.fulfillment-providers.places.index') }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('addresses_and_shipping_matching') }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="carrier-places" aria-label="{{ translate('pin') }}"></button></div>
                         </a>
                     @endif
                 </div>

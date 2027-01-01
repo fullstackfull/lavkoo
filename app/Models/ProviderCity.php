@@ -20,6 +20,10 @@ class ProviderCity extends Model
     protected $casts = [
         'raw' => 'array',
         'is_selected' => 'boolean',
+        'is_selectable' => 'boolean',
+        'names' => 'array',
+        'fields' => 'array',
+        'our_place_id' => 'integer',
         'synced_at' => 'datetime',
         'last_seen_at' => 'datetime',
         'missing_since' => 'datetime',

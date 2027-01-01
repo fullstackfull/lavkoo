@@ -20,6 +20,7 @@ return [
     App\Providers\AnalyticsServiceProvider::class,
     App\Providers\FulfillmentServiceProvider::class,
     App\Providers\GeographyServiceProvider::class,
+    App\Providers\CarrierPlacesServiceProvider::class,
     App\Providers\SalesChannelsServiceProvider::class,
     App\Providers\PlatformAdminServiceProvider::class,
 
