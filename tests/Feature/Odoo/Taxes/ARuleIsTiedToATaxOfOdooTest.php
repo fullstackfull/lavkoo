@@ -61,6 +61,20 @@ class ARuleIsTiedToATaxOfOdooTest extends TestCase
         $this->assertMoney('10', $document['lines']['1']['tax']);
     }
 
+    public function test_a_document_that_would_ask_for_another_total_than_was_paid_waits(): void
+    {
+        $this->sold();
+        app(TaxPolicies::class)->save(legalEntityId: self::COMPANY, answers: ['side' => TaxPolicies::SHOP]);
+        $this->tie();
+        $beside = ['amount' => '100', 'priceIncludesTax' => false];
+        app(TaxDesk::class)->ask([$this->line(['id' => '21', 'chargedTax' => '9'] + $beside), $this->line(['id' => '22', 'chargedTax' => '10.004'] + $beside), $this->line(['id' => '23', 'chargedTax' => '9'])]);
+
+        $this->assertSame('tax_total_is_not_what_was_charged', $this->document('21')['held']);
+        $this->assertNull($this->document('22')['held']);
+        $this->assertNull($this->document('23')['held'], 'a tax inside the price changes no total');
+        $this->assertFalse($this->document('22')['lines']['1']['includes_tax_there']);
+    }
+
     public function test_every_way_a_tax_can_differ_is_named(): void
     {
         $rule = $this->taxRule();
@@ -163,9 +177,9 @@ class ARuleIsTiedToATaxOfOdooTest extends TestCase
     }
 
     /** @return array<string, mixed> */
-    private function document(): array
+    private function document(string $id = '1'): array
     {
-        return app(TaxesOfADocument::class)->of($this->scope, 'order', '1');
+        return app(TaxesOfADocument::class)->of($this->scope, 'order', $id);
     }
 
     /** @return list<MatchingRow> */
