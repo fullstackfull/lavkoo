@@ -111,7 +111,7 @@ These guards stay red until somebody who keeps the list agrees. `docs/gcc/table-
 | `ACompanyIsWrittenFromItsCountryTest` SOURCES | `BankBook`, `SourcesOfStatements`, `StatementBook` | the company of the country by `LegalEntityRegistry`, that of the channel account, or that of the source |
 | the same, READS_ONLY | the other files it names | they compare or hide, and write none |
 | `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest` | the files it names, as the stored COUNTRY | money of a company belongs to a country, not to a second shop |
-| `EveryPersonalColumnOfACopyIsAnsweredForTest` | `bank_account_id`, `bank_line_id`, `bank_fee` as ids and an amount; `channel_statement_sources.identity` as a hash of ids | they name nobody. **`channel_bank_lines.description` and `reference` can hold a name and should be emptied by `PersonalDataScrub`** |
+| `EveryPersonalColumnOfACopyIsAnsweredForTest` | `bank_account_id`, `bank_line_id`, `bank_fee` as ids and an amount; `channel_statement_sources.identity` as a hash of ids | they name nobody. The text of a bank line can, so `PersonalDataScrub` empties it in a copy |
 | `PolicyRegistryLegalSeparationTest` | the three switches, group `finance` | off by default |
 | `SaudiRouteSurfaceTest`, `EveryIntegrationSettingsRouteSaysWhoseItIsTest` | the routes `admin.accounting.odoo.settlements.*` | the rows are narrowed by `ScopeStatementsToStaffCountries` |
 | `CiEveryTestDirectoryRunsOnARealEngineTest`, `CiStrictModeCoverageIsDeclaredTest`, `gate-chunks.txt` | `tests/Feature/Odoo` | one line for all parts |
