@@ -25028,4 +25028,9 @@ return [
 	'days_the_company_promises' => 'الأيام التي تعد بها الشركة',
 	'a_term_left_empty_is_not_known' => 'اتركه فارغًا إذا لم يذكره العقد.',
 	'refused_term_not_above_zero' => 'يجب أن يكون هذا الرقم أكبر من صفر.',
+	'delivery_share_not_decided' => 'غير محدد',
+	'delivery_share_by_value' => 'حسب قيمة البضاعة',
+	'delivery_share_by_weight' => 'حسب الوزن',
+	'delivery_share_by_parcels' => 'بالتساوي بين الطرود',
+	'delivery_share_on_the_first' => 'كله على الطرد الأول',
 ];

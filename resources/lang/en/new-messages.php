@@ -28596,4 +28596,9 @@ return [
 	'days_the_company_promises' => 'Days the company promises',
 	'a_term_left_empty_is_not_known' => 'Leave it empty if the contract does not say it.',
 	'refused_term_not_above_zero' => 'This figure must be a number above zero.',
+	'delivery_share_not_decided' => 'Not decided',
+	'delivery_share_by_value' => 'By the value of the goods',
+	'delivery_share_by_weight' => 'By weight',
+	'delivery_share_by_parcels' => 'Equally among the parcels',
+	'delivery_share_on_the_first' => 'All on the first parcel',
 ];

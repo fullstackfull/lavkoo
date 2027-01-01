@@ -2,12 +2,14 @@
 
 namespace App\Services\Fulfillment\Decision\Parcels;
 
+use App\Enums\Fulfillment\DeliveryShare;
 use App\Enums\Fulfillment\ParcelJob;
 use App\Enums\Geography\PlaceLevel;
 use App\Services\Fulfillment\Decision\Data\DestinationAsked;
 use App\Services\Fulfillment\Decision\Data\ParcelAsked;
 use App\Services\Fulfillment\Decision\Data\PaymentAsked;
 use App\Services\Fulfillment\Decision\Data\SellerAsked;
+use App\Services\Fulfillment\Decision\Prices\DeliveryOfSeveralParcels;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use App\Services\Geography\Data\PlaceAsked;
 use App\Services\Geography\Directory\DirectorySchema;
@@ -25,7 +27,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class ParcelsOfGoods
 {
-    public function __construct(private readonly WhereGoodsLie $where, private readonly ProviderCurrency $currency, private readonly FactsTheShopHolds $facts)
+    public function __construct(private readonly WhereGoodsLie $where, private readonly ProviderCurrency $currency, private readonly FactsTheShopHolds $facts, private readonly DeliveryOfSeveralParcels $delivery)
     {
     }
 
@@ -45,8 +47,10 @@ final class ParcelsOfGoods
         $parcels = [];
         foreach ($lines->groupBy('group') as $group => $ofTheGroup) {
             $byPlace = $ofTheGroup->groupBy(static fn (GoodsLine $line): string => $places[$line->id]->key());
+            $sharedBy = $byPlace->count() > 1 ? $sales[$group]->sharedBy ?? $this->delivery->of(self::marketOf($ofTheGroup)) : null;
+            $delivery = $this->deliveryOfEach($byPlace, $sales[$group], $rates, self::marketOf($ofTheGroup), $sharedBy);
             foreach ($byPlace as $key => $ofOnePlace) {
-                $parcels[] = $this->parcel((string) $key, $ofOnePlace->values(), $places, $to, $sales[$group], $rates, (float) $ofTheGroup->sum('stored'), isMixed: $byPlace->count() > 1);
+                $parcels[] = $this->parcel((string) $key, $ofOnePlace->values(), $places, $to, $sales[$group], $rates, (float) $ofTheGroup->sum('stored'), $delivery[$key] ?? null, $sharedBy);
             }
         }
 
@@ -54,18 +58,17 @@ final class ParcelsOfGoods
     }
 
     /** @param Collection<int, GoodsLine> $lines @param array<int, PlaceOfGoods> $places */
-    private function parcel(string $key, Collection $lines, array $places, DestinationAsked $to, FactsOfASale $sale, ProviderCurrency $rates, float $whole, bool $isMixed): ParcelOfGoods
+    private function parcel(string $key, Collection $lines, array $places, DestinationAsked $to, FactsOfASale $sale, ProviderCurrency $rates, float $whole, ?string $delivery, ?DeliveryShare $sharedBy): ParcelOfGoods
     {
         $first = $lines->first();
         $place = $places[$first->id];
-        $markets = $lines->map->market()->unique();
-        $shop = $markets->count() === 1 ? ($markets->first() ?? StorefrontResolver::fromConfig()->defaultCountry()) : null;
+        $isMixed = $sharedBy !== null;
+        $shop = self::marketOf($lines);
         $companies = $lines->map->legalEntityId()->unique();
         $currency = $sale->currency ?? $rates->forMarket($shop);
         // What is owed is shared out by what the goods cost, so the parcels together never ask for more than the whole.
         $cash = !$isMixed || $whole <= 0.0 ? $sale->owed : $sale->owed * (float) $lines->sum('stored') / $whole;
         $asked = $currency->fromStored($cash);
-        $delivery = $isMixed || $sale->delivery === null ? null : $currency->fromStored($sale->delivery);
 
         return new ParcelOfGoods(key: $key, lines: $lines->all(), place: $place, asked: new ParcelAsked(
             job: ParcelJob::Deliver,
@@ -79,8 +82,37 @@ final class ParcelsOfGoods
             lines: $lines->map(static fn (GoodsLine $line) => $line->asked($place, $currency))->all(),
             payment: new PaymentAsked(how: $sale->how, cash: $asked === null ? (string) $cash : (string) $asked, cashCurrency: $cash > 0 && $asked !== null ? $currency->code() : null),
             warehouseId: $place->warehouseId, heldBy: $place->heldBy, suppliedByHolder: $place->isSuppliedByHolder, currency: $currency->code(), isMixed: $isMixed, at: now(),
-            clock: $shop === null ? null : (StorefrontResolver::configuredStorefronts()[$shop]['timezone'] ?? null), customerPays: $delivery === null ? null : (string) $delivery,
-        ));
+            clock: $shop === null ? null : (StorefrontResolver::configuredStorefronts()[$shop]['timezone'] ?? null), customerPays: $delivery,
+        ), sharedBy: $sharedBy);
+    }
+
+    /**
+     * What the customer pays for the delivery of each parcel, by its place; none where it is not known, or several parcels are priced in different currencies.
+     *
+     * @param Collection<string, Collection<int, GoodsLine>> $byPlace
+     * @return array<string, string>
+     */
+    private function deliveryOfEach(Collection $byPlace, FactsOfASale $sale, ProviderCurrency $rates, ?string $market, ?DeliveryShare $sharedBy): array
+    {
+        if ($sale->delivery === null || ($sharedBy !== null && $sale->currency === null && $market === null)) {
+            return [];
+        }
+        $currency = $sale->currency ?? $rates->forMarket($market);
+        $whole = $currency->fromStored($sale->delivery);
+
+        return match (true) {
+            $whole === null => [],
+            $sharedBy === null => [$byPlace->keys()->first() => (string) $whole],
+            default => $this->delivery->share($sharedBy, $whole, $currency->decimals(), $byPlace->all()) ?? [],
+        };
+    }
+
+    /** The one market all these goods are sold in. @param Collection<int, GoodsLine> $lines */
+    private static function marketOf(Collection $lines): ?string
+    {
+        $markets = $lines->map->market()->unique();
+
+        return $markets->count() === 1 ? ($markets->first() ?? StorefrontResolver::fromConfig()->defaultCountry()) : null;
     }
 
     /** @param object|array<string, mixed>|null $address a saved address, or the copy an order keeps */
