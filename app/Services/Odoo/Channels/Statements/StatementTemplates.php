@@ -11,6 +11,9 @@ use App\Services\Odoo\Channels\SourceKind;
  */
 final class StatementTemplates
 {
+    /** A name some gateways give to the settled amount and others to what the customer paid in another currency. */
+    public const MAY_BE_THE_ORIGINAL = 'transaction_amount';
+
     /** What every statement may say, by the names it usually goes by. */
     private const COMMON = [
         'number' => ['statement_number', 'statement_nr', 'statement_no', 'statement_id', 'settlement_id', 'settlement_no'],
@@ -80,16 +83,33 @@ final class StatementTemplates
             ),
             new StatementTemplate(
                 key: 'gateway_statement', kind: SourceKind::Gateway, provider: null,
-                columns: ['order' => ['order_id', 'merchant_reference', 'reference', 'invoice_id', 'invoice_reference'], 'total' => ['net', 'net_amount', 'net_value', 'payable']] + self::COMMON + [
-                    'sale' => ['gross', 'gross_amount', 'paid_amount', 'captured_amount', 'transaction_amount'],
+                columns: [
+                    // `order` is our reference and `item` the payer's own reference of the payment or the refund.
+                    'order' => ['merchant_reference', 'merchant_order_id', 'order_id', 'order_reference', 'customer_reference', 'reference', 'invoice_reference'],
+                    'item' => ['payment_id', 'transaction_id', 'charge_id', 'refund_id', 'capture_id', 'provider_reference', 'payment_reference', 'invoice_id'],
+                    'currency' => ['settlement_currency', 'settled_currency', 'payout_currency', 'currency', 'currency_code'],
+                    'total' => ['net', 'net_amount', 'net_value', 'payable'],
+                ] + self::COMMON + [
+                    'sale' => ['gross', 'gross_amount', 'paid_amount', 'captured_amount', 'settled_gross', self::MAY_BE_THE_ORIGINAL],
                     'refund' => ['refund', 'refunded_amount'],
                     'commission' => ['fee', 'fees', 'service_charge', 'processing_fee', 'gateway_fee'],
                     'instalment' => ['instalment_fee', 'installment_fee'],
                     'fee_tax' => ['vat', 'fee_vat', 'vat_amount', 'tax'],
+                    'refund_fee' => ['refund_fee', 'refund_charge'],
+                    'dispute_fee' => ['dispute_fee', 'chargeback_fee'],
+                    'transfer_fee' => ['transfer_fee', 'payout_fee'],
+                    'conversion_fee' => ['conversion_fee', 'fx_fee', 'exchange_fee', 'cross_border_fee'],
+                    'adjustment' => ['adjustment', 'adjustment_amount'],
+                    'original_currency' => ['original_currency', 'transaction_currency', 'presentment_currency'],
+                    'original_amount' => ['original_amount', 'presentment_amount', self::MAY_BE_THE_ORIGINAL],
+                    'provider_rate' => ['exchange_rate', 'fx_rate', 'conversion_rate'],
                     'dispute' => ['chargeback', 'dispute_amount'],
                     'held' => ['reserve', 'held_amount', 'rolling_reserve'],
                 ],
-                amounts: ['sale' => [MovementKind::Sale], 'refund' => [MovementKind::Refund], 'commission' => [MovementKind::Commission], 'instalment' => [MovementKind::Instalment], 'fee_tax' => [MovementKind::FeeTax, MovementKind::Commission], 'dispute' => [MovementKind::Dispute], 'held' => [MovementKind::Hold]],
+                amounts: [
+                    'sale' => [MovementKind::Sale], 'refund' => [MovementKind::Refund], 'commission' => [MovementKind::Commission], 'instalment' => [MovementKind::Instalment], 'fee_tax' => [MovementKind::FeeTax, MovementKind::Commission], 'refund_fee' => [MovementKind::RefundFee], 'dispute_fee' => [MovementKind::DisputeFee],
+                    'transfer_fee' => [MovementKind::TransferFee], 'conversion_fee' => [MovementKind::ConversionFee], 'adjustment' => [MovementKind::Adjustment], 'dispute' => [MovementKind::Dispute], 'held' => [MovementKind::Hold],
+                ],
             ),
             new StatementTemplate(
                 key: 'carrier_statement', kind: SourceKind::Carrier, provider: null,
