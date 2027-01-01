@@ -24479,4 +24479,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'write_with_whom_the_contract_of_this_warehouse_is_and_its_number' => 'اكتب مع مَن عقد هذا المستودع ورقمه.',
 	'this_account_is_not_known_here' => 'لا يوجد هذا الحساب في المتجر.',
 	'cash_on_delivery_is_not_taken_for_these_products' => 'الدفع عند الاستلام غير متاح لهذه المنتجات. اختر طريقة دفع أخرى.',
+	'shipping_price_is_another_one_for_this_address' => 'سعر الشحن إلى هذا العنوان مختلف. راجع المجموع الجديد ثم ادفع.',
 ];

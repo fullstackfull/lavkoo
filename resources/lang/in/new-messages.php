@@ -16205,4 +16205,5 @@ return [
 	'write_with_whom_the_contract_of_this_warehouse_is_and_its_number' => 'लिखें कि इस गोदाम का अनुबंध किसके साथ है और उसका नंबर।',
 	'this_account_is_not_known_here' => 'दुकान में ऐसा कोई खाता नहीं है।',
 	'cash_on_delivery_is_not_taken_for_these_products' => 'इन उत्पादों के लिए कैश ऑन डिलीवरी उपलब्ध नहीं है। भुगतान का दूसरा तरीका चुनें।',
+	'shipping_price_is_another_one_for_this_address' => 'इस पते पर भेजने का शुल्क अलग है। नया कुल देखें, फिर भुगतान करें।',
 ];

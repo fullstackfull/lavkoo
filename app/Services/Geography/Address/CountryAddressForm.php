@@ -8,6 +8,7 @@ use App\Services\Address\AddressCountry;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\NationalAddress;
 use App\Services\Fulfillment\Support\MarketPostalCode;
+use App\Services\Localization\LanguageOfAFolder;
 use App\Services\ShippingAddressService;
 use App\Enums\Address\AddressChannel;
 use Illuminate\Support\Facades\Cache;
@@ -20,7 +21,7 @@ class CountryAddressForm
 {
     private const RELEASE_IS_KEPT_SECONDS = 30;
 
-    public function __construct(private readonly ShippingAddressService $addresses)
+    public function __construct(private readonly ShippingAddressService $addresses, private readonly PlacesOfAnAddressForm $places)
     {
     }
 
@@ -37,7 +38,7 @@ class CountryAddressForm
 
         return [
             'levels' => $hasPlaces
-                ? collect($template['levels'])->map(static fn (string $label, string $level): array => ['level' => $level, 'label' => translate($label), 'required' => $required])->values()->all()
+                ? collect($template['levels'])->map(fn (string|array $label, string $level): array => ['level' => $level, 'label' => $this->nameOf($label), 'required' => $required])->values()->all()
                 : [],
             'has_places' => $hasPlaces,
             'fields' => [
@@ -62,6 +63,10 @@ class CountryAddressForm
     /** Changes whenever a place of the country is added, renamed or switched, so that what was kept for the one before is not read any more. */
     public function release(string $country): string
     {
+        $ofTheDirectory = $this->places->formOfTheDirectory($country);
+        if ($ofTheDirectory !== null) {
+            return substr(hash('sha256', (string) $ofTheDirectory->release), 0, 16);
+        }
         if (!AddressSchema::mastersReady()) {
             return self::NOTHING_LOADED;
         }
@@ -79,10 +84,24 @@ class CountryAddressForm
         });
     }
 
-    /** @return array{levels: array<string, string>, district: array{state: string, label: string}, postal_code: string, national_address: string} */
+    /** @param string|array<string, string> $label a word of the shop, or the names the directory has by language */
+    private function nameOf(string|array $label): string
+    {
+        return is_string($label) ? translate($label) : ($label[LanguageOfAFolder::of(app()->getLocale())] ?? $label['en'] ?? '');
+    }
+
+    /** @return array{levels: array<string, string|array<string, string>>, district: array{state: string, label: string}, postal_code: string, national_address: string} */
     private function templateOf(string $country): array
     {
-        return [...config('address_forms.default'), ...config("address_forms.countries.{$country}", [])];
+        $template = [...config('address_forms.default'), ...config("address_forms.countries.{$country}", [])];
+        $ofTheDirectory = $this->places->formOfTheDirectory($country);
+        if ($ofTheDirectory === null) {
+            return $template;
+        }
+
+        $uses = array_column($ofTheDirectory->fields, 'use', 'code');
+
+        return [...$template, 'levels' => $this->places->stepsOf($ofTheDirectory), 'postal_code' => $uses['postcode'] ?? $template['postal_code']];
     }
 
     /** @return array{state: string, pattern: string|null} */
@@ -93,7 +112,7 @@ class CountryAddressForm
             return ['state' => 'hidden', 'pattern' => null];
         }
 
-        $pattern = array_key_exists($country, $plans) ? MarketPostalCode::patternOf($country) : null;
+        $pattern = array_key_exists($country, $plans) ? MarketPostalCode::patternOf($country) : $this->places->formOfTheDirectory($country)?->postalPattern;
 
         return ['state' => $state, 'pattern' => $pattern === null ? null : trim($pattern, '/')];
     }

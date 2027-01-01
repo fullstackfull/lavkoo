@@ -6,6 +6,7 @@
     postcode as they are written by hand: they show where the country needs them.
 --}}
 @use('App\Services\Address\AddressCatalog')
+@use('App\Services\Address\AddressSnapshot')
 @use('App\Services\Address\NationalAddress')
 @use('App\Services\Geography\Address\PlaceOfAnAddress')
 @use('App\Services\Localization\LanguageOfAFolder')
@@ -15,8 +16,11 @@
     $namePrefix = $namePrefix ?? '';
     $groupClass = ($ui ?? 'bs4') === 'bs5' ? 'mb-3' : 'form-group';
     $labelClass = ($ui ?? 'bs4') === 'bs5' ? 'form-label' : '';
-    $savedCity = ($cityId = (int) data_get($address, 'city_id', 0)) > 0 ? app(AddressCatalog::class)->city($cityId) : null;
-    $savedRegion = $savedCity?->region ?? (($regionId = (int) data_get($address, 'region_id', 0)) > 0 ? app(AddressCatalog::class)->region($regionId, onlyActive: false) : null);
+    $saved = $address === null ? [] : [...AddressSnapshot::build($address), ...app(PlaceOfAnAddress::class)->ofASavedAddress($address)];
+    if (($saved['region_id'] ?? null) === null && ($region = (int) data_get($address, 'region_id')) > 0) {
+        $onlyItsRegion = app(AddressCatalog::class)->region($region, onlyActive: false);
+        $saved = [...$saved, 'region_id' => $onlyItsRegion?->id, 'region_name_ar' => $onlyItsRegion?->name_ar, 'region_name_en' => $onlyItsRegion?->name_en];
+    }
     $words = [
         'loading' => translate('address_loading'),
         'failed' => translate('address_places_could_not_be_asked_for'),
@@ -43,12 +47,12 @@
      data-form-url="{{ route('address.form') }}" data-places-url="{{ route('address.places') }}" data-missing-url="{{ route('address.missing-places') }}"
      data-token="{{ csrf_token() }}" data-draft="{{ $address === null ? 'address-draft:' . $idPrefix : '' }}"
      data-words="{{ json_encode($words, JSON_UNESCAPED_UNICODE) }}"
-     data-place="{{ app(PlaceOfAnAddress::class)->ofASavedAddress($address)['place_id'] ?? '' }}" data-region-ar="{{ $savedRegion?->name_ar }}" data-region-en="{{ $savedRegion?->name_en }}" data-city-ar="{{ $savedCity?->name_ar }}" data-city-en="{{ $savedCity?->name_en }}">
+     data-place="{{ $saved['place_id'] ?? '' }}" data-region-ar="{{ $saved['region_name_ar'] ?? '' }}" data-region-en="{{ $saved['region_name_en'] ?? '' }}" data-city-ar="{{ $saved['city_name_ar'] ?? '' }}" data-city-en="{{ $saved['city_name_en'] ?? '' }}">
     @if (!empty($notice))
         <div class="alert alert-warning ua-notice py-2 px-3 fs-12" role="alert">{{ $notice }}</div>
     @endif
-    <input type="hidden" name="{{ $namePrefix }}region_id" value="{{ $savedRegion?->id }}" data-ua-region>
-    <input type="hidden" name="{{ $namePrefix }}city_id" value="{{ $savedCity?->id }}" data-ua-city-id>
+    <input type="hidden" name="{{ $namePrefix }}region_id" value="{{ $saved['region_id'] ?? '' }}" data-ua-region>
+    <input type="hidden" name="{{ $namePrefix }}city_id" value="{{ $saved['city_id'] ?? '' }}" data-ua-city-id>
     <div class="ua-state" data-ua-state role="status" hidden></div>
 
     <div class="{{ $groupClass }} ua-wide" data-ua-quick-row hidden>

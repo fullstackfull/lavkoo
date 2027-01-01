@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Services\Geography\Address\AddressAbilities;
+use App\Enums\Address\AddressAbility;
 use App\Services\Checkout\TriesAtCheckout;
 use App\Services\Checkout\WaysToPay;
 use App\Services\Checkout\WhatTheCustomerPays;
@@ -56,6 +58,7 @@ use App\Services\Checkout\OrderRefused;
 use App\Services\Identity\WhatAGuestReadsBack;
 use App\Services\Geography\Data\PlaceAsked;
 use App\Services\Shipping\ShippingEligibility;
+use App\Services\Shipping\ShippingOfAChangedAddress;
 use App\Utils\OrderManager;
 use App\Utils\PlainFileName;
 use App\Utils\SMSModule;
@@ -111,7 +114,8 @@ class OrderController extends Controller
             return response()->json(['message' => translate('select_shipping_method')], 403);
         }
 
-        if (!ShippingEligibility::isAsked()) {
+        $asksAboutTheGoods = ShippingEligibility::isAsked();
+        if (!$asksAboutTheGoods && !AddressAbilities::isOn(AddressAbility::DeliveryOutsideMarkets)) {
             return null;
         }
 
@@ -120,6 +124,13 @@ class OrderController extends Controller
             ->where('is_guest', $user === 'offline' ? 1 : 0)
             ->whereKey($request['address_id'])
             ->first();
+
+        if (app(ShippingOfAChangedAddress::class)->workOutAgain(cartGroupIds: $cartGroupIds, addressId: $address?->id)) {
+            return response()->json(['message' => translate('shipping_price_is_another_one_for_this_address')], 403);
+        }
+        if (!$asksAboutTheGoods) {
+            return null;
+        }
 
         $decision = app(ShippingEligibility::class)->decide(
             cartGroupIds: $cartGroupIds,

@@ -3059,6 +3059,18 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_09_03_100200_keep_the_place_of_the_directory_in_an_address": {
+        "creates": [],
+        "adds": [
+            "geo_place_id"
+        ],
+        "relies_on": {
+            "shipping_addresses": [],
+            "warehouses": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_09_04_100000_create_the_accounts_of_oto": {
         "creates": [
             "oto_accounts",

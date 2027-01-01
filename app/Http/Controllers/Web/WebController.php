@@ -114,7 +114,7 @@ class WebController extends Controller
     {
         $addressId = session('address_id');
 
-        return $addressId === null ? null : ShippingAddress::query()->whereKey($addressId)->first(['country', 'city_id', 'city', 'state']);
+        return $addressId === null ? null : ShippingAddress::query()->whereKey($addressId)->first(['country', 'city_id', 'city', 'state', ...(AddressSchema::placeColumnReady() ? ['geo_place_id'] : [])]);
     }
 
     /**

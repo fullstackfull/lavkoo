@@ -1,6 +1,6 @@
 @php
     use App\Models\Warehouse;
-    use App\Services\Localization\LanguageOfAFolder;
+    use App\Services\Geography\Address\PlaceOfAWarehouse;
     use App\Services\Storefront\StorefrontChoice;
 
     $isOpen = $warehouse->status !== Warehouse::STATUS_INACTIVE;
@@ -33,7 +33,7 @@
         @if ($warehouse->is_default)<span class="k-house__default">{{ translate('default_warehouse') }}</span>@endif
         @unless ($isOpen)<span>{{ translate('closed_for_now') }}</span>@endunless
         @if ($warehouse->code)<span class="k-num">{{ $warehouse->code }}</span>@endif
-        @if ($countries !== [] && $warehouse->standsIn)<bdi>{{ LanguageOfAFolder::isArabic(app()->getLocale()) ? $warehouse->standsIn->name_ar : $warehouse->standsIn->name_en }}</bdi>@endif
+        @if ($countries !== [] && ($town = app(PlaceOfAWarehouse::class)->nameOf($warehouse)))<bdi>{{ $town }}</bdi>@endif
         @if ($warehouse->address)<bdi>{{ $warehouse->address }}</bdi>@endif
     </p>
     @if (array_filter($house['markets'], StorefrontChoice::isTold(...)) !== [])
