@@ -182,14 +182,14 @@ final class AddressCountry
         return array_intersect_key(self::HOME_SPELLINGS, [HomeCountry::code() => true]);
     }
 
-    /** @return array<string, list<string>> how a country that was added from the panel is written: its code, its name in the list of countries, and the names its row gives it */
+    /** @return array<string, list<string>> how a country that was added from the panel is written: its code, its name in the list of countries, and the names its row gives it, in small letters as a form compares them */
     private static function spellingsOfTheAdded(): array
     {
         $spellings = [];
 
         foreach (MarketRegister::addedCountries() as $code) {
             $listed = array_column(GlobalConstant::COUNTRIES, 'name', 'code')[$code] ?? $code;
-            $spellings[$code] = array_values(array_unique([$code, $listed, ...MarketRegister::namesOf($code)]));
+            $spellings[$code] = array_values(array_unique(array_map(mb_strtolower(...), [$code, $listed, ...MarketRegister::namesOf($code)])));
         }
 
         return $spellings;

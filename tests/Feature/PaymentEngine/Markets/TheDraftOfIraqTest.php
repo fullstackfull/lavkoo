@@ -6,6 +6,7 @@ use App\Models\AddressCity;
 use App\Models\AddressRegion;
 use App\Models\Market;
 use App\Services\Address\AddressCatalog;
+use App\Services\Address\AddressCountry;
 use App\Services\Markets\Drafts\MarketDraftFile;
 use App\Services\Markets\Drafts\MarketDrafts;
 use App\Services\Markets\MarketRegisterWriter;
@@ -128,6 +129,16 @@ class TheDraftOfIraqTest extends AddressTestCase
             $this->assertContains($place, $find($typed), $typed);
         }
         $this->assertSame('Erbil', app(AddressCatalog::class)->searchCities(regionId: $regions[1]->id, country: self::IRAQ)->first()->name_en, 'the seat of a governorate is offered first');
+    }
+
+    /** The form of an address compares the country in small letters. Written "Iraq", it never showed the governorates of an added market. */
+    public function test_the_form_of_an_address_knows_each_added_market_by_the_name_it_writes(): void
+    {
+        $this->drafts()->lay(by: self::PERSON);
+
+        foreach (['IQ' => ['iq', 'iraq', 'العراق'], 'EG' => ['eg', 'egypt'], 'SY' => ['sy']] as $market => $written) {
+            $this->assertSame([], array_diff($written, AddressCountry::spellingsOf([$market])[$market]), $market);
+        }
     }
 
     public function test_a_dinar_is_kept_with_three_decimals_and_twenty_five_thousand_stays_twenty_five_thousand(): void
