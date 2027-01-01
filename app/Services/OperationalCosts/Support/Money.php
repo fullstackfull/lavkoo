@@ -73,6 +73,14 @@ final readonly class Money
         return new self($this->amount->dividedBy($divisor->amount, $scale, RoundingMode::HALF_UP));
     }
 
+    /** The next whole number of steps, and itself where it is one. */
+    public function upTo(self|int|float|string $step): self
+    {
+        $step = self::of($step);
+
+        return new self($this->amount->dividedBy($step->amount, 0, RoundingMode::CEILING)->multipliedBy($step->amount));
+    }
+
     /** `percent` is a percentage as people write it: 15 means 15 %. */
     public function percent(self|int|float|string $percent): self
     {

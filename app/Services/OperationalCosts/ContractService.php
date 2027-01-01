@@ -23,6 +23,12 @@ use Illuminate\Support\Facades\DB;
  */
 class ContractService
 {
+    /**
+     * What a contract says beside its rules, and whether zero is an answer: cubic centimetres that weigh a kilogram, the step a weight is rounded up to, the
+     * step an amount is rounded up to, its tax and the days it promises. One that is not written is not known, and no figure stands in for it.
+     */
+    public const TERMS_OF_A_TARIFF = ['volume_divisor' => false, 'weight_step_kg' => false, 'money_step' => false, 'tax_percent' => true, 'delivery_days' => true];
+
     public const PARTY_TYPES = ['fulfillment_provider', 'carrier', 'marketplace', 'payment_gateway', 'supplier', 'other'];
 
     public function __construct(
@@ -317,6 +323,16 @@ class ContractService
                 throw new InvalidContractChange('The reconciliation tolerance must be a percentage.');
             }
             $clean['tolerance_percent'] = (string) $settings['tolerance_percent'];
+        }
+
+        foreach (self::TERMS_OF_A_TARIFF as $term => $mayBeZero) {
+            if (!isset($settings[$term]) || $settings[$term] === '') {
+                continue;
+            }
+            if (!is_numeric($settings[$term]) || (float) $settings[$term] < 0 || (!$mayBeZero && (float) $settings[$term] === 0.0)) {
+                throw new InvalidContractChange("The figure '{$term}' must be a number above zero.");
+            }
+            $clean[$term] = (string) $settings[$term];
         }
 
         return $clean === [] ? null : $clean;

@@ -42,6 +42,9 @@ class ContractRequest extends FormRequest
             'expected_components' => ['nullable', 'array'],
             'expected_components.*' => ['string', Rule::in(array_map(static fn (CostComponent $component): string => $component->value, CostComponent::contractPriced()))],
             'tolerance_percent' => DecimalRules::percent(),
+            ...array_map(static fn (bool $mayBeZero): array => ['nullable', 'regex:' . ($mayBeZero ? DecimalRules::AMOUNT : DecimalRules::POSITIVE_AMOUNT)], ContractService::TERMS_OF_A_TARIFF),
+            'tax_percent' => DecimalRules::percent(),
+            'delivery_days' => ['nullable', 'integer', 'min:0', 'max:365'],
         ];
     }
 
@@ -61,6 +64,11 @@ class ContractRequest extends FormRequest
             'expected_components' => translate('expected_services'),
             'expected_components.*' => translate('expected_services'),
             'tolerance_percent' => translate('reconciliation_tolerance_percent'),
+            'volume_divisor' => translate('cubic_centimetres_that_weigh_a_kilogram'),
+            'weight_step_kg' => translate('weight_is_rounded_up_to_kg'),
+            'money_step' => translate('amount_is_rounded_up_to'),
+            'tax_percent' => translate('tax_of_the_contract_percent'),
+            'delivery_days' => translate('days_the_company_promises'),
         ];
     }
 
@@ -87,6 +95,7 @@ class ContractRequest extends FormRequest
         if (isset($validated['tolerance_percent'])) {
             $settings['tolerance_percent'] = $validated['tolerance_percent'];
         }
+        $settings += array_filter(array_intersect_key($validated, ContractService::TERMS_OF_A_TARIFF), static fn (mixed $term): bool => $term !== null);
 
         return [
             'party_type' => $validated['party_type'],

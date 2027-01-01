@@ -14,6 +14,8 @@ use App\Services\Fulfillment\Decision\Data\KeptPrice;
 use App\Services\Fulfillment\Decision\Data\LineAsked;
 use App\Services\Fulfillment\Decision\Data\ParcelAsked;
 use App\Services\Fulfillment\Decision\Data\Reason;
+use App\Services\Fulfillment\Decision\Prices\ContractTariff;
+use App\Services\Fulfillment\Decision\Prices\PriceLookedUp;
 use App\Services\Fulfillment\Decision\Rules\BanOnAParcel;
 use App\Services\Fulfillment\Decision\Rules\CompanyOfARule;
 use App\Services\Fulfillment\Decision\Rules\OwnersRule;
@@ -26,7 +28,7 @@ use App\Services\Fulfillment\ProviderRegistry;
 /** Looks at one company for one parcel and says everything that stands in its way, so that all of it can be repaired at once. It prefers nobody. */
 final readonly class WhoMayCarry
 {
-    public function __construct(private ProviderRegistry $registry, private PlaceOfAParcel $places, private KeptDecisions $kept, private TransportClearance $clearance)
+    public function __construct(private ProviderRegistry $registry, private PlaceOfAParcel $places, private KeptDecisions $kept, private TransportClearance $clearance, private ContractTariff $tariff)
     {
     }
 
@@ -66,8 +68,27 @@ final readonly class WhoMayCarry
         );
     }
 
-    /** What the company asks for it, out of what is kept here. An offer that ran out is no price. */
     public function priceOf(Candidate $one, ParcelAsked $parcel): ?KeptPrice
+    {
+        return $this->lookUpPrice($one, $parcel)->price;
+    }
+
+    /**
+     * What the company asks for it, out of what is kept here: an offer it gave for this parcel, and otherwise the contract the shop wrote down. An offer that
+     * ran out is no price. Where somebody else prepares the goods, what that costs stands beside it.
+     */
+    public function lookUpPrice(Candidate $one, ParcelAsked $parcel): PriceLookedUp
+    {
+        $preparer = $one->preparedBy !== null && !$one->preparedBy->is($one->account) ? $one->preparedBy : null;
+        $offer = $this->offerOf($one, $parcel);
+        $found = $offer === null ? $this->tariff->ofCarrying($one->account, $one->service, $parcel, isPreparedByAnother: $preparer !== null) : PriceLookedUp::found($offer);
+
+        return $preparer === null || $found->price === null || $parcel->job !== ParcelJob::Deliver
+            ? $found
+            : PriceLookedUp::found($found->price->with(preparing: $this->tariff->ofPreparing($preparer, $one->preparedByService, $parcel)->price));
+    }
+
+    private function offerOf(Candidate $one, ParcelAsked $parcel): ?KeptPrice
     {
         $connector = $this->registry->connector($one->account->provider);
         $price = $connector instanceof TellsPricesKeptHere ? $connector->priceOf($one->account, $one->service, $parcel) : null;
