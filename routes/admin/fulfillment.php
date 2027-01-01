@@ -24,6 +24,7 @@ use App\Http\Controllers\Admin\Fulfillment\WhoShips\CompaniesController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\CourierController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\FilesByHandController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController;
+use App\Http\Controllers\Admin\Fulfillment\WhoShips\NeedsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\RoadsController;
 use App\Http\Controllers\Admin\Fulfillment\WhoShips\ReportController;
@@ -157,6 +158,10 @@ Route::group([
             Route::post('kept/courier', [KeptByTheCompanyController::class, 'courier'])->middleware([$books, 'throttle:10,1,kept-courier'])->name('kept.courier');
             Route::post('kept/courier/{pickup}', [KeptByTheCompanyController::class, 'lookForTheCourier'])->whereNumber('pickup')->middleware([$books, 'throttle:20,1,kept-courier-look'])->name('kept.courier.look');
             Route::post('kept/courier/{pickup}/call-off', [KeptByTheCompanyController::class, 'callOff'])->whereNumber('pickup')->middleware([EnsureLogisticsRight::for(LogisticsRight::Cancel), 'throttle:20,1,kept-courier-off'])->name('kept.courier.call-off');
+            // What Aramex or Mylerz needs written here: the words of the agreement, and the places its parcels leave from.
+            Route::get('needs', [NeedsController::class, 'show'])->name('needs');
+            Route::post('needs/terms', [NeedsController::class, 'terms'])->middleware([$accounts, 'admin_step_up', 'second_approver:credential_change'])->name('needs.terms');
+            Route::post('needs/places/{code?}', [NeedsController::class, 'place'])->where('code', '[A-Za-z0-9_-]{1,40}')->middleware([$accounts, 'admin_step_up', 'second_approver:credential_change'])->name('needs.place');
             // The visits of Aramex's courier, and the parcels whose price went up before they left.
             Route::get('courier', [CourierController::class, 'show'])->name('courier');
             Route::post('courier', [CourierController::class, 'ask'])->middleware([$books, 'throttle:10,1,courier-ask'])->name('courier.ask');

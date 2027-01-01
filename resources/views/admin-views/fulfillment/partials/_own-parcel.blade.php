@@ -6,8 +6,10 @@
     use App\Enums\Fulfillment\StepOfAParcel;
     use App\Models\CarrierParcel;
     use App\Models\CarrierParcelStep;
+    use App\Services\Fulfillment\Centre\NeedsOfAnAccount;
     use App\Services\Fulfillment\Depots\CarrierDesks;
     use App\Services\Fulfillment\OwnGoods\StepsOfAParcel;
+    use App\Services\Fulfillment\Providers\Aramex\AramexAccount;
 
     $decided = \App\Services\Fulfillment\OwnGoods\CarrierParcelSchema::ready() ? CarrierParcel::where('provider_fulfillment_id', $fulfillment->id)->first() : null;
 @endphp
@@ -24,6 +26,8 @@
             $waitsForPickup => [$hasPickup ? StepOfAParcel::PickupChange : StepOfAParcel::Pickup],
             default => [],
         };
+        $hoursMissing = $fulfillment->provider === AramexAccount::CODE && in_array(StepOfAParcel::Pickup, $kinds, true)
+            ? NeedsOfAnAccount::hoursMissingAt(app(CarrierDesks::class)->account($fulfillment->provider, CarrierDesks::accountKeyOf($fulfillment)), (string) $decided->leaves_from) : [];
         $batches = $waitsForPickup || $fulfillment->status === FulfillmentStatus::Pending ? app(\App\Services\Fulfillment\Stock\NearestExpiryFirst::class)->of($fulfillment) : collect();
         $titles = \App\Models\CarrierParcelUnit::where('provider_fulfillment_id', $fulfillment->id)->pluck('title', 'order_detail_id');
     @endphp
@@ -47,6 +51,10 @@
             @endforeach
         @endif
 
+        @if ($hoursMissing !== [])
+            <p class="k-note">{{ translate('write_the_hours_of_the_place_to_ask_for_the_courier') }} @if ($hoursMissing){{ translate('what_is_not_written_there') }}: {{ collect($hoursMissing)->map(static fn (string $hour): string => translate('place_' . $hour))->implode('، ') }}.@endif
+                <a href="{{ route('admin.fulfillment-providers.who-ships.needs', [$fulfillment->provider, CarrierDesks::accountKeyOf($fulfillment)]) }}">{{ translate('what_it_needs_from_us') }}</a></p>
+        @endif
         @foreach ($kinds as $kind)
             <details class="k-dock__anyway"><summary>{{ translate($kind->labelKey()) }}</summary>
                 <form method="POST" action="{{ route('admin.fulfillment-providers.steps.ask', $fulfillment->id) }}" class="k-sheet">@csrf
