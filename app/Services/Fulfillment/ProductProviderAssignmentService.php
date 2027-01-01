@@ -243,7 +243,7 @@ class ProductProviderAssignmentService
      * installation and every row written before the column existed, so this cannot refuse an assignment that works today. And taking a
      * provider away (`$target` null) never reaches here: in-house is not a carrier and has no coverage to have.
      *
-     * A further account says itself which shops it sells in, and which roads its parcels may take is asked for each order.
+     * A further account says itself which shop it sells in, and which roads its parcels may take is asked for each order.
      *
      * Every provider's declared routes default to the Saudi one, so Saudi Arabia is unchanged and any other market is refused until
      * somebody writes that carrier's real coverage down. Which carrier serves which country, under which contract and company id, is the
@@ -260,7 +260,7 @@ class ProductProviderAssignmentService
         }
 
         $supplier = $this->supplier->of(provider: $target, productId: (int) $product->id, market: $market);
-        if ($supplier->isFurther && $supplier->servesTheShopOf($country)) {
+        if ($supplier->isFurther() && $supplier->servesTheShopOf($country)) {
             return null;
         }
 

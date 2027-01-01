@@ -19,7 +19,7 @@ use App\Services\Fulfillment\Support\RowsOfAnAccount;
 class CatalogStagingService
 {
     /**
-     * @param list<array{external_id: string, name?: ?string, sku?: ?string, barcode?: ?string, stock?: ?int, cost?: ?float, retail_price?: ?float, payload: array<array-key, mixed>}> $records
+     * @param list<array{external_id: string, name?: ?string, sku?: ?string, barcode?: ?string, stock?: ?int, cost?: ?float, retail_price?: ?float, product_type?: string, payload: array<array-key, mixed>}> $records
      * @param string $account the list key of the account that listed them, '' for the platform-wide one
      * @return array{created: int, updated: int, unchanged: int}
      */
@@ -42,7 +42,7 @@ class CatalogStagingService
                 'cost' => $record['cost'] ?? null,
                 'retail_price' => $record['retail_price'] ?? null,
                 'last_seen_at' => now(),
-            ];
+            ] + (isset($record['product_type']) && FulfillmentSchema::itemsSayWhichSupplyTheyAreOf() ? ['product_type' => $record['product_type']] : []);
 
             if ($item === null) {
                 ProviderCatalogItem::create($values + RowsOfAnAccount::stamp($account, 'provider_catalog_items') + [
@@ -52,7 +52,7 @@ class CatalogStagingService
                     'first_seen_at' => now(),
                 ]);
                 $stats['created']++;
-            } elseif ($item->payload_hash !== $hash) {
+            } elseif ($item->payload_hash !== $hash || (isset($values['product_type']) && $item->product_type !== $values['product_type'])) {
                 $item->forceFill($values)->save();
                 $stats['updated']++;
             } else {

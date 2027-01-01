@@ -3,6 +3,7 @@
 namespace App\Services\Fulfillment;
 
 use App\Enums\Fulfillment\ProviderCode;
+use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\Support\FieldMap;
 use App\Services\Fulfillment\Support\FieldMapDetector;
 use App\Services\Fulfillment\Support\ProviderAccount;
@@ -127,6 +128,13 @@ class FieldMapStore
      */
     private function persist(ProviderCode $provider, array $maps, array $auditContext): void
     {
+        $account = $this->connections->config($provider);
+        if ($account->isFurther()) {
+            CarrierAccountBook::of($provider->value)->save(id: $account->accountId, settings: ['field_maps' => $maps]);
+
+            return;
+        }
+
         $this->connections->save(
             provider: $provider,
             enabled: null,

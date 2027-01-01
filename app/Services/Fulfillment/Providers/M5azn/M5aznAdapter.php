@@ -74,6 +74,8 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         private readonly CatalogStagingService $staging,
         private readonly InventorySyncService $inventory,
         private readonly ProviderSyncRecorder $sync,
+        private readonly M5aznOrderNumbers $numbers,
+        private readonly M5aznParcelRules $rules,
     ) {
     }
 
@@ -87,6 +89,8 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
             staging: $this->staging,
             inventory: $this->inventory,
             sync: $this->sync->ofAccount($account->listKey()),
+            numbers: $this->numbers,
+            rules: $this->rules,
         );
     }
 
@@ -192,6 +196,11 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
             return PreflightResult::hold(HoldReason::PROVIDER_NOT_READY, 'cod_supported');
         }
 
+        $refused = $this->rules->whyItMayNotLeave(parcel: $fulfillment, account: $this->config());
+        if ($refused !== null) {
+            return $refused;
+        }
+
         foreach ($fulfillment->items as $item) {
             if ($item->mapping_id === null || ($item->external_product_id ?? '') === '' || ($item->external_sku ?? '') === '') {
                 return PreflightResult::hold(HoldReason::MAPPING_MISSING, '#' . $item->product_id);
@@ -224,9 +233,13 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         }
 
         $config = $this->config();
+        $number = $dryRun ? $this->numbers->wouldBe($fulfillment, $config) : $this->numbers->take($fulfillment, $config);
+        if ($number === null && M5aznOrderNumbers::areKeptFor($config)) {
+            return SubmissionResult::rejected('no_free_order_number', 'Every number this order could be sent under is taken on this account. Nothing was sent.');
+        }
 
         try {
-            $payload = $this->payloads->build($fulfillment->loadMissing('items'), $order, $config);
+            $payload = $this->payloads->build($fulfillment->loadMissing('items'), $order, $config, $number);
         } catch (Throwable $exception) {
             return SubmissionResult::rejected('payload_error', $exception::class . ': ' . $exception->getMessage());
         }
@@ -320,13 +333,16 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
     /**
      * An ambiguous create-order is resolved by finding OUR order id in M5AZN's order list. That needs a
      * verified orders map that says which field echoes our id; without it, and for a re-dispatched
-     * generation whose id is shared with an earlier one, the answer stays "unknown".
+     * generation whose id is shared with an earlier one, the answer stays "unknown". A parcel that was given a number of its own
+     * shares it with none and is looked for by it.
      */
     public function reconcileSubmission(ProviderFulfillment $fulfillment): SubmissionResult
     {
-        $stored = $this->fieldMaps->get($this->code(), M5aznFieldMaps::ORDERS);
+        $config = $this->config();
+        $stored = $this->fieldMaps->in(account: $config, capability: M5aznFieldMaps::ORDERS);
         $map = $stored->map();
-        if (!$stored->verified || !$map->has('external_order_id') || $fulfillment->generation > 1) {
+        $number = $this->numbers->of($fulfillment, $config);
+        if (!$stored->verified || !$map->has('external_order_id') || ($number === null && $fulfillment->generation > 1)) {
             return SubmissionResult::ambiguous('cannot_reconcile', 'No verified way to find this order in the M5AZN order list.');
         }
 
@@ -337,7 +353,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         }
 
         foreach ($items as $item) {
-            if ($map->string($item, 'external_order_id') === (string) $fulfillment->order_id) {
+            if ($map->string($item, 'external_order_id') === (string) ($number ?? $fulfillment->order_id)) {
                 $reference = $map->string($item, 'reference');
                 if ($reference !== null) {
                     return SubmissionResult::accepted(providerReference: $reference, providerStatus: $map->string($item, 'status'));
@@ -367,6 +383,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         ], static fn (string $value): bool => $value !== '');
 
         $items = [];
+        $supplies = [];
         $pages = 0;
         $truncated = false;
         $partial = false;
@@ -376,6 +393,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
                 return $this->failed(ProviderSyncRecorder::PRODUCTS, $fetched['error']);
             }
 
+            array_push($supplies, ...array_fill(0, count($fetched['items']), $type));
             $items = array_merge($items, $fetched['items']);
             $pages += $fetched['pages'];
             $truncated = $truncated || $fetched['truncated'];
@@ -387,7 +405,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
 
         $records = [];
         $unidentified = 0;
-        foreach ($items as $item) {
+        foreach ($items as $position => $item) {
             $externalId = $map->string($item, 'id');
             if ($externalId === null) {
                 $unidentified++;
@@ -402,6 +420,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
                 'stock' => ($stock = $map->number($item, 'stock')) === null ? null : (int) $stock,
                 'cost' => $map->number($item, 'cost'),
                 'retail_price' => $map->number($item, 'retail_price'),
+                'product_type' => $supplies[$position],
                 'payload' => $item,
             ];
         }

@@ -2,7 +2,13 @@
 
 namespace Tests\Feature\Fulfillment;
 
+use App\Enums\Fulfillment\CarrierEnvironment;
+use App\Enums\Fulfillment\CarrierOperation;
+use App\Enums\Fulfillment\OperationMode;
 use App\Enums\Fulfillment\ProviderCode;
+use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
+use App\Services\Fulfillment\Decision\Accounts\WhatAnAccountMayDo;
+use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\Providers\M5azn\M5aznAdapter;
@@ -21,7 +27,10 @@ abstract class M5aznAccountsTestCase extends M5aznTestCase
         '2027_01_02_100000_add_market_and_account_to_provider_fulfillment_items.php',
         '2027_02_22_100000_record_the_account_a_shipment_is_sent_under.php',
         '2027_02_22_100100_keep_each_accounts_lists_apart.php',
+        '2027_09_10_100000_create_the_accounts_of_the_carriers.php',
         '2027_09_11_100000_let_a_carrier_have_several_accounts_in_a_country.php',
+        '2027_09_11_100100_keep_which_supply_an_item_of_a_carrier_is_of.php',
+        '2027_09_11_100200_create_m5azn_order_numbers_table.php',
     ];
 
     protected function setUp(): void
@@ -47,20 +56,32 @@ abstract class M5aznAccountsTestCase extends M5aznTestCase
         );
     }
 
-    /** A further account of a branch, as a person would set it up: its own sign-in, its own money and the shops it may sell in. */
-    protected function openFurther(string $country, string $key, string $currency, array $sellsIn, array $settings = []): ProviderAccount
+    /** A further account of a branch, as a person would set it up: its own sign-in, its own money and the shop it sells in. */
+    protected function openFurther(string $branch, string $name, string $currency, ?string $shop, array $settings = []): ProviderAccount
     {
-        $connections = app(ProviderConnectionManager::class);
-        $account = $connections->openFurther(provider: ProviderCode::M5azn, country: $country, key: $key, catalogueCurrency: $currency, settlementCurrencies: [$currency]);
-        $connections->forAccount($account)->save(
-            provider: ProviderCode::M5azn,
-            enabled: true,
-            baseUrl: null,
-            settings: $settings + [ProviderConfig::SELLS_IN => $sellsIn],
-            secrets: ['email' => "seller-{$key}@example.test", 'password' => "pw-{$key}"],
-        );
+        $book = CarrierAccountBook::of('m5azn');
+        $account = $book->open(name: $name, branch: $branch, environment: CarrierEnvironment::Live, facts: [
+            'storefront_country' => $shop, 'catalogue_currency' => $currency, 'parcel_currency' => $currency, 'cash_currency' => $currency, 'settlement_currency' => $currency,
+        ]);
+        $book->save(id: $account->id, enabled: true, settings: $settings, secrets: ['email' => "seller-{$name}@example.test", 'password' => "pw-{$name}"]);
 
-        return $account;
+        return ProviderAccount::recorded(provider: ProviderCode::M5azn, id: $account->id, country: $branch);
+    }
+
+    /** What the owner allows the account to do; nothing else leaves for it. */
+    protected function allow(ProviderAccount $account, CarrierOperation $operation, OperationMode $mode): void
+    {
+        app(WhatAnAccountMayDo::class)->setMode(new AccountOfACompany(provider: 'm5azn', id: $account->id), $operation, $mode);
+    }
+
+    protected function configUnder(ProviderAccount $account): ProviderConfig
+    {
+        return app(ProviderConnectionManager::class)->forAccount($account)->config(ProviderCode::M5azn);
+    }
+
+    protected function adapterUnder(ProviderAccount $account): M5aznAdapter
+    {
+        return $this->adapter()->forAccount($account);
     }
 
     protected function adapterOf(string $country): M5aznAdapter

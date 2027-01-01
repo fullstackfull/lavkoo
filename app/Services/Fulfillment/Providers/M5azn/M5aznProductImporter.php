@@ -178,9 +178,6 @@ class M5aznProductImporter
         $retail = $multi ? null : ($this->variantNumber($map, $single, 'retail_price') ?? (float) $item->retail_price ?: null);
         $cost = $multi ? null : ($this->variantNumber($map, $single, 'cost') ?? (float) $item->cost ?: null);
 
-        if (count($config->shopsItSellsIn()) > 1) {
-            return ImportResult::needsReview('this_account_sells_in_several_shops');
-        }
         $country = $this->countryThisConnectionImportsInto($config);
         if ($country === null) {
             return ImportResult::needsReview('connection_serves_no_storefront_of_ours');
@@ -545,7 +542,7 @@ class M5aznProductImporter
      * `of()` answers null while the scope does not apply, which is every installation with the switch off: the row then takes the default of the
      * column, exactly as it always did.
      *
-     * A further account imports into the one shop it sells in; where it sells in several a person says which.
+     * A further account imports into the one shop it was opened for, and into none where nobody named it.
      *
      * The account of ONE country imports into that country, however product codes are scoped, and into nothing before a product can say which
      * country it is sold in. The platform-wide account imports into none of the shops that have an account of their own.
@@ -554,8 +551,8 @@ class M5aznProductImporter
      */
     private function countryThisConnectionImportsInto(ProviderConfig $config): ?string
     {
-        if ($config->isFurther) {
-            return StorefrontCatalog::columnReady() ? ($config->shopsItSellsIn()[0] ?? null) : null;
+        if ($config->isFurther()) {
+            return StorefrontCatalog::columnReady() ? $config->shopItSellsIn() : null;
         }
         if ($config->country !== '') {
             return StorefrontCatalog::columnReady() ? $config->country : null;

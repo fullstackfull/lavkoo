@@ -3,18 +3,15 @@
 namespace App\Services\Fulfillment;
 
 use App\Enums\Fulfillment\IntegrationMode;
+use App\Models\CarrierAccount;
 use App\Models\IntegrationSetting;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\Contracts\KeepsItsOwnAccounts;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
+use App\Services\Fulfillment\Decision\Accounts\CarrierAccountBook;
 use App\Services\Fulfillment\Exceptions\ProviderAccountMissingException;
-use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
-use App\Services\Fulfillment\Support\CurrencyCode;
-use App\Services\Fulfillment\Support\PricesOfAnAccount;
 use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
-use App\Services\Fulfillment\Support\RowsOfAnAccount;
-use App\Services\Fulfillment\Support\WhatACourierIsPaidIn;
 use App\Services\Settings\SealedSet;
 use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Support\Facades\DB;
@@ -39,9 +36,6 @@ use LogicException;
  * country and falls back to that row when the country asked for has no account of its own, so a platform with one account answers exactly as
  * it did, whatever country is asked about. Nothing writes a country until an operator gives a carrier a second account.
  *
- * **Several accounts in one country.** A supplier can give a shop more than one (`2027_09_11_100000`). The one a country has always had is found by
- * the country; a further one has a key of its own, is never found by its country and never falls back to another: it is worked under by its id alone.
- *
  * **Choosing an account and working under one are two things.** `config()` chooses, once, before a shipment leaves. Whatever then calls the
  * carrier is handed `forAccount()`: this same manager, answering for that one account whoever asks and refusing when it has gone.
  */
@@ -58,8 +52,6 @@ class ProviderConnectionManager
     public const PLATFORM_WIDE = '';
 
     private const COUNTRY = 'country';
-
-    private const ACCOUNT_KEY = 'account_key';
 
     private ?bool $rowsCarryACountry = null;
 
@@ -148,6 +140,9 @@ class ProviderConnectionManager
         if ($book !== null) {
             return $this->outOfTheBook(book: $book, provider: $provider);
         }
+        if ($this->speaksFor($provider) && $this->account->id >= CarrierAccount::FIRST_NUMBER) {
+            return $this->moreOf($provider)?->account($this->account->id) ?? throw ProviderAccountMissingException::of($this->account);
+        }
 
         $rows = $this->rowsOf($provider);
         $chosen = $this->accountAmong(rows: $rows, provider: $provider, country: $country);
@@ -156,7 +151,8 @@ class ProviderConnectionManager
     }
 
     /**
-     * Every account of this carrier: the platform-wide one first, whether or not it has been set up, then each country's own in order, then the further ones.
+     * Every account of this carrier: the platform-wide one first, whether or not it has been set up, then each country's own in order, then those the
+     * carrier has beside them by their numbers.
      *
      * @return list<ProviderConfig>
      */
@@ -168,9 +164,19 @@ class ProviderConnectionManager
         }
 
         $rows = $this->rowsOf($provider);
-        $keys = [self::PLATFORM_WIDE, ...self::countriesIn($rows), ...self::furtherOnesIn($rows)];
+        $countries = [self::PLATFORM_WIDE, ...self::countriesIn($rows)];
 
-        return array_map(fn (string $key): ProviderConfig => $this->configOfTheRow(provider: $provider, country: $key, row: $rows[$key] ?? null, rows: $rows), $keys);
+        $stoodBefore = array_map(fn (string $country): ProviderConfig => $this->configOfTheRow(provider: $provider, country: $country, row: $rows[$country] ?? null, rows: $rows), $countries);
+
+        return [...$stoodBefore, ...($this->moreOf($provider)?->accounts() ?? [])];
+    }
+
+    /** The accounts opened beside those of `integration_settings`, for a carrier that has both. They are named by their number alone and serve no country by default. */
+    private function moreOf(ProviderIdentity $provider): ?CarrierAccountBook
+    {
+        $named = config('fulfillment.providers.' . $provider->code() . '.more_accounts');
+
+        return is_string($named) ? app($named) : null;
     }
 
     /** The carrier's own book of accounts, for one that may have several in a country; null for one that has a row here. */
@@ -225,7 +231,7 @@ class ProviderConnectionManager
     }
 
     /**
-     * This carrier's rows by the list key of each account: the country it is the account of, and for a further one the country and its id. One query whatever is asked, because which countries have an account of their
+     * This carrier's rows by the country each is the account of. One query whatever is asked, because which countries have an account of their
      * own is part of every answer: the platform-wide one serves exactly the others. The country is compared BYTE for byte, as the column is
      * declared, so a stored `kw` is not read as `KW`; `countryKey()` is what keeps what this class writes upper case.
      *
@@ -235,8 +241,7 @@ class ProviderConnectionManager
     {
         $rows = [];
         foreach (IntegrationSetting::where('provider', $provider->code())->orderBy('id')->get() as $row) {
-            $further = (string) $row->getAttribute(self::ACCOUNT_KEY) === '' ? null : (int) $row->getKey();
-            $rows[RowsOfAnAccount::keyOf(country: (string) $row->getAttribute(self::COUNTRY), furtherAccount: $further)] ??= $row;
+            $rows[(string) $row->getAttribute(self::COUNTRY)] ??= $row;
         }
 
         return $rows;
@@ -248,36 +253,22 @@ class ProviderConnectionManager
      */
     private static function countriesIn(array $rows): array
     {
-        $countries = array_values(array_filter(array_map('strval', array_keys($rows)), static fn (string $country): bool => $country !== self::PLATFORM_WIDE && RowsOfAnAccount::furtherAccountIn($country) === null));
+        $countries = array_values(array_filter(array_map('strval', array_keys($rows)), static fn (string $country): bool => $country !== self::PLATFORM_WIDE));
         sort($countries);
 
         return $countries;
-    }
-
-    /**
-     * @param array<string, IntegrationSetting> $rows
-     * @return list<string>
-     */
-    private static function furtherOnesIn(array $rows): array
-    {
-        return array_values(array_filter(array_map('strval', array_keys($rows)), static fn (string $key): bool => RowsOfAnAccount::furtherAccountIn($key) !== null));
     }
 
     /** The row to write, locked, creating one for this country if it has none. */
     private function lockedRow(ProviderIdentity $provider, string $country): IntegrationSetting
     {
         $rows = IntegrationSetting::where('provider', $provider->code());
-        $further = RowsOfAnAccount::furtherAccountIn($country);
-        if ($further !== null) {
-            return $rows->whereKey($further)->lockForUpdate()->first() ?? throw ProviderAccountMissingException::of($this->account);
-        }
 
         if ($this->rowsCarryACountry()) {
             $rows->where(self::COUNTRY, $country);
         }
 
-        return $rows->lockForUpdate()->orderBy('id')->get()->first(static fn (IntegrationSetting $row): bool => (string) $row->getAttribute(self::ACCOUNT_KEY) === '')
-            ?? new IntegrationSetting(['provider' => $provider->code()]);
+        return $rows->lockForUpdate()->first() ?? new IntegrationSetting(['provider' => $provider->code()]);
     }
 
     /**
@@ -289,7 +280,6 @@ class ProviderConnectionManager
     private function configOfTheRow(ProviderIdentity $provider, string $country, ?IntegrationSetting $row, array $rows): ProviderConfig
     {
         $stored = is_array($row?->settings) ? $row->settings : [];
-        $further = RowsOfAnAccount::furtherAccountIn($country);
         $declared = $this->declaredOfTheAccount(provider: $provider, country: $country, stored: $stored);
         // A list a person has emptied names nothing, so what is declared of the account stands again.
         $kept = array_filter($stored, static fn (mixed $value, string|int $key): bool => $value !== [] || !isset($declared[$key]), ARRAY_FILTER_USE_BOTH);
@@ -301,24 +291,22 @@ class ProviderConnectionManager
             settings: array_replace($this->registry->defaultSettings($provider), $declared, $kept),
             credentials: $this->decrypt($row),
             accountId: $row?->id,
-            country: $further === null ? $country : (string) $row->getAttribute(self::COUNTRY),
+            country: $country,
             countriesWithTheirOwnAccount: self::countriesIn($rows),
-            isFurther: $further !== null,
-            hasFurtherAccounts: self::furtherOnesIn($rows) !== [],
         );
     }
 
     /**
      * What `config/fulfillment.php` says of the account of ONE country, under the carrier's `accounts` (c:353): the currencies it settles in and
      * the country its goods leave from. Read for that country's account and for no other -- it is not a default of the carrier, which every
-     * account would inherit -- and what an account keeps itself always wins. A further account is another contract, so nothing is declared of it.
+     * account would inherit -- and what an account keeps itself always wins.
      *
      * @param array<string, mixed> $stored
      * @return array<string, mixed>
      */
     private function declaredOfTheAccount(ProviderIdentity $provider, string $country, array $stored): array
     {
-        $accounts = RowsOfAnAccount::furtherAccountIn($country) === null ? (array) config('fulfillment.providers.' . $provider->code() . '.accounts', []) : [];
+        $accounts = (array) config('fulfillment.providers.' . $provider->code() . '.accounts', []);
 
         return $accounts === [] ? [] : (array) ($accounts[ProviderStorefrontCountry::ofAccount(country: $country, settings: $stored)] ?? []);
     }
@@ -333,6 +321,9 @@ class ProviderConnectionManager
      */
     public function accountIdFor(ProviderIdentity $provider, ?string $country = null): ?int
     {
+        if ($this->speaksFor($provider) && $this->account->id >= CarrierAccount::FIRST_NUMBER) {
+            return $this->account->id;
+        }
         $rows = $this->rowsOf($provider);
 
         return ($rows[$this->accountAmong(rows: $rows, provider: $provider, country: $country)] ?? null)?->id;
@@ -389,14 +380,13 @@ class ProviderConnectionManager
         array $auditContext = [],
         ?string $country = null,
     ): void {
-        if ($this->bookOf($provider) !== null) {
+        if ($this->bookOf($provider) !== null || ($this->speaksFor($provider) && $this->account->id >= CarrierAccount::FIRST_NUMBER)) {
             throw new LogicException("The accounts of '{$provider->code()}' are written in its own book and not here.");
         }
 
         DB::transaction(function () use ($provider, $enabled, $baseUrl, $settings, $secrets, $clearSecrets, $auditContext, $country): void {
-            $key = $this->rowsCarryACountry() ? $this->countryWritten($provider, $country) : self::PLATFORM_WIDE;
-            $row = $this->lockedRow(provider: $provider, country: $key);
-            $code = RowsOfAnAccount::furtherAccountIn($key) === null ? $key : (string) $row->getAttribute(self::COUNTRY);
+            $code = $this->rowsCarryACountry() ? $this->countryWritten($provider, $country) : self::PLATFORM_WIDE;
+            $row = $this->lockedRow(provider: $provider, country: $code);
 
             // The row of the country being WRITTEN, not whichever row a reader would fall back to: starting a second country's account from
             // the platform-wide one's settings would hand it the first country's map and its switch. What the configuration
@@ -404,7 +394,7 @@ class ProviderConnectionManager
             // states whose it is by itself, and naming another default storefront later does not move it to another country.
             $wasEnabled = (bool) $row->enabled;
             $stored = is_array($row->settings) ? $row->settings : [];
-            $declared = $this->declaredOfTheAccount(provider: $provider, country: $key, stored: $stored);
+            $declared = $this->declaredOfTheAccount(provider: $provider, country: $code, stored: $stored);
             $before = array_replace($this->registry->defaultSettings($provider), $declared, $stored);
             $enabled ??= $wasEnabled;
 
@@ -426,7 +416,7 @@ class ProviderConnectionManager
                 }
             }
 
-            $row->name = RowsOfAnAccount::furtherAccountIn($key) === null ? config('fulfillment.providers.' . $provider->code() . '.label', $provider->code()) : $row->name;
+            $row->name = config('fulfillment.providers.' . $provider->code() . '.label', $provider->code());
             $row->enabled = $enabled;
 
             if ($this->rowsCarryACountry()) {
@@ -450,45 +440,6 @@ class ProviderConnectionManager
         });
     }
 
-    /**
-     * A further account of this carrier in a country: another sign-in, another catalogue and another contract beside the one the country has.
-     *
-     * It starts shut, sells in no shop and takes no road. Its money is asked for and never assumed, because a figure of an account names no
-     * currency and would otherwise be read in the configured one.
-     *
-     * @param string $key a short name that stays with the account; asking twice for the same one gives the same account
-     * @param string $catalogueCurrency what its costs are stated in
-     * @param non-empty-list<string> $settlementCurrencies what it pays over, and is paid, in
-     */
-    public function openFurther(ProviderIdentity $provider, string $country, string $key, string $catalogueCurrency, array $settlementCurrencies): ProviderAccount
-    {
-        $code = $this->countryKey($country);
-        $currencies = array_map(static fn (string $code): string => (string) CurrencyCode::canonical($code), [$catalogueCurrency, ...$settlementCurrencies]);
-        if (!FulfillmentSchema::countriesCanHaveFurtherAccounts() || $code === self::PLATFORM_WIDE || trim($key) === '' || $settlementCurrencies === [] || preg_grep('/^[A-Z]{3}$/', $currencies, PREG_GREP_INVERT) !== []) {
-            throw new ProviderUnavailableException(translate('provider_account_not_supported'));
-        }
-
-        $named = ['provider' => $provider->code(), self::COUNTRY => $code, self::ACCOUNT_KEY => trim($key)];
-        $row = IntegrationSetting::where($named)->first();
-        if ($row === null) {
-            $row = IntegrationSetting::create($named + [
-                'name' => config('fulfillment.providers.' . $provider->code() . '.label', $provider->code()) . ' ' . trim($key),
-                'enabled' => false,
-                'settings' => [PricesOfAnAccount::CATALOGUE_CURRENCY => $currencies[0], WhatACourierIsPaidIn::SETTLEMENT_CURRENCIES => array_slice($currencies, 1), 'dry_run' => true],
-            ]);
-            $this->audit->record(
-                action: 'integration.provider_account_opened',
-                subject: ['type' => 'integration_setting', 'id' => $row->id],
-                before: [],
-                after: ['enabled' => false, 'settings' => $row->settings],
-                context: ['provider' => $provider->code(), 'country' => $code, 'account_key' => trim($key)],
-                country: $code,
-            );
-        }
-
-        return ProviderAccount::further(provider: $provider, id: (int) $row->getKey(), country: $code);
-    }
-
     public function putRuntimeSecret(ProviderIdentity $provider, string $key, ?string $value, ?string $country = null): void
     {
         $this->putRuntimeSecrets(provider: $provider, secrets: [$key => $value], country: $country);
@@ -506,7 +457,11 @@ class ProviderConnectionManager
             // The row the token was obtained FOR, so a token issued by one country's account is never written over another's. A country
             // without an account of its own has none to write to, which is the platform-wide row it reads from.
             $id = $this->accountIdFor(provider: $provider, country: $country);
-            $row = $id === null ? null : IntegrationSetting::whereKey($id)->lockForUpdate()->first();
+            $row = match (true) {
+                $id === null => null,
+                $id >= CarrierAccount::FIRST_NUMBER => CarrierAccount::query()->ofProvider($provider->code())->whereKey($id)->lockForUpdate()->first(),
+                default => IntegrationSetting::whereKey($id)->lockForUpdate()->first(),
+            };
             if ($row === null) {
                 return;
             }
@@ -593,7 +548,7 @@ class ProviderConnectionManager
     }
 
     /** @return array<string, mixed> */
-    private function decrypt(?IntegrationSetting $row): array
+    private function decrypt(IntegrationSetting|CarrierAccount|null $row): array
     {
         $credentials = SealedSet::open(stored: $row?->credentials);
         if ($credentials === null) {

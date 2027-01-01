@@ -6,6 +6,8 @@ use App\Enums\Fulfillment\ProviderCode;
 use App\Services\Fulfillment\Contracts\ProviderAdapter;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Contracts\ServesOneAccount;
+use App\Services\Fulfillment\Decision\Contracts\DescribesAConnector;
+use App\Services\Fulfillment\Decision\Data\ConnectorDescription;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Support\ProviderAccount;
 use Illuminate\Contracts\Container\Container;
@@ -26,6 +28,9 @@ use InvalidArgumentException;
  */
 class ProviderRegistry
 {
+    /** @var array<string, ConnectorDescription|null> */
+    private array $descriptions = [];
+
     public function __construct(private readonly Container $container)
     {
     }
@@ -137,6 +142,33 @@ class ProviderRegistry
         $class = $this->meta($provider)['adapter'] ?? null;
 
         return is_string($class) && method_exists($class, 'defaultSettings') ? $class::defaultSettings() : [];
+    }
+
+    /** What its configuration says of a company, whether or not its connector can talk to it yet: its accounts are set up before the first call. */
+    public function declared(string $code): ?ProviderIdentity
+    {
+        return ProviderCode::tryFrom($code) ?? ConfiguredProvider::fromConfig($code);
+    }
+
+    /** What the connector of this company can do and who says so, or null for one that says nothing about itself. */
+    public function describe(string $code): ?ConnectorDescription
+    {
+        return $this->descriptions[$code] ??= $this->connector($code)?->describe();
+    }
+
+    /** The class a company's own facts come from, for whoever asks it for the prices kept here or what it does not take. It calls nobody. */
+    public function connector(string $code): ?DescribesAConnector
+    {
+        $named = config('fulfillment.providers.' . $code . '.connector');
+        $connector = is_string($named) && (class_exists($named) || $this->container->bound($named)) ? $this->container->make($named) : null;
+
+        return $connector instanceof DescribesAConnector ? $connector : null;
+    }
+
+    /** @return list<string> the companies whose connector describes itself */
+    public function described(): array
+    {
+        return array_values(array_filter(array_map('strval', array_keys((array) config('fulfillment.providers', []))), fn (string $code): bool => $this->connector($code) !== null));
     }
 
     private function suppliesGoods(string $code): bool

@@ -4,6 +4,7 @@ namespace App\Services\Fulfillment;
 
 use App\Models\ProviderProductMapping;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
+use App\Services\Fulfillment\Decision\Accounts\DecisionRecords;
 use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\RowsOfAnAccount;
@@ -28,7 +29,7 @@ class AccountThatSupplies
     public function of(ProviderIdentity $provider, int $productId, ?string $market, ?string $variantKey = null): ProviderConfig
     {
         $ofTheCountry = $this->connections->config($provider, $market);
-        if (!$ofTheCountry->hasFurtherAccounts) {
+        if (!DecisionRecords::began()) {
             return $ofTheCountry;
         }
 
@@ -39,7 +40,7 @@ class AccountThatSupplies
         $further = (int) $match?->getAttribute(RowsOfAnAccount::ACCOUNT);
 
         return $further === 0 ? $ofTheCountry : $this->connections
-            ->forAccount(ProviderAccount::further(provider: $provider, id: $further, country: (string) $match->getAttribute(RowsOfAnAccount::COLUMN)))
+            ->forAccount(ProviderAccount::recorded(provider: $provider, id: $further, country: (string) $match->getAttribute(RowsOfAnAccount::COLUMN)))
             ->config($provider);
     }
 }

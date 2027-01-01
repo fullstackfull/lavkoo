@@ -12,8 +12,8 @@ use App\Services\Fulfillment\Contracts\ProviderIdentity;
  */
 final class ProviderConfig
 {
-    /** The setting of a further account that lists the countries of the shops it may sell in. */
-    public const SELLS_IN = 'sells_in';
+    /** The setting of an account that says which country's shop it sells in. */
+    public const SELLS_IN = 'storefront_country';
 
     /**
      * @param array<string, mixed> $settings
@@ -21,8 +21,6 @@ final class ProviderConfig
      * @param int|null $accountId the row this configuration was read from, null while the carrier has no such account
      * @param string $country the country the account belongs to, '' for the platform-wide one
      * @param list<string> $countriesWithTheirOwnAccount every country this carrier has an account of its own for, whoever's configuration this is
-     * @param bool $isFurther whether its country has another account that serves by default, so that this one is named by its id alone
-     * @param bool $hasFurtherAccounts whether this carrier has any such account, whoever's configuration this is
      */
     public function __construct(
         public readonly ProviderIdentity $provider,
@@ -33,19 +31,15 @@ final class ProviderConfig
         public readonly ?int $accountId = null,
         public readonly string $country = '',
         public readonly array $countriesWithTheirOwnAccount = [],
-        public readonly bool $isFurther = false,
-        public readonly bool $hasFurtherAccounts = false,
     ) {
     }
 
     /** The account this configuration is of, to hand to whatever has to go on working under the same one. */
     public function account(): ProviderAccount
     {
-        return match (true) {
-            $this->accountId === null => ProviderAccount::ofCountry(provider: $this->provider, country: $this->country),
-            $this->isFurther => ProviderAccount::further(provider: $this->provider, id: $this->accountId, country: $this->country),
-            default => ProviderAccount::recorded(provider: $this->provider, id: $this->accountId, country: $this->country),
-        };
+        return $this->accountId === null
+            ? ProviderAccount::ofCountry(provider: $this->provider, country: $this->country)
+            : ProviderAccount::recorded(provider: $this->provider, id: $this->accountId, country: $this->country);
     }
 
     /** What this account's rows in the carrier's lists are kept under ({@see RowsOfAnAccount}). */
@@ -54,14 +48,17 @@ final class ProviderConfig
         return $this->account()->listKey();
     }
 
-    /**
-     * The shops a further account was allowed to sell in, as a person wrote them down. None is assumed, not even the country its goods lie in.
-     *
-     * @return list<string>
-     */
-    public function shopsItSellsIn(): array
+    public function isFurther(): bool
     {
-        return $this->isFurther ? $this->list(self::SELLS_IN) : [];
+        return $this->account()->isFurther();
+    }
+
+    /** The shop a further account was opened for, as a person wrote it down. None is assumed, not even that of the country its goods lie in. */
+    public function shopItSellsIn(): ?string
+    {
+        $shop = $this->string(self::SELLS_IN);
+
+        return $this->isFurther() && $shop !== '' ? $shop : null;
     }
 
     /** How a console line or a check names this account: the carrier's code alone for the platform-wide one, as it always was. */
@@ -73,12 +70,12 @@ final class ProviderConfig
     /**
      * Do the goods this account reports belong in the shop of this country? A country's own account serves that country alone; the platform-wide
      * one serves every country that has no account of its own, which is every country where there is only one account. A further account serves the
-     * shops a person named for it, wherever its goods lie.
+     * one shop it was opened for, wherever its goods lie.
      */
     public function servesTheShopOf(string $country): bool
     {
-        if ($this->isFurther) {
-            return in_array($country, $this->shopsItSellsIn(), true);
+        if ($this->isFurther()) {
+            return $country === $this->shopItSellsIn();
         }
 
         return $this->country !== '' ? $country === $this->country : !in_array($country, $this->countriesWithTheirOwnAccount, true);

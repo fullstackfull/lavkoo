@@ -4,42 +4,59 @@ M5AZN sends its own goods to the shop's customer. Each account is a seller's acc
 
 ## Where it stands
 
-**Done** (built, passed on the simulator):
+**Done** (built, passed on the simulator; nothing is open):
 
 | Piece | Where |
 |---|---|
-| The Saudi account that stands goes on as it did: same requests, no more questions to the database | `ASaudiShipmentTravelsAsItDidTest` |
+| The Saudi account that stood before goes on as it did: same requests, no more questions to the database | `ASaudiShipmentTravelsAsItDidTest` |
 | The branches' differences in one place; one branch's keys refused at another branch's server | `M5aznBranch`, `M5aznBranchesTest` |
-| The wallet and the tracking of an order, read only. They wait for a real answer, because neither response is documented | `M5aznAdapter::walletBalance()`, `trackingOf()` |
-| Several accounts in one branch, each with its own sign-in, goods, costs, stock, mappings and money; 7 shops x 3 branches | `M5aznAccountIsolationTest`, migration `2027_09_11_100000` |
+| What M5AZN's documents say, for DECISION's pages: branches, services, roles, operations, 12 roads, what is missing | `M5aznConnector` |
+| Several accounts in one branch, each with its own sign-in, token, goods, costs, stock, mappings and money; 7 shops x 3 branches | `M5aznAccountIsolationTest` |
+| Roads and cash by DECISION's three facts, asked before a parcel leaves; cash in the account's own money and up to its limit | `M5aznParcelRules`, `M5aznRoadsAndParcelsTest` |
+| Goods from abroad: no cash, and never in one parcel with the branch's own stock | `M5aznSupply` |
+| One lasting number for each parcel of an account | `M5aznOrderNumbers` |
+| The wallet and the tracking of an order, read only. They wait for a real answer: neither response is documented | `M5aznAdapter::walletBalance()`, `trackingOf()` |
 
-**Half done:** nothing is left half written.
+**Half done:** a further account cannot send a real order through the whole engine on any road but `SA:SA`, because the dispatcher still asks the configuration first. See the lines below.
 
-**Next, in this order:**
-
-1. Roads and cash. A class of its own (`M5aznRoads`), three facts to a road and to its cash: what the terms say (`M5aznBranch::candidateDestinations()`), what was proved on the account (reference and day), what the owner chose. Open only when proved and chosen; a further account without a row has none; the account that stands asks `ProviderRouteSupport` where it has no row. Checked in `M5aznAdapter::preflight()`. If `claude/log-decision` has been pushed, use its contracts instead.
-2. Chinese supply: staging has to keep the `product_type` an item was listed under; no cash on it, and parcels of its own.
-3. One lasting number for each parcel (`M5aznPayloadBuilder` sends the order's number, so a second parcel of one order sends the same `id`): a table unique on (account, number), the order's number for the first parcel, a derived one after it, kept for a retry and for `reconcileSubmission()`; old orders are still found by the order's number. Behind a switch for the account that stands.
-4. The tests of the roads, OMR in three decimals at the door, and a warehouse in Oman selling elsewhere.
+**Next:** take DECISION's rules when they are pushed; then the lines below, by the owners of those files. An order whose lines are of two accounts, or of two supplies, is held for a person until the order is split by account and supply.
 
 **First step for whoever goes on:** `M5aznAccountsTestCase::openFurther()` opens an account on the simulator. Run one file with `APP_KEY` taken from `.env.example`.
 
 ## How a further account works
 
-`ProviderConnectionManager::openFurther()` makes it: shut, in dry run, selling in no shop, and only with its currencies named. It is a row of `integration_settings` with an `account_key`, and it is found by its **id** alone; asking by country always gives the account that country has always had. Its rows in the catalogue, the mappings and the sync states carry its id in `account_id` (0 is the account of the country, as today), under the list key `SA#17` (`RowsOfAnAccount`).
+It is a row of `carrier_accounts`, opened with `CarrierAccountBook::of('m5azn')->open()` ([log-decision.md](log-decision.md)), numbered from 1000001 and found by that number alone. Its rows in the catalogue, the mappings and the sync states carry the number in `account_id` (0 is the account of the country, as today), under the list key `SA#1000001` (`RowsOfAnAccount`).
 
-`sells_in` names the shops it may sell in, so goods in Oman can be sold in another market. An import goes, unpublished, into that one shop; an account with several shops waits for a person. `AccountThatSupplies` says whose goods a product is, by the item it is matched to, and an order's line keeps that account.
+`storefront_country` names the one shop it sells in, so goods in Oman can be sold in another market. Without it nothing is imported. An import goes there unpublished. `AccountThatSupplies` says whose goods a product is, by the item it is matched to, and an order's line keeps that account.
 
-There is **no screen** for a further account yet: the centre's pages belong to the Pages part and ask for an account by its country.
+**Numbers.** M5AZN has one numeric reference. The first parcel of an order is sent under the order's number; a later one under that number x 100 + 1, or the next that is free. A number is taken before the request leaves and never given again, so a second attempt and the search for a lost answer use it too. Where another installation shares the account, a person sets `order_number_offset`. Where none is free the parcel waits for a person. The Saudi account that stood before sends the order's number until `lasting_order_numbers` is switched on for it. How long a number M5AZN accepts is not documented.
+
+**Supplies.** M5AZN has four lists: `local`, `global`, `ali_express`, `digital`. Only `local` is taken as the branch's own stock; the other three go without cash until the company says which come from China. A line whose list is not known goes without cash too.
+
+There is **no M5AZN screen** for a further account yet: its catalogue and import pages ask for an account by its country, and belong to the Pages part.
+
+## Operations of a further account
+
+| Operation | Saudi Arabia | The Emirates | Oman |
+|---|---|---|---|
+| Sign in, catalogue, details, categories, changes of stock | tested on a simulator | the same | the same |
+| Create an order | tested on a simulator | the same | the same |
+| Order list and details, looking for a lost answer | tested on a simulator; waits for a verified map | the same | the same |
+| Tracking, wallet | built; wait for a real answer | the same | the same |
+| Roads | 6 candidates, closed | 6 candidates, closed | none; `OM:OM` waits for the company |
+| Cash at the door | closed on each road | closed on each road | closed |
+| Cancel, return, statement of cash, messages to us | not documented: a person | the same | the same |
 
 ## Lines for the owners of other files
 
+- `ProviderOrderDispatcher::providerHold()`: ask `app(StandingOfAccounts::class)->ofConfig($config)->road($source, $destination)->isOpen` in place of `ProviderRouteSupport::serves(...)`. It answers the same for an account nobody wrote about. `ShippingEligibility` and `PaymentMethodsOnTheRoute` need the same question.
 - `ProviderOrderDispatcher::dispatch()`: `ofAccount($account->country)` should be `ofAccount($account->listKey())`; until then a further account's last send is noted under its country.
-- `ProviderStockOwnership::controlledVariantKeys()`: should ask `AccountThatSupplies` and use `listKey()`; until then a further account's stock is not seen as the warehouse's in the product form.
-- `ProviderOrderDispatcher::providerHold()` asks `ProviderRouteSupport`, which knows `SA:SA` only: no other road opens before it asks the account.
-- `SalesChannels/Dispatch/DispatchGate::carrierAccountOf()`: the same; until then an outside order for a further account's goods waits for a person.
-- `GccMigrationsContractTest::NOT_EXPAND_ONLY` is red until it names `2027_09_11_100000_let_a_carrier_have_several_accounts_in_a_country.php`: wide key added before the narrow one is dropped, each step asks `hasIndex()`, and the defaults keep older code's rows colliding as they did.
-- `SaudiLiteralsAllowListTest` is red until it names `M5aznBranch.php`, `SA` 3 times: the branch list of the supplier.
+- `ProviderStockOwnership::controlledVariantKeys()`: ask `AccountThatSupplies` and use `listKey()`; until then the product form does not see a further account's stock as the warehouse's.
+- `SalesChannels/Dispatch/DispatchGate::carrierAccountOf()`: the same; until then an outside order for such goods waits for a person.
+- `GccMigrationsContractTest::NOT_EXPAND_ONLY` is red until it names `2027_09_11_100000_let_a_carrier_have_several_accounts_in_a_country.php`: wide key added before the narrow one is dropped, each step asks `hasIndex()`, and the default 0 keeps older code's rows colliding as they did.
+- `SaudiLiteralsAllowListTest` is red until it names `M5aznBranch.php`, `SA` 3 times: the list of the supplier's branches.
+- `docs/gcc/table-ownership.json`: `m5azn_order_numbers` belongs to Fulfillment.
+- `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest` and `storefront-key-stored-readings.php` are red until they name `Support/ProviderConfig.php`: one constant and `shopItSellsIn()`, both the shop an account was opened for.
 
 ## What was read, and what was not (2027-01-01)
 

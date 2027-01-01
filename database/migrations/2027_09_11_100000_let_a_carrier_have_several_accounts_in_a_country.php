@@ -8,25 +8,16 @@ use Illuminate\Support\Facades\Schema;
 /**
  * A supplier can give a shop more accounts than one in the same country, each with its own sign-in, goods, stock and prices.
  *
- * `integration_settings` held one row to a (provider, country). `account_key` is '' for the account a country has always had, so every row there
- * is today stays what it is and every reader that asks by country finds it; a further account carries a key of its own and is only ever asked for
- * by its id. What an account lists carries `account_id`: 0 for the account the row's country names, as today, and the id of the row for a further
- * one. Two accounts number their items from the same beginning, so the keys that stop a doubled row carry it as well.
+ * The accounts are rows of `carrier_accounts` (`2027_09_10_100000`). What an account lists carries its number in `account_id`, and 0 for the
+ * account the row's country names, as every row is today. Two accounts number their items from the same beginning, so the keys that stop a
+ * doubled row carry it as well.
  *
- * 0 and '' and not NULL, because MySQL and MariaDB count two NULLs as different in a unique key.
+ * 0 and not NULL, because MySQL and MariaDB count two NULLs as different in a unique key.
  *
- * Rolling back is refused once a further account exists: which row was whose could not be worked out again.
+ * Rolling back is refused once a row is a further account's: whose it was could not be worked out again.
  */
 return new class extends Migration {
-    private const ACCOUNTS = 'integration_settings';
-
-    private const ACCOUNT_KEY = 'account_key';
-
     private const ACCOUNT_ID = 'account_id';
-
-    private const ACCOUNTS_BEFORE = ['integration_settings_provider_country_unique', ['provider', 'country']];
-
-    private const ACCOUNTS_AFTER = ['integration_settings_provider_country_key_unique', ['provider', 'country', self::ACCOUNT_KEY]];
 
     /** Each list's own key: [its name today, its name once it carries the account, its columns today]. */
     private const LISTS = [
@@ -37,15 +28,6 @@ return new class extends Migration {
 
     public function up(): void
     {
-        if (Schema::hasColumn(self::ACCOUNTS, 'country')) {
-            if (!Schema::hasColumn(self::ACCOUNTS, self::ACCOUNT_KEY)) {
-                Schema::table(self::ACCOUNTS, function (Blueprint $table): void {
-                    $table->string(self::ACCOUNT_KEY, 40)->default('');
-                });
-            }
-            $this->replaceUnique(self::ACCOUNTS, self::ACCOUNTS_BEFORE, self::ACCOUNTS_AFTER);
-        }
-
         foreach (self::LISTS as $list => [$before, $after, $columns]) {
             if (!Schema::hasColumn($list, 'country')) {
                 continue;
@@ -61,8 +43,10 @@ return new class extends Migration {
 
     public function down(): void
     {
-        if (Schema::hasColumn(self::ACCOUNTS, self::ACCOUNT_KEY) && DB::table(self::ACCOUNTS)->where(self::ACCOUNT_KEY, '<>', '')->exists()) {
-            throw new RuntimeException('A carrier has a further account in a country. Rolling this migration back would forget whose rows are whose.');
+        foreach (array_keys(self::LISTS) as $list) {
+            if (Schema::hasColumn($list, self::ACCOUNT_ID) && DB::table($list)->where(self::ACCOUNT_ID, '<>', 0)->exists()) {
+                throw new RuntimeException("Rows of {$list} are a further account's. Rolling this migration back would forget whose.");
+            }
         }
 
         foreach (self::LISTS as $list => [$before, $after, $columns]) {
@@ -72,13 +56,6 @@ return new class extends Migration {
             $this->replaceUnique($list, [$after, []], [$before, $columns]);
             Schema::table($list, function (Blueprint $table): void {
                 $table->dropColumn(self::ACCOUNT_ID);
-            });
-        }
-
-        if (Schema::hasColumn(self::ACCOUNTS, self::ACCOUNT_KEY)) {
-            $this->replaceUnique(self::ACCOUNTS, self::ACCOUNTS_AFTER, self::ACCOUNTS_BEFORE);
-            Schema::table(self::ACCOUNTS, function (Blueprint $table): void {
-                $table->dropColumn(self::ACCOUNT_KEY);
             });
         }
     }

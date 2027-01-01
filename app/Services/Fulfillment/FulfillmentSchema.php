@@ -59,6 +59,12 @@ final class FulfillmentSchema
         return self::accountsKeepTheirOwnLists() && in_array('account_id', self::columnsOfAList(), true);
     }
 
+    /** Is it kept which of a supplier's lists an item was found in? (`2027_09_11_100100`) */
+    public static function itemsSayWhichSupplyTheyAreOf(): bool
+    {
+        return in_array('product_type', self::columnsOfAList(), true);
+    }
+
     /** @return list<string> */
     private static function columnsOfAList(): array
     {

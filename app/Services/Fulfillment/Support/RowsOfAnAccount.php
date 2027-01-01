@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * Two accounts of one carrier number their items from the same beginning, so a list read or written by the carrier's code alone is two companies'
  * lists in one. An account is named here by its LIST KEY: the country it is the account of, `''` for the platform-wide one, spelt as
- * `integration_settings` and `provider_cities` spell it, and for a further account in that country the country and its id, `SA#17`
+ * `integration_settings` and `provider_cities` spell it, and for a further account (a row of `carrier_accounts`) the country and its id, `SA#1000001`
  * (`2027_09_11_100000`). Only the lists in `OF_FURTHER_ACCOUNTS` can hold a further account's rows.
  *
  * Until the migration has run there is one list and it is the platform-wide account's: it is read and written as it always was, and a country's own
@@ -89,7 +89,7 @@ final class RowsOfAnAccount
     {
         $further = (int) $row->getAttribute(self::ACCOUNT);
 
-        return $further === 0 ? $ofItsCountry : ProviderAccount::further(provider: $ofItsCountry->provider, id: $further, country: $ofItsCountry->country);
+        return $further === 0 ? $ofItsCountry : ProviderAccount::recorded(provider: $ofItsCountry->provider, id: $further, country: $ofItsCountry->country);
     }
 
     private static function canHold(string $account, string $list): bool
