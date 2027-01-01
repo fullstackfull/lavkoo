@@ -11,6 +11,7 @@ use App\Services\Payments\GatewayReturnLog;
 use App\Services\Payments\GatewayReturnVerification;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\PaymentGatewayCatalog;
+use App\Services\Payments\Gateways\TakesTheAccountOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -28,6 +29,7 @@ use Illuminate\Support\Str;
 class SenangPayController extends Controller
 {
     use Processor;
+    use TakesTheAccountOfAPayment;
 
     /** The key this shop stores senangPay's settings and its payments under. */
     private const GATEWAY = 'senang_pay';
@@ -48,14 +50,14 @@ class SenangPayController extends Controller
 
     public function __construct(PaymentRequest $payment, User $user)
     {
-        $config = $this->payment_config(self::GATEWAY, 'payment_config');
-        if (!is_null($config) && $config->mode == 'live') {
-            $this->config_values = json_decode($config->live_values);
-        } elseif (!is_null($config) && $config->mode == 'test') {
-            $this->config_values = json_decode($config->test_values);
-        }
+        $this->useTheSettingsOfTheShop();
         $this->payment = $payment;
         $this->user = $user;
+    }
+
+    private function useSettings(?object $values, string $mode): void
+    {
+        $this->config_values = $values;
     }
 
     public function index(Request $request): View|Factory|JsonResponse|Redirector|RedirectResponse|Application
@@ -76,6 +78,10 @@ class SenangPayController extends Controller
             // The figure would be taken in ringgit whatever currency the payment is in, and a payment in another one could then not be settled.
             return $this->payment_response($payment_data, ConcludesAGatewayReturn::FAIL);
         }
+        if (!$this->takesTheAccountOf(payment: $payment_data)) {
+            return $this->payment_response($payment_data, ConcludesAGatewayReturn::FAIL);
+        }
+
         $payer = json_decode($payment_data['payer_information']);
         $config = $this->config_values;
         session()->put('payment_id', $payment_data->id);
@@ -90,7 +96,8 @@ class SenangPayController extends Controller
      */
     public function return_senang_pay(Request $request): JsonResponse|Redirector|RedirectResponse|Response|Application
     {
-        $signed = $this->signedFieldsOf(sent: GatewayAnswer::sentIn(request: $request));
+        $sent = GatewayAnswer::sentIn(request: $request);
+        $signed = $this->holdsTheKeyFor(sent: $sent) ? $this->signedFieldsOf(sent: $sent) : GatewayAnswer::of(decoded: null);
         $payment = $this->paymentNamedBy(signed: $signed);
         if ($payment === null) {
             $open = $this->payment::where(['id' => session()->get('payment_id')])->first();
@@ -112,6 +119,18 @@ class SenangPayController extends Controller
 
         // senangPay's server waits for this one word, and has not delivered its notification until it reads it.
         return $request->isMethod('POST') ? response('OK') : $this->payment_response($payment, $page);
+    }
+
+    /**
+     * Takes the key of the account that the payment named in a return was started with, before anything in it is believed: whose signature it has to be is
+     * read off that payment, so a return that another merchant signed does not hold.
+     */
+    private function holdsTheKeyFor(GatewayAnswer $sent): bool
+    {
+        $orderId = $sent->text('order_id');
+        $named = Str::isUuid($orderId) ? $this->payment::where(['id' => $orderId, 'payment_method' => self::GATEWAY])->first() : null;
+
+        return $named === null || $this->takesTheAccountOf(payment: $named);
     }
 
     /** The payment whose id senangPay signed as its order id, or null when it signed none of this shop's. */

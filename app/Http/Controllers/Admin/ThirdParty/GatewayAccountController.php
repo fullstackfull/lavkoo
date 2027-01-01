@@ -60,6 +60,7 @@ class GatewayAccountController extends Controller
             'countries' => $this->countries->narrow(countries: StorefrontResolver::fromConfig()->countriesOffered()),
             'gateways' => (array) config('gcc.storefronts.payment_accounts.gateways', []),
             'credentials' => $this->credentialNames(),
+            'gatewaysOf' => $this->gatewaysOfEachCredential(),
         ]);
     }
 
@@ -179,8 +180,46 @@ class GatewayAccountController extends Controller
             'hmac' => translate('hmac'),
             'integration_id' => translate('integration_id'),
             'merchant_id' => translate('merchant_id'),
+            'api_secret' => translate('api_secret'),
+            'published_key' => translate('published_key'),
+            'client_secret' => translate('client_secret'),
+            'access_token' => translate('access_token'),
+            'private_key' => translate('private_key'),
+            'server_key' => translate('server_key'),
+            'hash' => translate('hash'),
+            'store_password' => translate('store_password'),
+            'merchant_key' => translate('merchant_key'),
+            'app_key' => translate('app_key'),
+            'app_secret' => translate('app_secret'),
+            'password' => translate('password'),
             GatewayAccountSecrets::WEBHOOK_SECRET => translate('webhook_secret'),
+            'client_id' => translate('client_id'),
+            'store_id' => translate('store_id'),
+            'username' => translate('username'),
+            'profile_id' => translate('profile_id'),
+            'base_url' => translate('base_url'),
+            'supported_country' => translate('supported_country'),
+            'merchant_website_link' => translate('merchant_website_link'),
+            'merchant_email' => translate('merchant_email'),
         ];
+    }
+
+    /**
+     * Which gateways a field is for, so that the form of an account asks for what its own provider gave and for nothing of another's. The secret a
+     * notification is signed with is a field of every one of them.
+     *
+     * @return array<string, list<string>> the name of a credential => the gateways that have a use for it
+     */
+    private function gatewaysOfEachCredential(): array
+    {
+        $gatewaysOf = [];
+        foreach ((array) config('gcc.storefronts.payment_accounts.gateways', []) as $gateway) {
+            foreach ([...GatewayAccountSecrets::fieldsOf(gateway: $gateway), GatewayAccountSecrets::WEBHOOK_SECRET] as $name) {
+                $gatewaysOf[$name][] = $gateway;
+            }
+        }
+
+        return $gatewaysOf;
     }
 
     private function whyThereAreNone(): ?string
