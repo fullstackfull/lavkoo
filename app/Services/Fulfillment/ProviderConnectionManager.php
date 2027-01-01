@@ -3,9 +3,10 @@
 namespace App\Services\Fulfillment;
 
 use App\Enums\Fulfillment\IntegrationMode;
-use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Models\IntegrationSetting;
 use App\Services\AuditLogger;
+use App\Services\Fulfillment\Contracts\KeepsItsOwnAccounts;
+use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Exceptions\ProviderAccountMissingException;
 use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use LogicException;
 
 /**
  * Loads and stores each provider's connection settings.
@@ -132,6 +134,11 @@ class ProviderConnectionManager
      */
     public function config(ProviderIdentity $provider, ?string $country = null): ProviderConfig
     {
+        $book = $this->bookOf($provider);
+        if ($book !== null) {
+            return $this->outOfTheBook(book: $book, provider: $provider);
+        }
+
         $rows = $this->rowsOf($provider);
         $chosen = $this->accountAmong(rows: $rows, provider: $provider, country: $country);
 
@@ -145,10 +152,33 @@ class ProviderConnectionManager
      */
     public function accounts(ProviderIdentity $provider): array
     {
+        $book = $this->bookOf($provider);
+        if ($book !== null) {
+            return $book->accounts();
+        }
+
         $rows = $this->rowsOf($provider);
         $countries = [self::PLATFORM_WIDE, ...self::countriesIn($rows)];
 
         return array_map(fn (string $country): ProviderConfig => $this->configOfTheRow(provider: $provider, country: $country, row: $rows[$country] ?? null, rows: $rows), $countries);
+    }
+
+    /** The carrier's own book of accounts, for one that may have several in a country; null for one that has a row here. */
+    private function bookOf(ProviderIdentity $provider): ?KeepsItsOwnAccounts
+    {
+        $class = config('fulfillment.providers.' . $provider->code() . '.account_book');
+
+        return is_string($class) ? app($class) : null;
+    }
+
+    /** Such a carrier has no account that serves by default: whoever names none gets one that is shut. */
+    private function outOfTheBook(KeepsItsOwnAccounts $book, ProviderIdentity $provider): ProviderConfig
+    {
+        if (!$this->speaksFor($provider) || $this->account->id === null) {
+            return new ProviderConfig(provider: $provider, enabled: false, baseUrl: '', settings: [], credentials: []);
+        }
+
+        return $book->account($this->account->id) ?? throw ProviderAccountMissingException::of($this->account);
     }
 
     /**
@@ -331,6 +361,10 @@ class ProviderConnectionManager
         array $auditContext = [],
         ?string $country = null,
     ): void {
+        if ($this->bookOf($provider) !== null) {
+            throw new LogicException("The accounts of '{$provider->code()}' are written in its own book and not here.");
+        }
+
         DB::transaction(function () use ($provider, $enabled, $baseUrl, $settings, $secrets, $clearSecrets, $auditContext, $country): void {
             $code = $this->rowsCarryACountry() ? $this->countryWritten($provider, $country) : self::PLATFORM_WIDE;
             $row = $this->lockedRow(provider: $provider, country: $code);
