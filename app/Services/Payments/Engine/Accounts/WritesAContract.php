@@ -49,7 +49,18 @@ final class WritesAContract
             };
         }
 
+        $this->refuseToGuessBetweenCurrencies(written: $given);
+
         return $given;
+    }
+
+    /** An answer without a currency can be taken for one currency only where the contract takes no other. @param array<string, mixed> $written */
+    private function refuseToGuessBetweenCurrencies(array $written): void
+    {
+        $silent = $written['contract_terms']['silent_currencies'] ?? [];
+        if ($silent !== [] && $silent !== array_keys($written['agreed_currencies'] ?? [])) {
+            throw new DomainException('the_currency_is_taken_as_told_only_where_the_contract_has_this_one_alone');
+        }
     }
 
     /** @param ContractTerms|array<string, mixed> $given @return array<string, list<string>> */
@@ -57,7 +68,7 @@ final class WritesAContract
     {
         $terms = $given instanceof ContractTerms ? $given : ContractTerms::of($given);
         array_map($this->country(...), $terms->orderCountries);
-        array_map($this->currency(...), $terms->displayCurrencies);
+        array_map($this->currency(...), [...$terms->displayCurrencies, ...$terms->silentCurrencies]);
         if (array_filter($terms->channels, static fn (string $channel): bool => PaymentChannel::tryFrom($channel) === null) !== []) {
             throw new DomainException('choose_where_it_is_offered');
         }

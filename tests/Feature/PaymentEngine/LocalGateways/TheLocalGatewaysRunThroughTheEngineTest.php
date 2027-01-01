@@ -15,6 +15,8 @@ use App\Services\Payments\Engine\Accounts\StandingOfAccounts;
 use App\Services\Payments\Local\MtnCash\MtnCashConnector;
 use App\Services\Payments\Local\Paymera\PaymeraConnector;
 use App\Services\Payments\Local\Paymob\PaymobConnector;
+use App\Services\Payments\Engine\Accounts\WritesAContract;
+use App\Services\Payments\GatewayAccountSecrets;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -195,11 +197,46 @@ final class TheLocalGatewaysRunThroughTheEngineTest extends PaymentEngineTestCas
 
     public function test_a_paymera_terminal_of_another_currency_is_never_asked(): void
     {
-        $paymera = $this->aPaymeraTerminal(['terminal_currency' => 'USD']);
-        $attempt = $this->started($this->anAttempt(market: 'SY', currency: 'SYP', amount: 1500, gateway: PaymeraConnector::KEY));
+        $paymera = $this->aPaymeraTerminal();
+        $account = PaymentGatewayAccount::query()->sole();
+        app(GatewayAccountSecrets::class)->put(account: $account, secrets: ['terminal_currency' => 'USD']);
+        $account->save();
+        $company = (int) PaymentGatewayAccount::query()->where('external_merchant', 'T-1')->value('legal_entity_id');
+        $decision = $this->decide($this->aContext(market: 'SY', company: $company, currency: 'SYP', amount: '1500'));
 
-        $this->assertSame(PaymentState::FAILED, $attempt->state);
-        $this->assertSame([], $paymera->asked);
+        $this->assertSame([[], [ExclusionReason::TERMINAL_NOT_RECORDED->value]], [$this->offered($decision), array_values($this->reasons($decision))]);
+        $this->assertSame([AccountStanding::TERMINAL_NOT_RECORDED], array_column(app(StandingOfAccounts::class)->of(account: $account), 'standing'), 'the panel says why');
+        $this->expectException(PaymentWayNotOfferedException::class);
+        try {
+            $this->anAttempt(market: 'SY', currency: 'SYP', amount: 1500, gateway: PaymeraConnector::KEY);
+        } finally {
+            $this->assertSame([], $paymera->asked);
+        }
+    }
+
+    public function test_an_answer_without_a_currency_settles_only_where_the_contract_says_that_its_one_currency_is_meant(): void
+    {
+        $paymera = $this->aPaymeraTerminal();
+        $account = PaymentGatewayAccount::query()->sole();
+        $begunBefore = $this->started($this->anAttempt(market: 'SY', currency: 'SYP', amount: 1500, gateway: PaymeraConnector::KEY));
+        $facts = ['confirmed_by' => 'Mail of Paymera', 'confirmed_on' => now()->toDateString()];
+        $write = fn (array $currencies): array => app(WritesAContract::class)->written(given: ['agreed_currencies' => array_fill_keys($currencies, $facts), 'contract_terms' => ['silent_currencies' => ['SYP']]]);
+        try {
+            $write(['SYP', 'USD']);
+            $this->fail('Nobody can tell which of two currencies is meant.');
+        } catch (DomainException $refused) {
+            $this->assertSame('the_currency_is_taken_as_told_only_where_the_contract_has_this_one_alone', $refused->getMessage());
+        }
+        $account->forceFill($write(['SYP']))->save();
+        $begunAfter = $this->started($this->anAttempt(market: 'SY', currency: 'SYP', amount: 2500, gateway: PaymeraConnector::KEY));
+
+        foreach ([$begunBefore, $begunAfter] as $at => $attempt) {
+            $paymera->becomes('PM-' . ($at + 1), ['status' => 'A', 'rrn' => 'R-' . ($at + 1)]);
+            $this->comesBack($attempt);
+        }
+
+        $this->assertLeftToAPerson($begunBefore);
+        $this->assertSettledOnce($begunAfter, (string) $begunAfter->providerReference);
     }
 
     public function test_opening_paymera_does_not_open_mtn_cash(): void

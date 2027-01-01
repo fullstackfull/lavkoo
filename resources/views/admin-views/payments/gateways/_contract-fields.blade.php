@@ -42,6 +42,13 @@
     <x-k.field :label="translate('on_which_day')" for="contract-on"><input class="form-control" type="date" id="contract-on" name="contract[confirmed_on]" max="{{ now()->toDateString() }}" value="{{ $was('confirmed_on', $confirmed['on']) }}"></x-k.field>
 </div>
 
+@if ($gateway->namesNoCurrency)
+    <p class="k-pay-note"><x-k.icon name="alert" :size="17" /><span>{{ translate('this_gateway_never_names_a_currency_so_every_payment_waits_for_two_people') }}</span></p>
+    @foreach (count($contract->currencies) === 1 ? array_keys($contract->currencies) : [] as $code)
+        <label class="k-chipchoice"><input class="visually-hidden" type="checkbox" name="contract[terms][silent_currencies][]" value="{{ $code }}" @checked($ticked('silent_currencies', $code, $terms->silentCurrencies))><span>{{ translate('take_the_currency_of_this_contract_as_the_one_the_gateway_means') }} <bdi class="k-num">{{ $code }}</bdi></span></label>
+    @endforeach
+@endif
+
 <details class="k-account__keys" @if ($terms->orderCountries !== [] || $terms->domains !== [] || $terms->appIds !== [] || $terms->products !== []) open @endif>
     <summary>{{ translate('only_where_the_contract_says_more') }}</summary>
     <p class="k-pay-quiet">{{ translate('what_you_leave_empty_narrows_nothing') }}</p>

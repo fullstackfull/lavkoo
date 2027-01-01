@@ -37,6 +37,9 @@ final class FastPayConnector implements PaymentConnector
 
     private const PAID = 'Success';
 
+    /** Not published: words that leave no doubt in themselves. Money that is told of later settles all the same. */
+    private const OVER = ['declined' => PaymentState::FAILED, 'expired' => PaymentState::EXPIRED];
+
     /** Kept with an attempt whose customer was sent to a page, so that one nobody was sent to can be told from it. */
     private const HAS_A_PAGE = 'fastpay_has_a_page';
 
@@ -138,8 +141,7 @@ final class FastPayConnector implements PaymentConnector
             !$reply->isDone() => self::notKnown($reply->said('validate')),
             $reply->text('merchant_order_id') !== $order => self::notKnown('answer_about_another_payment'),
             default => new ProviderAnswer(
-                // No other word is published, so no other one is understood.
-                state: $reply->text('status') === self::PAID ? PaymentState::COLLECTED : PaymentState::UNKNOWN,
+                state: $reply->text('status') === self::PAID ? PaymentState::COLLECTED : self::OVER[strtolower($reply->text('status'))] ?? PaymentState::UNKNOWN,
                 reference: $reply->text('status') === self::PAID ? $reply->text('gw_transaction_id') ?: null : null,
                 units: $reply->dinars('received_amount'),
                 currency: strtoupper($reply->text('currency')) ?: null,

@@ -40,6 +40,7 @@ enum ExclusionReason: string
     case NO_CONNECTOR = 'no_connector';
     case MISSING_CREDENTIALS = 'missing_credentials';
     case ADDRESS_OF_THE_CONTRACT = 'address_of_the_contract';
+    case TERMINAL_NOT_RECORDED = 'terminal_not_recorded';
     case STOPPED_BY_SAFETY = 'stopped_by_safety';
     case OUTRANKED = 'outranked';
 }

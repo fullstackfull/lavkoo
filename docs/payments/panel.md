@@ -77,6 +77,7 @@ The pages are behind the switch `payment_gateways_panel`, off in every shop. Whi
 18. A country of a provider still needs a second person in every shop; the owner was asked about papers only.
 19. Iraq needs no page of its own. A gateway that is only its provider's page (Wayl) says that the provider chooses the ways inside it.
 20. A payment the gateway itself did not end stays open at the first try; the page then says so beside the same button, and the second try ends it here. Changing the hours the goods are kept needs "approve links", as the limits of a line do.
+21. Money put aside is decided by whoever may end payments in that market (`payments_end_attempts`): one writes, another approves with the password. Whoever is the only one approves their own word, and the audit says `approved_alone`.
 
 ## Lines for lists that are kept by hand
 
@@ -87,6 +88,7 @@ Not made here; each guard is red until its line is added.
 | Table | Scope | By | Why |
 |---|---|---|---|
 | `payment_settings_drafts` | shared | | What one employee is writing; the document is about all shops, and what of it may be published is asked of the employee |
+| `payment_attempt_decisions` | through its attempt | | What was written about money put aside, and who agreed |
 | `payment_country_proposals` | shared | | A country of a provider that waits for a second person; a provider belongs to no shop |
 | `payment_account_checks` | derived | `account_id -> payment_gateway_accounts.storefront_country` | When an account was looked at and what came of it |
 
@@ -113,6 +115,7 @@ The lines for `DECLARED_ADDITIONS`:
 'GET admin/payments/gateways/places | admin.payments.gateways.places',
 'GET admin/payments/gateways/preview | admin.payments.gateways.preview',
 'GET admin/payments/gateways/refunds | admin.payments.gateways.refunds',
+'GET admin/payments/gateways/put-aside | admin.payments.gateways.put-aside',
 'GET admin/payments/gateways/unanswered | admin.payments.gateways.unanswered',
 'GET admin/payments/gateways/{gateway} | admin.payments.gateways.show',
 'GET admin/payments/gateways/{gateway}/contract | admin.payments.gateways.contract.new',
@@ -137,6 +140,9 @@ The lines for `DECLARED_ADDITIONS`:
 'POST admin/payments/gateways/places | admin.payments.gateways.places.save',
 'POST admin/payments/gateways/refunds/{refund}/close | admin.payments.gateways.refunds.close',
 'POST admin/payments/gateways/switch | admin.payments.gateways.switch',
+'POST admin/payments/gateways/put-aside/decisions/{decision}/agree | admin.payments.gateways.put-aside.agree',
+'POST admin/payments/gateways/put-aside/decisions/{decision}/drop | admin.payments.gateways.put-aside.drop',
+'POST admin/payments/gateways/put-aside/{attempt} | admin.payments.gateways.put-aside.write',
 'POST admin/payments/gateways/unanswered/{attempt}/end | admin.payments.gateways.unanswered.end',
 'POST admin/payments/gateways/{gateway}/countries | admin.payments.gateways.countries.propose',
 'POST admin/payments/gateways/{gateway}/countries/close | admin.payments.gateways.countries.close',

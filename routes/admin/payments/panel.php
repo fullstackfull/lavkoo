@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\Payments\GatewayListController;
 use App\Http\Controllers\Admin\Payments\GatewayMoveController;
 use App\Http\Controllers\Admin\Payments\GatewayPlacesController;
 use App\Http\Controllers\Admin\Payments\MerchantAccountController;
+use App\Http\Controllers\Admin\Payments\MoneyPutAsideController;
 use App\Http\Controllers\Admin\Payments\PaymentPreviewController;
 use App\Http\Controllers\Admin\Payments\ProvedCountryController;
 use App\Http\Controllers\Admin\Payments\RefundForAPersonController;
@@ -81,6 +82,13 @@ Route::prefix('admin/payments/gateways')->name('admin.payments.gateways.')
             Route::controller(UnansweredPaymentController::class)->middleware('module:' . May::END_ATTEMPTS)->group(function () {
                 Route::get('unanswered', 'index')->name('unanswered');
                 Route::post('unanswered/{attempt}/end', 'end')->whereUuid('attempt')->middleware('admin_step_up')->name('unanswered.end');
+            });
+
+            Route::controller(MoneyPutAsideController::class)->middleware('module:' . May::END_ATTEMPTS)->group(function () {
+                Route::get('put-aside', 'index')->name('put-aside');
+                Route::post('put-aside/{attempt}', 'write')->whereUuid('attempt')->name('put-aside.write');
+                Route::post('put-aside/decisions/{decision}/agree', 'agree')->whereNumber('decision')->middleware('admin_step_up')->name('put-aside.agree');
+                Route::post('put-aside/decisions/{decision}/drop', 'drop')->whereNumber('decision')->name('put-aside.drop');
             });
 
             Route::controller(RefundForAPersonController::class)->middleware('module:' . May::REFUND)->group(function () {

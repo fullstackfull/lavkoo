@@ -57,6 +57,9 @@ final class PaymentFollowUps
     /** No money came. The order was cancelled, and what the customer was given to pay with could not be ended. */
     public const STILL_OPEN_AT_THE_GATEWAY = 'the_order_was_cancelled_and_its_payment_is_still_open_at_the_gateway';
 
+    /** Two people said that the money is not the money of this payment. It is the reason of a closed case only. */
+    public const NOT_ITS_MONEY = 'two_people_said_it_is_not_the_money_of_this_payment';
+
     /** Reasons that another attempt does not change, or must not be left to a machine. A person decides. */
     private const FINAL = [
         PaidBasketCannotBeOrderedException::PRODUCT_GONE,
@@ -215,6 +218,23 @@ final class PaymentFollowUps
         $this->quietly(function () use ($payment): void {
             $case = $this->caseOf(paymentId: (string) $payment->id);
             $this->close(case: $case?->isOpen() ? $case : null);
+        });
+    }
+
+    /** A person is about to settle it. Whoever closed its case before closed the question, so what comes of the money may open it again. */
+    public function mayBeOpenedByItsMoney(PaymentRequest $payment): void
+    {
+        $this->quietly(fn () => PaymentFollowUp::query()->ofPayments()->where(['payment_id' => (string) $payment->id, 'state' => PaymentFollowUp::CLOSED])
+            ->update(['reason' => self::ANSWER_TO_BE_READ]));
+    }
+
+    /** What comes after that is another matter, so the case can be opened again. */
+    public function closeWhatIsNotItsMoney(PaymentRequest $payment): void
+    {
+        $this->quietly(function () use ($payment): void {
+            $case = $this->caseOf(paymentId: (string) $payment->id);
+            $case?->update(['reason' => self::NOT_ITS_MONEY]);
+            $this->close(case: $case);
         });
     }
 
