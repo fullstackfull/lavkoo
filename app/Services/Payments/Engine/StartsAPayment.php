@@ -88,7 +88,7 @@ final class StartsAPayment
             market: $market,
             company: $order === null ? $this->sellers->in(market: $market) : $this->sellers->of(order: $order),
             currency: strtoupper((string) $payment->currency_code),
-            amount: (string) BigDecimal::of((string) $payment->payment_amount)->stripTrailingZeros(),
+            amount: (string) BigDecimal::of((string) $payment->payment_amount)->strippedOfTrailingZeros(),
             channel: ChannelOfTheRequest::of(request: request()),
             deliverTo: $this->countryOfDelivery(additionalData: $additionalData, order: $order),
         );

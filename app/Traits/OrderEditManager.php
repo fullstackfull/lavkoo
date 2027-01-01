@@ -5,7 +5,9 @@ namespace App\Traits;
 use App\Events\OrderEditDuePaymentEvent;
 use App\Events\OrderEditEvent;
 use App\Exceptions\GatewayNotConfirmedForMarketException;
+use App\Exceptions\PaymentIsStillDecidedException;
 use App\Exceptions\PaymentNamesNoCurrencyException;
+use App\Exceptions\PaymentWayNotOfferedException;
 use App\Exceptions\StorefrontPaymentMethodNotOfferedException;
 use App\Exceptions\StorefrontPaymentNotSupportedException;
 use App\Exceptions\WalletDebitRefusedException;
@@ -1131,12 +1133,12 @@ trait OrderEditManager
         $receiverInfo = new Receiver('receiver_name', 'example.png');
         try {
             $redirectLink = $this->generate_link($payer, $paymentInfo, $receiverInfo);
-        } catch (PaymentNamesNoCurrencyException $refusal) {
+        } catch (PaymentNamesNoCurrencyException|PaymentWayNotOfferedException|PaymentIsStillDecidedException $refusal) {
             return [
                 'status' => false,
                 'message' => $refusal->getMessage(),
                 'redirect_link' => null,
-                'refusal' => PaymentNamesNoCurrencyException::CODE,
+                'refusal' => $refusal::CODE,
             ];
         } catch (InvalidArgumentException|StorefrontPaymentMethodNotOfferedException|StorefrontPaymentNotSupportedException|GatewayNotConfirmedForMarketException $refusal) {
             return ['status' => false, 'message' => $refusal->getMessage(), 'redirect_link' => null];

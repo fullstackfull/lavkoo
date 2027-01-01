@@ -244,7 +244,10 @@ final class ZiinaConnector implements PaymentConnector
         };
     }
 
-    /** Money is `completed` and in agreement with what was asked. Anything that disagrees is looked at by a person, in whatever state it is. */
+    /**
+     * Money is `completed` and in agreement with what was asked. Anything that disagrees is looked at by a person, in whatever state it is: money the
+     * engine can see the difference of is handed to it as money, because only then does it put the payment on the list a person works from.
+     */
     private function judged(ZiinaIntent $intent, AccountInUse $account, Attempt $attempt): ProviderAnswer
     {
         $answer = $intent->answer();
@@ -262,11 +265,20 @@ final class ZiinaConnector implements PaymentConnector
             $answer->units !== $asked->units => 'another_amount',
             $answer->currency !== $asked->currency => 'another_currency',
             !in_array($answer->ourReference, [null, $attempt->id], true) => 'another_attempt',
-            $intent->hasATip() => 'more_was_taken',
+            $intent->hasATip() => ZiinaIntent::MORE_WAS_TAKEN,
             default => null,
         };
+        $isSeenByTheEngine = match ($disagrees) {
+            'another_payment' => $answer->reference !== null,
+            'another_account' => $answer->externalMerchant !== null && !in_array($attempt->route->externalMerchant, [null, $answer->externalMerchant], true),
+            default => true,
+        };
 
-        return $disagrees === null ? $answer : $intent->answer(instead: PaymentState::IN_REVIEW, because: $disagrees);
+        return match (true) {
+            $disagrees === null => $answer,
+            $answer->state->isMoneyTaken() && $isSeenByTheEngine => $intent->moneyThatDisagrees(because: $disagrees),
+            default => $intent->answer(instead: PaymentState::IN_REVIEW, because: $disagrees),
+        };
     }
 
     private function judgedRefund(ZiinaReply $reply, Attempt $attempt, string $id, ?int $units = null): RefundAnswer
