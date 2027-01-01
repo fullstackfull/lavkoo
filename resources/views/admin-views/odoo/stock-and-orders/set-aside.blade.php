@@ -31,7 +31,7 @@
                         @endphp
                         <tr>
                             <td class="k-cell--key">@if ($orderId)<a href="{{ route('admin.orders.details', ['id' => $orderId]) }}"><bdi>{{ $facts['number'] ?? $orderId }}</bdi></a>@else<bdi>{{ $facts['number'] ?? $row->subject }}</bdi>@endif<span class="k-table__under">{{ $scopes[$row->scope_id] ?? '' }}</span></td>
-                            <td>{{ ReasonWords::of($row->reason) }}</td>
+                            <td>{{ ReasonWords::of($row->reason) }}@foreach ($facts['references'] ?? [] as $reference)<span class="k-table__under"><bdi>{{ $reference }}</bdi></span>@endforeach</td>
                             <td class="k-table__num k-num">@isset($facts['here'])<bdi>{{ $facts['here'] }} {{ $facts['currency'] ?? '' }}</bdi>@else — @endisset</td>
                             <td class="k-table__num k-num">@isset($facts['there'])<bdi>{{ $facts['there'] }} {{ $facts['currency_there'] ?? '' }}</bdi>@else — @endisset</td>
                             <td>{{ dateForItsReaders($row->created_at, 'j M Y, H:i') }}</td>

@@ -154,7 +154,7 @@ class TellsTillDays implements TellsOdoo
 
         return array_map(
             static fn (array $command): array => [0, 0, ['name' => trim("{$order->id} " . ($command[2]['name'] ?? ''))] + $command[2]],
-            $this->lines->of(scope: $scope, order: $order, amounts: $amounts, areTiedToTheSale: true),
+            [...$this->lines->of(scope: $scope, order: $order, amounts: $amounts, areTiedToTheSale: true), ...$this->lines->discountsOfTheSale(scope: $scope, order: $order)],
         );
     }
 }

@@ -582,3 +582,9 @@ body.v2-active .k-costs .k-ruled :is(.k-input, .k-select).is-wrong { box-shadow:
 @media (max-width: 1099px) { .k-questions > article, .k-questions > article:nth-child(even) { grid-template-columns: minmax(0, 1fr); .k-file { order: 0; max-width: 340px; } } }
 @media (max-width: 767px) { .k-questions { > article { padding-block: 26px; } .k-file p:nth-child(n + 5) { display: none; } h2 { font-size: 23px; } } .k-questions__asks { display: grid; grid-template-columns: 1fr 1fr; .k-cost-day { min-width: 0; } > label:nth-of-type(odd):last-of-type { grid-column: 1 / -1; } .k-pick { width: 100%; min-width: 0; } .k-btn { grid-column: 1 / -1; justify-content: center; } } }
 @media (prefers-reduced-motion: reduce) { .k-file { transition: none; } }
+
+// goods that suppliers send: one short line of fields, and a bill line of nine fields on two rows
+.k-costs .k-cost-ask.is-line { padding: 14px 18px; .k-cost-ask__whose { font-weight: 600; } > :is(.k-select, .k-input) { flex: 1 1 180px; width: auto; max-width: 340px; } }
+.k-costs .k-beside__decide.is-line { display: flex; flex-wrap: wrap; > :is(.k-select, .k-input) { flex: 1 1 150px; width: auto; min-width: 0; } }
+@media (min-width: 768px) { .k-costs .k-ruled--bill :is(thead, tbody) tr:not(.is-spare) { grid-template-columns: repeat(10, minmax(0, 1fr)); row-gap: 6px; > * { grid-column: span 2; } > :nth-child(2) { grid-column: span 4; } } }
+.k-costs .is-requests > div { flex-wrap: wrap; > * { min-width: 0; } a { color: inherit; text-decoration: underline; text-underline-offset: 3px; } }

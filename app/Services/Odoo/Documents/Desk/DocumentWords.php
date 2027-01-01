@@ -45,6 +45,7 @@ class DocumentWords
             'currency_not_frozen' => translate('odoo_waits_currency_not_frozen'),
             'customer_not_tied' => translate('odoo_waits_customer_not_tied'),
             'product_not_tied' => translate('odoo_waits_product_not_tied'),
+            'sale_line_not_tied' => translate('odoo_waits_sale_line_not_tied'),
             'shipping_product_not_set' => translate('odoo_waits_shipping_product_not_set'),
             'tax_not_decided' => translate('odoo_waits_tax_not_decided'),
             'tax_is_not_what_was_charged' => translate('odoo_waits_tax_is_not_what_was_charged'),

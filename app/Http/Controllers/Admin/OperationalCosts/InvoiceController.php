@@ -14,6 +14,7 @@ use App\Models\OperationalCostInvoice;
 use App\Models\OperationalCostReconciliation;
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Support\SafeToast;
+use App\Services\DirectSupply\Support\SupplyRefusal;
 use App\Services\OperationalCosts\ContractService;
 use App\Services\OperationalCosts\Exceptions\InvalidContractChange;
 use App\Services\OperationalCosts\Invoices\InvoiceBesideOurs;
@@ -159,7 +160,7 @@ class InvoiceController extends Controller
 
         try {
             $lines = $this->invoices->approve($record, auth('admin')->id());
-        } catch (InvalidContractChange $exception) {
+        } catch (InvalidContractChange|SupplyRefusal $exception) {
             SafeToast::error('', RefusalInWords::of($exception));
 
             return back();
@@ -180,7 +181,7 @@ class InvoiceController extends Controller
 
         try {
             $this->invoices->void($this->find($invoice), auth('admin')->id(), $reason);
-        } catch (InvalidContractChange $exception) {
+        } catch (InvalidContractChange|SupplyRefusal $exception) {
             SafeToast::error('', RefusalInWords::of($exception));
 
             return back();

@@ -2,6 +2,7 @@
 
 namespace App\Providers\Odoo;
 
+use App\Services\Odoo\Contracts\AsksAgain;
 use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Contracts\PolicyBook;
@@ -33,6 +34,7 @@ class EngineServiceProvider extends ServiceProvider
         NamesReferences::class => References::class,
         WeighsChanges::class => ChangesOfBoth::class,
         ShopOutbox::class => Outbox::class,
+        AsksAgain::class => Outbox::class,
         ReadsOdoo::class => Reader::class,
         WritesToOdoo::class => Writer::class,
     ];

@@ -201,11 +201,6 @@ class ExpensePagesTest extends ExpensesTestCase
         $this->assertNotNull($books);
     }
 
-    private function as(int $admin): static
-    {
-        return $this->actingAs($this->admin($admin), 'admin');
-    }
-
     /** @param array<string, mixed> $other @return array<string, mixed> */
     private function form(array $other = []): array
     {

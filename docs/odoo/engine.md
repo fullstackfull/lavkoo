@@ -1,6 +1,6 @@
 # The engine
 
-Part ENGINE of [PROGRAM.md](PROGRAM.md). Code `app/Services/Odoo/Engine`, tests `tests/Feature/Odoo/Engine`, tables `database/migrations/2027_07_01_100000_create_the_odoo_engine.php`.
+Part ENGINE of [PROGRAM.md](PROGRAM.md). Code `app/Services/Odoo/Engine`, tests `tests/Feature/Odoo/Engine`, tables `database/migrations/2027_07_01_100000_create_the_odoo_engine.php` and the two after it.
 
 ## Where it stands
 
@@ -41,11 +41,20 @@ Ask for the contracts in the constructor; the provider of the engine binds them.
 | write at all | `DeclaresOdooWrites`: name, domain, model, method of every write. What is not declared is refused | `odoo.writes` |
 | take in what changed | `HearsOdoo` | `odoo.hears` |
 | propose which record of ours is which of theirs | `ProposesTies`, giving `Data\TieProposal` | `odoo.ties` |
+| run a command by the clock | `RunsByTheClock` | `odoo.clock` |
+| stand in the sidebar of the panel | `StandsInTheSidebar`, giving `Data\SidebarLine` | `odoo.sidebar` |
 
 Added to the contracts here: `DeclaresOdooWrites`, `NamesReferences` (the one maker of references), `WeighsChanges` (echo, change or conflict, by the values last agreed), `StatesAnAmount` (what the person who approves is shown), `Data\OdooOperation`, `Data\WeighedChanges`.
 
 - `OdooOperation(hasOwnSwitch: true)` stays closed when its domain is opened: posting an invoice, recording a payment, everything that cannot be taken back.
 - `wouldBeFoundBy()` and `is()` decide whether a lost answer is ever found. For `write` and for a business method they describe the record as it stands **after** it: `[['id', '=', 5]]` and `state === 'sale'`.
+- A step is known by `name()` and `of()`. **A change needs a version** in `of()`, made of what it says and of the event it says it for. The same step again with the same values answers as before and sends nothing. With other values it is refused, `same_version_other_values`, and waits for a person. A create is the exception: a record is made once, whatever it would be made of later, and what changed since is a change of its own.
+- `is()` may look only at fields that `mayFill()` or `alsoCompares()` names; no other field is read back. Whether it does cannot be seen when a write is declared, so it is told when it matters: a record that is the right one by a field nobody named ends as `proof_not_named`, and not as `found_something_else`.
+- A model that the release has not (`product.packaging` is gone in 19, `product.uom` is not in 17) is left out by the preview and by the reading, and the others go on. The preview names it under `not_there`, and the page says so.
+- Hearers do not touch each other. Each domain and model has its own place in the list, its own outcome for every record and its own retry, so the bills of the expenses and the invoices of the documents both read `account.move`, and one that fails takes nothing from the other. Two of the same domain **and** model are refused by name (`Hearers`), for the second would find the reading done.
+- **Something has yet to be decided** (an account, a tax, a group): the teller throws `Data\WaitsForAChoice(choice: 'invoicing.journal', reason: '…')`. The event is held, costs no attempt and does not count as told. The part that keeps the choice calls `AsksAgain::choiceWasMade('invoicing.journal', $scope)` when it is saved, and the event is told at the next run; without that it is asked for once a day. Later events of the same order wait behind it in its own domain and in no other, and what a second teller has to say of the same event goes on.
+- A write whose `is()` looks at something it does not fill (a state, a total that Odoo works out) also implements `ComparesMore`. Those fields are read back and are still refused in `values()`.
+- The clock: `callAfterResolving(Schedule::class, …)` in a provider hides every other task from the monitoring page, which takes a schedule that holds anything for the whole of it. Use the tag.
 - `OdooStoppedHere` is thrown by reading when it may not or could not. A teller and a hearer let it pass: the work is held and goes on by itself.
 - `asked_by` is kept with an event. `facts['needs_right'] = '<permission>'` has the employee's right asked again when it is told; for an act in Odoo, not for a sale that happened.
 - A result `conflict`, `needs_tying` or `refused` waits for a person until the record changes in Odoo or the person decides.
@@ -86,6 +95,7 @@ The guards are red and were not touched.
 - `ACompanyIsWrittenFromItsCountryTest`: SOURCES `OdooScopeRow` (`$this->legal_entity_id`), `TellingRun` (`$event->legal_entity_id`), `Outbox` (`$event->legalEntityId`); `ScopeSettings` and `ConnectionController` (the company a person chose for the stream); READS_ONLY `OdooEvent`, `OdooScope`, `ShopEvent`, `ScopeBook`, `Centre`.
 - `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest` and `tests/Fixtures/storefront-key-stored-readings.php`: `OdooScopeRow::asScope`, `Outbox::keep`, `TellingRun::asShopEvent`, one reading each; `ConnectionController::addStream`, `Centre::nameOf`, `ScopeSettings::add`, two each; `engine/centre.blade.php` four and `engine/connection.blade.php` three. All taken for the shop.
 - `PersonalColumns`: every `odoo_*.reason` holds a code of ours or an employee's words, `odoo_databases.identity` a digest, `odoo_trail.before/after` settings without secrets.
-- `EveryMoneyMovementHasADecisionTest`: `odoo_approvals.amount` moves nothing; it is what the person who approves was shown.
 - `EveryCredentialWriteOfThePanelAsksAgainTest`, OF_THE_PLATFORM: `POST admin/accounting/odoo/shops/connections` and `POST admin/accounting/odoo/shops/connections/{account}`, both with `api_key`; the size 32 becomes 34. Both ask for the password and for a second person already.
-- `EveryColumnAddedToOurOwnTablesRollsBackTest`, REACHES_OUR_OWN_TABLES, last line: `'2027_07_01_100100_hear_a_hint_of_odoo_and_keep_what_a_preview_found.php',`. Tried with the line in place: this test and `EveryColumnAddedToTheInstallationsTablesRollsBackTest` are both green, so the migration goes back and comes again. The line was taken out again.
+- `EveryColumnAddedToOurOwnTablesRollsBackTest`, REACHES_OUR_OWN_TABLES, last lines: `'2027_07_01_100100_hear_a_hint_of_odoo_and_keep_what_a_preview_found.php',` and `'2027_07_01_100200_say_which_choice_an_event_for_odoo_waits_for.php',`. Tried with both in place: this test and `EveryColumnAddedToTheInstallationsTablesRollsBackTest` are both green, so the migrations go back and come again. The lines were taken out again.
+- `tests/Support/StaffJobInventory.php`, SCHEDULE_ENTRIES: 67 becomes 71, `odoo:tell`, `odoo:hear` and, of the trade, `odoo:trade-sweep` and `odoo:trade-prices`. No employee starts any of them. The scan reads the text of `ScheduleDefinition` alone, so it does not see what a part adds by the tag.
+- `tests/Feature/StaffScope/StaffSliceSixScreensTest.php`, the controllers of the integrations: 22 becomes the number the test names: the five of the centre, `OdooTradeController`, `ShelfController`, `SaleSettingsController`, `SetAsideController` and what joins after them.

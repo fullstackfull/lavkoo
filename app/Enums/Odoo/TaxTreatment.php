@@ -11,6 +11,7 @@ enum TaxTreatment: string
     case OutsideScope = 'outside_scope';
     case NotRegistered = 'not_registered';
     case CollectedByPlatform = 'collected_by_platform';
+    case OwedBySeller = 'owed_by_seller';
     case ReverseCharge = 'reverse_charge';
     case NotDecided = 'not_decided';
 

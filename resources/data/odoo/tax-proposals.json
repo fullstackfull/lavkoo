@@ -1,6 +1,6 @@
 {
- "looked_on": "2026-12-31",
- "note": "Found by searching. No official page could be opened from the place this was made, so nothing here was read at its source. Every rule is being checked, is switched off, and decides nothing.",
+ "looked_on": "2027-01-01",
+ "note": "Found by searching. No official page could be opened from the place this was made: what a rule quotes is what a search returned of the page. Every rule is being checked, is switched off, and decides nothing.",
  "leads": [
   {
    "country": "SA",
@@ -2124,6 +2124,193 @@
    "article": "art. 230",
    "reading": "seen_in_a_search",
    "doubt": null
+  },
+  {
+   "country": "SA",
+   "topic": "marketplace_deemed_supplier",
+   "rule": "In the words of the search, not surely of the page: considered to have purchased the services from the non-registered Resident Suppliers on its own account and to have resupplied them in its own name to the Customer",
+   "begins": null,
+   "ends": null,
+   "url": "https://zatca.gov.sa/en/HelpCenter/guidelines/Documents/Amendments-to-the-Implementing-Regulation-of-%28VAT%29.PDF",
+   "article": "Impl. Regs art. 47(3), as amended",
+   "reading": "seen_in_a_search",
+   "doubt": "The words say \"services\"; the Arabic guideline says the amended rule covers goods from unregistered resident suppliers too. Page attribution not stated by the search (this guideline or the e-commerce one)."
+  },
+  {
+   "country": "SA",
+   "topic": "marketplace_deemed_supplier",
+   "rule": "In the words of the search, not surely of the page: وجدير بالذكر أن الأحكام المعدلة المتعلقة بتطبيق أحكام الفقرة الثالثة من المادة السابعة والأربعين من اللائحة ستدخل حيز النفاذ بدءًا من الأول من يناير 2026",
+   "begins": "2026-01-01",
+   "ends": null,
+   "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/VAT_PAYMENT_FOR_SPECIAL_PEOPLE.pdf",
+   "article": "اللائحة م. 47(3)",
+   "reading": "seen_in_a_search",
+   "doubt": "Page matched by subject. Gazette text of the amendment not seen."
+  },
+  {
+   "country": "SA",
+   "topic": "marketplace_deemed_supplier",
+   "rule": "The electronic platform or marketplace shall be responsible for collecting and remitting VAT on the Taxable Supplies carried out in the Kingdom through them, unless all of the following apply",
+   "begins": null,
+   "ends": null,
+   "url": "https://zatca.gov.sa/en/HelpCenter/guidelines/Documents/Guideline-on-Electronic-Commerce-under-VAT-Provisions.pdf",
+   "article": "section 4.1.3 of the guideline; Impl. Regs art. 47(3)",
+   "reading": "seen_in_a_search",
+   "doubt": "Conditions as the search listed them: the unregistered resident supplier is explicitly stated as the one supplying, in the contracts, the tax invoice and the receipt; \"an independent and direct contractual relationship\" between supplier and customer, the supplier setting all terms. The Arabic guideline adds, per the search's summary, that the supplier must watch the mandatory registration threshold and apply when it is passed. The list may be incomplete."
+  },
+  {
+   "country": "SA",
+   "topic": "marketplace_deemed_supplier",
+   "rule": "In the words of the search, not surely of the page: ووفق تلك المعايير والأحكام فلن يُعتبر السوق الإلكتروني أنه يتصرف بصفة المورد المفترض في حال استيفاء كل الشروط التالية مجتمعة",
+   "begins": null,
+   "ends": null,
+   "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/VAT_PAYMENT_FOR_SPECIAL_PEOPLE.pdf",
+   "article": "اللائحة م. 47(3)",
+   "reading": "seen_in_a_search",
+   "doubt": "The list which follows these words was not returned."
+  },
+  {
+   "country": "SA",
+   "topic": "marketplace_deemed_supplier",
+   "rule": "The operator of the interface or portal is presumed to purchase the services from the Nonresident Supplier; the presumption does not apply in cases where both of the following conditions apply",
+   "begins": null,
+   "ends": null,
+   "url": "https://zatca.gov.sa/en/RulesRegulations/Taxes/Documents/Implmenting%20Regulations%20of%20the%20VAT%20Law_EN.pdf",
+   "article": "art. 47",
+   "reading": "seen_in_a_search",
+   "doubt": "Services from non-residents. The two conditions, per the search: the supplier is named in the sale process, contracts and invoice or receipt; the operator neither charges for delivery nor sets the general terms. Whether this copy holds the 2026 text is not known."
+  },
+  {
+   "country": "AE",
+   "topic": "marketplace_deemed_supplier",
+   "rule": "The Supply of Goods and Services through an agent acting in the name of and on behalf of a principal is considered to be a supply by the principal and for his benefit. The Supply of Goods and Services through an agent acting in his name is considered to be a direct supply by the agent and for his benefit.",
+   "begins": null,
+   "ends": null,
+   "url": "https://mof.gov.ae/wp-content/uploads/2025/12/Federal-Decree-Law-No.-8-of-2017-and-amendments-en-3.12.25.pdf",
+   "article": "Decree-Law 8/2017 art. 9",
+   "reading": "seen_in_a_search",
+   "doubt": "Wording may be from the uaelegislation.gov.ae copy of the same law."
+  },
+  {
+   "country": "AE",
+   "topic": "marketplace_deemed_supplier",
+   "rule": "If the electronic market acts as principal, the online market is treated as a supplier of goods or services and is responsible to account for VAT",
+   "begins": null,
+   "ends": null,
+   "url": "https://www.tax.gov.ae/en/press-releases/workshop-for-tax-agents-e-commerce",
+   "article": "not seen",
+   "reading": "seen_in_a_search",
+   "doubt": "Same page, for an agent: \"tax treatment is fully dependent on whether the online market is acting as a disclosed or undisclosed agent\". A press release, not a ruling. VATP033 was not returned."
+  },
+  {
+   "country": "OM",
+   "topic": "marketplace_deemed_supplier",
+   "rule": "The electronic website, electronic marketplace, forum or similar application is acting as an agent or intermediary to facilitate the sale of goods or services from a supplier to a customer",
+   "begins": null,
+   "ends": null,
+   "url": "https://tms.taxoman.gov.om/portal/documents/20126/1414820/VAT+Taxpayer+Guide+(Electronic+Commerce).pdf/70d52b04-4177-2fe8-2d1c-836d6d831466?t=1733169614944",
+   "article": "not seen",
+   "reading": "seen_in_a_search",
+   "doubt": "No deemed supplier rule was shown. The search also says \"in the agency case the agent is treated as the supplier and the principal as the customer\", without page words or saying which kind of agency."
+  },
+  {
+   "country": "SA",
+   "topic": "marketplace_deemed_supplier",
+   "rule": "In the words of the search, not surely of the page: إذا لم يكن السوق الإلكتروني هو الذي يضع الشروط والأحكام المتعلقة بتوريد الخدمات الموردة من خلاله ولا يقوم بتحديد مقابل توريد تلك الخدمات",
+   "begins": null,
+   "ends": null,
+   "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/VAT_PAYMENT_FOR_SPECIAL_PEOPLE.pdf",
+   "article": "اللائحة م. 47(3)",
+   "reading": "seen_in_a_search",
+   "doubt": "Third condition: a limited role. Per the search, the marketplace also does not collect the price, handle complaints, or give offers or compensation on the supply; all conditions must be met together. A marketplace which collects the payment would then not be released. Page matched by subject (the Arabic e-commerce and digital economy guidelines were also returned); letters broken in the returned text were repaired."
+  },
+  {
+   "country": "EG",
+   "topic": "marketplace_deemed_supplier",
+   "rule": "In the words of the search, not surely of the page: The EDP is deemed for VAT purposes to have rendered the service to the non-registered taxpayer (B2C) itself. The EDP, therefore, has to collect and account for VAT.",
+   "begins": null,
+   "ends": null,
+   "url": "https://www.eta.gov.eg/sites/default/files/2023-03/digital-service-guide-english.pdf",
+   "article": "not seen",
+   "reading": "seen_in_a_search",
+   "doubt": "Services only, from 2023 guidance. Released by a written agreement making the service provider responsible, per the executive regulations as the search describes them. Goods not shown."
+  },
+  {
+   "country": "SY",
+   "topic": "excise",
+   "rule": "In the words of the search, not surely of the page: صدر المرسوم التشريعي رقم 11 لعام 2015 الذي خفض رسم الانفاق الاستهلاكي الى ٥٪",
+   "begins": null,
+   "ends": null,
+   "url": "https://syriantax.gov.sy/?category_id=133&id=391&lang=ar&page=show_det",
+   "article": "not seen",
+   "reading": "seen_in_a_search",
+   "doubt": "Said of gold jewellery. Which page of the authority holds it was not stated. Other rates by decree, per the search: travel tickets 3.5%, night clubs 20%, tourist car hire 10%, mobile calls 3%. Old figures. So the tax found is a fee on named goods and services; no official general sales tax in force was returned."
+  },
+  {
+   "country": "SY",
+   "topic": "vat_exists",
+   "rule": "العمل بالمرسوم سيستمر حتى نهاية العام الحالي فقط، على أن تطبق بعد ذلك ضريبة المبيعات",
+   "begins": null,
+   "ends": null,
+   "url": "https://sana.sy/economy/syrian-economy/2481862/",
+   "article": "not seen",
+   "reading": "seen_in_a_search",
+   "doubt": "State news agency quoting the Finance Minister. The year meant by \"this year\" depends on the article's date, not confirmed (perhaps October 2026). No issued law or first day was found. This may change on or about today."
+  },
+  {
+   "country": "SY",
+   "topic": "vat_exists",
+   "rule": "In the words of the search, not surely of the page: تم إلغاء رسم الإنفاق الاستهلاكي المعمول به منذ أكثر من 35 عاماً واستبداله بضريبة المبيعات",
+   "begins": null,
+   "ends": null,
+   "url": "https://sana.sy/economy/2291888/",
+   "article": "not seen",
+   "reading": "seen_in_a_search",
+   "doubt": "Describes the draft, although worded as done. Essential food and medicine wholly exempt and exports at zero, per the search. State news agency."
+  },
+  {
+   "country": "EG",
+   "topic": "standard_rate",
+   "rule": "In the words of the search, not surely of the page: الخدمة المستوردة تخضع للضريبة بالسعر العام 14%",
+   "begins": null,
+   "ends": null,
+   "url": "https://www.eta.gov.eg/sites/default/files/2024-04/eta-vat-reverse.assignment.pdf",
+   "article": "not seen",
+   "reading": "seen_in_a_search",
+   "doubt": "Law 67/2016, amended by Law 3/2022. The general rate is 14%; imported services are self-accounted. Whether it still stands in 2027 was not shown."
+  },
+  {
+   "country": "EG",
+   "topic": "exempt",
+   "rule": "pharmaceutical drugs, and pharmaceutical inputs used in the manufacturing of drugs based on a decision by the Egyptian Drug Authority",
+   "begins": null,
+   "ends": null,
+   "url": "https://www.eta.gov.eg/sites/default/files/2024-02/Law-english-no.67-2016.pdf.pdf",
+   "article": "not seen",
+   "reading": "seen_in_a_search",
+   "doubt": "Listed among exempt goods, per the search; the text came back in fragments and later amendments were not checked."
+  },
+  {
+   "country": "EG",
+   "topic": "reduced_rate",
+   "rule": "In the words of the search, not surely of the page: وافق مجلس النواب على تعديلات تُخضع الأجهزة الطبية والأجهزة المستخدمة في الأغراض الطبية لضريبة القيمة المضافة بفئة 5% بدلاً من السعر العام",
+   "begins": null,
+   "ends": null,
+   "url": "https://eta.gov.eg/ar/news/tdylat-qanwn-aldrybt-ly-alqymt-almdaft-tdm-alsnat-walqta-alshy-wtzz-kfat-almnzwmt-aldrybyt",
+   "article": "not seen",
+   "reading": "seen_in_a_search",
+   "doubt": "Approved by the House; issue and first day not seen."
+  },
+  {
+   "country": "IQ",
+   "topic": "standard_rate",
+   "rule": "قيمة البضاعة المستوردة بالعملة الاجنبية × سعر الصرف × 15 % = ضريبة المبيعات",
+   "begins": null,
+   "ends": null,
+   "url": "https://tax.mof.gov.iq/%D8%B6%D8%B1%D9%8A%D8%A8%D8%A9-%D8%A7%D9%84%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA/",
+   "article": "not seen",
+   "reading": "seen_in_a_search",
+   "doubt": "Extra row: the file has only a customs rule for IQ. Applies to listed imports (alcohol and tobacco 300%, cars 15%) under Instructions 5/2015; 10% on first-class hotels and restaurants (Resolution 36/1997). Present validity not confirmed."
   }
  ],
  "rules": [
@@ -2145,11 +2332,13 @@
    "correction_days": null,
    "begins_on": "2018-01-01",
    "ends_on": "2020-06-30",
-   "reason": "Last day inferred from the start of the 15% rate.",
-   "source_title": "not seen",
-   "source_url": "https://zatca.gov.sa/en/HelpCenter/guidelines/Documents/VAT_Professional_Services_Guideline_English.pdf",
-   "source_article": "not seen",
-   "source_reading": "seen_in_a_search"
+   "reason": "Last day inferred from the start of the 15% rate. The quoted words carry the change from 5% to 15%. The first day (January 2018) and the day 1 July 2020 appear only in the search's summary; the last day 2020-06-30 is inferred. Contracts concluded before 11 May 2020 could keep 5% in defined cases after that day.",
+   "source_title": "\"الزكاة والدخل\": ضريبة القيمة المضافة بنسبة 15% تدخل حيّز التنفيذ",
+   "source_url": "https://zatca.gov.sa/en/MediaCenter/News/Pages/News-342.aspx",
+   "source_article": "VAT Law art. 2, Royal Order A/638",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: وذلك بعد الإعلان عن الأمر الملكي رقم أ/638 بتعديل المادة (الثانية) من نظام ضريبة القيمة المضافة، والمتضمن رفع نسبة الضريبة من 5% إلى 15% في الحادي عشر من شهر مايو الماضي"
   },
   {
    "country": "SA",
@@ -2169,11 +2358,13 @@
    "correction_days": null,
    "begins_on": "2020-07-01",
    "ends_on": null,
-   "reason": "Older guidelines still show 5% in examples.",
-   "source_title": "Impl. Regs art. 79 (transitional)",
-   "source_url": "https://zatca.gov.sa/en/MediaCenter/News/Pages/News_320.aspx",
-   "source_article": "Impl. Regs art. 79 (transitional)",
-   "source_reading": "seen_in_a_search"
+   "reason": "Older guidelines still show 5% in examples. The day \"1 July 2020\" is in the search's summary of this page, not in the quoted sentence. The search did not name the page beside the quote; the page was matched by title and subject.",
+   "source_title": "\"الزكاة والدخل\": ضريبة القيمة المضافة بنسبة 15% تدخل حيّز التنفيذ",
+   "source_url": "https://zatca.gov.sa/en/MediaCenter/News/Pages/News-342.aspx",
+   "source_article": "VAT Law art. 2, Royal Order A/638; Impl. Regs art. 79(10) (transitional)",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: وذلك بعد الإعلان عن الأمر الملكي رقم أ/638 بتعديل المادة (الثانية) من نظام ضريبة القيمة المضافة، والمتضمن رفع نسبة الضريبة من 5% إلى 15% في الحادي عشر من شهر مايو الماضي"
   },
   {
    "country": "SA",
@@ -2197,11 +2388,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Treatment of sales to other GCC states not seen.",
-   "source_title": "not seen",
+   "reason": "Treatment of sales to other GCC states not seen. Zero rate is conditional: \"If the supplier is not confident that the customer will export the goods, or does not possess sufficient evidence to prove export, VAT at 15% shall be imposed (as a Domestic Supply).\" The condition is outside the GCC territory, not merely outside the country.",
+   "source_title": "Guideline on Imports and Exports under VAT Provisions, Second Edition (tool title: \"1Second Edition\")",
    "source_url": "https://zatca.gov.sa/en/HelpCenter/guidelines/Documents/Guideline-on-Imports-and-Exports-under-VAT-Provision.pdf",
-   "source_article": "not seen",
-   "source_reading": "seen_in_a_search"
+   "source_article": "not shown (Impl. Regs art. 32 was searched for, its text was not returned)",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: Completion of the export declaration by the exporter as required and specified under the Unified Customs Law; and Transport of the goods outside the GCC Territory."
   },
   {
    "country": "SA",
@@ -2225,11 +2418,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Needs the SFDA list per product. Cosmetics are at 15% per an example in the retail guideline.",
-   "source_title": "art. 35",
-   "source_url": "https://zatca.gov.sa/en/RulesRegulations/Taxes/Documents/Implmenting%20Regulations%20of%20the%20VAT%20Law_EN.pdf",
-   "source_article": "art. 35",
-   "source_reading": "seen_in_a_search"
+   "reason": "Needs the SFDA list per product. Cosmetics are at 15% per an example in the retail guideline. Two healthcare guidelines were returned (this one and Healthcare.pdf of January 2023); the search did not say which one the words are from. Zero rate itself: \"The zero-rate applies to supplies of Qualifying Medicines or Qualifying Medical Goods irrespective of how they are used.\" Product list not seen.",
+   "source_title": "Guideline For the Healthcare Sector under VAT Provisions, Second Edition",
+   "source_url": "https://zatca.gov.sa/en/HelpCenter/guidelines/Documents/Guideline-For-the-Healthcare-Sector-under-VAT-Provisions.pdf",
+   "source_article": "Impl. Regs art. 35",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: Qualified medicines are defined according to the classifications issued by the Ministry of Health in cooperation with the Saudi Food and Drug Authority. This list is updated by the Saudi Food and Drug Authority on a regular basis."
   },
   {
    "country": "SA",
@@ -2249,11 +2444,13 @@
    "correction_days": null,
    "begins_on": "2020-07-01",
    "ends_on": null,
-   "reason": null,
-   "source_title": "not seen",
+   "reason": "First day not in the words. Base: \"the customs value determined in accordance with the Common Customs Law, plus Excise Tax, customs duties and any other charges, excluding VAT\". Qualified medicines are an exception. Imports from other GCC states are taxed the same way.",
+   "source_title": "Guideline on Imports and Exports under VAT Provisions, Second Edition (tool title: \"1Second Edition\")",
    "source_url": "https://zatca.gov.sa/en/HelpCenter/guidelines/Documents/Guideline-on-Imports-and-Exports-under-VAT-Provision.pdf",
-   "source_article": "not seen",
-   "source_reading": "seen_in_a_search"
+   "source_article": "not shown",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: VAT at the rate of 15% shall be imposed on all imports of goods into the Kingdom, regardless of the classification of the goods or the customs duty rate applicable thereto."
   },
   {
    "country": "SA",
@@ -2281,11 +2478,13 @@
    "correction_days": null,
    "begins_on": "2020-07-01",
    "ends_on": null,
-   "reason": "Not applied to exempt services.",
-   "source_title": "not seen",
+   "reason": "Not applied to exempt services. Attribution to the circular is by subject. 15% comes from a worked example the search attributes to the contracting guideline (\"SAR 800,000 × %15\"). First day not stated. Does not apply where the recipient is not VAT-registered.",
+   "source_title": "January 2023 The Reverse Charge Mechanism Application, General VAT (circular)",
    "source_url": "https://zatca.gov.sa/en/MediaCenter/Publications/Documents/VAT%20Circular%20-%20RCM-EN.pdf",
-   "source_article": "not seen",
-   "source_reading": "seen_in_a_search"
+   "source_article": "not shown",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: The Reverse Charge Mechanism applies in cases where a Taxable Person receives, from a non-resident supplier, a supply of services which are supplied in the KSA under applicable VAT place of supply rules."
   },
   {
    "country": "SA",
@@ -2305,11 +2504,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Treaties may reduce it. Classification of advertising and platform fees unclear.",
-   "source_title": "not seen",
+   "reason": "Treaties may reduce it. Classification of advertising and platform fees unclear. The sentence is the search's, not the page's; the search warned the table did not extract cleanly. Technical and consulting services are 5%, management fees 20%, so the 15% is right only for what falls under \"other\".",
+   "source_title": "General Guideline for Withholding Tax In accordance with the provisions of the Income Tax Law and its Implementing Regulations",
    "source_url": "https://zatca.gov.sa/en/HelpCenter/guidelines/Documents/General-Guideline-for-Withholding-Tax-In-accordance-with-the-provisions-of-the-Income-Tax-Law-and-its-Implementing-Regulations.pdf",
-   "source_article": "not seen",
-   "source_reading": "seen_in_a_search"
+   "source_article": "Income Tax Law art. 68; Impl. Regs art. 63",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: ZATCA's published table lists royalties at 15%, \"any other services\" from Saudi sources at 15%, and technical and consulting services at 5%."
   },
   {
    "country": "AE",
@@ -2329,11 +2530,13 @@
    "correction_days": null,
    "begins_on": "2018-01-01",
    "ends_on": null,
-   "reason": null,
-   "source_title": "5%; no former rate found.",
-   "source_url": "https://mof.gov.ae/en/public-finance/tax/vat/",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "reason": "Attributed by the search to the Ministry of Finance; the page was matched by title. The law text also says it \"shall come into effect as of January 1, 2018\".",
+   "source_title": "Value Added Tax (VAT)",
+   "source_url": "https://mof.gov.ae/en/public-finance/tax/value-added-tax-vat/",
+   "source_article": "not seen",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "VAT was introduced across the UAE on 1st January 2018 at a standard rate of 5%"
   },
   {
    "country": "AE",
@@ -2357,11 +2560,13 @@
    "correction_days": null,
    "begins_on": "2018-01-01",
    "ends_on": null,
-   "reason": "Regulation article number and any 2026 evidence change not checked. Start date assumed from the start of VAT.",
-   "source_title": "Decree-Law art. 45",
-   "source_url": "https://mof.gov.ae/wp-content/uploads/2026/10/Cabinet-Decision-No.-52-of-2017-of-the-Executive-Regulation-of-Federal-Decree-Law-No-8-of-2017-and-its-amendments_En.pdf",
-   "source_article": "Decree-Law art. 45",
-   "source_reading": "seen_in_a_search"
+   "reason": "Regulation article number and any 2026 evidence change not checked. Start date assumed from the start of VAT. Export within 90 days with kept evidence, else \"Tax shall be charged on the supply at the rate that would have been due\". First day is that of the law. Executive Regulation (consolidated 2026): https://mof.gov.ae/wp-content/uploads/2026/10/Cabinet-Decision-No.-52-of-2017-of-the-Executive-Regulation-of-Federal-Decree-Law-No-8-of-2017-and-its-amendments_En.pdf",
+   "source_title": "Value Added Tax Federal Decree-Law No. 8 of 2017 and amendments (unofficial translation)",
+   "source_url": "https://mof.gov.ae/wp-content/uploads/2025/12/Federal-Decree-Law-No.-8-of-2017-and-amendments-en-3.12.25.pdf",
+   "source_article": "Decree-Law 8/2017 art. 45(1); Executive Regulation art. 30",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "Article 45 - Goods and Services Subject to Zero Rate: The zero rate shall apply to the following Goods and Services: 1. A direct or indirect Export of Goods and Services to outside the Implementing States as specified in the Executive Regulation of this Decree-Law."
   },
   {
    "country": "AE",
@@ -2385,11 +2590,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Only the title was seen, not the conditions or product scope.",
-   "source_title": "Cabinet Decision 56/2017",
-   "source_url": "https://www.tax.gov.ae/en/legislation",
+   "reason": "Only the title was seen, not the conditions or product scope. Only the title was returned as words (the search cites it from tax.gov.ae Tax Topics A-Z). The registration condition (Ministry of Health and Prevention) is the search's reading of garbled Arabic text. Later amendment not checked.",
+   "source_title": "قرار مجلس الوزراء رقم 56 لسنة 2017 في شأن الأدوية والمعدات الطبية الخاضعة للضريبة بنسبة الصفر",
+   "source_url": "https://mof.gov.ae/wp-content/uploads/2022/08/%D9%82%D8%B1%D8%A7%D8%B1-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D9%88%D8%B2%D8%B1%D8%A7%D8%A1-%D8%B1%D9%82%D9%85-56-%D9%84%D8%B3%D9%86%D8%A9-2017-%D8%A8%D8%B4%D8%A7%D9%94%D9%86-%D8%A7%D9%84%D8%A7%D9%94%D8%AF%D9%88%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D9%85%D8%B9%D8%AF%D8%A7%D8%AA-%D8%A7%D9%84%D8%B7%D8%A8%D9%8A%D8%A9-%D8%A7%D9%84%D8%AE%D8%A7%D8%B6%D8%B9%D8%A9-%D9%84%D9%84%D8%B6%D8%B1%D9%8A%D8%A8%D8%A9-%D8%A8%D9%86%D8%B3%D8%A8%D8%A9-%D8%A7%D9%84%D8%B5%D9%81%D",
    "source_article": "Cabinet Decision 56/2017",
-   "source_reading": "seen_in_a_search"
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: Cabinet Decision No. 56 of 2017 on Medications and Medical Equipment Subject to Tax at Zero Rate"
   },
   {
    "country": "AE",
@@ -2409,11 +2616,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": null,
-   "source_title": "Decree-Law art. 48",
-   "source_url": "https://tax.gov.ae/en/faqs",
-   "source_article": "Decree-Law art. 48",
-   "source_reading": "seen_in_a_search"
+   "reason": "Also Executive Regulation: \"at the rate which would be applicable if the supply was made by a Taxable Person within the State\". The words may come from the uaelegislation.gov.ae copy. An FTA FAQ (about 2020, per the search) says the authority \"decided to stop the facility to declare the value-added tax under the reverse charge mechanism when importing goods\" for some taxpayers; current state not seen.",
+   "source_title": "Value Added Tax Federal Decree-Law No. 8 of 2017 and amendments (unofficial translation)",
+   "source_url": "https://mof.gov.ae/wp-content/uploads/2025/12/Federal-Decree-Law-No.-8-of-2017-and-amendments-en-3.12.25.pdf",
+   "source_article": "Decree-Law 8/2017 art. 48(1)",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: The Taxable Person shall be deemed to have made a taxable supply to itself, and shall be responsible for calculating the tax due on such supply."
   },
   {
    "country": "AE",
@@ -2433,11 +2642,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Alcohol and cigarette rates are from the Dubai Customs FAQ.",
-   "source_title": "General duty 5% of CIF, with tariff exceptions (alcohol 50%, cigarettes 100%).",
+   "reason": "Alcohol and cigarette rates are from the Dubai Customs FAQ. The search did not name the page beside the quote; it may be Dubai Customs or icp.gov.ae (Customs Union for GCC States). Exceptions by tariff line, among them medicines, not seen.",
+   "source_title": "Customs duty and tariff",
    "source_url": "https://u.ae/en/information-and-services/finance-and-investment/taxation/clearing-the-customs-and-paying-customs-duty",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "source_article": "not seen",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: the common customs tariff of the GCC Customs Union shall be 5% on CIF value of all foreign goods imported from outside of the Customs union"
   },
   {
    "country": "AE",
@@ -2465,11 +2676,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": null,
-   "source_title": "Decree-Law art. 48",
-   "source_url": "https://mof.gov.ae/wp-content/uploads/2026/10/UAE-Electronic-Invoicing-Guidelines_En.pdf",
-   "source_article": "Decree-Law art. 48",
-   "source_reading": "seen_in_a_search"
+   "reason": "\"Concerned Services: Services that have been imported, where the place of supply is considered to be in the State, and would not be exempt if supplied in the State.\" 5% follows from the standard rate, the words do not state a figure.",
+   "source_title": "Cabinet Decision No. 52 of 2017 of the Executive Regulation of Federal Decree Law No 8 of 2017 and its amendments",
+   "source_url": "https://mof.gov.ae/wp-content/uploads/2026/10/Cabinet-Decision-No.-52-of-2017-of-the-Executive-Regulation-of-Federal-Decree-Law-No-8-of-2017-and-its-amendments_En.pdf",
+   "source_article": "Decree-Law 8/2017 art. 48(1); Executive Regulation (article not shown)",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "Tax on the value of the Concerned Goods or Concerned Services at the rate which would be applicable if the supply was made by a Taxable Person within the State"
   },
   {
    "country": "AE",
@@ -2489,11 +2702,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": null,
-   "source_title": "Withholding tax on UAE-source income of non-residents without a permanent establishment is 0%.",
-   "source_url": "https://mof.gov.ae/en/public-finance/tax/corporate-tax-in-the-uae/",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "reason": "The Cabinet may set another rate; no such decision was looked up. Two copies of the law were returned (2022 and 2026); which one holds the words was not said.",
+   "source_title": "Taxation of Corporations and Businesses, Federal Decree-Law No. 47 of 2022 and its amendments (unofficial translation)",
+   "source_url": "https://mof.gov.ae/wp-content/uploads/2026/01/Federal-Decree-Law-No.-47-of-2022-and-its-amendments-en-v13.1.26.pdf",
+   "source_article": "Decree-Law 47/2022 art. 45",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: The State Sourced Income of a Non-Resident Person shall be subject to tax at a rate of (0%) zero percent in the form of Withholding Tax or any other rate of Withholding Tax determined by a decision issued by the Cabinet"
   },
   {
    "country": "BH",
@@ -2513,11 +2728,13 @@
    "correction_days": null,
    "begins_on": "2022-01-01",
    "ends_on": null,
-   "reason": "Former rate (2019-01-01 to 2021-12-31) was not stated in any result; do not fill it without a source.",
-   "source_title": "10%.",
-   "source_url": "https://www.bahrain.bh/wps/portal/en/ (same page)",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "reason": "Former rate (2019-01-01 to 2021-12-31) was not stated in any result; do not fill it without a source. The search's own translation from Arabic. This also gives the former rate the file left open: 5% until 2021-12-31 (VAT applied from 2019-01-01 per the search).",
+   "source_title": "الجهاز الوطني للإيرادات - الأسئلة الشائعة للقيمة المضافة",
+   "source_url": "https://www.nbr.gov.bh/vat_faqs/17",
+   "source_article": "Law 33/2021 amending Decree-Law 48/2018",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: the basic VAT rate was changed from 5% to 10% effective 1 January 2022"
   },
   {
    "country": "BH",
@@ -2541,11 +2758,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Evidence conditions not seen.",
-   "source_title": "Exports of goods and services are zero-rated.",
+   "reason": "Evidence conditions not seen. The search's summary, its page references are unclear. Evidence conditions not seen; the NBR Imports and Exports VAT Guide exists at https://www.nbr.gov.bh/publications/view/Imports_and_Exports_VAT_Guide.",
+   "source_title": "الجهاز الوطني للإيرادات - سياسات ومعاملات القيمة المضافة",
    "source_url": "https://www.nbr.gov.bh/VAT/vat_treatments_and_policies",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "source_article": "not seen",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: تُدرج الهيئة تصدير السلع والخدمات ضمن التوريدات الخاضعة للنسبة الصفرية"
   },
   {
    "country": "BH",
@@ -2569,11 +2788,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Needs the list per product.",
-   "source_title": "Medicines and medical equipment are zero-rated, on supply and import, only if on the NBR lists.",
+   "reason": "Needs the list per product. The search's summary. What is not on the lists is at 10%; imports need NHRA approval per the same summary. Lists not seen.",
+   "source_title": "الجهاز الوطني للإيرادات - سياسات ومعاملات القيمة المضافة",
    "source_url": "https://www.nbr.gov.bh/VAT/vat_treatments_and_policies",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "source_article": "not seen",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: يُطبَّق الصفر في المئة على التوريد المحلي والاستيراد للأدوية والأجهزة والمنتجات الطبية المدرجة في القوائم التي ينشرها الجهاز"
   },
   {
    "country": "BH",
@@ -2593,11 +2814,13 @@
    "correction_days": null,
    "begins_on": "2022-01-01",
    "ends_on": null,
-   "reason": "Date taken from the standard rate.",
-   "source_title": "Imports bear 10% VAT.",
+   "reason": "Date taken from the standard rate. The search's sentence, page matched by title. No first day stated. Whether VAT is charged on value plus duty was not shown. Personal imports under BD 300: a 2018 announcement excluded them from VAT; current state not seen.",
+   "source_title": "Online Shopping",
    "source_url": "https://www.bahraincustoms.gov.bh/en/online-shopping",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "source_article": "not seen",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: the total is 15% on imports, made up of 5% customs tax and 10% value added tax"
   },
   {
    "country": "BH",
@@ -2617,11 +2840,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Exceptions by HS code.",
-   "source_title": "5% on online purchases.",
-   "source_url": "https://www.bahraincustoms.gov.bh/en/online-shopping",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "reason": "Exceptions by HS code. Page matched by subject. Exceptions: alcohol, cigarettes, and \"certain categories of goods such as paper and aluminium products are subject to 20% duty rate\". Pages about five years old per the search.",
+   "source_title": "Bahraincustoms (FAQ)",
+   "source_url": "https://www.bahraincustoms.gov.bh/en/faq",
+   "source_article": "not seen",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: 5% of the value in CIF (Cost Freight Insurance)"
   },
   {
    "country": "OM",
@@ -2641,11 +2866,13 @@
    "correction_days": null,
    "begins_on": "2021-04-16",
    "ends_on": null,
-   "reason": "A PwC \"VAT rate update October 2026\" alert concerns the zero-rate lists, not the 5%.",
-   "source_title": "5%; no change found.",
+   "reason": "A PwC \"VAT rate update October 2026\" alert concerns the zero-rate lists, not the 5%. The quoted words are from the real estate guide (an example), which implies the first day; the Tax Rate page says 5% on most goods and services per the search. No direct statement of the first day was returned.",
+   "source_title": "Tax Rate - Tax Portal",
    "source_url": "https://tms.taxoman.gov.om/portal/tax-rate",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "source_article": "not seen",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: only the portion of the rent that relates to the period from April 16 to December 31, 2021 will be taxed at a rate of 5%"
   },
   {
    "country": "OM",
@@ -2669,11 +2896,13 @@
    "correction_days": null,
    "begins_on": "2021-04-16",
    "ends_on": null,
-   "reason": "Start date assumed from the start of VAT.",
-   "source_title": "Law arts. 51, 53",
+   "reason": "Start date assumed from the start of VAT. The rule agrees, the article may not: the search ties export of goods to art. 52, the file says arts. 51 and 53. Art. 51 text was not returned. Art. 53 covers supplies exempt at home and sent out of the GCC. First day not stated.",
+   "source_title": "VAT Taxpayer Guide (Imports & Exports), Version 1",
    "source_url": "https://tms.taxoman.gov.om/portal/documents/20126/1414820/VAT+Taxpayer+Guide+(Imports+&+Exports).pdf/916a98dd-a618-f764-69b6-c8305ce8a8cd",
-   "source_article": "Law arts. 51, 53",
-   "source_reading": "seen_in_a_search"
+   "source_article": "VAT Law art. 52 (per the tool); art. 53",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: Tax is imposed at 0% on the export of goods provided all conditions are met, including that the goods are actually exported to a place outside the GCC implementing States by the taxable person or another person within 90 days from the date of supply."
   },
   {
    "country": "OM",
@@ -2697,11 +2926,13 @@
    "correction_days": null,
    "begins_on": "2026-10-01",
    "ends_on": null,
-   "reason": "Repeals Decision 59/2021, 677 items (PwC, unofficial, leads only). Product list must be read.",
-   "source_title": "Law art. 51; Decision 224/2026",
+   "reason": "Repeals Decision 59/2021, 677 items (PwC, unofficial, leads only). Product list must be read. Needs a release permit from the Ministry of Health under the approved customs heading. Repeals Decision 59/2021. Signed 2026-09-22, Official Gazette 1667 of 2026-09-27, per the search. Covers also herbal and medical food products and medical equipment, wider than the title \"listed medicines\". Annex not seen.",
+   "source_title": "The Tax Authority issues three new decisions expanding the 0% VAT rate list to cover essential goods and healthcare products. - Tax Portal",
    "source_url": "https://tms.taxoman.gov.om/portal/w/the-tax-authority-issues-three-new-decisions-expanding-the-0-vat-rate-list-to-cover-essential-goods-and-healthcare-products.",
-   "source_article": "Law art. 51; Decision 224/2026",
-   "source_reading": "seen_in_a_search"
+   "source_article": "Decision 224/2026",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: it takes effect from the first of October 2026"
   },
   {
    "country": "OM",
@@ -2729,11 +2960,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Guide dated June 2023.",
-   "source_title": "A VAT-registered customer self-accounts for most services from non-residents.",
+   "reason": "Guide dated June 2023. The search's sentence. Only if the customer is a taxable person, the service is not exempt, the place of supply is Oman, and the supplier is not, and need not be, registered there. The guide says of itself that it is not binding.",
+   "source_title": "VAT Taxpayer Guide (Reverse Charge Mechanism) Version 1: June 2023",
    "source_url": "https://tms.taxoman.gov.om/portal/documents/d/taxportal/vat-taxpayer-guide-reverse-charge-mechanism-guide-",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "source_article": "not seen",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: The customer reports output tax at 5% in its VAT return, which is calculated automatically at 5% of the taxable value."
   },
   {
    "country": "OM",
@@ -2753,11 +2986,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Suspension on dividends and interest since January 2023 is reported only by blog.decree.om (unofficial, leads only).",
-   "source_title": "10% on payments to non-residents for services, interest or royalties.",
+   "reason": "Suspension on dividends and interest since January 2023 is reported only by blog.decree.om (unofficial, leads only). The search's sentence; services are among the covered income per the same summary. Nothing official was found on the reported suspension for dividends and interest.",
+   "source_title": "Withholding Tax - Tax Portal",
    "source_url": "https://tms.taxoman.gov.om/portal/withholding-tax",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "source_article": "Income Tax Law art. 52",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: The payer must deduct the tax at 10% of the total amount and submit it no later than the fourteenth day of the month after the payment was made or received."
   },
   {
    "country": "QA",
@@ -2777,11 +3012,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "GTA said in 2021 that a law was being drafted. expat.com's \"5% since 2023\" contradicts the GTA. No e-invoicing mandate found.",
-   "source_title": "VAT is not applied in Qatar, so VAT topics do not arise.",
+   "reason": "GTA said in 2021 that a law was being drafted. expat.com's \"5% since 2023\" contradicts the GTA. No e-invoicing mandate found. The page gives no date. GTA news (January 2026, per the search) shows preparation only.",
+   "source_title": "investors-guide (دليل المستثمر، الهيئة العامة للضرائب)",
    "source_url": "https://gta.gov.qa/ar/investors-guide",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "source_article": "not seen",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "لا تُطبق ضريبة القيمة المضافة (VAT) في دولة قطر."
   },
   {
    "country": "QA",
@@ -2801,11 +3038,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "GTA said in 2021 that a law was being drafted. expat.com's \"5% since 2023\" contradicts the GTA. No e-invoicing mandate found.",
-   "source_title": "VAT is not applied in Qatar, so VAT topics do not arise.",
+   "reason": "GTA said in 2021 that a law was being drafted. expat.com's \"5% since 2023\" contradicts the GTA. No e-invoicing mandate found. The page gives no date. GTA news (January 2026, per the search) shows preparation only.",
+   "source_title": "investors-guide (دليل المستثمر، الهيئة العامة للضرائب)",
    "source_url": "https://gta.gov.qa/ar/investors-guide",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "source_article": "not seen",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "لا تُطبق ضريبة القيمة المضافة (VAT) في دولة قطر."
   },
   {
    "country": "QA",
@@ -2825,11 +3064,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "GTA said in 2021 that a law was being drafted. expat.com's \"5% since 2023\" contradicts the GTA. No e-invoicing mandate found.",
-   "source_title": "VAT is not applied in Qatar, so VAT topics do not arise.",
+   "reason": "GTA said in 2021 that a law was being drafted. expat.com's \"5% since 2023\" contradicts the GTA. No e-invoicing mandate found. The page gives no date. GTA news (January 2026, per the search) shows preparation only.",
+   "source_title": "investors-guide (دليل المستثمر، الهيئة العامة للضرائب)",
    "source_url": "https://gta.gov.qa/ar/investors-guide",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "source_article": "not seen",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "لا تُطبق ضريبة القيمة المضافة (VAT) في دولة قطر."
   },
   {
    "country": "KW",
@@ -2849,11 +3090,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Official item is old and its URL attribution uncertain. PwC Q1 2026 also says not introduced (unofficial, leads only).",
+   "reason": "Official item is old and its URL attribution uncertain. PwC Q1 2026 also says not introduced (unofficial, leads only). No returned Kuwaiti official page says in words whether VAT is in force. The National Assembly site (https://www.kna.kw/News/ArchiveDetail/5/22/30070) reports, per the search, a postponement to 2021, in the 2018/2019 budget discussions. The 2025/2026 Finance Ministry training plan still lists a VAT course. Nothing was found showing that VAT began. The URL in the file is an old ministry study on VAT and free trade agreements.",
    "source_title": "No VAT found in force, so VAT topics do not arise; the Finance Ministry describes VAT as under study.",
    "source_url": "https://mof.gov.kw/MOFDesicions/MOFPublish/PDF/std_Economic4_2017_2018_3.pdf",
    "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": null
   },
   {
    "country": "KW",
@@ -2873,11 +3116,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Official item is old and its URL attribution uncertain. PwC Q1 2026 also says not introduced (unofficial, leads only).",
+   "reason": "Official item is old and its URL attribution uncertain. PwC Q1 2026 also says not introduced (unofficial, leads only). No returned Kuwaiti official page says in words whether VAT is in force. The National Assembly site (https://www.kna.kw/News/ArchiveDetail/5/22/30070) reports, per the search, a postponement to 2021, in the 2018/2019 budget discussions. The 2025/2026 Finance Ministry training plan still lists a VAT course. Nothing was found showing that VAT began. The URL in the file is an old ministry study on VAT and free trade agreements.",
    "source_title": "No VAT found in force, so VAT topics do not arise; the Finance Ministry describes VAT as under study.",
    "source_url": "https://mof.gov.kw/MOFDesicions/MOFPublish/PDF/std_Economic4_2017_2018_3.pdf",
    "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": null
   },
   {
    "country": "KW",
@@ -2897,11 +3142,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Official item is old and its URL attribution uncertain. PwC Q1 2026 also says not introduced (unofficial, leads only).",
+   "reason": "Official item is old and its URL attribution uncertain. PwC Q1 2026 also says not introduced (unofficial, leads only). No returned Kuwaiti official page says in words whether VAT is in force. The National Assembly site (https://www.kna.kw/News/ArchiveDetail/5/22/30070) reports, per the search, a postponement to 2021, in the 2018/2019 budget discussions. The 2025/2026 Finance Ministry training plan still lists a VAT course. Nothing was found showing that VAT began. The URL in the file is an old ministry study on VAT and free trade agreements.",
    "source_title": "No VAT found in force, so VAT topics do not arise; the Finance Ministry describes VAT as under study.",
    "source_url": "https://mof.gov.kw/MOFDesicions/MOFPublish/PDF/std_Economic4_2017_2018_3.pdf",
    "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": null
   },
   {
    "country": "QA",
@@ -2921,11 +3168,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "\"Typically\": check the tariff for medicines.",
-   "source_title": "Law 40/2002",
+   "reason": "\"Typically\": check the tariff for medicines. Words say \"typically\". \"General Cargo: 5%  Steel: 20%  Urea and ammonia: 30%\". The guide is on the commerce ministry's site, not the customs authority's or the law; the file's \"Law 40/2002\" was not shown.",
+   "source_title": "Your step-by-step guide to getting started: setting up your business in Qatar",
    "source_url": "https://www.moci.gov.qa/sites/default/files/2026-05/Invest-Qatar-Setting-up-your-Business.pdf",
-   "source_article": "Law 40/2002",
-   "source_reading": "seen_in_a_search"
+   "source_article": "not seen",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: All goods imported into the State of Qatar are subject to customs duties based on a percentage value of goods (typically 5%) or a per-unit basis."
   },
   {
    "country": "QA",
@@ -2945,11 +3194,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Treaty relief via \"Trusted Entity\" status since March 2026.",
-   "source_title": "Law 24/2018",
-   "source_url": "https://www.gta.gov.qa/assets/pdf/GTA_Withholding%20Tax%20Guide_Document_AR_20251222.pdf",
-   "source_article": "Law 24/2018",
-   "source_reading": "seen_in_a_search"
+   "reason": "Treaty relief via \"Trusted Entity\" status since March 2026. The search's sentence. Regulations, quoted: services count as performed in Qatar \"so long as being used, consumed, or benefited from within the State even if being performed wholly, or partially abroad\". No withholding on payees with a Qatari tax card or registered with the QFC.",
+   "source_title": "Guide related to the Withholding Tax (GTA, 2026-02-04)",
+   "source_url": "https://gta.gov.qa/assets/pdf/GTA_Withholding%20Tax%20Guide_Document_EN_20260204.pdf",
+   "source_article": "Income Tax Law 24/2018 art. 9(2); Executive Regulations, Cabinet Decision 39/2019",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: The Law makes the 5% rate subject to tax agreements and applies it to royalties, interest, commissions, and service payments made to non-residents for activities not linked to a permanent establishment in Qatar."
   },
   {
    "country": "KW",
@@ -2969,11 +3220,13 @@
    "correction_days": null,
    "begins_on": "2003-04-01",
    "ends_on": null,
-   "reason": "US government source, not Kuwaiti; unofficial for this purpose. Date is the approval date.",
-   "source_title": "5% of CIF on most goods, with 417 exceptions including medical and pharmaceutical items.",
-   "source_url": "https://www.trade.gov/country-commercial-guides/kuwait-import-tariffs",
-   "source_article": null,
-   "source_reading": "seen_in_a_search"
+   "reason": "US government source, not Kuwaiti; unofficial for this purpose. Date is the approval date. Official source in place of the US one in the file. First day 2003-04-01 not in the words; the GCC customs union began 2003-01-01 per a GCC document. Goods exempted in the unified tariff are exempt; a GCC document of that time lists medicaments and medical supplies among them (https://www.gcc-sg.org, exact page not stated). Reinforcing steel raised to 10% by circular.",
+   "source_title": "STATE OF KUWAIT Law No. 10/2003 on Issuing the ... (Common Customs Law)",
+   "source_url": "https://www.customs.gov.kw/Content/Files/En_Desc.pdf",
+   "source_article": "Law 10/2003",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "All goods that enter Kuwait's territory shall submit to the levied customs duties and other charges at the rate of 5% of its value"
   },
   {
    "country": "IT",
@@ -2993,11 +3246,13 @@
    "correction_days": null,
    "begins_on": "2013-10-01",
    "ends_on": null,
-   "reason": "Rise confirmed by Circular 32/E of 2013-11-05. No 2027 rate change seen in budget dossiers.",
-   "source_title": "DL 98/2011 art. 40(1-ter), as amended by DL 76/2013",
-   "source_url": "https://www.agenziaentrate.gov.it/portale/iva-regole-generali-aliquote-esenzioni-pagamento/norme-generali-e-aliquote",
+   "reason": "Rise confirmed by Circular 32/E of 2013-11-05. No 2027 rate change seen in budget dossiers. Current page (norme-generali-e-aliquote): \"In Italia l'aliquota ordinaria Iva è del 22%\". From 2027-01-01 the consolidated VAT text (D.Lgs. 10/2026, art. 171) applies in place of DPR 633/1972 (https://www.fiscooggi.it/portale/-/in-gazzetta-il-nuovo-testo-unico-iva), already amended by D.Lgs. 227/2026; no postponement was found. Its article for the ordinary rate was not found.",
+   "source_title": "CIRCOLARE N. 32/E, Direzione Centrale Normativa (5 novembre 2013)",
+   "source_url": "https://www.agenziaentrate.gov.it/portale/documents/20143/299050/Circolare+n.+32E+del+5+novembre+2013_cir32e+del+05+11+2013.pdf/940bb5be-b5fd-adc2-0f01-03aeadcd8544?t=1389254748470",
    "source_article": "DL 98/2011 art. 40(1-ter), as amended by DL 76/2013",
-   "source_reading": "seen_in_a_search"
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "ha stabilito l'aumento dell'aliquota ordinaria dell'IVA dal 21 al 22 per cento, a decorrere dal 1° ottobre 2013"
   },
   {
    "country": "IT",
@@ -3021,11 +3276,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": null,
-   "source_title": "Table A part III n. 114",
-   "source_url": "https://www.agenziaentrate.gov.it/portale/documents/20143/5081408/Risposta+n.+257_2023.pdf/4ef98845-6ad9-a0ec-51ba-b5ff42b78063",
-   "source_article": "Table A part III n. 114",
-   "source_reading": "seen_in_a_search"
+   "reason": "Words common to several rulings, the search did not name one. Substance-based medical devices only if in customs heading 3004. From 2027-01-01 the consolidated VAT text (D.Lgs. 10/2026, art. 171) applies in place of DPR 633/1972 (https://www.fiscooggi.it/portale/-/in-gazzetta-il-nuovo-testo-unico-iva), already amended by D.Lgs. 227/2026; no postponement was found. The 10% list appears to move to Table A part IV of the new text (tool summary of Fisco Oggi: reduced rates 4%, 5% and 10% in parts II to IV), so \"part III n. 114\" is probably out of date from that day; the new number was not seen.",
+   "source_title": "Divisione Contribuenti, Risposta n. 371/2023",
+   "source_url": "https://www.agenziaentrate.gov.it/portale/documents/20143/5409668/Risposta+n.+371_2023.pdf/c6d41811-ee80-ef15-460f-7753e94d62a0",
+   "source_article": "DPR 633/1972 Table A part III n. 114",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: medicinali pronti per l'uso umano o veterinario, compresi i prodotti omeopatici"
   },
   {
    "country": "IT",
@@ -3049,11 +3306,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Sales to other countries of the European Union are not exports. The list of countries has to be written into the condition first.",
-   "source_title": "art. 8(1)(a)-(b)",
-   "source_url": "https://www.agenziaentrate.gov.it/portale/documents/20143/303674/Risoluzione+n+98E+del+10+novembre+2014_Risoluzione+98_E+del+10+nov+2014_+cessioni+alla+esportazione.pdf/46dd0451-e05f-d32e-d127-e21f000dff88",
-   "source_article": "art. 8(1)(a)-(b)",
-   "source_reading": "seen_in_a_search"
+   "reason": "Sales to other countries of the European Union are not exports. The list of countries has to be written into the condition first. The quoted words are of the historic text in the Gazzetta Ufficiale, not of this ruling; the ruling of 2026 cites the new text. Letter b: export by the foreign customer within ninety days. From 2027-01-01 the consolidated VAT text (D.Lgs. 10/2026, art. 171) applies in place of DPR 633/1972 (https://www.fiscooggi.it/portale/-/in-gazzetta-il-nuovo-testo-unico-iva), already amended by D.Lgs. 227/2026; no postponement was found. Fisco Oggi, per the search: art. 8(1) is restated in art. 45 of the new text, without the customs stamp on the invoice. The article in the file is therefore out of date from that day.",
+   "source_title": "Divisione Contribuenti, Risposta n. 65/2026",
+   "source_url": "https://www.agenziaentrate.gov.it/portale/documents/20143/9761612/Risposta+n.+65_2026.pdf/4feb6c64-9fc7-53ea-e7c4-d14b1578cdcf?t=1772624868386",
+   "source_article": "DPR 633/1972 art. 8(1)(a)-(b)",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: cessioni eseguite mediante trasporto o spedizione dei beni fuori del territorio della Comunità economica europea"
   },
   {
    "country": "IT",
@@ -3081,11 +3340,13 @@
    "correction_days": null,
    "begins_on": null,
    "ends_on": null,
-   "reason": "Article renumbered in D.Lgs. 10/2026 (SdI specs 1.10 cite art. 64).",
-   "source_title": "art. 17(2)",
-   "source_url": "https://www.agenziaentrate.gov.it/portale/documents/d/guest/guida_compilazione-fe-esterometro-v1-10_aprile_2025",
-   "source_article": "art. 17(2)",
-   "source_reading": "seen_in_a_search"
+   "reason": "Article renumbered in D.Lgs. 10/2026 (SdI specs 1.10 cite art. 64). First day from the search's summary (\"Dal 1° gennaio 2010\"). Words give no rate; 22% only where the ordinary rate applies. Not where an Italian permanent establishment takes part. From 2027-01-01 the consolidated VAT text (D.Lgs. 10/2026, art. 171) applies in place of DPR 633/1972 (https://www.fiscooggi.it/portale/-/in-gazzetta-il-nuovo-testo-unico-iva), already amended by D.Lgs. 227/2026; no postponement was found. The new article number was not found here.",
+   "source_title": "CIRCOLARE N. 14/E Roma, 18 marzo 2010",
+   "source_url": "https://www.agenziaentrate.gov.it/portale/documents/20143/300346/Circ+14+del+18032010_Circolare_n14.pdf/3541d005-f49e-9ddc-2c38-c31e543ab4bf",
+   "source_article": "DPR 633/1972 art. 17(2)",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: gli obblighi relativi alle prestazioni di servizi effettuate nel territorio dello Stato da soggetti non residenti nei confronti di soggetti passivi stabiliti nel territorio dello Stato sono adempiuti dai cessionari o committenti"
   },
   {
    "country": "IQ",
@@ -3105,11 +3366,13 @@
    "correction_days": null,
    "begins_on": "2026-12-01",
    "ends_on": null,
-   "reason": "State news agency quoting Customs. Whether rates below 5% rose is unclear. Cosmetics presumed 5%.",
-   "source_title": "Cabinet Decision 677/2026",
+   "reason": "State news agency quoting Customs. Whether rates below 5% rose is unclear. Cosmetics presumed 5%. State news agency, not the customs authority or the gazette; the English is the search's. Left out of the 5%: raw materials and production lines for local projects, and eggs, chicken and meat. MEDICINES: a separate decision set their duty to zero \"until 31 December\" 2026, so a flat 5% was wrong for them in December 2026. That zero rate began 2026-10-07 for imported food and medicines (https://ina.iq/ar/political/276107-.html); no extension into 2027 was found.",
+   "source_title": "الكمارك تعلن المباشرة بتطبيق قرار توحيد التعرفة الكمركية بنسبة 5% » وكالة الانباء العراقية (واع)",
    "source_url": "https://ina.iq/ar/local/281161-5.html",
-   "source_article": "Cabinet Decision 677/2026",
-   "source_reading": "seen_in_a_search"
+   "source_article": "Council of Ministers Decision 677/2026",
+   "source_reading": "seen_in_a_search",
+   "source_seen_on": "2027-01-01",
+   "source_words": "In the words of the search, not surely of the page: Customs announced it had begun applying Council of Ministers Decision No. (677) for 2026, which sets customs duties on imported goods at 5%, effective 1 December 2026."
   }
  ]
 }

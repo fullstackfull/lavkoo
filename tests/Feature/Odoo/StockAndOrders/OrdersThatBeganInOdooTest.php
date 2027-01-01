@@ -3,6 +3,7 @@
 namespace Tests\Feature\Odoo\StockAndOrders;
 
 use App\Models\Odoo\OdooHeard;
+use App\Services\Odoo\Contracts\LinkBook;
 use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Engine\HearingRun;
 use App\Services\Odoo\StockAndOrders\Orders\SalePolicy;
@@ -52,6 +53,8 @@ class OrdersThatBeganInOdooTest extends TestCase
         $this->assertSame(8, $this->inTheStore());
         $this->assertSame([], $this->odoo->deeds(), 'nothing of it is told back');
         $this->assertSame($sale, $this->saleOf(Refs::order($order->id))['id']);
+        $line = app(LinkBook::class)->remoteOf($this->scope, Refs::order($order->id, line: (string) DB::table('order_details')->value('id')), Refs::SALE_LINE);
+        $this->assertSame([self::REMOTE_PRODUCT, $sale], [$this->odoo->records['sale.order.line'][$line->id]['product_id'], $this->odoo->records['sale.order.line'][$line->id]['order_id']]);
     }
 
     public function test_without_the_mark_or_with_that_of_another_shop_it_is_not_even_read(): void

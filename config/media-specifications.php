@@ -127,6 +127,7 @@ return [
     'digital_preview' => ['kind' => 'file', 'for' => 'part_a_customer_may_see_before_buying', 'largest' => 'file', 'formats' => ['pdf', 'mp3', 'mp4']],
     'products_sheet' => ['kind' => 'file', 'for' => 'sheet_of_products_to_bring_in', 'largest' => 'file', 'formats' => ['xlsx', 'xls']],
     'gateway_statement' => ['kind' => 'file', 'for' => 'statement_a_payment_gateway_gives_of_what_it_took', 'largest' => 5120, 'formats' => ['csv']],
+    'supplier_bill' => ['kind' => 'file', 'for' => 'bill_a_supplier_sends', 'largest' => 10240, 'formats' => ['pdf', 'jpg', 'jpeg', 'png', 'csv']],
     'courier_statement' => ['kind' => 'file', 'for' => 'sheet_a_courier_sends_of_the_cash_it_took', 'largest' => 5120, 'formats' => ['csv', 'xlsx']],
     'channel_statement' => ['kind' => 'file', 'for' => 'statement_of_a_marketplace_a_gateway_or_a_carrier', 'largest' => 5120, 'formats' => ['csv', 'xlsx']],
     'bank_statement' => ['kind' => 'file', 'for' => 'lines_a_bank_gives_of_one_account', 'largest' => 5120, 'formats' => ['csv', 'xlsx']],

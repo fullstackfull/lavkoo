@@ -55,3 +55,10 @@
   .k-settle__big b { font-size: 42px; } .k-settle__ask { padding: 18px 16px; form, form:has(> button + button) { grid-template-columns: minmax(0, 1fr); justify-items: start; > select { width: 100%; } } }
 }
 @container k-rows (max-width: 599px) { .k-settle .k-table--folds td[data-label] { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; &::before { content: attr(data-label); font-size: 13px; font-weight: 400; color: var(--p-text-2); } } }
+.k-settle__needs { display: grid; margin: 0; padding: 0; list-style: none;
+    > li { display: grid; gap: 6px; padding: 14px 0; border-top: 1px solid var(--p-line-strong); }
+    > li > div { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 4px 16px; span { display: flex; flex-wrap: wrap; gap: 4px 12px; } }
+    b { font-size: 16px; } code { padding: 0; background: none; color: var(--p-text-2); font-size: 14px; overflow-wrap: anywhere; } em { font-style: normal; font-size: 13px; color: var(--p-text-2); }
+    &.is-light { > li { padding: 9px 0; } b { font-size: 14px; font-weight: 500; } code:nth-child(n + 4) { display: none; } } }
+.k-settle__rules { display: grid; gap: 10px; margin: 0; padding-inline-start: 18px; font-size: 14px; }
+@container k-settle (max-width: 620px) { .k-settle__needs > li > div { grid-template-columns: minmax(0, 1fr); } }
