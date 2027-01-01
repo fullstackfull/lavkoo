@@ -66127,7 +66127,7 @@ $lines[] = $this->line(name: $fact['name'], says: $told->map(static fn (Collecti
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-4454 lines in 5 pull requests.
+4457 lines in 6 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
@@ -66136,6 +66136,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | 290 | 4088 | The rest of stage 2: the shop's features in one place |
 | 317 | 66 | Payments: Ziina, one connector, off in every shop |
 | 325 | 168 | Payments: Egypt and Syria as drafts, and what each needs before it opens |
+| 345 | 3 | Repairs of the local gateways that run today: Paymob, MTN Cash, Paymera |
 
 ## PR 220
 
@@ -70615,6 +70616,14 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `decided_besides_the_opening` | قرارات أخرى مطلوبة |
 | `resources/lang/sa/new-messages.php` | `the_market_can_open_without_these_but_somebody_has_to_decide_them` | يمكن فتح السوق بدونها، لكن يلزم من يقررها. |
 | `resources/lang/sa/new-messages.php` | `will_be_filled` | سيُملأ |
+
+## PR 345
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `paymob_is_asked_about_a_payment_with_this_key_the_saved_one_is_never_shown_and_an_empty_field_leaves_it_as_it_is` | يُسأل Paymob عن الدفعة بهذا المفتاح. لا يُعرض المفتاح المحفوظ أبدًا، وترك الحقل فارغًا يبقيه كما هو |
+| `resources/lang/ks/new-messages.php` | `paymob_is_asked_about_a_payment_with_this_key_the_saved_one_is_never_shown_and_an_empty_field_leaves_it_as_it_is` | يُسأل Paymob عن الدفعة بهذا المفتاح. لا يُعرض المفتاح المحفوظ أبدًا، وترك الحقل فارغًا يبقيه كما هو |
+| `resources/lang/sa/new-messages.php` | `paymob_is_asked_about_a_payment_with_this_key_the_saved_one_is_never_shown_and_an_empty_field_leaves_it_as_it_is` | يُسأل Paymob عن الدفعة بهذا المفتاح. لا يُعرض المفتاح المحفوظ أبدًا، وترك الحقل فارغًا يبقيه كما هو |
 
 ## The Flutter apps
 

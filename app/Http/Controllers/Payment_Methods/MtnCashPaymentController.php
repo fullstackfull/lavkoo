@@ -220,7 +220,7 @@ public function initiate(Request $request)
     }
 
     /*
-     * إنشاء Invoice عند MTN، إلى أن تكون موجودة عندها.
+     * The invoice is made at MTN until it is known to be there.
      */
     if (in_array($transaction->status, self::NOT_KNOWN_TO_BE_MADE, true)) {
 
@@ -874,7 +874,7 @@ private function invoiceNotKnownYet(): JsonResponse
 {
     return response()->json([
         'status' => false,
-        'message' => 'تعذر التأكد من إنشاء فاتورة MTN. حاول مرة أخرى بعد قليل.',
+        'message' => translate('the_provider_did_not_answer_try_again_in_a_moment'),
     ], 503);
 }
 
