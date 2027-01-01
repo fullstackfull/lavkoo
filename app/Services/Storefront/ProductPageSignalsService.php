@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Services\Analytics\AnalyticsEvent;
 use App\Services\Analytics\EventRecorder;
 use App\Services\Analytics\Support\AnalyticsPolicy;
+use App\Services\Markets\DayOfTheMarket;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -116,7 +117,7 @@ class ProductPageSignalsService
     /** Whether the discount of a product has a last day: a flash deal or a clearance that is running now. */
     public function discountHasALastDay(Product $product): bool
     {
-        $today = now()->toDateString();
+        $today = DayOfTheMarket::today();
 
         return $product->clearanceSale()->active()->exists()
             || $product->flashDealProducts()->whereHas('flashDeal', static fn ($deal) => $deal

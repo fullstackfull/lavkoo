@@ -2687,6 +2687,17 @@
         "type": "page"
     },
     {
+        "page_title": "drafts_of_new_markets",
+        "page_title_value": "drafts_of_new_markets",
+        "key": "YWRtaW4vc3RvcmVmcm9udHMvbWFya2V0cy9kcmFmdHM=",
+        "uri": "admin/storefronts/markets/drafts",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/storefronts/markets/drafts",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "AI_Configuration",
         "page_title_value": "AI_Configuration",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvYWktc2V0dGluZw==",

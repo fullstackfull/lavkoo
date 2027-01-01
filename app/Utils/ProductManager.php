@@ -4,6 +4,7 @@ namespace App\Utils;
 
 use App\Enums\PagedList;
 use App\Services\Deals\TheLastPieces;
+use App\Services\Markets\DayOfTheMarket;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Http\Requests\Request;
 use App\Models\Cart;
@@ -1299,13 +1300,13 @@ class ProductManager
             'seller.shop',
             'flashDealProducts.featureDeal',
             'flashDealProducts.featureDeal' => function ($query) {
-                return $query->whereDate('start_date', '<=', date('Y-m-d'))
-                    ->whereDate('end_date', '>=', date('Y-m-d'));
+                return $query->whereDate('start_date', '<=', DayOfTheMarket::today())
+                    ->whereDate('end_date', '>=', DayOfTheMarket::today());
             }
         ])
             ->whereHas('flashDealProducts.featureDeal', function ($query) {
-                $query->whereDate('start_date', '<=', date('Y-m-d'))
-                    ->whereDate('end_date', '>=', date('Y-m-d'));
+                $query->whereDate('start_date', '<=', DayOfTheMarket::today())
+                    ->whereDate('end_date', '>=', DayOfTheMarket::today());
             })->withCount(['orderDetails', 'reviews', 'wishList'])
             ->withAvg('reviews', 'rating');
 
@@ -1461,8 +1462,8 @@ class ProductManager
                 ->when($id, function ($query) use ($id) {
                     return $query->where(['id' => $id]);
                 })
-                ->whereDate('start_date', '<=', date('Y-m-d'))
-                ->whereDate('end_date', '>=', date('Y-m-d'))
+                ->whereDate('start_date', '<=', DayOfTheMarket::today())
+                ->whereDate('end_date', '>=', DayOfTheMarket::today())
                 ->with('seo')
                 ->withCount('activeProducts as products_count')
                 ->first();
@@ -1923,8 +1924,8 @@ class ProductManager
     public static function getFlashDealProductsArray()
     {
         $flashDealQuery = FlashDeal::where(['deal_type' => 'flash_deal', 'status' => 1])
-            ->whereDate('start_date', '<=', date('Y-m-d'))
-            ->whereDate('end_date', '>=', date('Y-m-d'))
+            ->whereDate('start_date', '<=', DayOfTheMarket::today())
+            ->whereDate('end_date', '>=', DayOfTheMarket::today())
             ->first();
 
         $productIdsArray = [];
@@ -2035,8 +2036,8 @@ class ProductManager
             ->when($request['data_from'] == 'top-rated', fn ($query) => $query->whereIn('id', Review::query()->whereNotNull('product_id')->select('product_id')))
             ->when($request['data_from'] == 'best-selling', fn ($query) => $query->whereIn('id', OrderDetail::query()->whereNotNull('product_id')->select('product_id')))
             ->when($request['offer_type'] == 'featured_deal', function ($query) use ($request) {
-                $featuredDealID = FlashDeal::where(['deal_type' => 'feature_deal', 'status' => 1])->whereDate('start_date', '<=', date('Y-m-d'))
-                    ->whereDate('end_date', '>=', date('Y-m-d'))->pluck('id')->first();
+                $featuredDealID = FlashDeal::where(['deal_type' => 'feature_deal', 'status' => 1])->whereDate('start_date', '<=', DayOfTheMarket::today())
+                    ->whereDate('end_date', '>=', DayOfTheMarket::today())->pluck('id')->first();
                 $featuredDealProductIDs = $featuredDealID ? FlashDealProduct::where('flash_deal_id', $featuredDealID)->pluck('product_id')->toArray() : [];
                 return $query->whereIn('id', $featuredDealProductIDs);
             })
