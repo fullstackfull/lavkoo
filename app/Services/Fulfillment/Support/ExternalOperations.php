@@ -49,12 +49,45 @@ final class ExternalOperations
         // not been observed. Read-only mode promises that nothing but GET requests and the sign-in leaves this host, so it waits with the writes.
         'lastmile_awb' => [self::WRITE, ['POST']],
         'lastmile_package_cancel' => [self::WRITE, ['PUT']],
+        // OTO: REST v2 (docs.tryoto.com/api-reference, read 2027-01-01). Many of its questions are POST requests, so each is named here as what it is.
+        'oto_refresh_token' => [self::AUTH, ['POST']],
+        'oto_health' => [self::READ, ['GET']],
+        'oto_account_info' => [self::READ, ['GET']],
+        'oto_orders' => [self::READ, ['GET']],
+        'oto_order_details' => [self::READ, ['GET']],
+        'oto_pickup_locations' => [self::READ, ['GET']],
+        'oto_brands' => [self::READ, ['GET']],
+        'oto_delivery_options' => [self::READ, ['GET']],
+        'oto_label' => [self::READ, ['GET']],
+        'oto_credit_transactions' => [self::READ, ['GET']],
+        'oto_shipment_transactions' => [self::READ, ['GET']],
+        'oto_cod_transactions' => [self::READ, ['GET']],
+        'oto_order_status' => [self::READ, ['POST']],
+        'oto_order_history' => [self::READ, ['POST']],
+        'oto_carriers' => [self::READ, ['POST']],
+        'oto_carrier_branches' => [self::READ, ['POST']],
+        'oto_cities' => [self::READ, ['POST']],
+        'oto_available_cities' => [self::READ, ['POST']],
+        'oto_available_cities_for_pickup' => [self::READ, ['POST']],
+        'oto_coverage' => [self::READ, ['POST']],
+        'oto_fees_of_oto' => [self::READ, ['POST']],
+        'oto_fees_of_own_contracts' => [self::READ, ['POST']],
+        'oto_fees_of_an_order' => [self::READ, ['POST']],
+        'oto_timeslots' => [self::READ, ['POST']],
+        'oto_return_details' => [self::READ, ['POST']],
+        'oto_create_order' => [self::WRITE, ['POST']],
+        'oto_update_order' => [self::WRITE, ['POST']],
+        'oto_cancel_order' => [self::WRITE, ['POST']],
+        'oto_create_shipment' => [self::WRITE, ['POST']],
+        'oto_cancel_shipment' => [self::WRITE, ['POST']],
+        'oto_create_return' => [self::WRITE, ['POST']],
     ];
 
     /** Operations whose answers are catalogues or reference data (products, categories, cities): no person is in them. */
     private const ABOUT_THINGS = [
         'catalog_list', 'my_products', 'product_details', 'qty_changed', 'categories',
         'fulfillment_product_list', 'fulfillment_product_categories', 'fulfillment_villages', 'fulfillment_product_upsert', 'lastmile_cities',
+        'oto_health', 'oto_carriers', 'oto_cities', 'oto_available_cities', 'oto_available_cities_for_pickup', 'oto_delivery_options',
     ];
 
     /**
