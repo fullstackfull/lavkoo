@@ -7,7 +7,6 @@ use App\Models\DirectFile;
 use App\Models\DirectFileRow;
 use App\Models\DirectParcel;
 use App\Models\ProviderFulfillment;
-use App\Services\Fulfillment\Depots\CarrierDesks;
 use App\Services\Fulfillment\OwnGoods\BookingsByHand;
 use App\Services\Fulfillment\ShipmentTracker;
 use App\Services\Fulfillment\Support\AppTime;
@@ -41,7 +40,7 @@ class DirectFileDesk
     public const CONFLICT = 'conflict';
     public const UNREADABLE = 'unreadable';
 
-    public function __construct(private readonly ShipmentTracker $tracker, private readonly BookingsByHand $byHand, private readonly CarrierDesks $desks)
+    public function __construct(private readonly ShipmentTracker $tracker, private readonly BookingsByHand $byHand)
     {
     }
 
@@ -54,7 +53,6 @@ class DirectFileDesk
     /** What the file would do. @throws DirectRefusal where it is not such a file, or was taken already */
     public function look(ProviderConfig $account, string $kind, string $path, string $name, ?int $by = null): DirectFile
     {
-        $this->mustBeReadHere($account, $kind);
         $rows = SheetsOfACarrier::read($path, self::COLUMNS[$kind]);
         $key = ['provider' => $account->provider->code(), 'account_id' => $account->accountId, 'kind' => $kind, 'fingerprint' => hash_file('sha256', $path)];
         $file = DirectFile::where($key)->first();
@@ -87,7 +85,6 @@ class DirectFileDesk
         if ($file->provider !== $account->provider->code() || $file->account_id !== $account->accountId) {
             throw DirectRefusal::because('provider_account_missing');
         }
-        $this->mustBeReadHere($account, $file->kind);
 
         return DB::transaction(function () use ($file, $account, $by): int {
             $file = DirectFile::whereKey($file->id)->lockForUpdate()->firstOrFail();
@@ -108,14 +105,6 @@ class DirectFileDesk
 
             return $taken;
         });
-    }
-
-    /** @throws DirectRefusal where the desk of the carrier reads its statements */
-    private function mustBeReadHere(ProviderConfig $account, string $kind): void
-    {
-        if ($kind === self::STATEMENT && $this->desks->readsStatementsOf($account)) {
-            throw DirectRefusal::because('the_statements_of_this_account_are_read_at_its_desk');
-        }
     }
 
     private function takeRow(string $kind, DirectFileRow $row): bool

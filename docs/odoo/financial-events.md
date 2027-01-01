@@ -12,7 +12,7 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 |---|---|---|
 | makes a document | 41 | One document in Odoo, tied first to what is there already. |
 | ties to a document | 21 | It belongs to a document another event makes, or that Odoo or the bank has. None is made. |
-| matched only | 21 | Shown and compared. It books nothing. |
+| matched only | 22 | Shown and compared. It books nothing. |
 | held | 32 | Nothing is told until the reason is settled. It is shown as open. |
 
 ## The events
@@ -21,7 +21,6 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 
 | Event | One source here | Decision | In Odoo | Why, and what keeps it from being counted twice | Company | Currency | Days | Taken back by |
 |---|---|---|---|---|---|---|---|---|
-| `carrier.cash_handed_over` | `courier_cash_statements` | ties to a document | `account.bank.statement.line` | Cash an outside courier collected at the door and handed over, less its fee. It empties the clearing account of the courier. The payment of each order is `payment.cash_on_delivery` already. | the companies of the orders in it | of the statement | the day it was paid out | a corrected statement |
 | `channel.fee` | `operational_cost_entries` | ties to a document | `account.move` | A fee of the marketplace. The draft entries of costs that stand tell it today; the settlement ties to them and books no fee twice. | the company the account of the channel is set to | of the statement | `occurred_at` | an adjustment of the marketplace |
 | `channel.payout_received` | `channel_bank_uses` | ties to a document | `account.bank.statement.line` | What the bank shows of a payout of a marketplace, a gateway or a carrier. It is no income. Its line is in Odoo already, and a second one is never written, because Odoo books it at once. | the company of the source of the statement | of the statement; what the bank shows is in the currency of its account, with the rate and its day kept | the day the bank booked it | the line of the bank that undoes it |
 | `channel.refund` | `external_order_mappings` | makes a document | `account.move` | What the marketplace gave its customer back (`refunded_total`). The shop pays nothing itself: the next settlement is lower. | the company the account of the channel is set to | of the statement | the day the marketplace states | an adjustment of the marketplace |
@@ -73,7 +72,7 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 | `refund.by_the_desk` | `refund_requests` | makes a document | `account.payment` | Money the desk gave in cash or by hand. Marked `digitally_paid` it is the same money as the refund of the gateway and is told once, as that one. | the company frozen on the order when it was placed | the money of the payment it goes back to: `order_payment_returns.currency` | the day it was marked paid | an approved reversal |
 | `refund.into_the_wallet` | `wallet_transactions` | makes a document | `account.payment` | `order_refund`: the shop owes the customer the amount in their wallet and no cash leaves. It settles the credit note in the journal of the wallet. | the company of the wallet entry; none stated waits | `wallet_transactions.currency_code`; none stated is the money of the store | the day of the wallet entry | spending it, or an approved correction |
 | `refund.of_an_edit` | `order_edit_histories` | makes a document | `account.payment` | What an edit left to give back, once it was given. In the wallet it is `return_order_amount_by_admin`, by hand it is `manually`; one of the two rows is told, by the way that was used. | the company frozen on the order when it was placed | the money of the payment it goes back to: `order_payment_returns.currency` | the day it was given | the next edit |
-| `refund.through_the_gateway` | `myfatoorah_refunds` | makes a document | `account.payment` | Money the gateway confirmed to have sent back (also `bnpl_attempt_operations` with `refund`). Requested is not sent. One that names no request of the desk is told as money that left and corrects no invoice; beside a refund by hand of the same amount the two are one, and beside one of another amount it waits for a person. Nothing read from Odoo ever asks a gateway for it. | the company frozen on the order when it was placed | the money of the payment it goes back to: `order_payment_returns.currency` | `executed_at` | the gateway saying it came back |
+| `refund.through_the_gateway` | `myfatoorah_refunds` | makes a document | `account.payment` | Money the gateway confirmed to have sent back (also `bnpl_attempt_operations` with `refund`, and `payment_attempt_refunds`). Requested is not sent. One that names no request of the desk is told as money that left and corrects no invoice; beside a refund by hand of the same amount the two are one, and beside one of another amount it waits for a person. Nothing read from Odoo ever asks a gateway for it. | the company frozen on the order when it was placed | the money of the payment it goes back to: `order_payment_returns.currency` | `executed_at`, `heard_at` | the gateway saying it came back |
 | `return.exchange` | `refund_requests` | matched only | nothing | Another article in the place of the money (`exchange_order_id`): the second order costs nothing. Goods move and belong to the stock; no amount does. | the company frozen on the order when it was placed | `orders.currency_code`; the stored amounts times `currency_rate`, both frozen | the day it was agreed | the refund the shop gives instead |
 | `rider.cash_handed_over` | `delivery_man_transactions` | makes a document | `account.move` | `cash_in_hand` in the book of the rider: the cash reached the shop. One entry from the account of the riders to the cash box and never a second payment of an order. A seller that collects from its own rider is not told. | not recorded; the rider works for the platform or for one shop | `delivery_man_transactions.currency_code`; none stated is the money of the store | the day it was collected | an approved correction |
 | `rider.cash_in_hand` | `delivery_man_transactions` | matched only | nothing | Cash of `payment.cash_on_delivery` that a rider still holds. The payment stands in the journal of that rider already. | not recorded; the rider works for the platform or for one shop | `delivery_man_transactions.currency_code`; none stated is the money of the store | the day of delivery | `rider.cash_handed_over` |
@@ -119,7 +118,12 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 
 | Event | One source here | Decision | In Odoo | Why, and what keeps it from being counted twice | Company | Currency | Days | Taken back by |
 |---|---|---|---|---|---|---|---|---|
-| `gateway_settlement.held` | `payment_settlement_ties` | matched only | nothing | Held money is still owed to the shop: no fee, no loss, and no sale when it is released. | the company of the account of the gateway | of the statement | the day it was held and the day it was let go | its release |
+| `gateway_settlement.difference` | `payment_settlement_differences` | held | nothing | A difference is shown until there is evidence or two people agreed why. No entry is made to balance it. | the company that holds the merchant account | of the statement | the day it was found | evidence, or two people who agree why |
+| `gateway_settlement.expected` | `payment_settlement_items` | matched only | nothing | What a payment should bring is an estimate and books nothing. The payment itself is entered once, by the event of the payment. | the company that holds the merchant account | of the payment | the day the payment was taken | the payment ends, or its tariff changes |
+| `gateway_settlement.fee` | `payment_settlement_ties` | ties to a document | `account.move` | The real fee takes the place of the estimate in the running costs, in the same slot. Those entries, or the bill of the general settlements where it was chosen, tell it; this part does not. | the company that holds the merchant account | of the statement | the day of the line | the statement is taken back |
+| `gateway_settlement.fee_tax` | `payment_settlement_ties` | held | `account.move` | Whether the tax of a fee is claimed back is a decision of tax. | the company that holds the merchant account | of the statement | the day of the line | the statement is taken back |
+| `gateway_settlement.held` | `payment_settlement_ties` | matched only | nothing | Held money is still owed to the shop: no fee, no loss, and no sale when it is released. | the company that holds the merchant account | of the statement | the day it was held and the day it was let go | its release |
+| `gateway_settlement.share_of_a_transfer` | `payment_settlement_shares` | matched only | nothing | How much of a transfer was for one payment. The transfer is booked once, from the line of the bank. | the company that holds the merchant account | of the statement | the day the transfer arrived | the payout is ended |
 | `payment.without_an_order` | `payment_follow_ups` | held | `account.payment` | Money a gateway took and no order stands against, or a second payment of one order: two attempts that both took money, or one accepted after the order was cancelled. It is the money of the customer and no revenue. It waits until an order stands against it or a person gives it back. | the company of the orders it covered, and of `payment_gateway_accounts` where one is recorded; two companies wait | the money the gateway took: `order_payment_shares.payment_currency` | the day it was taken | the order, or the money given back |
 | `refund.disputed_by_the_bank` | `myfatoorah_webhook_events` | held | `account.payment` | A chargeback. The shop keeps no record of one beyond what a gateway tells or a statement lists. It waits for the statement (`channel.statement_line`) and for a person. | the company frozen on the order when it was placed | the money of the payment it goes back to: `order_payment_returns.currency` | the day of the statement | the dispute won |
 
@@ -138,6 +142,13 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 | `purchase.supplier_bill` | `operational_cost_invoices` | makes a document | `account.move` | One `in_invoice` for each supplier and number of theirs, looked for first and written as a draft. The costs it became are never told beside it, and the estimate before it is no bill. | the company the bill was approved for; another company is refused | `operational_cost_invoices.currency` | `invoice_date` | `purchase.supplier_credit_note` |
 | `purchase.supplier_credit_note` | `operational_cost_invoices` | makes a document | `account.move` | Only a note the supplier sent: one `in_refund`, tied to the bill it corrects. | the company the bill was approved for; another company is refused | `operational_cost_invoices.currency` | `invoice_date` | the supplier |
 | `purchase.supplier_paid` | `supplier_money` | matched only | `account.payment` | What was given to a supplier: a top-up, a prepayment or a payment. It is made and written where the money moves. A top-up and what is paid out of it later are one outflow, and the use is no second one. | the company of the scope | `supplier_money.currency` | `happened_on` | what the supplier gives back |
+
+### shipping
+
+| Event | One source here | Decision | In Odoo | Why, and what keeps it from being counted twice | Company | Currency | Days | Taken back by |
+|---|---|---|---|---|---|---|---|---|
+| `carrier.cash_collected` | `carrier_money_lines` | matched only | nothing | What a company says it took at the doors. Each order was paid by `payment.cash_on_delivery` already, and the company holds the cash until it hands it over. The fees in the same lines are costs and go by `expense.cost_of_an_order`. | the company of the country of the account | of the line | the day the company names | the statement is taken back |
+| `carrier.cash_handed_over` | `carrier_cash_movements` | ties to a document | `account.bank.statement.line` | Cash a company collected at the doors and paid over, less what it kept. It empties the clearing account of the company and is no income. Its line of the bank is in Odoo already, and a second one is never written. The sheet of a courier without a connection is the same event from another paper. | the company of the country of the account; of a sheet, the companies of the orders in it | of the transfer | the day the bank booked it | the line of the bank that undoes it, or a corrected statement |
 
 ### stock-orders
 
@@ -161,16 +172,6 @@ Written by `php artisan odoo:financial-events` from the declarations in code. Do
 | `tax.period` | `odoo_tax_decisions` | held | nothing | Closing a tax period, paying it and the tax on profit stay with the accountant. Only their data is given. | the company that was asked about | of the document | the period of the registration | a later period, by the accountant |
 | `tax.reverse_charge` | `odoo_tax_decisions` | ties to a document | `account.move.line` | Owed and taken back on the same bill by the tax of Odoo; it adds nothing to what the supplier is paid. | the company that was asked about | of the document | the tax day of the bill | a correction of its own, by the rule and the rate of the original |
 | `tax.withheld` | `odoo_tax_decisions` | held | nothing | What is kept back from a payment abroad is owed to the authority. Its account and its certificate are for the accountant to settle first. | the company that was asked about | of the document | the day of the payment | a correction of its own, by the rule and the rate of the original |
-
-### the part has not said
-
-| Event | One source here | Decision | In Odoo | Why, and what keeps it from being counted twice | Company | Currency | Days | Taken back by |
-|---|---|---|---|---|---|---|---|---|
-| `gateway_settlement.difference` | `payment_settlement_differences` | held | nothing | A difference is shown until there is evidence or two people agreed why. No entry is made to balance it. | the part has not said | the part has not said | the part has not said | the part has not said |
-| `gateway_settlement.expected` | `payment_settlement_items` | matched only | nothing | What a payment should bring is an estimate and books nothing. The payment itself is entered once, by the event of the payment. | the part has not said | the part has not said | the part has not said | the part has not said |
-| `gateway_settlement.fee` | `payment_settlement_ties` | ties to a document | `account.move` | The real fee takes the place of the estimate in the running costs, in the same slot. Those entries, or the bill of the general settlements where it was chosen, tell it; this part does not. | the part has not said | the part has not said | the part has not said | the part has not said |
-| `gateway_settlement.fee_tax` | `payment_settlement_ties` | held | `account.move` | Whether the tax of a fee is claimed back is a decision of tax. | the part has not said | the part has not said | the part has not said | the part has not said |
-| `gateway_settlement.share_of_a_transfer` | `payment_settlement_shares` | matched only | nothing | How much of a transfer was for one payment. The transfer is booked once, from the line of the bank. | the part has not said | the part has not said | the part has not said | the part has not said |
 
 ## Not told, and why
 
@@ -273,10 +274,8 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `auction_commission_payments` | `auction.commission` |
 | `auction_products` | `auction.commission` |
 | `bnpl_payment_attempts` | `payment.authorised`, `payment.pay_later_captured` |
-| `carrier_cash_movements` | `carrier.cash_handed_over` |
-| `carrier_money_lines` | `carrier.cash_handed_over`, `expense.cost_of_an_order` |
 | `carrier_parcels` | `expense.cost_of_an_order` |
-| `carrier_statement_lines` | `carrier.cash_handed_over`, `expense.cost_of_an_order` |
+| `carrier_statement_lines` | `carrier.cash_collected`, `carrier.cash_handed_over`, `expense.cost_of_an_order` |
 | `carrier_transfer_parts` | `carrier.cash_handed_over` |
 | `channel_bank_lines` | `channel.payout_received`, `settlement.bank_fee` |
 | `channel_payout_parts` | `settlement.payout` |
@@ -285,6 +284,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `coupon_redemptions` | `invoice.order_sale` |
 | `coupons` | `invoice.order_sale` |
 | `courier_cash_lines` | `carrier.cash_handed_over` |
+| `courier_cash_statements` | `carrier.cash_handed_over` |
 | `customer_market_loyalty_accounts` | `points.earned`, `points.taken_back` |
 | `customer_market_wallet_accounts` | `wallet.top_up`, `wallet.spent` |
 | `customer_wallet_histories` | `points.turned_into_money` |
@@ -292,11 +292,11 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `delivery_syria_parcels` | `carrier.cash_handed_over`, `expense.cost_of_an_order` |
 | `deliveryman_balances` | `rider.charge_earned`, `rider.cash_in_hand`, `rider.payout` |
 | `deliveryman_wallets` | `rider.charge_earned`, `rider.cash_in_hand`, `rider.payout` |
-| `direct_file_rows` | `carrier.cash_handed_over`, `expense.cost_of_an_order` |
+| `direct_file_rows` | `carrier.cash_collected`, `carrier.cash_handed_over` |
 | `direct_order_lines` | `dropship.request` |
 | `direct_parcels` | `expense.cost_of_an_order` |
-| `entrusted_errands` | `carrier.cash_handed_over` |
-| `entrusted_money_lines` | `carrier.cash_handed_over`, `expense.cost_of_an_order` |
+| `entrusted_errands` | `carrier.cash_collected` |
+| `entrusted_money_lines` | `carrier.cash_collected`, `carrier.cash_handed_over` |
 | `entrusted_parcels` | `expense.cost_of_an_order` |
 | `external_order_lines` | `channel.sale` |
 | `gateway_confirmations` | `payment.captured` |
@@ -315,6 +315,9 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `order_payment_returns` | `refund.by_the_desk`, `refund.through_the_gateway`, `refund.into_the_wallet`, `refund.of_an_edit` |
 | `order_transactions` | `invoice.order_sale`, `payment.cash_on_delivery`, `seller.earning` |
 | `oto_parcels` | `expense.cost_of_an_order` |
+| `payment_attempt_decisions` | `payment.without_an_order` |
+| `payment_attempt_refunds` | `refund.through_the_gateway`, `refund.by_the_desk`, `refund.after_a_cancellation` |
+| `payment_attempts` | `payment.authorised`, `payment.captured`, `payment.without_an_order` |
 | `payment_requests` | `payment.captured`, `wallet.top_up`, `payment.due_of_an_edit`, `auction.entry_fee`, `auction.claim`, `auction.commission` |
 | `paytabs_invoices` | `payment.captured` |
 | `profile_commission_lines` | `creator.commission` |
@@ -346,18 +349,18 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `abandoned_cart_reminders` | A basket. Nothing is owed until it is an order. |
 | `add_fund_bonus_categories` | A rule. The bonus that was given stands in `wallet_transactions.admin_bonus`. |
 | `add_fund_bonus_categorieses` | The same rule under the second name one model gives it. |
-| `address_cities` | Counts, places, sizes or marks. No money. |
+| `address_cities` | Counts, places or marks. No money. |
 | `admin_wallet_histories` | Nothing writes or reads it. |
-| `ai_setting_logs` | Counts, places, sizes or marks. No money. |
-| `ai_settings` | Counts, places, sizes or marks. No money. |
+| `ai_setting_logs` | Counts, places or marks. No money. |
+| `ai_settings` | Counts, places or marks. No money. |
 | `analytics_daily` | A figure for a report, counted from records that have events of their own. |
 | `analytics_events` | A figure for a report, counted from records that have events of their own. |
 | `analytics_sessions` | A figure for a report, counted from records that have events of their own. |
 | `analytics_visitors` | A figure for a report, counted from records that have events of their own. |
-| `api_snapshots` | Counts, places, sizes or marks. No money. |
+| `api_snapshots` | Counts, places or marks. No money. |
 | `approval_requests` | What a second person is asked about. The money moves where the approved change writes it. |
-| `carrier_account_roads` | A rule. What it came to stands where it was applied. |
-| `carrier_parcel_units` | What lies in a parcel, at the price frozen in the order. |
+| `carrier_account_roads` | The most cash a company may be asked to collect on a road. A limit. |
+| `carrier_parcel_units` | What the units in a parcel were sold for, for its papers. The sale stands in the order. |
 | `cart_shippings` | A basket. Nothing is owed until it is an order. |
 | `carts` | A basket. Nothing is owed until it is an order. |
 | `category_shipping_costs` | A price or a rate offered. What was charged stands in the order. |
@@ -366,13 +369,13 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `deal_of_the_days` | A price or a rate offered. What was charged stands in the order. |
 | `delivery_syria_governorate_rates` | A price or a rate offered. What was charged stands in the order. |
 | `digital_product_variations` | A price or a rate offered. What was charged stands in the order. |
-| `direct_parcel_units` | What lies in a parcel, at the price frozen in the order. |
+| `direct_parcel_units` | What the units in a parcel were sold for, for its papers. The sale stands in the order. |
 | `discount_agreements` | An agreement on shares. What it came to for an order stands in `order_discount_shares`. |
-| `entrusted_parcel_units` | What lies in a parcel, at the price frozen in the order. |
+| `entrusted_parcel_units` | What the units in a parcel were sold for, for its papers. The sale stands in the order. |
 | `exchange_rate_logs` | The history of a price or a rate. The rate an order was made at is frozen in the order. |
 | `flash_deal_products` | A price or a rate offered. What was charged stands in the order. |
-| `geo_country_levels` | Counts, places, sizes or marks. No money. |
-| `geo_places` | Counts, places, sizes or marks. No money. |
+| `geo_country_levels` | Counts, places or marks. No money. |
+| `geo_places` | Counts, places or marks. No money. |
 | `inventory_location_balances` | Pieces, not money. Their value stands in `inventory_cost_consumptions`. |
 | `inventory_pools` | A rule. What it came to stands where it was applied. |
 | `inventory_source_policies` | A rule. What it came to stands where it was applied. |
@@ -381,7 +384,7 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `odoo_documents` | Where a document stands in Odoo. The money stands in the order, the refund or the ledger the document was made of. |
 | `odoo_matching_closing_items` | A comparison of records that have events of their own. |
 | `odoo_matching_items` | A comparison of records that have events of their own. |
-| `odoo_matching_limits` | A rule. What it came to stands where it was applied. |
+| `odoo_matching_limits` | How much of rounding may stand between two records. A limit. |
 | `odoo_matching_shares` | A comparison of records that have events of their own. |
 | `odoo_reconciliations` | A comparison of records that have events of their own. |
 | `odoo_tax_rules` | A rule. What it came to stands in `odoo_tax_decisions`. |
@@ -389,27 +392,27 @@ Each of these needs a decision of accounting, of tax or of the owner. None is gu
 | `odoo_trade_price_rules` | A price or a rate offered. What was charged stands in the order. |
 | `odoo_trade_units` | The ratio of two units. No money. |
 | `operational_cost_reconciliations` | A comparison of records that have events of their own. |
-| `oto_parcel_units` | What lies in a parcel, at the price frozen in the order. |
-| `packing_units` | Counts, places, sizes or marks. No money. |
-| `pay_plan_papers` | A rule. What it came to stands where it was applied. |
-| `payment_account_assignments` | A rule. What it came to stands where it was applied. |
-| `payment_account_ways` | A rule. What it came to stands where it was applied. |
+| `oto_parcel_units` | What the units in a parcel were sold for, for its papers. The sale stands in the order. |
+| `packing_units` | What a packed unit weighs. No money. |
+| `pay_plan_papers` | What a provider says of its instalments. The customer owes them to the provider, so they are no events of the shop. |
+| `payment_account_assignments` | Limits by which a way of paying is offered. |
+| `payment_account_ways` | Limits by which a way of paying is offered. |
 | `payment_routing_rules` | Limits by which a way of paying is offered. |
-| `payment_settlement_tariffs` | A rule. What it came to stands where it was applied. |
+| `payment_settlement_tariffs` | The prices of a gateway, by its contract. What a payment cost stands in `payment_settlement_ties`. |
 | `product_card_offers` | A price or a rate offered. What was charged stands in the order. |
 | `product_metrics` | A figure for a report, counted from records that have events of their own. |
 | `product_price_changes` | The history of a price or a rate. The rate an order was made at is frozen in the order. |
 | `product_stocks` | A price or a rate offered. What was charged stands in the order. |
-| `product_works` | Counts, places, sizes or marks. No money. |
+| `product_works` | Counts, places or marks. No money. |
 | `products` | A price or a rate offered. What was charged stands in the order. |
 | `profile_commission_rules` | A rule. What it came to stands in the ledger of the person. |
 | `provider_catalog_items` | A price or a rate offered. What was charged stands in the order. |
-| `provider_city_sync_runs` | Counts, places, sizes or marks. No money. |
+| `provider_city_sync_runs` | Counts, places or marks. No money. |
 | `provider_price_changes` | The history of a price or a rate. The rate an order was made at is frozen in the order. |
 | `provider_product_mappings` | A price or a rate offered. What was charged stands in the order. |
-| `reviews` | Counts, places, sizes or marks. No money. |
+| `reviews` | Counts, places or marks. No money. |
 | `sales_channel_product_mappings` | A price or a rate offered. What was charged stands in the order. |
-| `seller_bulk_jobs` | Counts, places, sizes or marks. No money. |
+| `seller_bulk_jobs` | Counts, places or marks. No money. |
 | `seller_insights` | A figure for a report, counted from records that have events of their own. |
 | `seller_pricing_policies` | A rule. What it came to stands where it was applied. |
 | `seller_sla_breaches` | A figure for a report, counted from records that have events of their own. |

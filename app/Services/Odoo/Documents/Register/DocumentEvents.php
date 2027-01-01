@@ -63,6 +63,7 @@ final class DocumentEvents implements DeclaresFinancialEvents, StatesFactsOfEven
             'myfatoorah_payment_attempts' => ['payment.authorised', 'payment.captured'],
             'bnpl_payment_attempts' => ['payment.authorised', 'payment.pay_later_captured'],
             'payment_attempts' => ['payment.authorised', 'payment.captured', 'payment.without_an_order'],
+            'payment_attempt_decisions' => ['payment.without_an_order'],
             'payment_attempt_refunds' => ['refund.through_the_gateway', 'refund.by_the_desk', 'refund.after_a_cancellation'],
             'paytabs_invoices' => ['payment.captured'],
             'mtn_cash_transactions' => ['payment.captured'],
