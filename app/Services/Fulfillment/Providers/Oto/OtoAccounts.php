@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Providers\Oto;
 
+use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Models\OtoAccount;
 use App\Models\OtoAccountBinding;
 use App\Services\AuditLogger;
@@ -24,6 +25,9 @@ class OtoAccounts implements KeepsItsOwnAccounts
 {
     public const CODE = 'oto';
 
+    /** The setting that says this shop has opened an account. A shop without one is known by it from the settings in hand, and its database is asked nothing. */
+    public const OPENED = 'oto_account_was_opened';
+
     public const REFRESH_TOKEN = 'refresh_token';
     public const ACCESS_TOKEN = 'access_token';
     public const ACCESS_TOKEN_EXPIRES = 'access_token_expires_at';
@@ -33,8 +37,13 @@ class OtoAccounts implements KeepsItsOwnAccounts
     /** What a person may type. The access token is the system's own and is never taken from a form. */
     private const TYPED_SECRETS = [self::REFRESH_TOKEN, self::WEBHOOK_SECRET, self::WEBHOOK_AUTHORIZATION];
 
-    public function __construct(private readonly AuditLogger $audit)
+    public function __construct(private readonly AuditLogger $audit, private readonly BusinessSettingRepositoryInterface $settings)
     {
+    }
+
+    public static function wereEverOpened(): bool
+    {
+        return (int) getWebConfig(name: self::OPENED) === 1;
     }
 
     public static function identity(): ConfiguredProvider
@@ -129,6 +138,8 @@ class OtoAccounts implements KeepsItsOwnAccounts
 
     public function open(string $name, OtoEnvironment $environment, string $country = ''): OtoAccount
     {
+        // Before the account and not with it: another process that read the settings in between would hold the old ones for hours.
+        $this->noteThatOneIsOpened();
         $account = OtoAccount::create([
             'name' => $name,
             'environment' => $environment,
@@ -149,6 +160,8 @@ class OtoAccounts implements KeepsItsOwnAccounts
      */
     public function save(int $id, ?string $name = null, ?bool $enabled = null, array $settings = [], array $secrets = [], array $forget = []): OtoAccount
     {
+        $this->noteThatOneIsOpened();
+
         return DB::transaction(function () use ($id, $name, $enabled, $settings, $secrets, $forget): OtoAccount {
             $account = OtoAccount::whereKey($id)->lockForUpdate()->firstOrFail();
             $before = ['name' => $account->name, 'enabled' => $account->enabled, 'settings' => $account->settings];
@@ -229,6 +242,13 @@ class OtoAccounts implements KeepsItsOwnAccounts
             $account->setAttribute('credentials', SealedSet::saved(stored: $account->getAttribute('credentials'), keys: $kept));
             $account->save();
         });
+    }
+
+    private function noteThatOneIsOpened(): void
+    {
+        if (!self::wereEverOpened()) {
+            $this->settings->updateOrInsert(type: self::OPENED, value: 1);
+        }
     }
 
     /** @param array<string, string|null> $secrets @param list<string> $forget @return list<string> which were changed, never to what */

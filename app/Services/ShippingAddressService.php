@@ -163,12 +163,17 @@ class ShippingAddressService
         $dropped = $existing !== null && $this->isStructured($existing) ? $this->clearedPlace() : [];
         $code = $this->countryWithPlaces(is_scalar($country) ? (string) $country : null);
 
-        if (!$this->checksPlacesOf($code)) {
-            return $dropped;
-        }
-
         $regionId = $this->integer($input['region_id'] ?? null);
         $cityId = $this->integer($input['city_id'] ?? null);
+
+        if (!$this->checksPlacesOf($code)) {
+            // The form that begins with the country sends no place where the country has none: one that is named is of another country.
+            if (($regionId !== null || $cityId !== null) && AddressAbilities::isOn(AddressAbility::PlacesForm)) {
+                throw ValidationException::withMessages(['city_id' => [translate('address_place_of_another_country')]]);
+            }
+
+            return $dropped;
+        }
 
         if ($regionId === null && $cityId === null && !$this->mustNameAPlace(market: $code, channel: $channel)) {
             return $dropped;

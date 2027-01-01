@@ -79,9 +79,10 @@ class AddressCatalog
 
     /**
      * @param string|null $country the market whose cities are looked through, for a panel page that works for one market; null for the market being served
+     * @param int $page which part of the list, so that a city beyond the largest limit can be reached too
      * @return Collection<int, AddressCity> cities of the region (or of the whole country when no region is given), best matches first
      */
-    public function searchCities(?int $regionId = null, ?string $query = null, ?int $limit = null, bool $onlyActive = true, ?string $country = null): Collection
+    public function searchCities(?int $regionId = null, ?string $query = null, ?int $limit = null, bool $onlyActive = true, ?string $country = null, int $page = 1): Collection
     {
         $limit = max(1, min((int) ($limit ?? config('address.search.limit', 25)), (int) config('address.search.max_limit', 100)));
         $keys = AddressText::searchKeys($query);
@@ -91,7 +92,7 @@ class AddressCatalog
             ->when($onlyActive, static fn (Builder $query) => $query->where('is_active', true)->whereHas('region', static fn (Builder $region) => $region->where('is_active', true)));
 
         if ($keys === []) {
-            return $builder->orderByDesc('sort_order')->orderBy('name_en')->orderBy('id')->limit($limit)->get();
+            return $builder->orderByDesc('sort_order')->orderBy('name_en')->orderBy('id')->forPage(max(1, $page), $limit)->get();
         }
 
         // The spellings of the storefront being served (H1-10). One market has one namespace and a one-country platform asks the default
@@ -102,20 +103,16 @@ class AddressCatalog
                 foreach ($keys as $key) {
                     $query->orWhere('normalized_alias', 'like', '%' . $key . '%');
                 }
-            })
-            ->get(['city_id', 'normalized_alias']);
-        $aliasCityIds = $matchingAliases->pluck('city_id')->all();
-        $exactAliasCityIds = $matchingAliases->whereIn('normalized_alias', $keys)->pluck('city_id')->all();
+            });
+        $exactAliasCityIds = (clone $matchingAliases)->whereIn('normalized_alias', $keys)->pluck('city_id')->all();
         $exactAliasCondition = $exactAliasCityIds === [] ? '' : ' OR id IN (' . implode(',', array_fill(0, count($exactAliasCityIds), '?')) . ')';
 
         return $builder
-            ->where(static function (Builder $query) use ($keys, $aliasCityIds): void {
+            ->where(static function (Builder $query) use ($keys, $matchingAliases): void {
                 foreach ($keys as $key) {
                     $query->orWhere('normalized_ar', 'like', '%' . $key . '%')->orWhere('normalized_en', 'like', '%' . $key . '%');
                 }
-                if ($aliasCityIds !== []) {
-                    $query->orWhereIn('id', $aliasCityIds);
-                }
+                $query->orWhereIn('id', $matchingAliases->select('city_id'));
             })
             ->orderByRaw(
                 'CASE WHEN normalized_ar = ? OR normalized_en = ?' . $exactAliasCondition . ' THEN 0 WHEN normalized_ar LIKE ? OR normalized_en LIKE ? THEN 1 ELSE 2 END',
@@ -124,7 +121,7 @@ class AddressCatalog
             ->orderByDesc('sort_order')
             ->orderBy('name_en')
             ->orderBy('id')
-            ->limit($limit)
+            ->forPage(max(1, $page), $limit)
             ->get();
     }
 

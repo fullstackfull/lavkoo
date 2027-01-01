@@ -11,11 +11,14 @@ use App\Http\Controllers\Admin\Shipping\CrossBorderRouteRateController;
 use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Fulfillment\LiveVerificationController;
 use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
+use App\Http\Controllers\Admin\Fulfillment\OtoAccountController;
+use App\Http\Controllers\Admin\Fulfillment\OtoParcelController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Middleware\EnsureFulfillmentMigrated;
 use App\Http\Middleware\OnlyWhileThePlacesAreWorkedWith;
 use App\Http\Middleware\OnlyWhileTheRouteRateScreenIsOpen;
+use App\Services\Fulfillment\Providers\Oto\OtoPanel;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -68,6 +71,31 @@ Route::group([
     // Recording (or withdrawing) the proof that the invoice number we send comes back in the order list; it calls no provider.
     Route::post('torod-point/invoice-round-trip', [IntegrationCenterController::class, 'confirmInvoiceRoundTrip'])->name('torod.invoice-round-trip.confirm');
     Route::post('torod-point/invoice-round-trip/withdraw', [IntegrationCenterController::class, 'withdrawInvoiceRoundTrip'])->name('torod.invoice-round-trip.withdraw');
+
+    // OTO: several accounts to a shop, so its pages name the account. What asks OTO something is a POST with a limit of its own.
+    Route::group(['prefix' => 'oto', 'as' => 'oto.'], function () {
+        Route::get('/', [OtoAccountController::class, 'index'])->name('index');
+        Route::post('/', [OtoAccountController::class, 'store'])->middleware(['admin_step_up', 'second_approver:credential_change'])->name('store');
+        Route::get('orders/{order}/parcel', [OtoParcelController::class, 'prepare'])->whereNumber('order')->name('parcels.prepare');
+        Route::post('orders/{order}/parcel/preview', [OtoParcelController::class, 'preview'])->whereNumber('order')->middleware('throttle:20,1,oto-preview')->name('parcels.preview');
+        Route::post('orders/{order}/parcel', [OtoParcelController::class, 'make'])->whereNumber('order')->middleware('throttle:20,1,oto-make')->name('parcels.make');
+        Route::post('parcels/{id}/accept-price', [OtoParcelController::class, 'acceptPrice'])->whereNumber('id')->name('parcels.accept-price');
+        Route::post('parcels/{id}/offers', [OtoParcelController::class, 'offers'])->whereNumber('id')->middleware('throttle:10,1,oto-offers')->name('parcels.offers');
+        Route::post('parcels/{id}/book-again', [OtoParcelController::class, 'bookAgain'])->whereNumber('id')->middleware(['throttle:10,1,oto-book', 'admin_step_up', 'second_approver:stock_release'])->name('parcels.book-again');
+        Route::post('parcels/{id}/returns', [OtoParcelController::class, 'bringBack'])->whereNumber('id')->middleware(['throttle:10,1,oto-return', 'admin_step_up', 'second_approver:stock_release'])->name('parcels.returns');
+        Route::post('parcels/{id}/returns/{return}/not-made', [OtoParcelController::class, 'returnNotMade'])->whereNumber(['id', 'return'])->middleware('admin_step_up')->name('parcels.returns.not-made');
+
+        Route::get('{account}/{tab?}', [OtoAccountController::class, 'show'])->whereNumber('account')->whereIn('tab', OtoPanel::TABS)->name('show');
+        Route::post('{account}', [OtoAccountController::class, 'update'])->whereNumber('account')->middleware(['admin_step_up', 'second_approver:credential_change'])->name('update');
+        Route::post('{account}/check', [OtoAccountController::class, 'check'])->whereNumber('account')->middleware('throttle:10,1,oto-check')->name('check');
+        Route::post('{account}/places/read', [OtoAccountController::class, 'readPlaces'])->whereNumber('account')->middleware('throttle:6,1,oto-places')->name('places.read');
+        Route::post('{account}/places', [OtoAccountController::class, 'savePlaces'])->whereNumber('account')->name('places.save');
+        Route::post('{account}/cities/read', [OtoAccountController::class, 'readCities'])->whereNumber('account')->middleware('throttle:6,1,oto-cities')->name('cities.read');
+        Route::post('{account}/rules', [OtoAccountController::class, 'addRule'])->whereNumber('account')->name('rules.add');
+        Route::post('{account}/rules/{rule}/remove', [OtoAccountController::class, 'removeRule'])->whereNumber(['account', 'rule'])->name('rules.remove');
+        Route::post('{account}/goods', [OtoAccountController::class, 'saveGoods'])->whereNumber('account')->name('goods.save');
+        Route::post('{account}/labels', [OtoAccountController::class, 'labels'])->whereNumber('account')->middleware('throttle:6,1,oto-labels')->name('labels');
+    });
 
     // The places of the carriers and ours, in every scope that is worked with. Nothing here calls a carrier: a list is read by the background job.
     Route::middleware(OnlyWhileThePlacesAreWorkedWith::class)->prefix('places')->as('places.')->group(function () {

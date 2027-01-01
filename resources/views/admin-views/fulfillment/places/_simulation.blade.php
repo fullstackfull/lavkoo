@@ -25,7 +25,7 @@
                                 <h4>{{ $one['scope'] ? $nameOfScope($scopes->firstWhere('id', $one['scope']->id)) : $carrierName($one['carrier']) }}</h4>
                                 <p><x-k.badge :tone="['served' => 'success', 'not_served' => 'danger', 'needs_link' => 'warning'][$one['answer']->service->value] ?? 'neutral'">{{ translate('place_answer_' . $one['answer']->service->value) }}</x-k.badge>@if ($one['answer']->reason)<span>{{ translate('place_why_' . $one['answer']->reason) }}</span>@endif</p>
                                 @if ($one['answer']->fields !== [])<p>@foreach ($one['answer']->fields as $field => $value)<span><code dir="ltr">{{ $field }}</code>: <bdi><b>{{ $value }}</b></bdi></span>@endforeach</p>@endif
-                                @if ($one['link'])<p>{{ translate('places_link') }} <span class="k-num">#{{ $one['link']->id }}</span> · {{ translate('city_method_' . ($one['link']->method === 'auto_unique' ? 'auto_unique' : 'manual')) }}@if ($one['link']->rule_name) · {{ translate('place_rule_' . $one['link']->rule_name) }}@endif</p>@endif
+                                @if ($one['link'])<p><span>{{ translate('places_link') }} <span class="k-num">#{{ $one['link']->id }}</span></span><span>{{ translate($one['link']->method === \App\Services\Geography\Matching\AutomaticLinks::METHOD ? 'city_method_auto_unique' : 'city_method_manual') }}</span>@if ($one['link']->rule_name)<span>{{ translate('place_rule_' . $one['link']->rule_name) }}</span>@endif</p>@endif
                             </div><div></div>
                         </li>
                     @endforeach

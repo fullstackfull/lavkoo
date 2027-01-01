@@ -16,6 +16,9 @@ use RuntimeException;
  */
 final class PackageOfGeoNames
 {
+    /** Raised when the same files are sorted into other places or names than before. */
+    private const SORTED_AS = 2;
+
     public function __construct(private readonly GeoNamesFiles $files, private readonly GeoNamesPackage $package, private readonly OneAtATime $lock)
     {
     }
@@ -56,7 +59,7 @@ final class PackageOfGeoNames
             $takenOn = Carbon::createFromTimestamp((int) filemtime("{$from}/allCountries.zip"))->toDateString();
         }
 
-        $version = "geonames-{$what}-{$takenOn}";
+        $version = "geonames-{$what}-{$takenOn}-{$this->markOf($files)}";
         $target = $to ?? config('geography.directory') . "/incoming/{$version}.zip";
         File::ensureDirectoryExists(dirname($target), 0750);
         $this->package->make(files: $files, work: "{$work}/sorted", target: $target, version: $version, takenOn: $takenOn, countries: $country === null ? $only : [$country], onlyFileOf: $country, tell: $tell);
@@ -64,5 +67,13 @@ final class PackageOfGeoNames
         File::deleteDirectory($work);
 
         return $target;
+    }
+
+    /** The source writes its files anew each night, and a few of them within a day: another content is another version, the same content is the same one. */
+    private function markOf(string $files): string
+    {
+        $names = array_keys(config('geography.geonames.files'));
+
+        return substr(hash('sha256', self::SORTED_AS . implode(' ', array_map(static fn (string $name): string => is_file("{$files}/{$name}") ? hash_file('sha256', "{$files}/{$name}") : '-', $names))), 0, 6);
     }
 }

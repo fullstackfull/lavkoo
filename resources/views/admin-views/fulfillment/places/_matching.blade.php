@@ -4,7 +4,7 @@
     $keep = array_filter(request()->only(['ours', 'under', 'place', 'theirs', 'their_under']), is_string(...));
     $decide = route('admin.fulfillment-providers.places.decide', [$scope->id]);
     $about = $chosen;
-    $sure = $about === null ? '' : translate('places_this_counts_for') . ': ' . $nameOfScope($scope) . ' · ' . translate('places_environment_' . ($scope->environment === 'live' ? 'live' : 'test')) . '. ' . translate('places_for_every_order_there') . ' ' . translate('city_orders_waiting') . ': ' . $about['orders'];
+    $sure = $about === null ? '' : translate('places_this_counts_for') . ': ' . sideBySide([$nameOfScope($scope), $nameOfEnvironment($scope->environment)]) . '. ' . translate('places_for_every_order_there') . ' ' . translate('city_orders_waiting') . ': ' . $about['orders'];
 @endphp
 
 @if ($about !== null)
@@ -17,7 +17,7 @@
                 <p>{{ implode(' / ', array_column($place->path, 'name')) }} <span class="k-num">#{{ $place->id }}</span></p>
                 @if ($about['names'] !== [])<p>{{ translate('places_other_names') }}: {{ implode('، ', $about['names']) }}</p>@endif
                 <p>@if ($standing)<x-k.badge :tone="$tone[$standing->status->value]">{{ translate('mapping_status_' . $standing->status->value) }}</x-k.badge>
-                    <span>{{ translate('city_method_' . ($standing->method === 'auto_unique' ? 'auto_unique' : 'manual')) }}@if ($standing->rule_name) · {{ translate('place_rule_' . $standing->rule_name) }}@endif · {{ $standing->approved_at?->diffForHumans() }}</span>
+                    <span>{{ translate($standing->method === \App\Services\Geography\Matching\AutomaticLinks::METHOD ? 'city_method_auto_unique' : 'city_method_manual') }}</span>@if ($standing->rule_name)<span>{{ translate('place_rule_' . $standing->rule_name) }}</span>@endif<span>{{ $standing->approved_at?->diffForHumans() }}</span>
                 @elseif ($about['held'])<x-k.badge tone="danger">{{ translate('place_held_' . $about['held']->held_reason) }}</x-k.badge>
                 @else<x-k.badge tone="warning">{{ translate('places_not_linked_yet') }}</x-k.badge>@endif
                 @if ($about['orders'] > 0)<x-k.badge tone="danger">{{ translate('city_orders_waiting') }}: {{ $about['orders'] }}</x-k.badge>@endif</p>

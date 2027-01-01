@@ -2,7 +2,8 @@
 <section class="k-pane k-night k-stage k-match__stands">
     <div><b class="k-num">{{ $questions->total() }}</b><span>{{ translate('places_waiting_for_a_decision') }}</span></div>
     <div><b class="k-num">{{ $figures['orders'] }}</b><span>{{ translate('places_orders_that_wait') }}</span></div>
-    <p>{{ $figures['needed'] === 0 ? translate('places_nobody_needs_one_yet') : translate('places_settled_by_itself') . ': ' . percentInFigures(figure: (string) $figures['share_by_itself']) . ' · ' . translate('places_needed') . ': ' . $figures['needed'] }}</p>
+    <p>{{ $figures['needed'] === 0 ? translate('places_nobody_needs_one_yet') : translate('places_settled_by_itself') . ': ' . percentInFigures(figure: (string) $figures['share_by_itself']) }}</p>
+    @if ($figures['needed'] > 0)<p>{{ translate('places_needed') }}: {{ $figures['needed'] }}</p>@endif
 </section>
 
 @if ($sourceTrouble !== null)

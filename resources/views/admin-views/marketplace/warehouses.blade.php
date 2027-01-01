@@ -67,6 +67,15 @@
             <x-k.field :label="translate('short_name')" for="warehouse-code" :hint="translate('a_few_letters_to_find_it_by')" :error="$errors->first('code')">
                 <input type="text" name="code" id="warehouse-code" class="form-control k-short" maxlength="40" value="{{ old('code') }}" dir="ltr">
             </x-k.field>
+            @if ($countries !== [])
+                <x-k.field :label="translate('country')" for="warehouse-country" :error="$errors->first('country') ?: $errors->first('city_id')">
+                    <select name="country" id="warehouse-country" class="form-control">
+                        <option value="">{{ translate('choose') }}</option>
+                        @foreach ($countries as $country)<option value="{{ $country['name_en'] }}" @selected(old('country') === $country['name_en'])>{{ $country['name'] }}</option>@endforeach
+                    </select>
+                </x-k.field>
+                @include('partials.address._unified-address-fields', ['ui' => 'bs5', 'idPrefix' => 'warehouse-place', 'countrySelector' => '#warehouse-country', 'placeOnly' => true, 'address' => ['region_id' => old('region_id'), 'city_id' => old('city_id')]])
+            @endif
             <x-k.field :label="translate('address')" for="warehouse-address" :error="$errors->first('address')">
                 <input type="text" name="address" id="warehouse-address" class="form-control" maxlength="512" value="{{ old('address') }}">
             </x-k.field>
@@ -81,3 +90,9 @@
         </form>
     </div>
 @endsection
+
+@if ($countries !== [])
+    @push('script')
+        @include('partials.address._unified-address-script')
+    @endpush
+@endif
