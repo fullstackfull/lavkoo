@@ -78,6 +78,24 @@ final class WholeShop
         'supplier_claims.direct_order_line_id' => 1,
         'direct_collections.direct_order_id' => 1,
         'direct_supply_closed_books.legal_entity_id' => 1,
+        // What the connection with Odoo keeps: each row belongs to the first scope, company and account.
+        'odoo_approvals.local_id' => 1, 'odoo_approvals.scope_id' => 1,
+        'odoo_conflicts.scope_id' => 1, 'odoo_conflicts.local_id' => 1, 'odoo_conflicts.remote_id' => 1,
+        'odoo_connections.account_id' => 1,
+        'odoo_cursors.scope_id' => 1,
+        'odoo_events.local_id' => 1,
+        'odoo_heard.scope_id' => 1, 'odoo_heard.remote_id' => 1,
+        'odoo_links.scope_id' => 1, 'odoo_links.local_id' => 1, 'odoo_links.remote_id' => 1,
+        'odoo_policies.scope_id' => 1,
+        'odoo_scopes.account_id' => 1, 'odoo_scopes.database_id' => 1, 'odoo_scopes.company_id' => 1, 'odoo_scopes.storefront_country' => 'SA',
+        'odoo_shapes.account_id' => 1,
+        'odoo_tax_decisions.legal_entity_id' => 1, 'odoo_tax_decisions.ref_id' => 1, 'odoo_tax_decisions.country' => 'SA',
+        'odoo_tax_goods_classes.legal_entity_id' => 1, 'odoo_tax_goods_classes.country' => 'SA', 'odoo_tax_goods_classes.subject_id' => 1,
+        'odoo_tax_registrations.legal_entity_id' => 1, 'odoo_tax_registrations.country' => 'SA',
+        'odoo_tax_rules.legal_entity_id' => 1, 'odoo_tax_rules.country' => 'SA',
+        'odoo_tax_sending_settings.legal_entity_id' => 1, 'odoo_tax_sending_settings.country' => 'SA',
+        'odoo_tax_ties.scope_id' => 1, 'odoo_tax_ties.legal_entity_id' => 1, 'odoo_tax_ties.rule_id' => 1, 'odoo_tax_ties.odoo_company_id' => 1, 'odoo_tax_ties.odoo_tax_id' => 1,
+        'odoo_writes.scope_id' => 1, 'odoo_writes.local_id' => 1,
     ];
 
     private const MOMENTS_TO_COME = '/(end|expire|expires|until|valid_to|release|due)/';

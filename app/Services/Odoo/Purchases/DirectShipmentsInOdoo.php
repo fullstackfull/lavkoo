@@ -50,7 +50,7 @@ class DirectShipmentsInOdoo implements HearsOdoo
 
     public function where(OdooScope $scope): array
     {
-        return [['company_id', '=', $scope->companyId], ['state', '=', 'done'], ['purchase_line_id', '!=', false], ['picking_type_id.code', '=', 'dropship']];
+        return [['company_id', '=', $scope->companyId], ['state', '=', 'done'], ['purchase_line_id', '!=', false], ['picking_id.picking_type_id.code', '=', 'dropship']];
     }
 
     public function alsoChangesWith(): array

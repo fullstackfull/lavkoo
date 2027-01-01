@@ -10,6 +10,7 @@ Every switch is off in every shop. Not switched on in production.
 |---|---|
 | stood before | suppliers, purchase orders into our own stock, invoices and the cost ledger, cost layers, providers that ship for a supplier |
 | built, passed on the simulator | where the goods of a line come from; agreements; one request for each supplier; what was sent, delivered and returned; bills, credit notes and their division; claims; the supplier's account; closed books; the margin of a line; the pages; requests, bills and shipments told to Odoo and read from it |
+| built, passed on the simulator of 17.0, 18.0 and 19.0 | the tax of every line of a bill by the rules of the company; an order and a bill whose answers were lost stand there once |
 | verified on a test Odoo 17.0, 18.0 and 19.0 | the order Odoo's own rule makes is tied, confirmed and billed without a second one or a unit on our shelf; the order the shop makes goes straight to the customer and can be taken back; a bill typed in there is found |
 | not built | see *Not covered* |
 
@@ -23,7 +24,8 @@ Every switch is off in every shop. Not switched on in production.
 4. The supplier's number, acceptance, shipment, tracking, delivery and return are kept. Our stock does not move.
 5. The cost is *estimated, waiting for the supplier's bill*, or unknown when nobody said it. It is never nothing, and no bill is made up.
 6. A **bill** comes by file, by paste, by hand or through `SupplierBills::receive()`. Its lines are divided over requests; the parts never exceed the line or the units asked for. Approval makes the cost actual.
-7. What is returned or called off after it was billed is a **claim** until the supplier's credit note comes.
+7. Going to Odoo, the tax of every line of the bill is asked of [the tax rules](taxes.md), direction Purchase. With `decide` on, the answer is kept and nothing else changes. With `hold` on as well, the taxes of the rules go with the bill, and it waits while one line is not decided, not tied, or comes to another tax than the supplier charged. With both off, the one tax set for purchases is used, as before.
+8. What is returned or called off after it was billed is a **claim** until the supplier's credit note comes.
 
 ## The figures the tests hold
 
@@ -49,12 +51,16 @@ Every switch is off in every shop. Not switched on in production.
 11. The pages need the permission of the operational costs. An employee of one country is refused, for a bill covers several.
 12. In Odoo a bill is a draft. Posting needs its own switch, an approval and the same amount there. An order that also serves another sale is neither confirmed nor cancelled from here. No method that sends a message is called.
 13. The entry in the side menu is there while everything is off: it is where the switches are. It is the only difference.
+14. The day of the tax of a bill is the date the supplier wrote on it, and its country that of the company that buys. `to` and the class of the goods are said only when every part of the line says the same; the country a supplier sells from is kept nowhere, so a rule that asks for it holds the bill.
+15. A credit note is taxed as the line it takes back was. One that takes back parts of several lines waits.
+16. A tax that Odoo expects inside the price holds the bill: the price of a supplier is written without it.
 
 ## Questions for the owner
 
 1. Is the tax of a supplier's bill a cost for each company? Until it is said, each bill waits for a person.
 2. May a supplier's bill be posted in Odoo by the shop, or only drafted? It is drafted.
 3. Who is liable for goods lost between supplier and customer, by contract? It is a claim a person opens.
+4. For the accountant: is the date on a supplier's bill the day its tax counts, in every company? And what of a tax a supplier charges a company that is not registered? Until a rule says so, such a bill waits.
 
 ## Not covered
 
@@ -72,6 +78,7 @@ The guards are red and were not touched. Lines of the engine are in [engine.md](
 - `docs/gcc/table-ownership.json`, `tables`: `supply_agreements`, `supplier_bills`, `supplier_money`, `direct_supply_closed_books`: `legal_entity` by `legal_entity_id`. `direct_orders`: `legal_entity` by `legal_entity_id`, and `storefront` by `storefront_country`. `supply_sources`, `direct_order_lines`, `direct_deliveries`, `direct_collections`, `supplier_claims`: `derived` from the request or the sale. `supplier_bill_shares`, `supplier_money_uses`: `derived` from the bill.
 - `ACompanyIsWrittenFromItsCountryTest`, SOURCES: `DirectOrders` (`$whose['company']`, the company of the sale), `SupplyAgreements`, `SupplierBills`, `SupplierAccounts`, `ClosedBooks` (chosen by a person, or that of the corrected bill or the request), `ShopNews` (`$company`, of the row). READS_ONLY: the models `DirectOrder`, `SupplierBill`, `SupplierMoney`, `SupplyAgreement`, `DirectSupplyClosedBook`; `DirectBillPosting`, `WhoseSale`, `SupplierBillsToMatch`, `BillsInOdoo`, `WriteTheBillInOdoo`, `DirectSupplyRepository`, the three controllers and two requests of the pages.
 - `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest` and its fixture: `DirectOrders::make` 1, `::tell` 1, `SupplyAgreements` 1, `::draft` 2, `::answering` 1, `WhoseSale::of` 1, `AgreementRequest::rules` 1, `agreements.blade.php` 6, all taken for the shop.
+- `StaffOrderInventory` and the document `StaffScopeDocTest` reads: `DirectOrderController`, `SaleController` (`GET admin/odoo/purchases/sales/{type}/{sale}`): an employee bound to a country is refused, for a bill covers several.
 - `PersonalColumns`: `supplier_claims.reason`, a code of ours. The notes of this part are emptied in a copy.
 
 ## Taken from Premier Dash (`96e71f59f49a82249df093f9176c9ff4bc8a3763`, read only)

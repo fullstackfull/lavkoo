@@ -29,7 +29,7 @@ final readonly class PurchaseWrite implements OdooWrite, StatesAnAmount
         self::CANCEL_REQUEST => [OdooDomain::Dropship, 'purchase.order', 'button_cancel', [], true],
         self::PLACE_ORDER => [OdooDomain::Purchasing, 'purchase.order', 'create', self::ORDER_FIELDS, false],
         self::WRITE_BILL => [OdooDomain::Purchasing, 'account.move', 'create', [
-            'move_type', 'partner_id', 'company_id', 'currency_id', 'journal_id', 'ref', 'invoice_date', 'invoice_date_due', 'invoice_origin', 'reversed_entry_id', 'invoice_line_ids', 'invoice_line_ids.name', 'invoice_line_ids.quantity',
+            'move_type', 'partner_id', 'company_id', 'currency_id', 'journal_id', 'ref', 'invoice_date', 'invoice_date_due', 'invoice_origin', 'reversed_entry_id', 'fiscal_position_id', 'invoice_line_ids', 'invoice_line_ids.name', 'invoice_line_ids.quantity',
             'invoice_line_ids.price_unit', 'invoice_line_ids.product_id', 'invoice_line_ids.purchase_line_id', 'invoice_line_ids.tax_ids',
         ], false],
         self::POST_BILL => [OdooDomain::Purchasing, 'account.move', 'action_post', [], true],

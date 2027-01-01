@@ -14,7 +14,7 @@ class OdooThatBuys extends OdooInMemory
 {
     private const MANY2ONE = ['partner_id' => 'res.partner', 'company_id' => 'res.company', 'currency_id' => 'res.currency', 'picking_type_id' => 'stock.picking.type', 'dest_address_id' => 'res.partner',
         'product_id' => 'product.product', 'order_id' => 'purchase.order', 'sale_line_id' => 'sale.order.line', 'purchase_line_id' => 'purchase.order.line', 'journal_id' => 'account.journal',
-        'reversed_entry_id' => 'account.move', 'partner_shipping_id' => 'res.partner', 'origin_returned_move_id' => 'stock.move'];
+        'reversed_entry_id' => 'account.move', 'fiscal_position_id' => 'account.fiscal.position', 'partner_shipping_id' => 'res.partner', 'origin_returned_move_id' => 'stock.move'];
 
     public function __construct(string $host)
     {
@@ -29,7 +29,7 @@ class OdooThatBuys extends OdooInMemory
             'stock.move' => ['purchase_line_id', 'state', 'quantity', 'date', 'origin_returned_move_id', 'company_id'],
             'purchase.order' => ['partner_id', 'company_id', 'currency_id', 'picking_type_id', 'dest_address_id', 'origin', 'partner_ref', 'state', 'amount_untaxed', 'amount_total', 'order_line'],
             'purchase.order.line' => ['order_id', 'company_id', 'currency_id', 'product_id', 'product_qty', 'price_unit', 'sale_line_id', 'state', 'display_type', 'name'],
-            'account.move' => ['move_type', 'partner_id', 'company_id', 'currency_id', 'journal_id', 'ref', 'invoice_date', 'invoice_date_due', 'invoice_origin', 'reversed_entry_id', 'state', 'payment_state',
+            'account.move' => ['move_type', 'partner_id', 'company_id', 'currency_id', 'journal_id', 'ref', 'invoice_date', 'invoice_date_due', 'invoice_origin', 'reversed_entry_id', 'fiscal_position_id', 'state', 'payment_state',
                 'amount_untaxed', 'amount_tax', 'amount_total', 'amount_residual', 'invoice_line_ids'],
             'account.move.line' => ['name', 'quantity', 'price_unit', 'product_id', 'purchase_line_id', 'tax_ids'],
         ] as $model => $fields) {
@@ -82,7 +82,7 @@ class OdooThatBuys extends OdooInMemory
         }
         // What a search through the operation type reads.
         if ($isNew && in_array($model, ['purchase.order.line', 'stock.move'], true)) {
-            $this->records[$model][$id] += $model === 'stock.move' ? ['picking_type_id.code' => 'dropship'] : [
+            $this->records[$model][$id] += $model === 'stock.move' ? ['picking_id.picking_type_id.code' => 'dropship'] : [
                 'order_id.picking_type_id.code' => 'dropship', 'display_type' => false, 'state' => $this->records['purchase.order'][$values['order_id']]['state'] ?? 'draft', 'currency_id' => 3,
             ];
         }

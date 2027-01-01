@@ -9,6 +9,8 @@
 #   lab.sh where   <release>   the address, the database, the logins and the keys of the running lab, as JSON
 #   lab.sh prove   <release>   asks the running lab every question of docs/odoo/lab/<release>.md and prints the answers
 #   lab.sh record  <release>   resets, asks, and writes the answers under the hand-written part of that page
+#   lab.sh shape   <release>   writes the fields and rights the simulator of the tests goes by
+#   lab.sh compare <release>   asks the simulator the same questions and lays its answers beside that page; needs PHP and no Odoo
 #
 # Everything lives in ODOO_LAB_HOME (default /opt/odoo-lab), outside the repository, keys included. It listens on 127.0.0.1 only.
 set -euo pipefail
@@ -151,6 +153,26 @@ page.write_text(head + mark + f'\n\n## Every question and its answer\n\nSource: 
 PY
 }
 
+shape() {
+    database_is_up
+    # shellcheck disable=SC2046
+    as_lab env ODOO_LAB_SHAPE="$state/shape.json" "$venv/bin/python" "$source_dir/odoo-bin" shell $(odoo_options "$database" data) --no-http --log-level=error < "$HERE/shape.py"
+    cp "$state/shape.json" "$HERE/../../tests/Support/Odoo/shape-$release.json"
+}
+
+compare() {
+    local home port_of_it=$((port - 200)) running
+    home="$(mktemp -d)"
+    ODOO_LAB_SIMULATOR="$home" ODOO_LAB_RELEASE="$release" php -S "127.0.0.1:$port_of_it" "$HERE/simulator.php" >"$home/log" 2>&1 &
+    running=$!
+    # shellcheck disable=SC2064
+    trap "kill $running; rm -rf '$home'" EXIT
+    until curl --silent --noproxy '*' --output /dev/null "http://127.0.0.1:$port_of_it/web/version"; do kill -0 "$running"; sleep 0.1; done
+    export PYTHONDONTWRITEBYTECODE=1
+    python3 "$HERE/prove.py" "$home/keys.json" "http://127.0.0.1:$port_of_it" "$database" "$release" >"$home/answers.md"
+    python3 "$HERE/compare.py" "$HERE/../../docs/odoo/lab/$release.md" "$home/answers.md"
+}
+
 case "$command" in
     install) install_release ;;
     make) make_database ;;
@@ -162,5 +184,7 @@ case "$command" in
     where) where_is_it ;;
     prove) shift; shift || true; "$venv/bin/python" "$HERE/prove.py" "$state/keys.json" "http://127.0.0.1:$port" "$database" "$release" "$@" ;;
     record) record ;;
-    *) sed -n '2,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
+    shape) shape ;;
+    compare) compare ;;
+    *) sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

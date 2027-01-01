@@ -27,6 +27,7 @@ class WriteTheBillInOdoo implements TellsOdoo
     public function __construct(
         private readonly PlacesInOdoo $places,
         private readonly LinkBook $links,
+        private readonly TaxesOfABill $taxes,
     ) {
     }
 
@@ -70,6 +71,7 @@ class WriteTheBillInOdoo implements TellsOdoo
         $moveType = $isCredit ? 'in_refund' : 'in_invoice';
         $corrected = $bill->corrects_invoice_id === null ? null
             : ($this->links->remoteOf($scope, new LocalRef(type: 'supplier_bill', id: (string) $bill->corrects_invoice_id), 'account.move') ?? throw new OdooStoppedHere('corrected_bill_not_there_yet'));
+        $taxes = $this->taxes($scope, $bill);
 
         return new PurchaseWrite(
             name: PurchaseWrite::WRITE_BILL,
@@ -77,8 +79,8 @@ class WriteTheBillInOdoo implements TellsOdoo
             values: array_filter([
                 'move_type' => $moveType, 'partner_id' => $supplier, 'company_id' => $scope->companyId, 'currency_id' => $currency, 'ref' => $invoice->invoice_number,
                 'journal_id' => (int) $this->places->required($scope, OdooDomain::Purchasing, 'purchase_journal'), 'invoice_date' => $invoice->invoice_date->toDateString(),
-                'invoice_date_due' => $bill->due_on?->toDateString(), 'invoice_origin' => $this->places->reference($scope, $local), 'reversed_entry_id' => $corrected?->id,
-                'invoice_line_ids' => $invoice->items->flatMap(fn (OperationalCostInvoiceItem $item): array => $this->lines($scope, $bill, $item))->map(static fn (array $line): array => [0, 0, $line])->all(),
+                'invoice_date_due' => $bill->due_on?->toDateString(), 'invoice_origin' => $this->places->reference($scope, $local), 'reversed_entry_id' => $corrected?->id, 'fiscal_position_id' => $taxes['position'],
+                'invoice_line_ids' => $invoice->items->flatMap(fn (OperationalCostInvoiceItem $item): array => $this->lines($scope, $item, $taxes['lines'][(string) $item->id]))->map(static fn (array $line): array => [0, 0, $line])->all(),
             ], static fn (mixed $value): bool => $value !== null),
             foundBy: [['move_type', '=', $moveType], ['partner_id', '=', $supplier], ['company_id', '=', $scope->companyId], ['ref', 'in', $this->spellings($invoice->invoice_number)], ['state', '!=', 'cancel']],
             same: ['move_type' => $moveType, 'partner_id' => $supplier, 'company_id' => $scope->companyId, 'currency_id' => $currency, 'ref' => $invoice->invoice_number, 'amount_total' => Money::of($invoice->total)->abs()],
@@ -95,11 +97,11 @@ class WriteTheBillInOdoo implements TellsOdoo
      * A line for each part of a line of the bill, on the purchase order it is for, and one for what nobody divided yet: together exactly the line of the bill, in its quantity
      * and its amount. Where the units do not go into the amount without a rest, the amount is written as one, because the money has to be right to the last place.
      *
+     * @param list<int> $taxes
      * @return list<array<string, mixed>>
      */
-    private function lines(OdooScope $scope, SupplierBill $bill, OperationalCostInvoiceItem $item): array
+    private function lines(OdooScope $scope, OperationalCostInvoiceItem $item, array $taxes): array
     {
-        $taxes = $this->taxes($scope, $bill, $item);
         $left = ['quantity' => Money::of($item->quantity ?? 1), 'amount' => Money::of($item->amount)->abs()];
         $lines = [];
         foreach (SupplierBillShare::query()->where('invoice_item_id', $item->id)->where('counts', true)->with('line')->orderBy('id')->get() as $share) {
@@ -130,21 +132,18 @@ class WriteTheBillInOdoo implements TellsOdoo
         ];
     }
 
-    /** @return list<int> */
-    private function taxes(OdooScope $scope, SupplierBill $bill, OperationalCostInvoiceItem $item): array
+    /** @return array{position: int|null, lines: array<string, list<int>>} by line of the bill */
+    private function taxes(OdooScope $scope, SupplierBill $bill): array
     {
-        $tax = Money::ofNullable($item->tax_amount);
-        if ($tax !== null && $tax->isZero()) {
-            return [];
-        }
+        $items = $bill->invoice->items;
+        $isFreeOfTax = static fn (OperationalCostInvoiceItem $item): bool => Money::ofNullable($item->tax_amount)?->isZero() ?? false;
         // No tax written on a bill is a question, not a tax of nothing: the person who decides about the bill answers it.
-        if ($bill->tax_state === SupplierBills::TAX_UNDECIDED) {
+        if ($bill->tax_state === SupplierBills::TAX_UNDECIDED && !$items->every($isFreeOfTax)) {
             throw new OdooStoppedHere('tax_undecided');
         }
-        if ($tax === null) {
-            return [];
-        }
 
-        return [(int) $this->places->required($scope, OdooDomain::Purchasing, 'purchase_tax')];
+        return $this->taxes->of($scope, $bill) ?? ['position' => null, 'lines' => $items->mapWithKeys(fn (OperationalCostInvoiceItem $item): array => [
+            (string) $item->id => $item->tax_amount === null || $isFreeOfTax($item) ? [] : [(int) $this->places->required($scope, OdooDomain::Purchasing, 'purchase_tax')],
+        ])->all()];
     }
 }
