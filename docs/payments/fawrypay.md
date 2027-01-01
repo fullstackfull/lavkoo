@@ -95,7 +95,7 @@ State V2 and notification V2 name no currency, and the engine settles nothing wh
 
 ## Proposed to whoever keeps the guards
 
-`EveryGatewayIsDescribedByWhatItsCodeDoesTest::test_every_name_the_shop_knows_a_gateway_by_has_one_description` **fails on this branch**: it wants every described gateway in one of the older lists, and `fawrypay` stands in none, because it only ever runs through the engine. Each of those lists is counted by another test. Proposed: the connectors that are registered count as a list of their own there, with `...array_map(static fn (PaymentConnector $one): string => $one->describe()->key, app(PaymentConnectors::class)->all())` in `everyNameInAList()`, or whatever that register calls its list.
+`EveryGatewayIsDescribedByWhatItsCodeDoesTest::test_every_name_the_shop_knows_a_gateway_by_has_one_description` **fails on this branch** and is the only one that does because of it: it wants every described gateway in one of the older lists, and `fawrypay` stands in none, because it only ever runs through the engine. Each of those lists is counted by another test. Proposed for `everyNameInAList()`: `...array_map(static fn (PaymentConnector $one): string => $one->describe()->key, iterator_to_array(app()->tagged('payments.connectors'), false)),`, so that a connector is a list of its own. Tried, the test passes with it; not committed, because the file is not this part's.
 
 ## What only the contract answers
 
