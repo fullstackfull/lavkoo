@@ -61,9 +61,10 @@ final readonly class CarrierAccounts
         );
     }
 
-    /** A book gives no name of an account, and several of one country are told apart by their number. */
+    /** An account whose book gives it no name is told by its number. */
     private static function outOfABook(string $carrier, ProviderConfig $account): AccountOfACarrier
     {
+        $name = $account->get('name');
         $settings = ['environment' => $account->get('environment')];
         foreach ((array) config('carrier_places.settings_that_name_an_account') as $key) {
             $settings[$key] = $account->get($key);
@@ -76,7 +77,7 @@ final readonly class CarrierAccounts
             environment: self::environmentIn($settings),
             baseUrl: $account->baseUrl,
             isEnabled: $account->enabled,
-            name: '#' . $account->accountId,
+            name: is_string($name) && trim($name) !== '' ? trim($name) : '#' . $account->accountId,
             settings: array_filter($settings, static fn (mixed $value): bool => $value !== null),
         );
     }
