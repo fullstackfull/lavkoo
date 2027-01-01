@@ -236,6 +236,14 @@ class OdooClient
         return $this->execute($account, 'odoo.engine_read', $model, 'fields_get', [], ['attributes' => $attributes], json2: ['attributes' => $attributes]);
     }
 
+    /** Whether the user of the key may `read`, `create` or `write` a model. A list that comes back empty does not say so. */
+    public function mayDo(SalesChannelAccount $account, string $model, string $right, int $majorVersion): OdooAnswer
+    {
+        return $majorVersion >= 18
+            ? $this->execute($account, 'odoo.engine_read', $model, 'has_access', [[], $right], json2: ['operation' => $right])
+            : $this->execute($account, 'odoo.engine_read', $model, 'check_access_rights', [$right, false], json2: null);
+    }
+
     /**
      * One call that changes something, sent once. Which model and method it may be is decided by the engine's register and never by a request.
      *

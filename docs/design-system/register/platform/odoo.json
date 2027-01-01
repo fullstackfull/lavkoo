@@ -14,8 +14,7 @@
         "fields": 12,
         "uploads": 1,
         "old look": 0,
-        "state": "composed",
-        "composed": "The lines of the bank beside the one that was chosen and the payouts it may have paid"
+        "state": "waits"
     },
     "resources/views/admin-views/odoo/channels/bank.blade.php": {
         "name": "Bank",
@@ -25,8 +24,7 @@
         ],
         "fields": 4,
         "old look": 0,
-        "state": "composed",
-        "composed": "The accounts of the companies and how far each was read"
+        "state": "waits"
     },
     "resources/views/admin-views/odoo/channels/index.blade.php": {
         "name": "Index",
@@ -36,8 +34,7 @@
         ],
         "fields": 8,
         "old look": 0,
-        "state": "composed",
-        "composed": "Who owes, by marketplace, gateway and carrier: what is open, what is held and how its papers come"
+        "state": "waits"
     },
     "resources/views/admin-views/odoo/channels/look.blade.php": {
         "name": "Look",
@@ -48,8 +45,7 @@
         ],
         "fields": 7,
         "old look": 0,
-        "state": "composed",
-        "composed": "What a file holds before it is taken: its sums, the labels nobody knows, and the column each thing was read from"
+        "state": "waits"
     },
     "resources/views/admin-views/odoo/channels/source.blade.php": {
         "name": "Source",
@@ -65,8 +61,7 @@
         "fields": 10,
         "uploads": 1,
         "old look": 0,
-        "state": "composed",
-        "composed": "The statements of one payer beside the payouts it announced, and the sheet that brings a file"
+        "state": "waits"
     },
     "resources/views/admin-views/odoo/channels/statement.blade.php": {
         "name": "Statement",
@@ -82,8 +77,110 @@
         "tables": 2,
         "fields": 5,
         "old look": 0,
-        "state": "composed",
-        "composed": "The falls from what was sold down to what the bank shows, then the lines that wait for a name, each fee by who tells of it, and the lines"
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/engine/centre.blade.php": {
+        "name": "Centre",
+        "kind": "page",
+        "windows": [
+            "odoo-lift-{{ $stop->id }}",
+            "odoo-settle",
+            "odoo-stop",
+            "odoo-turn",
+            "odoo-turn-proof"
+        ],
+        "forms": [
+            "admin.accounting.odoo.shops.lift",
+            "admin.accounting.odoo.shops.settle",
+            "admin.accounting.odoo.shops.stop",
+            "admin.accounting.odoo.shops.turn"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/engine/connection.blade.php": {
+        "name": "Connection",
+        "kind": "page",
+        "windows": [
+            "odoo-another",
+            "odoo-connection",
+            "odoo-gone",
+            "odoo-notices",
+            "odoo-writes"
+        ],
+        "forms": [
+            "admin.accounting.odoo.shops.connections.another",
+            "admin.accounting.odoo.shops.connections.destroy",
+            "admin.accounting.odoo.shops.connections.look",
+            "admin.accounting.odoo.shops.connections.notices",
+            "admin.accounting.odoo.shops.connections.notices.close",
+            "admin.accounting.odoo.shops.connections.store",
+            "admin.accounting.odoo.shops.connections.streams",
+            "admin.accounting.odoo.shops.connections.writes"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/engine/stream.blade.php": {
+        "name": "Stream",
+        "kind": "page",
+        "windows": [
+            "odoo-accept-{{ $key }}",
+            "odoo-decide-{{ $key }}",
+            "odoo-open"
+        ],
+        "forms": [
+            "admin.accounting.odoo.shops.stop",
+            "admin.accounting.odoo.shops.streams.accept",
+            "admin.accounting.odoo.shops.streams.decide",
+            "admin.accounting.odoo.shops.streams.open",
+            "admin.accounting.odoo.shops.streams.preview"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/engine/ties.blade.php": {
+        "name": "Ties",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.shops.ties.destroy",
+            "admin.accounting.odoo.shops.ties.index",
+            "admin.accounting.odoo.shops.ties.store"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/engine/trail.blade.php": {
+        "name": "Trail",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.shops.trail"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/odoo/engine/waiting.blade.php": {
+        "name": "Waiting",
+        "kind": "page",
+        "windows": [
+            "odoo-no-{{ $row->id }}",
+            "odoo-yes-{{ $row->id }}"
+        ],
+        "forms": [
+            "admin.accounting.odoo.shops.waiting.approval",
+            "admin.accounting.odoo.shops.waiting.conflict",
+            "admin.accounting.odoo.shops.waiting.event",
+            "admin.accounting.odoo.shops.waiting.heard",
+            "admin.accounting.odoo.shops.waiting.unknown"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "waits"
     },
     "resources/views/admin-views/odoo/expenses/contracts.blade.php": {
         "name": "Contracts",

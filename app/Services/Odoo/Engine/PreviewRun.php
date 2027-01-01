@@ -44,15 +44,24 @@ class PreviewRun
                 }
             }
         }
+        OdooPolicy::query()->where('scope_id', $scope->id)->where('domain', $domain->value)->get()->each(static fn (OdooPolicy $policy): bool => $policy->update([
+            'preview' => $found + ['version' => $policy->version, 'at' => now()->toIso8601String()],
+        ]));
 
         return $found;
     }
 
-    /** A person saw what it would do and lets the domain begin. */
-    public function accept(OdooScope $scope, OdooDomain $domain, int $adminId): void
+    /** A person saw what it would do and lets the domain begin. False when there is no preview of what is decided now. */
+    public function accept(OdooScope $scope, OdooDomain $domain, int $adminId): bool
     {
-        OdooPolicy::query()->where('scope_id', $scope->id)->where('domain', $domain->value)->update(['previewed_at' => now(), 'previewed_by' => $adminId]);
-        $this->trail->write('preview_accepted', $domain->value, adminId: $adminId, scopeId: $scope->id);
+        $policy = OdooPolicy::query()->where('scope_id', $scope->id)->where('domain', $domain->value)->first();
+        if ($policy === null || ($policy->preview['version'] ?? null) !== $policy->version
+            || OdooPolicy::query()->whereKey($policy->id)->where('version', $policy->version)->update(['previewed_at' => now(), 'previewed_by' => $adminId]) !== 1) {
+            return false;
+        }
+        $this->trail->write('preview_accepted', $domain->value, after: $policy->preview['results'], adminId: $adminId, scopeId: $scope->id);
+
+        return true;
     }
 
     /** @param callable(): string $preview */
