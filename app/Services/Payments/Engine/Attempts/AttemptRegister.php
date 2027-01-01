@@ -200,6 +200,25 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
         PaymentAttempt::query()->whereKey($attemptId)->where('state', PaymentState::CREATED)->update(['state' => PaymentState::WAITING, 'sent_at' => now()]);
     }
 
+    /**
+     * The order was let go of on a promise of the provider, and its money comes later. The ledger that keeps the promise settled the payment first; here it
+     * only stops holding back another payment. Answers whether that is so now.
+     */
+    public function carriedOutOnAPromise(string $attemptId, ?string $orderGroupId = null): bool
+    {
+        return DB::transaction(function () use ($attemptId, $orderGroupId): bool {
+            $attempt = PaymentAttempt::query()->lockForUpdate()->findOrFail($attemptId);
+            if ($attempt->carried_out_at !== null) {
+                return true;
+            }
+            if ($attempt->state !== PaymentState::AUTHORISED || !PaymentRequest::query()->whereKey($attempt->payment_request_id)->where('is_paid', 1)->exists()) {
+                return false;
+            }
+
+            return $attempt->forceFill(['carried_out_at' => now(), 'order_group_id' => $attempt->order_group_id ?? $orderGroupId])->save();
+        }, self::DEADLOCKS_TRIED_AGAIN);
+    }
+
     private function write(string $attemptId, ProviderAnswer $answer, string $kind): void
     {
         DB::transaction(function () use ($attemptId, $answer, $kind): void {
@@ -254,7 +273,7 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
         $stored = PaymentRequest::query()->findOrFail($attempt->payment_request_id);
         if ($stored->is_paid && $stored->transaction_id === $attempt->provider_reference) {
             // Another door settled it with this very reference, and carried out what it paid for.
-            $attempt->forceFill(['state' => PaymentState::COLLECTED, 'collected_at' => now(), 'carried_out_at' => now()])->save();
+            $attempt->forceFill(['state' => PaymentState::COLLECTED, 'collected_at' => now(), 'carried_out_at' => $attempt->carried_out_at ?? now()])->save();
             $this->tells->collected(attempt: $attempt);
 
             return;

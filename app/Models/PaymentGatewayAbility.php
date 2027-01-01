@@ -32,7 +32,7 @@ class PaymentGatewayAbility extends Model
     {
         return new GatewayAbility(
             gateway: $this->gateway,
-            country: $this->country,
+            country: $this->country_code,
             region: $this->region ?: null,
             orderCountries: $this->order_countries ?? [],
             currencies: $this->currencies ?? [],

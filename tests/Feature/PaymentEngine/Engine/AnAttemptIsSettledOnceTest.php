@@ -9,8 +9,10 @@ use App\Exceptions\PaymentWayNotOfferedException;
 use App\Models\PaymentAttempt;
 use App\Models\PaymentAttemptEvent;
 use App\Models\PaymentFollowUp;
+use App\Models\PaymentRequest;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
 use App\Services\Payments\Engine\Attempts\AsksTheProvider;
+use App\Services\Payments\Engine\Attempts\AttemptRegister;
 use App\Services\Payments\Engine\Attempts\FollowsAttempts;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
 use App\Services\Payments\Engine\Data\Attempt;
@@ -96,6 +98,26 @@ final class AnAttemptIsSettledOnceTest extends PaymentEngineTestCase
 
         $this->assertSettledOnce($attempt);
         self::assertSame(1, $this->rowOf($attempt)->credentials_version);
+    }
+
+    public function test_an_order_let_go_of_on_a_promise_is_shown_as_paid_and_holds_nothing_back(): void
+    {
+        $this->aShopThatCollects();
+        $attempt = $this->started();
+        $register = app(AttemptRegister::class);
+        $this->fake->provider->become($attempt->id, PaymentState::AUTHORISED);
+        $this->get(route(StartsAPayment::RETURN, ['attempt' => $attempt->id]))->assertOk();
+        self::assertFalse($register->carriedOutOnAPromise(attemptId: $attempt->id), 'Nobody settled the payment yet.');
+
+        PaymentRequest::query()->whereKey($attempt->paymentRequestId)->update(['is_paid' => 1, 'transaction_id' => $attempt->providerReference]);
+        self::assertTrue($register->carriedOutOnAPromise(attemptId: $attempt->id, orderGroupId: 'group-1'));
+        self::assertTrue($register->carriedOutOnAPromise(attemptId: $attempt->id, orderGroupId: 'group-2'));
+
+        self::assertSame([PaymentState::AUTHORISED, 'group-1'], [$this->rowOf($attempt)->state, $this->rowOf($attempt)->order_group_id]);
+        $this->get(route(StartsAPayment::RETURN, ['attempt' => $attempt->id]))->assertRedirectContains('payment-success');
+        $this->fake->provider->collect($attempt->id);
+        app(AsksTheProvider::class)->read(attemptId: $attempt->id);
+        self::assertSame(PaymentState::COLLECTED, $this->rowOf($attempt)->state);
     }
 
     /** @return array<string, array{array<string, mixed>, AttemptRaised}> */

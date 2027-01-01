@@ -74,7 +74,7 @@ final class GatewayAbilities
         $newest = $this->versions(gateway: $ability->gateway, country: $ability->country, region: $ability->region)[0]->version ?? 0;
         try {
             return PaymentGatewayAbility::query()->create([
-                'gateway' => $ability->gateway, 'country' => $ability->country, 'region' => (string) $ability->region, 'version' => $newest + 1,
+                'gateway' => $ability->gateway, 'country_code' => $ability->country, 'region' => (string) $ability->region, 'version' => $newest + 1,
                 'order_countries' => $ability->orderCountries, 'currencies' => $ability->currencies, 'channels' => $ability->channels,
                 'products' => $ability->products, 'protocol' => $ability->protocol, 'source' => $ability->source, 'proved_on' => $ability->provedOn,
                 'is_withdrawn' => $ability->isWithdrawn, 'written_by' => $by,

@@ -32,7 +32,7 @@ return new class extends Migration {
             Schema::create(self::ABILITIES, function (Blueprint $table): void {
                 $table->id();
                 $this->code($table->string('gateway', 64));
-                $this->code($table->string('country', 2));
+                $this->code($table->string('country_code', 2));
                 // Empty where the provider has one address for everybody, so that the key below counts it.
                 $this->code($table->string('region', 32)->default(''));
                 $table->unsignedInteger('version');
@@ -47,7 +47,7 @@ return new class extends Migration {
                 $table->unsignedBigInteger('written_by')->nullable();
                 $table->timestamps();
 
-                $table->unique(['gateway', 'country', 'region', 'version'], 'pga_gateway_country_region_version');
+                $table->unique(['gateway', 'country_code', 'region', 'version'], 'pga_gateway_country_region_version');
             });
         }
     }

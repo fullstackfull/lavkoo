@@ -449,9 +449,9 @@ final class SeveralContractsOfOneGatewayTest extends PaymentEngineTestCase
         Schema::create('products', static function (Blueprint $table): void {
             $table->id();
             foreach (['category_id', 'sub_category_id', 'sub_sub_category_id'] as $column) {
-                $table->unsignedBigInteger($column)->nullable();
+                $table->string($column)->nullable();
             }
-            $table->string('category_ids')->nullable();
+            $table->string('category_ids');
         });
         foreach ($shelves as $product => $category) {
             DB::table('products')->insert(['id' => $product, 'category_id' => 1, 'category_ids' => json_encode([['id' => (string) $category, 'position' => 1]])]);
