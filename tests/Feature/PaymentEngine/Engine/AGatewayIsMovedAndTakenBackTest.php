@@ -11,6 +11,7 @@ use App\Models\PaymentAttempt;
 use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentGatewayMove;
 use App\Models\PaymentGatewayOffer;
+use App\Models\PaymentRequest;
 use App\Models\PaymentSettingsVersion;
 use App\Services\Payments\Engine\Compare\ComparesTheChoices;
 use App\Services\Payments\Engine\Contracts\PaymentAttempts;
@@ -23,6 +24,8 @@ use App\Services\Payments\Engine\Move\MovePlan;
 use App\Services\Payments\Engine\Move\MovesAGateway;
 use App\Services\Payments\Engine\Move\OldAccount;
 use App\Services\Payments\GatewayAccountSecrets;
+use App\Services\Payments\Gateways\AccountOfThePayment;
+use App\Services\Payments\Gateways\WhoseAccount;
 use App\Services\Payments\SettlesAConfirmedPayment;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -87,6 +90,26 @@ final class AGatewayIsMovedAndTakenBackTest extends PaymentEngineTestCase
 
         $this->moves()->move(asked: $this->asked(), by: 7);
         self::assertSame([$assignment, true], [PaymentAccountAssignment::query()->sole()->id, PaymentAccountAssignment::query()->sole()->is_on]);
+    }
+
+    public function test_a_payment_that_was_open_before_the_move_is_settled_after_it_with_the_account_it_was_opened_with(): void
+    {
+        $account = $this->anAccountFor(country: 'AE', secrets: self::KEYS);
+        $ofTheAccount = PaymentRequest::query()->findOrFail($this->aPaymentStartedIn(country: 'AE', currency: 'AED', amount: 100.0)->id);
+        $ofTheShops = PaymentRequest::query()->findOrFail($this->aPaymentStartedIn(country: 'SA', currency: 'SAR', amount: 100.0)->id);
+
+        $this->moves()->move(asked: $this->asked(), by: 7);
+
+        $whose = app(AccountOfThePayment::class);
+        self::assertSame((int) $account->id, (int) $whose->of(gateway: self::PAYMOB, payment: $ofTheAccount->refresh())->id);
+        self::assertSame(WhoseAccount::TheShops, $whose->of(gateway: self::PAYMOB, payment: $ofTheShops->refresh()));
+        $settles = app(SettlesAConfirmedPayment::class);
+        self::assertNotNull($settles->settle(gateway: self::PAYMOB, paymentId: $ofTheAccount->id, reference: '701', minorUnits: 10000, currency: 'AED'));
+
+        $this->moves()->takeBack(gateway: self::PAYMOB, market: 'AE', by: 7);
+        self::assertNotNull($settles->settle(gateway: self::PAYMOB, paymentId: $ofTheShops->id, reference: '702', minorUnits: 10000, currency: 'SAR'));
+        self::assertSame([1, 1], [(int) $ofTheAccount->refresh()->is_paid, (int) $ofTheShops->refresh()->is_paid]);
+        self::assertSame(0, PaymentAttempt::query()->count(), 'What was open before the move is not made into an attempt of the engine.');
     }
 
     public function test_the_keys_all_shops_share_become_one_account_for_all_of_them(): void

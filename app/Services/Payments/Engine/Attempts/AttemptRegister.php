@@ -30,6 +30,7 @@ use App\Services\Payments\Engine\Data\ShownToPay;
 use App\Services\Payments\Engine\EngineTables;
 use App\Services\Payments\Engine\Routing\GatewayStops;
 use App\Services\Payments\Engine\Routing\WhatAnAccountOpens;
+use App\Services\Payments\NumberOfASettledPayment;
 use App\Services\Payments\PaymentFollowUps;
 use App\Services\Payments\SettlesAConfirmedPayment;
 use Brick\Math\BigDecimal;
@@ -362,7 +363,7 @@ final class AttemptRegister implements FindsAttempts, PaymentAttempts
             return;
         }
         $stored = PaymentRequest::query()->findOrFail($attempt->payment_request_id);
-        if ($stored->is_paid && $stored->transaction_id === $attempt->provider_reference) {
+        if ($stored->is_paid && NumberOfASettledPayment::isOf(payment: $stored, reference: (string) $attempt->provider_reference)) {
             // Another door settled it with this very reference, and carried out what it paid for.
             $attempt->forceFill(['state' => PaymentState::COLLECTED, 'collected_at' => now(), 'carried_out_at' => $attempt->carried_out_at ?? now()])->save();
             $this->tells->collected(attempt: $attempt);

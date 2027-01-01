@@ -142,6 +142,21 @@ final class MerchantAccounts
     }
 
     /**
+     * Payments and refunds of this account are asked about with its keys as they are now, so the keys of somebody else never take their place.
+     *
+     * @param array<string, string|null> $secrets not stored yet
+     * @throws DomainException where the provider says that they are of another merchant
+     */
+    public function refuseKeysOfAnotherMerchant(PaymentGatewayAccount $account, #[SensitiveParameter] array $secrets): void
+    {
+        $this->refuseWhatIsNotGoverned(account: $account);
+        $check = array_filter($secrets) === [] ? null : $this->check(account: $account, secrets: $secrets);
+        if (!$this->isOfThisMerchant(account: $account, merchant: $check?->externalMerchant)) {
+            throw new DomainException('the_provider_does_not_confirm_this_merchant');
+        }
+    }
+
+    /**
      * Asks the connector, where it can look without changing anything at the provider. Keys that are not stored yet may be given and stay unstored.
      *
      * @param array<string, string|null> $secrets

@@ -99,6 +99,24 @@ class TheFeeReachesTheRunningCostsOnceTest extends SettlementTestCase
         $this->assertSame(CostState::Missing, $this->fees(903)->sole()->state);
     }
 
+    public function test_the_same_number_of_two_merchants_gives_each_order_the_fee_of_its_own_payment(): void
+    {
+        $account = $this->accountWithRules();
+        $profile = PaymentSettlementProfile::query()->sole();
+        $this->order(906, reference: 'ref-A');
+        $this->order(907, reference: 'ref-A-marked');
+        foreach (['A' => ['100', 'ref-A'], 'B' => ['200', 'ref-A-marked']] as $key => [$amount, $number]) {
+            $item = $this->taken($this->attempt($account, $key, $amount, profile: $profile));
+            DB::table('payment_settlement_items')->where('id', $item->id)->update(['provider_reference' => 'ref-A']);
+            DB::table('payment_requests')->insert(['id' => "pay-{$key}", 'transaction_id' => $number]);
+        }
+        $this->work(906);
+        $this->work(907);
+
+        $this->assertMoney('3', $this->fees(906)->sole()->amount);
+        $this->assertMoney('3', $this->fees(907)->sole()->amount);
+    }
+
     public function test_an_unknown_tariff_is_missing_and_a_closed_period_is_left_alone(): void
     {
         $account = $this->account();

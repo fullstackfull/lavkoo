@@ -3,15 +3,20 @@
 namespace Tests\Feature\PaymentEngine\Engine;
 
 use App\Enums\Payments\PaymentChannel;
+use App\Exceptions\GatewayAccountRefusedException;
 use App\Models\LegalEntity;
 use App\Models\PaymentAccountAssignment;
 use App\Models\PaymentCollectionMandate;
+use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentGatewayOffer;
 use App\Services\Payments\Engine\Accounts\MerchantAccounts;
+use App\Services\Payments\Engine\Data\AccountInUse;
+use App\Services\Payments\Engine\Data\ConnectionCheck;
 use App\Services\Payments\Engine\Routing\GatewayStops;
 use App\Services\Payments\Engine\Sellers\CollectionMandates;
 use App\Services\Payments\Engine\Sellers\SellerAppointments;
 use App\Services\Payments\Engine\Sellers\WhoSells;
+use App\Services\Payments\Panel\Engine\AccountsOfTheEngine;
 use DomainException;
 use Tests\Support\Payments\FakeConnector;
 
@@ -171,6 +176,33 @@ final class OneAccountServesSeveralMarketsTest extends PaymentEngineTestCase
         self::assertSame([$account->id => 'environment'], $this->reasons($this->decide($context)));
         self::assertSame(1, $this->fake->provider->timesCalled('check'), 'Deciding asks no provider.');
         self::assertCount(1, $this->fake->provider->calls);
+    }
+
+    public function test_keys_the_provider_says_are_of_another_merchant_are_not_stored_over_the_keys_of_this_one(): void
+    {
+        $this->connectors(new class() extends FakeConnector {
+            public function check(AccountInUse $account): ConnectionCheck
+            {
+                $merchant = $account->secret(self::SECRET) === 'key-of-another' ? 'M-OTHER' : $account->externalMerchant;
+
+                return new ConnectionCheck(asked: true, passed: $merchant === $account->externalMerchant, words: 'answered', externalMerchant: $merchant);
+            }
+        });
+        $account = $this->aShopThatCollects('AE', 'AED');
+        $before = app(MerchantAccounts::class)->open(account: $account->refresh())->secret(FakeConnector::SECRET);
+        $panel = app(AccountsOfTheEngine::class);
+
+        try {
+            $panel->write(id: $account->id, label: 'AE', isSharedOutside: false, secrets: [FakeConnector::SECRET => 'key-of-another'], adminId: 1);
+            self::fail('The keys of another merchant were stored.');
+        } catch (GatewayAccountRefusedException) {
+            $now = PaymentGatewayAccount::query()->findOrFail($account->id);
+            self::assertSame($before, app(MerchantAccounts::class)->open(account: $now)->secret(FakeConnector::SECRET), 'Open payments and refunds are asked about with these.');
+            self::assertSame([1, true], [$now->credentials_version, $now->verified_at !== null]);
+        }
+
+        $panel->write(id: $account->id, label: 'AE', isSharedOutside: false, secrets: [FakeConnector::SECRET => 'a-newer-key'], adminId: 1);
+        self::assertNull(PaymentGatewayAccount::query()->findOrFail($account->id)->verified_at, 'New keys of this merchant still wait for a check somebody asks for.');
     }
 
     private function appoint(int $company, string $market): void
