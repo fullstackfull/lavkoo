@@ -12,6 +12,7 @@ use App\Services\Geography\Directory\PlaceText;
 use App\Services\Geography\Directory\PlaceTree;
 use App\Services\Geography\Directory\PlaceUses;
 use App\Services\Geography\Directory\PlaceWriter;
+use App\Services\Geography\Directory\SelectablePlaces;
 use App\Services\Geography\Releases\CountryFigures;
 use App\Services\Geography\Releases\Sources;
 use Illuminate\Database\QueryException;
@@ -34,6 +35,7 @@ final class PlaceEditor
         private readonly ChosenLevels $chosen,
         private readonly Sources $sources,
         private readonly CountryFigures $figures,
+        private readonly SelectablePlaces $selectable,
     ) {
     }
 
@@ -413,10 +415,14 @@ final class PlaceEditor
     private function change(string $country, callable $work): mixed
     {
         try {
-            return DB::transaction(static function () use ($country, $work): mixed {
+            return DB::transaction(function () use ($country, $work): mixed {
                 DB::table('geo_countries')->where('code', $country)->lockForUpdate()->first();
+                $done = $work();
+                if ($this->chosen->hasDivisions($country)) {
+                    $this->selectable->settle($country);
+                }
 
-                return $work();
+                return $done;
             });
         } catch (QueryException $fault) {
             throw ($fault->errorInfo[1] ?? null) === self::LOCK_WAIT_TIMEOUT ? new EditRefusedException('this_country_is_being_imported_try_again_later') : $fault;

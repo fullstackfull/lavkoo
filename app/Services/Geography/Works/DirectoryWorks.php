@@ -86,9 +86,9 @@ final class DirectoryWorks
             ->update(['state' => DirectoryWorkState::Waiting->value, 'tries' => 0, 'problem' => null, 'finished_at' => null, 'updated_at' => now()]) === 1;
     }
 
-    public function hasOpen(): bool
+    public function hasSomethingToDo(): bool
     {
-        return DB::table('geo_works')->whereIn('state', DirectoryWorkState::open())->exists();
+        return DB::table('geo_works')->whereIn('state', DirectoryWorkState::open())->exists() || $this->figures->someAreOld();
     }
 
     /** Does what is open, the oldest first. @param int|null $seconds no further work is begun after them */

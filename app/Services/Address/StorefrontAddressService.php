@@ -109,7 +109,7 @@ class StorefrontAddressService
         }
 
         return (string) json_encode(
-            AddressSnapshot::build($address) + ['needs_completion' => $this->needsCompletion($address)] + $this->places->ofASavedAddress($address) + $deliverable,
+            [...AddressSnapshot::build($address), ...$this->places->ofASavedAddress($address)] + ['needs_completion' => $this->needsCompletion($address)] + $deliverable,
             JSON_UNESCAPED_UNICODE,
         );
     }
@@ -385,7 +385,7 @@ class StorefrontAddressService
     /** @return array<string, null> the structured columns of an address that has none, once the store has them */
     private function emptyStructuredColumns(): array
     {
-        return AddressSchema::columnsReady() ? array_fill_keys(self::STRUCTURED_FIELDS, null) : [];
+        return AddressSchema::columnsReady() ? array_fill_keys([...self::STRUCTURED_FIELDS, ...(AddressSchema::placeColumnReady() ? ['geo_place_id'] : [])], null) : [];
     }
 
     /** @return array<string, mixed> the old columns of the posted shipping (or billing) form; `zip` only when the form had the field */

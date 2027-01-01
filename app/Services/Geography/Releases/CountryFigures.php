@@ -45,6 +45,11 @@ final class CountryFigures
         DB::table('geo_country_levels')->where('country_code', $country)->update(['counted_at' => null]);
     }
 
+    public function someAreOld(): bool
+    {
+        return DB::table('geo_country_levels')->whereNull('counted_at')->exists();
+    }
+
     public function renew(): void
     {
         DB::table('geo_country_levels')->whereNull('counted_at')->distinct()->pluck('country_code')->each(fn (string $country) => $this->count($country));

@@ -3,7 +3,6 @@
 namespace App\Services\Geography\Address;
 
 use App\Enums\Address\AddressChannel;
-use App\Services\Geography\Contracts\FindsPlaces;
 use App\Services\Geography\Data\Place;
 use Illuminate\Support\Facades\Cache;
 
@@ -28,7 +27,7 @@ class AddressPlaces
     private const LONGEST_WORD_KEPT = 3;
 
     public function __construct(
-        private readonly FindsPlaces $places,
+        private readonly PlacesOfAnAddressForm $places,
         private readonly PlaceOfAnAddress $addresses,
         private readonly CountryAddressForm $forms,
         private readonly DeliveryCountries $destinations,
@@ -57,7 +56,7 @@ class AddressPlaces
             return $read();
         }
 
-        $asked = implode('|', [$country, $parentId, $word, $level, $after, $limit, app()->getLocale(), $release, $this->places::class, implode(',', $this->destinations->codes())]);
+        $asked = implode('|', [$country, $parentId, $word, $level, $after, $limit, app()->getLocale(), $release, implode(',', $this->destinations->codes())]);
 
         return Cache::remember('address-places:' . hash('sha256', $asked), self::KEPT_SECONDS, $read);
     }

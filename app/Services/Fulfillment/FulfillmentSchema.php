@@ -17,6 +17,8 @@ final class FulfillmentSchema
 
     private static ?bool $productColumn = null;
 
+    private static ?bool $accounts = null;
+
     private static ?bool $shipmentsNameTheirAccount = null;
 
     private static ?bool $accountsKeepTheirOwnLists = null;
@@ -24,6 +26,12 @@ final class FulfillmentSchema
     public static function ready(): bool
     {
         return self::$ready ??= Schema::hasTable('provider_fulfillments') && Schema::hasTable('provider_fulfillment_items');
+    }
+
+    /** Is there a table the accounts of the carriers are kept in? */
+    public static function accountsReady(): bool
+    {
+        return self::$accounts ??= Schema::hasTable('integration_settings');
     }
 
     /** Has the `products.fulfillment_provider` column been added yet? */
@@ -46,6 +54,7 @@ final class FulfillmentSchema
 
     public static function flush(): void
     {
+        self::$accounts = null;
         self::$ready = null;
         self::$productColumn = null;
         self::$shipmentsNameTheirAccount = null;

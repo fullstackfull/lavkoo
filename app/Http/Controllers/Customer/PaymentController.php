@@ -49,6 +49,7 @@ use App\Utils\Helpers;
 use App\Traits\Payment;
 use App\Library\Receiver;
 use App\Services\Shipping\ShippingEligibility;
+use App\Services\Shipping\ShippingOfAChangedAddress;
 use App\Utils\CartManager;
 use App\Utils\OrderManager;
 use App\Models\CartShipping;
@@ -123,12 +124,16 @@ class PaymentController extends Controller
     /** The question the other ways of paying ask before they take money, asked before a gateway takes it. */
     private function whyTheGoodsMayNotGoThere(Request $request, int|string|null $addressId): ?string
     {
+        $cartGroupIds = CartManager::get_cart_group_ids(request: $request, type: 'checked');
+        if (app(ShippingOfAChangedAddress::class)->workOutAgain(cartGroupIds: $cartGroupIds, addressId: $addressId)) {
+            return translate('shipping_price_is_another_one_for_this_address');
+        }
         if (!ShippingEligibility::isAsked()) {
             return null;
         }
 
         $refusal = app(ShippingEligibility::class)->refusalBeforePayment(
-            cartGroupIds: CartManager::get_cart_group_ids(request: $request, type: 'checked'),
+            cartGroupIds: $cartGroupIds,
             address: empty($addressId) ? null : ShippingAddress::query()->find($addressId),
         );
 

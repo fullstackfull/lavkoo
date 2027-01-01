@@ -8,9 +8,8 @@ use App\Models\CarrierPlace;
 use App\Models\CarrierPlaceOwner;
 use App\Models\InventoryLocation;
 use App\Services\AuditLogger;
-use App\Services\SalesChannels\Inventory\InventoryLocationMarket;
+use App\Services\SalesChannels\Inventory\InventoryLocationService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * The places of an account, what each of them is to the shop, and whose count is the true one there.
@@ -20,7 +19,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class StockPlaces
 {
-    public function __construct(private readonly CarrierDesks $desks, private readonly AuditLogger $audit)
+    public function __construct(private readonly CarrierDesks $desks, private readonly InventoryLocationService $locations, private readonly AuditLogger $audit)
     {
     }
 
@@ -40,8 +39,8 @@ class StockPlaces
         }
 
         return DB::transaction(function () use ($provider, $accountKey, $said, $pattern, $by): CarrierPlace {
-            $place = CarrierPlace::query()->ofAccount($provider, $accountKey)->where('code', $said['code'])->lockForUpdate()->first()
-                ?? new CarrierPlace(['provider' => $provider, 'account_key' => $accountKey, 'code' => $said['code']]);
+            $place = CarrierPlace::query()->ofAccount($provider, $accountKey)->where('place_code', $said['place_code'])->lockForUpdate()->first()
+                ?? new CarrierPlace(['provider' => $provider, 'account_key' => $accountKey, 'place_code' => $said['place_code']]);
             $before = $place->exists ? $place->getAttributes() : null;
             $contract = $pattern->needsAContract() ? array_intersect_key($said, array_flip(['contract_with', 'contract_number', 'contract_from', 'contract_until'])) : [];
             $isAnotherContract = $place->exists && ($contract['contract_number'] ?? null) !== $place->contract_number;
@@ -115,12 +114,8 @@ class StockPlaces
     /** A place of its own among the places stock lives in. Nothing sells from it and no channel is shown it. */
     private function locationOf(CarrierPlace $place): InventoryLocation
     {
-        $code = 'carrier-' . substr(hash('sha256', implode('|', [$place->provider, $place->account_key, $place->code])), 0, 24);
-        $market = $this->desks->account($place->provider, $place->account_key)->country;
+        $code = 'carrier-' . substr(hash('sha256', implode('|', [$place->provider, $place->account_key, $place->place_code])), 0, 24);
 
-        return InventoryLocation::query()->firstOrCreate(['code' => $code], [
-            'name' => $place->name, 'type' => InventoryLocation::TYPE_OTHER, 'source_of_truth' => InventoryLocation::TRUTH_PROVIDER,
-            'storefront_sellable' => false, 'publishable_channels' => [], 'is_active' => true,
-        ] + ($market !== '' && Schema::hasColumn('inventory_locations', InventoryLocationMarket::COLUMN) ? [InventoryLocationMarket::COLUMN => $market] : []));
+        return $this->locations->forCarrierPlace($code, $place->name, country: $this->desks->account($place->provider, $place->account_key)->country);
     }
 }

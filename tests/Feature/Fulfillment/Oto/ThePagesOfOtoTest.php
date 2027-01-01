@@ -88,9 +88,14 @@ class ThePagesOfOtoTest extends OtoTestCase
         $this->accounts()->save(id: $account->id, secrets: [OtoAccounts::WEBHOOK_SECRET => 'hook-SECRET']);
         $this->release($this->parcelOf($this->orderOf([1 => [1, 40.0]]), $account));
         $before = count($this->oto->calls);
+        foreach ([database_path('migrations/2026_11_07_100200_create_inventory_and_routing_tables.php'), ...glob(database_path('migrations/2027_09_05_*.php'))] as $file) {
+            (require $file)->up();
+        }
 
         foreach (OtoPanel::TABS as $tab) {
-            $this->get(route('admin.fulfillment-providers.oto.show', [$account->id, $tab]))->assertOk()
+            $desk = OtoPanel::deskOf($account->id, $tab);
+            $desk === null || $this->get(route('admin.fulfillment-providers.oto.show', [$account->id, $tab]))->assertRedirect($desk);
+            $this->get($desk ?? route('admin.fulfillment-providers.oto.show', [$account->id, $tab]))->assertOk()
                 ->assertDontSee('SECRET')->assertDontSee('sim-access')->assertDontSee('0551234567')->assertDontSee('Sara Alharbi');
         }
         $this->get(route('admin.fulfillment-providers.oto.index'))->assertOk()->assertDontSee('SECRET');
