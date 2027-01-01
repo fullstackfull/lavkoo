@@ -161,6 +161,8 @@ These guards are red until the owner of each list agrees. The lines are a propos
 
 `tests/Unit/Architecture/EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest.php`, among those that read the STOREFRONT: `'app/Services/Fulfillment/Providers/Oto/OtoCheckout.php' => 'a basket is sent on the account and by the rule of the shop it was filled in'`.
 
+`tests/Unit/Storefront/NoSecondStockEngineTest.php`, among the named migrations: `2027_09_04_100100_create_the_parcels_of_oto.php`. Reason: it says how many units of an order's line lie in a parcel or come back, and counts no stock. This one was red since #346 and was not reported then.
+
 `tests/Unit/Architecture/ACompanyIsWrittenFromItsCountryTest.php`, `READS_ONLY`: `app/Services/Fulfillment/Providers/Oto/OtoCheckout.php`. Reason: it reads the company of the products to choose the account of OTO, and writes none.
 
 `app/Services/Geography/Matching/CarrierAccounts.php`, `outOfABook()`: `name: $account->string('name') ?: '#' . $account->accountId`, with the assertion on `'#' . $account->id` in `OtoIsReadAndAnsweredByAccountTest` changed to the name. The account now carries its name; the file belongs to "Matching".
