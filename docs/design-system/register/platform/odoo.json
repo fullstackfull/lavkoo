@@ -79,6 +79,19 @@
         "old look": 0,
         "state": "waits"
     },
+    "resources/views/admin-views/odoo/documents/choices.blade.php": {
+        "name": "Choices",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.documents.choices.index",
+            "admin.accounting.odoo.documents.choices.names",
+            "admin.accounting.odoo.documents.choices.save"
+        ],
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sheet in the order an accountant is asked: whose goods they are, with a line of its own for each seller who differs; then points, gifts, riders and the cost of goods; only then the services, journals and accounts those answers need, by name once read from Odoo"
+    },
     "resources/views/admin-views/odoo/documents/index.blade.php": {
         "name": "Index",
         "kind": "page",

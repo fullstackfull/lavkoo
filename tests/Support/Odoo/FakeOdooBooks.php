@@ -276,7 +276,12 @@ final class FakeOdooBooks extends FakeOdooApp
         if ($this->db->value('account.move', $move, 'move_type') === 'entry' || !in_array($row['display_type'], self::OWN_LINES, true)) {
             $balance = $row['debit'] - $row['credit'];
             $balance = $balance === 0.0 ? $row['balance'] : $balance;
-            $this->db->set('account.move.line', $line, ['balance' => $balance, 'amount_currency' => $row['amount_currency'] ?? $balance, 'debit' => max(0.0, $balance), 'credit' => max(0.0, -$balance)]);
+            if ($balance === 0.0 && (float) ($row['amount_currency'] ?? 0.0) !== 0.0) {
+                // A line that says only its amount in a currency: the three releases work its balance out.
+                $this->setBalance($line, (float) $row['amount_currency'], ['currency_id' => $row['currency_id']] + $this->db->row('account.move', $move), $this->db->value('account.move', $move, 'date'));
+            } else {
+                $this->db->set('account.move.line', $line, ['balance' => $balance, 'amount_currency' => $row['amount_currency'] ?? $balance, 'debit' => max(0.0, $balance), 'credit' => max(0.0, -$balance)]);
+            }
         }
         if (($this->db->row('account.move', $move)['state_of_making'] ?? '') !== self::WAITS) {
             $this->settle($env, $move);

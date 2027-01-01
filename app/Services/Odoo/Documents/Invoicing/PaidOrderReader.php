@@ -52,6 +52,7 @@ final class PaidOrderReader
         $paid = $this->toTheLastUnit(total: $total, exact: $parts->map(static fn (array $part): Money => $part['paid']->times($rate))->all(), decimals: $decimals);
 
         $isOfASeller = ($order->seller_is ?? 'admin') === 'seller';
+        $sellerId = $isOfASeller ? (int) $order->seller_id : null;
 
         return new PaidOrder(
             id: $orderId,
@@ -63,7 +64,7 @@ final class PaidOrderReader
             total: $total,
             hasTheTaxInItsPrices: $isIncluded,
             isOfASeller: $isOfASeller,
-            sellerId: $isOfASeller ? (int) $order->seller_id : null,
+            sellerId: $sellerId,
             isATillSale: ($order->order_type ?? '') === 'POS',
             isFromAMarketplace: ($order->payment_method ?? '') === (string) config('sales_channels.dispatch.payment_method', self::A_MARKETPLACE),
             isASale: InvoiceNumberAllocator::isDue($order),
