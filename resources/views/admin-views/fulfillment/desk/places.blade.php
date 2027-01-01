@@ -123,6 +123,7 @@
                         <input class="form-control" id="k-desk-currency" name="money_currency" maxlength="3" dir="ltr" value="{{ old('money_currency', $desk->money_currency) }}">
                     </x-k.field>
                 </div>
+                <x-k.step-up id="k-desk-switches" action="credential_change" />
                 <button class="k-btn k-btn--primary" type="submit">{{ translate('save') }}</button>
             </form>
         </x-k.pane>

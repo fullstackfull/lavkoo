@@ -17,9 +17,9 @@ class PackingAtACarrier
     /** @return list<array{order: string, lines: list<array{sku: string, name: ?string, units: int}>}> */
     public function waiting(CarrierPlace $place): array
     {
-        $this->desks->mustBeOn($place->provider, $place->country, 'packs');
+        $this->desks->mustBeOn($place->provider, $place->account_key, 'packs');
 
-        return $this->desks->goods($place->provider)->ordersToPack($this->desks->account($place->provider, $place->country), $place->code);
+        return $this->desks->goods($place->provider)->ordersToPack($this->desks->account($place->provider, $place->account_key), $place->code);
     }
 
     /** Only an order the company has just named in this very place. */
@@ -28,7 +28,7 @@ class PackingAtACarrier
         if (!in_array($order, array_column($this->waiting($place), 'order'), true)) {
             throw new NotDone(translate('this_order_does_not_wait_to_be_packed_here'));
         }
-        $answer = $this->desks->goods($place->provider)->sayPacked($this->desks->account($place->provider, $place->country), $order, $isPickedOnly);
+        $answer = $this->desks->goods($place->provider)->sayPacked($this->desks->account($place->provider, $place->account_key), $order, $isPickedOnly);
         $this->audit->record(action: 'carrier_packing.said', subject: $place, after: ['order' => $order, 'picked_only' => $isPickedOnly, 'state' => $answer->state->value, 'by' => $by]);
 
         return $answer;
@@ -40,11 +40,11 @@ class PackingAtACarrier
      * @param list<array{sku: string, units: int}> $lines
      * @return Collection<int, CarrierPlace>
      */
-    public function branchesWith(string $provider, string $country, string $city, array $lines): Collection
+    public function branchesWith(string $provider, string $accountKey, string $city, array $lines): Collection
     {
-        $this->desks->mustBeOn($provider, $country, 'offers_pickup');
-        $told = array_column($this->desks->goods($provider)->branchesWith($this->desks->account($provider, $country), $city, $lines), 'code');
+        $this->desks->mustBeOn($provider, $accountKey, 'offers_pickup');
+        $told = array_column($this->desks->goods($provider)->branchesWith($this->desks->account($provider, $accountKey), $city, $lines), 'code');
 
-        return CarrierPlace::query()->ofAccount($provider, $country)->where('pattern', PatternOfAPlace::PickUpInABranch)->where('is_active', true)->whereIn('code', $told)->orderBy('name')->get();
+        return CarrierPlace::query()->ofAccount($provider, $accountKey)->where('pattern', PatternOfAPlace::PickUpInABranch)->where('is_active', true)->whereIn('code', $told)->orderBy('name')->get();
     }
 }

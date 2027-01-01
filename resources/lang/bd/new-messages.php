@@ -16045,4 +16045,6 @@ return [
 	'write_the_codes_the_carrier_gave_your_places' => 'শিপিং কোম্পানি আপনার জায়গাগুলোকে যে কোড দিয়েছে তা লিখুন।',
 	'write_what_was_counted_of_every_product' => 'প্রতিটি পণ্যের গণনা লিখুন।',
 	'write_with_whom_the_contract_of_this_warehouse_is_and_its_number' => 'গুদামের চুক্তি কার সঙ্গে ও তার নম্বর লিখুন।',
+	'this_account_is_not_known_here' => 'দোকানে এমন কোনো অ্যাকাউন্ট নেই।',
+	'cash_on_delivery_is_not_taken_for_these_products' => 'এই পণ্যগুলোর জন্য ক্যাশ অন ডেলিভারি নেই। অন্য পেমেন্ট পদ্ধতি বেছে নিন।',
 ];

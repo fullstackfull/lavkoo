@@ -17,7 +17,7 @@ return new class extends Migration
         $this->create('carrier_desks', static function (Blueprint $table): void {
             $table->id();
             $table->string('provider', 32);
-            $table->string('country', 8)->default('');
+            $table->string('account_key', 20)->default('');
             foreach (['matches_goods', 'makes_goods', 'reads_stock', 'writes_stock', 'sends_goods_in', 'packs', 'offers_pickup', 'reads_money', 'books_costs'] as $switch) {
                 $table->boolean($switch)->default(false);
             }
@@ -29,13 +29,13 @@ return new class extends Migration
             $table->string('money_currency', 3)->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
-            $table->unique(['provider', 'country'], 'carrier_desks_account_unique');
+            $table->unique(['provider', 'account_key'], 'carrier_desks_account_unique');
         });
 
         $this->create('carrier_places', static function (Blueprint $table): void {
             $table->id();
             $table->string('provider', 32);
-            $table->string('country', 8)->default('');
+            $table->string('account_key', 20)->default('');
             $table->string('code', 100);
             $table->string('name', 160);
             $table->string('pattern', 32);
@@ -52,7 +52,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
-            $table->unique(['provider', 'country', 'code'], 'carrier_places_code_unique');
+            $table->unique(['provider', 'account_key', 'code'], 'carrier_places_code_unique');
         });
 
         $this->create('carrier_place_owners', static function (Blueprint $table): void {
@@ -69,20 +69,20 @@ return new class extends Migration
         $this->create('carrier_listed_goods', static function (Blueprint $table): void {
             $table->id();
             $table->string('provider', 32);
-            $table->string('country', 8)->default('');
+            $table->string('account_key', 20)->default('');
             $table->string('sku', 150);
             $table->string('name', 255)->nullable();
             $table->string('barcode', 100)->nullable()->index();
             $table->string('external_id', 100)->nullable();
             $table->timestamp('seen_at')->nullable();
             $table->timestamps();
-            $table->unique(['provider', 'country', 'sku'], 'carrier_listed_goods_sku_unique');
+            $table->unique(['provider', 'account_key', 'sku'], 'carrier_listed_goods_sku_unique');
         });
 
         $this->create('carrier_goods', static function (Blueprint $table): void {
             $table->id();
             $table->string('provider', 32);
-            $table->string('country', 8)->default('');
+            $table->string('account_key', 20)->default('');
             $table->unsignedBigInteger('product_id')->index();
             $table->string('variant_key', 150)->default('');
             $table->string('sku', 150);
@@ -95,8 +95,8 @@ return new class extends Migration
             $table->string('answer', 500)->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
-            $table->unique(['provider', 'country', 'product_id', 'variant_key'], 'carrier_goods_thing_unique');
-            $table->unique(['provider', 'country', 'sku_in_force'], 'carrier_goods_sku_unique');
+            $table->unique(['provider', 'account_key', 'product_id', 'variant_key'], 'carrier_goods_thing_unique');
+            $table->unique(['provider', 'account_key', 'sku_in_force'], 'carrier_goods_sku_unique');
         });
 
         $this->create('packing_units', static function (Blueprint $table): void {
@@ -117,7 +117,7 @@ return new class extends Migration
         $this->create('carrier_boxes', static function (Blueprint $table): void {
             $table->id();
             $table->string('provider', 32);
-            $table->string('country', 8)->default('');
+            $table->string('account_key', 20)->default('');
             $table->string('name', 100);
             foreach (['length_cm', 'width_cm', 'height_cm'] as $side) {
                 $table->decimal($side, 8, 2);
@@ -125,13 +125,13 @@ return new class extends Migration
             $table->string('state', 16);
             $table->string('answer', 500)->nullable();
             $table->timestamps();
-            $table->unique(['provider', 'country', 'name'], 'carrier_boxes_name_unique');
+            $table->unique(['provider', 'account_key', 'name'], 'carrier_boxes_name_unique');
         });
 
         $this->create('carrier_stock_readings', static function (Blueprint $table): void {
             $table->id();
             $table->string('provider', 32);
-            $table->string('country', 8)->default('');
+            $table->string('account_key', 20)->default('');
             // '' where the company named no place: such a row belongs to no place and is never given one.
             $table->string('place_code', 100)->default('');
             $table->string('scope', 16);
@@ -140,7 +140,7 @@ return new class extends Migration
             $table->integer('forecasted')->nullable();
             $table->timestamp('read_at', 3)->nullable();
             $table->timestamps();
-            $table->unique(['provider', 'country', 'scope', 'place_code', 'sku'], 'carrier_stock_readings_unique');
+            $table->unique(['provider', 'account_key', 'scope', 'place_code', 'sku'], 'carrier_stock_readings_unique');
         });
 
         $this->create('carrier_stock_writes', static function (Blueprint $table): void {

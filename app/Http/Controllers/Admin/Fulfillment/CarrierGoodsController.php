@@ -28,17 +28,19 @@ class CarrierGoodsController extends CarrierDeskController
     {
         $here = DeskOfThePage::in($request);
         $show = in_array($request->query('show'), [CarrierGood::SUGGESTED, CarrierGood::MATCHED, CarrierGood::ASKED], true) ? (string) $request->query('show') : 'free';
-        $of = static fn () => CarrierGood::query()->ofAccount($here->provider(), $here->country());
-        $free = CarrierListedGood::query()->ofAccount($here->provider(), $here->country())
+        $of = static fn () => CarrierGood::query()->ofAccount($here->provider(), $here->accountKey());
+        $free = CarrierListedGood::query()->ofAccount($here->provider(), $here->accountKey())
             ->whereNotIn('sku', $of()->select('sku')->whereIn('state', [CarrierGood::MATCHED, CarrierGood::SUGGESTED]));
         $rows = $show === 'free' ? (clone $free)->orderBy('sku')->paginate(self::A_PAGE) : $of()->where('state', $show)->orderByDesc('id')->paginate(self::A_PAGE);
 
-        return view('admin-views.fulfillment.desk.goods', $here->forTheView() + [
+        return view('admin-views.fulfillment.desk.goods', [
+            'here' => $here,
+            'desk' => $here->desk,
             'show' => $show,
             'rows' => $rows->withQueryString(),
             'counts' => ['free' => $free->count()] + $of()->selectRaw('state, COUNT(*) as units')->groupBy('state')->pluck('units', 'state')->all(),
             'names' => DB::table('products')->whereIn('id', $rows->getCollection()->pluck('product_id')->filter()->unique())->pluck('name', 'id'),
-            'boxes' => CarrierBox::query()->ofAccount($here->provider(), $here->country())->orderBy('name')->get(),
+            'boxes' => CarrierBox::query()->ofAccount($here->provider(), $here->accountKey())->orderBy('name')->get(),
             'units' => PackingUnit::query()->latest('id')->limit(self::A_PAGE)->get(),
         ]);
     }
@@ -48,8 +50,8 @@ class CarrierGoodsController extends CarrierDeskController
         $here = DeskOfThePage::in($request);
 
         return $this->done(function () use ($here): string {
-            $read = $this->goods->readTheList($here->provider(), $here->country());
-            $matched = $this->goods->match($here->provider(), $here->country(), by: auth('admin')->id());
+            $read = $this->goods->readTheList($here->provider(), $here->accountKey());
+            $matched = $this->goods->match($here->provider(), $here->accountKey(), by: auth('admin')->id());
 
             return translate('the_list_was_read') . ': ' . number_format($read) . ' · ' . translate('matched') . ': ' . number_format($matched['matched']);
         });
@@ -62,7 +64,7 @@ class CarrierGoodsController extends CarrierDeskController
         [$product, $variant] = $this->thingOf($here, $said['thing']);
 
         return $this->done(function () use ($here, $product, $variant, $said): string {
-            $this->goods->approve($here->provider(), $here->country(), $product, $variant, $said['sku'], by: auth('admin')->id());
+            $this->goods->approve($here->provider(), $here->accountKey(), $product, $variant, $said['sku'], by: auth('admin')->id());
 
             return translate('it_is_written_down');
         });
@@ -71,7 +73,7 @@ class CarrierGoodsController extends CarrierDeskController
     public function refuse(Request $request, string $carrier, int $good): RedirectResponse
     {
         $here = DeskOfThePage::in($request);
-        $held = CarrierGood::query()->ofAccount($here->provider(), $here->country())->findOrFail($good);
+        $held = CarrierGood::query()->ofAccount($here->provider(), $here->accountKey())->findOrFail($good);
 
         return $this->done(function () use ($held): string {
             $this->goods->refuse($held, by: auth('admin')->id());
@@ -87,7 +89,7 @@ class CarrierGoodsController extends CarrierDeskController
         [$product, $variant] = $this->thingOf($here, $said['thing']);
 
         return $this->done(function () use ($here, $product, $variant, $said): string {
-            $good = $this->goods->make($here->provider(), $here->country(), $product, $variant, price: (string) $said['price'], tax: (string) $said['tax'], by: auth('admin')->id());
+            $good = $this->goods->make($here->provider(), $here->accountKey(), $product, $variant, price: (string) $said['price'], tax: (string) $said['tax'], by: auth('admin')->id());
 
             return translate('carrier_good_' . $good->state);
         });
@@ -100,7 +102,7 @@ class CarrierGoodsController extends CarrierDeskController
         $said = $request->validate(['name' => ['required', 'string', 'max:100'], 'length' => $side, 'width' => $side, 'height' => $side]);
 
         return $this->done(function () use ($here, $said): string {
-            $box = $this->goods->makeBox($here->provider(), $here->country(), ['name' => $said['name'], 'length' => (float) $said['length'], 'width' => (float) $said['width'], 'height' => (float) $said['height']]);
+            $box = $this->goods->makeBox($here->provider(), $here->accountKey(), ['name' => $said['name'], 'length' => (float) $said['length'], 'width' => (float) $said['width'], 'height' => (float) $said['height']]);
 
             return translate($box->state->labelKey());
         });

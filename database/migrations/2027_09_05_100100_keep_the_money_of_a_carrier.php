@@ -16,7 +16,7 @@ return new class extends Migration
             Schema::create('carrier_money_lines', static function (Blueprint $table): void {
                 $table->id();
                 $table->string('provider', 32);
-                $table->string('country', 8)->default('');
+                $table->string('account_key', 20)->default('');
                 // wallet | shipment | expected: which of its lists told it.
                 $table->string('told_by', 16);
                 $table->string('external_id', 150);
@@ -34,8 +34,8 @@ return new class extends Migration
                 $table->timestamp('happened_at')->nullable();
                 $table->json('told')->nullable();
                 $table->timestamps();
-                $table->unique(['provider', 'country', 'told_by', 'external_id'], 'carrier_money_lines_unique');
-                $table->index(['provider', 'country', 'told_by', 'happened_at'], 'carrier_money_lines_day_idx');
+                $table->unique(['provider', 'account_key', 'told_by', 'external_id'], 'carrier_money_lines_unique');
+                $table->index(['provider', 'account_key', 'told_by', 'happened_at'], 'carrier_money_lines_day_idx');
             });
         }
 
@@ -43,7 +43,7 @@ return new class extends Migration
             Schema::create('carrier_cash_movements', static function (Blueprint $table): void {
                 $table->id();
                 $table->string('provider', 32);
-                $table->string('country', 8)->default('');
+                $table->string('account_key', 20)->default('');
                 $table->string('external_id', 100);
                 // report: cash it says it collected in a period. transfer: paid to the bank of the shop. to_credit: moved into its own credit.
                 $table->string('kind', 16);
@@ -65,7 +65,7 @@ return new class extends Migration
                 $table->unsignedBigInteger('difference_closed_by')->nullable();
                 $table->json('told')->nullable();
                 $table->timestamps();
-                $table->unique(['provider', 'country', 'external_id'], 'carrier_cash_movements_unique');
+                $table->unique(['provider', 'account_key', 'external_id'], 'carrier_cash_movements_unique');
             });
         }
     }

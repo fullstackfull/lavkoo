@@ -6,8 +6,6 @@ use App\Models\CarrierCashMovement;
 use App\Models\CarrierDesk;
 use App\Models\CarrierMoneyLine;
 use App\Models\ProviderFulfillment;
-use App\Services\Fulfillment\FulfillmentSchema;
-use App\Services\Fulfillment\ShipmentAccounts;
 use App\Services\OperationalCosts\Support\Money;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -26,17 +24,17 @@ class MoneyOfACarrier
      *
      * @throws NotDone|DeskDidNotAnswer
      */
-    public function read(string $provider, string $country, CarbonInterface $from, CarbonInterface $until): array
+    public function read(string $provider, string $accountKey, CarbonInterface $from, CarbonInterface $until): array
     {
-        $desk = $this->desks->mustBeOn($provider, $country, 'reads_money');
-        $account = $this->desks->account($provider, $country);
+        $desk = $this->desks->mustBeOn($provider, $accountKey, 'reads_money');
+        $account = $this->desks->account($provider, $accountKey);
         $money = $this->desks->money($provider);
         $touched = collect();
         $counts = ['told' => 0, 'without_a_parcel' => 0, 'booked' => 0];
 
         foreach ([CarrierMoneyLine::WALLET => $money->wallet(...), CarrierMoneyLine::SHIPMENT => $money->shipments(...)] as $toldBy => $ask) {
             foreach ($this->pages(static fn (int $page): array => $ask($account, $from, $until, $page)) as $told) {
-                $line = $this->keepLine($provider, $country, $toldBy, $this->inMoney($told, $desk));
+                $line = $this->keepLine($provider, $accountKey, $toldBy, $this->inMoney($told, $desk));
                 $counts['told']++;
                 if ($line->provider_fulfillment_id !== null) {
                     $touched->put($line->provider_fulfillment_id, true);
@@ -46,7 +44,7 @@ class MoneyOfACarrier
             }
         }
         foreach ($this->pages(static fn (int $page): array => $money->cash($account, $from, $until, $page)) as $told) {
-            $this->keepMovement($provider, $country, $this->inMoney($told, $desk));
+            $this->keepMovement($provider, $accountKey, $this->inMoney($told, $desk));
             $counts['told']++;
         }
         if ($desk->books_costs) {
@@ -59,10 +57,11 @@ class MoneyOfACarrier
     /** What the price list makes of one parcel. It stands beside what was charged and is never booked. */
     public function readExpected(ProviderFulfillment $parcel): int
     {
-        $desk = $this->desks->mustBeOn($parcel->provider, $parcel->accountCountry(), 'reads_money');
-        $told = $this->desks->money($parcel->provider)->expected($this->desks->account($parcel->provider, $parcel->accountCountry()), $parcel->reference);
+        $accountKey = CarrierDesks::accountKeyOf($parcel);
+        $desk = $this->desks->mustBeOn($parcel->provider, $accountKey, 'reads_money');
+        $told = $this->desks->money($parcel->provider)->expected($this->desks->account($parcel->provider, $accountKey), $parcel->reference);
         foreach ($told as $line) {
-            $this->keepLine($parcel->provider, $parcel->accountCountry(), CarrierMoneyLine::EXPECTED, $this->inMoney($line, $desk));
+            $this->keepLine($parcel->provider, $accountKey, CarrierMoneyLine::EXPECTED, $this->inMoney($line, $desk));
         }
 
         return count($told);
@@ -74,9 +73,9 @@ class MoneyOfACarrier
      *
      * @return Collection<int, array{parcel: ?ProviderFulfillment, reference: ?string, currency: ?string, charged: Money, refunded: Money, billed: ?Money, expected: ?Money, difference: ?Money, bill: ?string, carrier: ?string}>
      */
-    public function byParcel(string $provider, string $country, CarbonInterface $from, CarbonInterface $until): Collection
+    public function byParcel(string $provider, string $accountKey, CarbonInterface $from, CarbonInterface $until): Collection
     {
-        $lines = CarrierMoneyLine::query()->ofAccount($provider, $country)->whereBetween('happened_at', [$from, $until])->where('kind', '<>', CarrierMoneyLine::TOP_UP)->orderBy('id')->get();
+        $lines = CarrierMoneyLine::query()->ofAccount($provider, $accountKey)->whereBetween('happened_at', [$from, $until])->where('kind', '<>', CarrierMoneyLine::TOP_UP)->orderBy('id')->get();
         $parcels = ProviderFulfillment::query()->whereIn('id', $lines->pluck('provider_fulfillment_id')->filter()->unique())->get()->keyBy('id');
 
         return $lines->groupBy(static fn (CarrierMoneyLine $line): string => implode('|', [$line->provider_fulfillment_id ?? 'r' . ($line->order_reference ?? $line->shipment_reference), $line->currency]))
@@ -135,12 +134,12 @@ class MoneyOfACarrier
     }
 
     /** @param array<string, mixed> $told */
-    private function keepLine(string $provider, string $country, string $toldBy, array $told): CarrierMoneyLine
+    private function keepLine(string $provider, string $accountKey, string $toldBy, array $told): CarrierMoneyLine
     {
-        $parcel = $this->parcelOf($provider, $country, $told['order_reference'] ?? null, $told['shipment_reference'] ?? null);
+        $parcel = $this->parcelOf($provider, $accountKey, $told['order_reference'] ?? null, $told['shipment_reference'] ?? null);
 
         return CarrierMoneyLine::query()->updateOrCreate(
-            ['provider' => $provider, 'country' => $country, 'told_by' => $toldBy, 'external_id' => $told['external_id']],
+            ['provider' => $provider, 'account_key' => $accountKey, 'told_by' => $toldBy, 'external_id' => $told['external_id']],
             array_diff_key($told, ['external_id' => 0]) + ['provider_fulfillment_id' => $parcel?->id, 'order_id' => $parcel?->order_id],
         );
     }
@@ -150,20 +149,19 @@ class MoneyOfACarrier
      *
      * @param array<string, mixed> $told
      */
-    private function keepMovement(string $provider, string $country, array $told): void
+    private function keepMovement(string $provider, string $accountKey, array $told): void
     {
-        CarrierCashMovement::query()->updateOrCreate(['provider' => $provider, 'country' => $country, 'external_id' => $told['external_id']], array_diff_key($told, ['external_id' => 0]));
+        CarrierCashMovement::query()->updateOrCreate(['provider' => $provider, 'account_key' => $accountKey, 'external_id' => $told['external_id']], array_diff_key($told, ['external_id' => 0]));
     }
 
     /** The one parcel of this very account these references name. Two that could be meant are none. */
-    private function parcelOf(string $provider, string $country, ?string $order, ?string $shipment): ?ProviderFulfillment
+    private function parcelOf(string $provider, string $accountKey, ?string $order, ?string $shipment): ?ProviderFulfillment
     {
         $names = array_values(array_filter([$order, $shipment], static fn (?string $name): bool => $name !== null && $name !== ''));
         if ($names === []) {
             return null;
         }
-        $found = ProviderFulfillment::query()->where('provider', $provider)
-            ->when(FulfillmentSchema::shipmentsNameTheirAccount(), static fn ($query) => $query->where(ShipmentAccounts::COUNTRY_COLUMN, $country))
+        $found = CarrierDesks::parcelsOf($provider, $accountKey)
             ->where(static fn ($any) => $any->whereIn('reference', $names)->orWhereIn('provider_reference', $names)->orWhereIn('tracking_number', $names))
             ->limit(2)->get();
 

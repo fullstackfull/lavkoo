@@ -277,11 +277,11 @@ class TheStockOfAPlaceIsCountedOnceTest extends CarrierDeskTestCase
     public function test_an_account_of_another_country_is_not_touched(): void
     {
         $this->switchOn(['reads_stock'], with: ['owner' => OwnerOfTheCount::Carrier]);
-        $this->switchOn(['reads_stock'], country: 'KW', with: ['owner' => OwnerOfTheCount::Carrier]);
-        [$ours, $theirs] = [$this->place('N'), $this->place('N', country: 'KW')];
+        $this->switchOn(['reads_stock'], accountKey: 'KW', with: ['owner' => OwnerOfTheCount::Carrier]);
+        [$ours, $theirs] = [$this->place('N'), $this->place('N', accountKey: 'KW')];
         $this->matchedProduct(1);
         $this->product(2, [StorefrontCatalog::COLUMN => 'KW']);
-        $this->matchedProduct(2, country: 'KW');
+        $this->matchedProduct(2, accountKey: 'KW');
         $this->oto->stock = ['' => ['N' => ['SKU1' => 5]], 'KW' => ['N' => ['SKU1' => 1, 'SKU2' => 90]]];
         $this->stock()->read($ours);
         $this->assertNull($this->stock()->of($theirs, 2)->onHand);

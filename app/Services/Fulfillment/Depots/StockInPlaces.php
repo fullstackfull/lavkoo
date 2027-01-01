@@ -48,11 +48,11 @@ class StockInPlaces
      */
     public function read(CarrierPlace $place): array
     {
-        $desk = $this->desks->mustBeOn($place->provider, $place->country, 'reads_stock');
+        $desk = $this->desks->mustBeOn($place->provider, $place->account_key, 'reads_stock');
         if (!$place->pattern->mayHoldTheGoods() || $place->inventory_location_id === null) {
             throw new NotDone(translate('this_place_holds_no_goods_of_the_shop'));
         }
-        $account = $this->desks->account($place->provider, $place->country);
+        $account = $this->desks->account($place->provider, $place->account_key);
         $counts = ['read' => 0, 'without_a_place' => 0, 'not_named' => 0];
         foreach ($this->matched($place)->chunk(self::AT_A_TIME) as $goods) {
             $askedAt = now();
@@ -96,12 +96,12 @@ class StockInPlaces
      *
      * @return list<array{sku: string, in_places: int, everywhere: ?int, difference: ?int}>
      */
-    public function compareWithTheWhole(string $provider, string $country): array
+    public function compareWithTheWhole(string $provider, string $accountKey): array
     {
-        $this->desks->mustBeOn($provider, $country, 'reads_stock');
-        $account = $this->desks->account($provider, $country);
-        $skus = CarrierGood::query()->ofAccount($provider, $country)->where('state', CarrierGood::MATCHED)->orderBy('id')->pluck('sku');
-        $sums = CarrierStockReading::query()->ofAccount($provider, $country)->where('scope', CarrierStockReading::PLACE)->where('place_code', '<>', '')
+        $this->desks->mustBeOn($provider, $accountKey, 'reads_stock');
+        $account = $this->desks->account($provider, $accountKey);
+        $skus = CarrierGood::query()->ofAccount($provider, $accountKey)->where('state', CarrierGood::MATCHED)->orderBy('id')->pluck('sku');
+        $sums = CarrierStockReading::query()->ofAccount($provider, $accountKey)->where('scope', CarrierStockReading::PLACE)->where('place_code', '<>', '')
             ->groupBy('sku')->selectRaw('sku, SUM(on_hand) as units')->pluck('units', 'sku');
         $compared = [];
         foreach ($skus->chunk(self::AT_A_TIME) as $chunk) {
@@ -110,7 +110,7 @@ class StockInPlaces
             foreach ($chunk as $sku) {
                 $everywhere = $whole->get($sku)['on_hand'] ?? null;
                 if ($everywhere !== null) {
-                    $this->keep(new CarrierPlace(['provider' => $provider, 'country' => $country]), placeCode: '', scope: CarrierStockReading::EVERYWHERE, row: $whole[$sku], askedAt: $askedAt);
+                    $this->keep(new CarrierPlace(['provider' => $provider, 'account_key' => $accountKey]), placeCode: '', scope: CarrierStockReading::EVERYWHERE, row: $whole[$sku], askedAt: $askedAt);
                 }
                 $inPlaces = (int) ($sums[$sku] ?? 0);
                 $compared[] = ['sku' => $sku, 'in_places' => $inPlaces, 'everywhere' => $everywhere, 'difference' => $everywhere === null ? null : $everywhere - $inPlaces];
@@ -151,7 +151,7 @@ class StockInPlaces
     /** @return Collection<int, CarrierGood> */
     public function matched(CarrierPlace $place): Collection
     {
-        return CarrierGood::query()->ofAccount($place->provider, $place->country)->where('state', CarrierGood::MATCHED)->orderBy('id')->get();
+        return CarrierGood::query()->ofAccount($place->provider, $place->account_key)->where('state', CarrierGood::MATCHED)->orderBy('id')->get();
     }
 
     /**
@@ -238,7 +238,7 @@ class StockInPlaces
     /** @param array{sku: string, on_hand: ?int, forecasted: ?int} $row */
     private function keep(CarrierPlace $place, string $placeCode, string $scope, array $row, CarbonInterface $askedAt): bool
     {
-        $name = ['provider' => $place->provider, 'country' => $place->country, 'scope' => $scope, 'place_code' => $placeCode, 'sku' => $row['sku']];
+        $name = ['provider' => $place->provider, 'account_key' => $place->account_key, 'scope' => $scope, 'place_code' => $placeCode, 'sku' => $row['sku']];
 
         return DB::transaction(static function () use ($name, $row, $askedAt): bool {
             CarrierStockReading::query()->insertOrIgnore($name + ['created_at' => now(), 'updated_at' => now()]);

@@ -109,6 +109,24 @@ class CodPolicy
     }
 
     /**
+     * Does the account the storefront being served would send under take cash at all? An account that is not there, or cannot be opened, is not known to
+     * refuse it: the parcel is held for that reason when it comes to it.
+     */
+    public function takesCash(string $provider): bool
+    {
+        $identity = $this->registry->identity($provider);
+        if ($identity === null) {
+            return true;
+        }
+
+        try {
+            return $this->connections->config($identity, StorefrontCatalog::country())->bool('cod_supported', true);
+        } catch (ProviderUnavailableException) {
+            return true;
+        }
+    }
+
+    /**
      * It is an ACCOUNT that is verified to share cash, not a carrier: the one the lines were placed under, and before the order is placed the
      * one the storefront that is being served would place them under.
      *

@@ -36,12 +36,12 @@ class GoodsSentToAPlace
      */
     public function announce(CarrierPlace $place, string $direction, string $form, array $lines, ?string $waybill, ?Carbon $day, ?string $note, ?int $by): CarrierGoodsSent
     {
-        $this->desks->mustBeOn($place->provider, $place->country, 'sends_goods_in');
+        $this->desks->mustBeOn($place->provider, $place->account_key, 'sends_goods_in');
         $this->places->mustBeStorage($place);
-        if ($this->desks->of($place->provider, $place->country)->has_a_warehouse_system !== true) {
+        if ($this->desks->of($place->provider, $place->account_key)->has_a_warehouse_system !== true) {
             throw new NotDone(translate('the_company_has_not_said_that_this_account_has_a_warehouse_system'));
         }
-        $goods = CarrierGood::query()->ofAccount($place->provider, $place->country)->where('state', CarrierGood::MATCHED)
+        $goods = CarrierGood::query()->ofAccount($place->provider, $place->account_key)->where('state', CarrierGood::MATCHED)
             ->whereIn('product_id', array_column($lines, 'product_id'))->get()->keyBy(static fn (CarrierGood $good): string => ThingsOfTheShop::key($good->product_id, $good->variant_key));
         $reference = 'G' . strtoupper(substr(hash('sha256', $place->id . '|' . $form), 0, 20));
         $known = CarrierGoodsSent::query()->where('reference', $reference)->first();
@@ -77,7 +77,7 @@ class GoodsSentToAPlace
 
         $units = $sent->lines()->get()->groupBy('sku')->map(static fn (Collection $same, string|int $sku): array => ['sku' => (string) $sku, 'units' => (int) $same->sum('units')])->values()->all();
         $answer = $this->desks->goods($place->provider)->announceGoods(
-            $this->desks->account($place->provider, $place->country), $place->code, $direction === CarrierGoodsSent::IN, $reference, $waybill, $day?->format('Y-m-d'), $units,
+            $this->desks->account($place->provider, $place->account_key), $place->code, $direction === CarrierGoodsSent::IN, $reference, $waybill, $day?->format('Y-m-d'), $units,
         );
         $sent->fill(['state' => $answer->state, 'external_id' => $answer->reference, 'answer' => $answer->message, 'closed_at' => $answer->state === StateOfAnAsk::Refused ? now() : null])->save();
         $this->audit->record(action: 'carrier_goods.announced', subject: $sent, after: $sent->getAttributes());

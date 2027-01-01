@@ -26698,4 +26698,6 @@ return [
 	'write_the_codes_the_carrier_gave_your_places' => 'Write the codes the shipping company gave your places.',
 	'write_what_was_counted_of_every_product' => 'Write what was counted of every product.',
 	'write_with_whom_the_contract_of_this_warehouse_is_and_its_number' => 'Write who the contract of this warehouse is with, and its number.',
+	'this_account_is_not_known_here' => 'This shop has no such account.',
+	'cash_on_delivery_is_not_taken_for_these_products' => 'Cash on delivery is not available for these products. Please choose another way to pay.',
 ];

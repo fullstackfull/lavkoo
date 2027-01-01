@@ -20,7 +20,7 @@ class PromisesAtAPlace
     /** Every line of the parcel, or none of them. */
     public function promiseParcel(CarrierPlace $place, ProviderFulfillment $parcel): bool
     {
-        if ($parcel->provider !== $place->provider || $parcel->accountCountry() !== $place->country) {
+        if ($parcel->provider !== $place->provider || CarrierDesks::accountKeyOf($parcel) !== $place->account_key) {
             return false;
         }
 

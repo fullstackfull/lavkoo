@@ -29,7 +29,7 @@ abstract class CarrierDeskController extends Controller
      */
     protected function thingOf(DeskOfThePage $here, string $name): array
     {
-        $thing = app(ThingsOfTheShop::class)->named(app(CarrierDesks::class)->account($here->provider(), $here->country()), $name)
+        $thing = app(ThingsOfTheShop::class)->named(app(CarrierDesks::class)->account($here->provider(), $here->accountKey()), $name)
             ?? throw ValidationException::withMessages(['thing' => translate('no_single_product_of_the_shop_has_this_sku')]);
 
         return [$thing['product_id'], $thing['variant_key']];

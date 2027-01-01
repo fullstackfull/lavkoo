@@ -15,7 +15,7 @@
         @if ($errors->any())<p class="k-field__error" role="alert">{{ $errors->first() }}</p>@endif
 
         <form method="GET" action="{{ $here->url('money') }}" class="k-row">
-            @if (!$page->isPlatformWide())<input type="hidden" name="account" value="{{ $page->country }}">@endif
+            @if ($here->accountKey() !== '')<input type="hidden" name="account" value="{{ $here->accountKey() }}">@endif
             <input class="form-control" type="date" name="from" value="{{ $days['from'] }}" aria-label="{{ translate('from_day') }}">
             <input class="form-control" type="date" name="until" value="{{ $days['until'] }}" aria-label="{{ translate('until_day') }}">
             <button class="k-btn k-btn--secondary" type="submit">{{ translate('show') }}</button>

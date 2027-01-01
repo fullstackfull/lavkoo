@@ -31,7 +31,7 @@ class CountsToldToACarrier
     /** @throws NotDone */
     public function tell(CarrierPlace $place, int $productId, string $variantKey, int $units, ?int $by): CarrierStockWrite
     {
-        $desk = $this->desks->mustBeOn($place->provider, $place->country, 'writes_stock');
+        $desk = $this->desks->mustBeOn($place->provider, $place->account_key, 'writes_stock');
         $this->places->mustBeStorage($place);
         if ($desk->has_a_warehouse_system !== true) {
             throw new NotDone(translate('the_company_has_not_said_that_this_account_has_a_warehouse_system'));
@@ -42,10 +42,10 @@ class CountsToldToACarrier
         if ($units < 0) {
             throw new NotDone(translate('a_count_is_never_below_zero'));
         }
-        $good = CarrierGood::query()->ofAccount($place->provider, $place->country)->where('product_id', $productId)->where('variant_key', $variantKey)
+        $good = CarrierGood::query()->ofAccount($place->provider, $place->account_key)->where('product_id', $productId)->where('variant_key', $variantKey)
             ->where('state', CarrierGood::MATCHED)->first() ?? throw new NotDone(translate('match_this_product_with_the_list_of_the_carrier_first'));
 
-        $before = CarrierStockReading::query()->ofAccount($place->provider, $place->country)->where('scope', CarrierStockReading::PLACE)
+        $before = CarrierStockReading::query()->ofAccount($place->provider, $place->account_key)->where('scope', CarrierStockReading::PLACE)
             ->where('place_code', $place->code)->where('sku', $good->sku)->first();
         $last = CarrierStockWrite::query()->where('carrier_place_id', $place->id)->where('product_id', $productId)->where('variant_key', $variantKey)
             ->where('state', StateOfAnAsk::Done)->latest('id')->first();
@@ -55,7 +55,7 @@ class CountsToldToACarrier
         }
 
         $write = $this->open($place, $good, $units, $before?->on_hand, $by);
-        $answer = $this->desks->goods($place->provider)->setStock($this->desks->account($place->provider, $place->country), $place->code, $good->sku, $units);
+        $answer = $this->desks->goods($place->provider)->setStock($this->desks->account($place->provider, $place->account_key), $place->code, $good->sku, $units);
         $write->fill([
             'state' => $answer->state, 'transaction_id' => $answer->reference, 'answer' => $answer->message,
             'open_key' => $answer->state->isOpen() ? $write->open_key : null, 'settled_at' => $answer->state->isOpen() ? null : now(),

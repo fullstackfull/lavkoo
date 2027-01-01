@@ -37,10 +37,10 @@ class GoodsOfACarrier
      *
      * @throws NotDone|DeskDidNotAnswer
      */
-    public function readTheList(string $provider, string $country): int
+    public function readTheList(string $provider, string $accountKey): int
     {
-        $desk = $this->desks->mustBeOn($provider, $country, 'matches_goods');
-        $account = $this->desks->account($provider, $country);
+        $desk = $this->desks->mustBeOn($provider, $accountKey, 'matches_goods');
+        $account = $this->desks->account($provider, $accountKey);
         $began = now();
         $seen = [];
         for ($page = 1; ; $page++) {
@@ -50,7 +50,7 @@ class GoodsOfACarrier
             $read = $this->desks->goods($provider)->listedGoods($account, $page);
             foreach ($read['goods'] as $good) {
                 CarrierListedGood::query()->updateOrCreate(
-                    ['provider' => $provider, 'country' => $country, 'sku' => $good['sku']],
+                    ['provider' => $provider, 'account_key' => $accountKey, 'sku' => $good['sku']],
                     ['name' => $good['name'], 'barcode' => $good['barcode'], 'external_id' => $good['external_id'], 'seen_at' => $began],
                 );
                 $seen[$good['sku']] = true;
@@ -59,23 +59,23 @@ class GoodsOfACarrier
                 break;
             }
         }
-        CarrierListedGood::query()->ofAccount($provider, $country)->where('seen_at', '<', $began)->delete();
+        CarrierListedGood::query()->ofAccount($provider, $accountKey)->where('seen_at', '<', $began)->delete();
         $desk->fill(['goods_listed_at' => $began])->save();
-        $this->settleWhatWasAsked($provider, $country);
+        $this->settleWhatWasAsked($provider, $accountKey);
 
         return count($seen);
     }
 
     /** @return array{matched: int, suggested: int} */
-    public function match(string $provider, string $country, ?int $by): array
+    public function match(string $provider, string $accountKey, ?int $by): array
     {
-        $this->desks->mustBeOn($provider, $country, 'matches_goods');
-        $things = $this->things->all($this->desks->account($provider, $country));
+        $this->desks->mustBeOn($provider, $accountKey, 'matches_goods');
+        $things = $this->things->all($this->desks->account($provider, $accountKey));
         $ours = collect($things)->filter(static fn (array $thing): bool => $thing['sku'] !== '')->groupBy(static fn (array $thing): string => mb_strtolower($thing['sku']));
         $barcodes = collect($things)->filter(static fn (array $thing): bool => $thing['barcode'] !== null)->groupBy('barcode');
-        $decided = CarrierGood::query()->ofAccount($provider, $country)->get()->keyBy(static fn (CarrierGood $good): string => ThingsOfTheShop::key($good->product_id, $good->variant_key));
+        $decided = CarrierGood::query()->ofAccount($provider, $accountKey)->get()->keyBy(static fn (CarrierGood $good): string => ThingsOfTheShop::key($good->product_id, $good->variant_key));
         $taken = $decided->pluck('sku_in_force')->filter()->map(static fn (string $sku): string => mb_strtolower($sku))->flip();
-        $listed = CarrierListedGood::query()->ofAccount($provider, $country)->get();
+        $listed = CarrierListedGood::query()->ofAccount($provider, $accountKey)->get();
         $theirBarcodes = $listed->whereNotNull('barcode')->countBy('barcode');
 
         $counts = ['matched' => 0, 'suggested' => 0];
@@ -95,7 +95,7 @@ class GoodsOfACarrier
             if ($thing === null || $decided->has(ThingsOfTheShop::key($thing['product_id'], $thing['variant_key']))) {
                 continue;
             }
-            $this->write($provider, $country, $thing, $good, $isCertain ? CarrierGood::MATCHED : CarrierGood::SUGGESTED, $bySku->isEmpty() ? 'barcode' : 'sku', $by);
+            $this->write($provider, $accountKey, $thing, $good, $isCertain ? CarrierGood::MATCHED : CarrierGood::SUGGESTED, $bySku->isEmpty() ? 'barcode' : 'sku', $by);
             $counts[$isCertain ? 'matched' : 'suggested']++;
         }
 
@@ -103,13 +103,13 @@ class GoodsOfACarrier
     }
 
     /** A person says that this thing of the shop is that thing of the list. */
-    public function approve(string $provider, string $country, int $productId, string $variantKey, string $sku, ?int $by): CarrierGood
+    public function approve(string $provider, string $accountKey, int $productId, string $variantKey, string $sku, ?int $by): CarrierGood
     {
-        $this->desks->mustBeOn($provider, $country, 'matches_goods');
+        $this->desks->mustBeOn($provider, $accountKey, 'matches_goods');
         $thing = $this->things->one($productId, $variantKey) ?? throw new NotDone(translate('this_product_cannot_stand_in_a_place_of_a_carrier'));
-        $good = CarrierListedGood::query()->ofAccount($provider, $country)->where('sku', $sku)->first() ?? throw new NotDone(translate('the_list_of_the_carrier_has_no_such_sku'));
+        $good = CarrierListedGood::query()->ofAccount($provider, $accountKey)->where('sku', $sku)->first() ?? throw new NotDone(translate('the_list_of_the_carrier_has_no_such_sku'));
 
-        return $this->write($provider, $country, $thing, $good, CarrierGood::MATCHED, 'person', $by);
+        return $this->write($provider, $accountKey, $thing, $good, CarrierGood::MATCHED, 'person', $by);
     }
 
     /** They are not the same thing. It stays refused until a person matches it. */
@@ -125,9 +125,9 @@ class GoodsOfACarrier
      *
      * @throws NotDone
      */
-    public function make(string $provider, string $country, int $productId, string $variantKey, string $price, string $tax, ?int $by): CarrierGood
+    public function make(string $provider, string $accountKey, int $productId, string $variantKey, string $price, string $tax, ?int $by): CarrierGood
     {
-        $desk = $this->desks->mustBeOn($provider, $country, 'makes_goods');
+        $desk = $this->desks->mustBeOn($provider, $accountKey, 'makes_goods');
         $thing = $this->things->one($productId, $variantKey) ?? throw new NotDone(translate('this_product_cannot_stand_in_a_place_of_a_carrier'));
         if ($thing['sku'] === '') {
             throw new NotDone(translate('give_this_product_a_sku_of_its_own_first'));
@@ -135,15 +135,15 @@ class GoodsOfACarrier
         if ($desk->goods_listed_at === null || $desk->goods_listed_at->lt(now()->subMinutes(self::LIST_IS_FRESH_FOR_MINUTES))) {
             throw new NotDone(translate('read_the_list_of_the_carrier_first_it_may_be_there_already'));
         }
-        $isThere = CarrierListedGood::query()->ofAccount($provider, $country)
+        $isThere = CarrierListedGood::query()->ofAccount($provider, $accountKey)
             ->where(static fn ($either) => $either->whereRaw('LOWER(sku) = ?', [mb_strtolower($thing['sku'])])->when($thing['barcode'] !== null, static fn ($query) => $query->orWhere('barcode', $thing['barcode'])))->exists();
-        $sameSku = collect($this->things->all($this->desks->account($provider, $country)))->filter(static fn (array $other): bool => mb_strtolower($other['sku']) === mb_strtolower($thing['sku']))->count();
+        $sameSku = collect($this->things->all($this->desks->account($provider, $accountKey)))->filter(static fn (array $other): bool => mb_strtolower($other['sku']) === mb_strtolower($thing['sku']))->count();
         if ($isThere || $sameSku !== 1) {
             throw new NotDone(translate($isThere ? 'it_is_in_the_list_already_match_it_instead' : 'another_product_has_the_same_sku'));
         }
 
-        $good = $this->claim($provider, $country, $thing, $by);
-        $answer = $this->desks->goods($provider)->makeGood($this->desks->account($provider, $country), [
+        $good = $this->claim($provider, $accountKey, $thing, $by);
+        $answer = $this->desks->goods($provider)->makeGood($this->desks->account($provider, $accountKey), [
             'sku' => $thing['sku'], 'name' => $thing['name'], 'price' => $price, 'tax' => $tax, 'barcode' => $thing['barcode'],
         ]);
         $good->fill([
@@ -161,18 +161,18 @@ class GoodsOfACarrier
     }
 
     /** @param array{name: string, length: float, width: float, height: float} $box */
-    public function makeBox(string $provider, string $country, array $box): CarrierBox
+    public function makeBox(string $provider, string $accountKey, array $box): CarrierBox
     {
-        $this->desks->mustBeOn($provider, $country, 'makes_goods');
+        $this->desks->mustBeOn($provider, $accountKey, 'makes_goods');
         try {
             $row = CarrierBox::query()->create([
-                'provider' => $provider, 'country' => $country, 'name' => $box['name'], 'length_cm' => $box['length'], 'width_cm' => $box['width'],
+                'provider' => $provider, 'account_key' => $accountKey, 'name' => $box['name'], 'length_cm' => $box['length'], 'width_cm' => $box['width'],
                 'height_cm' => $box['height'], 'state' => StateOfAnAsk::Sent,
             ]);
         } catch (UniqueConstraintViolationException) {
             throw new NotDone(translate('a_box_of_this_name_is_written_down_already'));
         }
-        $answer = $this->desks->goods($provider)->makeBox($this->desks->account($provider, $country), $box);
+        $answer = $this->desks->goods($provider)->makeBox($this->desks->account($provider, $accountKey), $box);
         $row->fill(['state' => $answer->isAlreadyThere ? StateOfAnAsk::Done : $answer->state, 'answer' => $answer->message])->save();
 
         return $row;
@@ -191,10 +191,10 @@ class GoodsOfACarrier
     }
 
     /** What was asked for and not answered is looked for in the list, and never asked for again. */
-    private function settleWhatWasAsked(string $provider, string $country): void
+    private function settleWhatWasAsked(string $provider, string $accountKey): void
     {
-        $listed = CarrierListedGood::query()->ofAccount($provider, $country)->get()->keyBy('sku');
-        foreach (CarrierGood::query()->ofAccount($provider, $country)->where('state', CarrierGood::ASKED)->get() as $good) {
+        $listed = CarrierListedGood::query()->ofAccount($provider, $accountKey)->get()->keyBy('sku');
+        foreach (CarrierGood::query()->ofAccount($provider, $accountKey)->where('state', CarrierGood::ASKED)->get() as $good) {
             $there = $listed->get($good->sku);
             $good->fill($there === null
                 ? ['state' => CarrierGood::REFUSED, 'sku_in_force' => null, 'answer' => translate('the_list_does_not_have_it')]
@@ -212,16 +212,16 @@ class GoodsOfACarrier
     }
 
     /** @param array<string, mixed> $thing */
-    private function claim(string $provider, string $country, array $thing, ?int $by): CarrierGood
+    private function claim(string $provider, string $accountKey, array $thing, ?int $by): CarrierGood
     {
-        $known = CarrierGood::query()->ofAccount($provider, $country)->where('product_id', $thing['product_id'])->where('variant_key', $thing['variant_key'])->first();
+        $known = CarrierGood::query()->ofAccount($provider, $accountKey)->where('product_id', $thing['product_id'])->where('variant_key', $thing['variant_key'])->first();
         if ($known !== null && $known->state !== CarrierGood::REFUSED) {
             throw new NotDone(translate('it_is_matched_or_was_asked_for_already'));
         }
         $claim = ['sku' => $thing['sku'], 'barcode' => $thing['barcode'], 'state' => CarrierGood::ASKED, 'found_by' => 'made', 'sku_in_force' => $thing['sku'], 'updated_by' => $by];
         try {
             if ($known === null) {
-                return CarrierGood::query()->create(['provider' => $provider, 'country' => $country, 'product_id' => $thing['product_id'], 'variant_key' => $thing['variant_key']] + $claim);
+                return CarrierGood::query()->create(['provider' => $provider, 'account_key' => $accountKey, 'product_id' => $thing['product_id'], 'variant_key' => $thing['variant_key']] + $claim);
             }
             $isMine = CarrierGood::query()->whereKey($known->id)->where('state', CarrierGood::REFUSED)->update($claim) === 1;
         } catch (UniqueConstraintViolationException) {
@@ -232,11 +232,11 @@ class GoodsOfACarrier
     }
 
     /** @param array<string, mixed> $thing */
-    private function write(string $provider, string $country, array $thing, CarrierListedGood $good, string $state, string $foundBy, ?int $by): CarrierGood
+    private function write(string $provider, string $accountKey, array $thing, CarrierListedGood $good, string $state, string $foundBy, ?int $by): CarrierGood
     {
         try {
             $row = CarrierGood::query()->updateOrCreate(
-                ['provider' => $provider, 'country' => $country, 'product_id' => $thing['product_id'], 'variant_key' => $thing['variant_key']],
+                ['provider' => $provider, 'account_key' => $accountKey, 'product_id' => $thing['product_id'], 'variant_key' => $thing['variant_key']],
                 ['sku' => $good->sku, 'barcode' => $good->barcode, 'external_id' => $good->external_id, 'state' => $state, 'found_by' => $foundBy,
                     'sku_in_force' => $state === CarrierGood::MATCHED ? $good->sku : null, 'answer' => null, 'updated_by' => $by],
             );

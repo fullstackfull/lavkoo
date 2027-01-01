@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Fulfillment;
 use App\Models\CarrierCashMovement;
 use App\Models\CarrierMoneyLine;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\Depots\CarrierDesks;
 use App\Services\Fulfillment\Depots\CashPaidOver;
 use App\Services\Fulfillment\Depots\DeskOfThePage;
 use App\Services\Fulfillment\Depots\MoneyOfACarrier;
@@ -30,19 +31,21 @@ class CarrierMoneyController extends CarrierDeskController
     {
         $here = DeskOfThePage::in($request);
         [$from, $until] = $this->days($request);
-        $parcels = $this->money->byParcel($here->provider(), $here->country(), $from, $until);
+        $parcels = $this->money->byParcel($here->provider(), $here->accountKey(), $from, $until);
         $asked = LengthAwarePaginator::resolveCurrentPage();
-        $movements = CarrierCashMovement::query()->ofAccount($here->provider(), $here->country())->orderByDesc('happened_at')->orderByDesc('id')->limit(self::A_PAGE)->get();
+        $movements = CarrierCashMovement::query()->ofAccount($here->provider(), $here->accountKey())->orderByDesc('happened_at')->orderByDesc('id')->limit(self::A_PAGE)->get();
 
-        return view('admin-views.fulfillment.desk.money', $here->forTheView() + [
+        return view('admin-views.fulfillment.desk.money', [
+            'here' => $here,
+            'desk' => $here->desk,
             'from' => $from,
             'until' => $until,
             'parcels' => new LengthAwarePaginator($parcels->forPage($asked, self::A_PAGE), $parcels->count(), self::A_PAGE, $asked, ['path' => $request->url(), 'query' => $request->query()]),
-            'topUps' => CarrierMoneyLine::query()->ofAccount($here->provider(), $here->country())->where('kind', CarrierMoneyLine::TOP_UP)->whereBetween('happened_at', [$from, $until])->sum('amount'),
+            'topUps' => CarrierMoneyLine::query()->ofAccount($here->provider(), $here->accountKey())->where('kind', CarrierMoneyLine::TOP_UP)->whereBetween('happened_at', [$from, $until])->sum('amount'),
             'movements' => $movements->map(fn (CarrierCashMovement $movement): array => [
                 'is' => $movement, 'due' => $this->cash->due($movement), 'difference' => $this->cash->difference($movement), 'isOpen' => $this->cash->isOpen($movement),
             ]),
-            'stillHeld' => $this->cash->stillHeld($here->provider(), $here->country()),
+            'stillHeld' => $this->cash->stillHeld($here->provider(), $here->accountKey()),
         ]);
     }
 
@@ -52,7 +55,7 @@ class CarrierMoneyController extends CarrierDeskController
         [$from, $until] = $this->days($request);
 
         return $this->done(function () use ($here, $from, $until): string {
-            $counts = $this->money->read($here->provider(), $here->country(), $from, $until);
+            $counts = $this->money->read($here->provider(), $here->accountKey(), $from, $until);
 
             return translate('the_money_lines_were_read') . ': ' . number_format($counts['told']) . ' · ' . translate('without_a_parcel') . ': ' . number_format($counts['without_a_parcel']);
         });
@@ -62,7 +65,7 @@ class CarrierMoneyController extends CarrierDeskController
     {
         $here = DeskOfThePage::in($request);
         $parcel = ProviderFulfillment::query()->where('provider', $here->provider())->where('reference', $request->validate(['parcel' => ['required', 'string', 'max:40']])['parcel'])->firstOrFail();
-        abort_if($parcel->accountCountry() !== $here->country(), 404);
+        abort_if(CarrierDesks::accountKeyOf($parcel) !== $here->accountKey(), 404);
 
         return $this->done(fn (): string => translate('the_money_lines_were_read') . ': ' . number_format($this->money->readExpected($parcel)));
     }
@@ -95,7 +98,7 @@ class CarrierMoneyController extends CarrierDeskController
     {
         $here = DeskOfThePage::in($request);
 
-        return CarrierCashMovement::query()->ofAccount($here->provider(), $here->country())->findOrFail($movement);
+        return CarrierCashMovement::query()->ofAccount($here->provider(), $here->accountKey())->findOrFail($movement);
     }
 
     /** @return array{CarbonImmutable, CarbonImmutable} the month until today where none are asked for, and never more than a quarter */

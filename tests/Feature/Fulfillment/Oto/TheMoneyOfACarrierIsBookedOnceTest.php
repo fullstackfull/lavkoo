@@ -11,6 +11,7 @@ use App\Services\Fulfillment\Depots\CashPaidOver;
 use App\Services\Fulfillment\Depots\CostsOfACarrier;
 use App\Services\Fulfillment\Depots\DeskDidNotAnswer;
 use App\Services\Fulfillment\Depots\MoneyOfACarrier;
+use App\Services\OperationalCosts\Invoices\InvoiceService;
 use App\Services\OperationalCosts\Support\Money;
 use Illuminate\Support\Collection;
 use Tests\Support\Fulfillment\SimulatedOto;
@@ -121,7 +122,7 @@ class TheMoneyOfACarrierIsBookedOnceTest extends CarrierDeskTestCase
     public function test_a_parcel_of_another_account_is_not_charged_for_this_one(): void
     {
         $this->booksCosts();
-        $parcel = $this->parcel('OT-1', [], country: 'KW');
+        $parcel = $this->parcel('OT-1', [], accountKey: 'KW');
         $this->charged('OT-1', 20);
         $this->assertSame(1, $this->read()['without_a_parcel']);
         $this->assertCosts($parcel, []);
@@ -194,6 +195,31 @@ class TheMoneyOfACarrierIsBookedOnceTest extends CarrierDeskTestCase
     }
 
     /** @param array<string, mixed> $with */
+    /** The wallet is the word of the day; the bill that names the parcel is the last one, whichever of them comes first. */
+    public function test_a_bill_takes_the_place_of_what_the_wallet_said(): void
+    {
+        $this->booksCosts();
+        [$parcel, $later] = [$this->parcel('OT-1', []), $this->parcel('OT-2', [])];
+        $this->charged('OT-1', 20);
+        $this->read();
+        $this->billed('B-1', 'OT-1', '21.500');
+        $this->billed('B-2', 'OT-2', '18');
+        $this->charged('OT-2', 19);
+        $this->read();
+        $this->read();
+        $this->assertCosts($parcel, [CostComponent::Shipping->value => '21.5000']);
+        $this->assertCosts($later, [CostComponent::Shipping->value => '18.0000']);
+    }
+
+    private function billed(string $number, string $parcel, string $amount): void
+    {
+        $invoices = app(InvoiceService::class);
+        $told = $invoices->create([
+            'kind' => 'service', 'party_type' => 'fulfillment_provider', 'provider_code' => self::OTO, 'party_name' => 'Carrier', 'invoice_number' => $number, 'invoice_date' => '2026-12-31', 'currency' => 'SAR', 'total' => $amount,
+        ], [['cost_component' => CostComponent::Shipping->value, 'amount' => $amount, 'external_reference' => $parcel]], adminId: 1);
+        $this->assertSame(1, $invoices->approve($told->invoice, 1));
+    }
+
     private function charged(?string $order, float $amount, array $with = []): void
     {
         $this->oto->lists['']['credit'][] = $with + ['ID' => ++$this->number, 'orderID' => $order, 'transactionType' => 'dcFee', 'chargingType' => 'charge', 'shipmentType' => 'forward', 'status' => 'booked', 'amount' => $amount, 'transactionDate' => '2026-12-10 10:00:00', 'deliveryCompanyName' => 'Carrier'];

@@ -15896,4 +15896,6 @@ return [
 	'write_the_codes_the_carrier_gave_your_places' => 'शिपिंग कंपनी ने आपके स्थानों को जो कोड दिए, वे लिखें।',
 	'write_what_was_counted_of_every_product' => 'हर उत्पाद की गिनती लिखें।',
 	'write_with_whom_the_contract_of_this_warehouse_is_and_its_number' => 'लिखें कि इस गोदाम का अनुबंध किसके साथ है और उसका नंबर।',
+	'this_account_is_not_known_here' => 'दुकान में ऐसा कोई खाता नहीं है।',
+	'cash_on_delivery_is_not_taken_for_these_products' => 'इन उत्पादों के लिए कैश ऑन डिलीवरी उपलब्ध नहीं है। भुगतान का दूसरा तरीका चुनें।',
 ];

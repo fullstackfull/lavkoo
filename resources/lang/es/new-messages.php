@@ -23223,4 +23223,6 @@ return [
 	'write_the_codes_the_carrier_gave_your_places' => 'Escribe los códigos que la transportista dio a tus lugares.',
 	'write_what_was_counted_of_every_product' => 'Escribe lo contado de cada producto.',
 	'write_with_whom_the_contract_of_this_warehouse_is_and_its_number' => 'Escribe con quién es el contrato de este almacén y su número.',
+	'this_account_is_not_known_here' => 'La tienda no tiene esa cuenta.',
+	'cash_on_delivery_is_not_taken_for_these_products' => 'El pago contra entrega no está disponible para estos productos. Elija otra forma de pago.',
 ];

@@ -3,10 +3,7 @@
 namespace App\Services\Fulfillment\Depots;
 
 use App\Models\CarrierCashMovement;
-use App\Models\ProviderFulfillment;
 use App\Services\AuditLogger;
-use App\Services\Fulfillment\FulfillmentSchema;
-use App\Services\Fulfillment\ShipmentAccounts;
 use App\Services\OperationalCosts\Support\Money;
 
 /**
@@ -31,8 +28,7 @@ class CashPaidOver
             return null;
         }
 
-        return Money::sum(ProviderFulfillment::query()->where('provider', $movement->provider)->where('payment_mode', 'cod')
-            ->when(FulfillmentSchema::shipmentsNameTheirAccount(), static fn ($query) => $query->where(ShipmentAccounts::COUNTRY_COLUMN, $movement->country))
+        return Money::sum(CarrierDesks::parcelsOf($movement->provider, $movement->account_key)->where('payment_mode', 'cod')
             ->when($movement->currency !== null, static fn ($query) => $query->where('currency', $movement->currency))
             ->whereBetween('delivered_at', [$movement->period_from, $movement->period_until])->pluck('cod_amount')->all());
     }
@@ -60,9 +56,9 @@ class CashPaidOver
     }
 
     /** What the company still holds by its own words: what it reported as collected without what it paid over or moved to its credit. */
-    public function stillHeld(string $provider, string $country): Money
+    public function stillHeld(string $provider, string $accountKey): Money
     {
-        $sums = CarrierCashMovement::query()->ofAccount($provider, $country)->get()
+        $sums = CarrierCashMovement::query()->ofAccount($provider, $accountKey)->get()
             ->filter(static fn (CarrierCashMovement $movement): bool => $movement->kind === CarrierCashMovement::REPORT || $movement->status === CarrierCashMovement::COMPLETED)
             ->groupBy('kind')->map(static fn ($same): Money => Money::sum($same->pluck('amount')->all()));
 

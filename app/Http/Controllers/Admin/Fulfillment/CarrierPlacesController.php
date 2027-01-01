@@ -28,8 +28,10 @@ class CarrierPlacesController extends CarrierDeskController
     {
         $here = DeskOfThePage::in($request);
 
-        return view('admin-views.fulfillment.desk.places', $here->forTheView() + [
-            'places' => CarrierPlace::query()->ofAccount($here->provider(), $here->country())->with('warehouse')->orderByDesc('is_active')->orderBy('name')->get(),
+        return view('admin-views.fulfillment.desk.places', [
+            'here' => $here,
+            'desk' => $here->desk,
+            'places' => CarrierPlace::query()->ofAccount($here->provider(), $here->accountKey())->with('warehouse')->orderByDesc('is_active')->orderBy('name')->get(),
             'warehouses' => Schema::hasTable('warehouses') ? Warehouse::query()->orderBy('name')->get(['id', 'name']) : collect(),
         ]);
     }
@@ -43,7 +45,7 @@ class CarrierPlacesController extends CarrierDeskController
 
         return $this->done(function () use ($here, $request, $said): string {
             $switches = array_combine(CarrierDesk::SWITCHES, array_map($request->boolean(...), CarrierDesk::SWITCHES));
-            $this->desks->save($here->provider(), $here->country(), $switches + ['owner' => $said['owner'], 'money_currency' => $said['money_currency'] ?? null], by: auth('admin')->id());
+            $this->desks->save($here->provider(), $here->accountKey(), $switches + ['owner' => $said['owner'], 'money_currency' => $said['money_currency'] ?? null], by: auth('admin')->id());
 
             return translate('it_is_written_down');
         });
@@ -60,7 +62,7 @@ class CarrierPlacesController extends CarrierDeskController
         ]);
 
         return $this->done(function () use ($here, $request, $said): string {
-            $this->places->save($here->provider(), $here->country(), ['is_active' => $request->boolean('is_active')] + $said, by: auth('admin')->id());
+            $this->places->save($here->provider(), $here->accountKey(), ['is_active' => $request->boolean('is_active')] + $said, by: auth('admin')->id());
 
             return translate('it_is_written_down');
         });
@@ -94,6 +96,6 @@ class CarrierPlacesController extends CarrierDeskController
 
     private function placeOf(DeskOfThePage $here, int $place): CarrierPlace
     {
-        return CarrierPlace::query()->ofAccount($here->provider(), $here->country())->findOrFail($place);
+        return CarrierPlace::query()->ofAccount($here->provider(), $here->accountKey())->findOrFail($place);
     }
 }

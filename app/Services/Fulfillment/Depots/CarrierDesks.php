@@ -4,14 +4,17 @@ namespace App\Services\Fulfillment\Depots;
 
 use App\Enums\Fulfillment\OwnerOfTheCount;
 use App\Models\CarrierDesk;
+use App\Models\ProviderFulfillment;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\Contracts\KeepsGoodsForTheShop;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Services\Fulfillment\Contracts\TellsItsMoney;
+use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderRegistry;
-use App\Services\Fulfillment\Support\ProviderAccount;
+use App\Services\Fulfillment\ShipmentAccounts;
 use App\Services\Fulfillment\Support\ProviderConfig;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -40,29 +43,29 @@ class CarrierDesks
         return self::isReady() && is_array(config('carrier_desks.' . $code)) ? $this->carriers->identity($code) : null;
     }
 
-    public function of(string $provider, string $country): CarrierDesk
+    public function of(string $provider, string $accountKey): CarrierDesk
     {
-        return (self::isReady() ? CarrierDesk::query()->where('provider', $provider)->where('country', $country)->first() : null)
-            ?? new CarrierDesk(['provider' => $provider, 'country' => $country, 'owner' => OwnerOfTheCount::Shop]);
+        return (self::isReady() ? CarrierDesk::query()->where('provider', $provider)->where('account_key', $accountKey)->first() : null)
+            ?? new CarrierDesk(['provider' => $provider, 'account_key' => $accountKey, 'owner' => OwnerOfTheCount::Shop]);
     }
 
-    public function isOn(string $provider, string $country, string $switch): bool
+    public function isOn(string $provider, string $accountKey, string $switch): bool
     {
-        return (bool) $this->of($provider, $country)->getAttribute($switch);
+        return (bool) $this->of($provider, $accountKey)->getAttribute($switch);
     }
 
     /** @throws NotDone */
-    public function mustBeOn(string $provider, string $country, string $switch): CarrierDesk
+    public function mustBeOn(string $provider, string $accountKey, string $switch): CarrierDesk
     {
-        $desk = $this->of($provider, $country);
+        $desk = $this->of($provider, $accountKey);
 
         return $desk->getAttribute($switch) ? $desk : throw new NotDone(translate('this_is_switched_off_for_this_account'));
     }
 
     /** @param array<string, mixed> $said the switches, whose count is the true one, and the money the account is in */
-    public function save(string $provider, string $country, array $said, ?int $by): CarrierDesk
+    public function save(string $provider, string $accountKey, array $said, ?int $by): CarrierDesk
     {
-        $desk = $this->of($provider, $country);
+        $desk = $this->of($provider, $accountKey);
         $before = $desk->only([...CarrierDesk::SWITCHES, 'owner', 'money_currency']);
         $desk->fill(array_intersect_key($said, $before) + ['updated_by' => $by])->save();
         $this->audit->record(action: 'carrier_desk.saved', subject: $desk, before: $before, after: $desk->only(array_keys($before)));
@@ -70,11 +73,41 @@ class CarrierDesks
         return $desk;
     }
 
-    public function account(string $provider, string $country): ProviderConfig
+    /**
+     * The accounts of a carrier this shop has, by what names them here: the number of the account where the carrier keeps a book of several to a country, the
+     * country itself where it has one to each.
+     *
+     * @return array<string, ProviderConfig>
+     */
+    public function accountsOf(ProviderIdentity $carrier): array
+    {
+        $named = [];
+        foreach ($this->connections->accounts($carrier) as $account) {
+            $named[self::keepsABook($carrier->code()) ? (string) $account->accountId : $account->country] = $account;
+        }
+
+        return $named;
+    }
+
+    /** @throws NotDone where the shop has no such account */
+    public function account(string $provider, string $accountKey): ProviderConfig
     {
         $carrier = $this->carriers->identity($provider) ?? throw new NotDone(translate('this_carrier_is_not_known_here'));
 
-        return $this->connections->forAccount(ProviderAccount::ofCountry(provider: $carrier, country: $country))->config($carrier);
+        return $this->accountsOf($carrier)[$accountKey] ?? throw new NotDone(translate('this_account_is_not_known_here'));
+    }
+
+    /** What names the account a parcel was sent under. */
+    public static function accountKeyOf(ProviderFulfillment $parcel): string
+    {
+        return self::keepsABook($parcel->provider) ? (string) $parcel->accountId() : $parcel->accountCountry();
+    }
+
+    /** @return Builder<ProviderFulfillment> the parcels sent under one account */
+    public static function parcelsOf(string $provider, string $accountKey): Builder
+    {
+        return ProviderFulfillment::query()->where('provider', $provider)
+            ->when(FulfillmentSchema::shipmentsNameTheirAccount(), static fn (Builder $parcels) => $parcels->where(self::keepsABook($provider) ? ShipmentAccounts::COLUMN : ShipmentAccounts::COUNTRY_COLUMN, $accountKey));
     }
 
     public function goods(string $provider): KeepsGoodsForTheShop
@@ -95,6 +128,11 @@ class CarrierDesks
     public function learnWarehouseSystem(CarrierDesk $desk, bool $hasOne): void
     {
         $desk->fill(['has_a_warehouse_system' => $hasOne, 'warehouse_system_asked_at' => now()])->save();
+    }
+
+    private static function keepsABook(string $provider): bool
+    {
+        return config('fulfillment.providers.' . $provider . '.account_book') !== null;
     }
 
     private function deskOf(string $provider, string $of): ?object

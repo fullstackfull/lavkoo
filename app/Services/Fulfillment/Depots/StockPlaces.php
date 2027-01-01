@@ -29,19 +29,19 @@ class StockPlaces
      *
      * @throws NotDone
      */
-    public function save(string $provider, string $country, array $said, ?int $by): CarrierPlace
+    public function save(string $provider, string $accountKey, array $said, ?int $by): CarrierPlace
     {
         $pattern = PatternOfAPlace::from((string) $said['pattern']);
-        if ($pattern === PatternOfAPlace::WarehouseSystem && $this->desks->of($provider, $country)->has_a_warehouse_system !== true) {
+        if ($pattern === PatternOfAPlace::WarehouseSystem && $this->desks->of($provider, $accountKey)->has_a_warehouse_system !== true) {
             throw new NotDone(translate('the_company_has_not_said_that_this_account_has_a_warehouse_system'));
         }
         if ($pattern->needsAContract() && (trim((string) ($said['contract_with'] ?? '')) === '' || trim((string) ($said['contract_number'] ?? '')) === '')) {
             throw new NotDone(translate('write_with_whom_the_contract_of_this_warehouse_is_and_its_number'));
         }
 
-        return DB::transaction(function () use ($provider, $country, $said, $pattern, $by): CarrierPlace {
-            $place = CarrierPlace::query()->ofAccount($provider, $country)->where('code', $said['code'])->lockForUpdate()->first()
-                ?? new CarrierPlace(['provider' => $provider, 'country' => $country, 'code' => $said['code']]);
+        return DB::transaction(function () use ($provider, $accountKey, $said, $pattern, $by): CarrierPlace {
+            $place = CarrierPlace::query()->ofAccount($provider, $accountKey)->where('code', $said['code'])->lockForUpdate()->first()
+                ?? new CarrierPlace(['provider' => $provider, 'account_key' => $accountKey, 'code' => $said['code']]);
             $before = $place->exists ? $place->getAttributes() : null;
             $contract = $pattern->needsAContract() ? array_intersect_key($said, array_flip(['contract_with', 'contract_number', 'contract_from', 'contract_until'])) : [];
             $isAnotherContract = $place->exists && ($contract['contract_number'] ?? null) !== $place->contract_number;
@@ -100,7 +100,7 @@ class StockPlaces
         $own = CarrierPlaceOwner::query()->where('carrier_place_id', $place->id)->where('product_id', $productId)
             ->whereIn('variant_key', array_unique([$variantKey, '']))->get()->sortByDesc(static fn (CarrierPlaceOwner $row): bool => $row->variant_key === $variantKey)->first();
 
-        return $own?->owner ?? $place->owner ?? $this->desks->of($place->provider, $place->country)->owner;
+        return $own?->owner ?? $place->owner ?? $this->desks->of($place->provider, $place->account_key)->owner;
     }
 
     public function sayOwner(CarrierPlace $place, int $productId, string $variantKey, OwnerOfTheCount $owner, ?int $by): void
@@ -115,11 +115,12 @@ class StockPlaces
     /** A place of its own among the places stock lives in. Nothing sells from it and no channel is shown it. */
     private function locationOf(CarrierPlace $place): InventoryLocation
     {
-        $code = 'carrier-' . substr(hash('sha256', implode('|', [$place->provider, $place->country, $place->code])), 0, 24);
+        $code = 'carrier-' . substr(hash('sha256', implode('|', [$place->provider, $place->account_key, $place->code])), 0, 24);
+        $market = $this->desks->account($place->provider, $place->account_key)->country;
 
         return InventoryLocation::query()->firstOrCreate(['code' => $code], [
             'name' => $place->name, 'type' => InventoryLocation::TYPE_OTHER, 'source_of_truth' => InventoryLocation::TRUTH_PROVIDER,
             'storefront_sellable' => false, 'publishable_channels' => [], 'is_active' => true,
-        ] + ($place->country !== '' && Schema::hasColumn('inventory_locations', InventoryLocationMarket::COLUMN) ? [InventoryLocationMarket::COLUMN => $place->country] : []));
+        ] + ($market !== '' && Schema::hasColumn('inventory_locations', InventoryLocationMarket::COLUMN) ? [InventoryLocationMarket::COLUMN => $market] : []));
     }
 }

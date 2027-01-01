@@ -67,22 +67,22 @@ abstract class CarrierDeskTestCase extends AdminPagesTestCase
         $this->app->instance(AsksOto::class, $this->oto);
     }
 
-    protected function switchOn(array $switches, string $country = '', array $with = []): CarrierDesk
+    protected function switchOn(array $switches, string $accountKey = '', array $with = []): CarrierDesk
     {
-        return app(CarrierDesks::class)->save(self::OTO, $country, array_fill_keys($switches, true) + $with, by: 1);
+        return app(CarrierDesks::class)->save(self::OTO, $accountKey, array_fill_keys($switches, true) + $with, by: 1);
     }
 
-    protected function itHasAWarehouse(string $country = ''): void
+    protected function itHasAWarehouse(string $accountKey = ''): void
     {
         $desks = app(CarrierDesks::class);
-        $desks->learnWarehouseSystem($desks->of(self::OTO, $country), hasOne: true);
+        $desks->learnWarehouseSystem($desks->of(self::OTO, $accountKey), hasOne: true);
     }
 
-    protected function place(string $code, PatternOfAPlace $pattern = PatternOfAPlace::WarehouseSystem, string $country = '', array $with = []): CarrierPlace
+    protected function place(string $code, PatternOfAPlace $pattern = PatternOfAPlace::WarehouseSystem, string $accountKey = '', array $with = []): CarrierPlace
     {
-        $pattern === PatternOfAPlace::WarehouseSystem && $this->itHasAWarehouse($country);
+        $pattern === PatternOfAPlace::WarehouseSystem && $this->itHasAWarehouse($accountKey);
 
-        return app(StockPlaces::class)->save(self::OTO, $country, $with + ['code' => $code, 'name' => 'Place ' . $code, 'pattern' => $pattern->value], by: 1);
+        return app(StockPlaces::class)->save(self::OTO, $accountKey, $with + ['code' => $code, 'name' => 'Place ' . $code, 'pattern' => $pattern->value], by: 1);
     }
 
     protected function product(int $id, array $with = []): int
@@ -96,20 +96,20 @@ abstract class CarrierDeskTestCase extends AdminPagesTestCase
     }
 
     /** A product of the shop that stands in the list of an account under the same sku, and is matched with it. */
-    protected function matchedProduct(int $id, string $country = ''): int
+    protected function matchedProduct(int $id, string $accountKey = ''): int
     {
         DB::table('products')->where('id', $id)->exists() || $this->product($id);
-        $this->oto->products[$country]['SKU' . $id] = ['sku' => 'SKU' . $id, 'name' => 'Product ' . $id, 'barcode' => 'BC' . $id];
-        $this->switchOn(['matches_goods'], $country);
-        app(GoodsOfACarrier::class)->readTheList(self::OTO, $country);
-        app(GoodsOfACarrier::class)->match(self::OTO, $country, by: 1);
-        $this->assertSame(CarrierGood::MATCHED, CarrierGood::query()->where('country', $country)->where('product_id', $id)->value('state'));
+        $this->oto->products[$accountKey]['SKU' . $id] = ['sku' => 'SKU' . $id, 'name' => 'Product ' . $id, 'barcode' => 'BC' . $id];
+        $this->switchOn(['matches_goods'], $accountKey);
+        app(GoodsOfACarrier::class)->readTheList(self::OTO, $accountKey);
+        app(GoodsOfACarrier::class)->match(self::OTO, $accountKey, by: 1);
+        $this->assertSame(CarrierGood::MATCHED, CarrierGood::query()->where('account_key', $accountKey)->where('product_id', $id)->value('state'));
 
         return $id;
     }
 
     /** @param array<int, int> $lines units by product */
-    protected function parcel(string $reference, array $lines, int $orderId = 100, string $country = '', array $with = []): ProviderFulfillment
+    protected function parcel(string $reference, array $lines, int $orderId = 100, string $accountKey = '', array $with = []): ProviderFulfillment
     {
         if (!DB::table('orders')->where('id', $orderId)->exists()) {
             DB::table('orders')->insert(['id' => $orderId, 'customer_id' => 1, 'order_status' => 'confirmed', 'payment_status' => 'paid', 'payment_method' => 'ssl_commerz', 'order_amount' => 100, 'created_at' => now(), 'updated_at' => now()]);
@@ -117,7 +117,7 @@ abstract class CarrierDeskTestCase extends AdminPagesTestCase
         $parcel = new ProviderFulfillment();
         $parcel->forceFill($with + [
             'order_id' => $orderId, 'provider' => self::OTO, 'reference' => $reference, 'status' => 'in_transit', 'currency' => 'SAR', 'payment_mode' => 'prepaid', 'cod_amount' => 0, 'idempotency_key' => $reference, 'generation' => ProviderFulfillment::query()->where('order_id', $orderId)->count() + 1,
-        ] + [ShipmentAccounts::COUNTRY_COLUMN => $country])->save();
+        ] + [ShipmentAccounts::COUNTRY_COLUMN => $accountKey])->save();
         foreach ($lines as $product => $units) {
             $detail = DB::table('order_details')->insertGetId(['order_id' => $orderId, 'product_id' => $product, 'qty' => $units, 'price' => 10, 'product_details' => '{}', 'created_at' => now(), 'updated_at' => now()]);
             ProviderFulfillmentItem::create([

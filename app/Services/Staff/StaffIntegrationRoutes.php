@@ -30,6 +30,7 @@ use App\Http\Controllers\Admin\SalesChannels\ChannelTaxonomyController;
 use App\Http\Controllers\Admin\ThirdParty\DeliverySyriaController;
 use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\AccountOfThePage;
+use App\Services\Fulfillment\Depots\DeskOfThePage;
 use App\Services\SalesChannels\Attention\AttentionRegistry;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Storefront\LegalEntityRegistry;
@@ -242,41 +243,41 @@ final class StaffIntegrationRoutes
         ],
         // The places, the goods, the stock and the money of a carrier's account: one account's, like its settings.
         CarrierPlacesController::class => [
-            'index' => ['carrier_account'],
-            'switches' => ['carrier_account'],
-            'save' => ['carrier_account'],
-            'prove' => ['carrier_account'],
-            'owner' => ['carrier_account'],
+            'index' => ['carrier_desk'],
+            'switches' => ['carrier_desk'],
+            'save' => ['carrier_desk'],
+            'prove' => ['carrier_desk'],
+            'owner' => ['carrier_desk'],
         ],
         CarrierGoodsController::class => [
-            'index' => ['carrier_account'],
-            'read' => ['carrier_account'],
-            'approve' => ['carrier_account'],
-            'refuse' => ['carrier_account'],
-            'make' => ['carrier_account'],
-            'box' => ['carrier_account'],
-            'unit' => ['carrier_account'],
+            'index' => ['carrier_desk'],
+            'read' => ['carrier_desk'],
+            'approve' => ['carrier_desk'],
+            'refuse' => ['carrier_desk'],
+            'make' => ['carrier_desk'],
+            'box' => ['carrier_desk'],
+            'unit' => ['carrier_desk'],
         ],
         CarrierStockController::class => [
-            'index' => ['carrier_account'],
-            'read' => ['carrier_account'],
-            'compare' => ['carrier_account'],
-            'tell' => ['carrier_account'],
-            'settle' => ['carrier_account'],
-            'send' => ['carrier_account'],
-            'arrived' => ['carrier_account'],
-            'unfitLeft' => ['carrier_account'],
-            'waiting' => ['carrier_account'],
-            'packed' => ['carrier_account'],
-            'branches' => ['carrier_account'],
-            'promise' => ['carrier_account'],
+            'index' => ['carrier_desk'],
+            'read' => ['carrier_desk'],
+            'compare' => ['carrier_desk'],
+            'tell' => ['carrier_desk'],
+            'settle' => ['carrier_desk'],
+            'send' => ['carrier_desk'],
+            'arrived' => ['carrier_desk'],
+            'unfitLeft' => ['carrier_desk'],
+            'waiting' => ['carrier_desk'],
+            'packed' => ['carrier_desk'],
+            'branches' => ['carrier_desk'],
+            'promise' => ['carrier_desk'],
         ],
         CarrierMoneyController::class => [
-            'index' => ['carrier_account'],
-            'read' => ['carrier_account'],
-            'expected' => ['carrier_account'],
-            'bank' => ['carrier_account'],
-            'close' => ['carrier_account'],
+            'index' => ['carrier_desk'],
+            'read' => ['carrier_desk'],
+            'expected' => ['carrier_desk'],
+            'bank' => ['carrier_desk'],
+            'close' => ['carrier_desk'],
         ],
         // The payment-gateway monitor: an attempt names a payment request and not an order, and the actions refund money.
         MyFatoorahSettingsController::class => [
@@ -372,6 +373,13 @@ final class StaffIntegrationRoutes
 
         if ($part === 'carrier_account') {
             return self::marketOfACarrierAccount(request: $request);
+        }
+
+        if ($part === 'carrier_desk') {
+            // The account of no country in particular is no restricted employee's, as with the settings of a carrier.
+            $country = (string) DeskOfThePage::countryNamedBy($request);
+
+            return $country === '' ? null : ['countries' => [$country]];
         }
 
         [$subject, $where] = array_pad(explode('.', $part, 2), 2, '');

@@ -44,11 +44,13 @@ class CarrierStockController extends CarrierDeskController
     public function index(Request $request): View
     {
         $here = DeskOfThePage::in($request);
-        $places = CarrierPlace::query()->ofAccount($here->provider(), $here->country())->whereNotNull('inventory_location_id')->where('is_active', true)->orderBy('name')->get();
+        $places = CarrierPlace::query()->ofAccount($here->provider(), $here->accountKey())->whereNotNull('inventory_location_id')->where('is_active', true)->orderBy('name')->get();
         $place = $places->firstWhere('id', (int) $request->query('place')) ?? $places->first();
-        $goods = CarrierGood::query()->ofAccount($here->provider(), $here->country())->where('state', CarrierGood::MATCHED)->orderBy('sku')->paginate(self::A_PAGE)->withQueryString();
+        $goods = CarrierGood::query()->ofAccount($here->provider(), $here->accountKey())->where('state', CarrierGood::MATCHED)->orderBy('sku')->paginate(self::A_PAGE)->withQueryString();
 
-        return view('admin-views.fulfillment.desk.stock', $here->forTheView() + [
+        return view('admin-views.fulfillment.desk.stock', [
+            'here' => $here,
+            'desk' => $here->desk,
             'places' => $places,
             'place' => $place,
             'goods' => $goods,
@@ -56,7 +58,7 @@ class CarrierStockController extends CarrierDeskController
                 'is' => $this->stock->of($place, $good->product_id, $good->variant_key),
                 'owner' => $this->places->ownerOf($place, $good->product_id, $good->variant_key),
             ]])->all(),
-            'readings' => $place === null ? collect() : CarrierStockReading::query()->ofAccount($here->provider(), $here->country())->where('scope', CarrierStockReading::PLACE)
+            'readings' => $place === null ? collect() : CarrierStockReading::query()->ofAccount($here->provider(), $here->accountKey())->where('scope', CarrierStockReading::PLACE)
                 ->whereIn('place_code', [$place->code, ''])->whereIn('sku', $goods->pluck('sku'))->get()->groupBy('sku'),
             'names' => DB::table('products')->whereIn('id', $goods->pluck('product_id')->unique())->pluck('name', 'id'),
             'unknown' => $place === null ? collect() : CarrierStockWrite::query()->where('carrier_place_id', $place->id)->where('state', StateOfAnAsk::Unknown)->latest('id')->get(),
@@ -85,7 +87,7 @@ class CarrierStockController extends CarrierDeskController
         $here = DeskOfThePage::in($request);
 
         return $this->done(function () use ($here): ?string {
-            $compared = $this->stock->compareWithTheWhole($here->provider(), $here->country());
+            $compared = $this->stock->compareWithTheWhole($here->provider(), $here->accountKey());
             session()->flash('carrier_compared', array_slice(array_values(array_filter($compared, static fn (array $row): bool => $row['difference'] !== 0)), 0, self::A_PAGE));
 
             return null;
@@ -197,7 +199,7 @@ class CarrierStockController extends CarrierDeskController
         $said = $request->validate(['city' => ['required', 'string', 'max:120'], 'sku' => ['required', 'string', 'max:150'], 'units' => ['required', 'integer', 'min:1', 'max:100000']]);
 
         return $this->done(function () use ($here, $said): ?string {
-            $branches = $this->packing->branchesWith($here->provider(), $here->country(), $said['city'], [['sku' => $said['sku'], 'units' => (int) $said['units']]]);
+            $branches = $this->packing->branchesWith($here->provider(), $here->accountKey(), $said['city'], [['sku' => $said['sku'], 'units' => (int) $said['units']]]);
             session()->flash('carrier_branches', $branches->pluck('name')->all());
 
             return null;
@@ -218,6 +220,6 @@ class CarrierStockController extends CarrierDeskController
 
     private function placeOf(DeskOfThePage $here, int $place): CarrierPlace
     {
-        return CarrierPlace::query()->ofAccount($here->provider(), $here->country())->findOrFail($place);
+        return CarrierPlace::query()->ofAccount($here->provider(), $here->accountKey())->findOrFail($place);
     }
 }

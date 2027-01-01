@@ -27,8 +27,8 @@ class CarrierGood extends Model
     public const REFUSED = 'refused';
 
     /** @param Builder<self> $query */
-    public function scopeOfAccount(Builder $query, string $provider, string $country): void
+    public function scopeOfAccount(Builder $query, string $provider, string $accountKey): void
     {
-        $query->where('provider', $provider)->where('country', $country);
+        $query->where('provider', $provider)->where('account_key', $accountKey);
     }
 }

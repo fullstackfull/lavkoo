@@ -32,7 +32,8 @@ A hold after the fact leaves a customer with an accepted order that nobody ships
 cash on delivery** for a basket that would be shipped by more than one collector (two providers, or a provider plus the
 shop's own delivery) unless the mixed-COD exception holds, and the web and API placement refuse it with an explanatory
 message. Each cart group is judged on its own, because each becomes one order (a basket of two orders, one per provider,
-is fine). Paying online is always available. The router and dispatcher keep their holds as the last line of defence.
+is fine). It is not offered either where the account the basket would be sent under says it takes no cash (*Provider supports cash on
+delivery* is off). Paying online is always available. The router and dispatcher keep their holds as the last line of defence.
 
 ## Money is assessed again just before every send
 
