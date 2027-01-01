@@ -4,6 +4,7 @@ namespace Tests\Support;
 
 use App\Services\Markets\Drafts\MarketDraftFile;
 use App\Services\Markets\Drafts\MarketDrafts;
+use App\Services\Markets\NewMarketReadiness;
 use Illuminate\Support\Facades\File;
 
 /** A folder of drafts that exists in a test only, so that what is proven of the drafts holds in a shop that prepares no market of its own. */
@@ -28,6 +29,8 @@ trait LaysMarketDrafts
             ['ref' => 'T.1.1', 'region' => 'T.1', 'ar' => 'مدينة نصر', 'en' => 'Nasr City', 'rank' => 1],
         ]], JSON_THROW_ON_ERROR));
         $this->app->instance(MarketDraftFile::class, new MarketDraftFile(folder: $folder));
+        // Whoever asked before this holds the file of the shop the test runs in.
+        $this->app->forgetInstance(NewMarketReadiness::class);
     }
 
     protected function thisShopPreparesNothing(): void

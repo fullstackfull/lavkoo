@@ -9,12 +9,12 @@ One engine, built here and carried to the other six by script. Settings differ, 
 | Shop (repository) | Home country in its configuration | The documents of this page |
 |---|---|---|
 | lavkoo | SA | built and tested here, every ability off |
-| web_pharmacy_98 | SY | not carried over yet |
-| web_iraqcosmatic_98 | IQ | not carried over yet |
-| cartsyria_web_98 | SY | not carried over yet |
-| adaralarous_web_98 | KW | not carried over yet |
-| juilab_web_98 | IT | not carried over yet |
-| kwit_web_98 | KW | not carried over yet |
+| web_pharmacy_98 | SY | carried over, on the branch `claude/all-together`; off |
+| web_iraqcosmatic_98 | IQ | carried over, on the branch `claude/all-together`; off |
+| cartsyria_web_98 | SY | carried over, on the branch `claude/all-together`; off |
+| adaralarous_web_98 | KW | carried over, on the branch `claude/all-together`; off |
+| juilab_web_98 | IT | carried over, on the branch `claude/all-together`; off |
+| kwit_web_98 | KW | carried over, on the branch `claude/all-together`; off |
 
 The home countries are those the tax part read ([taxes.md](taxes.md)). The code of the other six was **not read** by this part: whether one has a way of paying, a till or a table of its own is to be checked when the code is carried over, with `php artisan odoo:financial-events` and its guard, which fails for a table with an amount nobody decided on. Which of the ways below a shop has switched on is a setting of its server and is not known here.
 

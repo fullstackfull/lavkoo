@@ -749,7 +749,7 @@
             @foreach ($v2ChannelGroups as $v2ChannelGroup)
                 <div class="v2-ctx-group">
                     <div class="v2-ctx-group-head"><span>{{ translate($v2ChannelGroup['name']) }}</span></div>
-                    @php $v2ChannelHere = collect($v2ChannelGroup['items'])->filter(fn (array $item): bool => Request::is($item[3]))->sortByDesc(fn (array $item): int => strlen($item[3]))->value(0); @endphp
+                    @php $v2ChannelHere = collect($v2ChannelGroup['items'])->filter(fn (array $item): bool => Request::is($item[3]))->sortByDesc(fn (array $item): int => max(array_map(callback: strlen(...), array: (array) $item[3])))->value(0); @endphp
                     @foreach ($v2ChannelGroup['items'] as [$v2ChannelSlug, $v2ChannelLabel, $v2ChannelRoute, $v2ChannelPattern])
                         @if (Route::has($v2ChannelRoute))
                             <a class="v2-nav-item {{ $v2ChannelSlug === $v2ChannelHere ? 'v2-is-active' : '' }}" data-item="{{ $v2ChannelSlug }}" href="{{ route($v2ChannelRoute) }}">

@@ -58,6 +58,7 @@ final class DocumentEvents implements DeclaresFinancialEvents, StatesFactsOfEven
             'coupon_redemptions' => ['invoice.order_sale'],
             'coupons' => ['invoice.order_sale'],
             'refund_transactions' => ['refund.by_the_desk', 'seller.refund'],
+            'money_not_handed_over' => ['refund.by_the_desk', 'refund.of_an_edit', 'refund.after_a_cancellation'],
             'order_payment_returns' => ['refund.by_the_desk', 'refund.through_the_gateway', 'refund.into_the_wallet', 'refund.of_an_edit'],
             'payment_requests' => ['payment.captured', 'wallet.top_up', 'payment.due_of_an_edit', 'auction.entry_fee', 'auction.claim', 'auction.commission'],
             'myfatoorah_payment_attempts' => ['payment.authorised', 'payment.captured'],

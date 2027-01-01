@@ -36,7 +36,7 @@ class AGatewayIsPlacedInIraqFromThePanelTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        if (!is_dir(base_path(MarketDraftFile::FOLDER))) {
+        if (!is_file(base_path(MarketDraftFile::FOLDER . '/markets.json'))) {
             $this->markTestSkipped('This shop prepares no market.');
         }
         $this->openTheShopOnTheEngine(known: array_map(static fn (string $gateway): FakeConnector => new FakeConnector([

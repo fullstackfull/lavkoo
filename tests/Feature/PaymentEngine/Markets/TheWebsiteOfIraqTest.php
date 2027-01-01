@@ -29,7 +29,7 @@ class TheWebsiteOfIraqTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        if (!is_dir(base_path(MarketDraftFile::FOLDER))) {
+        if (!is_file(base_path(MarketDraftFile::FOLDER . '/markets.json'))) {
             $this->markTestSkipped('This shop prepares no market.');
         }
         config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.paths.enabled' => true, 'gcc.storefronts.lifecycle.opens_a_market' => true, 'gcc.storefronts.currency.enabled' => true]);

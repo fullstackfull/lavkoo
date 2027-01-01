@@ -22,7 +22,7 @@ A weakness that is not repaired is **not** written here. It goes to the session 
 | A bill kept among the cost invoices and among the expenses reached the books as entries and as a bill | `38fdb328` | `Expenses/OneBillIsToldOneWayTest` |
 | A refused form of a connection left the typed key in the session | `29b45bef` | `Engine/TheCentreTest` |
 
-Added without a finding: `Engine/EveryPageOfOdooIsForThePanelAloneTest` (sellers, creators and customers reach no page of Odoo), and in `StockAndOrders/SalesToldToOdooTest` an order that is changed and changed back.
+Added without a finding: `Engine/EveryPageOfOdooIsForThePanelAloneTest` (sellers and customers reach no page of Odoo; a creator has no case of their own there), and in `StockAndOrders/SalesToldToOdooTest` an order that is changed and changed back.
 
 ## The mandatory tests of the order
 

@@ -5,8 +5,12 @@ namespace Tests\Feature\Storefront;
 use App\Services\Odoo\Contracts\StandsInTheSidebar;
 use App\Services\Odoo\Data\SidebarLine;
 use App\Services\Payments\Bnpl\BnplMode;
+use App\Services\Payments\Settlements\SettlementSwitches;
+use App\Services\Platform\Policy;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -106,5 +110,23 @@ class AdminStorefrontMenuTest extends AdminStorefrontScreenTestCase
 
         $this->assertStringContainsString('data-item="a-part-of-odoo"', $sideBar);
         $this->assertStringNotContainsString('a-page-not-there', $sideBar);
+    }
+
+    /** A line may stand for several addresses. The page that is open is marked at the line that says the most of its address. */
+    public function test_the_settlements_of_the_gateways_are_in_the_side_bar_and_the_open_page_is_marked(): void
+    {
+        $this->signInAs(self::MASTER);
+        DB::table('business_settings')->updateOrInsert(['type' => SettlementSwitches::KEPT], ['value' => '1']);
+        clearWebConfigCacheKeys();
+        $this->app->forgetInstance(Policy::class);
+        Schema::create('payment_settlement_items', static fn (Blueprint $table) => $table->string('programme')->nullable());
+
+        foreach (['payments/5' => 'gateway-settlements', 'differences' => 'gateway-settlement-differences', 'rules/3' => 'gateway-settlement-accounts'] as $page => $line) {
+            $this->app->instance('request', Request::create(uri: '/admin/payment-settlements/' . $page));
+            Facade::clearResolvedInstance('request');
+            $sideBar = view('layouts.admin.partials.v2._side-bar')->render();
+
+            $this->assertStringContainsString('v2-is-active" data-item="' . $line . '"', $sideBar, $page);
+        }
     }
 }

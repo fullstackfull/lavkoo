@@ -36,7 +36,7 @@ class TheMarketsThisShopPreparesTest extends AddressTestCase
     /** Whether the folder is there. Where it is not, the shop is one that prepares no market, and that is what is proven of it. */
     private function areLaid(): bool
     {
-        if (!is_dir(base_path(MarketDraftFile::FOLDER))) {
+        if (!is_file(base_path(MarketDraftFile::FOLDER . '/markets.json'))) {
             $this->assertSame([], $this->drafts()->plan());
 
             return false;
