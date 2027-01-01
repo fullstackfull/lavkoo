@@ -10,7 +10,13 @@ The connector `oto`: a shop hands a parcel to OTO, and OTO hands it to the deliv
 | Accounts, tokens, switches, abilities, the client | built · passed on the simulator |
 | Cities, coverage, prices, choosing, sending, cancelling, labels | built · passed on the simulator |
 | Notifications, the sweep behind them, returns, replacements | built · passed on the simulator |
-| The panel | next |
+| The panel (`/admin/fulfillment-providers/oto`) | built · passed on the simulator |
+| Two at once, on MariaDB | passed on the simulator |
+| The customer's own choice of carrier, delivery slots, drop-off points, insurance | not built |
+| OTO's trial world | not reached: waits for an account the owner opens |
+| Any real shop | not switched on in production |
+
+**Next:** the four pieces that are not built; then a trial account, starting with a check of the account, the telephone format and one order that is looked at and cancelled.
 
 **First step for whoever goes on:** `tests/Feature/Fulfillment/Oto/OtoTestCase.php` opens a shop with the simulator; `OtoClient::ask()` is the one door out.
 
@@ -65,6 +71,16 @@ Read on 2027-01-01 at `docs.tryoto.com` (the whole text, `llms-full.txt`) and `s
 
 An order paid by card, Tabby, Tamara or any later payment carries no cash. An order another courier, a supplier or a sales channel holds is refused, and so is a sale at the till.
 
+## The panel
+
+`/admin/fulfillment-providers/oto` opens from a card in the centre of carriers. What needs a hand comes first. An account has six tabs: connection, warehouses, carriers, cities, labels and returns, messages and errors. Opening a page asks OTO nothing. "OTO stock and money" adds its tabs to `OtoPanel::TABS` with a partial `_<tab>` beside the others.
+
+A parcel is prepared from the order's page, only where an account is open and nobody else sends the order. The offers are shown before anything is made, and a price that rose since it was shown is shown again. Making a parcel sends nothing: it leaves when it is released on its own page, like every other shipment.
+
+Keys are typed in fields named `secrets[...]`, which a refused form never keeps. Staff who are held to some countries do not open the settings of an account, since one account may serve several countries; they work on parcels of their own orders. Saving an account needs the second approval of a changed credential, and booking again or bringing goods back the one of a stock release.
+
+A shipment that no carrier confirmed for three hours is listed for a person: the message that it was refused may never have come.
+
 ## Cities
 
 `getCities` gives no id, so a place gets an identity of ours, made from OTO's words, and OTO is always answered in those words. Listed, delivered to and collected from are three columns. A city that leaves the list is marked and not deleted, and a list that was cut off marks nothing. `OtoPlaces` is tagged `geography.carriers` for "Matching". Coverage is asked only with the point of the address itself.
@@ -83,7 +99,7 @@ Believed: the order number, the status and the time of `orderStatus` and `wallet
 
 ## Lines proposed for lists kept by hand
 
-These guards are red until the owner of each list agrees.
+These guards are red until the owner of each list agrees. The lines are a proposal: none was put in, and none was tried.
 
 `docs/gcc/table-ownership.json`, under `tables`:
 
@@ -103,9 +119,17 @@ These guards are red until the owner of each list agrees.
 "oto_return_units": {"scope": "derived", "by": "oto_return_id -> oto_returns"}
 ```
 
-`ExternalWriteGuardTest`: six writes (`oto_create_order`, `oto_create_shipment`, `oto_update_order`, `oto_cancel_order`, `oto_cancel_shipment`, `oto_create_return`), the sign-in `oto_refresh_token`, the reads of `oto_*` that OTO documents as POST, and the client scanned through `OtoOperation`.
+`ExternalWriteGuardTest`, which today says that a read may only use GET: six writes (`oto_create_order`, `oto_create_shipment`, `oto_update_order`, `oto_cancel_order`, `oto_cancel_shipment`, `oto_create_return`), the sign-in `oto_refresh_token`, the reads of `oto_*` that OTO documents as POST, and the client scanned through `OtoOperation`.
 
-`ASaudiShipmentTravelsAsItDidTest`, the recorded `both are asked about`: 23 -> 24. The round that asks for statuses looks once whether the shop has an account of OTO. No request differs.
+`app/Services/Fulfillment/Readiness/Staging/PersonalColumns.php`, among the columns that stay as "the number of another row, a flag, a date or a kind": `'oto_parcels.destination_identity', 'oto_places.identity'`. Both name a city of OTO's list and no person.
+
+`tests/Feature/StaffScope/StaffSliceSixScreensTest.php`, `test_the_two_registries_name_every_controller_of_the_slice`: 22 -> 24, for `OtoAccountController` and `OtoParcelController`. Both have a rule for every action.
+
+`tests/Support/StaffJobInventory.php`: `WorkOnOtoNotification`, `NOT_STAFF_STARTED`, started by "the address OTO sends its messages to, and fulfillment:poll". Reason: one message of OTO about one parcel, carrying the storefront of that parcel's order.
+
+`tests/Support/StaffOrderInventory.php`: `OtoParcelController`, `SCOPED`, `slice 6`, by "the integration screens". Reason: a parcel of OTO is a shipment of one order; preparing and making one is judged by the order in its path, every later step by the order the shipment is of.
+
+`docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md`: a row for `Admin\Fulfillment\OtoParcelController` (8 admin routes, 6 that read or name an order) in the survey and one with its six routes in the list of slices 5 and 6; actions of the integration screens 116 -> 136; controllers of the order survey 55 -> 56, of them slice 6 5 -> 6; routes 165 -> 171, of them slice 6 15 -> 21. The six: `GET` and `POST oto/orders/{order}/parcel`, `POST .../parcel/preview`, `POST oto/parcels/{id}/offers`, `/book-again`, `/returns`.
 
 ## Decisions
 
@@ -113,8 +137,8 @@ These guards are red until the owner of each list agrees.
 - The telephone is sent with its country code. OTO's sample shows a national number and states no rule, so this is the first thing to look at on a trial account.
 - A price is used for 30 minutes unless the account says otherwise, since OTO gives no validity.
 - A carrier takes perfume, sprays, liquids or cosmetics only after somebody confirmed it for that carrier.
-
 - OTO carries the shop's own goods and supplies none, so `supplies_goods` is off in its configuration and no product form, list or report offers it.
+- Opening the first account writes the setting `oto_account_was_opened`. A shop without it is known by its settings, and the round that asks for statuses puts no question to its database about OTO.
 - Its accounts have a book of their own (`KeepsItsOwnAccounts`); the other two carriers keep theirs where they were.
 - An account never serves by default. An operation that names none gets one that is shut.
 - Buying credit, withdrawing collected money, activating a contract and the short national address lookup are never called.

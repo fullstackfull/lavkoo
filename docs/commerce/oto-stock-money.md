@@ -32,7 +32,7 @@ No account of OTO was used. "Passed on the simulator" means this part's own stan
 git apply docs/commerce/oto-stock-money-join.patch
 ```
 
-Two more things are asked of that part: a link to `admin.fulfillment-providers.desk.places` with `['carrier' => 'oto', 'account' => $account->id]` on the page of an account, and reading the answer with `JSON_BIGINT_AS_STRING`, because `dcInvoiceNumber` can be longer than a whole number here and is then not shown.
+One more thing is asked of that part: a link to `admin.fulfillment-providers.desk.places` with `['carrier' => 'oto', 'account' => $account->id]` on the page of an account.
 
 ## Lists kept by hand
 

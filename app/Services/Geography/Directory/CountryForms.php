@@ -100,6 +100,19 @@ final class CountryForms implements DescribesCountries
         return ($shipped[$country] ?? $shipped[self::EVERY_OTHER_COUNTRY]) + ['is_its_own' => isset($shipped[$country])];
     }
 
+    /** @return array<string, array{int, array{name: string, url: string, read_on: string}}> how many of a level there are and who says so; what a shop writes of its levels does not change it */
+    public function knownCounts(string $country): array
+    {
+        $known = [];
+        foreach ($this->shipped()[$country]['levels'] ?? [] as $level) {
+            if (isset($level['known_count'], $level['known_from'])) {
+                $known[$level['code']] = [(int) $level['known_count'], $level['known_from']];
+            }
+        }
+
+        return $known;
+    }
+
     /** @return array<string, string> */
     private function nameOfALevelNobodyNamed(string $code): array
     {
