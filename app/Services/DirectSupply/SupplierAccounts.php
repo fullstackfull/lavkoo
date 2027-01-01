@@ -58,6 +58,10 @@ class SupplierAccounts
 
                 return $kept;
             }
+            // One transfer is one sum however it is called: told as a top-up and then as a payment it would be held twice.
+            if ($kind !== self::GIVEN_BACK && SupplierMoney::query()->whereIn('once_key', array_map(static fn (string $other): string => OnceKey::of('supplier-money', $supplier->id, (int) $companyId, $other, $reference), self::KINDS))->exists()) {
+                throw new SupplyRefusal('transfer_is_kept_as_another_kind');
+            }
             if ($kind === self::GIVEN_BACK && $given->compareTo($this->balance($supplier->id, $companyId, strtoupper($currency))->held) > 0) {
                 throw new SupplyRefusal('more_than_they_hold');
             }

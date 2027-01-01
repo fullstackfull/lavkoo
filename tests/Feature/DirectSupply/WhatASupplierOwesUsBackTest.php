@@ -161,6 +161,32 @@ class WhatASupplierOwesUsBackTest extends DirectSupplyTestCase
         $this->assertSame(0, OperationalCostEntry::query()->where('amount', 500)->count(), 'Money given to a supplier is no cost.');
     }
 
+    public function test_one_transfer_told_as_a_top_up_and_as_a_payment_is_held_once(): void
+    {
+        $supplier = $this->supplier();
+        $accounts = app(SupplierAccounts::class);
+        $accounts->moneyGiven($supplier, null, SupplierAccounts::TOP_UP, '500', 'SAR', '2026-11-01', 'TR-1', adminId: 1);
+
+        foreach ([SupplierAccounts::PAYMENT, SupplierAccounts::PREPAYMENT] as $kind) {
+            $this->assertRefused('transfer_is_kept_as_another_kind', fn () => $accounts->moneyGiven($supplier, null, $kind, '500', 'SAR', '2026-11-01', 'TR-1', adminId: 1));
+        }
+        $accounts->moneyGiven($supplier, null, SupplierAccounts::GIVEN_BACK, '100', 'SAR', '2026-11-02', 'TR-1', adminId: 1);
+        $this->assertSame('400.00', $accounts->balance($supplier->id, null, 'SAR')->held->toDisplay());
+    }
+
+    public function test_nine_thousandths_of_a_dinar_are_a_difference(): void
+    {
+        $supplier = $this->supplier();
+        $bill = static fn (string $total, string $amount, string $number): array => [
+            'supplier_id' => $supplier->id, 'invoice_number' => $number, 'invoice_date' => '2026-11-20', 'currency' => 'KWD', 'total' => $total, 'item' => ['kind' => 'goods', 'quantity' => 1, 'unit_price' => '10', 'amount' => $amount],
+        ];
+        $receive = static fn (array $told) => app(SupplierBills::class)->receive($told, [$told['item']], adminId: 1);
+
+        $this->assertRefused('bill_does_not_add_up', fn () => $receive($bill('10.009', '10', 'K-1')));
+        $this->assertRefused('bill_line_does_not_add_up', fn () => $receive($bill('10.009', '10.009', 'K-2')));
+        $this->assertSame('10.000000', $receive($bill('10.001', '10', 'K-3'))->invoice->total);
+    }
+
     public function test_one_company_never_sees_what_another_owes_or_holds(): void
     {
         $supplier = $this->supplier();

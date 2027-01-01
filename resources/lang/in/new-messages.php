@@ -15922,6 +15922,7 @@ return [
 	'supply_refused_part_is_booked' => 'यह हिस्सा पहले से लागत में है। इसे क्रेडिट नोट सुधारता है।',
 	'supply_refused_reason_missing' => 'कारण बताएँ।',
 	'supply_refused_reference_holds_another_amount' => 'यह दस्तावेज़ संख्या पहले से दूसरी राशि के साथ दर्ज है।',
+	'supply_refused_transfer_is_kept_as_another_kind' => 'यह अंतरण इस आपूर्तिकर्ता के लिए पहले से दूसरे प्रकार में दर्ज है। एक अंतरण एक ही बार गिना जाता है।',
 	'supply_refused_role_unknown' => 'बताएँ कि दुकान खरीदकर बेचती है या केवल मध्यस्थ है।',
 	'supply_refused_sale_was_cancelled' => 'यह बिक्री रद्द हो चुकी है।',
 	'supply_refused_supplier_did_not_agree' => 'आपूर्तिकर्ता से माँगा जा चुका है। उनकी सहमति के बाद ही रद्द करें।',

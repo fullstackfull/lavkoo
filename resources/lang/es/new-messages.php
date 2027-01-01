@@ -23249,6 +23249,7 @@ return [
 	'supply_refused_part_is_booked' => 'Esta parte ya está en los costes. Se corrige con una nota de crédito.',
 	'supply_refused_reason_missing' => 'Indique el motivo.',
 	'supply_refused_reference_holds_another_amount' => 'Este número de documento ya está guardado con otro importe.',
+	'supply_refused_transfer_is_kept_as_another_kind' => 'Esta transferencia ya está guardada para este proveedor con otro tipo. Una transferencia se cuenta una sola vez.',
 	'supply_refused_role_unknown' => 'Indique si la tienda compra y vende o solo intermedia.',
 	'supply_refused_sale_was_cancelled' => 'Esta venta fue cancelada.',
 	'supply_refused_supplier_did_not_agree' => 'Ya se pidió al proveedor. Cancele solo cuando esté de acuerdo.',

@@ -33602,6 +33602,7 @@ return [
 	'supply_refused_part_is_booked' => 'هذا الجزء ضمن التكاليف أصلًا. يُصحَّح بإشعار دائن.',
 	'supply_refused_reason_missing' => 'اذكر السبب.',
 	'supply_refused_reference_holds_another_amount' => 'رقم المستند هذا محفوظ بمبلغ آخر.',
+	'supply_refused_transfer_is_kept_as_another_kind' => 'هذه الحوالة محفوظة لهذا المورّد بنوع آخر. الحوالة الواحدة تُحسب مرة واحدة.',
 	'supply_refused_role_unknown' => 'حدد هل يشتري المتجر ويبيع، أم هو وسيط فقط.',
 	'supply_refused_sale_was_cancelled' => 'أُلغي هذا البيع.',
 	'supply_refused_supplier_did_not_agree' => 'طُلب من المورد بالفعل. لا تُلغِ إلا بعد موافقته.',

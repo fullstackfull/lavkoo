@@ -18,6 +18,7 @@ use App\Services\DirectSupply\Support\SupplyRefusal;
 use App\Services\OperationalCosts\Invoices\InvoiceResult;
 use App\Services\OperationalCosts\Invoices\InvoiceService;
 use App\Services\OperationalCosts\Support\Money;
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -48,6 +49,7 @@ class SupplierBills
         private readonly InvoiceService $invoices,
         private readonly DirectBillPosting $posting,
         private readonly AuditLogger $audit,
+        private readonly StorefrontCurrency $currencies,
     ) {
     }
 
@@ -70,13 +72,14 @@ class SupplierBills
             throw new SupplyRefusal('bill_has_no_line');
         }
         $corrected = $this->corrected($data, $kind, $supplier);
-        $rows = array_map(fn (array $item): array => $this->item($item, $kind), $items);
+        $unit = $this->smallestUnitOf((string) ($data['currency'] ?? ''));
+        $rows = array_map(fn (array $item): array => $this->item($item, $kind, $unit), $items);
         $net = Money::sum(array_column($rows, 'amount'));
         $tax = Money::sum(array_filter(array_column($rows, 'tax_amount'), static fn (?string $amount): bool => $amount !== null));
         // A total that the supplier wrote and that their lines do not come to is kept as they wrote it, and the invoice is held for a person.
         $sign = $kind === self::CREDIT_NOTE ? -1 : 1;
         $written = Money::ofNullable(blank($data['total'] ?? null) ? null : $data['total'])?->abs()->times($sign);
-        if ($written !== null && $written->minus($net->plus($tax))->abs()->compareTo('0.01') > 0) {
+        if ($written !== null && $written->minus($net->plus($tax))->abs()->compareTo($unit) > 0) {
             throw new SupplyRefusal('bill_does_not_add_up');
         }
 
@@ -234,8 +237,14 @@ class SupplierBills
         return SupplierBill::query()->where('invoice_id', (int) $data['corrects_invoice_id'])->where('supplier_id', $supplier->id)->where('kind', self::BILL)->first() ?? throw new SupplyRefusal('corrected_bill_unknown');
     }
 
+    /** What a supplier may have rounded: one of the last place their currency has, so a thousandth of a dinar and a hundredth of a riyal. */
+    private function smallestUnitOf(string $currency): Money
+    {
+        return Money::of(1)->dividedBy((string) (10 ** $this->currencies->decimalsOf($currency)));
+    }
+
     /** @param array<string, mixed> $item @return array<string, mixed> */
-    private function item(array $item, string $kind): array
+    private function item(array $item, string $kind, Money $unit): array
     {
         $component = self::COMPONENTS[$item['kind'] ?? self::GOODS] ?? throw new SupplyRefusal('bill_line_kind_unknown');
         $sign = $kind === self::CREDIT_NOTE ? -1 : 1;
@@ -246,7 +255,7 @@ class SupplierBills
         if (!$quantity->isPositive() || $discount->isNegative() || $amount->isNegative()) {
             throw new SupplyRefusal('figure_negative');
         }
-        if ($price !== null && $price->times($quantity)->minus($discount)->minus($amount)->abs()->compareTo('0.01') > 0) {
+        if ($price !== null && $price->times($quantity)->minus($discount)->minus($amount)->abs()->compareTo($unit) > 0) {
             throw new SupplyRefusal('bill_line_does_not_add_up');
         }
         $tax = Money::ofNullable(blank($item['tax_amount'] ?? null) ? null : $item['tax_amount'])?->abs()->times($sign);

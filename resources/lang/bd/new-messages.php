@@ -16071,6 +16071,7 @@ return [
 	'supply_refused_part_is_booked' => 'এই ভাগ আগেই খরচে আছে। ক্রেডিট নোট দিয়ে সংশোধন হয়।',
 	'supply_refused_reason_missing' => 'কারণ লিখুন।',
 	'supply_refused_reference_holds_another_amount' => 'এই কাগজের নম্বর আগেই অন্য পরিমাণে রাখা আছে।',
+	'supply_refused_transfer_is_kept_as_another_kind' => 'এই স্থানান্তর এই সরবরাহকারীর জন্য আগেই অন্য ধরনে রাখা আছে। একটি স্থানান্তর একবারই গোনা হয়।',
 	'supply_refused_role_unknown' => 'দোকান কিনে বিক্রি করে, নাকি শুধু মধ্যস্থতা করে তা বলুন।',
 	'supply_refused_sale_was_cancelled' => 'এই বিক্রি বাতিল হয়েছে।',
 	'supply_refused_supplier_did_not_agree' => 'সরবরাহকারীকে আগেই অনুরোধ করা হয়েছে। তার সম্মতির পরেই বাতিল করুন।',

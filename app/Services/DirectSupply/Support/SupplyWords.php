@@ -108,6 +108,7 @@ final class SupplyWords
             'supply_refused_supplier_unknown' => translate('supply_refused_supplier_unknown'),
             'supply_refused_supplier_was_asked' => translate('supply_refused_supplier_was_asked'),
             'supply_refused_tax_not_understood' => translate('supply_refused_tax_not_understood'),
+            'supply_refused_transfer_is_kept_as_another_kind' => translate('supply_refused_transfer_is_kept_as_another_kind'),
             'supply_refused_two_agreements_answer' => translate('supply_refused_two_agreements_answer'),
             default => str_replace('_', ' ', $code),
         };

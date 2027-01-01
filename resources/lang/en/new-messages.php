@@ -26730,6 +26730,7 @@ return [
 	'supply_refused_part_is_booked' => 'This part is already in the costs. A credit note corrects it.',
 	'supply_refused_reason_missing' => 'Say why.',
 	'supply_refused_reference_holds_another_amount' => 'This document number is already kept with another amount.',
+	'supply_refused_transfer_is_kept_as_another_kind' => 'This transfer is already kept for this supplier as another kind of money. One transfer is counted once.',
 	'supply_refused_role_unknown' => 'Say whether the shop buys and sells, or only mediates.',
 	'supply_refused_sale_was_cancelled' => 'This sale was cancelled.',
 	'supply_refused_supplier_did_not_agree' => 'The supplier was asked already. Call it off only after they agreed.',
