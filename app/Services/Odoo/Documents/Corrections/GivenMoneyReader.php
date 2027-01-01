@@ -6,6 +6,7 @@ use App\Models\MyFatoorahRefund;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Documents\Data\GivenMoney;
 use App\Services\Odoo\Documents\Data\PaidOrder;
+use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\Payments\TakenMoneyReader;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Payments\WhatAPaymentCovered;
@@ -22,7 +23,7 @@ class GivenMoneyReader
 
     private const BANK_TRANSFER = 'bank_transfer';
 
-    public function __construct(private readonly WhatAPaymentCovered $covered)
+    public function __construct(private readonly WhatAPaymentCovered $covered, private readonly RefundsNobodyNamed $unnamed)
     {
     }
 
@@ -41,9 +42,47 @@ class GivenMoneyReader
                 GivenBack::ON_AN_EDIT => $this->onAnEdit(order: $order, id: $time['what']->id, amount: $amount, by: $time['by']),
             };
         }
+        $given = $this->withWhatTheGatewaySent(order: $order, given: $given);
         usort($given, static fn (GivenMoney $one, GivenMoney $other): int => [$one->line === null, $one->givenAt, (int) $one->ref->id] <=> [$other->line === null, $other->givenAt, (int) $other->ref->id]);
 
         return $given;
+    }
+
+    /**
+     * What a gateway sent without naming a refund is the money of one of these where one of the same amount is not known to have gone another way. Where none is, it
+     * went back beside them; where one of another amount might be it, a person has to say, or the money would be told twice.
+     *
+     * @param list<GivenMoney> $given
+     * @return list<GivenMoney>
+     */
+    private function withWhatTheGatewaySent(PaidOrder $order, array $given): array
+    {
+        $unnamed = $this->unnamed->of(order: $order);
+        if ($unnamed === []) {
+            return $given;
+        }
+        $payments = $this->covered->of($order->id)->where('payment_type', WhatAPaymentCovered::GATEWAY)->pluck('payment_id')->all();
+        $named = WhatAnOrderGaveBack::sentThroughAGateway($payments)->pluck('refund_request_id')->filter()->all();
+        $open = array_filter($given, static fn (GivenMoney $one): bool => self::mayBeWhatAGatewaySent(one: $one, named: $named));
+        $beside = [];
+        foreach ($unnamed as $sent) {
+            $same = array_key_first(array_filter($open, static fn (GivenMoney $one): bool => $one->amount->equals($sent->amount) && $sent->because === null));
+            if ($same === null) {
+                $beside[] = $sent;
+                continue;
+            }
+            $given[$same] = $given[$same]->through($sent);
+            unset($open[$same]);
+        }
+
+        return [...$given, ...($open === [] ? $beside : array_map(static fn (GivenMoney $sent): GivenMoney => $sent->waitsBecause(DocumentWaits::REFUND_NOT_NAMED), $beside))];
+    }
+
+    /** @param list<int> $named the refunds of the desk a gateway was asked for by name */
+    private static function mayBeWhatAGatewaySent(GivenMoney $one, array $named): bool
+    {
+        return !in_array($one->way, [TakenMoneyReader::WALLET, self::CASH, self::BANK_TRANSFER, 'cash_on_delivery'], true)
+            && ($one->ref->type !== 'refund' || !in_array((int) $one->ref->id, $named));
     }
 
     private function byTheDesk(PaidOrder $order, int $id, Money $amount, ?string $by): GivenMoney

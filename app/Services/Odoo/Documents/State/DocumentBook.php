@@ -9,6 +9,7 @@ use App\Services\Odoo\Contracts\NamesReferences;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\RemoteRecord;
+use App\Services\Odoo\Documents\Data\GivenMoney;
 use App\Services\Odoo\Documents\Data\PaidOrder;
 use App\Services\Odoo\Documents\DocumentWaits;
 use App\Services\Odoo\Documents\OdooAnswer;
@@ -29,6 +30,17 @@ class DocumentBook
 
     public function __construct(private readonly NamesReferences $references)
     {
+    }
+
+    /** Under which of its two names the money of a refund was told, or is to be: the gateway may have sent it before the desk wrote it down, or after. */
+    public function nameOfTheMoney(OdooScope $scope, GivenMoney $given): LocalRef
+    {
+        return $given->sentAs === null || $this->isToldAs(scope: $scope, kind: DocumentKind::Refund, of: $given->ref) ? $given->ref : $given->sentAs;
+    }
+
+    public function isToldAs(OdooScope $scope, DocumentKind $kind, LocalRef $of): bool
+    {
+        return $this->of(scope: $scope, kind: $kind, of: $of)?->odoo_id !== null;
     }
 
     public function waits(OdooScope $scope, DocumentKind $kind, LocalRef $of, DocumentWaits $because, ?int $orderId = null): OdooDocument

@@ -6,6 +6,7 @@ use App\Enums\Odoo\DocumentKind;
 use App\Models\CommissionInvoice;
 use App\Models\Profile\ProfileStatement;
 use App\Models\VendorLedgerEntry;
+use App\Models\VendorSettlement;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Documents\Data\Due;
@@ -27,6 +28,11 @@ class DuesOfTheShop
 
     public const PAYOUT = 'payout';
 
+    /** What a settlement says is due to the seller for its goods, before the commission, which has a paper of its own. */
+    public const SELLER_EARNING = 'seller_earning';
+
+    private const FOR_ITS_GOODS = [VendorLedgerEntry::TYPE_ORDER_EARNING, VendorLedgerEntry::TYPE_REFUND, VendorLedgerEntry::TYPE_DISCOUNT_SHARE];
+
     public function __construct(private readonly VendorLedger $ledger, private readonly LegalEntityRegistry $companies)
     {
     }
@@ -36,6 +42,7 @@ class DuesOfTheShop
         return match ($of->type) {
             self::COMMISSION_INVOICE => $this->commission(settlementId: (int) $of->id),
             self::CREATOR_STATEMENT => $this->creator(statementId: (int) $of->id),
+            self::SELLER_EARNING => $this->earning(settlementId: (int) $of->id),
             default => null,
         };
     }
@@ -65,6 +72,40 @@ class DuesOfTheShop
             stands: true,
             create: DocumentWrites::CREATE_COMMISSION_INVOICE,
             post: DocumentWrites::POST_COMMISSION_INVOICE,
+        );
+    }
+
+    /** The sales of the settlement less what went back of them. Fees and corrections by hand are not goods, and wait for a person. */
+    private function earning(int $settlementId): ?Due
+    {
+        $settlement = Schema::hasTable('vendor_settlements') ? VendorSettlement::query()->find($settlementId) : null;
+        if ($settlement === null || $settlement->seller_is !== 'seller' || $settlement->approved_at === null) {
+            return null;
+        }
+        $rows = DB::table('vendor_ledger_entries')->where('settlement_id', $settlementId)->whereIn('entry_type', self::FOR_ITS_GOODS)->get(['credit', 'debit']);
+        $net = Money::sum($rows->map(static fn (object $row): Money => Money::of($row->credit)->minus((string) $row->debit))->all());
+        if ($net->isZero()) {
+            return null;
+        }
+        $legalEntityId = ((int) $settlement->legal_entity_id) ?: null;
+        $labels = VendorLedgerEntry::query()->forSeller($settlement->seller_id)->distinct()->pluck('currency')->all();
+
+        return new Due(
+            of: new LocalRef(type: self::SELLER_EARNING, id: (string) $settlementId),
+            kind: DocumentKind::SellerEarning,
+            partner: new LocalRef(type: 'seller', id: (string) $settlement->seller_id),
+            moveType: $net->isPositive() ? 'in_invoice' : 'in_refund',
+            setting: 'seller_goods',
+            net: $net->abs(),
+            tax: Money::zero(),
+            currency: $this->ledger->currenciesOf($labels, $settlement->seller_id)[(string) $settlement->currency] ?? (string) $settlement->currency,
+            legalEntityId: $legalEntityId,
+            day: $this->dayIn(legalEntityId: $legalEntityId, moment: $settlement->approved_at->toDateTimeString()),
+            text: (string) $settlement->reference,
+            number: null,
+            stands: in_array($settlement->status, VendorSettlement::LOCKED_STATUSES, true),
+            create: DocumentWrites::CREATE_SELLER_BILL,
+            post: DocumentWrites::POST_SELLER_BILL,
         );
     }
 

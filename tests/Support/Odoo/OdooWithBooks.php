@@ -26,14 +26,21 @@ final class OdooWithBooks extends OdooInMemory
             'account.move' => $always + $plain('char', 'name', 'ref', 'invoice_origin', 'payment_reference') + $plain('selection', 'state', 'move_type', 'payment_state')
                 + $plain('monetary', 'amount_untaxed', 'amount_tax', 'amount_total', 'amount_residual') + $plain('date', 'date', 'invoice_date', 'invoice_date_due')
                 + $link('account.move', 'reversed_entry_id') + $link('res.partner', 'partner_id') + $link('res.currency', 'currency_id') + $link('account.journal', 'journal_id')
-                + ['invoice_line_ids' => ['type' => 'one2many', 'relation' => 'account.move.line']],
+                + ['invoice_line_ids' => ['type' => 'one2many', 'relation' => 'account.move.line'], 'line_ids' => ['type' => 'one2many', 'relation' => 'account.move.line']],
             'account.move.line' => $always + $plain('char', 'name') + $plain('float', 'quantity', 'price_unit') + $plain('monetary', 'amount_residual_currency') + $plain('boolean', 'reconciled')
-                + $plain('selection', 'account_type', 'parent_state') + $link('product.product', 'product_id') + $link('account.payment', 'payment_id')
+                + $plain('selection', 'account_type', 'parent_state') + $link('product.product', 'product_id') + $plain('monetary', 'amount_currency') + $link('account.account', 'account_id') + $link('res.currency', 'currency_id') + $link('account.payment', 'payment_id')
                 + ['tax_ids' => ['type' => 'many2many', 'relation' => 'account.tax'], 'sale_line_ids' => ['type' => 'many2many', 'relation' => 'sale.order.line']],
             'sale.order.line' => $always + $plain('char', 'name') + $plain('float', 'price_unit', 'product_uom_qty') + $link('sale.order', 'order_id'),
             'account.payment' => $always + $plain('char', 'name', $isSeventeen ? 'ref' : 'memo') + $plain('selection', 'state', 'payment_type', 'partner_type') + $plain('monetary', 'amount')
                 + $plain('date', 'date') + $plain('boolean', 'is_reconciled') + $link('res.partner', 'partner_id') + $link('res.currency', 'currency_id') + $link('account.journal', 'journal_id')
                 + $link('account.payment.method.line', 'payment_method_line_id') + $link('account.move', 'move_id'),
+        ];
+        // The names a person chooses from. 17 keeps an account for one company, 18 and 19 for several.
+        $this->shapes += [
+            'account.account' => ['id' => ['type' => 'integer'], 'write_date' => ['type' => 'datetime']] + $plain('char', 'display_name') + ($isSeventeen ? $link('res.company', 'company_id') : ['company_ids' => ['type' => 'many2many', 'relation' => 'res.company']]),
+            'account.journal' => $always + $plain('char', 'name') + $plain('selection', 'type'),
+            'account.tax' => $always + $plain('char', 'name') + $plain('selection', 'type_tax_use'),
+            'product.product' => $always + $plain('char', 'display_name') + $plain('selection', 'type'),
         ];
         $this->methods = [
             'account.move.action_post' => fn (self $odoo, array $ids): bool => $this->postAMove($ids[0]),
@@ -81,6 +88,10 @@ final class OdooWithBooks extends OdooInMemory
             }
             $net = $net->plus($amount);
             $tax = $tax->plus($ofLine);
+        }
+        // An entry comes to what it debits.
+        foreach ($values['line_ids'] ?? [] as [, , $line]) {
+            $net = $net->plus(Money::of($line['amount_currency'])->max(Money::zero()));
         }
         $total = $net->plus($tax)->toFloat();
 

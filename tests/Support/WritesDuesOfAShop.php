@@ -63,4 +63,18 @@ trait WritesDuesOfAShop
         DB::table('wallet_transactions')->insert(['id' => 40, 'user_id' => $customer, 'transaction_type' => 'add_fund', 'credit' => $amount, 'admin_bonus' => 10, 'legal_entity_id' => 1, 'storefront_country' => 'SA']);
         DB::table('wallet_top_ups')->insert(['payment_request_id' => 'top-1', 'user_id' => $customer, 'wallet_transaction_id' => 40, 'created_at' => now()]);
     }
+
+    /** @param list<array{0: string, 1: string, 2: string}> $rows word, credit, debit */
+    protected function settlementOfASeller(array $rows): void
+    {
+        DB::table('order_item_commissions')->insert(['seller_id' => 8, 'seller_is' => 'seller', 'currency' => 'SAR']);
+        DB::table('vendor_settlements')->insert([
+            'id' => 3, 'reference' => 'SET-3', 'seller_id' => 8, 'seller_is' => 'seller', 'currency' => 'SAR', 'legal_entity_id' => 1, 'status' => 'approved', 'approved_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        foreach ($rows as [$word, $credit, $debit]) {
+            DB::table('vendor_ledger_entries')->insert([
+                'seller_id' => 8, 'seller_is' => 'seller', 'entry_type' => $word, 'credit' => $credit, 'debit' => $debit, 'status' => 'available', 'currency' => 'SAR', 'settlement_id' => 3, 'legal_entity_id' => 1, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+    }
 }

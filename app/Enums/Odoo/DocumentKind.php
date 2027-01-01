@@ -14,4 +14,6 @@ enum DocumentKind: string
     case SellerSettlement = 'seller_settlement';
     case CreatorStatement = 'creator_statement';
     case Payout = 'payout';
+    case SellerEarning = 'seller_earning';
+    case Entry = 'entry';
 }

@@ -29,6 +29,7 @@ class InvoiceSteps
     private const MAY_FILL = [
         'move_type', 'company_id', 'partner_id', 'currency_id', 'journal_id', 'invoice_date', 'ref', 'payment_reference', 'invoice_origin', 'reversed_entry_id', 'fiscal_position_id', 'invoice_line_ids',
         'invoice_line_ids.product_id', 'invoice_line_ids.name', 'invoice_line_ids.quantity', 'invoice_line_ids.price_unit', 'invoice_line_ids.tax_ids', 'invoice_line_ids.sale_line_ids',
+        'date', 'line_ids', 'line_ids.account_id', 'line_ids.name', 'line_ids.amount_currency', 'line_ids.currency_id',
     ];
 
     public function __construct(private readonly ReadsOdoo $odoo, private readonly PolicyBook $policies, private readonly NamesReferences $references)
@@ -52,7 +53,7 @@ class InvoiceSteps
             foundBy: [['ref', '=', $reference], ['move_type', '=', $type], ['company_id', '=', $scope->companyId], ['state', '!=', 'cancel']],
             isThis: static fn (RemoteRecord $found): bool => OdooAnswer::text(record: $found, field: 'move_type') === $type
                 && OdooAnswer::id(record: $found, field: 'company_id') === $scope->companyId
-                && OdooAnswer::id(record: $found, field: 'partner_id') === $values['partner_id']
+                && OdooAnswer::id(record: $found, field: 'partner_id') === ($values['partner_id'] ?? null)
                 && OdooAnswer::id(record: $found, field: 'currency_id') === $currencyId
                 && OdooAnswer::money(record: $found, field: 'amount_total')?->equals($total) === true,
             comparedBy: ['amount_total'],

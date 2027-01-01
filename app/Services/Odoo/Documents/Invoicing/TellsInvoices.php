@@ -144,7 +144,7 @@ class TellsInvoices implements TellsOdoo
         if ($found === []) {
             return null;
         }
-        $isTheSame = OdooAnswer::money(record: $found[0], field: 'amount_total')?->equals($order->total) === true
+        $isTheSame = !$order->isSoldForTheSeller && OdooAnswer::money(record: $found[0], field: 'amount_total')?->equals($order->total) === true
             && OdooAnswer::id(record: $found[0], field: 'currency_id') === $this->steps->currency(scope: $scope, code: $order->currency);
         if (!$isTheSame) {
             throw new DocumentWaits(reason: DocumentWaits::DIFFERS_THERE, about: (string) $found[0]->ref->id);
@@ -164,7 +164,7 @@ class TellsInvoices implements TellsOdoo
             domain: OdooDomain::Invoicing,
             scope: $scope,
             of: $of,
-            type: 'out_invoice',
+            type: $order->moveType(),
             total: $order->total,
             currency: $order->currency,
             values: [
