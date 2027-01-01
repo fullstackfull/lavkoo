@@ -113,6 +113,11 @@ class OdooInMemory
         return $isJson ? Http::response($value) : Http::response($this->xml($value), 200, ['Content-Type' => 'text/xml']);
     }
 
+    protected function nameOf(string $model, int $id): string
+    {
+        return 'Named ' . $id;
+    }
+
     private function lost(): PromiseInterface
     {
         return Create::rejectionFor(new ConnectionException('cURL error 28: Operation timed out after 30000 milliseconds with 0 bytes received'));
@@ -144,7 +149,7 @@ class OdooInMemory
                 $value = $id && $field === 'id' ? $id : ($this->records[$model][$id][$field] ?? false);
                 $type = $this->shapes[$model][$field]['type'];
                 $record[$field] = match (true) {
-                    $type === 'many2one' && is_int($value) => [$value, 'Named ' . $value],
+                    $type === 'many2one' && is_int($value) => [$value, $this->nameOf($this->shapes[$model][$field]['relation'] ?? '', $value)],
                     $type === 'datetime' && is_string($value) => substr($value, 0, 19),
                     default => $value,
                 };

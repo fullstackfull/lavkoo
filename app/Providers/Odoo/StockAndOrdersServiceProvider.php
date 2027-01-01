@@ -2,10 +2,18 @@
 
 namespace App\Providers\Odoo;
 
+use App\Events\OrderChangedStatus;
+use App\Models\Order;
+use App\Models\OrderEditHistory;
+use App\Models\OrderStatusHistory;
+use App\Services\Odoo\StockAndOrders\Orders\RecordsSales;
+use App\Services\Odoo\StockAndOrders\Orders\TellsSales;
 use App\Services\Odoo\StockAndOrders\Stock\MovesFromOdoo;
 use App\Services\Odoo\StockAndOrders\Stock\QuantsFromOdoo;
 use App\Services\Odoo\StockAndOrders\Stock\StockPlaces;
+use App\Services\Odoo\StockAndOrders\Support\StepsDeclared;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -16,14 +24,29 @@ class StockAndOrdersServiceProvider extends ServiceProvider
     {
         $this->app->scoped(StockPlaces::class);
         $this->app->tag([QuantsFromOdoo::class, MovesFromOdoo::class], 'odoo.hears');
+        $this->app->tag([TellsSales::class], 'odoo.tells');
+        $this->app->tag([StepsDeclared::class], 'odoo.writes');
     }
 
     public function boot(): void
     {
         Route::middleware('web')->group(base_path('routes/admin/odoo/stock-and-orders.php'));
 
+        $this->noteTheSales();
+
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('odoo:read-stock')->everyTenMinutes()->withoutOverlapping(30);
+            $schedule->command('odoo:note-sales')->hourlyAt(23)->withoutOverlapping(50);
         });
+    }
+
+    /** Every door through which an order moves ends in one of these. Each answers at once while Odoo is off. */
+    private function noteTheSales(): void
+    {
+        $note = static fn (int|string $orderId) => app(RecordsSales::class)->orderMoved(orderId: $orderId);
+        Event::listen(OrderChangedStatus::class, static fn (OrderChangedStatus $changed) => $note($changed->orderId));
+        Order::updated(static fn (Order $order) => $note($order->id));
+        OrderStatusHistory::created(static fn (OrderStatusHistory $history) => $note($history->order_id));
+        OrderEditHistory::created(static fn (OrderEditHistory $edit) => $note($edit->order_id));
     }
 }

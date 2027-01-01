@@ -8,6 +8,7 @@ use App\Services\Odoo\Data\RemoteRecord;
 use App\Services\Odoo\Data\RemoteRef;
 use Closure;
 use Illuminate\Http\Client\Request;
+use LogicException;
 use Tests\Support\Odoo\OdooInMemory;
 
 /**
@@ -53,7 +54,7 @@ class OdooOfAWarehouse extends OdooInMemory
         ];
         $own = static fn (string $method): Closure => static fn (self $odoo, array $ids, array $given): mixed => $odoo->{$method}($ids[0], $given);
         $this->methods = [
-            'sale.order.action_confirm' => $own('confirmSale'), 'sale.order.action_cancel' => $own('cancelSale'),
+            'sale.order.action_confirm' => $own('confirmSale'), 'sale.order.action_cancel' => $own('cancelSale'), 'sale.order.action_draft' => static fn (self $odoo, array $ids): bool => $odoo->put('sale.order', ['state' => 'draft'], $ids[0]) > 0,
             'stock.picking.action_confirm' => $own('assign'), 'stock.picking.action_assign' => $own('assign'), 'stock.picking.action_cancel' => $own('cancelPicking'), 'stock.picking.button_validate' => $own('validatePressed'),
         ];
     }
@@ -100,6 +101,9 @@ class OdooOfAWarehouse extends OdooInMemory
     /** The delivery is made and as much as there is is reserved. */
     public function confirmSale(int $saleId, array $given = []): bool
     {
+        if ($this->records['sale.order'][$saleId]['state'] !== 'draft') {
+            throw new LogicException('Odoo refuses to confirm a sale twice.');
+        }
         $this->put('sale.order', ['state' => 'sale'], $saleId);
         $picking = $this->newPicking(['sale_id' => $saleId, 'location_id' => 8, 'location_dest_id' => 9, 'origin' => $this->records['sale.order'][$saleId]['name']]);
         foreach ($this->linesOf($saleId) as $lineId => $line) {
@@ -356,6 +360,11 @@ class OdooOfAWarehouse extends OdooInMemory
         }
 
         return parent::doWrite($model, $method, $given);
+    }
+
+    protected function nameOf(string $model, int $id): string
+    {
+        return $this->records[$model][$id]['name'] ?? parent::nameOf($model, $id);
     }
 
     // How a domain is read.

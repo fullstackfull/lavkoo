@@ -13,6 +13,10 @@ final class Refs
 
     public const SALE = 'sale.order';
 
+    public const SALE_LINE = 'sale.order.line';
+
+    public const MOVE = 'stock.move';
+
     public const PICKING = 'stock.picking';
 
     public const TAX = 'account.tax';
@@ -25,6 +29,11 @@ final class Refs
     public static function customer(int|string $id): LocalRef
     {
         return new LocalRef(type: 'customer', id: (string) $id);
+    }
+
+    public static function address(int|string $id): LocalRef
+    {
+        return new LocalRef(type: 'customer_address', id: (string) $id);
     }
 
     public static function order(int|string $id, string $line = ''): LocalRef
