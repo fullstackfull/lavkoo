@@ -11,7 +11,7 @@ final readonly class Due
 {
     /**
      * @param LocalRef $partner the seller or the creator
-     * @param string $setting `commission` or `creator`: the journal, product and tax of the document are set under it
+     * @param string $setting `commission`, `creator`, `seller_goods` or `seller_share`: the journal, product and tax of the document are set under it
      * @param ?string $number of the paper the shop itself gave out
      */
     public function __construct(
@@ -31,6 +31,11 @@ final readonly class Due
         public string $create,
         public string $post,
     ) {
+    }
+
+    public function under(string $setting): self
+    {
+        return new self(...['setting' => $setting] + get_object_vars($this));
     }
 
     public function total(): Money

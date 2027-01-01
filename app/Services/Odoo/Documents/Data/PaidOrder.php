@@ -18,6 +18,7 @@ final readonly class PaidOrder
         public Money $total,
         public bool $hasTheTaxInItsPrices,
         public bool $isOfASeller,
+        public ?int $sellerId,
         public bool $isATillSale,
         public bool $isFromAMarketplace,
         public bool $isASale,
@@ -26,6 +27,26 @@ final readonly class PaidOrder
         public string $paidWith,
         public bool $isPaid,
         public array $lines,
+        public bool $isSentByTheSeller,
+        /** The goods are the seller's, who sells them through the company. Said by the scope. */
+        public bool $isSoldForTheSeller = false,
     ) {
+    }
+
+    /** Whether the money of this line is the company's only to pass on. What the company carries to the door itself it also earns. */
+    public function isPassedOn(PaidLine $line): bool
+    {
+        return $this->isSoldForTheSeller && ($line->kind === PaidLine::GOODS || $this->isSentByTheSeller);
+    }
+
+    /** What Odoo is given for it: an invoice of a sale, or the paper of money taken for somebody else. */
+    public function moveType(): string
+    {
+        return $this->isSoldForTheSeller ? 'out_receipt' : 'out_invoice';
+    }
+
+    public function soldForTheSeller(): self
+    {
+        return new self(...['isSoldForTheSeller' => true] + get_object_vars($this));
     }
 }

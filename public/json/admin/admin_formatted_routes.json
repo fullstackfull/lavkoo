@@ -2808,6 +2808,17 @@
         "type": "page"
     },
     {
+        "page_title": "odoo_choices",
+        "page_title_value": "odoo_choices",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL2RvY3VtZW50cy9jaG9pY2Vz",
+        "uri": "admin/accounting/odoo/documents/choices",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views/odoo/documents/choices",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "goods_sent_by_suppliers",
         "page_title_value": "goods_sent_by_suppliers",
         "key": "YWRtaW4vb2Rvby9wdXJjaGFzZXMvc3dpdGNoZXM=",

@@ -2,7 +2,7 @@
 
 For the accountant who sets a company up in Odoo. Part of [documents.md](documents.md). It names **no account number, rate or registration**: those are chosen in the books of each company. What is missing keeps a document waiting with its reason, and nothing goes to a default account.
 
-The shop never writes an account into a document. It names a journal, a partner, a product and a tax; Odoo takes the accounts from them. So the accounts below are set **in Odoo**.
+The shop writes no account into an invoice, a bill or a payment. It names a journal, a partner, a product and a tax; Odoo takes the accounts from them. Only an entry between two accounts of the company names both, as they were chosen for it. So the accounts below are set **in Odoo**.
 
 ## What to have ready in Odoo
 
@@ -17,6 +17,9 @@ The shop never writes an account into a document. It names a journal, a partner,
 | Wallets | a journal whose account is a **debt to customers**, not cash | `payments.journal.wallet` |
 | Commission of sellers | a sales journal and a service product with the income account of commissions | `commissions.commission_journal`, `commission_product`, `commission_taxes` |
 | Dues of creators | a purchase journal and a service product with its expense account | `commissions.creator_journal`, `creator_product`, `creator_taxes` |
+| Goods of sellers we sell | a purchase journal and a product with the account of goods bought for resale | `commissions.seller_goods_journal`, `seller_goods_product`, `seller_goods_taxes` |
+| Goods sellers sell through us | a service product whose income **and** expense account are the same debt to sellers, and a purchase journal | `invoicing.agent_product`, `commissions.seller_share_product`, `seller_share_journal` |
+| Cash of riders, gifts, points | a journal of entries, and the accounts named on the page of choices | `payments.entry_journal`, `payments.account.<name>` |
 | Payouts | the bank journal they leave from | `payments.journal.seller_payout`, `payments.journal.creator_payout` |
 
 From 18.0 on every journal of payments needs an account for money on its way (outstanding receipts and payments). Without it a payment writes no entry and cannot be set against an invoice.
@@ -32,6 +35,9 @@ From 18.0 on every journal of payments needs an account for money on its way (ou
 | Top-up of a wallet | nobody: no sale | the same | money in, and the same owed to the customer | income. The sale comes when the wallet is spent |
 | Day of the tills | as the invoice | one number for the day; each ticket by its number on its lines | as an invoice | an invoice for a ticket of that day |
 | Commission of a seller | the shop, by its commission invoice | the number of that paper | receivable from the seller, income | the same commission from the ledger, entry by entry |
+| Receipt for goods a seller sells through us | the company, and it is **no tax invoice** | as an invoice | receivable, the debt to the seller, and income with tax for the delivery alone | revenue for the goods |
+| Bill of a seller, from a settlement | the seller; the settlement is its proof | the number of the settlement | payable, and the goods bought or the debt emptied | the commission: it is the invoice above |
+| Entry for cash of riders, gifts or points | nobody | the reference in `ref` | the two accounts that were chosen | the same by hand |
 | Bill of a creator | the creator; the statement is its proof | the number of the statement | payable, expense | |
 
 ## Who makes the effect

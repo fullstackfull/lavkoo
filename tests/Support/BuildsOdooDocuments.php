@@ -46,6 +46,7 @@ trait BuildsOdooDocuments
         'orders', 'order_details', 'order_payment_shares', 'order_status_histories', 'order_edit_histories', 'refund_requests', 'refund_transactions',
         'legal_entity_invoice_numbers', 'legal_entity_credit_notes', 'wallet_transactions', 'payment_requests', 'cancellation_returns', 'myfatoorah_refunds', 'myfatoorah_payment_attempts',
         'bnpl_attempt_operations', 'bnpl_payment_attempts', 'wallet_top_ups', 'offline_payments', 'vendor_ledger_entries', 'order_item_commissions',
+        'loyalty_point_transactions', 'delivery_man_transactions', 'delivery_men', 'withdraw_requests', 'vendor_settlements', 'referral_reward_grants',
     ];
 
     protected function buildOdooDocuments(): void
