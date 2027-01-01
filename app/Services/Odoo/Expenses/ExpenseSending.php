@@ -62,12 +62,15 @@ final readonly class ExpenseSending
         $ref = new RemoteRef(model: CreateSupplierBill::MODEL, id: $moveId);
         $inOdoo = $this->container->make(ExpenseInOdoo::class);
         try {
-            $there = $this->container->make(ReadsOdoo::class)->one(scope: $scope, ref: $ref, fields: ['company_id', 'currency_id', 'amount_total', 'amount_residual', 'state', 'payment_state']);
+            $there = $this->container->make(ReadsOdoo::class)->one(scope: $scope, ref: $ref, fields: ['move_type', 'company_id', 'currency_id', 'amount_total', 'amount_residual', 'state', 'payment_state']);
             $currency = $inOdoo->currencyId(scope: $scope, code: $expense->currency);
         } catch (OdooStoppedHere) {
             throw new ExpenseRefusedException(reason: 'expense_odoo_did_not_answer');
         }
+        // A receipt and the entry of a deduction by the bank are no bills, and are tied all the same; what we sold, and the opposite of what this is, never.
+        $opposites = ['out_invoice', 'out_refund', 'out_receipt', ExpenseInOdoo::moveTypeOf(expense: $expense) === 'in_refund' ? 'in_invoice' : 'in_refund'];
         if ($there === null
+            || in_array($there->values['move_type'] ?? null, $opposites, true)
             || ExpenseWrite::idOf($there->values['company_id'] ?? null) !== $scope->companyId
             || ExpenseWrite::idOf($there->values['currency_id'] ?? null) !== $currency
             || !Money::of((string) ($there->values['amount_total'] ?? 0))->equals((string) $expense->total)) {

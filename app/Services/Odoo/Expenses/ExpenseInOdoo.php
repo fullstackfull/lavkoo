@@ -159,6 +159,7 @@ final readonly class ExpenseInOdoo
         if ($partner === null) {
             throw new ExpenseRefusedException(reason: 'expense_odoo_no_partner');
         }
+        $this->mayNotStandThereAlready(scope: $scope, expense: $expense, partner: $partner);
         $decided = $this->decidedTaxes(scope: $scope, expense: $expense);
         $journal = $this->mapped(scope: $scope, setting: 'journals', key: (string) $expense->journal) ?? ExpenseWrite::idOf($this->setting(scope: $scope, name: 'journal'));
         if ($journal === null) {
@@ -166,7 +167,7 @@ final readonly class ExpenseInOdoo
         }
 
         return new CreateSupplierBill(scope: $scope, local: self::refOf(expense: $expense), values: array_filter([
-            'move_type' => $expense->document_type === ExpenseDocument::CreditNote ? 'in_refund' : 'in_invoice',
+            'move_type' => self::moveTypeOf(expense: $expense),
             'company_id' => $scope->companyId,
             'partner_id' => $partner->id,
             'journal_id' => $journal,
@@ -180,6 +181,30 @@ final readonly class ExpenseInOdoo
             'invoice_line_ids' => array_map(static fn (array $line): array => [0, 0, $line], $this->linesOf(scope: $scope, expense: $expense, decided: $decided)),
             'fiscal_position_id' => $decided['position'] ?? null,
         ], static fn (mixed $value): bool => $value !== null), total: (string) $expense->total);
+    }
+
+    public static function moveTypeOf(ShopExpense $expense): string
+    {
+        return $expense->document_type === ExpenseDocument::CreditNote ? 'in_refund' : 'in_invoice';
+    }
+
+    /** Odoo only warns about a second bill of one number. One that somebody typed in there is tied by a person, and no other is made beside it. */
+    private function mayNotStandThereAlready(OdooScope $scope, ShopExpense $expense, RemoteRef $partner): void
+    {
+        $number = trim((string) $expense->document_number);
+        if ($number === '') {
+            return;
+        }
+        $standing = $this->odoo->all(scope: $scope, model: CreateSupplierBill::MODEL, where: [
+            ['company_id', '=', $scope->companyId], ['move_type', '=', self::moveTypeOf(expense: $expense)], ['partner_id', '=', $partner->id],
+            ['ref', 'in', array_values(array_unique([$number, mb_strtoupper($number), mb_strtolower($number)]))], ['state', '!=', 'cancel'],
+        ], fields: ['invoice_origin']);
+        foreach ($standing as $bill) {
+            // Our own, whose answer was lost, is found by its mark when it is written.
+            if (($bill->values['invoice_origin'] ?? null) !== $this->markOf(scope: $scope, expenseId: $expense->id)) {
+                throw new ExpenseRefusedException(reason: 'expense_odoo_that_number_is_there_already', facts: [':number' => $number]);
+            }
+        }
     }
 
     private function employeeExpense(OdooScope $scope, ShopExpense $expense): CreateEmployeeExpense

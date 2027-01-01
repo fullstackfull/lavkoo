@@ -193,6 +193,29 @@ class ExpenseOdooTest extends ExpensesTestCase
         $this->assertSame([], $this->books->asked);
     }
 
+    public function test_a_bill_the_accountant_typed_in_already_gets_no_second_beside_it(): void
+    {
+        $this->books->records['account.move'][300] = ['ref' => 'acc-1'] + $this->billOfTheAccountant();
+        $expense = $this->approved(['net' => '40', 'tax_recoverable' => '6', 'document_number' => 'ACC-1']);
+        app(ExpenseSending::class)->send($expense, $this->admin(self::MANAGER));
+        $this->books->handle(app(TellsExpenses::class));
+
+        $this->assertSame([300], array_keys($this->books->records['account.move']));
+        $this->assertSame([SendingState::Held, 'expense_odoo_that_number_is_there_already'], [$expense->refresh()->sending_state, $expense->sending_reason]);
+
+        app(ExpenseSending::class)->tie($expense, 300, $this->admin(self::MANAGER));
+        $this->assertSame([SendingState::Sent, MatchingState::Matched], [$expense->refresh()->sending_state, $expense->matching_state]);
+    }
+
+    public function test_a_bill_is_not_tied_to_the_credit_note_or_the_sales_invoice_of_the_same_sum(): void
+    {
+        $expense = $this->approved(['net' => '40', 'tax_recoverable' => '6']);
+        foreach (['in_refund', 'out_invoice', 'out_refund'] as $number => $type) {
+            $this->books->records['account.move'][300 + $number] = ['move_type' => $type] + $this->billOfTheAccountant();
+            $this->assertRefused('expense_odoo_that_is_another_document', fn () => app(ExpenseSending::class)->tie($expense, 300 + $number, $this->admin(self::MANAGER)));
+        }
+    }
+
     public function test_what_an_employee_paid_goes_to_the_expenses_of_odoo_where_the_server_has_them(): void
     {
         $this->books->tie($this->scope('SA'), new LocalRef(type: 'employee', id: (string) self::SECOND_MAKER), new RemoteRef(model: 'hr.employee', id: 900));
