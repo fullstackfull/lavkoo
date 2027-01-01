@@ -257,6 +257,28 @@ class SalesToldToOdooTest extends TestCase
         $this->assertNull($this->reasonAside());
     }
 
+    public function test_goods_decided_each_by_itself_go_with_their_own_tax_and_a_discount_over_both_has_no_one_answer(): void
+    {
+        $this->salesPolicy([SalePolicy::UNRECORDED_TAX => SalePolicy::HOLD, SalePolicy::DIFFERENCE => 9]);
+        $this->storeProduct(51, provider: null, stock: 5);
+        $this->tieProduct(51, 501);
+        foreach ([100 => '0', 101 => '0.115'] as $orderId => $coupon) {
+            $this->place($orderId, ['discount_amount' => $coupon], ['discount' => 0]);
+            DB::table('order_details')->insert(['order_id' => $orderId, 'product_id' => 51, 'qty' => 1, 'price' => '1.000', 'discount' => 0, 'tax' => 0, 'variant' => '', 'is_stock_decreased' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        }
+        DB::table('order_taxes')->delete();
+        $this->mock(TaxesOfADocument::class)->shouldReceive('of')->andReturnUsing(static fn (OdooScope $scope, string $type, string $id): array => [
+            'held' => null, 'side' => 'shop', 'position' => null,
+            'lines' => ['shipping' => ['tax_ids' => []]] + DB::table('order_details')->where('order_id', $id)->pluck('product_id', 'id')->map(static fn (int $product): array => ['tax_ids' => $product === 51 ? [] : [self::REMOTE_TAX]])->all(),
+        ]);
+        $this->tell();
+
+        $sale = $this->saleOf(Refs::order(100));
+        $taxes = array_column(array_filter($this->odoo->records['sale.order.line'], static fn (array $line): bool => $line['order_id'] === $sale['id']), 'tax_ids');
+        $this->assertSame([[self::REMOTE_TAX], [], []], array_map(static fn (array $of): array => is_array($of[0] ?? null) ? $of[0][2] : $of, $taxes));
+        $this->assertSame([null, 'tax_not_recorded'], [$this->saleOf(Refs::order(101)), $this->reasonAside('order:101')]);
+    }
+
     public function test_an_unrecorded_tax_is_not_guessed(): void
     {
         $this->salesPolicy([SalePolicy::UNRECORDED_TAX => SalePolicy::HOLD]);

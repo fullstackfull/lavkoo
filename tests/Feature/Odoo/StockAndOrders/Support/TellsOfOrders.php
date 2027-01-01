@@ -50,10 +50,10 @@ trait TellsOfOrders
         });
         Schema::create('order_taxes', static function (Blueprint $table): void {
             $table->id();
-            $table->integer('order_id');
+            $table->integer('order_id')->nullable();
             $table->integer('tax_id');
             $table->string('tax_on')->default('basic');
-            $table->integer('quantity')->default(0);
+            $table->integer('quantity')->default(1)->nullable();
             $table->double('tax_rate')->default(0);
             $table->double('tax_amount')->default(0);
             $table->double('before_tax_amount')->default(0);

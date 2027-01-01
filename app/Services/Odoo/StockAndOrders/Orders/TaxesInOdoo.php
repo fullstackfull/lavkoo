@@ -22,7 +22,7 @@ class TaxesInOdoo
     /** @return list<list<int>> by the place of the line in the sale */
     public function of(OdooScope $scope, SaleOfTheShop $sale): array
     {
-        $ofGroups = $held = null;
+        $decided = $held = null;
         $taxes = [];
         foreach ($sale->lines as $line) {
             $own = $line->taxes === null ? null : $this->tied($scope, $line->taxes);
@@ -30,11 +30,14 @@ class TaxesInOdoo
                 $taxes[] = $own;
                 continue;
             }
-            if ($ofGroups === null) {
+            if ($decided === null) {
                 ['held' => $held, 'lines' => $decided] = $this->decided->of($scope, $sale->ref->type, $sale->ref->id);
-                $ofGroups = $held === null ? self::byGroup($sale, $decided) : [];
             }
-            $taxes[] = ($line->kind === SaleLine::SHIPPING ? $ofGroups[SaleLine::SHIPPING] ?? null : $ofGroups[self::group($line)] ?? null) ?? $this->otherwise($scope, $line, $held);
+            $taxes[] = match ($line->kind) {
+                SaleLine::GOODS => $decided[$line->of]['tax_ids'] ?? null,
+                SaleLine::SHIPPING => $decided[OrderTaxes::SHIPPING_LINE]['tax_ids'] ?? null,
+                default => self::ofTheGoodsUnder($line, $sale, $decided),
+            } ?? $this->otherwise($scope, $line, $held);
         }
 
         return $taxes;
@@ -52,29 +55,17 @@ class TaxesInOdoo
     }
 
     /**
-     * A discount of ours stands over all the goods that were taxed alike, so it carries what those goods carry.
+     * A discount of ours stands over all the goods that were taxed alike, so it carries what those goods carry. Where they do not carry the same, there is no one answer for it.
      *
      * @param array<string, array{tax_ids: list<int>}> $decided
-     * @return array<string, list<int>|null>
+     * @return list<int>|null
      */
-    private static function byGroup(SaleOfTheShop $sale, array $decided): array
+    private static function ofTheGoodsUnder(SaleLine $discount, SaleOfTheShop $sale, array $decided): ?array
     {
-        $groups = isset($decided[OrderTaxes::SHIPPING_LINE]) ? [SaleLine::SHIPPING => $decided[OrderTaxes::SHIPPING_LINE]['tax_ids']] : [];
-        foreach ($sale->lines as $line) {
-            if ($line->kind !== SaleLine::GOODS) {
-                continue;
-            }
-            $group = self::group($line);
-            $taxes = $decided[$line->of]['tax_ids'] ?? null;
-            $groups[$group] = !array_key_exists($group, $groups) || $groups[$group] === $taxes ? $taxes : null;
-        }
+        $goods = array_filter($sale->lines, static fn (SaleLine $line): bool => $line->kind === SaleLine::GOODS && $line->taxes === $discount->taxes);
+        $taxes = array_unique(array_map(static fn (SaleLine $line): ?array => $decided[$line->of]['tax_ids'] ?? null, $goods), SORT_REGULAR);
 
-        return $groups;
-    }
-
-    private static function group(SaleLine $line): string
-    {
-        return (string) json_encode($line->taxes);
+        return count($taxes) === 1 ? reset($taxes) : null;
     }
 
     /** @return list<int> */

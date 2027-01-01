@@ -310,8 +310,8 @@ class NetStockFromOdooTest extends TestCase
         $this->sellInOdoo(units: 2, of: Refs::order(100));
         $isCut = true;
         DB::listen(static function ($query) use (&$isCut): void {
-            if ($isCut && str_contains($query->sql, 'insert into "odoo_counted_units"')) {
-                throw new RuntimeException('cut');
+            if ($isCut && preg_match('/^insert into .odoo_counted_units./', $query->sql) === 1) {
+                throw new RuntimeException('the line went dead');
             }
         });
 
@@ -319,13 +319,39 @@ class NetStockFromOdooTest extends TestCase
             $this->hear($place);
             $this->fail('It was not cut.');
         } catch (RuntimeException $cut) {
-            $this->assertStringContainsString('cut', $cut->getMessage());
+            $this->assertStringContainsString('the line went dead', $cut->getMessage());
         }
         $isCut = false;
         $this->assertSame([10, 0, 8], [InventoryLocationBalance::first()->available, DB::table('odoo_counted_units')->count(), $this->inTheStore()]);
 
         $this->hear($place);
         $this->assertSame([8, 1, 8], [InventoryLocationBalance::first()->available, DB::table('odoo_counted_units')->count(), $this->inTheStore()]);
+    }
+
+    public function test_an_order_cancelled_before_odoo_had_it_is_taken_off_no_longer(): void
+    {
+        $place = $this->openPlace();
+        $this->sell(orderId: 100, units: 2);
+        $this->hear($place);
+        $this->assertSame(8, $this->inTheStore());
+
+        DB::table('order_details')->update(['is_stock_decreased' => 0]);
+        $this->hear($place);
+        $this->odoo->quant(product: self::REMOTE_PRODUCT, location: self::STOCK, units: 1);
+        $this->hear($place);
+        $this->assertSame(InventoryLocationBalance::first()->available, $this->inTheStore());
+    }
+
+    public function test_an_answer_asked_for_earlier_does_not_write_over_a_later_one(): void
+    {
+        $place = $this->openPlace();
+        InventoryLocationBalance::query()->update(['available' => 7, 'source_synced_at' => now()->addSeconds(5)]);
+        $this->hear($place);
+        $this->assertSame(7, InventoryLocationBalance::first()->available);
+
+        $this->travel(6)->seconds();
+        $this->hear($place);
+        $this->assertSame(10, InventoryLocationBalance::first()->available);
     }
 
     private function assertRefused(string $why, callable $opening): void

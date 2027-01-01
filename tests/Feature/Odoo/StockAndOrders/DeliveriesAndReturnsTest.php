@@ -183,6 +183,21 @@ class DeliveriesAndReturnsTest extends TestCase
         $this->assertCount(1, $this->odoo->records['stock.picking']);
     }
 
+    public function test_what_went_back_already_cannot_go_back_again(): void
+    {
+        $this->openPlace(['receiving_owner' => KeptBy::Shop]);
+        [, $picking] = $this->confirmed();
+        $this->odoo->validate($picking);
+        $returns = [$this->openReturn(units: 1), $this->openReturn(units: 2)];
+        foreach ($returns as $return) {
+            app(ReturnLogisticsService::class)->receive(rma: $return, isFitForSale: true);
+            $this->tell();
+        }
+
+        $this->assertSame([null, 'nothing_left_there_to_return'], array_map(fn (ReturnShipment $return): ?string => $this->reasonAside('return:' . $return->id), $returns));
+        $this->assertCount(2, $this->odoo->records['stock.picking']);
+    }
+
     public function test_money_given_back_moves_no_goods(): void
     {
         $this->openPlace(['receiving_owner' => KeptBy::Shop]);

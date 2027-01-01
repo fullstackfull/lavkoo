@@ -73,6 +73,19 @@ class CentralHoldTest extends TestCase
         $this->assertSame(0.0, $this->reserved());
     }
 
+    public function test_units_odoo_still_keeps_for_a_payment_whose_time_is_over_are_not_sold_twice(): void
+    {
+        $place = $this->shared();
+        $this->startsToPay(units: 2);
+        $this->travel(16)->minutes();
+        $this->hear($place);
+        $this->assertSame([8, 2.0], [$this->inTheStore(), $this->reserved()]);
+
+        $this->artisan('odoo:let-holds-go');
+        $this->hear($place);
+        $this->assertSame([10, 0.0], [$this->inTheStore(), $this->reserved()]);
+    }
+
     public function test_starting_to_pay_again_ten_times_keeps_the_units_once(): void
     {
         $this->shared();
