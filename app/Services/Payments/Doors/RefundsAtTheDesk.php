@@ -131,7 +131,7 @@ final class RefundsAtTheDesk
     {
         $attempts = $this->thatTookTheMoneyOf(order: $order);
         $sent = $attempts->isEmpty() ? collect() : PaymentAttemptRefund::query()->whereIn('attempt_id', $attempts->pluck('id'))
-            ->whereNotIn('state', [RefundState::REFUSED, RefundState::CLAIMED])->where('asked_as', 'not like', $this->nameOf(what: $what) . '%')->get();
+            ->whereNotIn('state', [RefundState::REFUSED, RefundState::CLAIMED])->where('asked_as', 'not like', $what->prefix() . '%')->get();
 
         return $sent->pluck('currency')->unique()->count() === 1
             ? ['amount' => (float) $sent->sum('amount'), 'currency' => (string) $sent->first()->currency]
@@ -235,7 +235,7 @@ final class RefundsAtTheDesk
     private function of(GivenBack $what, Collection $attempts, bool $locks = false): Collection
     {
         return $attempts->isEmpty() ? collect() : PaymentAttemptRefund::query()
-            ->whereIn('attempt_id', $attempts->pluck('id'))->where('asked_as', 'like', $this->nameOf(what: $what) . '%')
+            ->whereIn('attempt_id', $attempts->pluck('id'))->where('asked_as', 'like', $what->prefix() . '%')
             ->when($locks, static fn ($refunds) => $refunds->lockForUpdate())
             ->get()->sortBy(static fn (PaymentAttemptRefund $refund): int => (int) substr(strrchr($refund->asked_as, '-'), 1))->values();
     }
@@ -249,11 +249,6 @@ final class RefundsAtTheDesk
     /** @param Collection<int, PaymentAttemptRefund> $before */
     private function newNameOf(GivenBack $what, Collection $before): string
     {
-        return $this->nameOf(what: $what) . ($before->count() + 1);
-    }
-
-    private function nameOf(GivenBack $what): string
-    {
-        return $what->type . '-' . $what->id . '-';
+        return $what->prefix() . ($before->count() + 1);
     }
 }

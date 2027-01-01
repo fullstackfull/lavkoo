@@ -39764,4 +39764,7 @@ return [
 	'delivery_of_the_offer' => 'التوصيل',
 	'this_offer_is_in_stock' => 'متوفر',
 	'this_offer_is_delivered_free' => 'مجاني',
+	'the_account_of_the_customer' => 'حساب العميل',
+	'this_merchant_account_is_switched_off' => 'هذا الحساب متوقف',
+	'what_the_order_asked_for' => 'ما طُلب',
 ];

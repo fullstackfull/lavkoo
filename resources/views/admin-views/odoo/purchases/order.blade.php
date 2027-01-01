@@ -22,8 +22,8 @@
 
         <div class="k-weigh">
             <div class="k-weigh__main">
-                <section class="k-beside" aria-label="{{ translate('what_was_asked_for') }}">
-                    <h2>{{ translate('what_was_asked_for') }}</h2>
+                <section class="k-beside" aria-label="{{ translate('what_the_order_asked_for') }}">
+                    <h2>{{ translate('what_the_order_asked_for') }}</h2>
                     <ol>
                         @foreach ($order->lines as $line)
                             <li>

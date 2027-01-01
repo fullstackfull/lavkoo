@@ -12,3 +12,22 @@ The store keeps them in `checkout_holds`, and Odoo in `odoo_stock_holds` where s
 - A payment that failed may be tried again at once for the last units: what Odoo still keeps of it is given back before it is asked again.
 
 Tests: `tests/Feature/Odoo/StockAndOrders/CentralHoldTest.php`.
+
+## 2. A refund has one name
+
+`RefundsOfTheEngine` (in the documents of Odoo) reads `payment_attempt_refunds` and gives each the name it has in the shop: the refund of the desk (`refund`), the cancellation (`cancellation`), or its own (`gateway_refund`) where neither was decided. `GivenBack` writes the name the engine is asked by and reads it back, so the desk, the engine, the settlement and Odoo cannot name one refund differently.
+
+| State in the engine | Told as money that left |
+|---|---|
+| given back | once, the day it was heard |
+| finished by hand | waits: nothing says which way it went, so no journal is guessed |
+| asked, waiting, not known | waits, also where the desk wrote it down already |
+| refused, left for a person | no |
+
+- The settlement asks for the entry in Odoo under that same name. Before, it asked under one that nobody writes.
+- A refund on the page of a payment is noted for Odoo the moment it is known, and by the hourly look.
+- The settlement itself still reads only what went through the provider; money given back by hand is matched when a line of a statement names it.
+
+## 3. Words with two meanings
+
+The parts had given one key two meanings, and joined, the later one stood on both pages: a merchant account that was not carried over said ":account is switched off.", and the page of a purchase request said "Current and recent work" above its lines. Each meaning has its own key now.

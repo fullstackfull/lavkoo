@@ -22299,4 +22299,7 @@ return [
 	'delivery_of_the_offer' => 'ডেলিভারি',
 	'this_offer_is_in_stock' => 'মজুত আছে',
 	'this_offer_is_delivered_free' => 'বিনামূল্যে',
+	'the_account_of_the_customer' => 'গ্রাহকের অ্যাকাউন্ট',
+	'this_merchant_account_is_switched_off' => 'এই অ্যাকাউন্ট বন্ধ আছে',
+	'what_the_order_asked_for' => 'যা চাওয়া হয়েছে',
 ];

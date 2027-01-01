@@ -29460,4 +29460,7 @@ return [
 	'delivery_of_the_offer' => 'Entrega',
 	'this_offer_is_in_stock' => 'Disponible',
 	'this_offer_is_delivered_free' => 'Gratis',
+	'the_account_of_the_customer' => 'La cuenta del cliente',
+	'this_merchant_account_is_switched_off' => 'Esta cuenta está apagada',
+	'what_the_order_asked_for' => 'Lo solicitado',
 ];

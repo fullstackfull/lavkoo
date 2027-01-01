@@ -2,6 +2,7 @@
 
 namespace App\Services\Odoo\Documents\Recording;
 
+use App\Services\Odoo\Documents\Corrections\RefundsOfTheEngine;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -22,6 +23,10 @@ class MoneyOfAnOrder
         'myfatoorah_refunds' => ['id', 'status'],
     ];
 
+    public function __construct(private readonly RefundsOfTheEngine $engine)
+    {
+    }
+
     /** Null while there is nothing to tell: neither was it paid, nor handed over, nor was anything given back. */
     public function version(object $order): ?string
     {
@@ -41,7 +46,7 @@ class MoneyOfAnOrder
     }
 
     /**
-     * What a gateway sent back of these payments without naming an order. Nothing at all where there is none, so that the version of every other order stays as it was.
+     * What a gateway sent back of these payments without naming an order, and whatever the engine of payments was asked to. Nothing at all where there is none, so that the version of every other order stays as it was.
      *
      * @param list<string> $payments
      * @return list<list<object>>
@@ -53,7 +58,9 @@ class MoneyOfAnOrder
                 ->orderBy('id')->get(['id', 'status'])->all()
             : [];
 
-        return $sent === [] ? [] : [$sent];
+        $ofTheEngine = $this->engine->of(payments: $payments)->map(static fn (object $refund): array => [$refund->id, $refund->state])->all();
+
+        return [...($sent === [] ? [] : [$sent]), ...($ofTheEngine === [] ? [] : [$ofTheEngine])];
     }
 
     /**

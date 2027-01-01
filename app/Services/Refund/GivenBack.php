@@ -35,6 +35,18 @@ final readonly class GivenBack
         return new self(type: self::ON_CANCELLATION, id: (int) $orderId);
     }
 
+    /** What the engine of payments is asked for it by. Each asking after a refusal adds its number. */
+    public function prefix(): string
+    {
+        return "{$this->type}-{$this->id}-";
+    }
+
+    /** The decision an asking was made for, or null where it was made for none. */
+    public static function askedAs(string $name): ?self
+    {
+        return preg_match('/^(' . self::BY_THE_DESK . '|' . self::ON_CANCELLATION . ')-(\d+)-\d+$/D', $name, $found) === 1 ? new self(type: $found[1], id: (int) $found[2]) : null;
+    }
+
     public function is(string $type, int|string|null $id): bool
     {
         return $this->type === $type && $this->id === (int) $id;

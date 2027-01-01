@@ -32905,4 +32905,7 @@ return [
 	'delivery_of_the_offer' => 'Delivery',
 	'this_offer_is_in_stock' => 'In stock',
 	'this_offer_is_delivered_free' => 'Free',
+	'the_account_of_the_customer' => 'The customer’s account',
+	'this_merchant_account_is_switched_off' => 'This account is switched off',
+	'what_the_order_asked_for' => 'What was asked for',
 ];

@@ -22150,4 +22150,7 @@ return [
 	'delivery_of_the_offer' => 'डिलीवरी',
 	'this_offer_is_in_stock' => 'उपलब्ध',
 	'this_offer_is_delivered_free' => 'मुफ़्त',
+	'the_account_of_the_customer' => 'ग्राहक का खाता',
+	'this_merchant_account_is_switched_off' => 'यह खाता बंद है',
+	'what_the_order_asked_for' => 'जो माँगा गया',
 ];
