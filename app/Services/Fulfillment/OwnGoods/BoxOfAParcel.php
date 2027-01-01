@@ -21,4 +21,10 @@ final readonly class BoxOfAParcel
         public array $wishes = [],
     ) {
     }
+
+    /** @param array<string, mixed> $wishes in place of what was wished under the same names */
+    public function wishing(array $wishes): self
+    {
+        return new self(...['wishes' => $wishes + $this->wishes] + get_object_vars($this));
+    }
 }

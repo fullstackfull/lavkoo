@@ -12,6 +12,7 @@ use App\Services\Fulfillment\Providers\Entrusted\CompanyAnswer;
 use App\Services\Fulfillment\Providers\Entrusted\CompanyDesk;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedAddress;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedPlanner;
 use App\Services\Fulfillment\Providers\Entrusted\ParcelFacts;
 use App\Services\Fulfillment\Providers\Entrusted\PrintsLabels;
 use App\Services\Fulfillment\Providers\Entrusted\RunsErrands;
@@ -49,6 +50,12 @@ class BostaDelivery implements CompanyDesk, PrintsLabels, RunsErrands
             (float) $shipment->cod_amount > (float) config('fulfillment.providers.bosta.most_cash') => 'entrusted_cash_is_over_the_limit',
             default => null,
         };
+    }
+
+    public function wishesOf(ProviderConfig $account): array
+    {
+        // Opening is not offered: Bosta takes it only with pictures of the goods.
+        return [EntrustedPlanner::SIZE, EntrustedPlanner::NOTE];
     }
 
     public function bodyOf(ProviderFulfillment $shipment, EntrustedParcel $parcel, Order $order, ProviderConfig $account): array

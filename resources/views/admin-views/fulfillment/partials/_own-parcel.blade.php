@@ -6,8 +6,10 @@
     use App\Enums\Fulfillment\StepOfAParcel;
     use App\Models\CarrierParcel;
     use App\Models\CarrierParcelStep;
+    use App\Services\Fulfillment\Centre\LogisticsRight;
     use App\Services\Fulfillment\Centre\LogisticsRights;
     use App\Services\Fulfillment\Centre\NeedsOfAnAccount;
+    use App\Services\Fulfillment\Centre\WishesOfAParcel;
     use App\Services\Fulfillment\Depots\CarrierDesks;
     use App\Services\Fulfillment\OwnGoods\StepsOfAParcel;
     use App\Services\Fulfillment\Providers\Aramex\AramexAccount;
@@ -17,6 +19,7 @@
 @if ($decided)
     @php
         $mayReadCosts = app(LogisticsRights::class)->mayReadCosts(country: $fulfillment->order?->storefront_country);
+        $wishes = app(LogisticsRights::class)->may(right: LogisticsRight::Book, country: $fulfillment->order?->storefront_country) ? app(WishesOfAParcel::class)->of($decided) : [];
         $asksSteps = app(CarrierDesks::class)->of($fulfillment->provider, CarrierDesks::accountKeyOf($fulfillment))->asks_steps;
         $steps = CarrierParcelStep::with('returnedUnits')->where('provider_fulfillment_id', $fulfillment->id)->latest('id')->get();
         $withCustomer = in_array($fulfillment->status, [FulfillmentStatus::Delivered, FulfillmentStatus::PartiallyDelivered], true) ? app(StepsOfAParcel::class)->stillOut($fulfillment) : collect();
@@ -51,6 +54,15 @@
             [translate('number_it_is_booked_under'), $decided->booking_reference],
         ]" />
         @if ($decided->replaces_fulfillment_id)<p><a href="{{ route('admin.fulfillment-providers.fulfillments.show', $decided->replaces_fulfillment_id) }}">{{ translate('it_goes_out_instead_of_this_parcel') }}</a></p>@endif
+
+        @if ($wishes !== [])
+            <details class="k-dock__anyway" @if ($errors->hasAny(array_keys($wishes))) open @endif><summary>{{ translate('tell_the_company_about_this_parcel') }}</summary>
+                <form method="POST" action="{{ route('admin.fulfillment-providers.fulfillments.wishes', $fulfillment->id) }}" class="k-sheet">@csrf
+                    <p class="k-note">{{ translate('it_goes_with_the_booking_and_no_company_is_asked_now') }}</p>
+                    <div class="k-fields">@include('admin-views.fulfillment.partials._wishes', ['said' => $wishes, 'id' => 'k-wish'])</div>
+                    <button class="k-btn k-btn--secondary" type="submit">{{ translate('save') }}</button>
+                </form></details>
+        @endif
 
         @if ($batches->isNotEmpty())
             <h3 class="k-title">{{ translate('take_these_batches_first') }}</h3>

@@ -2,11 +2,13 @@
 @php
     use App\Models\OtoAccountBinding;
     use App\Models\OtoParcel;
+    use App\Services\Fulfillment\Decision\Accounts\VerifiedForCash;
     use App\Services\Fulfillment\Providers\Oto\OtoAbilities;
     use App\Services\Fulfillment\Providers\Oto\OtoOffer;
     use App\Services\Fulfillment\Providers\Oto\OtoSwitch;
 
     $works = $account->enabled && $account->checked_at && $account->last_error_message === null;
+    $paysOutItsCash = app(VerifiedForCash::class)->isVerified(account: $config);
     $open = (array) $config->get('switches', []);
     $sorts = [OtoAbilities::AVAILABLE => 'success', OtoAbilities::NEEDS_SETUP => 'warning', OtoAbilities::NEEDS_PLAN => 'warning', OtoAbilities::NOT_TESTED => 'neutral', OtoAbilities::NOT_SUPPORTED => 'neutral'];
     $contracts = $config->list('contracts') ?: [OtoOffer::OF_OTO, OtoOffer::OWN];
@@ -46,10 +48,13 @@
                 ['dry_run', translate('dry_run_mode'), translate('dry_run_help'), true],
                 ['auto_dispatch', translate('send_automatically'), translate('send_automatically_help'), false],
                 ['cod_supported', translate('cash_on_delivery_supported'), null, false],
-                ['cod_verified', translate('cod_settlement_verified'), translate('cod_settlement_verified_help'), false],
             ] as [$field, $label, $hint, $atFirst])
                 <x-k.line :label="$label" :for="$field" :hint="$hint" kind="switch"><input type="hidden" name="{{ $field }}" value="0"><input class="k-switch" type="checkbox" role="switch" id="{{ $field }}" name="{{ $field }}" value="1" @checked(old($field, $config->bool($field, $atFirst)))></x-k.line>
             @endforeach
+            <x-k.line :label="translate('cod_settlement_verified')" :hint="translate('the_proof_of_cash_at_the_door_answers_this')">
+                <x-k.badge :tone="$paysOutItsCash ? 'success' : 'neutral'">{{ translate($paysOutItsCash ? 'yes' : 'no') }}</x-k.badge>
+                <a class="k-link" href="{{ route('admin.fulfillment-providers.who-ships.work', [$config->provider->code(), $config->accountId]) }}">{{ translate('what_it_does') }}</a>
+            </x-k.line>
             <x-k.line :label="translate('dispatch_when_order_status_is')" :hint="translate('dispatch_statuses_help')">
                 <div class="k-dock__ticks">@foreach ($statuses as $status)<label><input class="form-check-input" type="checkbox" name="dispatch_order_statuses[]" value="{{ $status }}" @checked(in_array($status, $config->list('dispatch_order_statuses'), true))>{{ translate($status) }}</label>@endforeach</div>
             </x-k.line>

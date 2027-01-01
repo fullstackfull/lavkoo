@@ -31,10 +31,13 @@ use App\Services\Staff\StaffIntegrationRoutes;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as Routes;
 use Illuminate\Support\Facades\View;
+use Tests\Support\Fulfillment\OpensCarrierAccounts;
 
 /** The pages of OTO in the centre of carriers: what they show, what they never show, and what leaves the shop from them. */
 class ThePagesOfOtoTest extends OtoTestCase
 {
+    use OpensCarrierAccounts;
+
     private string $words;
 
     protected function setUp(): void
@@ -100,6 +103,16 @@ class ThePagesOfOtoTest extends OtoTestCase
         }
         $this->get(route('admin.fulfillment-providers.oto.index'))->assertOk()->assertDontSee('SECRET');
         $this->assertCount($before, $this->oto->calls);
+    }
+
+    public function test_whether_it_pays_out_its_cash_is_read_from_the_proof_and_not_ticked(): void
+    {
+        $account = $this->accountThatSends();
+        $this->carrierAccountTables();
+        $work = route('admin.fulfillment-providers.who-ships.work', ['oto', $account->id]);
+
+        $this->get(route('admin.fulfillment-providers.oto.show', $account->id))->assertOk()->assertDontSee('name="cod_verified"', false)->assertSee(translate('the_proof_of_cash_at_the_door_answers_this'))->assertSee($work, false);
+        $this->get($work)->assertOk();
     }
 
     public function test_an_account_is_opened_shut_and_its_keys_are_kept_when_their_boxes_are_empty(): void

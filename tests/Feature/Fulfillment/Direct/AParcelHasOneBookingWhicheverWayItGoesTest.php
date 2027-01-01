@@ -19,10 +19,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Fulfillment\Oto\OtoTestCase;
 use Tests\Support\Fulfillment\AramexSimulator;
 use Tests\Support\Fulfillment\OpensDirectAccounts;
+use Tests\Support\Fulfillment\ProvesCash;
 
 /** Aramex may be reached on an account of its own and through OTO by the same shop. Goods of an order go by one of the two, and the cash is asked once. */
 class AParcelHasOneBookingWhicheverWayItGoesTest extends OtoTestCase
 {
+    use ProvesCash;
     use OpensDirectAccounts;
 
     private AramexSimulator $aramex;
@@ -37,7 +39,7 @@ class AParcelHasOneBookingWhicheverWayItGoesTest extends OtoTestCase
         $this->aramex = AramexSimulator::start();
         $this->aramex->account('20001', ['currency' => 'SAR']);
         $places = [['code' => 'MAIN', 'is_used' => true, 'contact' => 'Store', 'phone' => '0550000000', 'line1' => 'Zone 1', 'city' => 'Riyadh', 'country' => 'SA']];
-        $this->direct = $this->aramexAccount(open: self::everythingOfAramex(), settings: ['pickup_places' => $places, 'cod_verified' => true], roads: ['SA:SA']);
+        $this->direct = $this->aramexAccount(open: self::everythingOfAramex(), settings: ['pickup_places' => $places], roads: ['SA:SA']);
         $this->app->instance(ResolvesPlacesForCarriers::class, new class implements ResolvesPlacesForCarriers {
             public function resolve(CarrierScope $scope, int $placeId): CarrierPlace
             {
@@ -79,6 +81,8 @@ class AParcelHasOneBookingWhicheverWayItGoesTest extends OtoTestCase
         $this->assertThrows(fn () => $this->direct($order, [2 => 1]), NotDone::class);
 
         config(['fulfillment.cod.allow_mixed' => true]);
+        $this->assertThrows(fn () => $this->direct($order, [2 => 1]), NotDone::class);
+        $this->provesCash('oto', $account->id);
         $other = $this->direct($order, [2 => 1])->fulfillment;
 
         $this->assertSame(700.0, (float) $one->cod_amount + (float) $other->cod_amount);

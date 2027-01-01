@@ -130,6 +130,7 @@
                         @endif
                     </x-k.pane>
                 @endif
+                @if ($storage !== null)@include('admin-views.fulfillment.who-ships._storage')@endif
                 <x-k.pane class="k-side-of-account" :title="translate('at_the_company')">
                     <x-k.facts lines :items="[
                         [translate('branch'), $branch ? translateIfKnown($branch->labelKey) : $row->branch],

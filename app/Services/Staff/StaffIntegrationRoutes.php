@@ -41,12 +41,13 @@ use App\Http\Controllers\Admin\Accounting\OdooTaxReportController;
 use App\Http\Controllers\Admin\Accounting\OdooTaxRuleController;
 use App\Http\Controllers\Admin\Accounting\OdooTaxSourcesController;
 use App\Http\Controllers\Admin\Accounting\OdooTaxWhoController;
+use App\Http\Controllers\Admin\Accounting\OdooTradeController;
+use App\Http\Controllers\Admin\Fulfillment\WishesOfAParcelController;
 use App\Http\Controllers\Admin\Odoo\Documents\DocumentChoiceController;
 use App\Http\Controllers\Admin\Odoo\Documents\OdooDocumentController;
 use App\Http\Controllers\Admin\Odoo\StockAndOrders\SaleSettingsController;
 use App\Http\Controllers\Admin\Odoo\StockAndOrders\SetAsideController;
 use App\Http\Controllers\Admin\Odoo\StockAndOrders\ShelfController;
-use App\Http\Controllers\Admin\Accounting\OdooTradeController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\Odoo\CentreController as OdooCentreController;
 use App\Http\Controllers\Admin\Odoo\ConnectionController as OdooShopConnectionController;
@@ -318,6 +319,10 @@ final class StaffIntegrationRoutes
             'turn' => ['unavailable'],
             'goBack' => ['unavailable'],
             'choices' => ['unavailable'],
+        ],
+        WishesOfAParcelController::class => [
+            'write' => ['fulfillment.route:id'],
+            'make' => ['order.route:order'],
         ],
         ParcelsOfAnOrderController::class => [
             'show' => ['order.route:order'],

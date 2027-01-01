@@ -48,7 +48,7 @@ class MoneyOfOwnGoods implements CarriesOwnGoods
     }
 
     /** What a parcel that is not made yet would be worth, with these units in it. */
-    public function ofPlan(Order $order, Collection $lines, array $units, ProviderConfig $account): MoneyAssessment
+    public function ofPlan(Order $order, Collection $lines, array $units, ProviderConfig $account, ?string $service = null): MoneyAssessment
     {
         $whole = $this->whole($order, $lines, $account);
         $taken = $this->units->inParcels((int) $order->id)->groupBy('order_detail_id');
@@ -66,7 +66,7 @@ class MoneyOfOwnGoods implements CarriesOwnGoods
 
         return $this->assessment(
             whole: $whole,
-            blocked: $whole->blockedReason ?? $this->several->refusal($order, $account, $cash, leavesGoodsBehind: !$isTheLast),
+            blocked: $whole->blockedReason ?? $this->several->refusal($order, $account, $cash, leavesGoodsBehind: !$isTheLast, service: $service),
             cash: $cash,
             worth: $worth,
             total: $this->share($order, null, $after, $whole->totalAmount, 'total_amount', $whole->decimals, $worth),

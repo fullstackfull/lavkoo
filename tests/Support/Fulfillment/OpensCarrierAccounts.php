@@ -13,6 +13,8 @@ use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 /** The steps an owner takes before an account may carry anything, in one call, for tests that are about what comes after. */
 trait OpensCarrierAccounts
 {
+    use ProvesCash;
+
     /** The tables of the accounts, after those of the fulfilment. */
     protected function carrierAccountTables(): void
     {
@@ -39,6 +41,7 @@ trait OpensCarrierAccounts
         $may->chooseRoad($account, $from, $to, isOpen: true, service: $service);
         if ($cash) {
             $may->chooseCash($account, $from, $to, isOpen: true, service: $service);
+            $this->provesCash($account->provider, $account->id, $service);
         }
         $may->giveRole($account, CarrierRole::ofDelivery($from, $to), isGiven: true, service: $service);
         $may->setMode($account, CarrierOperation::BookParcel, $mode, $service);

@@ -105,12 +105,13 @@
         "forms": [
             "admin.fulfillment-providers.fulfillments.action",
             "admin.fulfillment-providers.fulfillments.label",
+            "admin.fulfillment-providers.fulfillments.wishes",
             "admin.fulfillment-providers.steps.ask",
             "admin.fulfillment-providers.steps.look",
             "admin.fulfillment-providers.steps.settle",
             "to its own address"
         ],
-        "fields": 19,
+        "fields": 23,
         "old look": 0,
         "state": "composed",
         "composed": "One parcel standing on a road drawn from the shop to the door, with the day of every stop it has passed and the branch where it was cancelled or came back; beside its state the next deed, under it its goods with their pictures and sum, its papers, one story of ours and theirs, the steps by hand."
@@ -545,9 +546,10 @@
         "kind": "page",
         "forms": [
             "admin.fulfillment-providers.who-ships.orders.ask",
-            "admin.fulfillment-providers.who-ships.orders.choose"
+            "admin.fulfillment-providers.who-ships.orders.choose",
+            "admin.fulfillment-providers.who-ships.orders.make"
         ],
-        "fields": 1,
+        "fields": 5,
         "old look": 0,
         "state": "composed",
         "composed": "One parcel a pane: who ships it and why, what is in it, and the choice by hand beside it; who was left out is folded away."

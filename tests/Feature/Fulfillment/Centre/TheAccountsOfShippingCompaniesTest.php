@@ -180,6 +180,8 @@ class TheAccountsOfShippingCompaniesTest extends WhoShipsTestCase
         $this->assertFalse($road->takesCash);
 
         $this->post($this->at($account, 'roads.choose'), ['from' => 'EG', 'to' => 'EG', 'what' => 'cash', 'is_open' => 1]);
+        $this->assertFalse($this->standing($account)->road('EG', 'EG')->takesCash, 'nobody proved that the account pays out its cash');
+        $this->provesCash('bosta', $account->id);
         $this->assertTrue($this->standing($account)->road('EG', 'EG')->takesCash);
         $this->get($this->at($account, 'roads'))->assertOk()->assertSee('The contract, page 4')->assertSee(translate('cash_at_the_door'));
     }

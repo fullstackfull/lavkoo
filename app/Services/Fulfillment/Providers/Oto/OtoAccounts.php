@@ -91,7 +91,7 @@ class OtoAccounts implements KeepsItsOwnAccounts
     /** @return array<string, mixed> an account that nobody has set up rehearses, waits for a person before each parcel, and collects no cash */
     public static function defaults(): array
     {
-        return ['dry_run' => true, 'auto_dispatch' => false, 'cod_verified' => false, 'go_live_at' => null];
+        return ['dry_run' => true, 'auto_dispatch' => false, 'go_live_at' => null];
     }
 
     public function isOpen(ProviderConfig $account, OtoSwitch $switch): bool

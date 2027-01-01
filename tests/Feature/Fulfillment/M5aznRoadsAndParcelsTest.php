@@ -31,10 +31,13 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Fulfillment\ProvesCash;
 
 /** Which parcel may leave on which account of M5AZN, and under which number. The contracts here are made up and every answer is a simulator's. */
 class M5aznRoadsAndParcelsTest extends M5aznAccountsTestCase
 {
+    use ProvesCash;
+
     private const MONEY = ['SA' => 'SAR', 'AE' => 'AED', 'OM' => 'OMR', 'KW' => 'KWD'];
 
     private const PROOF = ['terms_say' => true, 'is_proved' => true, 'proof' => 'made-up contract 1'];
@@ -76,6 +79,8 @@ class M5aznRoadsAndParcelsTest extends M5aznAccountsTestCase
 
         $this->may()->writeRoad($this->named($account), $from, $to, self::CASH_PROOF);
         $this->may()->chooseCash($this->named($account), $from, $to, isOpen: true);
+        $this->assertFalse($this->road($account, $from, $to)->takesCash, 'nobody proved that the account pays out its cash');
+        $this->provesCash('m5azn', $account->id);
         $this->assertTrue($this->road($account, $from, $to)->takesCash);
 
         $this->may()->chooseRoad($this->named($account), $from, $to, isOpen: false);
@@ -295,6 +300,7 @@ class M5aznRoadsAndParcelsTest extends M5aznAccountsTestCase
     {
         $this->may()->writeRoad($this->named($account), $from, $to, self::CASH_PROOF);
         $this->may()->chooseCash($this->named($account), $from, $to, isOpen: true);
+        $this->provesCash('m5azn', $account->id);
     }
 
     private function sendingAccount(string $branch, string $currency, string $shop): ProviderAccount

@@ -96,11 +96,15 @@ class AUnitHasOneSenderAmongAllCarriersTest extends EntrustedTestCase
     private function accountThatSharesCash(string $way): int
     {
         if ($way === 'oto') {
-            return (int) OtoAccount::forceCreate(['public_key' => 'made-up', 'name' => 'Made up', 'country' => 'EG', 'environment' => 'test', 'enabled' => true, 'settings' => ['cod_verified' => true]])->id;
+            $account = OtoAccount::forceCreate(['public_key' => 'made-up', 'name' => 'Made up', 'country' => 'EG', 'environment' => 'test', 'enabled' => true, 'settings' => []]);
+            $this->provesCash('oto', $account->id);
+
+            return (int) $account->id;
         }
         $book = CarrierAccountBook::of('aramex');
         $account = $book->open(name: 'Made up', branch: 'EG', environment: CarrierEnvironment::Live);
-        $book->save(id: $account->id, enabled: true, settings: ['cod_verified' => true]);
+        $book->save(id: $account->id, enabled: true);
+        $this->provesCash('aramex', $account->id);
 
         return (int) $account->id;
     }

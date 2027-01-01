@@ -59,7 +59,7 @@ final class AramexSimulator
             'account_number' => $number, 'account_entity' => 'CAI', 'test_address' => self::TEST,
             'product_group' => 'SIM-DOM', 'product_type' => 'SIM-DAY', 'return_product_type' => 'SIM-BACK', 'payment_type' => 'SIM-P', 'weight_unit' => 'SIM-KG', 'length_unit' => 'SIM-CM',
             'volume_unit' => 'SIM-CM3', 'cash_service_code' => 'SIM-CASH', 'label_report_id' => 1, 'label_report_type' => 'SIM-URL', 'pickup_package_type' => 'SIM-BOX', 'volumetric_divisor' => 5000,
-            'cod_supported' => true, 'cod_verified' => true,
+            'cod_supported' => true,
             'status_map' => ['SIM-GOES' => 'in_transit', 'SIM-DOOR' => 'out_for_delivery', 'SIM-DONE' => 'delivered', 'SIM-BACK' => 'returned'],
             'pickup_places' => [
                 ['code' => 'MAIN', 'is_used' => true, 'contact' => 'Store', 'company' => 'Shop', 'phone' => '01000000000', 'line1' => 'Industrial zone 4', 'city' => 'Cairo', 'country' => 'EG'],

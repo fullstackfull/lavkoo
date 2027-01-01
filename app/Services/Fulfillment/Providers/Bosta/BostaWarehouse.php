@@ -13,6 +13,7 @@ use App\Services\Fulfillment\Providers\Entrusted\CompanyAnswer;
 use App\Services\Fulfillment\Providers\Entrusted\CompanyDesk;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedAddress;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedCompanies;
+use App\Services\Fulfillment\Providers\Entrusted\EntrustedPlanner;
 use App\Services\Fulfillment\Providers\Entrusted\EntrustedRefusal;
 use App\Services\Fulfillment\Providers\Entrusted\KeepsGoods;
 use App\Services\Fulfillment\Providers\Entrusted\ParcelFacts;
@@ -39,6 +40,11 @@ class BostaWarehouse implements CompanyDesk, KeepsGoods, RunsErrands
     public function refusal(ProviderFulfillment $shipment, EntrustedParcel $parcel, Order $order, ProviderConfig $account): ?string
     {
         return $parcel->units->contains(static fn (CarrierParcelUnit $unit): bool => $unit->company_sku === null) ? 'hold_mapping_missing' : null;
+    }
+
+    public function wishesOf(ProviderConfig $account): array
+    {
+        return [EntrustedPlanner::MAY_BE_OPENED, EntrustedPlanner::NOTE];
     }
 
     public function bodyOf(ProviderFulfillment $shipment, EntrustedParcel $parcel, Order $order, ProviderConfig $account): array

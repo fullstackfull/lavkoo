@@ -98,6 +98,28 @@ final readonly class StandingOfAnAccount
         };
     }
 
+    /**
+     * Is it proved that this account pays out the cash it collects, and did the owner give it that work? A proof taken back is a no. Asked without a service,
+     * every service that offers cash has to have it.
+     */
+    public function isVerifiedForCash(?string $service): bool
+    {
+        if (filled($service)) {
+            return $this->isCashProvedAndGiven($service);
+        }
+        $offering = collect($this->describes?->services)->pluck('code')
+            ->filter(fn (string $code): bool => ($this->describes->role(CarrierRole::CashAtTheDoor, $code)?->state ?? HowFarDocumented::NotOffered) !== HowFarDocumented::NotOffered);
+
+        return $this->isCashProvedAndGiven(null) || ($offering->isNotEmpty() && $offering->every($this->isCashProvedAndGiven(...)));
+    }
+
+    private function isCashProvedAndGiven(?string $service): bool
+    {
+        $isProved = $this->fact($this->roles->where('role', CarrierRole::CashAtTheDoor->value), 'is_proved', $service) === true;
+
+        return $isProved && $this->whyNotInRole(CarrierRole::CashAtTheDoor, $service) === [];
+    }
+
     /** How far this operation may go. What nobody set is closed, and so is what the company's documents do not describe. */
     public function modeOf(CarrierOperation $operation, ?string $service = null): OperationMode
     {
@@ -172,7 +194,11 @@ final readonly class StandingOfAnAccount
             ? ProviderRouteSupport::collectsCashOn($this->account->provider, $from, $to)
             : $terms === true && $proved === true && $chosen === true;
 
-        return $isOpen ? [] : [$this->reason('this_account_collects_no_cash_on_this_road', 'open_cash_on_this_road_or_offer_another_way_to_pay', ['road' => $road])];
+        if (!$isOpen) {
+            return [$this->reason('this_account_collects_no_cash_on_this_road', 'open_cash_on_this_road_or_offer_another_way_to_pay', ['road' => $road])];
+        }
+
+        return $this->stoodBefore || $this->isVerifiedForCash($service) ? [] : [$this->reason('it_is_not_proved_that_this_account_pays_out_its_cash', 'prove_cash_at_the_door_and_give_it_to_the_account')];
     }
 
     /** @param Collection<int, CarrierAccountRoad> $rows */

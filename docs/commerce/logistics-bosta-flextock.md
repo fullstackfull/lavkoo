@@ -47,7 +47,7 @@ The shared part is called `Entrusted`, and `Providers/Direct` is another one: th
 | Messages, following | `receive_events`, `track` |
 | Products, stock, making a product, places | `read_catalogue`, `read_stock`, `write_goods`, `read_places` |
 
-Settings of an account: `cod_verified`, `stock_minutes` (30), `reads_files` (off; the places of Flextock), `volume_divisor` and `weight_step_kg` from the contract, `delivery_by` for Flextock: `company` or `shop`.
+Settings of an account: `stock_minutes` (30), `reads_files` (off; the places of Flextock), `volume_divisor` and `weight_step_kg` from the contract, `delivery_by` for Flextock: `company` or `shop`.
 
 ## Rules that hold
 

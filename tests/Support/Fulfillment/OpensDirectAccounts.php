@@ -58,7 +58,7 @@ trait OpensDirectAccounts
     protected function mylerzAccount(array $open, array $settings = [], array $roads = ['EG:EG'], array $facts = [], string $name = 'by hand'): MylerzAccount
     {
         $account = $this->directAccount(MylerzAccount::CODE, $name, $settings + [
-            'pickup_places' => [['code' => 'MAIN', 'is_used' => true, 'country' => 'EG']], 'cod_supported' => true, 'cod_verified' => true,
+            'pickup_places' => [['code' => 'MAIN', 'is_used' => true, 'country' => 'EG']], 'cod_supported' => true,
         ], [], $facts);
         $this->opens($account, $open, $roads, OperationMode::Simulated);
 

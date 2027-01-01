@@ -70,7 +70,7 @@ abstract class EntrustedAdapter implements ProviderAdapter, ReconcilesSubmission
     /** What an account says of itself until somebody sets it. @return array<string, mixed> */
     public static function defaultSettings(): array
     {
-        return ['cod_verified' => false, 'stock_minutes' => 30, EntrustedCompanies::READS_FILES => false];
+        return ['stock_minutes' => 30, EntrustedCompanies::READS_FILES => false];
     }
 
     public function readiness(): ReadinessReport

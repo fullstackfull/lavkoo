@@ -2,13 +2,21 @@
 
 namespace Tests\Feature\Fulfillment\Centre;
 
+use App\Enums\Fulfillment\WayToShareStorage;
+use App\Models\CarrierAccount;
+use App\Models\CarrierDesk;
+use App\Models\CarrierMoneyLine;
+use App\Models\CarrierStockDay;
 use App\Models\OperationalCostContract;
+use App\Models\ProviderFulfillment;
 use App\Models\WhoShipsDecision;
 use App\Models\WhoShipsPrice;
 use App\Services\Fulfillment\Centre\LogisticsRight;
 use App\Services\Fulfillment\Decision\Data\AccountOfACompany;
 use App\Services\Fulfillment\Decision\Data\KeptPrice;
 use App\Services\Fulfillment\Decision\Data\WhoShips;
+use App\Services\Fulfillment\FulfillmentSchema;
+use App\Services\Fulfillment\ShipmentAccounts;
 use App\Services\OperationalCosts\ContractService;
 use App\Services\Settings\TablesOfTheShop;
 use Tests\Support\Fulfillment\AsksWhoShips;
@@ -61,6 +69,59 @@ class WhatAParcelCostsIsReadWithTheCostsTest extends WhoShipsTestCase
         $this->get($this->orderPage())->assertOk()->assertDontSee('48.50')->assertDontSee(translate('what_the_contract_says_it_costs'));
         $this->get($this->at($this->cairo, 'account'))->assertOk()->assertDontSee(translate('prices_of_the_account'));
         $this->get(route('admin.fulfillment-providers.who-ships.report'))->assertDontSee(translate('cost_of_an_order'));
+    }
+
+    public function test_the_storage_of_an_account_says_who_bears_it_or_why_nobody_does(): void
+    {
+        $this->theStorageTables();
+        $account = (string) $this->cairo->id;
+        $this->get($this->at($this->cairo, 'account'))->assertOk()->assertSee(translate('no_storage_was_billed_this_month_or_the_last'));
+
+        CarrierMoneyLine::create(['provider' => 'bosta', 'account_key' => $account, 'told_by' => CarrierMoneyLine::STATEMENT, 'external_key' => 'RENT', 'kind' => CarrierMoneyLine::CHARGE,
+            'component' => 'storage_monthly', 'amount' => '300', 'currency' => 'EGP', 'happened_at' => now()]);
+        $this->get($this->at($this->cairo, 'account'))->assertSee(amountWithCode(amount: '300', currencyCode: 'EGP'))->assertSee(translate('nobody_decided_yet_how_storage_is_shared'))
+            ->assertSee(route('admin.fulfillment-providers.desk.places', ['bosta', $account]), false);
+
+        CarrierDesk::query()->updateOrCreate(['provider' => 'bosta', 'account_key' => $account], ['storage_shared_by' => WayToShareStorage::DaysOfStock]);
+        foreach (['SKU-A' => 20, 'SKU-B' => 10] as $sku => $units) {
+            CarrierStockDay::create(['provider' => 'bosta', 'account_key' => $account, 'place_code' => 'N', 'sku' => $sku, 'day' => now()->toDateString(), 'units' => $units]);
+        }
+        $this->get($this->at($this->cairo, 'account'))->assertSee('SKU-A')->assertSee(amountWithCode(amount: '200', currencyCode: 'EGP'))->assertSee(amountWithCode(amount: '100', currencyCode: 'EGP'))
+            ->assertDontSee(translate('it_is_shown_as_one_sum_because'));
+
+        $this->asAnEmployeeWith('3rd_party_setup', LogisticsRight::Accounts->value);
+        $this->get($this->at($this->cairo, 'account'))->assertOk()->assertDontSee(translate('storage_of_the_account'))->assertDontSee('SKU-A');
+    }
+
+    public function test_the_charge_of_a_new_company_is_read_with_the_costs_and_that_of_an_old_one_as_before(): void
+    {
+        (require database_path('migrations/2027_02_22_100000_record_the_account_a_shipment_is_sent_under.php'))->up();
+        FulfillmentSchema::flush();
+        $new = $this->shipmentUnder('bosta', $this->cairo->id, charge: 71.25);
+        $old = $this->shipmentUnder('m5azn', CarrierAccount::FIRST_NUMBER - 1, charge: 33.5);
+        $this->get(route('admin.fulfillment-providers.fulfillments.show', $new->id))->assertOk()->assertSee('71.25');
+
+        $this->asAnEmployeeWith('3rd_party_setup', LogisticsRight::Accounts->value);
+        $this->get(route('admin.fulfillment-providers.fulfillments.show', $new->id))->assertOk()->assertDontSee('71.25')->assertDontSee(translate('provider_charge'));
+        $this->get(route('admin.fulfillment-providers.fulfillments.show', $old->id))->assertOk()->assertSee('33.50');
+    }
+
+    private function theStorageTables(): void
+    {
+        foreach (['2027_09_05', '2027_09_14'] as $day) {
+            foreach (glob(database_path("migrations/{$day}_*.php")) as $migration) {
+                (require $migration)->up();
+            }
+        }
+        app(TablesOfTheShop::class)->forget();
+    }
+
+    private function shipmentUnder(string $provider, int $account, float $charge): ProviderFulfillment
+    {
+        return ProviderFulfillment::query()->forceCreate([
+            'order_id' => 100, 'provider' => $provider, ShipmentAccounts::COLUMN => $account, 'reference' => 'MADE-' . $account, 'idempotency_key' => 'made-' . $account, 'status' => 'pending',
+            'payment_mode' => 'prepaid', 'total_amount' => 100, 'provider_cost' => $charge, 'currency' => 'EGP',
+        ]);
     }
 
     private function contract(string $code): OperationalCostContract

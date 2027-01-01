@@ -9,10 +9,13 @@ use App\Services\Fulfillment\Support\WhatACourierIsPaidIn;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\Fulfillment\OpensCarrierAccounts;
 
 /** The parcels of an order together collect what is left to pay and not a coin more, whichever companies bring them. */
 class TheCashOfAnOrderIsCollectedOnceTest extends OwnGoodsTestCase
 {
+    use OpensCarrierAccounts;
+
     public function test_what_was_paid_is_not_asked_again_in_two_parcels(): void
     {
         $order = $this->orderOf([1 => [2, 1000.0]], overrides: $this->partPaid());
@@ -49,6 +52,8 @@ class TheCashOfAnOrderIsCollectedOnceTest extends OwnGoodsTestCase
     {
         $order = $this->orderOf([1 => [2, 1000.0]], overrides: $this->partPaid());
         $oto = $this->accountThatSends();
+        $this->carrierAccountTables();
+        $this->provesCash('oto', $oto->id);
         config(['fulfillment.cod.allow_mixed' => true]);
         $this->direct($order, $this->runningAccount(), [1 => 1]);
         $this->parcelOf($order, $oto);

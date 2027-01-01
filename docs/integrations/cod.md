@@ -14,7 +14,8 @@ parties each asked for the full amount.**
 
 **The exception (mixed COD between providers).** Allowed only when *all* of these are true:
 `FULFILLMENT_ALLOW_MIXED_COD=true` in the environment, **and** every provider involved has *Cash-on-delivery
-settlement verified* ticked in its settings (a person confirmed with that provider how collected cash is paid out),
+settlement verified* ticked in its settings (a person confirmed with that provider how collected cash is paid out; an account
+set up in the centre of shipping, and OTO, answer by the proved role "cash at the door" instead of the tick),
 **and** no in-house delivery shares the order. The amount is then split pro rata by shipped value in whole halalas,
 and the parts always sum exactly to what is owed (`CodAllocator`).
 
