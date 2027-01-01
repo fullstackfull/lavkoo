@@ -159,7 +159,7 @@ class TheFactsOfARuleAreReadFromTheShopTest extends FulfillmentTestCase
         $count = function (array $given): int {
             $this->rules([$this->gives('All', $given)]);
             $ask = fn () => $this->whoShips(['from' => 'SA', 'to' => ['country' => 'SA'], 'seller' => ['market' => 'SA'], 'lines' => [['product_id' => 7, 'quantity' => 1, 'category_ids' => [4]]]]);
-            $this->assertCount(count($given), $ask()->candidates);
+            $this->assertCount(count($given), array_keys($this->reasonKeys($ask()), 'nothing_says_that_this_company_takes_these_goods', true));
             DB::flushQueryLog();
             $ask();
 
