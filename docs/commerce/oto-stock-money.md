@@ -53,11 +53,15 @@ Five guards are red on this branch because lists that only a person changes do n
 11. What the company still holds is not stated while it has reported nothing collected.
 12. The base has a second page of places, the matching of cities. Ours is `CarrierStockPlacesController`, and a place keeps its code as `place_code`.
 
-## Questions for the owner
+## What the owner decides, later
 
-1. **Whose stock is it in a contracted warehouse** for the books of each company? Nothing is written to a ledger of stock here until that is decided.
-2. **Tax on the wallet's charges.** OTO's list gives one amount and does not say whether tax is in it. It is booked as it stands, and the tax comes with the bill.
-3. Bills for storing, receiving, picking and packing come from no address of OTO. Will somebody enter the statement each month?
+Three lists of answers per account, on the page of places under what the account is used for. Each says "not decided yet" until somebody chooses, can be changed at any time, and holds nothing up.
+
+| Question | Answers | What the answer does |
+|---|---|---|
+| Whose goods are in the contracted warehouse | our company, the seller, the warehouse company | shown at the stock of a contracted place. No ledger of stock is written here |
+| Tax in the wallet's charges | included, not included, no tax | shown with the money, and kept beside each cost booked from then on. The amount stays as charged, and what is booked already is not written again |
+| Who enters the monthly storage and packing bills | the accountant, the warehouse employee, there are none | shown with the money. OTO has no address for them; they are typed in under Operational costs, Invoices. It gives nobody a permission and sends no reminder |
 
 ## Next
 

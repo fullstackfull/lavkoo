@@ -63,11 +63,11 @@ class CarrierDesks
         return $desk->getAttribute($switch) ? $desk : throw new NotDone(translate('this_is_switched_off_for_this_account'));
     }
 
-    /** @param array<string, mixed> $said the switches, whose count is the true one, and the money the account is in */
+    /** @param array<string, mixed> $said the switches, what the owner decided, whose count is the true one, and the money the account is in */
     public function save(string $provider, string $accountKey, array $said, ?int $by): CarrierDesk
     {
         $desk = $this->of($provider, $accountKey);
-        $before = $desk->only([...CarrierDesk::SWITCHES, 'owner', 'money_currency']);
+        $before = $desk->only([...CarrierDesk::SWITCHES, ...array_keys(CarrierDesk::DECISIONS), 'owner', 'money_currency']);
         $desk->fill(array_intersect_key($said, $before) + ['updated_by' => $by])->save();
         $this->audit->record(action: 'carrier_desk.saved', subject: $desk, before: $before, after: $desk->only(array_keys($before)));
 

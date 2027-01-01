@@ -8,13 +8,13 @@ table suffices**, and has a **compatibility, rollback and verification plan**. E
 itself — its class from what it does, its reason from its own docblock, its rollback from its own `down()`, and its verification
 from which test files name what it made. Nothing here is authored beside the code it describes, which is why it cannot drift from it.
 
-Boundary: the file date **`2026-11-07`**. The deployment baseline `698aa1e` contains every migration up to and including 2026-11-06 — the last four being `2026_11_05_100000_create_provider_fulfillment_tables.php`, `2026_11_05_100100_add_fulfillment_provider_to_products_table.php`, `2026_11_06_100000_widen_order_details_delivery_status_for_fulfillment.php`, `2026_11_06_100100_widen_order_details_variation_for_fulfillment.php` — so a migration dated earlier is in the baseline and is not this programme's to classify. There are 559 migrations in the tree; **255** are this programme's and are below.
+Boundary: the file date **`2026-11-07`**. The deployment baseline `698aa1e` contains every migration up to and including 2026-11-06 — the last four being `2026_11_05_100000_create_provider_fulfillment_tables.php`, `2026_11_05_100100_add_fulfillment_provider_to_products_table.php`, `2026_11_06_100000_widen_order_details_delivery_status_for_fulfillment.php`, `2026_11_06_100100_widen_order_details_variation_for_fulfillment.php` — so a migration dated earlier is in the baseline and is not this programme's to classify. There are 560 migrations in the tree; **256** are this programme's and are below.
 
 | Class | Migrations | What it means |
 |---|---:|---|
 | **new table** | 105 | makes one or more tables that did not exist. The "why no existing table suffices" column is its own docblock. |
 | **new table + column** | 13 | makes a table and adds a column to one that already exists. Both halves are stated below. |
-| **column on an existing table** | 113 | a historical relation changes shape: a column is added to, or widened on, a table that already holds rows. |
+| **column on an existing table** | 114 | a historical relation changes shape: a column is added to, or widened on, a table that already holds rows. |
 | **data only** | 12 | writes or removes rows and changes no shape. A registration, or a purge of something that must not survive the deploy. |
 | **index on an existing table** | 12 | adds or drops an index or a unique key on a table that already holds rows. No column is added and no row is written. |
 
@@ -265,6 +265,7 @@ Boundary: the file date **`2026-11-07`**. The deployment baseline `698aa1e` cont
 | `2027_06_01_100200_let_a_customer_name_the_address_offered_first.php` | `shipping_addresses` | `is_default` | 1 column added; 1 with a default; re-run is a no-op | drops the columns it added | 44 test files, e.g. `tests/Feature/SellerV3/AnswerShapesTest.php` |
 | `2027_06_01_100500_keep_the_part_a_product_was_taken_from.php` | `carts`, `order_details` | `came_from` | 1 column added; 2 nullable; re-run is a no-op | drops the columns it added — came_from | 2 test files, e.g. `tests/Feature/Analytics/AProductIsFollowedFromItsPartTest.php` |
 | `2027_09_03_100100_add_the_place_of_a_warehouse.php` | `warehouses` | `country_code`, `region_id`, `city_id` | 3 columns added; 2 nullable; re-run is a no-op | drops the columns it added | 178 test files, e.g. `tests/Feature/Address/TorodPiiTest.php` |
+| `2027_09_05_100200_keep_what_the_owner_decides_for_a_desk.php` | `carrier_desks` | `goods_belong_to`, `tax_in_charges`, `storage_bills_by` | 3 columns added; 1 nullable; re-run is a no-op | drops the columns it added | 2 test files, e.g. `tests/Feature/Fulfillment/Oto/TheDeskOfACarrierHasItsPagesTest.php` |
 
 ## Data only
 

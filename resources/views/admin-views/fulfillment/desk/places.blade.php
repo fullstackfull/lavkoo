@@ -127,6 +127,18 @@
                         <input class="form-control" id="k-desk-currency" name="money_currency" maxlength="3" dir="ltr" value="{{ old('money_currency', $desk->money_currency) }}">
                     </x-k.field>
                 </div>
+                <div class="k-fields">
+                    @foreach (CarrierDesk::DECISIONS as $question => $answers)
+                        <x-k.field :label="translate($question)" for="k-desk-{{ $question }}" :error="$errors->first($question)" :hint="translate($question . '_hint')">
+                            <select class="form-select" id="k-desk-{{ $question }}" name="{{ $question }}">
+                                <option value="">{{ translate('not_decided_yet') }}</option>
+                                @foreach ($answers as $answer)
+                                    <option value="{{ $answer }}" @selected(old($question, $desk->$question) === $answer)>{{ translate($question . '_' . $answer) }}</option>
+                                @endforeach
+                            </select>
+                        </x-k.field>
+                    @endforeach
+                </div>
                 <x-k.step-up id="k-desk-switches" action="credential_change" />
                 <button class="k-btn k-btn--primary" type="submit">{{ translate('save') }}</button>
             </form>

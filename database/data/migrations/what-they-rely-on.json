@@ -3126,5 +3126,18 @@
         "relies_on": {},
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_09_05_100200_keep_what_the_owner_decides_for_a_desk": {
+        "creates": [],
+        "adds": [
+            "goods_belong_to",
+            "tax_in_charges",
+            "storage_bills_by"
+        ],
+        "relies_on": {
+            "carrier_desks": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

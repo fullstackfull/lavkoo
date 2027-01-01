@@ -30,4 +30,16 @@ class CarrierDesk extends Model
     ];
 
     public const SWITCHES = ['matches_goods', 'makes_goods', 'reads_stock', 'writes_stock', 'sends_goods_in', 'packs', 'offers_pickup', 'reads_money', 'books_costs'];
+
+    /** What only the owner decides, with its answers. Null is "not decided yet"; an answer is shown and written beside a cost, and changes no figure. */
+    public const DECISIONS = [
+        'goods_belong_to' => ['shop', 'seller', 'warehouse_company'],
+        'tax_in_charges' => ['included', 'not_included', 'no_tax'],
+        'storage_bills_by' => ['accountant', 'warehouse', 'no_bills'],
+    ];
+
+    public function decided(string $question): string
+    {
+        return translate($this->$question === null ? 'not_decided_yet' : $question . '_' . $this->$question);
+    }
 }
