@@ -7,7 +7,8 @@ use App\Models\PaymentAccountAssignment;
 use Brick\Math\BigDecimal;
 
 /**
- * Which of two assignments that both fit is the closer one (docs/payments/PROGRAM.md, rule 4): fewer channels, then fewer ways, then a narrower band of
+ * Which of two assignments that both fit is the closer one (docs/payments/PROGRAM.md, rule 4): a country of
+ * the order that is named before any, then fewer channels, then fewer ways, then a narrower band of
  * amounts, then the smaller priority. Two that come out alike have no winner, and never the first row of the table.
  */
 final class AssignmentRank
@@ -45,7 +46,8 @@ final class AssignmentRank
             && $one->market === $other->market
             && (int) $one->company_id === (int) $other->company_id
             && $one->currency === $other->currency
-            && array_intersect($one->channels ?? [], $other->channels ?? []) !== []
+            && array_intersect($one->channelsOpen(), $other->channelsOpen()) !== []
+            && self::countriesMeet(one: $one, other: $other)
             && self::amountsMeet(one: $one, other: $other)
             && self::datesMeet(one: $one, other: $other)
             && self::compare(one: $one, other: $other) === 0;
@@ -54,6 +56,7 @@ final class AssignmentRank
     /** @return iterable<string, int> */
     private static function steps(PaymentAccountAssignment $one, PaymentAccountAssignment $other): iterable
     {
+        yield WhyThisAccount::NARROWER_COUNTRY->value => self::countries($one) <=> self::countries($other);
         yield WhyThisAccount::NARROWER_CHANNEL->value => count($one->channels ?? []) <=> count($other->channels ?? []);
         yield WhyThisAccount::NARROWER_METHOD->value => count($one->methods ?? []) <=> count($other->methods ?? []);
         yield WhyThisAccount::NARROWER_AMOUNT->value => self::compareBands(one: $one, other: $other);
@@ -82,8 +85,23 @@ final class AssignmentRank
 
     private static function datesMeet(PaymentAccountAssignment $one, PaymentAccountAssignment $other): bool
     {
-        return ($one->ends_at === null || $other->starts_at === null || $one->ends_at > $other->starts_at)
-            && ($other->ends_at === null || $one->starts_at === null || $other->ends_at > $one->starts_at);
+        [$from, $to] = $one->daysOpen();
+        [$otherFrom, $otherTo] = $other->daysOpen();
+
+        return ($to === null || $otherFrom === null || $to > $otherFrom) && ($otherTo === null || $from === null || $otherTo > $from);
+    }
+
+    private static function countriesMeet(PaymentAccountAssignment $one, PaymentAccountAssignment $other): bool
+    {
+        [$countries, $others] = [$one->orderCountriesOpen(), $other->orderCountriesOpen()];
+
+        return $countries === null || $others === null || array_intersect($countries, $others) !== [];
+    }
+
+    /** How many countries it names, and one that names none is wider than any that does. */
+    private static function countries(PaymentAccountAssignment $assignment): int
+    {
+        return count($assignment->order_countries ?? []) ?: PHP_INT_MAX;
     }
 
     /** @return array{BigDecimal, ?BigDecimal} */
