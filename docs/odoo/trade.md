@@ -130,8 +130,7 @@ Fields narrower than their domain are named in the policy as in the matrix (`pro
 
 ## Asked of the engine
 
-- `PreviewRun::run()`: pass over a hearer whose model the server does not have: `if ($hearer->domain() !== $domain || !$this->reader->has($scope, $hearer->model()))`. Tried in a copy: the preview of the whole catalogue then passes on 17.0, 18.0 and 19.0. Without it, it ends at `product.packaging` or `product.uom`.
-- `OdooEngineTestCase::setUp()` and the hearer of `TheCentreTest`: take away the hearers of the parts first, `(function (): void { unset($this->tags[HearingRun::HEARERS]); })->call($this->app);`. Tried in a copy: the nine tests of the engine that are red beside this part are green.
+- `PreviewRun::run()`: pass over a hearer whose model the server does not have: `if ($hearer->domain() !== $domain || !$this->reader->has($scope, $hearer->model()))`. Tried in a copy: the preview of the whole catalogue then passes on 17.0, 18.0 and 19.0. Without it, it ends at `product.packaging` or `product.uom`, and a catalogue that was not previewed cannot be let in, so the catalogue opens on no release until then.
 - `ProposesTies` ties one record to one record, and an article is tied with its variants in one step. So goods are tied on the page of this part, and nothing is offered to the page of the engine yet; categories and suppliers could be.
 
 ## Asked of the laboratory
