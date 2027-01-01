@@ -340,11 +340,6 @@ final class StaffIntegrationRoutes
             'askAgain' => ['odoo_document.route:document'],
             'copy' => ['odoo_document.route:document'],
         ],
-        DocumentChoiceController::class => [
-            'index' => ['list', 'odoo_scope.input:scope?'],
-            'save' => ['odoo_scope.input:scope'],
-            'names' => ['odoo_scope.route:scope'],
-        ],
         // A tax file belongs to a company and a rule to the company of its row; a proposal of the register belongs to none and is taken over for a company that is named.
         // Who sells and who pays is answered for a country. Bringing the register in writes the proposals of every country, and a seller is of no one country.
         OdooTaxFileController::class => [
@@ -384,6 +379,11 @@ final class StaffIntegrationRoutes
             'revise' => ['odoo_tax_rule.route:rule'],
             'tie' => ['odoo_tax_rule.route:rule'],
             'noLine' => ['odoo_tax_rule.route:rule'],
+        ],
+        DocumentChoiceController::class => [
+            'index' => ['list', 'odoo_scope.input:scope?'],
+            'save' => ['odoo_scope.input:scope'],
+            'names' => ['odoo_scope.route:scope'],
         ],
         // The centre of the shops and Odoo decides for the whole installation: a connection carries every market, a stop holds all of them, and a row of the trail names
         // none, so whoever is restricted to some countries does not reach it.
