@@ -5,6 +5,9 @@ namespace App\Services\Shipping;
 use App\Enums\Geography\PlaceService;
 use App\Models\ShippingAddress;
 use App\Services\Fulfillment\ProviderCityMappingService;
+use App\Services\Fulfillment\Decision\Accounts\DecisionRecords;
+use App\Services\Fulfillment\Decision\Accounts\RoadsOfAccounts;
+use App\Services\Fulfillment\Decision\Data\GoodsOfAnAccount;
 use App\Services\Fulfillment\Decision\KeptDecisions;
 use App\Services\Fulfillment\Decision\Parcels\WhoShipsABasket;
 use App\Services\Fulfillment\Decision\Rules\OwnersRules;
@@ -50,6 +53,7 @@ final class ShippingEligibility
         private readonly DeliveryCoverage $coverage,
         private readonly WhoShipsABasket $whoShips,
         private readonly KeptDecisions $keptDecisions,
+        private readonly RoadsOfAccounts $roads,
     )
     {
     }
@@ -100,7 +104,8 @@ final class ShippingEligibility
             $given = [...$given, ...($answer->isChosen() ? $parcel->productIds() : [])];
         }
         $lines = self::withWhoIsGiven(lines: $this->linesOf($cartGroupIds), productIds: $given);
-        $uncovered = $this->notCovered(lines: $lines, destination: $destination, place: $place);
+        $this->nameWhoSupplies($lines);
+        $uncovered = $this->roadIsClosed(lines: $lines, destination: $destination) ?? $this->notCovered(lines: $lines, destination: $destination, place: $place);
 
         if (!self::isOn() || $uncovered !== null) {
             return $uncovered ?? EligibilityDecision::local();
@@ -190,7 +195,7 @@ final class ShippingEligibility
                 $reasons[] = ShippingRefusal::NO_CARRIER_CHOSEN;
             }
 
-            if ($line->provider !== null && !$line->isGiven && !ProviderRouteSupport::serves((string) $line->provider, $source, $to)) {
+            if ($line->provider !== null && !$line->isGiven && !$this->carrierGoesThere(line: $line, source: $source, destination: $to)) {
                 $reasons[] = ShippingRefusal::NO_CARRIER_SERVES_THIS_ROUTE;
             }
 
@@ -209,6 +214,47 @@ final class ShippingEligibility
         $kind = $crossesABorder ? EligibilityDecision::CROSS_BORDER : EligibilityDecision::LOCAL;
 
         return $reasons === [] ? new EligibilityDecision(kind: $kind, allowed: true) : EligibilityDecision::refused(kind: $kind, reasons: $reasons);
+    }
+
+    /** @param list<object> $lines */
+    private function nameWhoSupplies(array $lines): void
+    {
+        $asked = array_filter($lines, static fn (object $line): bool => $line->provider !== null && !$line->isGiven);
+        $home = $asked === [] ? '' : StorefrontResolver::fromConfig()->defaultCountry();
+        $known = $this->roads->whoSupplies(array_map(static fn (object $line): array => [
+            'provider' => (string) $line->provider, 'product' => (int) $line->product_id, 'variant' => (string) ($line->variant ?? ''), 'market' => self::country($line->source) ?? $home,
+        ], $asked));
+        foreach ($lines as $key => $line) {
+            $line->supplied = $known[$key] ?? null;
+        }
+    }
+
+    /**
+     * A road somebody wrote down as closed, or that nobody opened for a further account, whether or not it leaves the country of the shop: the goods of such
+     * an account may lie in another one. What nobody wrote about is judged where it always was.
+     *
+     * @param list<object> $lines
+     */
+    private function roadIsClosed(array $lines, ?string $destination): ?EligibilityDecision
+    {
+        $to = self::country($destination);
+        foreach ($to === null ? [] : $lines as $line) {
+            if ($line->supplied instanceof GoodsOfAnAccount && $this->roads->goesTo($line->supplied, $to) === false) {
+                return EligibilityDecision::refused(
+                    kind: self::isOn() && $line->supplied->from !== $to ? EligibilityDecision::CROSS_BORDER : EligibilityDecision::LOCAL,
+                    reasons: [ShippingRefusal::NO_CARRIER_SERVES_THIS_ROUTE],
+                );
+            }
+        }
+
+        return null;
+    }
+
+    private function carrierGoesThere(object $line, string $source, string $destination): bool
+    {
+        $written = $line->supplied === null ? null : $this->roads->goesTo($line->supplied, $destination);
+
+        return $written ?? ProviderRouteSupport::serves((string) $line->provider, $source, $destination);
     }
 
     /**
@@ -294,7 +340,9 @@ final class ShippingEligibility
 
         $lines = self::withWhoIsGiven(lines: $this->orderLinesOf($orderId), productIds: OwnersRules::areOn() ? $this->keptDecisions->productsGiven((int) $orderId) : []);
         $destination = self::destinationOfOrder($orderId);
-        $uncovered = $this->notCovered(lines: $lines, destination: $destination, place: PlaceAsked::of(self::addressOfOrder($orderId)), beforeSending: true);
+        $this->nameWhoSupplies($lines);
+        $uncovered = $this->roadIsClosed(lines: $lines, destination: $destination)
+            ?? $this->notCovered(lines: $lines, destination: $destination, place: PlaceAsked::of(self::addressOfOrder($orderId)), beforeSending: true);
 
         return match (true) {
             $uncovered !== null => $uncovered,
@@ -322,7 +370,7 @@ final class ShippingEligibility
         $columns[] = $hasMarket ? 'products.' . StorefrontCatalog::COLUMN . ' as source' : DB::raw('NULL as source');
         $columns[] = $hasProvider ? 'products.fulfillment_provider as provider' : DB::raw('NULL as provider');
         $columns[] = Schema::hasColumn('products', 'product_type') ? 'products.product_type as product_type' : DB::raw('NULL as product_type');
-        $columns = [...$columns, ...self::weightColumns(quantity: 'order_details.qty')];
+        $columns = [...$columns, ...self::weightColumns(quantity: 'order_details.qty'), ...(DecisionRecords::began() ? ['order_details.variant as variant'] : [])];
 
         return DB::table('order_details')
             ->join('products', 'products.id', '=', 'order_details.product_id')
@@ -404,7 +452,7 @@ final class ShippingEligibility
         $columns[] = $hasMarket ? 'products.' . StorefrontCatalog::COLUMN . ' as source' : DB::raw('NULL as source');
         $columns[] = $hasProvider ? 'products.fulfillment_provider as provider' : DB::raw('NULL as provider');
         $columns[] = Schema::hasColumn('products', 'product_type') ? 'products.product_type as product_type' : DB::raw('NULL as product_type');
-        $columns = [...$columns, ...self::weightColumns(quantity: 'carts.quantity')];
+        $columns = [...$columns, ...self::weightColumns(quantity: 'carts.quantity'), ...(DecisionRecords::began() ? ['carts.variant as variant'] : [])];
 
         return StorefrontCatalog::restrictJoinedProducts(query: $query)->get($columns)->all();
     }
