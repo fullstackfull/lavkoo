@@ -14,6 +14,7 @@ use App\Services\Payments\Bnpl\Connectors\TabbyConnector;
 use App\Services\Payments\Bnpl\Connectors\TamaraConnector;
 use App\Services\Payments\Bnpl\Connectors\TalyConnector;
 use App\Services\Payments\Bnpl\Plans\DeemaPlans;
+use App\Services\Payments\Bnpl\Plans\PaymobBankWidget;
 use App\Services\Payments\Bnpl\Plans\TabbyPlans;
 use App\Services\Payments\Bnpl\Plans\TalyPlans;
 use App\Services\Payments\Bnpl\Plans\TamaraPlans;
@@ -34,6 +35,7 @@ class PayLaterServiceProvider extends ServiceProvider
         $this->app->tag(AbilitiesOfPayingLater::class, 'payments.abilities');
         $this->app->scoped(ChosenByTheEngine::class);
         $this->app->tag(self::PLANS, 'payments.plans');
+        $this->app->tag(PaymobBankWidget::class, 'payments.way_plans');
     }
 
     /** The two ledgers hear each other once what was written is there for good. Whatever goes wrong is reported, and heard again with the next news. */
