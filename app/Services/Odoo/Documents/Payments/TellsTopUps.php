@@ -8,6 +8,7 @@ use App\Services\Odoo\Contracts\TellsOdoo;
 use App\Services\Odoo\Data\LocalRef;
 use App\Services\Odoo\Data\OdooScope;
 use App\Services\Odoo\Data\ShopEvent;
+use App\Services\Odoo\Documents\Choices\OpenChoices;
 use App\Services\Odoo\Documents\Data\Movement;
 use App\Services\Odoo\Documents\DayOfAMarket;
 use App\Services\Odoo\Documents\DocumentWaits;
@@ -38,6 +39,7 @@ class TellsTopUps implements TellsOdoo
         private readonly PaymentSteps $steps,
         private readonly DocumentWrites $writes,
         private readonly DocumentBook $book,
+        private readonly OpenChoices $openChoices,
     ) {
     }
 
@@ -52,6 +54,11 @@ class TellsTopUps implements TellsOdoo
     }
 
     public function steps(OdooScope $scope, ShopEvent $event): iterable
+    {
+        return $this->openChoices->holding(scope: $scope, domain: $this->domain(), event: $event, steps: $this->documentsOf(scope: $scope, event: $event));
+    }
+
+    private function documentsOf(OdooScope $scope, ShopEvent $event): iterable
     {
         $topUp = $event->of->type === self::TYPE && $this->writes->isOpen(name: DocumentWrites::CREATE_TOP_UP, scope: $scope) ? $this->read(id: (int) $event->of->id) : null;
         if ($topUp === null) {

@@ -157,7 +157,8 @@ class JourneyOfAnOrderTest extends TestCase
         $this->taxesAreOn(self::COMPANY, TaxSwitches::DECIDE);
         $this->registeredFor(['country' => 'SA', 'currency' => 'SAR']);
         $rule = $this->taxRule(['country' => 'SA', 'rounding' => $release === '19.0' ? 'document' : 'line']);
-        app(TaxPolicies::class)->save(legalEntityId: self::COMPANY, answers: ['day' => TaxPolicies::PLACED, 'side' => TaxPolicies::SHOP]);
+        app(TaxPolicies::class)->save(legalEntityId: self::COMPANY, answers: ['day' => TaxPolicies::PLACED]);
+        $this->ownerSaysOurCompanySellsAndPays('SA');
         $taxThere = $this->here['taxes']['north.sale.excluded'];
         $this->assertSame([], app(OdooTaxBook::class)->tie(scope: $this->scope, rule: $rule, taxId: $taxThere, positionId: null, by: 1)->differences);
         app(LinkBook::class)->tie($this->scope, new LocalRef(type: 'tax', id: '1'), new RemoteRef(model: 'account.tax', id: $taxThere));
@@ -263,7 +264,7 @@ class JourneyOfAnOrderTest extends TestCase
         // Both sides say the same of the sale, its pieces, the invoice and the note. The money is told by nobody, for payments are not switched on, and stands as what Odoo lacks.
         $sides = ['shop' => [], 'odoo' => []];
         foreach ($this->app->tagged('odoo.matching') as $part) {
-            if ($part->kind() === 'orders') {
+            if (in_array($part->kind(), ['sales', 'order_documents'], true)) {
                 foreach ($part->rowsOf($this->scope, new LocalRef(type: 'order', id: '100')) as $row) {
                     /** @var MatchingRow $row */
                     $pieces = array_map(static fn (string $figure): string => Money::of($figure)->toStorage(), array_intersect_key($row->figures, ['delivered' => 1, 'returned' => 1]));

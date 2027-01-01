@@ -5,6 +5,7 @@ namespace App\Services\Odoo\Documents\Choices;
 use App\Enums\Odoo\OdooDomain;
 use App\Models\Odoo\OdooPolicy;
 use App\Services\AuditLogger;
+use App\Services\Odoo\Contracts\AsksAgain;
 use App\Services\Odoo\Data\OdooScope;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -15,7 +16,7 @@ class ChoicesOfAScope
 {
     private const DOMAINS = [OdooDomain::Invoicing, OdooDomain::Payments, OdooDomain::Commissions];
 
-    public function __construct(private readonly AuditLogger $audit)
+    public function __construct(private readonly AuditLogger $audit, private readonly AsksAgain $asks)
     {
     }
 
@@ -57,6 +58,9 @@ class ChoicesOfAScope
                     chosen: collect($chosen)->filter(static fn (mixed $choice, string $name): bool => str_starts_with($name, "{$domain}."))
                         ->mapWithKeys(static fn (mixed $choice, string $name): array => [substr($name, strlen($domain) + 1) => $choice])->all(),
                 );
+            }
+            foreach (OpenChoices::SETTLED_ON_THE_PAGE as $reason) {
+                $this->asks->choiceWasMade(choice: OpenChoices::nameOf(reason: $reason), scope: $scope);
             }
 
             return true;
