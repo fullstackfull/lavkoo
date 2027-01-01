@@ -52,7 +52,7 @@
                 .then(response => response.json())
                 .then(orderData => {
                     var rzp1 = new Razorpay({
-                        "key": "{{ $apiKey }}",
+                        "key": "{{ $apiKey ?? '' }}",
                         "amount": orderData.amount,
                         "currency": orderData.currency,
                         "name": "{{ $business_name }}",

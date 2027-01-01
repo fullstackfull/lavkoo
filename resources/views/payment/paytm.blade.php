@@ -6,7 +6,7 @@
         <p class="lk-later"><button type="submit" form="form" class="lk-button lk-button--quiet">{{ translate('go_on_if_nothing_happens') }}</button></p>
     </div>
 
-    <form method="post" action="{{ $address }}" id="form">
+    <form method="post" action="{{ $address ?? '' }}" id="form">
         <table class="border border-1">
             <tbody>
             @foreach($paramList as $name => $value)
