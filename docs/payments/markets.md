@@ -1,5 +1,7 @@
 # Egypt and Syria as markets of this shop
 
+Iraq is laid by the same draft file: [iraq-market.md](iraq-market.md).
+
 State: the drafts, their page, the list of who decides what, the amounts of a market, the rule of the customer's e-mail and the unit of a currency that has two are built. **No market is opened, and nothing here opens one.** Nothing of this was tried with a provider: there is no test account yet.
 
 Next: the owner's answers to the questions at the end. First step after that: number 1 below, on the test server.
@@ -8,8 +10,8 @@ Next: the owner's answers to the questions at the end. First step after that: nu
 
 | File | What it is |
 |---|---|
-| `database/data/only-in-this-shop/markets.json` | The two drafts: names, path, currency, clock, languages, phone and postal code |
-| `database/data/only-in-this-shop/places/*.json` | 27 governorates and 314 cities of Egypt, 14 governorates and 272 subdistricts of Syria |
+| `database/data/only-in-this-shop/markets.json` | The drafts (Egypt, Syria and Iraq): names, path, currency, clock, languages, phone and postal code |
+| `database/data/only-in-this-shop/places/*.json` | 27 governorates and 314 cities of Egypt, 14 governorates and 272 subdistricts of Syria, 18 governorates and 315 cities of Iraq |
 | `database/data/only-in-this-shop/README.md` | Why the folder is not carried |
 
 Whoever carries the core to the other six shops leaves the folder `database/data/only-in-this-shop/` out. `scripts/ci/drift-from-the-core.php` does not call it missing in a shop, and does call it drift where a shop has it. A shop without the folder has no page of drafts (404), no link to it, and no market, company, warehouse or place from it: `DraftsOfMarketsInThePanelTest` and `MarketDraftsAreLaidSafelyTest` prove it.
