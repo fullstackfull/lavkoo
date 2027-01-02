@@ -21,14 +21,14 @@ trait SeveralHandsAtOnce
     private function atOnce(callable $work): int
     {
         DB::disconnect();
-        $start = microtime(true) + 0.5;
+        $start = microtime(true) + 1.5;
         $hands = array_map(static function () use ($work, $start): int {
             $hand = pcntl_fork();
             if ($hand !== 0) {
                 return $hand;
             }
             DB::reconnect();
-            time_sleep_until($start);
+            usleep((int) max(0, ($start - microtime(true)) * 1_000_000));
             try {
                 $done = $work();
             } catch (Throwable) {

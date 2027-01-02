@@ -96,7 +96,7 @@ class ExpensesTwoAtOnceTest extends ExpensesTestCase
     {
         $folder = sys_get_temp_dir() . '/hands-' . getmypid() . '-' . uniqid();
         mkdir($folder);
-        $start = microtime(true) + 0.3;
+        $start = microtime(true) + 1.5;
         DB::disconnect();
         $children = [];
         foreach (range(0, $hands - 1) as $hand) {
@@ -104,7 +104,7 @@ class ExpensesTwoAtOnceTest extends ExpensesTestCase
             if ($child === 0) {
                 try {
                     DB::reconnect();
-                    time_sleep_until($start);
+                    usleep((int) max(0, ($start - microtime(true)) * 1_000_000));
                     $answer = $work($hand);
                 } catch (ExpenseRefusedException $refused) {
                     $answer = $refused->reason;

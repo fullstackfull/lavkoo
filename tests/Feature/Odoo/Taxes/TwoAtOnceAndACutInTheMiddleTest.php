@@ -90,7 +90,7 @@ class TwoAtOnceAndACutInTheMiddleTest extends TestCase
             $this->markTestSkipped('Two at once needs a database server and processes: this one runs in the MySQL jobs.');
         }
         DB::disconnect();
-        $begin = microtime(true) + 0.3;
+        $begin = microtime(true) + 1.5;
         $hands = [];
         foreach (range(1, self::AT_ONCE) as $place) {
             $hand = pcntl_fork();
