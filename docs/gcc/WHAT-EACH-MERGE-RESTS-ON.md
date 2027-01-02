@@ -21,7 +21,7 @@ All times are UTC. "First written" is the commit that first put the words down. 
 | | Written before | Words only, or in the same commit | COUNTER-EXAMPLE |
 |---|---|---|---|
 | Approval documents (4) | 4 | 0 | 0 |
-| Dated approvals inside other documents (24) | 13 | 7 | 4 |
+| Dated approvals inside other documents (25) | 14 | 7 | 4 |
 | Merges into `main` of `lavkoo` (176) | 5 | 129 | 42 |
 | Merges into `main` of `lavkooapp` (15) | 5 | 3 | 7 |
 | Merges into `main` of `lavkooappseller` (15) | 8 | 2 | 5 |
@@ -66,6 +66,7 @@ a day's work. A reader chose the commits each approval allowed. The order betwee
 | [`DECISIONS.md`](DECISIONS.md), "2026-12-26 — The owner's three answers on the "invite a friend" discount" | `3f7d6ce9`, 2026-12-26 15:58 | **COUNTER-EXAMPLE.** Written down 14 min after `0d50dba1` (the referral discount as a coupon the platform pays), 14 min after `ef2e6835` (an edited order keeps its referral discount). The answer came in the conversation, before the work; the record was written with the code or after it, on the same day. |
 | [`DECISIONS.md`](DECISIONS.md), "2026-12-26 — The owner's answer on the customer's delivery code" | `76ca1f22`, 2026-12-26 17:33 | No order to read in `76ca1f22` (a rider finishes an order with the customer's code), the commit that wrote it down. The answer came in the conversation, before the work; the record was written with the code or after it, on the same day. |
 | [`DECISIONS.md`](DECISIONS.md), "2026-12-26 — "Fix all of them": what the owner's answer changes" | `9d7a4aa2`, 2026-12-26 19:10 | **COUNTER-EXAMPLE.** Written down 30 min after `8abae13c` (the twelve faults still open). The answer came in the conversation, before the work; the record was written with the code or after it, on the same day. |
+| [`DECISIONS.md`](DECISIONS.md), "2027-01-02 — The owner agrees to the lines of the lists, the new checks and the merge" | `5ddfc5b5`, 2027-01-02 02:26 | Written 1 s before `d9a27abe` (the lines of the lists and the two groups of checks). The merge it allows comes after it. |
 
 ### Listed, because the history cannot place them
 
