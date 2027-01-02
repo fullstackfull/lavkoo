@@ -173,7 +173,8 @@ class WhatFollowsAShipmentOfAramexTest extends AramexTestCase
     {
         $account = $this->accountThatSends();
         $order = $this->orderOf([1 => [1, 400.0]]);
-        DB::table('order_details')->where('order_id', $order->id)->update(['product_details->category_ids' => [['id' => 7]]]);
+        $details = json_decode(DB::table('order_details')->where('order_id', $order->id)->value('product_details'), associative: true);
+        DB::table('order_details')->where('order_id', $order->id)->update(['product_details' => json_encode(['category_ids' => [['id' => 7]]] + $details)]);
         OtoGoodsKind::create(['category_id' => 7, 'kind' => 'perfume']);
         $parcel = $this->parcelOf($order);
 
