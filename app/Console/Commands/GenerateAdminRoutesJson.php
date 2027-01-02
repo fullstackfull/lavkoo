@@ -78,11 +78,15 @@ class GenerateAdminRoutesJson extends Command
     private function sayWhereTheIndexDiffers(array $items): int
     {
         $pages = collect($items)->filter(fn (array $item): bool => !empty($item['page_title']))->pluck('uri');
-        $indexed = collect(json_decode(File::get(public_path('json/admin/admin_formatted_routes.json')), true))->pluck('uri');
+        $index = collect(json_decode(File::get(public_path('json/admin/admin_formatted_routes.json')), true));
+        $withWords = array_column(json_decode(File::get(public_path('json/admin/lang/en.json')), true), 'key');
+        $wordless = $index->whereNotIn('key', $withWords)->pluck('uri');
+        $indexed = $index->pluck('uri');
         $pages->diff($indexed)->each(fn (string $uri) => $this->error("The search does not know {$uri}"));
         $indexed->diff($pages)->each(fn (string $uri) => $this->error("The search leads to {$uri}, which is no page"));
+        $wordless->each(fn (string $uri) => $this->error("The search finds {$uri} by no word"));
 
-        return $pages->diff($indexed)->isEmpty() && $indexed->diff($pages)->isEmpty() ? self::SUCCESS : self::FAILURE;
+        return $pages->diff($indexed)->isEmpty() && $indexed->diff($pages)->isEmpty() && $wordless->isEmpty() ? self::SUCCESS : self::FAILURE;
     }
 
     /** The routes of an add-on that is not in this checkout are not registered; what the index says of its pages stays, and the search hides them until it is published. */
