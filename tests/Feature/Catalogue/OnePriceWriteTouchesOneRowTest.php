@@ -212,14 +212,18 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
          * order reach the shelf through InventoryService, and the edit of seller API v3 through ShelfCountedByHand::saveTheForm, by its id.
          * The edit of seller API v2 goes the same way and saves with `$product->forceFill(...)->save()`, so that form counts as a save too.
          *
-         * The thirty that name their row: OrderManager (three), M5aznProductImporter (two), InventorySyncService,
+         * Three came with what is heard from Odoo: two in TakesPrices, the price of the product and the prices of its kinds, and one in
+         * HearsVariants, which puts the code of a kind into `variation` and moves no figure. Each is of the one product its caller locked by its id.
+         *
+         * The thirty-three that name their row: OrderManager (three), M5aznProductImporter (two), StoreFigureWriter,
          * ProductProviderAssignmentService, BulkPriceOperation, ReturnLogisticsService, InventoryService (three), OrderEditManager (two),
-         * PlatformProductFigures (two), ShelfCountedByHand, WorkOnASheet (two), WorkOnPrices and seller API v2's product controller (ten).
+         * PlatformProductFigures (two), ShelfCountedByHand, WorkOnASheet (two), WorkOnPrices, seller API v2's product controller (ten),
+         * TakesPrices (two) and HearsVariants.
          * The two that do not are one statement in UpdateClass, written twice.
          *
          * The figure is asserted so a write that appears without being read here cannot pass unnoticed.
          */
-        $this->assertCount(32, $writes, 'the number of price and stock writes moved; each new one wants reading');
+        $this->assertCount(35, $writes, 'the number of price and stock writes moved; each new one wants reading');
 
         $unscoped = array_values(array_filter($writes, static fn (array $w): bool => !$w['scoped']));
 
@@ -272,6 +276,7 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
             'app/Http/Controllers/Admin/Product/ProductController.php' => 1,
             'app/Http/Controllers/RestAPI/v3/seller/ProductController.php' => 1,
             'app/Http/Controllers/Vendor/Product/ProductController.php' => 1,
+            'app/Services/Odoo/Trade/Prices/TakesPrices.php' => 1,
         ], $repricing, 'the writers of a digital file\'s price moved; each new one wants reading');
 
         foreach ($writes as $write) {

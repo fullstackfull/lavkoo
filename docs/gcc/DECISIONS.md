@@ -4209,3 +4209,15 @@ switched off (`GCC_MARKET_WALLETS_SHADOW`), so the test world shows four lines o
 **What does not change.** No gateway, carrier, market, price or connection with Odoo is switched on. Nothing is deployed, and no migration is run on a server: the owner does both, shop by shop, after a backup.
 
 **What was not asked.** Whether FastPay and First Iraqi Bank stand in the list of ways to pay that is shown to a shop (part C, 2).
+
+## 2027-01-02 — The owner agrees to the lines of four more lists
+
+**What was asked, and answered.** The new work was missing from four lists that stand in tests and were not in `GUARD-LINES-ALL.md`: who adds a product, who changes a price or a quantity, who changes the price of a digital file, and the addresses of payment. The owner was asked whether its lines may be written there: «موافق اكتب الأسطر».
+
+**What is decided.**
+
+- `BringsInProducts` is named as the one that brings in a product of Odoo. The product arrives switched off, and only where the owner chose that products come from Odoo.
+- Two writes of `TakesPrices` and one of `HearsVariants` are counted among the writes of prices and stock, 35 in all, and `TakesPrices` among the writers of a digital file's price. Each changes the one product that was locked by its number.
+- The page of Ziina and the three of the code of MTN Cash are named as pages of a payment the engine opened. For any other payment they do not exist.
+
+**What does not change.** No rule of these lists is looser, and nothing is switched on.
