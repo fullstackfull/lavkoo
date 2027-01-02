@@ -37,12 +37,16 @@ final class SchemaBuilderThatKeepsNoPicture extends MySqlBuilder
     /** No row of a table, and null where there is no such table. */
     private function nothingOf(string $table): ?PDOStatement
     {
-        $pdo = $this->connection->getPdo();
+        $question = 'select * from ' . $this->grammar->wrapTable($table) . ' limit 0 /* instead of information_schema */';
+        $begun = microtime(true);
         try {
-            $nothing = $pdo->prepare('select * from ' . $this->grammar->wrapTable($table) . ' limit 0');
+            $nothing = $this->connection->getPdo()->prepare($question);
             $nothing->execute();
         } catch (PDOException $failure) {
             return ($failure->errorInfo[0] ?? null) === self::NO_SUCH_TABLE ? null : throw $failure;
+        } finally {
+            // Whoever counts or times what the database is asked hears of this one too, and the note in it says what kind of question it is.
+            $this->connection->logQuery(query: $question, bindings: [], time: round((microtime(true) - $begun) * 1000, 2));
         }
 
         return $nothing;
