@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Migrations;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\EmptiesTheWholeDatabase;
 use Tests\TestCase;
@@ -220,6 +221,15 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
     private function shape(): array
     {
         $shape = [];
+
+        // A server engine is asked once for every table: asked table by table, the walk outlasts the time a run is given.
+        if (DB::getDriverName() !== 'sqlite') {
+            foreach (DB::select('SELECT table_name AS t, column_name AS c, column_type AS type FROM information_schema.columns WHERE table_schema = DATABASE() ORDER BY table_name, ordinal_position') as $column) {
+                $shape[$column->t][$column->c] = (string) $column->type;
+            }
+
+            return $shape;
+        }
 
         foreach ($this->tablesOfThisDatabase() as $table) {
             $shape[$table] = collect(Schema::getColumns($table))
