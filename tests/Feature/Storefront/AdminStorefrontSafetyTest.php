@@ -219,6 +219,18 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
     }
 
     /**
+     * A shop that prepares a market, whichever shop the test runs in: one that prepares none has no such step.
+     *
+     * @return array<string, string> the step names no market
+     */
+    private function whereAMarketIsPrepared(): array
+    {
+        $this->thisShopPrepares([$this->jordan()]);
+
+        return [];
+    }
+
+    /**
      * The steps of the register, on Egypt, which was added to it and has nothing yet.
      *
      * @return array{int, string, array<string, mixed>}
@@ -243,7 +255,7 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
             'tax' => [$writer, route($route, 'EG'), ['type' => StorefrontTaxWriter::ORDER_WISE, 'rates' => [['name' => 'VAT of the test world', 'rate' => '14']]]],
             'tax.approve' => [$approver, route($route, 'EG'), ['decision' => StorefrontTaxApproval::DECISION_NO_TAX, ...array_diff_key($confirmation, ['confirmed_on' => true])]],
             'legal-review' => [$approver, route($route, $this->anEgyptWithItsTexts()), $confirmation],
-            'drafts.lay' => [$lifecycle, route($route), []],
+            'drafts.lay' => [$lifecycle, route($route, $this->whereAMarketIsPrepared()), []],
             'amounts' => [$lifecycle, route($route, 'EG'), [StorefrontCurrency::STOREFRONT_AMOUNTS[0] => '50']],
             'customer-email' => [$lifecycle, route($route, 'EG'), ['customer_email' => CustomerEmail::cases()[0]->value]],
             'units' => [$lifecycle, route($route, $this->anEgyptWithTwoUnits()), ['unit_of_the_prices' => UnitOfTheCurrency::cases()[0]->value]],
