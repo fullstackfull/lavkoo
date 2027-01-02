@@ -4195,3 +4195,17 @@ code itself or sends it to be compared, and whether it needs the field to open a
 switched off (`GCC_MARKET_WALLETS_SHADOW`), so the test world shows four lines of difference after purchases in Saudi Arabia (DEF-M-10); the ledger itself is right. Bengali, Spanish and Hindi words of the staff screens are still missing (DEF-CRAWL-31).
 
 **Proof.** The rows of these defects in `docs/final-validation/defects.jsonl`.
+
+## 2027-01-02 — The owner agrees to the lines of the lists, the new checks and the merge
+
+**What was asked, and answered.** The question named three things: to write the lines of `GUARD-LINES-ALL.md` into the lists, to add the tests of the new work to the checks of GitHub, and to merge the 21 pull requests of `claude/all-together` into `main` of the websites and the apps after the checks, without deploying and without switching anything on. The owner: «موافق على الكل».
+
+**What is decided.**
+
+- The lists hold the lines of parts A and B of [`GUARD-LINES-ALL.md`](GUARD-LINES-ALL.md), and the two apps the lines of their own lists.
+- `tests/Feature/{DirectSupply,Geography,Odoo,PaymentEngine,Wholesale}` and `tests/Unit/Odoo` run on both real engines and in the strict run.
+- The websites are merged first, and then the apps.
+
+**What does not change.** No gateway, carrier, market, price or connection with Odoo is switched on. Nothing is deployed, and no migration is run on a server: the owner does both, shop by shop, after a backup.
+
+**What was not asked.** Whether FastPay and First Iraqi Bank stand in the list of ways to pay that is shown to a shop (part C, 2).
