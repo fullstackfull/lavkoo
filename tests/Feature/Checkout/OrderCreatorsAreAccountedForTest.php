@@ -255,7 +255,7 @@ class OrderCreatorsAreAccountedForTest extends TestCase
             $code = $this->withoutComments((string) file_get_contents(base_path($file)));
 
             $this->assertMatchesRegularExpression(
-                '#(OrderStorefrontSnapshot::class\)|\$storefrontSnapshot)\s*(\)?)\s*(->|\n\s*->)?\s*record\(#',
+                '#(OrderStorefrontSnapshot::class\)|\$(?:this->)?storefrontSnapshot)\s*(\)?)\s*(->|\n\s*->)?\s*record\(#',
                 $code,
                 $file . ' says it records the market of the orders it writes, and does not call ' . OrderCreatorRegister::RECORDER . '.',
             );
@@ -297,6 +297,7 @@ class OrderCreatorsAreAccountedForTest extends TestCase
     {
         $this->assertSame([
             'app/Http/Controllers/RestAPI/v3/seller/POSController.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
+            'app/Services/Odoo/StockAndOrders/Orders/MakesOrdersOfOdoo.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
             'app/Services/Pos/TillSaleWriter.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
             'app/Services/Refund/ExchangeOfAReturn.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
             'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php' => OrderCreatorRegister::RECORDS_THE_MARKET_OF_ITS_ACCOUNT,

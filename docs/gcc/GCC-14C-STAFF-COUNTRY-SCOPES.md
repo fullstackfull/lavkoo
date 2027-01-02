@@ -844,7 +844,7 @@ settlements, the brand registry and the commission rules -- the ledger PAYOUTS, 
 G-14's second criterion, and the gateway ROUTING RULES, the first screen of the slice judged by a market the row carries itself
 (`payment_routing_rules.storefront`, D2-06) rather than through a product. `ScopeMarketplaceToStaffCountries` is registered by their
 constructors, after the sign-in check and the module permission, and `App\Services\Staff\StaffMarketplaceRoutes` holds
-the rule of each of their 75 actions; a route of one of them without a rule is REFUSED to a restricted employee.
+the rule of each of their 105 actions; a route of one of them without a rule is REFUSED to a restricted employee.
 
 **These are writes, which is why they come before the rest of slice 5.** A restricted employee could place another market's product on a
 shelf, adjust its balance, write off its batch and receive a purchase order of it -- and every one of those changes a figure the other market
@@ -967,6 +967,36 @@ inventory lane. Nor does it reach the vendor panel, the seller API staff or a le
 | `GET admin/reviews/questions` | `ProductQuestionController::index` | `list` | module:people |
 | `POST admin/reviews/questions/{question}/show` | `ProductQuestionController::show` | `question.route:question` | module:people |
 | `POST admin/reviews/questions/{question}/hide` | `ProductQuestionController::hide` | `question.route:question` | module:people |
+| `GET admin/product-cards` | `ProductCardController::index` | `list` |
+| `GET admin/product-cards/find` | `ProductCardController::find` | `list` |
+| `POST admin/product-cards/propose` | `ProductCardController::propose` | `product.input:product_id` + `product.input:with_product_id` |
+| `POST admin/product-cards/look-for` | `ProductCardController::lookFor` | `unavailable` |
+| `POST admin/product-cards/rule` | `ProductCardController::changeRule` | `unavailable` |
+| `POST admin/product-cards/requests/{cardRequest}/join` | `ProductCardController::join` | `card_request.route:cardRequest` |
+| `POST admin/product-cards/requests/{cardRequest}/refuse` | `ProductCardController::refuse` | `card_request.route:cardRequest` |
+| `POST admin/product-cards/offers/{offer}/separate` | `ProductCardController::separate` | `card_offer.route:offer` |
+| `GET admin/marketplace/purchase-orders/suggested` | `SuggestedOrderController::index` | `list` |
+| `GET admin/marketplace/purchase-orders/suggested/export` | `SuggestedOrderController::export` | `list` |
+| `POST admin/marketplace/purchase-orders/suggested` | `SuggestedOrderController::draft` | `product.items:lines` |
+| `POST admin/marketplace/purchase-orders/suggested/terms` | `SuggestedOrderController::saveTerms` | `product.input:product_id` |
+| `POST admin/marketplace/purchase-orders/suggested/count` | `SuggestedOrderController::count` | `list` |
+| `GET admin/wholesale` | `WholesaleGroupController::index` | `list` |
+| `GET admin/wholesale/report` | `WholesaleReportController::index` | `list` |
+| `GET admin/wholesale/requests` | `WholesaleRequestController::index` | `list` |
+| `POST admin/wholesale/requests/{asked}/accept` | `WholesaleRequestController::accept` | `list` |
+| `POST admin/wholesale/requests/{asked}/refuse` | `WholesaleRequestController::refuse` | `list` |
+| `POST admin/wholesale/groups` | `WholesaleGroupController::store` | `list` |
+| `GET admin/wholesale/groups/{group}` | `WholesaleGroupController::show` | `list` |
+| `POST admin/wholesale/groups/{group}` | `WholesaleGroupController::update` | `list` |
+| `DELETE admin/wholesale/groups/{group}` | `WholesaleGroupController::delete` | `list` |
+| `GET admin/wholesale/customers` | `WholesaleMemberController::find` | `list` |
+| `POST admin/wholesale/groups/{group}/members` | `WholesaleMemberController::store` | `list` |
+| `DELETE admin/wholesale/groups/{group}/members/{member}` | `WholesaleMemberController::delete` | `list` |
+| `GET admin/wholesale/products` | `WholesalePriceController::find` | `list` |
+| `POST admin/wholesale/groups/{group}/prices` | `WholesalePriceController::store` | `list` |
+| `GET admin/wholesale/groups/{group}/sheet` | `WholesalePriceController::export` | `list` |
+| `POST admin/wholesale/groups/{group}/sheet` | `WholesalePriceController::import` | `list` |
+| `DELETE admin/wholesale/groups/{group}/prices/{price}` | `WholesalePriceController::delete` | `list` |
 <!-- slice-5-rules-end -->
 
 **The gateway routing rules (D2-06), the first screen of this slice judged by a market of the row's own.** A rule here HIDES a payment
@@ -1003,7 +1033,7 @@ The sales channels, the fulfilment providers, the payment-gateway monitor, Odoo 
 `ScopeIntegrationsToStaffCountries` is registered by the constructors of the sales-channel, provider, gateway and cost controllers and, for
 Odoo, by its route group in `routes/admin/odoo-accounting.php` -- after the sign-in check and the module permission of the route -- and two
 registries hold the rules. `App\Services\Staff\StaffIntegrationRoutes` holds
-the rule of each of their 145 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 12 cost actions.
+the rule of each of their 351 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 47 cost actions.
 
 **The desk of a carrier.** The places, the goods, the stock and the money a shipping company holds are those of one ACCOUNT, and each of the
 twenty-nine actions of its four screens is judged by that account (`carrier_desk`): by the country it is for, where the carrier has one account for
@@ -1106,8 +1136,8 @@ product manager, the products table, and a product id in a request. The first fo
 typed property or parameter of its own -- because a route whose service reads products reads products; the fifth is not, because one hop out `'product_ids'` is as likely to be
 the name of a field in a form's schema as a product a route was handed.
 
-**66 controllers: 7 scoped in slice 1, 5 scoped in slice 2, 9 scoped in slice 3, 9 scoped in slice 4, 8 scoped in slice 5, 11 scoped in slice 6, 17 not needed, 0 out of slice 6.**
-**208 routes read or name a product: 66 scoped in slice 1, 15 scoped in slice 2, 13 scoped in slice 3, 23 scoped in slice 4, 20 scoped in slice 5, 29 scoped in slice 6, 42 not needed, 0 out of slice 6.**
+**82 controllers: 7 scoped in slice 1, 5 scoped in slice 2, 9 scoped in slice 3, 9 scoped in slice 4, 12 scoped in slice 5, 20 scoped in slice 6, 20 not needed, 0 out of slice 6.**
+**239 routes read or name a product: 66 scoped in slice 1, 15 scoped in slice 2, 13 scoped in slice 3, 23 scoped in slice 4, 34 scoped in slice 5, 43 scoped in slice 6, 45 not needed, 0 out of slice 6.**
 
 The slices that follow slice 3 (the people, the dashboard, the reports and the shared layout), in the order proposed:
 
@@ -1116,6 +1146,22 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | slice 4 | promotions and storefront content: deals, banners, themes, the SEO pages and the site map |
 | slice 5 | vendors, reviews and the marketplace operations |
 | slice 6 | integrations and costs: sales channels, fulfilment providers and the operational costs |
+| `Admin\Accounting\OdooTradeController` | 9 | 1 | scoped in slice 6 | Which product and unit of Odoo one of ours is, by the key of the product. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Fulfillment\CarrierGoodsController` | 7 | 1 | scoped in slice 6 | The goods a carrier stores for us, by product and account. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Fulfillment\CarrierStockController` | 12 | 2 | scoped in slice 6 | What lies at a carrier and what is promised from it, by account. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Fulfillment\WhereGoodsStandController` | 2 | 1 | scoped in slice 6 | From which store the goods of a market are sent. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Fulfillment\WhoShips\TryAnOrderController` | 1 | 1 | scoped in slice 6 | A made-up order tried against the rules. It names products and keeps nothing. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Marketplace\SuggestedOrderController` | 5 | 3 | scoped in slice 5 | What to buy again, by market, on the page and as a file. Every action has a rule in StaffMarketplaceRoutes. |
+| `Admin\Odoo\Expenses\ExpenseController` | 11 | 1 | not needed | The expenses of a market, with their papers and files. ExpenseAccess gives every query the companies the employee may see, and another one answers 404. |
+| `Admin\Odoo\Purchases\SaleController` | 4 | 1 | scoped in slice 6 | What a sale of a supplier came to, by the order. Every action has a rule in StaffCostRoutes. |
+| `Admin\Odoo\StockAndOrders\ShelfController` | 6 | 1 | scoped in slice 6 | Which store of Odoo counts the pieces of a shelf of a company. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Payments\PayPlanGatewayController` | 7 | 1 | not needed | What one gateway offers in the plans of a market. MarketsOfTheShop takes only a market the employee holds, and any other answers 404. |
+| `Admin\Payments\PayPlanPreviewController` | 3 | 1 | not needed | How the plans look beside a product or a basket of a market. MarketsOfTheShop takes only a market the employee holds, and any other answers 404. |
+| `Admin\Product\ProductCardController` | 8 | 8 | scoped in slice 5 | The cards that hold the offers of several sellers, by the card. Every action has a rule in StaffMarketplaceRoutes. |
+| `Admin\Wholesale\WholesaleGroupController` | 5 | 1 | scoped in slice 5 | The groups of wholesale buyers, each of one market. Every action has a rule in StaffMarketplaceRoutes. |
+| `Admin\Wholesale\WholesalePriceController` | 5 | 2 | scoped in slice 5 | The wholesale prices of a group, on the page and as a sheet. Every action has a rule in StaffMarketplaceRoutes. |
+| `Admin\Fulfillment\WhoShips\KeptByTheCompanyController` | 11 | 4 | scoped in slice 6 | The goods a carrier keeps for us, by its account. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Fulfillment\WhoShips\SuppliedGoodsController` | 8 | 2 | scoped in slice 6 | The goods a supplier sends, by its account. Every action has a rule in StaffIntegrationRoutes. |
 
 | Controller | Admin routes | Routes that read or name a product | Status | Why |
 |---|---:|---:|---|---|
@@ -1139,7 +1185,7 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\Settings\SeoHealthController` | 1 | 1 | scoped in slice 4 | Audits the SEO of the products a storefront shows. Narrowed in slice 4: it reads them with the model, so the product scope holds the whole audit. |
 | `Admin\Order\OrderController` | 19 | 1 | scoped in slice 2 | Every order screen: the lists per status with their filters and counters, the exports, the details with the neighbours of an order, and every action on an order (status, payment, address, courier, invoice, bulk change). Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\OrderEditController` | 7 | 6 | scoped in slice 2 | The order edit: the product picker is narrowed by the product scope, the order is looked up by id and a product of another country is refused. Every action has a rule in StaffOrderRoutes. |
-| `Admin\POS\POSController` | 6 | 4 | scoped in slice 2 | The POS grid and search offer the products of the employee's countries (the product scope), and a product of another country is refused by id. Every action has a rule in StaffOrderRoutes. Its discount and coupon actions left this count when the two of them moved into `App\Services\Pos\TillCart`: each held a product read its own loop never used, and the collapse deleted it. The coupon action came back when the uses of a coupon began to be counted in one place: it reads the coupon and its uses, and names no product. |
+| `Admin\POS\POSController` | 6 | 4 | scoped in slice 2 | The POS grid and search offer the products of the employee's countries (the product scope), and a product of another country is refused by id. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\CartController` | 9 | 3 | scoped in slice 2 | The POS cart takes, prices and counts a product by id: a product of another country is refused. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSOrderController` | 4 | 1 | scoped in slice 2 | Places a POS order only when every product of the cart is the employee's, and forwards a reader of one POS order to the orders screen, which the order.route:id rule narrows before the forward. Every action has a rule in StaffOrderRoutes. Its product read is `App\Services\Pos\TillSaleWriter`'s rather than its own, so it was listed among the controllers found by hand while the scan read an action's own source alone; it is back in this table because the scan now follows the markers that name a call one delegation hop out. |
 | `Admin\DashboardController` | 5 | 2 | scoped in slice 3 | The counters of products, stock and restock requests, and the top lists of products, narrowed to the employee's countries (the request is bound). Every action has a rule in StaffOrderRoutes. |
@@ -1164,7 +1210,7 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\SalesChannels\ChannelProductController` | 8 | 8 | scoped in slice 6 | A channel listing belongs to the market its ACCOUNT sells in, not to the product it points at -- product_id is NULL for exactly the rows this screen exists for. Narrowed in slice 6 by the account (StaffCountryChannelAccountScope), and LINKING one is judged by the listing's account AND the posted product. Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\SalesChannels\ChannelListingController` | 9 | 3 | scoped in slice 6 | One of OUR products going out to a channel: judged by the product at the start and by the draft's product from then on (StaffCountryProductRowScope on ChannelListingDraft). Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\SalesChannels\ChannelInventoryController` | 2 | 1 | scoped in slice 6 | The stock a channel holds, by warehouse. Narrowed in slice 6 by the market of the WAREHOUSE (inventory_locations.storefront_country, StaffCountryMarketRowScope and StaffCountryScope::coversEveryInventoryLocation), which is the first caller that question ever had. Every action has a rule in StaffIntegrationRoutes. |
-| `Admin\Fulfillment\IntegrationCenterController` | 10 | 1 | scoped in slice 6 | The provider hub: one connection per provider for the whole installation -- its credentials, its webhook secret, its field maps and its syncs -- and its readiness report counts how many of the platform's products are assigned to the provider and how many of those are mapped (GoLiveReadiness), a figure of every market at once. Refused rather than narrowed: every action is `unavailable` in StaffIntegrationRoutes, the answer the payment monitor and the Odoo connection already get. |
+| `Admin\Fulfillment\IntegrationCenterController` | 10 | 1 | scoped in slice 6 | The provider hub reads products only in its READINESS REPORT, which counts how many of the products an ACCOUNT serves are assigned to the provider and how many of those are mapped (GoLiveReadiness). Refused whole in slice 6, while a carrier had one account for every market; a country can have an account of its own since, so every page and every write is judged by the country of the account it is for (`carrier_account` in StaffIntegrationRoutes, g:342), the list shows the accounts of the employee's countries (`carrier_accounts`), and the platform-wide account, which serves several markets, is still refused to anybody who is restricted. |
 | `Admin\SalesChannels\ChannelOrderController` | 7 | 1 | scoped in slice 6 | A channel order belongs to its ACCOUNT: order_id stays NULL until we take responsibility for fulfilling it. Narrowed in slice 6 by the account. Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\SalesChannels\ChannelRoutingController` | 4 | 1 | scoped in slice 6 | A routing rule is judged by the product or the country it names; one that names neither decides where every market's parcels go, so it stays on the list and every write of it is refused -- the rule a global commission rule follows. Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\OperationalCosts\ProductCostController` | 4 | 4 | scoped in slice 6 | A cost layer is what one product cost us in one warehouse, so it follows the product (StaffCountryProductRowScope on InventoryCostLayer), and recording one is judged by the product AND the warehouse. Every action has a rule in StaffCostRoutes. |
@@ -1278,6 +1324,20 @@ A restricted employee who has the permission of one of these screens still sees 
 | `Admin\OperationalCosts\ProductCostController` | `GET admin/operational-costs/product-costs`<br>`POST admin/operational-costs/product-costs`<br>`GET admin/operational-costs/product-costs/products/search`<br>`GET admin/operational-costs/product-costs/{layer}` |
 | `Admin\OperationalCosts\ProfitabilityController` | `GET admin/operational-costs/profit/orders/{type}/{id}` |
 | `Admin\OperationalCosts\ReturnController` | `GET admin/operational-costs/returns` |
+| `Admin\Accounting\OdooTradeController` | `POST admin/accounting/odoo/trade/questions/{question}/tie` |
+| `Admin\Fulfillment\WhereGoodsStandController` | `GET admin/fulfillment-providers/where-goods-stand` |
+| `Admin\Fulfillment\WhoShips\KeptByTheCompanyController` | `GET admin/fulfillment-providers/who-ships/{carrier}/{account}/kept`<br>`POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/goods`<br>`POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/goods/pair`<br>`POST admin/fulfillment-providers/who-ships/{carrier}/{account}/kept/goods/make` |
+| `Admin\Fulfillment\WhoShips\SuppliedGoodsController` | `GET admin/fulfillment-providers/who-ships/{carrier}/{account}/goods`<br>`POST admin/fulfillment-providers/who-ships/{carrier}/{account}/goods/take/{item}` |
+| `Admin\Fulfillment\WhoShips\TryAnOrderController` | `GET admin/fulfillment-providers/who-ships/try` |
+| `Admin\Marketplace\SuggestedOrderController` | `POST admin/marketplace/purchase-orders/suggested`<br>`POST admin/marketplace/purchase-orders/suggested/terms`<br>`POST admin/marketplace/purchase-orders/suggested/count` |
+| `Admin\Odoo\Expenses\ExpenseController` | `GET admin/odoo/expenses/{id}` |
+| `Admin\Odoo\Purchases\SaleController` | `GET admin/odoo/purchases/sales/{type}/{sale}` |
+| `Admin\Odoo\StockAndOrders\ShelfController` | `GET admin/odoo/stock-and-orders/shelves/{location}` |
+| `Admin\Payments\PayPlanGatewayController` | `GET admin/payments/gateways/{gateway}/plans` |
+| `Admin\Payments\PayPlanPreviewController` | `GET admin/payments/plans/preview` |
+| `Admin\Product\ProductCardController` | `GET admin/product-cards`<br>`GET admin/product-cards/find`<br>`POST admin/product-cards/propose`<br>`POST admin/product-cards/look-for`<br>`POST admin/product-cards/rule`<br>`POST admin/product-cards/requests/{cardRequest}/join`<br>`POST admin/product-cards/requests/{cardRequest}/refuse`<br>`POST admin/product-cards/offers/{offer}/separate` |
+| `Admin\Wholesale\WholesaleGroupController` | `GET admin/wholesale/groups/{group}` |
+| `Admin\Wholesale\WholesalePriceController` | `GET admin/wholesale/products`<br>`POST admin/wholesale/groups/{group}/prices` |
 
 ### Blind spots of the scan, found by hand
 
@@ -1328,6 +1388,9 @@ still an admin controller, nothing more), with what is done about them:
 | `Admin\Order\OrderStaffNoteController` | scoped in slice 2 | Writes a word of the staff on one order, by the id of the order (StaffOrderRoutes). It reads no product. |
 | `Admin\Marketplace\SettlementPapersController` | scoped in slice 5 | The bank file and the papers of the settlements, refused rather than narrowed, as the settlements themselves are: one file pays shops of every market (StaffMarketplaceRoutes, every action `unavailable`). |
 | `Admin\Product\ProductQuestionController` | scoped in slice 5 | What customers ask about a product. The questions are read through their own model: the list holds those about products of the employee's countries, and one is answered, hidden or deleted by its id (StaffMarketplaceRoutes). |
+| `Admin\Wholesale\WholesaleMemberController` | scoped in slice 5 | The wholesale buyers of a market. It names no product (StaffMarketplaceRoutes). |
+| `Admin\Wholesale\WholesaleReportController` | scoped in slice 5 | What the wholesale of a market came to. It names no product (StaffMarketplaceRoutes). |
+| `Admin\Wholesale\WholesaleRequestController` | scoped in slice 5 | Who asks for a place in a group of a market. It names no product (StaffMarketplaceRoutes). |
 
 ## The survey: every admin route that reads orders or names one
 
@@ -1337,8 +1400,8 @@ It walks the real route table and fails for an admin controller that reads any o
 The scan reads the models, the repositories, the tables, the relations, the services that hold the sums, the wallets, and an order id in a request, in the source of each action and
 in the file of each controller. The scoped controllers are exactly the ones that have rules in `StaffOrderRoutes`, and a test keeps this document in step.
 
-**55 controllers: 13 scoped in slice 2, 19 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 5 scoped in slice 6, 12 not needed, 0 out of slice 6.**
-**165 routes read or name an order: 55 scoped in slice 2, 61 scoped in slice 3, 1 scoped in slice 4, 8 scoped in slice 5, 15 scoped in slice 6, 25 not needed, 0 out of slice 6.**
+**72 controllers: 13 scoped in slice 2, 19 scoped in slice 3, 1 scoped in slice 4, 6 scoped in slice 5, 18 scoped in slice 6, 15 not needed, 0 out of slice 6.**
+**215 routes read or name an order: 55 scoped in slice 2, 61 scoped in slice 3, 1 scoped in slice 4, 13 scoped in slice 5, 56 scoped in slice 6, 29 not needed, 0 out of slice 6.**
 
 | Slice | What it takes |
 |---|---|
@@ -1347,6 +1410,23 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | slice 5 | vendors, reviews and the marketplace operations |
 | slice 6 | integrations and costs: sales channels, fulfilment providers and the operational costs |
 | owner | figures that cannot be told apart by country, until the owner says what an employee may see |
+| `Admin\Fulfillment\CarrierPlacesController` | 6 | 1 | scoped in slice 6 | The places a carrier delivers to, with the count of orders waiting for one. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Fulfillment\CarrierStockController` | 12 | 1 | scoped in slice 6 | What lies at a carrier and what is promised from it, by account. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Fulfillment\OtoParcelController` | 8 | 6 | scoped in slice 6 | The parcels OTO carries, each by its order. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController` | 3 | 3 | scoped in slice 6 | The parcels of one order and the choice of their carrier, by the order. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Marketplace\SuggestedOrderController` | 5 | 5 | scoped in slice 5 | What to buy again, by market, on the page and as a file. Every action has a rule in StaffMarketplaceRoutes. |
+| `Admin\Odoo\Documents\OdooDocumentController` | 3 | 1 | scoped in slice 6 | The documents of one order in Odoo, by the order. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Odoo\Expenses\ExpenseController` | 11 | 1 | not needed | The expenses of a market, with their papers and files. ExpenseAccess gives every query the companies the employee may see, and another one answers 404. |
+| `Admin\Odoo\Purchases\DirectOrderController` | 9 | 9 | scoped in slice 6 | An order a supplier sends to the customer, by the order. Every action has a rule in StaffCostRoutes. |
+| `Admin\Odoo\Purchases\SaleController` | 4 | 3 | scoped in slice 6 | What a sale of a supplier came to, by the order. Every action has a rule in StaffCostRoutes. |
+| `Admin\Odoo\StockAndOrders\SaleSettingsController` | 2 | 2 | scoped in slice 6 | How a sale of a company is written into Odoo. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Odoo\StockAndOrders\SetAsideController` | 4 | 4 | scoped in slice 6 | Orders and deliveries of Odoo set aside for a person, each of one company. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Odoo\StockAndOrders\ShelfController` | 6 | 6 | scoped in slice 6 | Which store of Odoo counts the pieces of a shelf of a company. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Payments\PayPlanDeskController` | 7 | 1 | not needed | The plans of paying later of one market, tried on an order. MarketsOfTheShop takes only a market the employee holds, and any other answers 404. |
+| `Admin\Payments\RefundForAPersonController` | 2 | 2 | not needed | Money a person has to give back by hand, each of one order and market. MarketsOfTheShop takes only a market the employee holds, and any other answers 404. |
+| `Admin\Fulfillment\ParcelStepsController` | 3 | 1 | scoped in slice 6 | The steps of one parcel: asking for it, looking and settling, by its order. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Fulfillment\WhoShips\BookedThereController` | 3 | 2 | scoped in slice 6 | A parcel booked on the page of the company, brought to an order of the market of the account. Every action has a rule in StaffIntegrationRoutes. |
+| `Admin\Fulfillment\WishesOfAParcelController` | 2 | 2 | scoped in slice 6 | What a carrier is asked for one parcel or one order, by its id. Every action has a rule in StaffIntegrationRoutes. |
 
 | Controller | Admin routes | Routes that read or name an order | Status | Why |
 |---|---:|---:|---|---|
@@ -1469,6 +1549,19 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\Deliveryman\DeliveryManCashCollectController` | `GET admin/delivery-man/collect-cash/{id}`<br>`POST admin/delivery-man/cash-receive/{id}` |
 | `Admin\Deliveryman\DeliverymanWithdrawController` | `POST admin/delivery-man/withdraw-update-status/{id}` |
 | `Admin\Marketplace\BatchController` | `GET admin/marketplace/batches/{id}` |
+| `Admin\Fulfillment\OtoParcelController` | `GET admin/fulfillment-providers/oto/orders/{order}/parcel`<br>`POST admin/fulfillment-providers/oto/orders/{order}/parcel/preview`<br>`POST admin/fulfillment-providers/oto/orders/{order}/parcel`<br>`POST admin/fulfillment-providers/oto/parcels/{id}/offers`<br>`POST admin/fulfillment-providers/oto/parcels/{id}/book-again`<br>`POST admin/fulfillment-providers/oto/parcels/{id}/returns` |
+| `Admin\Fulfillment\ParcelStepsController` | `POST admin/fulfillment-providers/fulfillments/{id}/steps` |
+| `Admin\Fulfillment\WhoShips\BookedThereController` | `GET admin/fulfillment-providers/who-ships/{carrier}/{account}/booked`<br>`POST admin/fulfillment-providers/who-ships/{carrier}/{account}/booked` |
+| `Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController` | `GET admin/fulfillment-providers/who-ships/orders/{order}`<br>`POST admin/fulfillment-providers/who-ships/orders/{order}`<br>`POST admin/fulfillment-providers/who-ships/orders/{order}/ask` |
+| `Admin\Fulfillment\WishesOfAParcelController` | `POST admin/fulfillment-providers/fulfillments/{id}/wishes`<br>`POST admin/fulfillment-providers/who-ships/orders/{order}/make` |
+| `Admin\Marketplace\SuggestedOrderController` | `GET admin/marketplace/purchase-orders/suggested`<br>`GET admin/marketplace/purchase-orders/suggested/export` |
+| `Admin\Odoo\Purchases\DirectOrderController` | `GET admin/odoo/purchases`<br>`GET admin/odoo/purchases/requests/{order}`<br>`POST admin/odoo/purchases/requests/{order}/sent`<br>`POST admin/odoo/purchases/requests/{order}/accepted`<br>`POST admin/odoo/purchases/requests/{order}/call-off`<br>`POST admin/odoo/purchases/requests/{order}/collections`<br>`POST admin/odoo/purchases/requests/{order}/lines/{line}/cost`<br>`POST admin/odoo/purchases/requests/{order}/lines/{line}/deliveries`<br>`POST admin/odoo/purchases/requests/{order}/lines/{line}/claims` |
+| `Admin\Odoo\Purchases\SaleController` | `GET admin/odoo/purchases/sales`<br>`POST admin/odoo/purchases/sales/{type}/{sale}/requests` |
+| `Admin\Odoo\StockAndOrders\SaleSettingsController` | `GET admin/odoo/stock-and-orders/sales`<br>`POST admin/odoo/stock-and-orders/sales` |
+| `Admin\Odoo\StockAndOrders\SetAsideController` | `GET admin/odoo/stock-and-orders/deliveries`<br>`GET admin/odoo/stock-and-orders/set-aside`<br>`POST admin/odoo/stock-and-orders/set-aside/{aside}/leave`<br>`POST admin/odoo/stock-and-orders/set-aside/{aside}/order` |
+| `Admin\Odoo\StockAndOrders\ShelfController` | `GET admin/odoo/stock-and-orders`<br>`POST admin/odoo/stock-and-orders/shelves/{location}`<br>`POST admin/odoo/stock-and-orders/shelves/{location}/open`<br>`POST admin/odoo/stock-and-orders/shelves/{location}/close`<br>`POST admin/odoo/stock-and-orders/names/{scope}` |
+| `Admin\Payments\PayPlanDeskController` | `POST admin/payments/plans/order` |
+| `Admin\Payments\RefundForAPersonController` | `GET admin/payments/gateways/refunds`<br>`POST admin/payments/gateways/refunds/{refund}/close` |
 
 ### Blind spots of the order scan, found by hand
 
@@ -1501,7 +1594,7 @@ These screens were in neither survey, so a screen that hands an employee the pow
 It walks the real route table and fails for an admin controller that reads any of those and is not in `tests/Support/StaffGovernanceInventory.php` with a reason. Writing an
 audit line is NOT part of it -- forty controllers record one, and that is G1-08's business rather than a screen that shows one.
 
-**19 controllers: 3 master-only, 1 scoped, 13 not needed, 2 out.**
+**25 controllers: 3 master-only, 1 scoped, 16 not needed, 5 out.**
 
 | Controller | Admin routes | Routes that read it | Status |
 |---|---:|---:|---|
@@ -1524,6 +1617,12 @@ audit line is NOT part of it -- forty controllers record one, and that is G1-08'
 | `Admin\Profiles\ProfileMemberController` | 13 | 1 | not needed |
 | `Admin\ThirdParty\PaymentMethodController` | 4 | 3 | out (owner) |
 | `Admin\ThirdParty\SMSModuleController` | 3 | 2 | out (owner) |
+| `Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController` | 3 | 1 | out (slice 6) |
+| `Admin\Fulfillment\WhoShips\RulesController` | 11 | 2 | out (slice 6) |
+| `Admin\Odoo\Expenses\ExpenseController` | 11 | 3 | not needed |
+| `Admin\Odoo\Expenses\ExpenseSettingsController` | 6 | 1 | not needed |
+| `Admin\Odoo\MatchingEventController` | 5 | 2 | not needed |
+| `Admin\Odoo\Purchases\AgreementController` | 4 | 1 | out (slice 6) |
 
 **`master_only` is a real answer, not an omission.** The employee and role groups carry `EnsureMasterAdmin`, so no restricted employee reaches them at all, and the three
 questions a delegated people manager would raise -- not reaching the master account, not creating an employee wider than oneself, not handing out a role one does not hold --

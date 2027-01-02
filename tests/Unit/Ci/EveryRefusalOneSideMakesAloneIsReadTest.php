@@ -254,6 +254,8 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
             'The same sentence with `_successfully` in it, in `Vendor/ReviewController::updateStatus`. Both keep the full stop inside the key, and since batch 12 both refuse a review that is not there with `review_not_found`, so the wording is all that is left between them. The ADMIN\'s spelling is the one with text, in all seven locales, and the vendor\'s has it in none; repointing either is a wording decision for the owner.',
         "Product/ReviewController.php::addReviewReply\tright only: access_Denied" =>
             'Not a missing check: a setting that exists on one side only. `vendor_review_reply_status` is the operator\'s switch for whether a SELLER may answer a review, written on the seller-settings screen and read by `Vendor/ReviewController::addReviewReply` since batch 12 -- until then only the two vendor views and the app\'s configuration answer read it, so a posted form went past a hidden button. There is no such switch over the operator\'s own reply, so `Admin/Product/ReviewController::addReviewReply` has nothing to refuse for. Both sides now refuse a review that is not there (`review_not_found`) and an empty reply (`reply_text_is_required`), which is why those three rows left the open list.',
+        "Product/ProductController.php::updateQuantity\tleft only: Odoo_keeps_the_stock_of_this_product" =>
+            'The seller is refused as well, one layer down: `Vendor/Product/ProductController::updateQuantity` asks `ShelfCountedByHand::set`, which asks `ProviderStockOwnership::isSetElsewhere` and so Odoo too.',
     ];
 
     /**

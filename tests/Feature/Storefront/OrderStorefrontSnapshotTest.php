@@ -382,6 +382,8 @@ class OrderStorefrontSnapshotTest extends TestCase
             'app/Repositories/OrderTransactionRepository.php',
             // Reads the rate a refund recorded into the GROUP BY of the sums by day, so that two moneys are never one figure. Writes nothing.
             'app/Repositories/RefundTransactionRepository.php',
+            // Groups what wholesale sold by currency and rate.
+            'app/Repositories/WholesaleRepository.php',
             // CARRIES the rate of each per-currency block of the two EXPENSE summary documents on to the view, as the block's pseudo-order --
             // the expense half of owner-register decision §3.7, whose order half is `TransectionReportPdfService` below. Which block an order
             // belongs in is `TotalsInCurrencyBlocks`'s to say, listed further down. Writes nothing and touches no column.
@@ -438,6 +440,12 @@ class OrderStorefrontSnapshotTest extends TestCase
             // READS it off the settled sales behind a wallet, as every document reads it: a rate other than one says nothing that is honoured,
             // so the sale counts as the store's own money. Decides only which currency a balance is labelled with (d:144). Writes nothing.
             'app/Services/Money/WhatABalanceIsCountedIn.php',
+            // Works the amounts of the document out in the order's own money.
+            'app/Services/Odoo/Documents/Invoicing/PaidOrderReader.php',
+            // Names the column in the register of documents; reads nothing.
+            'app/Services/Odoo/Documents/Register/DocumentEvents.php',
+            // The same, for the rate of a tax row.
+            'app/Services/Odoo/Documents/Register/EventsOfTheOtherParts.php',
             // Not the rate of an order: asks whether a currency can be printed at all, with the pair the money helpers read, at a rate of one. Writes nothing.
             'app/Services/PlatformAdmin/PlatformFiguresService.php',
             // READS it to decide whether a stored amount may be counted as money of the recorded currency: an amount is priced only while the
@@ -490,6 +498,8 @@ class OrderStorefrontSnapshotTest extends TestCase
             // Not the rate of an order: a wallet row records a currency and no rate, so this answers the pair the money helpers read, at a rate
             // of one. Reads no order and writes nothing.
             'app/Services/Wallet/WalletRowMoney.php',
+            // Gives the rate on beside each sum, for who prints it.
+            'app/Services/Wholesale/WholesaleReport.php',
             // The migration that adds this column.
             'database/migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php',
             // D1-06 and D1-10: declare a currency_rate of their own on the four money-row tables and the two refund tables. Neither names orders.

@@ -43,7 +43,7 @@ class GatewayAddressesTakeOnlyTheirOwnPaymentsTest extends TestCase
      * Gateways whose addresses stand behind the same guard and settle through a verification of their own. `bnpl` is every provider of paying
      * later at one address, and which one a payment is with stands on the payment's row: BnplPaymentController reads it there, and asks.
      */
-    private const VERIFY_THEIR_OWN_CONFIRMATIONS = ['myfatoorah', 'fatoorah', 'bnpl'];
+    private const VERIFY_THEIR_OWN_CONFIRMATIONS = ['myfatoorah', 'fatoorah', 'bnpl', 'mtn-cash-code'];
 
     private int $customer;
 

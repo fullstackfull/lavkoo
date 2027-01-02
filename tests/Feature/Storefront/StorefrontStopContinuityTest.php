@@ -137,7 +137,7 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
 
     /** The only routes that browse a storefront, and so the only ones a maintenance of it refuses (I2-14): as in StorefrontSalesRoutesTest, so a new one is added in both on purpose. */
     private const BROWSE_PREFIXES = [
-        'api/v1/cart', 'api/v1/products', 'api/v1/theme', 'api/v1/profiles',
+        'api/v1/cart', 'api/v1/products', 'api/v1/theme', 'api/v1/profiles', 'api/v1/pay-plans', 'pay-plans',
         '/', 'quick-view', 'searched-products', 'searched-products-for-compare', 'product-compare', 'product', 'products', 'categories', 'category-ajax', 'category', 'brands', 'brand', 'vendors',
         'search-shop', 'seller-profile', 'vendor-shop', 'p', 'flash-deals', 'featured-products', 'featured-deal-products', 'latest-products', 'best-selling-products', 'top-rated-products',
         'most-favorite-products', 'discounted-products', 'clearance-sale-products', 'shop-cart', 'checkout-details', 'checkout-payment', 'cart', 'ajax-filter-products',

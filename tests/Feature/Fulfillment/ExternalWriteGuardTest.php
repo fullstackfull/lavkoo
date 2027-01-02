@@ -16,6 +16,7 @@ use App\Services\Fulfillment\ProviderOrderDispatcher;
 use App\Services\Fulfillment\Providers\M5azn\M5aznClient;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodFulfillmentClient;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodLastmileClient;
+use App\Services\Fulfillment\Providers\Oto\OtoOperation;
 use App\Services\Fulfillment\Support\ExternalOperations;
 use App\Services\Fulfillment\Support\HttpResult;
 use App\Services\Fulfillment\Support\ProviderHttp;
@@ -70,14 +71,16 @@ class ExternalWriteGuardTest extends FulfillmentTestCase
         sort($writes);
 
         // A tripwire on purpose: adding a write means editing this list, which means someone decided it on purpose.
-        $this->assertSame(['create_order', 'fulfillment_order_create', 'fulfillment_product_upsert', 'lastmile_awb', 'lastmile_package_cancel'], $writes);
-        $this->assertSame(['login'], ExternalOperations::operationsOfKind(ExternalOperations::AUTH));
+        $this->assertSame(['create_order', 'fulfillment_order_create', 'fulfillment_product_upsert', 'lastmile_awb', 'lastmile_package_cancel',
+            'oto_box_create', 'oto_cancel_order', 'oto_cancel_shipment', 'oto_create_order', 'oto_create_return', 'oto_create_shipment', 'oto_inventory_order_create', 'oto_packing_status', 'oto_product_create', 'oto_stock_set',
+            'oto_update_order'], $writes);
+        $this->assertSame(['login', 'oto_refresh_token'], ExternalOperations::operationsOfKind(ExternalOperations::AUTH));
     }
 
     public function test_a_read_operation_may_only_use_get(): void
     {
         foreach (ExternalOperations::operationsOfKind(ExternalOperations::READ) as $operation) {
-            $this->assertSame(['GET'], ExternalOperations::methodsOf($operation), "{$operation} is registered as a read but allows a mutating method");
+            $this->assertSame([self::ofOto($operation)?->method() ?? 'GET'], ExternalOperations::methodsOf($operation), "{$operation} is registered as a read but allows a mutating method");
         }
     }
 
@@ -86,7 +89,7 @@ class ExternalWriteGuardTest extends FulfillmentTestCase
         foreach (ExternalOperations::registered() as $operation) {
             foreach (ExternalOperations::methodsOf($operation) as $method) {
                 $leavesInReadOnlyMode = !ExternalOperations::isWrite($operation, $method);
-                $expected = $method === 'GET' || $operation === 'login';
+                $expected = $method === 'GET' || in_array($operation, ['login', 'oto_refresh_token'], true) || (self::ofOto($operation) !== null && ExternalOperations::kindOf($operation, $method) === ExternalOperations::READ);
                 $this->assertSame($expected, $leavesInReadOnlyMode, "{$method} {$operation}");
             }
         }
@@ -490,7 +493,17 @@ class ExternalWriteGuardTest extends FulfillmentTestCase
             }
         }
 
+        // The client of OTO sends whatever OtoOperation names, by that name alone.
+        foreach (OtoOperation::cases() as $named) {
+            $found[] = [$named->value, $named->method(), 'app/Services/Fulfillment/Providers/Oto/OtoOperation.php'];
+        }
+
         return $found;
+    }
+
+    private static function ofOto(string $operation): ?OtoOperation
+    {
+        return OtoOperation::tryFrom($operation);
     }
 
     /**

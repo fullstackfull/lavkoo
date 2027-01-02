@@ -152,12 +152,12 @@ class PaymentGatewayCatalogTest extends TestCase
         // it today: PayTabs is the only offered gateway that declares all six, the two gateways this
         // project actually integrates declare two each, and QAR, BHD and OMR are served by PayTabs
         // alone. A change here means a gateway's declared reach moved and the plan wants re-reading.
-        $this->assertSame(['stripe', 'razor_pay', 'paymob_accept', 'paytabs', 'fatoorah'], $declaredBy['SAR']);
-        $this->assertSame(['stripe', 'razor_pay', 'paymob_accept', 'paytabs'], $declaredBy['AED']);
-        $this->assertSame(['paytabs', 'fatoorah'], $declaredBy['KWD']);
-        $this->assertSame(['stripe', 'razor_pay', 'paytabs'], $declaredBy['QAR']);
-        $this->assertSame(['paytabs'], $declaredBy['BHD']);
-        $this->assertSame(['paytabs'], $declaredBy['OMR']);
+        $this->assertSame(['stripe', 'razor_pay', 'paymob_accept', 'paytabs', 'fatoorah', 'ziina'], $declaredBy['SAR']);
+        $this->assertSame(['stripe', 'razor_pay', 'paymob_accept', 'paytabs', 'ziina'], $declaredBy['AED']);
+        $this->assertSame(['paytabs', 'fatoorah', 'ziina'], $declaredBy['KWD']);
+        $this->assertSame(['stripe', 'razor_pay', 'paytabs', 'ziina'], $declaredBy['QAR']);
+        $this->assertSame(['paytabs', 'ziina'], $declaredBy['BHD']);
+        $this->assertSame(['paytabs', 'ziina'], $declaredBy['OMR']);
     }
 
     public function test_an_older_spelling_resolves_to_the_gateway_it_names(): void
@@ -188,7 +188,7 @@ class PaymentGatewayCatalogTest extends TestCase
         $this->assertSame('payment/bkash/make-payment', $routes['bkash']);
         $this->assertSame('payment/razor-pay/pay', $routes['razor_pay']);
         $this->assertSame('payment/mercadopago_pix/pay', $routes['mercadopago_pix']);
-        $this->assertCount(40, $routes, 'the start-route map gained or lost a key');
+        $this->assertCount(41, $routes, 'the start-route map gained or lost a key');
     }
     public function test_the_two_accessors_of_the_offered_list_cannot_disagree(): void
     {
@@ -203,7 +203,7 @@ class PaymentGatewayCatalogTest extends TestCase
             'the offered gateway list is written out twice again, and the two copies can now drift'
         );
         $this->assertSame(GlobalConstant::DEFAULT_PAYMENT_GATEWAYS, PaymentGatewayCatalog::defaultKeys());
-        $this->assertCount(16, PaymentGatewayCatalog::defaultKeys());
+        $this->assertCount(17, PaymentGatewayCatalog::defaultKeys());
     }
 
     public function test_the_gateway_form_lists_are_not_mistaken_for_capability_maps(): void

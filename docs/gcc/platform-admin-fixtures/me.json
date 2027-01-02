@@ -82,7 +82,11 @@
                 "order_cancellation",
                 "rider_appointment",
                 "offline_payments",
-                "customer_answers"
+                "customer_answers",
+                "expenses",
+                "expense_entry",
+                "expense_approval",
+                "expense_payments"
             ],
             "grant_expires_at": null,
             "mfa": {

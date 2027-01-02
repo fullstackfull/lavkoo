@@ -336,7 +336,8 @@ class ReverseIsolationTest extends PlatformAdminTestCase
      */
     private function withoutTheMomentItRan(string $said): string
     {
-        return (string) preg_replace('/\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}/', '<at>', $said);
+        // The number of a guest is drawn anew for each request, and so says nothing about the token either.
+        return (string) preg_replace(['/\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}/', '/(insert into "guest_users" [^(]*\([^)]*\) values \([^,]+, )\d+/'], ['<at>', '$1<drawn>'], $said);
     }
 
     /** @return list<RoutingRoute> */

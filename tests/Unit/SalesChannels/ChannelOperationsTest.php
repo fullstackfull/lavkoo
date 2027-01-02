@@ -39,6 +39,7 @@ class ChannelOperationsTest extends TestCase
         'noon.shipment_cancel',
         'noon.shipment_create',
         'odoo.create_draft_entry',
+        'odoo.engine_write',
         'trendyol.claims_approve',
         'trendyol.claims_reject',
         'trendyol.orders_invoice_link',

@@ -4,6 +4,7 @@ namespace Tests\Feature\PlatformAdmin;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\ExpenseRoutesOfThePhone;
 use Tests\Support\BuildsDailyManagementWorld;
 
 /**
@@ -44,7 +45,8 @@ class ReadOnlyProofTest extends PlatformAdminTestCase
                     $bare = in_array($route->getName(), self::ONE_MARKET_ROUTES, true) ? $uri . '?market=KW' : $uri;
                     $token = $this->tokenReaching($route, $tokens);
 
-                    $this->json($method, $bare, [], $this->bearer($token))->assertOk();
+                    // The expenses are not there while their switch is off, and it is off here.
+                    $this->json($method, $bare, [], $this->bearer($token))->assertStatus(isset(ExpenseRoutesOfThePhone::READS[$route->getName()]) ? 404 : 200);
                     $this->json($method, $uri . '?market=all&severity=warning&page=2&per_page=5&from=2026-10-01&to=2026-10-31', [], $this->bearer($token));
                     $this->json($method, $uri . '?market=KW', [], $this->bearer($token));
                 }

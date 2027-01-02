@@ -86,6 +86,18 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
         ],
         'PUT admin/third-party/payment-method/myfatoorah/settings' => ['/admin/third-party/payment-method/myfatoorah/settings', ['test_api_key' => 'placeholder']],
         'PUT admin/zender/settings' => ['/admin/zender/settings', ['base_url' => 'https://sms.example.test', 'type' => 'sms', 'secret' => 'placeholder']],
+        'POST admin/fulfillment-providers/who-ships' => ['/admin/fulfillment-providers/who-ships', ['password' => 'placeholder']],
+        'POST admin/fulfillment-providers/who-ships/{carrier}/{account}' => ['/admin/fulfillment-providers/who-ships/aramex/1', ['password' => 'placeholder']],
+        'POST admin/fulfillment-providers/who-ships/{carrier}/{account}/keys' => ['/admin/fulfillment-providers/who-ships/aramex/1/keys', ['password' => 'placeholder']],
+        'POST admin/fulfillment-providers/who-ships/{carrier}/{account}/needs/terms' => ['/admin/fulfillment-providers/who-ships/aramex/1/needs/terms', ['terms' => 'placeholder']],
+        'POST admin/fulfillment-providers/who-ships/{carrier}/{account}/needs/places/{code?}' => ['/admin/fulfillment-providers/who-ships/aramex/1/needs/places', ['place' => 'placeholder']],
+        'POST admin/fulfillment-providers/oto' => ['/admin/fulfillment-providers/oto', ['refresh_token' => 'placeholder']],
+        'POST admin/fulfillment-providers/oto/{account}' => ['/admin/fulfillment-providers/oto/1', ['refresh_token' => 'placeholder']],
+        'POST admin/accounting/odoo/shops/connections' => ['/admin/accounting/odoo/shops/connections', ['password' => 'placeholder']],
+        'POST admin/accounting/odoo/shops/connections/{account}' => ['/admin/accounting/odoo/shops/connections/1', ['password' => 'placeholder']],
+        'POST admin/payments/gateways/accounts' => ['/admin/payments/gateways/accounts', ['secret_key' => 'placeholder']],
+        'POST admin/payments/gateways/accounts/{account}' => ['/admin/payments/gateways/accounts/1', ['secret_key' => 'placeholder']],
+        'POST admin/payments/gateways/accounts/{account}/contract' => ['/admin/payments/gateways/accounts/1/contract', ['secret_key' => 'placeholder']],
     ];
 
     /**
@@ -116,11 +128,25 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
     ];
 
     /**
-     * The three on the lists above that name no credential in their code: the address of the books, the e-mail an administrator signs in with, and what a
-     * payment provider confirmed for an account, which decides the money the account takes as its credentials do.
+     * The writes on the lists above that name no credential in their code: the address of the books, the e-mail an administrator signs in with, what a payment
+     * provider confirmed for an account, which decides the money the account takes as its credentials do, and the facts of an account of a carrier: whose it is, its
+     * terms and the places its parcels leave from.
      */
     private const WRITTEN_DOWN_BY_HAND = [
         'POST admin/accounting/odoo/settings', 'POST admin/profile/update/{id}', 'PUT admin/third-party/payment-method/accounts/{account}/agreement',
+        'POST admin/fulfillment-providers/who-ships', 'POST admin/fulfillment-providers/who-ships/{carrier}/{account}', 'POST admin/fulfillment-providers/who-ships/{carrier}/{account}/needs/terms',
+        'POST admin/fulfillment-providers/who-ships/{carrier}/{account}/needs/places/{code?}', 'POST admin/payments/gateways/accounts/{account}/contract',
+    ];
+
+    /**
+     * Writes whose own form is read before a second person is asked, and the form asks tables this world does not make. Each is tried with a whole form in the
+     * test it names, and its guards are read here with all the others.
+     *
+     * @var array<string, class-string>
+     */
+    private const TRIED_WITH_ITS_OWN_TABLES = [
+        'POST admin/payments/gateways/accounts' => \Tests\Feature\PaymentEngine\Panel\AContractIsWrittenAndTestedTest::class,
+        'POST admin/payments/gateways/accounts/{account}' => \Tests\Feature\PaymentEngine\Panel\AContractIsWrittenAndTestedTest::class,
     ];
 
     /**
@@ -157,6 +183,7 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
         'POST admin/third-party/storage-connection-settings/update-storage-type' => 'chooses which storage is used, after trying the key that is stored',
         'POST admin/vendors/withdraw-status/{id}' => 'reads the token of a device to send it a message',
         'POST admin/zender/test' => 'uses the stored key to send one message',
+        'POST admin/fulfillment-providers/oto/parcels/{id}/book-again' => 'asks for the password and a second person before a parcel is sent again; the number of an offer is all it takes, and no key is kept',
     ];
 
     private int $asker;
@@ -164,6 +191,8 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // These two only say that the tables of a page are not made yet, and this world makes none of them.
+        $this->withoutMiddleware([\App\Http\Middleware\EnsureOdooEngineMigrated::class, \App\Http\Middleware\ThePaymentPanelIsReady::class]);
 
         $this->buildSalesChannelSchema();
         $this->letTheAdministratorsIn();
@@ -209,7 +238,7 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
     /** @return array<string, array{0: string, 1: string, 2: array<string, mixed>}> */
     public static function everyWriteOfThePlatform(): array
     {
-        return self::driven(writes: self::OF_THE_PLATFORM);
+        return self::driven(writes: array_diff_key(self::OF_THE_PLATFORM, self::TRIED_WITH_ITS_OWN_TABLES));
     }
 
     /** @param array<string, mixed> $sent */

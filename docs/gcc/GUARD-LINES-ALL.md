@@ -1,5 +1,8 @@
 # Lines for the lists kept by hand, all in one place
 
+**Written into the lists on 2027-01-02, after the owner agreed** ([`DECISIONS.md`](DECISIONS.md), the same day). What follows is the question as it was asked. Part C, 2 is still open. The
+two lines of a menu are not needed: both pages stand in the menu of the page of Odoo.
+
 State of `claude/texts`, 2027-01-01. The work of shipping, payments, Odoo and wholesale added tables, pages and tasks.
 Some guards compare them with a list that only a person may change. Nothing below is written into a list.
 Each red was read first. What was a real fault is repaired on this branch and does not stand here.

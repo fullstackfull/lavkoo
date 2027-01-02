@@ -179,6 +179,18 @@ final class StaffJobInventory
             'class' => self::PLATFORM_WIDE, 'started' => 'Admin\Settings\SiteMapController',
             'reason' => 'Writes the site map of every market. The screen that starts it answers a restricted employee like something that does not exist, and the job remembers who asked and does nothing if they have been restricted since (RemembersTheStaffWhoDispatchedIt).',
         ],
+        'App\Jobs\Fulfillment\WorkOnEntrustedNotice' => [
+            'class' => self::NOT_STAFF_STARTED, 'started' => 'the address Bosta and Flextock send to',
+            'reason' => 'One message of a company about one parcel, worked on in the market of the order the parcel is of. No employee starts it.',
+        ],
+        'App\Jobs\Fulfillment\WorkOnOtoNotification' => [
+            'class' => self::NOT_STAFF_STARTED, 'started' => 'the address OTO sends to, and fulfillment:poll',
+            'reason' => 'One message of OTO about one parcel, worked on in the market of the order the parcel is of. No employee starts it.',
+        ],
+        'App\Jobs\ReadThePlacesOfACarrier' => [
+            'class' => self::NOT_STAFF_STARTED, 'started' => 'geography:carrier-places',
+            'reason' => 'The places one account of a carrier delivers to, in the country of that account. The clock starts it; the page only says that it is due.',
+        ],
     ];
 
     /**
@@ -210,7 +222,7 @@ final class StaffJobInventory
     // customers and advertising houses what they agreed to hear (`customer-messages:gather`, `customer-messages:send`, `cart:remind-abandoned --stage=2`,
     // `ads:tell-sales`) and carry the pages of the people of the shop (`creators:commissions`, `profiles:hide-quiet`, `profiles:publish-due`). None has an
     // employee behind it.
-    public const SCHEDULE_ENTRIES = 67;
+    public const SCHEDULE_ENTRIES = 78;
 
     public const SCHEDULE_CLOSURE = 'call: scheduler-heartbeat';
 

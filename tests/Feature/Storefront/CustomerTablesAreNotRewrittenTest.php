@@ -352,6 +352,10 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
             'refund_requests', 'shipping_addresses', 'chattings', 'payment_requests', 'business_settings', 'product_seos', 'digital_product_variations',
             'product_compares', 'sellers', 'delivery_men',
         ],
+        // What a carrier lists, its links to our places and the runs that read them. None is a customer table.
+        'database/migrations/2027_09_02_100000_keep_what_a_carrier_lists.php' => ['provider_cities', 'provider_city_mappings', 'provider_city_sync_runs'],
+        // The account of a carrier in the key of its own lists. None is a customer table.
+        'database/migrations/2027_09_11_100000_let_a_carrier_have_several_accounts_in_a_country.php' => ['provider_catalog_items', 'provider_product_mappings', 'provider_sync_states'],
     ];
 
     /**
@@ -423,6 +427,8 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         'database/migrations/2027_06_01_100200_let_a_customer_name_the_address_offered_first.php (shipping_addresses)',
         // carts.came_from and order_details.came_from: the part of a page a product was taken from. Nullable and empty for every line that exists.
         'database/migrations/2027_06_01_100500_keep_the_part_a_product_was_taken_from.php (carts, order_details)',
+        // shipping_addresses.place_id: the place of the directory an address names. Nullable and empty for every address that exists.
+        'database/migrations/2027_09_03_100200_keep_the_place_of_the_directory_in_an_address.php (shipping_addresses)',
     ];
 
     /**
@@ -1192,6 +1198,13 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         if ($this->guardedTablesIn(deployed: $deployed) === []) {
             return [];
         }
+
+        // What stands in the making of a new table is no column of an old one. A customer table that is made here is read with the rest.
+        $deployed = (string) preg_replace_callback(
+            '/Schema::create(\((?:[^()\'"]++|\'(?:[^\'\\\\]|\\\\.)*+\'|"(?:[^"\\\\]|\\\\.)*+"|(?1))*+\))/s',
+            static fn (array $made): string => preg_match('/^\(\s*\'(\w+)\'/', $made[1], $table) === 1 && !in_array($table[1], self::GUARDED, true) ? '' : $made[0],
+            $deployed,
+        );
 
         preg_match_all('/\$\w+\s*->\s*(?:' . implode('|', PlatformWriteScanner::blueprintMethodsThatAddAColumn()) . ')\s*\([^;]*;/', $deployed, $found);
 

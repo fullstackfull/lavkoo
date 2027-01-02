@@ -102,7 +102,7 @@ class SaudiLiteralsAllowListTest extends TestCase
             'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'the ISO code of Sanskrit in the language list, not Saudi Arabia'],
         ],
         'app/Traits/PaymentGatewayTrait.php' => [
-            'SAR' => ['count' => 7, 'category' => self::WORLD_LIST, 'owner' => 'GCC-05 (storefront currency) reads these lists, it does not own them', 'why' => 'the riyal named in seven gateways\' lists of the currencies they take, each beside many others; GCC-05 asks a gateway whether it takes a storefront\'s currency by reading exactly these lists'],
+            'SAR' => ['count' => 8, 'category' => self::WORLD_LIST, 'owner' => 'GCC-05 (storefront currency) reads these lists, it does not own them', 'why' => 'the riyal named in seven gateways\' lists of the currencies they take, each beside many others; GCC-05 asks a gateway whether it takes a storefront\'s currency by reading exactly these lists'],
         ],
         'app/Http/Middleware/APILocalizationMiddleware.php' => [
             'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'older customer-app builds sent a country code where a locale was expected, so sa is mapped to ar; it chooses a language, never a market'],
@@ -167,9 +167,6 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Services/Payments/GatewayCapabilityRegistry.php' => [
             'SA' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'E-07/E-08 (gateway capabilities per market)', 'why' => 'one row of MARKETS, beside AE, KW, QA, BH and OM: the six the registry answers a gateway question for'],
         ],
-        'app/Services/Payments/Bnpl/Providers/TabbyProvider.php' => [
-            'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'D2-09 (paying later)', 'why' => 'the provider answers at an address of its own for the merchants of the Kingdom, and at one other for the merchants of every other market'],
-        ],
         'app/Console/Commands/StorefrontSaudiLegalBaselineCommand.php' => [
             'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M3-01 (the Saudi legal baseline)', 'why' => 'COUNTRY: the market this command exists for -- it writes the pages the Kingdom already requires as the baseline, and the other five markets each need their own documents before they open'],
         ],
@@ -182,6 +179,19 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Services/Address/AddressImporter.php' => [
             'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); M2-19', 'why' => 'the code the importer answers with for a Saudi region it seeds'],
         ],
+        'app/Services/Payments/Local/Paymob/PaymobConnector.php' => ['SAR' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'app/Services/Payments/Local/Paymob/PaymobConnector.php', 'why' => 'one row of the currencies a region of Paymob takes']],
+        'app/Services/Payments/Bnpl/Providers/TabbyRegion.php' => [
+            'sa' => ['count' => 2, 'category' => self::MARKET_LIST, 'owner' => 'app/Services/Payments/Bnpl/Providers/TabbyRegion.php', 'why' => 'the name Tabby gives its Saudi region in an address'],
+            'SAR' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'app/Services/Payments/Bnpl/Providers/TabbyRegion.php', 'why' => 'the currency Tabby takes in that region'],
+        ],
+        'app/Services/Payments/Bnpl/Providers/TamaraCountry.php' => [
+            'SA' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'app/Services/Payments/Bnpl/Providers/TamaraCountry.php', 'why' => 'one row of the countries Tamara serves'],
+            'SAR' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'app/Services/Payments/Bnpl/Providers/TamaraCountry.php', 'why' => 'the currency Tamara takes there'],
+        ],
+        'app/Services/Payments/Bnpl/Connectors/AbilitiesOfPayingLater.php' => ['SA' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'app/Services/Payments/Bnpl/Connectors/AbilitiesOfPayingLater.php', 'why' => 'one row of the countries a lender says it serves, with its source']],
+        'app/Services/Payments/Bnpl/Connectors/MadfuConnector.php' => ['SAR' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'app/Services/Payments/Bnpl/Connectors/MadfuConnector.php', 'why' => 'the one currency Madfu takes']],
+        'app/Services/Fulfillment/Providers/M5azn/M5aznBranch.php' => ['SA' => ['count' => 3, 'category' => self::MARKET_LIST, 'owner' => 'app/Services/Fulfillment/Providers/M5azn/M5aznBranch.php', 'why' => 'the branches of the supplier and the country each stands in']],
+        'config/address_forms.php' => ['SA' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'config/address_forms.php', 'why' => 'one row of the countries whose address has fields of its own']],
     ];
 
     public function test_every_saudi_literal_in_the_platforms_code_is_named_in_this_list(): void

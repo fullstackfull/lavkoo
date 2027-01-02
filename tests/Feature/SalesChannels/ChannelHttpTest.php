@@ -385,6 +385,8 @@ class ChannelHttpTest extends TestCase
             'noon.product_group_get',
             'odoo.version', 'odoo.authenticate', 'odoo.fields_get', 'odoo.model_list',
             'odoo.search_read', 'odoo.search_count', 'odoo.search_entry_by_reference',
+            // The engine of Odoo asks by POST also where nothing is written; its writes are `odoo.engine_write`, which is no exception.
+            'odoo.engine_read',
         ];
         $notGatedAsWrites = [];
         foreach (ChannelOperations::registered() as $operation) {

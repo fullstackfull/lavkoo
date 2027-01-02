@@ -311,6 +311,74 @@ final class StaffOrderInventory
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'The figures and the last orders of one person\'s links. CreditFigures and CreditSheet are handed the countries of the employee, so the figures, the list and the file hold the orders of those alone.',
         ],
+        'App\Http\Controllers\Admin\Fulfillment\CarrierPlacesController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'The places a carrier delivers to, with the count of orders waiting for one. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\CarrierStockController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'What lies at a carrier and what is promised from it, by account. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\OtoParcelController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'The parcels OTO carries, each by its order. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'The parcels of one order and the choice of their carrier, by the order. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Marketplace\SuggestedOrderController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 5', 'by' => 'the marketplace screens',
+            'reason' => 'What to buy again, by market, on the page and as a file. Every action has a rule in StaffMarketplaceRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\Documents\OdooDocumentController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'The documents of one order in Odoo, by the order. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\Expenses\ExpenseController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The expenses of a market, with their papers and files. ExpenseAccess gives every query the companies the employee may see, and another one answers 404.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\Purchases\DirectOrderController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the cost screens',
+            'reason' => 'An order a supplier sends to the customer, by the order. Every action has a rule in StaffCostRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\Purchases\SaleController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the cost screens',
+            'reason' => 'What a sale of a supplier came to, by the order. Every action has a rule in StaffCostRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\StockAndOrders\SaleSettingsController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'How a sale of a company is written into Odoo. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\StockAndOrders\SetAsideController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'Orders and deliveries of Odoo set aside for a person, each of one company. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\StockAndOrders\ShelfController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'Which store of Odoo counts the pieces of a shelf of a company. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Payments\PayPlanDeskController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The plans of paying later of one market, tried on an order. MarketsOfTheShop takes only a market the employee holds, and any other answers 404.',
+        ],
+        'App\Http\Controllers\Admin\Payments\RefundForAPersonController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Money a person has to give back by hand, each of one order and market. MarketsOfTheShop takes only a market the employee holds, and any other answers 404.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\ParcelStepsController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'The steps of one parcel: asking for it, looking and settling, by its order. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\WhoShips\BookedThereController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'A parcel booked on the page of the company, brought to an order of the market of the account. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\WishesOfAParcelController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'What a carrier is asked for one parcel or one order, by its id. Every action has a rule in StaffIntegrationRoutes.',
+        ],
     ];
 
     /**

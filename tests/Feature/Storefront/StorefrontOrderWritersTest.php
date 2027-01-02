@@ -76,6 +76,9 @@ class StorefrontOrderWritersTest extends TestCase
     /** The other article of an exchange, sent for nothing in the place of the one that came back. */
     private const AN_EXCHANGE = 'App\Services\Refund\ExchangeOfAReturn::send';
 
+    /** An order that was sold in Odoo and is sent by the shop. */
+    private const AN_ORDER_OF_ODOO = 'App\Services\Odoo\StockAndOrders\Orders\MakesOrdersOfOdoo::make';
+
     private const DISPATCHER = 'App\Services\SalesChannels\Dispatch\ChannelOrderDispatcher::dispatch';
 
     /**
@@ -97,6 +100,10 @@ class StorefrontOrderWritersTest extends TestCase
             'ChannelOrderDispatcher::dispatch' => null,
         ],
         self::AN_EXCHANGE => ['ExchangeOfAReturn::send' => null],
+        self::AN_ORDER_OF_ODOO => [
+            'MakesOrdersOfOdoo::make' => ['App\Services\Odoo\StockAndOrders\Orders\SalesFromOdoo::makeOrder'],
+            'SalesFromOdoo::makeOrder' => null,
+        ],
     ];
 
     /**
@@ -155,6 +162,14 @@ class StorefrontOrderWritersTest extends TestCase
         'App\Console\Commands\SalesChannelsDispatchCommand::dispatchOne' => [
             'creator' => self::MATERIALIZER, 'kind' => self::MARKETPLACE_IMPORT, 'entry_points' => [],
             'exempt' => 'The schedule (channels:dispatch, every five minutes, doing nothing unless every dispatch switch is on) runs the same dispatcher as the administrator\'s button, over the same orders, so it is exempt for the same reason (M2-06, ChannelOrderSaleGateTest).',
+        ],
+        'App\Services\Odoo\StockAndOrders\Orders\SalesFromOdoo::take' => [
+            'creator' => self::AN_ORDER_OF_ODOO, 'kind' => self::MARKETPLACE_IMPORT, 'entry_points' => [],
+            'exempt' => 'Odoo has confirmed the sale already: somebody sold the goods there, and the shop only writes down what it has to send. Off until a person switches it on for a connection (OrdersThatBeganInOdooTest).',
+        ],
+        'App\Services\Odoo\StockAndOrders\Panel\SetAsideDesk::makeOrder' => [
+            'creator' => self::AN_ORDER_OF_ODOO, 'kind' => self::MARKETPLACE_IMPORT, 'entry_points' => [],
+            'exempt' => 'Odoo has confirmed the sale already: somebody sold the goods there, and the shop only writes down what it has to send. Off until a person switches it on for a connection (OrdersThatBeganInOdooTest).',
         ],
     ];
 

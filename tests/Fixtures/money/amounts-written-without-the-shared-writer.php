@@ -11,6 +11,15 @@ return [
             ],
         ],
         'not an amount: a word, a sign, a count or a note' => [
+            'resources/views/admin-views/odoo/expenses/partials/_strip.blade.php' => [
+                '$share($cost)',
+                'percentInFigures(figure: $share($cost))',
+            ],
+            'resources/views/admin-views/odoo/expenses/report.blade.php' => [
+                '$line[\'budget\']->periodInWords()',
+                'ExpenseCategory::tryFrom($line[\'budget\']->category)?->label() ?? $line[\'budget\']->category',
+                'min(100, max(0, (float) $line[\'spent\']->times(100)->dividedBy((string) $line[\'budget\']->amount, 6)->toScale(1)))',
+            ],
             'resources/themes/default/auction/web-views/product/_product-details.blade.php' => [
                 '$participation?->entry_fee_denied_note',
             ],

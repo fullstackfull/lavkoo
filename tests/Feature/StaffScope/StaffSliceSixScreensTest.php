@@ -807,7 +807,7 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
      */
     public function test_the_two_registries_name_every_controller_of_the_slice(): void
     {
-        $this->assertCount(22, StaffIntegrationRoutes::controllers());
-        $this->assertCount(5, StaffCostRoutes::controllers());
+        $this->assertCount(66, StaffIntegrationRoutes::controllers());
+        $this->assertCount(11, StaffCostRoutes::controllers());
     }
 }

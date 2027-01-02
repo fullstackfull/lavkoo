@@ -106,6 +106,7 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
         'app/Services/Refund/GuestOrderKey.php' => ['count' => 1, 'draw' => 'random_int(100000, 999999)', 'what' => 'the code that opens the order of a guest, sent to the phone and the e-mail of that order'],
         'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php' => ['count' => 1, 'draw' => 'random_int(100000, 999999)', 'what' => 'the same code, on an order that came in from a sales channel'],
         'app/Utils/OrderManager.php' => ['count' => 1, 'draw' => 'random_int(100000, 999999)', 'what' => 'the same code, written when the order is placed'],
+        'app/Services/Odoo/StockAndOrders/Orders/MakesOrdersOfOdoo.php' => ['count' => 1, 'draw' => 'random_int(100000, 999999)', 'what' => 'the code a rider is told at the door, for an order that came from Odoo'],
     ];
 
     /**
@@ -125,6 +126,9 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
         'app/Services/SalesChannels/Support/ChannelHttp.php' => ['count' => 1, 'what' => 'the jitter of a retry backoff'],
         'app/Services/Storefront/CompanyNumberSeries.php' => ['count' => 1, 'what' => 'the jitter of a retry pause'],
         'app/Utils/OrderManager.php' => ['count' => 1, 'what' => 'the jitter of a retry pause'],
+        'app/Services/Odoo/Engine/Installation.php' => ['count' => 1, 'what' => 'a letter of the short name this shop puts before its references in Odoo, which authorises nothing'],
+        'app/Services/Odoo/Engine/Line.php' => ['count' => 1, 'what' => 'the jitter of the rest a connection takes'],
+        'app/Services/Odoo/Engine/TellingRun.php' => ['count' => 1, 'what' => 'the jitter of a retry pause'],
     ];
 
     /**

@@ -178,6 +178,8 @@ class GccMigrationsContractTest extends TestCase
             => 'widens four amounts that held at most 999,999.99 to the twenty digits every other amount of an order has, so nothing that is stored is '
             . 'cut and code running before the deploy writes and reads them as it did. Measured on MariaDB on 2026-12-26: 24,000 orders, 51,983 lines, '
             . '400 coupons and 2,239 uses hold the same values after it as before, in 4 seconds. change() to the size a column already has is the same statement again, so it re-runs',
+        '2027_08_01_100500_hold_a_reference_within_its_merchant.php' => 'the wide unique key is laid before the narrow one goes, and older code writes two empty columns, for which the wide key is as narrow as the old one',
+        '2027_09_11_100000_let_a_carrier_have_several_accounts_in_a_country.php' => 'the wide unique key is laid before the narrow one goes, and the default 0 keeps the rows of older code colliding as they did',
     ];
 
     /**
@@ -438,7 +440,7 @@ class GccMigrationsContractTest extends TestCase
 
         $unguarded = [];
         foreach ($this->firstArgumentsOf($onTheWayUp, 'create') as $table) {
-            if (!$this->sourceAsks($onTheWayUp, 'hasTable', $table)) {
+            if (!$this->sourceAsks($onTheWayUp, 'hasTable', $table) && !str_contains($onTheWayUp, 'FinishedTable::stands(' . $table . ',')) {
                 $unguarded[] = $table;
             }
         }

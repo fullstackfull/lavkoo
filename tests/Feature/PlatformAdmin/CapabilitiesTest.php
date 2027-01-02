@@ -8,6 +8,7 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\DailyManagementRoutes;
+use Tests\Support\ExpenseRoutesOfThePhone;
 
 /**
  * The parts of the API a grant includes, enforced by the route: every route of the API against every set of capabilities, read from the route table,
@@ -58,6 +59,8 @@ class CapabilitiesTest extends PlatformAdminTestCase
         ...DailyManagementRoutes::READINESS,
         ...DailyManagementRoutes::READS,
         ...DailyManagementRoutes::ACTS,
+        ...ExpenseRoutesOfThePhone::READS,
+        ...ExpenseRoutesOfThePhone::ACTS,
     ];
 
     /** What every admin who holds a grant may always do: say who they are, sign out, and prove the second factor again; and the two steps of the sign-in, which come before there is a grant to read. */
@@ -118,12 +121,12 @@ class CapabilitiesTest extends PlatformAdminTestCase
                 $expected[] = 'platform_admin_level:' . $this->levelAskedBy($route);
             }
 
-            if (in_array($route->getName(), self::STEP_UP_ROUTES, true) || isset(DailyManagementRoutes::ACTS[$route->getName()])) {
+            if (in_array($route->getName(), self::STEP_UP_ROUTES, true) || isset((DailyManagementRoutes::ACTS + ExpenseRoutesOfThePhone::ACTS)[$route->getName()])) {
                 $expected[] = DailyManagementRoutes::stepUpOf(route: (string) $route->getName());
             }
 
             // The hourly limit is asked last: a request that was refused for any other reason is not counted against the operator.
-            if (isset(DailyManagementRoutes::ACTS[$route->getName()])) {
+            if (isset((DailyManagementRoutes::ACTS + ExpenseRoutesOfThePhone::ACTS)[$route->getName()])) {
                 $expected[] = 'platform_admin_act_limit';
             }
 

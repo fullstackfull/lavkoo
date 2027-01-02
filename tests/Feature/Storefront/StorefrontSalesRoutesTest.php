@@ -29,7 +29,7 @@ class StorefrontSalesRoutesTest extends TestCase
     /** The only routes that browse a storefront, and so the only ones a maintenance of it refuses (I2-14). */
     private const BROWSE_URIS = ['api/v1/cart/add', 'api/v1/products/latest', 'api/v1/products/details/{slug}', 'api/v1/theme/sections', 'api/v1/theme/home', 'api/v1/theme/version'];
 
-    private const BROWSE_PREFIXES = ['api/v1/cart', 'api/v1/products', 'api/v1/theme', 'api/v1/profiles', ...self::BROWSING_PAGES, 'cart', 'ajax-filter-products', ...self::PEOPLE_OF_THE_SHOP, 'product-questions'];
+    private const BROWSE_PREFIXES = ['api/v1/cart', 'api/v1/products', 'api/v1/theme', 'api/v1/profiles', 'api/v1/pay-plans', 'pay-plans', ...self::BROWSING_PAGES, 'cart', 'ajax-filter-products', ...self::PEOPLE_OF_THE_SHOP, 'product-questions'];
 
     /** The pages of the website that show the shop or its basket. The rest serve what a customer already has, or say how to reach the shop. */
     private const BROWSING_PAGES = [
@@ -47,7 +47,7 @@ class StorefrontSalesRoutesTest extends TestCase
             'account-address-edit', 'account-payment', 'account-oder', 'account-order-details', 'account-order-details-vendor-info', 'account-order-details-delivery-man-info',
             'account-order-details-reviews', 'generate-invoice', 'account-wishlist', 'refund-request', 'refund-details', 'order-cancel', 'account-delete', 'refer-earn', 'user-coupons',
             'user-restock-requests', 'user-restock-request-delete', 'wallet-account', 'wallet', 'loyalty', 'ajax-loyalty-currency-amount', 'digital-product-download', 'digital-product-download-file',
-            'digital-product-download-pos', 'wishlists', 'delete-wishlist-all', 'customer', 'authentication-failed', 'guest-order', 'account-data-copy'],
+            'digital-product-download-pos', 'wishlists', 'delete-wishlist-all', 'customer', 'authentication-failed', 'guest-order', 'account-data-copy', 'user-wholesale', 'payment-waiting', 'payment-waiting/state'],
         'a payment under way' => ['pay-offline-method-list', 'web-payment', 'payment', 'payment-success', 'payment-fail'],
         'help and the texts of the shop' => ['support-ticket', 'account-tickets', 'chat', 'message', 'contacts', 'helpTopic', 'business-page', 'maintenance-mode'],
         'links, pictures and answers that are no page' => ['image-proxy', 'go', 'address', 'ajax-shop-vacation-check', 'coupon', 'marketing', 'cart/recover/{reminder}'],

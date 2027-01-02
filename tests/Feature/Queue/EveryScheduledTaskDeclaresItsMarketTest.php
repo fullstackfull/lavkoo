@@ -351,6 +351,78 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
             'market' => self::THE_DATA_HAS_NO_MARKET,
             'reason' => 'Writes the long lists of the panels that no worker took. Each list asks its page again as the person who wanted it, and that request finds its own market and rights; the sweep reads only the number of the list.',
         ],
+        'product-cards:keep' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Works out which offer of a shared card stands first, for the cards of every market in one pass. A card belongs to one market, and only the offers of that market are compared with each other.',
+        ],
+        'product-cards:keep --find' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Looks for pairs of products of one market that may be the same and puts them before a person. It reads the products of all markets in one pass, never compares two markets, and changes no product.',
+        ],
+        'buying:count-paces' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Counts how fast goods are sold, a line for each product of each market, so one run counts all of them. It orders nothing: what to buy is a suggestion that waits for a person.',
+        ],
+        'geography:carrier-places' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Reads the places each carrier delivers to, account by account, in the country the account ships from. Reading a list sells nothing, so the accounts of every market are read in one run.',
+        ],
+        'geography:go-on' => [
+            'market' => self::THE_DATA_HAS_NO_MARKET,
+            'reason' => 'Does what a person asked of the directory of places, a portion at a time. A place is a fact of the world: it belongs to a country and to no shop, and the same directory serves all of them.',
+        ],
+        'geography:refresh' => [
+            'market' => self::THE_DATA_HAS_NO_MARKET,
+            'reason' => 'Asks once a month whether a newer list of places stands at its source. A place is a fact and belongs to no shop, and a country that would lose many of them waits for a person.',
+        ],
+        'odoo:tell' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Tells Odoo what happened in the shop, event by event. Each event names its company and its market, and the connection of that company is the one that is told, so one run serves every market.',
+        ],
+        'odoo:hear' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Takes in what changed in Odoo, connection by connection. Each connection is of one company and its streams name their market, which is the one the change is written for.',
+        ],
+        'odoo:trade-sweep' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Notes what changed in the catalogue and in the prices, for each connection that is switched on. A product and its price belong to one market, and the note carries that market.',
+        ],
+        'odoo:trade-prices' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Puts a price that came from Odoo in force on its first day and takes it away after its last one, in the market its rule names. The rules of all markets are read in one pass.',
+        ],
+        'payments:settlements' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Lays the statements of the gateways beside the payments, each by the rules of its own merchant account. Every account is of one company, all are read in one run, and no money is moved.',
+        ],
+        'odoo:read-stock' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Reads the shelves that Odoo counts for the shop. Each shelf is of one company and one place, so the run goes from connection to connection and writes each figure where it belongs.',
+        ],
+        'odoo:let-holds-go' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Lets go of the pieces that were kept in Odoo for somebody who did not pay in time. Each hold is of one order, which names its market, and a hold is let go whatever its market does.',
+        ],
+        'odoo:note-sales' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Notes the sales that moved since the last look, each in the market and for the company of its order. It reads the orders of every market in one pass and writes nothing on them.',
+        ],
+        'odoo:note-money' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Notes the payments and the refunds that moved since the last look, each in the market and for the company of its order. It moves no money and reads all markets in one pass.',
+        ],
+        'expenses:contracts' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Writes the draft of an expense that comes back by a contract, in the market and for the company of that contract. A draft waits for a person, so nothing is booked by the run.',
+        ],
+        'odoo:taxes:decide' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Decides the tax of the documents of a period, for the companies that switched it on, each by the rules of its own country. It changes no document and sends nothing.',
+        ],
+        'odoo:match' => [
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'Compares what the shop knows with what Odoo holds, company by company, and writes down where the two differ. It changes neither side and runs over every company in one pass.',
+        ],
     ];
 
     /** The categories whose entries must name, in the source of the thing that does it, the mechanism that reads a record's market. */
@@ -412,12 +484,12 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
      */
     public function test_the_schedule_is_63_entries_as_shipped_and_69_with_its_six_conditional_entries_on(): void
     {
-        $this->assertCount(63, $this->scheduledTaskNames(), 'the entries a default install registers');
+        $this->assertCount(81, $this->scheduledTaskNames(), 'the entries a default install registers');
 
         $this->switchOnTheConditionalEntries();
         $withSwitchesOn = $this->scheduledTaskNames();
 
-        $this->assertCount(69, $withSwitchesOn, 'the whole set');
+        $this->assertCount(87, $withSwitchesOn, 'the whole set');
         $this->assertSame(
             self::CONDITIONAL_ENTRIES,
             array_values(array_diff($withSwitchesOn, $this->scheduledTaskNamesWithTheSwitchesAsShipped())),

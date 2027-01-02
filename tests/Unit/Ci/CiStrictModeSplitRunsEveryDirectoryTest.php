@@ -142,16 +142,22 @@ class CiStrictModeSplitRunsEveryDirectoryTest extends TestCase
         'tests/Feature/Media',
         'tests/Feature/Orders',
         'tests/Feature/SellersSupervised',
+        'tests/Feature/DirectSupply',
+        'tests/Feature/Geography',
+        'tests/Feature/Odoo',
+        'tests/Feature/PaymentEngine',
+        'tests/Feature/Wholesale',
+        'tests/Unit/Odoo',
     ];
 
-    public function test_the_job_declares_three_cells_and_each_names_the_part_it_runs(): void
+    public function test_the_job_declares_four_cells_and_each_names_the_part_it_runs(): void
     {
         $cells = $this->cells();
 
         $this->assertCount(
-            3,
+            4,
             $cells,
-            'the strict-mode job is split in three; a fourth cell is welcome but it has to be declared here, or this test is measuring a '
+            'the strict-mode job is split in four; a fifth cell is welcome but it has to be declared here, or this test is measuring a '
             . 'shape the workflow no longer has',
         );
 

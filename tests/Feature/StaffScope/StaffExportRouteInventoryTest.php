@@ -209,7 +209,7 @@ class StaffExportRouteInventoryTest extends TestCase
         // the last of the three gaps the coupon rule table had named in writing. The fifth went when a rider's withdrawal came to name its
         // currency, which is what tells whose market's money it is.
         $this->assertSame(
-            ['scoped' => 30, 'not_needed' => 15, 'out' => 2],
+            ['scoped' => 33, 'not_needed' => 20, 'out' => 2],
             $counts,
             'the figures of the export survey moved: say so in G-10 and in the handoff rather than only here',
         );

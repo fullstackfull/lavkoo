@@ -223,6 +223,38 @@ final class StaffExportInventory
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'The settings of the profile pages, to be carried to another shop. It holds no order, product or person, and the whole controller refuses everybody but the master administrator.',
         ],
+        'App\Http\Controllers\Admin\Accounting\OdooTaxReportController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The comparison of a tax period with Odoo, on the page and as a file. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Accounting\SettlementController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The statements of payment companies, channels and carriers; the file handed over is an empty example. ScopeStatementsToStaffCountries narrows every address of it before the action runs.',
+        ],
+        'App\Http\Controllers\Admin\Geography\PlacesImportController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'A file of the places of one country. It holds names of places and no person. Only who holds the right of the directory of places for the country reaches it (OnlyWithTheDirectoryOfPlaces, GeographyPermissionService).',
+        ],
+        'App\Http\Controllers\Admin\Marketplace\SuggestedOrderController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'What to buy again, by market, on the page and as a file. Every action has a rule in StaffMarketplaceRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\Expenses\ExpenseController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The expenses of a market, with their papers and files. ExpenseAccess gives every query the companies the employee may see, and another one answers 404.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\MatchingClosingController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The months compared with Odoo and closed, each of one company. NarrowOdooMatchingToStaff lets only the companies of the employee through (MatchingScopes).',
+        ],
+        'App\Http\Controllers\Admin\Odoo\MatchingController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'What differs between the shop and Odoo, each of one company. NarrowOdooMatchingToStaff lets only the companies of the employee through (MatchingScopes).',
+        ],
+        'App\Http\Controllers\Admin\Wholesale\WholesalePriceController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'The wholesale prices of a group, on the page and as a sheet. Every action has a rule in StaffMarketplaceRoutes.',
+        ],
     ];
 
     /** @return array<string, int> how many controllers there are of each status */

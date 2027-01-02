@@ -209,6 +209,18 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
             'market' => self::THE_DISPATCHING_REQUEST,
             'reason' => 'Tells one seller or rider what was decided about the money they asked to be paid. The event carries the phone, the language and the decision, and no record.',
         ],
+        \App\Jobs\ReadThePlacesOfACarrier::class => [
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'Reads the places one account of a carrier delivers to. A list is a fact of the carrier: it sells nothing and is read whatever a market does, so the job binds none.',
+        ],
+        \App\Jobs\Fulfillment\WorkOnOtoNotification::class => [
+            'market' => self::THE_RECORD_IT_NAMES,
+            'reason' => 'Queued from the address OTO calls, which is served across every country and can say nothing. The message names the parcel, the parcel its order, the order the market.',
+        ],
+        \App\Jobs\Fulfillment\WorkOnEntrustedNotice::class => [
+            'market' => self::THE_RECORD_IT_NAMES,
+            'reason' => 'Queued from the address the delivery companies call, which is served across every country and can say nothing. The notice names the parcel, the parcel its order, the order the market.',
+        ],
     ];
 
     /** The categories whose classes bind a market through queue middleware, and so can be built and asked for one. */
@@ -240,10 +252,10 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
         $named = $this->everyClassThatNamesTheQueue();
         $run = $this->everyClassTheQueueRuns();
 
-        $this->assertCount(39, $named, 'the census was 27 files naming ShouldQueue, plus OrderStatusListener, which named it nowhere, plus the sitemap, plus four listeners and six jobs');
-        $this->assertCount(17, array_filter($named, static fn (string $class): bool => str_starts_with($class, 'App\\Jobs\\')));
+        $this->assertCount(42, $named, 'the census was 27 files naming ShouldQueue, plus OrderStatusListener, which named it nowhere, plus the sitemap, plus four listeners and six jobs');
+        $this->assertCount(20, array_filter($named, static fn (string $class): bool => str_starts_with($class, 'App\\Jobs\\')));
         $this->assertCount(22, array_filter($named, static fn (string $class): bool => str_starts_with($class, 'App\\Listeners\\')));
-        $this->assertCount(39, $run, 'a file that names the queue contract and does not implement it is not queued at all');
+        $this->assertCount(42, $run, 'a file that names the queue contract and does not implement it is not queued at all');
     }
 
     /**

@@ -44,6 +44,19 @@ class NoSecondStockEngineTest extends TestCase
         'database/migrations/2027_05_13_100100_let_the_batches_follow_the_stock.php' => 'every unit that went into or out of a batch, a movement that follows the one of the shelf',
         'database/migrations/2027_05_14_100100_say_what_lies_in_a_parcel.php' => 'how many units of an order line lie in a parcel, which left the shelf already',
         'Modules/TaxModule/database/migrations/2025_05_26_121656_create_order_taxes_table.php' => 'the quantity an order line was taxed on, which is a copy of that line and not a shelf',
+        'database/migrations/2027_07_02_100000_create_the_trade_with_odoo.php' => 'how many of our unit one unit of Odoo is',
+        'database/migrations/2027_07_03_100000_create_the_stock_and_the_orders_shared_with_odoo.php' => 'what Odoo says a shelf holds, and the pieces of an order kept there; the shop sells from its own shelf',
+        'database/migrations/2027_07_05_100000_create_goods_sent_by_the_supplier.php' => 'the pieces of one order a supplier sends; they never stood on a shelf of ours',
+        'database/migrations/2027_07_07_100000_create_the_expenses_of_the_shop.php' => 'the quantity on a paper of an expense',
+        'database/migrations/2027_07_07_100200_create_the_choices_of_the_expenses.php' => 'a limit of an expense',
+        'database/migrations/2027_08_01_100300_create_the_attempts_to_take_a_payment.php' => 'how long goods are kept for a payment',
+        'database/migrations/2027_09_04_100100_create_the_parcels_of_oto.php' => 'the pieces of an order in a parcel, or coming back',
+        'database/migrations/2027_09_05_100000_create_carrier_places_and_goods_tables.php' => 'what a carrier says it stores for us, compared and never sold from',
+        'database/migrations/2027_09_10_130000_keep_who_brings_goods_back.php' => 'the pieces of an order that come back',
+        'database/migrations/2027_09_12_100000_create_what_entrusted_parcels_need.php' => 'the pieces of an order in a parcel',
+        'database/migrations/2027_09_14_100000_create_the_parcels_of_any_carrier.php' => 'how many pieces a company counted on a day, to share out its storage',
+        'database/migrations/2027_09_14_100100_create_the_steps_of_a_parcel.php' => 'how many pieces a company counted on a day, to share out its storage',
+        'database/migrations/2027_09_14_100400_share_out_what_a_shelf_costs.php' => 'how many pieces a company counted on a day, to share out its storage',
     ];
 
     /** Column names that mean "how many units": a new one of these is what a second stock engine looks like in a migration. */

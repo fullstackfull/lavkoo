@@ -67,7 +67,7 @@ class ProductCodeDocTest extends TestCase
             array_map(static fn (int $number): string => 'A' . $number, range(1, 11)),
             ['B1', 'B2'],
             array_map(static fn (int $number): string => 'C' . $number, range(1, 11)),
-            ['C12'], // the finder of the marketplace desk was made after the survey
+            ['B3', 'C12', 'C13', 'C14', 'C15', 'C16', 'D9', 'E4'], // made after the survey
             array_map(static fn (int $number): string => 'D' . $number, range(1, 8)),
             ['E1', 'E2', 'E3', 'F1'],
             array_map(static fn (int $number): string => 'G' . $number, range(1, 9)),

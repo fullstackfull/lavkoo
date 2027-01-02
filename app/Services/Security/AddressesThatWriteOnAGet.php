@@ -73,6 +73,8 @@ final class AddressesThatWriteOnAGet
         'vendor/product/title-auto-fill',
         'vendor/product/variation-setup-auto-fill',
         'vendor/staff-auth/logout',
+        'admin/odoo/expenses/export',
+        'admin/payments/gateways/{gateway}/move',
     ];
 
     /** @var array<string, list<string>> why it is open to a link from elsewhere => the addresses */
@@ -184,6 +186,7 @@ final class AddressesThatWriteOnAGet
             'vendor/products/view/{id}',
             'vendor/shop/index',
         ],
+        'The customer is sent here to pay, also from the window of the app. It marks the payment as sent once; a second visit sends nothing.' => ['pay/attempt/{attempt}'],
     ];
 
     public static function refusesAnotherSite(string $address): bool

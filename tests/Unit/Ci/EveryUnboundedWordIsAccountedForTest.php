@@ -91,6 +91,56 @@ class EveryUnboundedWordIsAccountedForTest extends TestCase
             'type' => 'a ticket\'s own category word from the customer app, branched on nowhere; the admin view shows it as '
                 . 'translate(str_replace(\'_\', \' \', $ticket[\'type\'])). The bounded twins are a login channel and an image slot',
         ],
+        'app/Http/Controllers/Admin/Fulfillment/OtoParcelController.php' => [
+            'place' => 'the number OTO gives a place, compared with the places of the account; 40 characters at most',
+        ],
+        'app/Http/Controllers/Admin/Marketplace/PaymentRoutingController.php' => [
+            'country' => 'a country or a list of them in the words of a routing rule, 120 characters at most; the rule is refused when it names no country',
+        ],
+        'app/Http/Controllers/Admin/Odoo/Expenses/ExpenseSettingsController.php' => [
+            'reason' => 'what a person writes about a choice of the expenses, 500 characters at most',
+        ],
+        'app/Http/Controllers/RestAPI/v1/CustomerController.php' => [
+            'country' => 'the country of an address as the app sends it, 191 characters at most, which is its column; the address service reads which country it is',
+        ],
+        'app/Http/Controllers/RestAPI/v3/seller/POSController.php' => [
+            'country' => 'the same field as in the app, for a customer written at the till of a seller, 191 characters at most',
+        ],
+        'app/Http/Controllers/Web/UserProfileController.php' => [
+            'country' => 'the same field as in the app, for the address book of the website, 191 characters at most',
+        ],
+        'app/Http/Requests/Admin/Geography/FileOfPlacesRequest.php' => [
+            'source' => 'where a file of places is from, in the words of a person, 120 characters at most',
+        ],
+        'app/Http/Requests/Admin/Geography/PlaceAddRequest.php' => [
+            'reason' => 'why a place is added, in the words of a person, 500 characters at most',
+        ],
+        'app/Http/Requests/Admin/HelpTopicAddRequest.php' => [
+            'question' => 'a question of the help page, written by the administration and by nobody else',
+            'answer' => 'the answer to that question, written by the administration as long as it has to be',
+        ],
+        'app/Http/Requests/Admin/Payments/MoveRequest.php' => [
+            'market' => 'only a market the employee holds is taken, any other answers 404',
+            'merchant' => 'the number a provider gives a merchant, sent to that provider, 120 characters at most',
+        ],
+        'app/Http/Requests/Admin/Payments/PayPlanMarkRequest.php' => [
+            'source' => 'where a person read the plan of a lender, in their words, 500 characters at most',
+        ],
+        'app/Http/Requests/Admin/Payments/PayPlanPaperRequest.php' => [
+            'source' => 'where a person read the paper of a lender, in their words, 500 characters at most',
+        ],
+        'app/Http/Requests/Admin/Payments/PlacesRequest.php' => [
+            'market' => 'only a market the employee holds is taken, any other answers 404',
+        ],
+        'app/Http/Requests/Admin/Payments/PreviewRequest.php' => [
+            'market' => 'only a market the employee holds is taken, any other answers 404',
+        ],
+        'app/Http/Requests/Admin/Payments/ProvedCountryRequest.php' => [
+            'source' => 'where a person read that the provider serves the country, 500 characters at most',
+        ],
+        'app/Services/Fulfillment/Centre/OrderToTry.php' => [
+            'choice' => 'the account and the service of a made-up parcel, read and never kept',
+        ],
     ];
 
     /**

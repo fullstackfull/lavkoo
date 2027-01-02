@@ -258,7 +258,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: ['MySQL 8', 'MariaDB 11.4.2']
-        group: ['Customer API answer shapes', 'Fulfillment, seller API and payment tests', 'Address tests', 'Storefront tests', 'Storefront tests (St)', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests']
+        group: ['Customer API answer shapes', 'Fulfillment, seller API and payment tests', 'Address tests', 'Storefront tests', 'Storefront tests (St)', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests', 'Payment engine tests', 'Odoo, supply, places and wholesale tests']
         include:
           - engine: MySQL 8
             image: mysql:8.0
@@ -395,6 +395,10 @@ jobs:
             # CiDatabaseTest comes with it, as it does for the fulfillment group: if a configuration slip ran this group on
             # SQLite after all, the till tests would still pass and the group would be green and worthless.
             paths: tests/Feature/Pos tests/Feature/CiDatabaseTest.php
+          - group: 'Payment engine tests'
+            paths: tests/Feature/PaymentEngine tests/Feature/CiDatabaseTest.php
+          - group: 'Odoo, supply, places and wholesale tests'
+            paths: tests/Feature/Odoo tests/Unit/Odoo tests/Feature/DirectSupply tests/Feature/Geography tests/Feature/Wholesale
     services:
       mysql:
         image: ${{ matrix.image }}
@@ -1404,6 +1408,10 @@ jobs:
           - group: money and catalogue
             paths: >-
               tests/Feature/Money tests/Feature/Console tests/Feature/Vendor tests/Feature/Profiles tests/Unit/Commerce tests/Unit/DeliveryMan tests/Feature/DiscountShares tests/Unit/DiscountShares tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Unit/Catalog tests/Feature/Banner tests/Feature/Theme tests/Unit/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Dashboard tests/Feature/Analytics tests/Feature/Deals tests/Unit/Analytics tests/Unit/Reports tests/Feature/CustomerApi
+          - group: payment engine, Odoo, supply, places and wholesale
+            # Folders added with the ways of paying and the books of Odoo: a cell of their own, because the others stand near their bound.
+            paths: >-
+              tests/Feature/PaymentEngine tests/Feature/Odoo tests/Unit/Odoo tests/Feature/DirectSupply tests/Feature/Geography tests/Feature/Wholesale
           - group: fulfillment, costs and the rest
             paths: >-
               tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Referral tests/Feature/Support tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization tests/Feature/CourierCash tests/Feature/Media tests/Feature/Orders tests/Feature/SellersSupervised

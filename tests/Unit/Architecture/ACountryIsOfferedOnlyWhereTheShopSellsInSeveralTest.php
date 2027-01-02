@@ -35,7 +35,6 @@ class ACountryIsOfferedOnlyWhereTheShopSellsInSeveralTest extends TestCase
         'app/Http/Controllers/Admin/SalesChannels/Support/AccountForm.php' => 'accepts the market an account declared; the field is not on the page of a shop of one country',
         'app/Http/Controllers/Admin/Shipping/CrossBorderPairController.php' => 'the page of what goes from one country into another, which shows none of them in a shop of one',
         'app/Http/Controllers/Admin/Shipping/CrossBorderRouteRateController.php' => 'the page of what goes from one country into another, which shows none of them in a shop of one',
-        'app/Http/Controllers/Admin/Shipping/ProductDestinationPermissionController.php' => 'the page of what goes from one country into another, which shows none of them in a shop of one',
         'app/Http/Controllers/Admin/Storefront/MarketRegisterController.php' => 'the page of the countries themselves, where the shop is told to sell in several',
         'app/Http/Controllers/Admin/Storefront/StorefrontLegalTextController.php' => 'the page of the countries themselves, where a text is written before its country opens',
         'app/Http/Requests/Admin/Dashboard/DashboardPeriodRequest.php' => 'accepts the country of a kept link; the page is given those offered',

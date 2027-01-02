@@ -156,6 +156,46 @@ class ProductCodeLookupGuardTest extends TestCase
             'count' => 1, 'sites' => [], 'routed' => false,
             'reason' => 'Not a product: the `code` of the language a visitor picks, found in the store\'s list of languages (the security change that refuses a language the store does not list).',
         ],
+        'app/Http/Controllers/Admin/Fulfillment/WhereGoodsStandController.php' => [
+            'count' => 1, 'sites' => ['C13'], 'routed' => false,
+            'reason' => 'Where goods stand, asked by sku. Two countries may sell one code, so every product of it is offered with its country and one is shown; an employee of one country has no such page.',
+        ],
+        'app/Http/Requests/Admin/Payments/PayPlanPreviewRequest.php' => [
+            'count' => 1, 'sites' => [], 'routed' => false,
+            'reason' => 'Not a product: the code of a language of the shop, and of no product.',
+        ],
+        'app/Repositories/BuyingRepository.php' => [
+            'count' => 1, 'sites' => ['C14'], 'routed' => false,
+            'reason' => 'The search of the list of what to buy, which a person reads: every line is written by the id of its product, and the list is narrowed to one country where one is chosen.',
+        ],
+        'app/Services/Fulfillment/Centre/NeedsOfAnAccount.php' => [
+            'count' => 1, 'sites' => [], 'routed' => false,
+            'reason' => 'Not a product: the code of a place of a carrier account, in a list held in memory.',
+        ],
+        'app/Services/Fulfillment/Depots/ThingsOfTheShop.php' => [
+            'count' => 2, 'sites' => ['E4'], 'routed' => false,
+            'reason' => 'The goods of one carrier account: ProductsOfAnAccount narrows them to the country of the account before the code is asked, and two things of one code are none.',
+        ],
+        'app/Services/Odoo/Trade/Catalogue/FindsOurProduct.php' => [
+            'count' => 2, 'sites' => ['D9'], 'routed' => false,
+            'reason' => 'A digital product of the shop by the code Odoo says. What it finds is narrowed to the market of the connection before it is offered, and a person ties the two.',
+        ],
+        'app/Services/Payments/Panel/BasketOfAPreview.php' => [
+            'count' => 1, 'sites' => ['C16'], 'routed' => false,
+            'reason' => 'The preview of a basket runs inside the market that is previewed, so a product of another one is not found.',
+        ],
+        'app/Services/ProductCards/CardsOfASeller.php' => [
+            'count' => 5, 'sites' => ['C15'], 'routed' => false,
+            'reason' => 'A seller looks for the same article: their own products in the markets they may see, and those of others in the country of the product only.',
+        ],
+        'app/Services/ProductCards/EqualBarcodes.php' => [
+            'count' => 2, 'sites' => ['C15'], 'routed' => false,
+            'reason' => 'Pairs of one barcode, one brand and ONE country; two countries are never compared.',
+        ],
+        'app/Services/Wholesale/WholesaleSheet.php' => [
+            'count' => 1, 'sites' => ['B3'], 'routed' => true,
+            'reason' => 'The sheet of the prices of a group: ProductCodeScope::restrictToCountry keeps it to the country of the group.',
+        ],
     ];
 
     /**
@@ -199,6 +239,9 @@ class ProductCodeLookupGuardTest extends TestCase
         'F1' => [
             'app/Http/Controllers/Admin/OperationalCosts/ProductCostController.php' => 'tagPickerRows(',
             'resources/assets/lavkoo-panels/areas/costs.js' => 'country_tag',
+        ],
+        'C13' => [
+            'resources/views/admin-views/fulfillment/where-goods-stand.blade.php' => 'countryTag(product: $one)',
         ],
     ];
 

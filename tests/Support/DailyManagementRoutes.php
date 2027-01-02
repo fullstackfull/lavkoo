@@ -115,6 +115,7 @@ final class DailyManagementRoutes
         'platform_admin.order_delivery.record',
         'platform_admin.order_cancellation.record',
         'platform_admin.offline_payment.confirm',
+        ...ExpenseRoutesOfThePhone::WEIGHTY,
     ];
 
     /** The step-up a route carries, by how much its act weighs. */

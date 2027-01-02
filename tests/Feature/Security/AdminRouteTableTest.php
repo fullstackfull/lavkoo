@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Security;
 
+use App\Services\Staff\EmployeeRoleModules;
 use App\Enums\GlobalConstant;
 use App\Http\Middleware\EnsureStorefrontPermission;
 use App\Services\Storefront\StorefrontPermissionService;
@@ -61,6 +62,23 @@ class AdminRouteTableTest extends TestCase
         'POST admin/settings/phone-access/{admin}/sign-out' => self::MASTER_ACCOUNT_ONLY,
         'POST admin/settings/phone-access/{admin}/second-factor' => self::MASTER_ACCOUNT_ONLY,
         'POST admin/settings/phone-access/{admin}/second-factor/confirm' => self::MASTER_ACCOUNT_ONLY,
+        'GET admin/geography' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'GET admin/geography/find' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'GET admin/geography/places/{place}' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'POST admin/geography/places' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'POST admin/geography/places/{place}' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'GET admin/geography/import' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'GET admin/geography/import/template' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'GET admin/geography/import/countries/{country}' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'GET admin/geography/import/countries/{country}/compare' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'POST admin/geography/import' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'POST admin/geography/import/works/{work}' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'POST admin/geography/import/files' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'GET admin/geography/import/files/{mark}' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'POST admin/geography/import/files/{mark}' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'POST admin/geography/import/countries/{country}/restore' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'POST admin/geography/import/countries/{country}/levels' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
+        'POST admin/geography/import/countries/{country}/levels/forget' => 'OnlyWithTheDirectoryOfPlaces asks GeographyPermissionService for the right of the directory, and answers 404 without it.',
     ];
 
     /** Open on this branch and gated by a draft pull request that has not landed: the entry may go when that one does. */
@@ -175,7 +193,7 @@ class AdminRouteTableTest extends TestCase
     private function permissionsTheRoleFormDoesNotOffer(): array
     {
         // The form offers both lists and a role keeps both in one column, so `module:` lets the holder of a storefront permission through as well.
-        $offered = [...array_keys(GlobalConstant::EMPLOYEE_ROLE_MODULE_PERMISSION), ...array_keys(StorefrontPermissionService::all())];
+        $offered = EmployeeRoleModules::all();
 
         $unknown = [];
         foreach (Route::getRoutes()->getRoutes() as $route) {

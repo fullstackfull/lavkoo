@@ -156,11 +156,13 @@ class EveryFormOfAGuardedAddressCarriesItsFieldsTest extends TestCase
      * The forms that send a step the address guards. An address that ends in the step may guard only some of its steps, and the form that sends
      * another one says which it sends.
      *
-     * @param list<array{view: string, source: string, page: string}> $forms
-     * @return list<array{view: string, source: string, page: string}>
+     * @param list<array{method: string, view: string, source: string, page: string}> $forms
+     * @return list<array{method: string, view: string, source: string, page: string}>
      */
     private function guardedAmong(array $forms, RoutingRoute $route, string $ask): array
     {
+        // Two routes may share an address, one that changes and one that deletes, and only one of them waits for a second person.
+        $forms = $ask === self::ASKS_A_SECOND_PERSON ? array_values(array_filter($forms, static fn (array $form): bool => $form['method'] === $route->methods()[0])) : $forms;
         $steps = $this->stepsGuarded(route: $route, ask: $ask);
         $steps = $ask === self::ASKS_A_SECOND_PERSON ? array_slice($steps, 1) : $steps;
 
@@ -190,7 +192,7 @@ class EveryFormOfAGuardedAddressCarriesItsFieldsTest extends TestCase
      * Whether the component stands in the form, or beside it and names it: a form of one button keeps its fields where the eye is. Fields that wait
      * for a dialog are no answer for a form with a button of its own, which is pressed without one.
      *
-     * @param array{view: string, source: string, page: string} $form
+     * @param array{method: string, view: string, source: string, page: string} $form
      */
     private function carries(array $form, string $component, string $attribute = ''): bool
     {
@@ -207,7 +209,7 @@ class EveryFormOfAGuardedAddressCarriesItsFieldsTest extends TestCase
         ) !== [];
     }
 
-    /** @return array<string, list<array{view: string, source: string, page: string}>> every form of a view that changes something, by the address it posts to */
+    /** @return array<string, list<array{method: string, view: string, source: string, page: string}>> every form of a view that changes something, by the address it posts to */
     private function formsByAddress(): array
     {
         $forms = [];
@@ -219,8 +221,8 @@ class EveryFormOfAGuardedAddressCarriesItsFieldsTest extends TestCase
             preg_match_all('#<form\b.*?</form>#s', $written, $found);
 
             foreach ($found[0] as $source) {
-                foreach ($this->routesOfThe(form: $source) as $route) {
-                    $forms[$route->uri()][] = ['view' => $view, 'source' => $this->withItsParts(view: $source), 'page' => $page];
+                foreach ($this->routesOfThe(form: $source, shortNames: $this->shortNamesOf(view: $written)) as $route) {
+                    $forms[$route->uri()][] = ['method' => $route->methods()[0], 'view' => $view, 'source' => $this->withItsParts(view: $source), 'page' => $page];
                 }
             }
         }
@@ -246,9 +248,10 @@ class EveryFormOfAGuardedAddressCarriesItsFieldsTest extends TestCase
      * The routes a form posts to, named by itself or by the page of a carrier's account: one, or both where the form chooses between two. Nothing
      * for a form that only reads: a search, or a filter of a list.
      *
+     * @param array<string, string> $shortNames
      * @return list<RoutingRoute>
      */
-    private function routesOfThe(string $form): array
+    private function routesOfThe(string $form, array $shortNames = []): array
     {
         $withoutWhatBladePrints = (string) preg_replace('/\{\{.*?\}\}/s', '', $form);
         $postsSomething = preg_match('/<form\b[^>]*\bmethod\s*=\s*"post"/is', $withoutWhatBladePrints) === 1;
@@ -257,7 +260,24 @@ class EveryFormOfAGuardedAddressCarriesItsFieldsTest extends TestCase
         }
         preg_match_all('/(?:\broute|\$page->url)\(\s*(?:name:\s*)?\'([^\']+)\'/', $action[1], $names);
 
-        return array_values(array_filter(array_map(static fn (string $name): ?RoutingRoute => Route::getRoutes()->getByName($name), $names[1])));
+        // The page of a desk names its routes from the desk on.
+        preg_match_all('/\$here->url\(\s*(?:route:\s*)?\'([^\']+)\'/', $action[1], $ofTheDesk);
+        $named = [...$names[1], ...array_map(static fn (string $name): string => 'admin.fulfillment-providers.desk.' . $name, $ofTheDesk[1])];
+
+        foreach ($shortNames as $short => $begins) {
+            preg_match_all('/\$' . $short . '\(\s*\'([^\']+)\'/', $action[1], $ends);
+            array_push($named, ...array_map(static fn (string $end): string => $begins . $end, $ends[1]));
+        }
+
+        return array_values(array_filter(array_map(static fn (string $name): ?RoutingRoute => Route::getRoutes()->getByName($name), $named)));
+    }
+
+    /** @return array<string, string> the closures of a view that name an address, each with what every name of it begins with */
+    private function shortNamesOf(string $view): array
+    {
+        preg_match_all('/\$(\w+) = static fn \(string \$(\w+)[^)]*\): string => route\(\'([^\']+)\' \. \$\2,/', $view, $found);
+
+        return array_combine($found[1], $found[3]);
     }
 
     /** @return iterable<string, string> */

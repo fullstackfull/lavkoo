@@ -524,6 +524,7 @@ class StaffScopeEffectiveMarketsTest extends PlatformAdminTestCase
         $narrowed = $this->mintToken($this->employeeWithGrant(grantCountries: null, staffCountries: ['KW'], grantOverrides: $capabilities));
         $unrestricted = $this->mintToken($this->employeeWithGrant(grantCountries: null, staffCountries: null, grantOverrides: $capabilities));
         $walked = [];
+        app(\App\Services\Odoo\Expenses\ExpenseSettings::class)->save(switches: [\App\Services\Odoo\Expenses\ExpenseSettings::ENTRY => true, \App\Services\Odoo\Expenses\ExpenseSettings::PHONE => true], roles: []);
 
         foreach ($this->readRoutes() as $name => $uri) {
             if (array_key_exists($name, self::READS_WITHOUT_A_MARKET)) {

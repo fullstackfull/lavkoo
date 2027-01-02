@@ -350,6 +350,7 @@ class WebsiteDirectionTest extends ApiAddressTestCase
             'resources/views/layouts/member/app.blade.php',
             'resources/views/payment/layouts/master.blade.php',
             'resources/views/payment/myfatoorah-pending.blade.php',
+            'resources/views/payment/shown.blade.php',
         ], array_keys($templates), 'a template of the website opens a page that this list does not know');
         $this->assertStringContainsString('$isRightToLeft = isReadFromTheRight();', (string) file_get_contents(resource_path('views/components/paper/invoice.blade.php')), 'the invoice, which every one who opens it shares, asks for the language of the visit before its direction');
 
