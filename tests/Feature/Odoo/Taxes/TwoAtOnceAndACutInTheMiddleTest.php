@@ -33,9 +33,10 @@ class TwoAtOnceAndACutInTheMiddleTest extends TestCase
     {
         $this->taxRule(['tax_kind' => 'excise', 'code' => 'made-up-excise', 'rate' => '5', 'sequence' => 1]);
         $this->registeredFor(['tax_kind' => 'excise']);
-        $written = 0;
-        OdooTaxDecision::created(static function () use (&$written): void {
-            if (++$written === 2) {
+        // The rows of a line are written in one statement and read back before the work is kept: the cut falls between the two.
+        $readBack = 0;
+        OdooTaxDecision::retrieved(static function () use (&$readBack): void {
+            if (++$readBack === 2) {
                 throw new RuntimeException('cut');
             }
         });

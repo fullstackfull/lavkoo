@@ -92,7 +92,7 @@ class TheStandingListsLeadToPlacesTest extends DirectoryTestCase
 
     private function region(string $arabic, string $english): int
     {
-        return AddressRegion::query()->forceCreate(['country_code' => 'XA', 'code' => $english, 'name_ar' => $arabic, 'name_en' => $english, 'normalized_ar' => $arabic, 'normalized_en' => $english, 'is_active' => true])->id;
+        return AddressRegion::query()->forceCreate(['country_code' => 'XA', 'code' => $english[0], 'name_ar' => $arabic, 'name_en' => $english, 'normalized_ar' => $arabic, 'normalized_en' => $english, 'is_active' => true])->id;
     }
 
     private function city(int $region, string $arabic, string $english): int

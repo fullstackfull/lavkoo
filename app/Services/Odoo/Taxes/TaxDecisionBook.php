@@ -24,8 +24,11 @@ class TaxDecisionBook
     public function keep(TaxQuestion $question, array $answers): Collection
     {
         return DB::transaction(function () use ($question, $answers): Collection {
+            $this->writeTheFirstTime(question: $question, answers: $answers);
             $standing = $this->rowsOf(legalEntityId: (int) $question->legalEntityId, of: $question->of, isLocked: true);
             if ($standing->isNotEmpty() && $standing->every(static fn (OdooTaxDecision $row): bool => $row->treatment->isDecided())) {
+                $this->setOlderVersionsAside($question);
+
                 return $standing;
             }
 
@@ -42,8 +45,29 @@ class TaxDecisionBook
             $this->dropWhatIsNoLongerAsked(standing: $standing, answers: $answers);
             $this->setOlderVersionsAside($question);
 
-            return $this->rowsOf(legalEntityId: (int) $question->legalEntityId, of: $question->of);
+            return $this->rowsOf(legalEntityId: (int) $question->legalEntityId, of: $question->of, isLocked: true);
         }, attempts: 3);
+    }
+
+    /**
+     * A line nobody asked about is written in one statement that finds or makes its row, and whoever asks at the same moment waits for it. Locking first
+     * what is not there yet would let each of them hold the empty place against the others, and the database would refuse all but one.
+     *
+     * @param list<TaxAnswer> $answers
+     */
+    private function writeTheFirstTime(TaxQuestion $question, array $answers): void
+    {
+        $key = $this->key($question->legalEntityId, $question->of);
+        if ($answers === [] || OdooTaxDecision::query()->where($key)->exists()) {
+            return;
+        }
+
+        $rows = array_map(
+            fn (TaxAnswer $answer): array => (new OdooTaxDecision($key + ['tax_kind' => $answer->kind->value] + $this->values(question: $question, answer: $answer)))->getAttributes(),
+            $answers,
+        );
+        // The update says what already stands there, so a row another one wrote stays as it was written.
+        OdooTaxDecision::query()->upsert(values: $rows, uniqueBy: [...array_keys($key), 'tax_kind'], update: ['ref_type' => $question->of->type]);
     }
 
     /** @return Collection<int, OdooTaxDecision> the rows of exactly this line and version */
